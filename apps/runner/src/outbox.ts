@@ -45,6 +45,8 @@ export class OutboxCorruptError extends Error {
  */
 export const durability = {
   async syncDirectory(folder: string): Promise<void> {
+    // Windows rejects directory fsync. Sync file contents and let NTFS journal the rename.
+    if (process.platform === "win32") return;
     const handle = await open(folder, "r");
     try {
       await handle.sync();
@@ -419,6 +421,7 @@ export class RunOutbox {
 export class Outbox {
   readonly root: string;
   private readonly runs = new Map<string, RunOutbox>();
+  private readonly removals = new Set<Promise<void>>();
   /** Called when any run has new durable events. */
   onDurable: () => void = () => undefined;
 
@@ -532,10 +535,16 @@ export class Outbox {
     const run = this.runs.get(runId);
     if (run === undefined) return;
     this.runs.delete(runId);
-    await run.remove();
+    const removal = run.remove();
+    this.removals.add(removal);
+    try {
+      await removal;
+    } finally {
+      this.removals.delete(removal);
+    }
   }
 
   async release(): Promise<void> {
-    await Promise.all(this.list().map((run) => run.release()));
+    await Promise.all([...this.removals, ...this.list().map((run) => run.release())]);
   }
 }

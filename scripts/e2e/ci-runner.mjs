@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
 
+import { WINDOWS_GIT, installWindowsGit } from "./windows-git.mjs";
 import { WINDOWS_USER } from "./autounattend.mjs";
 import { STATE, qemuProvider } from "./qemu.mjs";
 import { USER as UBUNTU_USER, ensureUbuntu } from "./ubuntu.mjs";
@@ -43,16 +44,7 @@ export const CI_GUESTS = {
       },
     },
     // Git for Windows: actions/checkout needs git, and `shell: bash` steps need its Bash.
-    git: {
-      aarch64: {
-        url: "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.1/Git-2.56.1-arm64.exe",
-        sha256: "6fe770b534a459d1158011e6ec0cd8390a3bcf44e542bee9e9a650310e111234",
-      },
-      x86_64: {
-        url: "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.1/Git-2.56.1-64-bit.exe",
-        sha256: "c330c72e10b408cc39994bfefdb63542b0d93d21699325c3e0bd874af8a5a559",
-      },
-    },
+    git: WINDOWS_GIT,
   },
   linux: {
     base: "linux-runner-base",
@@ -82,24 +74,15 @@ export function prepareScript(guest, system) {
   const pin = runner[system];
   if (guest === "windows") {
     const gitPin = git[system];
-    return `function Fetch($url, $sha) {
-  $file = Join-Path $env:TEMP ([IO.Path]::GetFileName($url))
-  Invoke-WebRequest $url -OutFile $file -UseBasicParsing
-  if ((Get-FileHash $file -Algorithm SHA256).Hash.ToLower() -ne $sha) { throw "$url does not match its pinned SHA-256" }
-  return $file
-}
-$git = Fetch "${gitPin.url}" "${gitPin.sha256}"
-# CmdTools: git and the Unix tools (bash among them) on PATH for every process.
-$p = Start-Process $git -Wait -PassThru -ArgumentList '/VERYSILENT', '/NORESTART', '/SUPPRESSMSGBOXES', '/o:PathOption=CmdTools'
-if ($p.ExitCode -ne 0) { throw "Git setup failed ($($p.ExitCode))" }
+    return String.raw`${installWindowsGit(gitPin)}
 $zip = Fetch "${pin.url}" "${pin.sha256}"
-Remove-Item -Recurse -Force C:\\actions-runner -ErrorAction SilentlyContinue
-Expand-Archive $zip C:\\actions-runner
+Remove-Item -Recurse -Force C:\actions-runner -ErrorAction SilentlyContinue
+Expand-Archive $zip C:\actions-runner
 Remove-Item $zip, $git
 $env:PATH = [Environment]::GetEnvironmentVariable('PATH', 'Machine')
 git --version
 bash --version | Select-Object -First 1
-Get-Item C:\\actions-runner\\run.cmd | Select-Object -ExpandProperty Name`;
+Get-Item C:\actions-runner\run.cmd | Select-Object -ExpandProperty Name`;
   }
   return `set -euo pipefail
 cd /tmp

@@ -220,7 +220,7 @@ flowchart LR
 
   outbox -->|"run.events batch, acked,<br/>stored once per (run, seq)"| events
   events -->|"same transaction"| state
-  events -->|"stream from the client's cursor"| clients
+  events -->|"stream from the cursor<br/>of the active connection"| clients
   wt -.->|"push with a short-lived token"| host
   logs -.-> objects
   state -.->|"outbox, idempotent jobs"| kgraph

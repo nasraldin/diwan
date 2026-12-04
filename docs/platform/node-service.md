@@ -1,6 +1,6 @@
 # Node service
 
-**Status:** Proposed specification. The owner agreed the direction on 20–21 November 2026 and accepted the architecture records on 22 November. Community scope. Requirement FR-113. Decisions [ADR-0023](../adr/0023-headless-node.md), [ADR-0024](../adr/0024-go-for-the-node.md), [ADR-0025](../adr/0025-schema-first-api.md), [ADR-0026](../adr/0026-replaceable-engines.md) (accepted targets). The [task register](../15-roadmap-and-tasks.md#headless-node-go-core-and-one-api-21-november-2026) records the merged ports and the outstanding desktop cutover. The [migration plan](../superpowers/plans/2026-11-21-go-node-migration.md) gives the acceptance cases for DIW-948–978.
+**Status:** Proposed specification. The owner agreed the direction on 20–21 November 2026 and accepted the architecture records on 22 November. Community scope. Requirement FR-113. Decisions [ADR-0023](../adr/0023-headless-node.md), [ADR-0024](../adr/0024-go-for-the-node.md), [ADR-0025](../adr/0025-schema-first-api.md), [ADR-0026](../adr/0026-replaceable-engines.md) (accepted targets). The [task register](../15-roadmap-and-tasks.md#headless-node-go-core-and-one-api-21-november-2026) records the merged ports and the completed desktop cutover. The [migration plan](../superpowers/plans/2026-11-21-go-node-migration.md) gives the acceptance cases for DIW-948–978.
 
 **Scope diagram:** [node architecture](../architecture/node-architecture.md).
 
@@ -18,7 +18,9 @@ One binary; a machine enables the roles it needs.
 | Runner | Runs agents, terminals, development servers and environments on this machine; keeps the durable outbox | A connection out to a server role |
 | Command line | Every API method as a command; offline commands that work when the node is down | Nothing running, for the offline commands |
 
-On a personal installation the server and runner roles run in one process.
+On macOS and Linux the user service supervises the enrolled local runner. On Windows the node runs under its service account and the runner starts in the owner’s session through a limited, interactive scheduled task. Its signing key is protected with the owner’s Windows DPAPI credentials.
+
+The desktop uses `configure-desktop` to add a missing loopback listener and passkey settings to an existing installation. It preserves the data and node identity and refuses incompatible relying-party settings. The owner chooses the runner home in Start a run. The desktop sends the one-use enrollment token to `appnode runner attach` over standard input. The runner connects to the node over its local socket or named pipe.
 
 ## Lifecycle
 
@@ -38,7 +40,7 @@ On a personal installation the server and runner roles run in one process.
 
 | | macOS | Linux | Windows |
 |---|---|---|---|
-| Service | A launchd agent of the user's session (`~/Library/LaunchAgents/local.appnode.plist`): started at login, started again only after a failure (`KeepAlive` `SuccessfulExit` false, so a stop holds), its process group left alone when it exits (`AbandonProcessGroup`) | A systemd user unit (`~/.config/systemd/user/appnode.service`), `Restart=on-failure`; lingering is turned on so it starts at boot with no one logged in; `KillMode=process`, so the unit's stop signals the node alone | A service of the service control manager, automatic start, restarted after a failure, running as its own virtual account `NT SERVICE\appnode` |
+| Service | A launchd agent of the user's session (`~/Library/LaunchAgents/local.appnode.plist`): started at login, started again only after a failure (`KeepAlive` `SuccessfulExit` false, so a stop holds), its process group left alone when it exits (`AbandonProcessGroup`) | A systemd user unit (`~/.config/systemd/user/appnode.service`), `Restart=on-failure`; lingering is turned on so it starts at boot with no one logged in; `KillMode=process`, so the unit's stop signals the node alone | A service of the service control manager, automatic start, restarted after a crash or a reported failure up to three times at five-second intervals, running as its own virtual account `NT SERVICE\appnode` |
 | Program | `~/Library/Application Support/appnode/program` | `~/.local/share/appnode/program` | `%ProgramFiles%\appnode` |
 | Data | `~/Library/Application Support/appnode/data`, owner-only | `~/.local/share/appnode/data`, owner-only | `%ProgramData%\appnode\data`, an access list of its own: SYSTEM, the administrators and the service's account |
 
@@ -46,7 +48,7 @@ On a personal installation the server and runner roles run in one process.
 
 **Stopping what a crashed node left:** PostgreSQL outlives a crash of the node by design, so `upgrade` and `uninstall` stop one that is still running. They never run a program from the data folder (a command run as an administrator must not run what the service's account could have planted there): they signal only the process the node recorded, after checking it is still that process and runs the pinned postmaster on this data folder. On Windows, where only a kill reaches another process, the signal goes through PostgreSQL's own signal pipe (`\\.\pipe\pgsignal_<pid>`, what `pg_ctl` uses), opened for identification only (its server, run by the service's account, cannot act with the administrator's rights) and only when that pipe's server is the process identified, so it does a fast shutdown and its children exit with it; the command turns on the administrator's `SeDebugPrivilege` for itself, without which it cannot identify a process the service's account runs. The offline bundle is copied into the data folder's cache through the data folder itself, so a link or junction placed at the cache cannot send the copy elsewhere. A stop waits until the service manager reports the service stopped, not stop-pending, before the program is replaced or the service started again.
 
-**Scope (open decision 3, decided here):** the signed-in user on macOS and Linux, as proposed; on Windows the machine, because a Windows service cannot run as the signed-in user without keeping their password, and the service's own virtual account is the least it needs: never an administrator or SYSTEM (PostgreSQL refuses to run as an administrator anyway). An installation for the whole machine on macOS and Linux is not built yet.
+**Scope (open decision 3, decided here):** the signed-in user on macOS and Linux, as proposed; on Windows the machine, because a Windows service cannot run as the signed-in user without keeping their password, and the service's own virtual account is the least it needs: never an administrator or SYSTEM (PostgreSQL refuses to run as an administrator anyway). Reading Windows service status requests only the service manager connection and service query rights. An isolated Windows installation uses a named pipe specific to its root. An installation for the whole machine on macOS and Linux is not built yet.
 
 `KillMode=process` (Linux) and `AbandonProcessGroup` (macOS) keep a PostgreSQL started by the node running when the node crashes, so the restarted node adopts it ([supervisor](../../node/internal/supervisor/doc.go)); a stop asked for by the user or the service manager stops the node, which stops its services itself.
 
@@ -56,7 +58,7 @@ On a personal installation the server and runner roles run in one process.
 
 ## Reaching the node
 
-- **On the same machine (DIW-973):** a Unix domain socket (macOS, Linux) or a Windows named pipe, in `node.json` as `local`, protected by the operating system's permissions (socket file mode 0600; named-pipe ACL without Everyone, with an optional `accessSid` for the installer when the service runs as `NT SERVICE\appnode`). `node/internal/local` listens and dials it; `appnode status` and install health checks use it by default. Windows opens both ends of the pipe for overlapped I/O so HTTP can read and write concurrently and cancel requests at their deadlines. An optional `listen` of `127.0.0.1:<port>` is only written when install is given `--port`. The desktop shell switches to this endpoint in DIW-975.
+- **On the same machine (DIW-973):** a Unix domain socket (macOS, Linux) or a Windows named pipe, in `node.json` as `local`, protected by the operating system's permissions (socket file mode 0600; named-pipe ACL without Everyone, with an optional `accessSid` for the installer when the service runs as `NT SERVICE\appnode`). `node/internal/local` listens and dials it; `appnode status` and install health checks use it by default. On Windows, overlapped I/O supports concurrent HTTP reads and writes. Closing the listener releases the pipe before a service restart. An optional `listen` of `127.0.0.1:<port>` is only written when install is given `--port`. The desktop shell dials this endpoint (DIW-975): the main process uses the socket for REST and the event stream, and publishes `http://127.0.0.1:<port>` for callers that cannot.
 - **From other devices:** one HTTPS address. The user chooses how it is exposed; Tailscale is supported and not required ([14](../14-security-and-privacy.md)).
 - **Runners:** connect outwards to the server role and authenticate with their key ([ADR-0015](../adr/0015-runner-identity-and-channel.md)).
 - Every caller is authenticated and every method is checked by policy; being on the same machine grants nothing by itself.
@@ -99,3 +101,5 @@ On a personal installation the server and runner roles run in one process.
 1. Whether Temporal runs inside the node on a personal installation: decided by DIW-949.
 2. Whether the event stream uses the schema's streaming method or stays on WebSocket: decided by DIW-950.
 3. The service's default scope on Windows and Linux (user or machine): decided in DIW-970 (22 November 2026): the user on Linux (and macOS), the machine on Windows, as its own virtual account; see *How it is installed*.
+
+For a macOS startup refusal involving the node authentication key, follow [Recover the macOS node authentication key](node-key-recovery.md).

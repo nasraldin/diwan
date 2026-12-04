@@ -11,7 +11,7 @@ Can Temporal run inside the node's own process on a personal installation, again
 1. **PostgreSQL outlives a crash of the node and is adopted on restart**: it is started with `pg_ctl`, not as a child that dies with the node, and a node that starts while it runs uses it (every restart above adopted it). So a node crash does not mean a database crash recovery.
 2. **Temporal's schema is applied by the node itself** from the schema files embedded in the server module (`go.temporal.io/server/schema`, `tools/sql`), on every start, doing nothing that is already done. No `temporal-sql-tool` is shipped. Note: `tools/sql.DoCreateDatabase` overwrites the configuration it is given (found here; the spike passes it a copy).
 3. **Connection pools sized for one machine**: 10 connections per store, 2 idle. Every PostgreSQL connection is a process (22 processes at idle here, 20–21 of them PostgreSQL).
-4. **Temporal's dependencies become the node's.** Embedding the server puts both in one module graph. On 22 November 2026 the Temporal server 1.32.2 (the latest release, and the newest pre-release v1.33.0-168.0 too) does not build with OpenTelemetry 1.47, which fixes GHSA-q7gw-24fr-5p69, so this spike stays on OpenTelemetry 1.45 and the repository's osv-scanner reports the advisory (govulncheck: the code does not call it). DIW-968 must pick a Temporal release whose shared dependencies are current, and expect Temporal to hold some back now and then.
+The original measurements used the dependency versions recorded on 22 November. The node and this spike now use the repository’s [Temporal compatibility patch](../../node/_tools/preparetemporal/README.md) and OpenTelemetry 1.47.0.
 5. **Windows on Arm**: PostgreSQL has no Arm64 build for Windows and runs its x64 build under emulation, as the desktop does today (DIW-888). It is the slowest system by far (below); the measurement should be repeated when a native build exists.
 
 ## Measurements
@@ -55,6 +55,7 @@ The restart is faster with a separate program because the node then only reconne
 ## How to rerun
 
 ```sh
+(cd node && go run ./_tools/preparetemporal)
 cd spikes/node-temporal
 go test ./... && go build -o .build/ ./cmd/...
 # on this machine (macOS or Linux):

@@ -250,7 +250,7 @@ func (x *UsageRemaining) GetFractionLeft() float64 {
 type LastLimit struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	At    string                 `protobuf:"bytes,1,opt,name=at,proto3" json:"at,omitempty"`
-	// Unset when the provider gave no time.
+	// Unset when the provider gave no time; Zod writes null (packages/contracts UsageAccount).
 	ResetAt       *string `protobuf:"bytes,2,opt,name=reset_at,json=resetAt,proto3,oneof" json:"reset_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -310,9 +310,9 @@ type UsageAccount struct {
 	RunCount int32 `protobuf:"varint,4,opt,name=run_count,json=runCount,proto3" json:"run_count,omitempty"`
 	// Limits this account has reached, ever.
 	LimitEvents int32 `protobuf:"varint,5,opt,name=limit_events,json=limitEvents,proto3" json:"limit_events,omitempty"`
-	// Unset when none in the period.
+	// Unset when none in the period; Zod writes null (packages/contracts UsageAccount).
 	LastLimit *LastLimit `protobuf:"bytes,6,opt,name=last_limit,json=lastLimit,proto3" json:"last_limit,omitempty"`
-	// Subscriptions only, from a learned limit; unset when none is learned yet.
+	// Subscriptions only, from a learned limit; unset when none is learned yet; Zod writes null.
 	Remaining     *UsageRemaining `protobuf:"bytes,7,opt,name=remaining,proto3" json:"remaining,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -651,7 +651,7 @@ var File_app_usage_v1_usage_proto protoreflect.FileDescriptor
 
 const file_app_usage_v1_usage_proto_rawDesc = "" +
 	"\n" +
-	"\x18app/usage/v1/usage.proto\x12\fapp.usage.v1\x1a$app/domain/v1/provider_account.proto\x1a\x1bapp/options/v1/access.proto\x1a\x1bbuf/validate/validate.proto\"G\n" +
+	"\x18app/usage/v1/usage.proto\x12\fapp.usage.v1\x1a$app/domain/v1/provider_account.proto\x1a\x1bapp/options/v1/access.proto\x1a\x19app/options/v1/json.proto\x1a\x1bbuf/validate/validate.proto\"G\n" +
 	"\x0fGetUsageRequest\x12)\n" +
 	"\x06period\x18\x01 \x01(\tB\f\xbaH\tr\aR\x05todayH\x00R\x06period\x88\x01\x01B\t\n" +
 	"\a_period\"\xed\x02\n" +
@@ -670,20 +670,20 @@ const file_app_usage_v1_usage_proto_rawDesc = "" +
 	"\n" +
 	"confidence\x18\x04 \x01(\x01B\x17\xbaH\x14\x12\x12\x19\x00\x00\x00\x00\x00\x00\xf0?)\x00\x00\x00\x00\x00\x00\x00\x00R\n" +
 	"confidence\x12<\n" +
-	"\rfraction_left\x18\x05 \x01(\x01B\x17\xbaH\x14\x12\x12\x19\x00\x00\x00\x00\x00\x00\xf0?)\x00\x00\x00\x00\x00\x00\x00\x00R\ffractionLeft\"\xda\x01\n" +
+	"\rfraction_left\x18\x05 \x01(\x01B\x17\xbaH\x14\x12\x12\x19\x00\x00\x00\x00\x00\x00\xf0?)\x00\x00\x00\x00\x00\x00\x00\x00R\ffractionLeft\"\xe0\x01\n" +
 	"\tLastLimit\x12W\n" +
-	"\x02at\x18\x01 \x01(\tBG\xbaHDrB2@^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$R\x02at\x12g\n" +
-	"\breset_at\x18\x02 \x01(\tBG\xbaHDrB2@^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$H\x00R\aresetAt\x88\x01\x01B\v\n" +
-	"\t_reset_at\"\xfc\x02\n" +
+	"\x02at\x18\x01 \x01(\tBG\xbaHDrB2@^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$R\x02at\x12m\n" +
+	"\breset_at\x18\x02 \x01(\tBM\xbaHDrB2@^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$\xc2\xf3\x18\x02\b\x01H\x00R\aresetAt\x88\x01\x01B\v\n" +
+	"\t_reset_at\"\x8c\x03\n" +
 	"\fUsageAccount\x128\n" +
 	"\aaccount\x18\x01 \x01(\v2\x1e.app.domain.v1.ProviderAccountR\aaccount\x12;\n" +
 	"\abilling\x18\x02 \x01(\tB!\xbaH\x1er\x1cR\x03apiR\fsubscriptionR\aunknownR\abilling\x12/\n" +
 	"\x05usage\x18\x03 \x01(\v2\x19.app.usage.v1.UsageTotalsR\x05usage\x12$\n" +
 	"\trun_count\x18\x04 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\brunCount\x12*\n" +
-	"\flimit_events\x18\x05 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\vlimitEvents\x126\n" +
+	"\flimit_events\x18\x05 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00R\vlimitEvents\x12>\n" +
 	"\n" +
-	"last_limit\x18\x06 \x01(\v2\x17.app.usage.v1.LastLimitR\tlastLimit\x12:\n" +
-	"\tremaining\x18\a \x01(\v2\x1c.app.usage.v1.UsageRemainingR\tremaining\"\x89\x03\n" +
+	"last_limit\x18\x06 \x01(\v2\x17.app.usage.v1.LastLimitB\x06\xc2\xf3\x18\x02\b\x01R\tlastLimit\x12B\n" +
+	"\tremaining\x18\a \x01(\v2\x1c.app.usage.v1.UsageRemainingB\x06\xc2\xf3\x18\x02\b\x01R\tremaining\"\x89\x03\n" +
 	"\bUsageRun\x12\x1f\n" +
 	"\x06run_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x05runId\x12&\n" +
 	"\btask_key\x18\x02 \x01(\tB\v\xbaH\br\x06\x10\x01\x18\x80\x80@R\ataskKey\x12!\n" +

@@ -99,6 +99,9 @@ pnpm check:proto                         # the schema: lint, breaking changes ag
 pnpm e2e                                 # desktop end-to-end tests in a fresh VM (see below)
 ```
 
+For standalone Go commands in a fresh checkout, first run `(cd node && go run ./_tools/preparetemporal)`. The desktop, Compose, release and verification builds prepare the same [Temporal compatibility patch](node/_tools/preparetemporal/README.md) automatically.
+
+
 `pnpm e2e` runs the desktop end-to-end tests in a VM, never on the machine itself: a snapshot of the working tree goes in, and the log and screenshots come back to `.e2e-results/`. `--os macos|linux|windows` picks the guest (default: this machine's OS); `--keep` leaves the VM running, `--host` runs on this machine instead. The first run builds the guest's image once, then every run starts from a copy-on-write clone of it:
 
 - **macOS** (Apple silicon Mac): Tart. Build the base VM once with [`.github/runners/macos/prepare-base.sh`](.github/runners/macos/README.md).
@@ -161,7 +164,7 @@ Start with the vision, then read in order. Every screen and every line of code s
 | — | [App shells](docs/platform/app-shells.md) | Proposed: every screen is one shell plus its content; the product name and the assistant's name each live in one place |
 | — | [Shell panels](docs/platform/shell-panels.md) | Proposed: the notifications panel and the side workspace (browser, terminal, changes and more beside the page) |
 | — | [Project navigation](docs/platform/project-navigation.md) | Proposed: the sidebar becomes a project's navigation, with DevOps, Security, Quality and SEO as project sections |
-| — | [Node service](docs/platform/node-service.md) | Go service, runner and command line. Compose uses the Go API; the desktop cutover is DIW-975 |
+| — | [Node service](docs/platform/node-service.md) | Go service, runner and command line. Compose uses the Go API; the desktop connects to the local node (DIW-975) |
 | — | [Modules](docs/platform/modules.md) | Proposed: extending the platform with tools, providers and services through one manifest |
 | — | [System: Processes](docs/platform/system-processes.md), [Resources](docs/platform/system-resources.md), [Licences](docs/platform/system-licences.md) | Proposed: see, size and license everything the platform runs |
 | — | [Project tools](docs/platform/project-tools.md) | Proposed: Database, Design, DevOps, Security and SEO as tool modules after release 1 |

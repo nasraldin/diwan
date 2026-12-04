@@ -1,29 +1,34 @@
 import { execFileSync } from "node:child_process";
-import { chmod, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { RunnerEnrollment, type RunSpec } from "@diwan/contracts";
+import {
+  CreateOwnerResult,
+  type RefreshSessionRequest,
+  RunnerEnrollment,
+  type RunSpec,
+  TokenPair,
+} from "@diwan/contracts";
 import { FileKeyStore, RunnerDaemon, type RunnerDaemonOptions, enroll } from "@diwan/runner";
 import { type ElectronApplication, type Page, _electron } from "playwright-core";
 import { pino } from "pino";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import type { ControlPlaneStatus } from "../src/control-plane/status.js";
+import type { ControlPlaneStatus } from "../src/node/status.js";
 import type { DiwanDesktopApi } from "../src/main/api.js";
 import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
-import { emptyAppDataDir, eventually, processesMentioning } from "../test/helpers.js";
+import { controlNode, stopNode } from "../test/appnode.js";
+import { emptyAppDataDir, eventually } from "../test/helpers.js";
 
 /**
  * DIW-113 end to end, on the real app: the page served from https://app.<rpId>/, sign-in with the
  * owner's password, Home › Running now, starting a run on a local git folder through the
- * embedded control plane and a real runner (with a test-only fake agent), pause, resume, stop, a
+ * local node and a real runner (with a test-only fake agent), pause, resume, stop, a
  * failed run, the EN/AR switch, light and dark. Each state is saved as a screenshot under
- * e2e/screenshots/ (the PR compares them with the Figma frames). macOS only, like app.e2e.
+ * e2e/screenshots/ (the PR compares them with the Figma frames).
  */
-// Linux runs the suites too (DIW-889); Windows waits for DIW-890.
-const supported = process.platform !== "win32";
 // No trailing separator: on Windows a trailing backslash escapes the quote around the argument.
 const APP_DIR = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
 const SHOTS = fileURLToPath(new URL("screenshots/", import.meta.url));
@@ -148,6 +153,7 @@ let page: Page;
 let daemon: RunnerDaemon | undefined;
 let folder: string;
 let serverUrl: string;
+let harnessRefresh: RefreshSessionRequest;
 let dataDir: string;
 /** Starts this Mac's runner again (same home, keys and fake agent), as after a restart. */
 let startRunner: () => Promise<RunnerDaemon>;
@@ -257,6 +263,21 @@ async function expectWindowButtons(locale: "en" | "ar", inset: number): Promise<
 }
 
 /** Sets the window's width; returns the width it had. */
+async function submitRun(page: Page): Promise<void> {
+  const dialog = page.getByRole("dialog", { name: "Start a run" });
+  const submit = dialog.getByRole("button", { name: "Start run", exact: true });
+  const error = dialog.getByRole("alert");
+  await expect.poll(() => submit.isEnabled(), { timeout: 30_000 }).toBe(true);
+  // A Windows CI console can take native focus while Electron is still running.
+  await submit.evaluate((button) => {
+    (button as { click(): void }).click();
+  });
+  await expect
+    .poll(async () => !(await dialog.isVisible()) || (await error.isVisible()), { timeout: 30_000 })
+    .toBe(true);
+  if (await error.isVisible()) throw new Error(await error.innerText());
+}
+
 async function resizeWindow(width: number): Promise<number> {
   const before = await app?.evaluate(({ BrowserWindow }, next) => {
     const [target] = BrowserWindow.getAllWindows();
@@ -268,7 +289,8 @@ async function resizeWindow(width: number): Promise<number> {
 }
 
 async function setLanguage(locale: "en" | "ar"): Promise<void> {
-  await page.getByRole("radio", { name: locale === "en" ? "EN" : "عربي" }).click();
+  const switcher = page.locator(".dw-language-switch").first();
+  await switcher.getByRole("radio", { name: locale === "en" ? "EN" : "عربي" }).click();
   await expect
     .poll(() =>
       page.evaluate(
@@ -293,7 +315,7 @@ async function shots(name: string): Promise<void> {
   await setTheme("light");
 }
 
-describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
+describe("desktop shell (DIW-113)", () => {
   beforeAll(async () => {
     await mkdir(SHOTS, { recursive: true });
     dataDir = await emptyAppDataDir();
@@ -310,8 +332,17 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
       timeout: 60_000,
     });
     page = await app.firstWindow();
-    await app.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0]?.setContentSize(1440, 900);
+    await app.evaluate(({ BrowserWindow, screen }) => {
+      const window = BrowserWindow.getAllWindows()[0];
+      if (window === undefined) return;
+      if (process.platform === "win32") {
+        window.setBounds(screen.getDisplayMatching(window.getBounds()).workArea);
+        // Keep the wide screenshot layout even on a small or high-DPI Windows console.
+        const [width = 1440] = window.getContentSize();
+        window.webContents.setZoomFactor(Math.min(width / 1440, 1));
+        return;
+      }
+      window.setContentSize(1440, 900);
     });
     const status = await eventually(async () => {
       const current: ControlPlaneStatus = await page.evaluate(() =>
@@ -319,7 +350,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
       );
       if (current.phase === "failed") throw new Error(JSON.stringify(current.error));
       return current.phase === "ready" ? current : undefined;
-    }, 120_000);
+    }, 300_000);
     serverUrl = status.serverUrl ?? "";
 
     // The owner (first run is DIW-111; here the harness creates it with the setup code).
@@ -332,7 +363,12 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
       body: JSON.stringify({ ...OWNER, setupCode: setup?.code ?? null }),
     });
     expect(created.status).toBe(201);
-    const { tokens } = (await created.json()) as { tokens: { accessToken: string } };
+    const { tokens, device, deviceKey } = CreateOwnerResult.parse(await created.json());
+    if (!deviceKey) throw new Error("the new harness device has no credential");
+    harnessRefresh = {
+      refreshToken: tokens.refreshToken,
+      credential: { deviceId: device.id, deviceKey },
+    };
     // First run is done (first-run.e2e covers it): the owner has a workspace.
     const workspace = await fetch(`${serverUrl}/v1/workspaces`, {
       method: "POST",
@@ -355,16 +391,15 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     const runnerHome = await mkdtemp(join(dataDir, "..", "runner-"));
     const bin = join(runnerHome, "bin");
     await mkdir(bin);
-    await writeFile(
-      join(bin, "claude"),
-      `#!/bin/sh\nif [ "$1" = "--version" ]; then echo "2.1.0 (Claude Code)"; else echo '{"loggedIn":true}'; fi\n`,
-    );
-    await chmod(join(bin, "claude"), 0o755);
-    await writeFile(
-      join(bin, "codex"),
-      `#!/bin/sh\nif [ "$1" = "--version" ]; then echo "codex-cli 0.48.0"; else echo "Logged in using ChatGPT"; fi\n`,
-    );
-    await chmod(join(bin, "codex"), 0o755);
+    const windows = process.platform === "win32";
+    const suffix = windows ? ".exe" : "";
+    const claude = join(bin, `claude${suffix}`);
+    const fixture = fileURLToPath(new URL("./fixtures/tool-probe.go", import.meta.url));
+    execFileSync("go", ["build", "-o", claude, fixture]);
+    await copyFile(claude, join(bin, `codex${suffix}`));
+    const gitPaths = windows
+      ? [join(process.env["ProgramFiles"] ?? "C:\\Program Files", "Git", "cmd")]
+      : ["/usr/bin", "/bin"];
     const enrollment = RunnerEnrollment.parse(
       await (
         await fetch(`${serverUrl}/v1/runners/enrollments`, {
@@ -390,17 +425,19 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
         adapters: [fakeClaude(), fakeCodex()],
         keyStores,
         logger: pino({ level: "silent" }),
-        scan: { env: { PATH: `${bin}:/usr/bin:/bin` } },
+        scan: { env: { PATH: [bin, ...gitPaths].join(delimiter) } },
       });
     daemon = await startRunner();
 
     // The local folder: a git repository with one commit.
     folder = join(runnerHome, "Ajrly");
     await mkdir(folder);
+    const gitConfig = join(runnerHome, "gitconfig");
+    await writeFile(gitConfig, "");
     const git = (...args: string[]) =>
       execFileSync("git", ["-c", "user.name=T", "-c", "user.email=t@example.com", ...args], {
         cwd: folder,
-        env: { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null" },
+        env: { ...process.env, GIT_CONFIG_GLOBAL: gitConfig, GIT_CONFIG_NOSYSTEM: "1" },
       });
     git("init", "--quiet", "--initial-branch=main");
     await writeFile(join(folder, "README.md"), "# Ajrly\n");
@@ -412,6 +449,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
   afterAll(async () => {
     await daemon?.stop();
     await app?.close();
+    await stopNode(dataDir);
   });
 
   it("serves the page from https://app.<rpId>/ and gives it no file:// or network access", async () => {
@@ -490,8 +528,17 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     await expect.poll(pageDirection).toBe("rtl");
     const arabic = page.getByRole("radio", { name: "عربي" });
     await expect.poll(() => arabic.evaluate(isFocused)).toBe(true);
-    expect(await arabic.getAttribute("tabindex")).toBe("0");
-    expect(await page.getByRole("radio", { name: "EN" }).getAttribute("tabindex")).toBe("-1");
+    const english = page.getByRole("radio", { name: "EN" });
+    await expect
+      .poll(
+        () => Promise.all([arabic.getAttribute("tabindex"), english.getAttribute("tabindex")]),
+        {
+          timeout: 10_000,
+        },
+      )
+      .toEqual(["0", "-1"]);
+    // Re-focus before the return key: a lost focus leaves dir at rtl and every later test fails.
+    await arabic.focus();
     await page.keyboard.press("ArrowLeft");
     await expect.poll(pageDirection).toBe("ltr");
     await shots("s12-sign-in");
@@ -576,7 +623,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
       await shot(`start-run.en.${theme}`);
     }
     await setTheme("light");
-    await page.getByRole("button", { name: "Start run" }).click();
+    await submitRun(page);
     await page.getByRole("heading", { name: /Refund rules for partial cancellations/ }).waitFor();
     expect(page.url()).toMatch(
       /^https:\/\/app\.diwan\.localhost\/index\.html#\/runs\/[0-9a-f-]{36}$/,
@@ -629,7 +676,9 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     await page.getByText("Paused at a checkpoint").waitFor({ timeout: 30_000 });
 
     await page.getByRole("button", { name: "Resume" }).click();
-    await expect.poll(() => page.url()).not.toBe(pausedUrl);
+    await page.waitForURL((url) => url.href !== pausedUrl && url.hash.startsWith("#/runs/"), {
+      timeout: 30_000,
+    });
     await page.getByText("Writing tests for refund rules").first().waitFor({ timeout: 30_000 });
 
     await page.getByRole("button", { name: "Stop" }).click();
@@ -644,7 +693,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     await page.getByLabel("Folder").fill(folder);
     await page.getByLabel("Title").fill("Email receipt template");
     await page.getByLabel("What should the agent do?").fill("fail on purpose");
-    await page.getByRole("button", { name: "Start run" }).click();
+    await submitRun(page);
     await page.getByText("Run failed").waitFor({ timeout: 30_000 });
     await page.locator(".xterm-rows").getByText("exit 1").waitFor();
     // The run's details stay reachable after a failure: the tabs remain, the folder is named.
@@ -661,7 +710,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     await page.getByLabel("Folder").fill(folder);
     await page.getByLabel("Title").fill("Hostile output");
     await page.getByLabel("What should the agent do?").fill("print hostile output");
-    await page.getByRole("button", { name: "Start run" }).click();
+    await submitRun(page);
     await page.getByText("Run failed").waitFor({ timeout: 30_000 });
     // Timeline: what the agent wrote stays visible, in order, without its bidi override. The
     // status shows from the run's summary; its events can still be arriving, so wait for them.
@@ -696,7 +745,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     await page.getByLabel("Folder").fill(folder);
     await page.getByLabel("Title").fill("Receipt totals");
     await page.getByLabel("What should the agent do?").fill("hit the limit");
-    await page.getByRole("button", { name: "Start run" }).click();
+    await submitRun(page);
     await page.getByText("Run paused").waitFor({ timeout: 30_000 });
     await page.getByText("Paused: the account reached its limit").waitFor();
     await expect
@@ -705,7 +754,9 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     await shots("s04-run-paused-limit");
     const pausedUrl = page.url();
     await page.getByRole("button", { name: "Resume" }).click();
-    await expect.poll(() => page.url()).not.toBe(pausedUrl);
+    await page.waitForURL((url) => url.href !== pausedUrl && url.hash.startsWith("#/runs/"), {
+      timeout: 30_000,
+    });
     await page.getByText("Run paused").waitFor({ timeout: 30_000 });
     await page.getByRole("button", { name: "Stop" }).click();
     await page.getByText("Stopped").first().waitFor({ timeout: 30_000 });
@@ -719,7 +770,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     await page.getByLabel("Folder").fill(folder);
     await page.getByLabel("Title").fill("Webhook retries");
     await page.getByLabel("What should the agent do?").fill("work on the webhook retries");
-    await page.getByRole("button", { name: "Start run" }).click();
+    await submitRun(page);
     await page.getByText("Writing tests for refund rules").first().waitFor({ timeout: 30_000 });
     // The runner shuts down mid-run: it pauses the run at a checkpoint and goes away.
     await daemon?.stop();
@@ -745,7 +796,7 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
       await page.getByLabel("Folder").fill(folder);
       await page.getByLabel("Title").fill(title);
       await page.getByLabel("What should the agent do?").fill("report usage today");
-      await page.getByRole("button", { name: "Start run" }).click();
+      await submitRun(page);
       await page.getByText("Reading the receipts").first().waitFor({ timeout: 30_000 });
       if (agent === "Codex") {
         // A cost nobody knows is said so, with the tokens; never $0.00.
@@ -797,16 +848,16 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
   it("keeps Usage's last figures and offers Try again when it can't load (DIW-114)", async () => {
     await page.getByRole("button", { name: "Home" }).click();
     await page.getByText("Running now").waitFor();
-    const [server] = (await processesMentioning(`--diwan-data-dir ${dataDir}`)).filter((line) =>
-      line.command.includes("embedded"),
-    );
-    expect(server).toBeDefined();
-    process.kill(server?.pid ?? 0, "SIGKILL");
-    await page.locator('.dw-banner[data-tone="offline"]').waitFor({ timeout: 10_000 });
-    await page.getByRole("button", { name: "Usage", exact: true }).click();
-    await page.getByText("Couldn’t load usage").waitFor({ timeout: 10_000 });
-    await shots("s08-usage-error");
-    await page.getByRole("button", { name: "Home" }).click();
+    await controlNode(dataDir, "stop");
+    try {
+      await page.locator('.dw-banner[data-tone="offline"]').waitFor({ timeout: 20_000 });
+      await page.getByRole("button", { name: "Usage", exact: true }).click();
+      await page.getByText("Couldn’t load usage").waitFor({ timeout: 20_000 });
+      await shots("s08-usage-error");
+      await page.getByRole("button", { name: "Home" }).click();
+    } finally {
+      await controlNode(dataDir, "start");
+    }
     await page
       .locator('.dw-banner[data-tone="offline"]')
       .waitFor({ state: "detached", timeout: 60_000 });
@@ -820,25 +871,55 @@ describe.skipIf(!supported)("desktop shell (DIW-113)", () => {
     await page.getByRole("button", { name: "Home" }).click();
     await page.getByText("Running now").waitFor();
     const banner = page.locator('.dw-banner[data-tone="offline"]');
-    for (const locale of ["en", "ar"] as const) {
-      await setLanguage(locale);
-      for (const theme of ["light", "dark"] as const) {
-        await setTheme(theme);
-        // The real thing: the control plane's server dies; the supervisor restarts it.
-        const [server] = (await processesMentioning(`--diwan-data-dir ${dataDir}`)).filter((line) =>
-          line.command.includes("embedded"),
-        );
-        expect(server).toBeDefined();
-        process.kill(server?.pid ?? 0, "SIGKILL");
-        await banner.waitFor({ timeout: 10_000 });
+    // Keep the server down across language changes and page remounts. The last known
+    // stream state must remain visible throughout, even when no new IPC event arrives.
+    await controlNode(dataDir, "stop");
+    try {
+      for (const locale of ["en", "ar"] as const) {
+        await setLanguage(locale);
+        await banner.waitFor({ timeout: 20_000 });
         await expect
           .poll(() => banner.textContent())
           .toContain(locale === "en" ? "Last synced" : "آخر مزامنة");
-        await shot(`s01-home-offline.${locale}.${theme}`);
-        await banner.waitFor({ state: "detached", timeout: 60_000 });
+        for (const theme of ["light", "dark"] as const) {
+          await setTheme(theme);
+          await shot(`s01-home-offline.${locale}.${theme}`);
+        }
       }
+    } finally {
+      await controlNode(dataDir, "start");
+      await setLanguage("en");
+      await setTheme("light");
     }
-    await setLanguage("en");
-    await setTheme("light");
+    await banner.waitFor({ state: "detached", timeout: 60_000 });
   });
+  it("keeps the same run running and controllable after Electron quits", async () => {
+    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByText("Nothing is running").waitFor();
+    await page.getByRole("button", { name: "Start a run" }).click();
+    await page.getByLabel("Folder").fill(folder);
+    await page.getByLabel("Title").fill("Desktop quit");
+    await page.getByLabel("What should the agent do?").fill("work until stopped");
+    await submitRun(page);
+    await page.getByText("Writing tests for refund rules").first().waitFor({ timeout: 30_000 });
+    const path = new URL(page.url()).hash.slice(1);
+    expect(path).toMatch(/^\/runs\/[0-9a-f-]{36}$/);
+    const url = `${serverUrl}/v1${path}`;
+    const session = await fetch(`${serverUrl}/v1/auth/refresh`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(harnessRefresh),
+    });
+    expect(session.status).toBe(200);
+    const { accessToken } = TokenPair.parse(await session.json());
+    const headers = { authorization: `Bearer ${accessToken}` };
+    if (!app) throw new Error("desktop is not running");
+    await app.close();
+    app = undefined;
+    const running = await fetch(url, { headers });
+    expect(running.status).toBe(200);
+    expect(await running.json()).toMatchObject({ id: path.split("/").pop(), state: "running" });
+    const stopped = await fetch(`${url}/stop`, { method: "POST", headers });
+    expect(stopped.ok).toBe(true);
+  }, 120_000);
 });

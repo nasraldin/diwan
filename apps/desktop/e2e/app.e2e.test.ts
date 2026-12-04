@@ -7,9 +7,9 @@ import { type ElectronApplication, type Page, _electron } from "playwright-core"
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { DiwanDesktopApi } from "../src/main/api.js";
-import type { ControlPlaneStatus } from "../src/control-plane/status.js";
-import { dataLayout } from "../src/control-plane/layout.js";
-import { emptyAppDataDir, eventually, processesMentioning } from "../test/helpers.js";
+import type { ControlPlaneStatus } from "../src/node/status.js";
+import { uninstallNode } from "../test/appnode.js";
+import { emptyAppDataDir, processesMentioning } from "../test/helpers.js";
 
 /**
  * The page's globals (no DOM types in this package): the preload bridge and a test hook.
@@ -21,14 +21,9 @@ interface AppWindow {
 }
 
 /**
- * The real app: Electron, its preload bridge, the Keychain (safeStorage) and the vendored
- * Node.js, on an empty data folder (DIWAN_DATA_DIR). macOS and Linux (DIW-889); Windows is
- * skipped, saying so, until DIW-890. safeStorage needs the Keychain or a Secret Service keyring.
+ * The real app: Electron, its preload bridge and the node on this machine, on an empty data
+ * folder (DIWAN_DATA_DIR). Each guest uses its native credential store.
  */
-const supported = process.platform !== "win32";
-if (!supported) {
-  console.warn(`app.e2e: skipped on ${process.platform} until DIW-890`);
-}
 
 // No trailing separator: on Windows a trailing backslash escapes the quote around the argument.
 const APP_DIR = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
@@ -45,12 +40,9 @@ afterEach(async () => {
  * bare test timeout (which, at 120 s, used to be shorter than one launch's own limits).
  */
 const LAUNCH_MS = 60_000;
-/** The control plane's start, Postgres → Temporal → API, on a busy machine. */
-const READY_MS = 120_000;
-/**
- * Quit: the ordered stop, the Electron exit (about 10 s of it is Node's inspector waiting for
- * Playwright to detach) and every child process gone.
- */
+/** The node's first start, including the PostgreSQL download, on a busy machine. */
+const READY_MS = 300_000;
+/** Quit: the Electron exit. The node keeps running (DIW-975). */
 const QUIT_MS = 60_000;
 /** Everything else the test does between the phases (HTTP calls, file reads). */
 const CHECKS_MS = 30_000;
@@ -84,9 +76,8 @@ async function ready(page: Page): Promise<ControlPlaneStatus> {
   }
 }
 
-/** Closes the app the way Quit does and waits until none of its processes is left. */
-async function quit(app: ElectronApplication, dataDir: string): Promise<void> {
-  const deadline = Date.now() + QUIT_MS;
+/** Closes the app the way Quit does. The node is a system service and is left running. */
+async function quit(app: ElectronApplication): Promise<void> {
   let timer: NodeJS.Timeout | undefined;
   await Promise.race([
     app.close(),
@@ -99,10 +90,6 @@ async function quit(app: ElectronApplication, dataDir: string): Promise<void> {
     clearTimeout(timer);
   });
   apps.splice(apps.indexOf(app), 1);
-  await eventually(
-    async () => (await processesMentioning(dataDir)).length === 0,
-    Math.max(0, deadline - Date.now()),
-  );
 }
 
 const OWNER = {
@@ -115,77 +102,69 @@ const OWNER = {
   credential: null,
 };
 
-describe.skipIf(!supported)("Diwan app on a fresh data folder", () => {
+describe("Diwan app on a fresh data folder", () => {
   it(
-    "starts everything with no Docker, survives a restart, and leaves nothing running",
+    "finds or installs the node, survives a restart, and leaves the node running after quit",
     async () => {
       const dataDir = await emptyAppDataDir();
-      const first = await launch(dataDir);
-      const pushed: string[] = [];
-      await first.page.exposeFunction("recordPhase", (phase: string) => pushed.push(phase));
-      await first.page.evaluate(() => {
-        const page = globalThis as unknown as AppWindow;
-        page.diwan.controlPlane.onStatus((status) => {
-          void page.recordPhase(status.phase);
+      try {
+        const first = await launch(dataDir);
+        const pushed: string[] = [];
+        await first.page.exposeFunction("recordPhase", (phase: string) => pushed.push(phase));
+        await first.page.evaluate(() => {
+          const page = globalThis as unknown as AppWindow;
+          page.diwan.controlPlane.onStatus((status) => {
+            void page.recordPhase(status.phase);
+          });
         });
-      });
 
-      // Nothing starts until the owner picks "On this Mac" (first run A2, docs/17 §3).
-      expect((await getStatus(first.page)).phase).toBe("stopped");
-      expect(await processesMentioning(join(dataDir, "control-plane"))).toEqual([]);
-      await first.page.evaluate(() =>
-        (globalThis as unknown as AppWindow).diwan.connection.useThisMac(),
-      );
+        // Nothing starts until the owner picks "On this Mac" (first run A2, docs/17 §3).
+        // Match the node's data folder only: Electron helpers also mention DIWAN_DATA_DIR.
+        expect((await getStatus(first.page)).phase).toBe("stopped");
+        expect(await processesMentioning(join(dataDir, "node"))).toEqual([]);
+        await first.page.evaluate(() =>
+          (globalThis as unknown as AppWindow).diwan.connection.useThisMac(),
+        );
 
-      const status = await ready(first.page);
-      expect(status.components.map((each) => each.state)).toEqual(["ready", "ready", "ready"]);
-      expect(pushed).toContain("ready");
-      const health = await fetch(`${status.serverUrl ?? ""}/v1/health`);
-      expect(await health.json()).toMatchObject({ status: "ok", database: "up" });
+        const status = await ready(first.page);
+        expect(status.components.map((each) => each.state)).toEqual(["ready"]);
+        expect(pushed).toContain("ready");
+        const health = await fetch(`${status.serverUrl ?? ""}/v1/health`);
+        expect(await health.json()).toMatchObject({ status: "ok", database: "up" });
 
-      // The setup code reaches the window over IPC; without it, loopback cannot create the owner.
-      expect(status.setupCodeAvailable).toBe(true);
-      const setup = await first.page.evaluate(() =>
-        (globalThis as unknown as AppWindow).diwan.controlPlane.getSetupCode(),
-      );
-      expect(setup?.code).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
-      const create = (setupCode: string | null) =>
-        fetch(`${status.serverUrl ?? ""}/v1/owner`, {
+        // This machine does not type a setup code: the node listens on loopback.
+        expect(status.setupCodeAvailable).toBe(false);
+        const setup = await first.page.evaluate(() =>
+          (globalThis as unknown as AppWindow).diwan.controlPlane.getSetupCode(),
+        );
+        expect(setup).toBeNull();
+        const created = await fetch(`${status.serverUrl ?? ""}/v1/owner`, {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ ...OWNER, setupCode }),
+          body: JSON.stringify({ ...OWNER, setupCode: null }),
         });
-      expect((await create(null)).status).toBe(403);
-      expect((await create(setup?.code ?? null)).status).toBe(201);
+        expect(created.status).toBe(201);
 
-      // The secret key exists only encrypted by the Keychain-held key (safeStorage).
-      const layout = dataLayout(dataDir);
-      const encrypted = await readFile(layout.secretKeyFile);
-      expect(encrypted.length).toBeGreaterThan(32);
-      expect(encrypted.toString("latin1")).not.toMatch(/^[A-Za-z0-9+/]{43}=$/);
+        await quit(first.app);
 
-      const children = await processesMentioning(dataDir);
-      expect(children.length).toBeGreaterThanOrEqual(5);
-      await quit(first.app, dataDir);
+        // Same folder again: the choice is remembered, same API address, the owner is still there.
+        const second = await launch(dataDir);
+        const again = await ready(second.page);
+        expect(again.serverUrl).toBe(status.serverUrl);
+        expect(again.setupCodeAvailable).toBe(false);
+        const auth = await fetch(`${again.serverUrl ?? ""}/v1/auth/status`);
+        expect(await auth.json()).toEqual({ ownerExists: true, setupCodeRequired: false });
+        await quit(second.app);
 
-      // Same folder again: the choice is remembered, same API address, the owner is still there.
-      const second = await launch(dataDir);
-      const again = await ready(second.page);
-      expect(again.serverUrl).toBe(status.serverUrl);
-      expect(again.setupCodeAvailable).toBe(false);
-      const auth = await fetch(`${again.serverUrl ?? ""}/v1/auth/status`);
-      expect(await auth.json()).toEqual({ ownerExists: true, setupCodeRequired: false });
-      await quit(second.app, dataDir);
+        // Quitting the app leaves the API answering.
+        const still = await fetch(`${status.serverUrl ?? ""}/v1/health`);
+        expect(still.status).toBe(200);
 
-      const log = await readFile(join(layout.logsDir, "control-plane.log"), "utf8");
-      const lines = log
-        .split("\n")
-        .filter((line) =>
-          /"msg":"(control plane phase|component state|app ready|app quitting)"/.test(line),
-        );
-      // Evidence for the PR: the status transitions of both runs.
-      console.info(lines.join("\n"));
-      for (const secret of [setup?.code ?? "", OWNER.password]) expect(log).not.toContain(secret);
+        const log = await readFile(join(dataDir, "node", "data", "logs", "node.log"), "utf8");
+        expect(log).not.toContain(OWNER.password);
+      } finally {
+        await uninstallNode(dataDir);
+      }
     },
     TEST_MS,
   );

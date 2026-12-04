@@ -74,6 +74,11 @@ function main() {
   const problem = goVersionProblem(pinned, version.error ? "" : (version.stdout ?? "").trim());
   if (problem) fail("Go version", module, problem);
 
+  if (module === join(root, "node")) {
+    const prepared = go(["run", "./_tools/preparetemporal"], { cwd: module });
+    if (prepared.status !== 0) fail("prepare Temporal", module);
+  }
+
   console.log("go check: build");
   const list = go(["list", "-f", '{{if eq .Name "main"}}{{.ImportPath}}{{end}}', "./..."], {
     capture: true,
@@ -126,12 +131,20 @@ function main() {
   // package timeout on a loaded CI runner (DIW-1011; seen on PR #106 as
   // "Test killed with quit: ran too long (11m0s)" in node/internal/auth).
   console.log("go check: tests (race detector)");
-  if (go(["test", "-race", "-count=1", "-timeout", "30m", "./..."], { cwd: module }).status !== 0) {
+  const testPackages =
+    module === join(root, "node") ? ["./...", "./_tools/preparetemporal"] : ["./..."];
+  if (
+    go(["test", "-race", "-count=1", "-timeout", "30m", ...testPackages], { cwd: module })
+      .status !== 0
+  ) {
     fail("tests", module);
   }
 
   console.log("go check: known vulnerabilities");
-  if (go(["run", GOVULNCHECK, "./..."], { cwd: module }).status !== 0) {
+  // Bound the scanner on shared CI workers without constraining the embedded Temporal server.
+  const scanEnv =
+    process.env.GITHUB_ACTIONS === "true" ? { GOMEMLIMIT: "1536MiB", GOMAXPROCS: "2" } : {};
+  if (go(["run", GOVULNCHECK, "./..."], { cwd: module, env: scanEnv }).status !== 0) {
     fail("known vulnerabilities", module);
   }
 

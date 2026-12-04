@@ -76,6 +76,10 @@ allowBuilds:
   electron-winstaller: false
 
 overrides:
+  # Security fixes for the process launcher, diagram sanitizer and packaging tools.
+  cross-spawn: 7.1.1
+  dompurify: 3.5.0
+  tar: 8.0.2
   # GHSA-g3hv-75wg-m249 (DoS via globparts amplification) is fixed only in minimatch 11.0.1+.
   # ESLint's @eslint/config-array still asks for ^10; it only uses Minimatch#match and the
   # dot/flipNegate options, which 11 keeps. Remove once ESLint depends on minimatch 11:

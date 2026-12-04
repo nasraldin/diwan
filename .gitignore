@@ -31,3 +31,5 @@ apps/desktop/release/
 # Default output of go build ./cmd/appnode from node/.
 /node/appnode
 /node/appnode.exe
+# Checksum-verified local copy of Temporal used for the OpenTelemetry compatibility patch.
+/node/.patched/

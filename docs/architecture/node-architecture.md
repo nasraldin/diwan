@@ -6,7 +6,7 @@
 
 ## Clients, node and runners
 
-Every client reaches the node through one API. No client starts or owns a service. The diagrams show the target relationships. The local desktop still uses its embedded control plane. The [migration task rows](../15-roadmap-and-tasks.md#headless-node-go-core-and-one-api-21-november-2026) track each implementation and its evidence.
+Every client reaches the node through one API. No client starts or owns a service. The diagrams show the target relationships. The desktop main process connects to the local node over a Unix socket or Windows named pipe (DIW-975). The [migration task rows](../15-roadmap-and-tasks.md#headless-node-go-core-and-one-api-21-november-2026) track each implementation and its evidence.
 
 ```mermaid
 flowchart TB

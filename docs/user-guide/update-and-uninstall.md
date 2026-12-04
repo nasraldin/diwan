@@ -4,7 +4,7 @@
 
 The app does not update itself yet. To update, download the new release and install it over the old one, as you installed it ([macOS](install-macos.md), [Windows](install-windows.md), [Linux](install-linux.md)). Your data, account and settings stay: they live in the data folder, not in the app.
 
-| System | Data folder |
+| System | Desktop preferences and session |
 |---|---|
 | macOS | `~/Library/Application Support/Diwan` |
 | Windows | `%APPDATA%\Diwan` |
@@ -16,4 +16,4 @@ The app does not update itself yet. To update, download the new release and inst
 - **Windows:** Settings › Apps › Installed apps, find the app, **Uninstall**.
 - **Linux:** for the `.deb`, `sudo apt remove <package>`; for the AppImage, delete the file.
 
-Uninstalling keeps the data folder, so a later install picks up where you left off. To remove everything, delete the data folder too. On macOS and Linux the app's secret key is also kept in your keychain or keyring; you can delete its entry there.
+Removing the desktop app keeps the local node and its database. To remove the node service as well, run its `appnode uninstall` command before removing the app. Use administrator approval on Windows. The command keeps your node data for a later installation. The runner home you chose and the desktop preferences listed above are stored separately. On macOS and Linux the app's secret key is also kept in your keychain or keyring; you can delete its entry there.

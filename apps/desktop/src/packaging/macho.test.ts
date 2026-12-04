@@ -2,10 +2,9 @@ import { execFileSync } from "node:child_process";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { describe, expect, inject, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { emptyDataDir } from "../../test/helpers.js";
-import { postgresBinaries } from "../control-plane/postgres.js";
 import { machoMinimumMacOS, minimumMacOS } from "./macho.js";
 
 const onMac = process.platform === "darwin";
@@ -47,20 +46,10 @@ describe("machoMinimumMacOS", () => {
     await expect(machoMinimumMacOS(path)).rejects.toThrow();
   });
 
-  it.skipIf(!onMac)(
-    "agrees with otool on the vendored programs and universal Postgres",
-    async () => {
-      const programs = [
-        inject("vendoredNodePath"),
-        inject("temporalPath"),
-        postgresBinaries().postgres,
-      ];
-      for (const path of programs) {
-        const { major, minor } = await machoMinimumMacOS(path);
-        expect(`${String(major)}.${String(minor)}`).toBe(otoolMinimum(path));
-      }
-      // Node.js 26 needs macOS 13.5, more than Electron or Postgres: the app's minimum follows it.
-      expect(await minimumMacOS(programs)).toBe("13.5");
-    },
-  );
+  it.skipIf(!onMac)("agrees with otool on a system Mach-O", async () => {
+    const path = "/bin/ls";
+    const { major, minor } = await machoMinimumMacOS(path);
+    expect(`${String(major)}.${String(minor)}`).toBe(otoolMinimum(path));
+    expect(await minimumMacOS([path])).toBe(otoolMinimum(path));
+  });
 });

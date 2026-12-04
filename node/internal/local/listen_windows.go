@@ -4,6 +4,7 @@ package local
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net"
 	"os"
@@ -80,7 +81,7 @@ func createPipe(path string, sa *windows.SecurityAttributes, first bool) (window
 	if first {
 		flags |= windows.FILE_FLAG_FIRST_PIPE_INSTANCE
 	}
-	// HTTP reads and writes concurrently. Overlapped handles let os.File poll both directions.
+	// HTTP reads and writes can overlap, and must be interruptible by deadlines.
 	return windows.CreateNamedPipe(name, flags,
 		windows.PIPE_TYPE_BYTE|windows.PIPE_READMODE_BYTE|windows.PIPE_WAIT,
 		windows.PIPE_UNLIMITED_INSTANCES, pipeBuffer, pipeBuffer, 0, sa)
@@ -93,13 +94,16 @@ func connectPipe(h windows.Handle) error {
 		return err
 	}
 	defer func() { _ = windows.CloseHandle(event) }()
-	overlapped := windows.Overlapped{HEvent: event}
-	err = windows.ConnectNamedPipe(h, &overlapped)
-	if err == windows.ERROR_IO_PENDING {
+	op := windows.Overlapped{HEvent: event}
+	switch err := windows.ConnectNamedPipe(h, &op); err {
+	case windows.ERROR_PIPE_CONNECTED:
+		return nil
+	case windows.ERROR_IO_PENDING:
 		var transferred uint32
-		err = windows.GetOverlappedResult(h, &overlapped, &transferred, true)
+		return windows.GetOverlappedResult(h, &op, &transferred, true)
+	default:
+		return err
 	}
-	return err
 }
 
 type accepted struct {
@@ -131,8 +135,7 @@ func (l *pipeListener) loop() {
 			_ = windows.CloseHandle(h)
 			return
 		}
-		err := connectPipe(h)
-		if err != nil && err != windows.ERROR_PIPE_CONNECTED {
+		if err := connectPipe(h); err != nil {
 			_ = windows.CloseHandle(h)
 			select {
 			case <-l.done:
@@ -222,7 +225,16 @@ func newPipeConn(h windows.Handle, path string) net.Conn {
 	return &pipeConn{file: os.NewFile(uintptr(h), path), path: path}
 }
 
-func (c *pipeConn) Read(b []byte) (int, error)  { return c.file.Read(b) }
+func (c *pipeConn) Read(b []byte) (int, error) {
+	n, err := c.file.Read(b)
+	// net/http uses a read deadline to interrupt its background read after each request.
+	// Return the net.Error directly so it keeps the connection alive after that deadline.
+	if errors.Is(err, os.ErrDeadlineExceeded) {
+		return n, os.ErrDeadlineExceeded
+	}
+	return n, err
+}
+
 func (c *pipeConn) Write(b []byte) (int, error) { return c.file.Write(b) }
 func (c *pipeConn) Close() error                { return c.file.Close() }
 func (c *pipeConn) LocalAddr() net.Addr         { return pipeAddr(c.path) }

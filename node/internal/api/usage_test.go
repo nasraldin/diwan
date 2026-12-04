@@ -2,10 +2,13 @@ package api
 
 import (
 	"context"
+	"encoding/json"
 	"math"
 	"strconv"
 	"testing"
 	"time"
+
+	"node/internal/schema"
 
 	usagev1 "node/internal/gen/app/usage/v1"
 )
@@ -56,7 +59,7 @@ func (f *usageFixture) start(t *testing.T, account, title string) string {
 	t.Helper()
 	f.runs++
 	return f.insertID(t, `INSERT INTO runs (id, runner_id, provider_account_id, adapter, task_key, title, slug, workspace, project, branch, prompt, stage, state, activity)
-		VALUES (gen_random_uuid(), $1, $2, 'claude-code', 'DIW-'||$3::text, $4, 'slug', 'Home', 'Ajrly', 'main', 'Work on it.', 'build', 'running', 'working')
+		VALUES (gen_random_uuid(), $1, $2, 'claude-code', 'DIW-'||$3::text, $4, 'slug', 'Home', 'Ajrly', 'main', 'Work on it.', 'implement', 'running', 'working')
 		RETURNING id::text`, f.runner, account, strconv.Itoa(f.runs), title)
 }
 
@@ -237,6 +240,24 @@ func usageCaptureAndTheUsageViewCase6(t *testing.T) {
 	sameTotals(t, "totals", s.GetTotals(), &usagev1.UsageTotals{})
 	if len(s.GetRuns()) != 0 || len(s.GetAccounts()) < 2 {
 		t.Fatalf("%v", s)
+	}
+	// Zod's UsageAccount requires lastLimit and remaining as null when unset (DIW-975 desktop).
+	raw, err := schema.MarshalJSON(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var body map[string]any
+	if err := json.Unmarshal(raw, &body); err != nil {
+		t.Fatal(err)
+	}
+	for i, item := range body["accounts"].([]any) {
+		acc := item.(map[string]any)
+		if v, ok := acc["lastLimit"]; !ok || v != nil {
+			t.Fatalf("accounts[%d].lastLimit = %v, want null", i, v)
+		}
+		if v, ok := acc["remaining"]; !ok || v != nil {
+			t.Fatalf("accounts[%d].remaining = %v, want null", i, v)
+		}
 	}
 	if _, err := f.usage.GetUsage(t.Context(), &usagev1.GetUsageRequest{}); codeOf(err) != CodeUnauthorized {
 		t.Fatalf("anonymous: %v", err)

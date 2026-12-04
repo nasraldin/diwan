@@ -26,7 +26,7 @@ env:
 # - desktop e2e (macos) and desktop e2e (linux) run, each in a fresh VM on the owner's Mac (Tart,
 #   QEMU), when the change reaches @diwan/desktop's tests.
 # - desktop build (linux) and desktop build (windows) package the desktop app for Linux and
-#   Windows (x64, arm64) on the same condition; the Windows one in a fresh Windows 11 VM.
+#   Windows (x64, arm64) on the same condition. The Windows job also runs Electron e2e in its fresh VM.
 # The decision is .github/scripts/ci-changes.sh, tested by ci-changes.test.sh in the changes job.
 # Changing this file or those scripts runs everything. If the changes job fails, verify and swift client run in full.
 jobs:
@@ -71,12 +71,16 @@ jobs:
           echo "$result" | grep -E '^(scope|swift)=' >> "$GITHUB_OUTPUT"
 
   verify:
+    env:
+      # Run at most two Go packages concurrently; Temporal needs the worker CPUs on restart.
+      GOFLAGS: "-p=2"
     name: verify
     needs: changes
     # Runs even if the changes job failed, then in full: a skipped required check counts as passed.
-    if: ${{ !cancelled() }}
-    runs-on: *linux-runner
-    timeout-minutes: 20
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ci-proxmox-linux
+    # The Go race suite alone permits 30 minutes per package. Leave time for schema and workspace checks.
+    timeout-minutes: 60
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -94,7 +98,7 @@ jobs:
       - name: Set up pnpm (version from packageManager)
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          cache: true
+          cache: false
 
       - name: Install
         run: pnpm install --frozen-lockfile
@@ -149,7 +153,12 @@ jobs:
       # TypeScript, Swift, OpenAPI) what proto/ generates now (scripts/proto/check.mjs). The Swift
       # plugins are built with the runner's Swift toolchain, as the swift client job uses.
       - name: Schema
-        run: pnpm check:proto
+        env:
+          SCHEMA_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.sha }}
+        run: |
+          # The depth-two checkout already contains the baseline. Keep checkout credentials out of Git.
+          git update-ref refs/remotes/origin/main "$SCHEMA_BASE_SHA"
+          pnpm check:proto
 
       # Known vulnerabilities in production dependencies (docs/engineering/secure-development.md §4).
       # It asks the npm registry; a finding is fixed or, with a reason, ignored in pnpm-workspace.yaml.
@@ -223,6 +232,12 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
 
+      - name: Set up Go (version from .go-version)
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
       - name: Set up Node.js (version from .nvmrc)
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -248,7 +263,7 @@ jobs:
         if: steps.reach.outputs.run == 'true'
         run: pnpm turbo run build --filter=@diwan/desktop...
 
-      # The tests' data folders (and the control plane's logs in them) go under the job's
+      # The tests' data folders (and the node's logs in them) go under the job's
       # temporary folder, so a failed run can keep them.
       - name: Electron e2e
         if: steps.reach.outputs.run == 'true'
@@ -259,7 +274,7 @@ jobs:
           mkdir -p "$E2E_TMP"
           TMPDIR="$E2E_TMP" pnpm --filter @diwan/desktop run test:e2e
 
-      - name: Keep the screenshots and control-plane logs of a failed run
+      - name: Keep the screenshots and node logs of a failed run
         if: failure() && steps.reach.outputs.run == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -285,6 +300,12 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
 
+      - name: Set up Go (version from .go-version)
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
       - name: Set up Node.js (version from .nvmrc)
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -310,7 +331,7 @@ jobs:
         if: steps.reach.outputs.run == 'true'
         run: pnpm turbo run build --filter=@diwan/desktop...
 
-      # The tests' data folders (and the control plane's logs in them) go under the job's
+      # The tests' data folders (and the node's logs in them) go under the job's
       # temporary folder, so a failed run can keep them.
       - name: Electron e2e
         if: steps.reach.outputs.run == 'true'
@@ -321,7 +342,7 @@ jobs:
           mkdir -p "$E2E_TMP"
           TMPDIR="$E2E_TMP" pnpm --filter @diwan/desktop run test:e2e
 
-      - name: Keep the screenshots and control-plane logs of a failed run
+      - name: Keep the screenshots and node logs of a failed run
         if: failure() && steps.reach.outputs.run == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -346,6 +367,12 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
+
+      - name: Set up Go (version from .go-version)
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
 
       - name: Set up Node.js (version from .nvmrc)
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -385,12 +412,23 @@ jobs:
     # The Windows installers of the desktop app (NSIS, x64 and arm64; DIW-888), built on Windows:
     # the owner's Mac, one fresh Windows 11 VM per job (.github/runners/qemu/README.md), whenever
     # the change reaches @diwan/desktop (every task on main or when the changes job failed).
-    name: desktop build (windows)
+    # The Proxmox x64 runner provides an additional native Electron test.
+    name: ${{ matrix.job_name }}
     needs: changes
     # Never a fork's code on the owner's Mac (the repository's fork-PR setting is the real gate).
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: [self-hosted, Windows, ARM64]
-    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - job_name: desktop build (windows)
+            labels: [ci-windows-arm64]
+            package: true
+          - job_name: desktop e2e (windows x64)
+            labels: [ci-proxmox-windows-x64]
+            package: false
+    runs-on: ${{ matrix.labels }}
+    timeout-minutes: 90
     defaults:
       run:
         shell: bash
@@ -401,6 +439,12 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
 
+      - name: Set up Go (version from .go-version)
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
       - name: Set up Node.js (version from .nvmrc)
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -410,9 +454,9 @@ jobs:
       - name: Set up pnpm (version from packageManager)
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      # Both CPUs' platform packages: the x64 Postgres serves both installers (docs/13).
+      # Both CPUs: the package builds appnode for x64 and arm64.
       - name: Install
-        run: pnpm install --frozen-lockfile --cpu=x64 --cpu=arm64
+        run: pnpm install --frozen-lockfile ${{ matrix.package && '--cpu=x64 --cpu=arm64' || '' }}
 
       - name: Does the change reach the desktop app?
         id: reach
@@ -426,12 +470,29 @@ jobs:
         run: pnpm turbo run build --filter=@diwan/desktop...
 
       - name: Package for Windows
-        if: steps.reach.outputs.run == 'true'
+        if: matrix.package && steps.reach.outputs.run == 'true'
         run: pnpm --filter @diwan/desktop run package:win
 
       - name: List the packages
-        if: steps.reach.outputs.run == 'true'
+        if: matrix.package && steps.reach.outputs.run == 'true'
         run: ls -l apps/desktop/release/*-setup.exe
+
+      # Both warm runners start in the signed-in desktop with an administrative token.
+      # A second scheduled task would lose the privileges required by the node service.
+      - name: Run Electron e2e directly in the runner's Windows desktop
+        if: steps.reach.outputs.run == 'true'
+        env:
+          # PostgreSQL's service account must be able to inspect the test directory's ancestors.
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        run: pnpm --filter @diwan/desktop run test:e2e
+
+      - name: Keep the Windows screenshots of a failed run
+        if: failure() && steps.reach.outputs.run == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.package && 'desktop-e2e-screenshots-windows' || 'desktop-e2e-screenshots-windows-x64' }}
+          path: apps/desktop/e2e/screenshots
 
   security:
     name: security

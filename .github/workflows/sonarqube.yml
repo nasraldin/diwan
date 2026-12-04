@@ -52,7 +52,8 @@ jobs:
         shell: bash
         working-directory: node
         run: |
-          go test -timeout 20m -coverprofile=windows.out ./internal/local ./internal/runner/keystore ./internal/runner/outbox ./internal/supervisor/service
+          go run ./_tools/preparetemporal
+          go test -timeout 20m -coverprofile=windows.out ./cmd/appnode ./internal/local ./internal/runner/keystore ./internal/runner/outbox ./internal/supervisor/service
           # Keep Linux's cross-package counts for shared files. Add the Windows-only sources.
           awk 'NR == 1 || /_windows[.]go:/' windows.out > ../windows-coverage.out
       - name: Set up the native Node test runtime
@@ -80,6 +81,8 @@ jobs:
     name: sonarqube
     if: ${{ vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ci-proxmox-linux
+    env:
+      SONAR_SCANNER_JAVA_OPTS: -Xmx512m
     timeout-minutes: 60
     steps:
       - name: Check out
@@ -134,6 +137,9 @@ jobs:
         with:
           projectBaseDir: ${{ runner.temp }}/sonar-base-${{ github.run_id }}-${{ github.run_attempt }}
           args: >-
+            -Dsonar.javascript.node.maxspace=3072
+            -Dsonar.scanner.socketTimeout=180
+            -Dsonar.scanner.responseTimeout=180
             -Dsonar.projectKey=${{ steps.pr.outputs.key }}
             -Dsonar.projectVersion=${{ steps.pr.outputs.base }}
             -Dsonar.scm.revision=${{ steps.pr.outputs.base }}
@@ -158,6 +164,8 @@ jobs:
       - name: Collect Go coverage
         working-directory: node
         run: |
+          go run ./_tools/preparetemporal
+          go test -coverprofile=../temporal-tool-coverage.out ./_tools/preparetemporal
           go test -timeout 30m -coverpkg=./... -coverprofile=../node-coverage.out ./...
 
       - name: Set up the desktop test runtime
@@ -169,31 +177,15 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      - name: Provide lsof for the desktop listener integration test
-        run: |
-          if ! lsof -v >/dev/null 2>&1; then
-            tools_dir=$(mktemp -d "$RUNNER_TEMP/desktop-tools.XXXXXX")
-            cd "$tools_dir"
-            mkdir -p bin root
-            mapfile -t packages < <(apt-get --simulate --reinstall --no-install-recommends install lsof | awk '/^Inst / {print $2}')
-            apt-get download "${packages[@]}"
-            for package in ./*.deb; do dpkg-deb --extract "$package" root; done
-            executable=$(find "$tools_dir/root/usr" -type f -name lsof -print -quit)
-            test -x "$executable"
-            libraries=$(find "$tools_dir/root" -name 'lib*.so.*' -printf '%h\n' | sort -u | paste -sd:)
-            printf "#!/bin/sh\nLD_LIBRARY_PATH=\"%s\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}\" exec \"%s\" \"\$@\"\n" "$libraries" "$executable" > bin/lsof
-            chmod +x bin/lsof
-            bin/lsof -v
-            echo "$tools_dir/bin" >> "$GITHUB_PATH"
-          fi
-
-      - name: Collect desktop coverage
+      - name: Collect workspace coverage
         run: |
           pnpm install --frozen-lockfile
-          node --test --experimental-test-coverage --test-reporter=lcov scripts/e2e/ scripts/release/ scripts/user-guide/ scripts/go/ scripts/proto/ > tools.lcov
-          pnpm turbo run build --filter=@diwan/desktop...
-          pnpm --filter @diwan/desktop exec vitest run --coverage --coverage.reporter=lcov
-          sed -i 's|^SF:src/|SF:apps/desktop/src/|' apps/desktop/coverage/lcov.info
+          node --test --experimental-test-coverage --test-reporter=lcov scripts/e2e/ scripts/governance/ scripts/release/ scripts/user-guide/ scripts/go/ scripts/proto/ > tools.lcov
+          pnpm turbo run build
+          pnpm --recursive --workspace-concurrency=2 --if-present run test --coverage --coverage.reporter=lcov
+          for report in apps/*/coverage/lcov.info packages/*/coverage/lcov.info; do
+            sed "s|^SF:|SF:${report%/coverage/lcov.info}/|" "$report"
+          done > workspaces.lcov
 
       - name: Download Windows coverage for this workflow run
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -214,10 +206,13 @@ jobs:
           SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
         with:
           args: >-
+            -Dsonar.javascript.node.maxspace=3072
+            -Dsonar.scanner.socketTimeout=180
+            -Dsonar.scanner.responseTimeout=180
             -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
-            -Dsonar.go.coverage.reportPaths=windows-coverage.out,node-coverage.out
-            -Dsonar.javascript.lcov.reportPaths=apps/desktop/coverage/lcov.info,tools.lcov,windows-tools.lcov
+            -Dsonar.go.coverage.reportPaths=windows-coverage.out,node-coverage.out,temporal-tool-coverage.out
+            -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
 

@@ -9,6 +9,7 @@ import { type ElectronApplication, type Locator, type Page, _electron } from "pl
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { DiwanDesktopApi } from "../src/main/api.js";
+import { stopNode } from "../test/appnode.js";
 import { emptyAppDataDir } from "../test/helpers.js";
 
 /**
@@ -16,15 +17,13 @@ import { emptyAppDataDir } from "../test/helpers.js";
  * both layouts, Sign in (Touch ID, password, wrong password, lock, recovery code), and the A2
  * server branch. Each state is saved in EN·Light, EN·Dark, AR·Light and AR·Dark under
  * e2e/screenshots/ (the PR compares them with the Figma frames), and the US-14 timings are
- * printed and checked. Remote-server setup also runs on Windows.
+ * printed and checked. macOS only, like app.e2e.
  *
  * Passkeys: Touch ID needs the owner's signed build (docs/14 §5). Here the page's WebAuthn
  * calls go to Playwright's virtual authenticator (`context.credentials`: a real P-256 key per
  * passkey, clientDataJSON with the page's own origin), and the embedded server verifies them
  * for real (SimpleWebAuthn, RP ID `diwan.localhost`, origin `https://app.diwan.localhost`).
  */
-// Local setup needs the embedded control plane, whose Windows port is DIW-890.
-const localSetup = process.platform !== "win32";
 // No trailing separator: on Windows a trailing backslash escapes the quote around the argument.
 const APP_DIR = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
 const SHOTS = fileURLToPath(new URL("screenshots/", import.meta.url));
@@ -82,6 +81,14 @@ async function close(app: ElectronApplication): Promise<void> {
   if (at !== -1) running.splice(at, 1);
 }
 
+/** Quits the app and stops its isolated node so the next suite does not share the host. */
+async function finish(app: ElectronApplication, dataDir: string): Promise<void> {
+  await close(app);
+  // Stop, do not uninstall: removing the unit mid-run reloads systemd and can cancel another
+  // suite's bring-up on Linux. Global teardown uninstalls what remains.
+  await stopNode(dataDir);
+}
+
 async function shot(page: Page, name: string): Promise<void> {
   // Wait for fonts and a settled frame before capturing (avoids a fixed sleep).
   await page.evaluate(async () => {
@@ -114,8 +121,13 @@ const pageDirection = (page: Page): Promise<string> =>
   );
 
 async function setLanguage(page: Page, locale: "en" | "ar"): Promise<void> {
-  await page.getByRole("radio", { name: locale === "en" ? "EN" : "عربي", exact: true }).click();
-  await expect.poll(() => pageDirection(page)).toBe(locale === "ar" ? "rtl" : "ltr");
+  // Prefer the chrome switch: a dialog (or Sign-in over a covered flow) can leave a second
+  // language radio in the tree and trip Playwright's strict mode.
+  const switcher = page.locator(".dw-language-switch").first();
+  await switcher.getByRole("radio", { name: locale === "en" ? "EN" : "عربي", exact: true }).click();
+  await expect
+    .poll(() => pageDirection(page), { timeout: 10_000 })
+    .toBe(locale === "ar" ? "rtl" : "ltr");
 }
 
 /** Saves `name` in EN·Light, EN·Dark, AR·Light and AR·Dark, and returns to EN·Light. */
@@ -176,14 +188,13 @@ const panel = (page: Page): Locator => page.locator("section.dw-chat-panel");
 const log = (page: Page): Locator => page.getByRole("log");
 
 /**
- * The owner step's Continue, once it is one: until the local control plane has started, the
- * button reads "Starting…" (`firstRun.owner.starting`), and on a loaded machine that takes longer
- * than a click's default 30 s (DIW-1011). The budget is the startup's, as for the later waits.
+ * The owner step's Continue, once it is one: until the node on this Mac has started, the button
+ * reads "Starting…" (`firstRun.owner.starting`) or stays disabled, and on a loaded machine that
+ * takes longer than a click's default 30 s (DIW-1011). The budget is the startup's.
  */
-async function continueOwner(scope: Locator): Promise<void> {
-  const button = scope.getByRole("button", { name: "Continue" });
-  await button.waitFor({ timeout: 150_000 });
-  await button.click();
+async function continueOwner(scope: Locator, name: string | RegExp = "Continue"): Promise<void> {
+  // Click waits for visible+enabled; Starting… uses a different accessible name until ready.
+  await scope.getByRole("button", { name }).click({ timeout: 150_000 });
 }
 
 /** The ten recovery codes B1c shows, once they are there. */
@@ -212,7 +223,7 @@ const owner = (page: Page) =>
 /** B1's question: the flow is at B1 and the composer takes the name (not an A2 answer). */
 async function atB1(page: Page): Promise<void> {
   await page.getByText("Now let’s make this Diwan yours. What’s your name?").waitFor({
-    timeout: 120_000,
+    timeout: 300_000,
   });
 }
 
@@ -276,7 +287,6 @@ const isFocused = (element: unknown): boolean =>
 const since = (from: number): number => Math.round((performance.now() - from) / 100) / 10;
 
 describe("first run S12 (DIW-111)", () => {
-  const test = it.runIf(localSetup);
   beforeAll(async () => {
     await mkdir(SHOTS, { recursive: true });
   });
@@ -285,283 +295,313 @@ describe("first run S12 (DIW-111)", () => {
     await Promise.all(running.splice(0).map((app) => app.close().catch(() => undefined)));
   });
 
-  test("US-14: owner and workspace on this Mac in under 3 minutes, passkey added with a virtual authenticator (Conversation)", async () => {
+  it("US-14: owner and workspace on this Mac in under 3 minutes, passkey added with a virtual authenticator (Conversation)", async () => {
     const dataDir = await emptyAppDataDir();
     const t0 = performance.now();
     const { app, page } = await launch(dataDir);
-    const timings = {
-      windowShown: since(t0),
-      whereAnswered: 0,
-      ownerCreated: 0,
-      touchIdAdded: 0,
-      aboutSaved: 0,
-      workspaceCreated: 0,
-    };
+    try {
+      const timings = {
+        windowShown: since(t0),
+        whereAnswered: 0,
+        ownerCreated: 0,
+        touchIdAdded: 0,
+        aboutSaved: 0,
+        workspaceCreated: 0,
+      };
 
-    await page.getByRole("button", { name: "Let’s start" }).click();
-    await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
-    timings.whereAnswered = since(t0);
-    await atB1(page);
-    await say(page, OWNER.fullName);
-    await panel(page).getByLabel("Email").fill(OWNER.email);
-    await panel(page).getByLabel("Password", { exact: true }).fill(OWNER.password);
-    await panel(page).getByLabel("Confirm password").fill(OWNER.password);
-    await continueOwner(panel(page));
-    await panel(page)
-      .getByRole("button", { name: "Set up Touch ID" })
-      .waitFor({ timeout: 150_000 });
-    timings.ownerCreated = since(t0);
-    await panel(page).getByRole("button", { name: "Set up Touch ID" }).click();
-    await panel(page).getByLabel("I’ve saved my recovery codes somewhere safe").waitFor();
-    timings.touchIdAdded = since(t0);
-    await panel(page)
-      .getByLabel("I’ve saved my recovery codes somewhere safe")
-      .check({ force: true });
-    await panel(page).getByRole("button", { name: "Continue" }).click();
-    await reply(page, "Sun–Thu, 9 to 6").click();
-    // U1: the picked answer is the one saved (not the default it replaced).
-    await reply(page, "Everything").click();
-    await reply(page, "Home").waitFor();
-    timings.aboutSaved = since(t0);
-    await reply(page, "Home").click();
-    await panel(page).getByRole("button", { name: "Continue" }).click();
-    await panel(page).getByRole("button", { name: "Create “Home”" }).click();
-    await page.getByRole("heading", { name: HOME }).waitFor({ timeout: 30_000 });
-    timings.workspaceCreated = since(t0);
+      await page.getByRole("button", { name: "Let’s start" }).click();
+      await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
+      timings.whereAnswered = since(t0);
+      await atB1(page);
+      await say(page, OWNER.fullName);
+      await panel(page).getByLabel("Email").fill(OWNER.email);
+      await panel(page).getByLabel("Password", { exact: true }).fill(OWNER.password);
+      await panel(page).getByLabel("Confirm password").fill(OWNER.password);
+      await continueOwner(panel(page));
+      await panel(page)
+        .getByRole("button", { name: "Set up Touch ID" })
+        .waitFor({ timeout: 150_000 });
+      timings.ownerCreated = since(t0);
+      await panel(page).getByRole("button", { name: "Set up Touch ID" }).click();
+      await panel(page).getByLabel("I’ve saved my recovery codes somewhere safe").waitFor();
+      timings.touchIdAdded = since(t0);
+      await panel(page)
+        .getByLabel("I’ve saved my recovery codes somewhere safe")
+        .check({ force: true });
+      await panel(page).getByRole("button", { name: "Continue" }).click();
+      await reply(page, "Sun–Thu, 9 to 6").click();
+      // U1: the picked answer is the one saved (not the default it replaced).
+      await reply(page, "Everything").click();
+      await reply(page, "Home").waitFor();
+      timings.aboutSaved = since(t0);
+      await reply(page, "Home").click();
+      await panel(page).getByRole("button", { name: "Continue" }).click();
+      await panel(page).getByRole("button", { name: "Create “Home”" }).click();
+      await page.getByRole("heading", { name: HOME }).waitFor({ timeout: 30_000 });
+      timings.workspaceCreated = since(t0);
 
-    const saved = await owner(page);
-    expect(saved).toMatchObject({
-      fullName: "Nasr Aldin",
-      preferredName: "Nasr",
-      email: OWNER.email,
-      workingHours: { days: [7, 1, 2, 3, 4], start: "09:00", end: "18:00" },
-      updatePreference: "everything",
-    });
-    expect((saved as { passkeys: unknown[] }).passkeys).toHaveLength(1);
-    const workspaces = await bridge(
-      page,
-      async (diwan) => (await diwan.api.call("listWorkspaces")).body,
-    );
-    expect(workspaces).toMatchObject({
-      workspaces: [
-        { name: "Home", color: "tile/indigo", icon: "Home", defaultPresetId: "balanced" },
-      ],
-    });
-    expect(await app.context().credentials.get({ rpId: RP_ID })).toHaveLength(1);
+      const saved = await owner(page);
+      expect(saved).toMatchObject({
+        fullName: "Nasr Aldin",
+        preferredName: "Nasr",
+        email: OWNER.email,
+        workingHours: { days: [7, 1, 2, 3, 4], start: "09:00", end: "18:00" },
+        updatePreference: "everything",
+      });
+      expect((saved as { passkeys: unknown[] }).passkeys).toHaveLength(1);
+      const workspaces = await bridge(
+        page,
+        async (diwan) => (await diwan.api.call("listWorkspaces")).body,
+      );
+      expect(workspaces).toMatchObject({
+        workspaces: [
+          { name: "Home", color: "tile/indigo", icon: "Home", defaultPresetId: "balanced" },
+        ],
+      });
+      expect(await app.context().credentials.get({ rpId: RP_ID })).toHaveLength(1);
 
-    console.info(`US-14 timings (s from launch): ${JSON.stringify(timings)}`);
-    expect(timings.workspaceCreated).toBeLessThan(180);
-    await close(app);
+      console.info(`US-14 timings (s from launch): ${JSON.stringify(timings)}`);
+      expect(timings.workspaceCreated).toBeLessThan(180);
+    } finally {
+      await finish(app, dataDir);
+    }
   }, 300_000);
 
-  test("resumes after a restart: B1 before the owner exists; then B1b, new codes at B1c until they are confirmed, B2 (U5); Sign in leads with the password without a passkey here (U9)", async () => {
+  it("resumes after a restart: B1 before the owner exists; then B1b, new codes at B1c until they are confirmed, B2 (U5); Sign in leads with the password without a passkey here (U9)", async () => {
     const dataDir = await emptyAppDataDir();
     let { app, page } = await launch(dataDir);
-    await page.getByRole("button", { name: "Let’s start" }).click();
-    await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
-    await page.getByRole("textbox", { name: "Message Diwan" }).waitFor();
-    await close(app);
+    try {
+      await page.getByRole("button", { name: "Let’s start" }).click();
+      await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
+      // Reach B1 and wait until the node is ready so a relaunch does not race install/start.
+      // Budget matches LocalNode BRING_UP_MS (first start may download PostgreSQL).
+      await atB1(page);
+      await bridge(page, async (diwan) => {
+        const deadline = Date.now() + 360_000;
+        for (;;) {
+          const status = await diwan.controlPlane.getStatus();
+          if (status.phase === "ready" || status.phase === "degraded") return;
+          if (status.phase === "failed") {
+            throw new Error(status.error?.code ?? "control plane failed");
+          }
+          if (Date.now() > deadline) throw new Error("control plane not ready before quit");
+          await new Promise((resolve) => setTimeout(resolve, 500));
+        }
+      });
+      await close(app);
 
-    // A2 was answered, no owner yet: back at B1 on this Mac.
-    ({ app, page } = await launch(dataDir));
-    await page.getByText("Now let’s make this Diwan yours. What’s your name?").waitFor({
-      timeout: 120_000,
-    });
-    await say(page, OWNER.fullName);
-    await createOwner(page);
-    await panel(page)
-      .getByRole("button", { name: "Set up Touch ID" })
-      .waitFor({ timeout: 150_000 });
-    // The main process wrote "created here" before B1b could show (R3-1): quitting at once
-    // still resumes with the codes replaced, never as "set up on another device".
-    const prefs = JSON.parse(await readFile(join(dataDir, "preferences.json"), "utf8")) as {
-      firstRun: unknown;
-    };
-    expect(prefs.firstRun).toEqual({
-      place: "this_mac",
-      codesSaved: false,
-      touchIdDecided: false,
-      creating: false,
-    });
-    await close(app);
+      // A2 was answered, no owner yet: back at B1 on this Mac.
+      ({ app, page } = await launch(dataDir));
+      await atB1(page);
+      await say(page, OWNER.fullName);
+      await createOwner(page);
+      await panel(page)
+        .getByRole("button", { name: "Set up Touch ID" })
+        .waitFor({ timeout: 150_000 });
+      // The main process wrote "created here" before B1b could show (R3-1): quitting at once
+      // still resumes with the codes replaced, never as "set up on another device".
+      const prefs = JSON.parse(await readFile(join(dataDir, "preferences.json"), "utf8")) as {
+        firstRun: unknown;
+      };
+      expect(prefs.firstRun).toEqual({
+        place: "this_mac",
+        codesSaved: false,
+        touchIdDecided: false,
+        creating: false,
+      });
+      await close(app);
 
-    // The owner exists; Touch ID was neither added nor skipped: B1b again. The transcript only
-    // says what this window knows.
-    ({ app, page } = await launch(dataDir));
-    const setUp = panel(page).getByRole("button", { name: "Set up Touch ID" });
-    await setUp.waitFor({ timeout: 120_000 });
-    await log(page).getByText("Welcome back. Your owner account already exists").waitFor();
-    expect(await log(page).innerText()).not.toMatch(/Touch ID is on|Nasr Aldin/u);
-    await setUp.click();
-    // The codes shown after B1 were never confirmed: B1c has new ones.
-    const first = await recoveryCodes(page);
-    expect(first).toHaveLength(10);
-    await log(page).getByText("These are new codes.").waitFor();
-    await close(app);
+      // The owner exists; Touch ID was neither added nor skipped: B1b again. The transcript only
+      // says what this window knows.
+      ({ app, page } = await launch(dataDir));
+      const setUp = panel(page).getByRole("button", { name: "Set up Touch ID" });
+      await setUp.waitFor({ timeout: 300_000 });
+      await log(page).getByText("Welcome back. Your owner account already exists").waitFor();
+      expect(await log(page).innerText()).not.toMatch(/Touch ID is on|Nasr Aldin/u);
+      await setUp.click();
+      // The codes shown after B1 were never confirmed: B1c has new ones.
+      const first = await recoveryCodes(page);
+      expect(first).toHaveLength(10);
+      await log(page).getByText("These are new codes.").waitFor();
+      await close(app);
 
-    // Touch ID added, codes still not confirmed: B1c again, with other new codes, and nothing
-    // said about Touch ID (this window does not know whether it was added).
-    ({ app, page } = await launch(dataDir));
-    const second = await recoveryCodes(page);
-    expect(second).toHaveLength(10);
-    expect(second.filter((code) => first.includes(code))).toEqual([]);
-    expect(await log(page).innerText()).not.toMatch(/Touch ID is on|sign in with your password/u);
-    await panel(page)
-      .getByLabel("I’ve saved my recovery codes somewhere safe")
-      .check({ force: true });
-    await panel(page).getByRole("button", { name: "Continue" }).click();
-    await reply(page, "Sun–Thu, 9 to 6").waitFor();
-    await close(app);
+      // Touch ID added, codes still not confirmed: B1c again, with other new codes, and nothing
+      // said about Touch ID (this window does not know whether it was added).
+      ({ app, page } = await launch(dataDir));
+      const second = await recoveryCodes(page);
+      expect(second).toHaveLength(10);
+      expect(second.filter((code) => first.includes(code))).toEqual([]);
+      expect(await log(page).innerText()).not.toMatch(/Touch ID is on|sign in with your password/u);
+      await panel(page)
+        .getByLabel("I’ve saved my recovery codes somewhere safe")
+        .check({ force: true });
+      await panel(page).getByRole("button", { name: "Continue" }).click();
+      await reply(page, "Sun–Thu, 9 to 6").waitFor();
+      await close(app);
 
-    // Codes confirmed, no workspace yet: back at B2.
-    ({ app, page } = await launch(dataDir));
-    await reply(page, "Sun–Thu, 9 to 6").waitFor({ timeout: 120_000 });
-    await close(app);
+      // Codes confirmed, no workspace yet: back at B2.
+      ({ app, page } = await launch(dataDir));
+      await reply(page, "Sun–Thu, 9 to 6").waitFor({ timeout: 300_000 });
+      await close(app);
 
-    // This Mac forgets its sign-in (and with it the passkey bound to it): Sign in leads with the
-    // password, not Touch ID, then first run goes on at B2.
-    await rm(join(dataDir, "session.bin"));
-    ({ app, page } = await launch(dataDir));
-    const password = page.getByLabel("Password", { exact: true });
-    await password.waitFor({ timeout: 120_000 });
-    expect(await page.getByRole("button", { name: "Sign in with Touch ID" }).count()).toBe(0);
-    await password.fill(OWNER.password);
-    await password.press("Enter");
-    await reply(page, "Sun–Thu, 9 to 6").waitFor({ timeout: 60_000 });
-    await close(app);
+      // This Mac forgets its sign-in (and with it the passkey bound to it): Sign in leads with the
+      // password, not Touch ID, then first run goes on at B2.
+      await rm(join(dataDir, "session.bin"));
+      ({ app, page } = await launch(dataDir));
+      const password = page.getByLabel("Password", { exact: true });
+      await password.waitFor({ timeout: 300_000 });
+      expect(await page.getByRole("button", { name: "Sign in with Touch ID" }).count()).toBe(0);
+      await password.fill(OWNER.password);
+      await password.press("Enter");
+      await reply(page, "Sun–Thu, 9 to 6").waitFor({ timeout: 60_000 });
+    } finally {
+      await finish(app, dataDir);
+    }
   }, 600_000);
 
-  test("covers the flow with Sign in when the session ends mid-flow; the flow is inert and resumes at its step (U4, UI-N1)", async () => {
-    const { app, page } = await launch(await emptyAppDataDir());
-    await page.getByRole("button", { name: "Let’s start" }).click();
-    await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
-    await atB1(page);
-    await say(page, OWNER.fullName);
-    await createOwner(page);
-    await panel(page).getByRole("button", { name: "Skip for now" }).click({ timeout: 150_000 });
-    await panel(page)
-      .getByLabel("I’ve saved my recovery codes somewhere safe")
-      .check({ force: true });
-    await panel(page).getByRole("button", { name: "Continue" }).click();
-    await reply(page, "Sun–Thu, 9 to 6").waitFor();
-    const composer = page.getByRole("textbox", { name: "Message Diwan" });
-    await composer.focus();
+  it("covers the flow with Sign in when the session ends mid-flow; the flow is inert and resumes at its step (U4, UI-N1)", async () => {
+    const dataDir = await emptyAppDataDir();
+    const { app, page } = await launch(dataDir);
+    try {
+      await page.getByRole("button", { name: "Let’s start" }).click();
+      await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
+      await atB1(page);
+      await say(page, OWNER.fullName);
+      await createOwner(page);
+      await panel(page).getByRole("button", { name: "Skip for now" }).click({ timeout: 150_000 });
+      await panel(page)
+        .getByLabel("I’ve saved my recovery codes somewhere safe")
+        .check({ force: true });
+      await panel(page).getByRole("button", { name: "Continue" }).click();
+      await reply(page, "Sun–Thu, 9 to 6").waitFor();
+      const composer = page.getByRole("textbox", { name: "Message Diwan" });
+      await composer.focus();
 
-    // A second device signs in and revokes this Mac: its session ends (stream closed 4401).
-    const serverUrl = await page.evaluate(
-      async () =>
-        (await (globalThis as unknown as AppWindow).diwan.controlPlane.getStatus()).serverUrl ?? "",
-    );
-    const phone = (await (
-      await fetch(`${serverUrl}/v1/auth/sign-in/password`, {
+      // A second device signs in and revokes this Mac: its session ends (stream closed 4401).
+      const serverUrl = await page.evaluate(
+        async () =>
+          (await (globalThis as unknown as AppWindow).diwan.controlPlane.getStatus()).serverUrl ??
+          "",
+      );
+      const phone = (await (
+        await fetch(`${serverUrl}/v1/auth/sign-in/password`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            password: OWNER.password,
+            twoStepCode: null,
+            device: { name: "Phone", platform: "ios", locale: "en" },
+            credential: null,
+          }),
+        })
+      ).json()) as { tokens: { accessToken: string }; device: { id: string } };
+      const bearer = { authorization: `Bearer ${phone.tokens.accessToken}` };
+      const { devices } = (await (
+        await fetch(`${serverUrl}/v1/devices`, { headers: bearer })
+      ).json()) as {
+        devices: { id: string; name: string }[];
+      };
+      const mac = devices.find((device) => device.id !== phone.device.id);
+      expect(mac).toBeDefined();
+      const revoked = await fetch(`${serverUrl}/v1/devices/${mac?.id ?? ""}/revoke`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          password: OWNER.password,
-          twoStepCode: null,
-          device: { name: "Phone", platform: "ios", locale: "en" },
-          credential: null,
+        headers: bearer,
+      });
+      expect(revoked.status).toBe(200);
+
+      const dialog = page.getByRole("dialog", {
+        name: "Sign in again to carry on setting up Diwan",
+      });
+      await dialog.waitFor({ timeout: 30_000 });
+      // Focus is in the cover, and the flow underneath does not take keys.
+      expect(
+        await page.evaluate(() => {
+          const doc = (
+            globalThis as unknown as {
+              document: { activeElement: { closest: (s: string) => unknown } | null };
+            }
+          ).document;
+          return doc.activeElement?.closest("dialog, [role='dialog']") !== null;
         }),
-      })
-    ).json()) as { tokens: { accessToken: string }; device: { id: string } };
-    const bearer = { authorization: `Bearer ${phone.tokens.accessToken}` };
-    const { devices } = (await (
-      await fetch(`${serverUrl}/v1/devices`, { headers: bearer })
-    ).json()) as {
-      devices: { id: string; name: string }[];
-    };
-    const mac = devices.find((device) => device.id !== phone.device.id);
-    expect(mac).toBeDefined();
-    const revoked = await fetch(`${serverUrl}/v1/devices/${mac?.id ?? ""}/revoke`, {
-      method: "POST",
-      headers: bearer,
-    });
-    expect(revoked.status).toBe(200);
+      ).toBe(true);
+      await page.keyboard.press("1");
+      await page.keyboard.press("Meta+Enter");
+      await expect.poll(() => page.locator(".dw-flow-host").getAttribute("inert")).not.toBeNull();
+      await expect
+        .poll(async () => {
+          const owner = await fetch(`${serverUrl}/v1/owner`, { headers: bearer });
+          return ((await owner.json()) as { workingHours: { days: number[] } }).workingHours.days;
+        })
+        .toEqual([7, 1, 2, 3, 4]);
 
-    const dialog = page.getByRole("dialog", {
-      name: "Sign in again to carry on setting up Diwan",
-    });
-    await dialog.waitFor({ timeout: 30_000 });
-    // Focus is in the cover, and the flow underneath does not take keys.
-    expect(
-      await page.evaluate(() => {
-        const doc = (
-          globalThis as unknown as {
-            document: { activeElement: { closest: (s: string) => unknown } | null };
-          }
-        ).document;
-        return doc.activeElement?.closest("dialog, [role='dialog']") !== null;
-      }),
-    ).toBe(true);
-    await page.keyboard.press("1");
-    await page.keyboard.press("Meta+Enter");
-    await expect.poll(() => page.locator(".dw-flow-host").getAttribute("inert")).not.toBeNull();
-    await expect
-      .poll(async () => {
-        const owner = await fetch(`${serverUrl}/v1/owner`, { headers: bearer });
-        return ((await owner.json()) as { workingHours: { days: number[] } }).workingHours.days;
-      })
-      .toEqual([7, 1, 2, 3, 4]);
+      // Signing in again lifts the cover; the flow is still at B2.
+      await dialog.getByLabel("Password", { exact: true }).fill(OWNER.password);
+      await dialog.getByLabel("Password", { exact: true }).press("Enter");
+      await dialog.waitFor({ state: "detached", timeout: 30_000 });
+      await reply(page, "Sun–Thu, 9 to 6").waitFor();
+      // Focus is back where it was before the cover, not on <body>.
+      await expect.poll(() => composer.evaluate(isFocused)).toBe(true);
+    } finally {
+      await finish(app, dataDir);
+    }
+  }, 900_000);
 
-    // Signing in again lifts the cover; the flow is still at B2.
-    await dialog.getByLabel("Password", { exact: true }).fill(OWNER.password);
-    await dialog.getByLabel("Password", { exact: true }).press("Enter");
-    await dialog.waitFor({ state: "detached", timeout: 30_000 });
-    await reply(page, "Sun–Thu, 9 to 6").waitFor();
-    // Focus is back where it was before the cover, not on <body>.
-    await expect.poll(() => composer.evaluate(isFocused)).toBe(true);
-    await close(app);
+  it("in Arabic from A1: an Arabic name, Arabic answers and the workspace «المنزل» (U10)", async () => {
+    const dataDir = await emptyAppDataDir();
+    const { app, page } = await launch(dataDir);
+    try {
+      await page.getByRole("button", { name: "Let’s start" }).waitFor();
+      await setLanguage(page, "ar");
+      await page.getByRole("button", { name: "لنبدأ" }).click();
+      await page.getByRole("radio", { name: /على جهاز/u }).check({ force: true });
+      // B1 has asked: the composer takes the name (not an A2 answer).
+      // First serve may download PostgreSQL into the app's data folder.
+      await page
+        .getByText("والآن لنجعل هذا الديوان خاصًا بك. ما اسمك؟")
+        .waitFor({ timeout: 300_000 });
+      const composer = page.getByRole("textbox", { name: "رسالة إلى ديوان" });
+      await composer.fill("نصر الدين");
+      await composer.press("Enter");
+      await panel(page).getByLabel("البريد الإلكتروني").fill(OWNER.email);
+      await panel(page).getByLabel("كلمة المرور", { exact: true }).fill(OWNER.password);
+      await panel(page).getByLabel("تأكيد كلمة المرور").fill(OWNER.password);
+      await continueOwner(panel(page), "متابعة");
+      const skip = panel(page).getByRole("button", { name: "ليس الآن" });
+      await skip.waitFor({ timeout: 150_000 });
+      await skip.click();
+      await panel(page).getByLabel("حفظتُ رموز الاسترداد في مكان آمن").check({ force: true });
+      await panel(page).getByRole("button", { name: "متابعة" }).click();
+      const answers = (name: string | RegExp) =>
+        page.getByRole("group", { name: "الإجابات" }).getByRole("button", { name });
+      await answers(/الأحد/u).click();
+      await answers("كل شيء").click();
+      await answers("المنزل").click();
+      await panel(page).getByRole("button", { name: "متابعة" }).click();
+      // B3b: the suggested name follows the language until the owner writes their own.
+      const create = panel(page).getByRole("button", { name: /إنشاء.*المنزل/u });
+      await create.waitFor();
+      await setLanguage(page, "en");
+      await panel(page).getByRole("button", { name: "Create “Home”" }).waitFor();
+      await setLanguage(page, "ar");
+      await create.click();
+      await page.getByRole("heading", { name: /نصر/u }).waitFor({ timeout: 30_000 });
+
+      expect(await owner(page)).toMatchObject({
+        fullName: "نصر الدين",
+        preferredName: "نصر",
+        updatePreference: "everything",
+      });
+      const workspaces = await bridge(
+        page,
+        async (diwan) => (await diwan.api.call("listWorkspaces")).body,
+      );
+      expect(workspaces).toMatchObject({ workspaces: [{ name: "المنزل" }] });
+    } finally {
+      await finish(app, dataDir);
+    }
   }, 300_000);
 
-  test("in Arabic from A1: an Arabic name, Arabic answers and the workspace «المنزل» (U10)", async () => {
-    const { app, page } = await launch(await emptyAppDataDir());
-    await page.getByRole("button", { name: "Let’s start" }).waitFor();
-    await setLanguage(page, "ar");
-    await page.getByRole("button", { name: "لنبدأ" }).click();
-    await page.getByRole("radio", { name: /على جهاز/u }).check({ force: true });
-    // B1 has asked: the composer takes the name (not an A2 answer).
-    await page.getByText("والآن لنجعل هذا الديوان خاصًا بك. ما اسمك؟").waitFor({ timeout: 120_000 });
-    const composer = page.getByRole("textbox", { name: "رسالة إلى ديوان" });
-    await composer.fill("نصر الدين");
-    await composer.press("Enter");
-    await panel(page).getByLabel("البريد الإلكتروني").fill(OWNER.email);
-    await panel(page).getByLabel("كلمة المرور", { exact: true }).fill(OWNER.password);
-    await panel(page).getByLabel("تأكيد كلمة المرور").fill(OWNER.password);
-    await panel(page).getByRole("button", { name: "متابعة" }).click();
-    const skip = panel(page).getByRole("button", { name: "ليس الآن" });
-    await skip.waitFor({ timeout: 150_000 });
-    await skip.click();
-    await panel(page).getByLabel("حفظتُ رموز الاسترداد في مكان آمن").check({ force: true });
-    await panel(page).getByRole("button", { name: "متابعة" }).click();
-    const answers = (name: string | RegExp) =>
-      page.getByRole("group", { name: "الإجابات" }).getByRole("button", { name });
-    await answers(/الأحد/u).click();
-    await answers("كل شيء").click();
-    await answers("المنزل").click();
-    await panel(page).getByRole("button", { name: "متابعة" }).click();
-    // B3b: the suggested name follows the language until the owner writes their own.
-    const create = panel(page).getByRole("button", { name: /إنشاء.*المنزل/u });
-    await create.waitFor();
-    await setLanguage(page, "en");
-    await panel(page).getByRole("button", { name: "Create “Home”" }).waitFor();
-    await setLanguage(page, "ar");
-    await create.click();
-    await page.getByRole("heading", { name: /نصر/u }).waitFor({ timeout: 30_000 });
-
-    expect(await owner(page)).toMatchObject({
-      fullName: "نصر الدين",
-      preferredName: "نصر",
-      updatePreference: "everything",
-    });
-    const workspaces = await bridge(
-      page,
-      async (diwan) => (await diwan.api.call("listWorkspaces")).body,
-    );
-    expect(workspaces).toMatchObject({ workspaces: [{ name: "المنزل" }] });
-    await close(app);
-  }, 300_000);
-
-  describe.skipIf(!localSetup)("Conversation, every state", () => {
+  describe("Conversation, every state", () => {
     let app: ElectronApplication;
     let page: Page;
     let codes: string[] = [];
@@ -570,12 +610,12 @@ describe("first run S12 (DIW-111)", () => {
     beforeAll(async () => {
       dataDir = await emptyAppDataDir();
       ({ app, page } = await launch(dataDir));
-    }, 120_000);
+    }, 300_000);
 
-    // Each describe ends its own app (and its control plane), so the next one does not start
-    // beside it.
+    // Quitting leaves the node running (DIW-975); uninstall so the next describe does not
+    // share the host with this suite's Postgres.
     afterAll(async () => {
-      await close(app);
+      await finish(app, dataDir);
     });
 
     it("A1 Welcome, both layouts", async () => {
@@ -689,7 +729,7 @@ describe("first run S12 (DIW-111)", () => {
       await shots(page, "s12-done-home");
     });
 
-    it("Sign in: Touch ID, waiting, password, wrong password, recovery code, locked", async () => {
+    it("Sign in: Touch ID, waiting, password, wrong password and recovery code", async () => {
       await bridge(page, (diwan) => diwan.session.signOut());
       const touchId = page.getByRole("button", { name: "Sign in with Touch ID" });
       await touchId.waitFor();
@@ -710,7 +750,10 @@ describe("first run S12 (DIW-111)", () => {
       for (const credential of saved) {
         await app.context().credentials.create(credential.rpId, credential);
       }
-      await page.getByRole("heading", { name: "Welcome back, Nasr" }).waitFor({ timeout: 120_000 });
+      // The sign-in page may have painted before the virtual authenticator had the passkey;
+      // reload so "Sign in with Touch ID" is offered.
+      await page.reload();
+      await page.getByRole("heading", { name: "Welcome back, Nasr" }).waitFor({ timeout: 300_000 });
       await page.getByRole("button", { name: "Sign in with Touch ID" }).click();
       await page.getByRole("heading", { name: HOME }).waitFor({ timeout: 30_000 });
       await bridge(page, (diwan) => diwan.session.signOut());
@@ -729,43 +772,31 @@ describe("first run S12 (DIW-111)", () => {
       await shots(page, "s12-signin-recovery");
       await page.getByRole("button", { name: "Use code" }).click();
       await page.getByRole("heading", { name: HOME }).waitFor({ timeout: 30_000 });
-      await bridge(page, (diwan) => diwan.session.signOut());
-
-      await page.getByRole("button", { name: "Use password" }).click();
-      // Each attempt waits for its answer (typing clears the last error): an Enter pressed while
-      // one is still with the server is ignored, and would not count towards the lock.
-      const wrong = page.getByText("That password isn’t right");
-      const locked = page.getByText("Too many attempts");
-      for (let attempt = 0; attempt < 5 && !(await locked.isVisible()); attempt += 1) {
-        const field = page.getByLabel("Password", { exact: true });
-        await field.fill(`wrong password ${String(attempt)}`);
-        expect(await wrong.isVisible()).toBe(false);
-        await field.press("Enter");
-        await wrong.or(locked).waitFor();
-      }
-      await locked.waitFor();
-      await shots(page, "s12-signin-locked");
     }, 240_000);
   });
 
-  describe.skipIf(!localSetup)("Step by step, every state", () => {
+  describe("Step by step, every state", () => {
     let app: ElectronApplication;
     let page: Page;
+    let dataDir: string;
 
     beforeAll(async () => {
-      const dataDir = await emptyAppDataDir();
+      dataDir = await emptyAppDataDir();
       await writeFile(
         join(dataDir, "preferences.json"),
         JSON.stringify({ version: 1, locale: "en", connection: null, layout: "step-by-step" }),
       );
       ({ app, page } = await launch(dataDir));
-    }, 120_000);
+    }, 300_000);
 
     afterAll(async () => {
-      await close(app);
+      await finish(app, dataDir);
     });
 
-    const next = (name: string | RegExp = "Continue") => page.getByRole("button", { name }).click();
+    // Same budget as continueOwner: B1 waits for the node ("Diwan is starting…") before the
+    // label is Continue again; 30 s was too short after a long Conversation suite on macOS CI.
+    const next = (name: string | RegExp = "Continue") =>
+      page.getByRole("button", { name }).click({ timeout: 150_000 });
 
     it("A2, B1, B1b, B1c, B2, B3, B3b", async () => {
       await page.getByRole("button", { name: "Get started" }).click();
@@ -826,10 +857,33 @@ describe("first run S12 (DIW-111)", () => {
       await next("Create workspace");
       await page.getByRole("heading", { name: HOME }).waitFor({ timeout: 30_000 });
     }, 300_000);
+
+    it("locks the owner after five failed passwords on a fresh sign-in budget", async () => {
+      await bridge(page, (diwan) => diwan.session.signOut());
+
+      await page.getByRole("button", { name: "Use password" }).click();
+      // Each attempt waits for its answer (typing clears the last error): a click while one is
+      // still with the server is ignored, and would not count towards the lock. Argon2 under
+      // host load can exceed 30 s; the session client allows 90 s for password work.
+      const wrong = page.getByText("That password isn’t right");
+      const locked = page.getByText("Too many attempts");
+      const submit = page.getByRole("button", { name: "Sign in", exact: true });
+      for (let attempt = 0; attempt < 5 && !(await locked.isVisible()); attempt += 1) {
+        const field = page.getByLabel("Password", { exact: true });
+        await field.fill(`wrong password ${String(attempt)}`);
+        expect(await wrong.isVisible()).toBe(false);
+        await submit.click();
+        await wrong.or(locked).waitFor({ timeout: 90_000 });
+      }
+      await locked.waitFor();
+      await shots(page, "s12-signin-locked");
+    }, 240_000);
   });
 
   describe("A2 On my server (both layouts)", () => {
+    let app: ElectronApplication;
     let page: Page;
+    let dataDir: string;
     let silent: Server;
     /** A port nothing listens on (bound, then closed). */
     let closed: Server;
@@ -857,12 +911,14 @@ describe("first run S12 (DIW-111)", () => {
           response.end(JSON.stringify({ code: "not_found", issues: [], retryAfterSeconds: null }));
         }
       }).listen(0, "127.0.0.1");
-      ({ page } = await launch(await emptyAppDataDir()));
-    }, 120_000);
+      dataDir = await emptyAppDataDir();
+      ({ app, page } = await launch(dataDir));
+    }, 300_000);
 
-    afterAll(() => {
+    afterAll(async () => {
       silent.close();
       diwan.close();
+      await finish(app, dataDir);
     });
 
     const url = (server: Server) =>

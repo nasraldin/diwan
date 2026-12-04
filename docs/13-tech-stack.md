@@ -24,7 +24,7 @@ This table includes both implemented and planned technology choices. Installed d
 | Policy | Own TS rules engine → Cedar later | ADR-0005 |
 | Auth (current owner model) | **argon2id** from `node:crypto` (passwords, `m=65536,t=3,p=4`), **`@simplewebauthn/server`** 14.1.0 (passkeys/Touch ID; the only auth dependency), TOTP (RFC 6238) on `node:crypto`, **AES-256-GCM** from `node:crypto` for secrets kept at rest (TOTP secrets, code-host tokens), rotating refresh tokens | Single owner, strong defaults, one dependency — [ADR-0014](adr/0014-owner-account-and-device-sessions.md) |
 | Code hosts | **Octokit** + GitHub App (manifest flow), **@gitbeaker/rest** (GitLab REST v4, self-hosted), `simple-git` + git CLI | `packages/codehosts` behind one interface — ADR-0008 |
-| Embedded control plane | Electron main process supervises the API (in a vendored **Node.js** child, because Electron's BoringSSL has no argon2), embedded Postgres (`embedded-postgres`) and the Temporal dev server (**Temporal CLI** `temporal server start-dev`, vendored); Electron **45.2.3** | Mac-only mode without Docker ([03 §2.7a](03-architecture.md)) |
+| Desktop and the node | Electron **45.2.3** finds or installs **appnode** (Go) and talks to it over the local socket. The package does not contain PostgreSQL, Temporal or Node.js. The node starts PostgreSQL on the machine and keeps running after the app quits | [03 §2.7a](03-architecture.md); DIW-975 |
 | Assistant | Same adapters + direct provider SDKs for quick tier; MCP tool host; optional **Ollama** for local model | ADR-0009 |
 | Runner | Node daemon (launchd/systemd, or embedded in the desktop app) + adapters; **`ws`** for its outbound channel (Node's built-in WebSocket cannot set request options the runner needs), **pino** logs, keys in the OS keychain via `security` / `secret-tool` | [ADR-0015](adr/0015-runner-identity-and-channel.md) |
 | Desktop | **Electron + React + Vite** | node-pty + xterm.js native; same stack as VS Code/Cursor — ADR-0004 |
@@ -46,7 +46,7 @@ This table includes both implemented and planned technology choices. Installed d
 
 Temporal is Diwan’s workflow engine for both Community and Enterprise. The [open-source Temporal Server](https://github.com/temporalio/temporal/blob/main/LICENSE) uses the MIT licence and can be self-hosted in production without a paid Temporal licence. Keep its copyright and licence notices when distributing it. [Temporal Cloud](https://docs.temporal.io/production-deployment) is an optional managed service a consumer may choose; it is not required to run Diwan in production.
 
-The current desktop embeds `temporal server start-dev`. Temporal documents that command for local development. A [production deployment](https://docs.temporal.io/production-deployment) uses a properly configured self-hosted Temporal Service or Temporal Cloud. This is a deployment and operations distinction, not a licence upgrade. Keep the current implementation description accurate while designing the production configuration, persistence, access controls, backups and recovery.
+The desktop no longer starts `temporal server start-dev` (DIW-975). Compose still runs a Temporal service. A [production deployment](https://docs.temporal.io/production-deployment) uses a properly configured self-hosted Temporal Service or Temporal Cloud. This is a deployment and operations distinction, not a licence upgrade.
 
 ## 2. Repository layout
 
@@ -58,7 +58,7 @@ diwan/
 │  ├─ server/          # Fastify API, WebSocket, notifications, GitHub/Telegram webhooks
 │  ├─ workflows/       # Temporal workflows + server-side activities
 │  ├─ runner/          # Runner daemon (runs activities on dev machines)
-│  ├─ desktop/         # Electron shell, embedded control plane (src/control-plane) + embedded runner (optional)
+│  ├─ desktop/         # Electron shell; the node on this Mac is appnode (src/node, DIW-975)
 │  ├─ web/             # Browser build of the UI (DIW-503)
 │  ├─ cli/             # `diwan` CLI
 │  ├─ ios/             # SwiftUI app for iPhone + iPad (Xcode project; DIW-303)

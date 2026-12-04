@@ -45,6 +45,7 @@ function sh(command, args, options = {}) {
 
 /** The three builds for goos/arm64, and the PostgreSQL archive, staged in one folder. */
 function stage(goos) {
+  sh("go", ["run", "./_tools/preparetemporal"], { cwd: nodeDir });
   const dir = join(work, goos);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(join(dir, "bundle"), { recursive: true });

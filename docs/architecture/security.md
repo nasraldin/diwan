@@ -89,7 +89,7 @@ flowchart LR
     dk["Device key and session tokens<br/>desktop: encrypted with safeStorage"]
   end
   subgraph cp["Control plane"]
-    sk["Server secret key<br/>Mac: safeStorage file, key in the Keychain<br/>server: key file in the secrets volume"]
+    sk["Server secret key<br/>Mac node: Keychain, legacy file must match<br/>server: key file in the secrets volume"]
     enc[("secrets table<br/>AES-256-GCM ciphertext")]
     hashes[("Token and device-key hashes,<br/>password hash (argon2id)")]
     hostcred["Code host credentials<br/>planned"]

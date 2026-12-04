@@ -10,6 +10,7 @@ import (
 	"net"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"go.temporal.io/server/common/cluster"
@@ -39,19 +40,34 @@ type PostgreSQL struct {
 // no HTTP port: the node's SDK client and Temporal's system worker use gRPC only.
 type Ports struct{ Frontend, History, Matching, Worker int }
 
-// FreePorts picks four free ports on 127.0.0.1.
-func FreePorts(ctx context.Context) (Ports, error) {
+// FreePorts picks four free ports on 127.0.0.1 and keeps them reserved until release is called.
+// Call release immediately before the process that will bind them (after any slow setup such as
+// schema prep); otherwise another process can take the ports and Temporal aborts with Fatal
+// (DIW-975 CI: "bind: address already in use").
+func FreePorts(ctx context.Context) (Ports, func(), error) {
 	var lc net.ListenConfig
 	var ports [4]int
+	lns := make([]net.Listener, 0, 4)
 	for i := range ports {
 		ln, err := lc.Listen(ctx, "tcp", net.JoinHostPort(host, "0"))
 		if err != nil {
-			return Ports{}, err
+			for _, open := range lns {
+				_ = open.Close()
+			}
+			return Ports{}, nil, err
 		}
+		lns = append(lns, ln)
 		ports[i] = ln.Addr().(*net.TCPAddr).Port
-		defer func() { _ = ln.Close() }()
 	}
-	return Ports{Frontend: ports[0], History: ports[1], Matching: ports[2], Worker: ports[3]}, nil
+	var once sync.Once
+	release := func() {
+		once.Do(func() {
+			for _, ln := range lns {
+				_ = ln.Close()
+			}
+		})
+	}
+	return Ports{Frontend: ports[0], History: ports[1], Matching: ports[2], Worker: ports[3]}, release, nil
 }
 
 func sqlConfig(pg PostgreSQL, database string) *config.SQL {
@@ -151,10 +167,14 @@ func serverConfig(pg PostgreSQL, p Ports, k *keys) *config.Config {
 
 // startServer prepares the schema and starts every Temporal service in this process, each
 // requiring a certificate from k on its port.
-func startServer(pg PostgreSQL, p Ports, k *keys) (temporalserver.Server, error) {
+func startServer(pg PostgreSQL, p Ports, releasePorts func(), k *keys) (temporalserver.Server, error) {
 	logger := log.NewZapLogger(log.BuildZapLogger(log.Config{Level: "error", Format: "json"}))
 	if err := prepareSchema(pg, logger); err != nil {
 		return nil, err
+	}
+	// Free the reserved ports only now: prepareSchema can take seconds (DIW-975).
+	if releasePorts != nil {
+		releasePorts()
 	}
 	hosts := func(port int) static.Hosts {
 		return static.SingleLocalHost(net.JoinHostPort(host, strconv.Itoa(port)))

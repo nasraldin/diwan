@@ -26,27 +26,24 @@ Every primary journey, where it is drawn, and whether it works today. Planned jo
 
 ## 1. First run on one Mac (built)
 
-`apps/desktop/src/control-plane`, `apps/server/src/routes/owner.ts`, `routes/auth.ts`
+`apps/desktop/src/node`, `node/cmd/appnode`
 
 ```mermaid
 sequenceDiagram
   actor Owner
   participant App as Desktop app
-  participant CP as Control plane
-  participant API as API server
+  participant Node as appnode
   participant DB as PostgreSQL
-  App->>CP: start (A2 "This Mac")
-  CP->>CP: take the data folder lock
-  CP->>DB: start embedded PostgreSQL
-  CP->>CP: start Temporal dev server
-  CP->>API: start child process, send secret key over IPC
-  API->>DB: apply migrations
-  API-->>CP: ready
+  App->>Node: install or start (A2 "On this Mac")
+  Node->>DB: start PostgreSQL and migrate
+  Node-->>App: answers on the local socket
   Owner->>App: name, email, password (B1)
-  App->>API: create owner (loopback: no setup code needed)
-  API->>DB: owner, device, session
-  API-->>App: session tokens
+  App->>Node: create owner (local socket: no setup code)
+  Node->>DB: owner, device, session
+  Node-->>App: session tokens
   Owner->>App: passkey or Touch ID, recovery codes, workspace (B1b–B3)
+  App->>App: quit
+  Note over Node: the node and the API keep running
 ```
 
 ## 2. Enrolling a machine (built)
