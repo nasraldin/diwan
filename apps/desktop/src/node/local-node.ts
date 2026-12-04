@@ -261,7 +261,7 @@ export class LocalNode {
     if (process.platform !== "win32" || !this.options.packaged) return this.run(args, timeoutMs);
     let command: ReturnType<typeof windowsServiceCommand>;
     try {
-      command = windowsServiceCommand(args);
+      command = windowsServiceCommand(args, this.options.binary);
     } catch {
       return { code: null, health: null, stderr: "could not prepare the Windows service command" };
     }

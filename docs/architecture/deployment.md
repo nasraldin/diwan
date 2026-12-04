@@ -31,11 +31,13 @@ The desktop package ships `appnode` and does not contain PostgreSQL, Temporal or
 
 ## Windows desktop service setup
 
+Before requesting elevation, the desktop matches its packaged helper against the Diwan installation in the native and x86 Program Files known folders.
+
 The packaged desktop requests elevation for the installed service helper. If it cannot prepare or run the helper, setup reports a startup failure and keeps the local endpoint unavailable. After a successful helper exit, the desktop checks service status before publishing the endpoint.
 
 ```mermaid
 flowchart LR
-  prepare["Prepare service command"] -->|ready| helper["Run elevated service helper"]
+  prepare["Match packaged helper to its Windows Program Files location"] -->|ready| helper["Run elevated service helper"]
   prepare -->|unavailable| failed["Report startup failure"]
   helper -->|failed| failed
   helper -->|successful| probe["Check node status"]
