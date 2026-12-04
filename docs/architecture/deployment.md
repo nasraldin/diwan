@@ -40,6 +40,8 @@ flowchart LR
   helper -->|failed| failed
   helper -->|successful| probe["Check node status"]
   probe -->|answers on local pipe| ready["Publish local endpoint"]
+  scm["Windows service manager"] -->|"node exits with an error"| restart["Restart after five seconds, up to three times"]
+  restart --> node["Node service"]
 ```
 
 ## Server with Compose (built)

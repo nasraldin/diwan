@@ -17,7 +17,7 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
-- Windows desktop setup reports a startup error if it cannot prepare the service helper, so you can retry ([#131](https://github.com/nasraldin/diwan/pull/131)).
+- Windows restarts the node up to three times when the service reports a startup failure. Desktop setup reports an error if it cannot prepare the service helper, so you can retry ([#131](https://github.com/nasraldin/diwan/pull/131)).
 - When you switch from the local node to another server, the desktop checks the owner on the selected server ([#131](https://github.com/nasraldin/diwan/pull/131)).
 - The macOS node preserves both authentication keys and stops with [recovery instructions](docs/platform/node-key-recovery.md) if its legacy file conflicts with Keychain ([#131](https://github.com/nasraldin/diwan/pull/131)).
 
