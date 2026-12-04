@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import type { IncomingMessage, Server } from "node:http";
-import { Readable, type Duplex } from "node:stream";
+import { Readable } from "node:stream";
 import { setTimeout as delay } from "node:timers/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -19,14 +19,12 @@ async function listen(path: string, server: Server): Promise<void> {
   });
 }
 
-function acceptUpgrade(request: IncomingMessage, stream: Duplex): void {
+function upgradeResponse(request: IncomingMessage): string {
   const key = request.headers["sec-websocket-key"];
   const accept = createHash("sha1")
     .update(`${String(key)}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`)
     .digest("base64");
-  stream.write(
-    `HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\nSec-WebSocket-Protocol: diwan\r\n\r\n`,
-  );
+  return `HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\nSec-WebSocket-Protocol: diwan\r\n\r\n`;
 }
 
 describe.skipIf(!onUnix)("socketFetch", () => {
@@ -133,7 +131,7 @@ describe.skipIf(!onUnix)("localWebSocket", () => {
     const server = createServer();
     const messages = ["a".repeat(400), "b".repeat(66000)];
     server.on("upgrade", (request, stream) => {
-      acceptUpgrade(request, stream);
+      stream.write(upgradeResponse(request));
       for (const message of messages) {
         const payload = Buffer.from(message);
         const header = Buffer.alloc(payload.length > 65535 ? 10 : 4);
@@ -179,7 +177,7 @@ describe.skipIf(!onUnix)("localWebSocket", () => {
     const server = createServer();
     const text = "chunk".repeat(40);
     server.on("upgrade", (request, stream) => {
-      acceptUpgrade(request, stream);
+      stream.write(upgradeResponse(request));
       async function* chunks() {
         // The transport can split even the two-byte extended length field.
         yield Buffer.from([0x81, 126, 0]);
@@ -207,6 +205,55 @@ describe.skipIf(!onUnix)("localWebSocket", () => {
       server.close();
       await rm(path, { force: true });
     }
+  });
+
+  it("reads a split upgrade and a large event before the peer disconnects", async () => {
+    const path = join(tmpdir(), `diwan-ws-large-${String(process.pid)}.sock`);
+    const server = createServer();
+    const text = "x".repeat(65536);
+    server.on("upgrade", (request, peer) => {
+      async function* chunks() {
+        const response = upgradeResponse(request);
+        yield response.slice(0, -2);
+        await delay(15);
+        yield response.slice(-2);
+        // An unsolicited pong is valid. It must never reach the event decoder.
+        yield Buffer.from([0x8a, 0, 0x81]);
+        await delay(15);
+        const length = Buffer.alloc(8);
+        length.writeBigUInt64BE(BigInt(text.length));
+        yield Buffer.concat([Buffer.from([127]), length.subarray(0, 2)]);
+        await delay(15);
+        yield length.subarray(2);
+        yield text;
+      }
+      Readable.from(chunks()).pipe(peer);
+    });
+    await listen(path, server);
+    try {
+      const Socket = localWebSocket(path);
+      const socket = new Socket("ws://localhost/v1/events/stream", "diwan");
+      const received: unknown[] = [];
+      socket.addEventListener("message", (event) => received.push(event.data));
+      const close = await new Promise<CloseEvent>((resolve) => {
+        socket.addEventListener("close", resolve, { once: true });
+      });
+      expect(received).toEqual([text]);
+      expect(close.code).toBe(1006);
+    } finally {
+      server.close();
+      await rm(path, { force: true });
+    }
+  });
+
+  it("reports an unavailable local node to the stream reconnect handler", async () => {
+    const path = join(tmpdir(), `diwan-ws-absent-${String(process.pid)}.sock`);
+    const Socket = localWebSocket(path);
+    const socket = new Socket("ws://localhost/v1/events/stream");
+    const close = await new Promise<CloseEvent>((resolve) => {
+      socket.addEventListener("close", resolve, { once: true });
+    });
+    expect(close.code).toBe(1006);
   });
 
   it("reports an unsuccessful upgrade as an abnormal close", async () => {
@@ -238,7 +285,7 @@ describe.skipIf(!onUnix)("localWebSocket", () => {
     const server = createServer();
     const pongs: Buffer[] = [];
     server.on("upgrade", (req, socket) => {
-      acceptUpgrade(req, socket);
+      socket.write(upgradeResponse(req));
       const text = Buffer.from('{"kind":"caught_up","lastSeq":1}');
       socket.write(Buffer.concat([Buffer.from([0x81, text.length]), text]));
       socket.write(Buffer.from([0x89, 2, 0x01, 0x02]));
