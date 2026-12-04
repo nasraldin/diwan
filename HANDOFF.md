@@ -200,3 +200,5 @@ On 528f8a6 the Windows ARM64 restart test passed in 54.6 seconds. The only outst
 
 Sonar coverage collection on b9ab109 reached an existing fake CLI race: TestPauseSendsClaudeCodesInterruptRequestAndClosesItsInput saw the interrupt but the EOF record was missing. readStdin published ended before writing the marker. The script could observe ended, finish, and close the file first. Write the EOF marker before publishing ended, matching the line-recording order; retain the original assertions. Repeat the test with coverage and the race detector.
 The exact pause regression passed 100 repetitions with a coverage profile across Go packages and ten repetitions with the race detector. Recheck the full coverage job on the updated revision.
+
+The December 4 production audit began reporting GHSA-w3gc-668g-rf8f for cross-spawn 7.1.0 after the earlier clean audit. The advisory requires 7.1.1 on the 7.x line. The updated override and frozen install passed the existing 24-hour age policy, and pnpm audit --prod reported no known vulnerabilities. On a5280f0 Sonar passed at 247/274 new conditions with zero open new-code issues; local verify passed 53/53.
