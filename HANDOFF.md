@@ -132,3 +132,7 @@ On 4484fc8 Sonar reported 88.7% combined, 89.1% lines and 86.4% branches, zero o
 PR [#131](https://github.com/nasraldin/diwan/pull/131) merged at 2030bfa. Its [CI run](https://github.com/nasraldin/diwan/actions/runs/47438880937) exercised all 32 desktop cases on each of four platforms. This integration retains its HTTP keep-alive behavior and Windows service lifecycle and adds deterministic pipe release during shutdown. The root dependency graph, native coverage and all-workspace Sonar scope follow the merged base. The earlier skipped Windows cases and dependency failure above describe the November baseline.
 
 The recorded prototype, physical Touch ID and Compose checks stand. DIW-008 large-text review, DIW-919 token reconciliation, DIW-112 workspace controls, both DIW-115 Tailscale access paths and the dated week of real use remain open. The seven-day API fixture proves query behavior only.
+
+On 5 December the maintainer confirmed the real-use trial has not started. The iPhone design file still has a 375 × 667 SE fit-check section. Its SE, Languages & text and Explorations pages have no frames labelled for Dynamic Type or accessibility text sizes. The design evidence still lacks large-text layout checks.
+
+On the integrated branch, the desktop CI selection initially returned zero desktop tests when only the node and audit tooling changed. The desktop test inputs now include the Go node used by Electron, so the same affected-task query selects desktop verification for a pipe implementation change.
