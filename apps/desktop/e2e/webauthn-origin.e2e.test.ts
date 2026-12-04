@@ -47,30 +47,35 @@ describe("WebAuthn on the page origin (S3)", () => {
     const page = await app.firstWindow();
     await page.waitForLoadState("domcontentloaded");
     expect(page.url()).toBe("https://app.diwan.localhost/index.html");
-    const attempt = (rpId: string) =>
-      page.evaluate(async (id) => {
-        const scope = globalThis as unknown as {
-          navigator: { credentials: { get: (options: unknown) => Promise<unknown> } };
-        };
-        try {
-          await scope.navigator.credentials.get({
-            publicKey: {
-              rpId: id,
-              challenge: new Uint8Array(32),
-              timeout: 1000,
-              userVerification: "required",
-            },
-            signal: AbortSignal.timeout(3000),
-          });
-          return "credential";
-        } catch (error) {
-          return (error as { name: string }).name;
-        }
-      }, rpId);
-    expect(await attempt("localhost")).toBe("SecurityError");
-    expect(await attempt("example.com")).toBe("SecurityError");
-    expect(await attempt("other.diwan.localhost")).toBe("SecurityError");
-    const own = await attempt("diwan.localhost");
+    const attempt = (rpId: string, waitForAuthenticator: boolean) =>
+      page.evaluate(
+        async ({ id, waitForAuthenticator }) => {
+          const scope = globalThis as unknown as {
+            navigator: { credentials: { get: (options: unknown) => Promise<unknown> } };
+          };
+          try {
+            await scope.navigator.credentials.get({
+              publicKey: {
+                rpId: id,
+                challenge: new Uint8Array(32),
+                timeout: waitForAuthenticator ? 1000 : 60_000,
+                userVerification: "required",
+              },
+              // Bound the authenticator prompt only for the accepted RP. For a rejected RP,
+              // wait for Chromium to finish its origin check, including any related-origin lookup.
+              ...(waitForAuthenticator ? { signal: AbortSignal.timeout(3000) } : {}),
+            });
+            return "credential";
+          } catch (error) {
+            return (error as { name: string }).name;
+          }
+        },
+        { id: rpId, waitForAuthenticator },
+      );
+    expect(await attempt("localhost", false)).toBe("SecurityError");
+    expect(await attempt("example.com", false)).toBe("SecurityError");
+    expect(await attempt("other.diwan.localhost", false)).toBe("SecurityError");
+    const own = await attempt("diwan.localhost", true);
     expect(own).not.toBe("SecurityError");
     expect(["NotAllowedError", "AbortError", "TimeoutError"]).toContain(own);
   }, 300_000);
