@@ -3,13 +3,60 @@
 package local_test
 
 import (
+	"net/http"
+	"net/http/httptrace"
 	"testing"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
 
 	"node/internal/local"
 )
+
+func TestNamedPipeKeepAlivePreservesTheNextRequestContext(t *testing.T) {
+	e := testEndpoint(t)
+	ln, err := local.Listen(t.Context(), e)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = ln.Close() }()
+	server := &http.Server{
+		ReadHeaderTimeout: time.Second,
+		Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.Context().Err() != nil {
+				w.WriteHeader(http.StatusInternalServerError)
+				return
+			}
+			w.WriteHeader(http.StatusNoContent)
+		}),
+	}
+	defer func() { _ = server.Close() }()
+	go func() { _ = server.Serve(ln) }()
+
+	client := local.Client(e, 5*time.Second)
+	defer client.CloseIdleConnections()
+	for _, reused := range []bool{false, true} {
+		trace := &httptrace.ClientTrace{GotConn: func(info httptrace.GotConnInfo) {
+			if info.Reused != reused {
+				t.Errorf("connection reused = %t, want %t", info.Reused, reused)
+			}
+		}}
+		ctx := httptrace.WithClientTrace(t.Context(), trace)
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, local.BaseURL(), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res, err := client.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = res.Body.Close()
+		if res.StatusCode != http.StatusNoContent {
+			t.Fatalf("HTTP status = %d after reused = %t", res.StatusCode, reused)
+		}
+	}
+}
 
 func TestAnotherUserOnTheMachineCannotConnect(t *testing.T) {
 	ctx := t.Context()
@@ -20,7 +67,17 @@ func TestAnotherUserOnTheMachineCannotConnect(t *testing.T) {
 	}
 	defer func() { _ = ln.Close() }()
 
-	sd, err := windows.GetNamedSecurityInfo(e.Path, windows.SE_KERNEL_OBJECT, windows.DACL_SECURITY_INFORMATION)
+	path, err := windows.UTF16PtrFromString(e.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h, err := windows.CreateFile(path, windows.GENERIC_READ|windows.GENERIC_WRITE|windows.READ_CONTROL,
+		0, nil, windows.OPEN_EXISTING, windows.FILE_FLAG_OVERLAPPED, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = windows.CloseHandle(h) }()
+	sd, err := windows.GetSecurityInfo(h, windows.SE_KERNEL_OBJECT, windows.DACL_SECURITY_INFORMATION)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,10 +102,4 @@ func TestAnotherUserOnTheMachineCannotConnect(t *testing.T) {
 			t.Fatal("the pipe allows Everyone; another user could connect")
 		}
 	}
-
-	c, err := local.Dial(ctx, e)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_ = c.Close()
 }

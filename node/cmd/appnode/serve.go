@@ -9,10 +9,13 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"os"
+	"runtime"
 	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"node/internal/api"
 	"node/internal/local"
@@ -79,22 +82,34 @@ func serve(ctx context.Context, cfg service.Config) error {
 	// Stopping the node stops its services (the user, or the service manager, stopped it).
 	defer services.Supervisor.Stop()
 	dsn := services.Postgres.DSN(supervisor.Database)
-	if _, err := store.Prepare(ctx, dsn); err != nil {
-		logger.Error("the database could not be migrated", "error", err)
+	if err := migrateDuringBringUp(ctx, dsn, logger); err != nil {
 		return err
 	}
 	listeners, err := openListeners(ctx, cfg)
 	if err != nil {
+		logger.Error("the local endpoint could not be opened", "error", err, "local", cfg.Local)
 		return err
 	}
 	defer closeListeners(listeners)
-	handler := api.New(api.Options{
-		Services: api.Services{System: &api.System{
-			Version:  version,
-			Migrated: func(ctx context.Context) bool { return services.Postgres.Check(ctx) && migrated(ctx, dsn) },
-		}},
-		Guard: api.GuardOptions{Listen: local.Host},
+	pool, err := pgxpool.New(ctx, dsn)
+	if err != nil {
+		return fmt.Errorf("opening the database: %w", err)
+	}
+	defer pool.Close()
+	built, err := api.Assemble(ctx, pool, api.AssembleConfig{
+		Version: version, DataDir: cfg.Data, RPID: cfg.RPID, Origins: cfg.Origins,
+		Migrated: func(ctx context.Context) bool { return services.Postgres.Check(ctx) && migrated(ctx, dsn) },
+		Log:      logger,
 	})
+	if err != nil {
+		logger.Error("the API could not be assembled", "error", err)
+		return err
+	}
+	defer built.Close()
+	return serveAPI(ctx, cfg, logger, listeners, built.Handler)
+}
+
+func serveAPI(ctx context.Context, cfg service.Config, logger *slog.Logger, listeners []net.Listener, handler http.Handler) error {
 	srv := &http.Server{Handler: handler, ReadHeaderTimeout: 10 * time.Second}
 	served := make(chan error, len(listeners))
 	var wg sync.WaitGroup
@@ -106,11 +121,18 @@ func serve(ctx context.Context, cfg service.Config) error {
 		}(ln)
 	}
 	logger.Info("node serving", "local", cfg.Local, "listen", cfg.Listen)
+	runnerCtx, stopRunner := context.WithCancel(ctx)
+	var runnerWG sync.WaitGroup
+	if cfg.Listen != "" && runtime.GOOS != "windows" && os.Geteuid() != 0 {
+		runnerWG.Go(func() { watchDesktopRunner(runnerCtx, cfg, logger) })
+	}
 	var serveErr error
 	select {
 	case <-ctx.Done():
 	case serveErr = <-served:
 	}
+	stopRunner()
+	runnerWG.Wait()
 	shutdown, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 	defer cancel()
 	if err := srv.Shutdown(shutdown); err != nil && !errors.Is(err, http.ErrServerClosed) {
@@ -122,6 +144,19 @@ func serve(ctx context.Context, cfg service.Config) error {
 		return serveErr
 	}
 	return nil
+}
+
+// migrateDuringBringUp applies the schema even if a stop arrived while PostgreSQL was starting.
+// A canceled dial otherwise leaves the unit failed and the installer timed out; finishing the
+// schema then returning ctx.Err() lets Restart=on-failure bring a clean process up (DIW-975).
+func migrateDuringBringUp(ctx context.Context, dsn string, logger *slog.Logger) error {
+	bringUp, done := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Minute)
+	defer done()
+	if _, err := store.Prepare(bringUp, dsn); err != nil {
+		logger.Error("the database could not be migrated", "error", err)
+		return err
+	}
+	return ctx.Err()
 }
 
 func openListeners(ctx context.Context, cfg service.Config) ([]net.Listener, error) {

@@ -228,6 +228,25 @@ type ScanMessage struct {
 	Tools []*domainv1.RunnerTool `json:"tools"`
 }
 
+// helloWire is how onHello reads the frame: tools/adapters stay raw so decodeRunnerTools
+// can accept contracts camelCase (signedIn) as well as snake_case fixtures.
+type helloWire struct {
+	Kind           string            `json:"kind"`
+	Name           string            `json:"name"`
+	OS             string            `json:"os"`
+	HomeFolder     string            `json:"homeFolder"`
+	MaxConcurrency int               `json:"maxConcurrency"`
+	Tools          []json.RawMessage `json:"tools"`
+	Adapters       []json.RawMessage `json:"adapters"`
+	RunnerVersion  string            `json:"runnerVersion"`
+	ActiveRuns     []string          `json:"activeRuns"`
+}
+
+type scanWire struct {
+	Kind  string            `json:"kind"`
+	Tools []json.RawMessage `json:"tools"`
+}
+
 type RunEventsMessage struct {
 	Kind   string            `json:"kind"`
 	RunID  string            `json:"runId"`

@@ -66,12 +66,13 @@ const (
 
 // Options configure a Connection.
 type Options struct {
-	ServerURL string
-	RunnerID  string
-	Private   ed25519.PrivateKey
-	Outbox    *outbox.Outbox
-	Handlers  Handlers
-	Logger    *slog.Logger
+	DialContext wsclient.DialContext
+	ServerURL   string
+	RunnerID    string
+	Private     ed25519.PrivateKey
+	Outbox      *outbox.Outbox
+	Handlers    Handlers
+	Logger      *slog.Logger
 	// Redact is applied to every string in every message sent to the server and to every
 	// log line: the single place that keeps secret values (provider keys) from leaving the
 	// machine in any error or result text. Nil leaves text as it is.
@@ -213,6 +214,7 @@ func (c *Connection) backoff(attempt int) time.Duration {
 func (c *Connection) runSession() (welcomed bool) {
 	c.setState(StateConnecting)
 	conn, err := wsclient.Dial(c.ctx, trimmed(c.opts.ServerURL)+ChannelPath, wsclient.Options{
+		DialContext:      c.opts.DialContext,
 		HandshakeTimeout: handshakeTimeout,
 		MaxMessage:       serverFrameMax,
 	})

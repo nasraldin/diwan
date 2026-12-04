@@ -10,6 +10,13 @@ import { publish } from "./registry.js";
 /** Entity identifier. */
 export const Id = z.uuid();
 
+/** An absolute POSIX or Windows drive path. The runner validates it on its own filesystem. */
+export const LocalFolderPath = z
+  .string()
+  .min(1)
+  .max(1024)
+  .refine((path) => /^(\/|[a-z]:[\\/])/i.test(path) && !path.includes("\0"), M.absolutePath);
+
 /**
  * Point in time, ISO 8601 with an offset, optionally with fractional seconds
  * (`2026-11-07T11:13:00+04:00`, `2026-11-07T07:13:00.000Z`). The Swift client decodes both.

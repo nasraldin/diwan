@@ -64,6 +64,8 @@ func Open(kind Kind, service, fileFolder, goos string) (Store, error) {
 		return NewFileStore(filepath.Join(fileFolder, service)), nil
 	case kind != Keychain:
 		return nil, fail("Unknown key store %q", kind)
+	case goos == "windows":
+		return windowsStore(service, filepath.Join(fileFolder, service))
 	case goos == "darwin":
 		return NewMacKeychain(service, ""), nil
 	case goos == "linux":

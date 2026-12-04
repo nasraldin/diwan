@@ -10,13 +10,15 @@ import {
 import type { ConnectionState, ServerCheckOutcome } from "./api-shapes.js";
 import type { Connection, Preferences } from "./preferences-schema.js";
 
-/** The part of the embedded control plane the connection drives. */
+/** The node on this Mac, as the connection starts and reads it. */
 export interface EmbeddedPlane {
   start(): Promise<unknown>;
   stop(): Promise<unknown>;
-  /** The API's URL while it is ready (or degraded); null otherwise. */
+  /** The API's URL while it is ready; null otherwise. */
   serverUrl(): string | null;
-  /** The first-run setup code while it is valid. */
+  /** `fetch` over the local socket while this Mac's node is ready. */
+  socketFetch(): typeof fetch | undefined;
+  /** The first-run setup code while it is valid. This Mac's node has none. */
   setupCode(): { code: string } | null;
 }
 
@@ -44,8 +46,8 @@ export interface ConnectionsOptions {
 }
 
 /**
- * Where this Mac's Diwan runs (first run A2, docs/17 §3): the embedded control plane, started
- * only once the owner picks "On this Mac", or a server the owner runs, checked with
+ * Where this Mac's Diwan runs (first run A2, docs/17 §3): the node on this Mac, started only
+ * once the owner picks "On this Mac", or a server the owner runs, checked with
  * `checkServer` (transport rule, health, owner or not) before it is used. The choice is kept in
  * `preferences.json`. Changing it while signed in is refused: moving a Diwan is Settings → Diwan
  * server (§10), not first run.
@@ -81,7 +83,7 @@ export class Connections {
     }
   }
 
-  /** A2 "On this Mac": starts the embedded control plane (and keeps it for the next launch). */
+  /** A2 "On this Mac": finds or starts the node on this Mac (and keeps it for the next launch). */
   async useThisMac(): Promise<ConnectionState> {
     this.refuseWhileSignedIn();
     if (this.current?.kind === "this_mac") return this.state();
@@ -109,7 +111,13 @@ export class Connections {
     const url = this.apiUrl();
     if (url === null) return null;
     try {
-      const answer = await callRoute(url, getAuthStatus, undefined, this.options.server);
+      const overSocket =
+        this.current?.kind === "this_mac" ? this.options.embedded.socketFetch() : undefined;
+      const server =
+        overSocket === undefined
+          ? this.options.server
+          : { ...this.options.server, fetch: overSocket };
+      const answer = await callRoute(url, getAuthStatus, undefined, server);
       return answer.status === 200 ? AuthStatus.parse(answer.body) : null;
     } catch (error) {
       if (error instanceof ServerConnectionError) return null;
@@ -118,8 +126,8 @@ export class Connections {
   }
 
   /**
-   * The setup code creating the owner needs: the embedded control plane's own (the owner never
-   * types it here), or null on a server (the owner types the one the server printed).
+   * The setup code creating the owner needs. This Mac's node does not ask for one. On a server
+   * the owner types the code that server printed.
    */
   embeddedSetupCode(): string | null {
     return this.current?.kind === "this_mac"
@@ -127,7 +135,7 @@ export class Connections {
       : null;
   }
 
-  /** The API in use: the embedded one once ready, or the server's URL. */
+  /** The API in use: this Mac's node once ready, or the server's URL. */
   apiUrl(): string | null {
     const connection = this.current;
     if (connection === null) return null;
@@ -141,13 +149,10 @@ export class Connections {
   }
 
   private async set(next: Connection | null): Promise<void> {
-    const previous = this.current;
     await this.options.preferences.setConnection(next);
     this.current = next;
-    if (previous?.kind === "this_mac" && next?.kind !== "this_mac") {
-      // Only before an owner exists (refused while signed in): nothing on it to keep running.
-      await this.options.embedded.stop();
-    }
+    // Leaving this Mac does not stop the node. A run in progress and the API keep going, and
+    // the next "On this Mac" finds the same service.
     this.apply();
   }
 
@@ -158,7 +163,7 @@ export class Connections {
       this.options.onServerUrl(connection.url, connection.url);
       return;
     }
-    // The embedded API's URL reaches the session through the control plane's status updates.
+    // This Mac's URL reaches the session through the node's status updates.
     this.options.onServerUrl(this.options.embedded.serverUrl(), placeOf(connection));
     // Not awaited: the window follows its progress (controlPlane.phase.*) and B1 waits for it.
     if (connection?.kind === "this_mac") {

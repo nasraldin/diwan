@@ -1,0 +1,220 @@
+package api
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"strconv"
+
+	"connectrpc.com/connect/v2"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
+
+	"node/internal/auth"
+	"node/internal/schema"
+)
+
+const (
+	authenticateHeader = "WWW-Authenticate"
+	contentTypeHeader  = "Content-Type"
+	jsonContentType    = "application/json; charset=utf-8"
+)
+
+const maxBody = 1 << 20
+
+func (h *contract) public(r *http.Request) context.Context {
+	return withPeer(r.Context(), requestPeer(r.RemoteAddr))
+}
+
+func (h *contract) limit(w http.ResponseWriter, r *http.Request) bool {
+	if h.limits == nil {
+		return true
+	}
+	if wait := h.limits.Take(requestPeer(r.RemoteAddr)); wait > 0 {
+		h.fail(w, r, retryAfter(CodeRateLimited, wait))
+		return false
+	}
+	return true
+}
+
+func (h *contract) ownerContext(w http.ResponseWriter, r *http.Request) (context.Context, bool) {
+	return h.authorise(w, r, auth.Access{Kind: "owner"})
+}
+
+func (h *contract) stepUp(w http.ResponseWriter, r *http.Request) (context.Context, bool) {
+	return h.authorise(w, r, auth.Access{Kind: "owner", StepUp: true})
+}
+
+func (h *contract) authorise(w http.ResponseWriter, r *http.Request, access auth.Access) (context.Context, bool) {
+	if h.authn == nil {
+		w.Header().Set(authenticateHeader, "Bearer")
+		writeProblem(w, http.StatusUnauthorized, CodeUnauthorized)
+		return nil, false
+	}
+	token := streamToken(r)
+	var c Caller
+	if token != "" {
+		var err error
+		c.Session, c.UserID, err = h.authn.Authenticate(r.Context(), token)
+		if err != nil {
+			h.fail(w, r, err)
+			return nil, false
+		}
+	}
+	if d := auth.Decide(c.Session, h.authn.Now(), access); d != auth.DecisionOK {
+		w.Header().Set(authenticateHeader, "Bearer")
+		writeProblem(w, http.StatusUnauthorized, decisionCode(d))
+		return nil, false
+	}
+	return context.WithValue(h.public(r), callerKey{}, c), true
+}
+
+func (h *contract) read(w http.ResponseWriter, r *http.Request, m proto.Message) bool {
+	if err := decode(r, m); err != nil {
+		h.fail(w, r, Problem(connect.CodeInvalidArgument, CodeBadRequest))
+		return false
+	}
+	return true
+}
+
+func requestBody(r *http.Request) ([]byte, error) {
+	raw, err := io.ReadAll(io.LimitReader(r.Body, maxBody+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(raw) > maxBody {
+		return nil, io.ErrUnexpectedEOF
+	}
+	return raw, nil
+}
+
+func decode(r *http.Request, m proto.Message) error {
+	raw, err := requestBody(r)
+	if err != nil {
+		return err
+	}
+	cleaned, err := dropNulls(raw)
+	if err != nil {
+		return err
+	}
+	return protojson.UnmarshalOptions{DiscardUnknown: true}.Unmarshal(cleaned, m)
+}
+
+func dropNulls(raw []byte) ([]byte, error) {
+	if len(bytes.TrimSpace(raw)) == 0 {
+		return []byte("{}"), nil
+	}
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.UseNumber()
+	var value any
+	if err := dec.Decode(&value); err != nil {
+		return nil, err
+	}
+	if len(bytes.TrimSpace(raw[dec.InputOffset():])) != 0 {
+		return nil, errors.New("unexpected content after JSON body")
+	}
+	return json.Marshal(stripNull(value))
+}
+
+func stripNull(value any) any {
+	switch typed := value.(type) {
+	case map[string]any:
+		out := make(map[string]any, len(typed))
+		for key, item := range typed {
+			if item == nil {
+				continue
+			}
+			out[key] = stripNull(item)
+		}
+		return out
+	case []any:
+		out := make([]any, len(typed))
+		for i, item := range typed {
+			out[i] = stripNull(item)
+		}
+		return out
+	default:
+		return value
+	}
+}
+
+func (h *contract) writeSignIn(w http.ResponseWriter, r *http.Request, status int, signed *auth.SignedIn, codes []string) {
+	if signed == nil || signed.Device == nil || signed.Session == nil {
+		h.fail(w, r, auth.ErrSignInFailed)
+		return
+	}
+	body, err := signInParts(r, h.auth.Auth, signed, codes)
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	body.RecoveryCodesLeft = max(0, min(body.RecoveryCodesLeft, 10))
+	writeJSON(w, status, body)
+}
+
+func (h *contract) writeMessage(w http.ResponseWriter, r *http.Request, status int, m proto.Message, serviceErr error) {
+	if serviceErr != nil {
+		h.fail(w, r, serviceErr)
+		return
+	}
+	raw, err := schema.MarshalJSON(m)
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	w.Header().Set(contentTypeHeader, jsonContentType)
+	w.WriteHeader(status)
+	if err := json.NewEncoder(w).Encode(json.RawMessage(raw)); err != nil {
+		h.log.Debug("contract write failed", "error", err)
+	}
+}
+
+func (h *contract) fail(w http.ResponseWriter, r *http.Request, err error) {
+	writeRefusal(w, r, h.log, err)
+}
+
+func writeJSON(w http.ResponseWriter, status int, body any) {
+	raw, err := json.Marshal(body)
+	if err != nil {
+		writeProblem(w, http.StatusInternalServerError, CodeInternal)
+		return
+	}
+	w.Header().Set(contentTypeHeader, jsonContentType)
+	w.WriteHeader(status)
+	_, _ = w.Write(raw)
+}
+
+func messagesOf[T proto.Message](list []T) ([]json.RawMessage, error) {
+	raw := make([]json.RawMessage, 0, len(list))
+	for _, message := range list {
+		body, err := schema.MarshalJSON(message)
+		if err != nil {
+			return nil, err
+		}
+		raw = append(raw, body)
+	}
+	return raw, nil
+}
+
+func pageQuery(r *http.Request, afterDefault, limitDefault int64) (int64, int64, error) {
+	after := afterDefault
+	if raw := r.URL.Query().Get("after"); raw != "" {
+		n, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil {
+			return 0, 0, err
+		}
+		after = n
+	}
+	limit := limitDefault
+	if raw := r.URL.Query().Get("limit"); raw != "" {
+		n, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil {
+			return 0, 0, err
+		}
+		limit = n
+	}
+	return after, limit, nil
+}

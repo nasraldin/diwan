@@ -1,4 +1,4 @@
-import type { ControlPlaneStatus, SetupCodeInfo } from "../control-plane/status.js";
+import type { ControlPlaneStatus, SetupCodeInfo } from "../node/status.js";
 import type {
   AuthStatus,
   AuthenticationResponseJSON,
@@ -55,7 +55,7 @@ export type {
   ControlPlanePhase,
   ControlPlaneStatus,
   SetupCodeInfo,
-} from "../control-plane/status.js";
+} from "../node/status.js";
 
 /**
  * What the preload exposes to the renderer as `window.diwan` (DIW-111 and DIW-113 render it).
@@ -63,6 +63,7 @@ export type {
  */
 export interface DiwanDesktopApi {
   controlPlane: {
+    enableRunner(): Promise<boolean>;
     getStatus(): Promise<ControlPlaneStatus>;
     /** Calls `listener` with every new status; returns the unsubscribe function. */
     onStatus(listener: (status: ControlPlaneStatus) => void): () => void;
@@ -138,6 +139,7 @@ export interface DiwanDesktopApi {
       },
     ): Promise<ApiAnswer>;
     onEvent(listener: (event: DomainEvent) => void): () => void;
+    streamStatus(): Promise<{ connected: boolean; lastSynced: number | null }>;
     onConnected(listener: (connected: boolean) => void): () => void;
   };
   /** Native dialogs. */

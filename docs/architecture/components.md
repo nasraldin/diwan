@@ -1,6 +1,6 @@
 # Components
 
-> C4 level 3. The modules inside the three containers that hold the logic. Sources: `apps/server/src`, `apps/runner/src`, `apps/desktop/src/control-plane`, `packages/policy/src`, and [03 §2](../03-architecture.md#2-components).
+> C4 level 3. The modules inside the three containers that hold the logic. Sources: `apps/server/src`, `apps/runner/src`, `apps/desktop/src/node`, `packages/policy/src`, and [03 §2](../03-architecture.md#2-components).
 
 ## API server (`apps/server`)
 
@@ -71,25 +71,19 @@ flowchart TB
   outbox --> conn
 ```
 
-## Desktop control plane (`apps/desktop/src/control-plane`)
+## Desktop and the node on this Mac (`apps/desktop/src/node`)
 
 ```mermaid
 flowchart LR
-  supervisor["supervisor.ts<br/>starts, health-checks and restarts"]
-  postgres["postgres.ts<br/>embedded PostgreSQL"]
-  temporal["temporal.ts, grpc-health.ts<br/>Temporal dev server"]
-  server["server.ts<br/>API server child process"]
-  key["secret-key.ts<br/>server secret key in safeStorage"]
-  lock["lock.ts<br/>one control plane per data folder"]
-  guard["guard.ts<br/>a native program never outlives the app"]
+  main["main.ts<br/>starts LocalNode on this Mac"]
+  local["local-node.ts<br/>status, install or start"]
+  socket["socket.ts<br/>HTTP and WebSocket on the local socket"]
+  node["appnode<br/>service; quit does not stop it"]
 
-  supervisor --> lock
-  supervisor --> postgres
-  supervisor --> temporal
-  supervisor --> server
-  postgres --> guard
-  temporal --> guard
-  server --> key
+  main --> local
+  local --> node
+  main --> socket
+  socket --> node
 ```
 
 ## Policy engine (`packages/policy`)

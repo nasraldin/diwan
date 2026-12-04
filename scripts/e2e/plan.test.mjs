@@ -96,7 +96,7 @@ describe("choose", () => {
   });
 });
 
-describe("imageKey", () => {
+await describe("imageKey", () => {
   const parts = {
     base: "macos-runner-base",
     nvmrc: "26.13.0\n",
@@ -104,6 +104,8 @@ describe("imageKey", () => {
     lockfile: "lock",
     vendorManifest: "manifest",
     recipe: "1",
+    installTools: "install Node",
+    warmCaches: "prepare dependencies",
   };
 
   it("is stable, and ignores the .nvmrc's trailing newline", () => {

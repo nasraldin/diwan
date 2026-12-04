@@ -30,9 +30,10 @@ import {
 } from "@diwan/contracts";
 import { z } from "zod";
 
+import { socketFetch } from "../node/socket.js";
 import { serverUrl as checkTransport } from "../server-connection/server-connection.js";
 
-import type { KeyProtector } from "../control-plane/secret-key.js";
+import type { KeyProtector } from "./key-protector.js";
 import type {
   ApiAnswer,
   CreateOwnerInput,
@@ -94,7 +95,7 @@ export interface OwnerSessionOptions {
   /** Clears the intent after a definite refusal (nothing was created by this Mac). */
   onCreateRefused?: (place: string) => Promise<void>;
   fetch?: typeof fetch;
-  /** Per request; default 15 s. */
+  /** Per request; default 15 s. Password and recovery sign-in use a longer budget. */
   timeoutMs?: number;
   /**
    * The transport rule (docs/14 §3c, ADR-0015), checked before a request leaves: https
@@ -107,6 +108,12 @@ export interface OwnerSessionOptions {
 /** How long a plain-http tailnet URL stays verified before tailscaled is asked again. */
 const TRANSPORT_RECHECK_MS = 30_000;
 
+/**
+ * Argon2id (64 MiB, 3 passes) can take well past the ordinary 15 s request budget when the host
+ * is under memory pressure (several e2e nodes left running after quit). Sign-in must wait.
+ */
+const PASSWORD_WORK_MS = 90_000;
+
 /** The request parts a route takes. */
 export interface RouteInput {
   params?: Record<string, string>;
@@ -118,6 +125,8 @@ export class OwnerSession {
   readonly file: string;
   private readonly options: OwnerSessionOptions;
   private serverUrl: string | null = null;
+  /** Set for the node on this Mac: requests go over its socket, not the published URL. */
+  private localFetch: typeof fetch | null = null;
   /** The URL that last passed the transport rule, and when. */
   private transportVerified: { url: string; at: number } | null = null;
   private stored: Stored | null = null;
@@ -168,9 +177,17 @@ export class OwnerSession {
   }
 
   /**
-   * The API the session talks to (the embedded control plane's once it is ready, or a server)
-   * and its place: "this_mac" or the server's URL. Moving to another place while signed out
-   * forgets the old place's device credential and owner name (never sent elsewhere).
+   * The node on this Mac is reached over its socket. A server the owner runs clears it, and
+   * requests use the published URL.
+   */
+  setLocalSocket(path: string | null): void {
+    this.localFetch = path === null ? null : socketFetch(path);
+  }
+
+  /**
+   * The API the session talks to (the node on this Mac once it is ready, or a server) and its
+   * place: "this_mac" or the server's URL. Moving to another place while signed out forgets the
+   * old place's device credential and owner name (never sent elsewhere).
    */
   setServer(url: string | null, place: string | null): Promise<void> {
     const run = async () => {
@@ -253,17 +270,23 @@ export class OwnerSession {
     twoStepCode: string | null = null,
   ): Promise<SignInOutcome> {
     const generation = this.generation;
-    const answer = await this.send(signInWithPassword, {
-      body: { password, twoStepCode, ...this.deviceFields() },
-    });
+    const answer = await this.send(
+      signInWithPassword,
+      { body: { password, twoStepCode, ...this.deviceFields() } },
+      undefined,
+      PASSWORD_WORK_MS,
+    );
     return this.finishSignIn(answer, generation);
   }
 
   async signInWithRecoveryCode(recoveryCode: string): Promise<SignInOutcome> {
     const generation = this.generation;
-    const answer = await this.send(signInWithRecoveryCodeRoute, {
-      body: { recoveryCode, ...this.deviceFields() },
-    });
+    const answer = await this.send(
+      signInWithRecoveryCodeRoute,
+      { body: { recoveryCode, ...this.deviceFields() } },
+      undefined,
+      PASSWORD_WORK_MS,
+    );
     return this.finishSignIn(answer, generation);
   }
 
@@ -331,9 +354,12 @@ export class OwnerSession {
       // Without the intent noted, a crash after the server's commit could not be recovered.
       return { ok: false, code: "internal", issues: [], retryAfterSeconds: null };
     }
-    const answer = await this.send(createOwnerRoute, {
-      body: { ...input, setupCode, ...this.deviceFields() },
-    });
+    const answer = await this.send(
+      createOwnerRoute,
+      { body: { ...input, setupCode, ...this.deviceFields() } },
+      undefined,
+      PASSWORD_WORK_MS,
+    );
     if (generation !== this.generation) return { ...this.moved(), issues: [] };
     if (answer.status === 201) {
       return this.finishCreatedOwner(CreateOwnerResult.parse(answer.body), generation);
@@ -668,6 +694,7 @@ export class OwnerSession {
     route: RouteDefinition,
     input: RouteInput,
     token?: string,
+    timeoutMs?: number,
   ): Promise<ApiAnswer> {
     if (this.serverUrl === null) {
       return { status: 503, body: { code: "unavailable", issues: [], retryAfterSeconds: null } };
@@ -688,7 +715,7 @@ export class OwnerSession {
     }
     let response: Response;
     try {
-      response = await (this.options.fetch ?? fetch)(url, {
+      response = await (this.localFetch ?? this.options.fetch ?? fetch)(url, {
         method: route.method,
         headers: {
           accept: "application/json",
@@ -697,7 +724,7 @@ export class OwnerSession {
         },
         ...(input.body === undefined ? {} : { body: JSON.stringify(input.body) }),
         redirect: "manual",
-        signal: AbortSignal.timeout(this.options.timeoutMs ?? 15_000),
+        signal: AbortSignal.timeout(timeoutMs ?? this.options.timeoutMs ?? 15_000),
       });
     } catch {
       // No answer (the server is down or restarting): the page shows it as offline.

@@ -21,7 +21,7 @@ func plist(def Definition) string {
 <plist version="1.0">
 <dict>
 	<key>Label</key>
-	<string>` + esc(LaunchdLabel) + `</string>
+	<string>` + esc(serviceLabel()) + `</string>
 	<key>ProgramArguments</key>
 	<array>
 ` + args.String() + `	</array>
@@ -64,6 +64,8 @@ Restart=on-failure
 RestartSec=2
 KillMode=process
 TimeoutStopSec=90
+StandardOutput=append:` + def.OutputLog + `
+StandardError=append:` + def.OutputLog + `
 
 [Install]
 WantedBy=default.target

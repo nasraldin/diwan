@@ -123,7 +123,8 @@ func (c *mockClient) record(msg []byte) {
 }
 
 func (c *mockClient) Until(pred func() bool, timeout ...time.Duration) error {
-	limit := 3 * time.Second
+	// 15s: under -race on a loaded CI runner, store updates after hello have exceeded 3s (DIW-975).
+	limit := 15 * time.Second
 	if len(timeout) > 0 {
 		limit = timeout[0]
 	}
@@ -523,15 +524,15 @@ func testAnswersHeartbeatsAndDisconnect(t *testing.T) {
 
 func testDropsRunnerOnHeartbeatTimeout(t *testing.T) {
 	env := newTestEnv(t, func(o *HubOptions) {
-		o.OfflineAfter = 100 * time.Millisecond
-		o.SweepInterval = 20 * time.Millisecond
+		o.SweepInterval = time.Hour
 	})
 	runnerID, _, client := onlineTestRunner(t, env)
+	env.hub.sweep(time.Now().Add(env.hub.options.OfflineAfter + time.Second))
 	err := client.Until(func() bool {
 		client.mu.Lock()
 		defer client.mu.Unlock()
 		return client.closed != nil
-	}, 2*time.Second)
+	}, 15*time.Second)
 	if err != nil {
 		t.Fatal("silent client was not closed by sweeper")
 	}

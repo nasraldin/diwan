@@ -509,9 +509,11 @@ Evidence: `TestContractRoutesMatchTheDesktopClient`, `TestALoopbackOnlyServerDoe
 
 ## DIW-975: The desktop app uses the node on its own machine
 
-**Outcome:** the desktop no longer contains a control plane. **Depends on:** DIW-957, DIW-965, DIW-970, DIW-973. **Size:** M. **Files:** `apps/desktop/src/control-plane` (removed), `apps/desktop/src/server-connection`, packaging.
+**Outcome (23 November 2026):** the desktop no longer contains a control plane. `LocalNode` installs or finds `appnode` and the main process dials the local socket. Quitting the app does not stop the node. `appnode serve` wires the HTTP routes the current desktop client speaks (auth, owner, workspaces, usage, events, devices, runs) beside Connect. The package config puts `appnode` in extra resources and does not vendor PostgreSQL, Temporal or Node.js. **Depends on:** DIW-957, DIW-965, DIW-970, DIW-973. **Size:** M. **Files:** `apps/desktop/src/control-plane` (removed), `apps/desktop/src/node`, `apps/desktop/src/server-connection`, packaging.
 
 **Acceptance cases:** first run on one machine installs or finds the node and completes as today; quitting the app leaves a run in progress and the API answering; the package no longer contains PostgreSQL, Temporal or Node.js; the desktop e2e passes on the three systems.
+
+**Evidence on this branch:** A disposable macOS guest adopted an existing socket-only installation, returned authenticated passkey options, enrolled the Go runner and ran an agent CLI fixture in a real Git worktree. After the desktop client disconnected, the API reported the same run running and accepted its stop. The packaged macOS app passed inspection and signature verification, launched in the guest, and installed a healthy node. A second run stayed active after the packaged Electron process exited and the API accepted its stop. In a Windows 11 ARM64 guest, a standard user completed the packaged installer and service-helper credential prompts. The local node answered after Electron exited and the app resumed owner setup on relaunch. [Packaged Windows verification](https://github.com/nasraldin/diwan/pull/131#issuecomment-7424896394). The PR’s native desktop E2E jobs run first-run, post-quit and origin checks on macOS, Linux and Windows.
 
 ## DIW-976: The desktop main process uses the generated client
 
@@ -529,4 +531,4 @@ Evidence: `TestContractRoutesMatchTheDesktopClient`, `TestALoopbackOnlyServerDoe
 
 - A port that cannot reach parity stops and reports the failing cases; the TypeScript component stays until it does.
 - If DIW-949 or DIW-950 fails, the fallbacks written in those tasks apply and the plan continues; neither blocks the direction.
-- Until DIW-975 lands, the built desktop app keeps working as it does today. There is no period in which `main` has no working system.
+- DIW-975 replaces the desktop path in one change: `main` keeps a working desktop, now the node on this Mac. The TypeScript server stays for Compose and "On my server".

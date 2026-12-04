@@ -187,10 +187,11 @@ func (f *fake) readStdin() {
 	if len(pending) > 0 {
 		f.addLine(string(pending))
 	}
+	// The script can exit as soon as it sees ended, closing the record file.
+	f.write(map[string]any{"stdinEnd": true})
 	f.mu.Lock()
 	f.ended = true
 	f.mu.Unlock()
-	f.write(map[string]any{"stdinEnd": true})
 	f.notify()
 }
 

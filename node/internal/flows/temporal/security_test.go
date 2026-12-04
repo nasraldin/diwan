@@ -32,7 +32,7 @@ var waiting = flows.Definition{Name: "waiting", Run: func(c flows.Context, _ []b
 func openSecured(t *testing.T) (*Engine, *harness) {
 	t.Helper()
 	h := newHarness(t)
-	e, err := Open(t.Context(), Options{PostgreSQL: h.pg, Ports: h.ports}, flows.Registry{Definitions: []flows.Definition{waiting}})
+	e, err := Open(t.Context(), Options{PostgreSQL: h.pg, Ports: h.ports, ReleasePorts: h.releasePorts}, flows.Registry{Definitions: []flows.Definition{waiting}})
 	if err != nil {
 		t.Fatal(err)
 	}

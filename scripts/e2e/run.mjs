@@ -89,6 +89,7 @@ async function start(provider, vm, onBoot = () => undefined) {
 /** The prepared image for this lockfile and toolchain, built from `base` when missing. */
 async function preparedImage(provider, guest, base, root, tools) {
   const read = (path) => readFileSync(join(root, path), "utf8");
+  const installTools = guest.installTools(tools);
   const key = imageKey({
     base,
     nvmrc: read(".nvmrc"),
@@ -96,6 +97,8 @@ async function preparedImage(provider, guest, base, root, tools) {
     lockfile: read("pnpm-lock.yaml"),
     vendorManifest: read("apps/desktop/src/vendor/manifest.ts"),
     recipe: RECIPE,
+    installTools,
+    warmCaches: guest.warmCaches,
   });
   const image = `${guest.prefix}${key}`;
   const names = await provider.list();
@@ -113,7 +116,7 @@ async function preparedImage(provider, guest, base, root, tools) {
   try {
     // Shown as they run: a failure here must say why.
     const show = { output: (chunk) => process.stdout.write(chunk) };
-    if ((await provider.exec(building, guest.installTools(tools), show)).code !== 0)
+    if ((await provider.exec(building, installTools, show)).code !== 0)
       throw new Error("installing Node.js and pnpm failed");
     await copyIn(provider, building, root, guest);
     if ((await provider.exec(building, guest.warmCaches, show)).code !== 0)

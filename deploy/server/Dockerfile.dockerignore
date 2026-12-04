@@ -17,3 +17,6 @@ packages/tokens/swift/.build
 docs
 brand
 .DS_Store
+
+# The builder prepares its own verified copy from the tracked patch.
+node/.patched
