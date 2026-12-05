@@ -60,3 +60,11 @@ description = "Obvious placeholders in example files and docs"
 regexes = [
   '''(?i)(your[-_]?(secret|token|key|password)|change[-_]?with[-_]?your[-_]?value|placeholder|<set in .+>|<paste .+>|<openssl rand .+>|REDACTED|EXAMPLE|xxxxxxxx)''',
 ]
+
+[[allowlists]]
+targetRules = ["generic-api-key"]
+description = "Published Go module checksum for go.temporal.io/api v1.64.4 in the Temporal compatibility patch"
+condition = "AND"
+paths = ['''^node/_tools/preparetemporal/temporal\.patch$''']
+regexTarget = "match"
+regexes = ['''^api v1\.64\.4 h1:SHiPMuT9j/txHwk9QAsFE4/KNMcXtgD9z9f5L4ERBLU=$''']
