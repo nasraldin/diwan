@@ -10,6 +10,13 @@
 
 **Spec:** [Warm CI and desktop beta delivery](../specs/2026-11-26-warm-ci-and-beta-design.md)
 
+## Merge decision and outstanding evidence · 5 December 2026
+
+The maintainer accepted the two [native rehearsals](https://github.com/nasraldin/diwan/pull/136#issuecomment-7220548494) and the [local verification on the integrated branch](https://github.com/nasraldin/diwan/pull/136#issuecomment-7429422524) for PR #136. Several native jobs on the integration commit were canceled. The maintainer waived repeating the full CI run before merge.
+
+- **Runner operations:** Record runner reconnection and cache reuse after a guest reboot, cache invalidation after a tool-pin change, and cleanup across two consecutive jobs. Track the replacement Mac runner and remaining jobs above the 4–5 minute target.
+- **Release operations:** Record a blocked publication after a platform failure and verify tag identity and artifact completeness on retry. Keep actual beta publication, stable promotion, and Microsoft Store certification with the authorized release process.
+
 ## Global Constraints
 
 - Keep generic `ci-*` names and retain Windows ARM64 and macOS on the Mac.
