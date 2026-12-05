@@ -49,7 +49,7 @@
 - Event ids exactly as in [08 §3](08-notifications.md).
 - Go programs are named by role, never after the product or `node` (which is Node.js's command): the node's program is `node/cmd/appnode`. The command people type comes from the brand configuration when it is packaged ([ADR-0022](adr/0022-product-name-in-one-place.md)).
 
-*Proposed 16 November 2026 ([ADR-0022](adr/0022-product-name-in-one-place.md)):* no identifier, token, package, environment variable or file name contains the product name; it lives in one brand configuration. Not yet true of the code (DIW-918–924).
+Workspace packages use `@repo/*`, design tokens use `--ds-*`, and application environment variables use `APP_*`. Read localized product names, the desktop application ID and the installer slug from [the brand configuration](../packages/contracts/src/brand.json). Catalog strings interpolate `{brand}`. [ADR-0022](adr/0022-product-name-in-one-place.md) describes the wider naming proposal.
 
 ## 7. Licence
 - Diwan is licensed under [Apache-2.0](../LICENSE); see [NOTICE](../NOTICE). Every `package.json` declares `"license": "Apache-2.0"`, `"author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)"`, and `"private": true` (which only stops the packages being published to npm).

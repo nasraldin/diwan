@@ -4,13 +4,6 @@
 
 <h1 align="center">Diwan · ديوان</h1>
 
-Desktop builds use bundle ID `com.nasraldin.diwan`. The development renderer uses
-`https://app.diwan.localhost`. Packaged passkeys use the relying party configured for the signed
-release. For developers upgrading from a Diwan build, the desktop app starts with a fresh
-Diwan data folder. Existing development data and passkeys stay associated with the old app.
-Docker Compose also starts a new project and uses new volumes by default. The current environment
-variable names are listed in [`.env.example`](.env.example).
-
 <p align="center"><b>Your council of agents.</b><br/>
 An AI software engineering platform — plan, build, review, test and deliver with the agents you choose.</p>
 
@@ -116,6 +109,8 @@ For standalone Go commands in a fresh checkout, first run `(cd node && go run ./
 - **Windows** (Windows 11 Pro): QEMU, plus `wimlib` and `mtools` (and 7-Zip off macOS) to make fast install media. Download Windows 11 from Microsoft yourself and set `E2E_WINDOWS_ISO` to the ISO's path (the accepted files are listed in `scripts/e2e/windows.mjs`; the ISO and images never go in the repository). The image installs in about 10 minutes, unactivated with Microsoft's generic key, or with yours from `E2E_WINDOWS_PRODUCT_KEY` (never stored).
 
 The same images run CI's Windows jobs on the owner's Mac ([`.github/runners/qemu`](.github/runners/qemu/README.md)).
+
+Desktop and Windows Store packages read the application ID `com.nasraldin.diwan` from the [brand configuration](packages/contracts/src/brand.json).
 
 ### Run the server yourself
 
