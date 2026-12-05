@@ -524,6 +524,8 @@ func testAnswersHeartbeatsAndDisconnect(t *testing.T) {
 
 func testDropsRunnerOnHeartbeatTimeout(t *testing.T) {
 	env := newTestEnv(t, func(o *HubOptions) {
+		// Drive the sweep after registration so a slow database cannot expire
+		// the connection before the test observes the online state.
 		o.SweepInterval = time.Hour
 	})
 	runnerID, _, client := onlineTestRunner(t, env)

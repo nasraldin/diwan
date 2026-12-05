@@ -5,10 +5,10 @@
 import { accessSync, constants, statSync } from "node:fs";
 import { delimiter, isAbsolute, join } from "node:path";
 
-function findGit() {
-  for (const dir of (process.env.PATH ?? "").split(delimiter)) {
+export function findGit(searchPath, platform) {
+  for (const dir of searchPath.split(delimiter)) {
     if (!isAbsolute(dir)) continue;
-    const candidate = join(dir, "git");
+    const candidate = join(dir, platform === "win32" ? "git.exe" : "git");
     try {
       accessSync(candidate, constants.X_OK);
       if (statSync(candidate).isFile()) return candidate;
@@ -19,4 +19,4 @@ function findGit() {
   throw new Error("no git on PATH: the governance checks need Git installed");
 }
 
-export const GIT = findGit();
+export const GIT = findGit(process.env.PATH ?? "", process.platform);

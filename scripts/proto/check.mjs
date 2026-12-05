@@ -28,6 +28,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { GIT } from "../governance/git-path.mjs";
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const tools = join(root, "scripts", "proto");
 
@@ -99,7 +101,7 @@ function buildTools(bin, cache) {
     if (!existsSync(built)) {
       const src = join(cache, "src", `${plugin.product}-${plugin.tag}`);
       rmSync(src, { recursive: true, force: true });
-      const clone = run("git", [
+      const clone = run(GIT, [
         "-c",
         "advice.detachedHead=false",
         "clone",
@@ -112,7 +114,7 @@ function buildTools(bin, cache) {
         src,
       ]);
       if (clone.status !== 0) fail(`fetching ${plugin.repo} ${plugin.tag}`);
-      const head = run("git", ["-C", src, "rev-parse", "HEAD"], { capture: true }).stdout.trim();
+      const head = run(GIT, ["-C", src, "rev-parse", "HEAD"], { capture: true }).stdout.trim();
       if (head !== plugin.commit)
         fail(`${plugin.repo} tag ${plugin.tag} is ${head}, not ${plugin.commit}`);
       if (
@@ -138,19 +140,29 @@ function buildTools(bin, cache) {
   return `${bin}:${dirname(es)}:${process.env.PATH ?? ""}`;
 }
 
-/** Resolve main in shallow CI checkouts and extract its committed schema in linked worktrees too. */
-function mainSchema(work) {
+/** Whether main (fetched if this checkout lacks it) already has a schema to compare with. */
+export function mainRef(cwd = root) {
+  const git = (args) => run(GIT, args, { cwd, capture: true });
   let ref = "origin/main";
-  if (run("git", ["rev-parse", "--verify", ref], { capture: true }).status !== 0) {
-    if (run("git", ["fetch", "--quiet", "--depth=1", "origin", "main"]).status !== 0)
-      fail("fetching main for the schema comparison");
+  if (git(["rev-parse", "--verify", ref]).status !== 0) {
+    // CI may have only the pull request commit.
+    const fetched = git(["fetch", "--quiet", "--depth=1", "origin", "main"]);
+    if (fetched.status !== 0) {
+      fail("fetching main for the breaking-change check");
+    }
     ref = "FETCH_HEAD";
   }
-  const archive = join(work, "baseline.tar");
-  if (run("git", ["archive", "--output", archive, ref, "proto"]).status !== 0)
-    fail("reading main's schema");
-  if (run("tar", ["-xf", archive, "-C", work]).status !== 0) fail("extracting main's schema");
-  return join(work, "proto");
+  const schema = git(["ls-tree", "--name-only", ref, "--", "proto/buf.yaml"]);
+  if (schema.status !== 0) fail("reading main's schema", schema.stderr);
+  return schema.stdout.trim() ? ref : null;
+}
+
+/** Compare the checkout with the committed schema, including in a linked worktree. */
+export function breakingAgainstRef(ref, work, env, cwd = root) {
+  const baseline = join(work, "baseline.tar");
+  if (run(GIT, ["archive", "--format=tar", "-o", baseline, `${ref}:proto`], { cwd }).status !== 0)
+    throw new Error("exporting main's schema failed");
+  return run("buf", ["breaking", "proto", "--against", baseline], { cwd, env, capture: true });
 }
 
 /** Every file under dir, relative to it. */
@@ -243,9 +255,12 @@ function main() {
     if (run("buf", ["lint", "proto"], { env }).status !== 0) fail("lint");
 
     console.log("proto check: breaking changes against main");
-    const baseline = mainSchema(work);
-    if (run("buf", ["breaking", "proto", "--against", baseline], { env }).status !== 0) {
-      fail("breaking change against main");
+    const ref = mainRef();
+    if (ref === null) {
+      console.log("proto check: main has no schema yet; nothing to compare");
+    } else {
+      const result = breakingAgainstRef(ref, work, env);
+      if (result.status !== 0) fail("breaking change against main", result.stdout + result.stderr);
     }
 
     if (write) {

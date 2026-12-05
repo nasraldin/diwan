@@ -56,11 +56,23 @@ jobs:
           go test -timeout 20m -coverprofile=windows.out ./cmd/appnode ./internal/local ./internal/runner/keystore ./internal/runner/outbox ./internal/supervisor/service
           # Keep Linux's cross-package counts for shared files. Add the Windows-only sources.
           awk 'NR == 1 || /_windows[.]go:/' windows.out > ../windows-coverage.out
+      - name: Set up the native Node test runtime
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Test Windows snapshot and screenshot archives
+        shell: bash
+        run: |
+          node --test --experimental-test-coverage --test-reporter=lcov scripts/e2e/prepared-image.test.mjs scripts/governance/git-path.test.mjs > windows-tools.raw
+          sed '/^SF:/ s|\\|/|g' windows-tools.raw > windows-tools.lcov
       - name: Upload Windows coverage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sonar-windows-coverage
-          path: windows-coverage.out
+          path: |
+            windows-coverage.out
+            windows-tools.lcov
           if-no-files-found: error
           retention-days: 1
 
@@ -102,7 +114,7 @@ jobs:
           done
           gpg --version | head -n 1
 
-      - name: Prepare private PR analysis against main
+      - name: Prepare private PR analysis against the merge base
         if: github.event_name == 'pull_request'
         id: pr
         env:
@@ -200,7 +212,7 @@ jobs:
             -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
             -Dsonar.go.coverage.reportPaths=windows-coverage.out,node-coverage.out,temporal-tool-coverage.out
-            -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov
+            -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
 

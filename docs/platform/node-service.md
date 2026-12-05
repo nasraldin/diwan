@@ -1,6 +1,6 @@
 # Node service
 
-**Status:** Proposed — direction agreed by the owner on 20–21 November 2026; not approved as a specification and not built. Community scope. Requirement FR-113. Decisions [ADR-0023](../adr/0023-headless-node.md), [ADR-0024](../adr/0024-go-for-the-node.md), [ADR-0025](../adr/0025-schema-first-api.md), [ADR-0026](../adr/0026-replaceable-engines.md) (all proposed). Tasks DIW-948–978, in the [migration plan](../superpowers/plans/2026-11-21-go-node-migration.md).
+**Status:** Proposed specification. The owner agreed the direction on 20–21 November 2026 and accepted the architecture records on 22 November. Community scope. Requirement FR-113. Decisions [ADR-0023](../adr/0023-headless-node.md), [ADR-0024](../adr/0024-go-for-the-node.md), [ADR-0025](../adr/0025-schema-first-api.md), [ADR-0026](../adr/0026-replaceable-engines.md) (accepted targets). The [task register](../15-roadmap-and-tasks.md#headless-node-go-core-and-one-api-21-november-2026) records the merged ports and the completed desktop cutover. The [migration plan](../superpowers/plans/2026-11-21-go-node-migration.md) gives the acceptance cases for DIW-948–978.
 
 **Scope diagram:** [node architecture](../architecture/node-architecture.md).
 
@@ -58,7 +58,7 @@ The desktop uses `configure-desktop` to add a missing loopback listener and pass
 
 ## Reaching the node
 
-- **On the same machine (DIW-973):** a Unix domain socket (macOS, Linux) or a Windows named pipe, in `node.json` as `local`, protected by the operating system's permissions (socket file mode 0600; named-pipe ACL without Everyone, with an optional `accessSid` for the installer when the service runs as `NT SERVICE\appnode`). `node/internal/local` listens and dials it; `appnode status` and install health checks use it by default. An optional `listen` of `127.0.0.1:<port>` is only written when install is given `--port`. The desktop shell dials this endpoint (DIW-975): the main process uses the socket for REST and the event stream, and publishes `http://127.0.0.1:<port>` for callers that cannot.
+- **On the same machine (DIW-973):** a Unix domain socket (macOS, Linux) or a Windows named pipe, in `node.json` as `local`, protected by the operating system's permissions (socket file mode 0600; named-pipe ACL without Everyone, with an optional `accessSid` for the installer when the service runs as `NT SERVICE\appnode`). `node/internal/local` listens and dials it; `appnode status` and install health checks use it by default. On Windows, overlapped I/O supports concurrent HTTP reads and writes. Closing the listener releases the pipe before a service restart. An optional `listen` of `127.0.0.1:<port>` is only written when install is given `--port`. The desktop shell dials this endpoint (DIW-975): the main process uses the socket for REST and the event stream, and publishes `http://127.0.0.1:<port>` for callers that cannot.
 - **From other devices:** one HTTPS address. The user chooses how it is exposed; Tailscale is supported and not required ([14](../14-security-and-privacy.md)).
 - **Runners:** connect outwards to the server role and authenticate with their key ([ADR-0015](../adr/0015-runner-identity-and-channel.md)).
 - Every caller is authenticated and every method is checked by policy; being on the same machine grants nothing by itself.

@@ -5,8 +5,9 @@
 // docs/superpowers/plans/2026-11-14-desktop-platforms-and-e2e-vms.md.
 import { spawn, spawnSync } from "node:child_process";
 import { createWriteStream, mkdirSync, readFileSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { join, win32 } from "node:path";
 import { Readable } from "node:stream";
+import { finished } from "node:stream/promises";
 
 import { recipe } from "./guests.mjs";
 import { choose, imageKey, parseArgs, snapshotFiles } from "./plan.mjs";
@@ -20,6 +21,15 @@ import { ensureWindows } from "./windows.mjs";
 const MACOS_BASE = process.env.E2E_MACOS_BASE ?? "macos-runner-base";
 /** Bump when the prepare recipe (guests.mjs) changes, so images built by the old one are replaced. */
 const RECIPE = "1";
+// Use the operating system copy for both the input snapshot and returned evidence.
+export function systemTar(platform, systemRoot) {
+  if (platform === "win32") {
+    return win32.join(systemRoot ?? String.raw`C:\Windows`, "System32", "tar.exe");
+  }
+  return "/usr/bin/tar";
+}
+
+const tarPath = systemTar(process.platform, process.env.SystemRoot);
 
 function git(root, args) {
   const result = spawnSync("git", ["-C", root, ...args], { encoding: "utf8", maxBuffer: 64 << 20 });
@@ -36,7 +46,7 @@ function snapshotTar(root) {
   // macOS's tar adds AppleDouble `._*` files for extended attributes, which Linux and Windows
   // guests would see as files: COPYFILE_DISABLE leaves them out.
   // --no-xattrs: macOS extended attributes would only make Linux tar warn on every file.
-  const tar = spawn("tar", ["-c", "-f", "-", "--no-xattrs", "--null", "-T", "-"], {
+  const tar = spawn(tarPath, ["-c", "-f", "-", "--no-xattrs", "--null", "-T", "-"], {
     cwd: root,
     stdio: ["pipe", "pipe", "inherit"],
     env: { ...process.env, COPYFILE_DISABLE: "1" },
@@ -87,7 +97,7 @@ async function start(provider, vm, onBoot = () => undefined) {
 }
 
 /** The prepared image for this lockfile and toolchain, built from `base` when missing. */
-async function preparedImage(provider, guest, base, root, tools) {
+export async function preparedImage(provider, guest, base, root, tools) {
   const read = (path) => readFileSync(join(root, path), "utf8");
   const installTools = guest.installTools(tools);
   const key = imageKey({
@@ -154,6 +164,23 @@ async function machineFor(choice) {
   return { provider, guest: recipe("linux", provider.acceleration.system), base };
 }
 
+export async function collectScreenshots(provider, vm, guest, results) {
+  const shots = createWriteStream(join(results, "screenshots.tar"));
+  const [, archived] = await Promise.all([
+    finished(shots),
+    provider
+      .exec(vm, guest.packScreenshots, {
+        raw: guest.raw,
+        output: (chunk) => shots.write(chunk),
+      })
+      .finally(() => shots.end()),
+  ]);
+  if (archived.code !== 0) throw new Error(`guest screenshot collection failed; see ${results}`);
+  const extracted = spawnSync(tarPath, ["-x", "-f", "screenshots.tar"], { cwd: results });
+  if (extracted.status !== 0) throw new Error(`could not extract guest screenshots in ${results}`);
+  rmSync(join(results, "screenshots.tar"), { force: true });
+}
+
 async function inVm(root, choice, options) {
   const { provider, guest, base } = await machineFor(choice);
   const tools = versions(root);
@@ -188,14 +215,7 @@ async function inVm(root, choice, options) {
         log.write(chunk);
       },
     });
-    const shots = createWriteStream(join(results, "screenshots.tar"));
-    await provider.exec(vm, guest.packScreenshots, {
-      raw: guest.raw,
-      output: (chunk) => shots.write(chunk),
-    });
-    shots.end();
-    spawnSync("tar", ["-x", "-f", "screenshots.tar"], { cwd: results });
-    rmSync(join(results, "screenshots.tar"), { force: true });
+    await collectScreenshots(provider, vm, guest, results);
     console.log(`e2e: ${code === 0 ? "passed" : "FAILED"}; screenshots and log in ${results}`);
     return code;
   } finally {
@@ -232,7 +252,8 @@ async function main() {
   return inVm(root, choice, parsed.options);
 }
 
-process.exitCode = await main().catch((error) => {
-  console.error(`e2e: ${error instanceof Error ? error.message : String(error)}`);
-  return 1;
-});
+if (import.meta.main)
+  process.exitCode = await main().catch((error) => {
+    console.error(`e2e: ${error instanceof Error ? error.message : String(error)}`);
+    return 1;
+  });
