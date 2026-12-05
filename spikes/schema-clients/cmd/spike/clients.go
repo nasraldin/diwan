@@ -19,7 +19,8 @@ import (
 	"strings"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 
 	eventsv1 "spikes/schema-clients/gen/go/spike/events/v1"
 	"spikes/schema-clients/gen/go/spike/events/v1/eventsv1connect"
@@ -97,12 +98,12 @@ func goClient(name string, grpc bool) launcher {
 				h2.Protocols.SetUnencryptedHTTP2(true)
 			}
 			h2.HTTP2 = &http.HTTP2Config{SendPingTimeout: env.watchdog / 2, PingTimeout: env.watchdog / 2}
-			events = eventsv1connect.NewEventServiceClient(&http.Client{Transport: h2}, env.proxied, connect.WithGRPC())
+			events = eventsv1connect.NewEventServiceClient(connect.NewClient(connecthttp.NewTransport(&http.Client{Transport: h2}, env.proxied, connecthttp.WithGRPC())))
 		} else {
 			// The standard library's defaults: HTTP/1.1 in cleartext, HTTP/2 over TLS, no pings.
 			transport := http.DefaultTransport.(*http.Transport).Clone()
 			transport.TLSClientConfig = tlsConfig
-			events = eventsv1connect.NewEventServiceClient(&http.Client{Transport: transport}, env.proxied)
+			events = eventsv1connect.NewEventServiceClient(connect.NewClient(connecthttp.NewTransport(&http.Client{Transport: transport}, env.proxied)))
 		}
 		r := result{Client: name}
 		stats, err := client.Follow(ctx, events, 0, env.watchdog, 100*time.Millisecond,

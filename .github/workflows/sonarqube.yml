@@ -57,7 +57,7 @@ jobs:
           # Keep Linux's cross-package counts for shared files. Add the Windows-only sources.
           awk 'NR == 1 || /_windows[.]go:/' windows.out > ../windows-coverage.out
       - name: Set up the native Node test runtime
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
@@ -95,9 +95,9 @@ jobs:
 
       # Use Sonar's supported Node LTS. The repository's Node 26 triggers an analyzer warning.
       - name: Set up Node.js (Sonar LTS)
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24.22.3"
+          node-version: "24.23.0"
           package-manager-cache: false
 
       # Official self-hosted prerequisite: gpg (+ dirmngr) verifies the scanner zip. The runner
@@ -130,7 +130,7 @@ jobs:
 
       - name: Analyze the merge base
         if: github.event_name == 'pull_request' && steps.pr.outputs.analysis == ''
-        uses: SonarSource/sonarqube-scan-action@e805d875275f728fac1885b413934be6d7c63f65 # v8.4.1
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
@@ -169,7 +169,7 @@ jobs:
           go test -timeout 30m -coverpkg=./... -coverprofile=../node-coverage.out ./...
 
       - name: Set up the desktop test runtime
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
@@ -193,13 +193,13 @@ jobs:
           name: sonar-windows-coverage
 
       - name: Restore the scanner Node runtime
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24.22.3"
+          node-version: "24.23.0"
           package-manager-cache: false
 
       - name: SonarQube Scan
-        uses: SonarSource/sonarqube-scan-action@e805d875275f728fac1885b413934be6d7c63f65 # v8.4.1
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           # Empty on SonarQube Cloud; set the Server URL as a repository variable when using Server.

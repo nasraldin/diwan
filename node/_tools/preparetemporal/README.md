@@ -1,6 +1,6 @@
 # Temporal compatibility patch
 
-Temporal Server v1.32.2 uses the earlier OpenTelemetry logging attribute API. The patch changes its wide event producers and their tests to use the attribute package in OpenTelemetry 1.47.0. The node and the Temporal spike share this copy. Upstream source is MIT-licensed. Its archive includes the license.
+Temporal Server v1.32.2 uses the earlier OpenTelemetry logging attribute API. The patch changes its wide event producers and their tests to use the attribute package in OpenTelemetry 1.47.0. The patch also regenerates the operator client, metrics and retry wrappers using the server's own generator against Temporal API 1.64.4. The node and the Temporal spike share this copy. Upstream source is MIT-licensed. Its archive includes the license.
 
 Run `go run ./_tools/preparetemporal` from the node folder before standalone Go commands. The preparer downloads the pinned Go module, checks its module checksum, applies the tracked patch to a private temporary folder, and renames the result into the local build tree. The patch digest identifies the directory in both go.mod files. Concurrent builds can reuse a completed copy.
 

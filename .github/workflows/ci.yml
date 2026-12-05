@@ -3,6 +3,12 @@ name: ci
 on:
   pull_request:
   workflow_call:
+  workflow_dispatch:
+    inputs:
+      verify_pr:
+        description: "Run only verification for this open PR. Select its head branch as the ref."
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -71,6 +77,9 @@ jobs:
 
   verify-checks:
     name: verify (${{ matrix.check }})
+    permissions:
+      contents: read
+      pull-requests: read
     env:
       # Run at most two Go packages concurrently; Temporal needs the worker CPUs on restart.
       GOFLAGS: "-p=2"
@@ -90,10 +99,23 @@ jobs:
         with:
           persist-credentials: false
           # Turborepo's --affected compares HEAD with its first parent (see the changes job).
-          fetch-depth: ${{ github.event_name == 'workflow_dispatch' && matrix.check == 'schema' && '0' || '2' }}
+          fetch-depth: ${{ (inputs.verify_pr || (github.event_name == 'workflow_dispatch' && matrix.check == 'schema')) && '0' || '2' }}
+
+      - name: Check the selected PR head and base
+        if: inputs.verify_pr && matrix.check != 'go'
+        env:
+          VERIFY_PR: ${{ inputs.verify_pr }}
+          PR_READ_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$VERIFY_PR" =~ ^[1-9][0-9]*$ ]]
+          curl --fail --silent --show-error -H "Authorization: Bearer $PR_READ_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pulls/$VERIFY_PR" > "$RUNNER_TEMP/verify-pr.json"
+          jq -e --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" \
+            '.state == "open" and .head.sha == $sha and .head.repo.full_name == $repo' "$RUNNER_TEMP/verify-pr.json" >/dev/null
+          git merge-base --is-ancestor "$(jq -r '.base.sha' "$RUNNER_TEMP/verify-pr.json")" HEAD
 
       - name: Set up Node.js (version from .nvmrc)
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
@@ -139,8 +161,14 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_BASE: HEAD^1
+          VERIFY_PR: ${{ inputs.verify_pr }}
         run: |
-          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+          if [[ -n "$VERIFY_PR" ]]; then
+            export PR_TITLE PR_BODY PR_BASE
+            PR_TITLE=$(jq -r '.title' "$RUNNER_TEMP/verify-pr.json")
+            PR_BODY=$(jq -r '.body // ""' "$RUNNER_TEMP/verify-pr.json")
+            PR_BASE=$(jq -r '.base.sha' "$RUNNER_TEMP/verify-pr.json")
+          elif [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
             unset PR_TITLE PR_BODY PR_BASE
           fi
           pnpm check:governance
@@ -181,7 +209,9 @@ jobs:
         env:
           SCHEMA_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.sha }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+          if [[ -f "$RUNNER_TEMP/verify-pr.json" ]]; then
+            git update-ref refs/remotes/origin/main "$(jq -r '.base.sha' "$RUNNER_TEMP/verify-pr.json")"
+          elif [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
             # The depth-two checkout already contains the baseline. Keep checkout credentials out of Git.
             git update-ref refs/remotes/origin/main "$SCHEMA_BASE_SHA"
           fi
@@ -229,7 +259,7 @@ jobs:
     # would leave it pending instead).
     name: swift client
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.swift != 'false') }}
+    if: ${{ !inputs.verify_pr && !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.swift != 'false') }}
     runs-on: *linux-runner
     timeout-minutes: 20
     steps:
@@ -263,7 +293,7 @@ jobs:
     name: desktop e2e (macos)
     needs: changes
     # Never a fork's code on the owner's Mac (the repository's fork-PR setting is the real gate).
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !inputs.verify_pr && !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ci-macos-arm64
     timeout-minutes: 45
     steps:
@@ -280,7 +310,7 @@ jobs:
           cache: false
 
       - name: Set up Node.js (version from .nvmrc)
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
@@ -336,7 +366,7 @@ jobs:
     name: ${{ matrix.job }}
     needs: changes
     # Never a fork's code on the owner's Mac (the repository's fork-PR setting is the real gate).
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !inputs.verify_pr && !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     strategy:
       fail-fast: false
       matrix:
@@ -369,7 +399,7 @@ jobs:
           cache: false
 
       - name: Set up Node.js (version from .nvmrc)
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
@@ -431,7 +461,7 @@ jobs:
     # below, on Windows; macOS is packaged by the owner (docs/14 §5).
     name: desktop build (linux)
     needs: changes
-    if: ${{ !cancelled() }}
+    if: ${{ !inputs.verify_pr && !cancelled() }}
     runs-on: *linux-runner
     timeout-minutes: 30
     steps:
@@ -448,7 +478,7 @@ jobs:
           cache: false
 
       - name: Set up Node.js (version from .nvmrc)
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
@@ -489,7 +519,7 @@ jobs:
     name: ${{ matrix.job_name }}
     needs: changes
     # Never a fork's code on the owner's Mac (the repository's fork-PR setting is the real gate).
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !inputs.verify_pr && !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     strategy:
       fail-fast: false
       matrix:
@@ -519,7 +549,7 @@ jobs:
           cache: false
 
       - name: Set up Node.js (version from .nvmrc)
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
@@ -575,6 +605,7 @@ jobs:
           path: apps/desktop/e2e/screenshots
 
   security:
+    if: ${{ !inputs.verify_pr }}
     name: security
     runs-on: *linux-runner
     timeout-minutes: 15

@@ -2,11 +2,11 @@
 # Run as root in the Ubuntu or Fedora CI guest. Binaries match the repository's toolchain pins.
 set -euo pipefail
 
-node_version=26.13.0
-node_sha=d28a96af6c38596f6d9d97c0ee531c13d238d757742387d1928de822d959e997
+node_version=26.14.0
+node_sha=9d71dc178e15eb59247e7acfc863b1ad501d0c8feffbec81ff775d43cfb0e8f1
 go_version=1.27.4
 go_sha=7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
-pnpm_version=12.21.0
+pnpm_version=12.26.0
 runner_version=2.338.2
 runner_sha=baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40
 

@@ -46,7 +46,7 @@ const temporal = (platform: string, sha256: string, programSha256: string): Vend
 });
 
 /** Same version as `.nvmrc`, which a test checks. */
-const NODE_VERSION = "26.13.0";
+const NODE_VERSION = "26.14.0";
 const node = (platform: string, sha256: string, programSha256: string): VendorArchive => ({
   url: `https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-${platform}.tar.gz`,
   sha256,
@@ -109,33 +109,33 @@ export const VENDOR = {
     archives: {
       "darwin-arm64": node(
         "darwin-arm64",
-        "d38bd5e5a2ddce6bbb5ce45e46e208337da4d51fffe611e567fd32073d6439f6",
-        "533bd644c5ae0e0ea3a80e433aad16b817447ccba1e1eea701875eac80cb75d4",
+        "1c65aaa7d4f1a86e3448f09c536ea45f6e23e2ef472390eee080e9a8deb9a1fe",
+        "dd4bddbcbdb164dad81b35c610223711f43b3ff77c6c93115eb1dfa54aed1c13",
       ),
       "darwin-x64": node(
         "darwin-x64",
-        "525c9b29bb0263d687de60a4cec0e2a6db876a8eb032369e5795eca71e7c358e",
-        "d5891b4336441138426c7cb3920d3b140f4dde1c3dfb3d7152873941e65a3b05",
+        "beb83702da2b17cef03a9b714ece776ccdc4cc424c21d6403e4f5d12d9a74ce8",
+        "998e1b673a9e51a4184876add9f49150afb54104b4de9466a4d3ea4ad2c565f9",
       ),
       "linux-x64": node(
         "linux-x64",
-        "5848553868b402d3fabb5b09270649977780a390f832155721025a08b5104455",
-        "0adde40d1b7dfa57c8bc83cbc319758c3ec6ebba21363bb2fa752ea6b267ad1b",
+        "a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c",
+        "60d8c15fd5297c82b93afb606a1031a05abff9d2b7d00dc7db1a280198a774bb",
       ),
       "linux-arm64": node(
         "linux-arm64",
-        "439e9c438acdf6a6ffe47418da709153d66c4bed812e30a473faacb107dd2791",
-        "66f4a883c880ef336276e7730c01cbae2b92fb8e6a51f7371f920599cac824b7",
+        "206121672327663b8b41d73a3a72bd412f4e5d336aad55cbdb3abe4af06787c7",
+        "af8a513b7d886f8d673095537b603f7c0ab5084090daeaf5c554e95a0f6c211e",
       ),
       "win32-x64": nodeWindows(
         "win-x64",
-        "dcc60d59a0746999f99064a01c020445d54d84228c691cdbf25b49ac3b59150a",
-        "14319838b3f355e0398c13569a90270bce4fc68f25189f58c59b03dadae0e6d5",
+        "3a86e25cddbf8d669289f91130c59ba6b0d4a0f4726a5a1d85f26ea50806920c",
+        "14c768f33959dd5678c37be4d8c31784f6821dedd3b7fe49831858d6d1345623",
       ),
       "win32-arm64": nodeWindows(
         "win-arm64",
-        "a9427139595156ef484e1fb08957676e09d4232368dd1743a2a9f93f3d241b14",
-        "4c9baa047c4ae555050179f25a63153f1c962af32e2aad97735fb550750c5e7a",
+        "0ac064b041fe012ca8f95ee97f021f1d9538bb01b891d069a26a1874d1a17c20",
+        "9293a4d810886722876081fb58cbc0eef998dbc680e49dbe05d7a38af5b909b3",
       ),
     },
   },

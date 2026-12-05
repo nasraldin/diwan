@@ -6,8 +6,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 # Swift plugins: built from source at a pinned tag, checked against the tag's commit.
-SWIFT_PROTOBUF_TAG=1.41.0
-SWIFT_PROTOBUF_COMMIT=fed2f76413026cb0ae90999a8c9116949dfe6aa6
+SWIFT_PROTOBUF_TAG=1.42.1
+SWIFT_PROTOBUF_COMMIT=e4042831ebb4b6774a88d8c7fa75df6e1b25cd1b
 CONNECT_SWIFT_TAG=1.2.3
 CONNECT_SWIFT_COMMIT=ed56816fe90ab872566f09ed73e28ae078057e3d
 TOOLS="$PWD/.tools"
@@ -33,7 +33,7 @@ swift_plugin https://github.com/apple/swift-protobuf.git "$SWIFT_PROTOBUF_TAG" "
 swift_plugin https://github.com/connectrpc/connect-swift.git "$CONNECT_SWIFT_TAG" "$CONNECT_SWIFT_COMMIT" protoc-gen-connect-swift
 
 # Go plugins: the tool versions in go.mod. TypeScript plugin: ts/package.json.
-GOBIN="$BIN" go install google.golang.org/protobuf/cmd/protoc-gen-go connectrpc.com/connect/cmd/protoc-gen-connect-go
+GOBIN="$BIN" go install google.golang.org/protobuf/cmd/protoc-gen-go connectrpc.com/connect/v2/cmd/protoc-gen-connect-go
 (cd ts && pnpm install --frozen-lockfile --silent)
 export PATH="$BIN:$PWD/ts/node_modules/.bin:$PATH"
 

@@ -331,6 +331,13 @@ func testAuthOpensOnceSigned(t *testing.T) {
 	if !env.hub.IsConnected(runnerID) {
 		t.Fatal("expected hub.IsConnected to be true")
 	}
+	if env.hub.ReadyForCommands(runnerID) {
+		t.Fatal("runner ready before hello")
+	}
+	client.Send(helloMsg())
+	if err := client.Until(func() bool { return env.hub.ReadyForCommands(runnerID) }); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func testAuthNoReplay(t *testing.T) {

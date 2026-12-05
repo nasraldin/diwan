@@ -74,7 +74,7 @@ export const Run = publish(
       criteriaProgress: z
         .object({ met: z.int().nonnegative(), total: z.int().nonnegative() })
         .refine((progress) => progress.met <= progress.total, {
-          message: M.criteriaProgress,
+          error: M.criteriaProgress,
           path: ["met"],
         }),
       startedAt: Timestamp.nullable().default(null),
@@ -88,7 +88,7 @@ export const Run = publish(
         .describe("Why the run is paused; null unless state is paused"),
     })
     .refine((run) => (run.state === "paused") === (run.pauseReason !== null), {
-      message: M.pauseReason,
+      error: M.pauseReason,
       path: ["pauseReason"],
     }),
   "Run",

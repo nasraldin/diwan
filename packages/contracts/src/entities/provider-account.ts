@@ -75,7 +75,7 @@ export const ProviderAccountRecord = z
     secretRef: z.string().min(1).describe("Points to the runner keychain, never the secret"),
   })
   .refine(machineMatchesKind, machineMessage)
-  .refine(secretRefMatchesKind, { message: M.localCliAccount, path: ["secretRef"] });
+  .refine(secretRefMatchesKind, { error: M.localCliAccount, path: ["secretRef"] });
 export type ProviderAccountRecord = z.infer<typeof ProviderAccountRecord>;
 
 /** A provider account as clients see it: no keychain reference. */

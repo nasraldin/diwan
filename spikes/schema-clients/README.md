@@ -98,7 +98,7 @@ Each run prints one line per client and writes `results/<label>.json`. `curl` by
 
 ## Versions (all pinned)
 
-Go: `connectrpc.com/connect` 1.21.1, `google.golang.org/protobuf` 1.36.12, `golang.org/x/net` 0.63.0; buf 1.74.0 as a Go tool (1.75.0 needs a pre-release protobuf). TypeScript: `@bufbuild/protobuf` and `@bufbuild/protoc-gen-es` 2.17.0, `@connectrpc/connect`, `-web` and `-node` 2.3.0, esbuild 0.28.2, TypeScript 7.0.2, Electron 45.3.2, with its own `pnpm-workspace.yaml` and lockfile (the repository's supply-chain rules, not one of its workspaces). Swift: connect-swift 1.2.3 and swift-protobuf 1.41.0 (`exact:`, `Package.resolved`), and their plugins built from those tags, checked against the tags' commits in `generate.sh`.
+Go: `connectrpc.com/connect/v2` 2.0.2, `google.golang.org/protobuf` 1.37.0-rc.1, `golang.org/x/net` 0.63.0; buf 1.76.0 as a Go tool. TypeScript: `@bufbuild/protobuf` and `@bufbuild/protoc-gen-es` 2.17.0, `@connectrpc/connect`, `-web` and `-node` 2.3.0, esbuild 0.28.2, TypeScript 7.0.2, Electron 45.6.1, with its own `pnpm-workspace.yaml` and lockfile (the repository's supply-chain rules, not one of its workspaces). Swift: connect-swift 1.2.3 and swift-protobuf 1.42.1 (`exact:`, `Package.resolved`), and their plugins built from those tags, checked against the tags' commits in `generate.sh`.
 
 ## Not run, and why
 

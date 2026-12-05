@@ -66,11 +66,11 @@ export const RunnerTool = publish(
       status: RunnerToolStatus,
     })
     .refine((tool) => tool.signedIn === (tool.status === "signed_in"), {
-      message: M.runnerToolStatus,
+      error: M.runnerToolStatus,
       path: ["signedIn"],
     })
     .refine((tool) => (tool.version === null) === (tool.status === "missing"), {
-      message: M.runnerToolStatus,
+      error: M.runnerToolStatus,
       path: ["version"],
     }),
   "RunnerTool",

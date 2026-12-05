@@ -73,7 +73,7 @@ export const RunEventFileChanged = event(
       previousPath: Text.nullable().default(null).describe("Set when renamed, and only then"),
     })
     .refine((file) => (file.change === "renamed") === (file.previousPath !== null), {
-      message: M.previousPath,
+      error: M.previousPath,
       path: ["previousPath"],
     }),
 );

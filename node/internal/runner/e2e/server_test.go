@@ -10,10 +10,12 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"os/signal"
 	"strconv"
+	"sync/atomic"
 	"syscall"
 	"testing"
 	"time"
@@ -68,6 +70,11 @@ func runServer(dsn, port string) int {
 		}
 		if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		// Only this pre-dispatch response is safe for the client to retry.
+		if !hub.ReadyForCommands(request.RunnerID) {
+			w.WriteHeader(http.StatusServiceUnavailable)
 			return
 		}
 		if err := hub.StartRun(r.Context(), request.RunnerID, &request.Spec); err != nil {
@@ -165,25 +172,59 @@ func (s *serverProcess) kill() {
 }
 
 // startRun dispatches a run to the runner, as the server does for an agent run.
-func (s *serverProcess) startRun(runnerID string, spec channel.RunSpec) error {
+func (s *serverProcess) startRun(t *testing.T, runnerID string, spec channel.RunSpec) {
+	t.Helper()
 	body, err := json.Marshal(map[string]any{"runnerId": runnerID, "spec": spec})
 	if err != nil {
-		return err
+		t.Fatal(err)
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	ctx, cancel := context.WithTimeout(t.Context(), patience)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.URL+"/test/start-run", bytes.NewReader(body))
-	if err != nil {
-		return err
+	until(t, "the runner to accept the run", patience, func() bool {
+		req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.URL+"/test/start-run", bytes.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		response, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = response.Body.Close() }()
+		switch response.StatusCode {
+		case http.StatusServiceUnavailable:
+			return false
+		case http.StatusNoContent:
+			return true
+		default:
+			text, _ := io.ReadAll(response.Body)
+			t.Fatalf("the server answered %d: %s", response.StatusCode, text)
+			return false
+		}
+	})
+}
+
+func TestStartRunWaitsForRegistration(t *testing.T) {
+	var attempts atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var request struct {
+			Spec channel.RunSpec
+		}
+		if err := json.NewDecoder(r.Body).Decode(&request); err != nil || request.Spec.RunID != "same-run" {
+			t.Errorf("invalid run on attempt %d: %v", attempts.Load()+1, err)
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		if attempts.Add(1) == 1 {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer server.Close()
+
+	process := &serverProcess{URL: server.URL}
+	process.startRun(t, "runner", channel.RunSpec{RunID: "same-run"})
+	if got := attempts.Load(); got != 2 {
+		t.Errorf("dispatch attempts = %d, want 2", got)
 	}
-	response, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = response.Body.Close() }()
-	if response.StatusCode != http.StatusNoContent {
-		text, _ := io.ReadAll(response.Body)
-		return fmt.Errorf("the server answered %d: %s", response.StatusCode, text)
-	}
-	return nil
 }

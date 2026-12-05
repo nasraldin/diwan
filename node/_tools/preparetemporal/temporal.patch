@@ -1,3 +1,138 @@
+diff --git a/client/operator/client_gen.go b/client/operator/client_gen.go
+index 2060764..28a822d 100644
+--- a/client/operator/client_gen.go
++++ b/client/operator/client_gen.go
+@@ -61,0 +62,10 @@ func (c *clientImpl) DeleteNexusEndpoint(
++func (c *clientImpl) DescribeNamespaceRestore(
++	ctx context.Context,
++	request *operatorservice.DescribeNamespaceRestoreRequest,
++	opts ...grpc.CallOption,
++) (*operatorservice.DescribeNamespaceRestoreResponse, error) {
++	ctx, cancel := c.createContext(ctx)
++	defer cancel()
++	return c.client.DescribeNamespaceRestore(ctx, request, opts...)
++}
++
+@@ -121,0 +132,20 @@ func (c *clientImpl) RemoveSearchAttributes(
++func (c *clientImpl) RestoreNamespace(
++	ctx context.Context,
++	request *operatorservice.RestoreNamespaceRequest,
++	opts ...grpc.CallOption,
++) (*operatorservice.RestoreNamespaceResponse, error) {
++	ctx, cancel := c.createContext(ctx)
++	defer cancel()
++	return c.client.RestoreNamespace(ctx, request, opts...)
++}
++
++func (c *clientImpl) SoftDeleteNamespace(
++	ctx context.Context,
++	request *operatorservice.SoftDeleteNamespaceRequest,
++	opts ...grpc.CallOption,
++) (*operatorservice.SoftDeleteNamespaceResponse, error) {
++	ctx, cancel := c.createContext(ctx)
++	defer cancel()
++	return c.client.SoftDeleteNamespace(ctx, request, opts...)
++}
++
+diff --git a/client/operator/metric_client_gen.go b/client/operator/metric_client_gen.go
+index 52b536c..bc46fc4 100644
+--- a/client/operator/metric_client_gen.go
++++ b/client/operator/metric_client_gen.go
+@@ -81,0 +82,14 @@ func (c *metricClient) DeleteNexusEndpoint(
++func (c *metricClient) DescribeNamespaceRestore(
++	ctx context.Context,
++	request *operatorservice.DescribeNamespaceRestoreRequest,
++	opts ...grpc.CallOption,
++) (_ *operatorservice.DescribeNamespaceRestoreResponse, retError error) {
++
++	metricsHandler, startTime := c.startMetricsRecording(ctx, "OperatorClientDescribeNamespaceRestore")
++	defer func() {
++		c.finishMetricsRecording(metricsHandler, startTime, retError)
++	}()
++
++	return c.client.DescribeNamespaceRestore(ctx, request, opts...)
++}
++
+@@ -165,0 +180,28 @@ func (c *metricClient) RemoveSearchAttributes(
++func (c *metricClient) RestoreNamespace(
++	ctx context.Context,
++	request *operatorservice.RestoreNamespaceRequest,
++	opts ...grpc.CallOption,
++) (_ *operatorservice.RestoreNamespaceResponse, retError error) {
++
++	metricsHandler, startTime := c.startMetricsRecording(ctx, "OperatorClientRestoreNamespace")
++	defer func() {
++		c.finishMetricsRecording(metricsHandler, startTime, retError)
++	}()
++
++	return c.client.RestoreNamespace(ctx, request, opts...)
++}
++
++func (c *metricClient) SoftDeleteNamespace(
++	ctx context.Context,
++	request *operatorservice.SoftDeleteNamespaceRequest,
++	opts ...grpc.CallOption,
++) (_ *operatorservice.SoftDeleteNamespaceResponse, retError error) {
++
++	metricsHandler, startTime := c.startMetricsRecording(ctx, "OperatorClientSoftDeleteNamespace")
++	defer func() {
++		c.finishMetricsRecording(metricsHandler, startTime, retError)
++	}()
++
++	return c.client.SoftDeleteNamespace(ctx, request, opts...)
++}
++
+diff --git a/client/operator/retryable_client_gen.go b/client/operator/retryable_client_gen.go
+index 2905b91..e0ece9b 100644
+--- a/client/operator/retryable_client_gen.go
++++ b/client/operator/retryable_client_gen.go
+@@ -88,0 +89,15 @@ func (c *retryableClient) DeleteNexusEndpoint(
++func (c *retryableClient) DescribeNamespaceRestore(
++	ctx context.Context,
++	request *operatorservice.DescribeNamespaceRestoreRequest,
++	opts ...grpc.CallOption,
++) (*operatorservice.DescribeNamespaceRestoreResponse, error) {
++	var resp *operatorservice.DescribeNamespaceRestoreResponse
++	op := func(ctx context.Context) error {
++		var err error
++		resp, err = c.client.DescribeNamespaceRestore(ctx, request, opts...)
++		return err
++	}
++	err := backoff.ThrottleRetryContext(ctx, op, c.policy, c.isRetryable)
++	return resp, err
++}
++
+@@ -178,0 +194,30 @@ func (c *retryableClient) RemoveSearchAttributes(
++func (c *retryableClient) RestoreNamespace(
++	ctx context.Context,
++	request *operatorservice.RestoreNamespaceRequest,
++	opts ...grpc.CallOption,
++) (*operatorservice.RestoreNamespaceResponse, error) {
++	var resp *operatorservice.RestoreNamespaceResponse
++	op := func(ctx context.Context) error {
++		var err error
++		resp, err = c.client.RestoreNamespace(ctx, request, opts...)
++		return err
++	}
++	err := backoff.ThrottleRetryContext(ctx, op, c.policy, c.isRetryable)
++	return resp, err
++}
++
++func (c *retryableClient) SoftDeleteNamespace(
++	ctx context.Context,
++	request *operatorservice.SoftDeleteNamespaceRequest,
++	opts ...grpc.CallOption,
++) (*operatorservice.SoftDeleteNamespaceResponse, error) {
++	var resp *operatorservice.SoftDeleteNamespaceResponse
++	op := func(ctx context.Context) error {
++		var err error
++		resp, err = c.client.SoftDeleteNamespace(ctx, request, opts...)
++		return err
++	}
++	err := backoff.ThrottleRetryContext(ctx, op, c.policy, c.isRetryable)
++	return resp, err
++}
++
 diff --git a/common/wideevents/attrs.go b/common/wideevents/attrs.go
 index 5f091bb..c7a6b51 100644
 --- a/common/wideevents/attrs.go
@@ -203,26 +338,34 @@ index eec0faf..ae70400 100644
 -		m[kv.Key] = valueToAny(kv.Value)
 +		m[string(kv.Key)] = valueToAny(kv.Value)
 diff --git a/go.mod b/go.mod
-index 2764781..9f05f04 100644
+index 2764781..0464fe4 100644
 --- a/go.mod
 +++ b/go.mod
+@@ -42 +42 @@ require (
+-	github.com/nexus-rpc/sdk-go v0.6.0
++	github.com/nexus-rpc/sdk-go v0.8.0
 @@ -50 +50 @@ require (
 -	github.com/stretchr/testify v1.11.1
 +	github.com/stretchr/testify v1.12.1
 @@ -60 +60 @@ require (
 -	go.opentelemetry.io/otel v1.44.0
 +	go.opentelemetry.io/otel v1.47.0
-@@ -64,5 +64,5 @@ require (
+@@ -64,6 +64,6 @@ require (
 -	go.opentelemetry.io/otel/log v0.20.0
 -	go.opentelemetry.io/otel/metric v1.44.0
 -	go.opentelemetry.io/otel/sdk v1.44.0
 -	go.opentelemetry.io/otel/sdk/metric v1.44.0
 -	go.opentelemetry.io/otel/trace v1.44.0
+-	go.temporal.io/api v1.63.5
 +	go.opentelemetry.io/otel/log v1.47.0
 +	go.opentelemetry.io/otel/metric v1.47.0
 +	go.opentelemetry.io/otel/sdk v1.47.0
 +	go.opentelemetry.io/otel/sdk/metric v1.47.0
 +	go.opentelemetry.io/otel/trace v1.47.0
++	go.temporal.io/api v1.64.4
+@@ -71 +71 @@ require (
+-	go.temporal.io/sdk v1.44.0
++	go.temporal.io/sdk v1.52.0
 @@ -160 +160 @@ require (
 -	github.com/go-logr/logr v1.4.3 // indirect
 +	github.com/go-logr/logr v1.4.4 // indirect
@@ -230,35 +373,44 @@ index 2764781..9f05f04 100644
 -	go.yaml.in/yaml/v3 v3.0.4 // indirect
 +	go.yaml.in/yaml/v3 v3.0.5 // indirect
 diff --git a/go.sum b/go.sum
-index 43c1ddb..490da0d 100644
+index 43c1ddb..4d5de1a 100644
 --- a/go.sum
 +++ b/go.sum
 @@ -173,0 +174,2 @@ github.com/go-logr/logr v1.4.3/go.mod h1:9T104GzyrTigFIr8wt5mBrctHMim0Nb2HLGrmQ4
 +github.com/go-logr/logr v1.4.4 h1:tG4xh9yMsRCAiodLVTxyrkzSZ9+o0L1Kg/+cPVcbP/8=
 +github.com/go-logr/logr v1.4.4/go.mod h1:9T104GzyrTigFIr8wt5mBrctHMim0Nb2HLGrmQ40KvY=
-@@ -408,0 +411,2 @@ github.com/stretchr/testify v1.11.1/go.mod h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD
+@@ -335,0 +338,2 @@ github.com/nexus-rpc/sdk-go v0.6.0/go.mod h1:FHdPfVQwRuJFZFTF0Y2GOAxCrbIBNrcPna9
++github.com/nexus-rpc/sdk-go v0.8.0 h1:xQbsF3KHlCwbIt7fMkAk6gx2iE/NYsg9pHRTZgq95VQ=
++github.com/nexus-rpc/sdk-go v0.8.0/go.mod h1:FHdPfVQwRuJFZFTF0Y2GOAxCrbIBNrcPna9slkGKPYk=
+@@ -408,0 +413,2 @@ github.com/stretchr/testify v1.11.1/go.mod h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD
 +github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 +github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
-@@ -457,0 +462,2 @@ go.opentelemetry.io/otel v1.44.0/go.mod h1:BMgjTHL9WPRlRjL2oZCBTL4whCGtXch2H4BhO
+@@ -457,0 +464,2 @@ go.opentelemetry.io/otel v1.44.0/go.mod h1:BMgjTHL9WPRlRjL2oZCBTL4whCGtXch2H4BhO
 +go.opentelemetry.io/otel v1.47.0 h1:j7ALJ/zgkS7Z6aeJW09p8VC9804bC+PpeTfCD4XPnOM=
 +go.opentelemetry.io/otel v1.47.0/go.mod h1:8wS9O2qfXrYrzp6hIF/HOYJJf/wIhFPhR2xLuP+iXQU=
-@@ -469,0 +476,2 @@ go.opentelemetry.io/otel/log v0.20.0/go.mod h1:wOcMcjsZpG8x7Bak7IhSi/lg8wscV2C1V
+@@ -469,0 +478,2 @@ go.opentelemetry.io/otel/log v0.20.0/go.mod h1:wOcMcjsZpG8x7Bak7IhSi/lg8wscV2C1V
 +go.opentelemetry.io/otel/log v1.47.0 h1:cOTS1CcLbSQeZKanGJ+0JpF/+t4PELi3O3bbl2lqCcI=
 +go.opentelemetry.io/otel/log v1.47.0/go.mod h1:9byitSQ5pLC6PpqwGXjqdMKya6ZTswHRZh2vvXT33nw=
-@@ -471,0 +480,2 @@ go.opentelemetry.io/otel/metric v1.44.0/go.mod h1:8O7hanEPBNgEMmybD3s2VBKcgWOCsA
+@@ -471,0 +482,2 @@ go.opentelemetry.io/otel/metric v1.44.0/go.mod h1:8O7hanEPBNgEMmybD3s2VBKcgWOCsA
 +go.opentelemetry.io/otel/metric v1.47.0 h1:4PptaldXx3Eat1XjMZ68pPJEs5wrhlemctZE9a3UdWY=
 +go.opentelemetry.io/otel/metric v1.47.0/go.mod h1:ADGSXxRrXM6bjbvLo535EstVFlPpPYZm4LBKixjDHwU=
-@@ -473,0 +484 @@ go.opentelemetry.io/otel/metric/x v0.66.0/go.mod h1:d1+BDj9t96do0/1LoU1ayfCv79Zg
+@@ -473,0 +486 @@ go.opentelemetry.io/otel/metric/x v0.66.0/go.mod h1:d1+BDj9t96do0/1LoU1ayfCv79Zg
 +go.opentelemetry.io/otel/metric/x v0.69.0 h1:DjRLr15H83v+hCW7JA9NoJvOkYTtmq5YoDRbe9deYpM=
-@@ -475,0 +487,2 @@ go.opentelemetry.io/otel/sdk v1.44.0/go.mod h1:Osuydd3Se74nqjAKxid74N5eC+jfEqfTe
+@@ -475,0 +489,2 @@ go.opentelemetry.io/otel/sdk v1.44.0/go.mod h1:Osuydd3Se74nqjAKxid74N5eC+jfEqfTe
 +go.opentelemetry.io/otel/sdk v1.47.0 h1:zWXEr4j2lFefG87TU6Yg8a7ngfohIKFZHKp0Hf5hC6I=
 +go.opentelemetry.io/otel/sdk v1.47.0/go.mod h1:VUc24kiOeoGsxG8G9ULx3fWKvB7jMhnGE8Oi607lgR0=
-@@ -477,0 +491,2 @@ go.opentelemetry.io/otel/sdk/metric v1.44.0/go.mod h1:5B5pMARnXxKhltooO4xUuCBorl
+@@ -477,0 +493,2 @@ go.opentelemetry.io/otel/sdk/metric v1.44.0/go.mod h1:5B5pMARnXxKhltooO4xUuCBorl
 +go.opentelemetry.io/otel/sdk/metric v1.47.0 h1:lfISg2j93VT6yqdk9OfUaZmw/GfcZqCCV3jdXtsPnKw=
 +go.opentelemetry.io/otel/sdk/metric v1.47.0/go.mod h1:ypLp+mW1Nt2x+Szt3b5/i1syodyts49lMOwxpDI3VGw=
-@@ -479,0 +495,2 @@ go.opentelemetry.io/otel/trace v1.44.0/go.mod h1:oLl1jrMQAVo6v3GAggN+1VH9VIz9iUS
+@@ -479,0 +497,2 @@ go.opentelemetry.io/otel/trace v1.44.0/go.mod h1:oLl1jrMQAVo6v3GAggN+1VH9VIz9iUS
 +go.opentelemetry.io/otel/trace v1.47.0 h1:JOjX/Oci8K94QHddo+bbfya/Ai/nf6/dt9ZfrFNWSrM=
 +go.opentelemetry.io/otel/trace v1.47.0/go.mod h1:jNaSLa2PZEYFG6fRjJABAu+bw4FS08uDmPg28lTghu0=
-@@ -517,0 +535,2 @@ go.yaml.in/yaml/v3 v3.0.4/go.mod h1:DhzuOOF2ATzADvBadXxruRBLzYTpT36CKvDb3+aBEFg=
+@@ -489,0 +509,2 @@ go.temporal.io/api v1.63.5/go.mod h1:SrlW2JMwVlDP4nRWSNznUFqnSHd+YeMDS1BkYo63HCQ
++go.temporal.io/api v1.64.4 h1:SHiPMuT9j/txHwk9QAsFE4/KNMcXtgD9z9f5L4ERBLU=
++go.temporal.io/api v1.64.4/go.mod h1:acM0I9WPuYg8W3Pd9jOZvEgi7mRUttUQ4+e7fowKVnM=
+@@ -493,0 +515,2 @@ go.temporal.io/sdk v1.44.0/go.mod h1:vkApR12F9/Y8OR+hkxe7WyXQFuCX6clhzqnAk6rzDAM
++go.temporal.io/sdk v1.52.0 h1:JHkgwaVqDQ07nAQ+lIrwXEnTfcr83hFiJQTJ8av/AzY=
++go.temporal.io/sdk v1.52.0/go.mod h1:7Y12GFTIhBPoejTbjudl2+SLKFn8fXcP0dKGwVqmS14=
+@@ -517,0 +541,2 @@ go.yaml.in/yaml/v3 v3.0.4/go.mod h1:DhzuOOF2ATzADvBadXxruRBLzYTpT36CKvDb3+aBEFg=
 +go.yaml.in/yaml/v3 v3.0.5 h1:N6y/pJk8buWs9NY5ERU2HSMfm+IuD/OtfdAnq6kESPw=
 +go.yaml.in/yaml/v3 v3.0.5/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
