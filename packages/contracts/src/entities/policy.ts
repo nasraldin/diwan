@@ -28,7 +28,7 @@ export const Scope = publish(
   z
     .object({ level: ScopeLevel, refId: Id.nullable().default(null) })
     .refine((scope) => (scope.level === "global") === (scope.refId === null), {
-      message: M.scopeRefId,
+      error: M.scopeRefId,
       path: ["refId"],
     }),
   "Scope",
@@ -93,7 +93,7 @@ export type PolicyRule = z.infer<typeof PolicyRule>;
 const StrictScope = z
   .strictObject({ level: ScopeLevel, refId: Id.nullable().default(null) })
   .refine((scope) => (scope.level === "global") === (scope.refId === null), {
-    message: M.scopeRefId,
+    error: M.scopeRefId,
     path: ["refId"],
   });
 

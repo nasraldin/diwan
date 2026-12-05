@@ -93,7 +93,7 @@ export const SetupChecklist = publish(
       .array(SetupItem)
       .length(6)
       .refine((items) => new Set(items.map((item) => item.id)).size === items.length, {
-        message: M.setupItemsUnique,
+        error: M.setupItemsUnique,
       }),
   }),
   "SetupChecklist",

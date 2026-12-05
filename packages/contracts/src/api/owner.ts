@@ -54,7 +54,7 @@ export const UpdateOwnerRequest = publish(
   Owner.pick({ timezone: true, workingHours: true, updatePreference: true })
     .partial()
     .strict()
-    .refine((body) => Object.keys(body).length > 0, { message: ValidationMessage.nothingToUpdate }),
+    .refine((body) => Object.keys(body).length > 0, { error: ValidationMessage.nothingToUpdate }),
   "UpdateOwnerRequest",
 );
 export type UpdateOwnerRequest = z.infer<typeof UpdateOwnerRequest>;

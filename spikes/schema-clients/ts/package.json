@@ -6,7 +6,7 @@
   "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
   "license": "Apache-2.0",
   "type": "module",
-  "packageManager": "pnpm@12.21.0",
+  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit -p .",
@@ -20,8 +20,8 @@
   },
   "devDependencies": {
     "@bufbuild/protoc-gen-es": "2.17.0",
-    "@types/node": "26.6.6",
-    "electron": "45.4.1",
+    "@types/node": "26.6.11",
+    "electron": "45.6.1",
     "esbuild": "0.28.2",
     "typescript": "7.0.2"
   }

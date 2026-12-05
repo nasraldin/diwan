@@ -2,9 +2,9 @@
 # Run in the dedicated macOS ARM64 runner guest as its desktop user.
 set -euo pipefail
 
-node_version=26.13.0
+node_version=26.14.0
 go_version=1.27.4
-pnpm_version=12.21.0
+pnpm_version=12.26.0
 cache="$HOME/ci-toolcache"
 work=$(mktemp -d)
 archive="$work/archive"
@@ -16,7 +16,7 @@ fetch() {
 
 mkdir -p "$cache/node/$node_version/arm64" "$cache/go/$go_version/arm64"
 fetch "https://nodejs.org/dist/v$node_version/node-v$node_version-darwin-arm64.tar.xz" \
-  6f5b3187d9df9fc007e881167905bc7d69ad26450ddc377c83d63256a2495b6e
+  57b68150e469154b550b3c7cc37311c53daeeb8517641d601e40c53e4c8ce26a
 tar -xJf "$archive" --strip-components=1 -C "$cache/node/$node_version/arm64"
 touch "$cache/node/$node_version/arm64.complete"
 fetch "https://go.dev/dl/go$go_version.darwin-arm64.tar.gz" \

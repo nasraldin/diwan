@@ -91,7 +91,7 @@ New-ItemProperty -Path $policy -Name NoAutoRebootWithLoggedOnUsers -PropertyType
 4. Start the GitHub runner in a Task Scheduler task at login using the interactive session of that account. Add Git for Windows, Node, Go, and the provisioned pnpm to the runner task's PATH. For example, install pnpm with the same Node version the task uses and put `C:\ci-tools\pnpm\node_modules\.bin` on that PATH.
 
    ```powershell
-   npm.cmd install --prefix C:\ci-tools\pnpm pnpm@12.21.0 --no-audit --no-fund
+   npm.cmd install --prefix C:\ci-tools\pnpm pnpm@12.26.0 --no-audit --no-fund
    C:\ci-tools\pnpm\node_modules\.bin\pnpm.cmd --version
    ```
 

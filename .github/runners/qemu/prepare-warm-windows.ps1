@@ -3,9 +3,9 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
 $cache = 'C:\ci-toolcache'
-$nodeVersion = '26.13.0'
+$nodeVersion = '26.14.0'
 $goVersion = '1.27.4'
-$pnpmVersion = '12.21.0'
+$pnpmVersion = '12.26.0'
 $nodeDir = Join-Path $cache "node\$nodeVersion\arm64"
 $goDir = Join-Path $cache "go\$goVersion\arm64"
 $work = Join-Path $env:TEMP ('ci-tools-' + [guid]::NewGuid().ToString('N'))
@@ -21,7 +21,7 @@ function Fetch([string]$Url, [string]$Sha, [string]$Path) {
 try {
   if (!(Test-Path "$nodeDir.complete")) {
     $zip = Join-Path $work 'node.zip'
-    Fetch "https://nodejs.org/dist/v$nodeVersion/node-v$nodeVersion-win-arm64.zip" 'a9427139595156ef484e1fb08957676e09d4232368dd1743a2a9f93f3d241b14' $zip
+    Fetch "https://nodejs.org/dist/v$nodeVersion/node-v$nodeVersion-win-arm64.zip" '0ac064b041fe012ca8f95ee97f021f1d9538bb01b891d069a26a1874d1a17c20' $zip
     Expand-Archive $zip (Join-Path $work 'node')
     New-Item -ItemType Directory -Path $nodeDir -Force | Out-Null
     Copy-Item (Join-Path $work "node\node-v$nodeVersion-win-arm64\*") $nodeDir -Recurse -Force

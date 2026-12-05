@@ -1,6 +1,6 @@
 # SonarQube setup (owner)
 
-Official scan via [`SonarSource/sonarqube-scan-action`](https://github.com/SonarSource/sonarqube-scan-action) v8.4.1 in [`.github/workflows/sonarqube.yml`](../../.github/workflows/sonarqube.yml). Scope lives in [`sonar-project.properties`](../../sonar-project.properties).
+Official scan via [`SonarSource/sonarqube-scan-action`](https://github.com/SonarSource/sonarqube-scan-action) v8.5.1 in [`.github/workflows/sonarqube.yml`](../../.github/workflows/sonarqube.yml). Scope lives in [`sonar-project.properties`](../../sonar-project.properties).
 
 Works with **SonarQube Server** or **SonarQube Cloud**. Diwan does not embed a Sonar instance.
 

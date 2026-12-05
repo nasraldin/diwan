@@ -252,7 +252,7 @@ nonisolated extension Spike_Events_V1_StreamEventsResponse: SwiftProtobuf.Messag
         var hadOneofValue = false
         if let current = self.item {
           hadOneofValue = true
-          if case .event(let m) = current {v = m}
+          if case .event(let m) = current {v = m; self.item = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -265,7 +265,7 @@ nonisolated extension Spike_Events_V1_StreamEventsResponse: SwiftProtobuf.Messag
         var hadOneofValue = false
         if let current = self.item {
           hadOneofValue = true
-          if case .caughtUp(let m) = current {v = m}
+          if case .caughtUp(let m) = current {v = m; self.item = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {
@@ -278,7 +278,7 @@ nonisolated extension Spike_Events_V1_StreamEventsResponse: SwiftProtobuf.Messag
         var hadOneofValue = false
         if let current = self.item {
           hadOneofValue = true
-          if case .heartbeat(let m) = current {v = m}
+          if case .heartbeat(let m) = current {v = m; self.item = nil}
         }
         try decoder.decodeSingularMessageField(value: &v)
         if let v = v {

@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 
 	eventsv1 "spikes/schema-clients/gen/go/spike/events/v1"
 	"spikes/schema-clients/gen/go/spike/events/v1/eventsv1connect"
@@ -89,14 +89,17 @@ func followOnce(
 			stats.Silences++
 		}
 	}()
-	stream, err := events.StreamEvents(ctx, connect.NewRequest(&eventsv1.StreamEventsRequest{AfterSequence: after}))
+	stream, err := events.StreamEvents(ctx, &eventsv1.StreamEventsRequest{AfterSequence: after})
 	if err != nil {
 		return after, false, err
 	}
 	defer func() { _ = stream.Close() }()
-	for stream.Receive() {
+	for {
+		msg, err := stream.Receive()
+		if err != nil {
+			return after, false, err
+		}
 		silent.Reset(watchdog)
-		msg := stream.Msg()
 		switch item := msg.GetItem().(type) {
 		case *eventsv1.StreamEventsResponse_Event:
 			sequence := item.Event.GetSequence()
@@ -114,7 +117,6 @@ func followOnce(
 			stats.Heartbeats++
 		}
 	}
-	return after, false, stream.Err()
 }
 
 // withGap wraps onEvent to record the longest time between two events.

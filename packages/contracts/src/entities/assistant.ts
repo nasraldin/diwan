@@ -42,7 +42,7 @@ export const AnsweredBy = publish(
       (answer) =>
         answer.tier !== "basic" || (answer.providerAccountId === null && answer.model === null),
       {
-        message: M.basicModeAnswer,
+        error: M.basicModeAnswer,
       },
     ),
   "AnsweredBy",

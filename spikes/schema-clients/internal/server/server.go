@@ -4,11 +4,11 @@ package server
 
 import (
 	"context"
-	"errors"
 	"net/http"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 
 	eventsv1 "spikes/schema-clients/gen/go/spike/events/v1"
 	"spikes/schema-clients/gen/go/spike/events/v1/eventsv1connect"
@@ -29,21 +29,21 @@ var _ eventsv1connect.EventServiceHandler = (*Service)(nil)
 
 // GetStatus returns the latest sequence number.
 func (s *Service) GetStatus(
-	_ context.Context, _ *connect.Request[eventsv1.GetStatusRequest],
-) (*connect.Response[eventsv1.GetStatusResponse], error) {
-	return connect.NewResponse(&eventsv1.GetStatusResponse{LatestSequence: s.Log.Latest()}), nil
+	_ context.Context, _ *eventsv1.GetStatusRequest,
+) (*eventsv1.GetStatusResponse, error) {
+	return &eventsv1.GetStatusResponse{LatestSequence: s.Log.Latest()}, nil
 }
 
 // StreamEvents replays every event after the request's sequence number, sends caught_up once
 // the replay reaches the end of the log, then sends each new event as it is written.
 func (s *Service) StreamEvents(
 	ctx context.Context,
-	req *connect.Request[eventsv1.StreamEventsRequest],
-	stream *connect.ServerStream[eventsv1.StreamEventsResponse],
+	req *eventsv1.StreamEventsRequest,
+	stream eventsv1connect.EventServiceStreamEventsServerStream,
 ) error {
-	after := req.Msg.GetAfterSequence()
+	after := req.GetAfterSequence()
 	if latest := s.Log.Latest(); after > latest {
-		return connect.NewError(connect.CodeOutOfRange, errors.New("after_sequence is beyond the end of the log"))
+		return connect.NewError(connect.CodeOutOfRange, "after_sequence is beyond the end of the log")
 	}
 	caughtUp := false
 	heartbeat := time.NewTimer(s.Heartbeat)
@@ -73,7 +73,7 @@ func (s *Service) StreamEvents(
 }
 
 // sendEvents sends events in order and returns the last sequence number sent.
-func sendEvents(stream *connect.ServerStream[eventsv1.StreamEventsResponse], events []*eventsv1.Event, after uint64) (uint64, error) {
+func sendEvents(stream eventsv1connect.EventServiceStreamEventsServerStream, events []*eventsv1.Event, after uint64) (uint64, error) {
 	for _, event := range events {
 		if err := stream.Send(&eventsv1.StreamEventsResponse{
 			Item: &eventsv1.StreamEventsResponse_Event{Event: event},
@@ -89,7 +89,7 @@ func sendEvents(stream *connect.ServerStream[eventsv1.StreamEventsResponse], eve
 // (done).
 func (s *Service) wait(
 	ctx context.Context,
-	stream *connect.ServerStream[eventsv1.StreamEventsResponse],
+	stream eventsv1connect.EventServiceStreamEventsServerStream,
 	written <-chan struct{}, beat <-chan time.Time, latest uint64,
 ) (done bool, err error) {
 	select {
@@ -108,7 +108,8 @@ func (s *Service) wait(
 // the listed origins (deny by default) and answers their preflight requests.
 func Handler(s *Service, allowedOrigins []string) http.Handler {
 	mux := http.NewServeMux()
-	path, handler := eventsv1connect.NewEventServiceHandler(s)
-	mux.Handle(path, handler)
+	server := connect.NewServer()
+	eventsv1connect.RegisterEventServiceHandler(server, s)
+	connecthttp.Mount(mux, server)
 	return withCORS(mux, allowedOrigins)
 }

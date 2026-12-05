@@ -60,7 +60,7 @@ export const Notification = publish(
       (notification) =>
         notificationEventCatalog[notification.event].includes(notification.severity),
       {
-        message: M.severityForEvent,
+        error: M.severityForEvent,
         path: ["severity"],
       },
     ),

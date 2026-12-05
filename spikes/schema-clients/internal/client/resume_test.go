@@ -7,7 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 
 	eventsv1 "spikes/schema-clients/gen/go/spike/events/v1"
 	"spikes/schema-clients/gen/go/spike/events/v1/eventsv1connect"
@@ -80,10 +81,10 @@ func TestFollowResumesWithNoGapAndNoRepeat(t *testing.T) {
 		stalls float64
 	}{
 		{"connect-http1", func(base string) eventsv1connect.EventServiceClient {
-			return eventsv1connect.NewEventServiceClient(&http.Client{}, base)
+			return eventsv1connect.NewEventServiceClient(connect.NewClient(connecthttp.NewTransport(&http.Client{}, base)))
 		}, 0.3},
 		{"grpc-h2c", func(base string) eventsv1connect.EventServiceClient {
-			return eventsv1connect.NewEventServiceClient(h2c(), base, connect.WithGRPC())
+			return eventsv1connect.NewEventServiceClient(connect.NewClient(connecthttp.NewTransport(h2c(), base, connecthttp.WithGRPC())))
 		}, 0.3},
 	}
 	for _, tc := range cases {
@@ -118,7 +119,7 @@ func TestStreamRefusesASequenceBeyondTheLog(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	base, _ := start(t, ctx, 3, chaos.Config{MinLife: time.Hour, MaxLife: time.Hour})
-	events := eventsv1connect.NewEventServiceClient(&http.Client{}, base)
+	events := eventsv1connect.NewEventServiceClient(connect.NewClient(connecthttp.NewTransport(&http.Client{}, base)))
 	_, err := Follow(ctx, events, 1_000_000, time.Second, 10*time.Millisecond,
 		func(*eventsv1.Event) bool { return true })
 	if connect.CodeOf(err) != connect.CodeOutOfRange {
