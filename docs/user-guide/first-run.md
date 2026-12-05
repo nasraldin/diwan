@@ -15,7 +15,7 @@ The same screen in Arabic, right to left:
 - **On this Mac** (recommended to start; the app says "Mac" on every system for now): everything runs on this computer, with no server and no Docker. You can move to a server later without losing anything. On Windows, approve the prompt to set up the local node service. See [Install on Windows](install-windows.md).
 - **On my server**: the app connects to a server you run, reached over Tailscale, so agents keep working while this computer is closed. Enter the server's address; the app checks it and tells you whether an owner already exists there.
 
-Choose one and **Continue**.
+Choose one and **Continue**. In the Conversation layout, **I already have a server** takes you directly to the server address.
 
 ## 2. Your owner account
 
