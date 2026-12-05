@@ -3,7 +3,7 @@ import { z } from "zod";
 import { RunnerAdapter, RunnerOs, RunnerTool } from "../entities/runner.js";
 import { WorkItemKey } from "../entities/work-item.js";
 import { RunEvent } from "../events/run-events.js";
-import { Id } from "../primitives.js";
+import { Id, LocalFolderPath } from "../primitives.js";
 
 /**
  * The runner channel: `GET /v1/runners/connect` upgraded to a WebSocket (docs/03 §2.4). A runner
@@ -126,12 +126,7 @@ export const RunSpec = z.object({
     .describe("Branch a new task branch starts from; HEAD: what the main clone has checked out"),
   prompt: z.string().min(1).describe("Task, handoff note, instructions and contract (docs/06 §4)"),
   secrets: z.array(RunSecret).max(32).default([]),
-  folder: z
-    .string()
-    .min(1)
-    .max(1024)
-    .refine((path) => path.startsWith("/") && !path.includes("\0"))
-    .nullable()
+  folder: LocalFolderPath.nullable()
     .default(null)
     .describe(
       "A run on a local folder: the absolute path of a git repository on the runner, used as the main clone instead of <home>/<workspace>/<project>. Agents still work only in their sandbox.",

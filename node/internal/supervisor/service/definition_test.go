@@ -21,12 +21,18 @@ func TestTheLaunchdAgentStartsAtLoginAndKeepsItsServicesOnACrash(t *testing.T) {
 }
 
 func TestTheSystemdUnitLeavesPostgreSQLToTheNode(t *testing.T) {
-	u := unit(Definition{Executable: `/home/a b/node`, Args: []string{"serve", "--config", `/c/50%"x".json`}})
+	u := unit(Definition{
+		Executable: `/home/a b/node`,
+		Args:       []string{"serve", "--config", `/c/50%"x".json`},
+		OutputLog:  "/x/service.log",
+	})
 	for _, want := range []string{
 		`ExecStart="/home/a b/node" "serve" "--config" "/c/50%%\"x\".json"`,
 		"KillMode=process",
 		"Restart=on-failure",
 		"WantedBy=default.target",
+		"StandardOutput=append:/x/service.log",
+		"StandardError=append:/x/service.log",
 	} {
 		if !strings.Contains(u, want) {
 			t.Errorf("the unit lacks %q:\n%s", want, u)

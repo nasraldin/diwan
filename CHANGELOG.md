@@ -13,9 +13,15 @@ Every change people using the app would notice, newest first. The format follows
 #### Command line
 
 - The node binary exposes every API method as a command, with `--json` for scripts, plus offline `status`, `start`, `stop`, `logs` and `doctor` when the node is stopped; sign-in without a browser works with a recovery code ([#111](https://github.com/nasraldin/diwan/pull/111)).
+- An agent can call the node with the same methods as the command line. A method that agent may not use is not offered ([#129](https://github.com/nasraldin/diwan/pull/129)).
 
 #### Desktop app
 
+- Windows restarts the node up to three times when the service reports a startup failure. Desktop setup finds the protected service helper in either Windows Program Files folder and reports an error if it cannot prepare the helper ([#131](https://github.com/nasraldin/diwan/pull/131)).
+- When you switch from the local node to another server, the desktop checks the owner on the selected server ([#131](https://github.com/nasraldin/diwan/pull/131)).
+- The macOS node preserves both authentication keys and stops with [recovery instructions](docs/platform/node-key-recovery.md) if its legacy file conflicts with Keychain ([#131](https://github.com/nasraldin/diwan/pull/131)).
+
+- On this Mac the app installs or finds the node and leaves it running when you quit, so a run in progress and the API keep going. You can connect this machine from Start a run and choose a home folder for its runner. The dialog scrolls in short windows. Existing nodes can adopt desktop passkey settings, and Windows can request administrator approval for local node setup. The app no longer carries its own database, workflow engine or Node.js ([#131](https://github.com/nasraldin/diwan/pull/131)).
 - The app runs its own server, database and workflow engine on your Mac, so it works with no separate server ([#26](https://github.com/nasraldin/diwan/pull/26)).
 - A packaged macOS app with all of that inside ([#31](https://github.com/nasraldin/diwan/pull/31)).
 - The app's window: sidebar, navigation and the run terminal ([#35](https://github.com/nasraldin/diwan/pull/35)).
@@ -27,6 +33,7 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Server
 
+- Running the server with Docker Compose uses the Go node for the API, with the same backups and restore, and the API stays on this machine or the tailnet unless asked to publish it further ([#130](https://github.com/nasraldin/diwan/pull/130)).
 - The Go node serves workspaces, the owner profile and today's usage (same behaviour as the TypeScript server's routes) ([#107](https://github.com/nasraldin/diwan/pull/107)).
 - The server: its API, its PostgreSQL database, the event history and live updates ([#18](https://github.com/nasraldin/diwan/pull/18), [#58](https://github.com/nasraldin/diwan/pull/58)).
 - The owner account, sign-in and device sessions ([#24](https://github.com/nasraldin/diwan/pull/24)).
@@ -89,6 +96,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- On Windows, the node can answer local HTTP requests over its named pipe while listening for the next request. This fixes health checks timing out during service installation ([#134](https://github.com/nasraldin/diwan/pull/134)).
 - `pnpm test:tools` no longer leaves an untracked Go `fixture` binary in the tree ([#106](https://github.com/nasraldin/diwan/pull/106)).
 - Catalog and policy smoke checks get a 30-second Vitest budget so they do not time out under CI load ([#112](https://github.com/nasraldin/diwan/pull/112)).
 - The macOS app can be packaged again after a plain install ([#78](https://github.com/nasraldin/diwan/pull/78)).

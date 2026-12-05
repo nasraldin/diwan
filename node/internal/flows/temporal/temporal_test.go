@@ -42,13 +42,14 @@ func runTests(m *testing.M) int {
 // harness is Temporal in this process on its own two databases of the test cluster, with the
 // node's database migrated beside them.
 type harness struct {
-	pg    PostgreSQL
-	ports Ports
-	db    *pgxpool.Pool
+	pg           PostgreSQL
+	ports        Ports
+	releasePorts func()
+	db           *pgxpool.Pool
 }
 
 func (h *harness) Open(ctx context.Context, reg flows.Registry) (flows.Engine, error) {
-	return Open(ctx, Options{PostgreSQL: h.pg, Ports: h.ports}, reg)
+	return Open(ctx, Options{PostgreSQL: h.pg, Ports: h.ports, ReleasePorts: h.releasePorts}, reg)
 }
 
 func (h *harness) DB() *pgxpool.Pool { return h.db }
@@ -97,16 +98,17 @@ func newHarness(t *testing.T) *harness {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ports, err := FreePorts(ctx)
+	ports, release, err := FreePorts(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(release)
 	return &harness{
 		pg: PostgreSQL{
 			Host: cfg.Host, Port: int(cfg.Port), User: cfg.User, Password: cfg.Password,
 			Default: name + "_temporal", Visibility: name + "_visibility",
 		},
-		ports: ports, db: db,
+		ports: ports, releasePorts: release, db: db,
 	}
 }
 

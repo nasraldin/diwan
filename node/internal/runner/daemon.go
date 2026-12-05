@@ -16,6 +16,7 @@ import (
 	"node/internal/runner/outbox"
 	"node/internal/runner/redact"
 	"node/internal/runner/transport"
+	"node/internal/runner/wsclient"
 )
 
 // DefaultMaxConcurrency is how many runs a runner takes at once unless told otherwise.
@@ -29,6 +30,7 @@ type Scanner func(ctx context.Context) ([]*domainv1.RunnerTool, error)
 
 // Options say how to start the daemon.
 type Options struct {
+	DialContext wsclient.DialContext
 	// Version is what hello reports as the runner's version.
 	Version string
 	// Home is the home folder of an enrolled machine; `~/Diwan` when empty.
@@ -107,15 +109,16 @@ func Start(ctx context.Context, opts Options) (*Daemon, error) {
 		return nil, err
 	}
 	d.conn = connection.New(connection.Options{
-		ServerURL:  server.URL,
-		RunnerID:   machine.RunnerID,
-		Private:    private,
-		Outbox:     d.outbox,
-		Handlers:   handlers{d},
-		Logger:     d.log,
-		Redact:     d.runs.Redact,
-		MinBackoff: opts.MinBackoff,
-		MaxBackoff: opts.MaxBackoff,
+		DialContext: opts.DialContext,
+		ServerURL:   server.URL,
+		RunnerID:    machine.RunnerID,
+		Private:     private,
+		Outbox:      d.outbox,
+		Handlers:    handlers{d},
+		Logger:      d.log,
+		Redact:      d.runs.Redact,
+		MinBackoff:  opts.MinBackoff,
+		MaxBackoff:  opts.MaxBackoff,
 	})
 	d.conn.Start()
 	d.log.Info("runner started", "home", folder.Root, "server", machine.ServerURL)

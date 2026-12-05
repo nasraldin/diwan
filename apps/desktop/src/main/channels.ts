@@ -42,7 +42,9 @@ export const SESSION_CHANNELS = {
   /** Main → renderer: run and machine changes from the event stream. */
   event: "diwan:api:event",
   /** Main → renderer: whether the event stream is connected (false: offline). */
+  streamStatus: "diwan:api:stream-status",
   connected: "diwan:api:connected",
+  enableRunner: "diwan:runner:enable",
   chooseFolder: "diwan:dialog:choose-folder",
   createOwner: "diwan:session:create-owner",
   signInWithRecoveryCode: "diwan:session:sign-in-recovery-code",

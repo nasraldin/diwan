@@ -34,10 +34,18 @@ Repository → **Settings** → **Secrets and variables** → **Actions**:
 ## 3. Confirm
 
 1. Push to `main` or open a pull request.
-2. The `sonarqube` job on the self-hosted Linux runners installs Node **24** (Sonar-supported LTS for the JS/TS analyzer; not the repo `.nvmrc` if that is newer), checks `gpg`/`dirmngr`, runs the scanner, and uploads the analysis.
+2. The `sonarqube` job on the self-hosted Linux runners installs Node **24** (Sonar-supported LTS for the JS/TS analyzer; not the repo `.nvmrc` if that is newer), checks `gpg`/`dirmngr`, runs the scanner, uploads the analysis and waits for the Quality Gate result.
 3. Open the project in Server or Cloud and confirm the latest analysis.
 
 Self-hosted runners need `unzip`, `curl`, `gpg`, and `dirmngr` ([action prerequisites](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/ci-based-analysis/github-actions-for-sonarcloud)). The runner image provides them; the workflow only checks they are there and fails with the missing tool's name. It never installs packages on a runner at job time.
+
+### PR baseline on Community Build
+
+A push to main updates the configured project. For a PR the workflow uses a private project keyed by its number and the merge base with the target branch. It analyzes that base once, sets it as the specific-analysis baseline, then submits the PR head to the same Quality Gate as main. Both use `SONAR_TOKEN`, a user token for an account with Browse and Execute Analysis on the main project, and Browse, Execute Analysis and Administer on the private PR project. Automatic provisioning also requires Create Projects and a permission template that gives the account access to newly created PR projects. A 403 during project lookup requires correcting access to the named project. A permissions error fails the job before PR code is uploaded. The head scan imports Go coverage from the Linux suites, the Temporal preparation tool and native Windows tests. The Windows report contributes platform-specific files. Workspace Vitest suites and the Node tooling tests supply JavaScript and TypeScript coverage. The repository-pinned Node runs those tests and Node 24 runs the scanner.
+
+In the workflow log, open **Report quality gate and new-code coverage** for the gate, line coverage, branch coverage and open issue count on that revision. A stacked PR can report zero new conditions after its base advances. When that happens, record the changed lines and branches exercised by the native test report against the exact Git merge base, with the commit IDs and denominator. A zero denominator supplies no coverage percentage.
+
+The merge-base scan uses the base commit’s exact committer timestamp in UTC for `sonar.projectDate`. The workflow searches analyses from that UTC day for the exact merge-base revision, so later scans do not displace the baseline.
 
 ## 4. What this does not replace
 
@@ -66,3 +74,5 @@ sonar-scanner \
 If Sonar is not configured yet, say so in the PR and still meet the same bar through `pnpm verify` and the engineering standards (complexity, await-in-loop, encoding, duplication, and the rest).
 
 Owner tip: set a Sonar Quality Gate that fails on new issues and require the `sonarqube` check (once it has reported successfully) under branch protection when `main` is protected ([branch protection](branch-protection.md)). Until then this gate is **advisory for merge** but **mandatory for agents before they open a PR**.
+
+For a same-repository pull request the workflow creates a private project for that PR and its merge base. It analyses the base once, assigns the same Quality Gate as the main project, and compares the PR head with that baseline. The PR check waits for the gate and reports new line and condition coverage. Its token needs permission to create and administer these private projects as well as read the main project's gate.

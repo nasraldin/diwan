@@ -2,7 +2,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    // Fetches the pinned Temporal CLI (and Node.js for the e2e), checksum-verified.
+    // Creates one folder for this run's test data and stops only processes the run registered.
     globalSetup: ["./test/global-setup.ts"],
     // The Electron e2e is not here: it runs in a VM (`pnpm e2e`) or in CI (vitest.e2e.config.ts).
     include: ["src/**/*.test.ts", "test/**/*.test.ts"],

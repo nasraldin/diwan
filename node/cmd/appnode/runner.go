@@ -8,6 +8,9 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
 	"time"
 
 	"node/internal/adapters"
@@ -17,6 +20,8 @@ import (
 	"node/internal/runner/keystore"
 	"node/internal/runner/runmgr"
 	"node/internal/runner/scan"
+	"node/internal/runner/wsclient"
+	"node/internal/supervisor/service"
 )
 
 // stopTimeout is how long a stopping runner waits for its runs to checkpoint.
@@ -29,6 +34,8 @@ func runnerCommand(ctx context.Context, args []string, stdout io.Writer) error {
 		return usageError{errors.New("runner needs enroll or start")}
 	}
 	switch args[0] {
+	case "attach":
+		return attachRunner(ctx, args[1:], os.Stdin)
 	case "enroll":
 		return runnerEnroll(ctx, args[1:], stdout)
 	case "start":
@@ -68,6 +75,7 @@ func runnerEnroll(ctx context.Context, args []string, stdout io.Writer) error {
 func runnerStart(ctx context.Context, args []string, logs io.Writer) error {
 	fs := flag.NewFlagSet("runner start", flag.ContinueOnError)
 	homeFolder := fs.String("home", "", "the home folder (~/Diwan by default)")
+	localNode := fs.Bool("local-node", false, "use the installed node socket for the runner channel")
 	concurrency := fs.Int("max-concurrency", 0, "how many runs at once (2 by default)")
 	level := fs.String("log-level", "info", "debug, info, warn or error")
 	if _, err := parse(fs, args, 0); err != nil {
@@ -80,12 +88,32 @@ func runnerStart(ctx context.Context, args []string, logs io.Writer) error {
 	if *concurrency < 0 {
 		return usageError{errors.New("--max-concurrency must be a whole number of at least 1")}
 	}
+	var dial wsclient.DialContext
+	if *localNode {
+		in, err := service.Here()
+		if err != nil {
+			return err
+		}
+		cfg, err := service.ReadConfig(in.Paths.ConfigFile())
+		if err != nil {
+			return err
+		}
+		dial = desktopDial(cfg)
+	}
+	return runMachine(ctx, *homeFolder, *concurrency, slog.New(slog.NewTextHandler(logs, &slog.HandlerOptions{Level: logLevel})), dial)
+}
+
+func runMachine(ctx context.Context, dir string, concurrency int, logger *slog.Logger, dial wsclient.DialContext) error {
+	environ := os.Environ
+	if dial != nil && runtime.GOOS != "windows" {
+		environ = desktopAgentEnvironment
+	}
 	daemon, err := runner.Start(ctx, runner.Options{
-		Version: version, Home: *homeFolder, MaxConcurrency: *concurrency,
-		Scan:   scan.Scanner(scan.Options{}),
-		Logger: slog.New(slog.NewTextHandler(logs, &slog.HandlerOptions{Level: logLevel})),
+		Version: version, Home: dir, MaxConcurrency: concurrency, DialContext: dial,
+		Scan:   scan.Scanner(scan.Options{Env: environ()}),
+		Logger: logger,
 		Runs: func(env runner.RunsEnv) (runner.Runs, error) {
-			return runmgr.New(runmgr.Config{Env: env, Adapters: []adapters.Adapter{
+			return runmgr.New(runmgr.Config{Env: env, Environ: environ, Adapters: []adapters.Adapter{
 				claudecode.New(claudecode.Options{}),
 				codex.New(codex.Options{}),
 			}})
@@ -98,4 +126,22 @@ func runnerStart(ctx context.Context, args []string, logs io.Writer) error {
 	stopCtx, cancel := context.WithTimeout(context.Background(), stopTimeout)
 	defer cancel()
 	return daemon.Stop(stopCtx)
+}
+
+// Login services commonly receive only the system PATH. Supply the same user tool directories
+// to both the initial scan and agent processes without changing the server's environment.
+func desktopAgentEnvironment() []string {
+	env := os.Environ()
+	user, err := os.UserHomeDir()
+	if err != nil {
+		return env
+	}
+	paths := []string{filepath.Join(user, ".local", "bin"), "/opt/homebrew/bin", "/usr/local/bin"}
+	for i, entry := range env {
+		if value, ok := strings.CutPrefix(entry, "PATH="); ok {
+			env[i] = "PATH=" + strings.Join(append(paths, value), string(os.PathListSeparator))
+			return env
+		}
+	}
+	return append(env, "PATH="+strings.Join(append(paths, "/usr/bin", "/bin"), string(os.PathListSeparator)))
 }

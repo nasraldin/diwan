@@ -88,23 +88,38 @@ export function useServerEvents(listener: (event: DomainEvent) => void): void {
   );
 }
 
-/** Whether the event stream is connected (false: Offline), and when it last was. */
-export function useConnection(): { connected: boolean; lastSynced: Date | null } {
-  const [state, setState] = useState<{ connected: boolean; lastSynced: Date | null }>({
-    connected: true,
-    lastSynced: null,
+interface ConnectionState {
+  connected: boolean;
+  lastSynced: Date | null;
+}
+
+/** A live notification takes precedence over a slower initial IPC reply. */
+export function subscribeConnection(update: (state: ConnectionState) => void): () => void {
+  let active = true;
+  let sawEvent = false;
+  const off = desktop.api.onConnected((connected) => {
+    sawEvent = true;
+    update({ connected, lastSynced: new Date() });
   });
-  useEffect(
-    () =>
-      desktop.api.onConnected((connected) => {
-        setState((current) =>
-          connected
-            ? { connected, lastSynced: null }
-            : { connected, lastSynced: current.connected ? new Date() : current.lastSynced },
-        );
-      }),
-    [],
+  void desktop.api.streamStatus().then(
+    ({ connected, lastSynced }) => {
+      if (active && !sawEvent)
+        update({ connected, lastSynced: lastSynced === null ? null : new Date(lastSynced) });
+    },
+    () => {
+      // Keep the initial offline state. A later stream notification can still bring it online.
+    },
   );
+  return () => {
+    active = false;
+    off();
+  };
+}
+
+/** Whether the event stream is connected (false: Offline), and when it last was. */
+export function useConnection(): ConnectionState {
+  const [state, setState] = useState<ConnectionState>({ connected: false, lastSynced: null });
+  useEffect(() => subscribeConnection(setState), []);
   return state;
 }
 

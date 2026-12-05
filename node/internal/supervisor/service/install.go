@@ -47,6 +47,7 @@ func (in *Installation) definition() Definition {
 
 // InstallOptions are install's choices.
 type InstallOptions struct {
+	DesktopUserSID string
 	// Program is the program to install (the running one when empty).
 	Program string
 	// Bundle is a folder of archives (the PostgreSQL build) copied into the data folder's cache,
@@ -55,6 +56,9 @@ type InstallOptions struct {
 	// Port is an optional API port on 127.0.0.1; 0 means no TCP listen (local socket only). A
 	// positive value keeps or sets that loopback port for callers that asked for one.
 	Port int
+	// RPID and Origins are the WebAuthn relying party. Empty keeps an earlier installation's.
+	RPID    string
+	Origins []string
 }
 
 // Install copies the program into its folder, writes the configuration, prepares the data folder
@@ -68,11 +72,20 @@ func (in *Installation) Install(ctx context.Context, opts InstallOptions) (Healt
 	if err := in.place(ctx, opts); err != nil {
 		return Health{}, err
 	}
+	// The unit's StandardOutput/Error append to service.log; create logs before systemd starts.
+	if err := os.MkdirAll(filepath.Join(in.Paths.Data, "logs"), 0o700); err != nil {
+		return Health{}, err
+	}
 	// The service account must exist before the data folder's access list can name it
 	// (Windows), and the data folder before the node starts: register, prepare, then start.
 	var warning error
 	if err := in.manager.install(ctx, in.definition()); err != nil && !isWarning(err) {
-		return Health{}, err
+		// Linux: `enable --now` can return an error after the unit has already started (a busy
+		// user manager, a linger warning path). If the unit is running, keep going and wait.
+		if st, stErr := in.manager.state(ctx); stErr != nil || st != StateRunning {
+			return Health{}, err
+		}
+		warning = err
 	} else if err != nil {
 		warning = err
 	}
@@ -108,7 +121,7 @@ func (in *Installation) place(ctx context.Context, opts InstallOptions) error {
 	if err := copyFile(program, in.Paths.Executable()); err != nil {
 		return fmt.Errorf("service: copying the program: %w", err)
 	}
-	cfg, err := in.config(opts.Port)
+	cfg, err := in.config(opts)
 	if err != nil {
 		return err
 	}
@@ -116,30 +129,54 @@ func (in *Installation) place(ctx context.Context, opts InstallOptions) error {
 }
 
 // config keeps the addresses of an earlier installation, so clients find the node where they did.
-func (in *Installation) config(port int) (Config, error) {
-	cfg := Config{
-		Data:  in.Paths.Data,
-		Local: local.Default(in.Paths.Data).String(),
+func (in *Installation) config(opts InstallOptions) (Config, error) {
+	endpoint := local.Default(in.Paths.Data)
+	if endpoint.Network == "npipe" && isolated() {
+		endpoint.Path += "-isolated-" + isolatedID()
 	}
+	cfg := Config{DesktopVersion: 1, Data: in.Paths.Data, Local: endpoint.String()}
 	if sid, err := local.CurrentUserSID(); err == nil {
 		cfg.AccessSID = sid
 	}
-	if old, err := ReadConfig(in.Paths.ConfigFile()); err == nil {
+	if opts.DesktopUserSID != "" {
+		if err := validateDesktopUserSID(opts.DesktopUserSID); err != nil {
+			return Config{}, err
+		}
+		cfg.AccessSID = opts.DesktopUserSID
+	}
+	var old Config
+	haveOld := false
+	if read, err := ReadConfig(in.Paths.ConfigFile()); err == nil {
+		old, haveOld = read, true
 		if old.Local != "" {
 			cfg.Local = old.Local
 		}
 		if old.AccessSID != "" {
 			cfg.AccessSID = old.AccessSID
 		}
-		if port == 0 {
+		if opts.Port == 0 {
 			cfg.Listen = old.Listen
-			return cfg, nil
 		}
 	}
-	if port > 0 {
-		cfg.Listen = listenAddress(port)
+	if opts.Port > 0 {
+		cfg.Listen = listenAddress(opts.Port)
 	}
-	return cfg, nil
+	return relyingParty(cfg, opts, old, haveOld), nil
+}
+
+// relyingParty keeps the WebAuthn settings: the ones this install was given, or the earlier
+// installation's when this one names none.
+func relyingParty(cfg Config, opts InstallOptions, old Config, haveOld bool) Config {
+	if opts.RPID != "" {
+		cfg.RPID = opts.RPID
+		cfg.Origins = opts.Origins
+		return cfg
+	}
+	if haveOld {
+		cfg.RPID = old.RPID
+		cfg.Origins = old.Origins
+	}
+	return cfg
 }
 
 func (in *Installation) prepare(bundle string) error {
@@ -313,15 +350,18 @@ func settle(ctx context.Context, fn func() error) error {
 
 // Health is what `status` reports.
 type Health struct {
-	Service State  `json:"service"`
-	Local   string `json:"local"`
-	Listen  string `json:"listen,omitempty"`
-	Answers bool   `json:"answers"`
-	Status  string `json:"status,omitempty"`
-	Version string `json:"version,omitempty"`
-	NodeID  string `json:"nodeId,omitempty"`
-	Data    string `json:"data"`
-	Problem string `json:"problem,omitempty"`
+	DesktopVersion int      `json:"desktopVersion,omitempty"`
+	RPID           string   `json:"rpId"`
+	Origins        []string `json:"origins,omitempty"`
+	Service        State    `json:"service"`
+	Local          string   `json:"local"`
+	Listen         string   `json:"listen,omitempty"`
+	Answers        bool     `json:"answers"`
+	Status         string   `json:"status,omitempty"`
+	Version        string   `json:"version,omitempty"`
+	NodeID         string   `json:"nodeId,omitempty"`
+	Data           string   `json:"data"`
+	Problem        string   `json:"problem,omitempty"`
 }
 
 // Status asks the service manager and the node's API.
@@ -339,6 +379,8 @@ func (in *Installation) Status(ctx context.Context) Health {
 		}
 		return h
 	}
+	h.RPID, h.Origins = cfg.RPID, cfg.Origins
+	h.DesktopVersion = cfg.DesktopVersion
 	h.Local = cfg.Local
 	h.Listen = cfg.Listen
 	h.NodeID, _ = ReadNodeID(cfg.Data)

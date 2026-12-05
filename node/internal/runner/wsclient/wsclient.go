@@ -56,7 +56,10 @@ func (e *StatusError) Error() string {
 }
 
 // Options say how Dial connects.
+type DialContext func(context.Context, string, string) (net.Conn, error)
+
 type Options struct {
+	DialContext DialContext
 	// HandshakeTimeout is how long connecting and upgrading may take; 10 s when zero.
 	HandshakeTimeout time.Duration
 	// MaxMessage is the largest message accepted, in bytes; 1 MiB when zero.
@@ -99,7 +102,7 @@ func Dial(ctx context.Context, rawURL string, opts Options) (*Conn, error) {
 	req.Header.Set("Sec-WebSocket-Version", "13")
 	req.Header.Set("Sec-WebSocket-Key", encodedKey)
 
-	resp, err := upgradeClient().Do(req)
+	resp, err := upgradeClient(opts.DialContext).Do(req)
 	if err != nil {
 		return nil, err
 	}
@@ -116,14 +119,17 @@ func Dial(ctx context.Context, rawURL string, opts Options) (*Conn, error) {
 }
 
 // upgradeClient is an HTTP/1.1 client for one upgrade: it follows no redirect and keeps nothing.
-func upgradeClient() *http.Client {
+func upgradeClient(dial DialContext) *http.Client {
+	if dial == nil {
+		dial = (&net.Dialer{}).DialContext
+	}
 	return &http.Client{
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 		Transport: &http.Transport{
 			DisableKeepAlives: true,
 			// An empty table keeps TLS from negotiating HTTP/2, which has no upgrade.
 			TLSNextProto: map[string]func(string, *tls.Conn) http.RoundTripper{},
-			DialContext:  (&net.Dialer{}).DialContext,
+			DialContext:  dial,
 		},
 	}
 }

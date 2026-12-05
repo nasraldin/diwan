@@ -6,7 +6,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"path/filepath"
 	"time"
 
@@ -20,12 +19,22 @@ import (
 // an administrator, and SYSTEM is far more than the node needs).
 const Account = `NT SERVICE\` + Name
 
+// serviceAccount is the Windows virtual account of unitName. It matches Account when the
+// install is the real one.
+func serviceAccount() string { return `NT SERVICE\` + unitName() }
+
 // systemPaths: the program in %ProgramFiles%\<Name>, the data in %ProgramData%\<Name>\data.
 func systemPaths() (Paths, error) {
-	program := os.Getenv("ProgramFiles")
-	data := os.Getenv("ProgramData")
-	if !filepath.IsAbs(program) || !filepath.IsAbs(data) {
-		return Paths{}, errors.New("service: ProgramFiles or ProgramData is not set")
+	if paths, ok := isolatedPaths(); ok {
+		return paths, nil
+	}
+	program, err := windows.KnownFolderPath(windows.FOLDERID_ProgramFiles, 0)
+	if err != nil {
+		return Paths{}, err
+	}
+	data, err := windows.KnownFolderPath(windows.FOLDERID_ProgramData, 0)
+	if err != nil {
+		return Paths{}, err
 	}
 	return Paths{Program: filepath.Join(program, Name), Data: filepath.Join(data, Name, "data")}, nil
 }
@@ -35,12 +44,19 @@ func newManager(Paths) manager { return &scm{} }
 // scm is the Windows service control manager: an automatic service, restarted after a failure.
 type scm struct{}
 
-func (scm) open() (*mgr.Mgr, *mgr.Service, error) {
-	m, err := mgr.Connect()
+// Connecting to an installed node, including its status query, needs no administrator rights.
+func (scm) open(access uint32) (*mgr.Mgr, *mgr.Service, error) {
+	name := unitName()
+	unit, err := windows.UTF16PtrFromString(name)
 	if err != nil {
 		return nil, nil, err
 	}
-	s, err := m.OpenService(Name)
+	handle, err := windows.OpenSCManager(nil, nil, windows.SC_MANAGER_CONNECT)
+	if err != nil {
+		return nil, nil, err
+	}
+	m := &mgr.Mgr{Handle: handle}
+	service, err := windows.OpenService(handle, unit, access)
 	if err != nil {
 		_ = m.Disconnect()
 		if errors.Is(err, windows.ERROR_SERVICE_DOES_NOT_EXIST) {
@@ -48,7 +64,7 @@ func (scm) open() (*mgr.Mgr, *mgr.Service, error) {
 		}
 		return nil, nil, err
 	}
-	return m, s, nil
+	return m, &mgr.Service{Name: name, Handle: service}, nil
 }
 
 func (scm) install(_ context.Context, def Definition) error {
@@ -57,22 +73,30 @@ func (scm) install(_ context.Context, def Definition) error {
 		return err
 	}
 	defer func() { _ = m.Disconnect() }()
-	s, err := m.CreateService(Name, def.Executable, mgr.Config{
-		DisplayName:      Name,
+	s, err := m.CreateService(unitName(), def.Executable, mgr.Config{
+		DisplayName:      unitName(),
 		Description:      "The node: its API, workflows and services, running with no window open.",
 		StartType:        mgr.StartAutomatic,
-		ServiceStartName: Account,
+		ServiceStartName: serviceAccount(),
 	}, def.Args...)
 	if err != nil {
 		return fmt.Errorf("service: create: %w", err)
 	}
 	defer func() { _ = s.Close() }()
-	return s.SetRecoveryActions(recoveryActions(), recoveryResetPeriod)
+	// Execute reports startup failures to SCM before exiting. By default Windows only
+	// restarts a service that exits without reporting its stopped status.
+	if err := s.SetRecoveryActionsOnNonCrashFailures(true); err != nil {
+		return errors.Join(err, s.Delete())
+	}
+	if err := s.SetRecoveryActions(recoveryActions(), recoveryResetPeriod); err != nil {
+		return errors.Join(err, s.Delete())
+	}
+	return nil
 }
 
 func (c scm) uninstall(ctx context.Context) error {
 	_ = c.stop(ctx)
-	m, s, err := c.open()
+	m, s, err := c.open(windows.DELETE)
 	if err != nil {
 		return err
 	}
@@ -82,7 +106,7 @@ func (c scm) uninstall(ctx context.Context) error {
 }
 
 func (c scm) start(ctx context.Context) error {
-	m, s, err := c.open()
+	m, s, err := c.open(windows.SERVICE_START)
 	if err != nil {
 		return err
 	}
@@ -103,6 +127,8 @@ func recoveryActions() []mgr.RecoveryAction {
 		{Type: mgr.ServiceRestart, Delay: 5 * time.Second},
 		{Type: mgr.ServiceRestart, Delay: 5 * time.Second},
 		{Type: mgr.ServiceRestart, Delay: 5 * time.Second},
+		// SCM repeats its last action on subsequent failures.
+		{Type: mgr.NoAction},
 	}
 }
 
@@ -112,8 +138,14 @@ const recoveryResetPeriod = uint32(24 * 60 * 60)
 // start a failing new program again while the previous one is being put back, and returns the
 // function that turns it on again.
 func (c scm) pauseRecovery(context.Context) (func(), error) {
-	m, s, err := c.open()
+	m, s, err := c.open(windows.SERVICE_CHANGE_CONFIG | windows.SERVICE_START)
 	if err != nil {
+		return func() {}, err
+	}
+	// Bring installations created by older versions onto the same recovery policy.
+	if err := s.SetRecoveryActionsOnNonCrashFailures(true); err != nil {
+		_ = s.Close()
+		_ = m.Disconnect()
 		return func() {}, err
 	}
 	if err := s.ResetRecoveryActions(); err != nil {
@@ -129,7 +161,7 @@ func (c scm) pauseRecovery(context.Context) (func(), error) {
 }
 
 func (c scm) stop(ctx context.Context) error {
-	m, s, err := c.open()
+	m, s, err := c.open(windows.SERVICE_STOP | windows.SERVICE_QUERY_STATUS)
 	if err != nil {
 		return err
 	}
@@ -149,7 +181,7 @@ func (c scm) stop(ctx context.Context) error {
 }
 
 func (c scm) state(context.Context) (State, error) {
-	m, s, err := c.open()
+	m, s, err := c.open(windows.SERVICE_QUERY_STATUS)
 	if errors.Is(err, errNotInstalled) {
 		return StateNotInstalled, nil
 	}

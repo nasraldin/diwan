@@ -1,0 +1,10 @@
+# Recover the macOS node authentication key
+
+The node uses the Keychain item with service `appnode` and account `api.secret` to protect stored second factors and recovery codes. An earlier desktop build could also save a key under the node data folder. When that file exists, startup requires a readable, matching Keychain item. A conflict stops the API before it accepts requests. Both credentials stay in place. The [security architecture](../architecture/security.md) shows how the server key protects owner secrets.
+
+1. Stop the node with `appnode stop`. Check the configured data path. The default is `~/Library/Application Support/appnode/data`. Keep an encrypted backup of the stopped node data, including its legacy `appnode` key-store folder, and preserve the owner's login Keychain through the usual encrypted system backup. Keep key values out of logs and support tickets.
+2. Sign in as the macOS account that owns the node. Unlock its login Keychain and check the item's service and account in Keychain Access without displaying its password. If the problem was a locked Keychain, retry startup and check `appnode status`.
+3. If the conflict persists, use the installation's backup history to identify a known-working database and its corresponding key. Verify the pair in an isolated restore using existing enrolled second factors. A timestamp, a successful startup on an empty database, or creation of a fresh recovery code cannot identify an existing key.
+4. With the owner's approval and the node stopped, restore the verified Keychain item and matching data. Move any conflicting legacy file into the protected recovery backup. Start the node, check its status, and verify an existing sign-in. Retain the original backup until the owner confirms recovery.
+
+If the only copy is in the legacy file, preserve it and have the installation administrator restore the same credential into Keychain using a secure recovery procedure. If neither candidate can be established as correct, or different records require different keys, keep the node stopped and retain both copies for recovery. Replacing a key can make existing credentials unusable.

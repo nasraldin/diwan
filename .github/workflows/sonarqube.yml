@@ -14,9 +14,8 @@ name: sonarqube
 #   Variable:  SONAR_HOST_URL       — Server URL only (leave empty for SonarQube Cloud)
 # Organization (SonarQube Cloud only) is commented out below; not needed for now.
 #
-# Self-hosted linux (arm64): the JS/TS analyzer does not embed Node for aarch64,
-# so this job installs a Sonar-supported Node LTS (22 or 24). The repo .nvmrc may
-# be newer; the scanner only supports those LTS lines. The runner image must provide unzip,
+# This job installs a Sonar-supported Node LTS for the JS/TS analyzer. The repo .nvmrc may
+# be newer than the analyzer supports. The runner image must provide unzip,
 # curl, gpg and dirmngr (SonarQube scan action prerequisites for self-hosted runners); the
 # job only checks them.
 on:
@@ -33,21 +32,68 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  sonarqube:
-    name: sonarqube
-    if: ${{ vars.SONAR_PROJECT_KEY != '' }}
-    runs-on: [self-hosted, linux]
-    timeout-minutes: 30
+  windows-coverage:
+    name: Windows Go coverage
+    if: ${{ vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ci-proxmox-windows-x64
+    timeout-minutes: 40
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+      - name: Test native Windows packages
+        shell: bash
+        working-directory: node
+        run: |
+          go run ./_tools/preparetemporal
+          go test -timeout 20m -coverprofile=windows.out ./cmd/appnode ./internal/local ./internal/runner/keystore ./internal/runner/outbox ./internal/supervisor/service
+          # Keep Linux's cross-package counts for shared files. Add the Windows-only sources.
+          awk 'NR == 1 || /_windows[.]go:/' windows.out > ../windows-coverage.out
+      - name: Set up the native Node test runtime
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Test Windows snapshot and screenshot archives
+        shell: bash
+        run: |
+          node --test --experimental-test-coverage --test-reporter=lcov scripts/e2e/prepared-image.test.mjs scripts/governance/git-path.test.mjs > windows-tools.raw
+          sed '/^SF:/ s|\\|/|g' windows-tools.raw > windows-tools.lcov
+      - name: Upload Windows coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sonar-windows-coverage
+          path: |
+            windows-coverage.out
+            windows-tools.lcov
+          if-no-files-found: error
+          retention-days: 1
+
+  sonarqube:
+    needs: windows-coverage
+    name: sonarqube
+    if: ${{ vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ci-proxmox-linux
+    env:
+      SONAR_SCANNER_JAVA_OPTS: -Xmx512m
+    timeout-minutes: 60
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
           # Full history: Sonar blame / new-code detection needs it.
           fetch-depth: 0
 
-      # Linux aarch64 is not in the analyzer's embedded-Node list; provide Node.
-      # Use Sonar's supported LTS (22.12 / 24.x), not .nvmrc — Node 26 triggers a scanner WARN.
+      # Use Sonar's supported Node LTS. The repository's Node 26 triggers an analyzer warning.
       - name: Set up Node.js (Sonar LTS)
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -68,6 +114,90 @@ jobs:
           done
           gpg --version | head -n 1
 
+      - name: Prepare private PR analysis against the merge base
+        if: github.event_name == 'pull_request'
+        id: pr
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASELINE_DIR: ${{ runner.temp }}/sonar-base-${{ github.run_id }}-${{ github.run_attempt }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          node --test .github/scripts/sonar-pr.test.mjs
+          node .github/scripts/sonar-pr.mjs prepare
+
+      - name: Analyze the merge base
+        if: github.event_name == 'pull_request' && steps.pr.outputs.analysis == ''
+        uses: SonarSource/sonarqube-scan-action@e805d875275f728fac1885b413934be6d7c63f65 # v8.4.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+        with:
+          projectBaseDir: ${{ runner.temp }}/sonar-base-${{ github.run_id }}-${{ github.run_attempt }}
+          args: >-
+            -Dsonar.javascript.node.maxspace=3072
+            -Dsonar.scanner.socketTimeout=180
+            -Dsonar.scanner.responseTimeout=180
+            -Dsonar.projectKey=${{ steps.pr.outputs.key }}
+            -Dsonar.projectVersion=${{ steps.pr.outputs.base }}
+            -Dsonar.scm.revision=${{ steps.pr.outputs.base }}
+            -Dsonar.projectDate=${{ steps.pr.outputs.date }}
+
+      - name: Set the PR baseline
+        if: github.event_name == 'pull_request'
+        env:
+          BASELINE_DIR: ${{ runner.temp }}/sonar-base-${{ github.run_id }}-${{ github.run_attempt }}
+          BASELINE_ANALYSIS: ${{ steps.pr.outputs.analysis }}
+          PR_PROJECT: ${{ steps.pr.outputs.key }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+        run: node .github/scripts/sonar-pr.mjs baseline
+
+      - name: Set up the repository Go toolchain
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
+      - name: Collect Go coverage
+        working-directory: node
+        run: |
+          go run ./_tools/preparetemporal
+          go test -coverprofile=../temporal-tool-coverage.out ./_tools/preparetemporal
+          go test -timeout 30m -coverpkg=./... -coverprofile=../node-coverage.out ./...
+
+      - name: Set up the desktop test runtime
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Collect workspace coverage
+        run: |
+          pnpm install --frozen-lockfile
+          node --test --experimental-test-coverage --test-reporter=lcov scripts/e2e/ scripts/governance/ scripts/release/ scripts/user-guide/ scripts/go/ scripts/proto/ > tools.lcov
+          pnpm turbo run build
+          pnpm --recursive --workspace-concurrency=2 --if-present run test --coverage --coverage.reporter=lcov
+          for report in apps/*/coverage/lcov.info packages/*/coverage/lcov.info; do
+            sed "s|^SF:|SF:${report%/coverage/lcov.info}/|" "$report"
+          done > workspaces.lcov
+
+      - name: Download Windows coverage for this workflow run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sonar-windows-coverage
+
+      - name: Restore the scanner Node runtime
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24.22.3"
+          package-manager-cache: false
+
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@e805d875275f728fac1885b413934be6d7c63f65 # v8.4.1
         env:
@@ -76,6 +206,68 @@ jobs:
           SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
         with:
           args: >-
-            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+            -Dsonar.javascript.node.maxspace=3072
+            -Dsonar.scanner.socketTimeout=180
+            -Dsonar.scanner.responseTimeout=180
+            -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.go.coverage.reportPaths=windows-coverage.out,node-coverage.out,temporal-tool-coverage.out
+            -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
+
+      - name: Report quality gate and new-code coverage
+        if: always() && !cancelled() && hashFiles('.scannerwork/report-task.txt') != ''
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from "node:fs";
+          const report = new URLSearchParams(readFileSync(".scannerwork/report-task.txt", "utf8").trim().split(/\r?\n/).join("&"));
+          const base = process.env.SONAR_HOST_URL || "https://sonarcloud.io";
+          async function get(path) {
+            const response = await fetch(new URL(path, base), {
+              headers: { Authorization: `Bearer ${process.env.SONAR_TOKEN}` },
+              redirect: "error",
+            });
+            if (!response.ok) throw new Error(`SonarQube returned HTTP ${response.status}`);
+            return response.json();
+          }
+          const { task } = await get("/api/ce/task?id=" + encodeURIComponent(report.get("ceTaskId")));
+          if (!task.analysisId) throw new Error("SonarQube did not produce an analysis");
+          const { projectStatus } = await get("/api/qualitygates/project_status?analysisId=" + encodeURIComponent(task.analysisId));
+          const metrics = new URLSearchParams({ component: report.get("projectKey"), metricKeys: "new_coverage,new_line_coverage,new_branch_coverage,new_lines_to_cover,new_conditions_to_cover" });
+          const { component } = await get("/api/measures/component?" + metrics);
+          for (const measure of component.measures) {
+            const value = measure.period?.value ?? measure.periods?.[0]?.value;
+            if (value !== undefined) console.log(measure.metric + ": " + value);
+          }
+          for (const c of projectStatus.conditions) {
+            if (c.status === "ERROR") console.log(`${c.metricKey}: ${c.actualValue} (gate fails when ${c.comparator} ${c.errorThreshold})`);
+          }
+          const branches = component.measures.find(m => m.metric === "new_branch_coverage");
+          const branchCoverage = Number(branches?.period?.value ?? branches?.periods?.[0]?.value);
+          if (branchCoverage < 90 || projectStatus.conditions.some(c => c.status === "ERROR" && c.metricKey === "new_coverage")) {
+            const query = new URLSearchParams({ component: report.get("projectKey"), metricKeys: "new_uncovered_lines,new_uncovered_conditions", qualifiers: "FIL", ps: "500" });
+            for (let page = 1; ; page++) {
+              query.set("p", String(page));
+              const { components, paging } = await get("/api/measures/component_tree?" + query);
+              for (const file of components) {
+                for (const measure of file.measures) {
+                  const count = Number(measure.period?.value ?? measure.periods?.[0]?.value);
+                  if (count > 0) console.log(`${file.path}: ${measure.metric} = ${count}`);
+                }
+              }
+              if (page * paging.pageSize >= paging.total) break;
+            }
+          }
+          const query = new URLSearchParams({ componentKeys: report.get("projectKey"), resolved: "false", inNewCodePeriod: "true", ps: "100" });
+          for (let page = 1; ; page++) {
+            query.set("p", String(page));
+            const { issues, paging } = await get("/api/issues/search?" + query);
+            if (page === 1) console.log(`Open issues in new code: ${paging.total}`);
+            for (const issue of issues) console.log(`${issue.component}:${issue.line || 1} ${issue.rule} ${issue.message}`);
+            if (page * paging.pageSize >= paging.total) break;
+          }
+          JS

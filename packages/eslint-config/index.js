@@ -43,6 +43,13 @@ export default defineConfig(
     },
     rules: {
       eqeqeq: ["error", "always"],
+      // strictTypeChecked 8.73 added this rule. It cannot see construction through a
+      // library factory, so it rejects every drizzle `drizzle(pool, { schema })` database
+      // and transaction — the only way drizzle-orm builds them — and the `WebSocket`
+      // parameter @fastify/websocket hands websocket handlers. The rule has no options;
+      // all 16 findings were false positives against those official patterns.
+      // Re-enable when it learns to accept values whose declared type is the class.
+      "@typescript-eslint/no-unsafe-class-instance-assignment": "off",
       "@typescript-eslint/consistent-type-imports": "error",
       "@typescript-eslint/consistent-type-exports": "error",
       "@typescript-eslint/no-import-type-side-effects": "error",

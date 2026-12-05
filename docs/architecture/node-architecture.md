@@ -1,12 +1,12 @@
-# Node architecture (proposed)
+# Node architecture
 
-> **Status:** accepted target, 22 November 2026. Every element here is **planned**: the decisions are made ([ADR-0023](../adr/0023-headless-node.md) to [ADR-0031](../adr/0031-release-1-scope.md)) and nothing is built. This page is the target and replaces the parts of [target architecture](target-architecture.md) it contradicts; [containers](containers.md) and [deployment](deployment.md) remain the description of what is built until the ports land.
+> **Status:** accepted target, 22 November 2026. The diagrams show the accepted design ([ADR-0023](../adr/0023-headless-node.md) to [ADR-0031](../adr/0031-release-1-scope.md)) across both built and planned components. This page is the target and replaces the parts of [target architecture](target-architecture.md) it contradicts; [containers](containers.md) and [deployment](deployment.md) remain the description of what is built until the ports land.
 >
 > **Level:** C4 level 2 and deployment. **Sources:** the nine records above; [node service](../platform/node-service.md), [modules](../platform/modules.md), [Processes](../platform/system-processes.md), [Resources](../platform/system-resources.md), [Licences](../platform/system-licences.md), [desktop shell](../platform/desktop-shell.md). **Tasks:** DIW-948–1008 ([migration](../superpowers/plans/2026-11-21-go-node-migration.md), [modules and System](../superpowers/plans/2026-11-21-modules-and-system-tools.md), [desktop shell, Notch and web](../superpowers/plans/2026-11-21-desktop-shell-notch-and-web.md)). **Requirements:** FR-113–FR-119.
 
 ## Clients, node and runners
 
-Every client reaches the node through one API. No client starts or owns a service. Dashed elements are planned; here that is all of them.
+Every client reaches the node through one API. No client starts or owns a service. The diagrams show the target relationships. The desktop main process connects to the local node over a Unix socket or Windows named pipe (DIW-975). The [migration task rows](../15-roadmap-and-tasks.md#headless-node-go-core-and-one-api-21-november-2026) track each implementation and its evidence.
 
 ```mermaid
 flowchart TB
@@ -33,7 +33,7 @@ flowchart TB
   modules["Modules<br/>out of process"]
   runner["Runner role<br/>agents, terminals, environments"]
 
-  cli --> api
+  cli -->|"Local socket or Windows named pipe, or remote API"| api
   desktop --> api
   notch --> api
   web --> api
@@ -53,7 +53,7 @@ flowchart TB
   hub --> api
 
   classDef planned stroke-dasharray: 5 5
-  class cli,desktop,notch,web,mobile,mcp,api,policy,flows,sup,hub,pg,temporal,graphdb,modules,runner planned
+  class notch,web,mobile,graphdb,modules planned
 ```
 
 - The runner connects outwards to the hub ([ADR-0015](../adr/0015-runner-identity-and-channel.md)); nothing connects in to a machine.
@@ -97,10 +97,10 @@ flowchart LR
   end
 
   classDef planned stroke-dasharray: 5 5
-  class p_node,p_pg,p_graph,t_node,t_pg,t_temporal,t_runner,o_lb,o_api,o_pg,o_temporal,o_store,o_pool planned
+  class p_graph,o_lb,o_api,o_pg,o_temporal,o_store,o_pool planned
 ```
 
-- **Personal.** Temporal runs inside the node if the first migration spike proves it on macOS, Linux and Windows; otherwise it is a third program ([ADR-0026](../adr/0026-replaceable-engines.md)).
+- **Personal.** DIW-949 tested both arrangements on macOS, Linux and Windows arm64. The accepted personal configuration places Temporal inside the node ([ADR-0026](../adr/0026-replaceable-engines.md)).
 - **Organisation.** Several API copies need the runner hub to record connections in PostgreSQL and forward commands between copies ([ADR-0023](../adr/0023-headless-node.md)). This is Community scope.
 
 ## One manifest, four readers

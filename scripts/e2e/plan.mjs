@@ -67,9 +67,27 @@ export function choose({ platform, arch }, options) {
  * The prepared VM image's key: it changes when what the image caches would change (Node.js,
  * pnpm, the lockfile, the vendored programs) or the base VM does.
  */
-export function imageKey({ base, nvmrc, packageManager, lockfile, vendorManifest, recipe }) {
+export function imageKey({
+  base,
+  nvmrc,
+  packageManager,
+  lockfile,
+  vendorManifest,
+  recipe,
+  installTools,
+  warmCaches,
+}) {
   const hash = createHash("sha256");
-  for (const part of [base, nvmrc.trim(), packageManager, lockfile, vendorManifest, recipe]) {
+  for (const part of [
+    base,
+    nvmrc.trim(),
+    packageManager,
+    lockfile,
+    vendorManifest,
+    recipe,
+    installTools,
+    warmCaches,
+  ]) {
     hash.update(part).update("\0");
   }
   return hash.digest("hex").slice(0, 12);
@@ -77,9 +95,11 @@ export function imageKey({ base, nvmrc, packageManager, lockfile, vendorManifest
 
 /**
  * The working-tree snapshot: tracked and untracked files that are not ignored, minus tracked
- * files deleted in the working tree. Inputs are `git ls-files -z` outputs.
+ * files deleted in the working tree and the screenshots the guest must produce. Inputs are `git ls-files -z` outputs.
  */
 export function snapshotFiles(listed, deleted) {
   const gone = new Set(deleted.split("\0").filter(Boolean));
-  return [...new Set(listed.split("\0").filter(Boolean))].filter((path) => !gone.has(path));
+  return [...new Set(listed.split("\0").filter(Boolean))].filter(
+    (path) => !gone.has(path) && !path.startsWith("apps/desktop/e2e/screenshots/"),
+  );
 }
