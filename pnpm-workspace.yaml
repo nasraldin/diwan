@@ -71,11 +71,12 @@ allowBuilds:
   "@embedded-postgres/windows-x64": true
   # drizzle-kit and vite bring esbuild; its script only re-checks the platform binary.
   esbuild: false
-  # electron-builder brings it for Windows (Squirrel) installers; its script only picks a 7-Zip
-  # binary. Diwan's Windows package is an NSIS installer, not Squirrel.
-  electron-winstaller: false
 
 overrides:
+  # app-builder-lib loads Squirrel only for that target. Diwan ships Windows NSIS installers.
+  "app-builder-lib@26.18.0>electron-builder-squirrel-windows": "-"
+  # ASAR 4 uses the promise-based glob API and accepts the fix for GHSA-c6wh-w8c3-cv3g.
+  "@electron/asar@3.4.1": 4.3.4
   # Security fixes for the process launcher, diagram sanitizer and packaging tools.
   cross-spawn: 7.1.1
   dompurify: 3.5.0
