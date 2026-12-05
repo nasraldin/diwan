@@ -138,3 +138,5 @@ On 5 December the maintainer confirmed the real-use trial has not started. The i
 On the integrated branch, the desktop CI selection initially returned zero desktop tests when only the node and audit tooling changed. The desktop test inputs now include the Go node used by Electron, so the same affected-task query selects desktop verification for a pipe implementation change.
 
 The integrated head passed local pnpm verify (53/53) and the native Windows 11 ARM64 service rehearsal (8/8, including machine reboot, rollback and reinstall). CI passed Go, schema and security, then production audit identified GHSA-3924-r96c-gp9w in minimatch 11.0.9. Updated the existing override to the patched 11.0.10. Final checks run on that pin.
+
+On 5 December the maintainer approved delivering the engineering fixes separately from milestone sign-off. The five open items are tracked under the phase overview in docs/15. The verified engineering results are recorded on PR #134.

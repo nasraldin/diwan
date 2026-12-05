@@ -181,6 +181,18 @@ Prepare extension and data boundaries from the start, but do not build commercia
 
 Arabic/English and RTL are **not** a phase: every UI task includes both languages from day one.
 
+### Open milestone items after the foundation audit
+
+Phase 0 and Phase 1 sign-off remain open. On 5 December 2026 the maintainer approved delivering the engineering fixes in [PR #134](https://github.com/nasraldin/diwan/pull/134) while tracking these items here.
+
+| Milestone item | Evidence still needed |
+|---|---|
+| Phase 1 daily-use trial | The trial has not started. Record seven days of actual use without opening a terminal to check an agent. The synthetic seven-day fixture covers Usage queries. |
+| DIW-115 · Tailscale access | From a second device on the tailnet, verify desktop access through both documented routes: HTTPS with Tailscale Serve and a direct connection to the tailnet IP. See the [deployment guide](../deploy/README.md#2-reach-it-over-tailscale). |
+| DIW-008 · Large text | Review the iPhone core flows at enlarged Dynamic Type sizes in English and Arabic. The existing iPhone SE check covers screen width. See the [design evidence](design-evidence/DIW-008/README.md#checks). |
+| DIW-919 · Token drift | Reconcile the committed tokens and their callers with the published library. Of 214 audited variables, 42 names were absent and 172 had different WEB code references. |
+| DIW-112 · Workspace overview | Implement the S14 setup checklist and verify that items unlock in order and progress resumes after an app restart. First-run workspace creation and run-view controls have separate test coverage. |
+
 ---
 
 ## Phase 0 · Design
