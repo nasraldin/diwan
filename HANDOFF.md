@@ -1,1 +1,0 @@
-PR #141 adds a manual CI trigger for the required verification matrix. The dispatch binds governance and schema checks to the open PR head and base. Run the workflow on the pushed SHA and confirm the required verify result before maintainer merge.
