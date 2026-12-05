@@ -57,7 +57,9 @@ func TestSurvivesTheRunnerRestartingWhileTheServerIsDownEventsReplayFromDisk(t *
 	const steps = 20
 	first := newAgent(steps, 0, 25*time.Millisecond, nil)
 	daemon := w.startDaemon(t, first)
-	until(t, "the runner online", patience, func() bool { return online(daemon) })
+	until(t, "the runner online", patience, func() bool {
+		return online(daemon) && runnerState(t, w.pool, w.runnerID) == "online"
+	})
 
 	runID := uuid.NewString()
 	if err := w.server.startRun(w.runnerID, spec(runID)); err != nil {
@@ -86,7 +88,9 @@ func TestReplaysALargeBacklogAfterAnOutageBatchesStayWithinAFrame(t *testing.T) 
 	gate := make(chan struct{})
 	a := newAgent(steps, size, 0, gate)
 	daemon := w.startDaemon(t, a)
-	until(t, "the runner online", patience, func() bool { return online(daemon) })
+	until(t, "the runner online", patience, func() bool {
+		return online(daemon) && runnerState(t, w.pool, w.runnerID) == "online"
+	})
 
 	runID := uuid.NewString()
 	if err := w.server.startRun(w.runnerID, spec(runID)); err != nil {
@@ -102,6 +106,8 @@ func TestReplaysALargeBacklogAfterAnOutageBatchesStayWithinAFrame(t *testing.T) 
 	w.restartServer(t)
 	want := sequence(0, steps+1)
 	until(t, "every event stored", patience, func() bool { return equal(storedSeqs(t, w.pool, runID), want) })
-	until(t, "the runner online again", patience, func() bool { return online(daemon) })
+	until(t, "the runner online again", patience, func() bool {
+		return online(daemon) && runnerState(t, w.pool, w.runnerID) == "online"
+	})
 	until(t, "the outbox empty", patience, func() bool { return pendingRuns(t, w.outbox()) == 0 })
 }

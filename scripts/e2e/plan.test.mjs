@@ -96,7 +96,7 @@ describe("choose", () => {
   });
 });
 
-describe("imageKey", () => {
+await describe("imageKey", () => {
   const parts = {
     base: "macos-runner-base",
     nvmrc: "26.13.0\n",
@@ -104,6 +104,8 @@ describe("imageKey", () => {
     lockfile: "lock",
     vendorManifest: "manifest",
     recipe: "1",
+    installTools: "install Node",
+    warmCaches: "prepare dependencies",
   };
 
   it("is stable, and ignores the .nvmrc's trailing newline", () => {
@@ -128,6 +130,14 @@ describe("imageKey", () => {
 describe("snapshotFiles", () => {
   it("keeps listed files once and drops tracked files deleted in the working tree", () => {
     assert.deepEqual(snapshotFiles("a\0b\0c\0b\0", "b\0"), ["a", "c"]);
+  });
+
+  it("leaves screenshot output for the guest to produce", () => {
+    const outputs = "apps/desktop/e2e/screenshots/";
+    const fixture = "docs/user-guide/images/home.jpg";
+    const test = "apps/desktop/e2e/shell.e2e.test.ts";
+    const listed = [fixture, outputs + "home.jpg", outputs + "nested/run.jpg", test, ""];
+    assert.deepEqual(snapshotFiles(listed.join("\0"), ""), [fixture, test]);
   });
 
   it("keeps names with spaces and newlines exactly", () => {

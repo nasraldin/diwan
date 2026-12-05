@@ -128,17 +128,20 @@ export class RunnerConnection {
     if (this.retry !== undefined) clearTimeout(this.retry);
     const socket = this.socket;
     this.setState("stopped");
-    if (socket === undefined || socket.readyState === WebSocket.CLOSED) return;
-    await new Promise<void>((resolve) => {
-      socket.once("close", () => {
-        resolve();
+    if (socket !== undefined && socket.readyState !== WebSocket.CLOSED) {
+      await new Promise<void>((resolve) => {
+        socket.once("close", () => {
+          resolve();
+        });
+        socket.close(1000, "runner stopping");
+        setTimeout(() => {
+          socket.terminate();
+          resolve();
+        }, 2_000).unref();
       });
-      socket.close(1000, "runner stopping");
-      setTimeout(() => {
-        socket.terminate();
-        resolve();
-      }, 2_000).unref();
-    });
+    }
+    // A queued acknowledgement can still remove an outbox after the socket closes.
+    await this.queue;
   }
 
   private setState(state: ConnectionState): void {

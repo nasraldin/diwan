@@ -14,6 +14,9 @@ import (
 // systemPaths: the program and the data under ~/Library/Application Support/<Name>, the agent in
 // ~/Library/LaunchAgents.
 func systemPaths() (Paths, error) {
+	if paths, ok := isolatedPaths(); ok {
+		return paths, nil
+	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return Paths{}, err
@@ -44,7 +47,7 @@ func (l *launchd) domain(ctx context.Context) string {
 	return "user/" + uid
 }
 
-func (l *launchd) target(ctx context.Context) string { return l.domain(ctx) + "/" + LaunchdLabel }
+func (l *launchd) target(ctx context.Context) string { return l.domain(ctx) + "/" + serviceLabel() }
 
 func (l *launchd) install(ctx context.Context, def Definition) error {
 	if err := os.MkdirAll(filepath.Dir(l.plist), 0o750); err != nil {

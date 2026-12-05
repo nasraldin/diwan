@@ -152,6 +152,22 @@ func TestNamesTheRepositoryFromTheMainClonesRecordsNotFromTheWorktree(t *testing
 	}
 }
 
+func TestSandboxAcceptsTheLinkSpellingGitWrites(t *testing.T) {
+	root := t.TempDir()
+	workdir := filepath.Join(root, "worktree")
+	common := filepath.Join(root, "main", ".git")
+	admin := filepath.Join(common, "worktrees", "test")
+	dotGit := filepath.Join(workdir, ".git")
+	write(t, dotGit, "gitdir: "+filepath.ToSlash(admin)+"\n")
+	write(t, filepath.Join(admin, "gitdir"), filepath.ToSlash(dotGit)+"\n")
+	write(t, filepath.Join(admin, "commondir"), "../..\n")
+	if err := checkSandbox(workdir, dotGit, common, admin); err != nil {
+		t.Fatal(err)
+	}
+	write(t, dotGit, "gitdir: "+filepath.ToSlash(common)+"\n")
+	wantUntrusted(t, checkSandbox(workdir, dotGit, common, admin), "points to another repository")
+}
+
 func TestRefusesAGitFileThatPointsAnywhereElse(t *testing.T) { // git.test.ts "HardenedGit (the worktree is untrusted input to Git)"
 	f := sandbox(t)
 	gittest.Git(t, f.root, "init", "--quiet", "evil")
@@ -592,5 +608,18 @@ func TestOwnerDefaultsAreReadAsValues(t *testing.T) {
 	got = ReadOwnerDefaults(t.Context(), gitHome)
 	if got.Name != "" || got.Email != "" || got.ExcludesFile != filepath.Join(root, "xdg", "git", "ignore") {
 		t.Fatalf("got %+v", got)
+	}
+}
+
+func TestApplyArchivePatchOutsideRepository(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "note")
+	write(t, path, "first\n")
+	const patch = "--- a/note\n+++ b/note\n@@ -1 +1 @@\n-first\n+second\n"
+	if err := ApplyArchivePatch(t.Context(), dir, patch); err != nil {
+		t.Fatal(err)
+	}
+	if got := read(t, path); got != "second\n" {
+		t.Fatalf("patched file = %q", got)
 	}
 }

@@ -2,6 +2,9 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
+	"io"
+	"os"
 	"strings"
 	"testing"
 )
@@ -24,6 +27,7 @@ func TestAnythingElsePrintsUsageAndFails(t *testing.T) {
 		{"runner"}, {"runner", "bogus"}, {"runner", "enroll"}, {"runner", "enroll", "--server", "http://127.0.0.1:1"},
 		{"runner", "enroll", "--server", "http://127.0.0.1:1", "--token", "x", "--key-store", "vault"},
 		{"runner", "start", "--log-level", "loud"}, {"runner", "start", "--max-concurrency", "-1"}, {"runner", "start", "extra"},
+		{"mcp", "--bogus"}, {"mcp", "extra"},
 	} {
 		var stdout, stderr bytes.Buffer
 		if code := run(args, &stdout, &stderr); code != 2 {
@@ -46,5 +50,57 @@ func TestServeWithoutAConfigurationFails(t *testing.T) {
 	}
 	if !strings.Contains(stderr.String(), "none.json") {
 		t.Errorf("stderr %q does not name the missing file", stderr.String())
+	}
+}
+
+func TestMCPWithNoInputExitsQuietly(t *testing.T) {
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	old := os.Stdin
+	os.Stdin = r
+	t.Cleanup(func() {
+		os.Stdin = old
+		_ = r.Close()
+	})
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"mcp", "--addr", "http://127.0.0.1:1"}, &stdout, &stderr); code != 0 {
+		t.Fatalf("exit code %d, want 0 (stderr %q)", code, stderr.String())
+	}
+	if stdout.Len() != 0 || stderr.Len() != 0 {
+		t.Fatalf("stdout %q stderr %q", stdout.String(), stderr.String())
+	}
+}
+
+func TestDesktopMachineAcceptsOnlyMachineServiceCommands(t *testing.T) {
+	for _, cmd := range []string{"install", configureDesktop, "start"} {
+		if !desktopMachineCommand([]string{cmd}) {
+			t.Errorf("desktop machine refused %s", cmd)
+		}
+	}
+	var output bytes.Buffer
+	for _, args := range [][]string{{"desktop-machine"}, {"desktop-machine", "version"}, {"desktop-machine", "runner", "start"}} {
+		if code := run(args, &output, &output); code != 2 {
+			t.Fatalf("unexpected result %d for %s", code, strings.Join(args, " "))
+		}
+	}
+}
+
+func TestConfigureDesktopReportsAnUnconfiguredInstallation(t *testing.T) {
+	t.Setenv("APPNODE_ROOT", t.TempDir())
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{configureDesktop, "--port", "4310", "--rp-id", "localhost", "--origin", "http://localhost:4310", "--origin", "https://localhost"}, &stdout, &stderr); code != 1 {
+		t.Fatalf("unexpected configure exit %d", code)
+	}
+	var health map[string]any
+	if err := json.Unmarshal(stdout.Bytes(), &health); err != nil || health == nil {
+		t.Fatal("missing structured health on configuration failure")
+	}
+	if code := run([]string{configureDesktop, "--origin", ""}, io.Discard, io.Discard); code != 2 {
+		t.Fatal("empty origin accepted")
 	}
 }

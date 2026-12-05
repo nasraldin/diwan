@@ -1,8 +1,8 @@
 import type { IpcMain, IpcMainInvokeEvent, WebContents } from "electron";
 import { describe, expect, it } from "vitest";
 
-import type { EmbeddedControlPlane } from "../control-plane/control-plane.js";
-import type { ControlPlaneStatus } from "../control-plane/status.js";
+import type { LocalNode } from "../node/local-node.js";
+import type { ControlPlaneStatus } from "../node/status.js";
 import { CONTROL_PLANE_CHANNELS, SESSION_CHANNELS, WINDOW_CHANNELS } from "./channels.js";
 import {
   pageGuard,
@@ -39,7 +39,7 @@ function setup() {
         listener = null;
       };
     },
-  } as unknown as EmbeddedControlPlane;
+  } as unknown as LocalNode;
   const sent: unknown[] = [];
   const contents = {
     isDestroyed: () => false,

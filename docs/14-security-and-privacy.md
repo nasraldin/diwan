@@ -16,8 +16,8 @@ Security maintainer, supported versions and how to report a vulnerability (GitHu
 | Channel tokens (APNs, Telegram, SMTP, WhatsApp) | Server secrets (SOPS / Docker secrets) | Not exposed to agents |
 | GitHub App private key, GitLab tokens | Server secrets (encrypted at rest) | Agents only get short-lived repo-scoped push credentials |
 | Owner TOTP secret | PostgreSQL, encrypted at rest with AES-256-GCM under the server secret key (§3); `OwnerRecord.totp.secretRef` points to it | Never sent to any client after enrolment; never logged |
-| Server secret key | Key file (`DIWAN_SECRET_KEY_FILE`) on a server; on the Mac, a file in the data folder encrypted by Electron `safeStorage`, whose key the macOS Keychain holds ([03 §2.7a](03-architecture.md)) | Never in the database or its backups; never logged; reaches the embedded API over its IPC channel only |
-| Embedded Postgres password | `control-plane/postgres.password` in the Mac data folder (0600, folder 0700) | Keeps other macOS users out; a process of the same user can read the data folder anyway |
+| Server secret key | Key file (`DIWAN_SECRET_KEY_FILE`) on a Compose server; on this Mac, the operating system's keychain (service `appnode`, account `api.secret`, [03 §2.7a](03-architecture.md)) | Never in the database or its backups; never logged |
+| Node database | The node's data folder (DIW-970); a test install is under `DIWAN_DATA_DIR/node` | Owner-only permissions on the folder; the desktop package does not contain the database programs |
 | Owner password, recovery codes, tokens, device keys | PostgreSQL, hashed only (argon2id for the password; HMAC-SHA256 keyed from the server secret key for recovery codes, §3; SHA-256 for random tokens and device keys) | Plain values are shown once and never stored |
 | Approvals & audit | PostgreSQL | Append-only events; nightly backups |
 
@@ -119,7 +119,7 @@ The packaged app ([03 §2.7b](03-architecture.md)) signs every Mach-O in it (Ele
   4. Give a server the same RP ID (`DIWAN_RP_ID`, `DIWAN_RP_ORIGINS=https://app.<rpId>,https://<rpId>`), so a passkey made on this Mac also signs in there.
   Proof on a real Mac: first run B1b "Set up Touch ID" shows the macOS Touch ID sheet, and Sign in → "Sign in with Touch ID" signs in after a fingerprint. What the tests prove without it:
   - `first-run.e2e.test.ts` uses Playwright's virtual authenticator, which replaces `navigator.credentials` in JavaScript (origin = the page's origin, no Chromium checks). It proves the page's WebAuthn JSON conversion, the bridge and the challenge kept in the main process, and the server's real verification (SimpleWebAuthn, RP ID and origin) — not Chromium's own checks, `app.configureWebAuthn` or `select-webauthn-account`.
-  - `webauthn-origin.e2e.test.ts` runs Chromium's real WebAuthn on the page with no authenticator: the RP ID `diwan.localhost` is accepted from `https://app.diwan.localhost`, while `localhost`, `example.com` and another subdomain are refused with `SecurityError`.
+  - `webauthn-origin.e2e.test.ts` runs Chromium's real WebAuthn on the page with no authenticator: the RP ID `diwan.localhost` is accepted from `https://app.diwan.localhost`, while `localhost`, an unrelated test domain with a deterministic lookup failure, and another subdomain are refused with `SecurityError`.
   - That Chromium refuses a custom-scheme origin (`diwan://`) and the RP ID `localhost` from `https://app.localhost` was a manual spike (DIW-111 HANDOFF), not a test.
 - **Recovery codes on the clipboard** (first run B1c *Copy*) are cleared after two minutes if the clipboard still holds them (`src/main/clipboard.ts`); the saved file is written 0600.
 

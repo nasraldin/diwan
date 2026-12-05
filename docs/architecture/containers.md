@@ -48,12 +48,12 @@ flowchart LR
 
 | Container | State | What it does today | What is missing |
 |---|---|---|---|
-| Desktop app | Built | First run, sign-in, Home's running runs, the Run view with pause, resume, retry and stop, the Usage view for today by account (DIW-114); starts the embedded control plane | Workspace overview (DIW-112), the rest of Usage (DIW-507), board and projects (Phase 2) |
+| Desktop app | Built | First run, sign-in, Home's running runs, the Run view with pause, resume, retry and stop, the Usage view for today by account (DIW-114); installs or finds the node on this Mac and leaves it running on quit (DIW-975) | Workspace overview (DIW-112), the rest of Usage (DIW-507), board and projects (Phase 2) |
 | API server | Built | Owner auth, devices and sessions, runner enrollment and channel (`RunnerHub`), runs and their events, usage per run and account (`GET /v1/usage`), workspaces, the event stream | Projects, work items, approvals, notifications, Assistant |
 | PostgreSQL | Built | All server state, and the event log every client reads ([data](data.md)) | Platform entities (P04 and later) |
-| Temporal | Partial | The desktop starts `temporal server start-dev`, which keeps its history in a SQLite file in the data folder (`apps/desktop/src/control-plane/temporal.ts`); Compose runs the Temporal service on its own PostgreSQL databases ([deployment](deployment.md)) | No workflow runs on it; run handling is server code (DIW-210) |
+| Temporal | Partial | Compose runs the Temporal service on its own PostgreSQL databases ([deployment](deployment.md)). The desktop no longer starts a Temporal dev server (DIW-975); the Go node's in-process Temporal is DIW-968 | No workflow runs on it; run handling is server code (DIW-210) |
 | Runner daemon | Built | Enrolls, connects, scans tools, runs agents in hardened Git worktrees, keeps a durable outbox | Skill compilation and command/path enforcement through agent hooks (DIW-402) |
 | Policy engine | Built, unused | `decide()` is a pure, tested function | No app imports `@diwan/policy`, so no run, push or merge is policy-gated yet (P03, DIW-402/403) |
 | iOS, web, CLI | Planned / scaffold | `apps/cli` and `packages/codehosts` are placeholder packages | Phases 3 and 5 |
 
-The desktop app runs the API server as a child Node process over IPC (`@diwan/server/embedded`), not inside Electron, because Electron's runtime has no argon2 ([03 §2.7a](../03-architecture.md#27a-embedded-control-plane-appsdesktopsrccontrol-plane-diw-107)). The runner runs as its own process on each machine; the desktop uses only its transport rules.
+The desktop app talks to the Go node on this Mac over the local socket ([03 §2.7a](../03-architecture.md#27a-embedded-control-plane-appsdesktopsrccontrol-plane-diw-107)). The runner runs as its own process on each machine; the desktop e2e still enrols the TypeScript runner against the node's loopback port. `serve` does not start that runner daemon.

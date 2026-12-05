@@ -46,6 +46,7 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Run | Run | التشغيل | `run` | One attempt by one agent on one task |
 | Runner | Runner | المشغّل | `runner` | Daemon on a machine that executes runs |
 | Adapter | Adapter | المحوّل | `adapter` | Runner plugin that drives one agent CLI/SDK |
+| MCP server | MCP server | خادم أدوات الوكيل | `mcpServer` | The node offering each API method as a tool an agent can call |
 | Handoff | Handoff | التسليم | `handoff` | Passing a task between agents via `HANDOFF.md` + checkpoint |
 | Checkpoint | Checkpoint | نقطة حفظ | `checkpoint` | Commit + handoff note left by a run |
 | Fallback chain | Fallback | البديل | `fallbackChain` | Ordered providers to try when one is unavailable |

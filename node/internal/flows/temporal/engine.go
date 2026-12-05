@@ -37,6 +37,9 @@ const (
 type Options struct {
 	PostgreSQL PostgreSQL
 	Ports      Ports
+	// ReleasePorts drops the FreePorts reservation immediately before the server binds.
+	// Required when Ports came from FreePorts: schema prep otherwise leaves a race (DIW-975).
+	ReleasePorts func()
 	// StepTimeout bounds one attempt of a step; 1 minute when zero.
 	StepTimeout time.Duration
 }
@@ -64,7 +67,7 @@ func Open(ctx context.Context, o Options, reg flows.Registry) (*Engine, error) {
 	if err != nil {
 		return nil, err
 	}
-	server, err := startServer(o.PostgreSQL, o.Ports, k)
+	server, err := startServer(o.PostgreSQL, o.Ports, o.ReleasePorts, k)
 	if err != nil {
 		return nil, err
 	}

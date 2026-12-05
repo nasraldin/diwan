@@ -118,6 +118,18 @@ func TestARunSpecThatDoesNotFitIsRefused(t *testing.T) {
 	}
 }
 
+func TestARunSpecOnAWindowsDriveIsAccepted(t *testing.T) {
+	for _, folder := range []string{`C:\work\repo`, `d:/work/repo`} {
+		t.Run(folder, func(t *testing.T) {
+			spec := with(validSpec(), "folder", folder)
+			data := message(t, map[string]any{"kind": "run.start", "commandId": uuid.NewString(), "spec": spec})
+			if _, err := parseServerMessage(data); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
 func TestARunSpecOnALocalFolderAndWithSecretsIsAccepted(t *testing.T) {
 	spec := with(with(validSpec(), "folder", "/Users/me/repo"), "secrets", []any{map[string]any{"env": "ANTHROPIC_API_KEY", "ref": "claude:acct-1"}})
 	spec["newBranch"] = true

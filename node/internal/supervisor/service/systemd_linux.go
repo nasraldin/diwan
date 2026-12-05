@@ -14,6 +14,9 @@ import (
 // systemPaths: the program and the data under $XDG_DATA_HOME/<Name> (~/.local/share), the unit
 // under $XDG_CONFIG_HOME/systemd/user (~/.config).
 func systemPaths() (Paths, error) {
+	if paths, ok := isolatedPaths(); ok {
+		return paths, nil
+	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return Paths{}, err
@@ -30,7 +33,7 @@ func systemPaths() (Paths, error) {
 	return Paths{
 		Program:    filepath.Join(base, "program"),
 		Data:       filepath.Join(base, "data"),
-		Definition: filepath.Join(config, "systemd", "user", Name+".service"),
+		Definition: filepath.Join(config, "systemd", "user", unitName()+".service"),
 	}, nil
 }
 
@@ -41,6 +44,10 @@ func newManager(p Paths) manager { return &systemd{unit: p.Definition} }
 // stops its services itself), and a crash of the node leaves PostgreSQL running for the restarted
 // node to adopt, as ADR-0023 point 3 requires; systemd would otherwise kill the whole group.
 type systemd struct{ unit string }
+
+// Runtime operations take a unit name. Only enable accepts the absolute path needed to
+// register an isolated definition outside the user manager's normal search path.
+func (s *systemd) name() string { return filepath.Base(s.unit) }
 
 func (s *systemd) systemctl(ctx context.Context, args ...string) (string, error) {
 	return run(ctx, "systemctl", append([]string{"--user"}, args...)...)
@@ -56,7 +63,9 @@ func (s *systemd) install(ctx context.Context, def Definition) error {
 	if _, err := s.systemctl(ctx, "daemon-reload"); err != nil {
 		return err
 	}
-	if _, err := s.systemctl(ctx, "enable", "--now", Name+".service"); err != nil {
+	// `--now` starts before Install.prepare; migrateDuringBringUp tolerates a stop during that
+	// window. enable-without-start left isolated units failing start on Linux CI (DIW-975).
+	if _, err := s.systemctl(ctx, "enable", "--now", s.unit); err != nil {
 		return err
 	}
 	return enableLinger(ctx)
@@ -83,7 +92,7 @@ func (s *systemd) uninstall(ctx context.Context) error {
 	if !exists(s.unit) {
 		return errNotInstalled
 	}
-	_, _ = s.systemctl(ctx, "disable", "--now", Name+".service")
+	_, _ = s.systemctl(ctx, "disable", "--now", s.name())
 	if err := os.Remove(s.unit); err != nil {
 		return err
 	}
@@ -97,8 +106,8 @@ func (s *systemd) start(ctx context.Context) error {
 	}
 	// A unit that kept failing (a build that does not start, restarted until systemd's start
 	// limit) is refused by `start` until its failure is cleared: clear it, as a rollback needs.
-	_, _ = s.systemctl(ctx, "reset-failed", Name+".service")
-	_, err := s.systemctl(ctx, "start", Name+".service")
+	_, _ = s.systemctl(ctx, "reset-failed", s.name())
+	_, err := s.systemctl(ctx, "start", s.name())
 	return err
 }
 
@@ -106,7 +115,7 @@ func (s *systemd) stop(ctx context.Context) error {
 	if !exists(s.unit) {
 		return errNotInstalled
 	}
-	_, err := s.systemctl(ctx, "stop", Name+".service")
+	_, err := s.systemctl(ctx, "stop", s.name())
 	return err
 }
 
@@ -114,7 +123,7 @@ func (s *systemd) state(ctx context.Context) (State, error) {
 	if !exists(s.unit) {
 		return StateNotInstalled, nil
 	}
-	out, err := s.systemctl(ctx, "show", "--property=ActiveState", "--value", Name+".service")
+	out, err := s.systemctl(ctx, "show", "--property=ActiveState", "--value", s.name())
 	if err != nil {
 		return StateStopped, err
 	}

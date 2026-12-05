@@ -189,6 +189,22 @@ describe("usage capture and the Usage view (DIW-114)", () => {
     });
   });
 
+  it("replays seven days of runner usage into the run while the Usage response counts only today", async () => {
+    const { start, send, usage, getRun } = await setup("2026-11-26T10:00:00Z");
+    const run = await start("claude", "Seven-day usage fixture");
+    const week = Array.from({ length: 7 }, (_, day) => {
+      const at = new Date(Date.UTC(2026, 10, 20 + day, 9)).toISOString();
+      return event(run.id, day, at, "usage", tokens(100 * (day + 1), 10, 0, 0.25, true));
+    });
+    await send(run.id, week);
+
+    const [today, recorded] = await Promise.all([usage(), getRun(run.id)]);
+    expect(today.from).toBe("2026-11-25T20:00:00.000Z");
+    expect(today.runCount).toBe(1);
+    expect(today.totals).toMatchObject({ inputTokens: 700, outputTokens: 10, exactCostUsd: 0.25 });
+    expect(recorded.usage).toMatchObject({ inputTokens: 2_800, outputTokens: 70, costUsd: 1.75 });
+  });
+
   it("rolls over at the owner's midnight", async () => {
     // 23:55 in Dubai.
     const { clock, start, send, usage } = await setup("2026-11-10T19:55:00Z");

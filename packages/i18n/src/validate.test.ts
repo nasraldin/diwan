@@ -796,9 +796,7 @@ describe("warnings (never block)", () => {
       expect(check("fr", "validation.issue.custom", "Vérifiez « cette valeur ».").warnings).toEqual(
         [],
       );
-      expect(check("ar", "validation.issue.custom", `تحقّق من ${LRI}x.${PDI}`).warnings).toEqual(
-        [],
-      );
+      expect(check("ar", "validation.issue.custom", `تحقّق من ${LRI}x.${PDI}`).warnings).toEqual([]);
     });
   });
 });

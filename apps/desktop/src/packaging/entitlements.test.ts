@@ -9,11 +9,7 @@ const files = {
   helper: `${app}/Contents/Frameworks/Diwan Helper (Renderer).app`,
   framework: `${app}/Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework`,
   crashpad: `${app}/Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler`,
-  node: `${resources}/vendor/node/26.13.0/darwin-arm64/node`,
-  temporal: `${resources}/vendor/temporal/1.10.0/darwin-arm64/temporal`,
-  postgres: `${resources}/app.asar.unpacked/node_modules/@embedded-postgres/darwin-arm64/native/bin/postgres`,
-  initdb: `${resources}/app.asar.unpacked/node_modules/@embedded-postgres/darwin-arm64/native/bin/initdb`,
-  libpq: `${resources}/app.asar.unpacked/node_modules/@embedded-postgres/darwin-arm64/native/lib/libpq.5.dylib`,
+  node: `${resources}/appnode`,
 };
 
 describe("entitlementsFor", () => {
@@ -22,31 +18,20 @@ describe("entitlementsFor", () => {
     expect(chosen.filter((each) => each.endsWith(".adhoc"))).toEqual([]);
   });
 
-  it("gives JIT only to what runs V8: the app, its helpers and the vendored Node.js", () => {
+  it("gives JIT only to what runs V8: the app and its helpers", () => {
     const of = (file: string) => entitlementsFor(file, { adHoc: false });
-    expect([of(files.app), of(files.helper), of(files.node)]).toEqual(["jit", "jit", "jit"]);
-    for (const file of [
-      files.framework,
-      files.crashpad,
-      files.temporal,
-      files.postgres,
-      files.libpq,
-    ]) {
-      expect(of(file)).toBe("none");
-    }
+    expect([of(files.app), of(files.helper)]).toEqual(["jit", "jit"]);
+    expect(of(files.node)).toBe("none");
+    expect(of(files.framework)).toBe("none");
+    expect(of(files.crashpad)).toBe("none");
   });
 
-  it("an ad-hoc build lifts library validation only where libraries signed alongside load", () => {
+  it("an ad-hoc build lifts library validation only for the app and its helpers", () => {
     const of = (file: string) => entitlementsFor(file, { adHoc: true });
     expect(of(files.app)).toBe("jit.adhoc");
     expect(of(files.helper)).toBe("jit.adhoc");
-    expect(of(files.postgres)).toBe("library-validation.adhoc");
-    expect(of(files.initdb)).toBe("library-validation.adhoc");
-    // Static or system-only programs keep library validation even ad-hoc.
-    expect(of(files.node)).toBe("jit");
-    expect(of(files.temporal)).toBe("none");
+    expect(of(files.node)).toBe("none");
     expect(of(files.crashpad)).toBe("none");
-    expect(of(files.libpq)).toBe("none");
   });
 });
 
@@ -68,11 +53,11 @@ describe("withEntitlementsPerFile", () => {
     expect(seen[0]?.["app"]).toBe(app);
     expect(perFile?.(files.node)).toEqual({
       hardenedRuntime: true,
-      entitlements: "/plists/jit.plist",
-    });
-    expect(perFile?.(files.temporal)).toEqual({
-      hardenedRuntime: true,
       entitlements: "/plists/none.plist",
+    });
+    expect(perFile?.(files.app)).toEqual({
+      hardenedRuntime: true,
+      entitlements: "/plists/jit.plist",
     });
   });
 });

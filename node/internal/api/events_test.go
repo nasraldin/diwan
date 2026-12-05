@@ -62,6 +62,7 @@ func newEventNodeOn(t *testing.T, pool *pgxpool.Pool, clock *testClock) *eventNo
 		t.Fatal("the notifier did not listen")
 	}
 	e.node = newNodeOn(t, pool, clock, testFactors(t), func(o *Options) {
+		o.Guard.AllowedOrigins = []string{testOrigin}
 		svc := o.Services.Auth.Auth
 		svc.Sessions.Streams = e.streams
 		svc.Events = AuthEvents{Log: e.log}

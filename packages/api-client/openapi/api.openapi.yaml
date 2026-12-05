@@ -5648,7 +5648,7 @@ components:
             - "null"
           title: reset_at
           pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$
-          description: Unset when the provider gave no time.
+          description: Unset when the provider gave no time; Zod writes null (packages/contracts UsageAccount).
       title: LastLimit
       additionalProperties: false
       description: The account's latest limit in the period.
@@ -5683,11 +5683,11 @@ components:
           description: Limits this account has reached, ever.
         lastLimit:
           title: last_limit
-          description: Unset when none in the period.
+          description: Unset when none in the period; Zod writes null (packages/contracts UsageAccount).
           $ref: '#/components/schemas/app.usage.v1.LastLimit'
         remaining:
           title: remaining
-          description: Subscriptions only, from a learned limit; unset when none is learned yet.
+          description: Subscriptions only, from a learned limit; unset when none is learned yet; Zod writes null.
           $ref: '#/components/schemas/app.usage.v1.UsageRemaining'
       title: UsageAccount
       additionalProperties: false

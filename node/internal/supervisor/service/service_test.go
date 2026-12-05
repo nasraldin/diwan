@@ -170,7 +170,7 @@ func TestTheAPIListensOnLoopbackOnly(t *testing.T) {
 	dir := t.TempDir()
 	for _, listen := range []string{"0.0.0.0:4000", "[::]:4000", "192.168.1.2:4000", "localhost:4000", ":4000"} {
 		path := filepath.Join(dir, "node.json")
-		if err := os.WriteFile(path, []byte(`{"data":"/d","local":"/d/appnode.sock","listen":"`+listen+`"}`), 0o600); err != nil {
+		if err := writeConfig(path, Config{Data: dir, Local: local.Default(dir).String(), Listen: listen}); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := ReadConfig(path); err == nil {
@@ -178,14 +178,14 @@ func TestTheAPIListensOnLoopbackOnly(t *testing.T) {
 		}
 	}
 	path := filepath.Join(dir, "node.json")
-	if err := os.WriteFile(path, []byte(`{"data":"/d","local":"/d/appnode.sock","listen":"127.0.0.1:4000"}`), 0o600); err != nil {
+	if err := writeConfig(path, Config{Data: dir, Local: local.Default(dir).String(), Listen: "127.0.0.1:4000"}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := ReadConfig(path); err != nil {
 		t.Fatal(err)
 	}
 	// Local only (no TCP) is the default after DIW-973.
-	if err := os.WriteFile(path, []byte(`{"data":"/d","local":"/d/appnode.sock"}`), 0o600); err != nil {
+	if err := writeConfig(path, Config{Data: dir, Local: local.Default(dir).String(), Listen: ""}); err != nil {
 		t.Fatal(err)
 	}
 	cfg, err := ReadConfig(path)
