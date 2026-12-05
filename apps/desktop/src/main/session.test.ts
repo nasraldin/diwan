@@ -52,6 +52,20 @@ async function setup() {
 }
 
 describe("OwnerSession places", () => {
+  it("keeps sign-in on the selected local socket until switching to a remote server", async () => {
+    const { session, sent, dataDir } = await setup();
+    session.setLocalSocket(join(dataDir, "offline.sock"));
+    await session.setServer(A.url, "this_mac");
+    const offline = await session.signInWithPassword("test password");
+    expect(offline.ok).toBe(false);
+    expect(sent).toHaveLength(0);
+
+    session.setLocalSocket(null);
+    await session.setServer(B.url, B.place);
+    await session.signInWithPassword("test password");
+    expect(sent.map(({ url }) => new URL(url).origin)).toEqual([B.url]);
+  });
+
   it("never sends place A's tokens or device key to place B, even through no place (A → none → B)", async () => {
     const { session, sent } = await setup();
     await session.setServer(A.url, A.place);

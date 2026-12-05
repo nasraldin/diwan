@@ -223,3 +223,7 @@ A regression reproduced the desktop reporting the local owner after a remote ser
 The local WebSocket uses its one lifetime-bound socket and masks each client frame. The regression sends a valid extended-length message in separate stream writes, then a close without a status. It verifies exactly one complete message and the expected close event. All seven local transport tests, desktop lint and typecheck passed.
 
 Both consecutive full platform CI runs on cd8c1cf passed on all platforms, including fresh package launches and Windows checkpoint resume. The integrated head now includes the desktop owner-status and event-stream fixes.
+
+## Integration with main on 5 December
+
+Reconciled the warm-runner and release changes with main at `c378700`, including the merged desktop cutover, Windows listener fixes and dependency updates. The schema verification lane now installs the API client's pinned protoc-gen-es before comparing generated clients. All 65 release and VM tooling tests passed locally. The prior packaged rehearsals are linked on PR #136. The post-reboot runner and cache evidence remains open. No release was dispatched.

@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 
 // sign-in.tsx reaches the preload bridge when it loads; the reducer under test never calls it.
 vi.stubGlobal("window", { diwan: {} });
-const { escapeMode, initialSignInState, signInReducer } = await import("./sign-in.js");
+const { render } = await import("./first-run/test-render.js");
+const { SignIn, escapeMode, initialSignInState, signInReducer } = await import("./sign-in.js");
 type State = ReturnType<typeof initialSignInState>;
 
 const NOW = 1_000_000;
@@ -10,6 +11,17 @@ const withTouchId = (touchId: boolean): State =>
   signInReducer(initialSignInState(null), { type: "available", touchId });
 
 describe("S12 Sign in state", () => {
+  it.each(["en", "ar"] as const)(
+    "shows the password immediately when no passkey is bound in %s",
+    (locale) => {
+      const props = { reason: null, ownerName: null, host: null };
+      expect(render(SignIn, { ...props, passkeyHere: false }, locale)).toContain('type="password"');
+      expect(render(SignIn, { ...props, passkeyHere: true }, locale)).not.toContain(
+        'type="password"',
+      );
+    },
+  );
+
   it("starts on Touch ID when this Mac has it, and on the password when it does not", () => {
     expect(initialSignInState(null)).toMatchObject({ touchId: null, notice: null, lock: null });
     expect(withTouchId(true).mode).toBe("touchId");

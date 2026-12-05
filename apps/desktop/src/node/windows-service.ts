@@ -4,8 +4,14 @@ import { join } from "node:path";
 
 const manageService = String.raw`
 $ErrorActionPreference = 'Stop'
-$helper = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'Diwan\resources\appnode.exe'
-if (!(Test-Path -LiteralPath $helper -PathType Leaf)) { throw 'The machine-wide desktop installation is required.' }
+$helper = $null
+foreach ($folder in 'ProgramFiles', 'ProgramFilesX86') {
+  $root = [Environment]::GetFolderPath($folder)
+  if (!$root) { continue }
+  $candidate = Join-Path $root 'Diwan\resources\appnode.exe'
+  if ($candidate -ieq $env:APPNODE_DESKTOP_BINARY) { $helper = $candidate; break }
+}
+if (!$helper -or !(Test-Path -LiteralPath $helper -PathType Leaf)) { throw 'The machine-wide desktop installation is required.' }
 $arguments = ConvertFrom-Json -InputObject $env:APPNODE_DESKTOP_ARGUMENTS
 if ($arguments[0] -eq 'install') {
   $arguments += '--desktop-user-sid'
@@ -15,7 +21,10 @@ $process = Start-Process -FilePath $helper -WorkingDirectory (Split-Path $helper
 exit $process.ExitCode
 `;
 
-export function windowsServiceCommand(args: string[]): {
+export function windowsServiceCommand(
+  args: string[],
+  binary: string,
+): {
   binary: string;
   args: string[];
   env: NodeJS.ProcessEnv;
@@ -35,6 +44,6 @@ export function windowsServiceCommand(args: string[]): {
       "-EncodedCommand",
       Buffer.from(manageService, "utf16le").toString("base64"),
     ],
-    env: { APPNODE_DESKTOP_ARGUMENTS: JSON.stringify(args) },
+    env: { APPNODE_DESKTOP_ARGUMENTS: JSON.stringify(args), APPNODE_DESKTOP_BINARY: binary },
   };
 }

@@ -164,7 +164,7 @@ Start with the vision, then read in order. Every screen and every line of code s
 | — | [App shells](docs/platform/app-shells.md) | Proposed: every screen is one shell plus its content; the product name and the assistant's name each live in one place |
 | — | [Shell panels](docs/platform/shell-panels.md) | Proposed: the notifications panel and the side workspace (browser, terminal, changes and more beside the page) |
 | — | [Project navigation](docs/platform/project-navigation.md) | Proposed: the sidebar becomes a project's navigation, with DevOps, Security, Quality and SEO as project sections |
-| — | [Node service](docs/platform/node-service.md) | Accepted target, not built: the system as one headless program with server, runner and command-line roles |
+| — | [Node service](docs/platform/node-service.md) | Go service, runner and command line. Compose uses the Go API; the desktop connects to the local node (DIW-975) |
 | — | [Modules](docs/platform/modules.md) | Proposed: extending the platform with tools, providers and services through one manifest |
 | — | [System: Processes](docs/platform/system-processes.md), [Resources](docs/platform/system-resources.md), [Licences](docs/platform/system-licences.md) | Proposed: see, size and license everything the platform runs |
 | — | [Project tools](docs/platform/project-tools.md) | Proposed: Database, Design, DevOps, Security and SEO as tool modules after release 1 |

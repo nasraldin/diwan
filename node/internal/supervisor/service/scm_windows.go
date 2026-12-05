@@ -83,7 +83,15 @@ func (scm) install(_ context.Context, def Definition) error {
 		return fmt.Errorf("service: create: %w", err)
 	}
 	defer func() { _ = s.Close() }()
-	return s.SetRecoveryActions(recoveryActions(), recoveryResetPeriod)
+	// Execute reports startup failures to SCM before exiting. By default Windows only
+	// restarts a service that exits without reporting its stopped status.
+	if err := s.SetRecoveryActionsOnNonCrashFailures(true); err != nil {
+		return errors.Join(err, s.Delete())
+	}
+	if err := s.SetRecoveryActions(recoveryActions(), recoveryResetPeriod); err != nil {
+		return errors.Join(err, s.Delete())
+	}
+	return nil
 }
 
 func (c scm) uninstall(ctx context.Context) error {
@@ -119,6 +127,8 @@ func recoveryActions() []mgr.RecoveryAction {
 		{Type: mgr.ServiceRestart, Delay: 5 * time.Second},
 		{Type: mgr.ServiceRestart, Delay: 5 * time.Second},
 		{Type: mgr.ServiceRestart, Delay: 5 * time.Second},
+		// SCM repeats its last action on subsequent failures.
+		{Type: mgr.NoAction},
 	}
 }
 
@@ -130,6 +140,12 @@ const recoveryResetPeriod = uint32(24 * 60 * 60)
 func (c scm) pauseRecovery(context.Context) (func(), error) {
 	m, s, err := c.open(windows.SERVICE_CHANGE_CONFIG | windows.SERVICE_START)
 	if err != nil {
+		return func() {}, err
+	}
+	// Bring installations created by older versions onto the same recovery policy.
+	if err := s.SetRecoveryActionsOnNonCrashFailures(true); err != nil {
+		_ = s.Close()
+		_ = m.Disconnect()
 		return func() {}, err
 	}
 	if err := s.ResetRecoveryActions(); err != nil {

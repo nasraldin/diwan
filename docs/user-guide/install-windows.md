@@ -19,4 +19,4 @@ Continue with [First run](first-run.md).
 
 ## Where your data lives
 
-Desktop preferences live under `%APPDATA%`. If you choose to run on this PC, approve the prompt to install the node service. It stores its data under `%ProgramData%\appnode\data`. Your runner uses your Windows account and the home folder you select. For removal options, see [Update and uninstall](update-and-uninstall.md).
+Desktop preferences live under `%APPDATA%`. If you choose to run on this PC, Windows prompts you again to install the node service. From a standard account, enter administrator credentials at this prompt. The desktop and runner continue to use your standard account. It stores its data under `%ProgramData%\appnode\data`. Your runner uses your Windows account and the home folder you select. For removal options, see [Update and uninstall](update-and-uninstall.md).

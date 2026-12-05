@@ -6,11 +6,11 @@
 
 **Spec:** [node service](../../platform/node-service.md) (FR-113). Decisions: [ADR-0023](../../adr/0023-headless-node.md), [ADR-0024](../../adr/0024-go-for-the-node.md), [ADR-0025](../../adr/0025-schema-first-api.md), [ADR-0026](../../adr/0026-replaceable-engines.md), [ADR-0031](../../adr/0031-release-1-scope.md). Diagram: [node architecture](../../architecture/node-architecture.md).
 
-**Plan status:** proposed on 21 November 2026 from the owner's decisions of 20–21 November; the records it rests on were accepted on 22 November 2026 (DIW-948, done). No implementation task is approved yet and nothing is built. DIW-948 was the decision and went first; DIW-949–951 are spikes whose results fix three open choices before the port starts.
+**Plan status:** proposed on 21 November 2026 from the owner's decisions of 20–21 November; the records it rests on were accepted on 22 November 2026 (DIW-948, done). The spikes and the Go port through the desktop cutover have landed. The [migration task rows](../../15-roadmap-and-tasks.md#headless-node-go-core-and-one-api-21-november-2026) record the evidence and remaining gaps by task.
 
 **Architecture:** one Go module produces one binary with three roles. The contract lives in `proto/` and generates every client. PostgreSQL stays the only operational database; Temporal and Neo4j sit behind interfaces. The desktop app becomes a client of the node on its own machine.
 
-## What exists today
+## Baseline before the port
 
 Counted on `main` (d238031), source lines without tests.
 
@@ -513,7 +513,7 @@ Evidence: `TestContractRoutesMatchTheDesktopClient`, `TestALoopbackOnlyServerDoe
 
 **Acceptance cases:** first run on one machine installs or finds the node and completes as today; quitting the app leaves a run in progress and the API answering; the package no longer contains PostgreSQL, Temporal or Node.js; the desktop e2e passes on the three systems.
 
-**Evidence on this branch:** A disposable macOS guest adopted an existing socket-only installation, returned authenticated passkey options, enrolled the Go runner and ran an agent CLI fixture in a real Git worktree. After the desktop client disconnected, the API reported the same run running and accepted its stop. The packaged macOS app passed inspection and signature verification, launched in the guest, and installed a healthy node. A second run stayed active after the packaged Electron process exited and the API accepted its stop. Native desktop acceptance on all three platforms remains outstanding. See PR #131 for the build and run evidence.
+**Evidence on this branch:** A disposable macOS guest adopted an existing socket-only installation, returned authenticated passkey options, enrolled the Go runner and ran an agent CLI fixture in a real Git worktree. After the desktop client disconnected, the API reported the same run running and accepted its stop. The packaged macOS app passed inspection and signature verification, launched in the guest, and installed a healthy node. A second run stayed active after the packaged Electron process exited and the API accepted its stop. In a Windows 11 ARM64 guest, a standard user completed the packaged installer and service-helper credential prompts. The local node answered after Electron exited and the app resumed owner setup on relaunch. [Packaged Windows verification](https://github.com/nasraldin/diwan/pull/131#issuecomment-7424896394). The PR’s native desktop E2E jobs run first-run, post-quit and origin checks on macOS, Linux and Windows.
 
 ## DIW-976: The desktop main process uses the generated client
 

@@ -24,11 +24,12 @@ const SERVER = "http://127.0.0.1:4100";
 function stream(options: {
   cursor?: StreamCursor;
   probeStatus?: number;
+  probe?: typeof fetch;
   accessToken?: () => Promise<string | null>;
   malformed?: string[];
   connected?: boolean[];
   /** The transport rule's verdict; allowed unless a test says otherwise. */
-  allowed?: () => boolean;
+  allowed?: () => boolean | Promise<boolean>;
 }) {
   const probes: string[] = [];
   const events = new EventStream({
@@ -42,10 +43,12 @@ function stream(options: {
     onConnected: (value) => options.connected?.push(value),
     onMalformed: (detail) => options.malformed?.push(detail),
     webSocket: FakeSocket as unknown as typeof WebSocket,
-    fetch: ((url: URL) => {
-      probes.push(url.toString());
-      return Promise.resolve(new Response(null, { status: options.probeStatus ?? 200 }));
-    }) as unknown as typeof fetch,
+    fetch:
+      options.probe ??
+      (((url: URL) => {
+        probes.push(url.toString());
+        return Promise.resolve(new Response(null, { status: options.probeStatus ?? 200 }));
+      }) as unknown as typeof fetch),
     ...(options.cursor === undefined ? {} : { cursor: options.cursor }),
   });
   return { events, probes };
@@ -151,6 +154,30 @@ describe("EventStream (DIW-113 R8)", () => {
     }
   });
 
+  it("discards a transport decision that arrives after switching servers", async () => {
+    const pending = Promise.withResolvers<boolean>();
+    let checks = 0;
+    const { events, probes } = stream({
+      allowed: () => (++checks === 1 ? pending.promise : true),
+      cursor: { load: () => Promise.resolve(12), save: () => Promise.resolve() },
+    });
+    events.setServer(SERVER);
+    events.start();
+    try {
+      await expect.poll(() => checks).toBe(1);
+      const remote = "https://example.org";
+      events.setServer(remote);
+      const active = await connected();
+      pending.resolve(true);
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      expect(probes).toEqual([`${remote}/v1/events?after=12&limit=1`]);
+      expect(active.url.origin).toBe("wss://example.org");
+      expect(FakeSocket.last).toBe(active);
+    } finally {
+      events.stop();
+    }
+  });
+
   it("retries a failed cursor probe before joining the stream", async () => {
     let available = false;
     const { events, probes } = stream({
@@ -195,6 +222,37 @@ describe("EventStream (DIW-113 R8)", () => {
       await new Promise<void>((resolve) => setImmediate(resolve));
       expect(probes).toEqual([`${SERVER}/v1/events?after=17&limit=1`]);
       expect(FakeSocket.last).toBe(active);
+    } finally {
+      events.stop();
+    }
+  });
+
+  it("aborts the old cursor probe and ignores a late HTTP response", async () => {
+    const started = Promise.withResolvers<AbortSignal>();
+    const response = Promise.withResolvers<Response>();
+    const remote = "https://example.org";
+    const { events } = stream({
+      cursor: {
+        load: (server) => Promise.resolve(server === remote ? 0 : 41),
+        save: () => Promise.resolve(),
+      },
+      probe: (_input, init) => {
+        if (!init?.signal) throw new Error("missing cursor probe signal");
+        started.resolve(init.signal);
+        return response.promise;
+      },
+    });
+    events.setServer(SERVER);
+    events.start();
+    try {
+      const signal = await started.promise;
+      events.setServer(remote);
+      const active = await connected();
+      expect(signal.aborted).toBe(true);
+      response.resolve(new Response(null));
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      expect(FakeSocket.last).toBe(active);
+      expect(active.url.searchParams.get("after")).toBe("0");
     } finally {
       events.stop();
     }

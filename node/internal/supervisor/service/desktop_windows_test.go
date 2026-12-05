@@ -5,9 +5,12 @@ package service
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
+	"time"
 
 	"golang.org/x/sys/windows"
+	"golang.org/x/sys/windows/svc/mgr"
 )
 
 func TestWindowsDesktopPathsAndMissingService(t *testing.T) {
@@ -99,5 +102,57 @@ func TestWindowsDesktopReinstallKeepsPipeAndRelyingParty(t *testing.T) {
 	}
 	if _, err := in.config(InstallOptions{DesktopUserSID: "invalid"}); err == nil {
 		t.Fatal("accepted an invalid desktop identity during reinstall")
+	}
+}
+
+func TestWindowsInstalledServiceRecoversFromReportedFailures(t *testing.T) {
+	if !windows.GetCurrentProcessToken().IsElevated() {
+		t.Skip("installing an isolated SCM service requires elevation")
+	}
+	t.Setenv("APPNODE_ROOT", t.TempDir())
+	sys, err := windows.GetSystemDirectory()
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := scm{}
+	// Query the installed policy without starting a service or invoking a test binary as a service.
+	if err := c.install(t.Context(), Definition{Executable: filepath.Join(sys, "whoami.exe")}); err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := c.uninstall(t.Context()); err != nil {
+			t.Error(err)
+		}
+	}()
+	m, s, err := c.open(windows.SERVICE_QUERY_CONFIG | windows.SERVICE_CHANGE_CONFIG)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = m.Disconnect() }()
+	defer func() { _ = s.Close() }()
+	checkWindowsRecoveryPolicy(t, s)
+	// Upgrading an older installation repairs its crash-only recovery policy.
+	if err := s.SetRecoveryActionsOnNonCrashFailures(false); err != nil {
+		t.Fatal(err)
+	}
+	restore, err := c.pauseRecovery(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	restore()
+	checkWindowsRecoveryPolicy(t, s)
+}
+
+func checkWindowsRecoveryPolicy(t *testing.T, s *mgr.Service) {
+	t.Helper()
+	enabled, err := s.RecoveryActionsOnNonCrashFailures()
+	if err != nil || !enabled {
+		t.Fatalf("recovery on reported failure = %t, %v", enabled, err)
+	}
+	actions, err := s.RecoveryActions()
+	restart := mgr.RecoveryAction{Type: mgr.ServiceRestart, Delay: 5 * time.Second}
+	want := []mgr.RecoveryAction{restart, restart, restart, {Type: mgr.NoAction}}
+	if err != nil || !slices.Equal(actions, want) {
+		t.Fatalf("recovery actions = %v, %v", actions, err)
 	}
 }

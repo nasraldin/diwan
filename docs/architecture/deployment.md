@@ -29,6 +29,23 @@ flowchart TB
 
 The desktop package ships `appnode` and does not contain PostgreSQL, Temporal or Node.js (DIW-975). The node downloads and starts PostgreSQL on the machine, and keeps running after the app quits. Its API secret is in the keychain. The desktop encrypts the owner's session with `safeStorage`.
 
+## Windows desktop service setup
+
+Before requesting elevation, the desktop matches its packaged helper against the Diwan installation in the native and x86 Program Files known folders.
+
+The packaged desktop requests elevation for the installed service helper. If it cannot prepare or run the helper, setup reports a startup failure and keeps the local endpoint unavailable. After a successful helper exit, the desktop checks service status before publishing the endpoint.
+
+```mermaid
+flowchart LR
+  prepare["Match packaged helper to its Windows Program Files location"] -->|ready| helper["Run elevated service helper"]
+  prepare -->|unavailable| failed["Report startup failure"]
+  helper -->|failed| failed
+  helper -->|successful| probe["Check node status"]
+  probe -->|answers on local pipe| ready["Publish local endpoint"]
+  scm["Windows service manager"] -->|"node exits with an error"| restart["Restart after five seconds, up to three times"]
+  restart --> node["Node service"]
+```
+
 ## Server with Compose (built)
 
 ```mermaid

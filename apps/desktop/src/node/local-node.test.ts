@@ -2,9 +2,10 @@ import { chmod, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { describe, expect, inject, it } from "vitest";
+import { describe, expect, inject, it, vi } from "vitest";
 
 import { LocalNode } from "./local-node.js";
+import * as windowsService from "./windows-service.js";
 
 const onUnix = process.platform !== "win32";
 
@@ -140,14 +141,23 @@ describe.skipIf(!onUnix)("reusing an installed node", () => {
     const dir = await mkdtemp(join(inject("testRoot"), "installed-"));
     const binary = join(dir, "appnode");
     const log = join(dir, "commands");
+    const statusFile = join(dir, "status.json");
+    await writeFile(statusFile, status);
     await writeFile(
       binary,
       `#!/usr/bin/env node
-const { appendFileSync } = require("node:fs");
+const { appendFileSync, readFileSync, writeFileSync } = require("node:fs");
 const cmd = process.argv[2];
 appendFileSync(process.env.LOG, cmd + "\\n");
-process.stdout.write(cmd === "status" ? process.env.STATUS : process.env.RESULT);
-if (cmd !== "status") process.exitCode = Number(process.env.EXIT_CODE);
+if (cmd === "status") {
+  process.stdout.write(readFileSync(process.env.STATUS_FILE));
+} else if (process.env.TEST_ELEVATED === "1") {
+  process.exitCode = Number(process.env.EXIT_CODE);
+  if (process.exitCode === 0) writeFileSync(process.env.STATUS_FILE, process.env.RESULT);
+} else {
+  process.stdout.write(process.env.RESULT);
+  process.exitCode = Number(process.env.EXIT_CODE);
+}
 `,
       { mode: 0o755 },
     );
@@ -159,12 +169,12 @@ if (cmd !== "status") process.exitCode = Number(process.env.EXIT_CODE);
       env: {
         ...process.env,
         LOG: log,
-        STATUS: status,
+        STATUS_FILE: statusFile,
         RESULT: result,
         EXIT_CODE: String(exitCode),
       },
     });
-    return { node, commands: () => readFile(log, "utf8") };
+    return { node, binary, commands: () => readFile(log, "utf8") };
   }
 
   it("shares concurrent starts, accepts status after a CLI warning, and unsubscribes listeners", async () => {
@@ -225,9 +235,98 @@ if (cmd !== "status") process.exitCode = Number(process.env.EXIT_CODE);
   });
 
   it.each([
+    { service: "not_installed", operation: "install", exit: 1 },
+    { service: "stopped", operation: "start", exit: 1 },
+    { service: "stopped", operation: "start", exit: 0 },
+  ])(
+    "handles a Windows service $operation helper exiting $exit",
+    async ({ service, operation, exit }) => {
+      const status = JSON.stringify({ ...healthy, service, answers: false });
+      const { node, binary, commands } = await installed(status, JSON.stringify(healthy), exit);
+      // Substitute the elevation boundary. The helper updates service state; a separate status
+      // process must observe it before the desktop publishes the endpoint.
+      const helper = vi
+        .spyOn(windowsService, "windowsServiceCommand")
+        .mockImplementation((args) => ({
+          binary,
+          args,
+          env: { TEST_ELEVATED: "1" },
+        }));
+      vi.stubGlobal("process", Object.create(process, { platform: { value: "win32" } }));
+      try {
+        await node.start();
+        expect(helper.mock.calls[0]?.[0][0]).toBe(operation);
+      } finally {
+        vi.unstubAllGlobals();
+        helper.mockRestore();
+      }
+      expect(await commands()).toBe(
+        exit === 0 ? "status\nstart\nstatus\n" : `status\n${operation}\n`,
+      );
+      if (exit === 0) {
+        expect(node.socketPath()).toBe(healthy.local);
+      } else {
+        expect(node.status().error?.code).toBe("start_failed");
+        expect(node.socketPath()).toBeNull();
+      }
+    },
+  );
+
+  it("reports a setup failure when the Windows helper command cannot be prepared", async () => {
+    const { node, commands } = await installed(
+      JSON.stringify({ ...healthy, service: "not_installed" }),
+    );
+    vi.stubGlobal("process", Object.create(process, { platform: { value: "win32" } }));
+    vi.stubEnv("SystemRoot", undefined);
+    try {
+      await node.start();
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
+    expect(await commands()).toBe("status\n");
+    expect(node.status().error?.code).toBe("start_failed");
+    expect(node.socketPath()).toBeNull();
+  });
+
+  it("reports an installed program that the OS cannot execute and can retry after repair", async () => {
+    const { node, binary } = await installed(JSON.stringify(healthy));
+    await chmod(binary, 0o600);
+    await node.start();
+    expect(node.status().error?.code).toBe("start_failed");
+    expect(node.socketPath()).toBeNull();
+    await chmod(binary, 0o755);
+    expect((await node.retry()).phase).toBe("ready");
+  });
+
+  it.each([undefined, ""])(
+    "never publishes a ready status without a usable socket",
+    async (local) => {
+      const incomplete = JSON.stringify({ ...healthy, local });
+      const { node, commands } = await installed(incomplete);
+      const start = Date.now();
+      // The service claims to answer, but the startup budget expires before it provides a socket.
+      const time = vi
+        .spyOn(Date, "now")
+        .mockReturnValue(start + 360_001)
+        .mockReturnValueOnce(start);
+      try {
+        await node.start();
+      } finally {
+        time.mockRestore();
+      }
+      expect(await commands()).toBe("status\n");
+      expect(node.status().error?.code).toBe("start_timeout");
+      expect(node.serverUrl()).toBeNull();
+      expect(node.socketFetch()).toBeUndefined();
+    },
+  );
+
+  it.each([
     "",
     "unavailable",
     "warning {bad response}",
+    "warning {",
     "[]",
     '{"answers":true,"local":42}',
     'warning {"problem":5}',
