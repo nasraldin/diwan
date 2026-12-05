@@ -25,11 +25,33 @@ const TARGET = process.argv.includes("--linux")
     : "mac";
 const GOOS = { mac: "darwin", linux: "linux", win: "windows" }[TARGET];
 // macOS is arm64 only (Intel Macs are a separate decision); Linux and Windows ship both CPUs.
-const ARCHS = TARGET === "mac" ? ["arm64"] : ["x64", "arm64"];
+const supportedArchs = TARGET === "mac" ? ["arm64"] : ["x64", "arm64"];
+const requestedArchs = supportedArchs.filter((arch) => process.argv.includes(`--${arch}`));
+const ARCHS = requestedArchs.length > 0 ? requestedArchs : supportedArchs;
 const PRODUCT_NAME = "Diwan";
 const RELEASE = releaseEnv(process.env);
 const APP_ID = RELEASE.appId ?? "io.github.nasraldin.diwan";
 const FILE_NAME = PRODUCT_NAME.toLowerCase();
+const storeVersion = TARGET === "win" ? process.env["WINDOWS_STORE_VERSION"] : undefined;
+const storeIdentity = process.env["WINDOWS_STORE_IDENTITY_NAME"];
+const storePublisher = process.env["WINDOWS_STORE_PUBLISHER"];
+const storePublisherDisplayName = process.env["WINDOWS_STORE_PUBLISHER_DISPLAY_NAME"];
+
+if (storeVersion !== undefined) {
+  const versionParts = storeVersion.split(".");
+  if (
+    !/^[1-9]\d*\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(storeVersion) ||
+    versionParts.some((field) => Number(field) > 65_535)
+  ) {
+    throw new Error(
+      "WINDOWS_STORE_VERSION must be major.minor.patch with a nonzero major and each field at most 65535",
+    );
+  }
+  if (!storeIdentity || !storePublisher || !storePublisherDisplayName) {
+    throw new Error("Set the three Windows package identity variables from Partner Center");
+  }
+}
+
 const BINARY = TARGET === "win" ? "appnode.exe" : "appnode";
 const NODE_DIR = fileURLToPath(new URL("../../node", import.meta.url));
 
@@ -96,9 +118,11 @@ const mac = TARGET === "mac" ? await macOptions() : { passkeys: null };
 /** @type {import("electron-builder").Configuration} */
 export default {
   appId: APP_ID,
+  toolsets: { appimage: "1.0.3" },
   extraMetadata: {
     diwan: packagedPasskeys(mac.passkeys),
     desktopName: `${FILE_NAME}.desktop`,
+    ...(storeVersion === undefined ? {} : { version: storeVersion }),
   },
   productName: PRODUCT_NAME,
   directories: { output: "release", buildResources: "build" },
@@ -144,9 +168,23 @@ export default {
     maintainer: "Nasr Aldin <ns@nasraldin.com>",
   },
   win: {
-    target: [{ target: "nsis", arch: ARCHS }],
+    target: [{ target: storeVersion === undefined ? "nsis" : "appx", arch: ARCHS }],
+    ...(storeVersion === undefined ? {} : { signAndEditExecutable: false }),
     artifactName: `${FILE_NAME}-\${version}-windows-\${arch}-setup.\${ext}`,
   },
+  ...(storeVersion === undefined
+    ? {}
+    : {
+        appx: {
+          displayName: "Moca Studio",
+          applicationId: "com.nasraldin.mocastudio",
+          identityName: storeIdentity,
+          publisher: storePublisher,
+          publisherDisplayName: storePublisherDisplayName,
+          artifactName: "moca-studio-${version}-windows-${arch}.msix",
+          minVersion: "10.0.22000.0",
+        },
+      }),
   nsis: {
     buildUniversalInstaller: false,
     oneClick: false,

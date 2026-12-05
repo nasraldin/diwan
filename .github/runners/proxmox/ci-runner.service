@@ -1,0 +1,14 @@
+[Unit]
+Description=GitHub Actions desktop runner
+PartOf=graphical-session.target
+
+[Service]
+WorkingDirectory=%h/actions-runner
+Environment=RUNNER_TOOL_CACHE=/opt/hostedtoolcache
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/actions-runner/run.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=graphical-session.target

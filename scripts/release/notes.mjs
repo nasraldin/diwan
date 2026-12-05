@@ -5,7 +5,7 @@
 //   node scripts/release/notes.mjs <version> <owner/repo> <dir> > notes.md
 import { readdirSync, readFileSync } from "node:fs";
 
-import { assetFor, releaseNotes } from "./version.mjs";
+import { assetFor, missingReleaseAssets, releaseNotes } from "./version.mjs";
 
 const [version, repo, dir] = process.argv.slice(2);
 if (!version || !repo || !dir) {
@@ -27,4 +27,8 @@ const assets = readdirSync(dir)
   .sort(
     (a, b) => order.indexOf(a.platform) - order.indexOf(b.platform) || a.arch.localeCompare(b.arch),
   );
+const missing = missingReleaseAssets(assets);
+if (missing.length > 0) throw new Error(`missing release packages: ${missing.join(", ")}`);
+const wrongVersion = assets.find(({ name }) => !name.includes(`-${version}-`));
+if (wrongVersion !== undefined) throw new Error(`unexpected package version: ${wrongVersion.name}`);
 process.stdout.write(releaseNotes(readFileSync("CHANGELOG.md", "utf8"), version, repo, assets));

@@ -241,7 +241,7 @@ export function qemuProvider({
      * Saves a run as a new image: its overlay flattened into a standalone disk, with the keys of
      * the image it came from. The run must be stopped.
      */
-    async save(from, to) {
+    async save(from, to, { resetFirmware = false } = {}) {
       const source = join(STATE, "runs", from);
       const target = join(STATE, "images", `${to}.saving`);
       rmSync(target, { recursive: true, force: true });
@@ -255,7 +255,7 @@ export function qemuProvider({
       ]);
       if (converted.status !== 0)
         throw new Error(`qemu-img convert failed: ${String(converted.stderr)}`);
-      copyFileSync(join(source, "vars.fd"), join(target, "vars.fd"));
+      copyFileSync(resetFirmware ? fw.vars : join(source, "vars.fd"), join(target, "vars.fd"));
       const keys = keysOf(from);
       for (const file of ["id_ed25519", "id_ed25519.pub", "known_hosts"]) {
         copyFileSync(join(keys, file), join(target, file));

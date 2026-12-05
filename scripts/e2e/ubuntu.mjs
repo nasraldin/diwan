@@ -1,4 +1,4 @@
-// Builds the Ubuntu desktop image `pnpm e2e --os linux` starts from: Ubuntu 24.04 LTS's cloud
+// Builds the Ubuntu desktop image `pnpm e2e --os linux` starts from: Ubuntu 26.04 LTS's cloud
 // image (pinned by SHA-256), configured at first boot by cloud-init from a one-off HTTP server on
 // 127.0.0.1 (no ISO tools needed on any host), with GNOME on Wayland and automatic login for the
 // `tester` user, so the desktop app gets a real session. Only the recipe is in the repository;
@@ -21,16 +21,16 @@ import { pipeline } from "node:stream/promises";
 
 import { STATE } from "./qemu.mjs";
 
-const RELEASE = "release-20261017";
+const RELEASE = "release-20261108";
 /** SHA-256 from that release's SHA256SUMS, per CPU. */
 export const UBUNTU = {
   aarch64: {
-    file: "ubuntu-24.04-server-cloudimg-arm64.img",
-    sha256: "50e24e1fb79e89116e939d90aa7738f7af48c442fa1bc2510131e0b39c50348e",
+    file: "ubuntu-26.04-server-cloudimg-arm64.img",
+    sha256: "cf3b8472b84e7de37cdc2d2e9a9bf82b3edf0ab97113a1422eff048f26688e2f",
   },
   x86_64: {
-    file: "ubuntu-24.04-server-cloudimg-amd64.img",
-    sha256: "04e8f2461a16a44e78a370284471f29616cdd9baf1893df25807b71f985b6c94",
+    file: "ubuntu-26.04-server-cloudimg-amd64.img",
+    sha256: "7b90593f5532b49b7e3fe3d2743f0d1f0d822e5b07cebcd8e00c0df8069ecab9",
   },
 };
 /** Bump when the recipe changes, so an image built by the old one is rebuilt. */
@@ -39,7 +39,7 @@ export const USER = "tester";
 
 /** The image's name: it changes with the release, the CPU and the recipe. */
 export function ubuntuImage(system) {
-  return `ubuntu-24.04-${system}-${RELEASE.slice("release-".length)}-r${RECIPE}`;
+  return `ubuntu-26.04-${system}-${RELEASE.slice("release-".length)}-r${RECIPE}`;
 }
 
 /** cloud-init user-data: the user, the keys, the desktop, automatic login, then power off. */
@@ -77,6 +77,7 @@ packages:
   # Packaging the .deb needs ar; AppImages need FUSE 2.
   - binutils
   - libfuse2t64
+  - qemu-guest-agent
 write_files:
   - path: /etc/gdm3/custom.conf
     content: |
@@ -158,7 +159,7 @@ async function cloudImage(system) {
         "3",
         "-o",
         partial,
-        `https://cloud-images.ubuntu.com/releases/24.04/${RELEASE}/${file}`,
+        `https://cloud-images.ubuntu.com/releases/26.04/${RELEASE}/${file}`,
       ],
       { stdio: "inherit" },
     );

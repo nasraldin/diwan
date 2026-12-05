@@ -47,7 +47,7 @@ export const CI_GUESTS = {
     git: WINDOWS_GIT,
   },
   linux: {
-    base: "linux-runner-base",
+    base: "ci-linux-desktop-base",
     prefix: "ci-linux-job-",
     // Not `Linux`: the repository's container runners answer [self-hosted, linux]; only jobs
     // that need a desktop session ask for this one.
@@ -111,6 +111,7 @@ exit $LASTEXITCODE`;
 export XDG_RUNTIME_DIR="/run/user/$(id -u)" WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
 export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=ubuntu:GNOME
 export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+systemctl --user mask --now localsearch-3.service
 XAUTHORITY="$(find "$XDG_RUNTIME_DIR" -maxdepth 1 -name '.mutter-Xwaylandauth.*' -print -quit)"
 export XAUTHORITY
 cd ~/actions-runner && exec ./run.sh --jitconfig "$jit"`;
@@ -120,7 +121,7 @@ function providerFor(guest) {
   const host = { platform: process.platform, arch: process.arch };
   return guest === "windows"
     ? qemuProvider({ host, user: WINDOWS_USER, windows: true })
-    : qemuProvider({ host, user: UBUNTU_USER });
+    : qemuProvider({ host, user: UBUNTU_USER, cpus: 3, memoryMb: 5120 });
 }
 
 const log = (message) => console.log(`${new Date().toISOString()} ${message}`);
@@ -145,7 +146,9 @@ async function prepare(guest) {
   } finally {
     await provider.stop(vm);
   }
-  await provider.save(vm, base);
+  // A cloud image provides the removable-media EFI path. On ARM64, QEMU's
+  // packaged firmware can hang in the named Ubuntu shim left by an upgrade.
+  await provider.save(vm, base, { resetFirmware: guest === "linux" && system === "aarch64" });
   await provider.delete(vm);
   log(`${base} is ready`);
 }

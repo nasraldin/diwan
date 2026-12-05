@@ -63,10 +63,10 @@ describe("shQuote", () => {
 describe("Ubuntu image", () => {
   it("pins the cloud image for both CPUs by SHA-256", () => {
     for (const { file, sha256 } of Object.values(UBUNTU)) {
-      assert.match(file, /^ubuntu-24\.04-server-cloudimg-(arm64|amd64)\.img$/);
+      assert.match(file, /^ubuntu-26\.04-server-cloudimg-(arm64|amd64)\.img$/);
       assert.match(sha256, /^[0-9a-f]{64}$/);
     }
-    assert.match(ubuntuImage("aarch64"), /^ubuntu-24\.04-aarch64-\d{8}-r\d+$/);
+    assert.match(ubuntuImage("aarch64"), /^ubuntu-26\.04-aarch64-\d{8}-r\d+$/);
   });
 
   it("makes a key-only sudo user, the recorded host key, an unlocked GNOME session, then powers off", () => {
