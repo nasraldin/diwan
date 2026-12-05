@@ -24,9 +24,7 @@ func TestSurvivesTheServerBeingKilledMidRunEveryEventStoredOnceInOrder(t *testin
 	until(t, "the runner online", patience, func() bool { return online(daemon) && runnerState(t, w.pool, w.runnerID) == "online" })
 
 	runID := uuid.NewString()
-	if err := w.server.startRun(w.runnerID, spec(runID)); err != nil {
-		t.Fatal(err)
-	}
+	w.server.startRun(t, w.runnerID, spec(runID))
 	// Let some events reach the database, then crash the server in the middle of the run.
 	until(t, "ten events stored", patience, func() bool { return len(storedSeqs(t, w.pool, runID)) >= 10 })
 	w.server.kill()
@@ -62,9 +60,7 @@ func TestSurvivesTheRunnerRestartingWhileTheServerIsDownEventsReplayFromDisk(t *
 	})
 
 	runID := uuid.NewString()
-	if err := w.server.startRun(w.runnerID, spec(runID)); err != nil {
-		t.Fatal(err)
-	}
+	w.server.startRun(t, w.runnerID, spec(runID))
 	until(t, "three events stored", patience, func() bool { return len(storedSeqs(t, w.pool, runID)) >= 3 })
 	w.server.kill()
 	first.wait(t, runID, patience)
@@ -93,9 +89,7 @@ func TestReplaysALargeBacklogAfterAnOutageBatchesStayWithinAFrame(t *testing.T) 
 	})
 
 	runID := uuid.NewString()
-	if err := w.server.startRun(w.runnerID, spec(runID)); err != nil {
-		t.Fatal(err)
-	}
+	w.server.startRun(t, w.runnerID, spec(runID))
 	until(t, "the first event stored", patience, func() bool { return len(storedSeqs(t, w.pool, runID)) == 1 })
 	// The output piles up while the server is down …
 	w.server.kill()

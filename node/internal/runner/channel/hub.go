@@ -313,6 +313,12 @@ func (h *Hub) IsConnected(runnerID string) bool {
 	return ok
 }
 
+// ReadyForCommands reports whether the runner has completed hello on its current connection.
+func (h *Hub) ReadyForCommands(runnerID string) bool {
+	_, err := h.connected(runnerID)
+	return err == nil
+}
+
 func (h *Hub) registerPending(socket Socket, address string) (*pendingSocket, bool) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
