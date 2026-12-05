@@ -31,10 +31,10 @@ Code syntax is set on every variable, and `packages/tokens` takes every name fro
 
 | Collection | WEB | iOS |
 |---|---|---|
-| Primitives | `var(--dw-ink-50)` | none (Swift exposes semantic colours only) |
-| Color | `var(--dw-bg-canvas)` | `Color.dw.bgCanvas` |
-| Dimension | `var(--dw-space-16)` | `CGFloat.dw.space16` |
-| Language | `var(--dw-display-lh)`, `var(--dw-display-ls)`, `var(--dw-font-sans)` | `dwLanguage.displayLineHeight`, `dwLanguage.fontSans` |
+| Primitives | `var(--ds-ink-50)` | none (Swift exposes semantic colours only) |
+| Color | `var(--ds-bg-canvas)` | `Color.dw.bgCanvas` |
+| Dimension | `var(--ds-space-16)` | `CGFloat.dw.space16` |
+| Language | `var(--ds-display-lh)`, `var(--ds-display-ls)`, `var(--ds-font-sans)` | `dwLanguage.displayLineHeight`, `dwLanguage.fontSans` |
 
 A new variable needs both names before the export; the generator fails without them.
 

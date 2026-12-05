@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { isAbsolute, relative } from "node:path";
 
-import type { RunUsageDelta } from "@diwan/contracts";
+import type { RunUsageDelta } from "@repo/contracts";
 
 import type { AdapterEvent } from "../adapter.js";
 import {

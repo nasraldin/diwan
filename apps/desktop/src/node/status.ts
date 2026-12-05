@@ -1,6 +1,6 @@
 /**
  * What the desktop reports about the node on this Mac (docs/03 §2.7). Plain data, so it crosses
- * the IPC bridge as is. Text for the owner comes from `@diwan/i18n` by the keys here; this module
+ * the IPC bridge as is. Text for the owner comes from `@repo/i18n` by the keys here; this module
  * holds no user-facing strings. The phase and error codes stay the ones the page already shows.
  */
 
@@ -67,7 +67,7 @@ export interface ControlPlaneError {
   code: ControlPlaneErrorCode;
   /** The component it concerns, when there is one. */
   component: ComponentName | null;
-  /** `@diwan/i18n` key for the owner-facing text. */
+  /** `@repo/i18n` key for the owner-facing text. */
   messageKey: ControlPlaneMessageKey;
 }
 

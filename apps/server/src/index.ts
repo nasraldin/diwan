@@ -1,8 +1,8 @@
 /**
- * @diwan/server: Fastify API and WebSocket event stream.
+ * @repo/server: Fastify API and WebSocket event stream.
  *
  * `startServer` runs the control-plane API. The desktop app runs it in a child process
- * (`@diwan/server/embedded`, embedded mode); `node dist/main.js` runs it as a process
+ * (`@repo/server/embedded`, embedded mode); `node dist/main.js` runs it as a process
  * (Compose mode). Both apply migrations first.
  */
 export { type RunningServer, type ServerOptions, startServer } from "./server.js";

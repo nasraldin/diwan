@@ -6,7 +6,7 @@ import {
   Composer,
   FieldStatus,
   SoFarItem,
-} from "@diwan/ui";
+} from "@repo/ui";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { useT } from "../i18n.js";
@@ -102,8 +102,8 @@ export function ConversationLayout({
   const { dispatch } = actions;
   const step = state.step;
   const aside = useCallback(
-    (you: Text | null, ...diwan: Text[]) => {
-      setAsides((current) => [...current, { step, you, diwan }]);
+    (you: Text | null, ...assistant: Text[]) => {
+      setAsides((current) => [...current, { step, you, assistant }]);
     },
     [step],
   );
@@ -348,20 +348,20 @@ export function ConversationLayout({
             {t("firstRun.chat.today", { time: clock })}
           </p>
         );
-      case "diwan":
+      case "assistant":
         return (
           <ChatBubble
             key={i}
-            sender="Diwan"
+            sender="assistant"
             showAvatar={message.avatar}
-            senderLabel={t("firstRun.chat.diwanSaid")}
+            senderLabel={t("firstRun.chat.assistantSaid")}
           >
             {say(message.text)}
           </ChatBubble>
         );
       case "you":
         return (
-          <ChatBubble key={i} sender="You" senderLabel={t("firstRun.chat.youSaid")}>
+          <ChatBubble key={i} sender="owner" senderLabel={t("firstRun.chat.youSaid")}>
             {say(message.text)}
           </ChatBubble>
         );

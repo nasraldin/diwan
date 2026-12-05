@@ -1,4 +1,4 @@
-import type { Run, RunEvent, Runner } from "@diwan/contracts";
+import type { Run, RunEvent, Runner } from "@repo/contracts";
 import {
   AgentChip,
   Banner,
@@ -10,7 +10,7 @@ import {
   StatusBadge,
   Tabs,
   TimelineEvent,
-} from "@diwan/ui";
+} from "@repo/ui";
 import { useEffect, useState } from "react";
 
 import { api, type Load, problemKey, useLoad, useRunEvents, useServerEvents } from "./api.js";

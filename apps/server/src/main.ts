@@ -33,7 +33,7 @@ export async function main(
     }
     return undefined;
   }
-  if (config.secretKeyFile === null) throw new ConfigError(["DIWAN_SECRET_KEY_FILE"]);
+  if (config.secretKeyFile === null) throw new ConfigError(["APP_SECRET_KEY_FILE"]);
   for (const warning of configWarnings(config)) {
     logger.warn(warning.origins === undefined ? {} : { origins: warning.origins }, warning.message);
   }

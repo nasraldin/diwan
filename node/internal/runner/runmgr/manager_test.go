@@ -188,11 +188,11 @@ func TestFillsSecretsFromTheKeychainAndRedactsThem(t *testing.T) {
 }
 
 func TestGivesTheAgentOnlyAllowListedVariables(t *testing.T) {
-	t.Setenv("DIWAN_RUNNER_ONLY", "secret")
-	t.Setenv("DIWAN_FAKE_ALLOWED", "visible")
+	t.Setenv("APP_RUNNER_ONLY", "secret")
+	t.Setenv("APP_FAKE_ALLOWED", "visible")
 	seen := map[string]string{}
 	m, _, _ := setup(t, &fakeAdapter{
-		allow: []string{"DIWAN_FAKE_ALLOWED"},
+		allow: []string{"APP_FAKE_ALLOWED"},
 		startFn: func(_ context.Context, _ adapters.RunSpec, rc adapters.RunContext) adapters.Stream {
 			seen = rc.Env
 			return func(yield func(adapters.Event, error) bool) {
@@ -204,10 +204,10 @@ func TestGivesTheAgentOnlyAllowListedVariables(t *testing.T) {
 	spec := spec()
 	mustStart(t, m, spec)
 	waitRun(t, m, spec.RunID)
-	if _, ok := seen["DIWAN_RUNNER_ONLY"]; ok {
+	if _, ok := seen["APP_RUNNER_ONLY"]; ok {
 		t.Fatal("the runner's own variable was passed to the agent")
 	}
-	if seen["DIWAN_FAKE_ALLOWED"] != "visible" || seen["PATH"] == "" {
+	if seen["APP_FAKE_ALLOWED"] != "visible" || seen["PATH"] == "" {
 		t.Fatalf("env = %v", seen)
 	}
 }

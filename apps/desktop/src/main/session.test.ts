@@ -71,7 +71,7 @@ describe("OwnerSession places", () => {
     await session.setServer(A.url, A.place);
     expect(session.state()).toEqual({ status: "signed_in", ownerName: "Nasr" });
     await session.signOut();
-    // Connections.reset (A1 "I already have a Diwan" / A2 "Use a different server"): no place.
+    // Connections.reset (A1 "I already have a server" / A2 "Use a different server"): no place.
     await session.setServer(null, null);
     sent.length = 0;
     await session.setServer(B.url, B.place);
@@ -434,7 +434,7 @@ describe("a refresh whose save is still running when the session moves (N1)", ()
     holdSave = new Promise<void>((resolve) => {
       releaseSave = resolve;
     });
-    const { getOwner } = await import("@diwan/contracts");
+    const { getOwner } = await import("@repo/contracts");
     const calling = session.call(getOwner, {});
     await new Promise((resolve) => setTimeout(resolve, 10));
     const moving = session.setServer(B.url, B.place);
@@ -626,7 +626,7 @@ describe("a 401 whose refresh or retry ends after the session moved (N1)", () =>
       ),
     );
     await session.setServer(A.url, A.place);
-    const { getOwner } = await import("@diwan/contracts");
+    const { getOwner } = await import("@repo/contracts");
     return { session, states, release, getOwner, dataDir, protector };
   }
 

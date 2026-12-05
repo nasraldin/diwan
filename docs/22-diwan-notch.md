@@ -115,14 +115,14 @@ Device presentation preferences live in a versioned local store validated throug
 
 | Layer | Stack / package responsibility |
 |---|---|
-| Desktop host | Electron + TypeScript in `apps/desktop`; BrowserWindow, screen, globalShortcut, powerMonitor, nativeTheme; validated preload bridge. macOS notch metrics, window level and non-activating panel come from the thin native addon `@diwan/notch-native` ([ADR-0013](adr/0013-notch-host.md)) |
+| Desktop host | Electron + TypeScript in `apps/desktop`; BrowserWindow, screen, globalShortcut, powerMonitor, nativeTheme; validated preload bridge. macOS notch metrics, window level and non-activating panel come from the thin native addon `@repo/notch-native` ([ADR-0013](adr/0013-notch-host.md)) |
 | Rendering | React + Vite, shared `packages/ui`; existing Tailwind/shadcn/Radix controls, TanStack Query for server state, Zustand for presentation |
-| Motion | SVG paths from pure geometry functions (`@diwan/notch-geometry`), driven by spring/tween scalars and finite RAF/WAAPI/CSS animation. The `motion` package (approved) provides springs |
+| Motion | SVG paths from pure geometry functions (`@repo/notch-geometry`), driven by spring/tween scalars and finite RAF/WAAPI/CSS animation. The `motion` package (approved) provides springs |
 | Contracts | Zod schemas and OpenAPI in `packages/contracts`; stable activity, metric, attachment and preference contracts |
 | Backend | Fastify/WebSocket in `apps/server`; PostgreSQL/Drizzle for durable existing domain state; never persist pose frames as business state |
 | Actions | Temporal activities/workflows and runner enforcement; existing action catalog and Assistant MCP tools |
 | Assistant | Existing provider adapters; planned routing/basic mode and Community local-model support; conversation continuity and source chips |
-| Foundations | `@diwan/tokens`, `@diwan/i18n`, ICU/Intl; semantic colours, logical CSS and bidi isolation |
+| Foundations | `@repo/tokens`, `@repo/i18n`, ICU/Intl; semantic colours, logical CSS and bidi isolation |
 | Verification | Vitest, Playwright/Electron tests, real Mac placement/focus/performance evidence; pino/OpenTelemetry with content redaction |
 
 The full native implementation plan, covering macOS, Windows, Linux and the iOS Live Activity, with tasks, packages and acceptance evidence, is [2026-11-08-notch-native-implementation.md](superpowers/plans/2026-11-08-notch-native-implementation.md). The desktop shell, embedded control plane, server, runner and standalone policy engine have implementations; `apps/workflows` remains a scaffold, and the Assistant and Notch are not implemented. See the [implementation snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot). Reuse those foundations while respecting the remaining integration dependencies. Dependencies stay pinned in the existing pnpm catalog; no new dependency or migration is authorised merely by this document.

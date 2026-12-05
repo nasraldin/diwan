@@ -16,8 +16,8 @@
 # read the role passwords; nothing but the server reads the secret key.
 set -eu
 
-DIR=${DIWAN_SECRETS_DIR:-/secrets}
-BACKUPS=${DIWAN_BACKUPS_DIR:-/backups}
+DIR=${APP_SECRETS_DIR:-/secrets}
+BACKUPS=${APP_BACKUPS_DIR:-/backups}
 POSTGRES_UID=999
 SERVER_UID=10001
 TEMPORAL_UID=1000
@@ -78,13 +78,13 @@ private_to_host_or_tailnet() {
 # to publish the API anywhere but loopback or the tailnet (docs/14 §2: no public ports,
 # Tailscale only) unless the operator says so explicitly.
 check_publish_address() {
-  address=${DIWAN_PUBLISH_ADDRESS:-127.0.0.1}
+  address=${APP_PUBLISH_ADDRESS:-127.0.0.1}
   private_to_host_or_tailnet "$address" && return 0
-  if [ "${DIWAN_PUBLISH_ALL_INTERFACES:-}" != "yes" ]; then
-    log "DIWAN_PUBLISH_ADDRESS=$address is neither loopback nor a tailnet address, so it could publish the API beyond your tailnet; use 127.0.0.1 with tailscale serve, or the tailnet IP (deploy/README.md). To do it anyway, also set DIWAN_PUBLISH_ALL_INTERFACES=yes"
+  if [ "${APP_PUBLISH_ALL_INTERFACES:-}" != "yes" ]; then
+    log "APP_PUBLISH_ADDRESS=$address is neither loopback nor a tailnet address, so it could publish the API beyond your tailnet; use 127.0.0.1 with tailscale serve, or the tailnet IP (deploy/README.md). To do it anyway, also set APP_PUBLISH_ALL_INTERFACES=yes"
     exit 1
   fi
-  log "warning: the API is published on $address, outside loopback and the tailnet (DIWAN_PUBLISH_ALL_INTERFACES=yes)"
+  log "warning: the API is published on $address, outside loopback and the tailnet (APP_PUBLISH_ALL_INTERFACES=yes)"
 }
 
 ensure() {

@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 
-import { Device, DeviceList, Owner, type Passkey, StreamCloseCode } from "@diwan/contracts";
+import { Device, DeviceList, Owner, type Passkey, StreamCloseCode } from "@repo/contracts";
 import pg from "pg";
 import { afterEach, describe, expect, it } from "vitest";
 

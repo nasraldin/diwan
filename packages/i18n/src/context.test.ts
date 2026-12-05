@@ -55,7 +55,9 @@ describe("context.json (docs/21 §3)", () => {
     for (const [key, value] of Object.entries(catalogContext)) {
       if (value.args === undefined) continue;
       const args = parseMessage(catalogs.en[key as MessageKey]).arguments;
-      expect(Object.keys(value.args).sort(), key).toEqual([...args].sort());
+      expect(Object.keys(value.args).sort(), key).toEqual(
+        [...args].filter((argument) => argument !== "brand").sort(),
+      );
     }
   });
 

@@ -1,4 +1,4 @@
-import { PasskeyRegistrationOptions, TotpEnrolment } from "@diwan/contracts";
+import { PasskeyRegistrationOptions, TotpEnrolment } from "@repo/contracts";
 import pg from "pg";
 import { afterEach, describe, expect, it } from "vitest";
 

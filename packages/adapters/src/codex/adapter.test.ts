@@ -4,13 +4,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { RunSpec } from "@diwan/contracts";
-import { RunEvent } from "@diwan/contracts";
+import type { RunSpec } from "@repo/contracts";
+import { RunEvent } from "@repo/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { AdapterEvent, RunContext } from "../adapter.js";
 import type { AgentProcess } from "../process.js";
-import { CodexAdapter, DIWAN_CODEX_NOTE } from "./adapter.js";
+import { CodexAdapter, APP_CODEX_NOTE } from "./adapter.js";
 import { SUPPORTED_CODEX_VERSION } from "./version.js";
 
 const fixtures = fileURLToPath(new URL("./fixtures/", import.meta.url));
@@ -35,7 +35,7 @@ afterEach(async () => {
 async function harness(
   options: { turns?: string[]; env?: Record<string, string>; command?: string; now?: Date } = {},
 ): Promise<Harness> {
-  const dir = await mkdtemp(join(tmpdir(), "diwan-codex-test-"));
+  const dir = await mkdtemp(join(tmpdir(), "app-codex-test-"));
   cleanups.push(() => rm(dir, { recursive: true, force: true }));
   const workdir = join(dir, "work");
   await mkdir(workdir);
@@ -161,7 +161,7 @@ describe("CodexAdapter", () => {
     // The exact argv: only Diwan's flags decide sandbox, approvals and config (docs/06 §3a).
     expect(call?.args).toEqual(execArgs(h.context.workdir, schema));
     // The prompt (task content, AGENTS.md instructions included) arrives on stdin.
-    expect(call?.stdin).toBe(`${h.spec.prompt}${DIWAN_CODEX_NOTE}`);
+    expect(call?.stdin).toBe(`${h.spec.prompt}${APP_CODEX_NOTE}`);
     expect(schema.startsWith(h.context.workdir)).toBe(false);
     await expect(access(schema)).rejects.toThrow();
     // The version probe and the turn were both registered, and both are gone.

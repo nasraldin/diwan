@@ -7,7 +7,7 @@ import { createInterface } from "node:readline";
 import { chromium } from "playwright-core";
 import { it } from "vitest";
 
-const image = process.env["DIWAN_E2E_APPIMAGE"] ?? "";
+const image = process.env["APP_E2E_APPIMAGE"] ?? "";
 
 it.runIf(image)("opens onboarding in the packaged Linux desktop", async () => {
   const dir = await mkdtemp(join(tmpdir(), "diwan-packaged-"));
@@ -15,7 +15,7 @@ it.runIf(image)("opens onboarding in the packaged Linux desktop", async () => {
     image,
     ["--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0"],
     {
-      env: { ...process.env, DIWAN_DATA_DIR: dir },
+      env: { ...process.env, APP_DATA_DIR: dir },
       stdio: ["ignore", "ignore", "pipe"],
     },
   );

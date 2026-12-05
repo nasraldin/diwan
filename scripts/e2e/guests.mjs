@@ -67,7 +67,7 @@ cd /tmp
 ${installGo(archive)}
 cd ${GUEST_REPO}
 pnpm install --frozen-lockfile
-pnpm turbo run build --filter=@diwan/desktop...
+pnpm turbo run build --filter=@repo/desktop...
 (cd node && go run ./_tools/preparetemporal && go mod download)
 (cd apps/desktop && node -e 'require("electron")' >/dev/null)
 cd ~ && rm -rf ${GUEST_REPO}`;
@@ -79,8 +79,8 @@ export PATH="$HOME/.e2e-node/bin:$HOME/.e2e-go/bin:$PATH"
 ${session}
 cd ${GUEST_REPO}
 pnpm install --frozen-lockfile --prefer-offline
-pnpm turbo run build --filter=@diwan/desktop...
-pnpm --filter @diwan/desktop run test:e2e`;
+pnpm turbo run build --filter=@repo/desktop...
+pnpm --filter @repo/desktop run test:e2e`;
 }
 
 /** The logged-in GNOME session (Wayland, with XWayland), for a test started over SSH. */
@@ -134,7 +134,7 @@ $env:PATH = "$env:ProgramFiles\Git\cmd;$env:PATH"
 Run git --version
 Set-Location "$HOME\workspace"
 Run pnpm install --frozen-lockfile
-Run pnpm turbo run build --filter=@diwan/desktop...
+Run pnpm turbo run build --filter=@repo/desktop...
 Push-Location node; Run go run ./_tools/preparetemporal; Run go mod download; Pop-Location
 # Double quotes outside: Windows PowerShell drops embedded double quotes from native arguments.
 Push-Location apps\desktop; Run node -e "require('electron')"; Pop-Location
@@ -189,8 +189,8 @@ exit [int](Get-Content $done)`;
 const windowsRunTests = inDesktopSession(`${PS_PRELUDE}
 Set-Location "$HOME\\workspace"
 Run pnpm install --frozen-lockfile --prefer-offline
-Run pnpm turbo run build --filter=@diwan/desktop...
-Run pnpm --filter @diwan/desktop run test:e2e`);
+Run pnpm turbo run build --filter=@repo/desktop...
+Run pnpm --filter @repo/desktop run test:e2e`);
 
 /** The recipe for `guest`; `system` is the QEMU guest CPU (Linux and Windows). */
 export function recipe(guest, system) {

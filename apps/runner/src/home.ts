@@ -14,7 +14,7 @@ import {
 import { homedir } from "node:os";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 
-import type { RunSpec } from "@diwan/contracts";
+import type { RunSpec } from "@repo/contracts";
 import { z } from "zod";
 
 import {

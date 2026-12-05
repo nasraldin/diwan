@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { RUN_EVENT_TEXT_MAX, RunEvent, type RunSpec } from "@diwan/contracts";
+import { RUN_EVENT_TEXT_MAX, RunEvent, type RunSpec } from "@repo/contracts";
 
 import {
   type AdapterEvent,
@@ -20,9 +20,9 @@ import type { AgentProcess } from "../process.js";
 export const FAKE_CLI = fileURLToPath(new URL("./fake-cli.ts", import.meta.url));
 
 /** In the run's environment: the agent must see it. */
-export const RUN_ENV_MARKER = "DIWAN_CONTRACT_RUN_VALUE";
+export const RUN_ENV_MARKER = "APP_CONTRACT_RUN_VALUE";
 /** Only in the runner's own environment: the agent must never see it (docs/14 §2). */
-export const RUNNER_ENV_MARKER = "DIWAN_CONTRACT_RUNNER_ONLY";
+export const RUNNER_ENV_MARKER = "APP_CONTRACT_RUNNER_ONLY";
 
 /** What the fake CLI recorded about its runs (see fake-cli.ts). */
 export interface FakeRecord {
@@ -46,7 +46,7 @@ export interface FakeCli {
 }
 
 export async function fakeCli(script: string): Promise<FakeCli> {
-  const folder = await realpath(await mkdtemp(join(tmpdir(), "diwan-fake-cli-")));
+  const folder = await realpath(await mkdtemp(join(tmpdir(), "app-fake-cli-")));
   const executable = join(folder, "agent");
   const record = join(folder, "record.jsonl");
   const quote = (value: string) => {
@@ -184,7 +184,7 @@ export async function startRun(
   options: StartOptions = {},
 ): Promise<ContractRun> {
   const prompt = options.prompt ?? CONTRACT_PROMPT;
-  const workdir = await realpath(await mkdtemp(join(tmpdir(), "diwan-contract-run-")));
+  const workdir = await realpath(await mkdtemp(join(tmpdir(), "app-contract-run-")));
   const abort = new AbortController();
   const output: ContractRun["output"] = [];
   const registered: AgentProcess[] = [];

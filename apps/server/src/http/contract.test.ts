@@ -8,7 +8,7 @@ import {
   getHealth,
   getOwner,
   listEvents,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import Fastify from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -50,7 +50,7 @@ async function expectConforms(route: RouteDefinition, response: Response): Promi
 }
 
 describe("contract conformance", () => {
-  it("registers every route in @diwan/contracts", () => {
+  it("registers every route in @repo/contracts", () => {
     for (const route of apiRoutes as readonly RouteDefinition[]) {
       expect(
         server.app.hasRoute({ method: route.method, url: route.path.replace(/\{(\w+)\}/g, ":$1") }),

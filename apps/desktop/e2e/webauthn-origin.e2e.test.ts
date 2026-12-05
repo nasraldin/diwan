@@ -39,8 +39,8 @@ describe("WebAuthn on the page origin (S3)", () => {
       args: ["--host-resolver-rules=MAP example.com ~NOTFOUND", APP_DIR],
       env: {
         ...process.env,
-        DIWAN_DATA_DIR: dataDir,
-        DIWAN_RP_ID: "diwan.localhost",
+        APP_DATA_DIR: dataDir,
+        APP_RP_ID: "diwan.localhost",
       },
       timeout: 60_000,
     });

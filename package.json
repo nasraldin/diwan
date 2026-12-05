@@ -29,7 +29,7 @@
     "test:tools": "node --test scripts/e2e/ scripts/release/ scripts/user-guide/ scripts/go/ scripts/proto/"
   },
   "devDependencies": {
-    "@diwan/eslint-config": "workspace:*",
+    "@repo/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "eslint": "catalog:",

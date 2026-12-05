@@ -25,7 +25,7 @@ describe("A1 Welcome", () => {
     expect(en).toContain("Hi, I’m Diwan.");
     expect(en).toContain('lang="ar"');
     expect(en).toContain("تحدث معي بالعربية");
-    expect(en).toContain("I already have a Diwan");
+    expect(en).toContain("I already have a server");
     const ar = render(Welcome, props("conversation"), "ar");
     expect(ar).toContain("مرحبًا، أنا ديوان.");
     expect(ar).toContain("Talk to me in English");

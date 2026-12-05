@@ -117,15 +117,15 @@ describe("Connections (first run A2)", () => {
     const mac = setup({ saved: { kind: "this_mac" } });
     await mac.connections.start();
     expect(mac.log).toEqual(["start"]);
-    const server = setup({ saved: { kind: "server", url: "https://diwan.tail4e2a.ts.net" } });
+    const server = setup({ saved: { kind: "server", url: "https://diwan.tailnet.example" } });
     await server.connections.start();
-    expect(server.urls).toEqual(["https://diwan.tail4e2a.ts.net"]);
-    expect(server.places).toEqual(["https://diwan.tail4e2a.ts.net"]);
+    expect(server.urls).toEqual(["https://diwan.tailnet.example"]);
+    expect(server.places).toEqual(["https://diwan.tailnet.example"]);
     expect(mac.places).toEqual(["this_mac"]);
     expect(server.connections.state()).toEqual({
       kind: "server",
-      url: "https://diwan.tail4e2a.ts.net",
-      host: "diwan.tail4e2a.ts.net",
+      url: "https://diwan.tailnet.example",
+      host: "diwan.tailnet.example",
     });
     expect(server.connections.embeddedSetupCode()).toBeNull();
   });

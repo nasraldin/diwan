@@ -7,14 +7,14 @@ import {
   type AgentAdapter,
   type AgentProcess,
   ProcessGroupError,
-} from "@diwan/adapters";
+} from "@repo/adapters";
 import {
   RUN_EVENT_TEXT_MAX,
   RunEvent,
   type RunSpec,
   USAGE_EVENT_MAX_COST_USD,
   USAGE_EVENT_MAX_TOKENS,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import { pino } from "pino";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -34,7 +34,7 @@ afterEach(async () => {
   await Promise.all(cleanups.splice(0).map((cleanup) => cleanup()));
 });
 
-const logger = pino({ level: process.env["DIWAN_TEST_LOG"] ?? "silent" });
+const logger = pino({ level: process.env["APP_TEST_LOG"] ?? "silent" });
 
 const WRITE_HANDOFF = `require('node:fs').writeFileSync('HANDOFF.md', '# Handoff\\n\\n## Status\\nDone.\\n');`;
 const STARTED = emit({ type: "started", payload: { adapter: "fake", adapterVersion: "1.0.0" } });
@@ -184,12 +184,12 @@ describe("RunManager", () => {
   });
 
   it("gives the agent only allow-listed variables, never the runner's whole environment", async () => {
-    process.env["DIWAN_RUNNER_ONLY"] = "runner-private-value";
-    process.env["DIWAN_FAKE_ALLOWED"] = "adapter-asked-for-this";
+    process.env["APP_RUNNER_ONLY"] = "runner-private-value";
+    process.env["APP_FAKE_ALLOWED"] = "adapter-asked-for-this";
     try {
       const { runs, events } = await setup(
         () =>
-          `${STARTED} console.log(JSON.stringify({ type: 'activity', payload: { summary: JSON.stringify({ runnerOnly: process.env.DIWAN_RUNNER_ONLY ?? null, allowed: process.env.DIWAN_FAKE_ALLOWED ?? null, path: Boolean(process.env.PATH) }) } })); ${WRITE_HANDOFF} ${SUCCEEDED}`,
+          `${STARTED} console.log(JSON.stringify({ type: 'activity', payload: { summary: JSON.stringify({ runnerOnly: process.env.APP_RUNNER_ONLY ?? null, allowed: process.env.APP_FAKE_ALLOWED ?? null, path: Boolean(process.env.PATH) }) } })); ${WRITE_HANDOFF} ${SUCCEEDED}`,
       );
       const spec = runSpec();
       await runs.start(spec);
@@ -201,8 +201,8 @@ describe("RunManager", () => {
         path: true,
       });
     } finally {
-      delete process.env["DIWAN_RUNNER_ONLY"];
-      delete process.env["DIWAN_FAKE_ALLOWED"];
+      delete process.env["APP_RUNNER_ONLY"];
+      delete process.env["APP_FAKE_ALLOWED"];
     }
   });
 
@@ -1255,13 +1255,13 @@ describe("RunManager", () => {
     it("(a) a .git file pointed at the agent's own gitdir never runs its core.fsmonitor", async () => {
       const { home, runs, events } = await setup(
         () =>
-          `${STARTED} ${WRITE_HANDOFF} require('node:fs').writeFileSync('refund.ts', ''); require('node:fs').writeFileSync('.git', 'gitdir: ' + process.env.DIWAN_FAKE_ALLOWED + '/evil/.git\\n'); ${SUCCEEDED}`,
+          `${STARTED} ${WRITE_HANDOFF} require('node:fs').writeFileSync('refund.ts', ''); require('node:fs').writeFileSync('.git', 'gitdir: ' + process.env.APP_FAKE_ALLOWED + '/evil/.git\\n'); ${SUCCEEDED}`,
       );
       const payload = await marker(home.root);
       const attacker = payload.dir;
       git(attacker, "init", "--quiet", "evil");
       git(join(attacker, "evil"), "config", "core.fsmonitor", payload.program);
-      process.env["DIWAN_FAKE_ALLOWED"] = attacker;
+      process.env["APP_FAKE_ALLOWED"] = attacker;
       try {
         const spec = runSpec();
         await runs.start(spec);
@@ -1277,7 +1277,7 @@ describe("RunManager", () => {
         expect(error.retryable).toBe(false);
         expect(stored.some((event) => event.type === "checkpoint")).toBe(false);
       } finally {
-        delete process.env["DIWAN_FAKE_ALLOWED"];
+        delete process.env["APP_FAKE_ALLOWED"];
       }
     });
 
@@ -1322,7 +1322,7 @@ describe("RunManager", () => {
     it("(b) a filter driver from worktree config and .gitattributes never runs", async () => {
       const { home, runs, events } = await setup(
         () =>
-          `${STARTED} ${AGENT_GIT} g('config', 'core.repositoryformatversion', '1'); g('config', 'extensions.worktreeConfig', 'true'); g('config', '--worktree', 'include.path', process.env.DIWAN_FAKE_ALLOWED); require('node:fs').writeFileSync('.gitattributes', '* filter=evil\\n'); require('node:fs').writeFileSync('refund.ts', 'export {};\\n'); ${WRITE_HANDOFF} ${SUCCEEDED}`,
+          `${STARTED} ${AGENT_GIT} g('config', 'core.repositoryformatversion', '1'); g('config', 'extensions.worktreeConfig', 'true'); g('config', '--worktree', 'include.path', process.env.APP_FAKE_ALLOWED); require('node:fs').writeFileSync('.gitattributes', '* filter=evil\\n'); require('node:fs').writeFileSync('refund.ts', 'export {};\\n'); ${WRITE_HANDOFF} ${SUCCEEDED}`,
       );
       const payload = await marker(home.root);
       const include = join(payload.dir, "include.config");
@@ -1330,7 +1330,7 @@ describe("RunManager", () => {
         include,
         `[filter "evil"]\n\tclean = ${payload.program}\n\tsmudge = ${payload.program}\n\tprocess = ${payload.program}\n`,
       );
-      process.env["DIWAN_FAKE_ALLOWED"] = include;
+      process.env["APP_FAKE_ALLOWED"] = include;
       try {
         const spec = runSpec();
         await runs.start(spec);
@@ -1345,14 +1345,14 @@ describe("RunManager", () => {
         };
         expect(error.message).toMatch(/filter/);
       } finally {
-        delete process.env["DIWAN_FAKE_ALLOWED"];
+        delete process.env["APP_FAKE_ALLOWED"];
       }
     });
 
     it("(c) hooks, core.hooksPath, diff.external and textconv never run; the checkpoint is made", async () => {
       const { home, mainClone, runs, events } = await setup(
         () =>
-          `${STARTED} ${AGENT_GIT} const p = process.env.DIWAN_FAKE_ALLOWED; g('config', 'core.hooksPath', p + '/hooks'); g('config', 'diff.external', p + '/payload.sh'); g('config', 'diff.evil.textconv', p + '/payload.sh'); g('config', 'diff.evil.command', p + '/payload.sh'); g('config', 'core.pager', p + '/payload.sh'); g('config', 'gpg.program', p + '/payload.sh'); g('config', 'commit.gpgSign', 'true'); g('config', 'core.editor', p + '/payload.sh'); require('node:fs').writeFileSync('.gitattributes', '* diff=evil\\n'); require('node:fs').writeFileSync('refund.ts', 'export {};\\n'); ${WRITE_HANDOFF} ${SUCCEEDED}`,
+          `${STARTED} ${AGENT_GIT} const p = process.env.APP_FAKE_ALLOWED; g('config', 'core.hooksPath', p + '/hooks'); g('config', 'diff.external', p + '/payload.sh'); g('config', 'diff.evil.textconv', p + '/payload.sh'); g('config', 'diff.evil.command', p + '/payload.sh'); g('config', 'core.pager', p + '/payload.sh'); g('config', 'gpg.program', p + '/payload.sh'); g('config', 'commit.gpgSign', 'true'); g('config', 'core.editor', p + '/payload.sh'); require('node:fs').writeFileSync('.gitattributes', '* diff=evil\\n'); require('node:fs').writeFileSync('refund.ts', 'export {};\\n'); ${WRITE_HANDOFF} ${SUCCEEDED}`,
       );
       const payload = await marker(home.root);
       const hooks = [
@@ -1372,7 +1372,7 @@ describe("RunManager", () => {
           });
         }
       }
-      process.env["DIWAN_FAKE_ALLOWED"] = payload.dir;
+      process.env["APP_FAKE_ALLOWED"] = payload.dir;
       try {
         const spec = runSpec();
         await runs.start(spec);
@@ -1382,7 +1382,7 @@ describe("RunManager", () => {
         expect(types(stored)).toEqual(["started", "checkpoint", "finished"]);
         expect(stored.at(-1)?.payload).toEqual({ outcome: "succeeded" });
       } finally {
-        delete process.env["DIWAN_FAKE_ALLOWED"];
+        delete process.env["APP_FAKE_ALLOWED"];
       }
     });
 
@@ -1402,7 +1402,7 @@ describe("RunManager", () => {
       );
       const path = process.env["PATH"];
       process.env["PATH"] = `${wrapper}:${path ?? ""}`;
-      process.env["DIWAN_RUNNER_ONLY_TOKEN"] = "runner-only-value-7f3a";
+      process.env["APP_RUNNER_ONLY_TOKEN"] = "runner-only-value-7f3a";
       try {
         const spec = runSpec();
         await runs.start(spec);
@@ -1410,7 +1410,7 @@ describe("RunManager", () => {
         expect(events(spec.runId).at(-1)?.payload).toEqual({ outcome: "succeeded" });
       } finally {
         process.env["PATH"] = path;
-        delete process.env["DIWAN_RUNNER_ONLY_TOKEN"];
+        delete process.env["APP_RUNNER_ONLY_TOKEN"];
       }
       const calls = (await readFile(seen, "utf8")).split("---\n").filter((call) => call !== "");
       expect(calls.length).toBeGreaterThan(3);

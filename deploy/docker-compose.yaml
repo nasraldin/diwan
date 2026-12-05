@@ -45,11 +45,11 @@ services:
     command: ["ensure"]
     environment:
       # Checked here (it runs first): every-interface publishing is refused unless asked for.
-      DIWAN_PUBLISH_ADDRESS: ${DIWAN_PUBLISH_ADDRESS:-127.0.0.1}
-      DIWAN_PUBLISH_ALL_INTERFACES: ${DIWAN_PUBLISH_ALL_INTERFACES:-}
+      APP_PUBLISH_ADDRESS: ${APP_PUBLISH_ADDRESS:-127.0.0.1}
+      APP_PUBLISH_ALL_INTERFACES: ${APP_PUBLISH_ALL_INTERFACES:-}
     volumes:
       - secrets:/secrets
-      - ${DIWAN_BACKUP_DIR:-backups}:/backups
+      - ${APP_BACKUP_DIR:-backups}:/backups
       - ./secrets/secrets.sh:/usr/local/bin/diwan-secrets:ro
 
   postgres:
@@ -89,7 +89,7 @@ services:
     entrypoint: ["/usr/local/bin/diwan-backup"]
     command: ["heal-access"]
     volumes:
-      - ${DIWAN_BACKUP_DIR:-backups}:/backups
+      - ${APP_BACKUP_DIR:-backups}:/backups
       - secrets:/run/diwan-secrets:ro
       - ./backup/backup.sh:/usr/local/bin/diwan-backup:ro
     tmpfs:
@@ -127,7 +127,7 @@ services:
       # Fixed when the cluster is first created; 4 is plenty for one owner.
       NUM_HISTORY_SHARDS: "4"
       BIND_ON_IP: 0.0.0.0
-      LOG_LEVEL: ${DIWAN_TEMPORAL_LOG_LEVEL:-warn}
+      LOG_LEVEL: ${APP_TEMPORAL_LOG_LEVEL:-warn}
       DYNAMIC_CONFIG_FILE_PATH: /etc/diwan/temporal-dynamicconfig.yaml
     volumes:
       - secrets:/run/diwan-secrets:ro
@@ -163,30 +163,30 @@ services:
     build:
       context: ..
       dockerfile: deploy/server/Dockerfile
-    image: diwan-server:${DIWAN_SERVER_TAG:-local}
+    image: diwan-server:${APP_SERVER_TAG:-local}
     depends_on:
       postgres: { condition: service_healthy }
       db-access: { condition: service_completed_successfully }
     environment:
       # docs/03 §2.1 Modes; .env.example explains each. Inside the container the server
       # listens on every interface; what the host exposes is the `ports` line below.
-      DIWAN_HOST: 0.0.0.0
-      DIWAN_PORT: "4310"
-      DIWAN_DATABASE_PASSWORD_FILE: /run/diwan-secrets/diwan-db-password
-      DIWAN_SECRET_KEY_FILE: /run/diwan-secrets/diwan-secret-key
-      DIWAN_LOG_LEVEL: ${DIWAN_LOG_LEVEL:-info}
-      DIWAN_ALLOWED_ORIGINS: ${DIWAN_ALLOWED_ORIGINS:-}
-      DIWAN_ALLOWED_HOSTS: ${DIWAN_ALLOWED_HOSTS:-}
-      DIWAN_RP_ID: ${DIWAN_RP_ID:-}
-      DIWAN_RP_ORIGINS: ${DIWAN_RP_ORIGINS:-}
+      APP_HOST: 0.0.0.0
+      APP_PORT: "4310"
+      APP_DATABASE_PASSWORD_FILE: /run/diwan-secrets/diwan-db-password
+      APP_SECRET_KEY_FILE: /run/diwan-secrets/diwan-secret-key
+      APP_LOG_LEVEL: ${APP_LOG_LEVEL:-info}
+      APP_ALLOWED_ORIGINS: ${APP_ALLOWED_ORIGINS:-}
+      APP_ALLOWED_HOSTS: ${APP_ALLOWED_HOSTS:-}
+      APP_RP_ID: ${APP_RP_ID:-}
+      APP_RP_ORIGINS: ${APP_RP_ORIGINS:-}
     volumes:
       - secrets:/run/diwan-secrets:ro
     tmpfs:
       - /tmp:uid=10001,gid=10001,mode=0700
     ports:
       # Loopback by default. For Tailscale, keep it and use `tailscale serve`, or set
-      # DIWAN_PUBLISH_ADDRESS to this machine's tailnet IP (deploy/README.md). Never 0.0.0.0.
-      - "${DIWAN_PUBLISH_ADDRESS:-127.0.0.1}:${DIWAN_PUBLISH_PORT:-4310}:4310"
+      # APP_PUBLISH_ADDRESS to this machine's tailnet IP (deploy/README.md). Never 0.0.0.0.
+      - "${APP_PUBLISH_ADDRESS:-127.0.0.1}:${APP_PUBLISH_PORT:-4310}:4310"
     networks: [backend, edge]
     stop_grace_period: 15s
 
@@ -203,14 +203,14 @@ services:
     entrypoint: ["/usr/local/bin/diwan-backup"]
     command: ["run"]
     environment:
-      TZ: ${DIWAN_BACKUP_TZ:-UTC}
-      DIWAN_BACKUP_AT: ${DIWAN_BACKUP_AT:-02:30}
-      DIWAN_BACKUP_KEEP: ${DIWAN_BACKUP_KEEP:-14}
-      DIWAN_BACKUP_KEEP_LABELLED: ${DIWAN_BACKUP_KEEP_LABELLED:-14}
-      DIWAN_BACKUP_MAX_AGE_HOURS: ${DIWAN_BACKUP_MAX_AGE_HOURS:-26}
-      DIWAN_BACKUP_RETRY_SECONDS: ${DIWAN_BACKUP_RETRY_SECONDS:-3600}
+      TZ: ${APP_BACKUP_TZ:-UTC}
+      APP_BACKUP_AT: ${APP_BACKUP_AT:-02:30}
+      APP_BACKUP_KEEP: ${APP_BACKUP_KEEP:-14}
+      APP_BACKUP_KEEP_LABELLED: ${APP_BACKUP_KEEP_LABELLED:-14}
+      APP_BACKUP_MAX_AGE_HOURS: ${APP_BACKUP_MAX_AGE_HOURS:-26}
+      APP_BACKUP_RETRY_SECONDS: ${APP_BACKUP_RETRY_SECONDS:-3600}
     volumes:
-      - ${DIWAN_BACKUP_DIR:-backups}:/backups
+      - ${APP_BACKUP_DIR:-backups}:/backups
       - secrets:/run/diwan-secrets:ro
       - ./backup/backup.sh:/usr/local/bin/diwan-backup:ro
       - ./backup/restore.sh:/usr/local/bin/diwan-restore:ro
@@ -218,7 +218,7 @@ services:
       - /tmp:uid=999,gid=999,mode=0700
     networks: [backend]
     healthcheck:
-      # The newest nightly set is younger than DIWAN_BACKUP_MAX_AGE_HOURS (26; the service takes
+      # The newest nightly set is younger than APP_BACKUP_MAX_AGE_HOURS (26; the service takes
       # a catch-up set at start when it is not).
       test: ["CMD", "/usr/local/bin/diwan-backup", "check"]
       interval: 5m
@@ -241,7 +241,7 @@ services:
     tmpfs:
       - /tmp
     ports:
-      - "127.0.0.1:${DIWAN_TEMPORAL_UI_PORT:-8233}:8080"
+      - "127.0.0.1:${APP_TEMPORAL_UI_PORT:-8233}:8080"
     networks: [backend, edge]
 
 volumes:

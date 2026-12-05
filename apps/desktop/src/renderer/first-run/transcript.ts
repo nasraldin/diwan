@@ -1,4 +1,4 @@
-import type { PresetId, UpdatePreference } from "@diwan/contracts";
+import type { PresetId, UpdatePreference } from "@repo/contracts";
 
 import { type FlowState, type Step, passwordError, passwordStrength, workingDays } from "./flow.js";
 
@@ -89,7 +89,7 @@ export type FieldStatusTone = "Checking" | "Success" | "Error" | "Taken";
 
 export type Message =
   | { readonly kind: "time" }
-  | { readonly kind: "diwan"; readonly text: Text; readonly avatar: boolean }
+  | { readonly kind: "assistant"; readonly text: Text; readonly avatar: boolean }
   | { readonly kind: "you"; readonly text: Text }
   /** A2: the two choice cards, inline; `active` while they can still be picked. */
   | {
@@ -110,7 +110,7 @@ export type Message =
 export interface Aside {
   readonly step: Step;
   readonly you: Text | null;
-  readonly diwan: readonly Text[];
+  readonly assistant: readonly Text[];
 }
 
 const ORDER: readonly Step[] = [
@@ -146,7 +146,8 @@ const isResumed = (state: FlowState): boolean => state.resumedAt !== null;
 const seenBefore = (state: FlowState, step: Step): boolean =>
   state.resumedAt === null || index(state.resumedAt) < index(step);
 
-type Draft = Exclude<Message, { kind: "diwan" }> | { readonly kind: "diwan"; readonly text: Text };
+type Draft =
+  Exclude<Message, { kind: "assistant" }> | { readonly kind: "assistant"; readonly text: Text };
 
 interface TranscriptCtx {
   readonly state: FlowState;
@@ -419,7 +420,7 @@ export function transcript(state: FlowState, asides: readonly Aside[] = []): Mes
 
   const out: Draft[] = [{ kind: "time" }];
   const say = (key: string, values?: Record<string, Text>) => {
-    out.push({ kind: "diwan", text: k(key, values) });
+    out.push({ kind: "assistant", text: k(key, values) });
   };
   const you = (text: Text) => {
     out.push({ kind: "you", text });
@@ -429,7 +430,7 @@ export function transcript(state: FlowState, asides: readonly Aside[] = []): Mes
     for (const aside of asides) {
       if (aside.step !== step) continue;
       if (aside.you !== null) you(aside.you);
-      for (const text of aside.diwan) out.push({ kind: "diwan", text });
+      for (const text of aside.assistant) out.push({ kind: "assistant", text });
     }
     if (current(step) && replies !== null) out.push({ kind: "replies", replies, disabled });
   };
@@ -463,8 +464,8 @@ export function transcript(state: FlowState, asides: readonly Aside[] = []): Mes
 
   // The avatar shows on the first bubble of each run of Diwan messages.
   return out.map((message, i): Message => {
-    if (message.kind !== "diwan") return message;
-    return { kind: "diwan", text: message.text, avatar: out[i - 1]?.kind !== "diwan" };
+    if (message.kind !== "assistant") return message;
+    return { kind: "assistant", text: message.text, avatar: out[i - 1]?.kind !== "assistant" };
   });
 }
 
@@ -522,7 +523,7 @@ export function interpret(
   return { kind: "unknown", echo: !SECURE.has(state.step) };
 }
 
-// "Your Diwan so far" (So-far Items).
+// "Your setup so far" (So-far Items).
 
 export type SoFarState = "Done" | "Current" | "Upcoming";
 export interface SoFar {

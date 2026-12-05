@@ -1,4 +1,4 @@
-import type { RunUsageDelta } from "@diwan/contracts";
+import type { RunUsageDelta } from "@repo/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { AdapterEvent, AgentAdapter } from "../adapter.js";
@@ -82,7 +82,7 @@ export interface AdapterContractSubject {
   };
 }
 
-const MISSING_CLI = "/nonexistent/diwan-contract/agent-cli";
+const MISSING_CLI = "/nonexistent/app-contract/agent-cli";
 
 /**
  * Registers the contract suite for one adapter. Call it from that adapter's test file:

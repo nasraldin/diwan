@@ -2,7 +2,7 @@
 # Nightly backups of the Compose stack (docs/03 §5): one set per night with a custom-format
 # pg_dump of each database (Diwan's and Temporal's two), checked and checksummed.
 #
-#   diwan-backup run          the service: one set every night at DIWAN_BACKUP_AT (HH:MM in TZ,
+#   diwan-backup run          the service: one set every night at APP_BACKUP_AT (HH:MM in TZ,
 #                             default 02:30 UTC), and one at start when there is none yet, the
 #                             newest is too old, or a night was missed while it was down
 #   diwan-backup now [label]  take a set now, labelled `manual` unless you name another label
@@ -11,7 +11,7 @@
 #   diwan-backup export SET   write SET as a tar to stdout (to move it to another host)
 #   diwan-backup prune        apply the retention below
 #   diwan-backup check        healthcheck: the newest nightly set is younger than
-#                             DIWAN_BACKUP_MAX_AGE_HOURS (26)
+#                             APP_BACKUP_MAX_AGE_HOURS (26)
 #   diwan-backup heal-access  give each database's role back CONNECT if a restore that was
 #                             killed (SIGKILL) left it closed; waits for any running restore
 #   diwan-backup next-run [EPOCH]  when the next nightly set is due (seconds since the epoch)
@@ -19,10 +19,10 @@
 # A set is a folder /backups/<UTC time>Z[-label] holding <database>.dump, SHA256SUMS and
 # MANIFEST. It is written under a .partial- name and renamed only when every dump has been
 # read back with pg_restore --list, so a set that exists is complete. Nightly sets have no
-# label; the newest DIWAN_BACKUP_KEEP (14) are kept. Labelled sets (manual, pre-restore, …)
-# never count against the nightly ones: the newest DIWAN_BACKUP_KEEP_LABELLED (14) are kept.
+# label; the newest APP_BACKUP_KEEP (14) are kept. Labelled sets (manual, pre-restore, …)
+# never count against the nightly ones: the newest APP_BACKUP_KEEP_LABELLED (14) are kept.
 #
-# DIWAN_BACKUP_AT is local time in TZ. On a night when the clocks go forward past it (02:30 in
+# APP_BACKUP_AT is local time in TZ. On a night when the clocks go forward past it (02:30 in
 # most US and EU zones), the set is taken at the first minute after the change; on a night when
 # a time happens twice, at its first occurrence only. The server secret key is never in a set: keep it
 # apart (deploy/README.md). Each dump is a consistent snapshot of its database; the three are
@@ -30,13 +30,13 @@
 # database, not across them (stop them first for one snapshot: docker compose stop server temporal).
 set -eu
 
-BACKUPS=${DIWAN_BACKUPS_DIR:-/backups}
-SECRETS=${DIWAN_SECRETS_DIR:-/run/diwan-secrets}
-AT=${DIWAN_BACKUP_AT:-02:30}
-KEEP=${DIWAN_BACKUP_KEEP:-14}
-KEEP_LABELLED=${DIWAN_BACKUP_KEEP_LABELLED:-14}
-MAX_AGE_HOURS=${DIWAN_BACKUP_MAX_AGE_HOURS:-26}
-RETRY_SECONDS=${DIWAN_BACKUP_RETRY_SECONDS:-3600}
+BACKUPS=${APP_BACKUPS_DIR:-/backups}
+SECRETS=${APP_SECRETS_DIR:-/run/diwan-secrets}
+AT=${APP_BACKUP_AT:-02:30}
+KEEP=${APP_BACKUP_KEEP:-14}
+KEEP_LABELLED=${APP_BACKUP_KEEP_LABELLED:-14}
+MAX_AGE_HOURS=${APP_BACKUP_MAX_AGE_HOURS:-26}
+RETRY_SECONDS=${APP_BACKUP_RETRY_SECONDS:-3600}
 DATABASES="diwan temporal temporal_visibility"
 SET_PATTERN='[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]T[0-9][0-9][0-9][0-9][0-9][0-9]Z*'
 NIGHTLY_PATTERN='[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]T[0-9][0-9][0-9][0-9][0-9][0-9]Z'
@@ -49,20 +49,20 @@ fail() {
 }
 
 check_settings() {
-  echo "$AT" | grep -Eq '^([01][0-9]|2[0-3]):[0-5][0-9]$' || fail "DIWAN_BACKUP_AT must be HH:MM"
-  echo "$KEEP" | grep -Eq '^[1-9][0-9]*$' || fail "DIWAN_BACKUP_KEEP must be a whole number from 1"
+  echo "$AT" | grep -Eq '^([01][0-9]|2[0-3]):[0-5][0-9]$' || fail "APP_BACKUP_AT must be HH:MM"
+  echo "$KEEP" | grep -Eq '^[1-9][0-9]*$' || fail "APP_BACKUP_KEEP must be a whole number from 1"
   echo "$KEEP_LABELLED" | grep -Eq '^[1-9][0-9]*$' ||
-    fail "DIWAN_BACKUP_KEEP_LABELLED must be a whole number from 1"
+    fail "APP_BACKUP_KEEP_LABELLED must be a whole number from 1"
   echo "$MAX_AGE_HOURS" | grep -Eq '^[1-9][0-9]*$' ||
-    fail "DIWAN_BACKUP_MAX_AGE_HOURS must be a whole number from 1"
+    fail "APP_BACKUP_MAX_AGE_HOURS must be a whole number from 1"
   echo "$RETRY_SECONDS" | grep -Eq '^[1-9][0-9]*$' ||
-    fail "DIWAN_BACKUP_RETRY_SECONDS must be a whole number from 1"
+    fail "APP_BACKUP_RETRY_SECONDS must be a whole number from 1"
   # date(1) reads an unknown zone as UTC without a word: the set would run at the wrong hour.
   case "${TZ:-UTC}" in
-    "" | /* | *..* | *[!A-Za-z0-9_+/-]*) fail "DIWAN_BACKUP_TZ must be a time zone name such as Asia/Dubai" ;;
+    "" | /* | *..* | *[!A-Za-z0-9_+/-]*) fail "APP_BACKUP_TZ must be a time zone name such as Asia/Dubai" ;;
   esac
   [ "${TZ:-UTC}" = UTC ] || [ -f "/usr/share/zoneinfo/$TZ" ] ||
-    fail "DIWAN_BACKUP_TZ=$TZ is not a time zone this image knows (e.g. Asia/Dubai)"
+    fail "APP_BACKUP_TZ=$TZ is not a time zone this image knows (e.g. Asia/Dubai)"
 }
 
 # A set's name as diwan-backup list prints it; nothing that could reach outside $BACKUPS.
@@ -95,7 +95,7 @@ set_time() {
 # Local wall-clock time at EPOCH in TZ as a number, YYYYMMDDHHMM.
 wall() { date -d "@$1" +%Y%m%d%H%M; }
 
-# first_at DAY: the first instant (epoch) whose local time in TZ is DAY DIWAN_BACKUP_AT or
+# first_at DAY: the first instant (epoch) whose local time in TZ is DAY APP_BACKUP_AT or
 # later. Never parses a local time, so a time the clocks skip is no error: it gives the first
 # minute after the change. Scans forward from before the earliest possible local midnight
 # (UTC+14), an hour at a time while local time still rises (so it never jumps over the first
@@ -187,7 +187,7 @@ take() {
   sums=$(sums_of "$name") || fail "set $name was written but its SHA256SUMS does not read"
   log "wrote set $name ($(du -sh "$BACKUPS/$name" | cut -f1)), sums $sums"
   # diwan-restore keeps every set while it restores one of them.
-  [ "${DIWAN_BACKUP_NO_PRUNE:-}" = 1 ] || prune
+  [ "${APP_BACKUP_NO_PRUNE:-}" = 1 ] || prune
 }
 
 # The SHA-256 of a set's SHA256SUMS: one value that pins every dump in it.
@@ -198,9 +198,9 @@ sums_of() {
 }
 
 # Only one set at a time, whether the nightly run or `now`; diwan-restore holds the same lock
-# for its whole run and sets DIWAN_BACKUP_LOCK_HELD for the set it takes itself.
+# for its whole run and sets APP_BACKUP_LOCK_HELD for the set it takes itself.
 locked() {
-  if [ "${DIWAN_BACKUP_LOCK_HELD:-}" != 1 ]; then
+  if [ "${APP_BACKUP_LOCK_HELD:-}" != 1 ]; then
     exec 9>"$BACKUPS/.lock"
     flock 9
   fi

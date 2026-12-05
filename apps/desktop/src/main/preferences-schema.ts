@@ -1,4 +1,4 @@
-import { Locale } from "@diwan/contracts";
+import { Locale } from "@repo/contracts";
 import { z } from "zod";
 
 /**

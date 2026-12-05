@@ -4,6 +4,13 @@
 
 <h1 align="center">Diwan · ديوان</h1>
 
+Desktop builds use bundle ID `com.nasraldin.diwan`. The development renderer uses
+`https://app.diwan.localhost`. Packaged passkeys use the relying party configured for the signed
+release. For developers upgrading from a Diwan build, the desktop app starts with a fresh
+Diwan data folder. Existing development data and passkeys stay associated with the old app.
+Docker Compose also starts a new project and uses new volumes by default. The current environment
+variable names are listed in [`.env.example`](.env.example).
+
 <p align="center"><b>Your council of agents.</b><br/>
 An AI software engineering platform — plan, build, review, test and deliver with the agents you choose.</p>
 
@@ -88,11 +95,11 @@ Then read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request.
 ### More commands
 
 ```sh
-pnpm --filter @diwan/contracts openapi   # regenerate openapi.json after changing a schema
-pnpm --filter @diwan/contracts swift     # build and test the Swift client
-pnpm --filter @diwan/tokens generate     # regenerate the tokens after exporting the Figma variables (docs/13 §3)
-pnpm --filter @diwan/tokens swift:test   # test the Swift tokens (macOS)
-pnpm --filter @diwan/server db:generate  # write a migration after changing the Drizzle schema
+pnpm --filter @repo/contracts openapi   # regenerate openapi.json after changing a schema
+pnpm --filter @repo/contracts swift     # build and test the Swift client
+pnpm --filter @repo/tokens generate     # regenerate the tokens after exporting the Figma variables (docs/13 §3)
+pnpm --filter @repo/tokens swift:test   # test the Swift tokens (macOS)
+pnpm --filter @repo/server db:generate  # write a migration after changing the Drizzle schema
 pnpm check:go                            # the Go node: pinned Go, build for every system, lint, race tests, vulnerabilities
 pnpm proto                               # regenerate the Go, TypeScript, Swift and OpenAPI code from proto/
 pnpm check:proto                         # the schema: lint, breaking changes against main, generated code current
@@ -112,16 +119,16 @@ The same images run CI's Windows jobs on the owner's Mac ([`.github/runners/qemu
 
 ### Run the server yourself
 
-To run the server (`node apps/server/dist/main.js` after `pnpm --filter @diwan/server build`), it needs `DATABASE_URL` and a secret key file outside the repo:
+To run the server (`node apps/server/dist/main.js` after `pnpm --filter @repo/server build`), it needs `DATABASE_URL` and a secret key file outside the repo:
 
 ```sh
 mkdir -p ~/.config/diwan && (umask 077 && openssl rand -base64 32 > ~/.config/diwan/secret.key)   # 32 random bytes, base64
-export DIWAN_SECRET_KEY_FILE=~/.config/diwan/secret.key
+export APP_SECRET_KEY_FILE=~/.config/diwan/secret.key
 ```
 
 While no owner exists, the server prints a one-time setup code on stderr; creating the owner from another machine needs it ([14 §3](docs/14-security-and-privacy.md)). `.env.example` lists every variable.
 
-To run server tests against another Postgres, such as the Compose one, set `DIWAN_TEST_DATABASE_URL`; `DIWAN_TEST_LOG=debug` shows the server logs (see `.env.example`). To run the whole control plane on a server, follow [deploy/README.md](deploy/README.md).
+To run server tests against another Postgres, such as the Compose one, set `APP_TEST_DATABASE_URL`; `APP_TEST_LOG=debug` shows the server logs (see `.env.example`). To run the whole control plane on a server, follow [deploy/README.md](deploy/README.md).
 
 ## Documentation map
 

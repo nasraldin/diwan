@@ -23,8 +23,8 @@
 # and recovery codes stop working.
 set -eu
 
-BACKUPS=${DIWAN_BACKUPS_DIR:-/backups}
-SECRETS=${DIWAN_SECRETS_DIR:-/run/diwan-secrets}
+BACKUPS=${APP_BACKUPS_DIR:-/backups}
+SECRETS=${APP_SECRETS_DIR:-/run/diwan-secrets}
 DATABASES="diwan temporal temporal_visibility"
 
 log() { echo "diwan-restore: $*" >&2; }
@@ -135,7 +135,7 @@ if [ "$writers" -ne 0 ]; then
 fi
 
 log "saving the current databases first"
-DIWAN_BACKUP_LOCK_HELD=1 DIWAN_BACKUP_NO_PRUNE=1 diwan-backup now pre-restore
+APP_BACKUP_LOCK_HELD=1 APP_BACKUP_NO_PRUNE=1 diwan-backup now pre-restore
 
 for database in $DATABASES; do
   owner=$(owner_of "$database")

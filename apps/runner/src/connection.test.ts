@@ -1,6 +1,6 @@
 import { generateKeyPairSync } from "node:crypto";
 
-import { type RunnerMessage, ServerMessage } from "@diwan/contracts";
+import { type RunnerMessage, ServerMessage } from "@repo/contracts";
 import { pino } from "pino";
 import { afterEach, describe, expect, it } from "vitest";
 import { WebSocketServer } from "ws";

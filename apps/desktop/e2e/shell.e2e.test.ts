@@ -10,14 +10,14 @@ import {
   RunnerEnrollment,
   type RunSpec,
   TokenPair,
-} from "@diwan/contracts";
-import { FileKeyStore, RunnerDaemon, type RunnerDaemonOptions, enroll } from "@diwan/runner";
+} from "@repo/contracts";
+import { FileKeyStore, RunnerDaemon, type RunnerDaemonOptions, enroll } from "@repo/runner";
 import { type ElectronApplication, type Page, _electron } from "playwright-core";
 import { pino } from "pino";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { ControlPlaneStatus } from "../src/node/status.js";
-import type { DiwanDesktopApi } from "../src/main/api.js";
+import type { DesktopApi } from "../src/main/api.js";
 import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
 import { controlNode, stopNode } from "../test/appnode.js";
 import { emptyAppDataDir, eventually } from "../test/helpers.js";
@@ -35,7 +35,7 @@ const SHOTS = fileURLToPath(new URL("screenshots/", import.meta.url));
 const ELECTRON = createRequire(import.meta.url)("electron") as unknown as string;
 
 interface AppWindow {
-  diwan: DiwanDesktopApi;
+  app: DesktopApi;
 }
 
 const OWNER = {
@@ -327,7 +327,7 @@ describe("desktop shell (DIW-113)", () => {
     app = await _electron.launch({
       executablePath: ELECTRON,
       args: [APP_DIR],
-      env: { ...process.env, DIWAN_DATA_DIR: dataDir },
+      env: { ...process.env, APP_DATA_DIR: dataDir },
       // Busy turbo verify: Electron boot can exceed 60 s while other packages finish.
       timeout: 60_000,
     });
@@ -346,7 +346,7 @@ describe("desktop shell (DIW-113)", () => {
     });
     const status = await eventually(async () => {
       const current: ControlPlaneStatus = await page.evaluate(() =>
-        (globalThis as unknown as AppWindow).diwan.controlPlane.getStatus(),
+        (globalThis as unknown as AppWindow).app.controlPlane.getStatus(),
       );
       if (current.phase === "failed") throw new Error(JSON.stringify(current.error));
       return current.phase === "ready" ? current : undefined;
@@ -355,7 +355,7 @@ describe("desktop shell (DIW-113)", () => {
 
     // The owner (first run is DIW-111; here the harness creates it with the setup code).
     const setup = await page.evaluate(() =>
-      (globalThis as unknown as AppWindow).diwan.controlPlane.getSetupCode(),
+      (globalThis as unknown as AppWindow).app.controlPlane.getSetupCode(),
     );
     const created = await fetch(`${serverUrl}/v1/owner`, {
       method: "POST",

@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
 import { cx } from "./cx.js";
-import { DiwanAvatar } from "./diwan-avatar.js";
+import { AssistantAvatar } from "./assistant-avatar.js";
 
 export interface ChatBubbleProps {
   /** Figma `Sender`: Diwan (start side, with the avatar slot) or You (end side). */
-  sender: "Diwan" | "You";
+  sender: "assistant" | "owner";
   /**
    * Figma `Show avatar`: only the first bubble of a run of Diwan messages shows it; the others
    * keep the empty 28 px slot. Ignored for You.
@@ -30,8 +30,10 @@ export function ChatBubble({
 }: Readonly<ChatBubbleProps>): React.JSX.Element {
   return (
     <div className={cx("dw-chat-bubble", className)} data-sender={sender.toLowerCase()}>
-      {sender === "Diwan" && (
-        <span className="dw-chat-bubble__avatar">{showAvatar && <DiwanAvatar size="SM" />}</span>
+      {sender === "assistant" && (
+        <span className="dw-chat-bubble__avatar">
+          {showAvatar && <AssistantAvatar size="SM" />}
+        </span>
       )}
       <div className="dw-chat-bubble__bubble">
         {senderLabel !== undefined && <span className="dw-visually-hidden">{senderLabel} </span>}

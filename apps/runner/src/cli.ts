@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
 
-import { ClaudeCodeAdapter } from "@diwan/adapters";
+import { ClaudeCodeAdapter } from "@repo/adapters";
 import { pino } from "pino";
 
 import { DEFAULT_HOME } from "./home.js";
@@ -13,7 +13,7 @@ const USAGE = `Usage:
   diwan-runner start [--home <folder>] [--max-concurrency <n>]
   diwan-runner scan [--json]
 
-The Diwan folder is ${DEFAULT_HOME} unless --home or DIWAN_HOME says otherwise.
+The Diwan folder is ${DEFAULT_HOME} unless --home or APP_HOME says otherwise.
 --key-store file keeps the machine key in a private file instead of the OS keychain; use it only
 on a headless server only you can sign in to.`;
 
@@ -58,7 +58,7 @@ async function startCommand(values: CliValues, home: string): Promise<number> {
   }
   const daemon = await RunnerDaemon.start({
     home,
-    logger: pino({ level: process.env["DIWAN_LOG_LEVEL"] ?? "info" }),
+    logger: pino({ level: process.env["APP_LOG_LEVEL"] ?? "info" }),
     adapters: [new ClaudeCodeAdapter()],
     ...(maxConcurrency === undefined ? {} : { maxConcurrency }),
   });
@@ -104,7 +104,7 @@ async function main(argv: string[]): Promise<number> {
       help: { type: "boolean" },
     },
   });
-  const home = values.home ?? process.env["DIWAN_HOME"] ?? DEFAULT_HOME;
+  const home = values.home ?? process.env["APP_HOME"] ?? DEFAULT_HOME;
   if (values.help === true || command === undefined) {
     process.stdout.write(`${USAGE}\n`);
     return command === undefined ? 1 : 0;

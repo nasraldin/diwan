@@ -4,7 +4,7 @@ import {
   type RunEvent,
   type RunnerTool,
   UsageSummary,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import pg from "pg";
 import { afterEach, describe, expect, it } from "vitest";
 

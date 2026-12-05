@@ -10,7 +10,7 @@ import {
   type RunSpec,
   RUNNER_FRAME_MAX_BYTES,
   type RunnerMessage,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import pg from "pg";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -188,7 +188,11 @@ describe("enrollment", () => {
     const first = await enroll(server, token);
     expect(first.status).toBe(201);
     const runner = Runner.parse(await first.json());
-    expect(runner).toMatchObject({ name: "MacBook", state: "offline", homeFolder: "~/Diwan" });
+    expect(runner).toMatchObject({
+      name: "MacBook",
+      state: "offline",
+      homeFolder: "~/Diwan",
+    });
 
     const again = await enroll(server, token);
     expect(again.status).toBe(401);

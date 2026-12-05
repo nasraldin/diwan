@@ -1,5 +1,5 @@
 {
-  "name": "@diwan/workflows",
+  "name": "@repo/workflows",
   "version": "0.0.0",
   "private": true,
   "description": "Temporal workflows and server-side activities.",
@@ -22,7 +22,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@diwan/eslint-config": "workspace:*",
+    "@repo/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",

@@ -90,8 +90,10 @@ describe("Step by step pages", () => {
         serverInput: "https://x",
         server: status,
       });
-    expect(prominent(server({ state: "unreachable", code: "not_diwan" }))).toContain("disabled");
-    expect(server({ state: "unreachable", code: "not_diwan" })).toContain(
+    expect(prominent(server({ state: "unreachable", code: "not_app_server" }))).toContain(
+      "disabled",
+    );
+    expect(server({ state: "unreachable", code: "not_app_server" })).toContain(
       "Something answers at this address, but it isn’t a Diwan server",
     );
     expect(

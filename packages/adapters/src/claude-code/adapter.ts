@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { realpath } from "node:fs/promises";
 
-import type { RunSpec } from "@diwan/contracts";
+import type { RunSpec } from "@repo/contracts";
 
 import {
   type AdapterEvent,

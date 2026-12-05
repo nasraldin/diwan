@@ -1,4 +1,4 @@
-import { RunEvent } from "@diwan/contracts";
+import { RunEvent } from "@repo/contracts";
 import { describe, expect, it } from "vitest";
 
 import { inertText } from "./agent-text.js";
@@ -140,7 +140,7 @@ describe("agent text in the run terminal is inert", () => {
   });
 
   it("leaves ordinary text alone, Arabic and emoji included", () => {
-    const plain = "pnpm --filter @diwan/desktop test -- 'تشغيل' 👩\u200d💻 ½ é";
+    const plain = "pnpm --filter @repo/desktop test -- 'تشغيل' 👩\u200d💻 ½ é";
     expect(inertText(plain)).toBe(plain);
   });
 

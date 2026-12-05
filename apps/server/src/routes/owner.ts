@@ -9,7 +9,7 @@ import {
   getAuthStatus,
   getOwner,
   updateOwner,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import type { FastifyInstance } from "fastify";
 
 import { checkPassword, hashPassword } from "../auth/password.js";

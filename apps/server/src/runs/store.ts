@@ -6,7 +6,7 @@ import {
   RunPauseReason,
   RunStage,
   RunState,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import { and, asc, desc, eq, gt, inArray } from "drizzle-orm";
 
 import type { Database, Executor } from "../db/client.js";

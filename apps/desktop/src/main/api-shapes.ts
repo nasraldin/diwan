@@ -1,4 +1,4 @@
-import type { ApiErrorCode } from "@diwan/contracts";
+import type { ApiErrorCode } from "@repo/contracts";
 import {
   createWorkspace,
   getOwner,
@@ -14,7 +14,7 @@ import {
   resumeRun,
   startRun,
   stopRun,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 
 /**
  * Shapes the page and the main process share over the bridge. Plain module (no Node, no
@@ -48,7 +48,7 @@ export type ServerCheckErrorCode =
   | "insecure_url"
   | "unreachable"
   | "tls_failed"
-  | "not_diwan"
+  | "not_app_server"
   | "not_ready"
   | "forbidden";
 

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { type ElectronApplication, type Page, _electron } from "playwright-core";
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { DiwanDesktopApi } from "../src/main/api.js";
+import type { DesktopApi } from "../src/main/api.js";
 import type { ControlPlaneStatus } from "../src/node/status.js";
 import { uninstallNode } from "../test/appnode.js";
 import { emptyAppDataDir, processesMentioning } from "../test/helpers.js";
@@ -16,13 +16,13 @@ import { emptyAppDataDir, processesMentioning } from "../test/helpers.js";
  * Functions given to `page.evaluate` run in the page, so each one casts `globalThis` itself.
  */
 interface AppWindow {
-  diwan: DiwanDesktopApi;
+  app: DesktopApi;
   recordPhase(phase: string): Promise<void>;
 }
 
 /**
  * The real app: Electron, its preload bridge and the node on this machine, on an empty data
- * folder (DIWAN_DATA_DIR). Each guest uses its native credential store.
+ * folder (APP_DATA_DIR). Each guest uses its native credential store.
  */
 
 // No trailing separator: on Windows a trailing backslash escapes the quote around the argument.
@@ -52,7 +52,7 @@ async function launch(dataDir: string): Promise<{ app: ElectronApplication; page
   const app = await _electron.launch({
     executablePath: ELECTRON,
     args: [APP_DIR],
-    env: { ...process.env, DIWAN_DATA_DIR: dataDir },
+    env: { ...process.env, APP_DATA_DIR: dataDir },
     timeout: LAUNCH_MS,
   });
   apps.push(app);
@@ -61,7 +61,7 @@ async function launch(dataDir: string): Promise<{ app: ElectronApplication; page
 }
 
 const getStatus = (page: Page): Promise<ControlPlaneStatus> =>
-  page.evaluate(() => (globalThis as unknown as AppWindow).diwan.controlPlane.getStatus());
+  page.evaluate(() => (globalThis as unknown as AppWindow).app.controlPlane.getStatus());
 
 async function ready(page: Page): Promise<ControlPlaneStatus> {
   const deadline = Date.now() + READY_MS;
@@ -113,17 +113,17 @@ describe("Diwan app on a fresh data folder", () => {
         await first.page.exposeFunction("recordPhase", (phase: string) => pushed.push(phase));
         await first.page.evaluate(() => {
           const page = globalThis as unknown as AppWindow;
-          page.diwan.controlPlane.onStatus((status) => {
+          page.app.controlPlane.onStatus((status) => {
             void page.recordPhase(status.phase);
           });
         });
 
         // Nothing starts until the owner picks "On this Mac" (first run A2, docs/17 §3).
-        // Match the node's data folder only: Electron helpers also mention DIWAN_DATA_DIR.
+        // Match the node's data folder only: Electron helpers also mention APP_DATA_DIR.
         expect((await getStatus(first.page)).phase).toBe("stopped");
         expect(await processesMentioning(join(dataDir, "node"))).toEqual([]);
         await first.page.evaluate(() =>
-          (globalThis as unknown as AppWindow).diwan.connection.useThisMac(),
+          (globalThis as unknown as AppWindow).app.connection.useThisMac(),
         );
 
         const status = await ready(first.page);
@@ -135,7 +135,7 @@ describe("Diwan app on a fresh data folder", () => {
         // This machine does not type a setup code: the node listens on loopback.
         expect(status.setupCodeAvailable).toBe(false);
         const setup = await first.page.evaluate(() =>
-          (globalThis as unknown as AppWindow).diwan.controlPlane.getSetupCode(),
+          (globalThis as unknown as AppWindow).app.controlPlane.getSetupCode(),
         );
         expect(setup).toBeNull();
         const created = await fetch(`${status.serverUrl ?? ""}/v1/owner`, {

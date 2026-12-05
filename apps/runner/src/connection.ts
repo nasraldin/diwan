@@ -9,7 +9,7 @@ import {
   RunnerMessage,
   ServerMessage,
   runnerChannel,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import type { Logger } from "pino";
 import { WebSocket } from "ws";
 

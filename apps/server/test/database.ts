@@ -32,5 +32,5 @@ export async function createTestDatabase(): Promise<TestDatabase> {
   };
 }
 
-/** A logger that writes nothing; set DIWAN_TEST_LOG=debug to see server logs. */
-export const testLogger = pino({ level: process.env["DIWAN_TEST_LOG"] ?? "silent" });
+/** A logger that writes nothing; set APP_TEST_LOG=debug to see server logs. */
+export const testLogger = pino({ level: process.env["APP_TEST_LOG"] ?? "silent" });

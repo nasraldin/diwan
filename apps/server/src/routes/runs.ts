@@ -14,7 +14,7 @@ import {
   resumeRun,
   startRun,
   stopRun,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import type { FastifyInstance } from "fastify";
 
 import type { EventLog } from "../events/log.js";

@@ -1,0 +1,10 @@
+{
+  "name": {
+    "en": "Diwan",
+    "ar": "ديوان"
+  },
+  "appId": "com.nasraldin.diwan",
+  "slug": "diwan",
+  "developmentRpId": "diwan.localhost",
+  "databaseName": "diwan"
+}

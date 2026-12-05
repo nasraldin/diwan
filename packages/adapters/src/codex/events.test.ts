@@ -278,7 +278,7 @@ describe("real transcripts", () => {
   };
 
   it("file-change.jsonl: an apply_patch edit becomes file_changed, relative to the worktree", () => {
-    const { events, mapper } = replay("file-change.jsonl", "/tmp/diwan-codex-real");
+    const { events, mapper } = replay("file-change.jsonl", "/tmp/app-codex-real");
     expect(events).toEqual([
       { type: "file_changed", payload: { path: "hello.txt", change: "added", previousPath: null } },
     ]);
@@ -289,7 +289,7 @@ describe("real transcripts", () => {
   });
 
   it("command.jsonl: commands with exit codes, interim messages as activity", () => {
-    const { events } = replay("command.jsonl", "/tmp/diwan-codex-real");
+    const { events } = replay("command.jsonl", "/tmp/app-codex-real");
     expect(events.find((event) => event.type === "command")).toEqual({
       type: "command",
       payload: { command: "/bin/zsh -lc 'ls -1'", exitCode: 0 },

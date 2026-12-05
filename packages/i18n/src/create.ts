@@ -1,3 +1,4 @@
+import { brand } from "@repo/contracts/brand";
 import i18next, { type i18n } from "i18next";
 import ICU from "i18next-icu";
 
@@ -38,7 +39,7 @@ export async function createI18n(locale: Locale): Promise<i18n> {
       },
       keySeparator: false,
       nsSeparator: false,
-      interpolation: { escapeValue: false },
+      interpolation: { escapeValue: false, defaultVariables: { brand: brand.name[locale] } },
       returnNull: false,
     });
   return instance;

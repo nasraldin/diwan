@@ -1,4 +1,4 @@
-import type { RunEvent } from "@diwan/contracts";
+import type { RunEvent } from "@repo/contracts";
 import { describe, expect, it } from "vitest";
 
 import { type RunProgress, applyRunEvent, unpricedLegacyUsage } from "./projection.js";

@@ -1,4 +1,4 @@
-import { RUNNER_FRAME_MAX_BYTES } from "@diwan/contracts";
+import { RUNNER_FRAME_MAX_BYTES } from "@repo/contracts";
 import websocket from "@fastify/websocket";
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from "fastify";
 import type pg from "pg";
@@ -88,7 +88,7 @@ const BODY_LIMIT = 1_048_576;
 const CLOSE_GRACE_MS = 2_000;
 
 /**
- * Builds the API: every route from `@diwan/contracts`, the event stream, and error handling.
+ * Builds the API: every route from `@repo/contracts`, the event stream, and error handling.
  * Not listening yet; {@link startServer} does that.
  */
 export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> {

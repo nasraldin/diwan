@@ -1,4 +1,4 @@
-import { CapsuleButton, InlineAlert, PanelHeader } from "@diwan/ui";
+import { CapsuleButton, InlineAlert, PanelHeader } from "@repo/ui";
 import { type ReactNode, useEffect, useId, useRef } from "react";
 
 import type { ControlPlaneStatus } from "../../main/api.js";

@@ -1,6 +1,6 @@
 import { hostname, platform as osPlatform } from "node:os";
 
-import type { AgentAdapter } from "@diwan/adapters";
+import type { AgentAdapter } from "@repo/adapters";
 import {
   EnrollRunnerRequest,
   EnrollmentToken,
@@ -8,7 +8,7 @@ import {
   Runner as RunnerSchema,
   type RunnerOs,
   type RunnerTool,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import { type Logger, pino } from "pino";
 
 import manifest from "../package.json" with { type: "json" };

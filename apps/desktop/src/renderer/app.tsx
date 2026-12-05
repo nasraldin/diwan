@@ -1,4 +1,4 @@
-import type { DomainEvent, Run, Runner } from "@diwan/contracts";
+import type { DomainEvent, Run, Runner } from "@repo/contracts";
 import { useCallback, useEffect, useState } from "react";
 
 import type {

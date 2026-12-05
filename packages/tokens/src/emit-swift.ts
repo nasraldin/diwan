@@ -11,10 +11,10 @@ function describe(value: ColorValue): string {
 }
 
 /**
- * Tokens.swift for the DiwanTokens package. Members are the iOS code syntax from Figma:
- * `Color.dw.<member>`, `CGFloat.dw.<member>` and `dwLanguage.<member>` (a DWLanguage, read
+ * Tokens.swift for the DesignTokens package. Members are the iOS code syntax from Figma:
+ * `Color.dw.<member>`, `CGFloat.dw.<member>` and `dwLanguage.<member>` (a DesignLanguage, read
  * from the SwiftUI environment). Colours are resolved from the primitives; Swift exposes
- * semantic tokens only. Support code lives in DynamicColor.swift and DWLanguage+Environment.swift.
+ * semantic tokens only. Support code lives in DynamicColor.swift and DesignLanguage+Environment.swift.
  */
 export function emitSwift(tokens: TokenSet): string {
   const lines: string[] = [
@@ -46,14 +46,14 @@ export function emitSwift(tokens: TokenSet): string {
     "/// Values that change with the interface language, from the Figma Language collection:",
     "/// the font family, and line height and letter-spacing (points) per text style.",
     "/// Read it from the environment: `@Environment(\\.dwLanguage) private var dwLanguage`.",
-    "public struct DWLanguage: Equatable, Sendable {",
+    "public struct DesignLanguage: Equatable, Sendable {",
     ...tokens.language.flatMap((t) => [
       `  /// \`${t.name}\``,
       `  public let ${t.member}: ${t.kind === "string" ? "String" : "CGFloat"}`,
     ]),
     "",
     "  /// English (Geist).",
-    "  public static let english = DWLanguage(",
+    "  public static let english = DesignLanguage(",
     ...tokens.language.map(
       (t, i, all) =>
         `    ${t.member}: ${t.kind === "string" ? JSON.stringify(t.en) : String(t.en)}${i === all.length - 1 ? "" : ","}`,
@@ -61,7 +61,7 @@ export function emitSwift(tokens: TokenSet): string {
     "  )",
     "",
     "  /// العربية (Readex Pro, right to left).",
-    "  public static let arabic = DWLanguage(",
+    "  public static let arabic = DesignLanguage(",
     ...tokens.language.map(
       (t, i, all) =>
         `    ${t.member}: ${t.kind === "string" ? JSON.stringify(t.ar) : String(t.ar)}${i === all.length - 1 ? "" : ","}`,

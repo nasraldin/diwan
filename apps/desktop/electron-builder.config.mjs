@@ -9,6 +9,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { brand } from "@repo/contracts/brand";
+
 import { goExecutable } from "../../scripts/go/toolchain.mjs";
 
 import { checkPackagedApp } from "./dist/packaging/check-package.js";
@@ -28,10 +30,15 @@ const GOOS = { mac: "darwin", linux: "linux", win: "windows" }[TARGET];
 const supportedArchs = TARGET === "mac" ? ["arm64"] : ["x64", "arm64"];
 const requestedArchs = supportedArchs.filter((arch) => process.argv.includes(`--${arch}`));
 const ARCHS = requestedArchs.length > 0 ? requestedArchs : supportedArchs;
-const PRODUCT_NAME = "Diwan";
+const PRODUCT_NAME = brand.name.en;
 const RELEASE = releaseEnv(process.env);
-const APP_ID = RELEASE.appId ?? "io.github.nasraldin.diwan";
-const FILE_NAME = PRODUCT_NAME.toLowerCase();
+if (RELEASE.appId !== undefined && RELEASE.appId !== brand.appId) {
+  throw new Error(
+    `APP_BUNDLE_ID must match the bundle ID in the brand configuration (${brand.appId})`,
+  );
+}
+const APP_ID = brand.appId;
+const FILE_NAME = brand.slug;
 const storeVersion = TARGET === "win" ? process.env["WINDOWS_STORE_VERSION"] : undefined;
 const storeIdentity = process.env["WINDOWS_STORE_IDENTITY_NAME"];
 const storePublisher = process.env["WINDOWS_STORE_PUBLISHER"];
@@ -120,7 +127,7 @@ export default {
   appId: APP_ID,
   toolsets: { appimage: "1.0.3" },
   extraMetadata: {
-    diwan: packagedPasskeys(mac.passkeys),
+    passkeys: packagedPasskeys(mac.passkeys),
     desktopName: `${FILE_NAME}.desktop`,
     ...(storeVersion === undefined ? {} : { version: storeVersion }),
   },
@@ -133,14 +140,14 @@ export default {
     "!dist/appnode.exe",
     "!dist/appnode-*/**",
     "package.json",
-    "!node_modules/@diwan/*/{src,scripts,swift,fixtures,test}/**",
-    "!node_modules/@diwan/*/{tsconfig*.json,turbo.json,vitest.config.ts,drizzle.config.ts}",
-    "!node_modules/@diwan/*/{.turbo,coverage}/**",
+    "!node_modules/@repo/*/{src,scripts,swift,fixtures,test}/**",
+    "!node_modules/@repo/*/{tsconfig*.json,turbo.json,vitest.config.ts,drizzle.config.ts}",
+    "!node_modules/@repo/*/{.turbo,coverage}/**",
     "!**/*.{log,tsbuildinfo}",
     "!node_modules/embedded-postgres/**",
     "!node_modules/@embedded-postgres/**",
     "!node_modules/pg/**",
-    "!node_modules/@diwan/server/**",
+    "!node_modules/@repo/server/**",
   ],
   extraResources: [{ from: `dist/appnode-\${arch}/${BINARY}`, to: BINARY }],
   afterPack: checkPackagedApp,
@@ -176,12 +183,12 @@ export default {
     ? {}
     : {
         appx: {
-          displayName: "Moca Studio",
-          applicationId: "com.nasraldin.mocastudio",
+          displayName: PRODUCT_NAME,
+          applicationId: APP_ID,
           identityName: storeIdentity,
           publisher: storePublisher,
           publisherDisplayName: storePublisherDisplayName,
-          artifactName: "moca-studio-${version}-windows-${arch}.msix",
+          artifactName: `${FILE_NAME}-\${version}-windows-\${arch}.msix`,
           minVersion: "10.0.22000.0",
         },
       }),

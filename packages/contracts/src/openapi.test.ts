@@ -183,7 +183,7 @@ describe("OpenAPI document", () => {
     }
   });
 
-  it("matches the committed openapi/openapi.json (run `pnpm --filter @diwan/contracts openapi`)", () => {
+  it("matches the committed openapi/openapi.json (run `pnpm --filter @repo/contracts openapi`)", () => {
     const committed = readFileSync(new URL("../openapi/openapi.json", import.meta.url), "utf8");
     expect(committed).toBe(serialiseOpenApiDocument(document));
   });

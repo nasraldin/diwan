@@ -29,7 +29,7 @@ env:
 #   secure-development §4. Trivy image scans wait for release images.
 # - swift client runs only when packages/contracts/** or this file changes.
 # - desktop e2e (macos) and desktop e2e (linux) run on the owner's Mac (Tart,
-#   QEMU), when the change reaches @diwan/desktop's tests.
+#   QEMU), when the change reaches @repo/desktop's tests.
 # - desktop build (linux) and desktop build (windows) package the desktop app for Linux and
 #   Windows (x64, arm64) on the same condition. The Windows job also runs Electron E2E in its signed-in guest.
 # The decision is .github/scripts/ci-changes.sh, tested by ci-changes.test.sh in the changes job.
@@ -136,7 +136,7 @@ jobs:
 
       - name: Install the schema generator
         if: matrix.check == 'schema'
-        run: pnpm --filter @diwan/api-client install --frozen-lockfile
+        run: pnpm --filter @repo/api-client install --frozen-lockfile
 
       - name: Restore Turborepo cache
         if: matrix.check == 'workspace'
@@ -277,7 +277,7 @@ jobs:
           restore-keys: |
             swiftpm-6.4.2-${{ runner.os }}-${{ runner.arch }}-
 
-      - name: Build and test DiwanAPI
+      - name: Build and test AppAPI
         run: |
           swift --version
           swift test --package-path packages/contracts/swift
@@ -289,7 +289,7 @@ jobs:
   desktop-e2e-macos:
     # The desktop app's Electron e2e (apps/desktop/e2e) needs macOS with a window server. It runs
     # on the owner's Mac, one fresh Tart VM per job (.github/runners/macos/README.md), whenever
-    # the change reaches @diwan/desktop's tests (every task on main or when the changes job failed).
+    # the change reaches @repo/desktop's tests (every task on main or when the changes job failed).
     name: desktop e2e (macos)
     needs: changes
     # Never a fork's code on the owner's Mac (the repository's fork-PR setting is the real gate).
@@ -337,7 +337,7 @@ jobs:
 
       - name: Build the desktop app and what it uses
         if: steps.reach.outputs.run == 'true'
-        run: pnpm turbo run build --filter=@diwan/desktop...
+        run: pnpm turbo run build --filter=@repo/desktop...
 
       # The tests' data folders (and the node's logs in them) go under the job's
       # temporary folder, so a failed run can keep them.
@@ -348,7 +348,7 @@ jobs:
           E2E_KEEP_DATA: "1"
         run: |
           mkdir -p "$E2E_TMP"
-          TMPDIR="$E2E_TMP" pnpm --filter @diwan/desktop run test:e2e
+          TMPDIR="$E2E_TMP" pnpm --filter @repo/desktop run test:e2e
 
       - name: Keep the screenshots and node logs of a failed run
         if: failure() && steps.reach.outputs.run == 'true'
@@ -421,18 +421,18 @@ jobs:
 
       - name: Build the desktop app and what it uses
         if: steps.reach.outputs.run == 'true'
-        run: pnpm turbo run build --filter=@diwan/desktop...
+        run: pnpm turbo run build --filter=@repo/desktop...
 
       - name: Build the native AppImage
         if: steps.reach.outputs.run == 'true'
         env:
           ARCH: ${{ matrix.arch }}
         run: |
-          pnpm --filter @diwan/desktop exec electron-builder --config electron-builder.config.mjs --linux AppImage "--$ARCH"
+          pnpm --filter @repo/desktop exec electron-builder --config electron-builder.config.mjs --linux AppImage "--$ARCH"
           images=(apps/desktop/release/*.AppImage)
           test "${#images[@]}" -eq 1
           test -s "${images[0]}"
-          echo "DIWAN_E2E_APPIMAGE=$(realpath "${images[0]}")" >> "$GITHUB_ENV"
+          echo "APP_E2E_APPIMAGE=$(realpath "${images[0]}")" >> "$GITHUB_ENV"
 
       # The tests' data folders (and the node's logs in them) go under the job's
       # temporary folder, so a failed run can keep them.
@@ -443,7 +443,7 @@ jobs:
           E2E_KEEP_DATA: "1"
         run: |
           mkdir -p "$E2E_TMP"
-          TMPDIR="$E2E_TMP" pnpm --filter @diwan/desktop run test:e2e
+          TMPDIR="$E2E_TMP" pnpm --filter @repo/desktop run test:e2e
 
       - name: Keep the screenshots and node logs of a failed run
         if: failure() && steps.reach.outputs.run == 'true'
@@ -457,7 +457,7 @@ jobs:
 
   desktop-build-linux:
     # The Linux packages of the desktop app (AppImage and .deb, x64 and arm64; DIW-888), built on
-    # the Linux runners whenever the change reaches @diwan/desktop. The Windows package is built
+    # the Linux runners whenever the change reaches @repo/desktop. The Windows package is built
     # below, on Windows; macOS is packaged by the owner (docs/14 §5).
     name: desktop build (linux)
     needs: changes
@@ -501,11 +501,11 @@ jobs:
 
       - name: Build the desktop app and what it uses
         if: steps.reach.outputs.run == 'true'
-        run: pnpm turbo run build --filter=@diwan/desktop...
+        run: pnpm turbo run build --filter=@repo/desktop...
 
       - name: Package for Linux
         if: steps.reach.outputs.run == 'true'
-        run: pnpm --filter @diwan/desktop run package:linux
+        run: pnpm --filter @repo/desktop run package:linux
 
       - name: List the packages
         if: steps.reach.outputs.run == 'true'
@@ -514,7 +514,7 @@ jobs:
   desktop-build-windows:
     # The Windows installers of the desktop app (NSIS, x64 and arm64; DIW-888), built on Windows:
     # the owner's Mac, one fresh Windows 11 VM per job (.github/runners/qemu/README.md), whenever
-    # the change reaches @diwan/desktop (every task on main or when the changes job failed).
+    # the change reaches @repo/desktop (every task on main or when the changes job failed).
     # The Proxmox x64 runner provides an additional native Electron test.
     name: ${{ matrix.job_name }}
     needs: changes
@@ -577,11 +577,11 @@ jobs:
 
       - name: Build the desktop app and what it uses
         if: steps.reach.outputs.run == 'true'
-        run: pnpm turbo run build --filter=@diwan/desktop...
+        run: pnpm turbo run build --filter=@repo/desktop...
 
       - name: Package for Windows
         if: matrix.package && steps.reach.outputs.run == 'true'
-        run: pnpm --filter @diwan/desktop run package:win
+        run: pnpm --filter @repo/desktop run package:win
 
       - name: List the packages
         if: matrix.package && steps.reach.outputs.run == 'true'
@@ -595,7 +595,7 @@ jobs:
           # PostgreSQL's service account must be able to inspect the test directory's ancestors.
           TEMP: ${{ runner.temp }}
           TMP: ${{ runner.temp }}
-        run: pnpm --filter @diwan/desktop run test:e2e
+        run: pnpm --filter @repo/desktop run test:e2e
 
       - name: Keep the Windows screenshots of a failed run
         if: failure() && steps.reach.outputs.run == 'true'

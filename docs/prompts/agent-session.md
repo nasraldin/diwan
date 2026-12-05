@@ -87,7 +87,7 @@ Use .env.example with placeholder names only.
   auto-collapse below 1200 px, content max width 1280 on reading pages).
 - Components live in packages/ui and mirror the Figma library 1:1: same name, same variants and properties.
   Do not build one-off components inside a screen. If the library lacks something, stop and ask.
-- Styling uses packages/tokens only (--dw-* CSS variables generated from the Figma variables, with names equal
+- Styling uses packages/tokens only (--ds-* CSS variables generated from the Figma variables, with names equal
   to the Figma code syntax). No raw hex, px colours or ad-hoc spacing. Status colours only from docs/12 §2.
 - RTL: dir="rtl" at the root, CSS logical properties only (margin-inline-start, never margin-left),
   mirrored icons only where Figma mirrors them, and Arabic text in Readex Pro via font/sans.

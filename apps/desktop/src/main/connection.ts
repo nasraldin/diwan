@@ -1,4 +1,4 @@
-import { AuthStatus, getAuthStatus } from "@diwan/contracts";
+import { AuthStatus, getAuthStatus } from "@repo/contracts";
 
 import {
   type ServerCheck,
@@ -99,7 +99,7 @@ export class Connections {
     return outcome;
   }
 
-  /** A1 "I already have a Diwan" / A2 "Use a different server": no choice yet. */
+  /** A1 "I already have a server" / A2 "Use a different server": no choice yet. */
   async reset(): Promise<ConnectionState> {
     this.refuseWhileSignedIn();
     await this.set(null);

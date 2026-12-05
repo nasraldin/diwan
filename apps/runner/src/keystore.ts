@@ -179,9 +179,9 @@ export class FileKeyStore implements KeyStore {
 /** Service names in the keychain. */
 export const KEYCHAIN_SERVICE = {
   /** The runner's own Ed25519 private key. */
-  identity: "dev.diwan.runner",
+  identity: "com.nasraldin.diwan.runner",
   /** Provider keys runs need (C3 stores them here; `RunSpec.secrets` names them). */
-  secrets: "dev.diwan.secrets",
+  secrets: "com.nasraldin.diwan.secrets",
 } as const;
 
 /** The OS keychain of this platform, or the file store when chosen explicitly. */

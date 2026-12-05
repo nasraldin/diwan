@@ -1,4 +1,4 @@
-import { CapsuleButton, Icon, InlineAlert, LanguageSwitch, LogoSymbol, TextField } from "@diwan/ui";
+import { CapsuleButton, Icon, InlineAlert, LanguageSwitch, LogoSymbol, TextField } from "@repo/ui";
 import {
   type RefObject,
   type SyntheticEvent,

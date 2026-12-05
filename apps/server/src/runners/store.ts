@@ -10,7 +10,7 @@ import {
   type RunnerOs,
   RunnerTool,
   type RunnerToolName,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import { and, asc, eq, isNull, lt, sql } from "drizzle-orm";
 import { z } from "zod";
 

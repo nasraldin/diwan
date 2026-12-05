@@ -1,16 +1,16 @@
-/* Document defaults for an app page that uses @diwan/ui. */
+/* Document defaults for an app page that uses @repo/ui. */
 html {
   color-scheme: light dark;
 }
 body {
   margin: 0;
-  background: var(--dw-bg-canvas);
-  color: var(--dw-text-primary);
-  font-family: var(--dw-font-sans);
+  background: var(--ds-bg-canvas);
+  color: var(--ds-text-primary);
+  font-family: var(--ds-font-sans);
   -webkit-font-smoothing: antialiased;
 }
 :focus-visible {
-  outline: 2px solid var(--dw-border-focus);
+  outline: 2px solid var(--ds-border-focus);
   outline-offset: 2px;
 }
 button {

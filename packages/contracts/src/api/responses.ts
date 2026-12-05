@@ -8,7 +8,7 @@ export const STEP_UP_RULE = `needs a sign-in or passkey unlock on this session i
 
 /**
  * 403 from the request guard, which runs before every route (docs/03 §2.1, docs/14 §2): a web
- * `Origin` not in `DIWAN_ALLOWED_ORIGINS`, or a `Host` the server does not serve.
+ * `Origin` not in `APP_ALLOWED_ORIGINS`, or a `Host` the server does not serve.
  */
 export const guardForbidden = {
   403: {

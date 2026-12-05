@@ -12,7 +12,7 @@ $pnpm = Get-Command pnpm -CommandType Application | Select-Object -First 1
 # Windows PowerShell 5.1 turns captured native stderr into non-terminating errors.
 # Keep that output in the task log and let pnpm's exit code decide the result.
 $ErrorActionPreference = 'Continue'
-& $pnpm.Source --filter @diwan/desktop run test:e2e 2>&1 | ForEach-Object { $_.ToString() }
+& $pnpm.Source --filter @repo/desktop run test:e2e 2>&1 | ForEach-Object { $_.ToString() }
 if ($LASTEXITCODE -ne 0) { throw "Desktop tests failed ($LASTEXITCODE)" }`);
 const encoded = Buffer.from(script, "utf16le").toString("base64");
 const systemRoot = process.env.SystemRoot;

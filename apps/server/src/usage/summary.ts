@@ -4,7 +4,7 @@ import type {
   UsageBilling,
   UsageRemaining,
   UsageTotals,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 
 /**
  * The pure parts of the Usage view (S08): how sums read, how an account is paid for, and what is

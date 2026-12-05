@@ -5,14 +5,14 @@ import type {
   AuthStatus,
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 
 import type {
   ApiAnswer,
   ConnectionState,
   ControlPlaneStatus,
   CreateOwnerOutcome,
-  DiwanDesktopApi,
+  DesktopApi,
   PasskeyOptionsOutcome,
   PasskeyOutcome,
   Preferences,
@@ -29,41 +29,41 @@ const { contextBridge, ipcRenderer } = require("electron") as typeof Electron;
 
 // Sandboxed preloads cannot load local modules: these equal the channels.ts names (a test checks).
 const channels = {
-  getStatus: "diwan:control-plane:get-status",
-  retry: "diwan:control-plane:retry",
-  getSetupCode: "diwan:control-plane:get-setup-code",
-  status: "diwan:control-plane:status",
-  getPreferences: "diwan:preferences:get",
-  setLocale: "diwan:preferences:set-locale",
-  setLayout: "diwan:preferences:set-layout",
-  get: "diwan:connection:get",
-  check: "diwan:connection:check",
-  useThisMac: "diwan:connection:use-this-mac",
-  useServer: "diwan:connection:use-server",
-  reset: "diwan:connection:reset",
-  authStatus: "diwan:connection:auth-status",
-  state: "diwan:connection:state",
-  getSession: "diwan:session:get",
-  signInWithPassword: "diwan:session:sign-in-password",
-  signOut: "diwan:session:sign-out",
-  session: "diwan:session:state",
-  call: "diwan:api:call",
-  event: "diwan:api:event",
-  streamStatus: "diwan:api:stream-status",
-  connected: "diwan:api:connected",
-  enableRunner: "diwan:runner:enable",
-  chooseFolder: "diwan:dialog:choose-folder",
-  createOwner: "diwan:session:create-owner",
-  signInWithRecoveryCode: "diwan:session:sign-in-recovery-code",
-  passkeySignInOptions: "diwan:session:passkey-sign-in-options",
-  signInWithPasskey: "diwan:session:sign-in-passkey",
-  passkeyRegistrationOptions: "diwan:session:passkey-registration-options",
-  addPasskey: "diwan:session:add-passkey",
-  saveText: "diwan:dialog:save-text",
-  copyText: "diwan:clipboard:copy-text",
-  regenerateRecoveryCodes: "diwan:session:regenerate-recovery-codes",
-  setFirstRunProgress: "diwan:preferences:set-first-run-progress",
-  setSidebarMode: "diwan:window:set-sidebar-mode",
+  getStatus: "app:control-plane:get-status",
+  retry: "app:control-plane:retry",
+  getSetupCode: "app:control-plane:get-setup-code",
+  status: "app:control-plane:status",
+  getPreferences: "app:preferences:get",
+  setLocale: "app:preferences:set-locale",
+  setLayout: "app:preferences:set-layout",
+  get: "app:connection:get",
+  check: "app:connection:check",
+  useThisMac: "app:connection:use-this-mac",
+  useServer: "app:connection:use-server",
+  reset: "app:connection:reset",
+  authStatus: "app:connection:auth-status",
+  state: "app:connection:state",
+  getSession: "app:session:get",
+  signInWithPassword: "app:session:sign-in-password",
+  signOut: "app:session:sign-out",
+  session: "app:session:state",
+  call: "app:api:call",
+  event: "app:api:event",
+  streamStatus: "app:api:stream-status",
+  connected: "app:api:connected",
+  enableRunner: "app:runner:enable",
+  chooseFolder: "app:dialog:choose-folder",
+  createOwner: "app:session:create-owner",
+  signInWithRecoveryCode: "app:session:sign-in-recovery-code",
+  passkeySignInOptions: "app:session:passkey-sign-in-options",
+  signInWithPasskey: "app:session:sign-in-passkey",
+  passkeyRegistrationOptions: "app:session:passkey-registration-options",
+  addPasskey: "app:session:add-passkey",
+  saveText: "app:dialog:save-text",
+  copyText: "app:clipboard:copy-text",
+  regenerateRecoveryCodes: "app:session:regenerate-recovery-codes",
+  setFirstRunProgress: "app:preferences:set-first-run-progress",
+  setSidebarMode: "app:window:set-sidebar-mode",
 } as const;
 
 /** Subscribes to a main → renderer channel; returns the unsubscribe function. */
@@ -78,7 +78,7 @@ function listen(channel: string, listener: (value: never) => void): () => void {
   };
 }
 
-const api: DiwanDesktopApi = {
+const api: DesktopApi = {
   controlPlane: {
     enableRunner: () => ipcRenderer.invoke(channels.enableRunner) as Promise<boolean>,
     getStatus: () => ipcRenderer.invoke(channels.getStatus) as Promise<ControlPlaneStatus>,
@@ -147,9 +147,7 @@ const api: DiwanDesktopApi = {
       ipcRenderer.invoke(channels.call, operation, input) as Promise<ApiAnswer>,
     onEvent: (listener) => listen(channels.event, listener),
     streamStatus: () =>
-      ipcRenderer.invoke(channels.streamStatus) as ReturnType<
-        DiwanDesktopApi["api"]["streamStatus"]
-      >,
+      ipcRenderer.invoke(channels.streamStatus) as ReturnType<DesktopApi["api"]["streamStatus"]>,
     onConnected: (listener) => listen(channels.connected, listener),
   },
   dialog: {
@@ -159,4 +157,4 @@ const api: DiwanDesktopApi = {
   },
 };
 
-contextBridge.exposeInMainWorld("diwan", api);
+contextBridge.exposeInMainWorld("app", api);

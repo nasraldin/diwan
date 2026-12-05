@@ -16,7 +16,7 @@ import {
   type UpdateOwnerRequest,
   Workspace,
   WorkspaceList,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { PageOperation } from "../main/api-shapes.js";

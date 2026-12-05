@@ -10,7 +10,7 @@ export const SOURCE_PATH = "figma/variables.json";
 export const OUTPUT_PATHS = {
   css: "css/tokens.css",
   ts: "src/generated/tokens.ts",
-  swift: "swift/Sources/DiwanTokens/Tokens.swift",
+  swift: "swift/Sources/DesignTokens/Tokens.swift",
 } as const;
 
 /** Every generated file's content, by path relative to the package root. */

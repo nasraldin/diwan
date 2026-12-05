@@ -1,8 +1,8 @@
 {
-  "name": "@diwan/server",
+  "name": "@repo/server",
   "version": "0.0.0",
   "private": true,
-  "description": "The control-plane API: Fastify routes declared in @diwan/contracts, the PostgreSQL event log and its WebSocket stream.",
+  "description": "The control-plane API: Fastify routes declared in @repo/contracts, the PostgreSQL event log and its WebSocket stream.",
   "license": "Apache-2.0",
   "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
   "type": "module",
@@ -38,7 +38,7 @@
     "db:generate": "drizzle-kit generate"
   },
   "devDependencies": {
-    "@diwan/eslint-config": "workspace:*",
+    "@repo/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
     "@types/ws": "catalog:",
@@ -50,8 +50,8 @@
     "ws": "catalog:"
   },
   "dependencies": {
-    "@diwan/contracts": "workspace:*",
-    "@diwan/i18n": "workspace:*",
+    "@repo/contracts": "workspace:*",
+    "@repo/i18n": "workspace:*",
     "@fastify/websocket": "catalog:",
     "@simplewebauthn/server": "catalog:",
     "drizzle-orm": "catalog:",

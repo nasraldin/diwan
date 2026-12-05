@@ -5,7 +5,7 @@ import {
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
   type RegistrationResponseJSON,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import {
   type AuthenticationResponseJSON as LibraryAuthenticationResponse,
   type RegistrationResponseJSON as LibraryRegistrationResponse,

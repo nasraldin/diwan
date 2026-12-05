@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { RecoveryCodeSignInRequest } from "@diwan/contracts";
-import { SignInResult, signInWithRecoveryCode } from "@diwan/contracts";
+import type { RecoveryCodeSignInRequest } from "@repo/contracts";
+import { SignInResult, signInWithRecoveryCode } from "@repo/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { MemoryKeyProtector } from "../../test/helpers.js";
@@ -17,17 +17,17 @@ import { callRoute, checkServer, serverUrl } from "./server-connection.js";
  * DIW-115 end to end on real Docker: the Compose stack in deploy/ comes up with one command,
  * the desktop's A2 "On my server" check and owner creation work against it, and a nightly
  * backup set restores on a fresh stack with every row intact. Needs Docker with Compose; runs
- * only with DIWAN_COMPOSE_TEST=1 (it builds the server image, tagged for this run and removed
+ * only with APP_COMPOSE_TEST=1 (it builds the server image, tagged for this run and removed
  * afterwards, and pulls Postgres and Temporal). Run it from a checkout Docker can bind-mount:
  * Docker Desktop does not share /private (so not from /private/tmp or /var/folders):
  *
- *   DIWAN_COMPOSE_TEST=1 pnpm --filter @diwan/desktop exec vitest run src/server-connection/compose.integration.test.ts
+ *   APP_COMPOSE_TEST=1 pnpm --filter @repo/desktop exec vitest run src/server-connection/compose.integration.test.ts
  */
 
 const COMPOSE_FILE = fileURLToPath(
   new URL("../../../../deploy/docker-compose.yaml", import.meta.url),
 );
-const enabled = process.env["DIWAN_COMPOSE_TEST"] === "1";
+const enabled = process.env["APP_COMPOSE_TEST"] === "1";
 /** This run's own server image tag, removed afterwards; `diwan-server:local` is never touched. */
 const RUN_TAG = `it-${randomBytes(4).toString("hex")}`;
 const noTailscale = () => Promise.resolve(null);
@@ -66,7 +66,7 @@ function exec(
 /** One Compose project from deploy/docker-compose.yaml on its own loopback port. */
 class Stack {
   readonly project = `diwan-it-${randomBytes(4).toString("hex")}`;
-  /** Set by {@link up}: Docker picks a free loopback port (DIWAN_PUBLISH_PORT=0). */
+  /** Set by {@link up}: Docker picks a free loopback port (APP_PUBLISH_PORT=0). */
   url = "";
 
   async compose(
@@ -75,8 +75,8 @@ class Stack {
     env: NodeJS.ProcessEnv = {},
   ): Promise<Result> {
     return exec("docker", ["compose", "-f", COMPOSE_FILE, "-p", this.project, ...args], input, {
-      DIWAN_PUBLISH_PORT: "0",
-      DIWAN_SERVER_TAG: RUN_TAG,
+      APP_PUBLISH_PORT: "0",
+      APP_SERVER_TAG: RUN_TAG,
       ...env,
     });
   }
@@ -330,7 +330,7 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
       .split("\n")
       .filter((name) => name.endsWith(`Z-${label}`));
 
-  it("schedules the nightly set at DIWAN_BACKUP_AT in TZ, across clock changes", async () => {
+  it("schedules the nightly set at APP_BACKUP_AT in TZ, across clock changes", async () => {
     const nextRun = async (tz: string, at: string, now: number) =>
       Number(
         (
@@ -342,7 +342,7 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
             "-e",
             `TZ=${tz}`,
             "-e",
-            `DIWAN_BACKUP_AT=${at}`,
+            `APP_BACKUP_AT=${at}`,
             "backup",
             "next-run",
             String(now),
@@ -386,35 +386,35 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     const nextRun = (env: NodeJS.ProcessEnv) =>
       first.compose(["run", "--rm", "--no-deps", "-T", "backup", "next-run", "0"], undefined, env);
     const accepted = await nextRun({
-      DIWAN_BACKUP_MAX_AGE_HOURS: "48",
-      DIWAN_BACKUP_RETRY_SECONDS: "600",
+      APP_BACKUP_MAX_AGE_HOURS: "48",
+      APP_BACKUP_RETRY_SECONDS: "600",
     });
     expect(accepted.code, accepted.stderr).toBe(0);
     for (const [name, value] of [
-      ["DIWAN_BACKUP_MAX_AGE_HOURS", "0"],
-      ["DIWAN_BACKUP_MAX_AGE_HOURS", "soon"],
-      ["DIWAN_BACKUP_RETRY_SECONDS", "-5"],
-      ["DIWAN_BACKUP_RETRY_SECONDS", "1.5"],
+      ["APP_BACKUP_MAX_AGE_HOURS", "0"],
+      ["APP_BACKUP_MAX_AGE_HOURS", "soon"],
+      ["APP_BACKUP_RETRY_SECONDS", "-5"],
+      ["APP_BACKUP_RETRY_SECONDS", "1.5"],
     ] as const) {
       const refused = await nextRun({ [name]: value });
       expect(refused.code, `${name}=${value}`).not.toBe(0);
       expect(refused.stderr).toContain(`${name} must be a whole number from 1`);
     }
     // A mistyped zone would quietly run the set at a UTC hour: it is refused instead.
-    expect((await nextRun({ DIWAN_BACKUP_TZ: "Asia/Dubai" })).code).toBe(0);
+    expect((await nextRun({ APP_BACKUP_TZ: "Asia/Dubai" })).code).toBe(0);
     for (const zone of ["Asia/Dubay", "../etc/passwd", "UTC; date"]) {
-      const refused = await nextRun({ DIWAN_BACKUP_TZ: zone });
+      const refused = await nextRun({ APP_BACKUP_TZ: zone });
       expect(refused.code, zone).not.toBe(0);
-      expect(refused.stderr, zone).toContain("DIWAN_BACKUP_TZ");
+      expect(refused.stderr, zone).toContain("APP_BACKUP_TZ");
     }
   }, 120_000);
 
-  it("takes the nightly set by itself at DIWAN_BACKUP_AT", async () => {
+  it("takes the nightly set by itself at APP_BACKUP_AT", async () => {
     const before = await nightlySets(first);
     expect(before).toHaveLength(1); // the one taken at the first start
     const due = new Date(Date.now() + 120_000);
     const at = `${String(due.getUTCHours()).padStart(2, "0")}:${String(due.getUTCMinutes()).padStart(2, "0")}`;
-    await first.ok(["up", "-d", "--no-deps", "backup"], undefined, { DIWAN_BACKUP_AT: at });
+    await first.ok(["up", "-d", "--no-deps", "backup"], undefined, { APP_BACKUP_AT: at });
     expect(await first.ok(["logs", "backup"])).toContain(`nightly sets at ${at} (UTC)`);
     const deadline = Date.now() + 240_000;
     let nightly: string | undefined;
@@ -484,7 +484,7 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
         "exec",
         "-T",
         "-e",
-        "DIWAN_BACKUP_KEEP_LABELLED=2",
+        "APP_BACKUP_KEEP_LABELLED=2",
         "backup",
         "diwan-backup",
         "now",
@@ -492,7 +492,7 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     }
     expect(await labelledSets(first, "manual")).toHaveLength(2);
     expect(await nightlySets(first)).toHaveLength(3);
-    await first.ok(["exec", "-T", "-e", "DIWAN_BACKUP_KEEP=2", "backup", "diwan-backup", "prune"]);
+    await first.ok(["exec", "-T", "-e", "APP_BACKUP_KEEP=2", "backup", "diwan-backup", "prune"]);
     const nightly = await nightlySets(first);
     expect(nightly).toHaveLength(2);
     expect(nightly[1]).toBe("20200102T000000Z");
@@ -504,19 +504,19 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
       const refused = await first.compose(
         ["run", "--rm", "--no-deps", "-T", "secrets"],
         undefined,
-        { DIWAN_PUBLISH_ADDRESS: address },
+        { APP_PUBLISH_ADDRESS: address },
       );
       expect(refused.code, address).not.toBe(0);
-      expect(refused.stderr, address).toMatch(/DIWAN_PUBLISH_ALL_INTERFACES=yes/);
+      expect(refused.stderr, address).toMatch(/APP_PUBLISH_ALL_INTERFACES=yes/);
     }
     for (const address of ["127.0.0.1", "100.101.102.103", "fd7a:115c:a1e0::1"]) {
       await first.ok(["run", "--rm", "--no-deps", "-T", "secrets"], undefined, {
-        DIWAN_PUBLISH_ADDRESS: address,
+        APP_PUBLISH_ADDRESS: address,
       });
     }
     await first.ok(["run", "--rm", "--no-deps", "-T", "secrets"], undefined, {
-      DIWAN_PUBLISH_ADDRESS: "0.0.0.0",
-      DIWAN_PUBLISH_ALL_INTERFACES: "yes",
+      APP_PUBLISH_ADDRESS: "0.0.0.0",
+      APP_PUBLISH_ALL_INTERFACES: "yes",
     });
   }, 120_000);
 

@@ -5,7 +5,7 @@ import {
   CapsuleButton,
   ChatBubble,
   Composer,
-  DiwanAvatar,
+  AssistantAvatar,
   GlassIconButton,
   ICONS,
   LayoutSwitch,
@@ -125,7 +125,7 @@ describe("Logo/Symbol and Diwan Avatar", () => {
   });
 
   it("avatar SM uses the Small symbol and carries its state", () => {
-    const markup = html(<DiwanAvatar state="Thinking" />);
+    const markup = html(<AssistantAvatar state="Thinking" />);
     expect(markup).toContain('data-size="sm" data-state="thinking" aria-hidden="true"');
     expect(markup).toContain('viewBox="0 0 512 512"');
   });
@@ -133,22 +133,22 @@ describe("Logo/Symbol and Diwan Avatar", () => {
 
 describe("Chat Bubble", () => {
   it("Diwan keeps the avatar slot; the message is isolated with dir=auto", () => {
-    const first = html(<ChatBubble sender="Diwan">https://diwan.example</ChatBubble>);
-    expect(first).toContain('data-sender="diwan"');
-    expect(first).toContain("dw-diwan-avatar");
+    const first = html(<ChatBubble sender="assistant">https://diwan.example</ChatBubble>);
+    expect(first).toContain('data-sender="assistant"');
+    expect(first).toContain("dw-assistant-avatar");
     expect(first).toContain('<div class="dw-chat-bubble__text" dir="auto">https://diwan.example<');
     const next = html(
-      <ChatBubble sender="Diwan" showAvatar={false}>
+      <ChatBubble sender="assistant" showAvatar={false}>
         Hi
       </ChatBubble>,
     );
     expect(next).toContain("dw-chat-bubble__avatar");
-    expect(next).not.toContain("dw-diwan-avatar");
+    expect(next).not.toContain("dw-assistant-avatar");
   });
 
   it("You has no avatar slot", () => {
-    const markup = html(<ChatBubble sender="You">نصر</ChatBubble>);
-    expect(markup).toContain('data-sender="you"');
+    const markup = html(<ChatBubble sender="owner">نصر</ChatBubble>);
+    expect(markup).toContain('data-sender="owner"');
     expect(markup).not.toContain("dw-chat-bubble__avatar");
   });
 });

@@ -6,7 +6,7 @@ import {
   StreamCloseCode,
   eventStream,
   listEvents,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 
 import { localWebSocket, socketFetch } from "../node/socket.js";
 import { FORWARDED_EVENTS } from "./api-shapes.js";

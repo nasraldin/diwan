@@ -16,7 +16,7 @@ import {
 import { basename, dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 
-import { RunEvent } from "@diwan/contracts";
+import { RunEvent } from "@repo/contracts";
 import { z } from "zod";
 
 /** What the outbox keeps about a run besides its events. */

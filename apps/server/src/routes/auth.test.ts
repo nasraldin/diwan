@@ -6,7 +6,7 @@ import {
   SignInResult,
   StreamCloseCode,
   TokenPair,
-} from "@diwan/contracts";
+} from "@repo/contracts";
 import pg from "pg";
 import { afterEach, describe, expect, it } from "vitest";
 

@@ -33,17 +33,17 @@ export interface ClaudeSession {
  * Diwan's own settings for the run (`--settings`). They take precedence over the owner's user
  * settings. Empty for now: runner-side enforcement hooks (DIW-402) go here.
  */
-const DIWAN_SETTINGS = {};
+const APP_SETTINGS = {};
 
 /** `--strict-mcp-config` with no servers: no MCP server from anywhere else connects. */
 const MCP_CONFIG = { mcpServers: {} };
 
 export async function prepareSession(workdir: string, runId: string): Promise<ClaudeSession> {
-  const folder = await mkdtemp(join(tmpdir(), `diwan-claude-${runId.slice(0, 8)}-`));
+  const folder = await mkdtemp(join(tmpdir(), `app-claude-${runId.slice(0, 8)}-`));
   try {
     const settings = join(folder, "settings.json");
     const mcp = join(folder, "mcp.json");
-    await writeFile(settings, `${JSON.stringify(DIWAN_SETTINGS)}\n`, { mode: 0o600 });
+    await writeFile(settings, `${JSON.stringify(APP_SETTINGS)}\n`, { mode: 0o600 });
     await writeFile(mcp, `${JSON.stringify(MCP_CONFIG)}\n`, { mode: 0o600 });
     const args = [
       // The owner's user settings only: never the repository's .claude/settings.json,

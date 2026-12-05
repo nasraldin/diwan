@@ -1,17 +1,17 @@
-import { ApiError, type RouteDefinition, getAuthStatus, getHealth } from "@diwan/contracts";
+import { ApiError, type RouteDefinition, getAuthStatus, getHealth } from "@repo/contracts";
 import {
   InsecureServerUrlError,
   type TailnetStatus,
   resolveServerUrl,
   tailscaleStatus,
-} from "@diwan/runner/transport";
+} from "@repo/runner/transport";
 import type { z } from "zod";
 
 /**
  * The checks behind first-run A2 "On my server" (docs/17): the owner types the server's URL,
  * Diwan checks it is safe to use, that a Diwan server answers there and is ready, and whether
  * the next step is creating the owner or signing in. Plain Node (main process), no UI: DIW-111
- * renders the outcome. Routes and schemas come from `@diwan/contracts`, the same definitions
+ * renders the outcome. Routes and schemas come from `@repo/contracts`, the same definitions
  * the server registers.
  */
 
@@ -26,10 +26,10 @@ export type ServerConnectionErrorCode =
   /** https, but the certificate is not trusted (self-signed, expired, wrong name). */
   | "tls_failed"
   /** Something answered, but not a Diwan server (or a redirect). */
-  | "not_diwan"
+  | "not_app_server"
   /** A Diwan server, but its database is down or not migrated yet (health 503). */
   | "not_ready"
-  /** The server refused the host name used (add it to DIWAN_ALLOWED_HOSTS) or this origin. */
+  /** The server refused the host name used (add it to APP_ALLOWED_HOSTS) or this origin. */
   | "forbidden";
 
 export class ServerConnectionError extends Error {
@@ -151,7 +151,7 @@ async function readJsonBody(response: Response): Promise<unknown> {
     if (error instanceof Error && error.name === "TimeoutError") {
       throw new ServerConnectionError("unreachable", "no answer (timed out)", { cause: error });
     }
-    throw new ServerConnectionError("not_diwan", `${String(response.status)} without JSON`, {
+    throw new ServerConnectionError("not_app_server", `${String(response.status)} without JSON`, {
       cause: error,
     });
   }
@@ -192,12 +192,15 @@ async function send<R extends RouteDefinition>(
     }
   }
   if (spec === undefined) {
-    throw new ServerConnectionError("not_diwan", `unexpected status ${String(response.status)}`);
+    throw new ServerConnectionError(
+      "not_app_server",
+      `unexpected status ${String(response.status)}`,
+    );
   }
   const parsed = spec.schema.safeParse(json);
   if (!parsed.success) {
     throw new ServerConnectionError(
-      "not_diwan",
+      "not_app_server",
       `${String(response.status)} does not match the contract`,
     );
   }
@@ -219,13 +222,16 @@ export async function checkServer(
     throw new ServerConnectionError("not_ready", "the server's database is down or not migrated");
   }
   if (health.status !== 200) {
-    throw new ServerConnectionError("not_diwan", `health answered ${String(health.status)}`);
+    throw new ServerConnectionError("not_app_server", `health answered ${String(health.status)}`);
   }
   // `send` already parsed the body with the schema the route documents for 200.
   const { version } = health.body;
   const status = await send(url, getAuthStatus, undefined, options);
   if (status.status !== 200) {
-    throw new ServerConnectionError("not_diwan", `auth status answered ${String(status.status)}`);
+    throw new ServerConnectionError(
+      "not_app_server",
+      `auth status answered ${String(status.status)}`,
+    );
   }
   const auth = status.body;
   return auth.ownerExists

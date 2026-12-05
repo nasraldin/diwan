@@ -1,4 +1,4 @@
-import { getHealth } from "@diwan/contracts";
+import { getHealth } from "@repo/contracts";
 import type { FastifyInstance } from "fastify";
 import type pg from "pg";
 

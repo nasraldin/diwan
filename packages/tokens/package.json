@@ -1,5 +1,5 @@
 {
-  "name": "@diwan/tokens",
+  "name": "@repo/tokens",
   "version": "0.0.0",
   "private": true,
   "description": "Design tokens generated from the Figma variables (CSS variables and Swift).",
@@ -26,7 +26,7 @@
     "swift:test": "swift test --package-path swift"
   },
   "devDependencies": {
-    "@diwan/eslint-config": "workspace:*",
+    "@repo/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",

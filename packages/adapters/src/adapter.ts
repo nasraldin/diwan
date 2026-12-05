@@ -1,4 +1,4 @@
-import type { RunEvent, RunSpec } from "@diwan/contracts";
+import type { RunEvent, RunSpec } from "@repo/contracts";
 
 import type { AgentProcess } from "./process.js";
 
