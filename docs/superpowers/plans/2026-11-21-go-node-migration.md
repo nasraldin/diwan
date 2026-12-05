@@ -6,11 +6,11 @@
 
 **Spec:** [node service](../../platform/node-service.md) (FR-113). Decisions: [ADR-0023](../../adr/0023-headless-node.md), [ADR-0024](../../adr/0024-go-for-the-node.md), [ADR-0025](../../adr/0025-schema-first-api.md), [ADR-0026](../../adr/0026-replaceable-engines.md), [ADR-0031](../../adr/0031-release-1-scope.md). Diagram: [node architecture](../../architecture/node-architecture.md).
 
-**Plan status:** proposed on 21 November 2026 from the owner's decisions of 20–21 November; the records it rests on were accepted on 22 November 2026 (DIW-948, done). No implementation task is approved yet and nothing is built. DIW-948 was the decision and went first; DIW-949–951 are spikes whose results fix three open choices before the port starts.
+**Plan status:** proposed on 21 November 2026 from the owner's decisions of 20–21 November; the records it rests on were accepted on 22 November 2026 (DIW-948, done). The spikes and the Go port through the desktop cutover have landed. The [migration task rows](../../15-roadmap-and-tasks.md#headless-node-go-core-and-one-api-21-november-2026) record the evidence and remaining gaps by task.
 
 **Architecture:** one Go module produces one binary with three roles. The contract lives in `proto/` and generates every client. PostgreSQL stays the only operational database; Temporal and Neo4j sit behind interfaces. The desktop app becomes a client of the node on its own machine.
 
-## What exists today
+## Baseline before the port
 
 Counted on `main` (d238031), source lines without tests.
 

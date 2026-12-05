@@ -95,9 +95,11 @@ export function imageKey({
 
 /**
  * The working-tree snapshot: tracked and untracked files that are not ignored, minus tracked
- * files deleted in the working tree. Inputs are `git ls-files -z` outputs.
+ * files deleted in the working tree and the screenshots the guest must produce. Inputs are `git ls-files -z` outputs.
  */
 export function snapshotFiles(listed, deleted) {
   const gone = new Set(deleted.split("\0").filter(Boolean));
-  return [...new Set(listed.split("\0").filter(Boolean))].filter((path) => !gone.has(path));
+  return [...new Set(listed.split("\0").filter(Boolean))].filter(
+    (path) => !gone.has(path) && !path.startsWith("apps/desktop/e2e/screenshots/"),
+  );
 }

@@ -14,7 +14,16 @@
     },
     "test": {
       "dependsOn": ["^build", "build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/deploy/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/deploy/**",
+        "$TURBO_ROOT$/.go-version",
+        "$TURBO_ROOT$/node/go.mod",
+        "$TURBO_ROOT$/node/go.sum",
+        "$TURBO_ROOT$/node/cmd/**",
+        "$TURBO_ROOT$/node/internal/**",
+        "$TURBO_ROOT$/node/_tools/**"
+      ],
       "passThroughEnv": ["DIWAN_TEST_LOG", "HOME", "TMPDIR", "DIWAN_COMPOSE_TEST"]
     },
     "package": {
