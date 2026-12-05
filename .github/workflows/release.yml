@@ -53,6 +53,7 @@ jobs:
     if: github.event_name == 'push' || inputs.rehearsal
     permissions:
       contents: read
+      pull-requests: read
     # actionlint 1.7.12 only recognises the relative form of this same-commit workflow reference.
     uses: ./.github/workflows/ci.yml # zizmor: ignore[self-repository]
 
