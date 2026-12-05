@@ -91,7 +91,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Changed
 
-- Desktop and Windows Store builds use the application ID `com.nasraldin.diwan`. Self-hosted installations now read `APP_*` settings. Rename existing `DIWAN_*` entries in your environment and Compose configuration before upgrading.
+- Desktop and Windows Store builds use the application ID `com.nasraldin.diwan`. Self-hosted installations now read `APP_*` settings. Rename existing `DIWAN_*` entries in your environment and Compose configuration before upgrading ([#142](https://github.com/nasraldin/diwan/pull/142)).
 
 - The terminal follows the app's theme ([#52](https://github.com/nasraldin/diwan/pull/52)).
 - Copy and token fixes in the designs ([#16](https://github.com/nasraldin/diwan/pull/16), [#20](https://github.com/nasraldin/diwan/pull/20)).
