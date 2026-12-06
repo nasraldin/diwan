@@ -76,8 +76,79 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  spike-integration-coverage:
+    name: Go spike integration coverage
+    if: ${{ vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    # The graph spike pins an arm64 Linux JRE. This runner uses one disposable VM per job.
+    runs-on: [self-hosted, ARM64, linux-desktop]
+    timeout-minutes: 25
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+      - name: Set up the test runtime
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Test graph rebuild and start on demand
+        run: |
+          graph="$(mktemp -d)"
+          trap 'rm -rf "$graph"' EXIT
+          mkdir "$graph/coverage"
+          go -C spikes/graph-footprint build -cover -o "$graph/footprint" ./cmd/footprint
+          GOCOVERDIR="$graph/coverage" "$graph/footprint" --work "$graph/work" --sizes 10000 --profiles xs=512m/256m/256m --limits=false > "$graph/report.json"
+          node --input-type=module - "$graph/report.json" <<'JS'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+          const { profiles } = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          assert.equal(profiles.length, 1);
+          const [profile] = profiles;
+          assert.equal(profile.error, undefined);
+          assert.equal(profile.sizes.length, 1);
+          const [rebuild] = profile.sizes;
+          assert.equal(rebuild.error, undefined);
+          assert.equal(rebuild.events, 10000);
+          assert.ok(rebuild.nodes > 0 && rebuild.relationships > 0);
+          assert.ok(rebuild.onDemandFirstQueryMs.length > 0);
+          JS
+          go tool covdata textfmt -i="$graph/coverage" -o=graph-spike-integration.out
+          test -s graph-spike-integration.out
+      - name: Test Temporal crash recovery and shutdown
+        run: |
+          temporal="$(mktemp -d)"
+          trap 'rm -rf "$temporal"' EXIT
+          mkdir "$temporal/bin" "$temporal/coverage"
+          go -C spikes/node-temporal build -cover -o "$temporal/bin/" ./cmd/...
+          for mode in embedded external; do
+            if ! GOCOVERDIR="$temporal/coverage" "$temporal/bin/probe" \
+              --bin "$temporal/bin" --work "$temporal/$mode" --cache "$temporal/cache" \
+              --mode "$mode" --timer 20s --settle 2s --load 8 --load-timer 1s > "$temporal/$mode.json"; then
+              cat "$temporal/$mode.json"
+              exit 1
+            fi
+          done
+          go tool covdata textfmt -i="$temporal/coverage" -o=temporal-spike-integration.out
+          test -s temporal-spike-integration.out
+      - name: Upload spike integration coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sonar-spike-integration-coverage
+          path: |
+            graph-spike-integration.out
+            temporal-spike-integration.out
+          if-no-files-found: error
+          retention-days: 1
+
   sonarqube:
-    needs: windows-coverage
+    needs: [windows-coverage, spike-integration-coverage]
     name: sonarqube
     if: ${{ vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ci-proxmox-linux
@@ -166,7 +237,11 @@ jobs:
         run: |
           go run ./_tools/preparetemporal
           go test -coverprofile=../temporal-tool-coverage.out ./_tools/preparetemporal
-          go test -timeout 30m -coverpkg=./... -coverprofile=../node-coverage.out ./...
+          runner_coverage="$(mktemp -d)"
+          trap 'rm -rf "$runner_coverage"' EXIT
+          APP_RUNNER_E2E_COVERDIR="$runner_coverage" go test -count=1 -timeout 30m -coverpkg=./... -coverprofile=../node-coverage.out ./...
+          go tool covdata textfmt -i="$runner_coverage" -o=../runner-cli-coverage.out
+          test -s ../runner-cli-coverage.out
 
       - name: Collect Go spike coverage
         run: |
@@ -192,6 +267,18 @@ jobs:
             sed "s|^SF:|SF:${report%/coverage/lcov.info}/|" "$report"
           done > workspaces.lcov
 
+      - name: Collect schema client coverage
+        working-directory: spikes/schema-clients/ts
+        run: |
+          pnpm install --frozen-lockfile
+          node --test --experimental-test-coverage --test-reporter=lcov src/*.test.ts \
+            | sed 's|^SF:|SF:spikes/schema-clients/ts/|' > ../../../schema-client-tools.lcov
+
+      - name: Download spike integration coverage for this workflow run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sonar-spike-integration-coverage
+
       - name: Download Windows coverage for this workflow run
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -216,8 +303,8 @@ jobs:
             -Dsonar.scanner.responseTimeout=180
             -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
-            -Dsonar.go.coverage.reportPaths=windows-coverage.out,node-coverage.out,temporal-tool-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out
-            -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov
+            -Dsonar.go.coverage.reportPaths=windows-coverage.out,node-coverage.out,temporal-tool-coverage.out,runner-cli-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out
+            -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov,schema-client-tools.lcov
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
 
