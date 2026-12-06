@@ -2,7 +2,15 @@
 // breaking-change rules refuse a removed field and a renumbered tag. Needs Go (the pinned buf).
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -101,6 +109,16 @@ describe("main's schema in a PR checkout", () => {
     assert.equal(damaged.status, 1);
     assert.match(damaged.stderr, /reading main's schema/);
   });
+});
+
+it("generates TypeScript clients without blanket ESLint directives", () => {
+  const generated = join(root, "packages", "api-client", "src", "gen");
+  const files = readdirSync(generated, { recursive: true }).filter((name) => name.endsWith(".ts"));
+  assert.ok(files.length > 0);
+  const suppressions = files.filter((name) =>
+    readFileSync(join(generated, name), "utf8").includes("/* eslint-disable */"),
+  );
+  assert.deepEqual(suppressions, []);
 });
 
 describe("staleFiles", () => {

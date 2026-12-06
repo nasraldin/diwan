@@ -22,7 +22,7 @@ const order = [
   "Node (Linux)",
 ];
 const assets = readdirSync(dir)
-  .map(assetFor)
+  .map((name) => assetFor(name))
   .filter((asset) => asset !== null)
   .sort(
     (a, b) => order.indexOf(a.platform) - order.indexOf(b.platform) || a.arch.localeCompare(b.arch),
