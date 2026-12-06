@@ -1,6 +1,6 @@
 # Diwan on your server (Docker Compose)
 
-Upgrading an existing installation? Rename the `DIWAN_` prefix to `APP_` in your deployment environment and `deploy/.env` before running Compose. Keep the values, project name and volume names to reuse your existing database and backups.
+Upgrading an existing installation? Rename the `DIWAN_` prefix to `APP_` in your deployment environment and `deploy/.env`. Keep the values, project name and volume names to reuse your database and backups. Then run `docker compose up --build -d --wait` from `deploy/`. This upgrade requires `--build` because the previous server image expects the old variable names.
 
 The control plane for a homelab or VPS: Postgres, Temporal and the Diwan API server, with
 nightly backups. It is the "On my server" choice of first run ([docs/17 A2](../docs/17-first-run-and-project-lifecycle.md)).
@@ -8,7 +8,7 @@ Architecture: [docs/03 §5](../docs/03-architecture.md#5-deployment-personal). S
 
 | Service | Image | What it does |
 |---|---|---|
-| `secrets` | postgres 18.6 | One-shot: makes any missing secret in the `secrets` volume, each file owned by the one user that reads it |
+| `secrets` | postgres 18.6 | One-shot: rejects obsolete Compose settings, then makes missing secrets with per-service file ownership |
 | `postgres` | postgres 18.6 | Databases `diwan`, `temporal`, `temporal_visibility`; roles `diwan` and `temporal` (no superuser, no CREATEDB) |
 | `db-access` | postgres 18.6 | One-shot: gives the roles back CONNECT if a killed restore left it revoked |
 | `temporal-schema` | temporalio/admin-tools 1.32.2 | One-shot: creates or upgrades Temporal's two schemas |

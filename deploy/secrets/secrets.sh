@@ -88,6 +88,13 @@ check_publish_address() {
 }
 
 ensure() {
+  # YAML folds unset legacy settings into whitespace. Only their names can reach this check.
+  case "${APP_LEGACY_COMPOSE_SETTINGS:-}" in
+    *[![:space:]]*)
+      log "Rename the old DIWAN_ Compose settings to APP_ (deploy/README.md): $APP_LEGACY_COMPOSE_SETTINGS"
+      exit 1
+      ;;
+  esac
   check_publish_address
   mkdir -p "$DIR"
   chown 0:0 "$DIR"

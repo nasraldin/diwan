@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { access, constants, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
@@ -162,6 +163,32 @@ describe("Compose deploy, read without Docker (deploy/docker-compose.yaml)", () 
       "APP_PUBLISH_ALL_INTERFACES: ${APP_PUBLISH_ALL_INTERFACES:-}",
     );
   });
+
+  it("passes only the names of legacy Compose settings to the startup check", () => {
+    const settings = new Set(
+      [...uncommented(compose).matchAll(/\$\{APP_([A-Z_]+):-/g)].map(([, suffix]) => suffix),
+    );
+    const checks = [...block("secrets").matchAll(/\$\{DIWAN_([A-Z_]+)\+DIWAN_\1\}/g)].map(
+      ([, suffix]) => suffix,
+    );
+    expect(checks.sort()).toEqual([...settings].sort());
+  });
+
+  it.skipIf(process.platform === "win32")(
+    "refuses a legacy backup location before checking the address or touching files",
+    () => {
+      const result = spawnSync("sh", [`${DEPLOY}secrets/secrets.sh`, "ensure"], {
+        encoding: "utf8",
+        env: {
+          APP_LEGACY_COMPOSE_SETTINGS: " DIWAN_BACKUP_DIR ",
+          APP_PUBLISH_ADDRESS: "0.0.0.0",
+        },
+      });
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("Rename the old DIWAN_ Compose settings to APP_");
+      expect(result.stderr).toContain("DIWAN_BACKUP_DIR");
+    },
+  );
 
   it("keeps Postgres and Temporal on a network with no route out of the host", () => {
     expect(compose).toMatch(/\nnetworks:\n(?: {2}#.*\n)* {2}backend:\n {4}internal: true\n/);
