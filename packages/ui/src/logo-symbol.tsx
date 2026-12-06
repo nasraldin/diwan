@@ -17,7 +17,7 @@ export function LogoSymbol({
   variant = size <= 32 ? "Small" : "Color",
   label,
   className,
-}: LogoSymbolProps): React.JSX.Element {
+}: Readonly<LogoSymbolProps>): React.JSX.Element {
   const small = variant === "Small";
   return (
     <img
