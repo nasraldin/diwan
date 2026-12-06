@@ -18,7 +18,7 @@ import (
 
 func TestExternalServeRefusesAMissingDatabase(t *testing.T) {
 	t.Setenv("DATABASE_URL", "")
-	t.Setenv("DIWAN_SECRET_KEY_FILE", "")
+	t.Setenv("APP_SECRET_KEY_FILE", "")
 	err := serveExternal(context.Background())
 	if err == nil || strings.Contains(err.Error(), "password=") {
 		t.Fatal(err)
@@ -38,9 +38,9 @@ func TestExternalServeDoesNotReturnTheDatabasePassword(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("DATABASE_URL", "postgres://diwan:"+password+"@127.0.0.1:1/diwan?sslmode=disable")
-	t.Setenv("DIWAN_SECRET_KEY_FILE", keyPath)
-	t.Setenv("DIWAN_HOST", "127.0.0.1")
-	t.Setenv("DIWAN_PORT", "4310")
+	t.Setenv("APP_SECRET_KEY_FILE", keyPath)
+	t.Setenv("APP_HOST", "127.0.0.1")
+	t.Setenv("APP_PORT", "4310")
 	err := serveExternal(context.Background())
 	if err == nil || strings.Contains(err.Error(), password) || strings.Contains(err.Error(), text) {
 		t.Fatal(err)
@@ -70,7 +70,7 @@ func TestHealthcheckReadsTheHealthRoute(t *testing.T) {
 	srv := &http.Server{Handler: mux, ReadHeaderTimeout: time.Second}
 	go func() { _ = srv.Serve(ln) }()
 	t.Cleanup(func() { _ = srv.Close() })
-	t.Setenv("DIWAN_PORT", port)
+	t.Setenv("APP_PORT", port)
 	if healthcheck() != 0 {
 		t.Fatal("a 200 health route was not healthy")
 	}
@@ -88,8 +88,41 @@ func TestHealthcheckFailsWhenNothingListens(t *testing.T) {
 	if err := ln.Close(); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("DIWAN_PORT", port)
+	t.Setenv("APP_PORT", port)
 	if healthcheck() == 0 {
 		t.Fatal("nothing was listening and the check passed")
+	}
+}
+
+func TestExternalServeReportsTheVariableToCorrect(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://localhost/example")
+	keyPath := filepath.Join(t.TempDir(), "invalid-key")
+	if err := os.WriteFile(keyPath, []byte("invalid"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, port, path, want string
+	}{
+		{"invalid port", "65536", keyPath, "APP_PORT is not a port number"},
+		{"missing key setting", "4310", "", "APP_SECRET_KEY_FILE is not set"},
+		{"key setting names no file", "4310", ".", "APP_SECRET_KEY_FILE is not a file"},
+		{"malformed key", "4310", keyPath, "APP_SECRET_KEY_FILE must hold base64 of 32 bytes"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("APP_PORT", tc.port)
+			t.Setenv("APP_SECRET_KEY_FILE", tc.path)
+			if err := serveExternal(t.Context()); err == nil || err.Error() != tc.want {
+				t.Fatalf("expected configuration error %q, got %v", tc.want, err)
+			}
+		})
+	}
+}
+
+func TestExternalServeDiagnosesLegacyConfigurationBeforeConnecting(t *testing.T) {
+	t.Setenv("DATABASE_URL", "")
+	t.Setenv("DIWAN_PORT", "4310")
+	err := serveExternal(t.Context())
+	if err == nil || !strings.Contains(err.Error(), "rename the old DIWAN_ environment variables to APP_") {
+		t.Fatal("missing migration guidance")
 	}
 }

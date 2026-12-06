@@ -4,7 +4,7 @@
 # POSTGRES_PWD; it is set in this process only, then the image's own entrypoint takes over.
 set -eu
 
-: "${DIWAN_SECRETS_DIR:=/run/diwan-secrets}"
-POSTGRES_PWD=$(cat "$DIWAN_SECRETS_DIR/temporal-db-password")
+: "${APP_SECRETS_DIR:=/run/diwan-secrets}"
+POSTGRES_PWD=$(cat "$APP_SECRETS_DIR/temporal-db-password")
 export POSTGRES_PWD
 exec /etc/temporal/entrypoint.sh "$@"

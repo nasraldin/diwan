@@ -14,16 +14,16 @@
 }
 .dw-fr-welcome__overline {
   margin: 36px 0 0;
-  color: var(--dw-text-accent);
-  font: 600 11px / var(--dw-overline-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-overline-ls);
+  color: var(--ds-text-accent);
+  font: 600 11px / var(--ds-overline-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-overline-ls);
   text-transform: uppercase;
 }
 .dw-fr-welcome__hero {
   margin: 40px 0 0;
-  color: var(--dw-text-primary);
-  font: 600 56px / var(--dw-hero-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-hero-ls);
+  color: var(--ds-text-primary);
+  font: 600 56px / var(--ds-hero-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-hero-ls);
 }
 .dw-fr-welcome[data-layout="steps"] .dw-fr-welcome__hero {
   margin-block-start: 12px;
@@ -31,9 +31,9 @@
 .dw-fr-welcome__lead {
   max-inline-size: 560px;
   margin: 18px 0 0;
-  color: var(--dw-text-secondary);
-  font: 400 16px / var(--dw-body-l-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-body-l-ls);
+  color: var(--ds-text-secondary);
+  font: 400 16px / var(--ds-body-l-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-body-l-ls);
 }
 .dw-fr-welcome__actions {
   display: flex;
@@ -44,18 +44,18 @@
 }
 .dw-fr-welcome__language-label {
   margin: 36px 0 10px;
-  color: var(--dw-text-secondary);
-  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-caption-ls);
+  color: var(--ds-text-secondary);
+  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-caption-ls);
 }
 .dw-fr-welcome__start {
   margin-block-start: 28px;
 }
 .dw-fr-welcome__hint {
   margin: 18px 0 0;
-  color: var(--dw-text-tertiary);
-  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-caption-ls);
+  color: var(--ds-text-tertiary);
+  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-caption-ls);
 }
 
 /* A2 → B3b · the page beside the sidebar: header, a scrolling body, the footer. */
@@ -77,25 +77,25 @@
 }
 .dw-fr-page__overline {
   margin: 0;
-  color: var(--dw-text-accent);
-  font: 600 11px / var(--dw-overline-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-overline-ls);
+  color: var(--ds-text-accent);
+  font: 600 11px / var(--ds-overline-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-overline-ls);
   text-transform: uppercase;
 }
 .dw-fr-page__title {
   margin: 0;
-  color: var(--dw-text-primary);
-  font: 600 40px / var(--dw-title-xl-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-title-xl-ls);
+  color: var(--ds-text-primary);
+  font: 600 40px / var(--ds-title-xl-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-title-xl-ls);
 }
 .dw-fr-page__title:focus {
   outline: none;
 }
 .dw-fr-page__lead {
   margin: 0;
-  color: var(--dw-text-secondary);
-  font: 400 16px / var(--dw-body-l-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-body-l-ls);
+  color: var(--ds-text-secondary);
+  font: 400 16px / var(--ds-body-l-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-body-l-ls);
 }
 .dw-fr-page__body {
   display: flex;
@@ -144,9 +144,9 @@
 }
 .dw-fr-page__hint {
   margin: 0;
-  color: var(--dw-text-tertiary);
-  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-caption-ls);
+  color: var(--ds-text-tertiary);
+  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-caption-ls);
   text-align: end;
 }
 

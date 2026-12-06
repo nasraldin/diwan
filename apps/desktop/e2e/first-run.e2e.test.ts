@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { type ElectronApplication, type Locator, type Page, _electron } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import type { DiwanDesktopApi } from "../src/main/api.js";
+import type { DesktopApi } from "../src/main/api.js";
 import { stopNode } from "../test/appnode.js";
 import { emptyAppDataDir } from "../test/helpers.js";
 
@@ -33,9 +33,9 @@ const RP_ID = "diwan.localhost";
 const HOME = /^Good (morning|afternoon|evening), Nasr\.$/;
 
 interface AppWindow {
-  diwan: DiwanDesktopApi;
+  app: DesktopApi;
   /** Test hook: holds `navigator.credentials.create/get` until released (B1b Waiting shots). */
-  __diwanHold?: { release: () => void; failNext: boolean };
+  __assistantHold?: { release: () => void; failNext: boolean };
 }
 
 const OWNER = {
@@ -55,7 +55,7 @@ async function launch(dataDir: string): Promise<Running> {
   const app = await _electron.launch({
     executablePath: ELECTRON,
     args: [APP_DIR],
-    env: { ...process.env, DIWAN_DATA_DIR: dataDir, DIWAN_RP_ID: RP_ID },
+    env: { ...process.env, APP_DATA_DIR: dataDir, APP_RP_ID: RP_ID },
     // Under turbo verify the machine may still be finishing server/runner suites; 60 s was
     // cutting launches mid-boot. Match READY_MS busy-machine headroom.
     timeout: 60_000,
@@ -216,13 +216,13 @@ async function createOwner(page: Page): Promise<void> {
 
 /** What the owner record on the server says now. */
 const owner = (page: Page) =>
-  bridge(page, async (diwan) => (await diwan.api.call("getOwner")).body) as Promise<
+  bridge(page, async (app) => (await app.api.call("getOwner")).body) as Promise<
     Record<string, unknown>
   >;
 
 /** B1's question: the flow is at B1 and the composer takes the name (not an A2 answer). */
 async function atB1(page: Page): Promise<void> {
-  await page.getByText("Now let’s make this Diwan yours. What’s your name?").waitFor({
+  await page.getByText("Now let’s set up your account. What’s your name?").waitFor({
     timeout: 300_000,
   });
 }
@@ -261,7 +261,7 @@ async function holdWebAuthn(
         credentials[which] = original;
         if (how === "fail") throw new scope.DOMException("closed", "NotAllowedError");
         await new Promise<void>((resolve) => {
-          scope.__diwanHold = { release: resolve, failNext: false };
+          scope.__assistantHold = { release: resolve, failNext: false };
         });
         return original(options);
       };
@@ -272,11 +272,11 @@ async function holdWebAuthn(
 
 const release = (page: Page): Promise<void> =>
   page.evaluate(() => {
-    (globalThis as unknown as AppWindow).__diwanHold?.release();
+    (globalThis as unknown as AppWindow).__assistantHold?.release();
   });
 
-const bridge = <T>(page: Page, run: (diwan: DiwanDesktopApi) => Promise<T>): Promise<T> =>
-  page.evaluate<T>(`(${run.toString()})(globalThis.diwan)`);
+const bridge = <T>(page: Page, run: (app: DesktopApi) => Promise<T>): Promise<T> =>
+  page.evaluate<T>(`(${run.toString()})(globalThis.app)`);
 
 /** True when `element` has the focus (runs in the page; no DOM types in this tsconfig). */
 const isFocused = (element: unknown): boolean =>
@@ -351,7 +351,7 @@ describe("first run S12 (DIW-111)", () => {
       expect((saved as { passkeys: unknown[] }).passkeys).toHaveLength(1);
       const workspaces = await bridge(
         page,
-        async (diwan) => (await diwan.api.call("listWorkspaces")).body,
+        async (appBridge) => (await appBridge.api.call("listWorkspaces")).body,
       );
       expect(workspaces).toMatchObject({
         workspaces: [
@@ -376,10 +376,10 @@ describe("first run S12 (DIW-111)", () => {
       // Reach B1 and wait until the node is ready so a relaunch does not race install/start.
       // Budget matches LocalNode BRING_UP_MS (first start may download PostgreSQL).
       await atB1(page);
-      await bridge(page, async (diwan) => {
+      await bridge(page, async (appBridge) => {
         const deadline = Date.now() + 360_000;
         for (;;) {
-          const status = await diwan.controlPlane.getStatus();
+          const status = await appBridge.controlPlane.getStatus();
           if (status.phase === "ready" || status.phase === "degraded") return;
           if (status.phase === "failed") {
             throw new Error(status.error?.code ?? "control plane failed");
@@ -480,8 +480,7 @@ describe("first run S12 (DIW-111)", () => {
       // A second device signs in and revokes this Mac: its session ends (stream closed 4401).
       const serverUrl = await page.evaluate(
         async () =>
-          (await (globalThis as unknown as AppWindow).diwan.controlPlane.getStatus()).serverUrl ??
-          "",
+          (await (globalThis as unknown as AppWindow).app.controlPlane.getStatus()).serverUrl ?? "",
       );
       const phone = (await (
         await fetch(`${serverUrl}/v1/auth/sign-in/password`, {
@@ -556,9 +555,7 @@ describe("first run S12 (DIW-111)", () => {
       await page.getByRole("radio", { name: /على جهاز/u }).check({ force: true });
       // B1 has asked: the composer takes the name (not an A2 answer).
       // First serve may download PostgreSQL into the app's data folder.
-      await page
-        .getByText("والآن لنجعل هذا الديوان خاصًا بك. ما اسمك؟")
-        .waitFor({ timeout: 300_000 });
+      await page.getByText("لنُعِدّ حسابك الآن. ما اسمك؟").waitFor({ timeout: 300_000 });
       const composer = page.getByRole("textbox", { name: "رسالة إلى ديوان" });
       await composer.fill("نصر الدين");
       await composer.press("Enter");
@@ -593,7 +590,7 @@ describe("first run S12 (DIW-111)", () => {
       });
       const workspaces = await bridge(
         page,
-        async (diwan) => (await diwan.api.call("listWorkspaces")).body,
+        async (appBridge) => (await appBridge.api.call("listWorkspaces")).body,
       );
       expect(workspaces).toMatchObject({ workspaces: [{ name: "المنزل" }] });
     } finally {
@@ -620,6 +617,10 @@ describe("first run S12 (DIW-111)", () => {
 
     it("A1 Welcome, both layouts", async () => {
       await page.getByRole("button", { name: "Let’s start" }).waitFor();
+      expect(await page.title()).toBe("Diwan");
+      await setLanguage(page, "ar");
+      expect(await page.title()).toBe("ديوان");
+      await setLanguage(page, "en");
       await shots(page, "s12-a1-conv");
       await focusShots(
         page,
@@ -730,7 +731,7 @@ describe("first run S12 (DIW-111)", () => {
     });
 
     it("Sign in: Touch ID, waiting, password, wrong password and recovery code", async () => {
-      await bridge(page, (diwan) => diwan.session.signOut());
+      await bridge(page, (appBridge) => appBridge.session.signOut());
       const touchId = page.getByRole("button", { name: "Sign in with Touch ID" });
       await touchId.waitFor();
       await page.getByRole("heading", { name: "Welcome back, Nasr" }).waitFor();
@@ -744,7 +745,7 @@ describe("first run S12 (DIW-111)", () => {
 
       // A restart keeps the device and the passkey: Touch ID again, after relaunching.
       const saved = await app.context().credentials.get({ rpId: RP_ID });
-      await bridge(page, (diwan) => diwan.session.signOut());
+      await bridge(page, (app) => app.session.signOut());
       await close(app);
       ({ app, page } = await launch(dataDir));
       for (const credential of saved) {
@@ -756,7 +757,7 @@ describe("first run S12 (DIW-111)", () => {
       await page.getByRole("heading", { name: "Welcome back, Nasr" }).waitFor({ timeout: 300_000 });
       await page.getByRole("button", { name: "Sign in with Touch ID" }).click();
       await page.getByRole("heading", { name: HOME }).waitFor({ timeout: 30_000 });
-      await bridge(page, (diwan) => diwan.session.signOut());
+      await bridge(page, (app) => app.session.signOut());
 
       await page.getByRole("button", { name: "Use password" }).click();
       const password = page.getByLabel("Password", { exact: true });
@@ -859,7 +860,7 @@ describe("first run S12 (DIW-111)", () => {
     }, 300_000);
 
     it("locks the owner after five failed passwords on a fresh sign-in budget", async () => {
-      await bridge(page, (diwan) => diwan.session.signOut());
+      await bridge(page, (appBridge) => appBridge.session.signOut());
 
       await page.getByRole("button", { name: "Use password" }).click();
       // Each attempt waits for its answer (typing clears the last error): a click while one is
@@ -887,7 +888,7 @@ describe("first run S12 (DIW-111)", () => {
     let silent: Server;
     /** A port nothing listens on (bound, then closed). */
     let closed: Server;
-    let diwan: Server;
+    let appServer: Server;
     let ownerExists = false;
 
     beforeAll(async () => {
@@ -900,7 +901,7 @@ describe("first run S12 (DIW-111)", () => {
       closed.address = () => closedAddress;
       // A Diwan server as the contracts describe it (health, auth status), for Reachable and
       // Owner already exists. Creating the owner on a real server is covered by DIW-115.
-      diwan = createServer((request, response) => {
+      appServer = createServer((request, response) => {
         response.setHeader("content-type", "application/json");
         if (request.url === "/v1/health") {
           response.end(JSON.stringify({ status: "ok", database: "up", version: "0.1.0" }));
@@ -917,7 +918,7 @@ describe("first run S12 (DIW-111)", () => {
 
     afterAll(async () => {
       silent.close();
-      diwan.close();
+      appServer.close();
       await finish(app, dataDir);
     });
 
@@ -934,11 +935,11 @@ describe("first run S12 (DIW-111)", () => {
       await say(page, url(closed));
       await page.getByText(/Can’t reach this address/).waitFor();
       await shots(page, "s12-a2-server-conv-unreachable");
-      await say(page, url(diwan));
+      await say(page, url(appServer));
       await page.getByText("Connected · no owner yet").waitFor({ timeout: 30_000 });
       await shots(page, "s12-a2-server-conv-reachable");
       ownerExists = true;
-      await say(page, url(diwan));
+      await say(page, url(appServer));
       await page.getByText("This server already has an owner").waitFor({ timeout: 30_000 });
       await shots(page, "s12-a2-server-conv-taken");
     }, 240_000);
@@ -955,7 +956,7 @@ describe("first run S12 (DIW-111)", () => {
       await page.getByRole("button", { name: "Check connection" }).click();
       await page.getByText(/Can’t reach this address/).waitFor();
       await shots(page, "s12-a2-server-step-unreachable");
-      await field.fill(url(diwan));
+      await field.fill(url(appServer));
       await page.getByRole("button", { name: "Check connection" }).click();
       await page.getByText("Connected · no owner yet").waitFor({ timeout: 30_000 });
       await shots(page, "s12-a2-server-step-reachable");

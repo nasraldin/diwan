@@ -28,7 +28,7 @@ describe("names = Figma code syntax (checked against the raw export, not the par
   });
 
   it.each(variables.map((v) => [`${v.collection} › ${v.name}`, v] as const))("%s", (_, v) => {
-    const web = /^var\((--dw-[a-z0-9-]+)\)$/.exec(v.codeSyntax.WEB ?? "")?.[1];
+    const web = /^var\((--ds-[a-z0-9-]+)\)$/.exec(v.codeSyntax.WEB ?? "")?.[1];
     expect(web).toBeDefined();
     expect(css).toMatch(new RegExp(`^\\s*${web ?? ""}: `, "m"));
     expect(ts).toContain(`${JSON.stringify(v.name)}: { css: ${JSON.stringify(v.codeSyntax.WEB)}`);

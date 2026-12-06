@@ -110,18 +110,20 @@ For standalone Go commands in a fresh checkout, first run `(cd node && go run ./
 
 The same images run CI's Windows jobs on the owner's Mac ([`.github/runners/qemu`](.github/runners/qemu/README.md)).
 
+Desktop and Windows Store packages read the application ID `com.nasraldin.diwan` from the [brand configuration](packages/contracts/src/brand.json).
+
 ### Run the server yourself
 
 To run the server (`node apps/server/dist/main.js` after `pnpm --filter @diwan/server build`), it needs `DATABASE_URL` and a secret key file outside the repo:
 
 ```sh
 mkdir -p ~/.config/diwan && (umask 077 && openssl rand -base64 32 > ~/.config/diwan/secret.key)   # 32 random bytes, base64
-export DIWAN_SECRET_KEY_FILE=~/.config/diwan/secret.key
+export APP_SECRET_KEY_FILE=~/.config/diwan/secret.key
 ```
 
 While no owner exists, the server prints a one-time setup code on stderr; creating the owner from another machine needs it ([14 §3](docs/14-security-and-privacy.md)). `.env.example` lists every variable.
 
-To run server tests against another Postgres, such as the Compose one, set `DIWAN_TEST_DATABASE_URL`; `DIWAN_TEST_LOG=debug` shows the server logs (see `.env.example`). To run the whole control plane on a server, follow [deploy/README.md](deploy/README.md).
+To run server tests against another Postgres, such as the Compose one, set `APP_TEST_DATABASE_URL`; `APP_TEST_LOG=debug` shows the server logs (see `.env.example`). To run the whole control plane on a server, follow [deploy/README.md](deploy/README.md).
 
 ## Documentation map
 

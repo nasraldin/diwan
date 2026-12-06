@@ -6,14 +6,14 @@ import OpenAPIRuntime
 
 /// The OpenAPI specification version of the document the client is generated from (its `openapi`
 /// field, `OPENAPI_VERSION` in @diwan/contracts); a test keeps them equal.
-public enum DiwanAPIInfo {
+public enum AppAPIInfo {
   public static let openAPIVersion = "3.1.0"
 }
 
 /// Reads Diwan timestamps with or without fractional seconds (`…T07:13:00Z`, `…T07:13:00.000Z`)
 /// and writes them with milliseconds. The server sends JavaScript dates, which always carry
 /// milliseconds; the runtime's default `.iso8601` transcoder would reject them.
-public struct DiwanDateTranscoder: DateTranscoder {
+public struct APIDateTranscoder: DateTranscoder {
   private static let withFraction = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
   private static let withoutFraction = Date.ISO8601FormatStyle()
 
@@ -32,8 +32,8 @@ public struct DiwanDateTranscoder: DateTranscoder {
 }
 
 extension Configuration {
-  /// The configuration every Diwan client should use: `Client(serverURL:configuration: .diwan, transport:)`.
-  public static var diwan: Configuration {
-    Configuration(dateTranscoder: DiwanDateTranscoder())
+  /// The configuration every Diwan client should use: `Client(serverURL:configuration: .app, transport:)`.
+  public static var app: Configuration {
+    Configuration(dateTranscoder: APIDateTranscoder())
   }
 }

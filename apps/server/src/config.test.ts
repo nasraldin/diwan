@@ -16,7 +16,7 @@ import {
 
 const KEY_FILE = "/run/secrets/diwan-secret-key";
 /** The variables every configuration needs. */
-const base = { DATABASE_URL: "postgres://localhost/diwan", DIWAN_SECRET_KEY_FILE: KEY_FILE };
+const base = { DATABASE_URL: "postgres://localhost/diwan", APP_SECRET_KEY_FILE: KEY_FILE };
 
 function thrown(run: () => unknown): unknown {
   try {
@@ -28,11 +28,18 @@ function thrown(run: () => unknown): unknown {
 }
 
 describe("loadConfig", () => {
-  it("needs only DATABASE_URL and DIWAN_SECRET_KEY_FILE and defaults to loopback", () => {
+  it("reports legacy environment variable names without including their values", () => {
+    const error = thrown(() => loadConfig({ ...base, DIWAN_PORT: "4321" }));
+    expect(error).toBeInstanceOf(ConfigError);
+    expect(error).toMatchObject({ variables: ["DIWAN_PORT"] });
+    expect(String(error)).not.toContain("4321");
+  });
+
+  it("needs only DATABASE_URL and APP_SECRET_KEY_FILE and defaults to loopback", () => {
     expect(
       loadConfig({
         DATABASE_URL: "postgres://diwan@db:5432/diwan",
-        DIWAN_SECRET_KEY_FILE: KEY_FILE,
+        APP_SECRET_KEY_FILE: KEY_FILE,
       }),
     ).toEqual({
       databaseUrl: "postgres://diwan@db:5432/diwan",
@@ -50,27 +57,27 @@ describe("loadConfig", () => {
   });
 
   it.each(["127.0.0.1", "localhost", "::1", "[::1]"])("accepts the loopback host %s", (host) => {
-    expect(loadConfig({ ...base, DIWAN_HOST: host }).host).toBe(host);
+    expect(loadConfig({ ...base, APP_HOST: host }).host).toBe(host);
   });
 
   it.each(["0.0.0.0", "::", "diwan.tail.ts.net", "100.64.0.7"])(
-    "accepts 0.0.0.0, :: and a tailnet name as DIWAN_HOST (%s)",
+    "accepts 0.0.0.0, :: and a tailnet name as APP_HOST (%s)",
     (host) => {
-      expect(loadConfig({ ...base, DIWAN_HOST: host }).host).toBe(host);
+      expect(loadConfig({ ...base, APP_HOST: host }).host).toBe(host);
     },
   );
 
-  it("leaves DIWAN_SECRET_KEY_FILE optional here: only serve needs it (main checks)", () => {
+  it("leaves APP_SECRET_KEY_FILE optional here: only serve needs it (main checks)", () => {
     expect(loadConfig({ DATABASE_URL: "postgres://localhost/diwan" }).secretKeyFile).toBeNull();
-    expect(loadConfig({ ...base, DIWAN_SECRET_KEY_FILE: "" }).secretKeyFile).toBeNull();
+    expect(loadConfig({ ...base, APP_SECRET_KEY_FILE: "" }).secretKeyFile).toBeNull();
   });
 
   it("reads the WebAuthn rpID and origins", () => {
     expect(
       loadConfig({
         ...base,
-        DIWAN_RP_ID: "diwan.tail.ts.net",
-        DIWAN_RP_ORIGINS: "https://diwan.tail.ts.net, https://web.diwan.tail.ts.net:8443",
+        APP_RP_ID: "diwan.tail.ts.net",
+        APP_RP_ORIGINS: "https://diwan.tail.ts.net, https://web.diwan.tail.ts.net:8443",
       }),
     ).toMatchObject({
       rpId: "diwan.tail.ts.net",
@@ -82,8 +89,8 @@ describe("loadConfig", () => {
     expect(
       loadConfig({
         ...base,
-        DIWAN_RP_ID: "diwan.tail.ts.net",
-        DIWAN_ALLOWED_ORIGINS: "https://diwan.tail.ts.net, app://diwan",
+        APP_RP_ID: "diwan.tail.ts.net",
+        APP_ALLOWED_ORIGINS: "https://diwan.tail.ts.net, app://diwan",
       }).rpOrigins,
     ).toEqual(["https://diwan.tail.ts.net"]);
   });
@@ -94,18 +101,18 @@ describe("loadConfig", () => {
     "https://xdiwan.tail.ts.net",
   ])("refuses an RP origin outside the rpID (%s)", (origin) => {
     const error = thrown(() =>
-      loadConfig({ ...base, DIWAN_RP_ID: "diwan.tail.ts.net", DIWAN_RP_ORIGINS: origin }),
+      loadConfig({ ...base, APP_RP_ID: "diwan.tail.ts.net", APP_RP_ORIGINS: origin }),
     );
     expect(error).toBeInstanceOf(ConfigError);
-    expect((error as ConfigError).variables).toEqual(["DIWAN_RP_ORIGINS"]);
+    expect((error as ConfigError).variables).toEqual(["APP_RP_ORIGINS"]);
   });
 
   it("normalises each RP origin to its origin", () => {
     expect(
       loadConfig({
         ...base,
-        DIWAN_RP_ID: "diwan.tail.ts.net",
-        DIWAN_RP_ORIGINS: "HTTPS://Diwan.Tail.ts.net/, https://diwan.tail.ts.net:443",
+        APP_RP_ID: "diwan.tail.ts.net",
+        APP_RP_ORIGINS: "HTTPS://Diwan.Tail.ts.net/, https://diwan.tail.ts.net:443",
       }).rpOrigins,
     ).toEqual(["https://diwan.tail.ts.net", "https://diwan.tail.ts.net"]);
   });
@@ -119,30 +126,30 @@ describe("loadConfig", () => {
     "http://diwan.tail.ts.net",
   ])("refuses an RP origin with a path, query, hash, credentials or plain http (%s)", (origin) => {
     const error = thrown(() =>
-      loadConfig({ ...base, DIWAN_RP_ID: "diwan.tail.ts.net", DIWAN_RP_ORIGINS: origin }),
+      loadConfig({ ...base, APP_RP_ID: "diwan.tail.ts.net", APP_RP_ORIGINS: origin }),
     );
     expect(error).toBeInstanceOf(ConfigError);
-    expect((error as ConfigError).variables).toEqual(["DIWAN_RP_ORIGINS"]);
+    expect((error as ConfigError).variables).toEqual(["APP_RP_ORIGINS"]);
   });
 
   it("allows plain http only for localhost and names under it", () => {
     expect(
-      loadConfig({ ...base, DIWAN_RP_ORIGINS: "http://localhost:5173, http://app.localhost" })
+      loadConfig({ ...base, APP_RP_ORIGINS: "http://localhost:5173, http://app.localhost" })
         .rpOrigins,
     ).toEqual(["http://localhost:5173", "http://app.localhost"]);
   });
 
-  it.each(["100.64.0.7", "127.0.0.1"])("refuses an IPv4 address as DIWAN_RP_ID (%s)", (rpId) => {
-    const error = thrown(() => loadConfig({ ...base, DIWAN_RP_ID: rpId }));
+  it.each(["100.64.0.7", "127.0.0.1"])("refuses an IPv4 address as APP_RP_ID (%s)", (rpId) => {
+    const error = thrown(() => loadConfig({ ...base, APP_RP_ID: rpId }));
     expect(error).toBeInstanceOf(ConfigError);
-    expect((error as ConfigError).variables).toEqual(["DIWAN_RP_ID"]);
+    expect((error as ConfigError).variables).toEqual(["APP_RP_ID"]);
   });
 
   it("reports allowed origins left out of the default RP origins", () => {
     const config = loadConfig({
       ...base,
-      DIWAN_RP_ID: "diwan.tail.ts.net",
-      DIWAN_ALLOWED_ORIGINS:
+      APP_RP_ID: "diwan.tail.ts.net",
+      APP_ALLOWED_ORIGINS:
         "https://diwan.tail.ts.net, https://other.example, http://web.diwan.tail.ts.net, app://diwan",
     });
     expect(config.rpOrigins).toEqual(["https://diwan.tail.ts.net"]);
@@ -153,7 +160,7 @@ describe("loadConfig", () => {
     expect(configWarnings(config)).toEqual([
       {
         origins: ["https://other.example", "http://web.diwan.tail.ts.net"],
-        message: expect.stringContaining("DIWAN_RP_ID") as unknown,
+        message: expect.stringContaining("APP_RP_ID") as unknown,
       },
     ]);
   });
@@ -161,8 +168,8 @@ describe("loadConfig", () => {
   it("never reports the credentials of a dropped origin", () => {
     const config = loadConfig({
       ...base,
-      DIWAN_RP_ID: "diwan.tail.ts.net",
-      DIWAN_ALLOWED_ORIGINS: "https://layla:hunter2@other.example, https://diwan.tail.ts.net",
+      APP_RP_ID: "diwan.tail.ts.net",
+      APP_ALLOWED_ORIGINS: "https://layla:hunter2@other.example, https://diwan.tail.ts.net",
     });
     expect(config.droppedRpOrigins).toEqual(["https://other.example"]);
     const logged = JSON.stringify(configWarnings(config));
@@ -174,9 +181,9 @@ describe("loadConfig", () => {
   it("warns when there are no RP origins at all", () => {
     const config = loadConfig(base);
     expect(configWarnings(config)).toEqual([
-      { message: expect.stringContaining("DIWAN_RP_ORIGINS") as unknown },
+      { message: expect.stringContaining("APP_RP_ORIGINS") as unknown },
     ]);
-    expect(configWarnings(loadConfig({ ...base, DIWAN_RP_ORIGINS: "https://localhost" }))).toEqual(
+    expect(configWarnings(loadConfig({ ...base, APP_RP_ORIGINS: "https://localhost" }))).toEqual(
       [],
     );
   });
@@ -186,9 +193,9 @@ describe("loadConfig", () => {
       loadConfig({
         ...base,
         DATABASE_URL: "postgresql://localhost/diwan",
-        DIWAN_HOST: "::1",
-        DIWAN_PORT: "8080",
-        DIWAN_LOG_LEVEL: "debug",
+        APP_HOST: "::1",
+        APP_PORT: "8080",
+        APP_LOG_LEVEL: "debug",
       }),
     ).toMatchObject({ host: "::1", port: 8080, logLevel: "debug" });
   });
@@ -197,12 +204,12 @@ describe("loadConfig", () => {
     const secret = "mysql://root:hunter2@db/diwan";
     let caught: unknown;
     try {
-      loadConfig({ ...base, DATABASE_URL: secret, DIWAN_PORT: "70000" });
+      loadConfig({ ...base, DATABASE_URL: secret, APP_PORT: "70000" });
     } catch (error) {
       caught = error;
     }
     expect(caught).toBeInstanceOf(ConfigError);
-    expect((caught as ConfigError).variables).toEqual(["DATABASE_URL", "DIWAN_PORT"]);
+    expect((caught as ConfigError).variables).toEqual(["APP_PORT", "DATABASE_URL"]);
     expect((caught as Error).message).not.toContain("hunter2");
   });
 
@@ -210,40 +217,36 @@ describe("loadConfig", () => {
     expect(
       loadConfig({
         ...base,
-        DIWAN_ALLOWED_ORIGINS: "https://diwan.tail.ts.net, app://diwan",
+        APP_ALLOWED_ORIGINS: "https://diwan.tail.ts.net, app://diwan",
       }),
     ).toMatchObject({ allowedOrigins: ["https://diwan.tail.ts.net", "app://diwan"] });
-    expect(() => loadConfig({ ...base, DIWAN_ALLOWED_ORIGINS: "*" })).toThrow(
-      /DIWAN_ALLOWED_ORIGINS/,
-    );
+    expect(() => loadConfig({ ...base, APP_ALLOWED_ORIGINS: "*" })).toThrow(/APP_ALLOWED_ORIGINS/);
   });
 
   it("reads allowed host names as a comma list", () => {
     expect(
       loadConfig({
         ...base,
-        DIWAN_ALLOWED_HOSTS: "100.64.0.7, diwan.tail.ts.net",
+        APP_ALLOWED_HOSTS: "100.64.0.7, diwan.tail.ts.net",
       }),
     ).toMatchObject({ allowedHosts: ["100.64.0.7", "diwan.tail.ts.net"] });
-    expect(() => loadConfig({ ...base, DIWAN_ALLOWED_HOSTS: "a b" })).toThrow(
-      /DIWAN_ALLOWED_HOSTS/,
-    );
+    expect(() => loadConfig({ ...base, APP_ALLOWED_HOSTS: "a b" })).toThrow(/APP_ALLOWED_HOSTS/);
   });
 
   it("treats empty values as unset, as in a copied .env.example", () => {
     expect(
       loadConfig({
         ...base,
-        DIWAN_HOST: "",
-        DIWAN_PORT: "",
-        DIWAN_LOG_LEVEL: "",
+        APP_HOST: "",
+        APP_PORT: "",
+        APP_LOG_LEVEL: "",
       }),
     ).toMatchObject({ host: DEFAULT_HOST, port: DEFAULT_PORT, logLevel: "info" });
     expect(() => loadConfig({ ...base, DATABASE_URL: "" })).toThrow(/DATABASE_URL/);
   });
 
   it("refuses a missing DATABASE_URL", () => {
-    expect(() => loadConfig({ DIWAN_SECRET_KEY_FILE: KEY_FILE })).toThrow(/DATABASE_URL/);
+    expect(() => loadConfig({ APP_SECRET_KEY_FILE: KEY_FILE })).toThrow(/DATABASE_URL/);
   });
 });
 
@@ -271,7 +274,7 @@ describe("loadSecretKey", () => {
   ])("refuses a key file that is not 32 bytes, naming the variable only (%s)", (name, content) => {
     const error = thrown(() => loadSecretKey(write(name.replace(/ /g, "-"), content)));
     expect(error).toBeInstanceOf(ConfigError);
-    expect((error as ConfigError).variables).toEqual(["DIWAN_SECRET_KEY_FILE"]);
+    expect((error as ConfigError).variables).toEqual(["APP_SECRET_KEY_FILE"]);
     if (content !== "") expect((error as Error).message).not.toContain(content);
     expect((error as Error).message).not.toContain(dir);
   });
@@ -279,6 +282,6 @@ describe("loadSecretKey", () => {
   it("refuses a missing key file", () => {
     const error = thrown(() => loadSecretKey(join(dir, "missing")));
     expect(error).toBeInstanceOf(ConfigError);
-    expect((error as ConfigError).variables).toEqual(["DIWAN_SECRET_KEY_FILE"]);
+    expect((error as ConfigError).variables).toEqual(["APP_SECRET_KEY_FILE"]);
   });
 });

@@ -5,7 +5,7 @@
 export { LocalNode, type LocalNodeOptions } from "./node/local-node.js";
 export type { KeyProtector } from "./main/key-protector.js";
 export * from "./node/status.js";
-export type { DiwanDesktopApi } from "./main/api.js";
+export type { DesktopApi } from "./main/api.js";
 export {
   ServerConnectionError,
   callRoute,

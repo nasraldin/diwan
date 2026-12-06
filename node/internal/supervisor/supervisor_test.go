@@ -284,8 +284,12 @@ func TestDoesNotJudgeAComponentWhileOneItNeedsIsDown(t *testing.T) {
 func TestStopsEverythingWithCrashLoopAfterTooManyRestartsUntilRetry(t *testing.T) {
 	f := setup(t, nil)
 	f.sup.Start()
-	for range 4 {
-		until(t, func() bool { return stateOf(f.sup, "postgres").State == StateReady })
+	// Each exit belongs to a distinct running process. Ready can still describe the
+	// previous start while its restart loop is handing off a queued exit.
+	for starts := 1; starts <= 4; starts++ {
+		until(t, func() bool {
+			return f.postgres.startCount() == starts && stateOf(f.sup, "postgres").State == StateReady
+		})
 		f.postgres.crash()
 	}
 	until(t, func() bool { return f.sup.Status().Phase == PhaseFailed })

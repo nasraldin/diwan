@@ -6,6 +6,8 @@ Beta and stable releases are listed separately. Choose the stable release when y
 
 The app does not update itself yet. To update, download the new release and install it over the old one, as you installed it ([macOS](install-macos.md), [Windows](install-windows.md), [Linux](install-linux.md)). Your data, account and settings stay: they live in the data folder, not in the app.
 
+On Windows, use the new installer over the existing Diwan install to keep its Installed apps entry. If you use Touch ID on a Mac, the replacement needs a [Developer ID signature from the same team and access to the existing Keychain group](../14-security-and-privacy.md#5-desktop-app-signing). You can also sign in with your password or a recovery code.
+
 | System | Desktop preferences and session |
 |---|---|
 | macOS | `~/Library/Application Support/Diwan` |

@@ -151,7 +151,7 @@ Configure the Apple release secrets and the repository variables named in [the r
 
 ### Microsoft Store packages
 
-Reserve the product in Partner Center as an MSIX app. Under **Product management → Product Identity**, copy **Package/Identity/Name**, **Package/Identity/Publisher** and **Package/Properties/PublisherDisplayName** into the Actions variables `WINDOWS_STORE_IDENTITY_NAME`, `WINDOWS_STORE_PUBLISHER` and `WINDOWS_STORE_PUBLISHER_DISPLAY_NAME`, respectively. The app identifier inside these packages is `com.nasraldin.mocastudio`. The Store supplies its own package identity.
+Reserve the product in Partner Center as an MSIX app. Under **Product management → Product Identity**, copy **Package/Identity/Name**, **Package/Identity/Publisher** and **Package/Properties/PublisherDisplayName** into the Actions variables `WINDOWS_STORE_IDENTITY_NAME`, `WINDOWS_STORE_PUBLISHER` and `WINDOWS_STORE_PUBLISHER_DISPLAY_NAME`, respectively. The app identifier inside these packages is `com.nasraldin.diwan`. The Store supplies its own package identity.
 
 On **Actions → release → Run workflow**, select the source revision and enter a Store package version such as `1.0.0` in **store_version**. The Store reserves the fourth field. Each new Store submission needs a higher version. Download the x64 and ARM64 packages from the `windows-store-packages` artifact. Upload both to the Partner Center submission draft and run certification. Microsoft signs the packages that pass certification for Store distribution. GitHub Releases continues to distribute the separate NSIS installers.
 

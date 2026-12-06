@@ -54,7 +54,7 @@ Solid lines are the approved delivery; dashed lines are the deferred link.
 
 ## Why a link is not the default
 
-- By default a Diwan server listens on loopback or a private network (`DIWAN_HOST` defaults to `127.0.0.1`, [03 §2.1](../03-architecture.md#21-api-server-appsserver); [deployment](../architecture/deployment.md)). A "public" link would work only for people on that network, which is not what the word promises. The dialog must say who can actually reach it.
+- By default a Diwan server listens on loopback or a private network (`APP_HOST` defaults to `127.0.0.1`, [03 §2.1](../03-architecture.md#21-api-server-appsserver); [deployment](../architecture/deployment.md)). A "public" link would work only for people on that network, which is not what the word promises. The dialog must say who can actually reach it.
 - Every other route needs a session or a runner key. A share route is the first that serves owner data to an anonymous caller. It needs its own review, rate limits and abuse tests before it exists, and an ADR.
 - Diwan's commitments are local-first and no vendor cloud. Diwan does not host shared runs anywhere else, in either edition.
 

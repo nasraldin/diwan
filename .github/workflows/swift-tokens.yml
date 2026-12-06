@@ -1,6 +1,6 @@
 name: swift tokens
 
-# The DiwanTokens Swift package (packages/tokens/swift) uses SwiftUI, so it builds only on macOS,
+# The DesignTokens Swift package (packages/tokens/swift) uses SwiftUI, so it builds only on macOS,
 # not in the Linux swift container of ci.yml. It runs only when the tokens change, and it is not
 # a required check: a path-filtered workflow never reports on other PRs, so requiring it would
 # block them. The verify job in ci.yml already keeps Tokens.swift equal to the Figma export.
@@ -41,5 +41,5 @@ jobs:
           xcodebuild -version
           swift --version
 
-      - name: Build and test DiwanTokens
+      - name: Build and test DesignTokens
         run: swift test --package-path packages/tokens/swift

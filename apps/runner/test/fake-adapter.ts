@@ -16,7 +16,7 @@ import type { RunSpec } from "@diwan/contracts";
 export class FakeAdapter implements AgentAdapter {
   readonly id = "fake";
   readonly version = "1.0.0";
-  readonly envAllowlist = ["DIWAN_FAKE_ALLOWED"];
+  readonly envAllowlist = ["APP_FAKE_ALLOWED"];
   readonly processes = new Map<string, AgentProcess>();
   /** How many times an agent process was started. */
   starts = 0;

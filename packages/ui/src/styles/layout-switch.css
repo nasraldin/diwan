@@ -2,30 +2,30 @@
 .dw-layout-switch {
   display: inline-flex;
   align-items: center;
-  gap: var(--dw-space-2);
-  padding: var(--dw-space-4);
-  border: 1px solid var(--dw-ui-glass-edge-95);
-  border-radius: var(--dw-radius-full);
-  background: var(--dw-ui-glass-thick-82);
-  backdrop-filter: var(--dw-ui-glass-control-blur);
-  box-shadow: var(--dw-ui-glass-control-shadow);
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-4);
+  border: 1px solid var(--ds-ui-glass-edge-95);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-ui-glass-thick-82);
+  backdrop-filter: var(--ds-ui-glass-control-blur);
+  box-shadow: var(--ds-ui-glass-control-shadow);
 }
 /* Focus is drawn on the whole switch (State=Focus), not on the option. */
 .dw-layout-switch:has(:focus-visible) {
-  outline: var(--dw-ui-focus-width) solid var(--dw-border-focus);
+  outline: var(--ds-ui-focus-width) solid var(--ds-border-focus);
   outline-offset: 0;
 }
 .dw-layout-switch__option {
   display: inline-flex;
   align-items: center;
-  gap: var(--dw-space-6);
-  padding: var(--dw-space-6) var(--dw-space-12);
+  gap: var(--ds-space-6);
+  padding: var(--ds-space-6) var(--ds-space-12);
   border: 0.5px solid transparent;
-  border-radius: var(--dw-radius-full);
+  border-radius: var(--ds-radius-full);
   background: none;
-  color: var(--dw-text-secondary);
-  font: 500 12px / var(--dw-caption-strong-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-caption-strong-ls);
+  color: var(--ds-text-secondary);
+  font: 500 12px / var(--ds-caption-strong-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-caption-strong-ls);
   white-space: nowrap;
   cursor: default;
 }
@@ -33,8 +33,8 @@
   outline: none;
 }
 .dw-layout-switch__option[aria-checked="true"] {
-  border-color: var(--dw-ui-glass-edge-95);
-  background: var(--dw-material-selected);
-  box-shadow: var(--dw-ui-shadow-xs);
-  color: var(--dw-text-primary);
+  border-color: var(--ds-ui-glass-edge-95);
+  background: var(--ds-material-selected);
+  box-shadow: var(--ds-ui-shadow-xs);
+  color: var(--ds-text-primary);
 }

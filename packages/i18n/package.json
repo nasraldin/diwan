@@ -26,7 +26,6 @@
     "fixture": "vitest run src/fixture.test.ts --update"
   },
   "devDependencies": {
-    "@diwan/contracts": "workspace:*",
     "@diwan/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
@@ -35,6 +34,7 @@
     "zod": "catalog:"
   },
   "dependencies": {
+    "@diwan/contracts": "workspace:*",
     "i18next": "catalog:",
     "i18next-icu": "catalog:",
     "intl-messageformat": "catalog:"

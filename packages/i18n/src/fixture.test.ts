@@ -1,3 +1,4 @@
+import { brand } from "@diwan/contracts/brand";
 import { IntlMessageFormat } from "intl-messageformat";
 import { describe, expect, it } from "vitest";
 
@@ -144,9 +145,10 @@ const SYNTAX: readonly { id: string; locale: Locale; message: string; args: Args
 ];
 
 /** Every combination of each plural argument's counts, other arguments at their sample. */
-function argumentSets(key: MessageKey): Args[] {
+function argumentSets(key: MessageKey, locale: Locale): Args[] {
   const structure = parseMessage(catalogs.en[key]);
   const samples: Args = { ...catalogContext[key]?.args };
+  if (structure.arguments.includes("brand")) samples["brand"] = brand.name[locale];
   const plurals = [...new Set(structure.plurals.map((plural) => plural.argument))];
   let sets: Args[] = [samples];
   for (const argument of plurals) {
@@ -161,7 +163,7 @@ async function buildFixture(): Promise<string> {
     const i18n = await createI18n(locale);
     for (const key of Object.keys(catalogs.en) as MessageKey[]) {
       const message = catalogs[locale][key];
-      for (const args of argumentSets(key)) {
+      for (const args of argumentSets(key, locale)) {
         const expected = i18n.t(key, args);
         // What the apps show (i18next with the ICU plugin) is plain intl-messageformat.
         expect(expected, `${locale} ${key}`).toBe(
@@ -225,6 +227,7 @@ describe("format fixture", () => {
   it("has a sample for every argument of every built-in message (context.json)", () => {
     for (const key of Object.keys(catalogs.en) as MessageKey[]) {
       for (const argument of parseMessage(catalogs.en[key]).arguments) {
+        if (argument === "brand") continue;
         expect(catalogContext[key]?.args?.[argument], `${key} {${argument}}`).toBeDefined();
       }
     }

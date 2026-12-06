@@ -1,0 +1,11 @@
+{
+  "name": {
+    "en": "Diwan",
+    "ar": "ديوان"
+  },
+  "appId": "com.nasraldin.diwan",
+  "touchIdKeychainGroupSuffix": "io.github.nasraldin.diwan.webauthn",
+  "slug": "diwan",
+  "developmentRpId": "diwan.localhost",
+  "databaseName": "diwan"
+}

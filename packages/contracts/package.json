@@ -11,6 +11,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./brand": {
+      "types": "./dist/brand.d.ts",
+      "default": "./dist/brand.js"
+    },
     "./openapi.json": "./openapi/openapi.json",
     "./proto-parity.json": "./fixtures/proto-parity.json"
   },

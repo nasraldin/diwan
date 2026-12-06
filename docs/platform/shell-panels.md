@@ -4,7 +4,7 @@
 
 **Scope diagram:** none of its own. Both panels are regions of the desktop window ([desktop window](desktop-window.md)), drawn by the Electron renderer; the built-in browser and the side workspace's own window are main-process views ([ADR-0021](../adr/0021-side-workspace-and-built-in-browser.md), [containers](../architecture/containers.md)).
 
-**Names.** The product name is not final. By the owner's rule of 16 November 2026 ([ADR-0022](../adr/0022-product-name-in-one-place.md), proposed) code and configuration will use neutral names; this page writes the working name in prose and today's `--dw-*` tokens, which become `--ds-*` (DIW-919).
+**Names.** The product name is not final. By the owner's rule of 16 November 2026 ([ADR-0022](../adr/0022-product-name-in-one-place.md), proposed) code and configuration will use neutral names; this page writes the working name in prose and today's `--ds-*` tokens, which become `--ds-*` (DIW-919).
 
 ## Purpose
 

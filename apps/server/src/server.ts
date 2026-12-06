@@ -45,7 +45,7 @@ export interface ServerOptions {
   migrationsFolder?: string;
   /**
    * The 32-byte server secret key that encrypts secrets at rest. Compose reads it from
-   * `DIWAN_SECRET_KEY_FILE`; the desktop app from the macOS Keychain (DIW-107).
+   * `APP_SECRET_KEY_FILE`; the desktop app from the macOS Keychain (DIW-107).
    */
   secretKey: Buffer;
   /** WebAuthn relying party: rpID and the web origins ceremonies may come from. */

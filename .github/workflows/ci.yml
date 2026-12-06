@@ -277,7 +277,7 @@ jobs:
           restore-keys: |
             swiftpm-6.4.2-${{ runner.os }}-${{ runner.arch }}-
 
-      - name: Build and test DiwanAPI
+      - name: Build and test AppAPI
         run: |
           swift --version
           swift test --package-path packages/contracts/swift
@@ -432,7 +432,7 @@ jobs:
           images=(apps/desktop/release/*.AppImage)
           test "${#images[@]}" -eq 1
           test -s "${images[0]}"
-          echo "DIWAN_E2E_APPIMAGE=$(realpath "${images[0]}")" >> "$GITHUB_ENV"
+          echo "APP_E2E_APPIMAGE=$(realpath "${images[0]}")" >> "$GITHUB_ENV"
 
       # The tests' data folders (and the node's logs in them) go under the job's
       # temporary folder, so a failed run can keep them.

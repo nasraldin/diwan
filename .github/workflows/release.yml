@@ -371,8 +371,8 @@ jobs:
           WINDOWS_STORE_PUBLISHER_DISPLAY_NAME: ${{ vars.WINDOWS_STORE_PUBLISHER_DISPLAY_NAME }}
         run: |
           pnpm --filter @diwan/desktop run package:win
-          test -f "apps/desktop/release/moca-studio-${WINDOWS_STORE_VERSION}-windows-x64.msix"
-          test -f "apps/desktop/release/moca-studio-${WINDOWS_STORE_VERSION}-windows-arm64.msix"
+          test -f "apps/desktop/release/diwan-${WINDOWS_STORE_VERSION}-windows-x64.msix"
+          test -f "apps/desktop/release/diwan-${WINDOWS_STORE_VERSION}-windows-arm64.msix"
 
       - name: Keep the Store packages for certification
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

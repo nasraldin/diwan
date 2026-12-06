@@ -43,13 +43,13 @@
   align-items: center;
   gap: 6px;
   margin: 10px 0 0;
-  color: var(--dw-text-secondary);
-  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-caption-ls);
+  color: var(--ds-text-secondary);
+  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-caption-ls);
 }
 .dw-sign-in-screen__where svg {
   flex-shrink: 0;
-  color: var(--dw-icon-default);
+  color: var(--ds-icon-default);
 }
 .dw-sign-in-screen__host {
   font:
@@ -82,13 +82,13 @@
 }
 .dw-sign-in-screen__notice {
   margin: 0;
-  color: var(--dw-text-secondary);
-  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-caption-ls);
+  color: var(--ds-text-secondary);
+  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-caption-ls);
   text-align: center;
 }
 .dw-sign-in-screen__notice[data-tone="error"] {
-  color: var(--dw-text-danger);
+  color: var(--ds-text-danger);
 }
 
 /* Field → 20 → Prominent → 10 → Glass → 16 → the Plain recovery link. */
@@ -124,13 +124,13 @@
   border: 0;
   border-radius: 6px;
   background: none;
-  color: var(--dw-icon-default);
+  color: var(--ds-icon-default);
   cursor: pointer;
 }
 .dw-sign-in-screen__reveal[aria-pressed="true"] {
-  color: var(--dw-icon-accent);
+  color: var(--ds-icon-accent);
 }
 .dw-sign-in-screen__reveal:focus-visible {
-  outline: 2px solid var(--dw-border-focus);
+  outline: 2px solid var(--ds-border-focus);
   outline-offset: 1px;
 }

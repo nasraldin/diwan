@@ -34,7 +34,7 @@ const status = (phase: ControlPlaneStatus["phase"]): ControlPlaneStatus => ({
 describe("Conversation layout (S12)", () => {
   it("A2 asks inline with the choice cards and no panel (47:2234)", () => {
     const html = render(ConversationLayout, props(run({ type: "start" })));
-    expect(html).toContain("Your Diwan so far");
+    expect(html).toContain("Your setup so far");
     expect(html).toContain("First question: where should I run?");
     expect(html).toContain("On this Mac");
     expect(html).toContain("Recommended");
@@ -54,7 +54,7 @@ describe("Conversation layout (S12)", () => {
         run(
           { type: "start" },
           { type: "choose_where", where: "server" },
-          { type: "server_input", value: "https://diwan.tail4e2a.ts.net" },
+          { type: "server_input", value: "https://diwan.tailnet.example" },
           { type: "server_checked", status: { state: "unreachable", code: "unreachable" } },
         ),
       ),

@@ -29,7 +29,7 @@ export interface FirstRunActions {
    * next: B1 (`owner`), Sign in (`sign_in`, the server has an owner), or `refused` (it can't be used).
    */
   useServer: () => Promise<"owner" | "sign_in" | "refused">;
-  /** A2 server "Use a different server" / A1 "I already have a Diwan". */
+  /** A2 server "Use a different server" / A1 "I already have a server". */
   resetServer: () => Promise<void>;
   /** B1 Continue: creates the owner. */
   createOwner: () => Promise<void>;

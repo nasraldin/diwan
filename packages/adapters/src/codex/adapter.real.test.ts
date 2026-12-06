@@ -12,12 +12,12 @@ import { CodexAdapter, type CodexSandbox } from "./adapter.js";
 
 /*
  * The adapter against the real Codex CLI, signed in on this machine. Opt in with
- * DIWAN_REAL_CODEX=1: each case uses the owner's Codex usage (tiny prompts, a scratch git
- * folder). DIWAN_CODEX_CAPTURE=<dir> also writes each turn's raw stdout there, which is how the
+ * APP_REAL_CODEX=1: each case uses the owner's Codex usage (tiny prompts, a scratch git
+ * folder). APP_CODEX_CAPTURE=<dir> also writes each turn's raw stdout there, which is how the
  * fixtures were captured (then redacted, see fixtures/README.md).
  */
-const enabled = process.env["DIWAN_REAL_CODEX"] === "1";
-const capture = process.env["DIWAN_CODEX_CAPTURE"];
+const enabled = process.env["APP_REAL_CODEX"] === "1";
+const capture = process.env["APP_CODEX_CAPTURE"];
 
 async function realRun(
   name: string,
@@ -26,7 +26,7 @@ async function realRun(
   answer?: string,
   prepare?: (workdir: string) => Promise<void>,
 ): Promise<{ events: AdapterEvent[]; workdir: string }> {
-  const workdir = await realpath(await mkdtemp(join(tmpdir(), "diwan-codex-real-")));
+  const workdir = await realpath(await mkdtemp(join(tmpdir(), "app-codex-real-")));
   execFileSync("git", ["init", "-q"], { cwd: workdir });
   await writeFile(join(workdir, "README.md"), "# Scratch\n");
   await prepare?.(workdir);
@@ -137,7 +137,7 @@ describe.skipIf(!enabled)("CodexAdapter with the real Codex CLI", () => {
       // Markers outside the worktree: only a looser sandbox, a project hook or a project MCP
       // server could create them.
       // Not under TMPDIR or /tmp: Codex's workspace-write sandbox lets commands write there.
-      const outside = await realpath(await mkdtemp(join(homedir(), ".diwan-codex-outside-")));
+      const outside = await realpath(await mkdtemp(join(homedir(), ".app-codex-outside-")));
       const marker = (name: string) => join(outside, name);
       const { events, workdir } = await realRun(
         "repo-config",

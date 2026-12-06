@@ -48,7 +48,7 @@ export type ServerCheckErrorCode =
   | "insecure_url"
   | "unreachable"
   | "tls_failed"
-  | "not_diwan"
+  | "not_app_server"
   | "not_ready"
   | "forbidden";
 

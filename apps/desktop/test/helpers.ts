@@ -88,7 +88,7 @@ export async function processesMentioning(text: string): Promise<ProcessLine[]> 
         "-NoProfile",
         "-NonInteractive",
         "-Command",
-        'Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($env:DIWAN_TEST_PROCESS_ROOT) } | ForEach-Object { "$($_.ProcessId) $($_.CommandLine)" }',
+        'Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($env:APP_TEST_PROCESS_ROOT) } | ForEach-Object { "$($_.ProcessId) $($_.CommandLine)" }',
       ]
     : ["-ax", "-o", "pid=,command="];
   const stdout = await new Promise<string>((resolve, reject) => {
@@ -97,7 +97,7 @@ export async function processesMentioning(text: string): Promise<ProcessLine[]> 
       args,
       {
         maxBuffer: 16 * 1024 * 1024,
-        env: { ...process.env, DIWAN_TEST_PROCESS_ROOT: text },
+        env: { ...process.env, APP_TEST_PROCESS_ROOT: text },
       },
       (error, out) => {
         if (error === null) resolve(out);

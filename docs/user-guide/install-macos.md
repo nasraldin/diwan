@@ -4,9 +4,9 @@ For a beta, open the prerelease on the GitHub Releases page and choose its macOS
 
 For a Mac with Apple silicon (M1 or later) and macOS 13.5 or later. The app is signed with its developer's Apple Developer ID and notarised by Apple, so macOS checks it once and then opens it like any other app.
 
-1. **Download** the `…-macos-arm64.dmg` file from the release.
+1. **Download** the `diwan-<version>-macos-arm64.dmg` file from the release.
 2. **Open the disk image** (double-click it in Downloads). A window shows the app.
-3. **Drag the app to Applications.**
+3. **Drag Diwan to Applications.**
 4. **Eject the disk image** (the eject button next to it in Finder's sidebar), then delete the `.dmg` if you like.
 5. **Open the app** from Applications or Launchpad. The first time, macOS says it was downloaded from the internet and asks whether to open it: choose **Open**.
 

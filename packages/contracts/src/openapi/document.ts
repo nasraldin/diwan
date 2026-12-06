@@ -1,3 +1,4 @@
+import { brand } from "../brand.js";
 import { z } from "zod";
 
 import { apiRoutes } from "../api/index.js";
@@ -70,7 +71,7 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
   return {
     openapi: OPENAPI_VERSION,
     info: {
-      title: "Diwan API",
+      title: `${brand.name.en} API`,
       version,
       description: "Generated from @diwan/contracts. Do not edit by hand.",
     },

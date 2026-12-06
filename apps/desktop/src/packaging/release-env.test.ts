@@ -29,9 +29,9 @@ describe("releaseEnv", () => {
       MACOS_PROVISIONING_PROFILE: "/tmp/app.provisionprofile",
     });
     expect(env.passkeys).toEqual({
-      DIWAN_RP_ID: "example.com",
-      DIWAN_TEAM_ID: "ABCDE12345",
-      DIWAN_PROVISIONING_PROFILE: "/tmp/app.provisionprofile",
+      APP_RP_ID: "example.com",
+      APP_TEAM_ID: "ABCDE12345",
+      APP_PROVISIONING_PROFILE: "/tmp/app.provisionprofile",
     });
   });
 

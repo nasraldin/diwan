@@ -157,7 +157,7 @@ A pack has, besides its messages:
 | `digits` | `latn` (Western), as in docs/16 §4 | yes: the language's native digits (Persian ۱۲۳) |
 | `baseLocale` | `en`, or `ar` for RTL languages | yes |
 
-- **Fonts.** Geist and Readex Pro cover Latin and Arabic-script languages. For other scripts (Cyrillic, Greek, Hebrew, Devanagari, CJK, Thai…) the font stack ends in the platform's system font, which has the glyphs. Tokens: `--dw-font-sans` gets the system fallback; no new font files are shipped.
+- **Fonts.** Geist and Readex Pro cover Latin and Arabic-script languages. For other scripts (Cyrillic, Greek, Hebrew, Devanagari, CJK, Thai…) the font stack ends in the platform's system font, which has the glyphs. Tokens: `--ds-font-sans` gets the system fallback; no new font files are shipped.
 - **Tokens.** Today the `Language` tokens follow direction (`[dir="rtl"]`, [13 §3](13-tech-stack.md)). Metrics independent of direction need the selector to move to `[data-metrics="latin"|"arabic"]`, set next to `dir`; Swift picks `DWLanguage` from `metrics` too. Part of DIW-514.
 - `intlLocale` keeps `en-GB` and `ar-u-nu-latn` for the built-in languages. For a pack it is the tag plus `-u-nu-<digits>-hc-h23` (24-hour clock in data, docs/19 §3); when the tag already has a `-u-` extension, its own `nu`/`hc` keys are replaced, not duplicated.
 
@@ -177,7 +177,7 @@ A pack has, besides its messages:
 
 ### 8.1 iOS formatting
 
-Foundation has neither ICU MessageFormat nor a public API for CLDR plural categories. `DiwanI18n` (Swift package next to `DiwanTokens`) implements the ICU subset (arguments, cardinal `plural` with exact-value selectors, `select`, `#`) and ships CLDR plural rules as data, generated from the CLDR version Node uses. It is tested against the same fixture file as the TypeScript tests, so both platforms give identical output for every built-in message and plural sample. iOS edits are checked by the server (`POST /text/validate`), so iOS needs no copy of the validator.
+Foundation has neither ICU MessageFormat nor a public API for CLDR plural categories. `DiwanI18n` (Swift package next to `DesignTokens`) implements the ICU subset (arguments, cardinal `plural` with exact-value selectors, `select`, `#`) and ships CLDR plural rules as data, generated from the CLDR version Node uses. It is tested against the same fixture file as the TypeScript tests, so both platforms give identical output for every built-in message and plural sample. iOS edits are checked by the server (`POST /text/validate`), so iOS needs no copy of the validator.
 
 ## 9. Safety
 

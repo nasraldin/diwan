@@ -117,7 +117,7 @@ export function GuidedWindow({
         <div className="dw-flow__brand-row">
           <LogoSymbol size={28} />
           <div className="dw-flow__brand-text">
-            <span className="dw-flow__brand-name">{t("firstRun.chrome.diwan")}</span>
+            <span className="dw-flow__brand-name">{t("firstRun.chrome.brand")}</span>
             <span className="dw-flow__brand-step">{t("firstRun.chrome.settingUp", { step })}</span>
           </div>
         </div>

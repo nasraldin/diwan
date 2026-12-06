@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 // sign-in.tsx reaches the preload bridge when it loads; the reducer under test never calls it.
-vi.stubGlobal("window", { diwan: {} });
+vi.stubGlobal("window", { app: {} });
 const { render } = await import("./first-run/test-render.js");
 const { SignIn, escapeMode, initialSignInState, signInReducer } = await import("./sign-in.js");
 type State = ReturnType<typeof initialSignInState>;

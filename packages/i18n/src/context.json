@@ -790,7 +790,7 @@
     "where": ["S12 · First run"],
     "note": "Shown in the OTHER language's screen: the English text appears on the Arabic welcome and the Arabic text on the English one (docs/19 §4 exception). Write it in this catalog's own language."
   },
-  "firstRun.welcome.haveDiwan": {
+  "firstRun.welcome.haveServer": {
     "where": ["S12 · First run"]
   },
   "firstRun.welcome.hintConversation": {
@@ -962,7 +962,7 @@
   "firstRun.server.error.tls_failed": {
     "where": ["S12 · First run"]
   },
-  "firstRun.server.error.not_diwan": {
+  "firstRun.server.error.not_app_server": {
     "where": ["S12 · First run"]
   },
   "firstRun.server.error.not_ready": {
@@ -1447,7 +1447,7 @@
   "firstRun.chat.log": {
     "where": ["S12 · First run"]
   },
-  "firstRun.chat.diwanSaid": {
+  "firstRun.chat.assistantSaid": {
     "where": ["S12 · First run"]
   },
   "firstRun.chat.youSaid": {

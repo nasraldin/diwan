@@ -43,9 +43,9 @@ const UNUSED = [
 /** Parts of the terminal that text is drawn on; a missing one is left to xterm.js, never painted in the text colour. */
 const SURFACES: ReadonlySet<Part> = new Set<Part>(["background", "cursor", "selectionBackground"]);
 
-/** A colour token's CSS custom property: `bg/surface` is `--dw-bg-surface`. */
+/** A colour token's CSS custom property: `bg/surface` is `--ds-bg-surface`. */
 export function tokenProperty(name: ColorName): string {
-  return `--dw-${name.replaceAll("/", "-")}`;
+  return `--ds-${name.replaceAll("/", "-")}`;
 }
 
 /**

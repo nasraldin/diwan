@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerates the Diwan Swift client (packages/contracts/swift, product DiwanAPI).
+# Regenerates the Diwan Swift client (packages/contracts/swift, product AppAPI).
 #
 # 1. Emits packages/contracts/openapi/openapi.json from the Zod schemas.
 # 2. Builds and tests the Swift package; swift-openapi-generator's build plugin turns
@@ -22,14 +22,14 @@ echo "==> Emitting OpenAPI document"
 (cd "${contracts_dir}" && pnpm run openapi)
 
 # The Swift target reads the document through a symlink, so there is one source file.
-spec="${swift_dir}/Sources/DiwanAPI/openapi.json"
+spec="${swift_dir}/Sources/AppAPI/openapi.json"
 if [[ ! -L "${spec}" ]] || ! cmp -s "${spec}" "${contracts_dir}/openapi/openapi.json"; then
   echo "error: ${spec} must be a symlink to ../../../openapi/openapi.json." >&2
   echo "       If git checked it out as a text file, enable symlinks (git config core.symlinks true) and check out again." >&2
   exit 1
 fi
 
-echo "==> Building DiwanAPI with swift-openapi-generator and running its tests"
+echo "==> Building AppAPI with swift-openapi-generator and running its tests"
 swift test --package-path "${swift_dir}"
 
-echo "==> DiwanAPI is up to date"
+echo "==> AppAPI is up to date"

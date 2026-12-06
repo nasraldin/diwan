@@ -29,7 +29,7 @@ function lines(messages: readonly Message[]): string[] {
     switch (message.kind) {
       case "time":
         return "time";
-      case "diwan":
+      case "assistant":
         return `${message.avatar ? "Diwan*" : "Diwan"}: ${show(message.text)}`;
       case "you":
         return `You: ${show(message.text)}`;
@@ -87,14 +87,14 @@ describe("transcript (S12 Conversation)", () => {
       "You: firstRun.where.server",
       "Diwan*: firstRun.chat.server.ask",
     ]);
-    const typed = reduce(asked, { type: "server_input", value: "https://diwan.tail4e2a.ts.net" });
+    const typed = reduce(asked, { type: "server_input", value: "https://diwan.tailnet.example" });
     const checking = reduce(typed, { type: "server_checking" });
     expect(lines(transcript(checking)).slice(6)).toEqual([
-      "You: https://diwan.tail4e2a.ts.net",
+      "You: https://diwan.tailnet.example",
       "Diwan*: firstRun.chat.server.checking",
       "status Checking: firstRun.server.statusChecking",
     ]);
-    const url = "https://diwan.tail4e2a.ts.net";
+    const url = "https://diwan.tailnet.example";
     const results: [FlowState["server"], string[]][] = [
       [
         { state: "reachable", url, setupCodeRequired: true },
@@ -263,7 +263,7 @@ describe("transcript (S12 Conversation)", () => {
       {
         step: "freedom",
         you: { key: "firstRun.chat.freedom.explain" },
-        diwan: [{ key: "firstRun.chat.freedom.explanation" }],
+        assistant: [{ key: "firstRun.chat.freedom.explanation" }],
       },
     ]);
     expect(lines(explained).slice(-3)).toEqual([
@@ -390,7 +390,7 @@ describe("interpret (the composer)", () => {
     // An aside without the owner's words shows Diwan's answer only.
     const said = lines(
       transcript(named, [
-        { step: "owner", you: null, diwan: [{ key: "firstRun.chat.unknownPrivate" }] },
+        { step: "owner", you: null, assistant: [{ key: "firstRun.chat.unknownPrivate" }] },
       ]),
     );
     expect(said.at(-1)).toBe("Diwan: firstRun.chat.unknownPrivate");

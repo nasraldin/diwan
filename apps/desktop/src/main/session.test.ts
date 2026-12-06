@@ -71,7 +71,7 @@ describe("OwnerSession places", () => {
     await session.setServer(A.url, A.place);
     expect(session.state()).toEqual({ status: "signed_in", ownerName: "Nasr" });
     await session.signOut();
-    // Connections.reset (A1 "I already have a Diwan" / A2 "Use a different server"): no place.
+    // Connections.reset (A1 "I already have a server" / A2 "Use a different server"): no place.
     await session.setServer(null, null);
     sent.length = 0;
     await session.setServer(B.url, B.place);
