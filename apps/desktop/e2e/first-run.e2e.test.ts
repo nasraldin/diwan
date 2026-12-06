@@ -11,6 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { DesktopApi } from "../src/main/api.js";
 import { stopNode } from "../test/appnode.js";
 import { emptyAppDataDir } from "../test/helpers.js";
+import { collectRendererCoverage } from "../test/renderer-coverage.js";
 
 /**
  * DIW-111 end to end on the real app: first run S12 from an empty data folder (A1 → B3b) in
@@ -50,6 +51,7 @@ interface Running {
 }
 
 const running: ElectronApplication[] = [];
+const coverage = new Map<ElectronApplication, () => Promise<void>>();
 
 async function launch(dataDir: string): Promise<Running> {
   const app = await _electron.launch({
@@ -62,6 +64,8 @@ async function launch(dataDir: string): Promise<Running> {
   });
   running.push(app);
   const page = await app.firstWindow();
+  const saveCoverage = await collectRendererCoverage(page);
+  if (saveCoverage !== undefined) coverage.set(app, saveCoverage);
   await app.evaluate(({ BrowserWindow }) => {
     BrowserWindow.getAllWindows()[0]?.setContentSize(1440, 900);
   });
@@ -76,17 +80,26 @@ async function launch(dataDir: string): Promise<Running> {
 }
 
 async function close(app: ElectronApplication): Promise<void> {
-  await app.close();
-  const at = running.indexOf(app);
-  if (at !== -1) running.splice(at, 1);
+  try {
+    const saveCoverage = coverage.get(app);
+    coverage.delete(app);
+    await saveCoverage?.();
+  } finally {
+    await app.close();
+    const at = running.indexOf(app);
+    if (at !== -1) running.splice(at, 1);
+  }
 }
 
 /** Quits the app and stops its isolated node so the next suite does not share the host. */
 async function finish(app: ElectronApplication, dataDir: string): Promise<void> {
-  await close(app);
-  // Stop, do not uninstall: removing the unit mid-run reloads systemd and can cancel another
-  // suite's bring-up on Linux. Global teardown uninstalls what remains.
-  await stopNode(dataDir);
+  try {
+    await close(app);
+  } finally {
+    // Removing the unit mid-run reloads systemd and can cancel another suite's bring-up on Linux.
+    // Global teardown uninstalls what remains.
+    await stopNode(dataDir);
+  }
 }
 
 async function shot(page: Page, name: string): Promise<void> {
@@ -292,7 +305,7 @@ describe("first run S12 (DIW-111)", () => {
   });
 
   afterAll(async () => {
-    await Promise.all(running.splice(0).map((app) => app.close().catch(() => undefined)));
+    await Promise.all(running.splice(0).map((app) => close(app)));
   });
 
   it("US-14: owner and workspace on this Mac in under 3 minutes, passkey added with a virtual authenticator (Conversation)", async () => {

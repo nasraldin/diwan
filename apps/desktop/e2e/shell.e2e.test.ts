@@ -1,9 +1,8 @@
 import { execFileSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
 import { copyFile, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { delimiter, dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 import {
   CreateOwnerResult,
@@ -22,6 +21,7 @@ import type { DesktopApi } from "../src/main/api.js";
 import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
 import { controlNode, stopNode } from "../test/appnode.js";
 import { emptyAppDataDir, eventually } from "../test/helpers.js";
+import { collectRendererCoverage } from "../test/renderer-coverage.js";
 
 /**
  * DIW-113 end to end, on the real app: the page served from https://app.<rpId>/, sign-in with the
@@ -314,33 +314,6 @@ async function shots(name: string): Promise<void> {
   }
   await setLanguage("en");
   await setTheme("light");
-}
-
-// Use the V8 subprocess coverage directory that Vitest allocates for a coverage run.
-async function collectRendererCoverage(window: Page): Promise<(() => Promise<void>) | undefined> {
-  const coverageDir = process.env["NODE_V8_COVERAGE"];
-  if (coverageDir === undefined) return undefined;
-  await window.coverage.startJSCoverage({ resetOnNavigation: false });
-  return async () => {
-    const entries = await window.coverage.stopJSCoverage();
-    const result = entries.flatMap((entry) => {
-      const url = new URL(entry.url);
-      if (
-        url.origin !== "https://app.diwan.localhost" ||
-        !/^\/assets\/[\w.-]+\.js$/.test(url.pathname)
-      ) {
-        return [];
-      }
-      // Vitest resolves Vite's source maps from the local bundle.
-      const file = pathToFileURL(join(APP_DIR, "dist", "renderer", url.pathname)).href;
-      return [{ ...entry, url: file }];
-    });
-    if (result.length === 0) throw new Error("Chromium did not report Diwan renderer coverage");
-    await writeFile(
-      join(coverageDir, "renderer-" + randomUUID() + ".json"),
-      JSON.stringify({ result }),
-    );
-  };
 }
 
 describe("desktop shell (DIW-113)", () => {
