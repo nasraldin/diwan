@@ -23,7 +23,7 @@ Renaming the product therefore means editing a third of the code base, twice if 
    | Kind | Neutral form (proposed) |
    |---|---|
    | CSS custom properties and Figma code syntax | `--ds-*` (design system) |
-   | Package scope (retained) | `@diwan/*` |
+   | Package scope | `@diwan/*` |
    | Environment variables | `APP_*` |
    | Part, layer, property and variable names in Figma | by role: *Ask Assistant Button*, *Assistant Avatar*, `Sender=Assistant` |
 
