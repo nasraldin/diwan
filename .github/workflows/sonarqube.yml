@@ -81,7 +81,7 @@ jobs:
     if: ${{ vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     # The graph spike pins an arm64 Linux JRE. This runner uses one disposable VM per job.
     runs-on: [self-hosted, ARM64, linux-desktop]
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -137,6 +137,24 @@ jobs:
           done
           go tool covdata textfmt -i="$temporal/coverage" -o=temporal-spike-integration.out
           test -s temporal-spike-integration.out
+      - name: Test schema clients across reconnects and TLS
+        run: |
+          schema="$(mktemp -d)"
+          trap 'rm -rf "$schema"' EXIT
+          mkdir "$schema/coverage"
+          go -C spikes/schema-clients build -cover -o "$schema/spike" ./cmd/spike
+          (
+            cd "$schema"
+            for mode in cleartext tls; do
+              args=()
+              if [ "$mode" = tls ]; then args=(-tls); fi
+              GOCOVERDIR="$schema/coverage" "$schema/spike" "${args[@]}" -label "$mode" \
+                -clients go-connect,go-grpc,curl -seed 50 -events 80 -every 15ms -burst 1s -quiet 100ms \
+                -min-life 150ms -max-life 400ms -stall-ratio 0 -watchdog 2s -timeout 30s
+            done
+          )
+          go tool covdata textfmt -i="$schema/coverage" -o=schema-spike-integration.out
+          test -s schema-spike-integration.out
       - name: Upload spike integration coverage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -144,6 +162,7 @@ jobs:
           path: |
             graph-spike-integration.out
             temporal-spike-integration.out
+            schema-spike-integration.out
           if-no-files-found: error
           retention-days: 1
 
@@ -306,7 +325,7 @@ jobs:
             -Dsonar.scanner.responseTimeout=180
             -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
-            -Dsonar.go.coverage.reportPaths=windows-coverage.out,node-coverage.out,temporal-tool-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out
+            -Dsonar.go.coverage.reportPaths=windows-coverage.out,node-coverage.out,temporal-tool-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out,schema-spike-integration.out
             -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov,schema-client-tools.lcov
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
