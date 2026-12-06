@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { copyFile, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { delimiter, dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import {
   CreateOwnerResult,
@@ -315,7 +316,41 @@ async function shots(name: string): Promise<void> {
   await setTheme("light");
 }
 
+// Use the V8 subprocess coverage directory that Vitest allocates for a coverage run.
+async function collectRendererCoverage(window: Page): Promise<(() => Promise<void>) | undefined> {
+  const coverageDir = process.env["NODE_V8_COVERAGE"];
+  if (coverageDir === undefined) return undefined;
+  await window.coverage.startJSCoverage({ resetOnNavigation: false });
+  return async () => {
+    const entries = await window.coverage.stopJSCoverage();
+    const result = entries.flatMap((entry) => {
+      const url = new URL(entry.url);
+      if (
+        url.origin !== "https://app.diwan.localhost" ||
+        !/^\/assets\/[\w.-]+\.js$/.test(url.pathname)
+      ) {
+        return [];
+      }
+      // Vitest resolves Vite's source maps from the local bundle.
+      const file = pathToFileURL(join(APP_DIR, "dist", "renderer", url.pathname)).href;
+      return [{ ...entry, url: file }];
+    });
+    if (result.length === 0) throw new Error("Chromium did not report Diwan renderer coverage");
+    await writeFile(
+      join(coverageDir, "renderer-" + randomUUID() + ".json"),
+      JSON.stringify({ result }),
+    );
+  };
+}
+
 describe("desktop shell (DIW-113)", () => {
+  let finishCoverage: (() => Promise<void>) | undefined;
+  async function flushCoverage() {
+    const finish = finishCoverage;
+    finishCoverage = undefined;
+    await finish?.();
+  }
+
   beforeAll(async () => {
     await mkdir(SHOTS, { recursive: true });
     dataDir = await emptyAppDataDir();
@@ -332,6 +367,7 @@ describe("desktop shell (DIW-113)", () => {
       timeout: 60_000,
     });
     page = await app.firstWindow();
+    finishCoverage = await collectRendererCoverage(page);
     await app.evaluate(({ BrowserWindow, screen }) => {
       const window = BrowserWindow.getAllWindows()[0];
       if (window === undefined) return;
@@ -447,9 +483,13 @@ describe("desktop shell (DIW-113)", () => {
   }, 240_000);
 
   afterAll(async () => {
-    await daemon?.stop();
-    await app?.close();
-    await stopNode(dataDir);
+    try {
+      await flushCoverage();
+    } finally {
+      await daemon?.stop();
+      await app?.close();
+      await stopNode(dataDir);
+    }
   });
 
   it("serves the page from https://app.<rpId>/ and gives it no file:// or network access", async () => {
@@ -914,6 +954,7 @@ describe("desktop shell (DIW-113)", () => {
     const { accessToken } = TokenPair.parse(await session.json());
     const headers = { authorization: `Bearer ${accessToken}` };
     if (!app) throw new Error("desktop is not running");
+    await flushCoverage();
     await app.close();
     app = undefined;
     const running = await fetch(url, { headers });

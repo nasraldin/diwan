@@ -10,5 +10,12 @@ export default defineConfig({
     testTimeout: 900_000,
     hookTimeout: 900_000,
     fileParallelism: false,
+    coverage: {
+      provider: "v8",
+      autoAttachSubprocess: true,
+      include: ["src/**/*.{ts,tsx}"],
+      reportsDirectory: "./coverage-e2e",
+      reporter: ["lcov"],
+    },
   },
 });
