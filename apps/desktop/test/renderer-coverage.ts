@@ -19,8 +19,7 @@ export async function collectRendererCoverage(
     const result = entries.flatMap((entry) => {
       const url = URL.parse(entry.url);
       if (
-        url === null ||
-        url.origin !== "https://app.diwan.localhost" ||
+        url?.origin !== "https://app.diwan.localhost" ||
         !/^\/assets\/[\w.-]+\.js$/.test(url.pathname)
       ) {
         return [];
