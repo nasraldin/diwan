@@ -35,7 +35,7 @@ Already done in the design system file (unpublished):
 flowchart LR
   T918["DIW-918<br/>brand configuration"]
   T919["DIW-919<br/>tokens to --ds-*"]
-  T920["DIW-920<br/>keep @diwan/*"]
+  T920["DIW-920<br/>@diwan"]
   T921["DIW-921<br/>environment to APP_*"]
   T922["DIW-922<br/>system identifiers from brand config"]
   T923["DIW-923<br/>strings interpolate the name"]
@@ -101,9 +101,9 @@ type Brand = {
 - [ ] **2.** Replace every use (about 2,020) by script; review the diff by file type.
 - [ ] **3.** `pnpm verify` and `pnpm e2e`; compare snapshots.
 
-## DIW-920: Keep the Diwan package scope
+## DIW-920: Workspace package scope
 
-The owner withdrew the package rename. Workspace manifests, imports and command filters keep `@diwan/*`.
+The owner withdrew the package rename. Workspace manifests, imports and command filters use the `@diwan` scope.
 
 ## DIW-921: Environment variables to `APP_*`
 
