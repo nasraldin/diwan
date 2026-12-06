@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
 
-import { ClaudeCodeAdapter } from "@repo/adapters";
+import { ClaudeCodeAdapter } from "@diwan/adapters";
 import { pino } from "pino";
 
 import { DEFAULT_HOME } from "./home.js";

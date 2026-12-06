@@ -1,5 +1,5 @@
-import type { ProviderAccount, Runner } from "@repo/contracts";
-import { CapsuleButton, Dialog, TextField } from "@repo/ui";
+import type { ProviderAccount, Runner } from "@diwan/contracts";
+import { CapsuleButton, Dialog, TextField } from "@diwan/ui";
 import { type SyntheticEvent, useEffect, useId, useState } from "react";
 
 import { api, problemKey } from "./api.js";

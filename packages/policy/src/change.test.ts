@@ -1,4 +1,4 @@
-import type { ActionId, AutonomyMode, ScopeLevel } from "@repo/contracts";
+import type { ActionId, AutonomyMode, ScopeLevel } from "@diwan/contracts";
 import { describe, expect, it } from "vitest";
 
 import { changeRefusalText, checkPolicyChange } from "./change.js";

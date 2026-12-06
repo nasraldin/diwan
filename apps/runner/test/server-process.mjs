@@ -1,7 +1,7 @@
 // Test-only: the Diwan server as its own process, so a test can kill it with SIGKILL like a crash.
 // It starts the real server (startServer) and starts runs through its RunnerHub when the parent
 // asks over IPC, the way workflows will.
-import { startServer } from "@repo/server";
+import { startServer } from "@diwan/server";
 import { pino } from "pino";
 
 const server = await startServer({

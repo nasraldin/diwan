@@ -8,7 +8,7 @@ import {
   listRunners,
   revokeRunner,
   runnerChannel,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 import type { FastifyInstance } from "fastify";
 
 import type { AuthStore } from "../auth/store.js";

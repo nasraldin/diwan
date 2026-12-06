@@ -6,7 +6,7 @@ import {
   type SessionRecord,
   apiRoutes,
   regenerateRecoveryCodes,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 import Fastify from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

@@ -1,6 +1,6 @@
 /*
  * Figma effect styles of *Diwan — Design System*. Effect styles are not variables, so
- * @repo/tokens has no CSS for them yet (HANDOFF open question); they are defined once here,
+ * @diwan/tokens has no CSS for them yet (HANDOFF open question); they are defined once here,
  * by their Figma names, and components use only these properties.
  *
  * Figma's background-blur radius is twice the CSS blur() radius.

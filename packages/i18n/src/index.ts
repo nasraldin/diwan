@@ -1,5 +1,5 @@
 /**
- * @repo/i18n: English and Arabic message catalogs, glossary keys (docs/glossary.md,
+ * @diwan/i18n: English and Arabic message catalogs, glossary keys (docs/glossary.md,
  * docs/19-voice-and-copy.md) and the catalog validator (docs/21 §5). Keys are flat and
  * dotted; values are ICU MessageFormat.
  */

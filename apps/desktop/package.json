@@ -1,5 +1,5 @@
 {
-  "name": "@repo/desktop",
+  "name": "@diwan/desktop",
   "version": "0.0.0",
   "private": true,
   "description": "Electron desktop shell. The node on this Mac is a separate program (appnode).",
@@ -30,10 +30,10 @@
     "package:win": "electron-builder --config electron-builder.config.mjs --win"
   },
   "devDependencies": {
-    "@repo/eslint-config": "workspace:*",
-    "@repo/i18n": "workspace:*",
-    "@repo/tokens": "workspace:*",
-    "@repo/ui": "workspace:*",
+    "@diwan/eslint-config": "workspace:*",
+    "@diwan/i18n": "workspace:*",
+    "@diwan/tokens": "workspace:*",
+    "@diwan/ui": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
@@ -52,8 +52,8 @@
   "main": "dist/main/main.js",
   "productName": "Diwan",
   "dependencies": {
-    "@repo/contracts": "workspace:*",
-    "@repo/runner": "workspace:*",
+    "@diwan/contracts": "workspace:*",
+    "@diwan/runner": "workspace:*",
     "pino": "catalog:",
     "zod": "catalog:"
   }

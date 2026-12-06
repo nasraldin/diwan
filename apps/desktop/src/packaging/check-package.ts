@@ -15,7 +15,7 @@ function checkEntry(path: string, directory: boolean): void {
   const name = posix.basename(normalized);
   if (
     (!directory && /^(?:node|postgres|initdb|pg_ctl|temporal)(?:\.exe)?$/i.test(name)) ||
-    /(?:^|\/)node_modules\/(?:@(?:repo|diwan)\/server|@embedded-postgres|embedded-postgres)(?:\/|$)/.test(
+    /(?:^|\/)node_modules\/(?:@diwan\/server|@embedded-postgres|embedded-postgres)(?:\/|$)/.test(
       normalized,
     )
   ) {

@@ -8,7 +8,7 @@ import {
   type OwnerRecord,
   type SessionRecord,
   type TokenPair,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 
 import type { Executor } from "../db/client.js";
 import type { EventLog } from "../events/log.js";

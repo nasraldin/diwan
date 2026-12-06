@@ -1,4 +1,4 @@
-import type { PresetId } from "@repo/contracts";
+import type { PresetId } from "@diwan/contracts";
 import {
   CapsuleButton,
   ChoiceCard,
@@ -10,7 +10,7 @@ import {
   StepItem,
   type StepItemState,
   TextField,
-} from "@repo/ui";
+} from "@diwan/ui";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import type { ControlPlaneStatus } from "../../main/api.js";

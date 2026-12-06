@@ -7,7 +7,7 @@ import {
   StreamCloseCode,
   type TokenPair,
   idleLockMinutes,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 
 import type { Database, Executor } from "../db/client.js";
 import type { AuthStore } from "./store.js";

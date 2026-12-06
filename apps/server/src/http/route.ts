@@ -7,7 +7,7 @@ import {
   type RouteQuery,
   type RouteReply,
   STEP_UP_OPERATIONS,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 import type { FastifyBaseLogger, FastifyInstance, FastifyRequest, FastifySchema } from "fastify";
 
 import type { RequestAuth } from "../auth/hook.js";
@@ -67,7 +67,7 @@ export type RouteHandler<R extends RouteDefinition> = (
 const fastifyPath = (path: string) => path.replace(/\{([A-Za-z]+)\}/g, ":$1");
 
 /**
- * Registers a `@repo/contracts` route: the same schemas validate the request, type the
+ * Registers a `@diwan/contracts` route: the same schemas validate the request, type the
  * handler and serialise the response, and the OpenAPI document publishes them.
  */
 export function registerRoute<R extends RouteDefinition>(

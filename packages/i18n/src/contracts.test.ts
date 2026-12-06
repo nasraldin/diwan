@@ -9,7 +9,7 @@ import {
   StatusBadge,
   ValidationMessage,
   settingsCatalog,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { z } from "zod";
 
@@ -25,7 +25,7 @@ const expectText = (key: string): void => {
   }
 };
 
-describe("@repo/contracts keys have text in English and Arabic", () => {
+describe("@diwan/contracts keys have text in English and Arabic", () => {
   it.each(Object.values(ValidationMessage))("ValidationMessage %s", (key) => {
     expectText(key);
   });

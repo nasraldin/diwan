@@ -50,7 +50,7 @@ catalog:
 
 catalogs:
   # typescript-eslint loads the classic TypeScript compiler API, which TypeScript 7 no longer ships.
-  # Only @repo/eslint-config uses this; build and typecheck use TypeScript 7.
+  # Only @diwan/eslint-config uses this; build and typecheck use TypeScript 7.
   lint:
     typescript: 6.0.3
 

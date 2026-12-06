@@ -1,4 +1,4 @@
-import { Notification } from "@repo/contracts";
+import { Notification } from "@diwan/contracts";
 import { describe, expect, it } from "vitest";
 
 import { createAuthNotify } from "./notify.js";

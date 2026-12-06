@@ -1,7 +1,7 @@
 import "@xterm/xterm/css/xterm.css";
 
-import type { RunEvent } from "@repo/contracts";
-import { Terminal } from "@repo/ui";
+import type { RunEvent } from "@diwan/contracts";
+import { Terminal } from "@diwan/ui";
 import { Terminal as XTerm } from "@xterm/xterm";
 import { useEffect, useRef } from "react";
 

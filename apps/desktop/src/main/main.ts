@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { BrowserWindow, app, clipboard, dialog, ipcMain, safeStorage, session } from "electron";
 
-import { createRunnerEnrollment, RunnerEnrollment } from "@repo/contracts";
+import { createRunnerEnrollment, RunnerEnrollment } from "@diwan/contracts";
 import { attachRunner } from "../node/enroll-runner.js";
 import { LocalNode } from "../node/local-node.js";
 import { CONNECTION_CHANNELS, SESSION_CHANNELS } from "./channels.js";

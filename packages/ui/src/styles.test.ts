@@ -13,14 +13,14 @@ async function sheets(): Promise<[string, string][]> {
   );
 }
 
-describe("@repo/ui styles (docs/16 §4)", () => {
+describe("@diwan/ui styles (docs/16 §4)", () => {
   it("use logical properties only", async () => {
     const physical =
       /(^|[\s;{])(margin|padding|border)-(left|right|top|bottom)\b|(^|[\s;{])(left|right|top|bottom)\s*:|text-align:\s*(left|right)|float:\s*(left|right)/m;
     for (const [name, css] of await sheets()) expect(css, name).not.toMatch(physical);
   });
 
-  it("take colours from @repo/tokens only (effects.css holds the Figma effect styles)", async () => {
+  it("take colours from @diwan/tokens only (effects.css holds the Figma effect styles)", async () => {
     for (const [name, css] of await sheets()) {
       if (name === "effects.css") continue;
       expect(css, name).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);

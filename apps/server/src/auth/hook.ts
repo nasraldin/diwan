@@ -1,6 +1,6 @@
 import type { IncomingHttpHeaders } from "node:http";
 
-import { REAUTH_WINDOW_MINUTES, type RouteAuth, type SessionRecord } from "@repo/contracts";
+import { REAUTH_WINDOW_MINUTES, type RouteAuth, type SessionRecord } from "@diwan/contracts";
 import type { FastifyInstance } from "fastify";
 
 import { sendUnauthorized } from "../http/errors.js";

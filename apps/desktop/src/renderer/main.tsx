@@ -1,5 +1,5 @@
-import "@repo/tokens/tokens.css";
-import "@repo/ui/styles.css";
+import "@diwan/tokens/tokens.css";
+import "@diwan/ui/styles.css";
 import "./app.css";
 
 import { StrictMode } from "react";

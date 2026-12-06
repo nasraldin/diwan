@@ -1,4 +1,4 @@
-/* @repo/ui styles: import after @repo/tokens/tokens.css. */
+/* @diwan/ui styles: import after @diwan/tokens/tokens.css. */
 @import "./fonts.css";
 @import "./effects.css";
 @import "./base.css";

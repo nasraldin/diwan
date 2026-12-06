@@ -6,7 +6,7 @@ import {
   Composer,
   FieldStatus,
   SoFarItem,
-} from "@repo/ui";
+} from "@diwan/ui";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { useT } from "../i18n.js";

@@ -1,5 +1,5 @@
 {
-  "name": "@repo/contracts",
+  "name": "@diwan/contracts",
   "version": "0.0.0",
   "private": true,
   "description": "Zod schemas for entities, events, settings and actions; the OpenAPI source.",
@@ -33,7 +33,7 @@
     "swift": "scripts/generate-swift-client.sh"
   },
   "devDependencies": {
-    "@repo/eslint-config": "workspace:*",
+    "@diwan/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",

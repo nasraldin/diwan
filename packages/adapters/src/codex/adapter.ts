@@ -4,7 +4,7 @@ import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import type { RunSpec } from "@repo/contracts";
+import type { RunSpec } from "@diwan/contracts";
 import { z } from "zod";
 
 import {

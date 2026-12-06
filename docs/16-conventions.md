@@ -34,7 +34,7 @@
 - Write every string by the rules in [19 · Voice & UI copy](19-voice-and-copy.md): natural English (British spelling), and natural Modern Standard Arabic (no dialect, no word-for-word translation).
 - CSS logical properties only (`margin-inline-start`, never `margin-left`).
 - Wrap code, keys, paths, costs in bidi isolation (`<bdi dir="ltr">`). Inside Arabic catalog messages, use U+2066 … U+2069 instead ([13 §4](13-tech-stack.md)).
-- Western digits; dates/times formatted with `Intl` per locale, using `intlLocale(locale)` from `@repo/i18n` (`en-GB`, `ar-u-nu-latn`).
+- Western digits; dates/times formatted with `Intl` per locale, using `intlLocale(locale)` from `@diwan/i18n` (`en-GB`, `ar-u-nu-latn`).
 - Every screen has Playwright snapshots for EN-LTR and AR-RTL, light and dark.
 
 ## 5. Testing
@@ -49,7 +49,7 @@
 - Event ids exactly as in [08 §3](08-notifications.md).
 - Go programs are named by role, never after the product or `node` (which is Node.js's command): the node's program is `node/cmd/appnode`. The command people type comes from the brand configuration when it is packaged ([ADR-0022](adr/0022-product-name-in-one-place.md)).
 
-Workspace packages use `@repo/*`, design tokens use `--ds-*`, and application environment variables use `APP_*`. Read localized product names, the desktop application ID and the installer slug from [the brand configuration](../packages/contracts/src/brand.json). Catalog strings interpolate `{brand}`. [ADR-0022](adr/0022-product-name-in-one-place.md) describes the wider naming proposal.
+Workspace packages use `@diwan/*`, design tokens use `--ds-*`, and application environment variables use `APP_*`. Read localized product names, the desktop application ID and the installer slug from [the brand configuration](../packages/contracts/src/brand.json). Catalog strings interpolate `{brand}`. [ADR-0022](adr/0022-product-name-in-one-place.md) describes the wider naming proposal.
 
 ## 7. Licence
 - Diwan is licensed under [Apache-2.0](../LICENSE); see [NOTICE](../NOTICE). Every `package.json` declares `"license": "Apache-2.0"`, `"author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)"`, and `"private": true` (which only stops the packages being published to npm).
@@ -63,10 +63,10 @@ Workspace packages use `@repo/*`, design tokens use `--ds-*`, and application en
 - The `changes` job compares the pull request's merge commit with its first parent (the base it merges into), using `.github/scripts/ci-changes.sh` (NUL-separated paths, so no file name is misread; tested by `ci-changes.test.sh` in the same job). It decides two things:
   - **verify** requires its workspace, Go and schema jobs to pass. They run in parallel on the Proxmox workers. Together they run `pnpm format:check`, `pnpm check:governance`, `pnpm check:mermaid` (parse every fenced Mermaid diagram with pinned `mermaid@12.3.0`, DIW-754), `pnpm test:tools` (the tools' own tests, including the Go check's fixtures), `pnpm check:go` (Go from `.go-version` by `actions/setup-go`; the Go node built for macOS, Linux and Windows on x64 and arm64, golangci-lint, tests with the race detector and govulncheck; DIW-952), `pnpm check:proto` (buf lint, buf breaking against main, and every file generated from `proto/` current; DIW-953) and `pnpm audit --prod` (a known vulnerability in a production dependency fails the job) (agent instructions, model policy, Markdown links, Mermaid diagrams, the plan graph, task traceability and a credential scan: [agent governance §8](engineering/agent-governance.md#8-automated-checks)), then `turbo run build lint typecheck test --affected`: only the Turborepo tasks whose `inputs` the change touches, and the tasks they depend on. A docs-only change selects no Turborepo task, but the governance and Mermaid checks still read it.
   - **swift client** runs only when `packages/contracts/**` changes.
-  - **desktop build (linux)** packages the desktop app for Linux (AppImage and `.deb`, x64 and arm64) on the Linux runners when the change reaches `@repo/desktop`, and always on `main`.
+  - **desktop build (linux)** packages the desktop app for Linux (AppImage and `.deb`, x64 and arm64) on the Linux runners when the change reaches `@diwan/desktop`, and always on `main`.
   - **desktop build (windows)** packages it for Windows (NSIS installers, x64 and arm64) in the warm Windows 11 ARM64 QEMU guest on the owner's Mac (DIW-891), on the same rule. It runs Electron tests in the runner's signed-in desktop session.
   - **desktop e2e (windows x64)** runs the same Electron suites in the signed-in desktop session of the `ci-windows-x64` Proxmox VM.
-  - **desktop e2e (macos)** runs when the change reaches `@repo/desktop`'s tests by the same `--affected` selection, and always on `main`.
+  - **desktop e2e (macos)** runs when the change reaches `@diwan/desktop`'s tests by the same `--affected` selection, and always on `main`.
   - **desktop e2e (linux)** runs the suite in Ubuntu 26.04 LTS with GNOME on the owner's Mac. The Proxmox Ubuntu LTS and Fedora x64 jobs each build a native AppImage and run the same suite.
 - The **security** job always runs (configs and pins in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml); CLIs downloaded from GitHub releases with SHA-256 checks; token stays `contents: read`):
   - pinned `gitleaks` history scan ([`.gitleaks.toml`](../.gitleaks.toml)) — DIW-745;

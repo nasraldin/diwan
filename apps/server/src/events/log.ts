@@ -1,4 +1,4 @@
-import { DomainEvent, type EventPage } from "@repo/contracts";
+import { DomainEvent, type EventPage } from "@diwan/contracts";
 import { asc, eq, gt, sql } from "drizzle-orm";
 import type { z } from "zod";
 

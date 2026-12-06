@@ -32,7 +32,7 @@ export class ResponseContractError extends Error {
 
 const asZod = (schema: unknown): z.ZodType => schema as z.ZodType;
 
-/** Validates request parts with the route's `@repo/contracts` schemas (defaults applied). */
+/** Validates request parts with the route's `@diwan/contracts` schemas (defaults applied). */
 export const validatorCompiler: FastifySchemaCompiler<z.ZodType> = ({ schema, httpPart }) => {
   const zod = asZod(schema);
   return (data: unknown) => {

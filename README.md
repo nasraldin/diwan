@@ -88,11 +88,11 @@ Then read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request.
 ### More commands
 
 ```sh
-pnpm --filter @repo/contracts openapi   # regenerate openapi.json after changing a schema
-pnpm --filter @repo/contracts swift     # build and test the Swift client
-pnpm --filter @repo/tokens generate     # regenerate the tokens after exporting the Figma variables (docs/13 §3)
-pnpm --filter @repo/tokens swift:test   # test the Swift tokens (macOS)
-pnpm --filter @repo/server db:generate  # write a migration after changing the Drizzle schema
+pnpm --filter @diwan/contracts openapi   # regenerate openapi.json after changing a schema
+pnpm --filter @diwan/contracts swift     # build and test the Swift client
+pnpm --filter @diwan/tokens generate     # regenerate the tokens after exporting the Figma variables (docs/13 §3)
+pnpm --filter @diwan/tokens swift:test   # test the Swift tokens (macOS)
+pnpm --filter @diwan/server db:generate  # write a migration after changing the Drizzle schema
 pnpm check:go                            # the Go node: pinned Go, build for every system, lint, race tests, vulnerabilities
 pnpm proto                               # regenerate the Go, TypeScript, Swift and OpenAPI code from proto/
 pnpm check:proto                         # the schema: lint, breaking changes against main, generated code current
@@ -114,7 +114,7 @@ Desktop and Windows Store packages read the application ID `com.nasraldin.diwan`
 
 ### Run the server yourself
 
-To run the server (`node apps/server/dist/main.js` after `pnpm --filter @repo/server build`), it needs `DATABASE_URL` and a secret key file outside the repo:
+To run the server (`node apps/server/dist/main.js` after `pnpm --filter @diwan/server build`), it needs `DATABASE_URL` and a secret key file outside the repo:
 
 ```sh
 mkdir -p ~/.config/diwan && (umask 077 && openssl rand -base64 32 > ~/.config/diwan/secret.key)   # 32 random bytes, base64

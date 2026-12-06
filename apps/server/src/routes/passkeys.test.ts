@@ -10,7 +10,7 @@ import {
   Session,
   SignInResult,
   TokenPair,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 import pg from "pg";
 import { afterEach, describe, expect, it } from "vitest";
 

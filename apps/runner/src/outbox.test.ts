@@ -2,7 +2,7 @@ import { appendFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/pro
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import type { RunEvent } from "@repo/contracts";
+import type { RunEvent } from "@diwan/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Outbox, OutboxCorruptError, durability } from "./outbox.js";

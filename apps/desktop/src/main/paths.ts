@@ -1,4 +1,4 @@
-import { brand } from "@repo/contracts/brand";
+import { brand } from "@diwan/contracts/brand";
 import { isAbsolute, join, sep } from "node:path";
 
 /** Folder name of the data folder: the packaged app's, or a separate one for development runs. */

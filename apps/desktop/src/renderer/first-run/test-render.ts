@@ -1,4 +1,4 @@
-import type { Locale } from "@repo/i18n";
+import type { Locale } from "@diwan/i18n";
 import { type FunctionComponent, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { vi } from "vitest";

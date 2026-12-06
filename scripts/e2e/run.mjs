@@ -244,7 +244,7 @@ async function main() {
   if (choice.mode === "host") {
     console.log("e2e: running on this machine (--host): the app opens windows here");
     return (
-      await runCommand("pnpm", ["--filter", "@repo/desktop", "run", "test:e2e"], {
+      await runCommand("pnpm", ["--filter", "@diwan/desktop", "run", "test:e2e"], {
         output: (c) => process.stdout.write(c),
       })
     ).code;

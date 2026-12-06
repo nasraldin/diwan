@@ -1,5 +1,5 @@
 {
-  "name": "@repo/adapters",
+  "name": "@diwan/adapters",
   "version": "0.0.0",
   "private": true,
   "description": "AgentAdapter seam and shared agent process lifecycle; adapters (claude-code, codex, opencode, gemini-cli, pty-generic) implement it.",
@@ -22,14 +22,14 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@repo/eslint-config": "workspace:*",
+    "@diwan/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
   "dependencies": {
-    "@repo/contracts": "workspace:*",
+    "@diwan/contracts": "workspace:*",
     "zod": "catalog:"
   }
 }

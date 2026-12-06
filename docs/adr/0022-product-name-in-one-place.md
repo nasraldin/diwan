@@ -18,18 +18,18 @@ Renaming the product therefore means editing a third of the code base, twice if 
 
 ## Decision
 
-1. **Neutral names in code and configuration.** No identifier, token, package, variable, file or folder name contains the product name.
+1. **Neutral names in code and configuration.** Use neutral names for internal identifiers, tokens and variables. Workspace packages keep the established `@diwan/*` scope.
 
    | Kind | Neutral form (proposed) |
    |---|---|
    | CSS custom properties and Figma code syntax | `--ds-*` (design system) |
-   | Package scope | `@repo/*` |
+   | Package scope (retained) | `@diwan/*` |
    | Environment variables | `APP_*` |
    | Part, layer, property and variable names in Figma | by role: *Ask Assistant Button*, *Assistant Avatar*, `Sender=Assistant` |
 
 2. **One brand configuration.** Everything that must carry a name because a person, the operating system or the network sees it is read from one file, `config/brand.json`, validated by a schema in `packages/contracts`: the display name in each language, the command-line name, the app id and bundle id, the URL scheme, the names of the data folder, database and Temporal namespace, the Keychain service, and the default domains. Build configuration (`electron-builder`, `Info.plist`, protocol registration) and run-time code read it; nothing repeats a value from it.
 3. **Strings interpolate the name.** Catalog strings use a `{brand}` placeholder; no catalog entry spells the name. Feature names do not contain it (*Assistant*, not a name-plus-Assistant).
-4. **A check keeps it that way.** `pnpm check:governance` fails when the product name appears in a code or configuration file outside `config/brand.json`. Documents may use the name in prose.
+4. **A check keeps it that way.** `pnpm check:governance` fails when the product name appears in a code or configuration file outside `config/brand.json`, except for workspace package names and references. Documents may use the name in prose.
 5. **Changing the name is one edit**: `config/brand.json`, the brand assets, and the brand-name variable in the design system file. Nothing is released, so there is no data to migrate; a developer's local data folder is recreated.
 
 ## Consequences

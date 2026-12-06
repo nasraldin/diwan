@@ -1,4 +1,4 @@
-import type { Run, Runner, UsageSummary } from "@repo/contracts";
+import type { Run, Runner, UsageSummary } from "@diwan/contracts";
 import {
   AgentChip,
   Banner,
@@ -7,7 +7,7 @@ import {
   EmptyState,
   InlineAlert,
   RunRow,
-} from "@repo/ui";
+} from "@diwan/ui";
 import { useState } from "react";
 
 import { displayText } from "./agent-text.js";

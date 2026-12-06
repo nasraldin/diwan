@@ -1,4 +1,4 @@
-import { ENDED_RUN_STATES } from "@repo/contracts";
+import { ENDED_RUN_STATES } from "@diwan/contracts";
 import { and, eq, inArray } from "drizzle-orm";
 
 import type { Executor } from "../db/client.js";

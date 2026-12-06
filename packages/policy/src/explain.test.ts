@@ -1,4 +1,4 @@
-import { ActionId } from "@repo/contracts";
+import { ActionId } from "@diwan/contracts";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { decide } from "./decide.js";

@@ -1,8 +1,8 @@
 // swift-tools-version: 6.0
 //
 // DesignTokens: the Diwan design tokens for SwiftUI (Color.dw.*, CGFloat.dw.*, DesignLanguage).
-// Sources/DesignTokens/Tokens.swift is generated from the Figma variables by @repo/tokens
-// (`pnpm --filter @repo/tokens generate`); the other sources are written by hand.
+// Sources/DesignTokens/Tokens.swift is generated from the Figma variables by @diwan/tokens
+// (`pnpm --filter @diwan/tokens generate`); the other sources are written by hand.
 import PackageDescription
 
 let package = Package(

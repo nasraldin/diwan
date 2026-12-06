@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { createWorkspace, listWorkspaces } from "@repo/contracts";
+import { createWorkspace, listWorkspaces } from "@diwan/contracts";
 import type { FastifyInstance } from "fastify";
 
 import type { AuthStore } from "../auth/store.js";

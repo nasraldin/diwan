@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { RecoveryCodeSignInRequest } from "@repo/contracts";
-import { SignInResult, signInWithRecoveryCode } from "@repo/contracts";
+import type { RecoveryCodeSignInRequest } from "@diwan/contracts";
+import { SignInResult, signInWithRecoveryCode } from "@diwan/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { MemoryKeyProtector } from "../../test/helpers.js";
@@ -21,7 +21,7 @@ import { callRoute, checkServer, serverUrl } from "./server-connection.js";
  * afterwards, and pulls Postgres and Temporal). Run it from a checkout Docker can bind-mount:
  * Docker Desktop does not share /private (so not from /private/tmp or /var/folders):
  *
- *   APP_COMPOSE_TEST=1 pnpm --filter @repo/desktop exec vitest run src/server-connection/compose.integration.test.ts
+ *   APP_COMPOSE_TEST=1 pnpm --filter @diwan/desktop exec vitest run src/server-connection/compose.integration.test.ts
  */
 
 const COMPOSE_FILE = fileURLToPath(

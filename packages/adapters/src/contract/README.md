@@ -56,7 +56,7 @@ complete example.
 | pause               | `pause()` ends the CLI and the stream without `finished`                                                                                                                                                                                                                                                                                                   |
 | unknown run         | `send`, `pause`, `stop` reject                                                                                                                                                                                                                                                                                                                             |
 
-Every event is also validated against `RunEvent` from `@repo/contracts` (with the envelope the
+Every event is also validated against `RunEvent` from `@diwan/contracts` (with the envelope the
 runner adds and its text shortening), so whatever passes here is accepted by the server.
 
 ## Fake CLI scripts

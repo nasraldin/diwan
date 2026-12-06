@@ -1,17 +1,17 @@
-import { ApiError, type RouteDefinition, getAuthStatus, getHealth } from "@repo/contracts";
+import { ApiError, type RouteDefinition, getAuthStatus, getHealth } from "@diwan/contracts";
 import {
   InsecureServerUrlError,
   type TailnetStatus,
   resolveServerUrl,
   tailscaleStatus,
-} from "@repo/runner/transport";
+} from "@diwan/runner/transport";
 import type { z } from "zod";
 
 /**
  * The checks behind first-run A2 "On my server" (docs/17): the owner types the server's URL,
  * Diwan checks it is safe to use, that a Diwan server answers there and is ready, and whether
  * the next step is creating the owner or signing in. Plain Node (main process), no UI: DIW-111
- * renders the outcome. Routes and schemas come from `@repo/contracts`, the same definitions
+ * renders the outcome. Routes and schemas come from `@diwan/contracts`, the same definitions
  * the server registers.
  */
 

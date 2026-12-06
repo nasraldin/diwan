@@ -1,4 +1,4 @@
-import { type ProviderAccount, getUsage } from "@repo/contracts";
+import { type ProviderAccount, getUsage } from "@diwan/contracts";
 import type { FastifyInstance } from "fastify";
 
 import { registerRoute } from "../http/route.js";

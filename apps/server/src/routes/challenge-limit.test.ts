@@ -1,4 +1,4 @@
-import { PasskeyRegistrationOptions, PasskeySignInOptions } from "@repo/contracts";
+import { PasskeyRegistrationOptions, PasskeySignInOptions } from "@diwan/contracts";
 import pg from "pg";
 import { afterEach, describe, expect, it } from "vitest";
 

@@ -1,4 +1,4 @@
-import { Owner, OwnerRecord, RecoveryCodeSet, SignInResult, TotpEnrolment } from "@repo/contracts";
+import { Owner, OwnerRecord, RecoveryCodeSet, SignInResult, TotpEnrolment } from "@diwan/contracts";
 import pg from "pg";
 import { afterEach, describe, expect, it } from "vitest";
 import { z } from "zod";

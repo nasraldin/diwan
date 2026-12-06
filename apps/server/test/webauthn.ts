@@ -5,7 +5,7 @@ import type {
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
   RegistrationResponseJSON,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 
 // ── A minimal CBOR encoder: maps, byte strings, text strings and small ints ──
 

@@ -1,4 +1,4 @@
-import { Device, confirmDevice, listDevices, revokeDevice } from "@repo/contracts";
+import { Device, confirmDevice, listDevices, revokeDevice } from "@diwan/contracts";
 import type { FastifyInstance } from "fastify";
 
 import type { AfterCommit, SessionService } from "../auth/sessions.js";

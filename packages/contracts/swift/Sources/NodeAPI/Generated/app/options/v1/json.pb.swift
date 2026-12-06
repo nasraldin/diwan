@@ -10,7 +10,7 @@
 
 /// How a field is written in JSON where proto3's own JSON mapping cannot say it (DIW-954). Today's
 /// clients read the JSON that packages/contracts (Zod) writes; these options let the node write
-/// exactly that. The writers are node/internal/schema (Go) and @repo/api-client (TypeScript).
+/// exactly that. The writers are node/internal/schema (Go) and @diwan/api-client (TypeScript).
 
 import SwiftProtobuf
 

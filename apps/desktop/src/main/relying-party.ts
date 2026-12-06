@@ -1,4 +1,4 @@
-import { brand } from "@repo/contracts/brand";
+import { brand } from "@diwan/contracts/brand";
 import { z } from "zod";
 
 /**

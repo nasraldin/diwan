@@ -5,7 +5,7 @@ import Foundation
 import OpenAPIRuntime
 
 /// The OpenAPI specification version of the document the client is generated from (its `openapi`
-/// field, `OPENAPI_VERSION` in @repo/contracts); a test keeps them equal.
+/// field, `OPENAPI_VERSION` in @diwan/contracts); a test keeps them equal.
 public enum AppAPIInfo {
   public static let openAPIVersion = "3.1.0"
 }

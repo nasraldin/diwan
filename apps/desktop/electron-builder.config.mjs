@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { brand } from "@repo/contracts/brand";
+import { brand } from "@diwan/contracts/brand";
 
 import { goExecutable } from "../../scripts/go/toolchain.mjs";
 
@@ -140,14 +140,14 @@ export default {
     "!dist/appnode.exe",
     "!dist/appnode-*/**",
     "package.json",
-    "!node_modules/@repo/*/{src,scripts,swift,fixtures,test}/**",
-    "!node_modules/@repo/*/{tsconfig*.json,turbo.json,vitest.config.ts,drizzle.config.ts}",
-    "!node_modules/@repo/*/{.turbo,coverage}/**",
+    "!node_modules/@diwan/*/{src,scripts,swift,fixtures,test}/**",
+    "!node_modules/@diwan/*/{tsconfig*.json,turbo.json,vitest.config.ts,drizzle.config.ts}",
+    "!node_modules/@diwan/*/{.turbo,coverage}/**",
     "!**/*.{log,tsbuildinfo}",
     "!node_modules/embedded-postgres/**",
     "!node_modules/@embedded-postgres/**",
     "!node_modules/pg/**",
-    "!node_modules/@repo/server/**",
+    "!node_modules/@diwan/server/**",
   ],
   extraResources: [{ from: `dist/appnode-\${arch}/${BINARY}`, to: BINARY }],
   afterPack: checkPackagedApp,

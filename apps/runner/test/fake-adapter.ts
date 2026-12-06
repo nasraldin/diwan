@@ -4,8 +4,8 @@ import {
   type AdapterInfo,
   type AgentAdapter,
   type RunContext,
-} from "@repo/adapters";
-import type { RunSpec } from "@repo/contracts";
+} from "@diwan/adapters";
+import type { RunSpec } from "@diwan/contracts";
 
 /**
  * Test double for an agent CLI adapter. It runs a real Node process (the “agent”) in the run's

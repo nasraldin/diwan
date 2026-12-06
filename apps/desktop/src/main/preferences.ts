@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { open, readFile, rename } from "node:fs/promises";
 import { join } from "node:path";
 
-import { Locale } from "@repo/contracts";
+import { Locale } from "@diwan/contracts";
 
 import { Connection, FirstRunProgress, FlowLayout, Preferences } from "./preferences-schema.js";
 

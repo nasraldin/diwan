@@ -1,4 +1,4 @@
-import { brand } from "@repo/contracts/brand";
+import { brand } from "@diwan/contracts/brand";
 import i18next, { type i18n } from "i18next";
 import ICU from "i18next-icu";
 

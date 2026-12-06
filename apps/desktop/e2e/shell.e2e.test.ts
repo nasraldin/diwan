@@ -10,8 +10,8 @@ import {
   RunnerEnrollment,
   type RunSpec,
   TokenPair,
-} from "@repo/contracts";
-import { FileKeyStore, RunnerDaemon, type RunnerDaemonOptions, enroll } from "@repo/runner";
+} from "@diwan/contracts";
+import { FileKeyStore, RunnerDaemon, type RunnerDaemonOptions, enroll } from "@diwan/runner";
 import { type ElectronApplication, type Page, _electron } from "playwright-core";
 import { pino } from "pino";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

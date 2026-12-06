@@ -4,7 +4,7 @@ import { access, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { RunEvent, type RunSpec } from "@repo/contracts";
+import { RunEvent, type RunSpec } from "@diwan/contracts";
 import { describe, expect, it } from "vitest";
 
 import { type AdapterEvent, type RunContext, agentEnvironment } from "../adapter.js";

@@ -15,7 +15,7 @@ import {
   type RunnerTool,
   ServerMessage,
   runnerConnectMessage,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 import type { Logger } from "pino";
 import type { WebSocket } from "ws";
 

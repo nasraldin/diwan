@@ -73,7 +73,7 @@ export function buildOpenApiDocument(version: string): OpenApiDocument {
     info: {
       title: `${brand.name.en} API`,
       version,
-      description: "Generated from @repo/contracts. Do not edit by hand.",
+      description: "Generated from @diwan/contracts. Do not edit by hand.",
     },
     jsonSchemaDialect: "https://json-schema.org/draft/2020-12/schema",
     paths: buildPaths(),

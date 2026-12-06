@@ -1,4 +1,4 @@
-import type { RunEvent, RunPauseReason, RunState } from "@repo/contracts";
+import type { RunEvent, RunPauseReason, RunState } from "@diwan/contracts";
 
 /** The parts of a run its events change. */
 export interface RunProgress {

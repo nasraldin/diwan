@@ -1,5 +1,5 @@
 {
-  "name": "@repo/codehosts",
+  "name": "@diwan/codehosts",
   "version": "0.0.0",
   "private": true,
   "description": "Code host connectors (GitHub, GitLab, local) behind the CodeHost interface.",
@@ -22,7 +22,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@repo/eslint-config": "workspace:*",
+    "@diwan/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",

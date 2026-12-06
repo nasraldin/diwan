@@ -1,5 +1,5 @@
-import { Provider, RunPauseReason } from "@repo/contracts";
-import { catalogs, locales } from "@repo/i18n";
+import { Provider, RunPauseReason } from "@diwan/contracts";
+import { catalogs, locales } from "@diwan/i18n";
 import { describe, expect, it } from "vitest";
 
 import { KNOWN_RUN_ERRORS, agentOfProvider, runErrorKey } from "./present.js";

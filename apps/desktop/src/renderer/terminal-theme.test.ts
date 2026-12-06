@@ -1,5 +1,5 @@
-import { type ColorName, colors } from "@repo/tokens";
-import { RunEvent } from "@repo/contracts";
+import { type ColorName, colors } from "@diwan/tokens";
+import { RunEvent } from "@diwan/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { TERMINAL_COLOURS, onThemeChange, terminalTheme, tokenProperty } from "./terminal-theme.js";

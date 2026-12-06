@@ -5,7 +5,7 @@ import {
   type RunnerTool,
   ServerMessage,
   runnerConnectMessage,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 import { WebSocket } from "ws";
 
 import type { RunningServer } from "../src/server.js";

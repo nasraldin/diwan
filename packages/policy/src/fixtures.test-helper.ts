@@ -1,5 +1,5 @@
-import type { ActionId, AutonomyMode, PolicyConditions, ScopeLevel } from "@repo/contracts";
-import { createI18n } from "@repo/i18n";
+import type { ActionId, AutonomyMode, PolicyConditions, ScopeLevel } from "@diwan/contracts";
+import { createI18n } from "@diwan/i18n";
 
 import type { Translate } from "./explain.js";
 

@@ -876,7 +876,7 @@ On 6 December 2026 the owner confirmed **Diwan** (ديوان), the desktop and W
 |---|---|---|---|---|
 | DIW-918 | Proposed | `config/brand.json` and its schema: display name per language, CLI name, app id, URL scheme, data folder, database and Temporal names, Keychain service, domains | ADR-0022 accepted | S |
 | DIW-919 | Proposed | Tokens: `--dw-*` to `--ds-*` (about 2,020 uses), generator and Swift output regenerated | library published | M |
-| DIW-920 | Proposed | Packages: `@diwan/*` to `@repo/*` in eleven workspaces | — | M |
+| DIW-920 | Withdrawn | Keep the existing `@diwan/*` workspace package scope | — | M |
 | DIW-921 | Proposed | Environment variables: `DIWAN_*` to `APP_*` (about thirty), including `deploy/`, `infra/` and `.github/`; the server refuses old names | — | M |
 | DIW-922 | Proposed | System identifiers (product name, app id, URL scheme, data folder, database, Temporal, Keychain) read from the brand configuration | 918 | M |
 | DIW-923 | Proposed | Strings interpolate `{brand}`; feature terms in the glossary lose the name | 918 | M |

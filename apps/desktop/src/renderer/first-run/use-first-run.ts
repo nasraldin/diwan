@@ -1,4 +1,4 @@
-import type { Workspace } from "@repo/contracts";
+import type { Workspace } from "@diwan/contracts";
 import { useCallback, useMemo, useReducer, useRef } from "react";
 
 import type { ControlPlaneStatus, Refusal } from "../../main/api.js";

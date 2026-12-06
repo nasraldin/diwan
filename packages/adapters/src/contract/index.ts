@@ -1,4 +1,4 @@
-import type { RunUsageDelta } from "@repo/contracts";
+import type { RunUsageDelta } from "@diwan/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { AdapterEvent, AgentAdapter } from "../adapter.js";

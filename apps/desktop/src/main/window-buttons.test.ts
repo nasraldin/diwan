@@ -1,4 +1,4 @@
-import { dimensions } from "@repo/tokens";
+import { dimensions } from "@diwan/tokens";
 import { describe, expect, it } from "vitest";
 
 import { WINDOW_BUTTONS, windowButtonInset, windowButtonPosition } from "./window-buttons.js";

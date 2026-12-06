@@ -53,7 +53,7 @@ flowchart LR
 | PostgreSQL | Built | All server state, and the event log every client reads ([data](data.md)) | Platform entities (P04 and later) |
 | Temporal | Partial | Compose runs the Temporal service on its own PostgreSQL databases ([deployment](deployment.md)). The desktop no longer starts a Temporal dev server (DIW-975); the Go node's in-process Temporal is DIW-968 | No workflow runs on it; run handling is server code (DIW-210) |
 | Runner daemon | Built | Enrolls, connects, scans tools, runs agents in hardened Git worktrees, keeps a durable outbox | Skill compilation and command/path enforcement through agent hooks (DIW-402) |
-| Policy engine | Built, unused | `decide()` is a pure, tested function | No app imports `@repo/policy`, so no run, push or merge is policy-gated yet (P03, DIW-402/403) |
+| Policy engine | Built, unused | `decide()` is a pure, tested function | No app imports `@diwan/policy`, so no run, push or merge is policy-gated yet (P03, DIW-402/403) |
 | iOS, web, CLI | Planned / scaffold | `apps/cli` and `packages/codehosts` are placeholder packages | Phases 3 and 5 |
 
 The desktop app talks to the Go node on this Mac over the local socket ([03 §2.7a](../03-architecture.md#27a-embedded-control-plane-appsdesktopsrccontrol-plane-diw-107)). The runner runs as its own process on each machine; the desktop e2e still enrols the TypeScript runner against the node's loopback port. `serve` does not start that runner daemon.

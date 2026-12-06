@@ -2,8 +2,8 @@ import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { ClaudeCodeAdapter } from "@repo/adapters";
-import type { RunEvent } from "@repo/contracts";
+import { ClaudeCodeAdapter } from "@diwan/adapters";
+import type { RunEvent } from "@diwan/contracts";
 import { pino } from "pino";
 import { afterEach, describe, expect, it } from "vitest";
 

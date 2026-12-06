@@ -6,7 +6,7 @@ import {
   sign,
 } from "node:crypto";
 
-import { runnerConnectMessage } from "@repo/contracts";
+import { runnerConnectMessage } from "@diwan/contracts";
 
 import type { KeyStore } from "./keystore.js";
 

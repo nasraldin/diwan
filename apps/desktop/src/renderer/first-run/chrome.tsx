@@ -1,4 +1,4 @@
-import { Icon, LogoSymbol, ToolbarControls } from "@repo/ui";
+import { Icon, LogoSymbol, ToolbarControls } from "@diwan/ui";
 import type { ReactNode } from "react";
 
 import type { FlowLayout } from "../../main/api.js";

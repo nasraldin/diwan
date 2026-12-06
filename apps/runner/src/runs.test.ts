@@ -7,14 +7,14 @@ import {
   type AgentAdapter,
   type AgentProcess,
   ProcessGroupError,
-} from "@repo/adapters";
+} from "@diwan/adapters";
 import {
   RUN_EVENT_TEXT_MAX,
   RunEvent,
   type RunSpec,
   USAGE_EVENT_MAX_COST_USD,
   USAGE_EVENT_MAX_TOKENS,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 import { pino } from "pino";
 import { afterEach, describe, expect, it, vi } from "vitest";
 

@@ -1,4 +1,4 @@
-import { PresetId, Workspace } from "@repo/contracts";
+import { PresetId, Workspace } from "@diwan/contracts";
 import { asc } from "drizzle-orm";
 
 import type { Database, Executor } from "../db/client.js";

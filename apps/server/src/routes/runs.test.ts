@@ -11,7 +11,7 @@ import {
   type RunSpec,
   type RunnerMessage,
   type ServerMessage,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { authHeaders } from "../../test/auth.js";

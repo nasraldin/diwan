@@ -5,7 +5,7 @@ import type {
   AuthStatus,
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 
 import type {
   ApiAnswer,

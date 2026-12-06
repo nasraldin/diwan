@@ -87,7 +87,7 @@ export const secrets = pgTable(
 );
 
 /**
- * The single owner (`OwnerRecord` in @repo/contracts): one row, like `event_log_head`.
+ * The single owner (`OwnerRecord` in @diwan/contracts): one row, like `event_log_head`.
  * Passkeys and recovery codes live in their own tables.
  */
 export const owner = pgTable(

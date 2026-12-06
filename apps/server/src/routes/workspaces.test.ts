@@ -1,4 +1,4 @@
-import { ApiError, type DomainEvent, Owner, Workspace, WorkspaceList } from "@repo/contracts";
+import { ApiError, type DomainEvent, Owner, Workspace, WorkspaceList } from "@diwan/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { authHeaders, signUpOwner } from "../../test/auth.js";

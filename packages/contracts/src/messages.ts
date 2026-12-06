@@ -5,7 +5,7 @@
  *
  * Zod's own messages ("Too small" …) are not shown to people either: clients map an issue's
  * `code` to a generic i18n message, and use these keys when an issue carries one
- * (`validationMessageKey` in @repo/i18n).
+ * (`validationMessageKey` in @diwan/i18n).
  */
 export const ValidationMessage = {
   absolutePath: "validation.absolutePath",

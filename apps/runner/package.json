@@ -1,5 +1,5 @@
 {
-  "name": "@repo/runner",
+  "name": "@diwan/runner",
   "version": "0.0.0",
   "private": true,
   "description": "Runner daemon: enrolls a machine, scans its tools, owns its Diwan folder and runs agents for the control plane.",
@@ -27,8 +27,8 @@
     "start": "node dist/cli.js start"
   },
   "devDependencies": {
-    "@repo/eslint-config": "workspace:*",
-    "@repo/server": "workspace:*",
+    "@diwan/eslint-config": "workspace:*",
+    "@diwan/server": "workspace:*",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
     "@types/ws": "catalog:",
@@ -42,8 +42,8 @@
     "diwan-runner": "./dist/cli.js"
   },
   "dependencies": {
-    "@repo/adapters": "workspace:*",
-    "@repo/contracts": "workspace:*",
+    "@diwan/adapters": "workspace:*",
+    "@diwan/contracts": "workspace:*",
     "pino": "catalog:",
     "ws": "catalog:",
     "zod": "catalog:"

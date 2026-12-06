@@ -1,4 +1,4 @@
-import type { ColorName } from "@repo/tokens";
+import type { ColorName } from "@diwan/tokens";
 import type { ITheme } from "@xterm/xterm";
 
 /** A colour of the xterm.js theme. */
@@ -6,7 +6,7 @@ type Part = Exclude<keyof ITheme, "extendedAnsi">;
 
 /**
  * The terminal's colours, each a theme token (library Terminal part `86:1064`): the surface, the
- * text, and the styles the transcript writes. The header, border and dot are CSS in `@repo/ui`.
+ * text, and the styles the transcript writes. The header, border and dot are CSS in `@diwan/ui`.
  */
 export const TERMINAL_COLOURS = {
   background: "bg/surface",

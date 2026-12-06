@@ -6,7 +6,7 @@ import type {
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
   RegistrationResponseJSON,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 
 import type {
   ApiAnswer,
@@ -59,7 +59,7 @@ export type {
 
 /**
  * What the preload exposes to the renderer as `window.app` (DIW-111 and DIW-113 render it).
- * Status and error text come from `@repo/i18n` by `messageKey`.
+ * Status and error text come from `@diwan/i18n` by `messageKey`.
  */
 export interface DesktopApi {
   controlPlane: {

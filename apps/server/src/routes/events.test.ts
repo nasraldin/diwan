@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import pg from "pg";
 import { WebSocket } from "ws";
 
-import { StreamCloseCode } from "@repo/contracts";
+import { StreamCloseCode } from "@diwan/contracts";
 
 import { authHeaders, signUpOwner } from "../../test/auth.js";
 import { createTestClock } from "../../test/clock.js";

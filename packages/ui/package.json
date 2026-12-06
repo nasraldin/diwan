@@ -1,5 +1,5 @@
 {
-  "name": "@repo/ui",
+  "name": "@diwan/ui",
   "version": "0.0.0",
   "private": true,
   "description": "React components that mirror the Figma library Diwan — Design System.",
@@ -24,7 +24,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@repo/eslint-config": "workspace:*",
+    "@diwan/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
@@ -35,7 +35,7 @@
     "vitest": "catalog:"
   },
   "dependencies": {
-    "@repo/tokens": "workspace:*",
+    "@diwan/tokens": "workspace:*",
     "@fontsource-variable/geist": "catalog:",
     "@fontsource-variable/geist-mono": "catalog:",
     "@fontsource-variable/readex-pro": "catalog:",

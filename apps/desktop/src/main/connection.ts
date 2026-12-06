@@ -1,4 +1,4 @@
-import { AuthStatus, getAuthStatus } from "@repo/contracts";
+import { AuthStatus, getAuthStatus } from "@diwan/contracts";
 
 import {
   type ServerCheck,

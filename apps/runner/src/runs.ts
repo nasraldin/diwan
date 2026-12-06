@@ -9,14 +9,14 @@ import {
   type OutputStream,
   type RunContext,
   agentEnvironment,
-} from "@repo/adapters";
+} from "@diwan/adapters";
 import {
   RUN_EVENT_TEXT_MAX,
   type RunOutcome,
   RunUsageDelta,
   type RunSpec,
   type RunnerCommandError,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 import type { Logger } from "pino";
 
 import {

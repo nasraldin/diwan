@@ -1,5 +1,5 @@
-import { type Locale, catalogs } from "@repo/i18n";
-import { CapsuleButton, LogoSymbol, SegmentedControl } from "@repo/ui";
+import { type Locale, catalogs } from "@diwan/i18n";
+import { CapsuleButton, LogoSymbol, SegmentedControl } from "@diwan/ui";
 import { useId } from "react";
 
 import type { FlowLayout } from "../../main/api.js";

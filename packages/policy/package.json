@@ -1,5 +1,5 @@
 {
-  "name": "@repo/policy",
+  "name": "@diwan/policy",
   "version": "0.0.0",
   "private": true,
   "description": "Policy engine: pure functions that decide Off, Ask, Notify or Auto for each action.",
@@ -22,11 +22,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@repo/contracts": "workspace:*",
-    "@repo/i18n": "workspace:*"
+    "@diwan/contracts": "workspace:*",
+    "@diwan/i18n": "workspace:*"
   },
   "devDependencies": {
-    "@repo/eslint-config": "workspace:*",
+    "@diwan/eslint-config": "workspace:*",
     "eslint": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

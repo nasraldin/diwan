@@ -12,8 +12,8 @@ import {
   type Scope,
   type ScopeLevel,
   catalogEntry,
-} from "@repo/contracts";
-import { type MessageKey, validationMessageKey } from "@repo/i18n";
+} from "@diwan/contracts";
+import { type MessageKey, validationMessageKey } from "@diwan/i18n";
 
 import { type Fact, evaluateConditions, localDate } from "./conditions.js";
 

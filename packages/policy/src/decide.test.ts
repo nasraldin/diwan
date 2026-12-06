@@ -6,7 +6,7 @@ import {
   type ScopeLevel,
   type WeeklyWindow,
   actionCatalog,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 import { describe, expect, it } from "vitest";
 
 import { MAX_UNSURE_RULES, SCOPE_LEVELS, decide } from "./decide.js";

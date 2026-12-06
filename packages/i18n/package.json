@@ -1,5 +1,5 @@
 {
-  "name": "@repo/i18n",
+  "name": "@diwan/i18n",
   "version": "0.0.0",
   "private": true,
   "description": "English and Arabic message catalogs, glossary keys and the catalog validator.",
@@ -26,7 +26,7 @@
     "fixture": "vitest run src/fixture.test.ts --update"
   },
   "devDependencies": {
-    "@repo/eslint-config": "workspace:*",
+    "@diwan/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "typescript": "catalog:",
@@ -34,7 +34,7 @@
     "zod": "catalog:"
   },
   "dependencies": {
-    "@repo/contracts": "workspace:*",
+    "@diwan/contracts": "workspace:*",
     "i18next": "catalog:",
     "i18next-icu": "catalog:",
     "intl-messageformat": "catalog:"

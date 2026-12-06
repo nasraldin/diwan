@@ -7,7 +7,7 @@ import {
   SetupCodeInput,
   TimeZone,
   TwoStepCode,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 import type { IpcMain, IpcMainInvokeEvent, WebContents } from "electron";
 import { z } from "zod";
 

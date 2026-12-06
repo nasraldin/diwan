@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { RunSpec } from "@repo/contracts";
-import { RunEvent } from "@repo/contracts";
+import type { RunSpec } from "@diwan/contracts";
+import { RunEvent } from "@diwan/contracts";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { AdapterEvent, RunContext } from "../adapter.js";

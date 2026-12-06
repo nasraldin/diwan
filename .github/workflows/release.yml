@@ -211,7 +211,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build the desktop app and what it uses
-        run: pnpm turbo run build --filter=@repo/desktop...
+        run: pnpm turbo run build --filter=@diwan/desktop...
 
       # electron-builder imports CSC_LINK into a temporary keychain of its own and deletes it, signs
       # the app, notarises it with the API key, staples the ticket, then packs the disk image.
@@ -237,7 +237,7 @@ jobs:
             printf '%s' "$PROFILE_BASE64" | base64 --decode > "$MACOS_PROVISIONING_PROFILE"
           fi
           unset API_KEY_TEXT PROFILE_BASE64
-          pnpm --filter @repo/desktop run package
+          pnpm --filter @diwan/desktop run package
 
       # What a downloader gets: the app in the disk image carries its notarisation ticket and
       # passes Gatekeeper offline.
@@ -314,8 +314,8 @@ jobs:
 
       - name: Build and package
         run: |
-          pnpm turbo run build --filter=@repo/desktop...
-          pnpm --filter @repo/desktop run package:win
+          pnpm turbo run build --filter=@diwan/desktop...
+          pnpm --filter @diwan/desktop run package:win
 
       - name: Keep the packages for publishing
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -361,7 +361,7 @@ jobs:
           PNPM_STORE: ${{ runner.temp }}/../.ci-pnpm-store
         run: |
           pnpm install --frozen-lockfile --prefer-offline --store-dir "$PNPM_STORE" --cpu=x64 --cpu=arm64
-          pnpm turbo run build --filter=@repo/desktop...
+          pnpm turbo run build --filter=@diwan/desktop...
 
       - name: Package MSIX for Store certification
         env:
@@ -370,7 +370,7 @@ jobs:
           WINDOWS_STORE_PUBLISHER: ${{ vars.WINDOWS_STORE_PUBLISHER }}
           WINDOWS_STORE_PUBLISHER_DISPLAY_NAME: ${{ vars.WINDOWS_STORE_PUBLISHER_DISPLAY_NAME }}
         run: |
-          pnpm --filter @repo/desktop run package:win
+          pnpm --filter @diwan/desktop run package:win
           test -f "apps/desktop/release/diwan-${WINDOWS_STORE_VERSION}-windows-x64.msix"
           test -f "apps/desktop/release/diwan-${WINDOWS_STORE_VERSION}-windows-arm64.msix"
 
@@ -421,8 +421,8 @@ jobs:
 
       - name: Build and package
         run: |
-          pnpm turbo run build --filter=@repo/desktop...
-          pnpm --filter @repo/desktop run package:linux
+          pnpm turbo run build --filter=@diwan/desktop...
+          pnpm --filter @diwan/desktop run package:linux
 
       - name: Keep the packages for publishing
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -1,5 +1,5 @@
-import { brand } from "@repo/contracts/brand";
-import { type Locale, createI18n, direction, intlLocale } from "@repo/i18n";
+import { brand } from "@diwan/contracts/brand";
+import { type Locale, createI18n, direction, intlLocale } from "@diwan/i18n";
 import {
   type PropsWithChildren,
   createContext,

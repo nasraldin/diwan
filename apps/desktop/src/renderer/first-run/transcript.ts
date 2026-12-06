@@ -1,4 +1,4 @@
-import type { PresetId, UpdatePreference } from "@repo/contracts";
+import type { PresetId, UpdatePreference } from "@diwan/contracts";
 
 import { type FlowState, type Step, passwordError, passwordStrength, workingDays } from "./flow.js";
 

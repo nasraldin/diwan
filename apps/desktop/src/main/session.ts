@@ -27,7 +27,7 @@ import {
   signInWithPassword,
   signInWithRecoveryCode as signInWithRecoveryCodeRoute,
   signOut as signOutRoute,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 import { z } from "zod";
 
 import { socketFetch } from "../node/socket.js";

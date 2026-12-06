@@ -10,8 +10,8 @@ import {
   type ScopeChain,
   type ScopeLevel,
   catalogEntry,
-} from "@repo/contracts";
-import { type MessageKey, validationMessageKey } from "@repo/i18n";
+} from "@diwan/contracts";
+import { type MessageKey, validationMessageKey } from "@diwan/i18n";
 
 import { type Decision, type RefusalIssue, SCOPE_LEVELS, decide } from "./decide.js";
 import { SCOPE_LABEL, type Translate } from "./explain.js";

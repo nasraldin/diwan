@@ -1,5 +1,5 @@
-import { ApiError, type ApiErrorCode, type ApiIssue } from "@repo/contracts";
-import { validationMessageKey } from "@repo/i18n";
+import { ApiError, type ApiErrorCode, type ApiIssue } from "@diwan/contracts";
+import { validationMessageKey } from "@diwan/i18n";
 import type { FastifyError, FastifyInstance, FastifyReply } from "fastify";
 
 import { AuthorizationError, ChallengeRateLimitError } from "../auth/errors.js";

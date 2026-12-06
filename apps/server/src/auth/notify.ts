@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
-import { type DeviceRecord, type LocalizedText, Notification } from "@repo/contracts";
-import { type Locale, type MessageKey, createI18n, locales } from "@repo/i18n";
+import { type DeviceRecord, type LocalizedText, Notification } from "@diwan/contracts";
+import { type Locale, type MessageKey, createI18n, locales } from "@diwan/i18n";
 
 /** The auth notifications (docs/08 §3), rendered in every UI language. */
 export interface AuthNotify {

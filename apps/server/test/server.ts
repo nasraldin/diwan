@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 
-import { EventStreamFrame } from "@repo/contracts";
+import { EventStreamFrame } from "@diwan/contracts";
 import { WebSocket } from "ws";
 
 import { type RunningServer, type ServerOptions, startServer } from "../src/server.js";

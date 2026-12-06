@@ -17,7 +17,7 @@ it.each([
   {
     platform: "linux",
     binary: "appnode",
-    entry: "node_modules/@repo/server/index.js",
+    entry: "node_modules/@diwan/server/index.js",
     loose: "helper",
     valid: false,
   },

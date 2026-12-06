@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { RUN_EVENT_TEXT_MAX, RunEvent, type RunSpec } from "@repo/contracts";
+import { RUN_EVENT_TEXT_MAX, RunEvent, type RunSpec } from "@diwan/contracts";
 
 import {
   type AdapterEvent,

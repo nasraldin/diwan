@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import manifest from "../package.json" with { type: "json" };
 import { colors, cssVar, dimensions, language, primitives, resolveColor } from "./index.js";
 
-describe("@repo/tokens", () => {
+describe("@diwan/tokens", () => {
   it("is a private ES module package that ships the CSS", () => {
     expect(manifest).toMatchObject({
-      name: "@repo/tokens",
+      name: "@diwan/tokens",
       private: true,
       type: "module",
       exports: { "./tokens.css": "./css/tokens.css" },

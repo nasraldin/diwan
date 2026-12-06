@@ -1,5 +1,5 @@
 /**
- * @repo/desktop: Electron desktop shell. The node on this Mac is a separate program
+ * @diwan/desktop: Electron desktop shell. The node on this Mac is a separate program
  * (`appnode`); the Electron entry is src/main/main.ts.
  */
 export { LocalNode, type LocalNodeOptions } from "./node/local-node.js";

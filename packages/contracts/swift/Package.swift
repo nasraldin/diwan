@@ -1,7 +1,7 @@
 // swift-tools-version: 6.0
 //
 // AppAPI: Swift client for the Diwan API, generated at build time from
-// ../openapi/openapi.json (emitted by @repo/contracts) by swift-openapi-generator.
+// ../openapi/openapi.json (emitted by @diwan/contracts) by swift-openapi-generator.
 // Regenerate and build with packages/contracts/scripts/generate-swift-client.sh.
 //
 // NodeAPI and NodeAPIClient: the Swift client of the Go node's API (ADR-0025), generated from

@@ -1,4 +1,4 @@
-import type { RunUsage, UsageTotals } from "@repo/contracts";
+import type { RunUsage, UsageTotals } from "@diwan/contracts";
 
 /**
  * How usage reads on screen (S04, S01, S08; DIW-114): pure, so every surface shows a cost the

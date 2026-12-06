@@ -10,7 +10,7 @@ import {
   type RunSpec,
   RUNNER_FRAME_MAX_BYTES,
   type RunnerMessage,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 import pg from "pg";
 import { afterEach, describe, expect, it } from "vitest";
 

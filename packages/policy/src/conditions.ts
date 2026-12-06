@@ -4,7 +4,7 @@ import {
   type Risk,
   type WeeklyWindow,
   normaliseRepoPath,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 
 /** A condition fact a rule can test (docs/07 §5). */
 export type Fact = keyof PolicyConditions;

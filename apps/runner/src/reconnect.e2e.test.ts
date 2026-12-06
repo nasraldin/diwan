@@ -10,7 +10,7 @@ import { readdir } from "node:fs/promises";
 import { createServer } from "node:net";
 import { join } from "node:path";
 
-import { RunnerEnrollment, RunnerList, type RunSpec } from "@repo/contracts";
+import { RunnerEnrollment, RunnerList, type RunSpec } from "@diwan/contracts";
 import pg from "pg";
 import { pino } from "pino";
 import { afterEach, beforeEach, describe, expect, inject, it } from "vitest";

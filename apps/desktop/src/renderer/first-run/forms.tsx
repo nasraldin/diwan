@@ -5,8 +5,8 @@ import {
   type UpdatePreference,
   type WorkspaceIcon,
   catalogEntry,
-} from "@repo/contracts";
-import { type Locale, catalogs } from "@repo/i18n";
+} from "@diwan/contracts";
+import { type Locale, catalogs } from "@diwan/i18n";
 import {
   type ActionMode,
   CapsuleButton,
@@ -33,7 +33,7 @@ import {
   TimeRange,
   type TileColor,
   isTimeValue,
-} from "@repo/ui";
+} from "@diwan/ui";
 import { useId, useState } from "react";
 
 import type { ControlPlaneStatus } from "../../main/api.js";
@@ -844,7 +844,7 @@ export const PRESETS: readonly { id: PresetId; level: 1 | 2 | 3 }[] = [
 
 /**
  * The actions locked in every preset (docs/07 §8, Figma "Protected"). Their modes come from the
- * catalog (`@repo/contracts`), never from here.
+ * catalog (`@diwan/contracts`), never from here.
  */
 export const PROTECTED_ACTIONS: readonly { id: ActionId; icon: IconName; tile: TileColor }[] = [
   { id: "secrets.read", icon: "Key", tile: "gray" },

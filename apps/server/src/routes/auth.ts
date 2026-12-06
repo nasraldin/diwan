@@ -23,7 +23,7 @@ import {
   signOut,
   startTotpEnrolment,
   unlockSession,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 import type { FastifyInstance } from "fastify";
 
 import { verifyPassword } from "../auth/password.js";

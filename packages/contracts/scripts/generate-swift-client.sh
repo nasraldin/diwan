@@ -7,7 +7,7 @@
 #    server JSON (with nulls) through them.
 #
 # Needs Node (see .nvmrc), pnpm and a Swift 6 toolchain (Xcode on macOS).
-# Usage: pnpm --filter @repo/contracts swift
+# Usage: pnpm --filter @diwan/contracts swift
 set -euo pipefail
 
 contracts_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

@@ -4,7 +4,7 @@ import { createI18n } from "./index.js";
 
 import manifest from "../package.json" with { type: "json" };
 
-describe("@repo/i18n smoke", () => {
+describe("@diwan/i18n smoke", () => {
   it("loads its entry module", async () => {
     await expect(import("./index.js")).resolves.toBeTypeOf("object");
   });
@@ -22,6 +22,6 @@ describe("@repo/i18n smoke", () => {
   );
 
   it("is a private ES module package named after its folder", () => {
-    expect(manifest).toMatchObject({ name: "@repo/i18n", private: true, type: "module" });
+    expect(manifest).toMatchObject({ name: "@diwan/i18n", private: true, type: "module" });
   });
 });

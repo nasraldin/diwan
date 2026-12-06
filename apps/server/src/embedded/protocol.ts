@@ -4,7 +4,7 @@ import { LogLevel } from "../config.js";
 
 /**
  * The messages between the desktop app's control plane and the API server it runs as a child
- * process (`@repo/server/embedded`), over the Node IPC channel. The server runs in its own
+ * process (`@diwan/server/embedded`), over the Node IPC channel. The server runs in its own
  * Node.js process because Electron's runtime (BoringSSL) has no argon2 (docs/03 §2.1 Modes).
  * The secret key travels over the channel, never through argv, the environment or a file.
  */

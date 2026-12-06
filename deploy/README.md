@@ -239,14 +239,14 @@ without Docker and runs with every `pnpm verify`: pinned images, no published po
 API on loopback, least privilege, secrets as files, and every setting documented.
 
 ```sh
-pnpm --filter @repo/desktop exec vitest run src/server-connection/compose.static.test.ts
+pnpm --filter @diwan/desktop exec vitest run src/server-connection/compose.static.test.ts
 ```
 
 The second starts the real stack and needs Docker with Compose. It is opt-in, so CI does not
 run it: run it after changing anything here.
 
 ```sh
-APP_COMPOSE_TEST=1 pnpm --filter @repo/desktop exec vitest run src/server-connection/compose.integration.test.ts
+APP_COMPOSE_TEST=1 pnpm --filter @diwan/desktop exec vitest run src/server-connection/compose.integration.test.ts
 ```
 
 It builds the server image under a tag of its own (removed afterwards), runs two stacks on

@@ -1,4 +1,4 @@
-import type { RunEvent } from "@repo/contracts";
+import type { RunEvent } from "@diwan/contracts";
 import type { ReactNode } from "react";
 
 import { displayText } from "./agent-text.js";

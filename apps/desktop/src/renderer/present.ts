@@ -1,5 +1,5 @@
-import type { Provider, Run, RunState } from "@repo/contracts";
-import type { AvatarProvider, Status } from "@repo/ui";
+import type { Provider, Run, RunState } from "@diwan/contracts";
+import type { AvatarProvider, Status } from "@diwan/ui";
 
 /**
  * How runs read on screen: the pure mappings shared by Home and the Run view. Product names

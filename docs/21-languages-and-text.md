@@ -54,13 +54,13 @@ Each built-in key carries a `sourceHash` (hash of its English and Arabic text in
 |---|---|
 | `<tag>.json` | The file to translate: the same flat keys as `en.json`, with the base-language text as values (or the current pack text when updating a pack). |
 | `en.json`, `ar.json` | Both built-in catalogs, for reference. |
-| `context.json` | Per key: where it appears (`where`: screen id, component), a `note` for translators, `maxLength` at the designed width, `protected` and its `group` (§9), and its arguments with sample values (`args`); `unrelatedTerms` and, on `glossary.*` keys, other accepted `forms` of a term (§5). Generated from `packages/i18n/src/context.json` (also `@repo/i18n/context.json`), where a test requires a sample for every argument. |
+| `context.json` | Per key: where it appears (`where`: screen id, component), a `note` for translators, `maxLength` at the designed width, `protected` and its `group` (§9), and its arguments with sample values (`args`); `unrelatedTerms` and, on `glossary.*` keys, other accepted `forms` of a term (§5). Generated from `packages/i18n/src/context.json` (also `@diwan/i18n/context.json`), where a test requires a sample for every argument. |
 | `glossary.json` | The glossary terms (EN, AR, code identifier, meaning), so one concept keeps one name. |
 | `README.md` | How to translate: keep `{placeholders}` and ICU syntax, the plural forms the language needs (from `Intl.PluralRules`), no HTML, how to import. In English and Arabic. |
 
 **Format.** Flat JSON, ICU MessageFormat, UTF-8, exactly as in [13 §4](13-tech-stack.md). Messages use only the **ICU subset** Diwan supports on every client: plain arguments, `plural` (cardinal, with CLDR categories and exact-value selectors such as `=0`), `select` and `#`. No number or date skeletons inside messages (dates and amounts are formatted in code with `Intl` and passed in as text). This keeps the Swift formatter small (§8) and the validator simple.
 
-The subset precisely (`parseMessage` in `@repo/i18n`, which the validator uses):
+The subset precisely (`parseMessage` in `@diwan/i18n`, which the validator uses):
 
 - **Arguments**: `{name}`. A plain argument shows its value as text, unformatted; dates and amounts are formatted in code.
 - **`plural`** (cardinal only): forms are the CLDR categories `zero`, `one`, `two`, `few`, `many`, `other`, and exact values `=N` with `N` a whole number written without sign or leading zeros (`=0`, `=100`; not `=01`, `=+1`, `=-1`, `=1.5`), because the value is looked up by its spelling. An exact value wins over its category. No `offset:` at all (not even `offset:0`) and no `selectordinal`.
@@ -70,7 +70,7 @@ The subset precisely (`parseMessage` in `@repo/i18n`, which the validator uses):
 - **Forms**: plurals and selects can nest; a message may have at most 1,024 combinations of forms.
 - Everything else (`number`, `date`, `time`, skeletons, tags) is outside the subset.
 
-**Format fixture.** `packages/i18n/fixtures/icu-format.json` is a language-neutral JSON file for every formatter of the subset (the Swift one in DIW-516): each case gives `locale` (the `Intl` tag), `message`, `args` and the `expected` output, for every built-in message in both languages (plurals at 0, 1, 2, 3, 10, 11, 99, 100–103, 111 and 1,234) plus one case per subset feature; `pluralRules` gives each built-in locale's CLDR categories and the category of sample numbers; `cldr` is the CLDR version it was made with. A package test regenerates it from the TypeScript runtime and fails in CI when the committed file differs; `pnpm --filter @repo/i18n fixture` rewrites it.
+**Format fixture.** `packages/i18n/fixtures/icu-format.json` is a language-neutral JSON file for every formatter of the subset (the Swift one in DIW-516): each case gives `locale` (the `Intl` tag), `message`, `args` and the `expected` output, for every built-in message in both languages (plurals at 0, 1, 2, 3, 10, 11, 99, 100–103, 111 and 1,234) plus one case per subset feature; `pluralRules` gives each built-in locale's CLDR categories and the category of sample numbers; `cldr` is the CLDR version it was made with. A package test regenerates it from the TypeScript runtime and fails in CI when the committed file differs; `pnpm --filter @diwan/i18n fixture` rewrites it.
 
 Other formats (XLIFF 2.0, CSV, PO) are not offered: professional tools import JSON + ICU directly. Add one only if an owner asks.
 
@@ -90,7 +90,7 @@ Custom text applies everywhere the key is used: every screen, every device, noti
 
 ## 5. Validation
 
-`validateCatalog(tag, messages, { base, context, resolved })` in `@repo/i18n` returns `{ errors[], warnings[] }`. Each issue is `{ key, code, reason, params }`: `key` is the message key (`null` for the whole pack), `code` a stable id (below), and `reason` the i18n key `textCheck.<code>` that explains it with `params`, so the report shows in the owner's language.
+`validateCatalog(tag, messages, { base, context, resolved })` in `@diwan/i18n` returns `{ errors[], warnings[] }`. Each issue is `{ key, code, reason, params }`: `key` is the message key (`null` for the whole pack), `code` a stable id (below), and `reason` the i18n key `textCheck.<code>` that explains it with `params`, so the report shows in the owner's language.
 
 - `base` is the text being translated from, `{ tag, messages }`: English for Arabic, the resolved base language for a pack, the built-in catalog itself for custom text in a built-in language. Unknown keys and arguments are checked against it.
 - `context` defaults to the built-in `context.json`.
@@ -214,7 +214,7 @@ diwan i18n translate <tag>              # Diwan translates (asks before starting
 - **TranslationJob** `id`, `locale`, `scope` (`all` · `new` · keys), `state` (`estimating` · `awaiting_terms` · `running` · `paused` · `done` · `failed` · `cancelled`), `costUsd`, `workflowId`.
 - **Notification** (change): `title` and `body` become `{ messageKey, params }`; delivery renders them per channel language. Existing `{ en, ar }` stays readable for old rows.
 - **Channel config** gets `language` (a `Locale`), used to render that channel’s notifications (§7).
-- **Device** `locale` accepts any active `LanguagePack.tag` besides `en`/`ar`. `Locale` in `@repo/contracts` (today `z.enum(["en", "ar"])`) becomes a BCP 47 string validated by the server against the built-ins and active packs. Pack tags are only known at runtime, so OpenAPI publishes `Locale` as a plain string, not as a list of known values (unlike the lists in 04 §5).
+- **Device** `locale` accepts any active `LanguagePack.tag` besides `en`/`ar`. `Locale` in `@diwan/contracts` (today `z.enum(["en", "ar"])`) becomes a BCP 47 string validated by the server against the built-ins and active packs. Pack tags are only known at runtime, so OpenAPI publishes `Locale` as a plain string, not as a list of known values (unlike the lists in 04 §5).
 
 API: `GET /languages` · `POST /languages` · `PATCH /languages/{tag}` · `DELETE /languages/{tag}` · `GET /languages/{tag}/kit` · `POST /languages/{tag}/import` (returns the report) · `GET|PUT|DELETE /text/{tag}/{key}` (drafts) · `GET /text/{tag}/drafts` · `POST /text/publish` · `GET /text/publishes` · `POST /text/publishes/{id}/revert` · `GET /i18n/bundles/{tag}` · `POST /languages/{tag}/translations` · `POST /text/validate` (validator for clients without it, such as iOS).
 

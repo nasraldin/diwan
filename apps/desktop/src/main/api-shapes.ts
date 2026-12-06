@@ -1,4 +1,4 @@
-import type { ApiErrorCode } from "@repo/contracts";
+import type { ApiErrorCode } from "@diwan/contracts";
 import {
   createWorkspace,
   getOwner,
@@ -14,7 +14,7 @@ import {
   resumeRun,
   startRun,
   stopRun,
-} from "@repo/contracts";
+} from "@diwan/contracts";
 
 /**
  * Shapes the page and the main process share over the bridge. Plain module (no Node, no

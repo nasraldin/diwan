@@ -1,7 +1,7 @@
 /**
- * @repo/tokens: design tokens generated from the Figma variables of "Diwan — Design System".
+ * @diwan/tokens: design tokens generated from the Figma variables of "Diwan — Design System".
  *
- * - CSS: import `@repo/tokens/tokens.css` and use `var(--ds-…)` (docs/13 §3).
+ * - CSS: import `@diwan/tokens/tokens.css` and use `var(--ds-…)` (docs/13 §3).
  * - TypeScript: the constants below, for code that needs resolved values (charts).
  * - Swift: the DesignTokens package in `swift/`.
  */
