@@ -213,7 +213,7 @@ jobs:
           TMPDIR="$desktop" GOFLAGS='-ldflags=-w' pnpm --filter @diwan/desktop run test:e2e --coverage e2e/first-run.e2e.test.ts e2e/shell.e2e.test.ts
           test -s apps/desktop/coverage/e2e/lcov.info
           awk -F, '
-            /^SF:/ { renderer = /^SF:src\\/renderer\\// }
+            /^SF:/ { renderer = index($0, "SF:src/renderer/") == 1 }
             /^DA:/ && renderer && $2 > 0 { covered = 1 }
             END { exit !covered }
           ' apps/desktop/coverage/e2e/lcov.info

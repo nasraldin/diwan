@@ -11,6 +11,7 @@
 - The second desktop run also passed all 30 tests and added Electron main-process coverage and coverage of the installed Go service. At `6f3b3228`, both private gates passed with zero issues, at 80.1% against November 12 and 80.6% against the PR merge base.
 - Opened [draft PR #143](https://github.com/nasraldin/diwan/pull/143). Native Windows coverage passed. Moving the graph fixtures off memory-backed `/tmp` let the graph step pass on the ARM64 runner. The next step needed the checkout's patched Temporal module, so the workflow now prepares it before building the crash-recovery probe.
 - In a clean 5 GiB clone of the CI runner, a Temporal linker was killed during the parallel build. Serial linking without debug data compiled successfully and reached the integration probe. The probe then hit HTTP 429 downloading PostgreSQL, so the job fetches the pinned archive once from Maven Central and reuses it for the Temporal, service and desktop fixtures.
+- In the CI runner image, the shared archive supported both Temporal recovery modes, the schema probes, the installed-node lifecycle and all 30 desktop tests. Fixed the renderer report assertion's shell escaping after the test run reached report collection.
 
 ## Next
 
