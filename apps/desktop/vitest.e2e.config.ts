@@ -13,8 +13,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       autoAttachSubprocess: true,
-      // Match the loaded bundle before Vitest remaps its source map to renderer source.
-      include: ["src/**/*.{ts,tsx}", "dist/renderer/assets/*.js"],
+      // Match the compiled app before Vitest remaps coverage to the original source.
+      include: ["src/**/*.{ts,tsx}", "dist/**/*.js"],
       excludeAfterRemap: true,
       reportsDirectory: "./coverage/e2e",
       reporter: ["lcov"],
