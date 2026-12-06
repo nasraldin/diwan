@@ -21,6 +21,7 @@ import { createServer } from "node:net";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
+import { poll } from "./poll.mjs";
 import { runCommand } from "./tart.mjs";
 
 /** Where images, runs and their keys live, outside any checkout. */
@@ -316,17 +317,20 @@ export function qemuProvider({
         return { child, isolated: false };
       });
     },
-    async waitReady(name, timeoutMs = 300_000) {
-      const deadline = Date.now() + timeoutMs;
-      while (Date.now() < deadline) {
-        // `exit 0`: valid in Bash and in cmd.exe, Windows OpenSSH's default shell (`true` is not).
-        const { code } = await run("ssh", ssh(name, ["exit 0"]), {
-          timeoutMs: 10_000,
-          quiet: true,
-        });
-        if (code === 0) return;
-        await new Promise((resolve) => setTimeout(resolve, 3_000));
-      }
+    async waitReady(name, timeoutMs = 300_000, signal) {
+      const ready = await poll(
+        async () => {
+          // "exit 0" works in both Bash and the default Windows OpenSSH shell.
+          const { code } = await run("ssh", ssh(name, ["exit 0"]), {
+            timeoutMs: 10_000,
+            quiet: true,
+            signal,
+          });
+          return code === 0;
+        },
+        { deadline: Date.now() + timeoutMs, intervalMs: 3_000, signal },
+      );
+      if (ready) return;
       throw new Error(`${name} did not answer on SSH in ${String(timeoutMs / 1000)} s`);
     },
     /**

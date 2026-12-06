@@ -19,6 +19,7 @@ import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
 
 import { WINDOWS_USER, autounattend } from "./autounattend.mjs";
+import { poll } from "./poll.mjs";
 import { STATE } from "./qemu.mjs";
 import { windowsMedia } from "./windows-media.mjs";
 
@@ -124,6 +125,23 @@ async function download({ url, file, sha256 }) {
 const openSsh = (system) => download(OPENSSH[system]);
 
 const virtioWin = () => download(VIRTIO_WIN);
+
+function scanHostKey(port) {
+  const keyscan = hostExecutable("ssh-keyscan");
+  return poll(
+    () => {
+      const { stdout } = spawnSync(keyscan, ["-t", "ed25519", "-p", String(port), "127.0.0.1"], {
+        encoding: "utf8",
+      });
+      // ssh-keyscan prints a banner comment before the key line.
+      return stdout
+        ?.split("\n")
+        .find((line) => line.trim() !== "" && !line.startsWith("#"))
+        ?.trim();
+    },
+    { attempts: 100, intervalMs: 3_000 },
+  );
+}
 
 /**
  * Builds the image with `provider` (a Windows QEMU provider) from `iso`, unless it exists;
@@ -244,24 +262,8 @@ export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO)
     // PowerShell runs as the local account. Its host key is recorded on this first connection.
     await provider.boot(name);
     const port = provider.portOf(name);
-    let scanned = "";
-    for (let i = 0; i < 100 && scanned === ""; i += 1) {
-      const scan = spawnSync(
-        hostExecutable("ssh-keyscan"),
-        ["-t", "ed25519", "-p", String(port), "127.0.0.1"],
-        {
-          encoding: "utf8",
-        },
-      );
-      // ssh-keyscan prints a `# host:port banner` comment before the key line.
-      scanned =
-        scan.stdout
-          .split("\n")
-          .find((line) => line.trim() !== "" && !line.startsWith("#"))
-          ?.trim() ?? "";
-      if (scanned === "") await new Promise((resolve) => setTimeout(resolve, 3_000));
-    }
-    if (scanned === "") throw new Error(`${name}: OpenSSH did not answer after Setup`);
+    const scanned = await scanHostKey(port);
+    if (!scanned) throw new Error(`${name}: OpenSSH did not answer after Setup`);
     writeFileSync(join(dir, "known_hosts"), `e2e-guest ${scanned.split(" ").slice(1).join(" ")}\n`);
     try {
       await provider.waitReady(name, 120_000);

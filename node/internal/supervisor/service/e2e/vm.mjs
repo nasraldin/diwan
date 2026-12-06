@@ -21,6 +21,7 @@ import { dirname, join, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
 
+import { poll } from "../../../../../scripts/e2e/poll.mjs";
 import { qemuProvider } from "../../../../../scripts/e2e/qemu.mjs";
 import { tartProvider } from "../../../../../scripts/e2e/tart.mjs";
 import { USER as UBUNTU_USER, ensureUbuntu } from "../../../../../scripts/e2e/ubuntu.mjs";
@@ -238,13 +239,11 @@ async function inGuest(name) {
     child.kill("SIGTERM");
     ({ child } = await provider.boot(vm));
     await provider.waitReady(vm);
-    let after = null;
-    const deadline = Date.now() + 5 * 60_000;
-    while (Date.now() < deadline) {
-      after = await status();
-      if (after.json?.answers) break;
-      await new Promise((r2) => setTimeout(r2, 5000));
-    }
+    const after = await poll(status, {
+      accept: (result) => result.json?.answers,
+      deadline: Date.now() + 5 * 60_000,
+      intervalMs: 5_000,
+    });
     record(`after the restart:\n${after?.out.trim()}`);
     check(
       "after a restart of the machine the API answers with no client open",
@@ -332,9 +331,9 @@ async function inGuest(name) {
 }
 
 const chosen = process.argv.slice(2).length > 0 ? process.argv.slice(2) : Object.keys(GUESTS);
-let all = true;
-for (const name of chosen) {
+const all = await chosen.reduce(async (previous, name) => {
+  const passed = await previous;
   if (!(name in GUESTS)) throw new Error(`unknown guest ${name}`);
-  all = (await inGuest(name)) && all;
-}
+  return (await inGuest(name)) && passed;
+}, Promise.resolve(true));
 process.exitCode = all ? 0 : 1;

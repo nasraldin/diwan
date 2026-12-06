@@ -12,6 +12,7 @@ import { hostExecutable } from "../governance/host-executable.mjs";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { Readable } from "node:stream";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 import { WINDOWS_GIT, installWindowsGit } from "./windows-git.mjs";
@@ -208,6 +209,89 @@ const unregister = (repo, id) =>
     },
   );
 
+async function clearLeftovers(provider, repo, prefix) {
+  // Clones a crash or a restart left behind (their QEMU died with the previous service).
+  const runs = join(STATE, "runs");
+  const leftovers = existsSync(runs)
+    ? readdirSync(runs).filter((name) => name.startsWith(prefix))
+    : [];
+  await leftovers.reduce(
+    (previous, name) =>
+      previous.then(() => {
+        log(`removing leftover ${name}`);
+        return provider.delete(name);
+      }),
+    Promise.resolve(),
+  );
+  for (const old of leftoverRunners(repo, prefix)) {
+    log(`unregistering leftover runner ${old.name}`);
+    unregister(repo, old.id);
+  }
+}
+
+async function serveJob(guest, provider, config, signal) {
+  const { repo, base, prefix, labels } = config;
+  const vm = `${prefix}${String(Math.floor(Date.now() / 1000))}-${randomBytes(2).toString("hex")}`;
+  const registered = register(repo, vm, labels);
+  if (registered === null) {
+    log("could not register a runner; retrying in 60 s");
+    await delay(60_000, undefined, { signal });
+    return;
+  }
+  let child;
+  let completed = false;
+  const stop = () => child?.kill("SIGKILL");
+  signal.addEventListener("abort", stop, { once: true });
+  log(`starting ${vm} (runner ${String(registered.id)})`);
+  try {
+    // Inside the try: a failed clone or boot (a full disk) still unregisters the runner.
+    await provider.clone(base, vm);
+    signal.throwIfAborted();
+    ({ child } = await provider.boot(vm));
+    signal.throwIfAborted();
+    await provider.waitReady(vm, undefined, signal);
+    signal.throwIfAborted();
+    const done = await provider.exec(vm, startScript(guest), {
+      signal,
+      input: Readable.from([`${registered.jit}\n`]),
+      output: (chunk) => process.stdout.write(chunk),
+    });
+    completed = done.code === 0; // A JIT runner removes itself once its job is done.
+    if (completed) log(`${vm} finished its job`);
+    else log(`${vm}'s runner exited with code ${String(done.code)}`);
+  } catch (error) {
+    if (!signal.aborted) log(`${vm}: ${error instanceof Error ? error.message : String(error)}`);
+  } finally {
+    signal.removeEventListener("abort", stop);
+    stop();
+    try {
+      await provider.delete(vm);
+    } finally {
+      if (!completed) unregister(repo, registered.id);
+    }
+  }
+}
+
+function serveJobs(run, signal) {
+  // Jobs use the same VM host. Schedule the next clone only after its predecessor is gone.
+  return new Promise((resolve, reject) => {
+    function next() {
+      if (signal.aborted) {
+        resolve();
+        return;
+      }
+      void run().then(
+        () => setImmediate(next),
+        (error) => {
+          if (signal.aborted && error?.name === "AbortError") resolve();
+          else reject(error);
+        },
+      );
+    }
+    next();
+  });
+}
+
 async function serve(guest) {
   const repo = process.env.RUNNER_REPO ?? "";
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo))
@@ -218,76 +302,31 @@ async function serve(guest) {
   if (!(await provider.list()).includes(base)) {
     throw new Error(`no ${base}: build it with node scripts/e2e/ci-runner.mjs prepare ${guest}`);
   }
-  // Clones a crash or a restart left behind (their QEMU died with the previous service).
-  const runs = join(STATE, "runs");
-  for (const old of existsSync(runs) ? readdirSync(runs) : []) {
-    if (old.startsWith(prefix)) {
-      log(`removing leftover ${old}`);
-      await provider.delete(old);
-    }
-  }
+  await clearLeftovers(provider, repo, prefix);
 
-  for (const old of leftoverRunners(repo, prefix)) {
-    log(`unregistering leftover runner ${old.name}`);
-    unregister(repo, old.id);
-  }
-
-  let current = null;
-  const finish = async () => {
-    const job = current;
-    current = null;
-    if (job === null) return;
-    job.child?.kill("SIGKILL");
-    await provider.delete(job.vm);
-    if (job.runnerId !== null) unregister(repo, job.runnerId);
-  };
-  for (const signal of ["SIGINT", "SIGTERM"]) {
-    process.on(signal, () => {
-      void finish().then(() => process.exit(0));
-    });
-  }
-
-  for (;;) {
-    const vm = `${prefix}${String(Math.floor(Date.now() / 1000))}-${randomBytes(2).toString("hex")}`;
-    const registered = register(repo, vm, labels[system]);
-    if (registered === null) {
-      log("could not register a runner; retrying in 60 s");
-      await new Promise((resolve) => setTimeout(resolve, 60_000));
-      continue;
-    }
-    log(`starting ${vm} (runner ${String(registered.id)})`);
-    current = { vm, runnerId: registered.id, child: null };
-    try {
-      // Inside the try: a failed clone or boot (a full disk) still unregisters the runner.
-      await provider.clone(base, vm);
-      const { child } = await provider.boot(vm);
-      current.child = child;
-      await provider.waitReady(vm);
-      const done = await provider.exec(vm, startScript(guest), {
-        input: Readable.from([`${registered.jit}\n`]),
-        output: (chunk) => process.stdout.write(chunk),
-      });
-      if (done.code === 0) {
-        log(`${vm} finished its job`);
-        current.runnerId = null; // A JIT runner removes itself once its job is done.
-      } else {
-        log(`${vm}'s runner exited with code ${String(done.code)}`);
-      }
-    } catch (error) {
-      log(`${vm}: ${error instanceof Error ? error.message : String(error)}`);
-    }
-    await finish();
+  const control = new AbortController();
+  const stop = () => control.abort();
+  process.once("SIGINT", stop);
+  process.once("SIGTERM", stop);
+  try {
+    const config = { repo, base, prefix, labels: labels[system] };
+    await serveJobs(() => serveJob(guest, provider, config, control.signal), control.signal);
+  } finally {
+    process.off("SIGINT", stop);
+    process.off("SIGTERM", stop);
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+const calledDirectly = process.argv[1] === fileURLToPath(import.meta.url);
+if (calledDirectly) {
   const [command, guest] = process.argv.slice(2);
   if (!["prepare", "serve"].includes(command ?? "") || !(guest in CI_GUESTS)) {
     console.error("usage: node scripts/e2e/ci-runner.mjs <prepare|serve> <windows|linux>");
     process.exit(2);
   }
   try {
-    await (command === "prepare" ? prepare(guest) : serve(guest));
+    if (command === "prepare") await prepare(guest);
+    else await serve(guest);
   } catch (error) {
     console.error(`ci-runner: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);

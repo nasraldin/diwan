@@ -21,10 +21,15 @@ export function softnetUsable(stat = statSync) {
  * stdout as it arrives (otherwise it is collected, up to 1 MiB); stderr goes to this terminal
  * unless `quiet`.
  */
-export function runCommand(command, args, { input, output, timeoutMs, quiet = false } = {}) {
+export function runCommand(
+  command,
+  args,
+  { input, output, timeoutMs, quiet = false, signal } = {},
+) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
       stdio: [input === undefined ? "ignore" : "pipe", "pipe", quiet ? "ignore" : "inherit"],
+      signal,
       env: { ...process.env, PATH: `/usr/local/bin:${process.env.PATH ?? ""}` },
     });
     let stdout = "";
@@ -74,6 +79,7 @@ export function tartProvider({ run = runCommand, startVm = spawn, softnet = soft
       const args = ["run", "--no-graphics", ...(isolated ? ["--net-softnet"] : []), name];
       const child = startVm("tart", args, {
         stdio: "ignore",
+        signal,
         env: { ...process.env, PATH: `/usr/local/bin:${process.env.PATH ?? ""}` },
       });
       return { child, isolated };
