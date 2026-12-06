@@ -149,25 +149,9 @@ Use **Icon Slot** (Icons page) when an icon carries meaning or interaction colou
 
 ## 6. Brand
 
-The mark is a **D folded like a ribbon**, opening into a speech bubble whose open window shows an agent's two glowing eyes — *your council of agents, talking to you.*
+Diwan uses the five-petal **Bloom** in English and Arabic. The English wordmark is **Diwan** and the Arabic wordmark is **ديوان**. Use the language-specific lockup to preserve the spacing and reading order of the name and symbol.
 
-| Asset | File |
-|---|---|
-| Symbol (color, ≥ 48 px) | `brand/svg/diwan-symbol-color.svg` |
-| Symbol (small, 16–32 px) | `brand/svg/diwan-symbol-small.svg` |
-| Mono ink / white | `brand/svg/diwan-symbol-mono-ink.svg`, `…-mono-white.svg` |
-| App icon | `brand/svg/diwan-app-icon.svg`, PNG 16–1024 |
-| Lockups EN/AR on light/dark | `brand/svg/diwan-lockup-{en,ar}-on-{light,dark}.svg` |
-
-| Brand colour | Hex |
-|---|---|
-| Violet | `#B36BF5` |
-| Blue | `#4B47E6` |
-| Cyan | `#22D3EE` |
-| Eye (Ocean) | `#007EC7` — 4.4:1 on white and on night |
-| Night (app icon) | `#0B0F1A` |
-
-Rules: the face is a transparent cut-out (never filled); don't recolour gradients, rotate, stretch, outline or add glow; on busy or colourful backgrounds use Mono White; minimum 16 px (Small) / 96 px lockup.
+The full-color symbol uses violet, pink, amber, green and teal petals with distinct overlap colors. Use the exported artwork at its original aspect ratio. The Design System provides monochrome alternatives, optically sized symbols and platform-specific app icons. Sizes, file locations and implementation guidance are in the [brand asset guide](../brand/README.md).
 
 ## 7. Unpublished foundation refinement · 2026-10-29
 

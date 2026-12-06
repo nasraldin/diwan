@@ -17,6 +17,8 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
+- First run, sign-in, assistant avatars and desktop package icons use the five-petal Diwan Bloom.
+
 - Windows restarts the node up to three times when the service reports a startup failure. Desktop setup finds the protected service helper in either Windows Program Files folder and reports an error if it cannot prepare the helper ([#131](https://github.com/nasraldin/diwan/pull/131)).
 - When you switch from the local node to another server, the desktop checks the owner on the selected server ([#131](https://github.com/nasraldin/diwan/pull/131)).
 - The macOS node preserves both authentication keys and stops with [recovery instructions](docs/platform/node-key-recovery.md) if its legacy file conflicts with Keychain ([#131](https://github.com/nasraldin/diwan/pull/131)).

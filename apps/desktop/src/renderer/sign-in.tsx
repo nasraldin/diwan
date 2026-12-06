@@ -10,7 +10,6 @@ import {
 } from "react";
 
 import type { ControlPlaneStatus } from "../main/api.js";
-import logo from "./assets/logo-symbol-96.svg";
 import { desktop } from "./bridge.js";
 import { BrandAurora, BrandWindow } from "./first-run/chrome.js";
 import { useT } from "./i18n.js";
@@ -55,7 +54,7 @@ export function UnreachableSurface({
       <Aurora />
       <CornerLanguage className="dw-centre__toolbar" />
       <div className="dw-sign-in" role="alert">
-        <img className="dw-sign-in__logo" src={logo} alt="" />
+        <LogoSymbol size={96} className="dw-sign-in__logo" />
         <p className="dw-form-error">{t(message)}</p>
         <div className="dw-sign-in-screen__buttons">
           <CapsuleButton variant="Prominent" size="LG" onClick={onRetry}>
@@ -85,7 +84,7 @@ export function StartingSurface({
       <Aurora />
       <CornerLanguage className="dw-centre__toolbar" />
       <div className="dw-sign-in" role="status" aria-live="polite">
-        <img className="dw-sign-in__logo" src={logo} alt="" />
+        <LogoSymbol size={96} className="dw-sign-in__logo" />
         <p className="dw-subtitle">{t(`controlPlane.phase.${status?.phase ?? "starting"}`)}</p>
         {failed && status.error !== null && (
           <p className="dw-form-error">{t(status.error.messageKey)}</p>

@@ -86,6 +86,13 @@ function placeWindowButtons(target: BrowserWindow): void {
 function createWindow(): BrowserWindow {
   sidebarMode = "expanded";
   const created = new BrowserWindow({
+    ...(process.platform === "linux"
+      ? {
+          icon: app.isPackaged
+            ? join(process.resourcesPath, "window-icon.png")
+            : join(app.getAppPath(), "../../brand/desktop/linux/256x256.png"),
+        }
+      : {}),
     width: 1280,
     height: 800,
     minWidth: 960,

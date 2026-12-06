@@ -191,7 +191,7 @@ Start with the vision, then read in order. Every screen and every line of code s
 | Android — phone & tablet (on hold, Phase 6) | [Figma](https://www.figma.com/design/djJVhNVMkKRFw7wMwjyLU6) |
 | Web | [Figma](https://www.figma.com/design/ZFszKuWVvrpmZtWZzb3Pf7) |
 
-Brand assets (SVG + transparent PNG) live in [`brand/`](brand/).
+Diwan and ديوان share the five-petal Bloom. In app screens, use `LogoSymbol` from `@diwan/ui`. For localized lockups, platform artwork, launcher icons and the export instructions, see the [brand asset guide](brand/README.md).
 
 ## Contributing
 

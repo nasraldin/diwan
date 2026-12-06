@@ -102,6 +102,7 @@ async function macOptions() {
   return {
     passkeys,
     mac: {
+      icon: fileURLToPath(new URL("../../brand/desktop/macos/icon.icns", import.meta.url)),
       target: [{ target: process.env["RELEASE"] === "1" ? "dmg" : "dir", arch: ARCHS }],
       artifactName: `${FILE_NAME}-\${version}-macos-\${arch}.\${ext}`,
       category: "public.app-category.developer-tools",
@@ -149,7 +150,12 @@ export default {
     "!node_modules/pg/**",
     "!node_modules/@diwan/server/**",
   ],
-  extraResources: [{ from: `dist/appnode-\${arch}/${BINARY}`, to: BINARY }],
+  extraResources: [
+    { from: `dist/appnode-\${arch}/${BINARY}`, to: BINARY },
+    ...(TARGET === "linux"
+      ? [{ from: "../../brand/desktop/linux/256x256.png", to: "window-icon.png" }]
+      : []),
+  ],
   afterPack: checkPackagedApp,
   asar: true,
   npmRebuild: false,
@@ -165,6 +171,7 @@ export default {
   },
   ...(TARGET === "mac" ? { mac: mac.mac } : {}),
   linux: {
+    icon: fileURLToPath(new URL("../../brand/desktop/linux", import.meta.url)),
     target: [
       { target: "AppImage", arch: ARCHS },
       { target: "deb", arch: ARCHS },
@@ -175,6 +182,7 @@ export default {
     maintainer: "Nasr Aldin <ns@nasraldin.com>",
   },
   win: {
+    icon: fileURLToPath(new URL("../../brand/desktop/windows/icon.ico", import.meta.url)),
     target: [{ target: storeVersion === undefined ? "nsis" : "appx", arch: ARCHS }],
     ...(storeVersion === undefined ? {} : { signAndEditExecutable: false }),
     artifactName: `${FILE_NAME}-\${version}-windows-\${arch}-setup.\${ext}`,
