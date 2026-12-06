@@ -188,17 +188,15 @@ export async function collectScreenshots(provider, vm, guest, results) {
   rmSync(join(results, "screenshots.tar"), { force: true });
 }
 
-async function inVm(root, choice, options) {
-  const { provider, guest, base } = await machineFor(choice);
+export async function inVm(root, { provider, guest, base }, options) {
   const tools = versions(root);
   const image = await preparedImage(provider, guest, base, root, tools);
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   const vm = `e2e-run-${stamp}`.toLowerCase();
   const results = join(root, ".e2e-results", `${stamp}-${guest.guest}`);
   mkdirSync(results, { recursive: true });
-  const log = createWriteStream(join(results, "e2e.log"));
-
   await provider.clone(image, vm);
+  const log = createWriteStream(join(results, "e2e.log"));
   let stop = async () => {
     await provider.delete(vm);
   };
@@ -233,6 +231,7 @@ async function inVm(root, choice, options) {
       if (options.keep) console.log(`e2e: kept ${vm} running; stop and delete it when done`);
       else await stop();
     }
+    await finished(log);
   }
 }
 
@@ -256,7 +255,7 @@ async function main() {
       })
     ).code;
   }
-  return inVm(root, choice, parsed.options);
+  return inVm(root, await machineFor(choice), parsed.options);
 }
 
 if (import.meta.main)
