@@ -209,8 +209,9 @@ function seedServer(files) {
 export async function ensureUbuntu(provider) {
   const { system } = provider.acceleration;
   const name = ubuntuImage(system);
-  if ((await provider.list()).includes(name)) return name;
-  await prepareUbuntuImage(provider, name, await cloudImage(system));
+  if (!(await provider.list()).includes(name)) {
+    await prepareUbuntuImage(provider, name, await cloudImage(system));
+  }
   return name;
 }
 

@@ -150,18 +150,31 @@ function scanHostKey(port) {
 export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO) {
   const { system } = provider.acceleration;
   const name = windowsImage(system);
-  if ((await provider.list()).includes(name)) return name;
-  const expected = WINDOWS_ISO[system];
-  if (iso === undefined || !existsSync(iso)) {
-    throw new Error(
-      `the Windows image needs ${expected.version}: download ${expected.name} from Microsoft and set E2E_WINDOWS_ISO to its path`,
-    );
+  if (!(await provider.list()).includes(name)) {
+    const expected = WINDOWS_ISO[system];
+    if (iso === undefined || !existsSync(iso)) {
+      throw new Error(
+        `the Windows image needs ${expected.version}: download ${expected.name} from Microsoft and set E2E_WINDOWS_ISO to its path`,
+      );
+    }
+    console.log(`e2e: checking ${iso}`);
+    if ((await sha256Of(iso)) !== expected.sha256) {
+      throw new Error(`${iso} is not ${expected.name} (SHA-256 differs)`);
+    }
+    const assets = {
+      drivers: await virtioWin(),
+      openSsh: await openSsh(system),
+      runtime: await download(VC_REDIST[system]),
+      installMedia: windowsMedia(iso, expected.sha256),
+    };
+    await prepareWindowsImage(provider, name, assets);
   }
-  console.log(`e2e: checking ${iso}`);
-  if ((await sha256Of(iso)) !== expected.sha256) {
-    throw new Error(`${iso} is not ${expected.name} (SHA-256 differs)`);
-  }
-  const drivers = await virtioWin();
+  return name;
+}
+
+/** Builds an image from installation media and drivers that already passed their hash checks. */
+export async function prepareWindowsImage(provider, name, assets) {
+  const { system } = provider.acceleration;
 
   const dir = join(STATE, "images", name);
   rmSync(dir, { recursive: true, force: true });
@@ -197,8 +210,8 @@ export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO)
   const answers = join(dir, "unattend");
   mkdirSync(answers);
   // OpenSSH Server, installed at first logon from this drive (no Windows Update download).
-  copyFileSync(await openSsh(system), join(answers, "OpenSSH.msi"));
-  copyFileSync(await download(VC_REDIST[system]), join(answers, "vc_redist.exe"));
+  copyFileSync(assets.openSsh, join(answers, "OpenSSH.msi"));
+  copyFileSync(assets.runtime, join(answers, "vc_redist.exe"));
   writeFileSync(
     join(answers, "autounattend.xml"),
     autounattend({
@@ -220,13 +233,13 @@ export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO)
     "-f",
     "qcow2",
     "-b",
-    windowsMedia(iso, expected.sha256),
+    assets.installMedia,
     "-F",
     "raw",
     media,
   ]);
   if (overlay.status !== 0) throw new Error(`qemu-img create failed: ${String(overlay.stderr)}`);
-  console.log(`e2e: installing ${expected.version} into ${name} (once)`);
+  console.log(`e2e: installing ${WINDOWS_ISO[system].version} into ${name} (once)`);
   // Interrupted mid-build (Ctrl-C, SIGTERM): the answer file goes before the process does.
   const forgetAnswers = () => {
     rmSync(answers, { recursive: true, force: true });
@@ -242,7 +255,7 @@ export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO)
       "-device",
       "nvme,drive=install,serial=install",
       "-drive",
-      `if=none,id=drivers,media=cdrom,readonly=on,file=${drivers}`,
+      `if=none,id=drivers,media=cdrom,readonly=on,file=${assets.drivers}`,
       "-device",
       "usb-storage,drive=drivers,removable=on",
       "-drive",
@@ -316,5 +329,4 @@ export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO)
   rmSync(media, { force: true });
   rmSync(qmp, { force: true });
   writeFileSync(join(dir, "ready"), "");
-  return name;
 }

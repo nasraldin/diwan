@@ -23,6 +23,7 @@ describe("secretsOutsideRelease", () => {
       "b: ${{ toJSON(secrets) }}",
       "c: ${{ secrets[matrix.name] }}",
       "    secrets: inherit",
+      "    secrets:\n      inherit",
       "d: ${{ secrets [ 'Apple_Api_Key' ] }}",
     ];
     for (const text of texts) {

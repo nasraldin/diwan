@@ -13,20 +13,34 @@ const USAGE = `usage: pnpm e2e [--os macos|linux|windows] [--keep] [--host]
   --keep   leave the VM running afterwards, for a look inside
   --host   run on this machine instead of a VM (opens windows here)`;
 
+function guestArgument(flag, args) {
+  if (flag === "--os") return args.next().value;
+  if (flag.startsWith("--os=")) return flag.slice("--os=".length);
+  return null;
+}
+
 /** The parsed arguments, or `{ error }` with the usage text. */
 export function parseArgs(argv) {
   const options = { os: null, keep: false, host: false };
-  for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i];
-    if (arg === "--keep") options.keep = true;
-    else if (arg === "--host") options.host = true;
-    else if (arg === "--os" || arg.startsWith("--os=")) {
-      if (arg === "--os") i += 1;
-      const value = arg === "--os" ? argv[i] : arg.slice("--os=".length);
-      if (!GUESTS.includes(value)) return { error: `unknown --os ${String(value)}\n\n${USAGE}` };
-      options.os = value;
-    } else if (arg === "--help" || arg === "-h") return { error: USAGE };
-    else return { error: `unknown argument ${arg}\n\n${USAGE}` };
+  const args = argv.values();
+  for (const arg of args) {
+    switch (arg) {
+      case "--keep":
+        options.keep = true;
+        break;
+      case "--host":
+        options.host = true;
+        break;
+      case "--help":
+      case "-h":
+        return { error: USAGE };
+      default: {
+        const value = guestArgument(arg, args);
+        if (value === null) return { error: `unknown argument ${arg}\n\n${USAGE}` };
+        if (!GUESTS.includes(value)) return { error: `unknown --os ${String(value)}\n\n${USAGE}` };
+        options.os = value;
+      }
+    }
   }
   if (options.host && options.keep) return { error: `--keep needs a VM, not --host\n\n${USAGE}` };
   return { options };
