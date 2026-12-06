@@ -8,6 +8,7 @@
 //   node vm.mjs [macos] [linux] [windows]      (default: all three)
 //   E2E_KEEP=1 keeps each machine running for inspection.
 import { spawnSync } from "node:child_process";
+import { hostExecutable } from "../../scripts/governance/host-executable.mjs";
 import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Readable } from "node:stream";
@@ -63,7 +64,9 @@ function archive(goos, cache) {
     const name = file.replace(/^embedded-postgres-binaries-/, "").replace(/-18\.7\.0\.jar$/, "");
     const url = `https://repo1.maven.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-${name}/18.7.0/${file}`;
     mkdirSync(cache, { recursive: true });
-    const result = spawnSync("curl", ["-fsSL", "-o", path, url], { stdio: "inherit" });
+    const result = spawnSync(hostExecutable("curl"), ["-fsSL", "-o", path, url], {
+      stdio: "inherit",
+    });
     if (result.status !== 0) throw new Error(`download of ${file} failed`);
   }
   return path;
@@ -74,9 +77,9 @@ function bundle(bin, jar) {
   const stage = join(here, ".build", "stage");
   rmSync(stage, { recursive: true, force: true });
   mkdirSync(join(stage, "cache"), { recursive: true });
-  spawnSync("cp", ["-R", bin + "/.", stage]);
+  spawnSync(hostExecutable("cp"), ["-R", bin + "/.", stage]);
   copyFileSync(jar, join(stage, "cache", jar.split("/").pop()));
-  const tar = spawnSync("tar", ["-c", "-f", "-", "--no-xattrs", "-C", stage, "."], {
+  const tar = spawnSync(hostExecutable("tar"), ["-c", "-f", "-", "--no-xattrs", "-C", stage, "."], {
     maxBuffer: 1 << 30,
     env: { ...process.env, COPYFILE_DISABLE: "1" },
   });
@@ -114,11 +117,11 @@ const GUESTS = {
       }),
     base: (provider) => ensureWindows(provider),
     raw: true,
-    unpack: `cmd /c "rmdir /s /q %USERPROFILE%\\spike 2>nul & mkdir %USERPROFILE%\\spike && tar -x -f - -C %USERPROFILE%\\spike"`,
+    unpack: String.raw`cmd /c "rmdir /s /q %USERPROFILE%\spike 2>nul & mkdir %USERPROFILE%\spike && tar -x -f - -C %USERPROFILE%\spike"`,
     describe:
       "Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,BuildNumber,OSArchitecture | Format-List; (Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory; $env:NUMBER_OF_PROCESSORS",
     probe: (mode) =>
-      `Set-Location "$HOME\\spike"; Remove-Item -Recurse -Force "$HOME\\work-${mode}" -ErrorAction SilentlyContinue; & .\\probe.exe --bin . --mode ${mode} --work "$HOME\\work-${mode}" --cache "$HOME\\spike\\cache" ${PROBE_ARGS}; exit $LASTEXITCODE`,
+      String.raw`Set-Location "$HOME\spike"; Remove-Item -Recurse -Force "$HOME\work-${mode}" -ErrorAction SilentlyContinue; & .\probe.exe --bin . --mode ${mode} --work "$HOME\work-${mode}" --cache "$HOME\spike\cache" ${PROBE_ARGS}; exit $LASTEXITCODE`,
   },
 };
 

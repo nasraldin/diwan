@@ -53,11 +53,11 @@ func TestRunGivesTheProgramTheFolderAndEnvironmentItIsTold(t *testing.T) {
 	t.Setenv("RUNNER_PROGRAM_TEST_OWN", "own")
 	dir := t.TempDir()
 	r := Run(t.Context(), "sh", []string{"-c", `pwd -P; echo "${RUNNER_PROGRAM_TEST_OWN:-none} $ONLY"`}, Options{Dir: dir, Env: []string{"ONLY=given"}})
-	real, err := filepath.EvalSymlinks(dir)
+	resolvedPath, err := filepath.EvalSymlinks(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := real + "\nnone given\n"; r.Stdout != want {
+	if want := resolvedPath + "\nnone given\n"; r.Stdout != want {
 		t.Fatalf("got %q, want %q", r.Stdout, want)
 	}
 	// Without Env the program gets this process's own.

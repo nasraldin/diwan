@@ -7,6 +7,7 @@
 //   node vm.mjs                 FOOTPRINT_ARGS="--sizes 100000" node vm.mjs
 //   E2E_KEEP=1 keeps the machine running for inspection.
 import { spawnSync } from "node:child_process";
+import { hostExecutable } from "../../scripts/governance/host-executable.mjs";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Readable } from "node:stream";
@@ -47,7 +48,7 @@ for (const url of ARCHIVES) {
   if (!existsSync(join(cache, file))) sh("curl", ["-fsSL", "-o", join(cache, file), url]);
   sh("cp", [join(cache, file), join(stage, "cache", file)]);
 }
-const tar = spawnSync("tar", ["-c", "-f", "-", "--no-xattrs", "-C", stage, "."], {
+const tar = spawnSync(hostExecutable("tar"), ["-c", "-f", "-", "--no-xattrs", "-C", stage, "."], {
   maxBuffer: 1 << 30,
   env: { ...process.env, COPYFILE_DISABLE: "1" },
 });

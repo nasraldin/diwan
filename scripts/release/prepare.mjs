@@ -7,15 +7,17 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 
+import { GIT } from "../governance/git-path.mjs";
+
 import { BETA_VERSION, betaVersion, cutChangelog, nextVersion } from "./version.mjs";
 
 const git = (...args) =>
-  execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  execFileSync(GIT, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
 
 function writeVersions(version) {
   const manifests = ["package.json", "apps/desktop/package.json"].map((path) => {
     const text = readFileSync(path, "utf8");
-    const updated = text.replace(/^(  "version": )"[^"]*"/m, `$1"${version}"`);
+    const updated = text.replace(/^( {2}"version": )"[^"]*"/m, `$1"${version}"`);
     if (JSON.parse(updated).version !== version) {
       throw new Error(`${path} has no top-level "version" to set`);
     }

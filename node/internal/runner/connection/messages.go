@@ -11,6 +11,8 @@ import (
 	"node/internal/runner/home"
 )
 
+const commandIDLabel = "command ID"
+
 // Server message kinds (ADR-0015).
 const (
 	kindChallenge    = "challenge"
@@ -85,7 +87,7 @@ func (m serverMessage) validate() error {
 	case KindRunPause, KindRunStop:
 		return m.validateRunCommand()
 	case kindScanRequest:
-		return needUUID("command ID", m.CommandID)
+		return needUUID(commandIDLabel, m.CommandID)
 	default:
 		return fmt.Errorf("unknown kind %q", m.Kind)
 	}
@@ -100,14 +102,14 @@ func needUUID(what, value string) error {
 }
 
 func (m serverMessage) validateRunCommand() error {
-	if err := needUUID("command ID", m.CommandID); err != nil {
+	if err := needUUID(commandIDLabel, m.CommandID); err != nil {
 		return err
 	}
 	return needUUID("run ID", m.RunID)
 }
 
 func (m serverMessage) validateStart() error {
-	if err := needUUID("command ID", m.CommandID); err != nil {
+	if err := needUUID(commandIDLabel, m.CommandID); err != nil {
 		return err
 	}
 	if m.Spec == nil {

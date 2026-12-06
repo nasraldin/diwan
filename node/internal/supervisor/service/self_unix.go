@@ -7,4 +7,6 @@ func releaseSelf(string) error { return nil }
 
 // allowStoppingServiceProcesses is only needed on Windows: elsewhere the service runs as the user
 // who installs it, who can already read and signal its processes.
-func allowStoppingServiceProcesses() {}
+func allowStoppingServiceProcesses() {
+	// A user-owned service requires no additional process privileges on Unix.
+}

@@ -20,6 +20,8 @@ import (
 	"node/internal/runner/program"
 )
 
+const versionFlag = "--version"
+
 // MinGitVersion is the oldest Git the runner works with: 2.41 adds --attr-source, which the
 // hardened checkout needs (docs/17 §5 C1).
 var MinGitVersion = []int{2, 41}
@@ -93,7 +95,7 @@ func exists(path string) bool {
 // emails the tools print are dropped.
 var probes = []probe{
 	{
-		name: "claude-code", kind: kindAgent, commands: []string{"claude"}, versionArgs: []string{"--version"},
+		name: "claude-code", kind: kindAgent, commands: []string{"claude"}, versionArgs: []string{versionFlag},
 		// `claude auth status --json` prints JSON with `loggedIn` (Claude Code 2.x).
 		signedIn: func(command string, c probeContext) bool {
 			var status struct {
@@ -103,7 +105,7 @@ var probes = []probe{
 		},
 	},
 	{
-		name: "codex", kind: kindAgent, commands: []string{"codex"}, versionArgs: []string{"--version"},
+		name: "codex", kind: kindAgent, commands: []string{"codex"}, versionArgs: []string{versionFlag},
 		// `codex login status` exits 0 and prints "Logged in …" when signed in.
 		signedIn: func(command string, c probeContext) bool {
 			result := c.run(command, "login", "status")
@@ -112,7 +114,7 @@ var probes = []probe{
 		},
 	},
 	{
-		name: "opencode", kind: kindAgent, commands: []string{"opencode"}, versionArgs: []string{"--version"},
+		name: "opencode", kind: kindAgent, commands: []string{"opencode"}, versionArgs: []string{versionFlag},
 		// `opencode auth list` lists credentials; a stored one means it can call a model.
 		signedIn: func(command string, c probeContext) bool {
 			result := c.run(command, "auth", "list")
@@ -120,22 +122,22 @@ var probes = []probe{
 		},
 	},
 	{
-		name: "gemini-cli", kind: kindAgent, commands: []string{"gemini"}, versionArgs: []string{"--version"},
+		name: "gemini-cli", kind: kindAgent, commands: []string{"gemini"}, versionArgs: []string{versionFlag},
 		// Gemini CLI has no status command: Google sign-in leaves ~/.gemini/oauth_creds.json,
 		// and an API key comes from GEMINI_API_KEY.
 		signedIn: func(_ string, c probeContext) bool {
 			return lookupEnv(c.env, "GEMINI_API_KEY", "") != "" || exists(filepath.Join(c.home, ".gemini", "oauth_creds.json"))
 		},
 	},
-	{name: "git", kind: kindGit, commands: []string{"git"}, versionArgs: []string{"--version"}},
-	{name: "gh", kind: kindHelper, commands: []string{"gh"}, versionArgs: []string{"--version"}},
-	{name: "glab", kind: kindHelper, commands: []string{"glab"}, versionArgs: []string{"--version"}},
-	{name: "node", kind: kindRuntime, commands: []string{"node"}, versionArgs: []string{"--version"}},
-	{name: "pnpm", kind: kindRuntime, commands: []string{"pnpm"}, versionArgs: []string{"--version"}},
-	{name: "python", kind: kindRuntime, commands: []string{"python3", "python"}, versionArgs: []string{"--version"}},
-	{name: "dotnet", kind: kindRuntime, commands: []string{"dotnet"}, versionArgs: []string{"--version"}},
+	{name: "git", kind: kindGit, commands: []string{"git"}, versionArgs: []string{versionFlag}},
+	{name: "gh", kind: kindHelper, commands: []string{"gh"}, versionArgs: []string{versionFlag}},
+	{name: "glab", kind: kindHelper, commands: []string{"glab"}, versionArgs: []string{versionFlag}},
+	{name: "node", kind: kindRuntime, commands: []string{"node"}, versionArgs: []string{versionFlag}},
+	{name: "pnpm", kind: kindRuntime, commands: []string{"pnpm"}, versionArgs: []string{versionFlag}},
+	{name: "python", kind: kindRuntime, commands: []string{"python3", "python"}, versionArgs: []string{versionFlag}},
+	{name: "dotnet", kind: kindRuntime, commands: []string{"dotnet"}, versionArgs: []string{versionFlag}},
 	{
-		name: "swift", kind: kindRuntime, commands: []string{"swift"}, versionArgs: []string{"--version"},
+		name: "swift", kind: kindRuntime, commands: []string{"swift"}, versionArgs: []string{versionFlag},
 		// "swift-driver version: 1.168.6 Apple Swift version 6.4.2 …": the second one is Swift's.
 		version: regexp.MustCompile(`Swift version (\d+\.\d+(?:\.\d+)?)`),
 	},

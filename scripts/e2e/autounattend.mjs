@@ -46,7 +46,7 @@ export function autounattend({
         `<PathAndCredentials wcm:action="add" wcm:keyValue="${String(index + 1)}"><Path>${letter}:\\NetKVM\\w11\\${driverArch}</Path></PathAndCredentials>`,
     )
     .join("");
-  const keyFile = "C:\\ProgramData\\ssh\\administrators_authorized_keys";
+  const keyFile = String.raw`C:\ProgramData\ssh\administrators_authorized_keys`;
   const firstLogon = [
     // OpenSSH Server (a Windows capability), started now and at every boot.
     // The Visual C++ runtime (Turborepo needs it), then OpenSSH Server, both from the answer
@@ -61,7 +61,7 @@ export function autounattend({
     // Tests must not be interrupted by sleep, a locked screen or a restart for updates.
     `powercfg /change standby-timeout-ac 0`,
     `powercfg /change monitor-timeout-ac 0`,
-    `reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU" /v NoAutoUpdate /t REG_DWORD /d 1 /f`,
+    String.raw`reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" /v NoAutoUpdate /t REG_DWORD /d 1 /f`,
     // Done: power off, which the builder waits for.
     `shutdown /s /t 10`,
   ];
@@ -78,9 +78,9 @@ ${component(
   "Microsoft-Windows-Setup",
   `<RunSynchronous>${[
     // A VM without TPM 2.0 or Secure Boot: Microsoft's documented setup bypass.
-    "reg add HKLM\\SYSTEM\\Setup\\LabConfig /v BypassTPMCheck /t REG_DWORD /d 1 /f",
-    "reg add HKLM\\SYSTEM\\Setup\\LabConfig /v BypassSecureBootCheck /t REG_DWORD /d 1 /f",
-    "reg add HKLM\\SYSTEM\\Setup\\LabConfig /v BypassRAMCheck /t REG_DWORD /d 1 /f",
+    String.raw`reg add HKLM\SYSTEM\Setup\LabConfig /v BypassTPMCheck /t REG_DWORD /d 1 /f`,
+    String.raw`reg add HKLM\SYSTEM\Setup\LabConfig /v BypassSecureBootCheck /t REG_DWORD /d 1 /f`,
+    String.raw`reg add HKLM\SYSTEM\Setup\LabConfig /v BypassRAMCheck /t REG_DWORD /d 1 /f`,
   ]
     .map((command, index) => peCommand(index + 1, command))
     .join("")}</RunSynchronous>
@@ -101,7 +101,7 @@ ${component(
 <settings pass="specialize">
 ${component(
   "Microsoft-Windows-Deployment",
-  `<RunSynchronous>${peCommand(1, "reg add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OOBE /v BypassNRO /t REG_DWORD /d 1 /f")}</RunSynchronous>`,
+  `<RunSynchronous>${peCommand(1, String.raw`reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE /v BypassNRO /t REG_DWORD /d 1 /f`)}</RunSynchronous>`,
 )}
 ${component("Microsoft-Windows-Shell-Setup", "<ComputerName>e2e-guest</ComputerName><TimeZone>UTC</TimeZone>")}
 </settings>

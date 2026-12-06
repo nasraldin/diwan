@@ -2,10 +2,12 @@ package policy
 
 import "fmt"
 
+const conditionsPath = ".conditions"
+
 func ruleMap(raw any, prefix string) (map[string]any, []parseIssue) {
 	m, ok := raw.(map[string]any)
 	if !ok {
-		return nil, []parseIssue{issue(prefix, "validation.issue.invalid_type")}
+		return nil, []parseIssue{issue(prefix, invalidTypeIssue)}
 	}
 	allowed := map[string]bool{
 		"id": true, "scope": true, "action": true, "conditions": true, "mode": true,
@@ -14,7 +16,7 @@ func ruleMap(raw any, prefix string) (map[string]any, []parseIssue) {
 	}
 	for k := range m {
 		if !allowed[k] {
-			return nil, []parseIssue{issue(prefix, "validation.issue.unrecognized_keys")}
+			return nil, []parseIssue{issue(prefix, unrecognizedKeysIssue)}
 		}
 	}
 	return m, nil
@@ -23,7 +25,7 @@ func ruleMap(raw any, prefix string) (map[string]any, []parseIssue) {
 func parseRuleID(m map[string]any, prefix string, rule *PolicyRule, issues []parseIssue) []parseIssue {
 	id, ok := m["id"].(string)
 	if !ok || !uuidRE.MatchString(id) {
-		return append(issues, issue(prefix+".id", "validation.issue.invalid_format"))
+		return append(issues, issue(prefix+".id", invalidFormatIssue))
 	}
 	rule.ID = id
 	return issues
@@ -32,13 +34,13 @@ func parseRuleID(m map[string]any, prefix string, rule *PolicyRule, issues []par
 func parseRuleActionMode(m map[string]any, prefix string, rule *PolicyRule, issues []parseIssue) []parseIssue {
 	action, ok := m["action"].(string)
 	if !ok || !knownActions[action] {
-		issues = append(issues, issue(prefix+".action", "validation.issue.invalid_value"))
+		issues = append(issues, issue(prefix+".action", invalidValueIssue))
 	} else {
 		rule.Action = action
 	}
 	mode, ok := m["mode"].(string)
 	if !ok || !knownModes[AutonomyMode(mode)] {
-		issues = append(issues, issue(prefix+".mode", "validation.issue.invalid_value"))
+		issues = append(issues, issue(prefix+".mode", invalidValueIssue))
 	} else {
 		rule.Mode = AutonomyMode(mode)
 	}
@@ -48,7 +50,7 @@ func parseRuleActionMode(m map[string]any, prefix string, rule *PolicyRule, issu
 func parseRuleMeta(m map[string]any, prefix string, rule *PolicyRule, issues []parseIssue) []parseIssue {
 	locked, ok := m["locked"].(bool)
 	if !ok {
-		issues = append(issues, issue(prefix+".locked", "validation.issue.invalid_type"))
+		issues = append(issues, issue(prefix+".locked", invalidTypeIssue))
 	} else {
 		rule.Locked = locked
 	}
@@ -56,20 +58,20 @@ func parseRuleMeta(m map[string]any, prefix string, rule *PolicyRule, issues []p
 		if n, ok := asInt(v); ok && n > 0 {
 			rule.Version = n
 		} else {
-			issues = append(issues, issue(prefix+".version", "validation.issue.too_small"))
+			issues = append(issues, issue(prefix+".version", tooSmallIssue))
 		}
 	} else {
-		issues = append(issues, issue(prefix+".version", "validation.issue.invalid_type"))
+		issues = append(issues, issue(prefix+".version", invalidTypeIssue))
 	}
 	cb, ok := m["createdBy"].(string)
 	if !ok || !knownCreatedBy[CreatedBy(cb)] {
-		issues = append(issues, issue(prefix+".createdBy", "validation.issue.invalid_value"))
+		issues = append(issues, issue(prefix+".createdBy", invalidValueIssue))
 	} else {
 		rule.CreatedBy = CreatedBy(cb)
 	}
 	ca, ok := m["createdAt"].(string)
 	if !ok || !tsRE.MatchString(ca) {
-		issues = append(issues, issue(prefix+".createdAt", "validation.issue.invalid_format"))
+		issues = append(issues, issue(prefix+".createdAt", invalidFormatIssue))
 	} else {
 		rule.CreatedAt = ca
 	}
@@ -79,7 +81,7 @@ func parseRuleMeta(m map[string]any, prefix string, rule *PolicyRule, issues []p
 func parseRuleScopeAndConditions(m map[string]any, prefix string, rule *PolicyRule, issues []parseIssue) []parseIssue {
 	scopeRaw, ok := m["scope"].(map[string]any)
 	if !ok {
-		issues = append(issues, issue(prefix+".scope", "validation.issue.invalid_type"))
+		issues = append(issues, issue(prefix+".scope", invalidTypeIssue))
 	} else {
 		scope, iss := parseRuleScope(scopeRaw, prefix+".scope")
 		issues = append(issues, iss...)
@@ -87,13 +89,13 @@ func parseRuleScopeAndConditions(m map[string]any, prefix string, rule *PolicyRu
 	}
 	condRaw, ok := m["conditions"]
 	if !ok {
-		return append(issues, issue(prefix+".conditions", "validation.issue.invalid_type"))
+		return append(issues, issue(prefix+conditionsPath, invalidTypeIssue))
 	}
 	condMap, ok := condRaw.(map[string]any)
 	if !ok {
-		return append(issues, issue(prefix+".conditions", "validation.issue.invalid_type"))
+		return append(issues, issue(prefix+conditionsPath, invalidTypeIssue))
 	}
-	cond, iss := parseConditions(condMap, prefix+".conditions")
+	cond, iss := parseConditions(condMap, prefix+conditionsPath)
 	issues = append(issues, iss...)
 	rule.Conditions = cond
 	return issues
@@ -107,12 +109,12 @@ func parseRequireReview(m map[string]any, prefix string, rule *PolicyRule, issue
 	}
 	arr, ok := v.([]any)
 	if !ok {
-		return append(issues, issue(prefix+".requireReview", "validation.issue.invalid_type"))
+		return append(issues, issue(prefix+".requireReview", invalidTypeIssue))
 	}
 	for i, item := range arr {
 		s, ok := item.(string)
 		if !ok || !knownAgentRoles[s] {
-			issues = append(issues, issue(fmt.Sprintf("%s.requireReview[%d]", prefix, i), "validation.issue.invalid_value"))
+			issues = append(issues, issue(fmt.Sprintf("%s.requireReview[%d]", prefix, i), invalidValueIssue))
 			continue
 		}
 		rule.RequireReview = append(rule.RequireReview, s)
@@ -126,7 +128,7 @@ func parseRuleExtras(m map[string]any, prefix string, rule *PolicyRule, issues [
 		if n, ok := asFloat(v); ok && n >= 0 {
 			rule.PerTaskUsd = &n
 		} else {
-			issues = append(issues, issue(prefix+".perTaskUsd", "validation.issue.too_small"))
+			issues = append(issues, issue(prefix+".perTaskUsd", tooSmallIssue))
 		}
 	}
 	return issues
@@ -155,21 +157,21 @@ func parseOneRule(raw any, prefix string) (PolicyRule, []parseIssue) {
 func parseRuleScope(m map[string]any, prefix string) (Scope, []parseIssue) {
 	for k := range m {
 		if k != "level" && k != "refId" {
-			return Scope{}, []parseIssue{issue(prefix, "validation.issue.unrecognized_keys")}
+			return Scope{}, []parseIssue{issue(prefix, unrecognizedKeysIssue)}
 		}
 	}
 	var scope Scope
 	var issues []parseIssue
 	level, ok := m["level"].(string)
 	if !ok || !knownLevels[ScopeLevel(level)] {
-		issues = append(issues, issue(prefix+".level", "validation.issue.invalid_value"))
+		issues = append(issues, issue(prefix+".level", invalidValueIssue))
 	} else {
 		scope.Level = ScopeLevel(level)
 	}
 	if v, ok := m["refId"]; ok && v != nil {
 		s, ok := v.(string)
 		if !ok || !uuidRE.MatchString(s) {
-			issues = append(issues, issue(prefix+".refId", "validation.issue.invalid_format"))
+			issues = append(issues, issue(prefix+".refId", invalidFormatIssue))
 		} else {
 			scope.RefID = &s
 		}
@@ -187,14 +189,14 @@ func parseStringArrayField(m map[string]any, key, prefix string) ([]string, []pa
 	}
 	arr, ok := v.([]any)
 	if !ok || len(arr) < 1 {
-		return nil, []parseIssue{issue(prefix+"."+key, "validation.issue.too_small")}
+		return nil, []parseIssue{issue(prefix+"."+key, tooSmallIssue)}
 	}
 	var out []string
 	var issues []parseIssue
 	for i, item := range arr {
 		s, ok := item.(string)
 		if !ok || s == "" {
-			issues = append(issues, issue(fmt.Sprintf("%s.%s[%d]", prefix, key, i), "validation.issue.too_small"))
+			issues = append(issues, issue(fmt.Sprintf("%s.%s[%d]", prefix, key, i), tooSmallIssue))
 			continue
 		}
 		out = append(out, s)
@@ -219,7 +221,7 @@ func parseComparisonFields(m map[string]any, prefix string, c *PolicyConditions,
 				c.CostUsd = &s
 			}
 		} else if _, ok := m[key]; ok {
-			issues = append(issues, issue(prefix+"."+key, "validation.issue.invalid_type"))
+			issues = append(issues, issue(prefix+"."+key, invalidTypeIssue))
 		}
 	}
 	return issues
@@ -228,7 +230,7 @@ func parseComparisonFields(m map[string]any, prefix string, c *PolicyConditions,
 func parseConditionScalars(m map[string]any, prefix string, c *PolicyConditions, issues []parseIssue) []parseIssue {
 	if v, ok := m["provider"].(string); ok {
 		if !knownProviders[v] {
-			issues = append(issues, issue(prefix+".provider", "validation.issue.invalid_value"))
+			issues = append(issues, issue(prefix+".provider", invalidValueIssue))
 		} else {
 			c.Provider = &v
 		}
@@ -238,7 +240,7 @@ func parseConditionScalars(m map[string]any, prefix string, c *PolicyConditions,
 	}
 	if v, ok := m["risk"].(string); ok {
 		if !knownRisks[Risk(v)] {
-			issues = append(issues, issue(prefix+".risk", "validation.issue.invalid_value"))
+			issues = append(issues, issue(prefix+".risk", invalidValueIssue))
 		} else {
 			r := Risk(v)
 			c.Risk = &r
@@ -261,7 +263,7 @@ func parseConditions(m map[string]any, prefix string) (PolicyConditions, []parse
 	}
 	for k := range m {
 		if !allowed[k] {
-			return PolicyConditions{}, []parseIssue{issue(prefix, "validation.issue.unrecognized_keys")}
+			return PolicyConditions{}, []parseIssue{issue(prefix, unrecognizedKeysIssue)}
 		}
 	}
 	var c PolicyConditions
@@ -269,7 +271,7 @@ func parseConditions(m map[string]any, prefix string) (PolicyConditions, []parse
 	if v, ok := m["branch"].(string); ok && v != "" {
 		c.Branch = &v
 	} else if _, ok := m["branch"]; ok {
-		issues = append(issues, issue(prefix+".branch", "validation.issue.too_small"))
+		issues = append(issues, issue(prefix+".branch", tooSmallIssue))
 	}
 	paths, pathIssues := parseStringArrayField(m, "paths", prefix)
 	c.Paths = paths
@@ -285,12 +287,12 @@ func parseConditions(m map[string]any, prefix string) (PolicyConditions, []parse
 func parseTimeWindowDays(m map[string]any, prefix string, w *WeeklyWindow, issues []parseIssue) []parseIssue {
 	days, ok := m["days"].([]any)
 	if !ok || len(days) < 1 || len(days) > 7 {
-		return append(issues, issue(prefix+".days", "validation.issue.too_small"))
+		return append(issues, issue(prefix+".days", tooSmallIssue))
 	}
 	for i, d := range days {
 		n, ok := asInt(d)
 		if !ok || n < 1 || n > 7 {
-			issues = append(issues, issue(fmt.Sprintf("%s.days[%d]", prefix, i), "validation.issue.too_small"))
+			issues = append(issues, issue(fmt.Sprintf("%s.days[%d]", prefix, i), tooSmallIssue))
 			continue
 		}
 		w.Days = append(w.Days, n)
@@ -301,11 +303,11 @@ func parseTimeWindowDays(m map[string]any, prefix string, w *WeeklyWindow, issue
 func parseTimeWindow(raw any, prefix string) (WeeklyWindow, []parseIssue) {
 	m, ok := raw.(map[string]any)
 	if !ok {
-		return WeeklyWindow{}, []parseIssue{issue(prefix, "validation.issue.invalid_type")}
+		return WeeklyWindow{}, []parseIssue{issue(prefix, invalidTypeIssue)}
 	}
 	for k := range m {
 		if k != "days" && k != "start" && k != "end" {
-			return WeeklyWindow{}, []parseIssue{issue(prefix, "validation.issue.unrecognized_keys")}
+			return WeeklyWindow{}, []parseIssue{issue(prefix, unrecognizedKeysIssue)}
 		}
 	}
 	var w WeeklyWindow

@@ -108,11 +108,11 @@ func shellQuote(value string) string {
 // realPath resolves links, so a folder compares equal to what a program reports as its own.
 func realPath(t testing.TB, path string) string {
 	t.Helper()
-	real, err := filepath.EvalSymlinks(path)
+	resolvedPath, err := filepath.EvalSymlinks(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return real
+	return resolvedPath
 }
 
 // Read is what the fake CLI recorded so far.

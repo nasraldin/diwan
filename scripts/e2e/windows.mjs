@@ -4,6 +4,7 @@
 // lives under ~/.desktop-e2e. DIW-891.
 import { createHash, randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
+import { hostExecutable } from "../governance/host-executable.mjs";
 import {
   copyFileSync,
   createReadStream,
@@ -104,9 +105,13 @@ async function download({ url, file, sha256 }) {
   const path = join(dir, file);
   if (!existsSync(path)) {
     console.log(`e2e: downloading ${file}`);
-    const got = spawnSync("curl", ["-fsSL", "--retry", "3", "-o", `${path}.partial`, url], {
-      stdio: "inherit",
-    });
+    const got = spawnSync(
+      hostExecutable("curl"),
+      ["-fsSL", "--retry", "3", "-o", `${path}.partial`, url],
+      {
+        stdio: "inherit",
+      },
+    );
     if (got.status !== 0) throw new Error(`downloading ${file} failed`);
     renameSync(`${path}.partial`, path);
   }
@@ -144,10 +149,17 @@ export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO)
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   const disk = join(dir, "disk.qcow2");
-  const created = spawnSync("qemu-img", ["create", "-q", "-f", "qcow2", disk, "128G"]);
+  const created = spawnSync(hostExecutable("qemu-img"), [
+    "create",
+    "-q",
+    "-f",
+    "qcow2",
+    disk,
+    "128G",
+  ]);
   if (created.status !== 0) throw new Error(`qemu-img create failed: ${String(created.stderr)}`);
   copyFileSync(provider.firmware.vars, join(dir, "vars.fd"));
-  const keygen = spawnSync("ssh-keygen", [
+  const keygen = spawnSync(hostExecutable("ssh-keygen"), [
     "-q",
     "-t",
     "ed25519",
@@ -184,7 +196,7 @@ export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO)
   // Windows writes to every disk it sees (a disk signature, mount data): the cached media stays
   // unchanged under a throwaway overlay, or Setup finds it read-only and does not use it.
   const media = join(dir, "media.qcow2");
-  const overlay = spawnSync("qemu-img", [
+  const overlay = spawnSync(hostExecutable("qemu-img"), [
     "create",
     "-q",
     "-f",
@@ -234,9 +246,13 @@ export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO)
     const port = provider.portOf(name);
     let scanned = "";
     for (let i = 0; i < 100 && scanned === ""; i += 1) {
-      const scan = spawnSync("ssh-keyscan", ["-t", "ed25519", "-p", String(port), "127.0.0.1"], {
-        encoding: "utf8",
-      });
+      const scan = spawnSync(
+        hostExecutable("ssh-keyscan"),
+        ["-t", "ed25519", "-p", String(port), "127.0.0.1"],
+        {
+          encoding: "utf8",
+        },
+      );
       // ssh-keyscan prints a `# host:port banner` comment before the key line.
       scanned =
         scan.stdout
@@ -253,7 +269,7 @@ export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO)
       // Why the image's key was refused: the end of a verbose attempt.
       const keys = join(dir, "id_ed25519");
       const verbose = spawnSync(
-        "ssh",
+        hostExecutable("ssh"),
         [
           "-v",
           "-i",

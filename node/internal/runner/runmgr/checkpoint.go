@@ -12,6 +12,9 @@ import (
 	"node/internal/runner/git"
 )
 
+const gitUserEmail = "user.email"
+const gitUserName = "user.name"
+
 var nonSlug = regexp.MustCompile(`[^a-z0-9]+`)
 
 func (m *Manager) checkpointAndHandoff(run *active, read consumed, notes *[]failure, paused bool) {
@@ -91,25 +94,25 @@ func (m *Manager) identity(ctx context.Context, run *active) (map[string]string,
 	}
 	owner := git.ReadOwnerDefaults(ctx, m.home.GitHome())
 	email := owner.Email
-	if present["user.email"] {
-		email = local["user.email"]
+	if present[gitUserEmail] {
+		email = local[gitUserEmail]
 	}
 	if email == "" {
 		return map[string]string{
-			"user.name":  "Diwan runner",
-			"user.email": "runner@" + m.machineSlug() + ".diwan.invalid",
+			gitUserName:  "Diwan runner",
+			gitUserEmail: "runner@" + m.machineSlug() + ".diwan.invalid",
 		}, nil
 	}
 	out := map[string]string{}
-	if !present["user.email"] {
-		out["user.email"] = email
+	if !present[gitUserEmail] {
+		out[gitUserEmail] = email
 	}
 	name := owner.Name
-	if present["user.name"] {
-		name = local["user.name"]
+	if present[gitUserName] {
+		name = local[gitUserName]
 	}
-	if !present["user.name"] && name != "" {
-		out["user.name"] = name
+	if !present[gitUserName] && name != "" {
+		out[gitUserName] = name
 	}
 	return out, nil
 }

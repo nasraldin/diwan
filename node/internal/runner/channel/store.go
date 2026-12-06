@@ -423,14 +423,6 @@ func scanRunner(s Scanner) (*RunnerRecord, error) {
 	if err != nil {
 		return nil, err
 	}
-	return toRunnerRecord(id, name, osName, publicKey, homeFolder, toolsBytes, adaptersBytes, maxConcurrency, runnerVersion, state, lastHeartbeat, createdAt, revokedAt)
-}
-
-func scanRunnerRow(row pgx.Row) (*RunnerRecord, error) {
-	return scanRunner(row)
-}
-
-func toRunnerRecord(id, name, osName, publicKey, homeFolder string, toolsBytes, adaptersBytes []byte, maxConcurrency int, runnerVersion *string, state string, lastHeartbeat *time.Time, createdAt time.Time, revokedAt *time.Time) (*RunnerRecord, error) {
 	var tools []*domainv1.RunnerTool
 	if len(toolsBytes) > 0 && string(toolsBytes) != "null" {
 		if err := json.Unmarshal(toolsBytes, &tools); err != nil {
@@ -474,6 +466,10 @@ func toRunnerRecord(id, name, osName, publicKey, homeFolder string, toolsBytes, 
 	}, nil
 }
 
+func scanRunnerRow(row pgx.Row) (*RunnerRecord, error) {
+	return scanRunner(row)
+}
+
 func scanAccount(s Scanner) (*AccountRecord, error) {
 	var id, provider, kind, label, state, secretRef string
 	var resetAt *time.Time
@@ -485,14 +481,6 @@ func scanAccount(s Scanner) (*AccountRecord, error) {
 	if err != nil {
 		return nil, err
 	}
-	return toAccountRecord(id, provider, kind, label, state, resetAt, limitsBytes, secretRef, runnerID, tool)
-}
-
-func scanAccountRow(row pgx.Row) (*AccountRecord, error) {
-	return scanAccount(row)
-}
-
-func toAccountRecord(id, provider, kind, label, state string, resetAt *time.Time, limitsBytes []byte, secretRef string, runnerID *string, tool *string) (*AccountRecord, error) {
 	var limits []*domainv1.LimitEstimate
 	if len(limitsBytes) > 0 && string(limitsBytes) != "null" {
 		if err := json.Unmarshal(limitsBytes, &limits); err != nil {
@@ -522,4 +510,8 @@ func toAccountRecord(id, provider, kind, label, state string, resetAt *time.Time
 		SecretRef: secretRef,
 		Tool:      tool,
 	}, nil
+}
+
+func scanAccountRow(row pgx.Row) (*AccountRecord, error) {
+	return scanAccount(row)
 }

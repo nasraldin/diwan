@@ -18,6 +18,14 @@ var (
 	tsRE     = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$`)
 )
 
+const (
+	invalidTypeIssue      = "validation.issue.invalid_type"
+	unrecognizedKeysIssue = "validation.issue.unrecognized_keys"
+	invalidFormatIssue    = "validation.issue.invalid_format"
+	invalidValueIssue     = "validation.issue.invalid_value"
+	tooSmallIssue         = "validation.issue.too_small"
+)
+
 func describeAction(action any) string {
 	switch v := action.(type) {
 	case string:
@@ -111,7 +119,7 @@ func parseScopeChain(m map[string]any) (ScopeChain, []parseIssue) {
 	}
 	for k := range m {
 		if !allowed[k] {
-			return chain, []parseIssue{issue("context.scope", "validation.issue.unrecognized_keys")}
+			return chain, []parseIssue{issue("context.scope", unrecognizedKeysIssue)}
 		}
 	}
 	get := func(key string) *string {
@@ -121,7 +129,7 @@ func parseScopeChain(m map[string]any) (ScopeChain, []parseIssue) {
 		}
 		s, ok := v.(string)
 		if !ok || !uuidRE.MatchString(s) {
-			issues = append(issues, issue("context.scope."+key, "validation.issue.invalid_format"))
+			issues = append(issues, issue("context.scope."+key, invalidFormatIssue))
 			return nil
 		}
 		return &s
@@ -153,13 +161,13 @@ func parsePathList(m map[string]any, key, prefix string, issues []parseIssue) ([
 	}
 	arr, ok := v.([]any)
 	if !ok {
-		return nil, false, append(issues, issue(prefix, "validation.issue.invalid_type"))
+		return nil, false, append(issues, issue(prefix, invalidTypeIssue))
 	}
 	out := make([]string, 0, len(arr))
 	for i, item := range arr {
 		s, ok := item.(string)
 		if !ok || s == "" {
-			issues = append(issues, issue(fmt.Sprintf("%s[%d]", prefix, i), "validation.issue.invalid_type"))
+			issues = append(issues, issue(fmt.Sprintf("%s[%d]", prefix, i), invalidTypeIssue))
 			continue
 		}
 		if HasControlCharacter(s) || !pathOK(s) {
@@ -186,13 +194,13 @@ func parseStringList(m map[string]any, key, prefix string, issues []parseIssue) 
 	}
 	arr, ok := v.([]any)
 	if !ok {
-		return nil, false, append(issues, issue(prefix, "validation.issue.invalid_type"))
+		return nil, false, append(issues, issue(prefix, invalidTypeIssue))
 	}
 	out := make([]string, 0, len(arr))
 	for i, item := range arr {
 		s, ok := item.(string)
 		if !ok || s == "" {
-			issues = append(issues, issue(fmt.Sprintf("%s[%d]", prefix, i), "validation.issue.too_small"))
+			issues = append(issues, issue(fmt.Sprintf("%s[%d]", prefix, i), tooSmallIssue))
 			continue
 		}
 		out = append(out, s)
@@ -253,13 +261,13 @@ func asFloat(v any) (float64, bool) {
 func parseRules(raw any) ([]PolicyRule, []parseIssue) {
 	data, err := toJSON(raw)
 	if err != nil {
-		return nil, []parseIssue{issue("rules", "validation.issue.invalid_type")}
+		return nil, []parseIssue{issue("rules", invalidTypeIssue)}
 	}
 	var arr []any
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.UseNumber()
 	if err := dec.Decode(&arr); err != nil {
-		return nil, []parseIssue{issue("rules", "validation.issue.invalid_type")}
+		return nil, []parseIssue{issue("rules", invalidTypeIssue)}
 	}
 	rules := make([]PolicyRule, 0, len(arr))
 	var issues []parseIssue

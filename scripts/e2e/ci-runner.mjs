@@ -8,6 +8,7 @@
 // DIW-891.
 import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
+import { hostExecutable } from "../governance/host-executable.mjs";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { Readable } from "node:stream";
@@ -100,10 +101,10 @@ ls ~/actions-runner/run.sh`;
  */
 export function startScript(guest) {
   if (guest === "windows") {
-    return `$jit = [Console]::In.ReadLine()
+    return String.raw`$jit = [Console]::In.ReadLine()
 $env:PATH = [Environment]::GetEnvironmentVariable('PATH', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('PATH', 'User')
-Set-Location C:\\actions-runner
-& .\\run.cmd --jitconfig $jit
+Set-Location C:\actions-runner
+& .\run.cmd --jitconfig $jit
 exit $LASTEXITCODE`;
   }
   // The logged-in GNOME session, so desktop e2e can open windows (as guests.mjs does).
@@ -156,7 +157,7 @@ async function prepare(guest) {
 /** Asks GitHub for a one-job runner; resolves its config, or null if GitHub refused. */
 function register(repo, name, labels) {
   const done = spawnSync(
-    "gh",
+    hostExecutable("gh"),
     [
       "api",
       "-X",
@@ -180,13 +181,13 @@ function register(repo, name, labels) {
 /** Offline runners of this guest a crash left registered (a runner that ran its job is gone). */
 function leftoverRunners(repo, prefix) {
   const done = spawnSync(
-    "gh",
+    hostExecutable("gh"),
     [
       "api",
       "--paginate",
       `repos/${repo}/actions/runners`,
       "--jq",
-      '.runners[] | select(.status == "offline") | "\\(.id) \\(.name)"',
+      String.raw`.runners[] | select(.status == "offline") | "\(.id) \(.name)"`,
     ],
     { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
   );
@@ -199,9 +200,13 @@ function leftoverRunners(repo, prefix) {
 }
 
 const unregister = (repo, id) =>
-  spawnSync("gh", ["api", "-X", "DELETE", `repos/${repo}/actions/runners/${String(id)}`], {
-    stdio: "ignore",
-  });
+  spawnSync(
+    hostExecutable("gh"),
+    ["api", "-X", "DELETE", `repos/${repo}/actions/runners/${String(id)}`],
+    {
+      stdio: "ignore",
+    },
+  );
 
 async function serve(guest) {
   const repo = process.env.RUNNER_REPO ?? "";

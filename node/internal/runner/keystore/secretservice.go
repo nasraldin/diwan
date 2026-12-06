@@ -7,6 +7,8 @@ import (
 	"node/internal/runner/program"
 )
 
+const secretTool = "secret-tool"
+
 const secretToolMissing = "secret-tool is not installed (package libsecret-tools)"
 
 // SecretService is the Secret Service (GNOME Keyring, KWallet) through `secret-tool`, which reads
@@ -30,7 +32,7 @@ func (s *SecretService) Get(ctx context.Context, account string) (string, bool, 
 	if err := checkAccount(account); err != nil {
 		return "", false, err
 	}
-	result := program.Run(ctx, "secret-tool", []string{"lookup", "service", s.service, "account", account}, program.Options{})
+	result := program.Run(ctx, secretTool, []string{"lookup", "service", s.service, "account", account}, program.Options{})
 	if result.Missing {
 		return "", false, fail("%s", secretToolMissing)
 	}
@@ -47,7 +49,7 @@ func (s *SecretService) Set(ctx context.Context, account, value string) error {
 		return err
 	}
 	args := []string{"store", "--label=" + s.Label, "service", s.service, "account", account}
-	result := program.Run(ctx, "secret-tool", args, program.Options{Input: encode(value)})
+	result := program.Run(ctx, secretTool, args, program.Options{Input: encode(value)})
 	if result.Missing {
 		return fail("%s", secretToolMissing)
 	}
@@ -62,6 +64,6 @@ func (s *SecretService) Delete(ctx context.Context, account string) error {
 	if err := checkAccount(account); err != nil {
 		return err
 	}
-	program.Run(ctx, "secret-tool", []string{"clear", "service", s.service, "account", account}, program.Options{})
+	program.Run(ctx, secretTool, []string{"clear", "service", s.service, "account", account}, program.Options{})
 	return nil
 }

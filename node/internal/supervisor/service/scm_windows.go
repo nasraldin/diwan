@@ -140,18 +140,18 @@ const recoveryResetPeriod = uint32(24 * 60 * 60)
 func (c scm) pauseRecovery(context.Context) (func(), error) {
 	m, s, err := c.open(windows.SERVICE_CHANGE_CONFIG | windows.SERVICE_START)
 	if err != nil {
-		return func() {}, err
+		return nil, err
 	}
 	// Bring installations created by older versions onto the same recovery policy.
 	if err := s.SetRecoveryActionsOnNonCrashFailures(true); err != nil {
 		_ = s.Close()
 		_ = m.Disconnect()
-		return func() {}, err
+		return nil, err
 	}
 	if err := s.ResetRecoveryActions(); err != nil {
 		_ = s.Close()
 		_ = m.Disconnect()
-		return func() {}, err
+		return nil, err
 	}
 	return func() {
 		_ = s.SetRecoveryActions(recoveryActions(), recoveryResetPeriod)

@@ -15,6 +15,7 @@
 //
 //   node vm.mjs [macos] [linux] [windows]       E2E_KEEP=1 keeps the machine
 import { spawnSync } from "node:child_process";
+import { hostExecutable } from "../../../../../scripts/governance/host-executable.mjs";
 import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { Readable } from "node:stream";
@@ -80,7 +81,7 @@ function stage(goos) {
     ]);
   }
   copyFileSync(jar, join(dir, "bundle", PG[goos]));
-  const tar = spawnSync("tar", ["-c", "-f", "-", "--no-xattrs", "-C", dir, "."], {
+  const tar = spawnSync(hostExecutable("tar"), ["-c", "-f", "-", "--no-xattrs", "-C", dir, "."], {
     maxBuffer: 1 << 30,
     env: { ...process.env, COPYFILE_DISABLE: "1" },
   });
@@ -138,16 +139,16 @@ const GUESTS = {
       }),
     base: (p) => ensureWindows(p),
     raw: true,
-    unpack: `cmd /c "rmdir /s /q %USERPROFILE%\\e2e 2>nul & mkdir %USERPROFILE%\\e2e && tar -x -f - -C %USERPROFILE%\\e2e"`,
+    unpack: String.raw`cmd /c "rmdir /s /q %USERPROFILE%\e2e 2>nul & mkdir %USERPROFILE%\e2e && tar -x -f - -C %USERPROFILE%\e2e"`,
     // PowerShell: the command's own exit code is printed, as the POSIX guests do. Its stderr goes
     // to a file, then is printed: piped through PowerShell, a native program's stderr becomes
     // error records that cut the script short before its exit code is printed. The shared prelude
     // stops on any error; Windows PowerShell 5.1 counts a redirected native stderr line as one, so
     // this command continues instead.
     run: (cmd) =>
-      `$ErrorActionPreference = "Continue"; Set-Location "$HOME\\e2e"; $err = Join-Path $env:TEMP "e2e-stderr.txt"; ${cmd.replace(/^\.\//, ".\\")} 2> $err; $code = $LASTEXITCODE; if (Test-Path $err) { Get-Content $err }; "EXIT=$code"`,
-    installed: '& "$env:ProgramFiles\\appnode\\appnode.exe"',
-    data: '"$env:ProgramData\\appnode\\data"',
+      String.raw`$ErrorActionPreference = "Continue"; Set-Location "$HOME\e2e"; $err = Join-Path $env:TEMP "e2e-stderr.txt"; ${cmd.replace(/^\.\//, ".\\")} 2> $err; $code = $LASTEXITCODE; if (Test-Path $err) { Get-Content $err }; "EXIT=$code"`,
+    installed: String.raw`& "$env:ProgramFiles\appnode\appnode.exe"`,
+    data: String.raw`"$env:ProgramData\appnode\data"`,
     dataExists: (data) => `if (Test-Path (Join-Path ${data} "node-id")) { "yes" } else { "no" }`,
     // The service's process killed while its PostgreSQL runs; disabled first, so its recovery
     // actions cannot start it again.

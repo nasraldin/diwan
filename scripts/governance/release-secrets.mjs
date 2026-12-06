@@ -22,18 +22,29 @@ export function secretsOutsideRelease(files) {
   const problems = [];
   const wholesale = [
     [/toJSON\s*\(\s*secrets\s*\)/i, "all secrets (toJSON(secrets))"],
-    [/secrets\s*\[\s*(?![\s'"])/i, "a secret by a computed name (secrets[...])"],
     [/^\s*secrets\s*:\s*inherit\b/im, "every secret (secrets: inherit)"],
   ];
   for (const { path, text } of files) {
     if (path === RELEASE_WORKFLOW) continue;
     for (const name of RELEASE_SECRETS) {
-      const named = new RegExp(`secrets\\s*(\\.\\s*${name}\\b|\\[\\s*['"]${name}['"]\\s*\\])`, "i");
+      const named = new RegExp(
+        String.raw`secrets\s*(\.\s*${name}\b|\[\s*['"]${name}['"]\s*\])`,
+        "i",
+      );
       if (named.test(text)) {
         problems.push(
           `${path}: names the signing secret ${name}; only ${RELEASE_WORKFLOW} may (DIW-927)`,
         );
       }
+    }
+    const computed = text.matchAll(/secrets\s*\[/gi).some((reference) => {
+      const accessor = text.slice(reference.index + reference[0].length).trimStart();
+      return !accessor.startsWith("'") && !accessor.startsWith('"');
+    });
+    if (computed) {
+      problems.push(
+        `${path}: reaches a secret by a computed name (secrets[...]); only ${RELEASE_WORKFLOW} may (DIW-927)`,
+      );
     }
     for (const [pattern, what] of wholesale) {
       if (pattern.test(text)) {

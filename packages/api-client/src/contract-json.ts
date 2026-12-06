@@ -8,6 +8,7 @@
 // Every other unset field with presence is left out, and every field without presence is written,
 // zero or not. The Go node writes the same with node/internal/schema.
 import {
+  type DescField,
   type DescMessage,
   type JsonValue,
   type MessageShape,
@@ -43,36 +44,53 @@ type JsonObject = Record<string, JsonValue>;
 const isObject = (value: JsonValue | undefined): value is JsonObject =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+function shapeList(
+  message: ReflectMessage,
+  field: Extract<DescField, { fieldKind: "list" }>,
+  value: JsonObject,
+): void {
+  const list = message.get(field);
+  if (list.size === 0 && getOption(field, jsonOptions).omitEmpty) {
+    Reflect.deleteProperty(value, field.jsonName);
+    return;
+  }
+  const items = value[field.jsonName];
+  if (field.listKind !== "message" || !Array.isArray(items)) return;
+  let index = 0;
+  for (const item of list) {
+    shape(item as ReflectMessage, items[index]);
+    index += 1;
+  }
+}
+
+function shapeMap(
+  message: ReflectMessage,
+  field: Extract<DescField, { fieldKind: "map" }>,
+  value: JsonObject,
+): void {
+  const map = message.get(field);
+  if (map.size === 0 && getOption(field, jsonOptions).omitEmpty) {
+    Reflect.deleteProperty(value, field.jsonName);
+    return;
+  }
+  const values = value[field.jsonName];
+  if (field.mapKind !== "message" || !isObject(values)) return;
+  for (const [mapKey, item] of map) {
+    shape(item as ReflectMessage, values[String(mapKey)]);
+  }
+}
+
 /** Changes `value`, the JSON of `message` with every implicit field written, to the contracts' form. */
 function shape(message: ReflectMessage, value: JsonValue | undefined): void {
   if (!isObject(value) || message.desc.typeName.startsWith("google.protobuf.")) return;
   for (const field of message.fields) {
-    const options = getOption(field, jsonOptions);
     const key = field.jsonName;
     if (field.fieldKind === "list") {
-      const list = message.get(field);
-      if (list.size === 0 && options.omitEmpty) {
-        Reflect.deleteProperty(value, key);
-      } else if (field.listKind === "message") {
-        const items = value[key];
-        let index = 0;
-        for (const item of list) {
-          if (Array.isArray(items)) shape(item as ReflectMessage, items[index]);
-          index += 1;
-        }
-      }
+      shapeList(message, field, value);
     } else if (field.fieldKind === "map") {
-      const map = message.get(field);
-      if (map.size === 0 && options.omitEmpty) {
-        Reflect.deleteProperty(value, key);
-      } else if (field.mapKind === "message") {
-        const values = value[key];
-        for (const [mapKey, item] of map) {
-          if (isObject(values)) shape(item as ReflectMessage, values[String(mapKey)]);
-        }
-      }
+      shapeMap(message, field, value);
     } else if (field.presence !== FeatureSet_FieldPresence.IMPLICIT && !message.isSet(field)) {
-      if (options.nullable) value[key] = null;
+      if (getOption(field, jsonOptions).nullable) value[key] = null;
       else Reflect.deleteProperty(value, key);
     } else if (field.fieldKind === "message") {
       shape(message.get(field), value[key]);

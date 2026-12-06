@@ -12,6 +12,9 @@ import (
 	"node/internal/runner/git"
 )
 
+const gitQuiet = "--quiet"
+const gitVerify = "--verify"
+
 // BranchExistsError says a new run's branch (or its sandbox) already exists in the main clone:
 // another run used the same key, typically before the server's data was reset. It is refused
 // rather than continuing its work.
@@ -60,15 +63,15 @@ type Worktree struct {
 // AssertSandbox fails unless path is inside a sandbox (`.diwan/worktrees/<project>/<KEY>-<slug>`),
 // and returns it with its links resolved: a link cannot lead an agent into the main clone.
 func (f *Folder) AssertSandbox(path string) (string, error) {
-	real, err := filepath.EvalSymlinks(path)
+	resolvedPath, err := filepath.EvalSymlinks(path)
 	if err != nil {
 		return "", &PathGuardError{Path: path}
 	}
-	inside, err := filepath.Rel(f.Worktrees(), real)
+	inside, err := filepath.Rel(f.Worktrees(), resolvedPath)
 	if err != nil || inside == "." || filepath.IsAbs(inside) || len(strings.Split(inside, string(filepath.Separator))) < 2 || firstPart(inside) == ".." {
 		return "", &PathGuardError{Path: path}
 	}
-	return real, nil
+	return resolvedPath, nil
 }
 
 func firstPart(path string) string {
@@ -190,7 +193,7 @@ func (f *Folder) createWorktree(ctx context.Context, spec WorktreeSpec, path, br
 	if err := f.assertRealPath(path); err != nil {
 		return nil, err
 	}
-	exists, err := main.Exec(ctx, []string{"show-ref", "--verify", "--quiet", "refs/heads/" + branch}, git.Call{})
+	exists, err := main.Exec(ctx, []string{"show-ref", gitVerify, gitQuiet, "refs/heads/" + branch}, git.Call{})
 	if err != nil {
 		return nil, err
 	}
@@ -231,7 +234,7 @@ func (f *Folder) createWorktree(ctx context.Context, spec WorktreeSpec, path, br
 // not be written held nothing but what Git just wrote, so it is removed and the next run does not
 // reuse a half-written one.
 func checkOut(ctx context.Context, main, sandbox *git.HardenedGit, path string) error {
-	_, err := sandbox.Run(ctx, []string{"reset", "--hard", "--quiet", "--no-recurse-submodules"}, git.Call{AllPaths: true, AttributesFrom: "HEAD"})
+	_, err := sandbox.Run(ctx, []string{"reset", "--hard", gitQuiet, "--no-recurse-submodules"}, git.Call{AllPaths: true, AttributesFrom: "HEAD"})
 	if err == nil {
 		return nil
 	}
@@ -278,28 +281,28 @@ func (f *Folder) localFolder(folder string) (string, error) {
 	if !filepath.IsAbs(folder) {
 		return "", &git.WorktreeError{Message: folder + " is not an absolute path"}
 	}
-	real, err := filepath.EvalSymlinks(folder)
+	resolvedPath, err := filepath.EvalSymlinks(folder)
 	if err != nil {
 		return "", &git.WorktreeError{Message: fmt.Sprintf("The folder %s doesn’t exist on this machine", folder)}
 	}
 	// Path semantics, not string prefixes: a folder named "..x" is inside, "../x" is not.
-	inside, err := filepath.Rel(f.Internal(), real)
+	inside, err := filepath.Rel(f.Internal(), resolvedPath)
 	if err == nil && !filepath.IsAbs(inside) && firstPart(inside) != ".." {
 		return "", &git.WorktreeError{Message: folder + " is inside Diwan’s own folder; choose a project folder"}
 	}
 	// That it is a repository's top folder (a real `.git` folder in it) is checked when its
 	// HardenedGit is made: Git itself is never run in the owner's folder before that.
-	return real, nil
+	return resolvedPath, nil
 }
 
 func resolveBase(ctx context.Context, main *git.HardenedGit, baseBranch string) (string, error) {
 	// A run on a local folder starts from whatever the folder has checked out.
 	if baseBranch == "HEAD" {
-		out, err := main.Run(ctx, []string{"rev-parse", "--verify", "HEAD^{commit}"}, git.Call{})
+		out, err := main.Run(ctx, []string{"rev-parse", gitVerify, "HEAD^{commit}"}, git.Call{})
 		return strings.TrimSpace(out), err
 	}
 	for _, ref := range []string{"refs/heads/" + baseBranch, "refs/remotes/origin/" + baseBranch} {
-		result, err := main.Exec(ctx, []string{"show-ref", "--verify", "--quiet", ref}, git.Call{})
+		result, err := main.Exec(ctx, []string{"show-ref", gitVerify, gitQuiet, ref}, git.Call{})
 		if err != nil {
 			return "", err
 		}

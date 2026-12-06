@@ -42,15 +42,19 @@ function extractIso(iso, into) {
     const wim = join(into, "sources", "install.wim");
     return { wim, release: () => rmSync(wim, { force: true }) };
   }
-  const attached = spawnSync("hdiutil", ["attach", "-readonly", "-nobrowse", "-plist", iso], {
-    encoding: "utf8",
-  });
+  const attached = spawnSync(
+    "/usr/bin/hdiutil",
+    ["attach", "-readonly", "-nobrowse", "-plist", iso],
+    {
+      encoding: "utf8",
+    },
+  );
   if (attached.status !== 0) throw new Error(`hdiutil attach failed: ${attached.stderr}`);
   const mount = [...attached.stdout.matchAll(/<string>(\/[^<]+)<\/string>/g)]
     .map((match) => match[1])
     .find((path) => path.startsWith("/Volumes/"));
   if (mount === undefined) throw new Error("hdiutil did not mount the ISO");
-  const release = () => spawnSync("hdiutil", ["detach", mount, "-quiet"]);
+  const release = () => spawnSync("/usr/bin/hdiutil", ["detach", mount, "-quiet"]);
   try {
     run("rsync", ["-a", "--exclude", "sources/install.wim", `${mount}/`, `${into}/`]);
     // The ISO's files are read-only; make the copies writable so the work folder can be removed.

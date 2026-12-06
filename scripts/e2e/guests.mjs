@@ -21,11 +21,11 @@ const posixCopy = {
 
 /** Node.js from nodejs.org, checked against its SHASUMS256, and pnpm, under ~/.e2e-node. */
 function installTools({ node, pnpm }, archive, verify) {
-  return `set -euo pipefail
+  return String.raw`set -euo pipefail
 cd /tmp
 file=node-v${node}-${archive}.tar.xz
 curl -fsSLO "https://nodejs.org/dist/v${node}/$file"
-curl -fsSL "https://nodejs.org/dist/v${node}/SHASUMS256.txt" | grep " $file\\$" | ${verify}
+curl -fsSL "https://nodejs.org/dist/v${node}/SHASUMS256.txt" | grep " $file\$" | ${verify}
 rm -rf ~/.e2e-node && mkdir -p ~/.e2e-node
 tar -xJf "$file" -C ~/.e2e-node --strip-components 1 && rm "$file"
 export PATH="$HOME/.e2e-node/bin:$PATH"
@@ -95,9 +95,9 @@ export XAUTHORITY`;
  * PowerShell (Windows PowerShell 5.1, the one Windows ships): a native command's exit code does
  * not stop a script, so every step goes through `Run`, which does.
  */
-const PS_PRELUDE = `function Run { $command = $args[0]; [object[]]$rest = @($args | Select-Object -Skip 1); & $command @rest; if ($LASTEXITCODE -ne 0) { throw "$command failed ($LASTEXITCODE)" } }
+const PS_PRELUDE = String.raw`function Run { $command = $args[0]; [object[]]$rest = @($args | Select-Object -Skip 1); & $command @rest; if ($LASTEXITCODE -ne 0) { throw "$command failed ($LASTEXITCODE)" } }
 $ProgressPreference = 'SilentlyContinue'
-$env:PATH = "$HOME\\.e2e-go\\bin;$HOME\\.e2e-node;$env:PATH"`;
+$env:PATH = "$HOME\.e2e-go\bin;$HOME\.e2e-node;$env:PATH"`;
 
 function windowsInstallTools({ node, pnpm }, archive) {
   return `${PS_PRELUDE}
@@ -186,8 +186,8 @@ schtasks /delete /tn ${name} /f | Out-Null
 exit [int](Get-Content $done)`;
 }
 
-const windowsRunTests = inDesktopSession(`${PS_PRELUDE}
-Set-Location "$HOME\\workspace"
+const windowsRunTests = inDesktopSession(String.raw`${PS_PRELUDE}
+Set-Location "$HOME\workspace"
 Run pnpm install --frozen-lockfile --prefer-offline
 Run pnpm turbo run build --filter=@diwan/desktop...
 Run pnpm --filter @diwan/desktop run test:e2e`);
@@ -223,8 +223,8 @@ export function recipe(guest, system) {
       prefix: `e2e-windows-${system}-`,
       // cmd.exe with Windows' own tar.exe: a PowerShell pipe would turn the binary stream into text.
       raw: true,
-      unpack: `cmd /c "rmdir /s /q %USERPROFILE%\\workspace 2>nul & mkdir %USERPROFILE%\\workspace && tar -x -f - -C %USERPROFILE%\\workspace"`,
-      packScreenshots: `cmd /c "tar -c -f - -C %USERPROFILE%\\workspace\\apps\\desktop\\e2e screenshots"`,
+      unpack: String.raw`cmd /c "rmdir /s /q %USERPROFILE%\workspace 2>nul & mkdir %USERPROFILE%\workspace && tar -x -f - -C %USERPROFILE%\workspace"`,
+      packScreenshots: String.raw`cmd /c "tar -c -f - -C %USERPROFILE%\workspace\apps\desktop\e2e screenshots"`,
       installTools: (tools) => windowsInstallTools(tools, archive),
       warmCaches: windowsWarmCaches(system === "aarch64" ? "windows-arm64" : "windows-amd64"),
       runTests: windowsRunTests,
