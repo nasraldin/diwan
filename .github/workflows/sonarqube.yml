@@ -168,6 +168,11 @@ jobs:
           go test -coverprofile=../temporal-tool-coverage.out ./_tools/preparetemporal
           go test -timeout 30m -coverpkg=./... -coverprofile=../node-coverage.out ./...
 
+      - name: Collect Go spike coverage
+        run: |
+          go -C spikes/graph-footprint test -timeout 10m -coverpkg=./... -coverprofile=../../graph-footprint-coverage.out ./...
+          go -C spikes/schema-clients test -timeout 10m -coverpkg=./... -coverprofile=../../schema-clients-coverage.out ./...
+
       - name: Set up the desktop test runtime
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -211,7 +216,7 @@ jobs:
             -Dsonar.scanner.responseTimeout=180
             -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
-            -Dsonar.go.coverage.reportPaths=windows-coverage.out,node-coverage.out,temporal-tool-coverage.out
+            -Dsonar.go.coverage.reportPaths=windows-coverage.out,node-coverage.out,temporal-tool-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out
             -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
