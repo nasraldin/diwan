@@ -26,7 +26,7 @@ var (
 	buildErr  error
 )
 
-const runnerCoverageDir = "APP_RUNNER_E2E_COVERDIR"
+const subprocessCoverageDir = "APP_TEST_SUBPROCESS_COVERDIR"
 
 // appnode builds the node's command once and returns its path.
 func appnode(t *testing.T) string {
@@ -38,7 +38,7 @@ func appnode(t *testing.T) string {
 		}
 		builtPath = filepath.Join(builtDir, "appnode")
 		args := []string{"build", "-o", builtPath}
-		if os.Getenv(runnerCoverageDir) != "" {
+		if os.Getenv(subprocessCoverageDir) != "" {
 			args = append(args, "-cover")
 		}
 		cmd := command(context.Background(), "go", append(args, "./cmd/appnode")...)
@@ -63,7 +63,7 @@ func removeBuilt() {
 func runnerCLI(ctx context.Context, t *testing.T, args ...string) *exec.Cmd {
 	t.Helper()
 	cmd := command(ctx, appnode(t), args...)
-	if dir := os.Getenv(runnerCoverageDir); dir != "" {
+	if dir := os.Getenv(subprocessCoverageDir); dir != "" {
 		cmd.Env = append(cmd.Environ(), "GOCOVERDIR="+dir)
 	}
 	return cmd

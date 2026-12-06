@@ -83,12 +83,21 @@ func NewFakeCLI(t testing.TB, script string) *FakeCLI {
 		t.Fatal(err)
 	}
 	folder := realPath(t, t.TempDir())
+	root, err := os.OpenRoot(folder)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = root.Close() }()
 	executable := filepath.Join(folder, "agent")
 	record := filepath.Join(folder, "record.jsonl")
 	// Keep runtime diagnostics and coverage data separate from the fake CLI output.
+	coverDir := os.Getenv("APP_TEST_SUBPROCESS_COVERDIR")
+	if coverDir == "" {
+		coverDir = t.TempDir()
+	}
 	text := fmt.Sprintf("#!/bin/sh\nexport GORACE=atexit_sleep_ms=0\nexport GOCOVERDIR=%s\nexec %s %s %s %s \"$@\"\n",
-		shellQuote(t.TempDir()), shellQuote(program), Sentinel, shellQuote(script), shellQuote(record))
-	if err := os.WriteFile(executable, []byte(text), os.FileMode(0o600)|os.FileMode(0o100)); err != nil {
+		shellQuote(coverDir), shellQuote(program), Sentinel, shellQuote(script), shellQuote(record))
+	if err := root.WriteFile("agent", []byte(text), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	return &FakeCLI{Executable: executable, record: record}

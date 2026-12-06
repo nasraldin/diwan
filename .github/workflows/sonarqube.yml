@@ -237,11 +237,11 @@ jobs:
         run: |
           go run ./_tools/preparetemporal
           go test -coverprofile=../temporal-tool-coverage.out ./_tools/preparetemporal
-          runner_coverage="$(mktemp -d)"
-          trap 'rm -rf "$runner_coverage"' EXIT
-          APP_RUNNER_E2E_COVERDIR="$runner_coverage" go test -count=1 -timeout 30m -coverpkg=./... -coverprofile=../node-coverage.out ./...
-          go tool covdata textfmt -i="$runner_coverage" -o=../runner-cli-coverage.out
-          test -s ../runner-cli-coverage.out
+          subprocess_coverage="$(mktemp -d)"
+          trap 'rm -rf "$subprocess_coverage"' EXIT
+          APP_TEST_SUBPROCESS_COVERDIR="$subprocess_coverage" go test -count=1 -timeout 30m -coverpkg=./... -coverprofile=../node-coverage.out ./...
+          go tool covdata textfmt -i="$subprocess_coverage" -o=../node-subprocess-coverage.out
+          test -s ../node-subprocess-coverage.out
 
       - name: Collect Go spike coverage
         run: |
@@ -303,7 +303,7 @@ jobs:
             -Dsonar.scanner.responseTimeout=180
             -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
-            -Dsonar.go.coverage.reportPaths=windows-coverage.out,node-coverage.out,temporal-tool-coverage.out,runner-cli-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out
+            -Dsonar.go.coverage.reportPaths=windows-coverage.out,node-coverage.out,temporal-tool-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out
             -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov,schema-client-tools.lcov
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
