@@ -9,7 +9,7 @@ import { join, win32 } from "node:path";
 import { Readable } from "node:stream";
 import { finished } from "node:stream/promises";
 
-import { hostExecutable } from "../governance/host-executable.mjs";
+import { hostExecutable } from "./host-executable.mjs";
 
 import { recipe } from "./guests.mjs";
 import { choose, imageKey, parseArgs, snapshotFiles } from "./plan.mjs";

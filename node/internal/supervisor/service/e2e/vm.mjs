@@ -15,7 +15,7 @@
 //
 //   node vm.mjs [macos] [linux] [windows]       E2E_KEEP=1 keeps the machine
 import { spawnSync } from "node:child_process";
-import { hostExecutable } from "../../../../../scripts/governance/host-executable.mjs";
+import { hostExecutable } from "../../../../../scripts/e2e/host-executable.mjs";
 import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { Readable } from "node:stream";

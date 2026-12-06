@@ -1,6 +1,6 @@
 // Package builds change cwd to node/, so relative search entries and checkout executables
 // must never select the pinned Go tool.
-import { findHostExecutable } from "../governance/host-executable.mjs";
+import { findHostExecutable } from "../e2e/host-executable.mjs";
 
 export function goExecutable() {
   const executable = findHostExecutable("go");

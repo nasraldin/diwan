@@ -5,7 +5,7 @@
 // the image lives under ~/.desktop-e2e. DIW-891.
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { hostExecutable } from "../governance/host-executable.mjs";
+import { hostExecutable } from "./host-executable.mjs";
 import {
   copyFileSync,
   createReadStream,

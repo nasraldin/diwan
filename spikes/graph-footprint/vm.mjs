@@ -7,7 +7,7 @@
 //   node vm.mjs                 FOOTPRINT_ARGS="--sizes 100000" node vm.mjs
 //   E2E_KEEP=1 keeps the machine running for inspection.
 import { spawnSync } from "node:child_process";
-import { hostExecutable } from "../../scripts/governance/host-executable.mjs";
+import { hostExecutable } from "../../scripts/e2e/host-executable.mjs";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Readable } from "node:stream";

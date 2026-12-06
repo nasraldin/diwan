@@ -4,7 +4,7 @@
 // SSH to 127.0.0.1 (a forwarded port), with a key and host key made for each image.
 // Plan: DIW-891 in docs/superpowers/plans/2026-11-14-desktop-platforms-and-e2e-vms.md.
 import { spawn, spawnSync } from "node:child_process";
-import { findHostExecutable, hostExecutable } from "../governance/host-executable.mjs";
+import { findHostExecutable, hostExecutable } from "./host-executable.mjs";
 import {
   closeSync,
   copyFileSync,

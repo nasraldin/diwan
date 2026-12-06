@@ -8,7 +8,7 @@
 // DIW-891.
 import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { hostExecutable } from "../governance/host-executable.mjs";
+import { hostExecutable } from "./host-executable.mjs";
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { Readable } from "node:stream";
