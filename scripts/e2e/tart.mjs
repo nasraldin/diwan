@@ -79,7 +79,6 @@ export function tartProvider({ run = runCommand, startVm = spawn, softnet = soft
       const args = ["run", "--no-graphics", ...(isolated ? ["--net-softnet"] : []), name];
       const child = startVm("tart", args, {
         stdio: "ignore",
-        signal,
         env: { ...process.env, PATH: `/usr/local/bin:${process.env.PATH ?? ""}` },
       });
       return { child, isolated };

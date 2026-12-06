@@ -147,8 +147,10 @@ async function inGuest(name) {
       raw: guest.raw,
     });
     if (copied.code !== 0) throw new Error("copying into the VM failed");
-    let failed = false;
-    for (const mode of (process.env.PROBE_MODES ?? "embedded,external").split(",")) {
+    const modes = (process.env.PROBE_MODES ?? "embedded,external").split(",");
+    // Compare one mode at a time: simultaneous servers would affect the memory measurements.
+    return await modes.reduce(async (previous, mode) => {
+      const passed = await previous;
       console.log(`vm: ${name}: probe --mode ${mode}`);
       const { code, stdout } = await provider.exec(vm, guest.probe(mode), {});
       const json = stdout.slice(stdout.indexOf("{"));
@@ -156,9 +158,8 @@ async function inGuest(name) {
       show(
         `vm: ${name}: ${mode} ${code === 0 ? "passed" : "FAILED"} (results/${name}-${mode}.json)\n`,
       );
-      failed ||= code !== 0;
-    }
-    return !failed;
+      return code === 0 && passed;
+    }, Promise.resolve(true));
   } finally {
     if (process.env.E2E_KEEP === "1") {
       console.log(`vm: kept ${vm} running`);
@@ -171,13 +172,13 @@ async function inGuest(name) {
 }
 
 const chosen = process.argv.slice(2).length > 0 ? process.argv.slice(2) : Object.keys(GUESTS);
-let ok = true;
-for (const name of chosen) {
+const ok = await chosen.reduce(async (previous, name) => {
+  const passed = await previous;
   if (!(name in GUESTS)) throw new Error(`unknown guest ${name}`);
-  ok =
-    (await inGuest(name).catch((error) => {
-      console.error(`vm: ${name}: ${error instanceof Error ? error.message : String(error)}`);
-      return false;
-    })) && ok;
-}
+  const succeeded = await inGuest(name).catch((error) => {
+    console.error(`vm: ${name}: ${error instanceof Error ? error.message : String(error)}`);
+    return false;
+  });
+  return succeeded && passed;
+}, Promise.resolve(true));
 process.exitCode = ok ? 0 : 1;
