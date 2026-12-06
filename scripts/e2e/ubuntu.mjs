@@ -210,7 +210,12 @@ export async function ensureUbuntu(provider) {
   const { system } = provider.acceleration;
   const name = ubuntuImage(system);
   if ((await provider.list()).includes(name)) return name;
-  const image = await cloudImage(system);
+  await prepareUbuntuImage(provider, name, await cloudImage(system));
+  return name;
+}
+
+/** Builds and verifies the desktop from a cloud image whose archive has already been checked. */
+export async function prepareUbuntuImage(provider, name, image) {
   const dir = join(STATE, "images", name);
   const building = `${dir}.building`;
   rmSync(building, { recursive: true, force: true });
@@ -296,5 +301,4 @@ exit 1`,
     throw error;
   }
   writeFileSync(join(dir, "ready"), "");
-  return name;
 }
