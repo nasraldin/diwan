@@ -98,13 +98,13 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - name: Test graph rebuild and start on demand
+      - name: Test graph rebuild, start on demand and memory limits
         run: |
           graph="$(mktemp -d)"
           trap 'rm -rf "$graph"' EXIT
           mkdir "$graph/coverage"
           go -C spikes/graph-footprint build -cover -o "$graph/footprint" ./cmd/footprint
-          GOCOVERDIR="$graph/coverage" "$graph/footprint" --work "$graph/work" --sizes 10000 --profiles xs=512m/256m/256m --limits=false > "$graph/report.json"
+          GOCOVERDIR="$graph/coverage" "$graph/footprint" --work "$graph/work" --cache "$graph/cache" --sizes 10000 --profiles xs=512m/256m/256m --limits=false > "$graph/report.json"
           node --input-type=module - "$graph/report.json" <<'JS'
           import assert from "node:assert/strict";
           import { readFileSync } from "node:fs";
@@ -118,6 +118,23 @@ jobs:
           assert.equal(rebuild.events, 10000);
           assert.ok(rebuild.nodes > 0 && rebuild.relationships > 0);
           assert.ok(rebuild.onDemandFirstQueryMs.length > 0);
+          JS
+          GOCOVERDIR="$graph/coverage" "$graph/footprint" --work "$graph/limits" --cache "$graph/cache" --limits-only --sizes 1000000 > "$graph/limits.json"
+          node --input-type=module - "$graph/limits.json" <<'JS'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+          const { limits } = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          assert.equal(limits.length, 4);
+          for (const query of limits.slice(0, 2)) {
+            assert.equal(query.outcome, "refused");
+            assert.equal(query.serverAliveAfter, true);
+          }
+          for (const systemLimit of limits.slice(2)) {
+            assert.ok(systemLimit.case.includes("systemd MemoryMax"));
+            if (systemLimit.outcome !== "did not start under the limit") {
+              assert.equal(systemLimit.rebuildResumedToCompletion, true);
+            }
+          }
           JS
           go tool covdata textfmt -i="$graph/coverage" -o=graph-spike-integration.out
           test -s graph-spike-integration.out
@@ -169,13 +186,17 @@ jobs:
           test -s node-service-integration.out
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - name: Test the desktop shell and collect renderer coverage
+      - name: Test desktop first run and shell with renderer coverage
         run: |
           pnpm install --frozen-lockfile --prefer-offline
           pnpm turbo run build --filter=@diwan/desktop...
-          pnpm --filter @diwan/desktop run test:e2e --coverage e2e/shell.e2e.test.ts
+          pnpm --filter @diwan/desktop run test:e2e --coverage e2e/first-run.e2e.test.ts e2e/shell.e2e.test.ts
           test -s apps/desktop/coverage/e2e/lcov.info
-          grep -q '^SF:src/renderer/' apps/desktop/coverage/e2e/lcov.info
+          awk -F, '
+            /^SF:/ { renderer = /^SF:src\\/renderer\\// }
+            /^DA:/ && renderer && $2 > 0 { covered = 1 }
+            END { exit !covered }
+          ' apps/desktop/coverage/e2e/lcov.info
           sed 's|^SF:|SF:apps/desktop/|' apps/desktop/coverage/e2e/lcov.info > desktop-e2e.lcov
       - name: Upload Linux integration coverage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
