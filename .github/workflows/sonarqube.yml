@@ -100,7 +100,9 @@ jobs:
           package-manager-cache: false
       - name: Test graph rebuild, start on demand and memory limits
         run: |
-          graph="$(mktemp -d)"
+          # The runner mounts /tmp as tmpfs. Keep the databases and event log on disk so
+          # they cannot exhaust the memory that the Neo4j subprocesses need.
+          graph="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-graph.XXXXXX")"
           trap 'rm -rf "$graph"' EXIT
           mkdir "$graph/coverage"
           go -C spikes/graph-footprint build -cover -o "$graph/footprint" ./cmd/footprint
@@ -124,7 +126,7 @@ jobs:
           import assert from "node:assert/strict";
           import { readFileSync } from "node:fs";
           const { limits } = JSON.parse(readFileSync(process.argv[2], "utf8"));
-          assert.equal(limits.length, 4);
+          assert.equal(limits.length, 4, JSON.stringify(limits));
           for (const query of limits.slice(0, 2)) {
             assert.equal(query.outcome, "refused");
             assert.equal(query.serverAliveAfter, true);
@@ -140,7 +142,7 @@ jobs:
           test -s graph-spike-integration.out
       - name: Test Temporal crash recovery and shutdown
         run: |
-          temporal="$(mktemp -d)"
+          temporal="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-temporal.XXXXXX")"
           trap 'rm -rf "$temporal"' EXIT
           mkdir "$temporal/bin" "$temporal/coverage"
           go -C spikes/node-temporal build -cover -o "$temporal/bin/" ./cmd/...
@@ -190,13 +192,14 @@ jobs:
         run: |
           pnpm install --frozen-lockfile --prefer-offline
           pnpm turbo run build --filter=@diwan/desktop...
-          GOCOVERDIR="$(mktemp -d)"
-          export GOCOVERDIR
+          desktop="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-desktop.XXXXXX")"
+          export GOCOVERDIR="$desktop/counters"
+          mkdir "$GOCOVERDIR"
           # These tests install units under unique names. Only this disposable user manager
           # passes the same output directory to their appnode service processes.
-          trap 'systemctl --user unset-environment GOCOVERDIR; rm -rf "$GOCOVERDIR"' EXIT
+          trap 'systemctl --user unset-environment GOCOVERDIR; rm -rf "$desktop"' EXIT
           systemctl --user set-environment "GOCOVERDIR=$GOCOVERDIR"
-          pnpm --filter @diwan/desktop run test:e2e --coverage e2e/first-run.e2e.test.ts e2e/shell.e2e.test.ts
+          TMPDIR="$desktop" pnpm --filter @diwan/desktop run test:e2e --coverage e2e/first-run.e2e.test.ts e2e/shell.e2e.test.ts
           test -s apps/desktop/coverage/e2e/lcov.info
           awk -F, '
             /^SF:/ { renderer = /^SF:src\\/renderer\\// }
