@@ -11,3 +11,5 @@ Refreshed 96 English and Arabic onboarding screenshots and the three first-run g
 The macOS guest did not boot within 180 seconds. The full macOS host desktop run passed 30 cases, timed out in two first-run cases, and skipped one platform-specific case. After correcting the Arabic selector, each of the two cases passed on a focused run. In the latest paired rerun, English passed and Arabic timed out waiting for the local node at owner setup. The hosted desktop suites subsequently passed on macOS, Linux and Windows. Review is pending. The local Docker daemon was unavailable. Release signing and Store submission use the maintainer's registered identities.
 
 The hosted SonarQube job stopped during Go coverage collection. The crash-loop test now waits for each distinct process start before reporting its exit. It passed 100 consecutive runs with race detection and repository-wide coverage instrumentation.
+
+Scorecard saves its local pull request scan as a workflow artifact. Main-branch and scheduled scans continue uploading all repository checks to code scanning.
