@@ -24,4 +24,10 @@ describe("@diwan/i18n smoke", () => {
   it("is a private ES module package named after its folder", () => {
     expect(manifest).toMatchObject({ name: "@diwan/i18n", private: true, type: "module" });
   });
+
+  it("uses the same Arabic brand in both parts of the Keychain recovery message", async () => {
+    const i18n = await createI18n("ar");
+    const message = i18n.t("controlPlane.error.secret_key_unreadable", { brand: "مثال" });
+    expect(message.split("مثال")).toHaveLength(3);
+  });
 });
