@@ -801,3 +801,42 @@ func eventHasCode(events []eventView, code string) bool {
 }
 
 func floatPtr(v float64) *float64 { return &v }
+
+func TestDiscardWaitsUntilTheAgentStops(t *testing.T) {
+	invoked, stopped := make(chan struct{}), make(chan struct{})
+	m, _, _ := setup(t, &fakeAdapter{
+		startFn: func(ctx context.Context, _ adapters.RunSpec, _ adapters.RunContext) adapters.Stream {
+			return func(yield func(adapters.Event, error) bool) {
+				close(invoked)
+				defer close(stopped)
+				<-ctx.Done()
+				yield(adapters.Finished{Outcome: "cancelled"}, nil)
+			}
+		},
+	})
+	request := spec()
+	mustStart(t, m, request)
+	select {
+	case <-invoked:
+	case <-time.After(20 * time.Second):
+		t.Fatal("agent never started")
+	}
+	done := make(chan error, 1)
+	go func() { done <- m.Discard(t.Context(), request.RunID) }()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(20 * time.Second):
+		t.Fatal("Discard did not stop the agent")
+	}
+	select {
+	case <-stopped:
+	default:
+		t.Fatal("Discard returned before the agent stopped")
+	}
+	if err := m.Discard(t.Context(), request.RunID); err != nil {
+		t.Fatalf("discarding an ended run again: %v", err)
+	}
+}
