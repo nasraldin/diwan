@@ -145,6 +145,7 @@ jobs:
           temporal="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-temporal.XXXXXX")"
           trap 'rm -rf "$temporal"' EXIT
           mkdir "$temporal/bin" "$temporal/coverage"
+          go -C node run ./_tools/preparetemporal
           go -C spikes/node-temporal build -cover -o "$temporal/bin/" ./cmd/...
           for mode in embedded external; do
             if ! GOCOVERDIR="$temporal/coverage" "$temporal/bin/probe" \
@@ -176,10 +177,9 @@ jobs:
           test -s schema-spike-integration.out
       - name: Test the installed node lifecycle
         run: |
-          native="$(mktemp -d)"
+          native="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-node.XXXXXX")"
           trap 'rm -rf "$native"' EXIT
           mkdir "$native/builds" "$native/counters"
-          go -C node run ./_tools/preparetemporal
           go -C node build -cover -ldflags='-X main.version=1.0.0' -o "$native/builds/appnode-1.0.0" ./cmd/appnode
           go -C node build -cover -ldflags='-X main.version=2.0.0' -o "$native/builds/appnode-2.0.0" ./cmd/appnode
           go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/appnode-3.0.0" ./internal/supervisor/service/testdata/brokennode

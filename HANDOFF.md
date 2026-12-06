@@ -9,7 +9,7 @@
 - Native Linux/arm64 Go coverage passed in the disposable Go 1.27.4 Debian Trixie container, and the real systemd install, restart, upgrade, rollback and purge passed in a fresh Ubuntu VM.
 - Both desktop suites passed all 30 tests in a fresh Ubuntu VM. The report remapped Chromium coverage to 33 renderer source files. Private analysis of `c1b51b0f` recorded 79.7% coverage and zero issues against November 12. The PR baseline passed at 81.1% with zero issues.
 - The second desktop run also passed all 30 tests and added Electron main-process coverage and coverage of the installed Go service. At `6f3b3228`, both private gates passed with zero issues, at 80.1% against November 12 and 80.6% against the PR merge base.
-- Opened [draft PR #143](https://github.com/nasraldin/diwan/pull/143). Its first run passed native Windows coverage. The Linux graph limits run stopped during setup on the small ARM64 runner where `/tmp` is memory-backed. The coverage workflow now uses disk-backed runner scratch space for large test fixtures.
+- Opened [draft PR #143](https://github.com/nasraldin/diwan/pull/143). Native Windows coverage passed. Moving the graph fixtures off memory-backed `/tmp` let the graph step pass on the ARM64 runner. The next step needed the checkout's patched Temporal module, so the workflow now prepares it before building the crash-recovery probe.
 
 ## Next
 
