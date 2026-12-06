@@ -5,6 +5,7 @@ set -euo pipefail
 
 builds="$(realpath "$1")"
 coverage="$(realpath "$2")"
+bundle="$(realpath "$3")"
 test -x "$builds/appnode-1.0.0"
 test -x "$builds/appnode-2.0.0"
 test -x "$builds/appnode-3.0.0"
@@ -43,7 +44,7 @@ print(health["nodeId"])
 PYCODE
 }
 
-"$initial" install > "$work/health.json"
+"$initial" install --bundle "$bundle" > "$work/health.json"
 id="$(check_node "$work/health.json" 1.0.0)"
 "$installed" stop
 "$installed" start > "$work/health.json"

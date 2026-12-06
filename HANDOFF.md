@@ -10,7 +10,7 @@
 - Both desktop suites passed all 30 tests in a fresh Ubuntu VM. The report remapped Chromium coverage to 33 renderer source files. Private analysis of `c1b51b0f` recorded 79.7% coverage and zero issues against November 12. The PR baseline passed at 81.1% with zero issues.
 - The second desktop run also passed all 30 tests and added Electron main-process coverage and coverage of the installed Go service. At `6f3b3228`, both private gates passed with zero issues, at 80.1% against November 12 and 80.6% against the PR merge base.
 - Opened [draft PR #143](https://github.com/nasraldin/diwan/pull/143). Native Windows coverage passed. Moving the graph fixtures off memory-backed `/tmp` let the graph step pass on the ARM64 runner. The next step needed the checkout's patched Temporal module, so the workflow now prepares it before building the crash-recovery probe.
-- In a clean 5 GiB clone of the CI runner, the kernel killed a Temporal linker during the parallel build. Coverage builds link the Temporal binaries serially and omit unused debug data to fit that runner.
+- In a clean 5 GiB clone of the CI runner, a Temporal linker was killed during the parallel build. Serial linking without debug data compiled successfully and reached the integration probe. The probe then hit HTTP 429 downloading PostgreSQL, so the job fetches the pinned archive once from Maven Central and reuses it for the Temporal, service and desktop fixtures.
 
 ## Next
 
