@@ -9,6 +9,18 @@ function outsideCheckout(file) {
   return isAbsolute(fromCheckout) || fromCheckout.startsWith(".." + sep);
 }
 
+function executableFile(candidate) {
+  try {
+    const file = realpathSync(candidate);
+    if (!outsideCheckout(file)) return null;
+    accessSync(file, constants.X_OK);
+    if (statSync(file).isFile()) return file;
+  } catch (error) {
+    if (!["ENOENT", "ENOTDIR", "EACCES", "EPERM"].includes(error.code)) throw error;
+  }
+  return null;
+}
+
 // Checkout files and relative PATH entries must never choose a host subprocess.
 export function findHostExecutable(command, searchPath = process.env.PATH ?? "") {
   if (command === "" || basename(command) !== command) throw new Error("expected a command name");
@@ -17,14 +29,8 @@ export function findHostExecutable(command, searchPath = process.env.PATH ?? "")
     if (!isAbsolute(directory)) continue;
     const candidate = join(directory, filename);
     if (!outsideCheckout(candidate)) continue;
-    try {
-      const file = realpathSync(candidate);
-      if (!outsideCheckout(file)) continue;
-      accessSync(file, constants.X_OK);
-      if (statSync(file).isFile()) return file;
-    } catch (error) {
-      if (!["ENOENT", "ENOTDIR", "EACCES", "EPERM"].includes(error.code)) throw error;
-    }
+    const file = executableFile(candidate);
+    if (file !== null) return file;
   }
   return null;
 }

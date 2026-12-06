@@ -37,6 +37,10 @@ export function autounattend({
   productKey = GENERIC_PRO_KEY,
   arch = "arm64",
 }) {
+  const bypassNetwork = peCommand(
+    1,
+    String.raw`reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE /v BypassNRO /t REG_DWORD /d 1 /f`,
+  );
   const component = componentFor(arch);
   const driverArch = arch === "arm64" ? "ARM64" : "amd64";
   // Windows Setup looks for drivers on every drive; the virtio-win ISO's letter is not fixed.
@@ -99,10 +103,7 @@ ${component(
 )}
 </settings>
 <settings pass="specialize">
-${component(
-  "Microsoft-Windows-Deployment",
-  `<RunSynchronous>${peCommand(1, String.raw`reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE /v BypassNRO /t REG_DWORD /d 1 /f`)}</RunSynchronous>`,
-)}
+${component("Microsoft-Windows-Deployment", `<RunSynchronous>${bypassNetwork}</RunSynchronous>`)}
 ${component("Microsoft-Windows-Shell-Setup", "<ComputerName>e2e-guest</ComputerName><TimeZone>UTC</TimeZone>")}
 </settings>
 <settings pass="oobeSystem">

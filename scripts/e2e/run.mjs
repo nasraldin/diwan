@@ -9,6 +9,8 @@ import { join, win32 } from "node:path";
 import { Readable } from "node:stream";
 import { finished } from "node:stream/promises";
 
+import { hostExecutable } from "../governance/host-executable.mjs";
+
 import { recipe } from "./guests.mjs";
 import { choose, imageKey, parseArgs, snapshotFiles } from "./plan.mjs";
 import { qemuProvider } from "./qemu.mjs";
@@ -32,7 +34,10 @@ export function systemTar(platform, systemRoot) {
 const tarPath = systemTar(process.platform, process.env.SystemRoot);
 
 function git(root, args) {
-  const result = spawnSync("git", ["-C", root, ...args], { encoding: "utf8", maxBuffer: 64 << 20 });
+  const result = spawnSync(hostExecutable("git"), ["-C", root, ...args], {
+    encoding: "utf8",
+    maxBuffer: 64 << 20,
+  });
   if (result.status !== 0) throw new Error(`git ${args[0]} failed: ${result.stderr.trim()}`);
   return result.stdout;
 }
@@ -136,9 +141,11 @@ export async function preparedImage(provider, guest, base, root, tools) {
   } finally {
     await stop();
   }
-  for (const old of names.filter((name) => name.startsWith(guest.prefix) && name !== image)) {
-    await provider.delete(old);
-  }
+  const stale = names.filter((name) => name.startsWith(guest.prefix) && name !== image);
+  await stale.reduce(
+    (previous, name) => previous.then(() => provider.delete(name)),
+    Promise.resolve(),
+  );
   return image;
 }
 

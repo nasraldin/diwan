@@ -317,7 +317,8 @@ export function qemuProvider({
         return { child, isolated: false };
       });
     },
-    async waitReady(name, timeoutMs = 300_000, signal) {
+    async waitReady(name, timeoutMs, signal) {
+      const budget = timeoutMs ?? 300_000;
       const ready = await poll(
         async () => {
           // "exit 0" works in both Bash and the default Windows OpenSSH shell.
@@ -328,10 +329,10 @@ export function qemuProvider({
           });
           return code === 0;
         },
-        { deadline: Date.now() + timeoutMs, intervalMs: 3_000, signal },
+        { deadline: Date.now() + budget, intervalMs: 3_000, signal },
       );
       if (ready) return;
-      throw new Error(`${name} did not answer on SSH in ${String(timeoutMs / 1000)} s`);
+      throw new Error(`${name} did not answer on SSH in ${String(budget / 1000)} s`);
     },
     /**
      * Runs a script in the guest: Bash (login shell) on Linux, PowerShell on Windows (encoded, so

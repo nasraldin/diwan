@@ -22,7 +22,7 @@ export function secretsOutsideRelease(files) {
   const problems = [];
   const wholesale = [
     [/toJSON\s*\(\s*secrets\s*\)/i, "all secrets (toJSON(secrets))"],
-    [/^\s*secrets\s*:\s*inherit\b/im, "every secret (secrets: inherit)"],
+    [/^[^\S\r\n]*secrets\s*:\s*inherit\b/im, "every secret (secrets: inherit)"],
   ];
   for (const { path, text } of files) {
     if (path === RELEASE_WORKFLOW) continue;

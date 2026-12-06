@@ -20,11 +20,7 @@ import { minimumMacOS } from "./dist/packaging/macho.js";
 import { releaseEnv } from "./dist/packaging/release-env.js";
 
 /** The OS this run packages for, from electron-builder's own flag (`--mac` when none is given). */
-const TARGET = process.argv.includes("--linux")
-  ? "linux"
-  : process.argv.includes("--win")
-    ? "win"
-    : "mac";
+const TARGET = ["linux", "win"].find((target) => process.argv.includes("--" + target)) ?? "mac";
 const GOOS = { mac: "darwin", linux: "linux", win: "windows" }[TARGET];
 // macOS is arm64 only (Intel Macs are a separate decision); Linux and Windows ship both CPUs.
 const supportedArchs = TARGET === "mac" ? ["arm64"] : ["x64", "arm64"];

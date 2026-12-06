@@ -320,14 +320,19 @@ async function inGuest(name) {
       JSON.stringify({ guest: name, pass: ok, steps }, null, 2) + "\n",
     );
     writeFileSync(join(results, `${name}.txt`), log.join("\n\n") + "\n");
-    if (process.env.E2E_KEEP === "1") console.log(`vm: kept ${vm}`);
-    else {
-      await provider.stop(vm);
-      child.kill("SIGTERM");
-      await provider.delete(vm);
-    }
+    await finishGuest(provider, vm, child);
   }
   return ok;
+}
+
+async function finishGuest(provider, vm, child) {
+  if (process.env.E2E_KEEP === "1") {
+    console.log("vm: kept " + vm);
+    return;
+  }
+  await provider.stop(vm);
+  child.kill("SIGTERM");
+  await provider.delete(vm);
 }
 
 const chosen = process.argv.slice(2).length > 0 ? process.argv.slice(2) : Object.keys(GUESTS);

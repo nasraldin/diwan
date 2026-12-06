@@ -21,7 +21,8 @@ export function parseArgs(argv) {
     if (arg === "--keep") options.keep = true;
     else if (arg === "--host") options.host = true;
     else if (arg === "--os" || arg.startsWith("--os=")) {
-      const value = arg === "--os" ? argv[(i += 1)] : arg.slice("--os=".length);
+      if (arg === "--os") i += 1;
+      const value = arg === "--os" ? argv[i] : arg.slice("--os=".length);
       if (!GUESTS.includes(value)) return { error: `unknown --os ${String(value)}\n\n${USAGE}` };
       options.os = value;
     } else if (arg === "--help" || arg === "-h") return { error: USAGE };

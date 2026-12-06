@@ -3,6 +3,8 @@
 import { spawn } from "node:child_process";
 import { statSync } from "node:fs";
 
+import { poll } from "./poll.mjs";
+
 /** The root-owned setuid Softnet the CI runner uses (.github/runners/macos/README.md). */
 export const SOFTNET = "/usr/local/bin/softnet";
 
@@ -85,13 +87,15 @@ export function tartProvider({ run = runCommand, startVm = spawn, softnet = soft
     },
     /** Waits until the guest agent answers, up to `timeoutMs`. */
     async waitReady(name, timeoutMs = 180_000) {
-      const deadline = Date.now() + timeoutMs;
-      while (Date.now() < deadline) {
-        // Quiet: "not running yet" is the expected answer while it boots.
-        const { code } = await tart(["exec", name, "true"], { timeoutMs: 10_000, quiet: true });
-        if (code === 0) return;
-        await new Promise((resolve) => setTimeout(resolve, 3_000));
-      }
+      const ready = await poll(
+        async () => {
+          // Quiet: "not running yet" is the expected answer while it boots.
+          const { code } = await tart(["exec", name, "true"], { timeoutMs: 10_000, quiet: true });
+          return code === 0;
+        },
+        { deadline: Date.now() + timeoutMs, intervalMs: 3_000 },
+      );
+      if (ready) return;
       throw new Error(`${name} did not boot in ${String(timeoutMs / 1000)} s`);
     },
     /** Runs a Bash script in the guest (login shell), stdin from `input` when given. */
