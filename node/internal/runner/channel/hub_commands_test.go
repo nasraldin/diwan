@@ -83,6 +83,52 @@ func TestRequestsForAnUnownedRunOrOfflineRunnerAreRefused(t *testing.T) {
 	}
 }
 
+func TestUnansweredRunnerCommandTimesOut(t *testing.T) {
+	env := newTestEnv(t, func(opts *HubOptions) { opts.CommandTimeout = 100 * time.Millisecond })
+	runner, _, client := onlineTestRunner(t, env)
+	result := make(chan error, 1)
+	go func() { result <- env.hub.RequestScan(t.Context(), runner) }()
+	command := receivedCommand(t, client, "scan.request")
+
+	var timeout *RunnerCommandTimeoutError
+	if err := <-result; !errors.As(err, &timeout) || timeout.CommandID != command["commandId"] {
+		t.Fatalf("unanswered command returned %v", err)
+	}
+}
+
+func TestDisconnectReleasesPendingRunnerCommand(t *testing.T) {
+	env := newTestEnv(t, func(opts *HubOptions) { opts.CommandTimeout = 20 * time.Second })
+	runner, _, client := onlineTestRunner(t, env)
+	result := make(chan error, 1)
+	go func() { result <- env.hub.RequestScan(t.Context(), runner) }()
+	receivedCommand(t, client, "scan.request")
+	client.Close()
+
+	var unavailable *RunnerUnavailableError
+	if err := <-result; !errors.As(err, &unavailable) || unavailable.RunnerID != runner {
+		t.Fatalf("disconnected runner returned %v", err)
+	}
+}
+
+func TestHeartbeatRequestsStopForAStaleRun(t *testing.T) {
+	stale := uuid.NewString()
+	env := newTestEnv(t, func(opts *HubOptions) {
+		opts.OnRunnerHeartbeat = func(_ context.Context, _ string, active []string) ([]string, error) {
+			if len(active) == 1 && active[0] == stale {
+				return []string{stale}, nil
+			}
+			return nil, nil
+		}
+	})
+	_, _, client := onlineTestRunner(t, env)
+	client.Send(map[string]any{"kind": "heartbeat", "activeRuns": []string{stale}})
+	stop := receivedCommand(t, client, "run.stop")
+	if stop["runId"] != stale {
+		t.Fatalf("stop targeted run %v, want %s", stop["runId"], stale)
+	}
+	client.Send(map[string]any{"kind": "command.result", "commandId": stop["commandId"], "error": nil})
+}
+
 func receivedCommand(t *testing.T, client *mockClient, kind string) map[string]any {
 	t.Helper()
 	var msg map[string]any
