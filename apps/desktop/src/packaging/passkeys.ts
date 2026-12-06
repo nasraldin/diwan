@@ -1,8 +1,9 @@
 /**
  * Passkeys in a build the owner signs (ADR-0014 RP ID, docs/14 §3). WebAuthn in Electron needs,
  * besides the page origin under the RP ID (src/main/relying-party.ts):
- * - **Touch ID** (Secure Enclave, device-bound): the `keychain-access-groups` entitlement with
- *   `<TEAM_ID>.<bundle id>.webauthn`, passed to `app.configureWebAuthn({ touchID })`;
+ * - **Touch ID** (Secure Enclave, device-bound): the `keychain-access-groups` entitlement
+ *   uses the established group even when the bundle ID changes, so Touch ID still finds
+ *   existing credentials. The same group is passed to `app.configureWebAuthn({ touchID })`.
  * - **platform passkeys** (iCloud Keychain, synced; optional): Associated Domains
  *   `webcredentials:<rpId>`, an `apple-app-site-association` on the RP ID's domain listing
  *   `<TEAM_ID>.<bundle id>`, and `platformPasskeys: true`.
@@ -12,6 +13,8 @@
  * variables below together, or none (a build without passkeys, password and recovery codes
  * only). Used by electron-builder.config.mjs; not part of the app.
  */
+
+import { brand } from "@diwan/contracts/brand";
 
 export interface PasskeyBuild {
   rpId: string;
@@ -42,7 +45,6 @@ const RP_ID =
  */
 export function passkeyBuild(
   env: Readonly<Record<string, string | undefined>>,
-  appId: string,
 ): PasskeyBuild | null {
   const rpId = env["APP_RP_ID"] ?? "";
   const teamId = env["APP_TEAM_ID"] ?? "";
@@ -73,9 +75,9 @@ export function passkeyBuild(
   return {
     rpId,
     teamId,
-    appId,
+    appId: brand.appId,
     provisioningProfile,
-    keychainAccessGroup: `${teamId}.${appId}.webauthn`,
+    keychainAccessGroup: `${teamId}.${brand.touchIdKeychainGroupSuffix}`,
     platformPasskeys: env["APP_PLATFORM_PASSKEYS"] === "1",
     developerMode: env["APP_ASSOCIATED_DOMAINS_DEVELOPER"] === "1",
   };
@@ -111,7 +113,7 @@ export function appEntitlementsPlist(build: PasskeyBuild): string {
   ].join("\n");
 }
 
-/** What the app reads at start (`diwan` in its package.json; src/main/relying-party.ts). */
+/** What the app reads at start (`passkeys` in its package.json; src/main/relying-party.ts). */
 export function packagedPasskeys(build: PasskeyBuild | null): {
   rpId: string | null;
   keychainAccessGroup: string | null;

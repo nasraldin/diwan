@@ -9,7 +9,6 @@ import {
   passkeyBuild,
 } from "./passkeys.js";
 
-const APP_ID = "com.nasraldin.diwan";
 const SIGNED = {
   CSC_NAME: "Developer ID Application: Owner (ABCDE12345)",
   APP_RP_ID: "diwan.example.com",
@@ -19,7 +18,7 @@ const SIGNED = {
 
 describe("passkeyBuild", () => {
   it("is off unless asked for: an ad-hoc build has password and recovery codes only", () => {
-    expect(passkeyBuild({}, APP_ID)).toBeNull();
+    expect(passkeyBuild({})).toBeNull();
     expect(packagedPasskeys(null)).toEqual({
       rpId: null,
       keychainAccessGroup: null,
@@ -27,12 +26,12 @@ describe("passkeyBuild", () => {
     });
   });
 
-  it("derives the keychain access group Touch ID credentials live in", () => {
-    const build = passkeyBuild(SIGNED, APP_ID);
-    expect(build?.keychainAccessGroup).toBe("ABCDE12345.com.nasraldin.diwan.webauthn");
+  it("keeps the existing Touch ID keychain group when the bundle ID changes", () => {
+    const build = passkeyBuild(SIGNED);
+    expect(build?.keychainAccessGroup).toBe("ABCDE12345.io.github.nasraldin.diwan.webauthn");
     expect(packagedPasskeys(build)).toEqual({
       rpId: "diwan.example.com",
-      keychainAccessGroup: "ABCDE12345.com.nasraldin.diwan.webauthn",
+      keychainAccessGroup: "ABCDE12345.io.github.nasraldin.diwan.webauthn",
       platformPasskeys: false,
     });
   });
@@ -47,26 +46,27 @@ describe("passkeyBuild", () => {
       { ...SIGNED, APP_PROVISIONING_PROFILE: "/secure/profile.mobileprovision" },
     ],
   ])("refuses %s", (_name, env) => {
-    expect(() => passkeyBuild(env, APP_ID)).toThrow(PasskeyBuildError);
+    expect(() => passkeyBuild(env)).toThrow(PasskeyBuildError);
   });
 });
 
 describe("appEntitlementsPlist", () => {
   it("keeps JIT and adds the identifiers and the keychain group Touch ID needs", () => {
-    const build = passkeyBuild(SIGNED, APP_ID);
+    const build = passkeyBuild(SIGNED);
     if (build === null) throw new Error("no build");
     const plist = appEntitlementsPlist(build);
     expect(plist).toContain("<key>com.apple.security.cs.allow-jit</key>");
     expect(plist).toContain("<string>ABCDE12345.com.nasraldin.diwan</string>");
-    expect(plist).toContain("<string>ABCDE12345.com.nasraldin.diwan.webauthn</string>");
+    expect(plist).toContain("<string>ABCDE12345.io.github.nasraldin.diwan.webauthn</string>");
     expect(plist).not.toContain("associated-domains");
   });
 
   it("adds Associated Domains for platform passkeys, in developer mode when asked", () => {
-    const build = passkeyBuild(
-      { ...SIGNED, APP_PLATFORM_PASSKEYS: "1", APP_ASSOCIATED_DOMAINS_DEVELOPER: "1" },
-      APP_ID,
-    );
+    const build = passkeyBuild({
+      ...SIGNED,
+      APP_PLATFORM_PASSKEYS: "1",
+      APP_ASSOCIATED_DOMAINS_DEVELOPER: "1",
+    });
     if (build === null) throw new Error("no build");
     expect(appEntitlementsPlist(build)).toContain(
       "<string>webcredentials:diwan.example.com?mode=developer</string>",

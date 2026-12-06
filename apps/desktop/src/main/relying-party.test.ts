@@ -17,12 +17,12 @@ describe("relyingParty", () => {
   it("uses the packaged domain and entitlements, the environment winning in development", () => {
     const packaged = {
       rpId: "owner.example",
-      keychainAccessGroup: "ABCDE12345.com.nasraldin.diwan.webauthn",
+      keychainAccessGroup: "ABCDE12345.io.github.nasraldin.diwan.webauthn",
       platformPasskeys: true,
     };
     expect(relyingParty({}, packaged)).toMatchObject({
       rpId: "owner.example",
-      keychainAccessGroup: "ABCDE12345.com.nasraldin.diwan.webauthn",
+      keychainAccessGroup: "ABCDE12345.io.github.nasraldin.diwan.webauthn",
       platformPasskeys: true,
     });
     expect(relyingParty({ APP_RP_ID: "dev.example" }, packaged).rpId).toBe("dev.example");

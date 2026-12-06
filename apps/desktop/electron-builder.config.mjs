@@ -93,7 +93,7 @@ async function macOptions() {
     );
   }
   const identity = process.env["CSC_NAME"] ?? "-";
-  const passkeys = passkeyBuild({ ...process.env, ...RELEASE.passkeys }, APP_ID);
+  const passkeys = passkeyBuild({ ...process.env, ...RELEASE.passkeys });
   let appEntitlements;
   if (passkeys !== null) {
     appEntitlements = join(mkdtempSync(join(tmpdir(), "app-entitlements-")), "app.plist");
@@ -193,6 +193,8 @@ export default {
         },
       }),
   nsis: {
+    // Keep the upgrade and uninstall registration derived from the previous desktop app ID.
+    guid: "c1596e45-f79e-58f1-b753-0fac2ee1e7ad",
     buildUniversalInstaller: false,
     oneClick: false,
     perMachine: true,
