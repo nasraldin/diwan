@@ -52,7 +52,7 @@ flowchart LR
 
 The owner-status check follows the current choice. On this Mac it uses the local node socket. After switching to a server it uses that server’s URL, even if the local node is still running.
 
-The desktop's own folder is `~/Library/Application Support/Diwan` on a Mac and `$XDG_CONFIG_HOME/Diwan` (by default `~/.config/Diwan`) on Linux (`DIWAN_DATA_DIR` overrides it; runs from source use `Diwan Dev`). It holds preferences and the owner's session (`session.bin`, encrypted with Electron `safeStorage`). The node keeps its program, data and `node.log` in the install paths from DIW-970 (on a Mac, `~/Library/Application Support/appnode`). A test that sets `DIWAN_DATA_DIR` installs the node under `<data>/node` instead. The node's API secret is in the operating system's keychain, not in the desktop folder. With no keychain the node does not start; it does not write a plain-text key.
+The desktop's own folder is `~/Library/Application Support/Diwan` on a Mac and `$XDG_CONFIG_HOME/Diwan` (by default `~/.config/Diwan`) on Linux (`APP_DATA_DIR` overrides it; runs from source use `Diwan Dev`). It holds preferences and the owner's session (`session.bin`, encrypted with Electron `safeStorage`). The node keeps its program, data and `node.log` in the install paths from DIW-970 (on a Mac, `~/Library/Application Support/appnode`). A test that sets `APP_DATA_DIR` installs the node under `<data>/node` instead. The node's API secret is in the operating system's keychain, not in the desktop folder. With no keychain the node does not start; it does not write a plain-text key.
 
 Moving later from Mac to server: **Settings → Diwan server → Move to server** exports the database and re-points runners (see §10).
 

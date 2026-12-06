@@ -35,7 +35,7 @@ Already done in the design system file (unpublished):
 flowchart LR
   T918["DIW-918<br/>brand configuration"]
   T919["DIW-919<br/>tokens to --ds-*"]
-  T920["DIW-920<br/>packages to @repo/*"]
+  T920["DIW-920<br/>@diwan"]
   T921["DIW-921<br/>environment to APP_*"]
   T922["DIW-922<br/>system identifiers from brand config"]
   T923["DIW-923<br/>strings interpolate the name"]
@@ -51,7 +51,7 @@ flowchart LR
   T923 --> T924
 ```
 
-DIW-919, DIW-920 and DIW-921 do not depend on each other; they touch many of the same files, so they are done one after another, not in parallel.
+DIW-919 and DIW-921 do not depend on each other; they touch many of the same files, so they are done one after another, not in parallel.
 
 ## DIW-918: Brand configuration
 
@@ -101,17 +101,9 @@ type Brand = {
 - [ ] **2.** Replace every use (about 2,020) by script; review the diff by file type.
 - [ ] **3.** `pnpm verify` and `pnpm e2e`; compare snapshots.
 
-## DIW-920: Packages to `@repo/*`
+## DIW-920: Workspace package scope
 
-### Files and ownership
-
-Every `package.json`, import, `tsconfig` path, Turborepo filter, ESLint configuration and CI filter that names a workspace package; the lockfile (regenerated).
-
-### Acceptance cases
-
-- [ ] The eleven workspace packages are `@repo/<name>`; no `@diwan/` remains.
-- [ ] `pnpm install --frozen-lockfile` works from a clean checkout; build, lint, type-check and tests pass in every workspace.
-- [ ] Package `author` and `license` fields still pass `pnpm check:governance`.
+The owner withdrew the package rename. Workspace manifests, imports and command filters use the `@diwan` scope.
 
 ## DIW-921: Environment variables to `APP_*`
 
@@ -184,6 +176,6 @@ A design task: status in [`docs/design/HANDOFF.md`](../../design/HANDOFF.md).
 |---|---|
 | A 2,000-line mechanical diff hides a real change | One kind per pull request; scripted replacement; snapshots must match exactly |
 | A deployment keeps old variable names and starts with defaults | The server refuses to start when it sees an old name (DIW-921) |
-| A neutral name collides with a tool's own (`APP_*`, `@repo/*`) | Checked in each task before replacing; the prefix is one constant in the generator and one scope in the workspace file |
+| A neutral name collides with a tool's own (`APP_*`) | Checked in each task before replacing; the prefix is one constant in the generator |
 | The name creeps back in | The governance check (DIW-924) |
 | Arabic grammar breaks when the name is interpolated | Each sentence reviewed in DIW-923, and again when the name changes |

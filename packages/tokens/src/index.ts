@@ -1,9 +1,9 @@
 /**
  * @diwan/tokens: design tokens generated from the Figma variables of "Diwan — Design System".
  *
- * - CSS: import `@diwan/tokens/tokens.css` and use `var(--dw-…)` (docs/13 §3).
+ * - CSS: import `@diwan/tokens/tokens.css` and use `var(--ds-…)` (docs/13 §3).
  * - TypeScript: the constants below, for code that needs resolved values (charts).
- * - Swift: the DiwanTokens package in `swift/`.
+ * - Swift: the DesignTokens package in `swift/`.
  */
 import { colors, dimensions, language, primitives } from "./generated/tokens.js";
 
@@ -18,7 +18,7 @@ export type TokenName = PrimitiveName | ColorName | DimensionName | LanguageToke
 export type Theme = "light" | "dark";
 export type InterfaceLanguage = "en" | "ar";
 
-/** The CSS reference for a token, exactly its Figma code syntax, e.g. `var(--dw-bg-canvas)`. */
+/** The CSS reference for a token, exactly its Figma code syntax, e.g. `var(--ds-bg-canvas)`. */
 export function cssVar(name: TokenName): string {
   if (Object.hasOwn(colors, name)) return colors[name as ColorName].css;
   if (Object.hasOwn(dimensions, name)) return dimensions[name as DimensionName].css;

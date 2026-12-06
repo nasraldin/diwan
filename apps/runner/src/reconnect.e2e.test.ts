@@ -20,7 +20,7 @@ import { homeWithMainClone, runSpec } from "../test/repo.js";
 import { FileKeyStore } from "./keystore.js";
 import { type KeyStores, RunnerDaemon, enroll } from "./runner.js";
 
-const logger = pino({ level: process.env["DIWAN_TEST_LOG"] ?? "silent" });
+const logger = pino({ level: process.env["APP_TEST_LOG"] ?? "silent" });
 const cleanups: (() => Promise<void>)[] = [];
 beforeEach(() => {
   phases = [];
@@ -135,9 +135,9 @@ class ServerProcess {
     const child = fork(join(import.meta.dirname, "..", "test", "server-process.mjs"), [], {
       env: {
         ...process.env,
-        DIWAN_E2E_DATABASE_URL: databaseUrl,
-        DIWAN_E2E_PORT: String(port),
-        DIWAN_E2E_SECRET_KEY: secretKey,
+        APP_E2E_DATABASE_URL: databaseUrl,
+        APP_E2E_PORT: String(port),
+        APP_E2E_SECRET_KEY: secretKey,
       },
       stdio: ["ignore", "inherit", "inherit", "ipc"],
     });

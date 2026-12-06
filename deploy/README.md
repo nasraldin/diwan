@@ -1,12 +1,14 @@
 # Diwan on your server (Docker Compose)
 
+Upgrading an existing installation? Rename the `DIWAN_` prefix to `APP_` in your deployment environment and `deploy/.env`. Keep the values, project name and volume names to reuse your database and backups. Then run `docker compose up --build -d --wait` from `deploy/`. This upgrade requires `--build` because the previous server image expects the old variable names.
+
 The control plane for a homelab or VPS: Postgres, Temporal and the Diwan API server, with
 nightly backups. It is the "On my server" choice of first run ([docs/17 A2](../docs/17-first-run-and-project-lifecycle.md)).
 Architecture: [docs/03 §5](../docs/03-architecture.md#5-deployment-personal). Security: [docs/14](../docs/14-security-and-privacy.md).
 
 | Service | Image | What it does |
 |---|---|---|
-| `secrets` | postgres 18.6 | One-shot: makes any missing secret in the `secrets` volume, each file owned by the one user that reads it |
+| `secrets` | postgres 18.6 | One-shot: rejects obsolete Compose settings, then makes missing secrets with per-service file ownership |
 | `postgres` | postgres 18.6 | Databases `diwan`, `temporal`, `temporal_visibility`; roles `diwan` and `temporal` (no superuser, no CREATEDB) |
 | `db-access` | postgres 18.6 | One-shot: gives the roles back CONNECT if a killed restore left it revoked |
 | `temporal-schema` | temporalio/admin-tools 1.32.2 | One-shot: creates or upgrades Temporal's two schemas |
@@ -36,8 +38,8 @@ Temporal, builds the server image, applies the migrations and takes the first ba
 `--build` to rebuild the server).
 
 Settings are optional and go in `deploy/.env` (Compose reads it); the "deploy" section of
-[`.env.example`](../.env.example) lists them, and the server's own `DIWAN_*` variables
-(`DIWAN_ALLOWED_HOSTS`, `DIWAN_RP_ID`, …) pass through. Secrets never go there.
+[`.env.example`](../.env.example) lists them, and the server's own `APP_*` variables
+(`APP_ALLOWED_HOSTS`, `APP_RP_ID`, …) pass through. Secrets never go there.
 
 Check it: `curl http://127.0.0.1:4310/v1/health` answers `{"status":"ok","database":"up",…}`.
 
@@ -60,7 +62,7 @@ tailscale serve status          # shows https://<machine>.<tailnet>.ts.net
 Then in `deploy/.env`, so the server accepts that `Host`:
 
 ```sh
-DIWAN_ALLOWED_HOSTS=<machine>.<tailnet>.ts.net
+APP_ALLOWED_HOSTS=<machine>.<tailnet>.ts.net
 ```
 
 and `docker compose up -d --wait`. The server URL is `https://<machine>.<tailnet>.ts.net`.
@@ -70,12 +72,12 @@ publishes to the internet.
 **B. Publish on the tailnet address (plain http, encrypted by WireGuard).**
 
 ```sh
-DIWAN_PUBLISH_ADDRESS=100.x.y.z        # tailscale ip -4
-DIWAN_ALLOWED_HOSTS=100.x.y.z,<machine>.<tailnet>.ts.net
+APP_PUBLISH_ADDRESS=100.x.y.z        # tailscale ip -4
+APP_ALLOWED_HOSTS=100.x.y.z,<machine>.<tailnet>.ts.net
 ```
 
 The server URL is `http://100.x.y.z:4310` (or the MagicDNS name: clients replace it with the
-verified address, so the IP must be in `DIWAN_ALLOWED_HOSTS`).
+verified address, so the IP must be in `APP_ALLOWED_HOSTS`).
 
 Docker binds that address when the container starts, so Tailscale must be up before Docker,
 including after a reboot. On systemd, order Docker after tailscaled with a drop-in:
@@ -89,13 +91,13 @@ sudo systemctl daemon-reload
 
 Even so, tailscaled can get its address a moment after it starts, so option A is the safer one.
 
-Never publish beyond the tailnet. The `secrets` step refuses any `DIWAN_PUBLISH_ADDRESS` that
+Never publish beyond the tailnet. The `secrets` step refuses any `APP_PUBLISH_ADDRESS` that
 is not loopback (`127.0.0.0/8`, `::1`) or a Tailscale address (`100.64.0.0/10`,
 `fd7a:115c:a1e0::/48`), so `up` fails on `0.0.0.0`, `::`, a LAN or a public address, unless you
-also set `DIWAN_PUBLISH_ALL_INTERFACES=yes`. Only do that behind a firewall that admits nothing
+also set `APP_PUBLISH_ALL_INTERFACES=yes`. Only do that behind a firewall that admits nothing
 but the tailnet.
 
-Passkeys use `DIWAN_RP_ID` and `DIWAN_RP_ORIGINS`, not the server URL: use the same RP ID as on
+Passkeys use `APP_RP_ID` and `APP_RP_ORIGINS`, not the server URL: use the same RP ID as on
 the Mac ([ADR-0014 › RP ID](../docs/adr/0014-owner-account-and-device-sessions.md#rp-id)).
 
 ## 3. Create the owner from the desktop app
@@ -113,19 +115,19 @@ the Mac ([ADR-0014 › RP ID](../docs/adr/0014-owner-account-and-device-sessions
 
 ## 4. Backups
 
-The `backup` service writes one *nightly* set a night at `DIWAN_BACKUP_AT` (default `02:30`)
-in `DIWAN_BACKUP_TZ` (default `UTC`). On a night when the clocks go forward past that time
+The `backup` service writes one *nightly* set a night at `APP_BACKUP_AT` (default `02:30`)
+in `APP_BACKUP_TZ` (default `UTC`). On a night when the clocks go forward past that time
 (02:30 in most US and EU zones), it runs at the first minute after the change; when a time
 happens twice, it runs at the first. At start it takes a catch-up set when there is no nightly
-set yet, the newest is older than `DIWAN_BACKUP_MAX_AGE_HOURS` (default 26), or a night was missed while the stack was down, so
+set yet, the newest is older than `APP_BACKUP_MAX_AGE_HOURS` (default 26), or a night was missed while the stack was down, so
 `up --wait` turns healthy after downtime too. A set is a folder named by its UTC
 time holding `diwan.dump`, `temporal.dump`, `temporal_visibility.dump` (`pg_dump -Fc`, each read
 back with `pg_restore --list`), `SHA256SUMS` and `MANIFEST`; it appears only when complete.
-The newest `DIWAN_BACKUP_KEEP` (default 14) nightly sets are kept. Labelled sets (`manual` from
-`diwan-backup now`, `pre-restore`, …) are kept apart, the newest `DIWAN_BACKUP_KEEP_LABELLED`
+The newest `APP_BACKUP_KEEP` (default 14) nightly sets are kept. Labelled sets (`manual` from
+`diwan-backup now`, `pre-restore`, …) are kept apart, the newest `APP_BACKUP_KEEP_LABELLED`
 (default 14), so taking sets by hand never pushes out the nightly history. The health check
-fails when the newest nightly set is older than `DIWAN_BACKUP_MAX_AGE_HOURS`. A failed set is tried
-again after `DIWAN_BACKUP_RETRY_SECONDS` (default 3600, one hour). The service starts once Postgres
+fails when the newest nightly set is older than `APP_BACKUP_MAX_AGE_HOURS`. A failed set is tried
+again after `APP_BACKUP_RETRY_SECONDS` (default 3600, one hour). The service starts once Postgres
 and Temporal's setup are done, not after the server, so backups go on while the server is
 unhealthy.
 
@@ -142,7 +144,7 @@ docker compose exec -T backup diwan-backup export <set> > <set>.tar
 ```
 
 Sets live in the `backups` volume. To have your backup tool collect them, set
-`DIWAN_BACKUP_DIR` to a host folder (absolute path); it is made private to the container's
+`APP_BACKUP_DIR` to a host folder (absolute path); it is made private to the container's
 `postgres` user (uid 999).
 
 **Keep the server secret key apart.** It is not in any set, on purpose: TOTP secrets and
@@ -221,11 +223,11 @@ Compose sets these; they matter only if you run the image some other way:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `DIWAN_DATABASE_PASSWORD_FILE` | required, unless `DATABASE_URL` is set | File holding the role's password (lowercase hex, as `secrets` makes it) |
-| `DIWAN_DATABASE_HOST` | `postgres` | Postgres host |
-| `DIWAN_DATABASE_PORT` | `5432` | Postgres port |
-| `DIWAN_DATABASE_USER` | `diwan` | Role the server connects as |
-| `DIWAN_DATABASE_NAME` | `diwan` | Database |
+| `APP_DATABASE_PASSWORD_FILE` | required, unless `DATABASE_URL` is set | File holding the role's password (lowercase hex, as `secrets` makes it) |
+| `APP_DATABASE_HOST` | `postgres` | Postgres host |
+| `APP_DATABASE_PORT` | `5432` | Postgres port |
+| `APP_DATABASE_USER` | `diwan` | Role the server connects as |
+| `APP_DATABASE_NAME` | `diwan` | Database |
 
 Set `DATABASE_URL` instead to give the whole URL yourself. The runtime image is the Go node
 (`appnode`) and its entrypoint: no toolchain, and no shell as the server process.
@@ -244,7 +246,7 @@ The second starts the real stack and needs Docker with Compose. It is opt-in, so
 run it: run it after changing anything here.
 
 ```sh
-DIWAN_COMPOSE_TEST=1 pnpm --filter @diwan/desktop exec vitest run src/server-connection/compose.integration.test.ts
+APP_COMPOSE_TEST=1 pnpm --filter @diwan/desktop exec vitest run src/server-connection/compose.integration.test.ts
 ```
 
 It builds the server image under a tag of its own (removed afterwards), runs two stacks on

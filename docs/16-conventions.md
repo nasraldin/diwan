@@ -49,7 +49,7 @@
 - Event ids exactly as in [08 §3](08-notifications.md).
 - Go programs are named by role, never after the product or `node` (which is Node.js's command): the node's program is `node/cmd/appnode`. The command people type comes from the brand configuration when it is packaged ([ADR-0022](adr/0022-product-name-in-one-place.md)).
 
-*Proposed 16 November 2026 ([ADR-0022](adr/0022-product-name-in-one-place.md)):* no identifier, token, package, environment variable or file name contains the product name; it lives in one brand configuration. Not yet true of the code (DIW-918–924).
+Workspace packages use `@diwan/*`, design tokens use `--ds-*`, and application environment variables use `APP_*`. Read localized product names, the desktop application ID and the installer slug from [the brand configuration](../packages/contracts/src/brand.json). Catalog strings interpolate `{brand}`. [ADR-0022](adr/0022-product-name-in-one-place.md) describes the wider naming proposal.
 
 ## 7. Licence
 - Diwan is licensed under [Apache-2.0](../LICENSE); see [NOTICE](../NOTICE). Every `package.json` declares `"license": "Apache-2.0"`, `"author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)"`, and `"private": true` (which only stops the packages being published to npm).
@@ -76,11 +76,11 @@
   - `shellcheck -S warning` on every `*.sh` outside `node_modules` / vendored trees;
   - `hadolint` on `deploy/server/Dockerfile` ([`.hadolint.yaml`](../.hadolint.yaml));
   - Developer Certificate of Origin: every non-merge commit introduced by the pull request or push must carry `Signed-off-by:` ([`.github/scripts/check-dco.sh`](../.github/scripts/check-dco.sh));
-  - Diwan-specific Semgrep rules ([`config/semgrep/diwan.yml`](../config/semgrep/diwan.yml)) — HardenedGit misuse and logging secret-like fields (`pnpm check:semgrep`).
+  - Diwan-specific Semgrep rules ([`config/semgrep/project.yml`](../config/semgrep/project.yml)) — HardenedGit misuse and logging secret-like fields (`pnpm check:semgrep`).
 - [`.github/workflows/codeql.yml`](../.github/workflows/codeql.yml) runs CodeQL for TypeScript on pull requests, pushes to `main` and a weekly schedule when the repository is public (DIW-747). It uses GitHub-hosted `ubuntu-26.04` (current Ubuntu LTS). While the repository is private the job is skipped.
 - To run only the required `verify` check, run `gh workflow run ci.yml --ref <PR-head-branch> -f verify_pr=<PR-number>`. Select a same-repository PR whose head includes its current base. The run checks the selected commit against the live PR and runs workspace, Go and schema verification.
 - [`.github/workflows/sonarqube.yml`](../.github/workflows/sonarqube.yml) runs the official SonarQube scan action (v8.5.1) on the self-hosted Linux runners when `SONAR_PROJECT_KEY` is set. Owner setup: [sonarqube.md](engineering/sonarqube.md).
-- [`.github/workflows/scorecard.yml`](../.github/workflows/scorecard.yml) runs OpenSSF Scorecard on the same public gate (DIW-748). Skipped while private.
+- [`.github/workflows/scorecard.yml`](../.github/workflows/scorecard.yml) runs OpenSSF Scorecard on the same public gate (DIW-748). Pull requests scan the checked-out files and save the SARIF report as the `scorecard-pr` workflow artifact for five days. Runs on `main` upload the full repository scan to GitHub code scanning.
 - Branch protection and GitHub push protection are applied by the owner from the [branch protection checklist](engineering/branch-protection.md) once the repository is public (DIW-745 / DIW-748). Published images are scanned with [`.github/scripts/trivy-scan-image.sh`](../.github/scripts/trivy-scan-image.sh) (Trivy).
 - A change to `ci.yml` or those scripts runs everything, and so does a change to a Turborepo global dependency (`turbo.json`, the root `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.nvmrc`, `tsconfig.base.json`, `eslint.config.js`). If the `changes` job does not succeed, verify and swift client ignore its outputs and run in full.
 - `turbo.json` is the one list of what each task reads (`futureFlags.affectedUsingTaskInputs`). **A task that reads a file outside its package must declare it** in its `inputs` (`$TURBO_ROOT$/…`), or `--affected` will skip it when only that file changes: the i18n glossary test declares `docs/glossary.md`, the desktop tests declare `deploy/**`. Check with `TURBO_SCM_BASE=origin/main pnpm turbo run test --affected --dry-run`.

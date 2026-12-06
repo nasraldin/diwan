@@ -58,10 +58,10 @@ export type {
 } from "../node/status.js";
 
 /**
- * What the preload exposes to the renderer as `window.diwan` (DIW-111 and DIW-113 render it).
+ * What the preload exposes to the renderer as `window.app` (DIW-111 and DIW-113 render it).
  * Status and error text come from `@diwan/i18n` by `messageKey`.
  */
-export interface DiwanDesktopApi {
+export interface DesktopApi {
   controlPlane: {
     enableRunner(): Promise<boolean>;
     getStatus(): Promise<ControlPlaneStatus>;
@@ -100,7 +100,7 @@ export interface DiwanDesktopApi {
     useThisMac(): Promise<ConnectionState>;
     /** Checks the URL again, then uses that server. */
     useServer(url: string): Promise<ServerCheckOutcome>;
-    /** Back to no choice (A1 "I already have a Diwan", A2 "Use a different server"). */
+    /** Back to no choice (A1 "I already have a server", A2 "Use a different server"). */
     reset(): Promise<ConnectionState>;
     /** Create the owner or sign in on the API in use; null while it cannot be reached. */
     authStatus(): Promise<AuthStatus | null>;

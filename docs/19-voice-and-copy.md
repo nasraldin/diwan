@@ -19,7 +19,7 @@ Terms come from the [glossary](glossary.md). This file covers how we write; the 
 
 | Who speaks | Where | Person | Example (EN) | Example (AR) |
 |---|---|---|---|---|
-| **Diwan** (the assistant) | Conversation layout, Ask Diwan, chat bubbles | First person: "I" | "I can’t reach that address." | «لم أتمكّن من الوصول إلى هذا العنوان.» |
+| **Diwan** (the assistant) | Conversation layout, Ask the assistant, chat bubbles | First person: "I" | "I can’t reach that address." | «لم أتمكّن من الوصول إلى هذا العنوان.» |
 | **The product** | Titles, labels, helpers, buttons, step pages | Neutral, addressing the owner as "you" | "Create your owner account" | «أنشئ حساب المالك» |
 | **The owner's answers** | Quick replies, "You" bubbles | The owner's own words | "On this Mac" | «على جهاز Mac هذا» |
 

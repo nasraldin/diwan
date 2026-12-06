@@ -82,7 +82,7 @@ export interface AdapterContractSubject {
   };
 }
 
-const MISSING_CLI = "/nonexistent/diwan-contract/agent-cli";
+const MISSING_CLI = "/nonexistent/app-contract/agent-cli";
 
 /**
  * Registers the contract suite for one adapter. Call it from that adapter's test file:

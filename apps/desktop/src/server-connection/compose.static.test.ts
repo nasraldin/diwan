@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { access, constants, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
@@ -8,7 +9,7 @@ import { beforeAll, describe, expect, it } from "vitest";
  * docs/03 §5 and docs/14 (no public ports, pinned images, least privilege, every setting
  * documented), read from the files. Always runs, so `pnpm verify` and CI notice a change to
  * `deploy/**`. Whether the stack really comes up, backs up and restores is the gated suite
- * (`compose.integration.test.ts`, DIWAN_COMPOSE_TEST=1).
+ * (`compose.integration.test.ts`, APP_COMPOSE_TEST=1).
  *
  * The Compose file is read as text: no YAML parser is a dependency of this package, and the
  * file keeps one fixed layout (two-space service names under `services:`).
@@ -149,21 +150,45 @@ describe("Compose deploy, read without Docker (deploy/docker-compose.yaml)", () 
 
   it("publishes the API and the Temporal UI on loopback unless the operator says otherwise", () => {
     expect(publishedPorts(block("server"))).toEqual([
-      "${DIWAN_PUBLISH_ADDRESS:-127.0.0.1}:${DIWAN_PUBLISH_PORT:-4310}:4310",
+      "${APP_PUBLISH_ADDRESS:-127.0.0.1}:${APP_PUBLISH_PORT:-4310}:4310",
     ]);
     expect(publishedPorts(block("temporal-ui"))).toEqual([
-      "127.0.0.1:${DIWAN_TEMPORAL_UI_PORT:-8233}:8080",
+      "127.0.0.1:${APP_TEMPORAL_UI_PORT:-8233}:8080",
     ]);
     // Off unless asked for.
     expect(block("temporal-ui")).toMatch(/^ {4}profiles: \[ui\]$/m);
     // The step that runs first refuses every-interface publishing unless it is asked for.
+    expect(block("secrets")).toContain("APP_PUBLISH_ADDRESS: ${APP_PUBLISH_ADDRESS:-127.0.0.1}");
     expect(block("secrets")).toContain(
-      "DIWAN_PUBLISH_ADDRESS: ${DIWAN_PUBLISH_ADDRESS:-127.0.0.1}",
-    );
-    expect(block("secrets")).toContain(
-      "DIWAN_PUBLISH_ALL_INTERFACES: ${DIWAN_PUBLISH_ALL_INTERFACES:-}",
+      "APP_PUBLISH_ALL_INTERFACES: ${APP_PUBLISH_ALL_INTERFACES:-}",
     );
   });
+
+  it("passes only the names of legacy Compose settings to the startup check", () => {
+    const settings = new Set(
+      [...uncommented(compose).matchAll(/\$\{APP_([A-Z_]+):-/g)].map(([, suffix]) => suffix),
+    );
+    const checks = [...block("secrets").matchAll(/\$\{DIWAN_([A-Z_]+)\+DIWAN_\1\}/g)].map(
+      ([, suffix]) => suffix,
+    );
+    expect(checks.sort()).toEqual([...settings].sort());
+  });
+
+  it.skipIf(process.platform === "win32")(
+    "refuses a legacy backup location before checking the address or touching files",
+    () => {
+      const result = spawnSync("sh", [`${DEPLOY}secrets/secrets.sh`, "ensure"], {
+        encoding: "utf8",
+        env: {
+          APP_LEGACY_COMPOSE_SETTINGS: " DIWAN_BACKUP_DIR ",
+          APP_PUBLISH_ADDRESS: "0.0.0.0",
+        },
+      });
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("Rename the old DIWAN_ Compose settings to APP_");
+      expect(result.stderr).toContain("DIWAN_BACKUP_DIR");
+    },
+  );
 
   it("keeps Postgres and Temporal on a network with no route out of the host", () => {
     expect(compose).toMatch(/\nnetworks:\n(?: {2}#.*\n)* {2}backend:\n {4}internal: true\n/);
@@ -235,7 +260,7 @@ describe("Compose deploy, read without Docker (deploy/docker-compose.yaml)", () 
   });
 
   it("lists every setting the Compose file reads in .env.example, with no value", () => {
-    const read = new Set([...compose.matchAll(/\$\{(DIWAN_[A-Z_]+)[:}]/g)].map((m) => m[1] ?? ""));
+    const read = new Set([...compose.matchAll(/\$\{(APP_[A-Z_]+)[:}]/g)].map((m) => m[1] ?? ""));
     expect(read.size).toBeGreaterThanOrEqual(15);
     for (const name of read) {
       // Placeholders only: a real value never belongs in the example file.
@@ -245,22 +270,22 @@ describe("Compose deploy, read without Docker (deploy/docker-compose.yaml)", () 
 
   it("passes the backup service every setting its script reads", async () => {
     const script = await readFile(`${DEPLOY}backup/backup.sh`, "utf8");
-    const read = new Set([...script.matchAll(/\$\{(DIWAN_[A-Z_]+):-/g)].map((m) => m[1] ?? ""));
+    const read = new Set([...script.matchAll(/\$\{(APP_[A-Z_]+):-/g)].map((m) => m[1] ?? ""));
     // In-container paths and flags between the two scripts: fixed by the Compose mounts.
     for (const internal of [
-      "DIWAN_BACKUPS_DIR",
-      "DIWAN_SECRETS_DIR",
-      "DIWAN_BACKUP_LOCK_HELD",
-      "DIWAN_BACKUP_NO_PRUNE",
+      "APP_BACKUPS_DIR",
+      "APP_SECRETS_DIR",
+      "APP_BACKUP_LOCK_HELD",
+      "APP_BACKUP_NO_PRUNE",
     ]) {
       read.delete(internal);
     }
     expect([...read].sort()).toEqual([
-      "DIWAN_BACKUP_AT",
-      "DIWAN_BACKUP_KEEP",
-      "DIWAN_BACKUP_KEEP_LABELLED",
-      "DIWAN_BACKUP_MAX_AGE_HOURS",
-      "DIWAN_BACKUP_RETRY_SECONDS",
+      "APP_BACKUP_AT",
+      "APP_BACKUP_KEEP",
+      "APP_BACKUP_KEEP_LABELLED",
+      "APP_BACKUP_MAX_AGE_HOURS",
+      "APP_BACKUP_RETRY_SECONDS",
     ]);
     for (const name of read) {
       expect(block("backup"), name).toMatch(
@@ -269,12 +294,12 @@ describe("Compose deploy, read without Docker (deploy/docker-compose.yaml)", () 
     }
     // The defaults in the script and in the Compose file are the same.
     for (const [, name = "", fallback = ""] of script.matchAll(
-      /\$\{(DIWAN_BACKUP_[A-Z_]+):-([^}]+)\}/g,
+      /\$\{(APP_BACKUP_[A-Z_]+):-([^}]+)\}/g,
     )) {
       if (!read.has(name)) continue;
       expect(block("backup"), name).toContain(`${name}: \${${name}:-${fallback}}`);
     }
-    expect(block("backup")).toContain("TZ: ${DIWAN_BACKUP_TZ:-UTC}");
+    expect(block("backup")).toContain("TZ: ${APP_BACKUP_TZ:-UTC}");
   });
 
   it("mounts only scripts that exist and can be run, read-only", async () => {

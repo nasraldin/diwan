@@ -22,14 +22,12 @@ describe("resolveDataDir", () => {
     expect(resolveDataDir({}, { appData, packaged: false })).toBe(`${appData}/Diwan Dev`);
   });
 
-  it("follows DIWAN_DATA_DIR, which must be absolute", () => {
-    expect(resolveDataDir({ DIWAN_DATA_DIR: "/tmp/fresh" }, { appData, packaged: true })).toBe(
+  it("follows APP_DATA_DIR, which must be absolute", () => {
+    expect(resolveDataDir({ APP_DATA_DIR: "/tmp/fresh" }, { appData, packaged: true })).toBe(
       "/tmp/fresh",
     );
-    expect(() =>
-      resolveDataDir({ DIWAN_DATA_DIR: "fresh" }, { appData, packaged: true }),
-    ).toThrow();
-    expect(resolveDataDir({ DIWAN_DATA_DIR: "" }, { appData, packaged: true })).toBe(
+    expect(() => resolveDataDir({ APP_DATA_DIR: "fresh" }, { appData, packaged: true })).toThrow();
+    expect(resolveDataDir({ APP_DATA_DIR: "" }, { appData, packaged: true })).toBe(
       `${appData}/Diwan`,
     );
   });

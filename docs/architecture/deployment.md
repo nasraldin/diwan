@@ -58,6 +58,7 @@ flowchart LR
     server["Go node<br/>non-root, read-only root filesystem<br/>published on 127.0.0.1:4310"]
     backup["backup<br/>nightly pg_dump sets"]
     secrets[("secrets volume")]
+    prepare["secrets setup<br/>rejects obsolete Compose settings"]
   end
   ts{{"Tailscale<br/>tailscale serve (https)"}}
   desktop["Desktop app"]
@@ -66,6 +67,8 @@ flowchart LR
   server --> pg
   temporal --> pg
   backup --> pg
+  pg -->|waits for| prepare
+  prepare --> secrets
   server --> secrets
   ts --> server
   desktop --> ts

@@ -1,6 +1,6 @@
 {"type":"thread.started","thread_id":"01a1bdcc-5b8e-77b1-82fe-322072227c52"}
 {"type":"turn.started"}
-{"type":"item.started","item":{"id":"item_0","type":"file_change","changes":[{"path":"/tmp/diwan-codex-real/hello.txt","kind":"add"}],"status":"in_progress"}}
-{"type":"item.completed","item":{"id":"item_0","type":"file_change","changes":[{"path":"/tmp/diwan-codex-real/hello.txt","kind":"add"}],"status":"completed"}}
+{"type":"item.started","item":{"id":"item_0","type":"file_change","changes":[{"path":"/tmp/app-codex-real/hello.txt","kind":"add"}],"status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_0","type":"file_change","changes":[{"path":"/tmp/app-codex-real/hello.txt","kind":"add"}],"status":"completed"}}
 {"type":"item.completed","item":{"id":"item_1","type":"agent_message","text":"{\"status\":\"done\",\"message\":\"Created hello.txt containing hi.\"}"}}
 {"type":"turn.completed","usage":{"input_tokens":47107,"cached_input_tokens":23424,"cache_write_input_tokens":0,"output_tokens":57,"reasoning_output_tokens":0}}

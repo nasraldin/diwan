@@ -94,7 +94,7 @@ const FinalMessage = z.object({
  * Appended to the task prompt. `codex exec` has no way to ask anyone mid-turn (it refuses every
  * approval and user-input request), so questions come back as the turn's final message.
  */
-export const DIWAN_CODEX_NOTE = `
+export const APP_CODEX_NOTE = `
 
 ---
 Diwan runs you without a terminal: nobody can answer you while you work, and approvals are off. Your final message must match the JSON schema you were given. Set "status" to "done" with a short summary when the task is finished, or to "question" with your question when you need the owner's decision before you can go on; the owner's answer arrives as your next message. Git metadata is read-only in your sandbox: Diwan commits your work in this worktree when the run ends.`;
@@ -452,10 +452,10 @@ export class CodexAdapter implements AgentAdapter {
       }
 
       // Outside the worktree, so the checkpoint commit never picks it up.
-      schemaDir = await mkdtemp(join(tmpdir(), "diwan-codex-"));
+      schemaDir = await mkdtemp(join(tmpdir(), "app-codex-"));
       const schemaFile = join(schemaDir, "final-message.schema.json");
       await writeFile(schemaFile, JSON.stringify(FINAL_MESSAGE_SCHEMA), { mode: 0o600 });
-      yield* this.runTurnLoop(context, run, schemaFile, `${spec.prompt}${DIWAN_CODEX_NOTE}`);
+      yield* this.runTurnLoop(context, run, schemaFile, `${spec.prompt}${APP_CODEX_NOTE}`);
     } finally {
       context.signal.removeEventListener("abort", onAbort);
       const agent = run.agent;

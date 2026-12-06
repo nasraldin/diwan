@@ -121,7 +121,7 @@ describe("B1 owner fields", () => {
     });
     const html = render(OwnerFields, { state, actions: stubActions(), variant: "panel" });
     expect(html).toContain('role="alert"');
-    expect(html).toContain("This Diwan already has an owner. Sign in instead.");
+    expect(html).toContain("This installation already has an owner. Sign in instead.");
   });
 });
 

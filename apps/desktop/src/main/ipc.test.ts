@@ -87,7 +87,7 @@ describe("registerControlPlaneIpc", () => {
       "another host under the RP ID",
       { url: "https://evil.diwan.localhost/index.html", parent: null },
     ],
-    ["the old diwan:// page", { url: "diwan://app/index.html", parent: null }],
+    ["the old diwan:// page", { url: "app://app/index.html", parent: null }],
     [
       "plain http on the app's host",
       { url: "http://app.diwan.localhost/index.html", parent: null },

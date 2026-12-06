@@ -27,7 +27,7 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Setup code | Setup code | رمز الإعداد | `setupCode` | One-time code a new server prints for first-owner creation |
 | Setup checklist | Setup | الإعداد | `setupChecklist` | Resumable workspace setup items C1–C6 |
 | Machine | Machine | الجهاز | `runner` | A computer that runs agents (UI says machine; code says runner). Not a Device |
-| Home folder | Diwan folder | مجلد ديوان | `homeFolder` | `~/Diwan` on each machine |
+| Home folder | Runner folder | مجلد المشغّل | `homeFolder` | `~/Diwan` on each machine |
 | Main clone | Main copy | النسخة الرئيسية | `mainClone` | `~/Diwan/<Workspace>/<project>` — yours; agents never write here |
 | Sandbox | Sandbox | بيئة معزولة | `worktree` | Per-task git worktree where an agent works |
 | Code host | Code host | مستضيف الكود | `codeHost` | GitHub, GitLab or Local only |
@@ -53,9 +53,9 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Dispatcher | Dispatcher | الموزّع | `dispatcher` | Deterministic code that assigns tasks |
 | Planner | Planner | المخطِّط | `planner` | LLM agent that breaks down and re-plans work |
 | Usage | Usage | الاستهلاك | `usage` | Tokens and cost |
-| Assistant | Diwan Assistant | مساعد ديوان | `assistant` | The built-in agent you talk to |
-| Ask Diwan | Ask Diwan | اسأل ديوان | `askDiwan` | Entry point to the Assistant (⌘J) |
-| Diwan Notch | Diwan Notch | شريط ديوان | `notch` | Optional top-edge Mac activity surface for the Assistant and agent work |
+| Assistant | Assistant | المساعد | `assistant` | The built-in agent you talk to |
+| Ask the assistant | Ask the assistant | اسأل المساعد | `askAssistant` | Entry point to the Assistant (⌘J) |
+| Notch | Notch | الشريط | `notch` | Optional top-edge Mac activity surface for the Assistant and agent work |
 | Notch character | Notch character | شخصية الشريط | `notchCharacter` | The face shown in the notch and at startup: Robot, Smiling robot, Monkey, Donkey, Omar, Mariam or Talin |
 | Notch style | Notch style | نمط الشريط | `notchStyle` | How the notch sits on the display: attached to the top edge, or floating below it |
 | Basic mode | Basic mode | الوضع الأساسي | `basicMode` | Assistant without any model (deterministic commands) |

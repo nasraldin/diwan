@@ -100,8 +100,8 @@ extension Color {
     public static let materialHairline = Color(dwLight: 0x10121812, dark: 0xFFFFFF14)
     /// `material/group` · light #FFFFFF · dark #24272F
     public static let materialGroup = Color(dwLight: 0xFFFFFFFF, dark: 0x24272FFF)
-    /// `chat/bubble-diwan` · light #ECEEF2 · dark #282B34
-    public static let chatBubbleDiwan = Color(dwLight: 0xECEEF2FF, dark: 0x282B34FF)
+    /// `chat/bubble-assistant` · light #ECEEF2 · dark #282B34
+    public static let chatBubbleAssistant = Color(dwLight: 0xECEEF2FF, dark: 0x282B34FF)
     /// `chat/bubble-you` · light indigo/600 #4B47E6 · dark indigo/500 #5F5CE8
     public static let chatBubbleYou = Color(dwLight: 0x4B47E6FF, dark: 0x5F5CE8FF)
     /// `chat/on-bubble-you` · light #FFFFFF · dark #FFFFFF
@@ -214,7 +214,7 @@ extension CGFloat {
 /// Values that change with the interface language, from the Figma Language collection:
 /// the font family, and line height and letter-spacing (points) per text style.
 /// Read it from the environment: `@Environment(\.dwLanguage) private var dwLanguage`.
-public struct DWLanguage: Equatable, Sendable {
+public struct DesignLanguage: Equatable, Sendable {
   /// `font/sans`
   public let fontSans: String
   /// `type/display/line-height`
@@ -319,7 +319,7 @@ public struct DWLanguage: Equatable, Sendable {
   public let bodyLStrongLetterSpacing: CGFloat
 
   /// English (Geist).
-  public static let english = DWLanguage(
+  public static let english = DesignLanguage(
     fontSans: "Geist",
     displayLineHeight: 40,
     displayLetterSpacing: -0.8,
@@ -374,7 +374,7 @@ public struct DWLanguage: Equatable, Sendable {
   )
 
   /// العربية (Readex Pro, right to left).
-  public static let arabic = DWLanguage(
+  public static let arabic = DesignLanguage(
     fontSans: "Readex Pro",
     displayLineHeight: 52,
     displayLetterSpacing: 0,

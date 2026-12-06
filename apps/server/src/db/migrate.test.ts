@@ -142,22 +142,22 @@ describe("migrations", () => {
     // One-shot migration step, then the server itself; both read DATABASE_URL. Only serve
     // needs the secret key.
     await expect(
-      main(["migrate"], { DATABASE_URL: database.url, DIWAN_LOG_LEVEL: "silent" }),
+      main(["migrate"], { DATABASE_URL: database.url, APP_LOG_LEVEL: "silent" }),
     ).resolves.toBeUndefined();
     expect(await tables(database.url)).toEqual(ALL_TABLES);
     const missingKey = await main([], {
       DATABASE_URL: database.url,
-      DIWAN_PORT: "0",
-      DIWAN_LOG_LEVEL: "silent",
+      APP_PORT: "0",
+      APP_LOG_LEVEL: "silent",
     }).catch((error: unknown) => error);
     expect(missingKey).toBeInstanceOf(ConfigError);
-    expect((missingKey as ConfigError).variables).toEqual(["DIWAN_SECRET_KEY_FILE"]);
+    expect((missingKey as ConfigError).variables).toEqual(["APP_SECRET_KEY_FILE"]);
 
     const server = await main([], {
       DATABASE_URL: database.url,
-      DIWAN_SECRET_KEY_FILE: keyFile,
-      DIWAN_PORT: "0",
-      DIWAN_LOG_LEVEL: "silent",
+      APP_SECRET_KEY_FILE: keyFile,
+      APP_PORT: "0",
+      APP_LOG_LEVEL: "silent",
     });
     if (server === undefined) throw new Error("serve returned no server");
     cleanups.push(() => server.close());

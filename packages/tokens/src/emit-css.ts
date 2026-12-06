@@ -51,7 +51,7 @@ function languageValue(token: LanguageToken, lang: "en" | "ar"): string {
 }
 
 /**
- * tokens.css: every variable as a `--dw-*` custom property.
+ * tokens.css: every variable as a `--ds-*` custom property.
  *
  * - `:root` holds the primitives and dimensions, which have one value.
  * - Colour follows the OS (`prefers-color-scheme`) unless `data-theme="light"|"dark"` is set,

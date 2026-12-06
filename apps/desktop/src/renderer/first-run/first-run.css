@@ -8,9 +8,9 @@
   block-size: 100%;
   overflow: hidden;
   isolation: isolate;
-  background: var(--dw-bg-canvas);
-  color: var(--dw-text-primary);
-  font-family: var(--dw-font-sans);
+  background: var(--ds-bg-canvas);
+  color: var(--ds-text-primary);
+  font-family: var(--ds-font-sans);
 }
 
 /* The window can be dragged by its empty top band (macOS hidden-inset title bar). */
@@ -70,9 +70,9 @@
   inset-block-end: 30px;
   inset-inline: 0;
   margin: 0;
-  color: var(--dw-text-tertiary);
-  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-caption-ls);
+  color: var(--ds-text-tertiary);
+  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-caption-ls);
   text-align: center;
 }
 
@@ -87,11 +87,11 @@
   box-sizing: border-box;
   inline-size: 272px;
   padding: 56px 14px 12px;
-  border: 1px solid var(--dw-material-glass-edge);
+  border: 1px solid var(--ds-material-glass-edge);
   border-radius: 18px;
-  background: var(--dw-material-glass);
-  box-shadow: var(--dw-ui-glass-pane-shadow);
-  backdrop-filter: var(--dw-ui-glass-pane-blur);
+  background: var(--ds-material-glass);
+  box-shadow: var(--ds-ui-glass-pane-shadow);
+  backdrop-filter: var(--ds-ui-glass-pane-blur);
 }
 .dw-flow__brand-row {
   display: flex;
@@ -105,21 +105,21 @@
   gap: 1px;
 }
 .dw-flow__brand-name {
-  font: 500 14px / var(--dw-body-m-strong-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-body-m-strong-ls);
+  font: 500 14px / var(--ds-body-m-strong-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-body-m-strong-ls);
 }
 .dw-flow__brand-step,
 .dw-flow__title-sub {
-  color: var(--dw-text-secondary);
-  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-caption-ls);
+  color: var(--ds-text-secondary);
+  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-caption-ls);
 }
 .dw-flow__overline {
   margin: 26px 0 10px;
   padding-inline: 6px;
-  color: var(--dw-text-tertiary);
-  font: 600 11px / var(--dw-overline-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-overline-ls);
+  color: var(--ds-text-tertiary);
+  font: 600 11px / var(--ds-overline-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-overline-ls);
   text-transform: uppercase;
 }
 .dw-flow__items {
@@ -136,9 +136,9 @@
   flex-direction: column;
   gap: 2px;
   padding: 12px;
-  border: 1px solid var(--dw-material-hairline);
+  border: 1px solid var(--ds-material-hairline);
   border-radius: 12px;
-  background: var(--dw-material-group);
+  background: var(--ds-material-group);
 }
 .dw-flow__privacy p {
   margin: 0;
@@ -147,13 +147,13 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 500 13px / var(--dw-body-s-strong-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-body-s-strong-ls);
+  font: 500 13px / var(--ds-body-s-strong-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-body-s-strong-ls);
 }
 .dw-flow__privacy-body {
-  color: var(--dw-text-secondary);
-  font: 400 12px / var(--dw-caption-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-caption-ls);
+  color: var(--ds-text-secondary);
+  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-caption-ls);
 }
 
 .dw-flow__title {
@@ -166,8 +166,8 @@
   -webkit-app-region: drag;
 }
 .dw-flow__title-main {
-  font: 500 14px / var(--dw-body-m-strong-lh) var(--dw-font-sans);
-  letter-spacing: var(--dw-body-m-strong-ls);
+  font: 500 14px / var(--ds-body-m-strong-lh) var(--ds-font-sans);
+  letter-spacing: var(--ds-body-m-strong-ls);
 }
 
 /* The session ended during first run: Sign in covers the flow, which keeps its step (U4). */
@@ -183,7 +183,7 @@
   margin: 0;
   padding: 0;
   border: none;
-  background: var(--dw-bg-canvas);
+  background: var(--ds-bg-canvas);
   color: inherit;
 }
 

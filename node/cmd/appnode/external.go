@@ -54,7 +54,7 @@ func serveExternal(ctx context.Context) error {
 		return publicError(err, cfg)
 	}
 	defer stop()
-	log := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: logLevel(os.Getenv("DIWAN_LOG_LEVEL"))}))
+	log := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: logLevel(os.Getenv("APP_LOG_LEVEL"))}))
 	return listenAndServe(ctx, cfg.addr, handler, line, log)
 }
 
@@ -69,31 +69,36 @@ type externalConfig struct {
 }
 
 func externalConfigFromEnv() (externalConfig, error) {
+	for _, variable := range os.Environ() {
+		if strings.HasPrefix(variable, "DIWAN_") {
+			return externalConfig{}, errors.New("rename the old DIWAN_ environment variables to APP_ (see .env.example)")
+		}
+	}
 	dsn := os.Getenv("DATABASE_URL")
 	if dsn == "" {
 		return externalConfig{}, errors.New("DATABASE_URL is not set")
 	}
-	port, err := portNumber(os.Getenv("DIWAN_PORT"))
+	port, err := portNumber(os.Getenv("APP_PORT"))
 	if err != nil {
 		return externalConfig{}, err
 	}
-	host := os.Getenv("DIWAN_HOST")
+	host := os.Getenv("APP_HOST")
 	if host == "" {
 		host = "0.0.0.0"
 	}
-	text, key, err := readSecretKey(os.Getenv("DIWAN_SECRET_KEY_FILE"))
+	text, key, err := readSecretKey(os.Getenv("APP_SECRET_KEY_FILE"))
 	if err != nil {
 		return externalConfig{}, err
 	}
-	rpID := os.Getenv("DIWAN_RP_ID")
+	rpID := os.Getenv("APP_RP_ID")
 	if rpID == "" {
 		rpID = "localhost"
 	}
 	return externalConfig{
 		dsn: dsn, password: urlPassword(dsn), secret: text, key: key,
 		host: host, addr: net.JoinHostPort(host, strconv.Itoa(port)), rpID: rpID,
-		hosts: splitList(os.Getenv("DIWAN_ALLOWED_HOSTS")), origins: splitList(os.Getenv("DIWAN_ALLOWED_ORIGINS")),
-		rpOrigins: splitList(os.Getenv("DIWAN_RP_ORIGINS")),
+		hosts: splitList(os.Getenv("APP_ALLOWED_HOSTS")), origins: splitList(os.Getenv("APP_ALLOWED_ORIGINS")),
+		rpOrigins: splitList(os.Getenv("APP_RP_ORIGINS")),
 	}, nil
 }
 
@@ -103,18 +108,18 @@ func portNumber(value string) (int, error) {
 	}
 	n, err := strconv.Atoi(value)
 	if err != nil || n < 1 || n > 65535 {
-		return 0, errors.New("DIWAN_PORT is not a port number")
+		return 0, errors.New("APP_PORT is not a port number")
 	}
 	return n, nil
 }
 
 func readSecretKey(path string) (string, []byte, error) {
 	if path == "" {
-		return "", nil, errors.New("DIWAN_SECRET_KEY_FILE is not set")
+		return "", nil, errors.New("APP_SECRET_KEY_FILE is not set")
 	}
 	dir, name := filepath.Split(filepath.Clean(path))
 	if dir == "" || name == "" || name == "." {
-		return "", nil, errors.New("DIWAN_SECRET_KEY_FILE is not a file")
+		return "", nil, errors.New("APP_SECRET_KEY_FILE is not a file")
 	}
 	root, err := os.OpenRoot(dir)
 	if err != nil {
@@ -133,7 +138,7 @@ func readSecretKey(path string) (string, []byte, error) {
 	text := strings.TrimSpace(string(raw))
 	key, err := base64.StdEncoding.DecodeString(text)
 	if err != nil || len(key) != auth.SecretKeyBytes {
-		return "", nil, errors.New("DIWAN_SECRET_KEY_FILE must hold base64 of 32 bytes")
+		return "", nil, errors.New("APP_SECRET_KEY_FILE must hold base64 of 32 bytes")
 	}
 	return text, key, nil
 }
@@ -243,7 +248,7 @@ func waitForStop(ctx context.Context, srv *http.Server, served <-chan error, log
 
 // healthcheck is the image HEALTHCHECK: exit 0 only when this machine's health route is 200.
 func healthcheck() int {
-	port, err := portNumber(os.Getenv("DIWAN_PORT"))
+	port, err := portNumber(os.Getenv("APP_PORT"))
 	if err != nil {
 		return 1
 	}

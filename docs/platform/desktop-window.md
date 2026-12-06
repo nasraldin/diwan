@@ -4,7 +4,7 @@
 
 **Scope diagram:** none of its own. Where the choices are stored is in [settings](settings.md#where-each-setting-is-stored-and-enforced) (this device); the window itself is the Electron renderer and main process in [containers](../architecture/containers.md).
 
-**Names.** The product name is not final. By the owner's rule of 16 November 2026 ([ADR-0022](../adr/0022-product-name-in-one-place.md), proposed) code and configuration will use neutral names; this page writes the working name in prose and today's `--dw-*` tokens, which become `--ds-*` (DIW-919).
+**Names.** The product name is not final. By the owner's rule of 16 November 2026 ([ADR-0022](../adr/0022-product-name-in-one-place.md), proposed) code and configuration will use neutral names; this page writes the working name in prose and today's `--ds-*` tokens, which become `--ds-*` (DIW-919).
 
 ## Purpose
 

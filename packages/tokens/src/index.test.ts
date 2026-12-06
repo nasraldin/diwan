@@ -14,10 +14,10 @@ describe("@diwan/tokens", () => {
   });
 
   it("returns the Figma code syntax as the CSS reference", () => {
-    expect(cssVar("bg/canvas")).toBe("var(--dw-bg-canvas)");
-    expect(cssVar("space/16")).toBe("var(--dw-space-16)");
-    expect(cssVar("type/display/line-height")).toBe("var(--dw-display-lh)");
-    expect(cssVar("indigo/600")).toBe("var(--dw-indigo-600)");
+    expect(cssVar("bg/canvas")).toBe("var(--ds-bg-canvas)");
+    expect(cssVar("space/16")).toBe("var(--ds-space-16)");
+    expect(cssVar("type/display/line-height")).toBe("var(--ds-display-lh)");
+    expect(cssVar("indigo/600")).toBe("var(--ds-indigo-600)");
   });
 
   it("resolves colours for each theme, for charts", () => {

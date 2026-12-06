@@ -58,10 +58,10 @@ function appnodeBinary(): string {
   return fileURLToPath(new URL(`../${name}`, import.meta.url));
 }
 
-/** The WebAuthn relying party: packaging writes it under `diwan` in package.json. */
+/** The WebAuthn relying party: packaging writes it under `passkeys` in package.json. */
 const packagedMetadata = (
-  JSON.parse(readFileSync(join(app.getAppPath(), "package.json"), "utf8")) as { diwan?: unknown }
-).diwan;
+  JSON.parse(readFileSync(join(app.getAppPath(), "package.json"), "utf8")) as { passkeys?: unknown }
+).passkeys;
 const rp = relyingParty(app.isPackaged ? {} : process.env, packagedMetadata);
 const guard = pageGuard(rp.pageOrigin);
 
@@ -204,7 +204,7 @@ if (!app.requestSingleInstanceLock()) {
       guard,
     );
     const nodeRoot =
-      app.isPackaged || process.env["DIWAN_DATA_DIR"] === undefined
+      app.isPackaged || process.env["APP_DATA_DIR"] === undefined
         ? undefined
         : join(dataDir, "node");
     const running = new LocalNode({

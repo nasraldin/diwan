@@ -47,7 +47,17 @@ jobs:
           # detail — add `repo_token: ${{ secrets.SCORECARD_TOKEN }}` when needed.
           publish_results: true
 
+      - name: Save pull request Scorecard report
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scorecard-pr
+          path: results.sarif
+          if-no-files-found: error
+          retention-days: 5
+
       - name: Upload to code scanning
+        if: github.event_name != 'pull_request'
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: results.sarif

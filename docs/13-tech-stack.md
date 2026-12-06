@@ -28,7 +28,7 @@ This table includes both implemented and planned technology choices. Installed d
 | Assistant | Same adapters + direct provider SDKs for quick tier; MCP tool host; optional **Ollama** for local model | ADR-0009 |
 | Runner | Node daemon (launchd/systemd, or embedded in the desktop app) + adapters; **`ws`** for its outbound channel (Node's built-in WebSocket cannot set request options the runner needs), **pino** logs, keys in the OS keychain via `security` / `secret-tool` | [ADR-0015](adr/0015-runner-identity-and-channel.md) |
 | Desktop | **Electron + React + Vite** | node-pty + xterm.js native; same stack as VS Code/Cursor — ADR-0004 |
-| UI kit | **Tailwind + shadcn/ui (Radix)**, TanStack Query, Zustand, dnd-kit, Monaco diff, xterm.js. In use (DIW-113): **React 19.3.1**, **@radix-ui/react-dialog 1.3.1**, **@xterm/xterm 6.0.0**, fonts from **@fontsource-variable** (geist, geist-mono, readex-pro 5.3.0); `packages/ui` styles are plain CSS files on the `--dw-*` tokens (logical properties only, a test checks), not Tailwind | Accessible primitives with RTL support |
+| UI kit | **Tailwind + shadcn/ui (Radix)**, TanStack Query, Zustand, dnd-kit, Monaco diff, xterm.js. In use (DIW-113): **React 19.3.1**, **@radix-ui/react-dialog 1.3.1**, **@xterm/xterm 6.0.0**, fonts from **@fontsource-variable** (geist, geist-mono, readex-pro 5.3.0); `packages/ui` styles are plain CSS files on the `--ds-*` tokens (logical properties only, a test checks), not Tailwind | Accessible primitives with RTL support |
 | i18n (web/desktop) | **i18next** + ICU messages, `dir="rtl"`, CSS logical properties | Arabic/English |
 | iOS & iPadOS | **SwiftUI (Swift 6)**, `NavigationSplitView`, `swift-openapi-generator` (+ `swift-openapi-runtime`, `swift-openapi-urlsession`, which the generated client needs), ActivityKit, WidgetKit, LocalAuthentication | One app, adaptive iPhone/iPad layouts — ADR-0010 |
 | Android (Phase 6, on hold) | **Kotlin + Jetpack Compose** (Material 3), OpenAPI-generated client, FCM, BiometricPrompt, Glance widgets | ADR-0010 |
@@ -38,7 +38,7 @@ This table includes both implemented and planned technology choices. Installed d
 | Email | SMTP / Resend + **React Email** | |
 | Logs/tracing | **pino + OpenTelemetry** | |
 | Lint & format | **ESLint** (flat config) + **typescript-eslint** (strict, type-aware), **Prettier** | One shared config in `packages/eslint-config` |
-| Tests | **Vitest**, **Playwright** (desktop/web, incl. RTL snapshots; the desktop launch test drives Electron with `playwright-core` 1.65.0), Swift Testing | Server tests run against a real Postgres: `embedded-postgres` (the same engine the desktop embeds), or `DIWAN_TEST_DATABASE_URL` for another one such as the Compose container |
+| Tests | **Vitest**, **Playwright** (desktop/web, incl. RTL snapshots; the desktop launch test drives Electron with `playwright-core` 1.65.0), Swift Testing | Server tests run against a real Postgres: `embedded-postgres` (the same engine the desktop embeds), or `APP_TEST_DATABASE_URL` for another one such as the Compose container |
 | Packaging | Docker Compose (server), **electron-builder 26.18.0** (desktop: macOS `.app`; Linux AppImage and `.deb` (building the `.deb` needs `ar`, from binutils); Windows NSIS installer; each x64 and arm64, [03 §2.7b](03-architecture.md), DIW-888), Xcode Cloud / TestFlight (iOS) | |
 | Network | Current private deployment: **Tailscale** and the transport rules in ADR-0015 | Target Community must also support local/on-premises and air-gapped networks; new transport support needs a security design |
 
@@ -64,7 +64,7 @@ diwan/
 │  ├─ ios/             # SwiftUI app for iPhone + iPad (Xcode project; DIW-303)
 │  └─ android/         # Kotlin + Compose app (Phase 6, on hold)
 ├─ packages/
-│  ├─ contracts/       # Zod schemas: entities, events, settings, actions → OpenAPI (+ swift/ DiwanAPI client, and NodeAPI/NodeAPIClient generated from proto/)
+│  ├─ contracts/       # Zod schemas: entities, events, settings, actions → OpenAPI (+ swift/ AppAPI client, and NodeAPI/NodeAPIClient generated from proto/)
 │  ├─ api-client/      # The TypeScript client generated from proto/, and its OpenAPI document (DIW-953)
 │  ├─ policy/          # Policy engine (pure TS)
 │  ├─ adapters/        # claude-code, codex, opencode, gemini-cli, pty-generic
@@ -73,7 +73,7 @@ diwan/
 │  ├─ templates/       # project templates (Node TS, Next.js, .NET, Python, SwiftUI, Terraform, Helm, docs; DIW-207)
 │  ├─ ui/              # React components mirroring the Figma library
 │  ├─ i18n/            # Message catalogs en/ar + glossary keys
-│  ├─ tokens/          # Design tokens generated from the Figma variables (CSS vars, TS constants, + swift/ DiwanTokens)
+│  ├─ tokens/          # Design tokens generated from the Figma variables (CSS vars, TS constants, + swift/ DesignTokens)
 │  ├─ eslint-config/   # Shared ESLint flat config (tooling only, not shipped)
 │  └─ skills/          # Built-in Diwan skills (DIW-501)
 ├─ node/               # The Go node: cmd/appnode and internal/<area> (DIW-952; migration plan layout)
@@ -85,18 +85,18 @@ diwan/
 
 ## 3. Design tokens pipeline
 
-Figma variables (Primitives, Color Light/Dark, Dimension, Language English/العربية) → exported JSON → `packages/tokens` build. Every name comes from the variable's **code syntax** in Figma (WEB `var(--dw-…)`, iOS `Color.dw.…`), so Dev Mode and code use the same names. The generator fails if a variable has no code syntax, a name is used twice or an alias is broken.
+Figma variables (Primitives, Color Light/Dark, Dimension, Language English/العربية) → exported JSON → `packages/tokens` build. Every name comes from the variable's **code syntax** in Figma (WEB `var(--ds-…)`, iOS `Color.dw.…`), so Dev Mode and code use the same names. The generator fails if a variable has no code syntax, a name is used twice or an alias is broken.
 
 | Step | File |
 |---|---|
 | Export (read-only, through the Figma Plugin API, e.g. Figma MCP `use_figma`) | `packages/tokens/figma/export-variables.js` |
 | Committed export | `packages/tokens/figma/variables.json` |
-| Generate (`pnpm --filter @diwan/tokens generate`) | `css/tokens.css`, `src/generated/tokens.ts`, `swift/Sources/DiwanTokens/Tokens.swift` |
+| Generate (`pnpm --filter @diwan/tokens generate`) | `css/tokens.css`, `src/generated/tokens.ts`, `swift/Sources/DesignTokens/Tokens.swift` |
 
 Outputs (all committed; a test fails when they don't match the export):
 
-- `tokens.css` (`@diwan/tokens/tokens.css`) — `--dw-*` CSS variables. Primitives and dimensions on `:root`; semantic colours alias primitives (`--dw-bg-canvas: var(--dw-ink-50)`). Colour follows the OS (`prefers-color-scheme`) unless `data-theme="light"|"dark"` is set (S09 theme System/Light/Dark). Language values follow direction: `[dir="rtl"]` is العربية (Readex Pro, taller line heights, letter-spacing 0), `[dir="ltr"]` and the root are English. English `--dw-font-sans` is `"Geist", "Readex Pro", sans-serif`, so Arabic text in the English UI uses Readex Pro; Arabic is `"Readex Pro", sans-serif`. The fallback is added by the generator; Figma keeps one family per mode. An LTR island inside Arabic (`<bdi dir="ltr">` for code, keys, paths) gets the English values; code uses Geist Mono anyway.
-- `DiwanTokens` Swift package (`packages/tokens/swift`) — `Color.dw.*` (dynamic light/dark), `CGFloat.dw.*` (spacing, radius, layout) and `DWLanguage` (`.english`, `.arabic`, read as `@Environment(\.dwLanguage)`). Primitives stay internal: Swift exposes semantic colours only. Minimums iOS 16 / macOS 13 (`Locale.Language`); apps/ios sets its own, higher target. Test: `pnpm --filter @diwan/tokens swift:test` (needs SwiftUI, so macOS). CI runs it in `.github/workflows/swift-tokens.yml` on macOS, only when `packages/tokens/**` changes; it is not a required check.
+- `tokens.css` (`@diwan/tokens/tokens.css`) — `--ds-*` CSS variables. Primitives and dimensions on `:root`; semantic colours alias primitives (`--ds-bg-canvas: var(--ds-ink-50)`). Colour follows the OS (`prefers-color-scheme`) unless `data-theme="light"|"dark"` is set (S09 theme System/Light/Dark). Language values follow direction: `[dir="rtl"]` is العربية (Readex Pro, taller line heights, letter-spacing 0), `[dir="ltr"]` and the root are English. English `--ds-font-sans` is `"Geist", "Readex Pro", sans-serif`, so Arabic text in the English UI uses Readex Pro; Arabic is `"Readex Pro", sans-serif`. The fallback is added by the generator; Figma keeps one family per mode. An LTR island inside Arabic (`<bdi dir="ltr">` for code, keys, paths) gets the English values; code uses Geist Mono anyway.
+- `DesignTokens` Swift package (`packages/tokens/swift`) — `Color.dw.*` (dynamic light/dark), `CGFloat.dw.*` (spacing, radius, layout) and `DWLanguage` (`.english`, `.arabic`, read as `@Environment(\.dwLanguage)`). Primitives stay internal: Swift exposes semantic colours only. Minimums iOS 16 / macOS 13 (`Locale.Language`); apps/ios sets its own, higher target. Test: `pnpm --filter @diwan/tokens swift:test` (needs SwiftUI, so macOS). CI runs it in `.github/workflows/swift-tokens.yml` on macOS, only when `packages/tokens/**` changes; it is not a required check.
 - TypeScript constants (`@diwan/tokens`) — the same tokens with resolved values, keyed by Figma name, for charts; `cssVar(name)` returns the code syntax.
 
 To change a token: edit the variable in Figma (set its code syntax if it is new), run the export script, save the result as `figma/variables.json`, then run `generate`.

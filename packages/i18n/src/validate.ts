@@ -465,7 +465,10 @@ function validateOneMessage(key: string, text: unknown, env: MessageCheckEnv): v
   const source = env.baseStructure(key);
   checkArgumentsAndForms(key, structure, source, env.required, error);
 
-  if (!env.sameLanguage && text === env.base.messages[key]) warn(key, "sameAsSource");
+  // The brand-only label is supplied in the active language at runtime.
+  if (!env.sameLanguage && text !== "{brand}" && text === env.base.messages[key]) {
+    warn(key, "sameAsSource");
+  }
   if (meta.maxLength !== undefined) {
     warnMaxLength(key, structure, meta.maxLength, meta.args, env.numbers, warn);
   }

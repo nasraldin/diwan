@@ -4,12 +4,12 @@ Use the matching installer for your processor. For a beta from GitHub, open the 
 
 For Windows 11 on an x64 PC or an Arm PC. You need administrator approval to install Diwan for this PC.
 
-1. **Download** `…-windows-x64-setup.exe` (most PCs) or `…-windows-arm64-setup.exe` (Arm PCs, such as Snapdragon laptops).
+1. **Download** `diwan-<version>-windows-x64-setup.exe` (most PCs) or `diwan-<version>-windows-arm64-setup.exe` (Arm PCs, such as Snapdragon laptops).
 2. **Run the installer.** Windows SmartScreen may stop it, because the installer is not yet code-signed for Windows:
    1. Choose **More info**.
    2. Check that the file name is the one you downloaded, then choose **Run anyway**.
 3. **Approve the Windows installation prompt.** The installer finishes and puts the app in your Start menu.
-4. **Open the app** from the Start menu.
+4. **Open Diwan** from the Start menu.
 
 ![The app's first window on Windows 11](images/windows-first-window.png)
 

@@ -71,7 +71,7 @@ export {
 export { isTimeValue, TIME_PATTERN, TimeRange, type TimeRangeProps } from "./time-range.js";
 export { ChatBubble, type ChatBubbleProps } from "./chat-bubble.js";
 export { Composer, type ComposerProps } from "./composer.js";
-export { DiwanAvatar, type DiwanAvatarProps } from "./diwan-avatar.js";
+export { AssistantAvatar, type AssistantAvatarProps } from "./assistant-avatar.js";
 export { type FlowLayout, LayoutSwitch, type LayoutSwitchProps } from "./layout-switch.js";
 export { LogoSymbol, type LogoSymbolProps } from "./logo-symbol.js";
 export { type ActionMode, ModeMenu, type ModeMenuProps } from "./mode-menu.js";

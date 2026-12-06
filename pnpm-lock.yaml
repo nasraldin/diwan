@@ -699,6 +699,9 @@ importers:
 
   packages/i18n:
     dependencies:
+      '@diwan/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       i18next:
         specifier: 'catalog:'
         version: 27.2.10(typescript@7.0.2)
@@ -709,9 +712,6 @@ importers:
         specifier: 'catalog:'
         version: 12.2.1
     devDependencies:
-      '@diwan/contracts':
-        specifier: workspace:*
-        version: link:../contracts
       '@diwan/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config

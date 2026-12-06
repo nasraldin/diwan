@@ -1,7 +1,7 @@
 # Diwan-specific Semgrep rules (CodeQL will not own these).
 # Run: pnpm check:semgrep  →  semgrep scan --config config/semgrep --error
 rules:
-  - id: diwan.runner-no-raw-git
+  - id: project.runner-no-raw-git
     languages: [typescript]
     severity: ERROR
     message: >
@@ -24,7 +24,7 @@ rules:
       - pattern: spawnSync("git", ...)
       - pattern: runProgram("git", ...)
 
-  - id: diwan.no-log-secret-field
+  - id: project.no-log-secret-field
     languages: [typescript]
     severity: ERROR
     message: >
@@ -74,7 +74,7 @@ rules:
       - pattern: "$LOGGER.error({..., secretKey: $X, ...}, ...)"
 
   # The Go node's twins of the two rules above (DIW-962).
-  - id: diwan.node-runner-no-raw-git
+  - id: project.node-runner-no-raw-git
     languages: [go]
     severity: ERROR
     message: >
@@ -94,7 +94,7 @@ rules:
       - pattern: exec.CommandContext($CTX, "git", ...)
       - pattern: program.Run($CTX, "git", ...)
 
-  - id: diwan.node-no-log-secret-field
+  - id: project.node-no-log-secret-field
     languages: [go]
     severity: ERROR
     message: >

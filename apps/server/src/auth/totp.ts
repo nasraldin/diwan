@@ -1,3 +1,4 @@
+import { brand } from "@diwan/contracts/brand";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
@@ -58,6 +59,7 @@ export function verifyTotp(
 }
 
 export function otpauthUri(secretBase32: string, email: string): string {
-  const label = encodeURIComponent(`Diwan:${email}`).replaceAll("%3A", ":");
-  return `otpauth://totp/${label}?secret=${secretBase32}&issuer=Diwan&algorithm=SHA1&digits=6&period=${String(PERIOD_SECONDS)}`;
+  const issuer = brand.name.en;
+  const label = encodeURIComponent(`${issuer}:${email}`).replaceAll("%3A", ":");
+  return `otpauth://totp/${label}?secret=${secretBase32}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=${String(PERIOD_SECONDS)}`;
 }

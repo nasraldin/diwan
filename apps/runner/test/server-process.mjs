@@ -5,10 +5,10 @@ import { startServer } from "@diwan/server";
 import { pino } from "pino";
 
 const server = await startServer({
-  databaseUrl: process.env.DIWAN_E2E_DATABASE_URL,
-  port: Number(process.env.DIWAN_E2E_PORT),
-  secretKey: Buffer.from(process.env.DIWAN_E2E_SECRET_KEY, "base64"),
-  logger: pino({ level: process.env.DIWAN_TEST_LOG ?? "silent" }),
+  databaseUrl: process.env.APP_E2E_DATABASE_URL,
+  port: Number(process.env.APP_E2E_PORT),
+  secretKey: Buffer.from(process.env.APP_E2E_SECRET_KEY, "base64"),
+  logger: pino({ level: process.env.APP_TEST_LOG ?? "silent" }),
   runnerHub: { sweepIntervalMs: 200 },
 });
 process.on("message", (message) => {

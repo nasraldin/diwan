@@ -870,11 +870,13 @@ On 16 November 2026 the owner noted that opening a project shows no navigation o
 
 On 16 November 2026 the owner stated that the product name is not final and must not appear in code or configuration: neutral names everywhere, and the name in one place, so that choosing the final name changes only the brand. This answers DIW-899. Today the name appears about 2,360 times in 374 code and configuration files. [ADR-0022](adr/0022-product-name-in-one-place.md) (proposed), [plan](superpowers/plans/2026-11-16-neutral-names.md). The design system file is done; **every code row is Proposed until the owner approves the plan**.
 
+On 6 December 2026 the owner confirmed **Diwan** (ديوان), the desktop and Windows application ID `com.nasraldin.diwan`, and the neutral naming conventions from PR #135. The shared brand configuration is in [packages/contracts](../packages/contracts/src/brand.json).
+
 | Key | Status | Task | Depends on | Size |
 |---|---|---|---|---|
 | DIW-918 | Proposed | `config/brand.json` and its schema: display name per language, CLI name, app id, URL scheme, data folder, database and Temporal names, Keychain service, domains | ADR-0022 accepted | S |
 | DIW-919 | Proposed | Tokens: `--dw-*` to `--ds-*` (about 2,020 uses), generator and Swift output regenerated | library published | M |
-| DIW-920 | Proposed | Packages: `@diwan/*` to `@repo/*` in eleven workspaces | — | M |
+| DIW-920 | Withdrawn | Workspace package scope (`@diwan`) | — | M |
 | DIW-921 | Proposed | Environment variables: `DIWAN_*` to `APP_*` (about thirty), including `deploy/`, `infra/` and `.github/`; the server refuses old names | — | M |
 | DIW-922 | Proposed | System identifiers (product name, app id, URL scheme, data folder, database, Temporal, Keychain) read from the brand configuration | 918 | M |
 | DIW-923 | Proposed | Strings interpolate `{brand}`; feature terms in the glossary lose the name | 918 | M |
