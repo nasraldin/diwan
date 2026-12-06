@@ -76,8 +76,8 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  spike-integration-coverage:
-    name: Go spike integration coverage
+  linux-integration-coverage:
+    name: Linux integration coverage
     if: ${{ vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     # The graph spike pins an arm64 Linux JRE. This runner uses one disposable VM per job.
     runs-on: [self-hosted, ARM64, linux-desktop]
@@ -155,19 +155,43 @@ jobs:
           )
           go tool covdata textfmt -i="$schema/coverage" -o=schema-spike-integration.out
           test -s schema-spike-integration.out
-      - name: Upload spike integration coverage
+      - name: Test the installed node lifecycle
+        run: |
+          native="$(mktemp -d)"
+          trap 'rm -rf "$native"' EXIT
+          mkdir "$native/builds" "$native/counters"
+          go -C node run ./_tools/preparetemporal
+          go -C node build -cover -ldflags='-X main.version=1.0.0' -o "$native/builds/appnode-1.0.0" ./cmd/appnode
+          go -C node build -cover -ldflags='-X main.version=2.0.0' -o "$native/builds/appnode-2.0.0" ./cmd/appnode
+          go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/appnode-3.0.0" ./internal/supervisor/service/testdata/brokennode
+          bash node/internal/supervisor/service/e2e/coverage-linux.sh "$native/builds" "$native/counters"
+          go tool covdata textfmt -i="$native/counters" -o=node-service-integration.out
+          test -s node-service-integration.out
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Test the desktop shell and collect renderer coverage
+        run: |
+          pnpm install --frozen-lockfile --prefer-offline
+          pnpm turbo run build --filter=@diwan/desktop...
+          pnpm --filter @diwan/desktop run test:e2e --coverage e2e/shell.e2e.test.ts
+          test -s apps/desktop/coverage/e2e/lcov.info
+          grep -q '^SF:src/renderer/' apps/desktop/coverage/e2e/lcov.info
+          sed 's|^SF:|SF:apps/desktop/|' apps/desktop/coverage/e2e/lcov.info > desktop-e2e.lcov
+      - name: Upload Linux integration coverage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: sonar-spike-integration-coverage
+          name: sonar-linux-integration-coverage
           path: |
             graph-spike-integration.out
             temporal-spike-integration.out
             schema-spike-integration.out
+            node-service-integration.out
+            desktop-e2e.lcov
           if-no-files-found: error
           retention-days: 1
 
   sonarqube:
-    needs: [windows-coverage, spike-integration-coverage]
+    needs: [windows-coverage, linux-integration-coverage]
     name: sonarqube
     if: ${{ vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ci-proxmox-linux
@@ -296,10 +320,10 @@ jobs:
           node --test --experimental-test-coverage --test-reporter=lcov src/*.test.ts \
             | sed 's|^SF:|SF:spikes/schema-clients/ts/|' > ../../../schema-client-tools.lcov
 
-      - name: Download spike integration coverage for this workflow run
+      - name: Download Linux integration coverage for this workflow run
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: sonar-spike-integration-coverage
+          name: sonar-linux-integration-coverage
 
       - name: Download Windows coverage for this workflow run
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -325,8 +349,8 @@ jobs:
             -Dsonar.scanner.responseTimeout=180
             -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
-            -Dsonar.go.coverage.reportPaths=windows-coverage.out,node-coverage.out,temporal-tool-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out,schema-spike-integration.out
-            -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov,schema-client-tools.lcov
+            -Dsonar.go.coverage.reportPaths=windows-coverage.out,node-coverage.out,temporal-tool-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out,schema-spike-integration.out,node-service-integration.out
+            -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov,schema-client-tools.lcov,desktop-e2e.lcov
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
 

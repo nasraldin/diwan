@@ -14,7 +14,7 @@ export default defineConfig({
       provider: "v8",
       autoAttachSubprocess: true,
       include: ["src/**/*.{ts,tsx}"],
-      reportsDirectory: "./coverage-e2e",
+      reportsDirectory: "./coverage/e2e",
       reporter: ["lcov"],
     },
   },
