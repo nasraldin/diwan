@@ -11477,11 +11477,963 @@
       "expected": "Machines & accounts"
     },
     {
+      "id": "en overview.projects",
+      "locale": "en-GB",
+      "message": "Projects",
+      "args": {},
+      "expected": "Projects"
+    },
+    {
+      "id": "en overview.newProject",
+      "locale": "en-GB",
+      "message": "New project",
+      "args": {},
+      "expected": "New project"
+    },
+    {
       "id": "en overview.setupComplete",
+      "locale": "en-GB",
+      "message": "Setup complete",
+      "args": {},
+      "expected": "Setup complete"
+    },
+    {
+      "id": "en setup.title",
+      "locale": "en-GB",
+      "message": "Set up {workspace}",
+      "args": {
+        "workspace": "Home"
+      },
+      "expected": "Set up Home"
+    },
+    {
+      "id": "en setup.intro",
+      "locale": "en-GB",
+      "message": "Let’s get {workspace} ready. Do these in any order, and skip what you don’t need yet.",
+      "args": {
+        "workspace": "Home"
+      },
+      "expected": "Let’s get Home ready. Do these in any order, and skip what you don’t need yet."
+    },
+    {
+      "id": "en setup.progress completed=2 total=6 minutes=0",
+      "locale": "en-GB",
+      "message": "{completed} of {total} · {minutes, plural, =0 {nothing more to do for now} one {about # minute left} other {about # minutes left}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 0
+      },
+      "expected": "2 of 6 · nothing more to do for now"
+    },
+    {
+      "id": "en setup.progress completed=2 total=6 minutes=1",
+      "locale": "en-GB",
+      "message": "{completed} of {total} · {minutes, plural, =0 {nothing more to do for now} one {about # minute left} other {about # minutes left}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 1
+      },
+      "expected": "2 of 6 · about 1 minute left"
+    },
+    {
+      "id": "en setup.progress completed=2 total=6 minutes=2",
+      "locale": "en-GB",
+      "message": "{completed} of {total} · {minutes, plural, =0 {nothing more to do for now} one {about # minute left} other {about # minutes left}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 2
+      },
+      "expected": "2 of 6 · about 2 minutes left"
+    },
+    {
+      "id": "en setup.progress completed=2 total=6 minutes=3",
+      "locale": "en-GB",
+      "message": "{completed} of {total} · {minutes, plural, =0 {nothing more to do for now} one {about # minute left} other {about # minutes left}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 3
+      },
+      "expected": "2 of 6 · about 3 minutes left"
+    },
+    {
+      "id": "en setup.progress completed=2 total=6 minutes=10",
+      "locale": "en-GB",
+      "message": "{completed} of {total} · {minutes, plural, =0 {nothing more to do for now} one {about # minute left} other {about # minutes left}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 10
+      },
+      "expected": "2 of 6 · about 10 minutes left"
+    },
+    {
+      "id": "en setup.progress completed=2 total=6 minutes=11",
+      "locale": "en-GB",
+      "message": "{completed} of {total} · {minutes, plural, =0 {nothing more to do for now} one {about # minute left} other {about # minutes left}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 11
+      },
+      "expected": "2 of 6 · about 11 minutes left"
+    },
+    {
+      "id": "en setup.progress completed=2 total=6 minutes=99",
+      "locale": "en-GB",
+      "message": "{completed} of {total} · {minutes, plural, =0 {nothing more to do for now} one {about # minute left} other {about # minutes left}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 99
+      },
+      "expected": "2 of 6 · about 99 minutes left"
+    },
+    {
+      "id": "en setup.progress completed=2 total=6 minutes=100",
+      "locale": "en-GB",
+      "message": "{completed} of {total} · {minutes, plural, =0 {nothing more to do for now} one {about # minute left} other {about # minutes left}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 100
+      },
+      "expected": "2 of 6 · about 100 minutes left"
+    },
+    {
+      "id": "en setup.progress completed=2 total=6 minutes=101",
+      "locale": "en-GB",
+      "message": "{completed} of {total} · {minutes, plural, =0 {nothing more to do for now} one {about # minute left} other {about # minutes left}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 101
+      },
+      "expected": "2 of 6 · about 101 minutes left"
+    },
+    {
+      "id": "en setup.progress completed=2 total=6 minutes=102",
+      "locale": "en-GB",
+      "message": "{completed} of {total} · {minutes, plural, =0 {nothing more to do for now} one {about # minute left} other {about # minutes left}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 102
+      },
+      "expected": "2 of 6 · about 102 minutes left"
+    },
+    {
+      "id": "en setup.progress completed=2 total=6 minutes=103",
+      "locale": "en-GB",
+      "message": "{completed} of {total} · {minutes, plural, =0 {nothing more to do for now} one {about # minute left} other {about # minutes left}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 103
+      },
+      "expected": "2 of 6 · about 103 minutes left"
+    },
+    {
+      "id": "en setup.progress completed=2 total=6 minutes=111",
+      "locale": "en-GB",
+      "message": "{completed} of {total} · {minutes, plural, =0 {nothing more to do for now} one {about # minute left} other {about # minutes left}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 111
+      },
+      "expected": "2 of 6 · about 111 minutes left"
+    },
+    {
+      "id": "en setup.progress completed=2 total=6 minutes=1234",
+      "locale": "en-GB",
+      "message": "{completed} of {total} · {minutes, plural, =0 {nothing more to do for now} one {about # minute left} other {about # minutes left}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 1234
+      },
+      "expected": "2 of 6 · about 1,234 minutes left"
+    },
+    {
+      "id": "en setup.change",
+      "locale": "en-GB",
+      "message": "Change",
+      "args": {},
+      "expected": "Change"
+    },
+    {
+      "id": "en setup.why",
+      "locale": "en-GB",
+      "message": "Why?",
+      "args": {},
+      "expected": "Why?"
+    },
+    {
+      "id": "en setup.showDashboard",
+      "locale": "en-GB",
+      "message": "Show the dashboard",
+      "args": {},
+      "expected": "Show the dashboard"
+    },
+    {
+      "id": "en setup.machine.title",
+      "locale": "en-GB",
+      "message": "This machine",
+      "args": {},
+      "expected": "This machine"
+    },
+    {
+      "id": "en setup.machine.description",
+      "locale": "en-GB",
+      "message": "Check the tools on this Mac and choose its runner folder",
+      "args": {},
+      "expected": "Check the tools on this Mac and choose its runner folder"
+    },
+    {
+      "id": "en setup.machine.summary",
+      "locale": "en-GB",
+      "message": "{tools} found · {folder}",
+      "args": {
+        "tools": "Claude Code, Codex and Git",
+        "folder": "~/Diwan"
+      },
+      "expected": "Claude Code, Codex and Git found · ~/Diwan"
+    },
+    {
+      "id": "en setup.machine.summaryNone",
+      "locale": "en-GB",
+      "message": "No agents or Git found · {folder}",
+      "args": {
+        "folder": "~/Diwan"
+      },
+      "expected": "No agents or Git found · ~/Diwan"
+    },
+    {
+      "id": "en setup.machine.found",
+      "locale": "en-GB",
+      "message": "The app found these tools on {machine}. Agents can use any tool that’s signed in.",
+      "args": {
+        "machine": "This Mac"
+      },
+      "expected": "The app found these tools on This Mac. Agents can use any tool that’s signed in."
+    },
+    {
+      "id": "en setup.machine.scanning",
+      "locale": "en-GB",
+      "message": "Checking the tools on {machine}…",
+      "args": {
+        "machine": "This Mac"
+      },
+      "expected": "Checking the tools on This Mac…"
+    },
+    {
+      "id": "en setup.machine.none",
+      "locale": "en-GB",
+      "message": "Choose the runner folder, and the app checks the tools on this Mac.",
+      "args": {},
+      "expected": "Choose the runner folder, and the app checks the tools on this Mac."
+    },
+    {
+      "id": "en setup.machine.server",
+      "locale": "en-GB",
+      "message": "To use agents on this Mac, connect it to your server: enter the command from Add a machine in Terminal.",
+      "args": {},
+      "expected": "To use agents on this Mac, connect it to your server: enter the command from Add a machine in Terminal."
+    },
+    {
+      "id": "en setup.machine.setUp",
+      "locale": "en-GB",
+      "message": "Set up this Mac",
+      "args": {},
+      "expected": "Set up this Mac"
+    },
+    {
+      "id": "en setup.machine.folderHint",
+      "locale": "en-GB",
+      "message": "Each workspace gets its own folder here. Agents never write to your main copy.",
+      "args": {},
+      "expected": "Each workspace gets its own folder here. Agents never write to your main copy."
+    },
+    {
+      "id": "en setup.tool.signedIn",
+      "locale": "en-GB",
+      "message": "Signed in",
+      "args": {},
+      "expected": "Signed in"
+    },
+    {
+      "id": "en setup.tool.signedOut",
+      "locale": "en-GB",
+      "message": "Not signed in",
+      "args": {},
+      "expected": "Not signed in"
+    },
+    {
+      "id": "en setup.tool.ready",
       "locale": "en-GB",
       "message": "Ready",
       "args": {},
       "expected": "Ready"
+    },
+    {
+      "id": "en setup.tool.outdated",
+      "locale": "en-GB",
+      "message": "Needs an update",
+      "args": {},
+      "expected": "Needs an update"
+    },
+    {
+      "id": "en setup.tool.missing",
+      "locale": "en-GB",
+      "message": "Not installed",
+      "args": {},
+      "expected": "Not installed"
+    },
+    {
+      "id": "en setup.machines.title",
+      "locale": "en-GB",
+      "message": "Machines",
+      "args": {},
+      "expected": "Machines"
+    },
+    {
+      "id": "en setup.machines.description",
+      "locale": "en-GB",
+      "message": "The machines that do the work for {workspace}",
+      "args": {
+        "workspace": "Home"
+      },
+      "expected": "The machines that do the work for Home"
+    },
+    {
+      "id": "en setup.machines.summary online=0",
+      "locale": "en-GB",
+      "message": "{machines} · {online, plural, =0 {none online} one {# online} other {# online}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 0
+      },
+      "expected": "This Mac and Mac mini · none online"
+    },
+    {
+      "id": "en setup.machines.summary online=1",
+      "locale": "en-GB",
+      "message": "{machines} · {online, plural, =0 {none online} one {# online} other {# online}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 1
+      },
+      "expected": "This Mac and Mac mini · 1 online"
+    },
+    {
+      "id": "en setup.machines.summary online=2",
+      "locale": "en-GB",
+      "message": "{machines} · {online, plural, =0 {none online} one {# online} other {# online}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 2
+      },
+      "expected": "This Mac and Mac mini · 2 online"
+    },
+    {
+      "id": "en setup.machines.summary online=3",
+      "locale": "en-GB",
+      "message": "{machines} · {online, plural, =0 {none online} one {# online} other {# online}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 3
+      },
+      "expected": "This Mac and Mac mini · 3 online"
+    },
+    {
+      "id": "en setup.machines.summary online=10",
+      "locale": "en-GB",
+      "message": "{machines} · {online, plural, =0 {none online} one {# online} other {# online}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 10
+      },
+      "expected": "This Mac and Mac mini · 10 online"
+    },
+    {
+      "id": "en setup.machines.summary online=11",
+      "locale": "en-GB",
+      "message": "{machines} · {online, plural, =0 {none online} one {# online} other {# online}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 11
+      },
+      "expected": "This Mac and Mac mini · 11 online"
+    },
+    {
+      "id": "en setup.machines.summary online=99",
+      "locale": "en-GB",
+      "message": "{machines} · {online, plural, =0 {none online} one {# online} other {# online}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 99
+      },
+      "expected": "This Mac and Mac mini · 99 online"
+    },
+    {
+      "id": "en setup.machines.summary online=100",
+      "locale": "en-GB",
+      "message": "{machines} · {online, plural, =0 {none online} one {# online} other {# online}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 100
+      },
+      "expected": "This Mac and Mac mini · 100 online"
+    },
+    {
+      "id": "en setup.machines.summary online=101",
+      "locale": "en-GB",
+      "message": "{machines} · {online, plural, =0 {none online} one {# online} other {# online}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 101
+      },
+      "expected": "This Mac and Mac mini · 101 online"
+    },
+    {
+      "id": "en setup.machines.summary online=102",
+      "locale": "en-GB",
+      "message": "{machines} · {online, plural, =0 {none online} one {# online} other {# online}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 102
+      },
+      "expected": "This Mac and Mac mini · 102 online"
+    },
+    {
+      "id": "en setup.machines.summary online=103",
+      "locale": "en-GB",
+      "message": "{machines} · {online, plural, =0 {none online} one {# online} other {# online}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 103
+      },
+      "expected": "This Mac and Mac mini · 103 online"
+    },
+    {
+      "id": "en setup.machines.summary online=111",
+      "locale": "en-GB",
+      "message": "{machines} · {online, plural, =0 {none online} one {# online} other {# online}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 111
+      },
+      "expected": "This Mac and Mac mini · 111 online"
+    },
+    {
+      "id": "en setup.machines.summary online=1234",
+      "locale": "en-GB",
+      "message": "{machines} · {online, plural, =0 {none online} one {# online} other {# online}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 1234
+      },
+      "expected": "This Mac and Mac mini · 1,234 online"
+    },
+    {
+      "id": "en setup.machines.lastSeen",
+      "locale": "en-GB",
+      "message": "Offline · last seen {time}",
+      "args": {
+        "time": "2 hours ago"
+      },
+      "expected": "Offline · last seen 2 hours ago"
+    },
+    {
+      "id": "en setup.machines.draining",
+      "locale": "en-GB",
+      "message": "Finishing its runs",
+      "args": {},
+      "expected": "Finishing its runs"
+    },
+    {
+      "id": "en setup.machines.offlineTitle",
+      "locale": "en-GB",
+      "message": "{name} is offline",
+      "args": {
+        "name": "Mac mini"
+      },
+      "expected": "Mac mini is offline"
+    },
+    {
+      "id": "en setup.machines.offlineBody",
+      "locale": "en-GB",
+      "message": "Runs can’t start on it until it’s back. Check that it’s turned on and connected to the network.",
+      "args": {},
+      "expected": "Runs can’t start on it until it’s back. Check that it’s turned on and connected to the network."
+    },
+    {
+      "id": "en setup.machines.add",
+      "locale": "en-GB",
+      "message": "Add another machine",
+      "args": {},
+      "expected": "Add another machine"
+    },
+    {
+      "id": "en setup.machines.addLocked",
+      "locale": "en-GB",
+      "message": "Other machines can join when the app is on a server they can reach. Here it accepts connections from this Mac only.",
+      "args": {},
+      "expected": "Other machines can join when the app is on a server they can reach. Here it accepts connections from this Mac only."
+    },
+    {
+      "id": "en setup.accounts.title",
+      "locale": "en-GB",
+      "message": "Agent accounts",
+      "args": {},
+      "expected": "Agent accounts"
+    },
+    {
+      "id": "en setup.accounts.description",
+      "locale": "en-GB",
+      "message": "The accounts agents can use",
+      "args": {},
+      "expected": "The accounts agents can use"
+    },
+    {
+      "id": "en setup.accounts.summary count=0",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# account active} other {# accounts active}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "0 accounts active"
+    },
+    {
+      "id": "en setup.accounts.summary count=1",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# account active} other {# accounts active}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "1 account active"
+    },
+    {
+      "id": "en setup.accounts.summary count=2",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# account active} other {# accounts active}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "2 accounts active"
+    },
+    {
+      "id": "en setup.accounts.summary count=3",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# account active} other {# accounts active}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 accounts active"
+    },
+    {
+      "id": "en setup.accounts.summary count=10",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# account active} other {# accounts active}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 accounts active"
+    },
+    {
+      "id": "en setup.accounts.summary count=11",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# account active} other {# accounts active}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 accounts active"
+    },
+    {
+      "id": "en setup.accounts.summary count=99",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# account active} other {# accounts active}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 accounts active"
+    },
+    {
+      "id": "en setup.accounts.summary count=100",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# account active} other {# accounts active}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 accounts active"
+    },
+    {
+      "id": "en setup.accounts.summary count=101",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# account active} other {# accounts active}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 accounts active"
+    },
+    {
+      "id": "en setup.accounts.summary count=102",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# account active} other {# accounts active}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 accounts active"
+    },
+    {
+      "id": "en setup.accounts.summary count=103",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# account active} other {# accounts active}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 accounts active"
+    },
+    {
+      "id": "en setup.accounts.summary count=111",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# account active} other {# accounts active}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 accounts active"
+    },
+    {
+      "id": "en setup.accounts.summary count=1234",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# account active} other {# accounts active}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 accounts active"
+    },
+    {
+      "id": "en setup.accounts.body",
+      "locale": "en-GB",
+      "message": "Each agent signed in on one of your machines shows here. The sign-in stays on that machine; the app keeps only a reference.",
+      "args": {},
+      "expected": "Each agent signed in on one of your machines shows here. The sign-in stays on that machine; the app keeps only a reference."
+    },
+    {
+      "id": "en setup.accounts.empty",
+      "locale": "en-GB",
+      "message": "No agent is signed in yet. Sign in to {agents} on a machine, and it shows here.",
+      "args": {
+        "agents": "Claude Code, Codex, Gemini CLI or opencode"
+      },
+      "expected": "No agent is signed in yet. Sign in to Claude Code, Codex, Gemini CLI or opencode on a machine, and it shows here."
+    },
+    {
+      "id": "en setup.accounts.addKey",
+      "locale": "en-GB",
+      "message": "Add an API key",
+      "args": {},
+      "expected": "Add an API key"
+    },
+    {
+      "id": "en setup.accounts.addKeyLocked",
+      "locale": "en-GB",
+      "message": "Adding API keys isn’t in this version of the app yet.",
+      "args": {},
+      "expected": "Adding API keys isn’t in this version of the app yet."
+    },
+    {
+      "id": "en setup.hosts.title",
+      "locale": "en-GB",
+      "message": "Code hosts",
+      "args": {},
+      "expected": "Code hosts"
+    },
+    {
+      "id": "en setup.hosts.description",
+      "locale": "en-GB",
+      "message": "Connect GitHub or GitLab, or keep repositories local",
+      "args": {},
+      "expected": "Connect GitHub or GitLab, or keep repositories local"
+    },
+    {
+      "id": "en setup.hosts.why",
+      "locale": "en-GB",
+      "message": "Connecting a code host isn’t in this version of the app yet.",
+      "args": {},
+      "expected": "Connecting a code host isn’t in this version of the app yet."
+    },
+    {
+      "id": "en setup.project.title",
+      "locale": "en-GB",
+      "message": "First project",
+      "args": {},
+      "expected": "First project"
+    },
+    {
+      "id": "en setup.project.description",
+      "locale": "en-GB",
+      "message": "Connect a code host first",
+      "args": {},
+      "expected": "Connect a code host first"
+    },
+    {
+      "id": "en setup.project.why",
+      "locale": "en-GB",
+      "message": "Projects need a code host. Connect GitHub or GitLab, or choose Local only, in step 4.",
+      "args": {},
+      "expected": "Projects need a code host. Connect GitHub or GitLab, or choose Local only, in step 4."
+    },
+    {
+      "id": "en setup.mobile.title",
+      "locale": "en-GB",
+      "message": "Take the app with you",
+      "args": {},
+      "expected": "Take the app with you"
+    },
+    {
+      "id": "en setup.mobile.description",
+      "locale": "en-GB",
+      "message": "Optional. Pair your iPhone or link Telegram for alerts on the go",
+      "args": {},
+      "expected": "Optional. Pair your iPhone or link Telegram for alerts on the go"
+    },
+    {
+      "id": "en setup.mobile.why",
+      "locale": "en-GB",
+      "message": "Pairing an iPhone and linking Telegram aren’t in this version of the app yet.",
+      "args": {},
+      "expected": "Pairing an iPhone and linking Telegram aren’t in this version of the app yet."
+    },
+    {
+      "id": "en setup.help.title",
+      "locale": "en-GB",
+      "message": "What is a workspace?",
+      "args": {},
+      "expected": "What is a workspace?"
+    },
+    {
+      "id": "en setup.help.body",
+      "locale": "en-GB",
+      "message": "A separate space with its own projects, machines, accounts and rules, like Work and Home.",
+      "args": {},
+      "expected": "A separate space with its own projects, machines, accounts and rules, like Work and Home."
+    },
+    {
+      "id": "en setup.folders.title",
+      "locale": "en-GB",
+      "message": "Folder layout",
+      "args": {},
+      "expected": "Folder layout"
+    },
+    {
+      "id": "en setup.folders.body",
+      "locale": "en-GB",
+      "message": "Your main copy is yours. Agents work only in sandboxes.",
+      "args": {},
+      "expected": "Your main copy is yours. Agents work only in sandboxes."
+    },
+    {
+      "id": "en setup.folders.workspace",
+      "locale": "en-GB",
+      "message": "workspace",
+      "args": {},
+      "expected": "workspace"
+    },
+    {
+      "id": "en setup.folders.internal",
+      "locale": "en-GB",
+      "message": "sandboxes, logs",
+      "args": {},
+      "expected": "sandboxes, logs"
+    },
+    {
+      "id": "en setup.addMachine.eyebrow",
+      "locale": "en-GB",
+      "message": "C2 · Machines",
+      "args": {},
+      "expected": "C2 · Machines"
+    },
+    {
+      "id": "en setup.addMachine.body",
+      "locale": "en-GB",
+      "message": "Enter this command on the machine you want to add. The code works once.",
+      "args": {},
+      "expected": "Enter this command on the machine you want to add. The code works once."
+    },
+    {
+      "id": "en setup.addMachine.copy",
+      "locale": "en-GB",
+      "message": "Copy",
+      "args": {},
+      "expected": "Copy"
+    },
+    {
+      "id": "en setup.addMachine.code",
+      "locale": "en-GB",
+      "message": "One-time code",
+      "args": {},
+      "expected": "One-time code"
+    },
+    {
+      "id": "en setup.addMachine.expiresIn",
+      "locale": "en-GB",
+      "message": "Expires in {time}",
+      "args": {
+        "time": "14:32"
+      },
+      "expected": "Expires in 14:32"
+    },
+    {
+      "id": "en setup.addMachine.waiting",
+      "locale": "en-GB",
+      "message": "Waiting for the machine to connect…",
+      "args": {},
+      "expected": "Waiting for the machine to connect…"
+    },
+    {
+      "id": "en setup.addMachine.connected",
+      "locale": "en-GB",
+      "message": "{name} is connected.",
+      "args": {
+        "name": "Mac mini"
+      },
+      "expected": "Mac mini is connected."
+    },
+    {
+      "id": "en setup.addMachine.expiredTitle",
+      "locale": "en-GB",
+      "message": "This code has expired",
+      "args": {},
+      "expected": "This code has expired"
+    },
+    {
+      "id": "en setup.addMachine.expiredBody minutes=0",
+      "locale": "en-GB",
+      "message": "{minutes, plural, one {Codes work for # minute.} other {Codes work for # minutes.}} Get a new one, then enter the command again.",
+      "args": {
+        "minutes": 0
+      },
+      "expected": "Codes work for 0 minutes. Get a new one, then enter the command again."
+    },
+    {
+      "id": "en setup.addMachine.expiredBody minutes=1",
+      "locale": "en-GB",
+      "message": "{minutes, plural, one {Codes work for # minute.} other {Codes work for # minutes.}} Get a new one, then enter the command again.",
+      "args": {
+        "minutes": 1
+      },
+      "expected": "Codes work for 1 minute. Get a new one, then enter the command again."
+    },
+    {
+      "id": "en setup.addMachine.expiredBody minutes=2",
+      "locale": "en-GB",
+      "message": "{minutes, plural, one {Codes work for # minute.} other {Codes work for # minutes.}} Get a new one, then enter the command again.",
+      "args": {
+        "minutes": 2
+      },
+      "expected": "Codes work for 2 minutes. Get a new one, then enter the command again."
+    },
+    {
+      "id": "en setup.addMachine.expiredBody minutes=3",
+      "locale": "en-GB",
+      "message": "{minutes, plural, one {Codes work for # minute.} other {Codes work for # minutes.}} Get a new one, then enter the command again.",
+      "args": {
+        "minutes": 3
+      },
+      "expected": "Codes work for 3 minutes. Get a new one, then enter the command again."
+    },
+    {
+      "id": "en setup.addMachine.expiredBody minutes=10",
+      "locale": "en-GB",
+      "message": "{minutes, plural, one {Codes work for # minute.} other {Codes work for # minutes.}} Get a new one, then enter the command again.",
+      "args": {
+        "minutes": 10
+      },
+      "expected": "Codes work for 10 minutes. Get a new one, then enter the command again."
+    },
+    {
+      "id": "en setup.addMachine.expiredBody minutes=11",
+      "locale": "en-GB",
+      "message": "{minutes, plural, one {Codes work for # minute.} other {Codes work for # minutes.}} Get a new one, then enter the command again.",
+      "args": {
+        "minutes": 11
+      },
+      "expected": "Codes work for 11 minutes. Get a new one, then enter the command again."
+    },
+    {
+      "id": "en setup.addMachine.expiredBody minutes=99",
+      "locale": "en-GB",
+      "message": "{minutes, plural, one {Codes work for # minute.} other {Codes work for # minutes.}} Get a new one, then enter the command again.",
+      "args": {
+        "minutes": 99
+      },
+      "expected": "Codes work for 99 minutes. Get a new one, then enter the command again."
+    },
+    {
+      "id": "en setup.addMachine.expiredBody minutes=100",
+      "locale": "en-GB",
+      "message": "{minutes, plural, one {Codes work for # minute.} other {Codes work for # minutes.}} Get a new one, then enter the command again.",
+      "args": {
+        "minutes": 100
+      },
+      "expected": "Codes work for 100 minutes. Get a new one, then enter the command again."
+    },
+    {
+      "id": "en setup.addMachine.expiredBody minutes=101",
+      "locale": "en-GB",
+      "message": "{minutes, plural, one {Codes work for # minute.} other {Codes work for # minutes.}} Get a new one, then enter the command again.",
+      "args": {
+        "minutes": 101
+      },
+      "expected": "Codes work for 101 minutes. Get a new one, then enter the command again."
+    },
+    {
+      "id": "en setup.addMachine.expiredBody minutes=102",
+      "locale": "en-GB",
+      "message": "{minutes, plural, one {Codes work for # minute.} other {Codes work for # minutes.}} Get a new one, then enter the command again.",
+      "args": {
+        "minutes": 102
+      },
+      "expected": "Codes work for 102 minutes. Get a new one, then enter the command again."
+    },
+    {
+      "id": "en setup.addMachine.expiredBody minutes=103",
+      "locale": "en-GB",
+      "message": "{minutes, plural, one {Codes work for # minute.} other {Codes work for # minutes.}} Get a new one, then enter the command again.",
+      "args": {
+        "minutes": 103
+      },
+      "expected": "Codes work for 103 minutes. Get a new one, then enter the command again."
+    },
+    {
+      "id": "en setup.addMachine.expiredBody minutes=111",
+      "locale": "en-GB",
+      "message": "{minutes, plural, one {Codes work for # minute.} other {Codes work for # minutes.}} Get a new one, then enter the command again.",
+      "args": {
+        "minutes": 111
+      },
+      "expected": "Codes work for 111 minutes. Get a new one, then enter the command again."
+    },
+    {
+      "id": "en setup.addMachine.expiredBody minutes=1234",
+      "locale": "en-GB",
+      "message": "{minutes, plural, one {Codes work for # minute.} other {Codes work for # minutes.}} Get a new one, then enter the command again.",
+      "args": {
+        "minutes": 1234
+      },
+      "expected": "Codes work for 1,234 minutes. Get a new one, then enter the command again."
+    },
+    {
+      "id": "en setup.addMachine.newCode",
+      "locale": "en-GB",
+      "message": "Get a new code",
+      "args": {},
+      "expected": "Get a new code"
     },
     {
       "id": "en palette.group.actions",
@@ -13055,6 +14007,16 @@
       "message": "Manage workspaces",
       "args": {},
       "expected": "Manage workspaces"
+    },
+    {
+      "id": "en workspace.settingUp completed=2 total=6",
+      "locale": "en-GB",
+      "message": "Setting up · {completed} of {total}",
+      "args": {
+        "completed": 2,
+        "total": 6
+      },
+      "expected": "Setting up · 2 of 6"
     },
     {
       "id": "ar glossary.notch",
@@ -24253,11 +25215,963 @@
       "expected": "الأجهزة والحسابات"
     },
     {
+      "id": "ar overview.projects",
+      "locale": "ar-u-nu-latn",
+      "message": "المشاريع",
+      "args": {},
+      "expected": "المشاريع"
+    },
+    {
+      "id": "ar overview.newProject",
+      "locale": "ar-u-nu-latn",
+      "message": "مشروع جديد",
+      "args": {},
+      "expected": "مشروع جديد"
+    },
+    {
       "id": "ar overview.setupComplete",
+      "locale": "ar-u-nu-latn",
+      "message": "اكتمل الإعداد",
+      "args": {},
+      "expected": "اكتمل الإعداد"
+    },
+    {
+      "id": "ar setup.title",
+      "locale": "ar-u-nu-latn",
+      "message": "إعداد ⁨{workspace}⁩",
+      "args": {
+        "workspace": "Home"
+      },
+      "expected": "إعداد ⁨Home⁩"
+    },
+    {
+      "id": "ar setup.intro",
+      "locale": "ar-u-nu-latn",
+      "message": "لنجهّز ⁨{workspace}⁩. أنجز هذه الخطوات بأي ترتيب، وتخطَّ ما لا تحتاج إليه الآن.",
+      "args": {
+        "workspace": "Home"
+      },
+      "expected": "لنجهّز ⁨Home⁩. أنجز هذه الخطوات بأي ترتيب، وتخطَّ ما لا تحتاج إليه الآن."
+    },
+    {
+      "id": "ar setup.progress completed=2 total=6 minutes=0",
+      "locale": "ar-u-nu-latn",
+      "message": "{completed} من {total} ⁦·⁩ {minutes, plural, zero {لا شيء آخر الآن} one {بقيت دقيقة تقريبًا} two {بقيت دقيقتان تقريبًا} few {بقيت # دقائق تقريبًا} many {بقيت # دقيقة تقريبًا} other {بقيت # دقيقة تقريبًا}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 0
+      },
+      "expected": "2 من 6 ⁦·⁩ لا شيء آخر الآن"
+    },
+    {
+      "id": "ar setup.progress completed=2 total=6 minutes=1",
+      "locale": "ar-u-nu-latn",
+      "message": "{completed} من {total} ⁦·⁩ {minutes, plural, zero {لا شيء آخر الآن} one {بقيت دقيقة تقريبًا} two {بقيت دقيقتان تقريبًا} few {بقيت # دقائق تقريبًا} many {بقيت # دقيقة تقريبًا} other {بقيت # دقيقة تقريبًا}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 1
+      },
+      "expected": "2 من 6 ⁦·⁩ بقيت دقيقة تقريبًا"
+    },
+    {
+      "id": "ar setup.progress completed=2 total=6 minutes=2",
+      "locale": "ar-u-nu-latn",
+      "message": "{completed} من {total} ⁦·⁩ {minutes, plural, zero {لا شيء آخر الآن} one {بقيت دقيقة تقريبًا} two {بقيت دقيقتان تقريبًا} few {بقيت # دقائق تقريبًا} many {بقيت # دقيقة تقريبًا} other {بقيت # دقيقة تقريبًا}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 2
+      },
+      "expected": "2 من 6 ⁦·⁩ بقيت دقيقتان تقريبًا"
+    },
+    {
+      "id": "ar setup.progress completed=2 total=6 minutes=3",
+      "locale": "ar-u-nu-latn",
+      "message": "{completed} من {total} ⁦·⁩ {minutes, plural, zero {لا شيء آخر الآن} one {بقيت دقيقة تقريبًا} two {بقيت دقيقتان تقريبًا} few {بقيت # دقائق تقريبًا} many {بقيت # دقيقة تقريبًا} other {بقيت # دقيقة تقريبًا}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 3
+      },
+      "expected": "2 من 6 ⁦·⁩ بقيت 3 دقائق تقريبًا"
+    },
+    {
+      "id": "ar setup.progress completed=2 total=6 minutes=10",
+      "locale": "ar-u-nu-latn",
+      "message": "{completed} من {total} ⁦·⁩ {minutes, plural, zero {لا شيء آخر الآن} one {بقيت دقيقة تقريبًا} two {بقيت دقيقتان تقريبًا} few {بقيت # دقائق تقريبًا} many {بقيت # دقيقة تقريبًا} other {بقيت # دقيقة تقريبًا}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 10
+      },
+      "expected": "2 من 6 ⁦·⁩ بقيت 10 دقائق تقريبًا"
+    },
+    {
+      "id": "ar setup.progress completed=2 total=6 minutes=11",
+      "locale": "ar-u-nu-latn",
+      "message": "{completed} من {total} ⁦·⁩ {minutes, plural, zero {لا شيء آخر الآن} one {بقيت دقيقة تقريبًا} two {بقيت دقيقتان تقريبًا} few {بقيت # دقائق تقريبًا} many {بقيت # دقيقة تقريبًا} other {بقيت # دقيقة تقريبًا}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 11
+      },
+      "expected": "2 من 6 ⁦·⁩ بقيت 11 دقيقة تقريبًا"
+    },
+    {
+      "id": "ar setup.progress completed=2 total=6 minutes=99",
+      "locale": "ar-u-nu-latn",
+      "message": "{completed} من {total} ⁦·⁩ {minutes, plural, zero {لا شيء آخر الآن} one {بقيت دقيقة تقريبًا} two {بقيت دقيقتان تقريبًا} few {بقيت # دقائق تقريبًا} many {بقيت # دقيقة تقريبًا} other {بقيت # دقيقة تقريبًا}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 99
+      },
+      "expected": "2 من 6 ⁦·⁩ بقيت 99 دقيقة تقريبًا"
+    },
+    {
+      "id": "ar setup.progress completed=2 total=6 minutes=100",
+      "locale": "ar-u-nu-latn",
+      "message": "{completed} من {total} ⁦·⁩ {minutes, plural, zero {لا شيء آخر الآن} one {بقيت دقيقة تقريبًا} two {بقيت دقيقتان تقريبًا} few {بقيت # دقائق تقريبًا} many {بقيت # دقيقة تقريبًا} other {بقيت # دقيقة تقريبًا}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 100
+      },
+      "expected": "2 من 6 ⁦·⁩ بقيت 100 دقيقة تقريبًا"
+    },
+    {
+      "id": "ar setup.progress completed=2 total=6 minutes=101",
+      "locale": "ar-u-nu-latn",
+      "message": "{completed} من {total} ⁦·⁩ {minutes, plural, zero {لا شيء آخر الآن} one {بقيت دقيقة تقريبًا} two {بقيت دقيقتان تقريبًا} few {بقيت # دقائق تقريبًا} many {بقيت # دقيقة تقريبًا} other {بقيت # دقيقة تقريبًا}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 101
+      },
+      "expected": "2 من 6 ⁦·⁩ بقيت 101 دقيقة تقريبًا"
+    },
+    {
+      "id": "ar setup.progress completed=2 total=6 minutes=102",
+      "locale": "ar-u-nu-latn",
+      "message": "{completed} من {total} ⁦·⁩ {minutes, plural, zero {لا شيء آخر الآن} one {بقيت دقيقة تقريبًا} two {بقيت دقيقتان تقريبًا} few {بقيت # دقائق تقريبًا} many {بقيت # دقيقة تقريبًا} other {بقيت # دقيقة تقريبًا}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 102
+      },
+      "expected": "2 من 6 ⁦·⁩ بقيت 102 دقيقة تقريبًا"
+    },
+    {
+      "id": "ar setup.progress completed=2 total=6 minutes=103",
+      "locale": "ar-u-nu-latn",
+      "message": "{completed} من {total} ⁦·⁩ {minutes, plural, zero {لا شيء آخر الآن} one {بقيت دقيقة تقريبًا} two {بقيت دقيقتان تقريبًا} few {بقيت # دقائق تقريبًا} many {بقيت # دقيقة تقريبًا} other {بقيت # دقيقة تقريبًا}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 103
+      },
+      "expected": "2 من 6 ⁦·⁩ بقيت 103 دقائق تقريبًا"
+    },
+    {
+      "id": "ar setup.progress completed=2 total=6 minutes=111",
+      "locale": "ar-u-nu-latn",
+      "message": "{completed} من {total} ⁦·⁩ {minutes, plural, zero {لا شيء آخر الآن} one {بقيت دقيقة تقريبًا} two {بقيت دقيقتان تقريبًا} few {بقيت # دقائق تقريبًا} many {بقيت # دقيقة تقريبًا} other {بقيت # دقيقة تقريبًا}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 111
+      },
+      "expected": "2 من 6 ⁦·⁩ بقيت 111 دقيقة تقريبًا"
+    },
+    {
+      "id": "ar setup.progress completed=2 total=6 minutes=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "{completed} من {total} ⁦·⁩ {minutes, plural, zero {لا شيء آخر الآن} one {بقيت دقيقة تقريبًا} two {بقيت دقيقتان تقريبًا} few {بقيت # دقائق تقريبًا} many {بقيت # دقيقة تقريبًا} other {بقيت # دقيقة تقريبًا}}",
+      "args": {
+        "completed": 2,
+        "total": 6,
+        "minutes": 1234
+      },
+      "expected": "2 من 6 ⁦·⁩ بقيت 1,234 دقيقة تقريبًا"
+    },
+    {
+      "id": "ar setup.change",
+      "locale": "ar-u-nu-latn",
+      "message": "تغيير",
+      "args": {},
+      "expected": "تغيير"
+    },
+    {
+      "id": "ar setup.why",
+      "locale": "ar-u-nu-latn",
+      "message": "لماذا؟",
+      "args": {},
+      "expected": "لماذا؟"
+    },
+    {
+      "id": "ar setup.showDashboard",
+      "locale": "ar-u-nu-latn",
+      "message": "عرض لوحة المتابعة",
+      "args": {},
+      "expected": "عرض لوحة المتابعة"
+    },
+    {
+      "id": "ar setup.machine.title",
+      "locale": "ar-u-nu-latn",
+      "message": "هذا الجهاز",
+      "args": {},
+      "expected": "هذا الجهاز"
+    },
+    {
+      "id": "ar setup.machine.description",
+      "locale": "ar-u-nu-latn",
+      "message": "تحقّق من الأدوات على جهاز ⁦Mac⁩ هذا واختر مجلد المشغّل",
+      "args": {},
+      "expected": "تحقّق من الأدوات على جهاز ⁦Mac⁩ هذا واختر مجلد المشغّل"
+    },
+    {
+      "id": "ar setup.machine.summary",
+      "locale": "ar-u-nu-latn",
+      "message": "تم العثور على ⁨{tools}⁩ ⁦·⁩ ⁨{folder}⁩",
+      "args": {
+        "tools": "Claude Code, Codex and Git",
+        "folder": "~/Diwan"
+      },
+      "expected": "تم العثور على ⁨Claude Code, Codex and Git⁩ ⁦·⁩ ⁨~/Diwan⁩"
+    },
+    {
+      "id": "ar setup.machine.summaryNone",
+      "locale": "ar-u-nu-latn",
+      "message": "لم يُعثر على أي وكيل أو على ⁦Git⁩ ⁦·⁩ ⁨{folder}⁩",
+      "args": {
+        "folder": "~/Diwan"
+      },
+      "expected": "لم يُعثر على أي وكيل أو على ⁦Git⁩ ⁦·⁩ ⁨~/Diwan⁩"
+    },
+    {
+      "id": "ar setup.machine.found",
+      "locale": "ar-u-nu-latn",
+      "message": "وجد التطبيق هذه الأدوات على ⁨{machine}⁩. يستطيع الوكلاء استخدام أي أداة سُجّل الدخول إليها.",
+      "args": {
+        "machine": "This Mac"
+      },
+      "expected": "وجد التطبيق هذه الأدوات على ⁨This Mac⁩. يستطيع الوكلاء استخدام أي أداة سُجّل الدخول إليها."
+    },
+    {
+      "id": "ar setup.machine.scanning",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ التحقق من الأدوات على ⁨{machine}⁩…",
+      "args": {
+        "machine": "This Mac"
+      },
+      "expected": "جارٍ التحقق من الأدوات على ⁨This Mac⁩…"
+    },
+    {
+      "id": "ar setup.machine.none",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر مجلد المشغّل، وسيتحقق التطبيق من الأدوات على جهاز ⁦Mac⁩ هذا.",
+      "args": {},
+      "expected": "اختر مجلد المشغّل، وسيتحقق التطبيق من الأدوات على جهاز ⁦Mac⁩ هذا."
+    },
+    {
+      "id": "ar setup.machine.server",
+      "locale": "ar-u-nu-latn",
+      "message": "لاستخدام الوكلاء على جهاز ⁦Mac⁩ هذا، اربطه بخادمك بإدخال الأمر الموجود في «إضافة جهاز» في الطرفية.",
+      "args": {},
+      "expected": "لاستخدام الوكلاء على جهاز ⁦Mac⁩ هذا، اربطه بخادمك بإدخال الأمر الموجود في «إضافة جهاز» في الطرفية."
+    },
+    {
+      "id": "ar setup.machine.setUp",
+      "locale": "ar-u-nu-latn",
+      "message": "إعداد جهاز ⁦Mac⁩ هذا",
+      "args": {},
+      "expected": "إعداد جهاز ⁦Mac⁩ هذا"
+    },
+    {
+      "id": "ar setup.machine.folderHint",
+      "locale": "ar-u-nu-latn",
+      "message": "لكل مساحة عمل مجلد خاص بها هنا. لا يكتب الوكلاء أبدًا في النسخة الرئيسية.",
+      "args": {},
+      "expected": "لكل مساحة عمل مجلد خاص بها هنا. لا يكتب الوكلاء أبدًا في النسخة الرئيسية."
+    },
+    {
+      "id": "ar setup.tool.signedIn",
+      "locale": "ar-u-nu-latn",
+      "message": "تم تسجيل الدخول",
+      "args": {},
+      "expected": "تم تسجيل الدخول"
+    },
+    {
+      "id": "ar setup.tool.signedOut",
+      "locale": "ar-u-nu-latn",
+      "message": "لم يُسجَّل الدخول",
+      "args": {},
+      "expected": "لم يُسجَّل الدخول"
+    },
+    {
+      "id": "ar setup.tool.ready",
       "locale": "ar-u-nu-latn",
       "message": "جاهز",
       "args": {},
       "expected": "جاهز"
+    },
+    {
+      "id": "ar setup.tool.outdated",
+      "locale": "ar-u-nu-latn",
+      "message": "يحتاج إلى تحديث",
+      "args": {},
+      "expected": "يحتاج إلى تحديث"
+    },
+    {
+      "id": "ar setup.tool.missing",
+      "locale": "ar-u-nu-latn",
+      "message": "غير مثبّت",
+      "args": {},
+      "expected": "غير مثبّت"
+    },
+    {
+      "id": "ar setup.machines.title",
+      "locale": "ar-u-nu-latn",
+      "message": "الأجهزة",
+      "args": {},
+      "expected": "الأجهزة"
+    },
+    {
+      "id": "ar setup.machines.description",
+      "locale": "ar-u-nu-latn",
+      "message": "الأجهزة التي تنجز العمل في ⁨{workspace}⁩",
+      "args": {
+        "workspace": "Home"
+      },
+      "expected": "الأجهزة التي تنجز العمل في ⁨Home⁩"
+    },
+    {
+      "id": "ar setup.machines.summary online=0",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{machines}⁩ ⁦·⁩ {online, plural, zero {لا جهاز متصل} one {جهاز واحد متصل} two {جهازان متصلان} few {# أجهزة متصلة} many {# جهازًا متصلًا} other {# جهاز متصل}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 0
+      },
+      "expected": "⁨This Mac and Mac mini⁩ ⁦·⁩ لا جهاز متصل"
+    },
+    {
+      "id": "ar setup.machines.summary online=1",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{machines}⁩ ⁦·⁩ {online, plural, zero {لا جهاز متصل} one {جهاز واحد متصل} two {جهازان متصلان} few {# أجهزة متصلة} many {# جهازًا متصلًا} other {# جهاز متصل}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 1
+      },
+      "expected": "⁨This Mac and Mac mini⁩ ⁦·⁩ جهاز واحد متصل"
+    },
+    {
+      "id": "ar setup.machines.summary online=2",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{machines}⁩ ⁦·⁩ {online, plural, zero {لا جهاز متصل} one {جهاز واحد متصل} two {جهازان متصلان} few {# أجهزة متصلة} many {# جهازًا متصلًا} other {# جهاز متصل}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 2
+      },
+      "expected": "⁨This Mac and Mac mini⁩ ⁦·⁩ جهازان متصلان"
+    },
+    {
+      "id": "ar setup.machines.summary online=3",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{machines}⁩ ⁦·⁩ {online, plural, zero {لا جهاز متصل} one {جهاز واحد متصل} two {جهازان متصلان} few {# أجهزة متصلة} many {# جهازًا متصلًا} other {# جهاز متصل}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 3
+      },
+      "expected": "⁨This Mac and Mac mini⁩ ⁦·⁩ 3 أجهزة متصلة"
+    },
+    {
+      "id": "ar setup.machines.summary online=10",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{machines}⁩ ⁦·⁩ {online, plural, zero {لا جهاز متصل} one {جهاز واحد متصل} two {جهازان متصلان} few {# أجهزة متصلة} many {# جهازًا متصلًا} other {# جهاز متصل}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 10
+      },
+      "expected": "⁨This Mac and Mac mini⁩ ⁦·⁩ 10 أجهزة متصلة"
+    },
+    {
+      "id": "ar setup.machines.summary online=11",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{machines}⁩ ⁦·⁩ {online, plural, zero {لا جهاز متصل} one {جهاز واحد متصل} two {جهازان متصلان} few {# أجهزة متصلة} many {# جهازًا متصلًا} other {# جهاز متصل}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 11
+      },
+      "expected": "⁨This Mac and Mac mini⁩ ⁦·⁩ 11 جهازًا متصلًا"
+    },
+    {
+      "id": "ar setup.machines.summary online=99",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{machines}⁩ ⁦·⁩ {online, plural, zero {لا جهاز متصل} one {جهاز واحد متصل} two {جهازان متصلان} few {# أجهزة متصلة} many {# جهازًا متصلًا} other {# جهاز متصل}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 99
+      },
+      "expected": "⁨This Mac and Mac mini⁩ ⁦·⁩ 99 جهازًا متصلًا"
+    },
+    {
+      "id": "ar setup.machines.summary online=100",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{machines}⁩ ⁦·⁩ {online, plural, zero {لا جهاز متصل} one {جهاز واحد متصل} two {جهازان متصلان} few {# أجهزة متصلة} many {# جهازًا متصلًا} other {# جهاز متصل}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 100
+      },
+      "expected": "⁨This Mac and Mac mini⁩ ⁦·⁩ 100 جهاز متصل"
+    },
+    {
+      "id": "ar setup.machines.summary online=101",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{machines}⁩ ⁦·⁩ {online, plural, zero {لا جهاز متصل} one {جهاز واحد متصل} two {جهازان متصلان} few {# أجهزة متصلة} many {# جهازًا متصلًا} other {# جهاز متصل}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 101
+      },
+      "expected": "⁨This Mac and Mac mini⁩ ⁦·⁩ 101 جهاز متصل"
+    },
+    {
+      "id": "ar setup.machines.summary online=102",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{machines}⁩ ⁦·⁩ {online, plural, zero {لا جهاز متصل} one {جهاز واحد متصل} two {جهازان متصلان} few {# أجهزة متصلة} many {# جهازًا متصلًا} other {# جهاز متصل}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 102
+      },
+      "expected": "⁨This Mac and Mac mini⁩ ⁦·⁩ 102 جهاز متصل"
+    },
+    {
+      "id": "ar setup.machines.summary online=103",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{machines}⁩ ⁦·⁩ {online, plural, zero {لا جهاز متصل} one {جهاز واحد متصل} two {جهازان متصلان} few {# أجهزة متصلة} many {# جهازًا متصلًا} other {# جهاز متصل}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 103
+      },
+      "expected": "⁨This Mac and Mac mini⁩ ⁦·⁩ 103 أجهزة متصلة"
+    },
+    {
+      "id": "ar setup.machines.summary online=111",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{machines}⁩ ⁦·⁩ {online, plural, zero {لا جهاز متصل} one {جهاز واحد متصل} two {جهازان متصلان} few {# أجهزة متصلة} many {# جهازًا متصلًا} other {# جهاز متصل}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 111
+      },
+      "expected": "⁨This Mac and Mac mini⁩ ⁦·⁩ 111 جهازًا متصلًا"
+    },
+    {
+      "id": "ar setup.machines.summary online=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{machines}⁩ ⁦·⁩ {online, plural, zero {لا جهاز متصل} one {جهاز واحد متصل} two {جهازان متصلان} few {# أجهزة متصلة} many {# جهازًا متصلًا} other {# جهاز متصل}}",
+      "args": {
+        "machines": "This Mac and Mac mini",
+        "online": 1234
+      },
+      "expected": "⁨This Mac and Mac mini⁩ ⁦·⁩ 1,234 جهازًا متصلًا"
+    },
+    {
+      "id": "ar setup.machines.lastSeen",
+      "locale": "ar-u-nu-latn",
+      "message": "غير متصل ⁦·⁩ آخر ظهور {time}",
+      "args": {
+        "time": "2 hours ago"
+      },
+      "expected": "غير متصل ⁦·⁩ آخر ظهور 2 hours ago"
+    },
+    {
+      "id": "ar setup.machines.draining",
+      "locale": "ar-u-nu-latn",
+      "message": "يُنهي عمليات التشغيل الجارية",
+      "args": {},
+      "expected": "يُنهي عمليات التشغيل الجارية"
+    },
+    {
+      "id": "ar setup.machines.offlineTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{name}⁩ غير متصل",
+      "args": {
+        "name": "Mac mini"
+      },
+      "expected": "⁨Mac mini⁩ غير متصل"
+    },
+    {
+      "id": "ar setup.machines.offlineBody",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يمكن بدء أي تشغيل عليه حتى يعود. تأكّد من أنه يعمل ومتصل بالشبكة.",
+      "args": {},
+      "expected": "لا يمكن بدء أي تشغيل عليه حتى يعود. تأكّد من أنه يعمل ومتصل بالشبكة."
+    },
+    {
+      "id": "ar setup.machines.add",
+      "locale": "ar-u-nu-latn",
+      "message": "إضافة جهاز آخر",
+      "args": {},
+      "expected": "إضافة جهاز آخر"
+    },
+    {
+      "id": "ar setup.machines.addLocked",
+      "locale": "ar-u-nu-latn",
+      "message": "تستطيع الأجهزة الأخرى الانضمام عندما يكون التطبيق على خادم يمكنها الوصول إليه. أما هنا فلا يقبل الاتصال إلا من جهاز ⁦Mac⁩ هذا.",
+      "args": {},
+      "expected": "تستطيع الأجهزة الأخرى الانضمام عندما يكون التطبيق على خادم يمكنها الوصول إليه. أما هنا فلا يقبل الاتصال إلا من جهاز ⁦Mac⁩ هذا."
+    },
+    {
+      "id": "ar setup.accounts.title",
+      "locale": "ar-u-nu-latn",
+      "message": "حسابات الوكلاء",
+      "args": {},
+      "expected": "حسابات الوكلاء"
+    },
+    {
+      "id": "ar setup.accounts.description",
+      "locale": "ar-u-nu-latn",
+      "message": "الحسابات التي يستطيع الوكلاء استخدامها",
+      "args": {},
+      "expected": "الحسابات التي يستطيع الوكلاء استخدامها"
+    },
+    {
+      "id": "ar setup.accounts.summary count=0",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا حساب نشط} one {حساب واحد نشط} two {حسابان نشطان} few {# حسابات نشطة} many {# حسابًا نشطًا} other {# حساب نشط}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "لا حساب نشط"
+    },
+    {
+      "id": "ar setup.accounts.summary count=1",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا حساب نشط} one {حساب واحد نشط} two {حسابان نشطان} few {# حسابات نشطة} many {# حسابًا نشطًا} other {# حساب نشط}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "حساب واحد نشط"
+    },
+    {
+      "id": "ar setup.accounts.summary count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا حساب نشط} one {حساب واحد نشط} two {حسابان نشطان} few {# حسابات نشطة} many {# حسابًا نشطًا} other {# حساب نشط}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "حسابان نشطان"
+    },
+    {
+      "id": "ar setup.accounts.summary count=3",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا حساب نشط} one {حساب واحد نشط} two {حسابان نشطان} few {# حسابات نشطة} many {# حسابًا نشطًا} other {# حساب نشط}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 حسابات نشطة"
+    },
+    {
+      "id": "ar setup.accounts.summary count=10",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا حساب نشط} one {حساب واحد نشط} two {حسابان نشطان} few {# حسابات نشطة} many {# حسابًا نشطًا} other {# حساب نشط}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 حسابات نشطة"
+    },
+    {
+      "id": "ar setup.accounts.summary count=11",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا حساب نشط} one {حساب واحد نشط} two {حسابان نشطان} few {# حسابات نشطة} many {# حسابًا نشطًا} other {# حساب نشط}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 حسابًا نشطًا"
+    },
+    {
+      "id": "ar setup.accounts.summary count=99",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا حساب نشط} one {حساب واحد نشط} two {حسابان نشطان} few {# حسابات نشطة} many {# حسابًا نشطًا} other {# حساب نشط}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 حسابًا نشطًا"
+    },
+    {
+      "id": "ar setup.accounts.summary count=100",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا حساب نشط} one {حساب واحد نشط} two {حسابان نشطان} few {# حسابات نشطة} many {# حسابًا نشطًا} other {# حساب نشط}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 حساب نشط"
+    },
+    {
+      "id": "ar setup.accounts.summary count=101",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا حساب نشط} one {حساب واحد نشط} two {حسابان نشطان} few {# حسابات نشطة} many {# حسابًا نشطًا} other {# حساب نشط}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 حساب نشط"
+    },
+    {
+      "id": "ar setup.accounts.summary count=102",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا حساب نشط} one {حساب واحد نشط} two {حسابان نشطان} few {# حسابات نشطة} many {# حسابًا نشطًا} other {# حساب نشط}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 حساب نشط"
+    },
+    {
+      "id": "ar setup.accounts.summary count=103",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا حساب نشط} one {حساب واحد نشط} two {حسابان نشطان} few {# حسابات نشطة} many {# حسابًا نشطًا} other {# حساب نشط}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 حسابات نشطة"
+    },
+    {
+      "id": "ar setup.accounts.summary count=111",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا حساب نشط} one {حساب واحد نشط} two {حسابان نشطان} few {# حسابات نشطة} many {# حسابًا نشطًا} other {# حساب نشط}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 حسابًا نشطًا"
+    },
+    {
+      "id": "ar setup.accounts.summary count=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا حساب نشط} one {حساب واحد نشط} two {حسابان نشطان} few {# حسابات نشطة} many {# حسابًا نشطًا} other {# حساب نشط}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 حسابًا نشطًا"
+    },
+    {
+      "id": "ar setup.accounts.body",
+      "locale": "ar-u-nu-latn",
+      "message": "يظهر هنا كل وكيل سُجّل الدخول إليه على أحد أجهزتك. تبقى بيانات الدخول على ذلك الجهاز، ولا يحتفظ التطبيق إلا بمرجع إليها.",
+      "args": {},
+      "expected": "يظهر هنا كل وكيل سُجّل الدخول إليه على أحد أجهزتك. تبقى بيانات الدخول على ذلك الجهاز، ولا يحتفظ التطبيق إلا بمرجع إليها."
+    },
+    {
+      "id": "ar setup.accounts.empty",
+      "locale": "ar-u-nu-latn",
+      "message": "لم يُسجَّل الدخول إلى أي وكيل بعد. سجّل الدخول إلى ⁨{agents}⁩ على أحد الأجهزة، وسيظهر هنا.",
+      "args": {
+        "agents": "Claude Code, Codex, Gemini CLI or opencode"
+      },
+      "expected": "لم يُسجَّل الدخول إلى أي وكيل بعد. سجّل الدخول إلى ⁨Claude Code, Codex, Gemini CLI or opencode⁩ على أحد الأجهزة، وسيظهر هنا."
+    },
+    {
+      "id": "ar setup.accounts.addKey",
+      "locale": "ar-u-nu-latn",
+      "message": "إضافة مفتاح واجهة برمجية",
+      "args": {},
+      "expected": "إضافة مفتاح واجهة برمجية"
+    },
+    {
+      "id": "ar setup.accounts.addKeyLocked",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يتيح هذا الإصدار من التطبيق إضافة مفاتيح الواجهة البرمجية بعد.",
+      "args": {},
+      "expected": "لا يتيح هذا الإصدار من التطبيق إضافة مفاتيح الواجهة البرمجية بعد."
+    },
+    {
+      "id": "ar setup.hosts.title",
+      "locale": "ar-u-nu-latn",
+      "message": "مستضيف الكود",
+      "args": {},
+      "expected": "مستضيف الكود"
+    },
+    {
+      "id": "ar setup.hosts.description",
+      "locale": "ar-u-nu-latn",
+      "message": "اربط ⁦GitHub⁩ أو ⁦GitLab⁩، أو أبقِ المستودعات على جهازك",
+      "args": {},
+      "expected": "اربط ⁦GitHub⁩ أو ⁦GitLab⁩، أو أبقِ المستودعات على جهازك"
+    },
+    {
+      "id": "ar setup.hosts.why",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يتيح هذا الإصدار من التطبيق ربط مستضيف الكود بعد.",
+      "args": {},
+      "expected": "لا يتيح هذا الإصدار من التطبيق ربط مستضيف الكود بعد."
+    },
+    {
+      "id": "ar setup.project.title",
+      "locale": "ar-u-nu-latn",
+      "message": "المشروع الأول",
+      "args": {},
+      "expected": "المشروع الأول"
+    },
+    {
+      "id": "ar setup.project.description",
+      "locale": "ar-u-nu-latn",
+      "message": "اربط مستضيف الكود أولًا",
+      "args": {},
+      "expected": "اربط مستضيف الكود أولًا"
+    },
+    {
+      "id": "ar setup.project.why",
+      "locale": "ar-u-nu-latn",
+      "message": "تحتاج المشاريع إلى مستضيف الكود. اربط ⁦GitHub⁩ أو ⁦GitLab⁩، أو اختر «محلي فقط»، في الخطوة 4.",
+      "args": {},
+      "expected": "تحتاج المشاريع إلى مستضيف الكود. اربط ⁦GitHub⁩ أو ⁦GitLab⁩، أو اختر «محلي فقط»، في الخطوة 4."
+    },
+    {
+      "id": "ar setup.mobile.title",
+      "locale": "ar-u-nu-latn",
+      "message": "اصطحب التطبيق معك",
+      "args": {},
+      "expected": "اصطحب التطبيق معك"
+    },
+    {
+      "id": "ar setup.mobile.description",
+      "locale": "ar-u-nu-latn",
+      "message": "اختياري. اقرن ⁦iPhone⁩ أو اربط ⁦Telegram⁩ لتصلك التنبيهات أينما كنت",
+      "args": {},
+      "expected": "اختياري. اقرن ⁦iPhone⁩ أو اربط ⁦Telegram⁩ لتصلك التنبيهات أينما كنت"
+    },
+    {
+      "id": "ar setup.mobile.why",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يتيح هذا الإصدار من التطبيق إقران ⁦iPhone⁩ أو ربط ⁦Telegram⁩ بعد.",
+      "args": {},
+      "expected": "لا يتيح هذا الإصدار من التطبيق إقران ⁦iPhone⁩ أو ربط ⁦Telegram⁩ بعد."
+    },
+    {
+      "id": "ar setup.help.title",
+      "locale": "ar-u-nu-latn",
+      "message": "ما مساحة العمل؟",
+      "args": {},
+      "expected": "ما مساحة العمل؟"
+    },
+    {
+      "id": "ar setup.help.body",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحة مستقلة لها مشاريعها وأجهزتها وحساباتها وقواعدها، مثل «العمل» و«المنزل».",
+      "args": {},
+      "expected": "مساحة مستقلة لها مشاريعها وأجهزتها وحساباتها وقواعدها، مثل «العمل» و«المنزل»."
+    },
+    {
+      "id": "ar setup.folders.title",
+      "locale": "ar-u-nu-latn",
+      "message": "التخطيط العام للمجلدات",
+      "args": {},
+      "expected": "التخطيط العام للمجلدات"
+    },
+    {
+      "id": "ar setup.folders.body",
+      "locale": "ar-u-nu-latn",
+      "message": "النسخة الرئيسية ملكك وحدك. لا يعمل الوكلاء إلا داخل بيئة معزولة.",
+      "args": {},
+      "expected": "النسخة الرئيسية ملكك وحدك. لا يعمل الوكلاء إلا داخل بيئة معزولة."
+    },
+    {
+      "id": "ar setup.folders.workspace",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحة العمل",
+      "args": {},
+      "expected": "مساحة العمل"
+    },
+    {
+      "id": "ar setup.folders.internal",
+      "locale": "ar-u-nu-latn",
+      "message": "بيئة معزولة لكل مهمة، والسجلات",
+      "args": {},
+      "expected": "بيئة معزولة لكل مهمة، والسجلات"
+    },
+    {
+      "id": "ar setup.addMachine.eyebrow",
+      "locale": "ar-u-nu-latn",
+      "message": "الخطوة 2 ⁦·⁩ الأجهزة",
+      "args": {},
+      "expected": "الخطوة 2 ⁦·⁩ الأجهزة"
+    },
+    {
+      "id": "ar setup.addMachine.body",
+      "locale": "ar-u-nu-latn",
+      "message": "أدخل هذا الأمر على الجهاز الذي تريد إضافته. يعمل الرمز مرة واحدة فقط.",
+      "args": {},
+      "expected": "أدخل هذا الأمر على الجهاز الذي تريد إضافته. يعمل الرمز مرة واحدة فقط."
+    },
+    {
+      "id": "ar setup.addMachine.copy",
+      "locale": "ar-u-nu-latn",
+      "message": "نسخ",
+      "args": {},
+      "expected": "نسخ"
+    },
+    {
+      "id": "ar setup.addMachine.code",
+      "locale": "ar-u-nu-latn",
+      "message": "رمز لمرة واحدة",
+      "args": {},
+      "expected": "رمز لمرة واحدة"
+    },
+    {
+      "id": "ar setup.addMachine.expiresIn",
+      "locale": "ar-u-nu-latn",
+      "message": "تنتهي صلاحيته بعد ⁨{time}⁩",
+      "args": {
+        "time": "14:32"
+      },
+      "expected": "تنتهي صلاحيته بعد ⁨14:32⁩"
+    },
+    {
+      "id": "ar setup.addMachine.waiting",
+      "locale": "ar-u-nu-latn",
+      "message": "في انتظار اتصال الجهاز…",
+      "args": {},
+      "expected": "في انتظار اتصال الجهاز…"
+    },
+    {
+      "id": "ar setup.addMachine.connected",
+      "locale": "ar-u-nu-latn",
+      "message": "اتصل ⁨{name}⁩.",
+      "args": {
+        "name": "Mac mini"
+      },
+      "expected": "اتصل ⁨Mac mini⁩."
+    },
+    {
+      "id": "ar setup.addMachine.expiredTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "انتهت صلاحية هذا الرمز",
+      "args": {},
+      "expected": "انتهت صلاحية هذا الرمز"
+    },
+    {
+      "id": "ar setup.addMachine.expiredBody minutes=0",
+      "locale": "ar-u-nu-latn",
+      "message": "{minutes, plural, zero {يعمل الرمز لوقت قصير.} one {يعمل الرمز لمدة دقيقة واحدة.} two {يعمل الرمز لمدة دقيقتين.} few {يعمل الرمز لمدة # دقائق.} many {يعمل الرمز لمدة # دقيقة.} other {يعمل الرمز لمدة # دقيقة.}} احصل على رمز جديد، ثم أدخل الأمر مرة أخرى.",
+      "args": {
+        "minutes": 0
+      },
+      "expected": "يعمل الرمز لوقت قصير. احصل على رمز جديد، ثم أدخل الأمر مرة أخرى."
+    },
+    {
+      "id": "ar setup.addMachine.expiredBody minutes=1",
+      "locale": "ar-u-nu-latn",
+      "message": "{minutes, plural, zero {يعمل الرمز لوقت قصير.} one {يعمل الرمز لمدة دقيقة واحدة.} two {يعمل الرمز لمدة دقيقتين.} few {يعمل الرمز لمدة # دقائق.} many {يعمل الرمز لمدة # دقيقة.} other {يعمل الرمز لمدة # دقيقة.}} احصل على رمز جديد، ثم أدخل الأمر مرة أخرى.",
+      "args": {
+        "minutes": 1
+      },
+      "expected": "يعمل الرمز لمدة دقيقة واحدة. احصل على رمز جديد، ثم أدخل الأمر مرة أخرى."
+    },
+    {
+      "id": "ar setup.addMachine.expiredBody minutes=2",
+      "locale": "ar-u-nu-latn",
+      "message": "{minutes, plural, zero {يعمل الرمز لوقت قصير.} one {يعمل الرمز لمدة دقيقة واحدة.} two {يعمل الرمز لمدة دقيقتين.} few {يعمل الرمز لمدة # دقائق.} many {يعمل الرمز لمدة # دقيقة.} other {يعمل الرمز لمدة # دقيقة.}} احصل على رمز جديد، ثم أدخل الأمر مرة أخرى.",
+      "args": {
+        "minutes": 2
+      },
+      "expected": "يعمل الرمز لمدة دقيقتين. احصل على رمز جديد، ثم أدخل الأمر مرة أخرى."
+    },
+    {
+      "id": "ar setup.addMachine.expiredBody minutes=3",
+      "locale": "ar-u-nu-latn",
+      "message": "{minutes, plural, zero {يعمل الرمز لوقت قصير.} one {يعمل الرمز لمدة دقيقة واحدة.} two {يعمل الرمز لمدة دقيقتين.} few {يعمل الرمز لمدة # دقائق.} many {يعمل الرمز لمدة # دقيقة.} other {يعمل الرمز لمدة # دقيقة.}} احصل على رمز جديد، ثم أدخل الأمر مرة أخرى.",
+      "args": {
+        "minutes": 3
+      },
+      "expected": "يعمل الرمز لمدة 3 دقائق. احصل على رمز جديد، ثم أدخل الأمر مرة أخرى."
+    },
+    {
+      "id": "ar setup.addMachine.expiredBody minutes=10",
+      "locale": "ar-u-nu-latn",
+      "message": "{minutes, plural, zero {يعمل الرمز لوقت قصير.} one {يعمل الرمز لمدة دقيقة واحدة.} two {يعمل الرمز لمدة دقيقتين.} few {يعمل الرمز لمدة # دقائق.} many {يعمل الرمز لمدة # دقيقة.} other {يعمل الرمز لمدة # دقيقة.}} احصل على رمز جديد، ثم أدخل الأمر مرة أخرى.",
+      "args": {
+        "minutes": 10
+      },
+      "expected": "يعمل الرمز لمدة 10 دقائق. احصل على رمز جديد، ثم أدخل الأمر مرة أخرى."
+    },
+    {
+      "id": "ar setup.addMachine.expiredBody minutes=11",
+      "locale": "ar-u-nu-latn",
+      "message": "{minutes, plural, zero {يعمل الرمز لوقت قصير.} one {يعمل الرمز لمدة دقيقة واحدة.} two {يعمل الرمز لمدة دقيقتين.} few {يعمل الرمز لمدة # دقائق.} many {يعمل الرمز لمدة # دقيقة.} other {يعمل الرمز لمدة # دقيقة.}} احصل على رمز جديد، ثم أدخل الأمر مرة أخرى.",
+      "args": {
+        "minutes": 11
+      },
+      "expected": "يعمل الرمز لمدة 11 دقيقة. احصل على رمز جديد، ثم أدخل الأمر مرة أخرى."
+    },
+    {
+      "id": "ar setup.addMachine.expiredBody minutes=99",
+      "locale": "ar-u-nu-latn",
+      "message": "{minutes, plural, zero {يعمل الرمز لوقت قصير.} one {يعمل الرمز لمدة دقيقة واحدة.} two {يعمل الرمز لمدة دقيقتين.} few {يعمل الرمز لمدة # دقائق.} many {يعمل الرمز لمدة # دقيقة.} other {يعمل الرمز لمدة # دقيقة.}} احصل على رمز جديد، ثم أدخل الأمر مرة أخرى.",
+      "args": {
+        "minutes": 99
+      },
+      "expected": "يعمل الرمز لمدة 99 دقيقة. احصل على رمز جديد، ثم أدخل الأمر مرة أخرى."
+    },
+    {
+      "id": "ar setup.addMachine.expiredBody minutes=100",
+      "locale": "ar-u-nu-latn",
+      "message": "{minutes, plural, zero {يعمل الرمز لوقت قصير.} one {يعمل الرمز لمدة دقيقة واحدة.} two {يعمل الرمز لمدة دقيقتين.} few {يعمل الرمز لمدة # دقائق.} many {يعمل الرمز لمدة # دقيقة.} other {يعمل الرمز لمدة # دقيقة.}} احصل على رمز جديد، ثم أدخل الأمر مرة أخرى.",
+      "args": {
+        "minutes": 100
+      },
+      "expected": "يعمل الرمز لمدة 100 دقيقة. احصل على رمز جديد، ثم أدخل الأمر مرة أخرى."
+    },
+    {
+      "id": "ar setup.addMachine.expiredBody minutes=101",
+      "locale": "ar-u-nu-latn",
+      "message": "{minutes, plural, zero {يعمل الرمز لوقت قصير.} one {يعمل الرمز لمدة دقيقة واحدة.} two {يعمل الرمز لمدة دقيقتين.} few {يعمل الرمز لمدة # دقائق.} many {يعمل الرمز لمدة # دقيقة.} other {يعمل الرمز لمدة # دقيقة.}} احصل على رمز جديد، ثم أدخل الأمر مرة أخرى.",
+      "args": {
+        "minutes": 101
+      },
+      "expected": "يعمل الرمز لمدة 101 دقيقة. احصل على رمز جديد، ثم أدخل الأمر مرة أخرى."
+    },
+    {
+      "id": "ar setup.addMachine.expiredBody minutes=102",
+      "locale": "ar-u-nu-latn",
+      "message": "{minutes, plural, zero {يعمل الرمز لوقت قصير.} one {يعمل الرمز لمدة دقيقة واحدة.} two {يعمل الرمز لمدة دقيقتين.} few {يعمل الرمز لمدة # دقائق.} many {يعمل الرمز لمدة # دقيقة.} other {يعمل الرمز لمدة # دقيقة.}} احصل على رمز جديد، ثم أدخل الأمر مرة أخرى.",
+      "args": {
+        "minutes": 102
+      },
+      "expected": "يعمل الرمز لمدة 102 دقيقة. احصل على رمز جديد، ثم أدخل الأمر مرة أخرى."
+    },
+    {
+      "id": "ar setup.addMachine.expiredBody minutes=103",
+      "locale": "ar-u-nu-latn",
+      "message": "{minutes, plural, zero {يعمل الرمز لوقت قصير.} one {يعمل الرمز لمدة دقيقة واحدة.} two {يعمل الرمز لمدة دقيقتين.} few {يعمل الرمز لمدة # دقائق.} many {يعمل الرمز لمدة # دقيقة.} other {يعمل الرمز لمدة # دقيقة.}} احصل على رمز جديد، ثم أدخل الأمر مرة أخرى.",
+      "args": {
+        "minutes": 103
+      },
+      "expected": "يعمل الرمز لمدة 103 دقائق. احصل على رمز جديد، ثم أدخل الأمر مرة أخرى."
+    },
+    {
+      "id": "ar setup.addMachine.expiredBody minutes=111",
+      "locale": "ar-u-nu-latn",
+      "message": "{minutes, plural, zero {يعمل الرمز لوقت قصير.} one {يعمل الرمز لمدة دقيقة واحدة.} two {يعمل الرمز لمدة دقيقتين.} few {يعمل الرمز لمدة # دقائق.} many {يعمل الرمز لمدة # دقيقة.} other {يعمل الرمز لمدة # دقيقة.}} احصل على رمز جديد، ثم أدخل الأمر مرة أخرى.",
+      "args": {
+        "minutes": 111
+      },
+      "expected": "يعمل الرمز لمدة 111 دقيقة. احصل على رمز جديد، ثم أدخل الأمر مرة أخرى."
+    },
+    {
+      "id": "ar setup.addMachine.expiredBody minutes=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "{minutes, plural, zero {يعمل الرمز لوقت قصير.} one {يعمل الرمز لمدة دقيقة واحدة.} two {يعمل الرمز لمدة دقيقتين.} few {يعمل الرمز لمدة # دقائق.} many {يعمل الرمز لمدة # دقيقة.} other {يعمل الرمز لمدة # دقيقة.}} احصل على رمز جديد، ثم أدخل الأمر مرة أخرى.",
+      "args": {
+        "minutes": 1234
+      },
+      "expected": "يعمل الرمز لمدة 1,234 دقيقة. احصل على رمز جديد، ثم أدخل الأمر مرة أخرى."
+    },
+    {
+      "id": "ar setup.addMachine.newCode",
+      "locale": "ar-u-nu-latn",
+      "message": "الحصول على رمز جديد",
+      "args": {},
+      "expected": "الحصول على رمز جديد"
     },
     {
       "id": "ar palette.group.actions",
@@ -25831,6 +27745,16 @@
       "message": "إدارة مساحات العمل",
       "args": {},
       "expected": "إدارة مساحات العمل"
+    },
+    {
+      "id": "ar workspace.settingUp completed=2 total=6",
+      "locale": "ar-u-nu-latn",
+      "message": "قيد الإعداد ⁦·⁩ {completed} من {total}",
+      "args": {
+        "completed": 2,
+        "total": 6
+      },
+      "expected": "قيد الإعداد ⁦·⁩ 2 من 6"
     },
     {
       "id": "en syntax: exact value wins over its category",

@@ -1857,6 +1857,90 @@
       "cost": "$12.40"
     }
   },
+  "setup.title": {
+    "args": {
+      "workspace": "Home"
+    }
+  },
+  "setup.intro": {
+    "args": {
+      "workspace": "Home"
+    }
+  },
+  "setup.progress": {
+    "args": {
+      "completed": 2,
+      "total": 6,
+      "minutes": 6
+    }
+  },
+  "setup.machine.summary": {
+    "args": {
+      "tools": "Claude Code, Codex and Git",
+      "folder": "~/Diwan"
+    }
+  },
+  "setup.machine.summaryNone": {
+    "args": {
+      "folder": "~/Diwan"
+    }
+  },
+  "setup.machine.found": {
+    "args": {
+      "machine": "This Mac"
+    }
+  },
+  "setup.machine.scanning": {
+    "args": {
+      "machine": "This Mac"
+    }
+  },
+  "setup.machines.description": {
+    "args": {
+      "workspace": "Home"
+    }
+  },
+  "setup.machines.summary": {
+    "args": {
+      "machines": "This Mac and Mac mini",
+      "online": 1
+    }
+  },
+  "setup.machines.lastSeen": {
+    "args": {
+      "time": "2 hours ago"
+    }
+  },
+  "setup.machines.offlineTitle": {
+    "args": {
+      "name": "Mac mini"
+    }
+  },
+  "setup.accounts.summary": {
+    "args": {
+      "count": 2
+    }
+  },
+  "setup.accounts.empty": {
+    "args": {
+      "agents": "Claude Code, Codex, Gemini CLI or opencode"
+    }
+  },
+  "setup.addMachine.expiresIn": {
+    "args": {
+      "time": "14:32"
+    }
+  },
+  "setup.addMachine.connected": {
+    "args": {
+      "name": "Mac mini"
+    }
+  },
+  "setup.addMachine.expiredBody": {
+    "args": {
+      "minutes": 15
+    }
+  },
   "prefs.security.passkeysCount": {
     "args": {
       "count": 2
@@ -1886,6 +1970,15 @@
     "args": {
       "current": 1,
       "total": 5
+    }
+  },
+  "workspace.settingUp": {
+    "where": ["S14 · Workspace overview"],
+    "unrelatedTerms": ["glossary.provisioning"],
+    "note": "Setting up a workspace from its checklist, not provisioning a project.",
+    "args": {
+      "completed": 2,
+      "total": 6
     }
   }
 }

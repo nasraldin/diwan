@@ -1,10 +1,11 @@
-import type { Run } from "@diwan/contracts";
+import type { Run, Runner } from "@diwan/contracts";
 import {
   AgentChip,
   CapsuleButton,
   CountBadge,
   DigestCard,
   EmptyState,
+  HealthPill,
   Icon,
   InlineAlert,
   RunRow,
@@ -22,8 +23,23 @@ import { navigate } from "../route.js";
 import { AppShell } from "../shell/app-shell.js";
 import { useShell } from "../shell/shell-context.js";
 import { runCostShort } from "../usage-present.js";
+import { setupChecklist } from "./overview-setup.js";
+import { SetupChecklist } from "./setup-checklist.js";
 
-/** S14 · Workspace overview & dashboard. Built exclusively from live node data. */
+const RUNNER_PILL: Record<
+  Runner["state"],
+  { tone: "healthy" | "degraded" | "offline"; key: string }
+> = {
+  online: { tone: "healthy", key: "runner.state.online" },
+  draining: { tone: "degraded", key: "setup.machines.draining" },
+  offline: { tone: "offline", key: "runner.state.offline" },
+};
+
+/**
+ * S14 · Workspace overview: the setup checklist until every step Diwan can do now is done, then
+ * the dashboard, whose "Setup complete" chip opens the checklist again. Built only from live
+ * node data.
+ */
 export function OverviewScreen(): React.JSX.Element {
   const { t } = useT();
   const {
@@ -31,9 +47,8 @@ export function OverviewScreen(): React.JSX.Element {
     recentRuns,
     runners,
     accounts,
-    workspaces,
+    inventoryLoaded,
     activeWorkspace,
-    setActiveWorkspaceId,
     needsYouRuns,
     liveRunCount,
     globalPaused,
@@ -44,6 +59,8 @@ export function OverviewScreen(): React.JSX.Element {
   } = useShell();
 
   const [busyRunId, setBusyRunId] = useState<string | null>(null);
+  const [reviewSetup, setReviewSetup] = useState(false);
+  const setup = setupChecklist(runners, accounts);
   const activeRuns = runs ?? [];
   const finishedRecent = recentRuns.filter(
     (r) => r.state === "succeeded" || r.state === "handed_off",
@@ -64,23 +81,58 @@ export function OverviewScreen(): React.JSX.Element {
     }
   };
 
+  const trail = [
+    { id: "ws", content: activeWorkspace?.name ?? t("nav.overview") },
+    { id: "overview", content: t("nav.overview") },
+  ];
+
+  if (!inventoryLoaded && !failed) {
+    return (
+      <AppShell trail={trail} current="overview">
+        <p className="dw-type-body-m dw-text-tertiary" role="status">
+          {t("common.loading")}
+        </p>
+      </AppShell>
+    );
+  }
+
+  if (inventoryLoaded && (!setup.complete || reviewSetup)) {
+    return (
+      <AppShell trail={trail} current="overview">
+        <SetupChecklist
+          onShowDashboard={
+            setup.complete
+              ? () => {
+                  setReviewSetup(false);
+                }
+              : undefined
+          }
+        />
+      </AppShell>
+    );
+  }
+
   return (
-    <AppShell
-      trail={[
-        { id: "ws", content: activeWorkspace?.name ?? t("nav.overview") },
-        { id: "overview", content: t("nav.overview") },
-      ]}
-      current="overview"
-    >
+    <AppShell trail={trail} current="overview">
       <div className="dw-overview">
         <header className="dw-overview__head">
           <div className="dw-overview__titles">
             <h1 className="dw-title-xl">{activeWorkspace?.name ?? t("nav.overview")}</h1>
-            <Tag tone="accent">{t("prefs.autonomy.balanced")}</Tag>
-            {runners.some((r) => r.state === "online") &&
-              accounts.some((a) => a.state === "active") && (
-                <Tag tone="success">{t("overview.setupComplete")}</Tag>
-              )}
+            {activeWorkspace !== null && (
+              <Tag tone="accent">{t(`prefs.autonomy.${activeWorkspace.defaultPresetId}`)}</Tag>
+            )}
+            {setup.complete && (
+              <button
+                type="button"
+                className="dw-overview__setup-chip"
+                onClick={() => {
+                  setReviewSetup(true);
+                }}
+              >
+                {t("overview.setupComplete")}
+                <Icon name="Check" size={12} />
+              </button>
+            )}
           </div>
           <div className="dw-row-gap-8">
             <CapsuleButton
@@ -240,61 +292,21 @@ export function OverviewScreen(): React.JSX.Element {
         )}
 
         <section className="dw-overview__section">
-          <SectionHeader label={t("nav.workspaces")} />
+          <SectionHeader label={t("overview.projects")} />
           <div className="dw-project-cards">
-            {workspaces.map((ws) => (
-              <button
-                key={ws.id}
-                type="button"
-                className="dw-project-card"
-                data-active={ws.id === activeWorkspace?.id ? "true" : undefined}
-                onClick={() => {
-                  setActiveWorkspaceId(ws.id);
-                }}
-              >
-                <div className="dw-project-card__head">
-                  <span className="dw-project-card__badge">
-                    {ws.name.slice(0, 2).toUpperCase()}
-                  </span>
-                  <div className="dw-project-card__titles">
-                    <span className="dw-type-body-m-strong">{ws.name}</span>
-                    <span className="dw-type-mono-s dw-ltr dw-text-tertiary">
-                      {ws.defaultPresetId}
-                    </span>
-                  </div>
-                </div>
-                <div className="dw-project-card__stats">
-                  <div>
-                    <span className="dw-type-title-m dw-text-warning">{needsYouRuns.length}</span>
-                    <span className="dw-type-caption dw-text-tertiary">
-                      {t("board.col.needsYou")}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="dw-type-title-m dw-text-accent">{liveRunCount}</span>
-                    <span className="dw-type-caption dw-text-tertiary">{t("status.running")}</span>
-                  </div>
-                  <div>
-                    <span className="dw-type-title-m dw-text-success">{finishedRecent.length}</span>
-                    <span className="dw-type-caption dw-text-tertiary">{t("status.done")}</span>
-                  </div>
-                </div>
-              </button>
-            ))}
-
-            <button
-              type="button"
+            <div
               className="dw-project-card dw-project-card--new"
-              onClick={() => {
-                navigate({ page: "new-project" });
-              }}
+              data-locked="true"
+              aria-describedby="overview-new-project-why"
             >
               <span className="dw-project-card__plus">
-                <Icon name="Plus" size={18} />
+                <Icon name="Lock" size={18} />
               </span>
-              <span className="dw-type-body-m-strong">{t("wizard.title")}</span>
-              <span className="dw-type-caption dw-text-tertiary">{t("wizard.subtitle")}</span>
-            </button>
+              <span className="dw-type-body-m-strong">{t("overview.newProject")}</span>
+              <span id="overview-new-project-why" className="dw-type-caption dw-text-tertiary">
+                {t("setup.project.why")}
+              </span>
+            </div>
           </div>
         </section>
 
@@ -305,41 +317,32 @@ export function OverviewScreen(): React.JSX.Element {
               <button
                 key={runner.id}
                 type="button"
-                className="dw-health-pill"
+                className="dw-overview__pill"
                 onClick={() => {
                   navigate({ page: "machines" });
                 }}
               >
-                <span
-                  className="dw-health-pill__dot"
-                  data-state={runner.state === "online" ? "online" : "offline"}
+                <HealthPill
+                  tone={RUNNER_PILL[runner.state].tone}
+                  label={`${runner.name} · ${t(RUNNER_PILL[runner.state].key)}`}
                 />
-                <span className="dw-type-caption-strong">
-                  {runner.name} · {runner.state}
-                </span>
               </button>
             ))}
-            {accounts.map((acc) => {
-              const agent = agentOfProvider(acc.provider);
-              return (
-                <button
-                  key={acc.id}
-                  type="button"
-                  className="dw-health-pill"
-                  onClick={() => {
-                    navigate({ page: "agents" });
-                  }}
-                >
-                  <span
-                    className="dw-health-pill__dot"
-                    data-state={acc.state === "active" ? "online" : "cooling"}
-                  />
-                  <span className="dw-type-caption-strong">
-                    {agent.name} · {acc.label}
-                  </span>
-                </button>
-              );
-            })}
+            {accounts.map((acc) => (
+              <button
+                key={acc.id}
+                type="button"
+                className="dw-overview__pill"
+                onClick={() => {
+                  navigate({ page: "agents" });
+                }}
+              >
+                <HealthPill
+                  tone={acc.state === "active" ? "healthy" : "degraded"}
+                  label={`${agentOfProvider(acc.provider).name} · ${acc.label}`}
+                />
+              </button>
+            ))}
           </div>
         </section>
       </div>

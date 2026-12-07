@@ -25,6 +25,7 @@ import { desktop } from "../bridge.js";
 import { useT } from "../i18n.js";
 import { isLive } from "../present.js";
 import { navigate } from "../route.js";
+import { setupChecklist } from "../screens/overview-setup.js";
 import { SettingsModalContainer } from "../screens/settings-modal.js";
 import { StartRunDialog } from "../start-run.js";
 import { useUiPrefs } from "../ui-prefs.js";
@@ -158,6 +159,7 @@ export function AppShell({
     };
   }, [openSettings]);
 
+  const setup = shell.inventoryLoaded ? setupChecklist(shell.runners, shell.accounts) : null;
   const activeNav = home ? "home" : current;
   const liveCount = shell.liveRunCount;
   const onlineRunners = runners.filter((r) => r.state === "online").length;
@@ -380,8 +382,18 @@ export function AppShell({
                 <span className="dw-workspace-switcher__badge">
                   {(shell.activeWorkspace?.name ?? "Diwan").slice(0, 2).toUpperCase()}
                 </span>
-                <span className="dw-workspace-switcher__name">
-                  {shell.activeWorkspace?.name ?? t("workspace.defaultName")}
+                <span className="dw-workspace-switcher__text">
+                  <span className="dw-workspace-switcher__name">
+                    {shell.activeWorkspace?.name ?? t("workspace.defaultName")}
+                  </span>
+                  {setup !== null && !setup.complete && (
+                    <span className="dw-workspace-switcher__meta">
+                      {t("workspace.settingUp", {
+                        completed: setup.completed,
+                        total: setup.total,
+                      })}
+                    </span>
+                  )}
                 </span>
                 <Icon name="Chevron Down" size={14} className="dw-workspace-switcher__chev" />
               </button>
