@@ -8679,9 +8679,9 @@
     {
       "id": "en firstRun.sidebar.overline",
       "locale": "en-GB",
-      "message": "Set up",
+      "message": "So far",
       "args": {},
-      "expected": "Set up"
+      "expected": "So far"
     },
     {
       "id": "en firstRun.sidebar.where",
@@ -8691,6 +8691,13 @@
         "brand": "Diwan"
       },
       "expected": "Where Diwan runs"
+    },
+    {
+      "id": "en firstRun.sidebar.runsOn",
+      "locale": "en-GB",
+      "message": "Runs on",
+      "args": {},
+      "expected": "Runs on"
     },
     {
       "id": "en firstRun.sidebar.account",
@@ -8728,272 +8735,14 @@
       "expected": "My server"
     },
     {
-      "id": "en firstRun.sidebar.accountTouchId count=0",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
-      "args": {
-        "count": 0
-      },
-      "expected": "Touch ID · 0 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountTouchId count=1",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
-      "args": {
-        "count": 1
-      },
-      "expected": "Touch ID · 1 code"
-    },
-    {
-      "id": "en firstRun.sidebar.accountTouchId count=2",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
-      "args": {
-        "count": 2
-      },
-      "expected": "Touch ID · 2 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountTouchId count=3",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
-      "args": {
-        "count": 3
-      },
-      "expected": "Touch ID · 3 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountTouchId count=10",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
-      "args": {
-        "count": 10
-      },
-      "expected": "Touch ID · 10 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountTouchId count=11",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
-      "args": {
-        "count": 11
-      },
-      "expected": "Touch ID · 11 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountTouchId count=99",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
-      "args": {
-        "count": 99
-      },
-      "expected": "Touch ID · 99 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountTouchId count=100",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
-      "args": {
-        "count": 100
-      },
-      "expected": "Touch ID · 100 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountTouchId count=101",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
-      "args": {
-        "count": 101
-      },
-      "expected": "Touch ID · 101 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountTouchId count=102",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
-      "args": {
-        "count": 102
-      },
-      "expected": "Touch ID · 102 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountTouchId count=103",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
-      "args": {
-        "count": 103
-      },
-      "expected": "Touch ID · 103 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountTouchId count=111",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
-      "args": {
-        "count": 111
-      },
-      "expected": "Touch ID · 111 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountTouchId count=1234",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Touch ID · # code} other {Touch ID · # codes}}",
-      "args": {
-        "count": 1234
-      },
-      "expected": "Touch ID · 1,234 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountPassword count=0",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
-      "args": {
-        "count": 0
-      },
-      "expected": "Password · 0 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountPassword count=1",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
-      "args": {
-        "count": 1
-      },
-      "expected": "Password · 1 code"
-    },
-    {
-      "id": "en firstRun.sidebar.accountPassword count=2",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
-      "args": {
-        "count": 2
-      },
-      "expected": "Password · 2 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountPassword count=3",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
-      "args": {
-        "count": 3
-      },
-      "expected": "Password · 3 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountPassword count=10",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
-      "args": {
-        "count": 10
-      },
-      "expected": "Password · 10 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountPassword count=11",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
-      "args": {
-        "count": 11
-      },
-      "expected": "Password · 11 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountPassword count=99",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
-      "args": {
-        "count": 99
-      },
-      "expected": "Password · 99 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountPassword count=100",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
-      "args": {
-        "count": 100
-      },
-      "expected": "Password · 100 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountPassword count=101",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
-      "args": {
-        "count": 101
-      },
-      "expected": "Password · 101 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountPassword count=102",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
-      "args": {
-        "count": 102
-      },
-      "expected": "Password · 102 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountPassword count=103",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
-      "args": {
-        "count": 103
-      },
-      "expected": "Password · 103 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountPassword count=111",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
-      "args": {
-        "count": 111
-      },
-      "expected": "Password · 111 codes"
-    },
-    {
-      "id": "en firstRun.sidebar.accountPassword count=1234",
-      "locale": "en-GB",
-      "message": "{count, plural, one {Password · # code} other {Password · # codes}}",
-      "args": {
-        "count": 1234
-      },
-      "expected": "Password · 1,234 codes"
-    },
-    {
       "id": "en firstRun.sidebar.aboutValue",
       "locale": "en-GB",
-      "message": "{days} · {hours}",
+      "message": "{days}, {hours}",
       "args": {
         "days": "Sun–Thu",
         "hours": "09:00–18:00"
       },
-      "expected": "Sun–Thu · 09:00–18:00"
-    },
-    {
-      "id": "en firstRun.sidebar.workspaceValue",
-      "locale": "en-GB",
-      "message": "{name} · {preset}",
-      "args": {
-        "name": "Home",
-        "preset": "Balanced"
-      },
-      "expected": "Home · Balanced"
-    },
-    {
-      "id": "en firstRun.sidebar.done",
-      "locale": "en-GB",
-      "message": "Done",
-      "args": {},
-      "expected": "Done"
-    },
-    {
-      "id": "en firstRun.sidebar.upcoming",
-      "locale": "en-GB",
-      "message": "Not started",
-      "args": {},
-      "expected": "Not started"
+      "expected": "Sun–Thu, 09:00–18:00"
     },
     {
       "id": "en firstRun.where.title",
@@ -10258,13 +10007,6 @@
       "expected": "Customise later"
     },
     {
-      "id": "en firstRun.chat.overline",
-      "locale": "en-GB",
-      "message": "Your setup so far",
-      "args": {},
-      "expected": "Your setup so far"
-    },
-    {
       "id": "en firstRun.chat.today",
       "locale": "en-GB",
       "message": "Today {time}",
@@ -10702,55 +10444,6 @@
       "expected": "All set. “Home” is ready, opening it now…"
     },
     {
-      "id": "en firstRun.chat.soFar.language",
-      "locale": "en-GB",
-      "message": "Language",
-      "args": {},
-      "expected": "Language"
-    },
-    {
-      "id": "en firstRun.chat.soFar.languageValue",
-      "locale": "en-GB",
-      "message": "English",
-      "args": {},
-      "expected": "English"
-    },
-    {
-      "id": "en firstRun.chat.soFar.runsOn",
-      "locale": "en-GB",
-      "message": "Runs on",
-      "args": {},
-      "expected": "Runs on"
-    },
-    {
-      "id": "en firstRun.chat.soFar.owner",
-      "locale": "en-GB",
-      "message": "Owner",
-      "args": {},
-      "expected": "Owner"
-    },
-    {
-      "id": "en firstRun.chat.soFar.signIn",
-      "locale": "en-GB",
-      "message": "Sign-in",
-      "args": {},
-      "expected": "Sign-in"
-    },
-    {
-      "id": "en firstRun.chat.soFar.quietHours",
-      "locale": "en-GB",
-      "message": "Quiet hours",
-      "args": {},
-      "expected": "Quiet hours"
-    },
-    {
-      "id": "en firstRun.chat.soFar.workspace",
-      "locale": "en-GB",
-      "message": "First workspace",
-      "args": {},
-      "expected": "First workspace"
-    },
-    {
       "id": "en firstRun.chat.soFar.stateDone",
       "locale": "en-GB",
       "message": "Done",
@@ -10805,115 +10498,6 @@
       "message": "My server · has an owner",
       "args": {},
       "expected": "My server · has an owner"
-    },
-    {
-      "id": "en firstRun.chat.soFar.ownerWaiting",
-      "locale": "en-GB",
-      "message": "{name} · waiting for email…",
-      "args": {
-        "name": "Nasr Aldin"
-      },
-      "expected": "Nasr Aldin · waiting for email…"
-    },
-    {
-      "id": "en firstRun.chat.soFar.ownerDone",
-      "locale": "en-GB",
-      "message": "{name} · {email}",
-      "args": {
-        "name": "Nasr Aldin",
-        "email": "nasr@example.com"
-      },
-      "expected": "Nasr Aldin · nasr@example.com"
-    },
-    {
-      "id": "en firstRun.chat.soFar.signInReady",
-      "locale": "en-GB",
-      "message": "Set up",
-      "args": {},
-      "expected": "Set up"
-    },
-    {
-      "id": "en firstRun.chat.soFar.touchIdSettingUp",
-      "locale": "en-GB",
-      "message": "Touch ID · setting up…",
-      "args": {},
-      "expected": "Touch ID · setting up…"
-    },
-    {
-      "id": "en firstRun.chat.soFar.passwordOnly",
-      "locale": "en-GB",
-      "message": "Password · no Touch ID",
-      "args": {},
-      "expected": "Password · no Touch ID"
-    },
-    {
-      "id": "en firstRun.chat.soFar.touchIdCodesWaiting",
-      "locale": "en-GB",
-      "message": "Touch ID ✓ · waiting for codes to be saved…",
-      "args": {},
-      "expected": "Touch ID ✓ · waiting for codes to be saved…"
-    },
-    {
-      "id": "en firstRun.chat.soFar.passwordCodesWaiting",
-      "locale": "en-GB",
-      "message": "Password ✓ · waiting for codes to be saved…",
-      "args": {},
-      "expected": "Password ✓ · waiting for codes to be saved…"
-    },
-    {
-      "id": "en firstRun.chat.soFar.codesWaiting",
-      "locale": "en-GB",
-      "message": "Waiting for codes to be saved…",
-      "args": {},
-      "expected": "Waiting for codes to be saved…"
-    },
-    {
-      "id": "en firstRun.chat.soFar.touchIdAndCodes",
-      "locale": "en-GB",
-      "message": "Touch ID + 10 recovery codes",
-      "args": {},
-      "expected": "Touch ID + 10 recovery codes"
-    },
-    {
-      "id": "en firstRun.chat.soFar.passwordAndCodes",
-      "locale": "en-GB",
-      "message": "Password + 10 recovery codes",
-      "args": {},
-      "expected": "Password + 10 recovery codes"
-    },
-    {
-      "id": "en firstRun.chat.soFar.hoursWaiting",
-      "locale": "en-GB",
-      "message": "Quiet hours · waiting for your answer…",
-      "args": {},
-      "expected": "Quiet hours · waiting for your answer…"
-    },
-    {
-      "id": "en firstRun.chat.soFar.hoursHearing",
-      "locale": "en-GB",
-      "message": "{days} · {hours} · notifications…",
-      "args": {
-        "days": "Sun–Thu",
-        "hours": "09:00–18:00"
-      },
-      "expected": "Sun–Thu · 09:00–18:00 · notifications…"
-    },
-    {
-      "id": "en firstRun.chat.soFar.workspaceWaiting",
-      "locale": "en-GB",
-      "message": "Waiting for a name…",
-      "args": {},
-      "expected": "Waiting for a name…"
-    },
-    {
-      "id": "en firstRun.chat.soFar.workspaceFreedom",
-      "locale": "en-GB",
-      "message": "{name} · freedom: {preset}?",
-      "args": {
-        "name": "Home",
-        "preset": "Balanced"
-      },
-      "expected": "Home · freedom: Balanced?"
     },
     {
       "id": "en firstRun.chat.codesElsewhere",
@@ -21362,9 +20946,9 @@
     {
       "id": "ar firstRun.sidebar.overline",
       "locale": "ar-u-nu-latn",
-      "message": "الإعداد",
+      "message": "حتى الآن",
       "args": {},
-      "expected": "الإعداد"
+      "expected": "حتى الآن"
     },
     {
       "id": "ar firstRun.sidebar.where",
@@ -21376,6 +20960,13 @@
       "expected": "أين يعمل ديوان"
     },
     {
+      "id": "ar firstRun.sidebar.runsOn",
+      "locale": "ar-u-nu-latn",
+      "message": "مكان التشغيل",
+      "args": {},
+      "expected": "مكان التشغيل"
+    },
+    {
       "id": "ar firstRun.sidebar.account",
       "locale": "ar-u-nu-latn",
       "message": "حسابك",
@@ -21385,9 +20976,9 @@
     {
       "id": "ar firstRun.sidebar.about",
       "locale": "ar-u-nu-latn",
-      "message": "عنك",
+      "message": "نبذة عنك",
       "args": {},
-      "expected": "عنك"
+      "expected": "نبذة عنك"
     },
     {
       "id": "ar firstRun.sidebar.workspace",
@@ -21411,272 +21002,14 @@
       "expected": "خادمي"
     },
     {
-      "id": "ar firstRun.sidebar.accountTouchId count=0",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 0
-      },
-      "expected": "⁦Touch ID⁩ ⁦·⁩ بلا رموز"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountTouchId count=1",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 1
-      },
-      "expected": "⁦Touch ID⁩ ⁦·⁩ رمز واحد"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountTouchId count=2",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 2
-      },
-      "expected": "⁦Touch ID⁩ ⁦·⁩ رمزان"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountTouchId count=3",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 3
-      },
-      "expected": "⁦Touch ID⁩ ⁦·⁩ 3 رموز"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountTouchId count=10",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 10
-      },
-      "expected": "⁦Touch ID⁩ ⁦·⁩ 10 رموز"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountTouchId count=11",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 11
-      },
-      "expected": "⁦Touch ID⁩ ⁦·⁩ 11 رمزًا"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountTouchId count=99",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 99
-      },
-      "expected": "⁦Touch ID⁩ ⁦·⁩ 99 رمزًا"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountTouchId count=100",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 100
-      },
-      "expected": "⁦Touch ID⁩ ⁦·⁩ 100 رمز"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountTouchId count=101",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 101
-      },
-      "expected": "⁦Touch ID⁩ ⁦·⁩ 101 رمز"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountTouchId count=102",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 102
-      },
-      "expected": "⁦Touch ID⁩ ⁦·⁩ 102 رمز"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountTouchId count=103",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 103
-      },
-      "expected": "⁦Touch ID⁩ ⁦·⁩ 103 رموز"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountTouchId count=111",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 111
-      },
-      "expected": "⁦Touch ID⁩ ⁦·⁩ 111 رمزًا"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountTouchId count=1234",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {⁦Touch ID⁩ ⁦·⁩ بلا رموز} one {⁦Touch ID⁩ ⁦·⁩ رمز واحد} two {⁦Touch ID⁩ ⁦·⁩ رمزان} few {⁦Touch ID⁩ ⁦·⁩ # رموز} many {⁦Touch ID⁩ ⁦·⁩ # رمزًا} other {⁦Touch ID⁩ ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 1234
-      },
-      "expected": "⁦Touch ID⁩ ⁦·⁩ 1,234 رمزًا"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountPassword count=0",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 0
-      },
-      "expected": "كلمة المرور ⁦·⁩ بلا رموز"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountPassword count=1",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 1
-      },
-      "expected": "كلمة المرور ⁦·⁩ رمز واحد"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountPassword count=2",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 2
-      },
-      "expected": "كلمة المرور ⁦·⁩ رمزان"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountPassword count=3",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 3
-      },
-      "expected": "كلمة المرور ⁦·⁩ 3 رموز"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountPassword count=10",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 10
-      },
-      "expected": "كلمة المرور ⁦·⁩ 10 رموز"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountPassword count=11",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 11
-      },
-      "expected": "كلمة المرور ⁦·⁩ 11 رمزًا"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountPassword count=99",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 99
-      },
-      "expected": "كلمة المرور ⁦·⁩ 99 رمزًا"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountPassword count=100",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 100
-      },
-      "expected": "كلمة المرور ⁦·⁩ 100 رمز"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountPassword count=101",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 101
-      },
-      "expected": "كلمة المرور ⁦·⁩ 101 رمز"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountPassword count=102",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 102
-      },
-      "expected": "كلمة المرور ⁦·⁩ 102 رمز"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountPassword count=103",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 103
-      },
-      "expected": "كلمة المرور ⁦·⁩ 103 رموز"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountPassword count=111",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 111
-      },
-      "expected": "كلمة المرور ⁦·⁩ 111 رمزًا"
-    },
-    {
-      "id": "ar firstRun.sidebar.accountPassword count=1234",
-      "locale": "ar-u-nu-latn",
-      "message": "{count, plural, zero {كلمة المرور ⁦·⁩ بلا رموز} one {كلمة المرور ⁦·⁩ رمز واحد} two {كلمة المرور ⁦·⁩ رمزان} few {كلمة المرور ⁦·⁩ # رموز} many {كلمة المرور ⁦·⁩ # رمزًا} other {كلمة المرور ⁦·⁩ # رمز}}",
-      "args": {
-        "count": 1234
-      },
-      "expected": "كلمة المرور ⁦·⁩ 1,234 رمزًا"
-    },
-    {
       "id": "ar firstRun.sidebar.aboutValue",
       "locale": "ar-u-nu-latn",
-      "message": "⁨{days}⁩ ⁦·⁩ ⁨{hours}⁩",
+      "message": "⁨{days}⁩، ⁨{hours}⁩",
       "args": {
         "days": "Sun–Thu",
         "hours": "09:00–18:00"
       },
-      "expected": "⁨Sun–Thu⁩ ⁦·⁩ ⁨09:00–18:00⁩"
-    },
-    {
-      "id": "ar firstRun.sidebar.workspaceValue",
-      "locale": "ar-u-nu-latn",
-      "message": "⁨{name}⁩ ⁦·⁩ ⁨{preset}⁩",
-      "args": {
-        "name": "Home",
-        "preset": "Balanced"
-      },
-      "expected": "⁨Home⁩ ⁦·⁩ ⁨Balanced⁩"
-    },
-    {
-      "id": "ar firstRun.sidebar.done",
-      "locale": "ar-u-nu-latn",
-      "message": "مكتملة",
-      "args": {},
-      "expected": "مكتملة"
-    },
-    {
-      "id": "ar firstRun.sidebar.upcoming",
-      "locale": "ar-u-nu-latn",
-      "message": "لم تبدأ بعد",
-      "args": {},
-      "expected": "لم تبدأ بعد"
+      "expected": "⁨Sun–Thu⁩، ⁨09:00–18:00⁩"
     },
     {
       "id": "ar firstRun.where.title",
@@ -22941,13 +22274,6 @@
       "expected": "التخصيص لاحقًا"
     },
     {
-      "id": "ar firstRun.chat.overline",
-      "locale": "ar-u-nu-latn",
-      "message": "ملخّص الإعداد حتى الآن",
-      "args": {},
-      "expected": "ملخّص الإعداد حتى الآن"
-    },
-    {
       "id": "ar firstRun.chat.today",
       "locale": "ar-u-nu-latn",
       "message": "اليوم ⁨{time}⁩",
@@ -23385,55 +22711,6 @@
       "expected": "تم، أصبحت «⁨Home⁩» جاهزة. سأفتحها لك الآن…"
     },
     {
-      "id": "ar firstRun.chat.soFar.language",
-      "locale": "ar-u-nu-latn",
-      "message": "اللغة",
-      "args": {},
-      "expected": "اللغة"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.languageValue",
-      "locale": "ar-u-nu-latn",
-      "message": "العربية",
-      "args": {},
-      "expected": "العربية"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.runsOn",
-      "locale": "ar-u-nu-latn",
-      "message": "مكان التشغيل",
-      "args": {},
-      "expected": "مكان التشغيل"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.owner",
-      "locale": "ar-u-nu-latn",
-      "message": "المالك",
-      "args": {},
-      "expected": "المالك"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.signIn",
-      "locale": "ar-u-nu-latn",
-      "message": "تسجيل الدخول",
-      "args": {},
-      "expected": "تسجيل الدخول"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.quietHours",
-      "locale": "ar-u-nu-latn",
-      "message": "ساعات الهدوء",
-      "args": {},
-      "expected": "ساعات الهدوء"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.workspace",
-      "locale": "ar-u-nu-latn",
-      "message": "مساحة العمل الأولى",
-      "args": {},
-      "expected": "مساحة العمل الأولى"
-    },
-    {
       "id": "ar firstRun.chat.soFar.stateDone",
       "locale": "ar-u-nu-latn",
       "message": "مكتمل",
@@ -23488,115 +22765,6 @@
       "message": "خادمي ⁦·⁩ له مالك",
       "args": {},
       "expected": "خادمي ⁦·⁩ له مالك"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.ownerWaiting",
-      "locale": "ar-u-nu-latn",
-      "message": "⁨{name}⁩ ⁦·⁩ بانتظار البريد الإلكتروني…",
-      "args": {
-        "name": "Nasr Aldin"
-      },
-      "expected": "⁨Nasr Aldin⁩ ⁦·⁩ بانتظار البريد الإلكتروني…"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.ownerDone",
-      "locale": "ar-u-nu-latn",
-      "message": "⁨{name}⁩ ⁦·⁩ ⁨{email}⁩",
-      "args": {
-        "name": "Nasr Aldin",
-        "email": "nasr@example.com"
-      },
-      "expected": "⁨Nasr Aldin⁩ ⁦·⁩ ⁨nasr@example.com⁩"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.signInReady",
-      "locale": "ar-u-nu-latn",
-      "message": "تم الإعداد",
-      "args": {},
-      "expected": "تم الإعداد"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.touchIdSettingUp",
-      "locale": "ar-u-nu-latn",
-      "message": "⁦Touch ID⁩ ⁦·⁩ جارٍ الإعداد…",
-      "args": {},
-      "expected": "⁦Touch ID⁩ ⁦·⁩ جارٍ الإعداد…"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.passwordOnly",
-      "locale": "ar-u-nu-latn",
-      "message": "كلمة المرور ⁦·⁩ دون ⁦Touch ID⁩",
-      "args": {},
-      "expected": "كلمة المرور ⁦·⁩ دون ⁦Touch ID⁩"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.touchIdCodesWaiting",
-      "locale": "ar-u-nu-latn",
-      "message": "⁦Touch ID ✓⁩ ⁦·⁩ بانتظار حفظ الرموز…",
-      "args": {},
-      "expected": "⁦Touch ID ✓⁩ ⁦·⁩ بانتظار حفظ الرموز…"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.passwordCodesWaiting",
-      "locale": "ar-u-nu-latn",
-      "message": "كلمة المرور ⁦✓⁩ ⁦·⁩ بانتظار حفظ الرموز…",
-      "args": {},
-      "expected": "كلمة المرور ⁦✓⁩ ⁦·⁩ بانتظار حفظ الرموز…"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.codesWaiting",
-      "locale": "ar-u-nu-latn",
-      "message": "بانتظار حفظ الرموز…",
-      "args": {},
-      "expected": "بانتظار حفظ الرموز…"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.touchIdAndCodes",
-      "locale": "ar-u-nu-latn",
-      "message": "⁦Touch ID +⁩ 10 رموز استرداد",
-      "args": {},
-      "expected": "⁦Touch ID +⁩ 10 رموز استرداد"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.passwordAndCodes",
-      "locale": "ar-u-nu-latn",
-      "message": "كلمة المرور ⁦+⁩ 10 رموز استرداد",
-      "args": {},
-      "expected": "كلمة المرور ⁦+⁩ 10 رموز استرداد"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.hoursWaiting",
-      "locale": "ar-u-nu-latn",
-      "message": "ساعات الهدوء ⁦·⁩ بانتظار إجابتك…",
-      "args": {},
-      "expected": "ساعات الهدوء ⁦·⁩ بانتظار إجابتك…"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.hoursHearing",
-      "locale": "ar-u-nu-latn",
-      "message": "⁨{days}⁩ ⁦·⁩ ⁨{hours}⁩ ⁦·⁩ الإشعارات…",
-      "args": {
-        "days": "Sun–Thu",
-        "hours": "09:00–18:00"
-      },
-      "expected": "⁨Sun–Thu⁩ ⁦·⁩ ⁨09:00–18:00⁩ ⁦·⁩ الإشعارات…"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.workspaceWaiting",
-      "locale": "ar-u-nu-latn",
-      "message": "بانتظار الاسم…",
-      "args": {},
-      "expected": "بانتظار الاسم…"
-    },
-    {
-      "id": "ar firstRun.chat.soFar.workspaceFreedom",
-      "locale": "ar-u-nu-latn",
-      "message": "⁨{name}⁩ ⁦·⁩ الحرية «⁨{preset}⁩»؟",
-      "args": {
-        "name": "Home",
-        "preset": "Balanced"
-      },
-      "expected": "⁨Home⁩ ⁦·⁩ الحرية «⁨Balanced⁩»؟"
     },
     {
       "id": "ar firstRun.chat.codesElsewhere",

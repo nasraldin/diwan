@@ -324,13 +324,9 @@ describe("transcript (S12 Conversation)", () => {
         "Diwan: firstRun.chat.recovery.newCodes",
       ]);
       expect(said.join("\n")).not.toMatch(/touchIdOn|passwordOnly/u);
-      const signIn = soFar(atCodes)[3];
-      expect(signIn).toMatchObject({
-        state: "Current",
-        value: { key: "firstRun.chat.soFar.codesWaiting" },
-      });
+      expect(soFar(atCodes)[1]?.state).toBe("Current");
       const saved = reduce(atCodes, { type: "codes_saved", saved: true });
-      expect(soFar(saved)[3]?.value).toEqual({ key: "firstRun.chat.soFar.signInReady" });
+      expect(soFar(saved)[1]?.state).toBe("Done");
     });
   });
 
@@ -398,15 +394,19 @@ describe("interpret (the composer)", () => {
   });
 });
 
-describe("soFar (Your Diwan so far)", () => {
+describe("soFar (the sidebar's So far)", () => {
   const view = (state: FlowState) =>
     soFar(state).map((item) => `${item.state} ${show(item.value)}`);
 
-  it("follows the Figma tables", () => {
+  it("follows the Figma frames", () => {
+    expect(soFar(atWhere).map((item) => item.label)).toEqual([
+      "firstRun.sidebar.runsOn",
+      "firstRun.sidebar.account",
+      "firstRun.sidebar.about",
+      "firstRun.sidebar.workspace",
+    ]);
     expect(view(atWhere)).toEqual([
-      "Done firstRun.chat.soFar.languageValue",
       "Current firstRun.chat.soFar.waiting",
-      "Upcoming —",
       "Upcoming —",
       "Upcoming —",
       "Upcoming —",
@@ -415,34 +415,31 @@ describe("soFar (Your Diwan so far)", () => {
       { type: "choose_where", where: "server" } as const,
       { type: "server_checking" } as const,
     ].reduce(reduce, atWhere);
-    expect(view(checking)[1]).toBe("Current firstRun.chat.soFar.serverChecking");
-    expect(view(named).slice(1, 3)).toEqual([
+    expect(view(checking)[0]).toBe("Current firstRun.chat.soFar.serverChecking");
+    expect(view(named).slice(0, 2)).toEqual([
       "Done firstRun.sidebar.thisMac",
-      "Current firstRun.chat.soFar.ownerWaiting(name=Nasr Aldin)",
+      "Current Nasr Aldin",
     ]);
-    expect(view(created)[3]).toBe("Current firstRun.chat.soFar.touchIdSettingUp");
     const recovery = reduce(created, { type: "touch_id", state: "added" });
-    expect(view(recovery)[3]).toBe("Current firstRun.chat.soFar.touchIdCodesWaiting");
-    expect(view(reduce(recovery, { type: "codes_saved", saved: true }))[3]).toBe(
-      "Done firstRun.chat.soFar.touchIdAndCodes",
+    expect(view(recovery)[1]).toBe("Current Nasr Aldin");
+    expect(view(reduce(recovery, { type: "codes_saved", saved: true }))[1]).toBe(
+      "Done Nasr Aldin",
     );
-    expect(view(atAbout)[4]).toBe("Current firstRun.chat.soFar.hoursWaiting");
+    expect(view(atAbout)[2]).toBe("Current firstRun.chat.soFar.waiting");
     const hearing = reduce(atAbout, { type: "hours_answered" });
-    expect(view(hearing)[4]).toBe(
-      "Current firstRun.chat.soFar.hoursHearing(days=firstRun.about.sunThu, hours=09:00–18:00)",
+    expect(view(hearing)[2]).toBe(
+      "Current firstRun.sidebar.aboutValue(days=firstRun.about.sunThu, hours=09:00–18:00)",
     );
     const custom = [
       { type: "about", change: { days: "custom", customDays: [1, 3, 7] } } satisfies Action,
       { type: "go", step: "workspace" } satisfies Action,
     ].reduce(reduce, hearing);
-    expect(view(custom)[4]).toBe(
+    expect(view(custom)[2]).toBe(
       "Done firstRun.sidebar.aboutValue(days=days(7,1,3), hours=09:00–18:00)",
     );
-    expect(view(custom)[5]).toBe("Current firstRun.chat.soFar.workspaceWaiting");
+    expect(view(custom)[3]).toBe("Current firstRun.chat.soFar.waiting");
     const freedom = reduce(custom, { type: "go", step: "freedom" });
-    expect(view(freedom)[5]).toBe(
-      "Current firstRun.chat.soFar.workspaceFreedom(name=Home, preset=preset.balanced)",
-    );
+    expect(view(freedom)[3]).toBe("Current Home");
   });
 });
 

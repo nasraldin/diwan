@@ -541,7 +541,11 @@ function daysText(about: FlowState["about"]): Text {
   return { days: workingDays(about) };
 }
 
-/** The six So-far Items for this state, with the values the Figma tables show. */
+/**
+ * The four So-far Items of the sidebar, in both layouts (Figma S12: Runs on, Your account, About
+ * you, First workspace). A step's value shows as soon as the owner gives it; a step not reached
+ * shows the dash.
+ */
 export function soFar(state: FlowState): SoFar[] {
   const at = index(state.step);
   const stage = (from: Step, to: Step = from): SoFarState => {
@@ -550,18 +554,21 @@ export function soFar(state: FlowState): SoFar[] {
     return "Upcoming";
   };
   const item = (label: string, itemState: SoFarState, value: () => Text): SoFar => ({
-    label: `firstRun.chat.soFar.${label}`,
+    label: `firstRun.sidebar.${label}`,
     state: itemState,
     value: itemState === "Upcoming" ? lit(NO_VALUE) : value(),
   });
-  const v = (key: string, values?: Record<string, Text>) => k(`firstRun.chat.soFar.${key}`, values);
+  const v = (key: string) => k(`firstRun.chat.soFar.${key}`);
   const waiting = v("waiting");
-  const resumed = isResumed(state);
+  const answer = (itemState: SoFarState, text: string): Text => {
+    if (text !== "") return lit(text);
+    return itemState === "Current" ? waiting : lit(NO_VALUE);
+  };
 
   const runsOn = item("runsOn", stage("where"), () => {
     if (state.where === "this_mac") return k("firstRun.sidebar.thisMac");
-    if (state.where !== "server") return resumed ? lit(NO_VALUE) : waiting;
-    if (index(state.step) > index("where")) return k("firstRun.sidebar.myServer");
+    if (state.where !== "server") return isResumed(state) ? lit(NO_VALUE) : waiting;
+    if (at > index("where")) return k("firstRun.sidebar.myServer");
     switch (state.server.state) {
       case "idle":
         return waiting;
@@ -576,58 +583,31 @@ export function soFar(state: FlowState): SoFar[] {
     }
   });
 
-  const ownerState = stage("owner");
-  const owner = item("owner", ownerState, () => {
-    const name = state.owner.fullName.trim() || state.owner.preferredName.trim();
-    const email = state.owner.email.trim();
-    if (ownerState === "Current" && !state.nameGiven) return waiting;
-    if (name === "") return lit(NO_VALUE);
-    if (ownerState === "Current" && email === "") return v("ownerWaiting", { name: lit(name) });
-    return email === "" ? lit(name) : v("ownerDone", { name: lit(name), email: lit(email) });
-  });
+  // The account step is done once the recovery codes are saved (B1c), not only when B2 starts.
+  let accountState = stage("owner", "recovery");
+  if (state.step === "recovery" && state.codesSaved) accountState = "Done";
+  const account = item("account", accountState, () =>
+    answer(accountState, state.owner.fullName.trim() || state.owner.preferredName.trim()),
+  );
 
-  // Sign-in is done once the codes are saved (B1c), not only when B2 starts.
-  let signInState = stage("touch_id", "recovery");
-  if (state.step === "recovery" && state.codesSaved) signInState = "Done";
-  const signIn = item("signIn", signInState, () => {
-    // Before a restart at B1c, Touch ID may or may not have been added: say neither.
-    if (resumed && !seenBefore(state, "recovery")) {
-      return signInState === "Done" ? v("signInReady") : v("codesWaiting");
-    }
-    const touchId = state.touchId === "added";
-    if (signInState === "Done") return v(touchId ? "touchIdAndCodes" : "passwordAndCodes");
-    if (state.step === "recovery")
-      return v(touchId ? "touchIdCodesWaiting" : "passwordCodesWaiting");
-    return state.touchId === "unavailable" ? v("passwordOnly") : v("touchIdSettingUp");
-  });
-
-  const hoursState = stage("about");
-  const quietHours = item("quietHours", hoursState, () => {
-    const values = {
+  const aboutState = stage("about");
+  const about = item("about", aboutState, () => {
+    if (aboutState === "Current" && !state.hoursAnswered) return waiting;
+    return k("firstRun.sidebar.aboutValue", {
       days: daysText(state.about),
       hours: lit(`${state.about.start}–${state.about.end}`),
-    };
-    if (hoursState === "Done") return k("firstRun.sidebar.aboutValue", values);
-    return state.hoursAnswered ? v("hoursHearing", values) : v("hoursWaiting");
+    });
   });
 
-  const workspace = item("workspace", stage("workspace", "freedom"), () => {
-    const name = lit(state.workspace.name.trim());
-    const preset = k(SHARED.preset[state.workspace.preset]);
-    if (index(state.step) > index("freedom"))
-      return k("firstRun.sidebar.workspaceValue", { name, preset });
-    if (state.step === "freedom") return v("workspaceFreedom", { name, preset });
-    return state.workspaceNamed ? name : v("workspaceWaiting");
-  });
+  const workspaceState = stage("workspace", "freedom");
+  const workspace = item("workspace", workspaceState, () =>
+    answer(
+      workspaceState,
+      state.workspaceNamed || at > index("workspace") ? state.workspace.name.trim() : "",
+    ),
+  );
 
-  return [
-    { label: "firstRun.chat.soFar.language", state: "Done", value: v("languageValue") },
-    runsOn,
-    owner,
-    signIn,
-    quietHours,
-    workspace,
-  ];
+  return [runsOn, account, about, workspace];
 }
 
 /** Short day names in the locale's list form ("Sun, Mon and Tue"). */

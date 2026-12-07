@@ -34,7 +34,7 @@ const status = (phase: ControlPlaneStatus["phase"]): ControlPlaneStatus => ({
 describe("Conversation layout (S12)", () => {
   it("A2 asks inline with the choice cards and no panel (47:2234)", () => {
     const html = render(ConversationLayout, props(run({ type: "start" })));
-    expect(html).toContain("Your setup so far");
+    expect(html).toContain(">So far<");
     expect(html).toContain("First question: where should I run?");
     expect(html).toContain("On this Mac");
     expect(html).toContain("Recommended");
@@ -82,7 +82,7 @@ describe("Conversation layout (S12)", () => {
     expect(html).toContain("Nice to meet you, Nasr Aldin. ✓");
     expect(html).toContain("Opened by Diwan");
     expect(html).toContain("Create your owner account");
-    expect(html).toContain("Nasr Aldin · waiting for email…");
+    expect(html).toContain('<bdi class="dw-so-far-item__value">Nasr Aldin</bdi>');
     expect(html).toContain("⌘↵");
   });
 

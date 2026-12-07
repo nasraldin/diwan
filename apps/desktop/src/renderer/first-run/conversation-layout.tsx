@@ -5,12 +5,11 @@ import {
   ChoiceCardGroup,
   Composer,
   FieldStatus,
-  SoFarItem,
 } from "@diwan/ui";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { useT } from "../i18n.js";
-import { GuidedWindow, timeLeftKey } from "./chrome.js";
+import { GuidedWindow, timeLeftKey, useSay } from "./chrome.js";
 import { ConversationPanel, hasPanel } from "./conversation-panel.js";
 import type { LayoutProps } from "./first-run.js";
 import { STEP_NUMBER } from "./flow.js";
@@ -22,10 +21,8 @@ import {
   type ReplyId,
   SHARED,
   type Text,
-  formatDays,
   interpret,
   pickable,
-  soFar,
   transcript,
 } from "./transcript.js";
 import "./conversation.css";
@@ -41,25 +38,6 @@ const HEAR = {
   hear_needs_me_only: "needs_me_only",
   hear_everything: "everything",
 } as const;
-
-/** Resolves a transcript text in the current language. */
-function useSay(): (text: Text) => string {
-  const { t, intl } = useT();
-  return useCallback(
-    function say(text: Text): string {
-      if ("literal" in text) return text.literal;
-      if ("days" in text) return formatDays(text.days, intl);
-      const values =
-        text.values === undefined
-          ? undefined
-          : Object.fromEntries(
-              Object.entries(text.values).map(([name, value]) => [name, say(value)]),
-            );
-      return t(text.key, values);
-    },
-    [t, intl],
-  );
-}
 
 /** Text boxes keep their digits and Enter; radios, checkboxes and buttons do not type. */
 function isTyping(target: EventTarget | null): boolean {
@@ -324,16 +302,6 @@ export function ConversationLayout({
     };
   }, [draft, prominent, pick]);
 
-  const items = soFar(state).map((item, i, all) => (
-    <SoFarItem
-      key={item.label}
-      state={item.state}
-      label={t(item.label)}
-      value={say(item.value)}
-      last={i === all.length - 1}
-      stateLabel={t(`firstRun.chat.soFar.state${item.state}`)}
-    />
-  ));
   const clock = new Intl.DateTimeFormat(intl, {
     hour: "2-digit",
     minute: "2-digit",
@@ -436,8 +404,7 @@ export function ConversationLayout({
       toolbar={toolbar}
       step={Math.max(1, STEP_NUMBER[state.step])}
       subtitle={t(timeLeftKey(STEP_NUMBER[state.step]))}
-      overline={t("firstRun.chat.overline")}
-      items={items}
+      state={state}
       page="conversation"
     >
       <main className="dw-chat" data-panel={panel || undefined}>

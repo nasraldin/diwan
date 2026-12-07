@@ -7,8 +7,6 @@ import {
   type FieldStatusState,
   type IconName,
   InlineAlert,
-  StepItem,
-  type StepItemState,
   TextField,
 } from "@diwan/ui";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
@@ -26,66 +24,15 @@ import {
   PRESETS,
   RecoveryBody,
   TouchIdBody,
-  WEEK,
   WorkspaceFields,
   aboutProblem,
   embeddedWait,
   ownerReady,
-  weekdayName,
 } from "./forms.js";
 import { type FlowKey, useFlowKeys } from "./keys.js";
 import "./steps.css";
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
-
-/** The four Step Items of the sidebar (A2 · B1–B1c · B2 · B3–B3b). */
-const ITEMS = [
-  { number: 1, label: "firstRun.sidebar.where" },
-  { number: 2, label: "firstRun.sidebar.account" },
-  { number: 3, label: "firstRun.sidebar.about" },
-  { number: 4, label: "firstRun.sidebar.workspace" },
-] as const;
-
-/** The working days as the owner sees them: “Sun–Thu”, “Mon–Fri”, or the custom days listed. */
-export function daysSummary(t: Translate, intl: string, about: FlowState["about"]): string {
-  if (about.days === "sun_thu") return t("firstRun.about.sunThu");
-  if (about.days === "mon_fri") return t("firstRun.about.monFri");
-  const days = WEEK.filter((day) => about.customDays.includes(day)).map((day) =>
-    weekdayName(intl, day),
-  );
-  return new Intl.ListFormat(intl, { style: "short", type: "unit" }).format(days);
-}
-
-/** The answer shown under a done Step Item, or undefined when there is nothing to show. */
-export function stepValue(
-  t: Translate,
-  intl: string,
-  state: FlowState,
-  number: number,
-): string | undefined {
-  if (number === 1) {
-    if (state.where === null) return undefined;
-    return t(state.where === "server" ? "firstRun.sidebar.myServer" : "firstRun.sidebar.thisMac");
-  }
-  if (number === 2) {
-    const count = state.recoveryCodes.length;
-    if (count === 0) return undefined;
-    return t(
-      state.touchId === "added"
-        ? "firstRun.sidebar.accountTouchId"
-        : "firstRun.sidebar.accountPassword",
-      { count },
-    );
-  }
-  if (number === 3) {
-    const { about } = state;
-    return t("firstRun.sidebar.aboutValue", {
-      days: daysSummary(t, intl, about),
-      hours: `${about.start}–${about.end}`,
-    });
-  }
-  return undefined;
-}
 
 /** Field Status of the A2 server check, or null while nothing was checked. */
 export function serverStatusLine(
@@ -148,7 +95,7 @@ export function StepsLayout({
   controlPlane,
   onSignIn,
 }: Readonly<LayoutProps>): React.JSX.Element {
-  const { t, intl, dir } = useT();
+  const { t, dir } = useT();
   const titleId = useId();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [pending, setPending] = useState(false);
@@ -191,30 +138,6 @@ export function StepsLayout({
     }
   });
 
-  const items = ITEMS.map((item) => {
-    let itemState: StepItemState;
-    if (item.number < current) itemState = "Done";
-    else if (item.number === current) itemState = "Current";
-    else itemState = "Upcoming";
-    const value = itemState === "Done" ? stepValue(t, intl, state, item.number) : undefined;
-    return (
-      <StepItem
-        key={item.number}
-        number={item.number}
-        state={itemState}
-        label={t(item.label)}
-        {...(value === undefined ? {} : { value })}
-        {...(itemState === "Current"
-          ? {}
-          : {
-              stateLabel: t(
-                itemState === "Done" ? "firstRun.sidebar.done" : "firstRun.sidebar.upcoming",
-              ),
-            })}
-      />
-    );
-  });
-
   const subtitle = t(timeLeftKey(current));
   const showError = state.error !== null && step !== "touch_id";
 
@@ -223,8 +146,7 @@ export function StepsLayout({
       toolbar={toolbar}
       step={Math.max(current, 1)}
       subtitle={subtitle}
-      overline={t("firstRun.sidebar.overline")}
-      items={items}
+      state={state}
       page="steps"
     >
       <form

@@ -5,10 +5,8 @@ import type { ControlPlaneStatus } from "../../main/api.js";
 import { type FlowState, type Step, initialState } from "./flow.js";
 import { render, stubActions } from "./test-render.js";
 
-const { StepsLayout, daysSummary, serverStatusLine, stepValue } = await import("./steps-layout.js");
+const { StepsLayout, serverStatusLine } = await import("./steps-layout.js");
 
-const t = (key: string, values?: Record<string, unknown>) =>
-  `${key}${values === undefined ? "" : JSON.stringify(values)}`;
 const fresh = (): FlowState => initialState("Asia/Dubai");
 const at = (step: Step, change: Partial<FlowState> = {}): FlowState => ({
   ...fresh(),
@@ -37,27 +35,6 @@ const prominent = (html: string) =>
   /<button[^>]*data-variant="prominent"[^>]*>/.exec(html)?.[0] ?? "";
 
 describe("Step by step helpers", () => {
-  it("summarises the working days", () => {
-    const { about } = fresh();
-    expect(daysSummary(t, "en", about)).toBe("firstRun.about.sunThu");
-    expect(daysSummary(t, "en", { ...about, days: "custom", customDays: [5, 7, 1] })).toBe(
-      "Sun, Mon, Fri",
-    );
-  });
-
-  it("shows done answers under the Step Items", () => {
-    const state = at("workspace", { recoveryCodes: ["A", "B"], touchId: "added" });
-    expect(stepValue(t, "en", state, 1)).toBe("firstRun.sidebar.thisMac");
-    expect(stepValue(t, "en", state, 2)).toBe('firstRun.sidebar.accountTouchId{"count":2}');
-    expect(stepValue(t, "en", { ...state, touchId: "skipped" }, 2)).toBe(
-      'firstRun.sidebar.accountPassword{"count":2}',
-    );
-    expect(stepValue(t, "en", { ...state, recoveryCodes: [] }, 2)).toBeUndefined();
-    expect(stepValue(t, "en", state, 3)).toBe(
-      'firstRun.sidebar.aboutValue{"days":"firstRun.about.sunThu","hours":"09:00–18:00"}',
-    );
-  });
-
   it("gives every server check outcome a Field Status line", () => {
     expect(serverStatusLine({ state: "idle" })).toBeNull();
     expect(serverStatusLine({ state: "checking" })?.state).toBe("Checking");

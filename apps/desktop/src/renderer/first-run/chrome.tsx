@@ -1,5 +1,5 @@
-import { Icon, LogoSymbol, ToolbarControls } from "@diwan/ui";
-import type { ReactNode } from "react";
+import { Icon, LogoSymbol, SoFarItem, ToolbarControls } from "@diwan/ui";
+import { type ReactNode, useCallback } from "react";
 
 import type { FlowLayout } from "../../main/api.js";
 import signInBlue from "../assets/signin-aurora-blue.svg";
@@ -7,6 +7,8 @@ import signInCyan from "../assets/signin-aurora-cyan.svg";
 import signInViolet from "../assets/signin-aurora-violet.svg";
 import { useT } from "../i18n.js";
 import { Aurora } from "../shell/app-shell.js";
+import type { FlowState } from "./flow.js";
+import { type Text, formatDays, soFar } from "./transcript.js";
 import "./first-run.css";
 
 /**
@@ -14,6 +16,25 @@ import "./first-run.css";
  * the toolbar controls at the top end, and either a centred brand column (A1, Sign in) or the
  * floating glass sidebar with the page beside it (A2–B3b). Shared by both layouts.
  */
+
+/** Resolves a transcript text in the current language. */
+export function useSay(): (text: Text) => string {
+  const { t, intl } = useT();
+  return useCallback(
+    function say(text: Text): string {
+      if ("literal" in text) return text.literal;
+      if ("days" in text) return formatDays(text.days, intl);
+      const values =
+        text.values === undefined
+          ? undefined
+          : Object.fromEntries(
+              Object.entries(text.values).map(([name, value]) => [name, say(value)]),
+            );
+      return t(text.key, values);
+    },
+    [t, intl],
+  );
+}
 
 /**
  * The window subtitle's i18n key for “Setting up · N of 4”: about two minutes for steps 1–2
@@ -84,32 +105,30 @@ export function BrandWindow({
 }
 
 /**
- * A2–B3b: the floating glass sidebar ("Your Diwan so far" or the step list), the window title
- * ("Set up Diwan" and the time left) and the page.
+ * A2–B3b: the floating glass sidebar (the brand, "So far" with the owner's answers, the privacy
+ * note), the window title ("Set up the app" and the time left) and the page.
  */
 export function GuidedWindow({
   toolbar,
+  state,
   step,
   subtitle,
-  overline,
-  items,
   children,
   page,
 }: Readonly<{
   toolbar: ReactNode;
+  state: FlowState;
   /** 1–4 ("Setting up · N of 4"). */
   step: number;
   /** Under the window title: "About two minutes left", "Almost done". */
   subtitle: string;
-  /** "Your Diwan so far" or "Set up". */
-  overline: string;
-  /** So-far Items or Step Items. */
-  items: ReactNode;
   children: ReactNode;
   /** `conversation` or `steps`, for the page's own layout. */
   page: "conversation" | "steps";
 }>): React.JSX.Element {
   const { t } = useT();
+  const say = useSay();
+  const items = soFar(state);
   return (
     <div className="dw-flow dw-flow--guided" data-page={page}>
       <Aurora />
@@ -121,8 +140,19 @@ export function GuidedWindow({
             <span className="dw-flow__brand-step">{t("firstRun.chrome.settingUp", { step })}</span>
           </div>
         </div>
-        <p className="dw-flow__overline">{overline}</p>
-        <ol className="dw-flow__items">{items}</ol>
+        <p className="dw-flow__overline">{t("firstRun.sidebar.overline")}</p>
+        <ol className="dw-flow__items">
+          {items.map((item, i) => (
+            <SoFarItem
+              key={item.label}
+              state={item.state}
+              label={t(item.label)}
+              value={say(item.value)}
+              last={i === items.length - 1}
+              stateLabel={t(`firstRun.chat.soFar.state${item.state}`)}
+            />
+          ))}
+        </ol>
         <div className="dw-flow__privacy">
           <p className="dw-flow__privacy-title">
             <Icon name="Shield" size={16} />
