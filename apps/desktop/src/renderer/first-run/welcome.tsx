@@ -1,10 +1,10 @@
 import { type Locale, catalogs } from "@diwan/i18n";
-import { CapsuleButton, LogoSymbol, SegmentedControl } from "@diwan/ui";
+import { CapsuleButton, SegmentedControl } from "@diwan/ui";
 import { useId } from "react";
 
 import type { FlowLayout } from "../../main/api.js";
 import { useT } from "../i18n.js";
-import { BrandWindow } from "./chrome.js";
+import { BrandLogo, BrandWindow } from "./chrome.js";
 import type { LayoutProps } from "./first-run.js";
 import { useFlowKeys } from "./keys.js";
 import "./steps.css";
@@ -51,7 +51,7 @@ export function Welcome({
     return (
       <BrandWindow toolbar={toolbar} footer={t("firstRun.welcome.footerConversation")}>
         <div className="dw-fr-welcome" data-layout="conversation">
-          <LogoSymbol size={112} />
+          <BrandLogo />
           <h1 className="dw-fr-welcome__hero">{t("firstRun.welcome.hero")}</h1>
           <p className="dw-fr-welcome__lead">{t("firstRun.welcome.lead")}</p>
           <div className="dw-fr-welcome__actions">
@@ -113,7 +113,7 @@ function StepsWelcome({
   const name = (each: Locale) => catalogs[each]["firstRun.welcome.languageName"];
   return (
     <div className="dw-fr-welcome" data-layout="steps">
-      <LogoSymbol size={112} />
+      <BrandLogo />
       <p className="dw-fr-welcome__overline">{t("firstRun.welcome.overline")}</p>
       <h1 className="dw-fr-welcome__hero">{t("firstRun.welcome.heroSteps")}</h1>
       <p className="dw-fr-welcome__lead">{t("firstRun.welcome.leadSteps")}</p>

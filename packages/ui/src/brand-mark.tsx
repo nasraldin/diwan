@@ -38,14 +38,22 @@ const desktopPlatformUrls = {
     .href,
 } as const;
 
+/** The width and height of each wordmark drawing (its 72 grid). */
+const WORDMARK_SIZE = { en: [195, 72], ar: [176, 72] } as const;
+
 export interface LogoWordmarkProps {
   language?: "en" | "ar";
+  /** Figma `Tone`: Auto follows Light/Dark (the text colour); the others are fixed brand tones. */
   tone?: "auto" | "ink" | "white" | "off-white";
   height?: number;
   label?: string;
   className?: string;
 }
 
+/**
+ * *Logo/Wordmark* (894:834): the product name in the wordmark style. Tone Auto paints the drawing
+ * in the current text colour, so it follows the theme like Figma's live text.
+ */
 export function LogoWordmark({
   language = "en",
   tone = "auto",
@@ -53,6 +61,24 @@ export function LogoWordmark({
   label,
   className,
 }: Readonly<LogoWordmarkProps>): React.JSX.Element {
+  const a11y = label === undefined ? { "aria-hidden": true } : { role: "img", "aria-label": label };
+  if (tone === "auto") {
+    const [width, gridHeight] = WORDMARK_SIZE[language];
+    return (
+      <span
+        className={cx("dw-logo-wordmark", className)}
+        data-tone="auto"
+        style={
+          {
+            "--dw-wordmark": `url("${wordmarkUrls[`${language}-auto`]}")`,
+            blockSize: height,
+            inlineSize: (height * width) / gridHeight,
+          } as React.CSSProperties
+        }
+        {...a11y}
+      />
+    );
+  }
   return (
     <img
       className={cx("dw-logo-wordmark", className)}

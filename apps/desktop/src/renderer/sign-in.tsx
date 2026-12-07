@@ -1,4 +1,4 @@
-import { CapsuleButton, Icon, InlineAlert, LanguageSwitch, LogoSymbol, TextField } from "@diwan/ui";
+import { CapsuleButton, Icon, InlineAlert, LanguageSwitch, TextField } from "@diwan/ui";
 import {
   type RefObject,
   type SyntheticEvent,
@@ -11,7 +11,7 @@ import {
 
 import type { ControlPlaneStatus } from "../main/api.js";
 import { desktop } from "./bridge.js";
-import { BrandAurora, BrandWindow } from "./first-run/chrome.js";
+import { BrandAurora, BrandLogo, BrandWindow } from "./first-run/chrome.js";
 import { useT } from "./i18n.js";
 import { Aurora } from "./shell/app-shell.js";
 import "./sign-in.css";
@@ -54,7 +54,7 @@ export function UnreachableSurface({
       <Aurora />
       <CornerLanguage className="dw-centre__toolbar" />
       <div className="dw-sign-in" role="alert">
-        <LogoSymbol size={96} className="dw-sign-in__logo" />
+        <BrandLogo className="dw-sign-in__logo" />
         <p className="dw-form-error">{t(message)}</p>
         <div className="dw-sign-in-screen__buttons">
           <CapsuleButton variant="Prominent" size="LG" onClick={onRetry}>
@@ -84,7 +84,7 @@ export function StartingSurface({
       <Aurora />
       <CornerLanguage className="dw-centre__toolbar" />
       <div className="dw-sign-in" role="status" aria-live="polite">
-        <LogoSymbol size={96} className="dw-sign-in__logo" />
+        <BrandLogo className="dw-sign-in__logo" />
         <p className="dw-subtitle">{t(`controlPlane.phase.${status?.phase ?? "starting"}`)}</p>
         {failed && status.error !== null && (
           <p className="dw-form-error">{t(status.error.messageKey)}</p>
@@ -468,7 +468,7 @@ export function SignIn({
           <BrandAurora />
         </div>
         <div className="dw-sign-in-screen__stack">
-          <LogoSymbol variant="Color" size={96} className="dw-sign-in-screen__logo" />
+          <BrandLogo className="dw-sign-in-screen__logo" />
           <SignInHeading ownerName={ownerName} host={host} />
           <SignInStatus state={state} />
           <SignInActions

@@ -340,8 +340,6 @@ body {
   margin-block-start: 32px;
 }
 .dw-sign-in__logo {
-  inline-size: 96px;
-  block-size: 96px;
   margin-block-end: 32px;
 }
 .dw-sign-in .dw-title-xl {

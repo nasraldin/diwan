@@ -190,3 +190,12 @@
 .dw-flow-host {
   display: contents;
 }
+
+/* Logo/Platform · Desktop · Stacked */
+.dw-brand-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}

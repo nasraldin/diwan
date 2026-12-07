@@ -21,6 +21,7 @@ import {
   ErrorState,
   Kbd,
   KeyboardHintRow,
+  LogoWordmark,
   PathField,
   PolicyResolutionRow,
   QRBlock,
@@ -98,6 +99,16 @@ describe("keyboard hints & chrome", () => {
     expect(controls).toContain('aria-label="Close window"');
     expect(html(<WindowBackdrop kind="wallpaper" />)).toContain('data-kind="wallpaper"');
     expect(html(<BrandMark kind="claude" size={24} />)).toContain("dw-brand-mark");
+  });
+
+  it("paints the Auto wordmark in the text colour, at the drawing's proportions", () => {
+    const auto = html(<LogoWordmark language="ar" height={36} label="ديوان" />);
+    expect(auto).toContain('data-tone="auto"');
+    expect(auto).toContain('role="img"');
+    expect(auto).toContain('aria-label="ديوان"');
+    expect(auto).toContain("diwan-wordmark-ar-auto.svg");
+    expect(auto).toContain("inline-size:88px");
+    expect(html(<LogoWordmark tone="white" />)).toMatch(/<img[^>]*diwan-wordmark-en-white\.svg/u);
   });
 });
 

@@ -1,4 +1,4 @@
-import { Icon, LogoSymbol, SoFarItem, ToolbarControls } from "@diwan/ui";
+import { Icon, LogoSymbol, LogoWordmark, SoFarItem, ToolbarControls } from "@diwan/ui";
 import { type ReactNode, useCallback } from "react";
 
 import type { FlowLayout } from "../../main/api.js";
@@ -44,6 +44,21 @@ export function timeLeftKey(step: number): string {
   if (step >= 4) return "firstRun.chrome.almostDone";
   if (step === 3) return "firstRun.chrome.minuteLeft";
   return "firstRun.chrome.timeLeft";
+}
+
+/**
+ * The stacked product logo of the brand screens (Figma *Logo/Platform* · Desktop · Stacked): the
+ * bloom over the wordmark in the interface language. The wordmark names the product for screen
+ * readers.
+ */
+export function BrandLogo({ className }: Readonly<{ className?: string }>): React.JSX.Element {
+  const { t, locale } = useT();
+  return (
+    <div className={className === undefined ? "dw-brand-logo" : `dw-brand-logo ${className}`}>
+      <LogoSymbol variant="Color" size={96} />
+      <LogoWordmark language={locale} height={38} label={t("firstRun.chrome.brand")} />
+    </div>
+  );
 }
 
 /** The centred aurora of the brand screens (A1 Welcome, Sign in). */

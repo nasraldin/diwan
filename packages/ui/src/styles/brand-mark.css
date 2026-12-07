@@ -6,6 +6,10 @@
   flex-shrink: 0;
   user-select: none;
 }
+.dw-logo-wordmark[data-tone="auto"] {
+  background-color: var(--ds-text-primary);
+  mask: var(--dw-wordmark) center / contain no-repeat;
+}
 
 .dw-brand-mark {
   display: block;
