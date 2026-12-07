@@ -1,26 +1,10 @@
 /*
- * S12 Sign in (returning), Figma 54:22689. The brand window (aurora, toolbar, footer) is
+ * S12 Sign in (returning), Figma 54:22689. The brand window (backdrop, toolbar, footer) is
  * first-run/chrome.tsx's BrandWindow; these rules are the centred stack. Tokens and logical
  * properties only; measurements are the 1440 × 900 frames'.
  */
 .dw-sign-in-screen {
   block-size: 100%;
-}
-
-/*
- * Aurora opacity: 0.16 in Light, 0.22 in Dark (spec §6). The signin-aurora assets carry 0.16;
- * in Dark a second copy at 0.45 on top composites to 1 − 0.84 × (1 − 0.16 × 0.45) ≈ 0.22.
- */
-.dw-sign-in-screen__aurora-boost {
-  display: none;
-}
-@media (prefers-color-scheme: dark) {
-  .dw-sign-in-screen__aurora-boost {
-    display: contents;
-  }
-  .dw-sign-in-screen__aurora-boost .dw-brand-aurora {
-    opacity: 0.45;
-  }
 }
 
 .dw-sign-in-screen__stack {

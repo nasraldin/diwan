@@ -13,38 +13,41 @@
   overflow: hidden;
 }
 
-:dir(rtl) .dw-backdrop__art {
+:dir(rtl) .dw-backdrop__wallpaper,
+:dir(rtl) .dw-backdrop__image {
   transform: scaleX(-1);
 }
 
+/* Glow (library 599:4622): three blurred ellipses on the 1440 × 900 frame; logical insets mirror
+   them in RTL (Direction=RTL). Figma's 200 layer blur is a 100 px CSS blur. */
 .dw-backdrop__petal {
   position: absolute;
-  border-radius: var(--ds-radius-full);
+  border-radius: 50%;
   filter: var(--ds-ui-blur-ambient);
 }
 
 .dw-backdrop__petal--iris {
-  inline-size: 56%;
-  block-size: 62%;
-  inset-inline-start: -8%;
-  inset-block-start: -14%;
-  background: radial-gradient(circle, var(--ds-glow-iris) 0%, transparent 72%);
+  inline-size: 68.06%;
+  block-size: 77.78%;
+  inset-inline-start: -18.06%;
+  inset-block-start: -33.33%;
+  background: var(--ds-glow-iris);
 }
 
 .dw-backdrop__petal--teal {
-  inline-size: 52%;
-  block-size: 56%;
-  inset-inline-end: -6%;
-  inset-block-start: 10%;
-  background: radial-gradient(circle, var(--ds-glow-teal) 0%, transparent 72%);
+  inline-size: 56.94%;
+  block-size: 68.89%;
+  inset-inline-start: -16.67%;
+  inset-block-start: 57.78%;
+  background: var(--ds-glow-teal);
 }
 
 .dw-backdrop__petal--rose {
-  inline-size: 48%;
-  block-size: 50%;
-  inset-inline-start: 28%;
-  inset-block-end: -14%;
-  background: radial-gradient(circle, var(--ds-glow-rose) 0%, transparent 72%);
+  inline-size: 56.94%;
+  block-size: 62.22%;
+  inset-inline-start: 62.5%;
+  inset-block-start: -37.78%;
+  background: var(--ds-glow-rose);
 }
 
 .dw-backdrop__base {

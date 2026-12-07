@@ -14,6 +14,10 @@
 }
 
 /* The window can be dragged by its empty top band (macOS hidden-inset title bar). */
+/* The Window Backdrop stays behind the window's content (the flow is its own stacking context). */
+.dw-flow > .dw-backdrop {
+  z-index: -1;
+}
 .dw-flow::before {
   content: "";
   position: absolute;
@@ -29,32 +33,6 @@
   inset-block-start: 12px;
   inset-inline-end: 8px;
   -webkit-app-region: no-drag;
-}
-
-/* A1 and Sign in: centred aurora (Figma: 460×380 @400,180 · 440×360 @600,200 · 420×340 @500,120;
-   each asset adds its blur on every side). Opacity 0.3 as in A1. */
-.dw-brand-aurora {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-.dw-brand-aurora img {
-  position: absolute;
-  display: block;
-}
-.dw-brand-aurora__violet {
-  inset-block-start: calc(50% - 450px - 40px);
-  inset-inline-start: calc(50% - 320px - 220px);
-}
-.dw-brand-aurora__cyan {
-  inset-block-start: calc(50% - 450px - 20px);
-  inset-inline-start: calc(50% - 120px - 220px);
-}
-.dw-brand-aurora__blue {
-  inset-block-start: calc(50% - 450px - 100px);
-  inset-inline-start: calc(50% - 220px - 220px);
 }
 
 .dw-flow__brand {

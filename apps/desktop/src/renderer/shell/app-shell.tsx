@@ -21,9 +21,6 @@ import {
 } from "@diwan/ui";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
-import auroraBlue from "../assets/aurora-blue.svg";
-import auroraCyan from "../assets/aurora-cyan.svg";
-import auroraViolet from "../assets/aurora-violet.svg";
 import { desktop } from "../bridge.js";
 import { useT } from "../i18n.js";
 import { isLive } from "../present.js";
@@ -34,17 +31,6 @@ import { useUiPrefs } from "../ui-prefs.js";
 import { useShell } from "./shell-context.js";
 import { useSidebarMode } from "./sidebar-mode.js";
 import { DockedSidePanel, DockedSideWorkspace } from "./side-panels.js";
-
-/** The brand aurora behind first-run & sign-in screens (Figma assets). */
-export function Aurora({ variant = "app" }: Readonly<{ variant?: "app" }>): React.JSX.Element {
-  return (
-    <div className="dw-app-aurora" data-variant={variant} aria-hidden="true">
-      <img className="dw-app-aurora__violet" src={auroraViolet} alt="" />
-      <img className="dw-app-aurora__cyan" src={auroraCyan} alt="" />
-      <img className="dw-app-aurora__blue" src={auroraBlue} alt="" />
-    </div>
-  );
-}
 
 export type AppSectionId =
   | "home"

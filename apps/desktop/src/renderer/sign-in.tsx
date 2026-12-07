@@ -1,4 +1,11 @@
-import { CapsuleButton, Icon, InlineAlert, LanguageSwitch, TextField } from "@diwan/ui";
+import {
+  CapsuleButton,
+  Icon,
+  InlineAlert,
+  LanguageSwitch,
+  TextField,
+  WindowBackdrop,
+} from "@diwan/ui";
 import {
   type RefObject,
   type SyntheticEvent,
@@ -11,9 +18,8 @@ import {
 
 import type { ControlPlaneStatus } from "../main/api.js";
 import { desktop } from "./bridge.js";
-import { BrandAurora, BrandLogo, BrandWindow } from "./first-run/chrome.js";
+import { BrandLogo, BrandWindow } from "./first-run/chrome.js";
 import { useT } from "./i18n.js";
-import { Aurora } from "./shell/app-shell.js";
 import "./sign-in.css";
 import { type PasskeyFailure, getPasskey, platformAuthenticatorAvailable } from "./webauthn.js";
 
@@ -51,7 +57,7 @@ export function UnreachableSurface({
   const { t } = useT();
   return (
     <div className="dw-centre">
-      <Aurora />
+      <WindowBackdrop kind="glow" />
       <CornerLanguage className="dw-centre__toolbar" />
       <div className="dw-sign-in" role="alert">
         <BrandLogo className="dw-sign-in__logo" />
@@ -81,7 +87,7 @@ export function StartingSurface({
   const failed = status?.phase === "failed";
   return (
     <div className="dw-centre">
-      <Aurora />
+      <WindowBackdrop kind="glow" />
       <CornerLanguage className="dw-centre__toolbar" />
       <div className="dw-sign-in" role="status" aria-live="polite">
         <BrandLogo className="dw-sign-in__logo" />
@@ -463,10 +469,6 @@ export function SignIn({
         toolbar={<CornerLanguage className="dw-flow__toolbar" />}
         footer={t("firstRun.chrome.footer")}
       >
-        {/* Dark mode only: a second, fainter aurora brings the assets' 0.16 up to Figma's 0.22. */}
-        <div className="dw-sign-in-screen__aurora-boost">
-          <BrandAurora />
-        </div>
         <div className="dw-sign-in-screen__stack">
           <BrandLogo className="dw-sign-in-screen__logo" />
           <SignInHeading ownerName={ownerName} host={host} />

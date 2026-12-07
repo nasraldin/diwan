@@ -30,38 +30,6 @@ body {
   --ds-app-sidebar: var(--ds-layout-sidebar-collapsed);
 }
 
-.dw-app-aurora {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-.dw-app-aurora img {
-  position: absolute;
-  display: block;
-}
-/* Figma: ellipses at (-160,-220) 760×620, (-220,520) 700×560 and 980,-260 640×520 from the end;
-   each asset adds 200 px of blur on every side. */
-.dw-app-aurora__violet {
-  inset-block-start: -420px;
-  inset-inline-start: -360px;
-  inline-size: 1160px;
-  block-size: 1020px;
-}
-.dw-app-aurora__cyan {
-  inset-block-start: 320px;
-  inset-inline-start: -420px;
-  inline-size: 1100px;
-  block-size: 960px;
-}
-.dw-app-aurora__blue {
-  inset-block-start: -460px;
-  inset-inline-end: -380px;
-  inline-size: 1040px;
-  block-size: 920px;
-}
-
 .dw-app__sidebar {
   position: absolute;
   z-index: 2;
@@ -319,6 +287,9 @@ body {
   block-size: 100%;
   overflow: hidden;
   isolation: isolate;
+}
+.dw-centre > .dw-backdrop {
+  z-index: -1;
 }
 .dw-centre__toolbar {
   position: absolute;

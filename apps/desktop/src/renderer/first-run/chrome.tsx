@@ -1,19 +1,22 @@
 import { catalogs, locales } from "@diwan/i18n";
-import { Icon, LogoSymbol, LogoWordmark, SoFarItem, ToolbarControls } from "@diwan/ui";
+import {
+  Icon,
+  LogoSymbol,
+  LogoWordmark,
+  SoFarItem,
+  ToolbarControls,
+  WindowBackdrop,
+} from "@diwan/ui";
 import { type ReactNode, useCallback } from "react";
 
 import type { FlowLayout } from "../../main/api.js";
-import signInBlue from "../assets/signin-aurora-blue.svg";
-import signInCyan from "../assets/signin-aurora-cyan.svg";
-import signInViolet from "../assets/signin-aurora-violet.svg";
 import { useT } from "../i18n.js";
-import { Aurora } from "../shell/app-shell.js";
 import type { FlowState } from "./flow.js";
 import { type Text, formatDays, soFar } from "./transcript.js";
 import "./first-run.css";
 
 /**
- * The window around every first-run screen (S12 v2, Figma 46:1596…54:22689): the brand aurora,
+ * The window around every first-run screen (S12 v2, Figma 46:1596…54:22689): the Glow Window Backdrop,
  * the toolbar controls at the top end, and either a centred brand column (A1, Sign in) or the
  * floating glass sidebar with the page beside it (A2–B3b). Shared by both layouts.
  */
@@ -62,17 +65,6 @@ export function BrandLogo({ className }: Readonly<{ className?: string }>): Reac
   );
 }
 
-/** The centred aurora of the brand screens (A1 Welcome, Sign in). */
-export function BrandAurora(): React.JSX.Element {
-  return (
-    <div className="dw-brand-aurora" aria-hidden="true">
-      <img className="dw-brand-aurora__violet" src={signInViolet} alt="" />
-      <img className="dw-brand-aurora__cyan" src={signInCyan} alt="" />
-      <img className="dw-brand-aurora__blue" src={signInBlue} alt="" />
-    </div>
-  );
-}
-
 /** Layout Switch · Locale Trigger, at the window's top end. */
 export function FlowToolbar({
   layout,
@@ -105,7 +97,7 @@ export function FlowToolbar({
   );
 }
 
-/** A1: the centred brand column over the aurora, with the footer line. */
+/** A1 and Sign in: the centred brand column over the Glow Window Backdrop, with the footer line. */
 export function BrandWindow({
   toolbar,
   footer,
@@ -117,7 +109,7 @@ export function BrandWindow({
 }>): React.JSX.Element {
   return (
     <div className="dw-flow dw-flow--brand">
-      <BrandAurora />
+      <WindowBackdrop kind="glow" />
       {toolbar}
       <main className="dw-flow__brand">{children}</main>
       <p className="dw-flow__footer">{footer}</p>
@@ -152,7 +144,7 @@ export function GuidedWindow({
   const items = soFar(state);
   return (
     <div className="dw-flow dw-flow--guided" data-page={page}>
-      <Aurora />
+      <WindowBackdrop kind="glow" />
       <aside className="dw-flow__sidebar">
         <div className="dw-flow__brand-row">
           <LogoSymbol size={28} />
