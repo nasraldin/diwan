@@ -54,9 +54,23 @@ const ACCENTS: readonly { id: AccentPreference; labelKey: string }[] = [
 
 export function SettingsModalContainer(): React.JSX.Element {
   const { t, locale, setLocale, intl } = useT();
-  const { prefs, setUiPrefs, settingsOpen, setSettingsOpen, settingsSection, openSettings } =
-    useUiPrefs();
+  const {
+    prefs,
+    setUiPrefs,
+    settingsOpen,
+    setSettingsOpen,
+    settingsSection,
+    openSettings,
+    setSettingsAvailable,
+  } = useUiPrefs();
   const { owner, accounts, runners, workspaces, refresh, showToast } = useShell();
+
+  useEffect(() => {
+    setSettingsAvailable(true);
+    return () => {
+      setSettingsAvailable(false);
+    };
+  }, [setSettingsAvailable]);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [devices, setDevices] = useState<Device[] | null>(null);

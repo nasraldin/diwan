@@ -41,6 +41,9 @@ interface UiPrefsContextValue {
   setSettingsOpen: (open: boolean) => void;
   settingsSection: SettingsSectionId;
   openSettings: (section?: SettingsSectionId) => void;
+  /** Whether a Settings modal is mounted (signed in), so the app menu can offer Settings…. */
+  settingsAvailable: boolean;
+  setSettingsAvailable: (available: boolean) => void;
 }
 
 const UiPrefsContext = createContext<UiPrefsContextValue | null>(null);
@@ -79,6 +82,7 @@ export function UiPrefsProvider({
   const [prefs, setPrefs] = useState<UiPreferences>(initial ?? DEFAULT_UI_PREFERENCES);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsSection, setSettingsSection] = useState<SettingsSectionId>("appearance");
+  const [settingsAvailable, setSettingsAvailable] = useState(false);
 
   useEffect(() => {
     applyDocumentThemeAttrs(prefs);
@@ -112,8 +116,10 @@ export function UiPrefsProvider({
       setSettingsOpen,
       settingsSection,
       openSettings,
+      settingsAvailable,
+      setSettingsAvailable,
     }),
-    [prefs, setUiPrefs, settingsOpen, settingsSection, openSettings],
+    [prefs, setUiPrefs, settingsOpen, settingsSection, openSettings, settingsAvailable],
   );
 
   return <UiPrefsContext.Provider value={value}>{children}</UiPrefsContext.Provider>;

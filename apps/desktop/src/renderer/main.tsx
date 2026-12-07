@@ -6,6 +6,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { App } from "./app.js";
+import { AppMenu } from "./app-menu.js";
 import { desktop } from "./bridge.js";
 import { I18nProvider, loadTranslations } from "./i18n.js";
 import { UiPrefsProvider } from "./ui-prefs.js";
@@ -19,6 +20,7 @@ createRoot(root).render(
   <StrictMode>
     <I18nProvider initial={preferences.locale} instances={instances}>
       <UiPrefsProvider initial={preferences.ui}>
+        <AppMenu />
         <App />
       </UiPrefsProvider>
     </I18nProvider>

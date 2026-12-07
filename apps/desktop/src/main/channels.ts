@@ -21,6 +21,9 @@ export const PREFERENCES_CHANNELS = {
 export const WINDOW_CHANNELS = {
   setSidebarMode: "app:window:set-sidebar-mode",
   windowAction: "app:window:action",
+  setMenu: "app:window:set-menu",
+  /** Main → renderer: Settings… was chosen in the app menu. */
+  openSettings: "app:window:open-settings",
 } as const;
 
 export const CONNECTION_CHANNELS = {

@@ -10792,6 +10792,159 @@
       "expected": "Toolbar labels"
     },
     {
+      "id": "en appMenu.about",
+      "locale": "en-GB",
+      "message": "About {brand}",
+      "args": {
+        "brand": "Diwan"
+      },
+      "expected": "About Diwan"
+    },
+    {
+      "id": "en appMenu.settings",
+      "locale": "en-GB",
+      "message": "Settings…",
+      "args": {},
+      "expected": "Settings…"
+    },
+    {
+      "id": "en appMenu.services",
+      "locale": "en-GB",
+      "message": "Services",
+      "args": {},
+      "expected": "Services"
+    },
+    {
+      "id": "en appMenu.hide",
+      "locale": "en-GB",
+      "message": "Hide {brand}",
+      "args": {
+        "brand": "Diwan"
+      },
+      "expected": "Hide Diwan"
+    },
+    {
+      "id": "en appMenu.hideOthers",
+      "locale": "en-GB",
+      "message": "Hide Others",
+      "args": {},
+      "expected": "Hide Others"
+    },
+    {
+      "id": "en appMenu.showAll",
+      "locale": "en-GB",
+      "message": "Show All",
+      "args": {},
+      "expected": "Show All"
+    },
+    {
+      "id": "en appMenu.quit",
+      "locale": "en-GB",
+      "message": "Quit {brand}",
+      "args": {
+        "brand": "Diwan"
+      },
+      "expected": "Quit Diwan"
+    },
+    {
+      "id": "en appMenu.edit",
+      "locale": "en-GB",
+      "message": "Edit",
+      "args": {},
+      "expected": "Edit"
+    },
+    {
+      "id": "en appMenu.undo",
+      "locale": "en-GB",
+      "message": "Undo",
+      "args": {},
+      "expected": "Undo"
+    },
+    {
+      "id": "en appMenu.redo",
+      "locale": "en-GB",
+      "message": "Redo",
+      "args": {},
+      "expected": "Redo"
+    },
+    {
+      "id": "en appMenu.cut",
+      "locale": "en-GB",
+      "message": "Cut",
+      "args": {},
+      "expected": "Cut"
+    },
+    {
+      "id": "en appMenu.copy",
+      "locale": "en-GB",
+      "message": "Copy",
+      "args": {},
+      "expected": "Copy"
+    },
+    {
+      "id": "en appMenu.paste",
+      "locale": "en-GB",
+      "message": "Paste",
+      "args": {},
+      "expected": "Paste"
+    },
+    {
+      "id": "en appMenu.selectAll",
+      "locale": "en-GB",
+      "message": "Select All",
+      "args": {},
+      "expected": "Select All"
+    },
+    {
+      "id": "en appMenu.view",
+      "locale": "en-GB",
+      "message": "View",
+      "args": {},
+      "expected": "View"
+    },
+    {
+      "id": "en appMenu.toggleFullScreen",
+      "locale": "en-GB",
+      "message": "Toggle Full Screen",
+      "args": {},
+      "expected": "Toggle Full Screen"
+    },
+    {
+      "id": "en appMenu.window",
+      "locale": "en-GB",
+      "message": "Window",
+      "args": {},
+      "expected": "Window"
+    },
+    {
+      "id": "en appMenu.minimize",
+      "locale": "en-GB",
+      "message": "Minimize",
+      "args": {},
+      "expected": "Minimize"
+    },
+    {
+      "id": "en appMenu.zoom",
+      "locale": "en-GB",
+      "message": "Zoom",
+      "args": {},
+      "expected": "Zoom"
+    },
+    {
+      "id": "en appMenu.close",
+      "locale": "en-GB",
+      "message": "Close Window",
+      "args": {},
+      "expected": "Close Window"
+    },
+    {
+      "id": "en appMenu.front",
+      "locale": "en-GB",
+      "message": "Bring All to Front",
+      "args": {},
+      "expected": "Bring All to Front"
+    },
+    {
       "id": "en assistant.ask",
       "locale": "en-GB",
       "message": "Ask",
@@ -23109,6 +23262,159 @@
       "message": "تسميات شريط الأدوات",
       "args": {},
       "expected": "تسميات شريط الأدوات"
+    },
+    {
+      "id": "ar appMenu.about",
+      "locale": "ar-u-nu-latn",
+      "message": "حول {brand}",
+      "args": {
+        "brand": "ديوان"
+      },
+      "expected": "حول ديوان"
+    },
+    {
+      "id": "ar appMenu.settings",
+      "locale": "ar-u-nu-latn",
+      "message": "الإعدادات…",
+      "args": {},
+      "expected": "الإعدادات…"
+    },
+    {
+      "id": "ar appMenu.services",
+      "locale": "ar-u-nu-latn",
+      "message": "الخدمات",
+      "args": {},
+      "expected": "الخدمات"
+    },
+    {
+      "id": "ar appMenu.hide",
+      "locale": "ar-u-nu-latn",
+      "message": "إخفاء {brand}",
+      "args": {
+        "brand": "ديوان"
+      },
+      "expected": "إخفاء ديوان"
+    },
+    {
+      "id": "ar appMenu.hideOthers",
+      "locale": "ar-u-nu-latn",
+      "message": "إخفاء الآخرين",
+      "args": {},
+      "expected": "إخفاء الآخرين"
+    },
+    {
+      "id": "ar appMenu.showAll",
+      "locale": "ar-u-nu-latn",
+      "message": "إظهار الكل",
+      "args": {},
+      "expected": "إظهار الكل"
+    },
+    {
+      "id": "ar appMenu.quit",
+      "locale": "ar-u-nu-latn",
+      "message": "إنهاء {brand}",
+      "args": {
+        "brand": "ديوان"
+      },
+      "expected": "إنهاء ديوان"
+    },
+    {
+      "id": "ar appMenu.edit",
+      "locale": "ar-u-nu-latn",
+      "message": "تحرير",
+      "args": {},
+      "expected": "تحرير"
+    },
+    {
+      "id": "ar appMenu.undo",
+      "locale": "ar-u-nu-latn",
+      "message": "تراجع",
+      "args": {},
+      "expected": "تراجع"
+    },
+    {
+      "id": "ar appMenu.redo",
+      "locale": "ar-u-nu-latn",
+      "message": "إعادة",
+      "args": {},
+      "expected": "إعادة"
+    },
+    {
+      "id": "ar appMenu.cut",
+      "locale": "ar-u-nu-latn",
+      "message": "قص",
+      "args": {},
+      "expected": "قص"
+    },
+    {
+      "id": "ar appMenu.copy",
+      "locale": "ar-u-nu-latn",
+      "message": "نسخ",
+      "args": {},
+      "expected": "نسخ"
+    },
+    {
+      "id": "ar appMenu.paste",
+      "locale": "ar-u-nu-latn",
+      "message": "لصق",
+      "args": {},
+      "expected": "لصق"
+    },
+    {
+      "id": "ar appMenu.selectAll",
+      "locale": "ar-u-nu-latn",
+      "message": "تحديد الكل",
+      "args": {},
+      "expected": "تحديد الكل"
+    },
+    {
+      "id": "ar appMenu.view",
+      "locale": "ar-u-nu-latn",
+      "message": "عرض",
+      "args": {},
+      "expected": "عرض"
+    },
+    {
+      "id": "ar appMenu.toggleFullScreen",
+      "locale": "ar-u-nu-latn",
+      "message": "تبديل وضع ملء الشاشة",
+      "args": {},
+      "expected": "تبديل وضع ملء الشاشة"
+    },
+    {
+      "id": "ar appMenu.window",
+      "locale": "ar-u-nu-latn",
+      "message": "نافذة",
+      "args": {},
+      "expected": "نافذة"
+    },
+    {
+      "id": "ar appMenu.minimize",
+      "locale": "ar-u-nu-latn",
+      "message": "تصغير",
+      "args": {},
+      "expected": "تصغير"
+    },
+    {
+      "id": "ar appMenu.zoom",
+      "locale": "ar-u-nu-latn",
+      "message": "تكبير",
+      "args": {},
+      "expected": "تكبير"
+    },
+    {
+      "id": "ar appMenu.close",
+      "locale": "ar-u-nu-latn",
+      "message": "إغلاق النافذة",
+      "args": {},
+      "expected": "إغلاق النافذة"
+    },
+    {
+      "id": "ar appMenu.front",
+      "locale": "ar-u-nu-latn",
+      "message": "إحضار الكل إلى الأمام",
+      "args": {},
+      "expected": "إحضار الكل إلى الأمام"
     },
     {
       "id": "ar assistant.ask",

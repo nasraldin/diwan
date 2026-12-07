@@ -66,6 +66,8 @@ const channels = {
   setUiPreferences: "app:preferences:set-ui",
   setSidebarMode: "app:window:set-sidebar-mode",
   windowAction: "app:window:action",
+  setMenu: "app:window:set-menu",
+  openSettings: "app:window:open-settings",
   chooseImage: "app:dialog:choose-image",
 } as const;
 
@@ -110,6 +112,8 @@ const api: DesktopApi = {
     platform: process.platform,
     setSidebarMode: (mode) => ipcRenderer.invoke(channels.setSidebarMode, mode) as Promise<void>,
     action: (kind) => ipcRenderer.invoke(channels.windowAction, kind) as Promise<void>,
+    setMenu: (state) => ipcRenderer.invoke(channels.setMenu, state) as Promise<void>,
+    onOpenSettings: (listener) => listen(channels.openSettings, listener),
   },
   connection: {
     get: () => ipcRenderer.invoke(channels.get) as Promise<ConnectionState>,

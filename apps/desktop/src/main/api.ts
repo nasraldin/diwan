@@ -21,6 +21,7 @@ import type {
   SessionState,
   SignInOutcome,
 } from "./api-shapes.js";
+import type { AppMenuState } from "./app-menu.js";
 import type {
   FirstRunProgress,
   FlowLayout,
@@ -98,6 +99,10 @@ export interface DesktopApi {
      */
     setSidebarMode(mode: SidebarMode): Promise<void>;
     action(kind: "close" | "minimize" | "maximize"): Promise<void>;
+    /** The macOS app menu: labels in the page's language, and whether Settings… can open. */
+    setMenu(state: AppMenuState): Promise<void>;
+    /** Settings… was chosen in the app menu (or ⌘, pressed while the menu owns it). */
+    onOpenSettings(listener: () => void): () => void;
   };
   /** Where this Mac's Diwan runs (first run A2). */
   connection: {

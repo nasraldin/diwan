@@ -19,6 +19,7 @@ import {
   type ServerCheckOutcome,
   isPageOperation,
 } from "./api-shapes.js";
+import { AppMenuState } from "./app-menu.js";
 import {
   CONNECTION_CHANNELS,
   CONTROL_PLANE_CHANNELS,
@@ -139,15 +140,22 @@ const WindowActionShape = z.enum(["close", "minimize", "maximize"]);
 
 /**
  * The window: the page says how its sidebar is drawn, and `onSidebarMode` moves the macOS window
- * controls to match (docs/12 §5.1). Only the page's own code produces the mode, so any other
- * value throws.
+ * controls to match (docs/12 §5.1); it also sends the app menu's labels. Only the page's own
+ * code produces these values, so any other value throws.
  */
 export function registerWindowIpc(
   ipcMain: IpcMain,
   onSidebarMode: (mode: SidebarMode) => void,
   guard: Guard,
   onWindowAction?: (action: "close" | "minimize" | "maximize") => void,
+  onMenu?: (state: AppMenuState) => void,
 ): () => void {
+  ipcMain.handle(
+    WINDOW_CHANNELS.setMenu,
+    guard((state: unknown) => {
+      onMenu?.(AppMenuState.parse(state));
+    }),
+  );
   ipcMain.handle(
     WINDOW_CHANNELS.setSidebarMode,
     guard((mode: unknown) => {
@@ -160,7 +168,7 @@ export function registerWindowIpc(
       onWindowAction?.(WindowActionShape.parse(action));
     }),
   );
-  return unregister(ipcMain, WINDOW_CHANNELS);
+  return unregister(ipcMain, WINDOW_CHANNELS, [WINDOW_CHANNELS.openSettings]);
 }
 
 /**

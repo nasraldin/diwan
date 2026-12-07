@@ -315,4 +315,38 @@ describe("registerWindowIpc (DIW-859)", () => {
     dispose();
     expect(handlers.size).toBe(0);
   });
+
+  it("passes on a valid app menu from the page and refuses anything else", () => {
+    const handlers = new Map<string, (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown>();
+    const menus: unknown[] = [];
+    const ipcMain = {
+      handle: (channel: string, handler: (event: IpcMainInvokeEvent) => unknown) => {
+        handlers.set(channel, handler);
+      },
+      removeHandler: (channel: string) => {
+        handlers.delete(channel);
+      },
+    } as unknown as IpcMain;
+    registerWindowIpc(
+      ipcMain,
+      () => undefined,
+      guard,
+      undefined,
+      (state) => menus.push(state),
+    );
+    const send = (state: unknown, url = PAGE) =>
+      handlers.get(WINDOW_CHANNELS.setMenu)?.(
+        { senderFrame: { url, parent: null } } as unknown as IpcMainInvokeEvent,
+        state,
+      );
+    const names = ["about", "settings", "services", "hide", "hideOthers", "showAll", "quit"];
+    const more = ["edit", "undo", "redo", "cut", "copy", "paste", "selectAll", "view"];
+    const rest = ["toggleFullScreen", "window", "minimize", "zoom", "close", "front"];
+    const labels = Object.fromEntries([...names, ...more, ...rest].map((name) => [name, name]));
+    send({ labels, settings: true });
+    expect(menus).toEqual([{ labels, settings: true }]);
+    expect(() => send({ labels: { about: "About" }, settings: true })).toThrow();
+    expect(() => send({ labels, settings: true }, "https://attacker.example/")).toThrow(/refused/);
+    expect(menus).toHaveLength(1);
+  });
 });

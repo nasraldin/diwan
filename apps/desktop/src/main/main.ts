@@ -4,12 +4,22 @@ import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { BrowserWindow, app, clipboard, dialog, ipcMain, safeStorage, session } from "electron";
+import {
+  BrowserWindow,
+  Menu,
+  app,
+  clipboard,
+  dialog,
+  ipcMain,
+  safeStorage,
+  session,
+} from "electron";
 
 import { createRunnerEnrollment, RunnerEnrollment } from "@diwan/contracts";
 import { attachRunner } from "../node/enroll-runner.js";
 import { LocalNode } from "../node/local-node.js";
-import { CONNECTION_CHANNELS, SESSION_CHANNELS } from "./channels.js";
+import { type AppMenuState, appMenuTemplate } from "./app-menu.js";
+import { CONNECTION_CHANNELS, SESSION_CHANNELS, WINDOW_CHANNELS } from "./channels.js";
 import { copyWithExpiry } from "./clipboard.js";
 import { Connections } from "./connection.js";
 import { EventStream } from "./event-stream.js";
@@ -83,6 +93,28 @@ function placeWindowButtons(target: BrowserWindow): void {
   target.setWindowButtonPosition(windowButtonPosition({ mode: sidebarMode, locale, contentWidth }));
 }
 
+/** The page's last menu state: kept so closing the window can turn Settings… off. */
+let menuState: AppMenuState | null = null;
+
+function applyMenu(state: AppMenuState): void {
+  menuState = state;
+  if (process.platform !== "darwin") return;
+  Menu.setApplicationMenu(
+    Menu.buildFromTemplate(
+      appMenuTemplate(state, {
+        appName: app.name,
+        development: !app.isPackaged,
+        openSettings: () => {
+          if (window === null || window.webContents.isDestroyed()) return;
+          window.show();
+          window.focus();
+          window.webContents.send(WINDOW_CHANNELS.openSettings);
+        },
+      }),
+    ),
+  );
+}
+
 function createWindow(): BrowserWindow {
   sidebarMode = "expanded";
   const created = new BrowserWindow({
@@ -120,6 +152,7 @@ function createWindow(): BrowserWindow {
   created.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   created.on("closed", () => {
     if (window === created) window = null;
+    if (menuState?.settings === true) applyMenu({ ...menuState, settings: false });
   });
   created.on("resize", () => {
     placeWindowButtons(created);
@@ -226,6 +259,7 @@ if (!app.requestSingleInstanceLock()) {
           else window.maximize();
         }
       },
+      applyMenu,
     );
     const nodeRoot =
       app.isPackaged || process.env["APP_DATA_DIR"] === undefined
