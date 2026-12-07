@@ -2002,6 +2002,7 @@ components:
             - files.write.sensitive
             - files.delete
             - git.push
+            - ci.run
             - git.force_push
             - git.pr.open
             - git.merge
@@ -3167,6 +3168,7 @@ components:
             - files.write.sensitive
             - files.delete
             - git.push
+            - ci.run
             - git.force_push
             - git.pr.open
             - git.merge

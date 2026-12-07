@@ -36,6 +36,7 @@ const CATALOG: Record<ActionId, [AutonomyMode, boolean, Risk, boolean]> = {
   "files.write.sensitive": ["ask", false, "high", false],
   "files.delete": ["notify", false, "medium", false],
   "git.push": ["auto", false, "low", false],
+  "ci.run": ["auto", false, "low", false],
   "git.force_push": ["off", true, "high", false],
   "git.pr.open": ["notify", false, "low", false],
   "git.merge": ["notify", false, "medium", false],

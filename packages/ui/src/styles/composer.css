@@ -62,8 +62,8 @@
   border: 0;
   background: none;
   color: var(--ds-text-primary);
-  font: 400 14px / var(--ds-body-m-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-m-ls);
+  font: 400 14px / var(--ds-type-body-m-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-m-letter-spacing);
 }
 .dw-composer__input:first-child {
   padding-inline-start: var(--ds-space-10);
@@ -77,7 +77,7 @@
 .dw-composer__hint {
   margin: 0;
   color: var(--ds-text-tertiary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
   text-align: center;
 }

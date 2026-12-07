@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { PresetId } from "./entities/workspace.js";
 import type { Risk } from "./primitives.js";
 import { publish } from "./registry.js";
 
@@ -22,6 +23,7 @@ export const ActionId = publish(
     "files.write.sensitive",
     "files.delete",
     "git.push",
+    "ci.run",
     "git.force_push",
     "git.pr.open",
     "git.merge",
@@ -105,6 +107,7 @@ export const actionCatalog: readonly ActionCatalogEntry[] = Object.freeze([
   entry("files.write.sensitive", "ask", "high"),
   entry("files.delete", "notify", "medium"),
   entry("git.push", "auto", "low"),
+  entry("ci.run", "auto", "low"),
   entry("git.force_push", "off", "high", { lockedAtGlobal: true }),
   entry("git.pr.open", "notify", "low"),
   entry("git.merge", "notify", "medium", {
@@ -152,4 +155,33 @@ export function defaultForAction(
 /** The catalog entry of `id`, or `undefined` when the action is not catalogued. */
 export function catalogEntry(id: string): ActionCatalogEntry | undefined {
   return actionCatalog.find((candidate) => candidate.id === id);
+}
+
+const SUPERVISED: Readonly<Record<AutonomyMode, AutonomyMode>> = {
+  auto: "ask",
+  notify: "ask",
+  ask: "ask",
+  off: "off",
+};
+
+const AUTOPILOT: Readonly<Record<AutonomyMode, AutonomyMode>> = {
+  auto: "auto",
+  notify: "auto",
+  ask: "notify",
+  off: "off",
+};
+
+/**
+ * The mode of `id` under a preset (docs/07 §8). Balanced is the catalog default. Supervised
+ * makes every action Ask; Autopilot moves Ask to Notify and Notify to Auto. An action locked at
+ * Global, and Off, are the same in every preset.
+ */
+export function presetMode(
+  id: string,
+  preset: PresetId,
+  options: { onDefaultBranch?: boolean } = {},
+): AutonomyMode {
+  const { mode, lockedAtGlobal } = defaultForAction(id, options);
+  if (lockedAtGlobal || preset === "balanced") return mode;
+  return (preset === "supervised" ? SUPERVISED : AUTOPILOT)[mode];
 }

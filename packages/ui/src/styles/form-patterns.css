@@ -25,7 +25,7 @@
 .dw-path-field__input {
   flex: 1 1 auto;
   min-inline-size: 0;
-  block-size: var(--ds-size-control-md);
+  block-size: 32px;
   padding-inline: var(--ds-space-12);
   border-radius: var(--ds-radius-md);
   border: 1px solid var(--ds-border-input);
@@ -69,7 +69,7 @@
 }
 
 .dw-date-range__input {
-  block-size: var(--ds-size-control-md);
+  block-size: 32px;
   padding-inline: var(--ds-space-10);
   border-radius: var(--ds-radius-md);
   border: 1px solid var(--ds-border-input);

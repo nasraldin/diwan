@@ -49,8 +49,8 @@
 .dw-chat__time {
   margin: 0;
   color: var(--ds-text-tertiary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
   text-align: center;
 }
 

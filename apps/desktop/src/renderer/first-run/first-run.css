@@ -71,8 +71,8 @@
   inset-inline: 0;
   margin: 0;
   color: var(--ds-text-tertiary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
   text-align: center;
 }
 
@@ -105,21 +105,21 @@
   gap: 1px;
 }
 .dw-flow__brand-name {
-  font: 500 14px / var(--ds-body-m-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-m-strong-ls);
+  font: 500 14px / var(--ds-type-body-m-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-m-strong-letter-spacing);
 }
 .dw-flow__brand-step,
 .dw-flow__title-sub {
   color: var(--ds-text-secondary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
 }
 .dw-flow__overline {
   margin: 26px 0 10px;
   padding-inline: 6px;
   color: var(--ds-text-tertiary);
-  font: 600 11px / var(--ds-overline-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-overline-ls);
+  font: 600 11px / var(--ds-type-overline-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-overline-letter-spacing);
   text-transform: uppercase;
 }
 .dw-flow__items {
@@ -147,13 +147,13 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 500 13px / var(--ds-body-s-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-s-strong-ls);
+  font: 500 13px / var(--ds-type-body-s-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-s-strong-letter-spacing);
 }
 .dw-flow__privacy-body {
   color: var(--ds-text-secondary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
 }
 
 .dw-flow__title {
@@ -166,8 +166,8 @@
   -webkit-app-region: drag;
 }
 .dw-flow__title-main {
-  font: 500 14px / var(--ds-body-m-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-m-strong-ls);
+  font: 500 14px / var(--ds-type-body-m-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-m-strong-letter-spacing);
 }
 
 /* The session ended during first run: Sign in covers the flow, which keeps its step (U4). */

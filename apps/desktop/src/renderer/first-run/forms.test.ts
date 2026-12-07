@@ -261,19 +261,46 @@ describe("B3 workspace fields", () => {
 });
 
 describe("B3b agent freedom", () => {
-  it("shows only the protected actions, with their catalog modes, locked", () => {
+  const modes = (html: string) => [...html.matchAll(/data-mode="(\w+)"/g)].map((match) => match[1]);
+
+  it("shows what agents do alone under Balanced, then the protected actions, read-only", () => {
     const html = render(FreedomBody, { state: fresh(), actions: stubActions(), variant: "panel" });
     expect(html.match(/dw-preset-tile"/g)).toHaveLength(3);
+    expect(html).toContain("What agents do alone");
+    expect(html).toContain("Reset to Balanced");
+    expect(html).toContain("Run tests and CI");
+    expect(html).toContain("Merge to main");
     expect(html).toContain("Read or change secrets");
     expect(html).toContain("Deploy to production");
-    // docs/07 §4: secrets.read is Off and deploy.production is Ask, both locked at Global.
-    expect(html).toContain('data-mode="off"');
-    expect(html).toContain('data-mode="ask"');
-    expect(html.match(/disabled=""/g)?.length).toBeGreaterThanOrEqual(2);
-    expect(html).not.toContain("Merge to main");
+    // docs/07 §4 and §8, in Figma's row order. Merge to main and the protected actions are locked.
+    expect(modes(html)).toEqual(["auto", "auto", "auto", "notify", "ask", "ask", "off", "ask"]);
+    expect(html.match(/dw-mode-menu__trigger[^>]*disabled=""/g)).toHaveLength(8);
+    expect(html.match(/aria-label="Locked"/g)).toHaveLength(3);
     expect(html).toContain("Locked in every preset.");
     // Nothing points to a Settings screen that is not built yet (U8).
     expect(html).not.toContain("Settings");
+  });
+
+  it("follows the chosen preset and never moves a locked action", () => {
+    const at = (preset: "supervised" | "autopilot") =>
+      modes(
+        render(FreedomBody, {
+          state: reduce(fresh(), { type: "workspace", change: { preset } }),
+          actions: stubActions(),
+          variant: "panel",
+        }),
+      );
+    expect(at("supervised")).toEqual(["ask", "ask", "ask", "ask", "ask", "ask", "off", "ask"]);
+    expect(at("autopilot")).toEqual([
+      "auto",
+      "auto",
+      "auto",
+      "auto",
+      "notify",
+      "ask",
+      "off",
+      "ask",
+    ]);
   });
 
   it("renders in Arabic", () => {

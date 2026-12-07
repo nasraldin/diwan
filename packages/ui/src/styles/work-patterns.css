@@ -338,7 +338,7 @@
 }
 
 .dw-chain-row[data-dragging="true"] {
-  box-shadow: var(--ds-shadow-md);
+  box-shadow: var(--ds-ui-glass-control-shadow);
   border-color: var(--ds-border-accent);
 }
 
@@ -369,7 +369,7 @@
 
 .dw-graph-node[data-selected="true"] {
   border-color: var(--ds-border-accent);
-  box-shadow: var(--ds-shadow-sm);
+  box-shadow: var(--ds-ui-glass-control-shadow);
 }
 
 .dw-graph-node__top {

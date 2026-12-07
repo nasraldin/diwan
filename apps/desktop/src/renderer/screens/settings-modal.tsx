@@ -853,6 +853,7 @@ export function SettingsModalContainer(): React.JSX.Element {
                 [
                   {
                     id: "supervised",
+                    icon: "Eye" as const,
                     level: 1 as const,
                     shortcut: "1",
                     titleKey: "prefs.autonomy.supervised",
@@ -860,6 +861,7 @@ export function SettingsModalContainer(): React.JSX.Element {
                   },
                   {
                     id: "balanced",
+                    icon: "Sliders" as const,
                     level: 2 as const,
                     shortcut: "2",
                     titleKey: "prefs.autonomy.balanced",
@@ -867,6 +869,7 @@ export function SettingsModalContainer(): React.JSX.Element {
                   },
                   {
                     id: "autopilot",
+                    icon: "Rocket" as const,
                     level: 3 as const,
                     shortcut: "3",
                     titleKey: "prefs.autonomy.autopilot",
@@ -884,6 +887,7 @@ export function SettingsModalContainer(): React.JSX.Element {
                   title={t(preset.titleKey)}
                   description={t(preset.descKey)}
                   level={preset.level}
+                  icon={preset.icon}
                   shortcut={preset.shortcut}
                 />
               ))}

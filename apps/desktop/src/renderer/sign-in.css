@@ -44,8 +44,8 @@
   gap: 6px;
   margin: 10px 0 0;
   color: var(--ds-text-secondary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
 }
 .dw-sign-in-screen__where svg {
   flex-shrink: 0;
@@ -80,8 +80,8 @@
 .dw-sign-in-screen__notice {
   margin: 0;
   color: var(--ds-text-secondary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
   text-align: center;
 }
 .dw-sign-in-screen__notice[data-tone="error"] {

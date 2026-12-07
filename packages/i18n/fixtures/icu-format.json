@@ -10163,6 +10163,64 @@
       "expected": "Protected"
     },
     {
+      "id": "en firstRun.freedom.alone",
+      "locale": "en-GB",
+      "message": "What agents do alone",
+      "args": {},
+      "expected": "What agents do alone"
+    },
+    {
+      "id": "en firstRun.freedom.reset",
+      "locale": "en-GB",
+      "message": "Reset to {preset}",
+      "args": {
+        "preset": "Balanced"
+      },
+      "expected": "Reset to Balanced"
+    },
+    {
+      "id": "en firstRun.freedom.action.agent.run.start",
+      "locale": "en-GB",
+      "message": "Start work on ready tasks",
+      "args": {},
+      "expected": "Start work on ready tasks"
+    },
+    {
+      "id": "en firstRun.freedom.action.git.push",
+      "locale": "en-GB",
+      "message": "Commit and push to task branches",
+      "args": {},
+      "expected": "Commit and push to task branches"
+    },
+    {
+      "id": "en firstRun.freedom.action.ci.run",
+      "locale": "en-GB",
+      "message": "Run tests and CI",
+      "args": {},
+      "expected": "Run tests and CI"
+    },
+    {
+      "id": "en firstRun.freedom.action.git.pr.open",
+      "locale": "en-GB",
+      "message": "Open change requests",
+      "args": {},
+      "expected": "Open change requests"
+    },
+    {
+      "id": "en firstRun.freedom.action.deps.add",
+      "locale": "en-GB",
+      "message": "Add a new dependency",
+      "args": {},
+      "expected": "Add a new dependency"
+    },
+    {
+      "id": "en firstRun.freedom.action.git.merge",
+      "locale": "en-GB",
+      "message": "Merge to main",
+      "args": {},
+      "expected": "Merge to main"
+    },
+    {
       "id": "en firstRun.freedom.lockedCaption",
       "locale": "en-GB",
       "message": "Locked in every preset. Only you can unlock them.",
@@ -22786,6 +22844,64 @@
       "message": "محميّ",
       "args": {},
       "expected": "محميّ"
+    },
+    {
+      "id": "ar firstRun.freedom.alone",
+      "locale": "ar-u-nu-latn",
+      "message": "ما يفعله الوكلاء دون إذن",
+      "args": {},
+      "expected": "ما يفعله الوكلاء دون إذن"
+    },
+    {
+      "id": "ar firstRun.freedom.reset",
+      "locale": "ar-u-nu-latn",
+      "message": "العودة إلى «⁨{preset}⁩»",
+      "args": {
+        "preset": "Balanced"
+      },
+      "expected": "العودة إلى «⁨Balanced⁩»"
+    },
+    {
+      "id": "ar firstRun.freedom.action.agent.run.start",
+      "locale": "ar-u-nu-latn",
+      "message": "بدء العمل على المهام الجاهزة",
+      "args": {},
+      "expected": "بدء العمل على المهام الجاهزة"
+    },
+    {
+      "id": "ar firstRun.freedom.action.git.push",
+      "locale": "ar-u-nu-latn",
+      "message": "حفظ التغييرات ودفعها إلى فروع المهام",
+      "args": {},
+      "expected": "حفظ التغييرات ودفعها إلى فروع المهام"
+    },
+    {
+      "id": "ar firstRun.freedom.action.ci.run",
+      "locale": "ar-u-nu-latn",
+      "message": "تشغيل الاختبارات وفحوص ⁦CI⁩",
+      "args": {},
+      "expected": "تشغيل الاختبارات وفحوص ⁦CI⁩"
+    },
+    {
+      "id": "ar firstRun.freedom.action.git.pr.open",
+      "locale": "ar-u-nu-latn",
+      "message": "فتح طلبات التغيير",
+      "args": {},
+      "expected": "فتح طلبات التغيير"
+    },
+    {
+      "id": "ar firstRun.freedom.action.deps.add",
+      "locale": "ar-u-nu-latn",
+      "message": "إضافة حزمة جديدة",
+      "args": {},
+      "expected": "إضافة حزمة جديدة"
+    },
+    {
+      "id": "ar firstRun.freedom.action.git.merge",
+      "locale": "ar-u-nu-latn",
+      "message": "الدمج في ⁦main⁩",
+      "args": {},
+      "expected": "الدمج في ⁦main⁩"
     },
     {
       "id": "ar firstRun.freedom.lockedCaption",

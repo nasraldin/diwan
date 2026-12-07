@@ -83,6 +83,7 @@ The explain output names each level of the context (Global, Workspace, Project, 
 | `files.write.sensitive` | Write to sensitive paths (`infra/**`, `.github/**`, `**/migrations/**`, `*.env*`) | ask | — |
 | `files.delete` | Delete files | notify | — |
 | `git.push` | Push task branch | auto | — |
+| `ci.run` | Run the tests and CI checks of a task | auto | — |
 | `git.force_push` | Force-push | off | Global 🔒 |
 | `git.pr.open` | Open a PR | notify | — |
 | `git.merge` (branch = default) | Merge into default branch | ask | Global 🔒 |
@@ -103,7 +104,7 @@ The explain output names each level of the context (Global, Workspace, Project, 
 
 New actions default to **ask** until explicitly configured. An id that is not in the catalog at all is refused (Off), never guessed.
 
-Each action also has a baseline risk (low/medium/high) in the catalog; the context can raise it, never lower it. Every Global-locked action and `files.write.sensitive` are high; `agent.run.start`, `agent.run.resume_after_limit`, `provider.fallback`, `git.push`, `git.pr.open`, `task.create`, `repo.protect` and `assistant.act` are low; the rest are medium.
+Each action also has a baseline risk (low/medium/high) in the catalog; the context can raise it, never lower it. Every Global-locked action and `files.write.sensitive` are high; `agent.run.start`, `agent.run.resume_after_limit`, `provider.fallback`, `git.push`, `ci.run`, `git.pr.open`, `task.create`, `repo.protect` and `assistant.act` are low; the rest are medium.
 
 ## 5. Rules with conditions
 
@@ -165,9 +166,11 @@ Rules:
 
 | Preset | Summary |
 |---|---|
-| **Supervised** | Most actions Ask; good for new projects |
+| **Supervised** | Every action Ask; good for new projects |
 | **Balanced** (default) | Table in §4 |
-| **Autopilot** | Everything Notify/Auto except the Global locks |
+| **Autopilot** | Ask becomes Notify and Notify becomes Auto |
+
+In every preset, an action locked at Global keeps its §4 mode and lock, and an action that is Off stays Off. `presetMode` in `packages/contracts` (`actions.ts`) gives the mode of an action under a preset; S12 B3b shows it, read-only, for the actions agents take alone (decided by the owner on 7 December 2026).
 
 - **Away mode** — switches notification routing profile; optional "pause new runs while away".
 - **Quiet hours** — only Critical breaks through.

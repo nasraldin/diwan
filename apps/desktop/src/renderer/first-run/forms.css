@@ -57,8 +57,8 @@
   gap: 8px;
   margin: 2px 0 0;
   color: var(--ds-text-secondary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
 }
 .dw-fr-form__footnote svg {
   flex-shrink: 0;
@@ -69,16 +69,16 @@
 .dw-fr-overline {
   margin: 0;
   color: var(--ds-text-tertiary);
-  font: 600 11px / var(--ds-overline-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-overline-ls);
+  font: 600 11px / var(--ds-type-overline-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-overline-letter-spacing);
   text-transform: uppercase;
 }
 .dw-fr-caption {
   display: block;
   margin: 0;
   color: var(--ds-text-tertiary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
 }
 .dw-fr-caption[data-tone="danger"] {
   color: var(--ds-text-danger);
@@ -136,8 +136,8 @@
   display: block;
   margin: 0;
   color: var(--ds-text-accent);
-  font: 500 14px / var(--ds-body-m-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-m-strong-ls);
+  font: 500 14px / var(--ds-type-body-m-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-m-strong-letter-spacing);
   text-align: center;
 }
 .dw-fr-touch__waiting:empty {
@@ -157,8 +157,8 @@
   align-items: center;
   gap: 12px;
   padding: 14px 16px;
-  font: 400 14px / var(--ds-body-m-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-m-ls);
+  font: 400 14px / var(--ds-type-body-m-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-m-letter-spacing);
 }
 .dw-fr-facts li + li {
   border-block-start: 1px solid var(--ds-material-hairline);
@@ -189,8 +189,8 @@
   background: var(--ds-material-group);
 }
 .dw-fr-recovery__confirm .dw-checkbox__label {
-  font: 500 14px / var(--ds-body-m-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-m-strong-ls);
+  font: 500 14px / var(--ds-type-body-m-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-m-strong-letter-spacing);
 }
 
 /* B2 about you */
@@ -230,8 +230,8 @@
 }
 .dw-fr-chips__label {
   color: var(--ds-text-secondary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
 }
 
 /* B3 workspace */
@@ -281,4 +281,8 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+/* Figma shows the read-only modes at full colour; the preset or Settings › Policies changes them. */
+.dw-fr-freedom .dw-mode-menu__trigger:disabled {
+  opacity: 1;
 }

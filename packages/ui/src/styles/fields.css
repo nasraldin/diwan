@@ -11,8 +11,8 @@
 }
 .dw-text-field__label {
   color: var(--ds-text-primary);
-  font: 500 13px / var(--ds-body-s-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-s-strong-ls);
+  font: 500 13px / var(--ds-type-body-s-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-s-strong-letter-spacing);
 }
 .dw-text-field__field {
   display: flex;
@@ -34,8 +34,8 @@
   border: 0;
   background: none;
   color: var(--ds-text-primary);
-  font: 400 14px / var(--ds-body-m-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-m-ls);
+  font: 400 14px / var(--ds-type-body-m-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-m-letter-spacing);
 }
 .dw-text-field__input::placeholder {
   color: var(--ds-text-tertiary);
@@ -56,8 +56,8 @@
 .dw-text-field__note {
   margin: 0;
   color: var(--ds-text-tertiary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
 }
 .dw-text-field[data-invalid] .dw-text-field__field {
   border: 1.5px solid var(--ds-status-failed);
@@ -92,8 +92,8 @@
   align-items: center;
   gap: 6px;
   margin: 0;
-  font: 500 12px / var(--ds-caption-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-strong-ls);
+  font: 500 12px / var(--ds-type-caption-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-strong-letter-spacing);
 }
 .dw-field-status__icon {
   flex-shrink: 0;
@@ -142,8 +142,8 @@
   background: var(--ds-bg-muted);
 }
 .dw-password-strength__label {
-  font: 500 12px / var(--ds-caption-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-strong-ls);
+  font: 500 12px / var(--ds-type-caption-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-strong-letter-spacing);
 }
 .dw-password-strength[data-strength="weak"] .dw-password-strength__bar[data-filled] {
   background: var(--ds-status-failed);
@@ -215,7 +215,7 @@
 }
 .dw-time-range__dash {
   color: var(--ds-text-tertiary);
-  font: 400 14px / var(--ds-body-m-lh) var(--ds-font-sans);
+  font: 400 14px / var(--ds-type-body-m-line-height) var(--ds-font-sans);
 }
 
 /* Recovery Codes */
@@ -269,8 +269,8 @@
   border-radius: var(--ds-radius-full);
   background: var(--ds-material-group);
   color: var(--ds-text-primary);
-  font: 500 12px / var(--ds-caption-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-strong-ls);
+  font: 500 12px / var(--ds-type-caption-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-strong-letter-spacing);
   white-space: nowrap;
   cursor: default;
 }

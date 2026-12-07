@@ -21,8 +21,8 @@
   border-radius: 18px;
   background: var(--ds-chat-bubble-agent);
   color: var(--ds-text-primary);
-  font: 400 16px / var(--ds-body-l-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-l-ls);
+  font: 400 16px / var(--ds-type-body-l-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-l-letter-spacing);
   overflow-wrap: anywhere;
 }
 /* The tail corner: bottom-start for Diwan, bottom-end for You. */

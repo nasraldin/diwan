@@ -64,7 +64,7 @@ message PolicyRule {
   ];
   Scope scope = 2;
   string action = 3 [
-    (buf.validate.field).string = {in: ["agent.run.start", "agent.run.resume_after_limit", "provider.fallback", "provider.use_paid_api", "budget.exceed", "plan.apply", "shell.exec", "shell.network", "deps.add", "files.write.sensitive", "files.delete", "git.push", "git.force_push", "git.pr.open", "git.merge", "deploy.staging", "deploy.production", "secrets.read", "policy.change", "task.create", "project.create", "repo.create", "repo.protect", "repo.settings.change", "repo.delete", "assistant.act", "assistant.run_command", "language.change"]}
+    (buf.validate.field).string = {in: ["agent.run.start", "agent.run.resume_after_limit", "provider.fallback", "provider.use_paid_api", "budget.exceed", "plan.apply", "shell.exec", "shell.network", "deps.add", "files.write.sensitive", "files.delete", "git.push", "ci.run", "git.force_push", "git.pr.open", "git.merge", "deploy.staging", "deploy.production", "secrets.read", "policy.change", "task.create", "project.create", "repo.create", "repo.protect", "repo.settings.change", "repo.delete", "assistant.act", "assistant.run_command", "language.change"]}
   ];
   PolicyConditions conditions = 4;
   string mode = 5 [

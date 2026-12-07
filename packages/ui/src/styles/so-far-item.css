@@ -40,19 +40,19 @@
 }
 .dw-so-far-item__label {
   color: var(--ds-text-tertiary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
 }
 .dw-so-far-item__value {
   color: var(--ds-text-primary);
-  font: 500 14px / var(--ds-body-m-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-m-strong-ls);
+  font: 500 14px / var(--ds-type-body-m-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-m-strong-letter-spacing);
 }
 .dw-so-far-item[data-state="upcoming"] .dw-so-far-item__value {
   color: var(--ds-text-tertiary);
   font-weight: 400;
-  line-height: var(--ds-body-m-lh);
-  letter-spacing: var(--ds-body-m-ls);
+  line-height: var(--ds-type-body-m-line-height);
+  letter-spacing: var(--ds-type-body-m-letter-spacing);
 }
 .dw-so-far-item[data-state="done"] .dw-so-far-item__node {
   border: 0;

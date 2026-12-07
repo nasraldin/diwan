@@ -24,8 +24,8 @@
   border-radius: var(--ds-radius-full);
   background: none;
   color: var(--ds-text-secondary);
-  font: 500 12px / var(--ds-caption-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-strong-ls);
+  font: 500 12px / var(--ds-type-caption-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-strong-letter-spacing);
   white-space: nowrap;
   cursor: default;
 }

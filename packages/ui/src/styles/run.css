@@ -46,8 +46,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--ds-text-primary);
-  font: 500 14px / var(--ds-body-m-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-m-strong-ls);
+  font: 500 14px / var(--ds-type-body-m-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-m-strong-letter-spacing);
 }
 .dw-run-row__activity {
   display: flex;
@@ -60,8 +60,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--ds-text-secondary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
 }
 .dw-run-row__dot {
   flex-shrink: 0;
@@ -192,8 +192,8 @@
 }
 .dw-timeline-event__title {
   color: var(--ds-text-primary);
-  font: 500 13px / var(--ds-body-s-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-s-strong-ls);
+  font: 500 13px / var(--ds-type-body-s-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-s-strong-letter-spacing);
 }
 .dw-timeline-event__time {
   color: var(--ds-text-tertiary);
@@ -205,8 +205,8 @@
 .dw-timeline-event__detail {
   overflow-wrap: anywhere;
   color: var(--ds-text-secondary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
 }
 
 .dw-key-value-list {
@@ -230,16 +230,16 @@
 .dw-key-value-row__key {
   flex: 1 0 0;
   min-inline-size: 0;
-  font: 400 13px / var(--ds-body-s-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-s-ls);
+  font: 400 13px / var(--ds-type-body-s-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-s-letter-spacing);
 }
 .dw-key-value-row__value {
   flex: 1 0 0;
   min-inline-size: 0;
   margin: 0;
   overflow-wrap: anywhere;
-  font: 500 14px / var(--ds-body-m-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-m-strong-ls);
+  font: 500 14px / var(--ds-type-body-m-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-m-strong-letter-spacing);
 }
 
 .dw-terminal {

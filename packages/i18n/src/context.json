@@ -49,6 +49,11 @@
       "ar": ["بيئته المعزولة", "بيئتهم المعزولة"]
     }
   },
+  "glossary.changeRequest": {
+    "forms": {
+      "ar": ["طلبات التغيير", "طلب التغيير", "طلبات تغيير"]
+    }
+  },
   "glossary.agent": {
     "forms": {
       "ar": ["الوكلاء"]
@@ -1516,6 +1521,33 @@
   "firstRun.freedom.protected": {
     "where": ["S12 · First run"],
     "note": "Section header (capitals in English)."
+  },
+  "firstRun.freedom.alone": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.freedom.reset": {
+    "where": ["S12 · First run"],
+    "args": {
+      "preset": "Balanced"
+    }
+  },
+  "firstRun.freedom.action.agent.run.start": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.freedom.action.git.push": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.freedom.action.ci.run": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.freedom.action.git.pr.open": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.freedom.action.deps.add": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.freedom.action.git.merge": {
+    "where": ["S12 · First run"]
   },
   "firstRun.freedom.lockedCaption": {
     "where": ["S12 · First run"],

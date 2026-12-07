@@ -4,7 +4,8 @@ import {
   type PresetId,
   type UpdatePreference,
   type WorkspaceIcon,
-  catalogEntry,
+  defaultForAction,
+  presetMode,
 } from "@diwan/contracts";
 import { type Locale, catalogs } from "@diwan/i18n";
 import {
@@ -835,18 +836,36 @@ export function WorkspaceFields({
   );
 }
 
-/** The presets, their Preset Tile level and their i18n stem. */
-export const PRESETS: readonly { id: PresetId; level: 1 | 2 | 3 }[] = [
-  { id: "supervised", level: 1 },
-  { id: "balanced", level: 2 },
-  { id: "autopilot", level: 3 },
+/** The presets, their Preset Tile level and lead icon. */
+export const PRESETS: readonly { id: PresetId; level: 1 | 2 | 3; icon: IconName }[] = [
+  { id: "supervised", level: 1, icon: "Eye" },
+  { id: "balanced", level: 2, icon: "Sliders" },
+  { id: "autopilot", level: 3, icon: "Rocket" },
 ];
 
+interface FreedomAction {
+  id: ActionId;
+  icon: IconName;
+  tile: TileColor;
+  /** The default-branch row of the action (`git.merge`: Merge to main). */
+  onDefaultBranch?: boolean;
+}
+
 /**
- * The actions locked in every preset (docs/07 §8, Figma "Protected"). Their modes come from the
- * catalog (`@diwan/contracts`), never from here.
+ * Figma "What agents do alone": the actions that change with the preset. Their modes come from
+ * `presetMode` (`@diwan/contracts`, docs/07 §8), never from here.
  */
-export const PROTECTED_ACTIONS: readonly { id: ActionId; icon: IconName; tile: TileColor }[] = [
+export const ALONE_ACTIONS: readonly FreedomAction[] = [
+  { id: "agent.run.start", icon: "Play", tile: "green" },
+  { id: "git.push", icon: "Commit", tile: "teal" },
+  { id: "ci.run", icon: "Flask", tile: "indigo" },
+  { id: "git.pr.open", icon: "Pull Request", tile: "blue" },
+  { id: "deps.add", icon: "Package", tile: "orange" },
+  { id: "git.merge", icon: "Merge", tile: "indigo", onDefaultBranch: true },
+];
+
+/** The actions locked in every preset (docs/07 §8, Figma "Protected"). */
+export const PROTECTED_ACTIONS: readonly FreedomAction[] = [
   { id: "secrets.read", icon: "Key", tile: "gray" },
   { id: "deploy.production", icon: "Rocket", tile: "red" },
 ];
@@ -860,67 +879,85 @@ const MODE: Record<AutonomyMode, ActionMode> = {
 
 /**
  * B3b · agent freedom (Figma 53:18271): the three Preset Tiles (dispatch the workspace preset),
- * then only the Protected section: the catalog's locked actions as read-only Settings Rows with
- * a disabled Mode Menu, and the caption. The per-action "What agents do alone" list is not shown:
- * docs/07 §8 does not define per-action modes for each preset (an owner question).
+ * "What agents do alone" with each action's mode under the chosen preset and Reset to Balanced,
+ * then Protected and the caption. The modes are read-only here; a row locked at Global (Merge to
+ * main, the protected actions) shows the lock.
  */
 export function FreedomBody({ state, actions, variant }: Readonly<FormProps>): React.JSX.Element {
   const { t } = useT();
   const id = useId();
+  const { preset } = state.workspace;
   const modeLabels: Record<ActionMode, string> = {
     Auto: t("mode.auto"),
     Notify: t("mode.notify"),
     Ask: t("mode.ask"),
     Off: t("mode.off"),
   };
+  const choose = (next: PresetId) => {
+    actions.dispatch({ type: "workspace", change: { preset: next } });
+  };
+  const rows = (list: readonly FreedomAction[]) =>
+    list.map((action, index) => {
+      const label = t(`firstRun.freedom.action.${action.id}`);
+      const options = { onDefaultBranch: action.onDefaultBranch === true };
+      const mode = presetMode(action.id, preset, options);
+      const locked = defaultForAction(action.id, options).lockedAtGlobal;
+      return (
+        <SettingsRow
+          key={action.id}
+          icon={action.icon}
+          tile={action.tile}
+          label={label}
+          locked={locked}
+          lockedLabel={t("glossary.locked")}
+          separator={index < list.length - 1}
+          control={
+            <ModeMenu
+              mode={MODE[mode]}
+              modeLabels={modeLabels}
+              label={label}
+              disabled
+              onChange={() => undefined}
+            />
+          }
+        />
+      );
+    });
   return (
     <div className="dw-fr-freedom" data-variant={variant}>
       <RadioGroup label={t("glossary.preset")} className="dw-fr-freedom__presets">
-        {PRESETS.map(({ id: preset, level }, index) => (
+        {PRESETS.map(({ id: each, level, icon }, index) => (
           <PresetTile<PresetId>
-            key={preset}
+            key={each}
             name={`${id}-preset`}
-            value={preset}
+            value={each}
             level={level}
-            checked={state.workspace.preset === preset}
+            icon={icon}
+            checked={preset === each}
             disabled={state.busy}
-            title={t(`preset.${preset}`)}
-            description={t(`firstRun.freedom.preset.${preset}`)}
+            title={t(`preset.${each}`)}
+            description={t(`firstRun.freedom.preset.${each}`)}
             shortcut={String(index + 1)}
-            onChange={(next) => {
-              actions.dispatch({ type: "workspace", change: { preset: next } });
-            }}
+            onChange={choose}
           />
         ))}
       </RadioGroup>
+      <section className="dw-fr-freedom__section" aria-labelledby={`${id}-alone`}>
+        <SectionHeader
+          id={`${id}-alone`}
+          label={t("firstRun.freedom.alone")}
+          action={{
+            label: t("firstRun.freedom.reset", { preset: t("preset.balanced") }),
+            onClick: () => {
+              if (!state.busy) choose("balanced");
+            },
+          }}
+        />
+        <SettingsGroup labelledBy={`${id}-alone`}>{rows(ALONE_ACTIONS)}</SettingsGroup>
+      </section>
       <section className="dw-fr-freedom__section" aria-labelledby={`${id}-protected`}>
         <SectionHeader id={`${id}-protected`} label={t("firstRun.freedom.protected")} />
-        <SettingsGroup labelledBy={`${id}-protected`}>
-          {PROTECTED_ACTIONS.map((action, index) => {
-            const label = t(`firstRun.freedom.action.${action.id}`);
-            const mode = catalogEntry(action.id)?.mode ?? "ask";
-            return (
-              <SettingsRow
-                key={action.id}
-                icon={action.icon}
-                tile={action.tile}
-                label={label}
-                locked
-                lockedLabel={t("glossary.locked")}
-                separator={index < PROTECTED_ACTIONS.length - 1}
-                control={
-                  <ModeMenu
-                    mode={MODE[mode]}
-                    modeLabels={modeLabels}
-                    label={label}
-                    disabled
-                    onChange={() => undefined}
-                  />
-                }
-              />
-            );
-          })}
-        </SettingsGroup>
+        <SettingsGroup labelledBy={`${id}-protected`}>{rows(PROTECTED_ACTIONS)}</SettingsGroup>
         <p className="dw-fr-caption">{t("firstRun.freedom.lockedCaption")}</p>
       </section>
     </div>

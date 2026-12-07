@@ -57,6 +57,7 @@ var ActionCatalog = []ActionCatalogEntry{
 	entry("files.write.sensitive", ModeAsk, RiskHigh, nil),
 	entry("files.delete", ModeNotify, RiskMedium, nil),
 	entry("git.push", ModeAuto, RiskLow, nil),
+	entry("ci.run", ModeAuto, RiskLow, nil),
 	entry("git.force_push", ModeOff, RiskHigh, locked),
 	entry("git.pr.open", ModeNotify, RiskLow, nil),
 	entry("git.merge", ModeNotify, RiskMedium, mergeDefaultBranch),

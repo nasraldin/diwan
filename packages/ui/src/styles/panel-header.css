@@ -16,21 +16,21 @@
 .dw-section-header__label {
   margin: 0;
   color: var(--ds-text-accent);
-  font: 600 11px / var(--ds-overline-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-overline-ls);
+  font: 600 11px / var(--ds-type-overline-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-overline-letter-spacing);
   text-transform: uppercase;
 }
 .dw-panel-header__title {
   margin: 0;
   color: var(--ds-text-primary);
-  font: 600 24px / var(--ds-title-l-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-title-l-ls);
+  font: 600 24px / var(--ds-type-title-l-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-title-l-letter-spacing);
 }
 .dw-panel-header__description {
   margin: 0;
   color: var(--ds-text-secondary);
-  font: 400 13px / var(--ds-body-s-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-s-ls);
+  font: 400 13px / var(--ds-type-body-s-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-s-letter-spacing);
 }
 .dw-section-header {
   display: flex;
@@ -49,7 +49,7 @@
   border-radius: var(--ds-radius-xs);
   background: none;
   color: var(--ds-text-accent);
-  font: 500 12px / var(--ds-caption-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-strong-ls);
+  font: 500 12px / var(--ds-type-caption-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-strong-letter-spacing);
   cursor: default;
 }

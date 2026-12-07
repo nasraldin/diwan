@@ -262,6 +262,7 @@ describe("Preset Tile (70:1541)", () => {
         name="p"
         value="x"
         level={level}
+        icon="Sliders"
         title="Balanced"
         description="d"
         shortcut="2"
