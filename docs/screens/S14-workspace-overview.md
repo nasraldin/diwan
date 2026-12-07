@@ -36,6 +36,18 @@ If no agent: a small card "Connect an agent account (C3) and I'll be able to hel
 ## Layout — dashboard state (after setup)
 Header: workspace name, preset badge, Pause workspace · Row 1: Needs you (workspace-scoped) · Row 2: Running now · Row 3: **Projects** grid (Project card: name, key, host icon + repo, status counts, running agents, cost this month) + **New project** card · Row 4: Machines & accounts health strip. A "Setup complete ✓" chip links to the archived checklist.
 
+## Implementation (DIW-112)
+Desktop: `apps/desktop/src/renderer/screens/{overview,overview-setup,setup-checklist,add-machine-dialog}.ts(x)`, with *Setup Progress*, *Checklist Item*, *Help Card* and *Tree Row* from `@diwan/ui`.
+
+- **Done comes from data, not from a stored tick** ([17 §5](../17-first-run-and-project-lifecycle.md)), so progress survives a restart by itself. C1 is done once a runner has scanned its tools (this Mac first); C2 once a machine is enrolled; C3 once an agent account is active. The node adds an account for each signed-in command line tool it finds and sends `provider_account.updated`. The open item is the first one not done.
+- **Setup is complete when every item that can be done is done**, which today is C1–C3. Overview then shows the dashboard, with a *Setup complete* chip that reopens the checklist. The time left is two minutes for each remaining step that can be done. While setting up, the sidebar shows *Setting up · N of 6* under the workspace name.
+- **C1** shows the tools the runner found, with their state, and its folder. With no runner on this Mac, *Set up this Mac* picks the runner folder (`~/Diwan` by default) and starts the runner, as on Start a run. On another server, it offers *Add a machine*.
+- **C2** lists machines with their state and last seen, warns when one is offline, and on a server opens *Add a machine*: a one-time code from `createRunnerEnrollment`, the `appnode runner enroll` command with both copyable, the countdown, *Get a new code* once it expires, and a confirmation when the new machine joins. The node on this Mac accepts connections from this Mac only, so there the button is locked with that reason.
+- **C3** lists accounts with their state. *Add an API key* is locked until the node can store one.
+- **C4–C6 are locked**, with a *Why?* tooltip naming what is missing: code hosts (DIW-201–204), creating a project, which needs a code host (S15), and mobile pairing (iOS). The *New project* card on the dashboard is locked the same way.
+
+Differences from Figma, on purpose: the folder is the runner's folder, and C1 has no *Choose…* or *Re-scan*, because the node has no call to change the folder or rescan on request (the folder is chosen when the runner starts). C1 says *Continue* rather than *Save and continue*, because nothing is saved there. C2 has no per-workspace assignment toggles, because the runner's workspaces are not reported yet. There is no Assistant moment and no *Learn more* link, because neither has a destination yet. The enrolment command uses `appnode`, with no install script. The System › Machines tab still shows its own enrolment code, not this dialog.
+
 ## States
 Locked item tooltip explains the prerequisite · host connection error with retry · machine offline · enrollment token expired → regenerate.
 
