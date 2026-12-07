@@ -206,7 +206,7 @@
   background: none;
   color: var(--ds-text-primary);
   font:
-    400 13px / 20px "Geist Mono",
+    400 13px / 20px var(--ds-font-mono),
     monospace;
   font-variant-numeric: tabular-nums;
 }
@@ -245,13 +245,13 @@
 .dw-recovery-codes__index {
   color: var(--ds-text-tertiary);
   font:
-    400 12px / 18px "Geist Mono",
+    400 12px / 18px var(--ds-font-mono),
     monospace;
 }
 .dw-recovery-codes__code {
   color: var(--ds-text-primary);
   font:
-    400 13px / 20px "Geist Mono",
+    400 13px / 20px var(--ds-font-mono),
     monospace;
   user-select: all;
 }

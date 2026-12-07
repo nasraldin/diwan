@@ -1,25 +1,86 @@
 import { useEffect, useState } from "react";
 
-export type Route = { page: "home" } | { page: "usage" } | { page: "run"; runId: string };
+export type Route =
+  | { page: "home" }
+  | { page: "overview" }
+  | { page: "board"; workspaceId?: string; tab?: "board" | "list" | "dependencies" }
+  | { page: "agents" }
+  | { page: "usage" }
+  | { page: "library" }
+  | { page: "new-project" }
+  | { page: "project"; projectId: string; section?: string }
+  | { page: "run"; runId: string }
+  | { page: "workspaces" }
+  | { page: "system" }
+  | { page: "members" }
+  | { page: "machines" }
+  | { page: "lifecycle"; projectId?: string };
 
 const RUN = /^#\/runs\/([0-9a-f-]{36})$/;
+const PROJECT = /^#\/projects\/([a-zA-Z0-9_-]+)(?:\/([a-zA-Z0-9_-]+))?$/;
 
 export function parseRoute(hash: string): Route {
+  if (hash === "#/overview") return { page: "overview" };
+  if (hash === "#/board") return { page: "board" };
+  if (hash === "#/agents") return { page: "agents" };
   if (hash === "#/usage") return { page: "usage" };
+  if (hash === "#/library") return { page: "library" };
+  if (hash === "#/projects/new") return { page: "new-project" };
+  if (hash === "#/workspaces") return { page: "workspaces" };
+  if (hash === "#/system") return { page: "system" };
+  if (hash === "#/members") return { page: "members" };
+  if (hash === "#/machines") return { page: "machines" };
+  if (hash === "#/lifecycle") return { page: "lifecycle" };
+
+  const projectMatch = PROJECT.exec(hash);
+  if (projectMatch?.[1] !== undefined) {
+    return projectMatch[2] !== undefined
+      ? { page: "project", projectId: projectMatch[1], section: projectMatch[2] }
+      : { page: "project", projectId: projectMatch[1] };
+  }
+
   const run = RUN.exec(hash);
-  return run?.[1] === undefined ? { page: "home" } : { page: "run", runId: run[1] };
+  if (run?.[1] !== undefined) return { page: "run", runId: run[1] };
+  return { page: "home" };
+}
+
+export function routeToHash(route: Route): string {
+  switch (route.page) {
+    case "home":
+      return "#/";
+    case "overview":
+      return "#/overview";
+    case "board":
+      return "#/board";
+    case "agents":
+      return "#/agents";
+    case "usage":
+      return "#/usage";
+    case "library":
+      return "#/library";
+    case "new-project":
+      return "#/projects/new";
+    case "project":
+      return route.section !== undefined
+        ? `#/projects/${route.projectId}/${route.section}`
+        : `#/projects/${route.projectId}`;
+    case "run":
+      return `#/runs/${route.runId}`;
+    case "workspaces":
+      return "#/workspaces";
+    case "system":
+      return "#/system";
+    case "members":
+      return "#/members";
+    case "machines":
+      return "#/machines";
+    case "lifecycle":
+      return "#/lifecycle";
+  }
 }
 
 export function navigate(route: Route): void {
-  if (route.page === "home") {
-    window.location.hash = "#/";
-    return;
-  }
-  if (route.page === "usage") {
-    window.location.hash = "#/usage";
-    return;
-  }
-  window.location.hash = `#/runs/${route.runId}`;
+  window.location.hash = routeToHash(route);
 }
 
 /** The page's route lives in the hash, so the page URL (and the bridge's trust) never changes. */

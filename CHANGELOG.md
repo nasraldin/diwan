@@ -17,6 +17,7 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
+- Rebuild the central `@diwan/tokens` and `@diwan/ui` design system packages from the Figma *Diwan — Design System* library (`Readex Pro` + `IBM Plex Mono` typography, 7 variable collections, 8 colour modes, 6 accent palettes, plummy glass shadows, charts, command palette, shell overlays and product cards) and implement desktop shell, Home digest, Board, Agents & Runs, Usage, New Project wizard, Library, System & Settings screens backed by the node API.
 - First run, sign-in, assistant avatars and desktop package icons use the five-petal Diwan Bloom ([#148](https://github.com/nasraldin/diwan/pull/148)).
 
 - Windows restarts the node up to three times when the service reports a startup failure. Desktop setup finds the protected service helper in either Windows Program Files folder and reports an error if it cannot prepare the helper ([#131](https://github.com/nasraldin/diwan/pull/131)).

@@ -1,0 +1,29 @@
+.dw-logo-wordmark,
+.dw-logo-lockup,
+.dw-logo-platform {
+  display: block;
+  inline-size: auto;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.dw-brand-mark {
+  display: block;
+  flex-shrink: 0;
+}
+
+.dw-brand-mark--claude {
+  color: var(--ds-tile-orange);
+}
+
+.dw-brand-mark--codex {
+  color: var(--ds-text-primary);
+}
+
+.dw-brand-mark--gemini {
+  color: var(--ds-status-running);
+}
+
+.dw-brand-mark--opencode {
+  color: var(--ds-text-accent);
+}

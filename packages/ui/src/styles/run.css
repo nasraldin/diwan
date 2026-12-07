@@ -38,7 +38,7 @@
 .dw-run-row__key {
   color: var(--ds-text-tertiary);
   font:
-    400 12px / 18px "Geist Mono",
+    400 12px / 18px var(--ds-font-mono),
     ui-monospace,
     monospace;
 }
@@ -102,7 +102,7 @@
   gap: 4px;
   color: var(--ds-text-secondary);
   font:
-    400 12px / 18px "Geist Mono",
+    400 12px / 18px var(--ds-font-mono),
     ui-monospace,
     monospace;
 }
@@ -112,7 +112,7 @@
 .dw-run-row__cost {
   color: var(--ds-text-secondary);
   font:
-    400 12px / 18px "Geist Mono",
+    400 12px / 18px var(--ds-font-mono),
     ui-monospace,
     monospace;
   white-space: nowrap;
@@ -198,7 +198,7 @@
 .dw-timeline-event__time {
   color: var(--ds-text-tertiary);
   font:
-    400 12px / 18px "Geist Mono",
+    400 12px / 18px var(--ds-font-mono),
     ui-monospace,
     monospace;
 }
@@ -257,9 +257,9 @@
   padding: 10px 14px;
   background: var(--ds-bg-subtle);
   color: var(--ds-text-secondary);
-  /* Arabic words in the status fall back to the sans face (Geist Mono has no Arabic). */
+  /* Arabic words in the status fall back to the sans face (IBM Plex Mono has no Arabic). */
   font:
-    400 12px / 18px "Geist Mono",
+    400 12px / 18px var(--ds-font-mono),
     "Readex Pro",
     ui-monospace,
     monospace;

@@ -49,7 +49,7 @@
   outline-offset: 1px;
 }
 .dw-fr-form__code .dw-text-field__input {
-  font-family: "Geist Mono", var(--ds-font-sans);
+  font-family: var(--ds-font-mono);
 }
 .dw-fr-form__footnote {
   display: flex;

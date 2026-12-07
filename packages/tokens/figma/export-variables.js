@@ -1,46 +1,51 @@
-// Exports every local variable of "Diwan — Design System" (Figma file JxR18l6GTSHFpcfXbFd2I2)
-// to the JSON shape stored in figma/variables.json.
-//
-// Run it read-only through the Figma Plugin API (Figma MCP `use_figma`, or a development plugin),
-// then save the returned JSON as packages/tokens/figma/variables.json and run
-// `pnpm --filter @diwan/tokens generate`. See docs/13 §3.
-//
-// Shape: colours are #RRGGBB or #RRGGBBAA (8-bit, as Figma shows them), numbers are rounded
-// to 4 decimals, aliases are { "alias": "<variable name>" }. Order follows Figma.
-
-const round = (n) => Math.round(n * 10000) / 10000;
-const hex2 = (f) =>
-  Math.round(f * 255)
-    .toString(16)
-    .padStart(2, "0")
-    .toUpperCase();
-const toHex = ({ r, g, b, a = 1 }) =>
-  "#" + hex2(r) + hex2(g) + hex2(b) + (Math.round(a * 255) === 255 ? "" : hex2(a));
-
-const collections = [];
-for (const c of await figma.variables.getLocalVariableCollectionsAsync()) {
-  const variables = [];
-  for (const id of c.variableIds) {
-    const v = await figma.variables.getVariableByIdAsync(id);
-    const values = {};
-    for (const m of c.modes) {
-      const x = v.valuesByMode[m.modeId];
-      if (typeof x === "object" && x !== null && "type" in x && x.type === "VARIABLE_ALIAS") {
-        values[m.name] = { alias: (await figma.variables.getVariableByIdAsync(x.id)).name };
-      } else if (typeof x === "object" && x !== null && "r" in x) {
-        values[m.name] = toHex(x);
-      } else if (typeof x === "number") {
-        values[m.name] = round(x);
-      } else {
-        values[m.name] = x;
-      }
-    }
-    const codeSyntax = {};
-    if (v.codeSyntax.WEB) codeSyntax.WEB = v.codeSyntax.WEB;
-    if (v.codeSyntax.iOS) codeSyntax.iOS = v.codeSyntax.iOS;
-    variables.push({ name: v.name, type: v.resolvedType, codeSyntax, values });
-  }
-  collections.push({ name: c.name, modes: c.modes.map((m) => m.name), variables });
-}
-
-return { fileKey: "JxR18l6GTSHFpcfXbFd2I2", collections };
+// Paste into the Figma Desktop DevTools console on Diwan — Design System (JxR18l6GTSHFpcfXbFd2I2),
+// or run via Figma MCP use_figma on that file to regenerate packages/tokens/figma/variables.json.
+(async () => {
+  const COLLECTIONS = new Set([
+    "Primitives",
+    "Color",
+    "Dimension",
+    "Language",
+    "Accent",
+    "Font options",
+    "Brand",
+  ]);
+  const cols = await figma.variables.getLocalVariableCollectionsAsync();
+  const vars = await figma.variables.getLocalVariablesAsync();
+  const byId = new Map(vars.map((v) => [v.id, v]));
+  const hex = (c) => {
+    const b = (n) => Math.round(n * 255).toString(16).padStart(2, "0").toUpperCase();
+    const a = c.a === undefined || c.a >= 0.999 ? "" : b(c.a);
+    return `#${b(c.r)}${b(c.g)}${b(c.b)}${a}`;
+  };
+  const out = {
+    fileKey: figma.fileKey ?? "JxR18l6GTSHFpcfXbFd2I2",
+    collections: cols
+      .filter((c) => COLLECTIONS.has(c.name))
+      .map((c) => ({
+        name: c.name,
+        modes: c.modes.map((m) => m.name),
+        variables: c.variableIds
+          .map((id) => byId.get(id))
+          .filter(Boolean)
+          .map((v) => ({
+            name: v.name,
+            type: v.resolvedType,
+            codeSyntax: v.codeSyntax ?? {},
+            values: Object.fromEntries(
+              c.modes.map((m) => {
+                const raw = v.valuesByMode[m.modeId];
+                if (raw && typeof raw === "object" && raw.type === "VARIABLE_ALIAS") {
+                  return [m.name, { alias: byId.get(raw.id)?.name ?? raw.id }];
+                }
+                if (v.resolvedType === "COLOR" && raw && typeof raw === "object") {
+                  return [m.name, hex(raw)];
+                }
+                return [m.name, raw];
+              }),
+            ),
+          })),
+      })),
+  };
+  console.log(JSON.stringify(out, null, 2));
+})();

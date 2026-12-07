@@ -19,7 +19,7 @@
   max-inline-size: calc(420px + 2 * 14px);
   padding: var(--ds-space-10) 14px;
   border-radius: 18px;
-  background: var(--ds-chat-bubble-assistant);
+  background: var(--ds-chat-bubble-agent);
   color: var(--ds-text-primary);
   font: 400 16px / var(--ds-body-l-lh) var(--ds-font-sans);
   letter-spacing: var(--ds-body-l-ls);

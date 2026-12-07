@@ -21,6 +21,7 @@ import { navigate } from "./route.js";
 import { AppShell } from "./shell/app-shell.js";
 import { TerminalView } from "./terminal-view.js";
 import { RunErrorText, free, timelineOf } from "./timeline.js";
+import { useUiPrefs } from "./ui-prefs.js";
 import { costBasis, formatCost, ltr, runCostShort } from "./usage-present.js";
 
 type Tab = "timeline" | "terminal" | "files";
@@ -404,6 +405,7 @@ function RunTabPanel({
   lastError: Extract<RunEvent, { type: "error" }> | undefined;
   status: string;
 }>): React.JSX.Element {
+  const { prefs } = useUiPrefs();
   return (
     <div
       className="dw-run-panel"
@@ -450,10 +452,23 @@ function RunTabPanel({
         />
       )}
       {failed && tab === "timeline" && (
-        <TerminalView events={events} live={false} status={status} tail={20} />
+        <TerminalView
+          events={events}
+          live={false}
+          status={status}
+          tail={20}
+          fontSize={prefs.terminalFontSize}
+        />
       )}
       {!failed && tab === "timeline" && <RunTimelineList timeline={timeline} t={t} />}
-      {tab === "terminal" && <TerminalView events={events} live={!ended} status={status} />}
+      {tab === "terminal" && (
+        <TerminalView
+          events={events}
+          live={!ended}
+          status={status}
+          fontSize={prefs.terminalFontSize}
+        />
+      )}
       {tab === "files" && <RunFilesList files={files} t={t} />}
     </div>
   );

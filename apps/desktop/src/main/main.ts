@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -209,6 +209,15 @@ if (!app.requestSingleInstanceLock()) {
         if (window !== null) placeWindowButtons(window);
       },
       guard,
+      (action) => {
+        if (window === null || window.isDestroyed()) return;
+        if (action === "close") window.close();
+        else if (action === "minimize") window.minimize();
+        else {
+          if (window.isMaximized()) window.unmaximize();
+          else window.maximize();
+        }
+      },
     );
     const nodeRoot =
       app.isPackaged || process.env["APP_DATA_DIR"] === undefined
@@ -362,6 +371,23 @@ if (!app.requestSingleInstanceLock()) {
             ? await dialog.showOpenDialog(options)
             : await dialog.showOpenDialog(window, options);
         return picked.canceled ? null : (picked.filePaths[0] ?? null);
+      },
+      chooseImage: async () => {
+        const options = {
+          properties: ["openFile" as const],
+          filters: [{ name: "Images", extensions: ["png", "jpg", "jpeg", "webp"] }],
+        };
+        const picked =
+          window === null
+            ? await dialog.showOpenDialog(options)
+            : await dialog.showOpenDialog(window, options);
+        const filePath = picked.filePaths[0];
+        if (picked.canceled || !filePath) return null;
+        const buf = await readFile(filePath);
+        if (buf.byteLength > 8 * 1024 * 1024) return null;
+        const ext = filePath.split(".").pop()?.toLowerCase() ?? "png";
+        const mime = ext === "jpg" ? "jpeg" : ext;
+        return `data:image/${mime};base64,${buf.toString("base64")}`;
       },
       saveText: async (defaultName, text) => {
         const options = {

@@ -1,0 +1,601 @@
+import {
+  AssistantAvatar,
+  CapsuleButton,
+  ChatBubble,
+  ComposerWithControls,
+  Divider,
+  EmptyState,
+  NotificationItem,
+  SegmentedControl,
+  SidePanelShell,
+  SideWorkspaceFrame,
+  ToolTile,
+  type WorkspaceTabItem,
+} from "@diwan/ui";
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+import { api, useRunEvents } from "../api.js";
+import { displayText } from "../agent-text.js";
+import { useT } from "../i18n.js";
+import { agentOf, isLive } from "../present.js";
+import { navigate } from "../route.js";
+import { TerminalView } from "../terminal-view.js";
+import { useUiPrefs } from "../ui-prefs.js";
+import { formatCost } from "../usage-present.js";
+import { type SideWorkspaceTabData, useShell } from "./shell-context.js";
+
+interface AssistantMessage {
+  readonly id: string;
+  readonly sender: "user" | "assistant";
+  readonly text: string;
+  readonly actions?: readonly { label: string; onClick: () => void }[];
+}
+
+/** Side panel docking S06 (Inbox / Notifications) and S16 (Diwan Assistant). */
+export function DockedSidePanel(): React.JSX.Element | null {
+  const { t } = useT();
+  const {
+    sidePanel,
+    setSidePanel,
+    sidePanelExpanded,
+    setSidePanelExpanded,
+    runs,
+    recentRuns,
+    runners,
+    accounts,
+    workspaces,
+    needsYouRuns,
+    refresh,
+  } = useShell();
+
+  const [inboxFilter, setInboxFilter] = useState<"all" | "needs-you" | "updates">("all");
+  const [readIds, setReadIds] = useState<Set<string>>(() => new Set());
+  const [query, setQuery] = useState("");
+  const [messages, setMessages] = useState<AssistantMessage[]>([]);
+
+  const notifications = useMemo(() => {
+    const combined = [
+      ...(runs ?? []),
+      ...recentRuns.filter((r) => !(runs ?? []).some((a) => a.id === r.id)),
+    ];
+    return combined
+      .filter(
+        (r) =>
+          r.state === "waiting" ||
+          r.state === "failed" ||
+          r.state === "rate_limited" ||
+          r.state === "succeeded" ||
+          r.state === "handed_off",
+      )
+      .map((run) => {
+        const agent = agentOf(run.adapter);
+        const isNeeds =
+          run.state === "waiting" || run.state === "failed" || run.state === "rate_limited";
+        let severity: "critical" | "needs-you" | "update" | "info" = "update";
+        if (run.state === "failed") severity = "critical";
+        else if (isNeeds) severity = "needs-you";
+        const ts = run.startedAt
+          ? new Date(run.startedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          : "—";
+        return {
+          id: run.id,
+          run,
+          severity,
+          isNeeds,
+          title: run.title || displayText(run.branch),
+          body: `${agent.name} · ${run.folder ?? "—"}`,
+          timestamp: ts,
+          read: !isNeeds || readIds.has(run.id),
+        };
+      });
+  }, [runs, recentRuns, readIds]);
+
+  const filteredNotifications = useMemo(() => {
+    if (inboxFilter === "needs-you") return notifications.filter((n) => n.isNeeds);
+    if (inboxFilter === "updates") return notifications.filter((n) => !n.isNeeds);
+    return notifications;
+  }, [notifications, inboxFilter]);
+
+  const answerLocally = useCallback(
+    async (promptText: string) => {
+      const trimmed = promptText.trim();
+      if (trimmed === "") return;
+      const userMsg: AssistantMessage = {
+        id: `u-${String(Date.now())}`,
+        sender: "user",
+        text: trimmed,
+      };
+      const lower = trimmed.toLowerCase();
+      let replyText = "";
+      const actions: { label: string; onClick: () => void }[] = [];
+
+      if (
+        lower.includes("spend") ||
+        lower.includes("usage") ||
+        lower.includes("cost") ||
+        trimmed.includes("تكلف")
+      ) {
+        try {
+          const usage = await api.getUsage();
+          const totalUsd = (usage.totals.exactCostUsd + usage.totals.estimatedCostUsd).toFixed(2);
+          replyText = t("assistant.local.usageReply", {
+            cost: `$${totalUsd}`,
+            accounts: usage.accounts.length,
+          });
+          actions.push({
+            label: t("nav.usage"),
+            onClick: () => {
+              navigate({ page: "usage" });
+            },
+          });
+        } catch {
+          replyText = t("assistant.local.unavailable");
+        }
+      } else if (
+        lower.includes("machine") ||
+        lower.includes("runner") ||
+        trimmed.includes("جهاز")
+      ) {
+        const online = runners.filter((r) => r.state === "online");
+        replyText = t("assistant.local.machinesReply", {
+          online: online.length,
+          total: runners.length,
+          names: online.map((r) => r.name).join(", ") || "—",
+        });
+        actions.push({
+          label: t("nav.agents"),
+          onClick: () => {
+            navigate({ page: "agents" });
+          },
+        });
+      } else if (
+        lower.includes("need") ||
+        lower.includes("block") ||
+        lower.includes("today") ||
+        trimmed.includes("اليوم")
+      ) {
+        const active = runs ?? [];
+        const live = active.filter(isLive);
+        replyText = t("assistant.local.summaryReply", {
+          needsYou: needsYouRuns.length,
+          running: live.length,
+          workspaces: workspaces.length,
+          accounts: accounts.length,
+        });
+        const firstNeed = needsYouRuns[0];
+        if (firstNeed !== undefined) {
+          actions.push({
+            label: firstNeed.title,
+            onClick: () => {
+              navigate({ page: "run", runId: firstNeed.id });
+            },
+          });
+        }
+      } else {
+        replyText = t("assistant.local.noInference", {
+          running: (runs ?? []).filter(isLive).length,
+          online: runners.filter((r) => r.state === "online").length,
+        });
+      }
+
+      setMessages((prev) => [
+        ...prev,
+        userMsg,
+        {
+          id: `a-${String(Date.now() + 1)}`,
+          sender: "assistant",
+          text: replyText,
+          ...(actions.length > 0 ? { actions } : {}),
+        },
+      ]);
+      setQuery("");
+    },
+    [runs, runners, accounts, workspaces, needsYouRuns, t],
+  );
+
+  if (sidePanel === null) return null;
+
+  return (
+    <SidePanelShell
+      activeTab={sidePanel}
+      onSelectTab={(tab) => {
+        setSidePanel(tab);
+      }}
+      inboxLabel={t("inbox.title")}
+      inboxCount={needsYouRuns.length}
+      assistantLabel={t("assistant.title")}
+      expanded={sidePanelExpanded}
+      onExpand={() => {
+        setSidePanelExpanded(!sidePanelExpanded);
+      }}
+      expandLabel={t(sidePanelExpanded ? "sideWorkspace.collapse" : "sideWorkspace.expand")}
+      onClose={() => {
+        setSidePanel(null);
+      }}
+      closeLabel={t("common.close")}
+      keyboardHints={[
+        { keys: ["⌘", "J"], label: t("shortcuts.askAssistant") },
+        { keys: ["Esc"], label: t("common.close") },
+      ]}
+      header={
+        sidePanel === "inbox" ? (
+          <div className="dw-side-panel-head-controls">
+            <SegmentedControl
+              name="inbox-filter"
+              value={inboxFilter}
+              onChange={(val) => {
+                setInboxFilter(val);
+              }}
+              options={[
+                { value: "all", label: t("inbox.filter.all") },
+                { value: "needs-you", label: t("inbox.filter.needsYou") },
+                { value: "updates", label: t("inbox.filter.updates") },
+              ]}
+            />
+            {readIds.size < notifications.length && (
+              <CapsuleButton
+                variant="Plain"
+                size="MD"
+                onClick={() => {
+                  setReadIds(new Set(notifications.map((n) => n.id)));
+                }}
+              >
+                {t("inbox.markAllRead")}
+              </CapsuleButton>
+            )}
+          </div>
+        ) : (
+          <div className="dw-assistant-head">
+            <AssistantAvatar size="SM" />
+            <div className="dw-assistant-head__meta">
+              <p className="dw-type-body-s-strong">{t("assistant.name")}</p>
+              <p className="dw-type-caption dw-text-tertiary">{t("assistant.localMode")}</p>
+            </div>
+          </div>
+        )
+      }
+      footer={
+        sidePanel === "assistant" ? (
+          <ComposerWithControls
+            value={query}
+            onChange={setQuery}
+            onSubmit={() => void answerLocally(query)}
+            label={t("assistant.title")}
+            placeholder={t("assistant.placeholder")}
+            sendLabel={t("assistant.send")}
+            controls={
+              <CapsuleButton
+                variant="Plain"
+                size="MD"
+                icon="Retry"
+                onClick={() => {
+                  setMessages([]);
+                }}
+                disabled={messages.length === 0}
+              >
+                {t("assistant.clear")}
+              </CapsuleButton>
+            }
+          />
+        ) : undefined
+      }
+    >
+      {sidePanel === "inbox" ? (
+        <div className="dw-inbox-list">
+          {filteredNotifications.length === 0 ? (
+            <EmptyState icon="Inbox" title={t("inbox.empty.title")} body={t("inbox.empty.body")} />
+          ) : (
+            filteredNotifications.map((item) => (
+              <NotificationItem
+                key={item.id}
+                severity={item.severity}
+                read={item.read}
+                title={item.title}
+                body={item.body}
+                timestamp={item.timestamp}
+                actionLabel={
+                  item.run.state === "paused" ? t("run.action.resume") : t("common.open")
+                }
+                onAction={() => {
+                  if (item.run.state === "paused") {
+                    void api.resumeRun(item.run.id).then(refresh);
+                  } else {
+                    setReadIds((s) => new Set(s).add(item.id));
+                    navigate({ page: "run", runId: item.run.id });
+                  }
+                }}
+                onSelect={() => {
+                  setReadIds((s) => new Set(s).add(item.id));
+                  navigate({ page: "run", runId: item.run.id });
+                }}
+              />
+            ))
+          )}
+        </div>
+      ) : (
+        <div className="dw-assistant-thread">
+          {messages.length === 0 ? (
+            <div className="dw-assistant-empty">
+              <p className="dw-type-body-m dw-text-secondary">{t("assistant.greeting")}</p>
+              <div className="dw-assistant-suggestions">
+                {[
+                  t("assistant.suggestion.needs"),
+                  t("assistant.suggestion.spend"),
+                  t("assistant.suggestion.machines"),
+                ].map((suggestion) => (
+                  <button
+                    key={suggestion}
+                    type="button"
+                    className="dw-suggestion-chip"
+                    onClick={() => void answerLocally(suggestion)}
+                  >
+                    {suggestion}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="dw-assistant-messages">
+              {messages.map((msg) => (
+                <div key={msg.id} className="dw-assistant-msg">
+                  <ChatBubble
+                    sender={msg.sender === "user" ? "owner" : "assistant"}
+                    senderLabel={msg.sender === "user" ? t("assistant.you") : t("assistant.name")}
+                  >
+                    <p className="dw-type-body-s">{msg.text}</p>
+                  </ChatBubble>
+                  {msg.actions && msg.actions.length > 0 && (
+                    <div className="dw-assistant-msg__actions">
+                      {msg.actions.map((act) => (
+                        <CapsuleButton
+                          key={act.label}
+                          variant="Glass"
+                          size="MD"
+                          onClick={act.onClick}
+                        >
+                          {act.label}
+                        </CapsuleButton>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </SidePanelShell>
+  );
+}
+
+/** Terminal live viewer scoped inside a side workspace tab. */
+function SideWorkspaceTerminal({ runId }: Readonly<{ runId: string }>): React.JSX.Element {
+  const { t } = useT();
+  const { prefs } = useUiPrefs();
+  const { runs } = useShell();
+  const events = useRunEvents(runId);
+  const run = runs?.find((r) => r.id === runId);
+
+  return (
+    <div className="dw-side-ws-terminal">
+      <TerminalView
+        events={events}
+        live={run ? isLive(run) : false}
+        status={
+          run ? `${run.adapter} · ${displayText(run.branch)}` : t("run.terminal.liveFallback")
+        }
+        fontSize={prefs.terminalFontSize}
+      />
+    </div>
+  );
+}
+
+/** Dockable Side Workspace frame (S25): New tab picker, live Run Terminal, Changes overview. */
+export function DockedSideWorkspace(): React.JSX.Element | null {
+  const { t } = useT();
+  const { sideWorkspaceOpen, sideWorkspaceDock, setSideWorkspaceDock, runs, workspaces } =
+    useShell();
+
+  const [tabs, setTabs] = useState<SideWorkspaceTabData[]>([
+    { id: "new-1", kind: "new", label: "New tab" },
+  ]);
+  const [activeId, setActiveId] = useState("new-1");
+
+  // Keep activeId valid if tabs change
+  useEffect(() => {
+    if (!tabs.some((tab) => tab.id === activeId) && tabs[0]) {
+      setActiveId(tabs[0].id);
+    }
+  }, [tabs, activeId]);
+
+  const addTab = (kind: SideWorkspaceTabData["kind"], label: string, runId?: string) => {
+    const id = `${kind}-${String(Date.now())}`;
+    const entry: SideWorkspaceTabData = {
+      id,
+      kind,
+      label,
+      ...(runId !== undefined ? { runId } : {}),
+    };
+    setTabs((prev) => [...prev, entry]);
+    setActiveId(id);
+  };
+
+  const replaceActiveWith = (kind: SideWorkspaceTabData["kind"], label: string, runId?: string) => {
+    setTabs((prev) =>
+      prev.map((tab) =>
+        tab.id === activeId
+          ? { id: tab.id, kind, label, ...(runId !== undefined ? { runId } : {}) }
+          : tab,
+      ),
+    );
+  };
+
+  if (!sideWorkspaceOpen) return null;
+
+  const uiTabs: WorkspaceTabItem[] = tabs.map((tab) => {
+    let icon: WorkspaceTabItem["icon"] = "Plus";
+    if (tab.kind === "terminal") icon = "Terminal";
+    else if (tab.kind === "files") icon = "File Code";
+    else if (tab.kind === "browser") icon = "Globe";
+    return {
+      id: tab.id,
+      icon,
+      label: tab.kind === "new" ? t("sideWorkspace.newTab") : tab.label,
+    };
+  });
+
+  const activeTab = tabs.find((tab) => tab.id === activeId) ?? tabs[0];
+  const activeRuns = runs ?? [];
+  const firstRun = activeRuns[0];
+
+  return (
+    <SideWorkspaceFrame
+      tabs={uiTabs}
+      activeTabId={activeId}
+      onSelectTab={setActiveId}
+      onCloseTab={(id) => {
+        setTabs((prev) => (prev.length > 1 ? prev.filter((item) => item.id !== id) : prev));
+      }}
+      onNewTab={() => {
+        addTab("new", t("sideWorkspace.newTab"));
+      }}
+      newTabLabel={t("sideWorkspace.newTab")}
+      dock={sideWorkspaceDock}
+      onToggleDock={() => {
+        setSideWorkspaceDock(sideWorkspaceDock === "bottom" ? "side" : "bottom");
+      }}
+      dockLabel={t(
+        sideWorkspaceDock === "bottom" ? "sideWorkspace.dockSide" : "sideWorkspace.dockBottom",
+      )}
+      onToggleExpand={() => {
+        setSideWorkspaceDock(sideWorkspaceDock === "full" ? "side" : "full");
+      }}
+      expandLabel={t(
+        sideWorkspaceDock === "full" ? "sideWorkspace.collapse" : "sideWorkspace.expand",
+      )}
+    >
+      {activeTab?.kind === "new" && (
+        <div className="dw-side-ws-home">
+          <div className="dw-side-ws-home__tiles">
+            <ToolTile
+              icon="Terminal"
+              label={t("sideWorkspace.tool.terminal")}
+              description={t("sideWorkspace.tool.terminalDesc")}
+              onClick={() => {
+                if (firstRun) {
+                  replaceActiveWith(
+                    "terminal",
+                    firstRun.title || displayText(firstRun.branch),
+                    firstRun.id,
+                  );
+                } else {
+                  replaceActiveWith("terminal", t("sideWorkspace.tool.terminal"));
+                }
+              }}
+            />
+            <ToolTile
+              icon="File Code"
+              label={t("sideWorkspace.tool.changes")}
+              description={t("sideWorkspace.tool.changesDesc")}
+              onClick={() => {
+                replaceActiveWith("files", t("sideWorkspace.tool.changes"));
+              }}
+            />
+            <ToolTile
+              icon="Globe"
+              label={t("sideWorkspace.tool.preview")}
+              description={t("sideWorkspace.tool.previewDesc")}
+              onClick={() => {
+                replaceActiveWith("browser", t("sideWorkspace.tool.preview"));
+              }}
+            />
+          </div>
+          {workspaces.length > 0 && (
+            <div className="dw-side-ws-home__meta">
+              <Divider />
+              <p className="dw-type-caption dw-text-tertiary">
+                {t("sideWorkspace.workspacesCount", { count: workspaces.length })}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab?.kind === "terminal" && (
+        <div className="dw-side-ws-panel">
+          {activeTab.runId !== undefined ? (
+            <SideWorkspaceTerminal runId={activeTab.runId} />
+          ) : activeRuns.length > 0 ? (
+            <div className="dw-side-ws-picker">
+              <p className="dw-type-body-s-strong">{t("sideWorkspace.pickRunTerminal")}</p>
+              {activeRuns.map((run) => (
+                <CapsuleButton
+                  key={run.id}
+                  variant="Glass"
+                  size="MD"
+                  onClick={() => {
+                    replaceActiveWith("terminal", run.title || displayText(run.branch), run.id);
+                  }}
+                >
+                  {run.title || displayText(run.branch)}
+                </CapsuleButton>
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              icon="Terminal"
+              title={t("sideWorkspace.noActiveRunTerminal.title")}
+              body={t("sideWorkspace.noActiveRunTerminal.body")}
+            />
+          )}
+        </div>
+      )}
+
+      {activeTab?.kind === "files" && (
+        <div className="dw-side-ws-panel">
+          {activeRuns.length === 0 ? (
+            <EmptyState
+              icon="File Code"
+              title={t("sideWorkspace.noChanges.title")}
+              body={t("sideWorkspace.noChanges.body")}
+            />
+          ) : (
+            <div className="dw-side-ws-runs">
+              {activeRuns.map((run) => {
+                const cost = formatCost(run.usage);
+                return (
+                  <button
+                    key={run.id}
+                    type="button"
+                    className="dw-side-ws-run-row"
+                    onClick={() => {
+                      navigate({ page: "run", runId: run.id });
+                    }}
+                  >
+                    <div className="dw-side-ws-run-row__info">
+                      <span className="dw-type-body-s-strong">{run.title}</span>
+                      <span className="dw-type-mono-s dw-ltr dw-text-tertiary">
+                        {displayText(run.branch)} · {run.folder}
+                      </span>
+                    </div>
+                    {cost && <span className="dw-type-mono-s dw-ltr">{cost}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab?.kind === "browser" && (
+        <div className="dw-side-ws-panel">
+          <EmptyState
+            icon="Globe"
+            title={t("sideWorkspace.previewUnavailable.title")}
+            body={t("sideWorkspace.previewUnavailable.body")}
+          />
+        </div>
+      )}
+    </SideWorkspaceFrame>
+  );
+}

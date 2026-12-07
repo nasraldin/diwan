@@ -43,18 +43,18 @@ import Testing
   }
 
   @Test func semanticColoursFollowTheAppearance() {
-    // bg/canvas: ink/50 #F6F7F9 · ink/950 #0D0F12
-    #expect(rgba(Color.dw.bgCanvas, dark: false) == [0xF6, 0xF7, 0xF9, 255])
-    #expect(rgba(Color.dw.bgCanvas, dark: true) == [0x0D, 0x0F, 0x12, 255])
-    // status/running: lapis/500 #4461D6 · lapis/300 #8FA2EA (docs/12 §7)
-    #expect(rgba(Color.dw.statusRunning, dark: false) == [0x44, 0x61, 0xD6, 255])
-    #expect(rgba(Color.dw.statusRunning, dark: true) == [0x8F, 0xA2, 0xEA, 255])
+    // bg/canvas: ink/50 #FBF9F6 · ink/950 #131218
+    #expect(rgba(Color.dw.bgCanvas, dark: false) == [0xFB, 0xF9, 0xF6, 255])
+    #expect(rgba(Color.dw.bgCanvas, dark: true) == [0x13, 0x12, 0x18, 255])
+    // status/running: #00818A · #00CAD8
+    #expect(rgba(Color.dw.statusRunning, dark: false) == [0x00, 0x81, 0x8A, 255])
+    #expect(rgba(Color.dw.statusRunning, dark: true) == [0x00, 0xCA, 0xD8, 255])
   }
 
   @Test func translucentMaterialsKeepTheirAlpha() {
-    // material/glass: #FFFFFF94 · #1C1F2694
+    // material/glass: #FFFFFF94 · #1C1A2394
     #expect(rgba(Color.dw.materialGlass, dark: false) == [0xFF, 0xFF, 0xFF, 0x94])
-    #expect(rgba(Color.dw.materialGlass, dark: true) == [0x1C, 0x1F, 0x26, 0x94])
+    #expect(rgba(Color.dw.materialGlass, dark: true) == [0x1C, 0x1A, 0x23, 0x94])
   }
 
   @Test func dimensionsArePoints() {
@@ -66,7 +66,7 @@ import Testing
   }
 
   @Test func languagesCarryTheirFontAndMetrics() {
-    #expect(DesignLanguage.english.fontSans == "Geist")
+    #expect(DesignLanguage.english.fontSans == "Readex Pro")
     #expect(DesignLanguage.arabic.fontSans == "Readex Pro")
     #expect(DesignLanguage.english.displayLineHeight == 40)
     #expect(DesignLanguage.arabic.displayLineHeight == 52)

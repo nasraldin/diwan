@@ -22,7 +22,7 @@
   align-self: flex-start;
   color: var(--ds-text-primary);
   font:
-    600 32px / 40px "Geist Mono",
+    600 32px / 40px var(--ds-font-mono),
     ui-monospace,
     monospace;
   white-space: nowrap;

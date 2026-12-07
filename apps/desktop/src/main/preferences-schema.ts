@@ -37,11 +37,56 @@ export const FirstRunProgress = z.object({
 });
 export type FirstRunProgress = z.infer<typeof FirstRunProgress>;
 
+/** Per-device desktop appearance & workspace UI preferences (stored locally on this machine). */
+export const ThemePreference = z.enum(["system", "light", "dark"]);
+export type ThemePreference = z.infer<typeof ThemePreference>;
+
+export const AccentPreference = z.enum(["iris", "teal", "leaf", "sunflower", "rose", "plum"]);
+export type AccentPreference = z.infer<typeof AccentPreference>;
+
+export const ColorVisionPreference = z.enum(["none", "red-green", "blue-yellow"]);
+export type ColorVisionPreference = z.infer<typeof ColorVisionPreference>;
+
+export const BackdropPreference = z.enum(["glow", "wallpaper", "image", "plain"]);
+export type BackdropPreference = z.infer<typeof BackdropPreference>;
+
+export const ToolbarLabelsPreference = z.enum(["icon-and-text", "icon-only"]);
+export type ToolbarLabelsPreference = z.infer<typeof ToolbarLabelsPreference>;
+
+export const UiPreferences = z.object({
+  theme: ThemePreference.default("system"),
+  accent: AccentPreference.default("iris"),
+  colorVision: ColorVisionPreference.default("none"),
+  highContrast: z.boolean().default(false),
+  backdrop: BackdropPreference.default("glow"),
+  backdropImage: z.string().nullable().default(null),
+  toolbarLabels: ToolbarLabelsPreference.default("icon-and-text"),
+  terminalFontSize: z.number().int().min(10).max(24).default(13),
+});
+export type UiPreferences = z.infer<typeof UiPreferences>;
+
+/** Partial update payload accepted under `exactOptionalPropertyTypes`. */
+export type UiPreferencesPatch = {
+  [K in keyof UiPreferences]?: UiPreferences[K] | undefined;
+};
+
+export const DEFAULT_UI_PREFERENCES: UiPreferences = {
+  theme: "system",
+  accent: "iris",
+  colorVision: "none",
+  highContrast: false,
+  backdrop: "glow",
+  backdropImage: null,
+  toolbarLabels: "icon-and-text",
+  terminalFontSize: 13,
+};
+
 export const Preferences = z.object({
   version: z.literal(1),
   locale: Locale,
   connection: Connection.nullable().default(null),
   layout: FlowLayout.default("conversation"),
   firstRun: FirstRunProgress.nullable().default(null),
+  ui: UiPreferences.optional(),
 });
 export type Preferences = z.infer<typeof Preferences>;

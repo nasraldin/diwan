@@ -1,0 +1,192 @@
+.dw-cmd-palette {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-inline-size: min(600px, calc(100vw - 32px));
+  margin-block-start: 88px;
+  color: var(--ds-text-primary);
+}
+
+.dw-cmd-palette::backdrop {
+  background: var(--ds-overlay-scrim);
+  backdrop-filter: blur(4px);
+}
+
+.dw-cmd-palette__surface {
+  display: flex;
+  flex-direction: column;
+  inline-size: min(600px, calc(100vw - 32px));
+  max-block-size: min(560px, calc(100vh - 140px));
+  border-radius: 18px;
+  background: var(--ds-ui-glass-thick-82);
+  backdrop-filter: var(--ds-ui-glass-pane-blur);
+  border: 1px solid var(--ds-ui-glass-edge-95);
+  box-shadow: var(--ds-ui-glass-pane-shadow);
+  overflow: hidden;
+}
+
+.dw-cmd-palette__search {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-10);
+  padding: var(--ds-space-12) var(--ds-space-16);
+  color: var(--ds-icon-default);
+}
+
+.dw-cmd-palette__search input {
+  flex: 1;
+  min-inline-size: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ds-text-primary);
+  font-family: var(--ds-font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  outline: none;
+}
+
+.dw-cmd-palette__search input::placeholder {
+  color: var(--ds-text-tertiary);
+}
+
+.dw-cmd-palette__list {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  padding: var(--ds-space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-8);
+}
+
+.dw-cmd-palette__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+}
+
+.dw-cmd-palette__group-label {
+  margin: var(--ds-space-4) 0 var(--ds-space-2);
+  padding-inline: var(--ds-space-10);
+  color: var(--ds-text-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: var(--ds-type-overline-line-height);
+  letter-spacing: var(--ds-type-overline-letter-spacing);
+  text-transform: uppercase;
+}
+
+.dw-cmd-palette__row {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-12);
+  padding: var(--ds-space-6) var(--ds-space-10);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ds-text-primary);
+  text-align: start;
+  cursor: pointer;
+}
+
+.dw-cmd-palette__row[data-active="true"] {
+  background: var(--ds-bg-subtle);
+}
+
+.dw-cmd-palette__tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: var(--ds-radius-md);
+  color: var(--ds-text-on-accent);
+  flex-shrink: 0;
+}
+
+.dw-cmd-palette__tile[data-tile="indigo"] {
+  background: var(--ds-tile-indigo);
+}
+.dw-cmd-palette__tile[data-tile="blue"] {
+  background: var(--ds-tile-blue);
+}
+.dw-cmd-palette__tile[data-tile="green"] {
+  background: var(--ds-tile-green);
+}
+.dw-cmd-palette__tile[data-tile="orange"] {
+  background: var(--ds-tile-orange);
+}
+.dw-cmd-palette__tile[data-tile="red"] {
+  background: var(--ds-tile-red);
+}
+.dw-cmd-palette__tile[data-tile="teal"] {
+  background: var(--ds-tile-teal);
+}
+.dw-cmd-palette__tile[data-tile="gray"] {
+  background: var(--ds-tile-gray);
+}
+
+.dw-cmd-palette__text {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dw-cmd-palette__row-title {
+  font-size: 14px;
+  line-height: var(--ds-type-body-m-line-height);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dw-cmd-palette__row-sub {
+  color: var(--ds-text-tertiary);
+  font-size: 12px;
+  line-height: var(--ds-type-caption-line-height);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dw-cmd-palette__enter {
+  color: var(--ds-text-tertiary);
+  font-size: 12px;
+}
+
+.dw-cmd-palette__empty {
+  padding: var(--ds-space-24) var(--ds-space-16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--ds-space-8);
+}
+
+.dw-cmd-palette__empty-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ds-text-primary);
+}
+
+.dw-cmd-palette__empty-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ds-text-secondary);
+}
+
+.dw-cmd-palette__ask {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  padding: var(--ds-space-8) var(--ds-space-12);
+  border: 1px solid var(--ds-border-accent);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-bg-accent-subtle);
+  color: var(--ds-text-accent);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}

@@ -19,6 +19,8 @@ export interface TerminalViewProps {
   status: string;
   /** Show only the last lines (the failed state's log tail). */
   tail?: number;
+  /** Terminal font size (from device UI preferences). */
+  fontSize?: number;
 }
 
 /** *Terminal* with xterm.js inside: read-only, in the app theme, left to right in Arabic too. */
@@ -27,6 +29,7 @@ export function TerminalView({
   live,
   status,
   tail,
+  fontSize = 13,
 }: Readonly<TerminalViewProps>): React.JSX.Element {
   const host = useRef<HTMLDivElement>(null);
   const term = useRef<XTerm | null>(null);
@@ -39,8 +42,8 @@ export function TerminalView({
       cursorBlink: false,
       cursorStyle: "bar",
       cursorInactiveStyle: "none",
-      fontFamily: '"Geist Mono", ui-monospace, monospace',
-      fontSize: 12,
+      fontFamily: '"IBM Plex Mono", ui-monospace, monospace',
+      fontSize,
       lineHeight: 1.5,
       rows: 10,
       theme: terminalTheme(property),
@@ -59,6 +62,9 @@ export function TerminalView({
       term.current = null;
     };
   }, []);
+  useEffect(() => {
+    if (term.current !== null) term.current.options.fontSize = fontSize;
+  }, [fontSize]);
   useEffect(() => {
     const xterm = term.current;
     if (xterm === null) return;

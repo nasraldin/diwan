@@ -1,4 +1,34 @@
 {
+  "glossary.workspace": {
+    "forms": {
+      "ar": ["مساحات العمل"]
+    }
+  },
+  "glossary.project": {
+    "forms": {
+      "ar": ["المشاريع", "مشروع", "مشروعي"]
+    }
+  },
+  "glossary.repo": {
+    "forms": {
+      "ar": ["مستودع", "المستودعات"]
+    }
+  },
+  "glossary.board": {
+    "forms": {
+      "ar": ["لوحة", "لوحات"]
+    }
+  },
+  "glossary.workItem": {
+    "forms": {
+      "ar": ["عناصر عمل", "عناصر العمل"]
+    }
+  },
+  "glossary.task": {
+    "forms": {
+      "ar": ["المهام", "مهام"]
+    }
+  },
   "glossary.device": {
     "forms": {
       "ar": ["الأجهزة المتصلة"]
@@ -14,16 +44,84 @@
       "ar": ["الأجهزة", "أجهزتك"]
     }
   },
+  "glossary.worktree": {
+    "forms": {
+      "ar": ["بيئته المعزولة", "بيئتهم المعزولة"]
+    }
+  },
   "glossary.agent": {
     "forms": {
       "ar": ["الوكلاء"]
+    }
+  },
+  "glossary.provider": {
+    "forms": {
+      "ar": ["مزوّد", "المزوّدين"]
+    }
+  },
+  "glossary.providerAccount": {
+    "forms": {
+      "ar": ["حساب", "حسابات", "الحسابات"]
+    }
+  },
+  "glossary.run": {
+    "forms": {
+      "ar": ["تشغيل", "تشغيلًا", "التشغيلات", "تشغيلات"]
+    }
+  },
+  "glossary.runner": {
+    "forms": {
+      "ar": ["مشغّل", "المشغّلات"]
+    }
+  },
+  "glossary.adapter": {
+    "forms": {
+      "ar": ["محوّل"]
+    }
+  },
+  "glossary.usage": {
+    "forms": {
+      "ar": ["استهلاك"]
+    }
+  },
+  "glossary.assistant": {
+    "forms": {
+      "ar": ["مساعد"]
+    }
+  },
+  "glossary.policy": {
+    "forms": {
+      "ar": ["السياسات", "سياسات", "سياسة"]
+    }
+  },
+  "glossary.action": {
+    "forms": {
+      "ar": ["الإجراءات", "إجراءات"]
+    }
+  },
+  "glossary.approval": {
+    "forms": {
+      "ar": ["الموافقات", "موافقة"]
     }
   },
   "glossary.pauseAll": {
     "where": ["S01 · Home", "S14 · Workspace overview", "S10 · Command palette"],
     "note": "Stops every agent at once. A safety control: keep it short and unmistakable.",
     "protected": true,
-    "group": "pauseAll"
+    "group": "pauseAll",
+    "forms": {
+      "ar": ["إيقاف كل التشغيلات"]
+    }
+  },
+  "glossary.step": {
+    "forms": {
+      "ar": ["الخطوات", "خطوات"]
+    }
+  },
+  "glossary.panel": {
+    "forms": {
+      "ar": ["الألواح", "ألواح"]
+    }
   },
   "mode.off": {
     "where": ["S09 · Settings › Policies"],
@@ -396,7 +494,9 @@
   },
   "home.usageToday.stale": {
     "where": ["S01 · Home"],
-    "args": { "time": "14:02" }
+    "args": {
+      "time": "14:02"
+    }
   },
   "home.usageToday.empty": {
     "where": ["S01 · Home"]
@@ -640,7 +740,9 @@
   },
   "usage.error.retrying": {
     "where": ["S08 · Usage"],
-    "args": { "seconds": 30 }
+    "args": {
+      "seconds": 30
+    }
   },
   "usage.error.stale": {
     "where": ["S08 · Usage"],
@@ -1779,5 +1881,65 @@
     "where": ["S12 · First run (session ended)"],
     "unrelatedTerms": ["glossary.provisioning"],
     "note": "Accessible name of the Sign in dialog that covers first run when the session ends (idle lock, expiry)."
+  },
+  "assistant.local.machinesReply": {
+    "args": {
+      "online": 1,
+      "total": 2,
+      "names": "Mac Studio"
+    }
+  },
+  "assistant.local.noInference": {
+    "args": {
+      "running": 2,
+      "online": 1
+    }
+  },
+  "assistant.local.summaryReply": {
+    "args": {
+      "needsYou": 1,
+      "running": 2,
+      "workspaces": 2,
+      "accounts": 2
+    }
+  },
+  "assistant.local.usageReply": {
+    "args": {
+      "cost": "$12.40",
+      "accounts": 2
+    }
+  },
+  "machines.rowSummary": {
+    "args": {
+      "online": 2,
+      "active": 1
+    }
+  },
+  "overview.digestSummary": {
+    "args": {
+      "count": 4,
+      "cost": "$12.40"
+    }
+  },
+  "prefs.security.passkeysCount": {
+    "args": {
+      "count": 2
+    }
+  },
+  "sideWorkspace.workspacesCount": {
+    "args": {
+      "count": 2
+    }
+  },
+  "usage.runs.activeAccounts": {
+    "args": {
+      "count": 2
+    }
+  },
+  "wizard.stepOf": {
+    "args": {
+      "current": 1,
+      "total": 5
+    }
   }
 }

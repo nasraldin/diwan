@@ -15,10 +15,12 @@ export const PREFERENCES_CHANNELS = {
   setLocale: "app:preferences:set-locale",
   setLayout: "app:preferences:set-layout",
   setFirstRunProgress: "app:preferences:set-first-run-progress",
+  setUiPreferences: "app:preferences:set-ui",
 } as const;
 
 export const WINDOW_CHANNELS = {
   setSidebarMode: "app:window:set-sidebar-mode",
+  windowAction: "app:window:action",
 } as const;
 
 export const CONNECTION_CHANNELS = {
@@ -46,6 +48,7 @@ export const SESSION_CHANNELS = {
   connected: "app:api:connected",
   enableRunner: "app:runner:enable",
   chooseFolder: "app:dialog:choose-folder",
+  chooseImage: "app:dialog:choose-image",
   createOwner: "app:session:create-owner",
   signInWithRecoveryCode: "app:session:sign-in-recovery-code",
   passkeySignInOptions: "app:session:passkey-sign-in-options",

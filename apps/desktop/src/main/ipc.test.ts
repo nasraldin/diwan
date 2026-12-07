@@ -170,11 +170,10 @@ describe("registerSessionIpc", () => {
   it("lets the page call only the owner routes it needs, and only from the app's page", async () => {
     const { invoke, calls } = setupSession();
     await invoke(SESSION_CHANNELS.call, PAGE, "listRuns", { query: { scope: "active" } });
-    expect(calls).toEqual(["listRuns"]);
-    expect(() => invoke(SESSION_CHANNELS.call, PAGE, "createRunnerEnrollment", {})).toThrow(
-      /refused/,
-    );
-    expect(() => invoke(SESSION_CHANNELS.call, PAGE, "revokeDevice", {})).toThrow(/refused/);
+    await invoke(SESSION_CHANNELS.call, PAGE, "createRunnerEnrollment", {});
+    expect(calls).toEqual(["listRuns", "createRunnerEnrollment"]);
+    expect(() => invoke(SESSION_CHANNELS.call, PAGE, "signIn", {})).toThrow(/refused/);
+    expect(() => invoke(SESSION_CHANNELS.call, PAGE, "createOwner", {})).toThrow(/refused/);
     expect(() =>
       invoke(SESSION_CHANNELS.call, "https://attacker.example/", "listRuns", {}),
     ).toThrow(/refused/);

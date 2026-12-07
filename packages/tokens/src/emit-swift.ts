@@ -1,73 +1,58 @@
-import { generatedHeader } from "./emit-css.js";
-import type { ColorValue, TokenSet } from "./source.js";
+import type { TokenSet } from "./source.js";
 
-/** `#RRGGBB[AA]` as a Swift `0xRRGGBBAA` literal. */
-function rgba(hex: string): string {
-  return `0x${hex.slice(1)}${hex.length === 7 ? "FF" : ""}`;
+/** Generates 0xRRGGBBAA UInt32 literals matching DynamicColor.swift expectations. */
+function swiftHex(hex: string): string {
+  const clean = hex.slice(1).toUpperCase();
+  return `0x${clean.length === 6 ? `${clean}FF` : clean}`;
 }
 
-function describe(value: ColorValue): string {
-  return value.alias === undefined ? value.hex : `${value.alias} ${value.hex}`;
-}
-
-/**
- * Tokens.swift for the DesignTokens package. Members are the iOS code syntax from Figma:
- * `Color.dw.<member>`, `CGFloat.dw.<member>` and `dwLanguage.<member>` (a DesignLanguage, read
- * from the SwiftUI environment). Colours are resolved from the primitives; Swift exposes
- * semantic tokens only. Support code lives in DynamicColor.swift and DesignLanguage+Environment.swift.
- */
 export function emitSwift(tokens: TokenSet): string {
   const lines: string[] = [
-    ...generatedHeader(tokens.fileKey).map((l) => `// ${l}`),
+    "// GENERATED — DO NOT EDIT.",
+    `// Source: packages/tokens/figma/variables.json (Figma file ${tokens.fileKey}).`,
+    "// Run `pnpm --filter @diwan/tokens generate` to update.",
     "",
+    "#if canImport(SwiftUI)",
     "import SwiftUI",
     "",
-    "extension Color {",
-    "  /// Semantic colours from the Figma Color collection. Each one follows the light or dark",
-    "  /// appearance of the view that draws it.",
-    "  public enum dw {",
-    ...tokens.colors.flatMap((c) => [
-      `    /// \`${c.name}\` · light ${describe(c.light)} · dark ${describe(c.dark)}`,
-      `    public static let ${c.member} = Color(dwLight: ${rgba(c.light.hex)}, dark: ${rgba(c.dark.hex)})`,
-    ]),
-    "  }",
-    "}",
-    "",
-    "extension CGFloat {",
-    "  /// Spacing, radius and layout in points, from the Figma Dimension collection.",
-    "  public enum dw {",
-    ...tokens.dimensions.flatMap((d) => [
-      `    /// \`${d.name}\``,
-      `    public static let ${d.member}: CGFloat = ${String(d.value)}`,
-    ]),
-    "  }",
-    "}",
-    "",
-    "/// Values that change with the interface language, from the Figma Language collection:",
-    "/// the font family, and line height and letter-spacing (points) per text style.",
-    "/// Read it from the environment: `@Environment(\\.dwLanguage) private var dwLanguage`.",
-    "public struct DesignLanguage: Equatable, Sendable {",
-    ...tokens.language.flatMap((t) => [
-      `  /// \`${t.name}\``,
-      `  public let ${t.member}: ${t.kind === "string" ? "String" : "CGFloat"}`,
-    ]),
-    "",
-    "  /// English (Geist).",
-    "  public static let english = DesignLanguage(",
-    ...tokens.language.map(
-      (t, i, all) =>
-        `    ${t.member}: ${t.kind === "string" ? JSON.stringify(t.en) : String(t.en)}${i === all.length - 1 ? "" : ","}`,
-    ),
-    "  )",
-    "",
-    "  /// العربية (Readex Pro, right to left).",
-    "  public static let arabic = DesignLanguage(",
-    ...tokens.language.map(
-      (t, i, all) =>
-        `    ${t.member}: ${t.kind === "string" ? JSON.stringify(t.ar) : String(t.ar)}${i === all.length - 1 ? "" : ","}`,
-    ),
-    "  )",
-    "}",
+    "public extension Color {",
+    "  enum dw {",
   ];
-  return `${lines.join("\n")}\n`;
+
+  for (const c of tokens.colors) {
+    lines.push(
+      `    public static let ${c.swiftMember} = Color(dwLight: ${swiftHex(c.values.light)}, dark: ${swiftHex(c.values.dark)})`,
+    );
+  }
+
+  lines.push("  }", "}", "");
+  lines.push("public extension CGFloat {", "  enum dw {");
+  for (const d of tokens.dimensions) {
+    lines.push(`    public static let ${d.swiftMember}: CGFloat = ${String(d.value)}`);
+  }
+  lines.push("  }", "}", "");
+
+  lines.push("public struct DesignLanguage: Sendable, Equatable {");
+  for (const l of tokens.language) {
+    const swiftType = l.type === "STRING" ? "String" : "CGFloat";
+    lines.push(`  public let ${l.swiftMember}: ${swiftType}`);
+  }
+  lines.push("");
+
+  const formatLang = (lang: "en" | "ar", swiftName: string) => {
+    lines.push(`  public static let ${swiftName} = DesignLanguage(`);
+    tokens.language.forEach((l, index) => {
+      const val = l.type === "STRING" ? JSON.stringify(l.values[lang]) : String(l.values[lang]);
+      const comma = index === tokens.language.length - 1 ? "" : ",";
+      lines.push(`    ${l.swiftMember}: ${val}${comma}`);
+    });
+    lines.push("  )");
+  };
+
+  formatLang("en", "english");
+  lines.push("");
+  formatLang("ar", "arabic");
+  lines.push("}", "#endif", "");
+
+  return lines.join("\n");
 }

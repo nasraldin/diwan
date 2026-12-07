@@ -1,0 +1,154 @@
+.dw-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--ds-bg-canvas);
+  z-index: 0;
+}
+
+.dw-backdrop__art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+:dir(rtl) .dw-backdrop__art {
+  transform: scaleX(-1);
+}
+
+.dw-backdrop__petal {
+  position: absolute;
+  border-radius: var(--ds-radius-full);
+  filter: var(--ds-ui-blur-ambient);
+}
+
+.dw-backdrop__petal--iris {
+  inline-size: 56%;
+  block-size: 62%;
+  inset-inline-start: -8%;
+  inset-block-start: -14%;
+  background: radial-gradient(circle, var(--ds-glow-iris) 0%, transparent 72%);
+}
+
+.dw-backdrop__petal--teal {
+  inline-size: 52%;
+  block-size: 56%;
+  inset-inline-end: -6%;
+  inset-block-start: 10%;
+  background: radial-gradient(circle, var(--ds-glow-teal) 0%, transparent 72%);
+}
+
+.dw-backdrop__petal--rose {
+  inline-size: 48%;
+  block-size: 50%;
+  inset-inline-start: 28%;
+  inset-block-end: -14%;
+  background: radial-gradient(circle, var(--ds-glow-rose) 0%, transparent 72%);
+}
+
+.dw-backdrop__base {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    var(--ds-wallpaper-base-start) 0%,
+    var(--ds-wallpaper-base-end) 100%
+  );
+}
+
+.dw-backdrop__wave-glow {
+  position: absolute;
+  border-radius: var(--ds-radius-full);
+  filter: var(--ds-ui-blur-soft);
+}
+
+.dw-backdrop__wave-glow--1 {
+  inline-size: 45%;
+  aspect-ratio: 1;
+  inset-inline-start: 6%;
+  inset-block-start: 31%;
+  background: radial-gradient(circle, var(--ds-wallpaper-glow-1) 0%, transparent 70%);
+}
+
+.dw-backdrop__wave-glow--2 {
+  inline-size: 36%;
+  aspect-ratio: 1;
+  inset-inline-end: 3%;
+  inset-block-start: 5%;
+  background: radial-gradient(circle, var(--ds-wallpaper-glow-2) 0%, transparent 70%);
+}
+
+.dw-backdrop__ring {
+  position: absolute;
+  border-radius: var(--ds-radius-full);
+  border: 1px solid var(--ds-wallpaper-ring);
+}
+
+.dw-backdrop__ring--1 {
+  inline-size: 366px;
+  aspect-ratio: 1;
+  inset-inline-end: 9.4%;
+  inset-block-start: 15.6%;
+}
+
+.dw-backdrop__ring--2 {
+  inline-size: 539px;
+  aspect-ratio: 1;
+  inset-inline-end: 3.4%;
+  inset-block-start: 6%;
+}
+
+.dw-backdrop__ring--3 {
+  inline-size: 711px;
+  aspect-ratio: 1;
+  inset-inline-end: -2.6%;
+  inset-block-start: -3.6%;
+}
+
+.dw-backdrop__ring--4 {
+  inline-size: 884px;
+  aspect-ratio: 1;
+  inset-inline-end: -8.6%;
+  inset-block-start: -13.2%;
+}
+
+.dw-backdrop__ring--5 {
+  inline-size: 1056px;
+  aspect-ratio: 1;
+  inset-inline-end: -14.5%;
+  inset-block-start: -22.7%;
+}
+
+.dw-backdrop__waves {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  display: block;
+}
+
+.dw-backdrop__photo {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.dw-backdrop__image-fallback {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    148deg,
+    var(--ds-wallpaper-wave-2-start) 14%,
+    var(--ds-wallpaper-wave-1-mid) 50%,
+    var(--ds-wallpaper-wave-2-end) 86%
+  );
+}
+
+.dw-backdrop__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--ds-backdrop-scrim);
+}

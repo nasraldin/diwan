@@ -7,10 +7,20 @@ import themeSource from "./terminal-theme.ts?raw";
 import viewSource from "./terminal-view.tsx?raw";
 import { TRANSCRIPT_STYLES, transcript } from "./transcript.js";
 
+type ThemeMode =
+  | "light"
+  | "dark"
+  | "redGreenLight"
+  | "redGreenDark"
+  | "blueYellowLight"
+  | "blueYellowDark"
+  | "highContrastLight"
+  | "highContrastDark";
+
 /** Every theme the tokens define: a new mode in Figma is checked here without a change. */
 const THEMES = Object.entries(colors[TERMINAL_COLOURS.background])
-  .filter(([, value]) => value.startsWith("#"))
-  .map(([theme]) => theme as "light" | "dark");
+  .filter(([, value]) => typeof value === "string" && value.startsWith("#"))
+  .map(([theme]) => theme as ThemeMode);
 
 /** The text contrast WCAG 2.2 asks of body text (1.4.3). */
 const AA = 4.5;
@@ -45,7 +55,7 @@ const mix = (over: Rgb, under: Rgb, opacity: number): Rgb =>
   over.map((channel, i) => channel * opacity + (under[i] ?? 0) * (1 - opacity)) as unknown as Rgb;
 
 /** The terminal theme as xterm.js gets it in `theme`, from the token values. */
-function themeIn(theme: "light" | "dark") {
+function themeIn(theme: ThemeMode) {
   const byProperty = new Map(
     (Object.keys(colors) as ColorName[]).map((name) => [tokenProperty(name), colors[name][theme]]),
   );
@@ -117,7 +127,7 @@ describe("terminal theme (DIW-860)", () => {
 
   it("names its tokens as the generated CSS does", () => {
     for (const name of Object.values(TERMINAL_COLOURS)) {
-      expect(`var(${tokenProperty(name)})`).toBe(colors[name].css);
+      expect(tokenProperty(name)).toBe(colors[name].cssVar);
     }
   });
 

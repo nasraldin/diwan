@@ -10881,6 +10881,2010 @@
       "expected": "Sign in again to carry on setting up Diwan"
     },
     {
+      "id": "en account.ownerRole",
+      "locale": "en-GB",
+      "message": "Owner",
+      "args": {},
+      "expected": "Owner"
+    },
+    {
+      "id": "en agents.filter.active",
+      "locale": "en-GB",
+      "message": "Active",
+      "args": {},
+      "expected": "Active"
+    },
+    {
+      "id": "en agents.filter.recent",
+      "locale": "en-GB",
+      "message": "Recent",
+      "args": {},
+      "expected": "Recent"
+    },
+    {
+      "id": "en agents.noAccounts.body",
+      "locale": "en-GB",
+      "message": "Link a provider account during setup or via the node API to launch runs.",
+      "args": {},
+      "expected": "Link a provider account during setup or via the node API to launch runs."
+    },
+    {
+      "id": "en agents.noAccounts.title",
+      "locale": "en-GB",
+      "message": "No provider accounts connected",
+      "args": {},
+      "expected": "No provider accounts connected"
+    },
+    {
+      "id": "en appearance.accent.iris",
+      "locale": "en-GB",
+      "message": "Iris",
+      "args": {},
+      "expected": "Iris"
+    },
+    {
+      "id": "en appearance.accent.label",
+      "locale": "en-GB",
+      "message": "Accent colour",
+      "args": {},
+      "expected": "Accent colour"
+    },
+    {
+      "id": "en appearance.accent.leaf",
+      "locale": "en-GB",
+      "message": "Leaf",
+      "args": {},
+      "expected": "Leaf"
+    },
+    {
+      "id": "en appearance.accent.plum",
+      "locale": "en-GB",
+      "message": "Plum",
+      "args": {},
+      "expected": "Plum"
+    },
+    {
+      "id": "en appearance.accent.rose",
+      "locale": "en-GB",
+      "message": "Rose",
+      "args": {},
+      "expected": "Rose"
+    },
+    {
+      "id": "en appearance.accent.sunflower",
+      "locale": "en-GB",
+      "message": "Sunflower",
+      "args": {},
+      "expected": "Sunflower"
+    },
+    {
+      "id": "en appearance.accent.teal",
+      "locale": "en-GB",
+      "message": "Teal",
+      "args": {},
+      "expected": "Teal"
+    },
+    {
+      "id": "en appearance.backdrop.chooseImage",
+      "locale": "en-GB",
+      "message": "Choose image…",
+      "args": {},
+      "expected": "Choose image…"
+    },
+    {
+      "id": "en appearance.backdrop.clearImage",
+      "locale": "en-GB",
+      "message": "Clear image",
+      "args": {},
+      "expected": "Clear image"
+    },
+    {
+      "id": "en appearance.backdrop.label",
+      "locale": "en-GB",
+      "message": "Window backdrop",
+      "args": {},
+      "expected": "Window backdrop"
+    },
+    {
+      "id": "en appearance.colorVision.blueYellow",
+      "locale": "en-GB",
+      "message": "Blue–yellow",
+      "args": {},
+      "expected": "Blue–yellow"
+    },
+    {
+      "id": "en appearance.colorVision.desc",
+      "locale": "en-GB",
+      "message": "Shift palette contrast for colour-vision deficiency",
+      "args": {},
+      "expected": "Shift palette contrast for colour-vision deficiency"
+    },
+    {
+      "id": "en appearance.colorVision.label",
+      "locale": "en-GB",
+      "message": "Colour vision",
+      "args": {},
+      "expected": "Colour vision"
+    },
+    {
+      "id": "en appearance.colorVision.none",
+      "locale": "en-GB",
+      "message": "Default",
+      "args": {},
+      "expected": "Default"
+    },
+    {
+      "id": "en appearance.colorVision.redGreen",
+      "locale": "en-GB",
+      "message": "Red–green",
+      "args": {},
+      "expected": "Red–green"
+    },
+    {
+      "id": "en appearance.controls.label",
+      "locale": "en-GB",
+      "message": "Controls & contrast",
+      "args": {},
+      "expected": "Controls & contrast"
+    },
+    {
+      "id": "en appearance.highContrast.desc",
+      "locale": "en-GB",
+      "message": "Stronger borders, sharper text ink and opaque panels",
+      "args": {},
+      "expected": "Stronger borders, sharper text ink and opaque panels"
+    },
+    {
+      "id": "en appearance.highContrast.label",
+      "locale": "en-GB",
+      "message": "High contrast",
+      "args": {},
+      "expected": "High contrast"
+    },
+    {
+      "id": "en appearance.subtitle",
+      "locale": "en-GB",
+      "message": "Theme, accent colour, backdrop and visual accessibility.",
+      "args": {},
+      "expected": "Theme, accent colour, backdrop and visual accessibility."
+    },
+    {
+      "id": "en appearance.theme.label",
+      "locale": "en-GB",
+      "message": "Theme",
+      "args": {},
+      "expected": "Theme"
+    },
+    {
+      "id": "en appearance.theme.sample",
+      "locale": "en-GB",
+      "message": "Sample",
+      "args": {},
+      "expected": "Sample"
+    },
+    {
+      "id": "en appearance.toggleDark",
+      "locale": "en-GB",
+      "message": "Toggle dark mode",
+      "args": {},
+      "expected": "Toggle dark mode"
+    },
+    {
+      "id": "en appearance.toolbarLabels.desc",
+      "locale": "en-GB",
+      "message": "Show short text beside toolbar actions",
+      "args": {},
+      "expected": "Show short text beside toolbar actions"
+    },
+    {
+      "id": "en appearance.toolbarLabels.iconAndText",
+      "locale": "en-GB",
+      "message": "Icon and text",
+      "args": {},
+      "expected": "Icon and text"
+    },
+    {
+      "id": "en appearance.toolbarLabels.iconOnly",
+      "locale": "en-GB",
+      "message": "Icon only",
+      "args": {},
+      "expected": "Icon only"
+    },
+    {
+      "id": "en appearance.toolbarLabels.label",
+      "locale": "en-GB",
+      "message": "Toolbar labels",
+      "args": {},
+      "expected": "Toolbar labels"
+    },
+    {
+      "id": "en assistant.ask",
+      "locale": "en-GB",
+      "message": "Ask",
+      "args": {},
+      "expected": "Ask"
+    },
+    {
+      "id": "en assistant.clear",
+      "locale": "en-GB",
+      "message": "Clear",
+      "args": {},
+      "expected": "Clear"
+    },
+    {
+      "id": "en assistant.greeting",
+      "locale": "en-GB",
+      "message": "Ask about running agents, machine status or current billing usage.",
+      "args": {},
+      "expected": "Ask about running agents, machine status or current billing usage."
+    },
+    {
+      "id": "en assistant.local.machinesReply online=1 total=2",
+      "locale": "en-GB",
+      "message": "{online} of {total} machines online: {names}.",
+      "args": {
+        "online": 1,
+        "total": 2,
+        "names": "Mac Studio"
+      },
+      "expected": "1 of 2 machines online: Mac Studio."
+    },
+    {
+      "id": "en assistant.local.noInference running=2 online=1",
+      "locale": "en-GB",
+      "message": "No external assistant provider is linked yet. Node summary: {running} running, {online} machines online.",
+      "args": {
+        "running": 2,
+        "online": 1
+      },
+      "expected": "No external assistant provider is linked yet. Node summary: 2 running, 1 machines online."
+    },
+    {
+      "id": "en assistant.local.summaryReply needsYou=1 running=2 workspaces=2 accounts=2",
+      "locale": "en-GB",
+      "message": "{needsYou} waiting for you, {running} running, {workspaces} workspaces, {accounts} accounts.",
+      "args": {
+        "needsYou": 1,
+        "running": 2,
+        "workspaces": 2,
+        "accounts": 2
+      },
+      "expected": "1 waiting for you, 2 running, 2 workspaces, 2 accounts."
+    },
+    {
+      "id": "en assistant.local.unavailable",
+      "locale": "en-GB",
+      "message": "Could not reach the node to read usage data.",
+      "args": {},
+      "expected": "Could not reach the node to read usage data."
+    },
+    {
+      "id": "en assistant.local.usageReply accounts=2",
+      "locale": "en-GB",
+      "message": "Current usage window: {cost} total across {accounts} accounts.",
+      "args": {
+        "cost": "$12.40",
+        "accounts": 2
+      },
+      "expected": "Current usage window: $12.40 total across 2 accounts."
+    },
+    {
+      "id": "en assistant.localMode",
+      "locale": "en-GB",
+      "message": "Local node queries",
+      "args": {},
+      "expected": "Local node queries"
+    },
+    {
+      "id": "en assistant.name",
+      "locale": "en-GB",
+      "message": "Robot",
+      "args": {},
+      "expected": "Robot"
+    },
+    {
+      "id": "en assistant.placeholder",
+      "locale": "en-GB",
+      "message": "Ask the assistant…",
+      "args": {},
+      "expected": "Ask the assistant…"
+    },
+    {
+      "id": "en assistant.send",
+      "locale": "en-GB",
+      "message": "Send",
+      "args": {},
+      "expected": "Send"
+    },
+    {
+      "id": "en assistant.suggestion.machines",
+      "locale": "en-GB",
+      "message": "Which machines are online?",
+      "args": {},
+      "expected": "Which machines are online?"
+    },
+    {
+      "id": "en assistant.suggestion.needs",
+      "locale": "en-GB",
+      "message": "What needs my attention today?",
+      "args": {},
+      "expected": "What needs my attention today?"
+    },
+    {
+      "id": "en assistant.suggestion.spend",
+      "locale": "en-GB",
+      "message": "How much have I spent?",
+      "args": {},
+      "expected": "How much have I spent?"
+    },
+    {
+      "id": "en assistant.title",
+      "locale": "en-GB",
+      "message": "Assistant",
+      "args": {},
+      "expected": "Assistant"
+    },
+    {
+      "id": "en assistant.you",
+      "locale": "en-GB",
+      "message": "You",
+      "args": {},
+      "expected": "You"
+    },
+    {
+      "id": "en board.col.done",
+      "locale": "en-GB",
+      "message": "Done",
+      "args": {},
+      "expected": "Done"
+    },
+    {
+      "id": "en board.col.inProgress",
+      "locale": "en-GB",
+      "message": "In progress",
+      "args": {},
+      "expected": "In progress"
+    },
+    {
+      "id": "en board.col.needsYou",
+      "locale": "en-GB",
+      "message": "Needs you",
+      "args": {},
+      "expected": "Needs you"
+    },
+    {
+      "id": "en board.col.ready",
+      "locale": "en-GB",
+      "message": "Queued",
+      "args": {},
+      "expected": "Queued"
+    },
+    {
+      "id": "en board.empty.body",
+      "locale": "en-GB",
+      "message": "Start an agent run from Home or Agents to track live progress on the board.",
+      "args": {},
+      "expected": "Start an agent run from Home or Agents to track live progress on the board."
+    },
+    {
+      "id": "en board.empty.title",
+      "locale": "en-GB",
+      "message": "No runs on the board yet",
+      "args": {},
+      "expected": "No runs on the board yet"
+    },
+    {
+      "id": "en board.runsBackedNotice",
+      "locale": "en-GB",
+      "message": "Live runs are shown here directly from the node. Multi-step project tasks arrive with the workflow engine.",
+      "args": {},
+      "expected": "Live runs are shown here directly from the node. Multi-step project tasks arrive with the workflow engine."
+    },
+    {
+      "id": "en board.sheet.openFull",
+      "locale": "en-GB",
+      "message": "Open full run",
+      "args": {},
+      "expected": "Open full run"
+    },
+    {
+      "id": "en board.view.board",
+      "locale": "en-GB",
+      "message": "Board",
+      "args": {},
+      "expected": "Board"
+    },
+    {
+      "id": "en board.view.list",
+      "locale": "en-GB",
+      "message": "List",
+      "args": {},
+      "expected": "List"
+    },
+    {
+      "id": "en common.back",
+      "locale": "en-GB",
+      "message": "Back",
+      "args": {},
+      "expected": "Back"
+    },
+    {
+      "id": "en common.cancel",
+      "locale": "en-GB",
+      "message": "Cancel",
+      "args": {},
+      "expected": "Cancel"
+    },
+    {
+      "id": "en common.close",
+      "locale": "en-GB",
+      "message": "Close",
+      "args": {},
+      "expected": "Close"
+    },
+    {
+      "id": "en common.continue",
+      "locale": "en-GB",
+      "message": "Continue",
+      "args": {},
+      "expected": "Continue"
+    },
+    {
+      "id": "en common.done",
+      "locale": "en-GB",
+      "message": "Done",
+      "args": {},
+      "expected": "Done"
+    },
+    {
+      "id": "en common.error",
+      "locale": "en-GB",
+      "message": "Error",
+      "args": {},
+      "expected": "Error"
+    },
+    {
+      "id": "en common.loading",
+      "locale": "en-GB",
+      "message": "Loading…",
+      "args": {},
+      "expected": "Loading…"
+    },
+    {
+      "id": "en common.notice",
+      "locale": "en-GB",
+      "message": "Notice",
+      "args": {},
+      "expected": "Notice"
+    },
+    {
+      "id": "en common.open",
+      "locale": "en-GB",
+      "message": "Open",
+      "args": {},
+      "expected": "Open"
+    },
+    {
+      "id": "en common.readOnly",
+      "locale": "en-GB",
+      "message": "Read-only",
+      "args": {},
+      "expected": "Read-only"
+    },
+    {
+      "id": "en common.save",
+      "locale": "en-GB",
+      "message": "Save",
+      "args": {},
+      "expected": "Save"
+    },
+    {
+      "id": "en common.saving",
+      "locale": "en-GB",
+      "message": "Saving…",
+      "args": {},
+      "expected": "Saving…"
+    },
+    {
+      "id": "en firstRun.codes.copied",
+      "locale": "en-GB",
+      "message": "Copied",
+      "args": {},
+      "expected": "Copied"
+    },
+    {
+      "id": "en firstRun.codes.copy",
+      "locale": "en-GB",
+      "message": "Copy codes",
+      "args": {},
+      "expected": "Copy codes"
+    },
+    {
+      "id": "en firstRun.codes.download",
+      "locale": "en-GB",
+      "message": "Save as text file",
+      "args": {},
+      "expected": "Save as text file"
+    },
+    {
+      "id": "en firstRun.tag.recommended",
+      "locale": "en-GB",
+      "message": "Recommended",
+      "args": {},
+      "expected": "Recommended"
+    },
+    {
+      "id": "en home.action.startRun",
+      "locale": "en-GB",
+      "message": "Start a run",
+      "args": {},
+      "expected": "Start a run"
+    },
+    {
+      "id": "en home.needsYou",
+      "locale": "en-GB",
+      "message": "Needs you",
+      "args": {},
+      "expected": "Needs you"
+    },
+    {
+      "id": "en home.sinceYouLastLooked",
+      "locale": "en-GB",
+      "message": "Since you last looked",
+      "args": {},
+      "expected": "Since you last looked"
+    },
+    {
+      "id": "en inbox.empty.body",
+      "locale": "en-GB",
+      "message": "Blocked runs, finished milestones and security alerts appear here as events arrive.",
+      "args": {},
+      "expected": "Blocked runs, finished milestones and security alerts appear here as events arrive."
+    },
+    {
+      "id": "en inbox.empty.title",
+      "locale": "en-GB",
+      "message": "You’re caught up",
+      "args": {},
+      "expected": "You’re caught up"
+    },
+    {
+      "id": "en inbox.filter.all",
+      "locale": "en-GB",
+      "message": "All",
+      "args": {},
+      "expected": "All"
+    },
+    {
+      "id": "en inbox.filter.needsYou",
+      "locale": "en-GB",
+      "message": "Needs you",
+      "args": {},
+      "expected": "Needs you"
+    },
+    {
+      "id": "en inbox.filter.updates",
+      "locale": "en-GB",
+      "message": "Updates",
+      "args": {},
+      "expected": "Updates"
+    },
+    {
+      "id": "en inbox.markAllRead",
+      "locale": "en-GB",
+      "message": "Mark all read",
+      "args": {},
+      "expected": "Mark all read"
+    },
+    {
+      "id": "en inbox.title",
+      "locale": "en-GB",
+      "message": "Inbox",
+      "args": {},
+      "expected": "Inbox"
+    },
+    {
+      "id": "en library.artifactsSection",
+      "locale": "en-GB",
+      "message": "Recent run artifacts",
+      "args": {},
+      "expected": "Recent run artifacts"
+    },
+    {
+      "id": "en library.builtInEnAr",
+      "locale": "en-GB",
+      "message": "English & Modern Standard Arabic",
+      "args": {},
+      "expected": "English & Modern Standard Arabic"
+    },
+    {
+      "id": "en library.builtInEnArDesc",
+      "locale": "en-GB",
+      "message": "Built-in interface languages with full directional layout support",
+      "args": {},
+      "expected": "Built-in interface languages with full directional layout support"
+    },
+    {
+      "id": "en library.empty.body",
+      "locale": "en-GB",
+      "message": "Files changed or produced during agent runs will appear in this grid.",
+      "args": {},
+      "expected": "Files changed or produced during agent runs will appear in this grid."
+    },
+    {
+      "id": "en library.empty.title",
+      "locale": "en-GB",
+      "message": "No artifacts recorded yet",
+      "args": {},
+      "expected": "No artifacts recorded yet"
+    },
+    {
+      "id": "en library.skillsUnavailable",
+      "locale": "en-GB",
+      "message": "External skill packs and connector registries will appear here once configured on the node.",
+      "args": {},
+      "expected": "External skill packs and connector registries will appear here once configured on the node."
+    },
+    {
+      "id": "en library.tab.artifacts",
+      "locale": "en-GB",
+      "message": "Artifacts",
+      "args": {},
+      "expected": "Artifacts"
+    },
+    {
+      "id": "en library.tab.skills",
+      "locale": "en-GB",
+      "message": "Skills & packs",
+      "args": {},
+      "expected": "Skills & packs"
+    },
+    {
+      "id": "en machines.addMachine",
+      "locale": "en-GB",
+      "message": "Add a machine",
+      "args": {},
+      "expected": "Add a machine"
+    },
+    {
+      "id": "en machines.empty",
+      "locale": "en-GB",
+      "message": "No machines enrolled yet.",
+      "args": {},
+      "expected": "No machines enrolled yet."
+    },
+    {
+      "id": "en machines.enrollmentCreated",
+      "locale": "en-GB",
+      "message": "Enrollment token copied to your clipboard.",
+      "args": {},
+      "expected": "Enrollment token copied to your clipboard."
+    },
+    {
+      "id": "en machines.manage",
+      "locale": "en-GB",
+      "message": "Manage machines",
+      "args": {},
+      "expected": "Manage machines"
+    },
+    {
+      "id": "en machines.rowSummary online=2 active=1",
+      "locale": "en-GB",
+      "message": "{online} online · {active} running",
+      "args": {
+        "online": 2,
+        "active": 1
+      },
+      "expected": "2 online · 1 running"
+    },
+    {
+      "id": "en nav.library",
+      "locale": "en-GB",
+      "message": "Library",
+      "args": {},
+      "expected": "Library"
+    },
+    {
+      "id": "en nav.members",
+      "locale": "en-GB",
+      "message": "Members",
+      "args": {},
+      "expected": "Members"
+    },
+    {
+      "id": "en nav.overview",
+      "locale": "en-GB",
+      "message": "Overview",
+      "args": {},
+      "expected": "Overview"
+    },
+    {
+      "id": "en nav.system",
+      "locale": "en-GB",
+      "message": "System",
+      "args": {},
+      "expected": "System"
+    },
+    {
+      "id": "en nav.workspaces",
+      "locale": "en-GB",
+      "message": "Workspaces",
+      "args": {},
+      "expected": "Workspaces"
+    },
+    {
+      "id": "en overview.digestSummary count=4",
+      "locale": "en-GB",
+      "message": "{count} completed runs · {cost} spent",
+      "args": {
+        "count": 4,
+        "cost": "$12.40"
+      },
+      "expected": "4 completed runs · $12.40 spent"
+    },
+    {
+      "id": "en overview.machinesAndAccounts",
+      "locale": "en-GB",
+      "message": "Machines & accounts",
+      "args": {},
+      "expected": "Machines & accounts"
+    },
+    {
+      "id": "en overview.setupComplete",
+      "locale": "en-GB",
+      "message": "Ready",
+      "args": {},
+      "expected": "Ready"
+    },
+    {
+      "id": "en palette.group.actions",
+      "locale": "en-GB",
+      "message": "Actions",
+      "args": {},
+      "expected": "Actions"
+    },
+    {
+      "id": "en palette.group.navigate",
+      "locale": "en-GB",
+      "message": "Go to",
+      "args": {},
+      "expected": "Go to"
+    },
+    {
+      "id": "en palette.group.runs",
+      "locale": "en-GB",
+      "message": "Runs",
+      "args": {},
+      "expected": "Runs"
+    },
+    {
+      "id": "en palette.group.workspaces",
+      "locale": "en-GB",
+      "message": "Workspaces",
+      "args": {},
+      "expected": "Workspaces"
+    },
+    {
+      "id": "en palette.hintNavigate",
+      "locale": "en-GB",
+      "message": "navigate",
+      "args": {},
+      "expected": "navigate"
+    },
+    {
+      "id": "en palette.hintSelect",
+      "locale": "en-GB",
+      "message": "open",
+      "args": {},
+      "expected": "open"
+    },
+    {
+      "id": "en palette.noResults",
+      "locale": "en-GB",
+      "message": "No matching results",
+      "args": {},
+      "expected": "No matching results"
+    },
+    {
+      "id": "en palette.noResultsHint",
+      "locale": "en-GB",
+      "message": "Try another phrase or ask the assistant.",
+      "args": {},
+      "expected": "Try another phrase or ask the assistant."
+    },
+    {
+      "id": "en palette.placeholder",
+      "locale": "en-GB",
+      "message": "Type a screen, command or run…",
+      "args": {},
+      "expected": "Type a screen, command or run…"
+    },
+    {
+      "id": "en palette.trigger",
+      "locale": "en-GB",
+      "message": "Search or command…",
+      "args": {},
+      "expected": "Search or command…"
+    },
+    {
+      "id": "en prefs.account.email",
+      "locale": "en-GB",
+      "message": "Email",
+      "args": {},
+      "expected": "Email"
+    },
+    {
+      "id": "en prefs.account.fullName",
+      "locale": "en-GB",
+      "message": "Full name",
+      "args": {},
+      "expected": "Full name"
+    },
+    {
+      "id": "en prefs.account.loadingBody",
+      "locale": "en-GB",
+      "message": "Fetching profile details from the node…",
+      "args": {},
+      "expected": "Fetching profile details from the node…"
+    },
+    {
+      "id": "en prefs.account.loadingTitle",
+      "locale": "en-GB",
+      "message": "Loading account",
+      "args": {},
+      "expected": "Loading account"
+    },
+    {
+      "id": "en prefs.account.preferredName",
+      "locale": "en-GB",
+      "message": "Preferred name",
+      "args": {},
+      "expected": "Preferred name"
+    },
+    {
+      "id": "en prefs.account.saved",
+      "locale": "en-GB",
+      "message": "Account settings saved.",
+      "args": {},
+      "expected": "Account settings saved."
+    },
+    {
+      "id": "en prefs.account.subtitle",
+      "locale": "en-GB",
+      "message": "Profile details and timezone on this Diwan owner account.",
+      "args": {},
+      "expected": "Profile details and timezone on this Diwan owner account."
+    },
+    {
+      "id": "en prefs.account.timezone",
+      "locale": "en-GB",
+      "message": "Timezone",
+      "args": {},
+      "expected": "Timezone"
+    },
+    {
+      "id": "en prefs.autonomy.autopilot",
+      "locale": "en-GB",
+      "message": "Autopilot",
+      "args": {},
+      "expected": "Autopilot"
+    },
+    {
+      "id": "en prefs.autonomy.autopilotDesc",
+      "locale": "en-GB",
+      "message": "Agents work on tasks autonomously inside their sandbox boundaries.",
+      "args": {},
+      "expected": "Agents work on tasks autonomously inside their sandbox boundaries."
+    },
+    {
+      "id": "en prefs.autonomy.balanced",
+      "locale": "en-GB",
+      "message": "Balanced",
+      "args": {},
+      "expected": "Balanced"
+    },
+    {
+      "id": "en prefs.autonomy.balancedDesc",
+      "locale": "en-GB",
+      "message": "Agents implement and test locally, asking before risky or external actions.",
+      "args": {},
+      "expected": "Agents implement and test locally, asking before risky or external actions."
+    },
+    {
+      "id": "en prefs.autonomy.subtitle",
+      "locale": "en-GB",
+      "message": "Default freedom level for workspace runs.",
+      "args": {},
+      "expected": "Default freedom level for workspace runs."
+    },
+    {
+      "id": "en prefs.autonomy.supervised",
+      "locale": "en-GB",
+      "message": "Supervised",
+      "args": {},
+      "expected": "Supervised"
+    },
+    {
+      "id": "en prefs.autonomy.supervisedDesc",
+      "locale": "en-GB",
+      "message": "Agents ask for approval before editing code or running commands.",
+      "args": {},
+      "expected": "Agents ask for approval before editing code or running commands."
+    },
+    {
+      "id": "en prefs.devices.confirmAction",
+      "locale": "en-GB",
+      "message": "Confirm",
+      "args": {},
+      "expected": "Confirm"
+    },
+    {
+      "id": "en prefs.devices.confirmed",
+      "locale": "en-GB",
+      "message": "Confirmed",
+      "args": {},
+      "expected": "Confirmed"
+    },
+    {
+      "id": "en prefs.devices.pending",
+      "locale": "en-GB",
+      "message": "Pending",
+      "args": {},
+      "expected": "Pending"
+    },
+    {
+      "id": "en prefs.devices.revokeAction",
+      "locale": "en-GB",
+      "message": "Revoke",
+      "args": {},
+      "expected": "Revoke"
+    },
+    {
+      "id": "en prefs.devices.revoked",
+      "locale": "en-GB",
+      "message": "Revoked",
+      "args": {},
+      "expected": "Revoked"
+    },
+    {
+      "id": "en prefs.devices.subtitle",
+      "locale": "en-GB",
+      "message": "Devices authorised to access your account session.",
+      "args": {},
+      "expected": "Devices authorised to access your account session."
+    },
+    {
+      "id": "en prefs.group.workspace",
+      "locale": "en-GB",
+      "message": "Workspace",
+      "args": {},
+      "expected": "Workspace"
+    },
+    {
+      "id": "en prefs.group.you",
+      "locale": "en-GB",
+      "message": "You",
+      "args": {},
+      "expected": "You"
+    },
+    {
+      "id": "en prefs.language.deviceDesc",
+      "locale": "en-GB",
+      "message": "Applies immediately across navigation, charts and RTL layout.",
+      "args": {},
+      "expected": "Applies immediately across navigation, charts and RTL layout."
+    },
+    {
+      "id": "en prefs.language.fontMono",
+      "locale": "en-GB",
+      "message": "Monospace font",
+      "args": {},
+      "expected": "Monospace font"
+    },
+    {
+      "id": "en prefs.language.fontMonoDesc",
+      "locale": "en-GB",
+      "message": "Used for terminals, logs, git hashes and numerical readouts.",
+      "args": {},
+      "expected": "Used for terminals, logs, git hashes and numerical readouts."
+    },
+    {
+      "id": "en prefs.language.fontSans",
+      "locale": "en-GB",
+      "message": "Interface font",
+      "args": {},
+      "expected": "Interface font"
+    },
+    {
+      "id": "en prefs.language.fontSansDesc",
+      "locale": "en-GB",
+      "message": "Paired multilingual typography across English and Arabic screens.",
+      "args": {},
+      "expected": "Paired multilingual typography across English and Arabic screens."
+    },
+    {
+      "id": "en prefs.language.subtitle",
+      "locale": "en-GB",
+      "message": "Interface language, directionality and typography.",
+      "args": {},
+      "expected": "Interface language, directionality and typography."
+    },
+    {
+      "id": "en prefs.machines.subtitle",
+      "locale": "en-GB",
+      "message": "Runners enrolled with this node and available for execution.",
+      "args": {},
+      "expected": "Runners enrolled with this node and available for execution."
+    },
+    {
+      "id": "en prefs.nav.account",
+      "locale": "en-GB",
+      "message": "Account",
+      "args": {},
+      "expected": "Account"
+    },
+    {
+      "id": "en prefs.nav.agents",
+      "locale": "en-GB",
+      "message": "Agents & runs",
+      "args": {},
+      "expected": "Agents & runs"
+    },
+    {
+      "id": "en prefs.nav.appearance",
+      "locale": "en-GB",
+      "message": "Appearance",
+      "args": {},
+      "expected": "Appearance"
+    },
+    {
+      "id": "en prefs.nav.approvals",
+      "locale": "en-GB",
+      "message": "Approvals",
+      "args": {},
+      "expected": "Approvals"
+    },
+    {
+      "id": "en prefs.nav.autonomy",
+      "locale": "en-GB",
+      "message": "Autonomy",
+      "args": {},
+      "expected": "Autonomy"
+    },
+    {
+      "id": "en prefs.nav.channels",
+      "locale": "en-GB",
+      "message": "Channels",
+      "args": {},
+      "expected": "Channels"
+    },
+    {
+      "id": "en prefs.nav.devices",
+      "locale": "en-GB",
+      "message": "Devices",
+      "args": {},
+      "expected": "Devices"
+    },
+    {
+      "id": "en prefs.nav.extensions",
+      "locale": "en-GB",
+      "message": "Extensions",
+      "args": {},
+      "expected": "Extensions"
+    },
+    {
+      "id": "en prefs.nav.language",
+      "locale": "en-GB",
+      "message": "Language",
+      "args": {},
+      "expected": "Language"
+    },
+    {
+      "id": "en prefs.nav.machines",
+      "locale": "en-GB",
+      "message": "Machines",
+      "args": {},
+      "expected": "Machines"
+    },
+    {
+      "id": "en prefs.nav.notifications",
+      "locale": "en-GB",
+      "message": "Notifications",
+      "args": {},
+      "expected": "Notifications"
+    },
+    {
+      "id": "en prefs.nav.privacy",
+      "locale": "en-GB",
+      "message": "Privacy",
+      "args": {},
+      "expected": "Privacy"
+    },
+    {
+      "id": "en prefs.nav.projects",
+      "locale": "en-GB",
+      "message": "Projects",
+      "args": {},
+      "expected": "Projects"
+    },
+    {
+      "id": "en prefs.nav.providerAccounts",
+      "locale": "en-GB",
+      "message": "Provider accounts",
+      "args": {},
+      "expected": "Provider accounts"
+    },
+    {
+      "id": "en prefs.nav.security",
+      "locale": "en-GB",
+      "message": "Security",
+      "args": {},
+      "expected": "Security"
+    },
+    {
+      "id": "en prefs.nav.shortcuts",
+      "locale": "en-GB",
+      "message": "Shortcuts",
+      "args": {},
+      "expected": "Shortcuts"
+    },
+    {
+      "id": "en prefs.nav.terminal",
+      "locale": "en-GB",
+      "message": "Terminal",
+      "args": {},
+      "expected": "Terminal"
+    },
+    {
+      "id": "en prefs.policyReadonlyNotice",
+      "locale": "en-GB",
+      "message": "Workspace policy rules are enforced by the node configuration and cannot be edited from the desktop yet.",
+      "args": {},
+      "expected": "Workspace policy rules are enforced by the node configuration and cannot be edited from the desktop yet."
+    },
+    {
+      "id": "en prefs.projects.subtitle",
+      "locale": "en-GB",
+      "message": "Workspaces configured on this Diwan node.",
+      "args": {},
+      "expected": "Workspaces configured on this Diwan node."
+    },
+    {
+      "id": "en prefs.providerAccounts.subtitle",
+      "locale": "en-GB",
+      "message": "Model accounts linked on this node for running coding agents.",
+      "args": {},
+      "expected": "Model accounts linked on this node for running coding agents."
+    },
+    {
+      "id": "en prefs.searchPlaceholder",
+      "locale": "en-GB",
+      "message": "Search settings…",
+      "args": {},
+      "expected": "Search settings…"
+    },
+    {
+      "id": "en prefs.security.enabled",
+      "locale": "en-GB",
+      "message": "Enabled",
+      "args": {},
+      "expected": "Enabled"
+    },
+    {
+      "id": "en prefs.security.newCodesSubtitle",
+      "locale": "en-GB",
+      "message": "Store these new single-use codes safely. Previous unused codes no longer work.",
+      "args": {},
+      "expected": "Store these new single-use codes safely. Previous unused codes no longer work."
+    },
+    {
+      "id": "en prefs.security.newCodesTitle",
+      "locale": "en-GB",
+      "message": "New recovery codes",
+      "args": {},
+      "expected": "New recovery codes"
+    },
+    {
+      "id": "en prefs.security.none",
+      "locale": "en-GB",
+      "message": "None",
+      "args": {},
+      "expected": "None"
+    },
+    {
+      "id": "en prefs.security.off",
+      "locale": "en-GB",
+      "message": "Off",
+      "args": {},
+      "expected": "Off"
+    },
+    {
+      "id": "en prefs.security.passkeys",
+      "locale": "en-GB",
+      "message": "Passkeys",
+      "args": {},
+      "expected": "Passkeys"
+    },
+    {
+      "id": "en prefs.security.passkeysCount count=2",
+      "locale": "en-GB",
+      "message": "{count} registered on this account",
+      "args": {
+        "count": 2
+      },
+      "expected": "2 registered on this account"
+    },
+    {
+      "id": "en prefs.security.recoveryCodes",
+      "locale": "en-GB",
+      "message": "Recovery codes",
+      "args": {},
+      "expected": "Recovery codes"
+    },
+    {
+      "id": "en prefs.security.recoveryCodesDesc",
+      "locale": "en-GB",
+      "message": "Generate 10 new single-use backup codes for account recovery.",
+      "args": {},
+      "expected": "Generate 10 new single-use backup codes for account recovery."
+    },
+    {
+      "id": "en prefs.security.regenerate",
+      "locale": "en-GB",
+      "message": "Generate new codes",
+      "args": {},
+      "expected": "Generate new codes"
+    },
+    {
+      "id": "en prefs.security.subtitle",
+      "locale": "en-GB",
+      "message": "Passkeys, two-step protection and single-use recovery codes.",
+      "args": {},
+      "expected": "Passkeys, two-step protection and single-use recovery codes."
+    },
+    {
+      "id": "en prefs.security.twoStep",
+      "locale": "en-GB",
+      "message": "Two-step verification",
+      "args": {},
+      "expected": "Two-step verification"
+    },
+    {
+      "id": "en prefs.security.twoStepDesc",
+      "locale": "en-GB",
+      "message": "Require an additional code when signing in from a new device.",
+      "args": {},
+      "expected": "Require an additional code when signing in from a new device."
+    },
+    {
+      "id": "en prefs.serverCapabilitiesDesc",
+      "locale": "en-GB",
+      "message": "This section reflects live state from the node API; write endpoints for these rules are not yet exposed.",
+      "args": {},
+      "expected": "This section reflects live state from the node API; write endpoints for these rules are not yet exposed."
+    },
+    {
+      "id": "en prefs.serverCapabilitiesTitle",
+      "locale": "en-GB",
+      "message": "Node policy configuration",
+      "args": {},
+      "expected": "Node policy configuration"
+    },
+    {
+      "id": "en prefs.shortcuts.subtitle",
+      "locale": "en-GB",
+      "message": "Keyboard navigation shortcuts active in the desktop shell.",
+      "args": {},
+      "expected": "Keyboard navigation shortcuts active in the desktop shell."
+    },
+    {
+      "id": "en prefs.terminal.fontSize",
+      "locale": "en-GB",
+      "message": "Terminal text size",
+      "args": {},
+      "expected": "Terminal text size"
+    },
+    {
+      "id": "en prefs.terminal.fontSizeDesc",
+      "locale": "en-GB",
+      "message": "Adjust font size for live agent transcripts and terminal panes.",
+      "args": {},
+      "expected": "Adjust font size for live agent transcripts and terminal panes."
+    },
+    {
+      "id": "en prefs.terminal.subtitle",
+      "locale": "en-GB",
+      "message": "Transcript font sizing and terminal rendering behaviour.",
+      "args": {},
+      "expected": "Transcript font sizing and terminal rendering behaviour."
+    },
+    {
+      "id": "en run.action.pause",
+      "locale": "en-GB",
+      "message": "Pause",
+      "args": {},
+      "expected": "Pause"
+    },
+    {
+      "id": "en run.action.resume",
+      "locale": "en-GB",
+      "message": "Resume",
+      "args": {},
+      "expected": "Resume"
+    },
+    {
+      "id": "en run.action.stop",
+      "locale": "en-GB",
+      "message": "Stop",
+      "args": {},
+      "expected": "Stop"
+    },
+    {
+      "id": "en run.terminal.liveFallback",
+      "locale": "en-GB",
+      "message": "Follow a live run transcript inside the side pane.",
+      "args": {},
+      "expected": "Follow a live run transcript inside the side pane."
+    },
+    {
+      "id": "en shell.group.manage",
+      "locale": "en-GB",
+      "message": "Manage",
+      "args": {},
+      "expected": "Manage"
+    },
+    {
+      "id": "en shell.languageToggle",
+      "locale": "en-GB",
+      "message": "Switch language",
+      "args": {},
+      "expected": "Switch language"
+    },
+    {
+      "id": "en shell.pauseModal.noRuns",
+      "locale": "en-GB",
+      "message": "There are no active runs right now.",
+      "args": {},
+      "expected": "There are no active runs right now."
+    },
+    {
+      "id": "en shortcuts.askAssistant",
+      "locale": "en-GB",
+      "message": "Ask assistant",
+      "args": {},
+      "expected": "Ask assistant"
+    },
+    {
+      "id": "en shortcuts.commandPalette",
+      "locale": "en-GB",
+      "message": "Command palette",
+      "args": {},
+      "expected": "Command palette"
+    },
+    {
+      "id": "en shortcuts.newProject",
+      "locale": "en-GB",
+      "message": "New workspace or run",
+      "args": {},
+      "expected": "New workspace or run"
+    },
+    {
+      "id": "en shortcuts.openSettings",
+      "locale": "en-GB",
+      "message": "Open Settings",
+      "args": {},
+      "expected": "Open Settings"
+    },
+    {
+      "id": "en shortcuts.pauseAll",
+      "locale": "en-GB",
+      "message": "Pause or resume all runs",
+      "args": {},
+      "expected": "Pause or resume all runs"
+    },
+    {
+      "id": "en shortcuts.toggleSidebar",
+      "locale": "en-GB",
+      "message": "Toggle sidebar",
+      "args": {},
+      "expected": "Toggle sidebar"
+    },
+    {
+      "id": "en sideWorkspace.newTab",
+      "locale": "en-GB",
+      "message": "New tab",
+      "args": {},
+      "expected": "New tab"
+    },
+    {
+      "id": "en sideWorkspace.noActiveRunTerminal.body",
+      "locale": "en-GB",
+      "message": "Open a run or start one to stream live terminal output here.",
+      "args": {},
+      "expected": "Open a run or start one to stream live terminal output here."
+    },
+    {
+      "id": "en sideWorkspace.noActiveRunTerminal.title",
+      "locale": "en-GB",
+      "message": "No run attached",
+      "args": {},
+      "expected": "No run attached"
+    },
+    {
+      "id": "en sideWorkspace.noChanges.body",
+      "locale": "en-GB",
+      "message": "Open a run to inspect its sandbox file changes.",
+      "args": {},
+      "expected": "Open a run to inspect its sandbox file changes."
+    },
+    {
+      "id": "en sideWorkspace.noChanges.title",
+      "locale": "en-GB",
+      "message": "No changes selected",
+      "args": {},
+      "expected": "No changes selected"
+    },
+    {
+      "id": "en sideWorkspace.pickRunTerminal",
+      "locale": "en-GB",
+      "message": "Attach run",
+      "args": {},
+      "expected": "Attach run"
+    },
+    {
+      "id": "en sideWorkspace.previewUnavailable.body",
+      "locale": "en-GB",
+      "message": "Embedded preview connects once the selected run exposes a local development URL.",
+      "args": {},
+      "expected": "Embedded preview connects once the selected run exposes a local development URL."
+    },
+    {
+      "id": "en sideWorkspace.previewUnavailable.title",
+      "locale": "en-GB",
+      "message": "No preview URL active",
+      "args": {},
+      "expected": "No preview URL active"
+    },
+    {
+      "id": "en sideWorkspace.toggle",
+      "locale": "en-GB",
+      "message": "Toggle side workspace",
+      "args": {},
+      "expected": "Toggle side workspace"
+    },
+    {
+      "id": "en sideWorkspace.tool.changes",
+      "locale": "en-GB",
+      "message": "Changes",
+      "args": {},
+      "expected": "Changes"
+    },
+    {
+      "id": "en sideWorkspace.tool.changesDesc",
+      "locale": "en-GB",
+      "message": "Inspect files modified by the active run",
+      "args": {},
+      "expected": "Inspect files modified by the active run"
+    },
+    {
+      "id": "en sideWorkspace.tool.preview",
+      "locale": "en-GB",
+      "message": "Preview",
+      "args": {},
+      "expected": "Preview"
+    },
+    {
+      "id": "en sideWorkspace.tool.previewDesc",
+      "locale": "en-GB",
+      "message": "Inspect local web or app output",
+      "args": {},
+      "expected": "Inspect local web or app output"
+    },
+    {
+      "id": "en sideWorkspace.tool.terminal",
+      "locale": "en-GB",
+      "message": "Terminal",
+      "args": {},
+      "expected": "Terminal"
+    },
+    {
+      "id": "en sideWorkspace.tool.terminalDesc",
+      "locale": "en-GB",
+      "message": "Stream output from an active run",
+      "args": {},
+      "expected": "Stream output from an active run"
+    },
+    {
+      "id": "en sideWorkspace.workspacesCount count=2",
+      "locale": "en-GB",
+      "message": "{count} workspaces",
+      "args": {
+        "count": 2
+      },
+      "expected": "2 workspaces"
+    },
+    {
+      "id": "en signIn.action.signOut",
+      "locale": "en-GB",
+      "message": "Sign out",
+      "args": {},
+      "expected": "Sign out"
+    },
+    {
+      "id": "en startRun.agent",
+      "locale": "en-GB",
+      "message": "Agent adapter",
+      "args": {},
+      "expected": "Agent adapter"
+    },
+    {
+      "id": "en startRun.chooseFolder",
+      "locale": "en-GB",
+      "message": "Choose folder",
+      "args": {},
+      "expected": "Choose folder"
+    },
+    {
+      "id": "en startRun.folder",
+      "locale": "en-GB",
+      "message": "Folder on machine",
+      "args": {},
+      "expected": "Folder on machine"
+    },
+    {
+      "id": "en startRun.machine",
+      "locale": "en-GB",
+      "message": "Machine",
+      "args": {},
+      "expected": "Machine"
+    },
+    {
+      "id": "en startRun.prompt",
+      "locale": "en-GB",
+      "message": "Task prompt",
+      "args": {},
+      "expected": "Task prompt"
+    },
+    {
+      "id": "en startRun.promptPlaceholder",
+      "locale": "en-GB",
+      "message": "Describe what the agent should build or fix…",
+      "args": {},
+      "expected": "Describe what the agent should build or fix…"
+    },
+    {
+      "id": "en startRun.titleLabel",
+      "locale": "en-GB",
+      "message": "Run title",
+      "args": {},
+      "expected": "Run title"
+    },
+    {
+      "id": "en startRun.titlePlaceholder",
+      "locale": "en-GB",
+      "message": "Short summary of this run",
+      "args": {},
+      "expected": "Short summary of this run"
+    },
+    {
+      "id": "en system.apiStatus",
+      "locale": "en-GB",
+      "message": "Node API",
+      "args": {},
+      "expected": "Node API"
+    },
+    {
+      "id": "en system.communityEdition",
+      "locale": "en-GB",
+      "message": "Community Edition",
+      "args": {},
+      "expected": "Community Edition"
+    },
+    {
+      "id": "en system.communityUnlocks",
+      "locale": "en-GB",
+      "message": "Open-source core on your own infrastructure with full local privacy.",
+      "args": {},
+      "expected": "Open-source core on your own infrastructure with full local privacy."
+    },
+    {
+      "id": "en system.connected",
+      "locale": "en-GB",
+      "message": "Connected",
+      "args": {},
+      "expected": "Connected"
+    },
+    {
+      "id": "en system.database",
+      "locale": "en-GB",
+      "message": "Database",
+      "args": {},
+      "expected": "Database"
+    },
+    {
+      "id": "en system.eventStream",
+      "locale": "en-GB",
+      "message": "Live stream",
+      "args": {},
+      "expected": "Live stream"
+    },
+    {
+      "id": "en system.healthTitle",
+      "locale": "en-GB",
+      "message": "Node health",
+      "args": {},
+      "expected": "Node health"
+    },
+    {
+      "id": "en system.offline",
+      "locale": "en-GB",
+      "message": "Offline",
+      "args": {},
+      "expected": "Offline"
+    },
+    {
+      "id": "en system.perpetual",
+      "locale": "en-GB",
+      "message": "Included",
+      "args": {},
+      "expected": "Included"
+    },
+    {
+      "id": "en system.singleOwnerCommunity",
+      "locale": "en-GB",
+      "message": "Single-owner local deployment",
+      "args": {},
+      "expected": "Single-owner local deployment"
+    },
+    {
+      "id": "en system.tab.licences",
+      "locale": "en-GB",
+      "message": "Edition & licences",
+      "args": {},
+      "expected": "Edition & licences"
+    },
+    {
+      "id": "en system.tab.status",
+      "locale": "en-GB",
+      "message": "Status & nodes",
+      "args": {},
+      "expected": "Status & nodes"
+    },
+    {
+      "id": "en system.version",
+      "locale": "en-GB",
+      "message": "Node version",
+      "args": {},
+      "expected": "Node version"
+    },
+    {
+      "id": "en usage.billing.api",
+      "locale": "en-GB",
+      "message": "Pay-as-you-go",
+      "args": {},
+      "expected": "Pay-as-you-go"
+    },
+    {
+      "id": "en usage.billing.subscriptions",
+      "locale": "en-GB",
+      "message": "Plan / Subscription",
+      "args": {},
+      "expected": "Plan / Subscription"
+    },
+    {
+      "id": "en usage.chart.byRun",
+      "locale": "en-GB",
+      "message": "Cost by run",
+      "args": {},
+      "expected": "Cost by run"
+    },
+    {
+      "id": "en usage.chart.mix",
+      "locale": "en-GB",
+      "message": "Provider mix",
+      "args": {},
+      "expected": "Provider mix"
+    },
+    {
+      "id": "en usage.kpi.runs",
+      "locale": "en-GB",
+      "message": "Runs",
+      "args": {},
+      "expected": "Runs"
+    },
+    {
+      "id": "en usage.multiDayUnavailableBody",
+      "locale": "en-GB",
+      "message": "Historical multi-day breakdown endpoints are not exposed yet; showing today’s billing window.",
+      "args": {},
+      "expected": "Historical multi-day breakdown endpoints are not exposed yet; showing today’s billing window."
+    },
+    {
+      "id": "en usage.multiDayUnavailableTitle",
+      "locale": "en-GB",
+      "message": "Today’s window only",
+      "args": {},
+      "expected": "Today’s window only"
+    },
+    {
+      "id": "en usage.periodGroup",
+      "locale": "en-GB",
+      "message": "Billing window",
+      "args": {},
+      "expected": "Billing window"
+    },
+    {
+      "id": "en usage.runs.activeAccounts count=2",
+      "locale": "en-GB",
+      "message": "{count} linked accounts",
+      "args": {
+        "count": 2
+      },
+      "expected": "2 linked accounts"
+    },
+    {
+      "id": "en window.close",
+      "locale": "en-GB",
+      "message": "Close window",
+      "args": {},
+      "expected": "Close window"
+    },
+    {
+      "id": "en window.maximize",
+      "locale": "en-GB",
+      "message": "Zoom window",
+      "args": {},
+      "expected": "Zoom window"
+    },
+    {
+      "id": "en window.minimize",
+      "locale": "en-GB",
+      "message": "Minimise window",
+      "args": {},
+      "expected": "Minimise window"
+    },
+    {
+      "id": "en wizard.agents.subtitle",
+      "locale": "en-GB",
+      "message": "Pick the machine and agent adapter to use.",
+      "args": {},
+      "expected": "Pick the machine and agent adapter to use."
+    },
+    {
+      "id": "en wizard.basics.nameLabel",
+      "locale": "en-GB",
+      "message": "Workspace name",
+      "args": {},
+      "expected": "Workspace name"
+    },
+    {
+      "id": "en wizard.basics.namePlaceholder",
+      "locale": "en-GB",
+      "message": "My project",
+      "args": {},
+      "expected": "My project"
+    },
+    {
+      "id": "en wizard.basics.subtitle",
+      "locale": "en-GB",
+      "message": "Name the workspace and choose a colour and icon.",
+      "args": {},
+      "expected": "Name the workspace and choose a colour and icon."
+    },
+    {
+      "id": "en wizard.createAction",
+      "locale": "en-GB",
+      "message": "Create & start run",
+      "args": {},
+      "expected": "Create & start run"
+    },
+    {
+      "id": "en wizard.createdAndStarted",
+      "locale": "en-GB",
+      "message": "Workspace created and first run started.",
+      "args": {},
+      "expected": "Workspace created and first run started."
+    },
+    {
+      "id": "en wizard.folder.subtitle",
+      "locale": "en-GB",
+      "message": "Choose the project directory on your machine.",
+      "args": {},
+      "expected": "Choose the project directory on your machine."
+    },
+    {
+      "id": "en wizard.launchFirstRun",
+      "locale": "en-GB",
+      "message": "Launch initial run immediately",
+      "args": {},
+      "expected": "Launch initial run immediately"
+    },
+    {
+      "id": "en wizard.mode.heading",
+      "locale": "en-GB",
+      "message": "How should this project start?",
+      "args": {},
+      "expected": "How should this project start?"
+    },
+    {
+      "id": "en wizard.mode.importDesc",
+      "locale": "en-GB",
+      "message": "Connect a remote repository URL",
+      "args": {},
+      "expected": "Connect a remote repository URL"
+    },
+    {
+      "id": "en wizard.mode.importTitle",
+      "locale": "en-GB",
+      "message": "Import repository",
+      "args": {},
+      "expected": "Import repository"
+    },
+    {
+      "id": "en wizard.mode.localDesc",
+      "locale": "en-GB",
+      "message": "Attach a folder already on one of your machines",
+      "args": {},
+      "expected": "Attach a folder already on one of your machines"
+    },
+    {
+      "id": "en wizard.mode.localTitle",
+      "locale": "en-GB",
+      "message": "Use a local folder",
+      "args": {},
+      "expected": "Use a local folder"
+    },
+    {
+      "id": "en wizard.mode.newDesc",
+      "locale": "en-GB",
+      "message": "Create an empty workspace ready for new runs",
+      "args": {},
+      "expected": "Create an empty workspace ready for new runs"
+    },
+    {
+      "id": "en wizard.mode.newTitle",
+      "locale": "en-GB",
+      "message": "Blank workspace",
+      "args": {},
+      "expected": "Blank workspace"
+    },
+    {
+      "id": "en wizard.mode.subtitle",
+      "locale": "en-GB",
+      "message": "Start locally now or connect an existing project folder.",
+      "args": {},
+      "expected": "Start locally now or connect an existing project folder."
+    },
+    {
+      "id": "en wizard.nav",
+      "locale": "en-GB",
+      "message": "New workspace",
+      "args": {},
+      "expected": "New workspace"
+    },
+    {
+      "id": "en wizard.noOnlineRunner",
+      "locale": "en-GB",
+      "message": "No runner is currently online. You can still create the workspace and run tasks once a runner connects.",
+      "args": {},
+      "expected": "No runner is currently online. You can still create the workspace and run tasks once a runner connects."
+    },
+    {
+      "id": "en wizard.prompt.subtitle",
+      "locale": "en-GB",
+      "message": "Optional: describe the first task to run right after creation.",
+      "args": {},
+      "expected": "Optional: describe the first task to run right after creation."
+    },
+    {
+      "id": "en wizard.remoteUnavailable",
+      "locale": "en-GB",
+      "message": "Remote repository cloning is not yet exposed by this node. Choose a local folder on a connected machine.",
+      "args": {},
+      "expected": "Remote repository cloning is not yet exposed by this node. Choose a local folder on a connected machine."
+    },
+    {
+      "id": "en wizard.review.subtitle",
+      "locale": "en-GB",
+      "message": "Review workspace settings before creating.",
+      "args": {},
+      "expected": "Review workspace settings before creating."
+    },
+    {
+      "id": "en wizard.step.agents",
+      "locale": "en-GB",
+      "message": "Machine & agent",
+      "args": {},
+      "expected": "Machine & agent"
+    },
+    {
+      "id": "en wizard.step.basics",
+      "locale": "en-GB",
+      "message": "Basics",
+      "args": {},
+      "expected": "Basics"
+    },
+    {
+      "id": "en wizard.step.folder",
+      "locale": "en-GB",
+      "message": "Folder",
+      "args": {},
+      "expected": "Folder"
+    },
+    {
+      "id": "en wizard.step.mode",
+      "locale": "en-GB",
+      "message": "Source",
+      "args": {},
+      "expected": "Source"
+    },
+    {
+      "id": "en wizard.step.prompt",
+      "locale": "en-GB",
+      "message": "First task",
+      "args": {},
+      "expected": "First task"
+    },
+    {
+      "id": "en wizard.step.review",
+      "locale": "en-GB",
+      "message": "Review",
+      "args": {},
+      "expected": "Review"
+    },
+    {
+      "id": "en wizard.stepOf current=1 total=5",
+      "locale": "en-GB",
+      "message": "Step {current} of {total}",
+      "args": {
+        "current": 1,
+        "total": 5
+      },
+      "expected": "Step 1 of 5"
+    },
+    {
+      "id": "en wizard.subtitle",
+      "locale": "en-GB",
+      "message": "Set up a workspace and optional first agent run.",
+      "args": {},
+      "expected": "Set up a workspace and optional first agent run."
+    },
+    {
+      "id": "en wizard.title",
+      "locale": "en-GB",
+      "message": "New workspace",
+      "args": {},
+      "expected": "New workspace"
+    },
+    {
+      "id": "en wizard.workspaceCreated",
+      "locale": "en-GB",
+      "message": "Workspace created.",
+      "args": {},
+      "expected": "Workspace created."
+    },
+    {
+      "id": "en workspace.create",
+      "locale": "en-GB",
+      "message": "Create workspace",
+      "args": {},
+      "expected": "Create workspace"
+    },
+    {
+      "id": "en workspace.defaultName",
+      "locale": "en-GB",
+      "message": "Default workspace",
+      "args": {},
+      "expected": "Default workspace"
+    },
+    {
+      "id": "en workspace.manageAll",
+      "locale": "en-GB",
+      "message": "Manage workspaces",
+      "args": {},
+      "expected": "Manage workspaces"
+    },
+    {
       "id": "ar glossary.notch",
       "locale": "ar-u-nu-latn",
       "message": "الشريط",
@@ -21479,6 +23483,2010 @@
         "brand": "ديوان"
       },
       "expected": "سجّل الدخول مجددًا لمتابعة إعداد ديوان"
+    },
+    {
+      "id": "ar account.ownerRole",
+      "locale": "ar-u-nu-latn",
+      "message": "المالك",
+      "args": {},
+      "expected": "المالك"
+    },
+    {
+      "id": "ar agents.filter.active",
+      "locale": "ar-u-nu-latn",
+      "message": "نشطة",
+      "args": {},
+      "expected": "نشطة"
+    },
+    {
+      "id": "ar agents.filter.recent",
+      "locale": "ar-u-nu-latn",
+      "message": "أخيرة",
+      "args": {},
+      "expected": "أخيرة"
+    },
+    {
+      "id": "ar agents.noAccounts.body",
+      "locale": "ar-u-nu-latn",
+      "message": "اربط حساب مزوّد أثناء الإعداد أو عبر واجهة العقدة لبدء التشغيلات.",
+      "args": {},
+      "expected": "اربط حساب مزوّد أثناء الإعداد أو عبر واجهة العقدة لبدء التشغيلات."
+    },
+    {
+      "id": "ar agents.noAccounts.title",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد حسابات مزوّدين متصلة",
+      "args": {},
+      "expected": "لا توجد حسابات مزوّدين متصلة"
+    },
+    {
+      "id": "ar appearance.accent.iris",
+      "locale": "ar-u-nu-latn",
+      "message": "سوسني",
+      "args": {},
+      "expected": "سوسني"
+    },
+    {
+      "id": "ar appearance.accent.label",
+      "locale": "ar-u-nu-latn",
+      "message": "لون التمييز",
+      "args": {},
+      "expected": "لون التمييز"
+    },
+    {
+      "id": "ar appearance.accent.leaf",
+      "locale": "ar-u-nu-latn",
+      "message": "عشبي",
+      "args": {},
+      "expected": "عشبي"
+    },
+    {
+      "id": "ar appearance.accent.plum",
+      "locale": "ar-u-nu-latn",
+      "message": "برقوقي",
+      "args": {},
+      "expected": "برقوقي"
+    },
+    {
+      "id": "ar appearance.accent.rose",
+      "locale": "ar-u-nu-latn",
+      "message": "وردي",
+      "args": {},
+      "expected": "وردي"
+    },
+    {
+      "id": "ar appearance.accent.sunflower",
+      "locale": "ar-u-nu-latn",
+      "message": "شمسي",
+      "args": {},
+      "expected": "شمسي"
+    },
+    {
+      "id": "ar appearance.accent.teal",
+      "locale": "ar-u-nu-latn",
+      "message": "فيروزي",
+      "args": {},
+      "expected": "فيروزي"
+    },
+    {
+      "id": "ar appearance.backdrop.chooseImage",
+      "locale": "ar-u-nu-latn",
+      "message": "اختيار صورة…",
+      "args": {},
+      "expected": "اختيار صورة…"
+    },
+    {
+      "id": "ar appearance.backdrop.clearImage",
+      "locale": "ar-u-nu-latn",
+      "message": "إزالة الصورة",
+      "args": {},
+      "expected": "إزالة الصورة"
+    },
+    {
+      "id": "ar appearance.backdrop.label",
+      "locale": "ar-u-nu-latn",
+      "message": "خلفية النافذة",
+      "args": {},
+      "expected": "خلفية النافذة"
+    },
+    {
+      "id": "ar appearance.colorVision.blueYellow",
+      "locale": "ar-u-nu-latn",
+      "message": "أزرق وأصفر",
+      "args": {},
+      "expected": "أزرق وأصفر"
+    },
+    {
+      "id": "ar appearance.colorVision.desc",
+      "locale": "ar-u-nu-latn",
+      "message": "تعديل ألوان الحالات لتسهيل التمييز البصري",
+      "args": {},
+      "expected": "تعديل ألوان الحالات لتسهيل التمييز البصري"
+    },
+    {
+      "id": "ar appearance.colorVision.label",
+      "locale": "ar-u-nu-latn",
+      "message": "رؤية الألوان",
+      "args": {},
+      "expected": "رؤية الألوان"
+    },
+    {
+      "id": "ar appearance.colorVision.none",
+      "locale": "ar-u-nu-latn",
+      "message": "افتراضي",
+      "args": {},
+      "expected": "افتراضي"
+    },
+    {
+      "id": "ar appearance.colorVision.redGreen",
+      "locale": "ar-u-nu-latn",
+      "message": "أحمر وأخضر",
+      "args": {},
+      "expected": "أحمر وأخضر"
+    },
+    {
+      "id": "ar appearance.controls.label",
+      "locale": "ar-u-nu-latn",
+      "message": "التحكّم والتباين",
+      "args": {},
+      "expected": "التحكّم والتباين"
+    },
+    {
+      "id": "ar appearance.highContrast.desc",
+      "locale": "ar-u-nu-latn",
+      "message": "حدود أوضح ونص أغمق وألواح معتمة",
+      "args": {},
+      "expected": "حدود أوضح ونص أغمق وألواح معتمة"
+    },
+    {
+      "id": "ar appearance.highContrast.label",
+      "locale": "ar-u-nu-latn",
+      "message": "تباين عالٍ",
+      "args": {},
+      "expected": "تباين عالٍ"
+    },
+    {
+      "id": "ar appearance.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "السمة ولون التمييز والخلفية وإعدادات الوضوح البصري.",
+      "args": {},
+      "expected": "السمة ولون التمييز والخلفية وإعدادات الوضوح البصري."
+    },
+    {
+      "id": "ar appearance.theme.label",
+      "locale": "ar-u-nu-latn",
+      "message": "السمة",
+      "args": {},
+      "expected": "السمة"
+    },
+    {
+      "id": "ar appearance.theme.sample",
+      "locale": "ar-u-nu-latn",
+      "message": "عينة",
+      "args": {},
+      "expected": "عينة"
+    },
+    {
+      "id": "ar appearance.toggleDark",
+      "locale": "ar-u-nu-latn",
+      "message": "تبديل الوضع الداكن",
+      "args": {},
+      "expected": "تبديل الوضع الداكن"
+    },
+    {
+      "id": "ar appearance.toolbarLabels.desc",
+      "locale": "ar-u-nu-latn",
+      "message": "إظهار تسميات نصية بجانب أزرار الإجراءات في شريط الأدوات",
+      "args": {},
+      "expected": "إظهار تسميات نصية بجانب أزرار الإجراءات في شريط الأدوات"
+    },
+    {
+      "id": "ar appearance.toolbarLabels.iconAndText",
+      "locale": "ar-u-nu-latn",
+      "message": "أيقونة ونص",
+      "args": {},
+      "expected": "أيقونة ونص"
+    },
+    {
+      "id": "ar appearance.toolbarLabels.iconOnly",
+      "locale": "ar-u-nu-latn",
+      "message": "أيقونة فقط",
+      "args": {},
+      "expected": "أيقونة فقط"
+    },
+    {
+      "id": "ar appearance.toolbarLabels.label",
+      "locale": "ar-u-nu-latn",
+      "message": "تسميات شريط الأدوات",
+      "args": {},
+      "expected": "تسميات شريط الأدوات"
+    },
+    {
+      "id": "ar assistant.ask",
+      "locale": "ar-u-nu-latn",
+      "message": "اسأل",
+      "args": {},
+      "expected": "اسأل"
+    },
+    {
+      "id": "ar assistant.clear",
+      "locale": "ar-u-nu-latn",
+      "message": "مسح",
+      "args": {},
+      "expected": "مسح"
+    },
+    {
+      "id": "ar assistant.greeting",
+      "locale": "ar-u-nu-latn",
+      "message": "اسأل عن الوكلاء النشطين أو حالة الأجهزة أو استهلاك الفترة الحالية.",
+      "args": {},
+      "expected": "اسأل عن الوكلاء النشطين أو حالة الأجهزة أو استهلاك الفترة الحالية."
+    },
+    {
+      "id": "ar assistant.local.machinesReply online=1 total=2",
+      "locale": "ar-u-nu-latn",
+      "message": "الأجهزة المتصلة (⁨{online}⁩ من أصل ⁨{total}⁩) هي ⁨{names}⁩.",
+      "args": {
+        "online": 1,
+        "total": 2,
+        "names": "Mac Studio"
+      },
+      "expected": "الأجهزة المتصلة (⁨1⁩ من أصل ⁨2⁩) هي ⁨Mac Studio⁩."
+    },
+    {
+      "id": "ar assistant.local.noInference running=2 online=1",
+      "locale": "ar-u-nu-latn",
+      "message": "لم يُربط مزوّد للمساعد بعد. يعمل الآن ⁨{running}⁩ من التشغيلات عبر ⁨{online}⁩ من الأجهزة المتصلة.",
+      "args": {
+        "running": 2,
+        "online": 1
+      },
+      "expected": "لم يُربط مزوّد للمساعد بعد. يعمل الآن ⁨2⁩ من التشغيلات عبر ⁨1⁩ من الأجهزة المتصلة."
+    },
+    {
+      "id": "ar assistant.local.summaryReply needsYou=1 running=2 workspaces=2 accounts=2",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{needsYou}⁩ بانتظارك، و⁨{running}⁩ قيد التشغيل، و⁨{workspaces}⁩ من مساحات العمل، و⁨{accounts}⁩ من الحسابات.",
+      "args": {
+        "needsYou": 1,
+        "running": 2,
+        "workspaces": 2,
+        "accounts": 2
+      },
+      "expected": "⁨1⁩ بانتظارك، و⁨2⁩ قيد التشغيل، و⁨2⁩ من مساحات العمل، و⁨2⁩ من الحسابات."
+    },
+    {
+      "id": "ar assistant.local.unavailable",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر الوصول إلى العقدة لقراءة بيانات الاستهلاك.",
+      "args": {},
+      "expected": "تعذّر الوصول إلى العقدة لقراءة بيانات الاستهلاك."
+    },
+    {
+      "id": "ar assistant.local.usageReply accounts=2",
+      "locale": "ar-u-nu-latn",
+      "message": "بلغ الاستهلاك الحالي ⁨{cost}⁩ إجمالًا عبر ⁨{accounts}⁩ من الحسابات.",
+      "args": {
+        "cost": "$12.40",
+        "accounts": 2
+      },
+      "expected": "بلغ الاستهلاك الحالي ⁨$12.40⁩ إجمالًا عبر ⁨2⁩ من الحسابات."
+    },
+    {
+      "id": "ar assistant.localMode",
+      "locale": "ar-u-nu-latn",
+      "message": "استعلامات العقدة المحلية",
+      "args": {},
+      "expected": "استعلامات العقدة المحلية"
+    },
+    {
+      "id": "ar assistant.name",
+      "locale": "ar-u-nu-latn",
+      "message": "الروبوت",
+      "args": {},
+      "expected": "الروبوت"
+    },
+    {
+      "id": "ar assistant.placeholder",
+      "locale": "ar-u-nu-latn",
+      "message": "اسأل المساعد…",
+      "args": {},
+      "expected": "اسأل المساعد…"
+    },
+    {
+      "id": "ar assistant.send",
+      "locale": "ar-u-nu-latn",
+      "message": "إرسال",
+      "args": {},
+      "expected": "إرسال"
+    },
+    {
+      "id": "ar assistant.suggestion.machines",
+      "locale": "ar-u-nu-latn",
+      "message": "ما الأجهزة المتصلة الآن؟",
+      "args": {},
+      "expected": "ما الأجهزة المتصلة الآن؟"
+    },
+    {
+      "id": "ar assistant.suggestion.needs",
+      "locale": "ar-u-nu-latn",
+      "message": "ما الذي يحتاج إلى انتباهي اليوم؟",
+      "args": {},
+      "expected": "ما الذي يحتاج إلى انتباهي اليوم؟"
+    },
+    {
+      "id": "ar assistant.suggestion.spend",
+      "locale": "ar-u-nu-latn",
+      "message": "كم بلغ الاستهلاك حتى الآن؟",
+      "args": {},
+      "expected": "كم بلغ الاستهلاك حتى الآن؟"
+    },
+    {
+      "id": "ar assistant.title",
+      "locale": "ar-u-nu-latn",
+      "message": "المساعد",
+      "args": {},
+      "expected": "المساعد"
+    },
+    {
+      "id": "ar assistant.you",
+      "locale": "ar-u-nu-latn",
+      "message": "أنت",
+      "args": {},
+      "expected": "أنت"
+    },
+    {
+      "id": "ar board.col.done",
+      "locale": "ar-u-nu-latn",
+      "message": "مكتمل",
+      "args": {},
+      "expected": "مكتمل"
+    },
+    {
+      "id": "ar board.col.inProgress",
+      "locale": "ar-u-nu-latn",
+      "message": "قيد التنفيذ",
+      "args": {},
+      "expected": "قيد التنفيذ"
+    },
+    {
+      "id": "ar board.col.needsYou",
+      "locale": "ar-u-nu-latn",
+      "message": "بانتظارك",
+      "args": {},
+      "expected": "بانتظارك"
+    },
+    {
+      "id": "ar board.col.ready",
+      "locale": "ar-u-nu-latn",
+      "message": "في الانتظار",
+      "args": {},
+      "expected": "في الانتظار"
+    },
+    {
+      "id": "ar board.empty.body",
+      "locale": "ar-u-nu-latn",
+      "message": "ابدأ تشغيل وكيل من الرئيسية أو صفحة الوكلاء لمتابعة تقدّمه على اللوحة.",
+      "args": {},
+      "expected": "ابدأ تشغيل وكيل من الرئيسية أو صفحة الوكلاء لمتابعة تقدّمه على اللوحة."
+    },
+    {
+      "id": "ar board.empty.title",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد تشغيلات على اللوحة بعد",
+      "args": {},
+      "expected": "لا توجد تشغيلات على اللوحة بعد"
+    },
+    {
+      "id": "ar board.runsBackedNotice",
+      "locale": "ar-u-nu-latn",
+      "message": "تُعرض هنا التشغيلات المباشرة من العقدة. ستُضاف المهام متعددة الخطوات للمشروع عند ربط محرّك المسارات.",
+      "args": {},
+      "expected": "تُعرض هنا التشغيلات المباشرة من العقدة. ستُضاف المهام متعددة الخطوات للمشروع عند ربط محرّك المسارات."
+    },
+    {
+      "id": "ar board.sheet.openFull",
+      "locale": "ar-u-nu-latn",
+      "message": "فتح التشغيل كاملًا",
+      "args": {},
+      "expected": "فتح التشغيل كاملًا"
+    },
+    {
+      "id": "ar board.view.board",
+      "locale": "ar-u-nu-latn",
+      "message": "اللوحة",
+      "args": {},
+      "expected": "اللوحة"
+    },
+    {
+      "id": "ar board.view.list",
+      "locale": "ar-u-nu-latn",
+      "message": "القائمة",
+      "args": {},
+      "expected": "القائمة"
+    },
+    {
+      "id": "ar common.back",
+      "locale": "ar-u-nu-latn",
+      "message": "رجوع",
+      "args": {},
+      "expected": "رجوع"
+    },
+    {
+      "id": "ar common.cancel",
+      "locale": "ar-u-nu-latn",
+      "message": "إلغاء",
+      "args": {},
+      "expected": "إلغاء"
+    },
+    {
+      "id": "ar common.close",
+      "locale": "ar-u-nu-latn",
+      "message": "إغلاق",
+      "args": {},
+      "expected": "إغلاق"
+    },
+    {
+      "id": "ar common.continue",
+      "locale": "ar-u-nu-latn",
+      "message": "متابعة",
+      "args": {},
+      "expected": "متابعة"
+    },
+    {
+      "id": "ar common.done",
+      "locale": "ar-u-nu-latn",
+      "message": "تم",
+      "args": {},
+      "expected": "تم"
+    },
+    {
+      "id": "ar common.error",
+      "locale": "ar-u-nu-latn",
+      "message": "خطأ",
+      "args": {},
+      "expected": "خطأ"
+    },
+    {
+      "id": "ar common.loading",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ التحميل…",
+      "args": {},
+      "expected": "جارٍ التحميل…"
+    },
+    {
+      "id": "ar common.notice",
+      "locale": "ar-u-nu-latn",
+      "message": "ملاحظة",
+      "args": {},
+      "expected": "ملاحظة"
+    },
+    {
+      "id": "ar common.open",
+      "locale": "ar-u-nu-latn",
+      "message": "فتح",
+      "args": {},
+      "expected": "فتح"
+    },
+    {
+      "id": "ar common.readOnly",
+      "locale": "ar-u-nu-latn",
+      "message": "للقراءة فقط",
+      "args": {},
+      "expected": "للقراءة فقط"
+    },
+    {
+      "id": "ar common.save",
+      "locale": "ar-u-nu-latn",
+      "message": "حفظ",
+      "args": {},
+      "expected": "حفظ"
+    },
+    {
+      "id": "ar common.saving",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ الحفظ…",
+      "args": {},
+      "expected": "جارٍ الحفظ…"
+    },
+    {
+      "id": "ar firstRun.codes.copied",
+      "locale": "ar-u-nu-latn",
+      "message": "تم النسخ",
+      "args": {},
+      "expected": "تم النسخ"
+    },
+    {
+      "id": "ar firstRun.codes.copy",
+      "locale": "ar-u-nu-latn",
+      "message": "نسخ الرموز",
+      "args": {},
+      "expected": "نسخ الرموز"
+    },
+    {
+      "id": "ar firstRun.codes.download",
+      "locale": "ar-u-nu-latn",
+      "message": "حفظ كملف نصي",
+      "args": {},
+      "expected": "حفظ كملف نصي"
+    },
+    {
+      "id": "ar firstRun.tag.recommended",
+      "locale": "ar-u-nu-latn",
+      "message": "موصى به",
+      "args": {},
+      "expected": "موصى به"
+    },
+    {
+      "id": "ar home.action.startRun",
+      "locale": "ar-u-nu-latn",
+      "message": "بدء تشغيل",
+      "args": {},
+      "expected": "بدء تشغيل"
+    },
+    {
+      "id": "ar home.needsYou",
+      "locale": "ar-u-nu-latn",
+      "message": "بانتظارك",
+      "args": {},
+      "expected": "بانتظارك"
+    },
+    {
+      "id": "ar home.sinceYouLastLooked",
+      "locale": "ar-u-nu-latn",
+      "message": "منذ آخر زيارة",
+      "args": {},
+      "expected": "منذ آخر زيارة"
+    },
+    {
+      "id": "ar inbox.empty.body",
+      "locale": "ar-u-nu-latn",
+      "message": "تظهر هنا التشغيلات المتوقفة والنتائج المكتملة والتنبيهات الأمنية فور وصولها.",
+      "args": {},
+      "expected": "تظهر هنا التشغيلات المتوقفة والنتائج المكتملة والتنبيهات الأمنية فور وصولها."
+    },
+    {
+      "id": "ar inbox.empty.title",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد إشعارات جديدة",
+      "args": {},
+      "expected": "لا توجد إشعارات جديدة"
+    },
+    {
+      "id": "ar inbox.filter.all",
+      "locale": "ar-u-nu-latn",
+      "message": "الكل",
+      "args": {},
+      "expected": "الكل"
+    },
+    {
+      "id": "ar inbox.filter.needsYou",
+      "locale": "ar-u-nu-latn",
+      "message": "بانتظارك",
+      "args": {},
+      "expected": "بانتظارك"
+    },
+    {
+      "id": "ar inbox.filter.updates",
+      "locale": "ar-u-nu-latn",
+      "message": "التحديثات",
+      "args": {},
+      "expected": "التحديثات"
+    },
+    {
+      "id": "ar inbox.markAllRead",
+      "locale": "ar-u-nu-latn",
+      "message": "تحديد الكل كمقروء",
+      "args": {},
+      "expected": "تحديد الكل كمقروء"
+    },
+    {
+      "id": "ar inbox.title",
+      "locale": "ar-u-nu-latn",
+      "message": "صندوق الوارد",
+      "args": {},
+      "expected": "صندوق الوارد"
+    },
+    {
+      "id": "ar library.artifactsSection",
+      "locale": "ar-u-nu-latn",
+      "message": "مخرجات التشغيلات الأخيرة",
+      "args": {},
+      "expected": "مخرجات التشغيلات الأخيرة"
+    },
+    {
+      "id": "ar library.builtInEnAr",
+      "locale": "ar-u-nu-latn",
+      "message": "العربية الفصحى والإنجليزية",
+      "args": {},
+      "expected": "العربية الفصحى والإنجليزية"
+    },
+    {
+      "id": "ar library.builtInEnArDesc",
+      "locale": "ar-u-nu-latn",
+      "message": "لغتا الواجهة المدمجتان مع دعم كامل التخطيط بالاتجاهين",
+      "args": {},
+      "expected": "لغتا الواجهة المدمجتان مع دعم كامل التخطيط بالاتجاهين"
+    },
+    {
+      "id": "ar library.empty.body",
+      "locale": "ar-u-nu-latn",
+      "message": "ستظهر هنا الملفات التي أنشأتها أو عدّلتها تشغيلات الوكلاء.",
+      "args": {},
+      "expected": "ستظهر هنا الملفات التي أنشأتها أو عدّلتها تشغيلات الوكلاء."
+    },
+    {
+      "id": "ar library.empty.title",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد مخرجات مسجّلة بعد",
+      "args": {},
+      "expected": "لا توجد مخرجات مسجّلة بعد"
+    },
+    {
+      "id": "ar library.skillsUnavailable",
+      "locale": "ar-u-nu-latn",
+      "message": "ستظهر حزم المهارات والموصلات الخارجية هنا فور تهيئتها على العقدة.",
+      "args": {},
+      "expected": "ستظهر حزم المهارات والموصلات الخارجية هنا فور تهيئتها على العقدة."
+    },
+    {
+      "id": "ar library.tab.artifacts",
+      "locale": "ar-u-nu-latn",
+      "message": "المخرجات",
+      "args": {},
+      "expected": "المخرجات"
+    },
+    {
+      "id": "ar library.tab.skills",
+      "locale": "ar-u-nu-latn",
+      "message": "المهارات والحزم",
+      "args": {},
+      "expected": "المهارات والحزم"
+    },
+    {
+      "id": "ar machines.addMachine",
+      "locale": "ar-u-nu-latn",
+      "message": "إضافة جهاز",
+      "args": {},
+      "expected": "إضافة جهاز"
+    },
+    {
+      "id": "ar machines.empty",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد أجهزة مسجّلة بعد.",
+      "args": {},
+      "expected": "لا توجد أجهزة مسجّلة بعد."
+    },
+    {
+      "id": "ar machines.enrollmentCreated",
+      "locale": "ar-u-nu-latn",
+      "message": "نُسخ رمز تسجيل الجهاز إلى الحافظة.",
+      "args": {},
+      "expected": "نُسخ رمز تسجيل الجهاز إلى الحافظة."
+    },
+    {
+      "id": "ar machines.manage",
+      "locale": "ar-u-nu-latn",
+      "message": "إدارة الأجهزة",
+      "args": {},
+      "expected": "إدارة الأجهزة"
+    },
+    {
+      "id": "ar machines.rowSummary online=2 active=1",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{online}⁩ متصل، و⁨{active}⁩ قيد التشغيل",
+      "args": {
+        "online": 2,
+        "active": 1
+      },
+      "expected": "⁨2⁩ متصل، و⁨1⁩ قيد التشغيل"
+    },
+    {
+      "id": "ar nav.library",
+      "locale": "ar-u-nu-latn",
+      "message": "المكتبة",
+      "args": {},
+      "expected": "المكتبة"
+    },
+    {
+      "id": "ar nav.members",
+      "locale": "ar-u-nu-latn",
+      "message": "الأعضاء",
+      "args": {},
+      "expected": "الأعضاء"
+    },
+    {
+      "id": "ar nav.overview",
+      "locale": "ar-u-nu-latn",
+      "message": "نظرة عامة",
+      "args": {},
+      "expected": "نظرة عامة"
+    },
+    {
+      "id": "ar nav.system",
+      "locale": "ar-u-nu-latn",
+      "message": "النظام",
+      "args": {},
+      "expected": "النظام"
+    },
+    {
+      "id": "ar nav.workspaces",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحات العمل",
+      "args": {},
+      "expected": "مساحات العمل"
+    },
+    {
+      "id": "ar overview.digestSummary count=4",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{count}⁩ تشغيلات مكتملة، بتكلفة ⁨{cost}⁩",
+      "args": {
+        "count": 4,
+        "cost": "$12.40"
+      },
+      "expected": "⁨4⁩ تشغيلات مكتملة، بتكلفة ⁨$12.40⁩"
+    },
+    {
+      "id": "ar overview.machinesAndAccounts",
+      "locale": "ar-u-nu-latn",
+      "message": "الأجهزة والحسابات",
+      "args": {},
+      "expected": "الأجهزة والحسابات"
+    },
+    {
+      "id": "ar overview.setupComplete",
+      "locale": "ar-u-nu-latn",
+      "message": "جاهز",
+      "args": {},
+      "expected": "جاهز"
+    },
+    {
+      "id": "ar palette.group.actions",
+      "locale": "ar-u-nu-latn",
+      "message": "الإجراءات",
+      "args": {},
+      "expected": "الإجراءات"
+    },
+    {
+      "id": "ar palette.group.navigate",
+      "locale": "ar-u-nu-latn",
+      "message": "انتقال إلى",
+      "args": {},
+      "expected": "انتقال إلى"
+    },
+    {
+      "id": "ar palette.group.runs",
+      "locale": "ar-u-nu-latn",
+      "message": "التشغيلات",
+      "args": {},
+      "expected": "التشغيلات"
+    },
+    {
+      "id": "ar palette.group.workspaces",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحات العمل",
+      "args": {},
+      "expected": "مساحات العمل"
+    },
+    {
+      "id": "ar palette.hintNavigate",
+      "locale": "ar-u-nu-latn",
+      "message": "تنقّل",
+      "args": {},
+      "expected": "تنقّل"
+    },
+    {
+      "id": "ar palette.hintSelect",
+      "locale": "ar-u-nu-latn",
+      "message": "فتح",
+      "args": {},
+      "expected": "فتح"
+    },
+    {
+      "id": "ar palette.noResults",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد نتائج مطابقة",
+      "args": {},
+      "expected": "لا توجد نتائج مطابقة"
+    },
+    {
+      "id": "ar palette.noResultsHint",
+      "locale": "ar-u-nu-latn",
+      "message": "جرّب عبارة أخرى أو اسأل المساعد.",
+      "args": {},
+      "expected": "جرّب عبارة أخرى أو اسأل المساعد."
+    },
+    {
+      "id": "ar palette.placeholder",
+      "locale": "ar-u-nu-latn",
+      "message": "اكتب اسم شاشة أو أمر أو تشغيل…",
+      "args": {},
+      "expected": "اكتب اسم شاشة أو أمر أو تشغيل…"
+    },
+    {
+      "id": "ar palette.trigger",
+      "locale": "ar-u-nu-latn",
+      "message": "بحث أو أمر…",
+      "args": {},
+      "expected": "بحث أو أمر…"
+    },
+    {
+      "id": "ar prefs.account.email",
+      "locale": "ar-u-nu-latn",
+      "message": "البريد الإلكتروني",
+      "args": {},
+      "expected": "البريد الإلكتروني"
+    },
+    {
+      "id": "ar prefs.account.fullName",
+      "locale": "ar-u-nu-latn",
+      "message": "الاسم الكامل",
+      "args": {},
+      "expected": "الاسم الكامل"
+    },
+    {
+      "id": "ar prefs.account.loadingBody",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ جلب بيانات الحساب من العقدة…",
+      "args": {},
+      "expected": "جارٍ جلب بيانات الحساب من العقدة…"
+    },
+    {
+      "id": "ar prefs.account.loadingTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ تحميل الحساب",
+      "args": {},
+      "expected": "جارٍ تحميل الحساب"
+    },
+    {
+      "id": "ar prefs.account.preferredName",
+      "locale": "ar-u-nu-latn",
+      "message": "الاسم المفضّل",
+      "args": {},
+      "expected": "الاسم المفضّل"
+    },
+    {
+      "id": "ar prefs.account.saved",
+      "locale": "ar-u-nu-latn",
+      "message": "تم حفظ إعدادات الحساب.",
+      "args": {},
+      "expected": "تم حفظ إعدادات الحساب."
+    },
+    {
+      "id": "ar prefs.account.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "بيانات الملف الشخصي والمنطقة الزمنية لحساب المالك.",
+      "args": {},
+      "expected": "بيانات الملف الشخصي والمنطقة الزمنية لحساب المالك."
+    },
+    {
+      "id": "ar prefs.account.timezone",
+      "locale": "ar-u-nu-latn",
+      "message": "المنطقة الزمنية",
+      "args": {},
+      "expected": "المنطقة الزمنية"
+    },
+    {
+      "id": "ar prefs.autonomy.autopilot",
+      "locale": "ar-u-nu-latn",
+      "message": "قيادة ذاتية",
+      "args": {},
+      "expected": "قيادة ذاتية"
+    },
+    {
+      "id": "ar prefs.autonomy.autopilotDesc",
+      "locale": "ar-u-nu-latn",
+      "message": "ينفّذ الوكلاء المهام باستقلالية ضمن حدود بيئتهم المعزولة.",
+      "args": {},
+      "expected": "ينفّذ الوكلاء المهام باستقلالية ضمن حدود بيئتهم المعزولة."
+    },
+    {
+      "id": "ar prefs.autonomy.balanced",
+      "locale": "ar-u-nu-latn",
+      "message": "متوازن",
+      "args": {},
+      "expected": "متوازن"
+    },
+    {
+      "id": "ar prefs.autonomy.balancedDesc",
+      "locale": "ar-u-nu-latn",
+      "message": "ينفّذ الوكلاء العمل محليًا ويطلبون الموافقة قبل الإجراءات الحساسة.",
+      "args": {},
+      "expected": "ينفّذ الوكلاء العمل محليًا ويطلبون الموافقة قبل الإجراءات الحساسة."
+    },
+    {
+      "id": "ar prefs.autonomy.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "مستوى الحرية الافتراضي لتشغيلات مساحة العمل.",
+      "args": {},
+      "expected": "مستوى الحرية الافتراضي لتشغيلات مساحة العمل."
+    },
+    {
+      "id": "ar prefs.autonomy.supervised",
+      "locale": "ar-u-nu-latn",
+      "message": "تحت الإشراف",
+      "args": {},
+      "expected": "تحت الإشراف"
+    },
+    {
+      "id": "ar prefs.autonomy.supervisedDesc",
+      "locale": "ar-u-nu-latn",
+      "message": "يطلب الوكلاء الموافقة قبل تعديل الشيفرة أو تشغيل الأوامر.",
+      "args": {},
+      "expected": "يطلب الوكلاء الموافقة قبل تعديل الشيفرة أو تشغيل الأوامر."
+    },
+    {
+      "id": "ar prefs.devices.confirmAction",
+      "locale": "ar-u-nu-latn",
+      "message": "تأكيد",
+      "args": {},
+      "expected": "تأكيد"
+    },
+    {
+      "id": "ar prefs.devices.confirmed",
+      "locale": "ar-u-nu-latn",
+      "message": "مؤكّد",
+      "args": {},
+      "expected": "مؤكّد"
+    },
+    {
+      "id": "ar prefs.devices.pending",
+      "locale": "ar-u-nu-latn",
+      "message": "بانتظار التأكيد",
+      "args": {},
+      "expected": "بانتظار التأكيد"
+    },
+    {
+      "id": "ar prefs.devices.revokeAction",
+      "locale": "ar-u-nu-latn",
+      "message": "سحب الصلاحية",
+      "args": {},
+      "expected": "سحب الصلاحية"
+    },
+    {
+      "id": "ar prefs.devices.revoked",
+      "locale": "ar-u-nu-latn",
+      "message": "مسحوب",
+      "args": {},
+      "expected": "مسحوب"
+    },
+    {
+      "id": "ar prefs.devices.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "الأجهزة المتصلة المخوّلة للوصول إلى جلسة الحساب.",
+      "args": {},
+      "expected": "الأجهزة المتصلة المخوّلة للوصول إلى جلسة الحساب."
+    },
+    {
+      "id": "ar prefs.group.workspace",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحة العمل",
+      "args": {},
+      "expected": "مساحة العمل"
+    },
+    {
+      "id": "ar prefs.group.you",
+      "locale": "ar-u-nu-latn",
+      "message": "أنت",
+      "args": {},
+      "expected": "أنت"
+    },
+    {
+      "id": "ar prefs.language.deviceDesc",
+      "locale": "ar-u-nu-latn",
+      "message": "يُطبّق فورًا على القوائم والرسوم البيانية والتخطيط.",
+      "args": {},
+      "expected": "يُطبّق فورًا على القوائم والرسوم البيانية والتخطيط."
+    },
+    {
+      "id": "ar prefs.language.fontMono",
+      "locale": "ar-u-nu-latn",
+      "message": "خط الشيفرة البرمجية",
+      "args": {},
+      "expected": "خط الشيفرة البرمجية"
+    },
+    {
+      "id": "ar prefs.language.fontMonoDesc",
+      "locale": "ar-u-nu-latn",
+      "message": "يُستخدم للطرفية والسجلات والرموز والقيم الرقمية.",
+      "args": {},
+      "expected": "يُستخدم للطرفية والسجلات والرموز والقيم الرقمية."
+    },
+    {
+      "id": "ar prefs.language.fontSans",
+      "locale": "ar-u-nu-latn",
+      "message": "خط الواجهة",
+      "args": {},
+      "expected": "خط الواجهة"
+    },
+    {
+      "id": "ar prefs.language.fontSansDesc",
+      "locale": "ar-u-nu-latn",
+      "message": "خط متناسق للواجهات العربية والإنجليزية.",
+      "args": {},
+      "expected": "خط متناسق للواجهات العربية والإنجليزية."
+    },
+    {
+      "id": "ar prefs.language.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "لغة الواجهة واتجاه النص والخطوط.",
+      "args": {},
+      "expected": "لغة الواجهة واتجاه النص والخطوط."
+    },
+    {
+      "id": "ar prefs.machines.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "المشغّلات المسجّلة مع هذه العقدة والجاهزة للتنفيذ.",
+      "args": {},
+      "expected": "المشغّلات المسجّلة مع هذه العقدة والجاهزة للتنفيذ."
+    },
+    {
+      "id": "ar prefs.nav.account",
+      "locale": "ar-u-nu-latn",
+      "message": "الحساب",
+      "args": {},
+      "expected": "الحساب"
+    },
+    {
+      "id": "ar prefs.nav.agents",
+      "locale": "ar-u-nu-latn",
+      "message": "الوكلاء والتشغيلات",
+      "args": {},
+      "expected": "الوكلاء والتشغيلات"
+    },
+    {
+      "id": "ar prefs.nav.appearance",
+      "locale": "ar-u-nu-latn",
+      "message": "المظهر",
+      "args": {},
+      "expected": "المظهر"
+    },
+    {
+      "id": "ar prefs.nav.approvals",
+      "locale": "ar-u-nu-latn",
+      "message": "الموافقات",
+      "args": {},
+      "expected": "الموافقات"
+    },
+    {
+      "id": "ar prefs.nav.autonomy",
+      "locale": "ar-u-nu-latn",
+      "message": "الاستقلالية",
+      "args": {},
+      "expected": "الاستقلالية"
+    },
+    {
+      "id": "ar prefs.nav.channels",
+      "locale": "ar-u-nu-latn",
+      "message": "القنوات",
+      "args": {},
+      "expected": "القنوات"
+    },
+    {
+      "id": "ar prefs.nav.devices",
+      "locale": "ar-u-nu-latn",
+      "message": "الأجهزة المتصلة",
+      "args": {},
+      "expected": "الأجهزة المتصلة"
+    },
+    {
+      "id": "ar prefs.nav.extensions",
+      "locale": "ar-u-nu-latn",
+      "message": "الإضافات",
+      "args": {},
+      "expected": "الإضافات"
+    },
+    {
+      "id": "ar prefs.nav.language",
+      "locale": "ar-u-nu-latn",
+      "message": "اللغة",
+      "args": {},
+      "expected": "اللغة"
+    },
+    {
+      "id": "ar prefs.nav.machines",
+      "locale": "ar-u-nu-latn",
+      "message": "الأجهزة",
+      "args": {},
+      "expected": "الأجهزة"
+    },
+    {
+      "id": "ar prefs.nav.notifications",
+      "locale": "ar-u-nu-latn",
+      "message": "الإشعارات",
+      "args": {},
+      "expected": "الإشعارات"
+    },
+    {
+      "id": "ar prefs.nav.privacy",
+      "locale": "ar-u-nu-latn",
+      "message": "الخصوصية",
+      "args": {},
+      "expected": "الخصوصية"
+    },
+    {
+      "id": "ar prefs.nav.projects",
+      "locale": "ar-u-nu-latn",
+      "message": "المشاريع",
+      "args": {},
+      "expected": "المشاريع"
+    },
+    {
+      "id": "ar prefs.nav.providerAccounts",
+      "locale": "ar-u-nu-latn",
+      "message": "حسابات المزوّدين",
+      "args": {},
+      "expected": "حسابات المزوّدين"
+    },
+    {
+      "id": "ar prefs.nav.security",
+      "locale": "ar-u-nu-latn",
+      "message": "الأمان",
+      "args": {},
+      "expected": "الأمان"
+    },
+    {
+      "id": "ar prefs.nav.shortcuts",
+      "locale": "ar-u-nu-latn",
+      "message": "الاختصارات",
+      "args": {},
+      "expected": "الاختصارات"
+    },
+    {
+      "id": "ar prefs.nav.terminal",
+      "locale": "ar-u-nu-latn",
+      "message": "الطرفية",
+      "args": {},
+      "expected": "الطرفية"
+    },
+    {
+      "id": "ar prefs.policyReadonlyNotice",
+      "locale": "ar-u-nu-latn",
+      "message": "تُدار سياسات مساحة العمل من إعدادات العقدة ولا يمكن تعديلها من هنا بعد.",
+      "args": {},
+      "expected": "تُدار سياسات مساحة العمل من إعدادات العقدة ولا يمكن تعديلها من هنا بعد."
+    },
+    {
+      "id": "ar prefs.projects.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحات العمل المهيأة على هذه العقدة.",
+      "args": {},
+      "expected": "مساحات العمل المهيأة على هذه العقدة."
+    },
+    {
+      "id": "ar prefs.providerAccounts.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "حسابات المزوّدين المربوطة بهذه العقدة لتشغيل وكلاء البرمجة.",
+      "args": {},
+      "expected": "حسابات المزوّدين المربوطة بهذه العقدة لتشغيل وكلاء البرمجة."
+    },
+    {
+      "id": "ar prefs.searchPlaceholder",
+      "locale": "ar-u-nu-latn",
+      "message": "ابحث في الإعدادات…",
+      "args": {},
+      "expected": "ابحث في الإعدادات…"
+    },
+    {
+      "id": "ar prefs.security.enabled",
+      "locale": "ar-u-nu-latn",
+      "message": "مفعّل",
+      "args": {},
+      "expected": "مفعّل"
+    },
+    {
+      "id": "ar prefs.security.newCodesSubtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "احفظ هذه الرموز الجديدة في مكان آمن. لم تعد الرموز غير المستخدمة السابقة صالحة.",
+      "args": {},
+      "expected": "احفظ هذه الرموز الجديدة في مكان آمن. لم تعد الرموز غير المستخدمة السابقة صالحة."
+    },
+    {
+      "id": "ar prefs.security.newCodesTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "رموز الاسترداد الجديدة",
+      "args": {},
+      "expected": "رموز الاسترداد الجديدة"
+    },
+    {
+      "id": "ar prefs.security.none",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يوجد",
+      "args": {},
+      "expected": "لا يوجد"
+    },
+    {
+      "id": "ar prefs.security.off",
+      "locale": "ar-u-nu-latn",
+      "message": "متوقف",
+      "args": {},
+      "expected": "متوقف"
+    },
+    {
+      "id": "ar prefs.security.passkeys",
+      "locale": "ar-u-nu-latn",
+      "message": "مفاتيح المرور",
+      "args": {},
+      "expected": "مفاتيح المرور"
+    },
+    {
+      "id": "ar prefs.security.passkeysCount count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{count}⁩ مسجّل في هذا الحساب",
+      "args": {
+        "count": 2
+      },
+      "expected": "⁨2⁩ مسجّل في هذا الحساب"
+    },
+    {
+      "id": "ar prefs.security.recoveryCodes",
+      "locale": "ar-u-nu-latn",
+      "message": "رموز الاسترداد",
+      "args": {},
+      "expected": "رموز الاسترداد"
+    },
+    {
+      "id": "ar prefs.security.recoveryCodesDesc",
+      "locale": "ar-u-nu-latn",
+      "message": "أنشئ 10 رموز احتياطية جديدة تُستخدم مرة واحدة لاسترداد الحساب.",
+      "args": {},
+      "expected": "أنشئ 10 رموز احتياطية جديدة تُستخدم مرة واحدة لاسترداد الحساب."
+    },
+    {
+      "id": "ar prefs.security.regenerate",
+      "locale": "ar-u-nu-latn",
+      "message": "إنشاء رموز جديدة",
+      "args": {},
+      "expected": "إنشاء رموز جديدة"
+    },
+    {
+      "id": "ar prefs.security.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "مفاتيح المرور والحماية بخطوتين ورموز الاسترداد.",
+      "args": {},
+      "expected": "مفاتيح المرور والحماية بخطوتين ورموز الاسترداد."
+    },
+    {
+      "id": "ar prefs.security.twoStep",
+      "locale": "ar-u-nu-latn",
+      "message": "التحقق بخطوتين",
+      "args": {},
+      "expected": "التحقق بخطوتين"
+    },
+    {
+      "id": "ar prefs.security.twoStepDesc",
+      "locale": "ar-u-nu-latn",
+      "message": "طلب رمز إضافي عند تسجيل الدخول من جهاز متصل جديد.",
+      "args": {},
+      "expected": "طلب رمز إضافي عند تسجيل الدخول من جهاز متصل جديد."
+    },
+    {
+      "id": "ar prefs.serverCapabilitiesDesc",
+      "locale": "ar-u-nu-latn",
+      "message": "يعرض هذا القسم الحالة الحية من العقدة؛ واجهات تعديل هذه القواعد غير متاحة بعد.",
+      "args": {},
+      "expected": "يعرض هذا القسم الحالة الحية من العقدة؛ واجهات تعديل هذه القواعد غير متاحة بعد."
+    },
+    {
+      "id": "ar prefs.serverCapabilitiesTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "إعدادات سياسة العقدة",
+      "args": {},
+      "expected": "إعدادات سياسة العقدة"
+    },
+    {
+      "id": "ar prefs.shortcuts.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "اختصارات لوحة المفاتيح النشطة في نافذة التطبيق.",
+      "args": {},
+      "expected": "اختصارات لوحة المفاتيح النشطة في نافذة التطبيق."
+    },
+    {
+      "id": "ar prefs.terminal.fontSize",
+      "locale": "ar-u-nu-latn",
+      "message": "حجم نص الطرفية",
+      "args": {},
+      "expected": "حجم نص الطرفية"
+    },
+    {
+      "id": "ar prefs.terminal.fontSizeDesc",
+      "locale": "ar-u-nu-latn",
+      "message": "تعديل حجم الخط لعرض مخرجات الوكلاء والطرفية.",
+      "args": {},
+      "expected": "تعديل حجم الخط لعرض مخرجات الوكلاء والطرفية."
+    },
+    {
+      "id": "ar prefs.terminal.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "حجم خط السجلات وإعدادات عرض الطرفية.",
+      "args": {},
+      "expected": "حجم خط السجلات وإعدادات عرض الطرفية."
+    },
+    {
+      "id": "ar run.action.pause",
+      "locale": "ar-u-nu-latn",
+      "message": "إيقاف مؤقت",
+      "args": {},
+      "expected": "إيقاف مؤقت"
+    },
+    {
+      "id": "ar run.action.resume",
+      "locale": "ar-u-nu-latn",
+      "message": "استئناف",
+      "args": {},
+      "expected": "استئناف"
+    },
+    {
+      "id": "ar run.action.stop",
+      "locale": "ar-u-nu-latn",
+      "message": "إنهاء",
+      "args": {},
+      "expected": "إنهاء"
+    },
+    {
+      "id": "ar run.terminal.liveFallback",
+      "locale": "ar-u-nu-latn",
+      "message": "تابع مخرجات التشغيل الحي داخل اللوحة الجانبية.",
+      "args": {},
+      "expected": "تابع مخرجات التشغيل الحي داخل اللوحة الجانبية."
+    },
+    {
+      "id": "ar shell.group.manage",
+      "locale": "ar-u-nu-latn",
+      "message": "إدارة",
+      "args": {},
+      "expected": "إدارة"
+    },
+    {
+      "id": "ar shell.languageToggle",
+      "locale": "ar-u-nu-latn",
+      "message": "تبديل اللغة",
+      "args": {},
+      "expected": "تبديل اللغة"
+    },
+    {
+      "id": "ar shell.pauseModal.noRuns",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد تشغيلات نشطة في الوقت الحالي.",
+      "args": {},
+      "expected": "لا توجد تشغيلات نشطة في الوقت الحالي."
+    },
+    {
+      "id": "ar shortcuts.askAssistant",
+      "locale": "ar-u-nu-latn",
+      "message": "اسأل المساعد",
+      "args": {},
+      "expected": "اسأل المساعد"
+    },
+    {
+      "id": "ar shortcuts.commandPalette",
+      "locale": "ar-u-nu-latn",
+      "message": "لوحة الأوامر",
+      "args": {},
+      "expected": "لوحة الأوامر"
+    },
+    {
+      "id": "ar shortcuts.newProject",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحة عمل أو تشغيل جديد",
+      "args": {},
+      "expected": "مساحة عمل أو تشغيل جديد"
+    },
+    {
+      "id": "ar shortcuts.openSettings",
+      "locale": "ar-u-nu-latn",
+      "message": "فتح الإعدادات",
+      "args": {},
+      "expected": "فتح الإعدادات"
+    },
+    {
+      "id": "ar shortcuts.pauseAll",
+      "locale": "ar-u-nu-latn",
+      "message": "إيقاف كل التشغيلات مؤقتًا أو استئنافها",
+      "args": {},
+      "expected": "إيقاف كل التشغيلات مؤقتًا أو استئنافها"
+    },
+    {
+      "id": "ar shortcuts.toggleSidebar",
+      "locale": "ar-u-nu-latn",
+      "message": "إظهار الشريط الجانبي أو إخفاؤه",
+      "args": {},
+      "expected": "إظهار الشريط الجانبي أو إخفاؤه"
+    },
+    {
+      "id": "ar sideWorkspace.newTab",
+      "locale": "ar-u-nu-latn",
+      "message": "تبويب جديد",
+      "args": {},
+      "expected": "تبويب جديد"
+    },
+    {
+      "id": "ar sideWorkspace.noActiveRunTerminal.body",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح تشغيلًا أو ابدأ واحدًا لعرض مخرجات الطرفية هنا.",
+      "args": {},
+      "expected": "افتح تشغيلًا أو ابدأ واحدًا لعرض مخرجات الطرفية هنا."
+    },
+    {
+      "id": "ar sideWorkspace.noActiveRunTerminal.title",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يوجد تشغيل متصل",
+      "args": {},
+      "expected": "لا يوجد تشغيل متصل"
+    },
+    {
+      "id": "ar sideWorkspace.noChanges.body",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح أحد التشغيلات لمعاينة تعديلات الملفات في بيئة معزولة.",
+      "args": {},
+      "expected": "افتح أحد التشغيلات لمعاينة تعديلات الملفات في بيئة معزولة."
+    },
+    {
+      "id": "ar sideWorkspace.noChanges.title",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد تغييرات محددة",
+      "args": {},
+      "expected": "لا توجد تغييرات محددة"
+    },
+    {
+      "id": "ar sideWorkspace.pickRunTerminal",
+      "locale": "ar-u-nu-latn",
+      "message": "ربط تشغيل",
+      "args": {},
+      "expected": "ربط تشغيل"
+    },
+    {
+      "id": "ar sideWorkspace.previewUnavailable.body",
+      "locale": "ar-u-nu-latn",
+      "message": "تظهر المعاينة المدمجة عندما يوفّر التشغيل رابط معاينة محلي.",
+      "args": {},
+      "expected": "تظهر المعاينة المدمجة عندما يوفّر التشغيل رابط معاينة محلي."
+    },
+    {
+      "id": "ar sideWorkspace.previewUnavailable.title",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يوجد رابط معاينة نشط",
+      "args": {},
+      "expected": "لا يوجد رابط معاينة نشط"
+    },
+    {
+      "id": "ar sideWorkspace.toggle",
+      "locale": "ar-u-nu-latn",
+      "message": "تبديل مساحة العمل الجانبية",
+      "args": {},
+      "expected": "تبديل مساحة العمل الجانبية"
+    },
+    {
+      "id": "ar sideWorkspace.tool.changes",
+      "locale": "ar-u-nu-latn",
+      "message": "التغييرات",
+      "args": {},
+      "expected": "التغييرات"
+    },
+    {
+      "id": "ar sideWorkspace.tool.changesDesc",
+      "locale": "ar-u-nu-latn",
+      "message": "معاينة الملفات المعدّلة في التشغيل النشط",
+      "args": {},
+      "expected": "معاينة الملفات المعدّلة في التشغيل النشط"
+    },
+    {
+      "id": "ar sideWorkspace.tool.preview",
+      "locale": "ar-u-nu-latn",
+      "message": "المعاينة",
+      "args": {},
+      "expected": "المعاينة"
+    },
+    {
+      "id": "ar sideWorkspace.tool.previewDesc",
+      "locale": "ar-u-nu-latn",
+      "message": "معاينة مخرجات الويب أو التطبيق المحلية",
+      "args": {},
+      "expected": "معاينة مخرجات الويب أو التطبيق المحلية"
+    },
+    {
+      "id": "ar sideWorkspace.tool.terminal",
+      "locale": "ar-u-nu-latn",
+      "message": "الطرفية",
+      "args": {},
+      "expected": "الطرفية"
+    },
+    {
+      "id": "ar sideWorkspace.tool.terminalDesc",
+      "locale": "ar-u-nu-latn",
+      "message": "متابعة المخرجات الحية من تشغيل نشط",
+      "args": {},
+      "expected": "متابعة المخرجات الحية من تشغيل نشط"
+    },
+    {
+      "id": "ar sideWorkspace.workspacesCount count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{count}⁩ من مساحات العمل",
+      "args": {
+        "count": 2
+      },
+      "expected": "⁨2⁩ من مساحات العمل"
+    },
+    {
+      "id": "ar signIn.action.signOut",
+      "locale": "ar-u-nu-latn",
+      "message": "تسجيل الخروج",
+      "args": {},
+      "expected": "تسجيل الخروج"
+    },
+    {
+      "id": "ar startRun.agent",
+      "locale": "ar-u-nu-latn",
+      "message": "محوّل الوكيل",
+      "args": {},
+      "expected": "محوّل الوكيل"
+    },
+    {
+      "id": "ar startRun.chooseFolder",
+      "locale": "ar-u-nu-latn",
+      "message": "اختيار مجلد",
+      "args": {},
+      "expected": "اختيار مجلد"
+    },
+    {
+      "id": "ar startRun.folder",
+      "locale": "ar-u-nu-latn",
+      "message": "المجلد على الجهاز",
+      "args": {},
+      "expected": "المجلد على الجهاز"
+    },
+    {
+      "id": "ar startRun.machine",
+      "locale": "ar-u-nu-latn",
+      "message": "الجهاز",
+      "args": {},
+      "expected": "الجهاز"
+    },
+    {
+      "id": "ar startRun.prompt",
+      "locale": "ar-u-nu-latn",
+      "message": "وصف المهمة",
+      "args": {},
+      "expected": "وصف المهمة"
+    },
+    {
+      "id": "ar startRun.promptPlaceholder",
+      "locale": "ar-u-nu-latn",
+      "message": "صف ما ينبغي على الوكيل بناؤه أو إصلاحه…",
+      "args": {},
+      "expected": "صف ما ينبغي على الوكيل بناؤه أو إصلاحه…"
+    },
+    {
+      "id": "ar startRun.titleLabel",
+      "locale": "ar-u-nu-latn",
+      "message": "عنوان التشغيل",
+      "args": {},
+      "expected": "عنوان التشغيل"
+    },
+    {
+      "id": "ar startRun.titlePlaceholder",
+      "locale": "ar-u-nu-latn",
+      "message": "ملخّص قصير لهذا التشغيل",
+      "args": {},
+      "expected": "ملخّص قصير لهذا التشغيل"
+    },
+    {
+      "id": "ar system.apiStatus",
+      "locale": "ar-u-nu-latn",
+      "message": "واجهة العقدة",
+      "args": {},
+      "expected": "واجهة العقدة"
+    },
+    {
+      "id": "ar system.communityEdition",
+      "locale": "ar-u-nu-latn",
+      "message": "الإصدار المجتمعي",
+      "args": {},
+      "expected": "الإصدار المجتمعي"
+    },
+    {
+      "id": "ar system.communityUnlocks",
+      "locale": "ar-u-nu-latn",
+      "message": "النواة مفتوحة المصدر على بنيتك الخاصة مع خصوصية محلية كاملة.",
+      "args": {},
+      "expected": "النواة مفتوحة المصدر على بنيتك الخاصة مع خصوصية محلية كاملة."
+    },
+    {
+      "id": "ar system.connected",
+      "locale": "ar-u-nu-latn",
+      "message": "متصل",
+      "args": {},
+      "expected": "متصل"
+    },
+    {
+      "id": "ar system.database",
+      "locale": "ar-u-nu-latn",
+      "message": "قاعدة البيانات",
+      "args": {},
+      "expected": "قاعدة البيانات"
+    },
+    {
+      "id": "ar system.eventStream",
+      "locale": "ar-u-nu-latn",
+      "message": "البث المباشر",
+      "args": {},
+      "expected": "البث المباشر"
+    },
+    {
+      "id": "ar system.healthTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "صحة العقدة",
+      "args": {},
+      "expected": "صحة العقدة"
+    },
+    {
+      "id": "ar system.offline",
+      "locale": "ar-u-nu-latn",
+      "message": "غير متصل",
+      "args": {},
+      "expected": "غير متصل"
+    },
+    {
+      "id": "ar system.perpetual",
+      "locale": "ar-u-nu-latn",
+      "message": "مضمّن",
+      "args": {},
+      "expected": "مضمّن"
+    },
+    {
+      "id": "ar system.singleOwnerCommunity",
+      "locale": "ar-u-nu-latn",
+      "message": "نشر محلي لمالك واحد",
+      "args": {},
+      "expected": "نشر محلي لمالك واحد"
+    },
+    {
+      "id": "ar system.tab.licences",
+      "locale": "ar-u-nu-latn",
+      "message": "الإصدار والتراخيص",
+      "args": {},
+      "expected": "الإصدار والتراخيص"
+    },
+    {
+      "id": "ar system.tab.status",
+      "locale": "ar-u-nu-latn",
+      "message": "الحالة والعقد",
+      "args": {},
+      "expected": "الحالة والعقد"
+    },
+    {
+      "id": "ar system.version",
+      "locale": "ar-u-nu-latn",
+      "message": "إصدار العقدة",
+      "args": {},
+      "expected": "إصدار العقدة"
+    },
+    {
+      "id": "ar usage.billing.api",
+      "locale": "ar-u-nu-latn",
+      "message": "الدفع حسب الاستخدام",
+      "args": {},
+      "expected": "الدفع حسب الاستخدام"
+    },
+    {
+      "id": "ar usage.billing.subscriptions",
+      "locale": "ar-u-nu-latn",
+      "message": "الاشتراك",
+      "args": {},
+      "expected": "الاشتراك"
+    },
+    {
+      "id": "ar usage.chart.byRun",
+      "locale": "ar-u-nu-latn",
+      "message": "التكلفة حسب التشغيل",
+      "args": {},
+      "expected": "التكلفة حسب التشغيل"
+    },
+    {
+      "id": "ar usage.chart.mix",
+      "locale": "ar-u-nu-latn",
+      "message": "توزيع المزوّدين",
+      "args": {},
+      "expected": "توزيع المزوّدين"
+    },
+    {
+      "id": "ar usage.kpi.runs",
+      "locale": "ar-u-nu-latn",
+      "message": "التشغيلات",
+      "args": {},
+      "expected": "التشغيلات"
+    },
+    {
+      "id": "ar usage.multiDayUnavailableBody",
+      "locale": "ar-u-nu-latn",
+      "message": "إحصاءات الأيام السابقة غير متاحة بعد؛ يعرض الجدول فترة الاستهلاك الحالية.",
+      "args": {},
+      "expected": "إحصاءات الأيام السابقة غير متاحة بعد؛ يعرض الجدول فترة الاستهلاك الحالية."
+    },
+    {
+      "id": "ar usage.multiDayUnavailableTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "فترة اليوم فقط",
+      "args": {},
+      "expected": "فترة اليوم فقط"
+    },
+    {
+      "id": "ar usage.periodGroup",
+      "locale": "ar-u-nu-latn",
+      "message": "فترة الاستهلاك",
+      "args": {},
+      "expected": "فترة الاستهلاك"
+    },
+    {
+      "id": "ar usage.runs.activeAccounts count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{count}⁩ من الحسابات المربوطة",
+      "args": {
+        "count": 2
+      },
+      "expected": "⁨2⁩ من الحسابات المربوطة"
+    },
+    {
+      "id": "ar window.close",
+      "locale": "ar-u-nu-latn",
+      "message": "إغلاق النافذة",
+      "args": {},
+      "expected": "إغلاق النافذة"
+    },
+    {
+      "id": "ar window.maximize",
+      "locale": "ar-u-nu-latn",
+      "message": "تكبير النافذة",
+      "args": {},
+      "expected": "تكبير النافذة"
+    },
+    {
+      "id": "ar window.minimize",
+      "locale": "ar-u-nu-latn",
+      "message": "تصغير النافذة",
+      "args": {},
+      "expected": "تصغير النافذة"
+    },
+    {
+      "id": "ar wizard.agents.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر الجهاز ومحوّل الوكيل للتنفيذ.",
+      "args": {},
+      "expected": "اختر الجهاز ومحوّل الوكيل للتنفيذ."
+    },
+    {
+      "id": "ar wizard.basics.nameLabel",
+      "locale": "ar-u-nu-latn",
+      "message": "اسم مساحة العمل",
+      "args": {},
+      "expected": "اسم مساحة العمل"
+    },
+    {
+      "id": "ar wizard.basics.namePlaceholder",
+      "locale": "ar-u-nu-latn",
+      "message": "مشروعي الجديد",
+      "args": {},
+      "expected": "مشروعي الجديد"
+    },
+    {
+      "id": "ar wizard.basics.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "سمّ مساحة العمل واختر لها لونًا وأيقونة.",
+      "args": {},
+      "expected": "سمّ مساحة العمل واختر لها لونًا وأيقونة."
+    },
+    {
+      "id": "ar wizard.createAction",
+      "locale": "ar-u-nu-latn",
+      "message": "إنشاء وبدء التشغيل",
+      "args": {},
+      "expected": "إنشاء وبدء التشغيل"
+    },
+    {
+      "id": "ar wizard.createdAndStarted",
+      "locale": "ar-u-nu-latn",
+      "message": "أُنشئت مساحة العمل وبدأ أول تشغيل.",
+      "args": {},
+      "expected": "أُنشئت مساحة العمل وبدأ أول تشغيل."
+    },
+    {
+      "id": "ar wizard.folder.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر مجلد المشروع على جهازك.",
+      "args": {},
+      "expected": "اختر مجلد المشروع على جهازك."
+    },
+    {
+      "id": "ar wizard.launchFirstRun",
+      "locale": "ar-u-nu-latn",
+      "message": "بدء أول تشغيل مباشرة بعد الإنشاء",
+      "args": {},
+      "expected": "بدء أول تشغيل مباشرة بعد الإنشاء"
+    },
+    {
+      "id": "ar wizard.mode.heading",
+      "locale": "ar-u-nu-latn",
+      "message": "كيف تريد بدء هذا المشروع؟",
+      "args": {},
+      "expected": "كيف تريد بدء هذا المشروع؟"
+    },
+    {
+      "id": "ar wizard.mode.importDesc",
+      "locale": "ar-u-nu-latn",
+      "message": "ربط مستودع عبر عنوان بعيد",
+      "args": {},
+      "expected": "ربط مستودع عبر عنوان بعيد"
+    },
+    {
+      "id": "ar wizard.mode.importTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "استيراد مستودع",
+      "args": {},
+      "expected": "استيراد مستودع"
+    },
+    {
+      "id": "ar wizard.mode.localDesc",
+      "locale": "ar-u-nu-latn",
+      "message": "ربط مجلد موجود مسبقًا على أحد أجهزتك",
+      "args": {},
+      "expected": "ربط مجلد موجود مسبقًا على أحد أجهزتك"
+    },
+    {
+      "id": "ar wizard.mode.localTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدام مجلد محلي",
+      "args": {},
+      "expected": "استخدام مجلد محلي"
+    },
+    {
+      "id": "ar wizard.mode.newDesc",
+      "locale": "ar-u-nu-latn",
+      "message": "إنشاء مساحة عمل فارغة جاهزة للتشغيلات",
+      "args": {},
+      "expected": "إنشاء مساحة عمل فارغة جاهزة للتشغيلات"
+    },
+    {
+      "id": "ar wizard.mode.newTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحة عمل جديدة",
+      "args": {},
+      "expected": "مساحة عمل جديدة"
+    },
+    {
+      "id": "ar wizard.mode.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "ابدأ محليًا الآن أو اربط مجلد مشروع قائم.",
+      "args": {},
+      "expected": "ابدأ محليًا الآن أو اربط مجلد مشروع قائم."
+    },
+    {
+      "id": "ar wizard.nav",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحة عمل جديدة",
+      "args": {},
+      "expected": "مساحة عمل جديدة"
+    },
+    {
+      "id": "ar wizard.noOnlineRunner",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يوجد مشغّل متصل حاليًا. يمكنك إنشاء مساحة العمل وتشغيل المهام فور اتصال المشغّل.",
+      "args": {},
+      "expected": "لا يوجد مشغّل متصل حاليًا. يمكنك إنشاء مساحة العمل وتشغيل المهام فور اتصال المشغّل."
+    },
+    {
+      "id": "ar wizard.prompt.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "صف اختياريًا المهمة الأولى التي ينبغي تشغيلها بعد الإنشاء مباشرة.",
+      "args": {},
+      "expected": "صف اختياريًا المهمة الأولى التي ينبغي تشغيلها بعد الإنشاء مباشرة."
+    },
+    {
+      "id": "ar wizard.remoteUnavailable",
+      "locale": "ar-u-nu-latn",
+      "message": "استنساخ المستودعات البعيدة غير متاح على هذه العقدة بعد. اختر مجلدًا محليًا على جهاز متصل.",
+      "args": {},
+      "expected": "استنساخ المستودعات البعيدة غير متاح على هذه العقدة بعد. اختر مجلدًا محليًا على جهاز متصل."
+    },
+    {
+      "id": "ar wizard.review.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "راجع إعدادات مساحة العمل قبل الإنشاء.",
+      "args": {},
+      "expected": "راجع إعدادات مساحة العمل قبل الإنشاء."
+    },
+    {
+      "id": "ar wizard.step.agents",
+      "locale": "ar-u-nu-latn",
+      "message": "الجهاز والوكيل",
+      "args": {},
+      "expected": "الجهاز والوكيل"
+    },
+    {
+      "id": "ar wizard.step.basics",
+      "locale": "ar-u-nu-latn",
+      "message": "البيانات الأساسية",
+      "args": {},
+      "expected": "البيانات الأساسية"
+    },
+    {
+      "id": "ar wizard.step.folder",
+      "locale": "ar-u-nu-latn",
+      "message": "المجلد",
+      "args": {},
+      "expected": "المجلد"
+    },
+    {
+      "id": "ar wizard.step.mode",
+      "locale": "ar-u-nu-latn",
+      "message": "المصدر",
+      "args": {},
+      "expected": "المصدر"
+    },
+    {
+      "id": "ar wizard.step.prompt",
+      "locale": "ar-u-nu-latn",
+      "message": "المهمة الأولى",
+      "args": {},
+      "expected": "المهمة الأولى"
+    },
+    {
+      "id": "ar wizard.step.review",
+      "locale": "ar-u-nu-latn",
+      "message": "المراجعة",
+      "args": {},
+      "expected": "المراجعة"
+    },
+    {
+      "id": "ar wizard.stepOf current=1 total=5",
+      "locale": "ar-u-nu-latn",
+      "message": "الخطوة ⁨{current}⁩ من ⁨{total}⁩",
+      "args": {
+        "current": 1,
+        "total": 5
+      },
+      "expected": "الخطوة ⁨1⁩ من ⁨5⁩"
+    },
+    {
+      "id": "ar wizard.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "أعدّ مساحة عمل مع خيار بدء أول تشغيل للوكيل.",
+      "args": {},
+      "expected": "أعدّ مساحة عمل مع خيار بدء أول تشغيل للوكيل."
+    },
+    {
+      "id": "ar wizard.title",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحة عمل جديدة",
+      "args": {},
+      "expected": "مساحة عمل جديدة"
+    },
+    {
+      "id": "ar wizard.workspaceCreated",
+      "locale": "ar-u-nu-latn",
+      "message": "أُنشئت مساحة العمل.",
+      "args": {},
+      "expected": "أُنشئت مساحة العمل."
+    },
+    {
+      "id": "ar workspace.create",
+      "locale": "ar-u-nu-latn",
+      "message": "إنشاء مساحة عمل",
+      "args": {},
+      "expected": "إنشاء مساحة عمل"
+    },
+    {
+      "id": "ar workspace.defaultName",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحة العمل الافتراضية",
+      "args": {},
+      "expected": "مساحة العمل الافتراضية"
+    },
+    {
+      "id": "ar workspace.manageAll",
+      "locale": "ar-u-nu-latn",
+      "message": "إدارة مساحات العمل",
+      "args": {},
+      "expected": "إدارة مساحات العمل"
     },
     {
       "id": "en syntax: exact value wins over its category",

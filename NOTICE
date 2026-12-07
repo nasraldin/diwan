@@ -13,7 +13,9 @@ This product includes software developed by Nasr Aldin
 Third-party material:
 
 - Dependencies installed by the package manager keep their own licences; see
-  each package's own licence file.
+  each package's own licence file (including Readex Pro via
+  @fontsource-variable/readex-pro and IBM Plex Mono via
+  @fontsource/ibm-plex-mono under the SIL Open Font License 1.1).
 - Product names, logos and icons of third-party tools shown in the design
   evidence under docs/design-evidence/ belong to their owners. Their sources and
   licences are listed in docs/design-evidence/NOTCH/icons/manifest.json. They

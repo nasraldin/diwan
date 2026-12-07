@@ -7,6 +7,9 @@ import type {
 } from "@diwan/contracts";
 import {
   Avatar,
+  BarChart,
+  CapsuleButton,
+  DonutChart,
   EmptyState,
   Icon,
   InlineAlert,
@@ -154,6 +157,7 @@ export function UsageView({
 }>): React.JSX.Element {
   const { t, intl } = useT();
   const { summary, failed, loadedAt, reload } = useUsage();
+  const [period, setPeriod] = useState<"today" | "7d" | "30d">("today");
   const trail = [
     { id: "usage", content: t("nav.usage") },
     { id: "today", content: t("usage.today") },
@@ -192,9 +196,47 @@ export function UsageView({
             </span>
           )}
         </div>
+        <div className="dw-usage__periods" role="group" aria-label={t("usage.periodGroup")}>
+          <CapsuleButton
+            variant={period === "today" ? "Glass" : "Plain"}
+            size="MD"
+            onClick={() => {
+              setPeriod("today");
+            }}
+          >
+            {t("usage.today")}
+          </CapsuleButton>
+          <CapsuleButton
+            variant={period === "7d" ? "Glass" : "Plain"}
+            size="MD"
+            onClick={() => {
+              setPeriod("7d");
+            }}
+          >
+            7d
+          </CapsuleButton>
+          <CapsuleButton
+            variant={period === "30d" ? "Glass" : "Plain"}
+            size="MD"
+            onClick={() => {
+              setPeriod("30d");
+            }}
+          >
+            30d
+          </CapsuleButton>
+        </div>
+        {period !== "today" && (
+          <InlineAlert
+            tone="Info"
+            title={t("usage.multiDayUnavailableTitle")}
+            body={t("usage.multiDayUnavailableBody")}
+          />
+        )}
         {problem}
         {summary === null && !failed && <UsageLoading />}
-        {summary !== null && <UsageBody summary={summary} runners={runners} />}
+        {summary !== null && period === "today" && (
+          <UsageBody summary={summary} runners={runners} />
+        )}
       </div>
     </AppShell>
   );
@@ -249,6 +291,31 @@ function UsageBody({
       ? t("usage.cost.unpriced", { tokens: ltr(formatTokens(totals.unpricedTokens)) })
       : null;
   const tokens = totalTokens(totals);
+  const runBars = summary.runs.slice(0, 8).map((run) => {
+    const usdVal = run.usage.exactCostUsd + run.usage.estimatedCostUsd;
+    return {
+      label: run.taskKey,
+      segments: [
+        { series: 1 as const, value: run.usage.estimatedCostUsd },
+        { series: 2 as const, value: run.usage.exactCostUsd },
+      ],
+      displayValue: formatUsd(usdVal),
+    };
+  });
+  const donutSegments = [
+    ...(totals.estimatedCostUsd > 0
+      ? [
+          {
+            series: 1 as const,
+            value: totals.estimatedCostUsd,
+            label: t("usage.billing.subscriptions"),
+          },
+        ]
+      : []),
+    ...(totals.exactCostUsd > 0
+      ? [{ series: 2 as const, value: totals.exactCostUsd, label: t("usage.billing.api") }]
+      : []),
+  ];
   return (
     <>
       <div className="dw-usage__kpis">
@@ -272,6 +339,39 @@ function UsageBody({
             output: ltr(formatTokens(totals.outputTokens)),
             cache: ltr(formatTokens(totals.cacheTokens)),
           })}
+        />
+        <KpiTile
+          label={t("usage.kpi.runs")}
+          value={String(summary.runCount)}
+          caption={t("usage.runs.activeAccounts", { count: summary.accounts.length })}
+        />
+      </div>
+      <div className="dw-usage__charts">
+        <BarChart
+          title={t("usage.chart.byRun")}
+          value={cost.value}
+          state={runBars.length === 0 ? "empty" : "ready"}
+          emptyTitle={t("usage.empty.title")}
+          emptyBody={t("usage.empty.body")}
+          data={runBars}
+          series={[
+            { key: "sub", label: t("usage.billing.subscriptions"), colorToken: 1 },
+            { key: "api", label: t("usage.billing.api"), colorToken: 2 },
+          ]}
+        />
+        <DonutChart
+          title={t("usage.chart.mix")}
+          value={cost.value}
+          state={donutSegments.length === 0 ? "empty" : "ready"}
+          emptyTitle={t("usage.empty.title")}
+          emptyBody={t("usage.empty.body")}
+          centerValue={cost.value}
+          segments={donutSegments}
+          series={donutSegments.map((s) => ({
+            key: s.label,
+            label: s.label,
+            colorToken: s.series,
+          }))}
         />
       </div>
       <div className="dw-usage__lower">

@@ -1,32 +1,69 @@
-/**
- * @diwan/tokens: design tokens generated from the Figma variables of "Diwan — Design System".
- *
- * - CSS: import `@diwan/tokens/tokens.css` and use `var(--ds-…)` (docs/13 §3).
- * - TypeScript: the constants below, for code that needs resolved values (charts).
- * - Swift: the DesignTokens package in `swift/`.
- */
-import { colors, dimensions, language, primitives } from "./generated/tokens.js";
+import {
+  accents,
+  brand,
+  colors,
+  dimensions,
+  fontOptions,
+  language,
+  primitives,
+} from "./generated/tokens.js";
 
-export { colors, dimensions, language, primitives };
+export { accents, brand, colors, dimensions, fontOptions, language, primitives };
 
 export type PrimitiveName = keyof typeof primitives;
+export type AccentTokenName = keyof typeof accents;
 export type ColorName = keyof typeof colors;
 export type DimensionName = keyof typeof dimensions;
 export type LanguageTokenName = keyof typeof language;
-export type TokenName = PrimitiveName | ColorName | DimensionName | LanguageTokenName;
+export type FontOptionName = keyof typeof fontOptions;
+export type BrandTokenName = keyof typeof brand;
+export type TokenName =
+  PrimitiveName | AccentTokenName | ColorName | DimensionName | LanguageTokenName | FontOptionName;
 
 export type Theme = "light" | "dark";
 export type InterfaceLanguage = "en" | "ar";
+export type AccentName = "iris" | "teal" | "leaf" | "sunflower" | "rose" | "plum";
+export type ColorVisionMode = "none" | "red-green" | "blue-yellow";
 
-/** The CSS reference for a token, exactly its Figma code syntax, e.g. `var(--ds-bg-canvas)`. */
-export function cssVar(name: TokenName): string {
-  if (Object.hasOwn(colors, name)) return colors[name as ColorName].css;
-  if (Object.hasOwn(dimensions, name)) return dimensions[name as DimensionName].css;
-  if (Object.hasOwn(language, name)) return language[name as LanguageTokenName].css;
-  return primitives[name as PrimitiveName].css;
+export interface ResolveColorOptions {
+  readonly accent?: AccentName;
+  readonly colorVision?: ColorVisionMode;
+  readonly highContrast?: boolean;
 }
 
-/** A semantic colour resolved for a theme: `#RRGGBB` or `#RRGGBBAA`. */
-export function resolveColor(name: ColorName, theme: Theme): string {
-  return colors[name][theme];
+/** Reference a generated CSS custom property for inline styles or theme adapters. */
+export function cssVar(name: TokenName): string {
+  if (name in colors) return `var(${colors[name as ColorName].cssVar})`;
+  if (name in dimensions) return `var(${dimensions[name as DimensionName].cssVar})`;
+  if (name in language) return `var(${language[name as LanguageTokenName].cssVar})`;
+  if (name in accents) return `var(${accents[name as AccentTokenName].cssVar})`;
+  if (name in fontOptions) return `var(${fontOptions[name as FontOptionName].cssVar})`;
+  return `var(${primitives[name as PrimitiveName].cssVar})`;
+}
+
+/** Concrete hex colour for non-CSS targets (xterm, canvas) across theme, accent and accessibility modes. */
+export function resolveColor(name: ColorName, theme: Theme, options?: ResolveColorOptions): string {
+  const entry = colors[name];
+  const modeKey = resolveModeKey(theme, options);
+  const accentRef = entry.accentRefs[modeKey];
+  if (accentRef && options?.accent && accentRef in accents) {
+    return accents[accentRef][options.accent];
+  }
+  return entry[modeKey];
+}
+
+function resolveModeKey(
+  theme: Theme,
+  options?: ResolveColorOptions,
+): keyof (typeof colors)[ColorName]["accentRefs"] {
+  if (options?.highContrast) {
+    return theme === "dark" ? "highContrastDark" : "highContrastLight";
+  }
+  if (options?.colorVision === "red-green") {
+    return theme === "dark" ? "redGreenDark" : "redGreenLight";
+  }
+  if (options?.colorVision === "blue-yellow") {
+    return theme === "dark" ? "blueYellowDark" : "blueYellowLight";
+  }
+  return theme === "dark" ? "dark" : "light";
 }

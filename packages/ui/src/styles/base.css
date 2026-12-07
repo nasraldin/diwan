@@ -1,19 +1,210 @@
-/* Document defaults for an app page that uses @diwan/ui. */
+/* Document defaults and Figma TextStyle utilities for apps using @diwan/ui. */
+
 html {
   color-scheme: light dark;
 }
+
 body {
   margin: 0;
   background: var(--ds-bg-canvas);
   color: var(--ds-text-primary);
   font-family: var(--ds-font-sans);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
+
+::selection {
+  background: color-mix(in srgb, var(--ds-bg-accent) 22%, transparent);
+  color: var(--ds-text-primary);
+}
+
 :focus-visible {
-  outline: 2px solid var(--ds-border-focus);
+  outline: var(--ds-ui-focus-width) solid var(--ds-border-focus);
   outline-offset: 2px;
 }
+
 button {
   font: inherit;
   color: inherit;
+}
+
+/* Native dialogs and popovers */
+dialog:modal,
+dialog:modal::backdrop {
+  overscroll-behavior: contain;
+}
+
+/* Monospace and numeric isolation */
+.dw-mono,
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--ds-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.dw-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.dw-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Figma Text Styles */
+.dw-type-hero {
+  font-family: var(--ds-font-sans);
+  font-size: 56px;
+  font-weight: 600;
+  line-height: var(--ds-type-hero-line-height);
+  letter-spacing: var(--ds-type-hero-letter-spacing);
+}
+
+.dw-type-title-xl {
+  font-family: var(--ds-font-sans);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: var(--ds-type-title-xl-line-height);
+  letter-spacing: var(--ds-type-title-xl-letter-spacing);
+}
+
+.dw-type-display {
+  font-family: var(--ds-font-sans);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: var(--ds-type-display-line-height);
+  letter-spacing: var(--ds-type-display-letter-spacing);
+}
+
+.dw-type-title-l {
+  font-family: var(--ds-font-sans);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: var(--ds-type-title-l-line-height);
+  letter-spacing: var(--ds-type-title-l-letter-spacing);
+}
+
+.dw-type-title-m {
+  font-family: var(--ds-font-sans);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: var(--ds-type-title-m-line-height);
+  letter-spacing: var(--ds-type-title-m-letter-spacing);
+}
+
+.dw-type-title-s {
+  font-family: var(--ds-font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: var(--ds-type-title-s-line-height);
+  letter-spacing: var(--ds-type-title-s-letter-spacing);
+}
+
+.dw-type-body-l {
+  font-family: var(--ds-font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: var(--ds-type-body-l-line-height);
+  letter-spacing: var(--ds-type-body-l-letter-spacing);
+}
+
+.dw-type-body-l-strong {
+  font-family: var(--ds-font-sans);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: var(--ds-type-body-l-strong-line-height);
+  letter-spacing: var(--ds-type-body-l-strong-letter-spacing);
+}
+
+.dw-type-body-m {
+  font-family: var(--ds-font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: var(--ds-type-body-m-line-height);
+  letter-spacing: var(--ds-type-body-m-letter-spacing);
+}
+
+.dw-type-body-m-strong {
+  font-family: var(--ds-font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: var(--ds-type-body-m-strong-line-height);
+  letter-spacing: var(--ds-type-body-m-strong-letter-spacing);
+}
+
+.dw-type-body-s {
+  font-family: var(--ds-font-sans);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: var(--ds-type-body-s-line-height);
+  letter-spacing: var(--ds-type-body-s-letter-spacing);
+}
+
+.dw-type-body-s-strong {
+  font-family: var(--ds-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: var(--ds-type-body-s-strong-line-height);
+  letter-spacing: var(--ds-type-body-s-strong-letter-spacing);
+}
+
+.dw-type-caption {
+  font-family: var(--ds-font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: var(--ds-type-caption-line-height);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
+}
+
+.dw-type-caption-strong {
+  font-family: var(--ds-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: var(--ds-type-caption-strong-line-height);
+  letter-spacing: var(--ds-type-caption-strong-letter-spacing);
+}
+
+.dw-type-overline {
+  font-family: var(--ds-font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: var(--ds-type-overline-line-height);
+  letter-spacing: var(--ds-type-overline-letter-spacing);
+  text-transform: uppercase;
+}
+
+.dw-type-mono-xl {
+  font-family: var(--ds-font-mono);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 40px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dw-type-mono-l {
+  font-family: var(--ds-font-mono);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: var(--ds-type-title-l-line-height);
+  letter-spacing: var(--ds-type-title-l-letter-spacing);
+  font-variant-numeric: tabular-nums;
+}
+
+.dw-type-mono-m {
+  font-family: var(--ds-font-mono);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dw-type-mono-s {
+  font-family: var(--ds-font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
 }

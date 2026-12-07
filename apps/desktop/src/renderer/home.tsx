@@ -4,9 +4,11 @@ import {
   Banner,
   CapsuleButton,
   CountBadge,
+  DigestCard,
   EmptyState,
   InlineAlert,
   RunRow,
+  TaskCardCompact,
 } from "@diwan/ui";
 import { useState } from "react";
 
@@ -16,6 +18,7 @@ import { useT } from "./i18n.js";
 import { agentOf } from "./present.js";
 import { navigate } from "./route.js";
 import { AppShell } from "./shell/app-shell.js";
+import { useShell } from "./shell/shell-context.js";
 import { StartRunDialog } from "./start-run.js";
 import { runCostShort, staleNotice } from "./usage-present.js";
 import { AccountCard, useUsage } from "./usage-view.js";
@@ -134,12 +137,18 @@ export function Home({
   runners,
 }: Readonly<HomeProps>): React.JSX.Element {
   const { t, intl } = useT();
+  const shell = useShell();
   const connection = useConnection();
   const [starting, setStarting] = useState(false);
   // A message key, translated when shown, so it follows a live language switch.
   const [problem, setProblem] = useState<string | null>(null);
   const online = runners.filter((runner) => runner.state === "online").length;
   const running = runs?.filter((run) => run.state !== "paused").length ?? 0;
+  const needsYou = (runs ?? []).filter((r) => r.state === "waiting" || r.state === "failed");
+  const completedRecent = shell.recentRuns.filter(
+    (r) => r.state === "succeeded" || r.state === "handed_off",
+  );
+  const recentUsd = completedRecent.reduce((sum, r) => sum + (r.usage.costUsd ?? 0), 0);
   const pause = async (run: Run) => {
     setProblem(null);
     try {
@@ -178,6 +187,33 @@ export function Home({
               body={t("home.offline.body")}
             />
           )}
+          {needsYou.length > 0 && (
+            <section className="dw-section" aria-labelledby="needs-you">
+              <div className="dw-section__head">
+                <h2 id="needs-you" className="dw-section__title">
+                  {t("home.needsYou")}
+                  <CountBadge count={String(needsYou.length)} tone="Attention" />
+                </h2>
+              </div>
+              <div className="dw-list">
+                {needsYou.map((run) => {
+                  const agent = agentOf(run.adapter);
+                  return (
+                    <TaskCardCompact
+                      key={run.id}
+                      taskKey={run.taskKey}
+                      title={displayText(run.title)}
+                      state={run.state === "failed" ? "failed" : "needs-you"}
+                      provider={agent.provider}
+                      onClick={() => {
+                        navigate({ page: "run", runId: run.id });
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            </section>
+          )}
           <section className="dw-section" aria-labelledby="running-now">
             <div className="dw-section__head">
               <h2 id="running-now" className="dw-section__title">
@@ -208,6 +244,41 @@ export function Home({
               }}
             />
           </section>
+          {completedRecent.length > 0 && (
+            <section className="dw-section" aria-labelledby="since-last">
+              <div className="dw-section__head">
+                <h2 id="since-last" className="dw-section__title">
+                  {t("home.sinceYouLastLooked")}
+                </h2>
+              </div>
+              <DigestCard
+                summary={t("overview.digestSummary", {
+                  count: completedRecent.length,
+                  cost: `$${recentUsd.toFixed(2)}`,
+                })}
+                actionLabel={t("nav.usage")}
+                onAction={() => {
+                  navigate({ page: "usage" });
+                }}
+              >
+                {completedRecent.slice(0, 3).map((run) => {
+                  const agent = agentOf(run.adapter);
+                  return (
+                    <TaskCardCompact
+                      key={run.id}
+                      taskKey={run.taskKey}
+                      title={displayText(run.title)}
+                      state="done"
+                      provider={agent.provider}
+                      onClick={() => {
+                        navigate({ page: "run", runId: run.id });
+                      }}
+                    />
+                  );
+                })}
+              </DigestCard>
+            </section>
+          )}
         </div>
         <UsageToday runners={runners} />
       </div>

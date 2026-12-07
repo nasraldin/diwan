@@ -1,4 +1,3 @@
-import type { DomainEvent, Run, Runner } from "@diwan/contracts";
 import { useCallback, useEffect, useState } from "react";
 
 import type {
@@ -8,7 +7,7 @@ import type {
   FlowLayout,
   SessionState,
 } from "../main/api.js";
-import { api, useServerEvents } from "./api.js";
+import { api } from "./api.js";
 import { desktop } from "./bridge.js";
 import { FirstRun } from "./first-run/first-run.js";
 import { type FlowState, initialState, resumeState } from "./first-run/flow.js";
@@ -16,6 +15,13 @@ import { SessionCover } from "./first-run/session-cover.js";
 import { Home } from "./home.js";
 import { useRoute } from "./route.js";
 import { RunView } from "./run-view.js";
+import { AgentsScreen } from "./screens/agents.js";
+import { BoardScreen } from "./screens/board.js";
+import { LibraryScreen } from "./screens/library.js";
+import { NewProjectWizardScreen } from "./screens/new-project.js";
+import { OverviewScreen } from "./screens/overview.js";
+import { SystemScreen } from "./screens/system.js";
+import { ShellProvider, useShell } from "./shell/shell-context.js";
 import { SignIn, StartingSurface, UnreachableSurface } from "./sign-in.js";
 import { UsageView } from "./usage-view.js";
 
@@ -298,38 +304,28 @@ function FirstRunScreen({
 
 /** Runs and machines, kept live from the event stream, for the shell and its pages. */
 function SignedIn({ ownerName }: Readonly<{ ownerName: string }>): React.JSX.Element {
+  return (
+    <ShellProvider ownerName={ownerName}>
+      <SignedInRoutes />
+    </ShellProvider>
+  );
+}
+
+function SignedInRoutes(): React.JSX.Element {
   const route = useRoute();
-  const [runs, setRuns] = useState<Run[] | null>(null);
-  const [runners, setRunners] = useState<Runner[]>([]);
-  const [failed, setFailed] = useState(false);
-  const refresh = useCallback(() => {
-    void api.listRuns("active").then(
-      (list) => {
-        setRuns(list);
-        setFailed(false);
-      },
-      () => {
-        setFailed(true);
-      },
-    );
-    void api.listRunners().then(setRunners, () => undefined);
-  }, []);
-  useEffect(refresh, [refresh]);
-  useServerEvents((event: DomainEvent) => {
-    if (event.type === "run.updated") {
-      const run = event.payload;
-      setRuns((current) => {
-        if (current === null) return current;
-        const others = current.filter((each) => each.id !== run.id);
-        const active = ["queued", "starting", "running", "waiting", "paused", "rate_limited"];
-        return active.includes(run.state) ? [...others, run].sort(byStart) : others;
-      });
-    }
-    if (event.type === "runner.updated") {
-      const runner = event.payload;
-      setRunners((current) => [...current.filter((each) => each.id !== runner.id), runner]);
-    }
-  });
+  const { ownerName, runs, runners, failed, refresh } = useShell();
+
+  if (route.page === "overview") return <OverviewScreen />;
+  if (route.page === "board") return <BoardScreen />;
+  if (route.page === "agents") return <AgentsScreen />;
+  if (route.page === "library") return <LibraryScreen />;
+  if (route.page === "new-project") return <NewProjectWizardScreen />;
+  if (route.page === "system") return <SystemScreen initialTab="status" />;
+  if (route.page === "workspaces") return <SystemScreen initialTab="workspaces" />;
+  if (route.page === "machines") return <SystemScreen initialTab="machines" />;
+  if (route.page === "members") return <SystemScreen initialTab="members" />;
+  if (route.page === "project") return <BoardScreen />;
+  if (route.page === "lifecycle") return <OverviewScreen />;
   if (route.page === "run") {
     return <RunView runId={route.runId} runners={runners} activeRuns={runs ?? []} />;
   }
@@ -340,11 +336,3 @@ function SignedIn({ ownerName }: Readonly<{ ownerName: string }>): React.JSX.Ele
     <Home ownerName={ownerName} runs={runs} failed={failed} onRetry={refresh} runners={runners} />
   );
 }
-
-/** Oldest start first. ISO timestamps sort by code unit, the same on every machine. */
-const byStart = (a: Run, b: Run): number => {
-  const left = a.startedAt ?? "";
-  const right = b.startedAt ?? "";
-  if (left < right) return -1;
-  return left > right ? 1 : 0;
-};

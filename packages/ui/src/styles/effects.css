@@ -1,40 +1,61 @@
 /*
- * Figma effect styles of *Diwan — Design System*. Effect styles are not variables, so
- * @diwan/tokens has no CSS for them yet (HANDOFF open question); they are defined once here,
- * by their Figma names, and components use only these properties.
- *
- * Figma's background-blur radius is twice the CSS blur() radius.
+ * Figma effect styles of *Diwan — Design System* (JxR18l6GTSHFpcfXbFd2I2).
+ * Figma's background/layer blur radius is twice the CSS blur() radius.
+ * Shadow plum base: rgb(46 36 64 / ...) (#2E2440).
  */
 :root {
-  /* Glass/Pane: background blur 40, drop shadows (0,1) r2 #0A0D170A and (0,16) r48 #0A0D171A. */
+  /* Elevation shadows */
+  --ds-ui-shadow-xs: 0 1px 2px rgb(46 36 64 / 0.066);
+  --ds-ui-shadow-sm: 0 1px 2px rgb(46 36 64 / 0.055), 0 2px 6px -1px rgb(46 36 64 / 0.066);
+  --ds-ui-shadow-md: 0 2px 4px -1px rgb(46 36 64 / 0.066), 0 8px 20px -4px rgb(46 36 64 / 0.11);
+  --ds-ui-shadow-lg: 0 4px 8px -2px rgb(46 36 64 / 0.088), 0 24px 48px -8px rgb(46 36 64 / 0.198);
+  --ds-ui-shadow-window: 0 2px 6px rgb(46 36 64 / 0.088), 0 30px 80px rgb(46 36 64 / 0.242);
+
+  /* Accent & interactive states */
+  --ds-ui-shadow-accent:
+    0 4px 14px color-mix(in srgb, var(--ds-bg-accent) 28%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.22);
+  --ds-ui-shadow-pressed: inset 0 2px 3px rgb(46 36 64 / 0.18);
+  --ds-ui-pressed-inset: var(--ds-ui-shadow-pressed);
+  --ds-ui-focus-width: 2px;
+  --ds-ui-focus-ring: 0 0 0 3.5px var(--ds-border-focus);
+  --ds-ui-glow-push-to-talk: 0 0 0 14px color-mix(in srgb, var(--ds-bg-accent) 35%, transparent);
+
+  /* Glass materials */
   --ds-ui-glass-pane-blur: blur(20px);
-  --ds-ui-glass-pane-shadow: 0 1px 2px rgb(10 13 23 / 0.04), 0 16px 48px rgb(10 13 23 / 0.1);
-  /* Glass/Control: background blur 24, drop shadows (0,1) r1 #0A0D170D and (0,6) r20 #0A0D1714. */
+  --ds-ui-glass-pane-shadow: 0 1px 2px rgb(46 36 64 / 0.044), 0 16px 48px rgb(46 36 64 / 0.11);
   --ds-ui-glass-control-blur: blur(12px);
-  --ds-ui-glass-control-shadow: 0 1px 1px rgb(10 13 23 / 0.05), 0 6px 20px rgb(10 13 23 / 0.08);
-  /* Shadow/LG: drop shadows (0,4) r8 s-2 #0D0F1714 and (0,24) r48 s-8 #0D0F172E. */
-  --ds-ui-shadow-lg: 0 4px 8px -2px rgb(13 15 23 / 0.08), 0 24px 48px -8px rgb(13 15 23 / 0.18);
-  /* Shadow/XS: drop shadow (0,1) r2 #0D0F170F. */
-  --ds-ui-shadow-xs: 0 1px 2px rgb(13 15 23 / 0.06);
-  /*
-   * Paint opacity on top of a token, as the library binds it: glass-thick at 82 % and
-   * glass-edge at 95 % on Capsule Button, Glass Icon Button, Layout Switch and Composer.
-   * (DIW-111 first-run components.)
-   */
+  --ds-ui-glass-control-shadow: 0 1px 1px rgb(46 36 64 / 0.055), 0 6px 20px rgb(46 36 64 / 0.088);
+  --ds-ui-glass-bar-blur: blur(15px);
+  --ds-ui-glass-notch-blur: blur(12px);
+  --ds-ui-glass-notch-shadow:
+    inset 0 1px 1px rgb(217 240 255 / 0.12), 0 10px 24px rgb(0 0 0 / 0.35);
+
+  /* Ambient backdrop blurs */
+  --ds-ui-blur-ambient: blur(100px);
+  --ds-ui-blur-soft: blur(80px);
+
+  /* Glass mix helpers */
   --ds-ui-glass-thick-82: color-mix(in srgb, var(--ds-material-glass-thick) 82%, transparent);
   --ds-ui-glass-edge-95: color-mix(in srgb, var(--ds-material-glass-edge) 95%, transparent);
-  /* Focus: 2 px border/focus outside the shape (library-wide Focus state). */
-  --ds-ui-focus-width: 2px;
-  /* Capsule Button State=Pressed: inner shadow 0 0 3 #000 at 18 %. */
-  --ds-ui-pressed-inset: inset 0 0 3px rgb(0 0 0 / 0.18);
-  /*
-   * Diwan Avatar ring: linear 135°, #B36BF5 → #4B47E6 → #22D3EE (stops 0 / 0.5 / 1). Brand
-   * colours, not tokenised in the library (identical in light and dark).
-   */
-  --ds-ui-assistant-ring: linear-gradient(135deg, #b36bf5 0%, #4b47e6 50%, #22d3ee 100%);
-  /* Diwan Avatar State=Thinking: #8C5CF5 at 45 % (blur 0.4 × size), #21D4ED at 35 % (0.625 × size). */
+
+  /* Assistant Bloom avatar gradient and thinking aura */
+  --ds-ui-assistant-ring: conic-gradient(
+    from 135deg,
+    var(--ds-brand-petal-iris),
+    var(--ds-brand-petal-teal),
+    var(--ds-brand-petal-leaf),
+    var(--ds-brand-petal-sun),
+    var(--ds-brand-petal-rose),
+    var(--ds-brand-petal-iris)
+  );
   --ds-ui-assistant-thinking-sm:
-    0 0 11.2px rgb(140 92 245 / 0.45), 0 0 17.5px rgb(33 212 237 / 0.35);
-  --ds-ui-assistant-thinking-md: 0 0 16px rgb(140 92 245 / 0.45), 0 0 25px rgb(33 212 237 / 0.35);
-  --ds-ui-assistant-thinking-lg: 0 0 38.4px rgb(140 92 245 / 0.45), 0 0 60px rgb(33 212 237 / 0.35);
+    0 0 11px color-mix(in srgb, var(--ds-brand-petal-iris) 45%, transparent),
+    0 0 17px color-mix(in srgb, var(--ds-brand-petal-teal) 35%, transparent);
+  --ds-ui-assistant-thinking-md:
+    0 0 16px color-mix(in srgb, var(--ds-brand-petal-iris) 45%, transparent),
+    0 0 25px color-mix(in srgb, var(--ds-brand-petal-teal) 35%, transparent);
+  --ds-ui-assistant-thinking-lg:
+    0 0 38px color-mix(in srgb, var(--ds-brand-petal-iris) 45%, transparent),
+    0 0 60px color-mix(in srgb, var(--ds-brand-petal-teal) 35%, transparent);
 }

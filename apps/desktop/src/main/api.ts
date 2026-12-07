@@ -21,7 +21,12 @@ import type {
   SessionState,
   SignInOutcome,
 } from "./api-shapes.js";
-import type { FirstRunProgress, FlowLayout, Preferences } from "./preferences-schema.js";
+import type {
+  FirstRunProgress,
+  FlowLayout,
+  Preferences,
+  UiPreferencesPatch,
+} from "./preferences-schema.js";
 import type { SidebarMode } from "./window-buttons.js";
 
 export type {
@@ -81,14 +86,18 @@ export interface DesktopApi {
     setLayout(layout: FlowLayout): Promise<Preferences>;
     /** What first run on this Mac has done for the owner of its place (resume after a quit). */
     setFirstRunProgress(progress: FirstRunProgress | null): Promise<Preferences>;
+    /** Persists per-device UI appearance, backdrop and toolbar preferences. */
+    setUiPreferences(patch: UiPreferencesPatch): Promise<Preferences>;
   };
   /** The window itself. */
   window: {
+    platform: string;
     /**
      * Tells the main process how the sidebar is drawn, so the macOS window controls sit inside
      * it: 24 px from the corner when expanded, centred over the rail when collapsed (docs/12 §5.1).
      */
     setSidebarMode(mode: SidebarMode): Promise<void>;
+    action(kind: "close" | "minimize" | "maximize"): Promise<void>;
   };
   /** Where this Mac's Diwan runs (first run A2). */
   connection: {
@@ -146,6 +155,8 @@ export interface DesktopApi {
   dialog: {
     /** The macOS folder picker; null when cancelled. */
     chooseFolder(): Promise<string | null>;
+    /** Image picker for custom backdrop as a data URL; null when cancelled. */
+    chooseImage(): Promise<string | null>;
     /** The macOS save panel for a .txt file (B1c recovery codes); false when cancelled. */
     saveText(defaultName: string, text: string): Promise<boolean>;
     /** Puts text on the clipboard (cleared after a while if it still holds it); false if refused. */

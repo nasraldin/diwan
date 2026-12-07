@@ -1,25 +1,41 @@
 import type { Run, Runner } from "@diwan/contracts";
 import {
+  AccountMenu,
+  AssistantAvatar,
+  Avatar,
   Breadcrumb,
   type BreadcrumbItem,
-  LanguageSwitch,
+  CommandPalette,
+  type CommandPaletteItem,
+  GlassIconButton,
+  Icon,
+  MachinesMenu,
+  ModalShell,
   NavItem,
-  RunnerItem,
   Sidebar,
   SidebarGroupHeader,
   SidebarSpacer,
+  Toast,
+  WindowBackdrop,
+  WindowControls,
 } from "@diwan/ui";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import auroraBlue from "../assets/aurora-blue.svg";
 import auroraCyan from "../assets/aurora-cyan.svg";
 import auroraViolet from "../assets/aurora-violet.svg";
 import { desktop } from "../bridge.js";
 import { useT } from "../i18n.js";
+import { isLive } from "../present.js";
 import { navigate } from "../route.js";
+import { SettingsModalContainer } from "../screens/settings-modal.js";
+import { StartRunDialog } from "../start-run.js";
+import { useUiPrefs } from "../ui-prefs.js";
+import { useShell } from "./shell-context.js";
 import { useSidebarMode } from "./sidebar-mode.js";
+import { DockedSidePanel, DockedSideWorkspace } from "./side-panels.js";
 
-/** The brand aurora behind every app screen: three blurred brand-colour ellipses (Figma assets). */
+/** The brand aurora behind first-run & sign-in screens (Figma assets). */
 export function Aurora({ variant = "app" }: Readonly<{ variant?: "app" }>): React.JSX.Element {
   return (
     <div className="dw-app-aurora" data-variant={variant} aria-hidden="true">
@@ -30,21 +46,33 @@ export function Aurora({ variant = "app" }: Readonly<{ variant?: "app" }>): Reac
   );
 }
 
-const NAV = [
+export type AppSectionId =
+  | "home"
+  | "overview"
+  | "board"
+  | "agents"
+  | "usage"
+  | "library"
+  | "workspaces"
+  | "system"
+  | "members"
+  | "machines";
+
+const WORKSPACE_NAV: readonly {
+  id: AppSectionId;
+  icon: "Home" | "Rocket" | "Board" | "Agent" | "Usage" | "File Code";
+  key: string;
+}[] = [
   { id: "home", icon: "Home", key: "nav.home" },
+  { id: "overview", icon: "Rocket", key: "nav.overview" },
   { id: "board", icon: "Board", key: "nav.board" },
   { id: "agents", icon: "Agent", key: "nav.agents" },
   { id: "usage", icon: "Usage", key: "nav.usage" },
-  { id: "settings", icon: "Settings", key: "nav.settings" },
-] as const;
+  { id: "library", icon: "File Code", key: "nav.library" },
+];
 
 const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex="0"]';
 
-/**
- * While the sidebar is open as an overlay (narrow windows), focus stays in it: it moves in on
- * opening, Tab and Shift-Tab wrap inside it, and closing it (Escape, the scrim, a destination)
- * gives focus back to where it was.
- */
 function useOverlayFocus(open: boolean, container: React.RefObject<HTMLDivElement | null>): void {
   useEffect(() => {
     const root = container.current;
@@ -78,38 +106,48 @@ function useOverlayFocus(open: boolean, container: React.RefObject<HTMLDivElemen
 export interface AppShellProps {
   /** The breadcrumb, from the top level down. */
   trail: readonly BreadcrumbItem[];
-  /** Machines for the sidebar, with the active runs on each. */
-  runners: readonly Runner[];
-  runs: readonly Run[];
+  /** Optional explicit runners override. */
+  runners?: readonly Runner[];
+  /** Optional explicit runs override. */
+  runs?: readonly Run[];
   /** True on Home. */
-  home: boolean;
-  /** The top-level view open other than Home (Usage), for the sidebar. */
-  current?: "usage";
-  /** Content wider than the reading column (the Run view has a rail). */
+  home?: boolean;
+  /** The active section highlight. */
+  current?: AppSectionId;
   children: ReactNode;
 }
 
 /**
- * The window (docs/10 §2, docs/12 §5.1): the floating glass sidebar on the start side, the
- * toolbar, and the page. Board, Agents and Settings have no page yet (their tasks come later),
- * so they show but cannot be opened.
+ * Full Figma App Shell (library 905:3790):
+ * WindowBackdrop + Sidebar (Workspace / Project + MachinesRow + AccountRow + Popovers)
+ * + Frosted Toolbar (Breadcrumb, Search ⌘K, Pause/Resume ⌘⇧P, Ask Assistant ⌘J, Notifications, Side workspace)
+ * + Main Page + Docked Side Panel / Side Workspace + Global Modals.
  */
 export function AppShell({
   trail,
-  runners,
-  runs,
-  home,
+  runners: runnersProp,
+  runs: runsProp,
+  home = false,
   current,
   children,
 }: Readonly<AppShellProps>): React.JSX.Element {
   const { t, dir, locale, setLocale } = useT();
+  const { prefs, setUiPrefs, openSettings } = useUiPrefs();
+  const shell = useShell();
   const sidebar = useSidebarMode();
   const collapsed = sidebar.mode === "Collapsed";
   const sidebarRef = useRef<HTMLDivElement>(null);
   useOverlayFocus(sidebar.overlay, sidebarRef);
-  // The macOS window controls follow the sidebar as it is drawn (docs/12 §5.1). The overlay of
-  // a narrow window is the expanded sidebar, though the page keeps the collapsed width. Screens
-  // without this shell have no rail, so leaving it puts the controls back.
+
+  const runners = runnersProp ?? shell.runners;
+  const runs = runsProp ?? shell.runs ?? [];
+  const iconOnly = prefs.toolbarLabels === "icon-only";
+
+  const [machinesMenuOpen, setMachinesMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
+  const [paletteQuery, setPaletteQuery] = useState("");
+
   useEffect(() => {
     void desktop.window.setSidebarMode(collapsed ? "collapsed" : "expanded");
   }, [collapsed]);
@@ -119,13 +157,209 @@ export function AppShell({
     },
     [],
   );
+
+  // Keyboard shortcuts for Settings (⌘,)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === ",") {
+        e.preventDefault();
+        openSettings();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [openSettings]);
+
+  const activeNav = home ? "home" : current;
+  const liveCount = shell.liveRunCount;
+  const onlineRunners = runners.filter((r) => r.state === "online").length;
+
+  let machineDotStatus: "running" | "idle" | "offline" = "offline";
+  if (onlineRunners > 0) {
+    machineDotStatus = liveCount > 0 ? "running" : "idle";
+  }
+
+  const paletteItems = useMemo<CommandPaletteItem[]>(() => {
+    const items: CommandPaletteItem[] = [
+      {
+        id: "nav-home",
+        group: t("palette.group.navigate"),
+        icon: "Home",
+        title: t("nav.home"),
+        shortcut: "G H",
+        onSelect: () => {
+          navigate({ page: "home" });
+        },
+      },
+      {
+        id: "nav-overview",
+        group: t("palette.group.navigate"),
+        icon: "Rocket",
+        title: t("nav.overview"),
+        onSelect: () => {
+          navigate({ page: "overview" });
+        },
+      },
+      {
+        id: "nav-board",
+        group: t("palette.group.navigate"),
+        icon: "Board",
+        title: t("nav.board"),
+        onSelect: () => {
+          navigate({ page: "board" });
+        },
+      },
+      {
+        id: "nav-agents",
+        group: t("palette.group.navigate"),
+        icon: "Agent",
+        title: t("nav.agents"),
+        onSelect: () => {
+          navigate({ page: "agents" });
+        },
+      },
+      {
+        id: "nav-usage",
+        group: t("palette.group.navigate"),
+        icon: "Usage",
+        title: t("nav.usage"),
+        onSelect: () => {
+          navigate({ page: "usage" });
+        },
+      },
+      {
+        id: "nav-library",
+        group: t("palette.group.navigate"),
+        icon: "File Code",
+        title: t("nav.library"),
+        onSelect: () => {
+          navigate({ page: "library" });
+        },
+      },
+      {
+        id: "nav-system",
+        group: t("palette.group.navigate"),
+        icon: "Server",
+        title: t("nav.system"),
+        onSelect: () => {
+          navigate({ page: "system" });
+        },
+      },
+      {
+        id: "act-new-project",
+        group: t("palette.group.actions"),
+        icon: "Plus",
+        title: t("wizard.title"),
+        shortcut: "⌘N",
+        onSelect: () => {
+          navigate({ page: "new-project" });
+        },
+      },
+      {
+        id: "act-start-run",
+        group: t("palette.group.actions"),
+        icon: "Play",
+        title: t("home.action.startRun"),
+        onSelect: () => {
+          shell.setStartRunOpen(true);
+        },
+      },
+      {
+        id: "act-settings",
+        group: t("palette.group.actions"),
+        icon: "Settings",
+        title: t("nav.settings"),
+        shortcut: "⌘,",
+        onSelect: () => {
+          openSettings();
+        },
+      },
+      {
+        id: "act-appearance",
+        group: t("palette.group.actions"),
+        icon: "Eye",
+        title: t("prefs.nav.appearance"),
+        onSelect: () => {
+          openSettings("appearance");
+        },
+      },
+      {
+        id: "act-side-ws",
+        group: t("palette.group.actions"),
+        icon: "Terminal",
+        title: t("sideWorkspace.toggle"),
+        onSelect: () => {
+          shell.setSideWorkspaceOpen(!shell.sideWorkspaceOpen);
+        },
+      },
+      {
+        id: "act-lang",
+        group: t("palette.group.actions"),
+        icon: "Globe",
+        title: t("shell.languageToggle"),
+        onSelect: () => void setLocale(locale === "en" ? "ar" : "en"),
+      },
+      {
+        id: "act-theme-toggle",
+        group: t("palette.group.actions"),
+        icon: "Eye",
+        title: t("appearance.toggleDark"),
+        onSelect: () => void setUiPrefs({ theme: prefs.theme === "dark" ? "light" : "dark" }),
+      },
+    ];
+
+    for (const run of runs) {
+      items.push({
+        id: `run-${run.id}`,
+        group: t("palette.group.runs"),
+        icon: "Agent",
+        title: run.title || run.branch,
+        subtitle: `${run.adapter} · ${run.state}`,
+        onSelect: () => {
+          navigate({ page: "run", runId: run.id });
+        },
+      });
+    }
+
+    for (const ws of shell.workspaces) {
+      items.push({
+        id: `ws-${ws.id}`,
+        group: t("palette.group.workspaces"),
+        icon: "Folder",
+        title: ws.name,
+        subtitle: ws.defaultPresetId,
+        onSelect: () => {
+          shell.setActiveWorkspaceId(ws.id);
+          navigate({ page: "overview" });
+        },
+      });
+    }
+
+    return items;
+  }, [t, shell, openSettings, setLocale, locale, setUiPrefs, prefs.theme, runs]);
+
+  const ownerInitial = shell.ownerName.trim().slice(0, 1).toUpperCase() || "Y";
+  const sideDockedLayout =
+    shell.sideWorkspaceOpen && shell.sideWorkspaceDock === "bottom"
+      ? "bottom"
+      : shell.sideWorkspaceOpen && shell.sideWorkspaceDock === "full"
+        ? "full"
+        : shell.sidePanel !== null || shell.sideWorkspaceOpen
+          ? "side"
+          : "none";
+
   return (
     <div
       className="dw-app"
       data-sidebar={sidebar.mode.toLowerCase()}
       data-overlay={sidebar.overlay || undefined}
+      data-side-panel={sideDockedLayout}
+      data-panel-expanded={shell.sidePanelExpanded || undefined}
     >
-      <Aurora />
+      <WindowBackdrop kind={prefs.backdrop} imageUrl={prefs.backdropImage ?? undefined} />
+
       <div className="dw-app__sidebar" ref={sidebarRef}>
         <Sidebar
           mode={sidebar.mode}
@@ -134,44 +368,283 @@ export function AppShell({
           toggleLabel={t(collapsed ? "shell.sidebar.expand" : "shell.sidebar.collapse")}
           onToggle={sidebar.toggle}
         >
-          {NAV.map((item) => (
+          {desktop.window.platform !== "darwin" && (
+            <div className="dw-sidebar__controls">
+              <WindowControls
+                onClose={() => void desktop.window.action("close")}
+                onMinimize={() => void desktop.window.action("minimize")}
+                onMaximize={() => void desktop.window.action("maximize")}
+                closeLabel={t("window.close")}
+                minimizeLabel={t("window.minimize")}
+                maximizeLabel={t("window.maximize")}
+              />
+            </div>
+          )}
+
+          {!collapsed && (
+            <div className="dw-workspace-switcher-wrap">
+              <button
+                type="button"
+                className="dw-workspace-switcher"
+                aria-expanded={workspaceMenuOpen}
+                onClick={() => {
+                  setWorkspaceMenuOpen((o) => !o);
+                }}
+              >
+                <span className="dw-workspace-switcher__badge">
+                  {(shell.activeWorkspace?.name ?? "Diwan").slice(0, 2).toUpperCase()}
+                </span>
+                <span className="dw-workspace-switcher__name">
+                  {shell.activeWorkspace?.name ?? t("workspace.defaultName")}
+                </span>
+                <Icon name="Chevron Down" size={14} className="dw-workspace-switcher__chev" />
+              </button>
+              {workspaceMenuOpen && (
+                <div className="dw-workspace-popover" role="menu">
+                  {shell.workspaces.map((ws) => (
+                    <button
+                      key={ws.id}
+                      type="button"
+                      role="menuitem"
+                      className="dw-workspace-popover__item"
+                      data-active={ws.id === shell.activeWorkspace?.id ? "true" : undefined}
+                      onClick={() => {
+                        shell.setActiveWorkspaceId(ws.id);
+                        setWorkspaceMenuOpen(false);
+                      }}
+                    >
+                      <span>{ws.name}</span>
+                      {ws.id === shell.activeWorkspace?.id && <Icon name="Check" size={14} />}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="dw-workspace-popover__item dw-workspace-popover__action"
+                    onClick={() => {
+                      setWorkspaceMenuOpen(false);
+                      navigate({ page: "workspaces" });
+                    }}
+                  >
+                    <Icon name="Settings" size={14} />
+                    <span>{t("workspace.manageAll")}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {WORKSPACE_NAV.map((item) => (
             <NavItem
               key={item.id}
               mode={sidebar.mode}
               icon={item.icon}
               label={t(item.key)}
-              active={(item.id === "home" && home) || item.id === current}
-              disabled={item.id !== "home" && item.id !== "usage"}
+              active={activeNav === item.id}
+              {...(item.id === "agents" && liveCount > 0 ? { count: String(liveCount) } : {})}
               onClick={() => {
-                navigate({ page: item.id === "usage" ? "usage" : "home" });
+                navigate({ page: item.id });
                 sidebar.closeOverlay();
               }}
             />
           ))}
+
+          <NavItem
+            mode={sidebar.mode}
+            icon="Settings"
+            label={t("nav.settings")}
+            active={false}
+            onClick={() => {
+              openSettings();
+              sidebar.closeOverlay();
+            }}
+          />
+
+          <div className="dw-sidebar__divider-space" />
+          <SidebarGroupHeader mode={sidebar.mode} label={t("shell.group.manage")} />
+
+          <NavItem
+            mode={sidebar.mode}
+            icon="Plus"
+            label={t("wizard.nav")}
+            active={false}
+            onClick={() => {
+              navigate({ page: "new-project" });
+              sidebar.closeOverlay();
+            }}
+          />
+          <NavItem
+            mode={sidebar.mode}
+            icon="Server"
+            label={t("nav.system")}
+            active={activeNav === "system"}
+            onClick={() => {
+              navigate({ page: "system" });
+              sidebar.closeOverlay();
+            }}
+          />
+
           <SidebarSpacer />
-          {runners.length > 0 && (
-            <SidebarGroupHeader mode={sidebar.mode} label={t("shell.machines")} />
-          )}
-          {runners.map((runner) => {
-            const active = runs.filter((run) => run.runnerId === runner.id).length;
-            let state: "Offline" | "Busy" | "Online";
-            if (runner.state !== "online") state = "Offline";
-            else if (active > 0) state = "Busy";
-            else state = "Online";
-            return (
-              <RunnerItem
-                key={runner.id}
-                mode={sidebar.mode}
-                name={runner.name}
-                meta={t("runner.runs", { count: active })}
-                state={state}
-                stateLabel={t(`runner.state.${state.toLowerCase()}`)}
-                icon={runner.os === "macos" ? "Laptop" : "Server"}
-              />
-            );
-          })}
+
+          <button
+            type="button"
+            className="dw-machines-row"
+            data-mode={sidebar.mode.toLowerCase()}
+            aria-expanded={machinesMenuOpen}
+            aria-label={t("shell.machines")}
+            onClick={() => {
+              setAccountMenuOpen(false);
+              setMachinesMenuOpen((v) => !v);
+            }}
+          >
+            <span className="dw-machines-row__tile">
+              <Icon name="Laptop" size={16} />
+              <span className="dw-machines-row__dot" data-status={machineDotStatus} />
+            </span>
+            {!collapsed && (
+              <span className="dw-machines-row__text">
+                <span className="dw-machines-row__title">{t("shell.machines")}</span>
+                <span className="dw-machines-row__meta">
+                  {t("machines.rowSummary", {
+                    online: onlineRunners,
+                    active: liveCount,
+                  })}
+                </span>
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            className="dw-account-row"
+            data-mode={sidebar.mode.toLowerCase()}
+            aria-expanded={accountMenuOpen}
+            aria-label={shell.ownerName}
+            onClick={() => {
+              setMachinesMenuOpen(false);
+              setAccountMenuOpen((v) => !v);
+            }}
+          >
+            <Avatar provider="You" size="MD" initial={ownerInitial} />
+            {!collapsed && (
+              <>
+                <span className="dw-account-row__text">
+                  <span className="dw-account-row__name">{shell.ownerName}</span>
+                  <span className="dw-account-row__role">
+                    {shell.owner?.email ?? t("account.ownerRole")}
+                  </span>
+                </span>
+                <Icon name="Chevron Right" size={14} className="dw-rtl-flip dw-text-tertiary" />
+              </>
+            )}
+          </button>
         </Sidebar>
+
+        <div className="dw-app__sidebar-menus">
+          <MachinesMenu
+            open={machinesMenuOpen}
+            onClose={() => {
+              setMachinesMenuOpen(false);
+            }}
+            title={t("shell.machines")}
+            summary={t("machines.rowSummary", { online: onlineRunners, active: liveCount })}
+            emptyLabel={t("machines.empty")}
+            machines={runners.map((runner) => {
+              const activeOnRunner = runs.filter(
+                (r) => r.runnerId === runner.id && isLive(r),
+              ).length;
+              const status =
+                runner.state !== "online" ? "offline" : activeOnRunner > 0 ? "running" : "idle";
+              return {
+                id: runner.id,
+                name: runner.name,
+                kind: runner.os === "macos" ? "laptop" : "server",
+                status,
+                statusLabel: t(
+                  `runner.state.${runner.state === "online" ? (activeOnRunner > 0 ? "busy" : "online") : "offline"}`,
+                ),
+                onSelect: () => {
+                  navigate({ page: "machines" });
+                },
+              };
+            })}
+            actions={[
+              {
+                id: "manage-machines",
+                icon: "Server",
+                label: t("machines.manage"),
+                onSelect: () => {
+                  navigate({ page: "machines" });
+                },
+              },
+              {
+                id: "add-machine",
+                icon: "Plus",
+                label: t("machines.addMachine"),
+                onSelect: () => {
+                  openSettings("machines");
+                },
+              },
+            ]}
+          />
+
+          <AccountMenu
+            open={accountMenuOpen}
+            onClose={() => {
+              setAccountMenuOpen(false);
+            }}
+            name={shell.owner?.fullName ?? shell.ownerName}
+            handle={shell.owner?.email ?? ""}
+            roleLabel={t("account.ownerRole")}
+            initial={ownerInitial}
+            groups={[
+              [
+                {
+                  id: "acc-settings",
+                  icon: "Settings",
+                  label: t("nav.settings"),
+                  trailing: "⌘,",
+                  onSelect: () => {
+                    openSettings("account");
+                  },
+                },
+                {
+                  id: "acc-appearance",
+                  icon: "Eye",
+                  label: t("prefs.nav.appearance"),
+                  onSelect: () => {
+                    openSettings("appearance");
+                  },
+                },
+                {
+                  id: "acc-language",
+                  icon: "Globe",
+                  label: locale === "en" ? "العربية" : "English",
+                  onSelect: () => void setLocale(locale === "en" ? "ar" : "en"),
+                },
+                {
+                  id: "acc-members",
+                  icon: "User",
+                  label: t("nav.members"),
+                  onSelect: () => {
+                    navigate({ page: "members" });
+                  },
+                },
+              ],
+              [
+                {
+                  id: "acc-signout",
+                  icon: "Lock",
+                  label: t("signIn.action.signOut"),
+                  danger: true,
+                  onSelect: () => void desktop.session.signOut(),
+                },
+              ],
+            ]}
+          />
+        </div>
       </div>
+
       {sidebar.overlay && (
         <button
           type="button"
@@ -180,17 +653,172 @@ export function AppShell({
           onClick={sidebar.closeOverlay}
         />
       )}
+
       <header className="dw-app__toolbar">
-        <Breadcrumb items={trail} label={t("shell.breadcrumb")} direction={dir} />
-        <LanguageSwitch
-          value={locale}
-          label={t("shell.language")}
-          onChange={(next) => {
-            void setLocale(next);
-          }}
-        />
+        <div className="dw-toolbar-leading">
+          <Breadcrumb items={trail} label={t("shell.breadcrumb")} direction={dir} />
+        </div>
+
+        <div className="dw-toolbar-trailing">
+          <button
+            type="button"
+            className="dw-toolbar-search"
+            data-icon-only={iconOnly ? "true" : undefined}
+            aria-label={t("palette.placeholder")}
+            onClick={() => {
+              shell.setCommandPaletteOpen(true);
+            }}
+          >
+            <Icon name="Search" size={16} />
+            {!iconOnly && (
+              <>
+                <span className="dw-toolbar-search__text">{t("palette.trigger")}</span>
+                <span className="dw-toolbar-search__kbd dw-mono dw-ltr">⌘K</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            className="dw-toolbar-pause"
+            data-paused={shell.globalPaused ? "true" : undefined}
+            data-icon-only={iconOnly ? "true" : undefined}
+            aria-label={t(shell.globalPaused ? "shell.resumeAll" : "shell.pauseAll")}
+            onClick={() => {
+              shell.setPauseConfirmOpen(true);
+            }}
+          >
+            <Icon name={shell.globalPaused ? "Play" : "Pause"} size={16} />
+            {!iconOnly && (
+              <span>{t(shell.globalPaused ? "shell.resumeAll" : "shell.pauseAll")}</span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            className="dw-toolbar-assistant"
+            data-active={shell.sidePanel === "assistant" ? "true" : undefined}
+            data-icon-only={iconOnly ? "true" : undefined}
+            aria-label={t("assistant.ask")}
+            onClick={() => {
+              shell.setSidePanel(shell.sidePanel === "assistant" ? null : "assistant");
+            }}
+          >
+            <AssistantAvatar size="SM" />
+            {!iconOnly && <span>{t("assistant.ask")}</span>}
+          </button>
+
+          <div className="dw-toolbar-notif-wrap">
+            <GlassIconButton
+              icon="Bell"
+              size="MD"
+              label={t("inbox.title")}
+              aria-pressed={shell.sidePanel === "inbox"}
+              onClick={() => {
+                shell.setSidePanel(shell.sidePanel === "inbox" ? null : "inbox");
+              }}
+            />
+            {shell.needsYouRuns.length > 0 && <span className="dw-toolbar-notif-dot" />}
+          </div>
+
+          <GlassIconButton
+            icon={dir === "rtl" ? "Sidebar" : "Sidebar RTL"}
+            size="MD"
+            label={t("sideWorkspace.toggle")}
+            aria-pressed={shell.sideWorkspaceOpen}
+            onClick={() => {
+              shell.setSideWorkspaceOpen(!shell.sideWorkspaceOpen);
+            }}
+          />
+        </div>
       </header>
+
       <main className="dw-app__page">{children}</main>
+
+      {shell.sidePanel !== null && (
+        <div className="dw-app__dock-side">
+          <DockedSidePanel />
+        </div>
+      )}
+
+      {shell.sideWorkspaceOpen && (
+        <div className="dw-app__dock-workspace" data-dock={shell.sideWorkspaceDock}>
+          <DockedSideWorkspace />
+        </div>
+      )}
+
+      <CommandPalette
+        open={shell.commandPaletteOpen}
+        onOpenChange={shell.setCommandPaletteOpen}
+        query={paletteQuery}
+        onQueryChange={setPaletteQuery}
+        placeholder={t("palette.placeholder")}
+        items={paletteItems}
+        noResultsTitle={t("palette.noResults")}
+        noResultsDescription={t("palette.noResultsHint")}
+        askLabel={t("assistant.ask")}
+        onAskAssistant={() => {
+          shell.setCommandPaletteOpen(false);
+          shell.setSidePanel("assistant");
+        }}
+        hints={[
+          { keys: ["↑", "↓"], label: t("palette.hintNavigate") },
+          { keys: ["↵"], label: t("palette.hintSelect") },
+          { keys: ["Esc"], label: t("common.close") },
+        ]}
+      />
+
+      <ModalShell
+        open={shell.pauseConfirmOpen}
+        onOpenChange={shell.setPauseConfirmOpen}
+        size="520"
+        title={t(shell.globalPaused ? "shell.resumeModal.title" : "shell.pauseModal.title")}
+        subtitle={t(
+          shell.globalPaused ? "shell.resumeModal.subtitle" : "shell.pauseModal.subtitle",
+          {
+            running: shell.liveRunCount,
+            paused: shell.pausedRunCount,
+          },
+        )}
+        closeLabel={t("common.close")}
+        secondaryAction={{
+          label: t("common.cancel"),
+          onClick: () => {
+            shell.setPauseConfirmOpen(false);
+          },
+        }}
+        primaryAction={{
+          label: t(shell.globalPaused ? "shell.resumeAll" : "shell.pauseAll"),
+          tone: shell.globalPaused ? "accent" : "danger",
+          disabled:
+            shell.pauseBusy ||
+            (shell.globalPaused ? shell.pausedRunCount === 0 : shell.liveRunCount === 0),
+          onClick: () =>
+            void (shell.globalPaused ? shell.resumeAllPausedRuns() : shell.pauseAllLiveRuns()),
+        }}
+      >
+        <p className="dw-type-body-m dw-text-secondary">
+          {shell.liveRunCount === 0 && shell.pausedRunCount === 0
+            ? t("shell.pauseModal.noRuns")
+            : t(shell.globalPaused ? "shell.resumeModal.body" : "shell.pauseModal.body", {
+                count: shell.globalPaused ? shell.pausedRunCount : shell.liveRunCount,
+              })}
+        </p>
+      </ModalShell>
+
+      <StartRunDialog
+        open={shell.startRunOpen}
+        onOpenChange={shell.setStartRunOpen}
+        runners={[...runners]}
+      />
+
+      <SettingsModalContainer />
+
+      {shell.toast !== null && (
+        <div className="dw-app__toast">
+          <Toast tone="success" message={shell.toast} />
+        </div>
+      )}
     </div>
   );
 }
