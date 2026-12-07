@@ -33,9 +33,7 @@ test(
         'mkdir -p "$into/sources" "$into/efi"',
         'printf wim > "$into/sources/install.wim"',
         'printf efi > "$into/efi/bootx64.efi"',
-      ]
-        .join("\n")
-        .replaceAll("\$", "$"),
+      ].join("\n"),
     );
     command(
       "wimlib-imagex",
