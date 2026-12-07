@@ -15,7 +15,7 @@ There are two packages. Use the `.deb` on Ubuntu, Debian and their relatives; us
    sudo apt install ./<file>.deb
    ```
 
-3. **Open Diwan** from your applications list.
+3. **Open Diwan** from your applications list. Look for the five-petal Bloom icon.
 
 ![The app's first window on Ubuntu 24.04](images/linux-first-window.png)
 

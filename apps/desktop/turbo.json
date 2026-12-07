@@ -9,13 +9,17 @@
         "!test/**",
         "!e2e/**",
         "!vitest.config.ts",
-        "!vitest.e2e.config.ts"
+        "!vitest.e2e.config.ts",
+        "$TURBO_ROOT$/brand/svg/diwan-favicon.svg",
+        "$TURBO_ROOT$/brand/svg/diwan-symbol-color.svg",
+        "$TURBO_ROOT$/brand/svg/diwan-symbol-small.svg"
       ]
     },
     "test": {
       "dependsOn": ["^build", "build"],
       "inputs": [
         "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/brand/desktop/**",
         "$TURBO_ROOT$/deploy/**",
         "$TURBO_ROOT$/.go-version",
         "$TURBO_ROOT$/node/go.mod",
@@ -28,6 +32,7 @@
     },
     "package": {
       "dependsOn": ["^build", "build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/brand/desktop/**"],
       "cache": false,
       "passThroughEnv": [
         "HOME",

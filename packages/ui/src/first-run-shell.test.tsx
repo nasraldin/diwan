@@ -105,29 +105,20 @@ describe("Capsule Button", () => {
 });
 
 describe("Logo/Symbol and Diwan Avatar", () => {
-  it("draws Color with the fold and glow, Small without, with per-instance ids", () => {
+  it("uses the production symbol for each size and preserves its accessible name", () => {
     const color = html(<LogoSymbol size={112} />);
-    expect(color).toContain('viewBox="0 0 96 96"');
-    expect(color).toContain("<filter");
+    expect(color).toContain("diwan-symbol-color.svg");
     expect(color).toContain('aria-hidden="true"');
-    const small = html(<LogoSymbol variant="Small" size={16} label="Diwan" />);
-    expect(small).toContain('viewBox="0 0 512 512"');
-    expect(small).not.toContain("<filter");
-    expect(small).toContain('role="img" aria-label="Diwan"');
-    const twice = html(
-      <>
-        <LogoSymbol />
-        <LogoSymbol />
-      </>,
-    );
-    const ids = [...twice.matchAll(/<linearGradient id="([^"]+)"/g)].map((match) => match[1]);
-    expect(new Set(ids).size).toBe(ids.length);
+    const small = html(<LogoSymbol size={16} label="ديوان" />);
+    expect(small).toContain("diwan-symbol-small.svg");
+    expect(small).toContain('alt="ديوان"');
+    expect(small).not.toContain("aria-hidden");
   });
 
   it("avatar SM uses the Small symbol and carries its state", () => {
     const markup = html(<AssistantAvatar state="Thinking" />);
     expect(markup).toContain('data-size="sm" data-state="thinking" aria-hidden="true"');
-    expect(markup).toContain('viewBox="0 0 512 512"');
+    expect(markup).toContain("diwan-symbol-small.svg");
   });
 });
 

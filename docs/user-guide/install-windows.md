@@ -8,7 +8,7 @@ For Windows 11 on an x64 PC or an Arm PC. You need administrator approval to ins
 2. **Run the installer.** Windows SmartScreen may stop it, because the installer is not yet code-signed for Windows:
    1. Choose **More info**.
    2. Check that the file name is the one you downloaded, then choose **Run anyway**.
-3. **Approve the Windows installation prompt.** The installer finishes and puts the app in your Start menu.
+3. **Approve the Windows installation prompt.** The installer finishes and puts Diwan in your Start menu with its five-petal Bloom icon.
 4. **Open Diwan** from the Start menu.
 
 ![The app's first window on Windows 11](images/windows-first-window.png)
