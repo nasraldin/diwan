@@ -1,4 +1,5 @@
 import { Locale } from "@diwan/contracts";
+import { CODE_FONTS, TERMINAL_FONTS, UI_AR_FONTS, UI_EN_FONTS } from "@diwan/tokens";
 import { z } from "zod";
 
 /**
@@ -53,6 +54,18 @@ export type BackdropPreference = z.infer<typeof BackdropPreference>;
 export const ToolbarLabelsPreference = z.enum(["icon-and-text", "icon-only"]);
 export type ToolbarLabelsPreference = z.infer<typeof ToolbarLabelsPreference>;
 
+export const UiEnFontPreference = z.enum(UI_EN_FONTS);
+export type UiEnFontPreference = z.infer<typeof UiEnFontPreference>;
+
+export const UiArFontPreference = z.enum(UI_AR_FONTS);
+export type UiArFontPreference = z.infer<typeof UiArFontPreference>;
+
+export const CodeFontPreference = z.enum(CODE_FONTS);
+export type CodeFontPreference = z.infer<typeof CodeFontPreference>;
+
+export const TerminalFontPreference = z.enum(TERMINAL_FONTS);
+export type TerminalFontPreference = z.infer<typeof TerminalFontPreference>;
+
 export const UiPreferences = z.object({
   theme: ThemePreference.default("system"),
   accent: AccentPreference.default("iris"),
@@ -62,6 +75,10 @@ export const UiPreferences = z.object({
   backdropImage: z.string().nullable().default(null),
   toolbarLabels: ToolbarLabelsPreference.default("icon-and-text"),
   terminalFontSize: z.number().int().min(10).max(24).default(13),
+  fontUiEn: UiEnFontPreference.default("readex-pro"),
+  fontUiAr: UiArFontPreference.default("readex-pro"),
+  fontCode: CodeFontPreference.default("ibm-plex-mono"),
+  fontTerminal: TerminalFontPreference.default("caskaydia-cove"),
 });
 export type UiPreferences = z.infer<typeof UiPreferences>;
 
@@ -79,6 +96,10 @@ export const DEFAULT_UI_PREFERENCES: UiPreferences = {
   backdropImage: null,
   toolbarLabels: "icon-and-text",
   terminalFontSize: 13,
+  fontUiEn: "readex-pro",
+  fontUiAr: "readex-pro",
+  fontCode: "ibm-plex-mono",
+  fontTerminal: "caskaydia-cove",
 };
 
 export const Preferences = z.object({

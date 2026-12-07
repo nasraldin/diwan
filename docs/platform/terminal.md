@@ -115,7 +115,9 @@ The terminal follows the app theme. Its surface, header, text and the sixteen te
 
 ### Font
 
-The default is **CaskaydiaCove Nerd Font**: Cascadia Code patched with the Nerd Fonts symbol set that shell prompts and plugins use. One face covers Latin, Arabic and the prompt symbols, so the grid is the same for all three. Geist Mono stays the code font everywhere else in the app.
+The default is **CaskaydiaCove Nerd Font**: Cascadia Code patched with the Nerd Fonts symbol set that shell prompts and plugins use. One face covers Latin, Arabic and the prompt symbols, so the grid is the same for all three. The code font (IBM Plex Mono unless changed, [12 §3](../12-design-system-and-brand.md#3-typography)) stays the font everywhere else in the app.
+
+Settings offers the eleven Nerd Font Mono families of the Figma *Font options* collection (BlexMono, AnnotationM, AdwaitaMono, CaskaydiaCove, CaskaydiaMono, CodeNewRoman, ComicShannsMono, DaddyTimeMono, FiraCode, MesloLGS, SauceCodePro). None is bundled: the terminal uses the one installed on the Mac, and when it is missing falls back to a bundled face with the same letterforms (Cascadia Mono for the two Caskaydia families, Fira Code, Source Code Pro) or to IBM Plex Mono. xterm.js measures its cell once per font, so `TerminalView` waits for the chosen font to load before it gives it to xterm.js.
 
 In the design tool the stand-in is Cascadia Code, which is the same letterforms without the added symbols; its Arabic was seen joined and aligned there on 11 November 2026. Still to confirm before it ships (DIW-862): that the patched face keeps the Arabic glyphs, its licence terms for bundling, and its file size. Bundling it is an asset the task that adds it must justify.
 

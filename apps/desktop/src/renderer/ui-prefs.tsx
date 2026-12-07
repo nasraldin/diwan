@@ -63,6 +63,10 @@ export function applyDocumentThemeAttrs(prefs: UiPreferences): void {
   } else {
     delete root.dataset["contrast"];
   }
+  root.dataset["fontUiEn"] = prefs.fontUiEn;
+  root.dataset["fontUiAr"] = prefs.fontUiAr;
+  root.dataset["fontCode"] = prefs.fontCode;
+  root.dataset["fontTerminal"] = prefs.fontTerminal;
 }
 
 export function UiPrefsProvider({

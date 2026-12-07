@@ -9,13 +9,40 @@ export function generatedHeader(fileKey: string): string[] {
   ];
 }
 
+const TERMINAL_FALLBACKS: Readonly<Record<string, string>> = {
+  "terminal/blexmono": '"BlexMono Nerd Font Mono", "BlexMono Nerd Font", "IBM Plex Mono"',
+  "terminal/annotation-mono":
+    '"AnnotationM Nerd Font Mono", "Annotation Mono Nerd Font", "IBM Plex Mono"',
+  "terminal/adwaita-mono":
+    '"AdwaitaMono Nerd Font Mono", "Adwaita Mono Nerd Font", "IBM Plex Mono"',
+  "terminal/caskaydia-cove":
+    '"CaskaydiaCove Nerd Font Mono", "CaskaydiaCove Nerd Font", "Cascadia Mono"',
+  "terminal/caskaydia-mono":
+    '"CaskaydiaMono Nerd Font Mono", "CaskaydiaMono Nerd Font", "Cascadia Mono"',
+  "terminal/code-new-roman":
+    '"CodeNewRoman Nerd Font Mono", "CodeNewRoman Nerd Font", "IBM Plex Mono"',
+  "terminal/comic-shanns-mono":
+    '"ComicShannsMono Nerd Font Mono", "ComicShannsMono Nerd Font", "IBM Plex Mono"',
+  "terminal/daddy-time-mono":
+    '"DaddyTimeMono Nerd Font Mono", "DaddyTimeMono Nerd Font", "IBM Plex Mono"',
+  "terminal/fira-code": '"FiraCode Nerd Font Mono", "FiraCode Nerd Font", "Fira Code"',
+  "terminal/meslo-lgs": '"MesloLGS Nerd Font Mono", "MesloLGS Nerd Font", "IBM Plex Mono"',
+  "terminal/sauce-code-pro":
+    '"SauceCodePro Nerd Font Mono", "SauceCodePro Nerd Font", "Source Code Pro"',
+};
+
+function cssFontOptionValue(name: string, fallbackCssValue: string): string {
+  return TERMINAL_FALLBACKS[name] ?? fallbackCssValue;
+}
+
 function cssLanguageValue(token: LanguageToken, lang: "en" | "ar"): string {
   if (token.type === "STRING") {
     if (token.name === "font/sans") {
-      return `${JSON.stringify(token.values[lang])}, ui-sans-serif, system-ui, -apple-system, sans-serif`;
+      const roleVar = lang === "ar" ? "--ds-font-default-ui-ar" : "--ds-font-default-ui-en";
+      return `var(${roleVar}), ${JSON.stringify(token.values[lang])}, ui-sans-serif, system-ui, -apple-system, sans-serif`;
     }
     if (token.name === "font/mono") {
-      return `${JSON.stringify(token.values[lang])}, ui-monospace, SFMono-Regular, Menlo, monospace`;
+      return `var(--ds-font-default-code), ${JSON.stringify(token.values[lang])}, ui-monospace, SFMono-Regular, Menlo, monospace`;
     }
     return JSON.stringify(token.values[lang]);
   }
@@ -82,7 +109,7 @@ export function emitCss(tokens: TokenSet): string {
   }
   lines.push("  /* Font options */");
   for (const f of tokens.fontOptions) {
-    lines.push(`  ${f.cssVar}: ${f.cssValue};`);
+    lines.push(`  ${f.cssVar}: ${cssFontOptionValue(f.name, f.cssValue)};`);
   }
   lines.push("  /* Language (English default) */");
   for (const l of tokens.language) {
@@ -215,6 +242,22 @@ export function emitCss(tokens: TokenSet): string {
     lines.push(`  ${l.cssVar}: ${cssLanguageValue(l, "ar")};`);
   }
   lines.push("}", "");
+
+  // Runtime font-option role selectors (data-font-ui-en, data-font-ui-ar, data-font-code, data-font-terminal)
+  const fontRoles: readonly (readonly [string, string, string])[] = [
+    ["ui-en/", "data-font-ui-en", "--ds-font-default-ui-en"],
+    ["ui-ar/", "data-font-ui-ar", "--ds-font-default-ui-ar"],
+    ["code/", "data-font-code", "--ds-font-default-code"],
+    ["terminal/", "data-font-terminal", "--ds-font-default-terminal"],
+  ];
+  for (const [prefix, attr, targetVar] of fontRoles) {
+    for (const f of tokens.fontOptions) {
+      if (!f.name.startsWith(prefix)) continue;
+      const slug = f.name.slice(prefix.length);
+      lines.push(`:root[${attr}="${slug}"] { ${targetVar}: var(${f.cssVar}); }`);
+    }
+  }
+  lines.push("");
 
   return lines.join("\n");
 }

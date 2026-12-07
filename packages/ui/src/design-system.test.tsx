@@ -4,20 +4,36 @@ import { describe, expect, it } from "vitest";
 import {
   AccentSwatch,
   AccountMenu,
+  AssistantHeader,
   BarChart,
   BrandMark,
+  ChainRow,
+  ColumnHeader,
   CommandPalette,
+  ConfirmationCard,
+  DateRange,
+  DeliveryRow,
+  DiffFileRow,
+  DiffLine,
+  DispatcherStrip,
   Divider,
   DonutChart,
   ErrorState,
   Kbd,
   KeyboardHintRow,
+  PathField,
+  PolicyResolutionRow,
+  QRBlock,
+  QuestionCard,
+  SecretField,
   Skeleton,
   Tag,
   TaskCard,
   ThemeCard,
   Toast,
   Toggle,
+  TokenCountdown,
+  TreeRow,
   WindowBackdrop,
   WindowControls,
 } from "./index.js";
@@ -184,5 +200,86 @@ describe("composite widgets", () => {
     );
     expect(menu).toContain(">Nasr<");
     expect(menu).toContain(">Sign out<");
+  });
+});
+
+describe("domain Figma pattern families", () => {
+  it("renders work, diff and chain components", () => {
+    expect(
+      html(<ColumnHeader title="In progress" count={3} state="wip-exceeded" wipLabel="WIP" />),
+    ).toContain('data-state="wip-exceeded"');
+    expect(html(<DispatcherStrip summary="Dispatching" count={2} />)).toContain("dw-dispatcher");
+    expect(
+      html(<DiffFileRow path="src/main.ts" additions={12} deletions={3} selected />),
+    ).toContain('data-selected="true"');
+    expect(
+      html(<DiffLine kind="add" oldLine="" newLine={10} content="export const x = 1;" />),
+    ).toContain('dir="ltr"');
+    expect(html(<ChainRow order={1} provider="Claude" accountName="Personal" />)).toContain(
+      "dw-chain-row",
+    );
+  });
+
+  it("renders form, pairing, assistant and policy resolution components", () => {
+    expect(
+      html(<SecretField label="Token" value="abc" onToggleReveal={() => undefined} />),
+    ).toContain('type="password"');
+    expect(
+      html(<DateRange start="2026-12-01" end="2026-12-07" onChange={() => undefined} />),
+    ).toContain('dir="ltr"');
+    expect(html(<PathField label="Repo" value="/Users/nasr/Sources/diwan" />)).toContain(
+      "dw-path-field",
+    );
+    expect(html(<TreeRow name="packages" kind="folder" expanded />)).toContain("dw-tree-row");
+    expect(
+      html(
+        <QRBlock
+          label="Pair"
+          matrix={[
+            [true, false],
+            [false, true],
+          ]}
+        />,
+      ),
+    ).toContain("dw-qr-block__svg");
+    expect(html(<TokenCountdown label="Expires in" secondsRemaining={125} />)).toContain(">02:05<");
+    expect(
+      html(<QuestionCard question="Continue?" state="waiting" onSubmitAnswer={() => undefined} />),
+    ).toContain('data-state="waiting"');
+    expect(
+      html(<DeliveryRow channel="Telegram" statusLabel="Delivered" timestamp="10:15" />),
+    ).toContain("dw-delivery-row");
+    expect(
+      html(
+        <PolicyResolutionRow
+          state="effective"
+          scopeLabel="Project"
+          valueLabel="Ask"
+          reason="Project rule"
+        />,
+      ),
+    ).toContain('data-state="effective"');
+    expect(
+      html(
+        <AssistantHeader
+          title="Robot"
+          mode="quick"
+          modeLabels={{ quick: "Quick", deep: "Deep", basic: "Basic" }}
+        />,
+      ),
+    ).toContain("dw-assistant-header");
+    expect(
+      html(
+        <ConfirmationCard
+          title="Stop run?"
+          description="Stops active process"
+          risk="high"
+          confirmLabel="Stop"
+          cancelLabel="Cancel"
+          onConfirm={() => undefined}
+          onCancel={() => undefined}
+        />,
+      ),
+    ).toContain('data-risk="high"');
   });
 });

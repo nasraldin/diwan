@@ -40,10 +40,10 @@ describe("tokens.css", () => {
     expect(root.get("--ds-bg-canvas")).toBe("var(--ds-ink-50)");
     expect(root.get("--ds-material-glass")).toBe("#FFFFFF94");
     expect(root.get("--ds-font-sans")).toBe(
-      '"Readex Pro", ui-sans-serif, system-ui, -apple-system, sans-serif',
+      'var(--ds-font-default-ui-en), "Readex Pro", ui-sans-serif, system-ui, -apple-system, sans-serif',
     );
     expect(root.get("--ds-font-mono")).toBe(
-      '"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+      'var(--ds-font-default-code), "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
     );
   });
 
@@ -82,14 +82,26 @@ describe("tokens.css", () => {
     expect(chosen).toBeLessThan(arabic);
   });
 
-  it("switches the Language values for :lang(ar)", () => {
+  it("switches the Language values for :lang(ar) and supports font role attributes", () => {
     const rtl = block(":lang(ar)");
     expect(rtl.size).toBe(tokens.language.length);
     expect(rtl.get("--ds-font-sans")).toBe(
-      '"Readex Pro", ui-sans-serif, system-ui, -apple-system, sans-serif',
+      'var(--ds-font-default-ui-ar), "Readex Pro", ui-sans-serif, system-ui, -apple-system, sans-serif',
     );
     expect(rtl.get("--ds-type-display-line-height")).toBe("52px");
     expect(rtl.get("--ds-type-display-letter-spacing")).toBe("0px");
+    expect(css).toContain(
+      ':root[data-font-ui-en="inter"] { --ds-font-default-ui-en: var(--ds-font-ui-en-inter); }',
+    );
+    expect(css).toContain(
+      ':root[data-font-ui-ar="tajawal"] { --ds-font-default-ui-ar: var(--ds-font-ui-ar-tajawal); }',
+    );
+    expect(css).toContain(
+      ':root[data-font-code="jetbrains-mono"] { --ds-font-default-code: var(--ds-font-code-jetbrains-mono); }',
+    );
+    expect(css).toContain(
+      ':root[data-font-terminal="fira-code"] { --ds-font-default-terminal: var(--ds-font-terminal-fira-code); }',
+    );
   });
 
   it("uses only custom property names emitted from the Figma export", () => {

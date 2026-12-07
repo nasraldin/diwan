@@ -25,6 +25,48 @@ export type InterfaceLanguage = "en" | "ar";
 export type AccentName = "iris" | "teal" | "leaf" | "sunflower" | "rose" | "plum";
 export type ColorVisionMode = "none" | "red-green" | "blue-yellow";
 
+export const UI_EN_FONTS = [
+  "readex-pro",
+  "google-sans",
+  "google-sans-flex",
+  "roboto",
+  "open-sans",
+  "inter",
+  "arimo",
+  "noto-sans",
+  "raleway",
+  "rubik",
+] as const;
+export type UiEnFont = (typeof UI_EN_FONTS)[number];
+
+export const UI_AR_FONTS = [
+  "readex-pro",
+  "google-sans",
+  "rubik",
+  "tajawal",
+  "noto-sans-arabic",
+  "zain",
+] as const;
+export type UiArFont = (typeof UI_AR_FONTS)[number];
+
+export const CODE_FONTS = ["ibm-plex-mono", "jetbrains-mono", "source-code-pro"] as const;
+export type CodeFont = (typeof CODE_FONTS)[number];
+
+export const TERMINAL_FONTS = [
+  "blexmono",
+  "annotation-mono",
+  "adwaita-mono",
+  "caskaydia-cove",
+  "caskaydia-mono",
+  "code-new-roman",
+  "comic-shanns-mono",
+  "daddy-time-mono",
+  "fira-code",
+  "meslo-lgs",
+  "sauce-code-pro",
+] as const;
+export type TerminalFont = (typeof TERMINAL_FONTS)[number];
+
 export interface ResolveColorOptions {
   readonly accent?: AccentName;
   readonly colorVision?: ColorVisionMode;

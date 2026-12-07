@@ -364,7 +364,7 @@ export const fontOptions = {
   "default/ui-ar": {"cssVar":"--ds-font-default-ui-ar","value":"Readex Pro"},
   "default/ui-en": {"cssVar":"--ds-font-default-ui-en","value":"Readex Pro"},
   "default/code": {"cssVar":"--ds-font-default-code","value":"IBM Plex Mono"},
-  "default/terminal": {"cssVar":"--ds-font-default-terminal","value":"BlexMono Nerd Font Mono"},
+  "default/terminal": {"cssVar":"--ds-font-default-terminal","value":"CaskaydiaCove Nerd Font Mono"},
 } as const;
 
 export const brand = {

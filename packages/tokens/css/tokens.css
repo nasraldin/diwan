@@ -174,25 +174,25 @@
   --ds-font-code-ibm-plex-mono: "IBM Plex Mono";
   --ds-font-code-jetbrains-mono: "JetBrains Mono";
   --ds-font-code-source-code-pro: "Source Code Pro";
-  --ds-font-terminal-blexmono: "BlexMono Nerd Font Mono";
-  --ds-font-terminal-annotation-mono: "AnnotationM Nerd Font Mono";
-  --ds-font-terminal-adwaita-mono: "AdwaitaMono Nerd Font Mono";
-  --ds-font-terminal-caskaydia-cove: "CaskaydiaCove Nerd Font Mono";
-  --ds-font-terminal-caskaydia-mono: "CaskaydiaMono Nerd Font Mono";
-  --ds-font-terminal-code-new-roman: "CodeNewRoman Nerd Font Mono";
-  --ds-font-terminal-comic-shanns-mono: "ComicShannsMono Nerd Font Mono";
-  --ds-font-terminal-daddy-time-mono: "DaddyTimeMono Nerd Font Mono";
-  --ds-font-terminal-fira-code: "FiraCode Nerd Font Mono";
-  --ds-font-terminal-meslo-lgs: "MesloLGS Nerd Font Mono";
-  --ds-font-terminal-sauce-code-pro: "SauceCodePro Nerd Font Mono";
+  --ds-font-terminal-blexmono: "BlexMono Nerd Font Mono", "BlexMono Nerd Font", "IBM Plex Mono";
+  --ds-font-terminal-annotation-mono: "AnnotationM Nerd Font Mono", "Annotation Mono Nerd Font", "IBM Plex Mono";
+  --ds-font-terminal-adwaita-mono: "AdwaitaMono Nerd Font Mono", "Adwaita Mono Nerd Font", "IBM Plex Mono";
+  --ds-font-terminal-caskaydia-cove: "CaskaydiaCove Nerd Font Mono", "CaskaydiaCove Nerd Font", "Cascadia Mono";
+  --ds-font-terminal-caskaydia-mono: "CaskaydiaMono Nerd Font Mono", "CaskaydiaMono Nerd Font", "Cascadia Mono";
+  --ds-font-terminal-code-new-roman: "CodeNewRoman Nerd Font Mono", "CodeNewRoman Nerd Font", "IBM Plex Mono";
+  --ds-font-terminal-comic-shanns-mono: "ComicShannsMono Nerd Font Mono", "ComicShannsMono Nerd Font", "IBM Plex Mono";
+  --ds-font-terminal-daddy-time-mono: "DaddyTimeMono Nerd Font Mono", "DaddyTimeMono Nerd Font", "IBM Plex Mono";
+  --ds-font-terminal-fira-code: "FiraCode Nerd Font Mono", "FiraCode Nerd Font", "Fira Code";
+  --ds-font-terminal-meslo-lgs: "MesloLGS Nerd Font Mono", "MesloLGS Nerd Font", "IBM Plex Mono";
+  --ds-font-terminal-sauce-code-pro: "SauceCodePro Nerd Font Mono", "SauceCodePro Nerd Font", "Source Code Pro";
   --ds-font-expressive-momo-signature: "Momo Signature";
   --ds-font-expressive-agrave-pro: "Agrave Pro";
   --ds-font-default-ui-ar: var(--ds-font-ui-ar-readex-pro);
   --ds-font-default-ui-en: var(--ds-font-ui-en-readex-pro);
   --ds-font-default-code: var(--ds-font-code-ibm-plex-mono);
-  --ds-font-default-terminal: var(--ds-font-terminal-blexmono);
+  --ds-font-default-terminal: var(--ds-font-terminal-caskaydia-cove);
   /* Language (English default) */
-  --ds-font-sans: "Readex Pro", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --ds-font-sans: var(--ds-font-default-ui-en), "Readex Pro", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --ds-type-display-line-height: 40px;
   --ds-type-display-letter-spacing: -0.8px;
   --ds-type-title-l-line-height: 32px;
@@ -243,7 +243,7 @@
   --ds-type-body-l-letter-spacing: -0.1px;
   --ds-type-body-l-strong-line-height: 26px;
   --ds-type-body-l-strong-letter-spacing: -0.1px;
-  --ds-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ds-font-mono: var(--ds-font-default-code), "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --ds-type-ios-clock-line-height: 110px;
   --ds-type-ios-clock-letter-spacing: 0.4px;
   /* Color (Light) */
@@ -2032,7 +2032,7 @@
 }
 
 :lang(ar) {
-  --ds-font-sans: "Readex Pro", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --ds-font-sans: var(--ds-font-default-ui-ar), "Readex Pro", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --ds-type-display-line-height: 52px;
   --ds-type-display-letter-spacing: 0px;
   --ds-type-title-l-line-height: 38px;
@@ -2083,7 +2083,39 @@
   --ds-type-body-l-letter-spacing: 0px;
   --ds-type-body-l-strong-line-height: 30px;
   --ds-type-body-l-strong-letter-spacing: 0px;
-  --ds-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ds-font-mono: var(--ds-font-default-code), "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --ds-type-ios-clock-line-height: 110px;
   --ds-type-ios-clock-letter-spacing: 0px;
 }
+
+:root[data-font-ui-en="readex-pro"] { --ds-font-default-ui-en: var(--ds-font-ui-en-readex-pro); }
+:root[data-font-ui-en="google-sans"] { --ds-font-default-ui-en: var(--ds-font-ui-en-google-sans); }
+:root[data-font-ui-en="google-sans-flex"] { --ds-font-default-ui-en: var(--ds-font-ui-en-google-sans-flex); }
+:root[data-font-ui-en="roboto"] { --ds-font-default-ui-en: var(--ds-font-ui-en-roboto); }
+:root[data-font-ui-en="open-sans"] { --ds-font-default-ui-en: var(--ds-font-ui-en-open-sans); }
+:root[data-font-ui-en="inter"] { --ds-font-default-ui-en: var(--ds-font-ui-en-inter); }
+:root[data-font-ui-en="arimo"] { --ds-font-default-ui-en: var(--ds-font-ui-en-arimo); }
+:root[data-font-ui-en="noto-sans"] { --ds-font-default-ui-en: var(--ds-font-ui-en-noto-sans); }
+:root[data-font-ui-en="raleway"] { --ds-font-default-ui-en: var(--ds-font-ui-en-raleway); }
+:root[data-font-ui-en="rubik"] { --ds-font-default-ui-en: var(--ds-font-ui-en-rubik); }
+:root[data-font-ui-en="ubuntu"] { --ds-font-default-ui-en: var(--ds-font-ui-en-ubuntu); }
+:root[data-font-ui-ar="readex-pro"] { --ds-font-default-ui-ar: var(--ds-font-ui-ar-readex-pro); }
+:root[data-font-ui-ar="google-sans"] { --ds-font-default-ui-ar: var(--ds-font-ui-ar-google-sans); }
+:root[data-font-ui-ar="rubik"] { --ds-font-default-ui-ar: var(--ds-font-ui-ar-rubik); }
+:root[data-font-ui-ar="tajawal"] { --ds-font-default-ui-ar: var(--ds-font-ui-ar-tajawal); }
+:root[data-font-ui-ar="noto-sans-arabic"] { --ds-font-default-ui-ar: var(--ds-font-ui-ar-noto-sans-arabic); }
+:root[data-font-ui-ar="zain"] { --ds-font-default-ui-ar: var(--ds-font-ui-ar-zain); }
+:root[data-font-code="ibm-plex-mono"] { --ds-font-default-code: var(--ds-font-code-ibm-plex-mono); }
+:root[data-font-code="jetbrains-mono"] { --ds-font-default-code: var(--ds-font-code-jetbrains-mono); }
+:root[data-font-code="source-code-pro"] { --ds-font-default-code: var(--ds-font-code-source-code-pro); }
+:root[data-font-terminal="blexmono"] { --ds-font-default-terminal: var(--ds-font-terminal-blexmono); }
+:root[data-font-terminal="annotation-mono"] { --ds-font-default-terminal: var(--ds-font-terminal-annotation-mono); }
+:root[data-font-terminal="adwaita-mono"] { --ds-font-default-terminal: var(--ds-font-terminal-adwaita-mono); }
+:root[data-font-terminal="caskaydia-cove"] { --ds-font-default-terminal: var(--ds-font-terminal-caskaydia-cove); }
+:root[data-font-terminal="caskaydia-mono"] { --ds-font-default-terminal: var(--ds-font-terminal-caskaydia-mono); }
+:root[data-font-terminal="code-new-roman"] { --ds-font-default-terminal: var(--ds-font-terminal-code-new-roman); }
+:root[data-font-terminal="comic-shanns-mono"] { --ds-font-default-terminal: var(--ds-font-terminal-comic-shanns-mono); }
+:root[data-font-terminal="daddy-time-mono"] { --ds-font-default-terminal: var(--ds-font-terminal-daddy-time-mono); }
+:root[data-font-terminal="fira-code"] { --ds-font-default-terminal: var(--ds-font-terminal-fira-code); }
+:root[data-font-terminal="meslo-lgs"] { --ds-font-default-terminal: var(--ds-font-terminal-meslo-lgs); }
+:root[data-font-terminal="sauce-code-pro"] { --ds-font-default-terminal: var(--ds-font-terminal-sauce-code-pro); }

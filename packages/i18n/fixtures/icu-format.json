@@ -11877,30 +11877,37 @@
     {
       "id": "en prefs.language.fontMono",
       "locale": "en-GB",
-      "message": "Monospace font",
+      "message": "Code font",
       "args": {},
-      "expected": "Monospace font"
+      "expected": "Code font"
     },
     {
       "id": "en prefs.language.fontMonoDesc",
       "locale": "en-GB",
-      "message": "Used for terminals, logs, git hashes and numerical readouts.",
+      "message": "Used for code, logs, commit hashes and numbers.",
       "args": {},
-      "expected": "Used for terminals, logs, git hashes and numerical readouts."
-    },
-    {
-      "id": "en prefs.language.fontSans",
-      "locale": "en-GB",
-      "message": "Interface font",
-      "args": {},
-      "expected": "Interface font"
+      "expected": "Used for code, logs, commit hashes and numbers."
     },
     {
       "id": "en prefs.language.fontSansDesc",
       "locale": "en-GB",
-      "message": "Paired multilingual typography across English and Arabic screens.",
+      "message": "Interface text uses the font you choose for its language.",
       "args": {},
-      "expected": "Paired multilingual typography across English and Arabic screens."
+      "expected": "Interface text uses the font you choose for its language."
+    },
+    {
+      "id": "en prefs.language.fontUiAr",
+      "locale": "en-GB",
+      "message": "Arabic font",
+      "args": {},
+      "expected": "Arabic font"
+    },
+    {
+      "id": "en prefs.language.fontUiEn",
+      "locale": "en-GB",
+      "message": "English font",
+      "args": {},
+      "expected": "English font"
     },
     {
       "id": "en prefs.language.subtitle",
@@ -12176,6 +12183,20 @@
       "message": "Keyboard navigation shortcuts active in the desktop shell.",
       "args": {},
       "expected": "Keyboard navigation shortcuts active in the desktop shell."
+    },
+    {
+      "id": "en prefs.terminal.fontFamily",
+      "locale": "en-GB",
+      "message": "Terminal font",
+      "args": {},
+      "expected": "Terminal font"
+    },
+    {
+      "id": "en prefs.terminal.fontFamilyDesc",
+      "locale": "en-GB",
+      "message": "Uses the Nerd Font installed on this Mac. If it isn’t installed, a similar font that comes with the app is used.",
+      "args": {},
+      "expected": "Uses the Nerd Font installed on this Mac. If it isn’t installed, a similar font that comes with the app is used."
     },
     {
       "id": "en prefs.terminal.fontSize",
@@ -24488,23 +24509,30 @@
     {
       "id": "ar prefs.language.fontMonoDesc",
       "locale": "ar-u-nu-latn",
-      "message": "يُستخدم للطرفية والسجلات والرموز والقيم الرقمية.",
+      "message": "يُستخدم للشيفرة البرمجية والسجلات ومعرّفات الإيداعات والأرقام.",
       "args": {},
-      "expected": "يُستخدم للطرفية والسجلات والرموز والقيم الرقمية."
-    },
-    {
-      "id": "ar prefs.language.fontSans",
-      "locale": "ar-u-nu-latn",
-      "message": "خط الواجهة",
-      "args": {},
-      "expected": "خط الواجهة"
+      "expected": "يُستخدم للشيفرة البرمجية والسجلات ومعرّفات الإيداعات والأرقام."
     },
     {
       "id": "ar prefs.language.fontSansDesc",
       "locale": "ar-u-nu-latn",
-      "message": "خط متناسق للواجهات العربية والإنجليزية.",
+      "message": "يظهر نص الواجهة بالخط الذي تختاره للغته.",
       "args": {},
-      "expected": "خط متناسق للواجهات العربية والإنجليزية."
+      "expected": "يظهر نص الواجهة بالخط الذي تختاره للغته."
+    },
+    {
+      "id": "ar prefs.language.fontUiAr",
+      "locale": "ar-u-nu-latn",
+      "message": "الخط العربي",
+      "args": {},
+      "expected": "الخط العربي"
+    },
+    {
+      "id": "ar prefs.language.fontUiEn",
+      "locale": "ar-u-nu-latn",
+      "message": "الخط الإنجليزي",
+      "args": {},
+      "expected": "الخط الإنجليزي"
     },
     {
       "id": "ar prefs.language.subtitle",
@@ -24780,6 +24808,20 @@
       "message": "اختصارات لوحة المفاتيح النشطة في نافذة التطبيق.",
       "args": {},
       "expected": "اختصارات لوحة المفاتيح النشطة في نافذة التطبيق."
+    },
+    {
+      "id": "ar prefs.terminal.fontFamily",
+      "locale": "ar-u-nu-latn",
+      "message": "خط الطرفية",
+      "args": {},
+      "expected": "خط الطرفية"
+    },
+    {
+      "id": "ar prefs.terminal.fontFamilyDesc",
+      "locale": "ar-u-nu-latn",
+      "message": "يستخدم الخط المثبّت على جهاز ⁦Mac⁩ هذا، فإن لم يكن مثبّتاً استُخدم خط مشابه مرفق بالتطبيق.",
+      "args": {},
+      "expected": "يستخدم الخط المثبّت على جهاز ⁦Mac⁩ هذا، فإن لم يكن مثبّتاً استُخدم خط مشابه مرفق بالتطبيق."
     },
     {
       "id": "ar prefs.terminal.fontSize",

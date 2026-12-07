@@ -57,7 +57,18 @@ A new variable needs both names before the export; the generator fails without t
 | Arabic UI | **Readex Pro** | Same weight names; taller line heights; letter-spacing 0 |
 | Code, IDs, costs, logs | **IBM Plex Mono** | Always LTR. Latin and numerals only: it has no Arabic glyphs, so Arabic running text is never set in it; identifiers and amounts inside Arabic text are isolated and may be mono |
 
-**Decided by the owner on 18 November 2026** (DIW-942): one sans family for both languages, Readex Pro, and IBM Plex Mono for code. This replaces Geist and Geist Mono, which the library used until the redesign. The published Figma library already uses the new fonts. **The code does not yet:** `packages/tokens` and the apps still ship Geist and Geist Mono until DIW-943 changes them. Older sections of this document and earlier design evidence name Geist because that was true when they were written.
+**Decided by the owner on 18 November 2026** (DIW-942): one sans family for both languages, Readex Pro, and IBM Plex Mono for code. This replaces Geist and Geist Mono, which the library used until the redesign. Since DIW-943 the code ships them too. Older sections of this document and earlier design evidence name Geist because that was true when they were written.
+
+**Font options.** The defaults above can be changed per device in Settings. The choices are the Figma *Font options* collection; `packages/tokens` emits each as `--ds-font-<role>-<name>`, and `data-font-ui-en`, `data-font-ui-ar`, `data-font-code` and `data-font-terminal` on the root element pick one per role (`--ds-font-default-<role>`). `--ds-font-sans` and `--ds-font-mono` start with the chosen font, so every text style follows the choice.
+
+| Role | Default | Choices | Where the files come from |
+|---|---|---|---|
+| English interface | Readex Pro | Google Sans, Google Sans Flex, Roboto, Open Sans, Inter, Arimo, Noto Sans, Raleway, Rubik | Bundled (`@fontsource`, SIL OFL 1.1) |
+| Arabic interface | Readex Pro | Google Sans, Rubik, Tajawal, Noto Sans Arabic, Zain | Bundled (`@fontsource`, SIL OFL 1.1) |
+| Code | IBM Plex Mono | JetBrains Mono, Source Code Pro | Bundled (`@fontsource`, SIL OFL 1.1) |
+| Terminal | CaskaydiaCove Nerd Font | Ten more Nerd Font Mono families ([terminal](platform/terminal.md#font)) | Installed on the Mac; not bundled. A missing one falls back to a bundled face with the same letterforms (Cascadia Mono, Fira Code, Source Code Pro) or to IBM Plex Mono |
+
+Figma also lists Ubuntu (Ubuntu Font Licence, not on the [licence allowlist](../config/license-allowlist.txt)) and the expressive faces Momo Signature and Agrave Pro. Ubuntu is not offered. Momo Signature is bundled for `.dw-type-expressive` only; Agrave Pro is not bundled. Choosing a font never changes the Arabic-never-in-mono rule: the code and terminal choices are all Latin monospace faces.
 
 Text styles: Display, Title/L/M/S, Body/M(+Strong), Body/S(+Strong), Caption(+Strong), Overline, Mono/M, Mono/S, and iOS sizes (Large Title … Caption). Switching the Language mode re-types every style.
 

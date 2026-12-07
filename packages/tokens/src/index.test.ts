@@ -4,6 +4,7 @@ import manifest from "../package.json" with { type: "json" };
 import {
   accents,
   brand,
+  CODE_FONTS,
   colors,
   cssVar,
   dimensions,
@@ -11,6 +12,9 @@ import {
   language,
   primitives,
   resolveColor,
+  TERMINAL_FONTS,
+  UI_AR_FONTS,
+  UI_EN_FONTS,
 } from "./index.js";
 
 describe("@diwan/tokens", () => {
@@ -51,6 +55,10 @@ describe("@diwan/tokens", () => {
     expect(fontOptions["ui-ar/readex-pro"].cssVar).toBe("--ds-font-ui-ar-readex-pro");
     expect(language["font/sans"]).toMatchObject({ en: "Readex Pro", ar: "Readex Pro" });
     expect(language["font/mono"]).toMatchObject({ en: "IBM Plex Mono", ar: "IBM Plex Mono" });
+    expect(UI_EN_FONTS).toHaveLength(10);
+    expect(UI_AR_FONTS).toHaveLength(6);
+    expect(CODE_FONTS).toHaveLength(3);
+    expect(TERMINAL_FONTS).toHaveLength(11);
     expect(brand).toBeDefined();
   });
 });

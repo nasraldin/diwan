@@ -64,4 +64,31 @@ describe("PreferencesStore", () => {
     await store.setConnection({ kind: "this_mac" });
     expect((await store.get()).connection).toEqual({ kind: "this_mac" });
   });
+
+  it("remembers the interface, code and terminal fonts, and refuses a font that is not offered", async () => {
+    const dir = await folder();
+    const store = new PreferencesStore(dir, ["en"]);
+    const defaults = await store.setUiPreferences({});
+    expect(defaults.ui).toMatchObject({
+      fontUiEn: "readex-pro",
+      fontUiAr: "readex-pro",
+      fontCode: "ibm-plex-mono",
+      fontTerminal: "caskaydia-cove",
+    });
+    await store.setUiPreferences({
+      fontUiEn: "inter",
+      fontUiAr: "tajawal",
+      fontCode: "jetbrains-mono",
+      fontTerminal: "fira-code",
+    });
+    const again = await new PreferencesStore(dir, ["en"]).get();
+    expect(again.ui).toMatchObject({
+      fontUiEn: "inter",
+      fontUiAr: "tajawal",
+      fontCode: "jetbrains-mono",
+      fontTerminal: "fira-code",
+    });
+    await expect(store.setUiPreferences({ fontUiEn: "comic-sans" as "inter" })).rejects.toThrow();
+    await expect(store.setUiPreferences({ fontUiAr: "inter" as "tajawal" })).rejects.toThrow();
+  });
 });

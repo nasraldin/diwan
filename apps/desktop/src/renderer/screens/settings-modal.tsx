@@ -1,4 +1,5 @@
 import type { Device, RunnerEnrollment } from "@diwan/contracts";
+import { CODE_FONTS, fontOptions, TERMINAL_FONTS, UI_AR_FONTS, UI_EN_FONTS } from "@diwan/tokens";
 import {
   AccentSwatch,
   BackdropCard,
@@ -28,7 +29,11 @@ import { type SyntheticEvent, useCallback, useEffect, useState } from "react";
 import type {
   AccentPreference,
   BackdropPreference,
+  CodeFontPreference,
+  TerminalFontPreference,
   ThemePreference,
+  UiArFontPreference,
+  UiEnFontPreference,
 } from "../../main/preferences-schema.js";
 import { api, problemKey } from "../api.js";
 import { desktop } from "../bridge.js";
@@ -356,9 +361,46 @@ export function SettingsModalContainer(): React.JSX.Element {
               <SettingsRow
                 icon="File Code"
                 tile="teal"
-                label={t("prefs.language.fontSans")}
+                label={t("prefs.language.fontUiEn")}
                 description={t("prefs.language.fontSansDesc")}
-                control={<Tag tone="neutral">Readex Pro</Tag>}
+                control={
+                  <select
+                    className="dw-select"
+                    aria-label={t("prefs.language.fontUiEn")}
+                    value={prefs.fontUiEn}
+                    onChange={(e) => {
+                      void setUiPrefs({ fontUiEn: e.target.value as UiEnFontPreference });
+                    }}
+                  >
+                    {UI_EN_FONTS.map((slug) => (
+                      <option key={slug} value={slug}>
+                        {fontOptions[`ui-en/${slug}`].value}
+                      </option>
+                    ))}
+                  </select>
+                }
+              />
+              <SettingsRow
+                icon="File Code"
+                tile="indigo"
+                label={t("prefs.language.fontUiAr")}
+                description={t("prefs.language.fontSansDesc")}
+                control={
+                  <select
+                    className="dw-select"
+                    aria-label={t("prefs.language.fontUiAr")}
+                    value={prefs.fontUiAr}
+                    onChange={(e) => {
+                      void setUiPrefs({ fontUiAr: e.target.value as UiArFontPreference });
+                    }}
+                  >
+                    {UI_AR_FONTS.map((slug) => (
+                      <option key={slug} value={slug}>
+                        {fontOptions[`ui-ar/${slug}`].value}
+                      </option>
+                    ))}
+                  </select>
+                }
               />
               <SettingsRow
                 icon="Terminal"
@@ -366,7 +408,22 @@ export function SettingsModalContainer(): React.JSX.Element {
                 label={t("prefs.language.fontMono")}
                 description={t("prefs.language.fontMonoDesc")}
                 separator={false}
-                control={<Tag tone="neutral">IBM Plex Mono</Tag>}
+                control={
+                  <select
+                    className="dw-select"
+                    aria-label={t("prefs.language.fontMono")}
+                    value={prefs.fontCode}
+                    onChange={(e) => {
+                      void setUiPrefs({ fontCode: e.target.value as CodeFontPreference });
+                    }}
+                  >
+                    {CODE_FONTS.map((slug) => (
+                      <option key={slug} value={slug}>
+                        {fontOptions[`code/${slug}`].value}
+                      </option>
+                    ))}
+                  </select>
+                }
               />
             </SettingsGroup>
           </div>
@@ -606,6 +663,28 @@ export function SettingsModalContainer(): React.JSX.Element {
               <p className="dw-type-body-m dw-text-secondary">{t("prefs.terminal.subtitle")}</p>
             </header>
             <SettingsGroup>
+              <SettingsRow
+                icon="Terminal"
+                tile="teal"
+                label={t("prefs.terminal.fontFamily")}
+                description={t("prefs.terminal.fontFamilyDesc")}
+                control={
+                  <select
+                    className="dw-select"
+                    aria-label={t("prefs.terminal.fontFamily")}
+                    value={prefs.fontTerminal}
+                    onChange={(e) => {
+                      void setUiPrefs({ fontTerminal: e.target.value as TerminalFontPreference });
+                    }}
+                  >
+                    {TERMINAL_FONTS.map((slug) => (
+                      <option key={slug} value={slug}>
+                        {fontOptions[`terminal/${slug}`].value}
+                      </option>
+                    ))}
+                  </select>
+                }
+              />
               <SettingsRow
                 icon="Terminal"
                 tile="indigo"
