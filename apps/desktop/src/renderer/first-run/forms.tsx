@@ -852,13 +852,16 @@ interface FreedomAction {
 }
 
 /**
- * Figma "What agents do alone": the actions that change with the preset. Their modes come from
- * `presetMode` (`@diwan/contracts`, docs/07 §8), never from here.
+ * Figma "What agents do alone": the actions that change with the preset, as Building and
+ * Shipping on the Step by step page. Their modes come from `presetMode` (`@diwan/contracts`,
+ * docs/07 §8), never from here.
  */
-export const ALONE_ACTIONS: readonly FreedomAction[] = [
+const BUILDING_ACTIONS: readonly FreedomAction[] = [
   { id: "agent.run.start", icon: "Play", tile: "green" },
   { id: "git.push", icon: "Commit", tile: "teal" },
   { id: "ci.run", icon: "Flask", tile: "indigo" },
+];
+const SHIPPING_ACTIONS: readonly FreedomAction[] = [
   { id: "git.pr.open", icon: "Pull Request", tile: "blue" },
   { id: "deps.add", icon: "Package", tile: "orange" },
   { id: "git.merge", icon: "Merge", tile: "indigo", onDefaultBranch: true },
@@ -880,7 +883,8 @@ const MODE: Record<AutonomyMode, ActionMode> = {
 /**
  * B3b · agent freedom (Figma 53:18271): the three Preset Tiles (dispatch the workspace preset),
  * "What agents do alone" with each action's mode under the chosen preset and Reset to Balanced,
- * then Protected and the caption. The modes are read-only here; a row locked at Global (Merge to
+ * then Protected and the caption; the Step by step page (53:23484) splits the actions into
+ * Building and Shipping columns and names the lock in Protected's header instead. The modes are read-only here; a row locked at Global (Merge to
  * main, the protected actions) shows the lock.
  */
 export function FreedomBody({ state, actions, variant }: Readonly<FormProps>): React.JSX.Element {
@@ -923,6 +927,28 @@ export function FreedomBody({ state, actions, variant }: Readonly<FormProps>): R
         />
       );
     });
+  const reset = {
+    label: t("firstRun.freedom.reset", { preset: t("preset.balanced") }),
+    onClick: () => {
+      if (!state.busy) choose("balanced");
+    },
+  };
+  const section = (
+    key: string,
+    label: string,
+    list: readonly FreedomAction[],
+    action?: typeof reset,
+  ) => (
+    <section className="dw-fr-freedom__section" aria-labelledby={`${id}-${key}`}>
+      <SectionHeader
+        id={`${id}-${key}`}
+        label={label}
+        {...(action === undefined ? {} : { action })}
+      />
+      <SettingsGroup labelledBy={`${id}-${key}`}>{rows(list)}</SettingsGroup>
+    </section>
+  );
+  const page = variant === "page";
   return (
     <div className="dw-fr-freedom" data-variant={variant}>
       <RadioGroup label={t("glossary.preset")} className="dw-fr-freedom__presets">
@@ -942,24 +968,25 @@ export function FreedomBody({ state, actions, variant }: Readonly<FormProps>): R
           />
         ))}
       </RadioGroup>
-      <section className="dw-fr-freedom__section" aria-labelledby={`${id}-alone`}>
-        <SectionHeader
-          id={`${id}-alone`}
-          label={t("firstRun.freedom.alone")}
-          action={{
-            label: t("firstRun.freedom.reset", { preset: t("preset.balanced") }),
-            onClick: () => {
-              if (!state.busy) choose("balanced");
-            },
-          }}
-        />
-        <SettingsGroup labelledBy={`${id}-alone`}>{rows(ALONE_ACTIONS)}</SettingsGroup>
-      </section>
-      <section className="dw-fr-freedom__section" aria-labelledby={`${id}-protected`}>
-        <SectionHeader id={`${id}-protected`} label={t("firstRun.freedom.protected")} />
-        <SettingsGroup labelledBy={`${id}-protected`}>{rows(PROTECTED_ACTIONS)}</SettingsGroup>
-        <p className="dw-fr-caption">{t("firstRun.freedom.lockedCaption")}</p>
-      </section>
+      {page ? (
+        <div className="dw-fr-freedom__columns">
+          {section("building", t("firstRun.freedom.building"), BUILDING_ACTIONS, reset)}
+          {section("shipping", t("firstRun.freedom.shipping"), SHIPPING_ACTIONS)}
+        </div>
+      ) : (
+        section(
+          "alone",
+          t("firstRun.freedom.alone"),
+          [...BUILDING_ACTIONS, ...SHIPPING_ACTIONS],
+          reset,
+        )
+      )}
+      {section(
+        "protected",
+        t(page ? "firstRun.freedom.protectedLocked" : "firstRun.freedom.protected"),
+        PROTECTED_ACTIONS,
+      )}
+      {!page && <p className="dw-fr-caption">{t("firstRun.freedom.lockedCaption")}</p>}
     </div>
   );
 }

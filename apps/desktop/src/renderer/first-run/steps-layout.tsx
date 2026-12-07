@@ -20,6 +20,7 @@ import { BACK } from "./use-first-run.js";
 import {
   AboutFields,
   ControlPlaneFailed,
+  FreedomBody,
   OwnerFields,
   PRESETS,
   RecoveryBody,
@@ -106,13 +107,6 @@ export function StepsLayout({
   useEffect(() => {
     titleRef.current?.focus();
   }, [step]);
-
-  // B3's page holds the presets and creates the workspace, so Step by step has no B3b page:
-  // arriving there from the Conversation (its preset question) shows B3.
-  const { dispatch } = actions;
-  useEffect(() => {
-    if (step === "freedom" && !state.busy) dispatch({ type: "go", step: "workspace" });
-  }, [step, state.busy, dispatch]);
 
   const run = (task: () => Promise<void>) => {
     setPending(true);
@@ -358,6 +352,13 @@ function pageFor(
             <FreedomCards state={state} actions={actions} />
           </>
         ),
+        secondary: {
+          label: t("firstRun.workspace.fineTune"),
+          onClick: () => {
+            actions.dispatch({ type: "go", step: "freedom" });
+          },
+          disabled: name === "" || state.busy,
+        },
         primary: {
           label: t("firstRun.workspace.create"),
           onClick: () => {
@@ -373,24 +374,27 @@ function pageFor(
       };
     case "freedom":
     case "done":
-      // Shown only while the workspace is being created from the Conversation's B3b (the
-      // effect above moves an idle B3b to B3), and after it, until Home opens.
+      // B3b, and after it the same page until Home opens.
       return {
-        overline,
-        title: t("firstRun.workspace.title"),
-        lead: t("firstRun.workspace.lead"),
-        body: (
-          <>
-            <WorkspaceFields state={state} actions={actions} variant="page" />
-            <FreedomCards state={state} actions={actions} />
-          </>
-        ),
+        overline: t("firstRun.freedom.overline", {
+          step: STEP_NUMBER[state.step],
+          name,
+        }),
+        title: t("firstRun.freedom.title"),
+        lead: t("firstRun.freedom.lead"),
+        body: <FreedomBody state={state} actions={actions} variant="page" />,
+        hint: t("firstRun.steps.changeLater"),
         primary: {
-          label: t("firstRun.workspace.create"),
-          onClick: () => undefined,
+          label: t("firstRun.freedom.create", { name }),
+          onClick: () => {
+            void actions.createWorkspace();
+          },
           disabled: name === "",
-          loading: true,
+          loading: state.busy || state.step === "done",
           loadingLabel: t("firstRun.workspace.creating", { name }),
+        },
+        onDigit: (digit) => {
+          selectPreset(state, actions, digit);
         },
       };
   }

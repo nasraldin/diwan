@@ -9873,6 +9873,13 @@
       "expected": "Create workspace"
     },
     {
+      "id": "en firstRun.workspace.fineTune",
+      "locale": "en-GB",
+      "message": "Fine-tune actions",
+      "args": {},
+      "expected": "Fine-tune actions"
+    },
+    {
       "id": "en firstRun.workspace.creating",
       "locale": "en-GB",
       "message": "Creating “{name}”…",
@@ -9896,6 +9903,30 @@
         "name": "Home"
       },
       "expected": "Workspace “Home” · applies to all its projects"
+    },
+    {
+      "id": "en firstRun.freedom.overline step=4",
+      "locale": "en-GB",
+      "message": "Step {step} of 4 · Workspace “{name}”",
+      "args": {
+        "step": 4,
+        "name": "Home"
+      },
+      "expected": "Step 4 of 4 · Workspace “Home”"
+    },
+    {
+      "id": "en firstRun.freedom.title",
+      "locale": "en-GB",
+      "message": "How much freedom do agents get?",
+      "args": {},
+      "expected": "How much freedom do agents get?"
+    },
+    {
+      "id": "en firstRun.freedom.lead",
+      "locale": "en-GB",
+      "message": "Start from a preset, then fine-tune any action. You can change this later for each project or agent.",
+      "args": {},
+      "expected": "Start from a preset, then fine-tune any action. You can change this later for each project or agent."
     },
     {
       "id": "en firstRun.freedom.preset.supervised",
@@ -9931,6 +9962,27 @@
       "message": "What agents do alone",
       "args": {},
       "expected": "What agents do alone"
+    },
+    {
+      "id": "en firstRun.freedom.building",
+      "locale": "en-GB",
+      "message": "Building",
+      "args": {},
+      "expected": "Building"
+    },
+    {
+      "id": "en firstRun.freedom.shipping",
+      "locale": "en-GB",
+      "message": "Shipping",
+      "args": {},
+      "expected": "Shipping"
+    },
+    {
+      "id": "en firstRun.freedom.protectedLocked",
+      "locale": "en-GB",
+      "message": "Protected · Locked in every preset",
+      "args": {},
+      "expected": "Protected · Locked in every preset"
     },
     {
       "id": "en firstRun.freedom.reset",
@@ -10069,9 +10121,9 @@
     {
       "id": "en firstRun.chat.hint",
       "locale": "en-GB",
-      "message": "↵ to send · 1–9 to pick an answer",
+      "message": "↵ to send · 1–9 to pick an answer · works offline in basic mode",
       "args": {},
-      "expected": "↵ to send · 1–9 to pick an answer"
+      "expected": "↵ to send · 1–9 to pick an answer · works offline in basic mode"
     },
     {
       "id": "en firstRun.chat.message",
@@ -22154,6 +22206,13 @@
       "expected": "إنشاء مساحة العمل"
     },
     {
+      "id": "ar firstRun.workspace.fineTune",
+      "locale": "ar-u-nu-latn",
+      "message": "تخصيص الإجراءات",
+      "args": {},
+      "expected": "تخصيص الإجراءات"
+    },
+    {
       "id": "ar firstRun.workspace.creating",
       "locale": "ar-u-nu-latn",
       "message": "جارٍ إنشاء «⁨{name}⁩»…",
@@ -22177,6 +22236,30 @@
         "name": "Home"
       },
       "expected": "مساحة العمل «⁨Home⁩» ⁦·⁩ تنطبق على جميع مشاريعها"
+    },
+    {
+      "id": "ar firstRun.freedom.overline step=4",
+      "locale": "ar-u-nu-latn",
+      "message": "الخطوة ⁨{step}⁩ من 4 ⁦·⁩ مساحة العمل «⁨{name}⁩»",
+      "args": {
+        "step": 4,
+        "name": "Home"
+      },
+      "expected": "الخطوة ⁨4⁩ من 4 ⁦·⁩ مساحة العمل «⁨Home⁩»"
+    },
+    {
+      "id": "ar firstRun.freedom.title",
+      "locale": "ar-u-nu-latn",
+      "message": "ما مقدار الحرية التي تمنحها للوكلاء؟",
+      "args": {},
+      "expected": "ما مقدار الحرية التي تمنحها للوكلاء؟"
+    },
+    {
+      "id": "ar firstRun.freedom.lead",
+      "locale": "ar-u-nu-latn",
+      "message": "ابدأ بإعداد مسبق، ثم عدّل أي إجراء كما تريد. يمكنك تغيير ذلك لاحقًا لكل مشروع أو لكل وكيل.",
+      "args": {},
+      "expected": "ابدأ بإعداد مسبق، ثم عدّل أي إجراء كما تريد. يمكنك تغيير ذلك لاحقًا لكل مشروع أو لكل وكيل."
     },
     {
       "id": "ar firstRun.freedom.preset.supervised",
@@ -22212,6 +22295,27 @@
       "message": "ما يفعله الوكلاء دون إذن",
       "args": {},
       "expected": "ما يفعله الوكلاء دون إذن"
+    },
+    {
+      "id": "ar firstRun.freedom.building",
+      "locale": "ar-u-nu-latn",
+      "message": "التطوير",
+      "args": {},
+      "expected": "التطوير"
+    },
+    {
+      "id": "ar firstRun.freedom.shipping",
+      "locale": "ar-u-nu-latn",
+      "message": "التسليم",
+      "args": {},
+      "expected": "التسليم"
+    },
+    {
+      "id": "ar firstRun.freedom.protectedLocked",
+      "locale": "ar-u-nu-latn",
+      "message": "محميّ ⁦·⁩ مقفل في جميع الإعدادات المسبقة",
+      "args": {},
+      "expected": "محميّ ⁦·⁩ مقفل في جميع الإعدادات المسبقة"
     },
     {
       "id": "ar firstRun.freedom.reset",
@@ -22350,9 +22454,9 @@
     {
       "id": "ar firstRun.chat.hint",
       "locale": "ar-u-nu-latn",
-      "message": "⁦↵⁩ للإرسال ⁦·⁩ ⁦1–9⁩ لاختيار إجابة",
+      "message": "⁦↵⁩ للإرسال ⁦·⁩ ⁦1–9⁩ لاختيار إجابة ⁦·⁩ يعمل دون اتصال في الوضع الأساسي",
       "args": {},
-      "expected": "⁦↵⁩ للإرسال ⁦·⁩ ⁦1–9⁩ لاختيار إجابة"
+      "expected": "⁦↵⁩ للإرسال ⁦·⁩ ⁦1–9⁩ لاختيار إجابة ⁦·⁩ يعمل دون اتصال في الوضع الأساسي"
     },
     {
       "id": "ar firstRun.chat.message",

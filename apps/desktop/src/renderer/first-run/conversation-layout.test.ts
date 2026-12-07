@@ -39,10 +39,11 @@ describe("Conversation layout (S12)", () => {
     expect(html).toContain("On this Mac");
     expect(html).toContain("Recommended");
     expect(html).toContain("Waiting for your answer…");
-    // Nothing promises an assistant that answers free questions (U7, docs/17 L1, P2).
+    // Nothing promises an assistant that answers free questions (docs/17 L1, P2); basic mode
+    // needs no AI, so the hint can say it works offline.
     expect(html).toContain("Type or pick an answer…");
-    expect(html).toContain("↵ to send · 1–9 to pick an answer</p>");
-    expect(html).not.toMatch(/ask me|offline|basic mode/u);
+    expect(html).toContain("↵ to send · 1–9 to pick an answer · works offline in basic mode</p>");
+    expect(html).not.toMatch(/ask me/u);
     expect(html).toMatch(/Today \d\d:\d\d/u);
     expect(html).not.toContain("Opened by Diwan");
   });

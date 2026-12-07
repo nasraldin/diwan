@@ -114,9 +114,9 @@ describe("Step by step pages", () => {
     expect(html).toContain('aria-current="step"');
   });
 
-  it("B3: the presets and Create workspace, no Fine-tune page (U8); Creating while busy", () => {
+  it("B3: the presets, Fine-tune actions and Create workspace; Creating while busy", () => {
     const html = page(at("workspace"));
-    expect(html).not.toContain("Fine-tune actions");
+    expect(html).toContain("Fine-tune actions");
     expect(html).toContain("Almost done");
     expect(html).toContain("Supervised");
     expect(html).toContain("Autopilot");
@@ -127,15 +127,26 @@ describe("Step by step pages", () => {
     expect(busy).toContain("Almost done");
   });
 
-  it("B3b from the Conversation shows B3 (no page of its own), creating, in both languages", () => {
+  it("B3b: the Fine-tune page (53:23484) with Building, Shipping and Protected; creating", () => {
+    const html = page(at("freedom"));
+    expect(html).toContain("Step 4 of 4 · Workspace “Home”");
+    expect(html).toContain("How much freedom do agents get?");
+    expect(html).toContain("Building");
+    expect(html).toContain("Shipping");
+    expect(html).toContain("Reset to Balanced");
+    expect(html).toContain("Protected · Locked in every preset");
+    expect(html).not.toContain("Only you can unlock them.");
+    expect(html).toContain("Create “Home”");
+    expect(html).toContain(">Back<");
+    expect(html.indexOf("Run tests and CI")).toBeLessThan(html.indexOf("Open change requests"));
     const creating = page(at("freedom", { busy: true }));
-    expect(creating).toContain("Create your first workspace");
     expect(creating).toContain("Creating “Home”…");
     const ar = page(
       at("freedom", { busy: true, workspace: { ...fresh().workspace, name: "المنزل" } }),
       ready,
       "ar",
     );
+    expect(ar).toContain("التطوير");
     expect(ar).toContain("جارٍ إنشاء");
     const failed = page(at("workspace", { error: "error.workspace_exists" }));
     expect(failed).toContain("You already have a workspace with this name.");

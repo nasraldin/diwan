@@ -422,9 +422,7 @@ describe("soFar (the sidebar's So far)", () => {
     ]);
     const recovery = reduce(created, { type: "touch_id", state: "added" });
     expect(view(recovery)[1]).toBe("Current Nasr Aldin");
-    expect(view(reduce(recovery, { type: "codes_saved", saved: true }))[1]).toBe(
-      "Done Nasr Aldin",
-    );
+    expect(view(reduce(recovery, { type: "codes_saved", saved: true }))[1]).toBe("Done Nasr Aldin");
     expect(view(atAbout)[2]).toBe("Current firstRun.chat.soFar.waiting");
     const hearing = reduce(atAbout, { type: "hours_answered" });
     expect(view(hearing)[2]).toBe(
