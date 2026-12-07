@@ -393,13 +393,13 @@ export interface ChecklistItemProps {
   /** Open: the body shows below the header. */
   expanded?: boolean;
   /** Opens and closes the body; a locked item never opens. */
-  onToggle?: () => void;
+  onToggle?: (() => void) | undefined;
   /** "Change" once done, "Skip" on an optional step. */
-  action?: { label: string; onClick: () => void };
+  action?: { label: string; onClick: () => void } | undefined;
   /** Locked: the "Why?" pill and what its tooltip explains. */
-  why?: { label: string; reason: string };
+  why?: { label: string; reason: string } | undefined;
   /** The inline form, shown while expanded. */
-  children?: React.ReactNode;
+  children?: React.ReactNode | undefined;
   className?: string;
 }
 
