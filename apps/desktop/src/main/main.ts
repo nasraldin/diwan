@@ -93,6 +93,9 @@ function createWindow(): BrowserWindow {
             : join(app.getAppPath(), "../../brand/desktop/linux/256x256.png"),
         }
       : {}),
+    ...(process.platform === "win32" && !app.isPackaged
+      ? { icon: join(app.getAppPath(), "../../brand/desktop/windows/icon.ico") }
+      : {}),
     width: 1280,
     height: 800,
     minWidth: 960,
@@ -157,6 +160,11 @@ if (!app.requestSingleInstanceLock()) {
   // Not a top-level await: Electron emits `ready` only after the ESM entry has finished
   // evaluating, so awaiting it here would never return.
   void app.whenReady().then(async () => {
+    // A packaged app carries its icon (electron-builder); a development run would show
+    // Electron's own in the Dock.
+    if (!app.isPackaged && process.platform === "darwin") {
+      app.dock?.setIcon(join(app.getAppPath(), "../../brand/desktop/linux/512x512.png"));
+    }
     // The window's partition answers only the app's origin, from the renderer folder; any
     // other request it makes never reaches the network (src/main/protocol.ts).
     const pageSession = session.fromPartition(APP_PARTITION);
