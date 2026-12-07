@@ -275,6 +275,7 @@ export {
   type ChannelChipProps,
   ChecklistItem,
   type ChecklistItemProps,
+  type ChecklistItemState,
   ConfirmationCard,
   type ConfirmationCardProps,
   DeliveryRow,

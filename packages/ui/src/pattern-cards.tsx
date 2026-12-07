@@ -1,4 +1,4 @@
-import type { SyntheticEvent } from "react";
+import { type SyntheticEvent, useId } from "react";
 
 import { AssistantAvatar } from "./assistant-avatar.js";
 import { CapsuleButton } from "./capsule-button.js";
@@ -6,8 +6,6 @@ import { cx } from "./cx.js";
 import { Icon } from "./icon.js";
 import type { IconName } from "./icons.js";
 import { Tag, type TagTone } from "./primitives.js";
-import { Progress } from "./progress.js";
-
 export interface QuestionCardProps {
   question: string;
   context?: string;
@@ -353,76 +351,149 @@ export interface SetupProgressProps {
   title: string;
   completed: number;
   total: number;
-  summary: string;
+  /** The line at the end, e.g. "2 of 6 · about 6 minutes left". */
+  meta: string;
   className?: string;
 }
 
-/** *Setup Progress* (Figma `87:1168`): overall workspace onboarding meter. */
+/** *Setup Progress* (Figma `420:102719`): the setup title, how far it is, and a bar. */
 export function SetupProgress({
   title,
   completed,
   total,
-  summary,
+  meta,
   className,
 }: Readonly<SetupProgressProps>): React.JSX.Element {
-  const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+  const fraction = total > 0 ? Math.min(1, Math.max(0, completed / total)) : 0;
   return (
     <div className={cx("dw-setup-progress", className)}>
       <div className="dw-setup-progress__top">
-        <span className="dw-setup-progress__title">{title}</span>
-        <span className="dw-setup-progress__meta dw-mono dw-ltr">
-          {completed}/{total}
-        </span>
+        <h2 className="dw-setup-progress__title">{title}</h2>
+        <span className="dw-setup-progress__meta">{meta}</span>
       </div>
-      <Progress value={pct} />
-      <span className="dw-setup-progress__summary">{summary}</span>
+      <span className="dw-setup-progress__track" aria-hidden="true">
+        <span
+          className="dw-setup-progress__fill"
+          style={{ inlineSize: `${String(fraction * 100)}%` }}
+        />
+      </span>
     </div>
   );
 }
 
+export type ChecklistItemState = "pending" | "active" | "done" | "locked";
+
 export interface ChecklistItemProps {
+  /** The number the active badge shows. */
+  step: number;
   title: string;
+  /** What the step is for or, once done, what it holds. */
   description?: string;
-  state: "pending" | "active" | "done" | "skipped" | "locked";
-  actionLabel?: string;
-  onAction?: () => void;
+  state: ChecklistItemState;
+  /** Open: the body shows below the header. */
+  expanded?: boolean;
+  /** Opens and closes the body; a locked item never opens. */
+  onToggle?: () => void;
+  /** "Change" once done, "Skip" on an optional step. */
+  action?: { label: string; onClick: () => void };
+  /** Locked: the "Why?" pill and what its tooltip explains. */
+  why?: { label: string; reason: string };
+  /** The inline form, shown while expanded. */
+  children?: React.ReactNode;
   className?: string;
 }
 
-/** *Checklist Item* (Figma `87:1319`): workspace setup item row. */
+/**
+ * *Checklist Item* (Figma `87:1319`): one setup step. The badge gives the state (the step number
+ * while active, a clock while pending, a lock, a tick), the header opens the inline form, and a
+ * locked step says what it waits for.
+ */
 export function ChecklistItem({
+  step,
   title,
   description,
   state,
-  actionLabel,
-  onAction,
+  expanded = false,
+  onToggle,
+  action,
+  why,
+  children,
   className,
 }: Readonly<ChecklistItemProps>): React.JSX.Element {
-  const icon: IconName =
-    state === "done"
-      ? "Check"
-      : state === "locked"
-        ? "Lock"
-        : state === "active"
-          ? "Play"
-          : "Chevron Right";
-  return (
-    <div className={cx("dw-checklist-item", className)} data-state={state}>
-      <span className="dw-checklist-item__icon">
-        <Icon name={icon} size={15} />
+  const id = useId();
+  const locked = state === "locked";
+  const open = expanded && !locked && children !== undefined;
+  const icon: IconName = state === "done" ? "Check" : locked ? "Lock" : "Clock";
+  const header = (
+    <>
+      <span className="dw-checklist-item__badge" aria-hidden="true">
+        {state === "active" ? (
+          <span className="dw-ltr">{step}</span>
+        ) : (
+          <Icon name={icon} size={14} />
+        )}
       </span>
-      <div className="dw-checklist-item__body">
+      <span className="dw-checklist-item__text">
         <span className="dw-checklist-item__title">{title}</span>
         {description && <span className="dw-checklist-item__desc">{description}</span>}
+      </span>
+    </>
+  );
+  return (
+    <div
+      className={cx("dw-checklist-item", className)}
+      data-state={state}
+      data-expanded={open ? "true" : undefined}
+    >
+      <div className="dw-checklist-item__head">
+        {onToggle !== undefined && !locked ? (
+          <button
+            type="button"
+            className="dw-checklist-item__toggle"
+            aria-expanded={open}
+            aria-controls={open ? `${id}-body` : undefined}
+            onClick={onToggle}
+          >
+            {header}
+          </button>
+        ) : (
+          <span className="dw-checklist-item__toggle">{header}</span>
+        )}
+        {locked && why !== undefined && (
+          <span className="dw-checklist-item__why">
+            <button
+              type="button"
+              className="dw-checklist-item__pill"
+              aria-describedby={`${id}-why`}
+            >
+              {why.label}
+            </button>
+            <span role="tooltip" id={`${id}-why`} className="dw-checklist-item__tooltip">
+              {why.reason}
+            </span>
+          </span>
+        )}
+        {!locked && action !== undefined && (
+          <button
+            type="button"
+            className={state === "done" ? "dw-checklist-item__pill" : "dw-checklist-item__skip"}
+            onClick={action.onClick}
+          >
+            {action.label}
+          </button>
+        )}
+        <span className="dw-checklist-item__chevron" aria-hidden="true">
+          <Icon
+            name={open ? "Chevron Down" : "Chevron Right"}
+            size={14}
+            className={open ? undefined : "dw-rtl-flip"}
+          />
+        </span>
       </div>
-      {actionLabel && onAction && state !== "locked" && (
-        <CapsuleButton
-          variant={state === "active" ? "Prominent" : "Glass"}
-          size="MD"
-          onClick={onAction}
-        >
-          {actionLabel}
-        </CapsuleButton>
+      {open && (
+        <div className="dw-checklist-item__content" id={`${id}-body`}>
+          {children}
+        </div>
       )}
     </div>
   );
@@ -492,7 +563,7 @@ export interface HelpCardProps {
   className?: string;
 }
 
-/** *Help Card* (Figma `87:1503`): contextual guidance/support card. */
+/** *Help Card* (Figma `87:1503`): a short explanation on an accent tint, with an optional link. */
 export function HelpCard({
   title,
   body,
@@ -505,17 +576,17 @@ export function HelpCard({
 }: Readonly<HelpCardProps>): React.JSX.Element {
   return (
     <div className={cx("dw-help-card", className)}>
+      <Icon name={icon} size={18} />
       <div className="dw-help-card__head">
-        <Icon name={icon} size={16} />
         <h4 className="dw-help-card__title">{title}</h4>
         {badge && <Tag tone="accent">{badge}</Tag>}
         {metric && <span className="dw-help-card__metric dw-mono dw-ltr">{metric}</span>}
       </div>
       <p className="dw-help-card__body">{body}</p>
       {actionLabel && onAction && (
-        <CapsuleButton variant="Glass" size="MD" onClick={onAction}>
+        <button type="button" className="dw-help-card__action" onClick={onAction}>
           {actionLabel}
-        </CapsuleButton>
+        </button>
       )}
     </div>
   );
