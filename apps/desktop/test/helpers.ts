@@ -52,7 +52,7 @@ export async function emptyDataDir(): Promise<string> {
 /** A fresh data folder for the real app. The node chooses its own port. */
 export async function emptyAppDataDir(): Promise<string> {
   const dataDir = await emptyDataDir();
-  const postgresArchive = process.env["DIWAN_E2E_POSTGRES_ARCHIVE"];
+  const postgresArchive = process.env["APP_E2E_POSTGRES_ARCHIVE"];
   if (postgresArchive !== undefined) {
     const cache = join(dataDir, "node", "data", "cache");
     await mkdir(cache, { recursive: true });

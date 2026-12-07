@@ -166,7 +166,7 @@ jobs:
             --output "$archive_dir/$archive" \
             "https://repo.maven.apache.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-linux-arm64v8/18.7.0/$archive"
           echo "762b7e43792918748e1e19c027f3ea2b294e8574c58a110faeef0e239affac0f  $archive_dir/$archive" | sha256sum --check -
-          echo "DIWAN_E2E_POSTGRES_ARCHIVE=$archive_dir/$archive" >> "$GITHUB_ENV"
+          echo "APP_E2E_POSTGRES_ARCHIVE=$archive_dir/$archive" >> "$GITHUB_ENV"
       - name: Test Temporal crash recovery and shutdown
         if: matrix.suite == 'probes'
         run: |
@@ -176,7 +176,7 @@ jobs:
           go -C node run ./_tools/preparetemporal
           # Link one coverage binary at a time within the desktop runner's memory budget.
           go -C spikes/node-temporal build -p 1 -ldflags='-s -w' -cover -o "$temporal/bin/" ./cmd/...
-          archive_dir="$(dirname "$DIWAN_E2E_POSTGRES_ARCHIVE")"
+          archive_dir="$(dirname "$APP_E2E_POSTGRES_ARCHIVE")"
           for mode in embedded external; do
             if ! GOCOVERDIR="$temporal/coverage" "$temporal/bin/probe" \
               --bin "$temporal/bin" --work "$temporal/$mode" --cache "$archive_dir" \
@@ -216,7 +216,7 @@ jobs:
           go -C node build -cover -ldflags='-s -w -X main.version=1.0.0' -o "$native/builds/appnode-1.0.0" ./cmd/appnode
           go -C node build -cover -ldflags='-s -w -X main.version=2.0.0' -o "$native/builds/appnode-2.0.0" ./cmd/appnode
           go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/appnode-3.0.0" ./internal/supervisor/service/testdata/brokennode
-          bash node/internal/supervisor/service/e2e/coverage-linux.sh "$native/builds" "$native/counters" "$(dirname "$DIWAN_E2E_POSTGRES_ARCHIVE")"
+          bash node/internal/supervisor/service/e2e/coverage-linux.sh "$native/builds" "$native/counters" "$(dirname "$APP_E2E_POSTGRES_ARCHIVE")"
           go tool covdata textfmt -i="$native/counters" -o=node-service-integration.out
           test -s node-service-integration.out
       - name: Set up pnpm
