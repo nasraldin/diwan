@@ -4091,6 +4091,20 @@
       "expected": "Language"
     },
     {
+      "id": "en shell.languageName.en",
+      "locale": "en-GB",
+      "message": "English",
+      "args": {},
+      "expected": "English"
+    },
+    {
+      "id": "en shell.languageName.ar",
+      "locale": "en-GB",
+      "message": "Arabic",
+      "args": {},
+      "expected": "Arabic"
+    },
+    {
       "id": "en runner.state.online",
       "locale": "en-GB",
       "message": "Online",
@@ -16356,6 +16370,20 @@
       "message": "اللغة",
       "args": {},
       "expected": "اللغة"
+    },
+    {
+      "id": "ar shell.languageName.en",
+      "locale": "ar-u-nu-latn",
+      "message": "الإنجليزية",
+      "args": {},
+      "expected": "الإنجليزية"
+    },
+    {
+      "id": "ar shell.languageName.ar",
+      "locale": "ar-u-nu-latn",
+      "message": "العربية",
+      "args": {},
+      "expected": "العربية"
     },
     {
       "id": "ar runner.state.online",

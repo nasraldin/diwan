@@ -280,6 +280,8 @@
   "shell.machines": "Machines",
   "shell.breadcrumb": "You are here",
   "shell.language": "Language",
+  "shell.languageName.en": "English",
+  "shell.languageName.ar": "Arabic",
   "runner.state.online": "Online",
   "runner.state.busy": "Busy",
   "runner.state.offline": "Offline",

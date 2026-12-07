@@ -9,6 +9,7 @@ import {
   GlassIconButton,
   ICONS,
   LayoutSwitch,
+  LocaleMenu,
   LogoSymbol,
   ModeMenu,
   PanelHeader,
@@ -51,19 +52,42 @@ describe("Toolbar Controls", () => {
     conversationLabel: "محادثة",
     stepByStepLabel: "خطوة بخطوة",
     language: "ar",
+    languages: [
+      { value: "en", nativeName: "English", name: "الإنجليزية" },
+      { value: "ar", nativeName: "العربية", name: "العربية" },
+    ],
     onLanguageChange: noop,
     languageLabel: "اللغة",
   } as const;
 
-  it("composes Layout · Language · More (MD)", () => {
+  it("composes Layout · Locale Trigger · More (MD)", () => {
     const markup = html(<ToolbarControls {...props} more={{ label: "More", onClick: noop }} />);
-    expect(markup.indexOf("dw-layout-switch")).toBeLessThan(markup.indexOf("dw-language-switch"));
+    expect(markup.indexOf("dw-layout-switch")).toBeLessThan(markup.indexOf("dw-locale-menu"));
     expect(markup).toContain('data-size="md" aria-label="More"');
     expect(markup).toContain(ICONS.More.d);
   });
 
   it("leaves out More when not given", () => {
     expect(html(<ToolbarControls {...props} />)).not.toContain("dw-glass-icon-button");
+  });
+});
+
+describe("Locale Menu", () => {
+  const options = [
+    { value: "en", nativeName: "English", name: "English" },
+    { value: "ar", nativeName: "العربية", name: "Arabic" },
+  ] as const;
+
+  it("is a closed menu button with the globe, the current language's own name and a chevron", () => {
+    const markup = html(
+      <LocaleMenu value="ar" options={options} onChange={noop} label="Language" />,
+    );
+    expect(markup).toContain('aria-haspopup="menu" aria-expanded="false"');
+    expect(markup).toContain('aria-label="Language: العربية"');
+    expect(markup).toContain('<bdi class="dw-locale-menu__current" lang="ar">العربية</bdi>');
+    expect(markup).toContain(ICONS.Globe.d);
+    expect(markup).toContain(ICONS["Chevron Down"].d);
+    expect(markup).not.toContain('role="menu"');
   });
 });
 

@@ -280,6 +280,8 @@
   "shell.machines": "الأجهزة",
   "shell.breadcrumb": "موقعك",
   "shell.language": "اللغة",
+  "shell.languageName.en": "الإنجليزية",
+  "shell.languageName.ar": "العربية",
   "runner.state.online": "متصل",
   "runner.state.busy": "مشغول",
   "runner.state.offline": "غير متصل",

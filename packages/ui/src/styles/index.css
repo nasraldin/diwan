@@ -33,6 +33,7 @@
 @import "./selection.css";
 @import "./a11y.css";
 @import "./layout-switch.css";
+@import "./locale-menu.css";
 @import "./toolbar-controls.css";
 @import "./assistant-avatar.css";
 @import "./chat-bubble.css";

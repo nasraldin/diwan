@@ -93,6 +93,7 @@ export { KeyValueRow, type KeyValueRowProps } from "./key-value-row.js";
 export { KpiTile, type KpiTileProps } from "./kpi-tile.js";
 export { LanguageSwitch, type LanguageSwitchProps } from "./language-switch.js";
 export { type FlowLayout, LayoutSwitch, type LayoutSwitchProps } from "./layout-switch.js";
+export { type LocaleOption, LocaleMenu, type LocaleMenuProps } from "./locale-menu.js";
 export { LogoSymbol, type LogoSymbolProps } from "./logo-symbol.js";
 export {
   AccountMenu,

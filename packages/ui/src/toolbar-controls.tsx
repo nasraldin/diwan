@@ -1,7 +1,7 @@
 import { cx } from "./cx.js";
 import { GlassIconButton, type GlassIconButtonProps } from "./glass-icon-button.js";
-import { LanguageSwitch } from "./language-switch.js";
 import { type FlowLayout, LayoutSwitch } from "./layout-switch.js";
+import { type LocaleOption, LocaleMenu } from "./locale-menu.js";
 
 export interface ToolbarControlsProps {
   layout: FlowLayout;
@@ -11,8 +11,10 @@ export interface ToolbarControlsProps {
   conversationLabel: string;
   stepByStepLabel: string;
   language: "en" | "ar";
+  /** The languages the Locale Menu offers. */
+  languages: readonly LocaleOption<"en" | "ar">[];
   onLanguageChange: (value: "en" | "ar") => void;
-  /** Accessible name of the Language Switch (e.g. “Language”). */
+  /** Accessible name of the Locale Trigger and its menu (e.g. “Language”). */
   languageLabel: string;
   /** The “More” Glass Icon Button (MD, Icon/More); omitted when not given. */
   more?: Omit<GlassIconButtonProps, "icon" | "size">;
@@ -20,7 +22,7 @@ export interface ToolbarControlsProps {
 }
 
 /**
- * *Toolbar Controls* (library 68:1414): Layout Switch · Language Switch · More, at the end of a
+ * *Toolbar Controls* (library 68:1414): Layout Switch · Locale Trigger · More, at the end of a
  * flow's toolbar. The order mirrors with the page direction.
  */
 export function ToolbarControls({
@@ -30,6 +32,7 @@ export function ToolbarControls({
   conversationLabel,
   stepByStepLabel,
   language,
+  languages,
   onLanguageChange,
   languageLabel,
   more,
@@ -44,7 +47,12 @@ export function ToolbarControls({
         conversationLabel={conversationLabel}
         stepByStepLabel={stepByStepLabel}
       />
-      <LanguageSwitch value={language} onChange={onLanguageChange} label={languageLabel} />
+      <LocaleMenu
+        value={language}
+        options={languages}
+        onChange={onLanguageChange}
+        label={languageLabel}
+      />
       {more !== undefined && <GlassIconButton {...more} icon="More" size="MD" />}
     </div>
   );

@@ -238,7 +238,7 @@
 .dw-assistant-header__mode[data-active="true"] {
   background: var(--ds-bg-surface);
   color: var(--ds-text-primary);
-  box-shadow: var(--ds-ui-glass-control-shadow);
+  box-shadow: var(--ds-ui-shadow-xs);
 }
 
 .dw-answered-by {

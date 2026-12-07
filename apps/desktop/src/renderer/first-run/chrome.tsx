@@ -1,3 +1,4 @@
+import { catalogs, locales } from "@diwan/i18n";
 import { Icon, LogoSymbol, LogoWordmark, SoFarItem, ToolbarControls } from "@diwan/ui";
 import { type ReactNode, useCallback } from "react";
 
@@ -72,7 +73,7 @@ export function BrandAurora(): React.JSX.Element {
   );
 }
 
-/** Layout Switch · Language Switch, at the window's top end. */
+/** Layout Switch · Locale Trigger, at the window's top end. */
 export function FlowToolbar({
   layout,
   onLayout,
@@ -90,6 +91,11 @@ export function FlowToolbar({
         conversationLabel={t("firstRun.chrome.conversation")}
         stepByStepLabel={t("firstRun.chrome.stepByStep")}
         language={locale}
+        languages={locales.map((each) => ({
+          value: each,
+          nativeName: catalogs[each]["firstRun.welcome.languageName"],
+          name: t(`shell.languageName.${each}`),
+        }))}
         onLanguageChange={(next) => {
           void setLocale(next);
         }}
