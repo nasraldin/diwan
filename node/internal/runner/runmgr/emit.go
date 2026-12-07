@@ -119,7 +119,7 @@ type runLog struct {
 	onFail func(error)
 }
 
-func openLog(path string, max int64, onFail func(error)) (*runLog, error) {
+func openLog(path string, byteLimit int64, onFail func(error)) (*runLog, error) {
 	dir := filepath.Clean(filepath.Dir(path))
 	name := filepath.Base(path)
 	if err := os.MkdirAll(dir, 0o700); err != nil {
@@ -135,11 +135,11 @@ func openLog(path string, max int64, onFail func(error)) (*runLog, error) {
 		// A folder where the file should be (the run's id used as a directory) cannot be
 		// written. The run still starts: the first line fails it, not the runner.
 		if errors.Is(err, syscall.EISDIR) {
-			return &runLog{path: path, max: max, onFail: onFail, broken: err}, nil
+			return &runLog{path: path, max: byteLimit, onFail: onFail, broken: err}, nil
 		}
 		return nil, err
 	}
-	return &runLog{path: path, file: file, max: max, onFail: onFail}, nil
+	return &runLog{path: path, file: file, max: byteLimit, onFail: onFail}, nil
 }
 
 func (l *runLog) write(line string) {

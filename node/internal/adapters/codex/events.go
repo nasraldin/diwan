@@ -217,16 +217,15 @@ type TurnEnd struct {
 // larger, docs/03 §2.5).
 const SummaryMax = 1_000
 
-// Summarise is one readable line: whitespace collapsed, Markdown emphasis dropped, bounded to max
-// characters.
-func Summarise(text string, max int) string {
+// Summarise is one readable line: whitespace collapsed, Markdown emphasis dropped, bounded to a character limit.
+func Summarise(text string, limit int) string {
 	text = strings.ReplaceAll(strings.ReplaceAll(text, "**", ""), "__", "")
 	flat := strings.Join(strings.Fields(text), " ")
 	runes := []rune(flat)
-	if len(runes) <= max {
+	if len(runes) <= limit {
 		return flat
 	}
-	return strings.TrimRightFunc(string(runes[:max-1]), unicode.IsSpace) + "…"
+	return strings.TrimRightFunc(string(runes[:limit-1]), unicode.IsSpace) + "…"
 }
 
 var emphasisHeading = regexp.MustCompile(`^\s*\*\*(.+?)\*\*`)
@@ -278,8 +277,8 @@ func NewTurnMapper(roots []string, redact func(string) string) *TurnMapper {
 }
 
 // say is the text, redacted and then shortened.
-func (m *TurnMapper) say(text string, max int) string {
-	return Summarise(m.redact(text), max)
+func (m *TurnMapper) say(text string, limit int) string {
+	return Summarise(m.redact(text), limit)
 }
 
 func (m *TurnMapper) activity(text string) []adapters.Event {

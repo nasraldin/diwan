@@ -300,6 +300,9 @@ func onlineTestRunner(t *testing.T, env *testEnv) (string, ed25519.PrivateKey, *
 	}
 	client.Send(helloMsg())
 	err = client.Until(func() bool {
+		if !env.hub.ReadyForCommands(runnerID) {
+			return false
+		}
 		r, _ := env.store.Find(t.Context(), nil, runnerID, false)
 		return r != nil && r.Runner.State == "online"
 	})

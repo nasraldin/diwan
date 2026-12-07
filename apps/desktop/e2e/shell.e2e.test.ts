@@ -21,6 +21,7 @@ import type { DesktopApi } from "../src/main/api.js";
 import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
 import { controlNode, stopNode } from "../test/appnode.js";
 import { emptyAppDataDir, eventually } from "../test/helpers.js";
+import { collectRendererCoverage } from "../test/renderer-coverage.js";
 
 /**
  * DIW-113 end to end, on the real app: the page served from https://app.<rpId>/, sign-in with the
@@ -316,6 +317,13 @@ async function shots(name: string): Promise<void> {
 }
 
 describe("desktop shell (DIW-113)", () => {
+  let finishCoverage: (() => Promise<void>) | undefined;
+  async function flushCoverage() {
+    const finish = finishCoverage;
+    finishCoverage = undefined;
+    await finish?.();
+  }
+
   beforeAll(async () => {
     await mkdir(SHOTS, { recursive: true });
     dataDir = await emptyAppDataDir();
@@ -332,6 +340,7 @@ describe("desktop shell (DIW-113)", () => {
       timeout: 60_000,
     });
     page = await app.firstWindow();
+    finishCoverage = await collectRendererCoverage(page);
     await app.evaluate(({ BrowserWindow, screen }) => {
       const window = BrowserWindow.getAllWindows()[0];
       if (window === undefined) return;
@@ -447,9 +456,13 @@ describe("desktop shell (DIW-113)", () => {
   }, 240_000);
 
   afterAll(async () => {
-    await daemon?.stop();
-    await app?.close();
-    await stopNode(dataDir);
+    try {
+      await flushCoverage();
+    } finally {
+      await daemon?.stop();
+      await app?.close();
+      await stopNode(dataDir);
+    }
   });
 
   it("serves the page from https://app.<rpId>/ and gives it no file:// or network access", async () => {
@@ -914,6 +927,7 @@ describe("desktop shell (DIW-113)", () => {
     const { accessToken } = TokenPair.parse(await session.json());
     const headers = { authorization: `Bearer ${accessToken}` };
     if (!app) throw new Error("desktop is not running");
+    await flushCoverage();
     await app.close();
     app = undefined;
     const running = await fetch(url, { headers });

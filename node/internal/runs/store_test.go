@@ -319,6 +319,7 @@ func TestStopOfAPausedRunEndsItHere(t *testing.T) {
 
 type fakeHub struct {
 	startErr error
+	stopErr  error
 	specs    []*channel.RunSpec
 	stopped  bool
 }
@@ -332,7 +333,7 @@ func (h *fakeHub) PauseRun(context.Context, string) error { return nil }
 
 func (h *fakeHub) StopRun(context.Context, string) error {
 	h.stopped = true
-	return nil
+	return h.stopErr
 }
 
 func runEvent(id string, seq float64, kind string, payload map[string]any) *domainv1.RunEvent {

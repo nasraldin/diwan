@@ -32,6 +32,8 @@ import (
 	"spikes/graph-footprint/internal/projection"
 )
 
+const readPastTransactionMemory = "one read that collects more than the transaction memory"
+
 type profile struct {
 	Name   string     `json:"name"`
 	Limits neo.Limits `json:"limits"`
@@ -174,6 +176,11 @@ func toInt64(n uint64) int64 {
 	return int64(n)
 }
 
+type footprintProbe struct {
+	work, home, javaHome string
+	batch                int
+}
+
 func run(ctx context.Context, work, cache string, sizes []int, profiles []profile, batch int, limits bool) (report, error) {
 	r := report{Machine: machine(ctx), Neo4j: neo.Version, Java: neo.JavaVersion,
 		EditionChange: "not run: by the owner's decision of 22 November 2026 only Community Edition is used, so no store written by the commercial edition exists to open; the fallback, the time to rebuild the graph from the event log, is measured in each profile's sizes"}
@@ -181,6 +188,7 @@ func run(ctx context.Context, work, cache string, sizes []int, profiles []profil
 	if err != nil {
 		return r, err
 	}
+	probe := footprintProbe{work: work, home: home, javaHome: javaHome, batch: batch}
 	n, j := neo.InstallBytes(home, javaHome)
 	r.InstallBytes = map[string]int64{"neo4j": n, "java": j}
 	logs := map[int]string{}
@@ -192,20 +200,20 @@ func run(ctx context.Context, work, cache string, sizes []int, profiles []profil
 		logs[size] = path
 	}
 	for _, p := range profiles {
-		r.Profiles = append(r.Profiles, runProfile(ctx, work, home, javaHome, p, sizes, logs, batch))
+		r.Profiles = append(r.Profiles, probe.runProfile(ctx, p, sizes, logs))
 	}
 	if limits {
-		r.Limits = runLimits(ctx, work, home, javaHome, logs[slices.Max(sizes)], batch)
+		r.Limits = probe.runLimits(ctx, logs[slices.Max(sizes)])
 	}
 	return r, nil
 }
 
-func runProfile(ctx context.Context, work, home, javaHome string, p profile, sizes []int, logs map[int]string, batch int) profileRun {
-	pr := profileRun{Profile: p}
+func (p footprintProbe) runProfile(ctx context.Context, profile profile, sizes []int, logs map[int]string) profileRun {
+	pr := profileRun{Profile: profile}
 	for i, size := range sizes {
-		dir := filepath.Join(work, "db-"+p.Name+"-"+strconv.Itoa(size))
+		dir := filepath.Join(p.work, "db-"+profile.Name+"-"+strconv.Itoa(size))
 		baseline := used(ctx)
-		s, err := neo.New(ctx, home, javaHome, dir, p.Limits)
+		s, err := neo.New(ctx, p.home, p.javaHome, dir, profile.Limits)
 		if err != nil {
 			pr.Error = err.Error()
 			return pr
@@ -224,7 +232,7 @@ func runProfile(ctx context.Context, work, home, javaHome string, p profile, siz
 			pr.IdleUsedDelta = used(ctx) - baseline
 			pr.IdleParts = measure.Parts(ctx, s.PID())
 		}
-		pr.Sizes = append(pr.Sizes, runSize(ctx, s, size, logs[size], batch, baseline))
+		pr.Sizes = append(pr.Sizes, runSize(ctx, s, size, logs[size], p.batch, baseline))
 		_, _ = s.Stop(2 * time.Minute)
 		_ = os.RemoveAll(filepath.Join(dir, "data")) // keep the disk free for the next run
 	}
@@ -339,11 +347,11 @@ func impactLatency(ctx context.Context, d neo4j.Driver, events, n int) (p50, p95
 }
 
 // runLimits drives Neo4j past its limits and records what it does.
-func runLimits(ctx context.Context, work, home, javaHome, log string, batch int) []limitRun {
+func (p footprintProbe) runLimits(ctx context.Context, log string) []limitRun {
 	var out []limitRun
 	small := neo.Limits{Heap: "512m", PageCache: "256m", TxTotal: "128m"}
-	dir := filepath.Join(work, "db-limits")
-	s, err := neo.New(ctx, home, javaHome, dir, small)
+	dir := filepath.Join(p.work, "db-limits")
+	s, err := neo.New(ctx, p.home, p.javaHome, dir, small)
 	if err != nil {
 		return []limitRun{{Case: "setup", Outcome: err.Error()}}
 	}
@@ -357,28 +365,28 @@ func runLimits(ctx context.Context, work, home, javaHome, log string, batch int)
 	out = append(out, outcome("one transaction larger than dbms.memory.transaction.total.max (128m)", err, began, s, ctx))
 	// The same log in normal batches succeeds, so the graph has data for the read case; without
 	// it the read case would read nothing and prove nothing.
-	if _, err := projection.Rebuild(ctx, d, log, batch); err != nil {
-		out = append(out, limitRun{Case: "one read that collects more than the transaction memory", Outcome: "not run: the graph could not be built: " + truncate(err.Error(), 300)})
+	if _, err := projection.Rebuild(ctx, d, log, p.batch); err != nil {
+		out = append(out, limitRun{Case: readPastTransactionMemory, Outcome: "not run: the graph could not be built: " + truncate(err.Error(), 300)})
 		_ = d.Close(ctx)
 		_, _ = s.Stop(2 * time.Minute)
 		return out
 	}
 	if nodes, _, err := projection.Counts(ctx, d); err != nil || nodes == 0 {
-		out = append(out, limitRun{Case: "one read that collects more than the transaction memory", Outcome: fmt.Sprintf("not run: the graph has %d nodes (%v)", nodes, err)})
+		out = append(out, limitRun{Case: readPastTransactionMemory, Outcome: fmt.Sprintf("not run: the graph has %d nodes (%v)", nodes, err)})
 		_ = d.Close(ctx)
 		_, _ = s.Stop(2 * time.Minute)
 		return out
 	}
 	began = time.Now()
 	_, err = neo4j.ExecuteQuery(ctx, d, "MATCH (r:Run)-[:TOUCHED]->(f:File) RETURN collect({run: r.key, file: f.path, agent: r.agent}) AS all", nil, neo4j.EagerResultTransformer)
-	out = append(out, outcome("one read that collects more than the transaction memory", err, began, s, ctx))
+	out = append(out, outcome(readPastTransactionMemory, err, began, s, ctx))
 	_ = d.Close(ctx)
 	_, _ = s.Stop(2 * time.Minute)
 	if runtime.GOOS == "linux" {
 		// Heap and page cache above the system's limit, then inside it with little room left.
-		out = append(out, osLimit(ctx, work, home, javaHome, log, batch, "a",
+		out = append(out, p.osLimit(ctx, log, "a",
 			neo.Limits{Heap: "512m", PageCache: "512m", TxTotal: "256m"}, "900M"))
-		out = append(out, osLimit(ctx, work, home, javaHome, log, batch, "b",
+		out = append(out, p.osLimit(ctx, log, "b",
 			neo.Limits{Heap: "512m", PageCache: "256m", TxTotal: "256m"}, "900M"))
 	}
 	return out
@@ -407,10 +415,10 @@ func outcome(name string, err error, began time.Time, s *neo.Server, ctx context
 // osLimit runs Neo4j in a systemd scope whose memory limit is below its heap, page cache and
 // the JVM's own memory, rebuilds until the kernel stops it, then restarts it without the
 // limit and finishes the rebuild (every write is a MERGE, so it resumes where it was).
-func osLimit(ctx context.Context, work, home, javaHome, log string, batch int, name string, limits neo.Limits, memoryMax string) limitRun {
+func (p footprintProbe) osLimit(ctx context.Context, log, name string, limits neo.Limits, memoryMax string) limitRun {
 	l := limitRun{Case: fmt.Sprintf("the system's memory limit (systemd MemoryMax=%s) with heap %s and page cache %s", memoryMax, limits.Heap, limits.PageCache)}
-	dir := filepath.Join(work, "db-oslimit-"+name)
-	s, err := neo.New(ctx, home, javaHome, dir, limits)
+	dir := filepath.Join(p.work, "db-oslimit-"+name)
+	s, err := neo.New(ctx, p.home, p.javaHome, dir, limits)
 	if err != nil {
 		l.Outcome = err.Error()
 		return l
@@ -419,7 +427,7 @@ func osLimit(ctx context.Context, work, home, javaHome, log string, batch int, n
 	// A transient scope with the limit, as the node's own user; env passes Neo4j's settings
 	// through sudo, which resets the environment.
 	wrap := []string{"sudo", "systemd-run", "--scope", "--quiet", "-p", "MemoryMax=" + memoryMax, "-p", "MemorySwapMax=0",
-		"--uid=" + user, "env", "JAVA_HOME=" + javaHome, "NEO4J_HOME=" + home, "NEO4J_CONF=" + filepath.Join(dir, "conf")}
+		"--uid=" + user, "env", "JAVA_HOME=" + p.javaHome, "NEO4J_HOME=" + p.home, "NEO4J_CONF=" + filepath.Join(dir, "conf")}
 	began := time.Now()
 	if _, err := s.Start(ctx, wrap); err != nil {
 		l.Outcome, l.Seconds = "did not start under the limit", time.Since(began).Seconds()
@@ -430,14 +438,14 @@ func osLimit(ctx context.Context, work, home, javaHome, log string, batch int, n
 			" | console: " + s.ConsoleTail(500)
 		return l
 	}
-	l.Outcome, l.ExitStatus = rebuildUntilStopped(ctx, s, log, batch)
+	l.Outcome, l.ExitStatus = rebuildUntilStopped(ctx, s, log, p.batch)
 	l.Seconds = time.Since(began).Seconds()
 	l.ServerAlive = s.Ping(ctx) == nil
 	if l.ServerAlive {
 		_, _ = s.Stop(2 * time.Minute)
 	}
 	l.Message = kernelOOM(ctx)
-	l.RecoveredMs, l.Resumed, l.ResumeError = restartAndResume(ctx, home, javaHome, dir, limits, log, batch)
+	l.RecoveredMs, l.Resumed, l.ResumeError = p.restartAndResume(ctx, dir, limits, log)
 	return l
 }
 
@@ -466,8 +474,8 @@ func rebuildUntilStopped(ctx context.Context, s *neo.Server, log string, batch i
 }
 
 // restartAndResume is the node's reaction: restart without the limit and finish the rebuild.
-func restartAndResume(ctx context.Context, home, javaHome, dir string, limits neo.Limits, log string, batch int) (int64, bool, string) {
-	s, err := neo.New(ctx, home, javaHome, dir, limits)
+func (p footprintProbe) restartAndResume(ctx context.Context, dir string, limits neo.Limits, log string) (int64, bool, string) {
+	s, err := neo.New(ctx, p.home, p.javaHome, dir, limits)
 	if err != nil {
 		return 0, false, err.Error()
 	}
@@ -481,7 +489,7 @@ func restartAndResume(ctx context.Context, home, javaHome, dir string, limits ne
 		return up.Milliseconds(), false, err.Error()
 	}
 	defer func() { _ = d.Close(ctx) }()
-	if _, err := projection.Rebuild(ctx, d, log, batch); err != nil {
+	if _, err := projection.Rebuild(ctx, d, log, p.batch); err != nil {
 		return up.Milliseconds(), false, truncate(err.Error(), 400)
 	}
 	return up.Milliseconds(), true, ""

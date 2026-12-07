@@ -1,0 +1,129 @@
+package runs
+
+import (
+	"context"
+	"errors"
+	"testing"
+	"time"
+
+	"node/internal/events"
+	"node/internal/runner/channel"
+)
+
+func TestResumeDispatchFailureRestoresTheSource(t *testing.T) {
+	for _, state := range []string{"paused", "failed"} {
+		t.Run(state, func(t *testing.T) {
+			w := newWorld(t)
+			ctx := t.Context()
+			run := w.create(t, "Continue", "/tmp/continue", "continue")
+			id := run.Run.GetId()
+			var extra StateChange
+			var ended *time.Time
+			extra.MachineDone = boolPtr(true)
+			if state == "paused" {
+				extra.PauseReason = strPtr("requested")
+			} else {
+				ended = ptrTime(time.Now())
+			}
+			if _, err := w.store.SetState(ctx, nil, id, state, ended, extra); err != nil {
+				t.Fatal(err)
+			}
+			hub := &fakeHub{startErr: &channel.RunnerUnavailableError{RunnerID: w.runner}}
+			svc := &Service{Store: w.store, Runners: w.runners, Hub: hub, Events: w.log}
+			_, err := svc.Resume(ctx, id)
+			assertRefusal(t, err, 502, "runner_unavailable")
+			got, err := w.store.Get(ctx, nil, id, false)
+			if err != nil || got == nil || got.Run.GetState() != state || !got.Progress.MachineDone {
+				t.Fatalf("source was not restored: %v, %v", got, err)
+			}
+			assertResumeFailureRecords(t, ctx, w, got, hub, state)
+		})
+	}
+}
+
+func assertResumeFailureRecords(t *testing.T, ctx context.Context, w *world, original *Record, hub *fakeHub, state string) {
+	t.Helper()
+	if state == "paused" && original.Run.GetPauseReason() != "requested" {
+		t.Fatalf("pause reason changed to %q", original.Run.GetPauseReason())
+	}
+	if len(hub.specs) != 1 || hub.specs[0].RunID == original.Run.GetId() {
+		t.Fatalf("expected a separate continuation, sent %d start commands", len(hub.specs))
+	}
+	attempted, err := w.store.Get(ctx, nil, hub.specs[0].RunID, false)
+	if err != nil || attempted == nil || attempted.Run.GetState() != "failed" ||
+		attempted.Run.GetHandoffFrom() != original.Run.GetId() {
+		t.Fatalf("continuation has the wrong state or source: %v, %v", attempted, err)
+	}
+}
+
+func TestStopRecordsWhetherTheRunnerStillHasTheRun(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		err  error
+		done bool
+	}{
+		{"offline", &channel.RunnerUnavailableError{}, false},
+		{"no answer", &channel.RunnerCommandTimeoutError{}, false},
+		{"runner no longer has it", &channel.RunnerCommandFailedError{ErrorDetail: channel.RunnerCommandError{Code: "unknown_run"}}, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := newWorld(t)
+			r := w.create(t, "Stop", "/tmp/stop", "stop")
+			svc := &Service{Store: w.store, Runners: w.runners, Hub: &fakeHub{stopErr: tc.err}, Events: w.log}
+			got, err := svc.Stop(t.Context(), r.Run.GetId())
+			if err != nil || got.Run.GetState() != "cancelled" || got.Progress.MachineDone != tc.done {
+				t.Fatalf("stop result = %v, %v", got, err)
+			}
+			_, err = svc.Stop(t.Context(), r.Run.GetId())
+			assertRefusal(t, err, 409, "run_not_active")
+			_, err = svc.Stop(t.Context(), randomID(t))
+			assertRefusal(t, err, 404, "not_found")
+		})
+	}
+}
+
+func assertRefusal(t *testing.T, err error, status int, code string) {
+	t.Helper()
+	var refusal *Refusal
+	if !errors.As(err, &refusal) || refusal.Code != code || refusal.Status != status {
+		t.Fatalf("refusal = %v, want %d %s", err, status, code)
+	}
+}
+
+func TestListEventsPaginatesOnlyTheSelectedRun(t *testing.T) {
+	w := newWorld(t)
+	ctx := t.Context()
+	id := w.create(t, "Selected", "/tmp/selected", "work").Run.GetId()
+	other := w.create(t, "Other", "/tmp/other", "work").Run.GetId()
+	activity := func(run string, seq float64) events.Event {
+		return events.Event{Type: "run.event", Payload: runEvent(run, seq, "started", map[string]any{
+			"adapter": "claude-code", "adapterVersion": "1",
+		})}
+	}
+	if _, err := w.log.Append(ctx, nil, activity(id, 0), activity(other, 0), activity(id, 1), activity(id, 2)); err != nil {
+		t.Fatal(err)
+	}
+	assertEventPage(t, w.store, id, -1, -1, pageWant{0, -1, true})
+	assertEventPage(t, w.store, id, -1, 2, pageWant{2, 1, true})
+	assertEventPage(t, w.store, id, 1, 2, pageWant{1, 2, false})
+	assertEventPage(t, w.store, id, 2, 2, pageWant{0, 2, false})
+}
+
+type pageWant struct {
+	count int
+	last  int64
+	more  bool
+}
+
+func assertEventPage(t *testing.T, store *Store, id string, after int64, limit int, want pageWant) {
+	t.Helper()
+	page, err := store.ListEvents(t.Context(), id, after, limit)
+	if err != nil || len(page.Events) != want.count || page.LastSeq != want.last || page.HasMore != want.more {
+		t.Fatalf("events after %d: %v, %v", after, page, err)
+	}
+	for i, event := range page.Events {
+		if event.GetRunId() != id || int64(event.GetSeq()) != after+1+int64(i) {
+			t.Fatalf("unexpected event on page: %v", event)
+		}
+	}
+}

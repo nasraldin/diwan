@@ -13,6 +13,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { goExecutable } from "./toolchain.mjs";
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 /** Every system and architecture the node ships for (ADR-0024). */
@@ -50,8 +52,8 @@ function parseArgs(argv) {
 // The pinned Go only: never let the go command fetch another toolchain, and ignore any go.work.
 const goEnv = { ...process.env, GOTOOLCHAIN: "local", GOWORK: "off" };
 
-function go(args, options = {}) {
-  return spawnSync("go", args, {
+function runGo(executable, args, options = {}) {
+  return spawnSync(executable, args, {
     cwd: options.cwd,
     env: { ...goEnv, ...options.env },
     encoding: "utf8",
@@ -65,26 +67,13 @@ function fail(step, module, detail) {
   process.exit(1);
 }
 
-function main() {
-  const { module } = parseArgs(process.argv.slice(2));
-  const pinned = readFileSync(join(root, ".go-version"), "utf8").trim();
-
-  console.log("go check: Go version");
-  const version = go(["env", "GOVERSION"], { capture: true, cwd: module });
-  const problem = goVersionProblem(pinned, version.error ? "" : (version.stdout ?? "").trim());
-  if (problem) fail("Go version", module, problem);
-
-  if (module === join(root, "node")) {
-    const prepared = go(["run", "./_tools/preparetemporal"], { cwd: module });
-    if (prepared.status !== 0) fail("prepare Temporal", module);
-  }
-
+function buildPrograms(go, module) {
   console.log("go check: build");
   const list = go(["list", "-f", '{{if eq .Name "main"}}{{.ImportPath}}{{end}}', "./..."], {
     capture: true,
     cwd: module,
   });
-  if (list.status !== 0) fail("build", module);
+  if (list.status !== 0) return "build";
   const programs = list.stdout.split("\n").filter(Boolean);
   // DIW-1013: never write into the module folder. A lone main package would otherwise
   // leave its executable next to the source (`fixture` under scripts/go/fixtures/).
@@ -93,13 +82,13 @@ function main() {
     const hostOut = mkdtempSync(join(tmpdir(), "go-check-host-"));
     try {
       if (go(["build", "-o", hostOut + "/", "./..."], { cwd: module }).status !== 0) {
-        fail("build", module);
+        return "build";
       }
     } finally {
       rmSync(hostOut, { recursive: true, force: true });
     }
   } else if (go(["build", "./..."], { cwd: module }).status !== 0) {
-    fail("build", module);
+    return "build";
   }
 
   console.log("go check: build for every system");
@@ -112,12 +101,38 @@ function main() {
           cwd: module,
           env: { GOOS: goos, GOARCH: goarch, CGO_ENABLED: "0" },
         });
-        if (built.status !== 0) fail(`build for ${goos}/${goarch}`, module);
+        if (built.status !== 0) return `build for ${goos}/${goarch}`;
       }
     } finally {
       rmSync(out, { recursive: true, force: true });
     }
   }
+  return null;
+}
+
+function main() {
+  const { module } = parseArgs(process.argv.slice(2));
+  const pinned = readFileSync(join(root, ".go-version"), "utf8").trim();
+
+  console.log("go check: Go version");
+  let executable;
+  try {
+    executable = goExecutable();
+  } catch {
+    fail("Go version", module, goVersionProblem(pinned, ""));
+  }
+  const go = (args, options) => runGo(executable, args, options);
+  const version = go(["env", "GOVERSION"], { capture: true, cwd: module });
+  const problem = goVersionProblem(pinned, version.error ? "" : (version.stdout ?? "").trim());
+  if (problem) fail("Go version", module, problem);
+
+  if (module === join(root, "node")) {
+    const prepared = go(["run", "./_tools/preparetemporal"], { cwd: module });
+    if (prepared.status !== 0) fail("prepare Temporal", module);
+  }
+
+  const buildProblem = buildPrograms(go, module);
+  if (buildProblem) fail(buildProblem, module);
 
   console.log("go check: lint");
   const config = join(root, "node", ".golangci.yml");

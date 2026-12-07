@@ -63,12 +63,18 @@ func (f *usageFixture) start(t *testing.T, account, title string) string {
 		RETURNING id::text`, f.runner, account, strconv.Itoa(f.runs), title)
 }
 
+type usageSample struct {
+	input, output, cached int64
+	costMicroUSD          *int64
+	exact                 bool
+}
+
 // record is one usage event as the capture stores it; a replayed event (same run and sequence)
 // is stored once.
-func (f *usageFixture) record(t *testing.T, run, account string, seq int, at string, in, out, cache int64, micro *int64, exact bool) {
+func (f *usageFixture) record(t *testing.T, run, account string, seq int, at string, sample usageSample) {
 	t.Helper()
 	if _, err := f.pool.Exec(t.Context(), `INSERT INTO usage_records (run_id, seq, provider_account_id, at, input_tokens, output_tokens, cache_tokens, cost_micro_usd, exact)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (run_id, seq) DO NOTHING`, run, seq, account, at, in, out, cache, micro, exact); err != nil {
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT (run_id, seq) DO NOTHING`, run, seq, account, at, sample.input, sample.output, sample.cached, sample.costMicroUSD, sample.exact); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -115,10 +121,10 @@ func usageCaptureAndTheUsageViewCase1(t *testing.T) {
 	f := newUsageFixture(t, "2026-11-10T10:00:00Z")
 	run := f.start(t, f.claude, "Refund rules for partial cancellations")
 	// 23:59:59 on 9 November in Dubai: yesterday.
-	f.record(t, run, f.claude, 1, "2026-11-09T19:59:59Z", 5_000, 100, 0, micro(1_000_000), true)
+	f.record(t, run, f.claude, 1, "2026-11-09T19:59:59Z", usageSample{5_000, 100, 0, micro(1_000_000), true})
 	// 00:00 on 10 November in Dubai: today.
-	f.record(t, run, f.claude, 2, "2026-11-09T20:00:00Z", 1_200, 340, 60, micro(420_000), true)
-	f.record(t, run, f.claude, 3, "2026-11-10T09:00:00Z", 800, 60, 0, micro(100_000), true)
+	f.record(t, run, f.claude, 2, "2026-11-09T20:00:00Z", usageSample{1_200, 340, 60, micro(420_000), true})
+	f.record(t, run, f.claude, 3, "2026-11-10T09:00:00Z", usageSample{800, 60, 0, micro(100_000), true})
 	s := f.summary(t)
 	if s.GetPeriod() != "today" || s.GetFrom() != "2026-11-09T20:00:00.000Z" || s.GetTo() != "2026-11-10T20:00:00.000Z" ||
 		s.GetTimeZone() != "Asia/Dubai" || s.GetAsOf() != "2026-11-10T10:00:00.000Z" || s.GetRunCount() != 1 {
@@ -148,7 +154,7 @@ func usageCaptureAndTheUsageViewCase2(t *testing.T) {
 	// 23:55 in Dubai.
 	f := newUsageFixture(t, "2026-11-10T19:55:00Z")
 	run := f.start(t, f.claude, "Receipts")
-	f.record(t, run, f.claude, 0, "2026-11-10T19:50:00Z", 100, 10, 0, micro(50_000), true)
+	f.record(t, run, f.claude, 0, "2026-11-10T19:50:00Z", usageSample{100, 10, 0, micro(50_000), true})
 	if got := f.summary(t).GetTotals().GetExactCostUsd(); got != 0.05 {
 		t.Fatalf("%v", got)
 	}
@@ -164,9 +170,9 @@ func usageCaptureAndTheUsageViewCase3(t *testing.T) {
 	f := newUsageFixture(t, "2026-11-10T10:00:00Z")
 	claudeRun := f.start(t, f.claude, "Subscription work")
 	codexRun := f.start(t, f.codex, "Codex work")
-	f.record(t, claudeRun, f.claude, 0, "2026-11-10T08:00:00Z", 1_000, 200, 0, micro(300_000), false)
-	f.record(t, claudeRun, f.claude, 0, "2026-11-10T08:00:00Z", 1_000, 200, 0, micro(300_000), false) // replayed after a reconnect
-	f.record(t, codexRun, f.codex, 0, "2026-11-10T08:30:00Z", 900, 40, 300, nil, false)
+	f.record(t, claudeRun, f.claude, 0, "2026-11-10T08:00:00Z", usageSample{1_000, 200, 0, micro(300_000), false})
+	f.record(t, claudeRun, f.claude, 0, "2026-11-10T08:00:00Z", usageSample{1_000, 200, 0, micro(300_000), false}) // replayed after a reconnect
+	f.record(t, codexRun, f.codex, 0, "2026-11-10T08:30:00Z", usageSample{900, 40, 300, nil, false})
 	s := f.summary(t)
 	sameTotals(t, "totals", s.GetTotals(), &usagev1.UsageTotals{InputTokens: 1_900, OutputTokens: 240, CacheTokens: 300, EstimatedCostUsd: 0.3, UnpricedTokens: 1_240})
 	claude := accountIn(s, f.claude)
@@ -186,7 +192,7 @@ func usageCaptureAndTheUsageViewCase3(t *testing.T) {
 func usageCaptureAndTheUsageViewCase4(t *testing.T) {
 	f := newUsageFixture(t, "2026-11-10T10:00:00Z")
 	run := f.start(t, f.claude, "Limited work")
-	f.record(t, run, f.claude, 0, "2026-11-10T07:00:00Z", 300_000, 100_000, 20_000, micro(2_000_000), false)
+	f.record(t, run, f.claude, 0, "2026-11-10T07:00:00Z", usageSample{300_000, 100_000, 20_000, micro(2_000_000), false})
 	if _, err := f.pool.Exec(t.Context(), `INSERT INTO limit_events (run_id, seq, provider_account_id, at, reset_at) VALUES ($1, 1, $2, '2026-11-10T09:10:00Z', '2026-11-10T11:00:00Z')`, run, f.claude); err != nil {
 		t.Fatal(err)
 	}
@@ -209,12 +215,12 @@ func usageCaptureAndTheUsageViewCase4(t *testing.T) {
 func usageCaptureAndTheUsageViewCase5(t *testing.T) {
 	f := newUsageFixture(t, "2026-11-10T10:00:00Z")
 	run := f.start(t, f.claude, "Huge usage")
-	f.record(t, run, f.claude, 0, "2026-11-10T08:00:00Z", 1, 1, 1, micro(10_000), true)
+	f.record(t, run, f.claude, 0, "2026-11-10T08:00:00Z", usageSample{1, 1, 1, micro(10_000), true})
 	// Rows the contract would never let in, written straight to the table: the sums must
 	// still come back (numeric, not int64) and say they are capped.
 	const maxInt64 = math.MaxInt64
 	for seq := 1; seq <= 3; seq++ {
-		f.record(t, run, f.claude, 100+seq, "2026-11-10T08:00:00Z", maxInt64, maxInt64, maxInt64, micro(maxInt64), true)
+		f.record(t, run, f.claude, 100+seq, "2026-11-10T08:00:00Z", usageSample{maxInt64, maxInt64, maxInt64, micro(maxInt64), true})
 	}
 	s := f.summary(t)
 	if s.GetTotals().GetInputTokens() != 1<<53-1 || s.GetTotals().GetExactCostUsd() != (1<<53-1)/1_000_000.0 || !s.GetTotals().GetCapped() {
@@ -226,8 +232,8 @@ func usageCaptureAndTheUsageViewCase5(t *testing.T) {
 	// Just past 2^53 − 1 but well inside int64: capped too, not rounded.
 	g := newUsageFixture(t, "2026-11-10T10:00:00Z")
 	small := g.start(t, g.claude, "Past 2^53")
-	g.record(t, small, g.claude, 0, "2026-11-10T08:00:00Z", 1, 0, 0, nil, false)
-	g.record(t, small, g.claude, 1, "2026-11-10T08:00:00Z", 1<<53-1, 0, 0, nil, false)
+	g.record(t, small, g.claude, 0, "2026-11-10T08:00:00Z", usageSample{1, 0, 0, nil, false})
+	g.record(t, small, g.claude, 1, "2026-11-10T08:00:00Z", usageSample{1<<53 - 1, 0, 0, nil, false})
 	totals := g.summary(t).GetTotals()
 	if totals.GetInputTokens() != 1<<53-1 || totals.GetUnpricedTokens() != 1<<53-1 || !totals.GetCapped() {
 		t.Fatalf("%v", totals)

@@ -5,6 +5,7 @@
 // the image lives under ~/.desktop-e2e. DIW-891.
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
+import { hostExecutable } from "./host-executable.mjs";
 import {
   copyFileSync,
   createReadStream,
@@ -152,7 +153,7 @@ async function cloudImage(system) {
     console.log(`e2e: downloading ${file} (Ubuntu ${RELEASE})`);
     const partial = `${path}.partial`;
     const got = spawnSync(
-      "curl",
+      hostExecutable("curl"),
       [
         "-fsSL",
         "--retry",
@@ -173,7 +174,7 @@ async function cloudImage(system) {
 }
 
 function keygen(path, comment) {
-  const made = spawnSync("ssh-keygen", [
+  const made = spawnSync(hostExecutable("ssh-keygen"), [
     "-q",
     "-t",
     "ed25519",
@@ -208,8 +209,14 @@ function seedServer(files) {
 export async function ensureUbuntu(provider) {
   const { system } = provider.acceleration;
   const name = ubuntuImage(system);
-  if ((await provider.list()).includes(name)) return name;
-  const image = await cloudImage(system);
+  if (!(await provider.list()).includes(name)) {
+    await prepareUbuntuImage(provider, name, await cloudImage(system));
+  }
+  return name;
+}
+
+/** Builds and verifies the desktop from a cloud image whose archive has already been checked. */
+export async function prepareUbuntuImage(provider, name, image) {
   const dir = join(STATE, "images", name);
   const building = `${dir}.building`;
   rmSync(building, { recursive: true, force: true });
@@ -221,7 +228,7 @@ export async function ensureUbuntu(provider) {
     ["convert", "-O", "qcow2", image, disk],
     ["resize", "-q", disk, "64G"],
   ]) {
-    const done = spawnSync("qemu-img", args);
+    const done = spawnSync(hostExecutable("qemu-img"), args);
     if (done.status !== 0) throw new Error(`qemu-img ${args[0]} failed: ${String(done.stderr)}`);
   }
   copyFileSync(provider.firmware.vars, join(building, "vars.fd"));
@@ -268,8 +275,8 @@ export async function ensureUbuntu(provider) {
     await provider.waitReady(name);
     const check = await provider.exec(
       name,
-      `# The first boot's result (later boots have no seed, so cloud-init is disabled then).
-if [ -f /var/lib/cloud/instance/boot-finished ] && grep -q '"errors": \\[\\]' /var/lib/cloud/data/result.json; then
+      String.raw`# The first boot's result (later boots have no seed, so cloud-init is disabled then).
+if [ -f /var/lib/cloud/instance/boot-finished ] && grep -q '"errors": \[\]' /var/lib/cloud/data/result.json; then
   for i in $(seq 1 60); do pgrep -u ${USER} gnome-shell >/dev/null && exit 0; sleep 2; done
 fi
 echo "--- why the image is not ready:"
@@ -295,5 +302,4 @@ exit 1`,
     throw error;
   }
   writeFileSync(join(dir, "ready"), "");
-  return name;
 }

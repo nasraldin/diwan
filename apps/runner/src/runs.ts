@@ -1021,8 +1021,9 @@ export class RunManager {
   private async terminateRegistered(run: ActiveRun): Promise<RunFailure[]> {
     const failures: RunFailure[] = [];
     const done = new Set<AgentProcess>();
-    const pending = (): AgentProcess[] => [...run.processes].filter((agent) => !done.has(agent));
-    for (let round = pending(); round.length > 0; round = pending()) {
+    async function stopRound(): Promise<void> {
+      const round = [...run.processes].filter((agent) => !done.has(agent));
+      if (round.length === 0) return;
       for (const agent of round) done.add(agent);
       const results = await Promise.all(
         round.map(async (agent): Promise<RunFailure | null> => {
@@ -1039,7 +1040,9 @@ export class RunManager {
         }),
       );
       for (const failure of results) if (failure !== null) failures.push(failure);
+      await stopRound();
     }
+    await stopRound();
     return failures;
   }
 

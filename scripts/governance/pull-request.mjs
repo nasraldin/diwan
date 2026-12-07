@@ -21,7 +21,7 @@ export function unreleasedLines(changelog) {
   if (start === -1) return [];
   const found = [];
   for (const line of lines.slice(start + 1)) {
-    if (/^## /.test(line)) break;
+    if (line.startsWith("## ")) break;
     if (line.startsWith("- ")) found.push(line);
   }
   return found;

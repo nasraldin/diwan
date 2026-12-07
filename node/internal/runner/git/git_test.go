@@ -178,12 +178,12 @@ func TestRefusesAGitFileThatPointsAnywhereElse(t *testing.T) { // git.test.ts "H
 
 func TestRefusesAGitThatIsALinkOrAFolder(t *testing.T) { // git.test.ts "HardenedGit (the worktree is untrusted input to Git)"
 	f := sandbox(t)
-	copy := filepath.Join(f.path, "gitfile")
-	write(t, copy, "gitdir: "+f.adminDir+"\n")
+	copiedGitFile := filepath.Join(f.path, "gitfile")
+	write(t, copiedGitFile, "gitdir: "+f.adminDir+"\n")
 	if err := os.Remove(f.dotGit); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Symlink(copy, f.dotGit); err != nil {
+	if err := os.Symlink(copiedGitFile, f.dotGit); err != nil {
 		t.Fatal(err)
 	}
 	_, err := f.run("status")

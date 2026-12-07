@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import { mkdtemp, readdir, readFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readdir, readFile } from "node:fs/promises";
 import { realpathSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 import { inject } from "vitest";
 
@@ -49,9 +49,16 @@ export async function emptyDataDir(): Promise<string> {
   return realpathSync(await mkdtemp(join(inject("testRoot"), "cp-")));
 }
 
-/** An empty data folder for the real app. The node chooses its own port. */
+/** A fresh data folder for the real app. The node chooses its own port. */
 export async function emptyAppDataDir(): Promise<string> {
-  return emptyDataDir();
+  const dataDir = await emptyDataDir();
+  const postgresArchive = process.env["APP_E2E_POSTGRES_ARCHIVE"];
+  if (postgresArchive !== undefined) {
+    const cache = join(dataDir, "node", "data", "cache");
+    await mkdir(cache, { recursive: true });
+    await copyFile(postgresArchive, join(cache, basename(postgresArchive)));
+  }
+  return dataDir;
 }
 
 /** Every log file's text, joined (to prove what never reaches them). */

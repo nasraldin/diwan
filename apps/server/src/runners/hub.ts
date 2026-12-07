@@ -731,12 +731,13 @@ export class RunnerHub {
         account,
       ]),
     );
-    const changed: ProviderAccount[] = [];
-    for (const tool of tools) {
+    // These writes share one database transaction and publish changes in tool order.
+    return tools.reduce(async (previous, tool) => {
+      const changed = await previous;
       const next = await this.syncOneLocalCli(runner, tool, existing, tx);
       if (next !== null) changed.push(next);
-    }
-    return changed;
+      return changed;
+    }, Promise.resolve<ProviderAccount[]>([]));
   }
 
   private async onRunEvents(

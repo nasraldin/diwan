@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { readFileSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buffer } from "node:stream/consumers";
 import { it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { collectScreenshots, preparedImage, systemTar } from "./run.mjs";
+import { collectScreenshots, inVm, preparedImage, systemTar } from "./run.mjs";
 
 it("reuses a warm guest and rebuilds it when the installation recipe changes", async (t) => {
   const root = mkdtempSync(join(tmpdir(), "image-recipe-"));
@@ -103,4 +103,62 @@ it("locates system tar for Unix and for default and relocated Windows installati
   assert.equal(systemTar("darwin"), "/usr/bin/tar");
   assert.equal(systemTar("win32"), String.raw`C:\Windows\System32\tar.exe`);
   assert.equal(systemTar("win32", String.raw`D:\Windows`), String.raw`D:\Windows\System32\tar.exe`);
+});
+
+it("keeps the guest test exit status, log and screenshots, then removes its VM", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "vm-evidence-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  execFileSync("git", ["init", "--quiet", root]);
+  mkdirSync(join(root, "apps/desktop/src/vendor"), { recursive: true });
+  writeFileSync(join(root, ".nvmrc"), "26.14.0\n");
+  writeFileSync(join(root, ".gitignore"), ".e2e-results/\n");
+  writeFileSync(join(root, "package.json"), JSON.stringify({ packageManager: "pnpm@12.26.0" }));
+  writeFileSync(join(root, "pnpm-lock.yaml"), "lockfile fixture");
+  writeFileSync(join(root, "apps/desktop/src/vendor/manifest.ts"), "fixture");
+  writeFileSync(join(root, "shot.jpg"), "screenshot");
+  const tar = execFileSync("tar", ["-c", "-f", "-", "-C", root, "shot.jpg"]);
+  const images = new Set(["base"]);
+  const guests = new Set();
+  const order = [];
+  const machine = {
+    base: "base",
+    guest: {
+      guest: "fixture",
+      prefix: "image-",
+      installTools: () => "install",
+      warmCaches: "warm",
+      unpack: "unpack",
+      runTests: "desktop checks",
+      packScreenshots: "pack",
+    },
+    provider: {
+      list: () => [...images],
+      clone: (_base, vm) => guests.add(vm),
+      boot: async () => ({ isolated: false, child: { kill: () => order.push("kill") } }),
+      waitReady: async () => {
+        order.push("ready");
+      },
+      save: (_vm, name) => images.add(name),
+      stop: async () => {
+        order.push("stop");
+      },
+      delete: (vm) => guests.delete(vm),
+      async exec(_vm, command, { input, output }) {
+        if (command === "unpack") await buffer(input);
+        if (command === "desktop checks") {
+          output("the test failed\n");
+          return { code: 3 };
+        }
+        if (command === "pack") output(tar);
+        return { code: 0 };
+      },
+    },
+  };
+  assert.equal(await inVm(root, machine, { keep: false }), 3);
+  assert.equal(guests.size, 0);
+  assert.deepEqual(order.slice(-3), ["ready", "stop", "kill"]);
+  const dir = join(root, ".e2e-results");
+  const [name] = readdirSync(dir);
+  assert.equal(readFileSync(join(dir, name, "shot.jpg"), "utf8"), "screenshot");
+  assert.equal(readFileSync(join(dir, name, "e2e.log"), "utf8"), "the test failed\n");
 });

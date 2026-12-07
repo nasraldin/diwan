@@ -4,6 +4,7 @@
 // SSH to 127.0.0.1 (a forwarded port), with a key and host key made for each image.
 // Plan: DIW-891 in docs/superpowers/plans/2026-11-14-desktop-platforms-and-e2e-vms.md.
 import { spawn, spawnSync } from "node:child_process";
+import { findHostExecutable, hostExecutable } from "./host-executable.mjs";
 import {
   closeSync,
   copyFileSync,
@@ -18,8 +19,9 @@ import {
 } from "node:fs";
 import { createServer } from "node:net";
 import { homedir } from "node:os";
-import { delimiter, dirname, join } from "node:path";
+import { dirname, join } from "node:path";
 
+import { poll } from "./poll.mjs";
 import { runCommand } from "./tart.mjs";
 
 /** Where images, runs and their keys live, outside any checkout. */
@@ -40,7 +42,8 @@ export function accelerator({ platform, arch }) {
 
 /** POSIX single-quoting for one word of a remote shell command. */
 export function shQuote(text) {
-  return `'${text.replaceAll("'", `'\\''`)}'`;
+  const escaped = text.replaceAll("'", String.raw`'\''`);
+  return `'${escaped}'`;
 }
 
 /** A PowerShell script as `-EncodedCommand` wants it: base64 of its UTF-16LE text. */
@@ -75,13 +78,6 @@ export function firmware(system, qemuBinary) {
   const vars = join(share, names.vars);
   if (!existsSync(code) || !existsSync(vars)) throw new Error(`no UEFI firmware in ${share}`);
   return { code, vars };
-}
-
-function which(command) {
-  for (const dir of (process.env.PATH ?? "").split(delimiter)) {
-    if (dir !== "" && existsSync(join(dir, command))) return join(dir, command);
-  }
-  return null;
 }
 
 /** The QEMU command line for one machine. Pure, so it is tested without QEMU. */
@@ -159,7 +155,7 @@ export function qemuProvider({
 }) {
   const acceleration = accelerator(host);
   if ("error" in acceleration) throw new Error(acceleration.error);
-  const qemu = which(`qemu-system-${acceleration.system}`);
+  const qemu = findHostExecutable(`qemu-system-${acceleration.system}`);
   if (qemu === null)
     throw new Error(`qemu-system-${acceleration.system} is not installed (brew install qemu)`);
   const fw = firmware(acceleration.system, qemu);
@@ -221,7 +217,7 @@ export function qemuProvider({
       const source = join(STATE, "images", from);
       const target = join(STATE, "runs", to);
       mkdirSync(target, { recursive: true });
-      const created = spawnSync("qemu-img", [
+      const created = spawnSync(hostExecutable("qemu-img"), [
         "create",
         "-q",
         "-f",
@@ -246,7 +242,7 @@ export function qemuProvider({
       const target = join(STATE, "images", `${to}.saving`);
       rmSync(target, { recursive: true, force: true });
       mkdirSync(target, { recursive: true });
-      const converted = spawnSync("qemu-img", [
+      const converted = spawnSync(hostExecutable("qemu-img"), [
         "convert",
         "-O",
         "qcow2",
@@ -321,18 +317,22 @@ export function qemuProvider({
         return { child, isolated: false };
       });
     },
-    async waitReady(name, timeoutMs = 300_000) {
-      const deadline = Date.now() + timeoutMs;
-      while (Date.now() < deadline) {
-        // `exit 0`: valid in Bash and in cmd.exe, Windows OpenSSH's default shell (`true` is not).
-        const { code } = await run("ssh", ssh(name, ["exit 0"]), {
-          timeoutMs: 10_000,
-          quiet: true,
-        });
-        if (code === 0) return;
-        await new Promise((resolve) => setTimeout(resolve, 3_000));
-      }
-      throw new Error(`${name} did not answer on SSH in ${String(timeoutMs / 1000)} s`);
+    async waitReady(name, timeoutMs, signal) {
+      const budget = timeoutMs ?? 300_000;
+      const ready = await poll(
+        async () => {
+          // "exit 0" works in both Bash and the default Windows OpenSSH shell.
+          const { code } = await run("ssh", ssh(name, ["exit 0"]), {
+            timeoutMs: 10_000,
+            quiet: true,
+            signal,
+          });
+          return code === 0;
+        },
+        { deadline: Date.now() + budget, intervalMs: 3_000, signal },
+      );
+      if (ready) return;
+      throw new Error(`${name} did not answer on SSH in ${String(budget / 1000)} s`);
     },
     /**
      * Runs a script in the guest: Bash (login shell) on Linux, PowerShell on Windows (encoded, so

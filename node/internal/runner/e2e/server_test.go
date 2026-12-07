@@ -133,6 +133,9 @@ func startServer(t *testing.T, dsn string, port int) *serverProcess {
 	}
 	cmd := command(context.Background(), exe)
 	cmd.Env = append(os.Environ(), serverDSN+"="+dsn, serverPort+"="+strconv.Itoa(port))
+	if dir := os.Getenv(subprocessCoverageDir); dir != "" {
+		cmd.Env = append(cmd.Environ(), "GOCOVERDIR="+dir)
+	}
 	cmd.Stderr = os.Stderr
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
@@ -143,7 +146,7 @@ func startServer(t *testing.T, dsn string, port int) *serverProcess {
 	}
 	s := &serverProcess{URL: "http://127.0.0.1:" + strconv.Itoa(port), cmd: cmd, done: make(chan struct{})}
 	go func() { _ = cmd.Wait(); close(s.done) }()
-	t.Cleanup(s.kill)
+	t.Cleanup(s.stop)
 
 	ready := make(chan error, 1)
 	go func() {
@@ -163,6 +166,22 @@ func startServer(t *testing.T, dsn string, port int) *serverProcess {
 		t.Fatal("the server did not start in time")
 	}
 	return s
+}
+
+// stop lets the fixture close its listeners and write its coverage counters. Tests that
+// require a crash still call kill explicitly before cleanup.
+func (s *serverProcess) stop() {
+	select {
+	case <-s.done:
+		return
+	default:
+	}
+	_ = s.cmd.Process.Signal(syscall.SIGTERM)
+	select {
+	case <-s.done:
+	case <-time.After(15 * time.Second):
+		s.kill()
+	}
 }
 
 // kill is a crash: no shutdown, no close frames, no last acks.

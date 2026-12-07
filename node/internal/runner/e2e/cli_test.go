@@ -26,6 +26,8 @@ var (
 	buildErr  error
 )
 
+const subprocessCoverageDir = "APP_TEST_SUBPROCESS_COVERDIR"
+
 // appnode builds the node's command once and returns its path.
 func appnode(t *testing.T) string {
 	t.Helper()
@@ -35,7 +37,11 @@ func appnode(t *testing.T) string {
 			return
 		}
 		builtPath = filepath.Join(builtDir, "appnode")
-		cmd := command(context.Background(), "go", "build", "-o", builtPath, "./cmd/appnode")
+		args := []string{"build", "-o", builtPath}
+		if os.Getenv(subprocessCoverageDir) != "" {
+			args = append(args, "-cover")
+		}
+		cmd := command(context.Background(), "go", append(args, "./cmd/appnode")...)
 		cmd.Dir = "../../.." // the node module's root
 		if out, err := cmd.CombinedOutput(); err != nil {
 			buildErr = errors.New("go build failed: " + err.Error() + "\n" + string(out))
@@ -53,13 +59,23 @@ func removeBuilt() {
 	}
 }
 
+// Keep child-process coverage separate from the Go test executable's own counters.
+func runnerCLI(ctx context.Context, t *testing.T, args ...string) *exec.Cmd {
+	t.Helper()
+	cmd := command(ctx, appnode(t), args...)
+	if dir := os.Getenv(subprocessCoverageDir); dir != "" {
+		cmd.Env = append(cmd.Environ(), "GOCOVERDIR="+dir)
+	}
+	return cmd
+}
+
 // runCLI runs the command and returns its output and exit code.
 func runCLI(t *testing.T, args ...string) (stdout, stderr string, code int) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
 	defer cancel()
 	var out, errOut bytes.Buffer
-	cmd := command(ctx, appnode(t), args...)
+	cmd := runnerCLI(ctx, t, args...)
 	cmd.Stdout, cmd.Stderr = &out, &errOut
 	err := cmd.Run()
 	var exit *exec.ExitError
@@ -139,7 +155,7 @@ func startAndStop(t *testing.T, pool *pgxpool.Pool, folder, runnerID, token stri
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
 	var logs syncWriter
-	cmd := command(ctx, appnode(t), "runner", "start", "--home", folder, "--log-level", "debug")
+	cmd := runnerCLI(ctx, t, "runner", "start", "--home", folder, "--log-level", "debug")
 	cmd.Stderr = &logs
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)

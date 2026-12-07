@@ -1,0 +1,153 @@
+package main
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/base64"
+	"encoding/json"
+	"io"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"sync"
+	"testing"
+	"time"
+
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
+
+	authv1 "node/internal/gen/app/auth/v1"
+	"node/internal/gen/app/auth/v1/authv1connect"
+	"node/internal/store/pgtest"
+)
+
+func TestExternalNodeMigratesAndKeepsItsOwnerAcrossRestart(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
+	defer cancel()
+	cluster, err := pgtest.Start(ctx)
+	if err != nil {
+		t.Fatal("starting the test database")
+	}
+	t.Cleanup(func() {
+		cleanup, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		if err := cluster.Stop(cleanup); err != nil {
+			t.Error("stopping the test database")
+		}
+	})
+
+	var key [32]byte
+	if _, err := rand.Read(key[:]); err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = root.Close() }()
+	if err := root.WriteFile("key", []byte(base64.StdEncoding.EncodeToString(key[:])), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("DATABASE_URL", cluster.DSN("postgres"))
+	t.Setenv("APP_SECRET_KEY_FILE", filepath.Join(dir, "key"))
+	t.Setenv("APP_HOST", "127.0.0.1")
+	t.Setenv("APP_RP_ID", "localhost")
+	t.Setenv("APP_RP_ORIGINS", "http://localhost")
+	client := &http.Client{Timeout: 2 * time.Second}
+	t.Cleanup(client.CloseIdleConnections)
+
+	auth, stop := startExternalTestNode(t, ctx, client)
+	assertExternalOwner(t, ctx, auth, false)
+	first, err := auth.CreateFirstAccount(ctx, &authv1.CreateFirstAccountRequest{
+		FullName: "Test User", PreferredName: "Test", Email: "owner@example.com", Timezone: "UTC",
+		Password: "long disposable test passphrase",
+		Device:   &authv1.DeviceInfo{Name: "Integration Test", Platform: "cli", Locale: "en"},
+	})
+	if err != nil || first.GetSignIn().GetTokens().GetAccessToken() == "" {
+		t.Fatalf("creating the owner failed: %v", err)
+	}
+	stop()
+
+	restarted, _ := startExternalTestNode(t, ctx, client)
+	assertExternalOwner(t, ctx, restarted, true)
+}
+
+func assertExternalOwner(t *testing.T, ctx context.Context, auth authv1connect.AuthServiceClient, present bool) {
+	t.Helper()
+	status, err := auth.GetAuthStatus(ctx, &authv1.GetAuthStatusRequest{})
+	if err != nil || status.GetHasOwner() != present {
+		t.Fatalf("expected owner present=%t: %v", present, err)
+	}
+}
+
+func externalTestAddress(t *testing.T) string {
+	t.Helper()
+	listener := listenLoopback(t)
+	address := listener.Addr().String()
+	if err := listener.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return address
+}
+
+func startExternalTestNode(t *testing.T, parent context.Context, client *http.Client) (authv1connect.AuthServiceClient, func()) {
+	t.Helper()
+	address := externalTestAddress(t)
+	_, port, err := net.SplitHostPort(address)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("APP_PORT", port)
+	ctx, cancel := context.WithCancel(parent)
+	done := make(chan struct{})
+	var serveErr error
+	go func() {
+		defer close(done)
+		serveErr = serveCommand(ctx, []string{"--external"}, io.Discard)
+	}()
+	stop := sync.OnceFunc(func() {
+		cancel()
+		select {
+		case <-done:
+			if serveErr != nil {
+				t.Errorf("external node stopped with an error: %v", serveErr)
+			}
+		case <-time.After(15 * time.Second):
+			t.Error("external node did not shut down")
+		}
+	})
+	t.Cleanup(stop)
+	ticks := time.NewTicker(50 * time.Millisecond)
+	defer ticks.Stop()
+	for {
+		select {
+		case <-ticks.C:
+			if externalTestHealthy(ctx, client, address) {
+				return authv1connect.NewAuthServiceClient(connect.NewClient(connecthttp.NewTransport(client, "http://"+address))), stop
+			}
+		case <-done:
+			cancel()
+			t.Fatalf("external node exited during start: %v", serveErr)
+		case <-ctx.Done():
+			stop()
+			t.Fatal("external node did not become healthy")
+		}
+	}
+}
+
+func externalTestHealthy(ctx context.Context, client *http.Client, address string) bool {
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+address+"/v1/health", nil)
+	if err != nil {
+		return false
+	}
+	response, err := client.Do(request)
+	if err != nil {
+		return false
+	}
+	defer func() { _ = response.Body.Close() }()
+	var health struct{ Status, Database string }
+	return response.StatusCode == http.StatusOK && json.NewDecoder(response.Body).Decode(&health) == nil &&
+		health.Status == "ok" && health.Database == "up"
+}

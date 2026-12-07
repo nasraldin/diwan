@@ -105,12 +105,12 @@ func deniedAction(constraints MandatoryConstraints, action string) bool {
 }
 
 func modeAllowed(constraints MandatoryConstraints, action string, mode AutonomyMode) bool {
-	max, ok := constraints.MaxMode[action]
+	maxMode, ok := constraints.MaxMode[action]
 	if !ok {
 		return true
 	}
 	// A lower strictness is looser; refuse when the decided mode is looser than the cap.
-	return ModeStrictness[mode] >= ModeStrictness[max]
+	return ModeStrictness[mode] >= ModeStrictness[maxMode]
 }
 
 // Authorise decides and intersects mandatory constraints (P03). Fails closed on unknown

@@ -7,6 +7,8 @@ import (
 	"node/internal/runner/program"
 )
 
+const missingSecurityTool = "The macOS security tool is missing"
+
 // macNotFound is `security`'s exit code for an item that does not exist.
 const macNotFound = 44
 
@@ -44,7 +46,7 @@ func (m *MacKeychain) Get(ctx context.Context, account string) (string, bool, er
 	result := program.Run(ctx, "security", args, program.Options{})
 	switch {
 	case result.Missing:
-		return "", false, fail("The macOS security tool is missing")
+		return "", false, fail(missingSecurityTool)
 	case result.Code == macNotFound:
 		return "", false, nil
 	case result.Code != 0:
@@ -72,7 +74,7 @@ func (m *MacKeychain) Set(ctx context.Context, account, value string) error {
 	}
 	result := program.Run(ctx, "security", []string{"-i"}, program.Options{Input: command + "\n"})
 	if result.Missing {
-		return fail("The macOS security tool is missing")
+		return fail(missingSecurityTool)
 	}
 	// `security -i` reports a failed command on stderr but still exits 0.
 	if result.Code != 0 || strings.Contains(strings.ToLower(result.Stderr), "error") ||
@@ -90,7 +92,7 @@ func (m *MacKeychain) Delete(ctx context.Context, account string) error {
 	args := append([]string{"delete-generic-password", "-a", account, "-s", m.service}, m.target()...)
 	result := program.Run(ctx, "security", args, program.Options{})
 	if result.Missing {
-		return fail("The macOS security tool is missing")
+		return fail(missingSecurityTool)
 	}
 	if result.Code != 0 && result.Code != macNotFound {
 		return fail("Keychain delete failed: %s", strings.TrimSpace(result.Stderr))

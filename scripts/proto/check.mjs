@@ -36,12 +36,14 @@ const tools = join(root, "scripts", "proto");
 /** The Go file of ApiErrorCode constants, written from proto/app/domain/v1/api_errors.proto. */
 export const ERROR_CODES_GO = "node/internal/api/errcodes_gen.go";
 
+const TYPESCRIPT_CLIENT = "packages/api-client/src/gen";
+
 /** Generated folders (and files), relative to the repository; nothing else may be written into them. */
 export const GENERATED = [
   "node/internal/gen",
   // The ApiErrorCode values as Go constants (errorCodesGo, below).
   ERROR_CODES_GO,
-  "packages/api-client/src/gen",
+  TYPESCRIPT_CLIENT,
   "packages/api-client/openapi",
   "packages/contracts/swift/Sources/NodeAPI/Generated",
   "packages/contracts/swift/Sources/NodeAPIClient/Generated",
@@ -172,7 +174,7 @@ function files(dir) {
   return readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
     .map((entry) => relative(dir, join(entry.parentPath, entry.name)))
-    .sort();
+    .sort((a, b) => a.localeCompare(b, "en"));
 }
 
 /** The differences between the committed generated folders and freshly generated ones. */
@@ -233,6 +235,18 @@ function generate(path, out) {
   for (const args of steps) {
     const withOut = out ? [...args, "--output", out] : args;
     if (run("buf", withOut, { env }).status !== 0) fail(`buf ${args.join(" ")}`);
+  }
+  // ESLint already ignores this generated directory. Drop protoc-gen-es's redundant file-wide directive.
+  const client = join(out ?? root, TYPESCRIPT_CLIENT);
+  for (const name of files(client)) {
+    if (!name.endsWith(".ts")) continue;
+    const file = join(client, name);
+    const content = readFileSync(file, "utf8");
+    const normalized = content.replace(
+      /^(\/\/ @generated from file [^\n]+\n)\/\* eslint-disable \*\/\n/m,
+      "$1",
+    );
+    if (normalized !== content) writeFileSync(file, normalized);
   }
   const target = join(out ?? root, ERROR_CODES_GO);
   mkdirSync(dirname(target), { recursive: true });

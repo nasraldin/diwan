@@ -10,5 +10,14 @@ export default defineConfig({
     testTimeout: 900_000,
     hookTimeout: 900_000,
     fileParallelism: false,
+    coverage: {
+      provider: "v8",
+      autoAttachSubprocess: true,
+      // Match the compiled app before Vitest remaps coverage to the original source.
+      include: ["src/**/*.{ts,tsx}", "dist/**/*.js"],
+      excludeAfterRemap: true,
+      reportsDirectory: "./coverage/e2e",
+      reporter: ["lcov"],
+    },
   },
 });

@@ -20,6 +20,8 @@ import (
 	domainv1 "node/internal/gen/app/domain/v1"
 )
 
+const runnerUpdatedEvent = "runner.updated"
+
 // HubOptions configure the RunnerHub.
 type HubOptions struct {
 	Store                 *Store
@@ -248,7 +250,7 @@ func (h *Hub) Start(ctx context.Context) error {
 		if h.options.EventLog != nil && len(stale) > 0 {
 			domainEvents := make([]events.Event, len(stale))
 			for i, r := range stale {
-				domainEvents[i] = events.Event{Type: "runner.updated", Payload: ToRunner(r)}
+				domainEvents[i] = events.Event{Type: runnerUpdatedEvent, Payload: ToRunner(r)}
 			}
 			if _, err := h.options.EventLog.Append(ctx, tx, domainEvents...); err != nil {
 				return err
@@ -937,7 +939,7 @@ func (h *Hub) logRunnerUpdateEvents(ctx context.Context, tx Executor, up *Runner
 		return nil
 	}
 	domainEvents := []events.Event{
-		{Type: "runner.updated", Payload: ToRunner(up)},
+		{Type: runnerUpdatedEvent, Payload: ToRunner(up)},
 	}
 	for _, acct := range accounts {
 		domainEvents = append(domainEvents, events.Event{Type: "provider_account.updated", Payload: acct})
@@ -1061,7 +1063,7 @@ func (h *Hub) markOffline(ctx context.Context, runnerID string) error {
 			return err
 		}
 		if h.options.EventLog != nil {
-			_, err = h.options.EventLog.Append(ctx, tx, events.Event{Type: "runner.updated", Payload: ToRunner(updated)})
+			_, err = h.options.EventLog.Append(ctx, tx, events.Event{Type: runnerUpdatedEvent, Payload: ToRunner(updated)})
 			return err
 		}
 		return nil

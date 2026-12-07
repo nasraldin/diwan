@@ -8,13 +8,13 @@ import (
 func contextMap(raw any) (map[string]any, []parseIssue) {
 	data, err := toJSON(raw)
 	if err != nil || raw == nil {
-		return nil, []parseIssue{issue("context", "validation.issue.invalid_type")}
+		return nil, []parseIssue{issue("context", invalidTypeIssue)}
 	}
 	var m map[string]any
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.UseNumber()
 	if err := dec.Decode(&m); err != nil || m == nil {
-		return nil, []parseIssue{issue("context", "validation.issue.invalid_type")}
+		return nil, []parseIssue{issue("context", invalidTypeIssue)}
 	}
 	allowed := map[string]bool{
 		"scope": true, "now": true, "timeZone": true, "branch": true, "isDefaultBranch": true,
@@ -23,7 +23,7 @@ func contextMap(raw any) (map[string]any, []parseIssue) {
 	}
 	for k := range m {
 		if !allowed[k] {
-			return nil, []parseIssue{issue("context", "validation.issue.unrecognized_keys")}
+			return nil, []parseIssue{issue("context", unrecognizedKeysIssue)}
 		}
 	}
 	return m, nil
@@ -32,11 +32,11 @@ func contextMap(raw any) (map[string]any, []parseIssue) {
 func parseContextScope(m map[string]any, ctx *ActionContext, issues []parseIssue) []parseIssue {
 	scopeRaw, hasScope := m["scope"]
 	if !hasScope {
-		return append(issues, issue("context.scope", "validation.issue.invalid_type"))
+		return append(issues, issue("context.scope", invalidTypeIssue))
 	}
 	scopeMap, ok := scopeRaw.(map[string]any)
 	if !ok {
-		return append(issues, issue("context.scope", "validation.issue.invalid_type"))
+		return append(issues, issue("context.scope", invalidTypeIssue))
 	}
 	scope, scopeIssues := parseScopeChain(scopeMap)
 	ctx.Scope = scope
@@ -49,9 +49,9 @@ func parseContextNow(m map[string]any, ctx *ActionContext, issues []parseIssue) 
 		return issues
 	}
 	if _, ok := m["now"]; !ok {
-		return append(issues, issue("context.now", "validation.issue.invalid_type"))
+		return append(issues, issue("context.now", invalidTypeIssue))
 	}
-	return append(issues, issue("context.now", "validation.issue.invalid_format"))
+	return append(issues, issue("context.now", invalidFormatIssue))
 }
 
 func parseContextTimeZone(m map[string]any, ctx *ActionContext, issues []parseIssue) []parseIssue {
@@ -62,7 +62,7 @@ func parseContextTimeZone(m map[string]any, ctx *ActionContext, issues []parseIs
 		}
 		return append(issues, issue("context.timeZone", "validation.timeZone"))
 	}
-	return append(issues, issue("context.timeZone", "validation.issue.invalid_type"))
+	return append(issues, issue("context.timeZone", invalidTypeIssue))
 }
 
 func parseContextRisk(m map[string]any, ctx *ActionContext, issues []parseIssue) []parseIssue {
@@ -72,7 +72,7 @@ func parseContextRisk(m map[string]any, ctx *ActionContext, issues []parseIssue)
 	}
 	s, ok := v.(string)
 	if !ok || !knownRisks[Risk(s)] {
-		return append(issues, issue("context.risk", "validation.issue.invalid_value"))
+		return append(issues, issue("context.risk", invalidValueIssue))
 	}
 	r := Risk(s)
 	ctx.Risk = &r
@@ -86,7 +86,7 @@ func parseContextInt(m map[string]any, key, path string, dest **int, issues []pa
 	}
 	n, ok := asInt(v)
 	if !ok || n < 0 {
-		return append(issues, issue(path, "validation.issue.too_small"))
+		return append(issues, issue(path, tooSmallIssue))
 	}
 	*dest = &n
 	return issues
@@ -99,7 +99,7 @@ func parseContextFloat(m map[string]any, key, path string, dest **float64, issue
 	}
 	n, ok := asFloat(v)
 	if !ok || n < 0 {
-		return append(issues, issue(path, "validation.issue.too_small"))
+		return append(issues, issue(path, tooSmallIssue))
 	}
 	*dest = &n
 	return issues

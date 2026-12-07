@@ -11,11 +11,11 @@ export function nextVersion(current, titles) {
   if (match === null) throw new Error(`version ${current} is not x.y.z`);
   const [major, minor, patch] = match.slice(1).map(Number);
   const breaking = titles.some((title) => /^\w+(\([^)]*\))?!: /.test(title));
-  const types = titles.map(releaseType);
+  const types = new Set(titles.map(releaseType));
   if (major >= 1 && breaking) return `${major + 1}.0.0`;
   // Below 1.0, a breaking change bumps the minor version (releaseType says "minor" for `!`).
-  if (types.includes("minor")) return `${major}.${minor + 1}.0`;
-  if (types.includes("patch")) return `${major}.${minor}.${patch + 1}`;
+  if (types.has("minor")) return `${major}.${minor + 1}.0`;
+  if (types.has("patch")) return `${major}.${minor}.${patch + 1}`;
   return null;
 }
 
@@ -24,7 +24,8 @@ export function betaVersion(current, titles, build) {
   if (!/^[1-9]\d*$/.test(build)) throw new Error("beta build must be a positive decimal number");
   const next = nextVersion(current, titles);
   const [major, minor, patch] = current.split(".");
-  return `${next ?? `${major}.${minor}.${Number(patch) + 1}`}-beta.${build}`;
+  const base = next ?? `${major}.${minor}.${Number(patch) + 1}`;
+  return `${base}-beta.${build}`;
 }
 
 /** Splits CHANGELOG.md around `## Unreleased`: before it, its body, and from the next `## ` on. */

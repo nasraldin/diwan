@@ -73,7 +73,9 @@ async function main() {
   }
 }
 
-main().catch((e: unknown) => {
-  console.error(e);
+try {
+  await main();
+} catch (error) {
+  console.error(error);
   app.exit(1);
-});
+}

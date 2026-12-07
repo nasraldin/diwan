@@ -115,7 +115,9 @@ func (c *wfContext) Await(name string, timeout time.Duration) ([]byte, bool, err
 	if timeout > 0 {
 		timerCtx, stopTimer := workflow.WithCancel(c.ctx)
 		defer stopTimer()
-		sel.AddFuture(workflow.NewTimer(timerCtx, timeout), func(workflow.Future) {})
+		sel.AddFuture(workflow.NewTimer(timerCtx, timeout), func(workflow.Future) {
+			// A timer wake-up leaves got false, which the caller receives as a timeout.
+		})
 	}
 	sel.Select(c.ctx)
 	// A cancellation also fires the timer: the context, not the branch taken, says which.

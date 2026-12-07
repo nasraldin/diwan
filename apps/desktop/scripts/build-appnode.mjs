@@ -16,7 +16,9 @@ execFileSync(goExecutable(), ["run", "./_tools/preparetemporal"], {
   cwd: nodeDir,
   stdio: "inherit",
 });
-execFileSync(goExecutable(), ["build", "-o", join(out, name), "./cmd/appnode"], {
+// A coverage run of the desktop exercises the same binary and installed service.
+const coverage = process.env.GOCOVERDIR ? ["-cover"] : [];
+execFileSync(goExecutable(), ["build", ...coverage, "-o", join(out, name), "./cmd/appnode"], {
   cwd: nodeDir,
   env: { ...process.env, CGO_ENABLED: "0" },
   stdio: "inherit",

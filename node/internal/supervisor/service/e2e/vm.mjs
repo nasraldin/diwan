@@ -15,11 +15,13 @@
 //
 //   node vm.mjs [macos] [linux] [windows]       E2E_KEEP=1 keeps the machine
 import { spawnSync } from "node:child_process";
+import { hostExecutable } from "../../../../../scripts/e2e/host-executable.mjs";
 import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { fileURLToPath } from "node:url";
 
+import { poll } from "../../../../../scripts/e2e/poll.mjs";
 import { qemuProvider } from "../../../../../scripts/e2e/qemu.mjs";
 import { tartProvider } from "../../../../../scripts/e2e/tart.mjs";
 import { USER as UBUNTU_USER, ensureUbuntu } from "../../../../../scripts/e2e/ubuntu.mjs";
@@ -80,7 +82,7 @@ function stage(goos) {
     ]);
   }
   copyFileSync(jar, join(dir, "bundle", PG[goos]));
-  const tar = spawnSync("tar", ["-c", "-f", "-", "--no-xattrs", "-C", dir, "."], {
+  const tar = spawnSync(hostExecutable("tar"), ["-c", "-f", "-", "--no-xattrs", "-C", dir, "."], {
     maxBuffer: 1 << 30,
     env: { ...process.env, COPYFILE_DISABLE: "1" },
   });
@@ -138,16 +140,16 @@ const GUESTS = {
       }),
     base: (p) => ensureWindows(p),
     raw: true,
-    unpack: `cmd /c "rmdir /s /q %USERPROFILE%\\e2e 2>nul & mkdir %USERPROFILE%\\e2e && tar -x -f - -C %USERPROFILE%\\e2e"`,
+    unpack: String.raw`cmd /c "rmdir /s /q %USERPROFILE%\e2e 2>nul & mkdir %USERPROFILE%\e2e && tar -x -f - -C %USERPROFILE%\e2e"`,
     // PowerShell: the command's own exit code is printed, as the POSIX guests do. Its stderr goes
     // to a file, then is printed: piped through PowerShell, a native program's stderr becomes
     // error records that cut the script short before its exit code is printed. The shared prelude
     // stops on any error; Windows PowerShell 5.1 counts a redirected native stderr line as one, so
     // this command continues instead.
     run: (cmd) =>
-      `$ErrorActionPreference = "Continue"; Set-Location "$HOME\\e2e"; $err = Join-Path $env:TEMP "e2e-stderr.txt"; ${cmd.replace(/^\.\//, ".\\")} 2> $err; $code = $LASTEXITCODE; if (Test-Path $err) { Get-Content $err }; "EXIT=$code"`,
-    installed: '& "$env:ProgramFiles\\appnode\\appnode.exe"',
-    data: '"$env:ProgramData\\appnode\\data"',
+      String.raw`$ErrorActionPreference = "Continue"; Set-Location "$HOME\e2e"; $err = Join-Path $env:TEMP "e2e-stderr.txt"; ${cmd.replace(/^\.\//, ".\\")} 2> $err; $code = $LASTEXITCODE; if (Test-Path $err) { Get-Content $err }; "EXIT=$code"`,
+    installed: String.raw`& "$env:ProgramFiles\appnode\appnode.exe"`,
+    data: String.raw`"$env:ProgramData\appnode\data"`,
     dataExists: (data) => `if (Test-Path (Join-Path ${data} "node-id")) { "yes" } else { "no" }`,
     // The service's process killed while its PostgreSQL runs; disabled first, so its recovery
     // actions cannot start it again.
@@ -237,13 +239,11 @@ async function inGuest(name) {
     child.kill("SIGTERM");
     ({ child } = await provider.boot(vm));
     await provider.waitReady(vm);
-    let after = null;
-    const deadline = Date.now() + 5 * 60_000;
-    while (Date.now() < deadline) {
-      after = await status();
-      if (after.json?.answers) break;
-      await new Promise((r2) => setTimeout(r2, 5000));
-    }
+    const after = await poll(status, {
+      accept: (result) => result.json?.answers,
+      deadline: Date.now() + 5 * 60_000,
+      intervalMs: 5_000,
+    });
     record(`after the restart:\n${after?.out.trim()}`);
     check(
       "after a restart of the machine the API answers with no client open",
@@ -320,20 +320,25 @@ async function inGuest(name) {
       JSON.stringify({ guest: name, pass: ok, steps }, null, 2) + "\n",
     );
     writeFileSync(join(results, `${name}.txt`), log.join("\n\n") + "\n");
-    if (process.env.E2E_KEEP === "1") console.log(`vm: kept ${vm}`);
-    else {
-      await provider.stop(vm);
-      child.kill("SIGTERM");
-      await provider.delete(vm);
-    }
+    await finishGuest(provider, vm, child);
   }
   return ok;
 }
 
-const chosen = process.argv.slice(2).length > 0 ? process.argv.slice(2) : Object.keys(GUESTS);
-let all = true;
-for (const name of chosen) {
-  if (!(name in GUESTS)) throw new Error(`unknown guest ${name}`);
-  all = (await inGuest(name)) && all;
+async function finishGuest(provider, vm, child) {
+  if (process.env.E2E_KEEP === "1") {
+    console.log("vm: kept " + vm);
+    return;
+  }
+  await provider.stop(vm);
+  child.kill("SIGTERM");
+  await provider.delete(vm);
 }
+
+const chosen = process.argv.slice(2).length > 0 ? process.argv.slice(2) : Object.keys(GUESTS);
+const all = await chosen.reduce(async (previous, name) => {
+  const passed = await previous;
+  if (!(name in GUESTS)) throw new Error(`unknown guest ${name}`);
+  return (await inGuest(name)) && passed;
+}, Promise.resolve(true));
 process.exitCode = all ? 0 : 1;

@@ -57,13 +57,27 @@ type RateLimitedEffect struct{}
 // VersionEffect is Claude Code's own version, from system/init.
 type VersionEffect struct{ Version string }
 
-func (EmitEffect) effect()        {}
-func (DenyEffect) effect()        {}
-func (AskEffect) effect()         {}
-func (WithdrawnEffect) effect()   {}
-func (TurnEndedEffect) effect()   {}
-func (RateLimitedEffect) effect() {}
-func (VersionEffect) effect()     {}
+func (EmitEffect) effect() {
+	// Marker for the adapter’s closed set of effects.
+}
+func (DenyEffect) effect() {
+	// Marker for the adapter’s closed set of effects.
+}
+func (AskEffect) effect() {
+	// Marker for the adapter’s closed set of effects.
+}
+func (WithdrawnEffect) effect() {
+	// Marker for the adapter’s closed set of effects.
+}
+func (TurnEndedEffect) effect() {
+	// Marker for the adapter’s closed set of effects.
+}
+func (RateLimitedEffect) effect() {
+	// Marker for the adapter’s closed set of effects.
+}
+func (VersionEffect) effect() {
+	// Marker for the adapter’s closed set of effects.
+}
 
 // PendingQuestion is a question Claude asked through AskUserQuestion, waiting for the owner's
 // answer.

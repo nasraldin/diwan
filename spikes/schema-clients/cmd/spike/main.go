@@ -110,7 +110,7 @@ type security struct {
 }
 
 func setupTLS(c config) (security, error) {
-	sec := security{scheme: "http://", cleanup: func() {}}
+	sec := security{scheme: "http://"}
 	if !c.tls {
 		return sec, nil
 	}
@@ -139,13 +139,13 @@ func setupTLS(c config) (security, error) {
 // and how to delete it.
 func prepareSimulator(ctx context.Context, c config, root, caFile string) (string, func(), error) {
 	if !c.wantsIOS() {
-		return "", func() {}, nil
+		return "", nil, nil
 	}
 	if err := prepareIOS(ctx, root); err != nil {
 		return "", nil, err
 	}
 	if !c.tls {
-		return "", func() {}, nil
+		return "", nil, nil
 	}
 	simulator, err := trustingSimulator(ctx, caFile)
 	if err != nil {
@@ -171,9 +171,18 @@ func startServices(ctx context.Context, c config, l listeners, sec security, roo
 	results := newSink()
 	mux := http.NewServeMux()
 	mux.Handle("/results", results)
-	mux.Handle("/", http.FileServer(http.Dir(filepath.Join(root, "ts", "dist", "web"))))
+	mux.Handle("/", browserPage(filepath.Join(root, "ts", "dist", "web"), sec.scheme+l.proxy.Addr().String()))
 	go func() { _ = server.Serve(ctx, l.web, mux, sec.webTLS) }()
 	return proxy, results
+}
+
+// Serve the browser page with access to its own origin and this run's event proxy.
+func browserPage(root, proxyOrigin string) http.Handler {
+	page := http.FileServer(http.Dir(root))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; connect-src 'self' "+proxyOrigin)
+		page.ServeHTTP(w, r)
+	})
 }
 
 func run(ctx context.Context, c config) error {
@@ -188,7 +197,9 @@ func run(ctx context.Context, c config) error {
 		return err
 	}
 	sec, err := setupTLS(c)
-	defer sec.cleanup()
+	if sec.cleanup != nil {
+		defer sec.cleanup()
+	}
 	if err != nil {
 		return err
 	}
@@ -199,7 +210,9 @@ func run(ctx context.Context, c config) error {
 	if err != nil {
 		return err
 	}
-	defer deleteSim()
+	if deleteSim != nil {
+		defer deleteSim()
+	}
 	proxy, results := startServices(ctx, c, l, sec, root, web)
 	if c.serveOnly {
 		fmt.Printf("api %s\nproxy %s\nweb %s\n", api, proxied, web)

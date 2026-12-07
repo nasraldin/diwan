@@ -24,6 +24,8 @@ import (
 	"node/internal/supervisor/pgdist"
 )
 
+const postmasterPIDFile = "postmaster.pid"
+
 // PostgresUser is the cluster's superuser; Database is the node's database.
 const (
 	PostgresUser = "node"
@@ -358,7 +360,7 @@ func equal(a, b []string) bool {
 // process that names this data folder but cannot be shown to be ours is left alone (never signal
 // what we cannot identify): PostgreSQL then refuses to start and its log says why.
 func (p *Postgres) clearPostmasterPid(ctx context.Context) error {
-	raw, err := readFileIn(p.dataDir(), "postmaster.pid")
+	raw, err := readFileIn(p.dataDir(), postmasterPIDFile)
 	if err != nil {
 		return nil
 	}
@@ -374,7 +376,7 @@ func (p *Postgres) clearPostmasterPid(ctx context.Context) error {
 	} else {
 		p.logger().Warn("removing a stale postmaster.pid")
 	}
-	return removeIn(p.dataDir(), "postmaster.pid")
+	return removeIn(p.dataDir(), postmasterPIDFile)
 }
 
 // launch starts the postmaster with pg_ctl (which drops administrator rights on Windows and
@@ -390,7 +392,7 @@ func (p *Postgres) launch(ctx context.Context, port int) error {
 		}
 		return &Failure{Code: CodeStartFailed, Service: "postgres", Detail: "pg_ctl start: " + out, Err: err}
 	}
-	raw, err := readFileIn(p.dataDir(), "postmaster.pid")
+	raw, err := readFileIn(p.dataDir(), postmasterPIDFile)
 	if err != nil {
 		return &Failure{Code: CodeStartFailed, Service: "postgres", Detail: "no postmaster.pid after start", Err: err}
 	}

@@ -110,12 +110,12 @@ func TestSafeSums(t *testing.T) {
 }
 
 func safeSumsCase1(t *testing.T) {
-	max := big.NewInt(MaxSafe)
-	if got := ToTotals(with(func(s *Sums) { s.InputTokens = max })); got.InputTokens != MaxSafe || got.Capped {
+	maxSafe := big.NewInt(MaxSafe)
+	if got := ToTotals(with(func(s *Sums) { s.InputTokens = maxSafe })); got.InputTokens != MaxSafe || got.Capped {
 		t.Fatalf("%+v", got)
 	}
 	// Past 2^53 − 1, and past int64 (2^63 − 1): shown at the cap, marked capped.
-	past := new(big.Int).Add(max, big.NewInt(1))
+	past := new(big.Int).Add(maxSafe, big.NewInt(1))
 	huge := new(big.Int).Mul(new(big.Int).Lsh(big.NewInt(1), 63), big.NewInt(3))
 	for _, v := range []*big.Int{past, huge} {
 		if got := ToTotals(with(func(s *Sums) { s.InputTokens = v })); got.InputTokens != MaxSafe || !got.Capped {

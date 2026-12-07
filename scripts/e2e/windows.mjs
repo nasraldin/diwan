@@ -4,6 +4,7 @@
 // lives under ~/.desktop-e2e. DIW-891.
 import { createHash, randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
+import { hostExecutable } from "./host-executable.mjs";
 import {
   copyFileSync,
   createReadStream,
@@ -18,6 +19,7 @@ import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
 
 import { WINDOWS_USER, autounattend } from "./autounattend.mjs";
+import { poll } from "./poll.mjs";
 import { STATE } from "./qemu.mjs";
 import { windowsMedia } from "./windows-media.mjs";
 
@@ -104,9 +106,13 @@ async function download({ url, file, sha256 }) {
   const path = join(dir, file);
   if (!existsSync(path)) {
     console.log(`e2e: downloading ${file}`);
-    const got = spawnSync("curl", ["-fsSL", "--retry", "3", "-o", `${path}.partial`, url], {
-      stdio: "inherit",
-    });
+    const got = spawnSync(
+      hostExecutable("curl"),
+      ["-fsSL", "--retry", "3", "-o", `${path}.partial`, url],
+      {
+        stdio: "inherit",
+      },
+    );
     if (got.status !== 0) throw new Error(`downloading ${file} failed`);
     renameSync(`${path}.partial`, path);
   }
@@ -120,6 +126,23 @@ const openSsh = (system) => download(OPENSSH[system]);
 
 const virtioWin = () => download(VIRTIO_WIN);
 
+function scanHostKey(port) {
+  const keyscan = hostExecutable("ssh-keyscan");
+  return poll(
+    () => {
+      const { stdout } = spawnSync(keyscan, ["-t", "ed25519", "-p", String(port), "127.0.0.1"], {
+        encoding: "utf8",
+      });
+      // ssh-keyscan prints a banner comment before the key line.
+      return stdout
+        ?.split("\n")
+        .find((line) => line.trim() !== "" && !line.startsWith("#"))
+        ?.trim();
+    },
+    { attempts: 100, intervalMs: 3_000 },
+  );
+}
+
 /**
  * Builds the image with `provider` (a Windows QEMU provider) from `iso`, unless it exists;
  * returns its name. Takes 30–90 minutes; the machine powers itself off when Setup is done.
@@ -127,27 +150,47 @@ const virtioWin = () => download(VIRTIO_WIN);
 export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO) {
   const { system } = provider.acceleration;
   const name = windowsImage(system);
-  if ((await provider.list()).includes(name)) return name;
-  const expected = WINDOWS_ISO[system];
-  if (iso === undefined || !existsSync(iso)) {
-    throw new Error(
-      `the Windows image needs ${expected.version}: download ${expected.name} from Microsoft and set E2E_WINDOWS_ISO to its path`,
-    );
+  if (!(await provider.list()).includes(name)) {
+    const expected = WINDOWS_ISO[system];
+    if (iso === undefined || !existsSync(iso)) {
+      throw new Error(
+        `the Windows image needs ${expected.version}: download ${expected.name} from Microsoft and set E2E_WINDOWS_ISO to its path`,
+      );
+    }
+    console.log(`e2e: checking ${iso}`);
+    if ((await sha256Of(iso)) !== expected.sha256) {
+      throw new Error(`${iso} is not ${expected.name} (SHA-256 differs)`);
+    }
+    const assets = {
+      drivers: await virtioWin(),
+      openSsh: await openSsh(system),
+      runtime: await download(VC_REDIST[system]),
+      installMedia: windowsMedia(iso, expected.sha256),
+    };
+    await prepareWindowsImage(provider, name, assets);
   }
-  console.log(`e2e: checking ${iso}`);
-  if ((await sha256Of(iso)) !== expected.sha256) {
-    throw new Error(`${iso} is not ${expected.name} (SHA-256 differs)`);
-  }
-  const drivers = await virtioWin();
+  return name;
+}
+
+/** Builds an image from installation media and drivers that already passed their hash checks. */
+export async function prepareWindowsImage(provider, name, assets) {
+  const { system } = provider.acceleration;
 
   const dir = join(STATE, "images", name);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   const disk = join(dir, "disk.qcow2");
-  const created = spawnSync("qemu-img", ["create", "-q", "-f", "qcow2", disk, "128G"]);
+  const created = spawnSync(hostExecutable("qemu-img"), [
+    "create",
+    "-q",
+    "-f",
+    "qcow2",
+    disk,
+    "128G",
+  ]);
   if (created.status !== 0) throw new Error(`qemu-img create failed: ${String(created.stderr)}`);
   copyFileSync(provider.firmware.vars, join(dir, "vars.fd"));
-  const keygen = spawnSync("ssh-keygen", [
+  const keygen = spawnSync(hostExecutable("ssh-keygen"), [
     "-q",
     "-t",
     "ed25519",
@@ -167,8 +210,8 @@ export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO)
   const answers = join(dir, "unattend");
   mkdirSync(answers);
   // OpenSSH Server, installed at first logon from this drive (no Windows Update download).
-  copyFileSync(await openSsh(system), join(answers, "OpenSSH.msi"));
-  copyFileSync(await download(VC_REDIST[system]), join(answers, "vc_redist.exe"));
+  copyFileSync(assets.openSsh, join(answers, "OpenSSH.msi"));
+  copyFileSync(assets.runtime, join(answers, "vc_redist.exe"));
   writeFileSync(
     join(answers, "autounattend.xml"),
     autounattend({
@@ -184,19 +227,19 @@ export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO)
   // Windows writes to every disk it sees (a disk signature, mount data): the cached media stays
   // unchanged under a throwaway overlay, or Setup finds it read-only and does not use it.
   const media = join(dir, "media.qcow2");
-  const overlay = spawnSync("qemu-img", [
+  const overlay = spawnSync(hostExecutable("qemu-img"), [
     "create",
     "-q",
     "-f",
     "qcow2",
     "-b",
-    windowsMedia(iso, expected.sha256),
+    assets.installMedia,
     "-F",
     "raw",
     media,
   ]);
   if (overlay.status !== 0) throw new Error(`qemu-img create failed: ${String(overlay.stderr)}`);
-  console.log(`e2e: installing ${expected.version} into ${name} (once)`);
+  console.log(`e2e: installing ${WINDOWS_ISO[system].version} into ${name} (once)`);
   // Interrupted mid-build (Ctrl-C, SIGTERM): the answer file goes before the process does.
   const forgetAnswers = () => {
     rmSync(answers, { recursive: true, force: true });
@@ -212,7 +255,7 @@ export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO)
       "-device",
       "nvme,drive=install,serial=install",
       "-drive",
-      `if=none,id=drivers,media=cdrom,readonly=on,file=${drivers}`,
+      `if=none,id=drivers,media=cdrom,readonly=on,file=${assets.drivers}`,
       "-device",
       "usb-storage,drive=drivers,removable=on",
       "-drive",
@@ -232,20 +275,8 @@ export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO)
     // PowerShell runs as the local account. Its host key is recorded on this first connection.
     await provider.boot(name);
     const port = provider.portOf(name);
-    let scanned = "";
-    for (let i = 0; i < 100 && scanned === ""; i += 1) {
-      const scan = spawnSync("ssh-keyscan", ["-t", "ed25519", "-p", String(port), "127.0.0.1"], {
-        encoding: "utf8",
-      });
-      // ssh-keyscan prints a `# host:port banner` comment before the key line.
-      scanned =
-        scan.stdout
-          .split("\n")
-          .find((line) => line.trim() !== "" && !line.startsWith("#"))
-          ?.trim() ?? "";
-      if (scanned === "") await new Promise((resolve) => setTimeout(resolve, 3_000));
-    }
-    if (scanned === "") throw new Error(`${name}: OpenSSH did not answer after Setup`);
+    const scanned = await scanHostKey(port);
+    if (!scanned) throw new Error(`${name}: OpenSSH did not answer after Setup`);
     writeFileSync(join(dir, "known_hosts"), `e2e-guest ${scanned.split(" ").slice(1).join(" ")}\n`);
     try {
       await provider.waitReady(name, 120_000);
@@ -253,7 +284,7 @@ export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO)
       // Why the image's key was refused: the end of a verbose attempt.
       const keys = join(dir, "id_ed25519");
       const verbose = spawnSync(
-        "ssh",
+        hostExecutable("ssh"),
         [
           "-v",
           "-i",
@@ -298,5 +329,4 @@ export async function ensureWindows(provider, iso = process.env.E2E_WINDOWS_ISO)
   rmSync(media, { force: true });
   rmSync(qmp, { force: true });
   writeFileSync(join(dir, "ready"), "");
-  return name;
 }

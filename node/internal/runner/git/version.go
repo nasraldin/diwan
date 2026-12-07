@@ -47,15 +47,15 @@ func requireVersion(ctx context.Context, shims map[string]bool) (string, error) 
 	if path == "" {
 		return "", &VersionError{}
 	}
-	real, err := filepath.EvalSymlinks(path)
+	resolvedPath, err := filepath.EvalSymlinks(path)
 	if err != nil {
-		real = path
+		resolvedPath = path
 	}
-	info, err := os.Stat(real)
+	info, err := os.Stat(resolvedPath)
 	if err != nil {
 		return "", &VersionError{}
 	}
-	key := strings.Join([]string{path, real, strconv.FormatInt(info.Size(), 10), strconv.FormatInt(info.ModTime().UnixNano(), 10)}, "\x00")
+	key := strings.Join([]string{path, resolvedPath, strconv.FormatInt(info.Size(), 10), strconv.FormatInt(info.ModTime().UnixNano(), 10)}, "\x00")
 
 	checked.mu.Lock()
 	defer checked.mu.Unlock()

@@ -40,25 +40,25 @@ func (s *RunnerServer) now() time.Time {
 
 func (s *RunnerServer) requireAuth(w http.ResponseWriter, r *http.Request, authn Authenticator, access auth.Access) (Caller, error) {
 	if authn == nil {
-		w.Header().Set("WWW-Authenticate", "Bearer")
+		w.Header().Set(authenticateHeader, "Bearer")
 		writeProblem(w, http.StatusUnauthorized, CodeUnauthorized)
 		return Caller{}, errors.New("unauthorised")
 	}
 	token := BearerToken(r.Header.Get("Authorization"))
 	if token == "" {
-		w.Header().Set("WWW-Authenticate", "Bearer")
+		w.Header().Set(authenticateHeader, "Bearer")
 		writeProblem(w, http.StatusUnauthorized, CodeUnauthorized)
 		return Caller{}, errors.New("unauthorised")
 	}
 	session, userID, err := authn.Authenticate(r.Context(), token)
 	if err != nil {
-		w.Header().Set("WWW-Authenticate", "Bearer")
+		w.Header().Set(authenticateHeader, "Bearer")
 		writeProblem(w, http.StatusUnauthorized, CodeUnauthorized)
 		return Caller{}, err
 	}
 	d := auth.Decide(session, authn.Now(), access)
 	if d != auth.DecisionOK {
-		w.Header().Set("WWW-Authenticate", "Bearer")
+		w.Header().Set(authenticateHeader, "Bearer")
 		writeProblem(w, http.StatusUnauthorized, decisionCode(d))
 		return Caller{}, errors.New("unauthorised")
 	}
@@ -85,7 +85,7 @@ func (s *RunnerServer) CreateEnrollment(w http.ResponseWriter, r *http.Request, 
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set(contentTypeHeader, jsonContentType)
 	w.WriteHeader(http.StatusCreated)
 	_ = json.NewEncoder(w).Encode(map[string]any{
 		"token":     token,
@@ -106,7 +106,7 @@ func (s *RunnerServer) EnrollRunner(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !channel.IsEd25519PublicKey(body.PublicKey) {
-		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Header().Set(contentTypeHeader, jsonContentType)
 		w.WriteHeader(http.StatusBadRequest)
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"code": CodeBadRequest,
@@ -141,7 +141,7 @@ func (s *RunnerServer) EnrollRunner(w http.ResponseWriter, r *http.Request) {
 		writeProblem(w, http.StatusInternalServerError, CodeInternal)
 		return
 	}
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set(contentTypeHeader, jsonContentType)
 	w.WriteHeader(http.StatusCreated)
 	_, _ = w.Write(runnerJSON)
 }
@@ -166,7 +166,7 @@ func (s *RunnerServer) ListRunners(w http.ResponseWriter, r *http.Request, authn
 		}
 		runners[i] = b
 	}
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set(contentTypeHeader, jsonContentType)
 	w.WriteHeader(http.StatusOK)
 	_ = json.NewEncoder(w).Encode(map[string]any{"runners": runners})
 }
@@ -283,7 +283,7 @@ func (s *RunnerServer) RevokeRunner(w http.ResponseWriter, r *http.Request, auth
 		writeProblem(w, http.StatusInternalServerError, CodeInternal)
 		return
 	}
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set(contentTypeHeader, jsonContentType)
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(runnerJSON)
 }
@@ -308,7 +308,7 @@ func (s *RunnerServer) ListProviderAccounts(w http.ResponseWriter, r *http.Reque
 		}
 		rawAccounts[i] = b
 	}
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set(contentTypeHeader, jsonContentType)
 	w.WriteHeader(http.StatusOK)
 	_ = json.NewEncoder(w).Encode(map[string]any{"accounts": rawAccounts})
 }

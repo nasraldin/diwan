@@ -26,13 +26,20 @@
         "$TURBO_ROOT$/node/go.sum",
         "$TURBO_ROOT$/node/cmd/**",
         "$TURBO_ROOT$/node/internal/**",
-        "$TURBO_ROOT$/node/_tools/**"
+        "$TURBO_ROOT$/node/_tools/**",
+        "$TURBO_ROOT$/scripts/e2e/host-executable.mjs",
+        "$TURBO_ROOT$/scripts/go/toolchain.mjs"
       ],
       "passThroughEnv": ["APP_TEST_LOG", "HOME", "TMPDIR", "APP_COMPOSE_TEST"]
     },
     "package": {
       "dependsOn": ["^build", "build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/brand/desktop/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/brand/desktop/**",
+        "$TURBO_ROOT$/scripts/e2e/host-executable.mjs",
+        "$TURBO_ROOT$/scripts/go/toolchain.mjs"
+      ],
       "cache": false,
       "passThroughEnv": [
         "HOME",

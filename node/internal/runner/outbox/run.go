@@ -86,9 +86,11 @@ type Run struct {
 
 func newRun(folder string, meta Meta, file *os.File, state loaded, acked int64, closed bool) *Run {
 	r := &Run{
-		meta:        meta,
-		folder:      folder,
-		notify:      func() {},
+		meta:   meta,
+		folder: folder,
+		notify: func() {
+			// A standalone run has no owning outbox to notify yet.
+		},
 		file:        file,
 		unacked:     state.unacked,
 		acked:       acked,

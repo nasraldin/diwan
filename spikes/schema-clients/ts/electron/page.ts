@@ -6,10 +6,10 @@ interface StreamBridge {
 }
 const bridge = (window as unknown as { stream: StreamBridge }).stream;
 const sequences: number[] = [];
-const status = document.getElementById("status");
+const counter = document.getElementById("status");
 bridge.onEvent((sequence) => {
   sequences.push(sequence);
-  if (status && sequences.length % 100 === 0) status.textContent = String(sequences.length);
+  if (counter && sequences.length % 100 === 0) counter.textContent = String(sequences.length);
 });
 bridge.onDone(() => {
   bridge.report({
@@ -18,8 +18,8 @@ bridge.onDone(() => {
     stats: { connections: 0, caughtUps: 0, heartbeats: 0, silences: 0, maxGapMs: 0 },
     // Proof the page is sandboxed: no Node.js in its world.
     userAgent: `${navigator.userAgent}; sandboxed page: ${String(
-      typeof (globalThis as { require?: unknown }).require === "undefined" &&
-        typeof (globalThis as { process?: unknown }).process === "undefined",
+      (globalThis as { require?: unknown }).require === undefined &&
+        (globalThis as { process?: unknown }).process === undefined,
     )}`,
   });
 });

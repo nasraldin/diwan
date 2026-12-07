@@ -59,11 +59,11 @@ func Open(path string) (*Folder, error) {
 	if err := os.MkdirAll(root, 0o750); err != nil {
 		return nil, fmt.Errorf("can't write to %s; choose another folder: %w", root, err)
 	}
-	real, err := filepath.EvalSymlinks(root)
+	resolvedPath, err := filepath.EvalSymlinks(root)
 	if err != nil {
 		return nil, err
 	}
-	f := &Folder{Root: real}
+	f := &Folder{Root: resolvedPath}
 	if err := os.MkdirAll(f.Internal(), 0o700); err != nil {
 		return nil, fmt.Errorf("can't write to %s; choose another folder: %w", root, err)
 	}

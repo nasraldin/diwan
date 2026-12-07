@@ -23,77 +23,111 @@ export interface FollowOptions {
   signal?: AbortSignal;
 }
 
-const sleep = (ms: number, signal?: AbortSignal) =>
-  new Promise<void>((resolve) => {
-    const timer = setTimeout(resolve, ms);
-    signal?.addEventListener("abort", () => {
-      clearTimeout(timer);
-      resolve();
-    });
-  });
+type EventClient = ReturnType<typeof createClient<typeof EventService>>;
+
+class SequenceError extends Error {}
+
+interface Session {
+  after: bigint;
+  lastEvent: number;
+  stats: Stats;
+}
+
+function receiveEvent(session: Session, event: Event, onEvent: FollowOptions["onEvent"]): boolean {
+  if (event.sequence !== session.after + 1n) {
+    throw new SequenceError(
+      `received sequence ${String(event.sequence)} after ${String(session.after)}`,
+    );
+  }
+  session.after = event.sequence;
+  const now = Date.now();
+  if (session.lastEvent > 0) {
+    session.stats.maxGapMs = Math.max(session.stats.maxGapMs, now - session.lastEvent);
+  }
+  session.lastEvent = now;
+  return onEvent(event);
+}
+
+async function streamAttempt(
+  client: EventClient,
+  session: Session,
+  options: FollowOptions,
+): Promise<boolean> {
+  session.stats.connections++;
+  const attempt = new AbortController();
+  const stop = () => attempt.abort();
+  options.signal?.addEventListener("abort", stop, { once: true });
+  const onSilence = () => {
+    session.stats.silences++;
+    attempt.abort();
+  };
+  let watchdog = setTimeout(onSilence, options.watchdogMs);
+  try {
+    for await (const { item } of client.streamEvents(
+      { afterSequence: session.after },
+      { signal: attempt.signal },
+    )) {
+      clearTimeout(watchdog);
+      watchdog = setTimeout(onSilence, options.watchdogMs);
+      switch (item.case) {
+        case "event":
+          if (!receiveEvent(session, item.value, options.onEvent)) return true;
+          break;
+        case "caughtUp":
+          session.stats.caughtUps++;
+          break;
+        case "heartbeat":
+          session.stats.heartbeats++;
+          break;
+      }
+    }
+  } catch (error) {
+    if (error instanceof SequenceError || ConnectError.from(error).code === Code.OutOfRange) {
+      throw error;
+    }
+  } finally {
+    clearTimeout(watchdog);
+    options.signal?.removeEventListener("abort", stop);
+  }
+  return false;
+}
 
 /** Follows the stream until onEvent returns false; resolves with what happened on the way. */
-export async function follow(transport: Transport, options: FollowOptions): Promise<Stats> {
+export function follow(transport: Transport, options: FollowOptions): Promise<Stats> {
   const client = createClient(EventService, transport);
   const stats: Stats = { connections: 0, caughtUps: 0, heartbeats: 0, silences: 0, maxGapMs: 0 };
-  let lastEvent = 0;
-  let after = options.after;
-  let wait = options.backoffMs;
-  for (;;) {
-    if (options.signal?.aborted) throw new Error("aborted");
-    stats.connections++;
-    const attempt = new AbortController();
-    const stop = () => attempt.abort();
-    options.signal?.addEventListener("abort", stop);
-    let silent = false;
-    let watchdog = setTimeout(() => {
-      silent = true;
-      attempt.abort();
-    }, options.watchdogMs);
-    const resetWatchdog = () => {
-      clearTimeout(watchdog);
-      watchdog = setTimeout(() => {
-        silent = true;
-        attempt.abort();
-      }, options.watchdogMs);
+  const session = { after: options.after, lastEvent: 0, stats };
+  if (options.signal?.aborted) return Promise.reject(new Error("aborted"));
+  return new Promise((resolve, reject) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let wait = options.backoffMs;
+    const stop = () => {
+      clearTimeout(timer);
+      reject(new Error("aborted"));
     };
-    const before = after;
-    try {
-      for await (const message of client.streamEvents(
-        { afterSequence: after },
-        { signal: attempt.signal },
-      )) {
-        resetWatchdog();
-        const item = message.item;
-        if (item.case === "event") {
-          const sequence = item.value.sequence;
-          if (sequence !== after + 1n) {
-            // The server broke its contract; reconnecting from `after` would hide it.
-            throw new Error(`received sequence ${String(sequence)} after ${String(after)}`);
+    const connect = () => {
+      const before = session.after;
+      void streamAttempt(client, session, options).then(
+        (done) => {
+          if (options.signal?.aborted) return;
+          if (done) {
+            options.signal?.removeEventListener("abort", stop);
+            resolve(stats);
+            return;
           }
-          after = sequence;
-          const now = Date.now();
-          if (lastEvent > 0) stats.maxGapMs = Math.max(stats.maxGapMs, now - lastEvent);
-          lastEvent = now;
-          if (!options.onEvent(item.value)) return stats;
-        } else if (item.case === "caughtUp") {
-          stats.caughtUps++;
-        } else if (item.case === "heartbeat") {
-          stats.heartbeats++;
-        }
-      }
-    } catch (error) {
-      if (error instanceof Error && error.message.startsWith("received sequence")) throw error;
-      if (ConnectError.from(error).code === Code.OutOfRange) throw error;
-    } finally {
-      clearTimeout(watchdog);
-      options.signal?.removeEventListener("abort", stop);
-      if (silent) stats.silences++;
-    }
-    if (after > before) wait = options.backoffMs; // the connection worked
-    await sleep(wait, options.signal);
-    wait = Math.min(wait * 2, 2000);
-  }
+          if (session.after > before) wait = options.backoffMs;
+          timer = setTimeout(connect, wait);
+          wait = Math.min(wait * 2, 2000);
+        },
+        (error: unknown) => {
+          options.signal?.removeEventListener("abort", stop);
+          reject(error);
+        },
+      );
+    };
+    options.signal?.addEventListener("abort", stop, { once: true });
+    connect();
+  });
 }
 
 /** What every client sends to the harness's /results endpoint. */

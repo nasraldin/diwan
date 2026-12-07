@@ -27,7 +27,7 @@ flowchart TB
   runner --> kc
 ```
 
-The desktop package ships `appnode` and does not contain PostgreSQL, Temporal or Node.js (DIW-975). The node downloads and starts PostgreSQL on the machine, and keeps running after the app quits. Its API secret is in the keychain. The desktop encrypts the owner's session with `safeStorage`.
+The desktop package ships `appnode` and does not contain PostgreSQL, Temporal or Node.js (DIW-975). The node downloads PostgreSQL from `repo.maven.apache.org`, verifies the pinned SHA-256 and starts PostgreSQL on the machine. The node keeps running after the app quits. Its API secret is in the keychain. The desktop encrypts the owner's session with `safeStorage`.
 
 ## Windows desktop service setup
 

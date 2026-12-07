@@ -177,13 +177,13 @@ func composeHandler(ctx context.Context, pool *pgxpool.Pool, cfg externalConfig,
 		RPID: cfg.rpID, RPName: "Diwan", Origins: cfg.rpOrigins,
 	}, "Diwan")
 	if err != nil {
-		return nil, func() {}, err
+		return nil, nil, err
 	}
 	svc := &auth.Service{DB: pool, Sessions: sessions, Events: api.AuthEvents{Log: eventLog}, SecondFactors: factors}
 	runnerStore := &channel.Store{DB: pool}
 	hub := channel.NewHub(channel.HubOptions{Store: runnerStore, EventLog: eventLog, Now: time.Now})
 	if err := hub.Start(ctx); err != nil {
-		return nil, func() {}, err
+		return nil, nil, err
 	}
 	handler := api.New(api.Options{
 		Services: api.Services{
