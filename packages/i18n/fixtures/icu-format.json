@@ -12116,6 +12116,282 @@
       "expected": "There are no active runs right now."
     },
     {
+      "id": "en shell.pauseAll",
+      "locale": "en-GB",
+      "message": "Pause all",
+      "args": {},
+      "expected": "Pause all"
+    },
+    {
+      "id": "en shell.resumeAll",
+      "locale": "en-GB",
+      "message": "Resume all",
+      "args": {},
+      "expected": "Resume all"
+    },
+    {
+      "id": "en shell.pauseModal.title",
+      "locale": "en-GB",
+      "message": "Pause all runs?",
+      "args": {},
+      "expected": "Pause all runs?"
+    },
+    {
+      "id": "en shell.pauseModal.subtitle",
+      "locale": "en-GB",
+      "message": "Agents stop where they are and wait until you resume them.",
+      "args": {},
+      "expected": "Agents stop where they are and wait until you resume them."
+    },
+    {
+      "id": "en shell.pauseModal.body count=0",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is running.} one {# run pauses within 10 seconds.} other {# runs pause within 10 seconds.}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "Nothing is running."
+    },
+    {
+      "id": "en shell.pauseModal.body count=1",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is running.} one {# run pauses within 10 seconds.} other {# runs pause within 10 seconds.}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "1 run pauses within 10 seconds."
+    },
+    {
+      "id": "en shell.pauseModal.body count=2",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is running.} one {# run pauses within 10 seconds.} other {# runs pause within 10 seconds.}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "2 runs pause within 10 seconds."
+    },
+    {
+      "id": "en shell.pauseModal.body count=3",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is running.} one {# run pauses within 10 seconds.} other {# runs pause within 10 seconds.}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 runs pause within 10 seconds."
+    },
+    {
+      "id": "en shell.pauseModal.body count=10",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is running.} one {# run pauses within 10 seconds.} other {# runs pause within 10 seconds.}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 runs pause within 10 seconds."
+    },
+    {
+      "id": "en shell.pauseModal.body count=11",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is running.} one {# run pauses within 10 seconds.} other {# runs pause within 10 seconds.}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 runs pause within 10 seconds."
+    },
+    {
+      "id": "en shell.pauseModal.body count=99",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is running.} one {# run pauses within 10 seconds.} other {# runs pause within 10 seconds.}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 runs pause within 10 seconds."
+    },
+    {
+      "id": "en shell.pauseModal.body count=100",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is running.} one {# run pauses within 10 seconds.} other {# runs pause within 10 seconds.}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 runs pause within 10 seconds."
+    },
+    {
+      "id": "en shell.pauseModal.body count=101",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is running.} one {# run pauses within 10 seconds.} other {# runs pause within 10 seconds.}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 runs pause within 10 seconds."
+    },
+    {
+      "id": "en shell.pauseModal.body count=102",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is running.} one {# run pauses within 10 seconds.} other {# runs pause within 10 seconds.}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 runs pause within 10 seconds."
+    },
+    {
+      "id": "en shell.pauseModal.body count=103",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is running.} one {# run pauses within 10 seconds.} other {# runs pause within 10 seconds.}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 runs pause within 10 seconds."
+    },
+    {
+      "id": "en shell.pauseModal.body count=111",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is running.} one {# run pauses within 10 seconds.} other {# runs pause within 10 seconds.}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 runs pause within 10 seconds."
+    },
+    {
+      "id": "en shell.pauseModal.body count=1234",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is running.} one {# run pauses within 10 seconds.} other {# runs pause within 10 seconds.}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 runs pause within 10 seconds."
+    },
+    {
+      "id": "en shell.resumeModal.title",
+      "locale": "en-GB",
+      "message": "Resume all runs?",
+      "args": {},
+      "expected": "Resume all runs?"
+    },
+    {
+      "id": "en shell.resumeModal.subtitle",
+      "locale": "en-GB",
+      "message": "Paused agents carry on from where they stopped.",
+      "args": {},
+      "expected": "Paused agents carry on from where they stopped."
+    },
+    {
+      "id": "en shell.resumeModal.body count=0",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is paused.} one {# run resumes.} other {# runs resume.}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "Nothing is paused."
+    },
+    {
+      "id": "en shell.resumeModal.body count=1",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is paused.} one {# run resumes.} other {# runs resume.}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "1 run resumes."
+    },
+    {
+      "id": "en shell.resumeModal.body count=2",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is paused.} one {# run resumes.} other {# runs resume.}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "2 runs resume."
+    },
+    {
+      "id": "en shell.resumeModal.body count=3",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is paused.} one {# run resumes.} other {# runs resume.}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 runs resume."
+    },
+    {
+      "id": "en shell.resumeModal.body count=10",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is paused.} one {# run resumes.} other {# runs resume.}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 runs resume."
+    },
+    {
+      "id": "en shell.resumeModal.body count=11",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is paused.} one {# run resumes.} other {# runs resume.}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 runs resume."
+    },
+    {
+      "id": "en shell.resumeModal.body count=99",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is paused.} one {# run resumes.} other {# runs resume.}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 runs resume."
+    },
+    {
+      "id": "en shell.resumeModal.body count=100",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is paused.} one {# run resumes.} other {# runs resume.}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 runs resume."
+    },
+    {
+      "id": "en shell.resumeModal.body count=101",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is paused.} one {# run resumes.} other {# runs resume.}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 runs resume."
+    },
+    {
+      "id": "en shell.resumeModal.body count=102",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is paused.} one {# run resumes.} other {# runs resume.}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 runs resume."
+    },
+    {
+      "id": "en shell.resumeModal.body count=103",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is paused.} one {# run resumes.} other {# runs resume.}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 runs resume."
+    },
+    {
+      "id": "en shell.resumeModal.body count=111",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is paused.} one {# run resumes.} other {# runs resume.}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 runs resume."
+    },
+    {
+      "id": "en shell.resumeModal.body count=1234",
+      "locale": "en-GB",
+      "message": "{count, plural, =0 {Nothing is paused.} one {# run resumes.} other {# runs resume.}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 runs resume."
+    },
+    {
       "id": "en shortcuts.askAssistant",
       "locale": "en-GB",
       "message": "Ask assistant",
@@ -12163,6 +12439,34 @@
       "message": "New tab",
       "args": {},
       "expected": "New tab"
+    },
+    {
+      "id": "en sideWorkspace.expand",
+      "locale": "en-GB",
+      "message": "Expand",
+      "args": {},
+      "expected": "Expand"
+    },
+    {
+      "id": "en sideWorkspace.collapse",
+      "locale": "en-GB",
+      "message": "Collapse",
+      "args": {},
+      "expected": "Collapse"
+    },
+    {
+      "id": "en sideWorkspace.dockSide",
+      "locale": "en-GB",
+      "message": "Dock to the side",
+      "args": {},
+      "expected": "Dock to the side"
+    },
+    {
+      "id": "en sideWorkspace.dockBottom",
+      "locale": "en-GB",
+      "message": "Dock to the bottom",
+      "args": {},
+      "expected": "Dock to the bottom"
     },
     {
       "id": "en sideWorkspace.noActiveRunTerminal.body",
@@ -24588,6 +24892,282 @@
       "expected": "لا توجد تشغيلات نشطة في الوقت الحالي."
     },
     {
+      "id": "ar shell.pauseAll",
+      "locale": "ar-u-nu-latn",
+      "message": "إيقاف الكل مؤقتًا",
+      "args": {},
+      "expected": "إيقاف الكل مؤقتًا"
+    },
+    {
+      "id": "ar shell.resumeAll",
+      "locale": "ar-u-nu-latn",
+      "message": "استئناف الكل",
+      "args": {},
+      "expected": "استئناف الكل"
+    },
+    {
+      "id": "ar shell.pauseModal.title",
+      "locale": "ar-u-nu-latn",
+      "message": "إيقاف كل عمليات التشغيل مؤقتًا؟",
+      "args": {},
+      "expected": "إيقاف كل عمليات التشغيل مؤقتًا؟"
+    },
+    {
+      "id": "ar shell.pauseModal.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "يتوقف الوكلاء حيث هم وينتظرون حتى تستأنف عمليات التشغيل.",
+      "args": {},
+      "expected": "يتوقف الوكلاء حيث هم وينتظرون حتى تستأنف عمليات التشغيل."
+    },
+    {
+      "id": "ar shell.pauseModal.body count=0",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد ما يعمل الآن.} one {يتوقف تشغيل واحد خلال 10 ثوانٍ.} two {يتوقف تشغيلان خلال 10 ثوانٍ.} few {تتوقف # تشغيلات خلال 10 ثوانٍ.} many {يتوقف # تشغيلًا خلال 10 ثوانٍ.} other {يتوقف # تشغيل خلال 10 ثوانٍ.}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "لا يوجد ما يعمل الآن."
+    },
+    {
+      "id": "ar shell.pauseModal.body count=1",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد ما يعمل الآن.} one {يتوقف تشغيل واحد خلال 10 ثوانٍ.} two {يتوقف تشغيلان خلال 10 ثوانٍ.} few {تتوقف # تشغيلات خلال 10 ثوانٍ.} many {يتوقف # تشغيلًا خلال 10 ثوانٍ.} other {يتوقف # تشغيل خلال 10 ثوانٍ.}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "يتوقف تشغيل واحد خلال 10 ثوانٍ."
+    },
+    {
+      "id": "ar shell.pauseModal.body count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد ما يعمل الآن.} one {يتوقف تشغيل واحد خلال 10 ثوانٍ.} two {يتوقف تشغيلان خلال 10 ثوانٍ.} few {تتوقف # تشغيلات خلال 10 ثوانٍ.} many {يتوقف # تشغيلًا خلال 10 ثوانٍ.} other {يتوقف # تشغيل خلال 10 ثوانٍ.}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "يتوقف تشغيلان خلال 10 ثوانٍ."
+    },
+    {
+      "id": "ar shell.pauseModal.body count=3",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد ما يعمل الآن.} one {يتوقف تشغيل واحد خلال 10 ثوانٍ.} two {يتوقف تشغيلان خلال 10 ثوانٍ.} few {تتوقف # تشغيلات خلال 10 ثوانٍ.} many {يتوقف # تشغيلًا خلال 10 ثوانٍ.} other {يتوقف # تشغيل خلال 10 ثوانٍ.}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "تتوقف 3 تشغيلات خلال 10 ثوانٍ."
+    },
+    {
+      "id": "ar shell.pauseModal.body count=10",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد ما يعمل الآن.} one {يتوقف تشغيل واحد خلال 10 ثوانٍ.} two {يتوقف تشغيلان خلال 10 ثوانٍ.} few {تتوقف # تشغيلات خلال 10 ثوانٍ.} many {يتوقف # تشغيلًا خلال 10 ثوانٍ.} other {يتوقف # تشغيل خلال 10 ثوانٍ.}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "تتوقف 10 تشغيلات خلال 10 ثوانٍ."
+    },
+    {
+      "id": "ar shell.pauseModal.body count=11",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد ما يعمل الآن.} one {يتوقف تشغيل واحد خلال 10 ثوانٍ.} two {يتوقف تشغيلان خلال 10 ثوانٍ.} few {تتوقف # تشغيلات خلال 10 ثوانٍ.} many {يتوقف # تشغيلًا خلال 10 ثوانٍ.} other {يتوقف # تشغيل خلال 10 ثوانٍ.}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "يتوقف 11 تشغيلًا خلال 10 ثوانٍ."
+    },
+    {
+      "id": "ar shell.pauseModal.body count=99",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد ما يعمل الآن.} one {يتوقف تشغيل واحد خلال 10 ثوانٍ.} two {يتوقف تشغيلان خلال 10 ثوانٍ.} few {تتوقف # تشغيلات خلال 10 ثوانٍ.} many {يتوقف # تشغيلًا خلال 10 ثوانٍ.} other {يتوقف # تشغيل خلال 10 ثوانٍ.}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "يتوقف 99 تشغيلًا خلال 10 ثوانٍ."
+    },
+    {
+      "id": "ar shell.pauseModal.body count=100",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد ما يعمل الآن.} one {يتوقف تشغيل واحد خلال 10 ثوانٍ.} two {يتوقف تشغيلان خلال 10 ثوانٍ.} few {تتوقف # تشغيلات خلال 10 ثوانٍ.} many {يتوقف # تشغيلًا خلال 10 ثوانٍ.} other {يتوقف # تشغيل خلال 10 ثوانٍ.}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "يتوقف 100 تشغيل خلال 10 ثوانٍ."
+    },
+    {
+      "id": "ar shell.pauseModal.body count=101",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد ما يعمل الآن.} one {يتوقف تشغيل واحد خلال 10 ثوانٍ.} two {يتوقف تشغيلان خلال 10 ثوانٍ.} few {تتوقف # تشغيلات خلال 10 ثوانٍ.} many {يتوقف # تشغيلًا خلال 10 ثوانٍ.} other {يتوقف # تشغيل خلال 10 ثوانٍ.}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "يتوقف 101 تشغيل خلال 10 ثوانٍ."
+    },
+    {
+      "id": "ar shell.pauseModal.body count=102",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد ما يعمل الآن.} one {يتوقف تشغيل واحد خلال 10 ثوانٍ.} two {يتوقف تشغيلان خلال 10 ثوانٍ.} few {تتوقف # تشغيلات خلال 10 ثوانٍ.} many {يتوقف # تشغيلًا خلال 10 ثوانٍ.} other {يتوقف # تشغيل خلال 10 ثوانٍ.}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "يتوقف 102 تشغيل خلال 10 ثوانٍ."
+    },
+    {
+      "id": "ar shell.pauseModal.body count=103",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد ما يعمل الآن.} one {يتوقف تشغيل واحد خلال 10 ثوانٍ.} two {يتوقف تشغيلان خلال 10 ثوانٍ.} few {تتوقف # تشغيلات خلال 10 ثوانٍ.} many {يتوقف # تشغيلًا خلال 10 ثوانٍ.} other {يتوقف # تشغيل خلال 10 ثوانٍ.}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "تتوقف 103 تشغيلات خلال 10 ثوانٍ."
+    },
+    {
+      "id": "ar shell.pauseModal.body count=111",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد ما يعمل الآن.} one {يتوقف تشغيل واحد خلال 10 ثوانٍ.} two {يتوقف تشغيلان خلال 10 ثوانٍ.} few {تتوقف # تشغيلات خلال 10 ثوانٍ.} many {يتوقف # تشغيلًا خلال 10 ثوانٍ.} other {يتوقف # تشغيل خلال 10 ثوانٍ.}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "يتوقف 111 تشغيلًا خلال 10 ثوانٍ."
+    },
+    {
+      "id": "ar shell.pauseModal.body count=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد ما يعمل الآن.} one {يتوقف تشغيل واحد خلال 10 ثوانٍ.} two {يتوقف تشغيلان خلال 10 ثوانٍ.} few {تتوقف # تشغيلات خلال 10 ثوانٍ.} many {يتوقف # تشغيلًا خلال 10 ثوانٍ.} other {يتوقف # تشغيل خلال 10 ثوانٍ.}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "يتوقف 1,234 تشغيلًا خلال 10 ثوانٍ."
+    },
+    {
+      "id": "ar shell.resumeModal.title",
+      "locale": "ar-u-nu-latn",
+      "message": "استئناف كل عمليات التشغيل؟",
+      "args": {},
+      "expected": "استئناف كل عمليات التشغيل؟"
+    },
+    {
+      "id": "ar shell.resumeModal.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "يتابع الوكلاء المتوقفون من حيث توقفوا.",
+      "args": {},
+      "expected": "يتابع الوكلاء المتوقفون من حيث توقفوا."
+    },
+    {
+      "id": "ar shell.resumeModal.body count=0",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد تشغيل متوقف.} one {يُستأنف تشغيل واحد.} two {يُستأنف تشغيلان.} few {تُستأنف # تشغيلات.} many {يُستأنف # تشغيلًا.} other {يُستأنف # تشغيل.}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "لا يوجد تشغيل متوقف."
+    },
+    {
+      "id": "ar shell.resumeModal.body count=1",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد تشغيل متوقف.} one {يُستأنف تشغيل واحد.} two {يُستأنف تشغيلان.} few {تُستأنف # تشغيلات.} many {يُستأنف # تشغيلًا.} other {يُستأنف # تشغيل.}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "يُستأنف تشغيل واحد."
+    },
+    {
+      "id": "ar shell.resumeModal.body count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد تشغيل متوقف.} one {يُستأنف تشغيل واحد.} two {يُستأنف تشغيلان.} few {تُستأنف # تشغيلات.} many {يُستأنف # تشغيلًا.} other {يُستأنف # تشغيل.}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "يُستأنف تشغيلان."
+    },
+    {
+      "id": "ar shell.resumeModal.body count=3",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد تشغيل متوقف.} one {يُستأنف تشغيل واحد.} two {يُستأنف تشغيلان.} few {تُستأنف # تشغيلات.} many {يُستأنف # تشغيلًا.} other {يُستأنف # تشغيل.}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "تُستأنف 3 تشغيلات."
+    },
+    {
+      "id": "ar shell.resumeModal.body count=10",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد تشغيل متوقف.} one {يُستأنف تشغيل واحد.} two {يُستأنف تشغيلان.} few {تُستأنف # تشغيلات.} many {يُستأنف # تشغيلًا.} other {يُستأنف # تشغيل.}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "تُستأنف 10 تشغيلات."
+    },
+    {
+      "id": "ar shell.resumeModal.body count=11",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد تشغيل متوقف.} one {يُستأنف تشغيل واحد.} two {يُستأنف تشغيلان.} few {تُستأنف # تشغيلات.} many {يُستأنف # تشغيلًا.} other {يُستأنف # تشغيل.}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "يُستأنف 11 تشغيلًا."
+    },
+    {
+      "id": "ar shell.resumeModal.body count=99",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد تشغيل متوقف.} one {يُستأنف تشغيل واحد.} two {يُستأنف تشغيلان.} few {تُستأنف # تشغيلات.} many {يُستأنف # تشغيلًا.} other {يُستأنف # تشغيل.}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "يُستأنف 99 تشغيلًا."
+    },
+    {
+      "id": "ar shell.resumeModal.body count=100",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد تشغيل متوقف.} one {يُستأنف تشغيل واحد.} two {يُستأنف تشغيلان.} few {تُستأنف # تشغيلات.} many {يُستأنف # تشغيلًا.} other {يُستأنف # تشغيل.}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "يُستأنف 100 تشغيل."
+    },
+    {
+      "id": "ar shell.resumeModal.body count=101",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد تشغيل متوقف.} one {يُستأنف تشغيل واحد.} two {يُستأنف تشغيلان.} few {تُستأنف # تشغيلات.} many {يُستأنف # تشغيلًا.} other {يُستأنف # تشغيل.}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "يُستأنف 101 تشغيل."
+    },
+    {
+      "id": "ar shell.resumeModal.body count=102",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد تشغيل متوقف.} one {يُستأنف تشغيل واحد.} two {يُستأنف تشغيلان.} few {تُستأنف # تشغيلات.} many {يُستأنف # تشغيلًا.} other {يُستأنف # تشغيل.}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "يُستأنف 102 تشغيل."
+    },
+    {
+      "id": "ar shell.resumeModal.body count=103",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد تشغيل متوقف.} one {يُستأنف تشغيل واحد.} two {يُستأنف تشغيلان.} few {تُستأنف # تشغيلات.} many {يُستأنف # تشغيلًا.} other {يُستأنف # تشغيل.}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "تُستأنف 103 تشغيلات."
+    },
+    {
+      "id": "ar shell.resumeModal.body count=111",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد تشغيل متوقف.} one {يُستأنف تشغيل واحد.} two {يُستأنف تشغيلان.} few {تُستأنف # تشغيلات.} many {يُستأنف # تشغيلًا.} other {يُستأنف # تشغيل.}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "يُستأنف 111 تشغيلًا."
+    },
+    {
+      "id": "ar shell.resumeModal.body count=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا يوجد تشغيل متوقف.} one {يُستأنف تشغيل واحد.} two {يُستأنف تشغيلان.} few {تُستأنف # تشغيلات.} many {يُستأنف # تشغيلًا.} other {يُستأنف # تشغيل.}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "يُستأنف 1,234 تشغيلًا."
+    },
+    {
       "id": "ar shortcuts.askAssistant",
       "locale": "ar-u-nu-latn",
       "message": "اسأل المساعد",
@@ -24635,6 +25215,34 @@
       "message": "تبويب جديد",
       "args": {},
       "expected": "تبويب جديد"
+    },
+    {
+      "id": "ar sideWorkspace.expand",
+      "locale": "ar-u-nu-latn",
+      "message": "توسيع",
+      "args": {},
+      "expected": "توسيع"
+    },
+    {
+      "id": "ar sideWorkspace.collapse",
+      "locale": "ar-u-nu-latn",
+      "message": "طي",
+      "args": {},
+      "expected": "طي"
+    },
+    {
+      "id": "ar sideWorkspace.dockSide",
+      "locale": "ar-u-nu-latn",
+      "message": "تثبيت على الجانب",
+      "args": {},
+      "expected": "تثبيت على الجانب"
+    },
+    {
+      "id": "ar sideWorkspace.dockBottom",
+      "locale": "ar-u-nu-latn",
+      "message": "تثبيت في الأسفل",
+      "args": {},
+      "expected": "تثبيت في الأسفل"
     },
     {
       "id": "ar sideWorkspace.noActiveRunTerminal.body",

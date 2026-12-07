@@ -1862,6 +1862,16 @@
       "count": 2
     }
   },
+  "shell.pauseModal.body": {
+    "args": {
+      "count": 3
+    }
+  },
+  "shell.resumeModal.body": {
+    "args": {
+      "count": 2
+    }
+  },
   "sideWorkspace.workspacesCount": {
     "args": {
       "count": 2
