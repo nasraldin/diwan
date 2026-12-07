@@ -13,14 +13,14 @@ Desktop window: centred card 560–600 px on `bg/canvas`, lockup top-start, the 
 - Language segmented control: **English | العربية** → applies immediately (layout mirrors live).
 - Primary: **Get started**.
 
-## A2 · Where should Diwan run? · أين يعمل ديوان؟
+## A2 · Where should the app run? · أين يعمل التطبيق؟
 Two selectable cards (radio):
 - 💻 **On this Mac** — "Start now. Everything stays on this computer. You can move to a server later." *(Recommended badge)*
 - 🖥️ **On my server** — "Keep agents working when this Mac is closed." → URL Input (`https://diwan.<tailnet>.ts.net`) + **Check connection** (states: checking, reachable ✓, unreachable ✕ with help link, owner exists → "Sign in instead").
 - Primary: **Continue**.
 
 ## B1 · Create your owner account · إنشاء حساب المالك
-Fields: Full name · What should Diwan call you? · Email · Password (strength meter) · Confirm.
+Fields: Full name · What should the app call you? · Email · Password (strength meter) · Confirm.
 Then **Set up Touch ID / passkey** (recommended) → system sheet.
 Then **Recovery codes** sheet: 10 codes, *Download* / *Copy* / checkbox "I saved my codes" (required).
 Optional link: "Add authenticator app (2FA)".
@@ -108,6 +108,7 @@ Desktop: `apps/desktop/src/renderer/first-run/` (one flow state in `flow.ts`, re
 - **B1c.** The server's 10 codes (`XXXXX-XXXXX`), *Download .txt* through the macOS save panel, *Copy* to the clipboard; Continue only after the box is ticked. Shown once: a restart before they are confirmed shows new codes ([17 Resuming](../17-first-run-and-project-lifecycle.md)).
 - **Re-authentication.** Adding a passkey (B1b) or new codes (B1c) needs a recent sign-in; when the server answers `reauth_required`, the step asks for the password ("Confirm it’s you") and retries.
 - **B2–B3b.** `updateOwner` saves timezone, hours and how much to hear (the answer picked); `createWorkspace` creates the workspace with its colour, icon and preset, then the window opens Home (S14 comes with DIW-112). A suggested workspace name follows a language switch, B3b included. In Step by step, B3 holds the three presets, *Fine-tune actions* (opens B3b) and *Create workspace*; the B3b page shows the preset tiles, *Building* and *Shipping* with *Reset to Balanced*, and *Protected · Locked in every preset*, then *Create “name”*. In Conversation, B3b's panel shows the same actions as one list, *What agents do alone*.
+- **Names.** As in Figma, the first run calls the product "the app" (window title, A2, B1's preferred name, B2's lead) and A1's hero gives the assistant's name (`assistant.name`: "Hi, I’m Robot."). The panel overline is "Opened by the assistant" and B2 asks how much to hear from the assistant; in Arabic both use the glossary's «المساعد» where Figma says «التطبيق».
 - **Window subtitle.** About two minutes left (steps 1–2), about a minute (step 3), almost done (step 4).
 - **Session ended mid-flow.** Sign in covers the flow as a modal dialog (`role="dialog"`, labelled "Sign in again to carry on setting up Diwan"); the flow is `inert` and its shortcuts stand down; focus goes into the dialog and back after; the flow keeps its step (docs/17 §4). No Figma frame (owner question).
 - **Resume without a record on this Mac** goes on at B2 with "your recovery codes were set up on another device"; codes are replaced only when this Mac showed them and they were never confirmed, or this window's own create went unanswered.

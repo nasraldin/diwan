@@ -1276,7 +1276,11 @@
   "firstRun.welcome.hero": {
     "where": [
       "S12 · First run"
-    ]
+    ],
+    "args": {
+      "assistant": "Robot"
+    },
+    "note": "{assistant} is the assistant's name (assistant.name)."
   },
   "firstRun.welcome.lead": {
     "where": [

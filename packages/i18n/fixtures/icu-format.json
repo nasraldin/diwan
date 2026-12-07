@@ -8492,11 +8492,9 @@
     {
       "id": "en firstRun.chrome.title",
       "locale": "en-GB",
-      "message": "Set up {brand}",
-      "args": {
-        "brand": "Diwan"
-      },
-      "expected": "Set up Diwan"
+      "message": "Set up the app",
+      "args": {},
+      "expected": "Set up the app"
     },
     {
       "id": "en firstRun.chrome.timeLeft",
@@ -8545,11 +8543,11 @@
     {
       "id": "en firstRun.welcome.hero",
       "locale": "en-GB",
-      "message": "Hi, I’m {brand}.",
+      "message": "Hi, I’m {assistant}.",
       "args": {
-        "brand": "Diwan"
+        "assistant": "Robot"
       },
-      "expected": "Hi, I’m Diwan."
+      "expected": "Hi, I’m Robot."
     },
     {
       "id": "en firstRun.welcome.lead",
@@ -8761,20 +8759,16 @@
     {
       "id": "en firstRun.where.title",
       "locale": "en-GB",
-      "message": "Where should {brand} run?",
-      "args": {
-        "brand": "Diwan"
-      },
-      "expected": "Where should Diwan run?"
+      "message": "Where should the app run?",
+      "args": {},
+      "expected": "Where should the app run?"
     },
     {
       "id": "en firstRun.where.lead",
       "locale": "en-GB",
-      "message": "This is where {brand} keeps your boards, agents and approvals. Start on this Mac and move to a server any time without losing anything.",
-      "args": {
-        "brand": "Diwan"
-      },
-      "expected": "This is where Diwan keeps your boards, agents and approvals. Start on this Mac and move to a server any time without losing anything."
+      "message": "This is where the app keeps your boards, agents and approvals. Start on this Mac and move to a server any time without losing anything.",
+      "args": {},
+      "expected": "This is where the app keeps your boards, agents and approvals. Start on this Mac and move to a server any time without losing anything."
     },
     {
       "id": "en firstRun.where.thisMac",
@@ -8963,11 +8957,9 @@
     {
       "id": "en firstRun.owner.preferredName",
       "locale": "en-GB",
-      "message": "What should {brand} call you?",
-      "args": {
-        "brand": "Diwan"
-      },
-      "expected": "What should Diwan call you?"
+      "message": "What should the app call you?",
+      "args": {},
+      "expected": "What should the app call you?"
     },
     {
       "id": "en firstRun.owner.email",
@@ -9482,11 +9474,9 @@
     {
       "id": "en firstRun.about.lead",
       "locale": "en-GB",
-      "message": "{brand} uses this to greet you, respect your quiet hours and decide what’s worth a notification.",
-      "args": {
-        "brand": "Diwan"
-      },
-      "expected": "Diwan uses this to greet you, respect your quiet hours and decide what’s worth a notification."
+      "message": "The app uses this to greet you, respect your quiet hours and decide what’s worth a notification.",
+      "args": {},
+      "expected": "The app uses this to greet you, respect your quiet hours and decide what’s worth a notification."
     },
     {
       "id": "en firstRun.about.panelDescription",
@@ -9605,11 +9595,9 @@
     {
       "id": "en firstRun.about.hear",
       "locale": "en-GB",
-      "message": "How much do you want to hear from {brand}?",
-      "args": {
-        "brand": "Diwan"
-      },
-      "expected": "How much do you want to hear from Diwan?"
+      "message": "How much do you want to hear from the assistant?",
+      "args": {},
+      "expected": "How much do you want to hear from the assistant?"
     },
     {
       "id": "en firstRun.about.hear.needs_me_only",
@@ -10144,11 +10132,9 @@
     {
       "id": "en firstRun.chat.panelOverline",
       "locale": "en-GB",
-      "message": "Opened by {brand}",
-      "args": {
-        "brand": "Diwan"
-      },
-      "expected": "Opened by Diwan"
+      "message": "Opened by the assistant",
+      "args": {},
+      "expected": "Opened by the assistant"
     },
     {
       "id": "en firstRun.chat.unknown",
@@ -20825,11 +20811,9 @@
     {
       "id": "ar firstRun.chrome.title",
       "locale": "ar-u-nu-latn",
-      "message": "إعداد {brand}",
-      "args": {
-        "brand": "ديوان"
-      },
-      "expected": "إعداد ديوان"
+      "message": "إعداد التطبيق",
+      "args": {},
+      "expected": "إعداد التطبيق"
     },
     {
       "id": "ar firstRun.chrome.timeLeft",
@@ -20878,11 +20862,11 @@
     {
       "id": "ar firstRun.welcome.hero",
       "locale": "ar-u-nu-latn",
-      "message": "مرحبًا، أنا {brand}.",
+      "message": "مرحبًا، أنا ⁨{assistant}⁩.",
       "args": {
-        "brand": "ديوان"
+        "assistant": "Robot"
       },
-      "expected": "مرحبًا، أنا ديوان."
+      "expected": "مرحبًا، أنا ⁨Robot⁩."
     },
     {
       "id": "ar firstRun.welcome.lead",
@@ -21094,20 +21078,16 @@
     {
       "id": "ar firstRun.where.title",
       "locale": "ar-u-nu-latn",
-      "message": "أين يعمل {brand}؟",
-      "args": {
-        "brand": "ديوان"
-      },
-      "expected": "أين يعمل ديوان؟"
+      "message": "أين يعمل التطبيق؟",
+      "args": {},
+      "expected": "أين يعمل التطبيق؟"
     },
     {
       "id": "ar firstRun.where.lead",
       "locale": "ar-u-nu-latn",
-      "message": "هنا يحتفظ {brand} بلوحاتك ووكلائك وموافقاتك. ابدأ على جهاز ⁦Mac⁩ هذا، ويمكنك الانتقال إلى خادم في أي وقت دون أن تفقد شيئًا.",
-      "args": {
-        "brand": "ديوان"
-      },
-      "expected": "هنا يحتفظ ديوان بلوحاتك ووكلائك وموافقاتك. ابدأ على جهاز ⁦Mac⁩ هذا، ويمكنك الانتقال إلى خادم في أي وقت دون أن تفقد شيئًا."
+      "message": "هنا يحتفظ التطبيق بلوحاتك ووكلائك وموافقاتك. ابدأ على جهاز ⁦Mac⁩ هذا، ويمكنك الانتقال إلى خادم في أي وقت دون أن تفقد شيئًا.",
+      "args": {},
+      "expected": "هنا يحتفظ التطبيق بلوحاتك ووكلائك وموافقاتك. ابدأ على جهاز ⁦Mac⁩ هذا، ويمكنك الانتقال إلى خادم في أي وقت دون أن تفقد شيئًا."
     },
     {
       "id": "ar firstRun.where.thisMac",
@@ -21296,11 +21276,9 @@
     {
       "id": "ar firstRun.owner.preferredName",
       "locale": "ar-u-nu-latn",
-      "message": "بماذا تحب أن يناديك {brand}؟",
-      "args": {
-        "brand": "ديوان"
-      },
-      "expected": "بماذا تحب أن يناديك ديوان؟"
+      "message": "بماذا تحب أن يناديك التطبيق؟",
+      "args": {},
+      "expected": "بماذا تحب أن يناديك التطبيق؟"
     },
     {
       "id": "ar firstRun.owner.email",
@@ -21815,11 +21793,9 @@
     {
       "id": "ar firstRun.about.lead",
       "locale": "ar-u-nu-latn",
-      "message": "يستخدم {brand} هذه المعلومات ليحيّيك، ويحترم ساعات هدوئك، ويقرّر ما يستحق إشعارًا.",
-      "args": {
-        "brand": "ديوان"
-      },
-      "expected": "يستخدم ديوان هذه المعلومات ليحيّيك، ويحترم ساعات هدوئك، ويقرّر ما يستحق إشعارًا."
+      "message": "يستخدم التطبيق هذه المعلومات ليحيّيك، ويحترم ساعات هدوئك، ويقرّر ما يستحق إشعارًا.",
+      "args": {},
+      "expected": "يستخدم التطبيق هذه المعلومات ليحيّيك، ويحترم ساعات هدوئك، ويقرّر ما يستحق إشعارًا."
     },
     {
       "id": "ar firstRun.about.panelDescription",
@@ -21938,11 +21914,9 @@
     {
       "id": "ar firstRun.about.hear",
       "locale": "ar-u-nu-latn",
-      "message": "ما مقدار الإشعارات التي تريدها من {brand}؟",
-      "args": {
-        "brand": "ديوان"
-      },
-      "expected": "ما مقدار الإشعارات التي تريدها من ديوان؟"
+      "message": "ما مقدار الإشعارات التي تريدها من المساعد؟",
+      "args": {},
+      "expected": "ما مقدار الإشعارات التي تريدها من المساعد؟"
     },
     {
       "id": "ar firstRun.about.hear.needs_me_only",
@@ -22477,11 +22451,9 @@
     {
       "id": "ar firstRun.chat.panelOverline",
       "locale": "ar-u-nu-latn",
-      "message": "من {brand}",
-      "args": {
-        "brand": "ديوان"
-      },
-      "expected": "من ديوان"
+      "message": "من المساعد",
+      "args": {},
+      "expected": "من المساعد"
     },
     {
       "id": "ar firstRun.chat.unknown",

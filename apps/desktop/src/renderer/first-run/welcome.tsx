@@ -52,7 +52,9 @@ export function Welcome({
       <BrandWindow toolbar={toolbar} footer={t("firstRun.welcome.footerConversation")}>
         <div className="dw-fr-welcome" data-layout="conversation">
           <BrandLogo />
-          <h1 className="dw-fr-welcome__hero">{t("firstRun.welcome.hero")}</h1>
+          <h1 className="dw-fr-welcome__hero">
+            {t("firstRun.welcome.hero", { assistant: t("assistant.name") })}
+          </h1>
           <p className="dw-fr-welcome__lead">{t("firstRun.welcome.lead")}</p>
           <div className="dw-fr-welcome__actions">
             <CapsuleButton

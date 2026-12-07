@@ -101,7 +101,7 @@ describe("B1 owner fields", () => {
       variant: "page",
     });
     expect(page.match(/dw-fr-form__row/g)).toHaveLength(2);
-    expect(page).toContain("What should Diwan call you?");
+    expect(page).toContain("What should the app call you?");
     expect(page).toContain("Strong password");
     expect(page).toContain("Next: Touch ID for daily sign-in, then your recovery codes.");
     expect(page).not.toContain("Setup code");

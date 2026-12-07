@@ -51,7 +51,7 @@ describe("Step by step pages", () => {
     const html = page({ ...fresh(), step: "where" });
     expect(html).toContain("Step 1 of 4");
     expect(html).toContain("About two minutes left");
-    expect(html).toContain("Where should Diwan run?");
+    expect(html).toContain("Where should the app run?");
     expect(html).not.toContain("You can change this later.");
     expect(html).not.toContain("ask me");
     expect(html).toContain("Back");

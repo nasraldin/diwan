@@ -22,12 +22,12 @@ describe("A1 Welcome", () => {
     expect(otherLocale("en")).toBe("ar");
     expect(otherLocale("ar")).toBe("en");
     const en = render(Welcome, props("conversation"));
-    expect(en).toContain("Hi, I’m Diwan.");
+    expect(en).toContain("Hi, I’m Robot.");
     expect(en).toContain('lang="ar"');
     expect(en).toContain("تحدث معي بالعربية");
     expect(en).toContain("I already have a server");
     const ar = render(Welcome, props("conversation"), "ar");
-    expect(ar).toContain("مرحبًا، أنا ديوان.");
+    expect(ar).toContain("مرحبًا، أنا ⁨الروبوت⁩.");
     expect(ar).toContain("Talk to me in English");
   });
 

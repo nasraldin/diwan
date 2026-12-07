@@ -134,10 +134,20 @@ const pageDirection = (page: Page): Promise<string> =>
   );
 
 async function setLanguage(page: Page, locale: "en" | "ar"): Promise<void> {
-  // Prefer the chrome switch: a dialog (or Sign-in over a covered flow) can leave a second
-  // language radio in the tree and trip Playwright's strict mode.
+  // Sign in has the Language Switch (over a covered flow too); the flow's toolbar has the
+  // globe Locale Menu. Scoping to each avoids a second language control tripping strict mode.
   const switcher = page.locator(".dw-language-switch").first();
-  await switcher.getByRole("radio", { name: locale === "en" ? "EN" : "عربي", exact: true }).click();
+  if ((await switcher.count()) > 0) {
+    await switcher
+      .getByRole("radio", { name: locale === "en" ? "EN" : "عربي", exact: true })
+      .click();
+  } else {
+    const menu = page.locator(".dw-locale-menu").first();
+    await menu.locator(".dw-locale-menu__trigger").click();
+    await menu
+      .getByRole("menuitemradio", { name: locale === "en" ? /^English/u : /^العربية/u })
+      .click();
+  }
   await expect
     .poll(() => pageDirection(page), { timeout: 10_000 })
     .toBe(locale === "ar" ? "rtl" : "ltr");
@@ -818,7 +828,7 @@ describe("first run S12 (DIW-111)", () => {
       await shots(page, "s12-a2-step");
       await next();
       await page.getByLabel("Full name").fill(OWNER.fullName);
-      await page.getByLabel("What should Diwan call you?").fill("Nasr");
+      await page.getByLabel("What should the app call you?").fill("Nasr");
       await page.getByLabel("Email").fill(OWNER.email);
       await page.getByLabel("Password", { exact: true }).fill("short");
       await page.getByLabel("Confirm password").fill("short");
@@ -864,11 +874,13 @@ describe("first run S12 (DIW-111)", () => {
       await shots(page, "s12-b2-step");
       await next();
 
-      // B3 holds the presets; there is no Fine-tune page (U8).
+      // B3 holds the presets; Fine-tune actions opens B3b (Figma 53:23484).
       await page.getByRole("button", { name: "Create workspace" }).waitFor();
-      expect(await page.getByRole("button", { name: "Fine-tune actions" }).count()).toBe(0);
       await shots(page, "s12-b3-step");
-      await next("Create workspace");
+      await next("Fine-tune actions");
+      await page.getByRole("heading", { name: "How much freedom do agents get?" }).waitFor();
+      await shots(page, "s12-b3b-step");
+      await next(/^Create “/u);
       await page.getByRole("heading", { name: HOME }).waitFor({ timeout: 30_000 });
     }, 300_000);
 

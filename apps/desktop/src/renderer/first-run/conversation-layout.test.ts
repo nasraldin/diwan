@@ -45,7 +45,7 @@ describe("Conversation layout (S12)", () => {
     expect(html).toContain("↵ to send · 1–9 to pick an answer · works offline in basic mode</p>");
     expect(html).not.toMatch(/ask me/u);
     expect(html).toMatch(/Today \d\d:\d\d/u);
-    expect(html).not.toContain("Opened by Diwan");
+    expect(html).not.toContain("Opened by the assistant");
   });
 
   it("A2 server unreachable offers Check again (↵) and this Mac (2)", () => {
@@ -81,7 +81,7 @@ describe("Conversation layout (S12)", () => {
       ),
     );
     expect(html).toContain("Nice to meet you, Nasr Aldin. ✓");
-    expect(html).toContain("Opened by Diwan");
+    expect(html).toContain("Opened by the assistant");
     expect(html).toContain("Create your owner account");
     expect(html).toContain('<bdi class="dw-so-far-item__value">Nasr Aldin</bdi>');
     expect(html).toContain("⌘↵");
