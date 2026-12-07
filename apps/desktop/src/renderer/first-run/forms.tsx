@@ -884,8 +884,8 @@ const MODE: Record<AutonomyMode, ActionMode> = {
  * B3b · agent freedom (Figma 53:18271): the three Preset Tiles (dispatch the workspace preset),
  * "What agents do alone" with each action's mode under the chosen preset and Reset to Balanced,
  * then Protected and the caption; the Step by step page (53:23484) splits the actions into
- * Building and Shipping columns and names the lock in Protected's header instead. The modes are read-only here; a row locked at Global (Merge to
- * main, the protected actions) shows the lock.
+ * Building and Shipping columns and names the lock in Protected's header instead. The modes are
+ * read-only here; a row locked at Global (Merge to main, the protected actions) shows the lock.
  */
 export function FreedomBody({ state, actions, variant }: Readonly<FormProps>): React.JSX.Element {
   const { t } = useT();
