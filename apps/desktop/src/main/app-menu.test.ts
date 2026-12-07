@@ -5,6 +5,7 @@ import { AppMenuState, appMenuTemplate } from "./app-menu.js";
 
 const labels = {
   about: "About Diwan",
+  checkUpdates: "Check for Updates…",
   settings: "Settings…",
   services: "Services",
   hide: "Hide Diwan",
@@ -27,19 +28,57 @@ const labels = {
   front: "Bring All to Front",
 };
 
+const about = {
+  appName: "Diwan",
+  version: "Version",
+  copyVersion: "Copy version info",
+  checkUpdates: "Check for Updates…",
+  copyright: "Copyright © 2026 Nasr Aldin. All rights reserved.",
+  updatesTitle: "Updates are not available yet",
+  updatesBody: "Automatic updates are not available in this build yet.",
+  copied: "Copied",
+};
+
 function items(menu: MenuItemConstructorOptions): MenuItemConstructorOptions[] {
   return Array.isArray(menu.submenu) ? menu.submenu : [];
 }
 
-function build(settings: boolean, development = false, openSettings = () => undefined) {
-  return appMenuTemplate({ labels, settings }, { appName: "Diwan", development, openSettings });
+function build(
+  settings: boolean,
+  development = false,
+  handlers: {
+    openAbout?: () => void;
+    checkForUpdates?: () => void;
+    openSettings?: () => void;
+  } = {},
+) {
+  return appMenuTemplate(
+    { labels, about, settings, locale: "en", dark: true },
+    {
+      appName: "Diwan",
+      development,
+      openAbout: handlers.openAbout ?? (() => undefined),
+      checkForUpdates: handlers.checkForUpdates ?? (() => undefined),
+      openSettings: handlers.openSettings ?? (() => undefined),
+    },
+  );
 }
 
 describe("appMenuTemplate", () => {
-  it("names the app menu and offers Settings… with ⌘, that opens Settings", () => {
+  it("names the app menu and offers About, Check for Updates… and Settings… with ⌘,", () => {
     let opened = 0;
-    const [app] = build(true, false, () => {
-      opened += 1;
+    let aboutOpened = 0;
+    let updates = 0;
+    const [app] = build(true, false, {
+      openSettings: () => {
+        opened += 1;
+      },
+      openAbout: () => {
+        aboutOpened += 1;
+      },
+      checkForUpdates: () => {
+        updates += 1;
+      },
     });
     expect(app?.label).toBe("Diwan");
     const settings = items(app ?? {}).find((item) => item.label === "Settings…");
@@ -47,8 +86,15 @@ describe("appMenuTemplate", () => {
     expect(settings?.enabled).toBe(true);
     (settings?.click as () => void)();
     expect(opened).toBe(1);
+    const aboutItem = items(app ?? {}).find((item) => item.label === "About Diwan");
+    (aboutItem?.click as () => void)();
+    expect(aboutOpened).toBe(1);
+    const check = items(app ?? {}).find((item) => item.label === "Check for Updates…");
+    (check?.click as () => void)();
+    expect(updates).toBe(1);
     expect(items(app ?? {}).map((item) => item.role ?? item.type ?? item.label)).toEqual([
-      "about",
+      "About Diwan",
+      "Check for Updates…",
       "separator",
       "Settings…",
       "separator",
@@ -94,15 +140,25 @@ describe("appMenuTemplate", () => {
 
 describe("AppMenuState", () => {
   it("refuses a missing, empty, extra or overlong label", () => {
-    expect(AppMenuState.safeParse({ labels, settings: true }).success).toBe(true);
+    expect(
+      AppMenuState.safeParse({ labels, about, settings: true, locale: "en", dark: false }).success,
+    ).toBe(true);
     const missing: Partial<typeof labels> = { ...labels };
     delete missing.quit;
     for (const bad of [
-      { labels: missing, settings: true },
-      { labels: { ...labels, quit: " " }, settings: true },
-      { labels: { ...labels, extra: "x" }, settings: true },
-      { labels: { ...labels, quit: "x".repeat(81) }, settings: true },
-      { labels, settings: "yes" },
+      { labels: missing, about, settings: true, locale: "en", dark: false },
+      { labels: { ...labels, quit: " " }, about, settings: true, locale: "en", dark: false },
+      { labels: { ...labels, extra: "x" }, about, settings: true, locale: "en", dark: false },
+      {
+        labels: { ...labels, quit: "x".repeat(81) },
+        about,
+        settings: true,
+        locale: "en",
+        dark: false,
+      },
+      { labels, about, settings: "yes", locale: "en", dark: false },
+      { labels, about, settings: true, locale: "fr", dark: false },
+      { labels, settings: true, locale: "en", dark: false },
     ]) {
       expect(AppMenuState.safeParse(bad).success).toBe(false);
     }

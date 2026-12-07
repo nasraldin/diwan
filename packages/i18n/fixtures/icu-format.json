@@ -10801,6 +10801,13 @@
       "expected": "About Diwan"
     },
     {
+      "id": "en appMenu.checkUpdates",
+      "locale": "en-GB",
+      "message": "Check for Updates…",
+      "args": {},
+      "expected": "Check for Updates…"
+    },
+    {
       "id": "en appMenu.settings",
       "locale": "en-GB",
       "message": "Settings…",
@@ -10943,6 +10950,52 @@
       "message": "Bring All to Front",
       "args": {},
       "expected": "Bring All to Front"
+    },
+    {
+      "id": "en about.appName",
+      "locale": "en-GB",
+      "message": "{brand}",
+      "args": {
+        "brand": "Diwan"
+      },
+      "expected": "Diwan"
+    },
+    {
+      "id": "en about.version",
+      "locale": "en-GB",
+      "message": "Version",
+      "args": {},
+      "expected": "Version"
+    },
+    {
+      "id": "en about.copyVersion",
+      "locale": "en-GB",
+      "message": "Copy version info",
+      "args": {},
+      "expected": "Copy version info"
+    },
+    {
+      "id": "en about.copyright year=2026",
+      "locale": "en-GB",
+      "message": "Copyright © {year} Nasr Aldin. All rights reserved.",
+      "args": {
+        "year": 2026
+      },
+      "expected": "Copyright © 2026 Nasr Aldin. All rights reserved."
+    },
+    {
+      "id": "en about.updatesTitle",
+      "locale": "en-GB",
+      "message": "Updates are not available yet",
+      "args": {},
+      "expected": "Updates are not available yet"
+    },
+    {
+      "id": "en about.updatesBody",
+      "locale": "en-GB",
+      "message": "Automatic updates are not available in this build yet.",
+      "args": {},
+      "expected": "Automatic updates are not available in this build yet."
     },
     {
       "id": "en assistant.ask",
@@ -24539,6 +24592,13 @@
       "expected": "حول ديوان"
     },
     {
+      "id": "ar appMenu.checkUpdates",
+      "locale": "ar-u-nu-latn",
+      "message": "التحقّق من التحديثات…",
+      "args": {},
+      "expected": "التحقّق من التحديثات…"
+    },
+    {
       "id": "ar appMenu.settings",
       "locale": "ar-u-nu-latn",
       "message": "الإعدادات…",
@@ -24681,6 +24741,52 @@
       "message": "إحضار الكل إلى الأمام",
       "args": {},
       "expected": "إحضار الكل إلى الأمام"
+    },
+    {
+      "id": "ar about.appName",
+      "locale": "ar-u-nu-latn",
+      "message": "{brand}",
+      "args": {
+        "brand": "ديوان"
+      },
+      "expected": "ديوان"
+    },
+    {
+      "id": "ar about.version",
+      "locale": "ar-u-nu-latn",
+      "message": "الإصدار",
+      "args": {},
+      "expected": "الإصدار"
+    },
+    {
+      "id": "ar about.copyVersion",
+      "locale": "ar-u-nu-latn",
+      "message": "نسخ معلومات الإصدار",
+      "args": {},
+      "expected": "نسخ معلومات الإصدار"
+    },
+    {
+      "id": "ar about.copyright year=2026",
+      "locale": "ar-u-nu-latn",
+      "message": "حقوق النشر ⁦©⁩ {year} نصر الدين. جميع الحقوق محفوظة.",
+      "args": {
+        "year": 2026
+      },
+      "expected": "حقوق النشر ⁦©⁩ 2026 نصر الدين. جميع الحقوق محفوظة."
+    },
+    {
+      "id": "ar about.updatesTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "التحديثات غير متاحة بعد",
+      "args": {},
+      "expected": "التحديثات غير متاحة بعد"
+    },
+    {
+      "id": "ar about.updatesBody",
+      "locale": "ar-u-nu-latn",
+      "message": "التحديثات التلقائية غير متاحة في هذا الإصدار بعد.",
+      "args": {},
+      "expected": "التحديثات التلقائية غير متاحة في هذا الإصدار بعد."
     },
     {
       "id": "ar assistant.ask",

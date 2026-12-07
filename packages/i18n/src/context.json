@@ -1818,6 +1818,11 @@
     "unrelatedTerms": ["glossary.provisioning"],
     "note": "Accessible name of the Sign in dialog that covers first run when the session ends (idle lock, expiry)."
   },
+  "about.copyright": {
+    "args": {
+      "year": 2026
+    }
+  },
   "assistant.local.machinesReply": {
     "args": {
       "online": 1,

@@ -339,14 +339,35 @@ describe("registerWindowIpc (DIW-859)", () => {
         { senderFrame: { url, parent: null } } as unknown as IpcMainInvokeEvent,
         state,
       );
-    const names = ["about", "settings", "services", "hide", "hideOthers", "showAll", "quit"];
+    const names = [
+      "about",
+      "checkUpdates",
+      "settings",
+      "services",
+      "hide",
+      "hideOthers",
+      "showAll",
+      "quit",
+    ];
     const more = ["edit", "undo", "redo", "cut", "copy", "paste", "selectAll", "view"];
     const rest = ["toggleFullScreen", "window", "minimize", "zoom", "close", "front"];
     const labels = Object.fromEntries([...names, ...more, ...rest].map((name) => [name, name]));
-    send({ labels, settings: true });
-    expect(menus).toEqual([{ labels, settings: true }]);
+    const about = {
+      appName: "Diwan",
+      version: "Version",
+      copyVersion: "Copy version info",
+      checkUpdates: "Check for Updates…",
+      copyright: "Copyright © 2026 Nasr Aldin. All rights reserved.",
+      updatesTitle: "Updates are not available yet",
+      updatesBody: "Automatic updates are not available in this build yet.",
+      copied: "Copied",
+    };
+    send({ labels, about, settings: true, locale: "en", dark: true });
+    expect(menus).toEqual([{ labels, about, settings: true, locale: "en", dark: true }]);
     expect(() => send({ labels: { about: "About" }, settings: true })).toThrow();
-    expect(() => send({ labels, settings: true }, "https://attacker.example/")).toThrow(/refused/);
+    expect(() =>
+      send({ labels, about, settings: true, locale: "en", dark: true }, "https://attacker.example/"),
+    ).toThrow(/refused/);
     expect(menus).toHaveLength(1);
   });
 });

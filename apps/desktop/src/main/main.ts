@@ -19,6 +19,7 @@ import { createRunnerEnrollment, RunnerEnrollment } from "@diwan/contracts";
 import { attachRunner } from "../node/enroll-runner.js";
 import { LocalNode } from "../node/local-node.js";
 import { type AppMenuState, appMenuTemplate } from "./app-menu.js";
+import { showAboutWindow, showUpdatesUnavailable } from "./about-window.js";
 import { CONNECTION_CHANNELS, SESSION_CHANNELS, WINDOW_CHANNELS } from "./channels.js";
 import { copyWithExpiry } from "./clipboard.js";
 import { Connections } from "./connection.js";
@@ -99,11 +100,29 @@ let menuState: AppMenuState | null = null;
 function applyMenu(state: AppMenuState): void {
   menuState = state;
   if (process.platform !== "darwin") return;
+  const openAbout = () => {
+    showAboutWindow({
+      app,
+      parent: window,
+      labels: { ...state.about, appName: app.name },
+      locale: state.locale,
+      dark: state.dark,
+      mainDir: here,
+    });
+  };
   Menu.setApplicationMenu(
     Menu.buildFromTemplate(
       appMenuTemplate(state, {
         appName: app.name,
         development: !app.isPackaged,
+        openAbout,
+        checkForUpdates: () => {
+          showUpdatesUnavailable({
+            parent: window,
+            title: state.about.updatesTitle,
+            body: state.about.updatesBody,
+          });
+        },
         openSettings: () => {
           if (window === null || window.webContents.isDestroyed()) return;
           window.show();
