@@ -74,7 +74,7 @@ func Install(ctx context.Context, dir, cache string) (string, error) {
 	file := fmt.Sprintf("embedded-postgres-binaries-%s-%s.jar", a.name, Version)
 	jar := filepath.Join(cache, file)
 	if verify(jar, a.sha256) != nil {
-		source := fmt.Sprintf("https://repo1.maven.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-%s/%s/%s", a.name, Version, file)
+		source := fmt.Sprintf("https://repo.maven.apache.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-%s/%s/%s", a.name, Version, file)
 		if err := download(ctx, source, jar); err != nil {
 			return "", err
 		}

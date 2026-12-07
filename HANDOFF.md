@@ -15,10 +15,12 @@
 - At the pushed head `2d83e7b6`, the corrected desktop step produced both reports in a fresh CI-image VM. Private SonarQube scans using those reports and the native Windows reports from the exact head passed with zero new issues. Coverage was 80.1% against the November 12 baseline and 81.1% against the PR merge base.
 - [GitHub Actions](https://github.com/nasraldin/diwan/actions/runs/47702296457) passed native Windows coverage. On attempt 3 the Linux job passed the graph, Temporal, schema and installed-node steps. The JIT runner then reported the job abandoned during desktop E2E, so the workflow skipped the scan. The previous retry was also abandoned.
 - The [separate desktop CI](https://github.com/nasraldin/diwan/actions/runs/47702296413) failed on macOS, Ubuntu and Fedora after Maven Central returned HTTP 429 for the PostgreSQL archive. Its node log artifacts provide the download errors.
+- Removed the replacement flagged by CodeQL from the Windows media fixture. The Linux fixture test passes.
+- Switched the node's PostgreSQL fetch to the Maven Central endpoint used by the working SonarQube fixture and verified the bytes of all five distinct pinned archives there. Split the ARM64 SonarQube integration suites into independently retryable jobs. The scan still requires every coverage report.
 
 ## Next
 
-- Confirm the Linux integration job and SonarQube Quality Gate on PR #143 when the Arm64 runner can stay connected through the job. Use the PR's Linux integration artifact to repeat the November 12 comparison.
+- Verify CodeQL alert 27 clears and the SonarQube and desktop CI workflows pass. Use the PR's Linux integration artifacts to repeat the November 12 comparison.
 - Remove this handoff before merge when review and checks are complete.
 
 ## Open questions
