@@ -12,12 +12,15 @@
 - Opened [draft PR #143](https://github.com/nasraldin/diwan/pull/143). Native Windows coverage passed. Moving the graph fixtures off memory-backed `/tmp` let the graph step pass on the ARM64 runner. The next step needed the checkout's patched Temporal module, so the workflow now prepares it before building the crash-recovery probe.
 - In a clean 5 GiB clone of the CI runner, a Temporal linker was killed during the parallel build. Serial linking without debug data compiled successfully and reached the integration probe. The probe then hit HTTP 429 downloading PostgreSQL, so the job fetches the pinned archive once from Maven Central and reuses it for the Temporal, service and desktop fixtures.
 - In the CI runner image, the shared archive supported both Temporal recovery modes, the schema probes, the installed-node lifecycle and all 30 desktop tests. Fixed the renderer report assertion's shell escaping after the test run reached report collection.
+- At the pushed head `2d83e7b6`, the corrected desktop step produced both reports in a fresh CI-image VM. Private SonarQube scans using those reports and the native Windows reports from the exact head passed with zero new issues. Coverage was 80.1% against the November 12 baseline and 81.1% against the PR merge base.
+- [GitHub Actions](https://github.com/nasraldin/diwan/actions/runs/47702296457) passed native Windows coverage. On attempt 3 the Linux job passed the graph, Temporal, schema and installed-node steps. The JIT runner then reported the job abandoned during desktop E2E, so the workflow skipped the scan. The previous retry was also abandoned.
+- The [separate desktop CI](https://github.com/nasraldin/diwan/actions/runs/47702296413) failed on macOS, Ubuntu and Fedora after Maven Central returned HTTP 429 for the PostgreSQL archive. Its node log artifacts provide the download errors.
 
 ## Next
 
-- Confirm the Linux integration job and SonarQube quality gate on PR #143. Use the PR's native coverage artifacts to verify the November 12 baseline again.
+- Confirm the Linux integration job and SonarQube Quality Gate on PR #143 when the Arm64 runner can stay connected through the job. Use the PR's Linux integration artifact to repeat the November 12 comparison.
 - Remove this handoff before merge when review and checks are complete.
 
 ## Open questions
 
-- The initial scratch analysis used a native Windows artifact from the failing main run. The branch's native Windows and Linux integration job results still need confirmation from Actions.
+- The branch is still a draft. The official PR scan and the first scan of main after merge remain unverified.
