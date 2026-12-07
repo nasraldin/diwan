@@ -82,6 +82,7 @@
   display: flex;
   align-items: center;
   gap: var(--ds-space-8);
+  box-sizing: border-box;
   inline-size: 100%;
   padding-inline-end: var(--ds-space-12);
   padding-block: var(--ds-space-6);
@@ -108,7 +109,8 @@ button.dw-tree-row {
 }
 
 .dw-tree-row__name {
-  min-inline-size: 0;
+  flex-shrink: 0;
+  max-inline-size: 60%;
   font-size: 13px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -116,8 +118,10 @@ button.dw-tree-row {
 }
 
 .dw-tree-row__meta {
+  min-inline-size: 0;
   margin-inline-start: auto;
   font-size: 12px;
+  text-align: end;
   color: var(--ds-text-tertiary);
 }
 
