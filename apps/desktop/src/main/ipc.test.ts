@@ -366,7 +366,10 @@ describe("registerWindowIpc (DIW-859)", () => {
     expect(menus).toEqual([{ labels, about, settings: true, locale: "en", dark: true }]);
     expect(() => send({ labels: { about: "About" }, settings: true })).toThrow();
     expect(() =>
-      send({ labels, about, settings: true, locale: "en", dark: true }, "https://attacker.example/"),
+      send(
+        { labels, about, settings: true, locale: "en", dark: true },
+        "https://attacker.example/",
+      ),
     ).toThrow(/refused/);
     expect(menus).toHaveLength(1);
   });
