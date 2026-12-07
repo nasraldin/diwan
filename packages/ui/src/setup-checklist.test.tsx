@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { ChecklistItem, HelpCard, SetupProgress } from "./index.js";
+import { ChecklistItem, HelpCard, SetupProgress, TreeRow } from "./index.js";
 
 const noop = (): void => undefined;
 
@@ -106,5 +106,16 @@ describe("HelpCard", () => {
         />,
       ),
     ).toContain('class="dw-help-card__action"');
+  });
+});
+
+describe("TreeRow", () => {
+  it("is a static row without a handler and a button with one", () => {
+    const still = renderToStaticMarkup(<TreeRow name="~/Diwan" kind="folder" meta="workspace" />);
+    expect(still.startsWith("<div")).toBe(true);
+    expect(still).toContain('<span class="dw-tree-row__meta">workspace</span>');
+    expect(renderToStaticMarkup(<TreeRow name="~/Diwan" kind="folder" onClick={noop} />)).toContain(
+      '<button type="button"',
+    );
   });
 });

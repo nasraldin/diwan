@@ -182,22 +182,32 @@ export function TreeRow({
   className,
 }: Readonly<TreeRowProps>): React.JSX.Element {
   const indent = depth * 16;
-  return (
-    <button
-      type="button"
-      className={cx("dw-tree-row", className)}
-      data-selected={selected ? "true" : undefined}
-      style={{ paddingInlineStart: `${String(12 + indent)}px` }}
-      onClick={onClick}
-    >
+  const content = (
+    <>
       <span className="dw-tree-row__chevron" aria-hidden="true">
         {kind === "folder" ? (
-          <Icon name={expanded ? "Chevron Down" : "Chevron Right"} size={12} />
+          <Icon
+            name={expanded ? "Chevron Down" : "Chevron Right"}
+            size={12}
+            className={expanded ? undefined : "dw-rtl-flip"}
+          />
         ) : null}
       </span>
       <Icon name={kind === "folder" ? "Folder" : "File Code"} size={15} />
       <span className="dw-tree-row__name dw-mono dw-ltr">{name}</span>
-      {meta && <span className="dw-tree-row__meta dw-mono dw-ltr">{meta}</span>}
+      {meta && <span className="dw-tree-row__meta">{meta}</span>}
+    </>
+  );
+  const shared = {
+    className: cx("dw-tree-row", className),
+    "data-selected": selected ? "true" : undefined,
+    style: { paddingInlineStart: `${String(12 + indent)}px` },
+  };
+  return onClick === undefined ? (
+    <div {...shared}>{content}</div>
+  ) : (
+    <button type="button" {...shared} onClick={onClick}>
+      {content}
     </button>
   );
 }

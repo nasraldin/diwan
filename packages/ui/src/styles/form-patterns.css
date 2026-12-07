@@ -90,6 +90,9 @@
   background: transparent;
   color: var(--ds-text-primary);
   text-align: start;
+}
+
+button.dw-tree-row {
   cursor: pointer;
 }
 
@@ -105,7 +108,7 @@
 }
 
 .dw-tree-row__name {
-  flex: 1 1 auto;
+  min-inline-size: 0;
   font-size: 13px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -113,6 +116,7 @@
 }
 
 .dw-tree-row__meta {
+  margin-inline-start: auto;
   font-size: 12px;
   color: var(--ds-text-tertiary);
 }
