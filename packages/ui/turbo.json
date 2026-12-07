@@ -1,0 +1,22 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!src/**/*.test.ts",
+        "!src/**/*.test-helper.ts",
+        "$TURBO_ROOT$/brand/svg/diwan-symbol-color.svg",
+        "$TURBO_ROOT$/brand/svg/diwan-symbol-small.svg"
+      ]
+    },
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/brand/svg/diwan-symbol-color.svg",
+        "$TURBO_ROOT$/brand/svg/diwan-symbol-small.svg"
+      ]
+    }
+  }
+}

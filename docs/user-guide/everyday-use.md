@@ -6,6 +6,8 @@ Home greets you and shows **Running now**: every run on your machines, live. The
 
 ![Home with a run](images/home-running.jpg)
 
+[عرض هذه الشاشة بالعربية](images/home-running-arabic.jpg)
+
 ## Runs
 
 To use this computer with its local node, open **Start a run** and select **Choose a home folder and connect this machine**. Choose a folder for the runner’s identity and working data. Sign in to a supported agent CLI on this computer. Once the machine and account appear, choose the Git folder for your run. You can close Diwan while the run continues.
@@ -20,11 +22,17 @@ In a short window, scroll inside the **Start a run** dialog to reach the buttons
 
 ![A run's timeline](images/run-timeline.jpg)
 
+[عرض هذه الشاشة بالعربية](images/run-timeline-arabic.jpg)
+
 ![A run's terminal](images/run-terminal.jpg)
+
+[عرض هذه الشاشة بالعربية](images/run-terminal-arabic.jpg)
 
 You can pause a run and resume it from its last checkpoint, or stop it. When an agent's account reaches its limit, the run pauses and shows when the limit resets; it resumes from there.
 
 ![A run paused at its account's limit](images/run-paused-limit.jpg)
+
+[عرض هذه الشاشة بالعربية](images/run-paused-limit-arabic.jpg)
 
 ## Usage
 
@@ -32,8 +40,12 @@ You can pause a run and resume it from its last checkpoint, or stop it. When an 
 
 ![Usage](images/usage.jpg)
 
+[عرض هذه الشاشة بالعربية](images/usage-arabic.jpg)
+
 ## Signing in
 
 When your session ends, sign in with your password (or Touch ID on a Mac where you set it up). After too many wrong passwords the account locks for a while; your recovery codes still let you in.
 
 ![Sign in](images/sign-in.jpg)
+
+[عرض هذه الشاشة بالعربية](images/sign-in-arabic.jpg)

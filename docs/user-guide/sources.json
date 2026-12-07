@@ -26,12 +26,19 @@
       "images/welcome.jpg",
       "images/welcome-arabic.jpg",
       "images/where-it-runs.jpg",
+      "images/where-it-runs-arabic.jpg",
       "images/owner-account.jpg",
+      "images/owner-account-arabic.jpg",
       "images/passkey-offer.jpg",
+      "images/passkey-offer-arabic.jpg",
       "images/recovery-codes.jpg",
+      "images/recovery-codes-arabic.jpg",
       "images/about-you.jpg",
+      "images/about-you-arabic.jpg",
       "images/first-workspace.jpg",
-      "images/home.jpg"
+      "images/first-workspace-arabic.jpg",
+      "images/home.jpg",
+      "images/home-arabic.jpg"
     ]
   },
   "everyday-use.md": {
@@ -44,11 +51,17 @@
     ],
     "images": [
       "images/home-running.jpg",
+      "images/home-running-arabic.jpg",
       "images/run-timeline.jpg",
+      "images/run-timeline-arabic.jpg",
       "images/run-terminal.jpg",
+      "images/run-terminal-arabic.jpg",
       "images/run-paused-limit.jpg",
+      "images/run-paused-limit-arabic.jpg",
       "images/usage.jpg",
-      "images/sign-in.jpg"
+      "images/usage-arabic.jpg",
+      "images/sign-in.jpg",
+      "images/sign-in-arabic.jpg"
     ]
   },
   "update-and-uninstall.md": {

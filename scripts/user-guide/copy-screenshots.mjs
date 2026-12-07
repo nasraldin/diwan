@@ -11,24 +11,30 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const from = join(root, "apps/desktop/e2e/screenshots");
 const to = join(root, "docs/user-guide/images");
 
-/** Guide image name → the e2e screenshot it is (English, light; one in Arabic). */
-export const SCREENSHOTS = {
-  "welcome.jpg": "s12-a1-step.en.light.jpg",
-  "welcome-arabic.jpg": "s12-a1-step.ar.light.jpg",
-  "where-it-runs.jpg": "s12-a2-step.en.light.jpg",
-  "owner-account.jpg": "s12-b1-step-filling.en.light.jpg",
-  "passkey-offer.jpg": "s12-b1b-step-offer.en.light.jpg",
-  "recovery-codes.jpg": "s12-b1c-step-unsaved.en.light.jpg",
-  "about-you.jpg": "s12-b2-step.en.light.jpg",
-  "first-workspace.jpg": "s12-b3-step.en.light.jpg",
-  "home.jpg": "s12-done-home.en.light.jpg",
-  "sign-in.jpg": "s12-signin-password.en.light.jpg",
-  "home-running.jpg": "s01-home-running.en.light.jpg",
-  "run-timeline.jpg": "s04-run-timeline.en.light.jpg",
-  "run-terminal.jpg": "s04-run-terminal.en.light.jpg",
-  "run-paused-limit.jpg": "s04-run-paused-limit.en.light.jpg",
-  "usage.jpg": "s08-usage.en.light.jpg",
+/** Each illustrated step has an English and an Arabic light-theme capture. */
+const steps = {
+  welcome: "s12-a1-step",
+  "where-it-runs": "s12-a2-step",
+  "owner-account": "s12-b1-step-filling",
+  "passkey-offer": "s12-b1b-step-offer",
+  "recovery-codes": "s12-b1c-step-unsaved",
+  "about-you": "s12-b2-step",
+  "first-workspace": "s12-b3-step",
+  home: "s12-done-home",
+  "sign-in": "s12-signin-password",
+  "home-running": "s01-home-running",
+  "run-timeline": "s04-run-timeline",
+  "run-terminal": "s04-run-terminal",
+  "run-paused-limit": "s04-run-paused-limit",
+  usage: "s08-usage",
 };
+
+export const SCREENSHOTS = Object.fromEntries(
+  Object.entries(steps).flatMap(([name, capture]) => [
+    [`${name}.jpg`, `${capture}.en.light.jpg`],
+    [`${name}-arabic.jpg`, `${capture}.ar.light.jpg`],
+  ]),
+);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const [name, source] of Object.entries(SCREENSHOTS)) {
