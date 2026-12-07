@@ -15,7 +15,7 @@ import { useState } from "react";
 import { displayText } from "./agent-text.js";
 import { api, problemKey, useConnection } from "./api.js";
 import { useT } from "./i18n.js";
-import { agentOf } from "./present.js";
+import { agentOf, greetingKey } from "./present.js";
 import { navigate } from "./route.js";
 import { AppShell } from "./shell/app-shell.js";
 import { useShell } from "./shell/shell-context.js";
@@ -105,14 +105,6 @@ function UsageTodayBody({
       ))}
     </>
   );
-}
-
-/** The greeting follows the time of day where the owner is. */
-function greetingKey(now: Date): string {
-  const hour = now.getHours();
-  if (hour < 12) return "home.greeting.morning";
-  if (hour < 18) return "home.greeting.afternoon";
-  return "home.greeting.evening";
 }
 
 export interface HomeProps {

@@ -31,6 +31,8 @@ interface ShellContextValue {
   recentRuns: Run[];
   runners: Runner[];
   accounts: ProviderAccount[];
+  /** Machines and accounts have both come back once, so the setup checklist can be worked out. */
+  inventoryLoaded: boolean;
   workspaces: Workspace[];
   activeWorkspace: Workspace | null;
   setActiveWorkspaceId: (id: string) => void;
@@ -85,6 +87,8 @@ export function ShellProvider({
   const [recentRuns, setRecentRuns] = useState<Run[]>([]);
   const [runners, setRunners] = useState<Runner[]>([]);
   const [accounts, setAccounts] = useState<ProviderAccount[]>([]);
+  const [runnersLoaded, setRunnersLoaded] = useState(false);
+  const [accountsLoaded, setAccountsLoaded] = useState(false);
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string>("");
   const [failed, setFailed] = useState(false);
@@ -124,8 +128,20 @@ export function ShellProvider({
       },
     );
     void api.listRuns("recent").then(setRecentRuns, () => undefined);
-    void api.listRunners().then(setRunners, () => undefined);
-    void api.listProviderAccounts().then(setAccounts, () => undefined);
+    void api.listRunners().then(
+      (list) => {
+        setRunners(list);
+        setRunnersLoaded(true);
+      },
+      () => undefined,
+    );
+    void api.listProviderAccounts().then(
+      (list) => {
+        setAccounts(list);
+        setAccountsLoaded(true);
+      },
+      () => undefined,
+    );
     void api.listWorkspaces().then(
       (list) => {
         setWorkspaces(list);
@@ -158,6 +174,10 @@ export function ShellProvider({
     if (event.type === "runner.updated") {
       const runner = event.payload;
       setRunners((current) => [...current.filter((each) => each.id !== runner.id), runner]);
+    }
+    if (event.type === "provider_account.updated") {
+      const account = event.payload;
+      setAccounts((current) => [...current.filter((each) => each.id !== account.id), account]);
     }
   });
 
@@ -233,6 +253,7 @@ export function ShellProvider({
       recentRuns,
       runners,
       accounts,
+      inventoryLoaded: runnersLoaded && accountsLoaded,
       workspaces,
       activeWorkspace,
       setActiveWorkspaceId,
@@ -270,6 +291,8 @@ export function ShellProvider({
       recentRuns,
       runners,
       accounts,
+      runnersLoaded,
+      accountsLoaded,
       workspaces,
       activeWorkspace,
       failed,

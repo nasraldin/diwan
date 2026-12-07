@@ -1,8 +1,14 @@
-import { Provider, RunPauseReason } from "@diwan/contracts";
+import { Provider, RunPauseReason, RunnerToolName } from "@diwan/contracts";
 import { catalogs, locales } from "@diwan/i18n";
 import { describe, expect, it } from "vitest";
 
-import { KNOWN_RUN_ERRORS, agentOfProvider, runErrorKey } from "./present.js";
+import {
+  KNOWN_RUN_ERRORS,
+  agentOfProvider,
+  greetingKey,
+  runErrorKey,
+  toolLabel,
+} from "./present.js";
 
 describe("run errors in the page's language (DIW-113 R4)", () => {
   it("has English and Arabic text for every failure code it claims to know", () => {
@@ -48,5 +54,31 @@ describe("agent names (DIW-113 R9)", () => {
       "Gemini CLI",
       "opencode",
     ]);
+  });
+});
+
+describe("setup checklist text (DIW-112)", () => {
+  it("names every scanned tool, and a tool it does not know by its own name", () => {
+    expect(RunnerToolName.options.map(toolLabel)).toEqual([
+      "Claude Code",
+      "Codex",
+      "opencode",
+      "Gemini CLI",
+      "Git",
+      "GitHub CLI",
+      "glab",
+      "Node.js",
+      "pnpm",
+      "Python",
+      ".NET",
+      "Swift",
+    ]);
+    expect(toolLabel("zig")).toBe("zig");
+  });
+
+  it("greets by the time of day", () => {
+    expect(greetingKey(new Date(2026, 11, 7, 9))).toBe("home.greeting.morning");
+    expect(greetingKey(new Date(2026, 11, 7, 14))).toBe("home.greeting.afternoon");
+    expect(greetingKey(new Date(2026, 11, 7, 20))).toBe("home.greeting.evening");
   });
 });
