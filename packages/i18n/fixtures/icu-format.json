@@ -11335,6 +11335,310 @@
       "expected": "Since you last looked"
     },
     {
+      "id": "en home.why",
+      "locale": "en-GB",
+      "message": "Why?",
+      "args": {},
+      "expected": "Why?"
+    },
+    {
+      "id": "en home.allClear.title",
+      "locale": "en-GB",
+      "message": "Nothing needs you",
+      "args": {},
+      "expected": "Nothing needs you"
+    },
+    {
+      "id": "en home.allClear.body agents=0",
+      "locale": "en-GB",
+      "message": "{agents, plural, =0 {Nothing is running right now.} one {# agent is working. Come back when something needs a decision.} other {# agents are working. Come back when something needs a decision.}}",
+      "args": {
+        "agents": 0
+      },
+      "expected": "Nothing is running right now."
+    },
+    {
+      "id": "en home.allClear.body agents=1",
+      "locale": "en-GB",
+      "message": "{agents, plural, =0 {Nothing is running right now.} one {# agent is working. Come back when something needs a decision.} other {# agents are working. Come back when something needs a decision.}}",
+      "args": {
+        "agents": 1
+      },
+      "expected": "1 agent is working. Come back when something needs a decision."
+    },
+    {
+      "id": "en home.allClear.body agents=2",
+      "locale": "en-GB",
+      "message": "{agents, plural, =0 {Nothing is running right now.} one {# agent is working. Come back when something needs a decision.} other {# agents are working. Come back when something needs a decision.}}",
+      "args": {
+        "agents": 2
+      },
+      "expected": "2 agents are working. Come back when something needs a decision."
+    },
+    {
+      "id": "en home.allClear.body agents=3",
+      "locale": "en-GB",
+      "message": "{agents, plural, =0 {Nothing is running right now.} one {# agent is working. Come back when something needs a decision.} other {# agents are working. Come back when something needs a decision.}}",
+      "args": {
+        "agents": 3
+      },
+      "expected": "3 agents are working. Come back when something needs a decision."
+    },
+    {
+      "id": "en home.allClear.body agents=10",
+      "locale": "en-GB",
+      "message": "{agents, plural, =0 {Nothing is running right now.} one {# agent is working. Come back when something needs a decision.} other {# agents are working. Come back when something needs a decision.}}",
+      "args": {
+        "agents": 10
+      },
+      "expected": "10 agents are working. Come back when something needs a decision."
+    },
+    {
+      "id": "en home.allClear.body agents=11",
+      "locale": "en-GB",
+      "message": "{agents, plural, =0 {Nothing is running right now.} one {# agent is working. Come back when something needs a decision.} other {# agents are working. Come back when something needs a decision.}}",
+      "args": {
+        "agents": 11
+      },
+      "expected": "11 agents are working. Come back when something needs a decision."
+    },
+    {
+      "id": "en home.allClear.body agents=99",
+      "locale": "en-GB",
+      "message": "{agents, plural, =0 {Nothing is running right now.} one {# agent is working. Come back when something needs a decision.} other {# agents are working. Come back when something needs a decision.}}",
+      "args": {
+        "agents": 99
+      },
+      "expected": "99 agents are working. Come back when something needs a decision."
+    },
+    {
+      "id": "en home.allClear.body agents=100",
+      "locale": "en-GB",
+      "message": "{agents, plural, =0 {Nothing is running right now.} one {# agent is working. Come back when something needs a decision.} other {# agents are working. Come back when something needs a decision.}}",
+      "args": {
+        "agents": 100
+      },
+      "expected": "100 agents are working. Come back when something needs a decision."
+    },
+    {
+      "id": "en home.allClear.body agents=101",
+      "locale": "en-GB",
+      "message": "{agents, plural, =0 {Nothing is running right now.} one {# agent is working. Come back when something needs a decision.} other {# agents are working. Come back when something needs a decision.}}",
+      "args": {
+        "agents": 101
+      },
+      "expected": "101 agents are working. Come back when something needs a decision."
+    },
+    {
+      "id": "en home.allClear.body agents=102",
+      "locale": "en-GB",
+      "message": "{agents, plural, =0 {Nothing is running right now.} one {# agent is working. Come back when something needs a decision.} other {# agents are working. Come back when something needs a decision.}}",
+      "args": {
+        "agents": 102
+      },
+      "expected": "102 agents are working. Come back when something needs a decision."
+    },
+    {
+      "id": "en home.allClear.body agents=103",
+      "locale": "en-GB",
+      "message": "{agents, plural, =0 {Nothing is running right now.} one {# agent is working. Come back when something needs a decision.} other {# agents are working. Come back when something needs a decision.}}",
+      "args": {
+        "agents": 103
+      },
+      "expected": "103 agents are working. Come back when something needs a decision."
+    },
+    {
+      "id": "en home.allClear.body agents=111",
+      "locale": "en-GB",
+      "message": "{agents, plural, =0 {Nothing is running right now.} one {# agent is working. Come back when something needs a decision.} other {# agents are working. Come back when something needs a decision.}}",
+      "args": {
+        "agents": 111
+      },
+      "expected": "111 agents are working. Come back when something needs a decision."
+    },
+    {
+      "id": "en home.allClear.body agents=1234",
+      "locale": "en-GB",
+      "message": "{agents, plural, =0 {Nothing is running right now.} one {# agent is working. Come back when something needs a decision.} other {# agents are working. Come back when something needs a decision.}}",
+      "args": {
+        "agents": 1234
+      },
+      "expected": "1,234 agents are working. Come back when something needs a decision."
+    },
+    {
+      "id": "en home.allClear.openBoard",
+      "locale": "en-GB",
+      "message": "Open board",
+      "args": {},
+      "expected": "Open board"
+    },
+    {
+      "id": "en home.needsYou.approvalsWhy",
+      "locale": "en-GB",
+      "message": "Approvals and agent questions appear here when a run asks. Answering them in place comes in a later update.",
+      "args": {},
+      "expected": "Approvals and agent questions appear here when a run asks. Answering them in place comes in a later update."
+    },
+    {
+      "id": "en home.readyQueue",
+      "locale": "en-GB",
+      "message": "Ready queue",
+      "args": {},
+      "expected": "Ready queue"
+    },
+    {
+      "id": "en home.readyQueue.locked",
+      "locale": "en-GB",
+      "message": "Queued work items show here once a project has a board.",
+      "args": {},
+      "expected": "Queued work items show here once a project has a board."
+    },
+    {
+      "id": "en home.readyQueue.why",
+      "locale": "en-GB",
+      "message": "The Ready queue needs work items on a board. That arrives with the board’s dispatcher.",
+      "args": {},
+      "expected": "The Ready queue needs work items on a board. That arrives with the board’s dispatcher."
+    },
+    {
+      "id": "en home.recentFinished.summary count=0",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# finished run} other {# finished runs}} since you last looked",
+      "args": {
+        "count": 0
+      },
+      "expected": "0 finished runs since you last looked"
+    },
+    {
+      "id": "en home.recentFinished.summary count=1",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# finished run} other {# finished runs}} since you last looked",
+      "args": {
+        "count": 1
+      },
+      "expected": "1 finished run since you last looked"
+    },
+    {
+      "id": "en home.recentFinished.summary count=2",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# finished run} other {# finished runs}} since you last looked",
+      "args": {
+        "count": 2
+      },
+      "expected": "2 finished runs since you last looked"
+    },
+    {
+      "id": "en home.recentFinished.summary count=3",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# finished run} other {# finished runs}} since you last looked",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 finished runs since you last looked"
+    },
+    {
+      "id": "en home.recentFinished.summary count=10",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# finished run} other {# finished runs}} since you last looked",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 finished runs since you last looked"
+    },
+    {
+      "id": "en home.recentFinished.summary count=11",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# finished run} other {# finished runs}} since you last looked",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 finished runs since you last looked"
+    },
+    {
+      "id": "en home.recentFinished.summary count=99",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# finished run} other {# finished runs}} since you last looked",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 finished runs since you last looked"
+    },
+    {
+      "id": "en home.recentFinished.summary count=100",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# finished run} other {# finished runs}} since you last looked",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 finished runs since you last looked"
+    },
+    {
+      "id": "en home.recentFinished.summary count=101",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# finished run} other {# finished runs}} since you last looked",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 finished runs since you last looked"
+    },
+    {
+      "id": "en home.recentFinished.summary count=102",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# finished run} other {# finished runs}} since you last looked",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 finished runs since you last looked"
+    },
+    {
+      "id": "en home.recentFinished.summary count=103",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# finished run} other {# finished runs}} since you last looked",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 finished runs since you last looked"
+    },
+    {
+      "id": "en home.recentFinished.summary count=111",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# finished run} other {# finished runs}} since you last looked",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 finished runs since you last looked"
+    },
+    {
+      "id": "en home.recentFinished.summary count=1234",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# finished run} other {# finished runs}} since you last looked",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 finished runs since you last looked"
+    },
+    {
+      "id": "en home.recentFinished.byline",
+      "locale": "en-GB",
+      "message": "From runs that finished on your machines — not a Manager retro yet.",
+      "args": {},
+      "expected": "From runs that finished on your machines — not a Manager retro yet."
+    },
+    {
+      "id": "en home.paused.title",
+      "locale": "en-GB",
+      "message": "Everything is paused",
+      "args": {},
+      "expected": "Everything is paused"
+    },
+    {
+      "id": "en home.paused.body",
+      "locale": "en-GB",
+      "message": "Resume when you want agents to continue.",
+      "args": {},
+      "expected": "Resume when you want agents to continue."
+    },
+    {
       "id": "en inbox.empty.body",
       "locale": "en-GB",
       "message": "Blocked runs, finished milestones and security alerts appear here as events arrive.",
@@ -25124,6 +25428,310 @@
       "message": "منذ آخر زيارة",
       "args": {},
       "expected": "منذ آخر زيارة"
+    },
+    {
+      "id": "ar home.why",
+      "locale": "ar-u-nu-latn",
+      "message": "لماذا؟",
+      "args": {},
+      "expected": "لماذا؟"
+    },
+    {
+      "id": "ar home.allClear.title",
+      "locale": "ar-u-nu-latn",
+      "message": "لا شيء بانتظارك",
+      "args": {},
+      "expected": "لا شيء بانتظارك"
+    },
+    {
+      "id": "ar home.allClear.body agents=0",
+      "locale": "ar-u-nu-latn",
+      "message": "{agents, plural, zero {لا يعمل شيء الآن.} one {يعمل وكيل واحد. عُد حين يحتاج قرارًا.} two {يعمل وكيلان. عُد حين يحتاج قرارًا.} few {يعمل # وكلاء. عُد حين يحتاج قرارًا.} many {يعمل # وكيلًا. عُد حين يحتاج قرارًا.} other {يعمل # وكيل. عُد حين يحتاج قرارًا.}}",
+      "args": {
+        "agents": 0
+      },
+      "expected": "لا يعمل شيء الآن."
+    },
+    {
+      "id": "ar home.allClear.body agents=1",
+      "locale": "ar-u-nu-latn",
+      "message": "{agents, plural, zero {لا يعمل شيء الآن.} one {يعمل وكيل واحد. عُد حين يحتاج قرارًا.} two {يعمل وكيلان. عُد حين يحتاج قرارًا.} few {يعمل # وكلاء. عُد حين يحتاج قرارًا.} many {يعمل # وكيلًا. عُد حين يحتاج قرارًا.} other {يعمل # وكيل. عُد حين يحتاج قرارًا.}}",
+      "args": {
+        "agents": 1
+      },
+      "expected": "يعمل وكيل واحد. عُد حين يحتاج قرارًا."
+    },
+    {
+      "id": "ar home.allClear.body agents=2",
+      "locale": "ar-u-nu-latn",
+      "message": "{agents, plural, zero {لا يعمل شيء الآن.} one {يعمل وكيل واحد. عُد حين يحتاج قرارًا.} two {يعمل وكيلان. عُد حين يحتاج قرارًا.} few {يعمل # وكلاء. عُد حين يحتاج قرارًا.} many {يعمل # وكيلًا. عُد حين يحتاج قرارًا.} other {يعمل # وكيل. عُد حين يحتاج قرارًا.}}",
+      "args": {
+        "agents": 2
+      },
+      "expected": "يعمل وكيلان. عُد حين يحتاج قرارًا."
+    },
+    {
+      "id": "ar home.allClear.body agents=3",
+      "locale": "ar-u-nu-latn",
+      "message": "{agents, plural, zero {لا يعمل شيء الآن.} one {يعمل وكيل واحد. عُد حين يحتاج قرارًا.} two {يعمل وكيلان. عُد حين يحتاج قرارًا.} few {يعمل # وكلاء. عُد حين يحتاج قرارًا.} many {يعمل # وكيلًا. عُد حين يحتاج قرارًا.} other {يعمل # وكيل. عُد حين يحتاج قرارًا.}}",
+      "args": {
+        "agents": 3
+      },
+      "expected": "يعمل 3 وكلاء. عُد حين يحتاج قرارًا."
+    },
+    {
+      "id": "ar home.allClear.body agents=10",
+      "locale": "ar-u-nu-latn",
+      "message": "{agents, plural, zero {لا يعمل شيء الآن.} one {يعمل وكيل واحد. عُد حين يحتاج قرارًا.} two {يعمل وكيلان. عُد حين يحتاج قرارًا.} few {يعمل # وكلاء. عُد حين يحتاج قرارًا.} many {يعمل # وكيلًا. عُد حين يحتاج قرارًا.} other {يعمل # وكيل. عُد حين يحتاج قرارًا.}}",
+      "args": {
+        "agents": 10
+      },
+      "expected": "يعمل 10 وكلاء. عُد حين يحتاج قرارًا."
+    },
+    {
+      "id": "ar home.allClear.body agents=11",
+      "locale": "ar-u-nu-latn",
+      "message": "{agents, plural, zero {لا يعمل شيء الآن.} one {يعمل وكيل واحد. عُد حين يحتاج قرارًا.} two {يعمل وكيلان. عُد حين يحتاج قرارًا.} few {يعمل # وكلاء. عُد حين يحتاج قرارًا.} many {يعمل # وكيلًا. عُد حين يحتاج قرارًا.} other {يعمل # وكيل. عُد حين يحتاج قرارًا.}}",
+      "args": {
+        "agents": 11
+      },
+      "expected": "يعمل 11 وكيلًا. عُد حين يحتاج قرارًا."
+    },
+    {
+      "id": "ar home.allClear.body agents=99",
+      "locale": "ar-u-nu-latn",
+      "message": "{agents, plural, zero {لا يعمل شيء الآن.} one {يعمل وكيل واحد. عُد حين يحتاج قرارًا.} two {يعمل وكيلان. عُد حين يحتاج قرارًا.} few {يعمل # وكلاء. عُد حين يحتاج قرارًا.} many {يعمل # وكيلًا. عُد حين يحتاج قرارًا.} other {يعمل # وكيل. عُد حين يحتاج قرارًا.}}",
+      "args": {
+        "agents": 99
+      },
+      "expected": "يعمل 99 وكيلًا. عُد حين يحتاج قرارًا."
+    },
+    {
+      "id": "ar home.allClear.body agents=100",
+      "locale": "ar-u-nu-latn",
+      "message": "{agents, plural, zero {لا يعمل شيء الآن.} one {يعمل وكيل واحد. عُد حين يحتاج قرارًا.} two {يعمل وكيلان. عُد حين يحتاج قرارًا.} few {يعمل # وكلاء. عُد حين يحتاج قرارًا.} many {يعمل # وكيلًا. عُد حين يحتاج قرارًا.} other {يعمل # وكيل. عُد حين يحتاج قرارًا.}}",
+      "args": {
+        "agents": 100
+      },
+      "expected": "يعمل 100 وكيل. عُد حين يحتاج قرارًا."
+    },
+    {
+      "id": "ar home.allClear.body agents=101",
+      "locale": "ar-u-nu-latn",
+      "message": "{agents, plural, zero {لا يعمل شيء الآن.} one {يعمل وكيل واحد. عُد حين يحتاج قرارًا.} two {يعمل وكيلان. عُد حين يحتاج قرارًا.} few {يعمل # وكلاء. عُد حين يحتاج قرارًا.} many {يعمل # وكيلًا. عُد حين يحتاج قرارًا.} other {يعمل # وكيل. عُد حين يحتاج قرارًا.}}",
+      "args": {
+        "agents": 101
+      },
+      "expected": "يعمل 101 وكيل. عُد حين يحتاج قرارًا."
+    },
+    {
+      "id": "ar home.allClear.body agents=102",
+      "locale": "ar-u-nu-latn",
+      "message": "{agents, plural, zero {لا يعمل شيء الآن.} one {يعمل وكيل واحد. عُد حين يحتاج قرارًا.} two {يعمل وكيلان. عُد حين يحتاج قرارًا.} few {يعمل # وكلاء. عُد حين يحتاج قرارًا.} many {يعمل # وكيلًا. عُد حين يحتاج قرارًا.} other {يعمل # وكيل. عُد حين يحتاج قرارًا.}}",
+      "args": {
+        "agents": 102
+      },
+      "expected": "يعمل 102 وكيل. عُد حين يحتاج قرارًا."
+    },
+    {
+      "id": "ar home.allClear.body agents=103",
+      "locale": "ar-u-nu-latn",
+      "message": "{agents, plural, zero {لا يعمل شيء الآن.} one {يعمل وكيل واحد. عُد حين يحتاج قرارًا.} two {يعمل وكيلان. عُد حين يحتاج قرارًا.} few {يعمل # وكلاء. عُد حين يحتاج قرارًا.} many {يعمل # وكيلًا. عُد حين يحتاج قرارًا.} other {يعمل # وكيل. عُد حين يحتاج قرارًا.}}",
+      "args": {
+        "agents": 103
+      },
+      "expected": "يعمل 103 وكلاء. عُد حين يحتاج قرارًا."
+    },
+    {
+      "id": "ar home.allClear.body agents=111",
+      "locale": "ar-u-nu-latn",
+      "message": "{agents, plural, zero {لا يعمل شيء الآن.} one {يعمل وكيل واحد. عُد حين يحتاج قرارًا.} two {يعمل وكيلان. عُد حين يحتاج قرارًا.} few {يعمل # وكلاء. عُد حين يحتاج قرارًا.} many {يعمل # وكيلًا. عُد حين يحتاج قرارًا.} other {يعمل # وكيل. عُد حين يحتاج قرارًا.}}",
+      "args": {
+        "agents": 111
+      },
+      "expected": "يعمل 111 وكيلًا. عُد حين يحتاج قرارًا."
+    },
+    {
+      "id": "ar home.allClear.body agents=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "{agents, plural, zero {لا يعمل شيء الآن.} one {يعمل وكيل واحد. عُد حين يحتاج قرارًا.} two {يعمل وكيلان. عُد حين يحتاج قرارًا.} few {يعمل # وكلاء. عُد حين يحتاج قرارًا.} many {يعمل # وكيلًا. عُد حين يحتاج قرارًا.} other {يعمل # وكيل. عُد حين يحتاج قرارًا.}}",
+      "args": {
+        "agents": 1234
+      },
+      "expected": "يعمل 1,234 وكيلًا. عُد حين يحتاج قرارًا."
+    },
+    {
+      "id": "ar home.allClear.openBoard",
+      "locale": "ar-u-nu-latn",
+      "message": "فتح اللوحة",
+      "args": {},
+      "expected": "فتح اللوحة"
+    },
+    {
+      "id": "ar home.needsYou.approvalsWhy",
+      "locale": "ar-u-nu-latn",
+      "message": "تظهر هنا الموافقات وأسئلة الوكلاء حين يطلب تشغيلٌ ذلك. الإجابة من الصفحة نفسها تأتي في تحديث لاحق.",
+      "args": {},
+      "expected": "تظهر هنا الموافقات وأسئلة الوكلاء حين يطلب تشغيلٌ ذلك. الإجابة من الصفحة نفسها تأتي في تحديث لاحق."
+    },
+    {
+      "id": "ar home.readyQueue",
+      "locale": "ar-u-nu-latn",
+      "message": "طابور الجاهز",
+      "args": {},
+      "expected": "طابور الجاهز"
+    },
+    {
+      "id": "ar home.readyQueue.locked",
+      "locale": "ar-u-nu-latn",
+      "message": "تظهر عناصر العمل المنتظرة هنا بعد أن يكون للمشروع لوحة.",
+      "args": {},
+      "expected": "تظهر عناصر العمل المنتظرة هنا بعد أن يكون للمشروع لوحة."
+    },
+    {
+      "id": "ar home.readyQueue.why",
+      "locale": "ar-u-nu-latn",
+      "message": "طابور الجاهز يحتاج عناصر عمل على اللوحة. يصل ذلك مع موزّع اللوحة.",
+      "args": {},
+      "expected": "طابور الجاهز يحتاج عناصر عمل على اللوحة. يصل ذلك مع موزّع اللوحة."
+    },
+    {
+      "id": "ar home.recentFinished.summary count=0",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تشغيلات منتهية منذ آخر زيارة} one {تشغيل منتهٍ واحد منذ آخر زيارة} two {تشغيلان منتهيان منذ آخر زيارة} few {# تشغيلات منتهية منذ آخر زيارة} many {# تشغيلًا منتهيًا منذ آخر زيارة} other {# تشغيل منتهٍ منذ آخر زيارة}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "لا تشغيلات منتهية منذ آخر زيارة"
+    },
+    {
+      "id": "ar home.recentFinished.summary count=1",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تشغيلات منتهية منذ آخر زيارة} one {تشغيل منتهٍ واحد منذ آخر زيارة} two {تشغيلان منتهيان منذ آخر زيارة} few {# تشغيلات منتهية منذ آخر زيارة} many {# تشغيلًا منتهيًا منذ آخر زيارة} other {# تشغيل منتهٍ منذ آخر زيارة}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "تشغيل منتهٍ واحد منذ آخر زيارة"
+    },
+    {
+      "id": "ar home.recentFinished.summary count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تشغيلات منتهية منذ آخر زيارة} one {تشغيل منتهٍ واحد منذ آخر زيارة} two {تشغيلان منتهيان منذ آخر زيارة} few {# تشغيلات منتهية منذ آخر زيارة} many {# تشغيلًا منتهيًا منذ آخر زيارة} other {# تشغيل منتهٍ منذ آخر زيارة}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "تشغيلان منتهيان منذ آخر زيارة"
+    },
+    {
+      "id": "ar home.recentFinished.summary count=3",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تشغيلات منتهية منذ آخر زيارة} one {تشغيل منتهٍ واحد منذ آخر زيارة} two {تشغيلان منتهيان منذ آخر زيارة} few {# تشغيلات منتهية منذ آخر زيارة} many {# تشغيلًا منتهيًا منذ آخر زيارة} other {# تشغيل منتهٍ منذ آخر زيارة}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 تشغيلات منتهية منذ آخر زيارة"
+    },
+    {
+      "id": "ar home.recentFinished.summary count=10",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تشغيلات منتهية منذ آخر زيارة} one {تشغيل منتهٍ واحد منذ آخر زيارة} two {تشغيلان منتهيان منذ آخر زيارة} few {# تشغيلات منتهية منذ آخر زيارة} many {# تشغيلًا منتهيًا منذ آخر زيارة} other {# تشغيل منتهٍ منذ آخر زيارة}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 تشغيلات منتهية منذ آخر زيارة"
+    },
+    {
+      "id": "ar home.recentFinished.summary count=11",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تشغيلات منتهية منذ آخر زيارة} one {تشغيل منتهٍ واحد منذ آخر زيارة} two {تشغيلان منتهيان منذ آخر زيارة} few {# تشغيلات منتهية منذ آخر زيارة} many {# تشغيلًا منتهيًا منذ آخر زيارة} other {# تشغيل منتهٍ منذ آخر زيارة}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 تشغيلًا منتهيًا منذ آخر زيارة"
+    },
+    {
+      "id": "ar home.recentFinished.summary count=99",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تشغيلات منتهية منذ آخر زيارة} one {تشغيل منتهٍ واحد منذ آخر زيارة} two {تشغيلان منتهيان منذ آخر زيارة} few {# تشغيلات منتهية منذ آخر زيارة} many {# تشغيلًا منتهيًا منذ آخر زيارة} other {# تشغيل منتهٍ منذ آخر زيارة}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 تشغيلًا منتهيًا منذ آخر زيارة"
+    },
+    {
+      "id": "ar home.recentFinished.summary count=100",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تشغيلات منتهية منذ آخر زيارة} one {تشغيل منتهٍ واحد منذ آخر زيارة} two {تشغيلان منتهيان منذ آخر زيارة} few {# تشغيلات منتهية منذ آخر زيارة} many {# تشغيلًا منتهيًا منذ آخر زيارة} other {# تشغيل منتهٍ منذ آخر زيارة}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 تشغيل منتهٍ منذ آخر زيارة"
+    },
+    {
+      "id": "ar home.recentFinished.summary count=101",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تشغيلات منتهية منذ آخر زيارة} one {تشغيل منتهٍ واحد منذ آخر زيارة} two {تشغيلان منتهيان منذ آخر زيارة} few {# تشغيلات منتهية منذ آخر زيارة} many {# تشغيلًا منتهيًا منذ آخر زيارة} other {# تشغيل منتهٍ منذ آخر زيارة}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 تشغيل منتهٍ منذ آخر زيارة"
+    },
+    {
+      "id": "ar home.recentFinished.summary count=102",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تشغيلات منتهية منذ آخر زيارة} one {تشغيل منتهٍ واحد منذ آخر زيارة} two {تشغيلان منتهيان منذ آخر زيارة} few {# تشغيلات منتهية منذ آخر زيارة} many {# تشغيلًا منتهيًا منذ آخر زيارة} other {# تشغيل منتهٍ منذ آخر زيارة}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 تشغيل منتهٍ منذ آخر زيارة"
+    },
+    {
+      "id": "ar home.recentFinished.summary count=103",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تشغيلات منتهية منذ آخر زيارة} one {تشغيل منتهٍ واحد منذ آخر زيارة} two {تشغيلان منتهيان منذ آخر زيارة} few {# تشغيلات منتهية منذ آخر زيارة} many {# تشغيلًا منتهيًا منذ آخر زيارة} other {# تشغيل منتهٍ منذ آخر زيارة}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 تشغيلات منتهية منذ آخر زيارة"
+    },
+    {
+      "id": "ar home.recentFinished.summary count=111",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تشغيلات منتهية منذ آخر زيارة} one {تشغيل منتهٍ واحد منذ آخر زيارة} two {تشغيلان منتهيان منذ آخر زيارة} few {# تشغيلات منتهية منذ آخر زيارة} many {# تشغيلًا منتهيًا منذ آخر زيارة} other {# تشغيل منتهٍ منذ آخر زيارة}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 تشغيلًا منتهيًا منذ آخر زيارة"
+    },
+    {
+      "id": "ar home.recentFinished.summary count=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تشغيلات منتهية منذ آخر زيارة} one {تشغيل منتهٍ واحد منذ آخر زيارة} two {تشغيلان منتهيان منذ آخر زيارة} few {# تشغيلات منتهية منذ آخر زيارة} many {# تشغيلًا منتهيًا منذ آخر زيارة} other {# تشغيل منتهٍ منذ آخر زيارة}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 تشغيلًا منتهيًا منذ آخر زيارة"
+    },
+    {
+      "id": "ar home.recentFinished.byline",
+      "locale": "ar-u-nu-latn",
+      "message": "من تشغيلات انتهت على أجهزتك، وليست مراجعة المدير بعد.",
+      "args": {},
+      "expected": "من تشغيلات انتهت على أجهزتك، وليست مراجعة المدير بعد."
+    },
+    {
+      "id": "ar home.paused.title",
+      "locale": "ar-u-nu-latn",
+      "message": "كل شيء متوقف مؤقتًا",
+      "args": {},
+      "expected": "كل شيء متوقف مؤقتًا"
+    },
+    {
+      "id": "ar home.paused.body",
+      "locale": "ar-u-nu-latn",
+      "message": "استأنف حين تريد أن يتابع الوكلاء.",
+      "args": {},
+      "expected": "استأنف حين تريد أن يتابع الوكلاء."
     },
     {
       "id": "ar inbox.empty.body",

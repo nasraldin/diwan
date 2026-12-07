@@ -1850,6 +1850,16 @@
       "accounts": 2
     }
   },
+  "home.allClear.body": {
+    "args": {
+      "agents": 3
+    }
+  },
+  "home.recentFinished.summary": {
+    "args": {
+      "count": 4
+    }
+  },
   "machines.rowSummary": {
     "args": {
       "online": 2,

@@ -1611,3 +1611,18 @@ body {
   flex-direction: column;
   gap: 8px;
 }
+
+.dw-ready-queue {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-block-start: 8px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--ds-material-hairline);
+}
+.dw-ready-queue[data-locked="true"] {
+  opacity: 0.85;
+}
+.dw-ready-queue .dw-section__title {
+  gap: 6px;
+}

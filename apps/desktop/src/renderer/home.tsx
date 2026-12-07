@@ -6,11 +6,12 @@ import {
   CountBadge,
   DigestCard,
   EmptyState,
+  Icon,
   InlineAlert,
   RunRow,
   TaskCardCompact,
 } from "@diwan/ui";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { displayText } from "./agent-text.js";
 import { api, problemKey, useConnection } from "./api.js";
@@ -23,10 +24,26 @@ import { StartRunDialog } from "./start-run.js";
 import { runCostShort, staleNotice } from "./usage-present.js";
 import { AccountCard, useUsage } from "./usage-view.js";
 
+/** "Why?" pill with the same tooltip as a locked checklist step. */
+function WhyTip({ label, reason }: Readonly<{ label: string; reason: string }>): React.JSX.Element {
+  const id = useId();
+  return (
+    <span className="dw-checklist-item__why">
+      <button type="button" className="dw-checklist-item__pill" aria-describedby={id}>
+        {label}
+      </button>
+      <span id={id} role="tooltip" className="dw-checklist-item__tooltip">
+        {reason}
+      </span>
+    </span>
+  );
+}
+
 /**
  * S01's rail, *Usage today*: one Account Meter per provider account (the Usage view's account card:
  * state, what it used today with ≈ for estimates, what is left of a subscription, and a cooling
- * account's limit with its reset time), and a way to the Usage view.
+ * account's limit with its reset time), and a way to the Usage view. Below it, *Ready queue* stays
+ * locked until work items exist (DIW-209).
  */
 function UsageToday({ runners }: Readonly<{ runners: Runner[] }>): React.JSX.Element {
   const { t, intl } = useT();
@@ -61,7 +78,24 @@ function UsageToday({ runners }: Readonly<{ runners: Runner[] }>): React.JSX.Ele
         error={t("usage.error.title")}
         loading={t("usage.loading")}
       />
+      <ReadyQueueLocked />
     </aside>
+  );
+}
+
+function ReadyQueueLocked(): React.JSX.Element {
+  const { t } = useT();
+  return (
+    <section className="dw-ready-queue" aria-labelledby="ready-queue" data-locked="true">
+      <div className="dw-section__head">
+        <h2 id="ready-queue" className="dw-section__title">
+          <Icon name="Lock" size={14} />
+          {t("home.readyQueue")}
+        </h2>
+        <WhyTip label={t("home.why")} reason={t("home.readyQueue.why")} />
+      </div>
+      <p className="dw-type-caption dw-text-tertiary">{t("home.readyQueue.locked")}</p>
+    </section>
   );
 }
 
@@ -117,9 +151,9 @@ export interface HomeProps {
 }
 
 /**
- * S01 Home: greeting, the runs still going and starting a run (DIW-113), and the rail's
- * *Usage today* (DIW-114). Needs you, Since you last looked and the rail's Ready queue come with
- * the tasks that make their data (approvals, questions, retro, board).
+ * S01 Home (Figma 01 · Home, `79:2`): greeting, Needs you, Running now, Since you last looked,
+ * and the rail. Approvals, agent questions, the Manager digest and the Ready queue wait on their
+ * own tasks — those spots stay empty or locked with the reason, with no fake actions.
  */
 export function Home({
   ownerName,
@@ -140,7 +174,6 @@ export function Home({
   const completedRecent = shell.recentRuns.filter(
     (r) => r.state === "succeeded" || r.state === "handed_off",
   );
-  const recentUsd = completedRecent.reduce((sum, r) => sum + (r.usage.costUsd ?? 0), 0);
   const pause = async (run: Run) => {
     setProblem(null);
     try {
@@ -162,6 +195,19 @@ export function Home({
             <h1 className="dw-title-xl">{t(greetingKey(new Date()), { name: ownerName })}</h1>
             <p className="dw-subtitle">{t("home.summary", { running, machines: online })}</p>
           </div>
+          {shell.globalPaused && (
+            <Banner
+              tone="Warning"
+              title={t("home.paused.title")}
+              body={t("home.paused.body")}
+              action={{
+                label: t("shell.resumeAll"),
+                onClick: () => {
+                  shell.setPauseConfirmOpen(true);
+                },
+              }}
+            />
+          )}
           {!connection.connected && (
             <Banner
               tone="Offline"
@@ -179,14 +225,35 @@ export function Home({
               body={t("home.offline.body")}
             />
           )}
-          {needsYou.length > 0 && (
-            <section className="dw-section" aria-labelledby="needs-you">
-              <div className="dw-section__head">
-                <h2 id="needs-you" className="dw-section__title">
-                  {t("home.needsYou")}
+          <section className="dw-section" aria-labelledby="needs-you">
+            <div className="dw-section__head">
+              <h2 id="needs-you" className="dw-section__title">
+                {t("home.needsYou")}
+                {needsYou.length > 0 && (
                   <CountBadge count={String(needsYou.length)} tone="Attention" />
-                </h2>
-              </div>
+                )}
+              </h2>
+              {needsYou.length === 0 && (
+                <WhyTip label={t("home.why")} reason={t("home.needsYou.approvalsWhy")} />
+              )}
+            </div>
+            {needsYou.length === 0 ? (
+              <EmptyState
+                icon="Check"
+                title={t("home.allClear.title")}
+                body={t("home.allClear.body", { agents: Math.max(running, 0) })}
+                action={
+                  <CapsuleButton
+                    variant="Prominent"
+                    onClick={() => {
+                      navigate({ page: "board" });
+                    }}
+                  >
+                    {t("home.allClear.openBoard")}
+                  </CapsuleButton>
+                }
+              />
+            ) : (
               <div className="dw-list">
                 {needsYou.map((run) => {
                   const agent = agentOf(run.adapter);
@@ -204,8 +271,8 @@ export function Home({
                   );
                 })}
               </div>
-            </section>
-          )}
+            )}
+          </section>
           <section className="dw-section" aria-labelledby="running-now">
             <div className="dw-section__head">
               <h2 id="running-now" className="dw-section__title">
@@ -244,10 +311,8 @@ export function Home({
                 </h2>
               </div>
               <DigestCard
-                summary={t("overview.digestSummary", {
-                  count: completedRecent.length,
-                  cost: `$${recentUsd.toFixed(2)}`,
-                })}
+                summary={t("home.recentFinished.summary", { count: completedRecent.length })}
+                byline={t("home.recentFinished.byline")}
                 actionLabel={t("nav.usage")}
                 onAction={() => {
                   navigate({ page: "usage" });

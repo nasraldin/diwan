@@ -42,6 +42,12 @@
 - Checked live (`APP_DATA_DIR=/private/tmp/diwan-s14b`, signed in, no runner): EN dark, AR dark, AR light. Not checked live: C1–C3 done states and the dashboard, because *Set up this Mac* opens the native folder picker. The unit tests cover them; the e2e run should too.
 - Follow-ups to record as tasks: (1) the Go node stays *starting* when `APP_DATA_DIR` is under `/tmp`, because `/tmp` is a symlink to `/private/tmp` and the postmaster path check compares the two; (2) System › Machines should reuse `AddMachineDialog` instead of showing the bare code; (3) the Figma PathField has a folder icon inside the field, and ours does not.
 
+## Home S01 against Figma page 1:3 / section `79:2` (7 Dec 2026)
+- Same gap rule as S14: real data only; missing backends stay empty or locked with *Why?*.
+- Built: always-on *Needs you* (waiting/failed *Task Card Compact*, or *All clear* + *Open board*), *Why?* for approvals/questions (DIW-403/216), *Since you last looked* from finished runs without claiming Manager (DIW-505), paused warning banner on `shell.globalPaused`, locked *Ready queue* under *Usage today* (DIW-209). i18n EN/AR + context samples.
+- Checked live (`/private/tmp/diwan-s14b`, EN light): All clear + locked Ready queue. Not live: Needs-you cards, finished digest, paused banner with real paused runs.
+- Deviations and remaining gaps: `docs/screens/S01-home.md` › Implementation (Home against Figma `79:2`).
+
 ## Open / Backend Limitations (No Demo Data)
 - Dedicated backend RPCs for project task boards/dependencies (`S02`/`S03`), approval resolution queues (`S05`), remote assistant inference (`S16`), multi-day historical usage windows (`S08`), workspace autonomy writes (`S09`), and external skill registries (`S18`) are not exposed yet on the Go node. Those screens read real `runs`, `runners`, `providerAccounts`, `workspaces`, `owner`, `usage`, `devices`, and `health` endpoints and display honest unavailable notices where write/query endpoints do not yet exist.
 - Before merging: update the PR link placeholder in `CHANGELOG.md` once the PR is opened, refresh VM e2e screenshots for `docs/user-guide/` if required (`pnpm e2e` + `node scripts/user-guide/copy-screenshots.mjs`) or include the `User guide:` waiver in the PR body, and remove this `HANDOFF.md` in a final commit (`docs/16 §2`).
