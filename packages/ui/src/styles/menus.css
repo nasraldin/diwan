@@ -10,12 +10,24 @@
   display: flex;
   flex-direction: column;
   inline-size: 280px;
+  max-block-size: min(480px, calc(100dvh - 96px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--ds-space-6);
   border-radius: 16px;
   background: var(--ds-ui-glass-thick-82);
   backdrop-filter: var(--ds-ui-glass-pane-blur);
   border: 1px solid var(--ds-ui-glass-edge-95);
   box-shadow: var(--ds-ui-glass-pane-shadow);
+}
+
+/* Inside the sidebar: width follows the sidebar, position comes from the trigger.
+   Opaque so rows behind the card do not show through the glass. */
+.dw-glass-menu--sidebar {
+  position: absolute;
+  z-index: 6;
+  inline-size: auto;
+  background: var(--ds-material-group);
 }
 
 .dw-glass-menu__head {

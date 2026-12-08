@@ -1,7 +1,6 @@
 import type { Run, Runner } from "@diwan/contracts";
 import {
   AccountMenu,
-  AssistantAvatar,
   Avatar,
   Breadcrumb,
   type BreadcrumbItem,
@@ -9,7 +8,6 @@ import {
   type CommandPaletteItem,
   GlassIconButton,
   Icon,
-  LogoSymbol,
   MachinesMenu,
   ModalShell,
   NavItem,
@@ -22,6 +20,8 @@ import {
 } from "@diwan/ui";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
+import { characterNameKey } from "../assistant-character.js";
+import { CharacterMark } from "../character-mark.js";
 import { desktop } from "../bridge.js";
 import { useT } from "../i18n.js";
 import { isLive } from "../present.js";
@@ -138,6 +138,8 @@ export function AppShell({
   const runners = chromeCtx?.chrome.runners ?? runnersProp ?? shell.runners;
   const runs = chromeCtx?.chrome.runs ?? runsProp ?? shell.runs ?? [];
   const iconOnly = prefs.toolbarLabels === "icon-only";
+  const assistantName = t(characterNameKey(prefs.character));
+  const askLabel = t("assistant.askNamed", { name: assistantName });
 
   const [machinesMenuOpen, setMachinesMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -555,12 +557,11 @@ export function AppShell({
               </>
             )}
           </button>
-        </Sidebar>
 
-        <div className="dw-app__sidebar-menus">
           <MachinesMenu
             open={machinesMenuOpen}
             triggerRef={machinesTriggerRef}
+            placement="sidebar"
             onClose={() => {
               setMachinesMenuOpen(false);
             }}
@@ -609,6 +610,8 @@ export function AppShell({
           <AccountMenu
             open={accountMenuOpen}
             triggerRef={accountTriggerRef}
+            placement="sidebar"
+            showIdentity={false}
             onClose={() => {
               setAccountMenuOpen(false);
             }}
@@ -625,6 +628,14 @@ export function AppShell({
                   trailing: "⌘,",
                   onSelect: () => {
                     openSettings("account");
+                  },
+                },
+                {
+                  id: "acc-usage",
+                  icon: "Usage",
+                  label: t("nav.usage"),
+                  onSelect: () => {
+                    navigate({ page: "usage" });
                   },
                 },
                 {
@@ -661,7 +672,7 @@ export function AppShell({
               ],
             ]}
           />
-        </div>
+        </Sidebar>
       </div>
 
       {sidebar.overlay && (
@@ -718,19 +729,19 @@ export function AppShell({
             className="dw-toolbar-assistant"
             data-active={shell.sidePanel === "assistant" ? "true" : undefined}
             data-icon-only={iconOnly ? "true" : undefined}
-            aria-label={t("assistant.ask")}
+            aria-label={askLabel}
             aria-pressed={shell.sidePanel === "assistant"}
             onClick={() => {
               shell.setSidePanel(shell.sidePanel === "assistant" ? null : "assistant");
             }}
           >
-            {/* Icon-only: same circular glass control as Pause/Bell — bloom alone, no nested pill. */}
-            {iconOnly ? (
-              <LogoSymbol variant="Color" size={20} />
-            ) : (
+            <span className="dw-toolbar-assistant__mark" data-character={prefs.character}>
+              <CharacterMark id={prefs.character} />
+            </span>
+            {!iconOnly && (
               <>
-                <AssistantAvatar size="SM" />
-                <span>{t("assistant.ask")}</span>
+                <span className="dw-toolbar-assistant__label">{askLabel}</span>
+                <span className="dw-toolbar-search__kbd dw-mono dw-ltr">⌘J</span>
               </>
             )}
           </button>
@@ -769,17 +780,6 @@ export function AppShell({
       )}
 
       {askOverlayOpen && (
-        <button
-          type="button"
-          className="dw-app__ask-scrim"
-          aria-label={t("common.close")}
-          onClick={() => {
-            shell.setSidePanel(null);
-          }}
-        />
-      )}
-
-      {askOverlayOpen && (
         <div
           ref={askPanelRef}
           className="dw-app__dock-side"
@@ -798,7 +798,7 @@ export function AppShell({
         items={paletteItems}
         noResultsTitle={t("palette.noResults")}
         noResultsDescription={t("palette.noResultsHint")}
-        askLabel={t("assistant.ask")}
+        askLabel={askLabel}
         onAskAssistant={() => {
           shell.setCommandPaletteOpen(false);
           shell.setSidePanel("assistant");

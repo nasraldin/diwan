@@ -1,10 +1,13 @@
 .dw-cmd-palette {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
   padding: 0;
   border: 0;
   background: transparent;
   inline-size: min(600px, calc(100vw - 32px));
   max-inline-size: min(600px, calc(100vw - 32px));
-  max-block-size: min(560px, calc(100vh - 140px));
+  max-block-size: min(560px, calc(100dvh - 140px));
   margin-block: 88px auto;
   margin-inline: auto;
   overflow: hidden;
@@ -20,8 +23,8 @@
   display: flex;
   flex-direction: column;
   inline-size: 100%;
-  max-block-size: 100%;
   min-block-size: 0;
+  max-block-size: min(560px, calc(100dvh - 140px));
   border-radius: 18px;
   background: var(--ds-ui-glass-thick-82);
   backdrop-filter: var(--ds-ui-glass-pane-blur);
@@ -58,8 +61,12 @@
 .dw-cmd-palette__list {
   flex: 1 1 auto;
   min-block-size: 0;
-  overflow-block: auto;
+  /* A definite cap so the list scrolls. A percentage max-height never resolves here:
+     the dialog's height is fit-content, so the body was clipped with no scrollbar. */
+  max-block-size: min(420px, calc(100dvh - 240px));
+  overflow-y: auto;
   overflow-inline: hidden;
+  overscroll-behavior: contain;
   padding: var(--ds-space-8);
   display: flex;
   flex-direction: column;

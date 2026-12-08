@@ -87,6 +87,12 @@ export function CommandPalette({
     setActiveIndex(0);
   }, [query]);
 
+  useEffect(() => {
+    if (!open) return;
+    const active = ref.current?.querySelector('[role="option"][aria-selected="true"]');
+    if (active instanceof HTMLElement) active.scrollIntoView({ block: "nearest" });
+  }, [open, activeIndex, query]);
+
   const grouped = new Map<string, CommandPaletteItem[]>();
   for (const item of filtered) {
     const list = grouped.get(item.group) ?? [];

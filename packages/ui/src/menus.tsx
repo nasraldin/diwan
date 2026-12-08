@@ -92,6 +92,13 @@ export interface AccountMenuProps {
   onClose: () => void;
   /** Optional trigger element excluded from outside-click dismissal so clicking it toggles cleanly. */
   triggerRef?: React.RefObject<HTMLElement | null>;
+  /**
+   * `sidebar` draws the menu inside the sidebar, above the trigger.
+   * `flyout` anchors it to the end side of the trigger.
+   */
+  placement?: "flyout" | "sidebar";
+  /** When false, the account row under the menu is the identity and the card starts at the actions. */
+  showIdentity?: boolean;
   name: string;
   handle: string;
   roleLabel?: string;
@@ -137,6 +144,57 @@ function useMenuDismiss(
   }, [open, onClose, menuRef, triggerRef]);
 }
 
+/**
+ * Places a glass menu inside its sidebar: above the trigger, within the sidebar's edges,
+ * scrolling when the list is taller than the room above the row. Collapsed rails stay
+ * readable by using the expanded sidebar width and letting that panel paint.
+ */
+function useContainedSidebarMenu(
+  open: boolean,
+  menuRef: React.RefObject<HTMLDivElement | null>,
+  triggerRef?: React.RefObject<HTMLElement | null>,
+): void {
+  useLayoutEffect(() => {
+    if (!open) return;
+    const menu = menuRef.current;
+    const trigger = triggerRef?.current ?? null;
+    if (menu === null || trigger === null) return;
+    const sidebar = trigger.closest(".dw-sidebar");
+    if (!(sidebar instanceof HTMLElement)) return;
+
+    const place = (): void => {
+      const side = sidebar.getBoundingClientRect();
+      const trig = trigger.getBoundingClientRect();
+      const gap = readAnchorGapPx(menu);
+      const topReserve = 56;
+      const collapsed = sidebar.dataset["mode"] === "collapsed";
+      const bottom = Math.max(gap, side.bottom - trig.top + gap);
+      const maxHeight = Math.max(120, trig.top - side.top - gap - topReserve);
+      menu.style.position = "absolute";
+      menu.style.insetBlockEnd = `${String(bottom)}px`;
+      menu.style.insetBlockStart = "auto";
+      menu.style.maxBlockSize = `${String(maxHeight)}px`;
+      if (collapsed) {
+        menu.style.insetInlineStart = "8px";
+        menu.style.insetInlineEnd = "auto";
+        menu.style.inlineSize = "calc(var(--ds-layout-sidebar-expanded) - 16px)";
+        sidebar.style.overflow = "visible";
+      } else {
+        menu.style.insetInlineStart = "8px";
+        menu.style.insetInlineEnd = "8px";
+        menu.style.inlineSize = "auto";
+        sidebar.style.overflow = "hidden";
+      }
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => {
+      sidebar.style.overflow = "";
+      window.removeEventListener("resize", place);
+    };
+  }, [open, menuRef, triggerRef]);
+}
+
 /** Anchors a glass menu to its sidebar trigger with fixed, RTL-safe placement. */
 function useSidebarMenuAnchor(
   open: boolean,
@@ -170,6 +228,8 @@ export function AccountMenu({
   open,
   onClose,
   triggerRef,
+  placement = "flyout",
+  showIdentity = true,
   name,
   handle,
   roleLabel,
@@ -178,27 +238,38 @@ export function AccountMenu({
   className,
 }: Readonly<AccountMenuProps>): React.JSX.Element | null {
   const ref = useRef<HTMLDivElement>(null);
+  const inside = placement === "sidebar";
 
   useMenuDismiss(open, onClose, ref, triggerRef);
-  useSidebarMenuAnchor(open, ref, triggerRef);
+  useSidebarMenuAnchor(open && !inside, ref, triggerRef);
+  useContainedSidebarMenu(open && inside, ref, triggerRef);
 
   if (!open) return null;
 
   return (
-    <div ref={ref} className={cx("dw-glass-menu", className)} role="menu" aria-label={name}>
-      <div className="dw-glass-menu__head">
-        <Avatar provider="You" size="MD" {...(initial !== undefined ? { initial } : {})} />
-        <div className="dw-glass-menu__identity">
-          <p className="dw-glass-menu__name">{name}</p>
-          <p className="dw-glass-menu__handle dw-mono dw-ltr">{handle}</p>
+    <div
+      ref={ref}
+      className={cx("dw-glass-menu", inside && "dw-glass-menu--sidebar", className)}
+      role="menu"
+      aria-label={name}
+    >
+      {showIdentity && (
+        <div className="dw-glass-menu__head">
+          <Avatar provider="You" size="MD" {...(initial !== undefined ? { initial } : {})} />
+          <div className="dw-glass-menu__identity">
+            <p className="dw-glass-menu__name">{name}</p>
+            <p className="dw-glass-menu__handle dw-mono dw-ltr">{handle}</p>
+          </div>
+          {roleLabel && <Tag tone="neutral">{roleLabel}</Tag>}
         </div>
-        {roleLabel && <Tag tone="neutral">{roleLabel}</Tag>}
-      </div>
+      )}
       {groups.map((items, groupIdx) => (
         <div key={groupIdx} className="dw-glass-menu__group">
-          <div className="dw-glass-menu__sep">
-            <Divider />
-          </div>
+          {(showIdentity || groupIdx > 0) && (
+            <div className="dw-glass-menu__sep">
+              <Divider />
+            </div>
+          )}
           {items.map((item) => (
             <button
               key={item.id}
@@ -236,6 +307,8 @@ export interface MachinesMenuProps {
   onClose: () => void;
   /** Optional trigger element excluded from outside-click dismissal so clicking it toggles cleanly. */
   triggerRef?: React.RefObject<HTMLElement | null>;
+  /** `sidebar` draws the menu inside the sidebar, above the trigger. */
+  placement?: "flyout" | "sidebar";
   title: string;
   summary: string;
   machines: readonly MachineMenuRow[];
@@ -251,6 +324,7 @@ export function MachinesMenu({
   open,
   onClose,
   triggerRef,
+  placement = "flyout",
   title,
   summary,
   machines,
@@ -259,14 +333,21 @@ export function MachinesMenu({
   className,
 }: Readonly<MachinesMenuProps>): React.JSX.Element | null {
   const ref = useRef<HTMLDivElement>(null);
+  const inside = placement === "sidebar";
 
   useMenuDismiss(open, onClose, ref, triggerRef);
-  useSidebarMenuAnchor(open, ref, triggerRef);
+  useSidebarMenuAnchor(open && !inside, ref, triggerRef);
+  useContainedSidebarMenu(open && inside, ref, triggerRef);
 
   if (!open) return null;
 
   return (
-    <div ref={ref} className={cx("dw-glass-menu", className)} role="menu" aria-label={title}>
+    <div
+      ref={ref}
+      className={cx("dw-glass-menu", inside && "dw-glass-menu--sidebar", className)}
+      role="menu"
+      aria-label={title}
+    >
       <div className="dw-glass-menu__head dw-glass-menu__head--stacked">
         <p className="dw-glass-menu__name">{title}</p>
         <p className="dw-glass-menu__handle">{summary}</p>
