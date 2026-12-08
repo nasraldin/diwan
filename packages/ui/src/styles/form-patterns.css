@@ -25,13 +25,14 @@
 .dw-path-field__input {
   flex: 1 1 auto;
   min-inline-size: 0;
-  block-size: 32px;
+  box-sizing: border-box;
+  block-size: 40px;
   padding-inline: var(--ds-space-12);
-  border-radius: var(--ds-radius-md);
+  border-radius: 10px;
   border: 1px solid var(--ds-border-input);
-  background: var(--ds-bg-surface);
+  background: var(--ds-material-group);
   color: var(--ds-text-primary);
-  font-size: 13px;
+  font: 400 14px / var(--ds-type-body-m-line-height) var(--ds-font-sans);
 }
 
 .dw-secret-field[data-error="true"] .dw-secret-field__input {
@@ -69,13 +70,14 @@
 }
 
 .dw-date-range__input {
-  block-size: 32px;
-  padding-inline: var(--ds-space-10);
-  border-radius: var(--ds-radius-md);
+  box-sizing: border-box;
+  block-size: 40px;
+  padding-inline: var(--ds-space-12);
+  border-radius: 10px;
   border: 1px solid var(--ds-border-input);
-  background: var(--ds-bg-surface);
+  background: var(--ds-material-group);
   color: var(--ds-text-primary);
-  font-size: 13px;
+  font: 400 14px / var(--ds-type-body-m-line-height) var(--ds-font-sans);
 }
 
 .dw-tree-row {

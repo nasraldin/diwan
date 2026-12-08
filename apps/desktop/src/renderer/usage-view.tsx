@@ -206,7 +206,7 @@ export function UsageView({
       </div>
       <div className="dw-usage__periods" role="group" aria-label={t("usage.periodGroup")}>
         <CapsuleButton
-          variant={period === "today" ? "Glass" : "Plain"}
+          variant={period === "today" ? "Prominent" : "Glass"}
           size="MD"
           onClick={() => {
             setPeriod("today");
@@ -215,7 +215,7 @@ export function UsageView({
           {t("usage.today")}
         </CapsuleButton>
         <CapsuleButton
-          variant={period === "7d" ? "Glass" : "Plain"}
+          variant={period === "7d" ? "Prominent" : "Glass"}
           size="MD"
           onClick={() => {
             setPeriod("7d");
@@ -224,7 +224,7 @@ export function UsageView({
           7d
         </CapsuleButton>
         <CapsuleButton
-          variant={period === "30d" ? "Glass" : "Plain"}
+          variant={period === "30d" ? "Prominent" : "Glass"}
           size="MD"
           onClick={() => {
             setPeriod("30d");
@@ -379,22 +379,27 @@ function UsageBody({
           }))}
         />
       </div>
-      <div className="dw-usage__lower">
+      <div
+        className="dw-usage__lower"
+        data-accounts={summary.accounts.length > 0 ? "true" : "false"}
+      >
         <UsageRuns summary={summary} />
-        <section className="dw-usage__accounts" aria-labelledby="usage-accounts">
-          <h2 id="usage-accounts" className="dw-section__title">
-            {t("usage.accounts")}
-          </h2>
-          {summary.accounts.map((each) => (
-            <AccountCard
-              key={each.account.id}
-              usage={each}
-              runners={runners}
-              asOf={summary.asOf}
-              timeZone={summary.timeZone}
-            />
-          ))}
-        </section>
+        {summary.accounts.length > 0 && (
+          <section className="dw-usage__accounts" aria-labelledby="usage-accounts">
+            <h2 id="usage-accounts" className="dw-section__title">
+              {t("usage.accounts")}
+            </h2>
+            {summary.accounts.map((each) => (
+              <AccountCard
+                key={each.account.id}
+                usage={each}
+                runners={runners}
+                asOf={summary.asOf}
+                timeZone={summary.timeZone}
+              />
+            ))}
+          </section>
+        )}
       </div>
     </>
   );

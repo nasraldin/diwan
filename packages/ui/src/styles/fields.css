@@ -222,11 +222,11 @@
 .dw-recovery-codes {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--ds-space-16);
   box-sizing: border-box;
-  padding: 16px 18px;
+  padding: var(--ds-space-16);
   border: 1px solid var(--ds-material-hairline);
-  border-radius: 14px;
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-bg-subtle);
 }
 .dw-recovery-codes__list {

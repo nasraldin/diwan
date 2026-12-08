@@ -202,7 +202,7 @@
 
 .dw-approval-card__note {
   flex: 1;
-  block-size: 34px;
+  block-size: 40px;
   padding-inline: var(--ds-space-10);
   border-radius: var(--ds-radius-md);
   border: 1px solid var(--ds-border-input);
@@ -340,7 +340,7 @@
 .dw-library-item {
   display: flex;
   flex-direction: column;
-  border-radius: 14px;
+  border-radius: var(--ds-radius-xl);
   border: 1px solid var(--ds-material-hairline);
   background: var(--ds-material-group);
   overflow: hidden;

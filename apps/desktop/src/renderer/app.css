@@ -11,6 +11,7 @@ body,
   block-size: 100%;
 }
 .dw-motion-page {
+  inline-size: 100%;
   min-block-size: 100%;
 }
 body {
@@ -72,13 +73,13 @@ body {
   padding-block-end: var(--ds-layout-content-gutter);
 }
 
-/* Reading pages grow up to layout/content-max and stay start-aligned. */
+/* Page content fills the area beside the sidebar. The rail keeps 320px; the main column takes the rest. */
 .dw-page {
   display: flex;
   gap: 32px;
   align-items: flex-start;
-  inline-size: min(100%, var(--ds-layout-content-max));
-  max-inline-size: var(--ds-layout-content-max);
+  inline-size: 100%;
+  max-inline-size: none;
 }
 .dw-page__main {
   display: flex;
@@ -86,11 +87,11 @@ body {
   gap: 24px;
   flex: 1 1 760px;
   min-inline-size: 0;
-  max-inline-size: 760px;
+  max-inline-size: none;
 }
 .dw-app[data-sidebar="collapsed"] .dw-page__main {
   flex-basis: 928px;
-  max-inline-size: 928px;
+  max-inline-size: none;
 }
 .dw-page__rail {
   display: flex;
@@ -164,10 +165,11 @@ body {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  max-inline-size: min(var(--ds-layout-content-max), calc(760px + 32px + 320px));
+  inline-size: 100%;
+  max-inline-size: none;
 }
 .dw-app[data-sidebar="collapsed"] .dw-run {
-  max-inline-size: min(var(--ds-layout-content-max), calc(928px + 32px + 320px));
+  max-inline-size: none;
 }
 .dw-run__top {
   display: flex;
@@ -216,7 +218,7 @@ body {
   padding: 12px 16px;
   overflow: hidden;
   border: 1px solid var(--ds-material-hairline);
-  border-radius: 14px;
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-material-group);
 }
 .dw-summary-strip__activity {
@@ -260,7 +262,7 @@ body {
   margin: 0;
   padding: 4px;
   border: 1px solid var(--ds-material-hairline);
-  border-radius: 14px;
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-material-group);
   list-style: none;
 }
@@ -406,7 +408,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  max-inline-size: var(--ds-layout-content-max);
+  inline-size: 100%;
+  max-inline-size: none;
 }
 .dw-usage__head {
   display: flex;
@@ -428,8 +431,8 @@ body {
 }
 .dw-usage__kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--ds-space-12);
 }
 .dw-usage__skeleton-kpi {
   block-size: 114px;
@@ -442,8 +445,11 @@ body {
 .dw-usage__lower {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 396px;
-  gap: 16px;
+  gap: var(--ds-space-16);
   align-items: start;
+}
+.dw-usage__lower[data-accounts="false"] {
+  grid-template-columns: minmax(0, 1fr);
 }
 @media (width < 1100px) {
   .dw-usage__lower {
@@ -462,7 +468,7 @@ body {
   min-inline-size: 0;
   overflow: hidden;
   border: 1px solid var(--ds-material-hairline);
-  border-radius: 14px;
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-material-group);
 }
 .dw-usage-card__title {
@@ -552,9 +558,9 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px;
+  padding: var(--ds-space-16);
   border: 1px solid var(--ds-material-hairline);
-  border-radius: 14px;
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-material-group);
 }
 .dw-account__top {
@@ -598,11 +604,12 @@ body {
 /* ---- Upgraded Desktop Shell & Screen Styles (Figma S01-S28, Logical CSS) ---- */
 
 /*
- * Side Workspace (docked) still splits the page. Ask/Inbox never do — they float
- * over `.dw-app__page` with a subtle scrim (`overlay/scrim-subtle`).
+ * Side Workspace (docked) still splits the page. Ask and Inbox float over the page
+ * and stay open while the page is used. They close from their own control, Escape,
+ * or by opening the other overlay.
  *
  * Shell overlay z-index (inside `.dw-app` stacking context):
- *   sidebar scrim 1 · sidebar 2 · side workspace 10–11 · Ask/Inbox scrim 24 · Ask/Inbox 25
+ *   sidebar scrim 1 · sidebar 2 · side workspace 10–11 · Ask/Inbox 25
  *   · sidebar menus 20 · toast 40 · command palette / modals = top layer (`<dialog>`)
  * Ask is the topmost shell overlay so the supervisor assistant stays usable.
  */
@@ -612,16 +619,6 @@ body {
 .dw-app[data-side-panel="bottom"] .dw-app__page {
   /* Dock height (320) + window inset — keep page clear of the bottom workspace. */
   inset-block-end: calc(320px + var(--ds-layout-window-inset));
-}
-
-.dw-app__ask-scrim {
-  position: absolute;
-  z-index: 24;
-  inset: 0;
-  border: 0;
-  padding: 0;
-  background: var(--ds-overlay-scrim-subtle);
-  cursor: default;
 }
 
 .dw-app__dock-side {
@@ -866,6 +863,7 @@ body {
 .dw-toolbar-search,
 .dw-toolbar-pause,
 .dw-toolbar-assistant {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -907,11 +905,12 @@ body {
   border-color: var(--ds-border-warning);
   color: var(--ds-text-warning);
 }
-/* Labeled Ask: accent capsule. Icon-only keeps shared glass circle like Pause/Bell. */
+/* Labeled Ask matches the other 36px toolbar controls. The mark is the current character. */
 .dw-toolbar-assistant:not([data-icon-only="true"]) {
-  padding-inline-start: 6px;
+  padding-inline: 8px 10px;
   background: var(--ds-bg-accent-subtle);
   border-color: var(--ds-border-accent);
+  color: var(--ds-text-accent);
 }
 .dw-toolbar-assistant[data-icon-only="true"] {
   inline-size: 36px;
@@ -920,6 +919,100 @@ body {
   padding: 0;
   justify-content: center;
   gap: 0;
+}
+.dw-toolbar-assistant__mark {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  inline-size: 28px;
+  block-size: 26px;
+}
+/* Native Notch Character MD art, including its glow. In the toolbar the face box stays 28px and the glow paints outside it. */
+.dw-character-mark {
+  display: block;
+  pointer-events: none;
+}
+.dw-toolbar-assistant__mark .dw-character-mark,
+.dw-character-picker__mark .dw-character-mark {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  transform: translate(-50%, -50%);
+}
+.dw-character-picker {
+  position: relative;
+}
+.dw-character-picker__trigger,
+.dw-character-picker__option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  box-sizing: border-box;
+  min-block-size: 40px;
+  padding-inline: var(--ds-space-8) var(--ds-space-12);
+  border: 1px solid var(--ds-border-input);
+  border-radius: 10px;
+  background: var(--ds-material-group);
+  color: var(--ds-text-primary);
+  font: 400 14px / var(--ds-type-body-m-line-height) var(--ds-font-sans);
+  cursor: pointer;
+}
+.dw-character-picker__trigger {
+  min-inline-size: 180px;
+}
+.dw-character-picker__name {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+}
+.dw-character-picker__mark {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  inline-size: 28px;
+  block-size: 26px;
+}
+.dw-character-picker__menu {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  min-inline-size: 220px;
+  max-block-size: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: var(--ds-space-6);
+  border: 1px solid var(--ds-material-hairline);
+  border-radius: var(--ds-radius-xl);
+  background: var(--ds-material-group);
+  box-shadow: var(--ds-ui-shadow-lg);
+}
+.dw-character-picker__option {
+  inline-size: 100%;
+  border-color: transparent;
+  background: transparent;
+}
+.dw-character-picker__option:hover,
+.dw-character-picker__option[aria-selected="true"] {
+  background: var(--ds-bg-subtle);
+}
+.dw-toolbar-assistant__label {
+  font: 500 13px / 1 var(--ds-font-sans);
+  white-space: nowrap;
+}
+.dw-settings-select {
+  box-sizing: border-box;
+  max-inline-size: 240px;
+  block-size: 40px;
+  padding-inline: var(--ds-space-12);
+  border: 1px solid var(--ds-border-input);
+  border-radius: 10px;
+  background: var(--ds-material-group);
+  color: var(--ds-text-primary);
+  font: 400 14px / var(--ds-type-body-m-line-height) var(--ds-font-sans);
 }
 .dw-toolbar-assistant[data-active="true"] {
   box-shadow: var(--ds-ui-focus-ring);
@@ -1136,8 +1229,9 @@ body {
 .dw-board-page {
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  max-inline-size: var(--ds-layout-content-max);
+  gap: var(--ds-space-24);
+  inline-size: 100%;
+  max-inline-size: none;
 }
 .dw-overview__head,
 .dw-agents-page__head,
@@ -1169,8 +1263,8 @@ body {
 }
 .dw-project-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--ds-space-16);
 }
 .dw-project-card {
   display: flex;
@@ -1227,9 +1321,10 @@ body {
 /* S14 setup checklist */
 .dw-setup {
   display: grid;
-  grid-template-columns: minmax(0, 720px) 300px;
+  grid-template-columns: minmax(0, 1fr) 320px;
   align-items: start;
-  gap: 40px;
+  gap: var(--ds-space-32);
+  inline-size: 100%;
 }
 .dw-setup__main {
   display: flex;
@@ -1436,9 +1531,9 @@ body {
 .dw-health-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  block-size: 34px;
-  padding-inline: 12px;
+  gap: var(--ds-space-8);
+  block-size: 36px;
+  padding-inline: var(--ds-space-12);
   border: 1px solid var(--ds-material-hairline);
   border-radius: var(--ds-radius-full);
   background: var(--ds-material-group);
@@ -1464,12 +1559,15 @@ body {
   gap: 6px;
 }
 .dw-filter-chip {
-  padding: 5px 12px;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 36px;
+  padding-inline: var(--ds-space-12);
   border: 1px dashed var(--ds-border-strong);
   border-radius: var(--ds-radius-full);
   background: transparent;
   color: var(--ds-text-secondary);
-  font: 500 12px / 18px var(--ds-font-sans);
+  font: 500 13px / 1 var(--ds-font-sans);
   cursor: pointer;
 }
 .dw-filter-chip[data-active="true"] {
@@ -1538,13 +1636,13 @@ body {
 /* Agents & Library */
 .dw-agents-accounts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--ds-space-12);
 }
 .dw-agent-account-card {
-  padding: 14px;
+  padding: var(--ds-space-16);
   border: 1px solid var(--ds-material-hairline);
-  border-radius: 14px;
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-material-group);
 }
 .dw-agent-account-card__titles {
@@ -1554,8 +1652,8 @@ body {
 }
 .dw-library-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--ds-space-16);
 }
 
 /* Usage periods & charts */
@@ -1573,10 +1671,11 @@ body {
 .dw-wizard-shell {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
+  inline-size: 100%;
   min-block-size: 560px;
-  max-inline-size: 960px;
+  max-inline-size: none;
   border: 1px solid var(--ds-material-hairline);
-  border-radius: 20px;
+  border-radius: var(--ds-radius-2xl);
   background: var(--ds-material-group);
   box-shadow: var(--ds-ui-shadow-md);
   overflow: hidden;
@@ -1632,8 +1731,8 @@ body {
 .dw-inline-create-form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  max-inline-size: 480px;
+  gap: var(--ds-space-12);
+  inline-size: 100%;
 }
 .dw-select-field {
   display: flex;
@@ -1657,7 +1756,7 @@ body {
 .dw-wizard-summary {
   padding: 16px;
   border: 1px solid var(--ds-material-hairline);
-  border-radius: 14px;
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-bg-subtle);
   display: flex;
   flex-direction: column;

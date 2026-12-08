@@ -8,12 +8,13 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-block-size: 36px;
   padding: 6px 12px;
   border: 0;
   border-radius: var(--ds-radius-full);
   background: none;
   color: var(--ds-text-secondary);
-  font: 400 13px / var(--ds-type-body-s-line-height) var(--ds-font-sans);
+  font: 500 13px / 1 var(--ds-font-sans);
   letter-spacing: var(--ds-type-body-s-letter-spacing);
   white-space: nowrap;
   cursor: default;

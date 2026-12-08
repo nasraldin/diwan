@@ -67,8 +67,8 @@
   justify-content: space-between;
   inline-size: 132px;
   block-size: 88px;
-  padding: 14px;
-  border-radius: 14px;
+  padding: var(--ds-space-16);
+  border-radius: var(--ds-radius-xl);
   border: 1px solid var(--ds-material-hairline);
   background: var(--ds-material-group);
   color: var(--ds-text-primary);
