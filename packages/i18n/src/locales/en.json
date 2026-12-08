@@ -401,6 +401,8 @@
   "signIn.title": "Welcome back",
   "signIn.password": "Password",
   "signIn.submit": "Sign in",
+  "signIn.continue": "Continue",
+  "signIn.localUnlockLead": "No password was set on this Mac. Continue to open Diwan.",
   "signIn.wrongPassword": "That password isn’t right. Try again.",
   "signIn.titleNamed": "Welcome back, {name}",
   "signIn.thisMac": "This Mac",

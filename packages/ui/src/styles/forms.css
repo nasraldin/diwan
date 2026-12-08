@@ -4,10 +4,6 @@
   align-items: center;
   gap: 4px;
 }
-.dw-tabs__rule {
-  block-size: 1px;
-  background: var(--ds-border-default);
-}
 .dw-tab {
   display: inline-flex;
   align-items: center;

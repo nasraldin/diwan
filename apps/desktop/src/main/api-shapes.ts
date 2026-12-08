@@ -38,6 +38,11 @@ export type SessionState =
       ownerName: string | null;
       /** The owner has a passkey bound to this device: Sign in leads with Touch ID only then. */
       passkeyHere: boolean;
+      /**
+       * Skip setup / quick start left a Keychain-held unlock secret on this Mac: Sign in offers
+       * Continue instead of a password the owner never chose (never exposes the secret).
+       */
+      localUnlock: boolean;
     }
   | { status: "signed_in"; ownerName: string };
 
@@ -79,6 +84,11 @@ export interface CreateOwnerInput {
   email: string;
   password: string;
   timezone: string;
+  /**
+   * Quick start only: keep `password` in the encrypted session file so Sign out / idle lock can
+   * Continue without asking for a password the owner never chose. Not sent to the API.
+   */
+  rememberLocalUnlock?: boolean;
 }
 
 /** The new owner is signed in; the recovery codes are shown once (B1c). */

@@ -71,6 +71,11 @@ const Stored = z.object({
   place: z.string().min(1).default("this_mac"),
   /** The owner has a passkey bound to this device (Sign in leads with Touch ID only then). */
   passkeyHere: z.boolean().default(false),
+  /**
+   * Quick-start passphrase the owner never saw, kept only in this encrypted file so Sign out
+   * and idle lock can Continue on this Mac. Null after a password the owner chose, or never set.
+   */
+  localUnlockSecret: z.string().min(1).nullable().default(null),
 });
 type Stored = z.infer<typeof Stored>;
 
@@ -162,6 +167,13 @@ export class OwnerSession {
   private ownerName: string | null = null;
   /** Whether the owner has a passkey bound to this device (kept after signing out). */
   private passkeyHere = false;
+  /**
+   * Quick-start unlock secret kept after signing out (never sent to the page). Null when the
+   * owner chose a password or never used quick start.
+   */
+  private localUnlockSecret: string | null = null;
+  /** Set for one createOwner when quick start asks to remember the generated passphrase. */
+  private pendingLocalUnlockSecret: string | null = null;
   /** The challenge of the passkey ceremony the page is running, by purpose. */
   private readonly challenges = new Map<"register" | "sign_in", string>();
   private refreshing: Promise<boolean> | null = null;
@@ -223,7 +235,15 @@ export class OwnerSession {
     this.challenges.clear();
     await rm(this.file, { force: true });
     this.passkeyHere = false;
-    this.set({ status: "signed_out", reason: null, ownerName: null, passkeyHere: false });
+    this.localUnlockSecret = null;
+    this.pendingLocalUnlockSecret = null;
+    this.set({
+      status: "signed_out",
+      reason: null,
+      ownerName: null,
+      passkeyHere: false,
+      localUnlock: false,
+    });
   }
 
   /** Loads the saved session and checks it with a refresh; a dead one signs out. */
@@ -240,6 +260,7 @@ export class OwnerSession {
       this.credentialPlace = saved === null ? null : saved.place;
       this.ownerName = saved?.ownerName ?? null;
       this.passkeyHere = saved?.passkeyHere ?? false;
+      this.localUnlockSecret = saved?.localUnlockSecret ?? null;
       this.stored = saved?.refreshToken === null ? null : saved;
       if (this.stored === null) {
         this.set({
@@ -247,6 +268,7 @@ export class OwnerSession {
           reason: null,
           ownerName: this.ownerName,
           passkeyHere: this.passkeyHere,
+          localUnlock: this.localUnlockSecret !== null,
         });
       }
     }
@@ -276,7 +298,27 @@ export class OwnerSession {
       undefined,
       PASSWORD_WORK_MS,
     );
-    return this.finishSignIn(answer, generation);
+    // A password the owner typed: drop any machine-held quick-start secret.
+    return this.finishSignIn(answer, generation, { localUnlockSecret: null });
+  }
+
+  /**
+   * Re-enters after Sign out / idle lock when quick start left a Keychain-held unlock secret
+   * (the owner never chose a password). The secret never leaves the main process.
+   */
+  async continueLocalUnlock(): Promise<SignInOutcome> {
+    const secret = this.localUnlockSecret;
+    if (secret === null) {
+      return { ok: false, code: "unauthorized", retryAfterSeconds: null };
+    }
+    const generation = this.generation;
+    const answer = await this.send(
+      signInWithPassword,
+      { body: { password: secret, twoStepCode: null, ...this.deviceFields() } },
+      undefined,
+      PASSWORD_WORK_MS,
+    );
+    return this.finishSignIn(answer, generation, { localUnlockSecret: secret });
   }
 
   async signInWithRecoveryCode(recoveryCode: string): Promise<SignInOutcome> {
@@ -300,9 +342,12 @@ export class OwnerSession {
       // The owner exists but this Mac could not note it: keep no session, and treat a retry
       // like a lost answer (sign in with the same password, new codes).
       this.unansweredCreate = this.place;
+      this.pendingLocalUnlockSecret = null;
       return { ok: false, code: "internal", issues: [], retryAfterSeconds: null };
     }
-    await this.useSignIn(result, generation);
+    const unlock = this.pendingLocalUnlockSecret;
+    this.pendingLocalUnlockSecret = null;
+    await this.useSignIn(result, generation, { localUnlockSecret: unlock });
     if (generation !== this.generation) return { ...this.moved(), issues: [] };
     return { ok: true, recoveryCodes: result.recoveryCodes.codes };
   }
@@ -311,30 +356,45 @@ export class OwnerSession {
     input: CreateOwnerInput,
     place: string,
   ): Promise<CreateOwnerOutcome> {
-    const signedIn = await this.signInWithPassword(input.password);
-    if (signedIn.ok) {
-      // This window created that owner: note it before any code is replaced (R4-2), so a
-      // failed write stops here with the old codes still valid and no session kept.
-      try {
-        await this.options.onOwnerCreated?.(place);
-      } catch {
-        await this.signOut();
-        this.unansweredCreate = this.place;
-        return { ok: false, code: "internal", issues: [], retryAfterSeconds: null };
-      }
-      const codes = await this.regenerateRecoveryCodes();
-      if (codes.ok) return { ok: true, recoveryCodes: codes.codes };
-      return codes;
+    const unlock = this.pendingLocalUnlockSecret;
+    const generation = this.generation;
+    const answer = await this.send(
+      signInWithPassword,
+      { body: { password: input.password, twoStepCode: null, ...this.deviceFields() } },
+      undefined,
+      PASSWORD_WORK_MS,
+    );
+    if (generation !== this.generation) return { ...this.moved(), issues: [] };
+    if (answer.status !== 200) {
+      // The lost request may have committed with the password typed then: the owner may be
+      // ours, so the intent stays and the page asks for that password (not "another device").
+      this.unansweredCreate = this.place;
+      const { code, retryAfterSeconds } = this.failure(answer);
+      return {
+        ok: false,
+        code: code === "too_many_attempts" ? code : "unauthorized",
+        issues: [],
+        retryAfterSeconds,
+      };
     }
-    // The lost request may have committed with the password typed then: the owner may be
-    // ours, so the intent stays and the page asks for that password (not "another device").
-    this.unansweredCreate = this.place;
-    return {
-      ok: false,
-      code: signedIn.code === "too_many_attempts" ? signedIn.code : "unauthorized",
-      issues: [],
-      retryAfterSeconds: signedIn.retryAfterSeconds,
-    };
+    // This window created that owner: note it before any code is replaced (R4-2), so a
+    // failed write stops here with the old codes still valid and no session kept.
+    try {
+      await this.options.onOwnerCreated?.(place);
+    } catch {
+      this.pendingLocalUnlockSecret = null;
+      await this.signOut();
+      this.unansweredCreate = this.place;
+      return { ok: false, code: "internal", issues: [], retryAfterSeconds: null };
+    }
+    this.pendingLocalUnlockSecret = null;
+    await this.useSignIn(SignInResult.parse(answer.body), generation, {
+      localUnlockSecret: unlock,
+    });
+    if (generation !== this.generation) return { ...this.moved(), issues: [] };
+    const codes = await this.regenerateRecoveryCodes();
+    if (codes.ok) return { ok: true, recoveryCodes: codes.codes };
+    return codes;
   }
 
   /**
@@ -348,19 +408,25 @@ export class OwnerSession {
   ): Promise<CreateOwnerOutcome> {
     const generation = this.generation;
     const place = this.place ?? "this_mac";
+    const { rememberLocalUnlock, ...owner } = input;
+    this.pendingLocalUnlockSecret = rememberLocalUnlock === true ? owner.password : null;
     try {
       await this.options.onCreating?.(place);
     } catch {
       // Without the intent noted, a crash after the server's commit could not be recovered.
+      this.pendingLocalUnlockSecret = null;
       return { ok: false, code: "internal", issues: [], retryAfterSeconds: null };
     }
     const answer = await this.send(
       createOwnerRoute,
-      { body: { ...input, setupCode, ...this.deviceFields() } },
+      { body: { ...owner, setupCode, ...this.deviceFields() } },
       undefined,
       PASSWORD_WORK_MS,
     );
-    if (generation !== this.generation) return { ...this.moved(), issues: [] };
+    if (generation !== this.generation) {
+      this.pendingLocalUnlockSecret = null;
+      return { ...this.moved(), issues: [] };
+    }
     if (answer.status === 201) {
       return this.finishCreatedOwner(CreateOwnerResult.parse(answer.body), generation);
     }
@@ -378,6 +444,7 @@ export class OwnerSession {
     // A definite answer that this Mac created nothing: the intent goes (an unanswered request
     // keeps it, since the server may have committed).
     if (refusal.code !== "unavailable") {
+      this.pendingLocalUnlockSecret = null;
       try {
         await this.options.onCreateRefused?.(place);
       } catch {
@@ -454,10 +521,14 @@ export class OwnerSession {
     return { device: this.options.device(), credential: this.credential };
   }
 
-  private async finishSignIn(answer: ApiAnswer, generation: number): Promise<SignInOutcome> {
+  private async finishSignIn(
+    answer: ApiAnswer,
+    generation: number,
+    unlock?: { localUnlockSecret: string | null },
+  ): Promise<SignInOutcome> {
     if (generation !== this.generation) return this.moved();
     if (answer.status === 200) {
-      await this.useSignIn(SignInResult.parse(answer.body), generation);
+      await this.useSignIn(SignInResult.parse(answer.body), generation, unlock);
       if (generation !== this.generation) return this.moved();
       return { ok: true };
     }
@@ -474,11 +545,14 @@ export class OwnerSession {
   private async useSignIn(
     result: SignInResult,
     generation: number = this.generation,
+    unlock?: { localUnlockSecret: string | null },
   ): Promise<void> {
     const credential: DeviceCredential = {
       deviceId: result.device.id,
       deviceKey: result.deviceKey ?? this.credential?.deviceKey ?? "",
     };
+    const localUnlockSecret =
+      unlock?.localUnlockSecret !== undefined ? unlock.localUnlockSecret : this.localUnlockSecret;
     const stored: Stored = {
       version: 1,
       credential,
@@ -489,6 +563,7 @@ export class OwnerSession {
       passkeyHere: result.owner.passkeys.some(
         (passkey) => passkey.deviceId === result.device.id || passkey.deviceType === "multiDevice",
       ),
+      localUnlockSecret,
     };
     if (!(await this.save(stored, generation)) || generation !== this.generation) return;
     this.useTokens(result.tokens);
@@ -628,6 +703,7 @@ export class OwnerSession {
     this.stored = null;
     if (kept !== null) {
       this.credential = kept.credential;
+      this.localUnlockSecret = kept.localUnlockSecret;
       // The device stays known; only the session goes.
       await this.write({ ...kept, refreshToken: null });
     }
@@ -636,6 +712,7 @@ export class OwnerSession {
       reason,
       ownerName: this.ownerName,
       passkeyHere: this.passkeyHere,
+      localUnlock: this.localUnlockSecret !== null,
     });
   }
 
@@ -673,6 +750,7 @@ export class OwnerSession {
     this.ownerName = stored.ownerName;
     this.credentialPlace = stored.place;
     this.passkeyHere = stored.passkeyHere;
+    this.localUnlockSecret = stored.localUnlockSecret;
     return true;
   }
 

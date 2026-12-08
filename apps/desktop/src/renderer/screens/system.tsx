@@ -17,7 +17,6 @@ import { type SyntheticEvent, useCallback, useEffect, useState } from "react";
 
 import { api, problemKey, useConnection } from "../api.js";
 import { useT } from "../i18n.js";
-import { AppShell } from "../shell/app-shell.js";
 import { useShell } from "../shell/shell-context.js";
 
 export type SystemTab = "status" | "workspaces" | "machines" | "members" | "licences";
@@ -90,180 +89,178 @@ export function SystemScreen({
   };
 
   return (
-    <AppShell trail={[{ id: "system", content: t("nav.system") }]} current="system">
-      <div className="dw-system-page">
-        <header className="dw-agents-page__head">
-          <div className="dw-row-gap-12">
-            <h1 className="dw-type-title-l">{t("nav.system")}</h1>
-            <Tabs
-              idPrefix="system-tab"
-              label={t("nav.system")}
-              selected={tab}
-              onSelect={(val) => {
-                setTab(val);
+    <div className="dw-system-page">
+      <header className="dw-agents-page__head">
+        <div className="dw-row-gap-12">
+          <h1 className="dw-type-title-l">{t("nav.system")}</h1>
+          <Tabs
+            idPrefix="system-tab"
+            label={t("nav.system")}
+            selected={tab}
+            onSelect={(val) => {
+              setTab(val);
+            }}
+            items={[
+              { id: "status", label: t("system.tab.status"), icon: "Activity" },
+              { id: "workspaces", label: t("nav.workspaces"), icon: "Workspace" },
+              { id: "machines", label: t("shell.machines"), icon: "Laptop" },
+              { id: "members", label: t("nav.members"), icon: "User" },
+              { id: "licences", label: t("system.tab.licences"), icon: "Shield" },
+            ]}
+          />
+        </div>
+      </header>
+
+      {tab === "status" && (
+        <section className="dw-overview__section">
+          <SectionHeader
+            label={t("system.healthTitle")}
+            action={{ label: t("controlPlane.action.retry"), onClick: loadHealth }}
+          />
+          {healthError !== null && (
+            <InlineAlert
+              tone="Error"
+              title={t("common.error")}
+              body={t(healthError)}
+              primary={{ label: t("controlPlane.action.retry"), onClick: loadHealth }}
+            />
+          )}
+          <SettingsGroup>
+            <KeyValueRow
+              label={t("system.apiStatus")}
+              value={health ? health.status : t("common.loading")}
+            />
+            <KeyValueRow label={t("system.database")} value={health ? health.database : "—"} />
+            <KeyValueRow label={t("system.version")} value={health ? health.version : "—"} />
+            <KeyValueRow
+              label={t("system.eventStream")}
+              value={connection.connected ? t("system.connected") : t("system.offline")}
+            />
+          </SettingsGroup>
+        </section>
+      )}
+
+      {tab === "workspaces" && (
+        <section className="dw-overview__section">
+          <SectionHeader label={t("nav.workspaces")} />
+          <SettingsGroup>
+            {workspaces.map((ws, idx) => (
+              <SettingsRow
+                key={ws.id}
+                icon="Folder"
+                tile="indigo"
+                label={ws.name}
+                description={ws.defaultPresetId}
+                separator={idx < workspaces.length - 1}
+                control={
+                  <Tag tone={ws.archivedAt !== null ? "warning" : "neutral"}>
+                    {ws.archivedAt !== null
+                      ? new Intl.DateTimeFormat(intl).format(new Date(ws.archivedAt))
+                      : t("prefs.security.enabled")}
+                  </Tag>
+                }
+              />
+            ))}
+          </SettingsGroup>
+
+          <form className="dw-inline-create-form" onSubmit={(e) => void handleCreateWorkspace(e)}>
+            <TextField
+              label={t("wizard.basics.nameLabel")}
+              value={wsName}
+              onChange={(e) => {
+                setWsName(e.currentTarget.value);
               }}
-              items={[
-                { id: "status", label: t("system.tab.status") },
-                { id: "workspaces", label: t("nav.workspaces") },
-                { id: "machines", label: t("shell.machines") },
-                { id: "members", label: t("nav.members") },
-                { id: "licences", label: t("system.tab.licences") },
-              ]}
+              placeholder={t("wizard.basics.namePlaceholder")}
+              required
             />
+            <CapsuleButton type="submit" variant="Prominent" size="MD" disabled={wsBusy}>
+              {wsBusy ? t("common.saving") : t("workspace.create")}
+            </CapsuleButton>
+          </form>
+        </section>
+      )}
+
+      {tab === "machines" && (
+        <section className="dw-overview__section">
+          <div className="dw-row-gap-8">
+            <SectionHeader label={t("shell.machines")} />
+            <CapsuleButton
+              variant="Prominent"
+              size="MD"
+              icon="Plus"
+              onClick={() => void handleCreateEnrollment()}
+            >
+              {t("machines.addMachine")}
+            </CapsuleButton>
           </div>
-        </header>
-
-        {tab === "status" && (
-          <section className="dw-overview__section">
-            <SectionHeader
-              label={t("system.healthTitle")}
-              action={{ label: t("controlPlane.action.retry"), onClick: loadHealth }}
+          {enrollment !== null && (
+            <InlineAlert
+              tone="Info"
+              title={t("machines.enrollmentCreated")}
+              body={enrollment.token}
             />
-            {healthError !== null && (
-              <InlineAlert
-                tone="Error"
-                title={t("common.error")}
-                body={t(healthError)}
-                primary={{ label: t("controlPlane.action.retry"), onClick: loadHealth }}
-              />
-            )}
+          )}
+          {runners.length === 0 ? (
+            <EmptyState
+              icon="Server"
+              title={t("machines.empty")}
+              body={t("prefs.machines.subtitle")}
+            />
+          ) : (
             <SettingsGroup>
-              <KeyValueRow
-                label={t("system.apiStatus")}
-                value={health ? health.status : t("common.loading")}
-              />
-              <KeyValueRow label={t("system.database")} value={health ? health.database : "—"} />
-              <KeyValueRow label={t("system.version")} value={health ? health.version : "—"} />
-              <KeyValueRow
-                label={t("system.eventStream")}
-                value={connection.connected ? t("system.connected") : t("system.offline")}
-              />
-            </SettingsGroup>
-          </section>
-        )}
-
-        {tab === "workspaces" && (
-          <section className="dw-overview__section">
-            <SectionHeader label={t("nav.workspaces")} />
-            <SettingsGroup>
-              {workspaces.map((ws, idx) => (
+              {runners.map((runner, idx) => (
                 <SettingsRow
-                  key={ws.id}
-                  icon="Folder"
-                  tile="indigo"
-                  label={ws.name}
-                  description={ws.defaultPresetId}
-                  separator={idx < workspaces.length - 1}
+                  key={runner.id}
+                  icon={runner.os === "macos" ? "Laptop" : "Server"}
+                  tile={runner.state === "online" ? "teal" : "gray"}
+                  label={runner.name}
+                  description={`${runner.os} · ${runner.state}`}
+                  separator={idx < runners.length - 1}
                   control={
-                    <Tag tone={ws.archivedAt !== null ? "warning" : "neutral"}>
-                      {ws.archivedAt !== null
-                        ? new Intl.DateTimeFormat(intl).format(new Date(ws.archivedAt))
-                        : t("prefs.security.enabled")}
-                    </Tag>
+                    <CapsuleButton
+                      variant="Glass"
+                      size="MD"
+                      onClick={() => void api.revokeRunner(runner.id).then(refresh)}
+                    >
+                      {t("prefs.devices.revokeAction")}
+                    </CapsuleButton>
                   }
                 />
               ))}
             </SettingsGroup>
+          )}
+        </section>
+      )}
 
-            <form className="dw-inline-create-form" onSubmit={(e) => void handleCreateWorkspace(e)}>
-              <TextField
-                label={t("wizard.basics.nameLabel")}
-                value={wsName}
-                onChange={(e) => {
-                  setWsName(e.currentTarget.value);
-                }}
-                placeholder={t("wizard.basics.namePlaceholder")}
-                required
-              />
-              <CapsuleButton type="submit" variant="Prominent" size="MD" disabled={wsBusy}>
-                {wsBusy ? t("common.saving") : t("workspace.create")}
-              </CapsuleButton>
-            </form>
-          </section>
-        )}
-
-        {tab === "machines" && (
-          <section className="dw-overview__section">
-            <div className="dw-row-gap-8">
-              <SectionHeader label={t("shell.machines")} />
-              <CapsuleButton
-                variant="Prominent"
-                size="MD"
-                icon="Plus"
-                onClick={() => void handleCreateEnrollment()}
-              >
-                {t("machines.addMachine")}
-              </CapsuleButton>
-            </div>
-            {enrollment !== null && (
-              <InlineAlert
-                tone="Info"
-                title={t("machines.enrollmentCreated")}
-                body={enrollment.token}
-              />
-            )}
-            {runners.length === 0 ? (
-              <EmptyState
-                icon="Server"
-                title={t("machines.empty")}
-                body={t("prefs.machines.subtitle")}
-              />
-            ) : (
-              <SettingsGroup>
-                {runners.map((runner, idx) => (
-                  <SettingsRow
-                    key={runner.id}
-                    icon={runner.os === "macos" ? "Laptop" : "Server"}
-                    tile={runner.state === "online" ? "teal" : "gray"}
-                    label={runner.name}
-                    description={`${runner.os} · ${runner.state}`}
-                    separator={idx < runners.length - 1}
-                    control={
-                      <CapsuleButton
-                        variant="Glass"
-                        size="MD"
-                        onClick={() => void api.revokeRunner(runner.id).then(refresh)}
-                      >
-                        {t("prefs.devices.revokeAction")}
-                      </CapsuleButton>
-                    }
-                  />
-                ))}
-              </SettingsGroup>
-            )}
-          </section>
-        )}
-
-        {tab === "members" && (
-          <section className="dw-overview__section">
-            <SectionHeader label={t("nav.members")} />
-            <SettingsGroup>
-              <SettingsRow
-                icon="User"
-                tile="indigo"
-                label={owner?.fullName ?? ownerName}
-                description={owner?.email ?? ""}
-                separator={false}
-                control={<StatusBadge status="Done" label={t("account.ownerRole")} />}
-              />
-            </SettingsGroup>
-            <InlineAlert tone="Info" title={t("system.singleOwnerCommunity")} />
-          </section>
-        )}
-
-        {tab === "licences" && (
-          <section className="dw-overview__section">
-            <SectionHeader label={t("system.tab.licences")} />
-            <LicenceCard
-              name={t("system.communityEdition")}
-              edition="Community · Apache-2.0"
-              status={t("prefs.security.enabled")}
-              ends={t("system.perpetual")}
-              unlocks={t("system.communityUnlocks")}
+      {tab === "members" && (
+        <section className="dw-overview__section">
+          <SectionHeader label={t("nav.members")} />
+          <SettingsGroup>
+            <SettingsRow
+              icon="User"
+              tile="indigo"
+              label={owner?.fullName ?? ownerName}
+              description={owner?.email ?? ""}
+              separator={false}
+              control={<StatusBadge status="Done" label={t("account.ownerRole")} />}
             />
-          </section>
-        )}
-      </div>
-    </AppShell>
+          </SettingsGroup>
+          <InlineAlert tone="Info" title={t("system.singleOwnerCommunity")} />
+        </section>
+      )}
+
+      {tab === "licences" && (
+        <section className="dw-overview__section">
+          <SectionHeader label={t("system.tab.licences")} />
+          <LicenceCard
+            name={t("system.communityEdition")}
+            edition="Community · Apache-2.0"
+            status={t("prefs.security.enabled")}
+            ends={t("system.perpetual")}
+            unlocks={t("system.communityUnlocks")}
+          />
+        </section>
+      )}
+    </div>
   );
 }

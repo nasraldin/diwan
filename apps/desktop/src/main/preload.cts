@@ -45,6 +45,7 @@ const channels = {
   state: "app:connection:state",
   getSession: "app:session:get",
   signInWithPassword: "app:session:sign-in-password",
+  continueLocalUnlock: "app:session:continue-local-unlock",
   signOut: "app:session:sign-out",
   session: "app:session:state",
   call: "app:api:call",
@@ -133,6 +134,8 @@ const api: DesktopApi = {
         password,
         twoStepCode,
       ) as Promise<SignInOutcome>,
+    continueLocalUnlock: () =>
+      ipcRenderer.invoke(channels.continueLocalUnlock) as Promise<SignInOutcome>,
     regenerateRecoveryCodes: () =>
       ipcRenderer.invoke(channels.regenerateRecoveryCodes) as Promise<RecoveryCodesOutcome>,
     signInWithRecoveryCode: (code) =>

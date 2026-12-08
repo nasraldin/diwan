@@ -30,6 +30,7 @@ import { SettingsModalContainer } from "../screens/settings-modal.js";
 import { StartRunDialog } from "../start-run.js";
 import { useUiPrefs } from "../ui-prefs.js";
 import { useShell } from "./shell-context.js";
+import { useShellChromeContext } from "./shell-chrome.js";
 import { useSidebarMode } from "./sidebar-mode.js";
 import { DockedSidePanel, DockedSideWorkspace } from "./side-panels.js";
 
@@ -91,8 +92,8 @@ function useOverlayFocus(open: boolean, container: React.RefObject<HTMLDivElemen
 }
 
 export interface AppShellProps {
-  /** The breadcrumb, from the top level down. */
-  trail: readonly BreadcrumbItem[];
+  /** The breadcrumb, from the top level down (overridden by {@link ShellChromeProvider}). */
+  trail?: readonly BreadcrumbItem[];
   /** Optional explicit runners override. */
   runners?: readonly Runner[];
   /** Optional explicit runs override. */
@@ -111,23 +112,30 @@ export interface AppShellProps {
  * + Main Page + Docked Side Panel / Side Workspace + Global Modals.
  */
 export function AppShell({
-  trail,
+  trail: trailProp = [],
   runners: runnersProp,
   runs: runsProp,
-  home = false,
-  current,
+  home: homeProp = false,
+  current: currentProp,
   children,
 }: Readonly<AppShellProps>): React.JSX.Element {
   const { t, dir, locale, setLocale } = useT();
   const { prefs, setUiPrefs, openSettings } = useUiPrefs();
   const shell = useShell();
+  const chromeCtx = useShellChromeContext();
+  const trail = chromeCtx?.chrome.trail ?? trailProp;
+  const home = chromeCtx?.chrome.home ?? homeProp;
+  const current = chromeCtx?.chrome.current ?? currentProp;
   const sidebar = useSidebarMode();
   const collapsed = sidebar.mode === "Collapsed";
   const sidebarRef = useRef<HTMLDivElement>(null);
+  const askPanelRef = useRef<HTMLDivElement>(null);
+  const askOverlayOpen = shell.sidePanel !== null;
   useOverlayFocus(sidebar.overlay, sidebarRef);
+  useOverlayFocus(askOverlayOpen, askPanelRef);
 
-  const runners = runnersProp ?? shell.runners;
-  const runs = runsProp ?? shell.runs ?? [];
+  const runners = chromeCtx?.chrome.runners ?? runnersProp ?? shell.runners;
+  const runs = chromeCtx?.chrome.runs ?? runsProp ?? shell.runs ?? [];
   const iconOnly = prefs.toolbarLabels === "icon-only";
 
   const [machinesMenuOpen, setMachinesMenuOpen] = useState(false);
@@ -147,19 +155,24 @@ export function AppShell({
     [],
   );
 
-  // Keyboard shortcuts for Settings (⌘,)
+  // Keyboard shortcuts for Settings (⌘,) and Escape to dismiss Ask/Inbox overlay.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === ",") {
         e.preventDefault();
         openSettings();
+        return;
+      }
+      if (e.key === "Escape" && askOverlayOpen) {
+        e.preventDefault();
+        shell.setSidePanel(null);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
     };
-  }, [openSettings]);
+  }, [openSettings, askOverlayOpen, shell.setSidePanel]);
 
   const setup = shell.inventoryLoaded ? setupChecklist(shell.runners, shell.accounts) : null;
   const activeNav = home ? "home" : current;
@@ -331,14 +344,14 @@ export function AppShell({
   }, [t, shell, openSettings, setLocale, locale, setUiPrefs, prefs.theme, runs]);
 
   const ownerInitial = shell.ownerName.trim().slice(0, 1).toUpperCase() || "Y";
-  const sideDockedLayout =
-    shell.sideWorkspaceOpen && shell.sideWorkspaceDock === "bottom"
+  // Only the Side Workspace may permanently split the page. Ask/Inbox always float.
+  const sideDockedLayout = !shell.sideWorkspaceOpen
+    ? "none"
+    : shell.sideWorkspaceDock === "bottom"
       ? "bottom"
-      : shell.sideWorkspaceOpen && shell.sideWorkspaceDock === "full"
+      : shell.sideWorkspaceDock === "full"
         ? "full"
-        : shell.sidePanel !== null || shell.sideWorkspaceOpen
-          ? "side"
-          : "none";
+        : "side";
 
   return (
     <div
@@ -346,7 +359,8 @@ export function AppShell({
       data-sidebar={sidebar.mode.toLowerCase()}
       data-overlay={sidebar.overlay || undefined}
       data-side-panel={sideDockedLayout}
-      data-panel-expanded={shell.sidePanelExpanded || undefined}
+      data-ask-overlay={askOverlayOpen || undefined}
+      data-ask-expanded={(askOverlayOpen && shell.sidePanelExpanded) || undefined}
     >
       <WindowBackdrop kind={prefs.backdrop} imageUrl={prefs.backdropImage ?? undefined} />
 
@@ -739,15 +753,30 @@ export function AppShell({
 
       <main className="dw-app__page">{children}</main>
 
-      {shell.sidePanel !== null && (
-        <div className="dw-app__dock-side">
-          <DockedSidePanel />
-        </div>
-      )}
-
       {shell.sideWorkspaceOpen && (
         <div className="dw-app__dock-workspace" data-dock={shell.sideWorkspaceDock}>
           <DockedSideWorkspace />
+        </div>
+      )}
+
+      {askOverlayOpen && (
+        <button
+          type="button"
+          className="dw-app__ask-scrim"
+          aria-label={t("common.close")}
+          onClick={() => {
+            shell.setSidePanel(null);
+          }}
+        />
+      )}
+
+      {askOverlayOpen && (
+        <div
+          ref={askPanelRef}
+          className="dw-app__dock-side"
+          data-expanded={shell.sidePanelExpanded || undefined}
+        >
+          <DockedSidePanel />
         </div>
       )}
 

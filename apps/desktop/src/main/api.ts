@@ -125,6 +125,11 @@ export interface DesktopApi {
     onChange(listener: (state: SessionState) => void): () => void;
     /** `twoStepCode` after `totp_required` (two-step sign-in is on and this device is new). */
     signInWithPassword(password: string, twoStepCode?: string | null): Promise<SignInOutcome>;
+    /**
+     * Quick-start re-entry: signs in with the Keychain-held unlock secret (never shown to the
+     * page). Used when `SessionState.localUnlock` is true.
+     */
+    continueLocalUnlock(): Promise<SignInOutcome>;
     /** Ten new recovery codes, the old ones stop working (needs a sign-in in the last 10 min). */
     regenerateRecoveryCodes(): Promise<RecoveryCodesOutcome>;
     signInWithRecoveryCode(code: string): Promise<SignInOutcome>;

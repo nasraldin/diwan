@@ -48,6 +48,49 @@
 - Checked live (`/private/tmp/diwan-s14b`, EN light): All clear + locked Ready queue. Not live: Needs-you cards, finished digest, paused banner with real paused runs.
 - Deviations and remaining gaps: `docs/screens/S01-home.md` › Implementation (Home against Figma `79:2`).
 
+## Desktop shell routing & Home layout (8 Dec 2026)
+- **Page transitions:** `SignedInRoutes` mounts one `AppShell` for all hash routes; only `main` content is wrapped in `AnimatePresence` (`.dw-motion-page`). Breadcrumb/nav come from `shell/route-shell.ts` plus per-page `useRegisterShellChrome` (Run, Usage).
+- **Home layout (S01):** `.dw-page` fills up to `layout/content-max`; `.dw-page__main` flex-grows from 760→928 when the sidebar collapses; page padding uses `layout/content-gutter` (16px).
+- **Onboarding sidebar:** the “Setting up · N of 4” line no longer uses `AnimatePresence mode="wait"` beside the logo, so clicking the bloom does not leave an empty step label.
+- **Command palette (⌘K):** `packages/ui/src/styles/command-palette.css` — cap dialog height, scroll only the results list; fixes double scrollbars and clipped footer hints.
+
+## Sidebar flyout positioning (8 Dec 2026)
+- **Bug:** Machines (and Account) glass menus sat in `.dw-app__sidebar-menus` with a coarse absolute offset (`100% + 10px` / bottom `12px`) plus extra CSS insets on `.dw-glass-menu` (`space-12` start, above the zero-height wrapper). Result: large horizontal gap and menus not vertically tied to their trigger rows.
+- **Fix:** `computeSidebarMenuPosition` + `useSidebarMenuAnchor` in `packages/ui/src/menus.tsx` — `position: fixed` from the trigger’s `getBoundingClientRect`, end-side gap `--dw-menu-anchor-gap` (`space-6` / 6px), bottom-aligned to the trigger, viewport-clamped, RTL via `inset-inline-start`. Shared gap token also used by the workspace switcher dropdown. Removed the old sidebar-menus absolute offsets in `app.css`.
+- **Menus fixed:** Machines, Account. **Audited:** Workspace switcher (already trigger-relative; gap unified to `--dw-menu-anchor-gap`). Projects collapsed flyout not built yet — no change.
+- **Verify:** open Machines / Account in EN and AR; gap ~6px, bottoms align with the row; resize window. Unit: `packages/ui` design-system test for `computeSidebarMenuPosition`. Not committed.
+
+## Ask / Inbox float over content (8 Dec 2026)
+- **Root cause:** `data-side-panel="side"` was set whenever Ask/Inbox *or* Side Workspace opened, and CSS shrunk `.dw-app__page` (`inset-inline-end: 416px`), so Home reflowed into a narrow column.
+- **Fix:** Ask/Inbox always overlay (`.dw-app__dock-side` + `overlay/scrim-subtle` scrim); only Side Workspace docked `side`/`bottom` still shrinks the page. Expand fills the content area over the page. Opening Ask/Inbox closes Side Workspace and vice versa.
+- **Files:** `apps/desktop/src/renderer/shell/app-shell.tsx`, `shell-context.tsx`, `side-panels.tsx`, `app.css`. Not committed.
+
+## Overlay exclusivity & Ask z-order (8 Dec 2026)
+- **Bugs:** opening Ask / Inbox / Side Workspace did not reliably close the others (call-site-only exclusivity); with bottom Side Workspace open, Ask could paint under it (DOM order after workspace + weak z gap).
+- **Fix:** exclusive setters in `shell-context.tsx` — `setSidePanel(non-null)` closes Side Workspace; `setSideWorkspaceOpen(true)` closes Ask/Inbox and clears expanded. Toolbar / ⌘J / palette Ask go through those setters. Ask/Inbox DOM mounts after Side Workspace; z-index: workspace 10–11, Ask scrim 24, Ask panel 25 (highest shell overlay; `<dialog>` palette/modals stay top-layer).
+- **Files:** `shell-context.tsx`, `app-shell.tsx`, `side-panels.tsx`, `app.css`, this handoff. Not committed.
+
+## System tab strip (8 Dec 2026)
+- Removed the full-width underline under `Tabs` (`.dw-tabs__rule`) — pill selection is enough; the hairline looked wrong on System.
+- Optional `icon` on `TabItem`; System tabs use Activity / Workspace / Laptop / User / Shield (aligned with shell and LicenceCard). Not committed.
+
+## Overlay scrollbars (8 Dec 2026)
+- **Bug:** Chromium’s default classic scrollbar painted an opaque light-grey track over the Motion/glass backdrop on `.dw-app__page` (and other overflow areas).
+- **Fix:** Global overlay-style rules in `packages/ui/src/styles/base.css` — transparent track/corner, thin thumb via `--ds-icon-default` / `--ds-icon-hover` + `scrollbar-width` / `scrollbar-color`. Applies to shell, side panels, command palette, settings, etc. First-run `scrollbar-width: none` still wins where set. Not committed.
+
+## Side Workspace topbar clip & end spacing (8 Dec 2026)
+- **Bugs:** New tab pill and dock icon buttons looked cut off (flat bottoms + rectangular “ghost” behind the pill); bottom/full dock end gutter felt larger than the start side.
+- **Root cause:** (1) Glass/Control shadows from the tab strip painted into the gap and were covered by the opaque `__body` surface — hard horizontal cut through the soft shadow read as flat button bottoms + a ghost rectangle. (2) `.dw-side-workspace__tabs { overflow-x: auto }` also forces vertical clipping. (3) Tab strip lacked Figma’s 2 px padding (`615:7524`). (4) Bottom dock was `312px` vs panel `320px`, and start inset used `--ds-app-start` (content-gutter) while the end used only window-inset.
+- **Fix:** bar `padding: 2px`, `min-block-size`, `overflow: hidden` (clip shadows before `__body`); tabs scrollport +2 px pad; Workspace Tab `box-sizing: border-box`; Plus stays with tabs outside the scrollport (Figma order); bottom/full dock start = sidebar edge, height `320px`, page `inset-block-end` synced. Did not touch Ask/Inbox overlay z-index / exclusivity.
+- **Files:** `packages/ui/src/styles/side-workspace.css`, `packages/ui/src/side-workspace.tsx`, `apps/desktop/src/renderer/app.css`. `@diwan/ui` typecheck + renderer `tsc` clean; desktop `main/session.ts` errors are unrelated. Not committed.
+- **Verify:** open Side Workspace → bottom and side; New tab pill and end icons fully rounded, no ghost rect; start/end gutters even; dock toggle / expand still work.
+
+## Skip setup Sign out soft-brick (8 Dec 2026)
+- **Bug:** Skip setup / quick start created the owner with a generated passphrase the owner never saw. Account → Sign out cleared the session and landed on the password Sign in screen; no passkey/recovery path either → soft-brick until app data reset. Idle lock had the same dead end.
+- **Fix:** `createOwner({ rememberLocalUnlock: true })` from quick start stores that passphrase only in Keychain-encrypted `session.bin`. Signed-out `SessionState.localUnlock` is true; Sign in shows **Continue** (EN/AR) and `session.continueLocalUnlock()` re-signs in in the main process without exposing the secret. Typed B1 passwords are not remembered that way.
+- **Files:** `session.ts` / `api-shapes.ts` / IPC + preload channels, `use-first-run.ts` quickStart, `sign-in.tsx` / `app.tsx`, i18n `signIn.continue` + `signIn.localUnlockLead`, `docs/screens/S12-onboarding.md`.
+- **Tests:** `session.test.ts` › "quick-start local unlock after Sign out"; `sign-in.test.ts` Continue UI. Not committed.
+
 ## Open / Backend Limitations (No Demo Data)
 - Dedicated backend RPCs for project task boards/dependencies (`S02`/`S03`), approval resolution queues (`S05`), remote assistant inference (`S16`), multi-day historical usage windows (`S08`), workspace autonomy writes (`S09`), and external skill registries (`S18`) are not exposed yet on the Go node. Those screens read real `runs`, `runners`, `providerAccounts`, `workspaces`, `owner`, `usage`, `devices`, and `health` endpoints and display honest unavailable notices where write/query endpoints do not yet exist.
 - Before merging: update the PR link placeholder in `CHANGELOG.md` once the PR is opened, refresh VM e2e screenshots for `docs/user-guide/` if required (`pnpm e2e` + `node scripts/user-guide/copy-screenshots.mjs`) or include the `User guide:` waiver in the PR body, and remove this `HANDOFF.md` in a final commit (`docs/16 §2`).

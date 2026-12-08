@@ -94,9 +94,7 @@ export function FirstRun({
     if (next !== null) dispatch({ type: "workspace", change: { name: next } });
   }, [locale, name, state.busy, dispatch]);
 
-  const toolbar = (
-    <FlowToolbar layout={layout} onLayout={onLayout} showLayout={!skipOpen} />
-  );
+  const toolbar = <FlowToolbar layout={layout} onLayout={onLayout} showLayout={!skipOpen} />;
   const viewState = needsResume ? { ...state, step: state.furthestStep, error: null } : state;
   const openSkip = useCallback(() => {
     setSkipOpen(true);

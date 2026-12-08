@@ -40,6 +40,7 @@ export const CONNECTION_CHANNELS = {
 export const SESSION_CHANNELS = {
   getSession: "app:session:get",
   signInWithPassword: "app:session:sign-in-password",
+  continueLocalUnlock: "app:session:continue-local-unlock",
   signOut: "app:session:sign-out",
   /** Main → renderer: every new session state. */
   session: "app:session:state",

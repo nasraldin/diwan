@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { useT } from "../i18n.js";
 import { navigate } from "../route.js";
-import { AppShell } from "../shell/app-shell.js";
 import { useShell } from "../shell/shell-context.js";
 
 interface CollectedArtifact {
@@ -61,67 +60,65 @@ export function LibraryScreen(): React.JSX.Element {
   }, [runs, recentRuns]);
 
   return (
-    <AppShell trail={[{ id: "library", content: t("nav.library") }]} current="library">
-      <div className="dw-library-page">
-        <header className="dw-agents-page__head">
-          <div className="dw-row-gap-12">
-            <h1 className="dw-type-title-l">{t("nav.library")}</h1>
-            <Tabs
-              idPrefix="library-tab"
-              label={t("nav.library")}
-              selected={tab}
-              onSelect={(next) => {
-                setTab(next);
-              }}
-              items={[
-                { id: "artifacts", label: t("library.tab.artifacts") },
-                { id: "skills", label: t("library.tab.skills") },
-              ]}
+    <div className="dw-library-page">
+      <header className="dw-agents-page__head">
+        <div className="dw-row-gap-12">
+          <h1 className="dw-type-title-l">{t("nav.library")}</h1>
+          <Tabs
+            idPrefix="library-tab"
+            label={t("nav.library")}
+            selected={tab}
+            onSelect={(next) => {
+              setTab(next);
+            }}
+            items={[
+              { id: "artifacts", label: t("library.tab.artifacts") },
+              { id: "skills", label: t("library.tab.skills") },
+            ]}
+          />
+        </div>
+      </header>
+
+      {tab === "artifacts" ? (
+        <section className="dw-overview__section">
+          <SectionHeader label={t("library.artifactsSection")} />
+          {loading ? (
+            <div className="dw-skeleton" />
+          ) : artifacts.length === 0 ? (
+            <EmptyState
+              icon="File Code"
+              title={t("library.empty.title")}
+              body={t("library.empty.body")}
+            />
+          ) : (
+            <div className="dw-library-grid">
+              {artifacts.map((art) => (
+                <LibraryItem
+                  key={art.id}
+                  name={art.path.split("/").pop() ?? art.path}
+                  details={`${art.taskKey} · ${art.change} · ${art.path}`}
+                  icon="File Code"
+                  onOpen={() => {
+                    navigate({ page: "run", runId: art.runId });
+                  }}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      ) : (
+        <section className="dw-overview__section">
+          <InlineAlert tone="Info" title={t("library.skillsUnavailable")} />
+          <div className="dw-stack-10">
+            <RegistryItem
+              kind="pack"
+              name={t("library.builtInEnAr")}
+              description={t("library.builtInEnArDesc")}
+              enabled
             />
           </div>
-        </header>
-
-        {tab === "artifacts" ? (
-          <section className="dw-overview__section">
-            <SectionHeader label={t("library.artifactsSection")} />
-            {loading ? (
-              <div className="dw-skeleton" />
-            ) : artifacts.length === 0 ? (
-              <EmptyState
-                icon="File Code"
-                title={t("library.empty.title")}
-                body={t("library.empty.body")}
-              />
-            ) : (
-              <div className="dw-library-grid">
-                {artifacts.map((art) => (
-                  <LibraryItem
-                    key={art.id}
-                    name={art.path.split("/").pop() ?? art.path}
-                    details={`${art.taskKey} · ${art.change} · ${art.path}`}
-                    icon="File Code"
-                    onOpen={() => {
-                      navigate({ page: "run", runId: art.runId });
-                    }}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-        ) : (
-          <section className="dw-overview__section">
-            <InlineAlert tone="Info" title={t("library.skillsUnavailable")} />
-            <div className="dw-stack-10">
-              <RegistryItem
-                kind="pack"
-                name={t("library.builtInEnAr")}
-                description={t("library.builtInEnArDesc")}
-                enabled
-              />
-            </div>
-          </section>
-        )}
-      </div>
-    </AppShell>
+        </section>
+      )}
+    </div>
   );
 }

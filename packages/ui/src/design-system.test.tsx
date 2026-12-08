@@ -38,7 +38,7 @@ import {
   WindowBackdrop,
   WindowControls,
 } from "./index.js";
-import { shouldDismissMenu } from "./menus.js";
+import { computeSidebarMenuPosition, MENU_ANCHOR_GAP_PX, shouldDismissMenu } from "./menus.js";
 
 const html = (element: React.JSX.Element) => renderToStaticMarkup(element);
 
@@ -228,6 +228,20 @@ describe("composite widgets", () => {
     expect(shouldDismissMenu(menuChild, fakeMenu, fakeTrigger)).toBe(false);
     expect(shouldDismissMenu(triggerChild, fakeMenu, fakeTrigger)).toBe(false);
     expect(shouldDismissMenu(outside, fakeMenu, fakeTrigger)).toBe(true);
+
+    const trigger = { top: 500, right: 280, bottom: 548, left: 16 };
+    const menuSize = { width: 280, height: 200 };
+    const viewport = { width: 1280, height: 800 };
+    const ltr = computeSidebarMenuPosition(trigger, menuSize, viewport, { rtl: false });
+    expect(ltr.insetInlineStart).toBe(280 + MENU_ANCHOR_GAP_PX);
+    expect(ltr.insetBlockEnd).toBe(800 - 548);
+    const rtl = computeSidebarMenuPosition(trigger, menuSize, viewport, { rtl: true });
+    expect(rtl.insetInlineStart).toBe(1280 - 16 + MENU_ANCHOR_GAP_PX);
+    expect(rtl.insetBlockEnd).toBe(ltr.insetBlockEnd);
+    const tall = computeSidebarMenuPosition(trigger, { width: 280, height: 700 }, viewport, {
+      rtl: false,
+    });
+    expect(tall.insetBlockEnd).toBe(800 - 700 - 8);
   });
 });
 

@@ -23,6 +23,9 @@ import { LibraryScreen } from "./screens/library.js";
 import { NewProjectWizardScreen } from "./screens/new-project.js";
 import { OverviewScreen } from "./screens/overview.js";
 import { SystemScreen } from "./screens/system.js";
+import { AppShell } from "./shell/app-shell.js";
+import { ShellChromeProvider } from "./shell/shell-chrome.js";
+import { useSignedInShellDefaults } from "./shell/route-shell.js";
 import { ShellProvider, useShell } from "./shell/shell-context.js";
 import { SignIn, StartingSurface, UnreachableSurface } from "./sign-in.js";
 import { UsageView } from "./usage-view.js";
@@ -258,6 +261,7 @@ function renderAppScreen(args: {
         reason={session.reason}
         ownerName={session.ownerName}
         passkeyHere={session.passkeyHere}
+        localUnlock={session.localUnlock}
         host={connection?.kind === "server" ? connection.host : null}
       />
     );
@@ -311,6 +315,7 @@ function FirstRunScreen({
             reason={ended.reason}
             ownerName={ended.ownerName}
             passkeyHere={ended.passkeyHere}
+            localUnlock={ended.localUnlock}
             host={connection?.kind === "server" ? connection.host : null}
           />
         )
@@ -331,42 +336,47 @@ function SignedIn({ ownerName }: Readonly<{ ownerName: string }>): React.JSX.Ele
 function SignedInRoutes(): React.JSX.Element {
   const route = useRoute();
   const { ownerName, runs, runners, failed, refresh } = useShell();
+  const shellDefaults = useSignedInShellDefaults(route, runners, runs);
 
   const routeKey = route.page === "run" ? `run-${route.runId}` : route.page;
-  let screen: React.JSX.Element;
-  if (route.page === "overview") screen = <OverviewScreen />;
-  else if (route.page === "board") screen = <BoardScreen />;
-  else if (route.page === "agents") screen = <AgentsScreen />;
-  else if (route.page === "library") screen = <LibraryScreen />;
-  else if (route.page === "new-project") screen = <NewProjectWizardScreen />;
-  else if (route.page === "system") screen = <SystemScreen initialTab="status" />;
-  else if (route.page === "workspaces") screen = <SystemScreen initialTab="workspaces" />;
-  else if (route.page === "machines") screen = <SystemScreen initialTab="machines" />;
-  else if (route.page === "members") screen = <SystemScreen initialTab="members" />;
-  else if (route.page === "project") screen = <BoardScreen />;
-  else if (route.page === "lifecycle") screen = <OverviewScreen />;
+  let page: React.JSX.Element;
+  if (route.page === "overview") page = <OverviewScreen />;
+  else if (route.page === "board") page = <BoardScreen />;
+  else if (route.page === "agents") page = <AgentsScreen />;
+  else if (route.page === "library") page = <LibraryScreen />;
+  else if (route.page === "new-project") page = <NewProjectWizardScreen />;
+  else if (route.page === "system") page = <SystemScreen initialTab="status" />;
+  else if (route.page === "workspaces") page = <SystemScreen initialTab="workspaces" />;
+  else if (route.page === "machines") page = <SystemScreen initialTab="machines" />;
+  else if (route.page === "members") page = <SystemScreen initialTab="members" />;
+  else if (route.page === "project") page = <BoardScreen />;
+  else if (route.page === "lifecycle") page = <OverviewScreen />;
   else if (route.page === "run") {
-    screen = <RunView runId={route.runId} runners={runners} activeRuns={runs ?? []} />;
+    page = <RunView runId={route.runId} runners={runners} activeRuns={runs ?? []} />;
   } else if (route.page === "usage") {
-    screen = <UsageView runners={runners} activeRuns={runs ?? []} />;
+    page = <UsageView runners={runners} activeRuns={runs ?? []} />;
   } else {
-    screen = (
+    page = (
       <Home ownerName={ownerName} runs={runs} failed={failed} onRetry={refresh} runners={runners} />
     );
   }
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div
-        key={routeKey}
-        className="dw-motion-screen"
-        initial={{ opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -4 }}
-        transition={SCREEN_TRANSITION}
-      >
-        {screen}
-      </motion.div>
-    </AnimatePresence>
+    <ShellChromeProvider defaults={shellDefaults}>
+      <AppShell>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={routeKey}
+            className="dw-motion-page"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={SCREEN_TRANSITION}
+          >
+            {page}
+          </motion.div>
+        </AnimatePresence>
+      </AppShell>
+    </ShellChromeProvider>
   );
 }

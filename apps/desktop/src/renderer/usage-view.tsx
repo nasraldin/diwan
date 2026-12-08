@@ -18,14 +18,14 @@ import {
   type Status,
   StatusBadge,
 } from "@diwan/ui";
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { displayText } from "./agent-text.js";
 import { api, useServerEvents } from "./api.js";
 import { useT } from "./i18n.js";
 import { agentOf, agentOfProvider } from "./present.js";
 import { navigate } from "./route.js";
-import { AppShell } from "./shell/app-shell.js";
+import { useRegisterShellChrome } from "./shell/shell-chrome.js";
 import {
   formatTokens,
   formatUsd,
@@ -158,10 +158,19 @@ export function UsageView({
   const { t, intl } = useT();
   const { summary, failed, loadedAt, reload } = useUsage();
   const [period, setPeriod] = useState<"today" | "7d" | "30d">("today");
-  const trail = [
-    { id: "usage", content: t("nav.usage") },
-    { id: "today", content: t("usage.today") },
-  ];
+  const shellChrome = useMemo(
+    () => ({
+      trail: [
+        { id: "usage", content: t("nav.usage") },
+        { id: "today", content: t("usage.today") },
+      ],
+      current: "usage" as const,
+      runners,
+      runs: activeRuns,
+    }),
+    [t, runners, activeRuns],
+  );
+  useRegisterShellChrome(shellChrome);
   const problem = failed && (
     <InlineAlert
       tone="Error"
@@ -178,67 +187,63 @@ export function UsageView({
     />
   );
   return (
-    <AppShell trail={trail} runners={runners} runs={activeRuns} home={false} current="usage">
-      <div className="dw-usage">
-        <div className="dw-usage__head">
-          <h1 className="dw-usage__title">{t("nav.usage")}</h1>
-          {summary !== null && (
-            <span className="dw-usage__period">
-              {t("usage.period", {
-                date: new Intl.DateTimeFormat(intl, {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                  timeZone: summary.timeZone,
-                }).format(new Date(summary.from)),
+    <div className="dw-usage">
+      <div className="dw-usage__head">
+        <h1 className="dw-usage__title">{t("nav.usage")}</h1>
+        {summary !== null && (
+          <span className="dw-usage__period">
+            {t("usage.period", {
+              date: new Intl.DateTimeFormat(intl, {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
                 timeZone: summary.timeZone,
-              })}
-            </span>
-          )}
-        </div>
-        <div className="dw-usage__periods" role="group" aria-label={t("usage.periodGroup")}>
-          <CapsuleButton
-            variant={period === "today" ? "Glass" : "Plain"}
-            size="MD"
-            onClick={() => {
-              setPeriod("today");
-            }}
-          >
-            {t("usage.today")}
-          </CapsuleButton>
-          <CapsuleButton
-            variant={period === "7d" ? "Glass" : "Plain"}
-            size="MD"
-            onClick={() => {
-              setPeriod("7d");
-            }}
-          >
-            7d
-          </CapsuleButton>
-          <CapsuleButton
-            variant={period === "30d" ? "Glass" : "Plain"}
-            size="MD"
-            onClick={() => {
-              setPeriod("30d");
-            }}
-          >
-            30d
-          </CapsuleButton>
-        </div>
-        {period !== "today" && (
-          <InlineAlert
-            tone="Info"
-            title={t("usage.multiDayUnavailableTitle")}
-            body={t("usage.multiDayUnavailableBody")}
-          />
-        )}
-        {problem}
-        {summary === null && !failed && <UsageLoading />}
-        {summary !== null && period === "today" && (
-          <UsageBody summary={summary} runners={runners} />
+              }).format(new Date(summary.from)),
+              timeZone: summary.timeZone,
+            })}
+          </span>
         )}
       </div>
-    </AppShell>
+      <div className="dw-usage__periods" role="group" aria-label={t("usage.periodGroup")}>
+        <CapsuleButton
+          variant={period === "today" ? "Glass" : "Plain"}
+          size="MD"
+          onClick={() => {
+            setPeriod("today");
+          }}
+        >
+          {t("usage.today")}
+        </CapsuleButton>
+        <CapsuleButton
+          variant={period === "7d" ? "Glass" : "Plain"}
+          size="MD"
+          onClick={() => {
+            setPeriod("7d");
+          }}
+        >
+          7d
+        </CapsuleButton>
+        <CapsuleButton
+          variant={period === "30d" ? "Glass" : "Plain"}
+          size="MD"
+          onClick={() => {
+            setPeriod("30d");
+          }}
+        >
+          30d
+        </CapsuleButton>
+      </div>
+      {period !== "today" && (
+        <InlineAlert
+          tone="Info"
+          title={t("usage.multiDayUnavailableTitle")}
+          body={t("usage.multiDayUnavailableBody")}
+        />
+      )}
+      {problem}
+      {summary === null && !failed && <UsageLoading />}
+      {summary !== null && period === "today" && <UsageBody summary={summary} runners={runners} />}
+    </div>
   );
 }
 

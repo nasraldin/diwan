@@ -19,6 +19,40 @@ body {
   color: var(--ds-text-primary);
 }
 
+/*
+ * Overlay-style scrollbars: transparent track so Motion / glass backdrops show
+ * through; only a subtle thumb. Standard properties inherit; WebKit rules keep
+ * Electron/Chromium consistent when classic scrollbars are forced on.
+ */
+:root {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ds-icon-default) 55%, transparent) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+  background: transparent;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--ds-icon-default) 50%, transparent);
+  border-radius: var(--ds-radius-full);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--ds-icon-hover) 70%, transparent);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
 :focus-visible {
   outline: var(--ds-ui-focus-width) solid var(--ds-border-focus);
   outline-offset: 2px;

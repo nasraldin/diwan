@@ -19,7 +19,6 @@ import { displayText } from "../agent-text.js";
 import { useT } from "../i18n.js";
 import { agentOf, badgeOf, isLive } from "../present.js";
 import { navigate } from "../route.js";
-import { AppShell } from "../shell/app-shell.js";
 import { useShell } from "../shell/shell-context.js";
 import { timelineOf } from "../timeline.js";
 import { formatCost } from "../usage-present.js";
@@ -135,7 +134,7 @@ function RunSheetBody({
 /** S02 Board + S03 Task Detail side sheet, driven strictly from real live & recent runs. */
 export function BoardScreen(): React.JSX.Element {
   const { t } = useT();
-  const { runs, recentRuns, activeWorkspace, setStartRunOpen, refresh } = useShell();
+  const { runs, recentRuns, setStartRunOpen, refresh } = useShell();
   const [view, setView] = useState<"board" | "list">("board");
   const [adapterFilter, setAdapterFilter] = useState<string>("all");
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
@@ -197,13 +196,7 @@ export function BoardScreen(): React.JSX.Element {
   const selectedRun = allRuns.find((r) => r.id === selectedRunId) ?? null;
 
   return (
-    <AppShell
-      trail={[
-        { id: "ws", content: activeWorkspace?.name ?? t("nav.board") },
-        { id: "board", content: t("nav.board") },
-      ]}
-      current="board"
-    >
+    <>
       <div className="dw-board-page">
         <header className="dw-board-header">
           <div className="dw-board-header__left">
@@ -365,6 +358,6 @@ export function BoardScreen(): React.JSX.Element {
       >
         {selectedRun !== null && <RunSheetBody run={selectedRun} onActionDone={refresh} />}
       </SideSheetShell>
-    </AppShell>
+    </>
   );
 }

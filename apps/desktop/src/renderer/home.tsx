@@ -18,7 +18,6 @@ import { api, problemKey, useConnection } from "./api.js";
 import { useT } from "./i18n.js";
 import { agentOf, greetingKey } from "./present.js";
 import { navigate } from "./route.js";
-import { AppShell } from "./shell/app-shell.js";
 import { useShell } from "./shell/shell-context.js";
 import { StartRunDialog } from "./start-run.js";
 import { runCostShort, staleNotice } from "./usage-present.js";
@@ -183,12 +182,7 @@ export function Home({
     }
   };
   return (
-    <AppShell
-      trail={[{ id: "home", content: t("nav.home") }]}
-      runners={runners}
-      runs={runs ?? []}
-      home
-    >
+    <>
       <div className="dw-page">
         <div className="dw-page__main">
           <div className="dw-heading">
@@ -340,7 +334,7 @@ export function Home({
         <UsageToday runners={runners} />
       </div>
       <StartRunDialog open={starting} onOpenChange={setStarting} runners={runners} />
-    </AppShell>
+    </>
   );
 }
 

@@ -564,10 +564,8 @@ export function useFirstRun(
             const fullName = current.owner.fullName.trim() || cleanName;
             const preferredName = current.owner.preferredName.trim() || cleanName;
             const email = current.owner.email.trim() || localEmailFor(cleanName);
-            const password =
-              current.owner.password.length >= 12
-                ? current.owner.password
-                : generateLocalPassphrase();
+            const chosePassword = current.owner.password.length >= 12;
+            const password = chosePassword ? current.owner.password : generateLocalPassphrase();
             const outcome = await desktop.session.createOwner({
               fullName,
               preferredName,
@@ -575,6 +573,8 @@ export function useFirstRun(
               password,
               timezone: current.about.timezone,
               setupCode: null,
+              // Generated passphrase: keep it for Continue after Sign out (owner never saw it).
+              ...(chosePassword ? {} : { rememberLocalUnlock: true }),
             });
             if (!outcome.ok && outcome.code !== "owner_exists") {
               dispatch({ type: "error", key: `error.${outcome.code}` });

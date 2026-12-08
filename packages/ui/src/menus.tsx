@@ -1,10 +1,82 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 import { Avatar } from "./avatar.js";
 import { cx } from "./cx.js";
 import { Icon } from "./icon.js";
 import type { IconName } from "./icons.js";
 import { Divider, Tag } from "./primitives.js";
+
+/** Default gap between a sidebar trigger and its flyout (matches `--dw-menu-anchor-gap`). */
+export const MENU_ANCHOR_GAP_PX = 6;
+
+/** Viewport margin when clamping a bottom-anchored flyout. */
+export const MENU_VIEWPORT_MARGIN_PX = 8;
+
+export interface MenuAnchorBox {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+}
+
+export interface MenuAnchorSize {
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface MenuAnchorViewport {
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface SidebarMenuPosition {
+  readonly insetInlineStart: number;
+  readonly insetBlockEnd: number;
+}
+
+/**
+ * Fixed-position coords for a sidebar flyout: end side of the trigger with a tight gap,
+ * bottom-aligned to the trigger, clamped inside the viewport. RTL uses logical inline-start.
+ */
+export function computeSidebarMenuPosition(
+  trigger: MenuAnchorBox,
+  menu: MenuAnchorSize,
+  viewport: MenuAnchorViewport,
+  options: { readonly gap?: number; readonly rtl: boolean; readonly margin?: number } = {
+    rtl: false,
+  },
+): SidebarMenuPosition {
+  const gap = options.gap ?? MENU_ANCHOR_GAP_PX;
+  const margin = options.margin ?? MENU_VIEWPORT_MARGIN_PX;
+  const insetInlineStart = (options.rtl ? viewport.width - trigger.left : trigger.right) + gap;
+  const preferredBottom = viewport.height - trigger.bottom;
+  const maxBottom = Math.max(margin, viewport.height - menu.height - margin);
+  const insetBlockEnd = Math.max(margin, Math.min(preferredBottom, maxBottom));
+  return { insetInlineStart, insetBlockEnd };
+}
+
+function readAnchorGapPx(menu: HTMLElement): number {
+  const raw = getComputedStyle(menu).getPropertyValue("--dw-menu-anchor-gap").trim();
+  const parsed = Number.parseFloat(raw);
+  return Number.isFinite(parsed) ? parsed : MENU_ANCHOR_GAP_PX;
+}
+
+function applySidebarMenuPosition(menu: HTMLElement, trigger: HTMLElement): void {
+  const rect = trigger.getBoundingClientRect();
+  const rtl = getComputedStyle(trigger).direction === "rtl";
+  const gap = readAnchorGapPx(menu);
+  const { insetInlineStart, insetBlockEnd } = computeSidebarMenuPosition(
+    rect,
+    { width: menu.offsetWidth, height: menu.offsetHeight },
+    { width: window.innerWidth, height: window.innerHeight },
+    { gap, rtl },
+  );
+  menu.style.position = "fixed";
+  menu.style.insetInlineStart = `${String(insetInlineStart)}px`;
+  menu.style.insetInlineEnd = "auto";
+  menu.style.insetBlockEnd = `${String(insetBlockEnd)}px`;
+  menu.style.insetBlockStart = "auto";
+}
 
 export interface PopoverMenuAction {
   readonly id: string;
@@ -65,6 +137,31 @@ function useMenuDismiss(
   }, [open, onClose, menuRef, triggerRef]);
 }
 
+/** Anchors a glass menu to its sidebar trigger with fixed, RTL-safe placement. */
+function useSidebarMenuAnchor(
+  open: boolean,
+  menuRef: React.RefObject<HTMLDivElement | null>,
+  triggerRef?: React.RefObject<HTMLElement | null>,
+): void {
+  useLayoutEffect(() => {
+    if (!open) return;
+    const menu = menuRef.current;
+    const trigger = triggerRef?.current ?? null;
+    if (menu === null || trigger === null) return;
+
+    const place = () => {
+      applySidebarMenuPosition(menu, trigger);
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open, menuRef, triggerRef]);
+}
+
 /**
  * *Account Menu* (library 495:1713): frosted glass popover anchored to the sidebar footer
  * account row, sharing shell, header and item spacing with MachinesMenu.
@@ -83,6 +180,7 @@ export function AccountMenu({
   const ref = useRef<HTMLDivElement>(null);
 
   useMenuDismiss(open, onClose, ref, triggerRef);
+  useSidebarMenuAnchor(open, ref, triggerRef);
 
   if (!open) return null;
 
@@ -163,6 +261,7 @@ export function MachinesMenu({
   const ref = useRef<HTMLDivElement>(null);
 
   useMenuDismiss(open, onClose, ref, triggerRef);
+  useSidebarMenuAnchor(open, ref, triggerRef);
 
   if (!open) return null;
 

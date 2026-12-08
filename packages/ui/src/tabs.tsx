@@ -1,10 +1,14 @@
 import { type KeyboardEvent, useRef } from "react";
 
 import { cx } from "./cx.js";
+import { Icon } from "./icon.js";
+import type { IconName } from "./icons.js";
 
 export interface TabItem<T extends string> {
   id: T;
   label: string;
+  /** Optional leading icon from the design-system set. */
+  icon?: IconName | undefined;
   /** The count pill, already formatted. */
   count?: string | undefined;
 }
@@ -22,7 +26,8 @@ export interface TabsProps<T extends string> {
 
 /**
  * *Tab*: section tabs inside one surface (S04 Timeline · Terminal · Files changed). Arrow keys
- * move along the reading direction; Home and End jump to the ends.
+ * move along the reading direction; Home and End jump to the ends. Selected state is the pill;
+ * there is no row underline.
  */
 export function Tabs<T extends string>({
   items,
@@ -74,13 +79,13 @@ export function Tabs<T extends string>({
                 onSelect(item.id);
               }}
             >
+              {item.icon !== undefined && <Icon name={item.icon} size={14} />}
               <span>{item.label}</span>
               {item.count !== undefined && <span className="dw-tab__count">{item.count}</span>}
             </button>
           );
         })}
       </div>
-      <div className="dw-tabs__rule" />
     </div>
   );
 }

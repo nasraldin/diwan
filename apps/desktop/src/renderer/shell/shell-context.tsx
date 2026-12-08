@@ -93,15 +93,38 @@ export function ShellProvider({
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string>("");
   const [failed, setFailed] = useState(false);
 
-  const [sidePanel, setSidePanel] = useState<SidePanelTab | null>(null);
+  const [sidePanel, setSidePanelState] = useState<SidePanelTab | null>(null);
   const [sidePanelExpanded, setSidePanelExpanded] = useState(false);
-  const [sideWorkspaceOpen, setSideWorkspaceOpen] = useState(false);
+  const [sideWorkspaceOpen, setSideWorkspaceOpenState] = useState(false);
   const [sideWorkspaceDock, setSideWorkspaceDock] = useState<SideWorkspaceDock>("side");
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [startRunOpen, setStartRunOpen] = useState(false);
   const [pauseConfirmOpen, setPauseConfirmOpen] = useState(false);
   const [pauseBusy, setPauseBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  /**
+   * Ask / Inbox / Side Workspace are mutually exclusive shell overlays.
+   * Opening one closes the others. Command palette and modals use the top
+   * layer (`<dialog>`) and stay independent.
+   */
+  const setSidePanel = useCallback((panel: SidePanelTab | null) => {
+    if (panel !== null) {
+      setSideWorkspaceOpenState(false);
+    }
+    setSidePanelState(panel);
+    if (panel === null) {
+      setSidePanelExpanded(false);
+    }
+  }, []);
+
+  const setSideWorkspaceOpen = useCallback((open: boolean) => {
+    if (open) {
+      setSidePanelState(null);
+      setSidePanelExpanded(false);
+    }
+    setSideWorkspaceOpenState(open);
+  }, []);
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -192,7 +215,15 @@ export function ShellProvider({
         setCommandPaletteOpen((open) => !open);
       } else if (key === "j" && !event.shiftKey) {
         event.preventDefault();
-        setSidePanel((current) => (current === "assistant" ? null : "assistant"));
+        setSidePanelState((current) => {
+          const next = current === "assistant" ? null : "assistant";
+          if (next !== null) {
+            setSideWorkspaceOpenState(false);
+          } else {
+            setSidePanelExpanded(false);
+          }
+          return next;
+        });
       } else if (key === "p" && event.shiftKey) {
         event.preventDefault();
         setPauseConfirmOpen(true);
@@ -298,8 +329,10 @@ export function ShellProvider({
       failed,
       refresh,
       sidePanel,
+      setSidePanel,
       sidePanelExpanded,
       sideWorkspaceOpen,
+      setSideWorkspaceOpen,
       sideWorkspaceDock,
       commandPaletteOpen,
       startRunOpen,

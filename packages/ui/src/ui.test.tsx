@@ -136,7 +136,7 @@ describe("review fixes (DIW-113 R5, R7)", () => {
     const markup = html(
       <Tabs
         items={[
-          { id: "timeline", label: "Timeline" },
+          { id: "timeline", label: "Timeline", icon: "Activity" },
           { id: "terminal", label: "Terminal" },
         ]}
         selected="timeline"
@@ -147,6 +147,8 @@ describe("review fixes (DIW-113 R5, R7)", () => {
     );
     expect(markup.match(/aria-controls=/g)).toHaveLength(1);
     expect(markup).toContain('aria-controls="run-panel-timeline"');
+    expect(markup).not.toContain("dw-tabs__rule");
+    expect(markup).toContain('aria-hidden="true"');
   });
 
   it("Language Switch is one tab stop: only the chosen language is focusable", () => {

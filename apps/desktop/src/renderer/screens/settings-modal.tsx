@@ -248,26 +248,26 @@ export function SettingsModalContainer(): React.JSX.Element {
             <section className="dw-settings-pane__block">
               <SectionHeader label={t("appearance.backdrop.label")} />
               <div className="dw-backdrop-cards">
-                {(
-                  ["motion", "glow", "wallpaper", "image", "plain"] as BackdropPreference[]
-                ).map((kind) => (
-                  <BackdropCard
-                    key={kind}
-                    kind={kind}
-                    label={t(`appearance.backdrop.${kind}`)}
-                    {...(kind === "image" && prefs.backdropImage !== null
-                      ? { imageUrl: prefs.backdropImage }
-                      : {})}
-                    selected={prefs.backdrop === kind}
-                    onSelect={() => {
-                      if (kind === "image" && prefs.backdropImage === null) {
-                        void handleChooseBackdropImage();
-                      } else {
-                        void setUiPrefs({ backdrop: kind });
-                      }
-                    }}
-                  />
-                ))}
+                {(["motion", "glow", "wallpaper", "image", "plain"] as BackdropPreference[]).map(
+                  (kind) => (
+                    <BackdropCard
+                      key={kind}
+                      kind={kind}
+                      label={t(`appearance.backdrop.${kind}`)}
+                      {...(kind === "image" && prefs.backdropImage !== null
+                        ? { imageUrl: prefs.backdropImage }
+                        : {})}
+                      selected={prefs.backdrop === kind}
+                      onSelect={() => {
+                        if (kind === "image" && prefs.backdropImage === null) {
+                          void handleChooseBackdropImage();
+                        } else {
+                          void setUiPrefs({ backdrop: kind });
+                        }
+                      }}
+                    />
+                  ),
+                )}
               </div>
               {prefs.backdrop === "image" && (
                 <div className="dw-row-gap-8">

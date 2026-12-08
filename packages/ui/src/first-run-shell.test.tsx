@@ -72,8 +72,17 @@ describe("Toolbar Controls", () => {
   });
 
   it("leaves out the Layout Switch when layout is omitted", () => {
-    const { layout: _layout, onLayoutChange: _onLayout, ...withoutLayout } = props;
-    const markup = html(<ToolbarControls {...withoutLayout} />);
+    const markup = html(
+      <ToolbarControls
+        layoutLabel={props.layoutLabel}
+        conversationLabel={props.conversationLabel}
+        stepByStepLabel={props.stepByStepLabel}
+        language={props.language}
+        languages={props.languages}
+        onLanguageChange={props.onLanguageChange}
+        languageLabel={props.languageLabel}
+      />,
+    );
     expect(markup).not.toContain("dw-layout-switch");
     expect(markup).toContain("dw-locale-menu");
   });

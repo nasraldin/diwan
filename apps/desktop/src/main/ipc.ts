@@ -237,6 +237,8 @@ const CreateOwnerShape = z.object({
   password: NewPassword,
   timezone: TimeZone,
   setupCode: SetupCodeInput.nullable(),
+  /** Quick start: keep the generated passphrase for Continue after Sign out (not sent to the API). */
+  rememberLocalUnlock: z.boolean().optional(),
 });
 
 /**
@@ -299,6 +301,10 @@ export function registerSessionIpc(
     }),
   );
   ipcMain.handle(
+    SESSION_CHANNELS.continueLocalUnlock,
+    guard(() => session.continueLocalUnlock()),
+  );
+  ipcMain.handle(
     SESSION_CHANNELS.regenerateRecoveryCodes,
     guard(() => session.regenerateRecoveryCodes()),
   );
@@ -314,9 +320,15 @@ export function registerSessionIpc(
     guard((input: unknown) => {
       const parsed = CreateOwnerShape.safeParse(input);
       if (!parsed.success) return refused(parsed.error);
-      const { setupCode, ...owner } = parsed.data;
+      const { setupCode, rememberLocalUnlock, ...owner } = parsed.data;
       // On this Mac the node does not need a typed code; a server still uses the one the owner typed.
-      return session.createOwner(owner, options.embeddedSetupCode() ?? setupCode);
+      return session.createOwner(
+        {
+          ...owner,
+          ...(rememberLocalUnlock === true ? { rememberLocalUnlock: true } : {}),
+        },
+        options.embeddedSetupCode() ?? setupCode,
+      );
     }),
   );
   ipcMain.handle(

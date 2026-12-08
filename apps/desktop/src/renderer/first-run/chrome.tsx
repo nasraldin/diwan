@@ -525,15 +525,9 @@ export function GuidedWindow({
           >
             <motion.span
               className="dw-flow__brand-mark-spin"
-              animate={
-                serviceStarting
-                  ? { rotate: 360 }
-                  : { rotate: sidebarSpins * 360 }
-              }
+              animate={serviceStarting ? { rotate: 360 } : { rotate: sidebarSpins * 360 }}
               transition={
-                serviceStarting
-                  ? { duration: 10, repeat: Infinity, ease: "linear" }
-                  : SPRING_BOUNCY
+                serviceStarting ? { duration: 10, repeat: Infinity, ease: "linear" } : SPRING_BOUNCY
               }
             >
               <LogoSymbol size={28} />
@@ -541,18 +535,15 @@ export function GuidedWindow({
           </motion.button>
           <div className="dw-flow__brand-text">
             <span className="dw-flow__brand-name">{t("firstRun.chrome.brand")}</span>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={step}
-                className="dw-flow__brand-step"
-                initial={{ opacity: 0, y: 3 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -3 }}
-                transition={{ duration: 0.16, ease: EASE_SMOOTH }}
-              >
-                {t("firstRun.chrome.settingUp", { step })}
-              </motion.span>
-            </AnimatePresence>
+            <motion.span
+              key={step}
+              className="dw-flow__brand-step"
+              initial={{ opacity: 0, y: 3 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.16, ease: EASE_SMOOTH }}
+            >
+              {t("firstRun.chrome.settingUp", { step })}
+            </motion.span>
           </div>
         </div>
         <p className="dw-flow__overline">{t("firstRun.sidebar.overline")}</p>

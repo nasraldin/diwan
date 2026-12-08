@@ -44,7 +44,6 @@ export const STEP_TRANSITION = {
   mass: 0.85,
 } as const;
 
-
 /**
  * When the owner presses Enter inside a form field before the whole form is ready to submit,
  * advance focus to the next empty editable input inside `container` so Enter walks smoothly

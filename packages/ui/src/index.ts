@@ -98,10 +98,17 @@ export { LogoSymbol, type LogoSymbolProps } from "./logo-symbol.js";
 export {
   AccountMenu,
   type AccountMenuProps,
+  computeSidebarMenuPosition,
   type MachineMenuRow,
   MachinesMenu,
   type MachinesMenuProps,
+  MENU_ANCHOR_GAP_PX,
+  type MenuAnchorBox,
+  type MenuAnchorSize,
+  type MenuAnchorViewport,
   type PopoverMenuAction,
+  shouldDismissMenu,
+  type SidebarMenuPosition,
 } from "./menus.js";
 export { type ActionMode, ModeMenu, type ModeMenuProps } from "./mode-menu.js";
 export { NavItem, type NavItemProps, type SidebarMode } from "./nav-item.js";

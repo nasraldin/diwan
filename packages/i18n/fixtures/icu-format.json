@@ -6791,6 +6791,20 @@
       "expected": "Sign in"
     },
     {
+      "id": "en signIn.continue",
+      "locale": "en-GB",
+      "message": "Continue",
+      "args": {},
+      "expected": "Continue"
+    },
+    {
+      "id": "en signIn.localUnlockLead",
+      "locale": "en-GB",
+      "message": "No password was set on this Mac. Continue to open Diwan.",
+      "args": {},
+      "expected": "No password was set on this Mac. Continue to open Diwan."
+    },
+    {
       "id": "en signIn.wrongPassword",
       "locale": "en-GB",
       "message": "That password isn’t right. Try again.",
@@ -21041,6 +21055,20 @@
       "message": "تسجيل الدخول",
       "args": {},
       "expected": "تسجيل الدخول"
+    },
+    {
+      "id": "ar signIn.continue",
+      "locale": "ar-u-nu-latn",
+      "message": "متابعة",
+      "args": {},
+      "expected": "متابعة"
+    },
+    {
+      "id": "ar signIn.localUnlockLead",
+      "locale": "ar-u-nu-latn",
+      "message": "لم تُضبط كلمة مرور على جهاز ⁦Mac⁩ هذا. تابع لفتح ديوان.",
+      "args": {},
+      "expected": "لم تُضبط كلمة مرور على جهاز ⁦Mac⁩ هذا. تابع لفتح ديوان."
     },
     {
       "id": "ar signIn.wrongPassword",

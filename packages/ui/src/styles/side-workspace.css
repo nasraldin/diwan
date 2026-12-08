@@ -1,4 +1,5 @@
 .dw-workspace-tab {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-4);
@@ -114,7 +115,7 @@
 }
 
 .dw-side-workspace[data-dock="bottom"] {
-  block-size: 320px;
+  block-size: 100%;
   inline-size: 100%;
 }
 
@@ -124,20 +125,47 @@
   block-size: 100%;
 }
 
+/*
+ * Figma Tab strip (615:7524): 2 px padding around 28 px glass controls so
+ * border-radius stays inside the strip. Overflow clips Glass/Control shadows
+ * here instead of letting them paint under the opaque `__body` (that hard edge
+ * was the flat bottoms / rectangular “ghost” behind New tab).
+ */
 .dw-side-workspace__bar {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ds-space-8);
+  gap: var(--ds-space-4);
   flex-shrink: 0;
+  padding: 2px;
+  min-block-size: calc(28px + 4px);
+  overflow: hidden;
+}
+
+.dw-side-workspace__start {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-4);
+  flex: 1 1 auto;
+  min-inline-size: 0;
 }
 
 .dw-side-workspace__tabs {
   display: flex;
   align-items: center;
   gap: var(--ds-space-4);
-  overflow-x: auto;
+  flex: 0 1 auto;
   min-inline-size: 0;
+  /*
+   * Horizontal scroll only. Non-visible overflow-x also clips overflow-y, so
+   * pad the scrollport by 2 px (then pull back with margin) so the 28 px pill
+   * radius is not shaved by the scrollport before the bar’s own clip.
+   */
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 2px;
+  margin-block: -2px;
 }
 
 .dw-side-workspace__actions {

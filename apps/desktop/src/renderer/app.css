@@ -10,6 +10,9 @@ body,
 .dw-motion-screen {
   block-size: 100%;
 }
+.dw-motion-page {
+  min-block-size: 100%;
+}
 body {
   overflow: hidden;
 }
@@ -65,8 +68,8 @@ body {
   inset-block: 72px 0;
   inset-inline: var(--ds-app-start) 0;
   overflow-y: auto;
-  padding-inline-end: 32px;
-  padding-block-end: 32px;
+  padding-inline-end: var(--ds-layout-content-gutter);
+  padding-block-end: var(--ds-layout-content-gutter);
 }
 
 /* Reading pages grow up to layout/content-max and stay start-aligned. */
@@ -74,17 +77,20 @@ body {
   display: flex;
   gap: 32px;
   align-items: flex-start;
+  inline-size: min(100%, var(--ds-layout-content-max));
   max-inline-size: var(--ds-layout-content-max);
 }
 .dw-page__main {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  flex: 0 1 760px;
+  flex: 1 1 760px;
   min-inline-size: 0;
+  max-inline-size: 760px;
 }
 .dw-app[data-sidebar="collapsed"] .dw-page__main {
   flex-basis: 928px;
+  max-inline-size: 928px;
 }
 .dw-page__rail {
   display: flex;
@@ -591,43 +597,80 @@ body {
 
 /* ---- Upgraded Desktop Shell & Screen Styles (Figma S01-S28, Logical CSS) ---- */
 
+/*
+ * Side Workspace (docked) still splits the page. Ask/Inbox never do — they float
+ * over `.dw-app__page` with a subtle scrim (`overlay/scrim-subtle`).
+ *
+ * Shell overlay z-index (inside `.dw-app` stacking context):
+ *   sidebar scrim 1 · sidebar 2 · side workspace 10–11 · Ask/Inbox scrim 24 · Ask/Inbox 25
+ *   · sidebar menus 20 · toast 40 · command palette / modals = top layer (`<dialog>`)
+ * Ask is the topmost shell overlay so the supervisor assistant stays usable.
+ */
 .dw-app[data-side-panel="side"] .dw-app__page {
   inset-inline-end: 416px;
 }
-.dw-app[data-side-panel="side"][data-panel-expanded="true"] .dw-app__page {
-  inset-inline-end: 576px;
-}
 .dw-app[data-side-panel="bottom"] .dw-app__page {
-  inset-block-end: 332px;
+  /* Dock height (320) + window inset — keep page clear of the bottom workspace. */
+  inset-block-end: calc(320px + var(--ds-layout-window-inset));
+}
+
+.dw-app__ask-scrim {
+  position: absolute;
+  z-index: 24;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: var(--ds-overlay-scrim-subtle);
+  cursor: default;
 }
 
 .dw-app__dock-side {
   position: absolute;
   inset-block: 60px var(--ds-layout-window-inset);
   inset-inline-end: var(--ds-layout-window-inset);
-  z-index: 3;
+  z-index: 25;
   display: flex;
+  inline-size: 400px;
+  max-inline-size: calc(100% - var(--ds-app-start) - var(--ds-layout-window-inset));
+  pointer-events: none;
+}
+.dw-app__dock-side > * {
+  pointer-events: auto;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.dw-app[data-ask-expanded] .dw-app__dock-side,
+.dw-app__dock-side[data-expanded] {
+  inset-inline-start: var(--ds-app-start);
+  inset-inline-end: var(--ds-layout-window-inset);
+  inline-size: auto;
 }
 
 .dw-app__dock-workspace[data-dock="side"] {
   position: absolute;
   inset-block: 60px var(--ds-layout-window-inset);
   inset-inline-end: var(--ds-layout-window-inset);
-  z-index: 3;
+  z-index: 10;
   inline-size: 400px;
 }
 .dw-app__dock-workspace[data-dock="bottom"] {
   position: absolute;
   inset-block-end: var(--ds-layout-window-inset);
-  inset-inline: var(--ds-app-start) var(--ds-layout-window-inset);
-  block-size: 312px;
-  z-index: 3;
+  /*
+   * Spec: page area from the sidebar to the window edge (not content-gutter).
+   * End inset matches the sidebar’s window inset so start/end gutters read evenly.
+   */
+  inset-inline-start: calc(var(--ds-layout-window-inset) + var(--ds-app-sidebar));
+  inset-inline-end: var(--ds-layout-window-inset);
+  block-size: 320px;
+  z-index: 10;
 }
 .dw-app__dock-workspace[data-dock="full"] {
   position: absolute;
   inset-block: 60px var(--ds-layout-window-inset);
-  inset-inline: var(--ds-app-start) var(--ds-layout-window-inset);
-  z-index: 4;
+  inset-inline-start: calc(var(--ds-layout-window-inset) + var(--ds-app-sidebar));
+  inset-inline-end: var(--ds-layout-window-inset);
+  z-index: 11;
 }
 
 .dw-app__toast {
@@ -697,7 +740,7 @@ body {
 }
 .dw-workspace-popover {
   position: absolute;
-  inset-block-start: calc(100% + 4px);
+  inset-block-start: calc(100% + var(--dw-menu-anchor-gap, var(--ds-space-6)));
   inset-inline: 0;
   z-index: 10;
   display: flex;
@@ -808,10 +851,8 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Machines / Account flyouts are position:fixed and self-anchored to their triggers. */
 .dw-app__sidebar-menus {
-  position: absolute;
-  inset-block-end: 12px;
-  inset-inline-start: calc(100% + 10px);
   z-index: 20;
 }
 

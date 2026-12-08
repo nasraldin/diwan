@@ -130,27 +130,30 @@ export function SideWorkspaceFrame({
   return (
     <section className={cx("dw-side-workspace", className)} data-dock={dock}>
       <div className="dw-side-workspace__bar">
-        <div className="dw-side-workspace__tabs" role="tablist">
-          {tabs.map((tab) => (
-            <WorkspaceTab
-              key={tab.id}
-              tab={tab}
-              selected={tab.id === activeTabId}
-              onSelect={() => {
-                onSelectTab(tab.id);
-              }}
-              {...(tabs.length > 1
-                ? {
-                    onClose: () => {
-                      onCloseTab(tab.id);
-                    },
-                  }
-                : {})}
-            />
-          ))}
+        <div className="dw-side-workspace__start">
+          <div className="dw-side-workspace__tabs" role="tablist">
+            {tabs.map((tab) => (
+              <WorkspaceTab
+                key={tab.id}
+                tab={tab}
+                selected={tab.id === activeTabId}
+                onSelect={() => {
+                  onSelectTab(tab.id);
+                }}
+                {...(tabs.length > 1
+                  ? {
+                      onClose: () => {
+                        onCloseTab(tab.id);
+                      },
+                    }
+                  : {})}
+              />
+            ))}
+          </div>
+          {/* Figma tab strip: New tab stays with the tabs, outside the scrollport. */}
+          <GlassIconButton icon="Plus" size="SM" label={newTabLabel} onClick={onNewTab} />
         </div>
         <div className="dw-side-workspace__actions">
-          <GlassIconButton icon="Plus" size="SM" label={newTabLabel} onClick={onNewTab} />
           <GlassIconButton
             icon={dock === "bottom" ? "Sidebar" : "Panel Bottom"}
             size="SM"

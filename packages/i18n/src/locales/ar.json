@@ -401,6 +401,8 @@
   "signIn.title": "مرحبًا بعودتك",
   "signIn.password": "كلمة المرور",
   "signIn.submit": "تسجيل الدخول",
+  "signIn.continue": "متابعة",
+  "signIn.localUnlockLead": "لم تُضبط كلمة مرور على جهاز ⁦Mac⁩ هذا. تابع لفتح ديوان.",
   "signIn.wrongPassword": "كلمة المرور غير صحيحة. حاول مرة أخرى.",
   "signIn.titleNamed": "أهلًا بعودتك يا ⁨{name}⁩",
   "signIn.thisMac": "جهاز ⁦Mac⁩ هذا",
