@@ -35,6 +35,7 @@ import type {
   UiArFontPreference,
   UiEnFontPreference,
 } from "../../main/preferences-schema.js";
+import { CharacterPicker } from "../character-picker.js";
 import { api, problemKey } from "../api.js";
 import { desktop } from "../bridge.js";
 import { useT } from "../i18n.js";
@@ -294,6 +295,20 @@ export function SettingsModalContainer(): React.JSX.Element {
             <section className="dw-settings-pane__block">
               <SectionHeader label={t("appearance.controls.label")} />
               <SettingsGroup>
+                <SettingsRow
+                  icon="Agent"
+                  tile="indigo"
+                  label={t("appearance.character.label")}
+                  description={t("appearance.character.desc")}
+                  control={
+                    <CharacterPicker
+                      value={prefs.character}
+                      onChange={(character) => {
+                        void setUiPrefs({ character });
+                      }}
+                    />
+                  }
+                />
                 <SettingsRow
                   icon="Eye"
                   tile="indigo"

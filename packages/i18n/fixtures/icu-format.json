@@ -10991,6 +10991,20 @@
       "expected": "Toolbar labels"
     },
     {
+      "id": "en appearance.character.label",
+      "locale": "en-GB",
+      "message": "Character",
+      "args": {},
+      "expected": "Character"
+    },
+    {
+      "id": "en appearance.character.desc",
+      "locale": "en-GB",
+      "message": "The assistant is named after this character",
+      "args": {},
+      "expected": "The assistant is named after this character"
+    },
+    {
       "id": "en appMenu.about",
       "locale": "en-GB",
       "message": "About {brand}",
@@ -11204,6 +11218,15 @@
       "expected": "Ask"
     },
     {
+      "id": "en assistant.askNamed",
+      "locale": "en-GB",
+      "message": "Ask {name}",
+      "args": {
+        "name": "Robot"
+      },
+      "expected": "Ask Robot"
+    },
+    {
       "id": "en assistant.clear",
       "locale": "en-GB",
       "message": "Clear",
@@ -11280,6 +11303,55 @@
       "message": "Robot",
       "args": {},
       "expected": "Robot"
+    },
+    {
+      "id": "en character.robot",
+      "locale": "en-GB",
+      "message": "Robot",
+      "args": {},
+      "expected": "Robot"
+    },
+    {
+      "id": "en character.smilingRobot",
+      "locale": "en-GB",
+      "message": "Smiling robot",
+      "args": {},
+      "expected": "Smiling robot"
+    },
+    {
+      "id": "en character.monkey",
+      "locale": "en-GB",
+      "message": "Monkey",
+      "args": {},
+      "expected": "Monkey"
+    },
+    {
+      "id": "en character.donkey",
+      "locale": "en-GB",
+      "message": "Donkey",
+      "args": {},
+      "expected": "Donkey"
+    },
+    {
+      "id": "en character.omar",
+      "locale": "en-GB",
+      "message": "Omar",
+      "args": {},
+      "expected": "Omar"
+    },
+    {
+      "id": "en character.mariam",
+      "locale": "en-GB",
+      "message": "Mariam",
+      "args": {},
+      "expected": "Mariam"
+    },
+    {
+      "id": "en character.talin",
+      "locale": "en-GB",
+      "message": "Talin",
+      "args": {},
+      "expected": "Talin"
     },
     {
       "id": "en assistant.placeholder",
@@ -25285,6 +25357,20 @@
       "expected": "تسميات شريط الأدوات"
     },
     {
+      "id": "ar appearance.character.label",
+      "locale": "ar-u-nu-latn",
+      "message": "الشخصية",
+      "args": {},
+      "expected": "الشخصية"
+    },
+    {
+      "id": "ar appearance.character.desc",
+      "locale": "ar-u-nu-latn",
+      "message": "يُسمّى المساعد باسم هذه الشخصية",
+      "args": {},
+      "expected": "يُسمّى المساعد باسم هذه الشخصية"
+    },
+    {
       "id": "ar appMenu.about",
       "locale": "ar-u-nu-latn",
       "message": "حول {brand}",
@@ -25498,6 +25584,15 @@
       "expected": "اسأل"
     },
     {
+      "id": "ar assistant.askNamed",
+      "locale": "ar-u-nu-latn",
+      "message": "اسأل {name}",
+      "args": {
+        "name": "Robot"
+      },
+      "expected": "اسأل Robot"
+    },
+    {
       "id": "ar assistant.clear",
       "locale": "ar-u-nu-latn",
       "message": "مسح",
@@ -25574,6 +25669,55 @@
       "message": "الروبوت",
       "args": {},
       "expected": "الروبوت"
+    },
+    {
+      "id": "ar character.robot",
+      "locale": "ar-u-nu-latn",
+      "message": "الروبوت",
+      "args": {},
+      "expected": "الروبوت"
+    },
+    {
+      "id": "ar character.smilingRobot",
+      "locale": "ar-u-nu-latn",
+      "message": "الروبوت المبتسم",
+      "args": {},
+      "expected": "الروبوت المبتسم"
+    },
+    {
+      "id": "ar character.monkey",
+      "locale": "ar-u-nu-latn",
+      "message": "القرد",
+      "args": {},
+      "expected": "القرد"
+    },
+    {
+      "id": "ar character.donkey",
+      "locale": "ar-u-nu-latn",
+      "message": "الحمار",
+      "args": {},
+      "expected": "الحمار"
+    },
+    {
+      "id": "ar character.omar",
+      "locale": "ar-u-nu-latn",
+      "message": "عمر",
+      "args": {},
+      "expected": "عمر"
+    },
+    {
+      "id": "ar character.mariam",
+      "locale": "ar-u-nu-latn",
+      "message": "مريم",
+      "args": {},
+      "expected": "مريم"
+    },
+    {
+      "id": "ar character.talin",
+      "locale": "ar-u-nu-latn",
+      "message": "تالين",
+      "args": {},
+      "expected": "تالين"
     },
     {
       "id": "ar assistant.placeholder",

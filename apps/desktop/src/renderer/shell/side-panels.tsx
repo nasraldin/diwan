@@ -1,5 +1,4 @@
 import {
-  AssistantAvatar,
   CapsuleButton,
   ChatBubble,
   ComposerWithControls,
@@ -16,11 +15,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { api, useRunEvents } from "../api.js";
 import { displayText } from "../agent-text.js";
+import { characterNameKey } from "../assistant-character.js";
+import { CharacterMark } from "../character-mark.js";
 import { useT } from "../i18n.js";
 import { agentOf, isLive } from "../present.js";
 import { navigate } from "../route.js";
 import { TerminalView } from "../terminal-view.js";
-import { useUiPrefs } from "../ui-prefs.js";
+import { useOptionalUiPrefs, useUiPrefs } from "../ui-prefs.js";
 import { formatCost } from "../usage-present.js";
 import { type SideWorkspaceTabData, useShell } from "./shell-context.js";
 
@@ -34,6 +35,8 @@ interface AssistantMessage {
 /** Side panel docking S06 (Inbox / Notifications) and S16 (Diwan Assistant). */
 export function DockedSidePanel(): React.JSX.Element | null {
   const { t } = useT();
+  const uiPrefs = useOptionalUiPrefs();
+  const assistantName = t(characterNameKey(uiPrefs?.prefs.character ?? "robot"));
   const {
     sidePanel,
     setSidePanel,
@@ -246,9 +249,9 @@ export function DockedSidePanel(): React.JSX.Element | null {
           </div>
         ) : (
           <div className="dw-assistant-head">
-            <AssistantAvatar size="SM" />
+            <CharacterMark id={uiPrefs?.prefs.character ?? "robot"} />
             <div className="dw-assistant-head__meta">
-              <p className="dw-type-body-s-strong">{t("assistant.name")}</p>
+              <p className="dw-type-body-s-strong">{assistantName}</p>
               <p className="dw-type-caption dw-text-tertiary">{t("assistant.localMode")}</p>
             </div>
           </div>
@@ -340,7 +343,7 @@ export function DockedSidePanel(): React.JSX.Element | null {
                 <div key={msg.id} className="dw-assistant-msg">
                   <ChatBubble
                     sender={msg.sender === "user" ? "owner" : "assistant"}
-                    senderLabel={msg.sender === "user" ? t("assistant.you") : t("assistant.name")}
+                    senderLabel={msg.sender === "user" ? t("assistant.you") : assistantName}
                   >
                     <p className="dw-type-body-s">{msg.text}</p>
                   </ChatBubble>

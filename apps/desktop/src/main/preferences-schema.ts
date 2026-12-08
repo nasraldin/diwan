@@ -54,6 +54,18 @@ export type BackdropPreference = z.infer<typeof BackdropPreference>;
 export const ToolbarLabelsPreference = z.enum(["icon-and-text", "icon-only"]);
 export type ToolbarLabelsPreference = z.infer<typeof ToolbarLabelsPreference>;
 
+/** The assistant's character. The default is Robot; the Ask control uses this character's name. */
+export const AssistantCharacter = z.enum([
+  "robot",
+  "smilingRobot",
+  "monkey",
+  "donkey",
+  "omar",
+  "mariam",
+  "talin",
+]);
+export type AssistantCharacter = z.infer<typeof AssistantCharacter>;
+
 // Kept inline because `@diwan/tokens` is a devDependency (bundled into the renderer by Vite,
 // not packaged into the main process's `app.asar`); `preferences.test.ts` asserts exact parity.
 const UI_EN_FONTS = [
@@ -118,6 +130,7 @@ export const UiPreferences = z.object({
   backdrop: BackdropPreference.default("glow"),
   backdropImage: z.string().nullable().default(null),
   toolbarLabels: ToolbarLabelsPreference.default("icon-and-text"),
+  character: AssistantCharacter.default("robot"),
   terminalFontSize: z.number().int().min(10).max(24).default(13),
   fontUiEn: UiEnFontPreference.default("readex-pro"),
   fontUiAr: UiArFontPreference.default("readex-pro"),
@@ -140,6 +153,7 @@ export const UiPreferencesPatch = z
     backdrop: BackdropPreference,
     backdropImage: z.string().nullable(),
     toolbarLabels: ToolbarLabelsPreference,
+    character: AssistantCharacter,
     terminalFontSize: z.number().int().min(10).max(24),
     fontUiEn: UiEnFontPreference,
     fontUiAr: UiArFontPreference,
@@ -161,6 +175,7 @@ export const DEFAULT_UI_PREFERENCES: UiPreferences = {
   backdrop: "glow",
   backdropImage: null,
   toolbarLabels: "icon-and-text",
+  character: "robot",
   terminalFontSize: 13,
   fontUiEn: "readex-pro",
   fontUiAr: "readex-pro",

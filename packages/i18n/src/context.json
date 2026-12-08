@@ -1912,6 +1912,12 @@
       "year": 2026
     }
   },
+  "assistant.askNamed": {
+    "args": {
+      "name": "Robot"
+    },
+    "note": "{name} is the current character's name. Robot is the default."
+  },
   "assistant.local.machinesReply": {
     "args": {
       "online": 1,
