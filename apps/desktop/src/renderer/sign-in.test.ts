@@ -38,9 +38,7 @@ describe("S12 Sign in state", () => {
       );
       expect(html).not.toContain('type="password"');
       expect(html).toContain(locale === "en" ? "Continue" : "متابعة");
-      expect(html).toContain(
-        locale === "en" ? "No password was set on this Mac" : "لم تُضبط كلمة مرور على جهاز",
-      );
+      expect(html).not.toContain(locale === "en" ? "No password was set" : "لم تُضبط كلمة مرور");
     },
   );
 
@@ -74,6 +72,7 @@ describe("S12 Sign in state", () => {
       key: "error.unauthorized",
       tone: "info",
     });
+    expect(initialSignInState("expired", false, true).notice).toBeNull();
     expect(initialSignInState("locked").notice).toEqual({
       key: "error.session_locked",
       tone: "info",

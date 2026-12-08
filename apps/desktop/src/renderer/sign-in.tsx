@@ -184,7 +184,8 @@ export function initialSignInState(
 ): SignInState {
   let notice: Notice | null = null;
   if (reason === "locked") notice = { key: "error.session_locked", tone: "info" };
-  else if (reason === "expired") notice = { key: "error.unauthorized", tone: "info" };
+  // Skip setup never set a password, so a signed-out session is not a failed confirmation.
+  else if (reason === "expired" && !localUnlock) notice = { key: "error.unauthorized", tone: "info" };
   return {
     touchId: localUnlock && !passkeyHere ? false : null,
     passkeyHere,
@@ -473,9 +474,9 @@ export function SignIn({
     });
     if (!outcome.ok) {
       dispatch({ type: "failed", attempt: "continue", failure: outcome, now: Date.now() });
-    } else {
-      dispatch({ type: "cancelled" });
     }
+    // Signed in: keep Continue loading until this screen is replaced. Clearing it first
+    // paints the same Continue page again before Home.
   };
 
   const submit = async (event: SyntheticEvent, attempt: "password" | "recovery") => {
@@ -493,8 +494,7 @@ export function SignIn({
       return { ok: false as const, code: "internal" as const, retryAfterSeconds: null };
     });
     if (!outcome.ok) dispatch({ type: "failed", attempt, failure: outcome, now: Date.now() });
-    // Signed in: the session change unmounts this screen; clear pending if it has not yet.
-    else dispatch({ type: "cancelled" });
+    // Signed in: keep the button loading until this screen is replaced.
   };
 
   const screen = useRef<HTMLDivElement>(null);
@@ -776,9 +776,6 @@ function SignInContinueActions({
   const { t } = useT();
   return (
     <div className="dw-sign-in-screen__actions">
-      <p className="dw-sign-in-screen__notice" data-tone="info">
-        {t("signIn.localUnlockLead")}
-      </p>
       <div className="dw-sign-in-screen__buttons" ref={buttonsRef}>
         <CapsuleButton
           variant="Prominent"

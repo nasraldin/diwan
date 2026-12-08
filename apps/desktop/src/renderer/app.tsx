@@ -116,10 +116,12 @@ function isApiReady(
   return status.phase === "ready" || status.phase === "degraded";
 }
 
-/** Signing out leaves the shell for Sign in; signing in decides again. */
+/**
+ * Signing out leaves the shell for Sign in. A successful Continue stays on Sign in until the
+ * next screen is known, so the startup surface does not appear as a second gate.
+ */
 function screenAfterSessionChange(screen: Screen, session: SessionState | null): Screen | null {
   if (screen.kind === "shell" && session?.status === "signed_out") return { kind: "sign_in" };
-  if (screen.kind === "sign_in" && session?.status === "signed_in") return { kind: "loading" };
   return null;
 }
 
@@ -178,6 +180,17 @@ export function App(): React.JSX.Element {
     const next = screenAfterSessionChange(screen, session);
     if (next !== null) setScreen(next);
   }, [screen.kind, session]);
+
+  // Unlock finished: choose Home or first run without showing the startup screen in between.
+  useEffect(() => {
+    if (screen.kind !== "sign_in" || session?.status !== "signed_in" || connection === null) return;
+    if (connection.kind === "none" || !apiReady) return;
+    const run = { cancelled: false };
+    void decideAppScreen(connection, session, progress, run, setScreen);
+    return () => {
+      run.cancelled = true;
+    };
+  }, [screen.kind, session, connection, apiReady, progress]);
 
   const content = renderAppScreen({
     screen,
