@@ -3,8 +3,7 @@
  * Run `pnpm --filter @diwan/tokens generate` to update.
  */
 
-:root,
-:root[data-theme="light"] {
+:root {
   color-scheme: light;
   /* Primitives */
   --ds-white: #FFFFFF;
@@ -360,7 +359,7 @@
   --ds-material-hardware: var(--ds-black);
 }
 
-:root[data-accent="iris"] {
+[data-accent="iris"] {
   --ds-accent-50: var(--ds-iris-50);
   --ds-accent-200: var(--ds-iris-200);
   --ds-accent-300: var(--ds-iris-300);
@@ -372,7 +371,7 @@
   --ds-accent-950: var(--ds-iris-950);
 }
 
-:root[data-accent="teal"] {
+[data-accent="teal"] {
   --ds-accent-50: var(--ds-teal-50);
   --ds-accent-200: var(--ds-teal-200);
   --ds-accent-300: var(--ds-teal-300);
@@ -384,7 +383,7 @@
   --ds-accent-950: var(--ds-teal-950);
 }
 
-:root[data-accent="leaf"] {
+[data-accent="leaf"] {
   --ds-accent-50: var(--ds-leaf-50);
   --ds-accent-200: var(--ds-leaf-200);
   --ds-accent-300: var(--ds-leaf-300);
@@ -396,7 +395,7 @@
   --ds-accent-950: var(--ds-leaf-950);
 }
 
-:root[data-accent="sunflower"] {
+[data-accent="sunflower"] {
   --ds-accent-50: var(--ds-sun-50);
   --ds-accent-200: var(--ds-sun-200);
   --ds-accent-300: var(--ds-sun-300);
@@ -408,7 +407,7 @@
   --ds-accent-950: var(--ds-sun-950);
 }
 
-:root[data-accent="rose"] {
+[data-accent="rose"] {
   --ds-accent-50: var(--ds-rose-50);
   --ds-accent-200: var(--ds-rose-200);
   --ds-accent-300: var(--ds-rose-300);
@@ -420,7 +419,7 @@
   --ds-accent-950: var(--ds-rose-950);
 }
 
-:root[data-accent="plum"] {
+[data-accent="plum"] {
   --ds-accent-50: var(--ds-plum-50);
   --ds-accent-200: var(--ds-plum-200);
   --ds-accent-300: var(--ds-plum-300);
@@ -1232,7 +1231,122 @@
   }
 }
 
-:root[data-color-vision="red-green"] {
+[data-theme="light"] {
+  color-scheme: light;
+  --ds-bg-canvas: var(--ds-ink-50);
+  --ds-bg-surface: var(--ds-white);
+  --ds-bg-raised: var(--ds-white);
+  --ds-bg-subtle: var(--ds-ink-100);
+  --ds-bg-muted: var(--ds-ink-200);
+  --ds-bg-inverse: var(--ds-ink-900);
+  --ds-bg-accent: var(--ds-accent-600);
+  --ds-bg-accent-hover: var(--ds-accent-700);
+  --ds-bg-accent-subtle: var(--ds-accent-50);
+  --ds-bg-running-subtle: var(--ds-teal-50);
+  --ds-bg-success-subtle: var(--ds-leaf-50);
+  --ds-bg-warning-subtle: var(--ds-sun-50);
+  --ds-bg-danger: var(--ds-rose-600);
+  --ds-bg-danger-subtle: var(--ds-rose-50);
+  --ds-bg-review-subtle: var(--ds-plum-50);
+  --ds-status-running: var(--ds-teal-500);
+  --ds-status-needs-you: var(--ds-sun-600);
+  --ds-status-review: var(--ds-plum-500);
+  --ds-status-done: var(--ds-leaf-600);
+  --ds-status-failed: var(--ds-rose-500);
+  --ds-status-idle: var(--ds-ink-500);
+  --ds-text-primary: var(--ds-ink-900);
+  --ds-text-secondary: var(--ds-ink-600);
+  --ds-text-tertiary: var(--ds-ink-450);
+  --ds-text-on-accent: var(--ds-white);
+  --ds-text-on-inverse: var(--ds-white);
+  --ds-text-accent: var(--ds-accent-700);
+  --ds-text-success: var(--ds-leaf-700);
+  --ds-text-warning: var(--ds-sun-700);
+  --ds-text-danger: var(--ds-rose-600);
+  --ds-text-review: var(--ds-plum-600);
+  --ds-icon-default: var(--ds-ink-500);
+  --ds-icon-strong: var(--ds-ink-900);
+  --ds-icon-accent: var(--ds-accent-600);
+  --ds-icon-on-accent: var(--ds-white);
+  --ds-border-default: var(--ds-ink-200);
+  --ds-border-strong: var(--ds-ink-500);
+  --ds-border-focus: var(--ds-accent-600);
+  --ds-border-accent: var(--ds-accent-200);
+  --ds-border-warning: var(--ds-sun-300);
+  --ds-bg-danger-hover: var(--ds-rose-700);
+  --ds-material-glass: #FFFFFF94;
+  --ds-material-glass-thick: #FFFFFFD1;
+  --ds-material-glass-edge: #FFFFFFF2;
+  --ds-material-hairline: #1D1A2412;
+  --ds-material-group: var(--ds-white);
+  --ds-chat-bubble-agent: var(--ds-ink-100);
+  --ds-chat-bubble-you: var(--ds-accent-600);
+  --ds-chat-on-bubble-you: var(--ds-white);
+  --ds-tile-green: var(--ds-leaf-500);
+  --ds-tile-blue: var(--ds-iris-600);
+  --ds-tile-indigo: var(--ds-plum-500);
+  --ds-tile-orange: var(--ds-sun-400);
+  --ds-tile-red: var(--ds-rose-500);
+  --ds-tile-gray: var(--ds-ink-500);
+  --ds-tile-teal: var(--ds-teal-500);
+  --ds-chart-series-1: var(--ds-iris-500);
+  --ds-chart-series-2: var(--ds-teal-500);
+  --ds-chart-series-3: var(--ds-leaf-500);
+  --ds-chart-series-4: var(--ds-sun-500);
+  --ds-chart-series-5: var(--ds-rose-500);
+  --ds-chart-series-6: var(--ds-plum-500);
+  --ds-chart-grid: var(--ds-ink-100);
+  --ds-chart-track: var(--ds-ink-200);
+  --ds-chart-heat-1: var(--ds-iris-100);
+  --ds-chart-heat-2: var(--ds-iris-300);
+  --ds-chart-heat-3: var(--ds-iris-500);
+  --ds-chart-heat-4: var(--ds-iris-700);
+  --ds-material-selected: var(--ds-white);
+  --ds-border-input: var(--ds-ink-420);
+  --ds-icon-hover: var(--ds-ink-700);
+  --ds-icon-accent-hover: var(--ds-accent-700);
+  --ds-icon-disabled: var(--ds-ink-300);
+  --ds-icon-success: var(--ds-leaf-600);
+  --ds-icon-warning: var(--ds-sun-600);
+  --ds-icon-danger: var(--ds-rose-600);
+  --ds-bg-attention: var(--ds-sun-300);
+  --ds-text-on-attention: var(--ds-ink-900);
+  --ds-icon-on-status: var(--ds-white);
+  --ds-material-on-dark-fill: #FFFFFF29;
+  --ds-glow-iris: #7B6CF633;
+  --ds-glow-teal: #2EB8C424;
+  --ds-glow-rose: #F2709C1C;
+  --ds-wallpaper-base-start: var(--ds-iris-50);
+  --ds-wallpaper-base-end: var(--ds-iris-100);
+  --ds-wallpaper-glow-1: #8F8DFF73;
+  --ds-wallpaper-glow-2: #8EE2EA59;
+  --ds-wallpaper-ring: #5F42ED0F;
+  --ds-wallpaper-wave-1-start: #CED1FFE5;
+  --ds-wallpaper-wave-1-mid: #E6E8FFCC;
+  --ds-wallpaper-wave-1-end: #C6F2F6B2;
+  --ds-wallpaper-wave-2-start: #8F8DFFBF;
+  --ds-wallpaper-wave-2-mid: #ADB0FFB2;
+  --ds-wallpaper-wave-2-end: #8EE2EA99;
+  --ds-wallpaper-wave-3-start: #5F42ED8C;
+  --ds-wallpaper-wave-3-mid: #8F8DFF80;
+  --ds-wallpaper-wave-3-end: #00CAD873;
+  --ds-wallpaper-edge-1: #FFFFFFD9;
+  --ds-wallpaper-edge-2: #FFFFFF99;
+  --ds-backdrop-scrim: #FBF9F68C;
+  --ds-overlay-scrim: #00000052;
+  --ds-overlay-scrim-subtle: #0000003D;
+  --ds-bg-system-dark: var(--ds-ink-950);
+  --ds-text-on-dark: #FFFFFF;
+  --ds-text-on-dark-secondary: #FFFFFF99;
+  --ds-material-on-dark-fill-subtle: #FFFFFF0F;
+  --ds-border-on-dark: #FFFFFF1F;
+  --ds-material-glass-dark: #131218B8;
+  --ds-bg-neutral-subtle: var(--ds-ink-100);
+  --ds-text-running: var(--ds-teal-600);
+  --ds-material-hardware: var(--ds-black);
+}
+
+[data-color-vision="red-green"] {
   --ds-bg-canvas: var(--ds-ink-50);
   --ds-bg-surface: var(--ds-white);
   --ds-bg-raised: var(--ds-white);
@@ -1346,7 +1460,7 @@
   --ds-material-hardware: var(--ds-black);
 }
 
-:root[data-color-vision="blue-yellow"] {
+[data-color-vision="blue-yellow"] {
   --ds-bg-canvas: var(--ds-ink-50);
   --ds-bg-surface: var(--ds-white);
   --ds-bg-raised: var(--ds-white);
@@ -1460,7 +1574,7 @@
   --ds-material-hardware: var(--ds-black);
 }
 
-:root[data-theme="dark"] {
+[data-theme="dark"] {
   color-scheme: dark;
   --ds-bg-canvas: var(--ds-ink-950);
   --ds-bg-surface: var(--ds-ink-900);
@@ -1575,7 +1689,7 @@
   --ds-material-hardware: var(--ds-black);
 }
 
-:root[data-theme="dark"][data-color-vision="red-green"] {
+[data-theme="dark"][data-color-vision="red-green"] {
   --ds-bg-canvas: var(--ds-ink-950);
   --ds-bg-surface: var(--ds-ink-900);
   --ds-bg-raised: var(--ds-ink-850);
@@ -1689,7 +1803,7 @@
   --ds-material-hardware: var(--ds-black);
 }
 
-:root[data-theme="dark"][data-color-vision="blue-yellow"] {
+[data-theme="dark"][data-color-vision="blue-yellow"] {
   --ds-bg-canvas: var(--ds-ink-950);
   --ds-bg-surface: var(--ds-ink-900);
   --ds-bg-raised: var(--ds-ink-850);
@@ -1803,7 +1917,7 @@
   --ds-material-hardware: var(--ds-black);
 }
 
-:root[data-contrast="high"] {
+[data-contrast="high"] {
   --ds-bg-canvas: var(--ds-ink-50);
   --ds-bg-surface: var(--ds-white);
   --ds-bg-raised: var(--ds-white);
@@ -1917,7 +2031,7 @@
   --ds-material-hardware: var(--ds-black);
 }
 
-:root[data-theme="dark"][data-contrast="high"] {
+[data-theme="dark"][data-contrast="high"] {
   --ds-bg-canvas: #0B0A0F;
   --ds-bg-surface: var(--ds-ink-900);
   --ds-bg-raised: var(--ds-ink-850);

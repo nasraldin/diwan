@@ -82,6 +82,28 @@ export const UiPreferences = z.object({
 });
 export type UiPreferences = z.infer<typeof UiPreferences>;
 
+/**
+ * Partial update payload for `setUiPreferences`.
+ * Defined without `.default(...)` because in Zod 4 `.partial()` on a schema with defaults still
+ * fills omitted keys with defaults, which would reset untouched preferences on every patch.
+ */
+export const UiPreferencesPatch = z
+  .object({
+    theme: ThemePreference,
+    accent: AccentPreference,
+    colorVision: ColorVisionPreference,
+    highContrast: z.boolean(),
+    backdrop: BackdropPreference,
+    backdropImage: z.string().nullable(),
+    toolbarLabels: ToolbarLabelsPreference,
+    terminalFontSize: z.number().int().min(10).max(24),
+    fontUiEn: UiEnFontPreference,
+    fontUiAr: UiArFontPreference,
+    fontCode: CodeFontPreference,
+    fontTerminal: TerminalFontPreference,
+  })
+  .partial();
+
 /** Partial update payload accepted under `exactOptionalPropertyTypes`. */
 export type UiPreferencesPatch = {
   [K in keyof UiPreferences]?: UiPreferences[K] | undefined;

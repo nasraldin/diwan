@@ -91,8 +91,7 @@ export function emitCss(tokens: TokenSet): string {
   const lines: string[] = [...generatedHeader(tokens.fileKey), ""];
 
   // :root base definitions (Primitives, default Iris Accent, Dimensions, Font options, EN typography, Light theme)
-  lines.push(":root,");
-  lines.push(':root[data-theme="light"] {');
+  lines.push(":root {");
   lines.push("  color-scheme: light;");
   lines.push("  /* Primitives */");
   for (const p of tokens.primitives) {
@@ -121,17 +120,17 @@ export function emitCss(tokens: TokenSet): string {
   }
   lines.push("}", "");
 
-  // Accent palette overrides
+  // Accent palette overrides (unscoped so preview swatches and cards can set data-accent locally)
   const accentModes: readonly (readonly [
     "iris" | "teal" | "leaf" | "sunflower" | "rose" | "plum",
     string,
   ])[] = [
-    ["iris", ':root[data-accent="iris"]'],
-    ["teal", ':root[data-accent="teal"]'],
-    ["leaf", ':root[data-accent="leaf"]'],
-    ["sunflower", ':root[data-accent="sunflower"]'],
-    ["rose", ':root[data-accent="rose"]'],
-    ["plum", ':root[data-accent="plum"]'],
+    ["iris", '[data-accent="iris"]'],
+    ["teal", '[data-accent="teal"]'],
+    ["leaf", '[data-accent="leaf"]'],
+    ["sunflower", '[data-accent="sunflower"]'],
+    ["rose", '[data-accent="rose"]'],
+    ["plum", '[data-accent="plum"]'],
   ];
   for (const [key, sel] of accentModes) {
     lines.push(...emitAccentOverride(sel, tokens, key), "");
@@ -204,32 +203,33 @@ export function emitCss(tokens: TokenSet): string {
   lines.push("  }");
   lines.push("}", "");
 
-  // Explicit Color mode overrides (in cascade order: CVD Light -> Dark -> CVD Dark -> High contrast)
+  // Explicit Color mode overrides (unscoped so ThemeCard previews can render any mode locally;
+  // cascade order: Light -> CVD Light -> Dark -> CVD Dark -> High contrast)
   lines.push(
-    ...emitColorBlock(':root[data-color-vision="red-green"]', tokens.colors, "redGreenLight"),
+    ...emitColorBlock('[data-theme="light"]', tokens.colors, "light", "", ["color-scheme: light;"]),
     "",
-    ...emitColorBlock(':root[data-color-vision="blue-yellow"]', tokens.colors, "blueYellowLight"),
+    ...emitColorBlock('[data-color-vision="red-green"]', tokens.colors, "redGreenLight"),
     "",
-    ...emitColorBlock(':root[data-theme="dark"]', tokens.colors, "dark", "", [
-      "color-scheme: dark;",
-    ]),
+    ...emitColorBlock('[data-color-vision="blue-yellow"]', tokens.colors, "blueYellowLight"),
+    "",
+    ...emitColorBlock('[data-theme="dark"]', tokens.colors, "dark", "", ["color-scheme: dark;"]),
     "",
     ...emitColorBlock(
-      ':root[data-theme="dark"][data-color-vision="red-green"]',
+      '[data-theme="dark"][data-color-vision="red-green"]',
       tokens.colors,
       "redGreenDark",
     ),
     "",
     ...emitColorBlock(
-      ':root[data-theme="dark"][data-color-vision="blue-yellow"]',
+      '[data-theme="dark"][data-color-vision="blue-yellow"]',
       tokens.colors,
       "blueYellowDark",
     ),
     "",
-    ...emitColorBlock(':root[data-contrast="high"]', tokens.colors, "highContrastLight"),
+    ...emitColorBlock('[data-contrast="high"]', tokens.colors, "highContrastLight"),
     "",
     ...emitColorBlock(
-      ':root[data-theme="dark"][data-contrast="high"]',
+      '[data-theme="dark"][data-contrast="high"]',
       tokens.colors,
       "highContrastDark",
     ),

@@ -18,12 +18,51 @@ export interface PopoverMenuAction {
 export interface AccountMenuProps {
   open: boolean;
   onClose: () => void;
+  /** Optional trigger element excluded from outside-click dismissal so clicking it toggles cleanly. */
+  triggerRef?: React.RefObject<HTMLElement | null>;
   name: string;
   handle: string;
   roleLabel?: string;
   initial?: string;
   groups: readonly (readonly PopoverMenuAction[])[];
   className?: string;
+}
+
+/** True when a mousedown outside both the menu and its optional trigger should close the menu. */
+export function shouldDismissMenu(
+  target: EventTarget | null,
+  menu: HTMLElement | null,
+  trigger: HTMLElement | null = null,
+): boolean {
+  if (target === null || menu === null) return false;
+  if (menu.contains(target as Node)) return false;
+  if (trigger?.contains(target as Node)) return false;
+  return true;
+}
+
+function useMenuDismiss(
+  open: boolean,
+  onClose: () => void,
+  menuRef: React.RefObject<HTMLDivElement | null>,
+  triggerRef?: React.RefObject<HTMLElement | null>,
+): void {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    const onPointer = (e: MouseEvent) => {
+      if (shouldDismissMenu(e.target, menuRef.current, triggerRef?.current ?? null)) {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("mousedown", onPointer);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mousedown", onPointer);
+    };
+  }, [open, onClose, menuRef, triggerRef]);
 }
 
 /**
@@ -33,6 +72,7 @@ export interface AccountMenuProps {
 export function AccountMenu({
   open,
   onClose,
+  triggerRef,
   name,
   handle,
   roleLabel,
@@ -42,21 +82,7 @@ export function AccountMenu({
 }: Readonly<AccountMenuProps>): React.JSX.Element | null {
   const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    const onPointer = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("mousedown", onPointer);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("mousedown", onPointer);
-    };
-  }, [open, onClose]);
+  useMenuDismiss(open, onClose, ref, triggerRef);
 
   if (!open) return null;
 
@@ -110,6 +136,8 @@ export interface MachineMenuRow {
 export interface MachinesMenuProps {
   open: boolean;
   onClose: () => void;
+  /** Optional trigger element excluded from outside-click dismissal so clicking it toggles cleanly. */
+  triggerRef?: React.RefObject<HTMLElement | null>;
   title: string;
   summary: string;
   machines: readonly MachineMenuRow[];
@@ -124,6 +152,7 @@ export interface MachinesMenuProps {
 export function MachinesMenu({
   open,
   onClose,
+  triggerRef,
   title,
   summary,
   machines,
@@ -133,21 +162,7 @@ export function MachinesMenu({
 }: Readonly<MachinesMenuProps>): React.JSX.Element | null {
   const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    const onPointer = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("mousedown", onPointer);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("mousedown", onPointer);
-    };
-  }, [open, onClose]);
+  useMenuDismiss(open, onClose, ref, triggerRef);
 
   if (!open) return null;
 

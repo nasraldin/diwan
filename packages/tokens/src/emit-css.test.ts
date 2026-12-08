@@ -10,12 +10,14 @@ const tokens = parseTokenSource(
 );
 const css = emitCss(tokens);
 
-/** The declarations of the first rule whose selector list is exactly `selector`. */
+/** The declarations of the first top-level rule whose selector list is exactly `selector`. */
 function block(selector: string, source = css): Map<string, string> {
-  const start = source.indexOf(`${selector} {`);
+  const needle = `${selector} {`;
+  const start = source.startsWith(needle) ? 0 : source.indexOf(`\n${needle}`);
   if (start < 0) throw new Error(`no rule for ${selector}`);
+  const openBrace = source.indexOf("{", start);
   const body = source
-    .slice(start + selector.length + 2, source.indexOf("}", start))
+    .slice(openBrace + 1, source.indexOf("}", openBrace))
     .replace(/\/\*[\s\S]*?\*\//g, "");
   return new Map(
     body
@@ -31,7 +33,7 @@ function block(selector: string, source = css): Map<string, string> {
 
 describe("tokens.css", () => {
   it("declares primitives, accents, dimensions, fonts, language and light colors on :root", () => {
-    const root = block(':root,\n:root[data-theme="light"]');
+    const root = block(":root");
     expect(root.get("color-scheme")).toBe("light");
     for (const p of tokens.primitives) expect(root.get(p.cssVar), p.name).toBe(p.value);
     expect(root.get("--ds-space-16")).toBe("16px");
@@ -47,15 +49,21 @@ describe("tokens.css", () => {
     );
   });
 
-  it("declares accent palettes for all six Figma accent modes", () => {
+  it("declares unscoped accent palettes for all six Figma accent modes so preview swatches work", () => {
     for (const mode of ["iris", "teal", "leaf", "sunflower", "rose", "plum"] as const) {
-      const accent = block(`:root[data-accent="${mode}"]`);
+      const accent = block(`[data-accent="${mode}"]`);
       expect(accent.size).toBe(tokens.accents.length);
     }
   });
 
-  it("has a dark value for every colour, chosen or from the OS", () => {
-    const chosen = block(':root[data-theme="dark"]');
+  it("has light and dark color blocks usable on both :root and scoped preview elements", () => {
+    const light = block('[data-theme="light"]');
+    expect(light.get("color-scheme")).toBe("light");
+    expect(light.size).toBe(tokens.colors.length + 1);
+    expect(light.has("--ds-accent-500")).toBe(false);
+    expect(light.get("--ds-bg-canvas")).toBe("var(--ds-ink-50)");
+
+    const chosen = block('[data-theme="dark"]');
     expect(chosen.get("color-scheme")).toBe("dark");
     expect(chosen.size).toBe(tokens.colors.length + 1);
     expect(chosen.get("--ds-bg-canvas")).toBe("var(--ds-ink-950)");
@@ -65,20 +73,22 @@ describe("tokens.css", () => {
   });
 
   it("supports colour-vision and high-contrast modes across light and dark", () => {
-    expect(block(':root[data-color-vision="red-green"]').size).toBe(tokens.colors.length);
-    expect(block(':root[data-color-vision="blue-yellow"]').size).toBe(tokens.colors.length);
-    expect(block(':root[data-contrast="high"]').size).toBe(tokens.colors.length);
-    expect(block(':root[data-theme="dark"][data-contrast="high"]').size).toBe(tokens.colors.length);
+    expect(block('[data-color-vision="red-green"]').size).toBe(tokens.colors.length);
+    expect(block('[data-color-vision="blue-yellow"]').size).toBe(tokens.colors.length);
+    expect(block('[data-contrast="high"]').size).toBe(tokens.colors.length);
+    expect(block('[data-theme="dark"][data-contrast="high"]').size).toBe(tokens.colors.length);
   });
 
-  it("orders base :root before OS dark before explicit dark overrides, and :lang(ar) last", () => {
-    const light = css.indexOf(':root,\n:root[data-theme="light"] {');
+  it("orders base :root before OS dark before explicit overrides, and :lang(ar) last", () => {
+    const root = css.indexOf(":root {");
     const system = css.indexOf("@media (prefers-color-scheme: dark)");
-    const chosen = css.indexOf(':root[data-theme="dark"] {');
-    const arabic = css.indexOf(":lang(ar) {");
-    expect(light).toBeGreaterThan(-1);
-    expect(light).toBeLessThan(system);
-    expect(system).toBeLessThan(chosen);
+    const light = css.indexOf('\n[data-theme="light"] {');
+    const chosen = css.indexOf('\n[data-theme="dark"] {');
+    const arabic = css.indexOf("\n:lang(ar) {");
+    expect(root).toBeGreaterThan(-1);
+    expect(root).toBeLessThan(system);
+    expect(system).toBeLessThan(light);
+    expect(light).toBeLessThan(chosen);
     expect(chosen).toBeLessThan(arabic);
   });
 

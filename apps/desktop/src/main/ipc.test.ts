@@ -1,15 +1,26 @@
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import type { IpcMain, IpcMainInvokeEvent, WebContents } from "electron";
 import { describe, expect, it } from "vitest";
 
 import type { LocalNode } from "../node/local-node.js";
 import type { ControlPlaneStatus } from "../node/status.js";
-import { CONTROL_PLANE_CHANNELS, SESSION_CHANNELS, WINDOW_CHANNELS } from "./channels.js";
+import {
+  CONTROL_PLANE_CHANNELS,
+  PREFERENCES_CHANNELS,
+  SESSION_CHANNELS,
+  WINDOW_CHANNELS,
+} from "./channels.js";
 import {
   pageGuard,
   registerControlPlaneIpc,
+  registerPreferencesIpc,
   registerSessionIpc,
   registerWindowIpc,
 } from "./ipc.js";
+import { PreferencesStore } from "./preferences.js";
 import type { OwnerSession } from "./session.js";
 
 const ORIGIN = "https://app.diwan.localhost";
@@ -372,5 +383,58 @@ describe("registerWindowIpc (DIW-859)", () => {
       ),
     ).toThrow(/refused/);
     expect(menus).toHaveLength(1);
+  });
+});
+
+describe("registerPreferencesIpc", () => {
+  it("merges single-field UI preference patches without resetting other saved fields", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "diwan-ipc-prefs-"));
+    const store = new PreferencesStore(dir, ["en-GB"]);
+    const handlers = new Map<string, (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown>();
+    const ipcMain = {
+      handle: (
+        channel: string,
+        handler: (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown,
+      ) => {
+        handlers.set(channel, handler);
+      },
+      removeHandler: (channel: string) => {
+        handlers.delete(channel);
+      },
+    } as unknown as IpcMain;
+
+    const dispose = registerPreferencesIpc(ipcMain, store, () => undefined, guard);
+    const invoke = (channel: string, url: string, ...args: unknown[]) => {
+      const handler = handlers.get(channel);
+      if (handler === undefined) throw new Error(`no handler for ${channel}`);
+      return handler(
+        { senderFrame: { url, parent: null } } as unknown as IpcMainInvokeEvent,
+        ...args,
+      );
+    };
+
+    await invoke(PREFERENCES_CHANNELS.setUiPreferences, PAGE, { theme: "dark" });
+    await invoke(PREFERENCES_CHANNELS.setUiPreferences, PAGE, { fontCode: "jetbrains-mono" });
+    const afterAccent = (await invoke(PREFERENCES_CHANNELS.setUiPreferences, PAGE, {
+      accent: "teal",
+    })) as Awaited<ReturnType<PreferencesStore["get"]>>;
+
+    expect(afterAccent.ui).toMatchObject({
+      theme: "dark",
+      accent: "teal",
+      fontCode: "jetbrains-mono",
+    });
+
+    expect(() =>
+      invoke(PREFERENCES_CHANNELS.setUiPreferences, PAGE, { accent: "not-an-accent" }),
+    ).toThrow();
+    expect(() =>
+      invoke(PREFERENCES_CHANNELS.setUiPreferences, "https://attacker.example/", {
+        theme: "light",
+      }),
+    ).toThrow(/refused/);
+
+    dispose();
+    expect(handlers.size).toBe(0);
   });
 });

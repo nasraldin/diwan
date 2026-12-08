@@ -38,6 +38,7 @@ import {
   WindowBackdrop,
   WindowControls,
 } from "./index.js";
+import { shouldDismissMenu } from "./menus.js";
 
 const html = (element: React.JSX.Element) => renderToStaticMarkup(element);
 
@@ -211,6 +212,17 @@ describe("composite widgets", () => {
     );
     expect(menu).toContain(">Nasr<");
     expect(menu).toContain(">Sign out<");
+
+    const menuChild = {} as EventTarget;
+    const triggerChild = {} as EventTarget;
+    const outside = {} as EventTarget;
+    const fakeMenu = { contains: (node: unknown) => node === menuChild } as unknown as HTMLElement;
+    const fakeTrigger = {
+      contains: (node: unknown) => node === triggerChild,
+    } as unknown as HTMLElement;
+    expect(shouldDismissMenu(menuChild, fakeMenu, fakeTrigger)).toBe(false);
+    expect(shouldDismissMenu(triggerChild, fakeMenu, fakeTrigger)).toBe(false);
+    expect(shouldDismissMenu(outside, fakeMenu, fakeTrigger)).toBe(true);
   });
 });
 

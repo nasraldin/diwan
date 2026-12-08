@@ -21,6 +21,7 @@ export {
   FlowLayout,
   Preferences,
   UiPreferences,
+  UiPreferencesPatch,
 } from "./preferences-schema.js";
 
 /** The first language: the Mac's own when it prefers Arabic, otherwise English. */

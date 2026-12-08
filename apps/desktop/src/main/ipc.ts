@@ -33,7 +33,7 @@ import {
   FlowLayout,
   type Preferences,
   type PreferencesStore,
-  UiPreferences,
+  UiPreferencesPatch,
 } from "./preferences.js";
 import { isAppPage } from "./protocol.js";
 import type { OwnerSession, RouteInput } from "./session.js";
@@ -130,7 +130,7 @@ export function registerPreferencesIpc(
   );
   ipcMain.handle(
     PREFERENCES_CHANNELS.setUiPreferences,
-    guard((patch: unknown) => store.setUiPreferences(UiPreferences.partial().parse(patch))),
+    guard((patch: unknown) => store.setUiPreferences(UiPreferencesPatch.parse(patch))),
   );
   return unregister(ipcMain, PREFERENCES_CHANNELS);
 }

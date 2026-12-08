@@ -132,6 +132,8 @@ export function AppShell({
 
   const [machinesMenuOpen, setMachinesMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const machinesTriggerRef = useRef<HTMLButtonElement>(null);
+  const accountTriggerRef = useRef<HTMLButtonElement>(null);
   const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState("");
 
@@ -485,6 +487,7 @@ export function AppShell({
           <SidebarSpacer />
 
           <button
+            ref={machinesTriggerRef}
             type="button"
             className="dw-machines-row"
             data-mode={sidebar.mode.toLowerCase()}
@@ -513,6 +516,7 @@ export function AppShell({
           </button>
 
           <button
+            ref={accountTriggerRef}
             type="button"
             className="dw-account-row"
             data-mode={sidebar.mode.toLowerCase()}
@@ -541,6 +545,7 @@ export function AppShell({
         <div className="dw-app__sidebar-menus">
           <MachinesMenu
             open={machinesMenuOpen}
+            triggerRef={machinesTriggerRef}
             onClose={() => {
               setMachinesMenuOpen(false);
             }}
@@ -588,6 +593,7 @@ export function AppShell({
 
           <AccountMenu
             open={accountMenuOpen}
+            triggerRef={accountTriggerRef}
             onClose={() => {
               setAccountMenuOpen(false);
             }}

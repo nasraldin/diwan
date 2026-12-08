@@ -917,9 +917,7 @@ export function SettingsModalContainer(): React.JSX.Element {
           settingsSection === "privacy") && (
           <div className="dw-settings-pane">
             <header className="dw-settings-pane__head">
-              <h3 className="dw-type-title-l">
-                {t(`settings.nav.${settingsSection === "agents" ? "agents" : settingsSection}`)}
-              </h3>
+              <h3 className="dw-type-title-l">{t(`prefs.nav.${settingsSection}`)}</h3>
               <p className="dw-type-body-m dw-text-secondary">{t("prefs.policyReadonlyNotice")}</p>
             </header>
             <SettingsGroup>
