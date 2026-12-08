@@ -9,6 +9,7 @@ import {
   type CommandPaletteItem,
   GlassIconButton,
   Icon,
+  LogoSymbol,
   MachinesMenu,
   ModalShell,
   NavItem,
@@ -718,12 +719,20 @@ export function AppShell({
             data-active={shell.sidePanel === "assistant" ? "true" : undefined}
             data-icon-only={iconOnly ? "true" : undefined}
             aria-label={t("assistant.ask")}
+            aria-pressed={shell.sidePanel === "assistant"}
             onClick={() => {
               shell.setSidePanel(shell.sidePanel === "assistant" ? null : "assistant");
             }}
           >
-            <AssistantAvatar size="SM" />
-            {!iconOnly && <span>{t("assistant.ask")}</span>}
+            {/* Icon-only: same circular glass control as Pause/Bell — bloom alone, no nested pill. */}
+            {iconOnly ? (
+              <LogoSymbol variant="Color" size={20} />
+            ) : (
+              <>
+                <AssistantAvatar size="SM" />
+                <span>{t("assistant.ask")}</span>
+              </>
+            )}
           </button>
 
           <div className="dw-toolbar-notif-wrap">

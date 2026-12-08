@@ -85,6 +85,20 @@
 - **Files:** `packages/ui/src/styles/side-workspace.css`, `packages/ui/src/side-workspace.tsx`, `apps/desktop/src/renderer/app.css`. `@diwan/ui` typecheck + renderer `tsc` clean; desktop `main/session.ts` errors are unrelated. Not committed.
 - **Verify:** open Side Workspace → bottom and side; New tab pill and end icons fully rounded, no ghost rect; start/end gutters even; dock toggle / expand still work.
 
+## Appearance theme labels missing from catalogs (8 Dec 2026)
+- Settings used `t(\`appearance.theme.${mode}\`)` for system/light/dark but those keys were absent, so the UI showed raw IDs. Added EN/AR strings and a catalog regression test. Scanned other dynamic `t(\`…\`)` families in the desktop renderer; no further missing keys.
+
+## Toolbar Ask in icon-only mode (8 Dec 2026)
+- Ask was a labeled glass capsule with `AssistantAvatar` nested inside (pill-in-pill). In `toolbarLabels: icon-only` it is now a 36×36 circular glass control with `LogoSymbol` only, matching Pause / Bell.
+
+## Backdrop default back to Glow (8 Dec 2026)
+- Motion remains a Settings › Appearance choice. Defaults and first-run / Sign-in `WindowBackdrop` use **Glow** again (preferences schema + `WindowBackdrop` prop default). Existing devices that already saved `backdrop: "motion"` keep Motion until changed in Settings.
+- Glow stays the Figma aurora petals only (no extra wave layers / image change). Living feel comes from stronger sea-like petal drift CSS; Motion still adds base tint + wave SVG.
+
+## Skip setup name gate & macOS window hide (8 Dec 2026)
+- **Ready ≠ Home:** Skip setup’s “Ready on this Mac” only means the local node is up. Home opens after a display name + **Start Diwan** (`canStart` still requires a non-empty name). Hint copy `firstRun.skip.needName` when Ready but the name field is empty.
+- **Dock reopen:** on macOS the red traffic light **hides** the window (`close` prevented unless quitting); Dock / activate / second-instance **show** the same window so the UI and session are not cold-reloaded. The node stays running (docs/03 §2.7). Cmd+Q / Quit still quit the desktop process.
+
 ## Skip setup Sign out soft-brick (8 Dec 2026)
 - **Bug:** Skip setup / quick start created the owner with a generated passphrase the owner never saw. Account → Sign out cleared the session and landed on the password Sign in screen; no passkey/recovery path either → soft-brick until app data reset. Idle lock had the same dead end.
 - **Fix:** `createOwner({ rememberLocalUnlock: true })` from quick start stores that passphrase only in Keychain-encrypted `session.bin`. Signed-out `SessionState.localUnlock` is true; Sign in shows **Continue** (EN/AR) and `session.continueLocalUnlock()` re-signs in in the main process without exposing the secret. Typed B1 passwords are not remembered that way.

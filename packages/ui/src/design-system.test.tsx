@@ -99,10 +99,14 @@ describe("keyboard hints & chrome", () => {
     expect(controls).toContain('data-control="close"');
     expect(controls).toContain('aria-label="Close window"');
     expect(html(<WindowBackdrop kind="wallpaper" />)).toContain('data-kind="wallpaper"');
-    expect(html(<WindowBackdrop kind="motion" />)).toContain('data-kind="motion"');
-    expect(html(<WindowBackdrop />)).toContain('data-kind="motion"');
+    expect(html(<WindowBackdrop kind="glow" />)).toContain('data-kind="glow"');
+    expect(html(<WindowBackdrop />)).toContain('data-kind="glow"');
+    expect(html(<WindowBackdrop kind="glow" />)).toContain("dw-backdrop__glow");
+    expect(html(<WindowBackdrop kind="glow" />)).toContain("dw-backdrop__petal--iris");
+    // Glow is petals only (same Figma image); Motion adds base + waves.
+    expect(html(<WindowBackdrop kind="glow" />)).not.toContain("dw-backdrop__waves");
+    expect(html(<WindowBackdrop kind="glow" />)).not.toContain("dw-backdrop__base");
     expect(html(<WindowBackdrop kind="motion" />)).toContain("dw-backdrop__motion");
-    expect(html(<WindowBackdrop kind="motion" />)).toContain("dw-backdrop__petal--iris");
     expect(html(<WindowBackdrop kind="motion" />)).toContain("dw-backdrop__waves");
     expect(html(<BrandMark kind="claude" size={24} />)).toContain("dw-brand-mark");
   });

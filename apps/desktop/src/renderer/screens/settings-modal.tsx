@@ -282,7 +282,7 @@ export function SettingsModalContainer(): React.JSX.Element {
                     <CapsuleButton
                       variant="Plain"
                       size="MD"
-                      onClick={() => void setUiPrefs({ backdrop: "motion", backdropImage: null })}
+                      onClick={() => void setUiPrefs({ backdrop: "glow", backdropImage: null })}
                     >
                       {t("appearance.backdrop.clearImage")}
                     </CapsuleButton>

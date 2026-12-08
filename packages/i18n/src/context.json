@@ -1048,6 +1048,9 @@
   "firstRun.skip.starting": {
     "where": ["S12 · First run"]
   },
+  "firstRun.skip.needName": {
+    "where": ["S12 · First run"]
+  },
   "firstRun.skip.customiseSetup": {
     "where": ["S12 · First run"]
   },

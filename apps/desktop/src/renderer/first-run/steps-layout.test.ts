@@ -208,6 +208,21 @@ describe("Step by step pages", () => {
     expect(starting).toContain("38%");
     expect(prominent(starting)).toContain("disabled");
 
+    // Ready alone is not enough: a name is still required before Start Diwan.
+    const readyNeedsName = render(QuickSkipView, {
+      toolbar: createElement("div"),
+      initialName: "",
+      busy: false,
+      error: null,
+      controlPlane: ready,
+      onSubmit: () => undefined,
+      onBack: () => undefined,
+      onRetryControlPlane: () => undefined,
+    });
+    expect(readyNeedsName).toContain("Ready on this Mac");
+    expect(readyNeedsName).toContain("Enter your name to open Diwan.");
+    expect(prominent(readyNeedsName)).toContain("disabled");
+
     // Leaving Skip keeps the typed name so Customise setup / return to Skip restore it.
     const kept = [
       { type: "owner_field" as const, field: "fullName" as const, value: "Nasr Aldin" },

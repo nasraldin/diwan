@@ -127,6 +127,13 @@
   gap: 8px;
   margin-block-start: 6px;
 }
+.dw-flow__skip-need-name {
+  margin: 0;
+  color: var(--ds-text-secondary);
+  font: 400 13px / var(--ds-type-body-s-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-s-letter-spacing);
+  text-align: center;
+}
 
 .dw-flow__brand {
   display: flex;

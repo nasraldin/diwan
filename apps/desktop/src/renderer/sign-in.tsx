@@ -56,7 +56,7 @@ export function UnreachableSurface({
   const { t } = useT();
   return (
     <div className="dw-centre">
-      <WindowBackdrop kind="motion" />
+      <WindowBackdrop kind="glow" />
       <CornerLanguage className="dw-centre__toolbar" />
       <div className="dw-sign-in" role="alert">
         <BrandLogo className="dw-sign-in__logo" />
@@ -86,7 +86,7 @@ export function StartingSurface({
   const failed = status?.phase === "failed";
   return (
     <div className="dw-centre">
-      <WindowBackdrop kind="motion" />
+      <WindowBackdrop kind="glow" />
       <CornerLanguage className="dw-centre__toolbar" />
       <div className="dw-sign-in" role="status" aria-live="polite">
         <BrandLogo className="dw-sign-in__logo" />

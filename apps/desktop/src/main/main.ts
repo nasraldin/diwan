@@ -79,6 +79,8 @@ const guard = pageGuard(rp.pageOrigin);
 const preferences = new PreferencesStore(dataDir, app.getPreferredSystemLanguages());
 let window: BrowserWindow | null = null;
 let locale: Preferences["locale"] = "en";
+/** True once Quit / Cmd+Q / a signal starts tearing the process down. */
+let isQuitting = false;
 
 /** How the page draws its sidebar; a new page starts expanded and reports any change. */
 let sidebarMode: SidebarMode = "expanded";
@@ -169,6 +171,14 @@ function createWindow(): BrowserWindow {
     event.preventDefault();
   });
   created.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  // macOS: the red traffic light hides the UI; the process and the node stay up
+  // (docs/03 §2.7). Dock / activate shows the same window instead of a cold reload.
+  created.on("close", (event) => {
+    if (process.platform === "darwin" && !isQuitting) {
+      event.preventDefault();
+      created.hide();
+    }
+  });
   created.on("closed", () => {
     if (window === created) window = null;
     if (menuState?.settings === true) applyMenu({ ...menuState, settings: false });
@@ -191,11 +201,19 @@ if (!app.requestSingleInstanceLock()) {
       return;
     }
     if (window.isMinimized()) window.restore();
+    if (!window.isVisible()) window.show();
     window.focus();
   });
 
   app.on("activate", () => {
-    if (window === null && app.isReady()) window = createWindow();
+    if (!app.isReady()) return;
+    if (window === null) {
+      window = createWindow();
+      return;
+    }
+    if (window.isMinimized()) window.restore();
+    if (!window.isVisible()) window.show();
+    window.focus();
   });
 
   // macOS apps stay open without windows. The node keeps running either way (docs/03 §2.7).
@@ -203,8 +221,13 @@ if (!app.requestSingleInstanceLock()) {
     if (process.platform !== "darwin") app.quit();
   });
 
+  app.on("before-quit", () => {
+    isQuitting = true;
+  });
+
   for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"] as const) {
     process.on(signal, () => {
+      isQuitting = true;
       app.quit();
     });
   }

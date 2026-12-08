@@ -214,7 +214,7 @@ export function BrandWindow({
 }>): React.JSX.Element {
   return (
     <div className="dw-flow dw-flow--brand">
-      <WindowBackdrop kind="motion" />
+      <WindowBackdrop kind="glow" />
       {toolbar}
       <main className="dw-flow__brand">{children}</main>
       {footer !== undefined && footer !== "" ? <p className="dw-flow__footer">{footer}</p> : null}
@@ -400,7 +400,14 @@ export function QuickSkipView({
     controlPlane.phase !== "degraded" &&
     controlPlane.phase !== "stopped" &&
     controlPlane.phase !== "stopping";
-  const canStart = name.trim() !== "" && !busy && !serviceBlocking;
+  const nameReady = name.trim() !== "";
+  const serviceReady =
+    controlPlane === null ||
+    controlPlane.phase === "ready" ||
+    controlPlane.phase === "degraded" ||
+    controlPlane.phase === "stopped" ||
+    controlPlane.phase === "stopping";
+  const canStart = nameReady && !busy && !serviceBlocking;
   return (
     <BrandWindow toolbar={toolbar}>
       <motion.form
@@ -448,6 +455,9 @@ export function QuickSkipView({
           >
             {t("firstRun.skip.start")}
           </CapsuleButton>
+          {!busy && serviceReady && !nameReady && (
+            <p className="dw-flow__skip-need-name">{t("firstRun.skip.needName")}</p>
+          )}
           <CapsuleButton
             variant="Plain"
             size="MD"
@@ -507,7 +517,7 @@ export function GuidedWindow({
   const serviceStarting = showService && controlPlane.phase === "starting";
   return (
     <div className="dw-flow dw-flow--guided" data-page={page}>
-      <WindowBackdrop kind="motion" />
+      <WindowBackdrop kind="glow" />
       <aside className="dw-flow__sidebar">
         <div className="dw-flow__brand-row">
           <motion.button

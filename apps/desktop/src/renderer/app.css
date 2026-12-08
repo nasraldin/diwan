@@ -886,8 +886,7 @@ body {
   min-inline-size: 260px;
 }
 .dw-toolbar-search[data-icon-only="true"],
-.dw-toolbar-pause[data-icon-only="true"],
-.dw-toolbar-assistant[data-icon-only="true"] {
+.dw-toolbar-pause[data-icon-only="true"] {
   min-inline-size: 36px;
   padding-inline: 8px;
 }
@@ -908,10 +907,19 @@ body {
   border-color: var(--ds-border-warning);
   color: var(--ds-text-warning);
 }
-.dw-toolbar-assistant {
+/* Labeled Ask: accent capsule. Icon-only keeps shared glass circle like Pause/Bell. */
+.dw-toolbar-assistant:not([data-icon-only="true"]) {
   padding-inline-start: 6px;
   background: var(--ds-bg-accent-subtle);
   border-color: var(--ds-border-accent);
+}
+.dw-toolbar-assistant[data-icon-only="true"] {
+  inline-size: 36px;
+  min-inline-size: 36px;
+  max-inline-size: 36px;
+  padding: 0;
+  justify-content: center;
+  gap: 0;
 }
 .dw-toolbar-assistant[data-active="true"] {
   box-shadow: var(--ds-ui-focus-ring);

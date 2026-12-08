@@ -8865,6 +8865,13 @@
       "expected": "Getting Diwan ready…"
     },
     {
+      "id": "en firstRun.skip.needName",
+      "locale": "en-GB",
+      "message": "Enter your name to open Diwan.",
+      "args": {},
+      "expected": "Enter your name to open Diwan."
+    },
+    {
       "id": "en firstRun.skip.customiseSetup",
       "locale": "en-GB",
       "message": "Customise setup",
@@ -10914,6 +10921,13 @@
       "expected": "Theme, accent colour, backdrop and visual accessibility."
     },
     {
+      "id": "en appearance.theme.dark",
+      "locale": "en-GB",
+      "message": "Dark",
+      "args": {},
+      "expected": "Dark"
+    },
+    {
       "id": "en appearance.theme.label",
       "locale": "en-GB",
       "message": "Theme",
@@ -10921,11 +10935,25 @@
       "expected": "Theme"
     },
     {
+      "id": "en appearance.theme.light",
+      "locale": "en-GB",
+      "message": "Light",
+      "args": {},
+      "expected": "Light"
+    },
+    {
       "id": "en appearance.theme.sample",
       "locale": "en-GB",
       "message": "Sample",
       "args": {},
       "expected": "Sample"
+    },
+    {
+      "id": "en appearance.theme.system",
+      "locale": "en-GB",
+      "message": "System",
+      "args": {},
+      "expected": "System"
     },
     {
       "id": "en appearance.toggleDark",
@@ -23131,6 +23159,13 @@
       "expected": "جارٍ تجهيز ديوان…"
     },
     {
+      "id": "ar firstRun.skip.needName",
+      "locale": "ar-u-nu-latn",
+      "message": "أدخل اسمك لفتح ديوان.",
+      "args": {},
+      "expected": "أدخل اسمك لفتح ديوان."
+    },
+    {
       "id": "ar firstRun.skip.customiseSetup",
       "locale": "ar-u-nu-latn",
       "message": "تخصيص الإعداد",
@@ -25180,6 +25215,13 @@
       "expected": "السمة ولون التمييز والخلفية وإعدادات الوضوح البصري."
     },
     {
+      "id": "ar appearance.theme.dark",
+      "locale": "ar-u-nu-latn",
+      "message": "داكن",
+      "args": {},
+      "expected": "داكن"
+    },
+    {
       "id": "ar appearance.theme.label",
       "locale": "ar-u-nu-latn",
       "message": "السمة",
@@ -25187,11 +25229,25 @@
       "expected": "السمة"
     },
     {
+      "id": "ar appearance.theme.light",
+      "locale": "ar-u-nu-latn",
+      "message": "فاتح",
+      "args": {},
+      "expected": "فاتح"
+    },
+    {
       "id": "ar appearance.theme.sample",
       "locale": "ar-u-nu-latn",
       "message": "عينة",
       "args": {},
       "expected": "عينة"
+    },
+    {
+      "id": "ar appearance.theme.system",
+      "locale": "ar-u-nu-latn",
+      "message": "النظام",
+      "args": {},
+      "expected": "النظام"
     },
     {
       "id": "ar appearance.toggleDark",

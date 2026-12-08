@@ -14,10 +14,11 @@ export interface WindowBackdropProps {
 /**
  * *Window Backdrop* (library 599:4622): token-driven background behind every desktop window
  * and theme preview. Mirrors horizontally in RTL automatically via CSS `:dir(rtl)`.
- * `motion` is the living default: colour blooms and soft waves that drift slowly.
+ * Default is `glow` (Figma library aurora petals only — same image, living drift). `motion`
+ * is the fuller living option in Settings (base tint + waves).
  */
 export function WindowBackdrop({
-  kind = "motion",
+  kind = "glow",
   imageUrl,
   className,
 }: Readonly<WindowBackdropProps>): React.JSX.Element {
