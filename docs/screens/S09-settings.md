@@ -66,4 +66,4 @@ Decisions:
 
 ## Desktop UI on this branch
 
-The desktop modal searches translated section and field labels and opens a result at its control. Approvals, Notifications, Channels, Agents, Extensions and Privacy display clearly labelled example controls while their runtime settings are pending.
+The Settings modal searches translated sections and fields. Desktop design previews offer a theme editor and sample policy, security, terminal, extensions, account, language, machine, project and activity controls. Changes are session-local in these examples. [Desktop frame audit](../design/desktop-frame-audit.md)

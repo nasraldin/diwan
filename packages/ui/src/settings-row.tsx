@@ -7,12 +7,12 @@ import type { IconName } from "./icons.js";
 export type TileColor = "indigo" | "green" | "orange" | "red" | "teal" | "blue" | "gray";
 
 export interface SettingsRowProps {
-  icon: IconName;
+  icon?: IconName;
   /** The icon tile's `tile/*` colour. Default indigo. */
   tile?: TileColor;
   label: string;
   /** Figma `Show description`: shown when given. */
-  description?: string;
+  description?: ReactNode;
   /** Figma `Locked`: shows Icon/Lock after the label; `lockedLabel` names it for screen readers. */
   locked?: boolean;
   lockedLabel?: string;
@@ -39,10 +39,13 @@ export function SettingsRow({
     <div
       className={cx("dw-settings-row", className)}
       data-separator={separator ? undefined : "false"}
+      data-no-icon={icon === undefined || undefined}
     >
-      <span className="dw-settings-row__tile" data-tile={tile} aria-hidden="true">
-        <Icon name={icon} size={16} />
-      </span>
+      {icon !== undefined && (
+        <span className="dw-settings-row__tile" data-tile={tile} aria-hidden="true">
+          <Icon name={icon} size={16} />
+        </span>
+      )}
       <span className="dw-settings-row__text">
         <span className="dw-settings-row__label">
           <bdi>{label}</bdi>

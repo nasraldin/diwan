@@ -70,4 +70,4 @@ Decisions:
 
 ## Desktop UI on this branch
 
-The task details design preview combines Overview, Diff, Runs, Activity and Discussion. It shows sample comments and links to the run preview.
+The task preview opens a 640 px sheet over the Board. Overview shows approval, question, running, failed and done states. Diff supports file selection and inline replies. Runs and Activity show the sample history, and Discussion supports replies, mentions and resolution. [Desktop frame audit](../design/desktop-frame-audit.md)

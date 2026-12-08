@@ -13,17 +13,15 @@ import { navigate } from "../../route.js";
 import { PreviewRows } from "./lifecycle.js";
 
 const series = [18, 26, 19, 35, 24, 21, 33, 29, 26, 22];
-const june = Array.from({ length: 14 }, () => 0);
+const leadingDays = Array.from({ length: 21 }, () => 0);
 const counts = [
-  ...june,
-  ...series.flatMap((week, index) =>
-    Array.from({ length: 7 }, (_, day) => {
-      const base = Math.floor(week / 7);
-      const remainder = week % 7;
-      return base + ((day + index) % 7 < remainder ? 1 : 0);
-    }),
-  ),
-  ...[2, 3, 9, 0, 0, 0, 0],
+  ...leadingDays,
+  ...series.flatMap((week, index) => {
+    if (index === series.length - 1) return [2, 3, 9, 2, 2, 2, 2];
+    const base = Math.floor(week / 7);
+    const remainder = week % 7;
+    return Array.from({ length: 7 }, (_, day) => base + ((day + index) % 7 < remainder ? 1 : 0));
+  }),
 ];
 const details = [
   ["AJR-147", "lifecycle.discussion.subject"],
@@ -52,7 +50,7 @@ export function UsageActivity({
   const firstIndex = selected === undefined ? -1 : selected.week * 7 + selected.day;
   const detail = days[firstIndex];
   const weeks = Array.from({ length: 13 }, (_, index) => days.slice(index * 7, (index + 1) * 7));
-  const chartDays = weeks.map((week) => ({
+  const chartDays = weeks.slice(-series.length).map((week) => ({
     date: week[0]?.date ?? days[0]?.date ?? new Date(0),
     runs: week.reduce((sum, day) => sum + day.runs, 0),
   }));
@@ -162,7 +160,17 @@ export function UsageActivity({
               {t("common.close")}
             </CapsuleButton>
           </div>
-          <p>{t("usageFrames.runs", { count: detail.runs })}</p>
+          <div className="dw-review-actions">
+            <p>{t("usageFrames.runs", { count: detail.runs })}</p>
+            <p>
+              {t("usageFrames.dayTokens", {
+                tokens: new Intl.NumberFormat(intl, {
+                  notation: "compact",
+                  maximumFractionDigits: 1,
+                }).format(Math.round((detail.runs / 9) * 1_900_000)),
+              })}
+            </p>
+          </div>
           {detail.runs > 0 && (
             <PreviewRows
               title={t("usageFrames.recentRuns")}

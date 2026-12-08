@@ -611,7 +611,9 @@ export function TaskDetailSheet({
               <p className="dw-review-paragraph">{t("taskFrames.description")}</p>
               <div className="dw-review-list">
                 <div className="dw-review-actions">
-                  <SectionHeader label={t("planPreview.criteria")} />
+                  <h3 className="dw-type-body-m-strong dw-task-title">
+                    {t("planPreview.criteria")}
+                  </h3>
                   <span className="dw-type-caption">
                     {t("taskFrames.met", { done: fulfilled.length })}
                   </span>
@@ -631,7 +633,7 @@ export function TaskDetailSheet({
                   </div>
                 ))}
               </div>
-              <SectionHeader label={t("workPreview.taskDetails")} />
+              <h3 className="dw-type-body-m-strong dw-task-title">{t("taskFrames.details")}</h3>
               <SettingsGroup>
                 <KeyValueRow
                   label={t("taskFrames.agent")}
@@ -641,13 +643,17 @@ export function TaskDetailSheet({
                     </>
                   }
                 />
-                <KeyValueRow label={t("wizard.code.branch")} value={<bdi>agent/ajr-142</bdi>} />
-                <KeyValueRow label={t("taskFrames.changeRequest")} value={<bdi>#48</bdi>} />
+                <KeyValueRow label={t("taskFrames.branch")} value={<bdi>agent/ajr-142</bdi>} />
+                <KeyValueRow label={t("taskFrames.change")} value={<bdi>#48</bdi>} />
                 <KeyValueRow
                   label={t("taskFrames.dependencies")}
                   value={<bdi>AJR-139 → AJR-142 → AJR-153</bdi>}
                 />
-                <KeyValueRow label={t("taskFrames.usage")} value={<bdi>$1.84</bdi>} />
+                <KeyValueRow label={t("planPreview.labels")} value={t("taskFrames.refundLabels")} />
+                <KeyValueRow
+                  label={t("taskFrames.usage")}
+                  value={t("taskFrames.usageValue", { cost: "$1.84" })}
+                />
               </SettingsGroup>
             </>
           )}

@@ -24623,6 +24623,451 @@
       "expected": "Run summary saved"
     },
     {
+      "id": "en usageFrames.dayTokens",
+      "locale": "en-GB",
+      "message": "{tokens} tokens",
+      "args": {
+        "tokens": "1.9M"
+      },
+      "expected": "1.9M tokens"
+    },
+    {
+      "id": "en taskFrames.details",
+      "locale": "en-GB",
+      "message": "Details",
+      "args": {},
+      "expected": "Details"
+    },
+    {
+      "id": "en taskFrames.branch",
+      "locale": "en-GB",
+      "message": "Branch",
+      "args": {},
+      "expected": "Branch"
+    },
+    {
+      "id": "en taskFrames.change",
+      "locale": "en-GB",
+      "message": "Change request",
+      "args": {},
+      "expected": "Change request"
+    },
+    {
+      "id": "en taskFrames.refundLabels",
+      "locale": "en-GB",
+      "message": "Backend, migration",
+      "args": {},
+      "expected": "Backend, migration"
+    },
+    {
+      "id": "en taskFrames.usageValue",
+      "locale": "en-GB",
+      "message": "{cost} across 4 runs and 1 provider",
+      "args": {
+        "cost": "$1.84"
+      },
+      "expected": "$1.84 across 4 runs and 1 provider"
+    },
+    {
+      "id": "en workspaceSettings.lead.account",
+      "locale": "en-GB",
+      "message": "Your profile and this installation.",
+      "args": {},
+      "expected": "Your profile and this installation."
+    },
+    {
+      "id": "en workspaceSettings.lead.language",
+      "locale": "en-GB",
+      "message": "The language the app uses on this Mac.",
+      "args": {},
+      "expected": "The language the app uses on this Mac."
+    },
+    {
+      "id": "en workspaceSettings.lead.accounts",
+      "locale": "en-GB",
+      "message": "The accounts agents use, with their limits and budgets.",
+      "args": {},
+      "expected": "The accounts agents use, with their limits and budgets."
+    },
+    {
+      "id": "en workspaceSettings.lead.machines",
+      "locale": "en-GB",
+      "message": "Machines that run agents and their identifying keys.",
+      "args": {},
+      "expected": "Machines that run agents and their identifying keys."
+    },
+    {
+      "id": "en workspaceSettings.lead.projects",
+      "locale": "en-GB",
+      "message": "Settings for the selected project.",
+      "args": {},
+      "expected": "Settings for the selected project."
+    },
+    {
+      "id": "en workspaceSettings.lead.activity",
+      "locale": "en-GB",
+      "message": "Settings changes and decisions, with an option to revert supported changes.",
+      "args": {},
+      "expected": "Settings changes and decisions, with an option to revert supported changes."
+    },
+    {
+      "id": "en workspaceSettings.profile",
+      "locale": "en-GB",
+      "message": "Profile",
+      "args": {},
+      "expected": "Profile"
+    },
+    {
+      "id": "en workspaceSettings.photo",
+      "locale": "en-GB",
+      "message": "Photo",
+      "args": {},
+      "expected": "Photo"
+    },
+    {
+      "id": "en workspaceSettings.photoHelp",
+      "locale": "en-GB",
+      "message": "Choose a supported image up to 2 MB.",
+      "args": {},
+      "expected": "Choose a supported image up to 2 MB."
+    },
+    {
+      "id": "en workspaceSettings.photoInvalid",
+      "locale": "en-GB",
+      "message": "Choose a PNG, JPEG or WebP image up to 2 MB.",
+      "args": {},
+      "expected": "Choose a PNG, JPEG or WebP image up to 2 MB."
+    },
+    {
+      "id": "en workspaceSettings.change",
+      "locale": "en-GB",
+      "message": "Change",
+      "args": {},
+      "expected": "Change"
+    },
+    {
+      "id": "en workspaceSettings.sampleName",
+      "locale": "en-GB",
+      "message": "Sara Faris",
+      "args": {},
+      "expected": "Sara Faris"
+    },
+    {
+      "id": "en workspaceSettings.samplePreferred",
+      "locale": "en-GB",
+      "message": "Sara",
+      "args": {},
+      "expected": "Sara"
+    },
+    {
+      "id": "en workspaceSettings.followMac",
+      "locale": "en-GB",
+      "message": "Follow the system",
+      "args": {},
+      "expected": "Follow the system"
+    },
+    {
+      "id": "en workspaceSettings.about",
+      "locale": "en-GB",
+      "message": "About this installation",
+      "args": {},
+      "expected": "About this installation"
+    },
+    {
+      "id": "en workspaceSettings.edition",
+      "locale": "en-GB",
+      "message": "Edition",
+      "args": {},
+      "expected": "Edition"
+    },
+    {
+      "id": "en workspaceSettings.community",
+      "locale": "en-GB",
+      "message": "Community",
+      "args": {},
+      "expected": "Community"
+    },
+    {
+      "id": "en workspaceSettings.updateChannel",
+      "locale": "en-GB",
+      "message": "Update channel",
+      "args": {},
+      "expected": "Update channel"
+    },
+    {
+      "id": "en workspaceSettings.stable",
+      "locale": "en-GB",
+      "message": "Stable",
+      "args": {},
+      "expected": "Stable"
+    },
+    {
+      "id": "en workspaceSettings.appLanguage",
+      "locale": "en-GB",
+      "message": "App language",
+      "args": {},
+      "expected": "App language"
+    },
+    {
+      "id": "en workspaceSettings.exampleText",
+      "locale": "en-GB",
+      "message": "Example text",
+      "args": {},
+      "expected": "Example text"
+    },
+    {
+      "id": "en workspaceSettings.languagesAndText",
+      "locale": "en-GB",
+      "message": "Languages and text",
+      "args": {},
+      "expected": "Languages and text"
+    },
+    {
+      "id": "en workspaceSettings.packs",
+      "locale": "en-GB",
+      "message": "Language packs",
+      "args": {},
+      "expected": "Language packs"
+    },
+    {
+      "id": "en workspaceSettings.manage",
+      "locale": "en-GB",
+      "message": "Manage",
+      "args": {},
+      "expected": "Manage"
+    },
+    {
+      "id": "en workspaceSettings.customText",
+      "locale": "en-GB",
+      "message": "Custom text",
+      "args": {},
+      "expected": "Custom text"
+    },
+    {
+      "id": "en workspaceSettings.stopAtBudget",
+      "locale": "en-GB",
+      "message": "Pause at the limit",
+      "args": {},
+      "expected": "Pause at the limit"
+    },
+    {
+      "id": "en workspaceSettings.addMachine",
+      "locale": "en-GB",
+      "message": "Add a machine",
+      "args": {},
+      "expected": "Add a machine"
+    },
+    {
+      "id": "en workspaceSettings.machineCode",
+      "locale": "en-GB",
+      "message": "Use this example code on the other machine.",
+      "args": {},
+      "expected": "Use this example code on the other machine."
+    },
+    {
+      "id": "en workspaceSettings.removeMachine",
+      "locale": "en-GB",
+      "message": "Remove this machine?",
+      "args": {},
+      "expected": "Remove this machine?"
+    },
+    {
+      "id": "en workspaceSettings.wip",
+      "locale": "en-GB",
+      "message": "Work in progress limit",
+      "args": {},
+      "expected": "Work in progress limit"
+    },
+    {
+      "id": "en workspaceSettings.types",
+      "locale": "en-GB",
+      "message": "Work item types",
+      "args": {},
+      "expected": "Work item types"
+    },
+    {
+      "id": "en workspaceSettings.defaultTypes",
+      "locale": "en-GB",
+      "message": "Feature, bug, chore",
+      "args": {},
+      "expected": "Feature, bug, chore"
+    },
+    {
+      "id": "en workspaceSettings.secretNames",
+      "locale": "en-GB",
+      "message": "Secret names",
+      "args": {},
+      "expected": "Secret names"
+    },
+    {
+      "id": "en workspaceSettings.setupFiles",
+      "locale": "en-GB",
+      "message": "Setup files",
+      "args": {},
+      "expected": "Setup files"
+    },
+    {
+      "id": "en workspaceSettings.help.secretNames",
+      "locale": "en-GB",
+      "message": "The values stay on the machines.",
+      "args": {},
+      "expected": "The values stay on the machines."
+    },
+    {
+      "id": "en workspaceSettings.help.setupFiles",
+      "locale": "en-GB",
+      "message": "These example files are copied into each environment.",
+      "args": {},
+      "expected": "These example files are copied into each environment."
+    },
+    {
+      "id": "en workspaceSettings.activityFilter",
+      "locale": "en-GB",
+      "message": "Show",
+      "args": {},
+      "expected": "Show"
+    },
+    {
+      "id": "en workspaceSettings.allChanges",
+      "locale": "en-GB",
+      "message": "All changes",
+      "args": {},
+      "expected": "All changes"
+    },
+    {
+      "id": "en workspaceSettings.revertible",
+      "locale": "en-GB",
+      "message": "Changes you can revert",
+      "args": {},
+      "expected": "Changes you can revert"
+    },
+    {
+      "id": "en workspaceSettings.revert",
+      "locale": "en-GB",
+      "message": "Revert",
+      "args": {},
+      "expected": "Revert"
+    },
+    {
+      "id": "en workspaceSettings.reverted",
+      "locale": "en-GB",
+      "message": "Reverted",
+      "args": {},
+      "expected": "Reverted"
+    },
+    {
+      "id": "en workspaceSettings.exportLog",
+      "locale": "en-GB",
+      "message": "Export the log",
+      "args": {},
+      "expected": "Export the log"
+    },
+    {
+      "id": "en workspaceSettings.event.push",
+      "locale": "en-GB",
+      "message": "Push to a branch set to Ask",
+      "args": {},
+      "expected": "Push to a branch set to Ask"
+    },
+    {
+      "id": "en workspaceSettings.event.lockdown",
+      "locale": "en-GB",
+      "message": "Lockdown turned off",
+      "args": {},
+      "expected": "Lockdown turned off"
+    },
+    {
+      "id": "en workspaceSettings.event.passkey",
+      "locale": "en-GB",
+      "message": "Passkey added",
+      "args": {},
+      "expected": "Passkey added"
+    },
+    {
+      "id": "en workspaceSettings.event.machine",
+      "locale": "en-GB",
+      "message": "Machine added",
+      "args": {},
+      "expected": "Machine added"
+    },
+    {
+      "id": "en workspaceSettings.connections",
+      "locale": "en-GB",
+      "message": "Skills and connections",
+      "args": {},
+      "expected": "Skills and connections"
+    },
+    {
+      "id": "en workspaceSettings.lead.connections",
+      "locale": "en-GB",
+      "message": "What agents can use and what each connection can do.",
+      "args": {},
+      "expected": "What agents can use and what each connection can do."
+    },
+    {
+      "id": "en workspaceSettings.toolDefaults",
+      "locale": "en-GB",
+      "message": "Defaults for connection tools",
+      "args": {},
+      "expected": "Defaults for connection tools"
+    },
+    {
+      "id": "en workspaceSettings.lowRisk",
+      "locale": "en-GB",
+      "message": "Low-risk tools",
+      "args": {},
+      "expected": "Low-risk tools"
+    },
+    {
+      "id": "en workspaceSettings.otherTools",
+      "locale": "en-GB",
+      "message": "Other tools",
+      "args": {},
+      "expected": "Other tools"
+    },
+    {
+      "id": "en workspaceSettings.installed",
+      "locale": "en-GB",
+      "message": "Installed skills and connections",
+      "args": {},
+      "expected": "Installed skills and connections"
+    },
+    {
+      "id": "en workspaceSettings.reviewSkill",
+      "locale": "en-GB",
+      "message": "Code review",
+      "args": {},
+      "expected": "Code review"
+    },
+    {
+      "id": "en workspaceSettings.builtIn",
+      "locale": "en-GB",
+      "message": "Built-in skill",
+      "args": {},
+      "expected": "Built-in skill"
+    },
+    {
+      "id": "en workspaceSettings.reviewed",
+      "locale": "en-GB",
+      "message": "Reviewed connection",
+      "args": {},
+      "expected": "Reviewed connection"
+    },
+    {
+      "id": "en workspaceSettings.discover",
+      "locale": "en-GB",
+      "message": "Discover extensions",
+      "args": {},
+      "expected": "Discover extensions"
+    },
+    {
+      "id": "en workspaceSettings.addSource",
+      "locale": "en-GB",
+      "message": "Add from a folder or Git",
+      "args": {},
+      "expected": "Add from a folder or Git"
+    },
+    {
       "id": "ar glossary.notch",
       "locale": "ar-u-nu-latn",
       "message": "الشريط",
@@ -48963,6 +49408,451 @@
       "message": "حُفظ ملخّص التشغيل",
       "args": {},
       "expected": "حُفظ ملخّص التشغيل"
+    },
+    {
+      "id": "ar usageFrames.dayTokens",
+      "locale": "ar-u-nu-latn",
+      "message": "{tokens} من الرموز",
+      "args": {
+        "tokens": "1.9M"
+      },
+      "expected": "1.9M من الرموز"
+    },
+    {
+      "id": "ar taskFrames.details",
+      "locale": "ar-u-nu-latn",
+      "message": "التفاصيل",
+      "args": {},
+      "expected": "التفاصيل"
+    },
+    {
+      "id": "ar taskFrames.branch",
+      "locale": "ar-u-nu-latn",
+      "message": "الفرع",
+      "args": {},
+      "expected": "الفرع"
+    },
+    {
+      "id": "ar taskFrames.change",
+      "locale": "ar-u-nu-latn",
+      "message": "طلب التغيير",
+      "args": {},
+      "expected": "طلب التغيير"
+    },
+    {
+      "id": "ar taskFrames.refundLabels",
+      "locale": "ar-u-nu-latn",
+      "message": "الأنظمة الخلفية، الترحيل",
+      "args": {},
+      "expected": "الأنظمة الخلفية، الترحيل"
+    },
+    {
+      "id": "ar taskFrames.usageValue",
+      "locale": "ar-u-nu-latn",
+      "message": "{cost} خلال 4 عمليات تشغيل على مزوّد واحد",
+      "args": {
+        "cost": "$1.84"
+      },
+      "expected": "$1.84 خلال 4 عمليات تشغيل على مزوّد واحد"
+    },
+    {
+      "id": "ar workspaceSettings.lead.account",
+      "locale": "ar-u-nu-latn",
+      "message": "ملفك التعريفي وهذه النسخة المثبّتة.",
+      "args": {},
+      "expected": "ملفك التعريفي وهذه النسخة المثبّتة."
+    },
+    {
+      "id": "ar workspaceSettings.lead.language",
+      "locale": "ar-u-nu-latn",
+      "message": "اللغة التي يستخدمها التطبيق على جهاز ⁦Mac⁩ هذا.",
+      "args": {},
+      "expected": "اللغة التي يستخدمها التطبيق على جهاز ⁦Mac⁩ هذا."
+    },
+    {
+      "id": "ar workspaceSettings.lead.accounts",
+      "locale": "ar-u-nu-latn",
+      "message": "الحسابات التي يستخدمها الوكلاء وحدودها وميزانياتها.",
+      "args": {},
+      "expected": "الحسابات التي يستخدمها الوكلاء وحدودها وميزانياتها."
+    },
+    {
+      "id": "ar workspaceSettings.lead.machines",
+      "locale": "ar-u-nu-latn",
+      "message": "أجهزة التشغيل التي يستخدمها الوكلاء والمفاتيح التي تعرّفها.",
+      "args": {},
+      "expected": "أجهزة التشغيل التي يستخدمها الوكلاء والمفاتيح التي تعرّفها."
+    },
+    {
+      "id": "ar workspaceSettings.lead.projects",
+      "locale": "ar-u-nu-latn",
+      "message": "إعدادات المشروع المحدّد.",
+      "args": {},
+      "expected": "إعدادات المشروع المحدّد."
+    },
+    {
+      "id": "ar workspaceSettings.lead.activity",
+      "locale": "ar-u-nu-latn",
+      "message": "تغييرات الإعدادات والقرارات مع إمكانية التراجع عن التغييرات المدعومة.",
+      "args": {},
+      "expected": "تغييرات الإعدادات والقرارات مع إمكانية التراجع عن التغييرات المدعومة."
+    },
+    {
+      "id": "ar workspaceSettings.profile",
+      "locale": "ar-u-nu-latn",
+      "message": "الملف التعريفي",
+      "args": {},
+      "expected": "الملف التعريفي"
+    },
+    {
+      "id": "ar workspaceSettings.photo",
+      "locale": "ar-u-nu-latn",
+      "message": "الصورة",
+      "args": {},
+      "expected": "الصورة"
+    },
+    {
+      "id": "ar workspaceSettings.photoHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر صورة بتنسيق مدعوم لا يتجاوز حجمها 2 ميغابايت.",
+      "args": {},
+      "expected": "اختر صورة بتنسيق مدعوم لا يتجاوز حجمها 2 ميغابايت."
+    },
+    {
+      "id": "ar workspaceSettings.photoInvalid",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر صورة بتنسيق مدعوم لا يزيد حجمها على 2 ميغابايت.",
+      "args": {},
+      "expected": "اختر صورة بتنسيق مدعوم لا يزيد حجمها على 2 ميغابايت."
+    },
+    {
+      "id": "ar workspaceSettings.change",
+      "locale": "ar-u-nu-latn",
+      "message": "غيّر",
+      "args": {},
+      "expected": "غيّر"
+    },
+    {
+      "id": "ar workspaceSettings.sampleName",
+      "locale": "ar-u-nu-latn",
+      "message": "سارة فارس",
+      "args": {},
+      "expected": "سارة فارس"
+    },
+    {
+      "id": "ar workspaceSettings.samplePreferred",
+      "locale": "ar-u-nu-latn",
+      "message": "سارة",
+      "args": {},
+      "expected": "سارة"
+    },
+    {
+      "id": "ar workspaceSettings.followMac",
+      "locale": "ar-u-nu-latn",
+      "message": "اتّبع إعداد النظام",
+      "args": {},
+      "expected": "اتّبع إعداد النظام"
+    },
+    {
+      "id": "ar workspaceSettings.about",
+      "locale": "ar-u-nu-latn",
+      "message": "عن هذه النسخة المثبّتة",
+      "args": {},
+      "expected": "عن هذه النسخة المثبّتة"
+    },
+    {
+      "id": "ar workspaceSettings.edition",
+      "locale": "ar-u-nu-latn",
+      "message": "الإصدار",
+      "args": {},
+      "expected": "الإصدار"
+    },
+    {
+      "id": "ar workspaceSettings.community",
+      "locale": "ar-u-nu-latn",
+      "message": "المجتمع",
+      "args": {},
+      "expected": "المجتمع"
+    },
+    {
+      "id": "ar workspaceSettings.updateChannel",
+      "locale": "ar-u-nu-latn",
+      "message": "قناة التحديث",
+      "args": {},
+      "expected": "قناة التحديث"
+    },
+    {
+      "id": "ar workspaceSettings.stable",
+      "locale": "ar-u-nu-latn",
+      "message": "مستقرة",
+      "args": {},
+      "expected": "مستقرة"
+    },
+    {
+      "id": "ar workspaceSettings.appLanguage",
+      "locale": "ar-u-nu-latn",
+      "message": "لغة التطبيق",
+      "args": {},
+      "expected": "لغة التطبيق"
+    },
+    {
+      "id": "ar workspaceSettings.exampleText",
+      "locale": "ar-u-nu-latn",
+      "message": "نص تجريبي",
+      "args": {},
+      "expected": "نص تجريبي"
+    },
+    {
+      "id": "ar workspaceSettings.languagesAndText",
+      "locale": "ar-u-nu-latn",
+      "message": "اللغات والنصوص",
+      "args": {},
+      "expected": "اللغات والنصوص"
+    },
+    {
+      "id": "ar workspaceSettings.packs",
+      "locale": "ar-u-nu-latn",
+      "message": "حزم اللغات",
+      "args": {},
+      "expected": "حزم اللغات"
+    },
+    {
+      "id": "ar workspaceSettings.manage",
+      "locale": "ar-u-nu-latn",
+      "message": "أدر",
+      "args": {},
+      "expected": "أدر"
+    },
+    {
+      "id": "ar workspaceSettings.customText",
+      "locale": "ar-u-nu-latn",
+      "message": "نصوص مخصّصة",
+      "args": {},
+      "expected": "نصوص مخصّصة"
+    },
+    {
+      "id": "ar workspaceSettings.stopAtBudget",
+      "locale": "ar-u-nu-latn",
+      "message": "أوقف مؤقتًا عند بلوغ الحد",
+      "args": {},
+      "expected": "أوقف مؤقتًا عند بلوغ الحد"
+    },
+    {
+      "id": "ar workspaceSettings.addMachine",
+      "locale": "ar-u-nu-latn",
+      "message": "أضف جهازًا",
+      "args": {},
+      "expected": "أضف جهازًا"
+    },
+    {
+      "id": "ar workspaceSettings.machineCode",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدم هذا الرمز التجريبي على الجهاز الآخر.",
+      "args": {},
+      "expected": "استخدم هذا الرمز التجريبي على الجهاز الآخر."
+    },
+    {
+      "id": "ar workspaceSettings.removeMachine",
+      "locale": "ar-u-nu-latn",
+      "message": "هل تريد إزالة هذا الجهاز؟",
+      "args": {},
+      "expected": "هل تريد إزالة هذا الجهاز؟"
+    },
+    {
+      "id": "ar workspaceSettings.wip",
+      "locale": "ar-u-nu-latn",
+      "message": "حدّ العمل قيد التنفيذ",
+      "args": {},
+      "expected": "حدّ العمل قيد التنفيذ"
+    },
+    {
+      "id": "ar workspaceSettings.types",
+      "locale": "ar-u-nu-latn",
+      "message": "أنواع عناصر العمل",
+      "args": {},
+      "expected": "أنواع عناصر العمل"
+    },
+    {
+      "id": "ar workspaceSettings.defaultTypes",
+      "locale": "ar-u-nu-latn",
+      "message": "ميزة، خلل، عمل روتيني",
+      "args": {},
+      "expected": "ميزة، خلل، عمل روتيني"
+    },
+    {
+      "id": "ar workspaceSettings.secretNames",
+      "locale": "ar-u-nu-latn",
+      "message": "أسماء الأسرار",
+      "args": {},
+      "expected": "أسماء الأسرار"
+    },
+    {
+      "id": "ar workspaceSettings.setupFiles",
+      "locale": "ar-u-nu-latn",
+      "message": "ملفات الإعداد",
+      "args": {},
+      "expected": "ملفات الإعداد"
+    },
+    {
+      "id": "ar workspaceSettings.help.secretNames",
+      "locale": "ar-u-nu-latn",
+      "message": "تبقى القيم على الأجهزة.",
+      "args": {},
+      "expected": "تبقى القيم على الأجهزة."
+    },
+    {
+      "id": "ar workspaceSettings.help.setupFiles",
+      "locale": "ar-u-nu-latn",
+      "message": "تُنسخ هذه الملفات التجريبية إلى كل بيئة.",
+      "args": {},
+      "expected": "تُنسخ هذه الملفات التجريبية إلى كل بيئة."
+    },
+    {
+      "id": "ar workspaceSettings.activityFilter",
+      "locale": "ar-u-nu-latn",
+      "message": "اعرض",
+      "args": {},
+      "expected": "اعرض"
+    },
+    {
+      "id": "ar workspaceSettings.allChanges",
+      "locale": "ar-u-nu-latn",
+      "message": "جميع التغييرات",
+      "args": {},
+      "expected": "جميع التغييرات"
+    },
+    {
+      "id": "ar workspaceSettings.revertible",
+      "locale": "ar-u-nu-latn",
+      "message": "التغييرات التي يمكنك التراجع عنها",
+      "args": {},
+      "expected": "التغييرات التي يمكنك التراجع عنها"
+    },
+    {
+      "id": "ar workspaceSettings.revert",
+      "locale": "ar-u-nu-latn",
+      "message": "تراجع",
+      "args": {},
+      "expected": "تراجع"
+    },
+    {
+      "id": "ar workspaceSettings.reverted",
+      "locale": "ar-u-nu-latn",
+      "message": "تم التراجع",
+      "args": {},
+      "expected": "تم التراجع"
+    },
+    {
+      "id": "ar workspaceSettings.exportLog",
+      "locale": "ar-u-nu-latn",
+      "message": "صدّر السجل",
+      "args": {},
+      "expected": "صدّر السجل"
+    },
+    {
+      "id": "ar workspaceSettings.event.push",
+      "locale": "ar-u-nu-latn",
+      "message": "ضُبط الدفع إلى الفرع على طلب الموافقة",
+      "args": {},
+      "expected": "ضُبط الدفع إلى الفرع على طلب الموافقة"
+    },
+    {
+      "id": "ar workspaceSettings.event.lockdown",
+      "locale": "ar-u-nu-latn",
+      "message": "أُلغي وضع الإغلاق",
+      "args": {},
+      "expected": "أُلغي وضع الإغلاق"
+    },
+    {
+      "id": "ar workspaceSettings.event.passkey",
+      "locale": "ar-u-nu-latn",
+      "message": "أُضيف مفتاح مرور",
+      "args": {},
+      "expected": "أُضيف مفتاح مرور"
+    },
+    {
+      "id": "ar workspaceSettings.event.machine",
+      "locale": "ar-u-nu-latn",
+      "message": "أُضيف جهاز",
+      "args": {},
+      "expected": "أُضيف جهاز"
+    },
+    {
+      "id": "ar workspaceSettings.connections",
+      "locale": "ar-u-nu-latn",
+      "message": "المهارات والاتصالات",
+      "args": {},
+      "expected": "المهارات والاتصالات"
+    },
+    {
+      "id": "ar workspaceSettings.lead.connections",
+      "locale": "ar-u-nu-latn",
+      "message": "ما يمكن للوكلاء استخدامه وما يمكن لكل اتصال فعله.",
+      "args": {},
+      "expected": "ما يمكن للوكلاء استخدامه وما يمكن لكل اتصال فعله."
+    },
+    {
+      "id": "ar workspaceSettings.toolDefaults",
+      "locale": "ar-u-nu-latn",
+      "message": "الإعدادات المبدئية لأدوات الاتصالات",
+      "args": {},
+      "expected": "الإعدادات المبدئية لأدوات الاتصالات"
+    },
+    {
+      "id": "ar workspaceSettings.lowRisk",
+      "locale": "ar-u-nu-latn",
+      "message": "الأدوات منخفضة المخاطر",
+      "args": {},
+      "expected": "الأدوات منخفضة المخاطر"
+    },
+    {
+      "id": "ar workspaceSettings.otherTools",
+      "locale": "ar-u-nu-latn",
+      "message": "الأدوات الأخرى",
+      "args": {},
+      "expected": "الأدوات الأخرى"
+    },
+    {
+      "id": "ar workspaceSettings.installed",
+      "locale": "ar-u-nu-latn",
+      "message": "المهارات والاتصالات المثبّتة",
+      "args": {},
+      "expected": "المهارات والاتصالات المثبّتة"
+    },
+    {
+      "id": "ar workspaceSettings.reviewSkill",
+      "locale": "ar-u-nu-latn",
+      "message": "مراجعة الشيفرة",
+      "args": {},
+      "expected": "مراجعة الشيفرة"
+    },
+    {
+      "id": "ar workspaceSettings.builtIn",
+      "locale": "ar-u-nu-latn",
+      "message": "مهارة مدمجة",
+      "args": {},
+      "expected": "مهارة مدمجة"
+    },
+    {
+      "id": "ar workspaceSettings.reviewed",
+      "locale": "ar-u-nu-latn",
+      "message": "اتصال تمت مراجعته",
+      "args": {},
+      "expected": "اتصال تمت مراجعته"
+    },
+    {
+      "id": "ar workspaceSettings.discover",
+      "locale": "ar-u-nu-latn",
+      "message": "استكشف الإضافات",
+      "args": {},
+      "expected": "استكشف الإضافات"
+    },
+    {
+      "id": "ar workspaceSettings.addSource",
+      "locale": "ar-u-nu-latn",
+      "message": "أضف من مجلد أو من ⁦Git⁩",
+      "args": {},
+      "expected": "أضف من مجلد أو من ⁦Git⁩"
     },
     {
       "id": "en syntax: exact value wins over its category",

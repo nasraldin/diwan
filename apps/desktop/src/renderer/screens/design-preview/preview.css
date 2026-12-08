@@ -681,6 +681,7 @@
 
 .dw-task-sheet {
   position: relative;
+  box-sizing: border-box;
 }
 
 .dw-task-sheet .dw-side-sheet__title {
@@ -708,4 +709,9 @@
   inline-size: fit-content;
   max-inline-size: calc(100% - var(--ds-space-24));
   margin-inline: auto;
+}
+
+.dw-preview-budget-input {
+  inline-size: 96px;
+  min-inline-size: 0;
 }

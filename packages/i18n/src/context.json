@@ -2349,5 +2349,17 @@
     "args": {
       "seconds": 75
     }
+  },
+  "usageFrames.dayTokens": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "tokens": "1.9M"
+    }
+  },
+  "taskFrames.usageValue": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "cost": "$1.84"
+    }
   }
 }

@@ -30,6 +30,9 @@
   block-size: 1px;
   background: var(--ds-material-hairline);
 }
+.dw-settings-row[data-no-icon]::after {
+  inset-inline-start: var(--ds-space-12);
+}
 .dw-settings-row[data-separator="false"]::after,
 .dw-settings-row:last-child::after {
   content: none;

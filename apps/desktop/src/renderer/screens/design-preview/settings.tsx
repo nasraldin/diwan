@@ -24,6 +24,7 @@ import {
 } from "./settings-extras.js";
 import { PolicyExamples, PolicyRulesExamples } from "./settings-policy.js";
 import { TerminalSettingsExamples } from "./settings-terminal.js";
+import { WorkspaceSettingsExamples } from "./settings-workspace.js";
 
 export const settingsPreviewSections = [
   "approvals",
@@ -360,10 +361,12 @@ const exampleSections = [
   { id: "agents", group: "workspace", icon: "Agent", key: "prefs.nav.agents" },
   { id: "accounts", group: "workspace", icon: "User", key: "management.agents.accounts" },
   { id: "machines", group: "workspace", icon: "Laptop", key: "prefs.nav.machines" },
+  { id: "connections", group: "workspace", icon: "Sparkle", key: "workspaceSettings.connections" },
   { id: "extensions", group: "workspace", icon: "Package", key: "prefs.nav.extensions" },
   { id: "channels", group: "workspace", icon: "Message", key: "prefs.nav.channels" },
   { id: "projects", group: "workspace", icon: "Folder", key: "prefs.nav.projects" },
   { id: "privacy", group: "workspace", icon: "Lock", key: "prefs.nav.privacy" },
+  { id: "activity", group: "workspace", icon: "List", key: "extraSettings.activity" },
 ] as const satisfies readonly {
   id: string;
   group: SettingsSectionItem["group"];
@@ -373,36 +376,19 @@ const exampleSections = [
 
 type ExampleSection = (typeof exampleSections)[number]["id"];
 
-const linkedScreens = {
-  account: "members",
-  language: "languages",
-  accounts: "agents",
-  machines: "app-level",
-  projects: "workspace-setup",
-} as const;
-
 function SettingsExampleContent({
   section,
-}: Readonly<{ section: ExampleSection }>): React.JSX.Element {
-  const { t } = useT();
+  onBrowse,
+}: Readonly<{ section: ExampleSection; onBrowse: () => void }>): React.JSX.Element {
   switch (section) {
     case "account":
     case "language":
     case "accounts":
     case "machines":
-    case "projects": {
-      const label = exampleSections.find(({ id }) => id === section)?.key ?? "nav.settings";
-      return (
-        <div className="dw-settings-pane">
-          <h3 className="dw-type-title-l">{t(label)}</h3>
-          <CapsuleButton
-            onClick={() => { navigate({ page: "design", screen: linkedScreens[section] }); }}
-          >
-            {t("common.open")}
-          </CapsuleButton>
-        </div>
-      );
-    }
+    case "projects":
+    case "activity":
+    case "connections":
+      return <WorkspaceSettingsExamples section={section} onBrowse={onBrowse} />;
     case "appearance":
       return <AppearanceExamples />;
     case "terminal":
@@ -488,7 +474,12 @@ export function SettingsPreview({
         }
       >
         <InlineAlert tone="Info" title={t("settingsPreview.sample")} />
-        <SettingsExampleContent section={section} />
+        <SettingsExampleContent
+          section={section}
+          onBrowse={() => {
+            select("extensions");
+          }}
+        />
       </SettingsModal>
     </>
   );
