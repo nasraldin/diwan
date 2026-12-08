@@ -878,10 +878,14 @@
     "where": ["S12 · First run"],
     "note": "Under the window title on B2 (step 3 of 4). New copy without a Figma frame."
   },
+  "firstRun.chrome.privacyTitle": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.agent"],
+    "note": "Sidebar callout card title on A2–B3b. Arabic uses the plural possessive “وكلائك” rather than the singular “الوكيل”."
+  },
   "firstRun.chrome.privacyBody": {
     "where": ["S12 · First run"],
-    "unrelatedTerms": ["glossary.run"],
-    "note": "“Runs” is the verb (Diwan runs on your machines), not an agent run."
+    "note": "Sidebar callout card body on A2–B3b."
   },
   "firstRun.chrome.footer": {
     "where": ["S12 · First run", "S12 · Sign in"],
@@ -893,28 +897,19 @@
     "args": {
       "assistant": "Robot"
     },
-    "note": "{assistant} is the assistant's name (assistant.name)."
+    "note": "{assistant} is the assistant's name (assistant.name), changeable in Settings; {brand} is Diwan."
   },
   "firstRun.welcome.lead": {
-    "where": ["S12 · First run"],
-    "unrelatedTerms": ["glossary.run"]
+    "where": ["S12 · First run"]
   },
   "firstRun.welcome.start": {
     "where": ["S12 · First run"]
-  },
-  "firstRun.welcome.talkInThisLanguage": {
-    "where": ["S12 · First run"],
-    "note": "Shown in the OTHER language's screen: the English text appears on the Arabic welcome and the Arabic text on the English one (docs/19 §4 exception). Write it in this catalog's own language."
   },
   "firstRun.welcome.haveServer": {
     "where": ["S12 · First run"]
   },
   "firstRun.welcome.hintConversation": {
     "where": ["S12 · First run"]
-  },
-  "firstRun.welcome.footerConversation": {
-    "where": ["S12 · First run"],
-    "unrelatedTerms": ["glossary.run"]
   },
   "firstRun.welcome.overline": {
     "where": ["S12 · First run"],
@@ -924,27 +919,13 @@
     "where": ["S12 · First run"],
     "unrelatedTerms": ["glossary.agent"]
   },
-  "firstRun.welcome.leadSteps": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.welcome.chooseLanguage": {
-    "where": ["S12 · First run"],
-    "note": "Shown in both languages side by side (“Choose your language · اختر لغتك”)."
-  },
   "firstRun.welcome.languageName": {
     "where": ["S12 · First run"],
     "note": "The name of this catalog's language, in that language. Each option of the language picker shows its own catalog's text."
   },
-  "firstRun.welcome.getStarted": {
-    "where": ["S12 · First run"]
-  },
   "firstRun.welcome.hintSteps": {
     "where": ["S12 · First run"],
     "unrelatedTerms": ["glossary.step"]
-  },
-  "firstRun.welcome.footerSteps": {
-    "where": ["S12 · First run"],
-    "unrelatedTerms": ["glossary.run"]
   },
   "firstRun.steps.overline": {
     "where": ["S12 · First run"],
@@ -997,6 +978,78 @@
       "days": "Sun–Thu",
       "hours": "09:00–18:00"
     }
+  },
+  "firstRun.sidebar.serviceTitle": {
+    "where": ["S12 · First run"],
+    "note": "Sidebar background service progress card title while starting on this Mac."
+  },
+  "firstRun.sidebar.serviceReadyTitle": {
+    "where": ["S12 · First run"],
+    "note": "Sidebar background service progress card title once the local node is ready."
+  },
+  "firstRun.sidebar.serviceFailedTitle": {
+    "where": ["S12 · First run"],
+    "note": "Sidebar background service progress card title when the local node failed to start."
+  },
+  "firstRun.sidebar.serviceProgress": {
+    "where": ["S12 · First run"],
+    "args": {
+      "percent": "38"
+    }
+  },
+  "firstRun.sidebar.serviceStage.checking": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.provisioning"]
+  },
+  "firstRun.sidebar.serviceStage.installing": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.provisioning"]
+  },
+  "firstRun.sidebar.serviceStage.configuring": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.sidebar.serviceStage.starting": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.sidebar.serviceStage.connecting": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.sidebar.serviceStage.ready": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.sidebar.serviceFinishing": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.provisioning"]
+  },
+  "firstRun.sidebar.editStep": {
+    "where": ["S12 · First run"],
+    "args": {
+      "step": "Account"
+    }
+  },
+  "firstRun.skip.action": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.skip.title": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.skip.lead": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.skip.nameLabel": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.skip.namePlaceholder": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.skip.start": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.skip.starting": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.skip.customiseSetup": {
+    "where": ["S12 · First run"]
   },
   "firstRun.where.title": {
     "where": ["S12 · First run"],
@@ -1288,6 +1341,15 @@
     "where": ["S12 · First run"]
   },
   "firstRun.about.timezoneHelper": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.timezonePlaceholder": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.timezoneEmpty": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.timezoneList": {
     "where": ["S12 · First run"]
   },
   "firstRun.about.daysHours": {

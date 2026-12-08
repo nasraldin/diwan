@@ -8520,16 +8520,16 @@
     {
       "id": "en firstRun.chrome.privacyTitle",
       "locale": "en-GB",
-      "message": "Private by design",
+      "message": "Your agents. Your workday.",
       "args": {},
-      "expected": "Private by design"
+      "expected": "Your agents. Your workday."
     },
     {
       "id": "en firstRun.chrome.privacyBody",
       "locale": "en-GB",
-      "message": "Runs on your machines. Works even without AI credits.",
+      "message": "They do the work. You focus on what ships.",
       "args": {},
-      "expected": "Runs on your machines. Works even without AI credits."
+      "expected": "They do the work. You focus on what ships."
     },
     {
       "id": "en firstRun.chrome.footer",
@@ -8543,18 +8543,19 @@
     {
       "id": "en firstRun.welcome.hero",
       "locale": "en-GB",
-      "message": "Hi, I’m {assistant}.",
+      "message": "Hi, I’m {assistant} from {brand}.",
       "args": {
-        "assistant": "Robot"
+        "assistant": "Robot",
+        "brand": "Diwan"
       },
-      "expected": "Hi, I’m Robot."
+      "expected": "Hi, I’m Robot from Diwan."
     },
     {
       "id": "en firstRun.welcome.lead",
       "locale": "en-GB",
-      "message": "I run your council of coding agents. Let’s set things up together — it only takes a couple of minutes.",
+      "message": "What are you working on? I’ll help your AI agents work together on it. Let’s get set up.",
       "args": {},
-      "expected": "I run your council of coding agents. Let’s set things up together — it only takes a couple of minutes."
+      "expected": "What are you working on? I’ll help your AI agents work together on it. Let’s get set up."
     },
     {
       "id": "en firstRun.welcome.start",
@@ -8562,13 +8563,6 @@
       "message": "Let’s start",
       "args": {},
       "expected": "Let’s start"
-    },
-    {
-      "id": "en firstRun.welcome.talkInThisLanguage",
-      "locale": "en-GB",
-      "message": "Talk to me in English",
-      "args": {},
-      "expected": "Talk to me in English"
     },
     {
       "id": "en firstRun.welcome.haveServer",
@@ -8583,13 +8577,6 @@
       "message": "Prefer forms? Switch to “Step by step” at the top. The steps are the same, and you can switch back any time.",
       "args": {},
       "expected": "Prefer forms? Switch to “Step by step” at the top. The steps are the same, and you can switch back any time."
-    },
-    {
-      "id": "en firstRun.welcome.footerConversation",
-      "locale": "en-GB",
-      "message": "Private · runs on your machines · works even without AI credits",
-      "args": {},
-      "expected": "Private · runs on your machines · works even without AI credits"
     },
     {
       "id": "en firstRun.welcome.overline",
@@ -8608,20 +8595,6 @@
       "expected": "Your council of agents."
     },
     {
-      "id": "en firstRun.welcome.leadSteps",
-      "locale": "en-GB",
-      "message": "Plan, hand out and approve work across all your AI coding agents, from your Mac, iPad or iPhone.",
-      "args": {},
-      "expected": "Plan, hand out and approve work across all your AI coding agents, from your Mac, iPad or iPhone."
-    },
-    {
-      "id": "en firstRun.welcome.chooseLanguage",
-      "locale": "en-GB",
-      "message": "Choose your language",
-      "args": {},
-      "expected": "Choose your language"
-    },
-    {
       "id": "en firstRun.welcome.languageName",
       "locale": "en-GB",
       "message": "English",
@@ -8629,27 +8602,11 @@
       "expected": "English"
     },
     {
-      "id": "en firstRun.welcome.getStarted",
-      "locale": "en-GB",
-      "message": "Get started",
-      "args": {},
-      "expected": "Get started"
-    },
-    {
       "id": "en firstRun.welcome.hintSteps",
       "locale": "en-GB",
       "message": "Prefer to chat? Switch to “Conversation” at the top. The steps are the same, and you can switch back any time.",
       "args": {},
       "expected": "Prefer to chat? Switch to “Conversation” at the top. The steps are the same, and you can switch back any time."
-    },
-    {
-      "id": "en firstRun.welcome.footerSteps",
-      "locale": "en-GB",
-      "message": "{brand} · Private · Runs on your machines",
-      "args": {
-        "brand": "Diwan"
-      },
-      "expected": "Diwan · Private · Runs on your machines"
     },
     {
       "id": "en firstRun.steps.overline step=2",
@@ -8755,6 +8712,150 @@
         "hours": "09:00–18:00"
       },
       "expected": "Sun–Thu, 09:00–18:00"
+    },
+    {
+      "id": "en firstRun.sidebar.serviceTitle",
+      "locale": "en-GB",
+      "message": "Starting on this Mac",
+      "args": {},
+      "expected": "Starting on this Mac"
+    },
+    {
+      "id": "en firstRun.sidebar.serviceReadyTitle",
+      "locale": "en-GB",
+      "message": "Ready on this Mac",
+      "args": {},
+      "expected": "Ready on this Mac"
+    },
+    {
+      "id": "en firstRun.sidebar.serviceFailedTitle",
+      "locale": "en-GB",
+      "message": "Could not start on this Mac",
+      "args": {},
+      "expected": "Could not start on this Mac"
+    },
+    {
+      "id": "en firstRun.sidebar.serviceProgress",
+      "locale": "en-GB",
+      "message": "{percent}%",
+      "args": {
+        "percent": "38"
+      },
+      "expected": "38%"
+    },
+    {
+      "id": "en firstRun.sidebar.serviceStage.checking",
+      "locale": "en-GB",
+      "message": "Checking your local setup…",
+      "args": {},
+      "expected": "Checking your local setup…"
+    },
+    {
+      "id": "en firstRun.sidebar.serviceStage.installing",
+      "locale": "en-GB",
+      "message": "Downloading and setting up the local database…",
+      "args": {},
+      "expected": "Downloading and setting up the local database…"
+    },
+    {
+      "id": "en firstRun.sidebar.serviceStage.configuring",
+      "locale": "en-GB",
+      "message": "Configuring the local service for this app…",
+      "args": {},
+      "expected": "Configuring the local service for this app…"
+    },
+    {
+      "id": "en firstRun.sidebar.serviceStage.starting",
+      "locale": "en-GB",
+      "message": "Starting the database and local service in the background…",
+      "args": {},
+      "expected": "Starting the database and local service in the background…"
+    },
+    {
+      "id": "en firstRun.sidebar.serviceStage.connecting",
+      "locale": "en-GB",
+      "message": "Connecting to the local service…",
+      "args": {},
+      "expected": "Connecting to the local service…"
+    },
+    {
+      "id": "en firstRun.sidebar.serviceStage.ready",
+      "locale": "en-GB",
+      "message": "Active in the background. You’re all set.",
+      "args": {},
+      "expected": "Active in the background. You’re all set."
+    },
+    {
+      "id": "en firstRun.sidebar.serviceFinishing",
+      "locale": "en-GB",
+      "message": "Finishing background setup…",
+      "args": {},
+      "expected": "Finishing background setup…"
+    },
+    {
+      "id": "en firstRun.sidebar.editStep",
+      "locale": "en-GB",
+      "message": "Go back to {step}",
+      "args": {
+        "step": "Account"
+      },
+      "expected": "Go back to Account"
+    },
+    {
+      "id": "en firstRun.skip.action",
+      "locale": "en-GB",
+      "message": "Skip setup",
+      "args": {},
+      "expected": "Skip setup"
+    },
+    {
+      "id": "en firstRun.skip.title",
+      "locale": "en-GB",
+      "message": "Just your name",
+      "args": {},
+      "expected": "Just your name"
+    },
+    {
+      "id": "en firstRun.skip.lead",
+      "locale": "en-GB",
+      "message": "We’ll use smart local defaults on this Mac. You can customise everything in Settings later.",
+      "args": {},
+      "expected": "We’ll use smart local defaults on this Mac. You can customise everything in Settings later."
+    },
+    {
+      "id": "en firstRun.skip.nameLabel",
+      "locale": "en-GB",
+      "message": "What should Diwan call you?",
+      "args": {},
+      "expected": "What should Diwan call you?"
+    },
+    {
+      "id": "en firstRun.skip.namePlaceholder",
+      "locale": "en-GB",
+      "message": "Your name",
+      "args": {},
+      "expected": "Your name"
+    },
+    {
+      "id": "en firstRun.skip.start",
+      "locale": "en-GB",
+      "message": "Start Diwan",
+      "args": {},
+      "expected": "Start Diwan"
+    },
+    {
+      "id": "en firstRun.skip.starting",
+      "locale": "en-GB",
+      "message": "Getting Diwan ready…",
+      "args": {},
+      "expected": "Getting Diwan ready…"
+    },
+    {
+      "id": "en firstRun.skip.customiseSetup",
+      "locale": "en-GB",
+      "message": "Customise setup",
+      "args": {},
+      "expected": "Customise setup"
     },
     {
       "id": "en firstRun.where.title",
@@ -9498,6 +9599,27 @@
       "message": "Detected automatically",
       "args": {},
       "expected": "Detected automatically"
+    },
+    {
+      "id": "en firstRun.about.timezonePlaceholder",
+      "locale": "en-GB",
+      "message": "Search city, region, or UTC offset…",
+      "args": {},
+      "expected": "Search city, region, or UTC offset…"
+    },
+    {
+      "id": "en firstRun.about.timezoneEmpty",
+      "locale": "en-GB",
+      "message": "No matching timezones",
+      "args": {},
+      "expected": "No matching timezones"
+    },
+    {
+      "id": "en firstRun.about.timezoneList",
+      "locale": "en-GB",
+      "message": "World timezones",
+      "args": {},
+      "expected": "World timezones"
     },
     {
       "id": "en firstRun.about.daysHours",
@@ -22615,16 +22737,16 @@
     {
       "id": "ar firstRun.chrome.privacyTitle",
       "locale": "ar-u-nu-latn",
-      "message": "الخصوصية أولًا",
+      "message": "يوم عمل مع وكلائك.",
       "args": {},
-      "expected": "الخصوصية أولًا"
+      "expected": "يوم عمل مع وكلائك."
     },
     {
       "id": "ar firstRun.chrome.privacyBody",
       "locale": "ar-u-nu-latn",
-      "message": "يعمل على أجهزتك، وحتى من دون رصيد للذكاء الاصطناعي.",
+      "message": "يتولّون تنفيذ المهام، وتركّز أنت على النتيجة.",
       "args": {},
-      "expected": "يعمل على أجهزتك، وحتى من دون رصيد للذكاء الاصطناعي."
+      "expected": "يتولّون تنفيذ المهام، وتركّز أنت على النتيجة."
     },
     {
       "id": "ar firstRun.chrome.footer",
@@ -22638,18 +22760,19 @@
     {
       "id": "ar firstRun.welcome.hero",
       "locale": "ar-u-nu-latn",
-      "message": "مرحبًا، أنا ⁨{assistant}⁩.",
+      "message": "مرحبًا، أنا ⁨{assistant}⁩ من {brand}.",
       "args": {
-        "assistant": "Robot"
+        "assistant": "Robot",
+        "brand": "ديوان"
       },
-      "expected": "مرحبًا، أنا ⁨Robot⁩."
+      "expected": "مرحبًا، أنا ⁨Robot⁩ من ديوان."
     },
     {
       "id": "ar firstRun.welcome.lead",
       "locale": "ar-u-nu-latn",
-      "message": "أُدير مجلس وكلاء البرمجة الخاص بك. لنُجهّز كل شيء معًا، فالأمر لا يستغرق سوى دقيقتين.",
+      "message": "ما الذي تعمل عليه؟ سأساعدك على تنسيق العمل بين وكلاء الذكاء الاصطناعي لديك. لنبدأ الإعداد معًا.",
       "args": {},
-      "expected": "أُدير مجلس وكلاء البرمجة الخاص بك. لنُجهّز كل شيء معًا، فالأمر لا يستغرق سوى دقيقتين."
+      "expected": "ما الذي تعمل عليه؟ سأساعدك على تنسيق العمل بين وكلاء الذكاء الاصطناعي لديك. لنبدأ الإعداد معًا."
     },
     {
       "id": "ar firstRun.welcome.start",
@@ -22657,13 +22780,6 @@
       "message": "لنبدأ",
       "args": {},
       "expected": "لنبدأ"
-    },
-    {
-      "id": "ar firstRun.welcome.talkInThisLanguage",
-      "locale": "ar-u-nu-latn",
-      "message": "تحدث معي بالعربية",
-      "args": {},
-      "expected": "تحدث معي بالعربية"
     },
     {
       "id": "ar firstRun.welcome.haveServer",
@@ -22678,13 +22794,6 @@
       "message": "تفضّل النماذج؟ اختر «خطوة بخطوة» في الأعلى. الخطوات هي نفسها، ويمكنك العودة متى شئت.",
       "args": {},
       "expected": "تفضّل النماذج؟ اختر «خطوة بخطوة» في الأعلى. الخطوات هي نفسها، ويمكنك العودة متى شئت."
-    },
-    {
-      "id": "ar firstRun.welcome.footerConversation",
-      "locale": "ar-u-nu-latn",
-      "message": "خاص ⁦·⁩ يعمل على أجهزتك ⁦·⁩ ويعمل حتى من دون رصيد للذكاء الاصطناعي",
-      "args": {},
-      "expected": "خاص ⁦·⁩ يعمل على أجهزتك ⁦·⁩ ويعمل حتى من دون رصيد للذكاء الاصطناعي"
     },
     {
       "id": "ar firstRun.welcome.overline",
@@ -22703,20 +22812,6 @@
       "expected": "مجلس وكلائك."
     },
     {
-      "id": "ar firstRun.welcome.leadSteps",
-      "locale": "ar-u-nu-latn",
-      "message": "خطّط للعمل ووزّعه ووافق عليه عبر جميع وكلاء البرمجة بالذكاء الاصطناعي، من جهاز ⁦Mac⁩ أو ⁦iPad⁩ أو ⁦iPhone⁩.",
-      "args": {},
-      "expected": "خطّط للعمل ووزّعه ووافق عليه عبر جميع وكلاء البرمجة بالذكاء الاصطناعي، من جهاز ⁦Mac⁩ أو ⁦iPad⁩ أو ⁦iPhone⁩."
-    },
-    {
-      "id": "ar firstRun.welcome.chooseLanguage",
-      "locale": "ar-u-nu-latn",
-      "message": "اختر لغتك",
-      "args": {},
-      "expected": "اختر لغتك"
-    },
-    {
       "id": "ar firstRun.welcome.languageName",
       "locale": "ar-u-nu-latn",
       "message": "العربية",
@@ -22724,27 +22819,11 @@
       "expected": "العربية"
     },
     {
-      "id": "ar firstRun.welcome.getStarted",
-      "locale": "ar-u-nu-latn",
-      "message": "بدء الاستخدام",
-      "args": {},
-      "expected": "بدء الاستخدام"
-    },
-    {
       "id": "ar firstRun.welcome.hintSteps",
       "locale": "ar-u-nu-latn",
       "message": "تفضّل المحادثة؟ اختر «محادثة» في الأعلى. الخطوات هي نفسها، ويمكنك العودة متى شئت.",
       "args": {},
       "expected": "تفضّل المحادثة؟ اختر «محادثة» في الأعلى. الخطوات هي نفسها، ويمكنك العودة متى شئت."
-    },
-    {
-      "id": "ar firstRun.welcome.footerSteps",
-      "locale": "ar-u-nu-latn",
-      "message": "{brand} ⁦·⁩ خاص ⁦·⁩ يعمل على أجهزتك",
-      "args": {
-        "brand": "ديوان"
-      },
-      "expected": "ديوان ⁦·⁩ خاص ⁦·⁩ يعمل على أجهزتك"
     },
     {
       "id": "ar firstRun.steps.overline step=2",
@@ -22850,6 +22929,150 @@
         "hours": "09:00–18:00"
       },
       "expected": "⁨Sun–Thu⁩، ⁨09:00–18:00⁩"
+    },
+    {
+      "id": "ar firstRun.sidebar.serviceTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ التشغيل على جهاز ⁦Mac⁩ هذا",
+      "args": {},
+      "expected": "جارٍ التشغيل على جهاز ⁦Mac⁩ هذا"
+    },
+    {
+      "id": "ar firstRun.sidebar.serviceReadyTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "جاهز على جهاز ⁦Mac⁩ هذا",
+      "args": {},
+      "expected": "جاهز على جهاز ⁦Mac⁩ هذا"
+    },
+    {
+      "id": "ar firstRun.sidebar.serviceFailedTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر التشغيل على جهاز ⁦Mac⁩ هذا",
+      "args": {},
+      "expected": "تعذّر التشغيل على جهاز ⁦Mac⁩ هذا"
+    },
+    {
+      "id": "ar firstRun.sidebar.serviceProgress",
+      "locale": "ar-u-nu-latn",
+      "message": "⁦{percent}%⁩",
+      "args": {
+        "percent": "38"
+      },
+      "expected": "⁦38%⁩"
+    },
+    {
+      "id": "ar firstRun.sidebar.serviceStage.checking",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ فحص الإعداد المحلي…",
+      "args": {},
+      "expected": "جارٍ فحص الإعداد المحلي…"
+    },
+    {
+      "id": "ar firstRun.sidebar.serviceStage.installing",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ تنزيل قاعدة البيانات المحلية وإعدادها…",
+      "args": {},
+      "expected": "جارٍ تنزيل قاعدة البيانات المحلية وإعدادها…"
+    },
+    {
+      "id": "ar firstRun.sidebar.serviceStage.configuring",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ تهيئة الخدمة المحلية لهذا التطبيق…",
+      "args": {},
+      "expected": "جارٍ تهيئة الخدمة المحلية لهذا التطبيق…"
+    },
+    {
+      "id": "ar firstRun.sidebar.serviceStage.starting",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ تشغيل قاعدة البيانات والخدمة المحلية في الخلفية…",
+      "args": {},
+      "expected": "جارٍ تشغيل قاعدة البيانات والخدمة المحلية في الخلفية…"
+    },
+    {
+      "id": "ar firstRun.sidebar.serviceStage.connecting",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ الاتصال بالخدمة المحلية…",
+      "args": {},
+      "expected": "جارٍ الاتصال بالخدمة المحلية…"
+    },
+    {
+      "id": "ar firstRun.sidebar.serviceStage.ready",
+      "locale": "ar-u-nu-latn",
+      "message": "تعمل في الخلفية وكل شيء جاهز.",
+      "args": {},
+      "expected": "تعمل في الخلفية وكل شيء جاهز."
+    },
+    {
+      "id": "ar firstRun.sidebar.serviceFinishing",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ إكمال الإعداد في الخلفية…",
+      "args": {},
+      "expected": "جارٍ إكمال الإعداد في الخلفية…"
+    },
+    {
+      "id": "ar firstRun.sidebar.editStep",
+      "locale": "ar-u-nu-latn",
+      "message": "العودة إلى ⁨{step}⁩",
+      "args": {
+        "step": "Account"
+      },
+      "expected": "العودة إلى ⁨Account⁩"
+    },
+    {
+      "id": "ar firstRun.skip.action",
+      "locale": "ar-u-nu-latn",
+      "message": "تخطّي الإعداد",
+      "args": {},
+      "expected": "تخطّي الإعداد"
+    },
+    {
+      "id": "ar firstRun.skip.title",
+      "locale": "ar-u-nu-latn",
+      "message": "اسمك فقط لنبدأ",
+      "args": {},
+      "expected": "اسمك فقط لنبدأ"
+    },
+    {
+      "id": "ar firstRun.skip.lead",
+      "locale": "ar-u-nu-latn",
+      "message": "سنعتمد إعدادات محلية جاهزة على جهاز ⁦Mac⁩ هذا، ويمكنك تخصيص كل شيء لاحقًا من الإعدادات.",
+      "args": {},
+      "expected": "سنعتمد إعدادات محلية جاهزة على جهاز ⁦Mac⁩ هذا، ويمكنك تخصيص كل شيء لاحقًا من الإعدادات."
+    },
+    {
+      "id": "ar firstRun.skip.nameLabel",
+      "locale": "ar-u-nu-latn",
+      "message": "كيف تحب أن يناديك ديوان؟",
+      "args": {},
+      "expected": "كيف تحب أن يناديك ديوان؟"
+    },
+    {
+      "id": "ar firstRun.skip.namePlaceholder",
+      "locale": "ar-u-nu-latn",
+      "message": "اسمك",
+      "args": {},
+      "expected": "اسمك"
+    },
+    {
+      "id": "ar firstRun.skip.start",
+      "locale": "ar-u-nu-latn",
+      "message": "ابدأ استخدام ديوان",
+      "args": {},
+      "expected": "ابدأ استخدام ديوان"
+    },
+    {
+      "id": "ar firstRun.skip.starting",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ تجهيز ديوان…",
+      "args": {},
+      "expected": "جارٍ تجهيز ديوان…"
+    },
+    {
+      "id": "ar firstRun.skip.customiseSetup",
+      "locale": "ar-u-nu-latn",
+      "message": "تخصيص الإعداد",
+      "args": {},
+      "expected": "تخصيص الإعداد"
     },
     {
       "id": "ar firstRun.where.title",
@@ -23593,6 +23816,27 @@
       "message": "حُدِّدت تلقائيًا",
       "args": {},
       "expected": "حُدِّدت تلقائيًا"
+    },
+    {
+      "id": "ar firstRun.about.timezonePlaceholder",
+      "locale": "ar-u-nu-latn",
+      "message": "ابحث باسم المدينة أو المنطقة أو فارق التوقيت…",
+      "args": {},
+      "expected": "ابحث باسم المدينة أو المنطقة أو فارق التوقيت…"
+    },
+    {
+      "id": "ar firstRun.about.timezoneEmpty",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد مناطق زمنية مطابقة",
+      "args": {},
+      "expected": "لا توجد مناطق زمنية مطابقة"
+    },
+    {
+      "id": "ar firstRun.about.timezoneList",
+      "locale": "ar-u-nu-latn",
+      "message": "المناطق الزمنية حول العالم",
+      "args": {},
+      "expected": "المناطق الزمنية حول العالم"
     },
     {
       "id": "ar firstRun.about.daysHours",
