@@ -1,4 +1,6 @@
 .dw-cmd-palette {
+  --palette-start: clamp(32px, 13.333dvh, 120px);
+  --palette-height: min(708px, calc(100dvh - var(--palette-start) - 32px));
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -7,16 +9,15 @@
   background: transparent;
   inline-size: min(600px, calc(100vw - 32px));
   max-inline-size: min(600px, calc(100vw - 32px));
-  max-block-size: min(560px, calc(100dvh - 140px));
-  margin-block: 88px auto;
+  max-block-size: var(--palette-height);
+  margin-block: var(--palette-start) auto;
   margin-inline: auto;
   overflow: hidden;
   color: var(--ds-text-primary);
 }
 
 .dw-cmd-palette::backdrop {
-  background: var(--ds-overlay-scrim);
-  backdrop-filter: blur(4px);
+  background: var(--ds-overlay-scrim-subtle);
 }
 
 .dw-cmd-palette__surface {
@@ -24,7 +25,7 @@
   flex-direction: column;
   inline-size: 100%;
   min-block-size: 0;
-  max-block-size: min(560px, calc(100dvh - 140px));
+  max-block-size: var(--palette-height);
   border-radius: 18px;
   background: var(--ds-ui-glass-thick-82);
   backdrop-filter: var(--ds-ui-glass-pane-blur);
@@ -63,7 +64,7 @@
   min-block-size: 0;
   /* A definite cap so the list scrolls. A percentage max-height never resolves here:
      the dialog's height is fit-content, so the body was clipped with no scrollbar. */
-  max-block-size: min(420px, calc(100dvh - 240px));
+  max-block-size: calc(var(--palette-height) - 100px);
   overflow-y: auto;
   overflow-inline: hidden;
   overscroll-behavior: contain;
@@ -108,7 +109,12 @@
 }
 
 .dw-cmd-palette__row[data-active="true"] {
-  background: var(--ds-bg-subtle);
+  background: var(--ds-bg-accent);
+  color: var(--ds-text-on-accent);
+}
+
+.dw-cmd-palette__row[data-active="true"] :is(.dw-cmd-palette__row-sub, .dw-cmd-palette__enter) {
+  color: inherit;
 }
 
 .dw-cmd-palette__tile {
@@ -193,18 +199,4 @@
   margin: 0;
   font-size: 13px;
   color: var(--ds-text-secondary);
-}
-
-.dw-cmd-palette__ask {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ds-space-8);
-  padding: var(--ds-space-8) var(--ds-space-12);
-  border: 1px solid var(--ds-border-accent);
-  border-radius: var(--ds-radius-full);
-  background: var(--ds-bg-accent-subtle);
-  color: var(--ds-text-accent);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
 }

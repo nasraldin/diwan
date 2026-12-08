@@ -42,6 +42,14 @@ You can pause a run and resume it from its last checkpoint, or stop it. When an 
 
 [عرض هذه الشاشة بالعربية](images/usage-arabic.jpg)
 
+## Drafting a project
+
+Open **New project** from the sidebar. Choose whether to start a new project, import a repository or use a folder on this machine. Enter the details, then check them in **Review & create**. **Create project** is unavailable until project setup is connected. Choose **Keep draft** when closing the wizard to reopen it at the same step while you stay in the workspace.
+
+## Opening the Inbox
+
+Choose the bell in the toolbar. **Needs you** shows runs that need your attention. **Updates** groups recent updates by task. Expand a group to see earlier items, or choose **Open** to see the run. If the connection drops, the Inbox keeps the items it has already received.
+
 ## Signing in
 
 When your session ends, sign in with your password (or Touch ID on a Mac where you set it up). After too many wrong passwords the account locks for a while; your recovery codes still let you in.

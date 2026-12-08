@@ -31,6 +31,9 @@
 .dw-modal-shell[data-size="900"] .dw-modal-shell__surface {
   inline-size: min(900px, calc(100vw - 32px));
 }
+.dw-modal-shell[data-size="960"] .dw-modal-shell__surface {
+  inline-size: min(960px, calc(100vw - 32px));
+}
 .dw-modal-shell[data-size="1040"] .dw-modal-shell__surface {
   inline-size: min(1040px, calc(100vw - 32px));
 }

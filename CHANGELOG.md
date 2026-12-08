@@ -17,6 +17,10 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
+- The Inbox separates items that need you from updates, folds updates about one task into a thread, and shows the connection status when it goes offline ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Find a run by task key in the command palette. Runs needing attention appear first when you open it, and you can carry any query into the Assistant's composer ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Draft a new project, repository import or local project in the New project wizard. Review its settings and keep the draft while you work in the same workspace ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
 - Rebuild the central `@diwan/tokens` and `@diwan/ui` design system packages from the Figma *Diwan — Design System* library (`Readex Pro` + `IBM Plex Mono` by default; Settings lets you choose the English, Arabic and code fonts from the bundled open-licence font options, and the terminal font from 11 Nerd Fonts installed on the Mac, CaskaydiaCove by default, 7 variable collections, 8 colour modes, 6 accent palettes, plummy glass shadows, charts, command palette, shell overlays, work/form/pattern cards) and implement desktop shell, Home digest, Board, Agents & Runs, Usage, New Project wizard, Library, System & Settings screens backed by the node API ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - First run, sign-in, assistant avatars and desktop package icons use the five-petal Diwan Bloom ([#148](https://github.com/nasraldin/diwan/pull/148)).
 - First run follows the approved Figma screens: the agent-freedom step lists what agents do alone under each preset (with *Reset to Balanced*) and gets its own *Fine-tune actions* page in Step by step; the sidebar shows what you answered so far; the logo carries the Diwan wordmark; a globe menu switches the language; the window uses the corner glow backdrop; and the assistant introduces itself by name. Running tests and CI is a policy action of its own (`ci.run`, low risk) ([#149](https://github.com/nasraldin/diwan/pull/149)).

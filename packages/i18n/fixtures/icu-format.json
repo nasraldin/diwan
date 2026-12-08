@@ -11910,18 +11910,46 @@
       "expected": "Resume when you want agents to continue."
     },
     {
-      "id": "en inbox.empty.body",
+      "id": "en inbox.empty.info.body",
       "locale": "en-GB",
-      "message": "Blocked runs, finished milestones and security alerts appear here as events arrive.",
+      "message": "Informational notices appear here.",
       "args": {},
-      "expected": "Blocked runs, finished milestones and security alerts appear here as events arrive."
+      "expected": "Informational notices appear here."
     },
     {
-      "id": "en inbox.empty.title",
+      "id": "en inbox.empty.info.title",
       "locale": "en-GB",
-      "message": "You’re caught up",
+      "message": "No notices",
       "args": {},
-      "expected": "You’re caught up"
+      "expected": "No notices"
+    },
+    {
+      "id": "en inbox.empty.needsYou.body",
+      "locale": "en-GB",
+      "message": "Runs that need your attention appear here.",
+      "args": {},
+      "expected": "Runs that need your attention appear here."
+    },
+    {
+      "id": "en inbox.empty.needsYou.title",
+      "locale": "en-GB",
+      "message": "Nothing needs you",
+      "args": {},
+      "expected": "Nothing needs you"
+    },
+    {
+      "id": "en inbox.empty.updates.body",
+      "locale": "en-GB",
+      "message": "Recent run updates appear here.",
+      "args": {},
+      "expected": "Recent run updates appear here."
+    },
+    {
+      "id": "en inbox.empty.updates.title",
+      "locale": "en-GB",
+      "message": "No updates",
+      "args": {},
+      "expected": "No updates"
     },
     {
       "id": "en inbox.filter.all",
@@ -11929,6 +11957,13 @@
       "message": "All",
       "args": {},
       "expected": "All"
+    },
+    {
+      "id": "en inbox.filter.info",
+      "locale": "en-GB",
+      "message": "Info",
+      "args": {},
+      "expected": "Info"
     },
     {
       "id": "en inbox.filter.needsYou",
@@ -11950,6 +11985,136 @@
       "message": "Mark all read",
       "args": {},
       "expected": "Mark all read"
+    },
+    {
+      "id": "en inbox.thread.more count=0",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# more on {task}} other {# more on {task}}}",
+      "args": {
+        "count": 0,
+        "task": "AJR-139"
+      },
+      "expected": "0 more on AJR-139"
+    },
+    {
+      "id": "en inbox.thread.more count=1",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# more on {task}} other {# more on {task}}}",
+      "args": {
+        "count": 1,
+        "task": "AJR-139"
+      },
+      "expected": "1 more on AJR-139"
+    },
+    {
+      "id": "en inbox.thread.more count=2",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# more on {task}} other {# more on {task}}}",
+      "args": {
+        "count": 2,
+        "task": "AJR-139"
+      },
+      "expected": "2 more on AJR-139"
+    },
+    {
+      "id": "en inbox.thread.more count=3",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# more on {task}} other {# more on {task}}}",
+      "args": {
+        "count": 3,
+        "task": "AJR-139"
+      },
+      "expected": "3 more on AJR-139"
+    },
+    {
+      "id": "en inbox.thread.more count=10",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# more on {task}} other {# more on {task}}}",
+      "args": {
+        "count": 10,
+        "task": "AJR-139"
+      },
+      "expected": "10 more on AJR-139"
+    },
+    {
+      "id": "en inbox.thread.more count=11",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# more on {task}} other {# more on {task}}}",
+      "args": {
+        "count": 11,
+        "task": "AJR-139"
+      },
+      "expected": "11 more on AJR-139"
+    },
+    {
+      "id": "en inbox.thread.more count=99",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# more on {task}} other {# more on {task}}}",
+      "args": {
+        "count": 99,
+        "task": "AJR-139"
+      },
+      "expected": "99 more on AJR-139"
+    },
+    {
+      "id": "en inbox.thread.more count=100",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# more on {task}} other {# more on {task}}}",
+      "args": {
+        "count": 100,
+        "task": "AJR-139"
+      },
+      "expected": "100 more on AJR-139"
+    },
+    {
+      "id": "en inbox.thread.more count=101",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# more on {task}} other {# more on {task}}}",
+      "args": {
+        "count": 101,
+        "task": "AJR-139"
+      },
+      "expected": "101 more on AJR-139"
+    },
+    {
+      "id": "en inbox.thread.more count=102",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# more on {task}} other {# more on {task}}}",
+      "args": {
+        "count": 102,
+        "task": "AJR-139"
+      },
+      "expected": "102 more on AJR-139"
+    },
+    {
+      "id": "en inbox.thread.more count=103",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# more on {task}} other {# more on {task}}}",
+      "args": {
+        "count": 103,
+        "task": "AJR-139"
+      },
+      "expected": "103 more on AJR-139"
+    },
+    {
+      "id": "en inbox.thread.more count=111",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# more on {task}} other {# more on {task}}}",
+      "args": {
+        "count": 111,
+        "task": "AJR-139"
+      },
+      "expected": "111 more on AJR-139"
+    },
+    {
+      "id": "en inbox.thread.more count=1234",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# more on {task}} other {# more on {task}}}",
+      "args": {
+        "count": 1234,
+        "task": "AJR-139"
+      },
+      "expected": "1,234 more on AJR-139"
     },
     {
       "id": "en inbox.title",
@@ -13064,11 +13229,27 @@
       "expected": "Get a new code"
     },
     {
+      "id": "en palette.askQuery",
+      "locale": "en-GB",
+      "message": "Ask the assistant: “{query}”",
+      "args": {
+        "query": "refund"
+      },
+      "expected": "Ask the assistant: “refund”"
+    },
+    {
       "id": "en palette.group.actions",
       "locale": "en-GB",
       "message": "Actions",
       "args": {},
       "expected": "Actions"
+    },
+    {
+      "id": "en palette.group.ask",
+      "locale": "en-GB",
+      "message": "Ask the assistant",
+      "args": {},
+      "expected": "Ask the assistant"
     },
     {
       "id": "en palette.group.navigate",
@@ -13083,6 +13264,13 @@
       "message": "Runs",
       "args": {},
       "expected": "Runs"
+    },
+    {
+      "id": "en palette.group.suggestions",
+      "locale": "en-GB",
+      "message": "Suggestions",
+      "args": {},
+      "expected": "Suggestions"
     },
     {
       "id": "en palette.group.workspaces",
@@ -13104,6 +13292,15 @@
       "message": "open",
       "args": {},
       "expected": "open"
+    },
+    {
+      "id": "en palette.noQueryMatches",
+      "locale": "en-GB",
+      "message": "No matches for “{query}”",
+      "args": {
+        "query": "refund"
+      },
+      "expected": "No matches for “refund”"
     },
     {
       "id": "en palette.noResults",
@@ -14396,158 +14593,801 @@
       "expected": "Minimise window"
     },
     {
+      "id": "en wizard.agents.autonomy",
+      "locale": "en-GB",
+      "message": "Autonomy",
+      "args": {},
+      "expected": "Autonomy"
+    },
+    {
+      "id": "en wizard.agents.budget",
+      "locale": "en-GB",
+      "message": "Budget and limits",
+      "args": {},
+      "expected": "Budget and limits"
+    },
+    {
+      "id": "en wizard.agents.builder",
+      "locale": "en-GB",
+      "message": "Builder",
+      "args": {},
+      "expected": "Builder"
+    },
+    {
+      "id": "en wizard.agents.daily",
+      "locale": "en-GB",
+      "message": "Daily budget (USD)",
+      "args": {},
+      "expected": "Daily budget (USD)"
+    },
+    {
+      "id": "en wizard.agents.heading",
+      "locale": "en-GB",
+      "message": "Agents & limits",
+      "args": {},
+      "expected": "Agents & limits"
+    },
+    {
+      "id": "en wizard.agents.inherit",
+      "locale": "en-GB",
+      "message": "Inherit from workspace",
+      "args": {},
+      "expected": "Inherit from workspace"
+    },
+    {
+      "id": "en wizard.agents.machines",
+      "locale": "en-GB",
+      "message": "Machines allowed",
+      "args": {},
+      "expected": "Machines allowed"
+    },
+    {
+      "id": "en wizard.agents.monthly",
+      "locale": "en-GB",
+      "message": "Monthly budget (USD)",
+      "args": {},
+      "expected": "Monthly budget (USD)"
+    },
+    {
+      "id": "en wizard.agents.noMachines",
+      "locale": "en-GB",
+      "message": "No machines are connected.",
+      "args": {},
+      "expected": "No machines are connected."
+    },
+    {
+      "id": "en wizard.agents.parallel",
+      "locale": "en-GB",
+      "message": "Parallel runs",
+      "args": {},
+      "expected": "Parallel runs"
+    },
+    {
+      "id": "en wizard.agents.planner",
+      "locale": "en-GB",
+      "message": "Planner",
+      "args": {},
+      "expected": "Planner"
+    },
+    {
+      "id": "en wizard.agents.profiles",
+      "locale": "en-GB",
+      "message": "Agent profiles by role",
+      "args": {},
+      "expected": "Agent profiles by role"
+    },
+    {
+      "id": "en wizard.agents.qa",
+      "locale": "en-GB",
+      "message": "QA",
+      "args": {},
+      "expected": "QA"
+    },
+    {
+      "id": "en wizard.agents.reviewer",
+      "locale": "en-GB",
+      "message": "Reviewer",
+      "args": {},
+      "expected": "Reviewer"
+    },
+    {
       "id": "en wizard.agents.subtitle",
       "locale": "en-GB",
-      "message": "Pick the machine and agent adapter to use.",
+      "message": "Use the workspace settings or choose what this project needs.",
       "args": {},
-      "expected": "Pick the machine and agent adapter to use."
+      "expected": "Use the workspace settings or choose what this project needs."
+    },
+    {
+      "id": "en wizard.basics.description",
+      "locale": "en-GB",
+      "message": "Description",
+      "args": {},
+      "expected": "Description"
+    },
+    {
+      "id": "en wizard.basics.globe",
+      "locale": "en-GB",
+      "message": "Globe",
+      "args": {},
+      "expected": "Globe"
+    },
+    {
+      "id": "en wizard.basics.heading",
+      "locale": "en-GB",
+      "message": "Basics",
+      "args": {},
+      "expected": "Basics"
+    },
+    {
+      "id": "en wizard.basics.key",
+      "locale": "en-GB",
+      "message": "Key",
+      "args": {},
+      "expected": "Key"
+    },
+    {
+      "id": "en wizard.basics.keyHint",
+      "locale": "en-GB",
+      "message": "Tasks will be numbered {key}-1, {key}-2…",
+      "args": {
+        "key": "AJR"
+      },
+      "expected": "Tasks will be numbered AJR-1, AJR-2…"
     },
     {
       "id": "en wizard.basics.nameLabel",
       "locale": "en-GB",
-      "message": "Workspace name",
+      "message": "Project name",
       "args": {},
-      "expected": "Workspace name"
-    },
-    {
-      "id": "en wizard.basics.namePlaceholder",
-      "locale": "en-GB",
-      "message": "My project",
-      "args": {},
-      "expected": "My project"
+      "expected": "Project name"
     },
     {
       "id": "en wizard.basics.subtitle",
       "locale": "en-GB",
-      "message": "Name the workspace and choose a colour and icon.",
+      "message": "Name the project. Its key starts every task number.",
       "args": {},
-      "expected": "Name the workspace and choose a colour and icon."
+      "expected": "Name the project. Its key starts every task number."
+    },
+    {
+      "id": "en wizard.code.branch",
+      "locale": "en-GB",
+      "message": "Default branch",
+      "args": {},
+      "expected": "Default branch"
+    },
+    {
+      "id": "en wizard.code.folder",
+      "locale": "en-GB",
+      "message": "Folder",
+      "args": {},
+      "expected": "Folder"
+    },
+    {
+      "id": "en wizard.code.heading",
+      "locale": "en-GB",
+      "message": "Where the code lives",
+      "args": {},
+      "expected": "Where the code lives"
+    },
+    {
+      "id": "en wizard.code.host",
+      "locale": "en-GB",
+      "message": "Code host",
+      "args": {},
+      "expected": "Code host"
+    },
+    {
+      "id": "en wizard.code.importLead",
+      "locale": "en-GB",
+      "message": "Choose where to import the repository from.",
+      "args": {},
+      "expected": "Choose where to import the repository from."
+    },
+    {
+      "id": "en wizard.code.inWorkspace",
+      "locale": "en-GB",
+      "message": "The project will belong to {workspace}.",
+      "args": {
+        "workspace": "Work"
+      },
+      "expected": "The project will belong to Work."
+    },
+    {
+      "id": "en wizard.code.keep",
+      "locale": "en-GB",
+      "message": "Keep in place",
+      "args": {},
+      "expected": "Keep in place"
+    },
+    {
+      "id": "en wizard.code.localLead",
+      "locale": "en-GB",
+      "message": "Choose the folder that contains your project.",
+      "args": {},
+      "expected": "Choose the folder that contains your project."
+    },
+    {
+      "id": "en wizard.code.move",
+      "locale": "en-GB",
+      "message": "Move to the workspace folder",
+      "args": {},
+      "expected": "Move to the workspace folder"
+    },
+    {
+      "id": "en wizard.code.newLead",
+      "locale": "en-GB",
+      "message": "Choose a host or keep the repository local.",
+      "args": {},
+      "expected": "Choose a host or keep the repository local."
+    },
+    {
+      "id": "en wizard.code.owner",
+      "locale": "en-GB",
+      "message": "Owner or group",
+      "args": {},
+      "expected": "Owner or group"
+    },
+    {
+      "id": "en wizard.code.pickerError",
+      "locale": "en-GB",
+      "message": "Couldn’t open the folder picker.",
+      "args": {},
+      "expected": "Couldn’t open the folder picker."
+    },
+    {
+      "id": "en wizard.code.placement",
+      "locale": "en-GB",
+      "message": "Folder location",
+      "args": {},
+      "expected": "Folder location"
+    },
+    {
+      "id": "en wizard.code.publish",
+      "locale": "en-GB",
+      "message": "Publish to a code host",
+      "args": {},
+      "expected": "Publish to a code host"
+    },
+    {
+      "id": "en wizard.code.remote",
+      "locale": "en-GB",
+      "message": "Repository URL",
+      "args": {},
+      "expected": "Repository URL"
+    },
+    {
+      "id": "en wizard.code.repository",
+      "locale": "en-GB",
+      "message": "Repository name",
+      "args": {},
+      "expected": "Repository name"
+    },
+    {
+      "id": "en wizard.code.searchUnavailable",
+      "locale": "en-GB",
+      "message": "Repository search is unavailable. Enter the repository URL.",
+      "args": {},
+      "expected": "Repository search is unavailable. Enter the repository URL."
+    },
+    {
+      "id": "en wizard.code.visibility",
+      "locale": "en-GB",
+      "message": "Visibility",
+      "args": {},
+      "expected": "Visibility"
+    },
+    {
+      "id": "en wizard.context.build",
+      "locale": "en-GB",
+      "message": "Build",
+      "args": {},
+      "expected": "Build"
+    },
+    {
+      "id": "en wizard.context.commands",
+      "locale": "en-GB",
+      "message": "Commands",
+      "args": {},
+      "expected": "Commands"
+    },
+    {
+      "id": "en wizard.context.heading",
+      "locale": "en-GB",
+      "message": "Tell the agents about this project",
+      "args": {},
+      "expected": "Tell the agents about this project"
+    },
+    {
+      "id": "en wizard.context.install",
+      "locale": "en-GB",
+      "message": "Install",
+      "args": {},
+      "expected": "Install"
+    },
+    {
+      "id": "en wizard.context.lint",
+      "locale": "en-GB",
+      "message": "Lint",
+      "args": {},
+      "expected": "Lint"
+    },
+    {
+      "id": "en wizard.context.paths",
+      "locale": "en-GB",
+      "message": "Sensitive paths",
+      "args": {},
+      "expected": "Sensitive paths"
+    },
+    {
+      "id": "en wizard.context.rules",
+      "locale": "en-GB",
+      "message": "Project rules",
+      "args": {},
+      "expected": "Project rules"
+    },
+    {
+      "id": "en wizard.context.run",
+      "locale": "en-GB",
+      "message": "Run",
+      "args": {},
+      "expected": "Run"
+    },
+    {
+      "id": "en wizard.context.stack",
+      "locale": "en-GB",
+      "message": "Stack",
+      "args": {},
+      "expected": "Stack"
+    },
+    {
+      "id": "en wizard.context.subtitle",
+      "locale": "en-GB",
+      "message": "Agents read this context before they start a task.",
+      "args": {},
+      "expected": "Agents read this context before they start a task."
+    },
+    {
+      "id": "en wizard.context.summary",
+      "locale": "en-GB",
+      "message": "Summary",
+      "args": {},
+      "expected": "Summary"
+    },
+    {
+      "id": "en wizard.context.test",
+      "locale": "en-GB",
+      "message": "Test",
+      "args": {},
+      "expected": "Test"
     },
     {
       "id": "en wizard.createAction",
       "locale": "en-GB",
-      "message": "Create & start run",
+      "message": "Create project",
       "args": {},
-      "expected": "Create & start run"
+      "expected": "Create project"
     },
     {
-      "id": "en wizard.createdAndStarted",
+      "id": "en wizard.discard",
       "locale": "en-GB",
-      "message": "Workspace created and first run started.",
+      "message": "Discard",
       "args": {},
-      "expected": "Workspace created and first run started."
+      "expected": "Discard"
     },
     {
-      "id": "en wizard.folder.subtitle",
+      "id": "en wizard.host.github",
       "locale": "en-GB",
-      "message": "Choose the project directory on your machine.",
+      "message": "GitHub",
       "args": {},
-      "expected": "Choose the project directory on your machine."
+      "expected": "GitHub"
     },
     {
-      "id": "en wizard.launchFirstRun",
+      "id": "en wizard.host.gitlab",
       "locale": "en-GB",
-      "message": "Launch initial run immediately",
+      "message": "GitLab",
       "args": {},
-      "expected": "Launch initial run immediately"
+      "expected": "GitLab"
+    },
+    {
+      "id": "en wizard.host.local",
+      "locale": "en-GB",
+      "message": "Local only",
+      "args": {},
+      "expected": "Local only"
+    },
+    {
+      "id": "en wizard.keep",
+      "locale": "en-GB",
+      "message": "Keep draft",
+      "args": {},
+      "expected": "Keep draft"
+    },
+    {
+      "id": "en wizard.keepDraft",
+      "locale": "en-GB",
+      "message": "Keep this draft?",
+      "args": {},
+      "expected": "Keep this draft?"
+    },
+    {
+      "id": "en wizard.keepDraftLead",
+      "locale": "en-GB",
+      "message": "You can pick up where you left off while you stay in this workspace.",
+      "args": {},
+      "expected": "You can pick up where you left off while you stay in this workspace."
     },
     {
       "id": "en wizard.mode.heading",
       "locale": "en-GB",
-      "message": "How should this project start?",
+      "message": "How do you want to start?",
       "args": {},
-      "expected": "How should this project start?"
+      "expected": "How do you want to start?"
     },
     {
       "id": "en wizard.mode.importDesc",
       "locale": "en-GB",
-      "message": "Connect a remote repository URL",
+      "message": "From GitHub or GitLab.",
       "args": {},
-      "expected": "Connect a remote repository URL"
+      "expected": "From GitHub or GitLab."
     },
     {
       "id": "en wizard.mode.importTitle",
       "locale": "en-GB",
-      "message": "Import repository",
+      "message": "Import a repository",
       "args": {},
-      "expected": "Import repository"
+      "expected": "Import a repository"
     },
     {
       "id": "en wizard.mode.localDesc",
       "locale": "en-GB",
-      "message": "Attach a folder already on one of your machines",
+      "message": "Start with the files already on your machine.",
       "args": {},
-      "expected": "Attach a folder already on one of your machines"
+      "expected": "Start with the files already on your machine."
     },
     {
       "id": "en wizard.mode.localTitle",
       "locale": "en-GB",
-      "message": "Use a local folder",
+      "message": "Use a folder on this machine",
       "args": {},
-      "expected": "Use a local folder"
+      "expected": "Use a folder on this machine"
     },
     {
       "id": "en wizard.mode.newDesc",
       "locale": "en-GB",
-      "message": "Create an empty workspace ready for new runs",
+      "message": "The app creates the repository for you.",
       "args": {},
-      "expected": "Create an empty workspace ready for new runs"
+      "expected": "The app creates the repository for you."
     },
     {
       "id": "en wizard.mode.newTitle",
       "locale": "en-GB",
-      "message": "Blank workspace",
+      "message": "New project",
       "args": {},
-      "expected": "Blank workspace"
+      "expected": "New project"
     },
     {
       "id": "en wizard.mode.subtitle",
       "locale": "en-GB",
-      "message": "Start locally now or connect an existing project folder.",
+      "message": "The app sets up the repository, branches and folders for you.",
       "args": {},
-      "expected": "Start locally now or connect an existing project folder."
+      "expected": "The app sets up the repository, branches and folders for you."
     },
     {
       "id": "en wizard.nav",
       "locale": "en-GB",
-      "message": "New workspace",
+      "message": "New project",
       "args": {},
-      "expected": "New workspace"
+      "expected": "New project"
     },
     {
-      "id": "en wizard.noOnlineRunner",
+      "id": "en wizard.review.boardPlan",
       "locale": "en-GB",
-      "message": "No runner is currently online. You can still create the workspace and run tasks once a runner connects.",
+      "message": "Set up the board, context and limits",
       "args": {},
-      "expected": "No runner is currently online. You can still create the workspace and run tasks once a runner connects."
+      "expected": "Set up the board, context and limits"
     },
     {
-      "id": "en wizard.prompt.subtitle",
+      "id": "en wizard.review.commandCount count=0",
       "locale": "en-GB",
-      "message": "Optional: describe the first task to run right after creation.",
-      "args": {},
-      "expected": "Optional: describe the first task to run right after creation."
+      "message": "{count, plural, one {# command} other {# commands}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "0 commands"
     },
     {
-      "id": "en wizard.remoteUnavailable",
+      "id": "en wizard.review.commandCount count=1",
       "locale": "en-GB",
-      "message": "Remote repository cloning is not yet exposed by this node. Choose a local folder on a connected machine.",
+      "message": "{count, plural, one {# command} other {# commands}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "1 command"
+    },
+    {
+      "id": "en wizard.review.commandCount count=2",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# command} other {# commands}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "2 commands"
+    },
+    {
+      "id": "en wizard.review.commandCount count=3",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# command} other {# commands}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 commands"
+    },
+    {
+      "id": "en wizard.review.commandCount count=10",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# command} other {# commands}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 commands"
+    },
+    {
+      "id": "en wizard.review.commandCount count=11",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# command} other {# commands}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 commands"
+    },
+    {
+      "id": "en wizard.review.commandCount count=99",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# command} other {# commands}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 commands"
+    },
+    {
+      "id": "en wizard.review.commandCount count=100",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# command} other {# commands}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 commands"
+    },
+    {
+      "id": "en wizard.review.commandCount count=101",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# command} other {# commands}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 commands"
+    },
+    {
+      "id": "en wizard.review.commandCount count=102",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# command} other {# commands}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 commands"
+    },
+    {
+      "id": "en wizard.review.commandCount count=103",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# command} other {# commands}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 commands"
+    },
+    {
+      "id": "en wizard.review.commandCount count=111",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# command} other {# commands}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 commands"
+    },
+    {
+      "id": "en wizard.review.commandCount count=1234",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# command} other {# commands}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 commands"
+    },
+    {
+      "id": "en wizard.review.edit",
+      "locale": "en-GB",
+      "message": "Edit",
       "args": {},
-      "expected": "Remote repository cloning is not yet exposed by this node. Choose a local folder on a connected machine."
+      "expected": "Edit"
+    },
+    {
+      "id": "en wizard.review.editStep",
+      "locale": "en-GB",
+      "message": "Edit {step}",
+      "args": {
+        "step": "Code"
+      },
+      "expected": "Edit Code"
+    },
+    {
+      "id": "en wizard.review.heading",
+      "locale": "en-GB",
+      "message": "Review & create",
+      "args": {},
+      "expected": "Review & create"
+    },
+    {
+      "id": "en wizard.review.importPlan",
+      "locale": "en-GB",
+      "message": "Import the repository and prepare the project folder",
+      "args": {},
+      "expected": "Import the repository and prepare the project folder"
+    },
+    {
+      "id": "en wizard.review.localPlan",
+      "locale": "en-GB",
+      "message": "Link the local project folder",
+      "args": {},
+      "expected": "Link the local project folder"
+    },
+    {
+      "id": "en wizard.review.newPlan",
+      "locale": "en-GB",
+      "message": "Create the repository",
+      "args": {},
+      "expected": "Create the repository"
+    },
+    {
+      "id": "en wizard.review.plan",
+      "locale": "en-GB",
+      "message": "The app will",
+      "args": {},
+      "expected": "The app will"
     },
     {
       "id": "en wizard.review.subtitle",
       "locale": "en-GB",
-      "message": "Review workspace settings before creating.",
+      "message": "Review the settings for your project before creating it.",
       "args": {},
-      "expected": "Review workspace settings before creating."
+      "expected": "Review the settings for your project before creating it."
+    },
+    {
+      "id": "en wizard.review.templatePlan",
+      "locale": "en-GB",
+      "message": "Start with the {template} template",
+      "args": {
+        "template": "Node + TypeScript"
+      },
+      "expected": "Start with the Node + TypeScript template"
+    },
+    {
+      "id": "en wizard.review.unavailable",
+      "locale": "en-GB",
+      "message": "Project creation is unavailable. You can review and keep this draft.",
+      "args": {},
+      "expected": "Project creation is unavailable. You can review and keep this draft."
+    },
+    {
+      "id": "en wizard.starter.commit",
+      "locale": "en-GB",
+      "message": "Include in the first commit",
+      "args": {},
+      "expected": "Include in the first commit"
+    },
+    {
+      "id": "en wizard.starter.describe",
+      "locale": "en-GB",
+      "message": "Describe it",
+      "args": {},
+      "expected": "Describe it"
+    },
+    {
+      "id": "en wizard.starter.empty",
+      "locale": "en-GB",
+      "message": "Empty",
+      "args": {},
+      "expected": "Empty"
+    },
+    {
+      "id": "en wizard.starter.heading",
+      "locale": "en-GB",
+      "message": "Starting point",
+      "args": {},
+      "expected": "Starting point"
+    },
+    {
+      "id": "en wizard.starter.idea",
+      "locale": "en-GB",
+      "message": "What are you building?",
+      "args": {},
+      "expected": "What are you building?"
+    },
+    {
+      "id": "en wizard.starter.ignore",
+      "locale": "en-GB",
+      "message": ".gitignore",
+      "args": {},
+      "expected": ".gitignore"
+    },
+    {
+      "id": "en wizard.starter.instructions",
+      "locale": "en-GB",
+      "message": "AGENTS.md and CLAUDE.md",
+      "args": {},
+      "expected": "AGENTS.md and CLAUDE.md"
+    },
+    {
+      "id": "en wizard.starter.labels",
+      "locale": "en-GB",
+      "message": "Labels",
+      "args": {},
+      "expected": "Labels"
+    },
+    {
+      "id": "en wizard.starter.licence",
+      "locale": "en-GB",
+      "message": "Licence",
+      "args": {},
+      "expected": "Licence"
+    },
+    {
+      "id": "en wizard.starter.noLicence",
+      "locale": "en-GB",
+      "message": "No licence",
+      "args": {},
+      "expected": "No licence"
+    },
+    {
+      "id": "en wizard.starter.pipeline",
+      "locale": "en-GB",
+      "message": "CI pipeline",
+      "args": {},
+      "expected": "CI pipeline"
+    },
+    {
+      "id": "en wizard.starter.protect",
+      "locale": "en-GB",
+      "message": "Protect the default branch",
+      "args": {},
+      "expected": "Protect the default branch"
+    },
+    {
+      "id": "en wizard.starter.readme",
+      "locale": "en-GB",
+      "message": "README",
+      "args": {},
+      "expected": "README"
+    },
+    {
+      "id": "en wizard.starter.subtitle",
+      "locale": "en-GB",
+      "message": "Choose what the first commit contains.",
+      "args": {},
+      "expected": "Choose what the first commit contains."
+    },
+    {
+      "id": "en wizard.starter.template",
+      "locale": "en-GB",
+      "message": "Template",
+      "args": {},
+      "expected": "Template"
     },
     {
       "id": "en wizard.step.agents",
       "locale": "en-GB",
-      "message": "Machine & agent",
+      "message": "Agents & limits",
       "args": {},
-      "expected": "Machine & agent"
+      "expected": "Agents & limits"
     },
     {
       "id": "en wizard.step.basics",
@@ -14557,25 +15397,25 @@
       "expected": "Basics"
     },
     {
-      "id": "en wizard.step.folder",
+      "id": "en wizard.step.code",
       "locale": "en-GB",
-      "message": "Folder",
+      "message": "Code",
       "args": {},
-      "expected": "Folder"
+      "expected": "Code"
+    },
+    {
+      "id": "en wizard.step.context",
+      "locale": "en-GB",
+      "message": "Context",
+      "args": {},
+      "expected": "Context"
     },
     {
       "id": "en wizard.step.mode",
       "locale": "en-GB",
-      "message": "Source",
+      "message": "Start",
       "args": {},
-      "expected": "Source"
-    },
-    {
-      "id": "en wizard.step.prompt",
-      "locale": "en-GB",
-      "message": "First task",
-      "args": {},
-      "expected": "First task"
+      "expected": "Start"
     },
     {
       "id": "en wizard.step.review",
@@ -14583,6 +15423,13 @@
       "message": "Review",
       "args": {},
       "expected": "Review"
+    },
+    {
+      "id": "en wizard.step.starter",
+      "locale": "en-GB",
+      "message": "Starting point",
+      "args": {},
+      "expected": "Starting point"
     },
     {
       "id": "en wizard.stepOf current=1 total=5",
@@ -14595,25 +15442,32 @@
       "expected": "Step 1 of 5"
     },
     {
-      "id": "en wizard.subtitle",
-      "locale": "en-GB",
-      "message": "Set up a workspace and optional first agent run.",
-      "args": {},
-      "expected": "Set up a workspace and optional first agent run."
-    },
-    {
       "id": "en wizard.title",
       "locale": "en-GB",
-      "message": "New workspace",
+      "message": "New project",
       "args": {},
-      "expected": "New workspace"
+      "expected": "New project"
     },
     {
-      "id": "en wizard.workspaceCreated",
+      "id": "en wizard.visibility.internal",
       "locale": "en-GB",
-      "message": "Workspace created.",
+      "message": "Internal",
       "args": {},
-      "expected": "Workspace created."
+      "expected": "Internal"
+    },
+    {
+      "id": "en wizard.visibility.private",
+      "locale": "en-GB",
+      "message": "Private",
+      "args": {},
+      "expected": "Private"
+    },
+    {
+      "id": "en wizard.visibility.public",
+      "locale": "en-GB",
+      "message": "Public",
+      "args": {},
+      "expected": "Public"
     },
     {
       "id": "en workspace.create",
@@ -26276,18 +27130,46 @@
       "expected": "استأنف حين تريد أن يتابع الوكلاء."
     },
     {
-      "id": "ar inbox.empty.body",
+      "id": "ar inbox.empty.info.body",
       "locale": "ar-u-nu-latn",
-      "message": "تظهر هنا التشغيلات المتوقفة والنتائج المكتملة والتنبيهات الأمنية فور وصولها.",
+      "message": "تظهر الإشعارات العامة هنا.",
       "args": {},
-      "expected": "تظهر هنا التشغيلات المتوقفة والنتائج المكتملة والتنبيهات الأمنية فور وصولها."
+      "expected": "تظهر الإشعارات العامة هنا."
     },
     {
-      "id": "ar inbox.empty.title",
+      "id": "ar inbox.empty.info.title",
       "locale": "ar-u-nu-latn",
-      "message": "لا توجد إشعارات جديدة",
+      "message": "لا توجد إشعارات عامة",
       "args": {},
-      "expected": "لا توجد إشعارات جديدة"
+      "expected": "لا توجد إشعارات عامة"
+    },
+    {
+      "id": "ar inbox.empty.needsYou.body",
+      "locale": "ar-u-nu-latn",
+      "message": "تظهر هنا التشغيلات التي تتطلّب انتباهك.",
+      "args": {},
+      "expected": "تظهر هنا التشغيلات التي تتطلّب انتباهك."
+    },
+    {
+      "id": "ar inbox.empty.needsYou.title",
+      "locale": "ar-u-nu-latn",
+      "message": "لا شيء بانتظارك",
+      "args": {},
+      "expected": "لا شيء بانتظارك"
+    },
+    {
+      "id": "ar inbox.empty.updates.body",
+      "locale": "ar-u-nu-latn",
+      "message": "تظهر تحديثات التشغيلات الأخيرة هنا.",
+      "args": {},
+      "expected": "تظهر تحديثات التشغيلات الأخيرة هنا."
+    },
+    {
+      "id": "ar inbox.empty.updates.title",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد تحديثات",
+      "args": {},
+      "expected": "لا توجد تحديثات"
     },
     {
       "id": "ar inbox.filter.all",
@@ -26295,6 +27177,13 @@
       "message": "الكل",
       "args": {},
       "expected": "الكل"
+    },
+    {
+      "id": "ar inbox.filter.info",
+      "locale": "ar-u-nu-latn",
+      "message": "معلومات",
+      "args": {},
+      "expected": "معلومات"
     },
     {
       "id": "ar inbox.filter.needsYou",
@@ -26316,6 +27205,136 @@
       "message": "تحديد الكل كمقروء",
       "args": {},
       "expected": "تحديد الكل كمقروء"
+    },
+    {
+      "id": "ar inbox.thread.more count=0",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تحديثات أخرى للمهمة ⁨{task}⁩} one {تحديث آخر للمهمة ⁨{task}⁩} two {تحديثان آخران للمهمة ⁨{task}⁩} few {# تحديثات أخرى للمهمة ⁨{task}⁩} many {# تحديثًا آخر للمهمة ⁨{task}⁩} other {# تحديث آخر للمهمة ⁨{task}⁩}}",
+      "args": {
+        "count": 0,
+        "task": "AJR-139"
+      },
+      "expected": "لا تحديثات أخرى للمهمة ⁨AJR-139⁩"
+    },
+    {
+      "id": "ar inbox.thread.more count=1",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تحديثات أخرى للمهمة ⁨{task}⁩} one {تحديث آخر للمهمة ⁨{task}⁩} two {تحديثان آخران للمهمة ⁨{task}⁩} few {# تحديثات أخرى للمهمة ⁨{task}⁩} many {# تحديثًا آخر للمهمة ⁨{task}⁩} other {# تحديث آخر للمهمة ⁨{task}⁩}}",
+      "args": {
+        "count": 1,
+        "task": "AJR-139"
+      },
+      "expected": "تحديث آخر للمهمة ⁨AJR-139⁩"
+    },
+    {
+      "id": "ar inbox.thread.more count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تحديثات أخرى للمهمة ⁨{task}⁩} one {تحديث آخر للمهمة ⁨{task}⁩} two {تحديثان آخران للمهمة ⁨{task}⁩} few {# تحديثات أخرى للمهمة ⁨{task}⁩} many {# تحديثًا آخر للمهمة ⁨{task}⁩} other {# تحديث آخر للمهمة ⁨{task}⁩}}",
+      "args": {
+        "count": 2,
+        "task": "AJR-139"
+      },
+      "expected": "تحديثان آخران للمهمة ⁨AJR-139⁩"
+    },
+    {
+      "id": "ar inbox.thread.more count=3",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تحديثات أخرى للمهمة ⁨{task}⁩} one {تحديث آخر للمهمة ⁨{task}⁩} two {تحديثان آخران للمهمة ⁨{task}⁩} few {# تحديثات أخرى للمهمة ⁨{task}⁩} many {# تحديثًا آخر للمهمة ⁨{task}⁩} other {# تحديث آخر للمهمة ⁨{task}⁩}}",
+      "args": {
+        "count": 3,
+        "task": "AJR-139"
+      },
+      "expected": "3 تحديثات أخرى للمهمة ⁨AJR-139⁩"
+    },
+    {
+      "id": "ar inbox.thread.more count=10",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تحديثات أخرى للمهمة ⁨{task}⁩} one {تحديث آخر للمهمة ⁨{task}⁩} two {تحديثان آخران للمهمة ⁨{task}⁩} few {# تحديثات أخرى للمهمة ⁨{task}⁩} many {# تحديثًا آخر للمهمة ⁨{task}⁩} other {# تحديث آخر للمهمة ⁨{task}⁩}}",
+      "args": {
+        "count": 10,
+        "task": "AJR-139"
+      },
+      "expected": "10 تحديثات أخرى للمهمة ⁨AJR-139⁩"
+    },
+    {
+      "id": "ar inbox.thread.more count=11",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تحديثات أخرى للمهمة ⁨{task}⁩} one {تحديث آخر للمهمة ⁨{task}⁩} two {تحديثان آخران للمهمة ⁨{task}⁩} few {# تحديثات أخرى للمهمة ⁨{task}⁩} many {# تحديثًا آخر للمهمة ⁨{task}⁩} other {# تحديث آخر للمهمة ⁨{task}⁩}}",
+      "args": {
+        "count": 11,
+        "task": "AJR-139"
+      },
+      "expected": "11 تحديثًا آخر للمهمة ⁨AJR-139⁩"
+    },
+    {
+      "id": "ar inbox.thread.more count=99",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تحديثات أخرى للمهمة ⁨{task}⁩} one {تحديث آخر للمهمة ⁨{task}⁩} two {تحديثان آخران للمهمة ⁨{task}⁩} few {# تحديثات أخرى للمهمة ⁨{task}⁩} many {# تحديثًا آخر للمهمة ⁨{task}⁩} other {# تحديث آخر للمهمة ⁨{task}⁩}}",
+      "args": {
+        "count": 99,
+        "task": "AJR-139"
+      },
+      "expected": "99 تحديثًا آخر للمهمة ⁨AJR-139⁩"
+    },
+    {
+      "id": "ar inbox.thread.more count=100",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تحديثات أخرى للمهمة ⁨{task}⁩} one {تحديث آخر للمهمة ⁨{task}⁩} two {تحديثان آخران للمهمة ⁨{task}⁩} few {# تحديثات أخرى للمهمة ⁨{task}⁩} many {# تحديثًا آخر للمهمة ⁨{task}⁩} other {# تحديث آخر للمهمة ⁨{task}⁩}}",
+      "args": {
+        "count": 100,
+        "task": "AJR-139"
+      },
+      "expected": "100 تحديث آخر للمهمة ⁨AJR-139⁩"
+    },
+    {
+      "id": "ar inbox.thread.more count=101",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تحديثات أخرى للمهمة ⁨{task}⁩} one {تحديث آخر للمهمة ⁨{task}⁩} two {تحديثان آخران للمهمة ⁨{task}⁩} few {# تحديثات أخرى للمهمة ⁨{task}⁩} many {# تحديثًا آخر للمهمة ⁨{task}⁩} other {# تحديث آخر للمهمة ⁨{task}⁩}}",
+      "args": {
+        "count": 101,
+        "task": "AJR-139"
+      },
+      "expected": "101 تحديث آخر للمهمة ⁨AJR-139⁩"
+    },
+    {
+      "id": "ar inbox.thread.more count=102",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تحديثات أخرى للمهمة ⁨{task}⁩} one {تحديث آخر للمهمة ⁨{task}⁩} two {تحديثان آخران للمهمة ⁨{task}⁩} few {# تحديثات أخرى للمهمة ⁨{task}⁩} many {# تحديثًا آخر للمهمة ⁨{task}⁩} other {# تحديث آخر للمهمة ⁨{task}⁩}}",
+      "args": {
+        "count": 102,
+        "task": "AJR-139"
+      },
+      "expected": "102 تحديث آخر للمهمة ⁨AJR-139⁩"
+    },
+    {
+      "id": "ar inbox.thread.more count=103",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تحديثات أخرى للمهمة ⁨{task}⁩} one {تحديث آخر للمهمة ⁨{task}⁩} two {تحديثان آخران للمهمة ⁨{task}⁩} few {# تحديثات أخرى للمهمة ⁨{task}⁩} many {# تحديثًا آخر للمهمة ⁨{task}⁩} other {# تحديث آخر للمهمة ⁨{task}⁩}}",
+      "args": {
+        "count": 103,
+        "task": "AJR-139"
+      },
+      "expected": "103 تحديثات أخرى للمهمة ⁨AJR-139⁩"
+    },
+    {
+      "id": "ar inbox.thread.more count=111",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تحديثات أخرى للمهمة ⁨{task}⁩} one {تحديث آخر للمهمة ⁨{task}⁩} two {تحديثان آخران للمهمة ⁨{task}⁩} few {# تحديثات أخرى للمهمة ⁨{task}⁩} many {# تحديثًا آخر للمهمة ⁨{task}⁩} other {# تحديث آخر للمهمة ⁨{task}⁩}}",
+      "args": {
+        "count": 111,
+        "task": "AJR-139"
+      },
+      "expected": "111 تحديثًا آخر للمهمة ⁨AJR-139⁩"
+    },
+    {
+      "id": "ar inbox.thread.more count=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا تحديثات أخرى للمهمة ⁨{task}⁩} one {تحديث آخر للمهمة ⁨{task}⁩} two {تحديثان آخران للمهمة ⁨{task}⁩} few {# تحديثات أخرى للمهمة ⁨{task}⁩} many {# تحديثًا آخر للمهمة ⁨{task}⁩} other {# تحديث آخر للمهمة ⁨{task}⁩}}",
+      "args": {
+        "count": 1234,
+        "task": "AJR-139"
+      },
+      "expected": "1,234 تحديثًا آخر للمهمة ⁨AJR-139⁩"
     },
     {
       "id": "ar inbox.title",
@@ -27430,11 +28449,27 @@
       "expected": "الحصول على رمز جديد"
     },
     {
+      "id": "ar palette.askQuery",
+      "locale": "ar-u-nu-latn",
+      "message": "اسأل المساعد «⁨{query}⁩»",
+      "args": {
+        "query": "refund"
+      },
+      "expected": "اسأل المساعد «⁨refund⁩»"
+    },
+    {
       "id": "ar palette.group.actions",
       "locale": "ar-u-nu-latn",
       "message": "الإجراءات",
       "args": {},
       "expected": "الإجراءات"
+    },
+    {
+      "id": "ar palette.group.ask",
+      "locale": "ar-u-nu-latn",
+      "message": "اسأل المساعد",
+      "args": {},
+      "expected": "اسأل المساعد"
     },
     {
       "id": "ar palette.group.navigate",
@@ -27449,6 +28484,13 @@
       "message": "التشغيلات",
       "args": {},
       "expected": "التشغيلات"
+    },
+    {
+      "id": "ar palette.group.suggestions",
+      "locale": "ar-u-nu-latn",
+      "message": "اقتراحات",
+      "args": {},
+      "expected": "اقتراحات"
     },
     {
       "id": "ar palette.group.workspaces",
@@ -27470,6 +28512,15 @@
       "message": "فتح",
       "args": {},
       "expected": "فتح"
+    },
+    {
+      "id": "ar palette.noQueryMatches",
+      "locale": "ar-u-nu-latn",
+      "message": "لا نتائج تطابق «⁨{query}⁩»",
+      "args": {
+        "query": "refund"
+      },
+      "expected": "لا نتائج تطابق «⁨refund⁩»"
     },
     {
       "id": "ar palette.noResults",
@@ -28762,74 +29813,442 @@
       "expected": "تصغير النافذة"
     },
     {
+      "id": "ar wizard.agents.autonomy",
+      "locale": "ar-u-nu-latn",
+      "message": "الاستقلالية",
+      "args": {},
+      "expected": "الاستقلالية"
+    },
+    {
+      "id": "ar wizard.agents.budget",
+      "locale": "ar-u-nu-latn",
+      "message": "الميزانية والحدود",
+      "args": {},
+      "expected": "الميزانية والحدود"
+    },
+    {
+      "id": "ar wizard.agents.builder",
+      "locale": "ar-u-nu-latn",
+      "message": "المنفّذ",
+      "args": {},
+      "expected": "المنفّذ"
+    },
+    {
+      "id": "ar wizard.agents.daily",
+      "locale": "ar-u-nu-latn",
+      "message": "الميزانية اليومية (بالدولار)",
+      "args": {},
+      "expected": "الميزانية اليومية (بالدولار)"
+    },
+    {
+      "id": "ar wizard.agents.heading",
+      "locale": "ar-u-nu-latn",
+      "message": "الوكلاء والحدود",
+      "args": {},
+      "expected": "الوكلاء والحدود"
+    },
+    {
+      "id": "ar wizard.agents.inherit",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدام إعداد مساحة العمل",
+      "args": {},
+      "expected": "استخدام إعداد مساحة العمل"
+    },
+    {
+      "id": "ar wizard.agents.machines",
+      "locale": "ar-u-nu-latn",
+      "message": "الأجهزة المسموح بها",
+      "args": {},
+      "expected": "الأجهزة المسموح بها"
+    },
+    {
+      "id": "ar wizard.agents.monthly",
+      "locale": "ar-u-nu-latn",
+      "message": "الميزانية الشهرية (بالدولار)",
+      "args": {},
+      "expected": "الميزانية الشهرية (بالدولار)"
+    },
+    {
+      "id": "ar wizard.agents.noMachines",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد أجهزة متصلة.",
+      "args": {},
+      "expected": "لا توجد أجهزة متصلة."
+    },
+    {
+      "id": "ar wizard.agents.parallel",
+      "locale": "ar-u-nu-latn",
+      "message": "التشغيلات المتوازية",
+      "args": {},
+      "expected": "التشغيلات المتوازية"
+    },
+    {
+      "id": "ar wizard.agents.planner",
+      "locale": "ar-u-nu-latn",
+      "message": "المخطِّط",
+      "args": {},
+      "expected": "المخطِّط"
+    },
+    {
+      "id": "ar wizard.agents.profiles",
+      "locale": "ar-u-nu-latn",
+      "message": "ملفات الوكلاء حسب الدور",
+      "args": {},
+      "expected": "ملفات الوكلاء حسب الدور"
+    },
+    {
+      "id": "ar wizard.agents.qa",
+      "locale": "ar-u-nu-latn",
+      "message": "ضمان الجودة",
+      "args": {},
+      "expected": "ضمان الجودة"
+    },
+    {
+      "id": "ar wizard.agents.reviewer",
+      "locale": "ar-u-nu-latn",
+      "message": "المراجِع",
+      "args": {},
+      "expected": "المراجِع"
+    },
+    {
       "id": "ar wizard.agents.subtitle",
       "locale": "ar-u-nu-latn",
-      "message": "اختر الجهاز ومحوّل الوكيل للتنفيذ.",
+      "message": "استخدم إعدادات مساحة العمل أو حدّد ما يحتاج إليه هذا المشروع.",
       "args": {},
-      "expected": "اختر الجهاز ومحوّل الوكيل للتنفيذ."
+      "expected": "استخدم إعدادات مساحة العمل أو حدّد ما يحتاج إليه هذا المشروع."
+    },
+    {
+      "id": "ar wizard.basics.description",
+      "locale": "ar-u-nu-latn",
+      "message": "الوصف",
+      "args": {},
+      "expected": "الوصف"
+    },
+    {
+      "id": "ar wizard.basics.globe",
+      "locale": "ar-u-nu-latn",
+      "message": "كرة أرضية",
+      "args": {},
+      "expected": "كرة أرضية"
+    },
+    {
+      "id": "ar wizard.basics.heading",
+      "locale": "ar-u-nu-latn",
+      "message": "الأساسيات",
+      "args": {},
+      "expected": "الأساسيات"
+    },
+    {
+      "id": "ar wizard.basics.key",
+      "locale": "ar-u-nu-latn",
+      "message": "المفتاح",
+      "args": {},
+      "expected": "المفتاح"
+    },
+    {
+      "id": "ar wizard.basics.keyHint",
+      "locale": "ar-u-nu-latn",
+      "message": "ستحمل المهام الأرقام ⁦{key}-1⁩، ⁦{key}-2⁩…",
+      "args": {
+        "key": "AJR"
+      },
+      "expected": "ستحمل المهام الأرقام ⁦AJR-1⁩، ⁦AJR-2⁩…"
     },
     {
       "id": "ar wizard.basics.nameLabel",
       "locale": "ar-u-nu-latn",
-      "message": "اسم مساحة العمل",
+      "message": "اسم المشروع",
       "args": {},
-      "expected": "اسم مساحة العمل"
-    },
-    {
-      "id": "ar wizard.basics.namePlaceholder",
-      "locale": "ar-u-nu-latn",
-      "message": "مشروعي الجديد",
-      "args": {},
-      "expected": "مشروعي الجديد"
+      "expected": "اسم المشروع"
     },
     {
       "id": "ar wizard.basics.subtitle",
       "locale": "ar-u-nu-latn",
-      "message": "سمّ مساحة العمل واختر لها لونًا وأيقونة.",
+      "message": "سمِّ المشروع. يبدأ كل رقم مهمة بمفتاح المشروع.",
       "args": {},
-      "expected": "سمّ مساحة العمل واختر لها لونًا وأيقونة."
+      "expected": "سمِّ المشروع. يبدأ كل رقم مهمة بمفتاح المشروع."
+    },
+    {
+      "id": "ar wizard.code.branch",
+      "locale": "ar-u-nu-latn",
+      "message": "الفرع الافتراضي",
+      "args": {},
+      "expected": "الفرع الافتراضي"
+    },
+    {
+      "id": "ar wizard.code.folder",
+      "locale": "ar-u-nu-latn",
+      "message": "المجلد",
+      "args": {},
+      "expected": "المجلد"
+    },
+    {
+      "id": "ar wizard.code.heading",
+      "locale": "ar-u-nu-latn",
+      "message": "مكان حفظ الشفرة",
+      "args": {},
+      "expected": "مكان حفظ الشفرة"
+    },
+    {
+      "id": "ar wizard.code.host",
+      "locale": "ar-u-nu-latn",
+      "message": "مستضيف الكود",
+      "args": {},
+      "expected": "مستضيف الكود"
+    },
+    {
+      "id": "ar wizard.code.importLead",
+      "locale": "ar-u-nu-latn",
+      "message": "حدّد الخدمة التي تريد استيراد المستودع منها.",
+      "args": {},
+      "expected": "حدّد الخدمة التي تريد استيراد المستودع منها."
+    },
+    {
+      "id": "ar wizard.code.inWorkspace",
+      "locale": "ar-u-nu-latn",
+      "message": "سيُضاف المشروع إلى مساحة العمل «{workspace}».",
+      "args": {
+        "workspace": "Work"
+      },
+      "expected": "سيُضاف المشروع إلى مساحة العمل «Work»."
+    },
+    {
+      "id": "ar wizard.code.keep",
+      "locale": "ar-u-nu-latn",
+      "message": "إبقاء المجلد في مكانه",
+      "args": {},
+      "expected": "إبقاء المجلد في مكانه"
+    },
+    {
+      "id": "ar wizard.code.localLead",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر المجلد الذي يحتوي على مشروعك.",
+      "args": {},
+      "expected": "اختر المجلد الذي يحتوي على مشروعك."
+    },
+    {
+      "id": "ar wizard.code.move",
+      "locale": "ar-u-nu-latn",
+      "message": "نقل المجلد إلى مساحة العمل",
+      "args": {},
+      "expected": "نقل المجلد إلى مساحة العمل"
+    },
+    {
+      "id": "ar wizard.code.newLead",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر خدمة استضافة أو احتفظ بالمستودع محليًا.",
+      "args": {},
+      "expected": "اختر خدمة استضافة أو احتفظ بالمستودع محليًا."
+    },
+    {
+      "id": "ar wizard.code.owner",
+      "locale": "ar-u-nu-latn",
+      "message": "المالك أو المجموعة",
+      "args": {},
+      "expected": "المالك أو المجموعة"
+    },
+    {
+      "id": "ar wizard.code.pickerError",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر فتح نافذة اختيار المجلد.",
+      "args": {},
+      "expected": "تعذّر فتح نافذة اختيار المجلد."
+    },
+    {
+      "id": "ar wizard.code.placement",
+      "locale": "ar-u-nu-latn",
+      "message": "موقع المجلد",
+      "args": {},
+      "expected": "موقع المجلد"
+    },
+    {
+      "id": "ar wizard.code.publish",
+      "locale": "ar-u-nu-latn",
+      "message": "نشر المستودع لدى مستضيف الكود",
+      "args": {},
+      "expected": "نشر المستودع لدى مستضيف الكود"
+    },
+    {
+      "id": "ar wizard.code.remote",
+      "locale": "ar-u-nu-latn",
+      "message": "رابط المستودع",
+      "args": {},
+      "expected": "رابط المستودع"
+    },
+    {
+      "id": "ar wizard.code.repository",
+      "locale": "ar-u-nu-latn",
+      "message": "اسم المستودع",
+      "args": {},
+      "expected": "اسم المستودع"
+    },
+    {
+      "id": "ar wizard.code.searchUnavailable",
+      "locale": "ar-u-nu-latn",
+      "message": "البحث في المستودعات غير متاح. أدخل رابط المستودع.",
+      "args": {},
+      "expected": "البحث في المستودعات غير متاح. أدخل رابط المستودع."
+    },
+    {
+      "id": "ar wizard.code.visibility",
+      "locale": "ar-u-nu-latn",
+      "message": "إمكانية الوصول",
+      "args": {},
+      "expected": "إمكانية الوصول"
+    },
+    {
+      "id": "ar wizard.context.build",
+      "locale": "ar-u-nu-latn",
+      "message": "البناء",
+      "args": {},
+      "expected": "البناء"
+    },
+    {
+      "id": "ar wizard.context.commands",
+      "locale": "ar-u-nu-latn",
+      "message": "الأوامر",
+      "args": {},
+      "expected": "الأوامر"
+    },
+    {
+      "id": "ar wizard.context.heading",
+      "locale": "ar-u-nu-latn",
+      "message": "عرّف الوكلاء بالمشروع",
+      "args": {},
+      "expected": "عرّف الوكلاء بالمشروع"
+    },
+    {
+      "id": "ar wizard.context.install",
+      "locale": "ar-u-nu-latn",
+      "message": "التثبيت",
+      "args": {},
+      "expected": "التثبيت"
+    },
+    {
+      "id": "ar wizard.context.lint",
+      "locale": "ar-u-nu-latn",
+      "message": "فحص الشفرة",
+      "args": {},
+      "expected": "فحص الشفرة"
+    },
+    {
+      "id": "ar wizard.context.paths",
+      "locale": "ar-u-nu-latn",
+      "message": "المسارات الحساسة",
+      "args": {},
+      "expected": "المسارات الحساسة"
+    },
+    {
+      "id": "ar wizard.context.rules",
+      "locale": "ar-u-nu-latn",
+      "message": "قواعد المشروع",
+      "args": {},
+      "expected": "قواعد المشروع"
+    },
+    {
+      "id": "ar wizard.context.run",
+      "locale": "ar-u-nu-latn",
+      "message": "التشغيل",
+      "args": {},
+      "expected": "التشغيل"
+    },
+    {
+      "id": "ar wizard.context.stack",
+      "locale": "ar-u-nu-latn",
+      "message": "التقنيات المستخدمة",
+      "args": {},
+      "expected": "التقنيات المستخدمة"
+    },
+    {
+      "id": "ar wizard.context.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "يقرأ الوكلاء هذه المعلومات قبل بدء أي مهمة.",
+      "args": {},
+      "expected": "يقرأ الوكلاء هذه المعلومات قبل بدء أي مهمة."
+    },
+    {
+      "id": "ar wizard.context.summary",
+      "locale": "ar-u-nu-latn",
+      "message": "الملخص",
+      "args": {},
+      "expected": "الملخص"
+    },
+    {
+      "id": "ar wizard.context.test",
+      "locale": "ar-u-nu-latn",
+      "message": "الاختبار",
+      "args": {},
+      "expected": "الاختبار"
     },
     {
       "id": "ar wizard.createAction",
       "locale": "ar-u-nu-latn",
-      "message": "إنشاء وبدء التشغيل",
+      "message": "إنشاء المشروع",
       "args": {},
-      "expected": "إنشاء وبدء التشغيل"
+      "expected": "إنشاء المشروع"
     },
     {
-      "id": "ar wizard.createdAndStarted",
+      "id": "ar wizard.discard",
       "locale": "ar-u-nu-latn",
-      "message": "أُنشئت مساحة العمل وبدأ أول تشغيل.",
+      "message": "تجاهل المسوّدة",
       "args": {},
-      "expected": "أُنشئت مساحة العمل وبدأ أول تشغيل."
+      "expected": "تجاهل المسوّدة"
     },
     {
-      "id": "ar wizard.folder.subtitle",
+      "id": "ar wizard.host.github",
       "locale": "ar-u-nu-latn",
-      "message": "اختر مجلد المشروع على جهازك.",
+      "message": "على ⁦GitHub⁩",
       "args": {},
-      "expected": "اختر مجلد المشروع على جهازك."
+      "expected": "على ⁦GitHub⁩"
     },
     {
-      "id": "ar wizard.launchFirstRun",
+      "id": "ar wizard.host.gitlab",
       "locale": "ar-u-nu-latn",
-      "message": "بدء أول تشغيل مباشرة بعد الإنشاء",
+      "message": "على ⁦GitLab⁩",
       "args": {},
-      "expected": "بدء أول تشغيل مباشرة بعد الإنشاء"
+      "expected": "على ⁦GitLab⁩"
+    },
+    {
+      "id": "ar wizard.host.local",
+      "locale": "ar-u-nu-latn",
+      "message": "محلي فقط",
+      "args": {},
+      "expected": "محلي فقط"
+    },
+    {
+      "id": "ar wizard.keep",
+      "locale": "ar-u-nu-latn",
+      "message": "الاحتفاظ بالمسوّدة",
+      "args": {},
+      "expected": "الاحتفاظ بالمسوّدة"
+    },
+    {
+      "id": "ar wizard.keepDraft",
+      "locale": "ar-u-nu-latn",
+      "message": "هل تريد الاحتفاظ بهذه المسوّدة؟",
+      "args": {},
+      "expected": "هل تريد الاحتفاظ بهذه المسوّدة؟"
+    },
+    {
+      "id": "ar wizard.keepDraftLead",
+      "locale": "ar-u-nu-latn",
+      "message": "يمكنك المتابعة من حيث توقفت ما دمت في مساحة العمل هذه.",
+      "args": {},
+      "expected": "يمكنك المتابعة من حيث توقفت ما دمت في مساحة العمل هذه."
     },
     {
       "id": "ar wizard.mode.heading",
       "locale": "ar-u-nu-latn",
-      "message": "كيف تريد بدء هذا المشروع؟",
+      "message": "كيف تريد البدء؟",
       "args": {},
-      "expected": "كيف تريد بدء هذا المشروع؟"
+      "expected": "كيف تريد البدء؟"
     },
     {
       "id": "ar wizard.mode.importDesc",
       "locale": "ar-u-nu-latn",
-      "message": "ربط مستودع عبر عنوان بعيد",
+      "message": "من ⁦GitHub⁩ أو ⁦GitLab⁩.",
       "args": {},
-      "expected": "ربط مستودع عبر عنوان بعيد"
+      "expected": "من ⁦GitHub⁩ أو ⁦GitLab⁩."
     },
     {
       "id": "ar wizard.mode.importTitle",
@@ -28841,107 +30260,382 @@
     {
       "id": "ar wizard.mode.localDesc",
       "locale": "ar-u-nu-latn",
-      "message": "ربط مجلد موجود مسبقًا على أحد أجهزتك",
+      "message": "ابدأ بالملفات الموجودة على جهازك.",
       "args": {},
-      "expected": "ربط مجلد موجود مسبقًا على أحد أجهزتك"
+      "expected": "ابدأ بالملفات الموجودة على جهازك."
     },
     {
       "id": "ar wizard.mode.localTitle",
       "locale": "ar-u-nu-latn",
-      "message": "استخدام مجلد محلي",
+      "message": "استخدام مجلد على هذا الجهاز",
       "args": {},
-      "expected": "استخدام مجلد محلي"
+      "expected": "استخدام مجلد على هذا الجهاز"
     },
     {
       "id": "ar wizard.mode.newDesc",
       "locale": "ar-u-nu-latn",
-      "message": "إنشاء مساحة عمل فارغة جاهزة للتشغيلات",
+      "message": "ينشئ التطبيق المستودع لك.",
       "args": {},
-      "expected": "إنشاء مساحة عمل فارغة جاهزة للتشغيلات"
+      "expected": "ينشئ التطبيق المستودع لك."
     },
     {
       "id": "ar wizard.mode.newTitle",
       "locale": "ar-u-nu-latn",
-      "message": "مساحة عمل جديدة",
+      "message": "مشروع جديد",
       "args": {},
-      "expected": "مساحة عمل جديدة"
+      "expected": "مشروع جديد"
     },
     {
       "id": "ar wizard.mode.subtitle",
       "locale": "ar-u-nu-latn",
-      "message": "ابدأ محليًا الآن أو اربط مجلد مشروع قائم.",
+      "message": "يُعِدّ التطبيق المستودع والفروع والمجلدات لك.",
       "args": {},
-      "expected": "ابدأ محليًا الآن أو اربط مجلد مشروع قائم."
+      "expected": "يُعِدّ التطبيق المستودع والفروع والمجلدات لك."
     },
     {
       "id": "ar wizard.nav",
       "locale": "ar-u-nu-latn",
-      "message": "مساحة عمل جديدة",
+      "message": "مشروع جديد",
       "args": {},
-      "expected": "مساحة عمل جديدة"
+      "expected": "مشروع جديد"
     },
     {
-      "id": "ar wizard.noOnlineRunner",
+      "id": "ar wizard.review.boardPlan",
       "locale": "ar-u-nu-latn",
-      "message": "لا يوجد مشغّل متصل حاليًا. يمكنك إنشاء مساحة العمل وتشغيل المهام فور اتصال المشغّل.",
+      "message": "إعداد اللوحة وسياق المشروع وحدوده",
       "args": {},
-      "expected": "لا يوجد مشغّل متصل حاليًا. يمكنك إنشاء مساحة العمل وتشغيل المهام فور اتصال المشغّل."
+      "expected": "إعداد اللوحة وسياق المشروع وحدوده"
     },
     {
-      "id": "ar wizard.prompt.subtitle",
+      "id": "ar wizard.review.commandCount count=0",
       "locale": "ar-u-nu-latn",
-      "message": "صف اختياريًا المهمة الأولى التي ينبغي تشغيلها بعد الإنشاء مباشرة.",
-      "args": {},
-      "expected": "صف اختياريًا المهمة الأولى التي ينبغي تشغيلها بعد الإنشاء مباشرة."
+      "message": "{count, plural, zero {لا أوامر} one {أمر واحد} two {أمران} few {# أوامر} many {# أمرًا} other {# أمر}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "لا أوامر"
     },
     {
-      "id": "ar wizard.remoteUnavailable",
+      "id": "ar wizard.review.commandCount count=1",
       "locale": "ar-u-nu-latn",
-      "message": "استنساخ المستودعات البعيدة غير متاح على هذه العقدة بعد. اختر مجلدًا محليًا على جهاز متصل.",
+      "message": "{count, plural, zero {لا أوامر} one {أمر واحد} two {أمران} few {# أوامر} many {# أمرًا} other {# أمر}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "أمر واحد"
+    },
+    {
+      "id": "ar wizard.review.commandCount count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا أوامر} one {أمر واحد} two {أمران} few {# أوامر} many {# أمرًا} other {# أمر}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "أمران"
+    },
+    {
+      "id": "ar wizard.review.commandCount count=3",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا أوامر} one {أمر واحد} two {أمران} few {# أوامر} many {# أمرًا} other {# أمر}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 أوامر"
+    },
+    {
+      "id": "ar wizard.review.commandCount count=10",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا أوامر} one {أمر واحد} two {أمران} few {# أوامر} many {# أمرًا} other {# أمر}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 أوامر"
+    },
+    {
+      "id": "ar wizard.review.commandCount count=11",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا أوامر} one {أمر واحد} two {أمران} few {# أوامر} many {# أمرًا} other {# أمر}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 أمرًا"
+    },
+    {
+      "id": "ar wizard.review.commandCount count=99",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا أوامر} one {أمر واحد} two {أمران} few {# أوامر} many {# أمرًا} other {# أمر}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 أمرًا"
+    },
+    {
+      "id": "ar wizard.review.commandCount count=100",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا أوامر} one {أمر واحد} two {أمران} few {# أوامر} many {# أمرًا} other {# أمر}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 أمر"
+    },
+    {
+      "id": "ar wizard.review.commandCount count=101",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا أوامر} one {أمر واحد} two {أمران} few {# أوامر} many {# أمرًا} other {# أمر}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 أمر"
+    },
+    {
+      "id": "ar wizard.review.commandCount count=102",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا أوامر} one {أمر واحد} two {أمران} few {# أوامر} many {# أمرًا} other {# أمر}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 أمر"
+    },
+    {
+      "id": "ar wizard.review.commandCount count=103",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا أوامر} one {أمر واحد} two {أمران} few {# أوامر} many {# أمرًا} other {# أمر}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 أوامر"
+    },
+    {
+      "id": "ar wizard.review.commandCount count=111",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا أوامر} one {أمر واحد} two {أمران} few {# أوامر} many {# أمرًا} other {# أمر}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 أمرًا"
+    },
+    {
+      "id": "ar wizard.review.commandCount count=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا أوامر} one {أمر واحد} two {أمران} few {# أوامر} many {# أمرًا} other {# أمر}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 أمرًا"
+    },
+    {
+      "id": "ar wizard.review.edit",
+      "locale": "ar-u-nu-latn",
+      "message": "تعديل",
       "args": {},
-      "expected": "استنساخ المستودعات البعيدة غير متاح على هذه العقدة بعد. اختر مجلدًا محليًا على جهاز متصل."
+      "expected": "تعديل"
+    },
+    {
+      "id": "ar wizard.review.editStep",
+      "locale": "ar-u-nu-latn",
+      "message": "تعديل «{step}»",
+      "args": {
+        "step": "Code"
+      },
+      "expected": "تعديل «Code»"
+    },
+    {
+      "id": "ar wizard.review.heading",
+      "locale": "ar-u-nu-latn",
+      "message": "مراجعة وإنشاء",
+      "args": {},
+      "expected": "مراجعة وإنشاء"
+    },
+    {
+      "id": "ar wizard.review.importPlan",
+      "locale": "ar-u-nu-latn",
+      "message": "استيراد المستودع وتجهيز مجلد المشروع",
+      "args": {},
+      "expected": "استيراد المستودع وتجهيز مجلد المشروع"
+    },
+    {
+      "id": "ar wizard.review.localPlan",
+      "locale": "ar-u-nu-latn",
+      "message": "ربط مجلد المشروع المحلي",
+      "args": {},
+      "expected": "ربط مجلد المشروع المحلي"
+    },
+    {
+      "id": "ar wizard.review.newPlan",
+      "locale": "ar-u-nu-latn",
+      "message": "إنشاء المستودع",
+      "args": {},
+      "expected": "إنشاء المستودع"
+    },
+    {
+      "id": "ar wizard.review.plan",
+      "locale": "ar-u-nu-latn",
+      "message": "ما سيقوم به التطبيق",
+      "args": {},
+      "expected": "ما سيقوم به التطبيق"
     },
     {
       "id": "ar wizard.review.subtitle",
       "locale": "ar-u-nu-latn",
-      "message": "راجع إعدادات مساحة العمل قبل الإنشاء.",
+      "message": "راجع إعدادات المشروع قبل إنشائه.",
       "args": {},
-      "expected": "راجع إعدادات مساحة العمل قبل الإنشاء."
+      "expected": "راجع إعدادات المشروع قبل إنشائه."
+    },
+    {
+      "id": "ar wizard.review.templatePlan",
+      "locale": "ar-u-nu-latn",
+      "message": "البدء بقالب ⁨{template}⁩",
+      "args": {
+        "template": "Node + TypeScript"
+      },
+      "expected": "البدء بقالب ⁨Node + TypeScript⁩"
+    },
+    {
+      "id": "ar wizard.review.unavailable",
+      "locale": "ar-u-nu-latn",
+      "message": "إنشاء المشاريع غير متاح. يمكنك مراجعة هذه المسوّدة والاحتفاظ بها.",
+      "args": {},
+      "expected": "إنشاء المشاريع غير متاح. يمكنك مراجعة هذه المسوّدة والاحتفاظ بها."
+    },
+    {
+      "id": "ar wizard.starter.commit",
+      "locale": "ar-u-nu-latn",
+      "message": "تضمين في الإيداع الأول",
+      "args": {},
+      "expected": "تضمين في الإيداع الأول"
+    },
+    {
+      "id": "ar wizard.starter.describe",
+      "locale": "ar-u-nu-latn",
+      "message": "وصف المشروع",
+      "args": {},
+      "expected": "وصف المشروع"
+    },
+    {
+      "id": "ar wizard.starter.empty",
+      "locale": "ar-u-nu-latn",
+      "message": "فارغ",
+      "args": {},
+      "expected": "فارغ"
+    },
+    {
+      "id": "ar wizard.starter.heading",
+      "locale": "ar-u-nu-latn",
+      "message": "نقطة البداية",
+      "args": {},
+      "expected": "نقطة البداية"
+    },
+    {
+      "id": "ar wizard.starter.idea",
+      "locale": "ar-u-nu-latn",
+      "message": "ما الذي تريد بناءه؟",
+      "args": {},
+      "expected": "ما الذي تريد بناءه؟"
+    },
+    {
+      "id": "ar wizard.starter.ignore",
+      "locale": "ar-u-nu-latn",
+      "message": "قواعد تجاهل الملفات",
+      "args": {},
+      "expected": "قواعد تجاهل الملفات"
+    },
+    {
+      "id": "ar wizard.starter.instructions",
+      "locale": "ar-u-nu-latn",
+      "message": "ملفات تعليمات الوكيل",
+      "args": {},
+      "expected": "ملفات تعليمات الوكيل"
+    },
+    {
+      "id": "ar wizard.starter.labels",
+      "locale": "ar-u-nu-latn",
+      "message": "الوسوم",
+      "args": {},
+      "expected": "الوسوم"
+    },
+    {
+      "id": "ar wizard.starter.licence",
+      "locale": "ar-u-nu-latn",
+      "message": "الترخيص",
+      "args": {},
+      "expected": "الترخيص"
+    },
+    {
+      "id": "ar wizard.starter.noLicence",
+      "locale": "ar-u-nu-latn",
+      "message": "بلا ترخيص",
+      "args": {},
+      "expected": "بلا ترخيص"
+    },
+    {
+      "id": "ar wizard.starter.pipeline",
+      "locale": "ar-u-nu-latn",
+      "message": "مسار التكامل المستمر",
+      "args": {},
+      "expected": "مسار التكامل المستمر"
+    },
+    {
+      "id": "ar wizard.starter.protect",
+      "locale": "ar-u-nu-latn",
+      "message": "حماية الفرع الافتراضي",
+      "args": {},
+      "expected": "حماية الفرع الافتراضي"
+    },
+    {
+      "id": "ar wizard.starter.readme",
+      "locale": "ar-u-nu-latn",
+      "message": "ملف التعريف بالمشروع",
+      "args": {},
+      "expected": "ملف التعريف بالمشروع"
+    },
+    {
+      "id": "ar wizard.starter.subtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر محتويات الإيداع الأول.",
+      "args": {},
+      "expected": "اختر محتويات الإيداع الأول."
+    },
+    {
+      "id": "ar wizard.starter.template",
+      "locale": "ar-u-nu-latn",
+      "message": "قالب",
+      "args": {},
+      "expected": "قالب"
     },
     {
       "id": "ar wizard.step.agents",
       "locale": "ar-u-nu-latn",
-      "message": "الجهاز والوكيل",
+      "message": "الوكلاء والحدود",
       "args": {},
-      "expected": "الجهاز والوكيل"
+      "expected": "الوكلاء والحدود"
     },
     {
       "id": "ar wizard.step.basics",
       "locale": "ar-u-nu-latn",
-      "message": "البيانات الأساسية",
+      "message": "الأساسيات",
       "args": {},
-      "expected": "البيانات الأساسية"
+      "expected": "الأساسيات"
     },
     {
-      "id": "ar wizard.step.folder",
+      "id": "ar wizard.step.code",
       "locale": "ar-u-nu-latn",
-      "message": "المجلد",
+      "message": "الشفرة",
       "args": {},
-      "expected": "المجلد"
+      "expected": "الشفرة"
+    },
+    {
+      "id": "ar wizard.step.context",
+      "locale": "ar-u-nu-latn",
+      "message": "السياق",
+      "args": {},
+      "expected": "السياق"
     },
     {
       "id": "ar wizard.step.mode",
       "locale": "ar-u-nu-latn",
-      "message": "المصدر",
+      "message": "البداية",
       "args": {},
-      "expected": "المصدر"
-    },
-    {
-      "id": "ar wizard.step.prompt",
-      "locale": "ar-u-nu-latn",
-      "message": "المهمة الأولى",
-      "args": {},
-      "expected": "المهمة الأولى"
+      "expected": "البداية"
     },
     {
       "id": "ar wizard.step.review",
@@ -28951,35 +30645,49 @@
       "expected": "المراجعة"
     },
     {
+      "id": "ar wizard.step.starter",
+      "locale": "ar-u-nu-latn",
+      "message": "نقطة البداية",
+      "args": {},
+      "expected": "نقطة البداية"
+    },
+    {
       "id": "ar wizard.stepOf current=1 total=5",
       "locale": "ar-u-nu-latn",
-      "message": "الخطوة ⁨{current}⁩ من ⁨{total}⁩",
+      "message": "الخطوة {current} من {total}",
       "args": {
         "current": 1,
         "total": 5
       },
-      "expected": "الخطوة ⁨1⁩ من ⁨5⁩"
-    },
-    {
-      "id": "ar wizard.subtitle",
-      "locale": "ar-u-nu-latn",
-      "message": "أعدّ مساحة عمل مع خيار بدء أول تشغيل للوكيل.",
-      "args": {},
-      "expected": "أعدّ مساحة عمل مع خيار بدء أول تشغيل للوكيل."
+      "expected": "الخطوة 1 من 5"
     },
     {
       "id": "ar wizard.title",
       "locale": "ar-u-nu-latn",
-      "message": "مساحة عمل جديدة",
+      "message": "مشروع جديد",
       "args": {},
-      "expected": "مساحة عمل جديدة"
+      "expected": "مشروع جديد"
     },
     {
-      "id": "ar wizard.workspaceCreated",
+      "id": "ar wizard.visibility.internal",
       "locale": "ar-u-nu-latn",
-      "message": "أُنشئت مساحة العمل.",
+      "message": "داخلي",
       "args": {},
-      "expected": "أُنشئت مساحة العمل."
+      "expected": "داخلي"
+    },
+    {
+      "id": "ar wizard.visibility.private",
+      "locale": "ar-u-nu-latn",
+      "message": "خاص",
+      "args": {},
+      "expected": "خاص"
+    },
+    {
+      "id": "ar wizard.visibility.public",
+      "locale": "ar-u-nu-latn",
+      "message": "عام",
+      "args": {},
+      "expected": "عام"
     },
     {
       "id": "ar workspace.create",

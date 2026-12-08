@@ -16,6 +16,8 @@ export interface CommandPaletteItem {
   readonly subtitle?: string;
   readonly shortcut?: string;
   readonly keywords?: string;
+  /** A task key can match ahead of text results such as an action about the same task. */
+  readonly matchKey?: string;
   readonly onSelect: () => void;
 }
 
@@ -30,6 +32,7 @@ export interface CommandPaletteProps {
   noResultsTitle: string;
   noResultsDescription?: string;
   askLabel?: string;
+  askGroup?: string;
   onAskAssistant?: (query: string) => void;
   hints: readonly KeyboardHintItem[];
   className?: string;
@@ -50,6 +53,7 @@ export function CommandPalette({
   noResultsTitle,
   noResultsDescription,
   askLabel,
+  askGroup,
   onAskAssistant,
   hints,
   className,
@@ -71,17 +75,45 @@ export function CommandPalette({
     }
   }, [open]);
 
-  const trimmed = query.trim().toLowerCase();
-  const filtered =
-    trimmed === ""
+  const trimmed = query.trim();
+  const normalized = trimmed.normalize("NFKC").toLowerCase();
+  const terms = normalized.split(/\s+/);
+  const matches =
+    normalized === ""
       ? items
-      : items.filter(
-          (item) =>
-            item.title.toLowerCase().includes(trimmed) ||
-            (item.subtitle?.toLowerCase().includes(trimmed) ?? false) ||
-            item.group.toLowerCase().includes(trimmed) ||
-            (item.keywords?.toLowerCase().includes(trimmed) ?? false),
-        );
+      : items.filter((item) => {
+          const text = [item.title, item.subtitle, item.group, item.keywords, item.matchKey]
+            .join(" ")
+            .normalize("NFKC")
+            .toLowerCase();
+          return terms.every((term) => text.includes(term));
+        });
+  const exact = matches.find((item) => item.matchKey?.toLowerCase() === normalized);
+  const filtered =
+    exact === undefined ? matches : [exact, ...matches.filter((item) => item !== exact)];
+  const canAsk = onAskAssistant !== undefined && trimmed !== "";
+  const ask: CommandPaletteItem | undefined =
+    canAsk && askLabel !== undefined
+      ? {
+          id: "assistant-query",
+          group: askGroup ?? askLabel,
+          icon: "Sparkle",
+          title: askLabel,
+          shortcut: "⌘↵",
+          onSelect: () => {
+            onAskAssistant(trimmed);
+          },
+        }
+      : undefined;
+
+  const grouped = new Map<string, CommandPaletteItem[]>();
+  for (const item of ask === undefined ? filtered : [...filtered, ask]) {
+    const list = grouped.get(item.group) ?? [];
+    list.push(item);
+    grouped.set(item.group, list);
+  }
+  const options = [...grouped.values()].flat();
+  const active = options.length === 0 ? 0 : Math.min(activeIndex, options.length - 1);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -91,14 +123,7 @@ export function CommandPalette({
     if (!open) return;
     const active = ref.current?.querySelector('[role="option"][aria-selected="true"]');
     if (active instanceof HTMLElement) active.scrollIntoView({ block: "nearest" });
-  }, [open, activeIndex, query]);
-
-  const grouped = new Map<string, CommandPaletteItem[]>();
-  for (const item of filtered) {
-    const list = grouped.get(item.group) ?? [];
-    list.push(item);
-    grouped.set(item.group, list);
-  }
+  }, [open, active, query]);
 
   const runItem = (item: CommandPaletteItem | undefined) => {
     if (!item) return;
@@ -131,6 +156,9 @@ export function CommandPalette({
               role="combobox"
               aria-expanded={open}
               aria-controls={listboxId}
+              aria-activedescendant={
+                options.length > 0 ? `${listboxId}-${String(active)}` : undefined
+              }
               aria-label={placeholder}
               value={query}
               placeholder={placeholder}
@@ -139,32 +167,28 @@ export function CommandPalette({
                 onQueryChange(e.currentTarget.value);
               }}
               onKeyDown={(e) => {
-                if (e.key === "ArrowDown" && filtered.length > 0) {
+                if (e.nativeEvent.isComposing) return;
+                if (e.key === "ArrowDown" && options.length > 0) {
                   e.preventDefault();
-                  setActiveIndex((i) => (i + 1) % filtered.length);
-                } else if (e.key === "ArrowUp" && filtered.length > 0) {
+                  setActiveIndex((active + 1) % options.length);
+                } else if (e.key === "ArrowUp" && options.length > 0) {
                   e.preventDefault();
-                  setActiveIndex((i) => (i - 1 + filtered.length) % filtered.length);
-                } else if (
-                  e.key === "Enter" &&
-                  (e.metaKey || e.ctrlKey) &&
-                  onAskAssistant &&
-                  query.trim() !== ""
-                ) {
+                  setActiveIndex((active - 1 + options.length) % options.length);
+                } else if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && canAsk) {
                   e.preventDefault();
                   onOpenChange(false);
-                  onAskAssistant(query.trim());
-                } else if (e.key === "Enter" && filtered.length > 0) {
+                  onAskAssistant(trimmed);
+                } else if (e.key === "Enter" && options.length > 0) {
                   e.preventDefault();
-                  runItem(filtered[activeIndex]);
+                  runItem(options[active]);
                 }
               }}
             />
-            {query !== "" && <Kbd>Esc</Kbd>}
+            <Kbd>Esc</Kbd>
           </div>
           <Divider />
           <div id={listboxId} role="listbox" className="dw-cmd-palette__list">
-            {filtered.length === 0 ? (
+            {filtered.length === 0 && (
               <div className="dw-cmd-palette__empty">
                 <p className="dw-cmd-palette__empty-title">
                   {trimmed === "" ? (emptyTitle ?? noResultsTitle) : noResultsTitle}
@@ -172,70 +196,57 @@ export function CommandPalette({
                 {noResultsDescription && (
                   <p className="dw-cmd-palette__empty-desc">{noResultsDescription}</p>
                 )}
-                {onAskAssistant && askLabel && query.trim() !== "" && (
-                  <button
-                    type="button"
-                    className="dw-cmd-palette__ask"
-                    onClick={() => {
-                      onOpenChange(false);
-                      onAskAssistant(query.trim());
-                    }}
-                  >
-                    <Icon name="Sparkle" size={16} />
-                    <span>{askLabel}</span>
-                    <Kbd>⌘↵</Kbd>
-                  </button>
-                )}
               </div>
-            ) : (
-              [...grouped.entries()].map(([groupName, groupItems]) => (
-                <div key={groupName} className="dw-cmd-palette__group">
-                  <p className="dw-cmd-palette__group-label">{groupName}</p>
-                  {groupItems.map((item) => {
-                    flatIndex += 1;
-                    const idx = flatIndex;
-                    const isActive = idx === activeIndex;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="option"
-                        aria-selected={isActive}
-                        className="dw-cmd-palette__row"
-                        data-active={isActive ? "true" : undefined}
-                        onMouseEnter={() => {
-                          setActiveIndex(idx);
-                        }}
-                        onClick={() => {
-                          runItem(item);
-                        }}
-                      >
-                        <span
-                          className="dw-cmd-palette__tile"
-                          data-tile={item.tile ?? "indigo"}
-                          aria-hidden="true"
-                        >
-                          <Icon name={item.icon} size={14} />
-                        </span>
-                        <span className="dw-cmd-palette__text">
-                          <span className="dw-cmd-palette__row-title">{item.title}</span>
-                          {item.subtitle && (
-                            <span className="dw-cmd-palette__row-sub">{item.subtitle}</span>
-                          )}
-                        </span>
-                        {item.shortcut ? (
-                          <Kbd>{item.shortcut}</Kbd>
-                        ) : (
-                          <span className="dw-cmd-palette__enter dw-mono" aria-hidden="true">
-                            ↵
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              ))
             )}
+            {[...grouped.entries()].map(([groupName, groupItems]) => (
+              <div key={groupName} className="dw-cmd-palette__group">
+                <p className="dw-cmd-palette__group-label">{groupName}</p>
+                {groupItems.map((item) => {
+                  flatIndex += 1;
+                  const idx = flatIndex;
+                  const isActive = idx === active;
+                  return (
+                    <button
+                      key={item.id}
+                      id={`${listboxId}-${String(idx)}`}
+                      type="button"
+                      role="option"
+                      tabIndex={-1}
+                      aria-selected={isActive}
+                      className="dw-cmd-palette__row"
+                      data-active={isActive ? "true" : undefined}
+                      onMouseEnter={() => {
+                        setActiveIndex(idx);
+                      }}
+                      onClick={() => {
+                        runItem(item);
+                      }}
+                    >
+                      <span
+                        className="dw-cmd-palette__tile"
+                        data-tile={item.tile ?? "indigo"}
+                        aria-hidden="true"
+                      >
+                        <Icon name={item.icon} size={14} />
+                      </span>
+                      <span className="dw-cmd-palette__text">
+                        <span className="dw-cmd-palette__row-title">{item.title}</span>
+                        {item.subtitle && (
+                          <span className="dw-cmd-palette__row-sub">{item.subtitle}</span>
+                        )}
+                      </span>
+                      {item.shortcut ? (
+                        <Kbd>{item.shortcut}</Kbd>
+                      ) : (
+                        <span className="dw-cmd-palette__enter dw-mono" aria-hidden="true">
+                          ↵
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
           </div>
           <KeyboardHintRow hints={hints} />
         </div>

@@ -1,5 +1,44 @@
 # Handoff — Design System & Desktop UI (`feat/design-system-and-desktop-ui`)
 
+## Desktop Figma implementation pass (8 December 2026)
+
+Scope from the owner: implement the Desktop App designs as UI on this branch, with backend work and new tests or VM e2e deferred. The Figma MCP inventory found 24 pages, including 19 product pages and 1,781 frames at the two desktop widths. The count includes language, theme, navigation and prototype variants. [Figma file](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU)
+
+### Implemented in this pass
+
+- **S15 / DIW-205:** the `#/projects/new` route opens a 960 × 820 wizard over Overview. New, Import and Local folder can enter Basics, choose where the code lives, fill Context and Agents & limits, and reach Review. Import and Local skip Starting point. Review can open an earlier step. Closing a changed draft asks whether to keep it, and reopening keeps its values and current step while the same workspace remains selected. Workspace creation is available in System and Start a run in Home. The wizard makes no backend writes.
+- **S10:** Figma-style active row and keyboard hints, suggestions from runs needing attention, exact task-key lookup, and a selectable Assistant row for any nonempty query. Enter on the row or Command-Enter prefills the existing composer in S16. Query handoff does not submit it. Existing pause confirmation is available through the palette.
+- **S06 / DIW-302:** Needs you, Updates and Info tabs, per-tab empty states, real update threads, offline status and session-local read markers in the shared Inbox panel. Selecting a notification opens its run.
+- **Evidence:** browser renderer preview at 1440 × 900 using an isolated preload substitute for the calls already used by the shell. S15 New, Import and Local all reached Review with creation disabled and reopened at Review in EN light/dark and AR light/dark. S10 exact-key lookup and the unmatched-query handoff, and S06 offline, thread expansion and empty Info were checked in EN light and AR dark. No new tests or VM e2e run. The repository-wide `pnpm verify` stops at a pre-existing Prettier error in `apps/desktop/src/renderer/sign-in.tsx`, reproduced against `HEAD`.
+- **Decisions:** the wizard uses an entered repository URL until host search is available. Drafts are kept in memory, scoped to the active workspace. No success or failure of a backend action is simulated in the product. The catalog fixture was regenerated with the existing formatter script.
+
+### Figma coverage
+
+The table locates the design groups and identifies where to continue. Presence of a renderer does not establish parity with its frame states.
+
+| Figma page | Sections | Branch coverage to continue |
+|---|---|---|
+| `6:2` First run and sign-in | S12 | Existing first run and sign-in. Reconcile individual setup and authentication states. |
+| `6:3` Workspace overview | S14 | Existing checklist and dashboard. Review real setup transitions and project states. |
+| `1:3` Home | S01 | Existing main and rail layout. Approval, question and digest states remain open. |
+| `6:4` New project | S15 | D1–D7 and Keep draft in this pass. Repository search, discovery and provisioning progress, failure and ready states remain open. |
+| `1:4` Board | S02 | Existing run-backed Board. Compare project columns, drag, backlog and dependency states. |
+| `1:5` Task detail | S03 | Existing run-backed detail surface. Compare all tabs and discussion states. |
+| `119:51013` Plan proposal | S11 | No dedicated screen yet. The review and inline task editor were read through Figma MCP. |
+| `94:2` Approval | S05 | No dedicated review yet. The review, deny, rule, decided and expired frames were read through Figma MCP. |
+| `1:6` Agents and Runs | S04, S07, S25 | Existing Agents, Run and Side Workspace. Compare lifecycle controls, run tabs, terminal and account states. |
+| `1:7` Usage and Credits | S08, S18 | Existing Usage and Library. Compare historical periods, lists, filters, budgets and item states. |
+| `1:8` Settings and Policies | S09 and theme trials | Existing modal and local preferences. Compare every section, dialogs and policy controls. |
+| `162:2` Languages and text | S17 | Existing language preferences. Catalog editor and language-pack states remain open. |
+| `1:9` Notifications | S06 | Run-derived tabs, threads and offline in this pass. Reply, delivery and quiet hours remain open. |
+| `1:10` Command palette | S10 | Query, suggestions and Assistant handoff in this pass. Action previews, closest matches and Planner flow remain open. |
+| `6:5` Assistant | S16 | Existing basic-mode panel. Compare rich replies, attachments, sources, menus and failure states. |
+| `245:470` Lifecycle | S19–S24 | Security, Automations, Specifications, Operations, Agent performance and Discussion still need the designed UI. |
+| `829:71` System | S26 | Existing System screen. Compare Processes, Resources, Licences and Modules. |
+| `839:71` System status and members | S27 | Existing service status and member surfaces. Check first-run service, members and status variants. |
+| `853:10781` App level | S28 | Existing app-level routes. Compare navigation, ownership and global settings frames. |
+| `0:1`, `1:12`, `1:13` and separators | Cover, prototype flows, Explorations, two empty separators | Prototype frames point to reusable screen states. Cover and Explorations are inventoried for review. |
+
 ## Done
 - **Central Design Tokens (`@diwan/tokens`, `DIW-943`)**:
   - Updated Figma variable export (`packages/tokens/figma/variables.json`, 7 collections / 357 variables: `Primitives`, `Accent`, `Color`, `Dimension`, `Language`, `Font options`, `Brand`) with `Readex Pro` (`font/sans`) and `IBM Plex Mono` (`font/mono`).

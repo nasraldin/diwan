@@ -15,7 +15,7 @@ import { type FlowState, initialState, resumeState } from "./first-run/flow.js";
 import { SessionCover } from "./first-run/session-cover.js";
 import { Home } from "./home.js";
 import { SCREEN_TRANSITION } from "./motion.js";
-import { useRoute } from "./route.js";
+import { type Route, navigate, useRoute } from "./route.js";
 import { RunView } from "./run-view.js";
 import { AgentsScreen } from "./screens/agents.js";
 import { BoardScreen } from "./screens/board.js";
@@ -346,18 +346,21 @@ function SignedIn({ ownerName }: Readonly<{ ownerName: string }>): React.JSX.Ele
   );
 }
 
+const overviewRoute = { page: "overview" } as const satisfies Route;
+
 function SignedInRoutes(): React.JSX.Element {
   const route = useRoute();
-  const { ownerName, runs, runners, failed, refresh } = useShell();
-  const shellDefaults = useSignedInShellDefaults(route, runners, runs);
+  const { activeWorkspace, ownerName, runs, runners, failed, refresh } = useShell();
+  const wizardOpen = route.page === "new-project";
+  const pageRoute = wizardOpen ? overviewRoute : route;
+  const shellDefaults = useSignedInShellDefaults(pageRoute, runners, runs);
 
-  const routeKey = route.page === "run" ? `run-${route.runId}` : route.page;
+  const routeKey = pageRoute.page === "run" ? `run-${pageRoute.runId}` : pageRoute.page;
   let page: React.JSX.Element;
-  if (route.page === "overview") page = <OverviewScreen />;
+  if (pageRoute.page === "overview") page = <OverviewScreen />;
   else if (route.page === "board") page = <BoardScreen />;
   else if (route.page === "agents") page = <AgentsScreen />;
   else if (route.page === "library") page = <LibraryScreen />;
-  else if (route.page === "new-project") page = <NewProjectWizardScreen />;
   else if (route.page === "system") page = <SystemScreen initialTab="status" />;
   else if (route.page === "workspaces") page = <SystemScreen initialTab="workspaces" />;
   else if (route.page === "machines") page = <SystemScreen initialTab="machines" />;
@@ -389,6 +392,13 @@ function SignedInRoutes(): React.JSX.Element {
             {page}
           </motion.div>
         </AnimatePresence>
+        <NewProjectWizardScreen
+          key={activeWorkspace?.id}
+          open={wizardOpen}
+          onClose={() => {
+            navigate(overviewRoute);
+          }}
+        />
       </AppShell>
     </ShellChromeProvider>
   );

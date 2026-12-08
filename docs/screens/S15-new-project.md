@@ -69,3 +69,9 @@ The Assistant filling the wizard from a sentence is designed with S16.
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the wizard stays the same size and centres in the wider space.
 
 **Flow states (DIW-012):** Desktop App › 00c, section *S15 · Flow states (DIW-012)*: D7, provisioning and ready for Ajrly in the Home workspace with the Next.js template (F0, `386:25471`, `386:27147`, `386:28639`). Every row is in EN·Light · EN·Dark · AR·Light · AR·Dark; prototypes: [DIW-012 evidence](../design-evidence/DIW-012/README.md).
+
+## Desktop UI implementation (DIW-205)
+
+Open **New project** from the sidebar, the command palette or the workspace's Overview. The wizard opens over Overview and follows D1–D7. Import and local folder drafts skip Starting point. Back and the Review edit buttons preserve the entered values. **Keep draft** retains the current step and values in the renderer while the workspace stays selected.
+
+The review shows the draft and its proposed setup. **Create project** stays disabled until the project provisioning workflow is available. Import takes a repository URL while host search is unavailable. Repository availability, automatic discovery, command validation and the provisioning and Ready screens are pending. The app can still create a workspace from System and start a run from Home.

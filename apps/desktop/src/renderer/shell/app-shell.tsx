@@ -20,11 +20,12 @@ import {
 } from "@diwan/ui";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
+import { displayText } from "../agent-text.js";
 import { characterNameKey } from "../assistant-character.js";
 import { CharacterMark } from "../character-mark.js";
 import { desktop } from "../bridge.js";
 import { useT } from "../i18n.js";
-import { isLive } from "../present.js";
+import { agentOf, badgeOf, isLive } from "../present.js";
 import { navigate } from "../route.js";
 import { setupChecklist } from "../screens/overview-setup.js";
 import { SettingsModalContainer } from "../screens/settings-modal.js";
@@ -147,6 +148,7 @@ export function AppShell({
   const accountTriggerRef = useRef<HTMLButtonElement>(null);
   const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState("");
+  const [assistantQuery, setAssistantQuery] = useState("");
 
   useEffect(() => {
     void desktop.window.setSidebarMode(collapsed ? "collapsed" : "expanded");
@@ -188,7 +190,26 @@ export function AppShell({
   }
 
   const paletteItems = useMemo<CommandPaletteItem[]>(() => {
+    const needsYouIds = new Set(shell.needsYouRuns.map(({ id }) => id));
+    const runItems = new Map<string, Run>();
+    for (const run of [...shell.needsYouRuns, ...runs, ...shell.recentRuns]) {
+      if (!runItems.has(run.id)) runItems.set(run.id, run);
+    }
+    const runCommands = [...runItems.values()].map<CommandPaletteItem>((run) => ({
+      id: `run-${run.id}`,
+      group: t(needsYouIds.has(run.id) ? "palette.group.suggestions" : "palette.group.runs"),
+      icon: "Board",
+      tile: needsYouIds.has(run.id) ? "orange" : "indigo",
+      title: displayText(run.title || run.branch),
+      subtitle: `${run.taskKey} · ${t(badgeOf(run.state).key)} · ${agentOf(run.adapter).name}`,
+      keywords: run.branch,
+      matchKey: run.taskKey,
+      onSelect: () => {
+        navigate({ page: "run", runId: run.id });
+      },
+    }));
     const items: CommandPaletteItem[] = [
+      ...runCommands.filter((item) => item.group === t("palette.group.suggestions")),
       {
         id: "nav-home",
         group: t("palette.group.navigate"),
@@ -273,6 +294,16 @@ export function AppShell({
         },
       },
       {
+        id: "act-pause-runs",
+        group: t("palette.group.actions"),
+        icon: shell.globalPaused ? "Play" : "Pause",
+        title: t(shell.globalPaused ? "shell.resumeAll" : "shell.pauseAll"),
+        shortcut: "⌘⇧P",
+        onSelect: () => {
+          shell.setPauseConfirmOpen(true);
+        },
+      },
+      {
         id: "act-settings",
         group: t("palette.group.actions"),
         icon: "Settings",
@@ -316,18 +347,7 @@ export function AppShell({
       },
     ];
 
-    for (const run of runs) {
-      items.push({
-        id: `run-${run.id}`,
-        group: t("palette.group.runs"),
-        icon: "Agent",
-        title: run.title || run.branch,
-        subtitle: `${run.adapter} · ${run.state}`,
-        onSelect: () => {
-          navigate({ page: "run", runId: run.id });
-        },
-      });
-    }
+    items.push(...runCommands.filter((item) => item.group !== t("palette.group.suggestions")));
 
     for (const ws of shell.workspaces) {
       items.push({
@@ -779,15 +799,13 @@ export function AppShell({
         </div>
       )}
 
-      {askOverlayOpen && (
-        <div
-          ref={askPanelRef}
-          className="dw-app__dock-side"
-          data-expanded={shell.sidePanelExpanded || undefined}
-        >
-          <DockedSidePanel />
-        </div>
-      )}
+      <div
+        ref={askPanelRef}
+        className="dw-app__dock-side"
+        data-expanded={askOverlayOpen && shell.sidePanelExpanded ? true : undefined}
+      >
+        <DockedSidePanel query={assistantQuery} setQuery={setAssistantQuery} />
+      </div>
 
       <CommandPalette
         open={shell.commandPaletteOpen}
@@ -796,17 +814,20 @@ export function AppShell({
         onQueryChange={setPaletteQuery}
         placeholder={t("palette.placeholder")}
         items={paletteItems}
-        noResultsTitle={t("palette.noResults")}
+        noResultsTitle={t("palette.noQueryMatches", { query: paletteQuery.trim() })}
         noResultsDescription={t("palette.noResultsHint")}
-        askLabel={askLabel}
-        onAskAssistant={() => {
-          shell.setCommandPaletteOpen(false);
+        emptyTitle={t("palette.noResults")}
+        askGroup={t("palette.group.ask")}
+        askLabel={t("palette.askQuery", { query: paletteQuery.trim() })}
+        onAskAssistant={(query) => {
+          setAssistantQuery(query);
+          setPaletteQuery("");
           shell.setSidePanel("assistant");
         }}
         hints={[
           { keys: ["↑", "↓"], label: t("palette.hintNavigate") },
           { keys: ["↵"], label: t("palette.hintSelect") },
-          { keys: ["Esc"], label: t("common.close") },
+          { keys: ["⌘↵"], label: t("shortcuts.askAssistant") },
         ]}
       />
 

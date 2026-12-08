@@ -159,6 +159,8 @@ sequenceDiagram
 
 [17 §6](../17-first-run-and-project-lifecycle.md#6-part-d--project-lifecycle), `ProjectProvisionWorkflow` (DIW-206). Starts when the owner finishes the wizard (S15); needs a workspace, a machine and, unless the project is local-only, a code host connection.
 
+The desktop currently edits a project draft in the renderer and stops at Review. Draft data stays in memory while its workspace stays selected. The sequence below describes the planned submission and provisioning path.
+
 ```mermaid
 sequenceDiagram
   actor Owner
@@ -167,7 +169,7 @@ sequenceDiagram
   participant Pol as Policy engine
   participant Host as Code host
   participant R as Runner
-  Owner->>App: wizard D1–D8, review, create
+  Owner->>App: wizard D1–D7, review, create
   App->>WF: start (project spec)
   WF->>WF: step P1 validate name, key, folder
   WF->>Pol: decide(repo.create)
@@ -182,6 +184,7 @@ sequenceDiagram
     WF-->>Owner: stops at that step with a fix-it action
     Owner->>WF: retry (resumes from the failed step)
   end
+  WF-->>App: project ready (D8)
 ```
 
 Each step is idempotent. A created repository is never deleted automatically. The steps `P1`–`P11` here are provisioning steps; plan tasks are written with two digits (`P01`–`P44`).

@@ -8,7 +8,8 @@ import type { IconName } from "./icons.js";
 import { KeyboardHintRow, type KeyboardHintItem } from "./kbd.js";
 import { Divider } from "./primitives.js";
 
-export type ModalSize = "358" | "520" | "568" | "640" | "880" | "900" | "1040" | "1120" | "full";
+export type ModalSize =
+  "358" | "520" | "568" | "640" | "880" | "900" | "960" | "1040" | "1120" | "full";
 
 export interface ModalShellProps {
   open: boolean;

@@ -1,24 +1,26 @@
 import {
+  Banner,
   CapsuleButton,
   ChatBubble,
   ComposerWithControls,
   Divider,
   EmptyState,
+  GlassIconButton,
   NotificationItem,
-  SegmentedControl,
   SidePanelShell,
   SideWorkspaceFrame,
+  Tabs,
   ToolTile,
   type WorkspaceTabItem,
 } from "@diwan/ui";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { api, useRunEvents } from "../api.js";
+import { api, useConnection, useRunEvents } from "../api.js";
 import { displayText } from "../agent-text.js";
 import { characterNameKey } from "../assistant-character.js";
 import { CharacterMark } from "../character-mark.js";
 import { useT } from "../i18n.js";
-import { agentOf, isLive } from "../present.js";
+import { agentOf, badgeOf, formatTime, isLive } from "../present.js";
 import { navigate } from "../route.js";
 import { TerminalView } from "../terminal-view.js";
 import { useOptionalUiPrefs, useUiPrefs } from "../ui-prefs.js";
@@ -33,8 +35,12 @@ interface AssistantMessage {
 }
 
 /** Side panel docking S06 (Inbox / Notifications) and S16 (Diwan Assistant). */
-export function DockedSidePanel(): React.JSX.Element | null {
-  const { t } = useT();
+export function DockedSidePanel({
+  query,
+  setQuery,
+}: Readonly<{ query: string; setQuery: (query: string) => void }>): React.JSX.Element | null {
+  const { t, intl } = useT();
+  const connection = useConnection();
   const uiPrefs = useOptionalUiPrefs();
   const assistantName = t(characterNameKey(uiPrefs?.prefs.character ?? "robot"));
   const {
@@ -48,12 +54,10 @@ export function DockedSidePanel(): React.JSX.Element | null {
     accounts,
     workspaces,
     needsYouRuns,
-    refresh,
   } = useShell();
 
-  const [inboxFilter, setInboxFilter] = useState<"all" | "needs-you" | "updates">("all");
+  const [inboxFilter, setInboxFilter] = useState<"needsYou" | "updates" | "info">("needsYou");
   const [readIds, setReadIds] = useState<Set<string>>(() => new Set());
-  const [query, setQuery] = useState("");
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
 
   const notifications = useMemo(() => {
@@ -77,27 +81,55 @@ export function DockedSidePanel(): React.JSX.Element | null {
         let severity: "critical" | "needs-you" | "update" | "info" = "update";
         if (run.state === "failed") severity = "critical";
         else if (isNeeds) severity = "needs-you";
-        const ts = run.startedAt
-          ? new Date(run.startedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-          : "—";
+        const timestamp = run.endedAt ?? run.startedAt;
         return {
           id: run.id,
           run,
           severity,
           isNeeds,
           title: run.title || displayText(run.branch),
-          body: `${agent.name} · ${run.folder ?? "—"}`,
-          timestamp: ts,
+          body: `${run.taskKey} · ${t(badgeOf(run.state).key)} · ${agent.name}`,
+          timestamp,
           read: !isNeeds || readIds.has(run.id),
         };
-      });
-  }, [runs, recentRuns, readIds]);
+      })
+      .sort((left, right) => (right.timestamp ?? "").localeCompare(left.timestamp ?? ""));
+  }, [runs, recentRuns, readIds, t]);
 
-  const filteredNotifications = useMemo(() => {
-    if (inboxFilter === "needs-you") return notifications.filter((n) => n.isNeeds);
-    if (inboxFilter === "updates") return notifications.filter((n) => !n.isNeeds);
-    return notifications;
-  }, [notifications, inboxFilter]);
+  const attention = notifications.filter((notification) => notification.isNeeds);
+  const updates = notifications.filter((notification) => !notification.isNeeds);
+  const visible = inboxFilter === "needsYou" ? attention : inboxFilter === "updates" ? updates : [];
+  const threads = new Map<string, (typeof visible)[number][]>();
+  for (const notification of visible) {
+    const key =
+      inboxFilter === "updates"
+        ? (notification.run.workItemId ?? notification.run.taskKey)
+        : notification.id;
+    const thread = threads.get(key) ?? [];
+    thread.push(notification);
+    threads.set(key, thread);
+  }
+
+  function renderNotification(item: (typeof visible)[number]): React.JSX.Element {
+    function openRun(): void {
+      setReadIds((current) => new Set(current).add(item.id));
+      navigate({ page: "run", runId: item.run.id });
+      setSidePanel(null);
+    }
+    return (
+      <NotificationItem
+        key={item.id}
+        severity={item.severity}
+        read={item.read}
+        title={item.title}
+        body={item.body}
+        timestamp={item.timestamp === null ? "—" : formatTime(item.timestamp, intl)}
+        actionLabel={t("common.open")}
+        onSelect={openRun}
+        onAction={openRun}
+      />
+    );
+  }
 
   const answerLocally = useCallback(
     async (promptText: string) => {
@@ -191,7 +223,6 @@ export function DockedSidePanel(): React.JSX.Element | null {
           ...(actions.length > 0 ? { actions } : {}),
         },
       ]);
-      setQuery("");
     },
     [runs, runners, accounts, workspaces, needsYouRuns, t],
   );
@@ -223,28 +254,30 @@ export function DockedSidePanel(): React.JSX.Element | null {
       header={
         sidePanel === "inbox" ? (
           <div className="dw-side-panel-head-controls">
-            <SegmentedControl
-              name="inbox-filter"
-              value={inboxFilter}
-              onChange={(val) => {
-                setInboxFilter(val);
-              }}
-              options={[
-                { value: "all", label: t("inbox.filter.all") },
-                { value: "needs-you", label: t("inbox.filter.needsYou") },
-                { value: "updates", label: t("inbox.filter.updates") },
+            <Tabs
+              idPrefix="inbox"
+              label={t("inbox.title")}
+              selected={inboxFilter}
+              onSelect={setInboxFilter}
+              items={[
+                {
+                  id: "needsYou",
+                  label: t("inbox.filter.needsYou"),
+                  count: String(attention.length),
+                },
+                { id: "updates", label: t("inbox.filter.updates"), count: String(updates.length) },
+                { id: "info", label: t("inbox.filter.info") },
               ]}
             />
-            {readIds.size < notifications.length && (
-              <CapsuleButton
-                variant="Plain"
-                size="MD"
+            {notifications.some((item) => !item.read) && (
+              <GlassIconButton
+                icon="Check"
+                label={t("inbox.markAllRead")}
+                title={t("inbox.markAllRead")}
                 onClick={() => {
                   setReadIds(new Set(notifications.map((n) => n.id)));
                 }}
-              >
-                {t("inbox.markAllRead")}
-              </CapsuleButton>
+              />
             )}
           </div>
         ) : (
@@ -262,7 +295,10 @@ export function DockedSidePanel(): React.JSX.Element | null {
           <ComposerWithControls
             value={query}
             onChange={setQuery}
-            onSubmit={() => void answerLocally(query)}
+            onSubmit={() => {
+              setQuery("");
+              void answerLocally(query);
+            }}
             label={t("assistant.title")}
             placeholder={t("assistant.placeholder")}
             sendLabel={t("assistant.send")}
@@ -284,35 +320,51 @@ export function DockedSidePanel(): React.JSX.Element | null {
       }
     >
       {sidePanel === "inbox" ? (
-        <div className="dw-inbox-list">
-          {filteredNotifications.length === 0 ? (
-            <EmptyState icon="Inbox" title={t("inbox.empty.title")} body={t("inbox.empty.body")} />
+        <div
+          className="dw-inbox-list"
+          role="tabpanel"
+          id={`inbox-panel-${inboxFilter}`}
+          aria-labelledby={`inbox-tab-${inboxFilter}`}
+        >
+          {!connection.connected && (
+            <Banner
+              tone="Offline"
+              title={
+                connection.lastSynced === null
+                  ? t("home.offline.reconnecting")
+                  : t("home.offline.title", {
+                      time: formatTime(connection.lastSynced.toISOString(), intl),
+                    })
+              }
+            />
+          )}
+          {threads.size === 0 ? (
+            <EmptyState
+              icon="Inbox"
+              title={t(`inbox.empty.${inboxFilter}.title`)}
+              body={t(`inbox.empty.${inboxFilter}.body`)}
+            />
           ) : (
-            filteredNotifications.map((item) => (
-              <NotificationItem
-                key={item.id}
-                severity={item.severity}
-                read={item.read}
-                title={item.title}
-                body={item.body}
-                timestamp={item.timestamp}
-                actionLabel={
-                  item.run.state === "paused" ? t("run.action.resume") : t("common.open")
-                }
-                onAction={() => {
-                  if (item.run.state === "paused") {
-                    void api.resumeRun(item.run.id).then(refresh);
-                  } else {
-                    setReadIds((s) => new Set(s).add(item.id));
-                    navigate({ page: "run", runId: item.run.id });
-                  }
-                }}
-                onSelect={() => {
-                  setReadIds((s) => new Set(s).add(item.id));
-                  navigate({ page: "run", runId: item.run.id });
-                }}
-              />
-            ))
+            [...threads.entries()].map(([key, thread]) => {
+              const [latest, ...earlier] = thread;
+              if (latest === undefined) return null;
+              return (
+                <div className="dw-inbox-thread" key={key}>
+                  {renderNotification(latest)}
+                  {earlier.length > 0 && (
+                    <details>
+                      <summary className="dw-type-body-s dw-text-accent">
+                        {t("inbox.thread.more", {
+                          count: earlier.length,
+                          task: latest.run.taskKey,
+                        })}
+                      </summary>
+                      {earlier.map(renderNotification)}
+                    </details>
+                  )}
+                </div>
+              );
+            })
           )}
         </div>
       ) : (

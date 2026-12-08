@@ -28,6 +28,7 @@ export function useSignedInShellDefaults(
         break;
       case "overview":
       case "lifecycle":
+      case "new-project":
         current = "overview";
         trail = [
           { id: "ws", content: workspaceName },
@@ -53,12 +54,6 @@ export function useSignedInShellDefaults(
       case "library":
         current = "library";
         trail = [{ id: "library", content: t("nav.library") }];
-        break;
-      case "new-project":
-        trail = [
-          { id: "workspaces", content: t("nav.workspaces") },
-          { id: "new-project", content: t("wizard.title") },
-        ];
         break;
       case "system":
       case "workspaces":

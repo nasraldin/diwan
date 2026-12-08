@@ -283,19 +283,18 @@ export function OverviewScreen(): React.JSX.Element {
       <section className="dw-overview__section">
         <SectionHeader label={t("overview.projects")} />
         <div className="dw-project-cards">
-          <div
+          <button
+            type="button"
             className="dw-project-card dw-project-card--new"
-            data-locked="true"
-            aria-describedby="overview-new-project-why"
+            onClick={() => {
+              navigate({ page: "new-project" });
+            }}
           >
             <span className="dw-project-card__plus">
-              <Icon name="Lock" size={18} />
+              <Icon name="Plus" size={18} />
             </span>
             <span className="dw-type-body-m-strong">{t("overview.newProject")}</span>
-            <span id="overview-new-project-why" className="dw-type-caption dw-text-tertiary">
-              {t("setup.project.why")}
-            </span>
-          </div>
+          </button>
         </div>
       </section>
 

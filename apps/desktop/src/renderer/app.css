@@ -1099,6 +1099,15 @@ body {
   flex-direction: column;
   gap: 8px;
 }
+.dw-inbox-thread,
+.dw-inbox-thread details[open] {
+  display: grid;
+  gap: var(--ds-space-6);
+}
+.dw-inbox-thread summary {
+  padding: var(--ds-space-4) var(--ds-space-8);
+  cursor: pointer;
+}
 .dw-assistant-empty {
   display: flex;
   flex-direction: column;
@@ -1284,9 +1293,10 @@ body {
   align-items: center;
   justify-content: center;
   text-align: center;
+  cursor: pointer;
 }
-.dw-project-card--new[data-locked="true"] {
-  opacity: 0.7;
+.dw-project-card--new:hover {
+  border-color: var(--ds-border-accent);
 }
 .dw-project-card__plus {
   display: grid;
@@ -1667,67 +1677,6 @@ body {
   gap: 16px;
 }
 
-/* New Project Wizard */
-.dw-wizard-shell {
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  inline-size: 100%;
-  min-block-size: 560px;
-  max-inline-size: none;
-  border: 1px solid var(--ds-material-hairline);
-  border-radius: var(--ds-radius-2xl);
-  background: var(--ds-material-group);
-  box-shadow: var(--ds-ui-shadow-md);
-  overflow: hidden;
-}
-.dw-wizard-rail {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 24px 18px;
-  background: var(--ds-bg-subtle);
-  border-inline-end: 1px solid var(--ds-material-hairline);
-}
-.dw-wizard-rail p {
-  margin: 0;
-}
-.dw-wizard-rail__steps {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.dw-wizard-main {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 28px;
-}
-.dw-wizard-main__top,
-.dw-wizard-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.dw-wizard-body {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  flex: 1 0 0;
-}
-.dw-wizard-body h1,
-.dw-wizard-body p {
-  margin: 0;
-}
-.dw-wizard-choices {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.dw-wizard-selectors,
 .dw-inline-create-form {
   display: flex;
   flex-direction: column;
@@ -1748,21 +1697,6 @@ body {
   color: var(--ds-text-primary);
   font: 400 14px / 20px var(--ds-font-sans);
 }
-.dw-checkbox-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.dw-wizard-summary {
-  padding: 16px;
-  border: 1px solid var(--ds-material-hairline);
-  border-radius: var(--ds-radius-xl);
-  background: var(--ds-bg-subtle);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .dw-ready-queue {
   display: flex;
   flex-direction: column;

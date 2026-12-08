@@ -1955,6 +1955,13 @@
       "count": 4
     }
   },
+  "inbox.thread.more": {
+    "where": ["S06 · Inbox"],
+    "args": {
+      "count": 3,
+      "task": "AJR-139"
+    }
+  },
   "machines.rowSummary": {
     "args": {
       "online": 2,
@@ -2051,6 +2058,18 @@
       "minutes": 15
     }
   },
+  "palette.askQuery": {
+    "where": ["S10 · Command palette"],
+    "args": {
+      "query": "refund"
+    }
+  },
+  "palette.noQueryMatches": {
+    "where": ["S10 · Command palette"],
+    "args": {
+      "query": "refund"
+    }
+  },
   "prefs.security.passkeysCount": {
     "args": {
       "count": 2
@@ -2074,6 +2093,36 @@
   "usage.runs.activeAccounts": {
     "args": {
       "count": 2
+    }
+  },
+  "wizard.basics.keyHint": {
+    "where": ["S15 · New project"],
+    "args": {
+      "key": "AJR"
+    }
+  },
+  "wizard.code.inWorkspace": {
+    "where": ["S15 · New project"],
+    "args": {
+      "workspace": "Work"
+    }
+  },
+  "wizard.review.commandCount": {
+    "where": ["S15 · New project"],
+    "args": {
+      "count": 5
+    }
+  },
+  "wizard.review.editStep": {
+    "where": ["S15 · New project"],
+    "args": {
+      "step": "Code"
+    }
+  },
+  "wizard.review.templatePlan": {
+    "where": ["S15 · New project"],
+    "args": {
+      "template": "Node + TypeScript"
     }
   },
   "wizard.stepOf": {
