@@ -15,6 +15,7 @@ import {
   SettingsGroup,
   SettingsRow,
   Tag,
+  TextArea,
   TextField,
   Toggle,
 } from "@diwan/ui";
@@ -103,17 +104,15 @@ function TextEditor({
   }
 
   return (
-    <label className="dw-type-body-s-strong">
-      {t("languagesPreview.yourText")}
-      <textarea
-        dir={direction(base)}
-        rows={4}
-        value={text}
-        onChange={(event) => {
-          onChange(event.currentTarget.value);
-        }}
-      />
-    </label>
+    <TextArea
+      label={t("languagesPreview.yourText")}
+      dir={direction(base)}
+      rows={4}
+      value={text}
+      onChange={(event) => {
+        onChange(event.currentTarget.value);
+      }}
+    />
   );
 }
 
@@ -626,19 +625,17 @@ export function LanguagesPreview(): React.JSX.Element {
           )}
           {mode === "import" && (
             <div className="dw-review-card dw-review-fields">
-              <label className="dw-type-body-s-strong">
-                {t("languagesPreview.importJson")}
-                <textarea
-                  rows={6}
-                  dir="ltr"
-                  value={importText}
-                  maxLength={24000}
-                  onChange={(event) => {
-                    setImportText(event.currentTarget.value);
-                    setPick({});
-                  }}
-                />
-              </label>
+              <TextArea
+                label={t("languagesPreview.importJson")}
+                rows={6}
+                dir="ltr"
+                value={importText}
+                maxLength={24000}
+                onChange={(event) => {
+                  setImportText(event.currentTarget.value);
+                  setPick({});
+                }}
+              />
               {importError && (
                 <InlineAlert tone="Error" title={t("languagesPreview.importError")} />
               )}

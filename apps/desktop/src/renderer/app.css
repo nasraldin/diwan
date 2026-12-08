@@ -367,17 +367,6 @@ body {
   color: var(--ds-text-primary);
   font: 500 13px / var(--ds-type-body-s-strong-line-height) var(--ds-font-sans);
 }
-.dw-textarea {
-  box-sizing: border-box;
-  min-block-size: 96px;
-  padding: 10px 12px;
-  border: 1px solid var(--ds-border-input);
-  border-radius: 10px;
-  background: var(--ds-material-group);
-  color: var(--ds-text-primary);
-  font: 400 14px / var(--ds-type-body-m-line-height) var(--ds-font-sans);
-  resize: vertical;
-}
 .dw-form-error {
   margin: 0;
   color: var(--ds-text-danger);

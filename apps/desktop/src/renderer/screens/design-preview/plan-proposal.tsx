@@ -9,6 +9,7 @@ import {
   ProposedTaskRow,
   SectionHeader,
   Tag,
+  TextArea,
   TextField,
 } from "@diwan/ui";
 import { useId, useState } from "react";
@@ -208,16 +209,14 @@ function PlanTaskEditor({
           </select>
         </label>
       </div>
-      <label className="dw-type-body-s-strong">
-        {t("planPreview.criteria")}
-        <textarea
-          rows={3}
-          value={task.criteria}
-          onChange={(event) => {
-            onChange({ criteria: event.currentTarget.value });
-          }}
-        />
-      </label>
+      <TextArea
+        label={t("planPreview.criteria")}
+        rows={3}
+        value={task.criteria}
+        onChange={(event) => {
+          onChange({ criteria: event.currentTarget.value });
+        }}
+      />
       <div className="dw-review-field-pair">
         <TextField
           label={t("planPreview.labels")}
@@ -284,17 +283,15 @@ export function PlanFeaturePreview(): React.JSX.Element {
           if (description.trim()) setSubmitted(true);
         }}
       >
-        <label>
-          {t("planFeature.feature")}
-          <textarea
-            required
-            rows={5}
-            value={description}
-            onChange={(event) => {
-              setDescription(event.target.value);
-            }}
-          />
-        </label>
+        <TextArea
+          label={t("planFeature.feature")}
+          required
+          rows={5}
+          value={description}
+          onChange={(event) => {
+            setDescription(event.target.value);
+          }}
+        />
         <p className="dw-text-secondary">{t("planFeature.estimate")}</p>
         <div className="dw-review-actions">
           <CapsuleButton type="button" variant="Glass" onClick={close}>
@@ -620,16 +617,14 @@ export function PlanProposalPreview({
         }}
       >
         <div className="dw-review-fields">
-          <label className="dw-type-body-s-strong">
-            {t("planPreview.notes")}
-            <textarea
-              value={notes}
-              rows={4}
-              onChange={(event) => {
-                setNotes(event.currentTarget.value);
-              }}
-            />
-          </label>
+          <TextArea
+            label={t("planPreview.notes")}
+            value={notes}
+            rows={4}
+            onChange={(event) => {
+              setNotes(event.currentTarget.value);
+            }}
+          />
         </div>
       </ModalShell>
     </div>

@@ -1,5 +1,5 @@
 import type { ProviderAccount, Runner } from "@diwan/contracts";
-import { CapsuleButton, Dialog, TextField } from "@diwan/ui";
+import { CapsuleButton, Dialog, TextArea, TextField } from "@diwan/ui";
 import { type SyntheticEvent, useEffect, useId, useState } from "react";
 
 import { api, problemKey } from "./api.js";
@@ -24,7 +24,7 @@ export function StartRunDialog({
   runners,
 }: Readonly<StartRunDialogProps>): React.JSX.Element {
   const { t } = useT();
-  const ids = { machine: useId(), agent: useId(), prompt: useId() };
+  const ids = { machine: useId(), agent: useId() };
   const online = runners.filter((runner) => runner.state === "online");
   const [local, setLocal] = useState(false);
   const [accounts, setAccounts] = useState<ProviderAccount[]>([]);
@@ -231,21 +231,16 @@ export function StartRunDialog({
             setTitle(event.target.value);
           }}
         />
-        <div className="dw-field">
-          <label className="dw-field__label" htmlFor={ids.prompt}>
-            {t("start.prompt")}
-          </label>
-          <textarea
-            id={ids.prompt}
-            className="dw-textarea"
-            dir="auto"
-            value={prompt}
-            maxLength={20_000}
-            onChange={(event) => {
-              setPrompt(event.target.value);
-            }}
-          />
-        </div>
+        <TextArea
+          label={t("start.prompt")}
+          rows={4}
+          dir="auto"
+          value={prompt}
+          maxLength={20_000}
+          onChange={(event) => {
+            setPrompt(event.target.value);
+          }}
+        />
         {error !== null && (
           <p className="dw-form-error" role="alert">
             {t(error)}

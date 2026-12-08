@@ -10,6 +10,7 @@ import {
   LibraryItem,
   SideSheetShell,
   Tabs,
+  TextArea,
   TextField,
   Toggle,
   type ChartState,
@@ -201,16 +202,14 @@ export function AgentsPreview(): React.JSX.Element {
               setRole(undefined);
             }}
           >
-            <label>
-              {t("management.profile.instructions")}
-              <textarea
-                rows={4}
-                value={draft.instructions}
-                onChange={(event) => {
-                  setDraft({ ...draft, instructions: event.target.value });
-                }}
-              />
-            </label>
+            <TextArea
+              label={t("management.profile.instructions")}
+              rows={4}
+              value={draft.instructions}
+              onChange={(event) => {
+                setDraft({ ...draft, instructions: event.target.value });
+              }}
+            />
             <Toggle
               label={t("management.profile.repoSkills")}
               checked={draft.skills}

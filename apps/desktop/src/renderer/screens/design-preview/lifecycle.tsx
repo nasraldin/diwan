@@ -9,6 +9,7 @@ import {
   SideSheetShell,
   Tabs,
   Tag,
+  TextArea,
   TextField,
   TimelineEvent,
   Toggle,
@@ -136,16 +137,14 @@ export function SecurityPreview(): React.JSX.Element {
           />
         </PreviewHeading>
         <div className="dw-review-card dw-review-fields">
-          <label className="dw-type-body-s-strong">
-            {t("approvalPreview.reason")}
-            <textarea
-              rows={3}
-              value={reason}
-              onChange={(event) => {
-                setReason(event.currentTarget.value);
-              }}
-            />
-          </label>
+          <TextArea
+            label={t("approvalPreview.reason")}
+            rows={3}
+            value={reason}
+            onChange={(event) => {
+              setReason(event.currentTarget.value);
+            }}
+          />
           <label className="dw-select-field">
             <span className="dw-type-body-s-strong">{t("lifecycle.security.expires")}</span>
             <select
@@ -372,20 +371,18 @@ export function AutomationsPreview(): React.JSX.Element {
               {t("lifecycle.automations.labelled")}
             </p>
           )}
-          <label className="dw-type-body-s-strong">
-            {t(
+          <TextArea
+            label={t(
               trigger === "schedule"
                 ? "lifecycle.automations.prompt"
                 : "lifecycle.automations.onlyIf",
             )}
-            <textarea
-              value={notes}
-              rows={3}
-              onChange={(event) => {
-                setNotes(event.currentTarget.value);
-              }}
-            />
-          </label>
+            value={notes}
+            rows={3}
+            onChange={(event) => {
+              setNotes(event.currentTarget.value);
+            }}
+          />
           <TextField
             type="number"
             min={1}
@@ -511,16 +508,14 @@ export function SpecificationsPreview(): React.JSX.Element {
           <PreviewBack onClick={goList} />
         </PreviewHeading>
         <div className="dw-review-card dw-review-fields">
-          <label className="dw-type-body-s-strong">
-            {t("lifecycle.spec.describe")}
-            <textarea
-              rows={5}
-              value={description}
-              onChange={(event) => {
-                setDescription(event.currentTarget.value);
-              }}
-            />
-          </label>
+          <TextArea
+            label={t("lifecycle.spec.describe")}
+            rows={5}
+            value={description}
+            onChange={(event) => {
+              setDescription(event.currentTarget.value);
+            }}
+          />
           <CapsuleButton
             variant="Prominent"
             disabled={description.trim() === ""}

@@ -9,6 +9,7 @@ import {
   RadioGroup,
   SegmentedControl,
   TemplateTile,
+  TextArea,
   TextField,
 } from "@diwan/ui";
 import { type ReactNode, useState } from "react";
@@ -53,29 +54,6 @@ function Group({
   );
 }
 
-function Multiline({
-  label,
-  value,
-  onChange,
-}: Readonly<{
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-}>): React.JSX.Element {
-  return (
-    <label className="dw-project-wizard__area">
-      <span className="dw-type-body-s-strong">{label}</span>
-      <textarea
-        value={value}
-        rows={2}
-        onChange={(event) => {
-          onChange(event.currentTarget.value);
-        }}
-      />
-    </label>
-  );
-}
-
 export function BasicsStep({ draft, update }: Readonly<StepProps>): React.JSX.Element {
   const { t } = useT();
   const key = draftKey(draft);
@@ -104,11 +82,11 @@ export function BasicsStep({ draft, update }: Readonly<StepProps>): React.JSX.El
           }}
         />
       </div>
-      <Multiline
+      <TextArea
         label={t("wizard.basics.description")}
         value={draft.description}
-        onChange={(value) => {
-          update("description", value);
+        onChange={(event) => {
+          update("description", event.currentTarget.value);
         }}
       />
       <Group label={t("firstRun.workspace.colour")}>
@@ -337,11 +315,11 @@ export function StarterStep({ draft, update }: Readonly<StepProps>): React.JSX.E
         </div>
       )}
       {draft.starter === "describe" && (
-        <Multiline
+        <TextArea
           label={t("wizard.starter.idea")}
           value={draft.idea}
-          onChange={(value) => {
-            update("idea", value);
+          onChange={(event) => {
+            update("idea", event.currentTarget.value);
           }}
         />
       )}
@@ -388,11 +366,11 @@ export function ContextStep({ draft, update }: Readonly<StepProps>): React.JSX.E
   const { t } = useT();
   return (
     <>
-      <Multiline
+      <TextArea
         label={t("wizard.context.summary")}
         value={draft.summary}
-        onChange={(value) => {
-          update("summary", value);
+        onChange={(event) => {
+          update("summary", event.currentTarget.value);
         }}
       />
       <TextField
@@ -426,11 +404,11 @@ export function ContextStep({ draft, update }: Readonly<StepProps>): React.JSX.E
           update("paths", event.currentTarget.value);
         }}
       />
-      <Multiline
+      <TextArea
         label={t("wizard.context.rules")}
         value={draft.rules}
-        onChange={(value) => {
-          update("rules", value);
+        onChange={(event) => {
+          update("rules", event.currentTarget.value);
         }}
       />
     </>

@@ -227,7 +227,7 @@ export { type Status, StatusBadge, type StatusBadgeProps } from "./status-badge.
 export { StepItem, type StepItemProps, type StepItemState } from "./step-item.js";
 export { type TabItem, Tabs, type TabsProps } from "./tabs.js";
 export { Terminal, type TerminalProps } from "./terminal.js";
-export { TextField, type TextFieldProps } from "./text-field.js";
+export { TextArea, type TextAreaProps, TextField, type TextFieldProps } from "./text-field.js";
 export { isTimeValue, TIME_PATTERN, TimeRange, type TimeRangeProps } from "./time-range.js";
 export { TimelineEvent, type TimelineEventProps } from "./timeline-event.js";
 export { ToolbarControls, type ToolbarControlsProps } from "./toolbar-controls.js";

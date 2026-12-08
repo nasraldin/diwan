@@ -161,22 +161,6 @@
   padding: 0;
 }
 
-.dw-project-wizard__area {
-  display: grid;
-  gap: var(--ds-space-6);
-}
-
-.dw-project-wizard__area textarea {
-  inline-size: 100%;
-  padding: var(--ds-space-12);
-  border: 1px solid var(--ds-border-input);
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-material-group);
-  color: var(--ds-text-primary);
-  font: inherit;
-  resize: vertical;
-}
-
 .dw-project-wizard__summary {
   display: grid;
   padding: var(--ds-space-4) var(--ds-space-16);

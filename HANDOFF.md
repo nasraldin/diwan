@@ -43,6 +43,11 @@ Browser review rendered 29 design routes and seven normal routes in EN light and
 
 Individual Figma frames have not all been reconciled. Outstanding UI work includes remaining first-run variants, additional S09 policy and theme variants, remaining project repository discovery states, protected palette action variants and higher-fidelity media/export viewer states, and the native operating-system tray integration. Runtime-backed operations for the example screens are deferred.
 
+## Multiline desktop fields (8 December 2026)
+
+- New Project, Start a run and the desktop preview forms use the shared Textarea with the same field styling as Text Field. The rich Assistant composer uses its own glass surface and fits its text input within it.
+- Browser measurements reproduced a 26 px overflow on the trailing edge of Basics before the fix. Afterward, the Description edges matched the adjacent input grid at 1280 px in English light and 1000 px in Arabic dark. The remaining multiline fields and the Assistant composer were checked at both sizes.
+
 ## Done
 - **Central Design Tokens (`@diwan/tokens`, `DIW-943`)**:
   - Updated Figma variable export (`packages/tokens/figma/variables.json`, 7 collections / 357 variables: `Primitives`, `Accent`, `Color`, `Dimension`, `Language`, `Font options`, `Brand`) with `Readex Pro` (`font/sans`) and `IBM Plex Mono` (`font/mono`).

@@ -8,6 +8,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--ds-space-6);
+  min-inline-size: 0;
 }
 .dw-text-field__label {
   color: var(--ds-text-primary);
@@ -37,6 +38,23 @@
   font: 400 14px / var(--ds-type-body-m-line-height) var(--ds-font-sans);
   letter-spacing: var(--ds-type-body-m-letter-spacing);
 }
+/* Multiline fields share the label, surface and validation states of single-line fields. */
+.dw-text-field[data-multiline] .dw-text-field__field {
+  align-items: flex-start;
+  block-size: auto;
+}
+
+.dw-text-field[data-multiline] .dw-text-field__input {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: auto;
+  padding-block: var(--ds-space-10);
+  resize: vertical;
+  resize: block;
+}
+
 .dw-text-field__input::placeholder {
   color: var(--ds-text-tertiary);
 }

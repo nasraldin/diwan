@@ -88,7 +88,10 @@
 }
 
 .dw-composer-rich__input {
+  box-sizing: border-box;
   inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   padding-inline: var(--ds-space-6);
   border: 0;
   resize: none;
