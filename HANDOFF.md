@@ -12,7 +12,7 @@
 - **i18n (`@diwan/i18n`)**:
   - Added 285 EN + Modern Standard Arabic UI keys (`packages/i18n/src/locales/{en,ar}.json`), argument samples and Arabic glossary forms (`packages/i18n/src/context.json`), and regenerated `packages/i18n/fixtures/icu-format.json`. Renamed UI-only settings keys under `prefs.*` to keep `settings.*` strictly bound to `@diwan/contracts`.
 - **Desktop App (`apps/desktop`)**:
-  - Added persistent `UiPreferences` schema/IPC (`theme`, `accent`, `colorVision`, `highContrast`, `backdrop`, `backdropImage`, `toolbarLabels`, `terminalFontSize`, `fontUiEn`, `fontUiAr`, `fontCode`, `fontTerminal`) and window controls / image picker IPC (`apps/desktop/src/main/*`).
+  - Added persistent `UiPreferences` schema/IPC (`theme`, `accent`, `colorVision`, `highContrast`, `backdrop`, `backdropImage`, `toolbarLabels`, `character`, `terminalFontSize`, `fontUiEn`, `fontUiAr`, `fontCode`, `fontTerminal`) and window controls / image picker IPC (`apps/desktop/src/main/*`).
   - Implemented `AppShell` (`app-shell.tsx`, `shell-context.tsx`, `side-panels.tsx`) with `WindowBackdrop`, `WindowControls`, `WorkspaceSwitcher`, `MachinesMenu`, `AccountMenu`, toolbar quick actions, `CommandPalette` (`⌘K`), `PauseButton` (`⌘⇧P`), Inbox (`S06`), local-node Assistant (`S16`), and Docked Side Workspace (`S25`).
   - Implemented live-API screens: `home.tsx` (`S01`), `board.tsx` (`S02` + `S03`), `run-view.tsx` (`S04`), `agents.tsx` (`S07`), `usage-view.tsx` (`S08`), `settings-modal.tsx` (`S09` + `S17`), `overview.tsx` (`S14`), `new-project.tsx` (`S15`), `library.tsx` (`S18`), `system.tsx` (`S26`–`S28`).
 
@@ -89,7 +89,28 @@
 - Settings used `t(\`appearance.theme.${mode}\`)` for system/light/dark but those keys were absent, so the UI showed raw IDs. Added EN/AR strings and a catalog regression test. Scanned other dynamic `t(\`…\`)` families in the desktop renderer; no further missing keys.
 
 ## Toolbar Ask in icon-only mode (8 Dec 2026)
-- Ask was a labeled glass capsule with `AssistantAvatar` nested inside (pill-in-pill). In `toolbarLabels: icon-only` it is now a 36×36 circular glass control with `LogoSymbol` only, matching Pause / Bell.
+- Ask was a labeled glass capsule with `AssistantAvatar` nested inside (pill-in-pill). In `toolbarLabels: icon-only` it is a 36×36 circular glass control, the same size as Pause and Bell. The face is the current character (`CharacterMark`), not the bloom.
+
+## Continue stays one screen; character faces in Settings (8 Dec 2026)
+- Continue no longer opens the startup screen on the way to Home. The button stays loading on the lock screen until Home is ready.
+- Appearance → Character lists each Notch face beside its name. The closed control shows the current face and name too. Checked live in Diwan Dev: Robot, Smiling robot, Monkey, Donkey, Omar, Mariam and Talin, with the check on Robot. The list opens upward when it would run off the window. Continue was not clicked on the real profile.
+
+## Page fill on every screen, one control size (8 Dec 2026)
+- Overview setup no longer stops at 720px: the checklist grows and the 320px rail sits at the end of the window. Usage tiles, project cards, agent cards and the library share the row instead of leaving empty tracks. With no accounts, the runs list uses the full width.
+- Fields are 40px (the text field). Buttons, filter chips, health pills and checklist actions are 36px. Cards use the 16px radius.
+
+## Page fill, Ask stays open, character faces (8 Dec 2026)
+- Pages fill the area beside the sidebar. The 1280px cap was leaving a wide empty band on large windows. Home’s main column grows and the 320px rail sits at the end. Board, Overview, Agents, Library, System, Usage, Run and the new-project wizard do the same.
+- Ask and Inbox no longer close when the page is clicked. Close is the panel’s close control, Escape, or opening the other overlay (Ask, Inbox and Side Workspace stay mutually exclusive).
+- Skip setup (no password) does not show “No password was set…” or the session-ended confirmation line.
+- Ask uses the graphite Notch Character MD artwork (Robot, Smiling robot, Monkey, Donkey, Omar, Mariam, Talin) from Diwan — Notch, not a drawn stand-in.
+
+## Sidebar menus, layout switch, search scroll, Ask name (8 Dec 2026)
+- Account and Machines menus open inside the sidebar (`placement="sidebar"`), above the row that opened them. The account card does not repeat the identity; the sidebar row stays visible under it. The card is opaque (`--ds-material-group`) so rows behind it do not show through.
+- Conversation ↔ Step by step keeps one `GuidedWindow`. Only `.dw-guided-page` fades. Welcome and Skip still use the full-screen transition.
+- Command palette list has a definite `max-block-size` and `overflow-y: auto`, so the body scrolls and the hint row stays visible.
+- Ask reads `UiPreferences.character` (default `robot`): `{character face} Ask {name}`, shortcut ⌘J, 36px tall like the other toolbar controls. Settings → Appearance → Character changes it. Names: `character.*` / `assistant.askNamed` in EN and Arabic.
+- Checked live on the signed-in Home window: Ask Robot matches Pause all, the account card sits inside the sidebar, search scrolls to Settings / Appearance / Workspaces. Layout switch was not exercised (this profile is past first run). Not committed.
 
 ## Backdrop default back to Glow (8 Dec 2026)
 - Motion remains a Settings › Appearance choice. Defaults and first-run / Sign-in `WindowBackdrop` use **Glow** again (preferences schema + `WindowBackdrop` prop default). Existing devices that already saved `backdrop: "motion"` keep Motion until changed in Settings.
