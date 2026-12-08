@@ -1,9 +1,9 @@
 .dw-installation-page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ds-space-20);
   align-content: start;
   inline-size: 100%;
-  max-inline-size: var(--ds-layout-content-max);
   min-inline-size: 0;
 }
 
@@ -19,10 +19,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 156px), 1fr));
   gap: var(--ds-space-12);
-}
-
-.dw-installation-metrics .dw-licence-card {
-  max-inline-size: 560px;
 }
 
 .dw-installation-table {

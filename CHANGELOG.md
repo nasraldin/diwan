@@ -17,6 +17,8 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
+- Desktop design previews and app-level pages fill the space beside the sidebar on wide windows ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
 - Multiline form fields match the desktop input styles and stay within their form columns in English and Arabic ([#149](https://github.com/nasraldin/diwan/pull/149)).
 
 - Open Desktop design previews from the command palette to walk through plan approval, project provisioning, lifecycle, language packs and other desktop flows using examples. Settings search opens matching controls, and app-level navigation groups Workspaces, System, Members, Machines, Usage and Settings ([#149](https://github.com/nasraldin/diwan/pull/149)).

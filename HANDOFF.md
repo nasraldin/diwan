@@ -48,6 +48,11 @@ Individual Figma frames have not all been reconciled. Outstanding UI work includ
 - New Project, Start a run and the desktop preview forms use the shared Textarea with the same field styling as Text Field. The rich Assistant composer uses its own glass surface and fits its text input within it.
 - Browser measurements reproduced a 26 px overflow on the trailing edge of Basics before the fix. Afterward, the Description edges matched the adjacent input grid at 1280 px in English light and 1000 px in Arabic dark. The remaining multiline fields and the Assistant composer were checked at both sizes.
 
+## Page width after the desktop preview pass (8 December 2026)
+
+- Applied the full-width layout from `21408e47` to the design preview and System and app-level pages. Their page grids fill the space beside either sidebar and shrink when the Side Workspace is docked.
+- Browser checks covered all 29 previews, their index and six app-level routes at 1920 px in English and 2200 px in Arabic. Narrow windows, the side dock and the System tabs also stayed within the available width. Desktop build and governance checks passed.
+
 ## Done
 - **Central Design Tokens (`@diwan/tokens`, `DIW-943`)**:
   - Updated Figma variable export (`packages/tokens/figma/variables.json`, 7 collections / 357 variables: `Primitives`, `Accent`, `Color`, `Dimension`, `Language`, `Font options`, `Brand`) with `Readex Pro` (`font/sans`) and `IBM Plex Mono` (`font/mono`).

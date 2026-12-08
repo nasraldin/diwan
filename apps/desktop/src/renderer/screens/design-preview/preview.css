@@ -1,8 +1,8 @@
 .dw-design-preview {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ds-space-16);
   inline-size: 100%;
-  max-inline-size: var(--ds-layout-content-max);
   min-inline-size: 0;
 }
 

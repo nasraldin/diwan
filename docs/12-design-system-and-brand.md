@@ -132,8 +132,7 @@ The sidebar has two modes, both glass, on the start side (the end side in Arabic
 - **Other desktop systems, toolbar and backdrop** *(proposed 16 November 2026)*. The window is the same on Linux and Windows, where the app draws these controls itself; the toolbar's two displays, the maximised and full-screen states and the window backdrop are in [desktop window](platform/desktop-window.md) ([ADR-0020](adr/0020-one-desktop-window-on-every-os.md)).
 
 **Page content.** Content starts 16 px after the sidebar (`layout/content-gutter`): x 296 expanded, x 96 collapsed (mirrored in Arabic). When the sidebar collapses, the extra 200 px goes to the content:
-- **Fill:** boards, tables, charts and grids stretch to the window edge (Board columns, Agents tables, Usage charts).
-- **Reading pages** (Home, Task, Run, Settings, Plan, Workspace overview) grow up to a 1280 px content width (`layout/content-max`) and stay start-aligned. Side rails keep their width (Home rail 320, Run rail 320).
+- **Pages** fill the width available beside the sidebar, including reading pages, app-level views and design previews. A side-docked workspace reserves its own space. Side rails keep their width (Home rail 320, Run rail 320).
 - **Overlays** (dialogs, the command palette, the wizard, the Assistant panel) don't move. Sheets keep their width and dock to the end edge.
 
 ### 5.2 Development glyphs and brand marks (unpublished · 2026-11-08)
