@@ -99,6 +99,11 @@ describe("keyboard hints & chrome", () => {
     expect(controls).toContain('data-control="close"');
     expect(controls).toContain('aria-label="Close window"');
     expect(html(<WindowBackdrop kind="wallpaper" />)).toContain('data-kind="wallpaper"');
+    expect(html(<WindowBackdrop kind="motion" />)).toContain('data-kind="motion"');
+    expect(html(<WindowBackdrop />)).toContain('data-kind="motion"');
+    expect(html(<WindowBackdrop kind="motion" />)).toContain("dw-backdrop__motion");
+    expect(html(<WindowBackdrop kind="motion" />)).toContain("dw-backdrop__petal--iris");
+    expect(html(<WindowBackdrop kind="motion" />)).toContain("dw-backdrop__waves");
     expect(html(<BrandMark kind="claude" size={24} />)).toContain("dw-brand-mark");
   });
 

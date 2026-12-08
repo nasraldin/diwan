@@ -248,7 +248,9 @@ export function SettingsModalContainer(): React.JSX.Element {
             <section className="dw-settings-pane__block">
               <SectionHeader label={t("appearance.backdrop.label")} />
               <div className="dw-backdrop-cards">
-                {(["glow", "wallpaper", "image", "plain"] as BackdropPreference[]).map((kind) => (
+                {(
+                  ["motion", "glow", "wallpaper", "image", "plain"] as BackdropPreference[]
+                ).map((kind) => (
                   <BackdropCard
                     key={kind}
                     kind={kind}
@@ -280,7 +282,7 @@ export function SettingsModalContainer(): React.JSX.Element {
                     <CapsuleButton
                       variant="Plain"
                       size="MD"
-                      onClick={() => void setUiPrefs({ backdrop: "glow", backdropImage: null })}
+                      onClick={() => void setUiPrefs({ backdrop: "motion", backdropImage: null })}
                     >
                       {t("appearance.backdrop.clearImage")}
                     </CapsuleButton>

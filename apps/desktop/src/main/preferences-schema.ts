@@ -48,7 +48,7 @@ export type AccentPreference = z.infer<typeof AccentPreference>;
 export const ColorVisionPreference = z.enum(["none", "red-green", "blue-yellow"]);
 export type ColorVisionPreference = z.infer<typeof ColorVisionPreference>;
 
-export const BackdropPreference = z.enum(["glow", "wallpaper", "image", "plain"]);
+export const BackdropPreference = z.enum(["motion", "glow", "wallpaper", "image", "plain"]);
 export type BackdropPreference = z.infer<typeof BackdropPreference>;
 
 export const ToolbarLabelsPreference = z.enum(["icon-and-text", "icon-only"]);
@@ -115,7 +115,7 @@ export const UiPreferences = z.object({
   accent: AccentPreference.default("iris"),
   colorVision: ColorVisionPreference.default("none"),
   highContrast: z.boolean().default(false),
-  backdrop: BackdropPreference.default("glow"),
+  backdrop: BackdropPreference.default("motion"),
   backdropImage: z.string().nullable().default(null),
   toolbarLabels: ToolbarLabelsPreference.default("icon-and-text"),
   terminalFontSize: z.number().int().min(10).max(24).default(13),
@@ -158,7 +158,7 @@ export const DEFAULT_UI_PREFERENCES: UiPreferences = {
   accent: "iris",
   colorVision: "none",
   highContrast: false,
-  backdrop: "glow",
+  backdrop: "motion",
   backdropImage: null,
   toolbarLabels: "icon-and-text",
   terminalFontSize: 13,

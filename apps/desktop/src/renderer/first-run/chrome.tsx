@@ -214,7 +214,7 @@ export function BrandWindow({
 }>): React.JSX.Element {
   return (
     <div className="dw-flow dw-flow--brand">
-      <WindowBackdrop kind="glow" />
+      <WindowBackdrop kind="motion" />
       {toolbar}
       <main className="dw-flow__brand">{children}</main>
       {footer !== undefined && footer !== "" ? <p className="dw-flow__footer">{footer}</p> : null}
@@ -507,7 +507,7 @@ export function GuidedWindow({
   const serviceStarting = showService && controlPlane.phase === "starting";
   return (
     <div className="dw-flow dw-flow--guided" data-page={page}>
-      <WindowBackdrop kind="glow" />
+      <WindowBackdrop kind="motion" />
       <aside className="dw-flow__sidebar">
         <div className="dw-flow__brand-row">
           <motion.button

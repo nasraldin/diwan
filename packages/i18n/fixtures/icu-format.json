@@ -10795,11 +10795,46 @@
       "expected": "Clear image"
     },
     {
+      "id": "en appearance.backdrop.glow",
+      "locale": "en-GB",
+      "message": "Glow",
+      "args": {},
+      "expected": "Glow"
+    },
+    {
+      "id": "en appearance.backdrop.image",
+      "locale": "en-GB",
+      "message": "Image",
+      "args": {},
+      "expected": "Image"
+    },
+    {
       "id": "en appearance.backdrop.label",
       "locale": "en-GB",
       "message": "Window backdrop",
       "args": {},
       "expected": "Window backdrop"
+    },
+    {
+      "id": "en appearance.backdrop.motion",
+      "locale": "en-GB",
+      "message": "Motion",
+      "args": {},
+      "expected": "Motion"
+    },
+    {
+      "id": "en appearance.backdrop.plain",
+      "locale": "en-GB",
+      "message": "Plain",
+      "args": {},
+      "expected": "Plain"
+    },
+    {
+      "id": "en appearance.backdrop.wallpaper",
+      "locale": "en-GB",
+      "message": "Waves",
+      "args": {},
+      "expected": "Waves"
     },
     {
       "id": "en appearance.colorVision.blueYellow",
@@ -25012,11 +25047,46 @@
       "expected": "إزالة الصورة"
     },
     {
+      "id": "ar appearance.backdrop.glow",
+      "locale": "ar-u-nu-latn",
+      "message": "توهج",
+      "args": {},
+      "expected": "توهج"
+    },
+    {
+      "id": "ar appearance.backdrop.image",
+      "locale": "ar-u-nu-latn",
+      "message": "صورة",
+      "args": {},
+      "expected": "صورة"
+    },
+    {
       "id": "ar appearance.backdrop.label",
       "locale": "ar-u-nu-latn",
       "message": "خلفية النافذة",
       "args": {},
       "expected": "خلفية النافذة"
+    },
+    {
+      "id": "ar appearance.backdrop.motion",
+      "locale": "ar-u-nu-latn",
+      "message": "حركة",
+      "args": {},
+      "expected": "حركة"
+    },
+    {
+      "id": "ar appearance.backdrop.plain",
+      "locale": "ar-u-nu-latn",
+      "message": "سادة",
+      "args": {},
+      "expected": "سادة"
+    },
+    {
+      "id": "ar appearance.backdrop.wallpaper",
+      "locale": "ar-u-nu-latn",
+      "message": "أمواج",
+      "args": {},
+      "expected": "أمواج"
     },
     {
       "id": "ar appearance.colorVision.blueYellow",
