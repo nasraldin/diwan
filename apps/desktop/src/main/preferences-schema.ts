@@ -1,5 +1,5 @@
 import { Locale } from "@diwan/contracts";
-import { CODE_FONTS, TERMINAL_FONTS, UI_AR_FONTS, UI_EN_FONTS } from "@diwan/tokens";
+import type { CodeFont, TerminalFont, UiArFont, UiEnFont } from "@diwan/tokens";
 import { z } from "zod";
 
 /**
@@ -53,6 +53,50 @@ export type BackdropPreference = z.infer<typeof BackdropPreference>;
 
 export const ToolbarLabelsPreference = z.enum(["icon-and-text", "icon-only"]);
 export type ToolbarLabelsPreference = z.infer<typeof ToolbarLabelsPreference>;
+
+// Kept inline because `@diwan/tokens` is a devDependency (bundled into the renderer by Vite,
+// not packaged into the main process's `app.asar`); `preferences.test.ts` asserts exact parity.
+const UI_EN_FONTS = [
+  "readex-pro",
+  "google-sans",
+  "google-sans-flex",
+  "roboto",
+  "open-sans",
+  "inter",
+  "arimo",
+  "noto-sans",
+  "raleway",
+  "rubik",
+] as const satisfies readonly UiEnFont[];
+
+const UI_AR_FONTS = [
+  "readex-pro",
+  "google-sans",
+  "rubik",
+  "tajawal",
+  "noto-sans-arabic",
+  "zain",
+] as const satisfies readonly UiArFont[];
+
+const CODE_FONTS = [
+  "ibm-plex-mono",
+  "jetbrains-mono",
+  "source-code-pro",
+] as const satisfies readonly CodeFont[];
+
+const TERMINAL_FONTS = [
+  "blexmono",
+  "annotation-mono",
+  "adwaita-mono",
+  "caskaydia-cove",
+  "caskaydia-mono",
+  "code-new-roman",
+  "comic-shanns-mono",
+  "daddy-time-mono",
+  "fira-code",
+  "meslo-lgs",
+  "sauce-code-pro",
+] as const satisfies readonly TerminalFont[];
 
 export const UiEnFontPreference = z.enum(UI_EN_FONTS);
 export type UiEnFontPreference = z.infer<typeof UiEnFontPreference>;

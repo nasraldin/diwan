@@ -2,9 +2,16 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { CODE_FONTS, TERMINAL_FONTS, UI_AR_FONTS, UI_EN_FONTS } from "@diwan/tokens";
 import { describe, expect, it } from "vitest";
 
 import { PreferencesStore, defaultLocale } from "./preferences.js";
+import {
+  CodeFontPreference,
+  TerminalFontPreference,
+  UiArFontPreference,
+  UiEnFontPreference,
+} from "./preferences-schema.js";
 
 const folder = () => mkdtemp(join(tmpdir(), "diwan-prefs-"));
 
@@ -90,5 +97,12 @@ describe("PreferencesStore", () => {
     });
     await expect(store.setUiPreferences({ fontUiEn: "comic-sans" as "inter" })).rejects.toThrow();
     await expect(store.setUiPreferences({ fontUiAr: "inter" as "tajawal" })).rejects.toThrow();
+  });
+
+  it("matches the font lists exported by @diwan/tokens without importing it at runtime", () => {
+    expect(UiEnFontPreference.options).toEqual(UI_EN_FONTS);
+    expect(UiArFontPreference.options).toEqual(UI_AR_FONTS);
+    expect(CodeFontPreference.options).toEqual(CODE_FONTS);
+    expect(TerminalFontPreference.options).toEqual(TERMINAL_FONTS);
   });
 });
