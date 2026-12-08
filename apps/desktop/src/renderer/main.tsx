@@ -2,6 +2,7 @@ import "@diwan/tokens/tokens.css";
 import "@diwan/ui/styles.css";
 import "./app.css";
 
+import { MotionConfig } from "motion/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -18,11 +19,13 @@ const [preferences, instances] = await Promise.all([desktop.preferences.get(), l
 
 createRoot(root).render(
   <StrictMode>
-    <I18nProvider initial={preferences.locale} instances={instances}>
-      <UiPrefsProvider initial={preferences.ui}>
-        <AppMenu />
-        <App />
-      </UiPrefsProvider>
-    </I18nProvider>
+    <MotionConfig reducedMotion="user">
+      <I18nProvider initial={preferences.locale} instances={instances}>
+        <UiPrefsProvider initial={preferences.ui}>
+          <AppMenu />
+          <App />
+        </UiPrefsProvider>
+      </I18nProvider>
+    </MotionConfig>
   </StrictMode>,
 );

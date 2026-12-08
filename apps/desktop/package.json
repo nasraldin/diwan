@@ -42,6 +42,7 @@
     "electron": "catalog:",
     "electron-builder": "catalog:",
     "eslint": "catalog:",
+    "motion": "catalog:",
     "playwright-core": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

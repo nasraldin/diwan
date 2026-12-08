@@ -55,7 +55,8 @@
     "@fontsource/momo-signature": "catalog:",
     "@fontsource/tajawal": "catalog:",
     "@fontsource/zain": "catalog:",
-    "@radix-ui/react-dialog": "catalog:"
+    "@radix-ui/react-dialog": "catalog:",
+    "motion": "catalog:"
   },
   "peerDependencies": {
     "react": "catalog:"
