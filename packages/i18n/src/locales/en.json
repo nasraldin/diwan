@@ -2098,5 +2098,20 @@
   "systemControls.module.update": "Review the update",
   "systemControls.module.changedDigest": "The example files changed after they were pinned.",
   "systemControls.module.showRefused": "Show refusal",
-  "systemControls.module.approveInstall": "Approve and install"
+  "systemControls.module.approveInstall": "Approve and install",
+  "appPreview.title": "App-level navigation",
+  "appPreview.newWorkspace": "New workspace",
+  "appPreview.resume": "Resume workspace",
+  "appPreview.pause": "Pause workspace",
+  "appPreview.pauseTitle": "Pause {workspace}?",
+  "appPreview.pauseBody": "Agents finish their current step, then pause until you resume the workspace.",
+  "appPreview.joinBody": "The example shows where a one-time enrolment command appears.",
+  "appPreview.usageLead": "Review spending and limits across workspaces.",
+  "appPreview.setLimits": "Set limits",
+  "appPreview.limit": "Work reached its limit for this month",
+  "appPreview.limitBody": "Agents pause until the limit resets or you raise it.",
+  "membersPreview.signInExample": "Preview member sign-in",
+  "membersPreview.chooseMethod": "The sign-in methods available to the sample member appear here.",
+  "membersPreview.systemAddress": "System address",
+  "membersPreview.otherSystem": "Sign in to another system"
 }

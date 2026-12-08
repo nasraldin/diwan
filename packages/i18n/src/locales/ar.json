@@ -2098,5 +2098,20 @@
   "systemControls.module.update": "مراجعة التحديث",
   "systemControls.module.changedDigest": "تغيّرت الملفات التجريبية بعد تثبيت إصداراتها.",
   "systemControls.module.showRefused": "عرض الرفض",
-  "systemControls.module.approveInstall": "الموافقة والتثبيت"
+  "systemControls.module.approveInstall": "الموافقة والتثبيت",
+  "appPreview.title": "التنقّل على مستوى التطبيق",
+  "appPreview.newWorkspace": "مساحة عمل جديدة",
+  "appPreview.resume": "استئناف العمل في مساحة العمل",
+  "appPreview.pause": "إيقاف العمل مؤقتاً في مساحة العمل",
+  "appPreview.pauseTitle": "هل تريد إيقاف العمل مؤقتاً في مساحة العمل ⁨{workspace}⁩؟",
+  "appPreview.pauseBody": "يكمل الوكلاء خطوتهم الحالية، ثم يتوقّفون مؤقتاً حتى تستأنف العمل في مساحة العمل.",
+  "appPreview.joinBody": "يوضّح المثال موضع أمر التسجيل الذي يُستخدم مرة واحدة.",
+  "appPreview.usageLead": "راجع الإنفاق والحدود في مساحات العمل.",
+  "appPreview.setLimits": "ضبط الحدود",
+  "appPreview.limit": "بلغت مساحة العمل حدّها لهذا الشهر",
+  "appPreview.limitBody": "يتوقّف الوكلاء مؤقتاً حتى يُعاد ضبط الحد أو ترفعه.",
+  "membersPreview.signInExample": "معاينة تسجيل دخول الأعضاء",
+  "membersPreview.chooseMethod": "تظهر هنا طرق تسجيل الدخول المتاحة للعضو التجريبي.",
+  "membersPreview.systemAddress": "عنوان النظام",
+  "membersPreview.otherSystem": "تسجيل الدخول إلى نظام آخر"
 }

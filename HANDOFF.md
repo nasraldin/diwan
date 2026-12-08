@@ -35,13 +35,13 @@ Open **Desktop design previews** from the command palette. The routes render nat
 | `6:5` Assistant | S16 | Live local summaries plus sample replies, references, composer controls and confirmation states. |
 | `245:470` Lifecycle | S19–S24 | Security, Automations, Specifications, Operations, Agent Performance and Discussion previews. |
 | `829:71` System | S26 | Live app-level tabs plus sample process actions, resource sizing, licence entry, and module review, update and refusal. Missing runtime metrics stay marked unavailable. |
-| `839:71` System status and members | S27 | Real startup/unreachable presentation plus example system controls, member states, invitations, member details and last-owner guard. |
-| `853:10781` App level | S28 | Separate app-level Workspaces, System, Members, Machines, Usage and Settings navigation. |
+| `839:71` System status and members | S27 | Real startup/unreachable presentation plus example system controls, member states, invitations, member details, last-owner guard and member sign-in. |
+| `853:10781` App level | S28 | Separate app-level Workspaces, System, Members, Machines, Usage and Settings navigation, with empty and pause, machine enrolment and workspace-limit examples. |
 | `0:1`, `1:12`, `1:13` and separators | Cover, prototype flows, explorations and two empty separators | The cover and four historical onboarding explorations have native previews. The plan prototype links feature entry, drafting, review and the accepted Board. |
 
-The renderer was checked in EN light and AR dark with example preload data. The user guide text is updated and its VM screenshots still need refresh.
+Browser review rendered 29 design routes and seven normal routes in EN light and AR dark with example preload data. It exercised submission and acceptance of a plan, Inbox replies, profile edits, budget warnings, Assistant references, module refusal and approval, resource limits, app-wide limits and member sign-in. `pnpm verify` passed with 53 successful workspace tasks. No new tests or desktop VM e2e were run for this UI-only pass. User-guide text is updated and its VM screenshots still need refresh.
 
-Individual Figma frames have not all been reconciled. Outstanding UI work includes remaining first-run variants, additional S09 policy and theme variants, remaining project repository discovery states, protected palette action variants and higher-fidelity media/export viewer states, and the operating-system tray and member sign-in path. Runtime-backed operations for the example screens are deferred.
+Individual Figma frames have not all been reconciled. Outstanding UI work includes remaining first-run variants, additional S09 policy and theme variants, remaining project repository discovery states, protected palette action variants and higher-fidelity media/export viewer states, and the native operating-system tray integration. Runtime-backed operations for the example screens are deferred.
 
 ## Done
 - **Central Design Tokens (`@diwan/tokens`, `DIW-943`)**:

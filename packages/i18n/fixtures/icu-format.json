@@ -21444,6 +21444,113 @@
       "expected": "Approve and install"
     },
     {
+      "id": "en appPreview.title",
+      "locale": "en-GB",
+      "message": "App-level navigation",
+      "args": {},
+      "expected": "App-level navigation"
+    },
+    {
+      "id": "en appPreview.newWorkspace",
+      "locale": "en-GB",
+      "message": "New workspace",
+      "args": {},
+      "expected": "New workspace"
+    },
+    {
+      "id": "en appPreview.resume",
+      "locale": "en-GB",
+      "message": "Resume workspace",
+      "args": {},
+      "expected": "Resume workspace"
+    },
+    {
+      "id": "en appPreview.pause",
+      "locale": "en-GB",
+      "message": "Pause workspace",
+      "args": {},
+      "expected": "Pause workspace"
+    },
+    {
+      "id": "en appPreview.pauseTitle",
+      "locale": "en-GB",
+      "message": "Pause {workspace}?",
+      "args": {
+        "workspace": "Experiments"
+      },
+      "expected": "Pause Experiments?"
+    },
+    {
+      "id": "en appPreview.pauseBody",
+      "locale": "en-GB",
+      "message": "Agents finish their current step, then pause until you resume the workspace.",
+      "args": {},
+      "expected": "Agents finish their current step, then pause until you resume the workspace."
+    },
+    {
+      "id": "en appPreview.joinBody",
+      "locale": "en-GB",
+      "message": "The example shows where a one-time enrolment command appears.",
+      "args": {},
+      "expected": "The example shows where a one-time enrolment command appears."
+    },
+    {
+      "id": "en appPreview.usageLead",
+      "locale": "en-GB",
+      "message": "Review spending and limits across workspaces.",
+      "args": {},
+      "expected": "Review spending and limits across workspaces."
+    },
+    {
+      "id": "en appPreview.setLimits",
+      "locale": "en-GB",
+      "message": "Set limits",
+      "args": {},
+      "expected": "Set limits"
+    },
+    {
+      "id": "en appPreview.limit",
+      "locale": "en-GB",
+      "message": "Work reached its limit for this month",
+      "args": {},
+      "expected": "Work reached its limit for this month"
+    },
+    {
+      "id": "en appPreview.limitBody",
+      "locale": "en-GB",
+      "message": "Agents pause until the limit resets or you raise it.",
+      "args": {},
+      "expected": "Agents pause until the limit resets or you raise it."
+    },
+    {
+      "id": "en membersPreview.signInExample",
+      "locale": "en-GB",
+      "message": "Preview member sign-in",
+      "args": {},
+      "expected": "Preview member sign-in"
+    },
+    {
+      "id": "en membersPreview.chooseMethod",
+      "locale": "en-GB",
+      "message": "The sign-in methods available to the sample member appear here.",
+      "args": {},
+      "expected": "The sign-in methods available to the sample member appear here."
+    },
+    {
+      "id": "en membersPreview.systemAddress",
+      "locale": "en-GB",
+      "message": "System address",
+      "args": {},
+      "expected": "System address"
+    },
+    {
+      "id": "en membersPreview.otherSystem",
+      "locale": "en-GB",
+      "message": "Sign in to another system",
+      "args": {},
+      "expected": "Sign in to another system"
+    },
+    {
       "id": "ar glossary.notch",
       "locale": "ar-u-nu-latn",
       "message": "الشريط",
@@ -42605,6 +42712,113 @@
       "message": "الموافقة والتثبيت",
       "args": {},
       "expected": "الموافقة والتثبيت"
+    },
+    {
+      "id": "ar appPreview.title",
+      "locale": "ar-u-nu-latn",
+      "message": "التنقّل على مستوى التطبيق",
+      "args": {},
+      "expected": "التنقّل على مستوى التطبيق"
+    },
+    {
+      "id": "ar appPreview.newWorkspace",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحة عمل جديدة",
+      "args": {},
+      "expected": "مساحة عمل جديدة"
+    },
+    {
+      "id": "ar appPreview.resume",
+      "locale": "ar-u-nu-latn",
+      "message": "استئناف العمل في مساحة العمل",
+      "args": {},
+      "expected": "استئناف العمل في مساحة العمل"
+    },
+    {
+      "id": "ar appPreview.pause",
+      "locale": "ar-u-nu-latn",
+      "message": "إيقاف العمل مؤقتاً في مساحة العمل",
+      "args": {},
+      "expected": "إيقاف العمل مؤقتاً في مساحة العمل"
+    },
+    {
+      "id": "ar appPreview.pauseTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "هل تريد إيقاف العمل مؤقتاً في مساحة العمل ⁨{workspace}⁩؟",
+      "args": {
+        "workspace": "Experiments"
+      },
+      "expected": "هل تريد إيقاف العمل مؤقتاً في مساحة العمل ⁨Experiments⁩؟"
+    },
+    {
+      "id": "ar appPreview.pauseBody",
+      "locale": "ar-u-nu-latn",
+      "message": "يكمل الوكلاء خطوتهم الحالية، ثم يتوقّفون مؤقتاً حتى تستأنف العمل في مساحة العمل.",
+      "args": {},
+      "expected": "يكمل الوكلاء خطوتهم الحالية، ثم يتوقّفون مؤقتاً حتى تستأنف العمل في مساحة العمل."
+    },
+    {
+      "id": "ar appPreview.joinBody",
+      "locale": "ar-u-nu-latn",
+      "message": "يوضّح المثال موضع أمر التسجيل الذي يُستخدم مرة واحدة.",
+      "args": {},
+      "expected": "يوضّح المثال موضع أمر التسجيل الذي يُستخدم مرة واحدة."
+    },
+    {
+      "id": "ar appPreview.usageLead",
+      "locale": "ar-u-nu-latn",
+      "message": "راجع الإنفاق والحدود في مساحات العمل.",
+      "args": {},
+      "expected": "راجع الإنفاق والحدود في مساحات العمل."
+    },
+    {
+      "id": "ar appPreview.setLimits",
+      "locale": "ar-u-nu-latn",
+      "message": "ضبط الحدود",
+      "args": {},
+      "expected": "ضبط الحدود"
+    },
+    {
+      "id": "ar appPreview.limit",
+      "locale": "ar-u-nu-latn",
+      "message": "بلغت مساحة العمل حدّها لهذا الشهر",
+      "args": {},
+      "expected": "بلغت مساحة العمل حدّها لهذا الشهر"
+    },
+    {
+      "id": "ar appPreview.limitBody",
+      "locale": "ar-u-nu-latn",
+      "message": "يتوقّف الوكلاء مؤقتاً حتى يُعاد ضبط الحد أو ترفعه.",
+      "args": {},
+      "expected": "يتوقّف الوكلاء مؤقتاً حتى يُعاد ضبط الحد أو ترفعه."
+    },
+    {
+      "id": "ar membersPreview.signInExample",
+      "locale": "ar-u-nu-latn",
+      "message": "معاينة تسجيل دخول الأعضاء",
+      "args": {},
+      "expected": "معاينة تسجيل دخول الأعضاء"
+    },
+    {
+      "id": "ar membersPreview.chooseMethod",
+      "locale": "ar-u-nu-latn",
+      "message": "تظهر هنا طرق تسجيل الدخول المتاحة للعضو التجريبي.",
+      "args": {},
+      "expected": "تظهر هنا طرق تسجيل الدخول المتاحة للعضو التجريبي."
+    },
+    {
+      "id": "ar membersPreview.systemAddress",
+      "locale": "ar-u-nu-latn",
+      "message": "عنوان النظام",
+      "args": {},
+      "expected": "عنوان النظام"
+    },
+    {
+      "id": "ar membersPreview.otherSystem",
+      "locale": "ar-u-nu-latn",
+      "message": "تسجيل الدخول إلى نظام آخر",
+      "args": {},
+      "expected": "تسجيل الدخول إلى نظام آخر"
     },
     {
       "id": "en syntax: exact value wins over its category",

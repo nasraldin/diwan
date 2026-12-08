@@ -2207,5 +2207,13 @@
     "args": {
       "suggestion": "refund"
     }
+  },
+  "appPreview.pauseTitle": {
+    "where": [
+      "Desktop design preview"
+    ],
+    "args": {
+      "workspace": "Experiments"
+    }
   }
 }

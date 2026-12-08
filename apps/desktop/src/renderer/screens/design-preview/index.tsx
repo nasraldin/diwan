@@ -2,6 +2,7 @@ import { CapsuleButton, InlineAlert } from "@diwan/ui";
 
 import { useT } from "../../i18n.js";
 import { navigate } from "../../route.js";
+import { AppLevelPreview } from "./app-level.js";
 import { ApprovalPreview } from "./approval.js";
 import { AssistantPreview, TerminalPreview } from "./assistant-terminal.js";
 import { HomePreview, InboxPreview, WorkspaceSetupPreview } from "./dashboard.js";
@@ -65,6 +66,7 @@ const screens = [
     icon: "Server",
     Component: SystemControlsPreview,
   },
+  { id: "app-level", label: "appPreview.title", icon: "Sliders", Component: AppLevelPreview },
   { id: "service", label: "nav.system", icon: "Server", Component: SystemStatusPreview },
   { id: "members", label: "nav.members", icon: "User", Component: MembersPreview },
   { id: "settings", label: "nav.settings", icon: "Settings", Component: SettingsPreview },

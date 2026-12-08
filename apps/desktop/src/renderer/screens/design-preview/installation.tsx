@@ -3,6 +3,8 @@ import {
   ConfirmationCard,
   EmptyState,
   InlineAlert,
+  LogoSymbol,
+  ModalShell,
   ProvisioningStep,
   SettingsGroup,
   SettingsRow,
@@ -292,6 +294,7 @@ export function MembersPreview(): React.JSX.Element {
   const [nextId, setNextId] = useState(6);
   const [selected, setSelected] = useState<string>();
   const [invite, setInvite] = useState(false);
+  const [signIn, setSignIn] = useState(false);
   const [inviteKind, setInviteKind] = useState<"address" | "link">("address");
   const [role, setRole] = useState<MemberRole>("member");
   const [confirm, setConfirm] = useState<"remove" | "signOut">();
@@ -301,6 +304,14 @@ export function MembersPreview(): React.JSX.Element {
   return (
     <div className="dw-review-section">
       <PreviewHeading title={t("nav.members")}>
+        <CapsuleButton
+          variant="Glass"
+          onClick={() => {
+            setSignIn(true);
+          }}
+        >
+          {t("membersPreview.signInExample")}
+        </CapsuleButton>
         <CapsuleButton
           icon="Plus"
           onClick={() => {
@@ -312,6 +323,14 @@ export function MembersPreview(): React.JSX.Element {
         </CapsuleButton>
       </PreviewHeading>
       {notice && <InlineAlert tone="Info" title={t("membersPreview.invitePreview")} />}
+      {signIn && (
+        <MemberSignInExample
+          onClose={() => {
+            setSignIn(false);
+          }}
+        />
+      )}
+
       <PreviewRows
         title={t("nav.members")}
         rows={members.map((member) => ({
@@ -483,5 +502,90 @@ export function MembersPreview(): React.JSX.Element {
         </SideSheetShell>
       )}
     </div>
+  );
+}
+
+function MemberSignInExample({ onClose }: Readonly<{ onClose: () => void }>): React.JSX.Element {
+  const { t } = useT();
+  const [system, setSystem] = useState("https://studio.example.test");
+  const [changingSystem, setChangingSystem] = useState(false);
+  const [selected, setSelected] = useState(false);
+
+  return (
+    <ModalShell
+      open
+      onOpenChange={onClose}
+      title={t("signIn.submit")}
+      size="568"
+      closeLabel={t("common.close")}
+    >
+      <div className="dw-review-fields">
+        <LogoSymbol variant="Color" size={48} />
+        <p>
+          <bdi dir="ltr">{system}</bdi>
+        </p>
+        {selected ? (
+          <>
+            <h3>{t("installation.signInMethods")}</h3>
+            <InlineAlert tone="Info" title={t("membersPreview.chooseMethod")} />
+            <div className="dw-review-actions">
+              <Tag tone="neutral">{t("signIn.password")}</Tag>
+              <Tag tone="neutral">{t("signIn.touchId")}</Tag>
+              <CapsuleButton
+                variant="Plain"
+                onClick={() => {
+                  setSelected(false);
+                }}
+              >
+                {t("common.back")}
+              </CapsuleButton>
+            </div>
+          </>
+        ) : (
+          <form
+            className="dw-review-fields"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const newSystem = new FormData(event.currentTarget).get("system");
+              if (changingSystem && typeof newSystem === "string") {
+                setSystem(newSystem);
+                setChangingSystem(false);
+              } else setSelected(true);
+            }}
+          >
+            {changingSystem ? (
+              <TextField
+                label={t("membersPreview.systemAddress")}
+                name="system"
+                required
+                type="url"
+                defaultValue={system}
+                dir="ltr"
+              />
+            ) : (
+              <TextField
+                type="email"
+                label={t("settingsPreview.channel.email")}
+                defaultValue="maya@example.test"
+                required
+                dir="ltr"
+              />
+            )}
+            <div className="dw-review-actions">
+              <CapsuleButton type="submit">{t("common.continue")}</CapsuleButton>
+              <CapsuleButton
+                variant="Plain"
+                type="button"
+                onClick={() => {
+                  setChangingSystem(!changingSystem);
+                }}
+              >
+                {t(changingSystem ? "common.back" : "membersPreview.otherSystem")}
+              </CapsuleButton>
+            </div>
+          </form>
+        )}
+      </div>
+    </ModalShell>
   );
 }

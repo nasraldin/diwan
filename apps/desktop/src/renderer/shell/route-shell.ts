@@ -58,6 +58,7 @@ export function useSignedInShellDefaults(
         break;
       case "design":
         appLevel =
+          route.screen === "app-level" ||
           route.screen === "system-controls" ||
           route.screen === "service" ||
           route.screen === "members";

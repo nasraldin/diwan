@@ -125,4 +125,4 @@ Not designed; follows with the iOS app.
 
 ## Desktop UI on this branch
 
-The live startup screen shows reported service states and progress. System and Members design previews cover service controls, invitations, user details and the last-owner guard using examples.
+The live startup screen shows reported service states and progress. System and Members design previews cover service controls, invitations, user details, member sign-in and the last-owner guard using examples.
