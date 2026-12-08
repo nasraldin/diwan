@@ -338,13 +338,26 @@
 
 /* Library Item */
 .dw-library-item {
+  position: relative;
   display: flex;
   flex-direction: column;
   border-radius: var(--ds-radius-xl);
   border: 1px solid var(--ds-material-hairline);
   background: var(--ds-material-group);
   overflow: hidden;
+}
+
+.dw-library-item__open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  background: transparent;
   cursor: pointer;
+}
+
+.dw-library-item__open:focus-visible {
+  outline-offset: -3px;
 }
 
 .dw-library-item__preview {
@@ -372,6 +385,7 @@
 
 .dw-library-item__more {
   position: absolute;
+  z-index: 2;
   inset-inline-end: var(--ds-space-8);
   inset-block-start: var(--ds-space-8);
 }

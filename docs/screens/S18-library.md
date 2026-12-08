@@ -47,3 +47,7 @@ Section `243:8961`, each row in **EN·Light · EN·Dark · AR·Light · AR·Dark
 Node ids and what was looked at are in the [evidence](../design-evidence/DIW-802/README.md).
 
 Not designed yet: search with no match, loading, could not load, the collapsed sidebar, real previews in the tiles, and an icon for the Library (the list icon stands in).
+
+## Desktop UI on this branch
+
+The Library design preview includes category and text filters, grid and list views, favourites and a read-only example document viewer.

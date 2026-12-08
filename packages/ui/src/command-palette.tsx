@@ -31,11 +31,28 @@ export interface CommandPaletteProps {
   emptyTitle?: string;
   noResultsTitle: string;
   noResultsDescription?: string;
+  suggestLabel?: (suggestion: string) => string;
   askLabel?: string;
   askGroup?: string;
   onAskAssistant?: (query: string) => void;
   hints: readonly KeyboardHintItem[];
   className?: string;
+}
+
+function oneEditAway(query: string, candidate: string): boolean {
+  if (query === candidate || Math.abs(query.length - candidate.length) > 1) return false;
+  let index = 0;
+  while (index < query.length && query[index] === candidate[index]) index += 1;
+  const queryTail = query.slice(index);
+  const candidateTail = candidate.slice(index);
+  if (query.length < candidate.length) return queryTail === candidateTail.slice(1);
+  if (candidate.length < query.length) return candidateTail === queryTail.slice(1);
+  return (
+    queryTail.slice(1) === candidateTail.slice(1) ||
+    (queryTail.startsWith(candidateTail.charAt(1)) &&
+      queryTail[1] === candidateTail[0] &&
+      queryTail.slice(2) === candidateTail.slice(2))
+  );
 }
 
 /**
@@ -52,6 +69,7 @@ export function CommandPalette({
   emptyTitle,
   noResultsTitle,
   noResultsDescription,
+  suggestLabel,
   askLabel,
   askGroup,
   onAskAssistant,
@@ -89,8 +107,29 @@ export function CommandPalette({
           return terms.every((term) => text.includes(term));
         });
   const exact = matches.find((item) => item.matchKey?.toLowerCase() === normalized);
+  const suggestion =
+    suggestLabel !== undefined &&
+    matches.length === 0 &&
+    terms.length === 1 &&
+    normalized.length >= 4
+      ? items
+          .flatMap(
+            ({ title }) =>
+              title
+                .normalize("NFKC")
+                .toLowerCase()
+                .match(/[\p{L}\p{M}]+/gu) ?? [],
+          )
+          .find((word) => oneEditAway(normalized, word))
+      : undefined;
   const filtered =
-    exact === undefined ? matches : [exact, ...matches.filter((item) => item !== exact)];
+    suggestion !== undefined
+      ? items.filter(({ title }) => title.normalize("NFKC").toLowerCase().includes(suggestion))
+      : exact === undefined
+        ? matches
+        : [exact, ...matches.filter((item) => item !== exact)];
+  const emptyDescription =
+    suggestion === undefined ? noResultsDescription : suggestLabel?.(suggestion);
   const canAsk = onAskAssistant !== undefined && trimmed !== "";
   const ask: CommandPaletteItem | undefined =
     canAsk && askLabel !== undefined
@@ -188,13 +227,13 @@ export function CommandPalette({
           </div>
           <Divider />
           <div id={listboxId} role="listbox" className="dw-cmd-palette__list">
-            {filtered.length === 0 && (
+            {matches.length === 0 && (
               <div className="dw-cmd-palette__empty">
                 <p className="dw-cmd-palette__empty-title">
                   {trimmed === "" ? (emptyTitle ?? noResultsTitle) : noResultsTitle}
                 </p>
-                {noResultsDescription && (
-                  <p className="dw-cmd-palette__empty-desc">{noResultsDescription}</p>
+                {emptyDescription && (
+                  <p className="dw-cmd-palette__empty-desc">{emptyDescription}</p>
                 )}
               </div>
             )}

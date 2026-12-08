@@ -47,3 +47,7 @@ Decisions:
 
 
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the review modal stays centred; Home behind it reflows.
+
+## Desktop UI on this branch
+
+The approval design preview shows evidence and changed files, requests a note on denial, and supports a rule draft and decided and expired examples.

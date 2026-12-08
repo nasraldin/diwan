@@ -10,6 +10,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 
 import { useT } from "../i18n.js";
+import { navigate } from "../route.js";
 import { useShell } from "../shell/shell-context.js";
 import {
   type ProjectDraft,
@@ -261,6 +262,17 @@ export function NewProjectWizardScreen({
                 }}
               >
                 {t("common.continue")}
+              </CapsuleButton>
+            )}
+            {!next && (
+              <CapsuleButton
+                variant="Glass"
+                onClick={() => {
+                  finishClose(true);
+                  navigate({ page: "design", screen: "provisioning" });
+                }}
+              >
+                {t("dashboardPreview.provision")}
               </CapsuleButton>
             )}
             {!next && (

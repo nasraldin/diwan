@@ -63,3 +63,7 @@ Decisions:
 
 
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the content column grows up to the 1280 px reading width beside the section list.
+
+## Desktop UI on this branch
+
+The desktop modal searches translated section and field labels and opens a result at its control. Approvals, Notifications, Channels, Agents, Extensions and Privacy display clearly labelled example controls while their runtime settings are pending.

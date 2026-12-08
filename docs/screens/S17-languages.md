@@ -146,3 +146,6 @@ Decisions:
 - A string Diwan proposes to change is locked: its field is disabled and the proposal's Approval Card sits above it.
 - An Arabic value in a text field is right-aligned in English screens too: the field follows its text, not the screen.
 
+## Desktop UI on this branch
+
+Language settings opens the catalog design preview. It shows a four-step add-language wizard, plural editing, validation, comparison, publish and history with example catalogs.

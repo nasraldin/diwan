@@ -17,6 +17,8 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
+- Open Desktop design previews from the command palette to walk through plan approval, project provisioning, lifecycle, language packs and other desktop flows using examples. Settings search opens matching controls, and app-level navigation groups Workspaces, System, Members, Machines, Usage and Settings ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
 - The Inbox separates items that need you from updates, folds updates about one task into a thread, and shows the connection status when it goes offline ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - Find a run by task key in the command palette. Runs needing attention appear first when you open it, and you can carry any query into the Assistant's composer ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - Draft a new project, repository import or local project in the New project wizard. Review its settings and keep the draft while you work in the same workspace ([#149](https://github.com/nasraldin/diwan/pull/149)).

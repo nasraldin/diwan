@@ -156,6 +156,7 @@ export interface SettingsModalProps {
   searchPlaceholder: string;
   searchQuery: string;
   onSearchChange: (value: string) => void;
+  searchResults?: ReactNode;
   sections: readonly SettingsSectionItem[];
   activeSectionId: string;
   onSelectSection: (id: string) => void;
@@ -180,6 +181,7 @@ export function SettingsModal({
   searchPlaceholder,
   searchQuery,
   onSearchChange,
+  searchResults,
   sections,
   activeSectionId,
   onSelectSection,
@@ -204,7 +206,9 @@ export function SettingsModal({
   }, [open]);
 
   const query = searchQuery.trim().toLowerCase();
+  const showResults = query !== "" && searchResults !== undefined;
   const matches = (item: SettingsSectionItem) =>
+    showResults ||
     query === "" ||
     item.label.toLowerCase().includes(query) ||
     (item.keywords?.toLowerCase().includes(query) ?? false);
@@ -254,7 +258,7 @@ export function SettingsModal({
                     key={item.id}
                     type="button"
                     className="dw-settings-modal__nav-item"
-                    aria-current={activeSectionId === item.id ? "page" : undefined}
+                    aria-current={!showResults && activeSectionId === item.id ? "page" : undefined}
                     onClick={() => {
                       onSelectSection(item.id);
                     }}
@@ -273,7 +277,7 @@ export function SettingsModal({
                     key={item.id}
                     type="button"
                     className="dw-settings-modal__nav-item"
-                    aria-current={activeSectionId === item.id ? "page" : undefined}
+                    aria-current={!showResults && activeSectionId === item.id ? "page" : undefined}
                     onClick={() => {
                       onSelectSection(item.id);
                     }}
@@ -308,7 +312,7 @@ export function SettingsModal({
               }}
             />
           </div>
-          <div className="dw-settings-modal__content">{children}</div>
+          <div className="dw-settings-modal__content">{showResults ? searchResults : children}</div>
         </section>
       </div>
     </dialog>

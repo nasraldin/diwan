@@ -14,6 +14,9 @@ export type Route =
   | { page: "system" }
   | { page: "members" }
   | { page: "machines" }
+  | { page: "app-usage" }
+  | { page: "app-settings" }
+  | { page: "design"; screen?: string }
   | { page: "lifecycle"; projectId?: string };
 
 const RUN = /^#\/runs\/([0-9a-f-]{36})$/;
@@ -30,6 +33,11 @@ export function parseRoute(hash: string): Route {
   if (hash === "#/system") return { page: "system" };
   if (hash === "#/members") return { page: "members" };
   if (hash === "#/machines") return { page: "machines" };
+  if (hash === "#/app/usage") return { page: "app-usage" };
+  if (hash === "#/app/settings") return { page: "app-settings" };
+  if (hash === "#/design") return { page: "design" };
+  const design = /^#\/design\/([a-z-]+)$/.exec(hash)?.[1];
+  if (design !== undefined) return { page: "design", screen: design };
   if (hash === "#/lifecycle") return { page: "lifecycle" };
 
   const projectMatch = PROJECT.exec(hash);
@@ -74,6 +82,12 @@ export function routeToHash(route: Route): string {
       return "#/members";
     case "machines":
       return "#/machines";
+    case "app-usage":
+      return "#/app/usage";
+    case "app-settings":
+      return "#/app/settings";
+    case "design":
+      return route.screen === undefined ? "#/design" : `#/design/${route.screen}`;
     case "lifecycle":
       return "#/lifecycle";
   }

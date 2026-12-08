@@ -75,3 +75,7 @@ The Assistant filling the wizard from a sentence is designed with S16.
 Open **New project** from the sidebar, the command palette or the workspace's Overview. The wizard opens over Overview and follows D1–D7. Import and local folder drafts skip Starting point. Back and the Review edit buttons preserve the entered values. **Keep draft** retains the current step and values in the renderer while the workspace stays selected.
 
 The review shows the draft and its proposed setup. **Create project** stays disabled until the project provisioning workflow is available. Import takes a repository URL while host search is unavailable. Repository availability, automatic discovery, command validation and the provisioning and Ready screens are pending. The app can still create a workspace from System and start a run from Home.
+
+## Desktop UI on this branch
+
+Review can open the provisioning design preview and keep the project draft. The example includes progress, repository-name failure, retry, ready and links to the Board and Plan previews.

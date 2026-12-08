@@ -35,3 +35,7 @@ The optional desktop notch exposes the same search and command model, with ⌘K 
 ## Desktop UI implementation
 
 Runs needing attention appear under **Suggestions**. An exact task key selects the matching run first. Arrow keys follow the displayed results. When there are no matches, **Ask the assistant** is selected. Enter on that row or Command-Enter from the search field opens the Assistant with the query in the composer, where you can edit it before sending. The app still needs the Planner flow and action previews from the design.
+
+## Desktop UI on this branch
+
+The Plan a feature command opens a feature description form, then drafting and the sample proposal. The palette can open the design previews or prefill the live Assistant with a search query.

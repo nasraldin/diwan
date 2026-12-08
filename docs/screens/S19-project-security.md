@@ -35,3 +35,7 @@ Section `245:471`, each row in **EN·Light · EN·Dark · AR·Light · AR·Dark*
 Node ids and what was looked at are in the [evidence](../design-evidence/DIW-816/README.md).
 
 Not designed yet: the accept form with its reason, person and expiry; the refused push shown on the run; project security settings; empty, stale and scanner-missing states; the bill of materials.
+
+## Desktop UI on this branch
+
+The Security design preview shows sample findings, finding detail, empty results and a local accept-risk decision.

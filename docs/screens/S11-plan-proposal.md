@@ -31,3 +31,7 @@ Decisions:
 
 
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the task list grows up to the 1280 px reading width; the graph stays 360.
+
+## Desktop UI on this branch
+
+The Plan Proposal design preview includes a dependency graph and list, inline edits, item acceptance and removal, replan notes and discard confirmation.

@@ -1,5 +1,14 @@
 import { catalogs, locales } from "@diwan/i18n";
-import { CapsuleButton, Icon, InlineAlert, LocaleMenu, TextField, WindowBackdrop } from "@diwan/ui";
+import {
+  CapsuleButton,
+  EmptyState,
+  Icon,
+  InlineAlert,
+  LocaleMenu,
+  ProvisioningStep,
+  TextField,
+  WindowBackdrop,
+} from "@diwan/ui";
 import {
   type RefObject,
   type SyntheticEvent,
@@ -60,7 +69,7 @@ export function UnreachableSurface({
       <CornerLanguage className="dw-centre__toolbar" />
       <div className="dw-sign-in" role="alert">
         <BrandLogo className="dw-sign-in__logo" />
-        <p className="dw-form-error">{t(message)}</p>
+        <EmptyState icon="Server" title={t("systemPreview.unreachable")} body={t(message)} />
         <div className="dw-sign-in-screen__buttons">
           <CapsuleButton variant="Prominent" size="LG" onClick={onRetry}>
             {t("controlPlane.action.retry")}
@@ -90,7 +99,37 @@ export function StartingSurface({
       <CornerLanguage className="dw-centre__toolbar" />
       <div className="dw-sign-in" role="status" aria-live="polite">
         <BrandLogo className="dw-sign-in__logo" />
-        <p className="dw-subtitle">{t(`controlPlane.phase.${status?.phase ?? "starting"}`)}</p>
+        <h1 className="dw-type-title-l">
+          {t(`controlPlane.phase.${status?.phase ?? "starting"}`)}
+        </h1>
+        {status?.progress !== undefined && (
+          <div className="dw-sign-in-progress">
+            <label>
+              {t(`firstRun.sidebar.serviceStage.${status.progress.stage}`)}
+              <progress max={100} value={status.progress.percent} />
+            </label>
+          </div>
+        )}
+        {status !== null && status.components.length > 0 && (
+          <div className="dw-sign-in-services">
+            {status.components.map(({ name, state }) => (
+              <ProvisioningStep
+                key={name}
+                label={t(`controlPlane.component.${name}`)}
+                detail={t(`installation.process.${state}`)}
+                state={
+                  state === "ready"
+                    ? "done"
+                    : state === "failed" || state === "unhealthy"
+                      ? "failed"
+                      : state === "stopped"
+                        ? "pending"
+                        : "running"
+                }
+              />
+            ))}
+          </div>
+        )}
         {failed && status.error !== null && (
           <p className="dw-form-error">{t(status.error.messageKey)}</p>
         )}
@@ -185,7 +224,8 @@ export function initialSignInState(
   let notice: Notice | null = null;
   if (reason === "locked") notice = { key: "error.session_locked", tone: "info" };
   // Skip setup never set a password, so a signed-out session is not a failed confirmation.
-  else if (reason === "expired" && !localUnlock) notice = { key: "error.unauthorized", tone: "info" };
+  else if (reason === "expired" && !localUnlock)
+    notice = { key: "error.unauthorized", tone: "info" };
   return {
     touchId: localUnlock && !passkeyHere ? false : null,
     passkeyHere,

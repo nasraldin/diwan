@@ -62,3 +62,7 @@ Built in `apps/desktop` from section `101:53202`: header across both columns (Ag
 The header's cost and the run details show the run's usage: *Tokens* (input · output · cache) and *Cost so far* with how sure it is: `$0.42 · exact` (API), `≈ $0.42 · estimate` (a subscription's cost-equivalent), *No price for these tokens* (Codex reports no model), or *No usage reported yet* (never “$0.00”). Home's Running now rows show the same in one short line. Usage an agent reports outside the bounds ([06 §7](../06-agents-and-providers.md)) shows on the timeline as an error with its own EN/AR text. Screenshot: `apps/desktop/e2e/screenshots/s04-run-unpriced.*`.
 
 **Flow states (DIW-012):** iOS & iPadOS › 04 · Live run, section *S04 · Flow states (DIW-012)*: the AJR-142 run resumed after an answer from the notification (F2, `92:9290`). Every row is in EN·Light · EN·Dark · AR·Light · AR·Dark; prototypes: [DIW-012 evidence](../design-evidence/DIW-012/README.md).
+
+## Desktop UI on this branch
+
+The run design preview covers the timeline, terminal transcript, changed files, run details, handoff, pause, failure and question states.

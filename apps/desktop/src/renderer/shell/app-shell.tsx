@@ -8,6 +8,7 @@ import {
   type CommandPaletteItem,
   GlassIconButton,
   Icon,
+  LogoSymbol,
   MachinesMenu,
   ModalShell,
   NavItem,
@@ -46,7 +47,9 @@ export type AppSectionId =
   | "workspaces"
   | "system"
   | "members"
-  | "machines";
+  | "machines"
+  | "app-usage"
+  | "app-settings";
 
 const WORKSPACE_NAV: readonly {
   id: AppSectionId;
@@ -60,6 +63,15 @@ const WORKSPACE_NAV: readonly {
   { id: "usage", icon: "Usage", key: "nav.usage" },
   { id: "library", icon: "File Code", key: "nav.library" },
 ];
+
+const APP_NAV = [
+  { id: "workspaces", icon: "Workspace", key: "nav.workspaces" },
+  { id: "system", icon: "Server", key: "nav.system" },
+  { id: "members", icon: "User", key: "nav.members" },
+  { id: "machines", icon: "Laptop", key: "shell.machines" },
+  { id: "app-usage", icon: "Usage", key: "nav.usage" },
+  { id: "app-settings", icon: "Settings", key: "nav.settings" },
+] as const;
 
 const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex="0"]';
 
@@ -128,6 +140,7 @@ export function AppShell({
   const trail = chromeCtx?.chrome.trail ?? trailProp;
   const home = chromeCtx?.chrome.home ?? homeProp;
   const current = chromeCtx?.chrome.current ?? currentProp;
+  const appLevel = chromeCtx?.chrome.appLevel ?? false;
   const sidebar = useSidebarMode();
   const collapsed = sidebar.mode === "Collapsed";
   const sidebarRef = useRef<HTMLDivElement>(null);
@@ -285,6 +298,25 @@ export function AppShell({
         },
       },
       {
+        id: "nav-design-preview",
+        group: t("palette.group.navigate"),
+        icon: "Eye",
+        title: t("designPreview.title"),
+        onSelect: () => {
+          navigate({ page: "design" });
+        },
+      },
+      {
+        id: "act-plan-feature",
+        group: t("palette.group.actions"),
+        icon: "Sparkle",
+        title: t("dashboardPreview.planAction"),
+        subtitle: t("designPreview.sample"),
+        onSelect: () => {
+          navigate({ page: "design", screen: "plan-feature" });
+        },
+      },
+      {
         id: "act-start-run",
         group: t("palette.group.actions"),
         icon: "Play",
@@ -418,14 +450,20 @@ export function AppShell({
                   setWorkspaceMenuOpen((o) => !o);
                 }}
               >
-                <span className="dw-workspace-switcher__badge">
-                  {(shell.activeWorkspace?.name ?? "Diwan").slice(0, 2).toUpperCase()}
-                </span>
+                {appLevel ? (
+                  <LogoSymbol size={24} />
+                ) : (
+                  <span className="dw-workspace-switcher__badge">
+                    {(shell.activeWorkspace?.name ?? t("about.appName")).slice(0, 2).toUpperCase()}
+                  </span>
+                )}
                 <span className="dw-workspace-switcher__text">
                   <span className="dw-workspace-switcher__name">
-                    {shell.activeWorkspace?.name ?? t("workspace.defaultName")}
+                    {appLevel
+                      ? t("about.appName")
+                      : (shell.activeWorkspace?.name ?? t("workspace.defaultName"))}
                   </span>
-                  {setup !== null && !setup.complete && (
+                  {!appLevel && setup !== null && !setup.complete && (
                     <span className="dw-workspace-switcher__meta">
                       {t("workspace.settingUp", {
                         completed: setup.completed,
@@ -448,6 +486,7 @@ export function AppShell({
                       onClick={() => {
                         shell.setActiveWorkspaceId(ws.id);
                         setWorkspaceMenuOpen(false);
+                        if (appLevel) navigate({ page: "overview" });
                       }}
                     >
                       <span>{ws.name}</span>
@@ -471,7 +510,7 @@ export function AppShell({
             </div>
           )}
 
-          {WORKSPACE_NAV.map((item) => (
+          {(appLevel ? APP_NAV : WORKSPACE_NAV).map((item) => (
             <NavItem
               key={item.id}
               mode={sidebar.mode}
@@ -486,40 +525,56 @@ export function AppShell({
             />
           ))}
 
-          <NavItem
-            mode={sidebar.mode}
-            icon="Settings"
-            label={t("nav.settings")}
-            active={false}
-            onClick={() => {
-              openSettings();
-              sidebar.closeOverlay();
-            }}
-          />
+          {appLevel && collapsed && (
+            <NavItem
+              mode={sidebar.mode}
+              icon="Home"
+              label={t("nav.overview")}
+              active={false}
+              onClick={() => {
+                navigate({ page: "overview" });
+                sidebar.closeOverlay();
+              }}
+            />
+          )}
+          {!appLevel && (
+            <>
+              <NavItem
+                mode={sidebar.mode}
+                icon="Settings"
+                label={t("nav.settings")}
+                active={false}
+                onClick={() => {
+                  openSettings();
+                  sidebar.closeOverlay();
+                }}
+              />
 
-          <div className="dw-sidebar__divider-space" />
-          <SidebarGroupHeader mode={sidebar.mode} label={t("shell.group.manage")} />
+              <div className="dw-sidebar__divider-space" />
+              <SidebarGroupHeader mode={sidebar.mode} label={t("shell.group.manage")} />
 
-          <NavItem
-            mode={sidebar.mode}
-            icon="Plus"
-            label={t("wizard.nav")}
-            active={false}
-            onClick={() => {
-              navigate({ page: "new-project" });
-              sidebar.closeOverlay();
-            }}
-          />
-          <NavItem
-            mode={sidebar.mode}
-            icon="Server"
-            label={t("nav.system")}
-            active={activeNav === "system"}
-            onClick={() => {
-              navigate({ page: "system" });
-              sidebar.closeOverlay();
-            }}
-          />
+              <NavItem
+                mode={sidebar.mode}
+                icon="Plus"
+                label={t("wizard.nav")}
+                active={false}
+                onClick={() => {
+                  navigate({ page: "new-project" });
+                  sidebar.closeOverlay();
+                }}
+              />
+              <NavItem
+                mode={sidebar.mode}
+                icon="Server"
+                label={t("nav.system")}
+                active={activeNav === "system"}
+                onClick={() => {
+                  navigate({ page: "system" });
+                  sidebar.closeOverlay();
+                }}
+              />
+            </>
+          )}
 
           <SidebarSpacer />
 
@@ -816,6 +871,7 @@ export function AppShell({
         items={paletteItems}
         noResultsTitle={t("palette.noQueryMatches", { query: paletteQuery.trim() })}
         noResultsDescription={t("palette.noResultsHint")}
+        suggestLabel={(suggestion) => t("palette.didYouMean", { suggestion })}
         emptyTitle={t("palette.noResults")}
         askGroup={t("palette.group.ask")}
         askLabel={t("palette.askQuery", { query: paletteQuery.trim() })}

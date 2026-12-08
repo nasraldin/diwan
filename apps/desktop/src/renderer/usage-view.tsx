@@ -151,9 +151,11 @@ export function useUsage(): {
 export function UsageView({
   runners,
   activeRuns,
+  appLevel = false,
 }: Readonly<{
   runners: Runner[];
   activeRuns: Run[];
+  appLevel?: boolean;
 }>): React.JSX.Element {
   const { t, intl } = useT();
   const { summary, failed, loadedAt, reload } = useUsage();
@@ -164,11 +166,12 @@ export function UsageView({
         { id: "usage", content: t("nav.usage") },
         { id: "today", content: t("usage.today") },
       ],
-      current: "usage" as const,
+      current: appLevel ? ("app-usage" as const) : ("usage" as const),
+      appLevel,
       runners,
       runs: activeRuns,
     }),
-    [t, runners, activeRuns],
+    [t, runners, activeRuns, appLevel],
   );
   useRegisterShellChrome(shellChrome);
   const problem = failed && (

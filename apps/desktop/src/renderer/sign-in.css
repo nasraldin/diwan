@@ -115,3 +115,22 @@
   outline: 2px solid var(--ds-border-focus);
   outline-offset: 1px;
 }
+
+.dw-sign-in-progress,
+.dw-sign-in-services {
+  display: grid;
+  gap: var(--ds-space-8);
+  inline-size: 100%;
+}
+
+.dw-sign-in-progress progress {
+  display: block;
+  inline-size: 100%;
+  margin-block-start: var(--ds-space-8);
+  accent-color: var(--ds-bg-accent);
+}
+
+.dw-sign-in-services .dw-prov-step__detail {
+  font-family: var(--ds-font-sans);
+  direction: inherit;
+}

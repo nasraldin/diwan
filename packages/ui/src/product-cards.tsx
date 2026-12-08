@@ -164,15 +164,21 @@ export interface ApprovalCardProps {
   title: string;
   reason: string;
   evidence?: string;
+  /** Structured evidence and policy context shown between the header and the actions. */
+  children?: React.ReactNode;
   status: "pending" | "decided" | "expired";
   statusLabel: string;
+  highRisk?: boolean;
   approveOnceLabel?: string;
   alwaysAllowLabel?: string;
   denyLabel?: string;
+  denySubmitLabel?: string;
   onApproveOnce?: () => void;
   onAlwaysAllow?: () => void;
   onDeny?: (note?: string) => void;
   denyPlaceholder?: string;
+  denyNoteRequired?: boolean;
+  cancelDenyLabel?: string;
   className?: string;
 }
 
@@ -184,15 +190,20 @@ export function ApprovalCard({
   title,
   reason,
   evidence,
+  children,
   status,
   statusLabel,
+  highRisk,
   approveOnceLabel = "Approve once",
   alwaysAllowLabel = "Always allow here",
   denyLabel = "Deny",
+  denySubmitLabel = denyLabel,
   onApproveOnce,
   onAlwaysAllow,
   onDeny,
   denyPlaceholder = "Reason (optional)",
+  denyNoteRequired = false,
+  cancelDenyLabel,
   className,
 }: Readonly<ApprovalCardProps>): React.JSX.Element {
   const [denyMode, setDenyMode] = useState(false);
@@ -208,11 +219,22 @@ export function ApprovalCard({
           <h4 className="dw-approval-card__title">{title}</h4>
           <p className="dw-approval-card__reason">{reason}</p>
         </div>
-        <Tag tone={status === "pending" ? "warning" : status === "decided" ? "success" : "neutral"}>
+        <Tag
+          tone={
+            status === "pending"
+              ? highRisk
+                ? "danger"
+                : "warning"
+              : status === "decided"
+                ? "success"
+                : "neutral"
+          }
+        >
           {statusLabel}
         </Tag>
       </div>
       {evidence && <pre className="dw-approval-card__evidence dw-mono dw-ltr">{evidence}</pre>}
+      {children}
       {status === "pending" && (
         <>
           {denyMode && onDeny && (
@@ -222,6 +244,8 @@ export function ApprovalCard({
                 className="dw-approval-card__note"
                 value={note}
                 placeholder={denyPlaceholder}
+                aria-label={denyPlaceholder}
+                required={denyNoteRequired}
                 dir="auto"
                 onChange={(e) => {
                   setNote(e.currentTarget.value);
@@ -230,10 +254,21 @@ export function ApprovalCard({
             </div>
           )}
           <div className="dw-approval-card__actions">
+            {denyMode && cancelDenyLabel && (
+              <CapsuleButton
+                variant="Glass"
+                onClick={() => {
+                  setDenyMode(false);
+                }}
+              >
+                {cancelDenyLabel}
+              </CapsuleButton>
+            )}
             {onDeny && (
               <CapsuleButton
                 variant={denyMode ? "Prominent" : "Plain"}
                 size="MD"
+                disabled={denyMode && denyNoteRequired && note.trim() === ""}
                 onClick={() => {
                   if (!denyMode) {
                     setDenyMode(true);
@@ -242,15 +277,15 @@ export function ApprovalCard({
                   }
                 }}
               >
-                {denyLabel}
+                {denyMode ? denySubmitLabel : denyLabel}
               </CapsuleButton>
             )}
-            {onAlwaysAllow && (
+            {!denyMode && onAlwaysAllow && (
               <CapsuleButton variant="Glass" size="MD" onClick={onAlwaysAllow}>
                 {alwaysAllowLabel}
               </CapsuleButton>
             )}
-            {onApproveOnce && (
+            {!denyMode && onApproveOnce && (
               <CapsuleButton variant="Prominent" size="MD" onClick={onApproveOnce}>
                 {approveOnceLabel}
               </CapsuleButton>
@@ -397,7 +432,15 @@ export function LibraryItem({
   className,
 }: Readonly<LibraryItemProps>): React.JSX.Element {
   return (
-    <article className={cx("dw-library-item", className)} onClick={onOpen}>
+    <article className={cx("dw-library-item", className)}>
+      {onOpen && (
+        <button
+          className="dw-library-item__open"
+          type="button"
+          aria-label={name}
+          onClick={onOpen}
+        />
+      )}
       <div className="dw-library-item__preview">
         {previewUrl ? (
           <img src={previewUrl} alt="" className="dw-library-item__img" />

@@ -35,3 +35,7 @@ Decisions:
 
 
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the Profiles table fills 1328 px; the Scope column takes the extra width.
+
+## Desktop UI on this branch
+
+The Agents design preview includes profiles with locally editable instructions, skills and limits, and sample runs, accounts and runners.

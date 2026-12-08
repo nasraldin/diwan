@@ -50,6 +50,16 @@ Open **New project** from the sidebar. Choose whether to start a new project, im
 
 Choose the bell in the toolbar. **Needs you** shows runs that need your attention. **Updates** groups recent updates by task. Expand a group to see earlier items, or choose **Open** to see the run. If the connection drops, the Inbox keeps the items it has already received.
 
+## Workspace and app navigation
+
+Choose **System** in the workspace sidebar to open the app-level sidebar. Use it to switch among **Workspaces**, **System**, **Members**, **Machines**, **Usage** and **Settings**. Select a workspace to return to its sidebar.
+
+Open **Settings** and search for a setting by name. Selecting a result opens its section and moves focus to the matching control when one is available.
+
+## Reviewing desktop examples
+
+Open the command palette and choose **Desktop design previews**. The sample screens let you review flows such as planning, approvals and workspace setup. Edits apply only to the current example. From **Review & create** in the New project wizard, choose **Preview provisioning** to see progress, failures and the ready state.
+
 ## Signing in
 
 When your session ends, sign in with your password (or Touch ID on a Mac where you set it up). After too many wrong passwords the account locks for a while; your recovery codes still let you in.

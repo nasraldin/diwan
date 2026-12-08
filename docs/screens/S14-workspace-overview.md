@@ -78,3 +78,7 @@ Decisions:
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the dashboard grows up to the 1280 px reading width.
 
 **Flow states (DIW-012):** Desktop App › 00b, section *S14 · Flow states (DIW-012)*: C5 with the request made to the Assistant and the filled draft (F0, `386:15289`). Every row is in EN·Light · EN·Dark · AR·Light · AR·Dark; prototypes: [DIW-012 evidence](../design-evidence/DIW-012/README.md).
+
+## Desktop UI on this branch
+
+The workspace setup design preview includes code-host selection, a default branch, a connection failure and a link to the New project wizard.

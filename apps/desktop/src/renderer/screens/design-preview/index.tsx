@@ -1,0 +1,171 @@
+import { CapsuleButton, InlineAlert } from "@diwan/ui";
+
+import { useT } from "../../i18n.js";
+import { navigate } from "../../route.js";
+import { ApprovalPreview } from "./approval.js";
+import { AssistantPreview, TerminalPreview } from "./assistant-terminal.js";
+import { HomePreview, InboxPreview, WorkspaceSetupPreview } from "./dashboard.js";
+import { MembersPreview, SystemStatusPreview } from "./installation.js";
+import { LanguagesPreview } from "./languages.js";
+import {
+  AutomationsPreview,
+  DiscussionPreview,
+  OperationsPreview,
+  PerformancePreview,
+  SecurityPreview,
+  SpecificationsPreview,
+} from "./lifecycle.js";
+import { AgentsPreview, LibraryPreview, UsagePreview } from "./management.js";
+import { PlanFeaturePreview, PlanProposalPreview } from "./plan-proposal.js";
+import { ProvisioningPreview } from "./provisioning.js";
+import { DesktopCoverPreview, ExplorationsPreview } from "./references.js";
+import { SettingsPreview } from "./settings.js";
+import { SystemControlsPreview } from "./system-controls.js";
+import { BoardPreview, RunPreview } from "./work.js";
+
+import "./preview.css";
+
+const screens = [
+  { id: "cover", label: "referencePreview.cover", icon: "Laptop", Component: DesktopCoverPreview },
+  {
+    id: "explorations",
+    label: "referencePreview.explorations",
+    icon: "Eye",
+    Component: ExplorationsPreview,
+  },
+  { id: "home", label: "nav.home", icon: "Home", Component: HomePreview },
+  { id: "inbox", label: "inbox.title", icon: "Bell", Component: InboxPreview },
+  {
+    id: "workspace-setup",
+    label: "dashboardPreview.setup",
+    icon: "Laptop",
+    Component: WorkspaceSetupPreview,
+  },
+  {
+    id: "plan-feature",
+    label: "dashboardPreview.planAction",
+    icon: "Sparkle",
+    Component: PlanFeaturePreview,
+  },
+  { id: "plan", label: "designPreview.plan", icon: "Sparkle", Component: PlanProposalPreview },
+  { id: "approval", label: "designPreview.approval", icon: "Shield", Component: ApprovalPreview },
+  { id: "board", label: "nav.board", icon: "Board", Component: BoardPreview },
+  {
+    id: "task",
+    label: "workPreview.taskDetails",
+    icon: "File Code",
+    Component: TaskDetailsPreview,
+  },
+  { id: "run", label: "workPreview.runTitle", icon: "Play", Component: RunPreview },
+  { id: "agents", label: "nav.agents", icon: "Agent", Component: AgentsPreview },
+  { id: "usage", label: "nav.usage", icon: "Usage", Component: UsagePreview },
+  {
+    id: "system-controls",
+    label: "systemControls.title",
+    icon: "Server",
+    Component: SystemControlsPreview,
+  },
+  { id: "service", label: "nav.system", icon: "Server", Component: SystemStatusPreview },
+  { id: "members", label: "nav.members", icon: "User", Component: MembersPreview },
+  { id: "settings", label: "nav.settings", icon: "Settings", Component: SettingsPreview },
+  { id: "library", label: "nav.library", icon: "File Code", Component: LibraryPreview },
+  { id: "assistant", label: "assistant.title", icon: "Sparkle", Component: AssistantPreview },
+  { id: "terminal", label: "terminalPreview.title", icon: "Terminal", Component: TerminalPreview },
+  {
+    id: "provisioning",
+    label: "provisionPreview.progress",
+    icon: "Rocket",
+    Component: ProvisioningPreview,
+  },
+  {
+    id: "languages",
+    label: "languagesPreview.page.home",
+    icon: "Globe",
+    Component: LanguagesPreview,
+  },
+  { id: "security", label: "lifecycle.security.title", icon: "Shield", Component: SecurityPreview },
+  {
+    id: "automations",
+    label: "lifecycle.automations.title",
+    icon: "Clock",
+    Component: AutomationsPreview,
+  },
+  {
+    id: "specifications",
+    label: "lifecycle.spec.title",
+    icon: "File Code",
+    Component: SpecificationsPreview,
+  },
+  {
+    id: "operations",
+    label: "lifecycle.ops.title",
+    icon: "Activity",
+    Component: OperationsPreview,
+  },
+  {
+    id: "performance",
+    label: "lifecycle.performance.title",
+    icon: "Usage",
+    Component: PerformancePreview,
+  },
+  {
+    id: "discussion",
+    label: "lifecycle.discussion.title",
+    icon: "Agent",
+    Component: DiscussionPreview,
+  },
+] as const;
+
+function TaskDetailsPreview(): React.JSX.Element {
+  return <DiscussionPreview showTask />;
+}
+
+/** Synthetic data for reviewing UI whose node integration is still pending. */
+export function DesignPreviewScreen({
+  screen,
+}: Readonly<{ screen: string | undefined }>): React.JSX.Element {
+  const { t } = useT();
+  const selected = screens.find(({ id }) => id === screen);
+
+  if (selected === undefined) {
+    return (
+      <section className="dw-design-preview">
+        <header className="dw-heading">
+          <h1 className="dw-title-xl">{t("designPreview.title")}</h1>
+          <p className="dw-subtitle">{t("designPreview.description")}</p>
+        </header>
+        <div className="dw-design-preview__links">
+          {screens.map(({ id, label, icon }) => (
+            <CapsuleButton
+              key={id}
+              icon={icon}
+              onClick={() => {
+                navigate({ page: "design", screen: id });
+              }}
+            >
+              {t(label)}
+            </CapsuleButton>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  const Surface = selected.Component;
+  return (
+    <section className="dw-design-preview">
+      <div className="dw-design-preview__bar">
+        <CapsuleButton
+          variant="Plain"
+          onClick={() => {
+            navigate({ page: "design" });
+          }}
+        >
+          {t("designPreview.title")}
+        </CapsuleButton>
+        <InlineAlert tone="Info" title={t("designPreview.sample")} />
+      </div>
+      <Surface key={selected.id} />
+    </section>
+  );
+}

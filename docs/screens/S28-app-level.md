@@ -63,3 +63,7 @@ File *Desktop App*, page `13 · App level (S28)` (`853:10781`), section `853:107
 - **Settings at the app level** is the Settings sections at Global scope plus *System*; the frames reuse the Settings navigation with *System* added.
 
 **Settings at the app level** lists the sections that have a Global scope (Autonomy, Policy rules, Approvals, Notifications, Agents, Skills, Devices, Appearance & language, Activity) and *System*. *Projects* is a workspace section and is not listed. A workspace's Settings keeps its own list and scope.
+
+## Desktop UI on this branch
+
+The desktop sidebar has an app-level navigation model. Workspaces, System, Members, Machines, Usage and Settings each have a direct route. Selecting a workspace restores its navigation.

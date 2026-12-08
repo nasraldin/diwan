@@ -81,3 +81,7 @@ Checked live (`APP_DATA_DIR=/private/tmp/diwan-s14b`, EN light, signed in, no ru
 The end rail's **Usage today** (320 px, the start side in Arabic): one Account Meter per provider account, the same card as [S08 Accounts](S08-usage.md#implementation-diw-114--today-by-account): state badge (*Active*, *Cooling down*, …), what it used today with how sure that is (*exact*, `≈` estimate, *no price*), for a subscription what is left (always `≈`, or “≈ Remaining: not known yet”), and a cooling account's latest limit with a clock and its reset time. *Open Usage* opens S08. States: loading, no accounts yet, couldn't load (a short line; when figures were loaded before, they stay with their time, as on S08; Home's runs are unaffected), live with Usage (at most one refresh a second while runs change). Usage fetches in the background never count as the owner's activity, so they don't hold off the idle lock. The rail's *Ready queue* is locked until DIW-209 (see above). Screenshots: `apps/desktop/e2e/screenshots/s01-home-usage-today.*`.
 
 **Flow states (DIW-012):** Desktop App › 01 · Home, section *S01 · Flow states (DIW-012)*: Home with AJR-154 and AJR-155 just started under *Running now* (F1, `385:46525`). Every row is in EN·Light · EN·Dark · AR·Light · AR·Dark; prototypes: [DIW-012 evidence](../design-evidence/DIW-012/README.md).
+
+## Desktop UI on this branch
+
+The Home design preview includes an inline question and answer, a link to the approval example, a retrospective, a pause confirmation and offline and all-clear states.

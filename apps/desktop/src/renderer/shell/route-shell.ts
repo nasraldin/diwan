@@ -19,6 +19,7 @@ export function useSignedInShellDefaults(
     const workspaceName = activeWorkspace?.name ?? t("workspace.defaultName");
     let current: AppSectionId | undefined;
     let home = false;
+    let appLevel = false;
     let trail = [{ id: "home", content: t("nav.home") }];
 
     switch (route.page) {
@@ -55,13 +56,32 @@ export function useSignedInShellDefaults(
         current = "library";
         trail = [{ id: "library", content: t("nav.library") }];
         break;
+      case "design":
+        appLevel =
+          route.screen === "system-controls" ||
+          route.screen === "service" ||
+          route.screen === "members";
+        trail = [{ id: "design", content: t("designPreview.title") }];
+        break;
       case "system":
       case "workspaces":
       case "machines":
       case "members":
-        current = "system";
-        trail = [{ id: "system", content: t("nav.system") }];
+      case "app-usage":
+      case "app-settings": {
+        appLevel = true;
+        current = route.page;
+        const labels = {
+          system: "nav.system",
+          workspaces: "nav.workspaces",
+          machines: "shell.machines",
+          members: "nav.members",
+          "app-usage": "nav.usage",
+          "app-settings": "nav.settings",
+        } as const;
+        trail = [{ id: route.page, content: t(labels[route.page]) }];
         break;
+      }
       case "run":
         trail = [
           { id: "home", content: t("nav.home") },
@@ -78,6 +98,7 @@ export function useSignedInShellDefaults(
     return {
       trail,
       home,
+      appLevel,
       ...(current === undefined ? {} : { current }),
       runners,
       runs: runs ?? [],

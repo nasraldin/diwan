@@ -39,3 +39,7 @@ The Run view's own Terminal tab with Arabic text is in section `101:53202`. The 
 Node ids and what was looked at are in the [evidence](../design-evidence/DIW-863/README.md).
 
 Not designed yet: search in the terminal; the scrollback limit reached; a second machine's shell refused for a missing key.
+
+## Desktop UI on this branch
+
+The Terminal design preview shows a transcript, dock and resize, connection states and paste and link confirmations. Its input appends text to the displayed example.

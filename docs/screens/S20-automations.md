@@ -36,3 +36,7 @@ Section `245:1410`, each row in **EN·Light · EN·Dark · AR·Light · AR·Dark
 Node ids and what was looked at are in the [evidence](../design-evidence/DIW-821/README.md).
 
 Not designed yet: an event trigger with conditions; each kind of action; the full history; the template list; at-budget and failing states.
+
+## Desktop UI on this branch
+
+The Automations design preview shows the list and manual, scheduled and event-driven configuration with in-memory examples.

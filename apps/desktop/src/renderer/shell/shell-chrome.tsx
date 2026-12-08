@@ -15,6 +15,7 @@ import type { AppSectionId } from "./app-shell.js";
 export interface ShellChromeState {
   trail?: readonly BreadcrumbItem[];
   home?: boolean;
+  appLevel?: boolean;
   current?: AppSectionId;
   runners?: readonly Runner[];
   runs?: readonly Run[];

@@ -2139,5 +2139,73 @@
       "completed": 2,
       "total": 6
     }
+  },
+  "planPreview.accepted": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "ready": 5,
+      "backlog": 1
+    }
+  },
+  "planPreview.after": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "tasks": "P-2, P-3"
+    }
+  },
+  "approvalPreview.dryRun": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 3
+    }
+  },
+  "lifecycle.security.days": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "days": 90
+    }
+  },
+  "prefs.search.count": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 2,
+      "query": "font"
+    }
+  },
+  "provisionPreview.repo": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "repo": "ajrly"
+    }
+  },
+  "provisionPreview.import": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "repo": "ajrly"
+    }
+  },
+  "provisionPreview.repoExists": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "repo": "ajrly"
+    }
+  },
+  "languagesPreview.historyEntry": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 3
+    }
+  },
+  "management.usage.day": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "day": "2"
+    }
+  },
+  "palette.didYouMean": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "suggestion": "refund"
+    }
   }
 }

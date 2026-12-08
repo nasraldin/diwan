@@ -67,3 +67,7 @@ Decisions:
 
 
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the board behind the sheet gets wider; the sheet keeps 640 px.
+
+## Desktop UI on this branch
+
+The task details design preview combines Overview, Diff, Runs, Activity and Discussion. It shows sample comments and links to the run preview.

@@ -19,7 +19,6 @@ import {
   SettingsRow,
   type SettingsSectionItem,
   StatusBadge,
-  Tag,
   TextField,
   ThemeCard,
   Toggle,
@@ -43,6 +42,8 @@ import { agentOfProvider } from "../present.js";
 import { navigate } from "../route.js";
 import { useShell } from "../shell/shell-context.js";
 import { type SettingsSectionId, useUiPrefs } from "../ui-prefs.js";
+import { SettingsPreviewPanel } from "./design-preview/settings.js";
+import { SettingsSearch } from "./settings-search.js";
 
 const ACCENTS: readonly { id: AccentPreference; labelKey: string }[] = [
   { id: "iris", labelKey: "appearance.accent.iris" },
@@ -64,7 +65,7 @@ export function SettingsModalContainer(): React.JSX.Element {
     openSettings,
     setSettingsAvailable,
   } = useUiPrefs();
-  const { owner, accounts, runners, workspaces, refresh, showToast } = useShell();
+  const { activeWorkspace, owner, accounts, runners, workspaces, refresh, showToast } = useShell();
 
   useEffect(() => {
     setSettingsAvailable(true);
@@ -74,6 +75,22 @@ export function SettingsModalContainer(): React.JSX.Element {
   }, [setSettingsAvailable]);
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [focusField, setFocusField] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!settingsOpen || focusField === null || searchQuery !== "") return;
+    const pane = document.querySelector(".dw-settings-modal[open] .dw-settings-pane");
+    const target =
+      [
+        ...(pane?.querySelectorAll<HTMLElement>(
+          ".dw-settings-row__label, .dw-section-header__label, h3",
+        ) ?? []),
+      ].find((node) => node.textContent.trim() === focusField) ?? pane?.querySelector("h3");
+    if (target instanceof HTMLElement) {
+      target.tabIndex = -1;
+      target.focus();
+    }
+  }, [focusField, searchQuery, settingsOpen, settingsSection]);
   const [devices, setDevices] = useState<Device[] | null>(null);
   const [devicesError, setDevicesError] = useState<string | null>(null);
   const [enrollment, setEnrollment] = useState<RunnerEnrollment | null>(null);
@@ -194,16 +211,40 @@ export function SettingsModalContainer(): React.JSX.Element {
     <>
       <UiSettingsModal
         open={settingsOpen}
-        onOpenChange={setSettingsOpen}
+        onOpenChange={(open) => {
+          setSettingsOpen(open);
+          if (!open) setSearchQuery("");
+        }}
         title={t("nav.settings")}
         youGroupLabel={t("prefs.group.you")}
         workspaceGroupLabel={t("prefs.group.workspace")}
         searchPlaceholder={t("prefs.searchPlaceholder")}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        searchResults={
+          <SettingsSearch
+            sections={sections}
+            query={searchQuery}
+            onClear={() => {
+              setSearchQuery("");
+              document.querySelector<HTMLInputElement>(".dw-settings-modal__search input")?.focus();
+            }}
+            onSelect={(id, field) => {
+              setFocusField(
+                field === undefined
+                  ? (sections.find((part) => part.id === id)?.label ?? null)
+                  : t(field),
+              );
+              setSearchQuery("");
+              openSettings(id as SettingsSectionId);
+            }}
+          />
+        }
         sections={sections}
         activeSectionId={settingsSection}
         onSelectSection={(id) => {
+          setFocusField(null);
+          setSearchQuery("");
           openSettings(id as SettingsSectionId);
         }}
         closeLabel={t("common.close")}
@@ -372,6 +413,16 @@ export function SettingsModalContainer(): React.JSX.Element {
               <h3 className="dw-type-title-l">{t("prefs.nav.language")}</h3>
               <p className="dw-type-body-m dw-text-secondary">{t("prefs.language.subtitle")}</p>
             </header>
+            <CapsuleButton
+              variant="Glass"
+              icon="Globe"
+              onClick={() => {
+                setSettingsOpen(false);
+                navigate({ page: "design", screen: "languages" });
+              }}
+            >
+              {t("languagesPreview.page.home")}
+            </CapsuleButton>
             <SettingsGroup>
               <SettingsRow
                 icon="Globe"
@@ -912,7 +963,7 @@ export function SettingsModalContainer(): React.JSX.Element {
                   key={preset.id}
                   name="autonomy-preset"
                   value={preset.id}
-                  checked={(workspaces[0]?.defaultPresetId ?? "balanced") === preset.id}
+                  checked={(activeWorkspace?.defaultPresetId ?? "balanced") === preset.id}
                   disabled
                   onChange={() => undefined}
                   title={t(preset.titleKey)}
@@ -932,23 +983,12 @@ export function SettingsModalContainer(): React.JSX.Element {
           settingsSection === "agents" ||
           settingsSection === "extensions" ||
           settingsSection === "privacy") && (
-          <div className="dw-settings-pane">
-            <header className="dw-settings-pane__head">
-              <h3 className="dw-type-title-l">{t(`prefs.nav.${settingsSection}`)}</h3>
-              <p className="dw-type-body-m dw-text-secondary">{t("prefs.policyReadonlyNotice")}</p>
-            </header>
-            <SettingsGroup>
-              <SettingsRow
-                icon="Shield"
-                tile="gray"
-                label={t("prefs.serverCapabilitiesTitle")}
-                description={t("prefs.serverCapabilitiesDesc")}
-                locked
-                separator={false}
-                control={<Tag tone="neutral">{t("common.readOnly")}</Tag>}
-              />
-            </SettingsGroup>
-          </div>
+          <SettingsPreviewPanel
+            section={settingsSection}
+            onLeave={() => {
+              setSettingsOpen(false);
+            }}
+          />
         )}
       </UiSettingsModal>
 

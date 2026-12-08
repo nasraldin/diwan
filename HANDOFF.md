@@ -12,32 +12,36 @@ Scope from the owner: implement the Desktop App designs as UI on this branch, wi
 - **Evidence:** browser renderer preview at 1440 × 900 using an isolated preload substitute for the calls already used by the shell. S15 New, Import and Local all reached Review with creation disabled and reopened at Review in EN light/dark and AR light/dark. S10 exact-key lookup and the unmatched-query handoff, and S06 offline, thread expansion and empty Info were checked in EN light and AR dark. No new tests or VM e2e run. The repository-wide `pnpm verify` stops at a pre-existing Prettier error in `apps/desktop/src/renderer/sign-in.tsx`, reproduced against `HEAD`.
 - **Decisions:** the wizard uses an entered repository URL until host search is available. Drafts are kept in memory, scoped to the active workspace. No success or failure of a backend action is simulated in the product. The catalog fixture was regenerated with the existing formatter script.
 
-### Figma coverage
+### Current Figma coverage
 
-The table locates the design groups and identifies where to continue. Presence of a renderer does not establish parity with its frame states.
+Open **Desktop design previews** from the command palette. The routes render native desktop UI with examples for features awaiting node support. Preview changes are session-local. Regular routes still use the existing node APIs.
 
-| Figma page | Sections | Branch coverage to continue |
+| Figma page | Sections | UI on this branch |
 |---|---|---|
-| `6:2` First run and sign-in | S12 | Existing first run and sign-in. Reconcile individual setup and authentication states. |
-| `6:3` Workspace overview | S14 | Existing checklist and dashboard. Review real setup transitions and project states. |
-| `1:3` Home | S01 | Existing main and rail layout. Approval, question and digest states remain open. |
-| `6:4` New project | S15 | D1–D7 and Keep draft in this pass. Repository search, discovery and provisioning progress, failure and ready states remain open. |
-| `1:4` Board | S02 | Existing run-backed Board. Compare project columns, drag, backlog and dependency states. |
-| `1:5` Task detail | S03 | Existing run-backed detail surface. Compare all tabs and discussion states. |
-| `119:51013` Plan proposal | S11 | No dedicated screen yet. The review and inline task editor were read through Figma MCP. |
-| `94:2` Approval | S05 | No dedicated review yet. The review, deny, rule, decided and expired frames were read through Figma MCP. |
-| `1:6` Agents and Runs | S04, S07, S25 | Existing Agents, Run and Side Workspace. Compare lifecycle controls, run tabs, terminal and account states. |
-| `1:7` Usage and Credits | S08, S18 | Existing Usage and Library. Compare historical periods, lists, filters, budgets and item states. |
-| `1:8` Settings and Policies | S09 and theme trials | Existing modal and local preferences. Compare every section, dialogs and policy controls. |
-| `162:2` Languages and text | S17 | Existing language preferences. Catalog editor and language-pack states remain open. |
-| `1:9` Notifications | S06 | Run-derived tabs, threads and offline in this pass. Reply, delivery and quiet hours remain open. |
-| `1:10` Command palette | S10 | Query, suggestions and Assistant handoff in this pass. Action previews, closest matches and Planner flow remain open. |
-| `6:5` Assistant | S16 | Existing basic-mode panel. Compare rich replies, attachments, sources, menus and failure states. |
-| `245:470` Lifecycle | S19–S24 | Security, Automations, Specifications, Operations, Agent performance and Discussion still need the designed UI. |
-| `829:71` System | S26 | Existing System screen. Compare Processes, Resources, Licences and Modules. |
-| `839:71` System status and members | S27 | Existing service status and member surfaces. Check first-run service, members and status variants. |
-| `853:10781` App level | S28 | Existing app-level routes. Compare navigation, ownership and global settings frames. |
-| `0:1`, `1:12`, `1:13` and separators | Cover, prototype flows, Explorations, two empty separators | Prototype frames point to reusable screen states. Cover and Explorations are inventoried for review. |
+| `6:2` First run and sign-in | S12 | Existing guided, step-by-step and sign-in screens. Startup now shows reported stages and service states. |
+| `6:3` Workspace overview | S14 | Live checklist and dashboard, plus code-host selection and failure examples. |
+| `1:3` Home | S01 | Live dashboard and an example with inline answer, approval, digest, pause, offline and all-clear states. |
+| `6:4` New project | S15 | D1–D7 and Keep draft in the live wizard. Review opens running, failed, retry and ready provisioning examples that lead to the Plan and Board previews. |
+| `1:4` Board | S02 | Live run-backed Board plus example columns, list, filter, add, drag, task sheet, loading, empty and paused states. |
+| `1:5` Task detail | S03 | Live run-backed details plus example Overview, Diff, Runs, Activity and Discussion. |
+| `119:51013` Plan proposal | S11 | Dependency graph, list, inline task edits, accept, remove, replan and discard. |
+| `94:2` Approval | S05 | Evidence, diff, approve, deny, rule draft, decided and expired examples. |
+| `1:6` Agents and Runs | S04, S07, S25 | Live lists, runs and Side Workspace plus sample run tabs, profile/account flows and terminal states. |
+| `1:7` Usage and Credits | S08, S18 | Live usage and artifact list plus sample period and chart states, budgets, activity, library filters and document viewer. |
+| `1:8` Settings and Policies | S09 and theme trials | Live device preferences and search with focus on matching controls. Examples for approvals, notifications, channels, agent defaults, extensions and privacy. |
+| `162:2` Languages and text | S17 | Language preferences plus example catalog editor, add-language wizard, validation, comparison, publish and history. |
+| `1:9` Notifications | S06 | Live run-derived tabs and threads plus examples for replies, delivery, quiet hours and offline. |
+| `1:10` Command palette | S10 | Exact task-key lookup, typo suggestions, Ask handoff and a Plan a feature form that opens drafting and review. |
+| `6:5` Assistant | S16 | Live local summaries plus sample replies, references, composer controls and confirmation states. |
+| `245:470` Lifecycle | S19–S24 | Security, Automations, Specifications, Operations, Agent Performance and Discussion previews. |
+| `829:71` System | S26 | Live app-level tabs plus sample process actions, resource sizing, licence entry, and module review, update and refusal. Missing runtime metrics stay marked unavailable. |
+| `839:71` System status and members | S27 | Real startup/unreachable presentation plus example system controls, member states, invitations, member details and last-owner guard. |
+| `853:10781` App level | S28 | Separate app-level Workspaces, System, Members, Machines, Usage and Settings navigation. |
+| `0:1`, `1:12`, `1:13` and separators | Cover, prototype flows, explorations and two empty separators | The cover and four historical onboarding explorations have native previews. The plan prototype links feature entry, drafting, review and the accepted Board. |
+
+The renderer was checked in EN light and AR dark with example preload data. The user guide text is updated and its VM screenshots still need refresh.
+
+Individual Figma frames have not all been reconciled. Outstanding UI work includes remaining first-run variants, additional S09 policy and theme variants, remaining project repository discovery states, protected palette action variants and higher-fidelity media/export viewer states, and the operating-system tray and member sign-in path. Runtime-backed operations for the example screens are deferred.
 
 ## Done
 - **Central Design Tokens (`@diwan/tokens`, `DIW-943`)**:

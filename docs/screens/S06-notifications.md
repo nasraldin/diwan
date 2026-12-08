@@ -53,3 +53,7 @@ Decisions:
 The Inbox shows **Needs you**, **Updates** and **Info** with a separate empty state for each. It reads current and recent run states from the shell, counts them in the tabs, and groups updates for the same task. Opening a notification takes you to its run. Read markers stay in the current desktop session. When the event connection is offline, the list stays visible and shows its last sync time when available.
 
 Reply, approval, delivery, quiet-hours and workspace filtering await their data and actions. Info displays its empty state with the available run data.
+
+## Desktop UI on this branch
+
+The Inbox design preview shows a question and reply, delivery details, grouping, quiet hours, offline and empty states.

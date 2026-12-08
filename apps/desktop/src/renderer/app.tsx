@@ -19,10 +19,11 @@ import { type Route, navigate, useRoute } from "./route.js";
 import { RunView } from "./run-view.js";
 import { AgentsScreen } from "./screens/agents.js";
 import { BoardScreen } from "./screens/board.js";
+import { DesignPreviewScreen } from "./screens/design-preview/index.js";
 import { LibraryScreen } from "./screens/library.js";
 import { NewProjectWizardScreen } from "./screens/new-project.js";
 import { OverviewScreen } from "./screens/overview.js";
-import { SystemScreen } from "./screens/system.js";
+import { InstallationScreen, InstallationSettingsScreen, SystemScreen } from "./screens/system.js";
 import { AppShell } from "./shell/app-shell.js";
 import { ShellChromeProvider } from "./shell/shell-chrome.js";
 import { useSignedInShellDefaults } from "./shell/route-shell.js";
@@ -361,16 +362,19 @@ function SignedInRoutes(): React.JSX.Element {
   else if (route.page === "board") page = <BoardScreen />;
   else if (route.page === "agents") page = <AgentsScreen />;
   else if (route.page === "library") page = <LibraryScreen />;
-  else if (route.page === "system") page = <SystemScreen initialTab="status" />;
-  else if (route.page === "workspaces") page = <SystemScreen initialTab="workspaces" />;
-  else if (route.page === "machines") page = <SystemScreen initialTab="machines" />;
-  else if (route.page === "members") page = <SystemScreen initialTab="members" />;
+  else if (route.page === "design") page = <DesignPreviewScreen screen={route.screen} />;
+  else if (route.page === "system") page = <SystemScreen />;
+  else if (route.page === "workspaces" || route.page === "machines" || route.page === "members") {
+    page = <InstallationScreen page={route.page} />;
+  } else if (route.page === "app-settings") page = <InstallationSettingsScreen />;
   else if (route.page === "project") page = <BoardScreen />;
   else if (route.page === "lifecycle") page = <OverviewScreen />;
   else if (route.page === "run") {
     page = <RunView runId={route.runId} runners={runners} activeRuns={runs ?? []} />;
-  } else if (route.page === "usage") {
-    page = <UsageView runners={runners} activeRuns={runs ?? []} />;
+  } else if (route.page === "usage" || route.page === "app-usage") {
+    page = (
+      <UsageView runners={runners} activeRuns={runs ?? []} appLevel={route.page === "app-usage"} />
+    );
   } else {
     page = (
       <Home ownerName={ownerName} runs={runs} failed={failed} onRetry={refresh} runners={runners} />
