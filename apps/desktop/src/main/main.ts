@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, realpathSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
@@ -283,7 +283,12 @@ if (!app.requestSingleInstanceLock()) {
     const nodeRoot =
       app.isPackaged || process.env["APP_DATA_DIR"] === undefined
         ? undefined
-        : join(dataDir, "node");
+        : (() => {
+            // Canonicalize symlinks (e.g. macOS /tmp -> /private/tmp) so appnode's PostgreSQL
+            // process-path check matches the real command line of the running server.
+            mkdirSync(dataDir, { recursive: true });
+            return join(realpathSync(dataDir), "node");
+          })();
     const running = new LocalNode({
       binary: appnodeBinary(),
       packaged: app.isPackaged,

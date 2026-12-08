@@ -10,6 +10,8 @@ import {
   type ControlPlaneError,
   type ControlPlaneErrorCode,
   type ControlPlanePhase,
+  type ControlPlaneProgress,
+  type ControlPlaneStage,
 } from "./status.js";
 import { windowsServiceCommand } from "./windows-service.js";
 import { socketFetch } from "./socket.js";
@@ -72,6 +74,7 @@ export class LocalNode {
   private error: ControlPlaneError | null = null;
   private url: string | null = null;
   private socket: string | null = null;
+  private progress: ControlPlaneProgress | undefined = undefined;
   private readonly listeners = new Set<(status: ControlPlaneStatus) => void>();
   private bringing: Promise<void> | null = null;
 
@@ -87,6 +90,7 @@ export class LocalNode {
       serverUrl: this.url,
       error: this.error,
       setupCodeAvailable: false,
+      ...(this.progress === undefined ? {} : { progress: this.progress }),
     };
   }
 
@@ -137,6 +141,7 @@ export class LocalNode {
 
   private async bringUp(): Promise<void> {
     this.failWith(null);
+    this.setProgress("checking", 12);
     this.setPhase("starting");
     try {
       await access(this.options.binary);
@@ -157,6 +162,7 @@ export class LocalNode {
     // Health on an early error (or is SIGTERM'd). Always re-check status, then poll while the
     // unit exists.
     if (!isReady(result.health)) {
+      this.setProgress("connecting", 84);
       result = await this.waitUntilReady(deadline, result);
     }
     const health = result.health;
@@ -167,6 +173,7 @@ export class LocalNode {
     this.socket = health.local;
     this.url = health.listen ? `http://${health.listen}` : "http://127.0.0.1";
     this.error = null;
+    this.progress = { stage: "ready", percent: 100 };
     this.setPhase("ready");
   }
 
@@ -183,6 +190,7 @@ export class LocalNode {
         !this.options.origins.every((origin) => health.origins?.includes(origin)) ||
         !health.listen);
     if (install || configure) {
+      this.setProgress(install ? "installing" : "configuring", install ? 38 : 48);
       const port = await freePort();
       if (port === null) {
         this.fail("port_unavailable", "no free port on 127.0.0.1");
@@ -208,6 +216,7 @@ export class LocalNode {
         return null;
       }
     } else if (health.answers !== true) {
+      this.setProgress("starting", 68);
       result = await this.manage(["start"], remainingMs(deadline));
       if (this.options.packaged && process.platform === "win32" && result.code !== 0) {
         this.fail("start_failed", detailOf(result, "the Windows service could not be started"));
@@ -227,6 +236,11 @@ export class LocalNode {
     while (!isReady(result.health) && Date.now() < deadline) {
       await sleep(1_000);
       result = await this.run(["status"], Math.min(STATUS_MS, remainingMs(deadline)));
+      if (result.health?.service === "running") {
+        this.setProgress("connecting", 92);
+      } else if (result.health?.service === "stopped") {
+        this.setProgress("starting", 74);
+      }
       if (result.health?.service === "not_installed") {
         notInstalled += 1;
         if (notInstalled >= 2) return result;
@@ -239,6 +253,7 @@ export class LocalNode {
 
   private fail(code: ControlPlaneErrorCode, detail: string): void {
     this.logger.error({ code, detail }, "the node did not start");
+    this.progress = undefined;
     this.failWith(controlPlaneError(code, "server"));
     this.setPhase("failed");
   }
@@ -251,8 +266,18 @@ export class LocalNode {
     }
   }
 
+  private setProgress(stage: ControlPlaneStage, percent: number): void {
+    if (this.progress?.stage === stage && this.progress.percent === percent) return;
+    this.progress = { stage, percent };
+    if (this.phase === "starting") this.emit();
+  }
+
   private setPhase(phase: LocalNode["phase"]): void {
     this.phase = phase;
+    this.emit();
+  }
+
+  private emit(): void {
     const status = this.status();
     for (const listener of this.listeners) listener(status);
   }

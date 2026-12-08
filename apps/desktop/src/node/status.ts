@@ -79,6 +79,22 @@ export interface ComponentStatus {
   lastError: ControlPlaneError | null;
 }
 
+export const CONTROL_PLANE_STAGES = [
+  "checking",
+  "installing",
+  "configuring",
+  "starting",
+  "connecting",
+  "ready",
+] as const;
+export type ControlPlaneStage = (typeof CONTROL_PLANE_STAGES)[number];
+
+export interface ControlPlaneProgress {
+  stage: ControlPlaneStage;
+  /** Approximate completion percentage (0–100) for background bring-up UI. */
+  percent: number;
+}
+
 export interface ControlPlaneStatus {
   phase: ControlPlanePhase;
   components: ComponentStatus[];
@@ -90,6 +106,8 @@ export interface ControlPlaneStatus {
    * separately, so it never travels in a status that might be logged.
    */
   setupCodeAvailable: boolean;
+  /** Live background bring-up stage and approximate percentage, when known. */
+  progress?: ControlPlaneProgress;
 }
 
 /** The first-run setup code and when it stops working. */
