@@ -2,10 +2,12 @@ import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 
 import type { ControlPlaneStatus } from "../../main/api.js";
-import { type FlowState, type Step, initialState } from "./flow.js";
+import { type FlowState, type Step, initialState, reduce } from "./flow.js";
 import { render, stubActions } from "./test-render.js";
 
 const { StepsLayout, serverStatusLine } = await import("./steps-layout.js");
+const { QuickSkipView } = await import("./chrome.js");
+const { backTarget, canJumpToStep } = await import("./use-first-run.js");
 
 const fresh = (): FlowState => initialState("Asia/Dubai");
 const at = (step: Step, change: Partial<FlowState> = {}): FlowState => ({
@@ -79,11 +81,15 @@ describe("Step by step pages", () => {
     expect(server({ state: "taken", url: "https://x" })).toContain("Sign in instead");
   });
 
-  it("B1: Continue is off until the form is complete, and waits for Diwan to start", () => {
+  it("B1: Continue is off until the form is complete, and sidebar shows background progress", () => {
     expect(prominent(page(at("owner")))).toContain("disabled");
-    const starting = page(at("owner"), { phase: "starting" } as ControlPlaneStatus);
-    expect(starting).toContain("Diwan is starting…");
-    expect(prominent(starting)).toContain('aria-busy="true"');
+    const starting = page(at("owner"), {
+      phase: "starting",
+      progress: { stage: "starting", percent: 68 },
+    } as ControlPlaneStatus);
+    expect(starting).toContain("Starting on this Mac");
+    expect(starting).toContain("Starting the database and local service in the background…");
+    expect(prominent(starting)).not.toContain('aria-busy="true"');
   });
 
   it("B1b: Skip and Set up Touch ID; only Skip when Touch ID is unavailable", () => {
@@ -150,5 +156,65 @@ describe("Step by step pages", () => {
     expect(ar).toContain("جارٍ إنشاء");
     const failed = page(at("workspace", { error: "error.workspace_exists" }));
     expect(failed).toContain("You already have a workspace with this name.");
+  });
+
+  it("allows going back from B2 to B1 when owner creation is deferred and supports QuickSkipView", () => {
+    const deferredAbout = at("about", { ownerDeferred: true });
+    expect(backTarget(deferredAbout)).toBe("owner");
+    expect(canJumpToStep(deferredAbout, "owner")).toBe(true);
+    expect(canJumpToStep(deferredAbout, "where")).toBe(true);
+    expect(page(deferredAbout)).toContain(">Back<");
+
+    const committedAbout = at("about", { ownerDeferred: false, recoveryCodes: [] });
+    expect(backTarget(committedAbout)).toBeUndefined();
+    expect(canJumpToStep(committedAbout, "owner")).toBe(false);
+
+    const skipHtml = render(QuickSkipView, {
+      toolbar: createElement("div"),
+      initialName: "Nasr",
+      busy: false,
+      error: null,
+      controlPlane: null,
+      onSubmit: () => undefined,
+      onBack: () => undefined,
+      onRetryControlPlane: () => undefined,
+    });
+    expect(skipHtml).toContain("Just your name");
+    expect(skipHtml).toContain("What should Diwan call you?");
+    expect(skipHtml).toContain('value="Nasr"');
+    expect(skipHtml).toContain("Start Diwan");
+    expect(skipHtml).toContain("Customise setup");
+    expect(skipHtml).not.toContain("Back to full setup");
+    expect(prominent(skipHtml)).not.toContain("disabled");
+
+    const starting = render(QuickSkipView, {
+      toolbar: createElement("div"),
+      initialName: "Nasr",
+      busy: false,
+      error: null,
+      controlPlane: {
+        phase: "starting",
+        components: [],
+        serverUrl: null,
+        setupCodeAvailable: false,
+        error: null,
+        progress: { stage: "installing", percent: 38 },
+      },
+      onSubmit: () => undefined,
+      onBack: () => undefined,
+      onRetryControlPlane: () => undefined,
+    });
+    expect(starting).toContain("Starting on this Mac");
+    expect(starting).toContain("38%");
+    expect(prominent(starting)).toContain("disabled");
+
+    // Leaving Skip keeps the typed name so Customise setup / return to Skip restore it.
+    const kept = [
+      { type: "owner_field" as const, field: "fullName" as const, value: "Nasr Aldin" },
+      { type: "owner_field" as const, field: "preferredName" as const, value: "Nasr Aldin" },
+    ].reduce(reduce, fresh());
+    expect(kept.owner.fullName).toBe("Nasr Aldin");
+    expect(kept.owner.preferredName).toBe("Nasr Aldin");
+    expect(kept.nameGiven).toBe(true);
   });
 });

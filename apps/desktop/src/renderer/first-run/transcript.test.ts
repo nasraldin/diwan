@@ -333,6 +333,18 @@ describe("transcript (S12 Conversation)", () => {
   it("is the same for the same state (switching layouts keeps it)", () => {
     expect(transcript(atAbout)).toEqual(transcript(structuredClone(atAbout)));
   });
+
+  it("does not leave an unconfirmed Mac highlight stuck on A2 or drop B1 history filled in Steps", () => {
+    const highlighted = reduce(atWhere, { type: "choose_where", where: "this_mac" });
+    expect(lines(transcript(highlighted)).at(-1)).toBe("cards(none, active)");
+
+    // Name filled via Step-by-step form (owner_field without give_name) still appears once past B1.
+    const viaSteps = [
+      { type: "owner_field", field: "fullName", value: "Omar" } as const,
+      { type: "owner_created", recoveryCodes: ["A", "B"] } as const,
+    ].reduce(reduce, atOwner);
+    expect(lines(transcript(viaSteps))).toContain("You: Omar");
+  });
 });
 
 describe("interpret (the composer)", () => {
@@ -343,11 +355,153 @@ describe("interpret (the composer)", () => {
 
   it("picks an answer by digit or by its label", () => {
     expect(interpret(atAbout, "2", options)).toEqual({ kind: "reply", id: "hours_mon_fri" });
+    expect(interpret(atAbout, "٢", options)).toEqual({ kind: "reply", id: "hours_mon_fri" });
     expect(interpret(atAbout, " sun–thu, 9 TO 6 ", options)).toEqual({
       kind: "reply",
       id: "hours_sun_thu",
     });
     expect(interpret(atAbout, "9", options)).toEqual({ kind: "unknown", echo: true });
+  });
+
+  it("understands natural English and Arabic answers across setup steps", () => {
+    const whereOptions = [
+      { id: "this_mac", label: "On this Mac" },
+      { id: "server", label: "On my server" },
+    ] as const;
+    for (const phrase of ["on mac", "this mac", "run locally", "على الماك", "على ماك", "جهازي"]) {
+      expect(interpret(atWhere, phrase, whereOptions)).toEqual({ kind: "reply", id: "this_mac" });
+    }
+    for (const phrase of ["my server", "use a remote server", "على خادمي", "سيرفر"]) {
+      expect(interpret(atWhere, phrase, whereOptions)).toEqual({ kind: "reply", id: "server" });
+    }
+    // Ambiguous phrasing mentioning both options does not guess.
+    expect(interpret(atWhere, "mac or server?", whereOptions)).toEqual({
+      kind: "unknown",
+      echo: true,
+    });
+
+    // Server branch: URLs stay server addresses; natural replies pick the offered action.
+    const serverUnreachable = [
+      { type: "choose_where", where: "server" } as const,
+      { type: "server_input", value: "https://a.ts.net" } as const,
+      {
+        type: "server_checked",
+        status: { state: "unreachable", code: "unreachable" },
+      } as const,
+    ].reduce(reduce, atWhere);
+    const serverReplies = [
+      { id: "check_again", label: "Check again" },
+      { id: "use_this_mac", label: "Use this Mac instead" },
+    ] as const;
+    expect(interpret(serverUnreachable, "https://b.ts.net", serverReplies)).toEqual({
+      kind: "server",
+      value: "https://b.ts.net",
+    });
+    expect(interpret(serverUnreachable, "try again", serverReplies)).toEqual({
+      kind: "reply",
+      id: "check_again",
+    });
+    expect(interpret(serverUnreachable, "use mac instead", serverReplies)).toEqual({
+      kind: "reply",
+      id: "use_this_mac",
+    });
+
+    // B1b Touch ID: natural yes/no/Arabic answers work while passwords stay hidden.
+    const touchOptions = [
+      { id: "touch_id", label: "Set up Touch ID" },
+      { id: "skip_touch_id", label: "Skip for now" },
+    ] as const;
+    expect(interpret(created, "yes enable fingerprint", touchOptions)).toEqual({
+      kind: "reply",
+      id: "touch_id",
+    });
+    expect(interpret(created, "تفعيل البصمة", touchOptions)).toEqual({
+      kind: "reply",
+      id: "touch_id",
+    });
+    expect(interpret(created, "skip for now please", touchOptions)).toEqual({
+      kind: "reply",
+      id: "skip_touch_id",
+    });
+    expect(interpret(created, "لاحقًا", touchOptions)).toEqual({
+      kind: "reply",
+      id: "skip_touch_id",
+    });
+    expect(interpret(created, "hunter2hunter2", touchOptions)).toEqual({
+      kind: "unknown",
+      echo: false,
+    });
+
+    // B2 working hours & how much to hear.
+    const hourOptions = [
+      { id: "hours_sun_thu", label: "Sun–Thu, 9 to 6" },
+      { id: "hours_mon_fri", label: "Mon–Fri, 9 to 6" },
+      { id: "hours_custom", label: "Choose other hours" },
+    ] as const;
+    expect(interpret(atAbout, "sunday to thursday", hourOptions)).toEqual({
+      kind: "reply",
+      id: "hours_sun_thu",
+    });
+    expect(interpret(atAbout, "الأحد إلى الخميس", hourOptions)).toEqual({
+      kind: "reply",
+      id: "hours_sun_thu",
+    });
+    expect(interpret(atAbout, "weekdays mon to fri", hourOptions)).toEqual({
+      kind: "reply",
+      id: "hours_mon_fri",
+    });
+    expect(interpret(atAbout, "custom hours", hourOptions)).toEqual({
+      kind: "reply",
+      id: "hours_custom",
+    });
+
+    const atHear = reduce(atAbout, { type: "hours_answered" });
+    const hearOptions = [
+      { id: "hear_balanced", label: "Balanced" },
+      { id: "hear_needs_me_only", label: "Only what needs me" },
+      { id: "hear_everything", label: "Everything" },
+    ] as const;
+    expect(interpret(atHear, "keep it quiet, urgent only", hearOptions)).toEqual({
+      kind: "reply",
+      id: "hear_needs_me_only",
+    });
+    expect(interpret(atHear, "كل شيء", hearOptions)).toEqual({
+      kind: "reply",
+      id: "hear_everything",
+    });
+
+    // B3 workspace: exact suggestion picks the reply, custom names are never hijacked.
+    const atWorkspace = reduce(atAbout, { type: "go", step: "workspace" });
+    const nameOptions = [
+      { id: "name_home", label: "Home" },
+      { id: "name_work", label: "Work" },
+      { id: "name_personal", label: "Personal" },
+    ] as const;
+    expect(interpret(atWorkspace, "Home", nameOptions)).toEqual({ kind: "reply", id: "name_home" });
+    expect(interpret(atWorkspace, "Home Lab", nameOptions)).toEqual({
+      kind: "workspace",
+      value: "Home Lab",
+    });
+
+    // B3b agent freedom.
+    const atFreedom = reduce(atWorkspace, { type: "go", step: "freedom" });
+    const freedomOptions = [
+      { id: "go_with", label: "Go with Balanced" },
+      { id: "explain", label: "Explain the presets" },
+      { id: "stricter", label: "Make it stricter" },
+    ] as const;
+    expect(interpret(atFreedom, "sounds good, let's go", freedomOptions)).toEqual({
+      kind: "reply",
+      id: "go_with",
+    });
+    expect(interpret(atFreedom, "اشرح لي الخيارات", freedomOptions)).toEqual({
+      kind: "reply",
+      id: "explain",
+    });
+    expect(interpret(atFreedom, "make it safer and supervised", freedomOptions)).toEqual({
+      kind: "reply",
+      id: "stricter",
+    });
   });
 
   it("gives other text to the open question, or nowhere", () => {

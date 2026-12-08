@@ -1,12 +1,15 @@
-import { useEffect, useRef } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { ConnectionState, ControlPlaneStatus, FlowLayout } from "../../main/api.js";
 import { useT } from "../i18n.js";
-import { FlowToolbar } from "./chrome.js";
+import { SCREEN_TRANSITION } from "../motion.js";
+import { FlowToolbar, QuickSkipView } from "./chrome.js";
 import { ConversationLayout } from "./conversation-layout.js";
-import type { FlowState } from "./flow.js";
+import { type FlowState, stepIndex } from "./flow.js";
 import { localisedSuggestion } from "./forms.js";
 import { StepsLayout } from "./steps-layout.js";
+import type { Aside } from "./transcript.js";
 import { useFirstRun } from "./use-first-run.js";
 import { Welcome } from "./welcome.js";
 
@@ -19,6 +22,8 @@ export interface LayoutProps {
   connection: ConnectionState;
   /** A2 server "Sign in instead": the server already has an owner. */
   onSignIn: () => void;
+  /** Quick personal start: ask only for a name and apply smart local defaults. */
+  onSkipSetup?: () => void;
 }
 
 /**
@@ -46,8 +51,29 @@ export function FirstRun({
   if (connection.kind === "this_mac") place = "this_mac";
   else if (connection.kind === "server") place = connection.url;
   const [state, actions] = useFirstRun(initial, { controlPlane, onWorkspace: onDone, place });
-  const { locale } = useT();
+  const [asides, setAsides] = useState<readonly Aside[]>([]);
+  const [skipOpen, setSkipOpen] = useState(false);
+  const { locale, t } = useT();
   const { dispatch } = actions;
+  const addAside = useCallback((entry: Aside) => {
+    setAsides((current) => [...current, entry]);
+  }, []);
+
+  // Conversation is a continuous log up to the furthest step reached: if the owner switched from
+  // Step by step (after clicking Back without changing an earlier choice) or resumed from Welcome,
+  // jump back to the furthest step so the full history stays intact.
+  const prevRef = useRef({ layout, step: state.step });
+  const cameFromStepsOrWelcome =
+    prevRef.current.layout === "step-by-step" || prevRef.current.step === "welcome";
+  const needsResume =
+    layout === "conversation" &&
+    state.step !== "welcome" &&
+    cameFromStepsOrWelcome &&
+    stepIndex(state.furthestStep) > stepIndex(state.step);
+  useEffect(() => {
+    prevRef.current = { layout, step: state.step };
+    if (needsResume) dispatch({ type: "resume_furthest" });
+  }, [layout, state.step, needsResume, dispatch]);
 
   // B1c after a restart has no codes: new ones replace those never confirmed, asked for once
   // (a failure offers Try again; a sign-in too old asks for the password, then retries).
@@ -68,8 +94,72 @@ export function FirstRun({
     if (next !== null) dispatch({ type: "workspace", change: { name: next } });
   }, [locale, name, state.busy, dispatch]);
 
-  const toolbar = <FlowToolbar layout={layout} onLayout={onLayout} />;
-  const props: LayoutProps = { state, actions, toolbar, controlPlane, connection, onSignIn };
-  if (state.step === "welcome") return <Welcome {...props} layout={layout} />;
-  return layout === "conversation" ? <ConversationLayout {...props} /> : <StepsLayout {...props} />;
+  const toolbar = (
+    <FlowToolbar layout={layout} onLayout={onLayout} showLayout={!skipOpen} />
+  );
+  const viewState = needsResume ? { ...state, step: state.furthestStep, error: null } : state;
+  const openSkip = useCallback(() => {
+    setSkipOpen(true);
+  }, []);
+  const props: LayoutProps = {
+    state: viewState,
+    actions,
+    toolbar,
+    controlPlane,
+    connection,
+    onSignIn,
+    onSkipSetup: openSkip,
+  };
+  let viewKey: string;
+  let screen: React.JSX.Element;
+  if (skipOpen) {
+    viewKey = "quick-skip";
+    const initialName = state.owner.preferredName.trim() || state.owner.fullName.trim();
+    screen = (
+      <QuickSkipView
+        toolbar={toolbar}
+        initialName={initialName}
+        busy={state.busy}
+        error={state.error}
+        controlPlane={controlPlane}
+        onSubmit={(displayName) => {
+          void actions.quickStart(displayName, t("firstRun.workspace.suggestHome"));
+        }}
+        onBack={(displayName) => {
+          if (displayName !== "") {
+            // Keep exactly what they typed so Customise setup and a later Skip restore it.
+            dispatch({ type: "owner_field", field: "fullName", value: displayName });
+            dispatch({ type: "owner_field", field: "preferredName", value: displayName });
+          }
+          setSkipOpen(false);
+        }}
+        onRetryControlPlane={() => {
+          void actions.retryControlPlane();
+        }}
+      />
+    );
+  } else if (state.step === "welcome") {
+    viewKey = `welcome-${layout}`;
+    screen = <Welcome {...props} layout={layout} />;
+  } else if (layout === "conversation") {
+    viewKey = layout;
+    screen = <ConversationLayout {...props} asides={asides} onAside={addAside} />;
+  } else {
+    viewKey = layout;
+    screen = <StepsLayout {...props} />;
+  }
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={viewKey}
+        className="dw-motion-screen"
+        initial={{ opacity: 0, scale: 0.985, filter: "blur(6px)" }}
+        animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+        exit={{ opacity: 0, scale: 0.99, filter: "blur(4px)" }}
+        transition={SCREEN_TRANSITION}
+      >
+        {screen}
+      </motion.div>
+    </AnimatePresence>
+  );
 }

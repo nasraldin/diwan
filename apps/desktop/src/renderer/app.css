@@ -7,6 +7,9 @@ body,
 #root {
   block-size: 100%;
 }
+.dw-motion-screen {
+  block-size: 100%;
+}
 body {
   overflow: hidden;
 }

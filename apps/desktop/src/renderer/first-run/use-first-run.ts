@@ -1,5 +1,5 @@
 import type { Workspace } from "@diwan/contracts";
-import { useCallback, useMemo, useReducer, useRef } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 
 import type { ControlPlaneStatus, Refusal } from "../../main/api.js";
 import { CallError, api } from "../api.js";
@@ -52,7 +52,11 @@ export interface FirstRunActions {
   reauthenticate: (password: string) => Promise<void>;
   /** B3/B3b: creates the workspace; `onCreated` hands over to the workspace. */
   createWorkspace: () => Promise<void>;
+  /** Quick personal start: uses this Mac + defaults + the owner's display name. */
+  quickStart: (displayName: string, workspaceName: string) => Promise<void>;
   back: () => void;
+  /** Jumps back to a revisitable earlier step (e.g. clicking a completed sidebar item). */
+  goToStep: (step: Step) => void;
   /** After the embedded control plane failed: start it again. */
   retryControlPlane: () => Promise<void>;
 }
@@ -87,13 +91,72 @@ export function ownerRefusal(
   return { error: { field: "form", key: `error.${refusal.code}` }, breached: false };
 }
 
-/** Where Back goes from each step that has one (B1b–B2 have none: the owner exists). */
+/** Where Back goes from each step that has one. */
 export const BACK: Partial<Record<Step, Step>> = {
   where: "welcome",
   owner: "where",
+  about: "owner",
   workspace: "about",
   freedom: "workspace",
 };
+
+/** Whether the owner account has already been persisted on the server. */
+export function ownerPersistedOnServer(state: FlowState): boolean {
+  return !state.ownerDeferred && (state.recoveryCodes.length > 0 || state.codesElsewhere);
+}
+
+/**
+ * The step Back navigates to from the current state, or undefined when Back is unavailable.
+ * While the owner creation is deferred in the background, going back from B2 returns to B1 so
+ * every field can still be edited.
+ */
+export function backTarget(state: FlowState): Step | undefined {
+  if (state.step === "about") {
+    if (state.ownerDeferred) return "owner";
+    return state.recoveryCodes.length > 0 ? "recovery" : undefined;
+  }
+  if (state.step === "owner" && ownerPersistedOnServer(state)) return undefined;
+  return BACK[state.step];
+}
+
+/** Whether a completed sidebar step can be clicked to jump back and edit. */
+export function canJumpToStep(state: FlowState, target: Step): boolean {
+  if (state.busy || state.step === target || state.step === "done") return false;
+  switch (target) {
+    case "where":
+      return !ownerPersistedOnServer(state) && state.step !== "welcome";
+    case "owner":
+      return state.ownerDeferred;
+    case "about":
+      return state.step === "workspace" || state.step === "freedom";
+    case "workspace":
+      return state.step === "freedom";
+    case "welcome":
+    case "touch_id":
+    case "recovery":
+    case "freedom":
+    case "done":
+      return false;
+  }
+}
+
+/** Cryptographically random 32-char local-only passphrase for quick personal setup. */
+function generateLocalPassphrase(): string {
+  const bytes = new Uint8Array(24);
+  globalThis.crypto.getRandomValues(bytes);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return globalThis.btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/u, "");
+}
+
+/** Local personal email identifier derived from the display name (passes strict email validation). */
+function localEmailFor(displayName: string): string {
+  const slug = displayName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, "")
+    .slice(0, 24);
+  return `${slug === "" ? "owner" : slug}@diwan.local`;
+}
 
 export function useFirstRun(
   initial: FlowState,
@@ -129,6 +192,84 @@ export function useFirstRun(
   // The latest state and status for async actions, without re-creating them on every render.
   const latest = useRef({ state, options });
   latest.current = { state, options };
+  /** Workspace already created while Touch ID / Recovery codes are finished at the end. */
+  const pendingWorkspace = useRef<Workspace | null>(null);
+  /** In-flight background owner creation started as soon as the local node became ready. */
+  const backgroundOwner = useRef<Promise<readonly string[] | null> | null>(null);
+
+  const runCreateOwner = useCallback(
+    async (
+      current: FlowState,
+      mode: "foreground" | "background",
+    ): Promise<readonly string[] | null> => {
+      const needsCode = current.server.state === "reachable" && current.server.setupCodeRequired;
+      const outcome = await desktop.session.createOwner({
+        fullName: current.owner.fullName.trim(),
+        preferredName: current.owner.preferredName.trim(),
+        email: current.owner.email.trim(),
+        password: current.owner.password,
+        timezone: current.about.timezone,
+        setupCode: needsCode ? current.owner.setupCode : null,
+      });
+      if (outcome.ok) {
+        dispatch({
+          type: mode === "foreground" ? "owner_created" : "owner_created_background",
+          recoveryCodes: outcome.recoveryCodes,
+        });
+        // The main process recorded "created here" before answering (R3-1).
+        if (!(await platformAuthenticatorAvailable())) {
+          dispatch({ type: "touch_id", state: "unavailable" });
+        }
+        return outcome.recoveryCodes;
+      }
+      const { error, breached } = ownerRefusal(outcome, current.where);
+      dispatch({ type: "owner_refused", error, breached });
+      return null;
+    },
+    [],
+  );
+
+  // If the owner moved ahead while this Mac's local service was starting, create the owner (and
+  // sync B2 if already answered) silently as soon as the service is ready — unless the owner went
+  // back to B1 to edit their details.
+  const controlPhase = options.controlPlane?.phase;
+  useEffect(() => {
+    if (
+      !state.ownerDeferred ||
+      state.step === "owner" ||
+      !isReadyPhase(controlPhase) ||
+      backgroundOwner.current !== null
+    ) {
+      return;
+    }
+    const snapshot = latest.current.state;
+    const task = runCreateOwner(snapshot, "background")
+      .then(async (codes) => {
+        if (codes === null) return null;
+        const after = latest.current.state;
+        if (after.aboutDeferred) {
+          try {
+            await api.updateOwner({
+              timezone: after.about.timezone,
+              workingHours: {
+                days: workingDays(after.about),
+                start: after.about.start,
+                end: after.about.end,
+              },
+              updatePreference: after.about.hear,
+            });
+            dispatch({ type: "about_synced" });
+          } catch {
+            // Will be retried when finishing the workspace step.
+          }
+        }
+        return codes;
+      })
+      .finally(() => {
+        backgroundOwner.current = null;
+      });
+    backgroundOwner.current = task;
+  }, [state.ownerDeferred, state.step, controlPhase, runCreateOwner]);
 
   /** Only the latest server check may set the status: an older one that times out later is stale. */
   const checks = useRef(0);
@@ -205,34 +346,17 @@ export function useFirstRun(
             dispatch({ type: "owner_refused", error: problem });
             return;
           }
-          dispatch({ type: "busy", busy: true });
-          // On this Mac the owner may finish B1 before the embedded control plane is up: wait
-          // for it (the button shows it is starting), unless it failed.
-          if (current.where === "this_mac" && !(await embeddedUp(now.controlPlane))) {
-            dispatch({
-              type: "owner_refused",
-              error: { field: "form", key: "firstRun.owner.notReady" },
-            });
-            return;
-          }
-          const outcome = await desktop.session.createOwner({
-            fullName: current.owner.fullName.trim(),
-            preferredName: current.owner.preferredName.trim(),
-            email: current.owner.email.trim(),
-            password: current.owner.password,
-            timezone: current.about.timezone,
-            setupCode: needsCode ? current.owner.setupCode : null,
-          });
-          if (outcome.ok) {
-            dispatch({ type: "owner_created", recoveryCodes: outcome.recoveryCodes });
-            // The main process recorded "created here" before answering (R3-1).
-            if (!(await platformAuthenticatorAvailable())) {
-              dispatch({ type: "touch_id", state: "unavailable" });
+          // On this Mac, never block the owner at B1 while the local service is still starting:
+          // let them finish B2/B3 seamlessly while the sidebar tracks progress in the background.
+          if (current.where === "this_mac" && !isReadyPhase(now.controlPlane?.phase)) {
+            if (now.controlPlane?.phase === "failed") {
+              void desktop.controlPlane.retry();
             }
+            dispatch({ type: "defer_owner" });
             return;
           }
-          const { error, breached } = ownerRefusal(outcome, current.where);
-          dispatch({ type: "owner_refused", error, breached });
+          dispatch({ type: "busy", busy: true });
+          await runCreateOwner(current, "foreground");
         },
         setUpTouchId: async () => {
           dispatch({ type: "touch_id", state: "waiting" });
@@ -274,6 +398,14 @@ export function useFirstRun(
         },
         confirmCodes: async () => {
           await recordProgress({ codesSaved: true });
+          if (pendingWorkspace.current !== null) {
+            const created = pendingWorkspace.current;
+            pendingWorkspace.current = null;
+            dispatch({ type: "go", step: "done" });
+            await recordProgress(null);
+            latest.current.options.onWorkspace(created);
+            return;
+          }
           dispatch({ type: "go", step: "about" });
         },
         loadCodes: async () => {
@@ -315,7 +447,14 @@ export function useFirstRun(
         },
         saveAbout: async (change) => {
           if (change !== undefined) dispatch({ type: "about", change });
-          const about = { ...latest.current.state.about, ...change };
+          const current = latest.current.state;
+          const about = { ...current.about, ...change };
+          // If the owner is still waiting on background startup, keep the answers locally and
+          // let them continue to workspace setup without blocking.
+          if (current.ownerDeferred || backgroundOwner.current !== null) {
+            dispatch({ type: "defer_about" });
+            return;
+          }
           dispatch({ type: "busy", busy: true });
           try {
             await api.updateOwner({
@@ -331,8 +470,50 @@ export function useFirstRun(
           dispatch({ type: "go", step: "workspace" });
         },
         createWorkspace: async () => {
-          const { workspace } = latest.current.state;
+          const { state: initialCurrent, options: now } = latest.current;
+          const { workspace } = initialCurrent;
           dispatch({ type: "busy", busy: true });
+          // Finish any deferred owner/about writes first if the owner reached the end before
+          // background startup finished.
+          let createdCodes: readonly string[] | null = null;
+          if (backgroundOwner.current !== null) {
+            createdCodes = await backgroundOwner.current;
+            if (createdCodes === null) return;
+          } else if (latest.current.state.ownerDeferred) {
+            if (!(await embeddedUp(now.controlPlane))) {
+              dispatch({ type: "error", key: "firstRun.owner.notReady" });
+              return;
+            }
+            createdCodes = await runCreateOwner(latest.current.state, "background");
+            if (createdCodes === null) return;
+          }
+          if (latest.current.state.aboutDeferred) {
+            const { about } = latest.current.state;
+            try {
+              await api.updateOwner({
+                timezone: about.timezone,
+                workingHours: { days: workingDays(about), start: about.start, end: about.end },
+                updatePreference: about.hear,
+              });
+              dispatch({ type: "about_synced" });
+            } catch (error) {
+              dispatch({ type: "error", key: callErrorKey(error) });
+              return;
+            }
+          }
+          const finishWorkspace = async (created: Workspace) => {
+            const after = latest.current.state;
+            const codes = createdCodes ?? after.recoveryCodes;
+            if (!after.codesSaved && codes.length > 0) {
+              pendingWorkspace.current = created;
+              dispatch({ type: "busy", busy: false });
+              dispatch({ type: "go", step: "touch_id" });
+              return;
+            }
+            dispatch({ type: "go", step: "done" });
+            await recordProgress(null);
+            latest.current.options.onWorkspace(created);
+          };
           try {
             const created = await api.createWorkspace({
               name: workspace.name.trim(),
@@ -340,14 +521,93 @@ export function useFirstRun(
               icon: workspace.icon,
               defaultPresetId: workspace.preset,
             });
-            dispatch({ type: "go", step: "done" });
-            await recordProgress(null);
-            latest.current.options.onWorkspace(created);
+            await finishWorkspace(created);
           } catch (error) {
             // A retry after an answer that was lost (S5): the workspace this flow asked for is
             // there already. The owner has no other workspace during first run.
             if (error instanceof CallError && error.error.code === "workspace_exists") {
               const mine = sameWorkspace(await api.listWorkspaces(), workspace.name);
+              if (mine !== null) {
+                await finishWorkspace(mine);
+                return;
+              }
+            }
+            dispatch({ type: "error", key: callErrorKey(error) });
+          }
+        },
+        quickStart: async (displayName, workspaceName) => {
+          const cleanName = displayName.trim();
+          if (cleanName === "") return;
+          dispatch({ type: "busy", busy: true });
+          dispatch({ type: "error", key: null });
+
+          const snapshot = latest.current.state;
+          if (snapshot.where !== "this_mac") {
+            dispatch({ type: "choose_where", where: "this_mac" });
+            await desktop.connection.useThisMac();
+          }
+
+          if (latest.current.options.controlPlane?.phase === "failed") {
+            await desktop.controlPlane.retry();
+          }
+          if (!(await embeddedUp(latest.current.options.controlPlane))) {
+            dispatch({ type: "error", key: "firstRun.owner.notReady" });
+            return;
+          }
+
+          // Create a local personal owner if not already created on the server.
+          if (backgroundOwner.current !== null) {
+            const codes = await backgroundOwner.current;
+            if (codes === null) return;
+          } else if (!ownerPersistedOnServer(latest.current.state)) {
+            const current = latest.current.state;
+            const fullName = current.owner.fullName.trim() || cleanName;
+            const preferredName = current.owner.preferredName.trim() || cleanName;
+            const email = current.owner.email.trim() || localEmailFor(cleanName);
+            const password =
+              current.owner.password.length >= 12
+                ? current.owner.password
+                : generateLocalPassphrase();
+            const outcome = await desktop.session.createOwner({
+              fullName,
+              preferredName,
+              email,
+              password,
+              timezone: current.about.timezone,
+              setupCode: null,
+            });
+            if (!outcome.ok && outcome.code !== "owner_exists") {
+              dispatch({ type: "error", key: `error.${outcome.code}` });
+              return;
+            }
+          }
+
+          const about = latest.current.state.about;
+          try {
+            await api.updateOwner({
+              timezone: about.timezone,
+              workingHours: { days: workingDays(about), start: about.start, end: about.end },
+              updatePreference: about.hear,
+            });
+          } catch {
+            // Non-fatal: defaults already exist on the server.
+          }
+
+          const finalWorkspaceName =
+            latest.current.state.workspace.name.trim() || workspaceName.trim() || "Home";
+          try {
+            const created = await api.createWorkspace({
+              name: finalWorkspaceName,
+              color: latest.current.state.workspace.color,
+              icon: latest.current.state.workspace.icon,
+              defaultPresetId: latest.current.state.workspace.preset,
+            });
+            dispatch({ type: "go", step: "done" });
+            await recordProgress(null);
+            latest.current.options.onWorkspace(created);
+          } catch (error) {
+            if (error instanceof CallError && error.error.code === "workspace_exists") {
+              const mine = sameWorkspace(await api.listWorkspaces(), finalWorkspaceName);
               if (mine !== null) {
                 dispatch({ type: "go", step: "done" });
                 await recordProgress(null);
@@ -362,11 +622,16 @@ export function useFirstRun(
           await desktop.controlPlane.retry();
         },
         back: () => {
-          const previous = BACK[latest.current.state.step];
+          const previous = backTarget(latest.current.state);
           if (previous !== undefined) dispatch({ type: "go", step: previous });
         },
+        goToStep: (step) => {
+          if (canJumpToStep(latest.current.state, step)) {
+            dispatch({ type: "go", step });
+          }
+        },
       }),
-    [checkServer, recordProgress],
+    [checkServer, recordProgress, runCreateOwner],
   );
   actionsRef.current = actions;
   return [state, actions];
@@ -409,6 +674,11 @@ function fail(dispatch: (action: Action) => void, error: unknown): void {
   console.error("first-run action failed", error);
   dispatch({ type: "touch_id_settle" });
   dispatch({ type: "error", key: "error.internal" });
+}
+
+/** Whether the local control plane is ready to accept API calls. */
+function isReadyPhase(phase: ControlPlaneStatus["phase"] | undefined): boolean {
+  return phase === "ready" || phase === "degraded";
 }
 
 /** Resolves true once the embedded control plane is ready, false if it fails first. */

@@ -221,12 +221,15 @@ const panel = (page: Page): Locator => page.locator("section.dw-chat-panel");
 const log = (page: Page): Locator => page.getByRole("log");
 
 /**
- * The owner step's Continue, once it is one: until the node on this Mac has started, the button
- * reads "Starting…" (`firstRun.owner.starting`) or stays disabled, and on a loaded machine that
- * takes longer than a click's default 30 s (DIW-1011). The budget is the startup's.
+ * Waits for the local node on this Mac to finish starting in the background before submitting B1
+ * in e2e scenarios that immediately assert B1b (Touch ID) next.
  */
 async function continueOwner(scope: Locator, name: string | RegExp = "Continue"): Promise<void> {
-  // Click waits for visible+enabled; Starting… uses a different accessible name until ready.
+  await scope
+    .page()
+    .getByText(/Ready on this Mac|جاهز على جهاز/u)
+    .waitFor({ timeout: 150_000 })
+    .catch(() => undefined);
   await scope.getByRole("button", { name }).click({ timeout: 150_000 });
 }
 
@@ -661,7 +664,7 @@ describe("first run S12 (DIW-111)", () => {
         page.getByRole("button", { name: /Let’s start|لنبدأ/u }),
       );
       await chooseLayout(page, "Step by step");
-      await page.getByRole("button", { name: "Get started" }).waitFor();
+      await page.getByRole("button", { name: "Let’s start" }).waitFor();
       await shots(page, "s12-a1-step");
       await chooseLayout(page, "Conversation");
     });
@@ -833,7 +836,7 @@ describe("first run S12 (DIW-111)", () => {
       page.getByRole("button", { name }).click({ timeout: 150_000 });
 
     it("A2, B1, B1b, B1c, B2, B3, B3b", async () => {
-      await page.getByRole("button", { name: "Get started" }).click();
+      await page.getByRole("button", { name: "Let’s start" }).click();
       await page.getByRole("radio", { name: /On this Mac/ }).check({ force: true });
       await shots(page, "s12-a2-step");
       await next();

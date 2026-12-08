@@ -1,34 +1,27 @@
-import { type Locale, catalogs } from "@diwan/i18n";
-import { CapsuleButton, SegmentedControl } from "@diwan/ui";
-import { useId } from "react";
+import { CapsuleButton, Icon } from "@diwan/ui";
+import { motion } from "motion/react";
 
 import type { FlowLayout } from "../../main/api.js";
 import { useT } from "../i18n.js";
+import { EASE_SMOOTH, SPRING_SNAPPY } from "../motion.js";
 import { BrandLogo, BrandWindow } from "./chrome.js";
 import type { LayoutProps } from "./first-run.js";
 import { useFlowKeys } from "./keys.js";
 import "./steps.css";
 
-/** The other UI language: A1 offers it in its own words. */
-export const otherLocale = (locale: Locale): Locale => (locale === "en" ? "ar" : "en");
-
 /**
- * A1 · Welcome (Figma 46:1596): the pure-brand screen, no card. The Conversation variant offers
- * three answers (↵ start, 2 the other language, 3 an existing Diwan); the Step-by-step variant
- * a language picker and "Get started". The Prominent button has focus on arrival, as the Keyboard
- * focus frames show.
+ * A1 · Welcome (Figma 46:1596): the pure-brand screen, no card. Both layouts offer two answers
+ * (↵ Let’s start, 2 I already have a server) and the toolbar holds the language menu. The
+ * Prominent button has focus on arrival, as the Keyboard focus frames show.
  */
 export function Welcome({
   state,
   actions,
   toolbar,
   layout,
+  onSkipSetup,
 }: LayoutProps & { layout: FlowLayout }): React.JSX.Element {
-  const { t, locale, setLocale } = useT();
-  const other = otherLocale(locale);
-  const switchLanguage = (next: Locale) => {
-    void setLocale(next);
-  };
+  const { t } = useT();
   const haveServer = () => {
     actions.dispatch({ type: "choose_where", where: "server" });
     actions.start();
@@ -38,114 +31,107 @@ export function Welcome({
     if (key.kind === "enter" || key.kind === "submit") {
       event.preventDefault();
       actions.start();
-    } else if (layout === "conversation" && key.digit === 2) {
-      event.preventDefault();
-      switchLanguage(other);
-    } else if (layout === "conversation" && key.digit === 3) {
+    } else if (key.digit === 2) {
       event.preventDefault();
       haveServer();
     }
   });
 
+  const actionRow = (
+    <motion.div
+      className="dw-fr-welcome__actions"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ ...SPRING_SNAPPY, delay: 0.16 }}
+    >
+      <CapsuleButton variant="Prominent" size="LG" shortcut="↵" autoFocus onClick={actions.start}>
+        {t("firstRun.welcome.start")}
+      </CapsuleButton>
+      <CapsuleButton variant="Glass" size="LG" shortcut="2" onClick={haveServer}>
+        {t("firstRun.welcome.haveServer")}
+      </CapsuleButton>
+      {onSkipSetup !== undefined && (
+        <CapsuleButton variant="Plain" size="LG" onClick={onSkipSetup}>
+          {t("firstRun.skip.action")}
+        </CapsuleButton>
+      )}
+    </motion.div>
+  );
+
   if (layout === "conversation") {
     return (
-      <BrandWindow toolbar={toolbar} footer={t("firstRun.welcome.footerConversation")}>
+      <BrandWindow toolbar={toolbar}>
         <div className="dw-fr-welcome" data-layout="conversation">
           <BrandLogo />
-          <h1 className="dw-fr-welcome__hero">
+          <motion.h1
+            className="dw-fr-welcome__hero"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: 0.08, ease: EASE_SMOOTH }}
+          >
             {t("firstRun.welcome.hero", { assistant: t("assistant.name") })}
-          </h1>
-          <p className="dw-fr-welcome__lead">{t("firstRun.welcome.lead")}</p>
-          <div className="dw-fr-welcome__actions">
-            <CapsuleButton
-              variant="Prominent"
-              size="LG"
-              shortcut="↵"
-              autoFocus
-              onClick={actions.start}
-            >
-              {t("firstRun.welcome.start")}
-            </CapsuleButton>
-            <CapsuleButton
-              variant="Glass"
-              size="LG"
-              shortcut="2"
-              lang={other}
-              dir={other === "ar" ? "rtl" : "ltr"}
-              onClick={() => {
-                switchLanguage(other);
-              }}
-            >
-              {catalogs[other]["firstRun.welcome.talkInThisLanguage"]}
-            </CapsuleButton>
-            <CapsuleButton variant="Glass" size="LG" shortcut="3" onClick={haveServer}>
-              {t("firstRun.welcome.haveServer")}
-            </CapsuleButton>
-          </div>
-          <p className="dw-fr-welcome__hint">{t("firstRun.welcome.hintConversation")}</p>
+          </motion.h1>
+          <motion.p
+            className="dw-fr-welcome__lead"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: 0.12, ease: EASE_SMOOTH }}
+          >
+            {t("firstRun.welcome.lead")}
+          </motion.p>
+          {actionRow}
+          <motion.p
+            className="dw-fr-welcome__hint"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3, delay: 0.24, ease: EASE_SMOOTH }}
+          >
+            <Icon name="List" size={14} />
+            <span>{t("firstRun.welcome.hintConversation")}</span>
+          </motion.p>
         </div>
       </BrandWindow>
     );
   }
   return (
-    <BrandWindow toolbar={toolbar} footer={t("firstRun.welcome.footerSteps")}>
-      <StepsWelcome
-        locale={locale}
-        other={other}
-        onLanguage={switchLanguage}
-        onStart={actions.start}
-      />
+    <BrandWindow toolbar={toolbar}>
+      <div className="dw-fr-welcome" data-layout="steps">
+        <BrandLogo />
+        <motion.p
+          className="dw-fr-welcome__overline"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.26, delay: 0.06, ease: EASE_SMOOTH }}
+        >
+          {t("firstRun.welcome.overline")}
+        </motion.p>
+        <motion.h1
+          className="dw-fr-welcome__hero"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.09, ease: EASE_SMOOTH }}
+        >
+          {t("firstRun.welcome.heroSteps")}
+        </motion.h1>
+        <motion.p
+          className="dw-fr-welcome__lead"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.13, ease: EASE_SMOOTH }}
+        >
+          {t("firstRun.welcome.lead")}
+        </motion.p>
+        {actionRow}
+        <motion.p
+          className="dw-fr-welcome__hint"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.3, delay: 0.24, ease: EASE_SMOOTH }}
+        >
+          <Icon name="Message" size={14} />
+          <span>{t("firstRun.welcome.hintSteps")}</span>
+        </motion.p>
+      </div>
     </BrandWindow>
-  );
-}
-
-function StepsWelcome({
-  locale,
-  other,
-  onLanguage,
-  onStart,
-}: Readonly<{
-  locale: Locale;
-  other: Locale;
-  onLanguage: (locale: Locale) => void;
-  onStart: () => void;
-}>): React.JSX.Element {
-  const { t } = useT();
-  const labelId = useId();
-  const name = (each: Locale) => catalogs[each]["firstRun.welcome.languageName"];
-  return (
-    <div className="dw-fr-welcome" data-layout="steps">
-      <BrandLogo />
-      <p className="dw-fr-welcome__overline">{t("firstRun.welcome.overline")}</p>
-      <h1 className="dw-fr-welcome__hero">{t("firstRun.welcome.heroSteps")}</h1>
-      <p className="dw-fr-welcome__lead">{t("firstRun.welcome.leadSteps")}</p>
-      <p id={labelId} className="dw-fr-welcome__language-label">
-        {t("firstRun.welcome.chooseLanguage")}
-        {" · "}
-        <bdi lang={other}>{catalogs[other]["firstRun.welcome.chooseLanguage"]}</bdi>
-      </p>
-      <SegmentedControl<Locale>
-        name={`${labelId}-language`}
-        labelledBy={labelId}
-        options={(["en", "ar"] as const).map((each) => ({
-          value: each,
-          label: name(each),
-          lang: each === locale ? undefined : each,
-        }))}
-        value={locale}
-        onChange={onLanguage}
-      />
-      <CapsuleButton
-        className="dw-fr-welcome__start"
-        variant="Prominent"
-        size="LG"
-        shortcut="↵"
-        autoFocus
-        onClick={onStart}
-      >
-        {t("firstRun.welcome.getStarted")}
-      </CapsuleButton>
-      <p className="dw-fr-welcome__hint">{t("firstRun.welcome.hintSteps")}</p>
-    </div>
   );
 }

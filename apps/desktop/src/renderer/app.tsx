@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 
 import type {
@@ -13,6 +14,7 @@ import { FirstRun } from "./first-run/first-run.js";
 import { type FlowState, initialState, resumeState } from "./first-run/flow.js";
 import { SessionCover } from "./first-run/session-cover.js";
 import { Home } from "./home.js";
+import { SCREEN_TRANSITION } from "./motion.js";
 import { useRoute } from "./route.js";
 import { RunView } from "./run-view.js";
 import { AgentsScreen } from "./screens/agents.js";
@@ -174,7 +176,7 @@ export function App(): React.JSX.Element {
     if (next !== null) setScreen(next);
   }, [screen.kind, session]);
 
-  return renderAppScreen({
+  const content = renderAppScreen({
     screen,
     session,
     connection,
@@ -184,6 +186,21 @@ export function App(): React.JSX.Element {
     setScreen,
     setAttempt,
   });
+
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={screen.kind}
+        className="dw-motion-screen"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={SCREEN_TRANSITION}
+      >
+        {content}
+      </motion.div>
+    </AnimatePresence>
+  );
 }
 
 function changeServerAction(
@@ -315,24 +332,41 @@ function SignedInRoutes(): React.JSX.Element {
   const route = useRoute();
   const { ownerName, runs, runners, failed, refresh } = useShell();
 
-  if (route.page === "overview") return <OverviewScreen />;
-  if (route.page === "board") return <BoardScreen />;
-  if (route.page === "agents") return <AgentsScreen />;
-  if (route.page === "library") return <LibraryScreen />;
-  if (route.page === "new-project") return <NewProjectWizardScreen />;
-  if (route.page === "system") return <SystemScreen initialTab="status" />;
-  if (route.page === "workspaces") return <SystemScreen initialTab="workspaces" />;
-  if (route.page === "machines") return <SystemScreen initialTab="machines" />;
-  if (route.page === "members") return <SystemScreen initialTab="members" />;
-  if (route.page === "project") return <BoardScreen />;
-  if (route.page === "lifecycle") return <OverviewScreen />;
-  if (route.page === "run") {
-    return <RunView runId={route.runId} runners={runners} activeRuns={runs ?? []} />;
+  const routeKey = route.page === "run" ? `run-${route.runId}` : route.page;
+  let screen: React.JSX.Element;
+  if (route.page === "overview") screen = <OverviewScreen />;
+  else if (route.page === "board") screen = <BoardScreen />;
+  else if (route.page === "agents") screen = <AgentsScreen />;
+  else if (route.page === "library") screen = <LibraryScreen />;
+  else if (route.page === "new-project") screen = <NewProjectWizardScreen />;
+  else if (route.page === "system") screen = <SystemScreen initialTab="status" />;
+  else if (route.page === "workspaces") screen = <SystemScreen initialTab="workspaces" />;
+  else if (route.page === "machines") screen = <SystemScreen initialTab="machines" />;
+  else if (route.page === "members") screen = <SystemScreen initialTab="members" />;
+  else if (route.page === "project") screen = <BoardScreen />;
+  else if (route.page === "lifecycle") screen = <OverviewScreen />;
+  else if (route.page === "run") {
+    screen = <RunView runId={route.runId} runners={runners} activeRuns={runs ?? []} />;
+  } else if (route.page === "usage") {
+    screen = <UsageView runners={runners} activeRuns={runs ?? []} />;
+  } else {
+    screen = (
+      <Home ownerName={ownerName} runs={runs} failed={failed} onRetry={refresh} runners={runners} />
+    );
   }
-  if (route.page === "usage") {
-    return <UsageView runners={runners} activeRuns={runs ?? []} />;
-  }
+
   return (
-    <Home ownerName={ownerName} runs={runs} failed={failed} onRetry={refresh} runners={runners} />
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={routeKey}
+        className="dw-motion-screen"
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -4 }}
+        transition={SCREEN_TRANSITION}
+      >
+        {screen}
+      </motion.div>
+    </AnimatePresence>
   );
 }

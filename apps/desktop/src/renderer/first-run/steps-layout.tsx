@@ -9,14 +9,16 @@ import {
   InlineAlert,
   TextField,
 } from "@diwan/ui";
+import { AnimatePresence, motion } from "motion/react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import type { ControlPlaneStatus } from "../../main/api.js";
 import { useT } from "../i18n.js";
+import { STEP_TRANSITION, focusNextEmptyInput } from "../motion.js";
 import { GuidedWindow, timeLeftKey } from "./chrome.js";
 import type { LayoutProps } from "./first-run.js";
-import { type FlowState, STEP_NUMBER, type ServerStatus, type Step } from "./flow.js";
-import { BACK } from "./use-first-run.js";
+import { type FlowState, STEP_NUMBER, type ServerStatus, stepIndex } from "./flow.js";
+import { backTarget } from "./use-first-run.js";
 import {
   AboutFields,
   ControlPlaneFailed,
@@ -27,7 +29,6 @@ import {
   TouchIdBody,
   WorkspaceFields,
   aboutProblem,
-  embeddedWait,
   ownerReady,
 } from "./forms.js";
 import { type FlowKey, useFlowKeys } from "./keys.js";
@@ -52,9 +53,6 @@ export function serverStatusLine(
       return { state: "Error", key: `firstRun.server.error.${server.code}` };
   }
 }
-
-/** Steps where Back goes somewhere (use-first-run's BACK): elsewhere it is not shown. */
-const HAS_BACK: ReadonlySet<Step> = new Set(Object.keys(BACK) as Step[]);
 
 interface Button {
   label: string;
@@ -95,13 +93,20 @@ export function StepsLayout({
   toolbar,
   controlPlane,
   onSignIn,
+  onSkipSetup,
 }: Readonly<LayoutProps>): React.JSX.Element {
   const { t, dir } = useT();
   const titleId = useId();
+  const formRef = useRef<HTMLFormElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [pending, setPending] = useState(false);
   const { step } = state;
   const current = STEP_NUMBER[step];
+  const prevStepRef = useRef(step);
+  const forward = stepIndex(step) >= stepIndex(prevStepRef.current);
+  useEffect(() => {
+    prevStepRef.current = step;
+  }, [step]);
 
   // A new step: its title takes focus, so a screen reader announces where the owner is.
   useEffect(() => {
@@ -120,13 +125,13 @@ export function StepsLayout({
   };
 
   const page = pageFor(state, actions, { t, controlPlane, pending, run, onSignIn });
+  const canSubmit = page.primary.disabled !== true && page.primary.loading !== true;
 
   useFlowKeys((key: FlowKey, event) => {
-    if (key.kind === "submit") {
-      const { primary } = page;
+    if (key.kind === "submit" || key.kind === "enter") {
       event.preventDefault();
-      if (primary.disabled !== true && primary.loading !== true) primary.onClick();
-    } else if (key.kind === "digit" && page.onDigit !== undefined) {
+      if (canSubmit) page.primary.onClick();
+    } else if (page.onDigit !== undefined) {
       event.preventDefault();
       page.onDigit(key.digit);
     }
@@ -134,6 +139,8 @@ export function StepsLayout({
 
   const subtitle = t(timeLeftKey(current));
   const showError = state.error !== null && step !== "touch_id";
+  const canBack = backTarget(state) !== undefined;
+  const slideOffset = (forward ? 36 : -36) * (dir === "rtl" ? -1 : 1);
 
   return (
     <GuidedWindow
@@ -142,31 +149,67 @@ export function StepsLayout({
       subtitle={subtitle}
       state={state}
       page="steps"
+      controlPlane={controlPlane}
+      onRetryControlPlane={() => {
+        void actions.retryControlPlane();
+      }}
+      onGoToStep={actions.goToStep}
+      {...(onSkipSetup === undefined ? {} : { onSkipSetup })}
     >
       <form
+        ref={formRef}
         className="dw-fr-page"
         aria-labelledby={titleId}
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
-          if (page.primary.disabled !== true && page.primary.loading !== true) {
-            page.primary.onClick();
+          if (canSubmit) page.primary.onClick();
+        }}
+        onKeyDown={(event) => {
+          if (
+            event.key !== "Enter" ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.altKey ||
+            event.shiftKey ||
+            event.nativeEvent.isComposing ||
+            event.defaultPrevented
+          ) {
+            return;
           }
+          if (!(event.target instanceof HTMLInputElement)) return;
+          if (["button", "submit", "reset", "radio", "checkbox"].includes(event.target.type)) {
+            return;
+          }
+          event.preventDefault();
+          if (canSubmit) page.primary.onClick();
+          else focusNextEmptyInput(formRef.current, event.target);
         }}
       >
-        <header className="dw-fr-page__header">
-          <p className="dw-fr-page__overline">{page.overline}</p>
-          <h1 ref={titleRef} id={titleId} className="dw-fr-page__title" tabIndex={-1}>
-            {page.title}
-          </h1>
-          <p className="dw-fr-page__lead">{page.lead}</p>
-        </header>
-        <div className="dw-fr-page__body" data-step={step}>
-          {page.body}
-          {showError && <InlineAlert tone="Error" title={t(state.error ?? "")} />}
-        </div>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={step}
+            className="dw-fr-page__content"
+            initial={{ opacity: 0, x: slideOffset, filter: "blur(4px)" }}
+            animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, x: -slideOffset * 0.55, filter: "blur(3px)" }}
+            transition={STEP_TRANSITION}
+          >
+            <header className="dw-fr-page__header">
+              <p className="dw-fr-page__overline">{page.overline}</p>
+              <h1 ref={titleRef} id={titleId} className="dw-fr-page__title" tabIndex={-1}>
+                {page.title}
+              </h1>
+              <p className="dw-fr-page__lead">{page.lead}</p>
+            </header>
+            <div className="dw-fr-page__body" data-step={step}>
+              {page.body}
+              {showError && <InlineAlert tone="Error" title={t(state.error ?? "")} />}
+            </div>
+          </motion.div>
+        </AnimatePresence>
         <footer className="dw-fr-page__footer">
-          {HAS_BACK.has(step) && (
+          {canBack && (
             <CapsuleButton
               variant="Glass"
               size="LG"
@@ -233,7 +276,6 @@ function pageFor(
     case "where":
       return wherePage(state, actions, { t, overline, pending, run, onSignIn });
     case "owner": {
-      const { failed, starting } = embeddedWait(state, controlPlane);
       return {
         overline,
         title: t("firstRun.owner.title"),
@@ -254,9 +296,9 @@ function pageFor(
           onClick: () => {
             void actions.createOwner();
           },
-          disabled: !ownerReady(state) || failed,
-          loading: state.busy || starting,
-          loadingLabel: starting ? t("firstRun.owner.starting") : t("firstRun.owner.creating"),
+          disabled: !ownerReady(state),
+          loading: state.busy,
+          loadingLabel: t("firstRun.owner.creating"),
         },
       };
     }
@@ -320,7 +362,7 @@ function pageFor(
             {state.codesElsewhere && (
               <InlineAlert tone="Info" title={t("firstRun.about.codesElsewhere")} />
             )}
-            <AboutFields state={state} actions={actions} variant="page" hear="cards" />
+            <AboutFields state={state} actions={actions} variant="page" />
           </>
         ),
         hint: t("firstRun.steps.changeLater"),
@@ -366,7 +408,9 @@ function pageFor(
           },
           disabled: name === "",
           loading: state.busy,
-          loadingLabel: t("firstRun.workspace.creating", { name }),
+          loadingLabel: state.ownerDeferred
+            ? t("firstRun.sidebar.serviceFinishing")
+            : t("firstRun.workspace.creating", { name }),
         },
         onDigit: (digit) => {
           selectPreset(state, actions, digit);
@@ -391,7 +435,9 @@ function pageFor(
           },
           disabled: name === "",
           loading: state.busy || state.step === "done",
-          loadingLabel: t("firstRun.workspace.creating", { name }),
+          loadingLabel: state.ownerDeferred
+            ? t("firstRun.sidebar.serviceFinishing")
+            : t("firstRun.workspace.creating", { name }),
         },
         onDigit: (digit) => {
           selectPreset(state, actions, digit);

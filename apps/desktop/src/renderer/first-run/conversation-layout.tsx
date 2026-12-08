@@ -6,9 +6,11 @@ import {
   Composer,
   FieldStatus,
 } from "@diwan/ui";
+import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { useT } from "../i18n.js";
+import { SPRING_SNAPPY } from "../motion.js";
 import { GuidedWindow, timeLeftKey, useSay } from "./chrome.js";
 import { ConversationPanel, hasPanel } from "./conversation-panel.js";
 import type { LayoutProps } from "./first-run.js";
@@ -61,10 +63,19 @@ export function ConversationLayout({
   toolbar,
   controlPlane,
   onSignIn,
-}: Readonly<LayoutProps>): React.JSX.Element {
+  onSkipSetup,
+  asides: controlledAsides,
+  onAside,
+}: Readonly<
+  LayoutProps & {
+    asides?: readonly Aside[];
+    onAside?: (aside: Aside) => void;
+  }
+>): React.JSX.Element {
   const { t, intl, locale } = useT();
   const say = useSay();
-  const [asides, setAsides] = useState<readonly Aside[]>([]);
+  const [localAsides, setLocalAsides] = useState<readonly Aside[]>([]);
+  const asides = controlledAsides ?? localAsides;
   const [draft, setDraft] = useState("");
   const [time] = useState(() => (startedAt ??= new Date()));
 
@@ -81,9 +92,11 @@ export function ConversationLayout({
   const step = state.step;
   const aside = useCallback(
     (you: Text | null, ...assistant: Text[]) => {
-      setAsides((current) => [...current, { step, you, assistant }]);
+      const entry: Aside = { step, you, assistant };
+      if (onAside !== undefined) onAside(entry);
+      else setLocalAsides((current) => [...current, entry]);
     },
-    [step],
+    [onAside, step],
   );
 
   const pick = useCallback(
@@ -309,33 +322,59 @@ export function ConversationLayout({
   }).format(time);
 
   const render = (message: Message, i: number) => {
+    const itemKey = `${message.kind}-${String(i)}`;
     switch (message.kind) {
       case "time":
         return (
-          <p key={i} className="dw-chat__time">
+          <motion.p
+            key={itemKey}
+            className="dw-chat__time"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.24 }}
+          >
             {t("firstRun.chat.today", { time: clock })}
-          </p>
+          </motion.p>
         );
       case "assistant":
         return (
-          <ChatBubble
-            key={i}
-            sender="assistant"
-            showAvatar={message.avatar}
-            senderLabel={t("firstRun.chat.assistantSaid")}
+          <motion.div
+            key={itemKey}
+            initial={{ opacity: 0, y: 10, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={SPRING_SNAPPY}
           >
-            {say(message.text)}
-          </ChatBubble>
+            <ChatBubble
+              sender="assistant"
+              showAvatar={message.avatar}
+              senderLabel={t("firstRun.chat.assistantSaid")}
+            >
+              {say(message.text)}
+            </ChatBubble>
+          </motion.div>
         );
       case "you":
         return (
-          <ChatBubble key={i} sender="owner" senderLabel={t("firstRun.chat.youSaid")}>
-            {say(message.text)}
-          </ChatBubble>
+          <motion.div
+            key={itemKey}
+            initial={{ opacity: 0, y: 10, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={SPRING_SNAPPY}
+          >
+            <ChatBubble sender="owner" senderLabel={t("firstRun.chat.youSaid")}>
+              {say(message.text)}
+            </ChatBubble>
+          </motion.div>
         );
       case "where":
         return (
-          <div key={i} className="dw-chat__inline">
+          <motion.div
+            key={itemKey}
+            className="dw-chat__inline"
+            initial={{ opacity: 0, y: 12, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={SPRING_SNAPPY}
+          >
             <ChoiceCardGroup label={t("firstRun.where.title")} className="dw-chat__cards">
               <ChoiceCard
                 name="dw-chat-where"
@@ -365,36 +404,52 @@ export function ConversationLayout({
                 shortcut={message.active ? "2" : undefined}
               />
             </ChoiceCardGroup>
-          </div>
+          </motion.div>
         );
       case "status":
         return (
-          <div key={i} className="dw-chat__inline">
+          <motion.div
+            key={itemKey}
+            className="dw-chat__inline"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={SPRING_SNAPPY}
+          >
             <FieldStatus state={message.tone} message={say(message.text)} />
-          </div>
+          </motion.div>
         );
       case "replies":
         return (
-          <fieldset
-            key={i}
+          <motion.fieldset
+            key={itemKey}
             className="dw-chat__inline dw-chat__replies"
             aria-label={t("firstRun.chat.answers")}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={SPRING_SNAPPY}
           >
             {message.replies.map((reply, n) => (
-              <CapsuleButton
+              <motion.div
                 key={reply.id}
-                variant={n === 0 ? "Prominent" : "Glass"}
-                size="MD"
-                shortcut={n === 0 ? "↵" : String(n + 1)}
-                disabled={message.disabled}
-                onClick={() => {
-                  pick(reply.id);
-                }}
+                initial={{ opacity: 0, y: 6, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ ...SPRING_SNAPPY, delay: n * 0.04 }}
+                {...(message.disabled ? {} : { whileHover: { y: -1 }, whileTap: { scale: 0.97 } })}
               >
-                {say(reply.text)}
-              </CapsuleButton>
+                <CapsuleButton
+                  variant={n === 0 ? "Prominent" : "Glass"}
+                  size="MD"
+                  shortcut={n === 0 ? "↵" : String(n + 1)}
+                  disabled={message.disabled}
+                  onClick={() => {
+                    pick(reply.id);
+                  }}
+                >
+                  {say(reply.text)}
+                </CapsuleButton>
+              </motion.div>
             ))}
-          </fieldset>
+          </motion.fieldset>
         );
     }
   };
@@ -406,6 +461,12 @@ export function ConversationLayout({
       subtitle={t(timeLeftKey(STEP_NUMBER[state.step]))}
       state={state}
       page="conversation"
+      controlPlane={controlPlane}
+      onRetryControlPlane={() => {
+        void actions.retryControlPlane();
+      }}
+      onGoToStep={actions.goToStep}
+      {...(onSkipSetup === undefined ? {} : { onSkipSetup })}
     >
       <main className="dw-chat" data-panel={panel || undefined}>
         <div className="dw-chat__column">
@@ -428,7 +489,16 @@ export function ConversationLayout({
           </div>
         </div>
       </main>
-      {panel && <ConversationPanel state={state} actions={actions} controlPlane={controlPlane} />}
+      <AnimatePresence>
+        {panel && (
+          <ConversationPanel
+            key="inspector-panel"
+            state={state}
+            actions={actions}
+            controlPlane={controlPlane}
+          />
+        )}
+      </AnimatePresence>
     </GuidedWindow>
   );
 }

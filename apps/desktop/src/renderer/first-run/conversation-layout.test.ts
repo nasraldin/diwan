@@ -101,30 +101,51 @@ describe("Conversation layout (S12)", () => {
     expect(creating).toContain("Creating “المنزل”…");
   });
 
-  describe("B1 on this Mac waits for Diwan to start (U2)", () => {
+  describe("background service progress in the sidebar (non-blocking B1)", () => {
     const named = run(
       { type: "start" },
       { type: "choose_where", where: "this_mac" },
       { type: "go", step: "owner" },
       { type: "give_name", fullName: "Nasr Aldin" },
     );
-    it("shows “Diwan is starting…” on Continue while it starts", () => {
-      const html = render(ConversationLayout, props(named, status("starting")));
-      expect(html).toContain("Diwan is starting…");
-      expect(html).not.toContain("Creating your account…");
+    it("shows live stage progress in the sidebar without blocking Continue", () => {
+      const html = render(
+        ConversationLayout,
+        props(named, {
+          ...status("starting"),
+          progress: { stage: "installing", percent: 38 },
+        }),
+      );
+      expect(html).toContain("Starting on this Mac");
+      expect(html).toContain("38%");
+      expect(html).toContain("Downloading and setting up the local database…");
+      expect(html).not.toContain("Diwan is starting…");
     });
 
-    it("shows why it failed and Try again, with Continue off", () => {
+    it("shows why it failed with Try again in both the sidebar and form", () => {
       const html = render(ConversationLayout, props(named, status("failed")));
+      expect(html).toContain("Could not start on this Mac");
       expect(html).toContain("Diwan can’t find a free port on this Mac.");
       expect(html).toContain("Try again");
-      expect(html).not.toContain("Diwan is starting…");
-      expect(html).toMatch(/<button[^>]*disabled=""[^>]*>(?:(?!<\/button>).)*Continue/su);
     });
 
-    it("is ready once it runs", () => {
+    it("shows Ready on this Mac once running", () => {
       const html = render(ConversationLayout, props(named, status("ready")));
-      expect(html).not.toContain("Diwan is starting…");
+      expect(html).toContain("Ready on this Mac");
+      expect(html).toContain("Active in the background. You’re all set.");
+    });
+
+    it("offers Back in Conversation panel after entering user info", () => {
+      const deferredAbout = {
+        ...named,
+        step: "about" as const,
+        furthestStep: "about" as const,
+        ownerDeferred: true,
+      };
+      const html = render(ConversationLayout, props(deferredAbout, status("starting")));
+      expect(html).toContain(">Back<");
+      expect(html).toContain("dw-fr-hear__card");
+      expect(html).toContain('data-tone="amber"');
     });
   });
 });

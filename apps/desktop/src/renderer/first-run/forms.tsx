@@ -12,8 +12,6 @@ import {
   type ActionMode,
   CapsuleButton,
   Checkbox,
-  ChoiceCard,
-  ChoiceCardGroup,
   Chip,
   ColourSwatch,
   Icon,
@@ -35,10 +33,12 @@ import {
   type TileColor,
   isTimeValue,
 } from "@diwan/ui";
-import { useId, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import type { ControlPlaneStatus } from "../../main/api.js";
 import { useT } from "../i18n.js";
+import { EASE_SMOOTH, SPRING_SNAPPY } from "../motion.js";
 import {
   type DaysPreset,
   type FlowState,
@@ -528,26 +528,274 @@ const DAYS_LABEL: Record<DaysPreset, string> = {
   custom: "firstRun.about.custom",
 };
 
-const HEAR: readonly { value: UpdatePreference; icon: IconName }[] = [
-  { value: "needs_me_only", icon: "Bell" },
-  { value: "balanced", icon: "Sparkle" },
-  { value: "everything", icon: "Zap" },
+const HEAR: readonly {
+  value: UpdatePreference;
+  icon: IconName;
+  tone: "amber" | "iris" | "teal";
+}[] = [
+  { value: "needs_me_only", icon: "Bell", tone: "amber" },
+  { value: "balanced", icon: "Sparkle", tone: "iris" },
+  { value: "everything", icon: "Zap", tone: "teal" },
 ];
 
 /** The IANA zone this Mac reports (B2 "Detected automatically"). */
 const detectedZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+interface TimezoneEntry {
+  id: string;
+  label: string;
+  offset: string;
+  search: string;
+}
+
+let cachedZones: readonly TimezoneEntry[] | null = null;
+
+function formatUtcOffset(timeZone: string, now: Date): string {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      timeZoneName: "shortOffset",
+    }).formatToParts(now);
+    const raw = parts.find((part) => part.type === "timeZoneName")?.value ?? "";
+    if (raw === "GMT" || raw === "UTC") return "UTC+00:00";
+    const match = /^(?:GMT|UTC)([+-])(\d{1,2})(?::?(\d{2}))?$/u.exec(raw);
+    if (match === null) return raw;
+    const [, sign = "+", hours = "0", minutes = "00"] = match;
+    return `UTC${sign}${hours.padStart(2, "0")}:${minutes}`;
+  } catch {
+    return "";
+  }
+}
+
+function worldTimezones(): readonly TimezoneEntry[] {
+  if (cachedZones !== null) return cachedZones;
+  let ids: string[];
+  try {
+    const supported = (Intl as unknown as { supportedValuesOf?: (key: string) => string[] })
+      .supportedValuesOf;
+    ids = typeof supported === "function" ? supported("timeZone") : [];
+  } catch {
+    ids = [];
+  }
+  if (ids.length === 0) {
+    ids = [
+      "UTC",
+      "America/New_York",
+      "America/Chicago",
+      "America/Denver",
+      "America/Los_Angeles",
+      "Europe/London",
+      "Europe/Berlin",
+      "Europe/Paris",
+      "Africa/Cairo",
+      "Asia/Riyadh",
+      "Asia/Dubai",
+      "Asia/Kolkata",
+      "Asia/Singapore",
+      "Asia/Tokyo",
+      "Australia/Sydney",
+    ];
+  }
+  const now = new Date();
+  const entries = ids.map((id) => {
+    const label = id.replaceAll("_", " ");
+    const offset = formatUtcOffset(id, now);
+    return {
+      id,
+      label,
+      offset,
+      search: `${id} ${label} ${offset}`.toLowerCase(),
+    };
+  });
+  cachedZones = entries;
+  return entries;
+}
+
+/** Searchable world IANA timezone combobox with live UTC offsets and keyboard navigation. */
+function TimezoneSelect({
+  value,
+  disabled,
+  onChange,
+}: Readonly<{
+  value: string;
+  disabled: boolean;
+  onChange: (next: string) => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const listId = useId();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState<string | null>(null);
+  const [highlight, setHighlight] = useState(0);
+  const zones = useMemo(() => worldTimezones(), []);
+
+  const inputValue = query ?? value;
+  const filtered = useMemo(() => {
+    const needle = (query ?? "").trim().toLowerCase();
+    if (needle === "") {
+      // Pin the current/detected timezone first so it is easy to spot when opening the list.
+      const current = zones.find((zone) => zone.id === value);
+      if (current === undefined) return zones.slice(0, 80);
+      return [current, ...zones.filter((zone) => zone.id !== value).slice(0, 79)];
+    }
+    return zones.filter((zone) => zone.search.includes(needle)).slice(0, 80);
+  }, [zones, query, value]);
+
+  useEffect(() => {
+    setHighlight(0);
+  }, [filtered]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (
+        containerRef.current !== null &&
+        event.target instanceof Node &&
+        !containerRef.current.contains(event.target)
+      ) {
+        setOpen(false);
+        setQuery(null);
+      }
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open]);
+
+  const pick = (zoneId: string) => {
+    onChange(zoneId);
+    setQuery(null);
+    setOpen(false);
+  };
+
+  return (
+    <div ref={containerRef} className="dw-fr-tz" data-open={open || undefined}>
+      <TextField
+        label={t("firstRun.about.timezone")}
+        value={inputValue}
+        placeholder={t("firstRun.about.timezonePlaceholder")}
+        dir="ltr"
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        spellCheck={false}
+        autoComplete="off"
+        disabled={disabled}
+        helper={value === detectedZone() ? t("firstRun.about.timezoneHelper") : undefined}
+        trailing={
+          <button
+            type="button"
+            className="dw-fr-tz__toggle"
+            aria-label={t("firstRun.about.timezoneList")}
+            aria-expanded={open}
+            disabled={disabled}
+            onMouseDown={(event) => {
+              event.preventDefault();
+            }}
+            onClick={() => {
+              setOpen((was) => !was);
+              setQuery(null);
+            }}
+          >
+            <Icon name="Chevron Down" size={16} />
+          </button>
+        }
+        onFocus={() => {
+          setOpen(true);
+        }}
+        onChange={(event) => {
+          const typed = event.currentTarget.value;
+          setQuery(typed);
+          setOpen(true);
+          onChange(typed);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown") {
+            event.preventDefault();
+            if (!open) setOpen(true);
+            else setHighlight((i) => Math.min(filtered.length - 1, i + 1));
+          } else if (event.key === "ArrowUp") {
+            event.preventDefault();
+            setHighlight((i) => Math.max(0, i - 1));
+          } else if (event.key === "Escape" && open) {
+            event.preventDefault();
+            setOpen(false);
+            setQuery(null);
+          } else if (event.key === "Enter" && open && filtered.length > 0) {
+            const chosen = filtered[highlight];
+            if (chosen !== undefined && chosen.id !== value) {
+              event.preventDefault();
+              pick(chosen.id);
+            } else {
+              setOpen(false);
+              setQuery(null);
+            }
+          }
+        }}
+      />
+      <AnimatePresence>
+        {open && (
+          <motion.ul
+            id={listId}
+            className="dw-fr-tz__menu"
+            role="listbox"
+            aria-label={t("firstRun.about.timezoneList")}
+            initial={{ opacity: 0, y: -4, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.985 }}
+            transition={{ duration: 0.16, ease: EASE_SMOOTH }}
+          >
+            {filtered.length === 0 ? (
+              <li className="dw-fr-tz__empty">{t("firstRun.about.timezoneEmpty")}</li>
+            ) : (
+              filtered.map((zone, index) => {
+                const selected = zone.id === value;
+                const active = index === highlight;
+                return (
+                  <li
+                    key={zone.id}
+                    role="option"
+                    aria-selected={selected}
+                    className="dw-fr-tz__option"
+                    data-active={active || undefined}
+                    data-selected={selected || undefined}
+                    onMouseEnter={() => {
+                      setHighlight(index);
+                    }}
+                    onMouseDown={(event) => {
+                      event.preventDefault();
+                      pick(zone.id);
+                    }}
+                  >
+                    <span className="dw-fr-tz__name" dir="ltr">
+                      {zone.label}
+                    </span>
+                    <span className="dw-fr-tz__meta" dir="ltr">
+                      {zone.offset}
+                      {selected && <Icon name="Check" size={14} />}
+                    </span>
+                  </li>
+                );
+              })
+            )}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 /**
- * B2 · about you (Figma 51:15276): timezone, working days (Sun–Thu, Mon–Fri, Custom: the days as
- * Chips) and hours, the quiet-hours caption, and how much to hear: `hear="segmented"` (the
- * panel: Segmented Control and the chosen option's description) or `"cards"` (the page: three
- * Choice Cards, keys 1–3). The default follows `variant`.
+ * B2 · about you (Figma 51:15276): searchable world timezone, working days (Sun–Thu, Mon–Fri,
+ * Custom) and hours, quiet-hours caption, and standardized uniquely colored assistant cadence
+ * cards across both Conversation and Step-by-step modes.
  */
 export function AboutFields({
   state,
   actions,
   variant,
-  hear = variant === "page" ? "cards" : "segmented",
 }: FormProps & { hear?: "segmented" | "cards" }): React.JSX.Element {
   const { t, intl } = useT();
   const daysId = useId();
@@ -560,16 +808,11 @@ export function AboutFields({
   const timesWrong = problem === "firstRun.about.timeInvalid";
   return (
     <div className="dw-fr-form" data-variant={variant} data-section="about">
-      <TextField
-        label={t("firstRun.about.timezone")}
+      <TimezoneSelect
         value={about.timezone}
-        dir="ltr"
-        spellCheck={false}
-        autoComplete="off"
         disabled={state.busy}
-        helper={about.timezone === detectedZone() ? t("firstRun.about.timezoneHelper") : undefined}
-        onChange={(event) => {
-          change({ timezone: event.currentTarget.value });
+        onChange={(timezone) => {
+          change({ timezone });
         }}
       />
       <p id={daysId} className="dw-fr-overline">
@@ -641,43 +884,61 @@ export function AboutFields({
       <p id={hearId} className="dw-fr-overline dw-fr-about__hear">
         {t("firstRun.about.hear")}
       </p>
-      {hear === "segmented" ? (
-        <>
-          <SegmentedControl<UpdatePreference>
-            className="dw-fr-about__hear-control"
-            name={`${hearId}-hear`}
-            labelledBy={hearId}
-            options={HEAR.map(({ value }) => ({ value, label: t(`firstRun.about.hear.${value}`) }))}
-            value={about.hear}
-            disabled={state.busy}
-            onChange={(value) => {
-              change({ hear: value });
-            }}
-          />
-          <p className="dw-fr-caption" aria-live="polite">
-            {t(`firstRun.about.hear.${about.hear}.description`)}
-          </p>
-        </>
-      ) : (
-        <ChoiceCardGroup labelledBy={hearId}>
-          {HEAR.map(({ value, icon }, index) => (
-            <ChoiceCard<UpdatePreference>
+      <RadioGroup
+        labelledBy={hearId}
+        className={
+          variant === "page" ? "dw-fr-hear dw-fr-hear--page" : "dw-fr-hear dw-fr-hear--panel"
+        }
+      >
+        {HEAR.map(({ value, icon, tone }, index) => {
+          const checked = about.hear === value;
+          return (
+            <motion.label
               key={value}
-              name={`${hearId}-hear`}
-              value={value}
-              checked={about.hear === value}
-              disabled={state.busy}
-              onChange={(next) => {
-                change({ hear: next });
-              }}
-              icon={icon}
-              title={t(`firstRun.about.hear.${value}`)}
-              description={t(`firstRun.about.hear.${value}.description`)}
-              shortcut={String(index + 1)}
-            />
-          ))}
-        </ChoiceCardGroup>
-      )}
+              className="dw-fr-hear__card"
+              data-tone={tone}
+              data-checked={checked || undefined}
+              data-disabled={state.busy || undefined}
+              {...(state.busy ? {} : { whileHover: { y: -1 }, whileTap: { scale: 0.99 } })}
+              transition={SPRING_SNAPPY}
+            >
+              <input
+                type="radio"
+                className="dw-visually-hidden"
+                name={`${hearId}-hear`}
+                value={value}
+                checked={checked}
+                disabled={state.busy}
+                onChange={() => {
+                  change({ hear: value });
+                }}
+              />
+              <span className="dw-fr-hear__icon" aria-hidden="true">
+                <Icon name={icon} size={18} />
+              </span>
+              <span className="dw-fr-hear__copy">
+                <span className="dw-fr-hear__head">
+                  <span className="dw-fr-hear__title">{t(`firstRun.about.hear.${value}`)}</span>
+                  {value === "balanced" && (
+                    <span className="dw-fr-hear__tag">{t("firstRun.where.recommended")}</span>
+                  )}
+                  {variant === "page" && (
+                    <span className="dw-fr-hear__shortcut" aria-hidden="true">
+                      {String(index + 1)}
+                    </span>
+                  )}
+                </span>
+                <span className="dw-fr-hear__desc">
+                  {t(`firstRun.about.hear.${value}.description`)}
+                </span>
+              </span>
+              <span className="dw-fr-hear__check" aria-hidden="true">
+                {checked && <Icon name="Check" size={14} />}
+              </span>
+            </motion.label>
+          );
+        })}
+      </RadioGroup>
     </div>
   );
 }

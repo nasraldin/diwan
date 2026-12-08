@@ -132,3 +132,8 @@ export function useUiPrefs(): UiPrefsContextValue {
   }
   return context;
 }
+
+/** Returns UI preferences when inside `UiPrefsProvider`, or null (e.g. isolated unit tests). */
+export function useOptionalUiPrefs(): UiPrefsContextValue | null {
+  return useContext(UiPrefsContext);
+}

@@ -223,13 +223,19 @@ describe("B2 about you", () => {
     expect(weekdayName("ar", 7)).toBe("الأحد");
   });
 
-  it("uses cards on the page and the segmented control in the panel", () => {
+  it("uses the same uniquely coloured hear cards in both page and panel modes", () => {
     const state = fresh();
     const page = render(AboutFields, { state, actions: stubActions(), variant: "page" });
-    expect(page.match(/dw-choice-card"/g)).toHaveLength(3);
     const panel = render(AboutFields, { state, actions: stubActions(), variant: "panel" });
-    expect(panel).not.toContain("dw-choice-card");
-    expect(panel).toContain("Also finished tasks and change requests ready for review.");
+    for (const html of [page, panel]) {
+      expect(html.match(/dw-fr-hear__card"/g)).toHaveLength(3);
+      expect(html).toContain('data-tone="amber"');
+      expect(html).toContain('data-tone="iris"');
+      expect(html).toContain('data-tone="teal"');
+      expect(html).toContain("Also finished tasks and change requests ready for review.");
+      expect(html).toContain('role="combobox"');
+      expect(html).toContain('aria-autocomplete="list"');
+    }
   });
 
   it("offers the seven days as chips for custom hours", () => {

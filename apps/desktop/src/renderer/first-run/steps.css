@@ -9,7 +9,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-inline-size: 640px;
+  max-inline-size: 760px;
   padding-inline: 16px;
 }
 .dw-fr-welcome__overline {
@@ -42,20 +42,18 @@
   gap: 10px;
   margin-block-start: 36px;
 }
-.dw-fr-welcome__language-label {
-  margin: 36px 0 10px;
-  color: var(--ds-text-secondary);
-  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
-  letter-spacing: var(--ds-type-caption-letter-spacing);
-}
-.dw-fr-welcome__start {
-  margin-block-start: 28px;
-}
 .dw-fr-welcome__hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   margin: 18px 0 0;
   color: var(--ds-text-tertiary);
   font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
   letter-spacing: var(--ds-type-caption-letter-spacing);
+}
+.dw-fr-welcome__hint svg {
+  flex-shrink: 0;
 }
 
 /* A2 → B3b · the page beside the sidebar: header, a scrolling body, the footer. */
@@ -64,11 +62,17 @@
   inset-block: 104px 44px;
   inset-inline: 280px 0;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 28px;
   /* 880 wide, centred beside the sidebar (x 420 in a 1440 window, as in Figma). Percentages
      in padding resolve against the window, so the area is computed from the viewport. */
   padding-inline: max(24px, calc((100vw - 280px - 880px) / 2));
+}
+.dw-fr-page__content {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 28px;
+  min-block-size: 0;
 }
 .dw-fr-page__header {
   display: flex;

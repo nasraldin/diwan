@@ -87,7 +87,6 @@
   inset-inline-end: 8px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
   box-sizing: border-box;
   inline-size: 552px;
   padding: 20px;
@@ -95,6 +94,20 @@
   border-radius: 18px;
   background: var(--ds-material-group);
   box-shadow: var(--ds-ui-shadow-lg);
+}
+.dw-chat-panel__form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 18px;
+  min-block-size: 0;
+}
+.dw-chat-panel__step {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 18px;
+  min-block-size: 0;
 }
 .dw-chat-panel__body {
   display: flex;
@@ -115,4 +128,12 @@
 }
 .dw-chat-panel__footer[data-split] {
   justify-content: space-between;
+}
+.dw-chat-panel__back {
+  margin-inline-end: auto;
+}
+.dw-chat-panel__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-12);
 }
