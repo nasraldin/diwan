@@ -597,13 +597,13 @@ describe("desktop shell (DIW-113)", () => {
     await expectWindowButtons("en", 24);
     await page.getByRole("button", { name: "Collapse sidebar" }).click();
     await shots("s01-home-empty-collapsed");
-    // Collapsed, they are centred over the 72 px rail (18 px), from the right edge in Arabic,
+    // Collapsed, they are centred over the 72 px rail (14 px), from the right edge in Arabic,
     // and stay there after a resize.
-    await expectWindowButtons("en", 18);
+    await expectWindowButtons("en", 14);
     await setLanguage("ar");
-    await expectWindowButtons("ar", 18);
+    await expectWindowButtons("ar", 14);
     const size = await resizeWindow(1400);
-    await expectWindowButtons("ar", 18);
+    await expectWindowButtons("ar", 14);
     await resizeWindow(size);
     await setLanguage("en");
     await page.getByRole("button", { name: "Expand sidebar" }).click();

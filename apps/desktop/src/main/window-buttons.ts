@@ -6,8 +6,12 @@ export type SidebarMode = "expanded" | "collapsed";
  * package, so the layout values repeat `layout/*` from `@diwan/tokens`; a test keeps them equal.
  */
 export const WINDOW_BUTTONS = {
-  /** The three macOS controls with their gaps. */
-  width: 52,
+  /**
+   * The three macOS traffic lights as Electron paints them, including the trailing gap after the
+   * green button. Newer macOS builds are wider than the classic 52 px estimate; under-counting
+   * leaves the green button flush against the collapsed rail's trailing edge.
+   */
+  width: 60,
   /** From the top of the window. */
   top: 24,
   /** Expanded: from the window's start edge, as in the Figma frames. */
@@ -20,7 +24,7 @@ export const WINDOW_BUTTONS = {
 
 /**
  * The controls' distance from the window's start edge. Expanded, they keep the 24 px corner
- * inset. Collapsed, they are centred over the rail: 8 + (72 − 52) / 2 = 18.
+ * inset. Collapsed, they are centred over the rail: 8 + (72 − 60) / 2 = 14.
  */
 export function windowButtonInset(mode: SidebarMode): number {
   if (mode === "expanded") return WINDOW_BUTTONS.expandedInset;
