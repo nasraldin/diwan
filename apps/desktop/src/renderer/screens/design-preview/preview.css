@@ -516,3 +516,196 @@
   display: grid;
   gap: var(--ds-space-8);
 }
+
+.dw-theme-editor__colour {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--ds-space-8);
+}
+
+.dw-theme-editor__colour input[type="color"] {
+  inline-size: 40px;
+  block-size: 40px;
+  padding: var(--ds-space-4);
+  border: 1px solid var(--ds-border-input);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-material-group);
+}
+
+.dw-theme-editor__sample {
+  color: var(--ds-text-primary);
+  background: var(--ds-bg-canvas);
+}
+
+.dw-palette-example-action {
+  margin-inline: var(--ds-space-12);
+  background: var(--ds-bg-accent-subtle);
+}
+
+.dw-assistant-example-dock {
+  position: fixed;
+  inset-block: 62px var(--ds-layout-window-inset);
+  inset-inline-end: var(--ds-layout-window-inset);
+  inline-size: min(420px, calc(100% - var(--ds-app-start) - var(--ds-layout-window-inset)));
+  z-index: 24;
+}
+
+.dw-assistant-example-dock[data-expanded] {
+  inline-size: calc(100% - var(--ds-app-start) - var(--ds-layout-window-inset));
+}
+
+.dw-assistant-example-dock > .dw-side-panel {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.dw-assistant-example-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ds-space-8);
+  padding: var(--ds-space-12);
+}
+
+.dw-task-review {
+  padding: var(--ds-space-12);
+}
+
+.dw-task-criterion,
+.dw-preview-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-8);
+  flex-wrap: wrap;
+}
+
+.dw-task-criterion .dw-criterion {
+  flex: 1 1 260px;
+  min-inline-size: 0;
+}
+
+.dw-task-question {
+  background: var(--ds-bg-warning-subtle);
+}
+
+.dw-task-menu {
+  align-self: end;
+}
+
+.dw-usage-preview-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.dw-usage-preview-table :is(caption, th, td) {
+  padding: var(--ds-space-10);
+  text-align: start;
+}
+
+.dw-library-preview-anchor {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.dw-library-preview-menu {
+  position: absolute;
+  inset-block-start: var(--ds-space-40, 40px);
+  inset-inline-end: var(--ds-space-8);
+  z-index: 2;
+  min-inline-size: max-content;
+  box-shadow: var(--ds-shadow-lg);
+}
+
+.dw-library-checkout {
+  inline-size: min(100%, 440px);
+  margin: var(--ds-space-16) auto;
+  padding: var(--ds-space-20);
+}
+
+.dw-inbox-preview-dock[data-rail] {
+  inline-size: auto;
+}
+
+.dw-inbox-preview-dock:not([data-expanded]):not([data-rail]) {
+  inline-size: min(400px, calc(100% - var(--ds-app-start) - var(--ds-layout-window-inset)));
+}
+
+.dw-inbox-preview-body {
+  min-inline-size: 0;
+}
+
+.dw-terminal-preview-layout {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--ds-space-12);
+}
+
+.dw-terminal-preview-layout[data-dock="side"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(var(--terminal-width), 52%));
+  align-items: start;
+}
+
+.dw-terminal-preview-layout > .dw-side-workspace {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.dw-terminal-preview-layout[data-dock="bottom"] > .dw-side-workspace {
+  block-size: var(--terminal-height);
+}
+
+.dw-terminal-preview-layout[data-dock="full"] > .dw-side-workspace {
+  min-block-size: calc(100vh - 190px);
+}
+
+.dw-terminal-preview-backdrop,
+.dw-terminal-preview-body {
+  min-inline-size: 0;
+}
+
+.dw-terminal-preview-body {
+  padding: var(--ds-space-12);
+}
+
+@media (max-width: 900px) {
+  .dw-terminal-preview-layout[data-dock="side"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.dw-task-sheet {
+  position: relative;
+}
+
+.dw-task-sheet .dw-side-sheet__title {
+  visibility: hidden;
+}
+
+.dw-task-title {
+  margin: 0;
+}
+
+.dw-task-sheet .dw-task-menu {
+  position: absolute;
+  inset-block-start: var(--ds-space-48, 48px);
+  inset-inline-end: var(--ds-space-48, 48px);
+  z-index: 2;
+  min-inline-size: min(260px, 70%);
+  box-shadow: var(--ds-ui-shadow-md);
+}
+
+.dw-approval-preview-toast {
+  position: fixed;
+  inset-block-end: var(--ds-space-24);
+  inset-inline: 0;
+  z-index: 25;
+  inline-size: fit-content;
+  max-inline-size: calc(100% - var(--ds-space-24));
+  margin-inline: auto;
+}

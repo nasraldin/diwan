@@ -3,7 +3,8 @@ import {
   InlineAlert,
   SettingsGroup,
   SettingsRow,
-  Tabs,
+  SettingsModal,
+  type SettingsSectionItem,
   TextField,
   Toggle,
   type IconName,
@@ -12,6 +13,17 @@ import { useState } from "react";
 
 import { useT } from "../../i18n.js";
 import { navigate } from "../../route.js";
+import { SettingsSearch } from "../settings-search.js";
+import { AppearanceExamples } from "./settings-appearance.js";
+import { ExtensionExamples } from "./settings-extensions.js";
+import {
+  DataSettingsExamples,
+  MoreSettingsExamples,
+  SecuritySettingsExamples,
+  ShortcutExamples,
+} from "./settings-extras.js";
+import { PolicyExamples, PolicyRulesExamples } from "./settings-policy.js";
+import { TerminalSettingsExamples } from "./settings-terminal.js";
 
 export const settingsPreviewSections = [
   "approvals",
@@ -331,21 +343,153 @@ export function SettingsPreviewPanel({
   );
 }
 
-export function SettingsPreview(): React.JSX.Element {
+const exampleSections = [
+  { id: "account", group: "you", icon: "User", key: "prefs.nav.account" },
+  { id: "security", group: "you", icon: "Shield", key: "prefs.nav.security" },
+  { id: "appearance", group: "you", icon: "Eye", key: "prefs.nav.appearance" },
+  { id: "language", group: "you", icon: "Globe", key: "prefs.nav.language" },
+  { id: "shortcuts", group: "you", icon: "Terminal", key: "prefs.nav.shortcuts" },
+  { id: "terminal", group: "you", icon: "Terminal", key: "prefs.nav.terminal" },
+  { id: "assistant", group: "you", icon: "Sparkle", key: "extraSettings.assistant" },
+  { id: "notifications", group: "you", icon: "Bell", key: "prefs.nav.notifications" },
+  { id: "notch", group: "you", icon: "Activity", key: "extraSettings.notch" },
+  { id: "preview", group: "you", icon: "Eye", key: "extraSettings.preview" },
+  { id: "autonomy", group: "workspace", icon: "Shield", key: "prefs.nav.autonomy" },
+  { id: "rules", group: "workspace", icon: "List", key: "desktopPolicy.rules" },
+  { id: "approvals", group: "workspace", icon: "Shield", key: "prefs.nav.approvals" },
+  { id: "agents", group: "workspace", icon: "Agent", key: "prefs.nav.agents" },
+  { id: "accounts", group: "workspace", icon: "User", key: "management.agents.accounts" },
+  { id: "machines", group: "workspace", icon: "Laptop", key: "prefs.nav.machines" },
+  { id: "extensions", group: "workspace", icon: "Package", key: "prefs.nav.extensions" },
+  { id: "channels", group: "workspace", icon: "Message", key: "prefs.nav.channels" },
+  { id: "projects", group: "workspace", icon: "Folder", key: "prefs.nav.projects" },
+  { id: "privacy", group: "workspace", icon: "Lock", key: "prefs.nav.privacy" },
+] as const satisfies readonly {
+  id: string;
+  group: SettingsSectionItem["group"];
+  icon: IconName;
+  key: string;
+}[];
+
+type ExampleSection = (typeof exampleSections)[number]["id"];
+
+const linkedScreens = {
+  account: "members",
+  language: "languages",
+  accounts: "agents",
+  machines: "app-level",
+  projects: "workspace-setup",
+} as const;
+
+function SettingsExampleContent({
+  section,
+}: Readonly<{ section: ExampleSection }>): React.JSX.Element {
   const { t } = useT();
-  const [section, setSection] = useState<PreviewSection>("approvals");
+  switch (section) {
+    case "account":
+    case "language":
+    case "accounts":
+    case "machines":
+    case "projects": {
+      const label = exampleSections.find(({ id }) => id === section)?.key ?? "nav.settings";
+      return (
+        <div className="dw-settings-pane">
+          <h3 className="dw-type-title-l">{t(label)}</h3>
+          <CapsuleButton
+            onClick={() => { navigate({ page: "design", screen: linkedScreens[section] }); }}
+          >
+            {t("common.open")}
+          </CapsuleButton>
+        </div>
+      );
+    }
+    case "appearance":
+      return <AppearanceExamples />;
+    case "terminal":
+      return <TerminalSettingsExamples />;
+    case "autonomy":
+      return <PolicyExamples />;
+    case "rules":
+      return <PolicyRulesExamples />;
+    case "extensions":
+      return <ExtensionExamples />;
+    case "security":
+      return <SecuritySettingsExamples />;
+    case "shortcuts":
+      return <ShortcutExamples />;
+    case "privacy":
+      return <DataSettingsExamples />;
+    case "assistant":
+    case "notch":
+    case "preview":
+      return <MoreSettingsExamples section={section} />;
+    case "approvals":
+    case "notifications":
+    case "agents":
+    case "channels":
+      return <SettingsPreviewPanel section={section} />;
+    default:
+      return <></>;
+  }
+}
+
+export function SettingsPreview({
+  initialSection = "appearance",
+}: Readonly<{ initialSection?: ExampleSection }> = {}): React.JSX.Element {
+  const { t } = useT();
+  const [open, setOpen] = useState(true);
+  const [section, setSection] = useState<ExampleSection>(initialSection);
+  const [query, setQuery] = useState("");
+  const items = exampleSections.map(({ id, group, icon, key }) => ({
+    id,
+    group,
+    icon,
+    label: t(key),
+  }));
+  function select(next: string): void {
+    const item = exampleSections.find(({ id }) => id === next);
+    if (item) {
+      setSection(item.id);
+      setQuery("");
+    }
+  }
   return (
-    <div className="dw-review-section">
-      <Tabs
-        items={settingsPreviewSections.map((id) => ({ id, label: t(`prefs.nav.${id}`) }))}
-        selected={section}
-        onSelect={setSection}
-        idPrefix="settings-preview"
-        label={t("nav.settings")}
-      />
-      <div role="tabpanel" id={`settings-preview-panel-${section}`}>
-        <SettingsPreviewPanel section={section} />
-      </div>
-    </div>
+    <>
+      <CapsuleButton
+        variant="Glass"
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
+        {t("nav.settings")}
+      </CapsuleButton>
+      <SettingsModal
+        open={open}
+        onOpenChange={setOpen}
+        title={t("nav.settings")}
+        youGroupLabel={t("prefs.group.you")}
+        workspaceGroupLabel={t("prefs.group.workspace")}
+        searchPlaceholder={t("prefs.searchPlaceholder")}
+        searchQuery={query}
+        onSearchChange={setQuery}
+        sections={items}
+        activeSectionId={section}
+        onSelectSection={select}
+        closeLabel={t("common.close")}
+        searchResults={
+          <SettingsSearch
+            sections={items}
+            query={query}
+            onSelect={select}
+            onClear={() => {
+              setQuery("");
+            }}
+          />
+        }
+      >
+        <InlineAlert tone="Info" title={t("settingsPreview.sample")} />
+        <SettingsExampleContent section={section} />
+      </SettingsModal>
+    </>
   );
 }

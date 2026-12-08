@@ -10,7 +10,7 @@ import { useState } from "react";
 
 import { useT } from "../../i18n.js";
 import { navigate } from "../../route.js";
-import { steps } from "../new-project-draft.js";
+import { type ProjectDraft, draftSlug, steps, templates } from "../new-project-draft.js";
 
 import "../new-project.css";
 
@@ -28,13 +28,24 @@ const work = [
 ] as const;
 const durations = ["1.2 s", "3.8 s", "0.6 s", "0.9 s", "1.4 s", "0.5 s", "12 s", "0.8 s"];
 
-export function ProvisioningPreview(): React.JSX.Element {
+export function ProvisioningPreview({
+  draft,
+  onBoard,
+}: Readonly<{ draft?: ProjectDraft; onBoard?: () => void }> = {}): React.JSX.Element {
   const { t } = useT();
   const [state, setState] = useState<State>("running");
   const [open, setOpen] = useState(true);
   const [renaming, setRenaming] = useState(false);
-  const [repo, setRepo] = useState("ajrly");
-  const [source, setSource] = useState<"new" | "import">("new");
+  const [repo, setRepo] = useState(
+    draft === undefined ? "ajrly" : draft.mode === "import" ? draft.remote : draftSlug(draft),
+  );
+  const [source, setSource] = useState<"new" | "import">(
+    draft?.mode === "import" ? "import" : "new",
+  );
+  const template =
+    draft?.starter === "template"
+      ? templates.find(([id]) => id === draft.template)?.[1]
+      : undefined;
 
   function show(next: State): void {
     setState(next);
@@ -102,7 +113,11 @@ export function ProvisioningPreview(): React.JSX.Element {
                     ? t(source === "new" ? "provisionPreview.repo" : "provisionPreview.import", {
                         repo,
                       })
-                    : t(`provisionPreview.step.${key}`);
+                    : key === "template" && template !== undefined
+                      ? t("wizard.review.templatePlan", { template })
+                      : key === "clone" && draft !== undefined
+                        ? t("projectFrames.clone", { path: `~/Projects/Home/${draftSlug(draft)}` })
+                        : t(`provisionPreview.step.${key}`);
                 return (
                   <div key={key} className="dw-review-list">
                     <ProvisioningStep
@@ -199,7 +214,8 @@ export function ProvisioningPreview(): React.JSX.Element {
                 <CapsuleButton
                   variant="Prominent"
                   onClick={() => {
-                    navigate({ page: "design", screen: "board" });
+                    if (onBoard) onBoard();
+                    else navigate({ page: "design", screen: "board" });
                   }}
                 >
                   {t("home.allClear.openBoard")}

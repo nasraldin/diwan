@@ -2209,11 +2209,145 @@
     }
   },
   "appPreview.pauseTitle": {
-    "where": [
-      "Desktop design preview"
-    ],
+    "where": ["Desktop design preview"],
     "args": {
       "workspace": "Experiments"
+    }
+  },
+  "desktopTheme.pickColour": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "colour": "Background"
+    }
+  },
+  "desktopPolicy.dryRun": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 3
+    }
+  },
+  "extraSettings.shortcutConflict": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "shortcut": "Command palette"
+    }
+  },
+  "extraSettings.eraseConfirm": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "word": "erase"
+    }
+  },
+  "assistantHandoff.blockedAnswer": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "run": "7f3c",
+      "provider": "Claude"
+    }
+  },
+  "assistantHandoff.assigned": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "run": "8a21",
+      "checkpoint": "a3f9c21",
+      "provider": "Codex"
+    }
+  },
+  "projectFrames.clone": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "path": "~/Projects/Home/ajrly"
+    }
+  },
+  "workspaceFrames.assistantPrompt": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "template": "Next.js"
+    }
+  },
+  "workspaceFrames.assistantDraft": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "template": "Next.js"
+    }
+  },
+  "taskFrames.thread.source": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "file": "cancel.ts"
+    }
+  },
+  "taskFrames.bannerBody.running": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "provider": "Claude"
+    }
+  },
+  "taskFrames.banner.done": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "branch": "main"
+    }
+  },
+  "taskFrames.met": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "done": 3
+    }
+  },
+  "runFrames.handoff": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "provider": "Codex"
+    }
+  },
+  "runFrames.handoffBody": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "provider": "Claude"
+    }
+  },
+  "runFrames.questionFrom": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "task": "AJR-147"
+    }
+  },
+  "usageFrames.runs": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 9
+    }
+  },
+  "usageFrames.dayLabel": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "date": "Oct 14, 2026",
+      "count": 9
+    }
+  },
+  "libraryFrames.required": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "task": "AJR-144"
+    }
+  },
+  "planFrames.runStarted": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 2
+    }
+  },
+  "approvalFrames.merged": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "branch": "main"
+    }
+  },
+  "runFrames.stepDuration": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "seconds": 75
     }
   }
 }

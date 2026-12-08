@@ -122,54 +122,82 @@ export function SystemStatusPreview(): React.JSX.Element {
         />
       )}
       {state === "background" && (
-        <div className="dw-review-card dw-review-section">
-          <h2>{t("systemPreview.backgroundTitle")}</h2>
-          <p>{t("systemPreview.backgroundBody")}</p>
-          <label>
-            <input type="checkbox" /> {t("systemPreview.hideNotice")}
-          </label>
-          <CapsuleButton
-            onClick={() => {
-              setState("running");
-            }}
+        <>
+          <PreviewRows
+            title={t("installation.processes")}
+            rows={[
+              {
+                title: t("controlPlane.component.postgres"),
+                description: t("installation.process.ready"),
+              },
+              {
+                title: t("controlPlane.component.temporal"),
+                description: t("installation.process.ready"),
+              },
+              {
+                title: t("controlPlane.component.server"),
+                description: t("installation.process.ready"),
+              },
+            ]}
+          />
+          <ModalShell
+            open
+            onOpenChange={() => { setState("running"); }}
+            title={t("systemPreview.backgroundTitle")}
+            subtitle={t("systemPreview.backgroundBody")}
+            size="568"
+            closeLabel={t("common.close")}
+            primaryAction={{ label: t("common.done"), onClick: () => { setState("running"); } }}
           >
-            {t("common.done")}
-          </CapsuleButton>
-        </div>
+            <label>
+              <input type="checkbox" /> {t("systemPreview.hideNotice")}
+            </label>
+          </ModalShell>
+        </>
       )}
       {state === "running" && <InlineAlert tone="Info" title={t("systemPreview.running")} />}
       {state === "tray" && (
-        <PreviewRows
-          title={t("systemPreview.running")}
-          rows={[
-            {
-              title: t("systemPreview.openApp"),
-              end: (
-                <CapsuleButton
-                  variant="Glass"
-                  onClick={() => {
-                    navigate({ page: "home" });
-                  }}
-                >
-                  {t("common.open")}
-                </CapsuleButton>
-              ),
-            },
-            {
-              title: t("installation.processes"),
-              end: (
-                <CapsuleButton
-                  variant="Glass"
-                  onClick={() => {
-                    navigate({ page: "system" });
-                  }}
-                >
-                  {t("common.open")}
-                </CapsuleButton>
-              ),
-            },
-          ]}
-        />
+        <div className="dw-review-two-columns">
+          {(["running", "stopped"] as const).map((status) => (
+            <div key={status} className="dw-review-card dw-review-section">
+              <Tag tone={status === "running" ? "success" : "neutral"}>
+                {t(`systemPreview.${status}`)}
+              </Tag>
+              {status === "running" && (
+                <p>
+                  {t("installation.running")} <bdi>3</bdi>
+                </p>
+              )}
+              <CapsuleButton
+                variant="Plain"
+                onClick={() => { navigate({ page: "design", screen: "home" }); }}
+              >
+                {t("systemPreview.openApp")}
+              </CapsuleButton>
+              <CapsuleButton
+                variant="Plain"
+                onClick={() => { navigate({ page: "design", screen: "assistant" }); }}
+              >
+                {t("assistant.ask")}
+              </CapsuleButton>
+              <CapsuleButton
+                variant="Plain"
+                onClick={() => { navigate({ page: "design", screen: "system-controls" }); }}
+              >
+                {t("installation.processes")}
+              </CapsuleButton>
+              <CapsuleButton variant="Plain" onClick={() => { setState("settings"); }}>
+                {t("nav.settings")}
+              </CapsuleButton>
+              <CapsuleButton
+                variant="Glass"
+                onClick={status === "stopped" ? start : () => { setAction("stop"); }}
+              >
+                {t(status === "stopped" ? "systemPreview.start" : "systemPreview.stop")}
+              </CapsuleButton>
+            </div>
+          ))}
+        </div>
       )}
       {state === "settings" && (
         <SettingsGroup>

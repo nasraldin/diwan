@@ -17,10 +17,12 @@ import { useId, useState } from "react";
 import { type Translator, useT } from "../../i18n.js";
 import { navigate } from "../../route.js";
 import { useShell } from "../../shell/shell-context.js";
+import { HomePreview } from "./dashboard.js";
+import { BoardPreview } from "./work.js";
 
 const taskKeys = ["P-1", "P-2", "P-3", "P-4", "P-5", "P-6"] as const;
 type TaskKey = (typeof taskKeys)[number];
-type PlanState = "review" | "drafting" | "accepted" | "discarded" | "board";
+type PlanState = "review" | "drafting" | "accepted" | "discarded" | "board" | "dispatched" | "home";
 
 interface ProposedTask {
   key: TaskKey;
@@ -370,20 +372,65 @@ export function PlanProposalPreview({
     );
   }
 
-  if (state === "board") {
+  const readyToDispatch = tasks
+    .filter((task) => task.after.length === 0 && task.criteria.trim() !== "")
+    .slice(0, 2);
+  if (state === "board" || state === "dispatched" || state === "home") {
+    const boardTasks = tasks.map((task, index) => {
+      const ready = task.criteria.trim() !== "" && task.after.length === 0;
+      const id = `AJR-${String(151 + index)}`;
+      const working = state !== "board" && readyToDispatch.includes(task);
+      return {
+        id,
+        titleKey: "",
+        title: task.title,
+        column: working ? ("working" as const) : ready ? ("ready" as const) : ("backlog" as const),
+        ready,
+      };
+    });
+
     return (
-      <div className="dw-review-two-columns">
-        {(["ready", "backlog"] as const).map((column) => (
-          <section className="dw-review-card dw-review-list" key={column}>
-            <SectionHeader label={t(`planPreview.${column}`)} />
-            {tasks
-              .filter((task) => (task.criteria.trim() === "") === (column === "backlog"))
-              .map((task) => (
-                <ProposedTaskRow key={task.key} taskKey={task.key} title={task.title} />
-              ))}
-          </section>
-        ))}
-        <CapsuleButton onClick={reviewAgain}>{t("designPreview.reset")}</CapsuleButton>
+      <div className="dw-review-section">
+        <div className="dw-review-actions">
+          {state === "board" && (
+            <CapsuleButton
+              variant="Prominent"
+              disabled={readyToDispatch.length === 0}
+              onClick={() => {
+                setState("dispatched");
+              }}
+            >
+              {t("planFrames.dispatch")}
+            </CapsuleButton>
+          )}
+          {state === "dispatched" && (
+            <CapsuleButton
+              variant="Prominent"
+              onClick={() => {
+                setState("home");
+              }}
+            >
+              {t("nav.home")}
+            </CapsuleButton>
+          )}
+          <CapsuleButton variant="Glass" onClick={reviewAgain}>
+            {t("designPreview.reset")}
+          </CapsuleButton>
+        </div>
+        {state === "dispatched" && (
+          <InlineAlert
+            tone="Info"
+            title={t("planFrames.runStarted", { count: readyToDispatch.length })}
+          />
+        )}
+        {state === "home" ? (
+          <HomePreview
+            initial="clear"
+            started={boardTasks.filter(({ column }) => column === "working")}
+          />
+        ) : (
+          <BoardPreview key={state} plannedTasks={boardTasks} />
+        )}
       </div>
     );
   }

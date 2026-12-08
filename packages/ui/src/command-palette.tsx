@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { cx } from "./cx.js";
@@ -35,6 +36,8 @@ export interface CommandPaletteProps {
   askLabel?: string;
   askGroup?: string;
   onAskAssistant?: (query: string) => void;
+  askFirst?: boolean;
+  actionPreview?: Readonly<{ content: ReactNode; confirm: () => void; cancel: () => void }>;
   hints: readonly KeyboardHintItem[];
   className?: string;
 }
@@ -73,20 +76,22 @@ export function CommandPalette({
   askLabel,
   askGroup,
   onAskAssistant,
+  askFirst = false,
+  actionPreview,
   hints,
   className,
 }: Readonly<CommandPaletteProps>): React.JSX.Element {
   const ref = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listboxId = useId();
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState<number>();
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     if (open && !el.open) {
       el.showModal();
-      setActiveIndex(0);
+      setActiveIndex(undefined);
       queueMicrotask(() => inputRef.current?.focus());
     } else if (!open && el.open) {
       el.close();
@@ -146,16 +151,18 @@ export function CommandPalette({
       : undefined;
 
   const grouped = new Map<string, CommandPaletteItem[]>();
-  for (const item of ask === undefined ? filtered : [...filtered, ask]) {
+  const ordered = ask === undefined ? filtered : askFirst ? [ask, ...filtered] : [...filtered, ask];
+  for (const item of ordered) {
     const list = grouped.get(item.group) ?? [];
     list.push(item);
     grouped.set(item.group, list);
   }
   const options = [...grouped.values()].flat();
-  const active = options.length === 0 ? 0 : Math.min(activeIndex, options.length - 1);
+  const first = matches.length === 0 && ask !== undefined ? options.indexOf(ask) : 0;
+  const active = options.length === 0 ? 0 : Math.min(activeIndex ?? first, options.length - 1);
 
   useEffect(() => {
-    setActiveIndex(0);
+    setActiveIndex(undefined);
   }, [query]);
 
   useEffect(() => {
@@ -179,7 +186,8 @@ export function CommandPalette({
       aria-label={placeholder}
       onCancel={(e) => {
         e.preventDefault();
-        onOpenChange(false);
+        if (actionPreview) actionPreview.cancel();
+        else onOpenChange(false);
       }}
       onClick={(e) => {
         if (e.target === ref.current) onOpenChange(false);
@@ -217,6 +225,13 @@ export function CommandPalette({
                   e.preventDefault();
                   onOpenChange(false);
                   onAskAssistant(trimmed);
+                } else if (
+                  e.key === "Enter" &&
+                  actionPreview !== undefined &&
+                  activeIndex === undefined
+                ) {
+                  e.preventDefault();
+                  actionPreview.confirm();
                 } else if (e.key === "Enter" && options.length > 0) {
                   e.preventDefault();
                   runItem(options[active]);
@@ -226,8 +241,9 @@ export function CommandPalette({
             <Kbd>Esc</Kbd>
           </div>
           <Divider />
+          {actionPreview?.content}
           <div id={listboxId} role="listbox" className="dw-cmd-palette__list">
-            {matches.length === 0 && (
+            {matches.length === 0 && actionPreview === undefined && (
               <div className="dw-cmd-palette__empty">
                 <p className="dw-cmd-palette__empty-title">
                   {trimmed === "" ? (emptyTitle ?? noResultsTitle) : noResultsTitle}

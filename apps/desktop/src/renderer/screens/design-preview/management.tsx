@@ -1,26 +1,25 @@
 import {
-  ActivityHeatmap,
   BarChart,
   BudgetMeter,
   CapsuleButton,
   DonutChart,
-  EmptyState,
   InlineAlert,
   KpiTile,
-  LibraryItem,
+  SectionHeader,
   SideSheetShell,
   Tabs,
+  Tag,
   TextArea,
   TextField,
   Toggle,
   type ChartState,
-  type IconName,
 } from "@diwan/ui";
 import { useState } from "react";
 
 import { useT } from "../../i18n.js";
 import { navigate } from "../../route.js";
 import { PreviewHeading, PreviewRows } from "./lifecycle.js";
+import { UsageActivity } from "./usage-activity.js";
 
 const profileRoles = ["planner", "builder", "reviewer", "qa", "releaser", "assistant"] as const;
 type ProfileRole = (typeof profileRoles)[number];
@@ -40,6 +39,7 @@ interface Profile {
   budget: string;
   skills: boolean;
   primary: string;
+  fallbacks: readonly string[];
   scope: "project" | "workspace";
 }
 
@@ -49,6 +49,7 @@ const defaultProfile: Profile = {
   budget: "20",
   skills: true,
   primary: "Codex",
+  fallbacks: ["Claude"],
   scope: "project",
 };
 
@@ -58,7 +59,13 @@ export function AgentsPreview(): React.JSX.Element {
   const [role, setRole] = useState<ProfileRole>();
   const [profiles, setProfiles] = useState<Partial<Record<ProfileRole, Profile>>>({});
   const [draft, setDraft] = useState(defaultProfile);
-  const [accounts, setAccounts] = useState(["Codex", "Claude"]);
+  const [accounts, setAccounts] = useState(["Codex", "Claude", "Gemini"]);
+  const [disabledAccounts, setDisabledAccounts] = useState<readonly string[]>([]);
+  const [limitedAccounts, setLimitedAccounts] = useState<readonly string[]>(["Claude"]);
+  const [auth, setAuth] = useState("subscription");
+  const [accountDetails, setAccountDetails] = useState<
+    Record<string, { provider: string; auth: string }>
+  >({});
   const [provider, setProvider] = useState("Codex");
   const [accountName, setAccountName] = useState("");
   const [add, setAdd] = useState(false);
@@ -140,7 +147,54 @@ export function AgentsPreview(): React.JSX.Element {
             rows={accounts.map((title) => ({
               id: title,
               title,
-              description: t("management.accountConnected"),
+              description: `${accountDetails[title]?.provider ?? title} · ${t(`agentFrames.auth.${accountDetails[title]?.auth ?? "subscription"}`)}`,
+              end: (
+                <div className="dw-review-actions">
+                  <Tag
+                    tone={
+                      disabledAccounts.includes(title)
+                        ? "neutral"
+                        : limitedAccounts.includes(title)
+                          ? "warning"
+                          : "success"
+                    }
+                  >
+                    {t(
+                      disabledAccounts.includes(title)
+                        ? "agentFrames.disabled"
+                        : limitedAccounts.includes(title)
+                          ? "agentFrames.limited"
+                          : "management.accountConnected",
+                    )}
+                  </Tag>
+                  {limitedAccounts.includes(title) && !disabledAccounts.includes(title) && (
+                    <CapsuleButton
+                      variant="Plain"
+                      onClick={() => {
+                        setLimitedAccounts(limitedAccounts.filter((name) => name !== title));
+                      }}
+                    >
+                      {t("management.retry")}
+                    </CapsuleButton>
+                  )}
+                  <CapsuleButton
+                    variant="Glass"
+                    onClick={() => {
+                      setDisabledAccounts(
+                        disabledAccounts.includes(title)
+                          ? disabledAccounts.filter((name) => name !== title)
+                          : [...disabledAccounts, title],
+                      );
+                    }}
+                  >
+                    {t(
+                      disabledAccounts.includes(title)
+                        ? "agentFrames.enable"
+                        : "agentFrames.disable",
+                    )}
+                  </CapsuleButton>
+                </div>
+              ),
             }))}
           />
         )}
@@ -166,13 +220,56 @@ export function AgentsPreview(): React.JSX.Element {
           />
         )}
         {tab === "runners" && (
-          <PreviewRows
-            title={t("management.agents.runners")}
-            rows={[
-              { title: "Studio Mac", description: t("runner.state.online") },
-              { title: "MacBook Pro", description: t("runner.state.offline") },
-            ]}
-          />
+          <div className="dw-review-card dw-preview-table">
+            <table>
+              <thead>
+                <tr>
+                  {["machine", "status", "capabilities", "currentRun", "slots"].map((id) => (
+                    <th scope="col" key={id}>
+                      {t(`agentFrames.runner.${id}`)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Studio Mac</th>
+                  <td>
+                    <Tag tone="success">{t("runner.state.online")}</Tag>
+                  </td>
+                  <td>
+                    <bdi>Codex · Claude · Git</bdi>
+                  </td>
+                  <td>
+                    <CapsuleButton
+                      variant="Plain"
+                      onClick={() => {
+                        navigate({ page: "design", screen: "run" });
+                      }}
+                    >
+                      <bdi>RUN-132</bdi>
+                    </CapsuleButton>
+                  </td>
+                  <td>
+                    <bdi>1 / 4</bdi>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">MacBook Pro</th>
+                  <td>
+                    <Tag tone="neutral">{t("runner.state.offline")}</Tag>
+                  </td>
+                  <td>
+                    <bdi>Codex · Git</bdi>
+                  </td>
+                  <td>—</td>
+                  <td>
+                    <bdi>0 / 2</bdi>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         )}
         {(tab === "automations" || tab === "performance") && (
           <CapsuleButton
@@ -245,12 +342,68 @@ export function AgentsPreview(): React.JSX.Element {
               <select
                 value={draft.primary}
                 onChange={(event) => {
-                  setDraft({ ...draft, primary: event.target.value });
+                  const primary = event.target.value;
+                  setDraft({
+                    ...draft,
+                    primary,
+                    fallbacks: draft.fallbacks.filter((name) => name !== primary),
+                  });
                 }}
               >
                 {accounts.map((name) => (
                   <option key={name}>{name}</option>
                 ))}
+              </select>
+            </label>
+            <SectionHeader label={t("agentFrames.fallbacks")} />
+            {draft.fallbacks.map((name, index) => (
+              <div className="dw-review-actions" key={name}>
+                <bdi>
+                  {String(index + 1)}. {name}
+                </bdi>
+                <CapsuleButton
+                  variant="Plain"
+                  disabled={index === 0}
+                  onClick={() => {
+                    const fallbacks = [...draft.fallbacks];
+                    fallbacks.splice(index, 1);
+                    fallbacks.splice(index - 1, 0, name);
+                    setDraft({ ...draft, fallbacks });
+                  }}
+                >
+                  {t("agentFrames.moveEarlier")}
+                </CapsuleButton>
+                <CapsuleButton
+                  variant="Plain"
+                  onClick={() => {
+                    setDraft({
+                      ...draft,
+                      fallbacks: draft.fallbacks.filter((item) => item !== name),
+                    });
+                  }}
+                >
+                  {t("agentFrames.remove")}
+                </CapsuleButton>
+              </div>
+            ))}
+            <label className="dw-select-field">
+              <span>{t("agentFrames.addFallback")}</span>
+              <select
+                value=""
+                onChange={(event) => {
+                  if (event.currentTarget.value !== "")
+                    setDraft({
+                      ...draft,
+                      fallbacks: [...draft.fallbacks, event.currentTarget.value],
+                    });
+                }}
+              >
+                <option value="">{t("agentFrames.selectAccount")}</option>
+                {accounts
+                  .filter((name) => name !== draft.primary && !draft.fallbacks.includes(name))
+                  .map((name) => (
+                    <option key={name}>{name}</option>
+                  ))}
               </select>
             </label>
             <label>
@@ -288,6 +441,7 @@ export function AgentsPreview(): React.JSX.Element {
               const name = accountName.trim();
               if (name && !accounts.includes(name)) {
                 setAccounts([...accounts, name]);
+                setAccountDetails({ ...accountDetails, [name]: { provider, auth } });
                 setAccountName("");
                 setAdd(false);
               }
@@ -306,6 +460,19 @@ export function AgentsPreview(): React.JSX.Element {
                 <option>Gemini</option>
               </select>
             </label>
+            <label className="dw-select-field">
+              <span>{t("agentFrames.authMethod")}</span>
+              <select
+                value={auth}
+                onChange={(event) => {
+                  setAuth(event.currentTarget.value);
+                }}
+              >
+                <option value="subscription">{t("agentFrames.auth.subscription")}</option>
+                <option value="key">{t("agentFrames.auth.key")}</option>
+              </select>
+            </label>
+            <InlineAlert tone="Info" title={t("designPreview.sample")} />
             <TextField
               required
               label={t("management.accountName")}
@@ -339,24 +506,20 @@ const periods = [1, 7, 30];
 const charges = [12.2, 7.9, 17.13, 10.4, 19.34, 16.8, 18.4] as const;
 const usageTabs = ["overview", "breakdown", "budget", "activity"] as const;
 type UsageTab = (typeof usageTabs)[number];
-const activity = Array.from({ length: 13 }, (_, week) =>
-  Array.from({ length: 7 }, (_, day) => ({
-    level: ([0, 1, 2, 3, 4] as const)[(week * 3 + day * 2) % 5] ?? 0,
-  })),
-);
-
 export function UsagePreview(): React.JSX.Element {
   const { t } = useT();
   const [tab, setTab] = useState<UsageTab>("overview");
   const [period, setPeriod] = useState(7);
+  const [projectOnly, setProjectOnly] = useState(false);
   const [state, setState] = useState<ChartState>("ready");
   const [display, setDisplay] = useState<"daily" | "cumulative" | "table">("daily");
   const [limit, setLimit] = useState(150);
   const [edit, setEdit] = useState(false);
-  const samples =
+  const source =
     period === 30
-      ? [...charges, ...charges, ...charges, ...charges.slice(0, 2)]
+      ? [...charges, ...charges, ...charges, ...charges, ...charges.slice(0, 2)]
       : charges.slice(-period);
+  const samples = projectOnly ? source.map((charge) => Math.round(charge * 60) / 100) : source;
   const data = samples.map((charge, index) => {
     const amount = state === "zero" ? 0 : charge;
     return {
@@ -381,6 +544,18 @@ export function UsagePreview(): React.JSX.Element {
   return (
     <div className="dw-review-section">
       <PreviewHeading title={t("nav.usage")}>
+        <label className="dw-select-field">
+          <span>{t("usageFrames.scope")}</span>
+          <select
+            value={projectOnly ? "project" : "workspace"}
+            onChange={(event) => {
+              setProjectOnly(event.target.value === "project");
+            }}
+          >
+            <option value="workspace">{t("usageFrames.workspace")}</option>
+            <option value="project">{t("projectFrames.workspaceName")}</option>
+          </select>
+        </label>
         <label>
           {t("usage.periodGroup")}{" "}
           <select
@@ -427,12 +602,14 @@ export function UsagePreview(): React.JSX.Element {
                 <KpiTile label={t("management.usage.cost")} value={`$${total.toFixed(2)}`} />
                 <KpiTile
                   label={t("management.usage.tokens")}
-                  value={state === "zero" ? "0" : "41.2M"}
+                  value={state === "zero" ? "0" : `${(total * 0.404).toFixed(1)}M`}
                 />
                 <KpiTile
                   label={t("usage.kpi.runs")}
-                  value={state === "zero" ? "0" : String(samples.length * 6)}
+                  value={state === "zero" ? "0" : String(samples.length * (projectOnly ? 4 : 6))}
                 />
+                <KpiTile label={t("usageFrames.cache")} value={state === "zero" ? "0%" : "64%"} />
+                <KpiTile label={t("usageFrames.accounts")} value={state === "zero" ? "0" : "2"} />
               </div>
             )}
             <div className="dw-review-actions">
@@ -485,19 +662,33 @@ export function UsagePreview(): React.JSX.Element {
           </>
         )}
         {tab === "breakdown" && (
-          <DonutChart
-            {...frame}
-            title={t("usage.chart.mix")}
-            centerValue={`$${total.toFixed(2)}`}
-            segments={[
-              { series: 1, value: total * 0.62, label: "Codex" },
-              { series: 2, value: total * 0.38, label: "Claude" },
-            ]}
-            series={[
-              { key: "codex", label: "Codex", colorToken: 1 },
-              { key: "claude", label: "Claude", colorToken: 2 },
-            ]}
-          />
+          <div className="dw-review-two-columns">
+            <DonutChart
+              {...frame}
+              title={t("usage.chart.mix")}
+              centerValue={`$${total.toFixed(2)}`}
+              segments={[
+                { series: 1, value: total * 0.62, label: "Codex" },
+                { series: 2, value: total * 0.38, label: "Claude" },
+              ]}
+              series={[
+                { key: "codex", label: "Codex", colorToken: 1 },
+                { key: "claude", label: "Claude", colorToken: 2 },
+              ]}
+            />
+            <BarChart
+              {...frame}
+              title={t("usageFrames.byRole")}
+              data={(["builder", "planner", "reviewer"] as const).map((role, index) => {
+                const value = total * ([0.6, 0.25, 0.15][index] ?? 0);
+                return {
+                  label: t(`taskFrames.role.${role}`),
+                  segments: [{ series: 1, value }],
+                  displayValue: `$${value.toFixed(2)}`,
+                };
+              })}
+            />
+          </div>
         )}
         {tab === "budget" && (
           <div className="dw-review-card dw-review-section">
@@ -519,17 +710,7 @@ export function UsagePreview(): React.JSX.Element {
             </CapsuleButton>
           </div>
         )}
-        {tab === "activity" && (
-          <ActivityHeatmap
-            {...frame}
-            title={t("management.usage.activity")}
-            weeks={
-              state === "zero" ? activity.map((week) => week.map(() => ({ level: 0 }))) : activity
-            }
-            lessLabel={t("management.usage.less")}
-            moreLabel={t("management.usage.more")}
-          />
-        )}
+        {tab === "activity" && <UsageActivity frame={frame} />}
       </div>
       {edit && (
         <SideSheetShell
@@ -559,271 +740,6 @@ export function UsagePreview(): React.JSX.Element {
             />
             <CapsuleButton type="submit">{t("common.save")}</CapsuleButton>
           </form>
-        </SideSheetShell>
-      )}
-    </div>
-  );
-}
-
-const libraryTabs = ["all", "docs", "images", "exports", "favourites", "skills"] as const;
-type LibraryTab = (typeof libraryTabs)[number];
-const libraryItems = [
-  { name: "refund-rules.md", kind: "docs", icon: "File Code", origin: "AJR-147", size: "4.2 KB" },
-  {
-    name: "checkout-flow.png",
-    kind: "images",
-    icon: "File Code",
-    origin: "AJR-120",
-    size: "128 KB",
-  },
-  {
-    name: "AJR-147 run.html",
-    kind: "exports",
-    icon: "File Code",
-    origin: "RUN-132",
-    size: "38 KB",
-  },
-  {
-    name: "release-checklist.md",
-    kind: "docs",
-    icon: "File Code",
-    origin: "AJR-191",
-    size: "6.1 KB",
-  },
-] as const satisfies readonly {
-  name: string;
-  kind: LibraryTab;
-  icon: IconName;
-  origin: string;
-  size: string;
-}[];
-type LibrarySample = (typeof libraryItems)[number];
-
-export function LibraryPreview(): React.JSX.Element {
-  const { t } = useT();
-  const [tab, setTab] = useState<LibraryTab>("all");
-  const [query, setQuery] = useState("");
-  const [grid, setGrid] = useState(true);
-  const [favourites, setFavourites] = useState<ReadonlySet<string>>(new Set(["refund-rules.md"]));
-  const [active, setActive] = useState<LibrarySample>();
-  const [menu, setMenu] = useState<LibrarySample>();
-  const visible = libraryItems.filter(
-    ({ name, kind }) =>
-      (tab === "all" || tab === kind || (tab === "favourites" && favourites.has(name))) &&
-      name.toLowerCase().includes(query.trim().toLowerCase()),
-  );
-
-  function toggleFavourite(name: string): void {
-    const next = new Set(favourites);
-    if (next.has(name)) next.delete(name);
-    else next.add(name);
-    setFavourites(next);
-  }
-
-  return (
-    <div className="dw-review-section">
-      <PreviewHeading title={t("nav.library")}>
-        <TextField
-          type="search"
-          label={t("management.library.search")}
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-          }}
-        />
-        <CapsuleButton
-          variant="Glass"
-          onClick={() => {
-            setGrid(!grid);
-          }}
-        >
-          {t(grid ? "management.library.list" : "management.library.grid")}
-        </CapsuleButton>
-      </PreviewHeading>
-      <Tabs
-        items={libraryTabs.map((id) => ({ id, label: t(`management.library.${id}`) }))}
-        selected={tab}
-        onSelect={setTab}
-        idPrefix="library-preview"
-        label={t("nav.library")}
-      />
-      <div role="tabpanel" id={`library-preview-panel-${tab}`} className="dw-review-section">
-        {tab === "skills" ? (
-          <PreviewRows
-            title={t("library.tab.skills")}
-            rows={[
-              {
-                title: t("library.builtInEnAr"),
-                description: t("library.builtInEnArDesc"),
-                end: (
-                  <CapsuleButton
-                    variant="Glass"
-                    onClick={() => {
-                      navigate({ page: "design", screen: "languages" });
-                    }}
-                  >
-                    {t("common.open")}
-                  </CapsuleButton>
-                ),
-              },
-            ]}
-          />
-        ) : visible.length === 0 ? (
-          <EmptyState
-            icon="File Code"
-            title={t("management.library.noMatch")}
-            body={t("management.library.noMatchBody")}
-          />
-        ) : grid ? (
-          <div className="dw-preview-library-grid">
-            {visible.map((sample) => (
-              <LibraryItem
-                key={sample.name}
-                name={sample.name}
-                details={`${sample.origin} · ${sample.size}`}
-                icon={sample.icon}
-                favourite={favourites.has(sample.name)}
-                onOpen={() => {
-                  setActive(sample);
-                }}
-                onMore={() => {
-                  setMenu(sample);
-                }}
-                moreLabel={t("management.library.itemMenu")}
-              />
-            ))}
-          </div>
-        ) : (
-          <PreviewRows
-            title={t("library.artifactsSection")}
-            rows={visible.map((sample) => ({
-              id: sample.name,
-              title: <bdi>{sample.name}</bdi>,
-              description: <bdi>{sample.size}</bdi>,
-              end: (
-                <div className="dw-review-actions">
-                  <CapsuleButton
-                    variant="Plain"
-                    onClick={() => {
-                      setActive(sample);
-                    }}
-                  >
-                    {t("common.open")}
-                  </CapsuleButton>
-                  <CapsuleButton
-                    variant="Glass"
-                    onClick={() => {
-                      setMenu(sample);
-                    }}
-                  >
-                    {t("management.library.itemMenu")}
-                  </CapsuleButton>
-                </div>
-              ),
-            }))}
-          />
-        )}
-      </div>
-      {menu !== undefined && (
-        <SideSheetShell
-          open
-          title={menu.name}
-          closeLabel={t("common.close")}
-          onClose={() => {
-            setMenu(undefined);
-          }}
-        >
-          <div className="dw-review-actions">
-            <CapsuleButton
-              onClick={() => {
-                setActive(menu);
-                setMenu(undefined);
-              }}
-            >
-              {t("common.open")}
-            </CapsuleButton>
-            <CapsuleButton
-              variant="Glass"
-              onClick={() => {
-                toggleFavourite(menu.name);
-                setMenu(undefined);
-              }}
-            >
-              {t(
-                favourites.has(menu.name)
-                  ? "management.library.unfavourite"
-                  : "management.library.favourite",
-              )}
-            </CapsuleButton>
-          </div>
-        </SideSheetShell>
-      )}
-      {active !== undefined && (
-        <SideSheetShell
-          open
-          title={active.name}
-          closeLabel={t("common.close")}
-          onClose={() => {
-            setActive(undefined);
-          }}
-        >
-          <div className="dw-review-section">
-            <div className="dw-review-actions">
-              <bdi className="dw-mono">{active.origin}</bdi>
-              <bdi className="dw-mono">{active.size}</bdi>
-              <CapsuleButton
-                variant="Glass"
-                onClick={() => {
-                  toggleFavourite(active.name);
-                }}
-              >
-                {t(
-                  favourites.has(active.name)
-                    ? "management.library.unfavourite"
-                    : "management.library.favourite",
-                )}
-              </CapsuleButton>
-            </div>
-            {active.kind === "docs" ? (
-              <article className="dw-review-card dw-review-section">
-                <h2>
-                  {t(
-                    active.name === "refund-rules.md"
-                      ? "management.library.refunds"
-                      : "management.library.release",
-                  )}
-                </h2>
-                <p>
-                  {t(
-                    active.name === "refund-rules.md"
-                      ? "management.library.refundBody"
-                      : "management.library.releaseBody",
-                  )}
-                </p>
-              </article>
-            ) : active.kind === "images" ? (
-              <div className="dw-review-card dw-review-section">
-                <h2>{t("management.library.checkout")}</h2>
-                <ol className="dw-checkout-flow">
-                  {(["order", "payment", "receipt"] as const).map((id) => (
-                    <li key={id}>{t(`management.library.checkout.${id}`)}</li>
-                  ))}
-                </ol>
-              </div>
-            ) : (
-              <div className="dw-review-card dw-review-section">
-                <h2>{t("workPreview.exportTitle")}</h2>
-                <p>{t("management.library.exportBody")}</p>
-                <CapsuleButton
-                  onClick={() => {
-                    navigate({ page: "design", screen: "run" });
-                  }}
-                >
-                  {t("workPreview.runTitle")}
-                </CapsuleButton>
-              </div>
-            )}
-          </div>
         </SideSheetShell>
       )}
     </div>

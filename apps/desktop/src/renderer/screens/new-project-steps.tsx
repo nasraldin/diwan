@@ -11,6 +11,9 @@ import {
   TemplateTile,
   TextArea,
   TextField,
+  Tag,
+  SettingsGroup,
+  SettingsRow,
 } from "@diwan/ui";
 import { type ReactNode, useState } from "react";
 
@@ -131,9 +134,16 @@ export function CodeStep({
   draft,
   update,
   workspaceName,
-}: Readonly<StepProps & { workspaceName: string }>): React.JSX.Element {
+  example = false,
+}: Readonly<StepProps & { workspaceName: string; example?: boolean }>): React.JSX.Element {
   const { t } = useT();
   const [pickerError, setPickerError] = useState(false);
+  const [repositoryQuery, setRepositoryQuery] = useState("");
+  const repositorySamples = [
+    ["ajrly", "TypeScript"],
+    ["ajrly-mobile", "Swift"],
+    ["ajrly-infra", "HCL"],
+  ] as const;
   const hosted = hasHostedRepository(draft);
   const showHost = draft.mode !== "local" || draft.publish;
   const choices =
@@ -144,6 +154,10 @@ export function CodeStep({
 
   async function chooseFolder(): Promise<void> {
     setPickerError(false);
+    if (example) {
+      update("folder", "~/Code/ajrly");
+      return;
+    }
     try {
       const path = await desktop.dialog.chooseFolder();
       if (path !== null) update("folder", path);
@@ -171,6 +185,13 @@ export function CodeStep({
             </CapsuleButton>
           </div>
           {pickerError && <InlineAlert tone="Error" title={t("wizard.code.pickerError")} />}
+          {example && draft.folder.trim() !== "" && (
+            <InlineAlert
+              tone="Info"
+              title={t("projectFrames.linked")}
+              body={<bdi dir="ltr">github.com/example/ajrly</bdi>}
+            />
+          )}
           <Checkbox
             label={t("wizard.code.publish")}
             checked={draft.publish}
@@ -209,7 +230,64 @@ export function CodeStep({
         />
       )}
 
-      {draft.mode === "import" && (
+      {draft.mode === "import" && example && (
+        <>
+          <TextField
+            type="search"
+            label={t("projectFrames.searchRepo")}
+            value={repositoryQuery}
+            onChange={(event) => {
+              setRepositoryQuery(event.target.value);
+            }}
+          />
+          <SettingsGroup>
+            {repositorySamples
+              .filter(([name]) => name.includes(repositoryQuery.trim().toLowerCase()))
+              .map(([name, language]) => {
+                const url = `https://${host === "gitlab" ? "gitlab" : "github"}.com/example/${name}`;
+                return (
+                  <SettingsRow
+                    key={name}
+                    icon="Folder"
+                    label={`example/${name}`}
+                    description={language}
+                    control={
+                      <div className="dw-review-actions">
+                        <Tag tone="neutral">{t("wizard.visibility.private")}</Tag>
+                        <input
+                          type="radio"
+                          aria-label={name}
+                          name="sample-repository"
+                          checked={draft.remote === url}
+                          onChange={() => {
+                            update("remote", url);
+                            update("owner", "example");
+                            update("slug", name);
+                            update("branch", "main");
+                          }}
+                        />
+                      </div>
+                    }
+                  />
+                );
+              })}
+          </SettingsGroup>
+          <label>
+            {t("wizard.code.branch")}{" "}
+            <select
+              value={draft.branch}
+              onChange={(event) => {
+                update("branch", event.target.value);
+              }}
+              dir="ltr"
+            >
+              <option>main</option>
+              <option>develop</option>
+            </select>
+          </label>
+        </>
+      )}
+      {draft.mode === "import" && !example && (
         <>
           <InlineAlert tone="Info" title={t("wizard.code.searchUnavailable")} />
           <TextField
@@ -265,7 +343,7 @@ export function CodeStep({
         </>
       )}
 
-      {(draft.mode === "new" || draft.mode === "import" || hosted) && (
+      {(draft.mode === "new" || (draft.mode === "import" && !example) || hosted) && (
         <TextField
           dir="ltr"
           label={t("wizard.code.branch")}
@@ -277,6 +355,9 @@ export function CodeStep({
         />
       )}
 
+      {draft.mode === "new" && example && draft.owner.trim() !== "" && (
+        <InlineAlert tone="Info" title={t("projectFrames.repoAvailable")} />
+      )}
       {draft.mode === "new" && (
         <p className="dw-type-caption dw-text-secondary">
           {t("wizard.code.inWorkspace", { workspace: workspaceName })}
@@ -362,7 +443,11 @@ export function StarterStep({ draft, update }: Readonly<StepProps>): React.JSX.E
   );
 }
 
-export function ContextStep({ draft, update }: Readonly<StepProps>): React.JSX.Element {
+export function ContextStep({
+  draft,
+  update,
+  example = false,
+}: Readonly<StepProps & { example?: boolean }>): React.JSX.Element {
   const { t } = useT();
   return (
     <>
@@ -375,12 +460,32 @@ export function ContextStep({ draft, update }: Readonly<StepProps>): React.JSX.E
       />
       <TextField
         label={t("wizard.context.stack")}
+        helper={example && draft.mode === "import" ? t("projectFrames.detectedStack") : undefined}
         value={draft.stack}
         onChange={(event) => {
           update("stack", event.currentTarget.value);
         }}
       />
       <Group label={t("wizard.context.commands")}>
+        {example && draft.mode === "import" && (
+          <InlineAlert
+            tone="Info"
+            title={t("projectFrames.detectedCommands")}
+            body={t("projectFrames.detectedCommandsBody")}
+            primary={{
+              label: t("projectFrames.useCommands"),
+              onClick: () => {
+                update("commands", {
+                  ...draft.commands,
+                  install: "pnpm install",
+                  build: "pnpm build",
+                  test: "pnpm test",
+                  lint: "pnpm lint",
+                });
+              },
+            }}
+          />
+        )}
         <div className="dw-project-wizard__pair">
           {commands.map((command) => (
             <TextField
@@ -527,7 +632,12 @@ function codeSummary(t: Translator["t"], draft: ProjectDraft): ReactNode {
 export function ReviewStep({
   draft,
   onEdit,
-}: Readonly<{ draft: ProjectDraft; onEdit: (step: ProjectStep) => void }>): React.JSX.Element {
+  example = false,
+}: Readonly<{
+  draft: ProjectDraft;
+  onEdit: (step: ProjectStep) => void;
+  example?: boolean;
+}>): React.JSX.Element {
   const { t } = useT();
   const template = templates.find(([id]) => id === draft.template)?.[1];
   const summaries: { step: ProjectStep; text: ReactNode }[] = [
@@ -559,7 +669,10 @@ export function ReviewStep({
   return (
     <>
       <div id="project-provisioning-unavailable">
-        <InlineAlert tone="Info" title={t("wizard.review.unavailable")} />
+        <InlineAlert
+          tone="Info"
+          title={t(example ? "settingsPreview.sample" : "wizard.review.unavailable")}
+        />
       </div>
       <div className="dw-project-wizard__summary">
         {summaries.map(({ step, text }) => (

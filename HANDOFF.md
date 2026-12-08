@@ -1,5 +1,12 @@
 # Handoff — Design System & Desktop UI (`feat/design-system-and-desktop-ui`)
 
+## Desktop frame follow-up (8 December 2026)
+
+- Reviewed the Figma page inventory and added a [frame audit](docs/design/desktop-frame-audit.md) with 24 pages, 1,801 frame entries and the corresponding preview entry points. The audit identifies verified interactions and open fidelity gaps by source node.
+- Expanded S03 Task Detail and S04 Run Detail, S06 Inbox, S07 Agents, S08 Usage activity, S09 Settings, S10 Command Palette, S14/S15 workspace and project setup, S16 Assistant, S18 Library, S25 Side Workspace, and S27 service setup. The F0, F1 and F7 preview paths show their sample UI transitions. The existing backend responsibilities and contracts are unchanged.
+- Browser review rendered all 34 preview routes in EN light/dark and AR light/dark at 1440 × 900. Selected interactions in Task, Run, Inbox, Usage, Library, Assistant, Terminal, Agents, Settings, the palette, project setup and service setup were exercised with sample preload data in EN light and AR dark. No new tests or desktop e2e. Existing catalog fixtures were regenerated for the added messages.
+- Preview examples use session-local state. Usage has a shared data source for its visualization and table. Library's checkout uses a reconstructed example and the run export viewer presents plain text. The tray uses an in-app representation. The remaining visual comparisons, including individual first-run variants, remain open in the frame audit.
+
 ## Desktop Figma implementation pass (8 December 2026)
 
 Scope from the owner: implement the Desktop App designs as UI on this branch, with backend work and new tests or VM e2e deferred. The Figma MCP inventory found 24 pages, including 19 product pages and 1,781 frames at the two desktop widths. The count includes language, theme, navigation and prototype variants. [Figma file](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU)

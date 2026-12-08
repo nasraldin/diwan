@@ -59,17 +59,24 @@ function isComplete(step: ProjectStep, draft: ProjectDraft): boolean {
 interface NewProjectWizardProps {
   open: boolean;
   onClose: () => void;
+  preview?: Readonly<{
+    initialDraft: ProjectDraft;
+    initialStep: ProjectStep;
+    workspace: string;
+    onCreate: (draft: ProjectDraft) => void;
+  }>;
 }
 
 /** S15 · Review a project draft inside its workspace. */
 export function NewProjectWizardScreen({
   open,
   onClose,
+  preview,
 }: Readonly<NewProjectWizardProps>): React.JSX.Element {
   const { t } = useT();
   const { activeWorkspace, runners, accounts } = useShell();
-  const [draft, setDraft] = useState<ProjectDraft>(emptyDraft);
-  const [step, setStep] = useState<ProjectStep>("mode");
+  const [draft, setDraft] = useState<ProjectDraft>(preview?.initialDraft ?? emptyDraft);
+  const [step, setStep] = useState<ProjectStep>(preview?.initialStep ?? "mode");
   const [confirm, setConfirm] = useState(false);
   const [dirty, setDirty] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
@@ -78,7 +85,7 @@ export function NewProjectWizardScreen({
   const next = ordered[index + 1];
   const previous = ordered[index - 1];
   const canContinue = isComplete(step, draft);
-  const workspaceName = activeWorkspace?.name ?? t("workspace.defaultName");
+  const workspaceName = preview?.workspace ?? activeWorkspace?.name ?? t("workspace.defaultName");
 
   useEffect(() => {
     if (open) stage.current?.focus();
@@ -136,19 +143,26 @@ export function NewProjectWizardScreen({
       fields = <BasicsStep draft={draft} update={update} />;
       break;
     case "code":
-      fields = <CodeStep draft={draft} update={update} workspaceName={workspaceName} />;
+      fields = (
+        <CodeStep
+          draft={draft}
+          update={update}
+          workspaceName={workspaceName}
+          example={preview !== undefined}
+        />
+      );
       break;
     case "starter":
       fields = <StarterStep draft={draft} update={update} />;
       break;
     case "context":
-      fields = <ContextStep draft={draft} update={update} />;
+      fields = <ContextStep draft={draft} update={update} example={preview !== undefined} />;
       break;
     case "agents":
       fields = <AgentsStep draft={draft} update={update} machines={runners} accounts={accounts} />;
       break;
     case "review":
-      fields = <ReviewStep draft={draft} onEdit={setStep} />;
+      fields = <ReviewStep draft={draft} onEdit={setStep} example={preview !== undefined} />;
       break;
   }
 
@@ -264,7 +278,7 @@ export function NewProjectWizardScreen({
                 {t("common.continue")}
               </CapsuleButton>
             )}
-            {!next && (
+            {!next && preview === undefined && (
               <CapsuleButton
                 variant="Glass"
                 onClick={() => {
@@ -278,8 +292,9 @@ export function NewProjectWizardScreen({
             {!next && (
               <CapsuleButton
                 variant="Prominent"
-                disabled
+                disabled={preview === undefined}
                 aria-describedby="project-provisioning-unavailable"
+                onClick={() => preview?.onCreate(draft)}
               >
                 {t("wizard.createAction")}
               </CapsuleButton>

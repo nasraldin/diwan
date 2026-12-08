@@ -50,4 +50,4 @@ Decisions:
 
 ## Desktop UI on this branch
 
-The approval design preview shows evidence and changed files, requests a note on denial, and supports a rule draft and decided and expired examples.
+The approval design preview opens over Home. Review shows evidence and changed files. Denial requests a note, and Always allow shows the rule draft and dry run. Approval removes the item from Needs you and shows a merge confirmation. Decided and expired examples disable the decision actions. [Desktop frame audit](../design/desktop-frame-audit.md)

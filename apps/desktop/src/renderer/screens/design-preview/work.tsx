@@ -3,13 +3,14 @@ import {
   CapsuleButton,
   ColumnHeader,
   ColumnRail,
-  Composer,
-  DiffFileRow,
-  DiffLine,
+  ComposerWithControls,
+  ControlPill,
+  ContextBar,
   EmptyState,
   InlineAlert,
   KeyValueRow,
   ModalShell,
+  QuestionCard,
   SectionHeader,
   SettingsGroup,
   SideSheetShell,
@@ -21,12 +22,15 @@ import {
   Terminal,
   TextField,
   TimelineEvent,
+  Toggle,
 } from "@diwan/ui";
 import { useState } from "react";
 
+import { desktop } from "../../bridge.js";
 import { useT } from "../../i18n.js";
 import { navigate } from "../../route.js";
 import { PreviewHeading, PreviewRows } from "./lifecycle.js";
+import { RefundDiff, TaskDetailSheet } from "./task-detail.js";
 
 const columns = ["backlog", "ready", "working", "review", "qa", "waiting", "done"] as const;
 type Column = (typeof columns)[number];
@@ -46,6 +50,7 @@ interface PreviewTask {
   titleKey: string;
   column: Column;
   ready: boolean;
+  title?: string;
 }
 
 const sampleTasks: PreviewTask[] = [
@@ -59,20 +64,30 @@ const sampleTasks: PreviewTask[] = [
   { id: "AJR-133", titleKey: "workPreview.rateLimiter", column: "done", ready: true },
 ];
 
-export function BoardPreview(): React.JSX.Element {
+export function BoardPreview({
+  empty = false,
+  showTask = false,
+  plannedTasks,
+}: Readonly<{
+  empty?: boolean;
+  showTask?: boolean;
+  plannedTasks?: PreviewTask[];
+}> = {}): React.JSX.Element {
   const { t } = useT();
-  const [tasks, setTasks] = useState(sampleTasks);
+  const [tasks, setTasks] = useState(plannedTasks ?? (empty ? [] : sampleTasks));
   const [collapsed, setCollapsed] = useState<Column[]>(["backlog", "done"]);
   const [view, setView] = useState<"board" | "list">("board");
-  const [scenario, setScenario] = useState("normal");
+  const [scenario, setScenario] = useState(empty ? "empty" : "normal");
   const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState<PreviewTask | null>(null);
+  const [selected, setSelected] = useState<PreviewTask | null>(
+    showTask ? (sampleTasks.find((task) => task.id === "AJR-142") ?? null) : null,
+  );
   const [newTask, setNewTask] = useState(false);
   const [title, setTitle] = useState("");
   const [added, setAdded] = useState<Record<string, string>>({});
   const [dragging, setDragging] = useState<string | null>(null);
   const [restriction, setRestriction] = useState<string | null>(null);
-  const getTitle = (task: PreviewTask) => added[task.id] ?? t(task.titleKey);
+  const getTitle = (task: PreviewTask) => added[task.id] ?? task.title ?? t(task.titleKey);
   const visible =
     scenario === "empty"
       ? []
@@ -190,7 +205,7 @@ export function BoardPreview(): React.JSX.Element {
       {restriction !== null && <InlineAlert tone="Warning" title={t(restriction)} />}
       {scenario === "loading" ? (
         <div className="dw-skeleton" role="status" aria-label={t("common.loading")} />
-      ) : visible.length === 0 ? (
+      ) : visible.length === 0 && scenario !== "empty" ? (
         <EmptyState
           icon="Board"
           title={t(search ? "workPreview.noMatches" : "workPreview.empty")}
@@ -266,6 +281,22 @@ export function BoardPreview(): React.JSX.Element {
           })}
         </div>
       )}
+      {scenario === "empty" && (
+        <EmptyState
+          icon="Board"
+          title={t("projectFrames.firstFeature")}
+          body={t("projectFrames.firstFeatureBody")}
+          action={
+            <CapsuleButton
+              onClick={() => {
+                navigate({ page: "design", screen: "plan-feature" });
+              }}
+            >
+              {t("dashboardPreview.planAction")}
+            </CapsuleButton>
+          }
+        />
+      )}
       <ModalShell
         open={newTask}
         onOpenChange={setNewTask}
@@ -301,7 +332,15 @@ export function BoardPreview(): React.JSX.Element {
           }}
         />
       </ModalShell>
-      {selected !== null && (
+      {selected?.id === "AJR-142" && (
+        <TaskDetailSheet
+          standalone={showTask}
+          onClose={() => {
+            setSelected(null);
+          }}
+        />
+      )}
+      {selected !== null && selected.id !== "AJR-142" && (
         <SideSheetShell
           open
           itemKey={selected.id}
@@ -368,24 +407,27 @@ const logs = [
   "$ pnpm test",
   "Tests 42 passed, 1 failed",
 ].join("\n");
-const files = [
-  "src/booking/refund.ts",
-  "src/booking/cancel.ts",
-  "test/refund_partial_spec.ts",
-  "docs/refunds.md",
-];
-
 export function RunPreview(): React.JSX.Element {
-  const { t } = useT();
+  const { t, locale } = useT();
   const [state, setState] = useState<RunScenario>("running");
   const [tab, setTab] = useState<RunTab>("timeline");
   const [message, setMessage] = useState("");
+  const [messageReceipt, setMessageReceipt] = useState("");
   const [answer, setAnswer] = useState("");
-  const [filename, setFilename] = useState(files[0]);
+  const [questionDraft, setQuestionDraft] = useState("");
+  const [filter, setFilter] = useState<"all" | "tool" | "test">("all");
+  const [compacted, setCompacted] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [redaction, setRedaction] = useState(true);
+  const [transcript, setTranscript] = useState(false);
   const [dialog, setDialog] = useState<"stop" | "export" | "takeover" | null>(null);
   const [takeover, setTakeover] = useState(false);
   const [privacy, setPrivacy] = useState(false);
-  const [exported, setExported] = useState(false);
+  const [includeTimeline, setIncludeTimeline] = useState(true);
+  const [includeFiles, setIncludeFiles] = useState(true);
+  const [includeCost, setIncludeCost] = useState(true);
+  const [noteAttached, setNoteAttached] = useState(false);
+  const [exported, setExported] = useState<"done" | "error">();
   const status =
     state === "paused"
       ? "Paused"
@@ -397,6 +439,34 @@ export function RunPreview(): React.JSX.Element {
             ? "Done"
             : "Running";
   const locked = state === "done" || state === "failed";
+  const events = [
+    { kind: "Step", title: "workPreview.start", time: "14:02", seconds: 18 },
+    { kind: "Tool", title: "workPreview.readFiles", time: "14:03", seconds: 52 },
+    { kind: "Test", title: "workPreview.checks", time: "14:09", seconds: 146 },
+    { kind: "Step", title: "workPreview.writingTests", time: "14:13", seconds: 75 },
+  ] as const;
+  const shownEvents = events.filter(
+    (event) => filter === "all" || event.kind.toLowerCase() === filter,
+  );
+
+  function saveSummary(): void {
+    const summary = [
+      "AJR-147",
+      t("lifecycle.discussion.subject"),
+      ...(includeTimeline ? events.map(({ time, title }) => `${time} ${t(title)}`) : []),
+      ...(includeFiles ? ["src/booking/refund.ts", "src/booking/cancel.ts"] : []),
+      ...(includeCost ? ["USD 0.42"] : []),
+      ...(!privacy && transcript ? [logs] : []),
+    ].join("\n");
+    void desktop.dialog.saveText("AJR-147-summary.txt", summary).then(
+      (saved) => {
+        if (saved) setExported("done");
+      },
+      () => {
+        setExported("error");
+      },
+    );
+  }
 
   return (
     <div className="dw-review-section">
@@ -450,6 +520,7 @@ export function RunPreview(): React.JSX.Element {
               if (next !== undefined) {
                 setState(next);
                 setAnswer("");
+                setQuestionDraft("");
               }
             }}
           >
@@ -473,10 +544,57 @@ export function RunPreview(): React.JSX.Element {
           }}
         />
       )}
-      {state === "handoff" && <InlineAlert tone="Handoff" title={t("workPreview.handoff")} />}
-      {state === "question" && <InlineAlert tone="Warning" title={t("workPreview.question")} />}
-      {answer !== "" && <InlineAlert tone="Info" title={answer} />}
-      {exported && <InlineAlert tone="Info" title={t("workPreview.exportReady")} />}
+      {state === "handoff" && (
+        <InlineAlert
+          tone="Handoff"
+          title={t("runFrames.handoff", { provider: "Codex" })}
+          body={t("runFrames.handoffBody", { provider: "Claude" })}
+          primary={{
+            label: t("runFrames.openCheckpoint"),
+            onClick: () => {
+              setTab("details");
+            },
+          }}
+        />
+      )}
+      {compacted && (
+        <InlineAlert
+          tone="Info"
+          title={t("runFrames.compacted")}
+          body={t("runFrames.compactedBody")}
+        />
+      )}
+      {(state === "question" || answer !== "") && (
+        <QuestionCard
+          state={answer === "" ? "waiting" : "answered"}
+          question={t("taskFrames.question")}
+          context={t("runFrames.questionFrom", { task: "AJR-147" })}
+          answer={answer}
+          draftAnswer={questionDraft}
+          onDraftChange={setQuestionDraft}
+          placeholder={t("taskFrames.answerPlaceholder")}
+          submitLabel={t("taskFrames.sendAnswer")}
+          answeredLabel={t("runFrames.answered")}
+          onSubmitAnswer={(value) => {
+            setAnswer(value);
+            setQuestionDraft("");
+            setState("running");
+          }}
+        />
+      )}
+      {messageReceipt !== "" && (
+        <InlineAlert
+          tone="Info"
+          title={t("runFrames.messageSent")}
+          body={<bdi>{messageReceipt}</bdi>}
+        />
+      )}
+      {exported !== undefined && (
+        <InlineAlert
+          tone={exported === "done" ? "Info" : "Error"}
+          title={t(exported === "done" ? "runFrames.saved" : "libraryFrames.saveError")}
+        />
+      )}
       <div
         className="dw-run-preview-grid"
         role="tabpanel"
@@ -485,17 +603,38 @@ export function RunPreview(): React.JSX.Element {
       >
         <div className="dw-review-section">
           {tab === "timeline" && (
-            <ul className="dw-preview-rows dw-review-card">
-              <TimelineEvent kind="Step" title={t("workPreview.start")} time="14:02" />
-              <TimelineEvent kind="Tool" title={t("workPreview.readFiles")} time="14:03" />
-              <TimelineEvent kind="Test" title={t("workPreview.checks")} time="14:09" />
-              <TimelineEvent
-                kind="Step"
-                title={t("workPreview.writingTests")}
-                time="14:13"
-                showLine={false}
-              />
-            </ul>
+            <div className="dw-review-fields">
+              <div
+                className="dw-review-actions"
+                role="group"
+                aria-label={t("runFrames.timelineFilter")}
+              >
+                {(["all", "tool", "test"] as const).map((id) => (
+                  <CapsuleButton
+                    key={id}
+                    aria-pressed={filter === id}
+                    variant={filter === id ? "Prominent" : "Glass"}
+                    onClick={() => {
+                      setFilter(id);
+                    }}
+                  >
+                    {t(`runFrames.event.${id}`)}
+                  </CapsuleButton>
+                ))}
+              </div>
+              <ul className="dw-preview-rows dw-review-card">
+                {shownEvents.map((event, index) => (
+                  <TimelineEvent
+                    key={event.time}
+                    kind={event.kind}
+                    title={t(event.title)}
+                    time={event.time}
+                    detail={t("runFrames.stepDuration", { seconds: event.seconds })}
+                    showLine={index < shownEvents.length - 1}
+                  />
+                ))}
+              </ul>
+            </div>
           )}
           {tab === "terminal" && (
             <>
@@ -505,7 +644,15 @@ export function RunPreview(): React.JSX.Element {
                   takeover ? "workPreview.takeoverPreview" : "workPreview.terminalReadOnly",
                 )}
               >
-                <pre>{logs}</pre>
+                <pre>
+                  {logs}
+                  {locale === "ar" && (
+                    <>
+                      {String.fromCharCode(10)}
+                      <bdi dir="rtl">{t("runFrames.arabicTranscript")}</bdi>
+                    </>
+                  )}
+                </pre>
               </Terminal>
               <CapsuleButton
                 onClick={() => {
@@ -516,57 +663,90 @@ export function RunPreview(): React.JSX.Element {
               </CapsuleButton>
             </>
           )}
-          {tab === "files" && (
-            <div className="dw-review-card dw-review-list">
-              {files.map((path, index) => (
-                <DiffFileRow
-                  key={path}
-                  path={path}
-                  additions={index + 1}
-                  deletions={1}
-                  selected={filename === path}
-                  onSelect={() => {
-                    setFilename(path);
-                  }}
-                />
-              ))}
-              <DiffLine kind="context" newLine={1} content={filename ?? ""} />
-              <DiffLine
-                kind="add"
-                newLine={128}
-                content="return prorata(booking, booking.checkIn);"
+          {tab === "files" && <RefundDiff />}
+          {tab === "details" && (
+            <div className="dw-review-section">
+              <PreviewRows
+                title={t("workPreview.environment")}
+                rows={[
+                  { title: t("runFrames.machine"), description: t("installation.thisMachine") },
+                  {
+                    title: t("runFrames.workingFolder"),
+                    description: <bdi>~/Diwan/worktrees/ajr-147</bdi>,
+                  },
+                  { title: t("wizard.code.branch"), description: <bdi>agent/ajr-147</bdi> },
+                  { title: t("workPreview.checkpoint"), description: <bdi>a3f9c21</bdi> },
+                  { title: t("workPreview.provider"), description: <bdi>Claude</bdi> },
+                ]}
               />
-              <CapsuleButton
-                onClick={() => {
-                  navigate({ page: "design", screen: "discussion" });
-                }}
-              >
-                {t("lifecycle.discussion.openDiff")}
-              </CapsuleButton>
+              <div className="dw-review-card dw-review-section dw-task-review">
+                <SectionHeader label={t("workPreview.context")} />
+                <ContextBar
+                  summary={t(compacted ? "runFrames.contextAfter" : "runFrames.contextBefore")}
+                  percent={compacted ? 32 : 84}
+                  tone={compacted ? "normal" : "warning"}
+                  note={t(compacted ? "runFrames.contextAfterNote" : "runFrames.contextNearLimit")}
+                />
+                <div className="dw-review-actions">
+                  <CapsuleButton
+                    disabled={compacted}
+                    onClick={() => {
+                      setCompacted(true);
+                    }}
+                  >
+                    {t("runFrames.compact")}
+                  </CapsuleButton>
+                  <CapsuleButton
+                    aria-expanded={loaded}
+                    onClick={() => {
+                      setLoaded(!loaded);
+                    }}
+                  >
+                    {t("workPreview.loaded")}
+                  </CapsuleButton>
+                </div>
+                {loaded && (
+                  <SettingsGroup>
+                    <KeyValueRow label="AGENTS.md" value={<bdi>2.1K</bdi>} />
+                    <KeyValueRow label="docs/refunds.md" value={<bdi>3.5K</bdi>} />
+                    <KeyValueRow label="refund-checks" value={<bdi>1.4K</bdi>} />
+                  </SettingsGroup>
+                )}
+              </div>
             </div>
           )}
-          {tab === "details" && (
-            <PreviewRows
-              title={t("workPreview.details")}
-              rows={[
-                { title: t("workPreview.environment"), description: t("installation.thisMachine") },
-                { title: t("wizard.code.branch"), description: <bdi>agent/ajr-147</bdi> },
-                { title: t("workPreview.context"), description: <bdi>61 000 / 84 200</bdi> },
-                { title: t("workPreview.loaded"), description: <bdi>AGENTS.md</bdi> },
-              ]}
-            />
-          )}
-          {!locked && (
-            <Composer
+          {!locked && state !== "question" && (
+            <ComposerWithControls
               value={message}
               onChange={setMessage}
               label={t("workPreview.message")}
               placeholder={t("workPreview.message")}
               sendLabel={t("assistant.send")}
+              attachLabel={t("assistantPreview.attach")}
+              onAttach={() => {
+                setNoteAttached(!noteAttached);
+              }}
+              controls={
+                <ControlPill
+                  label={t("workPreview.context")}
+                  onClick={() => {
+                    setTab("details");
+                  }}
+                />
+              }
+              {...(noteAttached
+                ? {
+                    contextRow: (
+                      <Tag tone="neutral" mono>
+                        refund-rules.md
+                      </Tag>
+                    ),
+                  }
+                : {})}
               onSubmit={(value) => {
-                setAnswer(value);
-                if (state === "question") setState("running");
+                setMessageReceipt(value);
                 setMessage("");
+                setNoteAttached(false);
               }}
             />
           )}
@@ -612,25 +792,53 @@ export function RunPreview(): React.JSX.Element {
         }}
         primaryAction={{
           label: t(dialog === "export" ? "languagesPreview.export" : "lifecycle.spec.confirm"),
+          disabled: dialog === "export" && privacy && !redaction,
           onClick: () => {
             if (dialog === "stop") setState("done");
             if (dialog === "takeover") setTakeover(true);
-            if (dialog === "export") setExported(true);
+            if (dialog === "export") {
+              setExported(undefined);
+              saveSummary();
+            }
             setDialog(null);
           },
         }}
       >
         {dialog === "export" && (
-          <div className="dw-review-actions">
-            <span>{t("workPreview.private")}</span>
-            <CapsuleButton
-              onClick={() => {
-                setPrivacy(!privacy);
+          <div className="dw-review-fields">
+            <Toggle
+              label={t("workPreview.private")}
+              checked={privacy}
+              onChange={(next) => {
+                setPrivacy(next);
+                if (next) setTranscript(false);
               }}
-              aria-pressed={privacy}
-            >
-              {t(privacy ? "prefs.security.enabled" : "prefs.security.off")}
-            </CapsuleButton>
+            />
+            <Toggle
+              label={t("workPreview.timeline")}
+              checked={includeTimeline}
+              onChange={setIncludeTimeline}
+            />
+            <Toggle
+              label={t("workPreview.files")}
+              checked={includeFiles}
+              onChange={setIncludeFiles}
+            />
+            <Toggle label={t("runFrames.cost")} checked={includeCost} onChange={setIncludeCost} />
+            <Toggle label={t("runFrames.redact")} checked={redaction} onChange={setRedaction} />
+            <Toggle
+              label={t("runFrames.includeTranscript")}
+              checked={transcript}
+              onChange={setTranscript}
+              disabled={privacy}
+            />
+            {privacy && (
+              <InlineAlert
+                tone="Warning"
+                title={t("runFrames.privateExport")}
+                body={t("runFrames.privateExportBody")}
+              />
+            )}
           </div>
         )}
       </ModalShell>

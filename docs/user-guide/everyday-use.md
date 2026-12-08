@@ -58,7 +58,7 @@ Open **Settings** and search for a setting by name. Selecting a result opens its
 
 ## Reviewing desktop examples
 
-Open the command palette and choose **Desktop design previews**. The sample screens let you review flows such as planning, approvals and workspace setup. Edits apply only to the current example. From **Review & create** in the New project wizard, choose **Preview provisioning** to see progress, failures and the ready state.
+Open the command palette and choose **Desktop design previews**. The sample screens let you try planning, workspace setup, and task and run details. Edits apply only to the current example. In **Usage**, open **Activity** and use the arrow keys to move through the heatmap or choose **Table** to read the same data. From **Review & create** in the New project wizard, choose **Preview provisioning** to see progress, failures and the ready state. [Desktop frame audit](../design/desktop-frame-audit.md)
 
 ## Signing in
 

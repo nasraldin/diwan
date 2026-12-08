@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useState } from "react";
 
 import { cx } from "./cx.js";
 import { EmptyState } from "./empty-state.js";
@@ -328,6 +328,8 @@ export interface HeatmapCell {
 
 export interface ActivityHeatmapProps extends Omit<ChartFrameProps, "children"> {
   weeks: readonly (readonly HeatmapCell[])[];
+  onSelectDay?: (week: number, day: number) => void;
+  selectedDay?: { week: number; day: number } | undefined;
   lessLabel?: string;
   moreLabel?: string;
 }
@@ -335,24 +337,70 @@ export interface ActivityHeatmapProps extends Omit<ChartFrameProps, "children"> 
 /** *Activity Heatmap* (library 136:2376): chronological weeks × 7 days using chart/heat/1–4. */
 export function ActivityHeatmap({
   weeks,
+  onSelectDay,
+  selectedDay,
   lessLabel = "Less",
   moreLabel = "More",
   ...frame
 }: Readonly<ActivityHeatmapProps>): React.JSX.Element {
+  const [focus, setFocus] = useState({ week: 0, day: 0 });
+  function moveFocus(event: KeyboardEvent<HTMLDivElement>): void {
+    const target = event.target;
+    if (!(target instanceof HTMLButtonElement)) return;
+    const week = Number(target.dataset["week"]);
+    const day = Number(target.dataset["day"]);
+    const key = event.key;
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(key)) return;
+    const nextWeek =
+      key === "Home"
+        ? 0
+        : key === "End"
+          ? weeks.length - 1
+          : week + (key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : 0);
+    const nextDay = day + (key === "ArrowUp" ? -1 : key === "ArrowDown" ? 1 : 0);
+    event.preventDefault();
+    event.currentTarget
+      .querySelector<HTMLButtonElement>(
+        `button[data-week="${String(nextWeek)}"][data-day="${String(nextDay)}"]`,
+      )
+      ?.focus();
+  }
+
   return (
     <ChartFrame {...frame}>
       <div className="dw-heatmap">
-        <div className="dw-heatmap__grid">
+        <div className="dw-heatmap__grid" onKeyDown={onSelectDay ? moveFocus : undefined}>
           {weeks.map((week, wIdx) => (
             <div key={wIdx} className="dw-heatmap__week">
-              {week.map((cell, dIdx) => (
-                <span
-                  key={dIdx}
-                  className="dw-heatmap__cell"
-                  data-level={cell.level}
-                  title={cell.title}
-                />
-              ))}
+              {week.map((cell, dIdx) =>
+                onSelectDay && cell.title ? (
+                  <button
+                    key={dIdx}
+                    type="button"
+                    className="dw-heatmap__cell"
+                    data-level={cell.level}
+                    data-week={wIdx}
+                    data-day={dIdx}
+                    title={cell.title}
+                    aria-label={cell.title}
+                    aria-pressed={selectedDay?.week === wIdx && selectedDay.day === dIdx}
+                    tabIndex={focus.week === wIdx && focus.day === dIdx ? 0 : -1}
+                    onFocus={() => {
+                      setFocus({ week: wIdx, day: dIdx });
+                    }}
+                    onClick={() => {
+                      onSelectDay(wIdx, dIdx);
+                    }}
+                  />
+                ) : (
+                  <span
+                    key={dIdx}
+                    className="dw-heatmap__cell"
+                    data-level={cell.level}
+                    title={cell.title}
+                  />
+                ),
+              )}
             </div>
           ))}
         </div>

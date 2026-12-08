@@ -10,10 +10,12 @@ import {
   SectionHeader,
   Tag,
   TextField,
+  Toast,
 } from "@diwan/ui";
 import { useState } from "react";
 
 import { useT } from "../../i18n.js";
+import { HomePreview } from "./dashboard.js";
 
 type ReviewState = "pending" | "approved" | "denied" | "rule" | "decided" | "expired";
 
@@ -75,6 +77,7 @@ export function ApprovalPreview(): React.JSX.Element {
   const [state, setState] = useState<ReviewState>("pending");
   const [open, setOpen] = useState(true);
   const [ruleOpen, setRuleOpen] = useState(false);
+  const [toast, setToast] = useState(false);
   const [selected, setSelected] = useState(0);
   const [ruleScope, setRuleScope] = useState("project");
   const [maxLines, setMaxLines] = useState("50");
@@ -86,12 +89,14 @@ export function ApprovalPreview(): React.JSX.Element {
     setState(next);
     setSelected(0);
     setOpen(true);
+    setToast(false);
   }
 
   function finish(next: ReviewState): void {
     setState(next);
     setRuleOpen(false);
     setOpen(false);
+    setToast(true);
   }
 
   return (
@@ -126,8 +131,25 @@ export function ApprovalPreview(): React.JSX.Element {
           </CapsuleButton>
         </div>
       </header>
-      {(state === "approved" || state === "denied" || state === "rule") && (
-        <InlineAlert tone="Info" title={t(`approvalPreview.result.${state}`)} />
+      <HomePreview
+        reviewResolved={state !== "pending"}
+        onReview={() => {
+          replay("pending");
+        }}
+      />
+      {toast && (state === "approved" || state === "denied" || state === "rule") && (
+        <Toast
+          className="dw-approval-preview-toast"
+          message={
+            state === "approved"
+              ? t("approvalFrames.merged", { branch: "main" })
+              : t(`approvalPreview.result.${state}`)
+          }
+          dismissLabel={t("common.close")}
+          onDismiss={() => {
+            setToast(false);
+          }}
+        />
       )}
       <ModalShell
         open={open}

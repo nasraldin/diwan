@@ -4,6 +4,7 @@ import { useT } from "../../i18n.js";
 import { navigate } from "../../route.js";
 import { AppLevelPreview } from "./app-level.js";
 import { ApprovalPreview } from "./approval.js";
+import { AssistantHandoffPreview } from "./assistant-handoff.js";
 import { AssistantPreview, TerminalPreview } from "./assistant-terminal.js";
 import { HomePreview, InboxPreview, WorkspaceSetupPreview } from "./dashboard.js";
 import { MembersPreview, SystemStatusPreview } from "./installation.js";
@@ -16,10 +17,14 @@ import {
   SecurityPreview,
   SpecificationsPreview,
 } from "./lifecycle.js";
-import { AgentsPreview, LibraryPreview, UsagePreview } from "./management.js";
+import { LibraryPreview } from "./library.js";
+import { AgentsPreview, UsagePreview } from "./management.js";
+import { PaletteExamples } from "./palette.js";
 import { PlanFeaturePreview, PlanProposalPreview } from "./plan-proposal.js";
+import { ProjectCreationPreview, ProjectImportPreview } from "./project-frames.js";
 import { ProvisioningPreview } from "./provisioning.js";
 import { DesktopCoverPreview, ExplorationsPreview } from "./references.js";
+import { ServiceSetupPreview } from "./service-setup.js";
 import { SettingsPreview } from "./settings.js";
 import { SystemControlsPreview } from "./system-controls.js";
 import { BoardPreview, RunPreview } from "./work.js";
@@ -27,6 +32,31 @@ import { BoardPreview, RunPreview } from "./work.js";
 import "./preview.css";
 
 const screens = [
+  {
+    id: "service-setup",
+    label: "serviceFrames.name",
+    icon: "Server",
+    Component: ServiceSetupPreview,
+  },
+  {
+    id: "project-import",
+    label: "wizard.mode.importTitle",
+    icon: "Folder",
+    Component: ProjectImportPreview,
+  },
+  {
+    id: "project-creation",
+    label: "projectFrames.projectCreation",
+    icon: "Folder",
+    Component: ProjectCreationPreview,
+  },
+  { id: "palette", label: "paletteExamples.name", icon: "Search", Component: PaletteExamples },
+  {
+    id: "assistant-handoff",
+    label: "assistantHandoff.title",
+    icon: "Sparkle",
+    Component: AssistantHandoffPreview,
+  },
   { id: "cover", label: "referencePreview.cover", icon: "Laptop", Component: DesktopCoverPreview },
   {
     id: "explorations",
@@ -119,7 +149,7 @@ const screens = [
 ] as const;
 
 function TaskDetailsPreview(): React.JSX.Element {
-  return <DiscussionPreview showTask />;
+  return <BoardPreview showTask />;
 }
 
 /** Synthetic data for reviewing UI whose node integration is still pending. */

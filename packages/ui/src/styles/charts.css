@@ -274,3 +274,18 @@
   background-color: var(--ds-chart-series-6);
   stroke: var(--ds-chart-series-6);
 }
+
+button.dw-heatmap__cell {
+  inline-size: 18px;
+  block-size: 18px;
+  flex: none;
+  padding: 0;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+button.dw-heatmap__cell:focus-visible,
+button.dw-heatmap__cell[aria-pressed="true"] {
+  outline: 2px solid var(--ds-text-primary);
+  outline-offset: -2px;
+}

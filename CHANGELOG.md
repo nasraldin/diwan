@@ -17,6 +17,7 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
+- Expand Desktop design previews with interactive task, run, Settings, Assistant, Inbox, Usage, Library, project setup, and service setup states ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - Desktop design previews and app-level pages fill the space beside the sidebar on wide windows ([#149](https://github.com/nasraldin/diwan/pull/149)).
 
 - Multiline form fields match the desktop input styles and stay within their form columns in English and Arabic ([#149](https://github.com/nasraldin/diwan/pull/149)).
