@@ -290,17 +290,31 @@ async function resizeWindow(width: number): Promise<number> {
 }
 
 async function setLanguage(locale: "en" | "ar"): Promise<void> {
+  const targetDir = locale === "ar" ? "rtl" : "ltr";
+  if ((await pageDirection()) === targetDir) return;
+  const radioName = locale === "en" ? "EN" : "عربي";
+  const localeMenu = page.locator(".dw-locale-menu__trigger").first();
   const switcher = page.locator(".dw-language-switch").first();
-  await switcher.getByRole("radio", { name: locale === "en" ? "EN" : "عربي" }).click();
-  await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          (globalThis as unknown as { document: { documentElement: { dir: string } } }).document
-            .documentElement.dir,
-      ),
-    )
-    .toBe(locale === "ar" ? "rtl" : "ltr");
+  if ((await localeMenu.count()) > 0 && (await localeMenu.isVisible())) {
+    await localeMenu.click();
+    await page
+      .getByRole("menuitemradio", { name: locale === "en" ? /English/ : /العربية/ })
+      .click();
+  } else if ((await switcher.count()) > 0 && (await switcher.isVisible())) {
+    await switcher.getByRole("radio", { name: radioName, exact: true }).click();
+  } else {
+    await page.keyboard.press("Control+,");
+    const settings = page.locator("dialog.dw-settings-modal[open]");
+    await settings.waitFor({ state: "visible" });
+    await settings.getByRole("button", { name: /^(Language|اللغة)$/u }).click();
+    await settings
+      .locator(".dw-language-switch")
+      .getByRole("radio", { name: radioName, exact: true })
+      .click();
+    await settings.getByRole("button", { name: /^(Close|إغلاق)$/u }).click();
+    await settings.waitFor({ state: "hidden" });
+  }
+  await expect.poll(pageDirection, { timeout: 10_000 }).toBe(targetDir);
 }
 
 /** Saves `name` in EN·Light, EN·Dark, AR·Light and AR·Dark, and returns to EN·Light. */
@@ -535,24 +549,23 @@ describe("desktop shell (DIW-113)", () => {
 
   it("signs in with the owner's password, in English or Arabic", async () => {
     await page.getByLabel("Password").waitFor();
-    // The Language Switch is one tab stop; the arrow keys move the choice (R7).
-    await page.getByRole("radio", { name: "EN" }).focus();
-    await page.keyboard.press("ArrowRight");
-    await expect.poll(pageDirection).toBe("rtl");
-    const arabic = page.getByRole("radio", { name: "عربي" });
+    // The Locale Menu is one tab stop; ArrowDown opens it and arrow keys move the choice (R7).
+    const trigger = page.locator(".dw-locale-menu__trigger");
+    await trigger.focus();
+    await page.keyboard.press("ArrowDown");
+    const arabic = page.getByRole("menuitemradio", { name: /العربية/ });
+    await page.keyboard.press("ArrowDown");
     await expect.poll(() => arabic.evaluate(isFocused)).toBe(true);
-    const english = page.getByRole("radio", { name: "EN" });
-    await expect
-      .poll(
-        () => Promise.all([arabic.getAttribute("tabindex"), english.getAttribute("tabindex")]),
-        {
-          timeout: 10_000,
-        },
-      )
-      .toEqual(["0", "-1"]);
-    // Re-focus before the return key: a lost focus leaves dir at rtl and every later test fails.
-    await arabic.focus();
-    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("Enter");
+    await expect.poll(pageDirection).toBe("rtl");
+    await expect.poll(() => trigger.evaluate(isFocused)).toBe(true);
+    // Return to English via keyboard so every later test starts in ltr.
+    await trigger.focus();
+    await page.keyboard.press("ArrowDown");
+    const english = page.getByRole("menuitemradio", { name: /English/ });
+    await page.keyboard.press("ArrowUp");
+    await expect.poll(() => english.evaluate(isFocused)).toBe(true);
+    await page.keyboard.press("Enter");
     await expect.poll(pageDirection).toBe("ltr");
     await shots("s12-sign-in");
     await page.getByLabel("Password").fill("not the password");
@@ -574,8 +587,11 @@ describe("desktop shell (DIW-113)", () => {
   });
 
   it("Home shows Running now, empty at first, in all four variants and with the sidebar collapsed", async () => {
-    await page.getByText("Nothing is running").waitFor();
-    await page.getByText("This Mac", { exact: true }).waitFor();
+    await page.getByText("Nothing is running", { exact: true }).waitFor();
+    await page
+      .getByText(/This Mac/)
+      .first()
+      .waitFor();
     await shots("s01-home-empty");
     // The window controls keep the 24 px corner inset while the sidebar is expanded (DIW-859).
     await expectWindowButtons("en", 24);
@@ -595,21 +611,24 @@ describe("desktop shell (DIW-113)", () => {
   });
 
   it("Usage is empty before any run, in all four variants (DIW-114)", async () => {
-    await page.getByRole("button", { name: "Usage", exact: true }).click();
-    await page.getByText("No activity today").waitFor();
-    await page.getByText("Accounts").waitFor();
+    await page
+      .getByRole("navigation", { name: "Sidebar" })
+      .getByRole("button", { name: "Usage", exact: true })
+      .click();
+    await page.getByText("No activity today").first().waitFor();
+    await page.getByRole("heading", { name: "Accounts", exact: true }).waitFor();
     // Nothing used yet: no dollar figure, and a subscription's remaining is not made up.
     expect(await page.locator(".dw-kpi-tile__value").first().textContent()).toBe("$0.00");
     await shots("s08-usage-empty");
-    await page.getByRole("button", { name: "Home" }).click();
-    await page.getByText("Nothing is running").waitFor();
+    await page.getByRole("button", { name: "Home", exact: true }).click();
+    await page.getByText("Nothing is running", { exact: true }).waitFor();
     // Home's rail lists the same accounts, each with nothing used yet (S01 Usage today).
     const rail = page.getByRole("complementary", { name: "Usage today" });
     await expect.poll(() => rail.textContent()).toContain("No usage today");
     await rail.getByRole("button", { name: "Open Usage" }).click();
-    await page.getByText("No activity today").waitFor();
-    await page.getByRole("button", { name: "Home" }).click();
-    await page.getByText("Nothing is running").waitFor();
+    await page.getByText("No activity today").first().waitFor();
+    await page.getByRole("button", { name: "Home", exact: true }).click();
+    await page.getByText("Nothing is running", { exact: true }).waitFor();
   });
 
   it("starts a run on a local folder and follows it live", async () => {
@@ -665,7 +684,7 @@ describe("desktop shell (DIW-113)", () => {
     await shots("s04-run-files");
     await page.getByRole("tab", { name: "Timeline" }).click();
 
-    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByRole("button", { name: "Home", exact: true }).click();
     await page.getByText("Running now").waitFor();
     await page.getByText("Refund rules for partial cancellations").waitFor();
     await shots("s01-home-running");
@@ -679,7 +698,7 @@ describe("desktop shell (DIW-113)", () => {
       .poll(() => page.getByRole("button", { name: "Pause", exact: true }).count())
       .toBe(0);
     await shots("s04-run-paused");
-    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByRole("button", { name: "Home", exact: true }).click();
     await page.getByText("Refund rules for partial cancellations").waitFor();
     await expect.poll(() => page.getByRole("button", { name: /^Pause Refund/ }).count()).toBe(0);
     await shots("s01-home-paused");
@@ -688,7 +707,7 @@ describe("desktop shell (DIW-113)", () => {
     // Resume waits for the machine's last event of the run, its checkpoint (R2).
     await page.getByText("Paused at a checkpoint").waitFor({ timeout: 30_000 });
 
-    await page.getByRole("button", { name: "Resume" }).click();
+    await page.getByRole("button", { name: "Resume", exact: true }).click();
     await page.waitForURL((url) => url.href !== pausedUrl && url.hash.startsWith("#/runs/"), {
       timeout: 30_000,
     });
@@ -697,8 +716,8 @@ describe("desktop shell (DIW-113)", () => {
     await page.getByRole("button", { name: "Stop" }).click();
     await page.getByText("Stopped").first().waitFor({ timeout: 30_000 });
     await expect.poll(() => page.getByRole("button", { name: "Stop" }).count()).toBe(0);
-    await page.getByRole("button", { name: "Home" }).click();
-    await page.getByText("Nothing is running").waitFor({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Home", exact: true }).click();
+    await page.getByText("Nothing is running", { exact: true }).waitFor({ timeout: 30_000 });
   });
 
   it("shows a failed run with its error and the log tail", async () => {
@@ -716,8 +735,8 @@ describe("desktop shell (DIW-113)", () => {
   });
 
   it("shows a hostile agent's text inertly: no rewritten lines, fake rows, title or reordering", async () => {
-    await page.getByRole("button", { name: "Home" }).click();
-    await page.getByText("Nothing is running").waitFor({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Home", exact: true }).click();
+    await page.getByText("Nothing is running", { exact: true }).waitFor({ timeout: 30_000 });
     const title = await page.title();
     await page.getByRole("button", { name: "Start a run" }).click();
     await page.getByLabel("Folder").fill(folder);
@@ -747,13 +766,13 @@ describe("desktop shell (DIW-113)", () => {
         "\ufffd2J␛[1A␛[2Kgone",
       ]);
     expect(await page.title()).toBe(title);
-    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByRole("button", { name: "Home", exact: true }).click();
   });
 
   it("pauses a run at its account's limit with the reset time, and resumes it (R10)", async () => {
-    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByRole("button", { name: "Home", exact: true }).click();
     // Home settles first: with no run left there is one Start a run button.
-    await page.getByText("Nothing is running").waitFor({ timeout: 30_000 });
+    await page.getByText("Nothing is running", { exact: true }).waitFor({ timeout: 30_000 });
     await page.getByRole("button", { name: "Start a run" }).click();
     await page.getByLabel("Folder").fill(folder);
     await page.getByLabel("Title").fill("Receipt totals");
@@ -766,7 +785,7 @@ describe("desktop shell (DIW-113)", () => {
       .toMatch(/resets at \d\d:\d\d/);
     await shots("s04-run-paused-limit");
     const pausedUrl = page.url();
-    await page.getByRole("button", { name: "Resume" }).click();
+    await page.getByRole("button", { name: "Resume", exact: true }).click();
     await page.waitForURL((url) => url.href !== pausedUrl && url.hash.startsWith("#/runs/"), {
       timeout: 30_000,
     });
@@ -776,9 +795,9 @@ describe("desktop shell (DIW-113)", () => {
   });
 
   it("pauses a run its machine dropped (the runner restarted) instead of showing it Running (R1)", async () => {
-    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByRole("button", { name: "Home", exact: true }).click();
     // Home settles first: with no run left there is one Start a run button.
-    await page.getByText("Nothing is running").waitFor({ timeout: 30_000 });
+    await page.getByText("Nothing is running", { exact: true }).waitFor({ timeout: 30_000 });
     await page.getByRole("button", { name: "Start a run" }).click();
     await page.getByLabel("Folder").fill(folder);
     await page.getByLabel("Title").fill("Webhook retries");
@@ -802,8 +821,8 @@ describe("desktop shell (DIW-113)", () => {
       ["Codex", "Receipt export"],
       ["Claude Code", "Receipt totals on a plan"],
     ] as const) {
-      await page.getByRole("button", { name: "Home" }).click();
-      await page.getByText("Nothing is running").waitFor({ timeout: 30_000 });
+      await page.getByRole("button", { name: "Home", exact: true }).click();
+      await page.getByText("Nothing is running", { exact: true }).waitFor({ timeout: 30_000 });
       await page.getByRole("button", { name: "Start a run" }).click();
       await page.getByLabel("Agent", { exact: true }).selectOption({ label: agent });
       await page.getByLabel("Folder").fill(folder);
@@ -824,7 +843,10 @@ describe("desktop shell (DIW-113)", () => {
       await page.getByText("Stopped").first().waitFor({ timeout: 30_000 });
     }
 
-    await page.getByRole("button", { name: "Usage", exact: true }).click();
+    await page
+      .getByRole("navigation", { name: "Sidebar" })
+      .getByRole("button", { name: "Usage", exact: true })
+      .click();
     await page.getByText("Runs today").waitFor();
     await page.getByText("Receipt export").waitFor();
     const claude = page.getByRole("article", { name: "Claude Code · This Mac" });
@@ -847,7 +869,7 @@ describe("desktop shell (DIW-113)", () => {
     await page.getByText("No price for these tokens").waitFor();
 
     // Home's rail shows the same accounts: the subscription's remaining is ≈, Codex has no price.
-    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByRole("button", { name: "Home", exact: true }).click();
     const rail = page.getByRole("complementary", { name: "Usage today" });
     const railClaude = rail.getByRole("article", { name: "Claude Code · This Mac" });
     await expect.poll(() => railClaude.textContent()).toContain("≈ Remaining: not known yet");
@@ -859,15 +881,18 @@ describe("desktop shell (DIW-113)", () => {
   }, 300_000);
 
   it("keeps Usage's last figures and offers Try again when it can't load (DIW-114)", async () => {
-    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByRole("button", { name: "Home", exact: true }).click();
     await page.getByText("Running now").waitFor();
     await controlNode(dataDir, "stop");
     try {
       await page.locator('.dw-banner[data-tone="offline"]').waitFor({ timeout: 20_000 });
-      await page.getByRole("button", { name: "Usage", exact: true }).click();
+      await page
+        .getByRole("navigation", { name: "Sidebar" })
+        .getByRole("button", { name: "Usage", exact: true })
+        .click();
       await page.getByText("Couldn’t load usage").waitFor({ timeout: 20_000 });
       await shots("s08-usage-error");
-      await page.getByRole("button", { name: "Home" }).click();
+      await page.getByRole("button", { name: "Home", exact: true }).click();
     } finally {
       await controlNode(dataDir, "start");
     }
@@ -876,12 +901,15 @@ describe("desktop shell (DIW-113)", () => {
       .waitFor({ state: "detached", timeout: 60_000 });
     // The first call after the server's restart can still fail (a pooled connection to the
     // old process); Usage then tries again on its own after 30 seconds.
-    await page.getByRole("button", { name: "Usage", exact: true }).click();
+    await page
+      .getByRole("navigation", { name: "Sidebar" })
+      .getByRole("button", { name: "Usage", exact: true })
+      .click();
     await page.getByText("Runs today").waitFor({ timeout: 45_000 });
   }, 180_000);
 
   it("shows Offline while the server is away, keeps the page readable, and reconnects", async () => {
-    await page.getByRole("button", { name: "Home" }).click();
+    await page.getByRole("button", { name: "Home", exact: true }).click();
     await page.getByText("Running now").waitFor();
     const banner = page.locator('.dw-banner[data-tone="offline"]');
     // Keep the server down across language changes and page remounts. The last known
@@ -907,8 +935,8 @@ describe("desktop shell (DIW-113)", () => {
     await banner.waitFor({ state: "detached", timeout: 60_000 });
   });
   it("keeps the same run running and controllable after Electron quits", async () => {
-    await page.getByRole("button", { name: "Home" }).click();
-    await page.getByText("Nothing is running").waitFor();
+    await page.getByRole("button", { name: "Home", exact: true }).click();
+    await page.getByText("Nothing is running", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Start a run" }).click();
     await page.getByLabel("Folder").fill(folder);
     await page.getByLabel("Title").fill("Desktop quit");

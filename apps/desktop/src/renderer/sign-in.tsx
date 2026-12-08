@@ -1,11 +1,5 @@
-import {
-  CapsuleButton,
-  Icon,
-  InlineAlert,
-  LanguageSwitch,
-  TextField,
-  WindowBackdrop,
-} from "@diwan/ui";
+import { catalogs, locales } from "@diwan/i18n";
+import { CapsuleButton, Icon, InlineAlert, LocaleMenu, TextField, WindowBackdrop } from "@diwan/ui";
 import {
   type RefObject,
   type SyntheticEvent,
@@ -23,13 +17,18 @@ import { useT } from "./i18n.js";
 import "./sign-in.css";
 import { type PasskeyFailure, getPasskey, platformAuthenticatorAvailable } from "./webauthn.js";
 
-/** The language switch in the top end corner of the brand screens (S12). */
+/** The globe Locale Menu in the top end corner of the brand screens (S12). */
 function CornerLanguage({ className }: Readonly<{ className: string }>): React.JSX.Element {
   const { t, locale, setLocale } = useT();
   return (
     <div className={className}>
-      <LanguageSwitch
+      <LocaleMenu
         value={locale}
+        options={locales.map((each) => ({
+          value: each,
+          nativeName: catalogs[each]["firstRun.welcome.languageName"],
+          name: t(`shell.languageName.${each}`),
+        }))}
         label={t("shell.language")}
         onChange={(next) => {
           void setLocale(next);

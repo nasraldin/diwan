@@ -115,123 +115,125 @@ export function CommandPalette({
         if (e.target === ref.current) onOpenChange(false);
       }}
     >
-      <div className="dw-cmd-palette__surface">
-        <div className="dw-cmd-palette__search">
-          <Icon name="Search" size={18} />
-          <input
-            ref={inputRef}
-            type="text"
-            role="combobox"
-            aria-expanded={open}
-            aria-controls={listboxId}
-            aria-label={placeholder}
-            value={query}
-            placeholder={placeholder}
-            dir="auto"
-            onChange={(e) => {
-              onQueryChange(e.currentTarget.value);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowDown" && filtered.length > 0) {
-                e.preventDefault();
-                setActiveIndex((i) => (i + 1) % filtered.length);
-              } else if (e.key === "ArrowUp" && filtered.length > 0) {
-                e.preventDefault();
-                setActiveIndex((i) => (i - 1 + filtered.length) % filtered.length);
-              } else if (
-                e.key === "Enter" &&
-                (e.metaKey || e.ctrlKey) &&
-                onAskAssistant &&
-                query.trim() !== ""
-              ) {
-                e.preventDefault();
-                onOpenChange(false);
-                onAskAssistant(query.trim());
-              } else if (e.key === "Enter" && filtered.length > 0) {
-                e.preventDefault();
-                runItem(filtered[activeIndex]);
-              }
-            }}
-          />
-          {query !== "" && <Kbd>Esc</Kbd>}
-        </div>
-        <Divider />
-        <div id={listboxId} role="listbox" className="dw-cmd-palette__list">
-          {filtered.length === 0 ? (
-            <div className="dw-cmd-palette__empty">
-              <p className="dw-cmd-palette__empty-title">
-                {trimmed === "" ? (emptyTitle ?? noResultsTitle) : noResultsTitle}
-              </p>
-              {noResultsDescription && (
-                <p className="dw-cmd-palette__empty-desc">{noResultsDescription}</p>
-              )}
-              {onAskAssistant && askLabel && query.trim() !== "" && (
-                <button
-                  type="button"
-                  className="dw-cmd-palette__ask"
-                  onClick={() => {
-                    onOpenChange(false);
-                    onAskAssistant(query.trim());
-                  }}
-                >
-                  <Icon name="Sparkle" size={16} />
-                  <span>{askLabel}</span>
-                  <Kbd>⌘↵</Kbd>
-                </button>
-              )}
-            </div>
-          ) : (
-            [...grouped.entries()].map(([groupName, groupItems]) => (
-              <div key={groupName} className="dw-cmd-palette__group">
-                <p className="dw-cmd-palette__group-label">{groupName}</p>
-                {groupItems.map((item) => {
-                  flatIndex += 1;
-                  const idx = flatIndex;
-                  const isActive = idx === activeIndex;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="option"
-                      aria-selected={isActive}
-                      className="dw-cmd-palette__row"
-                      data-active={isActive ? "true" : undefined}
-                      onMouseEnter={() => {
-                        setActiveIndex(idx);
-                      }}
-                      onClick={() => {
-                        runItem(item);
-                      }}
-                    >
-                      <span
-                        className="dw-cmd-palette__tile"
-                        data-tile={item.tile ?? "indigo"}
-                        aria-hidden="true"
-                      >
-                        <Icon name={item.icon} size={14} />
-                      </span>
-                      <span className="dw-cmd-palette__text">
-                        <span className="dw-cmd-palette__row-title">{item.title}</span>
-                        {item.subtitle && (
-                          <span className="dw-cmd-palette__row-sub">{item.subtitle}</span>
-                        )}
-                      </span>
-                      {item.shortcut ? (
-                        <Kbd>{item.shortcut}</Kbd>
-                      ) : (
-                        <span className="dw-cmd-palette__enter dw-mono" aria-hidden="true">
-                          ↵
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
+      {open && (
+        <div className="dw-cmd-palette__surface">
+          <div className="dw-cmd-palette__search">
+            <Icon name="Search" size={18} />
+            <input
+              ref={inputRef}
+              type="text"
+              role="combobox"
+              aria-expanded={open}
+              aria-controls={listboxId}
+              aria-label={placeholder}
+              value={query}
+              placeholder={placeholder}
+              dir="auto"
+              onChange={(e) => {
+                onQueryChange(e.currentTarget.value);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowDown" && filtered.length > 0) {
+                  e.preventDefault();
+                  setActiveIndex((i) => (i + 1) % filtered.length);
+                } else if (e.key === "ArrowUp" && filtered.length > 0) {
+                  e.preventDefault();
+                  setActiveIndex((i) => (i - 1 + filtered.length) % filtered.length);
+                } else if (
+                  e.key === "Enter" &&
+                  (e.metaKey || e.ctrlKey) &&
+                  onAskAssistant &&
+                  query.trim() !== ""
+                ) {
+                  e.preventDefault();
+                  onOpenChange(false);
+                  onAskAssistant(query.trim());
+                } else if (e.key === "Enter" && filtered.length > 0) {
+                  e.preventDefault();
+                  runItem(filtered[activeIndex]);
+                }
+              }}
+            />
+            {query !== "" && <Kbd>Esc</Kbd>}
+          </div>
+          <Divider />
+          <div id={listboxId} role="listbox" className="dw-cmd-palette__list">
+            {filtered.length === 0 ? (
+              <div className="dw-cmd-palette__empty">
+                <p className="dw-cmd-palette__empty-title">
+                  {trimmed === "" ? (emptyTitle ?? noResultsTitle) : noResultsTitle}
+                </p>
+                {noResultsDescription && (
+                  <p className="dw-cmd-palette__empty-desc">{noResultsDescription}</p>
+                )}
+                {onAskAssistant && askLabel && query.trim() !== "" && (
+                  <button
+                    type="button"
+                    className="dw-cmd-palette__ask"
+                    onClick={() => {
+                      onOpenChange(false);
+                      onAskAssistant(query.trim());
+                    }}
+                  >
+                    <Icon name="Sparkle" size={16} />
+                    <span>{askLabel}</span>
+                    <Kbd>⌘↵</Kbd>
+                  </button>
+                )}
               </div>
-            ))
-          )}
+            ) : (
+              [...grouped.entries()].map(([groupName, groupItems]) => (
+                <div key={groupName} className="dw-cmd-palette__group">
+                  <p className="dw-cmd-palette__group-label">{groupName}</p>
+                  {groupItems.map((item) => {
+                    flatIndex += 1;
+                    const idx = flatIndex;
+                    const isActive = idx === activeIndex;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="option"
+                        aria-selected={isActive}
+                        className="dw-cmd-palette__row"
+                        data-active={isActive ? "true" : undefined}
+                        onMouseEnter={() => {
+                          setActiveIndex(idx);
+                        }}
+                        onClick={() => {
+                          runItem(item);
+                        }}
+                      >
+                        <span
+                          className="dw-cmd-palette__tile"
+                          data-tile={item.tile ?? "indigo"}
+                          aria-hidden="true"
+                        >
+                          <Icon name={item.icon} size={14} />
+                        </span>
+                        <span className="dw-cmd-palette__text">
+                          <span className="dw-cmd-palette__row-title">{item.title}</span>
+                          {item.subtitle && (
+                            <span className="dw-cmd-palette__row-sub">{item.subtitle}</span>
+                          )}
+                        </span>
+                        {item.shortcut ? (
+                          <Kbd>{item.shortcut}</Kbd>
+                        ) : (
+                          <span className="dw-cmd-palette__enter dw-mono" aria-hidden="true">
+                            ↵
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))
+            )}
+          </div>
+          <KeyboardHintRow hints={hints} />
         </div>
-        <KeyboardHintRow hints={hints} />
-      </div>
+      )}
     </dialog>
   );
 }

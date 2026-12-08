@@ -134,23 +134,33 @@ const pageDirection = (page: Page): Promise<string> =>
   );
 
 async function setLanguage(page: Page, locale: "en" | "ar"): Promise<void> {
+  const targetDir = locale === "ar" ? "rtl" : "ltr";
+  if ((await pageDirection(page)) === targetDir) return;
+  const radioName = locale === "en" ? "EN" : "عربي";
   // Sign in has the Language Switch (over a covered flow too); the flow's toolbar has the
-  // globe Locale Menu. Scoping to each avoids a second language control tripping strict mode.
+  // globe Locale Menu; signed-in Home / AppShell moves Language into Settings (⌘,).
   const switcher = page.locator(".dw-language-switch").first();
-  if ((await switcher.count()) > 0) {
-    await switcher
-      .getByRole("radio", { name: locale === "en" ? "EN" : "عربي", exact: true })
-      .click();
-  } else {
+  if ((await switcher.count()) > 0 && (await switcher.isVisible())) {
+    await switcher.getByRole("radio", { name: radioName, exact: true }).click();
+  } else if ((await page.locator(".dw-locale-menu").count()) > 0) {
     const menu = page.locator(".dw-locale-menu").first();
     await menu.locator(".dw-locale-menu__trigger").click();
     await menu
       .getByRole("menuitemradio", { name: locale === "en" ? /^English/u : /^العربية/u })
       .click();
+  } else {
+    await page.keyboard.press("Control+,");
+    const settings = page.locator("dialog.dw-settings-modal[open]");
+    await settings.waitFor({ state: "visible" });
+    await settings.getByRole("button", { name: /^(Language|اللغة)$/u }).click();
+    await settings
+      .locator(".dw-language-switch")
+      .getByRole("radio", { name: radioName, exact: true })
+      .click();
+    await settings.getByRole("button", { name: /^(Close|إغلاق)$/u }).click();
+    await settings.waitFor({ state: "hidden" });
   }
-  await expect
-    .poll(() => pageDirection(page), { timeout: 10_000 })
-    .toBe(locale === "ar" ? "rtl" : "ltr");
+  await expect.poll(() => pageDirection(page), { timeout: 10_000 }).toBe(targetDir);
 }
 
 /** Saves `name` in EN·Light, EN·Dark, AR·Light and AR·Dark, and returns to EN·Light. */

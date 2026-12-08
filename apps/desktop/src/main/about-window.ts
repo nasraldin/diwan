@@ -140,19 +140,25 @@ function aboutHtml(input: {
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
-      min-block-size: 100%;
+      block-size: 100%;
+      overflow: hidden;
       background: ${bg};
       color: ${fg};
       font: 400 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
       -webkit-user-select: none;
       user-select: none;
     }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
     main {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 36px 28px 28px;
+      padding: 28px 28px 24px;
       gap: 0;
     }
     img.icon {
@@ -203,7 +209,7 @@ function aboutHtml(input: {
     }
     button:active { filter: brightness(0.95); }
     .copyright {
-      margin-block-start: 28px;
+      margin: 28px 0 0;
       color: ${tertiary};
       font-size: 11px;
     }
@@ -259,7 +265,9 @@ export function showAboutWindow(options: AboutWindowOptions): void {
 
   const win = new BrowserWindow({
     width: 400,
-    height: info.builtAt === null ? 400 : 420,
+    height: info.builtAt === null ? 400 : 424,
+    useContentSize: true,
+    backgroundColor: dark ? "#2c2c2e" : "#f5f5f7",
     resizable: false,
     minimizable: false,
     maximizable: false,
