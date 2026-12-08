@@ -70,6 +70,13 @@ describe("Toolbar Controls", () => {
   it("leaves out More when not given", () => {
     expect(html(<ToolbarControls {...props} />)).not.toContain("dw-glass-icon-button");
   });
+
+  it("leaves out the Layout Switch when layout is omitted", () => {
+    const { layout: _layout, onLayoutChange: _onLayout, ...withoutLayout } = props;
+    const markup = html(<ToolbarControls {...withoutLayout} />);
+    expect(markup).not.toContain("dw-layout-switch");
+    expect(markup).toContain("dw-locale-menu");
+  });
 });
 
 describe("Locale Menu", () => {

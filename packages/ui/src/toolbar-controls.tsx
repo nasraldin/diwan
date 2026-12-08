@@ -4,12 +4,13 @@ import { type FlowLayout, LayoutSwitch } from "./layout-switch.js";
 import { type LocaleOption, LocaleMenu } from "./locale-menu.js";
 
 export interface ToolbarControlsProps {
-  layout: FlowLayout;
-  onLayoutChange: (value: FlowLayout) => void;
+  /** When omitted, the Layout Switch is hidden (e.g. Skip setup, where layout does not apply). */
+  layout?: FlowLayout;
+  onLayoutChange?: (value: FlowLayout) => void;
   /** Accessible name of the Layout Switch (e.g. “Layout”). */
-  layoutLabel: string;
-  conversationLabel: string;
-  stepByStepLabel: string;
+  layoutLabel?: string;
+  conversationLabel?: string;
+  stepByStepLabel?: string;
   language: "en" | "ar";
   /** The languages the Locale Menu offers. */
   languages: readonly LocaleOption<"en" | "ar">[];
@@ -38,15 +39,23 @@ export function ToolbarControls({
   more,
   className,
 }: Readonly<ToolbarControlsProps>): React.JSX.Element {
+  const showLayout =
+    layout !== undefined &&
+    onLayoutChange !== undefined &&
+    layoutLabel !== undefined &&
+    conversationLabel !== undefined &&
+    stepByStepLabel !== undefined;
   return (
     <div className={cx("dw-toolbar-controls", className)}>
-      <LayoutSwitch
-        value={layout}
-        onChange={onLayoutChange}
-        label={layoutLabel}
-        conversationLabel={conversationLabel}
-        stepByStepLabel={stepByStepLabel}
-      />
+      {showLayout && (
+        <LayoutSwitch
+          value={layout}
+          onChange={onLayoutChange}
+          label={layoutLabel}
+          conversationLabel={conversationLabel}
+          stepByStepLabel={stepByStepLabel}
+        />
+      )}
       <LocaleMenu
         value={language}
         options={languages}
