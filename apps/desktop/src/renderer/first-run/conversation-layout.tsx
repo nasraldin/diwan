@@ -64,6 +64,7 @@ export function ConversationLayout({
   controlPlane,
   onSignIn,
   onSkipSetup,
+  shell = true,
   asides: controlledAsides,
   onAside,
 }: Readonly<
@@ -454,20 +455,8 @@ export function ConversationLayout({
     }
   };
 
-  return (
-    <GuidedWindow
-      toolbar={toolbar}
-      step={Math.max(1, STEP_NUMBER[state.step])}
-      subtitle={t(timeLeftKey(STEP_NUMBER[state.step]))}
-      state={state}
-      page="conversation"
-      controlPlane={controlPlane}
-      onRetryControlPlane={() => {
-        void actions.retryControlPlane();
-      }}
-      onGoToStep={actions.goToStep}
-      {...(onSkipSetup === undefined ? {} : { onSkipSetup })}
-    >
+  const pageBody = (
+    <>
       <main className="dw-chat" data-panel={panel || undefined}>
         <div className="dw-chat__column">
           <div className="dw-chat__scroll" ref={scroller} onScroll={onScroll}>
@@ -499,6 +488,24 @@ export function ConversationLayout({
           />
         )}
       </AnimatePresence>
+    </>
+  );
+  if (!shell) return pageBody;
+  return (
+    <GuidedWindow
+      toolbar={toolbar}
+      step={Math.max(1, STEP_NUMBER[state.step])}
+      subtitle={t(timeLeftKey(STEP_NUMBER[state.step]))}
+      state={state}
+      page="conversation"
+      controlPlane={controlPlane}
+      onRetryControlPlane={() => {
+        void actions.retryControlPlane();
+      }}
+      onGoToStep={actions.goToStep}
+      {...(onSkipSetup === undefined ? {} : { onSkipSetup })}
+    >
+      {pageBody}
     </GuidedWindow>
   );
 }

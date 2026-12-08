@@ -3,10 +3,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { ConnectionState, ControlPlaneStatus, FlowLayout } from "../../main/api.js";
 import { useT } from "../i18n.js";
-import { SCREEN_TRANSITION } from "../motion.js";
-import { FlowToolbar, QuickSkipView } from "./chrome.js";
+import { EASE_SMOOTH, SCREEN_TRANSITION } from "../motion.js";
+import { FlowToolbar, GuidedWindow, QuickSkipView, timeLeftKey } from "./chrome.js";
 import { ConversationLayout } from "./conversation-layout.js";
-import { type FlowState, stepIndex } from "./flow.js";
+import { type FlowState, STEP_NUMBER, stepIndex } from "./flow.js";
 import { localisedSuggestion } from "./forms.js";
 import { StepsLayout } from "./steps-layout.js";
 import type { Aside } from "./transcript.js";
@@ -24,6 +24,11 @@ export interface LayoutProps {
   onSignIn: () => void;
   /** Quick personal start: ask only for a name and apply smart local defaults. */
   onSkipSetup?: () => void;
+  /**
+   * When false, only the page is returned. First run keeps one window chrome mounted
+   * so switching Conversation and Step by step does not replay the whole window.
+   */
+  shell?: boolean;
 }
 
 /**
@@ -139,12 +144,44 @@ export function FirstRun({
   } else if (state.step === "welcome") {
     viewKey = `welcome-${layout}`;
     screen = <Welcome {...props} layout={layout} />;
-  } else if (layout === "conversation") {
-    viewKey = layout;
-    screen = <ConversationLayout {...props} asides={asides} onAside={addAside} />;
   } else {
-    viewKey = layout;
-    screen = <StepsLayout {...props} />;
+    // One chrome for both layouts. Only the page crossfades, so the sidebar,
+    // toolbar and backdrop stay put.
+    viewKey = "guided";
+    const stepNo = Math.max(1, STEP_NUMBER[viewState.step]);
+    const page = layout === "conversation" ? "conversation" : "steps";
+    screen = (
+      <GuidedWindow
+        toolbar={toolbar}
+        step={stepNo}
+        subtitle={t(timeLeftKey(stepNo))}
+        state={viewState}
+        page={page}
+        controlPlane={controlPlane}
+        onRetryControlPlane={() => {
+          void actions.retryControlPlane();
+        }}
+        onGoToStep={actions.goToStep}
+        onSkipSetup={openSkip}
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={layout}
+            className="dw-guided-page"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16, ease: EASE_SMOOTH }}
+          >
+            {layout === "conversation" ? (
+              <ConversationLayout {...props} shell={false} asides={asides} onAside={addAside} />
+            ) : (
+              <StepsLayout {...props} shell={false} />
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </GuidedWindow>
+    );
   }
   return (
     <AnimatePresence mode="wait" initial={false}>

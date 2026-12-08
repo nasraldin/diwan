@@ -13,6 +13,19 @@
   font-family: var(--ds-font-sans);
 }
 
+/* Page swap between Conversation and Step by step. Fills the flow so absolute pages
+   still measure against the window, without moving the sidebar or the backdrop. */
+.dw-guided-page {
+  position: absolute;
+  inset: 0;
+  /* The box covers the window so absolute pages keep their coordinates. Clicks pass
+     through to the sidebar, title and toolbar; only the page itself handles them. */
+  pointer-events: none;
+}
+.dw-guided-page > * {
+  pointer-events: auto;
+}
+
 /* The window can be dragged by its empty top band (macOS hidden-inset title bar). */
 /* The Window Backdrop stays behind the window's content (the flow is its own stacking context). */
 .dw-flow > .dw-backdrop {

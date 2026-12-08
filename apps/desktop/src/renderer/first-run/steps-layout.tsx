@@ -94,6 +94,7 @@ export function StepsLayout({
   controlPlane,
   onSignIn,
   onSkipSetup,
+  shell = true,
 }: Readonly<LayoutProps>): React.JSX.Element {
   const { t, dir } = useT();
   const titleId = useId();
@@ -142,6 +143,102 @@ export function StepsLayout({
   const canBack = backTarget(state) !== undefined;
   const slideOffset = (forward ? 36 : -36) * (dir === "rtl" ? -1 : 1);
 
+  const pageBody = (
+    <form
+      ref={formRef}
+      className="dw-fr-page"
+      aria-labelledby={titleId}
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (canSubmit) page.primary.onClick();
+      }}
+      onKeyDown={(event) => {
+        if (
+          event.key !== "Enter" ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.altKey ||
+          event.shiftKey ||
+          event.nativeEvent.isComposing ||
+          event.defaultPrevented
+        ) {
+          return;
+        }
+        if (!(event.target instanceof HTMLInputElement)) return;
+        if (["button", "submit", "reset", "radio", "checkbox"].includes(event.target.type)) {
+          return;
+        }
+        event.preventDefault();
+        if (canSubmit) page.primary.onClick();
+        else focusNextEmptyInput(formRef.current, event.target);
+      }}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={step}
+          className="dw-fr-page__content"
+          initial={{ opacity: 0, x: slideOffset, filter: "blur(4px)" }}
+          animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+          exit={{ opacity: 0, x: -slideOffset * 0.55, filter: "blur(3px)" }}
+          transition={STEP_TRANSITION}
+        >
+          <header className="dw-fr-page__header">
+            <p className="dw-fr-page__overline">{page.overline}</p>
+            <h1 ref={titleRef} id={titleId} className="dw-fr-page__title" tabIndex={-1}>
+              {page.title}
+            </h1>
+            <p className="dw-fr-page__lead">{page.lead}</p>
+          </header>
+          <div className="dw-fr-page__body" data-step={step}>
+            {page.body}
+            {showError && <InlineAlert tone="Error" title={t(state.error ?? "")} />}
+          </div>
+        </motion.div>
+      </AnimatePresence>
+      <footer className="dw-fr-page__footer">
+        {canBack && (
+          <CapsuleButton
+            variant="Glass"
+            size="LG"
+            icon={dir === "rtl" ? "Arrow Right" : "Arrow Left"}
+            className="dw-fr-page__back"
+            disabled={state.busy || pending}
+            onClick={actions.back}
+          >
+            {t("firstRun.steps.back")}
+          </CapsuleButton>
+        )}
+        <div className="dw-fr-page__actions">
+          {page.hint !== undefined && <p className="dw-fr-page__hint">{page.hint}</p>}
+          {page.secondary !== undefined && (
+            <CapsuleButton
+              variant="Glass"
+              size="LG"
+              disabled={page.secondary.disabled === true}
+              onClick={page.secondary.onClick}
+            >
+              {page.secondary.label}
+            </CapsuleButton>
+          )}
+          <CapsuleButton
+            type="submit"
+            variant="Prominent"
+            size="LG"
+            shortcut="⌘↵"
+            disabled={page.primary.disabled === true}
+            loading={page.primary.loading === true}
+            {...(page.primary.loadingLabel === undefined
+              ? {}
+              : { loadingLabel: page.primary.loadingLabel })}
+          >
+            {page.primary.label}
+          </CapsuleButton>
+        </div>
+      </footer>
+    </form>
+  );
+  if (!shell) return pageBody;
   return (
     <GuidedWindow
       toolbar={toolbar}
@@ -156,99 +253,7 @@ export function StepsLayout({
       onGoToStep={actions.goToStep}
       {...(onSkipSetup === undefined ? {} : { onSkipSetup })}
     >
-      <form
-        ref={formRef}
-        className="dw-fr-page"
-        aria-labelledby={titleId}
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (canSubmit) page.primary.onClick();
-        }}
-        onKeyDown={(event) => {
-          if (
-            event.key !== "Enter" ||
-            event.metaKey ||
-            event.ctrlKey ||
-            event.altKey ||
-            event.shiftKey ||
-            event.nativeEvent.isComposing ||
-            event.defaultPrevented
-          ) {
-            return;
-          }
-          if (!(event.target instanceof HTMLInputElement)) return;
-          if (["button", "submit", "reset", "radio", "checkbox"].includes(event.target.type)) {
-            return;
-          }
-          event.preventDefault();
-          if (canSubmit) page.primary.onClick();
-          else focusNextEmptyInput(formRef.current, event.target);
-        }}
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={step}
-            className="dw-fr-page__content"
-            initial={{ opacity: 0, x: slideOffset, filter: "blur(4px)" }}
-            animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-            exit={{ opacity: 0, x: -slideOffset * 0.55, filter: "blur(3px)" }}
-            transition={STEP_TRANSITION}
-          >
-            <header className="dw-fr-page__header">
-              <p className="dw-fr-page__overline">{page.overline}</p>
-              <h1 ref={titleRef} id={titleId} className="dw-fr-page__title" tabIndex={-1}>
-                {page.title}
-              </h1>
-              <p className="dw-fr-page__lead">{page.lead}</p>
-            </header>
-            <div className="dw-fr-page__body" data-step={step}>
-              {page.body}
-              {showError && <InlineAlert tone="Error" title={t(state.error ?? "")} />}
-            </div>
-          </motion.div>
-        </AnimatePresence>
-        <footer className="dw-fr-page__footer">
-          {canBack && (
-            <CapsuleButton
-              variant="Glass"
-              size="LG"
-              icon={dir === "rtl" ? "Arrow Right" : "Arrow Left"}
-              className="dw-fr-page__back"
-              disabled={state.busy || pending}
-              onClick={actions.back}
-            >
-              {t("firstRun.steps.back")}
-            </CapsuleButton>
-          )}
-          <div className="dw-fr-page__actions">
-            {page.hint !== undefined && <p className="dw-fr-page__hint">{page.hint}</p>}
-            {page.secondary !== undefined && (
-              <CapsuleButton
-                variant="Glass"
-                size="LG"
-                disabled={page.secondary.disabled === true}
-                onClick={page.secondary.onClick}
-              >
-                {page.secondary.label}
-              </CapsuleButton>
-            )}
-            <CapsuleButton
-              type="submit"
-              variant="Prominent"
-              size="LG"
-              shortcut="⌘↵"
-              disabled={page.primary.disabled === true}
-              loading={page.primary.loading === true}
-              {...(page.primary.loadingLabel === undefined
-                ? {}
-                : { loadingLabel: page.primary.loadingLabel })}
-            >
-              {page.primary.label}
-            </CapsuleButton>
-          </div>
-        </footer>
-      </form>
+      {pageBody}
     </GuidedWindow>
   );
 }
