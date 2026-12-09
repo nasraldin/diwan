@@ -11,6 +11,7 @@ import {
   type RunSpec,
   TokenPair,
 } from "@diwan/contracts";
+import { catalogs } from "@diwan/i18n";
 import { FileKeyStore, RunnerDaemon, type RunnerDaemonOptions, enroll } from "@diwan/runner";
 import { type ElectronApplication, type Page, _electron } from "playwright-core";
 import { pino } from "pino";
@@ -225,6 +226,11 @@ describe("desktop shell", () => {
 
     // Reload so the window enters Sign-in with the owner present.
     await page.reload();
+    const password = page.locator('input[type="password"]');
+    await password.waitFor({ state: "visible" });
+    await password.fill(OWNER.password);
+    await password.press("Enter");
+    await page.locator(".dw-app").waitFor({ state: "visible" });
   }, 360_000);
 
   afterAll(async () => {
@@ -253,13 +259,7 @@ describe("desktop shell", () => {
     expect(permissions).toEqual({ notification: "denied", clipboard: "refused" });
   });
 
-  it("signs in, renders the shell chrome, and toggles sidebar and direction", async () => {
-    const passwordInput = page.locator('input[type="password"]');
-    await passwordInput.waitFor({ state: "visible", timeout: 30_000 });
-    await passwordInput.fill(OWNER.password);
-    await page.locator('form button[type="submit"]').first().click();
-
-    await page.locator(".dw-app").waitFor({ state: "visible", timeout: 30_000 });
+  it("renders the signed-in shell and toggles sidebar and direction", async () => {
     await expect.poll(() => page.locator(".dw-sidebar").getAttribute("data-mode")).toBe("expanded");
     await expect.poll(() => page.locator("header.dw-app__toolbar").isVisible()).toBe(true);
     await expect.poll(() => page.locator("main.dw-app__page").isVisible()).toBe(true);
@@ -273,10 +273,16 @@ describe("desktop shell", () => {
     await expect.poll(() => page.locator(".dw-sidebar").getAttribute("data-mode")).toBe("expanded");
 
     // Settings modal opens and switches RTL <-> LTR.
-    await page.keyboard.press("Control+,");
+    await page
+      .locator(".dw-sidebar")
+      .getByRole("button", { name: catalogs.en["nav.settings"], exact: true })
+      .click();
     const settings = page.locator("dialog.dw-settings-modal[open]");
     await settings.waitFor({ state: "visible" });
-    await settings.locator(".dw-settings-modal__sidebar button").nth(1).click();
+    await settings
+      .locator(".dw-settings-modal__nav")
+      .getByRole("button", { name: catalogs.en["prefs.nav.language"], exact: true })
+      .click();
     const langRadios = settings.locator('.dw-language-switch [role="radio"]');
     await langRadios.nth(1).click();
     await expect.poll(pageDir).toBe("rtl");
@@ -298,28 +304,36 @@ describe("desktop shell", () => {
     await page.locator(".dw-toolbar-assistant").click();
     const sidePanel = page.locator(".dw-side-panel");
     await sidePanel.waitFor({ state: "visible" });
-    await sidePanel.locator(".dw-side-panel__win-actions button").last().click();
+    await sidePanel
+      .locator(".dw-side-panel__win-actions")
+      .getByRole("button", { name: catalogs.en["common.close"], exact: true })
+      .click();
     await sidePanel.waitFor({ state: "hidden" });
 
     // Side Workspace opens and closes via its Close button
-    await page.locator("header.dw-app__toolbar .dw-toolbar-trailing > button").last().click();
+    await page
+      .locator("header.dw-app__toolbar")
+      .getByRole("button", { name: catalogs.en["sideWorkspace.toggle"], exact: true })
+      .click();
     const sideWs = page.locator(".dw-side-workspace");
     await sideWs.waitFor({ state: "visible" });
-    await sideWs.locator(".dw-side-workspace__actions button").last().click();
+    await sideWs
+      .locator(".dw-side-workspace__actions")
+      .getByRole("button", { name: catalogs.en["common.close"], exact: true })
+      .click();
     await sideWs.waitFor({ state: "hidden" });
   });
 
   it("navigates sidebar sections without leaving stale active highlights", async () => {
-    const navButtons = page.locator(".dw-sidebar .dw-nav-item");
-    const count = await navButtons.count();
-    expect(count).toBeGreaterThanOrEqual(5);
+    const sidebar = page.locator(".dw-sidebar");
+    const usage = sidebar.getByRole("button", { name: catalogs.en["nav.usage"], exact: true });
+    const home = sidebar.getByRole("button", { name: catalogs.en["nav.home"], exact: true });
 
-    // Click Usage (index 4) then Home (index 0) and verify active state updates cleanly.
-    await navButtons.nth(4).click();
-    await expect.poll(() => navButtons.nth(4).getAttribute("aria-current")).toBe("page");
-    await navButtons.nth(0).click();
-    await expect.poll(() => navButtons.nth(0).getAttribute("aria-current")).toBe("page");
-    await expect.poll(() => navButtons.nth(4).getAttribute("aria-current")).toBeNull();
+    await usage.click();
+    await expect.poll(() => usage.getAttribute("aria-current")).toBe("page");
+    await home.click();
+    await expect.poll(() => home.getAttribute("aria-current")).toBe("page");
+    await expect.poll(() => usage.getAttribute("aria-current")).toBeNull();
   });
 
   it("starts a live run through the node and runner, streams events, and survives quit", async () => {
@@ -352,7 +366,10 @@ describe("desktop shell", () => {
     await page.evaluate((id) => {
       (globalThis as unknown as { location: { hash: string } }).location.hash = `#/runs/${id}`;
     }, runId);
-    await page.locator(".dw-timeline-event").first().waitFor({ state: "visible", timeout: 30_000 });
+    await page
+      .locator(".dw-timeline-event")
+      .getByText("Working on task", { exact: true })
+      .waitFor({ state: "visible", timeout: 30_000 });
 
     // Quit Electron and verify the run is still active on the node.
     await saveCoverage?.();

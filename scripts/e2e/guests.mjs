@@ -73,14 +73,14 @@ pnpm turbo run build --filter=@diwan/desktop...
 cd ~ && rm -rf ${GUEST_REPO}`;
 }
 
-function runTests({ session }) {
+function runTests({ session, keychain = "" }) {
   return `set -euo pipefail
 export PATH="$HOME/.e2e-node/bin:$HOME/.e2e-go/bin:$PATH"
 ${session}
 cd ${GUEST_REPO}
 pnpm install --frozen-lockfile --prefer-offline
 pnpm turbo run build --filter=@diwan/desktop...
-pnpm --filter @diwan/desktop run test:e2e`;
+${keychain}pnpm --filter @diwan/desktop run test:e2e`;
 }
 
 /** The logged-in GNOME session (Wayland, with XWayland), for a test started over SSH. */
@@ -201,7 +201,7 @@ export function recipe(guest, system) {
       ...posixCopy,
       installTools: (tools) => installTools(tools, "darwin-arm64", "shasum -a 256 -c -"),
       warmCaches: warmCaches("darwin-arm64"),
-      runTests: runTests({ session: "" }),
+      runTests: runTests({ session: "", keychain: "bash scripts/e2e/macos-keychain.sh " }),
     };
   }
   if (guest === "linux") {
