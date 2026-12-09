@@ -1,17 +1,20 @@
 import {
+  AgentChip,
   CapsuleButton,
   ChatBubble,
   ChecklistItem,
   ChoiceCard,
   ChoiceCardGroup,
   Composer,
-  ConfirmationCard,
   DeliveryRow,
   DigestCard,
   EmptyState,
   GlassIconButton,
+  Icon,
   InlineAlert,
-  KpiTile,
+  ModalShell,
+  Progress,
+  RunRow,
   NotificationItem,
   SettingsGroup,
   SettingsRow,
@@ -28,6 +31,7 @@ import { type KeyboardEvent, useState } from "react";
 
 import { useT } from "../../i18n.js";
 import { navigate } from "../../route.js";
+import { useShell } from "../../shell/shell-context.js";
 import { PreviewHeading, PreviewRows } from "./lifecycle.js";
 
 const inboxTabs = ["needsYou", "updates", "info"] as const;
@@ -37,58 +41,77 @@ const homeStates = ["ready", "clear", "paused", "offline"] as const;
 type InboxState = (typeof inboxStates)[number];
 type HomeState = (typeof homeStates)[number];
 
-function QuestionPreview(): React.JSX.Element {
+function QuestionPreview({
+  inline = false,
+  onAnswered,
+}: Readonly<{ inline?: boolean; onAnswered?: () => void }> = {}): React.JSX.Element {
   const { t } = useT();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(inline);
   const [draft, setDraft] = useState("");
   const [answer, setAnswer] = useState("");
   return (
-    <div className="dw-review-section">
-      <NotificationItem
-        severity="needs-you"
-        title={t("dashboardPreview.questionTitle")}
-        body={t("dashboardPreview.question")}
-        timestamp="AJR-142"
-        read={answer !== ""}
-        {...(answer === "" && !editing
-          ? {
-              actionLabel: t("dashboardPreview.answer"),
-              onAction: () => {
-                setEditing(true);
-              },
-            }
-          : {})}
-      />
+    <div
+      className={inline ? "dw-review-card dw-home-preview-question" : "dw-review-section"}
+      data-answered={answer !== "" || undefined}
+    >
+      {inline ? (
+        <div className="dw-review-list">
+          <span className="dw-type-caption dw-text-secondary">
+            {t("planPreview.role.builder")} · <bdi>AJR-142</bdi>
+          </span>
+          <strong>{t("dashboardPreview.question")}</strong>
+        </div>
+      ) : (
+        <NotificationItem
+          severity="needs-you"
+          title={t("dashboardPreview.questionTitle")}
+          body={t("dashboardPreview.question")}
+          timestamp="AJR-142"
+          read={answer !== ""}
+          {...(answer === "" && !editing
+            ? {
+                actionLabel: t("dashboardPreview.answer"),
+                onAction: () => {
+                  setEditing(true);
+                },
+              }
+            : {})}
+        />
+      )}
       {editing && (
         <form
-          className="dw-review-card dw-review-fields"
+          className={inline ? "dw-review-fields" : "dw-review-card dw-review-fields"}
           onSubmit={(event) => {
             event.preventDefault();
             if (!draft.trim()) return;
             setAnswer(draft.trim());
             setEditing(false);
+            onAnswered?.();
           }}
         >
           <TextField
             label={t("dashboardPreview.yourAnswer")}
-            autoFocus
+            autoFocus={!inline}
+            placeholder={t("taskFrames.answerPlaceholder")}
             value={draft}
             onChange={(event) => {
               setDraft(event.target.value);
             }}
           />
           <div className="dw-review-actions">
-            <CapsuleButton type="submit" disabled={!draft.trim()}>
+            <CapsuleButton variant="Prominent" type="submit" disabled={!draft.trim()}>
               {t("dashboardPreview.sendAnswer")}
             </CapsuleButton>
-            <CapsuleButton
-              variant="Glass"
-              onClick={() => {
-                setEditing(false);
-              }}
-            >
-              {t("common.cancel")}
-            </CapsuleButton>
+            {!inline && (
+              <CapsuleButton
+                variant="Glass"
+                onClick={() => {
+                  setEditing(false);
+                }}
+              >
+                {t("common.cancel")}
+              </CapsuleButton>
+            )}
           </div>
         </form>
       )}
@@ -103,31 +126,288 @@ function QuestionPreview(): React.JSX.Element {
   );
 }
 
+const homeRuns = [
+  {
+    id: "AJR-147",
+    title: "lifecycle.discussion.subject",
+    activity: "workPreview.writingTests",
+    met: 3,
+    cost: "$0.42",
+  },
+  {
+    id: "AJR-139",
+    title: "workPreview.pagination",
+    activity: "homeFrames.fixingComments",
+    met: 4,
+    cost: "$0.18",
+  },
+  {
+    id: "DW-24",
+    title: "homeFrames.telegram",
+    activity: "workPreview.readFiles",
+    met: 1,
+    cost: "$0.06",
+  },
+] as const;
+
 export function HomePreview({
   initial = "ready",
   started,
   reviewResolved = false,
   onReview,
+  onDeny,
+  backdrop = false,
 }: Readonly<{
   initial?: HomeState;
   started?: readonly { id: string; title: string }[];
   reviewResolved?: boolean;
   onReview?: () => void;
+  onDeny?: () => void;
+  backdrop?: boolean;
 }> = {}): React.JSX.Element {
   const { t } = useT();
+  const { ownerName } = useShell();
   const [state, setState] = useState<HomeState>(initial);
   const [confirm, setConfirm] = useState(false);
   const [retro, setRetro] = useState(false);
+  const [answered, setAnswered] = useState(false);
+  const [muted, setMuted] = useState<readonly string[]>([]);
+  const paused = state === "paused";
+  const clear = state === "clear";
+  const runCount = homeRuns.length + (started?.length ?? 0);
+  const needsCount = clear ? 0 : Number(!reviewResolved) + Number(!answered) + 1;
+  const openRun = () => {
+    navigate({ page: "design", screen: "run" });
+  };
+  const deny =
+    onDeny ??
+    (() => {
+      navigate({ page: "design", screen: "approval-deny" });
+    });
+  const review =
+    onReview ??
+    (() => {
+      navigate({ page: "design", screen: "approval" });
+    });
 
   return (
-    <div className="dw-review-section">
-      <PreviewHeading title={t("nav.home")}>
-        <label>
-          {t("languagesPreview.scenario")}{" "}
+    <div className="dw-review-section dw-home-preview">
+      <div className="dw-home-preview-layout">
+        <div className="dw-review-section dw-home-preview-main">
+          <PreviewHeading
+            title={t("home.greeting.afternoon", { name: ownerName })}
+            body={
+              paused
+                ? t("homeFrames.allPaused")
+                : t("home.summary", { running: runCount, machines: 2 })
+            }
+          >
+            {!backdrop && (
+              <CapsuleButton
+                variant="Glass"
+                onClick={() => {
+                  if (paused) setState("ready");
+                  else setConfirm(true);
+                }}
+              >
+                {t(paused ? "shell.resumeAll" : "shell.pauseAll")}
+              </CapsuleButton>
+            )}
+          </PreviewHeading>
+          {state === "offline" && (
+            <InlineAlert
+              tone="Info"
+              title={t("home.offline.title", { time: "14:02" })}
+              body={t("home.offline.body")}
+            />
+          )}
+          {paused && (
+            <InlineAlert
+              tone="Warning"
+              title={t("home.paused.title")}
+              body={t("homeFrames.pausedBody")}
+            />
+          )}
+          <section className="dw-review-fields">
+            <div className="dw-review-actions">
+              <h2 className="dw-type-title-m dw-task-title">{t("home.needsYou")}</h2>
+              {needsCount > 0 && (
+                <Tag tone="warning" mono>
+                  {String(needsCount)}
+                </Tag>
+              )}
+            </div>
+            {clear ? (
+              <EmptyState
+                icon="Inbox"
+                title={t("home.allClear.title")}
+                body={t("home.allClear.body", { agents: runCount })}
+                action={
+                  <CapsuleButton
+                    variant="Prominent"
+                    onClick={() => {
+                      navigate({ page: "design", screen: "board" });
+                    }}
+                  >
+                    {t("home.allClear.openBoard")}
+                  </CapsuleButton>
+                }
+              />
+            ) : (
+              <>
+                {!reviewResolved && (
+                  <div className="dw-review-card dw-home-attention dw-home-approval">
+                    <span className="dw-home-attention__icon">
+                      <Icon name="Shield" size={18} />
+                    </span>
+                    <div className="dw-home-attention__text">
+                      <strong>{t("dashboardPreview.merge")}</strong>
+                      <span className="dw-type-caption dw-text-secondary">
+                        {t("homeFrames.mergeContext")} · <bdi>AJR-142</bdi>
+                      </span>
+                    </div>
+                    <CapsuleButton variant="Glass" onClick={deny}>
+                      {t("approvalPreview.deny")}
+                    </CapsuleButton>
+                    <CapsuleButton variant="Prominent" onClick={review}>
+                      {t("approvalPreview.approve")}
+                    </CapsuleButton>
+                  </div>
+                )}
+                <QuestionPreview
+                  inline
+                  onAnswered={() => {
+                    setAnswered(true);
+                  }}
+                />
+                <button
+                  type="button"
+                  className="dw-review-card dw-home-attention dw-home-failed"
+                  onClick={openRun}
+                >
+                  <span className="dw-home-attention__dot" aria-hidden="true" />
+                  <bdi className="dw-type-caption dw-text-secondary">AJR-151</bdi>
+                  <strong>{t("homeFrames.failedReceipt")}</strong>
+                </button>
+              </>
+            )}
+          </section>
+          <section className="dw-review-fields">
+            <div className="dw-review-actions">
+              <h2 className="dw-type-title-m dw-task-title">{t("home.runningNow")}</h2>
+              <Tag tone="neutral" mono>
+                {String(runCount)}
+              </Tag>
+            </div>
+            {homeRuns.map((run) => {
+              const runPaused = paused || muted.includes(run.id);
+              return (
+                <RunRow
+                  key={run.id}
+                  agent={
+                    <AgentChip
+                      provider="Claude"
+                      agentName={t("planPreview.role.builder")}
+                      role={t("homeFrames.implementer")}
+                    />
+                  }
+                  taskKey={run.id}
+                  title={t(run.title)}
+                  activity={t(runPaused ? "homeFrames.pausedStep" : run.activity)}
+                  state={runPaused ? "Paused" : "Running"}
+                  criteria={{ met: run.met, total: 5 }}
+                  cost={run.cost}
+                  onOpen={openRun}
+                  control={{
+                    label: t(runPaused ? "run.action.resume" : "run.action.pause"),
+                    disabled: paused,
+                    onClick: () => {
+                      setMuted(
+                        runPaused ? muted.filter((id) => id !== run.id) : [...muted, run.id],
+                      );
+                    },
+                  }}
+                />
+              );
+            })}
+            {(started ?? []).map(({ id, title }) => (
+              <RunRow
+                key={id}
+                agent={<AgentChip provider="Claude" agentName={t("planPreview.role.builder")} />}
+                taskKey={id}
+                title={title}
+                activity={t("workPreview.start")}
+                state={paused ? "Paused" : "Running"}
+                criteria={null}
+                cost=""
+                onOpen={openRun}
+              />
+            ))}
+          </section>
+          {!clear && (
+            <div className="dw-review-fields">
+              <h2 className="dw-type-title-m dw-task-title">{t("home.sinceYouLastLooked")}</h2>
+              <DigestCard
+                summary={t("dashboardPreview.digest")}
+                byline={t("dashboardPreview.byline")}
+                actionLabel={t("dashboardPreview.retro")}
+                onAction={() => {
+                  setRetro(true);
+                }}
+              />
+            </div>
+          )}
+        </div>
+        <aside className="dw-review-section dw-home-preview-aside">
+          <section className="dw-review-fields">
+            <h2 className="dw-type-title-m dw-task-title">{t("home.usageToday")}</h2>
+            <button
+              className="dw-review-card dw-home-provider"
+              type="button"
+              onClick={() => {
+                navigate({ page: "design", screen: "usage" });
+              }}
+            >
+              <AgentChip provider="Claude" agentName="Claude Max" role={t("installation.active")} />
+              <Progress value={0.42} />
+              <span className="dw-type-caption dw-text-secondary">
+                {t("homeFrames.activeUsage")}
+              </span>
+            </button>
+            <button
+              className="dw-review-card dw-home-provider"
+              type="button"
+              onClick={() => {
+                navigate({ page: "design", screen: "usage" });
+              }}
+            >
+              <AgentChip provider="Codex" agentName="Codex" role={t("homeFrames.cooldown")} />
+              <Progress value={1} tone="Warning" />
+              <span className="dw-type-caption dw-text-secondary">
+                {t("homeFrames.limitReset")}
+              </span>
+            </button>
+          </section>
+          {!clear && (
+            <PreviewRows
+              title={t("home.readyQueue")}
+              rows={[
+                { id: "AJR-151", title: t("workPreview.receipt"), description: <bdi>AJR-151</bdi> },
+                { id: "AJR-152", title: t("workPreview.report"), description: <bdi>AJR-152</bdi> },
+                { id: "AJR-153", title: t("homeFrames.webhooks"), description: <bdi>AJR-153</bdi> },
+              ]}
+            />
+          )}
+        </aside>
+      </div>
+      {!backdrop && (
+        <label className="dw-select-field dw-home-preview-controls">
+          <span>{t("languagesPreview.scenario")}</span>
           <select
             value={state}
             onChange={(event) => {
-              setState(event.target.value as HomeState);
+              const next = homeStates.find((id) => id === event.currentTarget.value);
+              if (next !== undefined) setState(next);
             }}
           >
             {homeStates.map((id) => (
@@ -137,158 +417,29 @@ export function HomePreview({
             ))}
           </select>
         </label>
-        <CapsuleButton
-          variant="Glass"
-          onClick={() => {
-            if (state === "paused") setState("ready");
-            else setConfirm(true);
-          }}
-        >
-          {t(state === "paused" ? "shell.resumeAll" : "shell.pauseAll")}
-        </CapsuleButton>
-      </PreviewHeading>
-      {state === "offline" && (
-        <InlineAlert
-          tone="Warning"
-          title={t("home.offline.reconnecting")}
-          body={t("home.offline.body")}
-        />
       )}
-      {state === "paused" && (
-        <InlineAlert tone="Warning" title={t("home.paused.title")} body={t("home.paused.body")} />
-      )}
-      <div className="dw-review-two-columns">
-        <section className="dw-review-section">
-          <div className="dw-review-actions">
-            <h2 className="dw-type-title-m">{t("home.needsYou")}</h2>
-            <Tag tone="neutral" mono>
-              {String(state === "clear" ? 0 : reviewResolved || state === "offline" ? 1 : 2)}
-            </Tag>
-          </div>
-          {state === "clear" ? (
-            <EmptyState
-              icon="Check"
-              title={t("home.allClear.title")}
-              body={t("home.allClear.body", { agents: started?.length ?? 0 })}
-              action={
-                <CapsuleButton
-                  onClick={() => {
-                    navigate({ page: "design", screen: "board" });
-                  }}
-                >
-                  {t("home.allClear.openBoard")}
-                </CapsuleButton>
-              }
-            />
-          ) : (
-            <>
-              {(!reviewResolved || state === "offline") && (
-                <NotificationItem
-                  severity="critical"
-                  title={t("dashboardPreview.merge")}
-                  body={t("dashboardPreview.mergeProof")}
-                  timestamp="AJR-142"
-                  actionLabel={t("approvalPreview.review")}
-                  onAction={
-                    onReview ??
-                    (() => {
-                      navigate({ page: "design", screen: "approval" });
-                    })
-                  }
-                />
-              )}
-              {state === "offline" ? null : <QuestionPreview />}
-            </>
-          )}
-        </section>
-        <div className="dw-review-section">
-          <PreviewRows
-            title={t("home.runningNow")}
-            rows={[
-              {
-                title: <bdi>AJR-147</bdi>,
-                description: t("lifecycle.discussion.subject"),
-                end: (
-                  <CapsuleButton
-                    variant="Glass"
-                    onClick={() => {
-                      navigate({ page: "design", screen: "run" });
-                    }}
-                  >
-                    {t("common.open")}
-                  </CapsuleButton>
-                ),
-              },
-              { title: <bdi>AJR-139</bdi>, description: t("workPreview.pagination") },
-              ...(started ?? []).map(({ id, title }) => ({
-                id,
-                title: <bdi>{id}</bdi>,
-                description: title,
-                end: <Tag tone="running">{t("workPreview.run.running")}</Tag>,
-              })),
-            ]}
-          />
-          <PreviewRows
-            title={t("home.readyQueue")}
-            rows={
-              state === "clear"
-                ? []
-                : [
-                    {
-                      id: "AJR-151",
-                      title: t("workPreview.receipt"),
-                      description: <bdi>AJR-151</bdi>,
-                    },
-                    {
-                      id: "AJR-152",
-                      title: t("workPreview.report"),
-                      description: <bdi>AJR-152</bdi>,
-                    },
-                  ]
-            }
-          />
-          <div className="dw-review-section">
-            <div className="dw-preview-split">
-              <h2 className="dw-type-title-m">{t("home.usageToday")}</h2>
-              <CapsuleButton
-                variant="Plain"
-                onClick={() => {
-                  navigate({ page: "design", screen: "usage" });
-                }}
-              >
-                {t("home.usageToday.open")}
-              </CapsuleButton>
-            </div>
-            <div className="dw-preview-kpis">
-              <KpiTile label={t("management.usage.cost")} value="$18.40" />
-              <KpiTile label={t("usage.kpi.runs")} value="12" />
-            </div>
-          </div>
-          <DigestCard
-            summary={t("dashboardPreview.digest")}
-            byline={t("dashboardPreview.byline")}
-            actionLabel={t("dashboardPreview.retro")}
-            onAction={() => {
-              setRetro(true);
-            }}
-          />
-        </div>
-      </div>
-      {confirm && (
-        <ConfirmationCard
-          title={t("shell.pauseAll")}
-          description={t("systemPreview.stopBody")}
-          confirmLabel={t("shell.pauseAll")}
-          cancelLabel={t("common.cancel")}
-          onConfirm={() => {
+      <ModalShell
+        open={confirm}
+        onOpenChange={setConfirm}
+        size="358"
+        title={t("homeFrames.pauseTitle")}
+        closeLabel={t("common.close")}
+        secondaryAction={{
+          label: t("common.cancel"),
+          onClick: () => {
+            setConfirm(false);
+          },
+        }}
+        primaryAction={{
+          label: t("shell.pauseAll"),
+          onClick: () => {
             setConfirm(false);
             setState("paused");
-          }}
-          onCancel={() => {
-            setConfirm(false);
-          }}
-        />
-      )}
+          },
+        }}
+      >
+        <p>{t("homeFrames.pauseBody")}</p>
+      </ModalShell>
       {retro && (
         <SideSheetShell
           open
@@ -320,8 +471,13 @@ export function InboxPreview(): React.JSX.Element {
       setDelivery(false);
       return;
     }
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)
+    const key = event.key.toLowerCase();
+    if (!["arrowdown", "arrowup", "j", "k"].includes(key)) return;
+    if (
+      event.target instanceof HTMLInputElement ||
+      event.target instanceof HTMLTextAreaElement ||
+      event.target instanceof HTMLSelectElement
+    )
       return;
     const buttons = [
       ...event.currentTarget.querySelectorAll<HTMLButtonElement>(
@@ -333,7 +489,8 @@ export function InboxPreview(): React.JSX.Element {
     const index =
       current === -1
         ? 0
-        : (current + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length;
+        : (current + (key === "arrowdown" || key === "j" ? 1 : -1) + buttons.length) %
+          buttons.length;
     event.preventDefault();
     buttons[index]?.focus();
   }
@@ -493,7 +650,9 @@ export function InboxPreview(): React.JSX.Element {
 
   return (
     <div className="dw-review-section">
-      <HomePreview />
+      <div className={rail ? undefined : "dw-inbox-preview-backdrop"}>
+        <HomePreview backdrop />
+      </div>
       <div
         className="dw-assistant-example-dock dw-inbox-preview-dock"
         data-expanded={expanded || undefined}
@@ -534,6 +693,10 @@ export function InboxPreview(): React.JSX.Element {
             onClose={() => {
               setRail(true);
             }}
+            keyboardHints={[
+              { keys: ["J", "K"], label: t("palette.hintNavigate") },
+              { keys: ["↵"], label: t("palette.hintSelect") },
+            ]}
           >
             {scene}
           </SidePanelShell>

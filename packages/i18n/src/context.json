@@ -2361,5 +2361,62 @@
     "args": {
       "cost": "$1.84"
     }
+  },
+  "appFrames.paused": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 1
+    }
+  },
+  "appFrames.members": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 3
+    }
+  },
+  "appFrames.workspaceActions": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "workspace": "Work"
+    }
+  },
+  "appFrames.limitTitle": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "workspace": "Work"
+    }
+  },
+  "appFrames.totalLimit": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "limit": "$400.00"
+    }
+  },
+  "paletteFrames.running": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "provider": "Claude"
+    }
+  },
+  "planFrames.estimate": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 6,
+      "cost": "$0.31"
+    }
+  },
+  "planFrames.discardBody": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 6,
+      "cost": "$0.31"
+    }
+  },
+  "planFrames.replanEstimate": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "cost": "$0.30",
+      "provider": "Claude"
+    }
   }
 }

@@ -27,7 +27,7 @@ import { CharacterMark } from "../character-mark.js";
 import { desktop } from "../bridge.js";
 import { useT } from "../i18n.js";
 import { agentOf, badgeOf, isLive } from "../present.js";
-import { navigate } from "../route.js";
+import { installationPreviewRoutes, navigate } from "../route.js";
 import { setupChecklist } from "../screens/overview-setup.js";
 import { SettingsModalContainer } from "../screens/settings-modal.js";
 import { StartRunDialog } from "../start-run.js";
@@ -141,6 +141,7 @@ export function AppShell({
   const home = chromeCtx?.chrome.home ?? homeProp;
   const current = chromeCtx?.chrome.current ?? currentProp;
   const appLevel = chromeCtx?.chrome.appLevel ?? false;
+  const previewHome = chromeCtx?.chrome.previewHome === true;
   const sidebar = useSidebarMode();
   const collapsed = sidebar.mode === "Collapsed";
   const sidebarRef = useRef<HTMLDivElement>(null);
@@ -517,9 +518,18 @@ export function AppShell({
               icon={item.icon}
               label={t(item.key)}
               active={activeNav === item.id}
+              {...(previewHome && collapsed ? { title: t(item.key) } : {})}
               {...(item.id === "agents" && liveCount > 0 ? { count: String(liveCount) } : {})}
               onClick={() => {
-                navigate({ page: item.id });
+                if (chromeCtx?.chrome.previewNavigation && item.id in installationPreviewRoutes) {
+                  navigate({
+                    page: "design",
+                    screen:
+                      installationPreviewRoutes[item.id as keyof typeof installationPreviewRoutes],
+                  });
+                } else {
+                  navigate({ page: item.id });
+                }
                 sidebar.closeOverlay();
               }}
             />
@@ -549,6 +559,50 @@ export function AppShell({
                   sidebar.closeOverlay();
                 }}
               />
+
+              {previewHome && (
+                <div className="dw-preview-sidebar-projects">
+                  <SidebarGroupHeader mode={sidebar.mode} label={t("prefs.nav.projects")} />
+                  {[
+                    { name: "Ajrly", icon: "Rocket", count: "2" },
+                    { name: "Auvra", icon: "Board", count: "1" },
+                  ].map(({ name, icon, count }) => (
+                    <NavItem
+                      key={name}
+                      mode={sidebar.mode}
+                      icon={icon as "Rocket" | "Board"}
+                      label={name}
+                      count={count}
+                      onClick={() => {
+                        navigate({ page: "design", screen: "board" });
+                        sidebar.closeOverlay();
+                      }}
+                    />
+                  ))}
+                  {collapsed && (
+                    <div className="dw-preview-project-flyout" aria-label={t("prefs.nav.projects")}>
+                      <SidebarGroupHeader mode="Expanded" label={t("prefs.nav.projects")} />
+                      {["Ajrly", "Auvra"].map((name) => (
+                        <NavItem
+                          key={name}
+                          icon="Board"
+                          label={name}
+                          onClick={() => {
+                            navigate({ page: "design", screen: "board" });
+                          }}
+                        />
+                      ))}
+                      <NavItem
+                        icon="Plus"
+                        label={t("wizard.nav")}
+                        onClick={() => {
+                          navigate({ page: "design", screen: "project-creation" });
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="dw-sidebar__divider-space" />
               <SidebarGroupHeader mode={sidebar.mode} label={t("shell.group.manage")} />

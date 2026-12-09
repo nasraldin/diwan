@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
 import { useT } from "../i18n.js";
-import type { Route } from "../route.js";
+import { installationPreviewRoutes, type Route } from "../route.js";
 import { useShell } from "./shell-context.js";
 import type { AppSectionId } from "./app-shell.js";
 import type { ShellChromeState } from "./shell-chrome.js";
@@ -20,6 +20,7 @@ export function useSignedInShellDefaults(
     let current: AppSectionId | undefined;
     let home = false;
     let appLevel = false;
+    let previewHome = false;
     let trail = [{ id: "home", content: t("nav.home") }];
 
     switch (route.page) {
@@ -56,14 +57,31 @@ export function useSignedInShellDefaults(
         current = "library";
         trail = [{ id: "library", content: t("nav.library") }];
         break;
-      case "design":
-        appLevel =
-          route.screen === "app-level" ||
-          route.screen === "system-controls" ||
-          route.screen === "service" ||
-          route.screen === "members";
-        trail = [{ id: "design", content: t("designPreview.title") }];
+      case "design": {
+        const labels = {
+          workspaces: "nav.workspaces",
+          machines: "shell.machines",
+          "app-usage": "nav.usage",
+          system: "nav.system",
+          members: "nav.members",
+          "app-settings": "nav.settings",
+        } as const;
+        const preview = (
+          Object.keys(installationPreviewRoutes) as (keyof typeof installationPreviewRoutes)[]
+        ).find((id) => installationPreviewRoutes[id] === route.screen);
+        appLevel = preview !== undefined;
+        previewHome =
+          route.screen !== undefined &&
+          ["home", "palette", "approval", "approval-deny", "inbox"].includes(route.screen);
+        current = previewHome ? "home" : preview;
+        trail = [
+          {
+            id: "design",
+            content: t(preview === undefined ? "designPreview.title" : labels[preview]),
+          },
+        ];
         break;
+      }
       case "system":
       case "workspaces":
       case "machines":
@@ -100,6 +118,8 @@ export function useSignedInShellDefaults(
       trail,
       home,
       appLevel,
+      previewNavigation: appLevel && route.page === "design",
+      previewHome,
       ...(current === undefined ? {} : { current }),
       runners,
       runs: runs ?? [],

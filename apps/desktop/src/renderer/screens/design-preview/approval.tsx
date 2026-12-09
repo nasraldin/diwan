@@ -7,7 +7,6 @@ import {
   InlineAlert,
   ModalShell,
   ReviewComment,
-  SectionHeader,
   Tag,
   TextField,
   Toast,
@@ -72,10 +71,14 @@ const evidence = [
   { icon: "Usage", key: "approvalPreview.cost" },
 ] as const;
 
-export function ApprovalPreview(): React.JSX.Element {
+export function ApprovalPreview({
+  denyInitially = false,
+}: Readonly<{ denyInitially?: boolean }> = {}): React.JSX.Element {
   const { t } = useT();
   const [state, setState] = useState<ReviewState>("pending");
   const [open, setOpen] = useState(true);
+  const [reviewCount, setReviewCount] = useState(0);
+  const [denyOnOpen, setDenyOnOpen] = useState(denyInitially);
   const [ruleOpen, setRuleOpen] = useState(false);
   const [toast, setToast] = useState(false);
   const [selected, setSelected] = useState(0);
@@ -85,8 +88,10 @@ export function ApprovalPreview(): React.JSX.Element {
   const file = files[selected] ?? files[0];
   const pending = state === "pending";
 
-  function replay(next: ReviewState): void {
+  function replay(next: ReviewState, deny = false): void {
     setState(next);
+    setDenyOnOpen(deny);
+    setReviewCount(reviewCount + 1);
     setSelected(0);
     setOpen(true);
     setToast(false);
@@ -101,42 +106,40 @@ export function ApprovalPreview(): React.JSX.Element {
 
   return (
     <div className="dw-review-section">
-      <header className="dw-review-heading">
-        <div className="dw-heading">
-          <h1 className="dw-type-title-l">{t("approvalPreview.heading")}</h1>
-          <p className="dw-type-body-s dw-text-secondary">{t("approvalPreview.subject")}</p>
-        </div>
-        <div className="dw-review-actions">
-          <CapsuleButton
-            variant="Prominent"
-            onClick={() => {
-              replay("pending");
-            }}
-          >
-            {t("approvalPreview.review")}
-          </CapsuleButton>
-          <CapsuleButton
-            onClick={() => {
-              replay("decided");
-            }}
-          >
-            {t("approvalPreview.decided")}
-          </CapsuleButton>
-          <CapsuleButton
-            onClick={() => {
-              replay("expired");
-            }}
-          >
-            {t("approvalPreview.expired")}
-          </CapsuleButton>
-        </div>
-      </header>
       <HomePreview
+        backdrop
         reviewResolved={state !== "pending"}
+        onDeny={() => {
+          replay("pending", true);
+        }}
         onReview={() => {
           replay("pending");
         }}
       />
+      <div className="dw-review-actions">
+        <CapsuleButton
+          variant="Prominent"
+          onClick={() => {
+            replay("pending");
+          }}
+        >
+          {t("approvalPreview.review")}
+        </CapsuleButton>
+        <CapsuleButton
+          onClick={() => {
+            replay("decided");
+          }}
+        >
+          {t("approvalPreview.decided")}
+        </CapsuleButton>
+        <CapsuleButton
+          onClick={() => {
+            replay("expired");
+          }}
+        >
+          {t("approvalPreview.expired")}
+        </CapsuleButton>
+      </div>
       {toast && (state === "approved" || state === "denied" || state === "rule") && (
         <Toast
           className="dw-approval-preview-toast"
@@ -161,17 +164,13 @@ export function ApprovalPreview(): React.JSX.Element {
       >
         <div className="dw-approval-preview-grid">
           <ApprovalCard
-            key={state}
+            key={`${state}-${String(reviewCount)}`}
+            initiallyDenying={denyOnOpen}
             title={t("approvalPreview.subject")}
             reason={t("approvalPreview.context")}
             status={pending ? "pending" : state === "expired" ? "expired" : "decided"}
-            statusLabel={t(
-              pending
-                ? "approvalPreview.risk"
-                : state === "expired"
-                  ? "approvalPreview.expired"
-                  : "approvalPreview.decided",
-            )}
+            statusLabel={t("approvalPreview.risk")}
+            statusTone="danger"
             highRisk
             approveOnceLabel={t("approvalPreview.approve")}
             alwaysAllowLabel={t("approvalPreview.always")}
@@ -180,6 +179,7 @@ export function ApprovalPreview(): React.JSX.Element {
             denyPlaceholder={t("approvalPreview.reason")}
             cancelDenyLabel={t("common.cancel")}
             denyNoteRequired
+            multilineDenyNote
             {...(pending
               ? {
                   onApproveOnce: () => {
@@ -210,19 +210,21 @@ export function ApprovalPreview(): React.JSX.Element {
                 </li>
               ))}
             </ul>
-            {!pending && (
-              <InlineAlert
-                tone="Info"
-                title={t(
-                  state === "expired"
-                    ? "approvalPreview.expiredLead"
-                    : "approvalPreview.decidedLead",
-                )}
-              />
+            {state === "decided" && (
+              <p className="dw-approval-review-state">
+                <Icon name="Check" size={14} />
+                {t("approvalPreview.decidedLead")}
+              </p>
+            )}
+            {state === "expired" && (
+              <InlineAlert tone="Info" title={t("approvalPreview.expiredLead")} />
             )}
           </ApprovalCard>
           <div className="dw-review-list">
-            <SectionHeader label={t("approvalPreview.files")} />
+            <div className="dw-review-actions">
+              <h3 className="dw-type-body-m-strong dw-task-title">{t("approvalPreview.files")}</h3>
+              <bdi className="dw-type-caption dw-text-secondary">+184 −32</bdi>
+            </div>
             <div className="dw-review-card dw-review-list">
               {files.map((entry, index) => (
                 <DiffFileRow
@@ -247,14 +249,21 @@ export function ApprovalPreview(): React.JSX.Element {
               )}
               <DiffLine kind="add" newLine={127} content={file.newLine} />
               {selected === 0 && (
-                <ReviewComment
-                  author={t("approvalPreview.reviewer")}
-                  timestamp={t("approvalPreview.line")}
-                  body={t("approvalPreview.comment")}
-                  resolved
-                />
+                <>
+                  <DiffLine
+                    kind="add"
+                    newLine={128}
+                    content="if (isNoShow(booking)) return zero();"
+                  />
+                  <ReviewComment
+                    author={t("approvalPreview.reviewer")}
+                    timestamp={t("approvalPreview.line")}
+                    body={t("approvalPreview.comment")}
+                    resolved
+                  />
+                </>
               )}
-              <DiffLine kind="context" oldLine={128} newLine={128} content="}" />
+              <DiffLine kind="context" oldLine={128} newLine={129} content="}" />
             </div>
           </div>
         </div>

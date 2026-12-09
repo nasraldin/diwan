@@ -16,6 +16,8 @@ export interface ShellChromeState {
   trail?: readonly BreadcrumbItem[];
   home?: boolean;
   appLevel?: boolean;
+  previewNavigation?: boolean;
+  previewHome?: boolean;
   current?: AppSectionId;
   runners?: readonly Runner[];
   runs?: readonly Run[];

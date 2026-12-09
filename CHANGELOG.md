@@ -17,6 +17,8 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
+- Rework the Home, Command Palette, plan and app-wide installation previews to match their Figma layouts and states ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
 - Expand Desktop design previews with interactive task, run, Settings, Assistant, Inbox, Usage, Library, project setup, and service setup states ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - Desktop design previews and app-level pages fill the space beside the sidebar on wide windows ([#149](https://github.com/nasraldin/diwan/pull/149)).
 

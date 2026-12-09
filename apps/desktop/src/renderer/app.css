@@ -1700,3 +1700,30 @@ body {
 .dw-ready-queue .dw-section__title {
   gap: 6px;
 }
+
+.dw-preview-sidebar-projects {
+  position: relative;
+}
+
+.dw-preview-project-flyout {
+  position: absolute;
+  z-index: 5;
+  inset-inline-start: 100%;
+  inset-block-start: 0;
+  inline-size: 208px;
+  visibility: hidden;
+  padding: var(--ds-space-8);
+  border: 1px solid var(--ds-material-hairline);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-bg-surface);
+  box-shadow: var(--ds-ui-shadow-md);
+}
+
+.dw-preview-sidebar-projects:hover .dw-preview-project-flyout,
+.dw-preview-sidebar-projects:focus-within .dw-preview-project-flyout {
+  visibility: visible;
+}
+
+.dw-sidebar:has(.dw-preview-project-flyout) {
+  overflow: visible;
+}

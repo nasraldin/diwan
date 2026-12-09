@@ -19,6 +19,16 @@ export type Route =
   | { page: "design"; screen?: string }
   | { page: "lifecycle"; projectId?: string };
 
+/** Design preview routes for app-wide navigation. */
+export const installationPreviewRoutes = {
+  workspaces: "app-level",
+  machines: "app-level-machines",
+  "app-usage": "app-level-usage",
+  system: "system-controls",
+  members: "members",
+  "app-settings": "service",
+} as const;
+
 const RUN = /^#\/runs\/([0-9a-f-]{36})$/;
 const PROJECT = /^#\/projects\/([a-zA-Z0-9_-]+)(?:\/([a-zA-Z0-9_-]+))?$/;
 

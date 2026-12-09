@@ -67,3 +67,5 @@ File *Desktop App*, page `13 · App level (S28)` (`853:10781`), section `853:107
 ## Desktop UI on this branch
 
 The desktop sidebar has an app-level navigation model. Workspaces, System, Members, Machines, Usage and Settings each have a direct route. Selecting a workspace restores its navigation. The App-level navigation preview shows an empty workspace list, workspace pause, machine enrolment and a reached usage limit.
+
+The app-level preview opens Workspaces, Machines and Usage from the sidebar. It uses synthetic summary metrics and data tables, with local controls for pause, enrolment and limits. [Frame audit](../design/desktop-frame-audit.md)

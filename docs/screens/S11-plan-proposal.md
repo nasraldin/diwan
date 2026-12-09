@@ -35,3 +35,5 @@ Decisions:
 ## Desktop UI on this branch
 
 The Plan Proposal design preview includes a dependency graph and list, inline edits, item acceptance and removal, replan notes and discard confirmation.
+
+The design preview shows the dependency graph and proposed tasks, a draft skeleton, editable notes, and discard and accepted states. Tasks with criteria go to Ready. Only tasks without unresolved dependencies start in the example dispatch. [Frame audit](../design/desktop-frame-audit.md)

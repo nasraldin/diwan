@@ -51,7 +51,9 @@ type AssistantMode = (typeof assistantModes)[number];
 type ComposerOption = keyof typeof composerOptions;
 type ComposerChoice = (typeof composerOptions)[ComposerOption][number];
 
-export function AssistantPreview(): React.JSX.Element {
+export function AssistantPreview({
+  initialDraft = "",
+}: Readonly<{ initialDraft?: string }> = {}): React.JSX.Element {
   const { t } = useT();
   const [mode, setMode] = useState<AssistantMode>("answer");
   const [choices, setChoices] = useState<Record<ComposerOption, ComposerChoice>>({
@@ -61,7 +63,7 @@ export function AssistantPreview(): React.JSX.Element {
     machine: "thisMac",
   });
   const [option, setOption] = useState<ComposerOption>();
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(initialDraft);
   const [question, setQuestion] = useState("");
   const [reply, setReply] = useState<"idle" | "thinking" | "done">("idle");
   const [decision, setDecision] = useState<"accepted" | "dismissed">();
@@ -749,8 +751,7 @@ export function TerminalPreview(): React.JSX.Element {
             ),
             onClick: () => {
               if (notice === "paste") append(draft);
-              if (notice === "directions")
-                setDraft(draft.replace(/\p{Bidi_Control}/gu, ""));
+              if (notice === "directions") setDraft(draft.replace(/\p{Bidi_Control}/gu, ""));
               setNotice(undefined);
             },
           }}

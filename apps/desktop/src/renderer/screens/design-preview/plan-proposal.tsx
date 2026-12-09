@@ -1,4 +1,5 @@
 import {
+  AgentChip,
   CapsuleButton,
   Checkbox,
   EmptyState,
@@ -8,6 +9,7 @@ import {
   ModalShell,
   ProposedTaskRow,
   SectionHeader,
+  Skeleton,
   Tag,
   TextArea,
   TextField,
@@ -84,10 +86,12 @@ function PlanGraph({
   tasks,
   selected,
   onSelect,
+  drafting,
 }: Readonly<{
   tasks: ProposedTask[];
   selected: TaskKey | null;
   onSelect: (key: TaskKey) => void;
+  drafting: boolean;
 }>): React.JSX.Element {
   const { t } = useT();
   const arrow = useId();
@@ -97,55 +101,65 @@ function PlanGraph({
     <section className="dw-review-card dw-review-section">
       <SectionHeader label={t("planPreview.dependencies")} />
       <div className="dw-plan-graph">
-        <svg
-          className="dw-plan-graph__edges"
-          viewBox="0 0 300 464"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <defs>
-            <marker id={arrow} markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-              <path d="M1 1 L5 3 L1 5" fill="none" stroke="currentColor" />
-            </marker>
-          </defs>
-          {tasks.flatMap((task) =>
-            task.after
-              .filter((key) => present.has(key))
-              .map((key) => {
-                const from = positions[key];
-                const to = positions[task.key];
-                const x1 = from.column * 80 + 70;
-                const x2 = to.column * 80 + 70;
-                const y1 = from.row * 116 + 91;
-                const y2 = to.row * 116 - 5;
-                const mid = (y1 + y2) / 2;
-                return (
-                  <path
-                    key={`${key}-${task.key}`}
-                    d={`M${String(x1)} ${String(y1)} C${String(x1)} ${String(mid)} ${String(x2)} ${String(mid)} ${String(x2)} ${String(y2)}`}
-                    stroke="currentColor"
-                    strokeWidth="1"
-                    fill="none"
-                    markerEnd={`url(#${arrow})`}
-                  />
-                );
-              }),
-          )}
-        </svg>
-        {tasks.map((task) => (
-          <div className="dw-plan-graph__node" key={task.key} data-task={task.key}>
-            <GraphNode
-              taskKey={task.key}
-              title={task.title}
-              state={task.accepted ? "done" : "queued"}
-              stateLabel={`${t(`planPreview.role.${task.role}`)} · ${task.size}`}
-              selected={selected === task.key}
-              onClick={() => {
-                onSelect(task.key);
-              }}
-            />
-          </div>
-        ))}
+        {drafting ? (
+          taskKeys.slice(0, 4).map((key) => (
+            <div className="dw-plan-graph__node" key={key} data-task={key}>
+              <Skeleton shape="graph-node" />
+            </div>
+          ))
+        ) : (
+          <>
+            <svg
+              className="dw-plan-graph__edges"
+              viewBox="0 0 300 464"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <marker id={arrow} markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                  <path d="M1 1 L5 3 L1 5" fill="none" stroke="currentColor" />
+                </marker>
+              </defs>
+              {tasks.flatMap((task) =>
+                task.after
+                  .filter((key) => present.has(key))
+                  .map((key) => {
+                    const from = positions[key];
+                    const to = positions[task.key];
+                    const x1 = from.column * 80 + 70;
+                    const x2 = to.column * 80 + 70;
+                    const y1 = from.row * 116 + 91;
+                    const y2 = to.row * 116 - 5;
+                    const mid = (y1 + y2) / 2;
+                    return (
+                      <path
+                        key={`${key}-${task.key}`}
+                        d={`M${String(x1)} ${String(y1)} C${String(x1)} ${String(mid)} ${String(x2)} ${String(mid)} ${String(x2)} ${String(y2)}`}
+                        stroke="currentColor"
+                        strokeWidth="1"
+                        fill="none"
+                        markerEnd={`url(#${arrow})`}
+                      />
+                    );
+                  }),
+              )}
+            </svg>
+            {tasks.map((task) => (
+              <div className="dw-plan-graph__node" key={task.key} data-task={task.key}>
+                <GraphNode
+                  taskKey={task.key}
+                  title={task.title}
+                  state={task.accepted ? "done" : "queued"}
+                  stateLabel={`${t(`planPreview.role.${task.role}`)} · ${task.size}`}
+                  selected={selected === task.key}
+                  onClick={() => {
+                    onSelect(task.key);
+                  }}
+                />
+              </div>
+            ))}
+          </>
+        )}
       </div>
     </section>
   );
@@ -377,7 +391,7 @@ export function PlanProposalPreview({
     .slice(0, 2);
   if (state === "board" || state === "dispatched" || state === "home") {
     const boardTasks = tasks.map((task, index) => {
-      const ready = task.criteria.trim() !== "" && task.after.length === 0;
+      const ready = task.criteria.trim() !== "";
       const id = `AJR-${String(151 + index)}`;
       const working = state !== "board" && readyToDispatch.includes(task);
       return {
@@ -440,14 +454,19 @@ export function PlanProposalPreview({
       <header className="dw-review-heading">
         <div className="dw-heading">
           <h1 className="dw-type-title-l">{t("planPreview.heading")}</h1>
-          <p className="dw-type-body-s dw-text-secondary">
-            {t("planPreview.proposed")} · <bdi>{cost}</bdi>
-          </p>
+          <div className="dw-review-actions dw-type-caption dw-text-secondary">
+            <AgentChip provider="Claude" agentName={t("management.role.planner")} role="Claude" />
+            {state === "drafting"
+              ? t("planPreview.drafting")
+              : t("planFrames.estimate", { count: tasks.length, cost })}
+          </div>
         </div>
         {state !== "accepted" && (
           <div className="dw-review-actions">
             <details className="dw-plan-menu">
-              <summary className="dw-type-body-s">{t("planPreview.more")}</summary>
+              <summary className="dw-type-body-s" aria-label={t("planPreview.more")}>
+                …
+              </summary>
               <div className="dw-review-card dw-review-list">
                 <CapsuleButton
                   variant="Plain"
@@ -498,8 +517,13 @@ export function PlanProposalPreview({
           title={t(`planPreview.${feedback}`)}
         />
       )}
-      <div className="dw-review-two-columns">
-        <PlanGraph tasks={tasks} selected={selected} onSelect={setSelected} />
+      <div className="dw-plan-layout">
+        <PlanGraph
+          tasks={tasks}
+          selected={selected}
+          onSelect={setSelected}
+          drafting={state === "drafting"}
+        />
         <section className="dw-review-list">
           <SectionHeader label={t("planPreview.tasks")} />
           {state === "review" && tasks.some((task) => task.key === "P-5") && (
@@ -525,8 +549,10 @@ export function PlanProposalPreview({
                 title={t("planPreview.drafting")}
                 body={t("planPreview.draftingLead")}
               />
-              {taskKeys.slice(0, 3).map((key) => (
-                <div key={key} className="dw-skeleton" aria-hidden="true" />
+              {taskKeys.slice(0, 5).map((key) => (
+                <div className="dw-review-card dw-plan-placeholder" key={key}>
+                  <Skeleton shape="row" />
+                </div>
               ))}
               <CapsuleButton
                 onClick={() => {
@@ -538,50 +564,51 @@ export function PlanProposalPreview({
             </>
           )}
           {state === "accepted" && (
-            <>
-              <InlineAlert
-                tone="Info"
-                title={t("planPreview.accepted", { ready, backlog: tasks.length - ready })}
-              />
-              <CapsuleButton
-                variant="Prominent"
-                onClick={() => {
+            <InlineAlert
+              tone="Info"
+              title={t("planPreview.accepted", { ready, backlog: tasks.length - ready })}
+              {...(ready < tasks.length ? { body: t("planFrames.backlogReason") } : {})}
+              primary={{
+                label: t("home.allClear.openBoard"),
+                onClick: () => {
                   setState("board");
-                }}
-              >
-                {t("home.allClear.openBoard")}
-              </CapsuleButton>
-            </>
+                },
+              }}
+            />
           )}
           {state !== "drafting" &&
             tasks.map((task) => (
               <article key={task.key} className="dw-plan-task dw-review-list">
-                <div className="dw-plan-task__row">
-                  <ProposedTaskRow
-                    taskKey={task.key}
-                    title={task.title}
-                    agentRole={t(`planPreview.role.${task.role}`)}
-                    description={
-                      task.after.length === 0
+                <div
+                  className="dw-plan-task__row"
+                  data-selected={selected === task.key || undefined}
+                >
+                  <button
+                    type="button"
+                    className="dw-plan-task__open"
+                    disabled={state === "accepted"}
+                    aria-expanded={selected === task.key}
+                    onClick={() => {
+                      setSelected(selected === task.key ? null : task.key);
+                    }}
+                  >
+                    <ProposedTaskRow taskKey={task.key} title={task.title} />
+                  </button>
+                  <div className="dw-plan-task__pills">
+                    <Tag tone="neutral">{t(`planPreview.role.${task.role}`)}</Tag>
+                    <Tag tone="neutral">{task.size}</Tag>
+                    <Tag tone="neutral">
+                      {task.after.length === 0
                         ? t("planPreview.independent")
-                        : t("planPreview.after", { tasks: task.after.join(", ") })
-                    }
-                  />
-                  <Tag tone="neutral">{task.size}</Tag>
+                        : t("planPreview.after", { tasks: task.after.join(", ") })}
+                    </Tag>
+                  </div>
                   {state === "accepted" ? (
                     <Tag tone={task.criteria.trim() === "" ? "neutral" : "success"}>
                       {t(task.criteria.trim() === "" ? "planPreview.backlog" : "planPreview.ready")}
                     </Tag>
                   ) : (
                     <div className="dw-review-actions">
-                      <GlassIconButton
-                        icon="File Code"
-                        label={t("planPreview.editTask")}
-                        aria-expanded={selected === task.key}
-                        onClick={() => {
-                          setSelected(selected === task.key ? null : task.key);
-                        }}
-                      />
                       <GlassIconButton
                         icon="Check"
                         label={t("planPreview.acceptTask")}
@@ -619,11 +646,12 @@ export function PlanProposalPreview({
           if (!open) setDialog(null);
         }}
         title={t("planPreview.discardTitle")}
-        subtitle={t("planPreview.discardLead")}
+        subtitle={t("planFrames.discardBody", { count: tasks.length, cost })}
         closeLabel={t("common.close")}
         size="520"
+        className="dw-app-preview-pause"
         secondaryAction={{
-          label: t("common.cancel"),
+          label: t("planFrames.keepReviewing"),
           onClick: () => {
             setDialog(null);
           },
@@ -647,7 +675,7 @@ export function PlanProposalPreview({
         title={t("planPreview.replan")}
         subtitle={t("planPreview.replanLead")}
         closeLabel={t("common.close")}
-        size="520"
+        size="568"
         secondaryAction={{
           label: t("common.cancel"),
           onClick: () => {
@@ -666,6 +694,10 @@ export function PlanProposalPreview({
         <div className="dw-review-fields">
           <TextArea
             label={t("planPreview.notes")}
+            helper={t("planFrames.replanEstimate", {
+              provider: "Claude",
+              cost: new Intl.NumberFormat(intl, { style: "currency", currency: "USD" }).format(0.3),
+            })}
             value={notes}
             rows={4}
             onChange={(event) => {

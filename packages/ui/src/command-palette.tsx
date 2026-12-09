@@ -33,6 +33,7 @@ export interface CommandPaletteProps {
   noResultsTitle: string;
   noResultsDescription?: string;
   suggestLabel?: (suggestion: string) => string;
+  fallback?: Readonly<{ items: readonly CommandPaletteItem[]; description: string }>;
   askLabel?: string;
   askGroup?: string;
   onAskAssistant?: (query: string) => void;
@@ -73,6 +74,7 @@ export function CommandPalette({
   noResultsTitle,
   noResultsDescription,
   suggestLabel,
+  fallback,
   askLabel,
   askGroup,
   onAskAssistant,
@@ -127,14 +129,18 @@ export function CommandPalette({
           )
           .find((word) => oneEditAway(normalized, word))
       : undefined;
+  const fallbackResult = matches.length === 0 ? fallback : undefined;
   const filtered =
-    suggestion !== undefined
-      ? items.filter(({ title }) => title.normalize("NFKC").toLowerCase().includes(suggestion))
-      : exact === undefined
-        ? matches
-        : [exact, ...matches.filter((item) => item !== exact)];
+    fallbackResult !== undefined
+      ? fallbackResult.items
+      : suggestion !== undefined
+        ? items.filter(({ title }) => title.normalize("NFKC").toLowerCase().includes(suggestion))
+        : exact === undefined
+          ? matches
+          : [exact, ...matches.filter((item) => item !== exact)];
   const emptyDescription =
-    suggestion === undefined ? noResultsDescription : suggestLabel?.(suggestion);
+    fallbackResult?.description ??
+    (suggestion === undefined ? noResultsDescription : suggestLabel?.(suggestion));
   const canAsk = onAskAssistant !== undefined && trimmed !== "";
   const ask: CommandPaletteItem | undefined =
     canAsk && askLabel !== undefined

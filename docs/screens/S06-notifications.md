@@ -57,3 +57,5 @@ Reply, approval, delivery, quiet-hours and workspace filtering await their data 
 ## Desktop UI on this branch
 
 The Inbox design preview shows a question and reply, delivery details, grouping, quiet hours, offline and empty states.
+
+The collapsed-sidebar example reserves space beside the Inbox. J and K move focus among notification actions. [Frame audit](../design/desktop-frame-audit.md)

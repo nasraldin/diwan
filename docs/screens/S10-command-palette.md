@@ -39,3 +39,5 @@ Runs needing attention appear under **Suggestions**. An exact task key selects t
 ## Desktop UI on this branch
 
 The Plan a feature command opens a feature description form, then drafting and the sample proposal. The palette can open the design previews or prefill the live Assistant with a search query.
+
+The sample palette includes its default, task-key, action search, typo, mixed-language and collapsed-sidebar states. Asking the Assistant carries the query into its composer. [Frame audit](../design/desktop-frame-audit.md)

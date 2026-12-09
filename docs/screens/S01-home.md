@@ -85,3 +85,5 @@ The end rail's **Usage today** (320 px, the start side in Arabic): one Account M
 ## Desktop UI on this branch
 
 The Home design preview includes an inline question and answer, a link to the approval example, a retrospective, a pause confirmation and offline and all-clear states.
+
+The Home design preview shows the greeting, attention and running rows, digest and usage rail. The sample supports an inline reply, pause confirmation, paused runs, reconnecting status and collapsed-sidebar project navigation. [Frame audit](../design/desktop-frame-audit.md)

@@ -9,6 +9,7 @@ import { Icon } from "./icon.js";
 import type { IconName } from "./icons.js";
 import { Divider, Tag, type TagTone } from "./primitives.js";
 import { Progress } from "./progress.js";
+import { TextArea } from "./text-field.js";
 
 export type TaskCardState =
   | "running"
@@ -169,6 +170,7 @@ export interface ApprovalCardProps {
   status: "pending" | "decided" | "expired";
   statusLabel: string;
   highRisk?: boolean;
+  statusTone?: TagTone;
   approveOnceLabel?: string;
   alwaysAllowLabel?: string;
   denyLabel?: string;
@@ -178,6 +180,8 @@ export interface ApprovalCardProps {
   onDeny?: (note?: string) => void;
   denyPlaceholder?: string;
   denyNoteRequired?: boolean;
+  multilineDenyNote?: boolean;
+  initiallyDenying?: boolean;
   cancelDenyLabel?: string;
   className?: string;
 }
@@ -194,6 +198,7 @@ export function ApprovalCard({
   status,
   statusLabel,
   highRisk,
+  statusTone,
   approveOnceLabel = "Approve once",
   alwaysAllowLabel = "Always allow here",
   denyLabel = "Deny",
@@ -203,10 +208,12 @@ export function ApprovalCard({
   onDeny,
   denyPlaceholder = "Reason (optional)",
   denyNoteRequired = false,
+  multilineDenyNote = false,
+  initiallyDenying = false,
   cancelDenyLabel,
   className,
 }: Readonly<ApprovalCardProps>): React.JSX.Element {
-  const [denyMode, setDenyMode] = useState(false);
+  const [denyMode, setDenyMode] = useState(initiallyDenying);
   const [note, setNote] = useState("");
 
   return (
@@ -221,13 +228,14 @@ export function ApprovalCard({
         </div>
         <Tag
           tone={
-            status === "pending"
+            statusTone ??
+            (status === "pending"
               ? highRisk
                 ? "danger"
                 : "warning"
               : status === "decided"
                 ? "success"
-                : "neutral"
+                : "neutral")
           }
         >
           {statusLabel}
@@ -239,21 +247,35 @@ export function ApprovalCard({
         <>
           {denyMode && onDeny && (
             <div className="dw-approval-card__deny-row">
-              <input
-                type="text"
-                className="dw-approval-card__note"
-                value={note}
-                placeholder={denyPlaceholder}
-                aria-label={denyPlaceholder}
-                required={denyNoteRequired}
-                dir="auto"
-                onChange={(e) => {
-                  setNote(e.currentTarget.value);
-                }}
-              />
+              {multilineDenyNote ? (
+                <TextArea
+                  label={denyPlaceholder}
+                  rows={2}
+                  value={note}
+                  placeholder={denyPlaceholder}
+                  required={denyNoteRequired}
+                  dir="auto"
+                  onChange={(event) => {
+                    setNote(event.currentTarget.value);
+                  }}
+                />
+              ) : (
+                <input
+                  type="text"
+                  className="dw-approval-card__note"
+                  value={note}
+                  placeholder={denyPlaceholder}
+                  aria-label={denyPlaceholder}
+                  required={denyNoteRequired}
+                  dir="auto"
+                  onChange={(e) => {
+                    setNote(e.currentTarget.value);
+                  }}
+                />
+              )}
             </div>
           )}
-          <div className="dw-approval-card__actions">
+          <div className="dw-approval-card__actions" data-denying={denyMode || undefined}>
             {denyMode && cancelDenyLabel && (
               <CapsuleButton
                 variant="Glass"

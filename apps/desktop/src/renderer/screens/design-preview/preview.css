@@ -715,3 +715,228 @@
   inline-size: 96px;
   min-inline-size: 0;
 }
+
+.dw-app-preview-table {
+  padding: var(--ds-space-4) var(--ds-space-20);
+}
+
+.dw-app-preview-table tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+.dw-app-preview-row-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.dw-app-preview-row-link:hover {
+  text-decoration: underline;
+}
+
+.dw-app-preview-row-actions {
+  position: relative;
+}
+
+.dw-app-preview-menu {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: 0;
+  inset-block-start: 100%;
+  inline-size: max-content;
+  box-shadow: var(--ds-ui-shadow-md);
+}
+
+.dw-app-preview-table:has(.dw-app-preview-menu) {
+  padding-block-end: var(--ds-space-40, 40px);
+}
+
+.dw-app-preview-empty {
+  margin-block: clamp(60px, 13vh, 160px) var(--ds-space-24);
+}
+
+.dw-app-preview-controls {
+  opacity: 0.8;
+}
+
+.dw-app-preview-pause[data-size="520"] .dw-modal-shell__surface {
+  inline-size: min(440px, 100%);
+}
+
+.dw-app-preview-meter {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 80px;
+  max-inline-size: 120px;
+  block-size: 8px;
+  accent-color: var(--ds-chart-series-2);
+}
+
+.dw-approval-review-state {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  margin: 0;
+  padding: var(--ds-space-10);
+  border-radius: var(--ds-radius-md);
+  color: var(--ds-text-success);
+  background: var(--ds-bg-success-subtle);
+}
+
+.dw-approval-preview-grid .dw-approval-card__deny-row textarea {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.dw-home-preview-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(240px, 3fr);
+  align-items: start;
+  gap: var(--ds-space-24);
+}
+
+.dw-home-preview-main {
+  min-inline-size: 0;
+}
+
+.dw-home-preview-question,
+.dw-home-provider {
+  display: grid;
+  gap: var(--ds-space-8);
+  padding: var(--ds-space-12);
+}
+
+.dw-home-preview-question:not([data-answered]) {
+  background: var(--ds-bg-warning-subtle);
+  border-color: var(--ds-border-warning);
+}
+
+.dw-home-provider {
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.dw-home-preview-controls {
+  justify-self: start;
+}
+
+@media (max-width: 1100px) {
+  .dw-home-preview-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1180px) {
+  .dw-inbox-preview-backdrop {
+    margin-inline-end: 416px;
+  }
+
+  .dw-inbox-preview-backdrop .dw-home-preview-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dw-inbox-preview-backdrop .dw-home-preview-aside {
+    display: none;
+  }
+}
+
+.dw-plan-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 358px) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--ds-space-16);
+}
+
+.dw-plan-placeholder {
+  padding: var(--ds-space-8) var(--ds-space-12);
+}
+
+.dw-plan-task__open {
+  flex: 1;
+  min-inline-size: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.dw-plan-task__open:not(:disabled) {
+  cursor: pointer;
+}
+
+.dw-plan-task__row[data-selected] {
+  border-color: var(--ds-border-accent);
+}
+
+.dw-plan-task__pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ds-space-4);
+}
+
+@media (max-width: 960px) {
+  .dw-plan-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.dw-home-attention {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  padding: var(--ds-space-8) var(--ds-space-10);
+  color: inherit;
+  font-size: var(--ds-type-body-s-font-size);
+  text-align: start;
+}
+
+.dw-home-approval {
+  border-color: var(--ds-border-warning);
+}
+
+.dw-home-attention__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-bg-warning-subtle);
+  color: var(--ds-text-warning);
+}
+
+.dw-home-attention__text {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.dw-home-attention__dot {
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--ds-text-danger);
+}
+
+.dw-home-failed {
+  cursor: pointer;
+}
+
+.dw-app-preview-table table {
+  font-size: var(--ds-type-body-s-font-size);
+}
+
+.dw-app-preview-table thead {
+  font-size: var(--ds-type-caption-font-size);
+}
+
+.dw-app-preview-meter::-webkit-meter-optimum-value {
+  background: var(--ds-chart-series-2);
+}

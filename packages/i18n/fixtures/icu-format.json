@@ -25068,6 +25068,482 @@
       "expected": "Add from a folder or Git"
     },
     {
+      "id": "en appFrames.workspaceLead",
+      "locale": "en-GB",
+      "message": "Each workspace has its own projects, agents and settings.",
+      "args": {},
+      "expected": "Each workspace has its own projects, agents and settings."
+    },
+    {
+      "id": "en appFrames.emptyLead",
+      "locale": "en-GB",
+      "message": "A workspace holds projects, agents and their settings. Create one to get started.",
+      "args": {},
+      "expected": "A workspace holds projects, agents and their settings. Create one to get started."
+    },
+    {
+      "id": "en appFrames.paused count=1",
+      "locale": "en-GB",
+      "message": "{count} paused",
+      "args": {
+        "count": 1
+      },
+      "expected": "1 paused"
+    },
+    {
+      "id": "en appFrames.recentProjects",
+      "locale": "en-GB",
+      "message": "2 created this month",
+      "args": {},
+      "expected": "2 created this month"
+    },
+    {
+      "id": "en appFrames.twoMachines",
+      "locale": "en-GB",
+      "message": "On 2 machines",
+      "args": {},
+      "expected": "On 2 machines"
+    },
+    {
+      "id": "en appFrames.inWork",
+      "locale": "en-GB",
+      "message": "In Work",
+      "args": {},
+      "expected": "In Work"
+    },
+    {
+      "id": "en appFrames.members count=3",
+      "locale": "en-GB",
+      "message": "{count} members",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 members"
+    },
+    {
+      "id": "en appFrames.onlyYou",
+      "locale": "en-GB",
+      "message": "Only you",
+      "args": {},
+      "expected": "Only you"
+    },
+    {
+      "id": "en appFrames.workspaceActions",
+      "locale": "en-GB",
+      "message": "Actions for {workspace}",
+      "args": {
+        "workspace": "Work"
+      },
+      "expected": "Actions for Work"
+    },
+    {
+      "id": "en appFrames.switchHint",
+      "locale": "en-GB",
+      "message": "Open a workspace to switch to its sidebar. Use the workspace switcher to return here.",
+      "args": {},
+      "expected": "Open a workspace to switch to its sidebar. Use the workspace switcher to return here."
+    },
+    {
+      "id": "en appFrames.machineLead",
+      "locale": "en-GB",
+      "message": "Machines that run work for this installation.",
+      "args": {},
+      "expected": "Machines that run work for this installation."
+    },
+    {
+      "id": "en appFrames.onlineValue",
+      "locale": "en-GB",
+      "message": "2 of 3",
+      "args": {},
+      "expected": "2 of 3"
+    },
+    {
+      "id": "en appFrames.offlineCaption",
+      "locale": "en-GB",
+      "message": "1 offline since yesterday",
+      "args": {},
+      "expected": "1 offline since yesterday"
+    },
+    {
+      "id": "en appFrames.capacityCaption",
+      "locale": "en-GB",
+      "message": "Room for 3 more",
+      "args": {},
+      "expected": "Room for 3 more"
+    },
+    {
+      "id": "en appFrames.environments",
+      "locale": "en-GB",
+      "message": "Environments",
+      "args": {},
+      "expected": "Environments"
+    },
+    {
+      "id": "en appFrames.environmentCaption",
+      "locale": "en-GB",
+      "message": "Isolated machines for runs",
+      "args": {},
+      "expected": "Isolated machines for runs"
+    },
+    {
+      "id": "en appFrames.runnerVersion",
+      "locale": "en-GB",
+      "message": "Runner version",
+      "args": {},
+      "expected": "Runner version"
+    },
+    {
+      "id": "en appFrames.runnerUpdate",
+      "locale": "en-GB",
+      "message": "1 machine needs an update",
+      "args": {},
+      "expected": "1 machine needs an update"
+    },
+    {
+      "id": "en appFrames.runner",
+      "locale": "en-GB",
+      "message": "Runner",
+      "args": {},
+      "expected": "Runner"
+    },
+    {
+      "id": "en appFrames.joinSubtitle",
+      "locale": "en-GB",
+      "message": "Use this command on the machine you want to add.",
+      "args": {},
+      "expected": "Use this command on the machine you want to add."
+    },
+    {
+      "id": "en appFrames.command",
+      "locale": "en-GB",
+      "message": "Command",
+      "args": {},
+      "expected": "Command"
+    },
+    {
+      "id": "en appFrames.joinHint",
+      "locale": "en-GB",
+      "message": "The sample shows where the one-time enrolment code appears. A real code expires in 15 minutes.",
+      "args": {},
+      "expected": "The sample shows where the one-time enrolment code appears. A real code expires in 15 minutes."
+    },
+    {
+      "id": "en appFrames.usageLead",
+      "locale": "en-GB",
+      "message": "Spending and limits across workspaces. Each workspace has its own Usage page.",
+      "args": {},
+      "expected": "Spending and limits across workspaces. Each workspace has its own Usage page."
+    },
+    {
+      "id": "en appFrames.limitTitle",
+      "locale": "en-GB",
+      "message": "{workspace} reached its limit this month",
+      "args": {
+        "workspace": "Work"
+      },
+      "expected": "Work reached its limit this month"
+    },
+    {
+      "id": "en appFrames.totalLimit",
+      "locale": "en-GB",
+      "message": "Limit {limit}",
+      "args": {
+        "limit": "$400.00"
+      },
+      "expected": "Limit $400.00"
+    },
+    {
+      "id": "en appFrames.runTrend",
+      "locale": "en-GB",
+      "message": "12% more than last month",
+      "args": {},
+      "expected": "12% more than last month"
+    },
+    {
+      "id": "en appFrames.providers",
+      "locale": "en-GB",
+      "message": "Across 3 providers",
+      "args": {},
+      "expected": "Across 3 providers"
+    },
+    {
+      "id": "en appFrames.cooldown",
+      "locale": "en-GB",
+      "message": "1 cooling down",
+      "args": {},
+      "expected": "1 cooling down"
+    },
+    {
+      "id": "en appFrames.usageByWorkspace",
+      "locale": "en-GB",
+      "message": "Usage by workspace",
+      "args": {},
+      "expected": "Usage by workspace"
+    },
+    {
+      "id": "en appFrames.spent",
+      "locale": "en-GB",
+      "message": "Spent",
+      "args": {},
+      "expected": "Spent"
+    },
+    {
+      "id": "en appFrames.limit",
+      "locale": "en-GB",
+      "message": "Limit",
+      "args": {},
+      "expected": "Limit"
+    },
+    {
+      "id": "en appFrames.share",
+      "locale": "en-GB",
+      "message": "Share of limit",
+      "args": {},
+      "expected": "Share of limit"
+    },
+    {
+      "id": "en appFrames.limitExample",
+      "locale": "en-GB",
+      "message": "Show reached limit example",
+      "args": {},
+      "expected": "Show reached limit example"
+    },
+    {
+      "id": "en homeFrames.fixingComments",
+      "locale": "en-GB",
+      "message": "Fixing review comments",
+      "args": {},
+      "expected": "Fixing review comments"
+    },
+    {
+      "id": "en homeFrames.telegram",
+      "locale": "en-GB",
+      "message": "Telegram notification channel",
+      "args": {},
+      "expected": "Telegram notification channel"
+    },
+    {
+      "id": "en homeFrames.implementer",
+      "locale": "en-GB",
+      "message": "Implementer",
+      "args": {},
+      "expected": "Implementer"
+    },
+    {
+      "id": "en homeFrames.allPaused",
+      "locale": "en-GB",
+      "message": "All runs paused",
+      "args": {},
+      "expected": "All runs paused"
+    },
+    {
+      "id": "en homeFrames.pausedBody",
+      "locale": "en-GB",
+      "message": "Agents finished their current step and are waiting.",
+      "args": {},
+      "expected": "Agents finished their current step and are waiting."
+    },
+    {
+      "id": "en homeFrames.pausedStep",
+      "locale": "en-GB",
+      "message": "Paused after the current step",
+      "args": {},
+      "expected": "Paused after the current step"
+    },
+    {
+      "id": "en homeFrames.mergeContext",
+      "locale": "en-GB",
+      "message": "Ajrly · High risk",
+      "args": {},
+      "expected": "Ajrly · High risk"
+    },
+    {
+      "id": "en homeFrames.failedReceipt",
+      "locale": "en-GB",
+      "message": "Email receipt template · tests failed",
+      "args": {},
+      "expected": "Email receipt template · tests failed"
+    },
+    {
+      "id": "en homeFrames.activeUsage",
+      "locale": "en-GB",
+      "message": "42% of the five-hour window used",
+      "args": {},
+      "expected": "42% of the five-hour window used"
+    },
+    {
+      "id": "en homeFrames.cooldown",
+      "locale": "en-GB",
+      "message": "Cooling down",
+      "args": {},
+      "expected": "Cooling down"
+    },
+    {
+      "id": "en homeFrames.limitReset",
+      "locale": "en-GB",
+      "message": "Limit reached. Resets at 14:00.",
+      "args": {},
+      "expected": "Limit reached. Resets at 14:00."
+    },
+    {
+      "id": "en homeFrames.webhooks",
+      "locale": "en-GB",
+      "message": "Webhook retries",
+      "args": {},
+      "expected": "Webhook retries"
+    },
+    {
+      "id": "en homeFrames.pauseTitle",
+      "locale": "en-GB",
+      "message": "Pause the agents?",
+      "args": {},
+      "expected": "Pause the agents?"
+    },
+    {
+      "id": "en homeFrames.pauseBody",
+      "locale": "en-GB",
+      "message": "Agents finish their current step, then wait. You can resume at any time.",
+      "args": {},
+      "expected": "Agents finish their current step, then wait. You can resume at any time."
+    },
+    {
+      "id": "en paletteFrames.running",
+      "locale": "en-GB",
+      "message": "Running on {provider}",
+      "args": {
+        "provider": "Claude"
+      },
+      "expected": "Running on Claude"
+    },
+    {
+      "id": "en paletteFrames.approve",
+      "locale": "en-GB",
+      "message": "Approve merging change request 48",
+      "args": {},
+      "expected": "Approve merging change request 48"
+    },
+    {
+      "id": "en paletteFrames.answer",
+      "locale": "en-GB",
+      "message": "Answer Builder on AJR-142",
+      "args": {},
+      "expected": "Answer Builder on AJR-142"
+    },
+    {
+      "id": "en paletteFrames.board",
+      "locale": "en-GB",
+      "message": "Board for Ajrly",
+      "args": {},
+      "expected": "Board for Ajrly"
+    },
+    {
+      "id": "en paletteFrames.pauseAll",
+      "locale": "en-GB",
+      "message": "Agents finish their current step first.",
+      "args": {},
+      "expected": "Agents finish their current step first."
+    },
+    {
+      "id": "en paletteFrames.awayOn",
+      "locale": "en-GB",
+      "message": "Turn on Away mode",
+      "args": {},
+      "expected": "Turn on Away mode"
+    },
+    {
+      "id": "en paletteFrames.awayOff",
+      "locale": "en-GB",
+      "message": "Turn off Away mode",
+      "args": {},
+      "expected": "Turn off Away mode"
+    },
+    {
+      "id": "en paletteFrames.awayEnabled",
+      "locale": "en-GB",
+      "message": "Away mode on",
+      "args": {},
+      "expected": "Away mode on"
+    },
+    {
+      "id": "en paletteFrames.awayDisabled",
+      "locale": "en-GB",
+      "message": "Away mode off",
+      "args": {},
+      "expected": "Away mode off"
+    },
+    {
+      "id": "en paletteFrames.language",
+      "locale": "en-GB",
+      "message": "Choose display language",
+      "args": {},
+      "expected": "Choose display language"
+    },
+    {
+      "id": "en paletteFrames.askHint",
+      "locale": "en-GB",
+      "message": "Ask the assistant",
+      "args": {},
+      "expected": "Ask the assistant"
+    },
+    {
+      "id": "en planFrames.estimate count=6",
+      "locale": "en-GB",
+      "message": "{count} tasks · {cost}",
+      "args": {
+        "count": 6,
+        "cost": "$0.31"
+      },
+      "expected": "6 tasks · $0.31"
+    },
+    {
+      "id": "en planFrames.backlogReason",
+      "locale": "en-GB",
+      "message": "Tasks without acceptance criteria stay in Backlog.",
+      "args": {},
+      "expected": "Tasks without acceptance criteria stay in Backlog."
+    },
+    {
+      "id": "en planFrames.discardBody count=6",
+      "locale": "en-GB",
+      "message": "The {count} proposed tasks won’t be added to the board. The {cost} spent on the plan can’t be refunded.",
+      "args": {
+        "count": 6,
+        "cost": "$0.31"
+      },
+      "expected": "The 6 proposed tasks won’t be added to the board. The $0.31 spent on the plan can’t be refunded."
+    },
+    {
+      "id": "en planFrames.keepReviewing",
+      "locale": "en-GB",
+      "message": "Keep reviewing",
+      "args": {},
+      "expected": "Keep reviewing"
+    },
+    {
+      "id": "en planFrames.replanEstimate",
+      "locale": "en-GB",
+      "message": "About {cost} on {provider}",
+      "args": {
+        "cost": "$0.30",
+        "provider": "Claude"
+      },
+      "expected": "About $0.30 on Claude"
+    },
+    {
+      "id": "en paletteFrames.nearMatch",
+      "locale": "en-GB",
+      "message": "Close match",
+      "args": {},
+      "expected": "Close match"
+    },
+    {
+      "id": "en paletteFrames.suggestRefund",
+      "locale": "en-GB",
+      "message": "Try “refund” or a task key.",
+      "args": {},
+      "expected": "Try “refund” or a task key."
+    },
+    {
       "id": "ar glossary.notch",
       "locale": "ar-u-nu-latn",
       "message": "الشريط",
@@ -47587,9 +48063,9 @@
     {
       "id": "ar paletteExamples.query.typo",
       "locale": "ar-u-nu-latn",
-      "message": "الاستردا",
+      "message": "استرداد",
       "args": {},
-      "expected": "الاستردا"
+      "expected": "استرداد"
     },
     {
       "id": "ar paletteExamples.scenario.task",
@@ -49853,6 +50329,482 @@
       "message": "أضف من مجلد أو من ⁦Git⁩",
       "args": {},
       "expected": "أضف من مجلد أو من ⁦Git⁩"
+    },
+    {
+      "id": "ar appFrames.workspaceLead",
+      "locale": "ar-u-nu-latn",
+      "message": "لكل مساحة عمل مشاريعها وإعداداتها الخاصة بالوكيل.",
+      "args": {},
+      "expected": "لكل مساحة عمل مشاريعها وإعداداتها الخاصة بالوكيل."
+    },
+    {
+      "id": "ar appFrames.emptyLead",
+      "locale": "ar-u-nu-latn",
+      "message": "تضم مساحة العمل المشاريع والوكلاء وإعداداتهم. أنشئ واحدة للبدء.",
+      "args": {},
+      "expected": "تضم مساحة العمل المشاريع والوكلاء وإعداداتهم. أنشئ واحدة للبدء."
+    },
+    {
+      "id": "ar appFrames.paused count=1",
+      "locale": "ar-u-nu-latn",
+      "message": "الموقوفة مؤقتًا {count}",
+      "args": {
+        "count": 1
+      },
+      "expected": "الموقوفة مؤقتًا 1"
+    },
+    {
+      "id": "ar appFrames.recentProjects",
+      "locale": "ar-u-nu-latn",
+      "message": "أُنشئ مشروعان هذا الشهر",
+      "args": {},
+      "expected": "أُنشئ مشروعان هذا الشهر"
+    },
+    {
+      "id": "ar appFrames.twoMachines",
+      "locale": "ar-u-nu-latn",
+      "message": "على جهازين",
+      "args": {},
+      "expected": "على جهازين"
+    },
+    {
+      "id": "ar appFrames.inWork",
+      "locale": "ar-u-nu-latn",
+      "message": "في مساحة العمل",
+      "args": {},
+      "expected": "في مساحة العمل"
+    },
+    {
+      "id": "ar appFrames.members count=3",
+      "locale": "ar-u-nu-latn",
+      "message": "عدد الأعضاء {count}",
+      "args": {
+        "count": 3
+      },
+      "expected": "عدد الأعضاء 3"
+    },
+    {
+      "id": "ar appFrames.onlyYou",
+      "locale": "ar-u-nu-latn",
+      "message": "أنت وحدك",
+      "args": {},
+      "expected": "أنت وحدك"
+    },
+    {
+      "id": "ar appFrames.workspaceActions",
+      "locale": "ar-u-nu-latn",
+      "message": "إجراءات {workspace}",
+      "args": {
+        "workspace": "Work"
+      },
+      "expected": "إجراءات Work"
+    },
+    {
+      "id": "ar appFrames.switchHint",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح مساحة عمل لعرض شريطها الجانبي. استخدم مبدّل مساحات العمل للعودة إلى هنا.",
+      "args": {},
+      "expected": "افتح مساحة عمل لعرض شريطها الجانبي. استخدم مبدّل مساحات العمل للعودة إلى هنا."
+    },
+    {
+      "id": "ar appFrames.machineLead",
+      "locale": "ar-u-nu-latn",
+      "message": "أجهزة التشغيل لهذه النسخة المثبّتة.",
+      "args": {},
+      "expected": "أجهزة التشغيل لهذه النسخة المثبّتة."
+    },
+    {
+      "id": "ar appFrames.onlineValue",
+      "locale": "ar-u-nu-latn",
+      "message": "2 من 3",
+      "args": {},
+      "expected": "2 من 3"
+    },
+    {
+      "id": "ar appFrames.offlineCaption",
+      "locale": "ar-u-nu-latn",
+      "message": "جهاز غير متصل منذ أمس",
+      "args": {},
+      "expected": "جهاز غير متصل منذ أمس"
+    },
+    {
+      "id": "ar appFrames.capacityCaption",
+      "locale": "ar-u-nu-latn",
+      "message": "السعة تكفي ثلاثة أخرى",
+      "args": {},
+      "expected": "السعة تكفي ثلاثة أخرى"
+    },
+    {
+      "id": "ar appFrames.environments",
+      "locale": "ar-u-nu-latn",
+      "message": "البيئات",
+      "args": {},
+      "expected": "البيئات"
+    },
+    {
+      "id": "ar appFrames.environmentCaption",
+      "locale": "ar-u-nu-latn",
+      "message": "أجهزة معزولة لعمليات التشغيل",
+      "args": {},
+      "expected": "أجهزة معزولة لعمليات التشغيل"
+    },
+    {
+      "id": "ar appFrames.runnerVersion",
+      "locale": "ar-u-nu-latn",
+      "message": "إصدار المشغّل",
+      "args": {},
+      "expected": "إصدار المشغّل"
+    },
+    {
+      "id": "ar appFrames.runnerUpdate",
+      "locale": "ar-u-nu-latn",
+      "message": "جهاز واحد يحتاج إلى تحديث",
+      "args": {},
+      "expected": "جهاز واحد يحتاج إلى تحديث"
+    },
+    {
+      "id": "ar appFrames.runner",
+      "locale": "ar-u-nu-latn",
+      "message": "المشغّل",
+      "args": {},
+      "expected": "المشغّل"
+    },
+    {
+      "id": "ar appFrames.joinSubtitle",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدم هذا الأمر على الجهاز الذي تريد إضافته.",
+      "args": {},
+      "expected": "استخدم هذا الأمر على الجهاز الذي تريد إضافته."
+    },
+    {
+      "id": "ar appFrames.command",
+      "locale": "ar-u-nu-latn",
+      "message": "الأمر",
+      "args": {},
+      "expected": "الأمر"
+    },
+    {
+      "id": "ar appFrames.joinHint",
+      "locale": "ar-u-nu-latn",
+      "message": "يوضّح المثال مكان ظهور رمز التسجيل لمرة واحدة. تنتهي صلاحية الرمز الفعلي بعد 15 دقيقة.",
+      "args": {},
+      "expected": "يوضّح المثال مكان ظهور رمز التسجيل لمرة واحدة. تنتهي صلاحية الرمز الفعلي بعد 15 دقيقة."
+    },
+    {
+      "id": "ar appFrames.usageLead",
+      "locale": "ar-u-nu-latn",
+      "message": "الإنفاق والحدود في مساحات العمل. لكل مساحة عمل صفحة استهلاك خاصة بها.",
+      "args": {},
+      "expected": "الإنفاق والحدود في مساحات العمل. لكل مساحة عمل صفحة استهلاك خاصة بها."
+    },
+    {
+      "id": "ar appFrames.limitTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "بلغت {workspace} حدّها لهذا الشهر",
+      "args": {
+        "workspace": "Work"
+      },
+      "expected": "بلغت Work حدّها لهذا الشهر"
+    },
+    {
+      "id": "ar appFrames.totalLimit",
+      "locale": "ar-u-nu-latn",
+      "message": "الحدّ {limit}",
+      "args": {
+        "limit": "$400.00"
+      },
+      "expected": "الحدّ $400.00"
+    },
+    {
+      "id": "ar appFrames.runTrend",
+      "locale": "ar-u-nu-latn",
+      "message": "زيادة بنسبة 12٪ عن الشهر الماضي",
+      "args": {},
+      "expected": "زيادة بنسبة 12٪ عن الشهر الماضي"
+    },
+    {
+      "id": "ar appFrames.providers",
+      "locale": "ar-u-nu-latn",
+      "message": "عبر ثلاثة مزوّدين",
+      "args": {},
+      "expected": "عبر ثلاثة مزوّدين"
+    },
+    {
+      "id": "ar appFrames.cooldown",
+      "locale": "ar-u-nu-latn",
+      "message": "حساب واحد في فترة التبريد",
+      "args": {},
+      "expected": "حساب واحد في فترة التبريد"
+    },
+    {
+      "id": "ar appFrames.usageByWorkspace",
+      "locale": "ar-u-nu-latn",
+      "message": "الاستهلاك حسب مساحة العمل",
+      "args": {},
+      "expected": "الاستهلاك حسب مساحة العمل"
+    },
+    {
+      "id": "ar appFrames.spent",
+      "locale": "ar-u-nu-latn",
+      "message": "الإنفاق",
+      "args": {},
+      "expected": "الإنفاق"
+    },
+    {
+      "id": "ar appFrames.limit",
+      "locale": "ar-u-nu-latn",
+      "message": "الحدّ",
+      "args": {},
+      "expected": "الحدّ"
+    },
+    {
+      "id": "ar appFrames.share",
+      "locale": "ar-u-nu-latn",
+      "message": "النسبة من الحدّ",
+      "args": {},
+      "expected": "النسبة من الحدّ"
+    },
+    {
+      "id": "ar appFrames.limitExample",
+      "locale": "ar-u-nu-latn",
+      "message": "اعرض مثال بلوغ الحدّ",
+      "args": {},
+      "expected": "اعرض مثال بلوغ الحدّ"
+    },
+    {
+      "id": "ar homeFrames.fixingComments",
+      "locale": "ar-u-nu-latn",
+      "message": "يعالج ملاحظات المراجعة",
+      "args": {},
+      "expected": "يعالج ملاحظات المراجعة"
+    },
+    {
+      "id": "ar homeFrames.telegram",
+      "locale": "ar-u-nu-latn",
+      "message": "قناة إشعارات ⁦Telegram⁩",
+      "args": {},
+      "expected": "قناة إشعارات ⁦Telegram⁩"
+    },
+    {
+      "id": "ar homeFrames.implementer",
+      "locale": "ar-u-nu-latn",
+      "message": "منفّذ",
+      "args": {},
+      "expected": "منفّذ"
+    },
+    {
+      "id": "ar homeFrames.allPaused",
+      "locale": "ar-u-nu-latn",
+      "message": "جميع عمليات التشغيل متوقّفة مؤقتًا",
+      "args": {},
+      "expected": "جميع عمليات التشغيل متوقّفة مؤقتًا"
+    },
+    {
+      "id": "ar homeFrames.pausedBody",
+      "locale": "ar-u-nu-latn",
+      "message": "أنهى الوكلاء خطوتهم الحالية وهم بانتظار الاستئناف.",
+      "args": {},
+      "expected": "أنهى الوكلاء خطوتهم الحالية وهم بانتظار الاستئناف."
+    },
+    {
+      "id": "ar homeFrames.pausedStep",
+      "locale": "ar-u-nu-latn",
+      "message": "متوقّف مؤقتًا بعد الخطوة الحالية",
+      "args": {},
+      "expected": "متوقّف مؤقتًا بعد الخطوة الحالية"
+    },
+    {
+      "id": "ar homeFrames.mergeContext",
+      "locale": "ar-u-nu-latn",
+      "message": "أجرلي، مخاطر عالية",
+      "args": {},
+      "expected": "أجرلي، مخاطر عالية"
+    },
+    {
+      "id": "ar homeFrames.failedReceipt",
+      "locale": "ar-u-nu-latn",
+      "message": "قالب الإيصال بالبريد الإلكتروني، لم تنجح الاختبارات",
+      "args": {},
+      "expected": "قالب الإيصال بالبريد الإلكتروني، لم تنجح الاختبارات"
+    },
+    {
+      "id": "ar homeFrames.activeUsage",
+      "locale": "ar-u-nu-latn",
+      "message": "استُخدم 42٪ من نافذة الساعات الخمس",
+      "args": {},
+      "expected": "استُخدم 42٪ من نافذة الساعات الخمس"
+    },
+    {
+      "id": "ar homeFrames.cooldown",
+      "locale": "ar-u-nu-latn",
+      "message": "في فترة التبريد",
+      "args": {},
+      "expected": "في فترة التبريد"
+    },
+    {
+      "id": "ar homeFrames.limitReset",
+      "locale": "ar-u-nu-latn",
+      "message": "بلغ حد الاستخدام. يتجدّد عند ⁦14:00⁩.",
+      "args": {},
+      "expected": "بلغ حد الاستخدام. يتجدّد عند ⁦14:00⁩."
+    },
+    {
+      "id": "ar homeFrames.webhooks",
+      "locale": "ar-u-nu-latn",
+      "message": "إعادة محاولة طلبات الويب",
+      "args": {},
+      "expected": "إعادة محاولة طلبات الويب"
+    },
+    {
+      "id": "ar homeFrames.pauseTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "هل تريد إيقاف جميع الوكلاء مؤقتًا؟",
+      "args": {},
+      "expected": "هل تريد إيقاف جميع الوكلاء مؤقتًا؟"
+    },
+    {
+      "id": "ar homeFrames.pauseBody",
+      "locale": "ar-u-nu-latn",
+      "message": "يُنهي الوكلاء خطوتهم الحالية ثم ينتظرون. يمكنك الاستئناف في أي وقت.",
+      "args": {},
+      "expected": "يُنهي الوكلاء خطوتهم الحالية ثم ينتظرون. يمكنك الاستئناف في أي وقت."
+    },
+    {
+      "id": "ar paletteFrames.running",
+      "locale": "ar-u-nu-latn",
+      "message": "قيد التشغيل على {provider}",
+      "args": {
+        "provider": "Claude"
+      },
+      "expected": "قيد التشغيل على Claude"
+    },
+    {
+      "id": "ar paletteFrames.approve",
+      "locale": "ar-u-nu-latn",
+      "message": "وافق على دمج طلب التغيير 48",
+      "args": {},
+      "expected": "وافق على دمج طلب التغيير 48"
+    },
+    {
+      "id": "ar paletteFrames.answer",
+      "locale": "ar-u-nu-latn",
+      "message": "أجب وكيل التنفيذ عن ⁦AJR-142⁩",
+      "args": {},
+      "expected": "أجب وكيل التنفيذ عن ⁦AJR-142⁩"
+    },
+    {
+      "id": "ar paletteFrames.board",
+      "locale": "ar-u-nu-latn",
+      "message": "لوحة أجرلي",
+      "args": {},
+      "expected": "لوحة أجرلي"
+    },
+    {
+      "id": "ar paletteFrames.pauseAll",
+      "locale": "ar-u-nu-latn",
+      "message": "يُنهي الوكلاء خطوتهم الحالية أولًا.",
+      "args": {},
+      "expected": "يُنهي الوكلاء خطوتهم الحالية أولًا."
+    },
+    {
+      "id": "ar paletteFrames.awayOn",
+      "locale": "ar-u-nu-latn",
+      "message": "فعّل وضع الغياب",
+      "args": {},
+      "expected": "فعّل وضع الغياب"
+    },
+    {
+      "id": "ar paletteFrames.awayOff",
+      "locale": "ar-u-nu-latn",
+      "message": "أوقف وضع الغياب",
+      "args": {},
+      "expected": "أوقف وضع الغياب"
+    },
+    {
+      "id": "ar paletteFrames.awayEnabled",
+      "locale": "ar-u-nu-latn",
+      "message": "وضع الغياب مفعّل",
+      "args": {},
+      "expected": "وضع الغياب مفعّل"
+    },
+    {
+      "id": "ar paletteFrames.awayDisabled",
+      "locale": "ar-u-nu-latn",
+      "message": "وضع الغياب متوقّف",
+      "args": {},
+      "expected": "وضع الغياب متوقّف"
+    },
+    {
+      "id": "ar paletteFrames.language",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر لغة العرض",
+      "args": {},
+      "expected": "اختر لغة العرض"
+    },
+    {
+      "id": "ar paletteFrames.askHint",
+      "locale": "ar-u-nu-latn",
+      "message": "اسأل المساعد",
+      "args": {},
+      "expected": "اسأل المساعد"
+    },
+    {
+      "id": "ar planFrames.estimate count=6",
+      "locale": "ar-u-nu-latn",
+      "message": "عدد المهام {count}، التكلفة {cost}",
+      "args": {
+        "count": 6,
+        "cost": "$0.31"
+      },
+      "expected": "عدد المهام 6، التكلفة $0.31"
+    },
+    {
+      "id": "ar planFrames.backlogReason",
+      "locale": "ar-u-nu-latn",
+      "message": "تبقى المهام التي تفتقر إلى معايير القبول في قائمة الانتظار.",
+      "args": {},
+      "expected": "تبقى المهام التي تفتقر إلى معايير القبول في قائمة الانتظار."
+    },
+    {
+      "id": "ar planFrames.discardBody count=6",
+      "locale": "ar-u-nu-latn",
+      "message": "لن تُضاف المهام المقترحة وعددها {count} إلى اللوحة. لا يمكن استرداد تكلفة إعداد الخطة البالغة {cost}.",
+      "args": {
+        "count": 6,
+        "cost": "$0.31"
+      },
+      "expected": "لن تُضاف المهام المقترحة وعددها 6 إلى اللوحة. لا يمكن استرداد تكلفة إعداد الخطة البالغة $0.31."
+    },
+    {
+      "id": "ar planFrames.keepReviewing",
+      "locale": "ar-u-nu-latn",
+      "message": "تابع المراجعة",
+      "args": {},
+      "expected": "تابع المراجعة"
+    },
+    {
+      "id": "ar planFrames.replanEstimate",
+      "locale": "ar-u-nu-latn",
+      "message": "نحو {cost} على {provider}",
+      "args": {
+        "cost": "$0.30",
+        "provider": "Claude"
+      },
+      "expected": "نحو $0.30 على Claude"
+    },
+    {
+      "id": "ar paletteFrames.nearMatch",
+      "locale": "ar-u-nu-latn",
+      "message": "نتيجة قريبة",
+      "args": {},
+      "expected": "نتيجة قريبة"
+    },
+    {
+      "id": "ar paletteFrames.suggestRefund",
+      "locale": "ar-u-nu-latn",
+      "message": "جرّب «الاسترداد» أو مفتاح المهمة.",
+      "args": {},
+      "expected": "جرّب «الاسترداد» أو مفتاح المهمة."
     },
     {
       "id": "en syntax: exact value wins over its category",

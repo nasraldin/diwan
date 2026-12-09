@@ -1,5 +1,11 @@
 # Handoff — Design System & Desktop UI (`feat/design-system-and-desktop-ui`)
 
+## Frame audit, 9 December 2026
+
+- Compared 34 additional entries against Figma, with each corresponding UI state opened in English and Arabic in both themes. The batch covers Home, Approval, Inbox with its sidebar collapsed, the Command Palette, Plan, and the app-level Workspaces, Machines and Usage views. This leaves 322 entries mapped to preview routes and still to compare individually. [Frame audit](docs/design/desktop-frame-audit.md)
+- Workspace sample data now shows the installation summaries and tables. Home previews use the shared run rows and compact attention cards, and the Command Palette passes a query to the Assistant composer. Plan includes its graph skeleton and distinguishes tasks ready for the Board from those eligible for immediate dispatch.
+- Desktop build and type checking, lint, existing catalog and shared UI checks, and browser renders with sample preload data. No new tests or desktop e2e.
+
 ## Desktop frame follow-up (8 December 2026)
 
 - Reviewed the Figma page inventory and added a [frame audit](docs/design/desktop-frame-audit.md) with 24 pages, 1,801 frame entries and the corresponding preview entry points. The audit identifies verified interactions and open fidelity gaps by source node.

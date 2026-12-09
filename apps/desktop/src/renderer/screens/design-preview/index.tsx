@@ -2,7 +2,7 @@ import { CapsuleButton, InlineAlert } from "@diwan/ui";
 
 import { useT } from "../../i18n.js";
 import { navigate } from "../../route.js";
-import { AppLevelPreview } from "./app-level.js";
+import { AppLevelPreview, AppMachinesPreview, AppUsagePreview } from "./app-level.js";
 import { ApprovalPreview } from "./approval.js";
 import { AssistantHandoffPreview } from "./assistant-handoff.js";
 import { AssistantPreview, TerminalPreview } from "./assistant-terminal.js";
@@ -157,7 +157,25 @@ export function DesignPreviewScreen({
   screen,
 }: Readonly<{ screen: string | undefined }>): React.JSX.Element {
   const { t } = useT();
-  const selected = screens.find(({ id }) => id === screen);
+  const installation = {
+    "app-level": AppLevelPreview,
+    "app-level-machines": AppMachinesPreview,
+    "app-level-usage": AppUsagePreview,
+  };
+  const Installation =
+    screen !== undefined && Object.hasOwn(installation, screen)
+      ? installation[screen as keyof typeof installation]
+      : undefined;
+  if (Installation !== undefined) {
+    return (
+      <section className="dw-design-preview">
+        <Installation />
+      </section>
+    );
+  }
+  const selected = screens.find(
+    ({ id }) => id === (screen === "approval-deny" ? "approval" : screen),
+  );
 
   if (selected === undefined) {
     return (
@@ -184,9 +202,32 @@ export function DesignPreviewScreen({
   }
 
   const Surface = selected.Component;
+  const hideBar =
+    screen !== undefined &&
+    ["home", "palette", "approval", "approval-deny", "inbox", "plan", "plan-feature"].includes(
+      screen,
+    );
   return (
     <section className="dw-design-preview">
-      <div className="dw-design-preview__bar">
+      {!hideBar && (
+        <div className="dw-design-preview__bar">
+          <CapsuleButton
+            variant="Plain"
+            onClick={() => {
+              navigate({ page: "design" });
+            }}
+          >
+            {t("designPreview.title")}
+          </CapsuleButton>
+          <InlineAlert tone="Info" title={t("designPreview.sample")} />
+        </div>
+      )}
+      {screen === "approval-deny" ? (
+        <ApprovalPreview denyInitially />
+      ) : (
+        <Surface key={selected.id} />
+      )}
+      {hideBar && (
         <CapsuleButton
           variant="Plain"
           onClick={() => {
@@ -195,9 +236,7 @@ export function DesignPreviewScreen({
         >
           {t("designPreview.title")}
         </CapsuleButton>
-        <InlineAlert tone="Info" title={t("designPreview.sample")} />
-      </div>
-      <Surface key={selected.id} />
+      )}
     </section>
   );
 }
