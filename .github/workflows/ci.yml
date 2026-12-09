@@ -27,8 +27,10 @@ jobs:
       contents: read
     uses: ./.github/workflows/e2e.yml # zizmor: ignore[self-repository]
 
-  security:
-    name: Security
+  quality-security:
+    name: Quality & Security
     permissions:
       contents: read
     uses: ./.github/workflows/security.yml # zizmor: ignore[self-repository]
+    with:
+      release: true

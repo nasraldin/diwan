@@ -88,7 +88,7 @@ jobs:
             printf 'header = "Authorization: Bearer %s"\n' "$GH_TOKEN" |
               curl --fail --silent --show-error --config - "$GITHUB_API_URL/repos/$GH_REPO/actions/$1"
           }
-          run_id=$(api "workflows/sonarqube.yml/runs?branch=main&event=push&head_sha=$SOURCE_SHA" |
+          run_id=$(api "workflows/security.yml/runs?branch=main&event=push&head_sha=$SOURCE_SHA" |
             jq -er '.workflow_runs[0].id')
           while true; do
             run=$(api "runs/$run_id")
