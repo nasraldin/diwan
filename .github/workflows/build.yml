@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       scope: ${{ steps.diff.outputs.scope }}
+      desktop: ${{ steps.diff.outputs.desktop }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,12 +38,12 @@ jobs:
           set -euo pipefail
           result=$(.github/scripts/ci-changes.sh "$EVENT" "$BEFORE")
           echo "$result"
-          echo "$result" | grep -E '^scope=' >> "$GITHUB_OUTPUT"
+          echo "$result" | grep -E '^(scope|desktop)=' >> "$GITHUB_OUTPUT"
 
   desktop-linux:
     name: desktop (linux)
     needs: changes
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.desktop == 'true') }}
     runs-on: *linux-runner
     timeout-minutes: 30
     steps:
@@ -94,7 +95,7 @@ jobs:
   desktop-windows:
     name: desktop (windows)
     needs: changes
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.desktop == 'true') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: [ci-windows-arm64]
     timeout-minutes: 60
     defaults:

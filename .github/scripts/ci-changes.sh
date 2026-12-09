@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Decides which ci.yml jobs a change needs (docs/16 §8). Run it in the checked-out repository.
+# Decides which CI jobs a change needs (docs/16 §8). Run it in the checked-out repository.
 #
 #   ci-changes.sh <event> [<before-sha>]
 #
-# Prints `scope=affected|all`, `swift=true|false` and `files=<count>`, one per line.
+# Prints `scope=affected|all`, `swift=true|false`, `go=true|false`, `schema=true|false`,
+# `desktop=true|false`, `code=true|false`, `security_config=true|false`, and `files=<count>`.
 # A pull request checks out GitHub's merge commit: its first parent is the base it merges into,
 # so HEAD^1..HEAD is exactly the change. A push compares with the commit it replaced when that
 # is the parent. Anything else counts as unknown, and unknown runs everything.
@@ -23,7 +24,13 @@ fi
 
 workflow_changed=false
 contracts_changed=false
+go_changed=false
+schema_changed=false
+desktop_changed=false
+code_changed=false
+security_config_changed=false
 files=0
+
 if [ "$known" = true ]; then
   list=$(mktemp)
   trap 'rm -f "$list"' EXIT
@@ -33,11 +40,40 @@ if [ "$known" = true ]; then
   while IFS= read -r -d '' path; do
     files=$((files + 1))
     case "$path" in
-      .github/workflows/ci.yml | .github/workflows/verify.yml | .github/workflows/build.yml | .github/workflows/e2e.yml | .github/workflows/security.yml | .github/scripts/ci-changes.sh | .github/scripts/ci-changes.test.sh)
+      .github/workflows/ci.yml | .github/scripts/ci-changes.sh | .github/scripts/ci-changes.test.sh)
         workflow_changed=true
         ;;
+    esac
+    case "$path" in
       packages/contracts/*)
         contracts_changed=true
+        ;;
+    esac
+    case "$path" in
+      node/* | .go-version | scripts/go/* | proto/* | spikes/*)
+        go_changed=true
+        ;;
+    esac
+    case "$path" in
+      proto/* | packages/api-client/* | scripts/proto/* | packages/contracts/openapi.json | packages/contracts/swift/*)
+        schema_changed=true
+        ;;
+    esac
+    case "$path" in
+      apps/desktop/* | apps/runner/* | packages/ui/* | packages/tokens/* | packages/i18n/* | packages/contracts/* | packages/api-client/* | packages/policy/* | packages/adapters/* | node/* | .go-version | .nvmrc | pnpm-lock.yaml | pnpm-workspace.yaml | package.json | turbo.json | tsconfig.base.json)
+        desktop_changed=true
+        ;;
+    esac
+    case "$path" in
+      .github/* | .gitleaks.toml | osv-scanner.toml | config/license-allowlist.txt | config/semgrep/* | deploy/server/Dockerfile)
+        security_config_changed=true
+        ;;
+    esac
+    case "$path" in
+      *.md | docs/* | .github/* | CHANGELOG.md | LICENSE* | .prettierignore | .prettierrc.json)
+        ;;
+      *)
+        code_changed=true
         ;;
     esac
   done < "$list"
@@ -47,11 +83,31 @@ scope=all
 if [ "$event" = pull_request ] && [ "$known" = true ] && [ "$workflow_changed" = false ]; then
   scope=affected
 fi
-swift=true
-if [ "$known" = true ] && [ "$workflow_changed" = false ] && [ "$contracts_changed" = false ]; then
-  swift=false
+
+if [ "$known" = false ] || [ "$workflow_changed" = true ] || [ "$event" = push ]; then
+  swift=true
+  go=true
+  schema=true
+  desktop=true
+  code=true
+  security_config=true
+  if [ "$known" = true ] && [ "$workflow_changed" = false ] && [ "$contracts_changed" = false ]; then
+    swift=false
+  fi
+else
+  swift=$contracts_changed
+  go=$go_changed
+  schema=$schema_changed
+  desktop=$desktop_changed
+  code=$code_changed
+  security_config=$security_config_changed
 fi
 
 echo "scope=$scope"
 echo "swift=$swift"
+echo "go=$go"
+echo "schema=$schema"
+echo "desktop=$desktop"
+echo "code=$code"
+echo "security_config=$security_config"
 if [ "$known" = true ]; then echo "files=$files"; else echo "files=unknown"; fi

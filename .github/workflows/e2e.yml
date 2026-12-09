@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       scope: ${{ steps.diff.outputs.scope }}
+      desktop: ${{ steps.diff.outputs.desktop }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,12 +38,12 @@ jobs:
           set -euo pipefail
           result=$(.github/scripts/ci-changes.sh "$EVENT" "$BEFORE")
           echo "$result"
-          echo "$result" | grep -E '^scope=' >> "$GITHUB_OUTPUT"
+          echo "$result" | grep -E '^(scope|desktop)=' >> "$GITHUB_OUTPUT"
 
   desktop-macos:
     name: desktop (macos)
     needs: changes
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.desktop == 'true') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ci-macos-arm64
     timeout-minutes: 45
     steps:
@@ -110,7 +111,7 @@ jobs:
   desktop-linux:
     name: desktop (${{ matrix.platform }})
     needs: changes
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.desktop == 'true') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     strategy:
       fail-fast: false
       matrix:
@@ -200,7 +201,7 @@ jobs:
   desktop-windows:
     name: desktop (${{ matrix.platform }})
     needs: changes
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.desktop == 'true') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     strategy:
       fail-fast: false
       matrix:

@@ -44,6 +44,32 @@ env:
   TURBO_TELEMETRY_DISABLED: "1"
 
 jobs:
+  changes:
+    name: changes
+    if: ${{ !inputs.release && github.event_name != 'branch_protection_rule' }}
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && fromJSON('["self-hosted","linux"]') || 'ci-proxmox-linux' }}
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+      security_config: ${{ steps.diff.outputs.security_config }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: Work out what changed
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          result=$(.github/scripts/ci-changes.sh "$EVENT" "$BEFORE")
+          echo "$result"
+          echo "$result" | grep -E '^(code|security_config)=' >> "$GITHUB_OUTPUT"
+
   scanners:
     name: scanners
     if: ${{ inputs.release || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
@@ -136,7 +162,8 @@ jobs:
 
   codeql:
     name: codeql
-    if: ${{ !inputs.release && github.event_name != 'branch_protection_rule' && github.event.repository.visibility == 'public' }}
+    needs: changes
+    if: ${{ !inputs.release && github.event_name != 'branch_protection_rule' && github.event.repository.visibility == 'public' && (github.event_name != 'pull_request' || needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:
@@ -176,7 +203,8 @@ jobs:
 
   scorecard:
     name: scorecard
-    if: ${{ !inputs.release && github.event_name != 'branch_protection_rule' && github.event.repository.visibility == 'public' }}
+    needs: changes
+    if: ${{ !inputs.release && github.event_name != 'branch_protection_rule' && github.event.repository.visibility == 'public' && (github.event_name != 'pull_request' || needs.changes.result != 'success' || needs.changes.outputs.security_config == 'true') }}
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     permissions:
@@ -214,7 +242,8 @@ jobs:
 
   windows-coverage:
     name: Windows Go coverage
-    if: ${{ !inputs.release && (github.event_name == 'push' || github.event_name == 'pull_request') && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    needs: changes
+    if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true'))) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ci-proxmox-windows-x64
     timeout-minutes: 40
     steps:
@@ -258,7 +287,8 @@ jobs:
 
   linux-integration-coverage:
     name: Linux integration coverage (${{ matrix.suite }})
-    if: ${{ !inputs.release && (github.event_name == 'push' || github.event_name == 'pull_request') && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    needs: changes
+    if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true'))) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     # Each suite has a disposable ARM64 VM and can be retried independently.
     runs-on: [self-hosted, ARM64, linux-desktop]
     timeout-minutes: 40
@@ -433,9 +463,9 @@ jobs:
           retention-days: 1
 
   sonarqube:
-    needs: [windows-coverage, linux-integration-coverage]
+    needs: [changes, windows-coverage, linux-integration-coverage]
     name: sonarqube
-    if: ${{ !inputs.release && (github.event_name == 'push' || github.event_name == 'pull_request') && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true'))) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ci-proxmox-linux
     env:
       SONAR_SCANNER_JAVA_OPTS: -Xmx512m
