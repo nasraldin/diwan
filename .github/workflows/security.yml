@@ -265,27 +265,10 @@ jobs:
           retention-days: 1
 
   linux-integration-coverage:
-    name: Linux integration coverage (${{ matrix.suite }})
+    name: Linux integration coverage
     if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && inputs.code)) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    # Each suite has a disposable ARM64 VM and can be retried independently.
     runs-on: [self-hosted, ARM64, linux-desktop]
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - suite: graph
-            reports: graph-spike-integration.out
-          - suite: probes
-            reports: |
-              temporal-spike-integration.out
-              schema-spike-integration.out
-          - suite: service
-            reports: node-service-integration.out
-          - suite: desktop
-            reports: |
-              desktop-e2e.lcov
-              desktop-node-coverage.out
+    timeout-minutes: 90
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -303,7 +286,6 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
       - name: Test graph rebuild, start on demand and memory limits
-        if: matrix.suite == 'graph'
         run: |
           # The runner mounts /tmp as tmpfs. Keep the databases and event log on disk so
           # they cannot exhaust the memory that the Neo4j subprocesses need.
@@ -346,7 +328,6 @@ jobs:
           go tool covdata textfmt -i="$graph/coverage" -o=graph-spike-integration.out
           test -s graph-spike-integration.out
       - name: Download the pinned PostgreSQL fixture once
-        if: matrix.suite != 'graph'
         run: |
           archive_dir="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-postgres.XXXXXX")"
           archive="embedded-postgres-binaries-linux-arm64v8-18.7.0.jar"
@@ -356,7 +337,6 @@ jobs:
           echo "762b7e43792918748e1e19c027f3ea2b294e8574c58a110faeef0e239affac0f  $archive_dir/$archive" | sha256sum --check -
           echo "APP_E2E_POSTGRES_ARCHIVE=$archive_dir/$archive" >> "$GITHUB_ENV"
       - name: Test Temporal crash recovery and shutdown
-        if: matrix.suite == 'probes'
         run: |
           temporal="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-temporal.XXXXXX")"
           trap 'rm -rf "$temporal"' EXIT
@@ -376,7 +356,6 @@ jobs:
           go tool covdata textfmt -i="$temporal/coverage" -o=temporal-spike-integration.out
           test -s temporal-spike-integration.out
       - name: Test schema clients across reconnects and TLS
-        if: matrix.suite == 'probes'
         run: |
           schema="$(mktemp -d)"
           trap 'rm -rf "$schema"' EXIT
@@ -395,7 +374,6 @@ jobs:
           go tool covdata textfmt -i="$schema/coverage" -o=schema-spike-integration.out
           test -s schema-spike-integration.out
       - name: Test the installed node lifecycle
-        if: matrix.suite == 'service'
         run: |
           native="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-node.XXXXXX")"
           trap 'rm -rf "$native"' EXIT
@@ -408,10 +386,8 @@ jobs:
           go tool covdata textfmt -i="$native/counters" -o=node-service-integration.out
           test -s node-service-integration.out
       - name: Set up pnpm
-        if: matrix.suite == 'desktop'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - name: Test desktop first run and shell with app and node coverage
-        if: matrix.suite == 'desktop'
         run: |
           pnpm install --frozen-lockfile --prefer-offline
           pnpm turbo run build --filter=@diwan/desktop...
@@ -435,8 +411,14 @@ jobs:
       - name: Upload Linux integration coverage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: sonar-linux-${{ matrix.suite }}-coverage
-          path: ${{ matrix.reports }}
+          name: sonar-linux-integration-coverage
+          path: |
+            graph-spike-integration.out
+            temporal-spike-integration.out
+            schema-spike-integration.out
+            node-service-integration.out
+            desktop-e2e.lcov
+            desktop-node-coverage.out
           if-no-files-found: error
           retention-days: 1
 
