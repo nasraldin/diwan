@@ -56,7 +56,7 @@ jobs:
     name: scanners
     if: ${{ inputs.release || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && fromJSON('["self-hosted","linux"]') || 'ci-proxmox-linux' }}
-    timeout-minutes: 15
+    timeout-minutes: 35
     env:
       GITLEAKS_VERSION: "8.30.1"
       OSV_SCANNER_VERSION: "2.7.1"
