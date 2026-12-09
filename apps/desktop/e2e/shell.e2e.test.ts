@@ -50,7 +50,7 @@ type Adapter = NonNullable<RunnerDaemonOptions["adapters"]>[number];
 function fakeClaude(): Adapter {
   const fake = new FakeAdapter((spec: RunSpec) => {
     const result =
-      spec.prompt === "reach the account limit"
+      spec.newBranch === true && spec.prompt === "reach the account limit"
         ? `${emit({
             type: "rate_limited",
             payload: { resetAt: new Date(Date.now() - 60_000).toISOString() },
@@ -542,7 +542,12 @@ describe("desktop shell", () => {
     await page.waitForURL(
       (url) => url.hash !== `#/runs/${runId}` && url.hash.startsWith("#/runs/"),
     );
-    await page.getByText("Paused: the account reached its limit").waitFor({ timeout: 30_000 });
+    const resumedId = new URL(page.url()).hash.replace("#/runs/", "");
+    await expect
+      .poll(async () => ((await apiJson(`/v1/runs/${resumedId}`)) as { state: string }).state, {
+        timeout: 30_000,
+      })
+      .toBe("running");
     await page.getByRole("button", { name: "Stop", exact: true }).click();
     await page.getByText("Stopped", { exact: true }).first().waitFor({ timeout: 30_000 });
   });
