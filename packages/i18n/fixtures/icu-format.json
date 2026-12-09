@@ -25995,6 +25995,958 @@
       "expected": "Migration"
     },
     {
+      "id": "en lifecycleFrames.security.empty",
+      "locale": "en-GB",
+      "message": "No checks yet",
+      "args": {},
+      "expected": "No checks yet"
+    },
+    {
+      "id": "en lifecycleFrames.security.emptyLead",
+      "locale": "en-GB",
+      "message": "Checks start after you set up a scanner. The release gate stays closed while required checks are unavailable.",
+      "args": {},
+      "expected": "Checks start after you set up a scanner. The release gate stays closed while required checks are unavailable."
+    },
+    {
+      "id": "en lifecycleFrames.security.setup",
+      "locale": "en-GB",
+      "message": "Set up checks",
+      "args": {},
+      "expected": "Set up checks"
+    },
+    {
+      "id": "en lifecycleFrames.security.acceptTitle",
+      "locale": "en-GB",
+      "message": "Accept “{finding}”",
+      "args": {
+        "finding": "Query built from strings"
+      },
+      "expected": "Accept “Query built from strings”"
+    },
+    {
+      "id": "en lifecycleFrames.security.reasonGroup",
+      "locale": "en-GB",
+      "message": "Why it is accepted",
+      "args": {},
+      "expected": "Why it is accepted"
+    },
+    {
+      "id": "en lifecycleFrames.security.acceptedBy",
+      "locale": "en-GB",
+      "message": "Accepted by",
+      "args": {},
+      "expected": "Accepted by"
+    },
+    {
+      "id": "en lifecycleFrames.security.until",
+      "locale": "en-GB",
+      "message": "Until",
+      "args": {},
+      "expected": "Until"
+    },
+    {
+      "id": "en lifecycleFrames.security.expiresLead",
+      "locale": "en-GB",
+      "message": "The finding opens again on this date.",
+      "args": {},
+      "expected": "The finding opens again on this date."
+    },
+    {
+      "id": "en lifecycleFrames.security.reopen",
+      "locale": "en-GB",
+      "message": "Open again if the file changes",
+      "args": {},
+      "expected": "Open again if the file changes"
+    },
+    {
+      "id": "en lifecycleFrames.security.acceptLead",
+      "locale": "en-GB",
+      "message": "The activity log records who accepted it, why, and when it expires.",
+      "args": {},
+      "expected": "The activity log records who accepted it, why, and when it expires."
+    },
+    {
+      "id": "en lifecycleFrames.security.decide",
+      "locale": "en-GB",
+      "message": "Decision",
+      "args": {},
+      "expected": "Decision"
+    },
+    {
+      "id": "en lifecycleFrames.security.evidence",
+      "locale": "en-GB",
+      "message": "What was found",
+      "args": {},
+      "expected": "What was found"
+    },
+    {
+      "id": "en lifecycleFrames.security.kind",
+      "locale": "en-GB",
+      "message": "Kind",
+      "args": {},
+      "expected": "Kind"
+    },
+    {
+      "id": "en lifecycleFrames.security.kind.secret",
+      "locale": "en-GB",
+      "message": "Secret",
+      "args": {},
+      "expected": "Secret"
+    },
+    {
+      "id": "en lifecycleFrames.security.kind.dependency",
+      "locale": "en-GB",
+      "message": "Dependency",
+      "args": {},
+      "expected": "Dependency"
+    },
+    {
+      "id": "en lifecycleFrames.security.kind.code",
+      "locale": "en-GB",
+      "message": "Code",
+      "args": {},
+      "expected": "Code"
+    },
+    {
+      "id": "en lifecycleFrames.security.location",
+      "locale": "en-GB",
+      "message": "Where",
+      "args": {},
+      "expected": "Where"
+    },
+    {
+      "id": "en lifecycleFrames.security.revision",
+      "locale": "en-GB",
+      "message": "Found at",
+      "args": {},
+      "expected": "Found at"
+    },
+    {
+      "id": "en lifecycleFrames.security.scanner",
+      "locale": "en-GB",
+      "message": "Scanner",
+      "args": {},
+      "expected": "Scanner"
+    },
+    {
+      "id": "en lifecycleFrames.security.scanToday",
+      "locale": "en-GB",
+      "message": "Data from today",
+      "args": {},
+      "expected": "Data from today"
+    },
+    {
+      "id": "en lifecycleFrames.security.remediation",
+      "locale": "en-GB",
+      "message": "Fix",
+      "args": {},
+      "expected": "Fix"
+    },
+    {
+      "id": "en lifecycleFrames.security.fix.secret",
+      "locale": "en-GB",
+      "message": "Remove the token and replace it before pushing again.",
+      "args": {},
+      "expected": "Remove the token and replace it before pushing again."
+    },
+    {
+      "id": "en lifecycleFrames.security.fix.dependency",
+      "locale": "en-GB",
+      "message": "Update to version 4.17.21 or later.",
+      "args": {},
+      "expected": "Update to version 4.17.21 or later."
+    },
+    {
+      "id": "en lifecycleFrames.security.fix.code",
+      "locale": "en-GB",
+      "message": "Pass values as query parameters.",
+      "args": {},
+      "expected": "Pass values as query parameters."
+    },
+    {
+      "id": "en lifecycleFrames.security.closure",
+      "locale": "en-GB",
+      "message": "Closes when",
+      "args": {},
+      "expected": "Closes when"
+    },
+    {
+      "id": "en lifecycleFrames.security.closureLead",
+      "locale": "en-GB",
+      "message": "A new scan of the fixed revision must confirm that the finding is gone.",
+      "args": {},
+      "expected": "A new scan of the fixed revision must confirm that the finding is gone."
+    },
+    {
+      "id": "en lifecycleFrames.security.exampleReason",
+      "locale": "en-GB",
+      "message": "The query uses a fixed list of column names and never uses names supplied by input.",
+      "args": {},
+      "expected": "The query uses a fixed list of column names and never uses names supplied by input."
+    },
+    {
+      "id": "en lifecycleFrames.security.licencesLead",
+      "locale": "en-GB",
+      "message": "The licence scanner is unavailable. The release gate stays closed.",
+      "args": {},
+      "expected": "The licence scanner is unavailable. The release gate stays closed."
+    },
+    {
+      "id": "en lifecycleFrames.security.check.dependencies",
+      "locale": "en-GB",
+      "message": "Ran two hours ago with today’s data.",
+      "args": {},
+      "expected": "Ran two hours ago with today’s data."
+    },
+    {
+      "id": "en lifecycleFrames.security.check.secrets",
+      "locale": "en-GB",
+      "message": "Checks before every push.",
+      "args": {},
+      "expected": "Checks before every push."
+    },
+    {
+      "id": "en lifecycleFrames.security.check.source",
+      "locale": "en-GB",
+      "message": "Ran two hours ago.",
+      "args": {},
+      "expected": "Ran two hours ago."
+    },
+    {
+      "id": "en lifecycleFrames.automation.when",
+      "locale": "en-GB",
+      "message": "When",
+      "args": {},
+      "expected": "When"
+    },
+    {
+      "id": "en lifecycleFrames.automation.event",
+      "locale": "en-GB",
+      "message": "Event",
+      "args": {},
+      "expected": "Event"
+    },
+    {
+      "id": "en lifecycleFrames.automation.issueOpened",
+      "locale": "en-GB",
+      "message": "An issue is opened",
+      "args": {},
+      "expected": "An issue is opened"
+    },
+    {
+      "id": "en lifecycleFrames.automation.days",
+      "locale": "en-GB",
+      "message": "Days and time",
+      "args": {},
+      "expected": "Days and time"
+    },
+    {
+      "id": "en lifecycleFrames.automation.mondays",
+      "locale": "en-GB",
+      "message": "Mondays",
+      "args": {},
+      "expected": "Mondays"
+    },
+    {
+      "id": "en lifecycleFrames.automation.daily",
+      "locale": "en-GB",
+      "message": "Every day",
+      "args": {},
+      "expected": "Every day"
+    },
+    {
+      "id": "en lifecycleFrames.automation.timezone",
+      "locale": "en-GB",
+      "message": "Time zone",
+      "args": {},
+      "expected": "Time zone"
+    },
+    {
+      "id": "en lifecycleFrames.automation.missed",
+      "locale": "en-GB",
+      "message": "If the app was off at that time",
+      "args": {},
+      "expected": "If the app was off at that time"
+    },
+    {
+      "id": "en lifecycleFrames.automation.runOnce",
+      "locale": "en-GB",
+      "message": "Start once",
+      "args": {},
+      "expected": "Start once"
+    },
+    {
+      "id": "en lifecycleFrames.automation.skip",
+      "locale": "en-GB",
+      "message": "Skip",
+      "args": {},
+      "expected": "Skip"
+    },
+    {
+      "id": "en lifecycleFrames.automation.action",
+      "locale": "en-GB",
+      "message": "Action",
+      "args": {},
+      "expected": "Action"
+    },
+    {
+      "id": "en lifecycleFrames.automation.startRun",
+      "locale": "en-GB",
+      "message": "Start a run",
+      "args": {},
+      "expected": "Start a run"
+    },
+    {
+      "id": "en lifecycleFrames.automation.createWork",
+      "locale": "en-GB",
+      "message": "Create a work item",
+      "args": {},
+      "expected": "Create a work item"
+    },
+    {
+      "id": "en lifecycleFrames.automation.agent",
+      "locale": "en-GB",
+      "message": "Agent",
+      "args": {},
+      "expected": "Agent"
+    },
+    {
+      "id": "en lifecycleFrames.automation.type",
+      "locale": "en-GB",
+      "message": "Type",
+      "args": {},
+      "expected": "Type"
+    },
+    {
+      "id": "en lifecycleFrames.automation.bug",
+      "locale": "en-GB",
+      "message": "Bug",
+      "args": {},
+      "expected": "Bug"
+    },
+    {
+      "id": "en lifecycleFrames.automation.task",
+      "locale": "en-GB",
+      "message": "Task",
+      "args": {},
+      "expected": "Task"
+    },
+    {
+      "id": "en lifecycleFrames.automation.duplicate",
+      "locale": "en-GB",
+      "message": "Same issue again",
+      "args": {},
+      "expected": "Same issue again"
+    },
+    {
+      "id": "en lifecycleFrames.automation.duplicateLead",
+      "locale": "en-GB",
+      "message": "Create one work item per issue. Skip repeated labels.",
+      "args": {},
+      "expected": "Create one work item per issue. Skip repeated labels."
+    },
+    {
+      "id": "en lifecycleFrames.automation.limits",
+      "locale": "en-GB",
+      "message": "Limits",
+      "args": {},
+      "expected": "Limits"
+    },
+    {
+      "id": "en lifecycleFrames.automation.budget",
+      "locale": "en-GB",
+      "message": "Monthly budget",
+      "args": {},
+      "expected": "Monthly budget"
+    },
+    {
+      "id": "en lifecycleFrames.automation.budgetLead",
+      "locale": "en-GB",
+      "message": "Work stops at this limit and the app tells you.",
+      "args": {},
+      "expected": "Work stops at this limit and the app tells you."
+    },
+    {
+      "id": "en lifecycleFrames.automation.monthly",
+      "locale": "en-GB",
+      "message": "At most each month",
+      "args": {},
+      "expected": "At most each month"
+    },
+    {
+      "id": "en lifecycleFrames.automation.concurrent",
+      "locale": "en-GB",
+      "message": "At most at once",
+      "args": {},
+      "expected": "At most at once"
+    },
+    {
+      "id": "en lifecycleFrames.automation.policy",
+      "locale": "en-GB",
+      "message": "Permissions",
+      "args": {},
+      "expected": "Permissions"
+    },
+    {
+      "id": "en lifecycleFrames.automation.policyLead",
+      "locale": "en-GB",
+      "message": "The same permissions apply as when you start the work yourself.",
+      "args": {},
+      "expected": "The same permissions apply as when you start the work yourself."
+    },
+    {
+      "id": "en lifecycleFrames.automation.skipped",
+      "locale": "en-GB",
+      "message": "Bug report skipped",
+      "args": {},
+      "expected": "Bug report skipped"
+    },
+    {
+      "id": "en lifecycleFrames.automation.templates",
+      "locale": "en-GB",
+      "message": "From a template",
+      "args": {},
+      "expected": "From a template"
+    },
+    {
+      "id": "en lifecycleFrames.automation.templatesLead",
+      "locale": "en-GB",
+      "message": "Start with dependency updates, nightly tests, or issue tracking.",
+      "args": {},
+      "expected": "Start with dependency updates, nightly tests, or issue tracking."
+    },
+    {
+      "id": "en lifecycleFrames.automation.useTemplate",
+      "locale": "en-GB",
+      "message": "Use template",
+      "args": {},
+      "expected": "Use template"
+    },
+    {
+      "id": "en lifecycleFrames.automation.browse",
+      "locale": "en-GB",
+      "message": "Browse",
+      "args": {},
+      "expected": "Browse"
+    },
+    {
+      "id": "en lifecycleFrames.automation.newLead",
+      "locale": "en-GB",
+      "message": "Choose a schedule or event, an action, and its limits.",
+      "args": {},
+      "expected": "Choose a schedule or event, an action, and its limits."
+    },
+    {
+      "id": "en lifecycleFrames.automation.create",
+      "locale": "en-GB",
+      "message": "Create",
+      "args": {},
+      "expected": "Create"
+    },
+    {
+      "id": "en lifecycleFrames.spec.coverageTitle",
+      "locale": "en-GB",
+      "message": "Coverage · {name}",
+      "args": {
+        "name": "Refunds and cancellations"
+      },
+      "expected": "Coverage · Refunds and cancellations"
+    },
+    {
+      "id": "en lifecycleFrames.spec.documentMeta",
+      "locale": "en-GB",
+      "message": "Approved · {file} at {revision}",
+      "args": {
+        "file": "docs/specs/refunds.md",
+        "revision": "a3f9c21"
+      },
+      "expected": "Approved · docs/specs/refunds.md at a3f9c21"
+    },
+    {
+      "id": "en lifecycleFrames.spec.requirement1",
+      "locale": "en-GB",
+      "message": "Full refund at least 48 hours before check-in",
+      "args": {},
+      "expected": "Full refund at least 48 hours before check-in"
+    },
+    {
+      "id": "en lifecycleFrames.spec.requirement2",
+      "locale": "en-GB",
+      "message": "Partial refund, pro rata",
+      "args": {},
+      "expected": "Partial refund, pro rata"
+    },
+    {
+      "id": "en lifecycleFrames.spec.requirement3",
+      "locale": "en-GB",
+      "message": "No refund for a no-show",
+      "args": {},
+      "expected": "No refund for a no-show"
+    },
+    {
+      "id": "en lifecycleFrames.spec.requirement4",
+      "locale": "en-GB",
+      "message": "Cancelled bookings keep their status",
+      "args": {},
+      "expected": "Cancelled bookings keep their status"
+    },
+    {
+      "id": "en lifecycleFrames.spec.requirement5",
+      "locale": "en-GB",
+      "message": "The API returns the amount and reason",
+      "args": {},
+      "expected": "The API returns the amount and reason"
+    },
+    {
+      "id": "en lifecycleFrames.spec.requirement6",
+      "locale": "en-GB",
+      "message": "The app sends a receipt",
+      "args": {},
+      "expected": "The app sends a receipt"
+    },
+    {
+      "id": "en lifecycleFrames.spec.document1",
+      "locale": "en-GB",
+      "message": "{task} is done. Three tests pass.",
+      "args": {
+        "task": "AJR-142"
+      },
+      "expected": "AJR-142 is done. Three tests pass."
+    },
+    {
+      "id": "en lifecycleFrames.spec.document2",
+      "locale": "en-GB",
+      "message": "{task} is in progress. One of two tests fails.",
+      "args": {
+        "task": "AJR-147"
+      },
+      "expected": "AJR-147 is in progress. One of two tests fails."
+    },
+    {
+      "id": "en lifecycleFrames.spec.document4",
+      "locale": "en-GB",
+      "message": "Changed after approval. Confirm that the two linked tasks still apply.",
+      "args": {},
+      "expected": "Changed after approval. Confirm that the two linked tasks still apply."
+    },
+    {
+      "id": "en lifecycleFrames.spec.document6",
+      "locale": "en-GB",
+      "message": "The work item is ready. It has no test yet.",
+      "args": {},
+      "expected": "The work item is ready. It has no test yet."
+    },
+    {
+      "id": "en lifecycleFrames.spec.verified",
+      "locale": "en-GB",
+      "message": "Verified",
+      "args": {},
+      "expected": "Verified"
+    },
+    {
+      "id": "en lifecycleFrames.spec.implementing",
+      "locale": "en-GB",
+      "message": "Implementing",
+      "args": {},
+      "expected": "Implementing"
+    },
+    {
+      "id": "en lifecycleFrames.spec.questions",
+      "locale": "en-GB",
+      "message": "Open questions",
+      "args": {},
+      "expected": "Open questions"
+    },
+    {
+      "id": "en lifecycleFrames.spec.questionsLead",
+      "locale": "en-GB",
+      "message": "The Assistant asked this while drafting. An answer will clarify the requirement.",
+      "args": {},
+      "expected": "The Assistant asked this while drafting. An answer will clarify the requirement."
+    },
+    {
+      "id": "en lifecycleFrames.spec.changed",
+      "locale": "en-GB",
+      "message": "{id} changed after approval",
+      "args": {
+        "id": "FR-4"
+      },
+      "expected": "FR-4 changed after approval"
+    },
+    {
+      "id": "en lifecycleFrames.spec.missing",
+      "locale": "en-GB",
+      "message": "{id} has no test",
+      "args": {
+        "id": "FR-6"
+      },
+      "expected": "FR-6 has no test"
+    },
+    {
+      "id": "en lifecycleFrames.spec.approvedLead",
+      "locale": "en-GB",
+      "message": "Approved. Six requirements, five with work and four verified.",
+      "args": {},
+      "expected": "Approved. Six requirements, five with work and four verified."
+    },
+    {
+      "id": "en lifecycleFrames.spec.proposedLead",
+      "locale": "en-GB",
+      "message": "Proposed. Four requirements and two open questions.",
+      "args": {},
+      "expected": "Proposed. Four requirements and two open questions."
+    },
+    {
+      "id": "en lifecycleFrames.ops.empty",
+      "locale": "en-GB",
+      "message": "Nothing is connected yet",
+      "args": {},
+      "expected": "Nothing is connected yet"
+    },
+    {
+      "id": "en lifecycleFrames.ops.connect",
+      "locale": "en-GB",
+      "message": "Connect an environment",
+      "args": {},
+      "expected": "Connect an environment"
+    },
+    {
+      "id": "en lifecycleFrames.ops.monitorUrl",
+      "locale": "en-GB",
+      "message": "Monitoring URL",
+      "args": {},
+      "expected": "Monitoring URL"
+    },
+    {
+      "id": "en lifecycleFrames.ops.checkout",
+      "locale": "en-GB",
+      "message": "Checkout errors after 1.8.0",
+      "args": {},
+      "expected": "Checkout errors after 1.8.0"
+    },
+    {
+      "id": "en lifecycleFrames.ops.slowBooking",
+      "locale": "en-GB",
+      "message": "Slow booking list",
+      "args": {},
+      "expected": "Slow booking list"
+    },
+    {
+      "id": "en lifecycleFrames.ops.reviewed",
+      "locale": "en-GB",
+      "message": "Reviewed",
+      "args": {},
+      "expected": "Reviewed"
+    },
+    {
+      "id": "en lifecycleFrames.ops.now",
+      "locale": "en-GB",
+      "message": "Now",
+      "args": {},
+      "expected": "Now"
+    },
+    {
+      "id": "en lifecycleFrames.ops.previousRelease",
+      "locale": "en-GB",
+      "message": "Release 1.7.2",
+      "args": {},
+      "expected": "Release 1.7.2"
+    },
+    {
+      "id": "en lifecycleFrames.ops.currentRelease",
+      "locale": "en-GB",
+      "message": "Linked to release 1.8.0",
+      "args": {},
+      "expected": "Linked to release 1.8.0"
+    },
+    {
+      "id": "en lifecycleFrames.ops.fix",
+      "locale": "en-GB",
+      "message": "Fix",
+      "args": {},
+      "expected": "Fix"
+    },
+    {
+      "id": "en lifecycleFrames.ops.fixLead",
+      "locale": "en-GB",
+      "message": "The fix is tracked separately from the incident.",
+      "args": {},
+      "expected": "The fix is tracked separately from the incident."
+    },
+    {
+      "id": "en lifecycleFrames.ops.timeline",
+      "locale": "en-GB",
+      "message": "Timeline",
+      "args": {},
+      "expected": "Timeline"
+    },
+    {
+      "id": "en lifecycleFrames.ops.promoted",
+      "locale": "en-GB",
+      "message": "Release 1.8.0 was promoted to Production",
+      "args": {},
+      "expected": "Release 1.8.0 was promoted to Production"
+    },
+    {
+      "id": "en lifecycleFrames.ops.byOwner",
+      "locale": "en-GB",
+      "message": "Recorded by you",
+      "args": {},
+      "expected": "Recorded by you"
+    },
+    {
+      "id": "en lifecycleFrames.ops.fromMonitoring",
+      "locale": "en-GB",
+      "message": "From your monitoring system",
+      "args": {},
+      "expected": "From your monitoring system"
+    },
+    {
+      "id": "en lifecycleFrames.ops.opened",
+      "locale": "en-GB",
+      "message": "Incident opened",
+      "args": {},
+      "expected": "Incident opened"
+    },
+    {
+      "id": "en lifecycleFrames.ops.act",
+      "locale": "en-GB",
+      "message": "Actions",
+      "args": {},
+      "expected": "Actions"
+    },
+    {
+      "id": "en lifecycleFrames.ops.rollbackTitle",
+      "locale": "en-GB",
+      "message": "Roll back to 1.7.4",
+      "args": {},
+      "expected": "Roll back to 1.7.4"
+    },
+    {
+      "id": "en lifecycleFrames.ops.run",
+      "locale": "en-GB",
+      "message": "Start",
+      "args": {},
+      "expected": "Start"
+    },
+    {
+      "id": "en lifecycleFrames.ops.mitigatedLead",
+      "locale": "en-GB",
+      "message": "Record mitigation when the impact has stopped.",
+      "args": {},
+      "expected": "Record mitigation when the impact has stopped."
+    },
+    {
+      "id": "en lifecycleFrames.ops.worker",
+      "locale": "en-GB",
+      "message": "Restart the worker",
+      "args": {},
+      "expected": "Restart the worker"
+    },
+    {
+      "id": "en lifecycleFrames.ops.workerPause",
+      "locale": "en-GB",
+      "message": "Pause new jobs",
+      "args": {},
+      "expected": "Pause new jobs"
+    },
+    {
+      "id": "en lifecycleFrames.ops.stopDeploys",
+      "locale": "en-GB",
+      "message": "Stop new deployments",
+      "args": {},
+      "expected": "Stop new deployments"
+    },
+    {
+      "id": "en lifecycleFrames.ops.verifyWindow",
+      "locale": "en-GB",
+      "message": "Check health for 10 minutes",
+      "args": {},
+      "expected": "Check health for 10 minutes"
+    },
+    {
+      "id": "en lifecycleFrames.ops.afterRollback",
+      "locale": "en-GB",
+      "message": "Starts after the rollback.",
+      "args": {},
+      "expected": "Starts after the rollback."
+    },
+    {
+      "id": "en lifecycleFrames.ops.afterVerification",
+      "locale": "en-GB",
+      "message": "Starts after verification.",
+      "args": {},
+      "expected": "Starts after verification."
+    },
+    {
+      "id": "en lifecycleFrames.ops.effect",
+      "locale": "en-GB",
+      "message": "What the rollback changes",
+      "args": {},
+      "expected": "What the rollback changes"
+    },
+    {
+      "id": "en lifecycleFrames.ops.environment",
+      "locale": "en-GB",
+      "message": "Environment",
+      "args": {},
+      "expected": "Environment"
+    },
+    {
+      "id": "en lifecycleFrames.ops.from",
+      "locale": "en-GB",
+      "message": "From",
+      "args": {},
+      "expected": "From"
+    },
+    {
+      "id": "en lifecycleFrames.ops.to",
+      "locale": "en-GB",
+      "message": "To",
+      "args": {},
+      "expected": "To"
+    },
+    {
+      "id": "en lifecycleFrames.ops.database",
+      "locale": "en-GB",
+      "message": "Database",
+      "args": {},
+      "expected": "Database"
+    },
+    {
+      "id": "en lifecycleFrames.ops.databaseLead",
+      "locale": "en-GB",
+      "message": "Release 1.8.0 added no migrations, so the database stays as it is.",
+      "args": {},
+      "expected": "Release 1.8.0 added no migrations, so the database stays as it is."
+    },
+    {
+      "id": "en lifecycleFrames.performance.empty",
+      "locale": "en-GB",
+      "message": "Not enough work yet",
+      "args": {},
+      "expected": "Not enough work yet"
+    },
+    {
+      "id": "en lifecycleFrames.performance.count count=41",
+      "locale": "en-GB",
+      "message": "{count} items",
+      "args": {
+        "count": 41
+      },
+      "expected": "41 items"
+    },
+    {
+      "id": "en lifecycleFrames.performance.rounds",
+      "locale": "en-GB",
+      "message": "review rounds",
+      "args": {},
+      "expected": "review rounds"
+    },
+    {
+      "id": "en lifecycleFrames.performance.perItem",
+      "locale": "en-GB",
+      "message": "per item",
+      "args": {},
+      "expected": "per item"
+    },
+    {
+      "id": "en lifecycleFrames.performance.insufficient",
+      "locale": "en-GB",
+      "message": "Not enough work yet. Six of ten items are complete.",
+      "args": {},
+      "expected": "Not enough work yet. Six of ten items are complete."
+    },
+    {
+      "id": "en lifecycleFrames.performance.suggestion",
+      "locale": "en-GB",
+      "message": "For bug fixes, try {model} first",
+      "args": {
+        "model": "Claude"
+      },
+      "expected": "For bug fixes, try Claude first"
+    },
+    {
+      "id": "en lifecycleFrames.performance.evidence",
+      "locale": "en-GB",
+      "message": "Evidence",
+      "args": {},
+      "expected": "Evidence"
+    },
+    {
+      "id": "en lifecycleFrames.performance.limits",
+      "locale": "en-GB",
+      "message": "What the evidence leaves open",
+      "args": {},
+      "expected": "What the evidence leaves open"
+    },
+    {
+      "id": "en lifecycleFrames.performance.limitsLead",
+      "locale": "en-GB",
+      "message": "Both samples have at least ten items. One agent may have received harder fixes than the other.",
+      "args": {},
+      "expected": "Both samples have at least ten items. One agent may have received harder fixes than the other."
+    },
+    {
+      "id": "en lifecycleFrames.performance.change",
+      "locale": "en-GB",
+      "message": "Change",
+      "args": {},
+      "expected": "Change"
+    },
+    {
+      "id": "en lifecycleFrames.performance.chain",
+      "locale": "en-GB",
+      "message": "Builder order for bug fixes",
+      "args": {},
+      "expected": "Builder order for bug fixes"
+    },
+    {
+      "id": "en lifecycleFrames.performance.proposed",
+      "locale": "en-GB",
+      "message": "Suggested",
+      "args": {},
+      "expected": "Suggested"
+    },
+    {
+      "id": "en lifecycleFrames.performance.cost",
+      "locale": "en-GB",
+      "message": "Cost",
+      "args": {},
+      "expected": "Cost"
+    },
+    {
+      "id": "en lifecycleFrames.performance.additionalCost",
+      "locale": "en-GB",
+      "message": "more for each item",
+      "args": {},
+      "expected": "more for each item"
+    },
+    {
+      "id": "en lifecycleFrames.performance.acceptLead",
+      "locale": "en-GB",
+      "message": "The app records the profile change. You can revert it in Settings.",
+      "args": {},
+      "expected": "The app records the profile change. You can revert it in Settings."
+    },
+    {
+      "id": "en lifecycleFrames.performance.dismissLead",
+      "locale": "en-GB",
+      "message": "The app won’t repeat this suggestion for the same evidence.",
+      "args": {},
+      "expected": "The app won’t repeat this suggestion for the same evidence."
+    },
+    {
+      "id": "en lifecycleFrames.discussion.title",
+      "locale": "en-GB",
+      "message": "{key} · Discussion",
+      "args": {
+        "key": "AJR-147"
+      },
+      "expected": "AJR-147 · Discussion"
+    },
+    {
       "id": "ar glossary.notch",
       "locale": "ar-u-nu-latn",
       "message": "الشريط",
@@ -51707,6 +52659,958 @@
       "message": "الترحيل",
       "args": {},
       "expected": "الترحيل"
+    },
+    {
+      "id": "ar lifecycleFrames.security.empty",
+      "locale": "ar-u-nu-latn",
+      "message": "لم يُجرَ أي فحص بعد",
+      "args": {},
+      "expected": "لم يُجرَ أي فحص بعد"
+    },
+    {
+      "id": "ar lifecycleFrames.security.emptyLead",
+      "locale": "ar-u-nu-latn",
+      "message": "تبدأ الفحوص عند إعداد أداة الفحص. تظل بوابة الإصدار مغلقة ما دامت الفحوص المطلوبة غير متاحة.",
+      "args": {},
+      "expected": "تبدأ الفحوص عند إعداد أداة الفحص. تظل بوابة الإصدار مغلقة ما دامت الفحوص المطلوبة غير متاحة."
+    },
+    {
+      "id": "ar lifecycleFrames.security.setup",
+      "locale": "ar-u-nu-latn",
+      "message": "أعدّ الفحوص",
+      "args": {},
+      "expected": "أعدّ الفحوص"
+    },
+    {
+      "id": "ar lifecycleFrames.security.acceptTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "اقبل «{finding}»",
+      "args": {
+        "finding": "Query built from strings"
+      },
+      "expected": "اقبل «Query built from strings»"
+    },
+    {
+      "id": "ar lifecycleFrames.security.reasonGroup",
+      "locale": "ar-u-nu-latn",
+      "message": "سبب القبول",
+      "args": {},
+      "expected": "سبب القبول"
+    },
+    {
+      "id": "ar lifecycleFrames.security.acceptedBy",
+      "locale": "ar-u-nu-latn",
+      "message": "قبله",
+      "args": {},
+      "expected": "قبله"
+    },
+    {
+      "id": "ar lifecycleFrames.security.until",
+      "locale": "ar-u-nu-latn",
+      "message": "حتى",
+      "args": {},
+      "expected": "حتى"
+    },
+    {
+      "id": "ar lifecycleFrames.security.expiresLead",
+      "locale": "ar-u-nu-latn",
+      "message": "تُفتح النتيجة مجدداً في هذا التاريخ.",
+      "args": {},
+      "expected": "تُفتح النتيجة مجدداً في هذا التاريخ."
+    },
+    {
+      "id": "ar lifecycleFrames.security.reopen",
+      "locale": "ar-u-nu-latn",
+      "message": "أعد فتح النتيجة إذا تغيّر الملف",
+      "args": {},
+      "expected": "أعد فتح النتيجة إذا تغيّر الملف"
+    },
+    {
+      "id": "ar lifecycleFrames.security.acceptLead",
+      "locale": "ar-u-nu-latn",
+      "message": "يسجّل سجل النشاط من قبل النتيجة وسبب القبول وتاريخ انتهائه.",
+      "args": {},
+      "expected": "يسجّل سجل النشاط من قبل النتيجة وسبب القبول وتاريخ انتهائه."
+    },
+    {
+      "id": "ar lifecycleFrames.security.decide",
+      "locale": "ar-u-nu-latn",
+      "message": "القرار",
+      "args": {},
+      "expected": "القرار"
+    },
+    {
+      "id": "ar lifecycleFrames.security.evidence",
+      "locale": "ar-u-nu-latn",
+      "message": "نتيجة الفحص",
+      "args": {},
+      "expected": "نتيجة الفحص"
+    },
+    {
+      "id": "ar lifecycleFrames.security.kind",
+      "locale": "ar-u-nu-latn",
+      "message": "النوع",
+      "args": {},
+      "expected": "النوع"
+    },
+    {
+      "id": "ar lifecycleFrames.security.kind.secret",
+      "locale": "ar-u-nu-latn",
+      "message": "معلومة سرية",
+      "args": {},
+      "expected": "معلومة سرية"
+    },
+    {
+      "id": "ar lifecycleFrames.security.kind.dependency",
+      "locale": "ar-u-nu-latn",
+      "message": "اعتمادية",
+      "args": {},
+      "expected": "اعتمادية"
+    },
+    {
+      "id": "ar lifecycleFrames.security.kind.code",
+      "locale": "ar-u-nu-latn",
+      "message": "الكود",
+      "args": {},
+      "expected": "الكود"
+    },
+    {
+      "id": "ar lifecycleFrames.security.location",
+      "locale": "ar-u-nu-latn",
+      "message": "الموقع",
+      "args": {},
+      "expected": "الموقع"
+    },
+    {
+      "id": "ar lifecycleFrames.security.revision",
+      "locale": "ar-u-nu-latn",
+      "message": "مراجعة الاكتشاف",
+      "args": {},
+      "expected": "مراجعة الاكتشاف"
+    },
+    {
+      "id": "ar lifecycleFrames.security.scanner",
+      "locale": "ar-u-nu-latn",
+      "message": "أداة الفحص",
+      "args": {},
+      "expected": "أداة الفحص"
+    },
+    {
+      "id": "ar lifecycleFrames.security.scanToday",
+      "locale": "ar-u-nu-latn",
+      "message": "بيانات اليوم",
+      "args": {},
+      "expected": "بيانات اليوم"
+    },
+    {
+      "id": "ar lifecycleFrames.security.remediation",
+      "locale": "ar-u-nu-latn",
+      "message": "الإصلاح",
+      "args": {},
+      "expected": "الإصلاح"
+    },
+    {
+      "id": "ar lifecycleFrames.security.fix.secret",
+      "locale": "ar-u-nu-latn",
+      "message": "أزل الرمز واستبدله قبل إعادة الدفع.",
+      "args": {},
+      "expected": "أزل الرمز واستبدله قبل إعادة الدفع."
+    },
+    {
+      "id": "ar lifecycleFrames.security.fix.dependency",
+      "locale": "ar-u-nu-latn",
+      "message": "حدّث إلى الإصدار ⁦4.17.21⁩ أو إصدار أحدث.",
+      "args": {},
+      "expected": "حدّث إلى الإصدار ⁦4.17.21⁩ أو إصدار أحدث."
+    },
+    {
+      "id": "ar lifecycleFrames.security.fix.code",
+      "locale": "ar-u-nu-latn",
+      "message": "مرّر القيم ضمن معاملات الاستعلام.",
+      "args": {},
+      "expected": "مرّر القيم ضمن معاملات الاستعلام."
+    },
+    {
+      "id": "ar lifecycleFrames.security.closure",
+      "locale": "ar-u-nu-latn",
+      "message": "شرط الإغلاق",
+      "args": {},
+      "expected": "شرط الإغلاق"
+    },
+    {
+      "id": "ar lifecycleFrames.security.closureLead",
+      "locale": "ar-u-nu-latn",
+      "message": "يجب أن يؤكد فحص المراجعة المصححة زوال المشكلة.",
+      "args": {},
+      "expected": "يجب أن يؤكد فحص المراجعة المصححة زوال المشكلة."
+    },
+    {
+      "id": "ar lifecycleFrames.security.exampleReason",
+      "locale": "ar-u-nu-latn",
+      "message": "يستخدم الاستعلام قائمة ثابتة بأسماء الأعمدة ولا يأخذها من المدخلات.",
+      "args": {},
+      "expected": "يستخدم الاستعلام قائمة ثابتة بأسماء الأعمدة ولا يأخذها من المدخلات."
+    },
+    {
+      "id": "ar lifecycleFrames.security.licencesLead",
+      "locale": "ar-u-nu-latn",
+      "message": "أداة فحص التراخيص غير متاحة. تظل بوابة الإصدار مغلقة.",
+      "args": {},
+      "expected": "أداة فحص التراخيص غير متاحة. تظل بوابة الإصدار مغلقة."
+    },
+    {
+      "id": "ar lifecycleFrames.security.check.dependencies",
+      "locale": "ar-u-nu-latn",
+      "message": "أُجري قبل ساعتين باستخدام بيانات اليوم.",
+      "args": {},
+      "expected": "أُجري قبل ساعتين باستخدام بيانات اليوم."
+    },
+    {
+      "id": "ar lifecycleFrames.security.check.secrets",
+      "locale": "ar-u-nu-latn",
+      "message": "يُجرى قبل كل عملية دفع.",
+      "args": {},
+      "expected": "يُجرى قبل كل عملية دفع."
+    },
+    {
+      "id": "ar lifecycleFrames.security.check.source",
+      "locale": "ar-u-nu-latn",
+      "message": "أُجري قبل ساعتين.",
+      "args": {},
+      "expected": "أُجري قبل ساعتين."
+    },
+    {
+      "id": "ar lifecycleFrames.automation.when",
+      "locale": "ar-u-nu-latn",
+      "message": "وقت التشغيل",
+      "args": {},
+      "expected": "وقت التشغيل"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.event",
+      "locale": "ar-u-nu-latn",
+      "message": "الحدث",
+      "args": {},
+      "expected": "الحدث"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.issueOpened",
+      "locale": "ar-u-nu-latn",
+      "message": "فُتحت مسألة",
+      "args": {},
+      "expected": "فُتحت مسألة"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.days",
+      "locale": "ar-u-nu-latn",
+      "message": "الأيام والوقت",
+      "args": {},
+      "expected": "الأيام والوقت"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.mondays",
+      "locale": "ar-u-nu-latn",
+      "message": "كل اثنين",
+      "args": {},
+      "expected": "كل اثنين"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.daily",
+      "locale": "ar-u-nu-latn",
+      "message": "كل يوم",
+      "args": {},
+      "expected": "كل يوم"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.timezone",
+      "locale": "ar-u-nu-latn",
+      "message": "المنطقة الزمنية",
+      "args": {},
+      "expected": "المنطقة الزمنية"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.missed",
+      "locale": "ar-u-nu-latn",
+      "message": "إذا كان التطبيق متوقفاً في ذلك الوقت",
+      "args": {},
+      "expected": "إذا كان التطبيق متوقفاً في ذلك الوقت"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.runOnce",
+      "locale": "ar-u-nu-latn",
+      "message": "ابدأ مرة واحدة",
+      "args": {},
+      "expected": "ابدأ مرة واحدة"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.skip",
+      "locale": "ar-u-nu-latn",
+      "message": "تخطَّ",
+      "args": {},
+      "expected": "تخطَّ"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.action",
+      "locale": "ar-u-nu-latn",
+      "message": "الإجراء",
+      "args": {},
+      "expected": "الإجراء"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.startRun",
+      "locale": "ar-u-nu-latn",
+      "message": "ابدأ تشغيلاً",
+      "args": {},
+      "expected": "ابدأ تشغيلاً"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.createWork",
+      "locale": "ar-u-nu-latn",
+      "message": "أنشئ عنصر عمل",
+      "args": {},
+      "expected": "أنشئ عنصر عمل"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.agent",
+      "locale": "ar-u-nu-latn",
+      "message": "الوكيل",
+      "args": {},
+      "expected": "الوكيل"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.type",
+      "locale": "ar-u-nu-latn",
+      "message": "النوع",
+      "args": {},
+      "expected": "النوع"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.bug",
+      "locale": "ar-u-nu-latn",
+      "message": "خلل",
+      "args": {},
+      "expected": "خلل"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.task",
+      "locale": "ar-u-nu-latn",
+      "message": "مهمة",
+      "args": {},
+      "expected": "مهمة"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.duplicate",
+      "locale": "ar-u-nu-latn",
+      "message": "عند تكرار المسألة نفسها",
+      "args": {},
+      "expected": "عند تكرار المسألة نفسها"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.duplicateLead",
+      "locale": "ar-u-nu-latn",
+      "message": "أنشئ عنصر عمل واحداً لكل مسألة وتخطَّ الوسوم المتكررة.",
+      "args": {},
+      "expected": "أنشئ عنصر عمل واحداً لكل مسألة وتخطَّ الوسوم المتكررة."
+    },
+    {
+      "id": "ar lifecycleFrames.automation.limits",
+      "locale": "ar-u-nu-latn",
+      "message": "الحدود",
+      "args": {},
+      "expected": "الحدود"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.budget",
+      "locale": "ar-u-nu-latn",
+      "message": "الميزانية الشهرية",
+      "args": {},
+      "expected": "الميزانية الشهرية"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.budgetLead",
+      "locale": "ar-u-nu-latn",
+      "message": "يتوقف العمل عند بلوغ الحد ويُعلمك التطبيق.",
+      "args": {},
+      "expected": "يتوقف العمل عند بلوغ الحد ويُعلمك التطبيق."
+    },
+    {
+      "id": "ar lifecycleFrames.automation.monthly",
+      "locale": "ar-u-nu-latn",
+      "message": "الحد الأقصى شهرياً",
+      "args": {},
+      "expected": "الحد الأقصى شهرياً"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.concurrent",
+      "locale": "ar-u-nu-latn",
+      "message": "الحد الأقصى في الوقت نفسه",
+      "args": {},
+      "expected": "الحد الأقصى في الوقت نفسه"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.policy",
+      "locale": "ar-u-nu-latn",
+      "message": "الأذونات",
+      "args": {},
+      "expected": "الأذونات"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.policyLead",
+      "locale": "ar-u-nu-latn",
+      "message": "تُطبّق الأذونات نفسها التي تسري عند بدء العمل بنفسك.",
+      "args": {},
+      "expected": "تُطبّق الأذونات نفسها التي تسري عند بدء العمل بنفسك."
+    },
+    {
+      "id": "ar lifecycleFrames.automation.skipped",
+      "locale": "ar-u-nu-latn",
+      "message": "تُمّ تخطّي بلاغ الخلل",
+      "args": {},
+      "expected": "تُمّ تخطّي بلاغ الخلل"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.templates",
+      "locale": "ar-u-nu-latn",
+      "message": "من قالب",
+      "args": {},
+      "expected": "من قالب"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.templatesLead",
+      "locale": "ar-u-nu-latn",
+      "message": "ابدأ بتحديث الاعتماديات أو الاختبارات الليلية أو متابعة المسائل.",
+      "args": {},
+      "expected": "ابدأ بتحديث الاعتماديات أو الاختبارات الليلية أو متابعة المسائل."
+    },
+    {
+      "id": "ar lifecycleFrames.automation.useTemplate",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدم القالب",
+      "args": {},
+      "expected": "استخدم القالب"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.browse",
+      "locale": "ar-u-nu-latn",
+      "message": "تصفّح",
+      "args": {},
+      "expected": "تصفّح"
+    },
+    {
+      "id": "ar lifecycleFrames.automation.newLead",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر جدولاً أو حدثاً وحدّد الإجراء وحدوده.",
+      "args": {},
+      "expected": "اختر جدولاً أو حدثاً وحدّد الإجراء وحدوده."
+    },
+    {
+      "id": "ar lifecycleFrames.automation.create",
+      "locale": "ar-u-nu-latn",
+      "message": "أنشئ",
+      "args": {},
+      "expected": "أنشئ"
+    },
+    {
+      "id": "ar lifecycleFrames.spec.coverageTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "تغطية {name}",
+      "args": {
+        "name": "Refunds and cancellations"
+      },
+      "expected": "تغطية Refunds and cancellations"
+    },
+    {
+      "id": "ar lifecycleFrames.spec.documentMeta",
+      "locale": "ar-u-nu-latn",
+      "message": "معتمد في {file} عند المراجعة {revision}",
+      "args": {
+        "file": "docs/specs/refunds.md",
+        "revision": "a3f9c21"
+      },
+      "expected": "معتمد في docs/specs/refunds.md عند المراجعة a3f9c21"
+    },
+    {
+      "id": "ar lifecycleFrames.spec.requirement1",
+      "locale": "ar-u-nu-latn",
+      "message": "استرداد كامل قبل تسجيل الوصول بثمانٍ وأربعين ساعة على الأقل",
+      "args": {},
+      "expected": "استرداد كامل قبل تسجيل الوصول بثمانٍ وأربعين ساعة على الأقل"
+    },
+    {
+      "id": "ar lifecycleFrames.spec.requirement2",
+      "locale": "ar-u-nu-latn",
+      "message": "استرداد جزئي بالتناسب",
+      "args": {},
+      "expected": "استرداد جزئي بالتناسب"
+    },
+    {
+      "id": "ar lifecycleFrames.spec.requirement3",
+      "locale": "ar-u-nu-latn",
+      "message": "لا استرداد عند عدم الحضور",
+      "args": {},
+      "expected": "لا استرداد عند عدم الحضور"
+    },
+    {
+      "id": "ar lifecycleFrames.spec.requirement4",
+      "locale": "ar-u-nu-latn",
+      "message": "تحتفظ الحجوزات الملغاة بحالتها",
+      "args": {},
+      "expected": "تحتفظ الحجوزات الملغاة بحالتها"
+    },
+    {
+      "id": "ar lifecycleFrames.spec.requirement5",
+      "locale": "ar-u-nu-latn",
+      "message": "تعيد واجهة البرمجة المبلغ والسبب",
+      "args": {},
+      "expected": "تعيد واجهة البرمجة المبلغ والسبب"
+    },
+    {
+      "id": "ar lifecycleFrames.spec.requirement6",
+      "locale": "ar-u-nu-latn",
+      "message": "يرسل التطبيق إيصالاً",
+      "args": {},
+      "expected": "يرسل التطبيق إيصالاً"
+    },
+    {
+      "id": "ar lifecycleFrames.spec.document1",
+      "locale": "ar-u-nu-latn",
+      "message": "اكتملت المهمة {task} ونجحت ثلاثة اختبارات.",
+      "args": {
+        "task": "AJR-142"
+      },
+      "expected": "اكتملت المهمة AJR-142 ونجحت ثلاثة اختبارات."
+    },
+    {
+      "id": "ar lifecycleFrames.spec.document2",
+      "locale": "ar-u-nu-latn",
+      "message": "المهمة {task} قيد التنفيذ، وأحد الاختبارين لا ينجح.",
+      "args": {
+        "task": "AJR-147"
+      },
+      "expected": "المهمة AJR-147 قيد التنفيذ، وأحد الاختبارين لا ينجح."
+    },
+    {
+      "id": "ar lifecycleFrames.spec.document4",
+      "locale": "ar-u-nu-latn",
+      "message": "تغيّر المتطلب بعد الموافقة. أكّد أن المهمتين المرتبطتين ما زالتا صالحتين.",
+      "args": {},
+      "expected": "تغيّر المتطلب بعد الموافقة. أكّد أن المهمتين المرتبطتين ما زالتا صالحتين."
+    },
+    {
+      "id": "ar lifecycleFrames.spec.document6",
+      "locale": "ar-u-nu-latn",
+      "message": "عنصر العمل جاهز ولم يُضَف له اختبار بعد.",
+      "args": {},
+      "expected": "عنصر العمل جاهز ولم يُضَف له اختبار بعد."
+    },
+    {
+      "id": "ar lifecycleFrames.spec.verified",
+      "locale": "ar-u-nu-latn",
+      "message": "متحقَّق منه",
+      "args": {},
+      "expected": "متحقَّق منه"
+    },
+    {
+      "id": "ar lifecycleFrames.spec.implementing",
+      "locale": "ar-u-nu-latn",
+      "message": "قيد التنفيذ",
+      "args": {},
+      "expected": "قيد التنفيذ"
+    },
+    {
+      "id": "ar lifecycleFrames.spec.questions",
+      "locale": "ar-u-nu-latn",
+      "message": "الأسئلة المفتوحة",
+      "args": {},
+      "expected": "الأسئلة المفتوحة"
+    },
+    {
+      "id": "ar lifecycleFrames.spec.questionsLead",
+      "locale": "ar-u-nu-latn",
+      "message": "طرح المساعد هذا السؤال أثناء إعداد المسودة. ستوضح الإجابة المتطلب.",
+      "args": {},
+      "expected": "طرح المساعد هذا السؤال أثناء إعداد المسودة. ستوضح الإجابة المتطلب."
+    },
+    {
+      "id": "ar lifecycleFrames.spec.changed",
+      "locale": "ar-u-nu-latn",
+      "message": "تغيّر المتطلب {id} بعد الموافقة",
+      "args": {
+        "id": "FR-4"
+      },
+      "expected": "تغيّر المتطلب FR-4 بعد الموافقة"
+    },
+    {
+      "id": "ar lifecycleFrames.spec.missing",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يوجد اختبار للمتطلب {id}",
+      "args": {
+        "id": "FR-6"
+      },
+      "expected": "لا يوجد اختبار للمتطلب FR-6"
+    },
+    {
+      "id": "ar lifecycleFrames.spec.approvedLead",
+      "locale": "ar-u-nu-latn",
+      "message": "مواصفة معتمدة. ستة متطلبات، خمسة منها مرتبطة بعمل وأربعة تم التحقق منها.",
+      "args": {},
+      "expected": "مواصفة معتمدة. ستة متطلبات، خمسة منها مرتبطة بعمل وأربعة تم التحقق منها."
+    },
+    {
+      "id": "ar lifecycleFrames.spec.proposedLead",
+      "locale": "ar-u-nu-latn",
+      "message": "مواصفة مقترحة تضم أربعة متطلبات وسؤالين مفتوحين.",
+      "args": {},
+      "expected": "مواصفة مقترحة تضم أربعة متطلبات وسؤالين مفتوحين."
+    },
+    {
+      "id": "ar lifecycleFrames.ops.empty",
+      "locale": "ar-u-nu-latn",
+      "message": "لم تُربط أي بيئة بعد",
+      "args": {},
+      "expected": "لم تُربط أي بيئة بعد"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.connect",
+      "locale": "ar-u-nu-latn",
+      "message": "اربط بيئة",
+      "args": {},
+      "expected": "اربط بيئة"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.monitorUrl",
+      "locale": "ar-u-nu-latn",
+      "message": "عنوان خدمة المراقبة",
+      "args": {},
+      "expected": "عنوان خدمة المراقبة"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.checkout",
+      "locale": "ar-u-nu-latn",
+      "message": "أخطاء إتمام الدفع بعد الإصدار ⁦1.8.0⁩",
+      "args": {},
+      "expected": "أخطاء إتمام الدفع بعد الإصدار ⁦1.8.0⁩"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.slowBooking",
+      "locale": "ar-u-nu-latn",
+      "message": "بطء قائمة الحجوزات",
+      "args": {},
+      "expected": "بطء قائمة الحجوزات"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.reviewed",
+      "locale": "ar-u-nu-latn",
+      "message": "تمت المراجعة",
+      "args": {},
+      "expected": "تمت المراجعة"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.now",
+      "locale": "ar-u-nu-latn",
+      "message": "الوضع الحالي",
+      "args": {},
+      "expected": "الوضع الحالي"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.previousRelease",
+      "locale": "ar-u-nu-latn",
+      "message": "الإصدار ⁦1.7.2⁩",
+      "args": {},
+      "expected": "الإصدار ⁦1.7.2⁩"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.currentRelease",
+      "locale": "ar-u-nu-latn",
+      "message": "مرتبط بالإصدار ⁦1.8.0⁩",
+      "args": {},
+      "expected": "مرتبط بالإصدار ⁦1.8.0⁩"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.fix",
+      "locale": "ar-u-nu-latn",
+      "message": "الإصلاح",
+      "args": {},
+      "expected": "الإصلاح"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.fixLead",
+      "locale": "ar-u-nu-latn",
+      "message": "يُتابَع الإصلاح بشكل مستقل عن الحادثة.",
+      "args": {},
+      "expected": "يُتابَع الإصلاح بشكل مستقل عن الحادثة."
+    },
+    {
+      "id": "ar lifecycleFrames.ops.timeline",
+      "locale": "ar-u-nu-latn",
+      "message": "الخط الزمني",
+      "args": {},
+      "expected": "الخط الزمني"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.promoted",
+      "locale": "ar-u-nu-latn",
+      "message": "نُقل الإصدار ⁦1.8.0⁩ إلى بيئة الإنتاج",
+      "args": {},
+      "expected": "نُقل الإصدار ⁦1.8.0⁩ إلى بيئة الإنتاج"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.byOwner",
+      "locale": "ar-u-nu-latn",
+      "message": "سجّلته أنت",
+      "args": {},
+      "expected": "سجّلته أنت"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.fromMonitoring",
+      "locale": "ar-u-nu-latn",
+      "message": "من نظام المراقبة لديك",
+      "args": {},
+      "expected": "من نظام المراقبة لديك"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.opened",
+      "locale": "ar-u-nu-latn",
+      "message": "فُتحت الحادثة",
+      "args": {},
+      "expected": "فُتحت الحادثة"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.act",
+      "locale": "ar-u-nu-latn",
+      "message": "الإجراءات",
+      "args": {},
+      "expected": "الإجراءات"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.rollbackTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "ارجع إلى الإصدار ⁦1.7.4⁩",
+      "args": {},
+      "expected": "ارجع إلى الإصدار ⁦1.7.4⁩"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.run",
+      "locale": "ar-u-nu-latn",
+      "message": "ابدأ",
+      "args": {},
+      "expected": "ابدأ"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.mitigatedLead",
+      "locale": "ar-u-nu-latn",
+      "message": "سجّل احتواء الحادثة عند توقف أثرها.",
+      "args": {},
+      "expected": "سجّل احتواء الحادثة عند توقف أثرها."
+    },
+    {
+      "id": "ar lifecycleFrames.ops.worker",
+      "locale": "ar-u-nu-latn",
+      "message": "أعد تشغيل العامل",
+      "args": {},
+      "expected": "أعد تشغيل العامل"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.workerPause",
+      "locale": "ar-u-nu-latn",
+      "message": "أوقف المهام الجديدة مؤقتاً",
+      "args": {},
+      "expected": "أوقف المهام الجديدة مؤقتاً"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.stopDeploys",
+      "locale": "ar-u-nu-latn",
+      "message": "أوقف عمليات النشر الجديدة",
+      "args": {},
+      "expected": "أوقف عمليات النشر الجديدة"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.verifyWindow",
+      "locale": "ar-u-nu-latn",
+      "message": "تحقّق من سلامة البيئة لمدة عشر دقائق",
+      "args": {},
+      "expected": "تحقّق من سلامة البيئة لمدة عشر دقائق"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.afterRollback",
+      "locale": "ar-u-nu-latn",
+      "message": "يبدأ بعد الرجوع إلى الإصدار السابق.",
+      "args": {},
+      "expected": "يبدأ بعد الرجوع إلى الإصدار السابق."
+    },
+    {
+      "id": "ar lifecycleFrames.ops.afterVerification",
+      "locale": "ar-u-nu-latn",
+      "message": "يبدأ بعد التحقّق.",
+      "args": {},
+      "expected": "يبدأ بعد التحقّق."
+    },
+    {
+      "id": "ar lifecycleFrames.ops.effect",
+      "locale": "ar-u-nu-latn",
+      "message": "ما يتغيّر عند الرجوع",
+      "args": {},
+      "expected": "ما يتغيّر عند الرجوع"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.environment",
+      "locale": "ar-u-nu-latn",
+      "message": "البيئة",
+      "args": {},
+      "expected": "البيئة"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.from",
+      "locale": "ar-u-nu-latn",
+      "message": "من",
+      "args": {},
+      "expected": "من"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.to",
+      "locale": "ar-u-nu-latn",
+      "message": "إلى",
+      "args": {},
+      "expected": "إلى"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.database",
+      "locale": "ar-u-nu-latn",
+      "message": "قاعدة البيانات",
+      "args": {},
+      "expected": "قاعدة البيانات"
+    },
+    {
+      "id": "ar lifecycleFrames.ops.databaseLead",
+      "locale": "ar-u-nu-latn",
+      "message": "لم يُضِف الإصدار ⁦1.8.0⁩ أي ترحيل لقاعدة البيانات، لذا تبقى كما هي.",
+      "args": {},
+      "expected": "لم يُضِف الإصدار ⁦1.8.0⁩ أي ترحيل لقاعدة البيانات، لذا تبقى كما هي."
+    },
+    {
+      "id": "ar lifecycleFrames.performance.empty",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد أعمال كافية بعد",
+      "args": {},
+      "expected": "لا توجد أعمال كافية بعد"
+    },
+    {
+      "id": "ar lifecycleFrames.performance.count count=41",
+      "locale": "ar-u-nu-latn",
+      "message": "عدد البنود {count}",
+      "args": {
+        "count": 41
+      },
+      "expected": "عدد البنود 41"
+    },
+    {
+      "id": "ar lifecycleFrames.performance.rounds",
+      "locale": "ar-u-nu-latn",
+      "message": "جولات مراجعة",
+      "args": {},
+      "expected": "جولات مراجعة"
+    },
+    {
+      "id": "ar lifecycleFrames.performance.perItem",
+      "locale": "ar-u-nu-latn",
+      "message": "لكل بند",
+      "args": {},
+      "expected": "لكل بند"
+    },
+    {
+      "id": "ar lifecycleFrames.performance.insufficient",
+      "locale": "ar-u-nu-latn",
+      "message": "الأعمال غير كافية بعد. اكتملت ستة بنود من أصل عشرة.",
+      "args": {},
+      "expected": "الأعمال غير كافية بعد. اكتملت ستة بنود من أصل عشرة."
+    },
+    {
+      "id": "ar lifecycleFrames.performance.suggestion",
+      "locale": "ar-u-nu-latn",
+      "message": "جرّب {model} أولاً لإصلاح الخلل",
+      "args": {
+        "model": "Claude"
+      },
+      "expected": "جرّب Claude أولاً لإصلاح الخلل"
+    },
+    {
+      "id": "ar lifecycleFrames.performance.evidence",
+      "locale": "ar-u-nu-latn",
+      "message": "الأدلة",
+      "args": {},
+      "expected": "الأدلة"
+    },
+    {
+      "id": "ar lifecycleFrames.performance.limits",
+      "locale": "ar-u-nu-latn",
+      "message": "حدود الأدلة",
+      "args": {},
+      "expected": "حدود الأدلة"
+    },
+    {
+      "id": "ar lifecycleFrames.performance.limitsLead",
+      "locale": "ar-u-nu-latn",
+      "message": "تضم كل عينة عشرة بنود على الأقل. ربما تلقّى أحد الوكيلين إصلاحات أصعب من الآخر.",
+      "args": {},
+      "expected": "تضم كل عينة عشرة بنود على الأقل. ربما تلقّى أحد الوكيلين إصلاحات أصعب من الآخر."
+    },
+    {
+      "id": "ar lifecycleFrames.performance.change",
+      "locale": "ar-u-nu-latn",
+      "message": "التغيير",
+      "args": {},
+      "expected": "التغيير"
+    },
+    {
+      "id": "ar lifecycleFrames.performance.chain",
+      "locale": "ar-u-nu-latn",
+      "message": "ترتيب وكلاء البناء لإصلاح الخلل",
+      "args": {},
+      "expected": "ترتيب وكلاء البناء لإصلاح الخلل"
+    },
+    {
+      "id": "ar lifecycleFrames.performance.proposed",
+      "locale": "ar-u-nu-latn",
+      "message": "المقترح",
+      "args": {},
+      "expected": "المقترح"
+    },
+    {
+      "id": "ar lifecycleFrames.performance.cost",
+      "locale": "ar-u-nu-latn",
+      "message": "التكلفة",
+      "args": {},
+      "expected": "التكلفة"
+    },
+    {
+      "id": "ar lifecycleFrames.performance.additionalCost",
+      "locale": "ar-u-nu-latn",
+      "message": "إضافية لكل بند",
+      "args": {},
+      "expected": "إضافية لكل بند"
+    },
+    {
+      "id": "ar lifecycleFrames.performance.acceptLead",
+      "locale": "ar-u-nu-latn",
+      "message": "يسجّل التطبيق تغيير الملف التعريفي، ويمكنك التراجع عنه ضمن الإعدادات.",
+      "args": {},
+      "expected": "يسجّل التطبيق تغيير الملف التعريفي، ويمكنك التراجع عنه ضمن الإعدادات."
+    },
+    {
+      "id": "ar lifecycleFrames.performance.dismissLead",
+      "locale": "ar-u-nu-latn",
+      "message": "لن يكرّر التطبيق هذا الاقتراح بناءً على الأدلة نفسها.",
+      "args": {},
+      "expected": "لن يكرّر التطبيق هذا الاقتراح بناءً على الأدلة نفسها."
+    },
+    {
+      "id": "ar lifecycleFrames.discussion.title",
+      "locale": "ar-u-nu-latn",
+      "message": "مناقشة {key}",
+      "args": {
+        "key": "AJR-147"
+      },
+      "expected": "مناقشة AJR-147"
     },
     {
       "id": "en syntax: exact value wins over its category",

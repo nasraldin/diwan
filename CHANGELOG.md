@@ -17,6 +17,7 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
+- Expand Lifecycle previews with finding evidence, editable automations, specification coverage, rollback steps, agent comparison and discussion threads ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - Walk through the Workspace Overview checklist from the first step, see machine enrolment and connection states, and open a project draft from the Assistant ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - Bring the desktop Board preview in line with the Figma column and list layouts, including filters, loading and drag feedback ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - Rework the Home, Command Palette, plan and app-wide installation previews to match their Figma layouts and states ([#149](https://github.com/nasraldin/diwan/pull/149)).

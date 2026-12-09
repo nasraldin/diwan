@@ -53,9 +53,11 @@ const defaultProfile: Profile = {
   scope: "project",
 };
 
-export function AgentsPreview(): React.JSX.Element {
+export function AgentsPreview({
+  initialTab = "profiles",
+}: Readonly<{ initialTab?: AgentTab }> = {}): React.JSX.Element {
   const { t } = useT();
-  const [tab, setTab] = useState<AgentTab>("profiles");
+  const [tab, setTab] = useState<AgentTab>(initialTab);
   const [role, setRole] = useState<ProfileRole>();
   const [profiles, setProfiles] = useState<Partial<Record<ProfileRole, Profile>>>({});
   const [draft, setDraft] = useState(defaultProfile);

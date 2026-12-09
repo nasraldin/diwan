@@ -2467,5 +2467,66 @@
     "args": {
       "key": "AJR-151"
     }
+  },
+  "lifecycleFrames.security.acceptTitle": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "finding": "Query built from strings"
+    }
+  },
+  "lifecycleFrames.spec.coverageTitle": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "name": "Refunds and cancellations"
+    }
+  },
+  "lifecycleFrames.spec.documentMeta": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "file": "docs/specs/refunds.md",
+      "revision": "a3f9c21"
+    }
+  },
+  "lifecycleFrames.spec.document1": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "task": "AJR-142"
+    }
+  },
+  "lifecycleFrames.spec.document2": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "task": "AJR-147"
+    }
+  },
+  "lifecycleFrames.spec.changed": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "id": "FR-4"
+    }
+  },
+  "lifecycleFrames.spec.missing": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "id": "FR-6"
+    }
+  },
+  "lifecycleFrames.performance.count": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "count": 41
+    }
+  },
+  "lifecycleFrames.performance.suggestion": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "model": "Claude"
+    }
+  },
+  "lifecycleFrames.discussion.title": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "key": "AJR-147"
+    }
   }
 }

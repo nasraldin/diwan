@@ -1,22 +1,19 @@
 import {
   CapsuleButton,
-  DiffLine,
   EmptyState,
   InlineAlert,
-  KpiTile,
-  ReviewComment,
   SectionHeader,
-  SideSheetShell,
-  Tabs,
   Tag,
   TextArea,
   TextField,
-  TimelineEvent,
   Toggle,
 } from "@diwan/ui";
 import { type ReactNode, useState } from "react";
 
 import { useT } from "../../i18n.js";
+import { lifecyclePreviewLabels, navigate, routeToHash } from "../../route.js";
+import { useShell } from "../../shell/shell-context.js";
+import { TaskDiscussion } from "./task-detail.js";
 
 interface PreviewRow {
   id?: string;
@@ -74,36 +71,137 @@ function PreviewBack({ onClick }: Readonly<{ onClick: () => void }>): React.JSX.
   );
 }
 
-function EmptyPreview({
+type LifecycleScreen = Exclude<keyof typeof lifecyclePreviewLabels, "discussion">;
+const projectLinks = [
+  ["board", "nav.board"],
+  ["board-list", "workPreview.list"],
+  ["specifications", lifecyclePreviewLabels.specifications],
+  ["security", lifecyclePreviewLabels.security],
+  ["operations", lifecyclePreviewLabels.operations],
+] as const;
+const agentLinks = [
+  ["agent-live", "management.agents.live"],
+  ["agent-profiles", "management.agents.profiles"],
+  ["agent-accounts", "management.agents.accounts"],
+  ["agent-runners", "management.agents.runners"],
+  ["automations", "management.agents.automations"],
+  ["performance", "management.agents.performance"],
+] as const;
+
+function LifecycleHeading({
+  screen,
   title,
   body,
+  children,
+}: Readonly<{
+  screen: LifecycleScreen;
+  title: string;
+  body?: string;
+  children?: ReactNode;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const agents = screen === "automations" || screen === "performance";
+  return (
+    <div className="dw-lifecycle-heading">
+      <PreviewHeading title={title} {...(body === undefined ? {} : { body })}>
+        {children}
+      </PreviewHeading>
+      <nav
+        className="dw-lifecycle-nav"
+        aria-label={t(agents ? "nav.agents" : "management.profile.project")}
+      >
+        {(agents ? agentLinks : projectLinks).map(([id, key]) => (
+          <a
+            className="dw-tab"
+            key={id}
+            href={routeToHash({ page: "design", screen: id })}
+            aria-current={id === screen ? "page" : undefined}
+          >
+            {t(key)}
+          </a>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+function EmptyPreview({
+  screen,
+  lead,
+  title,
+  body,
+  action,
   onReturn,
-}: Readonly<{ title: string; body: string; onReturn: () => void }>): React.JSX.Element {
+}: Readonly<{
+  screen: LifecycleScreen;
+  lead: string;
+  title: string;
+  body: string;
+  action?: { label: string; onClick: () => void };
+  onReturn: () => void;
+}>): React.JSX.Element {
   const { t } = useT();
   return (
-    <EmptyState
-      icon="Board"
-      title={title}
-      body={body}
-      action={<CapsuleButton onClick={onReturn}>{t("designPreview.reset")}</CapsuleButton>}
-    />
+    <div className="dw-review-section">
+      <LifecycleHeading screen={screen} title={t(lifecyclePreviewLabels[screen])} body={lead} />
+      <div className="dw-lifecycle-empty">
+        <EmptyState
+          icon="Inbox"
+          title={title}
+          body={body}
+          {...(action === undefined
+            ? {}
+            : {
+                action: (
+                  <CapsuleButton variant="Prominent" onClick={action.onClick}>
+                    {action.label}
+                  </CapsuleButton>
+                ),
+              })}
+        />
+      </div>
+      <CapsuleButton variant="Plain" onClick={onReturn}>
+        {t("designPreview.reset")}
+      </CapsuleButton>
+    </div>
   );
 }
 
 const findingIds = ["secret", "dependency", "code"] as const;
 type Finding = (typeof findingIds)[number];
 
+const findingData = {
+  secret: { file: "config/dev.ts", revision: "a3f9c21", scanner: "secret scanner", detail: null },
+  dependency: {
+    file: "package.json",
+    revision: "a3f9c21",
+    scanner: "dependency scanner 2.3.1",
+    detail: "lodash 4.17.20",
+  },
+  code: {
+    file: "apps/api/refunds.ts:88",
+    revision: "a3f9c21",
+    scanner: "code scanner",
+    detail: null,
+  },
+} as const;
+
 export function SecurityPreview(): React.JSX.Element {
   const { t } = useT();
+  const { ownerName } = useShell();
   const [view, setView] = useState<"list" | "finding" | "accept" | "empty">("list");
   const [finding, setFinding] = useState<Finding>("dependency");
-  const [closed, setClosed] = useState<Finding[]>([]);
+  const [closed, setClosed] = useState<readonly Finding[]>([]);
   const [reason, setReason] = useState("");
+  const [editingReason, setEditingReason] = useState(false);
   const [expiry, setExpiry] = useState("90");
   const [reopen, setReopen] = useState(true);
+  const [licences, setLicences] = useState(false);
   const [feedback, setFeedback] = useState<"accepted" | "dismissed" | null>(null);
   const findings = findingIds.filter((item) => !closed.includes(item));
-  const held = findings.some((item) => item !== "code");
+  const high = findings.some((item) => item !== "code");
+  const held = high || !licences;
+  const evidence = findingData[finding];
   const findingTitle = t(`lifecycle.security.${finding}`);
   const goList = () => {
     setView("list");
@@ -119,8 +217,17 @@ export function SecurityPreview(): React.JSX.Element {
   if (view === "empty") {
     return (
       <EmptyPreview
-        title={t("lifecycle.security.empty")}
-        body={t("lifecycle.security.emptyLead")}
+        screen="security"
+        lead={t("lifecycle.security.lead")}
+        title={t("lifecycleFrames.security.empty")}
+        body={t("lifecycleFrames.security.emptyLead")}
+        action={{
+          label: t("lifecycleFrames.security.setup"),
+          onClick: () => {
+            setLicences(true);
+            goList();
+          },
+        }}
         onReturn={goList}
       />
     );
@@ -129,14 +236,36 @@ export function SecurityPreview(): React.JSX.Element {
   if (view === "accept") {
     return (
       <div className="dw-review-section">
-        <PreviewHeading title={t("lifecycle.security.accept")} body={findingTitle}>
+        <LifecycleHeading
+          screen="security"
+          title={t("lifecycleFrames.security.acceptTitle", { finding: findingTitle })}
+        >
           <PreviewBack
             onClick={() => {
               setView("finding");
             }}
           />
-        </PreviewHeading>
-        <div className="dw-review-card dw-review-fields">
+        </LifecycleHeading>
+        <PreviewRows
+          title={t("lifecycleFrames.security.reasonGroup")}
+          rows={[
+            {
+              title: t("approvalPreview.reason"),
+              description: editingReason ? undefined : reason,
+              end: (
+                <CapsuleButton
+                  onClick={() => {
+                    setEditingReason(!editingReason);
+                  }}
+                >
+                  {t("wizard.review.edit")}
+                </CapsuleButton>
+              ),
+            },
+            { title: t("lifecycleFrames.security.acceptedBy"), end: <bdi>{ownerName}</bdi> },
+          ]}
+        />
+        {editingReason && (
           <TextArea
             label={t("approvalPreview.reason")}
             rows={3}
@@ -145,35 +274,60 @@ export function SecurityPreview(): React.JSX.Element {
               setReason(event.currentTarget.value);
             }}
           />
-          <label className="dw-select-field">
-            <span className="dw-type-body-s-strong">{t("lifecycle.security.expires")}</span>
-            <select
-              value={expiry}
-              onChange={(event) => {
-                setExpiry(event.currentTarget.value);
-              }}
-            >
-              {[30, 60, 90].map((days) => (
-                <option key={days} value={days}>
-                  {t("lifecycle.security.days", { days })}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="dw-review-actions">
-            <Toggle label={t("lifecycle.security.reopen")} checked={reopen} onChange={setReopen} />
-            <span>{t("lifecycle.security.reopen")}</span>
-          </div>
-          <CapsuleButton
-            variant="Prominent"
-            disabled={reason.trim() === ""}
-            onClick={() => {
-              closeFinding("accepted");
-            }}
-          >
-            {t("lifecycle.security.accept")}
-          </CapsuleButton>
-        </div>
+        )}
+        <PreviewRows
+          title={t("lifecycleFrames.security.until")}
+          rows={[
+            {
+              title: t("lifecycle.security.expires"),
+              description: t("lifecycleFrames.security.expiresLead"),
+              end: (
+                <select
+                  aria-label={t("lifecycle.security.expires")}
+                  value={expiry}
+                  onChange={(event) => {
+                    setExpiry(event.currentTarget.value);
+                  }}
+                >
+                  {[30, 60, 90].map((days) => (
+                    <option key={days} value={days}>
+                      {t("lifecycle.security.days", { days })}
+                    </option>
+                  ))}
+                </select>
+              ),
+            },
+            {
+              title: t("lifecycleFrames.security.reopen"),
+              end: (
+                <Toggle
+                  label={t("lifecycleFrames.security.reopen")}
+                  checked={reopen}
+                  onChange={setReopen}
+                />
+              ),
+            },
+          ]}
+        />
+        <PreviewRows
+          title={t("lifecycleFrames.security.decide")}
+          rows={[
+            {
+              title: t("lifecycle.security.accept"),
+              description: t("lifecycleFrames.security.acceptLead"),
+              end: (
+                <CapsuleButton
+                  disabled={!reason.trim()}
+                  onClick={() => {
+                    closeFinding("accepted");
+                  }}
+                >
+                  {t("lifecycle.security.acceptAction")}
+                </CapsuleButton>
+              ),
+            },
+          ]}
+        />
       </div>
     );
   }
@@ -181,19 +335,79 @@ export function SecurityPreview(): React.JSX.Element {
   if (view === "finding") {
     return (
       <div className="dw-review-section">
-        <PreviewHeading title={findingTitle} body={t(`lifecycle.security.${finding}Lead`)}>
+        <LifecycleHeading
+          screen="security"
+          title={findingTitle}
+          body={t(`lifecycle.security.${finding}Lead`)}
+        >
           <PreviewBack onClick={goList} />
-        </PreviewHeading>
+        </LifecycleHeading>
         <PreviewRows
-          title={t("lifecycle.security.findings")}
+          title={t("lifecycleFrames.security.evidence")}
           rows={[
-            { title: t("lifecycle.security.fix"), description: <bdi>AJR-158</bdi> },
+            {
+              title: t("lifecycleFrames.security.kind"),
+              end: t(`lifecycleFrames.security.kind.${finding}`),
+            },
+            {
+              title: t("lifecycleFrames.security.location"),
+              description: (
+                <bdi dir="ltr">
+                  {evidence.file}
+                  {evidence.detail && ` · ${evidence.detail}`}
+                </bdi>
+              ),
+            },
+            {
+              title: t("lifecycleFrames.security.revision"),
+              end: <bdi dir="ltr">{evidence.revision}</bdi>,
+            },
+            {
+              title: t("lifecycleFrames.security.scanner"),
+              description: t("lifecycleFrames.security.scanToday"),
+              end: <bdi dir="ltr">{evidence.scanner}</bdi>,
+            },
+            {
+              title: t("lifecycleFrames.security.remediation"),
+              description: t(`lifecycleFrames.security.fix.${finding}`),
+            },
+          ]}
+        />
+        <PreviewRows
+          title={t("workPreview.tasks")}
+          rows={[
+            {
+              title: t("lifecycle.security.fix"),
+              description: <bdi>AJR-158</bdi>,
+              end: (
+                <CapsuleButton
+                  onClick={() => {
+                    navigate({ page: "design", screen: "task" });
+                  }}
+                >
+                  {t("common.open")}
+                </CapsuleButton>
+              ),
+            },
+            {
+              title: t("lifecycleFrames.security.closure"),
+              description: t("lifecycleFrames.security.closureLead"),
+            },
+          ]}
+        />
+        <PreviewRows
+          title={t("lifecycleFrames.security.decide")}
+          rows={[
             {
               title: t("lifecycle.security.accept"),
               description: t("lifecycle.security.acceptLead"),
               end: (
                 <CapsuleButton
                   onClick={() => {
+                    setReason(
+                      finding === "code" ? t("lifecycleFrames.security.exampleReason") : "",
+                    );
+                    setEditingReason(finding !== "code");
                     setView("accept");
                   }}
                 >
@@ -222,22 +436,24 @@ export function SecurityPreview(): React.JSX.Element {
 
   return (
     <div className="dw-review-section">
-      <PreviewHeading title={t("lifecycle.security.title")} body={t("lifecycle.security.lead")}>
-        <CapsuleButton
-          onClick={() => {
-            setView("empty");
-          }}
-        >
-          {t("lifecycle.emptyView")}
-        </CapsuleButton>
-      </PreviewHeading>
+      <LifecycleHeading
+        screen="security"
+        title={t("lifecycle.security.title")}
+        body={t("lifecycle.security.lead")}
+      />
       {feedback && <InlineAlert tone="Info" title={t(`lifecycle.security.${feedback}`)} />}
       <PreviewRows
         title={t("lifecycle.security.gate")}
         rows={[
           {
             title: t("lifecycle.security.release"),
-            description: t(held ? "lifecycle.security.heldLead" : "lifecycle.security.clearLead"),
+            description: t(
+              high
+                ? "lifecycle.security.heldLead"
+                : licences
+                  ? "lifecycle.security.clearLead"
+                  : "lifecycleFrames.security.licencesLead",
+            ),
             end: (
               <Tag tone={held ? "warning" : "success"}>
                 {t(held ? "lifecycle.security.held" : "lifecycle.security.clear")}
@@ -268,176 +484,418 @@ export function SecurityPreview(): React.JSX.Element {
       )}
       <PreviewRows
         title={t("lifecycle.security.checks")}
-        rows={["dependencies", "secrets", "source", "licences"].map((item) => ({
-          id: item,
-          title: t(`lifecycle.security.check.${item}`),
-          end: (
-            <Tag tone={item === "licences" ? "warning" : "neutral"}>
-              {t(
-                item === "licences" ? "lifecycle.security.notRun" : "lifecycle.security.inspected",
-              )}
-            </Tag>
-          ),
-        }))}
+        rows={[
+          ...(["dependencies", "secrets", "source"] as const).map((item) => ({
+            id: item,
+            title: t(`lifecycle.security.check.${item}`),
+            description: t(`lifecycleFrames.security.check.${item}`),
+          })),
+          {
+            id: "licences",
+            title: t("lifecycle.security.check.licences"),
+            description: t(
+              licences ? "lifecycle.security.inspected" : "lifecycleFrames.security.licencesLead",
+            ),
+            end: licences ? undefined : (
+              <CapsuleButton
+                onClick={() => {
+                  setLicences(true);
+                }}
+              >
+                {t("lifecycleFrames.security.setup")}
+              </CapsuleButton>
+            ),
+          },
+        ]}
       />
+      <CapsuleButton
+        variant="Plain"
+        onClick={() => {
+          setView("empty");
+        }}
+      >
+        {t("lifecycle.emptyView")}
+      </CapsuleButton>
     </div>
   );
 }
 
-const automationIds = ["weekly", "nightly", "event"] as const;
+const automationIds = ["weekly", "event", "nightly"] as const;
 type AutomationId = (typeof automationIds)[number];
+
+interface AutomationDraft {
+  readonly name: string;
+  readonly trigger: string;
+  readonly schedule: string;
+  readonly time: string;
+  readonly timezone: string;
+  readonly missed: string;
+  readonly event: string;
+  readonly action: string;
+  readonly target: string;
+  readonly notes: string;
+  readonly budget: string;
+  readonly limit: string;
+}
+
+const automationDefaults: AutomationDraft = {
+  name: "",
+  trigger: "schedule",
+  schedule: "weekly",
+  time: "09:00",
+  timezone: "Europe/London",
+  missed: "once",
+  event: "labelled",
+  action: "run",
+  target: "builder",
+  notes: "",
+  budget: "20",
+  limit: "1",
+};
+
+function ChoiceSelect({
+  label,
+  value,
+  choices,
+  onChange,
+}: Readonly<{
+  label: string;
+  value: string;
+  choices: readonly (readonly [string, string])[];
+  onChange: (value: string) => void;
+}>): React.JSX.Element {
+  return (
+    <select
+      aria-label={label}
+      value={value}
+      onChange={(event) => {
+        onChange(event.currentTarget.value);
+      }}
+    >
+      {choices.map(([id, text]) => (
+        <option value={id} key={id}>
+          {text}
+        </option>
+      ))}
+    </select>
+  );
+}
 
 export function AutomationsPreview(): React.JSX.Element {
   const { t } = useT();
-  const [view, setView] = useState<"list" | "editor" | "empty">("list");
-  const [automation, setAutomation] = useState<AutomationId>("weekly");
-  const [items, setItems] = useState<readonly AutomationId[]>(automationIds);
-  const [active, setActive] = useState<AutomationId[]>(["weekly", "event"]);
-  const [when, setWhen] = useState("02:00");
-  const [limit, setLimit] = useState("20");
-  const [name, setName] = useState("");
-  const [notes, setNotes] = useState("");
-  const [trigger, setTrigger] = useState<"schedule" | "event">("schedule");
+  const [view, setView] = useState<"list" | "editor" | "templates" | "empty">("list");
+  const [automation, setAutomation] = useState<string>();
+  const [items, setItems] = useState<Record<string, AutomationDraft>>({});
+  const [active, setActive] = useState<readonly string[]>(["weekly", "event"]);
+  const [draft, setDraft] = useState(automationDefaults);
   const [saved, setSaved] = useState(false);
-  const [names, setNames] = useState<Partial<Record<AutomationId, string>>>({});
+  const keys = [...new Set([...automationIds, ...Object.keys(items)])];
   const goList = () => {
     setView("list");
   };
+  const label = (key: string) => t(`lifecycleFrames.automation.${key}`);
 
-  function edit(id: AutomationId): void {
+  function edit(id: string | undefined, template?: AutomationId): void {
+    const source = template ?? id;
+    const seed =
+      source === undefined
+        ? automationDefaults
+        : {
+            ...automationDefaults,
+            name: t(`lifecycle.automations.${source}`),
+            time: source === "nightly" ? "02:00" : "09:00",
+            schedule: source === "nightly" ? "nightly" : "weekly",
+            trigger: source === "event" ? "event" : "schedule",
+            action: source === "event" ? "task" : "run",
+            target: source === "event" ? "bug" : "builder",
+            limit: source === "event" ? "20" : "1",
+            notes: t(
+              source === "event"
+                ? "lifecycle.automations.eventCondition"
+                : "lifecycle.automations.promptExample",
+            ),
+          };
     setAutomation(id);
-    setTrigger(id === "event" ? "event" : "schedule");
-    setName(names[id] ?? t(`lifecycle.automations.${id}`));
-    setNotes(
-      t(
-        id === "event"
-          ? "lifecycle.automations.eventCondition"
-          : "lifecycle.automations.promptExample",
-      ),
-    );
+    setDraft((id === undefined ? undefined : items[id]) ?? seed);
     setView("editor");
+  }
+
+  function storeDraft(): void {
+    const id = automation ?? `custom-${String(Object.keys(items).length + 1)}`;
+    setItems((current) => ({ ...current, [id]: { ...draft, name: draft.name.trim() } }));
+    if (automation === undefined) setActive((current) => [...current, id]);
+    setSaved(true);
+    goList();
   }
 
   if (view === "empty") {
     return (
       <EmptyPreview
+        screen="automations"
+        lead={t("lifecycle.automations.lead")}
         title={t("lifecycle.automations.empty")}
         body={t("lifecycle.automations.emptyLead")}
+        action={{
+          label: t("lifecycle.automations.new"),
+          onClick: () => {
+            edit(undefined);
+          },
+        }}
         onReturn={goList}
       />
     );
   }
 
-  if (view === "editor") {
+  if (view === "templates") {
     return (
       <div className="dw-review-section">
-        <PreviewHeading
-          title={name || t("lifecycle.automations.new")}
+        <LifecycleHeading screen="automations" title={label("templates")}>
+          <PreviewBack onClick={goList} />
+        </LifecycleHeading>
+        <PreviewRows
+          title={label("templates")}
+          rows={automationIds.map((id) => ({
+            id,
+            title: t(`lifecycle.automations.${id}`),
+            description: t(`lifecycle.automations.${id}Lead`),
+            end: (
+              <CapsuleButton
+                onClick={() => {
+                  edit(undefined, id);
+                }}
+              >
+                {label("useTemplate")}
+              </CapsuleButton>
+            ),
+          }))}
+        />
+      </div>
+    );
+  }
+
+  if (view === "editor") {
+    const isEvent = draft.trigger === "event";
+    const startsRun = draft.action === "run";
+    const select = (
+      field: keyof AutomationDraft,
+      title: string,
+      choices: readonly (readonly [string, string])[],
+    ) => (
+      <ChoiceSelect
+        label={title}
+        value={draft[field]}
+        choices={choices}
+        onChange={(value) => {
+          setDraft((current) => ({ ...current, [field]: value }));
+        }}
+      />
+    );
+    const text = (field: keyof AutomationDraft, title: string, type = "text") => (
+      <TextField
+        type={type}
+        label={title}
+        value={draft[field]}
+        onChange={(event) => {
+          const value = event.currentTarget.value;
+          setDraft((current) => ({ ...current, [field]: value }));
+        }}
+      />
+    );
+    return (
+      <div className="dw-review-section dw-lifecycle-editor">
+        <LifecycleHeading
+          screen="automations"
+          title={draft.name || t("lifecycle.automations.new")}
           body={t("lifecycle.automations.editor")}
         >
           <PreviewBack onClick={goList} />
-        </PreviewHeading>
-        <section className="dw-review-card dw-review-fields">
-          <TextField
-            value={name}
-            label={t("lifecycle.automations.name")}
-            onChange={(event) => {
-              setName(event.currentTarget.value);
-            }}
-          />
-          <label className="dw-select-field">
-            <span className="dw-type-body-s-strong">{t("lifecycle.automations.trigger")}</span>
-            <select
-              value={trigger}
-              onChange={(event) => {
-                setTrigger(event.currentTarget.value === "event" ? "event" : "schedule");
-              }}
-            >
-              <option value="schedule">{t("lifecycle.automations.schedule")}</option>
-              <option value="event">{t("lifecycle.automations.eventTrigger")}</option>
-            </select>
-          </label>
-          {trigger === "schedule" ? (
-            <TextField
-              type="time"
-              label={t("lifecycle.automations.time")}
-              value={when}
-              onChange={(event) => {
-                setWhen(event.currentTarget.value);
-              }}
-            />
-          ) : (
-            <p className="dw-type-body-s dw-text-secondary">
-              {t("lifecycle.automations.labelled")}
-            </p>
-          )}
+        </LifecycleHeading>
+        <PreviewRows
+          title={label("when")}
+          rows={[
+            {
+              title: t("lifecycle.automations.trigger"),
+              end: (
+                <ChoiceSelect
+                  label={t("lifecycle.automations.trigger")}
+                  value={draft.trigger}
+                  choices={[
+                    ["schedule", t("lifecycle.automations.schedule")],
+                    ["event", t("lifecycle.automations.eventTrigger")],
+                  ]}
+                  onChange={(value) => {
+                    setDraft((current) => ({
+                      ...current,
+                      trigger: value,
+                      action: value === "event" ? "task" : "run",
+                      target: value === "event" ? "bug" : "builder",
+                      limit: value === "event" ? "20" : "1",
+                    }));
+                  }}
+                />
+              ),
+            },
+            ...(isEvent
+              ? [
+                  {
+                    title: label("event"),
+                    end: select("event", label("event"), [
+                      ["labelled", t("lifecycle.automations.labelled")],
+                      ["opened", label("issueOpened")],
+                    ]),
+                  },
+                  { title: t("lifecycle.automations.onlyIf"), description: draft.notes },
+                ]
+              : [
+                  {
+                    title: label("days"),
+                    description: (
+                      <bdi dir="ltr">
+                        {draft.time} · {draft.timezone}
+                      </bdi>
+                    ),
+                    end: (
+                      <div className="dw-review-actions">
+                        {select("schedule", label("days"), [
+                          ["weekly", label("mondays")],
+                          ["nightly", label("daily")],
+                        ])}
+                        {text("time", t("lifecycle.automations.time"), "time")}
+                        {select("timezone", label("timezone"), [
+                          ["Europe/London", "Europe/London"],
+                          ["UTC", "UTC"],
+                        ])}
+                      </div>
+                    ),
+                  },
+                  {
+                    title: label("missed"),
+                    end: select("missed", label("missed"), [
+                      ["once", label("runOnce")],
+                      ["skip", label("skip")],
+                    ]),
+                  },
+                ]),
+          ]}
+        />
+        <PreviewRows
+          title={label("action")}
+          rows={[
+            {
+              title: label("action"),
+              end: (
+                <ChoiceSelect
+                  label={label("action")}
+                  value={draft.action}
+                  choices={[
+                    ["run", label("startRun")],
+                    ["task", label("createWork")],
+                  ]}
+                  onChange={(value) => {
+                    setDraft((current) => ({
+                      ...current,
+                      action: value,
+                      target: value === "run" ? "builder" : "bug",
+                    }));
+                  }}
+                />
+              ),
+            },
+            startsRun
+              ? {
+                  title: label("agent"),
+                  end: select("target", label("agent"), [
+                    ["builder", t("planPreview.role.builder")],
+                    ["reviewer", t("management.role.reviewer")],
+                  ]),
+                }
+              : {
+                  title: label("type"),
+                  end: select("target", label("type"), [
+                    ["bug", label("bug")],
+                    ["task", label("task")],
+                  ]),
+                },
+            ...(isEvent
+              ? [
+                  {
+                    title: label("duplicate"),
+                    description: label("duplicateLead"),
+                    end: label("skip"),
+                  },
+                ]
+              : []),
+          ]}
+        />
+        <div className="dw-review-card dw-review-fields">
+          {text("name", t("lifecycle.automations.name"))}
           <TextArea
-            label={t(
-              trigger === "schedule"
-                ? "lifecycle.automations.prompt"
-                : "lifecycle.automations.onlyIf",
-            )}
-            value={notes}
-            rows={3}
+            label={t(isEvent ? "lifecycle.automations.onlyIf" : "lifecycle.automations.prompt")}
+            value={draft.notes}
+            rows={2}
             onChange={(event) => {
-              setNotes(event.currentTarget.value);
+              const notes = event.currentTarget.value;
+              setDraft((current) => ({ ...current, notes }));
             }}
           />
-          <TextField
-            type="number"
-            min={1}
-            label={t("lifecycle.automations.limit")}
-            value={limit}
-            onChange={(event) => {
-              setLimit(event.currentTarget.value);
-            }}
-          />
-          <CapsuleButton
-            variant="Prominent"
-            disabled={name.trim() === "" || Number(limit) < 1}
-            onClick={() => {
-              setNames((current) => ({ ...current, [automation]: name }));
-              if (!items.includes(automation)) setItems([...items, automation]);
-              setSaved(true);
-              goList();
-            }}
-          >
-            {t("lifecycle.save")}
-          </CapsuleButton>
-        </section>
+        </div>
+        <PreviewRows
+          title={label("limits")}
+          rows={[
+            ...(!isEvent
+              ? [
+                  {
+                    title: label("budget"),
+                    description: label("budgetLead"),
+                    end: text("budget", label("budget"), "number"),
+                  },
+                ]
+              : []),
+            {
+              title: label(isEvent ? "monthly" : "concurrent"),
+              end: text("limit", label(isEvent ? "monthly" : "concurrent"), "number"),
+            },
+            { title: label("policy"), description: label("policyLead") },
+          ]}
+        />
+        <CapsuleButton
+          variant="Prominent"
+          disabled={
+            !draft.name.trim() ||
+            Number(draft.limit) < 1 ||
+            (!isEvent && (Number(draft.budget) < 1 || !draft.time))
+          }
+          onClick={storeDraft}
+        >
+          {t("lifecycle.save")}
+        </CapsuleButton>
       </div>
     );
   }
 
   return (
     <div className="dw-review-section">
-      <PreviewHeading
+      <LifecycleHeading
+        screen="automations"
         title={t("lifecycle.automations.title")}
         body={t("lifecycle.automations.lead")}
-      >
-        <CapsuleButton
-          onClick={() => {
-            setView("empty");
-          }}
-        >
-          {t("lifecycle.emptyView")}
-        </CapsuleButton>
-        <CapsuleButton
-          variant="Prominent"
-          onClick={() => {
-            edit("weekly");
-          }}
-        >
-          {t("lifecycle.automations.new")}
-        </CapsuleButton>
-      </PreviewHeading>
+      />
       {saved && <InlineAlert tone="Info" title={t("lifecycle.saved")} />}
       <PreviewRows
         title={t("lifecycle.automations.yours")}
-        rows={items.map((id) => ({
+        rows={keys.map((id) => ({
           id,
-          title: names[id] ?? t(`lifecycle.automations.${id}`),
-          description: t(`lifecycle.automations.${id}Lead`),
+          title: items[id]?.name ?? t(`lifecycle.automations.${id}`),
+          description:
+            items[id] === undefined ? (
+              t(`lifecycle.automations.${id}Lead`)
+            ) : items[id].trigger === "event" ? (
+              items[id].notes
+            ) : (
+              <bdi dir="ltr">
+                {items[id].time} · {items[id].timezone}
+              </bdi>
+            ),
           end: (
             <div className="dw-review-actions">
               <CapsuleButton
@@ -448,7 +906,7 @@ export function AutomationsPreview(): React.JSX.Element {
                 {t("wizard.review.edit")}
               </CapsuleButton>
               <Toggle
-                label={names[id] ?? t(`lifecycle.automations.${id}`)}
+                label={items[id]?.name ?? t(`lifecycle.automations.${id}`)}
                 checked={active.includes(id)}
                 onChange={(checked) => {
                   setActive((current) =>
@@ -463,24 +921,94 @@ export function AutomationsPreview(): React.JSX.Element {
       <PreviewRows
         title={t("lifecycle.automations.recent")}
         rows={[
-          { title: t("lifecycle.automations.ran"), description: <bdi>AJR-160</bdi> },
+          {
+            title: t("lifecycle.automations.ran"),
+            description: <bdi>AJR-160</bdi>,
+            end: (
+              <CapsuleButton
+                onClick={() => {
+                  navigate({ page: "design", screen: "run" });
+                }}
+              >
+                {t("common.open")}
+              </CapsuleButton>
+            ),
+          },
+          { title: label("skipped"), description: label("duplicateLead") },
           {
             title: t("lifecycle.automations.refused"),
             description: t("lifecycle.automations.refusedLead"),
+            end: (
+              <CapsuleButton
+                onClick={() => {
+                  edit("nightly");
+                }}
+              >
+                {t("approvalPreview.review")}
+              </CapsuleButton>
+            ),
           },
         ]}
       />
+      <PreviewRows
+        title={t("workPreview.add")}
+        rows={[
+          {
+            title: label("templates"),
+            description: label("templatesLead"),
+            end: (
+              <CapsuleButton
+                onClick={() => {
+                  setView("templates");
+                }}
+              >
+                {label("browse")}
+              </CapsuleButton>
+            ),
+          },
+          {
+            title: t("lifecycle.automations.new"),
+            description: label("newLead"),
+            end: (
+              <CapsuleButton
+                onClick={() => {
+                  edit(undefined);
+                }}
+              >
+                {label("create")}
+              </CapsuleButton>
+            ),
+          },
+        ]}
+      />
+      <CapsuleButton
+        variant="Plain"
+        onClick={() => {
+          setView("empty");
+        }}
+      >
+        {t("lifecycle.emptyView")}
+      </CapsuleButton>
     </div>
   );
 }
 
-const requirements = ["1", "2", "3", "4", "5", "6"] as const;
+const requirements = [
+  { id: "1", task: "AJR-142", test: "refund_full_spec", status: "covered" },
+  { id: "2", task: "AJR-147", test: "refund_partial_spec", status: "failing" },
+  { id: "3", task: "AJR-142", test: "no_show_spec", status: "covered" },
+  { id: "4", task: "AJR-142", test: "status_spec", status: "covered" },
+  { id: "5", task: "AJR-147", test: null, status: "noTest" },
+  { id: "6", task: "AJR-151", test: "receipt_spec", status: "covered" },
+] as const;
+const displayedRequirements = ["1", "2", "4", "6"] as const;
 
 export function SpecificationsPreview(): React.JSX.Element {
   const { t } = useT();
   const [view, setView] = useState<"list" | "document" | "coverage" | "new" | "empty">("list");
   const [description, setDescription] = useState("");
   const [answer, setAnswer] = useState("");
+  const [showAnswer, setShowAnswer] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [unreadable, setUnreadable] = useState(false);
   const [calendar, setCalendar] = useState(false);
@@ -495,8 +1023,16 @@ export function SpecificationsPreview(): React.JSX.Element {
   if (view === "empty") {
     return (
       <EmptyPreview
+        screen="specifications"
+        lead={t("lifecycle.spec.lead")}
         title={t("lifecycle.spec.empty")}
         body={t("lifecycle.spec.emptyLead")}
+        action={{
+          label: t("lifecycle.spec.new"),
+          onClick: () => {
+            setView("new");
+          },
+        }}
         onReturn={goList}
       />
     );
@@ -504,9 +1040,9 @@ export function SpecificationsPreview(): React.JSX.Element {
   if (view === "new") {
     return (
       <div className="dw-review-section">
-        <PreviewHeading title={t("lifecycle.spec.new")}>
+        <LifecycleHeading screen="specifications" title={t("lifecycle.spec.new")}>
           <PreviewBack onClick={goList} />
-        </PreviewHeading>
+        </LifecycleHeading>
         <div className="dw-review-card dw-review-fields">
           <TextArea
             label={t("lifecycle.spec.describe")}
@@ -532,34 +1068,44 @@ export function SpecificationsPreview(): React.JSX.Element {
   if (view === "coverage") {
     return (
       <div className="dw-review-section">
-        <PreviewHeading
-          title={t("lifecycle.spec.coverage")}
-          body={t("lifecycle.spec.coverageLead")}
+        <LifecycleHeading
+          screen="specifications"
+          title={t("lifecycleFrames.spec.coverageTitle", { name: t("lifecycle.spec.refunds") })}
         >
           <PreviewBack
             onClick={() => {
               openDocument(false);
             }}
           />
-        </PreviewHeading>
+        </LifecycleHeading>
         <PreviewRows
-          title={t("lifecycle.spec.requirements")}
-          rows={requirements.map((id, index) => ({
+          title={t("lifecycle.spec.coverageLead")}
+          rows={requirements.map(({ id, task, test, status }) => ({
             id,
             title: (
               <>
-                <bdi>FR-{id}</bdi> · {t(`lifecycle.spec.requirement${id}`)}
+                <bdi dir="ltr">R{id}</bdi> · {t(`lifecycleFrames.spec.requirement${id}`)}
+              </>
+            ),
+            description: (
+              <>
+                <bdi dir="ltr">{task}</bdi> ·{" "}
+                {test === null ? (
+                  t("lifecycle.spec.noTest")
+                ) : (
+                  <>
+                    <bdi dir="ltr">{test}</bdi> · {t(`lifecycle.spec.${status}`)}
+                  </>
+                )}
               </>
             ),
             end: (
-              <Tag tone={index < 4 ? "success" : index === 4 ? "danger" : "neutral"}>
-                {t(
-                  index < 4
-                    ? "lifecycle.spec.covered"
-                    : index === 4
-                      ? "lifecycle.spec.failing"
-                      : "lifecycle.spec.noTest",
-                )}
+              <Tag
+                tone={
+                  status === "covered" ? "success" : status === "failing" ? "danger" : "neutral"
+                }
+              >
+                {t(`lifecycle.spec.${status}`)}
               </Tag>
             ),
           }))}
@@ -570,56 +1116,117 @@ export function SpecificationsPreview(): React.JSX.Element {
   if (view === "document") {
     return (
       <div className="dw-review-section">
-        <PreviewHeading
+        <LifecycleHeading
+          screen="specifications"
           title={t(calendar ? "lifecycle.spec.calendar" : "lifecycle.spec.refunds")}
-          body={t(calendar ? "lifecycle.spec.proposed" : "lifecycle.spec.approved")}
+          body={
+            calendar
+              ? t("lifecycle.spec.proposed")
+              : t("lifecycleFrames.spec.documentMeta", {
+                  file: "\u2066docs/specs/refunds.md\u2069",
+                  revision: "\u2066a3f9c21\u2069",
+                })
+          }
         >
           <PreviewBack onClick={goList} />
-        </PreviewHeading>
+        </LifecycleHeading>
         {calendar ? (
           <div className="dw-review-card">{description || t("lifecycle.spec.calendarLead")}</div>
         ) : (
           <>
             <PreviewRows
               title={t("lifecycle.spec.requirements")}
-              rows={requirements.map((id) => ({
+              rows={displayedRequirements.map((id) => ({
                 id,
                 title: (
                   <>
-                    <bdi>FR-{id}</bdi> · {t(`lifecycle.spec.requirement${id}`)}
+                    <bdi dir="ltr">FR-{id}</bdi> · {t(`lifecycle.spec.requirement${id}`)}
                   </>
                 ),
-                ...(id === "4" && !confirmed
-                  ? {
-                      end: (
-                        <CapsuleButton
-                          onClick={() => {
-                            setConfirmed(true);
-                          }}
-                        >
-                          {t("lifecycle.spec.confirm")}
-                        </CapsuleButton>
-                      ),
-                    }
-                  : {}),
+                description:
+                  id === "1" || id === "2"
+                    ? t(`lifecycleFrames.spec.document${id}`, {
+                        task: id === "1" ? "\u2066AJR-142\u2069" : "\u2066AJR-147\u2069",
+                      })
+                    : t(`lifecycleFrames.spec.document${id}`),
+                end:
+                  id === "4" && !confirmed ? (
+                    <CapsuleButton
+                      onClick={() => {
+                        setConfirmed(true);
+                      }}
+                    >
+                      {t("approvalPreview.review")}
+                    </CapsuleButton>
+                  ) : (
+                    <Tag tone={id === "6" ? "neutral" : "success"}>
+                      {t(
+                        id === "6"
+                          ? "lifecycle.spec.noTest"
+                          : id === "2"
+                            ? "lifecycleFrames.spec.implementing"
+                            : "lifecycleFrames.spec.verified",
+                      )}
+                    </Tag>
+                  ),
               }))}
             />
-            <div className="dw-review-card dw-review-fields">
-              <TextField
-                label={t("lifecycle.spec.question")}
-                value={answer}
-                onChange={(event) => {
-                  setAnswer(event.currentTarget.value);
+            <PreviewRows
+              title={t("lifecycleFrames.spec.questions")}
+              rows={[
+                {
+                  title: t("lifecycle.spec.question"),
+                  description: answer.trim() || t("lifecycleFrames.spec.questionsLead"),
+                  end: (
+                    <CapsuleButton
+                      onClick={() => {
+                        setShowAnswer(!showAnswer);
+                      }}
+                    >
+                      {t("dashboardPreview.answer")}
+                    </CapsuleButton>
+                  ),
+                },
+              ]}
+            />
+            {showAnswer && (
+              <form
+                className="dw-review-card dw-review-fields"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  setShowAnswer(false);
                 }}
-              />
-            </div>
-            <CapsuleButton
-              onClick={() => {
-                setView("coverage");
-              }}
-            >
-              {t("lifecycle.spec.coverage")}
-            </CapsuleButton>
+              >
+                <TextField
+                  label={t("lifecycle.spec.question")}
+                  value={answer}
+                  onChange={(event) => {
+                    setAnswer(event.currentTarget.value);
+                  }}
+                />
+                <CapsuleButton type="submit" variant="Prominent" disabled={!answer.trim()}>
+                  {t("common.save")}
+                </CapsuleButton>
+              </form>
+            )}
+            <PreviewRows
+              title={t("lifecycle.spec.coverage")}
+              rows={[
+                {
+                  title: t("lifecycle.spec.coverage"),
+                  description: t("lifecycle.spec.coverageLead"),
+                  end: (
+                    <CapsuleButton
+                      onClick={() => {
+                        setView("coverage");
+                      }}
+                    >
+                      {t("common.open")}
+                    </CapsuleButton>
+                  ),
+                },
+              ]}
+            />
           </>
         )}
       </div>
@@ -627,7 +1234,11 @@ export function SpecificationsPreview(): React.JSX.Element {
   }
   return (
     <div className="dw-review-section">
-      <PreviewHeading title={t("lifecycle.spec.title")} body={t("lifecycle.spec.lead")}>
+      <LifecycleHeading
+        screen="specifications"
+        title={t("lifecycle.spec.title")}
+        body={t("lifecycle.spec.lead")}
+      >
         <CapsuleButton
           onClick={() => {
             setView("empty");
@@ -635,12 +1246,12 @@ export function SpecificationsPreview(): React.JSX.Element {
         >
           {t("lifecycle.emptyView")}
         </CapsuleButton>
-      </PreviewHeading>
+      </LifecycleHeading>
       <PreviewRows
         title={t("inbox.filter.needsYou")}
         rows={[
           {
-            title: t("lifecycle.spec.changed"),
+            title: t("lifecycleFrames.spec.changed", { id: "\u2066FR-4\u2069" }),
             description: t("lifecycle.spec.changedLead"),
             end: (
               <CapsuleButton
@@ -653,7 +1264,7 @@ export function SpecificationsPreview(): React.JSX.Element {
             ),
           },
           {
-            title: t("lifecycle.spec.noTest"),
+            title: t("lifecycleFrames.spec.missing", { id: "\u2066FR-6\u2069" }),
             description: t("lifecycle.spec.requirement6"),
             end: (
               <CapsuleButton
@@ -672,7 +1283,7 @@ export function SpecificationsPreview(): React.JSX.Element {
         rows={[
           {
             title: t("lifecycle.spec.refunds"),
-            description: t("lifecycle.spec.approved"),
+            description: t("lifecycleFrames.spec.approvedLead"),
             end: (
               <CapsuleButton
                 onClick={() => {
@@ -685,7 +1296,7 @@ export function SpecificationsPreview(): React.JSX.Element {
           },
           {
             title: t("lifecycle.spec.calendar"),
-            description: t("lifecycle.spec.proposed"),
+            description: t("lifecycleFrames.spec.proposedLead"),
             end: (
               <CapsuleButton
                 onClick={() => {
@@ -734,137 +1345,266 @@ export function SpecificationsPreview(): React.JSX.Element {
 
 export function OperationsPreview(): React.JSX.Element {
   const { t } = useT();
-  const [view, setView] = useState<"list" | "incident" | "runbook" | "empty">("list");
-  const [acknowledged, setAcknowledged] = useState(false);
+  const [view, setView] = useState<
+    "list" | "incident" | "runbook" | "worker" | "empty" | "connect"
+  >("list");
+  const [booking, setBooking] = useState(false);
   const [mitigated, setMitigated] = useState(false);
-  const [approved, setApproved] = useState(false);
+  const [runbook, setRunbook] = useState<"approve" | "verify" | "report" | "done">("approve");
   const [checked, setChecked] = useState(false);
+  const [connection, setConnection] = useState("");
   const goList = () => {
     setView("list");
   };
+  const label = (key: string) => t(`lifecycleFrames.ops.${key}`);
+  const action = (text: string, onClick: () => void) => (
+    <CapsuleButton onClick={onClick}>{text}</CapsuleButton>
+  );
+  const running = runbook !== "approve";
+  const verified = runbook === "report" || runbook === "done";
+  const phase = (done: boolean) => (
+    <Tag tone={done ? "success" : "neutral"}>{t(done ? "status.done" : "status.queued")}</Tag>
+  );
+
   if (view === "empty") {
     return (
       <EmptyPreview
-        title={t("lifecycle.ops.empty")}
+        screen="operations"
+        lead={t("lifecycle.ops.lead")}
+        title={label("empty")}
         body={t("lifecycle.ops.emptyLead")}
+        action={{
+          label: label("connect"),
+          onClick: () => {
+            setView("connect");
+          },
+        }}
         onReturn={goList}
       />
     );
   }
+
+  if (view === "connect") {
+    return (
+      <div className="dw-review-section">
+        <LifecycleHeading screen="operations" title={label("connect")}>
+          <PreviewBack onClick={goList} />
+        </LifecycleHeading>
+        <div className="dw-review-card dw-review-fields">
+          <TextField
+            type="url"
+            dir="ltr"
+            label={label("monitorUrl")}
+            value={connection}
+            onChange={(event) => {
+              setConnection(event.currentTarget.value);
+            }}
+          />
+          <CapsuleButton
+            variant="Prominent"
+            disabled={!connection.trim()}
+            onClick={() => {
+              setChecked(true);
+              goList();
+            }}
+          >
+            {t("common.save")}
+          </CapsuleButton>
+        </div>
+      </div>
+    );
+  }
+
   if (view === "incident") {
     return (
       <div className="dw-review-section">
-        <PreviewHeading
-          title={t("lifecycle.ops.incident")}
-          body={t(acknowledged ? "lifecycle.ops.acknowledged" : "lifecycle.ops.incidentLead")}
+        <LifecycleHeading
+          screen="operations"
+          title={booking ? label("slowBooking") : label("checkout")}
+          body={booking ? label("reviewed") : t("lifecycle.ops.acknowledged")}
         >
           <PreviewBack onClick={goList} />
-        </PreviewHeading>
-        <ul className="dw-preview-rows dw-review-card">
-          <TimelineEvent kind="Step" title={t("lifecycle.ops.alert")} time="14:20" />
-          <TimelineEvent kind="Step" title={t("lifecycle.ops.confirmed")} time="14:24" />
-          {mitigated && (
-            <TimelineEvent
-              kind="Test"
-              title={t("lifecycle.ops.mitigated")}
-              time="14:31"
-              showLine={false}
-            />
-          )}
-        </ul>
+        </LifecycleHeading>
         <PreviewRows
-          title={t("lifecycle.ops.runbooks")}
+          title={label("now")}
           rows={[
             {
-              title: t("lifecycle.ops.rollback"),
+              title: t("lifecycle.ops.production"),
+              description: booking
+                ? label("previousRelease")
+                : describeHealth(verified, running, t),
               end: (
-                <CapsuleButton
-                  onClick={() => {
-                    setView("runbook");
-                  }}
-                >
-                  {t("common.open")}
-                </CapsuleButton>
+                <Tag tone={mitigated || booking ? "success" : "neutral"}>
+                  {mitigated || booking ? label("reviewed") : t("lifecycle.ops.acknowledged")}
+                </Tag>
               ),
             },
             {
-              title: t("lifecycle.ops.mitigate"),
-              end: (
-                <CapsuleButton
-                  disabled={mitigated}
-                  onClick={() => {
-                    setMitigated(true);
-                  }}
-                >
-                  {t("lifecycle.ops.mitigate")}
-                </CapsuleButton>
+              title: label("fix"),
+              description: (
+                <>
+                  <bdi dir="ltr">{booking ? "AJR-144" : "AJR-161"}</bdi> · {label("fixLead")}
+                </>
               ),
+              end: action(t("common.open"), () => {
+                navigate({ page: "design", screen: "task" });
+              }),
             },
+          ]}
+        />
+        <PreviewRows
+          title={label("timeline")}
+          rows={
+            booking
+              ? [{ title: label("slowBooking"), description: label("reviewed") }]
+              : [
+                  {
+                    title: (
+                      <>
+                        <bdi dir="ltr">14:12</bdi> · {label("promoted")}
+                      </>
+                    ),
+                    description: label("byOwner"),
+                  },
+                  {
+                    title: (
+                      <>
+                        <bdi dir="ltr">14:20</bdi> · {t("lifecycle.ops.alert")}
+                      </>
+                    ),
+                    description: label("fromMonitoring"),
+                  },
+                  {
+                    title: (
+                      <>
+                        <bdi dir="ltr">14:21</bdi> · {label("opened")}
+                      </>
+                    ),
+                    description: label("currentRelease"),
+                  },
+                  {
+                    title: (
+                      <>
+                        <bdi dir="ltr">14:24</bdi> · {t("lifecycle.ops.acknowledged")}
+                      </>
+                    ),
+                    description: label("byOwner"),
+                  },
+                  ...(mitigated
+                    ? [{ title: t("lifecycle.ops.mitigated"), description: label("byOwner") }]
+                    : []),
+                ]
+          }
+        />
+        {!booking && (
+          <PreviewRows
+            title={label("act")}
+            rows={[
+              {
+                title: label("rollbackTitle"),
+                description: t("lifecycle.ops.productionApproval"),
+                end: action(label("run"), () => {
+                  setView("runbook");
+                }),
+              },
+              {
+                title: t("lifecycle.ops.mitigate"),
+                description: label("mitigatedLead"),
+                end: (
+                  <CapsuleButton
+                    disabled={mitigated}
+                    onClick={() => {
+                      setMitigated(true);
+                    }}
+                  >
+                    {t(mitigated ? "lifecycle.ops.mitigated" : "lifecycle.ops.mitigate")}
+                  </CapsuleButton>
+                ),
+              },
+            ]}
+          />
+        )}
+      </div>
+    );
+  }
+
+  if (view === "worker") {
+    return (
+      <div className="dw-review-section">
+        <LifecycleHeading screen="operations" title={label("worker")}>
+          <PreviewBack onClick={goList} />
+        </LifecycleHeading>
+        <PreviewRows
+          title={t("lifecycle.ops.steps")}
+          rows={[
+            { title: label("workerPause"), end: phase(true) },
             {
-              title: t("lifecycle.ops.acknowledge"),
-              end: (
-                <CapsuleButton
-                  disabled={acknowledged}
-                  onClick={() => {
-                    setAcknowledged(true);
-                  }}
-                >
-                  {t("lifecycle.ops.acknowledge")}
-                </CapsuleButton>
-              ),
+              title: label("worker"),
+              end: action(t("approvalPreview.approve"), () => {
+                setChecked(true);
+                goList();
+              }),
             },
+            { title: t("lifecycle.ops.verify"), end: phase(false) },
           ]}
         />
       </div>
     );
   }
+
   if (view === "runbook") {
     return (
       <div className="dw-review-section">
-        <PreviewHeading title={t("lifecycle.ops.rollback")} body={t("lifecycle.ops.rollbackLead")}>
-          <PreviewBack onClick={goList} />
-        </PreviewHeading>
+        <LifecycleHeading screen="operations" title={label("rollbackTitle")}>
+          <PreviewBack
+            onClick={() => {
+              setView("incident");
+            }}
+          />
+        </LifecycleHeading>
         <PreviewRows
           title={t("lifecycle.ops.steps")}
           rows={[
+            { title: label("stopDeploys"), end: phase(true) },
             {
-              title: t("lifecycle.ops.prepare"),
-              end: <Tag tone="success">{t("status.done")}</Tag>,
-            },
-            {
-              title: t("lifecycle.ops.rollback"),
+              title: label("rollbackTitle"),
               description: t("lifecycle.ops.productionApproval"),
-              end: approved ? (
-                <Tag tone="success">{t("status.done")}</Tag>
-              ) : (
-                <CapsuleButton
-                  variant="Prominent"
-                  onClick={() => {
-                    setApproved(true);
-                  }}
-                >
-                  {t("approvalPreview.approve")}
-                </CapsuleButton>
-              ),
+              end: running
+                ? phase(true)
+                : action(t("approvalPreview.approve"), () => {
+                    setRunbook("verify");
+                  }),
             },
             {
-              title: t("lifecycle.ops.verify"),
-              end: <Tag tone="neutral">{t(approved ? "status.done" : "status.queued")}</Tag>,
+              title: label("verifyWindow"),
+              description: label("afterRollback"),
+              end:
+                runbook === "verify"
+                  ? action(t("lifecycle.ops.check"), () => {
+                      setRunbook("report");
+                    })
+                  : phase(verified),
             },
             {
-              title: t("lifecycle.ops.report"),
-              end: <Tag tone="neutral">{t(approved ? "status.done" : "status.queued")}</Tag>,
+              title: t("lifecycle.ops.mitigate"),
+              description: label("afterVerification"),
+              end:
+                runbook === "report"
+                  ? action(t("lifecycle.ops.mitigate"), () => {
+                      setRunbook("done");
+                      setMitigated(true);
+                    })
+                  : phase(runbook === "done"),
             },
           ]}
         />
         <PreviewRows
-          title={t("lifecycle.ops.environments")}
+          title={label("effect")}
           rows={[
-            {
-              title: t("lifecycle.ops.production"),
-              description: <bdi>1.8.0 → 1.7.2</bdi>,
-              end: <Tag tone="warning">{t("approvalPreview.risk")}</Tag>,
-            },
+            { title: label("environment"), end: t("lifecycle.ops.production") },
+            { title: label("from"), end: <bdi dir="ltr">1.8.0 · a3f9c21</bdi> },
+            { title: label("to"), end: <bdi dir="ltr">1.7.4 · 9be04d7</bdi> },
+            { title: label("database"), description: label("databaseLead") },
           ]}
         />
       </div>
@@ -873,39 +1613,29 @@ export function OperationsPreview(): React.JSX.Element {
 
   return (
     <div className="dw-review-section">
-      <PreviewHeading title={t("lifecycle.ops.title")} body={t("lifecycle.ops.lead")}>
-        <CapsuleButton
-          onClick={() => {
-            setView("empty");
-          }}
-        >
-          {t("lifecycle.emptyView")}
-        </CapsuleButton>
-      </PreviewHeading>
+      <LifecycleHeading
+        screen="operations"
+        title={t("lifecycle.ops.title")}
+        body={t("lifecycle.ops.lead")}
+      />
       <PreviewRows
         title={t("lifecycle.ops.environments")}
         rows={[
           {
             title: t("lifecycle.ops.production"),
-            description: <bdi>{approved ? "1.7.2" : "1.8.0"}</bdi>,
+            description: describeHealth(verified, running, t),
             end: (
-              <Tag tone={approved ? "success" : "danger"}>
-                {t(approved ? "lifecycle.ops.healthy" : "lifecycle.ops.unhealthy")}
+              <Tag tone={verified ? "success" : "danger"}>
+                {t(verified ? "lifecycle.ops.healthy" : "lifecycle.ops.unhealthy")}
               </Tag>
             ),
           },
           {
             title: t("lifecycle.ops.staging"),
             description: t(checked ? "lifecycle.ops.checked" : "lifecycle.ops.stagingLead"),
-            end: (
-              <CapsuleButton
-                onClick={() => {
-                  setChecked(true);
-                }}
-              >
-                {t("lifecycle.ops.check")}
-              </CapsuleButton>
-            ),
+            end: action(t("lifecycle.ops.check"), () => {
+              setChecked(true);
+            }),
           },
         ]}
       />
@@ -913,17 +1643,20 @@ export function OperationsPreview(): React.JSX.Element {
         title={t("lifecycle.ops.incidents")}
         rows={[
           {
-            title: t("lifecycle.ops.incident"),
+            title: label("checkout"),
             description: t(mitigated ? "lifecycle.ops.mitigated" : "lifecycle.ops.incidentLead"),
-            end: (
-              <CapsuleButton
-                onClick={() => {
-                  setView("incident");
-                }}
-              >
-                {t("common.open")}
-              </CapsuleButton>
-            ),
+            end: action(t("common.open"), () => {
+              setBooking(false);
+              setView("incident");
+            }),
+          },
+          {
+            title: label("slowBooking"),
+            description: label("reviewed"),
+            end: action(t("common.open"), () => {
+              setBooking(true);
+              setView("incident");
+            }),
           },
         ]}
       />
@@ -933,56 +1666,142 @@ export function OperationsPreview(): React.JSX.Element {
           {
             title: t("lifecycle.ops.rollback"),
             description: t("lifecycle.ops.rollbackLead"),
-            end: (
-              <CapsuleButton
-                onClick={() => {
-                  setView("runbook");
-                }}
-              >
-                {t("common.open")}
-              </CapsuleButton>
-            ),
+            end: action(label("run"), () => {
+              setView("runbook");
+            }),
+          },
+          {
+            title: label("worker"),
+            description: <bdi dir="ltr">docs/runbooks/worker.md</bdi>,
+            end: action(label("run"), () => {
+              setView("worker");
+            }),
           },
         ]}
       />
+      <CapsuleButton
+        variant="Plain"
+        onClick={() => {
+          setView("empty");
+        }}
+      >
+        {t("lifecycle.emptyView")}
+      </CapsuleButton>
     </div>
   );
 }
 
+function describeHealth(
+  verified: boolean,
+  rolledBack: boolean,
+  t: ReturnType<typeof useT>["t"],
+): ReactNode {
+  return (
+    <>
+      {t(verified ? "lifecycle.ops.healthy" : "lifecycle.ops.unhealthy")}
+      {" · "}
+      <bdi dir="ltr">{rolledBack ? "1.7.4" : "1.8.0"}</bdi>
+    </>
+  );
+}
+
+const performanceSamples = {
+  bugs: [
+    { model: "Claude · Opus", rate: "78%", count: 41, rounds: 1.3, cost: "$0.62" },
+    { model: "Codex", rate: "64%", count: 28, rounds: 1.9, cost: "$0.41" },
+  ],
+  features: [
+    { model: "Claude · Opus", rate: "68%", count: 24, rounds: 1.5, cost: "$0.77" },
+    { model: "Codex", rate: "62%", count: 18, rounds: 1.8, cost: "$0.56" },
+  ],
+} as const;
+
 export function PerformancePreview(): React.JSX.Element {
   const { t } = useT();
-  const [view, setView] = useState<"list" | "suggestion" | "empty" | "rebuilding">("list");
-  const [kind, setKind] = useState("bugs");
+  const [view, setView] = useState<"list" | "suggestion" | "empty">("list");
+  const [rebuilding, setRebuilding] = useState(false);
+  const [kind, setKind] = useState<keyof typeof performanceSamples>("bugs");
   const [decision, setDecision] = useState<"accepted" | "dismissed" | null>(null);
   const goList = () => {
     setView("list");
   };
+  const label = (key: string) => t(`lifecycleFrames.performance.${key}`);
+  const evidence = performanceSamples[kind].map(({ model, rate, count, rounds, cost }) => ({
+    title: (
+      <>
+        {t("planPreview.role.builder")} · <bdi dir="ltr">{model}</bdi>
+      </>
+    ),
+    description: (
+      <>
+        {t("lifecycle.performance.firstPass")} <bdi dir="ltr">{rate}</bdi>
+        {" · "}
+        {t("lifecycleFrames.performance.count", { count })}
+        {" · "}
+        {rounds} {label("rounds")}
+        {" · "}
+        <bdi dir="ltr">{cost}</bdi> {label("perItem")}
+      </>
+    ),
+  }));
 
-  if (view === "empty")
+  if (view === "empty") {
     return (
       <EmptyPreview
-        title={t("lifecycle.performance.empty")}
+        screen="performance"
+        lead={t("lifecycle.performance.lead")}
+        title={label("empty")}
         body={t("lifecycle.performance.emptyLead")}
         onReturn={goList}
       />
     );
+  }
+
   if (view === "suggestion") {
     return (
       <div className="dw-review-section">
-        <PreviewHeading
-          title={t("lifecycle.performance.suggestion")}
-          body={t("lifecycle.performance.suggestionLead")}
+        <LifecycleHeading
+          screen="performance"
+          title={t("lifecycleFrames.performance.suggestion", { model: "\u2066Claude\u2069" })}
+          body={t("lifecycle.performance.decision")}
         >
           <PreviewBack onClick={goList} />
-        </PreviewHeading>
+        </LifecycleHeading>
+        <PreviewRows
+          title={label("evidence")}
+          rows={[...evidence, { title: label("limits"), description: label("limitsLead") }]}
+        />
+        <PreviewRows
+          title={label("change")}
+          rows={[
+            {
+              title: label("chain"),
+              description: (
+                <>
+                  <bdi dir="ltr">Codex → Claude</bdi>
+                  {" · "}
+                  {label("proposed")} <bdi dir="ltr">Claude → Codex</bdi>
+                </>
+              ),
+            },
+            {
+              title: label("cost"),
+              description: (
+                <>
+                  <bdi dir="ltr">$0.21</bdi> {label("additionalCost")}
+                </>
+              ),
+            },
+          ]}
+        />
         <PreviewRows
           title={t("lifecycle.performance.decision")}
           rows={[
             {
               title: t("lifecycle.performance.accept"),
+              description: label("acceptLead"),
               end: (
                 <CapsuleButton
-                  variant="Prominent"
                   onClick={() => {
                     setDecision("accepted");
                     goList();
@@ -994,6 +1813,7 @@ export function PerformancePreview(): React.JSX.Element {
             },
             {
               title: t("lifecycle.dismiss"),
+              description: label("dismissLead"),
               end: (
                 <CapsuleButton
                   onClick={() => {
@@ -1013,26 +1833,12 @@ export function PerformancePreview(): React.JSX.Element {
 
   return (
     <div className="dw-review-section">
-      <PreviewHeading
+      <LifecycleHeading
+        screen="performance"
         title={t("lifecycle.performance.title")}
         body={t("lifecycle.performance.lead")}
-      >
-        <CapsuleButton
-          onClick={() => {
-            setView("empty");
-          }}
-        >
-          {t("lifecycle.emptyView")}
-        </CapsuleButton>
-        <CapsuleButton
-          onClick={() => {
-            setView(view === "rebuilding" ? "list" : "rebuilding");
-          }}
-        >
-          {t("lifecycle.performance.rebuilding")}
-        </CapsuleButton>
-      </PreviewHeading>
-      {view === "rebuilding" && (
+      />
+      {rebuilding && (
         <InlineAlert
           tone="Info"
           title={t("lifecycle.performance.rebuilding")}
@@ -1040,41 +1846,31 @@ export function PerformancePreview(): React.JSX.Element {
         />
       )}
       {decision && <InlineAlert tone="Info" title={t(`lifecycle.performance.${decision}`)} />}
-      <label className="dw-select-field">
-        <span className="dw-type-body-s-strong">{t("lifecycle.performance.kind")}</span>
-        <select
-          value={kind}
-          onChange={(event) => {
-            setKind(event.currentTarget.value);
-          }}
-        >
-          <option value="bugs">{t("lifecycle.performance.bugs")}</option>
-          <option value="features">{t("lifecycle.performance.features")}</option>
-        </select>
-      </label>
-      <div className="dw-preview-metrics">
-        <KpiTile
-          label={t("lifecycle.performance.firstPass")}
-          value={kind === "bugs" ? "78%" : "68%"}
-        />
-        <KpiTile label={t("lifecycle.performance.items")} value={kind === "bugs" ? "69" : "42"} />
-        <KpiTile
-          label={t("lifecycle.performance.duration")}
-          value={kind === "bugs" ? "23m" : "38m"}
-        />
+      <div className="dw-preview-rows">
+        <label className="dw-preview-row">
+          {t("lifecycle.performance.kind")}
+          <select
+            value={kind}
+            onChange={(event) => {
+              setKind(event.currentTarget.value === "features" ? "features" : "bugs");
+            }}
+          >
+            <option value="bugs">{t("lifecycle.performance.bugs")}</option>
+            <option value="features">{t("lifecycle.performance.features")}</option>
+          </select>
+        </label>
       </div>
       <PreviewRows
         title={t("lifecycle.performance.agents")}
         rows={[
+          ...evidence,
           {
-            title: "Claude",
-            description: <bdi>{kind === "bugs" ? "41" : "24"}</bdi>,
-            end: <Tag tone="success">{kind === "bugs" ? "78%" : "68%"}</Tag>,
-          },
-          {
-            title: "Codex",
-            description: <bdi>{kind === "bugs" ? "28" : "18"}</bdi>,
-            end: <Tag tone="neutral">{kind === "bugs" ? "64%" : "62%"}</Tag>,
+            title: (
+              <>
+                {t("management.role.reviewer")} · <bdi dir="ltr">Claude · Sonnet</bdi>
+              </>
+            ),
+            description: label("insufficient"),
           },
         ]}
       />
@@ -1083,11 +1879,10 @@ export function PerformancePreview(): React.JSX.Element {
           title={t("lifecycle.performance.decision")}
           rows={[
             {
-              title: t("lifecycle.performance.suggestion"),
+              title: t("lifecycleFrames.performance.suggestion", { model: "\u2066Claude\u2069" }),
               description: t("lifecycle.performance.suggestionLead"),
               end: (
                 <CapsuleButton
-                  variant="Prominent"
                   onClick={() => {
                     setView("suggestion");
                   }}
@@ -1099,182 +1894,37 @@ export function PerformancePreview(): React.JSX.Element {
           ]}
         />
       )}
+      <div className="dw-review-actions">
+        <CapsuleButton
+          variant="Plain"
+          onClick={() => {
+            setView("empty");
+          }}
+        >
+          {t("lifecycle.emptyView")}
+        </CapsuleButton>
+        <CapsuleButton
+          variant="Plain"
+          onClick={() => {
+            setRebuilding(!rebuilding);
+          }}
+        >
+          {t("lifecycle.performance.rebuilding")}
+        </CapsuleButton>
+      </div>
     </div>
   );
 }
 
-const discussionTabs = ["overview", "diff", "runs", "activity", "discussion"] as const;
-type DiscussionTab = (typeof discussionTabs)[number];
-
-export function DiscussionPreview({
-  showTask = false,
-}: Readonly<{ showTask?: boolean }> = {}): React.JSX.Element {
+export function DiscussionPreview(): React.JSX.Element {
   const { t } = useT();
-  const [open, setOpen] = useState(showTask);
-  const [tab, setTab] = useState<DiscussionTab>(showTask ? "overview" : "discussion");
-  const [comment, setComment] = useState("");
-  const [resolved, setResolved] = useState(false);
-  const [posts, setPosts] = useState<{ id: number; body: string }[]>([]);
-  const [mentions, setMentions] = useState(false);
-
-  function openDiscussion(next: DiscussionTab): void {
-    setTab(next);
-    setOpen(true);
-  }
-
-  function addComment(): void {
-    const body = comment.trim();
-    if (body === "") return;
-    setPosts((current) => [...current, { id: Date.now(), body }]);
-    setComment("");
-    setMentions(false);
-  }
-
-  const thread = (
-    <div className="dw-review-fields">
-      <div className="dw-review-card dw-review-section">
-        <ReviewComment
-          author={t("approvalPreview.reviewer")}
-          timestamp={t("approvalPreview.line")}
-          body={t("lifecycle.discussion.question")}
-          resolved={resolved}
-        />
-        <CapsuleButton
-          onClick={() => {
-            setResolved(!resolved);
-          }}
-        >
-          {t(resolved ? "lifecycle.discussion.reopen" : "lifecycle.discussion.resolve")}
-        </CapsuleButton>
-        {posts.map((post) => (
-          <ReviewComment
-            key={post.id}
-            author={t("lifecycle.discussion.you")}
-            timestamp={t("lifecycle.discussion.now")}
-            body={post.body}
-          />
-        ))}
-      </div>
-      <form
-        className="dw-review-fields"
-        onSubmit={(event) => {
-          event.preventDefault();
-          addComment();
-        }}
-      >
-        <TextField
-          label={t("lifecycle.discussion.reply")}
-          value={comment}
-          onChange={(event) => {
-            setComment(event.currentTarget.value);
-            setMentions(/(?:^|\s)@[^\s]*$/.test(event.currentTarget.value));
-          }}
-        />
-        {mentions && (
-          <div
-            className="dw-review-actions"
-            role="group"
-            aria-label={t("lifecycle.discussion.mentions")}
-          >
-            {(["builder", "docs"] as const).map((role) => (
-              <CapsuleButton
-                key={role}
-                onClick={() => {
-                  setComment((current) =>
-                    current.replace(/@[^\s]*$/, `@${t(`planPreview.role.${role}`)} `),
-                  );
-                  setMentions(false);
-                }}
-              >
-                {t(`planPreview.role.${role}`)}
-              </CapsuleButton>
-            ))}
-          </div>
-        )}
-        <p className="dw-type-caption dw-text-secondary">{t("lifecycle.discussion.permission")}</p>
-        <CapsuleButton variant="Prominent" type="submit" disabled={comment.trim() === ""}>
-          {t("lifecycle.discussion.send")}
-        </CapsuleButton>
-      </form>
-    </div>
-  );
-
   return (
     <div className="dw-review-section">
       <PreviewHeading
-        title={t("lifecycle.discussion.title")}
+        title={t("lifecycleFrames.discussion.title", { key: "\u2066AJR-147\u2069" })}
         body={t("lifecycle.discussion.subject")}
       />
-      <div className="dw-review-actions">
-        <CapsuleButton
-          variant="Prominent"
-          onClick={() => {
-            openDiscussion("discussion");
-          }}
-        >
-          {t("lifecycle.discussion.openTask")}
-        </CapsuleButton>
-        <CapsuleButton
-          onClick={() => {
-            openDiscussion("diff");
-          }}
-        >
-          {t("lifecycle.discussion.openDiff")}
-        </CapsuleButton>
-      </div>
-      <SideSheetShell
-        title={t("lifecycle.discussion.subject")}
-        itemKey="AJR-147"
-        open={open}
-        onClose={() => {
-          setOpen(false);
-        }}
-        closeLabel={t("common.close")}
-      >
-        <div className="dw-review-section">
-          <Tabs
-            idPrefix="preview-discussion"
-            label={t("lifecycle.discussion.title")}
-            selected={tab}
-            onSelect={setTab}
-            items={discussionTabs.map((id) => ({ id, label: t(`lifecycle.discussion.tab.${id}`) }))}
-          />
-          <div
-            role="tabpanel"
-            className="dw-review-section"
-            id={`preview-discussion-panel-${tab}`}
-            aria-labelledby={`preview-discussion-tab-${tab}`}
-          >
-            {tab === "discussion" && thread}
-            {tab === "diff" && (
-              <div className="dw-review-card dw-review-section">
-                <DiffLine kind="del" oldLine={127} content="return fullRefund(booking);" />
-                <DiffLine
-                  kind="add"
-                  newLine={128}
-                  content="return prorata(booking, booking.checkIn);"
-                />
-                {thread}
-                <DiffLine kind="context" oldLine={129} newLine={129} content="}" />
-              </div>
-            )}
-            {tab === "overview" && (
-              <InlineAlert tone="Info" title={t("lifecycle.spec.requirement2")} />
-            )}
-            {tab === "runs" && <Tag tone="running">{t("status.running")}</Tag>}
-            {tab === "activity" && (
-              <ul>
-                <TimelineEvent
-                  kind="Step"
-                  title={t("lifecycle.discussion.now")}
-                  time="14:12"
-                  showLine={false}
-                />
-              </ul>
-            )}
-          </div>
-        </div>
-      </SideSheetShell>
+      <TaskDiscussion />
     </div>
   );
 }

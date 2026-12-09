@@ -3,6 +3,7 @@ import {
   CapsuleButton,
   DiffFileRow,
   DiffLine,
+  Icon,
   InlineAlert,
   KeyValueRow,
   ModalShell,
@@ -76,10 +77,12 @@ const changes = [
   },
 ] as const;
 
-export function RefundDiff(): React.JSX.Element {
+export function RefundDiff({
+  runThread = false,
+}: Readonly<{ runThread?: boolean }> = {}): React.JSX.Element {
   const { t } = useT();
   const [file, setFile] = useState(0);
-  const [reply, setReply] = useState(false);
+  const [reply, setReply] = useState(runThread);
   const [draft, setDraft] = useState("");
   const [comments, setComments] = useState<string[]>([]);
   const [resolved, setResolved] = useState(false);
@@ -112,19 +115,46 @@ export function RefundDiff(): React.JSX.Element {
         {file === 0 && (
           <DiffLine kind="add" newLine={127} content="if (isNoShow(booking)) return zero();" />
         )}
-        <DiffLine kind="add" newLine={change.number + 2} content={change.after} />
+        <div className="dw-run-diff-line">
+          <DiffLine kind="add" newLine={change.number + 2} content={change.after} />
+          {file === 0 && runThread && (
+            <span aria-hidden="true">
+              <Icon name="Message" size={14} />
+            </span>
+          )}
+        </div>
         {file === 0 && (
           <div className="dw-review-fields dw-task-review">
+            {runThread && (
+              <ReviewComment
+                author={t("lifecycle.discussion.you")}
+                timestamp="14:05"
+                body={t("taskFrames.thread.question")}
+              />
+            )}
             <ReviewComment
-              author={t("approvalPreview.reviewer")}
+              author={t(runThread ? "planPreview.role.builder" : "approvalPreview.reviewer")}
               timestamp="14:07"
-              body={t("taskFrames.useCheckin")}
+              body={t(runThread ? "taskFrames.thread.answer" : "taskFrames.useCheckin")}
               resolved={resolved}
               resolveLabel={t("lifecycle.discussion.resolve")}
               onResolve={() => {
                 setResolved(true);
               }}
             />
+            {runThread && (
+              <>
+                <ReviewComment
+                  author={t("taskFrames.sara")}
+                  timestamp="14:12"
+                  body={t("lifecycle.discussion.question")}
+                  resolved={resolved}
+                />
+                <p className="dw-type-caption dw-text-secondary">
+                  {t("lifecycle.discussion.permission")}
+                </p>
+              </>
+            )}
             {comments.map((body, index) => (
               <ReviewComment
                 key={index}
@@ -141,11 +171,12 @@ export function RefundDiff(): React.JSX.Element {
                   if (draft.trim() === "") return;
                   setComments([...comments, draft.trim()]);
                   setDraft("");
-                  setReply(false);
+                  setReply(runThread);
                 }}
               >
                 <TextField
                   label={t("lifecycle.discussion.reply")}
+                  helper={runThread ? t("lifecycle.discussion.permission") : undefined}
                   value={draft}
                   onChange={(event) => {
                     setDraft(event.currentTarget.value);
@@ -167,12 +198,15 @@ export function RefundDiff(): React.JSX.Element {
             )}
           </div>
         )}
+        {runThread && file === 0 && (
+          <DiffLine kind="context" oldLine={129} newLine={129} content="}" />
+        )}
       </div>
     </div>
   );
 }
 
-function TaskDiscussion(): React.JSX.Element {
+export function TaskDiscussion(): React.JSX.Element {
   const { t } = useT();
   const [draft, setDraft] = useState("");
   const [resolved, setResolved] = useState(false);

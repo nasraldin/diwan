@@ -29,6 +29,15 @@ export const installationPreviewRoutes = {
   "app-settings": "service",
 } as const;
 
+export const lifecyclePreviewLabels = {
+  security: "lifecycle.security.title",
+  specifications: "lifecycle.spec.title",
+  operations: "lifecycle.ops.title",
+  automations: "lifecycle.automations.title",
+  performance: "lifecycle.performance.title",
+  discussion: "lifecycle.discussion.title",
+} as const;
+
 const RUN = /^#\/runs\/([0-9a-f-]{36})$/;
 const PROJECT = /^#\/projects\/([a-zA-Z0-9_-]+)(?:\/([a-zA-Z0-9_-]+))?$/;
 

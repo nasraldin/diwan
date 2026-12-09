@@ -34,8 +34,8 @@ Section `246:1525`, each row in **EN·Light · EN·Dark · AR·Light · AR·Dark
 
 Node ids and what was looked at are in the [evidence](../design-evidence/DIW-831/README.md).
 
-Not designed yet: a runbook step awaiting approval; the review draft; no environments connected; an alert source that stopped reporting.
+Not designed yet: the review draft; no environments connected; an alert source that stopped reporting.
 
 ## Desktop UI on this branch
 
-The Operations design preview includes sample service health, incident detail and a rollback approval draft.
+The Operations design preview shows environment health, incidents and runbooks. Rollback approval advances the sample to verification. The final step records mitigation after verification.

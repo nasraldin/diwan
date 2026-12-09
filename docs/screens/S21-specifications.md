@@ -34,8 +34,8 @@ Section `245:2327`, each row in **EN·Light · EN·Dark · AR·Light · AR·Dark
 
 Node ids and what was looked at are in the [evidence](../design-evidence/DIW-826/README.md).
 
-Not designed yet: the draft with open questions; the coverage table (requirement, work, test, result); the flag on a work item.
+Not designed yet: the flag on a work item.
 
 ## Desktop UI on this branch
 
-The Specifications design preview shows sample coverage, requirements, linked work and an editable draft.
+The Specifications design preview shows document metadata, linked work and test status. The coverage view lists all six sample requirements and their test evidence. A sample draft and the open-question form use the same project navigation.

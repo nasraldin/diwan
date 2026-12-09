@@ -34,8 +34,8 @@ Section `246:2414`, each row in **EN·Light · EN·Dark · AR·Light · AR·Dark
 
 Node ids and what was looked at are in the [evidence](../design-evidence/DIW-840/README.md).
 
-Not designed yet: the rebuilding state; other kinds of work; the period and project filters in use.
+Not designed yet: other kinds of work; the period and project filters in use.
 
 ## Desktop UI on this branch
 
-The Agent Performance design preview includes example metrics, a comparison period and a recommendation detail.
+The Agent Performance design preview shows results by agent and model with sample sizes, review rounds and cost. The rebuilding state keeps earlier figures visible. A suggestion includes its evidence, limits and proposed change.

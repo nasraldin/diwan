@@ -36,4 +36,4 @@ Not designed yet: editing and deleting a comment; a mention that cannot be deliv
 
 ## Desktop UI on this branch
 
-The Discussion design preview covers task threads, mentions, line comments and resolved discussions through the task detail tabs.
+The Discussion design preview shows the open thread, a resolved task discussion and a code-host comment. Run Files also shows the open thread between the changed line and the next line of the patch.

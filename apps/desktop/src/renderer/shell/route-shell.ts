@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
 import { useT } from "../i18n.js";
-import { installationPreviewRoutes, type Route } from "../route.js";
+import { installationPreviewRoutes, lifecyclePreviewLabels, type Route } from "../route.js";
 import { useShell } from "./shell-context.js";
 import type { AppSectionId } from "./app-shell.js";
 import type { ShellChromeState } from "./shell-chrome.js";
@@ -77,8 +77,26 @@ export function useSignedInShellDefaults(
           );
         const previewProject =
           route.screen !== undefined &&
-          ["board", "task", "plan", "plan-feature"].includes(route.screen);
-        current = workspacePreview ? "home" : previewProject ? "board" : preview;
+          [
+            "board",
+            "board-list",
+            "task",
+            "plan",
+            "plan-feature",
+            "security",
+            "specifications",
+            "operations",
+            "discussion",
+          ].includes(route.screen);
+        const previewAgents =
+          route.screen !== undefined && ["automations", "performance"].includes(route.screen);
+        current = workspacePreview
+          ? "home"
+          : previewProject
+            ? "board"
+            : previewAgents
+              ? "agents"
+              : preview;
         trail = [
           {
             id: "design",
@@ -92,6 +110,18 @@ export function useSignedInShellDefaults(
             { id: "overview", content: t("dashboardPreview.setup.overview") },
           ];
         }
+        const lifecycleLabel =
+          route.screen !== undefined && Object.hasOwn(lifecyclePreviewLabels, route.screen)
+            ? lifecyclePreviewLabels[route.screen as keyof typeof lifecyclePreviewLabels]
+            : undefined;
+        if (previewAgents && lifecycleLabel !== undefined) {
+          trail = [
+            { id: "ws", content: workspaceName },
+            { id: "agents", content: t("nav.agents") },
+            { id: "screen", content: t(lifecycleLabel) },
+          ];
+          workspacePreview = true;
+        }
         if (previewProject) {
           trail = [
             { id: "ws", content: workspaceName },
@@ -99,9 +129,12 @@ export function useSignedInShellDefaults(
             {
               id: "screen",
               content: t(
-                route.screen === "board" || route.screen === "task"
-                  ? "nav.board"
-                  : "designPreview.plan",
+                lifecycleLabel ??
+                  (route.screen === "board" ||
+                  route.screen === "board-list" ||
+                  route.screen === "task"
+                    ? "nav.board"
+                    : "designPreview.plan"),
               ),
             },
           ];

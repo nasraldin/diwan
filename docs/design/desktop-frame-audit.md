@@ -4,7 +4,7 @@ Follow-up for [PR #149](https://github.com/nasraldin/diwan/pull/149) on 8 Decemb
 
 The route names below open from **Desktop design previews**. First run and sign-in use the regular desktop entry points. **Interaction checked** means the corresponding behavior was exercised in the renderer with sample data in English light and Arabic dark. **Rendered** records that the corresponding UI was opened and inspected. **Route mapped** records where to review the state and carries no individual verification claim. All 34 preview entry routes rendered at 1440 × 900 and 1000 × 760 in English and Arabic in both themes. All 48 S03 variants rendered and the sheet measured 640 px at the design width. Inbox and Library state checks also ran across the four combinations. First-run and sign-in checks used a simulated preload and covered both layouts with selected states. Pixel-level parity remains open for individual states and variants.
 
-**Compared in four variants** means the source frame was reviewed and the corresponding screen or state was opened in English light/dark and Arabic light/dark. The 9 December follow-up covered Workspace Overview, Home, Board, Plan, Command Palette, the remaining Approval and Inbox variants, and the Workspaces, Machines and installation-wide Usage pages.
+**Compared in four variants** means the source frame was reviewed and the corresponding screen or state was opened in English light/dark and Arabic light/dark. The 9 December follow-up covered Workspace Overview, Home, Board, Plan, Command Palette, the remaining Approval and Inbox variants, the Workspaces, Machines and installation-wide Usage pages, and the Lifecycle page and its inline Run Files thread.
 
 The table links each state to its first frame and records its sibling node IDs in the order EN light, EN dark, AR light and AR dark where those variants exist. Standalone references and historical frames have their own rows.
 
@@ -228,7 +228,7 @@ Preview route or entry point: `run`, `agents`, `terminal`. [Figma page](https://
 | [S04 · Run · Export dialog · Private project](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=235-19171) | `235:19171`, `235:19347`, `235:19522`, `235:19698` | Interaction checked. Sample privacy rules passed. Export saves a summary from synthetic data. |
 | [S04 · Run · Steps with durations](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=276-69530) | `276:69530`, `276:69747`, `276:69960`, `276:70177` | Route mapped. Timeline includes example durations and event filters. |
 | [S04 · Run · Composer with controls](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=279-20912) | `279:20912`, `279:21114`, `279:21281`, `279:21483` | Route mapped. The composer includes an example attachment and a context shortcut. |
-| [S04 · Run · Files · Thread on a line](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=292-22107) | `292:22107`, `292:22370`, `292:23091`, `292:23888` | Route mapped |
+| [S04 · Run · Files · Thread on a line](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=292-22107) | `292:22107`, `292:22370`, `292:23091`, `292:23888` | Compared in four variants |
 | [S04 · Run · Terminal · Arabic text](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=299-22662) | `299:22662`, `299:22893`, `299:23124`, `299:23355` | Route mapped. Run includes a read-only transcript. The terminal includes the Arabic transcript sample. |
 | [S07 · Agents · Live](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=105-8199) | `105:8199`, `105:8519`, `105:8839`, `105:9339` | Route mapped |
 | [S07 · Agents · Profiles](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=106-9831) | `106:9831`, `106:10192`, `106:10549`, `106:11012` | Route mapped |
@@ -486,27 +486,27 @@ Preview route or entry point: `security`, `automations`, `specifications`, `oper
 
 | Figma state | Variant node IDs | Review |
 |---|---|---|
-| [S19 · Project security](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=245-472) | `245:472`, `245:714`, `245:941`, `245:1183` | Route mapped |
-| [S19 · Project security · Finding](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=281-3741) | `281:3741`, `281:3900`, `281:4057`, `281:4216` | Route mapped |
-| [S19 · Project security · Empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=333-7916) | `333:7916`, `333:8001`, `333:8086`, `333:8172` | Route mapped |
-| [S19 · Project security · Finding · Accept finding](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=343-10292) | `343:10292`, `343:10462`, `343:10628`, `343:10798` | Route mapped |
-| [S20 · Automations](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=245-1411) | `245:1411`, `245:1640`, `245:1869`, `245:2098` | Route mapped |
-| [S20 · Automations · Editor](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=281-4373) | `281:4373`, `281:4556`, `281:4737`, `281:4920` | Route mapped |
-| [S20 · Automations · Empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=333-8257) | `333:8257`, `333:8343`, `333:8429`, `333:8515` | Route mapped |
-| [S20 · Automations · Editor · Event trigger](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=343-10964) | `343:10964`, `343:11174`, `343:11384`, `343:11594` | Route mapped |
-| [S21 · Specifications](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=245-2328) | `245:2328`, `245:2547`, `245:2766`, `245:2985` | Route mapped |
-| [S21 · Specifications · Document](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=281-5101) | `281:5101`, `281:5230`, `281:5359`, `281:5488` | Route mapped |
-| [S21 · Specifications · Empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=333-8601) | `333:8601`, `333:8680`, `333:8759`, `333:8838` | Route mapped |
-| [S21 · Specifications · Document · Coverage](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=343-11804) | `343:11804`, `343:11948`, `343:12092`, `343:12236` | Route mapped |
-| [S22 · Operations](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=246-1526) | `246:1526`, `246:1751`, `246:1970`, `246:2195` | Route mapped |
-| [S22 · Operations · Incident](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=281-5617) | `281:5617`, `281:5764`, `281:5911`, `281:6058` | Route mapped |
-| [S22 · Operations · Empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=333-8917) | `333:8917`, `333:9000`, `333:9083`, `333:9166` | Route mapped |
-| [S22 · Operations · Incident · Runbook approval](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=343-12380) | `343:12380`, `343:12540`, `343:12700`, `343:12860` | Route mapped |
-| [S23 · Agent performance](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=246-2415) | `246:2415`, `246:2612`, `246:2807`, `246:3004` | Route mapped |
-| [S23 · Agent performance · Suggestion](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=281-6205) | `281:6205`, `281:6331`, `281:6457`, `281:6583` | Route mapped |
-| [S23 · Agent performance · Empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=333-9249) | `333:9249`, `333:9328`, `333:9407`, `333:9486` | Route mapped |
-| [S23 · Agent performance · Rebuilding](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=343-13020) | `343:13020`, `343:13097`, `343:13172`, `343:13249` | Route mapped |
-| [S24 · Discussion](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=246-3200) | `246:3200`, `246:3412`, `246:3624`, `246:3836` | Route mapped |
+| [S19 · Project security](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=245-472) | `245:472`, `245:714`, `245:941`, `245:1183` | Compared in four variants |
+| [S19 · Project security · Finding](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=281-3741) | `281:3741`, `281:3900`, `281:4057`, `281:4216` | Compared in four variants |
+| [S19 · Project security · Empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=333-7916) | `333:7916`, `333:8001`, `333:8086`, `333:8172` | Compared in four variants |
+| [S19 · Project security · Finding · Accept finding](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=343-10292) | `343:10292`, `343:10462`, `343:10628`, `343:10798` | Compared in four variants |
+| [S20 · Automations](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=245-1411) | `245:1411`, `245:1640`, `245:1869`, `245:2098` | Compared in four variants |
+| [S20 · Automations · Editor](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=281-4373) | `281:4373`, `281:4556`, `281:4737`, `281:4920` | Compared in four variants |
+| [S20 · Automations · Empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=333-8257) | `333:8257`, `333:8343`, `333:8429`, `333:8515` | Compared in four variants |
+| [S20 · Automations · Editor · Event trigger](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=343-10964) | `343:10964`, `343:11174`, `343:11384`, `343:11594` | Compared in four variants |
+| [S21 · Specifications](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=245-2328) | `245:2328`, `245:2547`, `245:2766`, `245:2985` | Compared in four variants |
+| [S21 · Specifications · Document](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=281-5101) | `281:5101`, `281:5230`, `281:5359`, `281:5488` | Compared in four variants |
+| [S21 · Specifications · Empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=333-8601) | `333:8601`, `333:8680`, `333:8759`, `333:8838` | Compared in four variants |
+| [S21 · Specifications · Document · Coverage](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=343-11804) | `343:11804`, `343:11948`, `343:12092`, `343:12236` | Compared in four variants |
+| [S22 · Operations](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=246-1526) | `246:1526`, `246:1751`, `246:1970`, `246:2195` | Compared in four variants |
+| [S22 · Operations · Incident](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=281-5617) | `281:5617`, `281:5764`, `281:5911`, `281:6058` | Compared in four variants |
+| [S22 · Operations · Empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=333-8917) | `333:8917`, `333:9000`, `333:9083`, `333:9166` | Compared in four variants |
+| [S22 · Operations · Incident · Runbook approval](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=343-12380) | `343:12380`, `343:12540`, `343:12700`, `343:12860` | Compared in four variants |
+| [S23 · Agent performance](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=246-2415) | `246:2415`, `246:2612`, `246:2807`, `246:3004` | Compared in four variants |
+| [S23 · Agent performance · Suggestion](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=281-6205) | `281:6205`, `281:6331`, `281:6457`, `281:6583` | Compared in four variants |
+| [S23 · Agent performance · Empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=333-9249) | `333:9249`, `333:9328`, `333:9407`, `333:9486` | Compared in four variants |
+| [S23 · Agent performance · Rebuilding](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=343-13020) | `343:13020`, `343:13097`, `343:13172`, `343:13249` | Compared in four variants |
+| [S24 · Discussion](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=246-3200) | `246:3200`, `246:3412`, `246:3624`, `246:3836` | Compared in four variants |
 
 ## Separator 1:11
 

@@ -1,7 +1,7 @@
 import { CapsuleButton, InlineAlert } from "@diwan/ui";
 
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { lifecyclePreviewLabels, navigate } from "../../route.js";
 import { AppLevelPreview, AppMachinesPreview, AppUsagePreview } from "./app-level.js";
 import { ApprovalPreview } from "./approval.js";
 import { AssistantHandoffPreview } from "./assistant-handoff.js";
@@ -174,8 +174,25 @@ export function DesignPreviewScreen({
       </section>
     );
   }
+  const agentTab = screen?.replace(/^agent-/, "");
+  const previewAgentTab =
+    screen?.startsWith("agent-") === true &&
+    (agentTab === "live" ||
+      agentTab === "profiles" ||
+      agentTab === "accounts" ||
+      agentTab === "runners")
+      ? agentTab
+      : undefined;
   const selected = screens.find(
-    ({ id }) => id === (screen === "approval-deny" ? "approval" : screen),
+    ({ id }) =>
+      id ===
+      (screen === "approval-deny"
+        ? "approval"
+        : screen === "board-list"
+          ? "board"
+          : previewAgentTab !== undefined
+            ? "agents"
+            : screen),
   );
 
   if (selected === undefined) {
@@ -205,18 +222,20 @@ export function DesignPreviewScreen({
   const Surface = selected.Component;
   const hideBar =
     screen !== undefined &&
-    [
-      "home",
-      "board",
-      "task",
-      "palette",
-      "approval",
-      "approval-deny",
-      "inbox",
-      "plan",
-      "plan-feature",
-      "workspace-setup",
-    ].includes(screen);
+    (Object.hasOwn(lifecyclePreviewLabels, screen) ||
+      [
+        "home",
+        "board",
+        "board-list",
+        "task",
+        "palette",
+        "approval",
+        "approval-deny",
+        "inbox",
+        "plan",
+        "plan-feature",
+        "workspace-setup",
+      ].includes(screen));
   return (
     <section className="dw-design-preview">
       {!hideBar && (
@@ -234,6 +253,10 @@ export function DesignPreviewScreen({
       )}
       {screen === "approval-deny" ? (
         <ApprovalPreview denyInitially />
+      ) : screen === "board-list" ? (
+        <BoardPreview initialView="list" />
+      ) : previewAgentTab !== undefined ? (
+        <AgentsPreview key={previewAgentTab} initialTab={previewAgentTab} />
       ) : (
         <Surface key={selected.id} />
       )}

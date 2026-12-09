@@ -209,17 +209,19 @@ export function BoardPreview({
   empty = false,
   showTask = false,
   addItem = false,
+  initialView = "board",
   plannedTasks,
 }: Readonly<{
   empty?: boolean;
   showTask?: boolean;
   addItem?: boolean;
+  initialView?: "board" | "list";
   plannedTasks?: PreviewTask[];
 }> = {}): React.JSX.Element {
   const { t } = useT();
   const [tasks, setTasks] = useState(plannedTasks ?? (empty ? [] : sampleTasks));
   const [collapsed, setCollapsed] = useState<Column[]>(["backlog", "done"]);
-  const [view, setView] = useState<"board" | "list">("board");
+  const [view, setView] = useState(initialView);
   const [scenario, setScenario] = useState(empty ? "empty" : "normal");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<PreviewTask | null>(
@@ -1081,7 +1083,7 @@ export function RunPreview(): React.JSX.Element {
               </CapsuleButton>
             </>
           )}
-          {tab === "files" && <RefundDiff />}
+          {tab === "files" && <RefundDiff runThread />}
           {tab === "details" && (
             <div className="dw-review-section">
               <PreviewRows

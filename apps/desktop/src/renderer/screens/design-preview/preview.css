@@ -1125,3 +1125,55 @@
   align-items: end;
   gap: var(--ds-space-8);
 }
+
+.dw-lifecycle-heading {
+  display: grid;
+  gap: var(--ds-space-8);
+}
+
+.dw-lifecycle-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-4);
+}
+
+.dw-lifecycle-nav a {
+  text-decoration: none;
+}
+
+.dw-lifecycle-nav a[aria-current="page"] {
+  color: var(--ds-text-primary);
+  background: var(--ds-material-group);
+}
+
+.dw-lifecycle-empty {
+  display: grid;
+  place-items: center;
+  min-block-size: min(380px, 48vh);
+}
+
+.dw-lifecycle-empty .dw-empty-state {
+  max-inline-size: 380px;
+}
+
+.dw-run-diff-line {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.dw-run-diff-line > span:last-child {
+  position: absolute;
+  inset-inline-end: var(--ds-space-8);
+  inset-block-start: var(--ds-space-4);
+  color: var(--ds-text-secondary);
+  pointer-events: none;
+}
+
+.dw-lifecycle-editor select {
+  max-inline-size: 100%;
+}
+
+.dw-lifecycle-editor .dw-preview-row > :last-child {
+  min-inline-size: 0;
+}
