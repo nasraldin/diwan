@@ -59,7 +59,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY" || true
           echo "$result" | grep -E '^(scope|swift|go|schema|desktop|code|security_config)=' >> "$GITHUB_OUTPUT"
 
-  verify-suite:
+  verify:
     name: Verify
     needs: changes
     if: ${{ !cancelled() }}
@@ -73,18 +73,6 @@ jobs:
       go: ${{ needs.changes.result != 'success' || needs.changes.outputs.go == 'true' }}
       schema: ${{ needs.changes.result != 'success' || needs.changes.outputs.schema == 'true' }}
       verify_pr: ${{ inputs.verify_pr || '' }}
-
-  verify:
-    name: verify
-    needs: verify-suite
-    if: ${{ always() && !cancelled() }}
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && fromJSON('["self-hosted","linux"]') || 'ci-proxmox-linux' }}
-    timeout-minutes: 5
-    steps:
-      - name: Check verify suite result
-        env:
-          RESULT: ${{ needs.verify-suite.result }}
-        run: test "$RESULT" = "success"
 
   build:
     name: Build
