@@ -231,7 +231,12 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+      - name: Check the preinstalled Go
+        id: go
+        shell: bash
+        run: bash .github/scripts/detect-go.sh >> "$GITHUB_OUTPUT"
       - name: Set up Go
+        if: steps.go.outputs.ready != 'true'
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: .go-version
@@ -244,7 +249,12 @@ jobs:
           go test -timeout 20m -coverprofile=windows.out ./cmd/appnode ./internal/local ./internal/runner/keystore ./internal/runner/outbox ./internal/supervisor/service
           # Keep Linux's cross-package counts for shared files. Add the Windows-only sources.
           awk 'NR == 1 || /_windows[.]go:/' windows.out > ../windows-coverage.out
+      - name: Check the preinstalled Node.js
+        id: node
+        shell: bash
+        run: bash .github/scripts/detect-node.sh >> "$GITHUB_OUTPUT"
       - name: Set up the native Node test runtime
+        if: steps.node.outputs.ready != 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
@@ -275,12 +285,20 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+      - name: Check the preinstalled Go
+        id: go
+        run: bash .github/scripts/detect-go.sh >> "$GITHUB_OUTPUT"
       - name: Set up Go
+        if: steps.go.outputs.ready != 'true'
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: .go-version
           cache: false
+      - name: Check the preinstalled Node.js
+        id: node
+        run: bash .github/scripts/detect-node.sh >> "$GITHUB_OUTPUT"
       - name: Set up the test runtime
+        if: steps.node.outputs.ready != 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
@@ -327,13 +345,22 @@ jobs:
           JS
           go tool covdata textfmt -i="$graph/coverage" -o=graph-spike-integration.out
           test -s graph-spike-integration.out
+      - name: Restore the pinned PostgreSQL fixture cache
+        id: pg-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/diwan-sonar-postgres
+          key: embedded-postgres-linux-arm64v8-18.7.0-762b7e43
       - name: Download the pinned PostgreSQL fixture once
         run: |
-          archive_dir="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-postgres.XXXXXX")"
+          archive_dir="${RUNNER_TEMP}/diwan-sonar-postgres"
           archive="embedded-postgres-binaries-linux-arm64v8-18.7.0.jar"
-          curl --fail --silent --show-error --location --retry 4 --retry-max-time 180 \
-            --output "$archive_dir/$archive" \
-            "https://repo.maven.apache.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-linux-arm64v8/18.7.0/$archive"
+          mkdir -p "$archive_dir"
+          if [[ ! -s "$archive_dir/$archive" ]]; then
+            curl --fail --silent --show-error --location --retry 4 --retry-max-time 180 \
+              --output "$archive_dir/$archive" \
+              "https://repo.maven.apache.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-linux-arm64v8/18.7.0/$archive"
+          fi
           echo "762b7e43792918748e1e19c027f3ea2b294e8574c58a110faeef0e239affac0f  $archive_dir/$archive" | sha256sum --check -
           echo "APP_E2E_POSTGRES_ARCHIVE=$archive_dir/$archive" >> "$GITHUB_ENV"
       - name: Test Temporal crash recovery and shutdown
@@ -385,7 +412,11 @@ jobs:
           bash node/internal/supervisor/service/e2e/coverage-linux.sh "$native/builds" "$native/counters" "$(dirname "$APP_E2E_POSTGRES_ARCHIVE")"
           go tool covdata textfmt -i="$native/counters" -o=node-service-integration.out
           test -s node-service-integration.out
+      - name: Check the preinstalled pnpm
+        id: pnpm
+        run: bash .github/scripts/detect-pnpm.sh >> "$GITHUB_OUTPUT"
       - name: Set up pnpm
+        if: steps.pnpm.outputs.ready != 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - name: Test desktop first run and shell with app and node coverage
         run: |
@@ -501,7 +532,12 @@ jobs:
           SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
         run: node .github/scripts/sonar-pr.mjs baseline
 
+      - name: Check the preinstalled Go
+        id: go
+        run: bash .github/scripts/detect-go.sh >> "$GITHUB_OUTPUT"
+
       - name: Set up the repository Go toolchain
+        if: steps.go.outputs.ready != 'true'
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: .go-version
@@ -523,13 +559,23 @@ jobs:
           go -C spikes/graph-footprint test -timeout 10m -coverpkg=./... -coverprofile=../../graph-footprint-coverage.out ./...
           go -C spikes/schema-clients test -timeout 10m -coverpkg=./... -coverprofile=../../schema-clients-coverage.out ./...
 
+      - name: Check the preinstalled Node.js
+        id: node
+        run: bash .github/scripts/detect-node.sh >> "$GITHUB_OUTPUT"
+
       - name: Set up the desktop test runtime
+        if: steps.node.outputs.ready != 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
 
+      - name: Check the preinstalled pnpm
+        id: pnpm
+        run: bash .github/scripts/detect-pnpm.sh >> "$GITHUB_OUTPUT"
+
       - name: Set up pnpm
+        if: steps.pnpm.outputs.ready != 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Collect workspace coverage
