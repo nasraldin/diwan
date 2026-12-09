@@ -31,7 +31,7 @@ const homeStates = ["ready", "clear", "paused", "offline"] as const;
 type InboxState = (typeof inboxStates)[number];
 type HomeState = (typeof homeStates)[number];
 
-function QuestionPreview({
+export function QuestionPreview({
   inline = false,
   onAnswered,
 }: Readonly<{ inline?: boolean; onAnswered?: () => void }> = {}): React.JSX.Element {
@@ -147,6 +147,7 @@ export function HomePreview({
   onReview,
   onDeny,
   backdrop = false,
+  compact = false,
 }: Readonly<{
   initial?: HomeState;
   started?: readonly { id: string; title: string }[];
@@ -154,6 +155,7 @@ export function HomePreview({
   onReview?: () => void;
   onDeny?: () => void;
   backdrop?: boolean;
+  compact?: boolean;
 }> = {}): React.JSX.Element {
   const { t } = useT();
   const { ownerName } = useShell();
@@ -164,8 +166,9 @@ export function HomePreview({
   const [muted, setMuted] = useState<readonly string[]>([]);
   const paused = state === "paused";
   const clear = state === "clear";
-  const runCount = homeRuns.length + (started?.length ?? 0);
-  const needsCount = clear ? 0 : Number(!reviewResolved) + Number(!answered) + 1;
+  const displayedRuns = compact ? homeRuns.slice(0, 2) : homeRuns;
+  const runCount = displayedRuns.length + (started?.length ?? 0);
+  const needsCount = clear ? 0 : Number(!reviewResolved) + Number(!answered) + Number(!compact);
   const openRun = () => {
     navigate({ page: "design", screen: "run" });
   };
@@ -181,7 +184,7 @@ export function HomePreview({
     });
 
   return (
-    <div className="dw-review-section dw-home-preview">
+    <div className="dw-review-section dw-home-preview" data-compact={compact || undefined}>
       <div className="dw-home-preview-layout">
         <div className="dw-review-section dw-home-preview-main">
           <PreviewHeading
@@ -265,20 +268,22 @@ export function HomePreview({
                   </div>
                 )}
                 <QuestionPreview
-                  inline
+                  inline={!compact}
                   onAnswered={() => {
                     setAnswered(true);
                   }}
                 />
-                <button
-                  type="button"
-                  className="dw-review-card dw-home-attention dw-home-failed"
-                  onClick={openRun}
-                >
-                  <span className="dw-home-attention__dot" aria-hidden="true" />
-                  <bdi className="dw-type-caption dw-text-secondary">AJR-151</bdi>
-                  <strong>{t("homeFrames.failedReceipt")}</strong>
-                </button>
+                {!compact && (
+                  <button
+                    type="button"
+                    className="dw-review-card dw-home-attention dw-home-failed"
+                    onClick={openRun}
+                  >
+                    <span className="dw-home-attention__dot" aria-hidden="true" />
+                    <bdi className="dw-type-caption dw-text-secondary">AJR-151</bdi>
+                    <strong>{t("homeFrames.failedReceipt")}</strong>
+                  </button>
+                )}
               </>
             )}
           </section>
@@ -289,7 +294,7 @@ export function HomePreview({
                 {String(runCount)}
               </Tag>
             </div>
-            {homeRuns.map((run) => {
+            {displayedRuns.map((run) => {
               const runPaused = paused || muted.includes(run.id);
               return (
                 <RunRow
@@ -334,7 +339,7 @@ export function HomePreview({
               />
             ))}
           </section>
-          {!clear && (
+          {!clear && !compact && (
             <div className="dw-review-fields">
               <h2 className="dw-type-title-m dw-task-title">{t("home.sinceYouLastLooked")}</h2>
               <DigestCard
@@ -348,47 +353,65 @@ export function HomePreview({
             </div>
           )}
         </div>
-        <aside className="dw-review-section dw-home-preview-aside">
-          <section className="dw-review-fields">
-            <h2 className="dw-type-title-m dw-task-title">{t("home.usageToday")}</h2>
-            <button
-              className="dw-review-card dw-home-provider"
-              type="button"
-              onClick={() => {
-                navigate({ page: "design", screen: "usage" });
-              }}
-            >
-              <AgentChip provider="Claude" agentName="Claude Max" role={t("installation.active")} />
-              <Progress value={0.42} />
-              <span className="dw-type-caption dw-text-secondary">
-                {t("homeFrames.activeUsage")}
-              </span>
-            </button>
-            <button
-              className="dw-review-card dw-home-provider"
-              type="button"
-              onClick={() => {
-                navigate({ page: "design", screen: "usage" });
-              }}
-            >
-              <AgentChip provider="Codex" agentName="Codex" role={t("homeFrames.cooldown")} />
-              <Progress value={1} tone="Warning" />
-              <span className="dw-type-caption dw-text-secondary">
-                {t("homeFrames.limitReset")}
-              </span>
-            </button>
-          </section>
-          {!clear && (
-            <PreviewRows
-              title={t("home.readyQueue")}
-              rows={[
-                { id: "AJR-151", title: t("workPreview.receipt"), description: <bdi>AJR-151</bdi> },
-                { id: "AJR-152", title: t("workPreview.report"), description: <bdi>AJR-152</bdi> },
-                { id: "AJR-153", title: t("homeFrames.webhooks"), description: <bdi>AJR-153</bdi> },
-              ]}
-            />
-          )}
-        </aside>
+        {!compact && (
+          <aside className="dw-review-section dw-home-preview-aside">
+            <section className="dw-review-fields">
+              <h2 className="dw-type-title-m dw-task-title">{t("home.usageToday")}</h2>
+              <button
+                className="dw-review-card dw-home-provider"
+                type="button"
+                onClick={() => {
+                  navigate({ page: "design", screen: "usage" });
+                }}
+              >
+                <AgentChip
+                  provider="Claude"
+                  agentName="Claude Max"
+                  role={t("installation.active")}
+                />
+                <Progress value={0.42} />
+                <span className="dw-type-caption dw-text-secondary">
+                  {t("homeFrames.activeUsage")}
+                </span>
+              </button>
+              <button
+                className="dw-review-card dw-home-provider"
+                type="button"
+                onClick={() => {
+                  navigate({ page: "design", screen: "usage" });
+                }}
+              >
+                <AgentChip provider="Codex" agentName="Codex" role={t("homeFrames.cooldown")} />
+                <Progress value={1} tone="Warning" />
+                <span className="dw-type-caption dw-text-secondary">
+                  {t("homeFrames.limitReset")}
+                </span>
+              </button>
+            </section>
+            {!clear && (
+              <PreviewRows
+                title={t("home.readyQueue")}
+                rows={[
+                  {
+                    id: "AJR-151",
+                    title: t("workPreview.receipt"),
+                    description: <bdi>AJR-151</bdi>,
+                  },
+                  {
+                    id: "AJR-152",
+                    title: t("workPreview.report"),
+                    description: <bdi>AJR-152</bdi>,
+                  },
+                  {
+                    id: "AJR-153",
+                    title: t("homeFrames.webhooks"),
+                    description: <bdi>AJR-153</bdi>,
+                  },
+                ]}
+              />
+            )}
+          </aside>
+        )}
       </div>
       {!backdrop && (
         <label className="dw-select-field dw-home-preview-controls">

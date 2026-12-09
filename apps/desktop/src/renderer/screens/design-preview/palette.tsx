@@ -10,7 +10,7 @@ import { useState } from "react";
 import { desktop } from "../../bridge.js";
 import { useT } from "../../i18n.js";
 import { navigate } from "../../route.js";
-import { AssistantPreview } from "./assistant-terminal.js";
+import { AssistantPreview } from "./assistant-panel.js";
 import { HomePreview } from "./dashboard.js";
 import { BoardPreview } from "./work.js";
 

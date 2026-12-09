@@ -27654,6 +27654,417 @@
       "expected": "You are signing in to the system named above."
     },
     {
+      "id": "en assistantScenes.persona",
+      "locale": "en-GB",
+      "message": "Robot",
+      "args": {},
+      "expected": "Robot"
+    },
+    {
+      "id": "en assistantScenes.quick",
+      "locale": "en-GB",
+      "message": "Quick",
+      "args": {},
+      "expected": "Quick"
+    },
+    {
+      "id": "en assistantScenes.automaticModelLead",
+      "locale": "en-GB",
+      "message": "Quick or deep",
+      "args": {},
+      "expected": "Quick or deep"
+    },
+    {
+      "id": "en assistantScenes.cooldown",
+      "locale": "en-GB",
+      "message": "Resets at 14:00",
+      "args": {},
+      "expected": "Resets at 14:00"
+    },
+    {
+      "id": "en assistantScenes.effort.low",
+      "locale": "en-GB",
+      "message": "Low",
+      "args": {},
+      "expected": "Low"
+    },
+    {
+      "id": "en assistantScenes.effort.medium",
+      "locale": "en-GB",
+      "message": "Medium",
+      "args": {},
+      "expected": "Medium"
+    },
+    {
+      "id": "en assistantScenes.effort.high",
+      "locale": "en-GB",
+      "message": "High",
+      "args": {},
+      "expected": "High"
+    },
+    {
+      "id": "en assistantScenes.effort.max",
+      "locale": "en-GB",
+      "message": "Maximum",
+      "args": {},
+      "expected": "Maximum"
+    },
+    {
+      "id": "en assistantScenes.default",
+      "locale": "en-GB",
+      "message": "Default",
+      "args": {},
+      "expected": "Default"
+    },
+    {
+      "id": "en assistantScenes.effortLead",
+      "locale": "en-GB",
+      "message": "Uses the limit faster",
+      "args": {},
+      "expected": "Uses the limit faster"
+    },
+    {
+      "id": "en assistantScenes.scope.ajrly",
+      "locale": "en-GB",
+      "message": "Work · {project}",
+      "args": {
+        "project": "Ajrly"
+      },
+      "expected": "Work · Ajrly"
+    },
+    {
+      "id": "en assistantScenes.scope.auvra",
+      "locale": "en-GB",
+      "message": "Work · {project}",
+      "args": {
+        "project": "Auvra"
+      },
+      "expected": "Work · Auvra"
+    },
+    {
+      "id": "en assistantScenes.scope.work",
+      "locale": "en-GB",
+      "message": "Work",
+      "args": {},
+      "expected": "Work"
+    },
+    {
+      "id": "en assistantScenes.scope.folder",
+      "locale": "en-GB",
+      "message": "A local folder",
+      "args": {},
+      "expected": "A local folder"
+    },
+    {
+      "id": "en assistantScenes.scope.project",
+      "locale": "en-GB",
+      "message": "This project",
+      "args": {},
+      "expected": "This project"
+    },
+    {
+      "id": "en assistantScenes.scope.all",
+      "locale": "en-GB",
+      "message": "Every project",
+      "args": {},
+      "expected": "Every project"
+    },
+    {
+      "id": "en assistantScenes.managed",
+      "locale": "en-GB",
+      "message": "Managed environment",
+      "args": {},
+      "expected": "Managed environment"
+    },
+    {
+      "id": "en assistantScenes.unavailable",
+      "locale": "en-GB",
+      "message": "Unavailable on this host",
+      "args": {},
+      "expected": "Unavailable on this host"
+    },
+    {
+      "id": "en assistantScenes.appChooses",
+      "locale": "en-GB",
+      "message": "The app chooses",
+      "args": {},
+      "expected": "The app chooses"
+    },
+    {
+      "id": "en assistantScenes.openPolicy",
+      "locale": "en-GB",
+      "message": "Open Autonomy and policy",
+      "args": {},
+      "expected": "Open Autonomy and policy"
+    },
+    {
+      "id": "en assistantScenes.contextLimit",
+      "locale": "en-GB",
+      "message": "Model usage and limit",
+      "args": {},
+      "expected": "Model usage and limit"
+    },
+    {
+      "id": "en assistantScenes.attachFile",
+      "locale": "en-GB",
+      "message": "Attach a file",
+      "args": {},
+      "expected": "Attach a file"
+    },
+    {
+      "id": "en assistantScenes.attachTask",
+      "locale": "en-GB",
+      "message": "Attach a task",
+      "args": {},
+      "expected": "Attach a task"
+    },
+    {
+      "id": "en assistantScenes.screenshot",
+      "locale": "en-GB",
+      "message": "Screenshot",
+      "args": {},
+      "expected": "Screenshot"
+    },
+    {
+      "id": "en assistantScenes.database",
+      "locale": "en-GB",
+      "message": "Database",
+      "args": {},
+      "expected": "Database"
+    },
+    {
+      "id": "en assistantScenes.issues",
+      "locale": "en-GB",
+      "message": "Issue tracker",
+      "args": {},
+      "expected": "Issue tracker"
+    },
+    {
+      "id": "en assistantScenes.connection.connected",
+      "locale": "en-GB",
+      "message": "Connected",
+      "args": {},
+      "expected": "Connected"
+    },
+    {
+      "id": "en assistantScenes.connection.signIn",
+      "locale": "en-GB",
+      "message": "Needs sign-in",
+      "args": {},
+      "expected": "Needs sign-in"
+    },
+    {
+      "id": "en assistantScenes.connection.failed",
+      "locale": "en-GB",
+      "message": "Could not start",
+      "args": {},
+      "expected": "Could not start"
+    },
+    {
+      "id": "en assistantScenes.connectionCount count=1",
+      "locale": "en-GB",
+      "message": "{count} of 2 enabled",
+      "args": {
+        "count": 1
+      },
+      "expected": "1 of 2 enabled"
+    },
+    {
+      "id": "en assistantScenes.manageConnections",
+      "locale": "en-GB",
+      "message": "Manage connections",
+      "args": {},
+      "expected": "Manage connections"
+    },
+    {
+      "id": "en assistantScenes.conversationOnly",
+      "locale": "en-GB",
+      "message": "Only for this conversation.",
+      "args": {},
+      "expected": "Only for this conversation."
+    },
+    {
+      "id": "en assistantScenes.question.review",
+      "locale": "en-GB",
+      "message": "Pause everything in Work.",
+      "args": {},
+      "expected": "Pause everything in Work."
+    },
+    {
+      "id": "en assistantScenes.question.deep",
+      "locale": "en-GB",
+      "message": "Is my {provider} plan worth it this month?",
+      "args": {
+        "provider": "Claude"
+      },
+      "expected": "Is my Claude plan worth it this month?"
+    },
+    {
+      "id": "en assistantScenes.question.fallback",
+      "locale": "en-GB",
+      "message": "Explain change request 48 in plain language.",
+      "args": {},
+      "expected": "Explain change request 48 in plain language."
+    },
+    {
+      "id": "en assistantScenes.question.setup",
+      "locale": "en-GB",
+      "message": "How do I add {provider}?",
+      "args": {
+        "provider": "Gemini"
+      },
+      "expected": "How do I add Gemini?"
+    },
+    {
+      "id": "en assistantScenes.question.task",
+      "locale": "en-GB",
+      "message": "Why is this blocked?",
+      "args": {},
+      "expected": "Why is this blocked?"
+    },
+    {
+      "id": "en assistantScenes.question.project",
+      "locale": "en-GB",
+      "message": "Draft a new project for booking refunds.",
+      "args": {},
+      "expected": "Draft a new project for booking refunds."
+    },
+    {
+      "id": "en assistantScenes.pauseTitle",
+      "locale": "en-GB",
+      "message": "Pause three runs in Work",
+      "args": {},
+      "expected": "Pause three runs in Work"
+    },
+    {
+      "id": "en assistantScenes.pausePolicy",
+      "locale": "en-GB",
+      "message": "Workspace policy allows pausing after the current step completes.",
+      "args": {},
+      "expected": "Workspace policy allows pausing after the current step completes."
+    },
+    {
+      "id": "en assistantScenes.pauseButton",
+      "locale": "en-GB",
+      "message": "Pause three runs",
+      "args": {},
+      "expected": "Pause three runs"
+    },
+    {
+      "id": "en assistantScenes.greeting",
+      "locale": "en-GB",
+      "message": "Ask me about your work, or tell me what to do.",
+      "args": {},
+      "expected": "Ask me about your work, or tell me what to do."
+    },
+    {
+      "id": "en assistantScenes.suggestion.needs",
+      "locale": "en-GB",
+      "message": "What needs me today?",
+      "args": {},
+      "expected": "What needs me today?"
+    },
+    {
+      "id": "en assistantScenes.suggestion.summary",
+      "locale": "en-GB",
+      "message": "Summarise today",
+      "args": {},
+      "expected": "Summarise today"
+    },
+    {
+      "id": "en assistantScenes.suggestion.spend",
+      "locale": "en-GB",
+      "message": "How much did agents spend this week?",
+      "args": {},
+      "expected": "How much did agents spend this week?"
+    },
+    {
+      "id": "en assistantScenes.suggestion.plan",
+      "locale": "en-GB",
+      "message": "Plan the refund feature for {project}",
+      "args": {
+        "project": "Ajrly"
+      },
+      "expected": "Plan the refund feature for Ajrly"
+    },
+    {
+      "id": "en assistantScenes.deepThinking",
+      "locale": "en-GB",
+      "message": "Looking at 30 days of usage across providers…",
+      "args": {},
+      "expected": "Looking at 30 days of usage across providers…"
+    },
+    {
+      "id": "en assistantScenes.pauseReply",
+      "locale": "en-GB",
+      "message": "I can pause three runs in Work. Each finishes its current step first.",
+      "args": {},
+      "expected": "I can pause three runs in Work. Each finishes its current step first."
+    },
+    {
+      "id": "en assistantScenes.taskReply",
+      "locale": "en-GB",
+      "message": "Builder is waiting for your answer about how to handle a cancelled booking.",
+      "args": {},
+      "expected": "Builder is waiting for your answer about how to handle a cancelled booking."
+    },
+    {
+      "id": "en assistantScenes.fallbackReply",
+      "locale": "en-GB",
+      "message": "This change lets guests cancel bookings and get a refund based on how close the stay is.",
+      "args": {},
+      "expected": "This change lets guests cancel bookings and get a refund based on how close the stay is."
+    },
+    {
+      "id": "en assistantScenes.attentionReply",
+      "locale": "en-GB",
+      "message": "Builder has a question about refunds, and a change request is waiting for your approval to merge.",
+      "args": {},
+      "expected": "Builder has a question about refunds, and a change request is waiting for your approval to merge."
+    },
+    {
+      "id": "en assistantScenes.fill",
+      "locale": "en-GB",
+      "message": "Fill in the form for me",
+      "args": {},
+      "expected": "Fill in the form for me"
+    },
+    {
+      "id": "en assistantScenes.keyHint",
+      "locale": "en-GB",
+      "message": "Enter keys in the account form.",
+      "args": {},
+      "expected": "Enter keys in the account form."
+    },
+    {
+      "id": "en assistantScenes.attachmentLead",
+      "locale": "en-GB",
+      "message": "Attachments go with this message only.",
+      "args": {},
+      "expected": "Attachments go with this message only."
+    },
+    {
+      "id": "en assistantScenes.removeAttachment",
+      "locale": "en-GB",
+      "message": "Remove attachment",
+      "args": {},
+      "expected": "Remove attachment"
+    },
+    {
+      "id": "en assistantScenes.listenLocal",
+      "locale": "en-GB",
+      "message": "Voice input stays on this Mac until you send the message.",
+      "args": {},
+      "expected": "Voice input stays on this Mac until you send the message."
+    },
+    {
+      "id": "en assistantScenes.controls",
+      "locale": "en-GB",
+      "message": "Composer controls",
+      "args": {},
+      "expected": "Composer controls"
+    },
+    {
       "id": "ar glossary.notch",
       "locale": "ar-u-nu-latn",
       "message": "الشريط",
@@ -55025,6 +55436,417 @@
       "message": "أنت تسجّل الدخول إلى النظام المذكور أعلاه.",
       "args": {},
       "expected": "أنت تسجّل الدخول إلى النظام المذكور أعلاه."
+    },
+    {
+      "id": "ar assistantScenes.persona",
+      "locale": "ar-u-nu-latn",
+      "message": "روبوت",
+      "args": {},
+      "expected": "روبوت"
+    },
+    {
+      "id": "ar assistantScenes.quick",
+      "locale": "ar-u-nu-latn",
+      "message": "سريع",
+      "args": {},
+      "expected": "سريع"
+    },
+    {
+      "id": "ar assistantScenes.automaticModelLead",
+      "locale": "ar-u-nu-latn",
+      "message": "سريع أو عميق",
+      "args": {},
+      "expected": "سريع أو عميق"
+    },
+    {
+      "id": "ar assistantScenes.cooldown",
+      "locale": "ar-u-nu-latn",
+      "message": "يتجدد الحد عند ⁦14:00⁩",
+      "args": {},
+      "expected": "يتجدد الحد عند ⁦14:00⁩"
+    },
+    {
+      "id": "ar assistantScenes.effort.low",
+      "locale": "ar-u-nu-latn",
+      "message": "منخفض",
+      "args": {},
+      "expected": "منخفض"
+    },
+    {
+      "id": "ar assistantScenes.effort.medium",
+      "locale": "ar-u-nu-latn",
+      "message": "متوسط",
+      "args": {},
+      "expected": "متوسط"
+    },
+    {
+      "id": "ar assistantScenes.effort.high",
+      "locale": "ar-u-nu-latn",
+      "message": "عالٍ",
+      "args": {},
+      "expected": "عالٍ"
+    },
+    {
+      "id": "ar assistantScenes.effort.max",
+      "locale": "ar-u-nu-latn",
+      "message": "أقصى",
+      "args": {},
+      "expected": "أقصى"
+    },
+    {
+      "id": "ar assistantScenes.default",
+      "locale": "ar-u-nu-latn",
+      "message": "الافتراضي",
+      "args": {},
+      "expected": "الافتراضي"
+    },
+    {
+      "id": "ar assistantScenes.effortLead",
+      "locale": "ar-u-nu-latn",
+      "message": "يبلغ الحد بسرعة أكبر",
+      "args": {},
+      "expected": "يبلغ الحد بسرعة أكبر"
+    },
+    {
+      "id": "ar assistantScenes.scope.ajrly",
+      "locale": "ar-u-nu-latn",
+      "message": "العمل، {project}",
+      "args": {
+        "project": "Ajrly"
+      },
+      "expected": "العمل، Ajrly"
+    },
+    {
+      "id": "ar assistantScenes.scope.auvra",
+      "locale": "ar-u-nu-latn",
+      "message": "العمل، {project}",
+      "args": {
+        "project": "Auvra"
+      },
+      "expected": "العمل، Auvra"
+    },
+    {
+      "id": "ar assistantScenes.scope.work",
+      "locale": "ar-u-nu-latn",
+      "message": "العمل",
+      "args": {},
+      "expected": "العمل"
+    },
+    {
+      "id": "ar assistantScenes.scope.folder",
+      "locale": "ar-u-nu-latn",
+      "message": "مجلد محلي",
+      "args": {},
+      "expected": "مجلد محلي"
+    },
+    {
+      "id": "ar assistantScenes.scope.project",
+      "locale": "ar-u-nu-latn",
+      "message": "هذا المشروع",
+      "args": {},
+      "expected": "هذا المشروع"
+    },
+    {
+      "id": "ar assistantScenes.scope.all",
+      "locale": "ar-u-nu-latn",
+      "message": "كل المشاريع",
+      "args": {},
+      "expected": "كل المشاريع"
+    },
+    {
+      "id": "ar assistantScenes.managed",
+      "locale": "ar-u-nu-latn",
+      "message": "بيئة مُدارة",
+      "args": {},
+      "expected": "بيئة مُدارة"
+    },
+    {
+      "id": "ar assistantScenes.unavailable",
+      "locale": "ar-u-nu-latn",
+      "message": "غير متاحة على هذا المضيف",
+      "args": {},
+      "expected": "غير متاحة على هذا المضيف"
+    },
+    {
+      "id": "ar assistantScenes.appChooses",
+      "locale": "ar-u-nu-latn",
+      "message": "يختار التطبيق",
+      "args": {},
+      "expected": "يختار التطبيق"
+    },
+    {
+      "id": "ar assistantScenes.openPolicy",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح الاستقلالية والسياسة",
+      "args": {},
+      "expected": "افتح الاستقلالية والسياسة"
+    },
+    {
+      "id": "ar assistantScenes.contextLimit",
+      "locale": "ar-u-nu-latn",
+      "message": "استهلاك النموذج وحدّه",
+      "args": {},
+      "expected": "استهلاك النموذج وحدّه"
+    },
+    {
+      "id": "ar assistantScenes.attachFile",
+      "locale": "ar-u-nu-latn",
+      "message": "أرفق ملفاً",
+      "args": {},
+      "expected": "أرفق ملفاً"
+    },
+    {
+      "id": "ar assistantScenes.attachTask",
+      "locale": "ar-u-nu-latn",
+      "message": "أرفق مهمة",
+      "args": {},
+      "expected": "أرفق مهمة"
+    },
+    {
+      "id": "ar assistantScenes.screenshot",
+      "locale": "ar-u-nu-latn",
+      "message": "لقطة شاشة",
+      "args": {},
+      "expected": "لقطة شاشة"
+    },
+    {
+      "id": "ar assistantScenes.database",
+      "locale": "ar-u-nu-latn",
+      "message": "قاعدة البيانات",
+      "args": {},
+      "expected": "قاعدة البيانات"
+    },
+    {
+      "id": "ar assistantScenes.issues",
+      "locale": "ar-u-nu-latn",
+      "message": "متتبّع المسائل",
+      "args": {},
+      "expected": "متتبّع المسائل"
+    },
+    {
+      "id": "ar assistantScenes.connection.connected",
+      "locale": "ar-u-nu-latn",
+      "message": "متصل",
+      "args": {},
+      "expected": "متصل"
+    },
+    {
+      "id": "ar assistantScenes.connection.signIn",
+      "locale": "ar-u-nu-latn",
+      "message": "يتطلب تسجيل الدخول",
+      "args": {},
+      "expected": "يتطلب تسجيل الدخول"
+    },
+    {
+      "id": "ar assistantScenes.connection.failed",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر البدء",
+      "args": {},
+      "expected": "تعذّر البدء"
+    },
+    {
+      "id": "ar assistantScenes.connectionCount count=1",
+      "locale": "ar-u-nu-latn",
+      "message": "المفعّل {count} من أصل اثنين",
+      "args": {
+        "count": 1
+      },
+      "expected": "المفعّل 1 من أصل اثنين"
+    },
+    {
+      "id": "ar assistantScenes.manageConnections",
+      "locale": "ar-u-nu-latn",
+      "message": "أدر الاتصالات",
+      "args": {},
+      "expected": "أدر الاتصالات"
+    },
+    {
+      "id": "ar assistantScenes.conversationOnly",
+      "locale": "ar-u-nu-latn",
+      "message": "لهذه المحادثة فقط.",
+      "args": {},
+      "expected": "لهذه المحادثة فقط."
+    },
+    {
+      "id": "ar assistantScenes.question.review",
+      "locale": "ar-u-nu-latn",
+      "message": "أوقف كل العمل في مساحة العمل مؤقتاً.",
+      "args": {},
+      "expected": "أوقف كل العمل في مساحة العمل مؤقتاً."
+    },
+    {
+      "id": "ar assistantScenes.question.deep",
+      "locale": "ar-u-nu-latn",
+      "message": "هل يستحق اشتراك {provider} تكلفته هذا الشهر؟",
+      "args": {
+        "provider": "Claude"
+      },
+      "expected": "هل يستحق اشتراك Claude تكلفته هذا الشهر؟"
+    },
+    {
+      "id": "ar assistantScenes.question.fallback",
+      "locale": "ar-u-nu-latn",
+      "message": "اشرح طلب التغيير 48 بلغة بسيطة.",
+      "args": {},
+      "expected": "اشرح طلب التغيير 48 بلغة بسيطة."
+    },
+    {
+      "id": "ar assistantScenes.question.setup",
+      "locale": "ar-u-nu-latn",
+      "message": "كيف أضيف {provider}؟",
+      "args": {
+        "provider": "Gemini"
+      },
+      "expected": "كيف أضيف Gemini؟"
+    },
+    {
+      "id": "ar assistantScenes.question.task",
+      "locale": "ar-u-nu-latn",
+      "message": "ما الذي يعيق هذه المهمة؟",
+      "args": {},
+      "expected": "ما الذي يعيق هذه المهمة؟"
+    },
+    {
+      "id": "ar assistantScenes.question.project",
+      "locale": "ar-u-nu-latn",
+      "message": "أعدّ مسودة مشروع لاسترداد مبالغ الحجوزات.",
+      "args": {},
+      "expected": "أعدّ مسودة مشروع لاسترداد مبالغ الحجوزات."
+    },
+    {
+      "id": "ar assistantScenes.pauseTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "أوقف التشغيل ثلاث مرات في مساحة العمل",
+      "args": {},
+      "expected": "أوقف التشغيل ثلاث مرات في مساحة العمل"
+    },
+    {
+      "id": "ar assistantScenes.pausePolicy",
+      "locale": "ar-u-nu-latn",
+      "message": "تسمح سياسة مساحة العمل بالإيقاف المؤقت بعد إتمام الخطوة الحالية.",
+      "args": {},
+      "expected": "تسمح سياسة مساحة العمل بالإيقاف المؤقت بعد إتمام الخطوة الحالية."
+    },
+    {
+      "id": "ar assistantScenes.pauseButton",
+      "locale": "ar-u-nu-latn",
+      "message": "أوقف التشغيل للمهام الثلاث مؤقتاً",
+      "args": {},
+      "expected": "أوقف التشغيل للمهام الثلاث مؤقتاً"
+    },
+    {
+      "id": "ar assistantScenes.greeting",
+      "locale": "ar-u-nu-latn",
+      "message": "اسألني عن عملك أو أخبرني بما تريد فعله.",
+      "args": {},
+      "expected": "اسألني عن عملك أو أخبرني بما تريد فعله."
+    },
+    {
+      "id": "ar assistantScenes.suggestion.needs",
+      "locale": "ar-u-nu-latn",
+      "message": "ما الذي يحتاج إليّ اليوم؟",
+      "args": {},
+      "expected": "ما الذي يحتاج إليّ اليوم؟"
+    },
+    {
+      "id": "ar assistantScenes.suggestion.summary",
+      "locale": "ar-u-nu-latn",
+      "message": "لخّص عمل اليوم",
+      "args": {},
+      "expected": "لخّص عمل اليوم"
+    },
+    {
+      "id": "ar assistantScenes.suggestion.spend",
+      "locale": "ar-u-nu-latn",
+      "message": "كم أنفق الوكلاء هذا الأسبوع؟",
+      "args": {},
+      "expected": "كم أنفق الوكلاء هذا الأسبوع؟"
+    },
+    {
+      "id": "ar assistantScenes.suggestion.plan",
+      "locale": "ar-u-nu-latn",
+      "message": "خطّط لميزة استرداد المبالغ في {project}",
+      "args": {
+        "project": "Ajrly"
+      },
+      "expected": "خطّط لميزة استرداد المبالغ في Ajrly"
+    },
+    {
+      "id": "ar assistantScenes.deepThinking",
+      "locale": "ar-u-nu-latn",
+      "message": "أراجع الاستهلاك عبر المزوّدين خلال ثلاثين يوماً…",
+      "args": {},
+      "expected": "أراجع الاستهلاك عبر المزوّدين خلال ثلاثين يوماً…"
+    },
+    {
+      "id": "ar assistantScenes.pauseReply",
+      "locale": "ar-u-nu-latn",
+      "message": "يمكنني إيقاف التشغيل للمهام الثلاث في مساحة العمل بعد أن تكمل كل منها خطوتها الحالية.",
+      "args": {},
+      "expected": "يمكنني إيقاف التشغيل للمهام الثلاث في مساحة العمل بعد أن تكمل كل منها خطوتها الحالية."
+    },
+    {
+      "id": "ar assistantScenes.taskReply",
+      "locale": "ar-u-nu-latn",
+      "message": "ينتظر وكيل البناء إجابتك عن كيفية التعامل مع حجز ملغى.",
+      "args": {},
+      "expected": "ينتظر وكيل البناء إجابتك عن كيفية التعامل مع حجز ملغى."
+    },
+    {
+      "id": "ar assistantScenes.fallbackReply",
+      "locale": "ar-u-nu-latn",
+      "message": "يتيح هذا التغيير للضيوف إلغاء الحجوزات واسترداد مبلغ يتحدد وفق قرب موعد الإقامة.",
+      "args": {},
+      "expected": "يتيح هذا التغيير للضيوف إلغاء الحجوزات واسترداد مبلغ يتحدد وفق قرب موعد الإقامة."
+    },
+    {
+      "id": "ar assistantScenes.attentionReply",
+      "locale": "ar-u-nu-latn",
+      "message": "لدى وكيل البناء سؤال عن استرداد المبالغ، وهناك طلب تغيير ينتظر موافقتك على الدمج.",
+      "args": {},
+      "expected": "لدى وكيل البناء سؤال عن استرداد المبالغ، وهناك طلب تغيير ينتظر موافقتك على الدمج."
+    },
+    {
+      "id": "ar assistantScenes.fill",
+      "locale": "ar-u-nu-latn",
+      "message": "املأ الاستمارة عنّي",
+      "args": {},
+      "expected": "املأ الاستمارة عنّي"
+    },
+    {
+      "id": "ar assistantScenes.keyHint",
+      "locale": "ar-u-nu-latn",
+      "message": "أدخل المفاتيح في استمارة الحساب.",
+      "args": {},
+      "expected": "أدخل المفاتيح في استمارة الحساب."
+    },
+    {
+      "id": "ar assistantScenes.attachmentLead",
+      "locale": "ar-u-nu-latn",
+      "message": "تُرسل المرفقات مع هذه الرسالة فقط.",
+      "args": {},
+      "expected": "تُرسل المرفقات مع هذه الرسالة فقط."
+    },
+    {
+      "id": "ar assistantScenes.removeAttachment",
+      "locale": "ar-u-nu-latn",
+      "message": "أزل المرفق",
+      "args": {},
+      "expected": "أزل المرفق"
+    },
+    {
+      "id": "ar assistantScenes.listenLocal",
+      "locale": "ar-u-nu-latn",
+      "message": "يبقى الإدخال الصوتي على هذا الجهاز حتى ترسل الرسالة.",
+      "args": {},
+      "expected": "يبقى الإدخال الصوتي على هذا الجهاز حتى ترسل الرسالة."
+    },
+    {
+      "id": "ar assistantScenes.controls",
+      "locale": "ar-u-nu-latn",
+      "message": "خيارات كتابة الرسالة",
+      "args": {},
+      "expected": "خيارات كتابة الرسالة"
     },
     {
       "id": "en syntax: exact value wins over its category",

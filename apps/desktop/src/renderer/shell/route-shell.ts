@@ -72,9 +72,16 @@ export function useSignedInShellDefaults(
         appLevel = preview !== undefined || route.screen === "service";
         workspacePreview =
           route.screen !== undefined &&
-          ["home", "palette", "approval", "approval-deny", "inbox", "workspace-setup"].includes(
-            route.screen,
-          );
+          [
+            "home",
+            "palette",
+            "assistant",
+            "approval",
+            "approval-deny",
+            "inbox",
+            "workspace-setup",
+            "workspace-account",
+          ].includes(route.screen);
         const previewProject =
           route.screen !== undefined &&
           [
@@ -131,7 +138,7 @@ export function useSignedInShellDefaults(
             { id: "overview", content: t("nav.overview") },
           ];
         }
-        if (route.screen === "workspace-setup") {
+        if (route.screen === "workspace-setup" || route.screen === "workspace-account") {
           trail = [
             { id: "workspaces", content: t("nav.workspaces") },
             { id: "ws", content: t("projectFrames.workspaceName") },

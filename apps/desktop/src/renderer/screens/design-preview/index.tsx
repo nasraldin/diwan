@@ -5,7 +5,8 @@ import { lifecyclePreviewLabels, navigate } from "../../route.js";
 import { AppLevelPreview, AppMachinesPreview, AppUsagePreview } from "./app-level.js";
 import { ApprovalPreview } from "./approval.js";
 import { AssistantHandoffPreview } from "./assistant-handoff.js";
-import { AssistantPreview, TerminalPreview } from "./assistant-terminal.js";
+import { AssistantPreview } from "./assistant-panel.js";
+import { TerminalPreview } from "./assistant-terminal.js";
 import { HomePreview, InboxPreview } from "./dashboard.js";
 import { MembersPreview } from "./installation.js";
 import { LanguagesPreview } from "./languages.js";
@@ -193,13 +194,15 @@ export function DesignPreviewScreen({
   const selected = screens.find(
     ({ id }) =>
       id ===
-      (screen === "approval-deny"
-        ? "approval"
-        : screen === "board-list"
-          ? "board"
-          : previewAgentTab !== undefined
-            ? "agents"
-            : screen),
+      (screen === "workspace-account"
+        ? "workspace-setup"
+        : screen === "approval-deny"
+          ? "approval"
+          : screen === "board-list"
+            ? "board"
+            : previewAgentTab !== undefined
+              ? "agents"
+              : screen),
   );
 
   if (selected === undefined) {
@@ -238,12 +241,14 @@ export function DesignPreviewScreen({
         "board-list",
         "task",
         "palette",
+        "assistant",
         "approval",
         "approval-deny",
         "inbox",
         "plan",
         "plan-feature",
         "workspace-setup",
+        "workspace-account",
         "project-start",
         "project-creation",
         "project-import",
@@ -263,7 +268,9 @@ export function DesignPreviewScreen({
           <InlineAlert tone="Info" title={t("designPreview.sample")} />
         </div>
       )}
-      {screen === "approval-deny" ? (
+      {screen === "workspace-account" ? (
+        <WorkspaceSetupPreview key={screen} accountDraft />
+      ) : screen === "approval-deny" ? (
         <ApprovalPreview denyInitially />
       ) : screen === "board-list" ? (
         <BoardPreview initialView="list" />

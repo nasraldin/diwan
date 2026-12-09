@@ -151,18 +151,24 @@ function SampleEnrollment({
   );
 }
 
-export function WorkspaceSetupPreview(): React.JSX.Element {
+export function WorkspaceSetupPreview({
+  accountDraft = false,
+}: Readonly<{ accountDraft?: boolean }> = {}): React.JSX.Element {
   const { t, intl } = useT();
   const { ownerName, showToast } = useShell();
-  const [active, setStep] = useState<Step | undefined>("machine");
-  const [complete, setComplete] = useState<readonly Step[]>([]);
+  const [active, setStep] = useState<Step | undefined>(accountDraft ? "accounts" : "machine");
+  const [complete, setComplete] = useState<readonly Step[]>(
+    accountDraft ? ["machine", "machines"] : [],
+  );
   const [folder, setFolder] = useState("~/Projects");
   const [provider, setProvider] = useState<(typeof hosts)[number]>("github");
   const [machine, setMachine] = useState<"online" | "offline">("online");
   const [assigned, setAssigned] = useState(true);
   const [thisMacAssigned, setThisMacAssigned] = useState(true);
   const [enrollment, setEnrollment] = useState<"waiting" | "expired">();
-  const [credential, setCredential] = useState<"subscription" | "apiKey">("subscription");
+  const [credential, setCredential] = useState<"subscription" | "apiKey">(
+    accountDraft ? "apiKey" : "subscription",
+  );
   const [accountProvider, setAccountProvider] = useState("Gemini");
   const [showKey, setShowKey] = useState(false);
   const [tested, setTested] = useState(false);

@@ -4,7 +4,7 @@ Follow-up for [PR #149](https://github.com/nasraldin/diwan/pull/149) on 8 Decemb
 
 The route names below open from **Desktop design previews**. First run and sign-in use the regular desktop entry points. **Interaction checked** means the corresponding behavior was exercised in the renderer with sample data in English light and Arabic dark. **Rendered** records that the corresponding UI was opened and inspected. **Route mapped** records where to review the state and carries no individual verification claim. All 34 preview entry routes rendered at 1440 × 900 and 1000 × 760 in English and Arabic in both themes. All 48 S03 variants rendered and the sheet measured 640 px at the design width. Inbox and Library state checks also ran across the four combinations. First-run and sign-in checks used a simulated preload and covered both layouts with selected states. Pixel-level parity remains open for individual states and variants.
 
-**Compared in four variants** means the source frame was reviewed and the corresponding screen or state was opened in English light/dark and Arabic light/dark. The 9 December follow-up covered Workspace Overview, New Project, Home, Board, Plan, Command Palette, the remaining Approval and Inbox variants, the Workspaces, Machines and installation-wide Usage pages, the Lifecycle page and its inline Run Files thread, and System Status and Members.
+**Compared in four variants** means the source frame was reviewed and the corresponding screen or state was opened in English light/dark and Arabic light/dark. The 9 December follow-up covered Workspace Overview, New Project, Home, Assistant, Board, Plan, Command Palette, the remaining Approval and Inbox variants, the Workspaces, Machines and installation-wide Usage pages, the Lifecycle page and its inline Run Files thread, and System Status and Members.
 
 The table links each state to its first frame and records its sibling node IDs in the order EN light, EN dark, AR light and AR dark where those variants exist. Standalone references and historical frames have their own rows.
 
@@ -450,31 +450,31 @@ Preview route or entry point: `assistant`, `assistant-handoff`. [Figma page](htt
 
 | Figma state | Variant node IDs | Review |
 |---|---|---|
-| [S16 · Empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=77-15) | `77:15`, `77:374`, `77:672`, `77:1192` | Route mapped |
-| [S16 · Answer](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=77-1665) | `77:1665`, `77:2056`, `77:2404`, `77:2948` | Route mapped |
-| [S16 · Confirm action](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=77-3482) | `77:3482`, `77:3858`, `77:4177`, `77:4686` | Route mapped |
-| [S16 · Deep thinking](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=77-5192) | `77:5192`, `77:5561`, `77:5899`, `77:6384` | Route mapped |
-| [S16 · Provider switched](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=77-6862) | `77:6862`, `77:7193`, `77:7522`, `77:8024` | Route mapped |
+| [S16 · Empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=77-15) | `77:15`, `77:374`, `77:672`, `77:1192` | Compared in four variants |
+| [S16 · Answer](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=77-1665) | `77:1665`, `77:2056`, `77:2404`, `77:2948` | Compared in four variants |
+| [S16 · Confirm action](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=77-3482) | `77:3482`, `77:3858`, `77:4177`, `77:4686` | Compared in four variants |
+| [S16 · Deep thinking](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=77-5192) | `77:5192`, `77:5561`, `77:5899`, `77:6384` | Compared in four variants |
+| [S16 · Provider switched](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=77-6862) | `77:6862`, `77:7193`, `77:7522`, `77:8024` | Compared in four variants |
 | [S16 · Basic mode](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=77-8525) | `77:8525`, `77:8940`, `77:9277`, `77:9772` | Interaction checked |
-| [S16 · Setup help](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=77-10258) | `77:10258`, `77:10568`, `77:10876`, `77:11356` | Route mapped. Setup guidance is an example. Node-dependent actions stay in the regular setup flow. |
+| [S16 · Setup help](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=77-10258) | `77:10258`, `77:10568`, `77:10876`, `77:11356` | Compared in four variants. Setup guidance is an example. Node-dependent actions stay in the regular setup flow. |
 | [S16 · Fills new project](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=77-11835) | `77:11835`, `77:12144`, `77:12453`, `77:12935` | Interaction checked |
-| [S16 · Task context](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=77-13418) | `77:13418`, `77:13770`, `77:14088`, `77:14601` | Route mapped |
-| [S16 · Full view](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=77-15102) | `77:15102`, `77:15353`, `77:15604`, `77:15992` | Route mapped |
-| [S16 · Empty · Collapsed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=128-30314) | `128:30314`, `128:30563`, `128:30808`, `128:31178` | Route mapped |
-| [S16 · Composer · Controls](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=229-10005) | `229:10005`, `229:10151`, `229:10297`, `229:10443` | Route mapped |
-| [S16 · Composer · Model menu](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=229-10589) | `229:10589`, `229:10869`, `229:11105`, `229:11385` | Route mapped |
-| [S16 · Composer · Pinned model and limits](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=229-11621) | `229:11621`, `229:11787`, `229:11952`, `229:12118` | Route mapped |
+| [S16 · Task context](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=77-13418) | `77:13418`, `77:13770`, `77:14088`, `77:14601` | Compared in four variants |
+| [S16 · Full view](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=77-15102) | `77:15102`, `77:15353`, `77:15604`, `77:15992` | Compared in four variants |
+| [S16 · Empty · Collapsed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=128-30314) | `128:30314`, `128:30563`, `128:30808`, `128:31178` | Compared in four variants |
+| [S16 · Composer · Controls](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=229-10005) | `229:10005`, `229:10151`, `229:10297`, `229:10443` | Compared in four variants |
+| [S16 · Composer · Model menu](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=229-10589) | `229:10589`, `229:10869`, `229:11105`, `229:11385` | Compared in four variants |
+| [S16 · Composer · Pinned model and limits](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=229-11621) | `229:11621`, `229:11787`, `229:11952`, `229:12118` | Compared in four variants |
 | [S16 · Composer · Commands menu](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=266-12176) | `266:12176`, `266:12605`, `266:12986`, `266:13415` | Interaction checked |
-| [S16 · Composer · Attachments](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=266-13796) | `266:13796`, `266:14106`, `266:14416`, `266:14726` | Route mapped |
-| [S16 · Composer · Answering](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=269-14951) | `269:14951`, `269:15286`, `269:15589`, `269:15924` | Route mapped |
-| [S16 · Composer · Effort menu](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=269-16227) | `269:16227`, `269:16656`, `269:17045`, `269:17474` | Route mapped |
-| [S16 · Composer · Where menu](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=269-17863) | `269:17863`, `269:18255`, `269:18644`, `269:19036` | Route mapped |
-| [S16 · Composer · Scope menu](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=270-17174) | `270:17174`, `270:17645`, `270:18062`, `270:18533` | Route mapped |
-| [S16 · Composer · Autonomy explanation](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=270-18950) | `270:18950`, `270:19338`, `270:19725`, `270:20113` | Route mapped |
-| [S16 · Composer · Connections (superseded by Add menu)](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=270-20500) | `270:20500`, `270:20936`, `270:21369`, `270:21805` | Route mapped. Historical Connections variant. The current Add menu links to Settings. |
-| [S16 · Composer · Add menu](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=274-70513) | `274:70513`, `274:70942`, `274:71330`, `274:71759` | Route mapped |
-| [S16 · Composer · Voice listening](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=279-42794) | `279:42794`, `279:43174`, `279:43510`, `279:43890` | Route mapped |
-| [S16 · Composer · Voice not available](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=279-44226) | `279:44226`, `279:44595`, `279:44931`, `279:45300` | Route mapped |
+| [S16 · Composer · Attachments](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=266-13796) | `266:13796`, `266:14106`, `266:14416`, `266:14726` | Compared in four variants |
+| [S16 · Composer · Answering](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=269-14951) | `269:14951`, `269:15286`, `269:15589`, `269:15924` | Compared in four variants |
+| [S16 · Composer · Effort menu](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=269-16227) | `269:16227`, `269:16656`, `269:17045`, `269:17474` | Compared in four variants |
+| [S16 · Composer · Where menu](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=269-17863) | `269:17863`, `269:18255`, `269:18644`, `269:19036` | Compared in four variants |
+| [S16 · Composer · Scope menu](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=270-17174) | `270:17174`, `270:17645`, `270:18062`, `270:18533` | Compared in four variants |
+| [S16 · Composer · Autonomy explanation](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=270-18950) | `270:18950`, `270:19338`, `270:19725`, `270:20113` | Compared in four variants |
+| [S16 · Composer · Connections (superseded by Add menu)](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=270-20500) | `270:20500`, `270:20936`, `270:21369`, `270:21805` | Compared in four variants. The historical standalone menu is accessible through the preview scenario. The current menu is nested under Add. |
+| [S16 · Composer · Add menu](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=274-70513) | `274:70513`, `274:70942`, `274:71330`, `274:71759` | Compared in four variants |
+| [S16 · Composer · Voice listening](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=279-42794) | `279:42794`, `279:43174`, `279:43510`, `279:43890` | Compared in four variants |
+| [S16 · Composer · Voice not available](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=279-44226) | `279:44226`, `279:44595`, `279:44931`, `279:45300` | Compared in four variants |
 | [S16 · F7 · Why is AJR-142 blocked](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=383-24567) | `383:24567`, `383:24854`, `383:25141`, `383:25428` | Interaction checked |
 | [S16 · F7 · Give AJR-142 to Codex](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=384-25419) | `384:25419`, `384:25687`, `384:25955`, `384:26223` | Interaction checked |
 | [S16 · F7 · AJR-142 given to Codex](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=384-26491) | `384:26491`, `384:26780`, `384:27068`, `384:27357` | Interaction checked |

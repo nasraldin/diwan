@@ -2570,5 +2570,41 @@
     "args": {
       "time": "yesterday"
     }
+  },
+  "assistantScenes.scope.ajrly": {
+    "where": ["Desktop assistant preview"],
+    "args": {
+      "project": "Ajrly"
+    }
+  },
+  "assistantScenes.scope.auvra": {
+    "where": ["Desktop assistant preview"],
+    "args": {
+      "project": "Auvra"
+    }
+  },
+  "assistantScenes.connectionCount": {
+    "where": ["Desktop assistant preview"],
+    "args": {
+      "count": 1
+    }
+  },
+  "assistantScenes.question.deep": {
+    "where": ["Desktop assistant preview"],
+    "args": {
+      "provider": "Claude"
+    }
+  },
+  "assistantScenes.question.setup": {
+    "where": ["Desktop assistant preview"],
+    "args": {
+      "provider": "Gemini"
+    }
+  },
+  "assistantScenes.suggestion.plan": {
+    "where": ["Desktop assistant preview"],
+    "args": {
+      "project": "Ajrly"
+    }
   }
 }
