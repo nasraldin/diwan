@@ -33,6 +33,7 @@ jobs:
       desktop: ${{ steps.diff.outputs.desktop }}
       code: ${{ steps.diff.outputs.code }}
       security_config: ${{ steps.diff.outputs.security_config }}
+      tokens: ${{ steps.diff.outputs.tokens }}
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -60,7 +61,7 @@ jobs:
             git diff --no-renames --name-only 'HEAD^1' HEAD 2>/dev/null | head -n 200 || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY" || true
-          echo "$result" | grep -E '^(scope|swift|go|schema|desktop|code|security_config)=' >> "$GITHUB_OUTPUT"
+          echo "$result" | grep -E '^(scope|swift|go|schema|desktop|code|security_config|tokens)=' >> "$GITHUB_OUTPUT"
 
   verify:
     name: Verify
@@ -96,6 +97,31 @@ jobs:
     uses: ./.github/workflows/e2e.yml # zizmor: ignore[self-repository]
     with:
       scope: ${{ needs.changes.result == 'success' && needs.changes.outputs.scope || 'all' }}
+
+  # The DesignTokens Swift package uses SwiftUI, so it builds only on macOS. It runs after Verify,
+  # and only when packages/tokens changes. It is not a required check (docs/13-tech-stack.md).
+  tokens-swift:
+    name: tokens swift (macos)
+    needs: [changes, verify]
+    if: ${{ !inputs.verify_pr && !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.tokens == 'true') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    # The owner's Mac, one fresh Tart VM per job (.github/runners/macos/README.md).
+    runs-on: ci-macos-arm64
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Build and test DesignTokens
+        run: swift test --package-path packages/tokens/swift
 
   quality-security:
     name: Quality & Security

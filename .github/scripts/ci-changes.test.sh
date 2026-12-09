@@ -79,10 +79,34 @@ pr_case "ci.yml changed" "scope=all swift=true" 'echo x >> .github/workflows/ci.
 pr_case "change detector changed" "scope=all swift=true" \
   'mkdir -p .github/scripts && echo x > .github/scripts/ci-changes.sh'
 
+# Tokens: the Swift tokens package runs only when packages/tokens changes.
+tokens_pr_case() {
+  local name=$1 want=$2 repo got
+  shift 2
+  repo=$(new_repo)
+  mkdir -p "$repo/packages/tokens"
+  (cd "$repo" && echo base > packages/tokens/Tokens.swift && git add -A && git commit -q -m tokens-base)
+  (cd "$repo" && eval "$*" && git add -A && git commit -q -m pr)
+  as_pull_request "$repo"
+  n=$((n + 1))
+  got=$(cd "$repo" && "$script" pull_request "" | grep -E '^tokens=')
+  if [ "$got" = "$want" ]; then
+    echo "ok $n - $name"
+  else
+    echo "not ok $n - $name: want '$want', got '$got'"
+    failures=$((failures + 1))
+  fi
+}
+tokens_pr_case "tokens package changed" "tokens=true" 'echo x >> packages/tokens/Tokens.swift'
+tokens_pr_case "docs only leaves tokens off" "tokens=false" 'echo x >> docs/a.md'
+
 # A pull request whose checkout is not a merge commit: unknown, so everything runs.
 repo=$(new_repo)
 (cd "$repo" && echo x >> docs/a.md && git commit -qam pr)
 expect "pull request without a merge commit" "$repo" pull_request "" "scope=all swift=true"
+got=$(cd "$repo" && "$script" pull_request "" | grep -E '^tokens=')
+n=$((n + 1))
+if [ "$got" = "tokens=true" ]; then echo "ok $n - unknown checkout runs tokens"; else echo "not ok $n - unknown checkout runs tokens: got '$got'"; failures=$((failures + 1)); fi
 
 # Push to main: every task, Swift only when contracts changed and the parent is the old tip.
 repo=$(new_repo)
