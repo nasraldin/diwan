@@ -4,21 +4,21 @@ Follow-up for [PR #149](https://github.com/nasraldin/diwan/pull/149) on 8 Decemb
 
 The route names below open from **Desktop design previews**. First run and sign-in use the regular desktop entry points. **Interaction checked** means the corresponding behavior was exercised in the renderer with sample data in English light and Arabic dark. **Rendered** records that the corresponding UI was opened and inspected. **Route mapped** records where to review the state and carries no individual verification claim. All 34 preview entry routes rendered at 1440 × 900 and 1000 × 760 in English and Arabic in both themes. All 48 S03 variants rendered and the sheet measured 640 px at the design width. Inbox and Library state checks also ran across the four combinations. First-run and sign-in checks used a simulated preload and covered both layouts with selected states. Pixel-level parity remains open for individual states and variants.
 
-**Compared in four variants** means the source frame was reviewed and the corresponding screen or state was opened in English light/dark and Arabic light/dark. The 9 December follow-up covered Workspace Overview, New Project, Home, Assistant, Usage and Activity, Board, Plan, Command Palette, the remaining Approval and Inbox variants, the Workspaces, Machines and installation-wide Usage pages, the Lifecycle page and its inline Run Files thread, System Status and Members, and Languages & Text.
+**Compared in four variants** means the source frame was reviewed and the corresponding screen or state was opened in English light/dark and Arabic light/dark. The 9 December follow-up covered Workspace Overview, New Project, Home, Assistant, Usage and Activity, Board, Plan, Command Palette, the remaining Approval and Inbox variants, the Workspaces, Machines and installation-wide Usage pages, the Lifecycle page and its inline Run Files thread, System Status and Members, Languages & Text, and the Cover and onboarding exploration references.
 
 The table links each state to its first frame and records its sibling node IDs in the order EN light, EN dark, AR light and AR dark where those variants exist. Standalone references and historical frames have their own rows.
 
 ## Cover
 
-Preview route or entry point: `cover`. [Figma page](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=0-1)
+Preview route or entry point: `cover`. The Board within the MacBook is an illustration using example cards. [Figma page](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=0-1)
 
 | Figma state | Variant node IDs | Review |
 |---|---|---|
-| [Cover](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=2-2) | `2:2` | Route mapped |
-| [Cover typography](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=885-71) | `885:71` | Route mapped |
-| [Meta](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=885-209) | `885:209` | Route mapped |
-| [Diwan cover lockup](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=886-880) | `886:880` | Route mapped |
-| [Mockup · MacBook](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=889-985) | `889:985` | Route mapped |
+| [Cover](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=2-2) | `2:2` | Compared in four variants |
+| [Cover typography](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=885-71) | `885:71` | Compared in four variants |
+| [Meta](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=885-209) | `885:209` | Compared in four variants |
+| [Diwan cover lockup](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=886-880) | `886:880` | Compared in four variants |
+| [Mockup · MacBook](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=889-985) | `889:985` | Compared in four variants |
 
 ## Separator 1:2
 
@@ -563,21 +563,21 @@ Preview route or entry point: `explorations`. [Figma page](https://www.figma.com
 
 | Figma state | Variant node IDs | Review |
 |---|---|---|
-| [Direction B · Welcome](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=21-28) | `21:28` | Route mapped |
-| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=21-36) | `21:36` | Route mapped |
-| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=21-69) | `21:69` | Route mapped |
-| [Direction B · Where runs](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=21-75) | `21:75` | Route mapped |
-| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=21-81) | `21:81` | Route mapped |
-| [Live preview](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=21-124) | `21:124` | Route mapped |
-| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=21-147) | `21:147` | Route mapped |
-| [Direction C · Welcome](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=26-14) | `26:14` | Route mapped |
-| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=26-18) | `26:18` | Route mapped |
-| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=26-23) | `26:23` | Route mapped |
-| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=26-41) | `26:41` | Route mapped |
-| [Direction C · Where runs](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=26-76) | `26:76` | Route mapped |
-| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=26-77) | `26:77` | Route mapped |
-| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=26-116) | `26:116` | Route mapped |
-| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=26-121) | `26:121` | Route mapped |
+| [Direction B · Welcome](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=21-28) | `21:28` | Compared in four variants |
+| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=21-36) | `21:36` | Compared in four variants |
+| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=21-69) | `21:69` | Compared in four variants |
+| [Direction B · Where runs](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=21-75) | `21:75` | Compared in four variants |
+| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=21-81) | `21:81` | Compared in four variants |
+| [Live preview](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=21-124) | `21:124` | Compared in four variants |
+| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=21-147) | `21:147` | Compared in four variants |
+| [Direction C · Welcome](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=26-14) | `26:14` | Compared in four variants |
+| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=26-18) | `26:18` | Compared in four variants |
+| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=26-23) | `26:23` | Compared in four variants |
+| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=26-41) | `26:41` | Compared in four variants |
+| [Direction C · Where runs](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=26-76) | `26:76` | Compared in four variants |
+| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=26-77) | `26:77` | Compared in four variants |
+| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=26-116) | `26:116` | Compared in four variants |
+| [Frame](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=26-121) | `26:121` | Compared in four variants |
 
 ## 11 · System (S26)
 

@@ -17,6 +17,7 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
+- Recreate the desktop cover and both onboarding exploration layouts with a live location choice and language switch ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - Match Languages & Text to the desktop language wizard, editor, and import and publish review states ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - Match the Usage and Activity previews to the desktop charts, account cards, budget states and year-long activity grid ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - Give the Assistant preview a docked Home layout, a full conversation view, and anchored composer controls for models, scope, machine and Connections ([#149](https://github.com/nasraldin/diwan/pull/149)).

@@ -20905,9 +20905,9 @@
     {
       "id": "en referencePreview.welcomeLead",
       "locale": "en-GB",
-      "message": "Plan, delegate and approve work across your coding agents.",
+      "message": "Plan, delegate and approve work across your coding agents from your Mac, iPad or iPhone.",
       "args": {},
-      "expected": "Plan, delegate and approve work across your coding agents."
+      "expected": "Plan, delegate and approve work across your coding agents from your Mac, iPad or iPhone."
     },
     {
       "id": "en referencePreview.stage.welcome",
@@ -29110,6 +29110,160 @@
       "message": "Manage languages and text",
       "args": {},
       "expected": "Manage languages and text"
+    },
+    {
+      "id": "en referencePreview.platform",
+      "locale": "en-GB",
+      "message": "Platform",
+      "args": {},
+      "expected": "Platform"
+    },
+    {
+      "id": "en referencePreview.frame",
+      "locale": "en-GB",
+      "message": "Frame",
+      "args": {},
+      "expected": "Frame"
+    },
+    {
+      "id": "en referencePreview.library",
+      "locale": "en-GB",
+      "message": "Library",
+      "args": {},
+      "expected": "Library"
+    },
+    {
+      "id": "en referencePreview.designSystem",
+      "locale": "en-GB",
+      "message": "Design System",
+      "args": {},
+      "expected": "Design System"
+    },
+    {
+      "id": "en referencePreview.emailTemplate",
+      "locale": "en-GB",
+      "message": "Email receipt template",
+      "args": {},
+      "expected": "Email receipt template"
+    },
+    {
+      "id": "en referencePreview.refundsReport",
+      "locale": "en-GB",
+      "message": "Admin refunds report",
+      "args": {},
+      "expected": "Admin refunds report"
+    },
+    {
+      "id": "en referencePreview.webhookRetries",
+      "locale": "en-GB",
+      "message": "Webhook retries with backoff",
+      "args": {},
+      "expected": "Webhook retries with backoff"
+    },
+    {
+      "id": "en referencePreview.refundRules",
+      "locale": "en-GB",
+      "message": "Refund rules for partial cancellations",
+      "args": {},
+      "expected": "Refund rules for partial cancellations"
+    },
+    {
+      "id": "en referencePreview.calendarApi",
+      "locale": "en-GB",
+      "message": "Availability calendar API",
+      "args": {},
+      "expected": "Availability calendar API"
+    },
+    {
+      "id": "en referencePreview.guestCheckout",
+      "locale": "en-GB",
+      "message": "Guest checkout flow",
+      "args": {},
+      "expected": "Guest checkout flow"
+    },
+    {
+      "id": "en referencePreview.status.queued",
+      "locale": "en-GB",
+      "message": "Queued",
+      "args": {},
+      "expected": "Queued"
+    },
+    {
+      "id": "en referencePreview.status.running",
+      "locale": "en-GB",
+      "message": "Running",
+      "args": {},
+      "expected": "Running"
+    },
+    {
+      "id": "en referencePreview.status.review",
+      "locale": "en-GB",
+      "message": "In review",
+      "args": {},
+      "expected": "In review"
+    },
+    {
+      "id": "en referencePreview.status.needsYou",
+      "locale": "en-GB",
+      "message": "Needs you",
+      "args": {},
+      "expected": "Needs you"
+    },
+    {
+      "id": "en referencePreview.whereTitle",
+      "locale": "en-GB",
+      "message": "Where should the app live?",
+      "args": {},
+      "expected": "Where should the app live?"
+    },
+    {
+      "id": "en referencePreview.privateTitle",
+      "locale": "en-GB",
+      "message": "Private by design",
+      "args": {},
+      "expected": "Private by design"
+    },
+    {
+      "id": "en referencePreview.privateLead",
+      "locale": "en-GB",
+      "message": "Your work stays on your machines. There’s no cloud account.",
+      "args": {},
+      "expected": "Your work stays on your machines. There’s no cloud account."
+    },
+    {
+      "id": "en referencePreview.getStarted",
+      "locale": "en-GB",
+      "message": "Get started",
+      "args": {},
+      "expected": "Get started"
+    },
+    {
+      "id": "en referencePreview.duration",
+      "locale": "en-GB",
+      "message": "Takes about 2 minutes",
+      "args": {},
+      "expected": "Takes about 2 minutes"
+    },
+    {
+      "id": "en referencePreview.live",
+      "locale": "en-GB",
+      "message": "Live preview",
+      "args": {},
+      "expected": "Live preview"
+    },
+    {
+      "id": "en referencePreview.serverLater",
+      "locale": "en-GB",
+      "message": "Server later",
+      "args": {},
+      "expected": "Server later"
+    },
+    {
+      "id": "en referencePreview.localNote",
+      "locale": "en-GB",
+      "message": "The board, agents and approvals stay here. Pair an iPad or iPhone later.",
+      "args": {},
+      "expected": "The board, agents and approvals stay here. Pair an iPad or iPhone later."
     },
     {
       "id": "ar glossary.notch",
@@ -49736,9 +49890,9 @@
     {
       "id": "ar referencePreview.welcomeLead",
       "locale": "ar-u-nu-latn",
-      "message": "خطّط للعمل وفوّضه ووافق عليه عبر وكلاء البرمجة لديك.",
+      "message": "خطّط للعمل وفوّضه ووافق عليه عبر وكلاء البرمجة من حاسوبك أو جهازك اللوحي أو هاتفك.",
       "args": {},
-      "expected": "خطّط للعمل وفوّضه ووافق عليه عبر وكلاء البرمجة لديك."
+      "expected": "خطّط للعمل وفوّضه ووافق عليه عبر وكلاء البرمجة من حاسوبك أو جهازك اللوحي أو هاتفك."
     },
     {
       "id": "ar referencePreview.stage.welcome",
@@ -57941,6 +58095,160 @@
       "message": "أدر اللغات والنصوص",
       "args": {},
       "expected": "أدر اللغات والنصوص"
+    },
+    {
+      "id": "ar referencePreview.platform",
+      "locale": "ar-u-nu-latn",
+      "message": "المنصّة",
+      "args": {},
+      "expected": "المنصّة"
+    },
+    {
+      "id": "ar referencePreview.frame",
+      "locale": "ar-u-nu-latn",
+      "message": "الإطار",
+      "args": {},
+      "expected": "الإطار"
+    },
+    {
+      "id": "ar referencePreview.library",
+      "locale": "ar-u-nu-latn",
+      "message": "المكتبة",
+      "args": {},
+      "expected": "المكتبة"
+    },
+    {
+      "id": "ar referencePreview.designSystem",
+      "locale": "ar-u-nu-latn",
+      "message": "نظام التصميم",
+      "args": {},
+      "expected": "نظام التصميم"
+    },
+    {
+      "id": "ar referencePreview.emailTemplate",
+      "locale": "ar-u-nu-latn",
+      "message": "قالب إيصال البريد الإلكتروني",
+      "args": {},
+      "expected": "قالب إيصال البريد الإلكتروني"
+    },
+    {
+      "id": "ar referencePreview.refundsReport",
+      "locale": "ar-u-nu-latn",
+      "message": "تقرير عمليات الاسترداد للإدارة",
+      "args": {},
+      "expected": "تقرير عمليات الاسترداد للإدارة"
+    },
+    {
+      "id": "ar referencePreview.webhookRetries",
+      "locale": "ar-u-nu-latn",
+      "message": "إعادة محاولة الإشعارات بفواصل متزايدة",
+      "args": {},
+      "expected": "إعادة محاولة الإشعارات بفواصل متزايدة"
+    },
+    {
+      "id": "ar referencePreview.refundRules",
+      "locale": "ar-u-nu-latn",
+      "message": "قواعد الاسترداد عند الإلغاء الجزئي",
+      "args": {},
+      "expected": "قواعد الاسترداد عند الإلغاء الجزئي"
+    },
+    {
+      "id": "ar referencePreview.calendarApi",
+      "locale": "ar-u-nu-latn",
+      "message": "واجهة برمجة تقويم الأوقات المتاحة",
+      "args": {},
+      "expected": "واجهة برمجة تقويم الأوقات المتاحة"
+    },
+    {
+      "id": "ar referencePreview.guestCheckout",
+      "locale": "ar-u-nu-latn",
+      "message": "مسار الشراء للزائر",
+      "args": {},
+      "expected": "مسار الشراء للزائر"
+    },
+    {
+      "id": "ar referencePreview.status.queued",
+      "locale": "ar-u-nu-latn",
+      "message": "في قائمة الانتظار",
+      "args": {},
+      "expected": "في قائمة الانتظار"
+    },
+    {
+      "id": "ar referencePreview.status.running",
+      "locale": "ar-u-nu-latn",
+      "message": "قيد التشغيل",
+      "args": {},
+      "expected": "قيد التشغيل"
+    },
+    {
+      "id": "ar referencePreview.status.review",
+      "locale": "ar-u-nu-latn",
+      "message": "قيد المراجعة",
+      "args": {},
+      "expected": "قيد المراجعة"
+    },
+    {
+      "id": "ar referencePreview.status.needsYou",
+      "locale": "ar-u-nu-latn",
+      "message": "يتطلّب تدخّلك",
+      "args": {},
+      "expected": "يتطلّب تدخّلك"
+    },
+    {
+      "id": "ar referencePreview.whereTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "أين تريد تشغيل التطبيق؟",
+      "args": {},
+      "expected": "أين تريد تشغيل التطبيق؟"
+    },
+    {
+      "id": "ar referencePreview.privateTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "الخصوصية جزء من التصميم",
+      "args": {},
+      "expected": "الخصوصية جزء من التصميم"
+    },
+    {
+      "id": "ar referencePreview.privateLead",
+      "locale": "ar-u-nu-latn",
+      "message": "يبقى عملك على أجهزتك، من دون حساب سحابي.",
+      "args": {},
+      "expected": "يبقى عملك على أجهزتك، من دون حساب سحابي."
+    },
+    {
+      "id": "ar referencePreview.getStarted",
+      "locale": "ar-u-nu-latn",
+      "message": "ابدأ",
+      "args": {},
+      "expected": "ابدأ"
+    },
+    {
+      "id": "ar referencePreview.duration",
+      "locale": "ar-u-nu-latn",
+      "message": "يستغرق نحو دقيقتين",
+      "args": {},
+      "expected": "يستغرق نحو دقيقتين"
+    },
+    {
+      "id": "ar referencePreview.live",
+      "locale": "ar-u-nu-latn",
+      "message": "معاينة مباشرة",
+      "args": {},
+      "expected": "معاينة مباشرة"
+    },
+    {
+      "id": "ar referencePreview.serverLater",
+      "locale": "ar-u-nu-latn",
+      "message": "خادم لاحقًا",
+      "args": {},
+      "expected": "خادم لاحقًا"
+    },
+    {
+      "id": "ar referencePreview.localNote",
+      "locale": "ar-u-nu-latn",
+      "message": "تبقى اللوحة والوكلاء والموافقات هنا. يمكنك إقران جهاز لوحي أو هاتف لاحقًا.",
+      "args": {},
+      "expected": "تبقى اللوحة والوكلاء والموافقات هنا. يمكنك إقران جهاز لوحي أو هاتف لاحقًا."
     },
     {
       "id": "en syntax: exact value wins over its category",
