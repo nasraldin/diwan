@@ -6,6 +6,8 @@ The route names below open from **Desktop design previews**. First run and sign-
 
 **Compared in four variants** means the source frame was reviewed and the corresponding screen or state was opened in English light/dark and Arabic light/dark. The 9 December follow-up covered Workspace Overview, New Project, Home, Assistant, Usage and Activity, Board, Plan, Command Palette, the remaining Approval and Inbox variants, the Workspaces, Machines and installation-wide Usage pages, the Lifecycle page and its inline Run Files thread, System Status and Members, Languages & Text, and the Cover and onboarding exploration references, System Controls, Agents, Run, the Terminal panel, and first run and sign-in.
 
+**Theme trial compared** records that the standalone frame’s specified theme, accent or accessibility palette was applied in the renderer at both window sizes.
+
 The table links each state to its first frame and records its sibling node IDs in the order EN light, EN dark, AR light and AR dark where those variants exist. Standalone references and historical frames have their own rows.
 
 ## Cover
@@ -363,27 +365,27 @@ Full-page preview: `settings-page`. Dialog preview: `settings`. The older Appear
 | [S09 · Settings · Modal · Appearance · Custom accent](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=321-70409) | `321:70409`, `321:70740`, `321:71071`, `321:71328` | Compared in four variants |
 | [S09 · Settings · Modal · Sign-in and security · Devices and sessions · Pair a device](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=392-72280) | `392:72280`, `392:72545`, `392:72808`, `392:72996` | Interaction checked |
 | [S09 · Settings · Modal · Sign-in and security · Devices and sessions · Pairing code](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=392-73182) | `392:73182`, `392:73675`, `392:74167`, `392:74583` | Interaction checked |
-| [S02 · Board · Theme Red–green · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35125) | `247:35125` | Route mapped |
-| [S02 · Board · Theme Red–green · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35197) | `247:35197` | Route mapped |
-| [S02 · Board · Theme Blue–yellow · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35269) | `247:35269` | Route mapped |
-| [S02 · Board · Theme Blue–yellow · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35341) | `247:35341` | Route mapped |
-| [S02 · Board · Theme High contrast · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35413) | `247:35413` | Route mapped |
-| [S02 · Board · Theme High contrast · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35485) | `247:35485` | Route mapped |
-| [S01 · Home · Accent Teal · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35557) | `247:35557` | Route mapped |
-| [S01 · Home · Accent Leaf · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35636) | `247:35636` | Route mapped |
-| [S01 · Home · Accent Sunflower · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35715) | `247:35715` | Route mapped |
-| [S01 · Home · Accent Rose · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35794) | `247:35794` | Route mapped |
-| [S01 · Home · Accent Plum · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35873) | `247:35873` | Route mapped |
-| [S01 · Home · Accent Teal · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35952) | `247:35952` | Route mapped |
-| [S01 · Home · Accent Leaf · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-36031) | `247:36031` | Route mapped |
-| [S01 · Home · Accent Sunflower · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-36110) | `247:36110` | Route mapped |
-| [S01 · Home · Accent Rose · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-36189) | `247:36189` | Route mapped |
-| [S01 · Home · Accent Plum · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-36268) | `247:36268` | Route mapped |
-| [Trial · S04 Run · Red–green · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=253-207617) | `253:207617` | Route mapped |
-| [Trial · Settings Privacy AR · Blue–yellow · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=253-207713) | `253:207713` | Route mapped |
-| [Trial · S04 Run · Red–green · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=265-47082) | `265:47082` | Route mapped |
-| [Trial · S04 Run · Blue–yellow · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=265-47178) | `265:47178` | Route mapped |
-| [Trial · S04 Run · Blue–yellow · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=265-47274) | `265:47274` | Route mapped |
+| [S02 · Board · Theme Red–green · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35125) | `247:35125` | Theme trial compared |
+| [S02 · Board · Theme Red–green · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35197) | `247:35197` | Theme trial compared |
+| [S02 · Board · Theme Blue–yellow · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35269) | `247:35269` | Theme trial compared |
+| [S02 · Board · Theme Blue–yellow · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35341) | `247:35341` | Theme trial compared |
+| [S02 · Board · Theme High contrast · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35413) | `247:35413` | Theme trial compared |
+| [S02 · Board · Theme High contrast · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35485) | `247:35485` | Theme trial compared |
+| [S01 · Home · Accent Teal · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35557) | `247:35557` | Theme trial compared |
+| [S01 · Home · Accent Leaf · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35636) | `247:35636` | Theme trial compared |
+| [S01 · Home · Accent Sunflower · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35715) | `247:35715` | Theme trial compared |
+| [S01 · Home · Accent Rose · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35794) | `247:35794` | Theme trial compared |
+| [S01 · Home · Accent Plum · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35873) | `247:35873` | Theme trial compared |
+| [S01 · Home · Accent Teal · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-35952) | `247:35952` | Theme trial compared |
+| [S01 · Home · Accent Leaf · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-36031) | `247:36031` | Theme trial compared |
+| [S01 · Home · Accent Sunflower · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-36110) | `247:36110` | Theme trial compared |
+| [S01 · Home · Accent Rose · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-36189) | `247:36189` | Theme trial compared |
+| [S01 · Home · Accent Plum · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=247-36268) | `247:36268` | Theme trial compared |
+| [Trial · S04 Run · Red–green · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=253-207617) | `253:207617` | Theme trial compared |
+| [Trial · Settings Privacy AR · Blue–yellow · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=253-207713) | `253:207713` | Theme trial compared |
+| [Trial · S04 Run · Red–green · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=265-47082) | `265:47082` | Theme trial compared |
+| [Trial · S04 Run · Blue–yellow · Light](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=265-47178) | `265:47178` | Theme trial compared |
+| [Trial · S04 Run · Blue–yellow · Dark](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=265-47274) | `265:47274` | Theme trial compared |
 
 ## 06b · Languages & text (S17)
 

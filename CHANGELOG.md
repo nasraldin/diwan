@@ -17,6 +17,8 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
+- Apply the chosen accent to Home’s provider usage meter and the active status palette to Run’s acceptance criteria ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
 - Reconcile the Extensions, Terminal and theme editor previews with the desktop review, picker and confirmation states ([#149](https://github.com/nasraldin/diwan/pull/149)).
 
 - Match the Settings dialog previews for search, keyboard, notification routing, agent defaults, appearance, security and privacy ([#149](https://github.com/nasraldin/diwan/pull/149)).

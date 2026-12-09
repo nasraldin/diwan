@@ -2621,3 +2621,29 @@
     background: var(--ds-bg-accent-subtle);
   }
 }
+
+.dw-home-provider .dw-progress[data-tone="running"] .dw-progress__fill {
+  background: var(--ds-bg-accent);
+}
+
+.dw-run-preview .dw-criterion__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 18px;
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: var(--ds-radius-sm);
+}
+
+.dw-run-preview .dw-criterion[data-state="met"] .dw-criterion__icon {
+  color: var(--ds-bg-canvas);
+  background: var(--ds-status-done);
+}
+
+.dw-run-preview .dw-criterion[data-state="pending"] .dw-criterion__icon {
+  border: 1px solid var(--ds-border-default);
+}
+
+.dw-run-preview .dw-criterion[data-state="pending"] .dw-criterion__icon svg {
+  visibility: hidden;
+}
