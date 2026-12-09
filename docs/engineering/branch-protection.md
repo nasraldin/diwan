@@ -27,7 +27,7 @@ Settings → Branches → Add branch protection rule → Branch name pattern: `m
 | Allow force pushes | Off |
 | Allow deletions | Off |
 
-Do **not** require the CodeQL job until the repository is public and [`codeql.yml`](../../.github/workflows/codeql.yml) has produced at least one successful `analyze` run: a required check that has never reported leaves pull requests blocked.
+Do **not** require the CodeQL job until the repository is public and [`security.yml`](../../.github/workflows/security.yml) has produced at least one successful `codeql` run: a required check that has never reported leaves pull requests blocked.
 
 Optional later: require the CodeQL `analyze` check once it is green on `main`.
 
@@ -49,7 +49,7 @@ Agents must not push with the maintainer's account: GitHub refuses an author app
 
 ## 5. After public: confirm Scorecard and CodeQL ran
 
-1. Confirm [`.github/workflows/scorecard.yml`](../../.github/workflows/scorecard.yml) and [`.github/workflows/codeql.yml`](../../.github/workflows/codeql.yml) each produced a successful run on `main` (they are skipped while private).
+1. Confirm the `scorecard` and `codeql` jobs in [`.github/workflows/security.yml`](../../.github/workflows/security.yml) each produced a successful run on `main` (they are skipped while private).
 2. Optional: add a fine-grained PAT with `contents: read` as `SCORECARD_TOKEN` and pass it as `repo_token` in the Scorecard workflow for deeper Branch-Protection checks.
 
 ## 6. Done when

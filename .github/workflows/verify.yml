@@ -1,0 +1,199 @@
+name: Verify
+
+on:
+  workflow_call:
+    inputs:
+      scope:
+        type: string
+        default: "all"
+      swift:
+        type: boolean
+        default: true
+      go:
+        type: boolean
+        default: true
+      schema:
+        type: boolean
+        default: true
+      verify_pr:
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  verify-checks:
+    name: verify (${{ matrix.check }})
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      GOFLAGS: "-p=2"
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ci-proxmox-linux
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [workspace, go, schema]
+    timeout-minutes: 60
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: ${{ (inputs.verify_pr || (github.event_name == 'workflow_dispatch' && matrix.check == 'schema')) && '0' || '2' }}
+
+      - name: Check the selected PR head and base
+        if: inputs.verify_pr && matrix.check != 'go'
+        env:
+          VERIFY_PR: ${{ inputs.verify_pr }}
+          PR_READ_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$VERIFY_PR" =~ ^[1-9][0-9]*$ ]]
+          curl --fail --silent --show-error -H "Authorization: Bearer $PR_READ_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pulls/$VERIFY_PR" > "$RUNNER_TEMP/verify-pr.json"
+          jq -e --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" \
+            '.state == "open" and .head.sha == $sha and .head.repo.full_name == $repo' "$RUNNER_TEMP/verify-pr.json" >/dev/null
+          git merge-base --is-ancestor "$(jq -r '.base.sha' "$RUNNER_TEMP/verify-pr.json")" HEAD
+
+      - name: Set up Node.js (version from .nvmrc)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Check the preinstalled pnpm
+        id: pnpm
+        run: bash .github/scripts/detect-pnpm.sh >> "$GITHUB_OUTPUT"
+
+      - name: Set up pnpm (version from packageManager)
+        if: steps.pnpm.outputs.ready != 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: false
+
+      - name: Install
+        if: matrix.check == 'workspace'
+        run: pnpm install --frozen-lockfile
+
+      - name: Install the schema generator
+        if: matrix.check == 'schema'
+        run: pnpm --filter @diwan/api-client install --frozen-lockfile
+
+      - name: Restore Turborepo cache
+        if: matrix.check == 'workspace'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}-
+
+      - name: Format
+        if: matrix.check == 'workspace'
+        run: pnpm format:check
+
+      - name: Governance
+        if: matrix.check == 'workspace'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_BASE: HEAD^1
+          VERIFY_PR: ${{ inputs.verify_pr }}
+        run: |
+          if [[ -n "$VERIFY_PR" ]]; then
+            export PR_TITLE PR_BODY PR_BASE
+            PR_TITLE=$(jq -r '.title' "$RUNNER_TEMP/verify-pr.json")
+            PR_BODY=$(jq -r '.body // ""' "$RUNNER_TEMP/verify-pr.json")
+            PR_BASE=$(jq -r '.base.sha' "$RUNNER_TEMP/verify-pr.json")
+          elif [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            unset PR_TITLE PR_BODY PR_BASE
+          fi
+          pnpm check:governance
+
+      - name: Mermaid parse
+        if: matrix.check == 'workspace'
+        run: pnpm check:mermaid
+
+      - name: Set up Go (version from .go-version)
+        if: matrix.check != 'workspace'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
+      - name: Tool tests
+        if: matrix.check == 'go' && inputs.go
+        run: pnpm test:tools
+
+      - name: Go
+        if: matrix.check == 'go' && inputs.go
+        run: pnpm check:go
+
+      - name: Schema
+        if: matrix.check == 'schema' && inputs.schema
+        env:
+          SCHEMA_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.sha }}
+        run: |
+          if [[ -f "$RUNNER_TEMP/verify-pr.json" ]]; then
+            git update-ref refs/remotes/origin/main "$(jq -r '.base.sha' "$RUNNER_TEMP/verify-pr.json")"
+          elif [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+            git update-ref refs/remotes/origin/main "$SCHEMA_BASE_SHA"
+          fi
+          pnpm check:proto
+
+      - name: Dependency audit
+        if: matrix.check == 'workspace'
+        run: pnpm audit --prod
+
+      - name: Build, lint, typecheck, test
+        if: matrix.check == 'workspace'
+        env:
+          SCOPE: ${{ inputs.scope }}
+        run: |
+          if [ "$SCOPE" = affected ]; then
+            TURBO_SCM_BASE=$(git rev-parse 'HEAD^1') TURBO_SCM_HEAD=$(git rev-parse HEAD) \
+              pnpm turbo run build lint typecheck test --affected
+          else
+            pnpm turbo run build lint typecheck test
+          fi
+
+  verify:
+    name: verify
+    needs: verify-checks
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ci-proxmox-linux
+    timeout-minutes: 5
+    steps:
+      - name: Require all verification jobs
+        env:
+          VERIFY_RESULT: ${{ needs.verify-checks.result }}
+        run: test "$VERIFY_RESULT" = success
+
+  swift-client:
+    name: swift client
+    if: ${{ !inputs.verify_pr && !cancelled() && inputs.swift }}
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && fromJSON('["self-hosted","linux"]') || 'ci-proxmox-linux' }}
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Restore SwiftPM cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: packages/contracts/swift/.build
+          key: swiftpm-6.4.2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/contracts/swift/Package.resolved', 'packages/contracts/swift/Package.swift') }}
+          restore-keys: |
+            swiftpm-6.4.2-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Build and test AppAPI
+        run: |
+          swift --version
+          swift test --package-path packages/contracts/swift
