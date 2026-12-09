@@ -574,8 +574,8 @@ describe("desktop shell", () => {
     await row.getByText("Working on task", { exact: true }).waitFor();
 
     await pause.press("Enter");
-    await resume.waitFor();
     await waitForCheckpoint(id);
+    await resume.waitFor();
     await resume.press("Enter");
 
     const successor = await eventually(async () => {

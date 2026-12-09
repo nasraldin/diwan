@@ -40,6 +40,7 @@ interface ShellContextValue {
   setActiveWorkspaceId: (id: string) => void;
   failed: boolean;
   refresh: () => void;
+  refreshRuns: () => Promise<void>;
   // Global overlays & controls
   sidePanel: SidePanelTab | null;
   setSidePanel: (panel: SidePanelTab | null) => void;
@@ -166,7 +167,7 @@ export function ShellProvider({
     [],
   );
 
-  const refreshData = useCallback(() => {
+  const refreshRuns = useCallback(() => {
     const activeRuns = api.listRuns("active").then(
       (list) => {
         setRuns(list);
@@ -185,6 +186,11 @@ export function ShellProvider({
         setRecentStatus("error");
       },
     );
+    return activeRuns;
+  }, []);
+
+  const refresh = useCallback(() => {
+    void refreshRuns();
     void inventory.load();
     void api.listWorkspaces().then(
       (list) => {
@@ -197,12 +203,7 @@ export function ShellProvider({
       () => undefined,
     );
     void api.getOwner().then(setOwner, () => undefined);
-    return activeRuns;
-  }, [inventory]);
-
-  const refresh = useCallback(() => {
-    void refreshData();
-  }, [refreshData]);
+  }, [inventory, refreshRuns]);
 
   useEffect(() => {
     refresh();
@@ -303,11 +304,11 @@ export function ShellProvider({
         setPauseFailed(failed);
         if (!failed) setBulkOperation(null);
       } finally {
-        await refreshData();
+        await refreshRuns();
         setPauseBusy(false);
       }
     },
-    [refreshData],
+    [refreshRuns],
   );
   const pauseAllLiveRuns = useCallback(
     () => changeRuns((runs ?? []).filter(isLive), api.pauseRun),
@@ -338,6 +339,7 @@ export function ShellProvider({
       setActiveWorkspaceId,
       failed,
       refresh,
+      refreshRuns,
       sidePanel,
       setSidePanel,
       sidePanelExpanded,
@@ -379,6 +381,7 @@ export function ShellProvider({
       activeWorkspace,
       failed,
       refresh,
+      refreshRuns,
       sidePanel,
       setSidePanel,
       sidePanelExpanded,

@@ -56,6 +56,7 @@ export function OverviewScreen(): React.JSX.Element {
     setStartRunOpen,
     failed,
     refresh,
+    refreshRuns,
   } = useShell();
 
   const [controlError, setControlError] = useState<string | null>(null);
@@ -80,7 +81,7 @@ export function OverviewScreen(): React.JSX.Element {
     } catch (error) {
       setControlError(problemKey(error));
     } finally {
-      refresh();
+      await refreshRuns();
       setRunControlBusy(false);
     }
   };
