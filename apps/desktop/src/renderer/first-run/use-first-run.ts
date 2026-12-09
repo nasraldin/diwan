@@ -2,7 +2,7 @@ import type { Workspace } from "@diwan/contracts";
 import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 
 import type { ControlPlaneStatus, Refusal } from "../../main/api.js";
-import { CallError, api } from "../api.js";
+import { CallError, api, problemKey } from "../api.js";
 import { desktop } from "../bridge.js";
 import { createPasskey, platformAuthenticatorAvailable } from "../webauthn.js";
 import {
@@ -53,7 +53,6 @@ export interface FirstRunActions {
   /** B3/B3b: creates the workspace; `onCreated` hands over to the workspace. */
   createWorkspace: () => Promise<void>;
   /** Quick personal start: uses this Mac + defaults + the owner's display name. */
-  quickStart: (displayName: string, workspaceName: string) => Promise<void>;
   back: () => void;
   /** Jumps back to a revisitable earlier step (e.g. clicking a completed sidebar item). */
   goToStep: (step: Step) => void;
@@ -140,24 +139,6 @@ export function canJumpToStep(state: FlowState, target: Step): boolean {
   }
 }
 
-/** Cryptographically random 32-char local-only passphrase for quick personal setup. */
-function generateLocalPassphrase(): string {
-  const bytes = new Uint8Array(24);
-  globalThis.crypto.getRandomValues(bytes);
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return globalThis.btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/u, "");
-}
-
-/** Local personal email identifier derived from the display name (passes strict email validation). */
-function localEmailFor(displayName: string): string {
-  const slug = displayName
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/gu, "")
-    .slice(0, 24);
-  return `${slug === "" ? "owner" : slug}@diwan.local`;
-}
-
 export function useFirstRun(
   initial: FlowState,
   options: {
@@ -192,8 +173,8 @@ export function useFirstRun(
   // The latest state and status for async actions, without re-creating them on every render.
   const latest = useRef({ state, options });
   latest.current = { state, options };
-  /** Workspace already created while Touch ID / Recovery codes are finished at the end. */
-  const pendingWorkspace = useRef<Workspace | null>(null);
+  /** Workspace draft held until Touch ID and recovery codes have been presented. */
+  const pendingWorkspace = useRef<FlowState["workspace"] | null>(null);
   /** In-flight background owner creation started as soon as the local node became ready. */
   const backgroundOwner = useRef<Promise<readonly string[] | null> | null>(null);
 
@@ -229,21 +210,9 @@ export function useFirstRun(
     [],
   );
 
-  // If the owner moved ahead while this Mac's local service was starting, create the owner (and
-  // sync B2 if already answered) silently as soon as the service is ready — unless the owner went
-  // back to B1 to edit their details.
-  const controlPhase = options.controlPlane?.phase;
-  useEffect(() => {
-    if (
-      !state.ownerDeferred ||
-      state.step === "owner" ||
-      !isReadyPhase(controlPhase) ||
-      backgroundOwner.current !== null
-    ) {
-      return;
-    }
-    const snapshot = latest.current.state;
-    const task = runCreateOwner(snapshot, "background")
+  const createDeferredOwner = useCallback(() => {
+    if (backgroundOwner.current !== null) return backgroundOwner.current;
+    const task = runCreateOwner(latest.current.state, "background")
       .then(async (codes) => {
         if (codes === null) return null;
         const after = latest.current.state;
@@ -260,16 +229,29 @@ export function useFirstRun(
             });
             dispatch({ type: "about_synced" });
           } catch {
-            // Will be retried when finishing the workspace step.
+            // The workspace submission retries the owner preferences write.
           }
         }
         return codes;
+      })
+      .catch((error: unknown) => {
+        dispatch({ type: "owner_refused", error: { field: "form", key: problemKey(error) } });
+        return null;
       })
       .finally(() => {
         backgroundOwner.current = null;
       });
     backgroundOwner.current = task;
-  }, [state.ownerDeferred, state.step, controlPhase, runCreateOwner]);
+    return task;
+  }, [runCreateOwner]);
+
+  // Start the same operation the workspace submission awaits if it gets here first.
+  const controlPhase = options.controlPlane?.phase;
+  useEffect(() => {
+    if (state.ownerDeferred && state.step !== "owner" && isReadyPhase(controlPhase)) {
+      void createDeferredOwner();
+    }
+  }, [state.ownerDeferred, state.step, controlPhase, createDeferredOwner]);
 
   /** Only the latest server check may set the status: an older one that times out later is stale. */
   const checks = useRef(0);
@@ -293,6 +275,29 @@ export function useFirstRun(
           : { state: "reachable", url: outcome.url, setupCodeRequired: outcome.setupCodeRequired },
     });
   }, []);
+
+  const saveWorkspace = useCallback(
+    async (workspace: FlowState["workspace"]) => {
+      let created: Workspace | null;
+      try {
+        created = await api.createWorkspace({
+          name: workspace.name.trim(),
+          color: workspace.color,
+          icon: workspace.icon,
+          defaultPresetId: workspace.preset,
+        });
+      } catch (error) {
+        // The previous response may have been lost after the node committed the workspace.
+        if (!(error instanceof CallError) || error.error.code !== "workspace_exists") throw error;
+        created = sameWorkspace(await api.listWorkspaces(), workspace.name);
+        if (created === null) throw error;
+      }
+      await recordProgress(null);
+      dispatch({ type: "go", step: "done" });
+      latest.current.options.onWorkspace(created);
+    },
+    [recordProgress],
+  );
 
   const actions = useMemo<FirstRunActions>(
     () =>
@@ -398,12 +403,14 @@ export function useFirstRun(
         },
         confirmCodes: async () => {
           await recordProgress({ codesSaved: true });
-          if (pendingWorkspace.current !== null) {
-            const created = pendingWorkspace.current;
+          const workspace = pendingWorkspace.current;
+          if (workspace !== null) {
             pendingWorkspace.current = null;
-            dispatch({ type: "go", step: "done" });
-            await recordProgress(null);
-            latest.current.options.onWorkspace(created);
+            dispatch({ type: "go", step: "freedom" });
+            dispatch({ type: "busy", busy: true });
+            await saveWorkspace(workspace).catch((error: unknown) => {
+              dispatch({ type: "error", key: callErrorKey(error) });
+            });
             return;
           }
           dispatch({ type: "go", step: "about" });
@@ -484,8 +491,13 @@ export function useFirstRun(
               dispatch({ type: "error", key: "firstRun.owner.notReady" });
               return;
             }
-            createdCodes = await runCreateOwner(latest.current.state, "background");
-            if (createdCodes === null) return;
+            const current = latest.current.state;
+            if (current.ownerDeferred || backgroundOwner.current !== null) {
+              createdCodes = await createDeferredOwner();
+              if (createdCodes === null) return;
+            } else if (!ownerPersistedOnServer(current)) {
+              return;
+            }
           }
           if (latest.current.state.aboutDeferred) {
             const { about } = latest.current.state;
@@ -501,122 +513,17 @@ export function useFirstRun(
               return;
             }
           }
-          const finishWorkspace = async (created: Workspace) => {
-            const after = latest.current.state;
-            const codes = createdCodes ?? after.recoveryCodes;
-            if (!after.codesSaved && codes.length > 0) {
-              pendingWorkspace.current = created;
-              dispatch({ type: "busy", busy: false });
-              dispatch({ type: "go", step: "touch_id" });
-              return;
-            }
-            dispatch({ type: "go", step: "done" });
-            await recordProgress(null);
-            latest.current.options.onWorkspace(created);
-          };
-          try {
-            const created = await api.createWorkspace({
-              name: workspace.name.trim(),
-              color: workspace.color,
-              icon: workspace.icon,
-              defaultPresetId: workspace.preset,
-            });
-            await finishWorkspace(created);
-          } catch (error) {
-            // A retry after an answer that was lost (S5): the workspace this flow asked for is
-            // there already. The owner has no other workspace during first run.
-            if (error instanceof CallError && error.error.code === "workspace_exists") {
-              const mine = sameWorkspace(await api.listWorkspaces(), workspace.name);
-              if (mine !== null) {
-                await finishWorkspace(mine);
-                return;
-              }
-            }
-            dispatch({ type: "error", key: callErrorKey(error) });
-          }
-        },
-        quickStart: async (displayName, workspaceName) => {
-          const cleanName = displayName.trim();
-          if (cleanName === "") return;
-          dispatch({ type: "busy", busy: true });
-          dispatch({ type: "error", key: null });
-
-          const snapshot = latest.current.state;
-          if (snapshot.where !== "this_mac") {
-            dispatch({ type: "choose_where", where: "this_mac" });
-            await desktop.connection.useThisMac();
-          }
-
-          if (latest.current.options.controlPlane?.phase === "failed") {
-            await desktop.controlPlane.retry();
-          }
-          if (!(await embeddedUp(latest.current.options.controlPlane))) {
-            dispatch({ type: "error", key: "firstRun.owner.notReady" });
+          const after = latest.current.state;
+          const codes = createdCodes ?? after.recoveryCodes;
+          if (!after.codesSaved && codes.length > 0) {
+            pendingWorkspace.current = workspace;
+            dispatch({ type: "busy", busy: false });
+            dispatch({ type: "go", step: "touch_id" });
             return;
           }
-
-          // Create a local personal owner if not already created on the server.
-          if (backgroundOwner.current !== null) {
-            const codes = await backgroundOwner.current;
-            if (codes === null) return;
-          } else if (!ownerPersistedOnServer(latest.current.state)) {
-            const current = latest.current.state;
-            const fullName = current.owner.fullName.trim() || cleanName;
-            const preferredName = current.owner.preferredName.trim() || cleanName;
-            const email = current.owner.email.trim() || localEmailFor(cleanName);
-            const chosePassword = current.owner.password.length >= 12;
-            const password = chosePassword ? current.owner.password : generateLocalPassphrase();
-            const outcome = await desktop.session.createOwner({
-              fullName,
-              preferredName,
-              email,
-              password,
-              timezone: current.about.timezone,
-              setupCode: null,
-              // Generated passphrase: keep it for Continue after Sign out (owner never saw it).
-              ...(chosePassword ? {} : { rememberLocalUnlock: true }),
-            });
-            if (!outcome.ok && outcome.code !== "owner_exists") {
-              dispatch({ type: "error", key: `error.${outcome.code}` });
-              return;
-            }
-          }
-
-          const about = latest.current.state.about;
-          try {
-            await api.updateOwner({
-              timezone: about.timezone,
-              workingHours: { days: workingDays(about), start: about.start, end: about.end },
-              updatePreference: about.hear,
-            });
-          } catch {
-            // Non-fatal: defaults already exist on the server.
-          }
-
-          const finalWorkspaceName =
-            latest.current.state.workspace.name.trim() || workspaceName.trim() || "Home";
-          try {
-            const created = await api.createWorkspace({
-              name: finalWorkspaceName,
-              color: latest.current.state.workspace.color,
-              icon: latest.current.state.workspace.icon,
-              defaultPresetId: latest.current.state.workspace.preset,
-            });
-            dispatch({ type: "go", step: "done" });
-            await recordProgress(null);
-            latest.current.options.onWorkspace(created);
-          } catch (error) {
-            if (error instanceof CallError && error.error.code === "workspace_exists") {
-              const mine = sameWorkspace(await api.listWorkspaces(), finalWorkspaceName);
-              if (mine !== null) {
-                dispatch({ type: "go", step: "done" });
-                await recordProgress(null);
-                latest.current.options.onWorkspace(mine);
-                return;
-              }
-            }
+          await saveWorkspace(workspace).catch((error: unknown) => {
             dispatch({ type: "error", key: callErrorKey(error) });
-          }
+          });
         },
         retryControlPlane: async () => {
           await desktop.controlPlane.retry();
@@ -631,7 +538,7 @@ export function useFirstRun(
           }
         },
       }),
-    [checkServer, recordProgress, runCreateOwner],
+    [checkServer, createDeferredOwner, recordProgress, runCreateOwner, saveWorkspace],
   );
   actionsRef.current = actions;
   return [state, actions];
@@ -691,7 +598,7 @@ function embeddedUp(status: ControlPlaneStatus | null): Promise<boolean> {
   };
   const now = settled(status);
   if (now !== null) return Promise.resolve(now);
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const off = desktop.controlPlane.onStatus((next) => {
       const result = settled(next);
       if (result === null) return;
@@ -699,12 +606,18 @@ function embeddedUp(status: ControlPlaneStatus | null): Promise<boolean> {
       resolve(result);
     });
     // A status that changed between the render and the subscription.
-    void desktop.controlPlane.getStatus().then((current) => {
-      const result = settled(current);
-      if (result === null) return;
-      off();
-      resolve(result);
-    });
+    void desktop.controlPlane.getStatus().then(
+      (current) => {
+        const result = settled(current);
+        if (result === null) return;
+        off();
+        resolve(result);
+      },
+      (error: unknown) => {
+        off();
+        reject(error instanceof Error ? error : new Error("Could not read node status"));
+      },
+    );
   });
 }
 

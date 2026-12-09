@@ -8,6 +8,7 @@ import {
   type CommandPaletteItem,
   GlassIconButton,
   Icon,
+  InlineAlert,
   LogoSymbol,
   MachinesMenu,
   ModalShell,
@@ -985,9 +986,9 @@ export function AppShell({
         open={shell.pauseConfirmOpen}
         onOpenChange={shell.setPauseConfirmOpen}
         size="520"
-        title={t(shell.globalPaused ? "shell.resumeModal.title" : "shell.pauseModal.title")}
+        title={t(shell.confirmResume ? "shell.resumeModal.title" : "shell.pauseModal.title")}
         subtitle={t(
-          shell.globalPaused ? "shell.resumeModal.subtitle" : "shell.pauseModal.subtitle",
+          shell.confirmResume ? "shell.resumeModal.subtitle" : "shell.pauseModal.subtitle",
           {
             running: shell.liveRunCount,
             paused: shell.pausedRunCount,
@@ -996,27 +997,29 @@ export function AppShell({
         closeLabel={t("common.close")}
         secondaryAction={{
           label: t("common.cancel"),
+          disabled: shell.pauseBusy,
           onClick: () => {
             shell.setPauseConfirmOpen(false);
           },
         }}
         primaryAction={{
-          label: t(shell.globalPaused ? "shell.resumeAll" : "shell.pauseAll"),
-          tone: shell.globalPaused ? "accent" : "danger",
+          label: t(shell.confirmResume ? "shell.resumeAll" : "shell.pauseAll"),
+          tone: shell.confirmResume ? "accent" : "danger",
           disabled:
             shell.pauseBusy ||
-            (shell.globalPaused ? shell.pausedRunCount === 0 : shell.liveRunCount === 0),
+            (shell.confirmResume ? shell.pausedRunCount === 0 : shell.liveRunCount === 0),
           onClick: () =>
-            void (shell.globalPaused ? shell.resumeAllPausedRuns() : shell.pauseAllLiveRuns()),
+            void (shell.confirmResume ? shell.resumeAllPausedRuns() : shell.pauseAllLiveRuns()),
         }}
       >
         <p className="dw-type-body-m dw-text-secondary">
           {shell.liveRunCount === 0 && shell.pausedRunCount === 0
             ? t("shell.pauseModal.noRuns")
-            : t(shell.globalPaused ? "shell.resumeModal.body" : "shell.pauseModal.body", {
-                count: shell.globalPaused ? shell.pausedRunCount : shell.liveRunCount,
+            : t(shell.confirmResume ? "shell.resumeModal.body" : "shell.pauseModal.body", {
+                count: shell.confirmResume ? shell.pausedRunCount : shell.liveRunCount,
               })}
         </p>
+        {shell.pauseFailed && <InlineAlert tone="Error" title={t("shell.pauseModal.failed")} />}
       </ModalShell>
 
       <StartRunDialog

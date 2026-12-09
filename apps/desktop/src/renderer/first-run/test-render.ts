@@ -50,7 +50,6 @@ export function stubActions(): FirstRunActions {
     loadCodes: vi.fn(() => Promise.resolve()),
     reauthenticate: vi.fn(() => Promise.resolve()),
     createWorkspace: vi.fn(() => Promise.resolve()),
-    quickStart: vi.fn(() => Promise.resolve()),
     back: vi.fn(),
     goToStep: vi.fn(),
   };

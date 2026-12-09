@@ -61,11 +61,12 @@ describe("setupChecklist", () => {
     expect(list.minutesLeft).toBe(6);
   });
 
-  it("counts a machine whose scan has not come back as a machine, not as this machine", () => {
-    const list = setupChecklist([runner({ tools: [] })], []);
+  it("keeps machines and accounts pending until the first scan", () => {
+    const list = setupChecklist([runner({ tools: [] })], [account("active")]);
     expect(list.items[0]?.state).toBe("active");
-    expect(list.items[1]?.state).toBe("done");
-    expect(list.completed).toBe(1);
+    expect(list.items[1]?.state).toBe("pending");
+    expect(list.items[2]?.state).toBe("pending");
+    expect(list.completed).toBe(0);
   });
 
   it("moves on to agent accounts once a scanned machine is there", () => {

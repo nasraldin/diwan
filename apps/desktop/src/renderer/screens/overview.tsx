@@ -15,7 +15,7 @@ import {
 } from "@diwan/ui";
 import { useState } from "react";
 
-import { api } from "../api.js";
+import { api, problemKey } from "../api.js";
 import { displayText } from "../agent-text.js";
 import { useT } from "../i18n.js";
 import { agentOf, agentOfProvider, isLive } from "../present.js";
@@ -47,6 +47,7 @@ export function OverviewScreen(): React.JSX.Element {
     runners,
     accounts,
     inventoryLoaded,
+    inventoryFailed,
     activeWorkspace,
     needsYouRuns,
     liveRunCount,
@@ -57,7 +58,8 @@ export function OverviewScreen(): React.JSX.Element {
     refresh,
   } = useShell();
 
-  const [busyRunId, setBusyRunId] = useState<string | null>(null);
+  const [controlError, setControlError] = useState<string | null>(null);
+  const [runControlBusy, setRunControlBusy] = useState(false);
   const [reviewSetup, setReviewSetup] = useState(false);
   const setup = setupChecklist(runners, accounts);
   const activeRuns = runs ?? [];
@@ -67,18 +69,31 @@ export function OverviewScreen(): React.JSX.Element {
   const totalRecentUsd = finishedRecent.reduce((sum, r) => sum + (r.usage.costUsd ?? 0), 0);
 
   const toggleRunPause = async (run: Run) => {
-    setBusyRunId(run.id);
+    setRunControlBusy(true);
+    setControlError(null);
     try {
       if (run.state === "paused") {
         await api.resumeRun(run.id);
       } else {
         await api.pauseRun(run.id);
       }
-      refresh();
+    } catch (error) {
+      setControlError(problemKey(error));
     } finally {
-      setBusyRunId(null);
+      refresh();
+      setRunControlBusy(false);
     }
   };
+
+  if (inventoryFailed) {
+    return (
+      <InlineAlert
+        tone="Error"
+        title={t("overview.inventoryError")}
+        primary={{ label: t("controlPlane.action.retry"), onClick: refresh }}
+      />
+    );
+  }
 
   if (!inventoryLoaded && !failed) {
     return (
@@ -91,17 +106,6 @@ export function OverviewScreen(): React.JSX.Element {
   if (inventoryLoaded && (!setup.complete || reviewSetup)) {
     return (
       <>
-        <div className="dw-row-gap-8">
-          <CapsuleButton
-            variant="Glass"
-            icon="Rocket"
-            onClick={() => {
-              navigate({ page: "workflow", screen: "workspace-setup" });
-            }}
-          >
-            {t("desktopWorkflow.setup")}
-          </CapsuleButton>
-        </div>
         <SetupChecklist
           onShowDashboard={
             setup.complete
@@ -194,6 +198,8 @@ export function OverviewScreen(): React.JSX.Element {
         </section>
       )}
 
+      {controlError !== null && <InlineAlert tone="Error" title={t(controlError)} />}
+
       <section className="dw-overview__section">
         <div className="dw-row-gap-8">
           <SectionHeader label={t("home.runningNow")} />
@@ -245,7 +251,7 @@ export function OverviewScreen(): React.JSX.Element {
                     navigate({ page: "run", runId: run.id });
                   }}
                   control={
-                    busyRunId !== run.id && (isLive(run) || run.state === "paused")
+                    !runControlBusy && (isLive(run) || run.state === "paused")
                       ? {
                           label: t(
                             run.state === "paused" ? "run.action.resume" : "run.action.pause",

@@ -169,7 +169,7 @@ export function Home({
   const [problem, setProblem] = useState<string | null>(null);
   const online = runners.filter((runner) => runner.state === "online").length;
   const running = runs?.filter((run) => run.state !== "paused").length ?? 0;
-  const needsYou = (runs ?? []).filter((r) => r.state === "waiting" || r.state === "failed");
+  const { needsYouRuns: needsYou, attentionStatus } = shell;
   const completedRecent = shell.recentRuns.filter(
     (r) => r.state === "succeeded" || r.state === "handed_off",
   );
@@ -227,20 +227,21 @@ export function Home({
                   <CountBadge count={String(needsYou.length)} tone="Attention" />
                 )}
               </h2>
-              <CapsuleButton
-                variant="Plain"
-                icon="Shield"
-                onClick={() => {
-                  navigate({ page: "workflow", screen: "approval" });
-                }}
-              >
-                {t("desktopWorkflow.command", { name: t("designPreview.approval") })}
-              </CapsuleButton>
-              {needsYou.length === 0 && (
+              {needsYou.length === 0 && attentionStatus === "ready" && (
                 <WhyTip label={t("home.why")} reason={t("home.needsYou.approvalsWhy")} />
               )}
             </div>
-            {needsYou.length === 0 ? (
+            {attentionStatus === "error" && (
+              <InlineAlert
+                tone="Error"
+                title={t("home.loadFailed")}
+                primary={{ label: t("controlPlane.action.retry"), onClick: shell.refresh }}
+              />
+            )}
+            {attentionStatus === "loading" && needsYou.length === 0 && (
+              <p role="status">{t("common.loading")}</p>
+            )}
+            {attentionStatus === "ready" && connection.connected && needsYou.length === 0 && (
               <EmptyState
                 icon="Check"
                 title={t("home.allClear.title")}
@@ -256,7 +257,8 @@ export function Home({
                   </CapsuleButton>
                 }
               />
-            ) : (
+            )}
+            {needsYou.length > 0 && (
               <div className="dw-list">
                 {needsYou.map((run) => {
                   const agent = agentOf(run.adapter);

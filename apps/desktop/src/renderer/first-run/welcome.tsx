@@ -19,7 +19,6 @@ export function Welcome({
   actions,
   toolbar,
   layout,
-  onSkipSetup,
 }: LayoutProps & { layout: FlowLayout }): React.JSX.Element {
   const { t } = useT();
   const haveServer = () => {
@@ -50,11 +49,6 @@ export function Welcome({
       <CapsuleButton variant="Glass" size="LG" shortcut="2" onClick={haveServer}>
         {t("firstRun.welcome.haveServer")}
       </CapsuleButton>
-      {onSkipSetup !== undefined && (
-        <CapsuleButton variant="Plain" size="LG" onClick={onSkipSetup}>
-          {t("firstRun.skip.action")}
-        </CapsuleButton>
-      )}
     </motion.div>
   );
 

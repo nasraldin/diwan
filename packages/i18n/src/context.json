@@ -1027,33 +1027,6 @@
       "step": "Account"
     }
   },
-  "firstRun.skip.action": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.skip.title": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.skip.lead": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.skip.nameLabel": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.skip.namePlaceholder": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.skip.start": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.skip.starting": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.skip.needName": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.skip.customiseSetup": {
-    "where": ["S12 · First run"]
-  },
   "firstRun.where.title": {
     "where": ["S12 · First run"],
     "unrelatedTerms": ["glossary.run"]
@@ -1974,6 +1947,10 @@
       "cost": "$12.40"
     }
   },
+  "overview.inventoryError": {
+    "where": ["Desktop workspace Overview"],
+    "note": "Shown when the machine or agent account list could not load."
+  },
   "setup.title": {
     "args": {
       "workspace": "Home"
@@ -2074,6 +2051,10 @@
     "args": {
       "count": 2
     }
+  },
+  "shell.pauseModal.failed": {
+    "where": ["Desktop bulk run control confirmation"],
+    "note": "Shown when at least one pause or resume request failed."
   },
   "shell.pauseModal.body": {
     "args": {

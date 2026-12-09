@@ -20,7 +20,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { DesktopApi } from "../src/main/api.js";
 import type { ControlPlaneStatus } from "../src/node/status.js";
 import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
-import { stopNode } from "../test/appnode.js";
+import { controlNode, stopNode } from "../test/appnode.js";
 import { emptyAppDataDir, eventually } from "../test/helpers.js";
 import { collectRendererCoverage } from "../test/renderer-coverage.js";
 
@@ -48,14 +48,28 @@ const OWNER = {
 
 type Adapter = NonNullable<RunnerDaemonOptions["adapters"]>[number];
 function fakeClaude(): Adapter {
-  const fake = new FakeAdapter(
-    (spec: RunSpec) => `
+  const fake = new FakeAdapter((spec: RunSpec) => {
+    const result =
+      spec.prompt === "reach the account limit"
+        ? `${emit({
+            type: "rate_limited",
+            payload: { resetAt: new Date(Date.now() - 60_000).toISOString() },
+          })}
+process.exit(0);`
+        : spec.prompt === "fail on purpose"
+          ? `${emit({
+              type: "error",
+              payload: { message: "fixture failed", retryable: false, code: null },
+            })}
+process.exit(1);`
+          : "process.stdin.resume();";
+    return `
       ${emit({ type: "started", payload: { adapter: spec.adapter, adapterVersion: "1.0.0" } })}
       ${emit({ type: "activity", payload: { summary: "Working on task" } })}
       ${emit({ type: "command", payload: { command: "pnpm test", exitCode: 0 } })}
       ${emit({ type: "usage", payload: { inputTokens: 1200, outputTokens: 340, cacheTokens: 0, costUsd: 0.42, exact: true } })}
-      process.stdin.resume();`,
-  );
+      ${result}`;
+  });
   return {
     id: "claude-code",
     version: fake.version,
@@ -70,22 +84,27 @@ function fakeClaude(): Adapter {
 let app: ElectronApplication | undefined;
 let page: Page;
 let daemon: RunnerDaemon | undefined;
+let startRunner: () => Promise<RunnerDaemon>;
 let folder: string;
 let serverUrl: string;
 let harnessRefresh: RefreshSessionRequest;
+let harnessTokens: TokenPair;
 let dataDir: string;
 let saveCoverage: (() => Promise<void>) | undefined;
 
 async function bearer(): Promise<string> {
+  if (Date.parse(harnessTokens.accessExpiresAt) > Date.now() + 5_000) {
+    return harnessTokens.accessToken;
+  }
   const res = await fetch(`${serverUrl}/v1/auth/refresh`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(harnessRefresh),
   });
   expect(res.status).toBe(200);
-  const pair = TokenPair.parse(await res.json());
-  harnessRefresh = { ...harnessRefresh, refreshToken: pair.refreshToken };
-  return pair.accessToken;
+  harnessTokens = TokenPair.parse(await res.json());
+  harnessRefresh = { ...harnessRefresh, refreshToken: harnessTokens.refreshToken };
+  return harnessTokens.accessToken;
 }
 
 async function apiJson(path: string, init: RequestInit = {}): Promise<unknown> {
@@ -162,6 +181,7 @@ describe("desktop shell", () => {
     expect(created.status).toBe(201);
     const { tokens, device, deviceKey } = CreateOwnerResult.parse(await created.json());
     if (!deviceKey) throw new Error("the new harness device has no credential");
+    harnessTokens = tokens;
     harnessRefresh = {
       refreshToken: tokens.refreshToken,
       credential: { deviceId: device.id, deviceKey },
@@ -212,13 +232,15 @@ describe("desktop shell", () => {
       name: "This Mac",
       keyStores,
     });
-    daemon = await RunnerDaemon.start({
-      home: join(runnerHome, "Diwan"),
-      adapters: [fakeClaude()],
-      keyStores,
-      logger: pino({ level: "silent" }),
-      scan: { env: { PATH: [bin, ...gitPaths].join(delimiter) } },
-    });
+    startRunner = () =>
+      RunnerDaemon.start({
+        home: join(runnerHome, "Diwan"),
+        adapters: [fakeClaude()],
+        keyStores,
+        logger: pino({ level: "silent" }),
+        scan: { env: { PATH: [bin, ...gitPaths].join(delimiter) } },
+      });
+    daemon = await startRunner();
     await eventually(async () => {
       const list = (await apiJson("/v1/runners")) as { runners: { state: string }[] };
       return list.runners.some((r) => r.state === "online") ? true : undefined;
@@ -242,6 +264,18 @@ describe("desktop shell", () => {
 
   it("serves the renderer from the app origin and denies dangerous permissions", async () => {
     expect(page.url()).toBe("https://app.diwan.localhost/index.html");
+    const localAccess = await page.evaluate(async (url) => {
+      const canRead = async (target: string) =>
+        fetch(target).then(
+          () => true,
+          () => false,
+        );
+      return {
+        file: await canRead("file:///diwan-e2e-renderer-test.txt"),
+        node: await canRead(url),
+      };
+    }, `${serverUrl}/v1/health`);
+    expect(localAccess).toEqual({ file: false, node: false });
     const permissions = await page.evaluate(async () => {
       const g = globalThis as unknown as {
         Notification: { requestPermission: () => Promise<string> };
@@ -336,9 +370,29 @@ describe("desktop shell", () => {
     await expect.poll(() => usage.getAttribute("aria-current")).toBeNull();
   });
 
-  it("starts a live run through the node and runner, streams events, and survives quit", async () => {
-    const runners = (await apiJson("/v1/runners")) as { runners: { id: string }[] };
-    const runnerId = runners.runners[0]?.id;
+  it("keeps Home readable while the node restarts and refreshes after reconnect", async () => {
+    await page.evaluate(() => {
+      (globalThis as unknown as { location: { hash: string } }).location.hash = "#/home";
+    });
+    const banner = page.locator('.dw-banner[data-tone="offline"]');
+    await banner.waitFor({ state: "detached", timeout: 30_000 });
+    await controlNode(dataDir, "stop");
+    try {
+      await banner.waitFor({ timeout: 30_000 });
+      await page.getByRole("heading", { name: "Running now" }).waitFor();
+    } finally {
+      await controlNode(dataDir, "start");
+    }
+    await banner.waitFor({ state: "detached", timeout: 60_000 });
+    await page.evaluate(() => {
+      (globalThis as unknown as { location: { hash: string } }).location.hash = "#/usage";
+    });
+    await page.getByText("Runs today", { exact: true }).waitFor({ timeout: 45_000 });
+  });
+
+  async function startFixtureRun(title: string, prompt: string): Promise<string> {
+    const { runners } = (await apiJson("/v1/runners")) as { runners: { id: string }[] };
+    const runnerId = runners[0]?.id;
     expect(runnerId).toBeTruthy();
 
     const providerAccountId = await eventually(async () => {
@@ -346,21 +400,59 @@ describe("desktop shell", () => {
         accounts: { id: string; kind: string; runnerId?: string; state: string }[];
       };
       return list.accounts.find(
-        (a) => a.kind === "localCli" && a.runnerId === runnerId && a.state === "active",
+        (account) =>
+          account.kind === "localCli" &&
+          account.runnerId === runnerId &&
+          account.state === "active",
       )?.id;
     }, 30_000);
 
-    const started = (await apiJson("/v1/runs", {
+    const run = (await apiJson("/v1/runs", {
       method: "POST",
-      body: JSON.stringify({
-        runnerId,
-        providerAccountId,
-        folder,
-        title: "E2E behavioral run",
-        prompt: "work on task",
-      }),
+      body: JSON.stringify({ runnerId, providerAccountId, folder, title, prompt }),
     })) as { id: string };
-    const runId = started.id;
+    return run.id;
+  }
+
+  it("puts terminal failures in Home’s Needs you section", async () => {
+    const title = "Failed fixture run";
+    const runId = await startFixtureRun(title, "fail on purpose");
+    await eventually(async () => {
+      const run = (await apiJson(`/v1/runs/${runId}`)) as { state: string };
+      return run.state === "failed" ? true : undefined;
+    }, 30_000);
+    await page.evaluate(() => {
+      (globalThis as unknown as { location: { hash: string } }).location.hash = "#/home";
+    });
+    await page.locator('section[aria-labelledby="needs-you"]').getByText(title).click();
+    await page.waitForURL((url) => url.hash === `#/runs/${runId}`);
+    await page.getByText("Run failed").waitFor({ timeout: 30_000 });
+    await page.getByRole("tab", { name: "Terminal" }).click();
+    await page.locator(".xterm-rows").getByText("fixture failed", { exact: false }).waitFor();
+  });
+
+  async function overviewProgress(): Promise<string[]> {
+    await page.evaluate(() => {
+      (globalThis as unknown as { location: { hash: string } }).location.hash = "#/overview";
+    });
+    const complete = page.locator(".dw-overview__setup-chip");
+    const checklist = page.locator(".dw-setup");
+    await checklist.or(complete).waitFor({ timeout: 30_000 });
+    if (await complete.isVisible()) await complete.click();
+    await checklist.waitFor();
+    return checklist
+      .locator(".dw-checklist-item")
+      .evaluateAll((items) =>
+        items.map(
+          (item) =>
+            (item as { getAttribute(name: string): string | null }).getAttribute("data-state") ??
+            "",
+        ),
+      );
+  }
+
+  it("starts a live run through the node and runner, streams events, and survives quit", async () => {
+    const runId = await startFixtureRun("E2E behavioral run", "work on task");
 
     // Navigate directly to the run view and verify timeline events stream in.
     await page.evaluate((id) => {
@@ -371,16 +463,84 @@ describe("desktop shell", () => {
       .getByText("Working on task", { exact: true })
       .waitFor({ state: "visible", timeout: 30_000 });
 
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
+    await page.getByText("Paused at a checkpoint").waitFor({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Resume", exact: true }).click();
+    await page.waitForURL(
+      (url) => url.hash !== `#/runs/${runId}` && url.hash.startsWith("#/runs/"),
+    );
+    await page
+      .locator(".dw-timeline-event")
+      .getByText("Working on task", { exact: true })
+      .waitFor();
+    const resumedId = new URL(page.url()).hash.replace("#/runs/", "");
+
+    const progressBeforeQuit = await overviewProgress();
+    expect(progressBeforeQuit.slice(0, 2)).toEqual(["done", "done"]);
+
     // Quit Electron and verify the run is still active on the node.
     await saveCoverage?.();
     saveCoverage = undefined;
     await app?.close();
     app = undefined;
 
-    const after = (await apiJson(`/v1/runs/${runId}`)) as { state: string };
+    const after = (await apiJson(`/v1/runs/${resumedId}`)) as { state: string };
     expect(["running", "starting"]).toContain(after.state);
 
-    // Cleanly stop the run on the node.
-    await apiJson(`/v1/runs/${runId}/stop`, { method: "POST" });
+    page = await launch(dataDir);
+    await page.locator(".dw-app").waitFor({ timeout: 60_000 });
+    expect(await overviewProgress()).toEqual(progressBeforeQuit);
+
+    await page.evaluate((id) => {
+      (globalThis as unknown as { location: { hash: string } }).location.hash = `#/runs/${id}`;
+    }, resumedId);
+    await page.getByRole("button", { name: "Stop", exact: true }).click();
+    await page.getByText("Stopped", { exact: true }).first().waitFor({ timeout: 30_000 });
+  });
+
+  it("shows usage figures recorded by a run", async () => {
+    await page.evaluate(() => {
+      (globalThis as unknown as { location: { hash: string } }).location.hash = "#/usage";
+    });
+    const usage = page.locator('section[aria-labelledby="usage-runs"]');
+    await usage.getByText("E2E behavioral run", { exact: true }).first().waitFor();
+    await expect.poll(() => usage.textContent()).toContain("$0.42");
+  });
+
+  it("shows a paused run when its machine restarts", async () => {
+    const runId = await startFixtureRun("Run interrupted by a runner restart", "working on a task");
+    await page.evaluate((id) => {
+      (globalThis as unknown as { location: { hash: string } }).location.hash = `#/runs/${id}`;
+    }, runId);
+    await page
+      .locator(".dw-timeline-event")
+      .getByText("Working on task", { exact: true })
+      .waitFor();
+    await daemon?.stop();
+    daemon = await startRunner();
+    await page.getByText("Run paused", { exact: true }).waitFor({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Stop", exact: true }).click();
+    await page.getByText("Stopped", { exact: true }).first().waitFor({ timeout: 30_000 });
+  });
+
+  it("shows an account limit reset and can resume and stop the paused run", async () => {
+    const runId = await startFixtureRun(
+      "Run paused at the account limit",
+      "reach the account limit",
+    );
+    await page.evaluate((id) => {
+      (globalThis as unknown as { location: { hash: string } }).location.hash = `#/runs/${id}`;
+    }, runId);
+    await page.getByText("Paused: the account reached its limit").waitFor({ timeout: 30_000 });
+    await expect
+      .poll(() => page.locator(".dw-banner").first().textContent())
+      .toMatch(/resets at \d\d:\d\d/);
+    await page.getByRole("button", { name: "Resume", exact: true }).click();
+    await page.waitForURL(
+      (url) => url.hash !== `#/runs/${runId}` && url.hash.startsWith("#/runs/"),
+    );
+    await page.getByText("Paused: the account reached its limit").waitFor({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Stop", exact: true }).click();
+    await page.getByText("Stopped", { exact: true }).first().waitFor({ timeout: 30_000 });
   });
 });

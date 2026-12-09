@@ -386,7 +386,7 @@ export function SetupChecklist({
         />
         <div className="dw-setup__items">
           {list.items.map((item) => {
-            const body = bodies[item.id];
+            const body = item.state === "pending" ? undefined : bodies[item.id];
             return (
               <ChecklistItem
                 key={item.id}

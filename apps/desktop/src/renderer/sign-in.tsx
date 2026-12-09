@@ -158,8 +158,8 @@ export function StartingSurface({
  * Figma states Touch ID (with Waiting and Locked), Password (Wrong password), Recovery code;
  * plus Continue when quick start left a local unlock secret (no password the owner chose).
  */
-export type SignInMode = "touchId" | "password" | "recovery" | "continue";
-export type Attempt = "passkey" | "password" | "recovery" | "continue";
+export type SignInMode = "touchId" | "password" | "recovery";
+export type Attempt = "passkey" | "password" | "recovery";
 
 /**
  * A message key with its values, rendered at display time so it follows a live language switch.
@@ -179,11 +179,6 @@ export interface SignInState {
    * it could only fail, so the password comes first (Touch ID stays one button away).
    */
   passkeyHere: boolean;
-  /**
-   * Quick start left a Keychain-held unlock secret: offer Continue instead of a password field
-   * the owner cannot fill.
-   */
-  localUnlock: boolean;
   mode: SignInMode;
   /**
    * The server asked for a two-step code after a right password (two-step sign-in is on and
@@ -219,19 +214,14 @@ export type SignInAction =
 export function initialSignInState(
   reason: "expired" | "locked" | null,
   passkeyHere = true,
-  localUnlock = false,
 ): SignInState {
   let notice: Notice | null = null;
   if (reason === "locked") notice = { key: "error.session_locked", tone: "info" };
-  // Skip setup never set a password, so a signed-out session is not a failed confirmation.
-  else if (reason === "expired" && !localUnlock)
-    notice = { key: "error.unauthorized", tone: "info" };
+  else if (reason === "expired") notice = { key: "error.unauthorized", tone: "info" };
   return {
-    touchId: localUnlock && !passkeyHere ? false : null,
+    touchId: null,
     passkeyHere,
-    localUnlock,
-    // Continue when there is no password to type; Touch ID still leads when a passkey is here.
-    mode: localUnlock && !passkeyHere ? "continue" : "password",
+    mode: "password",
     twoStep: false,
     pending: null,
     fieldError: null,
@@ -246,12 +236,12 @@ function refusedPasskey(
   settled: SignInState,
   reason: Extract<SignInFailure, { passkey: string }>,
 ): SignInState {
-  // No platform authenticator after all (Touch ID turned off): password, or Continue for skip.
+  // No platform authenticator after all (Touch ID turned off): offer the password only.
   if (reason.passkey === "unavailable") {
     return {
       ...settled,
       touchId: false,
-      mode: settled.localUnlock ? "continue" : "password",
+      mode: "password",
       notice: failure("signIn.passkeyFailed"),
     };
   }
@@ -298,7 +288,7 @@ function refusedApiCode(
       ...settled,
       touchId: false,
       passkeyHere: false,
-      mode: settled.localUnlock ? "continue" : "password",
+      mode: "password",
       notice: failure("error.no_passkey"),
     };
   }
@@ -350,16 +340,8 @@ function refused(
 
 function availableMode(state: SignInState, touchId: boolean): SignInMode {
   // Touch ID first when this Mac has it and a passkey of the owner's is bound to it;
-  // otherwise password, or Continue when quick start left a local unlock secret.
-  if (
-    (state.mode === "password" || state.mode === "continue") &&
-    !state.twoStep &&
-    touchId &&
-    state.passkeyHere
-  ) {
-    return "touchId";
-  }
-  if (state.localUnlock && !state.passkeyHere) return "continue";
+  // otherwise straight to the password.
+  if (state.mode === "password" && !state.twoStep && touchId && state.passkeyHere) return "touchId";
   return state.mode;
 }
 
@@ -427,7 +409,6 @@ export function SignIn({
   reason,
   ownerName,
   passkeyHere,
-  localUnlock = false,
   host,
 }: Readonly<{
   reason: "expired" | "locked" | null;
@@ -435,16 +416,12 @@ export function SignIn({
   ownerName: string | null;
   /** Whether the owner has a passkey bound to this device (Touch ID leads only then). */
   passkeyHere: boolean;
-  /**
-   * Quick start left a Keychain-held unlock secret: Continue instead of a password field.
-   */
-  localUnlock?: boolean;
   /** The server's host on a server connection; null when Diwan runs on this Mac. */
   host: string | null;
 }>): React.JSX.Element {
   const { t } = useT();
   const [state, dispatch] = useReducer(signInReducer, null, () =>
-    initialSignInState(reason, passkeyHere, localUnlock),
+    initialSignInState(reason, passkeyHere),
   );
   const [password, setPassword] = useState("");
   const [twoStepCode, setTwoStepCode] = useState("");
@@ -505,20 +482,6 @@ export function SignIn({
     await runPasskeySignIn(dispatch);
   };
 
-  const continueLocal = async () => {
-    if (busy) return;
-    dispatch({ type: "start", attempt: "continue" });
-    const outcome = await desktop.session.continueLocalUnlock().catch((error: unknown) => {
-      console.error("local unlock failed", error);
-      return { ok: false as const, code: "internal" as const, retryAfterSeconds: null };
-    });
-    if (!outcome.ok) {
-      dispatch({ type: "failed", attempt: "continue", failure: outcome, now: Date.now() });
-    }
-    // Signed in: keep Continue loading until this screen is replaced. Clearing it first
-    // paints the same Continue page again before Home.
-  };
-
   const submit = async (event: SyntheticEvent, attempt: "password" | "recovery") => {
     event.preventDefault();
     const value = attempt === "password" ? password : code.trim();
@@ -538,7 +501,7 @@ export function SignIn({
   };
 
   const screen = useRef<HTMLDivElement>(null);
-  useEscapeSignIn(screen, busy, state.mode, state.touchId, state.localUnlock, setMode);
+  useEscapeSignIn(screen, busy, state.mode, state.touchId, setMode);
 
   return (
     <div className="dw-sign-in-screen" ref={screen}>
@@ -567,7 +530,6 @@ export function SignIn({
             setMode={setMode}
             dispatch={dispatch}
             onTouchId={() => void signInWithTouchId()}
-            onContinue={() => void continueLocal()}
             onSubmit={submit}
           />
         </div>
@@ -582,14 +544,10 @@ export function escapeMode(
   touchId: boolean | null,
   busy: boolean,
   key: string,
-  localUnlock = false,
 ): SignInMode | null {
   if (key !== "Escape" || busy) return null;
-  if (mode === "recovery") {
-    if (touchId === true) return "touchId";
-    return localUnlock ? "continue" : "password";
-  }
-  if ((mode === "password" || mode === "continue") && touchId === true) return "touchId";
+  if (mode === "recovery") return touchId === true ? "touchId" : "password";
+  if (mode === "password" && touchId === true) return "touchId";
   return null;
 }
 
@@ -684,7 +642,6 @@ function useEscapeSignIn(
   busy: boolean,
   mode: SignInMode,
   touchId: boolean | null,
-  localUnlock: boolean,
   setMode: (mode: SignInMode) => void,
 ): void {
   // Esc goes back: from the recovery code, and from the password to Touch ID. Only keys from
@@ -693,14 +650,14 @@ function useEscapeSignIn(
     const element = screen.current;
     if (element === null) return;
     const onKey = (event: globalThis.KeyboardEvent) => {
-      const next = escapeMode(mode, touchId, busy, event.key, localUnlock);
+      const next = escapeMode(mode, touchId, busy, event.key);
       if (next !== null) setMode(next);
     };
     element.addEventListener("keydown", onKey);
     return () => {
       element.removeEventListener("keydown", onKey);
     };
-  }, [screen, busy, mode, touchId, localUnlock, setMode]);
+  }, [screen, busy, mode, touchId, setMode]);
 }
 
 type SignInActionsProps = Readonly<{
@@ -720,16 +677,14 @@ type SignInActionsProps = Readonly<{
   setMode: (mode: SignInMode) => void;
   dispatch: React.Dispatch<SignInAction>;
   onTouchId: () => void;
-  onContinue: () => void;
   onSubmit: (event: SyntheticEvent, attempt: "password" | "recovery") => Promise<void>;
 }>;
 
 function SignInActions(props: SignInActionsProps): React.JSX.Element | null {
-  // No passkey on this Mac: lead with the password / Continue without waiting for the UVPA check
+  // No passkey on this Mac: lead with the password without waiting for the UVPA check
   // (U9). Only wait when Touch ID might lead (passkeyHere and still probing).
   if (props.state.touchId === null && props.state.passkeyHere) return null;
   if (props.state.mode === "touchId") return <SignInTouchIdActions {...props} />;
-  if (props.state.mode === "continue") return <SignInContinueActions {...props} />;
   if (props.state.mode === "password") return <SignInPasswordForm {...props} />;
   return <SignInRecoveryForm {...props} />;
 }
@@ -760,7 +715,6 @@ function SignInTouchIdActions({
   buttonsRef,
   setMode,
   onTouchId,
-  onContinue,
 }: SignInActionsProps): React.JSX.Element {
   const { t } = useT();
   return (
@@ -778,55 +732,18 @@ function SignInTouchIdActions({
         >
           {t("signIn.touchId")}
         </CapsuleButton>
-        {state.localUnlock ? (
-          <CapsuleButton
-            variant="Glass"
-            size="LG"
-            loading={state.pending === "continue"}
-            disabled={busy || locked}
-            onClick={onContinue}
-          >
-            {t("signIn.continue")}
-          </CapsuleButton>
-        ) : (
-          <CapsuleButton
-            variant="Glass"
-            size="LG"
-            disabled={busy || locked}
-            onClick={() => {
-              setMode("password");
-            }}
-          >
-            {t("signIn.usePassword")}
-          </CapsuleButton>
-        )}
-      </div>
-      {!state.localUnlock && recoveryLinkOf(busy, setMode, t)}
-    </div>
-  );
-}
-
-function SignInContinueActions({
-  state,
-  busy,
-  locked,
-  buttonsRef,
-  onContinue,
-}: SignInActionsProps): React.JSX.Element {
-  const { t } = useT();
-  return (
-    <div className="dw-sign-in-screen__actions">
-      <div className="dw-sign-in-screen__buttons" ref={buttonsRef}>
         <CapsuleButton
-          variant="Prominent"
+          variant="Glass"
           size="LG"
-          loading={state.pending === "continue"}
           disabled={busy || locked}
-          onClick={onContinue}
+          onClick={() => {
+            setMode("password");
+          }}
         >
-          {t("signIn.continue")}
+          {t("signIn.usePassword")}
         </CapsuleButton>
       </div>
+      {recoveryLinkOf(busy, setMode, t)}
     </div>
   );
 }

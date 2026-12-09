@@ -130,6 +130,18 @@ export const isActive = (run: Run): boolean =>
 export const isLive = (run: Run): boolean =>
   ["queued", "starting", "running", "waiting", "rate_limited"].includes(run.state);
 
+/** Waiting runs come from the active list. Terminal failures come from recent history. */
+export function needsAttention<T extends Pick<Run, "id" | "state">>(
+  active: readonly T[],
+  recent: readonly T[],
+): T[] {
+  const activeIds = new Set(active.map(({ id }) => id));
+  return [
+    ...active.filter(({ state }) => state === "waiting"),
+    ...recent.filter(({ id, state }) => state === "failed" && !activeIds.has(id)),
+  ];
+}
+
 /** 24-hour time in the UI language (Western digits). */
 export function formatTime(iso: string, intl: string): string {
   return new Intl.DateTimeFormat(intl, {

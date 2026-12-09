@@ -6,7 +6,6 @@ import { type FlowState, type Step, initialState, reduce } from "./flow.js";
 import { render, stubActions } from "./test-render.js";
 
 const { StepsLayout, serverStatusLine } = await import("./steps-layout.js");
-const { QuickSkipView } = await import("./chrome.js");
 const { backTarget, canJumpToStep } = await import("./use-first-run.js");
 
 const fresh = (): FlowState => initialState("Asia/Dubai");
@@ -158,7 +157,7 @@ describe("Step by step pages", () => {
     expect(failed).toContain("You already have a workspace with this name.");
   });
 
-  it("allows going back from B2 to B1 when owner creation is deferred and supports QuickSkipView", () => {
+  it("allows going back from B2 to B1 when owner creation is deferred", () => {
     const deferredAbout = at("about", { ownerDeferred: true });
     expect(backTarget(deferredAbout)).toBe("owner");
     expect(canJumpToStep(deferredAbout, "owner")).toBe(true);
@@ -169,61 +168,7 @@ describe("Step by step pages", () => {
     expect(backTarget(committedAbout)).toBeUndefined();
     expect(canJumpToStep(committedAbout, "owner")).toBe(false);
 
-    const skipHtml = render(QuickSkipView, {
-      toolbar: createElement("div"),
-      initialName: "Nasr",
-      busy: false,
-      error: null,
-      controlPlane: null,
-      onSubmit: () => undefined,
-      onBack: () => undefined,
-      onRetryControlPlane: () => undefined,
-    });
-    expect(skipHtml).toContain("Just your name");
-    expect(skipHtml).toContain("What should Diwan call you?");
-    expect(skipHtml).toContain('value="Nasr"');
-    expect(skipHtml).toContain("Start Diwan");
-    expect(skipHtml).toContain("Customise setup");
-    expect(skipHtml).not.toContain("Back to full setup");
-    expect(prominent(skipHtml)).not.toContain("disabled");
-
-    const starting = render(QuickSkipView, {
-      toolbar: createElement("div"),
-      initialName: "Nasr",
-      busy: false,
-      error: null,
-      controlPlane: {
-        phase: "starting",
-        components: [],
-        serverUrl: null,
-        setupCodeAvailable: false,
-        error: null,
-        progress: { stage: "installing", percent: 38 },
-      },
-      onSubmit: () => undefined,
-      onBack: () => undefined,
-      onRetryControlPlane: () => undefined,
-    });
-    expect(starting).toContain("Starting on this Mac");
-    expect(starting).toContain("38%");
-    expect(prominent(starting)).toContain("disabled");
-
-    // Ready alone is not enough: a name is still required before Start Diwan.
-    const readyNeedsName = render(QuickSkipView, {
-      toolbar: createElement("div"),
-      initialName: "",
-      busy: false,
-      error: null,
-      controlPlane: ready,
-      onSubmit: () => undefined,
-      onBack: () => undefined,
-      onRetryControlPlane: () => undefined,
-    });
-    expect(readyNeedsName).toContain("Ready on this Mac");
-    expect(readyNeedsName).toContain("Enter your name to open Diwan.");
-    expect(prominent(readyNeedsName)).toContain("disabled");
-
-    // Leaving Skip keeps the typed name so Customise setup / return to Skip restore it.
+    // The guided flow keeps both names in its draft.
     const kept = [
       { type: "owner_field" as const, field: "fullName" as const, value: "Nasr Aldin" },
       { type: "owner_field" as const, field: "preferredName" as const, value: "Nasr Aldin" },

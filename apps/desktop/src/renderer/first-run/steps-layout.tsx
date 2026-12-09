@@ -93,7 +93,6 @@ export function StepsLayout({
   toolbar,
   controlPlane,
   onSignIn,
-  onSkipSetup,
   shell = true,
 }: Readonly<LayoutProps>): React.JSX.Element {
   const { t, dir } = useT();
@@ -251,7 +250,6 @@ export function StepsLayout({
         void actions.retryControlPlane();
       }}
       onGoToStep={actions.goToStep}
-      {...(onSkipSetup === undefined ? {} : { onSkipSetup })}
     >
       {pageBody}
     </GuidedWindow>

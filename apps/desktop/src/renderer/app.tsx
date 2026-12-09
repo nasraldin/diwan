@@ -277,7 +277,6 @@ function renderAppScreen(args: {
         reason={session.reason}
         ownerName={session.ownerName}
         passkeyHere={session.passkeyHere}
-        localUnlock={session.localUnlock}
         host={connection?.kind === "server" ? connection.host : null}
       />
     );
@@ -331,7 +330,6 @@ function FirstRunScreen({
             reason={ended.reason}
             ownerName={ended.ownerName}
             passkeyHere={ended.passkeyHere}
-            localUnlock={ended.localUnlock}
             host={connection?.kind === "server" ? connection.host : null}
           />
         )

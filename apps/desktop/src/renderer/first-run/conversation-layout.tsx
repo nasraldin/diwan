@@ -63,7 +63,6 @@ export function ConversationLayout({
   toolbar,
   controlPlane,
   onSignIn,
-  onSkipSetup,
   shell = true,
   asides: controlledAsides,
   onAside,
@@ -503,7 +502,6 @@ export function ConversationLayout({
         void actions.retryControlPlane();
       }}
       onGoToStep={actions.goToStep}
-      {...(onSkipSetup === undefined ? {} : { onSkipSetup })}
     >
       {pageBody}
     </GuidedWindow>

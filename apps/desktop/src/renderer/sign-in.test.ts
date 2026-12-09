@@ -22,35 +22,6 @@ describe("S12 Sign in state", () => {
     },
   );
 
-  it.each(["en", "ar"] as const)(
-    "offers Continue instead of a password when local unlock is available in %s",
-    (locale) => {
-      const html = render(
-        SignIn,
-        {
-          reason: null,
-          ownerName: "Nasr",
-          host: null,
-          passkeyHere: false,
-          localUnlock: true,
-        },
-        locale,
-      );
-      expect(html).not.toContain('type="password"');
-      expect(html).toContain(locale === "en" ? "Continue" : "متابعة");
-      expect(html).not.toContain(locale === "en" ? "No password was set" : "لم تُضبط كلمة مرور");
-    },
-  );
-
-  it("starts on Continue when local unlock is set and no passkey is bound", () => {
-    expect(initialSignInState(null, false, true)).toMatchObject({
-      mode: "continue",
-      localUnlock: true,
-      passkeyHere: false,
-      touchId: false,
-    });
-  });
-
   it.each(["en", "ar"] as const)("uses the globe LocaleMenu in the top corner in %s", (locale) => {
     const html = render(
       SignIn,
@@ -72,7 +43,6 @@ describe("S12 Sign in state", () => {
       key: "error.unauthorized",
       tone: "info",
     });
-    expect(initialSignInState("expired", false, true).notice).toBeNull();
     expect(initialSignInState("locked").notice).toEqual({
       key: "error.session_locked",
       tone: "info",

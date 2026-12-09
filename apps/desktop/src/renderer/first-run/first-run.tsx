@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ConnectionState, ControlPlaneStatus, FlowLayout } from "../../main/api.js";
 import { useT } from "../i18n.js";
 import { EASE_SMOOTH, SCREEN_TRANSITION } from "../motion.js";
-import { FlowToolbar, GuidedWindow, QuickSkipView, timeLeftKey } from "./chrome.js";
+import { FlowToolbar, GuidedWindow, timeLeftKey } from "./chrome.js";
 import { ConversationLayout } from "./conversation-layout.js";
 import { type FlowState, STEP_NUMBER, stepIndex } from "./flow.js";
 import { localisedSuggestion } from "./forms.js";
@@ -22,8 +22,6 @@ export interface LayoutProps {
   connection: ConnectionState;
   /** A2 server "Sign in instead": the server already has an owner. */
   onSignIn: () => void;
-  /** Quick personal start: ask only for a name and apply smart local defaults. */
-  onSkipSetup?: () => void;
   /**
    * When false, only the page is returned. First run keeps one window chrome mounted
    * so switching Conversation and Step by step does not replay the whole window.
@@ -57,7 +55,6 @@ export function FirstRun({
   else if (connection.kind === "server") place = connection.url;
   const [state, actions] = useFirstRun(initial, { controlPlane, onWorkspace: onDone, place });
   const [asides, setAsides] = useState<readonly Aside[]>([]);
-  const [skipOpen, setSkipOpen] = useState(false);
   const { locale, t } = useT();
   const { dispatch } = actions;
   const addAside = useCallback((entry: Aside) => {
@@ -99,11 +96,8 @@ export function FirstRun({
     if (next !== null) dispatch({ type: "workspace", change: { name: next } });
   }, [locale, name, state.busy, dispatch]);
 
-  const toolbar = <FlowToolbar layout={layout} onLayout={onLayout} showLayout={!skipOpen} />;
+  const toolbar = <FlowToolbar layout={layout} onLayout={onLayout} />;
   const viewState = needsResume ? { ...state, step: state.furthestStep, error: null } : state;
-  const openSkip = useCallback(() => {
-    setSkipOpen(true);
-  }, []);
   const props: LayoutProps = {
     state: viewState,
     actions,
@@ -111,37 +105,10 @@ export function FirstRun({
     controlPlane,
     connection,
     onSignIn,
-    onSkipSetup: openSkip,
   };
   let viewKey: string;
   let screen: React.JSX.Element;
-  if (skipOpen) {
-    viewKey = "quick-skip";
-    const initialName = state.owner.preferredName.trim() || state.owner.fullName.trim();
-    screen = (
-      <QuickSkipView
-        toolbar={toolbar}
-        initialName={initialName}
-        busy={state.busy}
-        error={state.error}
-        controlPlane={controlPlane}
-        onSubmit={(displayName) => {
-          void actions.quickStart(displayName, t("firstRun.workspace.suggestHome"));
-        }}
-        onBack={(displayName) => {
-          if (displayName !== "") {
-            // Keep exactly what they typed so Customise setup and a later Skip restore it.
-            dispatch({ type: "owner_field", field: "fullName", value: displayName });
-            dispatch({ type: "owner_field", field: "preferredName", value: displayName });
-          }
-          setSkipOpen(false);
-        }}
-        onRetryControlPlane={() => {
-          void actions.retryControlPlane();
-        }}
-      />
-    );
-  } else if (state.step === "welcome") {
+  if (state.step === "welcome") {
     viewKey = `welcome-${layout}`;
     screen = <Welcome {...props} layout={layout} />;
   } else {
@@ -162,7 +129,6 @@ export function FirstRun({
           void actions.retryControlPlane();
         }}
         onGoToStep={actions.goToStep}
-        onSkipSetup={openSkip}
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div

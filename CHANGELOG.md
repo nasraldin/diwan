@@ -17,6 +17,8 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
+- Require a password and recovery-code confirmation during owner setup. Show recent failed runs in Home and report run-control or setup failures with a way to retry. Include the app icon in the packaged About window ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
 - Open the desktop UI workflows from their regular pages, including Board lifecycle tabs, Inbox, Assistant, Settings, and System. The New project wizard carries its draft into the provisioning walkthrough ([#149](https://github.com/nasraldin/diwan/pull/149)).
 
 - Refine the Home and workspace setup previews for the original Assistant and onboarding flows ([#149](https://github.com/nasraldin/diwan/pull/149)).

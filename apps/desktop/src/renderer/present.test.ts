@@ -6,9 +6,17 @@ import {
   KNOWN_RUN_ERRORS,
   agentOfProvider,
   greetingKey,
+  needsAttention,
   runErrorKey,
   toolLabel,
 } from "./present.js";
+
+it("keeps waiting runs and recent failures visible without duplicating a run", () => {
+  const waiting = { id: "a", state: "waiting" } as const;
+  const failed = { id: "b", state: "failed" } as const;
+  const running = { id: "c", state: "running" } as const;
+  expect(needsAttention([waiting, running], [failed, waiting, running])).toEqual([waiting, failed]);
+});
 
 describe("run errors in the page's language (DIW-113 R4)", () => {
   it("has English and Arabic text for every failure code it claims to know", () => {

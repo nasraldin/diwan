@@ -93,7 +93,6 @@ describe("OwnerSession places", () => {
       reason: null,
       ownerName: null,
       passkeyHere: false,
-      localUnlock: false,
     });
     expect(sent).toEqual([]);
   });
@@ -109,7 +108,6 @@ describe("OwnerSession places", () => {
       reason: null,
       ownerName: "Nasr",
       passkeyHere: false,
-      localUnlock: false,
     });
     sent.length = 0;
     await session.signInWithPassword("whatever it is");
@@ -172,7 +170,6 @@ describe("OwnerSession place changes during a refresh (S1)", () => {
       reason: null,
       ownerName: null,
       passkeyHere: false,
-      localUnlock: false,
     });
     await session.signInWithPassword("whatever it is");
     const toB = sent.filter((request) => request.url.startsWith(B.url));
@@ -685,150 +682,5 @@ describe("a 401 whose refresh or retry ends after the session moved (N1)", () =>
     const answer = await session.call(getOwner, {});
     expect(answer.status).toBe(401);
     expect(states.at(-1)).toMatchObject({ status: "signed_out", reason: "expired" });
-  });
-});
-
-describe("quick-start local unlock after Sign out", () => {
-  const passphrase = "quick-start-generated-passphrase";
-  const created = {
-    owner: {
-      id: "0c4f6a7e-1b2c-4d3e-8f90-123456789abc",
-      fullName: "Nasr",
-      preferredName: "Nasr",
-      email: "nasr@diwan.local",
-      passkeys: [],
-      timezone: "Asia/Dubai",
-      workingHours: { days: [7, 1, 2, 3, 4], start: "09:00", end: "18:00" },
-      updatePreference: "balanced",
-      createdAt: new Date().toISOString(),
-      twoStepEnabled: false,
-    },
-    device: {
-      id: DEVICE.deviceId,
-      name: "Mac",
-      platform: "macos",
-      locale: "en",
-      lastSeenAt: new Date().toISOString(),
-      revokedAt: null,
-      createdAt: new Date().toISOString(),
-      confirmedAt: new Date().toISOString(),
-    },
-    session: {
-      id: "5b1e2f3a-4c5d-4e6f-8a7b-9c0d1e2f3a4b",
-      deviceId: DEVICE.deviceId,
-      createdAt: new Date().toISOString(),
-      lastActiveAt: new Date().toISOString(),
-      authenticatedAt: new Date().toISOString(),
-      expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
-      idleLockMinutes: 30,
-    },
-    tokens: tokens("q"),
-    deviceKey: DEVICE.deviceKey,
-    recoveryCodesLeft: 10,
-    recoveryCodes: { codes: Array.from({ length: 10 }, () => "ABCDE-FGHJK") },
-  };
-
-  async function quickStartSession() {
-    const dataDir = await mkdtemp(join(tmpdir(), "diwan-session-"));
-    const protector = new MemoryKeyProtector();
-    const passwords: string[] = [];
-    const session = new OwnerSession({
-      dataDir,
-      protector,
-      device: () => ({ name: "Mac", platform: "macos", locale: "en" }),
-      onChange: () => undefined,
-      fetch: (input, init) => {
-        const url = new URL(input instanceof Request ? input.url : input.toString());
-        const body = JSON.parse(typeof init?.body === "string" ? init.body : "{}") as {
-          password?: string;
-          rememberLocalUnlock?: boolean;
-        };
-        if (url.pathname === "/v1/owner") {
-          expect(body.rememberLocalUnlock).toBeUndefined();
-          passwords.push(body.password ?? "");
-          return Promise.resolve(Response.json(created, { status: 201 }));
-        }
-        if (url.pathname === "/v1/auth/sign-in/password") {
-          passwords.push(body.password ?? "");
-          return Promise.resolve(
-            body.password === passphrase
-              ? Response.json({
-                  ...created,
-                  tokens: tokens("u"),
-                  recoveryCodes: undefined,
-                })
-              : Response.json(
-                  { code: "unauthorized", issues: [], retryAfterSeconds: null },
-                  { status: 401 },
-                ),
-          );
-        }
-        if (url.pathname === "/v1/auth/sign-out") {
-          return Promise.resolve(Response.json(created.session));
-        }
-        return Promise.resolve(Response.json({}, { status: 404 }));
-      },
-    });
-    await session.setServer(A.url, "this_mac");
-    return { session, passwords, dataDir, protector };
-  }
-
-  it("remembers a quick-start secret, signs out with localUnlock, and Continues without a typed password", async () => {
-    const { session, passwords, dataDir, protector } = await quickStartSession();
-    expect(
-      await session.createOwner(
-        {
-          fullName: "Nasr",
-          preferredName: "Nasr",
-          email: "nasr@diwan.local",
-          password: passphrase,
-          timezone: "Asia/Dubai",
-          rememberLocalUnlock: true,
-        },
-        null,
-      ),
-    ).toMatchObject({ ok: true });
-    expect(session.state()).toEqual({ status: "signed_in", ownerName: "Nasr" });
-
-    await session.signOut();
-    expect(session.state()).toEqual({
-      status: "signed_out",
-      reason: null,
-      ownerName: "Nasr",
-      passkeyHere: false,
-      localUnlock: true,
-    });
-    const saved = JSON.parse(
-      (await protector.decrypt(await readFile(join(dataDir, "session.bin")))).plainText,
-    ) as { localUnlockSecret: string | null; refreshToken: string | null };
-    expect(saved.refreshToken).toBeNull();
-    expect(saved.localUnlockSecret).toBe(passphrase);
-
-    expect(await session.continueLocalUnlock()).toEqual({ ok: true });
-    expect(session.state()).toEqual({ status: "signed_in", ownerName: "Nasr" });
-    expect(passwords).toEqual([passphrase, passphrase]);
-  });
-
-  it("does not offer local unlock when the owner chose the password", async () => {
-    const { session } = await quickStartSession();
-    expect(
-      await session.createOwner(
-        {
-          fullName: "Nasr",
-          preferredName: "Nasr",
-          email: "nasr@diwan.local",
-          password: passphrase,
-          timezone: "Asia/Dubai",
-        },
-        null,
-      ),
-    ).toMatchObject({ ok: true });
-    await session.signOut();
-    expect(session.state()).toMatchObject({ localUnlock: false });
-    expect(await session.continueLocalUnlock()).toEqual({
-      ok: false,
-      code: "unauthorized",
-      retryAfterSeconds: null,
-    });
   });
 });

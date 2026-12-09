@@ -2,6 +2,8 @@
 
 ## Home
 
+Recent failed runs appear under **Needs you**. If Diwan can’t load your runs, choose **Try again** in that section.
+
 Home greets you and shows **Running now**: every run on your machines, live. The sidebar holds **Home**, **Board**, **Agents**, **Usage** and **Settings**; its button at the top folds it to icons.
 
 ![Home with a run](images/home-running.jpg)

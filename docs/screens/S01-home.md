@@ -69,9 +69,9 @@ Built in `apps/desktop` from section `79:2`: the greeting, the summary line, **R
 ## Implementation (Home against Figma `79:2`, design-system branch)
 Owner rule: no demo data. Surfaces that wait on a later task stay empty or locked with a *Why?* tooltip naming what is missing.
 
-- **Needs you** always shows. Waiting and failed runs render as *Task Card Compact*. With none, the *All clear* empty state (*Nothing needs you*, body that names how many agents are working, *Open board*). Approvals and agent questions wait on DIW-403 / DIW-216; the empty head shows *Why?* for that.
+- **Needs you** always shows. Waiting runs and recent failed runs render as *Task Card Compact*. Once both run lists load and the event stream is connected, an empty list shows the *All clear* empty state (*Nothing needs you*, body that names how many agents are working, *Open board*). Approvals and agent questions wait on DIW-403 / DIW-216. The empty header shows *Why?*. If the run lists fail, the section offers *Try again*.
 - **Since you last looked** lists recent finished runs (`succeeded` / `handed_off`) in a *Digest Card* with an honest byline (not a Manager retro). The Manager digest itself waits on DIW-505.
-- **Paused** warning banner when every live run is paused (`shell.globalPaused`); its action opens the existing pause/resume confirm. Pause all confirm was already in the shell.
+- **Paused** warning banner when every live run is paused (`shell.globalPaused`); its action opens the existing pause/resume confirm. The confirmation stays open if any run fails to update, and the shell refreshes the run list.
 - **Ready queue** under *Usage today* stays locked with *Why?* until work items exist (DIW-209).
 - Still later: workspace switcher and projects, Toolbar Search and Ask Diwan as Figma draws them, approval/question cards and *Approve all*, a live Ready queue.
 

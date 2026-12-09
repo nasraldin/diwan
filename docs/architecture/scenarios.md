@@ -41,7 +41,10 @@ sequenceDiagram
   App->>Node: create owner (local socket: no setup code)
   Node->>DB: owner, device, session
   Node-->>App: session tokens
-  Owner->>App: passkey or Touch ID, recovery codes, workspace (B1b–B3)
+  Owner->>App: set up passkey or skip (B1b)
+  Owner->>App: confirm recovery codes are saved (B1c)
+  Owner->>App: create workspace (B3)
+  App->>Node: save workspace
   App->>App: quit
   Note over Node: the node and the API keep running
 ```

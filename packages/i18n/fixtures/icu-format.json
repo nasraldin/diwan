@@ -6791,13 +6791,6 @@
       "expected": "Sign in"
     },
     {
-      "id": "en signIn.continue",
-      "locale": "en-GB",
-      "message": "Continue",
-      "args": {},
-      "expected": "Continue"
-    },
-    {
       "id": "en signIn.localUnlockLead",
       "locale": "en-GB",
       "message": "No password was set on this Mac. Continue to open Diwan.",
@@ -8814,69 +8807,6 @@
         "step": "Account"
       },
       "expected": "Go back to Account"
-    },
-    {
-      "id": "en firstRun.skip.action",
-      "locale": "en-GB",
-      "message": "Skip setup",
-      "args": {},
-      "expected": "Skip setup"
-    },
-    {
-      "id": "en firstRun.skip.title",
-      "locale": "en-GB",
-      "message": "Just your name",
-      "args": {},
-      "expected": "Just your name"
-    },
-    {
-      "id": "en firstRun.skip.lead",
-      "locale": "en-GB",
-      "message": "We’ll use smart local defaults on this Mac. You can customise everything in Settings later.",
-      "args": {},
-      "expected": "We’ll use smart local defaults on this Mac. You can customise everything in Settings later."
-    },
-    {
-      "id": "en firstRun.skip.nameLabel",
-      "locale": "en-GB",
-      "message": "What should Diwan call you?",
-      "args": {},
-      "expected": "What should Diwan call you?"
-    },
-    {
-      "id": "en firstRun.skip.namePlaceholder",
-      "locale": "en-GB",
-      "message": "Your name",
-      "args": {},
-      "expected": "Your name"
-    },
-    {
-      "id": "en firstRun.skip.start",
-      "locale": "en-GB",
-      "message": "Start Diwan",
-      "args": {},
-      "expected": "Start Diwan"
-    },
-    {
-      "id": "en firstRun.skip.starting",
-      "locale": "en-GB",
-      "message": "Getting Diwan ready…",
-      "args": {},
-      "expected": "Getting Diwan ready…"
-    },
-    {
-      "id": "en firstRun.skip.needName",
-      "locale": "en-GB",
-      "message": "Enter your name to open Diwan.",
-      "args": {},
-      "expected": "Enter your name to open Diwan."
-    },
-    {
-      "id": "en firstRun.skip.customiseSetup",
-      "locale": "en-GB",
-      "message": "Customise setup",
-      "args": {},
-      "expected": "Customise setup"
     },
     {
       "id": "en firstRun.where.title",
@@ -12284,6 +12214,13 @@
       "expected": "New project"
     },
     {
+      "id": "en overview.inventoryError",
+      "locale": "en-GB",
+      "message": "Couldn’t load setup information",
+      "args": {},
+      "expected": "Couldn’t load setup information"
+    },
+    {
       "id": "en overview.setupComplete",
       "locale": "en-GB",
       "message": "Setup complete",
@@ -13884,6 +13821,13 @@
       "message": "Switch language",
       "args": {},
       "expected": "Switch language"
+    },
+    {
+      "id": "en shell.pauseModal.failed",
+      "locale": "en-GB",
+      "message": "Some runs couldn’t be updated",
+      "args": {},
+      "expected": "Some runs couldn’t be updated"
     },
     {
       "id": "en shell.pauseModal.noRuns",
@@ -39466,13 +39410,6 @@
       "expected": "تسجيل الدخول"
     },
     {
-      "id": "ar signIn.continue",
-      "locale": "ar-u-nu-latn",
-      "message": "متابعة",
-      "args": {},
-      "expected": "متابعة"
-    },
-    {
       "id": "ar signIn.localUnlockLead",
       "locale": "ar-u-nu-latn",
       "message": "لم تُضبط كلمة مرور على جهاز ⁦Mac⁩ هذا. تابع لفتح ديوان.",
@@ -41489,69 +41426,6 @@
         "step": "Account"
       },
       "expected": "العودة إلى ⁨Account⁩"
-    },
-    {
-      "id": "ar firstRun.skip.action",
-      "locale": "ar-u-nu-latn",
-      "message": "تخطّي الإعداد",
-      "args": {},
-      "expected": "تخطّي الإعداد"
-    },
-    {
-      "id": "ar firstRun.skip.title",
-      "locale": "ar-u-nu-latn",
-      "message": "اسمك فقط لنبدأ",
-      "args": {},
-      "expected": "اسمك فقط لنبدأ"
-    },
-    {
-      "id": "ar firstRun.skip.lead",
-      "locale": "ar-u-nu-latn",
-      "message": "سنعتمد إعدادات محلية جاهزة على جهاز ⁦Mac⁩ هذا، ويمكنك تخصيص كل شيء لاحقًا من الإعدادات.",
-      "args": {},
-      "expected": "سنعتمد إعدادات محلية جاهزة على جهاز ⁦Mac⁩ هذا، ويمكنك تخصيص كل شيء لاحقًا من الإعدادات."
-    },
-    {
-      "id": "ar firstRun.skip.nameLabel",
-      "locale": "ar-u-nu-latn",
-      "message": "كيف تحب أن يناديك ديوان؟",
-      "args": {},
-      "expected": "كيف تحب أن يناديك ديوان؟"
-    },
-    {
-      "id": "ar firstRun.skip.namePlaceholder",
-      "locale": "ar-u-nu-latn",
-      "message": "اسمك",
-      "args": {},
-      "expected": "اسمك"
-    },
-    {
-      "id": "ar firstRun.skip.start",
-      "locale": "ar-u-nu-latn",
-      "message": "ابدأ استخدام ديوان",
-      "args": {},
-      "expected": "ابدأ استخدام ديوان"
-    },
-    {
-      "id": "ar firstRun.skip.starting",
-      "locale": "ar-u-nu-latn",
-      "message": "جارٍ تجهيز ديوان…",
-      "args": {},
-      "expected": "جارٍ تجهيز ديوان…"
-    },
-    {
-      "id": "ar firstRun.skip.needName",
-      "locale": "ar-u-nu-latn",
-      "message": "أدخل اسمك لفتح ديوان.",
-      "args": {},
-      "expected": "أدخل اسمك لفتح ديوان."
-    },
-    {
-      "id": "ar firstRun.skip.customiseSetup",
-      "locale": "ar-u-nu-latn",
-      "message": "تخصيص الإعداد",
-      "args": {},
-      "expected": "تخصيص الإعداد"
     },
     {
       "id": "ar firstRun.where.title",
@@ -44959,6 +44833,13 @@
       "expected": "مشروع جديد"
     },
     {
+      "id": "ar overview.inventoryError",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر تحميل معلومات الإعداد",
+      "args": {},
+      "expected": "تعذّر تحميل معلومات الإعداد"
+    },
+    {
       "id": "ar overview.setupComplete",
       "locale": "ar-u-nu-latn",
       "message": "اكتمل الإعداد",
@@ -46559,6 +46440,13 @@
       "message": "تبديل اللغة",
       "args": {},
       "expected": "تبديل اللغة"
+    },
+    {
+      "id": "ar shell.pauseModal.failed",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر تحديث بعض عمليات التشغيل",
+      "args": {},
+      "expected": "تعذّر تحديث بعض عمليات التشغيل"
     },
     {
       "id": "ar shell.pauseModal.noRuns",

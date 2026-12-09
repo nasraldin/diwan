@@ -9,10 +9,9 @@ import {
   useState,
 } from "react";
 
-import { api } from "../api.js";
-import { useServerEvents } from "../api.js";
+import { api, subscribeConnection, useServerEvents } from "../api.js";
 import { navigate } from "../route.js";
-import { isLive } from "../present.js";
+import { isActive, isLive, needsAttention } from "../present.js";
 
 export type SidePanelTab = "inbox" | "assistant";
 export type SideWorkspaceDock = "side" | "bottom" | "full";
@@ -33,6 +32,8 @@ interface ShellContextValue {
   accounts: ProviderAccount[];
   /** Machines and accounts have both come back once, so the setup checklist can be worked out. */
   inventoryLoaded: boolean;
+  inventoryFailed: boolean;
+  attentionStatus: "loading" | "ready" | "error";
   workspaces: Workspace[];
   activeWorkspace: Workspace | null;
   setActiveWorkspaceId: (id: string) => void;
@@ -52,6 +53,7 @@ interface ShellContextValue {
   startRunOpen: boolean;
   setStartRunOpen: (open: boolean) => void;
   pauseConfirmOpen: boolean;
+  confirmResume: boolean;
   setPauseConfirmOpen: (open: boolean) => void;
   toast: string | null;
   showToast: (message: string) => void;
@@ -62,9 +64,12 @@ interface ShellContextValue {
   onlineRunnerCount: number;
   globalPaused: boolean;
   pauseBusy: boolean;
+  pauseFailed: boolean;
   pauseAllLiveRuns: () => Promise<void>;
   resumeAllPausedRuns: () => Promise<void>;
 }
+
+type FetchStatus = "loading" | "ready" | "error";
 
 const ShellContext = createContext<ShellContextValue | null>(null);
 
@@ -87,8 +92,9 @@ export function ShellProvider({
   const [recentRuns, setRecentRuns] = useState<Run[]>([]);
   const [runners, setRunners] = useState<Runner[]>([]);
   const [accounts, setAccounts] = useState<ProviderAccount[]>([]);
-  const [runnersLoaded, setRunnersLoaded] = useState(false);
-  const [accountsLoaded, setAccountsLoaded] = useState(false);
+  const [runnerStatus, setRunnerStatus] = useState<FetchStatus>("loading");
+  const [accountStatus, setAccountStatus] = useState<FetchStatus>("loading");
+  const [recentStatus, setRecentStatus] = useState<FetchStatus>("loading");
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string>("");
   const [failed, setFailed] = useState(false);
@@ -99,7 +105,8 @@ export function ShellProvider({
   const [sideWorkspaceDock, setSideWorkspaceDock] = useState<SideWorkspaceDock>("side");
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [startRunOpen, setStartRunOpen] = useState(false);
-  const [pauseConfirmOpen, setPauseConfirmOpen] = useState(false);
+  const [bulkOperation, setBulkOperation] = useState<"pause" | "resume" | null>(null);
+  const [pauseFailed, setPauseFailed] = useState(false);
   const [pauseBusy, setPauseBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -150,20 +157,32 @@ export function ShellProvider({
         setFailed(true);
       },
     );
-    void api.listRuns("recent").then(setRecentRuns, () => undefined);
+    void api.listRuns("recent").then(
+      (list) => {
+        setRecentRuns(list);
+        setRecentStatus("ready");
+      },
+      () => {
+        setRecentStatus("error");
+      },
+    );
     void api.listRunners().then(
       (list) => {
         setRunners(list);
-        setRunnersLoaded(true);
+        setRunnerStatus("ready");
       },
-      () => undefined,
+      () => {
+        setRunnerStatus("error");
+      },
     );
     void api.listProviderAccounts().then(
       (list) => {
         setAccounts(list);
-        setAccountsLoaded(true);
+        setAccountStatus("ready");
       },
-      () => undefined,
+      () => {
+        setAccountStatus("error");
+      },
     );
     void api.listWorkspaces().then(
       (list) => {
@@ -178,7 +197,14 @@ export function ShellProvider({
     void api.getOwner().then(setOwner, () => undefined);
   }, []);
 
-  useEffect(refresh, [refresh]);
+  useEffect(() => {
+    refresh();
+    let disconnected = false;
+    return subscribeConnection(({ connected }) => {
+      if (connected && disconnected) refresh();
+      disconnected = !connected;
+    });
+  }, [refresh]);
 
   useServerEvents((event) => {
     if (event.type === "run.updated") {
@@ -186,8 +212,7 @@ export function ShellProvider({
       setRuns((current) => {
         if (current === null) return current;
         const others = current.filter((each) => each.id !== run.id);
-        const active = ["queued", "starting", "running", "waiting", "paused", "rate_limited"];
-        return active.includes(run.state) ? [...others, run].sort(byStart) : others;
+        return isActive(run) ? [...others, run].sort(byStart) : others;
       });
       setRecentRuns((current) => {
         const others = current.filter((each) => each.id !== run.id);
@@ -203,6 +228,20 @@ export function ShellProvider({
       setAccounts((current) => [...current.filter((each) => each.id !== account.id), account]);
     }
   });
+
+  const liveRunCount = (runs ?? []).filter(isLive).length;
+  const pausedRunCount = (runs ?? []).filter((run) => run.state === "paused").length;
+  const globalPaused = liveRunCount === 0 && pausedRunCount > 0;
+  const setPauseConfirmOpen = useCallback(
+    (open: boolean) => {
+      if (pauseBusy) return;
+      setPauseFailed(false);
+      setBulkOperation((current) =>
+        open ? (current ?? (globalPaused ? "resume" : "pause")) : null,
+      );
+    },
+    [globalPaused, pauseBusy],
+  );
 
   // Keyboard shortcuts at the shell level (⌘K, ⌘J, ⌘⇧P)
   useEffect(() => {
@@ -236,45 +275,44 @@ export function ShellProvider({
     return () => {
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, []);
+  }, [setPauseConfirmOpen]);
 
-  const activeList = runs ?? [];
-  const liveRunCount = activeList.filter(isLive).length;
-  const pausedRunCount = activeList.filter((r) => r.state === "paused").length;
-  const needsYouRuns = useMemo(
-    () => activeList.filter((r) => r.state === "waiting" || r.state === "failed"),
-    [activeList],
-  );
+  const needsYouRuns = useMemo(() => needsAttention(runs ?? [], recentRuns), [runs, recentRuns]);
+  const attentionStatus =
+    failed || recentStatus === "error" ? "error" : runs === null ? "loading" : recentStatus;
   const onlineRunnerCount = runners.filter((r) => r.state === "online").length;
-  const globalPaused = liveRunCount === 0 && pausedRunCount > 0;
   const activeWorkspace =
     workspaces.find((w) => w.id === activeWorkspaceId) ?? workspaces[0] ?? null;
 
-  const pauseAllLiveRuns = useCallback(async () => {
-    const targets = (runs ?? []).filter(isLive);
-    if (targets.length === 0) return;
-    setPauseBusy(true);
-    try {
-      await Promise.all(targets.map((r) => api.pauseRun(r.id)));
-      refresh();
-    } finally {
-      setPauseBusy(false);
-      setPauseConfirmOpen(false);
-    }
-  }, [runs, refresh]);
-
-  const resumeAllPausedRuns = useCallback(async () => {
-    const targets = (runs ?? []).filter((r) => r.state === "paused");
-    if (targets.length === 0) return;
-    setPauseBusy(true);
-    try {
-      await Promise.all(targets.map((r) => api.resumeRun(r.id)));
-      refresh();
-    } finally {
-      setPauseBusy(false);
-      setPauseConfirmOpen(false);
-    }
-  }, [runs, refresh]);
+  const changeRuns = useCallback(
+    async (targets: Run[], change: (id: string) => Promise<Run>) => {
+      if (targets.length === 0) return;
+      setPauseBusy(true);
+      setPauseFailed(false);
+      try {
+        const settled = await Promise.allSettled(targets.map(({ id }) => change(id)));
+        const failed = settled.some((result) => result.status === "rejected");
+        setPauseFailed(failed);
+        if (!failed) setBulkOperation(null);
+      } finally {
+        refresh();
+        setPauseBusy(false);
+      }
+    },
+    [refresh],
+  );
+  const pauseAllLiveRuns = useCallback(
+    () => changeRuns((runs ?? []).filter(isLive), api.pauseRun),
+    [changeRuns, runs],
+  );
+  const resumeAllPausedRuns = useCallback(
+    () =>
+      changeRuns(
+        (runs ?? []).filter((run) => run.state === "paused"),
+        api.resumeRun,
+      ),
+    [changeRuns, runs],
+  );
 
   const value = useMemo<ShellContextValue>(
     () => ({
@@ -284,7 +322,9 @@ export function ShellProvider({
       recentRuns,
       runners,
       accounts,
-      inventoryLoaded: runnersLoaded && accountsLoaded,
+      inventoryLoaded: runnerStatus === "ready" && accountStatus === "ready",
+      inventoryFailed: runnerStatus === "error" || accountStatus === "error",
+      attentionStatus,
       workspaces,
       activeWorkspace,
       setActiveWorkspaceId,
@@ -302,7 +342,8 @@ export function ShellProvider({
       setCommandPaletteOpen,
       startRunOpen,
       setStartRunOpen,
-      pauseConfirmOpen,
+      pauseConfirmOpen: bulkOperation !== null,
+      confirmResume: bulkOperation === "resume",
       setPauseConfirmOpen,
       toast,
       showToast,
@@ -312,6 +353,7 @@ export function ShellProvider({
       onlineRunnerCount,
       globalPaused,
       pauseBusy,
+      pauseFailed,
       pauseAllLiveRuns,
       resumeAllPausedRuns,
     }),
@@ -322,8 +364,9 @@ export function ShellProvider({
       recentRuns,
       runners,
       accounts,
-      runnersLoaded,
-      accountsLoaded,
+      runnerStatus,
+      accountStatus,
+      attentionStatus,
       workspaces,
       activeWorkspace,
       failed,
@@ -336,7 +379,8 @@ export function ShellProvider({
       sideWorkspaceDock,
       commandPaletteOpen,
       startRunOpen,
-      pauseConfirmOpen,
+      bulkOperation,
+      setPauseConfirmOpen,
       toast,
       showToast,
       liveRunCount,
@@ -345,6 +389,7 @@ export function ShellProvider({
       onlineRunnerCount,
       globalPaused,
       pauseBusy,
+      pauseFailed,
       pauseAllLiveRuns,
       resumeAllPausedRuns,
     ],

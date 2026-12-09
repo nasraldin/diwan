@@ -12,3 +12,14 @@
 ## Before merge
 
 - Check Platform CI and the SonarQube Quality Gate for the new head of [PR #149](https://github.com/nasraldin/diwan/pull/149).
+
+## PR #149 review follow-up (DIW-111, DIW-112, DIW-113)
+
+- Removed Quick Start's generated password and passwordless Continue. Guided setup asks for a password, offers a passkey, and keeps workspace creation behind recovery-code confirmation. Deferred setup and the workspace submission share the in-flight owner creation.
+- Home and Overview show waiting runs and recent failures. Overview reports inventory errors and keeps later checklist cards closed until their prerequisite is met. Bulk run controls keep the original operation and report failed requests while refreshing current run state.
+- Packaged About uses the bundled app icon on macOS and Windows as well as Linux. The scanner job now resumes slow Semgrep wheel transfers within a bounded budget and verifies the pinned checksum.
+- Restored first-run passkey, restart, revocation, Arabic, remote connection and password-lock scenarios, plus renderer access denial, run failure, pause and resume, and reconnect coverage.
+- Preview data created using the removed Quick Start path may lack a usable sign-in method. In the earlier preview, a freshly authenticated owner can generate recovery codes in Settings before upgrading. There is no automatic credential migration.
+- The local macOS Tart guest did not boot within 180 seconds. Use Platform CI to verify macOS and Windows after pushing the follow-up.
+- Linux VM verification passed 17 tests, with the packaged-only test skipped. That run covered deferred recovery-code confirmation, setup progress across an app restart, and run stop after relaunch. The added terminal, Usage, runner restart, and account-limit scenarios are being verified in a separate VM run.
+- The local scanner download resumed successfully after its first transfer timeout. Bash syntax, ShellCheck, actionlint, and repository governance checks passed.

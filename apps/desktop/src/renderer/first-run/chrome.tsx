@@ -3,11 +3,9 @@ import {
   CapsuleButton,
   Icon,
   type IconName,
-  InlineAlert,
   LogoSymbol,
   LogoWordmark,
   SoFarItem,
-  TextField,
   ToolbarControls,
   WindowBackdrop,
 } from "@diwan/ui";
@@ -170,7 +168,7 @@ export function FlowToolbar({
 }: Readonly<{
   layout: FlowLayout;
   onLayout: (layout: FlowLayout) => void;
-  /** Conversation / Step by step — only on Welcome and guided pages, not on Skip setup. */
+  /** Conversation / Step by step — shown only on screens that can switch layouts. */
   showLayout?: boolean;
 }>): React.JSX.Element {
   const { t, locale, setLocale } = useT();
@@ -368,113 +366,6 @@ function ServiceProgressCard({
 const SIDEBAR_STEPS: readonly Step[] = ["where", "owner", "about", "workspace"];
 
 /**
- * Minimal 1-field quick personal start screen when the owner chooses “Skip setup”: asks only
- * what Diwan should call them, applies local defaults on this Mac, and enters the workspace.
- */
-export function QuickSkipView({
-  toolbar,
-  initialName,
-  busy,
-  error,
-  controlPlane,
-  onSubmit,
-  onBack,
-  onRetryControlPlane,
-}: Readonly<{
-  toolbar: ReactNode;
-  initialName: string;
-  busy: boolean;
-  error: string | null;
-  controlPlane: ControlPlaneStatus | null;
-  onSubmit: (name: string) => void;
-  /** Leaves Skip setup and keeps the typed name in the flow. */
-  onBack: (name: string) => void;
-  onRetryControlPlane: () => void;
-}>): React.JSX.Element {
-  const { t } = useT();
-  const [name, setName] = useState(initialName);
-  // Wait until This Mac is ready (or leave the card when nothing has started yet).
-  const serviceBlocking =
-    controlPlane !== null &&
-    controlPlane.phase !== "ready" &&
-    controlPlane.phase !== "degraded" &&
-    controlPlane.phase !== "stopped" &&
-    controlPlane.phase !== "stopping";
-  const nameReady = name.trim() !== "";
-  const serviceReady =
-    controlPlane === null ||
-    controlPlane.phase === "ready" ||
-    controlPlane.phase === "degraded" ||
-    controlPlane.phase === "stopped" ||
-    controlPlane.phase === "stopping";
-  const canStart = nameReady && !busy && !serviceBlocking;
-  return (
-    <BrandWindow toolbar={toolbar}>
-      <motion.form
-        className="dw-flow__skip-view"
-        noValidate
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={SPRING_GENTLE}
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (canStart) onSubmit(name.trim());
-        }}
-      >
-        <BrandLogo />
-        <h1 className="dw-flow__skip-title">{t("firstRun.skip.title")}</h1>
-        <p className="dw-flow__skip-lead">{t("firstRun.skip.lead")}</p>
-        <div className="dw-flow__skip-field">
-          <TextField
-            label={t("firstRun.skip.nameLabel")}
-            placeholder={t("firstRun.skip.namePlaceholder")}
-            value={name}
-            disabled={busy}
-            autoFocus
-            autoComplete="name"
-            onChange={(event) => {
-              setName(event.currentTarget.value);
-            }}
-          />
-        </div>
-        {error !== null && <InlineAlert tone="Error" title={t(error)} />}
-        {controlPlane !== null && (
-          <div className="dw-flow__skip-service">
-            <ServiceProgressCard controlPlane={controlPlane} onRetry={onRetryControlPlane} />
-          </div>
-        )}
-        <div className="dw-flow__skip-actions">
-          <CapsuleButton
-            type="submit"
-            variant="Prominent"
-            size="LG"
-            shortcut="↵"
-            disabled={!canStart}
-            loading={busy}
-            loadingLabel={t("firstRun.skip.starting")}
-          >
-            {t("firstRun.skip.start")}
-          </CapsuleButton>
-          {!busy && serviceReady && !nameReady && (
-            <p className="dw-flow__skip-need-name">{t("firstRun.skip.needName")}</p>
-          )}
-          <CapsuleButton
-            variant="Plain"
-            size="MD"
-            disabled={busy}
-            onClick={() => {
-              onBack(name.trim());
-            }}
-          >
-            {t("firstRun.skip.customiseSetup")}
-          </CapsuleButton>
-        </div>
-      </motion.form>
-    </BrandWindow>
-  );
-}
-
-/**
  * A2–B3b: the floating glass sidebar (the brand, "So far" with the owner's answers, live local
  * service progress when running on this Mac, and the callout card), the window title ("Set up the
  * app" and the time left) and the page.
@@ -489,7 +380,6 @@ export function GuidedWindow({
   controlPlane,
   onRetryControlPlane,
   onGoToStep,
-  onSkipSetup,
 }: Readonly<{
   toolbar: ReactNode;
   state: FlowState;
@@ -506,7 +396,6 @@ export function GuidedWindow({
   /** Lets the owner click a completed sidebar step to jump back and edit it. */
   onGoToStep?: (target: Step) => void;
   /** Opens quick personal setup (name + smart local defaults). */
-  onSkipSetup?: () => void;
 }>): React.JSX.Element {
   const { t } = useT();
   const say = useSay();
@@ -608,13 +497,6 @@ export function GuidedWindow({
           </p>
           <p className="dw-flow__privacy-body">{t("firstRun.chrome.privacyBody")}</p>
         </div>
-        {onSkipSetup !== undefined && state.where !== "server" && !state.busy && (
-          <div className="dw-flow__sidebar-skip">
-            <CapsuleButton variant="Plain" size="MD" onClick={onSkipSetup}>
-              {t("firstRun.skip.action")}
-            </CapsuleButton>
-          </div>
-        )}
       </aside>
       <header className="dw-flow__title">
         <span className="dw-flow__title-main">{t("firstRun.chrome.title")}</span>

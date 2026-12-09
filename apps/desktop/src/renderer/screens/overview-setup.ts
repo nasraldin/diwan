@@ -107,7 +107,12 @@ export function setupChecklist(
   runners: readonly Runner[],
   accounts: readonly ProviderAccount[],
 ): SetupChecklist {
-  const done = new Set(ORDER.filter((id) => isDone(id, runners, accounts)));
+  const done = new Set<SetupItemId>();
+  for (const id of ORDER) {
+    if (UNAVAILABLE.has(id)) continue;
+    if (!isDone(id, runners, accounts)) break;
+    done.add(id);
+  }
   const active = ORDER.find((id) => !done.has(id) && !UNAVAILABLE.has(id)) ?? null;
   const items = ORDER.map((id, index): SetupItem => {
     let state: ChecklistItemState = "pending";

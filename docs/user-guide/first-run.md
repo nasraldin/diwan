@@ -33,7 +33,7 @@ On a Mac you are then offered **Touch ID** for daily sign-in; your password stil
 
 [عرض هذه الشاشة بالعربية](images/passkey-offer-arabic.jpg)
 
-Then **save your recovery codes**. If you lose this computer and forget your password, they are the only way back in, and each works once. **Download .txt** or **Copy** them, keep them somewhere safe, tick the box and **Continue**.
+Then **save your recovery codes**. If you lose this computer and forget your password, they are the only way back in, and each works once. Diwan asks you to confirm that you saved the codes before it creates your workspace. **Download .txt** or **Copy** them, keep them somewhere safe, tick the box and **Continue**.
 
 ![Recovery codes](images/recovery-codes.jpg)
 
