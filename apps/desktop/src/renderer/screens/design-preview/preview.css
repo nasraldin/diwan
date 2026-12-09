@@ -107,13 +107,17 @@
 
 .dw-plan-graph__node {
   position: relative;
+  min-inline-size: 0;
   margin-inline: var(--ds-space-4);
   align-self: start;
 }
 
-.dw-plan-graph__node .dw-graph-node {
+.dw-plan-graph__node .dw-graph-node,
+.dw-plan-graph__node .dw-skeleton {
+  box-sizing: border-box;
   inline-size: 100%;
   min-inline-size: 0;
+  max-inline-size: 100%;
   min-block-size: 90px;
 }
 
@@ -1889,6 +1893,7 @@
 }
 
 .dw-tray-example__menu {
+  box-sizing: border-box;
   display: grid;
   inline-size: 100%;
   padding: var(--ds-space-8);
@@ -2390,6 +2395,10 @@
   border: 0;
 }
 
+.dw-preview-rows:has(> .dw-timeline-event) {
+  padding: var(--ds-space-16);
+}
+
 .dw-run-preview .dw-select-field select {
   max-inline-size: clamp(125px, 16vw, 205px);
   font-size: 13px;
@@ -2418,13 +2427,18 @@
 }
 
 .dw-run-preview__composer {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 5;
   margin-block-start: auto;
+  padding: var(--ds-space-8) 4px;
 }
 
 .dw-run-preview__composer:not(.dw-run-preview__composer--rich) .dw-composer-rich__box {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
+  padding: var(--ds-space-6) var(--ds-space-8);
   border-radius: var(--ds-radius-full);
 }
 
@@ -2437,6 +2451,7 @@
   grid-row: 1;
   block-size: 36px;
   min-block-size: 36px;
+  padding-block: 7px;
 }
 
 .dw-run-preview__composer:not(.dw-run-preview__composer--rich) .dw-composer-rich__controls {

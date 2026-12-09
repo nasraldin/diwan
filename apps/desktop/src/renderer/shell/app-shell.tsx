@@ -858,6 +858,7 @@ export function AppShell({
             type="button"
             className="dw-toolbar-search"
             data-icon-only={iconOnly ? "true" : undefined}
+            data-tooltip={`${t("palette.trigger")} ⌘K`}
             aria-label={t("palette.placeholder")}
             onClick={() => {
               shell.setCommandPaletteOpen(true);
@@ -877,6 +878,7 @@ export function AppShell({
             className="dw-toolbar-pause"
             data-paused={shell.globalPaused ? "true" : undefined}
             data-icon-only={iconOnly ? "true" : undefined}
+            data-tooltip={t(shell.globalPaused ? "shell.resumeAll" : "shell.pauseAll")}
             aria-label={t(shell.globalPaused ? "shell.resumeAll" : "shell.pauseAll")}
             onClick={() => {
               shell.setPauseConfirmOpen(true);
@@ -893,6 +895,7 @@ export function AppShell({
             className="dw-toolbar-assistant"
             data-active={shell.sidePanel === "assistant" ? "true" : undefined}
             data-icon-only={iconOnly ? "true" : undefined}
+            data-tooltip={`${askLabel} ⌘J`}
             aria-label={askLabel}
             aria-pressed={shell.sidePanel === "assistant"}
             onClick={() => {
@@ -915,6 +918,7 @@ export function AppShell({
               icon="Bell"
               size="MD"
               label={t("inbox.title")}
+              data-tooltip={t("inbox.title")}
               aria-pressed={shell.sidePanel === "inbox"}
               onClick={() => {
                 shell.setSidePanel(shell.sidePanel === "inbox" ? null : "inbox");
@@ -927,6 +931,7 @@ export function AppShell({
             icon={dir === "rtl" ? "Sidebar" : "Sidebar RTL"}
             size="MD"
             label={t("sideWorkspace.toggle")}
+            data-tooltip={t("sideWorkspace.toggle")}
             aria-pressed={shell.sideWorkspaceOpen}
             onClick={() => {
               shell.setSideWorkspaceOpen(!shell.sideWorkspaceOpen);

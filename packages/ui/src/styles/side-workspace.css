@@ -95,6 +95,7 @@
 }
 
 .dw-side-workspace {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--ds-space-8);

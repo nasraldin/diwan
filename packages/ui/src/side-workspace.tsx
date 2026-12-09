@@ -105,6 +105,8 @@ export interface SideWorkspaceFrameProps {
   expandLabel: string;
   onPopOut?: () => void;
   popOutLabel?: string;
+  onClose?: () => void;
+  closeLabel?: string;
   children: ReactNode;
   className?: string;
 }
@@ -124,6 +126,8 @@ export function SideWorkspaceFrame({
   expandLabel,
   onPopOut,
   popOutLabel = "Open in window",
+  onClose,
+  closeLabel = "Close",
   children,
   className,
 }: Readonly<SideWorkspaceFrameProps>): React.JSX.Element {
@@ -168,6 +172,9 @@ export function SideWorkspaceFrame({
           />
           {onPopOut && (
             <GlassIconButton icon="New Window" size="SM" label={popOutLabel} onClick={onPopOut} />
+          )}
+          {onClose && (
+            <GlassIconButton icon="Close" size="SM" label={closeLabel} onClick={onClose} />
           )}
         </div>
       </div>

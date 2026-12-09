@@ -13,6 +13,7 @@ import {
   QuestionCard,
   SectionHeader,
   SettingsGroup,
+  SettingsRow,
   StatusBadge,
   Tabs,
   Tag,
@@ -727,32 +728,72 @@ export function RunPreview({
       >
         {dialog === "export" && (
           <div className="dw-review-fields">
-            <Toggle
-              label={t("workPreview.private")}
-              checked={privacy}
-              onChange={(next) => {
-                setPrivacy(next);
-                if (next) setTranscript(false);
-              }}
-            />
-            <Toggle
-              label={t("workPreview.timeline")}
-              checked={includeTimeline}
-              onChange={setIncludeTimeline}
-            />
-            <Toggle
-              label={t("workPreview.files")}
-              checked={includeFiles}
-              onChange={setIncludeFiles}
-            />
-            <Toggle label={t("runFrames.cost")} checked={includeCost} onChange={setIncludeCost} />
-            <Toggle label={t("runFrames.redact")} checked={redaction} onChange={setRedaction} />
-            <Toggle
-              label={t("runFrames.includeTranscript")}
-              checked={transcript}
-              onChange={setTranscript}
-              disabled={privacy}
-            />
+            <SettingsGroup>
+              <SettingsRow
+                label={t("workPreview.private")}
+                control={
+                  <Toggle
+                    label={t("workPreview.private")}
+                    checked={privacy}
+                    onChange={(next) => {
+                      setPrivacy(next);
+                      if (next) setTranscript(false);
+                    }}
+                  />
+                }
+              />
+              <SettingsRow
+                label={t("workPreview.timeline")}
+                control={
+                  <Toggle
+                    label={t("workPreview.timeline")}
+                    checked={includeTimeline}
+                    onChange={setIncludeTimeline}
+                  />
+                }
+              />
+              <SettingsRow
+                label={t("workPreview.files")}
+                control={
+                  <Toggle
+                    label={t("workPreview.files")}
+                    checked={includeFiles}
+                    onChange={setIncludeFiles}
+                  />
+                }
+              />
+              <SettingsRow
+                label={t("runFrames.cost")}
+                control={
+                  <Toggle
+                    label={t("runFrames.cost")}
+                    checked={includeCost}
+                    onChange={setIncludeCost}
+                  />
+                }
+              />
+              <SettingsRow
+                label={t("runFrames.redact")}
+                control={
+                  <Toggle
+                    label={t("runFrames.redact")}
+                    checked={redaction}
+                    onChange={setRedaction}
+                  />
+                }
+              />
+              <SettingsRow
+                label={t("runFrames.includeTranscript")}
+                control={
+                  <Toggle
+                    label={t("runFrames.includeTranscript")}
+                    checked={transcript}
+                    onChange={setTranscript}
+                    disabled={privacy}
+                  />
+                }
+              />
+            </SettingsGroup>
             {privacy && (
               <InlineAlert
                 tone="Warning"

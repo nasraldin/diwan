@@ -1,4 +1,6 @@
 .dw-modal-shell {
+  margin: auto;
+  inset: 0;
   padding: 0;
   border: 0;
   background: transparent;
@@ -331,6 +333,7 @@
 
 /* Side Panel Shell */
 .dw-side-panel {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   inline-size: 400px;
@@ -353,7 +356,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--ds-space-8);
-  padding: 8px 10px 4px;
+  padding: 8px 12px;
   border-block-end: 1px solid var(--ds-material-hairline);
   flex-shrink: 0;
 }
@@ -377,6 +380,7 @@
   color: var(--ds-text-secondary);
   font-size: 13px;
   font-weight: 500;
+  line-height: 1;
   cursor: pointer;
 }
 

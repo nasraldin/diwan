@@ -243,6 +243,15 @@ export function DockedSidePanel({
         setSidePanelExpanded(!sidePanelExpanded);
       }}
       expandLabel={t(sidePanelExpanded ? "sideWorkspace.collapse" : "sideWorkspace.expand")}
+      {...(sidePanel === "inbox"
+        ? {
+            onOpenWindow: () => {
+              setSidePanel(null);
+              navigate({ page: "workflow", screen: "inbox" });
+            },
+            openWindowLabel: t("desktopWorkflow.openInbox"),
+          }
+        : {})}
       onClose={() => {
         setSidePanel(null);
       }}
@@ -254,15 +263,6 @@ export function DockedSidePanel({
       header={
         sidePanel === "inbox" ? (
           <div className="dw-side-panel-head-controls">
-            <GlassIconButton
-              icon="External"
-              size="SM"
-              label={t("desktopWorkflow.openInbox")}
-              onClick={() => {
-                setSidePanel(null);
-                navigate({ page: "workflow", screen: "inbox" });
-              }}
-            />
             <Tabs
               idPrefix="inbox"
               label={t("inbox.title")}
@@ -466,8 +466,14 @@ function SideWorkspaceTerminal({ runId }: Readonly<{ runId: string }>): React.JS
 /** Dockable Side Workspace frame (S25): New tab picker, live Run Terminal, Changes overview. */
 export function DockedSideWorkspace(): React.JSX.Element | null {
   const { t } = useT();
-  const { sideWorkspaceOpen, sideWorkspaceDock, setSideWorkspaceDock, runs, workspaces } =
-    useShell();
+  const {
+    sideWorkspaceOpen,
+    setSideWorkspaceOpen,
+    sideWorkspaceDock,
+    setSideWorkspaceDock,
+    runs,
+    workspaces,
+  } = useShell();
 
   const [tabs, setTabs] = useState<SideWorkspaceTabData[]>([
     { id: "new-1", kind: "new", label: "New tab" },
@@ -546,6 +552,10 @@ export function DockedSideWorkspace(): React.JSX.Element | null {
       expandLabel={t(
         sideWorkspaceDock === "full" ? "sideWorkspace.collapse" : "sideWorkspace.expand",
       )}
+      onClose={() => {
+        setSideWorkspaceOpen(false);
+      }}
+      closeLabel={t("common.close")}
     >
       {activeTab?.kind === "new" && (
         <div className="dw-side-ws-home">

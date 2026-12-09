@@ -63,10 +63,14 @@ export function useShellChromeContext(): ShellChromeContextValue | null {
  */
 export function useRegisterShellChrome(chrome: ShellChromeState): void {
   const ctx = useContext(ShellChromeContext);
+  const setChrome = ctx?.setChrome;
   const patchKey = JSON.stringify(chrome);
 
   useEffect(() => {
-    if (ctx === null) return;
-    ctx.setChrome(chrome);
-  }, [ctx, patchKey, chrome]);
+    if (setChrome === undefined) return;
+    setChrome(chrome);
+    // Depend on the stable `setChrome` callback (not `ctx`, which changes whenever
+    // `defaults` or `override` updates) so an exiting page never re-applies its
+    // stale chrome over the incoming route.
+  }, [setChrome, patchKey]);
 }

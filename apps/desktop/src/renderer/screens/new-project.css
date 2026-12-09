@@ -1,11 +1,6 @@
 .dw-project-wizard {
   --project-wizard-rail: 260px;
   --project-wizard-gutter: var(--ds-space-24);
-  inset-inline-start: clamp(0px, calc(100vw - 992px), var(--ds-app-sidebar));
-}
-
-.dw-project-wizard::backdrop {
-  backdrop-filter: none;
 }
 
 .dw-project-wizard .dw-modal-shell__surface {
@@ -241,10 +236,6 @@
 .dw-project-wizard__summary-row {
   display: grid;
   grid-template-columns: minmax(100px, 1fr) minmax(0, 3fr) auto;
-}
-
-.dw-project-wizard-keep {
-  inset-inline-start: clamp(0px, calc(100vw - 992px), var(--ds-app-sidebar));
 }
 
 @media (max-width: 650px) {
