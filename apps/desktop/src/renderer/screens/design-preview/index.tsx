@@ -204,9 +204,17 @@ export function DesignPreviewScreen({
   const Surface = selected.Component;
   const hideBar =
     screen !== undefined &&
-    ["home", "palette", "approval", "approval-deny", "inbox", "plan", "plan-feature"].includes(
-      screen,
-    );
+    [
+      "home",
+      "board",
+      "task",
+      "palette",
+      "approval",
+      "approval-deny",
+      "inbox",
+      "plan",
+      "plan-feature",
+    ].includes(screen);
   return (
     <section className="dw-design-preview">
       {!hideBar && (

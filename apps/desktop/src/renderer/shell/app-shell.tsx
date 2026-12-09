@@ -141,7 +141,7 @@ export function AppShell({
   const home = chromeCtx?.chrome.home ?? homeProp;
   const current = chromeCtx?.chrome.current ?? currentProp;
   const appLevel = chromeCtx?.chrome.appLevel ?? false;
-  const previewHome = chromeCtx?.chrome.previewHome === true;
+  const workspacePreview = chromeCtx?.chrome.workspacePreview === true;
   const sidebar = useSidebarMode();
   const collapsed = sidebar.mode === "Collapsed";
   const sidebarRef = useRef<HTMLDivElement>(null);
@@ -518,7 +518,7 @@ export function AppShell({
               icon={item.icon}
               label={t(item.key)}
               active={activeNav === item.id}
-              {...(previewHome && collapsed ? { title: t(item.key) } : {})}
+              {...(workspacePreview && collapsed ? { title: t(item.key) } : {})}
               {...(item.id === "agents" && liveCount > 0 ? { count: String(liveCount) } : {})}
               onClick={() => {
                 if (chromeCtx?.chrome.previewNavigation && item.id in installationPreviewRoutes) {
@@ -560,7 +560,7 @@ export function AppShell({
                 }}
               />
 
-              {previewHome && (
+              {workspacePreview && (
                 <div className="dw-preview-sidebar-projects">
                   <SidebarGroupHeader mode={sidebar.mode} label={t("prefs.nav.projects")} />
                   {[

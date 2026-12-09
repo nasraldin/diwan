@@ -2,8 +2,9 @@
 
 ## Frame audit, 9 December 2026
 
-- Compared 34 additional entries against Figma, with each corresponding UI state opened in English and Arabic in both themes. The batch covers Home, Approval, Inbox with its sidebar collapsed, the Command Palette, Plan, and the app-level Workspaces, Machines and Usage views. This leaves 322 entries mapped to preview routes and still to compare individually. [Frame audit](docs/design/desktop-frame-audit.md)
+- Compared 43 additional entries against Figma, with each corresponding UI state opened in English and Arabic in both themes. The batch covers Home, Board, Approval, Inbox with its sidebar collapsed, the Command Palette, Plan, and the app-level Workspaces, Machines and Usage views. This leaves 313 entries mapped to preview routes and still to compare individually. [Frame audit](docs/design/desktop-frame-audit.md)
 - Workspace sample data now shows the installation summaries and tables. Home previews use the shared run rows and compact attention cards, and the Command Palette passes a query to the Assistant composer. Plan includes its graph skeleton and distinguishes tasks ready for the Board from those eligible for immediate dispatch.
+- The Board comparison covers nine states, including the column loading skeletons, blocked drag feedback, sortable list, and the collapsed sidebar. An additional Task Detail comparison checked its open action from the Board.
 - Desktop build and type checking, lint, existing catalog and shared UI checks, and browser renders with sample preload data. No new tests or desktop e2e.
 
 ## Desktop frame follow-up (8 December 2026)

@@ -25544,6 +25544,257 @@
       "expected": "Try “refund” or a task key."
     },
     {
+      "id": "en boardFrames.payouts",
+      "locale": "en-GB",
+      "message": "Partner payouts export",
+      "args": {},
+      "expected": "Partner payouts export"
+    },
+    {
+      "id": "en boardFrames.reminders",
+      "locale": "en-GB",
+      "message": "Booking reminders by SMS",
+      "args": {},
+      "expected": "Booking reminders by SMS"
+    },
+    {
+      "id": "en boardFrames.audit",
+      "locale": "en-GB",
+      "message": "Audit trail for refunds",
+      "args": {},
+      "expected": "Audit trail for refunds"
+    },
+    {
+      "id": "en boardFrames.calendar",
+      "locale": "en-GB",
+      "message": "Availability calendar API",
+      "args": {},
+      "expected": "Availability calendar API"
+    },
+    {
+      "id": "en boardFrames.dependency",
+      "locale": "en-GB",
+      "message": "Blocked by {key}",
+      "args": {
+        "key": "AJR-139"
+      },
+      "expected": "Blocked by AJR-139"
+    },
+    {
+      "id": "en boardFrames.calendarHandoff",
+      "locale": "en-GB",
+      "message": "Continued after a provider handoff",
+      "args": {},
+      "expected": "Continued after a provider handoff"
+    },
+    {
+      "id": "en boardFrames.collecting",
+      "locale": "en-GB",
+      "message": "Collecting verification evidence",
+      "args": {},
+      "expected": "Collecting verification evidence"
+    },
+    {
+      "id": "en boardFrames.label",
+      "locale": "en-GB",
+      "message": "Label",
+      "args": {},
+      "expected": "Label"
+    },
+    {
+      "id": "en boardFrames.anyLabel",
+      "locale": "en-GB",
+      "message": "All labels",
+      "args": {},
+      "expected": "All labels"
+    },
+    {
+      "id": "en boardFrames.anyAgent",
+      "locale": "en-GB",
+      "message": "All agents",
+      "args": {},
+      "expected": "All agents"
+    },
+    {
+      "id": "en boardFrames.anyPriority",
+      "locale": "en-GB",
+      "message": "All priorities",
+      "args": {},
+      "expected": "All priorities"
+    },
+    {
+      "id": "en boardFrames.paused",
+      "locale": "en-GB",
+      "message": "Ajrly is paused",
+      "args": {},
+      "expected": "Ajrly is paused"
+    },
+    {
+      "id": "en boardFrames.pausedBody",
+      "locale": "en-GB",
+      "message": "Agents finish their current step, then wait. Ready items stay in the queue.",
+      "args": {},
+      "expected": "Agents finish their current step, then wait. Ready items stay in the queue."
+    },
+    {
+      "id": "en boardFrames.resume",
+      "locale": "en-GB",
+      "message": "Resume project",
+      "args": {},
+      "expected": "Resume project"
+    },
+    {
+      "id": "en boardFrames.select",
+      "locale": "en-GB",
+      "message": "Select",
+      "args": {},
+      "expected": "Select"
+    },
+    {
+      "id": "en boardFrames.selectTask",
+      "locale": "en-GB",
+      "message": "Select {key}",
+      "args": {
+        "key": "AJR-142"
+      },
+      "expected": "Select AJR-142"
+    },
+    {
+      "id": "en boardFrames.updated",
+      "locale": "en-GB",
+      "message": "Updated",
+      "args": {},
+      "expected": "Updated"
+    },
+    {
+      "id": "en boardFrames.clearLead",
+      "locale": "en-GB",
+      "message": "Remove a filter to see more tasks.",
+      "args": {},
+      "expected": "Remove a filter to see more tasks."
+    },
+    {
+      "id": "en boardFrames.next",
+      "locale": "en-GB",
+      "message": "Next {key} · Builder",
+      "args": {
+        "key": "AJR-151"
+      },
+      "expected": "Next AJR-151 · Builder"
+    },
+    {
+      "id": "en boardFrames.dispatcher",
+      "locale": "en-GB",
+      "message": "See what the dispatcher will start next",
+      "args": {},
+      "expected": "See what the dispatcher will start next"
+    },
+    {
+      "id": "en boardFrames.status.queued",
+      "locale": "en-GB",
+      "message": "Queued",
+      "args": {},
+      "expected": "Queued"
+    },
+    {
+      "id": "en boardFrames.status.not_ready",
+      "locale": "en-GB",
+      "message": "Not ready",
+      "args": {},
+      "expected": "Not ready"
+    },
+    {
+      "id": "en boardFrames.status.running",
+      "locale": "en-GB",
+      "message": "Running",
+      "args": {},
+      "expected": "Running"
+    },
+    {
+      "id": "en boardFrames.status.in_review",
+      "locale": "en-GB",
+      "message": "In review",
+      "args": {},
+      "expected": "In review"
+    },
+    {
+      "id": "en boardFrames.status.needs_you",
+      "locale": "en-GB",
+      "message": "Needs you",
+      "args": {},
+      "expected": "Needs you"
+    },
+    {
+      "id": "en boardFrames.status.done",
+      "locale": "en-GB",
+      "message": "Done",
+      "args": {},
+      "expected": "Done"
+    },
+    {
+      "id": "en boardFrames.label.frontend",
+      "locale": "en-GB",
+      "message": "Frontend",
+      "args": {},
+      "expected": "Frontend"
+    },
+    {
+      "id": "en boardFrames.label.backend",
+      "locale": "en-GB",
+      "message": "Backend",
+      "args": {},
+      "expected": "Backend"
+    },
+    {
+      "id": "en boardFrames.label.api",
+      "locale": "en-GB",
+      "message": "API",
+      "args": {},
+      "expected": "API"
+    },
+    {
+      "id": "en boardFrames.label.payments",
+      "locale": "en-GB",
+      "message": "Payments",
+      "args": {},
+      "expected": "Payments"
+    },
+    {
+      "id": "en boardFrames.label.email",
+      "locale": "en-GB",
+      "message": "Email",
+      "args": {},
+      "expected": "Email"
+    },
+    {
+      "id": "en boardFrames.label.security",
+      "locale": "en-GB",
+      "message": "Security",
+      "args": {},
+      "expected": "Security"
+    },
+    {
+      "id": "en boardFrames.label.notifications",
+      "locale": "en-GB",
+      "message": "Notifications",
+      "args": {},
+      "expected": "Notifications"
+    },
+    {
+      "id": "en boardFrames.label.export",
+      "locale": "en-GB",
+      "message": "Export",
+      "args": {},
+      "expected": "Export"
+    },
+    {
+      "id": "en boardFrames.label.migration",
+      "locale": "en-GB",
+      "message": "Migration",
+      "args": {},
+      "expected": "Migration"
+    },
+    {
       "id": "ar glossary.notch",
       "locale": "ar-u-nu-latn",
       "message": "الشريط",
@@ -50805,6 +51056,257 @@
       "message": "جرّب «الاسترداد» أو مفتاح المهمة.",
       "args": {},
       "expected": "جرّب «الاسترداد» أو مفتاح المهمة."
+    },
+    {
+      "id": "ar boardFrames.payouts",
+      "locale": "ar-u-nu-latn",
+      "message": "تصدير مدفوعات الشركاء",
+      "args": {},
+      "expected": "تصدير مدفوعات الشركاء"
+    },
+    {
+      "id": "ar boardFrames.reminders",
+      "locale": "ar-u-nu-latn",
+      "message": "تذكيرات الحجز برسائل نصية",
+      "args": {},
+      "expected": "تذكيرات الحجز برسائل نصية"
+    },
+    {
+      "id": "ar boardFrames.audit",
+      "locale": "ar-u-nu-latn",
+      "message": "سجلّ تدقيق الاستردادات",
+      "args": {},
+      "expected": "سجلّ تدقيق الاستردادات"
+    },
+    {
+      "id": "ar boardFrames.calendar",
+      "locale": "ar-u-nu-latn",
+      "message": "واجهة تقويم التوفّر",
+      "args": {},
+      "expected": "واجهة تقويم التوفّر"
+    },
+    {
+      "id": "ar boardFrames.dependency",
+      "locale": "ar-u-nu-latn",
+      "message": "بانتظار {key}",
+      "args": {
+        "key": "AJR-139"
+      },
+      "expected": "بانتظار AJR-139"
+    },
+    {
+      "id": "ar boardFrames.calendarHandoff",
+      "locale": "ar-u-nu-latn",
+      "message": "تواصل العمل بعد تسليم المهمة إلى مزوّد آخر",
+      "args": {},
+      "expected": "تواصل العمل بعد تسليم المهمة إلى مزوّد آخر"
+    },
+    {
+      "id": "ar boardFrames.collecting",
+      "locale": "ar-u-nu-latn",
+      "message": "يجمع أدلة التحقّق",
+      "args": {},
+      "expected": "يجمع أدلة التحقّق"
+    },
+    {
+      "id": "ar boardFrames.label",
+      "locale": "ar-u-nu-latn",
+      "message": "التصنيف",
+      "args": {},
+      "expected": "التصنيف"
+    },
+    {
+      "id": "ar boardFrames.anyLabel",
+      "locale": "ar-u-nu-latn",
+      "message": "جميع التصنيفات",
+      "args": {},
+      "expected": "جميع التصنيفات"
+    },
+    {
+      "id": "ar boardFrames.anyAgent",
+      "locale": "ar-u-nu-latn",
+      "message": "جميع الوكلاء",
+      "args": {},
+      "expected": "جميع الوكلاء"
+    },
+    {
+      "id": "ar boardFrames.anyPriority",
+      "locale": "ar-u-nu-latn",
+      "message": "جميع الأولويات",
+      "args": {},
+      "expected": "جميع الأولويات"
+    },
+    {
+      "id": "ar boardFrames.paused",
+      "locale": "ar-u-nu-latn",
+      "message": "أجرلي متوقّفة مؤقتًا",
+      "args": {},
+      "expected": "أجرلي متوقّفة مؤقتًا"
+    },
+    {
+      "id": "ar boardFrames.pausedBody",
+      "locale": "ar-u-nu-latn",
+      "message": "يُنهي الوكلاء خطوتهم الحالية ثم ينتظرون. تبقى العناصر الجاهزة في قائمة الانتظار.",
+      "args": {},
+      "expected": "يُنهي الوكلاء خطوتهم الحالية ثم ينتظرون. تبقى العناصر الجاهزة في قائمة الانتظار."
+    },
+    {
+      "id": "ar boardFrames.resume",
+      "locale": "ar-u-nu-latn",
+      "message": "استأنف المشروع",
+      "args": {},
+      "expected": "استأنف المشروع"
+    },
+    {
+      "id": "ar boardFrames.select",
+      "locale": "ar-u-nu-latn",
+      "message": "حدّد",
+      "args": {},
+      "expected": "حدّد"
+    },
+    {
+      "id": "ar boardFrames.selectTask",
+      "locale": "ar-u-nu-latn",
+      "message": "حدّد {key}",
+      "args": {
+        "key": "AJR-142"
+      },
+      "expected": "حدّد AJR-142"
+    },
+    {
+      "id": "ar boardFrames.updated",
+      "locale": "ar-u-nu-latn",
+      "message": "آخر تحديث",
+      "args": {},
+      "expected": "آخر تحديث"
+    },
+    {
+      "id": "ar boardFrames.clearLead",
+      "locale": "ar-u-nu-latn",
+      "message": "أزل عامل تصفية لعرض مهام أخرى.",
+      "args": {},
+      "expected": "أزل عامل تصفية لعرض مهام أخرى."
+    },
+    {
+      "id": "ar boardFrames.next",
+      "locale": "ar-u-nu-latn",
+      "message": "التالي {key}، وكيل التنفيذ",
+      "args": {
+        "key": "AJR-151"
+      },
+      "expected": "التالي AJR-151، وكيل التنفيذ"
+    },
+    {
+      "id": "ar boardFrames.dispatcher",
+      "locale": "ar-u-nu-latn",
+      "message": "اعرض ما سيبدأه الموزّع تاليًا",
+      "args": {},
+      "expected": "اعرض ما سيبدأه الموزّع تاليًا"
+    },
+    {
+      "id": "ar boardFrames.status.queued",
+      "locale": "ar-u-nu-latn",
+      "message": "في قائمة الانتظار",
+      "args": {},
+      "expected": "في قائمة الانتظار"
+    },
+    {
+      "id": "ar boardFrames.status.not_ready",
+      "locale": "ar-u-nu-latn",
+      "message": "غير جاهزة",
+      "args": {},
+      "expected": "غير جاهزة"
+    },
+    {
+      "id": "ar boardFrames.status.running",
+      "locale": "ar-u-nu-latn",
+      "message": "قيد التشغيل",
+      "args": {},
+      "expected": "قيد التشغيل"
+    },
+    {
+      "id": "ar boardFrames.status.in_review",
+      "locale": "ar-u-nu-latn",
+      "message": "قيد المراجعة",
+      "args": {},
+      "expected": "قيد المراجعة"
+    },
+    {
+      "id": "ar boardFrames.status.needs_you",
+      "locale": "ar-u-nu-latn",
+      "message": "بانتظارك",
+      "args": {},
+      "expected": "بانتظارك"
+    },
+    {
+      "id": "ar boardFrames.status.done",
+      "locale": "ar-u-nu-latn",
+      "message": "مكتملة",
+      "args": {},
+      "expected": "مكتملة"
+    },
+    {
+      "id": "ar boardFrames.label.frontend",
+      "locale": "ar-u-nu-latn",
+      "message": "الواجهة",
+      "args": {},
+      "expected": "الواجهة"
+    },
+    {
+      "id": "ar boardFrames.label.backend",
+      "locale": "ar-u-nu-latn",
+      "message": "الأنظمة الخلفية",
+      "args": {},
+      "expected": "الأنظمة الخلفية"
+    },
+    {
+      "id": "ar boardFrames.label.api",
+      "locale": "ar-u-nu-latn",
+      "message": "واجهة البرمجة",
+      "args": {},
+      "expected": "واجهة البرمجة"
+    },
+    {
+      "id": "ar boardFrames.label.payments",
+      "locale": "ar-u-nu-latn",
+      "message": "المدفوعات",
+      "args": {},
+      "expected": "المدفوعات"
+    },
+    {
+      "id": "ar boardFrames.label.email",
+      "locale": "ar-u-nu-latn",
+      "message": "البريد الإلكتروني",
+      "args": {},
+      "expected": "البريد الإلكتروني"
+    },
+    {
+      "id": "ar boardFrames.label.security",
+      "locale": "ar-u-nu-latn",
+      "message": "الأمان",
+      "args": {},
+      "expected": "الأمان"
+    },
+    {
+      "id": "ar boardFrames.label.notifications",
+      "locale": "ar-u-nu-latn",
+      "message": "الإشعارات",
+      "args": {},
+      "expected": "الإشعارات"
+    },
+    {
+      "id": "ar boardFrames.label.export",
+      "locale": "ar-u-nu-latn",
+      "message": "التصدير",
+      "args": {},
+      "expected": "التصدير"
+    },
+    {
+      "id": "ar boardFrames.label.migration",
+      "locale": "ar-u-nu-latn",
+      "message": "الترحيل",
+      "args": {},
+      "expected": "الترحيل"
     },
     {
       "id": "en syntax: exact value wins over its category",

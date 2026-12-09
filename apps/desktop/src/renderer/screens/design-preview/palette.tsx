@@ -12,6 +12,7 @@ import { useT } from "../../i18n.js";
 import { navigate } from "../../route.js";
 import { AssistantPreview } from "./assistant-terminal.js";
 import { HomePreview } from "./dashboard.js";
+import { BoardPreview } from "./work.js";
 
 export function PaletteExamples(): React.JSX.Element {
   const { t, locale } = useT();
@@ -21,6 +22,7 @@ export function PaletteExamples(): React.JSX.Element {
   const [notice, setNotice] = useState<string>();
   const [assistantDraft, setAssistantDraft] = useState<string>();
   const [away, setAway] = useState(false);
+  const [adding, setAdding] = useState(false);
   const normalized = query.normalize("NFKC").toLowerCase().trim();
   const plan = normalized === t("paletteExamples.query.plan").normalize("NFKC").toLowerCase();
   const mixedQuery =
@@ -207,7 +209,7 @@ export function PaletteExamples(): React.JSX.Element {
       title: t("workPreview.add"),
       shortcut: "⌘N",
       onSelect: () => {
-        show("board");
+        setAdding(true);
       },
     },
     {
@@ -273,6 +275,7 @@ export function PaletteExamples(): React.JSX.Element {
       ...item,
       subtitle: t("paletteFrames.nearMatch"),
     }));
+  if (adding) return <BoardPreview addItem />;
   if (assistantDraft !== undefined) return <AssistantPreview initialDraft={assistantDraft} />;
 
   return (

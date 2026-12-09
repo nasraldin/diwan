@@ -10,6 +10,7 @@ import type { ActionMode } from "./mode-menu.js";
 export interface ColumnHeaderProps {
   title: string;
   count?: number;
+  capacity?: number;
   state?: "normal" | "wip-exceeded" | "awaiting-you";
   wipLabel?: string;
   onCollapse?: () => void;
@@ -21,6 +22,7 @@ export interface ColumnHeaderProps {
 export function ColumnHeader({
   title,
   count,
+  capacity,
   state = "normal",
   wipLabel,
   onCollapse,
@@ -31,7 +33,12 @@ export function ColumnHeader({
     <div className={cx("dw-col-header", className)} data-state={state}>
       <span className="dw-col-header__dot" aria-hidden="true" />
       <span className="dw-col-header__title">{title}</span>
-      {count !== undefined && <span className="dw-col-header__count dw-mono dw-ltr">{count}</span>}
+      {count !== undefined && (
+        <span className="dw-col-header__count dw-mono dw-ltr">
+          {count}
+          {capacity !== undefined ? `/${String(capacity)}` : ""}
+        </span>
+      )}
       {wipLabel && state === "wip-exceeded" && <Tag tone="danger">{wipLabel}</Tag>}
       <span className="dw-col-header__spacer" />
       {onCollapse && (
@@ -84,6 +91,7 @@ export interface DispatcherStripProps {
   count?: number;
   expanded?: boolean;
   onToggle?: () => void;
+  toggleLabel?: string;
   className?: string;
 }
 
@@ -94,6 +102,7 @@ export function DispatcherStrip({
   count,
   expanded = false,
   onToggle,
+  toggleLabel,
   className,
 }: Readonly<DispatcherStripProps>): React.JSX.Element {
   return (
@@ -107,6 +116,7 @@ export function DispatcherStrip({
           type="button"
           className="dw-dispatcher__toggle"
           aria-expanded={expanded}
+          aria-label={toggleLabel}
           onClick={onToggle}
         >
           <Icon name={expanded ? "Collapse" : "Chevron Down"} size={14} />

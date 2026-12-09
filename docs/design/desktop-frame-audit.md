@@ -4,7 +4,7 @@ Follow-up for [PR #149](https://github.com/nasraldin/diwan/pull/149) on 8 Decemb
 
 The route names below open from **Desktop design previews**. First run and sign-in use the regular desktop entry points. **Interaction checked** means the corresponding behavior was exercised in the renderer with sample data in English light and Arabic dark. **Rendered** records that the corresponding UI was opened and inspected. **Route mapped** records where to review the state and carries no individual verification claim. All 34 preview entry routes rendered at 1440 × 900 and 1000 × 760 in English and Arabic in both themes. All 48 S03 variants rendered and the sheet measured 640 px at the design width. Inbox and Library state checks also ran across the four combinations. First-run and sign-in checks used a simulated preload and covered both layouts with selected states. Pixel-level parity remains open for individual states and variants.
 
-**Compared in four variants** means the source frame was reviewed and the corresponding screen or state was opened in English light/dark and Arabic light/dark. The 9 December follow-up covered Home, Plan, Command Palette, the remaining Approval and Inbox variants, and the Workspaces, Machines and installation-wide Usage pages.
+**Compared in four variants** means the source frame was reviewed and the corresponding screen or state was opened in English light/dark and Arabic light/dark. The 9 December follow-up covered Home, Board, Plan, Command Palette, the remaining Approval and Inbox variants, and the Workspaces, Machines and installation-wide Usage pages.
 
 The table links each state to its first frame and records its sibling node IDs in the order EN light, EN dark, AR light and AR dark where those variants exist. Standalone references and historical frames have their own rows.
 
@@ -145,15 +145,15 @@ Preview route or entry point: `board`, `plan`, `project-creation`. [Figma page](
 
 | Figma state | Variant node IDs | Review |
 |---|---|---|
-| [S02 · Board](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=100-806) | `100:806`, `100:1752`, `100:2554`, `100:3514` | Route mapped |
-| [S02 · Board · Backlog open](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=100-4459) | `100:4459`, `100:5480`, `100:6482`, `100:7645` | Route mapped |
-| [S02 · Board · Drag blocked](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=100-8790) | `100:8790`, `100:9680`, `100:10554`, `100:11587` | Route mapped |
-| [S02 · Board · Loading](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=100-12605) | `100:12605`, `100:12965`, `100:13325`, `100:13794` | Route mapped |
-| [S02 · Board · Empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=100-14264) | `100:14264`, `100:14549`, `100:14832`, `100:15234` | Route mapped |
-| [S02 · Board · Paused](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=100-15635) | `100:15635`, `100:16472`, `100:17303`, `100:18279` | Route mapped |
-| [S02 · Board · Filter empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=100-19253) | `100:19253`, `100:19557`, `100:19858`, `100:20271` | Route mapped |
-| [S02 · Board · Collapsed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=128-18679) | `128:18679`, `128:19424`, `128:20159`, `128:21004` | Route mapped |
-| [S02 · Board · List](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=134-426) | `134:426`, `134:1005`, `134:1527`, `134:2118` | Route mapped |
+| [S02 · Board](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=100-806) | `100:806`, `100:1752`, `100:2554`, `100:3514` | Compared in four variants |
+| [S02 · Board · Backlog open](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=100-4459) | `100:4459`, `100:5480`, `100:6482`, `100:7645` | Compared in four variants |
+| [S02 · Board · Drag blocked](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=100-8790) | `100:8790`, `100:9680`, `100:10554`, `100:11587` | Compared in four variants |
+| [S02 · Board · Loading](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=100-12605) | `100:12605`, `100:12965`, `100:13325`, `100:13794` | Compared in four variants |
+| [S02 · Board · Empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=100-14264) | `100:14264`, `100:14549`, `100:14832`, `100:15234` | Compared in four variants |
+| [S02 · Board · Paused](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=100-15635) | `100:15635`, `100:16472`, `100:17303`, `100:18279` | Compared in four variants |
+| [S02 · Board · Filter empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=100-19253) | `100:19253`, `100:19557`, `100:19858`, `100:20271` | Compared in four variants |
+| [S02 · Board · Collapsed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=128-18679) | `128:18679`, `128:19424`, `128:20159`, `128:21004` | Compared in four variants |
+| [S02 · Board · List](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=134-426) | `134:426`, `134:1005`, `134:1527`, `134:2118` | Compared in four variants |
 | [S02 · F1 · Plan accepted](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=385-31796) | `385:31796`, `385:32497`, `385:33196`, `385:33897` | Interaction checked |
 | [S02 · F1 · Two runs started](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=385-34596) | `385:34596`, `385:35338`, `385:36079`, `385:36821` | Interaction checked |
 | [S02 · F0 · First project, empty board (Home)](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=386-47514) | `386:47514`, `386:47830`, `386:48146`, `386:48462` | Interaction checked |

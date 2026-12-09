@@ -2418,5 +2418,23 @@
       "cost": "$0.30",
       "provider": "Claude"
     }
+  },
+  "boardFrames.dependency": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "key": "AJR-139"
+    }
+  },
+  "boardFrames.selectTask": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "key": "AJR-142"
+    }
+  },
+  "boardFrames.next": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "key": "AJR-151"
+    }
   }
 }

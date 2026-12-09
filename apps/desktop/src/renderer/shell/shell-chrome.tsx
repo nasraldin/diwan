@@ -17,7 +17,7 @@ export interface ShellChromeState {
   home?: boolean;
   appLevel?: boolean;
   previewNavigation?: boolean;
-  previewHome?: boolean;
+  workspacePreview?: boolean;
   current?: AppSectionId;
   runners?: readonly Runner[];
   runs?: readonly Run[];

@@ -20,7 +20,7 @@ export function useSignedInShellDefaults(
     let current: AppSectionId | undefined;
     let home = false;
     let appLevel = false;
-    let previewHome = false;
+    let workspacePreview = false;
     let trail = [{ id: "home", content: t("nav.home") }];
 
     switch (route.page) {
@@ -70,16 +70,34 @@ export function useSignedInShellDefaults(
           Object.keys(installationPreviewRoutes) as (keyof typeof installationPreviewRoutes)[]
         ).find((id) => installationPreviewRoutes[id] === route.screen);
         appLevel = preview !== undefined;
-        previewHome =
+        workspacePreview =
           route.screen !== undefined &&
           ["home", "palette", "approval", "approval-deny", "inbox"].includes(route.screen);
-        current = previewHome ? "home" : preview;
+        const previewProject =
+          route.screen !== undefined &&
+          ["board", "task", "plan", "plan-feature"].includes(route.screen);
+        current = workspacePreview ? "home" : previewProject ? "board" : preview;
         trail = [
           {
             id: "design",
             content: t(preview === undefined ? "designPreview.title" : labels[preview]),
           },
         ];
+        if (previewProject) {
+          trail = [
+            { id: "ws", content: workspaceName },
+            { id: "project", content: "Ajrly" },
+            {
+              id: "screen",
+              content: t(
+                route.screen === "board" || route.screen === "task"
+                  ? "nav.board"
+                  : "designPreview.plan",
+              ),
+            },
+          ];
+          workspacePreview = true;
+        }
         break;
       }
       case "system":
@@ -119,7 +137,7 @@ export function useSignedInShellDefaults(
       home,
       appLevel,
       previewNavigation: appLevel && route.page === "design",
-      previewHome,
+      workspacePreview,
       ...(current === undefined ? {} : { current }),
       runners,
       runs: runs ?? [],
