@@ -8,7 +8,7 @@ describe("secretsOutsideRelease", () => {
     const files = [
       { path: ".github/workflows/release.yml", text: "x: ${{ secrets.CSC_LINK }}" },
       { path: ".github/workflows/ci.yml", text: "y: ${{ secrets.APPLE_API_KEY }}" },
-      { path: ".github/workflows/sonarqube.yml", text: "z: ${{ secrets.SONAR_TOKEN }}" },
+      { path: ".github/workflows/security.yml", text: "z: ${{ secrets.SONAR_TOKEN }}" },
       { path: ".github/workflows/other.yml", text: "w: ${{ secrets['CSC_KEY_PASSWORD'] }}" },
     ];
     assert.deepEqual(secretsOutsideRelease(files), [

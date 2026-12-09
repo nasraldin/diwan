@@ -1,0 +1,220 @@
+name: Build
+
+on:
+  workflow_call:
+    inputs:
+      scope:
+        type: string
+        default: "all"
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  desktop-macos:
+    name: desktop (macos)
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ci-macos-arm64
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: Check the preinstalled Go
+        id: go
+        run: bash .github/scripts/detect-go.sh >> "$GITHUB_OUTPUT"
+
+      - name: Set up Go (version from .go-version)
+        if: steps.go.outputs.ready != 'true'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
+      - name: Check the preinstalled Node.js
+        id: node
+        run: bash .github/scripts/detect-node.sh >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node.js (version from .nvmrc)
+        if: steps.node.outputs.ready != 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Check the preinstalled pnpm
+        id: pnpm
+        run: bash .github/scripts/detect-pnpm.sh >> "$GITHUB_OUTPUT"
+
+      - name: Set up pnpm (version from packageManager)
+        if: steps.pnpm.outputs.ready != 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+
+      # macOS ships arm64 only (electron-builder.config.mjs), so this runner installs arm64 only.
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Does the change reach the desktop app?
+        id: reach
+        env:
+          CHANGES: success
+          SCOPE: ${{ inputs.scope }}
+        run: .github/scripts/desktop-affected.sh "$CHANGES" "$SCOPE" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Build the desktop app and what it uses
+        if: steps.reach.outputs.run == 'true'
+        run: pnpm turbo run build --filter=@diwan/desktop...
+
+      # Without RELEASE=1 electron-builder writes the app bundle (ad-hoc signed), not a DMG.
+      - name: Package for macOS
+        if: steps.reach.outputs.run == 'true'
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: pnpm --filter @diwan/desktop run package
+
+      - name: List the packages
+        if: steps.reach.outputs.run == 'true'
+        run: ls -ld apps/desktop/release/mac*/*.app
+
+  desktop-linux:
+    name: desktop (linux)
+    if: ${{ !cancelled() }}
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && fromJSON('["self-hosted","linux"]') || 'ci-proxmox-linux' }}
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: Check the preinstalled Go
+        id: go
+        run: bash .github/scripts/detect-go.sh >> "$GITHUB_OUTPUT"
+
+      - name: Set up Go (version from .go-version)
+        if: steps.go.outputs.ready != 'true'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
+      - name: Check the preinstalled Node.js
+        id: node
+        run: bash .github/scripts/detect-node.sh >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node.js (version from .nvmrc)
+        if: steps.node.outputs.ready != 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Check the preinstalled pnpm
+        id: pnpm
+        run: bash .github/scripts/detect-pnpm.sh >> "$GITHUB_OUTPUT"
+
+      - name: Set up pnpm (version from packageManager)
+        if: steps.pnpm.outputs.ready != 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+
+      - name: Install
+        run: pnpm install --frozen-lockfile --cpu=x64 --cpu=arm64
+
+      - name: Does the change reach the desktop app?
+        id: reach
+        env:
+          CHANGES: success
+          SCOPE: ${{ inputs.scope }}
+        run: .github/scripts/desktop-affected.sh "$CHANGES" "$SCOPE" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Build the desktop app and what it uses
+        if: steps.reach.outputs.run == 'true'
+        run: pnpm turbo run build --filter=@diwan/desktop...
+
+      - name: Package for Linux
+        if: steps.reach.outputs.run == 'true'
+        run: pnpm --filter @diwan/desktop run package:linux
+
+      - name: List the packages
+        if: steps.reach.outputs.run == 'true'
+        run: ls -l apps/desktop/release/*.AppImage apps/desktop/release/*.deb
+
+  desktop-windows:
+    name: desktop (windows)
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: [ci-windows-arm64]
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: Check the preinstalled Go
+        id: go
+        run: bash .github/scripts/detect-go.sh >> "$GITHUB_OUTPUT"
+
+      - name: Set up Go (version from .go-version)
+        if: steps.go.outputs.ready != 'true'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
+      - name: Check the preinstalled Node.js
+        id: node
+        run: bash .github/scripts/detect-node.sh >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node.js (version from .nvmrc)
+        if: steps.node.outputs.ready != 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Check the preinstalled pnpm
+        id: pnpm
+        run: bash .github/scripts/detect-pnpm.sh >> "$GITHUB_OUTPUT"
+
+      - name: Set up pnpm (version from packageManager)
+        if: steps.pnpm.outputs.ready != 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Install
+        env:
+          PNPM_STORE: ${{ runner.temp }}/../.ci-pnpm-store
+        run: pnpm install --frozen-lockfile --prefer-offline --store-dir "$PNPM_STORE" --cpu=x64 --cpu=arm64
+
+      - name: Does the change reach the desktop app?
+        id: reach
+        env:
+          CHANGES: success
+          SCOPE: ${{ inputs.scope }}
+        run: .github/scripts/desktop-affected.sh "$CHANGES" "$SCOPE" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Build the desktop app and what it uses
+        if: steps.reach.outputs.run == 'true'
+        run: pnpm turbo run build --filter=@diwan/desktop...
+
+      - name: Package for Windows
+        if: steps.reach.outputs.run == 'true'
+        run: pnpm --filter @diwan/desktop run package:win
+
+      - name: List the packages
+        if: steps.reach.outputs.run == 'true'
+        run: ls -l apps/desktop/release/*-setup.exe

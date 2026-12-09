@@ -1,40 +1,228 @@
-name: sonarqube
-
-# Official SonarQube scan (SonarSource/sonarqube-scan-action).
-# Docs:
-#   https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/ci-based-analysis/github-actions-for-sonarcloud
-#   https://github.com/SonarSource/sonarqube-scan-action
+# Quality & Security: every security scanner, the code scanning analyses (CodeQL, Scorecard) and
+# the SonarQube scan with its coverage. Each job runs once per event:
+# - pull request: scanners, CodeQL, Scorecard (publishes nothing for a pull request), SonarQube
+#   (private PR project, see docs/engineering/sonarqube.md).
+# - push to main: CodeQL, Scorecard and SonarQube. The release workflow calls this file with
+#   `release: true` and gets the scanners only, so a push runs each job exactly once.
+# - schedule: CodeQL and Scorecard. Reusable calls from ci.yml never run CodeQL, Scorecard or
+#   SonarQube (they need permissions the release caller does not grant).
 #
-# Runs only after the owner sets repository Variables (and the token Secret).
-# Until then the job is skipped, not failed.
-#
-# Owner setup (GitHub → Settings → Secrets and variables → Actions):
+# Owner setup for SonarQube (GitHub → Settings → Secrets and variables → Actions):
 #   Secret:    SONAR_TOKEN          — analysis token from SonarQube Cloud or Server
 #   Variable:  SONAR_PROJECT_KEY    — project key from the Sonar project
 #   Variable:  SONAR_HOST_URL       — Server URL only (leave empty for SonarQube Cloud)
 # Organization (SonarQube Cloud only) is commented out below; not needed for now.
-#
-# This job installs a Sonar-supported Node LTS for the JS/TS analyzer. The repo .nvmrc may
-# be newer than the analyzer supports. The runner image must provide unzip,
-# curl, gpg and dirmngr (SonarQube scan action prerequisites for self-hosted runners); the
-# job only checks them.
+# The SonarQube jobs install a Sonar-supported Node LTS for the JS/TS analyzer. The repo .nvmrc
+# may be newer than the analyzer supports. The runner image must provide unzip, curl, gpg and
+# dirmngr (SonarQube scan action prerequisites for self-hosted runners); the job only checks them.
+name: Quality & Security
+
 on:
   push:
     branches: [main]
-  pull_request:
-    types: [opened, synchronize, reopened]
+  branch_protection_rule:
+  schedule:
+    - cron: "17 5 * * 1"
+    - cron: "30 1 * * 6"
+  workflow_call:
+    inputs:
+      release:
+        description: "Set by the release workflow's Platform CI on a push to main: run the scanners only."
+        type: boolean
+        default: false
+      code:
+        type: boolean
+        default: true
+      security_config:
+        type: boolean
+        default: true
+    secrets:
+      SONAR_TOKEN:
+        required: false
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: sonarqube-${{ github.ref }}
+  group: quality-security-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  TURBO_TELEMETRY_DISABLED: "1"
+
 jobs:
+  scanners:
+    name: scanners
+    if: ${{ inputs.release || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && fromJSON('["self-hosted","linux"]') || 'ci-proxmox-linux' }}
+    timeout-minutes: 15
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      OSV_SCANNER_VERSION: "2.7.1"
+      ACTIONLINT_VERSION: "1.7.12"
+      ZIZMOR_VERSION: "1.32.0"
+      SHELLCHECK_VERSION: "0.11.0"
+      HADOLINT_VERSION: "2.15.1"
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Test the DCO checker
+        run: bash .github/scripts/check-dco.test.sh
+
+      - name: Install security tools
+        run: |
+          set -euo pipefail
+          bin=$(bash .github/scripts/install-security-tools.sh)
+          echo "$bin" >> "$GITHUB_PATH"
+          export PATH="$bin:$PATH"
+          gitleaks version
+          osv-scanner --version
+          actionlint -version
+          zizmor --version
+          shellcheck --version
+          hadolint --version
+
+      - name: Secret scan (gitleaks)
+        run: gitleaks detect --source . --config .gitleaks.toml --verbose
+
+      - name: Dependency vulnerability scan (osv-scanner)
+        run: osv-scanner scan source --config=./osv-scanner.toml -r .
+
+      - name: Licence allowlist (osv-scanner)
+        run: |
+          set -euo pipefail
+          allowlist=$(grep -vE '^\s*(#|$)' config/license-allowlist.txt | paste -sd, -)
+          osv-scanner scan source --config=./osv-scanner.toml --licenses="$allowlist" -r .
+
+      - name: Workflow lint (actionlint)
+        run: actionlint -color
+
+      - name: Workflow security (zizmor)
+        run: zizmor --offline .github/workflows
+
+      - name: Shell lint (shellcheck)
+        run: |
+          set -euo pipefail
+          find . -name '*.sh' \
+            -not -path './node_modules/*' \
+            -not -path './.git/*' \
+            -not -path './apps/desktop/vendor/*' \
+            -print0 \
+            | xargs -0 -r shellcheck -S warning -x
+
+      - name: Dockerfile lint (hadolint)
+        run: hadolint deploy/server/Dockerfile
+
+      - name: Custom Semgrep rules
+        env:
+          SEMGREP_VERSION: "1.185.0"
+          UV_VERSION: "0.13.7"
+          SEMGREP_SEND_METRICS: "off"
+          UV_LINK_MODE: copy
+        run: bash .github/scripts/run-semgrep.sh
+
+      - name: Developer Certificate of Origin
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = pull_request ]; then
+            range='HEAD^1..HEAD^2'
+          elif [ "$EVENT" = push ] && [ -n "${BEFORE:-}" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            range="${BEFORE}..HEAD"
+          else
+            echo "DCO: no bounded commit range for event=$EVENT; checking the tip only"
+            range='HEAD^1..HEAD'
+          fi
+          bash .github/scripts/check-dco.sh "$range"
+
+  codeql:
+    name: codeql
+    if: ${{ !inputs.release && github.event_name != 'branch_protection_rule' && github.event.repository.visibility == 'public' && (github.event_name != 'pull_request' || inputs.code) }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          queries: security-extended
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: "/language:javascript-typescript"
+          # A pull request keeps its results in this job (the artifact below), not in a second
+          # "CodeQL" check from code scanning, so every CodeQL result sits in this one group.
+          upload: ${{ github.event_name != 'pull_request' }}
+          output: ${{ runner.temp }}/codeql-results
+
+      - name: Keep the pull request's CodeQL results
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: codeql-results-javascript-typescript
+          path: ${{ runner.temp }}/codeql-results
+          if-no-files-found: error
+          retention-days: 5
+
+  scorecard:
+    name: scorecard
+    if: ${{ !inputs.release && github.event_name != 'branch_protection_rule' && github.event.repository.visibility == 'public' && (github.event_name != 'pull_request' || inputs.security_config) }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+      id-token: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run Scorecard
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+
+      - name: Save pull request Scorecard report
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scorecard-pr
+          path: results.sarif
+          if-no-files-found: error
+          retention-days: 5
+
+      - name: Upload to code scanning
+        if: github.event_name != 'pull_request'
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: results.sarif
+
   windows-coverage:
     name: Windows Go coverage
-    if: ${{ vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && inputs.code)) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ci-proxmox-windows-x64
     timeout-minutes: 40
     steps:
@@ -43,7 +231,12 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+      - name: Check the preinstalled Go
+        id: go
+        shell: bash
+        run: bash .github/scripts/detect-go.sh >> "$GITHUB_OUTPUT"
       - name: Set up Go
+        if: steps.go.outputs.ready != 'true'
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: .go-version
@@ -56,7 +249,12 @@ jobs:
           go test -timeout 20m -coverprofile=windows.out ./cmd/appnode ./internal/local ./internal/runner/keystore ./internal/runner/outbox ./internal/supervisor/service
           # Keep Linux's cross-package counts for shared files. Add the Windows-only sources.
           awk 'NR == 1 || /_windows[.]go:/' windows.out > ../windows-coverage.out
+      - name: Check the preinstalled Node.js
+        id: node
+        shell: bash
+        run: bash .github/scripts/detect-node.sh >> "$GITHUB_OUTPUT"
       - name: Set up the native Node test runtime
+        if: steps.node.outputs.ready != 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
@@ -77,45 +275,35 @@ jobs:
           retention-days: 1
 
   linux-integration-coverage:
-    name: Linux integration coverage (${{ matrix.suite }})
-    if: ${{ vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    # Each suite has a disposable ARM64 VM and can be retried independently.
+    name: Linux integration coverage
+    if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && inputs.code)) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: [self-hosted, ARM64, linux-desktop]
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - suite: graph
-            reports: graph-spike-integration.out
-          - suite: probes
-            reports: |
-              temporal-spike-integration.out
-              schema-spike-integration.out
-          - suite: service
-            reports: node-service-integration.out
-          - suite: desktop
-            reports: |
-              desktop-e2e.lcov
-              desktop-node-coverage.out
+    timeout-minutes: 90
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+      - name: Check the preinstalled Go
+        id: go
+        run: bash .github/scripts/detect-go.sh >> "$GITHUB_OUTPUT"
       - name: Set up Go
+        if: steps.go.outputs.ready != 'true'
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: .go-version
           cache: false
+      - name: Check the preinstalled Node.js
+        id: node
+        run: bash .github/scripts/detect-node.sh >> "$GITHUB_OUTPUT"
       - name: Set up the test runtime
+        if: steps.node.outputs.ready != 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
       - name: Test graph rebuild, start on demand and memory limits
-        if: matrix.suite == 'graph'
         run: |
           # The runner mounts /tmp as tmpfs. Keep the databases and event log on disk so
           # they cannot exhaust the memory that the Neo4j subprocesses need.
@@ -157,18 +345,25 @@ jobs:
           JS
           go tool covdata textfmt -i="$graph/coverage" -o=graph-spike-integration.out
           test -s graph-spike-integration.out
+      - name: Restore the pinned PostgreSQL fixture cache
+        id: pg-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/diwan-sonar-postgres
+          key: embedded-postgres-linux-arm64v8-18.7.0-762b7e43
       - name: Download the pinned PostgreSQL fixture once
-        if: matrix.suite != 'graph'
         run: |
-          archive_dir="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-postgres.XXXXXX")"
+          archive_dir="${RUNNER_TEMP}/diwan-sonar-postgres"
           archive="embedded-postgres-binaries-linux-arm64v8-18.7.0.jar"
-          curl --fail --silent --show-error --location --retry 4 --retry-max-time 180 \
-            --output "$archive_dir/$archive" \
-            "https://repo.maven.apache.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-linux-arm64v8/18.7.0/$archive"
+          mkdir -p "$archive_dir"
+          if [[ ! -s "$archive_dir/$archive" ]]; then
+            curl --fail --silent --show-error --location --retry 4 --retry-max-time 180 \
+              --output "$archive_dir/$archive" \
+              "https://repo.maven.apache.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-linux-arm64v8/18.7.0/$archive"
+          fi
           echo "762b7e43792918748e1e19c027f3ea2b294e8574c58a110faeef0e239affac0f  $archive_dir/$archive" | sha256sum --check -
           echo "APP_E2E_POSTGRES_ARCHIVE=$archive_dir/$archive" >> "$GITHUB_ENV"
       - name: Test Temporal crash recovery and shutdown
-        if: matrix.suite == 'probes'
         run: |
           temporal="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-temporal.XXXXXX")"
           trap 'rm -rf "$temporal"' EXIT
@@ -188,7 +383,6 @@ jobs:
           go tool covdata textfmt -i="$temporal/coverage" -o=temporal-spike-integration.out
           test -s temporal-spike-integration.out
       - name: Test schema clients across reconnects and TLS
-        if: matrix.suite == 'probes'
         run: |
           schema="$(mktemp -d)"
           trap 'rm -rf "$schema"' EXIT
@@ -207,7 +401,6 @@ jobs:
           go tool covdata textfmt -i="$schema/coverage" -o=schema-spike-integration.out
           test -s schema-spike-integration.out
       - name: Test the installed node lifecycle
-        if: matrix.suite == 'service'
         run: |
           native="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-node.XXXXXX")"
           trap 'rm -rf "$native"' EXIT
@@ -219,11 +412,13 @@ jobs:
           bash node/internal/supervisor/service/e2e/coverage-linux.sh "$native/builds" "$native/counters" "$(dirname "$APP_E2E_POSTGRES_ARCHIVE")"
           go tool covdata textfmt -i="$native/counters" -o=node-service-integration.out
           test -s node-service-integration.out
+      - name: Check the preinstalled pnpm
+        id: pnpm
+        run: bash .github/scripts/detect-pnpm.sh >> "$GITHUB_OUTPUT"
       - name: Set up pnpm
-        if: matrix.suite == 'desktop'
+        if: steps.pnpm.outputs.ready != 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - name: Test desktop first run and shell with app and node coverage
-        if: matrix.suite == 'desktop'
         run: |
           pnpm install --frozen-lockfile --prefer-offline
           pnpm turbo run build --filter=@diwan/desktop...
@@ -247,15 +442,21 @@ jobs:
       - name: Upload Linux integration coverage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: sonar-linux-${{ matrix.suite }}-coverage
-          path: ${{ matrix.reports }}
+          name: sonar-linux-integration-coverage
+          path: |
+            graph-spike-integration.out
+            temporal-spike-integration.out
+            schema-spike-integration.out
+            node-service-integration.out
+            desktop-e2e.lcov
+            desktop-node-coverage.out
           if-no-files-found: error
           retention-days: 1
 
   sonarqube:
     needs: [windows-coverage, linux-integration-coverage]
     name: sonarqube
-    if: ${{ vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && inputs.code)) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ci-proxmox-linux
     env:
       SONAR_SCANNER_JAVA_OPTS: -Xmx512m
@@ -331,7 +532,12 @@ jobs:
           SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
         run: node .github/scripts/sonar-pr.mjs baseline
 
+      - name: Check the preinstalled Go
+        id: go
+        run: bash .github/scripts/detect-go.sh >> "$GITHUB_OUTPUT"
+
       - name: Set up the repository Go toolchain
+        if: steps.go.outputs.ready != 'true'
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: .go-version
@@ -353,13 +559,23 @@ jobs:
           go -C spikes/graph-footprint test -timeout 10m -coverpkg=./... -coverprofile=../../graph-footprint-coverage.out ./...
           go -C spikes/schema-clients test -timeout 10m -coverpkg=./... -coverprofile=../../schema-clients-coverage.out ./...
 
+      - name: Check the preinstalled Node.js
+        id: node
+        run: bash .github/scripts/detect-node.sh >> "$GITHUB_OUTPUT"
+
       - name: Set up the desktop test runtime
+        if: steps.node.outputs.ready != 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
 
+      - name: Check the preinstalled pnpm
+        id: pnpm
+        run: bash .github/scripts/detect-pnpm.sh >> "$GITHUB_OUTPUT"
+
       - name: Set up pnpm
+        if: steps.pnpm.outputs.ready != 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Collect workspace coverage
