@@ -1,0 +1,152 @@
+name: Build
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TURBO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  changes:
+    name: changes
+    runs-on: &linux-runner ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && fromJSON('["self-hosted","linux"]') || 'ci-proxmox-linux' }}
+    timeout-minutes: 5
+    outputs:
+      scope: ${{ steps.diff.outputs.scope }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: Work out what changed
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          result=$(.github/scripts/ci-changes.sh "$EVENT" "$BEFORE")
+          echo "$result"
+          echo "$result" | grep -E '^scope=' >> "$GITHUB_OUTPUT"
+
+  desktop-linux:
+    name: desktop (linux)
+    needs: changes
+    if: ${{ !cancelled() }}
+    runs-on: *linux-runner
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: Set up Go (version from .go-version)
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
+      - name: Set up Node.js (version from .nvmrc)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Set up pnpm (version from packageManager)
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+
+      - name: Install
+        run: pnpm install --frozen-lockfile --cpu=x64 --cpu=arm64
+
+      - name: Does the change reach the desktop app?
+        id: reach
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          SCOPE: ${{ needs.changes.outputs.scope }}
+        run: .github/scripts/desktop-affected.sh "$CHANGES" "$SCOPE" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Build the desktop app and what it uses
+        if: steps.reach.outputs.run == 'true'
+        run: pnpm turbo run build --filter=@diwan/desktop...
+
+      - name: Package for Linux
+        if: steps.reach.outputs.run == 'true'
+        run: pnpm --filter @diwan/desktop run package:linux
+
+      - name: List the packages
+        if: steps.reach.outputs.run == 'true'
+        run: ls -l apps/desktop/release/*.AppImage apps/desktop/release/*.deb
+
+  desktop-windows:
+    name: desktop (windows)
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: [ci-windows-arm64]
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: Set up Go (version from .go-version)
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
+      - name: Set up Node.js (version from .nvmrc)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Check the preinstalled pnpm
+        id: pnpm
+        run: bash .github/scripts/detect-pnpm.sh >> "$GITHUB_OUTPUT"
+
+      - name: Set up pnpm (version from packageManager)
+        if: steps.pnpm.outputs.ready != 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Install
+        env:
+          PNPM_STORE: ${{ runner.temp }}/../.ci-pnpm-store
+        run: pnpm install --frozen-lockfile --prefer-offline --store-dir "$PNPM_STORE" --cpu=x64 --cpu=arm64
+
+      - name: Does the change reach the desktop app?
+        id: reach
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          SCOPE: ${{ needs.changes.outputs.scope }}
+        run: .github/scripts/desktop-affected.sh "$CHANGES" "$SCOPE" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Build the desktop app and what it uses
+        if: steps.reach.outputs.run == 'true'
+        run: pnpm turbo run build --filter=@diwan/desktop...
+
+      - name: Package for Windows
+        if: steps.reach.outputs.run == 'true'
+        run: pnpm --filter @diwan/desktop run package:win
+
+      - name: List the packages
+        if: steps.reach.outputs.run == 'true'
+        run: ls -l apps/desktop/release/*-setup.exe
