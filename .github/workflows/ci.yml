@@ -1,36 +1,112 @@
 name: Platform CI
 
 on:
+  pull_request:
   workflow_call:
+  workflow_dispatch:
+    inputs:
+      verify_pr:
+        description: "Run only verification for this open PR. Select its head branch as the ref."
+        required: true
+        type: string
 
 permissions:
   contents: read
 
-# Reusable entrypoint for release.yml so releases run the full categorized CI suite.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  changes:
+    name: changes
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && fromJSON('["self-hosted","linux"]') || 'ci-proxmox-linux' }}
+    timeout-minutes: 5
+    outputs:
+      scope: ${{ steps.diff.outputs.scope }}
+      swift: ${{ steps.diff.outputs.swift }}
+      go: ${{ steps.diff.outputs.go }}
+      schema: ${{ steps.diff.outputs.schema }}
+      desktop: ${{ steps.diff.outputs.desktop }}
+      code: ${{ steps.diff.outputs.code }}
+      security_config: ${{ steps.diff.outputs.security_config }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: Test the change detection
+        run: bash .github/scripts/ci-changes.test.sh
+
+      - name: Work out what changed
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          result=$(.github/scripts/ci-changes.sh "$EVENT" "$BEFORE")
+          echo "$result"
+          {
+            echo "- ${result//$'\n'/$'\n'- }"
+            echo
+            echo "Changed files (first 200; git quotes unusual names here, not in the decision):"
+            echo '```'
+            git diff --no-renames --name-only 'HEAD^1' HEAD 2>/dev/null | head -n 200 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY" || true
+          echo "$result" | grep -E '^(scope|swift|go|schema|desktop|code|security_config)=' >> "$GITHUB_OUTPUT"
+
   verify:
     name: Verify
+    needs: changes
+    if: ${{ !cancelled() }}
     permissions:
       contents: read
       pull-requests: read
     uses: ./.github/workflows/verify.yml # zizmor: ignore[self-repository]
+    with:
+      scope: ${{ needs.changes.result == 'success' && needs.changes.outputs.scope || 'all' }}
+      swift: ${{ needs.changes.result != 'success' || needs.changes.outputs.swift == 'true' }}
+      go: ${{ needs.changes.result != 'success' || needs.changes.outputs.go == 'true' }}
+      schema: ${{ needs.changes.result != 'success' || needs.changes.outputs.schema == 'true' }}
+      verify_pr: ${{ inputs.verify_pr || '' }}
 
   build:
     name: Build
+    needs: changes
+    if: ${{ !inputs.verify_pr && !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.desktop == 'true') }}
     permissions:
       contents: read
     uses: ./.github/workflows/build.yml # zizmor: ignore[self-repository]
+    with:
+      scope: ${{ needs.changes.result == 'success' && needs.changes.outputs.scope || 'all' }}
 
   e2e:
     name: E2E
+    needs: changes
+    if: ${{ !inputs.verify_pr && !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.desktop == 'true') }}
     permissions:
       contents: read
     uses: ./.github/workflows/e2e.yml # zizmor: ignore[self-repository]
+    with:
+      scope: ${{ needs.changes.result == 'success' && needs.changes.outputs.scope || 'all' }}
 
   quality-security:
     name: Quality & Security
+    needs: changes
+    if: ${{ !inputs.verify_pr && !cancelled() }}
     permissions:
       contents: read
+      actions: read
+      security-events: write
+      id-token: write
     uses: ./.github/workflows/security.yml # zizmor: ignore[self-repository]
     with:
-      release: true
+      release: ${{ github.event_name == 'workflow_call' }}
+      code: ${{ needs.changes.result != 'success' || needs.changes.outputs.code == 'true' }}
+      security_config: ${{ needs.changes.result != 'success' || needs.changes.outputs.security_config == 'true' }}
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

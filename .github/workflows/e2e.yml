@@ -1,49 +1,22 @@
 name: E2E
 
 on:
-  pull_request:
   workflow_call:
+    inputs:
+      scope:
+        type: string
+        default: "all"
 
 permissions:
   contents: read
-
-concurrency:
-  group: e2e-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   TURBO_TELEMETRY_DISABLED: "1"
 
 jobs:
-  changes:
-    name: changes
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && fromJSON('["self-hosted","linux"]') || 'ci-proxmox-linux' }}
-    timeout-minutes: 5
-    outputs:
-      scope: ${{ steps.diff.outputs.scope }}
-      desktop: ${{ steps.diff.outputs.desktop }}
-    steps:
-      - name: Check out
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 2
-
-      - name: Work out what changed
-        id: diff
-        env:
-          EVENT: ${{ github.event_name }}
-          BEFORE: ${{ github.event.before }}
-        run: |
-          set -euo pipefail
-          result=$(.github/scripts/ci-changes.sh "$EVENT" "$BEFORE")
-          echo "$result"
-          echo "$result" | grep -E '^(scope|desktop)=' >> "$GITHUB_OUTPUT"
-
   desktop-macos:
     name: desktop (macos)
-    needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.desktop == 'true') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ci-macos-arm64
     timeout-minutes: 45
     steps:
@@ -81,8 +54,8 @@ jobs:
       - name: Does the change reach the desktop app?
         id: reach
         env:
-          CHANGES: ${{ needs.changes.result }}
-          SCOPE: ${{ needs.changes.outputs.scope }}
+          CHANGES: success
+          SCOPE: ${{ inputs.scope }}
         run: .github/scripts/desktop-affected.sh "$CHANGES" "$SCOPE" | tee -a "$GITHUB_OUTPUT"
 
       - name: Build the desktop app and what it uses
@@ -110,8 +83,7 @@ jobs:
 
   desktop-linux:
     name: desktop (${{ matrix.platform }})
-    needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.desktop == 'true') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     strategy:
       fail-fast: false
       matrix:
@@ -160,8 +132,8 @@ jobs:
       - name: Does the change reach the desktop app?
         id: reach
         env:
-          CHANGES: ${{ needs.changes.result }}
-          SCOPE: ${{ needs.changes.outputs.scope }}
+          CHANGES: success
+          SCOPE: ${{ inputs.scope }}
         run: .github/scripts/desktop-affected.sh "$CHANGES" "$SCOPE" | tee -a "$GITHUB_OUTPUT"
 
       - name: Build the desktop app and what it uses
@@ -200,8 +172,7 @@ jobs:
 
   desktop-windows:
     name: desktop (${{ matrix.platform }})
-    needs: changes
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.desktop == 'true') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     strategy:
       fail-fast: false
       matrix:
@@ -252,8 +223,8 @@ jobs:
       - name: Does the change reach the desktop app?
         id: reach
         env:
-          CHANGES: ${{ needs.changes.result }}
-          SCOPE: ${{ needs.changes.outputs.scope }}
+          CHANGES: success
+          SCOPE: ${{ inputs.scope }}
         run: .github/scripts/desktop-affected.sh "$CHANGES" "$SCOPE" | tee -a "$GITHUB_OUTPUT"
 
       - name: Build the desktop app and what it uses

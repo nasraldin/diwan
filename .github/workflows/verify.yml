@@ -1,64 +1,31 @@
 name: Verify
 
 on:
-  pull_request:
   workflow_call:
-  workflow_dispatch:
     inputs:
-      verify_pr:
-        description: "Run only verification for this open PR. Select its head branch as the ref."
-        required: true
+      scope:
         type: string
+        default: "all"
+      swift:
+        type: boolean
+        default: true
+      go:
+        type: boolean
+        default: true
+      schema:
+        type: boolean
+        default: true
+      verify_pr:
+        type: string
+        default: ""
 
 permissions:
   contents: read
-
-concurrency:
-  group: verify-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   TURBO_TELEMETRY_DISABLED: "1"
 
 jobs:
-  changes:
-    name: changes
-    runs-on: &linux-runner ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && fromJSON('["self-hosted","linux"]') || 'ci-proxmox-linux' }}
-    timeout-minutes: 5
-    outputs:
-      scope: ${{ steps.diff.outputs.scope }}
-      swift: ${{ steps.diff.outputs.swift }}
-      go: ${{ steps.diff.outputs.go }}
-      schema: ${{ steps.diff.outputs.schema }}
-    steps:
-      - name: Check out
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 2
-
-      - name: Test the change detection
-        run: bash .github/scripts/ci-changes.test.sh
-
-      - name: Work out what changed
-        id: diff
-        env:
-          EVENT: ${{ github.event_name }}
-          BEFORE: ${{ github.event.before }}
-        run: |
-          set -euo pipefail
-          result=$(.github/scripts/ci-changes.sh "$EVENT" "$BEFORE")
-          echo "$result"
-          {
-            echo "- ${result//$'\n'/$'\n'- }"
-            echo
-            echo "Changed files (first 200; git quotes unusual names here, not in the decision):"
-            echo '```'
-            git diff --no-renames --name-only 'HEAD^1' HEAD 2>/dev/null | head -n 200 || true
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY" || true
-          echo "$result" | grep -E '^(scope|swift|go|schema)=' >> "$GITHUB_OUTPUT"
-
   verify-checks:
     name: verify (${{ matrix.check }})
     permissions:
@@ -66,7 +33,6 @@ jobs:
       pull-requests: read
     env:
       GOFLAGS: "-p=2"
-    needs: changes
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ci-proxmox-linux
     strategy:
@@ -161,15 +127,15 @@ jobs:
           cache: false
 
       - name: Tool tests
-        if: matrix.check == 'go' && (needs.changes.result != 'success' || needs.changes.outputs.go == 'true')
+        if: matrix.check == 'go' && inputs.go
         run: pnpm test:tools
 
       - name: Go
-        if: matrix.check == 'go' && (needs.changes.result != 'success' || needs.changes.outputs.go == 'true')
+        if: matrix.check == 'go' && inputs.go
         run: pnpm check:go
 
       - name: Schema
-        if: matrix.check == 'schema' && (needs.changes.result != 'success' || needs.changes.outputs.schema == 'true')
+        if: matrix.check == 'schema' && inputs.schema
         env:
           SCHEMA_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.sha }}
         run: |
@@ -187,10 +153,9 @@ jobs:
       - name: Build, lint, typecheck, test
         if: matrix.check == 'workspace'
         env:
-          CHANGES: ${{ needs.changes.result }}
-          SCOPE: ${{ needs.changes.outputs.scope }}
+          SCOPE: ${{ inputs.scope }}
         run: |
-          if [ "$CHANGES" = success ] && [ "$SCOPE" = affected ]; then
+          if [ "$SCOPE" = affected ]; then
             TURBO_SCM_BASE=$(git rev-parse 'HEAD^1') TURBO_SCM_HEAD=$(git rev-parse HEAD) \
               pnpm turbo run build lint typecheck test --affected
           else
@@ -211,9 +176,8 @@ jobs:
 
   swift-client:
     name: swift client
-    needs: changes
-    if: ${{ !inputs.verify_pr && !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.swift != 'false') }}
-    runs-on: *linux-runner
+    if: ${{ !inputs.verify_pr && !cancelled() && inputs.swift }}
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && fromJSON('["self-hosted","linux"]') || 'ci-proxmox-linux' }}
     timeout-minutes: 20
     steps:
       - name: Check out
