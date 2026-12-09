@@ -28065,6 +28065,367 @@
       "expected": "Composer controls"
     },
     {
+      "id": "en usageScenes.period.week",
+      "locale": "en-GB",
+      "message": "7 days",
+      "args": {},
+      "expected": "7 days"
+    },
+    {
+      "id": "en usageScenes.period.recent",
+      "locale": "en-GB",
+      "message": "30 days",
+      "args": {},
+      "expected": "30 days"
+    },
+    {
+      "id": "en usageScenes.period.month",
+      "locale": "en-GB",
+      "message": "This month",
+      "args": {},
+      "expected": "This month"
+    },
+    {
+      "id": "en usageScenes.period.previous",
+      "locale": "en-GB",
+      "message": "Last month",
+      "args": {},
+      "expected": "Last month"
+    },
+    {
+      "id": "en usageScenes.period.custom",
+      "locale": "en-GB",
+      "message": "Custom",
+      "args": {},
+      "expected": "Custom"
+    },
+    {
+      "id": "en usageScenes.from",
+      "locale": "en-GB",
+      "message": "Start date",
+      "args": {},
+      "expected": "Start date"
+    },
+    {
+      "id": "en usageScenes.to",
+      "locale": "en-GB",
+      "message": "End date",
+      "args": {},
+      "expected": "End date"
+    },
+    {
+      "id": "en usageScenes.account.claude",
+      "locale": "en-GB",
+      "message": "About 58% left in the five-hour window.",
+      "args": {},
+      "expected": "About 58% left in the five-hour window."
+    },
+    {
+      "id": "en usageScenes.account.codex",
+      "locale": "en-GB",
+      "message": "Resets at 14:00. About 28% of the weekly cap left.",
+      "args": {},
+      "expected": "Resets at 14:00. About 28% of the weekly cap left."
+    },
+    {
+      "id": "en usageScenes.account.gemini",
+      "locale": "en-GB",
+      "message": "$3.20 spent of $15 this month.",
+      "args": {},
+      "expected": "$3.20 spent of $15 this month."
+    },
+    {
+      "id": "en usageScenes.noPeriod",
+      "locale": "en-GB",
+      "message": "No activity in this period",
+      "args": {},
+      "expected": "No activity in this period"
+    },
+    {
+      "id": "en usageScenes.costUnavailable",
+      "locale": "en-GB",
+      "message": "Cost per day is unavailable",
+      "args": {},
+      "expected": "Cost per day is unavailable"
+    },
+    {
+      "id": "en usageScenes.costReturns",
+      "locale": "en-GB",
+      "message": "It returns when usage loads.",
+      "args": {},
+      "expected": "It returns when usage loads."
+    },
+    {
+      "id": "en usageScenes.budgets",
+      "locale": "en-GB",
+      "message": "Budgets",
+      "args": {},
+      "expected": "Budgets"
+    },
+    {
+      "id": "en usageScenes.projectBudget",
+      "locale": "en-GB",
+      "message": "{name} daily budget",
+      "args": {
+        "name": "Ajrly"
+      },
+      "expected": "Ajrly daily budget"
+    },
+    {
+      "id": "en usageScenes.remaining",
+      "locale": "en-GB",
+      "message": "Left today",
+      "args": {},
+      "expected": "Left today"
+    },
+    {
+      "id": "en usageScenes.costTrend",
+      "locale": "en-GB",
+      "message": "12% less than last week",
+      "args": {},
+      "expected": "12% less than last week"
+    },
+    {
+      "id": "en usageScenes.tokensTrend",
+      "locale": "en-GB",
+      "message": "8% less than last week",
+      "args": {},
+      "expected": "8% less than last week"
+    },
+    {
+      "id": "en usageScenes.tasksTrend",
+      "locale": "en-GB",
+      "message": "Three more than last week",
+      "args": {},
+      "expected": "Three more than last week"
+    },
+    {
+      "id": "en usageScenes.perTaskTrend",
+      "locale": "en-GB",
+      "message": "Down from $3.12",
+      "args": {},
+      "expected": "Down from $3.12"
+    },
+    {
+      "id": "en usageScenes.handoffTrend",
+      "locale": "en-GB",
+      "message": "One more than last week",
+      "args": {},
+      "expected": "One more than last week"
+    },
+    {
+      "id": "en usageScenes.done",
+      "locale": "en-GB",
+      "message": "Tasks done",
+      "args": {},
+      "expected": "Tasks done"
+    },
+    {
+      "id": "en usageScenes.perTask",
+      "locale": "en-GB",
+      "message": "Cost per task",
+      "args": {},
+      "expected": "Cost per task"
+    },
+    {
+      "id": "en usageScenes.handoffs",
+      "locale": "en-GB",
+      "message": "Handoffs",
+      "args": {},
+      "expected": "Handoffs"
+    },
+    {
+      "id": "en usageScenes.stale",
+      "locale": "en-GB",
+      "message": "The app retries in 30 seconds. These figures are from 14:02.",
+      "args": {},
+      "expected": "The app retries in 30 seconds. These figures are from 14:02."
+    },
+    {
+      "id": "en usageScenes.perDay",
+      "locale": "en-GB",
+      "message": "Cost per day",
+      "args": {},
+      "expected": "Cost per day"
+    },
+    {
+      "id": "en usageScenes.loadingUsage",
+      "locale": "en-GB",
+      "message": "Loading usage…",
+      "args": {},
+      "expected": "Loading usage…"
+    },
+    {
+      "id": "en usageScenes.loadingActivity",
+      "locale": "en-GB",
+      "message": "Loading activity…",
+      "args": {},
+      "expected": "Loading activity…"
+    },
+    {
+      "id": "en usageScenes.costByProject",
+      "locale": "en-GB",
+      "message": "Cost by project",
+      "args": {},
+      "expected": "Cost by project"
+    },
+    {
+      "id": "en usageScenes.topTasks",
+      "locale": "en-GB",
+      "message": "Top tasks by cost",
+      "args": {},
+      "expected": "Top tasks by cost"
+    },
+    {
+      "id": "en usageScenes.budgetReached",
+      "locale": "en-GB",
+      "message": "{name} reached its daily budget",
+      "args": {
+        "name": "Ajrly"
+      },
+      "expected": "Ajrly reached its daily budget"
+    },
+    {
+      "id": "en usageScenes.budgetLead",
+      "locale": "en-GB",
+      "message": "Three tasks are waiting for a higher limit.",
+      "args": {},
+      "expected": "Three tasks are waiting for a higher limit."
+    },
+    {
+      "id": "en usageScenes.raiseBudget",
+      "locale": "en-GB",
+      "message": "Raise budget",
+      "args": {},
+      "expected": "Raise budget"
+    },
+    {
+      "id": "en usageScenes.allTime",
+      "locale": "en-GB",
+      "message": "Tokens, all time",
+      "args": {},
+      "expected": "Tokens, all time"
+    },
+    {
+      "id": "en usageScenes.busiest",
+      "locale": "en-GB",
+      "message": "Busiest day",
+      "args": {},
+      "expected": "Busiest day"
+    },
+    {
+      "id": "en usageScenes.longest",
+      "locale": "en-GB",
+      "message": "Longest run",
+      "args": {},
+      "expected": "Longest run"
+    },
+    {
+      "id": "en usageScenes.streak",
+      "locale": "en-GB",
+      "message": "Current streak",
+      "args": {},
+      "expected": "Current streak"
+    },
+    {
+      "id": "en usageScenes.streakValue",
+      "locale": "en-GB",
+      "message": "6 days",
+      "args": {},
+      "expected": "6 days"
+    },
+    {
+      "id": "en usageScenes.noActivity",
+      "locale": "en-GB",
+      "message": "No activity yet",
+      "args": {},
+      "expected": "No activity yet"
+    },
+    {
+      "id": "en usageScenes.noActivityLead",
+      "locale": "en-GB",
+      "message": "Activity appears after your first run.",
+      "args": {},
+      "expected": "Activity appears after your first run."
+    },
+    {
+      "id": "en usageScenes.activityError",
+      "locale": "en-GB",
+      "message": "Could not load activity",
+      "args": {},
+      "expected": "Could not load activity"
+    },
+    {
+      "id": "en usageScenes.activityErrorLead",
+      "locale": "en-GB",
+      "message": "Try again to load saved activity.",
+      "args": {},
+      "expected": "Try again to load saved activity."
+    },
+    {
+      "id": "en usageScenes.workPattern",
+      "locale": "en-GB",
+      "message": "How you work",
+      "args": {},
+      "expected": "How you work"
+    },
+    {
+      "id": "en usageScenes.stat.agent",
+      "locale": "en-GB",
+      "message": "Agent used most",
+      "args": {},
+      "expected": "Agent used most"
+    },
+    {
+      "id": "en usageScenes.stat.model",
+      "locale": "en-GB",
+      "message": "Model used most",
+      "args": {},
+      "expected": "Model used most"
+    },
+    {
+      "id": "en usageScenes.stat.effort",
+      "locale": "en-GB",
+      "message": "Reasoning level",
+      "args": {},
+      "expected": "Reasoning level"
+    },
+    {
+      "id": "en usageScenes.stat.succeeded",
+      "locale": "en-GB",
+      "message": "Succeeded",
+      "args": {},
+      "expected": "Succeeded"
+    },
+    {
+      "id": "en usageScenes.stat.failed",
+      "locale": "en-GB",
+      "message": "Failed",
+      "args": {},
+      "expected": "Failed"
+    },
+    {
+      "id": "en usageScenes.stat.cancelled",
+      "locale": "en-GB",
+      "message": "Cancelled",
+      "args": {},
+      "expected": "Cancelled"
+    },
+    {
+      "id": "en usageScenes.stat.handedOff",
+      "locale": "en-GB",
+      "message": "Handed off after a limit",
+      "args": {},
+      "expected": "Handed off after a limit"
+    },
+    {
+      "id": "en usageScenes.stat.waited",
+      "locale": "en-GB",
+      "message": "Waited for your answers",
+      "args": {},
+      "expected": "Waited for your answers"
+    },
+    {
       "id": "ar glossary.notch",
       "locale": "ar-u-nu-latn",
       "message": "الشريط",
@@ -55847,6 +56208,367 @@
       "message": "خيارات كتابة الرسالة",
       "args": {},
       "expected": "خيارات كتابة الرسالة"
+    },
+    {
+      "id": "ar usageScenes.period.week",
+      "locale": "ar-u-nu-latn",
+      "message": "سبعة أيام",
+      "args": {},
+      "expected": "سبعة أيام"
+    },
+    {
+      "id": "ar usageScenes.period.recent",
+      "locale": "ar-u-nu-latn",
+      "message": "ثلاثون يوماً",
+      "args": {},
+      "expected": "ثلاثون يوماً"
+    },
+    {
+      "id": "ar usageScenes.period.month",
+      "locale": "ar-u-nu-latn",
+      "message": "هذا الشهر",
+      "args": {},
+      "expected": "هذا الشهر"
+    },
+    {
+      "id": "ar usageScenes.period.previous",
+      "locale": "ar-u-nu-latn",
+      "message": "الشهر الماضي",
+      "args": {},
+      "expected": "الشهر الماضي"
+    },
+    {
+      "id": "ar usageScenes.period.custom",
+      "locale": "ar-u-nu-latn",
+      "message": "مخصّص",
+      "args": {},
+      "expected": "مخصّص"
+    },
+    {
+      "id": "ar usageScenes.from",
+      "locale": "ar-u-nu-latn",
+      "message": "تاريخ البدء",
+      "args": {},
+      "expected": "تاريخ البدء"
+    },
+    {
+      "id": "ar usageScenes.to",
+      "locale": "ar-u-nu-latn",
+      "message": "تاريخ الانتهاء",
+      "args": {},
+      "expected": "تاريخ الانتهاء"
+    },
+    {
+      "id": "ar usageScenes.account.claude",
+      "locale": "ar-u-nu-latn",
+      "message": "تبقّى نحو ⁦58%⁩ من نافذة الساعات الخمس.",
+      "args": {},
+      "expected": "تبقّى نحو ⁦58%⁩ من نافذة الساعات الخمس."
+    },
+    {
+      "id": "ar usageScenes.account.codex",
+      "locale": "ar-u-nu-latn",
+      "message": "يتجدد الحد عند ⁦14:00⁩. تبقّى نحو ⁦28%⁩ من الحد الأسبوعي.",
+      "args": {},
+      "expected": "يتجدد الحد عند ⁦14:00⁩. تبقّى نحو ⁦28%⁩ من الحد الأسبوعي."
+    },
+    {
+      "id": "ar usageScenes.account.gemini",
+      "locale": "ar-u-nu-latn",
+      "message": "بلغ الإنفاق ⁦$3.20⁩ من أصل ⁦$15⁩ هذا الشهر.",
+      "args": {},
+      "expected": "بلغ الإنفاق ⁦$3.20⁩ من أصل ⁦$15⁩ هذا الشهر."
+    },
+    {
+      "id": "ar usageScenes.noPeriod",
+      "locale": "ar-u-nu-latn",
+      "message": "السجل فارغ في هذه الفترة",
+      "args": {},
+      "expected": "السجل فارغ في هذه الفترة"
+    },
+    {
+      "id": "ar usageScenes.costUnavailable",
+      "locale": "ar-u-nu-latn",
+      "message": "التكلفة اليومية غير متاحة",
+      "args": {},
+      "expected": "التكلفة اليومية غير متاحة"
+    },
+    {
+      "id": "ar usageScenes.costReturns",
+      "locale": "ar-u-nu-latn",
+      "message": "تظهر التكلفة عند تحميل بيانات الاستهلاك.",
+      "args": {},
+      "expected": "تظهر التكلفة عند تحميل بيانات الاستهلاك."
+    },
+    {
+      "id": "ar usageScenes.budgets",
+      "locale": "ar-u-nu-latn",
+      "message": "الميزانيات",
+      "args": {},
+      "expected": "الميزانيات"
+    },
+    {
+      "id": "ar usageScenes.projectBudget",
+      "locale": "ar-u-nu-latn",
+      "message": "الميزانية اليومية لمشروع {name}",
+      "args": {
+        "name": "Ajrly"
+      },
+      "expected": "الميزانية اليومية لمشروع Ajrly"
+    },
+    {
+      "id": "ar usageScenes.remaining",
+      "locale": "ar-u-nu-latn",
+      "message": "المتبقّي اليوم",
+      "args": {},
+      "expected": "المتبقّي اليوم"
+    },
+    {
+      "id": "ar usageScenes.costTrend",
+      "locale": "ar-u-nu-latn",
+      "message": "أقل من الأسبوع الماضي بنسبة ⁦12%⁩",
+      "args": {},
+      "expected": "أقل من الأسبوع الماضي بنسبة ⁦12%⁩"
+    },
+    {
+      "id": "ar usageScenes.tokensTrend",
+      "locale": "ar-u-nu-latn",
+      "message": "أقل من الأسبوع الماضي بنسبة ⁦8%⁩",
+      "args": {},
+      "expected": "أقل من الأسبوع الماضي بنسبة ⁦8%⁩"
+    },
+    {
+      "id": "ar usageScenes.tasksTrend",
+      "locale": "ar-u-nu-latn",
+      "message": "أكثر بثلاث مهام من الأسبوع الماضي",
+      "args": {},
+      "expected": "أكثر بثلاث مهام من الأسبوع الماضي"
+    },
+    {
+      "id": "ar usageScenes.perTaskTrend",
+      "locale": "ar-u-nu-latn",
+      "message": "انخفضت من ⁦$3.12⁩",
+      "args": {},
+      "expected": "انخفضت من ⁦$3.12⁩"
+    },
+    {
+      "id": "ar usageScenes.handoffTrend",
+      "locale": "ar-u-nu-latn",
+      "message": "أكثر بواحد من الأسبوع الماضي",
+      "args": {},
+      "expected": "أكثر بواحد من الأسبوع الماضي"
+    },
+    {
+      "id": "ar usageScenes.done",
+      "locale": "ar-u-nu-latn",
+      "message": "المهام المكتملة",
+      "args": {},
+      "expected": "المهام المكتملة"
+    },
+    {
+      "id": "ar usageScenes.perTask",
+      "locale": "ar-u-nu-latn",
+      "message": "التكلفة لكل مهمة",
+      "args": {},
+      "expected": "التكلفة لكل مهمة"
+    },
+    {
+      "id": "ar usageScenes.handoffs",
+      "locale": "ar-u-nu-latn",
+      "message": "عمليات التسليم",
+      "args": {},
+      "expected": "عمليات التسليم"
+    },
+    {
+      "id": "ar usageScenes.stale",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد التطبيق المحاولة بعد ثلاثين ثانية. تعود هذه الأرقام إلى ⁦14:02⁩.",
+      "args": {},
+      "expected": "يعيد التطبيق المحاولة بعد ثلاثين ثانية. تعود هذه الأرقام إلى ⁦14:02⁩."
+    },
+    {
+      "id": "ar usageScenes.perDay",
+      "locale": "ar-u-nu-latn",
+      "message": "التكلفة اليومية",
+      "args": {},
+      "expected": "التكلفة اليومية"
+    },
+    {
+      "id": "ar usageScenes.loadingUsage",
+      "locale": "ar-u-nu-latn",
+      "message": "يجري تحميل بيانات الاستهلاك…",
+      "args": {},
+      "expected": "يجري تحميل بيانات الاستهلاك…"
+    },
+    {
+      "id": "ar usageScenes.loadingActivity",
+      "locale": "ar-u-nu-latn",
+      "message": "يجري تحميل السجل…",
+      "args": {},
+      "expected": "يجري تحميل السجل…"
+    },
+    {
+      "id": "ar usageScenes.costByProject",
+      "locale": "ar-u-nu-latn",
+      "message": "التكلفة حسب المشروع",
+      "args": {},
+      "expected": "التكلفة حسب المشروع"
+    },
+    {
+      "id": "ar usageScenes.topTasks",
+      "locale": "ar-u-nu-latn",
+      "message": "المهام الأعلى تكلفة",
+      "args": {},
+      "expected": "المهام الأعلى تكلفة"
+    },
+    {
+      "id": "ar usageScenes.budgetReached",
+      "locale": "ar-u-nu-latn",
+      "message": "بلغ مشروع {name} ميزانيته اليومية",
+      "args": {
+        "name": "Ajrly"
+      },
+      "expected": "بلغ مشروع Ajrly ميزانيته اليومية"
+    },
+    {
+      "id": "ar usageScenes.budgetLead",
+      "locale": "ar-u-nu-latn",
+      "message": "تنتظر ثلاث مهام رفع الحد.",
+      "args": {},
+      "expected": "تنتظر ثلاث مهام رفع الحد."
+    },
+    {
+      "id": "ar usageScenes.raiseBudget",
+      "locale": "ar-u-nu-latn",
+      "message": "ارفع الميزانية",
+      "args": {},
+      "expected": "ارفع الميزانية"
+    },
+    {
+      "id": "ar usageScenes.allTime",
+      "locale": "ar-u-nu-latn",
+      "message": "الرموز في كل الفترات",
+      "args": {},
+      "expected": "الرموز في كل الفترات"
+    },
+    {
+      "id": "ar usageScenes.busiest",
+      "locale": "ar-u-nu-latn",
+      "message": "اليوم الأكثر نشاطاً",
+      "args": {},
+      "expected": "اليوم الأكثر نشاطاً"
+    },
+    {
+      "id": "ar usageScenes.longest",
+      "locale": "ar-u-nu-latn",
+      "message": "أطول تشغيل",
+      "args": {},
+      "expected": "أطول تشغيل"
+    },
+    {
+      "id": "ar usageScenes.streak",
+      "locale": "ar-u-nu-latn",
+      "message": "الأيام المتتالية الحالية",
+      "args": {},
+      "expected": "الأيام المتتالية الحالية"
+    },
+    {
+      "id": "ar usageScenes.streakValue",
+      "locale": "ar-u-nu-latn",
+      "message": "ستة أيام",
+      "args": {},
+      "expected": "ستة أيام"
+    },
+    {
+      "id": "ar usageScenes.noActivity",
+      "locale": "ar-u-nu-latn",
+      "message": "السجل فارغ بعد",
+      "args": {},
+      "expected": "السجل فارغ بعد"
+    },
+    {
+      "id": "ar usageScenes.noActivityLead",
+      "locale": "ar-u-nu-latn",
+      "message": "تظهر بيانات السجل بعد أول تشغيل.",
+      "args": {},
+      "expected": "تظهر بيانات السجل بعد أول تشغيل."
+    },
+    {
+      "id": "ar usageScenes.activityError",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر تحميل السجل",
+      "args": {},
+      "expected": "تعذّر تحميل السجل"
+    },
+    {
+      "id": "ar usageScenes.activityErrorLead",
+      "locale": "ar-u-nu-latn",
+      "message": "أعد المحاولة لتحميل السجل المحفوظ.",
+      "args": {},
+      "expected": "أعد المحاولة لتحميل السجل المحفوظ."
+    },
+    {
+      "id": "ar usageScenes.workPattern",
+      "locale": "ar-u-nu-latn",
+      "message": "طريقة عملك",
+      "args": {},
+      "expected": "طريقة عملك"
+    },
+    {
+      "id": "ar usageScenes.stat.agent",
+      "locale": "ar-u-nu-latn",
+      "message": "الوكيل الأكثر استخداماً",
+      "args": {},
+      "expected": "الوكيل الأكثر استخداماً"
+    },
+    {
+      "id": "ar usageScenes.stat.model",
+      "locale": "ar-u-nu-latn",
+      "message": "النموذج الأكثر استخداماً",
+      "args": {},
+      "expected": "النموذج الأكثر استخداماً"
+    },
+    {
+      "id": "ar usageScenes.stat.effort",
+      "locale": "ar-u-nu-latn",
+      "message": "مستوى الاستدلال",
+      "args": {},
+      "expected": "مستوى الاستدلال"
+    },
+    {
+      "id": "ar usageScenes.stat.succeeded",
+      "locale": "ar-u-nu-latn",
+      "message": "ناجح",
+      "args": {},
+      "expected": "ناجح"
+    },
+    {
+      "id": "ar usageScenes.stat.failed",
+      "locale": "ar-u-nu-latn",
+      "message": "فاشل",
+      "args": {},
+      "expected": "فاشل"
+    },
+    {
+      "id": "ar usageScenes.stat.cancelled",
+      "locale": "ar-u-nu-latn",
+      "message": "ملغى",
+      "args": {},
+      "expected": "ملغى"
+    },
+    {
+      "id": "ar usageScenes.stat.handedOff",
+      "locale": "ar-u-nu-latn",
+      "message": "سُلّم بعد بلوغ الحد",
+      "args": {},
+      "expected": "سُلّم بعد بلوغ الحد"
+    },
+    {
+      "id": "ar usageScenes.stat.waited",
+      "locale": "ar-u-nu-latn",
+      "message": "مدة انتظار إجاباتك",
+      "args": {},
+      "expected": "مدة انتظار إجاباتك"
     },
     {
       "id": "en syntax: exact value wins over its category",

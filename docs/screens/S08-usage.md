@@ -52,4 +52,4 @@ Design questions for the owner (no frame shows these yet): the *Today* layout wi
 
 ## Desktop UI on this branch
 
-The Usage preview has scope and period controls, a provider and role breakdown, and an editable example budget. Activity has a keyboard-navigable heatmap with day details, weekly bars and a cumulative chart. The table reads from the same sample data. [Desktop frame audit](../design/desktop-frame-audit.md)
+The Usage design preview shows the selected project and billing window, five summary metrics, stacked daily cost and provider account limits. The breakdown adds project budgets and a task-cost table. The budget preview can raise the sample daily limit. Activity shows a year of example data with selectable days and daily, weekly and cumulative views. Overview and Activity both show loading, empty and unavailable data.

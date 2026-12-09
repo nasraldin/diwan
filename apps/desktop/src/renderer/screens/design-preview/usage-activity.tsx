@@ -12,17 +12,15 @@ import { useT } from "../../i18n.js";
 import { navigate } from "../../route.js";
 import { PreviewRows } from "./lifecycle.js";
 
-const series = [18, 26, 19, 35, 24, 21, 33, 29, 26, 22];
-const leadingDays = Array.from({ length: 21 }, () => 0);
-const counts = [
-  ...leadingDays,
-  ...series.flatMap((week, index) => {
-    if (index === series.length - 1) return [2, 3, 9, 2, 2, 2, 2];
-    const base = Math.floor(week / 7);
-    const remainder = week % 7;
-    return Array.from({ length: 7 }, (_, day) => base + ((day + index) % 7 < remainder ? 1 : 0));
-  }),
-];
+const weekCount = 52;
+const activityStart = new Date(Date.UTC(2025, 10, 2));
+const counts = Array.from({ length: weekCount * 7 }, () => 0);
+for (let day = 0; day < 244; day += 1) {
+  const offset = (day * 27 + Math.floor(day / 5) * 13) % counts.length;
+  counts[offset] = (counts[offset] ?? 0) + 1;
+}
+const busiestDay = Math.round((Date.UTC(2026, 9, 14) - activityStart.getTime()) / 86_400_000);
+counts[busiestDay] = (counts[busiestDay] ?? 0) + 9;
 const details = [
   ["AJR-147", "lifecycle.discussion.subject"],
   ["AJR-144", "workPreview.checkout"],
@@ -38,7 +36,7 @@ export function UsageActivity({
   const [selected, setSelected] = useState<{ week: number; day: number }>();
   const ready = frame.state === "ready" || frame.state === "zero";
   const days = counts.map((runs, index) => ({
-    date: new Date(Date.UTC(2026, 6, 20 + index)),
+    date: new Date(activityStart.getTime() + index * 86_400_000),
     runs: frame.state === "zero" ? 0 : runs,
   }));
   const formatDay = new Intl.DateTimeFormat(intl, { dateStyle: "medium", timeZone: "UTC" });
@@ -49,8 +47,10 @@ export function UsageActivity({
   });
   const firstIndex = selected === undefined ? -1 : selected.week * 7 + selected.day;
   const detail = days[firstIndex];
-  const weeks = Array.from({ length: 13 }, (_, index) => days.slice(index * 7, (index + 1) * 7));
-  const chartDays = weeks.slice(-series.length).map((week) => ({
+  const weeks = Array.from({ length: weekCount }, (_, index) =>
+    days.slice(index * 7, (index + 1) * 7),
+  );
+  const chartDays = weeks.map((week) => ({
     date: week[0]?.date ?? days[0]?.date ?? new Date(0),
     runs: week.reduce((sum, day) => sum + day.runs, 0),
   }));
@@ -62,7 +62,8 @@ export function UsageActivity({
 
   return (
     <div className="dw-review-section">
-      <div className="dw-review-actions">
+      <div className="dw-review-actions dw-usage-activity-controls">
+        <h2 className="dw-type-title-s dw-task-title">{t("management.usage.activity")}</h2>
         {(["daily", "weekly", "cumulative"] as const).map((id) => (
           <CapsuleButton
             key={id}
@@ -107,23 +108,25 @@ export function UsageActivity({
           </table>
         </div>
       ) : mode === "daily" ? (
-        <ActivityHeatmap
-          {...frame}
-          title={t("management.usage.activity")}
-          value={t("usageFrames.runs", { count: total })}
-          weeks={weeks.map((week) =>
-            week.map(({ date, runs }) => ({
-              level: runs === 0 ? 0 : runs < 3 ? 1 : runs < 5 ? 2 : runs < 7 ? 3 : 4,
-              title: t("usageFrames.dayLabel", { date: formatDay.format(date), count: runs }),
-            })),
-          )}
-          lessLabel={t("management.usage.less")}
-          moreLabel={t("management.usage.more")}
-          selectedDay={selected}
-          onSelectDay={(week, day) => {
-            setSelected({ week, day });
-          }}
-        />
+        <div className="dw-usage-activity-heatmap">
+          <ActivityHeatmap
+            {...frame}
+            title={t("management.usage.activity")}
+            value={t("usageFrames.runs", { count: total })}
+            weeks={weeks.map((week) =>
+              week.map(({ date, runs }) => ({
+                level: runs === 0 ? 0 : runs < 3 ? 1 : runs < 5 ? 2 : runs < 7 ? 3 : 4,
+                title: t("usageFrames.dayLabel", { date: formatDay.format(date), count: runs }),
+              })),
+            )}
+            lessLabel={t("management.usage.less")}
+            moreLabel={t("management.usage.more")}
+            selectedDay={selected}
+            onSelectDay={(week, day) => {
+              setSelected({ week, day });
+            }}
+          />
+        </div>
       ) : mode === "weekly" ? (
         <BarChart
           {...frame}
@@ -143,6 +146,11 @@ export function UsageActivity({
           lines={[{ series: 1, points: cumulative }]}
           labels={chartDays.map(({ date }) => formatWeek.format(date))}
         />
+      )}
+      {frame.state === "loading" && (
+        <p className="dw-type-caption" role="status">
+          {t("usageScenes.loadingActivity")}
+        </p>
       )}
       {ready && mode === "daily" && !table && detail !== undefined && (
         <section

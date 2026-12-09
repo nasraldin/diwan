@@ -1510,3 +1510,60 @@
     inline-size: 100%;
   }
 }
+
+.dw-usage-overview-metrics,
+.dw-usage-overview-columns {
+  display: grid;
+  gap: var(--ds-space-12);
+}
+
+.dw-usage-overview-metrics {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.dw-usage-overview-columns {
+  grid-template-columns: minmax(0, 1.8fr) minmax(230px, 1fr);
+  align-items: start;
+}
+
+.dw-usage-account {
+  gap: var(--ds-space-6);
+}
+
+.dw-usage-account p {
+  margin: 0;
+}
+
+.dw-usage-activity-controls h2 {
+  margin-inline-end: auto;
+}
+
+.dw-usage-activity-heatmap {
+  min-inline-size: 0;
+}
+
+.dw-usage-activity-heatmap .dw-heatmap {
+  overflow-x: auto;
+}
+
+.dw-usage-activity-heatmap .dw-heatmap__grid {
+  inline-size: max-content;
+  min-inline-size: 100%;
+}
+
+.dw-usage-activity-heatmap button.dw-heatmap__cell {
+  inline-size: 10px;
+  block-size: 10px;
+}
+
+@media (max-width: 1050px) {
+  .dw-usage-overview-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 880px) {
+  .dw-usage-overview-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

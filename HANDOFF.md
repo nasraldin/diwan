@@ -2,7 +2,7 @@
 
 ## Frame audit, 9 December 2026
 
-- Compared 129 additional entries against Figma, with each corresponding UI state opened in English and Arabic in both themes. The batch covers Workspace Overview, New Project, Home, Assistant, Board, Approval, Inbox with its sidebar collapsed, the Command Palette, Plan, and the app-level Workspaces, Machines and Usage views, the Lifecycle page, the inline Run Files thread, and System Status and Members. This leaves 227 entries mapped to preview routes and still to compare individually. [Frame audit](docs/design/desktop-frame-audit.md)
+- Compared 140 additional entries against Figma, with each corresponding UI state opened in English and Arabic in both themes. The batch covers Workspace Overview, New Project, Home, Assistant, Usage and Activity, Board, Approval, Inbox with its sidebar collapsed, the Command Palette, Plan, and the app-level Workspaces, Machines and Usage views, the Lifecycle page, the inline Run Files thread, and System Status and Members. This leaves 216 entries mapped to preview routes and still to compare individually. [Frame audit](docs/design/desktop-frame-audit.md)
 - Workspace sample data now shows the installation summaries and tables. Home previews use the shared run rows and compact attention cards, and the Command Palette passes a query to the Assistant composer. Plan includes its graph skeleton and distinguishes tasks ready for the Board from those eligible for immediate dispatch.
 - The Board comparison covers nine states, including the column loading skeletons, blocked drag feedback, sortable list, and the collapsed sidebar. An additional Task Detail comparison checked its open action from the Board.
 - Workspace Overview now starts from C1 and has sample enrolment, agent account and code-host states. The project wizard opens over the checklist and preserves the Assistant draft conversation on close. Normal and calm dashboards share the run and project summaries.
@@ -10,6 +10,7 @@
 - System Status previews use the shared app-level sidebar, process table, startup steps and confirmations. Members uses the installation table, full-page details, invitation and last-Owner dialogs, and the branded sign-in screen. The tray is an in-app representation.
 - New Project previews now start at D1 or open the seeded Review, preserve a kept draft when reopened, and show the command, account and machine controls in their respective steps. The flow covers running, repository-name conflict, retry and Ready.
 - The Assistant docks beside the Home preview or opens a full conversation. It shows linked answers, an action confirmation, sample account setup, task context, composer selections, attachments, Connections, and the voice examples.
+- Usage has five summary metrics, stacked daily costs, account limits, a project breakdown and the daily budget prompt. Activity shows a year of example data and handles empty, loading and error states independently in its chart.
 - Desktop build and type checking, lint, existing catalog and shared UI checks, and browser renders with sample preload data. No new tests or desktop e2e.
 
 ## Desktop frame follow-up (8 December 2026)

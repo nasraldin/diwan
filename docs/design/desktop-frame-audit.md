@@ -4,7 +4,7 @@ Follow-up for [PR #149](https://github.com/nasraldin/diwan/pull/149) on 8 Decemb
 
 The route names below open from **Desktop design previews**. First run and sign-in use the regular desktop entry points. **Interaction checked** means the corresponding behavior was exercised in the renderer with sample data in English light and Arabic dark. **Rendered** records that the corresponding UI was opened and inspected. **Route mapped** records where to review the state and carries no individual verification claim. All 34 preview entry routes rendered at 1440 × 900 and 1000 × 760 in English and Arabic in both themes. All 48 S03 variants rendered and the sheet measured 640 px at the design width. Inbox and Library state checks also ran across the four combinations. First-run and sign-in checks used a simulated preload and covered both layouts with selected states. Pixel-level parity remains open for individual states and variants.
 
-**Compared in four variants** means the source frame was reviewed and the corresponding screen or state was opened in English light/dark and Arabic light/dark. The 9 December follow-up covered Workspace Overview, New Project, Home, Assistant, Board, Plan, Command Palette, the remaining Approval and Inbox variants, the Workspaces, Machines and installation-wide Usage pages, the Lifecycle page and its inline Run Files thread, and System Status and Members.
+**Compared in four variants** means the source frame was reviewed and the corresponding screen or state was opened in English light/dark and Arabic light/dark. The 9 December follow-up covered Workspace Overview, New Project, Home, Assistant, Usage and Activity, Board, Plan, Command Palette, the remaining Approval and Inbox variants, the Workspaces, Machines and installation-wide Usage pages, the Lifecycle page and its inline Run Files thread, and System Status and Members.
 
 The table links each state to its first frame and records its sibling node IDs in the order EN light, EN dark, AR light and AR dark where those variants exist. Standalone references and historical frames have their own rows.
 
@@ -256,18 +256,18 @@ Preview route or entry point: `usage`, `library`. [Figma page](https://www.figma
 
 | Figma state | Variant node IDs | Review |
 |---|---|---|
-| [S08 · Usage](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=109-3881) | `109:3881`, `109:4222`, `109:4563`, `109:4985` | Route mapped |
-| [S08 · Usage · Loading](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=110-3907) | `110:3907`, `110:4197`, `110:4482`, `110:4847` | Route mapped |
-| [S08 · Usage · Empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=110-5208) | `110:5208`, `110:5519`, `110:5806`, `110:6198` | Route mapped |
-| [S08 · Usage · Error](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=110-6567) | `110:6567`, `110:6893`, `110:7205`, `110:7612` | Route mapped |
-| [S08 · Usage · Breakdown](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=110-8018) | `110:8018`, `110:8329`, `110:8640`, `110:9026` | Route mapped |
-| [S08 · Usage · Budget reached](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=110-9413) | `110:9413`, `110:9689`, `110:9965`, `110:10322` | Route mapped |
-| [S08 · Usage · Collapsed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=128-165729) | `128:165729`, `128:166049`, `128:166328`, `128:166680` | Route mapped |
-| [S08 · Usage · Activity](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=241-5810) | `241:5810`, `241:6868`, `241:7524`, `241:8582` | Route mapped |
+| [S08 · Usage](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=109-3881) | `109:3881`, `109:4222`, `109:4563`, `109:4985` | Compared in four variants |
+| [S08 · Usage · Loading](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=110-3907) | `110:3907`, `110:4197`, `110:4482`, `110:4847` | Compared in four variants |
+| [S08 · Usage · Empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=110-5208) | `110:5208`, `110:5519`, `110:5806`, `110:6198` | Compared in four variants |
+| [S08 · Usage · Error](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=110-6567) | `110:6567`, `110:6893`, `110:7205`, `110:7612` | Compared in four variants |
+| [S08 · Usage · Breakdown](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=110-8018) | `110:8018`, `110:8329`, `110:8640`, `110:9026` | Compared in four variants |
+| [S08 · Usage · Budget reached](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=110-9413) | `110:9413`, `110:9689`, `110:9965`, `110:10322` | Compared in four variants |
+| [S08 · Usage · Collapsed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=128-165729) | `128:165729`, `128:166049`, `128:166328`, `128:166680` | Compared in four variants |
+| [S08 · Usage · Activity](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=241-5810) | `241:5810`, `241:6868`, `241:7524`, `241:8582` | Compared in four variants |
 | [S08 · Usage · Activity · Heatmap in keyboard focus](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=327-17187) | `327:17187`, `327:18313`, `327:18941`, `327:20115` | Interaction checked |
-| [S08 · Usage · Activity · Nothing yet](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=327-20791) | `327:20791`, `327:21517`, `327:22234`, `327:22956` | Route mapped |
-| [S08 · Usage · Activity · Loading](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=327-23669) | `327:23669`, `327:24388`, `327:25102`, `327:25815` | Route mapped |
-| [S08 · Usage · Activity · Could not load](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=327-26523) | `327:26523`, `327:27249`, `327:27964`, `327:28683` | Route mapped |
+| [S08 · Usage · Activity · Nothing yet](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=327-20791) | `327:20791`, `327:21517`, `327:22234`, `327:22956` | Compared in four variants |
+| [S08 · Usage · Activity · Loading](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=327-23669) | `327:23669`, `327:24388`, `327:25102`, `327:25815` | Compared in four variants |
+| [S08 · Usage · Activity · Could not load](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=327-26523) | `327:26523`, `327:27249`, `327:27964`, `327:28683` | Compared in four variants |
 | [S08 · Usage · Activity · Weekly](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=337-23378) | `337:23378`, `337:24076`, `337:24743`, `337:25489` | Interaction checked. Ten weeks total 253 runs. The heatmap, charts and table share the data. |
 | [S08 · Usage · Activity · Cumulative](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=337-26204) | `337:26204`, `337:26906`, `337:27575`, `337:28319` | Interaction checked |
 | [S08 · Usage · Activity · Day selected](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=341-25074) | `341:25074`, `341:26390`, `341:27706`, `341:29118` | Interaction checked. 14 October shows 9 runs and 1.9M tokens, with three sample run links. |

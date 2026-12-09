@@ -2606,5 +2606,17 @@
     "args": {
       "project": "Ajrly"
     }
+  },
+  "usageScenes.projectBudget": {
+    "where": ["Desktop Usage preview"],
+    "args": {
+      "name": "Ajrly"
+    }
+  },
+  "usageScenes.budgetReached": {
+    "where": ["Desktop Usage preview"],
+    "args": {
+      "name": "Ajrly"
+    }
   }
 }

@@ -19,7 +19,8 @@ import {
   SpecificationsPreview,
 } from "./lifecycle.js";
 import { LibraryPreview } from "./library.js";
-import { AgentsPreview, UsagePreview } from "./management.js";
+import { AgentsPreview } from "./management.js";
+import { UsagePreview } from "./usage-preview.js";
 import { PaletteExamples } from "./palette.js";
 import { PlanFeaturePreview, PlanProposalPreview } from "./plan-proposal.js";
 import {
@@ -242,6 +243,7 @@ export function DesignPreviewScreen({
         "task",
         "palette",
         "assistant",
+        "usage",
         "approval",
         "approval-deny",
         "inbox",
