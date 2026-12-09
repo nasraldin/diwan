@@ -138,6 +138,9 @@ export function AppShell({
   const { t, dir, locale, setLocale } = useT();
   const { prefs, setUiPrefs, openSettings, settingsOpen } = useUiPrefs();
   const shell = useShell();
+  const bulkRunCount = shell.confirmResume ? shell.pausedRunCount : shell.liveRunCount;
+  const bulkBody = shell.confirmResume ? "shell.resumeModal.body" : "shell.pauseModal.body";
+  const hasControllableRuns = shell.liveRunCount > 0 || shell.pausedRunCount > 0;
   const chromeCtx = useShellChromeContext();
   const trail = chromeCtx?.chrome.trail ?? trailProp;
   const home = chromeCtx?.chrome.home ?? homeProp;
@@ -1013,11 +1016,9 @@ export function AppShell({
         }}
       >
         <p className="dw-type-body-m dw-text-secondary">
-          {shell.liveRunCount === 0 && shell.pausedRunCount === 0
-            ? t("shell.pauseModal.noRuns")
-            : t(shell.confirmResume ? "shell.resumeModal.body" : "shell.pauseModal.body", {
-                count: shell.confirmResume ? shell.pausedRunCount : shell.liveRunCount,
-              })}
+          {hasControllableRuns
+            ? t(bulkBody, { count: bulkRunCount })
+            : t("shell.pauseModal.noRuns")}
         </p>
         {shell.pauseFailed && <InlineAlert tone="Error" title={t("shell.pauseModal.failed")} />}
       </ModalShell>

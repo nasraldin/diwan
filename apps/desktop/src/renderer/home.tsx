@@ -239,7 +239,7 @@ export function Home({
               />
             )}
             {attentionStatus === "loading" && needsYou.length === 0 && (
-              <p role="status">{t("common.loading")}</p>
+              <output>{t("common.loading")}</output>
             )}
             {attentionStatus === "ready" && connection.connected && needsYou.length === 0 && (
               <EmptyState

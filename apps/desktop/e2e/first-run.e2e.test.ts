@@ -269,53 +269,85 @@ describe("first run & sign-in", () => {
     }
   }, 300_000);
 
-  it("still requires recovery codes after deferring owner creation until the node is ready", async () => {
-    const dataDir = await emptyAppDataDir();
-    let { app, page } = await launch(dataDir);
-    const reportStatus = (status: ControlPlaneStatus) =>
-      app.evaluate(
-        ({ BrowserWindow, ipcMain }, { channels, status }) => {
-          ipcMain.removeHandler(channels.getStatus);
-          ipcMain.handle(channels.getStatus, () => status);
-          BrowserWindow.getAllWindows()[0]?.webContents.send(channels.status, status);
-        },
-        { channels: CONTROL_PLANE_CHANNELS, status },
-      );
+  it.each(["relaunch during recovery", "retry after startup fails"] as const)(
+    "requires recovery codes after deferred owner creation when we %s",
+    async (scenario) => {
+      const dataDir = await emptyAppDataDir();
+      let { app, page } = await launch(dataDir);
+      const reportStatus = (status: ControlPlaneStatus) =>
+        app.evaluate(
+          ({ BrowserWindow, ipcMain }, { channels, status }) => {
+            ipcMain.removeHandler(channels.getStatus);
+            ipcMain.handle(channels.getStatus, () => status);
+            BrowserWindow.getAllWindows()[0]?.webContents.send(channels.status, status);
+          },
+          { channels: CONTROL_PLANE_CHANNELS, status },
+        );
 
-    try {
-      await page.getByRole("button", { name: "Let’s start" }).click();
-      await page.locator('.dw-choice-card:has(input[value="this_mac"])').click();
-      await atB1(page);
-      await say(page, OWNER.fullName);
-      await waitNodeReady(page);
-      const ready = await bridge(page, (appBridge) => appBridge.controlPlane.getStatus());
-      await reportStatus({ ...ready, phase: "starting" });
-      await page.getByText("Starting on this Mac", { exact: true }).waitFor();
+      try {
+        await page.getByRole("button", { name: "Let’s start" }).click();
+        await page.locator('.dw-choice-card:has(input[value="this_mac"])').click();
+        await atB1(page);
+        await say(page, OWNER.fullName);
+        await waitNodeReady(page);
+        const ready = await bridge(page, (appBridge) => appBridge.controlPlane.getStatus());
+        await reportStatus({ ...ready, phase: "starting" });
+        await page.getByText("Starting on this Mac", { exact: true }).waitFor();
 
-      await createOwner(page);
-      await reply(page, "Sun–Thu, 9 to 6").click();
-      await reply(page, "Everything").click();
-      await reply(page, "Home").click();
-      await panel(page).getByRole("button", { name: "Continue" }).click();
-      await panel(page).getByRole("button", { name: "Create “Home”" }).click();
-      await reportStatus(ready);
+        await createOwner(page);
+        await reply(page, "Sun–Thu, 9 to 6").click();
+        await reply(page, "Everything").click();
+        await reply(page, "Home").click();
+        await panel(page).getByRole("button", { name: "Continue" }).click();
+        const create = panel(page).getByRole("button", { name: "Create “Home”" });
+        await create.click();
+        await panel(page).locator('button[aria-busy="true"]').waitFor();
 
-      await panel(page).getByRole("button", { name: "Skip for now" }).click();
-      const first = await recoveryCodes(page);
-      expect(first).toHaveLength(10);
-      expect(
-        await bridge(page, async (appBridge) => (await appBridge.api.call("listWorkspaces")).body),
-      ).toMatchObject({ workspaces: [] });
-      await close(app);
+        if (scenario === "retry after startup fails") {
+          await reportStatus({ ...ready, phase: "failed" });
+          const unavailable = panel(page).getByText(/is still starting on this Mac/);
+          await expect.poll(() => unavailable.isVisible()).toBe(true);
+          await reportStatus({ ...ready, phase: "starting" });
+          await create.click();
+          await panel(page).locator('button[aria-busy="true"]').waitFor();
+        }
+        await reportStatus(ready);
 
-      ({ app, page } = await launch(dataDir));
-      const fresh = await recoveryCodes(page);
-      expect(fresh).toHaveLength(10);
-      expect(fresh.filter((code) => first.includes(code))).toEqual([]);
-    } finally {
-      await finish(app, dataDir);
-    }
-  }, 360_000);
+        await panel(page).getByRole("button", { name: "Skip for now" }).click();
+        const first = await recoveryCodes(page);
+        expect(first).toHaveLength(10);
+        expect(
+          await bridge(
+            page,
+            async (appBridge) => (await appBridge.api.call("listWorkspaces")).body,
+          ),
+        ).toMatchObject({ workspaces: [] });
+        if (scenario === "retry after startup fails") {
+          await panel(page)
+            .getByText("I’ve saved my recovery codes somewhere safe", { exact: true })
+            .click();
+          await panel(page).getByRole("button", { name: "Continue" }).click();
+          await page.locator(".dw-app").waitFor({ timeout: 30_000 });
+          expect(
+            await bridge(
+              page,
+              async (appBridge) => (await appBridge.api.call("listWorkspaces")).body,
+            ),
+          ).toMatchObject({ workspaces: [{ name: "Home" }] });
+          return;
+        }
+
+        await close(app);
+        ({ app, page } = await launch(dataDir));
+        const fresh = await recoveryCodes(page);
+        expect(fresh).toHaveLength(10);
+        expect(fresh.filter((code) => first.includes(code))).toEqual([]);
+      } finally {
+        await finish(app, dataDir);
+      }
+    },
+    360_000,
+  );
 
   it("resumes after a restart: B1 before the owner exists; then B1b, new codes at B1c until they are confirmed, B2 (U5); Sign in leads with the password without a passkey here (U9)", async () => {
     const dataDir = await emptyAppDataDir();
@@ -608,7 +640,14 @@ describe("first run & sign-in", () => {
       await page.getByText("Connected · no owner yet").waitFor({ timeout: 30_000 });
       ownerExists = true;
       await say(page, url(appServer));
-      await page.getByText("This server already has an owner").waitFor({ timeout: 30_000 });
+      await expect
+        .poll(
+          () => page.getByText("This server already has an owner", { exact: true }).isVisible(),
+          {
+            timeout: 30_000,
+          },
+        )
+        .toBe(true);
     }, 240_000);
 
     it("Step by step: checking, unreachable, reachable, owner already exists", async () => {
@@ -626,7 +665,14 @@ describe("first run & sign-in", () => {
       await page.getByText("Connected · no owner yet").waitFor({ timeout: 30_000 });
       ownerExists = true;
       await page.getByRole("button", { name: "Check connection" }).click();
-      await page.getByText("This server already has an owner").waitFor({ timeout: 30_000 });
+      await expect
+        .poll(
+          () => page.getByText("This server already has an owner", { exact: true }).isVisible(),
+          {
+            timeout: 30_000,
+          },
+        )
+        .toBe(true);
     }, 240_000);
   });
 

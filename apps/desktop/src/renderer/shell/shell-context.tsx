@@ -12,6 +12,7 @@ import {
 import { api, subscribeConnection, useServerEvents } from "../api.js";
 import { navigate } from "../route.js";
 import { isActive, isLive, needsAttention } from "../present.js";
+import { createInventoryRefresh } from "./inventory-refresh.js";
 
 export type SidePanelTab = "inbox" | "assistant";
 export type SideWorkspaceDock = "side" | "bottom" | "full";
@@ -147,8 +148,26 @@ export function ShellProvider({
     };
   }, [toast]);
 
+  const inventory = useMemo(
+    () =>
+      createInventoryRefresh(
+        { runners: api.listRunners, accounts: api.listProviderAccounts },
+        {
+          onRunners: (result) => {
+            if (result.status === "ready") setRunners(result.items);
+            setRunnerStatus(result.status);
+          },
+          onAccounts: (result) => {
+            if (result.status === "ready") setAccounts(result.items);
+            setAccountStatus(result.status);
+          },
+        },
+      ),
+    [],
+  );
+
   const refresh = useCallback(() => {
-    void api.listRuns("active").then(
+    const activeRuns = api.listRuns("active").then(
       (list) => {
         setRuns(list);
         setFailed(false);
@@ -166,24 +185,7 @@ export function ShellProvider({
         setRecentStatus("error");
       },
     );
-    void api.listRunners().then(
-      (list) => {
-        setRunners(list);
-        setRunnerStatus("ready");
-      },
-      () => {
-        setRunnerStatus("error");
-      },
-    );
-    void api.listProviderAccounts().then(
-      (list) => {
-        setAccounts(list);
-        setAccountStatus("ready");
-      },
-      () => {
-        setAccountStatus("error");
-      },
-    );
+    void inventory.load();
     void api.listWorkspaces().then(
       (list) => {
         setWorkspaces(list);
@@ -195,7 +197,8 @@ export function ShellProvider({
       () => undefined,
     );
     void api.getOwner().then(setOwner, () => undefined);
-  }, []);
+    return activeRuns;
+  }, [inventory]);
 
   useEffect(() => {
     refresh();
@@ -221,10 +224,12 @@ export function ShellProvider({
     }
     if (event.type === "runner.updated") {
       const runner = event.payload;
+      inventory.recordRunner(runner);
       setRunners((current) => [...current.filter((each) => each.id !== runner.id), runner]);
     }
     if (event.type === "provider_account.updated") {
       const account = event.payload;
+      inventory.recordAccount(account);
       setAccounts((current) => [...current.filter((each) => each.id !== account.id), account]);
     }
   });
@@ -236,9 +241,8 @@ export function ShellProvider({
     (open: boolean) => {
       if (pauseBusy) return;
       setPauseFailed(false);
-      setBulkOperation((current) =>
-        open ? (current ?? (globalPaused ? "resume" : "pause")) : null,
-      );
+      const operation = globalPaused ? "resume" : "pause";
+      setBulkOperation((current) => (open ? (current ?? operation) : null));
     },
     [globalPaused, pauseBusy],
   );
@@ -278,8 +282,8 @@ export function ShellProvider({
   }, [setPauseConfirmOpen]);
 
   const needsYouRuns = useMemo(() => needsAttention(runs ?? [], recentRuns), [runs, recentRuns]);
-  const attentionStatus =
-    failed || recentStatus === "error" ? "error" : runs === null ? "loading" : recentStatus;
+  const loadedAttentionStatus = runs === null ? "loading" : recentStatus;
+  const attentionStatus = failed || recentStatus === "error" ? "error" : loadedAttentionStatus;
   const onlineRunnerCount = runners.filter((r) => r.state === "online").length;
   const activeWorkspace =
     workspaces.find((w) => w.id === activeWorkspaceId) ?? workspaces[0] ?? null;
@@ -295,7 +299,7 @@ export function ShellProvider({
         setPauseFailed(failed);
         if (!failed) setBulkOperation(null);
       } finally {
-        refresh();
+        await refresh();
         setPauseBusy(false);
       }
     },

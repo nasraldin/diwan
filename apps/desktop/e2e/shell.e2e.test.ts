@@ -47,6 +47,7 @@ const OWNER = {
 };
 
 type Adapter = NonNullable<RunnerDaemonOptions["adapters"]>[number];
+const refusedPauses = new Set<string>();
 function fakeClaude(): Adapter {
   const fake = new FakeAdapter((spec: RunSpec) => {
     const result =
@@ -76,7 +77,11 @@ process.exit(1);`
     detect: () => fake.detect(),
     start: (spec, context) => fake.start(spec, context),
     send: (runId, message) => fake.send(runId, message),
-    pause: (runId) => fake.pause(runId),
+    pause: (runId) => {
+      if (refusedPauses.delete(runId))
+        return Promise.reject(new Error("Fixture refused one pause"));
+      return fake.pause(runId);
+    },
     stop: (runId) => fake.stop(runId),
   };
 }
@@ -236,6 +241,7 @@ describe("desktop shell", () => {
       RunnerDaemon.start({
         home: join(runnerHome, "Diwan"),
         adapters: [fakeClaude()],
+        maxConcurrency: 2,
         keyStores,
         logger: pino({ level: "silent" }),
         scan: { env: { PATH: [bin, ...gitPaths].join(delimiter) } },
@@ -387,7 +393,11 @@ describe("desktop shell", () => {
     await page.evaluate(() => {
       (globalThis as unknown as { location: { hash: string } }).location.hash = "#/usage";
     });
-    await page.getByText("Runs today", { exact: true }).waitFor({ timeout: 45_000 });
+    await expect
+      .poll(() => page.getByRole("heading", { name: "Runs today" }).isVisible(), {
+        timeout: 45_000,
+      })
+      .toBe(true);
   });
 
   async function startFixtureRun(title: string, prompt: string): Promise<string> {
@@ -499,6 +509,102 @@ describe("desktop shell", () => {
     }, resumedId);
     await page.getByRole("button", { name: "Stop", exact: true }).click();
     await page.getByText("Stopped", { exact: true }).first().waitFor({ timeout: 30_000 });
+  });
+
+  it("shows a rejected run control in Overview and can pause and resume on retry", async () => {
+    const id = await startFixtureRun("Run controlled from Overview", "work on the overview task");
+    await openOverview();
+    const dashboard = page.locator(".dw-overview");
+    const pause = dashboard.getByRole("button", { name: "Pause", exact: true });
+    const resume = dashboard.getByRole("button", { name: "Resume", exact: true });
+    await expect
+      .poll(async () => ((await apiJson(`/v1/runs/${id}`)) as { state: string }).state)
+      .toBe("running");
+
+    refusedPauses.add(id);
+    await pause.click();
+    await dashboard.getByRole("alert").waitFor();
+    expect(await pause.isVisible()).toBe(true);
+
+    await pause.click();
+    await resume.waitFor();
+    await waitForCheckpoint(id);
+    await resume.click();
+
+    const successor = await eventually(async () => {
+      const active = (await apiJson("/v1/runs?scope=active")) as {
+        runs: { id: string; handoffFrom: string | null; state: string }[];
+      };
+      return active.runs.find((run) => run.handoffFrom === id && run.state === "running");
+    }, 30_000);
+    expect(successor.handoffFrom).toBe(id);
+    await apiJson(`/v1/runs/${successor.id}/stop`, { method: "POST" });
+  });
+
+  async function waitForCheckpoint(id: string): Promise<void> {
+    await expect
+      .poll(
+        async () => {
+          const { events } = (await apiJson(`/v1/runs/${id}/events`)) as {
+            events: { type: string }[];
+          };
+          return events.some(({ type }) => type === "paused");
+        },
+        { timeout: 30_000 },
+      )
+      .toBe(true);
+  }
+
+  it("reports a partial bulk pause and retries the remaining run before resuming both", async () => {
+    const first = await startFixtureRun("First bulk run", "work on the first task");
+    const second = await startFixtureRun("Second bulk run", "work on the second task");
+    const ids = [first, second];
+    const states = () =>
+      Promise.all(
+        ids.map(async (id) => ((await apiJson(`/v1/runs/${id}`)) as { state: string }).state),
+      );
+    const toolbar = page.locator(".dw-toolbar-pause");
+    const confirmation = page.locator("dialog.dw-modal-shell[open]");
+    const pause = confirmation.getByRole("button", { name: "Pause all", exact: true });
+    const resume = confirmation.getByRole("button", { name: "Resume all", exact: true });
+
+    await expect.poll(states, { timeout: 30_000 }).toEqual(["running", "running"]);
+    await toolbar.click();
+    await confirmation.getByRole("button", { name: "Cancel", exact: true }).click();
+    await confirmation.waitFor({ state: "hidden" });
+    await expect.poll(states).toEqual(["running", "running"]);
+
+    refusedPauses.add(second);
+    await toolbar.click();
+    await pause.click();
+    await confirmation.getByText("Some runs couldn’t be updated").waitFor();
+    await expect.poll(states, { timeout: 30_000 }).toEqual(["paused", "running"]);
+    expect(await resume.isVisible()).toBe(false);
+    await expect
+      .poll(() => confirmation.getByText("1 run pauses within 10 seconds.").isVisible())
+      .toBe(true);
+
+    await pause.click();
+    await confirmation.waitFor({ state: "hidden" });
+    await expect.poll(states, { timeout: 30_000 }).toEqual(["paused", "paused"]);
+
+    await Promise.all(ids.map(waitForCheckpoint));
+
+    await page.getByRole("button", { name: "Resume all", exact: true }).first().click();
+    await resume.click();
+    await confirmation.waitFor({ state: "hidden" });
+    await expect.poll(states, { timeout: 30_000 }).toEqual(["handed_off", "handed_off"]);
+
+    const active = (await apiJson("/v1/runs?scope=active")) as {
+      runs: { id: string; handoffFrom: string | null }[];
+    };
+    const successors = active.runs.filter(
+      ({ handoffFrom }) => handoffFrom !== null && ids.includes(handoffFrom),
+    );
+    expect(successors).toHaveLength(2);
+    await Promise.all(
+      successors.map(({ id }) => apiJson(`/v1/runs/${id}/stop`, { method: "POST" })),
+    );
   });
 
   it("shows usage figures recorded by a run", async () => {
