@@ -1,7 +1,10 @@
 import {
   CapsuleButton,
   InlineAlert,
+  SectionHeader,
+  SegmentedControl,
   SettingsGroup,
+  Tag,
   SettingsRow,
   SettingsModal,
   type SettingsSectionItem,
@@ -83,65 +86,85 @@ const delivery = ["inApp", "push", ...channelKeys.slice(0, 3)] as const;
 export function SettingsPreviewPanel({
   section,
   onLeave,
-}: Readonly<{ section: PreviewSection; onLeave?: () => void }>): React.JSX.Element {
+  page = false,
+}: Readonly<{ section: PreviewSection; onLeave?: () => void; page?: boolean }>): React.JSX.Element {
   const { t } = useT();
   const [values, setValues] = useState<Record<string, string>>({});
   const [routes, setRoutes] = useState<ReadonlySet<string>>(
-    new Set(["critical.inApp", "critical.push", "needs.inApp", "updates.inApp", "info.inApp"]),
+    new Set([
+      "critical.inApp",
+      "critical.push",
+      "critical.telegram",
+      "critical.email",
+      "needs.inApp",
+      "needs.push",
+      "needs.telegram",
+      "updates.inApp",
+      "info.inApp",
+    ]),
   );
   const [connected, setConnected] = useState<ReadonlySet<Channel>>(new Set(["telegram", "email"]));
   const [configuration, setConfiguration] = useState<Channel>();
   const [test, setTest] = useState<Channel>();
   const [lockdown, setLockdown] = useState(false);
   const [confirmLockdown, setConfirmLockdown] = useState(false);
+  const [protectedPaths, setProtectedPaths] = useState(["src/payments/**", ".env*", "infra/**"]);
+  const [path, setPath] = useState("");
 
   return (
     <div className="dw-settings-pane">
-      <header className="dw-settings-pane__head">
-        <h3 className="dw-type-title-l">{t(`prefs.nav.${section}`)}</h3>
-        <p className="dw-type-body-m dw-text-secondary">
-          {t(`settingsPreview.section.${section}`)}
-        </p>
-      </header>
-      <InlineAlert tone="Info" title={t("settingsPreview.sample")} />
+      {!page && (
+        <>
+          <header className="dw-settings-pane__head">
+            <h3 className="dw-type-title-l">{t(`prefs.nav.${section}`)}</h3>
+            <p className="dw-type-body-m dw-text-secondary">
+              {t(`settingsPreview.section.${section}`)}
+            </p>
+          </header>
+          <InlineAlert tone="Info" title={t("settingsPreview.sample")} />
+        </>
+      )}
       {section === "notifications" && (
-        <SettingsGroup>
-          {severities.map((id) => {
-            const label = t(`settingsPreview.severity.${id}`);
-            return (
-              <SettingsRow
-                key={id}
-                icon="Bell"
-                label={label}
-                control={
-                  <div className="dw-review-actions">
-                    {delivery.map((channel) => {
-                      const key = `${id}.${channel}`;
-                      return (
-                        <button
-                          key={channel}
-                          type="button"
-                          className="dw-control-pill"
-                          data-active={routes.has(key) ? "true" : undefined}
-                          aria-pressed={routes.has(key)}
-                          aria-label={`${label} · ${t(`settingsPreview.channel.${channel}`)}`}
-                          onClick={() => {
-                            const next = new Set(routes);
-                            if (next.has(key)) next.delete(key);
-                            else next.add(key);
-                            setRoutes(next);
-                          }}
-                        >
-                          {t(`settingsPreview.channel.${channel}`)}
-                        </button>
-                      );
-                    })}
-                  </div>
-                }
-              />
-            );
-          })}
-        </SettingsGroup>
+        <>
+          {page && <SectionHeader label={t("settingsScenes.delivery")} />}
+          <SettingsGroup>
+            {severities.map((id) => {
+              const label = t(`settingsPreview.severity.${id}`);
+              return (
+                <SettingsRow
+                  key={id}
+                  icon="Bell"
+                  label={label}
+                  control={
+                    <div className="dw-review-actions">
+                      {delivery.map((channel) => {
+                        const key = `${id}.${channel}`;
+                        return (
+                          <button
+                            key={channel}
+                            type="button"
+                            className="dw-control-pill"
+                            data-active={routes.has(key) ? "true" : undefined}
+                            aria-pressed={routes.has(key)}
+                            aria-label={`${label} · ${t(`settingsPreview.channel.${channel}`)}`}
+                            onClick={() => {
+                              const next = new Set(routes);
+                              if (next.has(key)) next.delete(key);
+                              else next.add(key);
+                              setRoutes(next);
+                            }}
+                          >
+                            {t(`settingsPreview.channel.${channel}`)}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  }
+                />
+              );
+            })}
+          </SettingsGroup>
+        </>
       )}
       {fields[section] !== undefined && (
         <SettingsGroup>
@@ -153,6 +176,21 @@ export function SettingsPreviewPanel({
             let control;
             switch (field.kind) {
               case "choice":
+                if (page && field.id === "externalRisk") {
+                  control = (
+                    <SegmentedControl
+                      name="preview-approval-risk"
+                      label={label}
+                      value={values[field.id] ?? "medium"}
+                      onChange={change}
+                      options={field.options.map((value) => ({
+                        value,
+                        label: t(`settingsPreview.option.${value}`),
+                      }))}
+                    />
+                  );
+                  break;
+                }
                 control = (
                   <select
                     aria-label={label}
@@ -198,7 +236,7 @@ export function SettingsPreviewPanel({
             return (
               <SettingsRow
                 key={field.id}
-                icon={sectionIcons[section]}
+                {...(!page ? { icon: sectionIcons[section] } : {})}
                 label={label}
                 {...(field.help ? { description: t(`settingsPreview.help.${field.id}`) } : {})}
                 control={control}
@@ -207,8 +245,51 @@ export function SettingsPreviewPanel({
           })}
         </SettingsGroup>
       )}
+      {page && section === "agents" && (
+        <>
+          <SectionHeader label={t("settingsScenes.protectedPaths")} />
+          <div className="dw-review-card dw-review-fields">
+            <div className="dw-review-actions">
+              {protectedPaths.map((item) => (
+                <CapsuleButton
+                  variant="Plain"
+                  key={item}
+                  onClick={() => {
+                    setProtectedPaths(protectedPaths.filter((entry) => entry !== item));
+                  }}
+                >
+                  <Tag mono>{item}</Tag>
+                  <span aria-hidden="true">×</span>
+                </CapsuleButton>
+              ))}
+            </div>
+            <form
+              className="dw-review-actions"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (path.trim() && !protectedPaths.includes(path.trim()))
+                  setProtectedPaths([...protectedPaths, path.trim()]);
+                setPath("");
+              }}
+            >
+              <TextField
+                label={t("settingsScenes.addPath")}
+                value={path}
+                onChange={(event) => {
+                  setPath(event.currentTarget.value);
+                }}
+                dir="ltr"
+              />
+              <CapsuleButton type="submit" icon="Plus" disabled={!path.trim()}>
+                {t("settingsScenes.add")}
+              </CapsuleButton>
+            </form>
+          </div>
+        </>
+      )}
       {section === "channels" && (
         <>
+          {page && <SectionHeader label={t("prefs.nav.channels")} />}
           <SettingsGroup>
             {channelKeys.map((channel) => (
               <SettingsRow

@@ -293,21 +293,21 @@ Preview route or entry point: `settings`. [Figma page](https://www.figma.com/des
 
 | Figma state | Variant node IDs | Review |
 |---|---|---|
-| [S09 · Settings · Autonomy](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=113-199) | `113:199`, `113:785`, `113:1321`, `113:2017` | Route mapped |
-| [S09 · Settings · Override](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=113-2674) | `113:2674`, `113:3258`, `113:3822`, `113:4527` | Route mapped |
-| [S09 · Settings · Confirm Auto](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=113-5212) | `113:5212`, `113:5765`, `113:6317`, `113:7000` | Route mapped |
-| [S09 · Settings · Explain](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=113-7683) | `113:7683`, `113:8275`, `113:8860`, `113:9572` | Route mapped |
-| [S09 · Settings · Policy rules](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=113-10278) | `113:10278`, `113:10642`, `113:10992`, `113:11479` | Route mapped |
-| [S09 · Settings · Approvals](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=113-11953) | `113:11953`, `113:12278`, `113:12601`, `113:13046` | Route mapped |
-| [S09 · Settings · Notifications](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=113-13490) | `113:13490`, `113:13950`, `113:14394`, `113:14976` | Route mapped |
-| [S09 · Settings · Channels](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=114-127579) | `114:127579`, `114:127946`, `114:128300`, `114:128782` | Route mapped |
-| [S09 · Settings · Agents](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=114-129257) | `114:129257`, `114:129619`, `114:129954`, `114:130413` | Route mapped |
-| [S09 · Settings · Skills](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=114-130869) | `114:130869`, `114:131179`, `114:131489`, `114:131924` | Route mapped |
-| [S09 · Settings · Projects](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=114-132358) | `114:132358`, `114:132733`, `114:133106`, `114:133601` | Route mapped |
-| [S09 · Settings · Devices](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=114-134095) | `114:134095`, `114:134403`, `114:134694`, `114:135109` | Route mapped |
-| [S09 · Settings · Appearance](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=114-135521) | `114:135521`, `114:136214`, `114:136540`, `114:136986` | Route mapped |
-| [S09 · Settings · Activity](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=114-137433) | `114:137433`, `114:137810`, `114:138187`, `114:138684` | Route mapped |
-| [S09 · Settings · Autonomy · Collapsed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=128-167008) | `128:167008`, `128:167489`, `128:167963`, `128:168515` | Route mapped |
+| [S09 · Settings · Autonomy](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=113-199) | `113:199`, `113:785`, `113:1321`, `113:2017` | Compared in four variants |
+| [S09 · Settings · Override](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=113-2674) | `113:2674`, `113:3258`, `113:3822`, `113:4527` | Compared in four variants |
+| [S09 · Settings · Confirm Auto](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=113-5212) | `113:5212`, `113:5765`, `113:6317`, `113:7000` | Compared in four variants |
+| [S09 · Settings · Explain](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=113-7683) | `113:7683`, `113:8275`, `113:8860`, `113:9572` | Compared in four variants |
+| [S09 · Settings · Policy rules](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=113-10278) | `113:10278`, `113:10642`, `113:10992`, `113:11479` | Compared in four variants |
+| [S09 · Settings · Approvals](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=113-11953) | `113:11953`, `113:12278`, `113:12601`, `113:13046` | Compared in four variants |
+| [S09 · Settings · Notifications](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=113-13490) | `113:13490`, `113:13950`, `113:14394`, `113:14976` | Compared in four variants |
+| [S09 · Settings · Channels](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=114-127579) | `114:127579`, `114:127946`, `114:128300`, `114:128782` | Compared in four variants |
+| [S09 · Settings · Agents](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=114-129257) | `114:129257`, `114:129619`, `114:129954`, `114:130413` | Compared in four variants |
+| [S09 · Settings · Skills](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=114-130869) | `114:130869`, `114:131179`, `114:131489`, `114:131924` | Compared in four variants |
+| [S09 · Settings · Projects](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=114-132358) | `114:132358`, `114:132733`, `114:133106`, `114:133601` | Compared in four variants |
+| [S09 · Settings · Devices](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=114-134095) | `114:134095`, `114:134403`, `114:134694`, `114:135109` | Compared in four variants |
+| [S09 · Settings · Appearance](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=114-135521) | `114:135521`, `114:136214`, `114:136540`, `114:136986` | Compared in four variants |
+| [S09 · Settings · Activity](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=114-137433) | `114:137433`, `114:137810`, `114:138187`, `114:138684` | Compared in four variants |
+| [S09 · Settings · Autonomy · Collapsed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=128-167008) | `128:167008`, `128:167489`, `128:167963`, `128:168515` | Compared in four variants |
 | [S09 · Settings · Modal · Appearance](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=210-16675) | `210:16675`, `210:16980`, `210:17283`, `210:17588` | Route mapped |
 | [S09 · Settings · Modal · Search results](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=214-17883) | `214:17883`, `214:18169`, `214:18448`, `214:18734` | Route mapped |
 | [S09 · Settings · Modal · Search no results](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=214-19013) | `214:19013`, `214:19243`, `214:19472`, `214:19702` | Route mapped |

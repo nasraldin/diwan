@@ -66,4 +66,4 @@ Decisions:
 
 ## Desktop UI on this branch
 
-The Settings modal searches translated sections and fields. Desktop design previews offer a theme editor and sample policy, security, terminal, extensions, account, language, machine, project and activity controls. Changes are session-local in these examples. [Desktop frame audit](../design/desktop-frame-audit.md)
+The full-page preview opens from Desktop design previews as Settings & Policies. Its section rail stays visible beside the selected settings, and both the rail and content fit the desktop window. Policy examples support scope inheritance, Undo, a confirmation for Auto on dependency installs, and an explanation sheet for locked values. The separate Settings modal searches translated sections and fields. Desktop design previews offer a theme editor and sample policy, security, terminal, extensions, account, language, machine, project and activity controls. Changes are session-local in these examples. [Desktop frame audit](../design/desktop-frame-audit.md)

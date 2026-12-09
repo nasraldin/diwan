@@ -17,6 +17,8 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
+- Add the full-page Settings preview with policy scopes, overrides, notification routing, skills, devices and activity ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
 - Keep first-run conversation, form controls and sign-in messages within narrow desktop windows ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - Match the Run and docked Terminal previews to the desktop timeline, takeover, transcript and resize states ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - Match the Agents live runs, provider chains, account setup and runner states to the desktop design ([#149](https://github.com/nasraldin/diwan/pull/149)).

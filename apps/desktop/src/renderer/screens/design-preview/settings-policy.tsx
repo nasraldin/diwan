@@ -1,6 +1,9 @@
 import {
   type ActionMode,
   CapsuleButton,
+  Dialog,
+  SectionHeader,
+  SideSheetShell,
   InlineAlert,
   ModalShell,
   ModeMenu,
@@ -10,9 +13,11 @@ import {
   SettingsRow,
   Tag,
   TextField,
+  Toast,
 } from "@diwan/ui";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
+import { desktop } from "../../bridge.js";
 import { useT } from "../../i18n.js";
 
 const actions = [
@@ -26,6 +31,16 @@ const actions = [
   "spend",
 ] as const;
 type Action = (typeof actions)[number];
+const actionIcons = {
+  read: "Terminal",
+  commit: "Branch",
+  request: "External",
+  merge: "Check",
+  install: "Package",
+  migrate: "Terminal",
+  infra: "Sliders",
+  spend: "Coins",
+} as const;
 const locked = new Set<Action>(["merge", "migrate", "infra"]);
 const presets = ["supervised", "balanced", "autopilot"] as const;
 const levels = { supervised: 1, balanced: 2, autopilot: 3 } as const;
@@ -53,9 +68,14 @@ function inherited(preset: Preset, action: Action): ActionMode {
   return "Auto";
 }
 
-export function PolicyExamples(): React.JSX.Element {
+export function PolicyExamples({
+  page = false,
+  scope: pageScope,
+  scopePicker,
+}: Readonly<{ page?: boolean; scope?: Scope; scopePicker?: ReactNode }> = {}): React.JSX.Element {
   const { t } = useT();
-  const [scope, setScope] = useState<Scope>("project");
+  const [selectedScope, setScope] = useState<Scope>("project");
+  const scope = pageScope ?? selectedScope;
   const [preset, setPreset] = useState<Preset>("balanced");
   const [overrides, setOverrides] = useState<
     Partial<Record<Scope, Partial<Record<Action, ActionMode | undefined>>>>
@@ -65,6 +85,14 @@ export function PolicyExamples(): React.JSX.Element {
   const [last, setLast] =
     useState<Readonly<{ scope: Scope; action: Action; previous?: ActionMode | undefined }>>();
   const scoped = overrides[scope] ?? {};
+  const inheritedMode = (action: Action): ActionMode => {
+    if (locked.has(action)) return "Ask";
+    for (const parent of scopes.slice(0, scopes.indexOf(scope)).reverse()) {
+      const override = overrides[parent]?.[action];
+      if (override !== undefined) return override;
+    }
+    return inherited(preset, action);
+  };
   const labels: Record<ActionMode, string> = {
     Auto: t("mode.auto"),
     Notify: t("mode.notify"),
@@ -82,33 +110,52 @@ export function PolicyExamples(): React.JSX.Element {
     setLast(undefined);
   }
 
+  function undo(): void {
+    if (!last) return;
+    setOverrides({
+      ...overrides,
+      [last.scope]: { ...overrides[last.scope], [last.action]: last.previous },
+    });
+    setLast(undefined);
+  }
+
   return (
     <div className="dw-settings-pane">
-      <header className="dw-settings-pane__head">
-        <h3 className="dw-type-title-l">{t("prefs.nav.autonomy")}</h3>
-        <p className="dw-text-secondary">{t("desktopPolicy.description")}</p>
+      <header className="dw-review-heading">
+        <div className="dw-settings-pane__head">
+          <h3 className="dw-type-title-l">{t("prefs.nav.autonomy")}</h3>
+          <p className="dw-text-secondary">{t("desktopPolicy.description")}</p>
+        </div>
+        {scopePicker}
       </header>
-      <label>
-        {t("management.profile.scope")}{" "}
-        <select
-          value={scope}
-          onChange={(event) => {
-            setScope(event.target.value as Scope);
-          }}
-        >
-          {scopes.map((item) => (
-            <option key={item} value={item}>
-              {t(`desktopPolicy.scope.${item}`)}
-            </option>
-          ))}
-        </select>
-      </label>
+      {!page && (
+        <label>
+          {t("management.profile.scope")}{" "}
+          <select
+            value={scope}
+            onChange={(event) => {
+              const next = scopes.find((item) => item === event.currentTarget.value);
+              if (next) setScope(next);
+            }}
+          >
+            {scopes.map((item) => (
+              <option key={item} value={item}>
+                {t(`desktopPolicy.scope.${item}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {page && scope !== "workspace" && scope !== "global" && (
+        <p className="dw-type-caption dw-text-secondary">{t("settingsScenes.inherits")}</p>
+      )}
+      {page && <SectionHeader label={t("systemRound.preset")} />}
       <div className="dw-preview-kpis">
         {presets.map((item) => (
           <PresetTile
             key={item}
             level={levels[item]}
-            icon="Shield"
+            icon={item === "supervised" ? "Eye" : item === "balanced" ? "Sliders" : "Rocket"}
             name="example-preset"
             value={item}
             checked={preset === item}
@@ -118,21 +165,36 @@ export function PolicyExamples(): React.JSX.Element {
           />
         ))}
       </div>
-      {last && (
+      {last && page && (
+        <Toast
+          tone="undo"
+          className="dw-settings-policy-toast"
+          message={t("desktopPolicy.changed")}
+          actionLabel={t("desktopPolicy.undo")}
+          onAction={undo}
+        />
+      )}
+      {last && !page && (
         <InlineAlert
           tone="Info"
           title={t("desktopPolicy.changed")}
-          primary={{
-            label: t("desktopPolicy.undo"),
-            onClick: () => {
-              setOverrides({
-                ...overrides,
-                [last.scope]: { ...overrides[last.scope], [last.action]: last.previous },
-              });
-              setLast(undefined);
-            },
-          }}
+          primary={{ label: t("desktopPolicy.undo"), onClick: undo }}
         />
+      )}
+      {page && (
+        <div className="dw-review-actions dw-preview-split">
+          <SectionHeader label={t("settingsScenes.actions")} />
+          <CapsuleButton
+            variant="Plain"
+            onClick={() => {
+              setPreset("balanced");
+              setOverrides({ ...overrides, [scope]: {} });
+              setLast(undefined);
+            }}
+          >
+            {t("settingsScenes.resetBalanced")}
+          </CapsuleButton>
+        </div>
       )}
       <SettingsGroup>
         {actions.map((action) => {
@@ -140,7 +202,7 @@ export function PolicyExamples(): React.JSX.Element {
           return (
             <SettingsRow
               key={action}
-              icon="Shield"
+              icon={actionIcons[action]}
               label={label}
               locked={locked.has(action)}
               {...(scoped[action] !== undefined
@@ -150,7 +212,7 @@ export function PolicyExamples(): React.JSX.Element {
                 <div className="dw-review-actions">
                   <ModeMenu
                     label={label}
-                    mode={scoped[action] ?? inherited(preset, action)}
+                    mode={scoped[action] ?? inheritedMode(action)}
                     modeLabels={labels}
                     {...(locked.has(action) ? { modes: ["Ask"] } : {})}
                     onChange={(mode) => {
@@ -180,42 +242,50 @@ export function PolicyExamples(): React.JSX.Element {
           );
         })}
       </SettingsGroup>
-      <ModalShell
+      <Dialog
         open={pending !== undefined}
-        children={null}
-        onOpenChange={() => {
-          setPending(undefined);
-        }}
+        icon="Package"
         title={t("desktopPolicy.confirm")}
-        subtitle={t("desktopPolicy.confirmBody")}
-        closeLabel={t("common.close")}
-        size="568"
-        primaryAction={{
-          label: t("desktopPolicy.setAuto"),
-          onClick: () => {
-            if (pending === undefined) return;
-            setAction(pending, "Auto");
-            setPending(undefined);
-          },
+        body={t("desktopPolicy.confirmBody")}
+        onOpenChange={(open) => {
+          if (!open) setPending(undefined);
         }}
-        secondaryAction={{
-          label: t("common.cancel"),
-          onClick: () => {
-            setPending(undefined);
-          },
-        }}
+        actions={
+          <>
+            <CapsuleButton
+              variant="Plain"
+              onClick={() => {
+                setPending(undefined);
+              }}
+            >
+              {t("settingsScenes.keepNotify")}
+            </CapsuleButton>
+            <CapsuleButton
+              variant="Prominent"
+              onClick={() => {
+                if (pending === undefined) return;
+                setAction(pending, "Auto");
+                setPending(undefined);
+              }}
+            >
+              {t("desktopPolicy.setAuto")}
+            </CapsuleButton>
+          </>
+        }
       />
-      <ModalShell
-        open={why !== undefined}
-        onOpenChange={() => {
-          setWhy(undefined);
-        }}
-        title={t("desktopPolicy.explain")}
-        closeLabel={t("common.close")}
-        size="568"
-      >
-        {why !== undefined && (
+      {why !== undefined && (
+        <SideSheetShell
+          open
+          title={t("desktopPolicy.explain")}
+          itemKey={`autonomy.${actionIds[why]}`}
+          width={600}
+          closeLabel={t("common.close")}
+          onClose={() => {
+            setWhy(undefined);
+          }}
+        >
           <div className="dw-review-section">
+            <h2>{t(`desktopPolicy.action.${why}`)}</h2>
             <RuleRow
               ruleName={actionIds[why]}
               detail={t(locked.has(why) ? "desktopPolicy.locked" : "desktopPolicy.inherited")}
@@ -240,9 +310,23 @@ export function PolicyExamples(): React.JSX.Element {
                 />
               ))}
             </SettingsGroup>
+            <SectionHeader label={t("settingsScenes.configKey")} />
+            <div className="dw-review-card dw-review-actions dw-preview-split">
+              <bdi dir="ltr" className="dw-type-mono-s">
+                app config get autonomy.{actionIds[why]}
+              </bdi>
+              <CapsuleButton
+                icon="Copy"
+                onClick={() => {
+                  void desktop.dialog.copyText(`app config get autonomy.${actionIds[why]}`);
+                }}
+              >
+                {t("firstRun.recovery.copy")}
+              </CapsuleButton>
+            </div>
           </div>
-        )}
-      </ModalShell>
+        </SideSheetShell>
+      )}
     </div>
   );
 }
@@ -254,12 +338,14 @@ interface Rule {
   mode: ActionMode;
 }
 
-export function PolicyRulesExamples(): React.JSX.Element {
+export function PolicyRulesExamples({
+  page = false,
+}: Readonly<{ page?: boolean }> = {}): React.JSX.Element {
   const { t } = useT();
   const [rules, setRules] = useState<Rule[]>([
     { id: 1, action: "git.merge", condition: t("desktopPolicy.docsRule"), mode: "Auto" },
     { id: 2, action: "git.push", condition: t("desktopPolicy.branchRule"), mode: "Ask" },
-    { id: 3, action: "deps.install", condition: t("desktopPolicy.installRule"), mode: "Notify" },
+    { id: 3, action: "deps.install", condition: t("desktopPolicy.installRule"), mode: "Ask" },
   ]);
   const [draft, setDraft] = useState<Rule>();
   const labels: Record<ActionMode, string> = {
@@ -271,10 +357,12 @@ export function PolicyRulesExamples(): React.JSX.Element {
 
   return (
     <div className="dw-settings-pane">
-      <header className="dw-settings-pane__head">
-        <h3 className="dw-type-title-l">{t("desktopPolicy.rules")}</h3>
-        <p className="dw-text-secondary">{t("desktopPolicy.rulesBody")}</p>
-      </header>
+      {!page && (
+        <header className="dw-settings-pane__head">
+          <h3 className="dw-type-title-l">{t("desktopPolicy.rules")}</h3>
+          <p className="dw-text-secondary">{t("desktopPolicy.rulesBody")}</p>
+        </header>
+      )}
       <CapsuleButton
         icon="Plus"
         onClick={() => {
@@ -289,11 +377,11 @@ export function PolicyRulesExamples(): React.JSX.Element {
         {t("desktopPolicy.addRule")}
       </CapsuleButton>
       {rules.map((rule) => (
-        <div className="dw-review-section" key={rule.id}>
+        <div className="dw-review-card dw-review-section" key={rule.id}>
           <RuleRow
             ruleName={rule.action}
             detail={rule.condition}
-            matches={rule.mode === "Auto"}
+            matches={rule.id === 1 || rule.id === 2}
             matchLabel={labels[rule.mode]}
             onReset={() => {
               setDraft(rule);

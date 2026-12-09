@@ -2740,5 +2740,10 @@
       "folder": "~/code/ajrly",
       "machine": "This Mac"
     }
+  },
+  "settingsScenes.revokeTitle": {
+    "args": {
+      "name": "Mac mini"
+    }
   }
 }

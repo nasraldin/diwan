@@ -31083,6 +31083,393 @@
       "expected": "Sample link confirmed"
     },
     {
+      "id": "en settingsScenes.page",
+      "locale": "en-GB",
+      "message": "Workspace settings page",
+      "args": {},
+      "expected": "Workspace settings page"
+    },
+    {
+      "id": "en settingsScenes.openModal",
+      "locale": "en-GB",
+      "message": "Open Settings dialog",
+      "args": {},
+      "expected": "Open Settings dialog"
+    },
+    {
+      "id": "en settingsScenes.add",
+      "locale": "en-GB",
+      "message": "Add",
+      "args": {},
+      "expected": "Add"
+    },
+    {
+      "id": "en settingsScenes.description.rules",
+      "locale": "en-GB",
+      "message": "Rules change an action’s mode when the conditions match.",
+      "args": {},
+      "expected": "Rules change an action’s mode when the conditions match."
+    },
+    {
+      "id": "en settingsScenes.description.approvals",
+      "locale": "en-GB",
+      "message": "How long approvals wait, and where you can give them.",
+      "args": {},
+      "expected": "How long approvals wait, and where you can give them."
+    },
+    {
+      "id": "en settingsScenes.description.notifications",
+      "locale": "en-GB",
+      "message": "Choose what reaches you, where and when.",
+      "args": {},
+      "expected": "Choose what reaches you, where and when."
+    },
+    {
+      "id": "en settingsScenes.description.agents",
+      "locale": "en-GB",
+      "message": "Defaults every agent profile starts with.",
+      "args": {},
+      "expected": "Defaults every agent profile starts with."
+    },
+    {
+      "id": "en settingsScenes.description.skills",
+      "locale": "en-GB",
+      "message": "Skills, rules, connectors and commands your agents can use.",
+      "args": {},
+      "expected": "Skills, rules, connectors and commands your agents can use."
+    },
+    {
+      "id": "en settingsScenes.description.projects",
+      "locale": "en-GB",
+      "message": "Repositories, spending and work limits for the project.",
+      "args": {},
+      "expected": "Repositories, spending and work limits for the project."
+    },
+    {
+      "id": "en settingsScenes.description.devices",
+      "locale": "en-GB",
+      "message": "Review the devices signed in to your account.",
+      "args": {},
+      "expected": "Review the devices signed in to your account."
+    },
+    {
+      "id": "en settingsScenes.description.appearance",
+      "locale": "en-GB",
+      "message": "How the app looks on this Mac.",
+      "args": {},
+      "expected": "How the app looks on this Mac."
+    },
+    {
+      "id": "en settingsScenes.description.activity",
+      "locale": "en-GB",
+      "message": "See what changed and who made the change.",
+      "args": {},
+      "expected": "See what changed and who made the change."
+    },
+    {
+      "id": "en settingsScenes.addSkill",
+      "locale": "en-GB",
+      "message": "Add skill",
+      "args": {},
+      "expected": "Add skill"
+    },
+    {
+      "id": "en settingsScenes.skillName",
+      "locale": "en-GB",
+      "message": "Skill name",
+      "args": {},
+      "expected": "Skill name"
+    },
+    {
+      "id": "en settingsScenes.skillType.skill",
+      "locale": "en-GB",
+      "message": "Skill",
+      "args": {},
+      "expected": "Skill"
+    },
+    {
+      "id": "en settingsScenes.skillType.rule",
+      "locale": "en-GB",
+      "message": "Rule",
+      "args": {},
+      "expected": "Rule"
+    },
+    {
+      "id": "en settingsScenes.skillType.connector",
+      "locale": "en-GB",
+      "message": "Connector",
+      "args": {},
+      "expected": "Connector"
+    },
+    {
+      "id": "en settingsScenes.skillType.command",
+      "locale": "en-GB",
+      "message": "Command",
+      "args": {},
+      "expected": "Command"
+    },
+    {
+      "id": "en settingsScenes.skillLead.handoff",
+      "locale": "en-GB",
+      "message": "Reads and writes the handoff file when work moves between providers.",
+      "args": {},
+      "expected": "Reads and writes the handoff file when work moves between providers."
+    },
+    {
+      "id": "en settingsScenes.skillLead.review",
+      "locale": "en-GB",
+      "message": "A Reviewer must approve changes before they merge.",
+      "args": {},
+      "expected": "A Reviewer must approve changes before they merge."
+    },
+    {
+      "id": "en settingsScenes.skillLead.github",
+      "locale": "en-GB",
+      "message": "Reads issues and change requests from the repository.",
+      "args": {},
+      "expected": "Reads issues and change requests from the repository."
+    },
+    {
+      "id": "en settingsScenes.skillLead.status",
+      "locale": "en-GB",
+      "message": "Shows what is running and what needs you.",
+      "args": {},
+      "expected": "Shows what is running and what needs you."
+    },
+    {
+      "id": "en settingsScenes.wip.ready",
+      "locale": "en-GB",
+      "message": "Ready limit",
+      "args": {},
+      "expected": "Ready limit"
+    },
+    {
+      "id": "en settingsScenes.wip.review",
+      "locale": "en-GB",
+      "message": "Review limit",
+      "args": {},
+      "expected": "Review limit"
+    },
+    {
+      "id": "en settingsScenes.wip.qa",
+      "locale": "en-GB",
+      "message": "Quality assurance limit",
+      "args": {},
+      "expected": "Quality assurance limit"
+    },
+    {
+      "id": "en settingsScenes.budgetCi",
+      "locale": "en-GB",
+      "message": "Budget and checks",
+      "args": {},
+      "expected": "Budget and checks"
+    },
+    {
+      "id": "en settingsScenes.checks",
+      "locale": "en-GB",
+      "message": "Continuous integration",
+      "args": {},
+      "expected": "Continuous integration"
+    },
+    {
+      "id": "en settingsScenes.noChecks",
+      "locale": "en-GB",
+      "message": "No integration",
+      "args": {},
+      "expected": "No integration"
+    },
+    {
+      "id": "en settingsScenes.policyLabels",
+      "locale": "en-GB",
+      "message": "Labels that change policy",
+      "args": {},
+      "expected": "Labels that change policy"
+    },
+    {
+      "id": "en settingsScenes.deviceSeen.current",
+      "locale": "en-GB",
+      "message": "Active now",
+      "args": {},
+      "expected": "Active now"
+    },
+    {
+      "id": "en settingsScenes.deviceSeen.phone",
+      "locale": "en-GB",
+      "message": "Last seen five minutes ago",
+      "args": {},
+      "expected": "Last seen five minutes ago"
+    },
+    {
+      "id": "en settingsScenes.deviceSeen.mini",
+      "locale": "en-GB",
+      "message": "Last seen two minutes ago",
+      "args": {},
+      "expected": "Last seen two minutes ago"
+    },
+    {
+      "id": "en settingsScenes.deviceSeen.tablet",
+      "locale": "en-GB",
+      "message": "Last seen 12 days ago",
+      "args": {},
+      "expected": "Last seen 12 days ago"
+    },
+    {
+      "id": "en settingsScenes.revokeTitle",
+      "locale": "en-GB",
+      "message": "Revoke access for {name}?",
+      "args": {
+        "name": "Mac mini"
+      },
+      "expected": "Revoke access for Mac mini?"
+    },
+    {
+      "id": "en settingsScenes.revokeHelp",
+      "locale": "en-GB",
+      "message": "This removes the example sign-in session.",
+      "args": {},
+      "expected": "This removes the example sign-in session."
+    },
+    {
+      "id": "en settingsScenes.theme",
+      "locale": "en-GB",
+      "message": "Theme",
+      "args": {},
+      "expected": "Theme"
+    },
+    {
+      "id": "en settingsScenes.searchActivity",
+      "locale": "en-GB",
+      "message": "Search activity",
+      "args": {},
+      "expected": "Search activity"
+    },
+    {
+      "id": "en settingsScenes.activity.install",
+      "locale": "en-GB",
+      "message": "You set dependency installation to Auto in Ajrly.",
+      "args": {},
+      "expected": "You set dependency installation to Auto in Ajrly."
+    },
+    {
+      "id": "en settingsScenes.activity.merge",
+      "locale": "en-GB",
+      "message": "Change request 48 needed your approval before merging.",
+      "args": {},
+      "expected": "Change request 48 needed your approval before merging."
+    },
+    {
+      "id": "en settingsScenes.activity.approve",
+      "locale": "en-GB",
+      "message": "You approved change request 45 on your phone.",
+      "args": {},
+      "expected": "You approved change request 45 on your phone."
+    },
+    {
+      "id": "en settingsScenes.activity.handoff",
+      "locale": "en-GB",
+      "message": "The dispatcher moved the calendar run to another provider.",
+      "args": {},
+      "expected": "The dispatcher moved the calendar run to another provider."
+    },
+    {
+      "id": "en settingsScenes.activity.quiet",
+      "locale": "en-GB",
+      "message": "You changed quiet hours.",
+      "args": {},
+      "expected": "You changed quiet hours."
+    },
+    {
+      "id": "en settingsScenes.activityLead.install",
+      "locale": "en-GB",
+      "message": "Was Notify at project scope.",
+      "args": {},
+      "expected": "Was Notify at project scope."
+    },
+    {
+      "id": "en settingsScenes.activityLead.merge",
+      "locale": "en-GB",
+      "message": "The workspace policy requires approval before merging.",
+      "args": {},
+      "expected": "The workspace policy requires approval before merging."
+    },
+    {
+      "id": "en settingsScenes.activityLead.approve",
+      "locale": "en-GB",
+      "message": "Merged at 14:04.",
+      "args": {},
+      "expected": "Merged at 14:04."
+    },
+    {
+      "id": "en settingsScenes.activityLead.handoff",
+      "locale": "en-GB",
+      "message": "The first provider reached its usage limit.",
+      "args": {},
+      "expected": "The first provider reached its usage limit."
+    },
+    {
+      "id": "en settingsScenes.activityLead.quiet",
+      "locale": "en-GB",
+      "message": "Previously 23:00 to 07:00.",
+      "args": {},
+      "expected": "Previously 23:00 to 07:00."
+    },
+    {
+      "id": "en settingsScenes.inherits",
+      "locale": "en-GB",
+      "message": "Inherits policy from Workspace Work.",
+      "args": {},
+      "expected": "Inherits policy from Workspace Work."
+    },
+    {
+      "id": "en settingsScenes.actions",
+      "locale": "en-GB",
+      "message": "What agents do alone",
+      "args": {},
+      "expected": "What agents do alone"
+    },
+    {
+      "id": "en settingsScenes.resetBalanced",
+      "locale": "en-GB",
+      "message": "Reset to Balanced",
+      "args": {},
+      "expected": "Reset to Balanced"
+    },
+    {
+      "id": "en settingsScenes.keepNotify",
+      "locale": "en-GB",
+      "message": "Keep Notify",
+      "args": {},
+      "expected": "Keep Notify"
+    },
+    {
+      "id": "en settingsScenes.configKey",
+      "locale": "en-GB",
+      "message": "Configuration key",
+      "args": {},
+      "expected": "Configuration key"
+    },
+    {
+      "id": "en settingsScenes.delivery",
+      "locale": "en-GB",
+      "message": "Where each kind goes",
+      "args": {},
+      "expected": "Where each kind goes"
+    },
+    {
+      "id": "en settingsScenes.protectedPaths",
+      "locale": "en-GB",
+      "message": "Paths no agent may edit",
+      "args": {},
+      "expected": "Paths no agent may edit"
+    },
+    {
+      "id": "en settingsScenes.addPath",
+      "locale": "en-GB",
+      "message": "Add a path",
+      "args": {},
+      "expected": "Add a path"
+    },
+    {
       "id": "ar glossary.notch",
       "locale": "ar-u-nu-latn",
       "message": "الشريط",
@@ -61883,6 +62270,393 @@
       "message": "أُكّد الرابط التجريبي",
       "args": {},
       "expected": "أُكّد الرابط التجريبي"
+    },
+    {
+      "id": "ar settingsScenes.page",
+      "locale": "ar-u-nu-latn",
+      "message": "صفحة إعدادات مساحة العمل",
+      "args": {},
+      "expected": "صفحة إعدادات مساحة العمل"
+    },
+    {
+      "id": "ar settingsScenes.openModal",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح نافذة الإعدادات",
+      "args": {},
+      "expected": "افتح نافذة الإعدادات"
+    },
+    {
+      "id": "ar settingsScenes.add",
+      "locale": "ar-u-nu-latn",
+      "message": "أضف",
+      "args": {},
+      "expected": "أضف"
+    },
+    {
+      "id": "ar settingsScenes.description.rules",
+      "locale": "ar-u-nu-latn",
+      "message": "تغيّر القواعد وضع الإجراء عندما تتحقّق الشروط.",
+      "args": {},
+      "expected": "تغيّر القواعد وضع الإجراء عندما تتحقّق الشروط."
+    },
+    {
+      "id": "ar settingsScenes.description.approvals",
+      "locale": "ar-u-nu-latn",
+      "message": "مدّة انتظار الموافقة وأماكن الردّ عليها.",
+      "args": {},
+      "expected": "مدّة انتظار الموافقة وأماكن الردّ عليها."
+    },
+    {
+      "id": "ar settingsScenes.description.notifications",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر ما يصلك، وأين يصلك ومتى.",
+      "args": {},
+      "expected": "اختر ما يصلك، وأين يصلك ومتى."
+    },
+    {
+      "id": "ar settingsScenes.description.agents",
+      "locale": "ar-u-nu-latn",
+      "message": "الإعدادات الأولية للملفات التعريفية للوكلاء.",
+      "args": {},
+      "expected": "الإعدادات الأولية للملفات التعريفية للوكلاء."
+    },
+    {
+      "id": "ar settingsScenes.description.skills",
+      "locale": "ar-u-nu-latn",
+      "message": "المهارات والقواعد والموصلات والأوامر المتاحة للوكلاء.",
+      "args": {},
+      "expected": "المهارات والقواعد والموصلات والأوامر المتاحة للوكلاء."
+    },
+    {
+      "id": "ar settingsScenes.description.projects",
+      "locale": "ar-u-nu-latn",
+      "message": "مستودعات المشروع وحدود الإنفاق والعمل فيه.",
+      "args": {},
+      "expected": "مستودعات المشروع وحدود الإنفاق والعمل فيه."
+    },
+    {
+      "id": "ar settingsScenes.description.devices",
+      "locale": "ar-u-nu-latn",
+      "message": "راجع الأجهزة المتصلة التي سجّلت الدخول إلى حسابك.",
+      "args": {},
+      "expected": "راجع الأجهزة المتصلة التي سجّلت الدخول إلى حسابك."
+    },
+    {
+      "id": "ar settingsScenes.description.appearance",
+      "locale": "ar-u-nu-latn",
+      "message": "مظهر التطبيق على هذا الماك.",
+      "args": {},
+      "expected": "مظهر التطبيق على هذا الماك."
+    },
+    {
+      "id": "ar settingsScenes.description.activity",
+      "locale": "ar-u-nu-latn",
+      "message": "اطّلع على ما تغيّر ومن أجراه.",
+      "args": {},
+      "expected": "اطّلع على ما تغيّر ومن أجراه."
+    },
+    {
+      "id": "ar settingsScenes.addSkill",
+      "locale": "ar-u-nu-latn",
+      "message": "أضف مهارة",
+      "args": {},
+      "expected": "أضف مهارة"
+    },
+    {
+      "id": "ar settingsScenes.skillName",
+      "locale": "ar-u-nu-latn",
+      "message": "اسم المهارة",
+      "args": {},
+      "expected": "اسم المهارة"
+    },
+    {
+      "id": "ar settingsScenes.skillType.skill",
+      "locale": "ar-u-nu-latn",
+      "message": "مهارة",
+      "args": {},
+      "expected": "مهارة"
+    },
+    {
+      "id": "ar settingsScenes.skillType.rule",
+      "locale": "ar-u-nu-latn",
+      "message": "قاعدة",
+      "args": {},
+      "expected": "قاعدة"
+    },
+    {
+      "id": "ar settingsScenes.skillType.connector",
+      "locale": "ar-u-nu-latn",
+      "message": "موصل",
+      "args": {},
+      "expected": "موصل"
+    },
+    {
+      "id": "ar settingsScenes.skillType.command",
+      "locale": "ar-u-nu-latn",
+      "message": "أمر",
+      "args": {},
+      "expected": "أمر"
+    },
+    {
+      "id": "ar settingsScenes.skillLead.handoff",
+      "locale": "ar-u-nu-latn",
+      "message": "يقرأ ملف التسليم ويعدّله عندما ينتقل العمل بين المزودين.",
+      "args": {},
+      "expected": "يقرأ ملف التسليم ويعدّله عندما ينتقل العمل بين المزودين."
+    },
+    {
+      "id": "ar settingsScenes.skillLead.review",
+      "locale": "ar-u-nu-latn",
+      "message": "يجب أن يوافق المراجع على التغييرات قبل دمجها.",
+      "args": {},
+      "expected": "يجب أن يوافق المراجع على التغييرات قبل دمجها."
+    },
+    {
+      "id": "ar settingsScenes.skillLead.github",
+      "locale": "ar-u-nu-latn",
+      "message": "يقرأ التذاكر وطلبات التغيير من المستودع.",
+      "args": {},
+      "expected": "يقرأ التذاكر وطلبات التغيير من المستودع."
+    },
+    {
+      "id": "ar settingsScenes.skillLead.status",
+      "locale": "ar-u-nu-latn",
+      "message": "يعرض ما هو قيد التشغيل وما يتطلّب تدخّلك.",
+      "args": {},
+      "expected": "يعرض ما هو قيد التشغيل وما يتطلّب تدخّلك."
+    },
+    {
+      "id": "ar settingsScenes.wip.ready",
+      "locale": "ar-u-nu-latn",
+      "message": "حدّ العمل الجاهز",
+      "args": {},
+      "expected": "حدّ العمل الجاهز"
+    },
+    {
+      "id": "ar settingsScenes.wip.review",
+      "locale": "ar-u-nu-latn",
+      "message": "حدّ العمل قيد المراجعة",
+      "args": {},
+      "expected": "حدّ العمل قيد المراجعة"
+    },
+    {
+      "id": "ar settingsScenes.wip.qa",
+      "locale": "ar-u-nu-latn",
+      "message": "حدّ العمل قيد ضمان الجودة",
+      "args": {},
+      "expected": "حدّ العمل قيد ضمان الجودة"
+    },
+    {
+      "id": "ar settingsScenes.budgetCi",
+      "locale": "ar-u-nu-latn",
+      "message": "الميزانية والفحوص",
+      "args": {},
+      "expected": "الميزانية والفحوص"
+    },
+    {
+      "id": "ar settingsScenes.checks",
+      "locale": "ar-u-nu-latn",
+      "message": "التكامل المستمر",
+      "args": {},
+      "expected": "التكامل المستمر"
+    },
+    {
+      "id": "ar settingsScenes.noChecks",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يوجد تكامل",
+      "args": {},
+      "expected": "لا يوجد تكامل"
+    },
+    {
+      "id": "ar settingsScenes.policyLabels",
+      "locale": "ar-u-nu-latn",
+      "message": "التسميات التي تغيّر السياسة",
+      "args": {},
+      "expected": "التسميات التي تغيّر السياسة"
+    },
+    {
+      "id": "ar settingsScenes.deviceSeen.current",
+      "locale": "ar-u-nu-latn",
+      "message": "نشط الآن",
+      "args": {},
+      "expected": "نشط الآن"
+    },
+    {
+      "id": "ar settingsScenes.deviceSeen.phone",
+      "locale": "ar-u-nu-latn",
+      "message": "آخر ظهور قبل خمس دقائق",
+      "args": {},
+      "expected": "آخر ظهور قبل خمس دقائق"
+    },
+    {
+      "id": "ar settingsScenes.deviceSeen.mini",
+      "locale": "ar-u-nu-latn",
+      "message": "آخر ظهور قبل دقيقتين",
+      "args": {},
+      "expected": "آخر ظهور قبل دقيقتين"
+    },
+    {
+      "id": "ar settingsScenes.deviceSeen.tablet",
+      "locale": "ar-u-nu-latn",
+      "message": "آخر ظهور قبل 12 يومًا",
+      "args": {},
+      "expected": "آخر ظهور قبل 12 يومًا"
+    },
+    {
+      "id": "ar settingsScenes.revokeTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "هل تريد إلغاء وصول ⁨{name}⁩؟",
+      "args": {
+        "name": "Mac mini"
+      },
+      "expected": "هل تريد إلغاء وصول ⁨Mac mini⁩؟"
+    },
+    {
+      "id": "ar settingsScenes.revokeHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "يزيل هذا جلسة تسجيل الدخول التجريبية.",
+      "args": {},
+      "expected": "يزيل هذا جلسة تسجيل الدخول التجريبية."
+    },
+    {
+      "id": "ar settingsScenes.theme",
+      "locale": "ar-u-nu-latn",
+      "message": "المظهر",
+      "args": {},
+      "expected": "المظهر"
+    },
+    {
+      "id": "ar settingsScenes.searchActivity",
+      "locale": "ar-u-nu-latn",
+      "message": "ابحث في السجل",
+      "args": {},
+      "expected": "ابحث في السجل"
+    },
+    {
+      "id": "ar settingsScenes.activity.install",
+      "locale": "ar-u-nu-latn",
+      "message": "ضبطت تثبيت التبعيات على الوضع التلقائي في مشروع الأجور.",
+      "args": {},
+      "expected": "ضبطت تثبيت التبعيات على الوضع التلقائي في مشروع الأجور."
+    },
+    {
+      "id": "ar settingsScenes.activity.merge",
+      "locale": "ar-u-nu-latn",
+      "message": "تطلّب طلب التغيير 48 موافقتك قبل الدمج.",
+      "args": {},
+      "expected": "تطلّب طلب التغيير 48 موافقتك قبل الدمج."
+    },
+    {
+      "id": "ar settingsScenes.activity.approve",
+      "locale": "ar-u-nu-latn",
+      "message": "وافقت على طلب التغيير 45 من هاتفك.",
+      "args": {},
+      "expected": "وافقت على طلب التغيير 45 من هاتفك."
+    },
+    {
+      "id": "ar settingsScenes.activity.handoff",
+      "locale": "ar-u-nu-latn",
+      "message": "نقل الموزّع تشغيل التقويم إلى مزود آخر.",
+      "args": {},
+      "expected": "نقل الموزّع تشغيل التقويم إلى مزود آخر."
+    },
+    {
+      "id": "ar settingsScenes.activity.quiet",
+      "locale": "ar-u-nu-latn",
+      "message": "عدّلت ساعات الهدوء.",
+      "args": {},
+      "expected": "عدّلت ساعات الهدوء."
+    },
+    {
+      "id": "ar settingsScenes.activityLead.install",
+      "locale": "ar-u-nu-latn",
+      "message": "كان مضبوطًا على الإشعار في نطاق المشروع.",
+      "args": {},
+      "expected": "كان مضبوطًا على الإشعار في نطاق المشروع."
+    },
+    {
+      "id": "ar settingsScenes.activityLead.merge",
+      "locale": "ar-u-nu-latn",
+      "message": "تتطلّب سياسة مساحة العمل الموافقة قبل الدمج.",
+      "args": {},
+      "expected": "تتطلّب سياسة مساحة العمل الموافقة قبل الدمج."
+    },
+    {
+      "id": "ar settingsScenes.activityLead.approve",
+      "locale": "ar-u-nu-latn",
+      "message": "دُمج عند الساعة ⁦14:04⁩.",
+      "args": {},
+      "expected": "دُمج عند الساعة ⁦14:04⁩."
+    },
+    {
+      "id": "ar settingsScenes.activityLead.handoff",
+      "locale": "ar-u-nu-latn",
+      "message": "بلغ المزود الأول حدّ الاستهلاك.",
+      "args": {},
+      "expected": "بلغ المزود الأول حدّ الاستهلاك."
+    },
+    {
+      "id": "ar settingsScenes.activityLead.quiet",
+      "locale": "ar-u-nu-latn",
+      "message": "كانت من ⁦23:00⁩ إلى ⁦07:00⁩.",
+      "args": {},
+      "expected": "كانت من ⁦23:00⁩ إلى ⁦07:00⁩."
+    },
+    {
+      "id": "ar settingsScenes.inherits",
+      "locale": "ar-u-nu-latn",
+      "message": "ترث السياسة من مساحة العمل.",
+      "args": {},
+      "expected": "ترث السياسة من مساحة العمل."
+    },
+    {
+      "id": "ar settingsScenes.actions",
+      "locale": "ar-u-nu-latn",
+      "message": "ما ينفّذه الوكلاء دون الرجوع إليك",
+      "args": {},
+      "expected": "ما ينفّذه الوكلاء دون الرجوع إليك"
+    },
+    {
+      "id": "ar settingsScenes.resetBalanced",
+      "locale": "ar-u-nu-latn",
+      "message": "استعد الوضع المتوازن",
+      "args": {},
+      "expected": "استعد الوضع المتوازن"
+    },
+    {
+      "id": "ar settingsScenes.keepNotify",
+      "locale": "ar-u-nu-latn",
+      "message": "أبقِ الإشعار",
+      "args": {},
+      "expected": "أبقِ الإشعار"
+    },
+    {
+      "id": "ar settingsScenes.configKey",
+      "locale": "ar-u-nu-latn",
+      "message": "مفتاح الإعداد",
+      "args": {},
+      "expected": "مفتاح الإعداد"
+    },
+    {
+      "id": "ar settingsScenes.delivery",
+      "locale": "ar-u-nu-latn",
+      "message": "وجهة كل نوع من الإشعارات",
+      "args": {},
+      "expected": "وجهة كل نوع من الإشعارات"
+    },
+    {
+      "id": "ar settingsScenes.protectedPaths",
+      "locale": "ar-u-nu-latn",
+      "message": "مسارات لا يجوز لأي وكيل تعديلها",
+      "args": {},
+      "expected": "مسارات لا يجوز لأي وكيل تعديلها"
+    },
+    {
+      "id": "ar settingsScenes.addPath",
+      "locale": "ar-u-nu-latn",
+      "message": "أضف مسارًا",
+      "args": {},
+      "expected": "أضف مسارًا"
     },
     {
       "id": "en syntax: exact value wins over its category",

@@ -32,6 +32,7 @@ import { ProvisioningPreview } from "./provisioning.js";
 import { DesktopCoverPreview, ExplorationsPreview } from "./references.js";
 import { ServiceSetupPreview } from "./service-setup.js";
 import { SettingsPreview } from "./settings.js";
+import { SettingsPagePreview } from "./settings-page.js";
 import { SystemControlsPreview } from "./system-controls.js";
 import { SystemStatusPreview } from "./system-status.js";
 import { BoardPreview } from "./work.js";
@@ -110,6 +111,12 @@ const screens = [
   { id: "service", label: "nav.system", icon: "Server", Component: SystemStatusPreview },
   { id: "members", label: "nav.members", icon: "User", Component: MembersPreview },
   { id: "settings", label: "nav.settings", icon: "Settings", Component: SettingsPreview },
+  {
+    id: "settings-page",
+    label: "settingsScenes.page",
+    icon: "Sliders",
+    Component: SettingsPagePreview,
+  },
   { id: "library", label: "nav.library", icon: "File Code", Component: LibraryPreview },
   { id: "assistant", label: "assistant.title", icon: "Sparkle", Component: AssistantPreview },
   { id: "terminal", label: "terminalPreview.title", icon: "Terminal", Component: TerminalPreview },
@@ -239,6 +246,7 @@ export function DesignPreviewScreen({
         "home",
         "service",
         "system-controls",
+        "settings-page",
         "members",
         "board",
         "board-list",
