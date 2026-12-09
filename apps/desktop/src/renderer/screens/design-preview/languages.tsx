@@ -29,7 +29,7 @@ import { useState } from "react";
 
 import { desktop } from "../../bridge.js";
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 import {
   LanguageWizard,
   type LanguagePack,
@@ -324,7 +324,7 @@ export function LanguagesPreview(): React.JSX.Element {
             else if (section === "languages") setMode("home");
             else if (section === "history") setMode("history");
             else if (section === "approvals") setMode("preview");
-            else navigate({ page: "design", screen: "settings" });
+            else navigateWithinWorkflow("settings");
           }}
         >
           {label(`nav.${section}`)}

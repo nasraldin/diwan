@@ -9,8 +9,14 @@ import {
 import { useState } from "react";
 
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
-import { type ProjectDraft, draftSlug, steps, templates } from "../new-project-draft.js";
+import { navigateWithinWorkflow } from "../../route.js";
+import {
+  type ProjectDraft,
+  draftSlug,
+  hasHostedRepository,
+  steps,
+  templates,
+} from "../new-project-draft.js";
 
 import "../new-project.css";
 
@@ -31,7 +37,12 @@ const durations = ["1.2 s", "3.8 s", "0.6 s", "0.9 s", "1.4 s", "0.5 s", "12 s",
 export function ProvisioningPreview({
   draft,
   onBoard,
-}: Readonly<{ draft?: ProjectDraft; onBoard?: () => void }> = {}): React.JSX.Element {
+  onDismiss,
+}: Readonly<{
+  draft?: ProjectDraft;
+  onBoard?: () => void;
+  onDismiss?: () => void;
+}> = {}): React.JSX.Element {
   const { t } = useT();
   const [state, setState] = useState<State>("running");
   const [open, setOpen] = useState(true);
@@ -44,8 +55,15 @@ export function ProvisioningPreview({
   );
   const name = draft?.name.trim();
   const project = name === undefined || name === "" ? "Ajrly" : name;
+  const localOnly = draft !== undefined && draft.mode !== "import" && !hasHostedRepository(draft);
+  const projectWork = localOnly ? (["repo", "instructions", "board"] as const) : work;
+  const runningIndex = localOnly ? 1 : 4;
+  const repository = source === "new" && draft?.owner ? `${draft.owner}/${repo}` : repo;
+  const orderedSteps = steps.filter(
+    (step) => step !== "starter" || (draft?.mode ?? "new") === "new",
+  );
   const template =
-    draft?.starter === "template"
+    draft?.mode === "new" && draft.starter === "template"
       ? templates.find(([id]) => id === draft.template)?.[1]
       : undefined;
 
@@ -55,23 +73,35 @@ export function ProvisioningPreview({
     setOpen(true);
   }
 
+  function close(): void {
+    setOpen(false);
+    onDismiss?.();
+  }
+
+  const stateActions = (
+    <div className="dw-review-actions">
+      {states.map((next) => (
+        <CapsuleButton
+          key={next}
+          aria-pressed={next === state}
+          onClick={() => {
+            show(next);
+          }}
+        >
+          {t(`provisionPreview.${next}.title`)}
+        </CapsuleButton>
+      ))}
+    </div>
+  );
+
   return (
     <>
-      <div className="dw-review-actions">
-        {states.map((next) => (
-          <CapsuleButton
-            key={next}
-            onClick={() => {
-              show(next);
-            }}
-          >
-            {t(`provisionPreview.${next}.title`)}
-          </CapsuleButton>
-        ))}
-      </div>
+      {onDismiss === undefined && stateActions}
       <ModalShell
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(next) => {
+          if (!next) close();
+        }}
         size="960"
         title={t("wizard.title")}
         className="dw-project-wizard"
@@ -81,7 +111,7 @@ export function ProvisioningPreview({
           <p className="dw-type-body-m-strong">{t("wizard.title")}</p>
           <p className="dw-type-caption dw-text-secondary">{t(`provisionPreview.${state}.rail`)}</p>
           <ol>
-            {steps.map((step, index) => (
+            {orderedSteps.map((step, index) => (
               <StepItem
                 key={step}
                 number={index + 1}
@@ -93,6 +123,12 @@ export function ProvisioningPreview({
         </aside>
         <div className="dw-project-wizard__stage">
           <div className="dw-project-wizard__scroll">
+            {onDismiss && (
+              <>
+                <InlineAlert tone="Info" title={t("desktopWorkflow.sample")} />
+                {stateActions}
+              </>
+            )}
             <header className="dw-project-wizard__intro">
               <p className="dw-type-overline dw-text-accent">{t("provisionPreview.progress")}</p>
               <h2 className="dw-type-title-l">
@@ -101,43 +137,58 @@ export function ProvisioningPreview({
                   : t(`projectFrames.provision.${state}`, { name: project })}
               </h2>
               <p className="dw-type-body-m dw-text-secondary">
-                {t(`provisionPreview.${state}.lead`)}
+                {t(
+                  localOnly ? `provisionPreview.local.${state}` : `provisionPreview.${state}.lead`,
+                )}
               </p>
             </header>
             <div className="dw-review-list">
-              {work.map((key, index) => {
+              {projectWork.map((key, index) => {
                 const progress =
-                  state === "ready" || (state === "running" && index < 4)
+                  state === "ready" || (state === "running" && index < runningIndex)
                     ? "done"
-                    : state === "running" && index === 4
+                    : state === "running" && index === runningIndex
                       ? "running"
                       : state === "failed" && index === 0
                         ? "failed"
                         : "pending";
-                const label =
-                  key === "repo"
-                    ? t(source === "new" ? "provisionPreview.repo" : "provisionPreview.import", {
-                        repo: source === "new" && draft?.owner ? `${draft.owner}/${repo}` : repo,
-                      })
-                    : key === "template" && template !== undefined
-                      ? t("wizard.review.templatePlan", { template })
-                      : key === "clone" && draft !== undefined
-                        ? t("projectFrames.clone", { path: `~/Projects/Home/${draftSlug(draft)}` })
-                        : t(`provisionPreview.step.${key}`);
+                let label: string;
+                if (key === "repo") {
+                  if (localOnly) {
+                    label = t("wizard.review.localPlan");
+                  } else if (source === "import") {
+                    label = t("provisionPreview.import", { repo: repository });
+                  } else {
+                    const privateRepo = draft === undefined || draft.visibility === "private";
+                    label = t(
+                      privateRepo ? "provisionPreview.repo" : "provisionPreview.createRepo",
+                      {
+                        repo: repository,
+                      },
+                    );
+                  }
+                } else if (key === "board") {
+                  label = t("wizard.review.boardPlan");
+                } else if (key === "template" && template !== undefined) {
+                  label = t("wizard.review.templatePlan", { template });
+                } else if (key === "clone" && draft !== undefined) {
+                  label = t("projectFrames.clone", { path: `~/Projects/Home/${draftSlug(draft)}` });
+                } else {
+                  label = t(`provisionPreview.step.${key}`);
+                }
+                const detail = localOnly && key === "repo" ? draft.folder : durations[index];
                 return (
                   <div key={key} className="dw-review-list">
                     <ProvisioningStep
                       label={label}
                       state={progress}
-                      {...(progress === "done" ? { detail: durations[index] } : {})}
+                      {...(progress === "done" && detail ? { detail } : {})}
                     />
-                    {progress === "failed" && (
+                    {progress === "failed" && !localOnly && (
                       <>
                         <InlineAlert
                           tone="Error"
-                          title={t("provisionPreview.repoExists", {
-                            repo: draft?.owner ? `${draft.owner}/${repo}` : repo,
-                          })}
+                          title={t("provisionPreview.repoExists", { repo: repository })}
                           body={t("provisionPreview.repoExistsLead")}
                           primary={{
                             label: t("provisionPreview.rename"),
@@ -175,7 +226,7 @@ export function ProvisioningPreview({
               <>
                 <CapsuleButton
                   onClick={() => {
-                    setOpen(false);
+                    close();
                   }}
                 >
                   {t("provisionPreview.hide")}
@@ -194,14 +245,14 @@ export function ProvisioningPreview({
               <>
                 <CapsuleButton
                   onClick={() => {
-                    setOpen(false);
+                    close();
                   }}
                 >
                   {t("common.cancel")}
                 </CapsuleButton>
                 <CapsuleButton
                   variant="Prominent"
-                  disabled={repo.trim() === ""}
+                  disabled={!localOnly && repo.trim() === ""}
                   onClick={() => {
                     show("running");
                   }}
@@ -214,7 +265,8 @@ export function ProvisioningPreview({
               <>
                 <CapsuleButton
                   onClick={() => {
-                    navigate({ page: "design", screen: "plan-feature" });
+                    close();
+                    navigateWithinWorkflow("plan-feature");
                   }}
                 >
                   {t("provisionPreview.plan")}
@@ -222,8 +274,9 @@ export function ProvisioningPreview({
                 <CapsuleButton
                   variant="Prominent"
                   onClick={() => {
+                    close();
                     if (onBoard) onBoard();
-                    else navigate({ page: "design", screen: "board" });
+                    else navigateWithinWorkflow("board");
                   }}
                 >
                   {t("home.allClear.openBoard")}

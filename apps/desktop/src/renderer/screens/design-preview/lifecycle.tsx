@@ -11,7 +11,12 @@ import {
 import { type ReactNode, useState } from "react";
 
 import { useT } from "../../i18n.js";
-import { lifecyclePreviewLabels, navigate, routeToHash } from "../../route.js";
+import {
+  lifecyclePreviewLabels,
+  navigateWithinWorkflow,
+  routeToHash,
+  workflowDestination,
+} from "../../route.js";
 import { useShell } from "../../shell/shell-context.js";
 import { TaskDiscussion } from "./task-detail.js";
 
@@ -114,7 +119,7 @@ function LifecycleHeading({
           <a
             className="dw-tab"
             key={id}
-            href={routeToHash({ page: "design", screen: id })}
+            href={routeToHash(workflowDestination(id))}
             aria-current={id === screen ? "page" : undefined}
           >
             {t(key)}
@@ -382,7 +387,7 @@ export function SecurityPreview(): React.JSX.Element {
               end: (
                 <CapsuleButton
                   onClick={() => {
-                    navigate({ page: "design", screen: "task" });
+                    navigateWithinWorkflow("task");
                   }}
                 >
                   {t("common.open")}
@@ -927,7 +932,7 @@ export function AutomationsPreview(): React.JSX.Element {
             end: (
               <CapsuleButton
                 onClick={() => {
-                  navigate({ page: "design", screen: "run" });
+                  navigateWithinWorkflow("run");
                 }}
               >
                 {t("common.open")}
@@ -1447,7 +1452,7 @@ export function OperationsPreview(): React.JSX.Element {
                 </>
               ),
               end: action(t("common.open"), () => {
-                navigate({ page: "design", screen: "task" });
+                navigateWithinWorkflow("task");
               }),
             },
           ]}

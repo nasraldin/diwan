@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from "react";
 import { desktop } from "../../bridge.js";
 import { BrandLogo, BrandWindow, FlowToolbar } from "../../first-run/chrome.js";
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 import { useShellChromeContext } from "../../shell/shell-chrome.js";
 import { InstallationTable } from "../system.js";
 import { PreviewHeading, PreviewRows } from "./lifecycle.js";
@@ -375,7 +375,7 @@ export function MembersPreview(): React.JSX.Element {
             <CapsuleButton
               variant="Plain"
               onClick={() => {
-                navigate({ page: "design", screen: "member-sign-in" });
+                navigateWithinWorkflow("member-sign-in");
               }}
             >
               {t("membersPreview.signInExample")}
@@ -652,7 +652,9 @@ export function MembersPreview(): React.JSX.Element {
   );
 }
 
-export function MemberSignInExample(): React.JSX.Element {
+export function MemberSignInExample({
+  inWorkflow = false,
+}: Readonly<{ inWorkflow?: boolean }> = {}): React.JSX.Element {
   const { t } = useT();
   const [system, setSystem] = useState("https://studio.example.test");
   const [step, setStep] = useState<"email" | "system" | "method">("email");
@@ -664,6 +666,7 @@ export function MemberSignInExample(): React.JSX.Element {
       <section className="dw-sign-in dw-member-sign-in">
         <BrandLogo className="dw-sign-in__logo" />
         <h1 className="dw-title-xl">{t("signIn.submit")}</h1>
+        {inWorkflow && <InlineAlert tone="Info" title={t("desktopWorkflow.sample")} />}
         <p className="dw-type-caption dw-text-secondary">
           <Icon name="Server" size={14} /> {t("membersFrames.system")} ·{" "}
           <bdi dir="ltr">{system}</bdi>
@@ -729,7 +732,7 @@ export function MemberSignInExample(): React.JSX.Element {
         <CapsuleButton
           variant="Plain"
           onClick={() => {
-            navigate({ page: "design", screen: "members" });
+            navigateWithinWorkflow("members");
           }}
         >
           {t("membersFrames.allMembers")}

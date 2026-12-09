@@ -14,7 +14,7 @@ import { useState } from "react";
 
 import { desktop } from "../../bridge.js";
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 import { PreviewHeading, PreviewRows } from "./lifecycle.js";
 
 const tabs = ["all", "docs", "images", "exports", "favourites", "skills"] as const;
@@ -218,7 +218,7 @@ export function LibraryPreview(): React.JSX.Element {
                   <CapsuleButton
                     variant="Glass"
                     onClick={() => {
-                      navigate({ page: "design", screen: "languages" });
+                      navigateWithinWorkflow("languages");
                     }}
                   >
                     {t("common.open")}

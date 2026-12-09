@@ -1,6 +1,8 @@
 import { CapsuleButton, InlineAlert } from "@diwan/ui";
 
 import { useT } from "../../i18n.js";
+import { desktopWorkflows, type DesktopWorkflowId } from "../../workflow-routes.js";
+import { WorkflowBack, WorkflowLinks } from "../workflow-links.js";
 import { lifecyclePreviewLabels, navigate } from "../../route.js";
 import { AppLevelPreview, AppMachinesPreview, AppUsagePreview } from "./app-level.js";
 import { ApprovalPreview } from "./approval.js";
@@ -8,7 +10,7 @@ import { AssistantHandoffPreview } from "./assistant-handoff.js";
 import { AssistantPreview } from "./assistant-panel.js";
 import { TerminalPreview } from "./assistant-terminal.js";
 import { HomePreview, InboxPreview } from "./dashboard.js";
-import { MembersPreview } from "./installation.js";
+import { MemberSignInExample, MembersPreview } from "./installation.js";
 import { LanguagesPreview } from "./languages.js";
 import {
   AutomationsPreview,
@@ -184,7 +186,13 @@ function TaskDetailsPreview(): React.JSX.Element {
 /** Synthetic data for reviewing UI whose node integration is still pending. */
 export function DesignPreviewScreen({
   screen,
-}: Readonly<{ screen: string | undefined }>): React.JSX.Element {
+  inWorkflow = false,
+  section,
+}: Readonly<{
+  screen: string | undefined;
+  inWorkflow?: boolean;
+  section?: string;
+}>): React.JSX.Element {
   const { t } = useT();
   const installation = {
     "app-level": AppLevelPreview,
@@ -202,6 +210,31 @@ export function DesignPreviewScreen({
         <Installation />
       </section>
     );
+  }
+  if (screen === "member-sign-in") return <MemberSignInExample />;
+  if (inWorkflow && screen === "system-controls") {
+    return (
+      <section className="dw-design-preview">
+        <SystemControlsPreview initialTab={section} />
+      </section>
+    );
+  }
+  if (inWorkflow && screen === "service") {
+    return (
+      <section className="dw-design-preview">
+        <SystemStatusPreview initialState={section} />
+      </section>
+    );
+  }
+  if (inWorkflow && screen === "usage") {
+    return (
+      <section className="dw-design-preview">
+        <UsagePreview initialTab={section} />
+      </section>
+    );
+  }
+  if (inWorkflow && screen === "settings") {
+    return <SettingsPreview requestedSection={section} inWorkflow />;
   }
   const agentTab = screen?.replace(/^agent-/, "");
   const previewAgentTab =
@@ -287,7 +320,7 @@ export function DesignPreviewScreen({
       ].includes(screen));
   return (
     <section className="dw-design-preview">
-      {!hideBar && (
+      {!inWorkflow && !hideBar && (
         <div className="dw-design-preview__bar">
           <CapsuleButton
             variant="Plain"
@@ -311,7 +344,7 @@ export function DesignPreviewScreen({
       ) : (
         <Surface key={selected.id} />
       )}
-      {hideBar && (
+      {!inWorkflow && hideBar && (
         <CapsuleButton
           variant="Plain"
           onClick={() => {
@@ -321,6 +354,30 @@ export function DesignPreviewScreen({
           {t("designPreview.title")}
         </CapsuleButton>
       )}
+    </section>
+  );
+}
+
+export function DesktopWorkflowScreen({
+  screen,
+  section,
+}: Readonly<{ screen: DesktopWorkflowId; section?: string | undefined }>): React.JSX.Element {
+  const { t } = useT();
+  const [, area, label] = desktopWorkflows[screen];
+  return (
+    <section className="dw-desktop-workflow" aria-label={t(label)}>
+      <div className="dw-workflow-toolbar">
+        <WorkflowBack area={area} />
+        <span role="status">
+          {t(area === "help" ? "desktopWorkflow.references" : "desktopWorkflow.sample")}
+        </span>
+        <WorkflowLinks area={area} selected={screen} />
+      </div>
+      <DesignPreviewScreen
+        screen={screen}
+        inWorkflow
+        {...(section === undefined ? {} : { section })}
+      />
     </section>
   );
 }

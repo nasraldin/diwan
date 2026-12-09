@@ -227,6 +227,15 @@ export function Home({
                   <CountBadge count={String(needsYou.length)} tone="Attention" />
                 )}
               </h2>
+              <CapsuleButton
+                variant="Plain"
+                icon="Shield"
+                onClick={() => {
+                  navigate({ page: "workflow", screen: "approval" });
+                }}
+              >
+                {t("desktopWorkflow.command", { name: t("designPreview.approval") })}
+              </CapsuleButton>
               {needsYou.length === 0 && (
                 <WhyTip label={t("home.why")} reason={t("home.needsYou.approvalsWhy")} />
               )}

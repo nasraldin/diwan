@@ -254,6 +254,15 @@ export function DockedSidePanel({
       header={
         sidePanel === "inbox" ? (
           <div className="dw-side-panel-head-controls">
+            <GlassIconButton
+              icon="External"
+              size="SM"
+              label={t("desktopWorkflow.openInbox")}
+              onClick={() => {
+                setSidePanel(null);
+                navigate({ page: "workflow", screen: "inbox" });
+              }}
+            />
             <Tabs
               idPrefix="inbox"
               label={t("inbox.title")}
@@ -287,6 +296,15 @@ export function DockedSidePanel({
               <p className="dw-type-body-s-strong">{assistantName}</p>
               <p className="dw-type-caption dw-text-tertiary">{t("assistant.localMode")}</p>
             </div>
+            <GlassIconButton
+              icon="External"
+              size="SM"
+              label={t("desktopWorkflow.openAssistant")}
+              onClick={() => {
+                setSidePanel(null);
+                navigate({ page: "workflow", screen: "assistant" });
+              }}
+            />
           </div>
         )
       }

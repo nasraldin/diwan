@@ -17,6 +17,8 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
+- Open the desktop UI workflows from their regular pages, including Board lifecycle tabs, Inbox, Assistant, Settings, and System. The New project wizard carries its draft into the provisioning walkthrough ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
 - Refine the Home and workspace setup previews for the original Assistant and onboarding flows ([#149](https://github.com/nasraldin/diwan/pull/149)).
 
 - Apply the chosen accent to Home’s provider usage meter and the active status palette to Run’s acceptance criteria ([#149](https://github.com/nasraldin/diwan/pull/149)).

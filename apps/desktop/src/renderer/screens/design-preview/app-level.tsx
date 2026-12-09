@@ -11,7 +11,7 @@ import {
 import { useState, type ReactNode } from "react";
 
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigate, navigateWithinWorkflow, parseRoute } from "../../route.js";
 import { PreviewHeading } from "./lifecycle.js";
 
 const workspaces = [
@@ -108,14 +108,16 @@ function ReviewControls({ children }: Readonly<{ children?: ReactNode }>): React
   const { t } = useT();
   return (
     <div className="dw-review-actions dw-app-preview-controls">
-      <CapsuleButton
-        variant="Plain"
-        onClick={() => {
-          navigate({ page: "design" });
-        }}
-      >
-        {t("designPreview.title")}
-      </CapsuleButton>
+      {parseRoute(window.location.hash).page === "design" && (
+        <CapsuleButton
+          variant="Plain"
+          onClick={() => {
+            navigate({ page: "design" });
+          }}
+        >
+          {t("designPreview.title")}
+        </CapsuleButton>
+      )}
       {children}
     </div>
   );
@@ -221,7 +223,7 @@ export function AppLevelPreview(): React.JSX.Element {
                       type="button"
                       className="dw-app-preview-row-link"
                       onClick={() => {
-                        navigate({ page: "design", screen: "workspace-setup" });
+                        navigateWithinWorkflow("workspace-setup");
                       }}
                     >
                       <bdi>{item.name}</bdi>

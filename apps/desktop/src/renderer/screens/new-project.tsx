@@ -3,8 +3,8 @@ import { CapsuleButton, ChoiceCard, ChoiceCardGroup, ModalShell, StepItem } from
 import { useEffect, useRef, useState } from "react";
 
 import { useT } from "../i18n.js";
-import { navigate } from "../route.js";
 import { useShell } from "../shell/shell-context.js";
+import { ProvisioningPreview } from "./design-preview/provisioning.js";
 import {
   type ProjectDraft,
   type ProjectStep,
@@ -73,6 +73,7 @@ export function NewProjectWizardScreen({
   const [step, setStep] = useState<ProjectStep>(preview?.initialStep ?? "mode");
   const [confirm, setConfirm] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [provisioning, setProvisioning] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const ordered = steps.filter((item) => item !== "starter" || draft.mode === "new");
   const index = ordered.indexOf(step);
@@ -83,7 +84,7 @@ export function NewProjectWizardScreen({
 
   useEffect(() => {
     if (open) stage.current?.focus();
-  }, [open, step]);
+  }, [open, step, provisioning]);
 
   function update<K extends keyof ProjectDraft>(key: K, value: ProjectDraft[K]): void {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -106,6 +107,17 @@ export function NewProjectWizardScreen({
     }
     setConfirm(false);
     onClose();
+  }
+
+  if (open && provisioning) {
+    return (
+      <ProvisioningPreview
+        draft={draft}
+        onDismiss={() => {
+          setProvisioning(false);
+        }}
+      />
+    );
   }
 
   const title = t(`wizard.${step}.heading`);
@@ -286,8 +298,7 @@ export function NewProjectWizardScreen({
               <CapsuleButton
                 variant="Glass"
                 onClick={() => {
-                  finishClose(true);
-                  navigate({ page: "design", screen: "provisioning" });
+                  setProvisioning(true);
                 }}
               >
                 {t("dashboardPreview.provision")}

@@ -28,9 +28,16 @@ type SystemNavigation = ReactNode;
 export function SystemControlsPreview({
   statusBackdrop = false,
   onStop,
-}: Readonly<{ statusBackdrop?: boolean; onStop?: () => void }> = {}): React.JSX.Element {
+  initialTab,
+}: Readonly<{
+  statusBackdrop?: boolean;
+  onStop?: () => void;
+  initialTab?: string | undefined;
+}> = {}): React.JSX.Element {
   const { t } = useT();
-  const [tab, setTab] = useState<SystemTab>("processes");
+  const [tab, setTab] = useState<SystemTab>(
+    systemTabs.find((id) => id === initialTab) ?? "processes",
+  );
   const navigation = (
     <Tabs
       idPrefix="system-controls"

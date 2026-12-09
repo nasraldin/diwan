@@ -11,11 +11,11 @@ import {
 import { useState } from "react";
 
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 import { PreviewHeading } from "./lifecycle.js";
 
 function openExample(screen: string): void {
-  navigate({ page: "design", screen });
+  navigateWithinWorkflow(screen);
 }
 
 const dashboardRuns = [

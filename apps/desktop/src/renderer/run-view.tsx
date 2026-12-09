@@ -239,6 +239,15 @@ export function RunView({
           <div className="dw-run-header__start">
             <AgentChip provider={agent.provider} agentName={agent.name} />
             <StatusBadge status={badge.status} label={t(badge.key)} />
+            <CapsuleButton
+              variant="Plain"
+              icon="Terminal"
+              onClick={() => {
+                navigate({ page: "workflow", screen: "terminal" });
+              }}
+            >
+              {t("desktopWorkflow.command", { name: t("terminalPreview.title") })}
+            </CapsuleButton>
           </div>
           <RunHeaderEnd
             elapsed={elapsed}

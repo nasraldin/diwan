@@ -159,7 +159,7 @@ sequenceDiagram
 
 [17 §6](../17-first-run-and-project-lifecycle.md#6-part-d--project-lifecycle), `ProjectProvisionWorkflow` (DIW-206). Starts when the owner finishes the wizard (S15); needs a workspace, a machine and, unless the project is local-only, a code host connection.
 
-The desktop edits a project draft in the renderer. Review can open a separate provisioning example. Draft data stays in memory while its workspace stays selected. The sequence below describes the planned submission and provisioning path.
+The desktop edits a project draft in the renderer. Review opens the provisioning walkthrough with the current draft and returns to Review when closed. Draft data stays in memory while its workspace stays selected. The sequence below describes the planned submission and provisioning path.
 
 ```mermaid
 sequenceDiagram
@@ -276,16 +276,20 @@ flowchart TB
 Deterministic controls never depend on a model or a hosted service. Diwan never switches to a paid provider or downloads a model without the owner's choice. A missing capability is reported as missing; it is never presented as a result.
 
 
-## 11. Reviewing a desktop design with example data
+## 11. Trying desktop workflows with example data
 
-The command palette opens the preview index or the sample plan. Preview state lives in the renderer for the lifetime of its screen. Normal routes continue to read the node through the existing Desktop API.
+The desktop shell exposes each walkthrough from the corresponding product area. Workflow links use their product path and stay in the walkthrough as the user moves between its screens. The regular pages continue reading the node through the Desktop API. Drafts, simulated approvals, edits, and other walkthrough actions stay in memory in the renderer. Device theme and language controls use the existing UI preferences.
 
 ```mermaid
 flowchart LR
-  palette[Command palette] --> preview[Desktop design previews]
-  preview --> state[Screen state and example data in the renderer]
-  review[New project review] --> provision[Provisioning preview]
-  provision --> preview
-  workspace[Normal workspace routes] --> api[Desktop API]
+  workspace[Regular desktop pages] --> api[Desktop API]
   api --> node[Node]
+  workspace --> links[Workflow links]
+  palette[Command palette] --> links
+  links --> workflow[Product walkthrough route]
+  workflow --> state[Example data and local UI state]
+  workflow --> workspace
+  review[New project Review] --> provision[Provisioning walkthrough with current draft]
+  provision --> review
+  palette --> references[Design references and the original audit index]
 ```

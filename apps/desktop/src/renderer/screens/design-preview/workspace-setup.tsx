@@ -23,7 +23,7 @@ import { useEffect, useState } from "react";
 
 import { desktop } from "../../bridge.js";
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 import { useShell } from "../../shell/shell-context.js";
 import { type ProjectDraft, type ProjectStep, emptyDraft } from "../new-project-draft.js";
 import { NewProjectWizardScreen } from "../new-project.js";
@@ -45,7 +45,7 @@ const sampleCode = "EXAMPLE-OPS";
 const sampleCommand = "appnode runner join --token EXAMPLE-OPS";
 
 function openExample(screen: string): void {
-  navigate({ page: "design", screen });
+  navigateWithinWorkflow(screen);
 }
 
 function SampleEnrollment({

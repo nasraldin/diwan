@@ -15,7 +15,7 @@ import {
 import { useState } from "react";
 
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 import { PreviewHeading } from "./lifecycle.js";
 import { BoardPreview } from "./work.js";
 import { RunPreview } from "./run.js";
@@ -269,7 +269,7 @@ export function TerminalPreview(): React.JSX.Element {
                         label={t(key)}
                         onClick={() => {
                           if (id === "terminal") addTerminal(t(`assistantPreview.choice.${scope}`));
-                          else navigate({ page: "design", screen: id });
+                          else navigateWithinWorkflow(id);
                         }}
                       />
                     ))}

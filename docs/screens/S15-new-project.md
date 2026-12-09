@@ -78,4 +78,6 @@ The review shows the draft and its proposed setup. **Create project** stays disa
 
 ## Desktop UI on this branch
 
+The regular wizard opens its provisioning walkthrough from Review with the current draft. Close the walkthrough to return to Review. Provisioning progress, conflict, and ready states are simulated in the renderer.
+
 Open the New Project preview from the design preview index to start at D1, or open the Project creation flow to inspect the seeded Review. The wizard uses the same layout for the live and example entry points. The example adds sample profiles and machines, a command check, and provisioning progress, repository-name conflict, retry and Ready. After keeping a draft, Resume draft opens the same step with its existing values. Ready can open the sample Board or start planning a feature.

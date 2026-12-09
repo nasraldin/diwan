@@ -42,7 +42,10 @@ import { agentOfProvider } from "../present.js";
 import { navigate } from "../route.js";
 import { useShell } from "../shell/shell-context.js";
 import { type SettingsSectionId, useUiPrefs } from "../ui-prefs.js";
+import { MoreSettingsExamples } from "./design-preview/settings-extras.js";
+import { PolicyRulesExamples } from "./design-preview/settings-policy.js";
 import { SettingsPreviewPanel } from "./design-preview/settings.js";
+import { WorkspaceSettingsExamples } from "./design-preview/settings-workspace.js";
 import { SettingsSearch } from "./settings-search.js";
 
 const ACCENTS: readonly { id: AccentPreference; labelKey: string }[] = [
@@ -140,7 +143,11 @@ export function SettingsModalContainer(): React.JSX.Element {
     { id: "devices", group: "you", icon: "Laptop", label: t("prefs.nav.devices") },
     { id: "shortcuts", group: "you", icon: "Terminal", label: t("prefs.nav.shortcuts") },
     { id: "terminal", group: "you", icon: "Terminal", label: t("prefs.nav.terminal") },
+    { id: "assistant", group: "you", icon: "Sparkle", label: t("extraSettings.assistant") },
+    { id: "notch", group: "you", icon: "Activity", label: t("extraSettings.notch") },
+    { id: "preview", group: "you", icon: "Eye", label: t("extraSettings.preview") },
     { id: "autonomy", group: "workspace", icon: "Sliders", label: t("prefs.nav.autonomy") },
+    { id: "rules", group: "workspace", icon: "List", label: t("desktopPolicy.rules") },
     { id: "approvals", group: "workspace", icon: "Hand", label: t("prefs.nav.approvals") },
     { id: "notifications", group: "workspace", icon: "Bell", label: t("prefs.nav.notifications") },
     { id: "channels", group: "workspace", icon: "Message", label: t("prefs.nav.channels") },
@@ -155,6 +162,7 @@ export function SettingsModalContainer(): React.JSX.Element {
     { id: "extensions", group: "workspace", icon: "Package", label: t("prefs.nav.extensions") },
     { id: "projects", group: "workspace", icon: "Folder", label: t("prefs.nav.projects") },
     { id: "privacy", group: "workspace", icon: "Lock", label: t("prefs.nav.privacy") },
+    { id: "activity", group: "workspace", icon: "List", label: t("extraSettings.activity") },
   ];
 
   const handleChooseBackdropImage = async () => {
@@ -249,6 +257,30 @@ export function SettingsModalContainer(): React.JSX.Element {
         }}
         closeLabel={t("common.close")}
       >
+        <div className="dw-settings-workflow-actions">
+          <CapsuleButton
+            variant="Plain"
+            icon="Eye"
+            onClick={() => {
+              setSettingsOpen(false);
+              const section =
+                settingsSection === "provider-accounts" ? "accounts" : settingsSection;
+              navigate({ page: "workflow", screen: "settings", section });
+            }}
+          >
+            {t("desktopWorkflow.settingsExamples")}
+          </CapsuleButton>
+          <CapsuleButton
+            variant="Plain"
+            icon="Sliders"
+            onClick={() => {
+              setSettingsOpen(false);
+              navigate({ page: "workflow", screen: "settings-page" });
+            }}
+          >
+            {t("settingsScenes.page")}
+          </CapsuleButton>
+        </div>
         {settingsSection === "appearance" && (
           <div className="dw-settings-pane">
             <header className="dw-settings-pane__head">
@@ -418,7 +450,7 @@ export function SettingsModalContainer(): React.JSX.Element {
               icon="Globe"
               onClick={() => {
                 setSettingsOpen(false);
-                navigate({ page: "design", screen: "languages" });
+                navigate({ page: "workflow", screen: "languages" });
               }}
             >
               {t("languagesPreview.page.home")}
@@ -975,6 +1007,32 @@ export function SettingsModalContainer(): React.JSX.Element {
               ))}
             </div>
           </div>
+        )}
+
+        {(settingsSection === "assistant" ||
+          settingsSection === "notch" ||
+          settingsSection === "preview") && (
+          <>
+            <InlineAlert tone="Info" title={t("settingsPreview.sample")} />
+            <MoreSettingsExamples key={settingsSection} section={settingsSection} />
+          </>
+        )}
+        {settingsSection === "rules" && (
+          <>
+            <InlineAlert tone="Info" title={t("settingsPreview.sample")} />
+            <PolicyRulesExamples />
+          </>
+        )}
+        {settingsSection === "activity" && (
+          <>
+            <InlineAlert tone="Info" title={t("settingsPreview.sample")} />
+            <WorkspaceSettingsExamples
+              section="activity"
+              onBrowse={() => {
+                openSettings("extensions");
+              }}
+            />
+          </>
         )}
 
         {(settingsSection === "approvals" ||

@@ -1727,3 +1727,83 @@ body {
 .dw-sidebar:has(.dw-preview-project-flyout) {
   overflow: visible;
 }
+
+.dw-desktop-workflow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-12);
+  min-inline-size: 0;
+}
+
+.dw-workflow-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ds-space-8);
+  color: var(--ds-text-secondary);
+}
+
+.dw-workflow-toolbar > [role="status"] {
+  margin-inline-end: auto;
+  font-size: 0.8125rem;
+}
+
+.dw-workflow-toolbar--entry {
+  justify-content: end;
+  margin-block-end: var(--ds-space-8);
+}
+
+.dw-workflow-links {
+  position: relative;
+}
+
+.dw-workflow-links summary,
+.dw-workflow-links a {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-6);
+  padding: var(--ds-space-6) var(--ds-space-10);
+  border-radius: var(--ds-radius-full);
+  color: var(--ds-text-primary);
+  font-size: 0.8125rem;
+  text-decoration: none;
+}
+
+.dw-workflow-links summary {
+  background: var(--ds-material-group);
+  cursor: pointer;
+}
+
+.dw-workflow-links summary::-webkit-details-marker {
+  display: none;
+}
+
+.dw-workflow-links ul {
+  position: absolute;
+  inset-block-start: calc(100% + var(--ds-space-4));
+  inset-inline-end: 0;
+  z-index: 12;
+  display: grid;
+  inline-size: min(264px, calc(100vw - 36px));
+  max-block-size: min(360px, 60vh);
+  overflow: auto;
+  margin: 0;
+  padding: var(--ds-space-4);
+  border: 1px solid var(--ds-material-hairline);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-bg-raised);
+  box-shadow: var(--ds-ui-shadow-lg);
+  list-style: none;
+}
+
+.dw-workflow-links a:hover,
+.dw-workflow-links a[aria-current="page"] {
+  background: var(--ds-bg-accent-subtle);
+}
+
+.dw-settings-workflow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-4);
+  margin-block-end: var(--ds-space-12);
+}

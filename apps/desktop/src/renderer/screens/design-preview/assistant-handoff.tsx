@@ -12,7 +12,7 @@ import {
 import { useState } from "react";
 
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 import { HomePreview } from "./dashboard.js";
 
 type Step = "empty" | "blocked" | "confirm" | "assigned" | "progress";
@@ -48,7 +48,7 @@ export function AssistantHandoffPreview(): React.JSX.Element {
         kind="run"
         label={label}
         onClick={() => {
-          navigate({ page: "design", screen: "run" });
+          navigateWithinWorkflow("run");
         }}
       />
     );
@@ -98,7 +98,7 @@ export function AssistantHandoffPreview(): React.JSX.Element {
           <SidePanelShell
             activeTab="assistant"
             onSelectTab={(tab) => {
-              if (tab === "inbox") navigate({ page: "design", screen: "inbox" });
+              if (tab === "inbox") navigateWithinWorkflow("inbox");
             }}
             inboxLabel={t("inbox.title")}
             assistantLabel={t("assistant.title")}
@@ -157,7 +157,7 @@ export function AssistantHandoffPreview(): React.JSX.Element {
                         kind="task"
                         label="AJR-142"
                         onClick={() => {
-                          navigate({ page: "design", screen: "task" });
+                          navigateWithinWorkflow("task");
                         }}
                       />
                       {runSource("7f3c")}

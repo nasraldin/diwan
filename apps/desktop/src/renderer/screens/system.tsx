@@ -170,6 +170,26 @@ export function SystemScreen(): React.JSX.Element {
   return (
     <section className="dw-installation-page">
       <InstallationHeading title={t("nav.system")} description={t("installation.systemLead")} />
+      <div className="dw-row-gap-8">
+        <CapsuleButton
+          variant="Glass"
+          icon="Server"
+          onClick={() => {
+            navigate({ page: "workflow", screen: "system-controls", section: tab });
+          }}
+        >
+          {t("desktopWorkflow.controls")}
+        </CapsuleButton>
+        <CapsuleButton
+          variant="Glass"
+          icon="More"
+          onClick={() => {
+            navigate({ page: "workflow", screen: "service", section: "tray" });
+          }}
+        >
+          {t("desktopWorkflow.tray")}
+        </CapsuleButton>
+      </div>
       <Tabs
         idPrefix="system"
         label={t("nav.system")}

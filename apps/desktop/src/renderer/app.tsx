@@ -19,12 +19,13 @@ import { type Route, navigate, useRoute } from "./route.js";
 import { RunView } from "./run-view.js";
 import { AgentsScreen } from "./screens/agents.js";
 import { BoardScreen } from "./screens/board.js";
-import { DesignPreviewScreen } from "./screens/design-preview/index.js";
+import { DesignPreviewScreen, DesktopWorkflowScreen } from "./screens/design-preview/index.js";
 import { MemberSignInExample } from "./screens/design-preview/installation.js";
 import { LibraryScreen } from "./screens/library.js";
 import { NewProjectWizardScreen } from "./screens/new-project.js";
 import { OverviewScreen } from "./screens/overview.js";
 import { InstallationScreen, InstallationSettingsScreen, SystemScreen } from "./screens/system.js";
+import { WorkflowLinks, workflowArea } from "./screens/workflow-links.js";
 import { AppShell } from "./shell/app-shell.js";
 import { ShellChromeProvider } from "./shell/shell-chrome.js";
 import { useSignedInShellDefaults } from "./shell/route-shell.js";
@@ -356,16 +357,27 @@ function SignedInRoutes(): React.JSX.Element {
   const wizardOpen = route.page === "new-project";
   const pageRoute = wizardOpen ? overviewRoute : route;
   const shellDefaults = useSignedInShellDefaults(pageRoute, runners, runs);
+  const area = workflowArea(pageRoute);
 
   if (route.page === "design" && route.screen === "member-sign-in") return <MemberSignInExample />;
+  if (route.page === "workflow" && route.screen === "member-sign-in") {
+    return <MemberSignInExample inWorkflow />;
+  }
 
-  const routeKey = pageRoute.page === "run" ? `run-${pageRoute.runId}` : pageRoute.page;
+  const routeKey =
+    pageRoute.page === "run"
+      ? `run-${pageRoute.runId}`
+      : pageRoute.page === "workflow"
+        ? `workflow-${pageRoute.screen}-${pageRoute.section ?? ""}`
+        : pageRoute.page;
   let page: React.JSX.Element;
   if (pageRoute.page === "overview") page = <OverviewScreen />;
   else if (route.page === "board") page = <BoardScreen />;
   else if (route.page === "agents") page = <AgentsScreen />;
   else if (route.page === "library") page = <LibraryScreen />;
   else if (route.page === "design") page = <DesignPreviewScreen screen={route.screen} />;
+  else if (route.page === "workflow")
+    page = <DesktopWorkflowScreen screen={route.screen} section={route.section} />;
   else if (route.page === "system") page = <SystemScreen />;
   else if (route.page === "workspaces" || route.page === "machines" || route.page === "members") {
     page = <InstallationScreen page={route.page} />;
@@ -396,6 +408,11 @@ function SignedInRoutes(): React.JSX.Element {
             exit={{ opacity: 0, y: -4 }}
             transition={SCREEN_TRANSITION}
           >
+            {area !== undefined && (
+              <div className="dw-workflow-toolbar dw-workflow-toolbar--entry">
+                <WorkflowLinks area={area} />
+              </div>
+            )}
             {page}
           </motion.div>
         </AnimatePresence>

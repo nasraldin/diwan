@@ -17,7 +17,7 @@ import {
 import { useId, useState } from "react";
 
 import { type Translator, useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigate, navigateWithinWorkflow, parseRoute } from "../../route.js";
 import { useShell } from "../../shell/shell-context.js";
 import { HomePreview } from "./dashboard.js";
 import { BoardPreview } from "./work.js";
@@ -277,10 +277,11 @@ export function PlanFeaturePreview(): React.JSX.Element {
   const [description, setDescription] = useState(() => t("planFeature.sample"));
   const [submitted, setSubmitted] = useState(false);
 
-  if (submitted) return <PlanProposalPreview initiallyDrafting />;
+  if (submitted) return <PlanProposalPreview initiallyDrafting request={description.trim()} />;
 
   function close(): void {
-    navigate({ page: "design", screen: "home" });
+    if (parseRoute(window.location.hash).page === "workflow") navigate({ page: "board" });
+    else navigateWithinWorkflow("home");
   }
 
   return (
@@ -299,6 +300,9 @@ export function PlanFeaturePreview(): React.JSX.Element {
           if (description.trim()) setSubmitted(true);
         }}
       >
+        {parseRoute(window.location.hash).page === "workflow" && (
+          <InlineAlert tone="Info" title={t("desktopWorkflow.sample")} />
+        )}
         <TextArea
           label={t("planFeature.feature")}
           required
@@ -324,7 +328,8 @@ export function PlanFeaturePreview(): React.JSX.Element {
 
 export function PlanProposalPreview({
   initiallyDrafting = false,
-}: Readonly<{ initiallyDrafting?: boolean }>): React.JSX.Element {
+  request,
+}: Readonly<{ initiallyDrafting?: boolean; request?: string }>): React.JSX.Element {
   const { t, intl } = useT();
   const { setSidePanel } = useShell();
   const [state, setState] = useState<PlanState>(initiallyDrafting ? "drafting" : "review");
@@ -511,6 +516,14 @@ export function PlanProposalPreview({
           </div>
         )}
       </header>
+      {request && (
+        <section className="dw-review-card dw-review-fields">
+          <strong>{t("desktopWorkflow.planRequest")}</strong>
+          <p className="dw-text-secondary">
+            <bdi dir="auto">{request}</bdi>
+          </p>
+        </section>
+      )}
       {feedback !== null && (
         <InlineAlert
           tone={feedback === "copied" ? "Info" : "Error"}

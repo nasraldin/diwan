@@ -23,7 +23,11 @@ export type SettingsSectionId =
   | "devices"
   | "shortcuts"
   | "terminal"
+  | "assistant"
+  | "notch"
+  | "preview"
   | "autonomy"
+  | "rules"
   | "approvals"
   | "notifications"
   | "channels"
@@ -32,7 +36,8 @@ export type SettingsSectionId =
   | "machines"
   | "extensions"
   | "projects"
-  | "privacy";
+  | "privacy"
+  | "activity";
 
 interface UiPrefsContextValue {
   prefs: UiPreferences;

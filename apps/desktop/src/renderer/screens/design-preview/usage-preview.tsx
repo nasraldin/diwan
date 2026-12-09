@@ -18,7 +18,7 @@ import {
 import { useState } from "react";
 
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 import { InstallationTable } from "../system.js";
 import { PreviewHeading } from "./lifecycle.js";
 import { UsageActivity } from "./usage-activity.js";
@@ -123,9 +123,11 @@ function UsageAccounts({ loading }: Readonly<{ loading: boolean }>): React.JSX.E
   );
 }
 
-export function UsagePreview(): React.JSX.Element {
+export function UsagePreview({
+  initialTab,
+}: Readonly<{ initialTab?: string | undefined }> = {}): React.JSX.Element {
   const { t, intl } = useT();
-  const [tab, setTab] = useState<UsageTab>("overview");
+  const [tab, setTab] = useState<UsageTab>(usageTabs.find((id) => id === initialTab) ?? "overview");
   const [period, setPeriod] = useState<Period>("week");
   const [project, setProject] = useState("all");
   const [state, setState] = useState<ChartState>("ready");
@@ -466,7 +468,7 @@ export function UsagePreview(): React.JSX.Element {
                     type="button"
                     className="dw-member-name"
                     onClick={() => {
-                      navigate({ page: "design", screen: "task" });
+                      navigateWithinWorkflow("task");
                     }}
                   >
                     <bdi>{id}</bdi> {t(title)}

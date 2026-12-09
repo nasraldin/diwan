@@ -20,7 +20,7 @@ import {
 import { type KeyboardEvent, useState } from "react";
 
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 import { useShell } from "../../shell/shell-context.js";
 import { PreviewHeading, PreviewRows } from "./lifecycle.js";
 
@@ -170,17 +170,17 @@ export function HomePreview({
   const runCount = homeRuns.length + (started?.length ?? 0);
   const needsCount = clear ? 0 : Number(!reviewResolved) + Number(!answered) + Number(!compact);
   const openRun = () => {
-    navigate({ page: "design", screen: "run" });
+    navigateWithinWorkflow("run");
   };
   const deny =
     onDeny ??
     (() => {
-      navigate({ page: "design", screen: "approval-deny" });
+      navigateWithinWorkflow("approval-deny");
     });
   const review =
     onReview ??
     (() => {
-      navigate({ page: "design", screen: "approval" });
+      navigateWithinWorkflow("approval");
     });
 
   return (
@@ -251,7 +251,7 @@ export function HomePreview({
                   <CapsuleButton
                     variant="Prominent"
                     onClick={() => {
-                      navigate({ page: "design", screen: "board" });
+                      navigateWithinWorkflow("board");
                     }}
                   >
                     {t("home.allClear.openBoard")}
@@ -284,7 +284,7 @@ export function HomePreview({
                     type="button"
                     className="dw-review-card dw-home-attention dw-home-approval dw-home-compact-task"
                     onClick={() => {
-                      navigate({ page: "design", screen: "task" });
+                      navigateWithinWorkflow("task");
                     }}
                   >
                     <span className="dw-home-attention__dot" aria-hidden="true" />
@@ -387,7 +387,7 @@ export function HomePreview({
                 className="dw-review-card dw-home-provider"
                 type="button"
                 onClick={() => {
-                  navigate({ page: "design", screen: "usage" });
+                  navigateWithinWorkflow("usage");
                 }}
               >
                 <AgentChip
@@ -404,7 +404,7 @@ export function HomePreview({
                 className="dw-review-card dw-home-provider"
                 type="button"
                 onClick={() => {
-                  navigate({ page: "design", screen: "usage" });
+                  navigateWithinWorkflow("usage");
                 }}
               >
                 <AgentChip provider="Codex" agentName="Codex" role={t("homeFrames.cooldown")} />
@@ -594,7 +594,7 @@ export function InboxPreview(): React.JSX.Element {
                   timestamp="AJR-142"
                   actionLabel={t("common.open")}
                   onAction={() => {
-                    navigate({ page: "design", screen: "approval" });
+                    navigateWithinWorkflow("approval");
                   }}
                 />
                 {state !== "offline" && <QuestionPreview />}
@@ -710,7 +710,7 @@ export function InboxPreview(): React.JSX.Element {
               icon="Sparkle"
               label={t("assistant.title")}
               onClick={() => {
-                navigate({ page: "design", screen: "assistant" });
+                navigateWithinWorkflow("assistant");
               }}
             />
           </div>
@@ -721,7 +721,7 @@ export function InboxPreview(): React.JSX.Element {
             assistantLabel={t("assistant.title")}
             inboxCount={state === "empty" ? 0 : 2}
             onSelectTab={(next) => {
-              if (next === "assistant") navigate({ page: "design", screen: "assistant" });
+              if (next === "assistant") navigateWithinWorkflow("assistant");
             }}
             expanded={expanded}
             expandLabel={t(expanded ? "terminalPreview.dock" : "terminalPreview.expand")}

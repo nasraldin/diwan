@@ -32,6 +32,7 @@ import { setupChecklist } from "../screens/overview-setup.js";
 import { SettingsModalContainer } from "../screens/settings-modal.js";
 import { StartRunDialog } from "../start-run.js";
 import { useUiPrefs } from "../ui-prefs.js";
+import { desktopWorkflowIds, desktopWorkflows } from "../workflow-routes.js";
 import { useShell } from "./shell-context.js";
 import { useShellChromeContext } from "./shell-chrome.js";
 import { useSidebarMode } from "./sidebar-mode.js";
@@ -134,7 +135,7 @@ export function AppShell({
   children,
 }: Readonly<AppShellProps>): React.JSX.Element {
   const { t, dir, locale, setLocale } = useT();
-  const { prefs, setUiPrefs, openSettings } = useUiPrefs();
+  const { prefs, setUiPrefs, openSettings, settingsOpen } = useUiPrefs();
   const shell = useShell();
   const chromeCtx = useShellChromeContext();
   const trail = chromeCtx?.chrome.trail ?? trailProp;
@@ -314,7 +315,26 @@ export function AppShell({
         title: t("dashboardPreview.planAction"),
         subtitle: t("designPreview.sample"),
         onSelect: () => {
-          navigate({ page: "design", screen: "plan-feature" });
+          navigate({ page: "workflow", screen: "plan-feature" });
+        },
+      },
+      {
+        id: "nav-languages",
+        group: t("palette.group.navigate"),
+        icon: "Globe",
+        title: t("languagesPreview.page.home"),
+        subtitle: t("desktopWorkflow.sample"),
+        onSelect: () => {
+          navigate({ page: "workflow", screen: "languages" });
+        },
+      },
+      {
+        id: "nav-reference",
+        group: t("palette.group.navigate"),
+        icon: "Eye",
+        title: t("desktopWorkflow.references"),
+        onSelect: () => {
+          navigate({ page: "workflow", screen: "cover" });
         },
       },
       {
@@ -396,8 +416,24 @@ export function AppShell({
       });
     }
 
+    if (paletteQuery.trim() !== "") {
+      for (const id of desktopWorkflowIds) {
+        const [, , label, icon] = desktopWorkflows[id];
+        const name = t(label);
+        items.push({
+          id: `workflow-${id}`,
+          group: t("desktopWorkflow.examples"),
+          title: t("desktopWorkflow.command", { name }),
+          keywords: name,
+          icon,
+          onSelect: () => {
+            navigate({ page: "workflow", screen: id });
+          },
+        });
+      }
+    }
     return items;
-  }, [t, shell, openSettings, setLocale, locale, setUiPrefs, prefs.theme, runs]);
+  }, [t, shell, openSettings, setLocale, locale, setUiPrefs, prefs.theme, runs, paletteQuery]);
 
   const ownerInitial = shell.ownerName.trim().slice(0, 1).toUpperCase() || "Y";
   // Only the Side Workspace may permanently split the page. Ask/Inbox always float.
@@ -534,7 +570,6 @@ export function AppShell({
               }}
             />
           ))}
-
           {appLevel && collapsed && (
             <NavItem
               mode={sidebar.mode}
@@ -553,7 +588,7 @@ export function AppShell({
                 mode={sidebar.mode}
                 icon="Settings"
                 label={t("nav.settings")}
-                active={current === "app-settings"}
+                active={current === "app-settings" || settingsOpen}
                 onClick={() => {
                   openSettings();
                   sidebar.closeOverlay();

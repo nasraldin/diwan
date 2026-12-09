@@ -2178,6 +2178,12 @@
       "repo": "ajrly"
     }
   },
+  "provisionPreview.createRepo": {
+    "where": ["New project provisioning walkthrough"],
+    "args": {
+      "repo": "ajrly"
+    }
+  },
   "provisionPreview.import": {
     "where": ["Desktop design preview"],
     "args": {
@@ -2794,6 +2800,11 @@
   "workspaceFrames.assistantWelcome": {
     "args": {
       "name": "Maya"
+    }
+  },
+  "desktopWorkflow.command": {
+    "args": {
+      "name": "Board"
     }
   }
 }

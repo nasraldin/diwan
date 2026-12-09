@@ -193,6 +193,19 @@ export function UsageView({
     <div className="dw-usage">
       <div className="dw-usage__head">
         <h1 className="dw-usage__title">{t("nav.usage")}</h1>
+        <CapsuleButton
+          variant="Plain"
+          icon="Activity"
+          onClick={() => {
+            navigate({
+              page: "workflow",
+              screen: appLevel ? "app-level-usage" : "usage",
+              section: "activity",
+            });
+          }}
+        >
+          {t("systemFrames.activity")}
+        </CapsuleButton>
         {summary !== null && (
           <span className="dw-usage__period">
             {t("usage.period", {

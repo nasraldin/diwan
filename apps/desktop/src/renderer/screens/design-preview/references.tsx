@@ -13,7 +13,7 @@ import {
 import { useState } from "react";
 
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 
 const coverColumns = [
   {
@@ -183,7 +183,7 @@ export function ExplorationsPreview(): React.JSX.Element {
   const [place, setPlace] = useState<Place>("local");
   const light = direction === "c";
   const proceed = () => {
-    navigate({ page: "design", screen: "workspace-setup" });
+    navigateWithinWorkflow("workspace-setup");
   };
 
   return (

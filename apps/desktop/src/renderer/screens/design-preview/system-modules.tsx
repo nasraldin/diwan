@@ -11,7 +11,7 @@ import {
 import { type ReactNode, useState } from "react";
 
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 import { InstallationTable } from "../system.js";
 import { PreviewHeading, PreviewRows } from "./lifecycle.js";
 
@@ -200,7 +200,7 @@ export function ModulesExample({
             primary={{
               label: t("systemRound.openSettings"),
               onClick: () => {
-                navigate({ page: "design", screen: "settings" });
+                navigateWithinWorkflow("settings");
               },
             }}
           />

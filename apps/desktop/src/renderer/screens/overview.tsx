@@ -90,15 +90,28 @@ export function OverviewScreen(): React.JSX.Element {
 
   if (inventoryLoaded && (!setup.complete || reviewSetup)) {
     return (
-      <SetupChecklist
-        onShowDashboard={
-          setup.complete
-            ? () => {
-                setReviewSetup(false);
-              }
-            : undefined
-        }
-      />
+      <>
+        <div className="dw-row-gap-8">
+          <CapsuleButton
+            variant="Glass"
+            icon="Rocket"
+            onClick={() => {
+              navigate({ page: "workflow", screen: "workspace-setup" });
+            }}
+          >
+            {t("desktopWorkflow.setup")}
+          </CapsuleButton>
+        </div>
+        <SetupChecklist
+          onShowDashboard={
+            setup.complete
+              ? () => {
+                  setReviewSetup(false);
+                }
+              : undefined
+          }
+        />
+      </>
     );
   }
 

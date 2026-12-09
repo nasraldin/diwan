@@ -10,6 +10,21 @@ The route names below open from **Desktop design previews**. First run and sign-
 
 The table links each state to its first frame and records its sibling node IDs in the order EN light, EN dark, AR light and AR dark where those variants exist. Standalone references and historical frames have their own rows.
 
+## Regular desktop entry points
+
+Product walkthroughs use the same renderer components as the audit routes. Start from **Workflow examples** on the corresponding page, use a direct entry below, or search the command palette. The active route shows when its data is an example.
+
+| Desktop area | Entry points |
+|---|---|
+| Home, Inbox, Assistant and commands | **Needs you** opens the approval example. The Inbox and Assistant panels open their workspaces. Search opens planning, other workflows, and design references. |
+| Workspace and projects | Overview opens the setup walkthrough, including accounts, code hosts, and the Assistant draft. New project Review opens provisioning with the current draft. |
+| Board and lifecycle | Board opens **Plan a feature**, **Specifications**, **Security**, and **Operations** from its header. The Board examples include columns, List, Task detail, evidence, approval and discussion. |
+| Agents, Runs and Terminal | Agents opens Live, Profiles, Accounts, Runners, Automations, and Performance examples. Run opens the terminal example. |
+| Usage and Library | Usage opens **Activity**. Library opens the example registry and its media and language links. |
+| Settings | The regular Settings dialog opens the selected section’s walkthrough, the full-page policies, and **Languages & text**. |
+| System and app level | System opens the selected control tab’s example, service status, startup, and in-app menu bar controls. Workspaces, Machines, Members, and installation Usage and Settings open their examples within their own areas. |
+| Cover and Explorations | **Design references** in the command palette. |
+
 ## Cover
 
 Preview route or entry point: `cover`. The Board within the MacBook is an illustration using example cards. [Figma page](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=0-1)

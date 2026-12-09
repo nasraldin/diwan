@@ -14,7 +14,7 @@ import {
 import { useState } from "react";
 
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 import { PreviewHeading, PreviewRows } from "./lifecycle.js";
 import { SettingsAppearanceCards } from "./settings-appearance.js";
 import { PolicyExamples, PolicyRulesExamples } from "./settings-policy.js";
@@ -78,7 +78,7 @@ export function SettingsPagePreview(): React.JSX.Element {
           variant="Plain"
           icon="Settings"
           onClick={() => {
-            navigate({ page: "design", screen: "settings" });
+            navigateWithinWorkflow("settings");
           }}
         >
           {t("settingsScenes.openModal")}

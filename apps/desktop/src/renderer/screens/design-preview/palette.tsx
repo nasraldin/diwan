@@ -9,7 +9,7 @@ import { useState } from "react";
 
 import { desktop } from "../../bridge.js";
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 import { AssistantPreview } from "./assistant-panel.js";
 import { HomePreview } from "./dashboard.js";
 import { BoardPreview } from "./work.js";
@@ -33,7 +33,7 @@ export function PaletteExamples(): React.JSX.Element {
   const words = normalized === t("paletteExamples.query.words").normalize("NFKC").toLowerCase();
 
   function show(screen: string): void {
-    navigate({ page: "design", screen });
+    navigateWithinWorkflow(screen);
   }
 
   function confirmPlan(): void {

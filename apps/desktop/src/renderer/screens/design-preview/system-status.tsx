@@ -13,7 +13,7 @@ import {
 import { useState } from "react";
 
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 import { PreviewHeading, PreviewRows } from "./lifecycle.js";
 import { SystemControlsPreview } from "./system-controls.js";
 
@@ -32,7 +32,7 @@ const startup = ["postgres", "temporal", "memory", "server", "runner"] as const;
 const exampleHost = "https://studio.example.test";
 
 function openExample(screen: string): void {
-  navigate({ page: "design", screen });
+  navigateWithinWorkflow(screen);
 }
 
 const settingsSections = [
@@ -299,9 +299,12 @@ function TrayExample({
 
 export function SystemStatusPreview({
   settings = false,
-}: Readonly<{ settings?: boolean }> = {}): React.JSX.Element {
+  initialState,
+}: Readonly<{ settings?: boolean; initialState?: string | undefined }> = {}): React.JSX.Element {
   const { t } = useT();
-  const [state, setState] = useState<SystemState>(settings ? "settings" : "starting");
+  const [state, setState] = useState<SystemState>(
+    systemStates.find((id) => id === initialState) ?? (settings ? "settings" : "starting"),
+  );
   const [step, setStep] = useState(2);
   const [action, setAction] = useState<ServiceAction>();
   const [hideNotice, setHideNotice] = useState(false);

@@ -457,9 +457,13 @@ export function ShortcutExamples(): React.JSX.Element {
   );
 }
 
-export function SecuritySettingsExamples(): React.JSX.Element {
+export function SecuritySettingsExamples({
+  showDevices = false,
+}: Readonly<{ showDevices?: boolean }> = {}): React.JSX.Element {
   const { t } = useT();
-  const [pane, setPane] = useState<"passkeys" | "devices" | "history">();
+  const [pane, setPane] = useState<"passkeys" | "devices" | "history" | undefined>(
+    showDevices ? "devices" : undefined,
+  );
   const [pair, setPair] = useState<"method" | "code">();
   const [requireSignIn, setRequireSignIn] = useState(false);
   const [remoteDevices, setRemoteDevices] = useState(["iPhone", "MacBook"]);

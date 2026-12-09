@@ -2,7 +2,7 @@ import { CapsuleButton, InlineAlert, Tag } from "@diwan/ui";
 import { useState } from "react";
 
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 import { type ProjectDraft, type ProjectStep, emptyDraft } from "../new-project-draft.js";
 import { NewProjectWizardScreen } from "../new-project.js";
 import { PreviewHeading } from "./lifecycle.js";
@@ -124,7 +124,7 @@ export function ProjectCreationPreview({
         <CapsuleButton
           variant="Plain"
           onClick={() => {
-            navigate({ page: "design", screen: "workspace-setup" });
+            navigateWithinWorkflow("workspace-setup");
           }}
         >
           {t("common.back")}

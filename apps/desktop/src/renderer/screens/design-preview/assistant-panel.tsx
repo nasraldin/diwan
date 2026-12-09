@@ -20,7 +20,7 @@ import { type ReactNode, useState } from "react";
 
 import { desktop } from "../../bridge.js";
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 import { useShell } from "../../shell/shell-context.js";
 import { HomePreview, QuestionPreview } from "./dashboard.js";
 import { PreviewHeading } from "./lifecycle.js";
@@ -62,7 +62,7 @@ const sampleArgs: Readonly<Partial<Record<string, Record<string, string>>>> = {
 };
 
 function openExample(screen: string): void {
-  navigate({ page: "design", screen });
+  navigateWithinWorkflow(screen);
 }
 
 function AssistantMenu({

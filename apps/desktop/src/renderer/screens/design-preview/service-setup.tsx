@@ -11,7 +11,7 @@ import {
 import { useState } from "react";
 
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 
 const stages = ["where", "register", "starting", "ready"] as const;
 type ServiceStage = (typeof stages)[number];
@@ -157,7 +157,7 @@ export function ServiceSetupPreview(): React.JSX.Element {
             <InlineAlert tone="Info" title={t("firstRun.sidebar.serviceStage.ready")} />
             <CapsuleButton
               onClick={() => {
-                navigate({ page: "design", screen: "workspace-setup" });
+                navigateWithinWorkflow("workspace-setup");
               }}
             >
               {t("dashboardPreview.setup")}

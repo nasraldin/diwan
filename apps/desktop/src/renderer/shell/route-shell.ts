@@ -2,6 +2,7 @@ import { useMemo } from "react";
 
 import { useT } from "../i18n.js";
 import { installationPreviewRoutes, lifecyclePreviewLabels, type Route } from "../route.js";
+import { desktopWorkflows } from "../workflow-routes.js";
 import { useShell } from "./shell-context.js";
 import type { AppSectionId } from "./app-shell.js";
 import type { ShellChromeState } from "./shell-chrome.js";
@@ -203,6 +204,22 @@ export function useSignedInShellDefaults(
           ];
           workspacePreview = true;
         }
+        break;
+      }
+      case "workflow": {
+        const [, area, label] = desktopWorkflows[route.screen];
+        appLevel =
+          area === "system" ||
+          area === "workspaces" ||
+          area === "machines" ||
+          area === "members" ||
+          area === "app-usage" ||
+          area === "app-settings";
+        current = area === "help" ? "home" : area === "settings" ? "app-settings" : area;
+        trail = [
+          ...(!appLevel ? [{ id: "ws", content: workspaceName }] : []),
+          { id: "workflow", content: t(label) },
+        ];
         break;
       }
       case "system":

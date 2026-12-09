@@ -9,9 +9,7 @@ import {
 import { useT } from "../i18n.js";
 import type { SettingsSectionId } from "../ui-prefs.js";
 
-const fields: Partial<
-  Record<SettingsSectionId | "notch", readonly (readonly [string, string?])[]>
-> = {
+const fields: Partial<Record<SettingsSectionId, readonly (readonly [string, string?])[]>> = {
   appearance: [
     ["appearance.theme.label"],
     ["appearance.accent.label"],
@@ -105,7 +103,7 @@ export function SettingsSearch({
   const matches = sections.flatMap<
     SettingsSectionItem & { key?: string | undefined; description: string }
   >((section) => {
-    const rows = (fields[section.id as SettingsSectionId | "notch"] ?? [])
+    const rows = (fields[section.id as SettingsSectionId] ?? [])
       .map(([key, description]) => ({
         ...section,
         label: t(key),

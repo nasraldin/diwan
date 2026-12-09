@@ -10,6 +10,7 @@ import {
   SectionHeader,
   SegmentedControl,
   StatusBadge,
+  Tabs,
   Tag,
 } from "@diwan/ui";
 import { useMemo, useState } from "react";
@@ -108,6 +109,22 @@ export function AgentsScreen(): React.JSX.Element {
         </div>
       </header>
 
+      <Tabs
+        idPrefix="agents-views"
+        label={t("nav.agents")}
+        selected="live"
+        onSelect={(id) => {
+          if (id !== "live") navigate({ page: "workflow", screen: id });
+        }}
+        items={[
+          { id: "live", label: t("management.agents.live") },
+          { id: "agent-profiles", label: t("management.agents.profiles") },
+          { id: "agent-accounts", label: t("management.agents.accounts") },
+          { id: "agent-runners", label: t("management.agents.runners") },
+          { id: "automations", label: t("management.agents.automations") },
+          { id: "performance", label: t("management.agents.performance") },
+        ]}
+      />
       {enrollment !== null && (
         <InlineAlert tone="Info" title={t("machines.enrollmentCreated")} body={enrollment.token} />
       )}

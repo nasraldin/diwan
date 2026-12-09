@@ -1,5 +1,12 @@
 # Handoff — Design System & Desktop UI (`feat/design-system-and-desktop-ui`)
 
+## Desktop workflow navigation (DIW-111, 9 December 2026)
+
+- The audited workflows have 49 product routes. Find them in the related desktop areas, from direct actions such as Board’s **Plan a feature** and Settings’ **Languages & text**, or by searching the command palette. Cover and Explorations are available under **Design references**. [Entry points and frame inventory](docs/design/desktop-frame-audit.md#regular-desktop-entry-points)
+- New Project passes the wizard’s draft into provisioning and returns to Review with the draft intact. A local draft shows folder linking, with progress, failure, retry, and ready in the walkthrough. Settings and System open the requested section.
+- Example actions stay in the renderer. The tray design is available in System as menu bar controls. Native tray registration and backend integration remain separate work.
+- Reviewed all 49 routes in English and Arabic in both themes at 1440 × 900 and 1000 × 760 using sample preload data. The same combinations covered regular entry points for Board, Settings, Assistant, Inbox, System, the command palette, and the project wizard. No new tests or desktop e2e.
+
 ## Frame audit, 9 December 2026
 
 - Compared all 356 previously unchecked entries against Figma. Grouped screen states were opened in English and Arabic in both themes, and standalone theme trials used the palette and direction specified by their source frames. The batch covers Workspace Overview, New Project, Home, Assistant, Usage and Activity, Board, Approval, Inbox with its sidebar collapsed, the Command Palette, Plan, and the app-level Workspaces, Machines and Usage views, the Lifecycle page, the inline Run Files thread, System Status and Members, Languages & Text, and the Cover and onboarding exploration references, System Controls, Agents, Run, the Terminal panel, first run and sign-in, and full-page Settings. No entries remain with a route-only review status. [Frame audit](docs/design/desktop-frame-audit.md)

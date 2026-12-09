@@ -201,16 +201,20 @@ export function BoardScreen(): React.JSX.Element {
         <header className="dw-board-header">
           <div className="dw-board-header__left">
             <h1 className="dw-type-title-m">{t("nav.board")}</h1>
-            <Tabs
+            <Tabs<"board" | "list" | "specifications" | "security" | "operations">
               idPrefix="board-view"
               label={t("nav.board")}
               selected={view}
               onSelect={(next) => {
-                setView(next);
+                if (next === "board" || next === "list") setView(next);
+                else navigate({ page: "workflow", screen: next });
               }}
               items={[
                 { id: "board", label: t("board.view.board") },
                 { id: "list", label: t("board.view.list") },
+                { id: "specifications", label: t("lifecycle.spec.title") },
+                { id: "security", label: t("lifecycle.security.title") },
+                { id: "operations", label: t("lifecycle.ops.title") },
               ]}
             />
             {adapters.length > 0 && (
@@ -242,6 +246,15 @@ export function BoardScreen(): React.JSX.Element {
             )}
           </div>
           <div className="dw-row-gap-8">
+            <CapsuleButton
+              variant="Glass"
+              icon="Sparkle"
+              onClick={() => {
+                navigate({ page: "workflow", screen: "plan-feature" });
+              }}
+            >
+              {t("dashboardPreview.planAction")}
+            </CapsuleButton>
             <CapsuleButton
               variant="Prominent"
               size="MD"

@@ -17887,6 +17887,27 @@
       "expected": "The repository, checks and project folder are ready."
     },
     {
+      "id": "en provisionPreview.local.running",
+      "locale": "en-GB",
+      "message": "The local project folder and its board are being set up.",
+      "args": {},
+      "expected": "The local project folder and its board are being set up."
+    },
+    {
+      "id": "en provisionPreview.local.failed",
+      "locale": "en-GB",
+      "message": "The project folder could not be linked. Check the folder and try again.",
+      "args": {},
+      "expected": "The project folder could not be linked. Check the folder and try again."
+    },
+    {
+      "id": "en provisionPreview.local.ready",
+      "locale": "en-GB",
+      "message": "The project folder is linked and the board is ready.",
+      "args": {},
+      "expected": "The project folder is linked and the board is ready."
+    },
+    {
       "id": "en provisionPreview.repo",
       "locale": "en-GB",
       "message": "Create the private repository {repo}",
@@ -17894,6 +17915,15 @@
         "repo": "ajrly"
       },
       "expected": "Create the private repository ajrly"
+    },
+    {
+      "id": "en provisionPreview.createRepo",
+      "locale": "en-GB",
+      "message": "Create the repository {repo}",
+      "args": {
+        "repo": "ajrly"
+      },
+      "expected": "Create the repository ajrly"
     },
     {
       "id": "en provisionPreview.import",
@@ -32831,6 +32861,99 @@
       "message": "There are no low-risk approvals waiting.",
       "args": {},
       "expected": "There are no low-risk approvals waiting."
+    },
+    {
+      "id": "en desktopWorkflow.examples",
+      "locale": "en-GB",
+      "message": "Workflow examples",
+      "args": {},
+      "expected": "Workflow examples"
+    },
+    {
+      "id": "en desktopWorkflow.references",
+      "locale": "en-GB",
+      "message": "Design references",
+      "args": {},
+      "expected": "Design references"
+    },
+    {
+      "id": "en desktopWorkflow.sample",
+      "locale": "en-GB",
+      "message": "This walkthrough uses example data.",
+      "args": {},
+      "expected": "This walkthrough uses example data."
+    },
+    {
+      "id": "en desktopWorkflow.leave",
+      "locale": "en-GB",
+      "message": "Back to the app",
+      "args": {},
+      "expected": "Back to the app"
+    },
+    {
+      "id": "en desktopWorkflow.systemStatus",
+      "locale": "en-GB",
+      "message": "System status and startup",
+      "args": {},
+      "expected": "System status and startup"
+    },
+    {
+      "id": "en desktopWorkflow.openInbox",
+      "locale": "en-GB",
+      "message": "Open Inbox page",
+      "args": {},
+      "expected": "Open Inbox page"
+    },
+    {
+      "id": "en desktopWorkflow.openAssistant",
+      "locale": "en-GB",
+      "message": "Open Assistant page",
+      "args": {},
+      "expected": "Open Assistant page"
+    },
+    {
+      "id": "en desktopWorkflow.settingsExamples",
+      "locale": "en-GB",
+      "message": "Explore these settings",
+      "args": {},
+      "expected": "Explore these settings"
+    },
+    {
+      "id": "en desktopWorkflow.controls",
+      "locale": "en-GB",
+      "message": "Explore system controls",
+      "args": {},
+      "expected": "Explore system controls"
+    },
+    {
+      "id": "en desktopWorkflow.tray",
+      "locale": "en-GB",
+      "message": "Menu bar controls",
+      "args": {},
+      "expected": "Menu bar controls"
+    },
+    {
+      "id": "en desktopWorkflow.command",
+      "locale": "en-GB",
+      "message": "Example of {name}",
+      "args": {
+        "name": "Board"
+      },
+      "expected": "Example of Board"
+    },
+    {
+      "id": "en desktopWorkflow.planRequest",
+      "locale": "en-GB",
+      "message": "Your feature request",
+      "args": {},
+      "expected": "Your feature request"
+    },
+    {
+      "id": "en desktopWorkflow.setup",
+      "locale": "en-GB",
+      "message": "Walk through workspace setup",
+      "args": {},
+      "expected": "Walk through workspace setup"
     },
     {
       "id": "ar glossary.notch",
@@ -50439,6 +50562,27 @@
       "expected": "المستودع والفحوص ومجلد المشروع جاهزة."
     },
     {
+      "id": "ar provisionPreview.local.running",
+      "locale": "ar-u-nu-latn",
+      "message": "يجري إعداد مجلد المشروع المحلي ولوحته.",
+      "args": {},
+      "expected": "يجري إعداد مجلد المشروع المحلي ولوحته."
+    },
+    {
+      "id": "ar provisionPreview.local.failed",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر ربط مجلد المشروع. تحقق من المجلد وحاول مرة أخرى.",
+      "args": {},
+      "expected": "تعذّر ربط مجلد المشروع. تحقق من المجلد وحاول مرة أخرى."
+    },
+    {
+      "id": "ar provisionPreview.local.ready",
+      "locale": "ar-u-nu-latn",
+      "message": "تم ربط مجلد المشروع وأصبحت اللوحة جاهزة.",
+      "args": {},
+      "expected": "تم ربط مجلد المشروع وأصبحت اللوحة جاهزة."
+    },
+    {
       "id": "ar provisionPreview.repo",
       "locale": "ar-u-nu-latn",
       "message": "إنشاء المستودع الخاص ⁨{repo}⁩",
@@ -50446,6 +50590,15 @@
         "repo": "ajrly"
       },
       "expected": "إنشاء المستودع الخاص ⁨ajrly⁩"
+    },
+    {
+      "id": "ar provisionPreview.createRepo",
+      "locale": "ar-u-nu-latn",
+      "message": "إنشاء المستودع ⁨{repo}⁩",
+      "args": {
+        "repo": "ajrly"
+      },
+      "expected": "إنشاء المستودع ⁨ajrly⁩"
     },
     {
       "id": "ar provisionPreview.import",
@@ -65383,6 +65536,99 @@
       "message": "لا توجد طلبات موافقة منخفضة المخاطر في الانتظار.",
       "args": {},
       "expected": "لا توجد طلبات موافقة منخفضة المخاطر في الانتظار."
+    },
+    {
+      "id": "ar desktopWorkflow.examples",
+      "locale": "ar-u-nu-latn",
+      "message": "أمثلة على سير العمل",
+      "args": {},
+      "expected": "أمثلة على سير العمل"
+    },
+    {
+      "id": "ar desktopWorkflow.references",
+      "locale": "ar-u-nu-latn",
+      "message": "مراجع التصميم",
+      "args": {},
+      "expected": "مراجع التصميم"
+    },
+    {
+      "id": "ar desktopWorkflow.sample",
+      "locale": "ar-u-nu-latn",
+      "message": "يعرض هذا المثال بيانات توضيحية.",
+      "args": {},
+      "expected": "يعرض هذا المثال بيانات توضيحية."
+    },
+    {
+      "id": "ar desktopWorkflow.leave",
+      "locale": "ar-u-nu-latn",
+      "message": "العودة إلى التطبيق",
+      "args": {},
+      "expected": "العودة إلى التطبيق"
+    },
+    {
+      "id": "ar desktopWorkflow.systemStatus",
+      "locale": "ar-u-nu-latn",
+      "message": "حالة النظام وبدء تشغيله",
+      "args": {},
+      "expected": "حالة النظام وبدء تشغيله"
+    },
+    {
+      "id": "ar desktopWorkflow.openInbox",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح صفحة صندوق الوارد",
+      "args": {},
+      "expected": "افتح صفحة صندوق الوارد"
+    },
+    {
+      "id": "ar desktopWorkflow.openAssistant",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح صفحة المساعد",
+      "args": {},
+      "expected": "افتح صفحة المساعد"
+    },
+    {
+      "id": "ar desktopWorkflow.settingsExamples",
+      "locale": "ar-u-nu-latn",
+      "message": "استكشف هذه الإعدادات",
+      "args": {},
+      "expected": "استكشف هذه الإعدادات"
+    },
+    {
+      "id": "ar desktopWorkflow.controls",
+      "locale": "ar-u-nu-latn",
+      "message": "استكشف عناصر التحكّم في النظام",
+      "args": {},
+      "expected": "استكشف عناصر التحكّم في النظام"
+    },
+    {
+      "id": "ar desktopWorkflow.tray",
+      "locale": "ar-u-nu-latn",
+      "message": "عناصر التحكّم في شريط القوائم",
+      "args": {},
+      "expected": "عناصر التحكّم في شريط القوائم"
+    },
+    {
+      "id": "ar desktopWorkflow.command",
+      "locale": "ar-u-nu-latn",
+      "message": "مثال على {name}",
+      "args": {
+        "name": "Board"
+      },
+      "expected": "مثال على Board"
+    },
+    {
+      "id": "ar desktopWorkflow.planRequest",
+      "locale": "ar-u-nu-latn",
+      "message": "طلب الميزة",
+      "args": {},
+      "expected": "طلب الميزة"
+    },
+    {
+      "id": "ar desktopWorkflow.setup",
+      "locale": "ar-u-nu-latn",
+      "message": "استعرض خطوات إعداد مساحة العمل",
+      "args": {},
+      "expected": "استعرض خطوات إعداد مساحة العمل"
     },
     {
       "id": "en syntax: exact value wins over its category",

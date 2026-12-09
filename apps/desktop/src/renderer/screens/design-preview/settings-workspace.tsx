@@ -15,7 +15,7 @@ import { useState } from "react";
 
 import { desktop } from "../../bridge.js";
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 
 type WorkspaceSection =
   "account" | "language" | "accounts" | "machines" | "projects" | "activity" | "connections";
@@ -39,7 +39,7 @@ function PreviewLink({
     <CapsuleButton
       variant="Glass"
       onClick={() => {
-        navigate({ page: "design", screen });
+        navigateWithinWorkflow(screen);
       }}
     >
       {label}

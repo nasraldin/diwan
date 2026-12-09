@@ -20,7 +20,7 @@ import { useId, useState } from "react";
 
 import { desktop } from "../../bridge.js";
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 
 const phases = ["approval", "question", "running", "failed", "done"] as const;
 type Phase = (typeof phases)[number];
@@ -397,10 +397,10 @@ export function TaskDetailSheet({
     if (phase === "done") setPhase("running");
     if (phase === "running") {
       if (paused) setPaused(false);
-      else navigate({ page: "design", screen: "run" });
+      else navigateWithinWorkflow("run");
     }
     if (phase === "approval") {
-      navigate({ page: "design", screen: "approval" });
+      navigateWithinWorkflow("approval");
     }
   }
 
@@ -420,7 +420,7 @@ export function TaskDetailSheet({
       {...(!standalone
         ? {
             onOpenFull: () => {
-              navigate({ page: "design", screen: "task" });
+              navigateWithinWorkflow("task");
             },
           }
         : {})}
@@ -479,7 +479,7 @@ export function TaskDetailSheet({
                     return;
                   }
                   if (id === "split") {
-                    navigate({ page: "design", screen: "plan-feature" });
+                    navigateWithinWorkflow("plan-feature");
                     return;
                   }
                   if (id === "pause") {
@@ -713,7 +713,7 @@ export function TaskDetailSheet({
                   key={minutes}
                   variant="Plain"
                   onClick={() => {
-                    navigate({ page: "design", screen: "run" });
+                    navigateWithinWorkflow("run");
                   }}
                 >
                   <Tag tone="success">{t("workPreview.column.done")}</Tag>

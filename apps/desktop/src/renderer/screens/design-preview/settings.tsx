@@ -15,7 +15,7 @@ import {
 import { useState } from "react";
 
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 import { SettingsSearch } from "../settings-search.js";
 import { AppearanceExamples, SettingsAppearanceCards } from "./settings-appearance.js";
 import {
@@ -357,7 +357,7 @@ export function SettingsPreviewPanel({
           variant="Glass"
           onClick={() => {
             onLeave?.();
-            navigate({ page: "design", screen: "agents" });
+            navigateWithinWorkflow("agents");
           }}
         >
           {t("management.agents.profiles")}
@@ -466,10 +466,12 @@ function SettingsExampleContent({
   section,
   onBrowse,
   appearanceOptions,
+  showDevices,
 }: Readonly<{
   section: ExampleSection;
   onBrowse: () => void;
   appearanceOptions: boolean;
+  showDevices: boolean;
 }>): React.JSX.Element {
   switch (section) {
     case "account":
@@ -491,7 +493,7 @@ function SettingsExampleContent({
     case "extensions":
       return <ExtensionExamples />;
     case "security":
-      return <SecuritySettingsExamples />;
+      return <SecuritySettingsExamples showDevices={showDevices} />;
     case "shortcuts":
       return <ShortcutExamples />;
     case "privacy":
@@ -516,14 +518,22 @@ export function SettingsPreview({
   initialSection = "appearance",
   earlyAppearance = false,
   appearanceOptions = false,
+  requestedSection,
+  inWorkflow = false,
 }: Readonly<{
   initialSection?: ExampleSection;
   earlyAppearance?: boolean;
   appearanceOptions?: boolean;
+  requestedSection?: string | undefined;
+  inWorkflow?: boolean;
 }> = {}): React.JSX.Element {
   const { t } = useT();
   const [open, setOpen] = useState(true);
-  const [section, setSection] = useState<ExampleSection>(initialSection);
+  const [section, setSection] = useState<ExampleSection>(
+    requestedSection === "devices"
+      ? "security"
+      : (exampleSections.find(({ id }) => id === requestedSection)?.id ?? initialSection),
+  );
   const [query, setQuery] = useState("");
   const [reauth, setReauth] = useState(false);
   const items = exampleSections.map(({ id, group, icon, key }) => ({
@@ -574,6 +584,7 @@ export function SettingsPreview({
           />
         }
       >
+        {inWorkflow && <InlineAlert tone="Info" title={t("desktopWorkflow.sample")} />}
         {earlyAppearance && section === "appearance" ? (
           <div className="dw-settings-pane">
             <header className="dw-settings-pane__head">
@@ -623,6 +634,7 @@ export function SettingsPreview({
           <SettingsExampleContent
             section={section}
             appearanceOptions={appearanceOptions}
+            showDevices={requestedSection === "devices"}
             onBrowse={() => {
               select("extensions");
             }}

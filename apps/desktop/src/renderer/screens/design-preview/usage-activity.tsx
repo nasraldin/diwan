@@ -9,7 +9,7 @@ import {
 import { useState } from "react";
 
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 import { PreviewRows } from "./lifecycle.js";
 
 const weekCount = 52;
@@ -189,7 +189,7 @@ export function UsageActivity({
                 end: (
                   <CapsuleButton
                     onClick={() => {
-                      navigate({ page: "design", screen: "run" });
+                      navigateWithinWorkflow("run");
                     }}
                   >
                     {t("common.open")}

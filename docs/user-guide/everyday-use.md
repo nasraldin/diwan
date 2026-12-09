@@ -56,9 +56,18 @@ Choose **System** in the workspace sidebar to open the app-level sidebar. Use it
 
 Open **Settings** and search for a setting by name. Selecting a result opens its section and moves focus to the matching control when one is available.
 
-## Reviewing desktop examples
+## Trying desktop workflows
 
-Open the command palette and choose **Desktop design previews**. The sample screens let you try planning, workspace setup, and task and run details. Edits apply only to the current example. In **Usage**, open **Activity** and use the arrow keys to move through the heatmap or choose **Table** to read the same data. From **Review & create** in the New project wizard, choose **Preview provisioning** to see progress, failures and the ready state. [Desktop frame audit](../design/desktop-frame-audit.md)
+Choose **Workflow examples** on a desktop page, or search for the workflow in the command palette. The walkthroughs use example data and keep their edits in the current session. **Back to the app** returns to the corresponding live area.
+
+- On **Board**, choose **Plan a feature**, **Specifications**, **Security**, or **Operations**. From a Run, use the terminal example to try its input and takeover states.
+- Open the Assistant or Inbox workspace from the expand control in its toolbar panel. **Needs you** on Home also links to an approval example.
+- In **Settings**, choose **Explore these settings** to open an example for the selected section. **Workspace settings page** opens the policy layout. The **Language** section links to **Languages & text**.
+- In **Usage**, open **Activity** and use the arrow keys to move through the heatmap or choose **Table** to read the same data.
+- From **Review & create** in the New project wizard, choose **Preview provisioning** to try progress, failure, and ready with the draft you entered. Close it to return to Review.
+- In **System**, choose **Explore system controls** to open the current Processes, Resources, Licences, or Modules example. **Menu bar controls** opens the tray design in the app.
+
+The command palette also opens **Design references** and the original **Desktop design previews** index. [Desktop frame audit](../design/desktop-frame-audit.md)
 
 ## Signing in
 

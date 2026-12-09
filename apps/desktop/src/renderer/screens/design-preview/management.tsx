@@ -18,7 +18,7 @@ import {
 import { useState } from "react";
 
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 import { InstallationTable } from "../system.js";
 import { PreviewHeading } from "./lifecycle.js";
 
@@ -236,7 +236,7 @@ const machines = [
 ] as const;
 
 function openRun(): void {
-  navigate({ page: "design", screen: "run" });
+  navigateWithinWorkflow("run");
 }
 
 export function AgentsPreview({
@@ -614,7 +614,7 @@ export function AgentsPreview({
           <CapsuleButton
             variant="Glass"
             onClick={() => {
-              navigate({ page: "design", screen: tab });
+              navigateWithinWorkflow(tab);
             }}
           >
             {t(`management.agents.${tab}`)}

@@ -19,7 +19,7 @@ import {
 import { useState } from "react";
 
 import { useT } from "../../i18n.js";
-import { navigate } from "../../route.js";
+import { navigateWithinWorkflow } from "../../route.js";
 import { TaskDetailSheet } from "./task-detail.js";
 
 const columns = ["backlog", "ready", "working", "review", "qa", "waiting", "done"] as const;
@@ -317,7 +317,7 @@ export function BoardPreview({
           {...(approval
             ? {
                 onAnswer: () => {
-                  navigate({ page: "design", screen: "approval" });
+                  navigateWithinWorkflow("approval");
                 },
                 answerLabel: t("approvalPreview.review"),
               }
@@ -365,7 +365,7 @@ export function BoardPreview({
               key={screen}
               variant="Plain"
               onClick={() => {
-                navigate({ page: "design", screen });
+                navigateWithinWorkflow(screen);
               }}
             >
               {t(key)}
@@ -375,7 +375,7 @@ export function BoardPreview({
         <div className="dw-board-preview-buttons">
           <CapsuleButton
             onClick={() => {
-              navigate({ page: "design", screen: "plan-feature" });
+              navigateWithinWorkflow("plan-feature");
             }}
           >
             {t("dashboardPreview.planAction")}
@@ -681,7 +681,7 @@ export function BoardPreview({
             action={
               <CapsuleButton
                 onClick={() => {
-                  navigate({ page: "design", screen: "plan-feature" });
+                  navigateWithinWorkflow("plan-feature");
                 }}
               >
                 {t("dashboardPreview.planAction")}
@@ -767,7 +767,7 @@ export function BoardPreview({
                 primary={{
                   label: t("approvalPreview.review"),
                   onClick: () => {
-                    navigate({ page: "design", screen: "approval" });
+                    navigateWithinWorkflow("approval");
                   },
                 }}
               />
@@ -791,7 +791,7 @@ export function BoardPreview({
             </label>
             <CapsuleButton
               onClick={() => {
-                navigate({ page: "design", screen: "task" });
+                navigateWithinWorkflow("task");
               }}
             >
               {t("workPreview.taskDetails")}
