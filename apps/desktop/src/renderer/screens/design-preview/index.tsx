@@ -244,6 +244,7 @@ export function DesignPreviewScreen({
         "palette",
         "assistant",
         "usage",
+        "languages",
         "approval",
         "approval-deny",
         "inbox",

@@ -4,7 +4,7 @@ Follow-up for [PR #149](https://github.com/nasraldin/diwan/pull/149) on 8 Decemb
 
 The route names below open from **Desktop design previews**. First run and sign-in use the regular desktop entry points. **Interaction checked** means the corresponding behavior was exercised in the renderer with sample data in English light and Arabic dark. **Rendered** records that the corresponding UI was opened and inspected. **Route mapped** records where to review the state and carries no individual verification claim. All 34 preview entry routes rendered at 1440 × 900 and 1000 × 760 in English and Arabic in both themes. All 48 S03 variants rendered and the sheet measured 640 px at the design width. Inbox and Library state checks also ran across the four combinations. First-run and sign-in checks used a simulated preload and covered both layouts with selected states. Pixel-level parity remains open for individual states and variants.
 
-**Compared in four variants** means the source frame was reviewed and the corresponding screen or state was opened in English light/dark and Arabic light/dark. The 9 December follow-up covered Workspace Overview, New Project, Home, Assistant, Usage and Activity, Board, Plan, Command Palette, the remaining Approval and Inbox variants, the Workspaces, Machines and installation-wide Usage pages, the Lifecycle page and its inline Run Files thread, and System Status and Members.
+**Compared in four variants** means the source frame was reviewed and the corresponding screen or state was opened in English light/dark and Arabic light/dark. The 9 December follow-up covered Workspace Overview, New Project, Home, Assistant, Usage and Activity, Board, Plan, Command Palette, the remaining Approval and Inbox variants, the Workspaces, Machines and installation-wide Usage pages, the Lifecycle page and its inline Run Files thread, System Status and Members, and Languages & Text.
 
 The table links each state to its first frame and records its sibling node IDs in the order EN light, EN dark, AR light and AR dark where those variants exist. Standalone references and historical frames have their own rows.
 
@@ -391,26 +391,26 @@ Preview route or entry point: `languages`. [Figma page](https://www.figma.com/de
 
 | Figma state | Variant node IDs | Review |
 |---|---|---|
-| [S17 · Languages · Languages](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=163-3) | `163:3`, `163:384`, `163:748`, `163:1129` | Route mapped |
-| [S17 · Languages · Text editor](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=165-958) | `165:958`, `165:1428`, `165:1889`, `165:2359` | Route mapped |
-| [S17 · Languages · Source changed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=167-1524) | `167:1524`, `167:1928`, `167:2328`, `167:2731` | Route mapped |
-| [S17 · Languages · Review & publish](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=167-3131) | `167:3131`, `167:3437`, `167:3736`, `167:4041` | Route mapped |
-| [S17 · Languages (on S09 Approvals) · Preview in app](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=168-2807) | `168:2807`, `168:2963`, `168:3105`, `168:3266` | Route mapped |
-| [S17 · Languages · Add language](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=168-3414) | `168:3414`, `168:3687`, `168:3954`, `168:4227` | Route mapped |
-| [S17 · Languages · History](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=169-4359) | `169:4359`, `169:4685`, `169:5005`, `169:5331` | Route mapped |
-| [S17 · Languages · translates](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=169-5652) | `169:5652`, `169:5980`, `169:6305`, `169:6633` | Route mapped |
-| [S17 · Languages · Import report](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=169-6959) | `169:6959`, `169:7261`, `169:7563`, `169:7865` | Route mapped |
-| [S17 · Languages · Conflict](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=171-6511) | `171:6511`, `171:6867`, `171:7221`, `171:7557` | Route mapped |
-| [S17 · Languages · Offline](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=171-7892) | `171:7892`, `171:8110`, `171:8320`, `171:8538` | Route mapped |
-| [S17 · Languages · Empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=171-8749) | `171:8749`, `171:8927`, `171:9102`, `171:9280` | Route mapped |
-| [S17 · Languages · Add language · Step 1](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=366-9624) | `366:9624`, `366:9915`, `366:10206`, `366:10497` | Route mapped |
-| [S17 · Languages · Add language · Step 2](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=366-10861) | `366:10861`, `366:11114`, `366:11366`, `366:11619` | Route mapped |
-| [S17 · Languages · Add language · Step 4](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=366-11944) | `366:11944`, `366:12221`, `366:12494`, `366:12771` | Route mapped |
-| [S17 · Languages · Loading](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=366-13117) | `366:13117`, `366:13283`, `366:13448`, `366:13614` | Route mapped |
-| [S17 · Languages · Error](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=366-14312) | `366:14312`, `366:14463`, `366:14613`, `366:14764` | Route mapped |
-| [S17 · Languages · Locked](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=367-13786) | `367:13786`, `367:14190`, `367:14592`, `367:14999` | Route mapped |
-| [S17 · Languages · Pack disabled](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=367-15402) | `367:15402`, `367:15732`, `367:16059`, `367:16389` | Route mapped |
-| [S17 · S09 Appearance & language · Active packs](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=367-17486) | `367:17486`, `367:17814`, `367:18131`, `367:18460` | Route mapped |
+| [S17 · Languages · Languages](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=163-3) | `163:3`, `163:384`, `163:748`, `163:1129` | Compared in four variants |
+| [S17 · Languages · Text editor](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=165-958) | `165:958`, `165:1428`, `165:1889`, `165:2359` | Compared in four variants |
+| [S17 · Languages · Source changed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=167-1524) | `167:1524`, `167:1928`, `167:2328`, `167:2731` | Compared in four variants |
+| [S17 · Languages · Review & publish](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=167-3131) | `167:3131`, `167:3437`, `167:3736`, `167:4041` | Compared in four variants |
+| [S17 · Languages (on S09 Approvals) · Preview in app](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=168-2807) | `168:2807`, `168:2963`, `168:3105`, `168:3266` | Compared in four variants |
+| [S17 · Languages · Add language](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=168-3414) | `168:3414`, `168:3687`, `168:3954`, `168:4227` | Compared in four variants |
+| [S17 · Languages · History](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=169-4359) | `169:4359`, `169:4685`, `169:5005`, `169:5331` | Compared in four variants |
+| [S17 · Languages · translates](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=169-5652) | `169:5652`, `169:5980`, `169:6305`, `169:6633` | Compared in four variants |
+| [S17 · Languages · Import report](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=169-6959) | `169:6959`, `169:7261`, `169:7563`, `169:7865` | Compared in four variants |
+| [S17 · Languages · Conflict](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=171-6511) | `171:6511`, `171:6867`, `171:7221`, `171:7557` | Compared in four variants |
+| [S17 · Languages · Offline](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=171-7892) | `171:7892`, `171:8110`, `171:8320`, `171:8538` | Compared in four variants |
+| [S17 · Languages · Empty](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=171-8749) | `171:8749`, `171:8927`, `171:9102`, `171:9280` | Compared in four variants |
+| [S17 · Languages · Add language · Step 1](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=366-9624) | `366:9624`, `366:9915`, `366:10206`, `366:10497` | Compared in four variants |
+| [S17 · Languages · Add language · Step 2](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=366-10861) | `366:10861`, `366:11114`, `366:11366`, `366:11619` | Compared in four variants |
+| [S17 · Languages · Add language · Step 4](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=366-11944) | `366:11944`, `366:12221`, `366:12494`, `366:12771` | Compared in four variants |
+| [S17 · Languages · Loading](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=366-13117) | `366:13117`, `366:13283`, `366:13448`, `366:13614` | Compared in four variants |
+| [S17 · Languages · Error](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=366-14312) | `366:14312`, `366:14463`, `366:14613`, `366:14764` | Compared in four variants |
+| [S17 · Languages · Locked](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=367-13786) | `367:13786`, `367:14190`, `367:14592`, `367:14999` | Compared in four variants |
+| [S17 · Languages · Pack disabled](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=367-15402) | `367:15402`, `367:15732`, `367:16059`, `367:16389` | Compared in four variants |
+| [S17 · S09 Appearance & language · Active packs](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=367-17486) | `367:17486`, `367:17814`, `367:18131`, `367:18460` | Compared in four variants |
 
 ## 07 · Notifications
 

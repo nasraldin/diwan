@@ -118,6 +118,15 @@ export function useSignedInShellDefaults(
             { id: "processes", content: t("installation.processes") },
           ];
         }
+        if (route.screen === "languages") {
+          workspacePreview = true;
+          current = "app-settings";
+          trail = [
+            { id: "ws", content: workspaceName },
+            { id: "settings", content: t("nav.settings") },
+            { id: "languages", content: t("languagesPreview.page.home") },
+          ];
+        }
         if (route.screen === "usage") {
           workspacePreview = true;
           current = "usage";

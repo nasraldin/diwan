@@ -28426,6 +28426,692 @@
       "expected": "Waited for your answers"
     },
     {
+      "id": "en languageScenes.wizard.choose",
+      "locale": "en-GB",
+      "message": "Choose a language and region for this pack.",
+      "args": {},
+      "expected": "Choose a language and region for this pack."
+    },
+    {
+      "id": "en languageScenes.wizard.source",
+      "locale": "en-GB",
+      "message": "The base language supplies any text you haven’t translated yet.",
+      "args": {},
+      "expected": "The base language supplies any text you haven’t translated yet."
+    },
+    {
+      "id": "en languageScenes.wizard.method",
+      "locale": "en-GB",
+      "message": "Choose how to prepare the first translation.",
+      "args": {},
+      "expected": "Choose how to prepare the first translation."
+    },
+    {
+      "id": "en languageScenes.wizard.review",
+      "locale": "en-GB",
+      "message": "Check your choices before you create the draft.",
+      "args": {},
+      "expected": "Check your choices before you create the draft."
+    },
+    {
+      "id": "en languageScenes.wizard.empty",
+      "locale": "en-GB",
+      "message": "No languages match",
+      "args": {},
+      "expected": "No languages match"
+    },
+    {
+      "id": "en languageScenes.wizard.emptyHelp",
+      "locale": "en-GB",
+      "message": "Try another language name or code.",
+      "args": {},
+      "expected": "Try another language name or code."
+    },
+    {
+      "id": "en languageScenes.direction.ltr",
+      "locale": "en-GB",
+      "message": "Left to right",
+      "args": {},
+      "expected": "Left to right"
+    },
+    {
+      "id": "en languageScenes.direction.rtl",
+      "locale": "en-GB",
+      "message": "Right to left",
+      "args": {},
+      "expected": "Right to left"
+    },
+    {
+      "id": "en languageScenes.source.en",
+      "locale": "en-GB",
+      "message": "Use English for untranslated text.",
+      "args": {},
+      "expected": "Use English for untranslated text."
+    },
+    {
+      "id": "en languageScenes.source.ar",
+      "locale": "en-GB",
+      "message": "Use Arabic for untranslated text.",
+      "args": {},
+      "expected": "Use Arabic for untranslated text."
+    },
+    {
+      "id": "en languageScenes.method.manual",
+      "locale": "en-GB",
+      "message": "Start with the base language and edit each entry.",
+      "args": {},
+      "expected": "Start with the base language and edit each entry."
+    },
+    {
+      "id": "en languageScenes.method.assistant",
+      "locale": "en-GB",
+      "message": "Let the Assistant prepare a draft for you to review.",
+      "args": {},
+      "expected": "Let the Assistant prepare a draft for you to review."
+    },
+    {
+      "id": "en languageScenes.method.import",
+      "locale": "en-GB",
+      "message": "Bring text from an existing language file.",
+      "args": {},
+      "expected": "Bring text from an existing language file."
+    },
+    {
+      "id": "en languageScenes.estimate",
+      "locale": "en-GB",
+      "message": "Estimated translation cost",
+      "args": {},
+      "expected": "Estimated translation cost"
+    },
+    {
+      "id": "en languageScenes.next",
+      "locale": "en-GB",
+      "message": "What happens next",
+      "args": {},
+      "expected": "What happens next"
+    },
+    {
+      "id": "en languageScenes.nextDraft",
+      "locale": "en-GB",
+      "message": "A draft pack is created for this workspace.",
+      "args": {},
+      "expected": "A draft pack is created for this workspace."
+    },
+    {
+      "id": "en languageScenes.nextReview",
+      "locale": "en-GB",
+      "message": "Review the wording and publish when it’s ready.",
+      "args": {},
+      "expected": "Review the wording and publish when it’s ready."
+    },
+    {
+      "id": "en languageScenes.nav.autonomy",
+      "locale": "en-GB",
+      "message": "Autonomy",
+      "args": {},
+      "expected": "Autonomy"
+    },
+    {
+      "id": "en languageScenes.nav.rules",
+      "locale": "en-GB",
+      "message": "Rules",
+      "args": {},
+      "expected": "Rules"
+    },
+    {
+      "id": "en languageScenes.nav.approvals",
+      "locale": "en-GB",
+      "message": "Approvals",
+      "args": {},
+      "expected": "Approvals"
+    },
+    {
+      "id": "en languageScenes.nav.notifications",
+      "locale": "en-GB",
+      "message": "Notifications",
+      "args": {},
+      "expected": "Notifications"
+    },
+    {
+      "id": "en languageScenes.nav.agents",
+      "locale": "en-GB",
+      "message": "Agents",
+      "args": {},
+      "expected": "Agents"
+    },
+    {
+      "id": "en languageScenes.nav.skills",
+      "locale": "en-GB",
+      "message": "Skills",
+      "args": {},
+      "expected": "Skills"
+    },
+    {
+      "id": "en languageScenes.nav.projects",
+      "locale": "en-GB",
+      "message": "Projects",
+      "args": {},
+      "expected": "Projects"
+    },
+    {
+      "id": "en languageScenes.nav.devices",
+      "locale": "en-GB",
+      "message": "Devices & sessions",
+      "args": {},
+      "expected": "Devices & sessions"
+    },
+    {
+      "id": "en languageScenes.nav.appearance",
+      "locale": "en-GB",
+      "message": "Appearance & language",
+      "args": {},
+      "expected": "Appearance & language"
+    },
+    {
+      "id": "en languageScenes.nav.languages",
+      "locale": "en-GB",
+      "message": "Languages & text",
+      "args": {},
+      "expected": "Languages & text"
+    },
+    {
+      "id": "en languageScenes.nav.history",
+      "locale": "en-GB",
+      "message": "History",
+      "args": {},
+      "expected": "History"
+    },
+    {
+      "id": "en languageScenes.appearance",
+      "locale": "en-GB",
+      "message": "Appearance & language",
+      "args": {},
+      "expected": "Appearance & language"
+    },
+    {
+      "id": "en languageScenes.compare",
+      "locale": "en-GB",
+      "message": "Compare with",
+      "args": {},
+      "expected": "Compare with"
+    },
+    {
+      "id": "en languageScenes.deviceLead",
+      "locale": "en-GB",
+      "message": "Show the original wording here without changing the workspace’s language packs.",
+      "args": {},
+      "expected": "Show the original wording here without changing the workspace’s language packs."
+    },
+    {
+      "id": "en languageScenes.loadErrorLead",
+      "locale": "en-GB",
+      "message": "Try again to load the packs for this workspace.",
+      "args": {},
+      "expected": "Try again to load the packs for this workspace."
+    },
+    {
+      "id": "en languageScenes.packProgress",
+      "locale": "en-GB",
+      "message": "Translation in progress",
+      "args": {},
+      "expected": "Translation in progress"
+    },
+    {
+      "id": "en languageScenes.enable",
+      "locale": "en-GB",
+      "message": "Enable pack",
+      "args": {},
+      "expected": "Enable pack"
+    },
+    {
+      "id": "en languageScenes.delete",
+      "locale": "en-GB",
+      "message": "Delete pack",
+      "args": {},
+      "expected": "Delete pack"
+    },
+    {
+      "id": "en languageScenes.history.published",
+      "locale": "en-GB",
+      "message": "Text changes published",
+      "args": {},
+      "expected": "Text changes published"
+    },
+    {
+      "id": "en languageScenes.history.translated",
+      "locale": "en-GB",
+      "message": "Translation draft created",
+      "args": {},
+      "expected": "Translation draft created"
+    },
+    {
+      "id": "en languageScenes.history.reset",
+      "locale": "en-GB",
+      "message": "Built-in text restored",
+      "args": {},
+      "expected": "Built-in text restored"
+    },
+    {
+      "id": "en languageScenes.history.today",
+      "locale": "en-GB",
+      "message": "Today",
+      "args": {},
+      "expected": "Today"
+    },
+    {
+      "id": "en languageScenes.history.yesterday",
+      "locale": "en-GB",
+      "message": "Yesterday",
+      "args": {},
+      "expected": "Yesterday"
+    },
+    {
+      "id": "en languageScenes.history.monday",
+      "locale": "en-GB",
+      "message": "Monday",
+      "args": {},
+      "expected": "Monday"
+    },
+    {
+      "id": "en languageScenes.seeHistory",
+      "locale": "en-GB",
+      "message": "See all history",
+      "args": {},
+      "expected": "See all history"
+    },
+    {
+      "id": "en languageScenes.lockedTitle",
+      "locale": "en-GB",
+      "message": "This text needs approval",
+      "args": {},
+      "expected": "This text needs approval"
+    },
+    {
+      "id": "en languageScenes.lockedLead",
+      "locale": "en-GB",
+      "message": "Review the proposed wording before editing this entry.",
+      "args": {},
+      "expected": "Review the proposed wording before editing this entry."
+    },
+    {
+      "id": "en languageScenes.proposalTitle",
+      "locale": "en-GB",
+      "message": "Proposed wording",
+      "args": {},
+      "expected": "Proposed wording"
+    },
+    {
+      "id": "en languageScenes.sourceTitle",
+      "locale": "en-GB",
+      "message": "The built-in text changed",
+      "args": {},
+      "expected": "The built-in text changed"
+    },
+    {
+      "id": "en languageScenes.sourceLead",
+      "locale": "en-GB",
+      "message": "Compare the original and updated wording before you decide which to keep.",
+      "args": {},
+      "expected": "Compare the original and updated wording before you decide which to keep."
+    },
+    {
+      "id": "en languageScenes.conflictLead",
+      "locale": "en-GB",
+      "message": "Review the wording from this device alongside your draft.",
+      "args": {},
+      "expected": "Review the wording from this device alongside your draft."
+    },
+    {
+      "id": "en languageScenes.useNew",
+      "locale": "en-GB",
+      "message": "Use updated text",
+      "args": {},
+      "expected": "Use updated text"
+    },
+    {
+      "id": "en languageScenes.useDevice",
+      "locale": "en-GB",
+      "message": "Use this device’s text",
+      "args": {},
+      "expected": "Use this device’s text"
+    },
+    {
+      "id": "en languageScenes.sourceVersions",
+      "locale": "en-GB",
+      "message": "Source versions",
+      "args": {},
+      "expected": "Source versions"
+    },
+    {
+      "id": "en languageScenes.oldSource",
+      "locale": "en-GB",
+      "message": "Previous source",
+      "args": {},
+      "expected": "Previous source"
+    },
+    {
+      "id": "en languageScenes.newSource",
+      "locale": "en-GB",
+      "message": "Updated source",
+      "args": {},
+      "expected": "Updated source"
+    },
+    {
+      "id": "en languageScenes.newBuiltIn",
+      "locale": "en-GB",
+      "message": "Updated built-in text",
+      "args": {},
+      "expected": "Updated built-in text"
+    },
+    {
+      "id": "en languageScenes.filter.all",
+      "locale": "en-GB",
+      "message": "All text",
+      "args": {},
+      "expected": "All text"
+    },
+    {
+      "id": "en languageScenes.filter.draft",
+      "locale": "en-GB",
+      "message": "Drafts",
+      "args": {},
+      "expected": "Drafts"
+    },
+    {
+      "id": "en languageScenes.filter.custom",
+      "locale": "en-GB",
+      "message": "Customised",
+      "args": {},
+      "expected": "Customised"
+    },
+    {
+      "id": "en languageScenes.filter.source",
+      "locale": "en-GB",
+      "message": "Source changed",
+      "args": {},
+      "expected": "Source changed"
+    },
+    {
+      "id": "en languageScenes.filter.warning",
+      "locale": "en-GB",
+      "message": "Warnings",
+      "args": {},
+      "expected": "Warnings"
+    },
+    {
+      "id": "en languageScenes.filter.protected",
+      "locale": "en-GB",
+      "message": "Protected text",
+      "args": {},
+      "expected": "Protected text"
+    },
+    {
+      "id": "en languageScenes.sections",
+      "locale": "en-GB",
+      "message": "Sections",
+      "args": {},
+      "expected": "Sections"
+    },
+    {
+      "id": "en languageScenes.section.settings",
+      "locale": "en-GB",
+      "message": "Settings",
+      "args": {},
+      "expected": "Settings"
+    },
+    {
+      "id": "en languageScenes.section.approval",
+      "locale": "en-GB",
+      "message": "Approvals",
+      "args": {},
+      "expected": "Approvals"
+    },
+    {
+      "id": "en languageScenes.section.status",
+      "locale": "en-GB",
+      "message": "Status",
+      "args": {},
+      "expected": "Status"
+    },
+    {
+      "id": "en languageScenes.section.nav",
+      "locale": "en-GB",
+      "message": "Navigation",
+      "args": {},
+      "expected": "Navigation"
+    },
+    {
+      "id": "en languageScenes.section.count",
+      "locale": "en-GB",
+      "message": "Counts",
+      "args": {},
+      "expected": "Counts"
+    },
+    {
+      "id": "en languageScenes.section.validation",
+      "locale": "en-GB",
+      "message": "Validation",
+      "args": {},
+      "expected": "Validation"
+    },
+    {
+      "id": "en languageScenes.key",
+      "locale": "en-GB",
+      "message": "Text key",
+      "args": {},
+      "expected": "Text key"
+    },
+    {
+      "id": "en languageScenes.draft",
+      "locale": "en-GB",
+      "message": "Draft",
+      "args": {},
+      "expected": "Draft"
+    },
+    {
+      "id": "en languageScenes.sampleCount",
+      "locale": "en-GB",
+      "message": "Examples by count",
+      "args": {},
+      "expected": "Examples by count"
+    },
+    {
+      "id": "en languageScenes.before",
+      "locale": "en-GB",
+      "message": "Before",
+      "args": {},
+      "expected": "Before"
+    },
+    {
+      "id": "en languageScenes.after",
+      "locale": "en-GB",
+      "message": "After",
+      "args": {},
+      "expected": "After"
+    },
+    {
+      "id": "en languageScenes.checks",
+      "locale": "en-GB",
+      "message": "Checks",
+      "args": {},
+      "expected": "Checks"
+    },
+    {
+      "id": "en languageScenes.filterHistory",
+      "locale": "en-GB",
+      "message": "Filter by language",
+      "args": {},
+      "expected": "Filter by language"
+    },
+    {
+      "id": "en languageScenes.allLanguages",
+      "locale": "en-GB",
+      "message": "All languages",
+      "args": {},
+      "expected": "All languages"
+    },
+    {
+      "id": "en languageScenes.revert",
+      "locale": "en-GB",
+      "message": "Revert",
+      "args": {},
+      "expected": "Revert"
+    },
+    {
+      "id": "en languageScenes.accepted",
+      "locale": "en-GB",
+      "message": "Accepted",
+      "args": {},
+      "expected": "Accepted"
+    },
+    {
+      "id": "en languageScenes.warnings",
+      "locale": "en-GB",
+      "message": "Warnings",
+      "args": {},
+      "expected": "Warnings"
+    },
+    {
+      "id": "en languageScenes.refused",
+      "locale": "en-GB",
+      "message": "Refused",
+      "args": {},
+      "expected": "Refused"
+    },
+    {
+      "id": "en languageScenes.otherText",
+      "locale": "en-GB",
+      "message": "Other text",
+      "args": {},
+      "expected": "Other text"
+    },
+    {
+      "id": "en languageScenes.continueTerms",
+      "locale": "en-GB",
+      "message": "Continue to text editor",
+      "args": {},
+      "expected": "Continue to text editor"
+    },
+    {
+      "id": "en languageScenes.previewTitle",
+      "locale": "en-GB",
+      "message": "You’re previewing a draft",
+      "args": {},
+      "expected": "You’re previewing a draft"
+    },
+    {
+      "id": "en languageScenes.previewLead",
+      "locale": "en-GB",
+      "message": "See how the text fits in the app before publishing.",
+      "args": {},
+      "expected": "See how the text fits in the app before publishing."
+    },
+    {
+      "id": "en languageScenes.minutes",
+      "locale": "en-GB",
+      "message": "15 minutes",
+      "args": {},
+      "expected": "15 minutes"
+    },
+    {
+      "id": "en languageScenes.hour",
+      "locale": "en-GB",
+      "message": "1 hour",
+      "args": {},
+      "expected": "1 hour"
+    },
+    {
+      "id": "en languageScenes.otherwise",
+      "locale": "en-GB",
+      "message": "When the approval expires",
+      "args": {},
+      "expected": "When the approval expires"
+    },
+    {
+      "id": "en languageScenes.touch",
+      "locale": "en-GB",
+      "message": "Confirm with biometrics",
+      "args": {},
+      "expected": "Confirm with biometrics"
+    },
+    {
+      "id": "en languageScenes.onScreen",
+      "locale": "en-GB",
+      "message": "Edit text on this screen",
+      "args": {},
+      "expected": "Edit text on this screen"
+    },
+    {
+      "id": "en languageScenes.openEditor",
+      "locale": "en-GB",
+      "message": "Open text editor",
+      "args": {},
+      "expected": "Open text editor"
+    },
+    {
+      "id": "en languageScenes.saveDraft",
+      "locale": "en-GB",
+      "message": "Save to draft",
+      "args": {},
+      "expected": "Save to draft"
+    },
+    {
+      "id": "en languageScenes.theme.system",
+      "locale": "en-GB",
+      "message": "System",
+      "args": {},
+      "expected": "System"
+    },
+    {
+      "id": "en languageScenes.theme.light",
+      "locale": "en-GB",
+      "message": "Light",
+      "args": {},
+      "expected": "Light"
+    },
+    {
+      "id": "en languageScenes.theme.dark",
+      "locale": "en-GB",
+      "message": "Dark",
+      "args": {},
+      "expected": "Dark"
+    },
+    {
+      "id": "en languageScenes.density",
+      "locale": "en-GB",
+      "message": "Density",
+      "args": {},
+      "expected": "Density"
+    },
+    {
+      "id": "en languageScenes.comfortable",
+      "locale": "en-GB",
+      "message": "Comfortable",
+      "args": {},
+      "expected": "Comfortable"
+    },
+    {
+      "id": "en languageScenes.compact",
+      "locale": "en-GB",
+      "message": "Compact",
+      "args": {},
+      "expected": "Compact"
+    },
+    {
+      "id": "en languageScenes.activePacks",
+      "locale": "en-GB",
+      "message": "Choose from the language packs available on this device.",
+      "args": {},
+      "expected": "Choose from the language packs available on this device."
+    },
+    {
+      "id": "en languageScenes.manage",
+      "locale": "en-GB",
+      "message": "Manage languages and text",
+      "args": {},
+      "expected": "Manage languages and text"
+    },
+    {
       "id": "ar glossary.notch",
       "locale": "ar-u-nu-latn",
       "message": "الشريط",
@@ -56569,6 +57255,692 @@
       "message": "مدة انتظار إجاباتك",
       "args": {},
       "expected": "مدة انتظار إجاباتك"
+    },
+    {
+      "id": "ar languageScenes.wizard.choose",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر لغة هذه الحزمة ومنطقتها.",
+      "args": {},
+      "expected": "اختر لغة هذه الحزمة ومنطقتها."
+    },
+    {
+      "id": "ar languageScenes.wizard.source",
+      "locale": "ar-u-nu-latn",
+      "message": "تُعرض النصوص التي لم تترجمها بعد باللغة الأساسية.",
+      "args": {},
+      "expected": "تُعرض النصوص التي لم تترجمها بعد باللغة الأساسية."
+    },
+    {
+      "id": "ar languageScenes.wizard.method",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر طريقة إعداد الترجمة الأولى.",
+      "args": {},
+      "expected": "اختر طريقة إعداد الترجمة الأولى."
+    },
+    {
+      "id": "ar languageScenes.wizard.review",
+      "locale": "ar-u-nu-latn",
+      "message": "راجع اختياراتك قبل إنشاء المسودة.",
+      "args": {},
+      "expected": "راجع اختياراتك قبل إنشاء المسودة."
+    },
+    {
+      "id": "ar languageScenes.wizard.empty",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد لغات مطابقة",
+      "args": {},
+      "expected": "لا توجد لغات مطابقة"
+    },
+    {
+      "id": "ar languageScenes.wizard.emptyHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "جرّب اسم لغة أو رمزًا آخر.",
+      "args": {},
+      "expected": "جرّب اسم لغة أو رمزًا آخر."
+    },
+    {
+      "id": "ar languageScenes.direction.ltr",
+      "locale": "ar-u-nu-latn",
+      "message": "من اليسار إلى اليمين",
+      "args": {},
+      "expected": "من اليسار إلى اليمين"
+    },
+    {
+      "id": "ar languageScenes.direction.rtl",
+      "locale": "ar-u-nu-latn",
+      "message": "من اليمين إلى اليسار",
+      "args": {},
+      "expected": "من اليمين إلى اليسار"
+    },
+    {
+      "id": "ar languageScenes.source.en",
+      "locale": "ar-u-nu-latn",
+      "message": "اعرض النص غير المترجم بالإنجليزية.",
+      "args": {},
+      "expected": "اعرض النص غير المترجم بالإنجليزية."
+    },
+    {
+      "id": "ar languageScenes.source.ar",
+      "locale": "ar-u-nu-latn",
+      "message": "اعرض النص غير المترجم بالعربية.",
+      "args": {},
+      "expected": "اعرض النص غير المترجم بالعربية."
+    },
+    {
+      "id": "ar languageScenes.method.manual",
+      "locale": "ar-u-nu-latn",
+      "message": "ابدأ باللغة الأساسية وعدّل كل نص.",
+      "args": {},
+      "expected": "ابدأ باللغة الأساسية وعدّل كل نص."
+    },
+    {
+      "id": "ar languageScenes.method.assistant",
+      "locale": "ar-u-nu-latn",
+      "message": "دع المساعد يعدّ مسودة لتراجعها.",
+      "args": {},
+      "expected": "دع المساعد يعدّ مسودة لتراجعها."
+    },
+    {
+      "id": "ar languageScenes.method.import",
+      "locale": "ar-u-nu-latn",
+      "message": "استورد النص من ملف لغة موجود.",
+      "args": {},
+      "expected": "استورد النص من ملف لغة موجود."
+    },
+    {
+      "id": "ar languageScenes.estimate",
+      "locale": "ar-u-nu-latn",
+      "message": "تكلفة الترجمة المقدّرة",
+      "args": {},
+      "expected": "تكلفة الترجمة المقدّرة"
+    },
+    {
+      "id": "ar languageScenes.next",
+      "locale": "ar-u-nu-latn",
+      "message": "الخطوة التالية",
+      "args": {},
+      "expected": "الخطوة التالية"
+    },
+    {
+      "id": "ar languageScenes.nextDraft",
+      "locale": "ar-u-nu-latn",
+      "message": "تُنشأ حزمة مسودة لمساحة العمل هذه.",
+      "args": {},
+      "expected": "تُنشأ حزمة مسودة لمساحة العمل هذه."
+    },
+    {
+      "id": "ar languageScenes.nextReview",
+      "locale": "ar-u-nu-latn",
+      "message": "راجع الصياغة وانشر الحزمة عندما تصبح جاهزة.",
+      "args": {},
+      "expected": "راجع الصياغة وانشر الحزمة عندما تصبح جاهزة."
+    },
+    {
+      "id": "ar languageScenes.nav.autonomy",
+      "locale": "ar-u-nu-latn",
+      "message": "الاستقلالية",
+      "args": {},
+      "expected": "الاستقلالية"
+    },
+    {
+      "id": "ar languageScenes.nav.rules",
+      "locale": "ar-u-nu-latn",
+      "message": "القواعد",
+      "args": {},
+      "expected": "القواعد"
+    },
+    {
+      "id": "ar languageScenes.nav.approvals",
+      "locale": "ar-u-nu-latn",
+      "message": "الموافقات",
+      "args": {},
+      "expected": "الموافقات"
+    },
+    {
+      "id": "ar languageScenes.nav.notifications",
+      "locale": "ar-u-nu-latn",
+      "message": "الإشعارات",
+      "args": {},
+      "expected": "الإشعارات"
+    },
+    {
+      "id": "ar languageScenes.nav.agents",
+      "locale": "ar-u-nu-latn",
+      "message": "الوكلاء",
+      "args": {},
+      "expected": "الوكلاء"
+    },
+    {
+      "id": "ar languageScenes.nav.skills",
+      "locale": "ar-u-nu-latn",
+      "message": "المهارات",
+      "args": {},
+      "expected": "المهارات"
+    },
+    {
+      "id": "ar languageScenes.nav.projects",
+      "locale": "ar-u-nu-latn",
+      "message": "المشاريع",
+      "args": {},
+      "expected": "المشاريع"
+    },
+    {
+      "id": "ar languageScenes.nav.devices",
+      "locale": "ar-u-nu-latn",
+      "message": "الأجهزة المتصلة وإدارة جلسة الدخول",
+      "args": {},
+      "expected": "الأجهزة المتصلة وإدارة جلسة الدخول"
+    },
+    {
+      "id": "ar languageScenes.nav.appearance",
+      "locale": "ar-u-nu-latn",
+      "message": "المظهر واللغة",
+      "args": {},
+      "expected": "المظهر واللغة"
+    },
+    {
+      "id": "ar languageScenes.nav.languages",
+      "locale": "ar-u-nu-latn",
+      "message": "اللغات والنصوص",
+      "args": {},
+      "expected": "اللغات والنصوص"
+    },
+    {
+      "id": "ar languageScenes.nav.history",
+      "locale": "ar-u-nu-latn",
+      "message": "السجل",
+      "args": {},
+      "expected": "السجل"
+    },
+    {
+      "id": "ar languageScenes.appearance",
+      "locale": "ar-u-nu-latn",
+      "message": "المظهر واللغة",
+      "args": {},
+      "expected": "المظهر واللغة"
+    },
+    {
+      "id": "ar languageScenes.compare",
+      "locale": "ar-u-nu-latn",
+      "message": "قارن مع",
+      "args": {},
+      "expected": "قارن مع"
+    },
+    {
+      "id": "ar languageScenes.deviceLead",
+      "locale": "ar-u-nu-latn",
+      "message": "اعرض الصياغة الأصلية هنا دون تغيير حزم اللغات في مساحة العمل.",
+      "args": {},
+      "expected": "اعرض الصياغة الأصلية هنا دون تغيير حزم اللغات في مساحة العمل."
+    },
+    {
+      "id": "ar languageScenes.loadErrorLead",
+      "locale": "ar-u-nu-latn",
+      "message": "أعد المحاولة لتحميل حزم اللغات في مساحة العمل.",
+      "args": {},
+      "expected": "أعد المحاولة لتحميل حزم اللغات في مساحة العمل."
+    },
+    {
+      "id": "ar languageScenes.packProgress",
+      "locale": "ar-u-nu-latn",
+      "message": "الترجمة جارية",
+      "args": {},
+      "expected": "الترجمة جارية"
+    },
+    {
+      "id": "ar languageScenes.enable",
+      "locale": "ar-u-nu-latn",
+      "message": "فعّل الحزمة",
+      "args": {},
+      "expected": "فعّل الحزمة"
+    },
+    {
+      "id": "ar languageScenes.delete",
+      "locale": "ar-u-nu-latn",
+      "message": "احذف الحزمة",
+      "args": {},
+      "expected": "احذف الحزمة"
+    },
+    {
+      "id": "ar languageScenes.history.published",
+      "locale": "ar-u-nu-latn",
+      "message": "نُشرت تعديلات النص",
+      "args": {},
+      "expected": "نُشرت تعديلات النص"
+    },
+    {
+      "id": "ar languageScenes.history.translated",
+      "locale": "ar-u-nu-latn",
+      "message": "أُنشئت مسودة الترجمة",
+      "args": {},
+      "expected": "أُنشئت مسودة الترجمة"
+    },
+    {
+      "id": "ar languageScenes.history.reset",
+      "locale": "ar-u-nu-latn",
+      "message": "استُعيد النص المضمّن",
+      "args": {},
+      "expected": "استُعيد النص المضمّن"
+    },
+    {
+      "id": "ar languageScenes.history.today",
+      "locale": "ar-u-nu-latn",
+      "message": "اليوم",
+      "args": {},
+      "expected": "اليوم"
+    },
+    {
+      "id": "ar languageScenes.history.yesterday",
+      "locale": "ar-u-nu-latn",
+      "message": "أمس",
+      "args": {},
+      "expected": "أمس"
+    },
+    {
+      "id": "ar languageScenes.history.monday",
+      "locale": "ar-u-nu-latn",
+      "message": "الإثنين",
+      "args": {},
+      "expected": "الإثنين"
+    },
+    {
+      "id": "ar languageScenes.seeHistory",
+      "locale": "ar-u-nu-latn",
+      "message": "اعرض السجل بالكامل",
+      "args": {},
+      "expected": "اعرض السجل بالكامل"
+    },
+    {
+      "id": "ar languageScenes.lockedTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "يتطلّب هذا النص موافقة",
+      "args": {},
+      "expected": "يتطلّب هذا النص موافقة"
+    },
+    {
+      "id": "ar languageScenes.lockedLead",
+      "locale": "ar-u-nu-latn",
+      "message": "راجع الصياغة المقترحة قبل تعديل هذا النص.",
+      "args": {},
+      "expected": "راجع الصياغة المقترحة قبل تعديل هذا النص."
+    },
+    {
+      "id": "ar languageScenes.proposalTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "الصياغة المقترحة",
+      "args": {},
+      "expected": "الصياغة المقترحة"
+    },
+    {
+      "id": "ar languageScenes.sourceTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "تغيّر النص المضمّن",
+      "args": {},
+      "expected": "تغيّر النص المضمّن"
+    },
+    {
+      "id": "ar languageScenes.sourceLead",
+      "locale": "ar-u-nu-latn",
+      "message": "قارن الصياغة الأصلية بالمحدّثة قبل اختيار ما تريد الاحتفاظ به.",
+      "args": {},
+      "expected": "قارن الصياغة الأصلية بالمحدّثة قبل اختيار ما تريد الاحتفاظ به."
+    },
+    {
+      "id": "ar languageScenes.conflictLead",
+      "locale": "ar-u-nu-latn",
+      "message": "قارن الصياغة المحفوظة على هذا الجهاز المتصل بمسودتك.",
+      "args": {},
+      "expected": "قارن الصياغة المحفوظة على هذا الجهاز المتصل بمسودتك."
+    },
+    {
+      "id": "ar languageScenes.useNew",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدم النص المحدّث",
+      "args": {},
+      "expected": "استخدم النص المحدّث"
+    },
+    {
+      "id": "ar languageScenes.useDevice",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدم نص هذا الجهاز المتصل",
+      "args": {},
+      "expected": "استخدم نص هذا الجهاز المتصل"
+    },
+    {
+      "id": "ar languageScenes.sourceVersions",
+      "locale": "ar-u-nu-latn",
+      "message": "إصدارات المصدر",
+      "args": {},
+      "expected": "إصدارات المصدر"
+    },
+    {
+      "id": "ar languageScenes.oldSource",
+      "locale": "ar-u-nu-latn",
+      "message": "المصدر السابق",
+      "args": {},
+      "expected": "المصدر السابق"
+    },
+    {
+      "id": "ar languageScenes.newSource",
+      "locale": "ar-u-nu-latn",
+      "message": "المصدر المحدّث",
+      "args": {},
+      "expected": "المصدر المحدّث"
+    },
+    {
+      "id": "ar languageScenes.newBuiltIn",
+      "locale": "ar-u-nu-latn",
+      "message": "النص المضمّن المحدّث",
+      "args": {},
+      "expected": "النص المضمّن المحدّث"
+    },
+    {
+      "id": "ar languageScenes.filter.all",
+      "locale": "ar-u-nu-latn",
+      "message": "كل النصوص",
+      "args": {},
+      "expected": "كل النصوص"
+    },
+    {
+      "id": "ar languageScenes.filter.draft",
+      "locale": "ar-u-nu-latn",
+      "message": "المسودات",
+      "args": {},
+      "expected": "المسودات"
+    },
+    {
+      "id": "ar languageScenes.filter.custom",
+      "locale": "ar-u-nu-latn",
+      "message": "النصوص المخصّصة",
+      "args": {},
+      "expected": "النصوص المخصّصة"
+    },
+    {
+      "id": "ar languageScenes.filter.source",
+      "locale": "ar-u-nu-latn",
+      "message": "تغيّر المصدر",
+      "args": {},
+      "expected": "تغيّر المصدر"
+    },
+    {
+      "id": "ar languageScenes.filter.warning",
+      "locale": "ar-u-nu-latn",
+      "message": "التحذيرات",
+      "args": {},
+      "expected": "التحذيرات"
+    },
+    {
+      "id": "ar languageScenes.filter.protected",
+      "locale": "ar-u-nu-latn",
+      "message": "النصوص المحمية",
+      "args": {},
+      "expected": "النصوص المحمية"
+    },
+    {
+      "id": "ar languageScenes.sections",
+      "locale": "ar-u-nu-latn",
+      "message": "الأقسام",
+      "args": {},
+      "expected": "الأقسام"
+    },
+    {
+      "id": "ar languageScenes.section.settings",
+      "locale": "ar-u-nu-latn",
+      "message": "الإعدادات",
+      "args": {},
+      "expected": "الإعدادات"
+    },
+    {
+      "id": "ar languageScenes.section.approval",
+      "locale": "ar-u-nu-latn",
+      "message": "الموافقات",
+      "args": {},
+      "expected": "الموافقات"
+    },
+    {
+      "id": "ar languageScenes.section.status",
+      "locale": "ar-u-nu-latn",
+      "message": "الحالة",
+      "args": {},
+      "expected": "الحالة"
+    },
+    {
+      "id": "ar languageScenes.section.nav",
+      "locale": "ar-u-nu-latn",
+      "message": "التنقّل",
+      "args": {},
+      "expected": "التنقّل"
+    },
+    {
+      "id": "ar languageScenes.section.count",
+      "locale": "ar-u-nu-latn",
+      "message": "الأعداد",
+      "args": {},
+      "expected": "الأعداد"
+    },
+    {
+      "id": "ar languageScenes.section.validation",
+      "locale": "ar-u-nu-latn",
+      "message": "التحقّق",
+      "args": {},
+      "expected": "التحقّق"
+    },
+    {
+      "id": "ar languageScenes.key",
+      "locale": "ar-u-nu-latn",
+      "message": "مفتاح النص",
+      "args": {},
+      "expected": "مفتاح النص"
+    },
+    {
+      "id": "ar languageScenes.draft",
+      "locale": "ar-u-nu-latn",
+      "message": "مسودة",
+      "args": {},
+      "expected": "مسودة"
+    },
+    {
+      "id": "ar languageScenes.sampleCount",
+      "locale": "ar-u-nu-latn",
+      "message": "أمثلة بحسب العدد",
+      "args": {},
+      "expected": "أمثلة بحسب العدد"
+    },
+    {
+      "id": "ar languageScenes.before",
+      "locale": "ar-u-nu-latn",
+      "message": "قبل",
+      "args": {},
+      "expected": "قبل"
+    },
+    {
+      "id": "ar languageScenes.after",
+      "locale": "ar-u-nu-latn",
+      "message": "بعد",
+      "args": {},
+      "expected": "بعد"
+    },
+    {
+      "id": "ar languageScenes.checks",
+      "locale": "ar-u-nu-latn",
+      "message": "نتائج التحقّق",
+      "args": {},
+      "expected": "نتائج التحقّق"
+    },
+    {
+      "id": "ar languageScenes.filterHistory",
+      "locale": "ar-u-nu-latn",
+      "message": "صفِّ بحسب اللغة",
+      "args": {},
+      "expected": "صفِّ بحسب اللغة"
+    },
+    {
+      "id": "ar languageScenes.allLanguages",
+      "locale": "ar-u-nu-latn",
+      "message": "كل اللغات",
+      "args": {},
+      "expected": "كل اللغات"
+    },
+    {
+      "id": "ar languageScenes.revert",
+      "locale": "ar-u-nu-latn",
+      "message": "تراجع عن التغيير",
+      "args": {},
+      "expected": "تراجع عن التغيير"
+    },
+    {
+      "id": "ar languageScenes.accepted",
+      "locale": "ar-u-nu-latn",
+      "message": "النصوص المقبولة",
+      "args": {},
+      "expected": "النصوص المقبولة"
+    },
+    {
+      "id": "ar languageScenes.warnings",
+      "locale": "ar-u-nu-latn",
+      "message": "التحذيرات",
+      "args": {},
+      "expected": "التحذيرات"
+    },
+    {
+      "id": "ar languageScenes.refused",
+      "locale": "ar-u-nu-latn",
+      "message": "النصوص المرفوضة",
+      "args": {},
+      "expected": "النصوص المرفوضة"
+    },
+    {
+      "id": "ar languageScenes.otherText",
+      "locale": "ar-u-nu-latn",
+      "message": "النصوص الأخرى",
+      "args": {},
+      "expected": "النصوص الأخرى"
+    },
+    {
+      "id": "ar languageScenes.continueTerms",
+      "locale": "ar-u-nu-latn",
+      "message": "انتقل إلى محرّر النصوص",
+      "args": {},
+      "expected": "انتقل إلى محرّر النصوص"
+    },
+    {
+      "id": "ar languageScenes.previewTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "أنت تعاين مسودة",
+      "args": {},
+      "expected": "أنت تعاين مسودة"
+    },
+    {
+      "id": "ar languageScenes.previewLead",
+      "locale": "ar-u-nu-latn",
+      "message": "اطّلع على شكل النص داخل التطبيق قبل نشره.",
+      "args": {},
+      "expected": "اطّلع على شكل النص داخل التطبيق قبل نشره."
+    },
+    {
+      "id": "ar languageScenes.minutes",
+      "locale": "ar-u-nu-latn",
+      "message": "15 دقيقة",
+      "args": {},
+      "expected": "15 دقيقة"
+    },
+    {
+      "id": "ar languageScenes.hour",
+      "locale": "ar-u-nu-latn",
+      "message": "ساعة واحدة",
+      "args": {},
+      "expected": "ساعة واحدة"
+    },
+    {
+      "id": "ar languageScenes.otherwise",
+      "locale": "ar-u-nu-latn",
+      "message": "عند انتهاء مهلة الموافقة",
+      "args": {},
+      "expected": "عند انتهاء مهلة الموافقة"
+    },
+    {
+      "id": "ar languageScenes.touch",
+      "locale": "ar-u-nu-latn",
+      "message": "أكّد ببصمة الإصبع",
+      "args": {},
+      "expected": "أكّد ببصمة الإصبع"
+    },
+    {
+      "id": "ar languageScenes.onScreen",
+      "locale": "ar-u-nu-latn",
+      "message": "عدّل النص في هذه الشاشة",
+      "args": {},
+      "expected": "عدّل النص في هذه الشاشة"
+    },
+    {
+      "id": "ar languageScenes.openEditor",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح محرّر النصوص",
+      "args": {},
+      "expected": "افتح محرّر النصوص"
+    },
+    {
+      "id": "ar languageScenes.saveDraft",
+      "locale": "ar-u-nu-latn",
+      "message": "احفظ في المسودة",
+      "args": {},
+      "expected": "احفظ في المسودة"
+    },
+    {
+      "id": "ar languageScenes.theme.system",
+      "locale": "ar-u-nu-latn",
+      "message": "النظام",
+      "args": {},
+      "expected": "النظام"
+    },
+    {
+      "id": "ar languageScenes.theme.light",
+      "locale": "ar-u-nu-latn",
+      "message": "فاتح",
+      "args": {},
+      "expected": "فاتح"
+    },
+    {
+      "id": "ar languageScenes.theme.dark",
+      "locale": "ar-u-nu-latn",
+      "message": "داكن",
+      "args": {},
+      "expected": "داكن"
+    },
+    {
+      "id": "ar languageScenes.density",
+      "locale": "ar-u-nu-latn",
+      "message": "كثافة العرض",
+      "args": {},
+      "expected": "كثافة العرض"
+    },
+    {
+      "id": "ar languageScenes.comfortable",
+      "locale": "ar-u-nu-latn",
+      "message": "مريحة",
+      "args": {},
+      "expected": "مريحة"
+    },
+    {
+      "id": "ar languageScenes.compact",
+      "locale": "ar-u-nu-latn",
+      "message": "مضغوطة",
+      "args": {},
+      "expected": "مضغوطة"
+    },
+    {
+      "id": "ar languageScenes.activePacks",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر من حزم اللغات المتاحة على هذا الجهاز المتصل.",
+      "args": {},
+      "expected": "اختر من حزم اللغات المتاحة على هذا الجهاز المتصل."
+    },
+    {
+      "id": "ar languageScenes.manage",
+      "locale": "ar-u-nu-latn",
+      "message": "أدر اللغات والنصوص",
+      "args": {},
+      "expected": "أدر اللغات والنصوص"
     },
     {
       "id": "en syntax: exact value wins over its category",

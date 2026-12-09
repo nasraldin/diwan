@@ -553,7 +553,7 @@ export function AppShell({
                 mode={sidebar.mode}
                 icon="Settings"
                 label={t("nav.settings")}
-                active={false}
+                active={current === "app-settings"}
                 onClick={() => {
                   openSettings();
                   sidebar.closeOverlay();
