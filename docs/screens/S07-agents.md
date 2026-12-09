@@ -38,4 +38,4 @@ Decisions:
 
 ## Desktop UI on this branch
 
-The Agents design preview includes profiles with locally editable instructions, skills and limits, and sample runs, accounts and runners.
+The Agents design preview groups four live runs by profile and lists idle profiles. Profile rows show the ordered provider chain, skill count, limits and scope. Accounts show cooling, failure and disabled states alongside a three-step sample connection flow. Runner cards show adapter versions, slots and heartbeat and disable actions when a machine is offline. The preview uses local sample data. [Frame audit](../design/desktop-frame-audit.md#04--agents--runs)

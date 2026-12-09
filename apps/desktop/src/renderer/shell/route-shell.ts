@@ -96,7 +96,9 @@ export function useSignedInShellDefaults(
             "discussion",
           ].includes(route.screen);
         const previewAgents =
-          route.screen !== undefined && ["automations", "performance"].includes(route.screen);
+          route.screen !== undefined &&
+          (["agents", "automations", "performance", "run", "terminal"].includes(route.screen) ||
+            route.screen.startsWith("agent-"));
         current = workspacePreview
           ? "home"
           : previewProject
@@ -166,11 +168,11 @@ export function useSignedInShellDefaults(
           route.screen !== undefined && Object.hasOwn(lifecyclePreviewLabels, route.screen)
             ? lifecyclePreviewLabels[route.screen as keyof typeof lifecyclePreviewLabels]
             : undefined;
-        if (previewAgents && lifecycleLabel !== undefined) {
+        if (previewAgents) {
           trail = [
             { id: "ws", content: workspaceName },
             { id: "agents", content: t("nav.agents") },
-            { id: "screen", content: t(lifecycleLabel) },
+            ...(lifecycleLabel !== undefined ? [{ id: "screen", content: t(lifecycleLabel) }] : []),
           ];
           workspacePreview = true;
         }

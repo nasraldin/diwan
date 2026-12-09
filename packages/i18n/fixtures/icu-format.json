@@ -30358,6 +30358,364 @@
       "expected": "Unchanged permissions"
     },
     {
+      "id": "en agentScenes.createProfile",
+      "locale": "en-GB",
+      "message": "Create profile",
+      "args": {},
+      "expected": "Create profile"
+    },
+    {
+      "id": "en agentScenes.profileName",
+      "locale": "en-GB",
+      "message": "Profile name",
+      "args": {},
+      "expected": "Profile name"
+    },
+    {
+      "id": "en agentScenes.profile",
+      "locale": "en-GB",
+      "message": "Profile",
+      "args": {},
+      "expected": "Profile"
+    },
+    {
+      "id": "en agentScenes.profileRole",
+      "locale": "en-GB",
+      "message": "Role",
+      "args": {},
+      "expected": "Role"
+    },
+    {
+      "id": "en agentScenes.chain",
+      "locale": "en-GB",
+      "message": "Provider chain",
+      "args": {},
+      "expected": "Provider chain"
+    },
+    {
+      "id": "en agentScenes.dailyBudget",
+      "locale": "en-GB",
+      "message": "Daily budget",
+      "args": {},
+      "expected": "Daily budget"
+    },
+    {
+      "id": "en agentScenes.implementer",
+      "locale": "en-GB",
+      "message": "Implementer",
+      "args": {},
+      "expected": "Implementer"
+    },
+    {
+      "id": "en agentScenes.role.planner",
+      "locale": "en-GB",
+      "message": "Planner",
+      "args": {},
+      "expected": "Planner"
+    },
+    {
+      "id": "en agentScenes.role.builder",
+      "locale": "en-GB",
+      "message": "Builder",
+      "args": {},
+      "expected": "Builder"
+    },
+    {
+      "id": "en agentScenes.role.reviewer",
+      "locale": "en-GB",
+      "message": "Reviewer",
+      "args": {},
+      "expected": "Reviewer"
+    },
+    {
+      "id": "en agentScenes.role.qa",
+      "locale": "en-GB",
+      "message": "QA",
+      "args": {},
+      "expected": "QA"
+    },
+    {
+      "id": "en agentScenes.role.security",
+      "locale": "en-GB",
+      "message": "Security",
+      "args": {},
+      "expected": "Security"
+    },
+    {
+      "id": "en agentScenes.role.docs",
+      "locale": "en-GB",
+      "message": "Docs",
+      "args": {},
+      "expected": "Docs"
+    },
+    {
+      "id": "en agentScenes.role.architect",
+      "locale": "en-GB",
+      "message": "Architect",
+      "args": {},
+      "expected": "Architect"
+    },
+    {
+      "id": "en agentScenes.account.active",
+      "locale": "en-GB",
+      "message": "Active",
+      "args": {},
+      "expected": "Active"
+    },
+    {
+      "id": "en agentScenes.account.cooling",
+      "locale": "en-GB",
+      "message": "Cooling",
+      "args": {},
+      "expected": "Cooling"
+    },
+    {
+      "id": "en agentScenes.account.failed",
+      "locale": "en-GB",
+      "message": "Failed",
+      "args": {},
+      "expected": "Failed"
+    },
+    {
+      "id": "en agentScenes.account.disabled",
+      "locale": "en-GB",
+      "message": "Disabled",
+      "args": {},
+      "expected": "Disabled"
+    },
+    {
+      "id": "en agentScenes.accountNote.subscription",
+      "locale": "en-GB",
+      "message": "42% of the five-hour window",
+      "args": {},
+      "expected": "42% of the five-hour window"
+    },
+    {
+      "id": "en agentScenes.accountNote.cooling",
+      "locale": "en-GB",
+      "message": "Limit reached. Resets at 14:00.",
+      "args": {},
+      "expected": "Limit reached. Resets at 14:00."
+    },
+    {
+      "id": "en agentScenes.accountNote.api",
+      "locale": "en-GB",
+      "message": "$3.20 today out of $15",
+      "args": {},
+      "expected": "$3.20 today out of $15"
+    },
+    {
+      "id": "en agentScenes.accountNote.failed",
+      "locale": "en-GB",
+      "message": "The key was rejected at 13:40.",
+      "args": {},
+      "expected": "The key was rejected at 13:40."
+    },
+    {
+      "id": "en agentScenes.accountNote.disabled",
+      "locale": "en-GB",
+      "message": "You disabled this account on 2 October.",
+      "args": {},
+      "expected": "You disabled this account on 2 October."
+    },
+    {
+      "id": "en agentScenes.accountNote.new",
+      "locale": "en-GB",
+      "message": "No usage today",
+      "args": {},
+      "expected": "No usage today"
+    },
+    {
+      "id": "en agentScenes.slots count=2",
+      "locale": "en-GB",
+      "message": "Slots available: {count}",
+      "args": {
+        "count": 2
+      },
+      "expected": "Slots available: 2"
+    },
+    {
+      "id": "en agentScenes.test",
+      "locale": "en-GB",
+      "message": "Test connection",
+      "args": {},
+      "expected": "Test connection"
+    },
+    {
+      "id": "en agentScenes.testDone",
+      "locale": "en-GB",
+      "message": "The sample connection succeeded",
+      "args": {},
+      "expected": "The sample connection succeeded"
+    },
+    {
+      "id": "en agentScenes.telegram",
+      "locale": "en-GB",
+      "message": "Telegram notification channel",
+      "args": {},
+      "expected": "Telegram notification channel"
+    },
+    {
+      "id": "en agentScenes.fixingReview",
+      "locale": "en-GB",
+      "message": "Addressing review comments",
+      "args": {},
+      "expected": "Addressing review comments"
+    },
+    {
+      "id": "en agentScenes.collecting",
+      "locale": "en-GB",
+      "message": "Collecting evidence",
+      "args": {},
+      "expected": "Collecting evidence"
+    },
+    {
+      "id": "en agentScenes.runningCount count=4",
+      "locale": "en-GB",
+      "message": "Running: {count}",
+      "args": {
+        "count": 4
+      },
+      "expected": "Running: 4"
+    },
+    {
+      "id": "en agentScenes.idle",
+      "locale": "en-GB",
+      "message": "Idle",
+      "args": {},
+      "expected": "Idle"
+    },
+    {
+      "id": "en agentScenes.last.planner",
+      "locale": "en-GB",
+      "message": "Last run at 13:20",
+      "args": {},
+      "expected": "Last run at 13:20"
+    },
+    {
+      "id": "en agentScenes.last.security",
+      "locale": "en-GB",
+      "message": "Last run yesterday",
+      "args": {},
+      "expected": "Last run yesterday"
+    },
+    {
+      "id": "en agentScenes.last.docs",
+      "locale": "en-GB",
+      "message": "Last run on Monday",
+      "args": {},
+      "expected": "Last run on Monday"
+    },
+    {
+      "id": "en agentScenes.last.architect",
+      "locale": "en-GB",
+      "message": "Never run",
+      "args": {},
+      "expected": "Never run"
+    },
+    {
+      "id": "en agentScenes.machine.mac",
+      "locale": "en-GB",
+      "message": "This Mac",
+      "args": {},
+      "expected": "This Mac"
+    },
+    {
+      "id": "en agentScenes.machine.mini",
+      "locale": "en-GB",
+      "message": "Mac mini",
+      "args": {},
+      "expected": "Mac mini"
+    },
+    {
+      "id": "en agentScenes.machine.build",
+      "locale": "en-GB",
+      "message": "Build box",
+      "args": {},
+      "expected": "Build box"
+    },
+    {
+      "id": "en agentScenes.drain",
+      "locale": "en-GB",
+      "message": "Drain",
+      "args": {},
+      "expected": "Drain"
+    },
+    {
+      "id": "en agentScenes.upgrade",
+      "locale": "en-GB",
+      "message": "Upgrade adapters",
+      "args": {},
+      "expected": "Upgrade adapters"
+    },
+    {
+      "id": "en agentScenes.updated",
+      "locale": "en-GB",
+      "message": "Adapters updated",
+      "args": {},
+      "expected": "Adapters updated"
+    },
+    {
+      "id": "en agentScenes.availableRepos count=6",
+      "locale": "en-GB",
+      "message": "Repositories: {count}",
+      "args": {
+        "count": 6
+      },
+      "expected": "Repositories: 6"
+    },
+    {
+      "id": "en agentScenes.heartbeat",
+      "locale": "en-GB",
+      "message": "Last heartbeat {age} ago",
+      "args": {
+        "age": "2 s"
+      },
+      "expected": "Last heartbeat 2 s ago"
+    },
+    {
+      "id": "en agentScenes.saveAccount",
+      "locale": "en-GB",
+      "message": "Save account",
+      "args": {},
+      "expected": "Save account"
+    },
+    {
+      "id": "en agentScenes.show",
+      "locale": "en-GB",
+      "message": "Show",
+      "args": {},
+      "expected": "Show"
+    },
+    {
+      "id": "en agentScenes.hide",
+      "locale": "en-GB",
+      "message": "Hide",
+      "args": {},
+      "expected": "Hide"
+    },
+    {
+      "id": "en agentScenes.sampleKey",
+      "locale": "en-GB",
+      "message": "Use an example key to preview this step.",
+      "args": {},
+      "expected": "Use an example key to preview this step."
+    },
+    {
+      "id": "en agentScenes.sampleSubscription",
+      "locale": "en-GB",
+      "message": "This preview simulates connecting a subscription account.",
+      "args": {},
+      "expected": "This preview simulates connecting a subscription account."
+    },
+    {
+      "id": "en agentScenes.storage",
+      "locale": "en-GB",
+      "message": "Store the key on",
+      "args": {},
+      "expected": "Store the key on"
+    },
+    {
       "id": "ar glossary.notch",
       "locale": "ar-u-nu-latn",
       "message": "الشريط",
@@ -60433,6 +60791,364 @@
       "message": "الأذونات التي تبقى كما هي",
       "args": {},
       "expected": "الأذونات التي تبقى كما هي"
+    },
+    {
+      "id": "ar agentScenes.createProfile",
+      "locale": "ar-u-nu-latn",
+      "message": "أنشئ ملفًا تعريفيًا",
+      "args": {},
+      "expected": "أنشئ ملفًا تعريفيًا"
+    },
+    {
+      "id": "ar agentScenes.profileName",
+      "locale": "ar-u-nu-latn",
+      "message": "اسم الملف التعريفي",
+      "args": {},
+      "expected": "اسم الملف التعريفي"
+    },
+    {
+      "id": "ar agentScenes.profile",
+      "locale": "ar-u-nu-latn",
+      "message": "الملف التعريفي",
+      "args": {},
+      "expected": "الملف التعريفي"
+    },
+    {
+      "id": "ar agentScenes.profileRole",
+      "locale": "ar-u-nu-latn",
+      "message": "الدور",
+      "args": {},
+      "expected": "الدور"
+    },
+    {
+      "id": "ar agentScenes.chain",
+      "locale": "ar-u-nu-latn",
+      "message": "تسلسل المزودين",
+      "args": {},
+      "expected": "تسلسل المزودين"
+    },
+    {
+      "id": "ar agentScenes.dailyBudget",
+      "locale": "ar-u-nu-latn",
+      "message": "الميزانية اليومية",
+      "args": {},
+      "expected": "الميزانية اليومية"
+    },
+    {
+      "id": "ar agentScenes.implementer",
+      "locale": "ar-u-nu-latn",
+      "message": "المنفّذ",
+      "args": {},
+      "expected": "المنفّذ"
+    },
+    {
+      "id": "ar agentScenes.role.planner",
+      "locale": "ar-u-nu-latn",
+      "message": "المخطّط",
+      "args": {},
+      "expected": "المخطّط"
+    },
+    {
+      "id": "ar agentScenes.role.builder",
+      "locale": "ar-u-nu-latn",
+      "message": "البنّاء",
+      "args": {},
+      "expected": "البنّاء"
+    },
+    {
+      "id": "ar agentScenes.role.reviewer",
+      "locale": "ar-u-nu-latn",
+      "message": "المراجع",
+      "args": {},
+      "expected": "المراجع"
+    },
+    {
+      "id": "ar agentScenes.role.qa",
+      "locale": "ar-u-nu-latn",
+      "message": "ضمان الجودة",
+      "args": {},
+      "expected": "ضمان الجودة"
+    },
+    {
+      "id": "ar agentScenes.role.security",
+      "locale": "ar-u-nu-latn",
+      "message": "الأمان",
+      "args": {},
+      "expected": "الأمان"
+    },
+    {
+      "id": "ar agentScenes.role.docs",
+      "locale": "ar-u-nu-latn",
+      "message": "التوثيق",
+      "args": {},
+      "expected": "التوثيق"
+    },
+    {
+      "id": "ar agentScenes.role.architect",
+      "locale": "ar-u-nu-latn",
+      "message": "المعماري",
+      "args": {},
+      "expected": "المعماري"
+    },
+    {
+      "id": "ar agentScenes.account.active",
+      "locale": "ar-u-nu-latn",
+      "message": "نشط",
+      "args": {},
+      "expected": "نشط"
+    },
+    {
+      "id": "ar agentScenes.account.cooling",
+      "locale": "ar-u-nu-latn",
+      "message": "ينتظر تجديد الحدّ",
+      "args": {},
+      "expected": "ينتظر تجديد الحدّ"
+    },
+    {
+      "id": "ar agentScenes.account.failed",
+      "locale": "ar-u-nu-latn",
+      "message": "فشل",
+      "args": {},
+      "expected": "فشل"
+    },
+    {
+      "id": "ar agentScenes.account.disabled",
+      "locale": "ar-u-nu-latn",
+      "message": "معطّل",
+      "args": {},
+      "expected": "معطّل"
+    },
+    {
+      "id": "ar agentScenes.accountNote.subscription",
+      "locale": "ar-u-nu-latn",
+      "message": "⁦42%⁩ من فترة الخمس ساعات",
+      "args": {},
+      "expected": "⁦42%⁩ من فترة الخمس ساعات"
+    },
+    {
+      "id": "ar agentScenes.accountNote.cooling",
+      "locale": "ar-u-nu-latn",
+      "message": "بلغ الحدّ. يتجدّد عند الساعة ⁦14:00⁩.",
+      "args": {},
+      "expected": "بلغ الحدّ. يتجدّد عند الساعة ⁦14:00⁩."
+    },
+    {
+      "id": "ar agentScenes.accountNote.api",
+      "locale": "ar-u-nu-latn",
+      "message": "⁦$3.20⁩ اليوم من أصل ⁦$15⁩",
+      "args": {},
+      "expected": "⁦$3.20⁩ اليوم من أصل ⁦$15⁩"
+    },
+    {
+      "id": "ar agentScenes.accountNote.failed",
+      "locale": "ar-u-nu-latn",
+      "message": "رُفض المفتاح عند الساعة ⁦13:40⁩.",
+      "args": {},
+      "expected": "رُفض المفتاح عند الساعة ⁦13:40⁩."
+    },
+    {
+      "id": "ar agentScenes.accountNote.disabled",
+      "locale": "ar-u-nu-latn",
+      "message": "عطّلت هذا الحساب في 2 أكتوبر.",
+      "args": {},
+      "expected": "عطّلت هذا الحساب في 2 أكتوبر."
+    },
+    {
+      "id": "ar agentScenes.accountNote.new",
+      "locale": "ar-u-nu-latn",
+      "message": "لا استهلاك اليوم",
+      "args": {},
+      "expected": "لا استهلاك اليوم"
+    },
+    {
+      "id": "ar agentScenes.slots count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "{count} خانات متاحة",
+      "args": {
+        "count": 2
+      },
+      "expected": "2 خانات متاحة"
+    },
+    {
+      "id": "ar agentScenes.test",
+      "locale": "ar-u-nu-latn",
+      "message": "اختبر الاتصال",
+      "args": {},
+      "expected": "اختبر الاتصال"
+    },
+    {
+      "id": "ar agentScenes.testDone",
+      "locale": "ar-u-nu-latn",
+      "message": "نجح الاتصال التجريبي",
+      "args": {},
+      "expected": "نجح الاتصال التجريبي"
+    },
+    {
+      "id": "ar agentScenes.telegram",
+      "locale": "ar-u-nu-latn",
+      "message": "قناة إشعارات ⁦Telegram⁩",
+      "args": {},
+      "expected": "قناة إشعارات ⁦Telegram⁩"
+    },
+    {
+      "id": "ar agentScenes.fixingReview",
+      "locale": "ar-u-nu-latn",
+      "message": "يعالج ملاحظات المراجعة",
+      "args": {},
+      "expected": "يعالج ملاحظات المراجعة"
+    },
+    {
+      "id": "ar agentScenes.collecting",
+      "locale": "ar-u-nu-latn",
+      "message": "يجمع الأدلة",
+      "args": {},
+      "expected": "يجمع الأدلة"
+    },
+    {
+      "id": "ar agentScenes.runningCount count=4",
+      "locale": "ar-u-nu-latn",
+      "message": "قيد التشغيل {count}",
+      "args": {
+        "count": 4
+      },
+      "expected": "قيد التشغيل 4"
+    },
+    {
+      "id": "ar agentScenes.idle",
+      "locale": "ar-u-nu-latn",
+      "message": "خامل",
+      "args": {},
+      "expected": "خامل"
+    },
+    {
+      "id": "ar agentScenes.last.planner",
+      "locale": "ar-u-nu-latn",
+      "message": "آخر تشغيل عند الساعة ⁦13:20⁩",
+      "args": {},
+      "expected": "آخر تشغيل عند الساعة ⁦13:20⁩"
+    },
+    {
+      "id": "ar agentScenes.last.security",
+      "locale": "ar-u-nu-latn",
+      "message": "آخر تشغيل أمس",
+      "args": {},
+      "expected": "آخر تشغيل أمس"
+    },
+    {
+      "id": "ar agentScenes.last.docs",
+      "locale": "ar-u-nu-latn",
+      "message": "آخر تشغيل يوم الإثنين",
+      "args": {},
+      "expected": "آخر تشغيل يوم الإثنين"
+    },
+    {
+      "id": "ar agentScenes.last.architect",
+      "locale": "ar-u-nu-latn",
+      "message": "لم يبدأ التشغيل بعد",
+      "args": {},
+      "expected": "لم يبدأ التشغيل بعد"
+    },
+    {
+      "id": "ar agentScenes.machine.mac",
+      "locale": "ar-u-nu-latn",
+      "message": "هذا الماك",
+      "args": {},
+      "expected": "هذا الماك"
+    },
+    {
+      "id": "ar agentScenes.machine.mini",
+      "locale": "ar-u-nu-latn",
+      "message": "ماك ميني",
+      "args": {},
+      "expected": "ماك ميني"
+    },
+    {
+      "id": "ar agentScenes.machine.build",
+      "locale": "ar-u-nu-latn",
+      "message": "جهاز البناء",
+      "args": {},
+      "expected": "جهاز البناء"
+    },
+    {
+      "id": "ar agentScenes.drain",
+      "locale": "ar-u-nu-latn",
+      "message": "أوقف استقبال عمل جديد",
+      "args": {},
+      "expected": "أوقف استقبال عمل جديد"
+    },
+    {
+      "id": "ar agentScenes.upgrade",
+      "locale": "ar-u-nu-latn",
+      "message": "حدّث المحوّلات",
+      "args": {},
+      "expected": "حدّث المحوّلات"
+    },
+    {
+      "id": "ar agentScenes.updated",
+      "locale": "ar-u-nu-latn",
+      "message": "حُدّثت المحوّلات",
+      "args": {},
+      "expected": "حُدّثت المحوّلات"
+    },
+    {
+      "id": "ar agentScenes.availableRepos count=6",
+      "locale": "ar-u-nu-latn",
+      "message": "{count} مستودعات",
+      "args": {
+        "count": 6
+      },
+      "expected": "6 مستودعات"
+    },
+    {
+      "id": "ar agentScenes.heartbeat",
+      "locale": "ar-u-nu-latn",
+      "message": "آخر إشارة اتصال قبل ⁨{age}⁩",
+      "args": {
+        "age": "2 s"
+      },
+      "expected": "آخر إشارة اتصال قبل ⁨2 s⁩"
+    },
+    {
+      "id": "ar agentScenes.saveAccount",
+      "locale": "ar-u-nu-latn",
+      "message": "احفظ الحساب",
+      "args": {},
+      "expected": "احفظ الحساب"
+    },
+    {
+      "id": "ar agentScenes.show",
+      "locale": "ar-u-nu-latn",
+      "message": "أظهر",
+      "args": {},
+      "expected": "أظهر"
+    },
+    {
+      "id": "ar agentScenes.hide",
+      "locale": "ar-u-nu-latn",
+      "message": "أخفِ",
+      "args": {},
+      "expected": "أخفِ"
+    },
+    {
+      "id": "ar agentScenes.sampleKey",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدم مفتاحًا تجريبيًا لمعاينة هذه الخطوة.",
+      "args": {},
+      "expected": "استخدم مفتاحًا تجريبيًا لمعاينة هذه الخطوة."
+    },
+    {
+      "id": "ar agentScenes.sampleSubscription",
+      "locale": "ar-u-nu-latn",
+      "message": "تحاكي هذه المعاينة ربط حساب اشتراك.",
+      "args": {},
+      "expected": "تحاكي هذه المعاينة ربط حساب اشتراك."
+    },
+    {
+      "id": "ar agentScenes.storage",
+      "locale": "ar-u-nu-latn",
+      "message": "احفظ المفتاح على",
+      "args": {},
+      "expected": "احفظ المفتاح على"
     },
     {
       "id": "en syntax: exact value wins over its category",

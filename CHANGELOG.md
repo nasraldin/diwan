@@ -17,6 +17,7 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
+- Match the Agents live runs, provider chains, account setup and runner states to the desktop design ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - Match the desktop System Controls previews for Processes, Resources, Licences and Modules, including the install review and refusal screens ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - Recreate the desktop cover and both onboarding exploration layouts with a live location choice and language switch ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - Match Languages & Text to the desktop language wizard, editor, and import and publish review states ([#149](https://github.com/nasraldin/diwan/pull/149)).

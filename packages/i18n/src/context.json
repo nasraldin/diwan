@@ -2685,5 +2685,25 @@
     "args": {
       "version": "0.4.2"
     }
+  },
+  "agentScenes.slots": {
+    "args": {
+      "count": 2
+    }
+  },
+  "agentScenes.runningCount": {
+    "args": {
+      "count": 4
+    }
+  },
+  "agentScenes.availableRepos": {
+    "args": {
+      "count": 6
+    }
+  },
+  "agentScenes.heartbeat": {
+    "args": {
+      "age": "2 s"
+    }
   }
 }
