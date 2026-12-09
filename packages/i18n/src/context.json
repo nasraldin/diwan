@@ -2770,5 +2770,25 @@
     "args": {
       "number": 3
     }
+  },
+  "extensionExamples.title.inspect": {
+    "args": {
+      "name": "Preview"
+    }
+  },
+  "extensionExamples.title.update": {
+    "args": {
+      "name": "Preview"
+    }
+  },
+  "extensionExamples.title.refused": {
+    "args": {
+      "name": "Preview"
+    }
+  },
+  "desktopTheme.namedRemoveTitle": {
+    "args": {
+      "name": "Preview"
+    }
   }
 }

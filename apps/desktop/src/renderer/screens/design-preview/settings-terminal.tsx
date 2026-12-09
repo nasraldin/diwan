@@ -1,6 +1,5 @@
 import {
   CapsuleButton,
-  InlineAlert,
   ModalShell,
   SectionHeader,
   SegmentedControl,
@@ -13,6 +12,7 @@ import {
 import { useState } from "react";
 
 import { useT } from "../../i18n.js";
+import { SettingsConfirm } from "./settings-controls.js";
 
 const terminalDefaults = {
   theme: "app",
@@ -40,13 +40,22 @@ export function TerminalSettingsExamples(): React.JSX.Element {
   const [prefs, setPrefs] = useState(terminalDefaults);
   const [reset, setReset] = useState(false);
   const [fontRefused, setFontRefused] = useState(false);
+  const [chooser, setChooser] = useState<"font" | "shell">();
+  const [customShell, setCustomShell] = useState("");
+  const [draft, setDraft] = useState("");
+  const terminalFonts = [
+    "CaskaydiaCove Nerd Font",
+    "Cascadia Mono",
+    "Geist Mono",
+    "Menlo",
+    "IBM Plex Mono",
+  ];
 
   function toggle(id: TerminalOption): React.JSX.Element {
     const label = t(`terminalSettingsExamples.${id}`);
     return (
       <SettingsRow
         key={id}
-        icon="Terminal"
         label={label}
         description={t(`terminalSettingsExamples.help.${id}`)}
         control={
@@ -69,17 +78,30 @@ export function TerminalSettingsExamples(): React.JSX.Element {
     const label = t(`terminalSettingsExamples.${id}`);
     return (
       <SettingsRow
-        icon="Terminal"
         label={label}
-        description={t(`terminalSettingsExamples.help.${id}`)}
+        description={
+          id === "font" && fontRefused ? (
+            <span className="dw-terminal-font-refused" role="alert">
+              {t("terminalSettingsExamples.fontRefused")}
+            </span>
+          ) : (
+            t(`terminalSettingsExamples.help.${id}`)
+          )
+        }
         control={
           <select
+            className="dw-terminal-settings-select"
             value={prefs[id]}
             aria-label={label}
             onChange={(event) => {
               const value = event.target.value;
-              if (id === "font") setFontRefused(value === "missing");
-              if (value !== "missing") setPrefs({ ...prefs, [id]: value });
+              if (value === "choose" && (id === "font" || id === "shell")) {
+                setDraft(id === "font" ? prefs.font : customShell);
+                setChooser(id);
+                return;
+              }
+              if (id === "font") setFontRefused(false);
+              setPrefs({ ...prefs, [id]: value });
             }}
           >
             {options.map(([value, name]) => (
@@ -116,39 +138,39 @@ export function TerminalSettingsExamples(): React.JSX.Element {
       >
         {tab === "appearance" ? (
           <>
+            <SectionHeader label={t("prefs.nav.appearance")} />
             <SettingsGroup>
               {choose("theme", [
                 ["app", t("terminalSettingsExamples.follow")],
                 ["light", t("appearance.theme.light")],
                 ["dark", t("appearance.theme.dark")],
+                ["contrast", t("appearance.highContrast.label")],
+                ["red-green", t("appearance.colorVision.redGreen")],
+                ["blue-yellow", t("appearance.colorVision.blueYellow")],
               ])}
               {choose("font", [
-                ["CaskaydiaCove Nerd Font", "CaskaydiaCove Nerd Font"],
-                ["IBM Plex Mono", "IBM Plex Mono"],
-                ["missing", t("terminalSettingsExamples.unavailableFont")],
+                ...terminalFonts.map((name) => [name, name] as const),
+                ["choose", t("terminalSettingsExamples.chooseFont")],
               ])}
-              {fontRefused && (
-                <InlineAlert tone="Warning" title={t("terminalSettingsExamples.fontRefused")} />
-              )}
               <SettingsRow
-                icon="Terminal"
                 label={t("prefs.terminal.fontSize")}
                 control={
-                  <TextField
-                    label={t("prefs.terminal.fontSize")}
-                    type="number"
-                    min={9}
-                    max={30}
+                  <select
+                    className="dw-terminal-settings-select"
+                    aria-label={t("prefs.terminal.fontSize")}
                     value={prefs.size}
                     onChange={(event) => {
                       setPrefs({ ...prefs, size: event.target.value });
                     }}
-                  />
+                  >
+                    {[11, 12, 13, 14, 15, 16, 18, 20].map((size) => (
+                      <option key={size}>{size}</option>
+                    ))}
+                  </select>
                 }
               />
               {toggle("ligatures")}
               <SettingsRow
-                icon="Terminal"
                 label={t("terminalSettingsExamples.cursor")}
                 control={
                   <SegmentedControl
@@ -172,6 +194,9 @@ export function TerminalSettingsExamples(): React.JSX.Element {
                 ["login", t("terminalSettingsExamples.login")],
                 ["zsh", "zsh"],
                 ["bash", "bash"],
+                ["fish", "fish"],
+                ...(customShell ? [[customShell, customShell] as const] : []),
+                ["choose", t("terminalSettingsExamples.chooseShell")],
               ])}
               {choose("start", [
                 ["project", t("terminalSettingsExamples.project")],
@@ -187,7 +212,6 @@ export function TerminalSettingsExamples(): React.JSX.Element {
               {toggle("arabic")}
               {toggle("direction")}
               <SettingsRow
-                icon="Terminal"
                 label={t("terminalSettingsExamples.scrollback")}
                 control={
                   <TextField
@@ -206,7 +230,6 @@ export function TerminalSettingsExamples(): React.JSX.Element {
             <SettingsGroup>
               {(["paste", "copy", "clipboard"] as const).map(toggle)}
               <SettingsRow
-                icon="Terminal"
                 label={t("terminalSettingsExamples.reset")}
                 control={
                   <CapsuleButton
@@ -223,6 +246,60 @@ export function TerminalSettingsExamples(): React.JSX.Element {
           </>
         )}
       </div>
+      <SettingsConfirm
+        open={chooser !== undefined}
+        onOpenChange={(open) => {
+          if (!open) setChooser(undefined);
+        }}
+        icon="Terminal"
+        title={t(
+          chooser === "font"
+            ? "terminalSettingsExamples.chooseFont"
+            : "terminalSettingsExamples.chooseShell",
+        )}
+        actions={
+          <>
+            <CapsuleButton
+              variant="Plain"
+              onClick={() => {
+                setChooser(undefined);
+              }}
+            >
+              {t("common.cancel")}
+            </CapsuleButton>
+            <CapsuleButton
+              variant="Prominent"
+              disabled={chooser === "shell" && !draft.trim().startsWith("/")}
+              onClick={() => {
+                const value = draft.trim();
+                if (chooser === "font") {
+                  const allowed = terminalFonts.includes(value);
+                  setFontRefused(!allowed);
+                  if (allowed) setPrefs({ ...prefs, font: value });
+                }
+                if (chooser === "shell") {
+                  setCustomShell(value);
+                  setPrefs({ ...prefs, shell: value });
+                }
+                setChooser(undefined);
+              }}
+            >
+              {t("common.save")}
+            </CapsuleButton>
+          </>
+        }
+      >
+        <TextField
+          label={t(
+            chooser === "font" ? "terminalSettingsExamples.font" : "terminalSettingsExamples.shell",
+          )}
+          value={draft}
+          dir="ltr"
+          onChange={(event) => {
+            setDraft(event.target.value);
+          }}
+        />
+      </SettingsConfirm>
       <ModalShell
         open={reset}
         children={null}
@@ -235,6 +312,7 @@ export function TerminalSettingsExamples(): React.JSX.Element {
           label: t("terminalSettingsExamples.reset"),
           onClick: () => {
             setPrefs(terminalDefaults);
+            setCustomShell("");
             setFontRefused(false);
             setReset(false);
           },

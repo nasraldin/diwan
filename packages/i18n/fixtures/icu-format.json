@@ -32459,6 +32459,350 @@
       "expected": "Passkey 3"
     },
     {
+      "id": "en terminalSettingsExamples.chooseFont",
+      "locale": "en-GB",
+      "message": "Choose a font…",
+      "args": {},
+      "expected": "Choose a font…"
+    },
+    {
+      "id": "en terminalSettingsExamples.chooseShell",
+      "locale": "en-GB",
+      "message": "Choose a program…",
+      "args": {},
+      "expected": "Choose a program…"
+    },
+    {
+      "id": "en extensionExamples.sourceLabel",
+      "locale": "en-GB",
+      "message": "Source",
+      "args": {},
+      "expected": "Source"
+    },
+    {
+      "id": "en extensionExamples.kindLabel",
+      "locale": "en-GB",
+      "message": "Kind",
+      "args": {},
+      "expected": "Kind"
+    },
+    {
+      "id": "en extensionExamples.allSources",
+      "locale": "en-GB",
+      "message": "All sources",
+      "args": {},
+      "expected": "All sources"
+    },
+    {
+      "id": "en extensionExamples.teamFolder",
+      "locale": "en-GB",
+      "message": "Team folder",
+      "args": {},
+      "expected": "Team folder"
+    },
+    {
+      "id": "en extensionExamples.cachedTitle",
+      "locale": "en-GB",
+      "message": "Last available results",
+      "args": {},
+      "expected": "Last available results"
+    },
+    {
+      "id": "en extensionExamples.yourSources",
+      "locale": "en-GB",
+      "message": "Your sources",
+      "args": {},
+      "expected": "Your sources"
+    },
+    {
+      "id": "en extensionExamples.builtInLead",
+      "locale": "en-GB",
+      "message": "Shipped with the app.",
+      "args": {},
+      "expected": "Shipped with the app."
+    },
+    {
+      "id": "en extensionExamples.folderLead",
+      "locale": "en-GB",
+      "message": "Available offline.",
+      "args": {},
+      "expected": "Available offline."
+    },
+    {
+      "id": "en extensionExamples.repoLead",
+      "locale": "en-GB",
+      "message": "A repository with an extension index.",
+      "args": {},
+      "expected": "A repository with an extension index."
+    },
+    {
+      "id": "en extensionExamples.lead.discover",
+      "locale": "en-GB",
+      "message": "Browse extensions from the sources you added. Review what each one can do.",
+      "args": {},
+      "expected": "Browse extensions from the sources you added. Review what each one can do."
+    },
+    {
+      "id": "en extensionExamples.lead.sources",
+      "locale": "en-GB",
+      "message": "Discover lists extensions from these sources.",
+      "args": {},
+      "expected": "Discover lists extensions from these sources."
+    },
+    {
+      "id": "en extensionExamples.lead.installed",
+      "locale": "en-GB",
+      "message": "Extensions available to this workspace.",
+      "args": {},
+      "expected": "Extensions available to this workspace."
+    },
+    {
+      "id": "en extensionExamples.lead.connections",
+      "locale": "en-GB",
+      "message": "Connections and what each may do.",
+      "args": {},
+      "expected": "Connections and what each may do."
+    },
+    {
+      "id": "en extensionExamples.lead.inspect",
+      "locale": "en-GB",
+      "message": "Review the exact version and the access it asks for.",
+      "args": {},
+      "expected": "Review the exact version and the access it asks for."
+    },
+    {
+      "id": "en extensionExamples.lead.update",
+      "locale": "en-GB",
+      "message": "Review what changed before choosing whether to update.",
+      "args": {},
+      "expected": "Review what changed before choosing whether to update."
+    },
+    {
+      "id": "en extensionExamples.lead.refused",
+      "locale": "en-GB",
+      "message": "The version was refused during review.",
+      "args": {},
+      "expected": "The version was refused during review."
+    },
+    {
+      "id": "en extensionExamples.title.inspect",
+      "locale": "en-GB",
+      "message": "Review “{name}”",
+      "args": {
+        "name": "Preview"
+      },
+      "expected": "Review “Preview”"
+    },
+    {
+      "id": "en extensionExamples.title.update",
+      "locale": "en-GB",
+      "message": "Update “{name}”",
+      "args": {
+        "name": "Preview"
+      },
+      "expected": "Update “Preview”"
+    },
+    {
+      "id": "en extensionExamples.title.refused",
+      "locale": "en-GB",
+      "message": "Installation refused for “{name}”",
+      "args": {
+        "name": "Preview"
+      },
+      "expected": "Installation refused for “Preview”"
+    },
+    {
+      "id": "en extensionExamples.item.figma",
+      "locale": "en-GB",
+      "message": "Figma",
+      "args": {},
+      "expected": "Figma"
+    },
+    {
+      "id": "en extensionExamples.updates",
+      "locale": "en-GB",
+      "message": "Updates",
+      "args": {},
+      "expected": "Updates"
+    },
+    {
+      "id": "en extensionExamples.updated",
+      "locale": "en-GB",
+      "message": "Figma is up to date",
+      "args": {},
+      "expected": "Figma is up to date"
+    },
+    {
+      "id": "en extensionExamples.figmaUpdate",
+      "locale": "en-GB",
+      "message": "Figma v1.0.0 is available",
+      "args": {},
+      "expected": "Figma v1.0.0 is available"
+    },
+    {
+      "id": "en extensionExamples.whatItIs",
+      "locale": "en-GB",
+      "message": "What it is",
+      "args": {},
+      "expected": "What it is"
+    },
+    {
+      "id": "en extensionExamples.commandLabel",
+      "locale": "en-GB",
+      "message": "Runs a local command",
+      "args": {},
+      "expected": "Runs a local command"
+    },
+    {
+      "id": "en extensionExamples.toolList",
+      "locale": "en-GB",
+      "message": "Tools and access",
+      "args": {},
+      "expected": "Tools and access"
+    },
+    {
+      "id": "en extensionExamples.pinLead",
+      "locale": "en-GB",
+      "message": "The review pins this version. Updates need a new review.",
+      "args": {},
+      "expected": "The review pins this version. Updates need a new review."
+    },
+    {
+      "id": "en extensionExamples.keepVersion",
+      "locale": "en-GB",
+      "message": "Keep the current version",
+      "args": {},
+      "expected": "Keep the current version"
+    },
+    {
+      "id": "en extensionExamples.updateVersion",
+      "locale": "en-GB",
+      "message": "Update to the reviewed version",
+      "args": {},
+      "expected": "Update to the reviewed version"
+    },
+    {
+      "id": "en extensionExamples.skillLead",
+      "locale": "en-GB",
+      "message": "Create a skill in the standard format for use in and outside the app.",
+      "args": {},
+      "expected": "Create a skill in the standard format for use in and outside the app."
+    },
+    {
+      "id": "en extensionExamples.skill.description",
+      "locale": "en-GB",
+      "message": "Description",
+      "args": {},
+      "expected": "Description"
+    },
+    {
+      "id": "en extensionExamples.skill.instructions",
+      "locale": "en-GB",
+      "message": "Instructions",
+      "args": {},
+      "expected": "Instructions"
+    },
+    {
+      "id": "en extensionExamples.skill.files",
+      "locale": "en-GB",
+      "message": "Files",
+      "args": {},
+      "expected": "Files"
+    },
+    {
+      "id": "en extensionExamples.skillHelp.description",
+      "locale": "en-GB",
+      "message": "Tell the agent when to load this skill.",
+      "args": {},
+      "expected": "Tell the agent when to load this skill."
+    },
+    {
+      "id": "en extensionExamples.skillHelp.instructions",
+      "locale": "en-GB",
+      "message": "Write the instructions the agent will follow.",
+      "args": {},
+      "expected": "Write the instructions the agent will follow."
+    },
+    {
+      "id": "en extensionExamples.check",
+      "locale": "en-GB",
+      "message": "Check",
+      "args": {},
+      "expected": "Check"
+    },
+    {
+      "id": "en extensionExamples.format",
+      "locale": "en-GB",
+      "message": "Format",
+      "args": {},
+      "expected": "Format"
+    },
+    {
+      "id": "en extensionExamples.valid",
+      "locale": "en-GB",
+      "message": "Passed",
+      "args": {},
+      "expected": "Passed"
+    },
+    {
+      "id": "en extensionExamples.missingName",
+      "locale": "en-GB",
+      "message": "A name is required",
+      "args": {},
+      "expected": "A name is required"
+    },
+    {
+      "id": "en extensionExamples.tryWith",
+      "locale": "en-GB",
+      "message": "Try it with",
+      "args": {},
+      "expected": "Try it with"
+    },
+    {
+      "id": "en extensionExamples.share",
+      "locale": "en-GB",
+      "message": "Share",
+      "args": {},
+      "expected": "Share"
+    },
+    {
+      "id": "en extensionExamples.exportSkill",
+      "locale": "en-GB",
+      "message": "Export the skill",
+      "args": {},
+      "expected": "Export the skill"
+    },
+    {
+      "id": "en extensionExamples.publishSkill",
+      "locale": "en-GB",
+      "message": "Publish to a Git repository",
+      "args": {},
+      "expected": "Publish to a Git repository"
+    },
+    {
+      "id": "en desktopTheme.namedRemoveTitle",
+      "locale": "en-GB",
+      "message": "Delete “{name}”?",
+      "args": {
+        "name": "Preview"
+      },
+      "expected": "Delete “Preview”?"
+    },
+    {
+      "id": "en desktopTheme.editorLead",
+      "locale": "en-GB",
+      "message": "The preview updates as you make changes. Save when you want to keep them.",
+      "args": {},
+      "expected": "The preview updates as you make changes. Save when you want to keep them."
+    },
+    {
+      "id": "en desktopTheme.colours",
+      "locale": "en-GB",
+      "message": "Colours",
+      "args": {},
+      "expected": "Colours"
+    },
+    {
       "id": "ar glossary.notch",
       "locale": "ar-u-nu-latn",
       "message": "الشريط",
@@ -64635,6 +64979,350 @@
         "number": 3
       },
       "expected": "مفتاح المرور 3"
+    },
+    {
+      "id": "ar terminalSettingsExamples.chooseFont",
+      "locale": "ar-u-nu-latn",
+      "message": "اختَر خطاً…",
+      "args": {},
+      "expected": "اختَر خطاً…"
+    },
+    {
+      "id": "ar terminalSettingsExamples.chooseShell",
+      "locale": "ar-u-nu-latn",
+      "message": "اختَر برنامجاً…",
+      "args": {},
+      "expected": "اختَر برنامجاً…"
+    },
+    {
+      "id": "ar extensionExamples.sourceLabel",
+      "locale": "ar-u-nu-latn",
+      "message": "المصدر",
+      "args": {},
+      "expected": "المصدر"
+    },
+    {
+      "id": "ar extensionExamples.kindLabel",
+      "locale": "ar-u-nu-latn",
+      "message": "النوع",
+      "args": {},
+      "expected": "النوع"
+    },
+    {
+      "id": "ar extensionExamples.allSources",
+      "locale": "ar-u-nu-latn",
+      "message": "كل المصادر",
+      "args": {},
+      "expected": "كل المصادر"
+    },
+    {
+      "id": "ar extensionExamples.teamFolder",
+      "locale": "ar-u-nu-latn",
+      "message": "مجلّد الفريق",
+      "args": {},
+      "expected": "مجلّد الفريق"
+    },
+    {
+      "id": "ar extensionExamples.cachedTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "آخر نتائج متاحة",
+      "args": {},
+      "expected": "آخر نتائج متاحة"
+    },
+    {
+      "id": "ar extensionExamples.yourSources",
+      "locale": "ar-u-nu-latn",
+      "message": "مصادرك",
+      "args": {},
+      "expected": "مصادرك"
+    },
+    {
+      "id": "ar extensionExamples.builtInLead",
+      "locale": "ar-u-nu-latn",
+      "message": "متوفّر ضمن التطبيق.",
+      "args": {},
+      "expected": "متوفّر ضمن التطبيق."
+    },
+    {
+      "id": "ar extensionExamples.folderLead",
+      "locale": "ar-u-nu-latn",
+      "message": "متاح دون اتصال.",
+      "args": {},
+      "expected": "متاح دون اتصال."
+    },
+    {
+      "id": "ar extensionExamples.repoLead",
+      "locale": "ar-u-nu-latn",
+      "message": "مستودع يضم فهرساً للإضافات.",
+      "args": {},
+      "expected": "مستودع يضم فهرساً للإضافات."
+    },
+    {
+      "id": "ar extensionExamples.lead.discover",
+      "locale": "ar-u-nu-latn",
+      "message": "تصفّح الإضافات من المصادر التي أضفتها. راجع ما يمكن لكل إضافة فعله.",
+      "args": {},
+      "expected": "تصفّح الإضافات من المصادر التي أضفتها. راجع ما يمكن لكل إضافة فعله."
+    },
+    {
+      "id": "ar extensionExamples.lead.sources",
+      "locale": "ar-u-nu-latn",
+      "message": "يعرض قسم الاستكشاف إضافات هذه المصادر.",
+      "args": {},
+      "expected": "يعرض قسم الاستكشاف إضافات هذه المصادر."
+    },
+    {
+      "id": "ar extensionExamples.lead.installed",
+      "locale": "ar-u-nu-latn",
+      "message": "الإضافات المتاحة لمساحة العمل هذه.",
+      "args": {},
+      "expected": "الإضافات المتاحة لمساحة العمل هذه."
+    },
+    {
+      "id": "ar extensionExamples.lead.connections",
+      "locale": "ar-u-nu-latn",
+      "message": "الاتصالات والإجراءات المسموح بها لكل اتصال.",
+      "args": {},
+      "expected": "الاتصالات والإجراءات المسموح بها لكل اتصال."
+    },
+    {
+      "id": "ar extensionExamples.lead.inspect",
+      "locale": "ar-u-nu-latn",
+      "message": "راجع الإصدار المحدّد والصلاحيات التي يطلبها.",
+      "args": {},
+      "expected": "راجع الإصدار المحدّد والصلاحيات التي يطلبها."
+    },
+    {
+      "id": "ar extensionExamples.lead.update",
+      "locale": "ar-u-nu-latn",
+      "message": "راجع التغييرات قبل أن تختار تثبيت التحديث.",
+      "args": {},
+      "expected": "راجع التغييرات قبل أن تختار تثبيت التحديث."
+    },
+    {
+      "id": "ar extensionExamples.lead.refused",
+      "locale": "ar-u-nu-latn",
+      "message": "رُفض الإصدار في أثناء المراجعة.",
+      "args": {},
+      "expected": "رُفض الإصدار في أثناء المراجعة."
+    },
+    {
+      "id": "ar extensionExamples.title.inspect",
+      "locale": "ar-u-nu-latn",
+      "message": "راجِع «{name}»",
+      "args": {
+        "name": "Preview"
+      },
+      "expected": "راجِع «Preview»"
+    },
+    {
+      "id": "ar extensionExamples.title.update",
+      "locale": "ar-u-nu-latn",
+      "message": "حدِّث «{name}»",
+      "args": {
+        "name": "Preview"
+      },
+      "expected": "حدِّث «Preview»"
+    },
+    {
+      "id": "ar extensionExamples.title.refused",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر تثبيت «{name}»",
+      "args": {
+        "name": "Preview"
+      },
+      "expected": "تعذّر تثبيت «Preview»"
+    },
+    {
+      "id": "ar extensionExamples.item.figma",
+      "locale": "ar-u-nu-latn",
+      "message": "فيغما",
+      "args": {},
+      "expected": "فيغما"
+    },
+    {
+      "id": "ar extensionExamples.updates",
+      "locale": "ar-u-nu-latn",
+      "message": "التحديثات",
+      "args": {},
+      "expected": "التحديثات"
+    },
+    {
+      "id": "ar extensionExamples.updated",
+      "locale": "ar-u-nu-latn",
+      "message": "الإصدار المثبّت من فيغما محدّث",
+      "args": {},
+      "expected": "الإصدار المثبّت من فيغما محدّث"
+    },
+    {
+      "id": "ar extensionExamples.figmaUpdate",
+      "locale": "ar-u-nu-latn",
+      "message": "يتوفّر الإصدار ⁦1.0.0⁩ من فيغما",
+      "args": {},
+      "expected": "يتوفّر الإصدار ⁦1.0.0⁩ من فيغما"
+    },
+    {
+      "id": "ar extensionExamples.whatItIs",
+      "locale": "ar-u-nu-latn",
+      "message": "عن هذه الإضافة",
+      "args": {},
+      "expected": "عن هذه الإضافة"
+    },
+    {
+      "id": "ar extensionExamples.commandLabel",
+      "locale": "ar-u-nu-latn",
+      "message": "التشغيل بأمر محلي",
+      "args": {},
+      "expected": "التشغيل بأمر محلي"
+    },
+    {
+      "id": "ar extensionExamples.toolList",
+      "locale": "ar-u-nu-latn",
+      "message": "الأدوات والصلاحيات",
+      "args": {},
+      "expected": "الأدوات والصلاحيات"
+    },
+    {
+      "id": "ar extensionExamples.pinLead",
+      "locale": "ar-u-nu-latn",
+      "message": "تُثبّت المراجعة هذا الإصدار. تحتاج التحديثات إلى مراجعة جديدة.",
+      "args": {},
+      "expected": "تُثبّت المراجعة هذا الإصدار. تحتاج التحديثات إلى مراجعة جديدة."
+    },
+    {
+      "id": "ar extensionExamples.keepVersion",
+      "locale": "ar-u-nu-latn",
+      "message": "احتفِظ بالإصدار الحالي",
+      "args": {},
+      "expected": "احتفِظ بالإصدار الحالي"
+    },
+    {
+      "id": "ar extensionExamples.updateVersion",
+      "locale": "ar-u-nu-latn",
+      "message": "ثبّت الإصدار الذي راجعتَه",
+      "args": {},
+      "expected": "ثبّت الإصدار الذي راجعتَه"
+    },
+    {
+      "id": "ar extensionExamples.skillLead",
+      "locale": "ar-u-nu-latn",
+      "message": "أنشِئ مهارة بالتنسيق القياسي لاستخدامها داخل التطبيق وخارجه.",
+      "args": {},
+      "expected": "أنشِئ مهارة بالتنسيق القياسي لاستخدامها داخل التطبيق وخارجه."
+    },
+    {
+      "id": "ar extensionExamples.skill.description",
+      "locale": "ar-u-nu-latn",
+      "message": "الوصف",
+      "args": {},
+      "expected": "الوصف"
+    },
+    {
+      "id": "ar extensionExamples.skill.instructions",
+      "locale": "ar-u-nu-latn",
+      "message": "التعليمات",
+      "args": {},
+      "expected": "التعليمات"
+    },
+    {
+      "id": "ar extensionExamples.skill.files",
+      "locale": "ar-u-nu-latn",
+      "message": "الملفات",
+      "args": {},
+      "expected": "الملفات"
+    },
+    {
+      "id": "ar extensionExamples.skillHelp.description",
+      "locale": "ar-u-nu-latn",
+      "message": "أخبِر الوكيل متى يحمّل هذه المهارة.",
+      "args": {},
+      "expected": "أخبِر الوكيل متى يحمّل هذه المهارة."
+    },
+    {
+      "id": "ar extensionExamples.skillHelp.instructions",
+      "locale": "ar-u-nu-latn",
+      "message": "اكتب التعليمات التي سيتّبعها الوكيل.",
+      "args": {},
+      "expected": "اكتب التعليمات التي سيتّبعها الوكيل."
+    },
+    {
+      "id": "ar extensionExamples.check",
+      "locale": "ar-u-nu-latn",
+      "message": "الفحص",
+      "args": {},
+      "expected": "الفحص"
+    },
+    {
+      "id": "ar extensionExamples.format",
+      "locale": "ar-u-nu-latn",
+      "message": "التنسيق",
+      "args": {},
+      "expected": "التنسيق"
+    },
+    {
+      "id": "ar extensionExamples.valid",
+      "locale": "ar-u-nu-latn",
+      "message": "اجتاز الفحص",
+      "args": {},
+      "expected": "اجتاز الفحص"
+    },
+    {
+      "id": "ar extensionExamples.missingName",
+      "locale": "ar-u-nu-latn",
+      "message": "الاسم مطلوب",
+      "args": {},
+      "expected": "الاسم مطلوب"
+    },
+    {
+      "id": "ar extensionExamples.tryWith",
+      "locale": "ar-u-nu-latn",
+      "message": "جرّبها مع",
+      "args": {},
+      "expected": "جرّبها مع"
+    },
+    {
+      "id": "ar extensionExamples.share",
+      "locale": "ar-u-nu-latn",
+      "message": "المشاركة",
+      "args": {},
+      "expected": "المشاركة"
+    },
+    {
+      "id": "ar extensionExamples.exportSkill",
+      "locale": "ar-u-nu-latn",
+      "message": "صدّر المهارة",
+      "args": {},
+      "expected": "صدّر المهارة"
+    },
+    {
+      "id": "ar extensionExamples.publishSkill",
+      "locale": "ar-u-nu-latn",
+      "message": "انشُر في مستودع ⁦Git⁩",
+      "args": {},
+      "expected": "انشُر في مستودع ⁦Git⁩"
+    },
+    {
+      "id": "ar desktopTheme.namedRemoveTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "هل تريد حذف «{name}»؟",
+      "args": {
+        "name": "Preview"
+      },
+      "expected": "هل تريد حذف «Preview»؟"
+    },
+    {
+      "id": "ar desktopTheme.editorLead",
+      "locale": "ar-u-nu-latn",
+      "message": "تتحدّث المعاينة أثناء التعديل. احفظ التغييرات عندما تريد الاحتفاظ بها.",
+      "args": {},
+      "expected": "تتحدّث المعاينة أثناء التعديل. احفظ التغييرات عندما تريد الاحتفاظ بها."
+    },
+    {
+      "id": "ar desktopTheme.colours",
+      "locale": "ar-u-nu-latn",
+      "message": "الألوان",
+      "args": {},
+      "expected": "الألوان"
     },
     {
       "id": "en syntax: exact value wins over its category",

@@ -3,6 +3,7 @@ import {
   AccentSwatch,
   CapsuleButton,
   ChatBubble,
+  Tag,
   InlineAlert,
   ModalShell,
   SectionHeader,
@@ -19,7 +20,7 @@ import { type CSSProperties, useState } from "react";
 import { desktop } from "../../bridge.js";
 import { useT } from "../../i18n.js";
 import { useUiPrefs } from "../../ui-prefs.js";
-import { SettingsChoice } from "./settings-controls.js";
+import { SettingsChoice, SettingsConfirm } from "./settings-controls.js";
 
 const colours = ["background", "surface", "text", "secondary", "accent", "border"] as const;
 type Colour = (typeof colours)[number];
@@ -152,9 +153,12 @@ export function AppearanceExamples({
   const { accent } = prefs;
   const [customAccent, setCustomAccent] = useState("");
   const [custom, setCustom] = useState<ColourPair>();
+  const [customName, setCustomName] = useState("");
+  const [rename, setRename] = useState<string>();
   const [edit, setEdit] = useState(false);
   const [remove, setRemove] = useState(false);
   const [showAccent, setShowAccent] = useState(false);
+  const themeName = customName || t("desktopTheme.customName");
   const selectedTheme: Theme =
     mode === "system"
       ? window.matchMedia("(prefers-color-scheme: dark)").matches
@@ -176,8 +180,51 @@ export function AppearanceExamples({
     void setUiPrefs({ accent: value });
   }
 
+  const nameMenu = (
+    <details className="dw-custom-theme-menu">
+      <summary>{t("desktopTheme.customActions")}</summary>
+      <div className="dw-custom-theme-menu__items">
+        <CapsuleButton
+          variant="Plain"
+          onClick={() => {
+            setEdit(true);
+          }}
+        >
+          {t("wizard.review.edit")}
+        </CapsuleButton>
+        <CapsuleButton
+          variant="Plain"
+          onClick={() => {
+            setRename(themeName);
+          }}
+        >
+          {t("settingsDialog.rename")}
+        </CapsuleButton>
+        <CapsuleButton
+          variant="Plain"
+          onClick={() => {
+            if (custom)
+              void desktop.dialog.saveText("diwan-theme.json", JSON.stringify(custom, null, 2));
+          }}
+        >
+          {t("languagesPreview.export")}
+        </CapsuleButton>
+        <CapsuleButton
+          variant="Plain"
+          onClick={() => {
+            setRemove(true);
+          }}
+        >
+          {t("desktopTheme.remove")}
+        </CapsuleButton>
+      </div>
+    </details>
+  );
   return (
-    <div className="dw-settings-pane">
+    <div
+      className="dw-settings-pane"
+      style={preset === "custom" && custom ? paletteStyle(custom[selectedTheme]) : undefined}
+    >
       <header className="dw-settings-pane__head">
         <h3 className="dw-type-title-l">{t("prefs.nav.appearance")}</h3>
         <p className="dw-text-secondary">{t("settingsDialog.appearanceLead")}</p>
@@ -202,25 +249,28 @@ export function AppearanceExamples({
               />
             ))}
             {custom && (
-              <button
-                type="button"
-                className="dw-theme-card"
-                aria-pressed={preset === "custom"}
-                data-selected={preset === "custom" || undefined}
-                onClick={() => {
-                  setPreset("custom");
-                }}
-              >
-                <span
-                  className="dw-theme-card__preview"
-                  aria-hidden="true"
-                  style={paletteStyle(custom[selectedTheme])}
+              <div className="dw-custom-theme-card">
+                <button
+                  type="button"
+                  className="dw-theme-card"
+                  aria-pressed={preset === "custom"}
+                  data-selected={preset === "custom" || undefined}
+                  onClick={() => {
+                    setPreset("custom");
+                  }}
                 >
-                  <span className="dw-theme-card__sample">{t("appearance.theme.sample")}</span>
-                  <span className="dw-theme-card__accent" />
-                </span>
-                <span className="dw-theme-card__label">{t("desktopTheme.customName")}</span>
-              </button>
+                  <span
+                    className="dw-theme-card__preview"
+                    aria-hidden="true"
+                    style={paletteStyle(custom[selectedTheme])}
+                  >
+                    <span className="dw-theme-card__sample">{t("appearance.theme.sample")}</span>
+                    <span className="dw-theme-card__accent" />
+                  </span>
+                  <span className="dw-theme-card__label">{themeName}</span>
+                </button>
+                {nameMenu}
+              </div>
             )}
           </div>
           {custom && preset === "custom" && hasLowContrast(custom) && (
@@ -249,9 +299,17 @@ export function AppearanceExamples({
               {t("desktopTheme.customAccent")}
             </CapsuleButton>
             {customAccent && (
-              <bdi className="dw-type-mono-s" dir="ltr">
-                {customAccent}
-              </bdi>
+              <button
+                type="button"
+                className="dw-custom-accent"
+                aria-pressed="true"
+                onClick={() => {
+                  setShowAccent(true);
+                }}
+              >
+                <span aria-hidden="true" style={{ background: customAccent }} />
+                {t("settingsDialog.customColour")}
+              </button>
             )}
           </div>
         </>
@@ -332,46 +390,7 @@ export function AppearanceExamples({
             </CapsuleButton>
           }
         />
-        {custom && (
-          <SettingsRow
-            icon="Eye"
-            label={t("desktopTheme.customName")}
-            control={
-              <details>
-                <summary>{t("desktopTheme.customActions")}</summary>
-                <div className="dw-review-actions">
-                  <CapsuleButton
-                    variant="Glass"
-                    onClick={() => {
-                      setEdit(true);
-                    }}
-                  >
-                    {t("wizard.review.edit")}
-                  </CapsuleButton>
-                  <CapsuleButton
-                    variant="Glass"
-                    onClick={() => {
-                      void desktop.dialog.saveText(
-                        "diwan-theme.json",
-                        JSON.stringify(custom, null, 2),
-                      );
-                    }}
-                  >
-                    {t("languagesPreview.export")}
-                  </CapsuleButton>
-                  <CapsuleButton
-                    variant="Glass"
-                    onClick={() => {
-                      setRemove(true);
-                    }}
-                  >
-                    {t("desktopTheme.remove")}
-                  </CapsuleButton>
-                </div>
-              </details>
-            }
-          />
-        )}
+        {custom && options && <SettingsRow label={themeName} control={nameMenu} />}
       </SettingsGroup>
       {options && (
         <>
@@ -414,11 +433,13 @@ export function AppearanceExamples({
       {edit && (
         <ThemeEditor
           initial={custom ?? basePalettes}
+          initialName={themeName}
           onClose={() => {
             setEdit(false);
           }}
-          onSave={(next) => {
+          onSave={(next, name) => {
             setCustom(next);
+            setCustomName(name);
             setPreset("custom");
             setEdit(false);
           }}
@@ -428,15 +449,17 @@ export function AppearanceExamples({
         open={remove}
         children={null}
         onOpenChange={setRemove}
-        title={t("desktopTheme.removeTitle")}
+        title={t("desktopTheme.namedRemoveTitle", { name: themeName })}
         subtitle={t("desktopTheme.removeBody")}
         size="358"
         closeLabel={t("common.close")}
         primaryAction={{
           label: t("desktopTheme.remove"),
+          tone: "danger",
           onClick: () => {
             setCustom(undefined);
-            setPreset("diwan");
+            setCustomName("");
+            selectTheme("diwan");
             setRemove(false);
           },
         }}
@@ -447,6 +470,32 @@ export function AppearanceExamples({
           },
         }}
       />
+      <SettingsConfirm
+        open={rename !== undefined}
+        onOpenChange={(open) => {
+          if (!open) setRename(undefined);
+        }}
+        title={t("settingsDialog.rename")}
+        actions={
+          <CapsuleButton
+            disabled={!rename?.trim()}
+            onClick={() => {
+              if (rename?.trim()) setCustomName(rename.trim());
+              setRename(undefined);
+            }}
+          >
+            {t("common.save")}
+          </CapsuleButton>
+        }
+      >
+        <TextField
+          label={t("installation.name")}
+          value={rename ?? ""}
+          onChange={(event) => {
+            setRename(event.target.value);
+          }}
+        />
+      </SettingsConfirm>
       <ModalShell
         open={showAccent}
         onOpenChange={setShowAccent}
@@ -482,16 +531,20 @@ export function AppearanceExamples({
 
 function ThemeEditor({
   initial,
+  initialName,
   onClose,
   onSave,
 }: Readonly<{
   initial: ColourPair;
+  initialName: string;
   onClose: () => void;
-  onSave: (palettes: ColourPair) => void;
+  onSave: (palettes: ColourPair, name: string) => void;
 }>): React.JSX.Element {
   const { t, intl } = useT();
   const [side, setSide] = useState<Theme>("light");
   const [draft, setDraft] = useState(initial);
+  const [name, setName] = useState(initialName);
+  const [colour, setPicker] = useState<Colour>();
   const [source, setSource] = useState<string>();
   const [refused, setRefused] = useState(false);
   const palette = draft[side];
@@ -510,6 +563,8 @@ function ThemeEditor({
       open
       onOpenChange={onClose}
       title={t("desktopTheme.editor")}
+      subtitle={t("desktopTheme.editorLead")}
+      className="dw-preview-theme-editor"
       size="880"
       closeLabel={t("common.close")}
     >
@@ -518,7 +573,10 @@ function ThemeEditor({
           idPrefix="theme-editor"
           label={t("desktopTheme.mode")}
           selected={side}
-          onSelect={setSide}
+          onSelect={(next) => {
+            setSide(next);
+            setPicker(undefined);
+          }}
           items={(["light", "dark"] as const).map((id) => ({
             id,
             label: t(`appearance.theme.${id}`),
@@ -561,37 +619,102 @@ function ThemeEditor({
         )}
         <div className="dw-review-two-columns" role="tabpanel" id={`theme-editor-panel-${side}`}>
           <div className="dw-review-fields">
-            <CapsuleButton
-              variant="Glass"
-              onClick={() => {
-                setDraft(basePalettes);
-              }}
-            >
-              {t("desktopTheme.startFrom")}
-            </CapsuleButton>
-            {colours.map((key) => {
-              const label = t(`desktopTheme.colour.${key}`);
-              return (
-                <div className="dw-theme-editor__colour" key={key}>
+            <SettingsGroup>
+              <SettingsRow
+                label={t("desktopTheme.startFrom")}
+                control={
+                  <CapsuleButton
+                    variant="Glass"
+                    onClick={() => {
+                      setDraft(basePalettes);
+                    }}
+                  >
+                    {t("firstRun.chrome.brand")}
+                  </CapsuleButton>
+                }
+              />
+              <SettingsRow
+                label={t("installation.name")}
+                control={
                   <TextField
+                    label={t("installation.name")}
+                    value={name}
+                    onChange={(event) => {
+                      setName(event.target.value);
+                    }}
+                  />
+                }
+              />
+            </SettingsGroup>
+            <SectionHeader label={t("desktopTheme.colours")} />
+            <SettingsGroup>
+              {colours.map((key) => {
+                const label = t(`desktopTheme.colour.${key}`);
+                return (
+                  <SettingsRow
+                    key={key}
+                    className="dw-theme-editor__row"
                     label={label}
-                    dir="ltr"
-                    value={palette[key]}
-                    onChange={(event) => {
-                      setColour(key, event.target.value);
-                    }}
+                    description={
+                      key === "secondary" || key === "text" ? (
+                        <bdi dir="ltr">
+                          {ratio.format(contrast(visible[key], visible.surface))} : 1
+                        </bdi>
+                      ) : undefined
+                    }
+                    control={
+                      <div className="dw-theme-editor__point">
+                        <button
+                          aria-label={t("desktopTheme.pickColour", { colour: label })}
+                          aria-expanded={colour === key}
+                          type="button"
+                          className="dw-theme-editor__swatch"
+                          onClick={() => {
+                            setPicker(colour === key ? undefined : key);
+                          }}
+                        >
+                          <span aria-hidden="true" style={{ background: visible[key] }} />
+                          <bdi dir="ltr">{palette[key]}</bdi>
+                        </button>
+                        {colour === key && (
+                          <div className="dw-theme-editor__picker" role="group" aria-label={label}>
+                            <input
+                              type="color"
+                              aria-label={t("desktopTheme.pickColour", { colour: label })}
+                              value={visible[key]}
+                              onChange={(event) => {
+                                setColour(key, event.target.value);
+                              }}
+                            />
+                            <TextField
+                              label={t("desktopTheme.hex")}
+                              dir="ltr"
+                              value={palette[key]}
+                              onChange={(event) => {
+                                setColour(key, event.target.value);
+                              }}
+                              onKeyDown={(event) => {
+                                if (event.key !== "Escape" && event.key !== "Enter") return;
+                                event.preventDefault();
+                                setPicker(undefined);
+                              }}
+                            />
+                            <CapsuleButton
+                              variant="Plain"
+                              onClick={() => {
+                                setPicker(undefined);
+                              }}
+                            >
+                              {t("common.done")}
+                            </CapsuleButton>
+                          </div>
+                        )}
+                      </div>
+                    }
                   />
-                  <input
-                    type="color"
-                    aria-label={t("desktopTheme.pickColour", { colour: label })}
-                    value={visible[key]}
-                    onChange={(event) => {
-                      setColour(key, event.target.value);
-                    }}
-                  />
-                </div>
-              );
-            })}
+                );
+              })}
+            </SettingsGroup>
           </div>
           <section
             className="dw-review-card dw-review-section dw-theme-editor__sample"
@@ -602,6 +725,15 @@ function ThemeEditor({
             <ChatBubble sender="assistant">{t("desktopTheme.sampleAnswer")}</ChatBubble>
             <p className="dw-text-secondary">{t("desktopTheme.colour.secondary")}</p>
             <bdi>{ratio.format(contrast(visible.secondary, visible.surface))} : 1</bdi>
+            <div className="dw-theme-editor__diff" dir="ltr">
+              <code>− return hardDelete(id)</code>
+              <code>+ return softDelete(id, now())</code>
+            </div>
+            <div className="dw-review-actions">
+              <Tag tone="success">{t("installation.active")}</Tag>
+              <Tag tone="success">{t("common.done")}</Tag>
+              <Tag tone="neutral">{t("workPreview.column.review")}</Tag>
+            </div>
             <TextField label={t("desktopTheme.sampleField")} defaultValue="Maya" />
             <CapsuleButton type="button" variant="Prominent">
               {t("common.continue")}
@@ -631,9 +763,9 @@ function ThemeEditor({
             {t("common.cancel")}
           </CapsuleButton>
           <CapsuleButton
-            disabled={!valid}
+            disabled={!valid || !name.trim()}
             onClick={() => {
-              onSave(draft);
+              onSave(draft, name.trim());
             }}
           >
             {t("desktopTheme.save")}
