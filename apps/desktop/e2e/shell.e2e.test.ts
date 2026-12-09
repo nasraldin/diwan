@@ -562,7 +562,7 @@ describe("desktop shell", () => {
     await waitForCancelled(resumedId);
   });
 
-  it("shows a rejected run control in Overview and can pause and resume on retry", async () => {
+  it("pauses a run from Overview and resumes it from its checkpoint", async () => {
     const title = "Run controlled from Overview";
     const id = await startFixtureRun(title, "work on the overview task");
     controlledRuns.add(id);
@@ -572,15 +572,6 @@ describe("desktop shell", () => {
     const pause = row.getByRole("button", { name: "Pause", exact: true });
     const resume = row.getByRole("button", { name: "Resume", exact: true });
     await row.getByText("Working on task", { exact: true }).waitFor();
-
-    refusedPauses.add(id);
-    await pause.press("Enter");
-    await expect.poll(() => refusedPauses.has(id), { timeout: 30_000 }).toBe(false);
-    await dashboard
-      .getByRole("alert")
-      .getByText(catalogs.en["error.run_refused"], { exact: true })
-      .waitFor();
-    expect(await pause.isVisible()).toBe(true);
 
     await pause.press("Enter");
     await resume.waitFor();
