@@ -30716,6 +30716,373 @@
       "expected": "Store the key on"
     },
     {
+      "id": "en runScenes.handoffStarted",
+      "locale": "en-GB",
+      "message": "Claude wrote the refund rules. Tests are next.",
+      "args": {},
+      "expected": "Claude wrote the refund rules. Tests are next."
+    },
+    {
+      "id": "en runScenes.readAndSearch",
+      "locale": "en-GB",
+      "message": "Read six files and searched twice",
+      "args": {},
+      "expected": "Read six files and searched twice"
+    },
+    {
+      "id": "en runScenes.readEvidence",
+      "locale": "en-GB",
+      "message": "Six reads and two searches",
+      "args": {},
+      "expected": "Six reads and two searches"
+    },
+    {
+      "id": "en runScenes.edited",
+      "locale": "en-GB",
+      "message": "Edited booking cancellation and refund files",
+      "args": {},
+      "expected": "Edited booking cancellation and refund files"
+    },
+    {
+      "id": "en runScenes.lineChange",
+      "locale": "en-GB",
+      "message": "125 lines added, 21 removed",
+      "args": {},
+      "expected": "125 lines added, 21 removed"
+    },
+    {
+      "id": "en runScenes.testsFailed",
+      "locale": "en-GB",
+      "message": "Tests ran and one failed",
+      "args": {},
+      "expected": "Tests ran and one failed"
+    },
+    {
+      "id": "en runScenes.expectedAmount",
+      "locale": "en-GB",
+      "message": "Expected 40.00, received 66.67",
+      "args": {},
+      "expected": "Expected 40.00, received 66.67"
+    },
+    {
+      "id": "en runScenes.fixed",
+      "locale": "en-GB",
+      "message": "Fixed the pro-rata calculation",
+      "args": {},
+      "expected": "Fixed the pro-rata calculation"
+    },
+    {
+      "id": "en runScenes.usesCheckIn",
+      "locale": "en-GB",
+      "message": "The calculation uses the check-in date.",
+      "args": {},
+      "expected": "The calculation uses the check-in date."
+    },
+    {
+      "id": "en runScenes.presentation.durations",
+      "locale": "en-GB",
+      "message": "Timeline with durations",
+      "args": {},
+      "expected": "Timeline with durations"
+    },
+    {
+      "id": "en runScenes.presentation.composer",
+      "locale": "en-GB",
+      "message": "Composer with controls",
+      "args": {},
+      "expected": "Composer with controls"
+    },
+    {
+      "id": "en runScenes.presentation.arabic",
+      "locale": "en-GB",
+      "message": "Arabic terminal output",
+      "args": {},
+      "expected": "Arabic terminal output"
+    },
+    {
+      "id": "en runScenes.limitReached",
+      "locale": "en-GB",
+      "message": "{provider} reached its usage limit",
+      "args": {
+        "provider": "Claude"
+      },
+      "expected": "Claude reached its usage limit"
+    },
+    {
+      "id": "en runScenes.pausedAfter",
+      "locale": "en-GB",
+      "message": "Paused after the current step",
+      "args": {},
+      "expected": "Paused after the current step"
+    },
+    {
+      "id": "en runScenes.pausedTitle",
+      "locale": "en-GB",
+      "message": "Run paused",
+      "args": {},
+      "expected": "Run paused"
+    },
+    {
+      "id": "en runScenes.pausedBody",
+      "locale": "en-GB",
+      "message": "The Builder finished the current step and is waiting.",
+      "args": {},
+      "expected": "The Builder finished the current step and is waiting."
+    },
+    {
+      "id": "en runScenes.failedSummary",
+      "locale": "en-GB",
+      "message": "Stopped after a failed test run",
+      "args": {},
+      "expected": "Stopped after a failed test run"
+    },
+    {
+      "id": "en runScenes.failedBody",
+      "locale": "en-GB",
+      "message": "One of 43 tests failed. The transcript shows the last output.",
+      "args": {},
+      "expected": "One of 43 tests failed. The transcript shows the last output."
+    },
+    {
+      "id": "en runScenes.newRun",
+      "locale": "en-GB",
+      "message": "Open new run",
+      "args": {},
+      "expected": "Open new run"
+    },
+    {
+      "id": "en runScenes.newRunHelp",
+      "locale": "en-GB",
+      "message": "{provider} continues from checkpoint {checkpoint} in a new run.",
+      "args": {
+        "provider": "Codex",
+        "checkpoint": "a3f9c21"
+      },
+      "expected": "Codex continues from checkpoint a3f9c21 in a new run."
+    },
+    {
+      "id": "en runScenes.files",
+      "locale": "en-GB",
+      "message": "Files changed",
+      "args": {},
+      "expected": "Files changed"
+    },
+    {
+      "id": "en runScenes.stepsOnly",
+      "locale": "en-GB",
+      "message": "Steps only",
+      "args": {},
+      "expected": "Steps only"
+    },
+    {
+      "id": "en runScenes.runningEvents",
+      "locale": "en-GB",
+      "message": "Running steps",
+      "args": {},
+      "expected": "Running steps"
+    },
+    {
+      "id": "en runScenes.finishedEvents",
+      "locale": "en-GB",
+      "message": "Finished steps",
+      "args": {},
+      "expected": "Finished steps"
+    },
+    {
+      "id": "en runScenes.startedTest",
+      "locale": "en-GB",
+      "message": "Started at 14:13",
+      "args": {},
+      "expected": "Started at 14:13"
+    },
+    {
+      "id": "en runScenes.terminalStatus",
+      "locale": "en-GB",
+      "message": "Live · {provider} · {branch}",
+      "args": {
+        "provider": "Claude",
+        "branch": "agent/ajr-147"
+      },
+      "expected": "Live · Claude · agent/ajr-147"
+    },
+    {
+      "id": "en runScenes.handBack",
+      "locale": "en-GB",
+      "message": "Hand back to the agent",
+      "args": {},
+      "expected": "Hand back to the agent"
+    },
+    {
+      "id": "en runScenes.started",
+      "locale": "en-GB",
+      "message": "Started",
+      "args": {},
+      "expected": "Started"
+    },
+    {
+      "id": "en runScenes.takeoverTitle",
+      "locale": "en-GB",
+      "message": "Take over the terminal?",
+      "args": {},
+      "expected": "Take over the terminal?"
+    },
+    {
+      "id": "en runScenes.calendarCriterion.dateRange",
+      "locale": "en-GB",
+      "message": "Returns free and booked days for a date range",
+      "args": {},
+      "expected": "Returns free and booked days for a date range"
+    },
+    {
+      "id": "en runScenes.calendarCriterion.blocked",
+      "locale": "en-GB",
+      "message": "Shows blocked days as unavailable",
+      "args": {},
+      "expected": "Shows blocked days as unavailable"
+    },
+    {
+      "id": "en runScenes.calendarCriterion.zone",
+      "locale": "en-GB",
+      "message": "Uses the listing’s time zone",
+      "args": {},
+      "expected": "Uses the listing’s time zone"
+    },
+    {
+      "id": "en runScenes.calendarCriterion.speed",
+      "locale": "en-GB",
+      "message": "Responds within 200 ms for 90 days",
+      "args": {},
+      "expected": "Responds within 200 ms for 90 days"
+    },
+    {
+      "id": "en runScenes.showThread",
+      "locale": "en-GB",
+      "message": "Show line discussion",
+      "args": {},
+      "expected": "Show line discussion"
+    },
+    {
+      "id": "en runScenes.hideThread",
+      "locale": "en-GB",
+      "message": "Hide line discussion",
+      "args": {},
+      "expected": "Hide line discussion"
+    },
+    {
+      "id": "en terminalScenes.runTab",
+      "locale": "en-GB",
+      "message": "{task} run",
+      "args": {
+        "task": "AJR-147"
+      },
+      "expected": "AJR-147 run"
+    },
+    {
+      "id": "en terminalScenes.runStatus",
+      "locale": "en-GB",
+      "message": "Read-only while the agent works. {shell} in {folder}.",
+      "args": {
+        "shell": "zsh",
+        "folder": "~/worktrees/ajr-147"
+      },
+      "expected": "Read-only while the agent works. zsh in ~/worktrees/ajr-147."
+    },
+    {
+      "id": "en terminalScenes.projectStatus",
+      "locale": "en-GB",
+      "message": "{shell} in {folder} on {machine}",
+      "args": {
+        "shell": "zsh",
+        "folder": "~/code/ajrly",
+        "machine": "This Mac"
+      },
+      "expected": "zsh in ~/code/ajrly on This Mac"
+    },
+    {
+      "id": "en terminalScenes.disconnected",
+      "locale": "en-GB",
+      "message": "Mac mini is disconnected",
+      "args": {},
+      "expected": "Mac mini is disconnected"
+    },
+    {
+      "id": "en terminalScenes.ended",
+      "locale": "en-GB",
+      "message": "The shell ended with status 1",
+      "args": {},
+      "expected": "The shell ended with status 1"
+    },
+    {
+      "id": "en terminalScenes.refused",
+      "locale": "en-GB",
+      "message": "This terminal was not opened",
+      "args": {},
+      "expected": "This terminal was not opened"
+    },
+    {
+      "id": "en terminalScenes.directionsTitle",
+      "locale": "en-GB",
+      "message": "A file name reorders its letters",
+      "args": {},
+      "expected": "A file name reorders its letters"
+    },
+    {
+      "id": "en terminalScenes.directionsHelp",
+      "locale": "en-GB",
+      "message": "The hidden direction character is shown as a mark in the transcript.",
+      "args": {},
+      "expected": "The hidden direction character is shown as a mark in the transcript."
+    },
+    {
+      "id": "en terminalScenes.requested",
+      "locale": "en-GB",
+      "message": "Approval requested",
+      "args": {},
+      "expected": "Approval requested"
+    },
+    {
+      "id": "en terminalScenes.askApproval",
+      "locale": "en-GB",
+      "message": "Ask for approval",
+      "args": {},
+      "expected": "Ask for approval"
+    },
+    {
+      "id": "en terminalScenes.startAgain",
+      "locale": "en-GB",
+      "message": "Start again",
+      "args": {},
+      "expected": "Start again"
+    },
+    {
+      "id": "en terminalScenes.starting",
+      "locale": "en-GB",
+      "message": "Starting the sample shell.",
+      "args": {},
+      "expected": "Starting the sample shell."
+    },
+    {
+      "id": "en terminalScenes.openExample",
+      "locale": "en-GB",
+      "message": "Show started terminal",
+      "args": {},
+      "expected": "Show started terminal"
+    },
+    {
+      "id": "en terminalScenes.linkBody",
+      "locale": "en-GB",
+      "message": "A program printed this link.",
+      "args": {},
+      "expected": "A program printed this link."
+    },
+    {
+      "id": "en terminalScenes.linkReviewed",
+      "locale": "en-GB",
+      "message": "Sample link confirmed",
+      "args": {},
+      "expected": "Sample link confirmed"
+    },
+    {
       "id": "ar glossary.notch",
       "locale": "ar-u-nu-latn",
       "message": "الشريط",
@@ -61149,6 +61516,373 @@
       "message": "احفظ المفتاح على",
       "args": {},
       "expected": "احفظ المفتاح على"
+    },
+    {
+      "id": "ar runScenes.handoffStarted",
+      "locale": "ar-u-nu-latn",
+      "message": "كتب الوكيل قواعد الاسترداد، والخطوة التالية هي الاختبارات.",
+      "args": {},
+      "expected": "كتب الوكيل قواعد الاسترداد، والخطوة التالية هي الاختبارات."
+    },
+    {
+      "id": "ar runScenes.readAndSearch",
+      "locale": "ar-u-nu-latn",
+      "message": "قرأ ستة ملفات وبحث مرّتين",
+      "args": {},
+      "expected": "قرأ ستة ملفات وبحث مرّتين"
+    },
+    {
+      "id": "ar runScenes.readEvidence",
+      "locale": "ar-u-nu-latn",
+      "message": "ست قراءات وعمليتا بحث",
+      "args": {},
+      "expected": "ست قراءات وعمليتا بحث"
+    },
+    {
+      "id": "ar runScenes.edited",
+      "locale": "ar-u-nu-latn",
+      "message": "عدّل ملفات إلغاء الحجز والاسترداد",
+      "args": {},
+      "expected": "عدّل ملفات إلغاء الحجز والاسترداد"
+    },
+    {
+      "id": "ar runScenes.lineChange",
+      "locale": "ar-u-nu-latn",
+      "message": "أُضيف 125 سطرًا وحُذف 21 سطرًا",
+      "args": {},
+      "expected": "أُضيف 125 سطرًا وحُذف 21 سطرًا"
+    },
+    {
+      "id": "ar runScenes.testsFailed",
+      "locale": "ar-u-nu-latn",
+      "message": "أُجريت الاختبارات وفشل واحد منها",
+      "args": {},
+      "expected": "أُجريت الاختبارات وفشل واحد منها"
+    },
+    {
+      "id": "ar runScenes.expectedAmount",
+      "locale": "ar-u-nu-latn",
+      "message": "المتوقّع ⁦40.00⁩، والنتيجة ⁦66.67⁩",
+      "args": {},
+      "expected": "المتوقّع ⁦40.00⁩، والنتيجة ⁦66.67⁩"
+    },
+    {
+      "id": "ar runScenes.fixed",
+      "locale": "ar-u-nu-latn",
+      "message": "صحّح حساب الاسترداد النسبي",
+      "args": {},
+      "expected": "صحّح حساب الاسترداد النسبي"
+    },
+    {
+      "id": "ar runScenes.usesCheckIn",
+      "locale": "ar-u-nu-latn",
+      "message": "يعتمد الحساب على تاريخ الوصول.",
+      "args": {},
+      "expected": "يعتمد الحساب على تاريخ الوصول."
+    },
+    {
+      "id": "ar runScenes.presentation.durations",
+      "locale": "ar-u-nu-latn",
+      "message": "الخط الزمني مع مدد الخطوات",
+      "args": {},
+      "expected": "الخط الزمني مع مدد الخطوات"
+    },
+    {
+      "id": "ar runScenes.presentation.composer",
+      "locale": "ar-u-nu-latn",
+      "message": "محرّر الرسالة مع عناصر التحكّم",
+      "args": {},
+      "expected": "محرّر الرسالة مع عناصر التحكّم"
+    },
+    {
+      "id": "ar runScenes.presentation.arabic",
+      "locale": "ar-u-nu-latn",
+      "message": "مخرجات الطرفية بالعربية",
+      "args": {},
+      "expected": "مخرجات الطرفية بالعربية"
+    },
+    {
+      "id": "ar runScenes.limitReached",
+      "locale": "ar-u-nu-latn",
+      "message": "بلغ ⁨{provider}⁩ حدّ الاستهلاك",
+      "args": {
+        "provider": "Claude"
+      },
+      "expected": "بلغ ⁨Claude⁩ حدّ الاستهلاك"
+    },
+    {
+      "id": "ar runScenes.pausedAfter",
+      "locale": "ar-u-nu-latn",
+      "message": "توقّف مؤقتًا بعد الخطوة الحالية",
+      "args": {},
+      "expected": "توقّف مؤقتًا بعد الخطوة الحالية"
+    },
+    {
+      "id": "ar runScenes.pausedTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "التشغيل متوقّف مؤقتًا",
+      "args": {},
+      "expected": "التشغيل متوقّف مؤقتًا"
+    },
+    {
+      "id": "ar runScenes.pausedBody",
+      "locale": "ar-u-nu-latn",
+      "message": "أكمل الوكيل البنّاء الخطوة الحالية وينتظر المتابعة.",
+      "args": {},
+      "expected": "أكمل الوكيل البنّاء الخطوة الحالية وينتظر المتابعة."
+    },
+    {
+      "id": "ar runScenes.failedSummary",
+      "locale": "ar-u-nu-latn",
+      "message": "توقّف التشغيل بعد فشل اختبار",
+      "args": {},
+      "expected": "توقّف التشغيل بعد فشل اختبار"
+    },
+    {
+      "id": "ar runScenes.failedBody",
+      "locale": "ar-u-nu-latn",
+      "message": "فشل اختبار واحد من 43 اختبارًا. يعرض السجل آخر المخرجات.",
+      "args": {},
+      "expected": "فشل اختبار واحد من 43 اختبارًا. يعرض السجل آخر المخرجات."
+    },
+    {
+      "id": "ar runScenes.newRun",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح التشغيل الجديد",
+      "args": {},
+      "expected": "افتح التشغيل الجديد"
+    },
+    {
+      "id": "ar runScenes.newRunHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "يتابع ⁨{provider}⁩ من نقطة الحفظ ⁨{checkpoint}⁩ في تشغيل جديد.",
+      "args": {
+        "provider": "Codex",
+        "checkpoint": "a3f9c21"
+      },
+      "expected": "يتابع ⁨Codex⁩ من نقطة الحفظ ⁨a3f9c21⁩ في تشغيل جديد."
+    },
+    {
+      "id": "ar runScenes.files",
+      "locale": "ar-u-nu-latn",
+      "message": "الملفات المعدّلة",
+      "args": {},
+      "expected": "الملفات المعدّلة"
+    },
+    {
+      "id": "ar runScenes.stepsOnly",
+      "locale": "ar-u-nu-latn",
+      "message": "الخطوات فقط",
+      "args": {},
+      "expected": "الخطوات فقط"
+    },
+    {
+      "id": "ar runScenes.runningEvents",
+      "locale": "ar-u-nu-latn",
+      "message": "الخطوات قيد التشغيل",
+      "args": {},
+      "expected": "الخطوات قيد التشغيل"
+    },
+    {
+      "id": "ar runScenes.finishedEvents",
+      "locale": "ar-u-nu-latn",
+      "message": "الخطوات المكتملة",
+      "args": {},
+      "expected": "الخطوات المكتملة"
+    },
+    {
+      "id": "ar runScenes.startedTest",
+      "locale": "ar-u-nu-latn",
+      "message": "بدأ في الساعة ⁦14:13⁩",
+      "args": {},
+      "expected": "بدأ في الساعة ⁦14:13⁩"
+    },
+    {
+      "id": "ar runScenes.terminalStatus",
+      "locale": "ar-u-nu-latn",
+      "message": "مباشر، ⁨{provider}⁩ على ⁨{branch}⁩",
+      "args": {
+        "provider": "Claude",
+        "branch": "agent/ajr-147"
+      },
+      "expected": "مباشر، ⁨Claude⁩ على ⁨agent/ajr-147⁩"
+    },
+    {
+      "id": "ar runScenes.handBack",
+      "locale": "ar-u-nu-latn",
+      "message": "أعد التحكّم إلى الوكيل",
+      "args": {},
+      "expected": "أعد التحكّم إلى الوكيل"
+    },
+    {
+      "id": "ar runScenes.started",
+      "locale": "ar-u-nu-latn",
+      "message": "بدأ",
+      "args": {},
+      "expected": "بدأ"
+    },
+    {
+      "id": "ar runScenes.takeoverTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "هل تريد تولّي التحكّم بالطرفية؟",
+      "args": {},
+      "expected": "هل تريد تولّي التحكّم بالطرفية؟"
+    },
+    {
+      "id": "ar runScenes.calendarCriterion.dateRange",
+      "locale": "ar-u-nu-latn",
+      "message": "يعيد الأيام المتاحة والمحجوزة ضمن نطاق زمني",
+      "args": {},
+      "expected": "يعيد الأيام المتاحة والمحجوزة ضمن نطاق زمني"
+    },
+    {
+      "id": "ar runScenes.calendarCriterion.blocked",
+      "locale": "ar-u-nu-latn",
+      "message": "يعرض الأيام المحظورة على أنّها غير متاحة",
+      "args": {},
+      "expected": "يعرض الأيام المحظورة على أنّها غير متاحة"
+    },
+    {
+      "id": "ar runScenes.calendarCriterion.zone",
+      "locale": "ar-u-nu-latn",
+      "message": "يستخدم المنطقة الزمنية للإعلان",
+      "args": {},
+      "expected": "يستخدم المنطقة الزمنية للإعلان"
+    },
+    {
+      "id": "ar runScenes.calendarCriterion.speed",
+      "locale": "ar-u-nu-latn",
+      "message": "يستجيب خلال 200 مللي ثانية لنطاق 90 يومًا",
+      "args": {},
+      "expected": "يستجيب خلال 200 مللي ثانية لنطاق 90 يومًا"
+    },
+    {
+      "id": "ar runScenes.showThread",
+      "locale": "ar-u-nu-latn",
+      "message": "اعرض نقاش السطر",
+      "args": {},
+      "expected": "اعرض نقاش السطر"
+    },
+    {
+      "id": "ar runScenes.hideThread",
+      "locale": "ar-u-nu-latn",
+      "message": "أخفِ نقاش السطر",
+      "args": {},
+      "expected": "أخفِ نقاش السطر"
+    },
+    {
+      "id": "ar terminalScenes.runTab",
+      "locale": "ar-u-nu-latn",
+      "message": "تشغيل ⁨{task}⁩",
+      "args": {
+        "task": "AJR-147"
+      },
+      "expected": "تشغيل ⁨AJR-147⁩"
+    },
+    {
+      "id": "ar terminalScenes.runStatus",
+      "locale": "ar-u-nu-latn",
+      "message": "للقراءة فقط أثناء عمل الوكيل. ⁨{shell}⁩ في ⁨{folder}⁩.",
+      "args": {
+        "shell": "zsh",
+        "folder": "~/worktrees/ajr-147"
+      },
+      "expected": "للقراءة فقط أثناء عمل الوكيل. ⁨zsh⁩ في ⁨~/worktrees/ajr-147⁩."
+    },
+    {
+      "id": "ar terminalScenes.projectStatus",
+      "locale": "ar-u-nu-latn",
+      "message": "⁨{shell}⁩ في ⁨{folder}⁩ على ⁨{machine}⁩",
+      "args": {
+        "shell": "zsh",
+        "folder": "~/code/ajrly",
+        "machine": "This Mac"
+      },
+      "expected": "⁨zsh⁩ في ⁨~/code/ajrly⁩ على ⁨This Mac⁩"
+    },
+    {
+      "id": "ar terminalScenes.disconnected",
+      "locale": "ar-u-nu-latn",
+      "message": "انقطع الاتصال بماك ميني",
+      "args": {},
+      "expected": "انقطع الاتصال بماك ميني"
+    },
+    {
+      "id": "ar terminalScenes.ended",
+      "locale": "ar-u-nu-latn",
+      "message": "انتهت الصدفة برمز الحالة 1",
+      "args": {},
+      "expected": "انتهت الصدفة برمز الحالة 1"
+    },
+    {
+      "id": "ar terminalScenes.refused",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر فتح الطرفية",
+      "args": {},
+      "expected": "تعذّر فتح الطرفية"
+    },
+    {
+      "id": "ar terminalScenes.directionsTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "اسم ملف يعيد ترتيب حروفه",
+      "args": {},
+      "expected": "اسم ملف يعيد ترتيب حروفه"
+    },
+    {
+      "id": "ar terminalScenes.directionsHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "يظهر محرف الاتجاه المخفي بعلامة في السجل.",
+      "args": {},
+      "expected": "يظهر محرف الاتجاه المخفي بعلامة في السجل."
+    },
+    {
+      "id": "ar terminalScenes.requested",
+      "locale": "ar-u-nu-latn",
+      "message": "طُلبت الموافقة",
+      "args": {},
+      "expected": "طُلبت الموافقة"
+    },
+    {
+      "id": "ar terminalScenes.askApproval",
+      "locale": "ar-u-nu-latn",
+      "message": "اطلب الموافقة",
+      "args": {},
+      "expected": "اطلب الموافقة"
+    },
+    {
+      "id": "ar terminalScenes.startAgain",
+      "locale": "ar-u-nu-latn",
+      "message": "ابدأ من جديد",
+      "args": {},
+      "expected": "ابدأ من جديد"
+    },
+    {
+      "id": "ar terminalScenes.starting",
+      "locale": "ar-u-nu-latn",
+      "message": "جارٍ بدء الصدفة التجريبية.",
+      "args": {},
+      "expected": "جارٍ بدء الصدفة التجريبية."
+    },
+    {
+      "id": "ar terminalScenes.openExample",
+      "locale": "ar-u-nu-latn",
+      "message": "اعرض الطرفية بعد بدء التشغيل",
+      "args": {},
+      "expected": "اعرض الطرفية بعد بدء التشغيل"
+    },
+    {
+      "id": "ar terminalScenes.linkBody",
+      "locale": "ar-u-nu-latn",
+      "message": "طبع أحد البرامج هذا الرابط.",
+      "args": {},
+      "expected": "طبع أحد البرامج هذا الرابط."
+    },
+    {
+      "id": "ar terminalScenes.linkReviewed",
+      "locale": "ar-u-nu-latn",
+      "message": "أُكّد الرابط التجريبي",
+      "args": {},
+      "expected": "أُكّد الرابط التجريبي"
     },
     {
       "id": "en syntax: exact value wins over its category",

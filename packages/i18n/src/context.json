@@ -2705,5 +2705,40 @@
     "args": {
       "age": "2 s"
     }
+  },
+  "runScenes.limitReached": {
+    "args": {
+      "provider": "Claude"
+    }
+  },
+  "runScenes.newRunHelp": {
+    "args": {
+      "provider": "Codex",
+      "checkpoint": "a3f9c21"
+    }
+  },
+  "runScenes.terminalStatus": {
+    "args": {
+      "provider": "Claude",
+      "branch": "agent/ajr-147"
+    }
+  },
+  "terminalScenes.runTab": {
+    "args": {
+      "task": "AJR-147"
+    }
+  },
+  "terminalScenes.runStatus": {
+    "args": {
+      "shell": "zsh",
+      "folder": "~/worktrees/ajr-147"
+    }
+  },
+  "terminalScenes.projectStatus": {
+    "args": {
+      "shell": "zsh",
+      "folder": "~/code/ajrly",
+      "machine": "This Mac"
+    }
   }
 }

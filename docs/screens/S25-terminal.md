@@ -42,4 +42,4 @@ Not designed yet: search in the terminal; the scrollback limit reached; a second
 
 ## Desktop UI on this branch
 
-The Terminal design preview shows a transcript, dock and resize, connection states and paste and link confirmations. Its input appends text to the displayed example.
+The Terminal design preview docks below the Board or Run and can grow by dragging its top edge or expand to fill the window. It keeps sample output when disconnected or ended, shows the policy refusal and hidden-direction example, and includes paste and link confirmations. The run terminal starts read-only and its takeover dialog enables sample input. Input appends to the displayed transcript. [Frame audit](../design/desktop-frame-audit.md#04--agents--runs)

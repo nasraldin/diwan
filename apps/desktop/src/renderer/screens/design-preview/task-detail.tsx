@@ -3,7 +3,6 @@ import {
   CapsuleButton,
   DiffFileRow,
   DiffLine,
-  Icon,
   InlineAlert,
   KeyValueRow,
   ModalShell,
@@ -83,6 +82,7 @@ export function RefundDiff({
   const { t } = useT();
   const [file, setFile] = useState(0);
   const [reply, setReply] = useState(runThread);
+  const [threadExpanded, setThreadExpanded] = useState(!runThread);
   const [draft, setDraft] = useState("");
   const [comments, setComments] = useState<string[]>([]);
   const [resolved, setResolved] = useState(false);
@@ -118,12 +118,19 @@ export function RefundDiff({
         <div className="dw-run-diff-line">
           <DiffLine kind="add" newLine={change.number + 2} content={change.after} />
           {file === 0 && runThread && (
-            <span aria-hidden="true">
-              <Icon name="Message" size={14} />
-            </span>
+            <CapsuleButton
+              variant="Plain"
+              icon="Message"
+              aria-expanded={threadExpanded}
+              onClick={() => {
+                setThreadExpanded(!threadExpanded);
+              }}
+            >
+              {t(threadExpanded ? "runScenes.hideThread" : "runScenes.showThread")}
+            </CapsuleButton>
           )}
         </div>
-        {file === 0 && (
+        {file === 0 && threadExpanded && (
           <div className="dw-review-fields dw-task-review">
             {runThread && (
               <ReviewComment
@@ -198,7 +205,7 @@ export function RefundDiff({
             )}
           </div>
         )}
-        {runThread && file === 0 && (
+        {runThread && file === 0 && threadExpanded && (
           <DiffLine kind="context" oldLine={129} newLine={129} content="}" />
         )}
       </div>

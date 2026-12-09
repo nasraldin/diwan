@@ -2274,3 +2274,174 @@
     grid-template-columns: minmax(135px, 1fr) minmax(75px, 0.5fr) minmax(0, 1fr);
   }
 }
+
+.dw-run-preview {
+  min-inline-size: 0;
+}
+
+.dw-run-preview__meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ds-space-12);
+}
+
+.dw-run-preview__meta bdi,
+.dw-run-preview__progress {
+  font-size: 13px;
+}
+
+.dw-run-preview__progress .dw-progress {
+  inline-size: clamp(78px, 12vw, 165px);
+}
+
+.dw-run-preview__main {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.dw-run-preview__timeline {
+  background: transparent;
+  border: 0;
+}
+
+.dw-run-preview .dw-select-field select {
+  max-inline-size: clamp(125px, 16vw, 205px);
+  font-size: 13px;
+}
+
+.dw-run-preview__terminal {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.dw-run-preview__terminal pre {
+  overflow-x: auto;
+  margin: 0;
+}
+
+.dw-run-preview__terminal .dw-terminal__head {
+  padding-inline-end: 132px;
+}
+
+.dw-run-preview__takeover.dw-capsule-button {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-end: 4px;
+  min-block-size: 28px;
+  font-size: 12px;
+}
+
+.dw-run-preview__composer {
+  margin-block-start: auto;
+}
+
+.dw-run-preview__composer:not(.dw-run-preview__composer--rich) .dw-composer-rich__box {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  border-radius: var(--ds-radius-full);
+}
+
+.dw-run-preview__composer:not(.dw-run-preview__composer--rich) .dw-composer-rich__row {
+  display: contents;
+}
+
+.dw-run-preview__composer:not(.dw-run-preview__composer--rich) .dw-composer-rich__input {
+  grid-column: 2;
+  grid-row: 1;
+  block-size: 36px;
+  min-block-size: 36px;
+}
+
+.dw-run-preview__composer:not(.dw-run-preview__composer--rich) .dw-composer-rich__controls {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.dw-run-preview__composer:not(.dw-run-preview__composer--rich) .dw-composer-rich__actions {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.dw-run-preview:not([data-embedded]) .dw-run-preview-grid {
+  min-block-size: max(460px, calc(100dvh - 258px));
+}
+
+.dw-run-preview [aria-label] .dw-inline-alert__actions {
+  flex-wrap: wrap;
+}
+
+.dw-terminal-preview-page .dw-terminal-preview-layout[data-dock="bottom"] {
+  block-size: max(470px, calc(100dvh - 155px));
+  grid-template-rows: minmax(120px, 1fr) minmax(110px, min(var(--terminal-height), 73%));
+}
+
+.dw-terminal-preview-page .dw-terminal-preview-layout[data-mode="refused"][data-dock="bottom"] {
+  grid-template-rows: minmax(120px, 1fr) auto;
+}
+
+.dw-terminal-preview-page .dw-terminal-preview-backdrop {
+  overflow: auto;
+  min-block-size: 0;
+}
+
+.dw-terminal-preview-page .dw-side-workspace {
+  position: relative;
+  overflow: visible;
+}
+
+.dw-terminal-preview-body {
+  align-content: start;
+}
+
+.dw-terminal-preview-display {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.dw-terminal-preview-display .dw-terminal__screen {
+  min-block-size: 113px;
+}
+
+.dw-terminal-preview-layout[data-dock="full"] .dw-terminal-preview-display .dw-terminal__screen {
+  min-block-size: max(290px, calc(100dvh - 330px));
+}
+
+.dw-terminal-preview-display pre {
+  overflow-x: auto;
+  margin: 0;
+}
+
+.dw-terminal-preview-takeover.dw-capsule-button {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-end: 6px;
+  min-block-size: 27px;
+  font-size: 12px;
+}
+
+.dw-terminal-resize-handle {
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline: 0;
+  z-index: 2;
+  block-size: 12px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.dw-terminal-resize-handle::before {
+  content: "";
+  display: block;
+  inline-size: 36px;
+  block-size: 3px;
+  margin: 3px auto 0;
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-border-default);
+}
+
+[data-resizing="true"] > .dw-side-workspace {
+  outline: 1px solid var(--ds-border-accent);
+}

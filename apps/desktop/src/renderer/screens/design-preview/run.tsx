@@ -1,0 +1,768 @@
+import {
+  AcceptanceCriterion,
+  AgentChip,
+  CapsuleButton,
+  ComposerWithControls,
+  ContextBar,
+  ControlPill,
+  Dialog,
+  InlineAlert,
+  KeyValueRow,
+  ModalShell,
+  Progress,
+  QuestionCard,
+  SectionHeader,
+  SettingsGroup,
+  StatusBadge,
+  Tabs,
+  Tag,
+  Terminal,
+  TextField,
+  TimelineEvent,
+  Toggle,
+} from "@diwan/ui";
+import { useState } from "react";
+
+import { desktop } from "../../bridge.js";
+import { useT } from "../../i18n.js";
+import { PreviewHeading, PreviewRows } from "./lifecycle.js";
+import { RefundDiff } from "./task-detail.js";
+
+const runScenarios = ["running", "question", "paused", "failed", "handoff", "done"] as const;
+type RunScenario = (typeof runScenarios)[number];
+type RunTab = "timeline" | "terminal" | "files" | "details";
+
+const logs = [
+  "$ pnpm test --filter booking",
+  "✓ refund_full_spec (42 ms)",
+  "✓ cancellation_window_spec (18 ms)",
+  "✗ refund_partial_spec",
+  "  Expected 40.00, received 66.67",
+  "Tests: 1 failed, 42 passed",
+].join("\n");
+
+const runEvents = [
+  {
+    kind: "Step",
+    title: "workPreview.start",
+    time: "14:02",
+    detail: "runScenes.handoffStarted",
+    seconds: 0,
+  },
+  {
+    kind: "Tool",
+    title: "runScenes.readAndSearch",
+    time: "14:03",
+    detail: "runScenes.readEvidence",
+    seconds: 1,
+  },
+  {
+    kind: "Step",
+    title: "runScenes.edited",
+    time: "14:06",
+    detail: "runScenes.lineChange",
+    seconds: 2,
+  },
+  {
+    kind: "Test",
+    title: "runScenes.testsFailed",
+    time: "14:09",
+    detail: "runScenes.expectedAmount",
+    seconds: 64,
+  },
+  {
+    kind: "Step",
+    title: "runScenes.fixed",
+    time: "14:11",
+    detail: "runScenes.usesCheckIn",
+    seconds: 8,
+  },
+  {
+    kind: "Step",
+    title: "workPreview.writingTests",
+    time: "14:13",
+    detail: "lifecycle.discussion.now",
+    seconds: 42,
+  },
+] as const;
+
+const calendarCriteria = ["dateRange", "blocked", "zone", "speed"] as const;
+const runTabs = ["timeline", "terminal", "files", "details"] as const;
+
+export function RunPreview({
+  initialTab = "timeline",
+  embedded = false,
+}: Readonly<{ initialTab?: RunTab; embedded?: boolean }> = {}): React.JSX.Element {
+  const { t, locale } = useT();
+  const [state, setState] = useState<RunScenario>("running");
+  const [tab, setTab] = useState<RunTab>(initialTab);
+  const [message, setMessage] = useState("");
+  const [messageReceipt, setMessageReceipt] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [questionDraft, setQuestionDraft] = useState("");
+  const [filter, setFilter] = useState<"all" | "steps">("all");
+  const [presentation, setPresentation] = useState<
+    "standard" | "durations" | "composer" | "arabic"
+  >("standard");
+  const [provider, setProvider] = useState<"Claude" | "Codex">("Claude");
+  const [mic, setMic] = useState(false);
+  const [compacted, setCompacted] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [redaction, setRedaction] = useState(true);
+  const [transcript, setTranscript] = useState(false);
+  const [dialog, setDialog] = useState<"stop" | "export" | "takeover" | null>(null);
+  const [takeover, setTakeover] = useState(false);
+  const [terminalInput, setTerminalInput] = useState("");
+  const [terminalLines, setTerminalLines] = useState<string[]>([]);
+  const [privacy, setPrivacy] = useState(false);
+  const [includeTimeline, setIncludeTimeline] = useState(true);
+  const [includeFiles, setIncludeFiles] = useState(true);
+  const [includeCost, setIncludeCost] = useState(true);
+  const [noteAttached, setNoteAttached] = useState(false);
+  const [exported, setExported] = useState<"done" | "error">();
+  const handoff = state === "handoff";
+  const failed = state === "failed";
+  const status =
+    state === "paused" || handoff
+      ? "Paused"
+      : failed
+        ? "Failed"
+        : state === "question"
+          ? "Needs you"
+          : state === "done"
+            ? "Done"
+            : "Running";
+  const locked = state === "done" || failed || handoff;
+  const task = handoff ? "AJR-149" : "AJR-147";
+  const title = t(handoff ? "referencePreview.calendarApi" : "referencePreview.refundRules");
+  const branch = handoff ? "agent/ajr-149" : "agent/ajr-147";
+  const amount = handoff ? "$0.31" : "$0.42";
+  const progress = handoff ? { met: 1, total: 4 } : { met: 3, total: 5 };
+  const events = handoff ? runEvents.slice(0, 4) : runEvents;
+  const closeDialog = (open: boolean) => {
+    if (!open) setDialog(null);
+  };
+
+  function chooseRun(value: string): void {
+    if (value === "durations" || value === "composer" || value === "arabic") {
+      setState("running");
+      setPresentation(value);
+      setTab(value === "arabic" ? "terminal" : "timeline");
+      if (value === "durations") setFilter("steps");
+      return;
+    }
+    const next = runScenarios.find((item) => item === value);
+    if (next === undefined) return;
+    setState(next);
+    setPresentation("standard");
+    setTab(next === "failed" ? "terminal" : initialTab);
+    setAnswer("");
+    setQuestionDraft("");
+    setProvider("Claude");
+    setTakeover(false);
+  }
+
+  function saveSummary(): void {
+    const summary = [
+      task,
+      title,
+      ...(includeTimeline ? events.map(({ time, title }) => `${time} ${t(title)}`) : []),
+      ...(includeFiles ? ["src/booking/refund.ts", "src/booking/cancel.ts"] : []),
+      ...(includeCost ? [amount] : []),
+      ...(!privacy && transcript ? [logs] : []),
+    ].join("\n");
+    void desktop.dialog.saveText(`${task}-summary.txt`, summary).then(
+      (saved) => {
+        if (saved) setExported("done");
+      },
+      () => {
+        setExported("error");
+      },
+    );
+  }
+
+  return (
+    <div className="dw-review-section dw-run-preview" data-embedded={embedded || undefined}>
+      <div className="dw-run-preview__meta">
+        <div className="dw-review-actions">
+          <AgentChip
+            provider={provider}
+            agentName={t("agentScenes.role.builder")}
+            role={t("agentScenes.implementer")}
+          />
+          <StatusBadge
+            status={status}
+            label={t(handoff ? "workPreview.run.paused" : `workPreview.run.${state}`)}
+          />
+          <bdi>{provider}</bdi>
+        </div>
+        <div className="dw-review-actions">
+          <bdi dir="ltr">
+            {handoff ? "31:04" : "12:41"} · {amount}
+          </bdi>
+          {!locked && state !== "paused" && (
+            <CapsuleButton
+              onClick={() => {
+                setState("paused");
+              }}
+            >
+              {t("run.action.pause")}
+            </CapsuleButton>
+          )}
+          {!locked && (
+            <CapsuleButton
+              onClick={() => {
+                setDialog("stop");
+              }}
+            >
+              {t("run.action.stop")}
+            </CapsuleButton>
+          )}
+          <CapsuleButton
+            icon="Download"
+            onClick={() => {
+              setDialog("export");
+            }}
+          >
+            {t("languagesPreview.export")}
+          </CapsuleButton>
+        </div>
+      </div>
+      <PreviewHeading title={`${task} ${title}`}>
+        {!embedded && (
+          <label className="dw-select-field">
+            <span className="dw-visually-hidden">{t("languagesPreview.scenario")}</span>
+            <select
+              value={presentation === "standard" ? state : presentation}
+              onChange={(event) => {
+                chooseRun(event.currentTarget.value);
+              }}
+            >
+              {runScenarios.map((item) => (
+                <option key={item} value={item}>
+                  {t(`workPreview.run.${item}`)}
+                </option>
+              ))}
+              {(["durations", "composer", "arabic"] as const).map((id) => (
+                <option value={id} key={id}>
+                  {t(`runScenes.presentation.${id}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </PreviewHeading>
+      <div className="dw-review-card dw-review-actions dw-run-preview__progress">
+        <strong>
+          {handoff
+            ? t("runScenes.limitReached", { provider: "Claude" })
+            : t(
+                state === "paused"
+                  ? "runScenes.pausedAfter"
+                  : failed
+                    ? "runScenes.failedSummary"
+                    : "workPreview.writingTests",
+              )}
+        </strong>
+        <Progress value={progress.met / progress.total} />
+        <bdi dir="ltr">
+          {progress.met}/{progress.total}
+        </bdi>
+        <span>
+          {t("workPreview.checkpoint")} <bdi dir="ltr">a3f9c21</bdi>
+        </span>
+        <span>{t("installation.thisMachine")}</span>
+      </div>
+      {compacted && (
+        <InlineAlert
+          tone="Info"
+          title={t("runFrames.compacted")}
+          body={t("runFrames.compactedBody")}
+        />
+      )}
+      {(state === "question" || answer !== "") && (
+        <QuestionCard
+          state={answer === "" ? "waiting" : "answered"}
+          question={t("taskFrames.question")}
+          context={t("runFrames.questionFrom", { task: "AJR-147" })}
+          answer={answer}
+          draftAnswer={questionDraft}
+          onDraftChange={setQuestionDraft}
+          placeholder={t("taskFrames.answerPlaceholder")}
+          submitLabel={t("taskFrames.sendAnswer")}
+          answeredLabel={t("runFrames.answered")}
+          onSubmitAnswer={(value) => {
+            setAnswer(value);
+            setQuestionDraft("");
+            setState("running");
+          }}
+        />
+      )}
+      {messageReceipt !== "" && (
+        <InlineAlert
+          tone="Info"
+          title={t("runFrames.messageSent")}
+          body={<bdi>{messageReceipt}</bdi>}
+        />
+      )}
+      {exported !== undefined && (
+        <InlineAlert
+          tone={exported === "done" ? "Info" : "Error"}
+          title={t(exported === "done" ? "runFrames.saved" : "libraryFrames.saveError")}
+        />
+      )}
+      <div className="dw-run-preview-grid">
+        <div className="dw-review-section dw-run-preview__main">
+          <Tabs
+            idPrefix={embedded ? "preview-run-docked" : "preview-run"}
+            label={t("workPreview.runTitle")}
+            selected={tab}
+            onSelect={setTab}
+            items={runTabs.map((id) => ({
+              id,
+              label: t(
+                id === "terminal"
+                  ? "prefs.nav.terminal"
+                  : id === "files"
+                    ? "runScenes.files"
+                    : `workPreview.${id}`,
+              ),
+              ...(id === "files" ? { count: "4" } : {}),
+            }))}
+          />
+          {state === "paused" && !takeover && (
+            <InlineAlert
+              tone="Warning"
+              title={t("runScenes.pausedTitle")}
+              body={t("runScenes.pausedBody")}
+              primary={{
+                label: t("run.action.resume"),
+                onClick: () => {
+                  setState("running");
+                },
+              }}
+            />
+          )}
+          {failed && (
+            <InlineAlert
+              tone="Error"
+              title={t("workPreview.failedLead")}
+              body={t("runScenes.failedBody")}
+              primary={{
+                label: t("controlPlane.action.retry"),
+                onClick: () => {
+                  chooseRun("running");
+                },
+              }}
+            />
+          )}
+          {handoff && (
+            <InlineAlert
+              tone="Handoff"
+              title={t("runScenes.limitReached", { provider: "Claude" })}
+              body={t("runScenes.newRunHelp", { provider: "Codex", checkpoint: "a3f9c21" })}
+              primary={{
+                label: t("runScenes.newRun"),
+                onClick: () => {
+                  setProvider("Codex");
+                  setState("running");
+                },
+              }}
+              secondary={{
+                label: t("runFrames.openCheckpoint"),
+                onClick: () => {
+                  setTab("details");
+                },
+              }}
+            />
+          )}
+          {tab === "timeline" && (
+            <div className="dw-review-fields">
+              {presentation === "durations" && (
+                <>
+                  <div
+                    className="dw-review-actions"
+                    role="group"
+                    aria-label={t("runFrames.timelineFilter")}
+                  >
+                    {(["all", "steps"] as const).map((id) => (
+                      <CapsuleButton
+                        key={id}
+                        aria-pressed={filter === id}
+                        variant={filter === id ? "Prominent" : "Glass"}
+                        onClick={() => {
+                          setFilter(id);
+                        }}
+                      >
+                        {t(id === "all" ? "runFrames.event.all" : "runScenes.stepsOnly")}
+                      </CapsuleButton>
+                    ))}
+                  </div>
+                  <SectionHeader label={t("runScenes.runningEvents")} />
+                  <ul className="dw-preview-rows dw-run-preview__timeline">
+                    <TimelineEvent
+                      kind="Test"
+                      title={<bdi dir="ltr">pnpm test refund</bdi>}
+                      time="0:42"
+                      detail={t("runScenes.startedTest")}
+                    />
+                    <TimelineEvent
+                      kind="Tool"
+                      title={<bdi dir="ltr">Search: softDelete</bdi>}
+                      time="0:03"
+                      detail={<bdi dir="ltr">apps/api</bdi>}
+                      showLine={false}
+                    />
+                  </ul>
+                  <SectionHeader label={t("runScenes.finishedEvents")} />
+                </>
+              )}
+              <ul className="dw-preview-rows dw-run-preview__timeline">
+                {(presentation === "durations"
+                  ? events.filter((event) => filter === "all" || event.seconds > 0).toReversed()
+                  : events
+                ).map((event, index) => (
+                  <TimelineEvent
+                    key={event.time}
+                    kind={event.kind}
+                    title={t(event.title)}
+                    time={event.time}
+                    detail={
+                      presentation === "durations" && event.seconds > 0 ? (
+                        <>
+                          {t(event.detail)} ·{" "}
+                          {t("runFrames.stepDuration", { seconds: event.seconds })}
+                        </>
+                      ) : (
+                        t(event.detail)
+                      )
+                    }
+                    showLine={index < events.length - 1 || handoff}
+                  />
+                ))}
+                {handoff && (
+                  <TimelineEvent
+                    kind="Step"
+                    title={t("runFrames.handoff", { provider: "Codex" })}
+                    time="14:02"
+                    detail={t("runFrames.handoffBody", { provider: "Claude" })}
+                    showLine={false}
+                  />
+                )}
+              </ul>
+            </div>
+          )}
+          {tab === "terminal" && (
+            <div className="dw-run-preview__terminal">
+              <Terminal
+                state={!locked ? "Live" : "Read-only"}
+                status={t(
+                  takeover
+                    ? "workPreview.takeoverPreview"
+                    : locked
+                      ? "workPreview.terminalReadOnly"
+                      : "runScenes.terminalStatus",
+                  { provider, branch },
+                )}
+              >
+                <pre>
+                  {presentation === "arabic" ? (
+                    <>
+                      <span>{"$ ls مشاريع/\n"}</span>
+                      <bdi dir="rtl">{"الفواتير.md    خطة-الإصدار.pdf"}</bdi>
+                      {"    README.md\n$ git log --oneline -2\na3f9c21 "}
+                      <bdi dir="rtl">{"إضافة قواعد الاسترداد الجزئي"}</bdi>
+                      {"\n9be84d7 fix: refund rounding\n"}
+                    </>
+                  ) : (
+                    logs
+                  )}
+                  {presentation !== "arabic" && locale === "ar" && (
+                    <>
+                      {"\n"}
+                      <bdi dir="rtl">{t("runFrames.arabicTranscript")}</bdi>
+                    </>
+                  )}
+                  {terminalLines.length > 0 && `\n${terminalLines.join("\n")}`}
+                </pre>
+              </Terminal>
+              {!locked && (
+                <CapsuleButton
+                  className="dw-run-preview__takeover"
+                  variant="Glass"
+                  onClick={() => {
+                    if (takeover) {
+                      setTakeover(false);
+                      setState("running");
+                    } else setDialog("takeover");
+                  }}
+                >
+                  {t(takeover ? "runScenes.handBack" : "workPreview.takeover")}
+                </CapsuleButton>
+              )}
+              {takeover && (
+                <form
+                  className="dw-review-actions"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    if (terminalInput.trim())
+                      setTerminalLines([...terminalLines, `$ ${terminalInput.trim()}`]);
+                    setTerminalInput("");
+                  }}
+                >
+                  <TextField
+                    label={t("terminalPreview.input")}
+                    dir="ltr"
+                    value={terminalInput}
+                    onChange={(event) => {
+                      setTerminalInput(event.currentTarget.value);
+                    }}
+                  />
+                  <CapsuleButton type="submit">{t("terminalPreview.append")}</CapsuleButton>
+                </form>
+              )}
+            </div>
+          )}
+          {tab === "files" && <RefundDiff runThread />}
+          {tab === "details" && (
+            <div className="dw-review-section">
+              <PreviewRows
+                title={t("workPreview.environment")}
+                rows={[
+                  { title: t("runFrames.machine"), description: t("installation.thisMachine") },
+                  {
+                    title: t("runFrames.workingFolder"),
+                    description: <bdi>~/Diwan/worktrees/ajr-147</bdi>,
+                  },
+                  { title: t("wizard.code.branch"), description: <bdi>agent/ajr-147</bdi> },
+                  { title: t("workPreview.checkpoint"), description: <bdi>a3f9c21</bdi> },
+                  { title: t("workPreview.provider"), description: <bdi>Claude</bdi> },
+                ]}
+              />
+              <div className="dw-review-card dw-review-section dw-task-review">
+                <SectionHeader label={t("workPreview.context")} />
+                <ContextBar
+                  summary={t(compacted ? "runFrames.contextAfter" : "runFrames.contextBefore")}
+                  percent={compacted ? 32 : 84}
+                  tone={compacted ? "normal" : "warning"}
+                  note={t(compacted ? "runFrames.contextAfterNote" : "runFrames.contextNearLimit")}
+                />
+                <div className="dw-review-actions">
+                  <CapsuleButton
+                    disabled={compacted}
+                    onClick={() => {
+                      setCompacted(true);
+                    }}
+                  >
+                    {t("runFrames.compact")}
+                  </CapsuleButton>
+                  <CapsuleButton
+                    aria-expanded={loaded}
+                    onClick={() => {
+                      setLoaded(!loaded);
+                    }}
+                  >
+                    {t("workPreview.loaded")}
+                  </CapsuleButton>
+                </div>
+                {loaded && (
+                  <SettingsGroup>
+                    <KeyValueRow label="AGENTS.md" value={<bdi>2.1K</bdi>} />
+                    <KeyValueRow label="docs/refunds.md" value={<bdi>3.5K</bdi>} />
+                    <KeyValueRow label="refund-checks" value={<bdi>1.4K</bdi>} />
+                  </SettingsGroup>
+                )}
+              </div>
+            </div>
+          )}
+          {!locked && state !== "question" && !embedded && (
+            <ComposerWithControls
+              className={
+                presentation === "composer"
+                  ? "dw-run-preview__composer dw-run-preview__composer--rich"
+                  : "dw-run-preview__composer"
+              }
+              onMic={() => {
+                setMic(!mic);
+              }}
+              micLabel={t("assistantPreview.voice")}
+              voiceState={mic ? "listening" : "idle"}
+              value={message}
+              onChange={setMessage}
+              label={t("workPreview.message")}
+              placeholder={t("workPreview.message")}
+              sendLabel={t("assistant.send")}
+              attachLabel={t("assistantPreview.attach")}
+              onAttach={() => {
+                setNoteAttached(!noteAttached);
+              }}
+              controls={
+                presentation === "composer" ? (
+                  <>
+                    <ControlPill
+                      label={provider}
+                      onClick={() => {
+                        setProvider(provider === "Claude" ? "Codex" : "Claude");
+                      }}
+                    />
+                    <ControlPill
+                      label="97%"
+                      onClick={() => {
+                        setTab("details");
+                      }}
+                    />
+                  </>
+                ) : undefined
+              }
+              contextRow={
+                (noteAttached || presentation === "composer") && (
+                  <div className="dw-review-actions">
+                    {noteAttached && (
+                      <Tag tone="neutral" mono>
+                        refund-rules.md
+                      </Tag>
+                    )}
+                    {presentation === "composer" && (
+                      <>
+                        <Tag tone="neutral" mono>{`Ajrly · ${task}`}</Tag>
+                        <Tag>{t("installation.thisMachine")}</Tag>
+                        <Tag>{t("systemControls.preset.balanced")}</Tag>
+                      </>
+                    )}
+                  </div>
+                )
+              }
+              onSubmit={(value) => {
+                setMessageReceipt(value);
+                setMessage("");
+                setNoteAttached(false);
+              }}
+            />
+          )}
+        </div>
+        <aside className="dw-review-list">
+          <SectionHeader label={t("planPreview.criteria")} />
+          <div className="dw-review-card dw-review-list">
+            {Array.from({ length: progress.total }, (_, index) => index + 1).map((number) => (
+              <AcceptanceCriterion
+                key={number}
+                label={t(
+                  handoff
+                    ? `runScenes.calendarCriterion.${calendarCriteria[number - 1] ?? "dateRange"}`
+                    : `lifecycle.spec.requirement${String(number)}`,
+                )}
+                state={number <= progress.met ? "met" : "pending"}
+              />
+            ))}
+          </div>
+          <SectionHeader label={t("workPreview.details")} />
+          <SettingsGroup>
+            <KeyValueRow label={t("workPreview.provider")} value={provider} />
+            <KeyValueRow label={t("runFrames.machine")} value={t("installation.thisMachine")} />
+            <KeyValueRow label={t("wizard.code.branch")} value={<bdi dir="ltr">{branch}</bdi>} />
+            <KeyValueRow label={t("workPreview.checkpoint")} value={<bdi dir="ltr">a3f9c21</bdi>} />
+            <KeyValueRow
+              label={t("runScenes.started")}
+              value={<bdi dir="ltr">{handoff ? "13:31" : "14:02"}</bdi>}
+            />
+            <KeyValueRow label={t("runFrames.cost")} value={<bdi dir="ltr">{amount}</bdi>} />
+          </SettingsGroup>
+        </aside>
+      </div>
+      <Dialog
+        open={dialog === "takeover"}
+        icon="Terminal"
+        title={t("runScenes.takeoverTitle")}
+        body={t("workPreview.takeoverLead")}
+        onOpenChange={closeDialog}
+        actions={
+          <>
+            <CapsuleButton
+              variant="Plain"
+              onClick={() => {
+                setDialog(null);
+              }}
+            >
+              {t("common.cancel")}
+            </CapsuleButton>
+            <CapsuleButton
+              variant="Prominent"
+              onClick={() => {
+                setTakeover(true);
+                setState("paused");
+                setDialog(null);
+              }}
+            >
+              {t("workPreview.takeover")}
+            </CapsuleButton>
+          </>
+        }
+      />
+      <ModalShell
+        open={dialog !== null && dialog !== "takeover"}
+        onOpenChange={(open) => {
+          if (!open) setDialog(null);
+        }}
+        title={t(dialog === "export" ? "workPreview.exportTitle" : "run.action.stop")}
+        subtitle={t("designPreview.sample")}
+        closeLabel={t("common.close")}
+        secondaryAction={{
+          label: t("common.cancel"),
+          onClick: () => {
+            setDialog(null);
+          },
+        }}
+        primaryAction={{
+          label: t(dialog === "export" ? "languagesPreview.export" : "lifecycle.spec.confirm"),
+          disabled: dialog === "export" && privacy && !redaction,
+          onClick: () => {
+            if (dialog === "stop") setState("done");
+            if (dialog === "export") {
+              setExported(undefined);
+              saveSummary();
+            }
+            setDialog(null);
+          },
+        }}
+      >
+        {dialog === "export" && (
+          <div className="dw-review-fields">
+            <Toggle
+              label={t("workPreview.private")}
+              checked={privacy}
+              onChange={(next) => {
+                setPrivacy(next);
+                if (next) setTranscript(false);
+              }}
+            />
+            <Toggle
+              label={t("workPreview.timeline")}
+              checked={includeTimeline}
+              onChange={setIncludeTimeline}
+            />
+            <Toggle
+              label={t("workPreview.files")}
+              checked={includeFiles}
+              onChange={setIncludeFiles}
+            />
+            <Toggle label={t("runFrames.cost")} checked={includeCost} onChange={setIncludeCost} />
+            <Toggle label={t("runFrames.redact")} checked={redaction} onChange={setRedaction} />
+            <Toggle
+              label={t("runFrames.includeTranscript")}
+              checked={transcript}
+              onChange={setTranscript}
+              disabled={privacy}
+            />
+            {privacy && (
+              <InlineAlert
+                tone="Warning"
+                title={t("runFrames.privateExport")}
+                body={t("runFrames.privateExportBody")}
+              />
+            )}
+          </div>
+        )}
+      </ModalShell>
+    </div>
+  );
+}

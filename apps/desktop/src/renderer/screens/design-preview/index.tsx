@@ -34,7 +34,8 @@ import { ServiceSetupPreview } from "./service-setup.js";
 import { SettingsPreview } from "./settings.js";
 import { SystemControlsPreview } from "./system-controls.js";
 import { SystemStatusPreview } from "./system-status.js";
-import { BoardPreview, RunPreview } from "./work.js";
+import { BoardPreview } from "./work.js";
+import { RunPreview } from "./run.js";
 import { WorkspaceSetupPreview } from "./workspace-setup.js";
 
 import "./preview.css";
@@ -252,6 +253,8 @@ export function DesignPreviewScreen({
         "agent-profiles",
         "agent-accounts",
         "agent-runners",
+        "run",
+        "terminal",
         "approval-deny",
         "inbox",
         "plan",

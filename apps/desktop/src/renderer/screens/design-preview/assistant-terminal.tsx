@@ -1,5 +1,6 @@
 import {
   CapsuleButton,
+  Dialog,
   ModalShell,
   EmptyState,
   InlineAlert,
@@ -16,9 +17,18 @@ import { useState } from "react";
 import { useT } from "../../i18n.js";
 import { navigate } from "../../route.js";
 import { PreviewHeading } from "./lifecycle.js";
-import { BoardPreview, RunPreview } from "./work.js";
+import { BoardPreview } from "./work.js";
+import { RunPreview } from "./run.js";
 
-const terminalModes = ["live", "starting", "disconnected", "ended", "refused", "hidden"] as const;
+const terminalModes = [
+  "live",
+  "starting",
+  "disconnected",
+  "ended",
+  "refused",
+  "directions",
+  "hidden",
+] as const;
 type TerminalMode = (typeof terminalModes)[number];
 const sideTools = [
   { id: "terminal", icon: "Terminal", key: "terminalPreview.title" },
@@ -29,22 +39,58 @@ const sideTools = [
 export function TerminalPreview(): React.JSX.Element {
   const { t } = useT();
   const [mode, setMode] = useState<TerminalMode>("live");
-  const [notice, setNotice] = useState<"paste" | "link" | "directions">();
-  const [dock, setDock] = useState<SideWorkspaceDock>("side");
+  const [notice, setNotice] = useState<"paste" | "link" | "directions" | "takeover">();
+  const [dock, setDock] = useState<SideWorkspaceDock>("bottom");
   const [width, setWidth] = useState(430);
-  const [height, setHeight] = useState(390);
+  const [height, setHeight] = useState(296);
   const [fromRun, setFromRun] = useState(false);
   const [create, setCreate] = useState(false);
   const [scope, setScope] = useState("workspace");
   const [tabs, setTabs] = useState<readonly WorkspaceTabItem[]>([
-    { id: "terminal-1", icon: "Terminal", label: t("terminalPreview.title") },
+    { id: "terminal-1", icon: "Terminal", label: "ajrly" },
+    { id: "run-sample", icon: "Terminal", label: t("terminalScenes.runTab", { task: "AJR-147" }) },
+    { id: "mini-sample", icon: "Terminal", label: t("agentScenes.machine.mini") },
   ]);
   const [active, setActive] = useState("terminal-1");
   const [sequence, setSequence] = useState(2);
   const [draft, setDraft] = useState("");
   const [lines, setLines] = useState<Record<string, readonly string[]>>({});
-  const status = t(`terminalPreview.mode.${mode}`);
-  const transcript = lines[active] ?? ["$ git status --short", " M docs/refund-rules.md"];
+  const [resizing, setResizing] = useState(false);
+  const [approved, setApproved] = useState(false);
+  const [taken, setTaken] = useState(false);
+  const [linkConfirmed, setLinkConfirmed] = useState(false);
+  const runTab = active === "run-sample";
+  const readonly = runTab && !taken;
+  const status = t(
+    mode === "directions" ? "terminalScenes.directionsTitle" : `terminalPreview.mode.${mode}`,
+  );
+  const transcript = lines[active] ?? [
+    "$ git status -sb",
+    runTab ? "## agent/ajr-147" : "## main...origin/main [ahead 1]",
+    " M src/booking/refund.ts",
+    runTab ? " M test/refund_partial_spec.ts" : "$ ls docs/",
+    ...(runTab ? [] : ["  README.md    خطة-الإصدار.md    الفواتير.md"]),
+  ];
+  const terminalStatus =
+    mode === "live" || mode === "directions"
+      ? t(readonly ? "terminalScenes.runStatus" : "terminalScenes.projectStatus", {
+          shell: "zsh",
+          folder: runTab ? "~/worktrees/ajr-147" : "~/code/ajrly",
+          machine: t(
+            active === "mini-sample" ? "agentScenes.machine.mini" : "installation.thisMachine",
+          ),
+        })
+      : status;
+  const stateText =
+    mode === "disconnected"
+      ? "terminalScenes.disconnected"
+      : mode === "ended"
+        ? "terminalScenes.ended"
+        : mode === "refused"
+          ? "terminalScenes.refused"
+          : mode === "directions"
+            ? "terminalScenes.directionsTitle"
+            : `terminalPreview.mode.${mode}`;
 
   function addTerminal(label: string): void {
     const id = `terminal-${String(sequence)}`;
@@ -66,7 +112,7 @@ export function TerminalPreview(): React.JSX.Element {
   }
 
   return (
-    <div className="dw-review-section">
+    <div className="dw-review-section dw-terminal-preview-page">
       <PreviewHeading title={t("terminalPreview.title")} body={t("terminalPreview.body")}>
         <label className="dw-select-field">
           <span>{t("languagesPreview.scenario")}</span>
@@ -74,7 +120,12 @@ export function TerminalPreview(): React.JSX.Element {
             value={mode}
             onChange={(event) => {
               const next = terminalModes.find((value) => value === event.currentTarget.value);
-              if (next !== undefined) setMode(next);
+              if (next === undefined) return;
+              setMode(next);
+              setApproved(false);
+              setLinkConfirmed(false);
+              if (next === "disconnected" || next === "refused") setActive("mini-sample");
+              else if (next === "live" || next === "directions") setActive("terminal-1");
             }}
           >
             {terminalModes.map((item) => (
@@ -89,7 +140,9 @@ export function TerminalPreview(): React.JSX.Element {
           aria-pressed={fromRun}
           onClick={() => {
             setFromRun(!fromRun);
-            setDock(fromRun ? "side" : "bottom");
+            setDock("bottom");
+            setActive(fromRun ? "terminal-1" : "run-sample");
+            setMode("live");
           }}
         >
           {t(fromRun ? "nav.board" : "workPreview.runTitle")}
@@ -114,6 +167,8 @@ export function TerminalPreview(): React.JSX.Element {
       <div
         className="dw-terminal-preview-layout"
         data-dock={mode === "hidden" ? "hidden" : dock}
+        data-mode={mode}
+        data-resizing={resizing || undefined}
         style={
           {
             "--terminal-width": `${String(width)}px`,
@@ -123,7 +178,7 @@ export function TerminalPreview(): React.JSX.Element {
       >
         {dock !== "full" && (
           <div className="dw-terminal-preview-backdrop">
-            {fromRun ? <RunPreview /> : <BoardPreview />}
+            {fromRun ? <RunPreview initialTab="terminal" embedded /> : <BoardPreview />}
           </div>
         )}
         {mode === "hidden" ? (
@@ -148,11 +203,14 @@ export function TerminalPreview(): React.JSX.Element {
             onSelectTab={(id) => {
               setActive(id);
               setCreate(false);
+              setMode("live");
+              setLinkConfirmed(false);
             }}
             onCloseTab={(id) => {
               const remaining = tabs.filter((tab) => tab.id !== id);
               setTabs(remaining);
               if (id === active && remaining[0] !== undefined) setActive(remaining[0].id);
+              if (remaining.length === 0) setMode("hidden");
             }}
             onNewTab={() => {
               setCreate(!create);
@@ -164,10 +222,27 @@ export function TerminalPreview(): React.JSX.Element {
             }}
             dockLabel={t("terminalFrames.switchDock")}
             onToggleExpand={() => {
-              setDock(dock === "full" ? (fromRun ? "bottom" : "side") : "full");
+              setDock(dock === "full" ? "bottom" : "full");
             }}
             expandLabel={t(dock === "full" ? "terminalPreview.dock" : "terminalPreview.expand")}
           >
+            {dock === "bottom" && mode !== "refused" && (
+              <div
+                className="dw-terminal-resize-handle"
+                onPointerDown={(event) => {
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  setResizing(true);
+                }}
+                onPointerMove={(event) => {
+                  if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+                  setHeight((current) => Math.min(570, Math.max(200, current - event.movementY)));
+                }}
+                onLostPointerCapture={() => {
+                  setResizing(false);
+                }}
+                aria-hidden="true"
+              />
+            )}
             <div className="dw-review-section dw-terminal-preview-body">
               {create ? (
                 <>
@@ -202,27 +277,78 @@ export function TerminalPreview(): React.JSX.Element {
                 </>
               ) : (
                 <>
-                  {mode !== "live" && (
+                  {mode !== "live" && mode !== "starting" && (
                     <InlineAlert
-                      tone={mode === "refused" ? "Warning" : "Info"}
-                      title={status}
-                      body={t(`terminalFrames.state.${mode}`)}
-                      {...(mode === "refused"
+                      tone={mode === "refused" || mode === "directions" ? "Warning" : "Info"}
+                      title={t(stateText)}
+                      body={t(
+                        mode === "directions"
+                          ? "terminalScenes.directionsHelp"
+                          : `terminalFrames.state.${mode}`,
+                      )}
+                      {...(mode === "directions"
                         ? {}
                         : {
                             primary: {
-                              label: t("controlPlane.action.retry"),
+                              label: t(
+                                mode === "refused"
+                                  ? approved
+                                    ? "terminalScenes.requested"
+                                    : "terminalScenes.askApproval"
+                                  : mode === "ended"
+                                    ? "terminalScenes.startAgain"
+                                    : "terminalFrames.newTab",
+                              ),
                               onClick: () => {
-                                setMode("live");
+                                if (mode === "refused") setApproved(true);
+                                else if (mode === "disconnected") setCreate(true);
+                                else setMode("starting");
                               },
                             },
                           })}
                     />
                   )}
-                  <Terminal state={mode === "live" ? "Live" : "Read-only"} status={status}>
-                    <pre>{transcript.join("\n")}</pre>
-                  </Terminal>
-                  {mode === "live" && (
+                  {linkConfirmed && (
+                    <InlineAlert tone="Info" title={t("terminalScenes.linkReviewed")} />
+                  )}
+                  {mode !== "refused" && (
+                    <div className="dw-terminal-preview-display">
+                      <Terminal
+                        state={mode === "live" && !readonly ? "Live" : "Read-only"}
+                        status={terminalStatus}
+                      >
+                        <pre>
+                          {mode === "starting"
+                            ? t("terminalScenes.starting")
+                            : mode === "directions"
+                              ? "$ ls downloads/\n  invoice-[RLO]fdp.exe    notes.txt    تقرير.pdf"
+                              : `${transcript.join("\n")}${mode === "ended" ? "\n$ exit 1" : ""}`}
+                        </pre>
+                      </Terminal>
+                      {mode === "live" && runTab && (
+                        <CapsuleButton
+                          className="dw-terminal-preview-takeover"
+                          onClick={() => {
+                            if (taken) setTaken(false);
+                            else setNotice("takeover");
+                          }}
+                        >
+                          {t(taken ? "runScenes.handBack" : "workPreview.takeover")}
+                        </CapsuleButton>
+                      )}
+                    </div>
+                  )}
+                  {mode === "starting" && (
+                    <CapsuleButton
+                      variant="Plain"
+                      onClick={() => {
+                        setMode("live");
+                      }}
+                    >
+                      {t("terminalScenes.openExample")}
+                    </CapsuleButton>
+                  )}
+                  {mode === "live" && !readonly && (
                     <form
                       className="dw-review-fields"
                       onSubmit={(event) => {
@@ -269,7 +395,42 @@ export function TerminalPreview(): React.JSX.Element {
           </SideWorkspaceFrame>
         )}
       </div>
-      {notice !== undefined && (
+      {(notice === "link" || notice === "takeover") && (
+        <Dialog
+          open
+          icon={notice === "takeover" ? "Terminal" : "Question"}
+          title={t(notice === "takeover" ? "runScenes.takeoverTitle" : "terminalPreview.linkTitle")}
+          body={t(notice === "takeover" ? "workPreview.takeoverLead" : "terminalScenes.linkBody")}
+          onOpenChange={(open) => {
+            if (!open) setNotice(undefined);
+          }}
+          actions={
+            <>
+              <CapsuleButton
+                variant="Plain"
+                onClick={() => {
+                  setNotice(undefined);
+                }}
+              >
+                {t("common.cancel")}
+              </CapsuleButton>
+              <CapsuleButton
+                variant="Prominent"
+                onClick={() => {
+                  if (notice === "takeover") setTaken(true);
+                  if (notice === "link") setLinkConfirmed(true);
+                  setNotice(undefined);
+                }}
+              >
+                {t(notice === "takeover" ? "workPreview.takeover" : "common.open")}
+              </CapsuleButton>
+            </>
+          }
+        >
+          {notice === "link" && <bdi dir="ltr">https://docs.example.test/refunds</bdi>}
+        </Dialog>
+      )}
+      {(notice === "paste" || notice === "directions") && (
         <ModalShell
           open
           size="520"
@@ -291,11 +452,7 @@ export function TerminalPreview(): React.JSX.Element {
           }}
           primaryAction={{
             label: t(
-              notice === "directions"
-                ? "terminalFrames.removeDirections"
-                : notice === "paste"
-                  ? "terminalPreview.paste"
-                  : "common.done",
+              notice === "directions" ? "terminalFrames.removeDirections" : "terminalPreview.paste",
             ),
             onClick: () => {
               if (notice === "paste") append(draft);
@@ -321,7 +478,6 @@ export function TerminalPreview(): React.JSX.Element {
                 dir="ltr"
               />
             )}
-            {notice === "link" && <bdi>https://docs.example.test/booking</bdi>}
           </div>
         </ModalShell>
       )}
