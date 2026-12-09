@@ -23029,6 +23029,45 @@
       "expected": "Claude returns at 14:00"
     },
     {
+      "id": "en projectFrames.resumeDraft",
+      "locale": "en-GB",
+      "message": "Resume draft",
+      "args": {},
+      "expected": "Resume draft"
+    },
+    {
+      "id": "en projectFrames.testCommands",
+      "locale": "en-GB",
+      "message": "Test commands",
+      "args": {},
+      "expected": "Test commands"
+    },
+    {
+      "id": "en projectFrames.sampleCommandCheck",
+      "locale": "en-GB",
+      "message": "The preview found commands in this draft.",
+      "args": {},
+      "expected": "The preview found commands in this draft."
+    },
+    {
+      "id": "en projectFrames.provision.running",
+      "locale": "en-GB",
+      "message": "Setting up {name}",
+      "args": {
+        "name": "Ajrly"
+      },
+      "expected": "Setting up Ajrly"
+    },
+    {
+      "id": "en projectFrames.provision.ready",
+      "locale": "en-GB",
+      "message": "{name} is ready",
+      "args": {
+        "name": "Ajrly"
+      },
+      "expected": "Ajrly is ready"
+    },
+    {
       "id": "en projectFrames.projectCreation",
       "locale": "en-GB",
       "message": "Project creation flow",
@@ -50361,6 +50400,45 @@
       "message": "يعود كلود عند ⁦14:00⁩",
       "args": {},
       "expected": "يعود كلود عند ⁦14:00⁩"
+    },
+    {
+      "id": "ar projectFrames.resumeDraft",
+      "locale": "ar-u-nu-latn",
+      "message": "تابع المسودة",
+      "args": {},
+      "expected": "تابع المسودة"
+    },
+    {
+      "id": "ar projectFrames.testCommands",
+      "locale": "ar-u-nu-latn",
+      "message": "اختبر الأوامر",
+      "args": {},
+      "expected": "اختبر الأوامر"
+    },
+    {
+      "id": "ar projectFrames.sampleCommandCheck",
+      "locale": "ar-u-nu-latn",
+      "message": "عثر العرض التجريبي على أوامر في هذه المسودة.",
+      "args": {},
+      "expected": "عثر العرض التجريبي على أوامر في هذه المسودة."
+    },
+    {
+      "id": "ar projectFrames.provision.running",
+      "locale": "ar-u-nu-latn",
+      "message": "يجري تجهيز المشروع {name}",
+      "args": {
+        "name": "Ajrly"
+      },
+      "expected": "يجري تجهيز المشروع Ajrly"
+    },
+    {
+      "id": "ar projectFrames.provision.ready",
+      "locale": "ar-u-nu-latn",
+      "message": "أصبح {name} جاهزاً",
+      "args": {
+        "name": "Ajrly"
+      },
+      "expected": "أصبح Ajrly جاهزاً"
     },
     {
       "id": "ar projectFrames.projectCreation",

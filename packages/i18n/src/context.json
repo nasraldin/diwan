@@ -2253,6 +2253,18 @@
       "provider": "Codex"
     }
   },
+  "projectFrames.provision.running": {
+    "where": ["Desktop project wizard preview"],
+    "args": {
+      "name": "Ajrly"
+    }
+  },
+  "projectFrames.provision.ready": {
+    "where": ["Desktop project wizard preview"],
+    "args": {
+      "name": "Ajrly"
+    }
+  },
   "projectFrames.clone": {
     "where": ["Desktop design preview"],
     "args": {

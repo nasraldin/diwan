@@ -117,6 +117,20 @@ export function useSignedInShellDefaults(
             { id: "system", content: t("nav.system") },
           ];
         }
+        if (
+          route.screen === "project-start" ||
+          route.screen === "project-creation" ||
+          route.screen === "project-import" ||
+          route.screen === "provisioning"
+        ) {
+          workspacePreview = true;
+          current = "home";
+          trail = [
+            { id: "workspaces", content: t("nav.workspaces") },
+            { id: "ws", content: workspaceName },
+            { id: "overview", content: t("nav.overview") },
+          ];
+        }
         if (route.screen === "workspace-setup") {
           trail = [
             { id: "workspaces", content: t("nav.workspaces") },

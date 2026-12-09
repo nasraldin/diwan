@@ -42,6 +42,8 @@ export function ProvisioningPreview({
   const [source, setSource] = useState<"new" | "import">(
     draft?.mode === "import" ? "import" : "new",
   );
+  const name = draft?.name.trim();
+  const project = name === undefined || name === "" ? "Ajrly" : name;
   const template =
     draft?.starter === "template"
       ? templates.find(([id]) => id === draft.template)?.[1]
@@ -93,7 +95,11 @@ export function ProvisioningPreview({
           <div className="dw-project-wizard__scroll">
             <header className="dw-project-wizard__intro">
               <p className="dw-type-overline dw-text-accent">{t("provisionPreview.progress")}</p>
-              <h2 className="dw-type-title-l">{t(`provisionPreview.${state}.title`)}</h2>
+              <h2 className="dw-type-title-l">
+                {state === "failed"
+                  ? t("provisionPreview.failed.title")
+                  : t(`projectFrames.provision.${state}`, { name: project })}
+              </h2>
               <p className="dw-type-body-m dw-text-secondary">
                 {t(`provisionPreview.${state}.lead`)}
               </p>
@@ -111,7 +117,7 @@ export function ProvisioningPreview({
                 const label =
                   key === "repo"
                     ? t(source === "new" ? "provisionPreview.repo" : "provisionPreview.import", {
-                        repo,
+                        repo: source === "new" && draft?.owner ? `${draft.owner}/${repo}` : repo,
                       })
                     : key === "template" && template !== undefined
                       ? t("wizard.review.templatePlan", { template })
@@ -129,7 +135,9 @@ export function ProvisioningPreview({
                       <>
                         <InlineAlert
                           tone="Error"
-                          title={t("provisionPreview.repoExists", { repo })}
+                          title={t("provisionPreview.repoExists", {
+                            repo: draft?.owner ? `${draft.owner}/${repo}` : repo,
+                          })}
                           body={t("provisionPreview.repoExistsLead")}
                           primary={{
                             label: t("provisionPreview.rename"),
@@ -206,7 +214,7 @@ export function ProvisioningPreview({
               <>
                 <CapsuleButton
                   onClick={() => {
-                    navigate({ page: "design", screen: "plan" });
+                    navigate({ page: "design", screen: "plan-feature" });
                   }}
                 >
                   {t("provisionPreview.plan")}

@@ -21,7 +21,11 @@ import { LibraryPreview } from "./library.js";
 import { AgentsPreview, UsagePreview } from "./management.js";
 import { PaletteExamples } from "./palette.js";
 import { PlanFeaturePreview, PlanProposalPreview } from "./plan-proposal.js";
-import { ProjectCreationPreview, ProjectImportPreview } from "./project-frames.js";
+import {
+  ProjectCreationPreview,
+  ProjectImportPreview,
+  ProjectStartPreview,
+} from "./project-frames.js";
 import { ProvisioningPreview } from "./provisioning.js";
 import { DesktopCoverPreview, ExplorationsPreview } from "./references.js";
 import { ServiceSetupPreview } from "./service-setup.js";
@@ -52,6 +56,7 @@ const screens = [
     icon: "Folder",
     Component: ProjectCreationPreview,
   },
+  { id: "project-start", label: "wizard.title", icon: "Folder", Component: ProjectStartPreview },
   { id: "palette", label: "paletteExamples.name", icon: "Search", Component: PaletteExamples },
   {
     id: "assistant-handoff",
@@ -239,6 +244,9 @@ export function DesignPreviewScreen({
         "plan",
         "plan-feature",
         "workspace-setup",
+        "project-start",
+        "project-creation",
+        "project-import",
       ].includes(screen));
   return (
     <section className="dw-design-preview">

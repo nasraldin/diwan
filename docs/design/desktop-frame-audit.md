@@ -4,7 +4,7 @@ Follow-up for [PR #149](https://github.com/nasraldin/diwan/pull/149) on 8 Decemb
 
 The route names below open from **Desktop design previews**. First run and sign-in use the regular desktop entry points. **Interaction checked** means the corresponding behavior was exercised in the renderer with sample data in English light and Arabic dark. **Rendered** records that the corresponding UI was opened and inspected. **Route mapped** records where to review the state and carries no individual verification claim. All 34 preview entry routes rendered at 1440 × 900 and 1000 × 760 in English and Arabic in both themes. All 48 S03 variants rendered and the sheet measured 640 px at the design width. Inbox and Library state checks also ran across the four combinations. First-run and sign-in checks used a simulated preload and covered both layouts with selected states. Pixel-level parity remains open for individual states and variants.
 
-**Compared in four variants** means the source frame was reviewed and the corresponding screen or state was opened in English light/dark and Arabic light/dark. The 9 December follow-up covered Workspace Overview, Home, Board, Plan, Command Palette, the remaining Approval and Inbox variants, the Workspaces, Machines and installation-wide Usage pages, the Lifecycle page and its inline Run Files thread, and System Status and Members.
+**Compared in four variants** means the source frame was reviewed and the corresponding screen or state was opened in English light/dark and Arabic light/dark. The 9 December follow-up covered Workspace Overview, New Project, Home, Board, Plan, Command Palette, the remaining Approval and Inbox variants, the Workspaces, Machines and installation-wide Usage pages, the Lifecycle page and its inline Run Files thread, and System Status and Members.
 
 The table links each state to its first frame and records its sibling node IDs in the order EN light, EN dark, AR light and AR dark where those variants exist. Standalone references and historical frames have their own rows.
 
@@ -121,20 +121,20 @@ Preview route or entry point: `project-creation`, `project-import`, `provisionin
 
 | Figma state | Variant node IDs | Review |
 |---|---|---|
-| [S15 · D1 Start](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=73-15) | `73:15`, `73:356`, `73:667`, `73:1106` | Route mapped |
-| [S15 · D2 Basics](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=73-1520) | `73:1520`, `73:1903`, `73:2270`, `73:2730` | Route mapped |
-| [S15 · D3 Code · New](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=73-3183) | `73:3183`, `73:3478`, `73:3771`, `73:4157` | Route mapped |
+| [S15 · D1 Start](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=73-15) | `73:15`, `73:356`, `73:667`, `73:1106` | Compared in four variants |
+| [S15 · D2 Basics](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=73-1520) | `73:1520`, `73:1903`, `73:2270`, `73:2730` | Compared in four variants |
+| [S15 · D3 Code · New](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=73-3183) | `73:3183`, `73:3478`, `73:3771`, `73:4157` | Compared in four variants |
 | [S15 · D3 Code · Import](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=73-4542) | `73:4542`, `73:4889`, `73:5200`, `73:5611` | Interaction checked |
-| [S15 · D3 Code · Local folder](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=73-6022) | `73:6022`, `73:6303`, `73:6568`, `73:6928` | Route mapped |
-| [S15 · D1 Start · Collapsed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=129-9090) | `129:9090`, `129:9365`, `129:9633`, `129:9958` | Route mapped |
-| [S15 · D4 Starting point](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=74-3248) | `74:3248`, `74:3645`, `74:4010`, `74:4481` | Route mapped |
-| [S15 · D5 Context](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=74-4943) | `74:4943`, `74:5342`, `74:5712`, `74:6176` | Route mapped |
-| [S15 · D6 Agents & limits](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=74-6636) | `74:6636`, `74:6993`, `74:7338`, `74:7799` | Route mapped |
-| [S15 · D7 Review](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=74-8260) | `74:8260`, `74:8681`, `74:9043`, `74:9542` | Route mapped |
-| [S15 · Provisioning · Running](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=75-6171) | `75:6171`, `75:6503`, `75:6823`, `75:7247` | Route mapped |
-| [S15 · Provisioning · Failed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=75-7663) | `75:7663`, `75:7998`, `75:8328`, `75:8785` | Route mapped |
-| [S15 · Ready](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=75-9238) | `75:9238`, `75:9578`, `75:9918`, `75:10338` | Route mapped |
-| [S15 · Closing · Keep draft](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=75-10759) | `75:10759`, `75:11054`, `75:11299`, `75:11640` | Route mapped |
+| [S15 · D3 Code · Local folder](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=73-6022) | `73:6022`, `73:6303`, `73:6568`, `73:6928` | Compared in four variants |
+| [S15 · D1 Start · Collapsed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=129-9090) | `129:9090`, `129:9365`, `129:9633`, `129:9958` | Compared in four variants |
+| [S15 · D4 Starting point](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=74-3248) | `74:3248`, `74:3645`, `74:4010`, `74:4481` | Compared in four variants |
+| [S15 · D5 Context](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=74-4943) | `74:4943`, `74:5342`, `74:5712`, `74:6176` | Compared in four variants |
+| [S15 · D6 Agents & limits](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=74-6636) | `74:6636`, `74:6993`, `74:7338`, `74:7799` | Compared in four variants |
+| [S15 · D7 Review](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=74-8260) | `74:8260`, `74:8681`, `74:9043`, `74:9542` | Compared in four variants |
+| [S15 · Provisioning · Running](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=75-6171) | `75:6171`, `75:6503`, `75:6823`, `75:7247` | Compared in four variants |
+| [S15 · Provisioning · Failed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=75-7663) | `75:7663`, `75:7998`, `75:8328`, `75:8785` | Compared in four variants |
+| [S15 · Ready](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=75-9238) | `75:9238`, `75:9578`, `75:9918`, `75:10338` | Compared in four variants |
+| [S15 · Closing · Keep draft](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=75-10759) | `75:10759`, `75:11054`, `75:11299`, `75:11640` | Compared in four variants |
 | [S15 · F0 · D7 Review (Home)](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=386-25471) | `386:25471`, `386:25890`, `386:26309`, `386:26728` | Interaction checked. Starts with a sample draft. Node provisioning is represented by local UI states. |
 | [S15 · F0 · Provisioning (Home)](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=386-27147) | `386:27147`, `386:27520`, `386:27893`, `386:28266` | Interaction checked |
 | [S15 · F0 · Ready (Home)](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=386-28639) | `386:28639`, `386:29016`, `386:29393`, `386:29770` | Interaction checked |

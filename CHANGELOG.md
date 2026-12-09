@@ -17,6 +17,7 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
+- Refine the New Project wizard layout, first-commit switches and agent profile selection. The preview can resume a kept draft and show provisioning progress, conflict and retry states ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - Rework the System Status and Members previews with a process table, service confirmations, member invitations and a full-window sign-in screen ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - Expand Lifecycle previews with finding evidence, editable automations, specification coverage, rollback steps, agent comparison and discussion threads ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - Walk through the Workspace Overview checklist from the first step, see machine enrolment and connection states, and open a project draft from the Assistant ([#149](https://github.com/nasraldin/diwan/pull/149)).

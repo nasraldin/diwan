@@ -12,6 +12,7 @@ import {
   TextArea,
   TextField,
   Tag,
+  Toggle,
   SettingsGroup,
   SettingsRow,
 } from "@diwan/ui";
@@ -62,7 +63,7 @@ export function BasicsStep({ draft, update }: Readonly<StepProps>): React.JSX.El
   const key = draftKey(draft);
   return (
     <>
-      <div className="dw-project-wizard__pair">
+      <div className="dw-project-wizard__identity">
         <TextField
           label={t("wizard.basics.nameLabel")}
           value={draft.name}
@@ -87,45 +88,48 @@ export function BasicsStep({ draft, update }: Readonly<StepProps>): React.JSX.El
       </div>
       <TextArea
         label={t("wizard.basics.description")}
+        rows={2}
         value={draft.description}
         onChange={(event) => {
           update("description", event.currentTarget.value);
         }}
       />
-      <Group label={t("firstRun.workspace.colour")}>
-        <RadioGroup label={t("firstRun.workspace.colour")} className="dw-project-wizard__options">
-          {colours.map((colour) => (
-            <ColourSwatch
-              key={colour}
-              label={t(`firstRun.workspace.colour.${colour}`)}
-              name="project-colour"
-              colour={colour}
-              value={colour}
-              checked={draft.colour === colour}
-              onChange={(value) => {
-                update("colour", value);
-              }}
-            />
-          ))}
-        </RadioGroup>
-      </Group>
-      <Group label={t("firstRun.workspace.icon")}>
-        <RadioGroup label={t("firstRun.workspace.icon")} className="dw-project-wizard__options">
-          {icons.map(({ id, icon }) => (
-            <IconCell
-              key={id}
-              name="project-icon"
-              value={id}
-              icon={icon}
-              label={t(id === "globe" ? "wizard.basics.globe" : `firstRun.workspace.icon.${id}`)}
-              checked={draft.icon === id}
-              onChange={(value) => {
-                update("icon", value);
-              }}
-            />
-          ))}
-        </RadioGroup>
-      </Group>
+      <div className="dw-project-wizard__appearance">
+        <Group label={t("firstRun.workspace.colour")}>
+          <RadioGroup label={t("firstRun.workspace.colour")} className="dw-project-wizard__options">
+            {colours.map((colour) => (
+              <ColourSwatch
+                key={colour}
+                label={t(`firstRun.workspace.colour.${colour}`)}
+                name="project-colour"
+                colour={colour}
+                value={colour}
+                checked={draft.colour === colour}
+                onChange={(value) => {
+                  update("colour", value);
+                }}
+              />
+            ))}
+          </RadioGroup>
+        </Group>
+        <Group label={t("firstRun.workspace.icon")}>
+          <RadioGroup label={t("firstRun.workspace.icon")} className="dw-project-wizard__options">
+            {icons.map(({ id, icon }) => (
+              <IconCell
+                key={id}
+                name="project-icon"
+                value={id}
+                icon={icon}
+                label={t(id === "globe" ? "wizard.basics.globe" : `firstRun.workspace.icon.${id}`)}
+                checked={draft.icon === id}
+                onChange={(value) => {
+                  update("icon", value);
+                }}
+              />
+            ))}
+          </RadioGroup>
+        </Group>
+      </div>
     </>
   );
 }
@@ -405,40 +409,45 @@ export function StarterStep({ draft, update }: Readonly<StepProps>): React.JSX.E
         />
       )}
       <Group label={t("wizard.starter.commit")}>
-        <div className="dw-project-wizard__pair">
+        <SettingsGroup>
           {commitOptions.map((option) => (
-            <Checkbox
+            <SettingsRow
               key={option}
               label={t(`wizard.starter.${option}`)}
-              checked={draft.commit.includes(option)}
-              onChange={(checked) => {
-                update(
-                  "commit",
-                  checked
-                    ? [...draft.commit, option]
-                    : draft.commit.filter((item) => item !== option),
-                );
-              }}
+              control={
+                <Toggle
+                  label={t(`wizard.starter.${option}`)}
+                  checked={draft.commit.includes(option)}
+                  onChange={(checked) => {
+                    update(
+                      "commit",
+                      checked
+                        ? [...draft.commit, option]
+                        : draft.commit.filter((item) => item !== option),
+                    );
+                  }}
+                />
+              }
             />
           ))}
-        </div>
+          <label className="dw-select-field dw-project-wizard__licence">
+            <span className="dw-type-body-s-strong">{t("wizard.starter.licence")}</span>
+            <select
+              value={draft.licence}
+              onChange={(event) => {
+                const chosen = licences.find((item) => item === event.currentTarget.value);
+                if (chosen !== undefined) update("licence", chosen);
+              }}
+            >
+              {licences.map((item) => (
+                <option key={item} value={item}>
+                  {item === "none" ? t("wizard.starter.noLicence") : item}
+                </option>
+              ))}
+            </select>
+          </label>
+        </SettingsGroup>
       </Group>
-      <label className="dw-select-field">
-        <span className="dw-type-body-s-strong">{t("wizard.starter.licence")}</span>
-        <select
-          value={draft.licence}
-          onChange={(event) => {
-            const chosen = licences.find((item) => item === event.currentTarget.value);
-            if (chosen !== undefined) update("licence", chosen);
-          }}
-        >
-          {licences.map((item) => (
-            <option key={item} value={item}>
-              {item === "none" ? t("wizard.starter.noLicence") : item}
-            </option>
-          ))}
-        </select>
-      </label>
     </>
   );
 }
@@ -449,6 +458,15 @@ export function ContextStep({
   example = false,
 }: Readonly<StepProps & { example?: boolean }>): React.JSX.Element {
   const { t } = useT();
+  const [commandsReviewed, setCommandsReviewed] = useState(false);
+  const stack = draft.stack
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+  const paths = draft.paths
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
   return (
     <>
       <TextArea
@@ -466,6 +484,15 @@ export function ContextStep({
           update("stack", event.currentTarget.value);
         }}
       />
+      {example && stack.length > 0 && (
+        <div className="dw-project-wizard__options">
+          {[...new Set(stack)].map((item) => (
+            <Tag key={item} mono>
+              {item}
+            </Tag>
+          ))}
+        </div>
+      )}
       <Group label={t("wizard.context.commands")}>
         {example && draft.mode === "import" && (
           <InlineAlert
@@ -486,20 +513,46 @@ export function ContextStep({
             }}
           />
         )}
-        <div className="dw-project-wizard__pair">
+        <SettingsGroup>
           {commands.map((command) => (
-            <TextField
+            <SettingsRow
               key={command}
-              dir="ltr"
               label={t(`wizard.context.${command}`)}
-              spellCheck={false}
-              value={draft.commands[command]}
-              onChange={(event) => {
-                update("commands", { ...draft.commands, [command]: event.currentTarget.value });
-              }}
+              control={
+                <input
+                  aria-label={t(`wizard.context.${command}`)}
+                  className="dw-project-wizard__command"
+                  dir="ltr"
+                  spellCheck={false}
+                  value={draft.commands[command]}
+                  onChange={(event) => {
+                    setCommandsReviewed(false);
+                    update("commands", { ...draft.commands, [command]: event.currentTarget.value });
+                  }}
+                />
+              }
             />
           ))}
-        </div>
+        </SettingsGroup>
+        {example && (
+          <div className="dw-review-actions">
+            <CapsuleButton
+              variant="Glass"
+              icon="Play"
+              disabled={!Object.values(draft.commands).some((command) => command.trim())}
+              onClick={() => {
+                setCommandsReviewed(true);
+              }}
+            >
+              {t("projectFrames.testCommands")}
+            </CapsuleButton>
+            {commandsReviewed && (
+              <span role="status" className="dw-type-caption">
+                {t("projectFrames.sampleCommandCheck")}
+              </span>
+            )}
+          </div>
+        )}
       </Group>
       <TextField
         dir="ltr"
@@ -509,6 +562,15 @@ export function ContextStep({
           update("paths", event.currentTarget.value);
         }}
       />
+      {example && paths.length > 0 && (
+        <div className="dw-project-wizard__options">
+          {[...new Set(paths)].map((item) => (
+            <Tag key={item} mono>
+              {item}
+            </Tag>
+          ))}
+        </div>
+      )}
       <TextArea
         label={t("wizard.context.rules")}
         value={draft.rules}
@@ -525,33 +587,59 @@ export function AgentsStep({
   update,
   machines,
   accounts,
+  example = false,
 }: Readonly<
-  StepProps & { machines: readonly Runner[]; accounts: readonly ProviderAccount[] }
+  StepProps & {
+    machines: readonly Runner[];
+    accounts: readonly ProviderAccount[];
+    example?: boolean;
+  }
 >): React.JSX.Element {
   const { t } = useT();
+  const choices = example
+    ? [
+        { id: "this-mac", name: t("signIn.thisMac") },
+        { id: "mac-mini", name: "Mac mini" },
+      ]
+    : machines;
   return (
     <>
       <Group label={t("wizard.agents.profiles")}>
-        <div className="dw-project-wizard__pair">
+        <SettingsGroup>
           {roles.map((role) => (
-            <label key={role} className="dw-select-field">
-              <span className="dw-type-body-s-strong">{t(`wizard.agents.${role}`)}</span>
-              <select
-                value={draft.profiles[role] ?? ""}
-                onChange={(event) => {
-                  update("profiles", { ...draft.profiles, [role]: event.currentTarget.value });
-                }}
-              >
-                <option value="">{t("wizard.agents.inherit")}</option>
-                {accounts.map((account) => (
-                  <option key={account.id} value={account.id}>
-                    {agentOfProvider(account.provider).name} · {account.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <SettingsRow
+              key={role}
+              label={t(`wizard.agents.${role}`)}
+              control={
+                <select
+                  aria-label={t(`wizard.agents.${role}`)}
+                  value={draft.profiles[role] ?? ""}
+                  onChange={(event) => {
+                    update("profiles", { ...draft.profiles, [role]: event.currentTarget.value });
+                  }}
+                >
+                  <option value="">{t("wizard.agents.inherit")}</option>
+                  {example
+                    ? [
+                        ["claude-opus", "Claude Max · Opus"],
+                        ["codex", "Codex · GPT-5"],
+                        ["claude-sonnet", "Claude Max · Sonnet"],
+                        ["gemini", "Gemini API · 2.5 Pro"],
+                      ].map(([id, label]) => (
+                        <option key={id} value={id}>
+                          {label}
+                        </option>
+                      ))
+                    : accounts.map((account) => (
+                        <option key={account.id} value={account.id}>
+                          {agentOfProvider(account.provider).name} · {account.label}
+                        </option>
+                      ))}
+                </select>
+              }
+            />
           ))}
-        </div>
+        </SettingsGroup>
       </Group>
       <label className="dw-select-field">
         <span className="dw-type-body-s-strong">{t("wizard.agents.autonomy")}</span>
@@ -588,11 +676,11 @@ export function AgentsStep({
         </div>
       </Group>
       <Group label={t("wizard.agents.machines")}>
-        {machines.length === 0 ? (
+        {choices.length === 0 ? (
           <p className="dw-type-body-s dw-text-secondary">{t("wizard.agents.noMachines")}</p>
         ) : (
           <div className="dw-project-wizard__options">
-            {machines.map((machine) => (
+            {choices.map((machine) => (
               <Checkbox
                 key={machine.id}
                 label={<bdi>{machine.name}</bdi>}
@@ -658,7 +746,23 @@ export function ReviewStep({
     },
     {
       step: "agents",
-      text: t(draft.preset === "inherit" ? "wizard.agents.inherit" : `preset.${draft.preset}`),
+      text: (
+        <>
+          {t(draft.preset === "inherit" ? "wizard.agents.inherit" : `preset.${draft.preset}`)}
+          {draft.daily && (
+            <>
+              {" "}
+              · <bdi dir="ltr">${draft.daily}</bdi> {t("wizard.agents.daily")}
+            </>
+          )}
+          {draft.parallel && (
+            <>
+              {" "}
+              · {draft.parallel} {t("wizard.agents.parallel")}
+            </>
+          )}
+        </>
+      ),
     },
   ];
   if (draft.mode === "new") {
@@ -677,10 +781,8 @@ export function ReviewStep({
       <div className="dw-project-wizard__summary">
         {summaries.map(({ step, text }) => (
           <div key={step} className="dw-project-wizard__summary-row">
-            <div>
-              <p className="dw-type-body-s-strong">{t(`wizard.step.${step}`)}</p>
-              <p className="dw-type-body-s dw-text-secondary">{text}</p>
-            </div>
+            <p className="dw-type-body-s dw-text-secondary">{t(`wizard.step.${step}`)}</p>
+            <p className="dw-type-body-s-strong">{text}</p>
             <CapsuleButton
               variant="Plain"
               aria-label={t("wizard.review.editStep", { step: t(`wizard.step.${step}`) })}

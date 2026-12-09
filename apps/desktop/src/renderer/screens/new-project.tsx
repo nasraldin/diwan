@@ -1,12 +1,5 @@
 import { HttpUrl, ProjectKey } from "@diwan/contracts";
-import {
-  CapsuleButton,
-  ChoiceCard,
-  ChoiceCardGroup,
-  InlineAlert,
-  ModalShell,
-  StepItem,
-} from "@diwan/ui";
+import { CapsuleButton, ChoiceCard, ChoiceCardGroup, ModalShell, StepItem } from "@diwan/ui";
 import { useEffect, useRef, useState } from "react";
 
 import { useT } from "../i18n.js";
@@ -21,6 +14,7 @@ import {
   hasHostedRepository,
   modes,
   steps,
+  templates,
 } from "./new-project-draft.js";
 import {
   AgentsStep,
@@ -159,7 +153,15 @@ export function NewProjectWizardScreen({
       fields = <ContextStep draft={draft} update={update} example={preview !== undefined} />;
       break;
     case "agents":
-      fields = <AgentsStep draft={draft} update={update} machines={runners} accounts={accounts} />;
+      fields = (
+        <AgentsStep
+          draft={draft}
+          update={update}
+          machines={runners}
+          accounts={accounts}
+          example={preview !== undefined}
+        />
+      );
       break;
     case "review":
       fields = <ReviewStep draft={draft} onEdit={setStep} example={preview !== undefined} />;
@@ -201,7 +203,9 @@ export function NewProjectWizardScreen({
                   ? t(`wizard.mode.${draft.mode}Title`)
                   : item === "basics"
                     ? draft.name
-                    : undefined;
+                    : item === "starter" && draft.starter === "template"
+                      ? templates.find(([id]) => id === draft.template)?.[1]
+                      : undefined;
               return (
                 <StepItem
                   key={item}
@@ -304,6 +308,7 @@ export function NewProjectWizardScreen({
       </ModalShell>
 
       <ModalShell
+        className="dw-project-wizard-keep"
         open={open && confirm}
         onOpenChange={(value) => {
           if (!value) setConfirm(false);
@@ -324,7 +329,7 @@ export function NewProjectWizardScreen({
           },
         }}
       >
-        <InlineAlert tone="Info" title={t("wizard.keepDraftLead")} />
+        <p className="dw-type-body-s dw-text-secondary">{t("wizard.keepDraftLead")}</p>
       </ModalShell>
     </>
   );

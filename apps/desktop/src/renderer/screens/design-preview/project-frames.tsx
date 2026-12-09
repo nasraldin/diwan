@@ -20,6 +20,10 @@ export const reviewDraft: ProjectDraft = {
   key: "AJR",
   owner: "example",
   template: "next",
+  stack: "TypeScript, Node 22, pnpm, PostgreSQL, Next.js",
+  monthly: "150",
+  machines: ["this-mac", "mac-mini"],
+  profiles: { planner: "claude-opus", builder: "codex", reviewer: "claude-sonnet", qa: "gemini" },
   host: "github",
   commit: ["instructions", "pipeline", "protect", "labels"],
   commands: {
@@ -36,12 +40,15 @@ export const reviewDraft: ProjectDraft = {
 
 export function ProjectCreationPreview({
   importing = false,
-}: Readonly<{ importing?: boolean }> = {}): React.JSX.Element {
+  starting = false,
+}: Readonly<{ importing?: boolean; starting?: boolean }> = {}): React.JSX.Element {
   const { t } = useT();
   const [wizard, setWizard] = useState<OpenDraft>(
     importing
       ? { draft: { ...reviewDraft, mode: "import" }, step: "code" }
-      : { draft: reviewDraft, step: "review" },
+      : starting
+        ? { draft: { ...emptyDraft, owner: "example" }, step: "mode" }
+        : { draft: reviewDraft, step: "review" },
   );
   const [revision, setRevision] = useState(0);
   const [open, setOpen] = useState(true);
@@ -63,41 +70,82 @@ export function ProjectCreationPreview({
       </PreviewHeading>
       <InlineAlert tone="Info" title={t("settingsPreview.sample")} />
       <div className="dw-review-actions">
-        <CapsuleButton variant="Glass" onClick={() => { start(reviewDraft, "review"); }}>
+        {!open && provision === undefined && (
+          <CapsuleButton
+            variant="Prominent"
+            onClick={() => {
+              setOpen(true);
+            }}
+          >
+            {t("projectFrames.resumeDraft")}
+          </CapsuleButton>
+        )}
+        <CapsuleButton
+          variant="Glass"
+          onClick={() => {
+            start(reviewDraft, "review");
+          }}
+        >
           {t("projectFrames.openDraft")}
         </CapsuleButton>
-        <CapsuleButton variant="Glass" onClick={() => { start(emptyDraft, "mode"); }}>
+        <CapsuleButton
+          variant="Glass"
+          onClick={() => {
+            start({ ...emptyDraft, owner: "example" }, "mode");
+          }}
+        >
           {t("wizard.title")}
         </CapsuleButton>
         <CapsuleButton
           variant="Glass"
-          onClick={() => { start({ ...reviewDraft, mode: "import" }, "code"); }}
+          onClick={() => {
+            start({ ...reviewDraft, mode: "import" }, "code");
+          }}
         >
           {t("wizard.mode.importTitle")}
         </CapsuleButton>
         <CapsuleButton
           variant="Glass"
-          onClick={() => { start({ ...reviewDraft, mode: "local", folder: "~/Code/ajrly", host: "local" }, "code"); }
-          }
+          onClick={() => {
+            start(
+              {
+                ...reviewDraft,
+                mode: "local",
+                folder: "~/Code/ajrly",
+                host: "local",
+                placement: "move",
+              },
+              "code",
+            );
+          }}
         >
           {t("wizard.mode.localTitle")}
         </CapsuleButton>
         <CapsuleButton
           variant="Plain"
-          onClick={() => { navigate({ page: "design", screen: "workspace-setup" }); }}
+          onClick={() => {
+            navigate({ page: "design", screen: "workspace-setup" });
+          }}
         >
           {t("common.back")}
         </CapsuleButton>
       </div>
       {board && <BoardPreview empty />}
       {provision && !board ? (
-        <ProvisioningPreview draft={provision} onBoard={() => { setBoard(true); }} />
+        <ProvisioningPreview
+          draft={provision}
+          onBoard={() => {
+            setBoard(true);
+          }}
+        />
       ) : (
         !board && (
           <NewProjectWizardScreen
             key={revision}
             open={open}
-            onClose={() => { setOpen(false); }}
+            onClose={() => {
+              setOpen(false);
+            }}
             preview={{
               initialDraft: wizard.draft,
               initialStep: wizard.step,
@@ -116,4 +164,8 @@ export function ProjectCreationPreview({
 
 export function ProjectImportPreview(): React.JSX.Element {
   return <ProjectCreationPreview importing />;
+}
+
+export function ProjectStartPreview(): React.JSX.Element {
+  return <ProjectCreationPreview starting />;
 }

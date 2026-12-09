@@ -78,4 +78,4 @@ The review shows the draft and its proposed setup. **Create project** stays disa
 
 ## Desktop UI on this branch
 
-Review can open the provisioning design preview and keep the project draft. The example includes progress, repository-name failure, retry, ready and links to the Board and Plan previews.
+Open the New Project preview from the design preview index to start at D1, or open the Project creation flow to inspect the seeded Review. The wizard uses the same layout for the live and example entry points. The example adds sample profiles and machines, a command check, and provisioning progress, repository-name conflict, retry and Ready. After keeping a draft, Resume draft opens the same step with its existing values. Ready can open the sample Board or start planning a feature.
