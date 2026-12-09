@@ -15,7 +15,7 @@ import { catalogs } from "@diwan/i18n";
 import { FileKeyStore, RunnerDaemon, type RunnerDaemonOptions, enroll } from "@diwan/runner";
 import { type ElectronApplication, type Page, _electron } from "playwright-core";
 import { pino } from "pino";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import type { DesktopApi } from "../src/main/api.js";
 import type { ControlPlaneStatus } from "../src/node/status.js";
@@ -158,6 +158,27 @@ const pageDir = (): Promise<string> =>
   );
 
 describe("desktop shell", () => {
+  const controlledRuns = new Set<string>();
+
+  afterEach(async () => {
+    if (controlledRuns.size === 0) return;
+    const { runs } = (await apiJson("/v1/runs?scope=active")) as {
+      runs: { id: string; handoffFrom: string | null }[];
+    };
+    const ownedRuns = runs.filter(
+      ({ id, handoffFrom }) =>
+        controlledRuns.has(id) || (handoffFrom !== null && controlledRuns.has(handoffFrom)),
+    );
+    for (const id of controlledRuns) refusedPauses.delete(id);
+    controlledRuns.clear();
+    await Promise.all(
+      ownedRuns.map(async ({ id }) => {
+        await apiJson(`/v1/runs/${id}/stop`, { method: "POST" });
+        await waitForCancelled(id);
+      }),
+    );
+  }, 40_000);
+
   beforeAll(async () => {
     dataDir = await emptyAppDataDir();
     folder = await mkdtemp(join(dataDir, "repo-"));
@@ -424,6 +445,14 @@ describe("desktop shell", () => {
     return run.id;
   }
 
+  async function waitForCancelled(id: string): Promise<void> {
+    await expect
+      .poll(async () => ((await apiJson(`/v1/runs/${id}`)) as { state: string }).state, {
+        timeout: 30_000,
+      })
+      .toBe("cancelled");
+  }
+
   it("puts terminal failures in Home’s Needs you section", async () => {
     const title = "Failed fixture run";
     const runId = await startFixtureRun(title, "fail on purpose");
@@ -509,21 +538,24 @@ describe("desktop shell", () => {
     }, resumedId);
     await page.getByRole("button", { name: "Stop", exact: true }).click();
     await page.getByText("Stopped", { exact: true }).first().waitFor({ timeout: 30_000 });
+    await waitForCancelled(resumedId);
   });
 
   it("shows a rejected run control in Overview and can pause and resume on retry", async () => {
-    const id = await startFixtureRun("Run controlled from Overview", "work on the overview task");
+    const title = "Run controlled from Overview";
+    const id = await startFixtureRun(title, "work on the overview task");
+    controlledRuns.add(id);
     await openOverview();
     const dashboard = page.locator(".dw-overview");
-    const pause = dashboard.getByRole("button", { name: "Pause", exact: true });
-    const resume = dashboard.getByRole("button", { name: "Resume", exact: true });
-    await expect
-      .poll(async () => ((await apiJson(`/v1/runs/${id}`)) as { state: string }).state)
-      .toBe("running");
+    const row = dashboard.locator(".dw-run-row").filter({ hasText: title });
+    const pause = row.getByRole("button", { name: "Pause", exact: true });
+    const resume = row.getByRole("button", { name: "Resume", exact: true });
+    await row.getByText("Working on task", { exact: true }).waitFor();
 
     refusedPauses.add(id);
     await pause.click();
     await dashboard.getByRole("alert").waitFor();
+    expect(refusedPauses.has(id)).toBe(false);
     expect(await pause.isVisible()).toBe(true);
 
     await pause.click();
@@ -538,7 +570,6 @@ describe("desktop shell", () => {
       return active.runs.find((run) => run.handoffFrom === id && run.state === "running");
     }, 30_000);
     expect(successor.handoffFrom).toBe(id);
-    await apiJson(`/v1/runs/${successor.id}/stop`, { method: "POST" });
   });
 
   async function waitForCheckpoint(id: string): Promise<void> {
@@ -557,7 +588,9 @@ describe("desktop shell", () => {
 
   it("reports a partial bulk pause and retries the remaining run before resuming both", async () => {
     const first = await startFixtureRun("First bulk run", "work on the first task");
+    controlledRuns.add(first);
     const second = await startFixtureRun("Second bulk run", "work on the second task");
+    controlledRuns.add(second);
     const ids = [first, second];
     const states = () =>
       Promise.all(
@@ -602,9 +635,6 @@ describe("desktop shell", () => {
       ({ handoffFrom }) => handoffFrom !== null && ids.includes(handoffFrom),
     );
     expect(successors).toHaveLength(2);
-    await Promise.all(
-      successors.map(({ id }) => apiJson(`/v1/runs/${id}/stop`, { method: "POST" })),
-    );
   });
 
   it("shows usage figures recorded by a run", async () => {
