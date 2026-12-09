@@ -39,5 +39,22 @@ export default defineConfig({
     // Fonts and icons stay files (CSP allows data: images only).
     assetsInlineLimit: 0,
     sourcemap: true,
+    rolldownOptions: {
+      output: {
+        // Preserve execution order across chunks that import one another.
+        strictExecutionOrder: true,
+        codeSplitting: {
+          includeDependenciesRecursively: false,
+          groups: [
+            { name: "terminal", test: /\/node_modules\/@xterm\/xterm\// },
+            { name: "vendor", test: /\/node_modules\//, maxSize: 500_000, entriesAware: true },
+            { name: "design-system", test: /\/packages\/(?:ui|tokens)\/dist\// },
+            { name: "design-preview", test: /\/renderer\/screens\/design-preview\// },
+            { name: "locale-en", test: /\/packages\/i18n\/dist\/locales\/en\.json$/ },
+            { name: "locale-ar", test: /\/packages\/i18n\/dist\/locales\/ar\.json$/ },
+          ],
+        },
+      },
+    },
   },
 });
