@@ -574,15 +574,18 @@ describe("desktop shell", () => {
     await row.getByText("Working on task", { exact: true }).waitFor();
 
     refusedPauses.add(id);
-    await pause.click();
-    await dashboard.getByRole("alert").waitFor();
-    expect(refusedPauses.has(id)).toBe(false);
+    await pause.press("Enter");
+    await expect.poll(() => refusedPauses.has(id), { timeout: 30_000 }).toBe(false);
+    await dashboard
+      .getByRole("alert")
+      .getByText(catalogs.en["error.run_refused"], { exact: true })
+      .waitFor();
     expect(await pause.isVisible()).toBe(true);
 
-    await pause.click();
+    await pause.press("Enter");
     await resume.waitFor();
     await waitForCheckpoint(id);
-    await resume.click();
+    await resume.press("Enter");
 
     const successor = await eventually(async () => {
       const active = (await apiJson("/v1/runs?scope=active")) as {
