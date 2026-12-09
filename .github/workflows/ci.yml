@@ -3,6 +3,9 @@ name: Platform CI
 on:
   pull_request:
   workflow_call:
+    secrets:
+      SONAR_TOKEN:
+        required: false
   workflow_dispatch:
     inputs:
       verify_pr:
