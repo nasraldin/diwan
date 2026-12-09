@@ -160,6 +160,19 @@ jobs:
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: "/language:javascript-typescript"
+          # A pull request keeps its results in this job (the artifact below), not in a second
+          # "CodeQL" check from code scanning, so every CodeQL result sits in this one group.
+          upload: ${{ github.event_name != 'pull_request' }}
+          output: ${{ runner.temp }}/codeql-results
+
+      - name: Keep the pull request's CodeQL results
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: codeql-results-javascript-typescript
+          path: ${{ runner.temp }}/codeql-results
+          if-no-files-found: error
+          retention-days: 5
 
   scorecard:
     name: scorecard
