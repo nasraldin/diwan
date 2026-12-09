@@ -70,7 +70,7 @@ if [ "$known" = true ]; then
         ;;
     esac
     case "$path" in
-      *.md | docs/* | .github/* | CHANGELOG.md | LICENSE* | .prettierignore | .prettierrc.json)
+      *.md | docs/* | .github/* | LICENSE* | .prettierignore | .prettierrc.json)
         ;;
       *)
         code_changed=true
