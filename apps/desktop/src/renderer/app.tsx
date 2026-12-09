@@ -20,6 +20,7 @@ import { RunView } from "./run-view.js";
 import { AgentsScreen } from "./screens/agents.js";
 import { BoardScreen } from "./screens/board.js";
 import { DesignPreviewScreen } from "./screens/design-preview/index.js";
+import { MemberSignInExample } from "./screens/design-preview/installation.js";
 import { LibraryScreen } from "./screens/library.js";
 import { NewProjectWizardScreen } from "./screens/new-project.js";
 import { OverviewScreen } from "./screens/overview.js";
@@ -355,6 +356,8 @@ function SignedInRoutes(): React.JSX.Element {
   const wizardOpen = route.page === "new-project";
   const pageRoute = wizardOpen ? overviewRoute : route;
   const shellDefaults = useSignedInShellDefaults(pageRoute, runners, runs);
+
+  if (route.page === "design" && route.screen === "member-sign-in") return <MemberSignInExample />;
 
   const routeKey = pageRoute.page === "run" ? `run-${pageRoute.runId}` : pageRoute.page;
   let page: React.JSX.Element;

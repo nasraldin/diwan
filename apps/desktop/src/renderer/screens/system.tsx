@@ -36,7 +36,7 @@ interface TableRow {
   cells: ReactNode[];
 }
 
-function InstallationTable({
+export function InstallationTable({
   label,
   columns,
   rows,

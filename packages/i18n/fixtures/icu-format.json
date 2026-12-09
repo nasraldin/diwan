@@ -26947,6 +26947,674 @@
       "expected": "AJR-147 · Discussion"
     },
     {
+      "id": "en systemFrames.rules",
+      "locale": "en-GB",
+      "message": "Policy rules",
+      "args": {},
+      "expected": "Policy rules"
+    },
+    {
+      "id": "en systemFrames.skills",
+      "locale": "en-GB",
+      "message": "Skills",
+      "args": {},
+      "expected": "Skills"
+    },
+    {
+      "id": "en systemFrames.appearance",
+      "locale": "en-GB",
+      "message": "Appearance and language",
+      "args": {},
+      "expected": "Appearance and language"
+    },
+    {
+      "id": "en systemFrames.activity",
+      "locale": "en-GB",
+      "message": "Activity",
+      "args": {},
+      "expected": "Activity"
+    },
+    {
+      "id": "en systemFrames.settingsLead",
+      "locale": "en-GB",
+      "message": "Where the system starts and how it updates.",
+      "args": {},
+      "expected": "Where the system starts and how it updates."
+    },
+    {
+      "id": "en systemFrames.openProcesses",
+      "locale": "en-GB",
+      "message": "Open Processes",
+      "args": {},
+      "expected": "Open Processes"
+    },
+    {
+      "id": "en systemFrames.where",
+      "locale": "en-GB",
+      "message": "Where it runs",
+      "args": {},
+      "expected": "Where it runs"
+    },
+    {
+      "id": "en systemFrames.connection",
+      "locale": "en-GB",
+      "message": "This app connects to",
+      "args": {},
+      "expected": "This app connects to"
+    },
+    {
+      "id": "en systemFrames.connectionLead",
+      "locale": "en-GB",
+      "message": "This machine or another system’s address.",
+      "args": {},
+      "expected": "This machine or another system’s address."
+    },
+    {
+      "id": "en systemFrames.startLoginLead",
+      "locale": "en-GB",
+      "message": "The system starts when you sign in to this machine.",
+      "args": {},
+      "expected": "The system starts when you sign in to this machine."
+    },
+    {
+      "id": "en systemFrames.versionUpdates",
+      "locale": "en-GB",
+      "message": "Version and updates",
+      "args": {},
+      "expected": "Version and updates"
+    },
+    {
+      "id": "en systemFrames.version",
+      "locale": "en-GB",
+      "message": "Version",
+      "args": {},
+      "expected": "Version"
+    },
+    {
+      "id": "en systemFrames.updateChannel",
+      "locale": "en-GB",
+      "message": "Update channel",
+      "args": {},
+      "expected": "Update channel"
+    },
+    {
+      "id": "en systemFrames.stable",
+      "locale": "en-GB",
+      "message": "Stable",
+      "args": {},
+      "expected": "Stable"
+    },
+    {
+      "id": "en systemFrames.updateReady",
+      "locale": "en-GB",
+      "message": "Update {version} is ready",
+      "args": {
+        "version": "0.1.1"
+      },
+      "expected": "Update 0.1.1 is ready"
+    },
+    {
+      "id": "en systemFrames.install",
+      "locale": "en-GB",
+      "message": "Install",
+      "args": {},
+      "expected": "Install"
+    },
+    {
+      "id": "en systemFrames.notchGroup",
+      "locale": "en-GB",
+      "message": "The Notch",
+      "args": {},
+      "expected": "The Notch"
+    },
+    {
+      "id": "en systemFrames.notchLead",
+      "locale": "en-GB",
+      "message": "It stays available when this window closes.",
+      "args": {},
+      "expected": "It stays available when this window closes."
+    },
+    {
+      "id": "en systemFrames.notchLogin",
+      "locale": "en-GB",
+      "message": "Start the Notch at sign-in",
+      "args": {},
+      "expected": "Start the Notch at sign-in"
+    },
+    {
+      "id": "en systemFrames.stopRemove",
+      "locale": "en-GB",
+      "message": "Stop and remove",
+      "args": {},
+      "expected": "Stop and remove"
+    },
+    {
+      "id": "en systemFrames.openApp",
+      "locale": "en-GB",
+      "message": "Open Diwan",
+      "args": {},
+      "expected": "Open Diwan"
+    },
+    {
+      "id": "en systemFrames.quit",
+      "locale": "en-GB",
+      "message": "Quit Diwan",
+      "args": {},
+      "expected": "Quit Diwan"
+    },
+    {
+      "id": "en systemFrames.trayCounts",
+      "locale": "en-GB",
+      "message": "2 need you, 3 in progress",
+      "args": {},
+      "expected": "2 need you, 3 in progress"
+    },
+    {
+      "id": "en systemFrames.runner",
+      "locale": "en-GB",
+      "message": "Runner on this machine",
+      "args": {},
+      "expected": "Runner on this machine"
+    },
+    {
+      "id": "en systemFrames.backgroundLead",
+      "locale": "en-GB",
+      "message": "Three agents are still working. You can see them from the tray or the Notch and stop the system there.",
+      "args": {},
+      "expected": "Three agents are still working. You can see them from the tray or the Notch and stop the system there."
+    },
+    {
+      "id": "en systemFrames.gotIt",
+      "locale": "en-GB",
+      "message": "Got it",
+      "args": {},
+      "expected": "Got it"
+    },
+    {
+      "id": "en systemFrames.stopTitle",
+      "locale": "en-GB",
+      "message": "Stop the system?",
+      "args": {},
+      "expected": "Stop the system?"
+    },
+    {
+      "id": "en systemFrames.stopLead",
+      "locale": "en-GB",
+      "message": "Three agents are working. Runs pause at a checkpoint and resume when the system starts again. Terminals and development servers stop.",
+      "args": {},
+      "expected": "Three agents are working. Runs pause at a checkpoint and resume when the system starts again. Terminals and development servers stop."
+    },
+    {
+      "id": "en systemFrames.updateTitle",
+      "locale": "en-GB",
+      "message": "Install update {version}?",
+      "args": {
+        "version": "0.1.1"
+      },
+      "expected": "Install update 0.1.1?"
+    },
+    {
+      "id": "en systemFrames.removeTitle",
+      "locale": "en-GB",
+      "message": "Remove the service?",
+      "args": {},
+      "expected": "Remove the service?"
+    },
+    {
+      "id": "en systemFrames.updateDuration",
+      "locale": "en-GB",
+      "message": "It takes about a minute.",
+      "args": {},
+      "expected": "It takes about a minute."
+    },
+    {
+      "id": "en systemFrames.removeLead",
+      "locale": "en-GB",
+      "message": "The system stops and no longer starts when you sign in.",
+      "args": {},
+      "expected": "The system stops and no longer starts when you sign in."
+    },
+    {
+      "id": "en systemFrames.installRestart",
+      "locale": "en-GB",
+      "message": "Install and restart",
+      "args": {},
+      "expected": "Install and restart"
+    },
+    {
+      "id": "en systemFrames.later",
+      "locale": "en-GB",
+      "message": "Later",
+      "args": {},
+      "expected": "Later"
+    },
+    {
+      "id": "en systemFrames.repositoriesStay",
+      "locale": "en-GB",
+      "message": "Your projects stay in their repositories either way.",
+      "args": {},
+      "expected": "Your projects stay in their repositories either way."
+    },
+    {
+      "id": "en systemFrames.keepData",
+      "locale": "en-GB",
+      "message": "Keep my data on this machine",
+      "args": {},
+      "expected": "Keep my data on this machine"
+    },
+    {
+      "id": "en systemFrames.deleteData",
+      "locale": "en-GB",
+      "message": "Delete my boards, history, memory and settings",
+      "args": {},
+      "expected": "Delete my boards, history, memory and settings"
+    },
+    {
+      "id": "en systemFrames.deleteWarning",
+      "locale": "en-GB",
+      "message": "Deleted data cannot be recovered.",
+      "args": {},
+      "expected": "Deleted data cannot be recovered."
+    },
+    {
+      "id": "en systemFrames.updatePause",
+      "locale": "en-GB",
+      "message": "The three runs pause at a checkpoint and resume after the update.",
+      "args": {},
+      "expected": "The three runs pause at a checkpoint and resume after the update."
+    },
+    {
+      "id": "en systemFrames.updateTerminals",
+      "locale": "en-GB",
+      "message": "Terminals and development servers restart. Any unsaved terminal input is lost.",
+      "args": {},
+      "expected": "Terminals and development servers restart. Any unsaved terminal input is lost."
+    },
+    {
+      "id": "en systemFrames.updateNotch",
+      "locale": "en-GB",
+      "message": "The Notch stays open and shows progress.",
+      "args": {},
+      "expected": "The Notch stays open and shows progress."
+    },
+    {
+      "id": "en systemFrames.upSixDays",
+      "locale": "en-GB",
+      "message": "Up for six days",
+      "args": {},
+      "expected": "Up for six days"
+    },
+    {
+      "id": "en systemFrames.agentsWorking",
+      "locale": "en-GB",
+      "message": "Agents working",
+      "args": {},
+      "expected": "Agents working"
+    },
+    {
+      "id": "en systemFrames.needsTwo",
+      "locale": "en-GB",
+      "message": "Two need you",
+      "args": {},
+      "expected": "Two need you"
+    },
+    {
+      "id": "en systemFrames.cpuLimit",
+      "locale": "en-GB",
+      "message": "Limit 60%",
+      "args": {},
+      "expected": "Limit 60%"
+    },
+    {
+      "id": "en systemFrames.memoryLimit",
+      "locale": "en-GB",
+      "message": "Limit 12 GB",
+      "args": {},
+      "expected": "Limit 12 GB"
+    },
+    {
+      "id": "en systemFrames.belongs",
+      "locale": "en-GB",
+      "message": "Belongs to",
+      "args": {},
+      "expected": "Belongs to"
+    },
+    {
+      "id": "en systemFrames.state",
+      "locale": "en-GB",
+      "message": "State",
+      "args": {},
+      "expected": "State"
+    },
+    {
+      "id": "en systemFrames.uptime",
+      "locale": "en-GB",
+      "message": "Uptime",
+      "args": {},
+      "expected": "Uptime"
+    },
+    {
+      "id": "en systemFrames.recently",
+      "locale": "en-GB",
+      "message": "12 minutes",
+      "args": {},
+      "expected": "12 minutes"
+    },
+    {
+      "id": "en systemFrames.processActions",
+      "locale": "en-GB",
+      "message": "Actions for {name}",
+      "args": {
+        "name": "server"
+      },
+      "expected": "Actions for server"
+    },
+    {
+      "id": "en membersFrames.inviteTitle",
+      "locale": "en-GB",
+      "message": "Invite a member",
+      "args": {},
+      "expected": "Invite a member"
+    },
+    {
+      "id": "en membersFrames.inviteLead",
+      "locale": "en-GB",
+      "message": "They receive a link that works once and expires in seven days.",
+      "args": {},
+      "expected": "They receive a link that works once and expires in seven days."
+    },
+    {
+      "id": "en membersFrames.sendInvite",
+      "locale": "en-GB",
+      "message": "Send invitation",
+      "args": {},
+      "expected": "Send invitation"
+    },
+    {
+      "id": "en membersFrames.email",
+      "locale": "en-GB",
+      "message": "Email address",
+      "args": {},
+      "expected": "Email address"
+    },
+    {
+      "id": "en membersFrames.access",
+      "locale": "en-GB",
+      "message": "Access",
+      "args": {},
+      "expected": "Access"
+    },
+    {
+      "id": "en membersFrames.allProjects",
+      "locale": "en-GB",
+      "message": "Work, all projects",
+      "args": {},
+      "expected": "Work, all projects"
+    },
+    {
+      "id": "en membersFrames.chooseProjects",
+      "locale": "en-GB",
+      "message": "Only the projects I choose",
+      "args": {},
+      "expected": "Only the projects I choose"
+    },
+    {
+      "id": "en membersFrames.copyInvite",
+      "locale": "en-GB",
+      "message": "Copy an invitation link instead",
+      "args": {},
+      "expected": "Copy an invitation link instead"
+    },
+    {
+      "id": "en membersFrames.noMethods",
+      "locale": "en-GB",
+      "message": "None yet",
+      "args": {},
+      "expected": "None yet"
+    },
+    {
+      "id": "en membersFrames.bothMethods",
+      "locale": "en-GB",
+      "message": "Passkey and password",
+      "args": {},
+      "expected": "Passkey and password"
+    },
+    {
+      "id": "en membersFrames.passkey",
+      "locale": "en-GB",
+      "message": "Passkey",
+      "args": {},
+      "expected": "Passkey"
+    },
+    {
+      "id": "en membersFrames.invitedToday",
+      "locale": "en-GB",
+      "message": "Invited today",
+      "args": {},
+      "expected": "Invited today"
+    },
+    {
+      "id": "en membersFrames.invitedEarlier",
+      "locale": "en-GB",
+      "message": "Invited nine days ago",
+      "args": {},
+      "expected": "Invited nine days ago"
+    },
+    {
+      "id": "en membersFrames.removedToday",
+      "locale": "en-GB",
+      "message": "Removed today",
+      "args": {},
+      "expected": "Removed today"
+    },
+    {
+      "id": "en membersFrames.now",
+      "locale": "en-GB",
+      "message": "Now",
+      "args": {},
+      "expected": "Now"
+    },
+    {
+      "id": "en membersFrames.accepted",
+      "locale": "en-GB",
+      "message": "Accepted today",
+      "args": {},
+      "expected": "Accepted today"
+    },
+    {
+      "id": "en membersFrames.cannotSignIn",
+      "locale": "en-GB",
+      "message": "Cannot sign in",
+      "args": {},
+      "expected": "Cannot sign in"
+    },
+    {
+      "id": "en membersFrames.lead",
+      "locale": "en-GB",
+      "message": "People who can sign in to this system, and what they may do.",
+      "args": {},
+      "expected": "People who can sign in to this system, and what they may do."
+    },
+    {
+      "id": "en membersFrames.person",
+      "locale": "en-GB",
+      "message": "Person",
+      "args": {},
+      "expected": "Person"
+    },
+    {
+      "id": "en membersFrames.lastSeen",
+      "locale": "en-GB",
+      "message": "Last seen",
+      "args": {},
+      "expected": "Last seen"
+    },
+    {
+      "id": "en membersFrames.actions",
+      "locale": "en-GB",
+      "message": "Actions",
+      "args": {},
+      "expected": "Actions"
+    },
+    {
+      "id": "en membersFrames.memberActions",
+      "locale": "en-GB",
+      "message": "Actions for {name}",
+      "args": {
+        "name": "Layla"
+      },
+      "expected": "Actions for Layla"
+    },
+    {
+      "id": "en membersFrames.ownerLead",
+      "locale": "en-GB",
+      "message": "The first account is an Owner. The last Owner cannot be removed.",
+      "args": {},
+      "expected": "The first account is an Owner. The last Owner cannot be removed."
+    },
+    {
+      "id": "en membersFrames.states",
+      "locale": "en-GB",
+      "message": "Show member states",
+      "args": {},
+      "expected": "Show member states"
+    },
+    {
+      "id": "en membersFrames.allMembers",
+      "locale": "en-GB",
+      "message": "All members",
+      "args": {},
+      "expected": "All members"
+    },
+    {
+      "id": "en membersFrames.roleAccess",
+      "locale": "en-GB",
+      "message": "Role and access",
+      "args": {},
+      "expected": "Role and access"
+    },
+    {
+      "id": "en membersFrames.roleLead",
+      "locale": "en-GB",
+      "message": "What this person can do in the system.",
+      "args": {},
+      "expected": "What this person can do in the system."
+    },
+    {
+      "id": "en membersFrames.projects",
+      "locale": "en-GB",
+      "message": "Workspaces and projects",
+      "args": {},
+      "expected": "Workspaces and projects"
+    },
+    {
+      "id": "en membersFrames.methodSet",
+      "locale": "en-GB",
+      "message": "Set",
+      "args": {},
+      "expected": "Set"
+    },
+    {
+      "id": "en membersFrames.noDevices",
+      "locale": "en-GB",
+      "message": "No active sessions",
+      "args": {},
+      "expected": "No active sessions"
+    },
+    {
+      "id": "en membersFrames.lastSeenAt",
+      "locale": "en-GB",
+      "message": "Last seen {time}",
+      "args": {
+        "time": "yesterday"
+      },
+      "expected": "Last seen yesterday"
+    },
+    {
+      "id": "en membersFrames.signOutAll",
+      "locale": "en-GB",
+      "message": "End all sessions",
+      "args": {},
+      "expected": "End all sessions"
+    },
+    {
+      "id": "en membersFrames.signOutLead",
+      "locale": "en-GB",
+      "message": "The member can sign in again with a passkey or password.",
+      "args": {},
+      "expected": "The member can sign in again with a passkey or password."
+    },
+    {
+      "id": "en membersFrames.signOut",
+      "locale": "en-GB",
+      "message": "Sign out",
+      "args": {},
+      "expected": "Sign out"
+    },
+    {
+      "id": "en membersFrames.removeLead",
+      "locale": "en-GB",
+      "message": "The member is signed out everywhere. Their work stays in the projects.",
+      "args": {},
+      "expected": "The member is signed out everywhere. Their work stays in the projects."
+    },
+    {
+      "id": "en membersFrames.lastOwner",
+      "locale": "en-GB",
+      "message": "The last Owner cannot be removed",
+      "args": {},
+      "expected": "The last Owner cannot be removed"
+    },
+    {
+      "id": "en membersFrames.lastOwnerLead",
+      "locale": "en-GB",
+      "message": "Every installation needs an Owner. Make someone else an Owner before removing this account.",
+      "args": {},
+      "expected": "Every installation needs an Owner. Make someone else an Owner before removing this account."
+    },
+    {
+      "id": "en membersFrames.newOwner",
+      "locale": "en-GB",
+      "message": "Choose a new Owner",
+      "args": {},
+      "expected": "Choose a new Owner"
+    },
+    {
+      "id": "en membersFrames.noCandidate",
+      "locale": "en-GB",
+      "message": "No active member can take this role yet.",
+      "args": {},
+      "expected": "No active member can take this role yet."
+    },
+    {
+      "id": "en membersFrames.system",
+      "locale": "en-GB",
+      "message": "Studio system",
+      "args": {},
+      "expected": "Studio system"
+    },
+    {
+      "id": "en membersFrames.signInFooter",
+      "locale": "en-GB",
+      "message": "Private. On your machines.",
+      "args": {},
+      "expected": "Private. On your machines."
+    },
+    {
+      "id": "en membersFrames.yourEmail",
+      "locale": "en-GB",
+      "message": "Your email",
+      "args": {},
+      "expected": "Your email"
+    },
+    {
+      "id": "en membersFrames.signInLead",
+      "locale": "en-GB",
+      "message": "You are signing in to the system named above.",
+      "args": {},
+      "expected": "You are signing in to the system named above."
+    },
+    {
       "id": "ar glossary.notch",
       "locale": "ar-u-nu-latn",
       "message": "الشريط",
@@ -53611,6 +54279,674 @@
         "key": "AJR-147"
       },
       "expected": "مناقشة AJR-147"
+    },
+    {
+      "id": "ar systemFrames.rules",
+      "locale": "ar-u-nu-latn",
+      "message": "قواعد السياسة",
+      "args": {},
+      "expected": "قواعد السياسة"
+    },
+    {
+      "id": "ar systemFrames.skills",
+      "locale": "ar-u-nu-latn",
+      "message": "المهارات",
+      "args": {},
+      "expected": "المهارات"
+    },
+    {
+      "id": "ar systemFrames.appearance",
+      "locale": "ar-u-nu-latn",
+      "message": "المظهر واللغة",
+      "args": {},
+      "expected": "المظهر واللغة"
+    },
+    {
+      "id": "ar systemFrames.activity",
+      "locale": "ar-u-nu-latn",
+      "message": "السجل",
+      "args": {},
+      "expected": "السجل"
+    },
+    {
+      "id": "ar systemFrames.settingsLead",
+      "locale": "ar-u-nu-latn",
+      "message": "أين يبدأ النظام وكيف يتحدّث.",
+      "args": {},
+      "expected": "أين يبدأ النظام وكيف يتحدّث."
+    },
+    {
+      "id": "ar systemFrames.openProcesses",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح العمليات",
+      "args": {},
+      "expected": "افتح العمليات"
+    },
+    {
+      "id": "ar systemFrames.where",
+      "locale": "ar-u-nu-latn",
+      "message": "مكان التشغيل",
+      "args": {},
+      "expected": "مكان التشغيل"
+    },
+    {
+      "id": "ar systemFrames.connection",
+      "locale": "ar-u-nu-latn",
+      "message": "يتصل التطبيق بـ",
+      "args": {},
+      "expected": "يتصل التطبيق بـ"
+    },
+    {
+      "id": "ar systemFrames.connectionLead",
+      "locale": "ar-u-nu-latn",
+      "message": "هذا الجهاز أو عنوان نظام آخر.",
+      "args": {},
+      "expected": "هذا الجهاز أو عنوان نظام آخر."
+    },
+    {
+      "id": "ar systemFrames.startLoginLead",
+      "locale": "ar-u-nu-latn",
+      "message": "يبدأ النظام عند تسجيل الدخول إلى هذا الجهاز.",
+      "args": {},
+      "expected": "يبدأ النظام عند تسجيل الدخول إلى هذا الجهاز."
+    },
+    {
+      "id": "ar systemFrames.versionUpdates",
+      "locale": "ar-u-nu-latn",
+      "message": "الإصدار والتحديثات",
+      "args": {},
+      "expected": "الإصدار والتحديثات"
+    },
+    {
+      "id": "ar systemFrames.version",
+      "locale": "ar-u-nu-latn",
+      "message": "الإصدار",
+      "args": {},
+      "expected": "الإصدار"
+    },
+    {
+      "id": "ar systemFrames.updateChannel",
+      "locale": "ar-u-nu-latn",
+      "message": "قناة التحديث",
+      "args": {},
+      "expected": "قناة التحديث"
+    },
+    {
+      "id": "ar systemFrames.stable",
+      "locale": "ar-u-nu-latn",
+      "message": "مستقرة",
+      "args": {},
+      "expected": "مستقرة"
+    },
+    {
+      "id": "ar systemFrames.updateReady",
+      "locale": "ar-u-nu-latn",
+      "message": "التحديث {version} جاهز",
+      "args": {
+        "version": "0.1.1"
+      },
+      "expected": "التحديث 0.1.1 جاهز"
+    },
+    {
+      "id": "ar systemFrames.install",
+      "locale": "ar-u-nu-latn",
+      "message": "ثبّت",
+      "args": {},
+      "expected": "ثبّت"
+    },
+    {
+      "id": "ar systemFrames.notchGroup",
+      "locale": "ar-u-nu-latn",
+      "message": "الشريط",
+      "args": {},
+      "expected": "الشريط"
+    },
+    {
+      "id": "ar systemFrames.notchLead",
+      "locale": "ar-u-nu-latn",
+      "message": "يظل متاحاً بعد إغلاق هذه النافذة.",
+      "args": {},
+      "expected": "يظل متاحاً بعد إغلاق هذه النافذة."
+    },
+    {
+      "id": "ar systemFrames.notchLogin",
+      "locale": "ar-u-nu-latn",
+      "message": "أظهر الشريط عند تسجيل الدخول",
+      "args": {},
+      "expected": "أظهر الشريط عند تسجيل الدخول"
+    },
+    {
+      "id": "ar systemFrames.stopRemove",
+      "locale": "ar-u-nu-latn",
+      "message": "الإيقاف والإزالة",
+      "args": {},
+      "expected": "الإيقاف والإزالة"
+    },
+    {
+      "id": "ar systemFrames.openApp",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح الديوان",
+      "args": {},
+      "expected": "افتح الديوان"
+    },
+    {
+      "id": "ar systemFrames.quit",
+      "locale": "ar-u-nu-latn",
+      "message": "أغلق الديوان",
+      "args": {},
+      "expected": "أغلق الديوان"
+    },
+    {
+      "id": "ar systemFrames.trayCounts",
+      "locale": "ar-u-nu-latn",
+      "message": "عنصران يحتاجان إليك وثلاثة قيد التنفيذ",
+      "args": {},
+      "expected": "عنصران يحتاجان إليك وثلاثة قيد التنفيذ"
+    },
+    {
+      "id": "ar systemFrames.runner",
+      "locale": "ar-u-nu-latn",
+      "message": "المشغّل على هذا الجهاز",
+      "args": {},
+      "expected": "المشغّل على هذا الجهاز"
+    },
+    {
+      "id": "ar systemFrames.backgroundLead",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يزال ثلاثة وكلاء يعملون. يمكنك رؤيتهم من قائمة النظام أو الشريط وإيقاف النظام من هناك.",
+      "args": {},
+      "expected": "لا يزال ثلاثة وكلاء يعملون. يمكنك رؤيتهم من قائمة النظام أو الشريط وإيقاف النظام من هناك."
+    },
+    {
+      "id": "ar systemFrames.gotIt",
+      "locale": "ar-u-nu-latn",
+      "message": "فهمت",
+      "args": {},
+      "expected": "فهمت"
+    },
+    {
+      "id": "ar systemFrames.stopTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "هل تريد إيقاف النظام؟",
+      "args": {},
+      "expected": "هل تريد إيقاف النظام؟"
+    },
+    {
+      "id": "ar systemFrames.stopLead",
+      "locale": "ar-u-nu-latn",
+      "message": "يعمل ثلاثة وكلاء الآن. يتوقف التشغيل عند نقطة حفظ ويُستأنف بعد بدء النظام من جديد. وتتوقف الطرفيات وخوادم التطوير.",
+      "args": {},
+      "expected": "يعمل ثلاثة وكلاء الآن. يتوقف التشغيل عند نقطة حفظ ويُستأنف بعد بدء النظام من جديد. وتتوقف الطرفيات وخوادم التطوير."
+    },
+    {
+      "id": "ar systemFrames.updateTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "هل تريد تثبيت التحديث {version}؟",
+      "args": {
+        "version": "0.1.1"
+      },
+      "expected": "هل تريد تثبيت التحديث 0.1.1؟"
+    },
+    {
+      "id": "ar systemFrames.removeTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "هل تريد إزالة الخدمة؟",
+      "args": {},
+      "expected": "هل تريد إزالة الخدمة؟"
+    },
+    {
+      "id": "ar systemFrames.updateDuration",
+      "locale": "ar-u-nu-latn",
+      "message": "يستغرق التحديث نحو دقيقة.",
+      "args": {},
+      "expected": "يستغرق التحديث نحو دقيقة."
+    },
+    {
+      "id": "ar systemFrames.removeLead",
+      "locale": "ar-u-nu-latn",
+      "message": "يتوقف النظام ولا يبدأ عند تسجيل الدخول بعد الإزالة.",
+      "args": {},
+      "expected": "يتوقف النظام ولا يبدأ عند تسجيل الدخول بعد الإزالة."
+    },
+    {
+      "id": "ar systemFrames.installRestart",
+      "locale": "ar-u-nu-latn",
+      "message": "ثبّت وأعد التشغيل",
+      "args": {},
+      "expected": "ثبّت وأعد التشغيل"
+    },
+    {
+      "id": "ar systemFrames.later",
+      "locale": "ar-u-nu-latn",
+      "message": "لاحقاً",
+      "args": {},
+      "expected": "لاحقاً"
+    },
+    {
+      "id": "ar systemFrames.repositoriesStay",
+      "locale": "ar-u-nu-latn",
+      "message": "تبقى مشاريعك في مستودعاتها في الحالتين.",
+      "args": {},
+      "expected": "تبقى مشاريعك في مستودعاتها في الحالتين."
+    },
+    {
+      "id": "ar systemFrames.keepData",
+      "locale": "ar-u-nu-latn",
+      "message": "احتفظ ببياناتي على هذا الجهاز",
+      "args": {},
+      "expected": "احتفظ ببياناتي على هذا الجهاز"
+    },
+    {
+      "id": "ar systemFrames.deleteData",
+      "locale": "ar-u-nu-latn",
+      "message": "احذف لوحاتي وسجلي وذاكرتي وإعداداتي",
+      "args": {},
+      "expected": "احذف لوحاتي وسجلي وذاكرتي وإعداداتي"
+    },
+    {
+      "id": "ar systemFrames.deleteWarning",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يمكن استرجاع البيانات المحذوفة.",
+      "args": {},
+      "expected": "لا يمكن استرجاع البيانات المحذوفة."
+    },
+    {
+      "id": "ar systemFrames.updatePause",
+      "locale": "ar-u-nu-latn",
+      "message": "تتوقف عمليات التشغيل الثلاث عند نقطة حفظ وتُستأنف بعد التحديث.",
+      "args": {},
+      "expected": "تتوقف عمليات التشغيل الثلاث عند نقطة حفظ وتُستأنف بعد التحديث."
+    },
+    {
+      "id": "ar systemFrames.updateTerminals",
+      "locale": "ar-u-nu-latn",
+      "message": "يُعاد تشغيل الطرفيات وخوادم التطوير. وتُفقد المدخلات غير المحفوظة في الطرفيات.",
+      "args": {},
+      "expected": "يُعاد تشغيل الطرفيات وخوادم التطوير. وتُفقد المدخلات غير المحفوظة في الطرفيات."
+    },
+    {
+      "id": "ar systemFrames.updateNotch",
+      "locale": "ar-u-nu-latn",
+      "message": "يظل الشريط مفتوحاً ويعرض التقدّم.",
+      "args": {},
+      "expected": "يظل الشريط مفتوحاً ويعرض التقدّم."
+    },
+    {
+      "id": "ar systemFrames.upSixDays",
+      "locale": "ar-u-nu-latn",
+      "message": "يعمل منذ ستة أيام",
+      "args": {},
+      "expected": "يعمل منذ ستة أيام"
+    },
+    {
+      "id": "ar systemFrames.agentsWorking",
+      "locale": "ar-u-nu-latn",
+      "message": "الوكلاء الذين يعملون",
+      "args": {},
+      "expected": "الوكلاء الذين يعملون"
+    },
+    {
+      "id": "ar systemFrames.needsTwo",
+      "locale": "ar-u-nu-latn",
+      "message": "عنصران يحتاجان إليك",
+      "args": {},
+      "expected": "عنصران يحتاجان إليك"
+    },
+    {
+      "id": "ar systemFrames.cpuLimit",
+      "locale": "ar-u-nu-latn",
+      "message": "الحد ⁦60%⁩",
+      "args": {},
+      "expected": "الحد ⁦60%⁩"
+    },
+    {
+      "id": "ar systemFrames.memoryLimit",
+      "locale": "ar-u-nu-latn",
+      "message": "الحد اثنا عشر غيغابايت",
+      "args": {},
+      "expected": "الحد اثنا عشر غيغابايت"
+    },
+    {
+      "id": "ar systemFrames.belongs",
+      "locale": "ar-u-nu-latn",
+      "message": "يتبع",
+      "args": {},
+      "expected": "يتبع"
+    },
+    {
+      "id": "ar systemFrames.state",
+      "locale": "ar-u-nu-latn",
+      "message": "الحالة",
+      "args": {},
+      "expected": "الحالة"
+    },
+    {
+      "id": "ar systemFrames.uptime",
+      "locale": "ar-u-nu-latn",
+      "message": "مدة التشغيل",
+      "args": {},
+      "expected": "مدة التشغيل"
+    },
+    {
+      "id": "ar systemFrames.recently",
+      "locale": "ar-u-nu-latn",
+      "message": "اثنتا عشرة دقيقة",
+      "args": {},
+      "expected": "اثنتا عشرة دقيقة"
+    },
+    {
+      "id": "ar systemFrames.processActions",
+      "locale": "ar-u-nu-latn",
+      "message": "إجراءات {name}",
+      "args": {
+        "name": "server"
+      },
+      "expected": "إجراءات server"
+    },
+    {
+      "id": "ar membersFrames.inviteTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "ادعُ عضواً",
+      "args": {},
+      "expected": "ادعُ عضواً"
+    },
+    {
+      "id": "ar membersFrames.inviteLead",
+      "locale": "ar-u-nu-latn",
+      "message": "يتلقى المدعو رابطاً يُستخدم مرة واحدة وتنتهي صلاحيته بعد سبعة أيام.",
+      "args": {},
+      "expected": "يتلقى المدعو رابطاً يُستخدم مرة واحدة وتنتهي صلاحيته بعد سبعة أيام."
+    },
+    {
+      "id": "ar membersFrames.sendInvite",
+      "locale": "ar-u-nu-latn",
+      "message": "أرسل الدعوة",
+      "args": {},
+      "expected": "أرسل الدعوة"
+    },
+    {
+      "id": "ar membersFrames.email",
+      "locale": "ar-u-nu-latn",
+      "message": "عنوان البريد الإلكتروني",
+      "args": {},
+      "expected": "عنوان البريد الإلكتروني"
+    },
+    {
+      "id": "ar membersFrames.access",
+      "locale": "ar-u-nu-latn",
+      "message": "الوصول",
+      "args": {},
+      "expected": "الوصول"
+    },
+    {
+      "id": "ar membersFrames.allProjects",
+      "locale": "ar-u-nu-latn",
+      "message": "العمل، كل المشاريع",
+      "args": {},
+      "expected": "العمل، كل المشاريع"
+    },
+    {
+      "id": "ar membersFrames.chooseProjects",
+      "locale": "ar-u-nu-latn",
+      "message": "المشاريع التي أختارها فقط",
+      "args": {},
+      "expected": "المشاريع التي أختارها فقط"
+    },
+    {
+      "id": "ar membersFrames.copyInvite",
+      "locale": "ar-u-nu-latn",
+      "message": "انسخ رابط دعوة بدلاً من ذلك",
+      "args": {},
+      "expected": "انسخ رابط دعوة بدلاً من ذلك"
+    },
+    {
+      "id": "ar membersFrames.noMethods",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد طريقة بعد",
+      "args": {},
+      "expected": "لا توجد طريقة بعد"
+    },
+    {
+      "id": "ar membersFrames.bothMethods",
+      "locale": "ar-u-nu-latn",
+      "message": "مفتاح مرور وكلمة مرور",
+      "args": {},
+      "expected": "مفتاح مرور وكلمة مرور"
+    },
+    {
+      "id": "ar membersFrames.passkey",
+      "locale": "ar-u-nu-latn",
+      "message": "مفتاح مرور",
+      "args": {},
+      "expected": "مفتاح مرور"
+    },
+    {
+      "id": "ar membersFrames.invitedToday",
+      "locale": "ar-u-nu-latn",
+      "message": "أُرسلت الدعوة اليوم",
+      "args": {},
+      "expected": "أُرسلت الدعوة اليوم"
+    },
+    {
+      "id": "ar membersFrames.invitedEarlier",
+      "locale": "ar-u-nu-latn",
+      "message": "أُرسلت الدعوة قبل تسعة أيام",
+      "args": {},
+      "expected": "أُرسلت الدعوة قبل تسعة أيام"
+    },
+    {
+      "id": "ar membersFrames.removedToday",
+      "locale": "ar-u-nu-latn",
+      "message": "أُزيل اليوم",
+      "args": {},
+      "expected": "أُزيل اليوم"
+    },
+    {
+      "id": "ar membersFrames.now",
+      "locale": "ar-u-nu-latn",
+      "message": "الآن",
+      "args": {},
+      "expected": "الآن"
+    },
+    {
+      "id": "ar membersFrames.accepted",
+      "locale": "ar-u-nu-latn",
+      "message": "قُبلت الدعوة اليوم",
+      "args": {},
+      "expected": "قُبلت الدعوة اليوم"
+    },
+    {
+      "id": "ar membersFrames.cannotSignIn",
+      "locale": "ar-u-nu-latn",
+      "message": "يتعذّر تسجيل الدخول",
+      "args": {},
+      "expected": "يتعذّر تسجيل الدخول"
+    },
+    {
+      "id": "ar membersFrames.lead",
+      "locale": "ar-u-nu-latn",
+      "message": "الأشخاص الذين يمكنهم تسجيل الدخول إلى هذا النظام وما يُسمح لهم به.",
+      "args": {},
+      "expected": "الأشخاص الذين يمكنهم تسجيل الدخول إلى هذا النظام وما يُسمح لهم به."
+    },
+    {
+      "id": "ar membersFrames.person",
+      "locale": "ar-u-nu-latn",
+      "message": "الشخص",
+      "args": {},
+      "expected": "الشخص"
+    },
+    {
+      "id": "ar membersFrames.lastSeen",
+      "locale": "ar-u-nu-latn",
+      "message": "آخر ظهور",
+      "args": {},
+      "expected": "آخر ظهور"
+    },
+    {
+      "id": "ar membersFrames.actions",
+      "locale": "ar-u-nu-latn",
+      "message": "الإجراءات",
+      "args": {},
+      "expected": "الإجراءات"
+    },
+    {
+      "id": "ar membersFrames.memberActions",
+      "locale": "ar-u-nu-latn",
+      "message": "إجراءات {name}",
+      "args": {
+        "name": "Layla"
+      },
+      "expected": "إجراءات Layla"
+    },
+    {
+      "id": "ar membersFrames.ownerLead",
+      "locale": "ar-u-nu-latn",
+      "message": "الحساب الأول هو حساب مالك. لا يمكن إزالة المالك الأخير.",
+      "args": {},
+      "expected": "الحساب الأول هو حساب مالك. لا يمكن إزالة المالك الأخير."
+    },
+    {
+      "id": "ar membersFrames.states",
+      "locale": "ar-u-nu-latn",
+      "message": "اعرض حالات الأعضاء",
+      "args": {},
+      "expected": "اعرض حالات الأعضاء"
+    },
+    {
+      "id": "ar membersFrames.allMembers",
+      "locale": "ar-u-nu-latn",
+      "message": "كل الأعضاء",
+      "args": {},
+      "expected": "كل الأعضاء"
+    },
+    {
+      "id": "ar membersFrames.roleAccess",
+      "locale": "ar-u-nu-latn",
+      "message": "الدور والوصول",
+      "args": {},
+      "expected": "الدور والوصول"
+    },
+    {
+      "id": "ar membersFrames.roleLead",
+      "locale": "ar-u-nu-latn",
+      "message": "ما يمكن لهذا الشخص فعله في النظام.",
+      "args": {},
+      "expected": "ما يمكن لهذا الشخص فعله في النظام."
+    },
+    {
+      "id": "ar membersFrames.projects",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحات العمل والمشاريع",
+      "args": {},
+      "expected": "مساحات العمل والمشاريع"
+    },
+    {
+      "id": "ar membersFrames.methodSet",
+      "locale": "ar-u-nu-latn",
+      "message": "مُفعّلة",
+      "args": {},
+      "expected": "مُفعّلة"
+    },
+    {
+      "id": "ar membersFrames.noDevices",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد جلسة نشطة",
+      "args": {},
+      "expected": "لا توجد جلسة نشطة"
+    },
+    {
+      "id": "ar membersFrames.lastSeenAt",
+      "locale": "ar-u-nu-latn",
+      "message": "آخر ظهور {time}",
+      "args": {
+        "time": "yesterday"
+      },
+      "expected": "آخر ظهور yesterday"
+    },
+    {
+      "id": "ar membersFrames.signOutAll",
+      "locale": "ar-u-nu-latn",
+      "message": "أنه كل جلسة لهذا العضو",
+      "args": {},
+      "expected": "أنه كل جلسة لهذا العضو"
+    },
+    {
+      "id": "ar membersFrames.signOutLead",
+      "locale": "ar-u-nu-latn",
+      "message": "يمكن للعضو تسجيل الدخول مجدداً بمفتاح مرور أو كلمة مرور.",
+      "args": {},
+      "expected": "يمكن للعضو تسجيل الدخول مجدداً بمفتاح مرور أو كلمة مرور."
+    },
+    {
+      "id": "ar membersFrames.signOut",
+      "locale": "ar-u-nu-latn",
+      "message": "سجّل الخروج",
+      "args": {},
+      "expected": "سجّل الخروج"
+    },
+    {
+      "id": "ar membersFrames.removeLead",
+      "locale": "ar-u-nu-latn",
+      "message": "يُسجَّل خروج العضو من كل الأجهزة، ويبقى عمله في المشاريع.",
+      "args": {},
+      "expected": "يُسجَّل خروج العضو من كل الأجهزة، ويبقى عمله في المشاريع."
+    },
+    {
+      "id": "ar membersFrames.lastOwner",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يمكن إزالة المالك الأخير",
+      "args": {},
+      "expected": "لا يمكن إزالة المالك الأخير"
+    },
+    {
+      "id": "ar membersFrames.lastOwnerLead",
+      "locale": "ar-u-nu-latn",
+      "message": "يحتاج كل تثبيت إلى مالك. امنح شخصاً آخر دور المالك قبل إزالة هذا الحساب.",
+      "args": {},
+      "expected": "يحتاج كل تثبيت إلى مالك. امنح شخصاً آخر دور المالك قبل إزالة هذا الحساب."
+    },
+    {
+      "id": "ar membersFrames.newOwner",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر مالكاً جديداً",
+      "args": {},
+      "expected": "اختر مالكاً جديداً"
+    },
+    {
+      "id": "ar membersFrames.noCandidate",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يوجد عضو نشط يمكنه تولّي هذا الدور بعد.",
+      "args": {},
+      "expected": "لا يوجد عضو نشط يمكنه تولّي هذا الدور بعد."
+    },
+    {
+      "id": "ar membersFrames.system",
+      "locale": "ar-u-nu-latn",
+      "message": "نظام الاستوديو",
+      "args": {},
+      "expected": "نظام الاستوديو"
+    },
+    {
+      "id": "ar membersFrames.signInFooter",
+      "locale": "ar-u-nu-latn",
+      "message": "خاص وعلى أجهزتك.",
+      "args": {},
+      "expected": "خاص وعلى أجهزتك."
+    },
+    {
+      "id": "ar membersFrames.yourEmail",
+      "locale": "ar-u-nu-latn",
+      "message": "بريدك الإلكتروني",
+      "args": {},
+      "expected": "بريدك الإلكتروني"
+    },
+    {
+      "id": "ar membersFrames.signInLead",
+      "locale": "ar-u-nu-latn",
+      "message": "أنت تسجّل الدخول إلى النظام المذكور أعلاه.",
+      "args": {},
+      "expected": "أنت تسجّل الدخول إلى النظام المذكور أعلاه."
     },
     {
       "id": "en syntax: exact value wins over its category",

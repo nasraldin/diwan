@@ -7,7 +7,7 @@ import { ApprovalPreview } from "./approval.js";
 import { AssistantHandoffPreview } from "./assistant-handoff.js";
 import { AssistantPreview, TerminalPreview } from "./assistant-terminal.js";
 import { HomePreview, InboxPreview } from "./dashboard.js";
-import { MembersPreview, SystemStatusPreview } from "./installation.js";
+import { MembersPreview } from "./installation.js";
 import { LanguagesPreview } from "./languages.js";
 import {
   AutomationsPreview,
@@ -27,6 +27,7 @@ import { DesktopCoverPreview, ExplorationsPreview } from "./references.js";
 import { ServiceSetupPreview } from "./service-setup.js";
 import { SettingsPreview } from "./settings.js";
 import { SystemControlsPreview } from "./system-controls.js";
+import { SystemStatusPreview } from "./system-status.js";
 import { BoardPreview, RunPreview } from "./work.js";
 import { WorkspaceSetupPreview } from "./workspace-setup.js";
 
@@ -160,6 +161,7 @@ export function DesignPreviewScreen({
   const { t } = useT();
   const installation = {
     "app-level": AppLevelPreview,
+    "system-settings": () => <SystemStatusPreview settings />,
     "app-level-machines": AppMachinesPreview,
     "app-level-usage": AppUsagePreview,
   };
@@ -225,6 +227,8 @@ export function DesignPreviewScreen({
     (Object.hasOwn(lifecyclePreviewLabels, screen) ||
       [
         "home",
+        "service",
+        "members",
         "board",
         "board-list",
         "task",

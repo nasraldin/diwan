@@ -26,7 +26,7 @@ export const installationPreviewRoutes = {
   "app-usage": "app-level-usage",
   system: "system-controls",
   members: "members",
-  "app-settings": "service",
+  "app-settings": "system-settings",
 } as const;
 
 export const lifecyclePreviewLabels = {

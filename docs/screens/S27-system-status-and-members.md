@@ -125,4 +125,4 @@ Not designed; follows with the iOS app.
 
 ## Desktop UI on this branch
 
-The live startup screen shows reported service states and progress. System and Members design previews cover service controls, invitations, user details, member sign-in and the last-owner guard using examples.
+The live startup screen shows reported service states and progress. System Status previews show the stopped, unreachable and starting states, the background notice over Processes, and the System settings confirmations. The tray preview renders the running and stopped menus in the app. Members previews use the installation table, a centred invitation dialog, a full member detail page, and the last-Owner guard. Member sign-in uses the first-run brand layout. All service and member actions use local preview state.

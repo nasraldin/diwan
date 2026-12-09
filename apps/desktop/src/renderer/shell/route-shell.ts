@@ -69,7 +69,7 @@ export function useSignedInShellDefaults(
         const preview = (
           Object.keys(installationPreviewRoutes) as (keyof typeof installationPreviewRoutes)[]
         ).find((id) => installationPreviewRoutes[id] === route.screen);
-        appLevel = preview !== undefined;
+        appLevel = preview !== undefined || route.screen === "service";
         workspacePreview =
           route.screen !== undefined &&
           ["home", "palette", "approval", "approval-deny", "inbox", "workspace-setup"].includes(
@@ -96,13 +96,27 @@ export function useSignedInShellDefaults(
             ? "board"
             : previewAgents
               ? "agents"
-              : preview;
+              : route.screen === "service"
+                ? "system"
+                : preview;
         trail = [
           {
             id: "design",
             content: t(preview === undefined ? "designPreview.title" : labels[preview]),
           },
         ];
+        if (route.screen === "service") {
+          trail = [
+            { id: "system", content: t("nav.system") },
+            { id: "processes", content: t("installation.processes") },
+          ];
+        }
+        if (route.screen === "system-settings") {
+          trail = [
+            { id: "settings", content: t("nav.settings") },
+            { id: "system", content: t("nav.system") },
+          ];
+        }
         if (route.screen === "workspace-setup") {
           trail = [
             { id: "workspaces", content: t("nav.workspaces") },

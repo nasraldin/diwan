@@ -2528,5 +2528,35 @@
     "args": {
       "key": "AJR-147"
     }
+  },
+  "systemFrames.updateReady": {
+    "where": ["Desktop installation design preview"],
+    "args": {
+      "version": "0.1.1"
+    }
+  },
+  "systemFrames.updateTitle": {
+    "where": ["Desktop installation design preview"],
+    "args": {
+      "version": "0.1.1"
+    }
+  },
+  "systemFrames.processActions": {
+    "where": ["Desktop installation design preview"],
+    "args": {
+      "name": "server"
+    }
+  },
+  "membersFrames.memberActions": {
+    "where": ["Desktop installation design preview"],
+    "args": {
+      "name": "Layla"
+    }
+  },
+  "membersFrames.lastSeenAt": {
+    "where": ["Desktop installation design preview"],
+    "args": {
+      "time": "yesterday"
+    }
   }
 }

@@ -1,6 +1,8 @@
 import {
   CapsuleButton,
   ConfirmationCard,
+  GlassIconButton,
+  KpiTile,
   EmptyState,
   InlineAlert,
   LicenceCard,
@@ -19,12 +21,24 @@ import { PreviewHeading, PreviewRows } from "./lifecycle.js";
 const systemTabs = ["processes", "resources", "licences", "modules"] as const;
 type SystemTab = (typeof systemTabs)[number];
 
-export function SystemControlsPreview(): React.JSX.Element {
+export function SystemControlsPreview({
+  statusBackdrop = false,
+  onStop,
+}: Readonly<{ statusBackdrop?: boolean; onStop?: () => void }> = {}): React.JSX.Element {
   const { t } = useT();
   const [tab, setTab] = useState<SystemTab>("processes");
   return (
     <div className="dw-review-section">
-      <PreviewHeading title={t("systemControls.title")} body={t("installation.systemLead")} />
+      <PreviewHeading
+        title={t(statusBackdrop ? "nav.system" : "systemControls.title")}
+        body={t("installation.systemLead")}
+      >
+        {onStop && (
+          <CapsuleButton variant="Glass" icon="Stop" onClick={onStop}>
+            {t("systemPreview.stop")}
+          </CapsuleButton>
+        )}
+      </PreviewHeading>
       <Tabs
         idPrefix="system-controls"
         label={t("nav.system")}
@@ -40,7 +54,7 @@ export function SystemControlsPreview(): React.JSX.Element {
         id={`system-controls-panel-${tab}`}
         aria-labelledby={`system-controls-tab-${tab}`}
       >
-        {tab === "processes" && <ProcessesExample />}
+        {tab === "processes" && <ProcessesExample statusBackdrop={statusBackdrop} />}
         {tab === "resources" && <ResourcesExample />}
         {tab === "licences" && <LicencesExample />}
         {tab === "modules" && <ModulesExample />}
@@ -50,6 +64,8 @@ export function SystemControlsPreview(): React.JSX.Element {
 }
 
 const processes = [
+  { name: "server", used: "180 MB", limit: "512 MB", kind: "core" },
+  { name: "neo4j", used: "1.1 GB", limit: "2 GB", kind: "core" },
   { name: "postgres", used: "420 MB", limit: "2 GB", kind: "core" },
   { name: "temporal", used: "310 MB", limit: "1 GB", kind: "core" },
   { name: "runner", used: "240 MB", limit: "1 GB", kind: "runner" },
@@ -60,7 +76,9 @@ const processes = [
 type SampleProcess = (typeof processes)[number];
 type ProcessAction = "stop" | "forceStop" | "disable" | "restart";
 
-function ProcessesExample(): React.JSX.Element {
+function ProcessesExample({
+  statusBackdrop,
+}: Readonly<{ statusBackdrop: boolean }>): React.JSX.Element {
   const { t } = useT();
   const [process, setProcess] = useState<SampleProcess>();
   const [action, setAction] = useState<ProcessAction>();
@@ -71,15 +89,17 @@ function ProcessesExample(): React.JSX.Element {
 
   return (
     <div className="dw-review-section">
-      <Toggle
-        checked={readOnly}
-        label={t("common.readOnly")}
-        onChange={(value) => {
-          setReadOnly(value);
-          setAction(undefined);
-        }}
-      />
-      {leftovers && (
+      {!statusBackdrop && (
+        <Toggle
+          checked={readOnly}
+          label={t("common.readOnly")}
+          onChange={(value) => {
+            setReadOnly(value);
+            setAction(undefined);
+          }}
+        />
+      )}
+      {leftovers && !statusBackdrop && (
         <InlineAlert
           tone="Warning"
           title={t("systemControls.leftovers")}
@@ -95,39 +115,105 @@ function ProcessesExample(): React.JSX.Element {
           }
         />
       )}
-      {(["core", "runner", "work", "modules", "local"] as const).map((group) => (
-        <details className="dw-review-card" key={group} open>
-          <summary>{t(`systemControls.processGroup.${group}`)}</summary>
-          {group === "modules" ? (
-            <p>{t("systemControls.emptyGroup")}</p>
-          ) : (
-            <PreviewRows
-              title={t("installation.processes")}
-              rows={processes
-                .filter(({ kind }) => kind === group)
-                .map((sample) => ({
-                  id: sample.name,
-                  title: <bdi>{sample.name}</bdi>,
-                  description: <bdi dir="ltr">{sample.used}</bdi>,
-                  end: (
-                    <div className="dw-review-actions">
-                      <Tag tone="neutral">{status(sample.name)}</Tag>
-                      <CapsuleButton
-                        variant="Glass"
+      <div className="dw-preview-metrics dw-system-process-metrics">
+        <KpiTile
+          label={t("nav.system")}
+          value={t("status.running")}
+          caption={t("systemFrames.upSixDays")}
+        />
+        <KpiTile
+          label={t("systemFrames.agentsWorking")}
+          value="3"
+          caption={t("systemFrames.needsTwo")}
+        />
+        <KpiTile label={t("installation.cpu")} value="18%" caption={t("systemFrames.cpuLimit")} />
+        <KpiTile
+          label={t("installation.memory")}
+          value="5.2 GB"
+          caption={t("systemFrames.memoryLimit")}
+        />
+      </div>
+      <div className="dw-installation-table">
+        <table aria-label={t("installation.processes")}>
+          <thead>
+            <tr>
+              {[
+                t("installation.name"),
+                t("systemFrames.belongs"),
+                t("systemFrames.state"),
+                t("installation.cpu"),
+                t("installation.memory"),
+                t("systemFrames.uptime"),
+                t("membersFrames.actions"),
+              ].map((label) => (
+                <th key={label} scope="col">
+                  {label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          {(["core", "runner", "work", "modules", "local"] as const).map((group) => {
+            const items = processes.filter(({ kind }) => kind === group);
+            return (
+              <tbody key={group}>
+                <tr className="dw-system-process-group">
+                  <th scope="rowgroup" colSpan={7}>
+                    {t(`systemControls.processGroup.${group}`)} · {items.length}
+                  </th>
+                </tr>
+                {items.length === 0 && !statusBackdrop && (
+                  <tr>
+                    <td colSpan={7}>{t("systemControls.emptyGroup")}</td>
+                  </tr>
+                )}
+                {items.map((sample) => (
+                  <tr key={sample.name}>
+                    <th scope="row">
+                      <bdi className="dw-type-mono-s" dir="ltr">
+                        {sample.name}
+                      </bdi>
+                    </th>
+                    <td>
+                      {group === "work" ? (
+                        <bdi dir="ltr">Ajrly · AJR-142</bdi>
+                      ) : group === "runner" ? (
+                        t("installation.thisMachine")
+                      ) : (
+                        "–"
+                      )}
+                    </td>
+                    <td>
+                      <Tag tone={overrides[sample.name] === undefined ? "running" : "neutral"}>
+                        {status(sample.name)}
+                      </Tag>
+                    </td>
+                    <td>
+                      <bdi dir="ltr">{group === "work" ? "9%" : "2%"}</bdi>
+                    </td>
+                    <td>
+                      <bdi dir="ltr">{sample.used}</bdi>
+                    </td>
+                    <td>
+                      {t(group === "work" ? "systemFrames.recently" : "systemFrames.upSixDays")}
+                    </td>
+                    <td>
+                      <GlassIconButton
+                        icon="More"
+                        size="SM"
+                        label={t("systemFrames.processActions", { name: sample.name })}
                         onClick={() => {
                           setProcess(sample);
                           setAction(undefined);
                         }}
-                      >
-                        {t("common.open")}
-                      </CapsuleButton>
-                    </div>
-                  ),
-                }))}
-            />
-          )}
-        </details>
-      ))}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            );
+          })}
+        </table>
+      </div>
       {process !== undefined && (
         <SideSheetShell
           open
