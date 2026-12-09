@@ -8,6 +8,7 @@ import {
   CreateOwnerResult,
   type RefreshSessionRequest,
   RunnerEnrollment,
+  RunnerList,
   type RunSpec,
   TokenPair,
 } from "@diwan/contracts";
@@ -404,10 +405,12 @@ describe("desktop shell", () => {
     const banner = page.locator('.dw-banner[data-tone="offline"]');
     await banner.waitFor({ state: "detached", timeout: 30_000 });
     await controlNode(dataDir, "stop");
+    let restartStartedAt = 0;
     try {
       await banner.waitFor({ timeout: 30_000 });
       await page.getByRole("heading", { name: "Running now" }).waitFor();
     } finally {
+      restartStartedAt = Date.now();
       await controlNode(dataDir, "start");
     }
     await banner.waitFor({ state: "detached", timeout: 60_000 });
@@ -418,6 +421,21 @@ describe("desktop shell", () => {
       .poll(() => page.getByRole("heading", { name: "Runs today" }).isVisible(), {
         timeout: 45_000,
       })
+      .toBe(true);
+
+    // The desktop's event stream can reconnect before the machine has sent its hello.
+    await expect
+      .poll(
+        async () => {
+          const { runners } = RunnerList.parse(await apiJson("/v1/runners"));
+          const runner = runners.find(({ id }) => id === daemon?.machine.runnerId);
+          return (
+            runner?.state === "online" &&
+            Date.parse(runner.lastHeartbeatAt ?? "") >= restartStartedAt
+          );
+        },
+        { timeout: 60_000 },
+      )
       .toBe(true);
   });
 
