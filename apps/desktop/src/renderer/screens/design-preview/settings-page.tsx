@@ -5,20 +5,18 @@ import {
   InlineAlert,
   ScopeSwitcher,
   SectionHeader,
-  SegmentedControl,
   SettingsGroup,
   SettingsRow,
   Tag,
   TextField,
-  ThemeCard,
   type IconName,
 } from "@diwan/ui";
 import { useState } from "react";
 
 import { useT } from "../../i18n.js";
 import { navigate } from "../../route.js";
-import { useUiPrefs } from "../../ui-prefs.js";
 import { PreviewHeading, PreviewRows } from "./lifecycle.js";
+import { SettingsAppearanceCards } from "./settings-appearance.js";
 import { PolicyExamples, PolicyRulesExamples } from "./settings-policy.js";
 import { SettingsPreviewPanel } from "./settings.js";
 
@@ -117,7 +115,7 @@ export function SettingsPagePreview(): React.JSX.Element {
         {section === "skills" && <PageSkills />}
         {section === "projects" && <PageProject />}
         {section === "devices" && <PageDevices />}
-        {section === "appearance" && <PageAppearance />}
+        {section === "appearance" && <SettingsAppearanceCards />}
         {section === "activity" && <PageActivity />}
       </section>
     </div>
@@ -360,66 +358,6 @@ function PageDevices(): React.JSX.Element {
         }
       />
     </>
-  );
-}
-
-function PageAppearance(): React.JSX.Element {
-  const { t, locale, setLocale } = useT();
-  const { prefs, setUiPrefs } = useUiPrefs();
-  const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
-  return (
-    <div className="dw-review-section" data-density={density}>
-      <SectionHeader label={t("settingsScenes.theme")} />
-      <div className="dw-review-actions">
-        {(["system", "light", "dark"] as const).map((id) => (
-          <ThemeCard
-            key={id}
-            label={t(`languageScenes.theme.${id}`)}
-            theme={id === "dark" ? "dark" : "light"}
-            sampleText="Aa"
-            selected={prefs.theme === id}
-            onSelect={() => {
-              void setUiPrefs({ theme: id });
-            }}
-          />
-        ))}
-      </div>
-      <SettingsGroup>
-        <SettingsRow
-          label={t("languageScenes.density")}
-          control={
-            <SegmentedControl
-              name="page-density"
-              label={t("languageScenes.density")}
-              value={density}
-              onChange={setDensity}
-              options={[
-                { value: "comfortable", label: t("languageScenes.comfortable") },
-                { value: "compact", label: t("languageScenes.compact") },
-              ]}
-            />
-          }
-        />
-        <SettingsRow
-          label={t("shell.language")}
-          description={t("prefs.language.deviceDesc")}
-          control={
-            <SegmentedControl
-              name="settings-page-language"
-              label={t("shell.language")}
-              value={locale}
-              onChange={(next) => {
-                void setLocale(next);
-              }}
-              options={[
-                { value: "en", label: "EN", lang: "en" },
-                { value: "ar", label: "العربية", lang: "ar" },
-              ]}
-            />
-          }
-        />
-      </SettingsGroup>
-    </div>
   );
 }
 

@@ -289,7 +289,7 @@ Preview route or entry point: `usage`, `library`. [Figma page](https://www.figma
 
 ## 06 · Settings & Policies
 
-Preview route or entry point: `settings`. [Figma page](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=1-8)
+Full-page preview: `settings-page`. Dialog preview: `settings`. The older Appearance cards and the newer Appearance options are at `settings-appearance-cards` and `settings-appearance-options`. [Figma page](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=1-8)
 
 | Figma state | Variant node IDs | Review |
 |---|---|---|
@@ -308,42 +308,42 @@ Preview route or entry point: `settings`. [Figma page](https://www.figma.com/des
 | [S09 · Settings · Appearance](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=114-135521) | `114:135521`, `114:136214`, `114:136540`, `114:136986` | Compared in four variants |
 | [S09 · Settings · Activity](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=114-137433) | `114:137433`, `114:137810`, `114:138187`, `114:138684` | Compared in four variants |
 | [S09 · Settings · Autonomy · Collapsed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=128-167008) | `128:167008`, `128:167489`, `128:167963`, `128:168515` | Compared in four variants |
-| [S09 · Settings · Modal · Appearance](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=210-16675) | `210:16675`, `210:16980`, `210:17283`, `210:17588` | Route mapped |
-| [S09 · Settings · Modal · Search results](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=214-17883) | `214:17883`, `214:18169`, `214:18448`, `214:18734` | Route mapped |
-| [S09 · Settings · Modal · Search no results](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=214-19013) | `214:19013`, `214:19243`, `214:19472`, `214:19702` | Route mapped |
-| [S09 · Settings · Modal · Locked and linked](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=214-19931) | `214:19931`, `214:20225`, `214:20512`, `214:20806` | Route mapped |
-| [S09 · Settings · Modal · Sign in again](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=214-21093) | `214:21093`, `214:21328`, `214:21563`, `214:21798` | Route mapped |
+| [S09 · Settings · Modal · Appearance](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=210-16675) | `210:16675`, `210:16980`, `210:17283`, `210:17588` | Compared in four variants |
+| [S09 · Settings · Modal · Search results](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=214-17883) | `214:17883`, `214:18169`, `214:18448`, `214:18734` | Compared in four variants |
+| [S09 · Settings · Modal · Search no results](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=214-19013) | `214:19013`, `214:19243`, `214:19472`, `214:19702` | Compared in four variants |
+| [S09 · Settings · Modal · Locked and linked](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=214-19931) | `214:19931`, `214:20225`, `214:20512`, `214:20806` | Compared in four variants |
+| [S09 · Settings · Modal · Sign in again](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=214-21093) | `214:21093`, `214:21328`, `214:21563`, `214:21798` | Compared in four variants |
 | [S09 · Settings · Modal · Account](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=223-21528) | `223:21528`, `223:21843`, `223:22151`, `223:22466` | Interaction checked |
-| [S09 · Settings · Modal · Sign-in and security](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=223-22774) | `223:22774`, `223:23097`, `223:23420`, `223:23743` | Route mapped |
-| [S09 · Settings · Modal · Appearance (new)](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=223-24066) | `223:24066`, `223:24420`, `223:24774`, `223:25128` | Route mapped |
+| [S09 · Settings · Modal · Sign-in and security](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=223-22774) | `223:22774`, `223:23097`, `223:23420`, `223:23743` | Compared in four variants |
+| [S09 · Settings · Modal · Appearance (new)](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=223-24066) | `223:24066`, `223:24420`, `223:24774`, `223:25128` | Compared in four variants |
 | [S09 · Settings · Modal · Language](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=223-25482) | `223:25482`, `223:25756`, `223:26030`, `223:26304` | Interaction checked |
-| [S09 · Settings · Modal · Keyboard](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=224-24385) | `224:24385`, `224:24683`, `224:24975`, `224:25273` | Route mapped |
-| [S09 · Settings · Modal · Assistant](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=224-25565) | `224:25565`, `224:25865`, `224:26165`, `224:26465` | Route mapped |
-| [S09 · Settings · Modal · Notifications](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=224-26765) | `224:26765`, `224:27068`, `224:27371`, `224:27674` | Route mapped |
-| [S09 · Settings · Modal · Notch](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=224-27977) | `224:27977`, `224:28248`, `224:28519`, `224:28790` | Route mapped |
-| [S09 · Settings · Modal · Preview features](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=224-29061) | `224:29061`, `224:29317`, `224:29573`, `224:29829` | Route mapped |
-| [S09 · Settings · Modal · Autonomy and policy](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=225-28261) | `225:28261`, `225:28586`, `225:28904`, `225:29229` | Route mapped |
-| [S09 · Settings · Modal · Agents and runs](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=225-29547) | `225:29547`, `225:29870`, `225:30193`, `225:30516` | Route mapped |
+| [S09 · Settings · Modal · Keyboard](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=224-24385) | `224:24385`, `224:24683`, `224:24975`, `224:25273` | Compared in four variants |
+| [S09 · Settings · Modal · Assistant](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=224-25565) | `224:25565`, `224:25865`, `224:26165`, `224:26465` | Compared in four variants |
+| [S09 · Settings · Modal · Notifications](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=224-26765) | `224:26765`, `224:27068`, `224:27371`, `224:27674` | Compared in four variants |
+| [S09 · Settings · Modal · Notch](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=224-27977) | `224:27977`, `224:28248`, `224:28519`, `224:28790` | Compared in four variants |
+| [S09 · Settings · Modal · Preview features](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=224-29061) | `224:29061`, `224:29317`, `224:29573`, `224:29829` | Compared in four variants |
+| [S09 · Settings · Modal · Autonomy and policy](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=225-28261) | `225:28261`, `225:28586`, `225:28904`, `225:29229` | Compared in four variants |
+| [S09 · Settings · Modal · Agents and runs](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=225-29547) | `225:29547`, `225:29870`, `225:30193`, `225:30516` | Compared in four variants |
 | [S09 · Settings · Modal · Accounts](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=225-30839) | `225:30839`, `225:31122`, `225:31404`, `225:31687` | Interaction checked |
 | [S09 · Settings · Modal · Machines and keys](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=225-31969) | `225:31969`, `225:32235`, `225:32501`, `225:32767` | Interaction checked |
 | [S09 · Settings · Modal · Skills and connections](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=225-33033) | `225:33033`, `225:33340`, `225:33647`, `225:33954` | Interaction checked |
 | [S09 · Settings · Modal · Projects](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=225-34261) | `225:34261`, `225:34563`, `225:34865`, `225:35167` | Interaction checked |
-| [S09 · Settings · Modal · Privacy and data](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=225-35469) | `225:35469`, `225:35780`, `225:36091`, `225:36402` | Route mapped |
+| [S09 · Settings · Modal · Privacy and data](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=225-35469) | `225:35469`, `225:35780`, `225:36091`, `225:36402` | Compared in four variants |
 | [S09 · Settings · Modal · Activity log](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=225-36713) | `225:36713`, `225:37003`, `225:37293`, `225:37583` | Interaction checked |
 | [S09 · Settings · Modal · Extensions · Discover](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=238-31468) | `238:31468`, `238:31755`, `238:32036`, `238:32323` | Route mapped |
 | [S09 · Settings · Modal · Extensions · Sources](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=238-32604) | `238:32604`, `238:32886`, `238:33168`, `238:33450` | Route mapped |
 | [S09 · Settings · Modal · Extensions · Review before install](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=238-33732) | `238:33732`, `238:34024`, `238:34316`, `238:34608` | Route mapped |
 | [S09 · Settings · Modal · Extensions · Update](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=238-34900) | `238:34900`, `238:35163`, `238:35426`, `238:35689` | Route mapped |
 | [S09 · Settings · Modal · Extensions · New skill](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=238-35952) | `238:35952`, `238:36254`, `238:36556`, `238:36858` | Route mapped |
-| [S09 · Settings · Modal · Appearance · Themes and accent](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=255-40578) | `255:40578`, `255:40774`, `255:40965`, `255:41161` | Route mapped |
-| [S09 · Settings · Modal · Appearance · Theme applied](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=255-41352) | `255:41352`, `255:41543`, `255:41734`, `255:41925` | Route mapped |
+| [S09 · Settings · Modal · Appearance · Themes and accent](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=255-40578) | `255:40578`, `255:40774`, `255:40965`, `255:41161` | Compared in four variants |
+| [S09 · Settings · Modal · Appearance · Theme applied](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=255-41352) | `255:41352`, `255:41543`, `255:41734`, `255:41925` | Compared in four variants |
 | [S09 · Settings · Modal · Theme editor](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=259-45370) | `259:45370`, `259:45664`, `259:45949`, `259:46244` | Interaction checked |
-| [S09 · Settings · Modal · Sign-in and security · Passkeys](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=271-47844) | `271:47844`, `271:48144`, `271:48442`, `271:48669` | Route mapped |
-| [S09 · Settings · Modal · Sign-in and security · Devices and sessions](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=271-48894) | `271:48894`, `271:49196`, `271:49498`, `271:49727` | Route mapped |
-| [S09 · Settings · Modal · Privacy and data · Erase confirmation](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=271-49956) | `271:49956`, `271:50046`, `271:50136`, `271:50226` | Route mapped |
-| [S09 · Settings · Modal · Sign-in and security · Security history](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=286-50438) | `286:50438`, `286:50755`, `286:51068`, `286:51312` | Route mapped |
-| [S09 · Settings · Modal · Privacy and data · Storage](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=286-51552) | `286:51552`, `286:51866`, `286:52178`, `286:52518` | Route mapped |
-| [S09 · Settings · Modal · Keyboard · Change a shortcut](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=286-52854) | `286:52854`, `286:53170`, `286:53486`, `286:53826` | Route mapped |
+| [S09 · Settings · Modal · Sign-in and security · Passkeys](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=271-47844) | `271:47844`, `271:48144`, `271:48442`, `271:48669` | Compared in four variants |
+| [S09 · Settings · Modal · Sign-in and security · Devices and sessions](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=271-48894) | `271:48894`, `271:49196`, `271:49498`, `271:49727` | Compared in four variants |
+| [S09 · Settings · Modal · Privacy and data · Erase confirmation](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=271-49956) | `271:49956`, `271:50046`, `271:50136`, `271:50226` | Compared in four variants |
+| [S09 · Settings · Modal · Sign-in and security · Security history](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=286-50438) | `286:50438`, `286:50755`, `286:51068`, `286:51312` | Compared in four variants |
+| [S09 · Settings · Modal · Privacy and data · Storage](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=286-51552) | `286:51552`, `286:51866`, `286:52178`, `286:52518` | Compared in four variants |
+| [S09 · Settings · Modal · Keyboard · Change a shortcut](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=286-52854) | `286:52854`, `286:53170`, `286:53486`, `286:53826` | Compared in four variants |
 | [S09 · Settings · Modal · Extensions · Source unreachable](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=289-53103) | `289:53103`, `289:53419`, `289:53729`, `289:54071` | Route mapped |
 | [S09 · Settings · Modal · Extensions · Install refused](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=289-54405) | `289:54405`, `289:54708`, `289:55009`, `289:55336` | Interaction checked |
 | [S09 · Settings · Modal · Extensions · Connection states](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=289-55661) | `289:55661`, `289:55976`, `289:56291`, `289:56630` | Route mapped |

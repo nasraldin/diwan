@@ -17,6 +17,8 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
+- Match the Settings dialog previews for search, keyboard, notification routing, agent defaults, appearance, security and privacy ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
 - Add the full-page Settings preview with policy scopes, overrides, notification routing, skills, devices and activity ([#149](https://github.com/nasraldin/diwan/pull/149)).
 
 - Keep first-run conversation, form controls and sign-in messages within narrow desktop windows ([#149](https://github.com/nasraldin/diwan/pull/149)).

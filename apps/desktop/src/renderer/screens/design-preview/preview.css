@@ -2495,3 +2495,16 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
   }
 }
+
+.dw-settings-confirm[data-size="520"] > .dw-modal-shell__surface {
+  inline-size: min(440px, calc(100vw - 32px));
+}
+
+.dw-settings-confirm .dw-modal-shell__content {
+  display: grid;
+  gap: var(--ds-space-16);
+}
+
+.dw-settings-confirm .dw-dialog__tile {
+  grid-row: 1;
+}

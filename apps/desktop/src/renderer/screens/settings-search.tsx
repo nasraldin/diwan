@@ -9,7 +9,9 @@ import {
 import { useT } from "../i18n.js";
 import type { SettingsSectionId } from "../ui-prefs.js";
 
-const fields: Partial<Record<SettingsSectionId, readonly (readonly [string, string?])[]>> = {
+const fields: Partial<
+  Record<SettingsSectionId | "notch", readonly (readonly [string, string?])[]>
+> = {
   appearance: [
     ["appearance.theme.label"],
     ["appearance.accent.label"],
@@ -25,6 +27,7 @@ const fields: Partial<Record<SettingsSectionId, readonly (readonly [string, stri
     ["prefs.language.fontUiAr", "prefs.language.fontSansDesc"],
     ["prefs.language.fontMono", "prefs.language.fontMonoDesc"],
   ],
+  notch: [["settingsDialog.notchTheme", "extraSettings.toggle.followAccent"]],
   security: [
     ["prefs.security.passkeys"],
     ["prefs.security.twoStep", "prefs.security.twoStepDesc"],
@@ -80,6 +83,7 @@ interface SettingsSearchProps {
   query: string;
   onSelect: (section: string, field?: string) => void;
   onClear: () => void;
+  preview?: boolean;
 }
 
 export function SettingsSearch({
@@ -87,14 +91,21 @@ export function SettingsSearch({
   query,
   onSelect,
   onClear,
+  preview = false,
 }: Readonly<SettingsSearchProps>): React.JSX.Element {
-  const { t } = useT();
-  const normalized = query.trim().normalize("NFKC").toLowerCase();
-  const includes = (text: string) => text.normalize("NFKC").toLowerCase().includes(normalized);
+  const { t, locale } = useT();
+  const normalize = (value: string) => {
+    const text = value.normalize("NFKC").toLowerCase();
+    return locale === "ar"
+      ? text.replace(/[\u064B-\u065F\u0670]/gu, "").replace(/(^|\s)ال(?=\p{Script=Arabic})/gu, "$1")
+      : text;
+  };
+  const normalized = normalize(query.trim());
+  const includes = (text: string) => normalize(text).includes(normalized);
   const matches = sections.flatMap<
     SettingsSectionItem & { key?: string | undefined; description: string }
   >((section) => {
-    const rows = (fields[section.id as SettingsSectionId] ?? [])
+    const rows = (fields[section.id as SettingsSectionId | "notch"] ?? [])
       .map(([key, description]) => ({
         ...section,
         label: t(key),
@@ -102,7 +113,12 @@ export function SettingsSearch({
         description:
           description === undefined ? section.label : `${section.label} · ${t(description)}`,
       }))
-      .filter(({ label, description }) => includes(label) || includes(description));
+      .filter(
+        ({ label, description, key }) =>
+          includes(label) ||
+          includes(description) ||
+          (preview && key === "appearance.accent.label" && includes(t("appearance.theme.label"))),
+      );
     if (rows.length > 0) return rows;
     return includes(section.label)
       ? [{ ...section, key: undefined, description: section.label }]
@@ -111,16 +127,28 @@ export function SettingsSearch({
 
   return (
     <div className="dw-settings-pane">
-      <div className="dw-settings-pane__head">
-        <h3 className="dw-type-title-l">{t("prefs.search.results")}</h3>
-        <p className="dw-type-body-m dw-text-secondary" role="status">
-          {t("prefs.search.count", { count: matches.length, query: query.trim() })}
-        </p>
-      </div>
+      {(!preview || matches.length > 0) && (
+        <div className="dw-settings-pane__head">
+          <h3 className="dw-type-title-l">
+            {preview
+              ? t("settingsDialog.searchCount", { count: matches.length })
+              : t("prefs.search.results")}
+          </h3>
+          <p className="dw-type-body-m dw-text-secondary" role="status">
+            {preview
+              ? t("settingsDialog.searchQuery", { query: query.trim() })
+              : t("prefs.search.count", { count: matches.length, query: query.trim() })}
+          </p>
+        </div>
+      )}
       {matches.length === 0 ? (
         <EmptyState
           icon="Search"
-          title={t("prefs.search.empty")}
+          title={
+            preview
+              ? t("settingsDialog.searchEmpty", { query: query.trim() })
+              : t("prefs.search.empty")
+          }
           body={t("prefs.search.hint")}
           action={<CapsuleButton onClick={onClear}>{t("prefs.search.clear")}</CapsuleButton>}
         />

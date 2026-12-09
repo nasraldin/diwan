@@ -112,6 +112,18 @@ const screens = [
   { id: "members", label: "nav.members", icon: "User", Component: MembersPreview },
   { id: "settings", label: "nav.settings", icon: "Settings", Component: SettingsPreview },
   {
+    id: "settings-appearance-cards",
+    label: "settingsDialog.earlyAppearance",
+    icon: "Eye",
+    Component: () => <SettingsPreview earlyAppearance />,
+  },
+  {
+    id: "settings-appearance-options",
+    label: "settingsDialog.appearanceOptions",
+    icon: "Sliders",
+    Component: () => <SettingsPreview appearanceOptions />,
+  },
+  {
     id: "settings-page",
     label: "settingsScenes.page",
     icon: "Sliders",

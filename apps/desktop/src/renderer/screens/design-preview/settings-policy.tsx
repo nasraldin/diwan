@@ -14,11 +14,13 @@ import {
   Tag,
   TextField,
   Toast,
+  Toggle,
 } from "@diwan/ui";
 import { type ReactNode, useState } from "react";
 
 import { desktop } from "../../bridge.js";
 import { useT } from "../../i18n.js";
+import { SettingsConfirm } from "./settings-controls.js";
 
 const actions = [
   "read",
@@ -30,7 +32,15 @@ const actions = [
   "infra",
   "spend",
 ] as const;
-type Action = (typeof actions)[number];
+const modalActions = [
+  ["merge", "desktopPolicy.action.merge"],
+  ["commit", "settingsDialog.branchPush"],
+  ["install", "desktopPolicy.action.install"],
+  ["read", "settingsDialog.runTests"],
+  ["web", "settingsDialog.useWeb"],
+  ["delete", "settingsDialog.deleteExternal"],
+] as const;
+type Action = (typeof actions)[number] | (typeof modalActions)[number][0];
 const actionIcons = {
   read: "Terminal",
   commit: "Branch",
@@ -40,6 +50,8 @@ const actionIcons = {
   migrate: "Terminal",
   infra: "Sliders",
   spend: "Coins",
+  web: "Globe",
+  delete: "Trash",
 } as const;
 const locked = new Set<Action>(["merge", "migrate", "infra"]);
 const presets = ["supervised", "balanced", "autopilot"] as const;
@@ -57,6 +69,8 @@ const actionIds: Readonly<Record<Action, string>> = {
   migrate: "db.migrate",
   infra: "infra.edit",
   spend: "budget.override",
+  web: "web.open",
+  delete: "file.delete",
 };
 
 function inherited(preset: Preset, action: Action): ActionMode {
@@ -64,7 +78,8 @@ function inherited(preset: Preset, action: Action): ActionMode {
   if (action === "read") return "Auto";
   if (preset === "supervised") return "Ask";
   if (action === "install") return preset === "balanced" ? "Notify" : "Auto";
-  if (action === "spend") return "Ask";
+  if (action === "spend" || action === "web") return "Ask";
+  if (action === "delete") return "Off";
   return "Auto";
 }
 
@@ -74,9 +89,10 @@ export function PolicyExamples({
   scopePicker,
 }: Readonly<{ page?: boolean; scope?: Scope; scopePicker?: ReactNode }> = {}): React.JSX.Element {
   const { t } = useT();
-  const [selectedScope, setScope] = useState<Scope>("project");
-  const scope = pageScope ?? selectedScope;
+  const scope = pageScope ?? "project";
+  const Confirm = page ? Dialog : SettingsConfirm;
   const [preset, setPreset] = useState<Preset>("balanced");
+  const [lockdown, setLockdown] = useState(false);
   const [overrides, setOverrides] = useState<
     Partial<Record<Scope, Partial<Record<Action, ActionMode | undefined>>>>
   >({});
@@ -85,6 +101,10 @@ export function PolicyExamples({
   const [last, setLast] =
     useState<Readonly<{ scope: Scope; action: Action; previous?: ActionMode | undefined }>>();
   const scoped = overrides[scope] ?? {};
+  const rows = page
+    ? actions.map((action) => [action, `desktopPolicy.action.${action}`] as const)
+    : modalActions;
+  const explainAction = rows.find(([action]) => action === why)?.[1] ?? "desktopPolicy.explain";
   const inheritedMode = (action: Action): ActionMode => {
     if (locked.has(action)) return "Ask";
     for (const parent of scopes.slice(0, scopes.indexOf(scope)).reverse()) {
@@ -129,42 +149,67 @@ export function PolicyExamples({
         {scopePicker}
       </header>
       {!page && (
-        <label>
-          {t("management.profile.scope")}{" "}
-          <select
-            value={scope}
-            onChange={(event) => {
-              const next = scopes.find((item) => item === event.currentTarget.value);
-              if (next) setScope(next);
-            }}
-          >
-            {scopes.map((item) => (
-              <option key={item} value={item}>
-                {t(`desktopPolicy.scope.${item}`)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <>
+          <SectionHeader label={t("systemRound.preset")} />
+          <SettingsGroup>
+            <SettingsRow
+              label={t("systemRound.preset")}
+              description={t("settingsDialog.presetLead")}
+              control={
+                <select
+                  value={preset}
+                  aria-label={t("systemRound.preset")}
+                  onChange={(event) => {
+                    const next = presets.find((item) => item === event.currentTarget.value);
+                    if (next) setPreset(next);
+                  }}
+                >
+                  {presets.map((item) => (
+                    <option key={item} value={item}>
+                      {t(`prefs.autonomy.${item}`)}
+                    </option>
+                  ))}
+                </select>
+              }
+            />
+          </SettingsGroup>
+          <SectionHeader label={t("settingsPreview.lockdown")} />
+          <SettingsGroup>
+            <SettingsRow
+              label={t("settingsPreview.lockdown")}
+              description={t("settingsDialog.lockdown")}
+              control={
+                <Toggle
+                  label={t("settingsPreview.lockdown")}
+                  checked={lockdown}
+                  onChange={setLockdown}
+                />
+              }
+            />
+          </SettingsGroup>
+        </>
       )}
       {page && scope !== "workspace" && scope !== "global" && (
         <p className="dw-type-caption dw-text-secondary">{t("settingsScenes.inherits")}</p>
       )}
       {page && <SectionHeader label={t("systemRound.preset")} />}
-      <div className="dw-preview-kpis">
-        {presets.map((item) => (
-          <PresetTile
-            key={item}
-            level={levels[item]}
-            icon={item === "supervised" ? "Eye" : item === "balanced" ? "Sliders" : "Rocket"}
-            name="example-preset"
-            value={item}
-            checked={preset === item}
-            onChange={setPreset}
-            title={t(`prefs.autonomy.${item}`)}
-            description={t(`prefs.autonomy.${item}Desc`)}
-          />
-        ))}
-      </div>
+      {page && (
+        <div className="dw-preview-kpis">
+          {presets.map((item) => (
+            <PresetTile
+              key={item}
+              level={levels[item]}
+              icon={item === "supervised" ? "Eye" : item === "balanced" ? "Sliders" : "Rocket"}
+              name="example-preset"
+              value={item}
+              checked={preset === item}
+              onChange={setPreset}
+              title={t(`prefs.autonomy.${item}`)}
+              description={t(`prefs.autonomy.${item}Desc`)}
+            />
+          ))}
+        </div>
+      )}
       {last && page && (
         <Toast
           tone="undo"
@@ -196,25 +241,33 @@ export function PolicyExamples({
           </CapsuleButton>
         </div>
       )}
+      {!page && <SectionHeader label={t("settingsScenes.actions")} />}
       <SettingsGroup>
-        {actions.map((action) => {
-          const label = t(`desktopPolicy.action.${action}`);
+        {rows.map(([action, key]) => {
+          const label = t(key);
           return (
             <SettingsRow
               key={action}
-              icon={actionIcons[action]}
+              {...(page ? { icon: actionIcons[action] } : {})}
               label={label}
               locked={locked.has(action)}
               {...(scoped[action] !== undefined
                 ? { description: t("desktopPolicy.override") }
-                : {})}
+                : !page && locked.has(action)
+                  ? { description: t("desktopPolicy.locked") }
+                  : {})}
               control={
                 <div className="dw-review-actions">
                   <ModeMenu
                     label={label}
-                    mode={scoped[action] ?? inheritedMode(action)}
+                    mode={
+                      lockdown && action === "web"
+                        ? "Off"
+                        : (scoped[action] ?? inheritedMode(action))
+                    }
                     modeLabels={labels}
                     {...(locked.has(action) ? { modes: ["Ask"] } : {})}
+                    disabled={lockdown && action === "web"}
                     onChange={(mode) => {
                       if (action === "install" && mode === "Auto") setPending(action);
                       else setAction(action, mode);
@@ -242,7 +295,7 @@ export function PolicyExamples({
           );
         })}
       </SettingsGroup>
-      <Dialog
+      <Confirm
         open={pending !== undefined}
         icon="Package"
         title={t("desktopPolicy.confirm")}
@@ -285,7 +338,7 @@ export function PolicyExamples({
           }}
         >
           <div className="dw-review-section">
-            <h2>{t(`desktopPolicy.action.${why}`)}</h2>
+            <h2>{t(explainAction)}</h2>
             <RuleRow
               ruleName={actionIds[why]}
               detail={t(locked.has(why) ? "desktopPolicy.locked" : "desktopPolicy.inherited")}

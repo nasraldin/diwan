@@ -2745,5 +2745,30 @@
     "args": {
       "name": "Mac mini"
     }
+  },
+  "settingsDialog.logDays": {
+    "args": {
+      "count": 90
+    }
+  },
+  "settingsDialog.searchCount": {
+    "args": {
+      "count": 3
+    }
+  },
+  "settingsDialog.searchQuery": {
+    "args": {
+      "query": "theme"
+    }
+  },
+  "settingsDialog.searchEmpty": {
+    "args": {
+      "query": "webhok"
+    }
+  },
+  "settingsDialog.newPasskey": {
+    "args": {
+      "number": 3
+    }
   }
 }

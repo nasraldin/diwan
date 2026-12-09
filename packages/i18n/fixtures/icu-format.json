@@ -31470,6 +31470,995 @@
       "expected": "Add a path"
     },
     {
+      "id": "en settingsDialog.earlyAppearance",
+      "locale": "en-GB",
+      "message": "Settings dialog · Appearance cards",
+      "args": {},
+      "expected": "Settings dialog · Appearance cards"
+    },
+    {
+      "id": "en settingsDialog.appearanceLead",
+      "locale": "en-GB",
+      "message": "How the app looks on this Mac.",
+      "args": {},
+      "expected": "How the app looks on this Mac."
+    },
+    {
+      "id": "en settingsDialog.assistantLead",
+      "locale": "en-GB",
+      "message": "What the Assistant follows and what it remembers.",
+      "args": {},
+      "expected": "What the Assistant follows and what it remembers."
+    },
+    {
+      "id": "en settingsDialog.instructions",
+      "locale": "en-GB",
+      "message": "Instructions",
+      "args": {},
+      "expected": "Instructions"
+    },
+    {
+      "id": "en settingsDialog.instructionsHelp",
+      "locale": "en-GB",
+      "message": "The Assistant follows your instructions within the permissions it already has.",
+      "args": {},
+      "expected": "The Assistant follows your instructions within the permissions it already has."
+    },
+    {
+      "id": "en settingsDialog.memory",
+      "locale": "en-GB",
+      "message": "Memory",
+      "args": {},
+      "expected": "Memory"
+    },
+    {
+      "id": "en settingsDialog.memoryHelp",
+      "locale": "en-GB",
+      "message": "12 preferences you confirmed.",
+      "args": {},
+      "expected": "12 preferences you confirmed."
+    },
+    {
+      "id": "en settingsDialog.exportMemory",
+      "locale": "en-GB",
+      "message": "Export what it remembers",
+      "args": {},
+      "expected": "Export what it remembers"
+    },
+    {
+      "id": "en settingsDialog.privateHelp",
+      "locale": "en-GB",
+      "message": "Unlock these conversations with your passkey to see them.",
+      "args": {},
+      "expected": "Unlock these conversations with your passkey to see them."
+    },
+    {
+      "id": "en settingsDialog.reasoning",
+      "locale": "en-GB",
+      "message": "Reasoning levels",
+      "args": {},
+      "expected": "Reasoning levels"
+    },
+    {
+      "id": "en settingsDialog.reasoningHelp",
+      "locale": "en-GB",
+      "message": "Choose the levels that appear when you write a message.",
+      "args": {},
+      "expected": "Choose the levels that appear when you write a message."
+    },
+    {
+      "id": "en settingsDialog.composer",
+      "locale": "en-GB",
+      "message": "Composer",
+      "args": {},
+      "expected": "Composer"
+    },
+    {
+      "id": "en settingsDialog.notchLead",
+      "locale": "en-GB",
+      "message": "The companion at the top of your screen.",
+      "args": {},
+      "expected": "The companion at the top of your screen."
+    },
+    {
+      "id": "en settingsDialog.notchTheme",
+      "locale": "en-GB",
+      "message": "Notch theme",
+      "args": {},
+      "expected": "Notch theme"
+    },
+    {
+      "id": "en settingsDialog.notchShows",
+      "locale": "en-GB",
+      "message": "What it shows",
+      "args": {},
+      "expected": "What it shows"
+    },
+    {
+      "id": "en settingsDialog.notchApprovals",
+      "locale": "en-GB",
+      "message": "Approvals only",
+      "args": {},
+      "expected": "Approvals only"
+    },
+    {
+      "id": "en settingsDialog.notchRuns",
+      "locale": "en-GB",
+      "message": "Runs and approvals",
+      "args": {},
+      "expected": "Runs and approvals"
+    },
+    {
+      "id": "en settingsDialog.previewLead",
+      "locale": "en-GB",
+      "message": "These features are still in development. Each stays off until you enable it and follows the same policies.",
+      "args": {},
+      "expected": "These features are still in development. Each stays off until you enable it and follows the same policies."
+    },
+    {
+      "id": "en settingsDialog.reviewHelp",
+      "locale": "en-GB",
+      "message": "Repeat review until it finds nothing new. Its limits may change.",
+      "args": {},
+      "expected": "Repeat review until it finds nothing new. Its limits may change."
+    },
+    {
+      "id": "en settingsDialog.forecastHelp",
+      "locale": "en-GB",
+      "message": "See a range for when a sprint may finish. The method may change.",
+      "args": {},
+      "expected": "See a range for when a sprint may finish. The method may change."
+    },
+    {
+      "id": "en settingsDialog.reportHelp",
+      "locale": "en-GB",
+      "message": "Review the report before you send it.",
+      "args": {},
+      "expected": "Review the report before you send it."
+    },
+    {
+      "id": "en settingsDialog.sendWith",
+      "locale": "en-GB",
+      "message": "Send a message with",
+      "args": {},
+      "expected": "Send a message with"
+    },
+    {
+      "id": "en settingsDialog.sendHelp",
+      "locale": "en-GB",
+      "message": "Use the other key combination to add a line.",
+      "args": {},
+      "expected": "Use the other key combination to add a line."
+    },
+    {
+      "id": "en settingsDialog.appKeys",
+      "locale": "en-GB",
+      "message": "App shortcuts",
+      "args": {},
+      "expected": "App shortcuts"
+    },
+    {
+      "id": "en settingsDialog.showShortcuts",
+      "locale": "en-GB",
+      "message": "Show all shortcuts",
+      "args": {},
+      "expected": "Show all shortcuts"
+    },
+    {
+      "id": "en settingsDialog.resetShortcuts",
+      "locale": "en-GB",
+      "message": "Reset every shortcut",
+      "args": {},
+      "expected": "Reset every shortcut"
+    },
+    {
+      "id": "en settingsDialog.resetShortcutsHelp",
+      "locale": "en-GB",
+      "message": "Restore the shortcuts that came with the app.",
+      "args": {},
+      "expected": "Restore the shortcuts that came with the app."
+    },
+    {
+      "id": "en settingsDialog.shortcutLead",
+      "locale": "en-GB",
+      "message": "Every shortcut, and how you send a message.",
+      "args": {},
+      "expected": "Every shortcut, and how you send a message."
+    },
+    {
+      "id": "en settingsDialog.editShortcut",
+      "locale": "en-GB",
+      "message": "Change a shortcut",
+      "args": {},
+      "expected": "Change a shortcut"
+    },
+    {
+      "id": "en settingsDialog.currentShortcut",
+      "locale": "en-GB",
+      "message": "Current shortcut",
+      "args": {},
+      "expected": "Current shortcut"
+    },
+    {
+      "id": "en settingsDialog.when",
+      "locale": "en-GB",
+      "message": "When",
+      "args": {},
+      "expected": "When"
+    },
+    {
+      "id": "en settingsDialog.finished",
+      "locale": "en-GB",
+      "message": "A run finished",
+      "args": {},
+      "expected": "A run finished"
+    },
+    {
+      "id": "en settingsDialog.desktop",
+      "locale": "en-GB",
+      "message": "Desktop",
+      "args": {},
+      "expected": "Desktop"
+    },
+    {
+      "id": "en settingsDialog.desktopPhone",
+      "locale": "en-GB",
+      "message": "Desktop and iPhone",
+      "args": {},
+      "expected": "Desktop and iPhone"
+    },
+    {
+      "id": "en settingsDialog.everyChannel",
+      "locale": "en-GB",
+      "message": "Every channel",
+      "args": {},
+      "expected": "Every channel"
+    },
+    {
+      "id": "en settingsDialog.awayHelp",
+      "locale": "en-GB",
+      "message": "Only critical notifications reach you.",
+      "args": {},
+      "expected": "Only critical notifications reach you."
+    },
+    {
+      "id": "en settingsDialog.quietHelp",
+      "locale": "en-GB",
+      "message": "Critical notifications still reach you between 22:00 and 07:00.",
+      "args": {},
+      "expected": "Critical notifications still reach you between 22:00 and 07:00."
+    },
+    {
+      "id": "en settingsDialog.branchPush",
+      "locale": "en-GB",
+      "message": "Push to a branch",
+      "args": {},
+      "expected": "Push to a branch"
+    },
+    {
+      "id": "en settingsDialog.runTests",
+      "locale": "en-GB",
+      "message": "Run tests",
+      "args": {},
+      "expected": "Run tests"
+    },
+    {
+      "id": "en settingsDialog.useWeb",
+      "locale": "en-GB",
+      "message": "Use the web",
+      "args": {},
+      "expected": "Use the web"
+    },
+    {
+      "id": "en settingsDialog.deleteExternal",
+      "locale": "en-GB",
+      "message": "Delete files outside the project",
+      "args": {},
+      "expected": "Delete files outside the project"
+    },
+    {
+      "id": "en settingsDialog.presetLead",
+      "locale": "en-GB",
+      "message": "Choose a starting point. You can change any action below.",
+      "args": {},
+      "expected": "Choose a starting point. You can change any action below."
+    },
+    {
+      "id": "en settingsDialog.lockdown",
+      "locale": "en-GB",
+      "message": "Pause agent web access and connections until you turn them on again.",
+      "args": {},
+      "expected": "Pause agent web access and connections until you turn them on again."
+    },
+    {
+      "id": "en settingsDialog.agentLead",
+      "locale": "en-GB",
+      "message": "Defaults for how agents work and how their work is reviewed.",
+      "args": {},
+      "expected": "Defaults for how agents work and how their work is reviewed."
+    },
+    {
+      "id": "en settingsDialog.branchPrefix",
+      "locale": "en-GB",
+      "message": "Branch prefix",
+      "args": {},
+      "expected": "Branch prefix"
+    },
+    {
+      "id": "en settingsDialog.timelineDetail",
+      "locale": "en-GB",
+      "message": "Timeline detail",
+      "args": {},
+      "expected": "Timeline detail"
+    },
+    {
+      "id": "en settingsDialog.timelineNormal",
+      "locale": "en-GB",
+      "message": "Normal",
+      "args": {},
+      "expected": "Normal"
+    },
+    {
+      "id": "en settingsDialog.timelineFull",
+      "locale": "en-GB",
+      "message": "Detailed",
+      "args": {},
+      "expected": "Detailed"
+    },
+    {
+      "id": "en settingsDialog.openRequest",
+      "locale": "en-GB",
+      "message": "Open one when work is pushed",
+      "args": {},
+      "expected": "Open one when work is pushed"
+    },
+    {
+      "id": "en settingsDialog.openDraft",
+      "locale": "en-GB",
+      "message": "Open as a draft",
+      "args": {},
+      "expected": "Open as a draft"
+    },
+    {
+      "id": "en settingsDialog.fixRounds",
+      "locale": "en-GB",
+      "message": "Rounds of fixes before asking you",
+      "args": {},
+      "expected": "Rounds of fixes before asking you"
+    },
+    {
+      "id": "en settingsDialog.fixHelp",
+      "locale": "en-GB",
+      "message": "For failing checks and review comments.",
+      "args": {},
+      "expected": "For failing checks and review comments."
+    },
+    {
+      "id": "en settingsDialog.autoReview",
+      "locale": "en-GB",
+      "message": "Automatic review",
+      "args": {},
+      "expected": "Automatic review"
+    },
+    {
+      "id": "en settingsDialog.reviewWhen",
+      "locale": "en-GB",
+      "message": "When it runs",
+      "args": {},
+      "expected": "When it runs"
+    },
+    {
+      "id": "en settingsDialog.requestOpened",
+      "locale": "en-GB",
+      "message": "A change request opens",
+      "args": {},
+      "expected": "A change request opens"
+    },
+    {
+      "id": "en settingsDialog.requestUpdated",
+      "locale": "en-GB",
+      "message": "A change request changes",
+      "args": {},
+      "expected": "A change request changes"
+    },
+    {
+      "id": "en settingsDialog.privacyLead",
+      "locale": "en-GB",
+      "message": "The app keeps its data on your server.",
+      "args": {},
+      "expected": "The app keeps its data on your server."
+    },
+    {
+      "id": "en settingsDialog.leavesServer",
+      "locale": "en-GB",
+      "message": "What leaves this server",
+      "args": {},
+      "expected": "What leaves this server"
+    },
+    {
+      "id": "en settingsDialog.providerHistory",
+      "locale": "en-GB",
+      "message": "Providers and connections",
+      "args": {},
+      "expected": "Providers and connections"
+    },
+    {
+      "id": "en settingsDialog.providerHistoryHelp",
+      "locale": "en-GB",
+      "message": "See what each one received and when.",
+      "args": {},
+      "expected": "See what each one received and when."
+    },
+    {
+      "id": "en settingsDialog.sharedRuns",
+      "locale": "en-GB",
+      "message": "Shared runs",
+      "args": {},
+      "expected": "Shared runs"
+    },
+    {
+      "id": "en settingsDialog.yourData",
+      "locale": "en-GB",
+      "message": "Your data",
+      "args": {},
+      "expected": "Your data"
+    },
+    {
+      "id": "en settingsDialog.conversationsRuns",
+      "locale": "en-GB",
+      "message": "Conversations and runs",
+      "args": {},
+      "expected": "Conversations and runs"
+    },
+    {
+      "id": "en settingsDialog.keepLogs",
+      "locale": "en-GB",
+      "message": "Keep run logs for",
+      "args": {},
+      "expected": "Keep run logs for"
+    },
+    {
+      "id": "en settingsDialog.logDays count=0",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# day} other {# days}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "0 days"
+    },
+    {
+      "id": "en settingsDialog.logDays count=1",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# day} other {# days}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "1 day"
+    },
+    {
+      "id": "en settingsDialog.logDays count=2",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# day} other {# days}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "2 days"
+    },
+    {
+      "id": "en settingsDialog.logDays count=3",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# day} other {# days}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 days"
+    },
+    {
+      "id": "en settingsDialog.logDays count=10",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# day} other {# days}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 days"
+    },
+    {
+      "id": "en settingsDialog.logDays count=11",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# day} other {# days}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 days"
+    },
+    {
+      "id": "en settingsDialog.logDays count=99",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# day} other {# days}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 days"
+    },
+    {
+      "id": "en settingsDialog.logDays count=100",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# day} other {# days}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 days"
+    },
+    {
+      "id": "en settingsDialog.logDays count=101",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# day} other {# days}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 days"
+    },
+    {
+      "id": "en settingsDialog.logDays count=102",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# day} other {# days}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 days"
+    },
+    {
+      "id": "en settingsDialog.logDays count=103",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# day} other {# days}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 days"
+    },
+    {
+      "id": "en settingsDialog.logDays count=111",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# day} other {# days}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 days"
+    },
+    {
+      "id": "en settingsDialog.logDays count=1234",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# day} other {# days}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 days"
+    },
+    {
+      "id": "en settingsDialog.database",
+      "locale": "en-GB",
+      "message": "Database",
+      "args": {},
+      "expected": "Database"
+    },
+    {
+      "id": "en settingsDialog.workFolders",
+      "locale": "en-GB",
+      "message": "Work folders on machines",
+      "args": {},
+      "expected": "Work folders on machines"
+    },
+    {
+      "id": "en settingsDialog.storageSize",
+      "locale": "en-GB",
+      "message": "18.4 GB used · 212 GB free",
+      "args": {},
+      "expected": "18.4 GB used · 212 GB free"
+    },
+    {
+      "id": "en settingsDialog.eraseTitle",
+      "locale": "en-GB",
+      "message": "Erase this installation?",
+      "args": {},
+      "expected": "Erase this installation?"
+    },
+    {
+      "id": "en settingsDialog.eraseBody",
+      "locale": "en-GB",
+      "message": "In this preview, erasing clears the example records, runs, conversations and settings. Repositories stay available.",
+      "args": {},
+      "expected": "In this preview, erasing clears the example records, runs, conversations and settings. Repositories stay available."
+    },
+    {
+      "id": "en settingsDialog.keepData",
+      "locale": "en-GB",
+      "message": "Keep it",
+      "args": {},
+      "expected": "Keep it"
+    },
+    {
+      "id": "en settingsDialog.reauth",
+      "locale": "en-GB",
+      "message": "Preview a sign-in prompt",
+      "args": {},
+      "expected": "Preview a sign-in prompt"
+    },
+    {
+      "id": "en settingsDialog.reauthDetail",
+      "locale": "en-GB",
+      "message": "Changing protected settings needs a recent sign-in. Your last sign-in was more than 10 minutes ago.",
+      "args": {},
+      "expected": "Changing protected settings needs a recent sign-in. Your last sign-in was more than 10 minutes ago."
+    },
+    {
+      "id": "en settingsDialog.searchCount count=0",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# result} other {# results}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "0 results"
+    },
+    {
+      "id": "en settingsDialog.searchCount count=1",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# result} other {# results}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "1 result"
+    },
+    {
+      "id": "en settingsDialog.searchCount count=2",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# result} other {# results}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "2 results"
+    },
+    {
+      "id": "en settingsDialog.searchCount count=3",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# result} other {# results}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 results"
+    },
+    {
+      "id": "en settingsDialog.searchCount count=10",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# result} other {# results}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 results"
+    },
+    {
+      "id": "en settingsDialog.searchCount count=11",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# result} other {# results}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 results"
+    },
+    {
+      "id": "en settingsDialog.searchCount count=99",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# result} other {# results}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 results"
+    },
+    {
+      "id": "en settingsDialog.searchCount count=100",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# result} other {# results}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 results"
+    },
+    {
+      "id": "en settingsDialog.searchCount count=101",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# result} other {# results}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 results"
+    },
+    {
+      "id": "en settingsDialog.searchCount count=102",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# result} other {# results}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 results"
+    },
+    {
+      "id": "en settingsDialog.searchCount count=103",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# result} other {# results}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 results"
+    },
+    {
+      "id": "en settingsDialog.searchCount count=111",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# result} other {# results}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 results"
+    },
+    {
+      "id": "en settingsDialog.searchCount count=1234",
+      "locale": "en-GB",
+      "message": "{count, plural, one {# result} other {# results}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 results"
+    },
+    {
+      "id": "en settingsDialog.searchQuery",
+      "locale": "en-GB",
+      "message": "For “{query}”",
+      "args": {
+        "query": "theme"
+      },
+      "expected": "For “theme”"
+    },
+    {
+      "id": "en settingsDialog.searchEmpty",
+      "locale": "en-GB",
+      "message": "No settings match “{query}”",
+      "args": {
+        "query": "webhok"
+      },
+      "expected": "No settings match “webhok”"
+    },
+    {
+      "id": "en settingsDialog.reset",
+      "locale": "en-GB",
+      "message": "Reset",
+      "args": {},
+      "expected": "Reset"
+    },
+    {
+      "id": "en settingsDialog.choose",
+      "locale": "en-GB",
+      "message": "Choose",
+      "args": {},
+      "expected": "Choose"
+    },
+    {
+      "id": "en settingsDialog.securityLead",
+      "locale": "en-GB",
+      "message": "How you sign in, and where you are signed in.",
+      "args": {},
+      "expected": "How you sign in, and where you are signed in."
+    },
+    {
+      "id": "en settingsDialog.recommend",
+      "locale": "en-GB",
+      "message": "Recommended",
+      "args": {},
+      "expected": "Recommended"
+    },
+    {
+      "id": "en settingsDialog.secondPasskey",
+      "locale": "en-GB",
+      "message": "Add a second passkey",
+      "args": {},
+      "expected": "Add a second passkey"
+    },
+    {
+      "id": "en settingsDialog.secondPasskeyHelp",
+      "locale": "en-GB",
+      "message": "Use your second passkey if this Mac is lost.",
+      "args": {},
+      "expected": "Use your second passkey if this Mac is lost."
+    },
+    {
+      "id": "en settingsDialog.devicesSessions",
+      "locale": "en-GB",
+      "message": "Devices and sessions",
+      "args": {},
+      "expected": "Devices and sessions"
+    },
+    {
+      "id": "en settingsDialog.otherDevices",
+      "locale": "en-GB",
+      "message": "Other devices",
+      "args": {},
+      "expected": "Other devices"
+    },
+    {
+      "id": "en settingsDialog.historyFilter",
+      "locale": "en-GB",
+      "message": "Show",
+      "args": {},
+      "expected": "Show"
+    },
+    {
+      "id": "en settingsDialog.manage",
+      "locale": "en-GB",
+      "message": "Manage",
+      "args": {},
+      "expected": "Manage"
+    },
+    {
+      "id": "en settingsDialog.rename",
+      "locale": "en-GB",
+      "message": "Rename",
+      "args": {},
+      "expected": "Rename"
+    },
+    {
+      "id": "en settingsDialog.view",
+      "locale": "en-GB",
+      "message": "View",
+      "args": {},
+      "expected": "View"
+    },
+    {
+      "id": "en settingsDialog.add",
+      "locale": "en-GB",
+      "message": "Add",
+      "args": {},
+      "expected": "Add"
+    },
+    {
+      "id": "en settingsDialog.change",
+      "locale": "en-GB",
+      "message": "Change",
+      "args": {},
+      "expected": "Change"
+    },
+    {
+      "id": "en settingsDialog.passkeyLimit",
+      "locale": "en-GB",
+      "message": "Keep a passkey when passkey-only sign-in is on.",
+      "args": {},
+      "expected": "Keep a passkey when passkey-only sign-in is on."
+    },
+    {
+      "id": "en settingsDialog.passkeyOnly",
+      "locale": "en-GB",
+      "message": "Passkey-only sign-in",
+      "args": {},
+      "expected": "Passkey-only sign-in"
+    },
+    {
+      "id": "en settingsDialog.passwordHelp",
+      "locale": "en-GB",
+      "message": "Changed three months ago.",
+      "args": {},
+      "expected": "Changed three months ago."
+    },
+    {
+      "id": "en settingsDialog.lastActive",
+      "locale": "en-GB",
+      "message": "Last active yesterday.",
+      "args": {},
+      "expected": "Last active yesterday."
+    },
+    {
+      "id": "en settingsDialog.endOtherSessions",
+      "locale": "en-GB",
+      "message": "Sign out everywhere else",
+      "args": {},
+      "expected": "Sign out everywhere else"
+    },
+    {
+      "id": "en settingsDialog.exportAll",
+      "locale": "en-GB",
+      "message": "Export everything",
+      "args": {},
+      "expected": "Export everything"
+    },
+    {
+      "id": "en settingsDialog.emptyData",
+      "locale": "en-GB",
+      "message": "There are no records in this example.",
+      "args": {},
+      "expected": "There are no records in this example."
+    },
+    {
+      "id": "en settingsDialog.appearanceOptions",
+      "locale": "en-GB",
+      "message": "Settings dialog · Appearance options",
+      "args": {},
+      "expected": "Settings dialog · Appearance options"
+    },
+    {
+      "id": "en settingsDialog.modeTheme",
+      "locale": "en-GB",
+      "message": "Mode and theme",
+      "args": {},
+      "expected": "Mode and theme"
+    },
+    {
+      "id": "en settingsDialog.textCode",
+      "locale": "en-GB",
+      "message": "Text and code",
+      "args": {},
+      "expected": "Text and code"
+    },
+    {
+      "id": "en settingsDialog.readingWidth",
+      "locale": "en-GB",
+      "message": "Reading width",
+      "args": {},
+      "expected": "Reading width"
+    },
+    {
+      "id": "en settingsDialog.wide",
+      "locale": "en-GB",
+      "message": "Wide",
+      "args": {},
+      "expected": "Wide"
+    },
+    {
+      "id": "en settingsDialog.textSize",
+      "locale": "en-GB",
+      "message": "Text size",
+      "args": {},
+      "expected": "Text size"
+    },
+    {
+      "id": "en settingsDialog.textLarge",
+      "locale": "en-GB",
+      "message": "Large",
+      "args": {},
+      "expected": "Large"
+    },
+    {
+      "id": "en settingsDialog.accessibility",
+      "locale": "en-GB",
+      "message": "Accessibility",
+      "args": {},
+      "expected": "Accessibility"
+    },
+    {
+      "id": "en settingsDialog.reduceMotion",
+      "locale": "en-GB",
+      "message": "Reduce motion",
+      "args": {},
+      "expected": "Reduce motion"
+    },
+    {
+      "id": "en settingsDialog.followSystem",
+      "locale": "en-GB",
+      "message": "Follow the system",
+      "args": {},
+      "expected": "Follow the system"
+    },
+    {
+      "id": "en settingsDialog.customColour",
+      "locale": "en-GB",
+      "message": "Custom",
+      "args": {},
+      "expected": "Custom"
+    },
+    {
+      "id": "en settingsDialog.newPasskey number=3",
+      "locale": "en-GB",
+      "message": "Passkey {number}",
+      "args": {
+        "number": 3
+      },
+      "expected": "Passkey 3"
+    },
+    {
       "id": "ar glossary.notch",
       "locale": "ar-u-nu-latn",
       "message": "الشريط",
@@ -62657,6 +63646,995 @@
       "message": "أضف مسارًا",
       "args": {},
       "expected": "أضف مسارًا"
+    },
+    {
+      "id": "ar settingsDialog.earlyAppearance",
+      "locale": "ar-u-nu-latn",
+      "message": "بطاقات المظهر في نافذة الإعدادات",
+      "args": {},
+      "expected": "بطاقات المظهر في نافذة الإعدادات"
+    },
+    {
+      "id": "ar settingsDialog.appearanceLead",
+      "locale": "ar-u-nu-latn",
+      "message": "مظهر التطبيق على جهاز ⁦Mac⁩ هذا.",
+      "args": {},
+      "expected": "مظهر التطبيق على جهاز ⁦Mac⁩ هذا."
+    },
+    {
+      "id": "ar settingsDialog.assistantLead",
+      "locale": "ar-u-nu-latn",
+      "message": "ما يتبعه المساعد وما يتذكّره.",
+      "args": {},
+      "expected": "ما يتبعه المساعد وما يتذكّره."
+    },
+    {
+      "id": "ar settingsDialog.instructions",
+      "locale": "ar-u-nu-latn",
+      "message": "التعليمات",
+      "args": {},
+      "expected": "التعليمات"
+    },
+    {
+      "id": "ar settingsDialog.instructionsHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "يتّبع المساعد تعليماتك ضمن صلاحياته الحالية.",
+      "args": {},
+      "expected": "يتّبع المساعد تعليماتك ضمن صلاحياته الحالية."
+    },
+    {
+      "id": "ar settingsDialog.memory",
+      "locale": "ar-u-nu-latn",
+      "message": "الذاكرة",
+      "args": {},
+      "expected": "الذاكرة"
+    },
+    {
+      "id": "ar settingsDialog.memoryHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "12 تفضيلاً أكّدتَها.",
+      "args": {},
+      "expected": "12 تفضيلاً أكّدتَها."
+    },
+    {
+      "id": "ar settingsDialog.exportMemory",
+      "locale": "ar-u-nu-latn",
+      "message": "صدّر ما يتذكّره المساعد",
+      "args": {},
+      "expected": "صدّر ما يتذكّره المساعد"
+    },
+    {
+      "id": "ar settingsDialog.privateHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدم مفتاح المرور لفتح هذه المحادثات وعرضها.",
+      "args": {},
+      "expected": "استخدم مفتاح المرور لفتح هذه المحادثات وعرضها."
+    },
+    {
+      "id": "ar settingsDialog.reasoning",
+      "locale": "ar-u-nu-latn",
+      "message": "مستويات الاستدلال",
+      "args": {},
+      "expected": "مستويات الاستدلال"
+    },
+    {
+      "id": "ar settingsDialog.reasoningHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "اختَر المستويات التي تظهر عند كتابة رسالة.",
+      "args": {},
+      "expected": "اختَر المستويات التي تظهر عند كتابة رسالة."
+    },
+    {
+      "id": "ar settingsDialog.composer",
+      "locale": "ar-u-nu-latn",
+      "message": "محرّر الرسائل",
+      "args": {},
+      "expected": "محرّر الرسائل"
+    },
+    {
+      "id": "ar settingsDialog.notchLead",
+      "locale": "ar-u-nu-latn",
+      "message": "الرفيق في أعلى شاشتك.",
+      "args": {},
+      "expected": "الرفيق في أعلى شاشتك."
+    },
+    {
+      "id": "ar settingsDialog.notchTheme",
+      "locale": "ar-u-nu-latn",
+      "message": "سمة الشريط",
+      "args": {},
+      "expected": "سمة الشريط"
+    },
+    {
+      "id": "ar settingsDialog.notchShows",
+      "locale": "ar-u-nu-latn",
+      "message": "المحتوى المعروض",
+      "args": {},
+      "expected": "المحتوى المعروض"
+    },
+    {
+      "id": "ar settingsDialog.notchApprovals",
+      "locale": "ar-u-nu-latn",
+      "message": "الموافقات فقط",
+      "args": {},
+      "expected": "الموافقات فقط"
+    },
+    {
+      "id": "ar settingsDialog.notchRuns",
+      "locale": "ar-u-nu-latn",
+      "message": "التشغيلات والموافقات",
+      "args": {},
+      "expected": "التشغيلات والموافقات"
+    },
+    {
+      "id": "ar settingsDialog.previewLead",
+      "locale": "ar-u-nu-latn",
+      "message": "هذه الميزات قيد التطوير. يمكنك تفعيل كل ميزة على حدة، وتخضع جميعها للسياسات نفسها.",
+      "args": {},
+      "expected": "هذه الميزات قيد التطوير. يمكنك تفعيل كل ميزة على حدة، وتخضع جميعها للسياسات نفسها."
+    },
+    {
+      "id": "ar settingsDialog.reviewHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "تتكرّر المراجعة حتى لا تظهر نتائج جديدة. قد تتغيّر حدودها.",
+      "args": {},
+      "expected": "تتكرّر المراجعة حتى لا تظهر نتائج جديدة. قد تتغيّر حدودها."
+    },
+    {
+      "id": "ar settingsDialog.forecastHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "اعرض نطاقاً زمنياً متوقّعاً لنهاية دورة العمل. قد تتغيّر طريقة التقدير.",
+      "args": {},
+      "expected": "اعرض نطاقاً زمنياً متوقّعاً لنهاية دورة العمل. قد تتغيّر طريقة التقدير."
+    },
+    {
+      "id": "ar settingsDialog.reportHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "راجع البلاغ قبل إرساله.",
+      "args": {},
+      "expected": "راجع البلاغ قبل إرساله."
+    },
+    {
+      "id": "ar settingsDialog.sendWith",
+      "locale": "ar-u-nu-latn",
+      "message": "مفتاح إرسال الرسالة",
+      "args": {},
+      "expected": "مفتاح إرسال الرسالة"
+    },
+    {
+      "id": "ar settingsDialog.sendHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدم الاختصار الآخر لإضافة سطر.",
+      "args": {},
+      "expected": "استخدم الاختصار الآخر لإضافة سطر."
+    },
+    {
+      "id": "ar settingsDialog.appKeys",
+      "locale": "ar-u-nu-latn",
+      "message": "اختصارات التطبيق",
+      "args": {},
+      "expected": "اختصارات التطبيق"
+    },
+    {
+      "id": "ar settingsDialog.showShortcuts",
+      "locale": "ar-u-nu-latn",
+      "message": "اعرض كل الاختصارات",
+      "args": {},
+      "expected": "اعرض كل الاختصارات"
+    },
+    {
+      "id": "ar settingsDialog.resetShortcuts",
+      "locale": "ar-u-nu-latn",
+      "message": "استعِد كل الاختصارات",
+      "args": {},
+      "expected": "استعِد كل الاختصارات"
+    },
+    {
+      "id": "ar settingsDialog.resetShortcutsHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "استعِد اختصارات التطبيق الأصلية.",
+      "args": {},
+      "expected": "استعِد اختصارات التطبيق الأصلية."
+    },
+    {
+      "id": "ar settingsDialog.shortcutLead",
+      "locale": "ar-u-nu-latn",
+      "message": "اختصارات التطبيق وطريقة إرسال الرسائل.",
+      "args": {},
+      "expected": "اختصارات التطبيق وطريقة إرسال الرسائل."
+    },
+    {
+      "id": "ar settingsDialog.editShortcut",
+      "locale": "ar-u-nu-latn",
+      "message": "تغيير اختصار",
+      "args": {},
+      "expected": "تغيير اختصار"
+    },
+    {
+      "id": "ar settingsDialog.currentShortcut",
+      "locale": "ar-u-nu-latn",
+      "message": "الاختصار الحالي",
+      "args": {},
+      "expected": "الاختصار الحالي"
+    },
+    {
+      "id": "ar settingsDialog.when",
+      "locale": "ar-u-nu-latn",
+      "message": "التوقيت",
+      "args": {},
+      "expected": "التوقيت"
+    },
+    {
+      "id": "ar settingsDialog.finished",
+      "locale": "ar-u-nu-latn",
+      "message": "اكتمل تشغيل",
+      "args": {},
+      "expected": "اكتمل تشغيل"
+    },
+    {
+      "id": "ar settingsDialog.desktop",
+      "locale": "ar-u-nu-latn",
+      "message": "سطح المكتب",
+      "args": {},
+      "expected": "سطح المكتب"
+    },
+    {
+      "id": "ar settingsDialog.desktopPhone",
+      "locale": "ar-u-nu-latn",
+      "message": "سطح المكتب وهاتف ⁦iPhone⁩",
+      "args": {},
+      "expected": "سطح المكتب وهاتف ⁦iPhone⁩"
+    },
+    {
+      "id": "ar settingsDialog.everyChannel",
+      "locale": "ar-u-nu-latn",
+      "message": "كل القنوات",
+      "args": {},
+      "expected": "كل القنوات"
+    },
+    {
+      "id": "ar settingsDialog.awayHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "تصلك الإشعارات الحرجة فقط.",
+      "args": {},
+      "expected": "تصلك الإشعارات الحرجة فقط."
+    },
+    {
+      "id": "ar settingsDialog.quietHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "تصلك الإشعارات الحرجة من ⁦22:00⁩ حتى ⁦07:00⁩.",
+      "args": {},
+      "expected": "تصلك الإشعارات الحرجة من ⁦22:00⁩ حتى ⁦07:00⁩."
+    },
+    {
+      "id": "ar settingsDialog.branchPush",
+      "locale": "ar-u-nu-latn",
+      "message": "ادفع التغييرات إلى فرع",
+      "args": {},
+      "expected": "ادفع التغييرات إلى فرع"
+    },
+    {
+      "id": "ar settingsDialog.runTests",
+      "locale": "ar-u-nu-latn",
+      "message": "تشغيل الاختبارات",
+      "args": {},
+      "expected": "تشغيل الاختبارات"
+    },
+    {
+      "id": "ar settingsDialog.useWeb",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدم الويب",
+      "args": {},
+      "expected": "استخدم الويب"
+    },
+    {
+      "id": "ar settingsDialog.deleteExternal",
+      "locale": "ar-u-nu-latn",
+      "message": "احذف الملفات خارج المشروع",
+      "args": {},
+      "expected": "احذف الملفات خارج المشروع"
+    },
+    {
+      "id": "ar settingsDialog.presetLead",
+      "locale": "ar-u-nu-latn",
+      "message": "اختَر نقطة بداية. يمكنك تغيير أي إجراء أدناه.",
+      "args": {},
+      "expected": "اختَر نقطة بداية. يمكنك تغيير أي إجراء أدناه."
+    },
+    {
+      "id": "ar settingsDialog.lockdown",
+      "locale": "ar-u-nu-latn",
+      "message": "أوقِف وصول الوكلاء إلى الويب والاتصالات إلى أن تعيد تفعيله.",
+      "args": {},
+      "expected": "أوقِف وصول الوكلاء إلى الويب والاتصالات إلى أن تعيد تفعيله."
+    },
+    {
+      "id": "ar settingsDialog.agentLead",
+      "locale": "ar-u-nu-latn",
+      "message": "الإعدادات المبدئية لعمل الوكلاء ومراجعته.",
+      "args": {},
+      "expected": "الإعدادات المبدئية لعمل الوكلاء ومراجعته."
+    },
+    {
+      "id": "ar settingsDialog.branchPrefix",
+      "locale": "ar-u-nu-latn",
+      "message": "بادئة اسم الفرع",
+      "args": {},
+      "expected": "بادئة اسم الفرع"
+    },
+    {
+      "id": "ar settingsDialog.timelineDetail",
+      "locale": "ar-u-nu-latn",
+      "message": "تفاصيل التسلسل الزمني",
+      "args": {},
+      "expected": "تفاصيل التسلسل الزمني"
+    },
+    {
+      "id": "ar settingsDialog.timelineNormal",
+      "locale": "ar-u-nu-latn",
+      "message": "عادية",
+      "args": {},
+      "expected": "عادية"
+    },
+    {
+      "id": "ar settingsDialog.timelineFull",
+      "locale": "ar-u-nu-latn",
+      "message": "مفصّلة",
+      "args": {},
+      "expected": "مفصّلة"
+    },
+    {
+      "id": "ar settingsDialog.openRequest",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح طلب تغيير عند دفع التغييرات",
+      "args": {},
+      "expected": "افتح طلب تغيير عند دفع التغييرات"
+    },
+    {
+      "id": "ar settingsDialog.openDraft",
+      "locale": "ar-u-nu-latn",
+      "message": "افتحه كمسوّدة",
+      "args": {},
+      "expected": "افتحه كمسوّدة"
+    },
+    {
+      "id": "ar settingsDialog.fixRounds",
+      "locale": "ar-u-nu-latn",
+      "message": "عدد جولات الإصلاح قبل سؤالك",
+      "args": {},
+      "expected": "عدد جولات الإصلاح قبل سؤالك"
+    },
+    {
+      "id": "ar settingsDialog.fixHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "عند إخفاق الفحوص أو ورود ملاحظات المراجعة.",
+      "args": {},
+      "expected": "عند إخفاق الفحوص أو ورود ملاحظات المراجعة."
+    },
+    {
+      "id": "ar settingsDialog.autoReview",
+      "locale": "ar-u-nu-latn",
+      "message": "المراجعة التلقائية",
+      "args": {},
+      "expected": "المراجعة التلقائية"
+    },
+    {
+      "id": "ar settingsDialog.reviewWhen",
+      "locale": "ar-u-nu-latn",
+      "message": "موعد التشغيل",
+      "args": {},
+      "expected": "موعد التشغيل"
+    },
+    {
+      "id": "ar settingsDialog.requestOpened",
+      "locale": "ar-u-nu-latn",
+      "message": "عند فتح طلب تغيير",
+      "args": {},
+      "expected": "عند فتح طلب تغيير"
+    },
+    {
+      "id": "ar settingsDialog.requestUpdated",
+      "locale": "ar-u-nu-latn",
+      "message": "عند تحديث طلب تغيير",
+      "args": {},
+      "expected": "عند تحديث طلب تغيير"
+    },
+    {
+      "id": "ar settingsDialog.privacyLead",
+      "locale": "ar-u-nu-latn",
+      "message": "يحتفظ التطبيق ببياناته على خادمك.",
+      "args": {},
+      "expected": "يحتفظ التطبيق ببياناته على خادمك."
+    },
+    {
+      "id": "ar settingsDialog.leavesServer",
+      "locale": "ar-u-nu-latn",
+      "message": "ما يُرسَل من هذا الخادم",
+      "args": {},
+      "expected": "ما يُرسَل من هذا الخادم"
+    },
+    {
+      "id": "ar settingsDialog.providerHistory",
+      "locale": "ar-u-nu-latn",
+      "message": "المزوّدون والاتصالات",
+      "args": {},
+      "expected": "المزوّدون والاتصالات"
+    },
+    {
+      "id": "ar settingsDialog.providerHistoryHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "اعرض ما تلقّاه كل مزوّد أو اتصال ووقت تلقّيه.",
+      "args": {},
+      "expected": "اعرض ما تلقّاه كل مزوّد أو اتصال ووقت تلقّيه."
+    },
+    {
+      "id": "ar settingsDialog.sharedRuns",
+      "locale": "ar-u-nu-latn",
+      "message": "التشغيلات المشارَكة",
+      "args": {},
+      "expected": "التشغيلات المشارَكة"
+    },
+    {
+      "id": "ar settingsDialog.yourData",
+      "locale": "ar-u-nu-latn",
+      "message": "بياناتك",
+      "args": {},
+      "expected": "بياناتك"
+    },
+    {
+      "id": "ar settingsDialog.conversationsRuns",
+      "locale": "ar-u-nu-latn",
+      "message": "المحادثات والتشغيلات",
+      "args": {},
+      "expected": "المحادثات والتشغيلات"
+    },
+    {
+      "id": "ar settingsDialog.keepLogs",
+      "locale": "ar-u-nu-latn",
+      "message": "مدة الاحتفاظ بسجلّات التشغيل",
+      "args": {},
+      "expected": "مدة الاحتفاظ بسجلّات التشغيل"
+    },
+    {
+      "id": "ar settingsDialog.logDays count=0",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {0 أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يوماً} other {# يوم}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "0 أيام"
+    },
+    {
+      "id": "ar settingsDialog.logDays count=1",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {0 أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يوماً} other {# يوم}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "يوم واحد"
+    },
+    {
+      "id": "ar settingsDialog.logDays count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {0 أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يوماً} other {# يوم}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "يومان"
+    },
+    {
+      "id": "ar settingsDialog.logDays count=3",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {0 أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يوماً} other {# يوم}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 أيام"
+    },
+    {
+      "id": "ar settingsDialog.logDays count=10",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {0 أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يوماً} other {# يوم}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 أيام"
+    },
+    {
+      "id": "ar settingsDialog.logDays count=11",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {0 أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يوماً} other {# يوم}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 يوماً"
+    },
+    {
+      "id": "ar settingsDialog.logDays count=99",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {0 أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يوماً} other {# يوم}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 يوماً"
+    },
+    {
+      "id": "ar settingsDialog.logDays count=100",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {0 أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يوماً} other {# يوم}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 يوم"
+    },
+    {
+      "id": "ar settingsDialog.logDays count=101",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {0 أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يوماً} other {# يوم}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 يوم"
+    },
+    {
+      "id": "ar settingsDialog.logDays count=102",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {0 أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يوماً} other {# يوم}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 يوم"
+    },
+    {
+      "id": "ar settingsDialog.logDays count=103",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {0 أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يوماً} other {# يوم}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 أيام"
+    },
+    {
+      "id": "ar settingsDialog.logDays count=111",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {0 أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يوماً} other {# يوم}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 يوماً"
+    },
+    {
+      "id": "ar settingsDialog.logDays count=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {0 أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يوماً} other {# يوم}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 يوماً"
+    },
+    {
+      "id": "ar settingsDialog.database",
+      "locale": "ar-u-nu-latn",
+      "message": "قاعدة البيانات",
+      "args": {},
+      "expected": "قاعدة البيانات"
+    },
+    {
+      "id": "ar settingsDialog.workFolders",
+      "locale": "ar-u-nu-latn",
+      "message": "مجلّدات العمل على الأجهزة",
+      "args": {},
+      "expected": "مجلّدات العمل على الأجهزة"
+    },
+    {
+      "id": "ar settingsDialog.storageSize",
+      "locale": "ar-u-nu-latn",
+      "message": "المساحة المستخدمة ⁦18.4⁩ غيغابايت والمتاحة 212 غيغابايت",
+      "args": {},
+      "expected": "المساحة المستخدمة ⁦18.4⁩ غيغابايت والمتاحة 212 غيغابايت"
+    },
+    {
+      "id": "ar settingsDialog.eraseTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "هل تريد محو هذا التثبيت؟",
+      "args": {},
+      "expected": "هل تريد محو هذا التثبيت؟"
+    },
+    {
+      "id": "ar settingsDialog.eraseBody",
+      "locale": "ar-u-nu-latn",
+      "message": "في هذه المعاينة، يمحو هذا الإجراء سجلات الأمثلة وتشغيلاتها ومحادثاتها وإعداداتها. تبقى المستودعات متاحة.",
+      "args": {},
+      "expected": "في هذه المعاينة، يمحو هذا الإجراء سجلات الأمثلة وتشغيلاتها ومحادثاتها وإعداداتها. تبقى المستودعات متاحة."
+    },
+    {
+      "id": "ar settingsDialog.keepData",
+      "locale": "ar-u-nu-latn",
+      "message": "احتفِظ بها",
+      "args": {},
+      "expected": "احتفِظ بها"
+    },
+    {
+      "id": "ar settingsDialog.reauth",
+      "locale": "ar-u-nu-latn",
+      "message": "عايِن مطالبة تسجيل الدخول",
+      "args": {},
+      "expected": "عايِن مطالبة تسجيل الدخول"
+    },
+    {
+      "id": "ar settingsDialog.reauthDetail",
+      "locale": "ar-u-nu-latn",
+      "message": "يتطلّب تغيير الإعدادات المحمية تسجيل دخول حديثاً. مرّ أكثر من 10 دقائق على آخر تسجيل دخول.",
+      "args": {},
+      "expected": "يتطلّب تغيير الإعدادات المحمية تسجيل دخول حديثاً. مرّ أكثر من 10 دقائق على آخر تسجيل دخول."
+    },
+    {
+      "id": "ar settingsDialog.searchCount count=0",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+      "args": {
+        "count": 0
+      },
+      "expected": "لا نتائج"
+    },
+    {
+      "id": "ar settingsDialog.searchCount count=1",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+      "args": {
+        "count": 1
+      },
+      "expected": "نتيجة واحدة"
+    },
+    {
+      "id": "ar settingsDialog.searchCount count=2",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+      "args": {
+        "count": 2
+      },
+      "expected": "نتيجتان"
+    },
+    {
+      "id": "ar settingsDialog.searchCount count=3",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+      "args": {
+        "count": 3
+      },
+      "expected": "3 نتائج"
+    },
+    {
+      "id": "ar settingsDialog.searchCount count=10",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 نتائج"
+    },
+    {
+      "id": "ar settingsDialog.searchCount count=11",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+      "args": {
+        "count": 11
+      },
+      "expected": "11 نتيجة"
+    },
+    {
+      "id": "ar settingsDialog.searchCount count=99",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+      "args": {
+        "count": 99
+      },
+      "expected": "99 نتيجة"
+    },
+    {
+      "id": "ar settingsDialog.searchCount count=100",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+      "args": {
+        "count": 100
+      },
+      "expected": "100 نتيجة"
+    },
+    {
+      "id": "ar settingsDialog.searchCount count=101",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+      "args": {
+        "count": 101
+      },
+      "expected": "101 نتيجة"
+    },
+    {
+      "id": "ar settingsDialog.searchCount count=102",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+      "args": {
+        "count": 102
+      },
+      "expected": "102 نتيجة"
+    },
+    {
+      "id": "ar settingsDialog.searchCount count=103",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+      "args": {
+        "count": 103
+      },
+      "expected": "103 نتائج"
+    },
+    {
+      "id": "ar settingsDialog.searchCount count=111",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+      "args": {
+        "count": 111
+      },
+      "expected": "111 نتيجة"
+    },
+    {
+      "id": "ar settingsDialog.searchCount count=1234",
+      "locale": "ar-u-nu-latn",
+      "message": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+      "args": {
+        "count": 1234
+      },
+      "expected": "1,234 نتيجة"
+    },
+    {
+      "id": "ar settingsDialog.searchQuery",
+      "locale": "ar-u-nu-latn",
+      "message": "للبحث عن «{query}»",
+      "args": {
+        "query": "theme"
+      },
+      "expected": "للبحث عن «theme»"
+    },
+    {
+      "id": "ar settingsDialog.searchEmpty",
+      "locale": "ar-u-nu-latn",
+      "message": "لا إعدادات تطابق «{query}»",
+      "args": {
+        "query": "webhok"
+      },
+      "expected": "لا إعدادات تطابق «webhok»"
+    },
+    {
+      "id": "ar settingsDialog.reset",
+      "locale": "ar-u-nu-latn",
+      "message": "استعِد الإعداد",
+      "args": {},
+      "expected": "استعِد الإعداد"
+    },
+    {
+      "id": "ar settingsDialog.choose",
+      "locale": "ar-u-nu-latn",
+      "message": "اختَر",
+      "args": {},
+      "expected": "اختَر"
+    },
+    {
+      "id": "ar settingsDialog.securityLead",
+      "locale": "ar-u-nu-latn",
+      "message": "طريقة تسجيل الدخول والأجهزة التي سجّلت الدخول عليها.",
+      "args": {},
+      "expected": "طريقة تسجيل الدخول والأجهزة التي سجّلت الدخول عليها."
+    },
+    {
+      "id": "ar settingsDialog.recommend",
+      "locale": "ar-u-nu-latn",
+      "message": "موصى به",
+      "args": {},
+      "expected": "موصى به"
+    },
+    {
+      "id": "ar settingsDialog.secondPasskey",
+      "locale": "ar-u-nu-latn",
+      "message": "أضِف مفتاح مرور ثانياً",
+      "args": {},
+      "expected": "أضِف مفتاح مرور ثانياً"
+    },
+    {
+      "id": "ar settingsDialog.secondPasskeyHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدم مفتاح المرور الثاني إذا فقدت جهاز ⁦Mac⁩ هذا.",
+      "args": {},
+      "expected": "استخدم مفتاح المرور الثاني إذا فقدت جهاز ⁦Mac⁩ هذا."
+    },
+    {
+      "id": "ar settingsDialog.devicesSessions",
+      "locale": "ar-u-nu-latn",
+      "message": "الأجهزة المتصلة وحالة جلسة تسجيل الدخول",
+      "args": {},
+      "expected": "الأجهزة المتصلة وحالة جلسة تسجيل الدخول"
+    },
+    {
+      "id": "ar settingsDialog.otherDevices",
+      "locale": "ar-u-nu-latn",
+      "message": "الأجهزة المتصلة الأخرى",
+      "args": {},
+      "expected": "الأجهزة المتصلة الأخرى"
+    },
+    {
+      "id": "ar settingsDialog.historyFilter",
+      "locale": "ar-u-nu-latn",
+      "message": "اعرض",
+      "args": {},
+      "expected": "اعرض"
+    },
+    {
+      "id": "ar settingsDialog.manage",
+      "locale": "ar-u-nu-latn",
+      "message": "أدِر",
+      "args": {},
+      "expected": "أدِر"
+    },
+    {
+      "id": "ar settingsDialog.rename",
+      "locale": "ar-u-nu-latn",
+      "message": "غيّر الاسم",
+      "args": {},
+      "expected": "غيّر الاسم"
+    },
+    {
+      "id": "ar settingsDialog.view",
+      "locale": "ar-u-nu-latn",
+      "message": "اعرض",
+      "args": {},
+      "expected": "اعرض"
+    },
+    {
+      "id": "ar settingsDialog.add",
+      "locale": "ar-u-nu-latn",
+      "message": "أضِف",
+      "args": {},
+      "expected": "أضِف"
+    },
+    {
+      "id": "ar settingsDialog.change",
+      "locale": "ar-u-nu-latn",
+      "message": "غيّر",
+      "args": {},
+      "expected": "غيّر"
+    },
+    {
+      "id": "ar settingsDialog.passkeyLimit",
+      "locale": "ar-u-nu-latn",
+      "message": "احتفِظ بمفتاح مرور واحد على الأقل عند تفعيل تسجيل الدخول بمفاتيح المرور فقط.",
+      "args": {},
+      "expected": "احتفِظ بمفتاح مرور واحد على الأقل عند تفعيل تسجيل الدخول بمفاتيح المرور فقط."
+    },
+    {
+      "id": "ar settingsDialog.passkeyOnly",
+      "locale": "ar-u-nu-latn",
+      "message": "تسجيل الدخول بمفتاح المرور فقط",
+      "args": {},
+      "expected": "تسجيل الدخول بمفتاح المرور فقط"
+    },
+    {
+      "id": "ar settingsDialog.passwordHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "تغيّرت قبل ثلاثة أشهر.",
+      "args": {},
+      "expected": "تغيّرت قبل ثلاثة أشهر."
+    },
+    {
+      "id": "ar settingsDialog.lastActive",
+      "locale": "ar-u-nu-latn",
+      "message": "آخر نشاط أمس.",
+      "args": {},
+      "expected": "آخر نشاط أمس."
+    },
+    {
+      "id": "ar settingsDialog.endOtherSessions",
+      "locale": "ar-u-nu-latn",
+      "message": "سجّل الخروج من الأجهزة الأخرى",
+      "args": {},
+      "expected": "سجّل الخروج من الأجهزة الأخرى"
+    },
+    {
+      "id": "ar settingsDialog.exportAll",
+      "locale": "ar-u-nu-latn",
+      "message": "صدّر كل البيانات",
+      "args": {},
+      "expected": "صدّر كل البيانات"
+    },
+    {
+      "id": "ar settingsDialog.emptyData",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد سجلات في هذا المثال.",
+      "args": {},
+      "expected": "لا توجد سجلات في هذا المثال."
+    },
+    {
+      "id": "ar settingsDialog.appearanceOptions",
+      "locale": "ar-u-nu-latn",
+      "message": "خيارات المظهر في نافذة الإعدادات",
+      "args": {},
+      "expected": "خيارات المظهر في نافذة الإعدادات"
+    },
+    {
+      "id": "ar settingsDialog.modeTheme",
+      "locale": "ar-u-nu-latn",
+      "message": "الوضع والسمة",
+      "args": {},
+      "expected": "الوضع والسمة"
+    },
+    {
+      "id": "ar settingsDialog.textCode",
+      "locale": "ar-u-nu-latn",
+      "message": "النص والشفرة",
+      "args": {},
+      "expected": "النص والشفرة"
+    },
+    {
+      "id": "ar settingsDialog.readingWidth",
+      "locale": "ar-u-nu-latn",
+      "message": "عرض القراءة",
+      "args": {},
+      "expected": "عرض القراءة"
+    },
+    {
+      "id": "ar settingsDialog.wide",
+      "locale": "ar-u-nu-latn",
+      "message": "واسع",
+      "args": {},
+      "expected": "واسع"
+    },
+    {
+      "id": "ar settingsDialog.textSize",
+      "locale": "ar-u-nu-latn",
+      "message": "حجم النص",
+      "args": {},
+      "expected": "حجم النص"
+    },
+    {
+      "id": "ar settingsDialog.textLarge",
+      "locale": "ar-u-nu-latn",
+      "message": "كبير",
+      "args": {},
+      "expected": "كبير"
+    },
+    {
+      "id": "ar settingsDialog.accessibility",
+      "locale": "ar-u-nu-latn",
+      "message": "إمكانية الوصول",
+      "args": {},
+      "expected": "إمكانية الوصول"
+    },
+    {
+      "id": "ar settingsDialog.reduceMotion",
+      "locale": "ar-u-nu-latn",
+      "message": "تقليل الحركة",
+      "args": {},
+      "expected": "تقليل الحركة"
+    },
+    {
+      "id": "ar settingsDialog.followSystem",
+      "locale": "ar-u-nu-latn",
+      "message": "اتّبع النظام",
+      "args": {},
+      "expected": "اتّبع النظام"
+    },
+    {
+      "id": "ar settingsDialog.customColour",
+      "locale": "ar-u-nu-latn",
+      "message": "مخصّص",
+      "args": {},
+      "expected": "مخصّص"
+    },
+    {
+      "id": "ar settingsDialog.newPasskey number=3",
+      "locale": "ar-u-nu-latn",
+      "message": "مفتاح المرور {number}",
+      "args": {
+        "number": 3
+      },
+      "expected": "مفتاح المرور 3"
     },
     {
       "id": "en syntax: exact value wins over its category",

@@ -17,7 +17,12 @@ import { useState } from "react";
 import { useT } from "../../i18n.js";
 import { navigate } from "../../route.js";
 import { SettingsSearch } from "../settings-search.js";
-import { AppearanceExamples } from "./settings-appearance.js";
+import { AppearanceExamples, SettingsAppearanceCards } from "./settings-appearance.js";
+import {
+  DesktopAgentExamples,
+  DesktopNotificationExamples,
+  SettingsConfirm,
+} from "./settings-controls.js";
 import { ExtensionExamples } from "./settings-extensions.js";
 import {
   DataSettingsExamples,
@@ -460,7 +465,12 @@ type ExampleSection = (typeof exampleSections)[number]["id"];
 function SettingsExampleContent({
   section,
   onBrowse,
-}: Readonly<{ section: ExampleSection; onBrowse: () => void }>): React.JSX.Element {
+  appearanceOptions,
+}: Readonly<{
+  section: ExampleSection;
+  onBrowse: () => void;
+  appearanceOptions: boolean;
+}>): React.JSX.Element {
   switch (section) {
     case "account":
     case "language":
@@ -471,7 +481,7 @@ function SettingsExampleContent({
     case "connections":
       return <WorkspaceSettingsExamples section={section} onBrowse={onBrowse} />;
     case "appearance":
-      return <AppearanceExamples />;
+      return <AppearanceExamples options={appearanceOptions} />;
     case "terminal":
       return <TerminalSettingsExamples />;
     case "autonomy":
@@ -490,9 +500,11 @@ function SettingsExampleContent({
     case "notch":
     case "preview":
       return <MoreSettingsExamples section={section} />;
-    case "approvals":
     case "notifications":
+      return <DesktopNotificationExamples />;
     case "agents":
+      return <DesktopAgentExamples />;
+    case "approvals":
     case "channels":
       return <SettingsPreviewPanel section={section} />;
     default:
@@ -502,11 +514,18 @@ function SettingsExampleContent({
 
 export function SettingsPreview({
   initialSection = "appearance",
-}: Readonly<{ initialSection?: ExampleSection }> = {}): React.JSX.Element {
+  earlyAppearance = false,
+  appearanceOptions = false,
+}: Readonly<{
+  initialSection?: ExampleSection;
+  earlyAppearance?: boolean;
+  appearanceOptions?: boolean;
+}> = {}): React.JSX.Element {
   const { t } = useT();
   const [open, setOpen] = useState(true);
   const [section, setSection] = useState<ExampleSection>(initialSection);
   const [query, setQuery] = useState("");
+  const [reauth, setReauth] = useState(false);
   const items = exampleSections.map(({ id, group, icon, key }) => ({
     id,
     group,
@@ -545,6 +564,7 @@ export function SettingsPreview({
         closeLabel={t("common.close")}
         searchResults={
           <SettingsSearch
+            preview
             sections={items}
             query={query}
             onSelect={select}
@@ -554,13 +574,60 @@ export function SettingsPreview({
           />
         }
       >
-        <InlineAlert tone="Info" title={t("settingsPreview.sample")} />
-        <SettingsExampleContent
-          section={section}
-          onBrowse={() => {
-            select("extensions");
-          }}
-        />
+        {earlyAppearance && section === "appearance" ? (
+          <div className="dw-settings-pane">
+            <header className="dw-settings-pane__head">
+              <h3 className="dw-type-title-l">{t("prefs.nav.appearance")}</h3>
+              <p className="dw-text-secondary">{t("settingsDialog.appearanceLead")}</p>
+            </header>
+            <SettingsAppearanceCards />
+            <div>
+              <CapsuleButton
+                variant="Plain"
+                onClick={() => {
+                  setReauth(true);
+                }}
+              >
+                {t("settingsDialog.reauth")}
+              </CapsuleButton>
+            </div>
+            <SettingsConfirm
+              open={reauth}
+              onOpenChange={setReauth}
+              icon="Lock"
+              title={t("extraSettings.signAgain")}
+              body={t("settingsDialog.reauthDetail")}
+              actions={
+                <>
+                  <CapsuleButton
+                    variant="Plain"
+                    onClick={() => {
+                      setReauth(false);
+                    }}
+                  >
+                    {t("common.cancel")}
+                  </CapsuleButton>
+                  <CapsuleButton
+                    variant="Prominent"
+                    onClick={() => {
+                      setReauth(false);
+                    }}
+                  >
+                    {t("signIn.submit")}
+                  </CapsuleButton>
+                </>
+              }
+            />
+          </div>
+        ) : (
+          <SettingsExampleContent
+            section={section}
+            appearanceOptions={appearanceOptions}
+            onBrowse={() => {
+              select("extensions");
+            }}
+          />
+        )}
       </SettingsModal>
     </>
   );

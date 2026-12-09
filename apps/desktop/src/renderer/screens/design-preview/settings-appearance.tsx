@@ -6,6 +6,7 @@ import {
   InlineAlert,
   ModalShell,
   SectionHeader,
+  SegmentedControl,
   SettingsGroup,
   SettingsRow,
   Tabs,
@@ -17,6 +18,8 @@ import { type CSSProperties, useState } from "react";
 
 import { desktop } from "../../bridge.js";
 import { useT } from "../../i18n.js";
+import { useUiPrefs } from "../../ui-prefs.js";
+import { SettingsChoice } from "./settings-controls.js";
 
 const colours = ["background", "surface", "text", "secondary", "accent", "border"] as const;
 type Colour = (typeof colours)[number];
@@ -136,118 +139,186 @@ function hasLowContrast(palettes: ColourPair): boolean {
   );
 }
 
-export function AppearanceExamples(): React.JSX.Element {
+export function AppearanceExamples({
+  options = false,
+}: Readonly<{ options?: boolean }> = {}): React.JSX.Element {
   const { t } = useT();
-  const [mode, setMode] = useState<"system" | Theme>("system");
+  const { prefs, setUiPrefs } = useUiPrefs();
+  const mode = prefs.theme;
+  const setMode = (theme: typeof mode) => {
+    void setUiPrefs({ theme });
+  };
   const [preset, setPreset] = useState<StandardTheme | "custom">("diwan");
-  const [accent, setAccent] = useState<AccentName>("iris");
+  const { accent } = prefs;
   const [customAccent, setCustomAccent] = useState("");
   const [custom, setCustom] = useState<ColourPair>();
   const [edit, setEdit] = useState(false);
   const [remove, setRemove] = useState(false);
   const [showAccent, setShowAccent] = useState(false);
-  const selectedTheme: Theme = mode === "dark" ? "dark" : "light";
+  const selectedTheme: Theme =
+    mode === "system"
+      ? window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light"
+      : mode;
+  const modeOptions = (["system", "light", "dark"] as const).map((value) => ({
+    value,
+    label: t(`appearance.theme.${value}`),
+  }));
+  function selectTheme(id: StandardTheme | "custom"): void {
+    setPreset(id);
+    const selected = standardThemes.find((theme) => theme.id === id);
+    if (selected)
+      void setUiPrefs({ colorVision: selected.colorVision, highContrast: selected.highContrast });
+  }
+  function selectAccent(value: AccentName): void {
+    setCustomAccent("");
+    void setUiPrefs({ accent: value });
+  }
 
   return (
     <div className="dw-settings-pane">
       <header className="dw-settings-pane__head">
         <h3 className="dw-type-title-l">{t("prefs.nav.appearance")}</h3>
-        <p className="dw-text-secondary">{t("appearance.subtitle")}</p>
+        <p className="dw-text-secondary">{t("settingsDialog.appearanceLead")}</p>
       </header>
-      <SectionHeader label={t("appearance.theme.label")} />
-      <div className="dw-appearance-cards">
-        {standardThemes.map(({ id, label, colorVision, highContrast }) => (
-          <ThemeCard
-            key={id}
-            label={t(label)}
-            sampleText={t("appearance.theme.sample")}
-            theme={selectedTheme}
-            colorVision={colorVision}
-            highContrast={highContrast}
-            accent={accent}
-            selected={preset === id}
-            onSelect={() => {
-              setPreset(id);
-            }}
-          />
-        ))}
-        {custom && (
-          <button
-            type="button"
-            className="dw-theme-card"
-            aria-pressed={preset === "custom"}
-            data-selected={preset === "custom" || undefined}
-            onClick={() => {
-              setPreset("custom");
-            }}
-          >
-            <span
-              className="dw-theme-card__preview"
-              aria-hidden="true"
-              style={paletteStyle(custom[selectedTheme])}
-            >
-              <span className="dw-theme-card__sample">{t("appearance.theme.sample")}</span>
-              <span className="dw-theme-card__accent" />
-            </span>
-            <span className="dw-theme-card__label">{t("desktopTheme.customName")}</span>
-          </button>
-        )}
-      </div>
-      {custom && preset === "custom" && hasLowContrast(custom) && (
-        <InlineAlert tone="Warning" title={t("desktopTheme.contrastWarning")} />
-      )}
-      <p className="dw-text-secondary">{t("appearance.colorVision.desc")}</p>
-      <SectionHeader label={t("appearance.accent.label")} />
-      <div className="dw-accent-swatches">
-        {accents.map((value) => (
-          <AccentSwatch
-            key={value}
-            accent={value}
-            label={t(`appearance.accent.${value}`)}
-            selected={customAccent === "" && accent === value}
-            onSelect={() => {
-              setAccent(value);
-              setCustomAccent("");
-            }}
-          />
-        ))}
-        <CapsuleButton
-          variant="Glass"
-          onClick={() => {
-            setShowAccent(true);
-          }}
-        >
-          {t("desktopTheme.customAccent")}
-        </CapsuleButton>
-        {customAccent && (
-          <bdi className="dw-type-mono-s" dir="ltr">
-            {customAccent}
-          </bdi>
-        )}
-      </div>
-      <SettingsGroup>
-        <SettingsRow
-          icon="Eye"
-          label={t("desktopTheme.mode")}
-          control={
-            <select
-              aria-label={t("desktopTheme.mode")}
-              value={mode}
-              onChange={(event) => {
-                const value = event.target.value;
-                if (value === "system" || value === "light" || value === "dark") setMode(value);
+      {!options && (
+        <>
+          <SectionHeader label={t("appearance.theme.label")} />
+          <div className="dw-appearance-cards">
+            {standardThemes.map(({ id, label, colorVision, highContrast }) => (
+              <ThemeCard
+                key={id}
+                label={t(label)}
+                sampleText={t("appearance.theme.sample")}
+                theme={selectedTheme}
+                colorVision={colorVision}
+                highContrast={highContrast}
+                accent={accent}
+                selected={preset === id}
+                onSelect={() => {
+                  selectTheme(id);
+                }}
+              />
+            ))}
+            {custom && (
+              <button
+                type="button"
+                className="dw-theme-card"
+                aria-pressed={preset === "custom"}
+                data-selected={preset === "custom" || undefined}
+                onClick={() => {
+                  setPreset("custom");
+                }}
+              >
+                <span
+                  className="dw-theme-card__preview"
+                  aria-hidden="true"
+                  style={paletteStyle(custom[selectedTheme])}
+                >
+                  <span className="dw-theme-card__sample">{t("appearance.theme.sample")}</span>
+                  <span className="dw-theme-card__accent" />
+                </span>
+                <span className="dw-theme-card__label">{t("desktopTheme.customName")}</span>
+              </button>
+            )}
+          </div>
+          {custom && preset === "custom" && hasLowContrast(custom) && (
+            <InlineAlert tone="Warning" title={t("desktopTheme.contrastWarning")} />
+          )}
+          <p className="dw-text-secondary">{t("appearance.colorVision.desc")}</p>
+          <SectionHeader label={t("appearance.accent.label")} />
+          <div className="dw-accent-swatches">
+            {accents.map((value) => (
+              <AccentSwatch
+                key={value}
+                accent={value}
+                label={t(`appearance.accent.${value}`)}
+                selected={customAccent === "" && accent === value}
+                onSelect={() => {
+                  selectAccent(value);
+                }}
+              />
+            ))}
+            <CapsuleButton
+              variant="Glass"
+              onClick={() => {
+                setShowAccent(true);
               }}
             >
-              {(["system", "light", "dark"] as const).map((value) => (
-                <option key={value} value={value}>
-                  {t(`appearance.theme.${value}`)}
-                </option>
-              ))}
-            </select>
+              {t("desktopTheme.customAccent")}
+            </CapsuleButton>
+            {customAccent && (
+              <bdi className="dw-type-mono-s" dir="ltr">
+                {customAccent}
+              </bdi>
+            )}
+          </div>
+        </>
+      )}
+      {options && <SectionHeader label={t("settingsDialog.modeTheme")} />}
+      <SettingsGroup>
+        <SettingsRow
+          label={t("desktopTheme.mode")}
+          control={
+            <SegmentedControl
+              name="example-theme-mode"
+              label={t("desktopTheme.mode")}
+              value={mode}
+              onChange={setMode}
+              options={modeOptions}
+            />
           }
         />
+        {options && (
+          <>
+            <SettingsRow
+              label={t("appearance.theme.label")}
+              description={t("appearance.colorVision.desc")}
+              control={
+                <select
+                  aria-label={t("appearance.theme.label")}
+                  value={preset}
+                  onChange={(event) => {
+                    const value = standardThemes.find(
+                      ({ id }) => id === event.currentTarget.value,
+                    )?.id;
+                    if (value) selectTheme(value);
+                    else if (custom && event.currentTarget.value === "custom")
+                      selectTheme("custom");
+                  }}
+                >
+                  {standardThemes.map(({ id, label }) => (
+                    <option key={id} value={id}>
+                      {t(label)}
+                    </option>
+                  ))}
+                  {custom && <option value="custom">{t("desktopTheme.customName")}</option>}
+                </select>
+              }
+            />
+            <SettingsRow
+              label={t("appearance.accent.label")}
+              control={
+                <select
+                  aria-label={t("appearance.accent.label")}
+                  value={accent}
+                  onChange={(event) => {
+                    const value = accents.find((item) => item === event.currentTarget.value);
+                    if (value) selectAccent(value);
+                  }}
+                >
+                  {accents.map((value) => (
+                    <option key={value} value={value}>
+                      {t(`appearance.accent.${value}`)}
+                    </option>
+                  ))}
+                </select>
+              }
+            />
+          </>
+        )}
         <SettingsRow
-          icon="Sliders"
           label={t("desktopTheme.own")}
           description={t("desktopTheme.ownBody")}
           control={
@@ -302,6 +373,44 @@ export function AppearanceExamples(): React.JSX.Element {
           />
         )}
       </SettingsGroup>
+      {options && (
+        <>
+          <SectionHeader label={t("settingsDialog.textCode")} />
+          <SettingsGroup>
+            <SettingsChoice
+              label={t("settingsDialog.textSize")}
+              choices={[
+                { value: "normal", label: t("assistantScenes.default") },
+                { value: "large", label: t("settingsDialog.textLarge") },
+              ]}
+            />
+            <SettingsChoice
+              label={t("settingsDialog.readingWidth")}
+              choices={[
+                { value: "comfortable", label: t("languageScenes.comfortable") },
+                { value: "wide", label: t("settingsDialog.wide") },
+              ]}
+            />
+            <SettingsChoice
+              label={t("prefs.language.fontMono")}
+              choices={[
+                { value: "geist", label: "Geist Mono · 13" },
+                { value: "ibm", label: "IBM Plex Mono · 13" },
+              ]}
+            />
+          </SettingsGroup>
+          <SectionHeader label={t("settingsDialog.accessibility")} />
+          <SettingsGroup>
+            <SettingsChoice
+              label={t("settingsDialog.reduceMotion")}
+              choices={[
+                { value: "system", label: t("settingsDialog.followSystem") },
+                { value: "off", label: t("mode.off") },
+              ]}
+            />
+          </SettingsGroup>
+        </>
+      )}
       {edit && (
         <ThemeEditor
           initial={custom ?? basePalettes}
@@ -532,5 +641,65 @@ function ThemeEditor({
         </div>
       </div>
     </ModalShell>
+  );
+}
+
+export function SettingsAppearanceCards(): React.JSX.Element {
+  const { t, locale, setLocale } = useT();
+  const { prefs, setUiPrefs } = useUiPrefs();
+  const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
+  return (
+    <div className="dw-review-section" data-density={density}>
+      <SectionHeader label={t("settingsScenes.theme")} />
+      <div className="dw-review-actions">
+        {(["system", "light", "dark"] as const).map((id) => (
+          <ThemeCard
+            key={id}
+            label={t(`languageScenes.theme.${id}`)}
+            theme={id === "dark" ? "dark" : "light"}
+            sampleText="Aa"
+            selected={prefs.theme === id}
+            onSelect={() => {
+              void setUiPrefs({ theme: id });
+            }}
+          />
+        ))}
+      </div>
+      <SettingsGroup>
+        <SettingsRow
+          label={t("languageScenes.density")}
+          control={
+            <SegmentedControl
+              name="page-density"
+              label={t("languageScenes.density")}
+              value={density}
+              onChange={setDensity}
+              options={[
+                { value: "comfortable", label: t("languageScenes.comfortable") },
+                { value: "compact", label: t("languageScenes.compact") },
+              ]}
+            />
+          }
+        />
+        <SettingsRow
+          label={t("shell.language")}
+          description={t("prefs.language.deviceDesc")}
+          control={
+            <SegmentedControl
+              name="settings-page-language"
+              label={t("shell.language")}
+              value={locale}
+              onChange={(next) => {
+                void setLocale(next);
+              }}
+              options={[
+                { value: "en", label: "EN", lang: "en" },
+                { value: "ar", label: "العربية", lang: "ar" },
+              ]}
+            />
+          }
+        />
+      </SettingsGroup>
+    </div>
   );
 }
