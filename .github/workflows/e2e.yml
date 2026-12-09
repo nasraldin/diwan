@@ -87,19 +87,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: linux arm64
-            labels: [self-hosted, ARM64, linux-desktop]
-            artifact: linux-arm64
-            arch: arm64
-          - platform: ubuntu x64
-            labels: [ci-ubuntu-x64]
-            artifact: ubuntu-x64
-            arch: x64
-          - platform: fedora x64
-            labels: [ci-fedora-x64]
-            artifact: fedora-x64
-            arch: x64
+        include: >-
+          ${{ fromJSON(github.event_name == 'pull_request' &&
+            '[{"platform":"ubuntu x64","labels":["ci-ubuntu-x64"],"artifact":"ubuntu-x64","arch":"x64"}]' ||
+            '[{"platform":"ubuntu x64","labels":["ci-ubuntu-x64"],"artifact":"ubuntu-x64","arch":"x64"},{"platform":"linux arm64","labels":["self-hosted","ARM64","linux-desktop"],"artifact":"linux-arm64","arch":"arm64"},{"platform":"fedora x64","labels":["ci-fedora-x64"],"artifact":"fedora-x64","arch":"x64"}]'
+          ) }}
     runs-on: ${{ matrix.labels }}
     timeout-minutes: 45
     steps:
@@ -176,13 +168,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: windows arm64
-            labels: [ci-windows-arm64]
-            artifact: windows-arm64
-          - platform: windows x64
-            labels: [ci-proxmox-windows-x64]
-            artifact: windows-x64
+        include: >-
+          ${{ fromJSON(github.event_name == 'pull_request' &&
+            '[{"platform":"windows x64","labels":["ci-proxmox-windows-x64"],"artifact":"windows-x64"}]' ||
+            '[{"platform":"windows x64","labels":["ci-proxmox-windows-x64"],"artifact":"windows-x64"},{"platform":"windows arm64","labels":["ci-windows-arm64"],"artifact":"windows-arm64"}]'
+          ) }}
     runs-on: ${{ matrix.labels }}
     timeout-minutes: 90
     defaults:
