@@ -431,15 +431,16 @@ describe("desktop shell", () => {
     await page.locator(".xterm-rows").getByText("fixture failed", { exact: false }).waitFor();
   });
 
-  async function overviewProgress(): Promise<string[]> {
+  async function openOverview(): Promise<void> {
     await page.evaluate(() => {
       (globalThis as unknown as { location: { hash: string } }).location.hash = "#/overview";
     });
+  }
+
+  async function overviewProgress(): Promise<string[]> {
     const complete = page.locator(".dw-overview__setup-chip");
     const checklist = page.locator(".dw-setup");
-    await checklist.or(complete).waitFor({ timeout: 30_000 });
     if (await complete.isVisible()) await complete.click();
-    await checklist.waitFor();
     return checklist
       .locator(".dw-checklist-item")
       .evaluateAll((items) =>
@@ -475,8 +476,9 @@ describe("desktop shell", () => {
       .waitFor();
     const resumedId = new URL(page.url()).hash.replace("#/runs/", "");
 
-    const progressBeforeQuit = await overviewProgress();
-    expect(progressBeforeQuit.slice(0, 2)).toEqual(["done", "done"]);
+    await openOverview();
+    const progress = ["done", "done", "done", "locked", "locked", "locked"];
+    await expect.poll(overviewProgress, { timeout: 30_000 }).toEqual(progress);
 
     // Quit Electron and verify the run is still active on the node.
     await saveCoverage?.();
@@ -489,7 +491,8 @@ describe("desktop shell", () => {
 
     page = await launch(dataDir);
     await page.locator(".dw-app").waitFor({ timeout: 60_000 });
-    expect(await overviewProgress()).toEqual(progressBeforeQuit);
+    await openOverview();
+    await expect.poll(overviewProgress, { timeout: 30_000 }).toEqual(progress);
 
     await page.evaluate((id) => {
       (globalThis as unknown as { location: { hash: string } }).location.hash = `#/runs/${id}`;

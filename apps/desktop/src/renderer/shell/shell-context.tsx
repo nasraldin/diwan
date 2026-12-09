@@ -199,10 +199,10 @@ export function ShellProvider({
 
   useEffect(() => {
     refresh();
-    let disconnected = false;
-    return subscribeConnection(({ connected }) => {
-      if (connected && disconnected) refresh();
-      disconnected = !connected;
+    let connected = false;
+    return subscribeConnection((state) => {
+      if (state.connected && !connected) refresh();
+      connected = state.connected;
     });
   }, [refresh]);
 
