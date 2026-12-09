@@ -114,6 +114,13 @@ export function useSignedInShellDefaults(
             content: t(preview === undefined ? "designPreview.title" : labels[preview]),
           },
         ];
+        if (route.screen === "home" || route.screen === "palette" || route.screen === "assistant") {
+          trail = [
+            { id: "home", content: t("nav.home") },
+            { id: "ws", content: workspaceName },
+            { id: "today", content: t("usage.today") },
+          ];
+        }
         if (route.screen === "service") {
           trail = [
             { id: "system", content: t("nav.system") },
@@ -162,7 +169,7 @@ export function useSignedInShellDefaults(
         if (route.screen === "workspace-setup" || route.screen === "workspace-account") {
           trail = [
             { id: "workspaces", content: t("nav.workspaces") },
-            { id: "ws", content: t("projectFrames.workspaceName") },
+            { id: "ws", content: activeWorkspace?.name ?? t("projectFrames.workspaceName") },
             { id: "overview", content: t("dashboardPreview.setup.overview") },
           ];
         }
