@@ -4,7 +4,8 @@
 #   ci-changes.sh <event> [<before-sha>]
 #
 # Prints `scope=affected|all`, `swift=true|false`, `go=true|false`, `schema=true|false`,
-# `desktop=true|false`, `code=true|false`, `security_config=true|false`, and `files=<count>`.
+# `desktop=true|false`, `code=true|false`, `security_config=true|false`, `tokens=true|false`,
+# and `files=<count>`.
 # A pull request checks out GitHub's merge commit: its first parent is the base it merges into,
 # so HEAD^1..HEAD is exactly the change. A push compares with the commit it replaced when that
 # is the parent. Anything else counts as unknown, and unknown runs everything.
@@ -29,6 +30,7 @@ schema_changed=false
 desktop_changed=false
 code_changed=false
 security_config_changed=false
+tokens_changed=false
 files=0
 
 if [ "$known" = true ]; then
@@ -57,6 +59,11 @@ if [ "$known" = true ]; then
     case "$path" in
       proto/* | packages/api-client/* | scripts/proto/* | packages/contracts/openapi.json | packages/contracts/swift/*)
         schema_changed=true
+        ;;
+    esac
+    case "$path" in
+      packages/tokens/*)
+        tokens_changed=true
         ;;
     esac
     case "$path" in
@@ -91,8 +98,12 @@ if [ "$known" = false ] || [ "$workflow_changed" = true ] || [ "$event" = push ]
   desktop=true
   code=true
   security_config=true
+  tokens=true
   if [ "$known" = true ] && [ "$workflow_changed" = false ] && [ "$contracts_changed" = false ]; then
     swift=false
+  fi
+  if [ "$known" = true ] && [ "$workflow_changed" = false ] && [ "$tokens_changed" = false ]; then
+    tokens=false
   fi
 else
   swift=$contracts_changed
@@ -101,6 +112,7 @@ else
   desktop=$desktop_changed
   code=$code_changed
   security_config=$security_config_changed
+  tokens=$tokens_changed
 fi
 
 echo "scope=$scope"
@@ -110,4 +122,5 @@ echo "schema=$schema"
 echo "desktop=$desktop"
 echo "code=$code"
 echo "security_config=$security_config"
+echo "tokens=$tokens"
 if [ "$known" = true ]; then echo "files=$files"; else echo "files=unknown"; fi
