@@ -4,7 +4,7 @@ Follow-up for [PR #149](https://github.com/nasraldin/diwan/pull/149) on 8 Decemb
 
 The route names below open from **Desktop design previews**. First run and sign-in use the regular desktop entry points. **Interaction checked** means the corresponding behavior was exercised in the renderer with sample data in English light and Arabic dark. **Rendered** records that the corresponding UI was opened and inspected. **Route mapped** records where to review the state and carries no individual verification claim. All 34 preview entry routes rendered at 1440 × 900 and 1000 × 760 in English and Arabic in both themes. All 48 S03 variants rendered and the sheet measured 640 px at the design width. Inbox and Library state checks also ran across the four combinations. First-run and sign-in checks used a simulated preload and covered both layouts with selected states. Pixel-level parity remains open for individual states and variants.
 
-**Compared in four variants** means the source frame was reviewed and the corresponding screen or state was opened in English light/dark and Arabic light/dark. The 9 December follow-up covered Workspace Overview, New Project, Home, Assistant, Usage and Activity, Board, Plan, Command Palette, the remaining Approval and Inbox variants, the Workspaces, Machines and installation-wide Usage pages, the Lifecycle page and its inline Run Files thread, System Status and Members, Languages & Text, and the Cover and onboarding exploration references.
+**Compared in four variants** means the source frame was reviewed and the corresponding screen or state was opened in English light/dark and Arabic light/dark. The 9 December follow-up covered Workspace Overview, New Project, Home, Assistant, Usage and Activity, Board, Plan, Command Palette, the remaining Approval and Inbox variants, the Workspaces, Machines and installation-wide Usage pages, the Lifecycle page and its inline Run Files thread, System Status and Members, Languages & Text, and the Cover and onboarding exploration references, and System Controls.
 
 The table links each state to its first frame and records its sibling node IDs in the order EN light, EN dark, AR light and AR dark where those variants exist. Standalone references and historical frames have their own rows.
 
@@ -585,32 +585,32 @@ Preview route or entry point: `system-controls`. [Figma page](https://www.figma.
 
 | Figma state | Variant node IDs | Review |
 |---|---|---|
-| [S26 · System · Processes](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=835-8201) | `835:8201`, `835:9079`, `835:9765`, `835:10643` | Route mapped |
-| [S26 · System · Processes · Detail](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=835-11330) | `835:11330`, `835:12032`, `835:12712`, `835:13414` | Route mapped |
-| [S26 · System · Processes · Stop agent](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=835-14095) | `835:14095`, `835:14795`, `835:15494`, `835:16194` | Route mapped |
-| [S26 · System · Resources](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=835-16894) | `835:16894`, `835:17539`, `835:18184`, `835:18829` | Route mapped |
-| [S26 · System · Resources · Restart needed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=835-19475) | `835:19475`, `835:20096`, `835:20716`, `835:21337` | Route mapped |
-| [S26 · System · Licences](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=836-8183) | `836:8183`, `836:8770`, `836:9176`, `836:9761` | Route mapped |
-| [S26 · System · Licences · Add](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=836-10168) | `836:10168`, `836:10677`, `836:11165`, `836:11673` | Route mapped |
-| [S26 · System · Modules](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=837-10118) | `837:10118`, `837:10919`, `837:11526`, `837:12327` | Route mapped |
-| [S26 · System · Modules · Detail](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=837-12935) | `837:12935`, `837:13551`, `837:14147`, `837:14763` | Route mapped |
-| [S26 · System · Modules · Install review](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=837-15360) | `837:15360`, `837:15766`, `837:16168`, `837:16574` | Route mapped |
-| [S26 · System · Processes · Empty group](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=855-15442) | `855:15442`, `855:15853`, `855:16264`, `855:16674` | Route mapped |
-| [S26 · System · Resources · Above hardware](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=855-17085) | `855:17085`, `855:17352`, `855:17618`, `855:17884` | Route mapped |
-| [S26 · System · Resources · Hardware changed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=855-18150) | `855:18150`, `855:18416`, `855:18680`, `855:18945` | Route mapped |
-| [S26 · System · Licences · Online check](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=855-19209) | `855:19209`, `855:19373`, `855:19537`, `855:19700` | Route mapped |
-| [S26 · System · Licences · Nothing to license](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=855-19864) | `855:19864`, `855:20028`, `855:20191`, `855:20354` | Route mapped |
-| [S26 · System · Modules · Lockdown](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=855-20517) | `855:20517`, `855:20951`, `855:21383`, `855:21816` | Route mapped |
-| [S26 · System · Modules · Marked view](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=855-22248) | `855:22248`, `855:22668`, `855:23087`, `855:23506` | Route mapped |
-| [S26 · System · Processes · Force stop](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=856-23094) | `856:23094`, `856:23308`, `856:23521`, `856:23734` | Route mapped |
-| [S26 · System · Processes · Disable core service](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=856-23947) | `856:23947`, `856:24160`, `856:24373`, `856:24585` | Route mapped |
-| [S26 · System · Processes · Leftovers](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=856-24798) | `856:24798`, `856:25006`, `856:25213`, `856:25420` | Route mapped |
-| [S26 · System · Processes · Read-only](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=856-25627) | `856:25627`, `856:26055`, `856:26481`, `856:26908` | Route mapped |
-| [S26 · System · Modules · Install review · Refused](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=857-34000) | `857:34000`, `857:34327`, `857:34646`, `857:34972` | Route mapped |
-| [S26 · System · Modules · Install review · Fetch](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=857-35291) | `857:35291`, `857:35599`, `857:35907`, `857:36214` | Route mapped |
-| [S26 · System · Modules · Install review · Approve](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=857-36522) | `857:36522`, `857:36861`, `857:37199`, `857:37537` | Route mapped |
-| [S26 · System · Modules · Install review · Installed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=857-37875) | `857:37875`, `857:38190`, `857:38505`, `857:38819` | Route mapped |
-| [S26 · System · Modules · Install review · Update](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=857-39134) | `857:39134`, `857:39457`, `857:39780`, `857:40102` | Route mapped |
+| [S26 · System · Processes](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=835-8201) | `835:8201`, `835:9079`, `835:9765`, `835:10643` | Compared in four variants |
+| [S26 · System · Processes · Detail](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=835-11330) | `835:11330`, `835:12032`, `835:12712`, `835:13414` | Compared in four variants |
+| [S26 · System · Processes · Stop agent](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=835-14095) | `835:14095`, `835:14795`, `835:15494`, `835:16194` | Compared in four variants |
+| [S26 · System · Resources](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=835-16894) | `835:16894`, `835:17539`, `835:18184`, `835:18829` | Compared in four variants |
+| [S26 · System · Resources · Restart needed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=835-19475) | `835:19475`, `835:20096`, `835:20716`, `835:21337` | Compared in four variants |
+| [S26 · System · Licences](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=836-8183) | `836:8183`, `836:8770`, `836:9176`, `836:9761` | Compared in four variants |
+| [S26 · System · Licences · Add](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=836-10168) | `836:10168`, `836:10677`, `836:11165`, `836:11673` | Compared in four variants |
+| [S26 · System · Modules](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=837-10118) | `837:10118`, `837:10919`, `837:11526`, `837:12327` | Compared in four variants |
+| [S26 · System · Modules · Detail](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=837-12935) | `837:12935`, `837:13551`, `837:14147`, `837:14763` | Compared in four variants |
+| [S26 · System · Modules · Install review](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=837-15360) | `837:15360`, `837:15766`, `837:16168`, `837:16574` | Compared in four variants |
+| [S26 · System · Processes · Empty group](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=855-15442) | `855:15442`, `855:15853`, `855:16264`, `855:16674` | Compared in four variants |
+| [S26 · System · Resources · Above hardware](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=855-17085) | `855:17085`, `855:17352`, `855:17618`, `855:17884` | Compared in four variants |
+| [S26 · System · Resources · Hardware changed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=855-18150) | `855:18150`, `855:18416`, `855:18680`, `855:18945` | Compared in four variants |
+| [S26 · System · Licences · Online check](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=855-19209) | `855:19209`, `855:19373`, `855:19537`, `855:19700` | Compared in four variants |
+| [S26 · System · Licences · Nothing to license](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=855-19864) | `855:19864`, `855:20028`, `855:20191`, `855:20354` | Compared in four variants |
+| [S26 · System · Modules · Lockdown](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=855-20517) | `855:20517`, `855:20951`, `855:21383`, `855:21816` | Compared in four variants |
+| [S26 · System · Modules · Marked view](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=855-22248) | `855:22248`, `855:22668`, `855:23087`, `855:23506` | Compared in four variants |
+| [S26 · System · Processes · Force stop](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=856-23094) | `856:23094`, `856:23308`, `856:23521`, `856:23734` | Compared in four variants |
+| [S26 · System · Processes · Disable core service](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=856-23947) | `856:23947`, `856:24160`, `856:24373`, `856:24585` | Compared in four variants |
+| [S26 · System · Processes · Leftovers](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=856-24798) | `856:24798`, `856:25006`, `856:25213`, `856:25420` | Compared in four variants |
+| [S26 · System · Processes · Read-only](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=856-25627) | `856:25627`, `856:26055`, `856:26481`, `856:26908` | Compared in four variants |
+| [S26 · System · Modules · Install review · Refused](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=857-34000) | `857:34000`, `857:34327`, `857:34646`, `857:34972` | Compared in four variants |
+| [S26 · System · Modules · Install review · Fetch](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=857-35291) | `857:35291`, `857:35599`, `857:35907`, `857:36214` | Compared in four variants |
+| [S26 · System · Modules · Install review · Approve](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=857-36522) | `857:36522`, `857:36861`, `857:37199`, `857:37537` | Compared in four variants |
+| [S26 · System · Modules · Install review · Installed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=857-37875) | `857:37875`, `857:38190`, `857:38505`, `857:38819` | Compared in four variants |
+| [S26 · System · Modules · Install review · Update](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=857-39134) | `857:39134`, `857:39457`, `857:39780`, `857:40102` | Compared in four variants |
 
 ## 12 · System status & members (S27)
 

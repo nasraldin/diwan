@@ -1,0 +1,166 @@
+.dw-system-controls,
+.dw-system-control-split,
+.dw-system-install-grid {
+  min-inline-size: 0;
+}
+
+.dw-system-control-split,
+.dw-system-install-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.25fr) minmax(225px, 1fr);
+  align-items: start;
+  gap: var(--ds-space-16);
+}
+
+.dw-system-install-grid {
+  grid-template-columns: minmax(170px, 1fr) minmax(0, 2.6fr);
+}
+
+.dw-system-controls .dw-installation-table {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.dw-system-controls .dw-installation-table :is(th, td) {
+  padding: var(--ds-space-8) var(--ds-space-12);
+}
+
+.dw-system-controls .dw-installation-table td > bdi {
+  white-space: nowrap;
+}
+
+.dw-system-controls .dw-installation-table tr[data-selected] {
+  background: var(--ds-bg-accent-subtle);
+}
+
+.dw-system-group-title {
+  inline-size: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ds-text-secondary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.dw-system-control-detail {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+.dw-system-control-detail > p,
+.dw-system-install-panel > p {
+  margin: 0;
+}
+
+.dw-system-danger.dw-capsule-button {
+  border-color: transparent;
+  background: var(--ds-bg-danger);
+  color: var(--ds-text-on-accent);
+}
+
+.dw-system-row-meta {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+
+.dw-system-row-meta > span {
+  color: var(--ds-text-secondary);
+  font-size: 12px;
+}
+
+.dw-system-limit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-4);
+}
+
+.dw-system-limit input {
+  inline-size: 76px;
+  min-inline-size: 0;
+}
+
+.dw-system-limit-error {
+  color: var(--ds-text-danger);
+  font-weight: 600;
+}
+
+.dw-system-licence-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--ds-space-16);
+}
+
+.dw-system-licence-empty {
+  padding-block: clamp(48px, 12vh, 140px);
+}
+
+.dw-system-install-steps,
+.dw-system-install-group ul,
+.dw-system-permission-list {
+  margin: 0;
+  list-style: none;
+}
+
+.dw-system-install-group ul,
+.dw-system-permission-list {
+  display: grid;
+  gap: var(--ds-space-8);
+  margin-block-start: var(--ds-space-8);
+  padding-inline-start: 0;
+}
+
+.dw-system-install-group li,
+.dw-system-permission-list li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ds-space-8);
+  overflow-wrap: anywhere;
+}
+
+.dw-system-install-group li::before,
+.dw-system-permission-list li::before {
+  content: "✓";
+  color: var(--ds-text-secondary);
+}
+
+.dw-system-install-panel {
+  justify-items: start;
+}
+
+.dw-system-install-grid aside p {
+  margin: 0;
+}
+
+@media (max-width: 1120px) {
+  .dw-system-control-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 750px) {
+  .dw-system-install-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.dw-system-controls .dw-select-field select {
+  max-inline-size: clamp(132px, 17vw, 212px);
+  font-size: 13px;
+}
+
+.dw-system-detail-progress {
+  inline-size: clamp(36px, 6vw, 84px);
+}
+
+.dw-system-controls .dw-installation-table .dw-system-process-group th {
+  padding-block: var(--ds-space-4);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.dw-system-row-meta > span {
+  font-weight: 400;
+}

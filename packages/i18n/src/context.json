@@ -2618,5 +2618,72 @@
     "args": {
       "name": "Ajrly"
     }
+  },
+  "systemRound.confirm.stop": {
+    "args": {
+      "name": "neo4j"
+    }
+  },
+  "systemRound.confirm.forceStop": {
+    "args": {
+      "name": "neo4j"
+    }
+  },
+  "systemRound.confirm.disable": {
+    "args": {
+      "name": "neo4j"
+    }
+  },
+  "systemRound.confirm.restart": {
+    "args": {
+      "name": "neo4j"
+    }
+  },
+  "systemRound.hardwareHelp": {
+    "args": {
+      "current": 64,
+      "previous": 32
+    }
+  },
+  "systemRound.cores": {
+    "args": {
+      "count": 10
+    }
+  },
+  "systemRound.limitFor": {
+    "args": {
+      "component": "neo4j"
+    }
+  },
+  "systemRound.aboveHelp": {
+    "args": {
+      "total": 36,
+      "hardware": 32
+    }
+  },
+  "systemRound.licence.addFor": {
+    "args": {
+      "name": "neo4j"
+    }
+  },
+  "systemRound.licence.onlineHelp": {
+    "args": {
+      "host": "licence.example.org"
+    }
+  },
+  "systemRound.moduleSwitch": {
+    "args": {
+      "name": "neo4j"
+    }
+  },
+  "systemRound.digestHelp": {
+    "args": {
+      "digest": "sha256:9f2c…41ab"
+    }
+  },
+  "systemRound.changedSince": {
+    "args": {
+      "version": "0.4.2"
+    }
   }
 }

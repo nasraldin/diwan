@@ -237,6 +237,7 @@ export function DesignPreviewScreen({
       [
         "home",
         "service",
+        "system-controls",
         "members",
         "board",
         "board-list",

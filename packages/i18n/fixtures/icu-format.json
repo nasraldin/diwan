@@ -21089,16 +21089,16 @@
     {
       "id": "en systemControls.actionHelp.stop",
       "locale": "en-GB",
-      "message": "Work pauses at the next checkpoint.",
+      "message": "The run pauses at a checkpoint. You can resume it later.",
       "args": {},
-      "expected": "Work pauses at the next checkpoint."
+      "expected": "The run pauses at a checkpoint. You can resume it later."
     },
     {
       "id": "en systemControls.actionHelp.forceStop",
       "locale": "en-GB",
-      "message": "Unfinished work may be lost.",
+      "message": "It stops at once. Changes since the last checkpoint may be lost.",
       "args": {},
-      "expected": "Unfinished work may be lost."
+      "expected": "It stops at once. Changes since the last checkpoint may be lost."
     },
     {
       "id": "en systemControls.actionHelp.disable",
@@ -29264,6 +29264,1098 @@
       "message": "The board, agents and approvals stay here. Pair an iPad or iPhone later.",
       "args": {},
       "expected": "The board, agents and approvals stay here. Pair an iPad or iPhone later."
+    },
+    {
+      "id": "en systemRound.lead",
+      "locale": "en-GB",
+      "message": "Everything the platform runs on this machine.",
+      "args": {},
+      "expected": "Everything the platform runs on this machine."
+    },
+    {
+      "id": "en systemRound.emptyModules",
+      "locale": "en-GB",
+      "message": "No running modules",
+      "args": {},
+      "expected": "No running modules"
+    },
+    {
+      "id": "en systemRound.cleanLeftovers",
+      "locale": "en-GB",
+      "message": "Clean up leftovers",
+      "args": {},
+      "expected": "Clean up leftovers"
+    },
+    {
+      "id": "en systemRound.readonly",
+      "locale": "en-GB",
+      "message": "You can view processes",
+      "args": {},
+      "expected": "You can view processes"
+    },
+    {
+      "id": "en systemRound.readonlyHelp",
+      "locale": "en-GB",
+      "message": "An Owner or Admin can stop, restart or change them.",
+      "args": {},
+      "expected": "An Owner or Admin can stop, restart or change them."
+    },
+    {
+      "id": "en systemRound.leftovers",
+      "locale": "en-GB",
+      "message": "Three processes were left running after a crash",
+      "args": {},
+      "expected": "Three processes were left running after a crash"
+    },
+    {
+      "id": "en systemRound.leftoversHelp",
+      "locale": "en-GB",
+      "message": "The associated runs have ended. Cleaning up stops the processes and frees 1.4 GB.",
+      "args": {},
+      "expected": "The associated runs have ended. Cleaning up stops the processes and frees 1.4 GB."
+    },
+    {
+      "id": "en systemRound.noModules",
+      "locale": "en-GB",
+      "message": "No modules are running.",
+      "args": {},
+      "expected": "No modules are running."
+    },
+    {
+      "id": "en systemRound.healthFailed",
+      "locale": "en-GB",
+      "message": "The health check failed three times. It restarts in 20 seconds.",
+      "args": {},
+      "expected": "The health check failed three times. It restarts in 20 seconds."
+    },
+    {
+      "id": "en systemRound.details",
+      "locale": "en-GB",
+      "message": "Details",
+      "args": {},
+      "expected": "Details"
+    },
+    {
+      "id": "en systemRound.restartsToday",
+      "locale": "en-GB",
+      "message": "Restarts today",
+      "args": {},
+      "expected": "Restarts today"
+    },
+    {
+      "id": "en systemRound.pid",
+      "locale": "en-GB",
+      "message": "Process ID",
+      "args": {},
+      "expected": "Process ID"
+    },
+    {
+      "id": "en systemRound.command",
+      "locale": "en-GB",
+      "message": "Command",
+      "args": {},
+      "expected": "Command"
+    },
+    {
+      "id": "en systemRound.startLogin",
+      "locale": "en-GB",
+      "message": "Start at sign-in",
+      "args": {},
+      "expected": "Start at sign-in"
+    },
+    {
+      "id": "en systemRound.confirm.stop",
+      "locale": "en-GB",
+      "message": "Stop {name}?",
+      "args": {
+        "name": "neo4j"
+      },
+      "expected": "Stop neo4j?"
+    },
+    {
+      "id": "en systemRound.confirm.forceStop",
+      "locale": "en-GB",
+      "message": "Force stop {name}?",
+      "args": {
+        "name": "neo4j"
+      },
+      "expected": "Force stop neo4j?"
+    },
+    {
+      "id": "en systemRound.confirm.disable",
+      "locale": "en-GB",
+      "message": "Disable {name}?",
+      "args": {
+        "name": "neo4j"
+      },
+      "expected": "Disable neo4j?"
+    },
+    {
+      "id": "en systemRound.confirm.restart",
+      "locale": "en-GB",
+      "message": "Restart {name}?",
+      "args": {
+        "name": "neo4j"
+      },
+      "expected": "Restart neo4j?"
+    },
+    {
+      "id": "en systemRound.proposeSizes",
+      "locale": "en-GB",
+      "message": "Propose limits for this machine",
+      "args": {},
+      "expected": "Propose limits for this machine"
+    },
+    {
+      "id": "en systemRound.hardwareChanged",
+      "locale": "en-GB",
+      "message": "This machine changed since the limits were set",
+      "args": {},
+      "expected": "This machine changed since the limits were set"
+    },
+    {
+      "id": "en systemRound.hardwareHelp current=64 previous=32",
+      "locale": "en-GB",
+      "message": "Memory is now {current} GB. The limits were set for {previous} GB.",
+      "args": {
+        "current": 64,
+        "previous": 32
+      },
+      "expected": "Memory is now 64 GB. The limits were set for 32 GB."
+    },
+    {
+      "id": "en systemRound.newProposal",
+      "locale": "en-GB",
+      "message": "See a new proposal",
+      "args": {},
+      "expected": "See a new proposal"
+    },
+    {
+      "id": "en systemRound.cores count=10",
+      "locale": "en-GB",
+      "message": "{count} cores",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 cores"
+    },
+    {
+      "id": "en systemRound.coreLimit",
+      "locale": "en-GB",
+      "message": "The platform may use 6 cores.",
+      "args": {},
+      "expected": "The platform may use 6 cores."
+    },
+    {
+      "id": "en systemRound.freeDisk",
+      "locale": "en-GB",
+      "message": "Free disk space",
+      "args": {},
+      "expected": "Free disk space"
+    },
+    {
+      "id": "en systemRound.diskLimit",
+      "locale": "en-GB",
+      "message": "The platform may use 80 GB.",
+      "args": {},
+      "expected": "The platform may use 80 GB."
+    },
+    {
+      "id": "en systemRound.graphics",
+      "locale": "en-GB",
+      "message": "Graphics",
+      "args": {},
+      "expected": "Graphics"
+    },
+    {
+      "id": "en systemRound.builtIn",
+      "locale": "en-GB",
+      "message": "Built in",
+      "args": {},
+      "expected": "Built in"
+    },
+    {
+      "id": "en systemRound.sharedMemory",
+      "locale": "en-GB",
+      "message": "Shared with system memory",
+      "args": {},
+      "expected": "Shared with system memory"
+    },
+    {
+      "id": "en systemRound.components",
+      "locale": "en-GB",
+      "message": "Components",
+      "args": {},
+      "expected": "Components"
+    },
+    {
+      "id": "en systemRound.component",
+      "locale": "en-GB",
+      "message": "Component",
+      "args": {},
+      "expected": "Component"
+    },
+    {
+      "id": "en systemRound.inUse",
+      "locale": "en-GB",
+      "message": "In use",
+      "args": {},
+      "expected": "In use"
+    },
+    {
+      "id": "en systemRound.minimum",
+      "locale": "en-GB",
+      "message": "Minimum",
+      "args": {},
+      "expected": "Minimum"
+    },
+    {
+      "id": "en systemRound.resource.agents",
+      "locale": "en-GB",
+      "message": "Agents",
+      "args": {},
+      "expected": "Agents"
+    },
+    {
+      "id": "en systemRound.resource.dev",
+      "locale": "en-GB",
+      "message": "Development servers",
+      "args": {},
+      "expected": "Development servers"
+    },
+    {
+      "id": "en systemRound.resourceHelp.postgres",
+      "locale": "en-GB",
+      "message": "Database",
+      "args": {},
+      "expected": "Database"
+    },
+    {
+      "id": "en systemRound.resourceHelp.temporal",
+      "locale": "en-GB",
+      "message": "Workflows",
+      "args": {},
+      "expected": "Workflows"
+    },
+    {
+      "id": "en systemRound.resourceHelp.neo4j",
+      "locale": "en-GB",
+      "message": "Linked memory",
+      "args": {},
+      "expected": "Linked memory"
+    },
+    {
+      "id": "en systemRound.resourceHelp.runner",
+      "locale": "en-GB",
+      "message": "Runs work on this machine",
+      "args": {},
+      "expected": "Runs work on this machine"
+    },
+    {
+      "id": "en systemRound.resourceHelp.agents",
+      "locale": "en-GB",
+      "message": "Each agent",
+      "args": {},
+      "expected": "Each agent"
+    },
+    {
+      "id": "en systemRound.resourceHelp.dev",
+      "locale": "en-GB",
+      "message": "Development servers and terminals",
+      "args": {},
+      "expected": "Development servers and terminals"
+    },
+    {
+      "id": "en systemRound.limitFor",
+      "locale": "en-GB",
+      "message": "Memory limit for {component}",
+      "args": {
+        "component": "neo4j"
+      },
+      "expected": "Memory limit for neo4j"
+    },
+    {
+      "id": "en systemRound.refusedWork",
+      "locale": "en-GB",
+      "message": "Refused new work",
+      "args": {},
+      "expected": "Refused new work"
+    },
+    {
+      "id": "en systemRound.preset",
+      "locale": "en-GB",
+      "message": "Preset",
+      "args": {},
+      "expected": "Preset"
+    },
+    {
+      "id": "en systemRound.concurrency",
+      "locale": "en-GB",
+      "message": "Running at once",
+      "args": {},
+      "expected": "Running at once"
+    },
+    {
+      "id": "en systemRound.concurrent.agents",
+      "locale": "en-GB",
+      "message": "Agents at once",
+      "args": {},
+      "expected": "Agents at once"
+    },
+    {
+      "id": "en systemRound.concurrent.environments",
+      "locale": "en-GB",
+      "message": "Environments at once",
+      "args": {},
+      "expected": "Environments at once"
+    },
+    {
+      "id": "en systemRound.concurrent.builds",
+      "locale": "en-GB",
+      "message": "Builds at once",
+      "args": {},
+      "expected": "Builds at once"
+    },
+    {
+      "id": "en systemRound.concurrentHelp.agents",
+      "locale": "en-GB",
+      "message": "More agents use more memory.",
+      "args": {},
+      "expected": "More agents use more memory."
+    },
+    {
+      "id": "en systemRound.concurrentHelp.environments",
+      "locale": "en-GB",
+      "message": "Isolated environments for runs.",
+      "args": {},
+      "expected": "Isolated environments for runs."
+    },
+    {
+      "id": "en systemRound.concurrentHelp.builds",
+      "locale": "en-GB",
+      "message": "Builds make heavy use of the processor.",
+      "args": {},
+      "expected": "Builds make heavy use of the processor."
+    },
+    {
+      "id": "en systemRound.enforcement",
+      "locale": "en-GB",
+      "message": "A component over its limit refuses new work before it restarts.",
+      "args": {},
+      "expected": "A component over its limit refuses new work before it restarts."
+    },
+    {
+      "id": "en systemRound.aboveHelp total=36 hardware=32",
+      "locale": "en-GB",
+      "message": "The limits add up to {total} GB and this machine has {hardware} GB. If memory runs out, components slow down or restart.",
+      "args": {
+        "total": 36,
+        "hardware": 32
+      },
+      "expected": "The limits add up to 36 GB and this machine has 32 GB. If memory runs out, components slow down or restart."
+    },
+    {
+      "id": "en systemRound.licence.platform",
+      "locale": "en-GB",
+      "message": "Platform edition",
+      "args": {},
+      "expected": "Platform edition"
+    },
+    {
+      "id": "en systemRound.licence.open",
+      "locale": "en-GB",
+      "message": "Open source. No expiry date.",
+      "args": {},
+      "expected": "Open source. No expiry date."
+    },
+    {
+      "id": "en systemRound.licence.enterprise",
+      "locale": "en-GB",
+      "message": "An Enterprise licence adds single sign-on, audit export and multiple organisations.",
+      "args": {},
+      "expected": "An Enterprise licence adds single sign-on, audit export and multiple organisations."
+    },
+    {
+      "id": "en systemRound.licence.openOther",
+      "locale": "en-GB",
+      "message": "Community edition under its own open licence.",
+      "args": {},
+      "expected": "Community edition under its own open licence."
+    },
+    {
+      "id": "en systemRound.licence.neoEnterprise",
+      "locale": "en-GB",
+      "message": "An Enterprise licence adds online backups and clustering.",
+      "args": {},
+      "expected": "An Enterprise licence adds online backups and clustering."
+    },
+    {
+      "id": "en systemRound.licence.noNeed",
+      "locale": "en-GB",
+      "message": "No licence needed",
+      "args": {},
+      "expected": "No licence needed"
+    },
+    {
+      "id": "en systemRound.licence.backups",
+      "locale": "en-GB",
+      "message": "Unlocks schema comparison and scheduled backups.",
+      "args": {},
+      "expected": "Unlocks schema comparison and scheduled backups."
+    },
+    {
+      "id": "en systemRound.licence.rulePacks",
+      "locale": "en-GB",
+      "message": "Scanning continues after expiry. New rule packs stop arriving.",
+      "args": {},
+      "expected": "Scanning continues after expiry. New rule packs stop arriving."
+    },
+    {
+      "id": "en systemRound.licence.seo",
+      "locale": "en-GB",
+      "message": "Search optimisation tool",
+      "args": {},
+      "expected": "Search optimisation tool"
+    },
+    {
+      "id": "en systemRound.licence.readonly",
+      "locale": "en-GB",
+      "message": "The tool is read-only until a licence is added.",
+      "args": {},
+      "expected": "The tool is read-only until a licence is added."
+    },
+    {
+      "id": "en systemRound.licence.mismatch",
+      "locale": "en-GB",
+      "message": "The licence is for a different installation.",
+      "args": {},
+      "expected": "The licence is for a different installation."
+    },
+    {
+      "id": "en systemRound.licence.replaceHelp",
+      "locale": "en-GB",
+      "message": "Replace the licence to use this edition, or remove it.",
+      "args": {},
+      "expected": "Replace the licence to use this edition, or remove it."
+    },
+    {
+      "id": "en systemRound.licence.team",
+      "locale": "en-GB",
+      "message": "Team",
+      "args": {},
+      "expected": "Team"
+    },
+    {
+      "id": "en systemRound.licence.replace",
+      "locale": "en-GB",
+      "message": "Replace",
+      "args": {},
+      "expected": "Replace"
+    },
+    {
+      "id": "en systemRound.licence.addFor",
+      "locale": "en-GB",
+      "message": "Add a licence for {name}",
+      "args": {
+        "name": "neo4j"
+      },
+      "expected": "Add a licence for neo4j"
+    },
+    {
+      "id": "en systemRound.licence.addHelp",
+      "locale": "en-GB",
+      "message": "Paste the key, pick a file or enter a code.",
+      "args": {},
+      "expected": "Paste the key, pick a file or enter a code."
+    },
+    {
+      "id": "en systemRound.licence.covers",
+      "locale": "en-GB",
+      "message": "Covers",
+      "args": {},
+      "expected": "Covers"
+    },
+    {
+      "id": "en systemRound.licence.enterpriseEdition",
+      "locale": "en-GB",
+      "message": "Enterprise",
+      "args": {},
+      "expected": "Enterprise"
+    },
+    {
+      "id": "en systemRound.licence.ends",
+      "locale": "en-GB",
+      "message": "Ends",
+      "args": {},
+      "expected": "Ends"
+    },
+    {
+      "id": "en systemRound.licence.warning",
+      "locale": "en-GB",
+      "message": "The open edition may be unable to open this data",
+      "args": {},
+      "expected": "The open edition may be unable to open this data"
+    },
+    {
+      "id": "en systemRound.licence.warningHelp",
+      "locale": "en-GB",
+      "message": "When the licence ends, linked memory is rebuilt from the records.",
+      "args": {},
+      "expected": "When the licence ends, linked memory is rebuilt from the records."
+    },
+    {
+      "id": "en systemRound.licence.online",
+      "locale": "en-GB",
+      "message": "Check this licence online?",
+      "args": {},
+      "expected": "Check this licence online?"
+    },
+    {
+      "id": "en systemRound.licence.onlineHelp",
+      "locale": "en-GB",
+      "message": "In this preview, the online check for {host} is simulated.",
+      "args": {
+        "host": "licence.example.org"
+      },
+      "expected": "In this preview, the online check for licence.example.org is simulated."
+    },
+    {
+      "id": "en systemRound.licence.checkOnline",
+      "locale": "en-GB",
+      "message": "Check online",
+      "args": {},
+      "expected": "Check online"
+    },
+    {
+      "id": "en systemRound.openModules",
+      "locale": "en-GB",
+      "message": "Open Modules",
+      "args": {},
+      "expected": "Open Modules"
+    },
+    {
+      "id": "en systemRound.lockdownHelp",
+      "locale": "en-GB",
+      "message": "External modules stop during lockdown. Change lockdown in Settings.",
+      "args": {},
+      "expected": "External modules stop during lockdown. Change lockdown in Settings."
+    },
+    {
+      "id": "en systemRound.openSettings",
+      "locale": "en-GB",
+      "message": "Open Settings",
+      "args": {},
+      "expected": "Open Settings"
+    },
+    {
+      "id": "en systemRound.markedTitle",
+      "locale": "en-GB",
+      "message": "Local models has an English-only view",
+      "args": {},
+      "expected": "Local models has an English-only view"
+    },
+    {
+      "id": "en systemRound.markedHelp",
+      "locale": "en-GB",
+      "message": "The module’s own pages use its default language and light theme.",
+      "args": {},
+      "expected": "The module’s own pages use its default language and light theme."
+    },
+    {
+      "id": "en systemRound.moduleName",
+      "locale": "en-GB",
+      "message": "Module",
+      "args": {},
+      "expected": "Module"
+    },
+    {
+      "id": "en systemRound.moduleKind",
+      "locale": "en-GB",
+      "message": "Kind",
+      "args": {},
+      "expected": "Kind"
+    },
+    {
+      "id": "en systemRound.moduleSource",
+      "locale": "en-GB",
+      "message": "Source",
+      "args": {},
+      "expected": "Source"
+    },
+    {
+      "id": "en systemRound.on",
+      "locale": "en-GB",
+      "message": "On",
+      "args": {},
+      "expected": "On"
+    },
+    {
+      "id": "en systemRound.moduleSwitch",
+      "locale": "en-GB",
+      "message": "Enable {name}",
+      "args": {
+        "name": "neo4j"
+      },
+      "expected": "Enable neo4j"
+    },
+    {
+      "id": "en systemRound.module.database",
+      "locale": "en-GB",
+      "message": "Database tool",
+      "args": {},
+      "expected": "Database tool"
+    },
+    {
+      "id": "en systemRound.module.design",
+      "locale": "en-GB",
+      "message": "Design tool",
+      "args": {},
+      "expected": "Design tool"
+    },
+    {
+      "id": "en systemRound.module.vector",
+      "locale": "en-GB",
+      "message": "Vector search",
+      "args": {},
+      "expected": "Vector search"
+    },
+    {
+      "id": "en systemRound.module.rules",
+      "locale": "en-GB",
+      "message": "Review rules",
+      "args": {},
+      "expected": "Review rules"
+    },
+    {
+      "id": "en systemRound.module.deploy",
+      "locale": "en-GB",
+      "message": "Deployment checks",
+      "args": {},
+      "expected": "Deployment checks"
+    },
+    {
+      "id": "en systemRound.moduleKind.tool",
+      "locale": "en-GB",
+      "message": "Tool",
+      "args": {},
+      "expected": "Tool"
+    },
+    {
+      "id": "en systemRound.moduleKind.provider",
+      "locale": "en-GB",
+      "message": "Provider",
+      "args": {},
+      "expected": "Provider"
+    },
+    {
+      "id": "en systemRound.moduleKind.service",
+      "locale": "en-GB",
+      "message": "Service",
+      "args": {},
+      "expected": "Service"
+    },
+    {
+      "id": "en systemRound.moduleKind.content",
+      "locale": "en-GB",
+      "message": "Agent content",
+      "args": {},
+      "expected": "Agent content"
+    },
+    {
+      "id": "en systemRound.moduleSource.builtIn",
+      "locale": "en-GB",
+      "message": "Built in",
+      "args": {},
+      "expected": "Built in"
+    },
+    {
+      "id": "en systemRound.moduleSource.git",
+      "locale": "en-GB",
+      "message": "Git repository",
+      "args": {},
+      "expected": "Git repository"
+    },
+    {
+      "id": "en systemRound.moduleSource.folder",
+      "locale": "en-GB",
+      "message": "Folder",
+      "args": {},
+      "expected": "Folder"
+    },
+    {
+      "id": "en systemRound.moduleSource.archive",
+      "locale": "en-GB",
+      "message": "Archive",
+      "args": {},
+      "expected": "Archive"
+    },
+    {
+      "id": "en systemRound.moduleState.running",
+      "locale": "en-GB",
+      "message": "Running",
+      "args": {},
+      "expected": "Running"
+    },
+    {
+      "id": "en systemRound.moduleState.stopped",
+      "locale": "en-GB",
+      "message": "Stopped",
+      "args": {},
+      "expected": "Stopped"
+    },
+    {
+      "id": "en systemRound.moduleState.unhealthy",
+      "locale": "en-GB",
+      "message": "Unhealthy",
+      "args": {},
+      "expected": "Unhealthy"
+    },
+    {
+      "id": "en systemRound.moduleState.disabled",
+      "locale": "en-GB",
+      "message": "Disabled",
+      "args": {},
+      "expected": "Disabled"
+    },
+    {
+      "id": "en systemRound.moduleState.active",
+      "locale": "en-GB",
+      "message": "Active",
+      "args": {},
+      "expected": "Active"
+    },
+    {
+      "id": "en systemRound.vectorHealth",
+      "locale": "en-GB",
+      "message": "It stopped after three failed health checks because the port is in use.",
+      "args": {},
+      "expected": "It stopped after three failed health checks because the port is in use."
+    },
+    {
+      "id": "en systemRound.moduleAdds",
+      "locale": "en-GB",
+      "message": "What it adds",
+      "args": {},
+      "expected": "What it adds"
+    },
+    {
+      "id": "en systemRound.moduleLimits",
+      "locale": "en-GB",
+      "message": "Limits and licence",
+      "args": {},
+      "expected": "Limits and licence"
+    },
+    {
+      "id": "en systemRound.disable",
+      "locale": "en-GB",
+      "message": "Disable",
+      "args": {},
+      "expected": "Disable"
+    },
+    {
+      "id": "en systemRound.enable",
+      "locale": "en-GB",
+      "message": "Enable",
+      "args": {},
+      "expected": "Enable"
+    },
+    {
+      "id": "en systemRound.modulesHelp",
+      "locale": "en-GB",
+      "message": "Each module runs as a separate program with its own permissions.",
+      "args": {},
+      "expected": "Each module runs as a separate program with its own permissions."
+    },
+    {
+      "id": "en systemRound.section.programs",
+      "locale": "en-GB",
+      "message": "Programs it runs",
+      "args": {},
+      "expected": "Programs it runs"
+    },
+    {
+      "id": "en systemRound.section.api",
+      "locale": "en-GB",
+      "message": "API methods",
+      "args": {},
+      "expected": "API methods"
+    },
+    {
+      "id": "en systemRound.section.project",
+      "locale": "en-GB",
+      "message": "Project scopes",
+      "args": {},
+      "expected": "Project scopes"
+    },
+    {
+      "id": "en systemRound.section.secrets",
+      "locale": "en-GB",
+      "message": "Secrets",
+      "args": {},
+      "expected": "Secrets"
+    },
+    {
+      "id": "en systemRound.section.network",
+      "locale": "en-GB",
+      "message": "Network",
+      "args": {},
+      "expected": "Network"
+    },
+    {
+      "id": "en systemRound.section.files",
+      "locale": "en-GB",
+      "message": "Files",
+      "args": {},
+      "expected": "Files"
+    },
+    {
+      "id": "en systemRound.section.search",
+      "locale": "en-GB",
+      "message": "A Search section in each project",
+      "args": {},
+      "expected": "A Search section in each project"
+    },
+    {
+      "id": "en systemRound.section.tools",
+      "locale": "en-GB",
+      "message": "Two commands and three tools for agents",
+      "args": {},
+      "expected": "Two commands and three tools for agents"
+    },
+    {
+      "id": "en systemRound.permission.register",
+      "locale": "en-GB",
+      "message": "Register as a model provider",
+      "args": {},
+      "expected": "Register as a model provider"
+    },
+    {
+      "id": "en systemRound.permission.report",
+      "locale": "en-GB",
+      "message": "Report usage for every run",
+      "args": {},
+      "expected": "Report usage for every run"
+    },
+    {
+      "id": "en systemRound.permission.noProjectFiles",
+      "locale": "en-GB",
+      "message": "No access to project files",
+      "args": {},
+      "expected": "No access to project files"
+    },
+    {
+      "id": "en systemRound.permission.none",
+      "locale": "en-GB",
+      "message": "None",
+      "args": {},
+      "expected": "None"
+    },
+    {
+      "id": "en systemRound.permission.download",
+      "locale": "en-GB",
+      "message": "Download models from the registry",
+      "args": {},
+      "expected": "Download models from the registry"
+    },
+    {
+      "id": "en systemRound.permission.listen",
+      "locale": "en-GB",
+      "message": "Listen on this machine only",
+      "args": {},
+      "expected": "Listen on this machine only"
+    },
+    {
+      "id": "en systemRound.permission.data",
+      "locale": "en-GB",
+      "message": "Use its own data folder, up to 40 GB",
+      "args": {},
+      "expected": "Use its own data folder, up to 40 GB"
+    },
+    {
+      "id": "en systemRound.permission.noNetwork",
+      "locale": "en-GB",
+      "message": "No network access",
+      "args": {},
+      "expected": "No network access"
+    },
+    {
+      "id": "en systemRound.permission.port",
+      "locale": "en-GB",
+      "message": "Listens on port 11500, replacing 11434",
+      "args": {},
+      "expected": "Listens on port 11500, replacing 11434"
+    },
+    {
+      "id": "en systemRound.permission.newDownload",
+      "locale": "en-GB",
+      "message": "New permission to download models from the registry",
+      "args": {},
+      "expected": "New permission to download models from the registry"
+    },
+    {
+      "id": "en systemRound.permission.removedProject",
+      "locale": "en-GB",
+      "message": "Removed access to project files",
+      "args": {},
+      "expected": "Removed access to project files"
+    },
+    {
+      "id": "en systemRound.installLead.fetch",
+      "locale": "en-GB",
+      "message": "Checking files for Local models 0.5.0 before installation.",
+      "args": {},
+      "expected": "Checking files for Local models 0.5.0 before installation."
+    },
+    {
+      "id": "en systemRound.installLead.review",
+      "locale": "en-GB",
+      "message": "Local models 0.5.0 from a Git repository. Review what it will do.",
+      "args": {},
+      "expected": "Local models 0.5.0 from a Git repository. Review what it will do."
+    },
+    {
+      "id": "en systemRound.installLead.refused",
+      "locale": "en-GB",
+      "message": "The files do not match the pinned digest.",
+      "args": {},
+      "expected": "The files do not match the pinned digest."
+    },
+    {
+      "id": "en systemRound.installLead.approve",
+      "locale": "en-GB",
+      "message": "Choose where to install the module and confirm its permissions.",
+      "args": {},
+      "expected": "Choose where to install the module and confirm its permissions."
+    },
+    {
+      "id": "en systemRound.installLead.installed",
+      "locale": "en-GB",
+      "message": "Version 0.5.0 is running in the preview.",
+      "args": {},
+      "expected": "Version 0.5.0 is running in the preview."
+    },
+    {
+      "id": "en systemRound.installLead.update",
+      "locale": "en-GB",
+      "message": "The installed version keeps running until the update is approved.",
+      "args": {},
+      "expected": "The installed version keeps running until the update is approved."
+    },
+    {
+      "id": "en systemRound.continueApprove",
+      "locale": "en-GB",
+      "message": "Continue to approve",
+      "args": {},
+      "expected": "Continue to approve"
+    },
+    {
+      "id": "en systemRound.digestHelp",
+      "locale": "en-GB",
+      "message": "Expected {digest}. The installation was refused.",
+      "args": {
+        "digest": "sha256:9f2c…41ab"
+      },
+      "expected": "Expected sha256:9f2c…41ab. The installation was refused."
+    },
+    {
+      "id": "en systemRound.installSteps",
+      "locale": "en-GB",
+      "message": "Steps",
+      "args": {},
+      "expected": "Steps"
+    },
+    {
+      "id": "en systemRound.installStep.fetch",
+      "locale": "en-GB",
+      "message": "Fetch",
+      "args": {},
+      "expected": "Fetch"
+    },
+    {
+      "id": "en systemRound.installStep.review",
+      "locale": "en-GB",
+      "message": "Review",
+      "args": {},
+      "expected": "Review"
+    },
+    {
+      "id": "en systemRound.installStep.approve",
+      "locale": "en-GB",
+      "message": "Approve",
+      "args": {},
+      "expected": "Approve"
+    },
+    {
+      "id": "en systemRound.installStep.installed",
+      "locale": "en-GB",
+      "message": "Installed",
+      "args": {},
+      "expected": "Installed"
+    },
+    {
+      "id": "en systemRound.digestPinned",
+      "locale": "en-GB",
+      "message": "The files must match the pinned digest below.",
+      "args": {},
+      "expected": "The files must match the pinned digest below."
+    },
+    {
+      "id": "en systemRound.fetching",
+      "locale": "en-GB",
+      "message": "Checking a sample package against its pinned digest.",
+      "args": {},
+      "expected": "Checking a sample package against its pinned digest."
+    },
+    {
+      "id": "en systemRound.installFor",
+      "locale": "en-GB",
+      "message": "Install for",
+      "args": {},
+      "expected": "Install for"
+    },
+    {
+      "id": "en systemRound.installationScope",
+      "locale": "en-GB",
+      "message": "The whole installation",
+      "args": {},
+      "expected": "The whole installation"
+    },
+    {
+      "id": "en systemRound.workspaceScope",
+      "locale": "en-GB",
+      "message": "One workspace",
+      "args": {},
+      "expected": "One workspace"
+    },
+    {
+      "id": "en systemRound.approving",
+      "locale": "en-GB",
+      "message": "You are approving",
+      "args": {},
+      "expected": "You are approving"
+    },
+    {
+      "id": "en systemRound.installedHelp",
+      "locale": "en-GB",
+      "message": "Find Local models under Modules and its limits under Resources.",
+      "args": {},
+      "expected": "Find Local models under Modules and its limits under Resources."
+    },
+    {
+      "id": "en systemRound.changedSince",
+      "locale": "en-GB",
+      "message": "Changed since {version}",
+      "args": {
+        "version": "0.4.2"
+      },
+      "expected": "Changed since 0.4.2"
+    },
+    {
+      "id": "en systemRound.unchanged",
+      "locale": "en-GB",
+      "message": "Unchanged permissions",
+      "args": {},
+      "expected": "Unchanged permissions"
     },
     {
       "id": "ar glossary.notch",
@@ -50074,16 +51166,16 @@
     {
       "id": "ar systemControls.actionHelp.stop",
       "locale": "ar-u-nu-latn",
-      "message": "يتوقّف العمل مؤقتاً عند نقطة حفظ تالية.",
+      "message": "يتوقّف التشغيل مؤقتًا عند نقطة حفظ. يمكنك استئنافه لاحقًا.",
       "args": {},
-      "expected": "يتوقّف العمل مؤقتاً عند نقطة حفظ تالية."
+      "expected": "يتوقّف التشغيل مؤقتًا عند نقطة حفظ. يمكنك استئنافه لاحقًا."
     },
     {
       "id": "ar systemControls.actionHelp.forceStop",
       "locale": "ar-u-nu-latn",
-      "message": "قد تفقد العمل غير المكتمل.",
+      "message": "يتوقّف فورًا. قد تفقد التغييرات منذ آخر نقطة حفظ.",
       "args": {},
-      "expected": "قد تفقد العمل غير المكتمل."
+      "expected": "يتوقّف فورًا. قد تفقد التغييرات منذ آخر نقطة حفظ."
     },
     {
       "id": "ar systemControls.actionHelp.disable",
@@ -58249,6 +59341,1098 @@
       "message": "تبقى اللوحة والوكلاء والموافقات هنا. يمكنك إقران جهاز لوحي أو هاتف لاحقًا.",
       "args": {},
       "expected": "تبقى اللوحة والوكلاء والموافقات هنا. يمكنك إقران جهاز لوحي أو هاتف لاحقًا."
+    },
+    {
+      "id": "ar systemRound.lead",
+      "locale": "ar-u-nu-latn",
+      "message": "كل عمليات التشغيل التي تديرها المنصّة على هذا الجهاز.",
+      "args": {},
+      "expected": "كل عمليات التشغيل التي تديرها المنصّة على هذا الجهاز."
+    },
+    {
+      "id": "ar systemRound.emptyModules",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد وحدات قيد التشغيل",
+      "args": {},
+      "expected": "لا توجد وحدات قيد التشغيل"
+    },
+    {
+      "id": "ar systemRound.cleanLeftovers",
+      "locale": "ar-u-nu-latn",
+      "message": "نظّف العمليات المتبقية",
+      "args": {},
+      "expected": "نظّف العمليات المتبقية"
+    },
+    {
+      "id": "ar systemRound.readonly",
+      "locale": "ar-u-nu-latn",
+      "message": "يمكنك عرض العمليات",
+      "args": {},
+      "expected": "يمكنك عرض العمليات"
+    },
+    {
+      "id": "ar systemRound.readonlyHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "يمكن للمالك أو المسؤول إيقاف العمليات أو إعادة تشغيلها أو تعديلها.",
+      "args": {},
+      "expected": "يمكن للمالك أو المسؤول إيقاف العمليات أو إعادة تشغيلها أو تعديلها."
+    },
+    {
+      "id": "ar systemRound.leftovers",
+      "locale": "ar-u-nu-latn",
+      "message": "بقيت ثلاث عمليات قيد التشغيل بعد التعطّل",
+      "args": {},
+      "expected": "بقيت ثلاث عمليات قيد التشغيل بعد التعطّل"
+    },
+    {
+      "id": "ar systemRound.leftoversHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "انتهت عمليات التشغيل المرتبطة بها. يوقف التنظيف العمليات ويحرّر ⁦1.4⁩ غيغابايت.",
+      "args": {},
+      "expected": "انتهت عمليات التشغيل المرتبطة بها. يوقف التنظيف العمليات ويحرّر ⁦1.4⁩ غيغابايت."
+    },
+    {
+      "id": "ar systemRound.noModules",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد وحدات قيد التشغيل.",
+      "args": {},
+      "expected": "لا توجد وحدات قيد التشغيل."
+    },
+    {
+      "id": "ar systemRound.healthFailed",
+      "locale": "ar-u-nu-latn",
+      "message": "فشل التحقّق من السلامة ثلاث مرات. تُعاد العملية خلال 20 ثانية.",
+      "args": {},
+      "expected": "فشل التحقّق من السلامة ثلاث مرات. تُعاد العملية خلال 20 ثانية."
+    },
+    {
+      "id": "ar systemRound.details",
+      "locale": "ar-u-nu-latn",
+      "message": "التفاصيل",
+      "args": {},
+      "expected": "التفاصيل"
+    },
+    {
+      "id": "ar systemRound.restartsToday",
+      "locale": "ar-u-nu-latn",
+      "message": "مرّات إعادة التشغيل اليوم",
+      "args": {},
+      "expected": "مرّات إعادة التشغيل اليوم"
+    },
+    {
+      "id": "ar systemRound.pid",
+      "locale": "ar-u-nu-latn",
+      "message": "معرّف العملية",
+      "args": {},
+      "expected": "معرّف العملية"
+    },
+    {
+      "id": "ar systemRound.command",
+      "locale": "ar-u-nu-latn",
+      "message": "الأمر",
+      "args": {},
+      "expected": "الأمر"
+    },
+    {
+      "id": "ar systemRound.startLogin",
+      "locale": "ar-u-nu-latn",
+      "message": "ابدأ عند تسجيل الدخول",
+      "args": {},
+      "expected": "ابدأ عند تسجيل الدخول"
+    },
+    {
+      "id": "ar systemRound.confirm.stop",
+      "locale": "ar-u-nu-latn",
+      "message": "هل تريد إيقاف ⁨{name}⁩؟",
+      "args": {
+        "name": "neo4j"
+      },
+      "expected": "هل تريد إيقاف ⁨neo4j⁩؟"
+    },
+    {
+      "id": "ar systemRound.confirm.forceStop",
+      "locale": "ar-u-nu-latn",
+      "message": "هل تريد إيقاف ⁨{name}⁩ إجباريًا؟",
+      "args": {
+        "name": "neo4j"
+      },
+      "expected": "هل تريد إيقاف ⁨neo4j⁩ إجباريًا؟"
+    },
+    {
+      "id": "ar systemRound.confirm.disable",
+      "locale": "ar-u-nu-latn",
+      "message": "هل تريد تعطيل ⁨{name}⁩؟",
+      "args": {
+        "name": "neo4j"
+      },
+      "expected": "هل تريد تعطيل ⁨neo4j⁩؟"
+    },
+    {
+      "id": "ar systemRound.confirm.restart",
+      "locale": "ar-u-nu-latn",
+      "message": "هل تريد إعادة تشغيل ⁨{name}⁩؟",
+      "args": {
+        "name": "neo4j"
+      },
+      "expected": "هل تريد إعادة تشغيل ⁨neo4j⁩؟"
+    },
+    {
+      "id": "ar systemRound.proposeSizes",
+      "locale": "ar-u-nu-latn",
+      "message": "اقترح حدودًا لهذا الجهاز",
+      "args": {},
+      "expected": "اقترح حدودًا لهذا الجهاز"
+    },
+    {
+      "id": "ar systemRound.hardwareChanged",
+      "locale": "ar-u-nu-latn",
+      "message": "تغيّر هذا الجهاز منذ ضبط الحدود",
+      "args": {},
+      "expected": "تغيّر هذا الجهاز منذ ضبط الحدود"
+    },
+    {
+      "id": "ar systemRound.hardwareHelp current=64 previous=32",
+      "locale": "ar-u-nu-latn",
+      "message": "سعة الذاكرة الآن {current} غيغابايت. ضُبطت الحدود عندما كانت السعة {previous} غيغابايت.",
+      "args": {
+        "current": 64,
+        "previous": 32
+      },
+      "expected": "سعة الذاكرة الآن 64 غيغابايت. ضُبطت الحدود عندما كانت السعة 32 غيغابايت."
+    },
+    {
+      "id": "ar systemRound.newProposal",
+      "locale": "ar-u-nu-latn",
+      "message": "اعرض اقتراحًا جديدًا",
+      "args": {},
+      "expected": "اعرض اقتراحًا جديدًا"
+    },
+    {
+      "id": "ar systemRound.cores count=10",
+      "locale": "ar-u-nu-latn",
+      "message": "{count} أنوية",
+      "args": {
+        "count": 10
+      },
+      "expected": "10 أنوية"
+    },
+    {
+      "id": "ar systemRound.coreLimit",
+      "locale": "ar-u-nu-latn",
+      "message": "يمكن للمنصّة استخدام 6 أنوية.",
+      "args": {},
+      "expected": "يمكن للمنصّة استخدام 6 أنوية."
+    },
+    {
+      "id": "ar systemRound.freeDisk",
+      "locale": "ar-u-nu-latn",
+      "message": "المساحة الخالية على القرص",
+      "args": {},
+      "expected": "المساحة الخالية على القرص"
+    },
+    {
+      "id": "ar systemRound.diskLimit",
+      "locale": "ar-u-nu-latn",
+      "message": "يمكن للمنصّة استخدام 80 غيغابايت.",
+      "args": {},
+      "expected": "يمكن للمنصّة استخدام 80 غيغابايت."
+    },
+    {
+      "id": "ar systemRound.graphics",
+      "locale": "ar-u-nu-latn",
+      "message": "الرسومات",
+      "args": {},
+      "expected": "الرسومات"
+    },
+    {
+      "id": "ar systemRound.builtIn",
+      "locale": "ar-u-nu-latn",
+      "message": "مدمج",
+      "args": {},
+      "expected": "مدمج"
+    },
+    {
+      "id": "ar systemRound.sharedMemory",
+      "locale": "ar-u-nu-latn",
+      "message": "مشتركة مع ذاكرة النظام",
+      "args": {},
+      "expected": "مشتركة مع ذاكرة النظام"
+    },
+    {
+      "id": "ar systemRound.components",
+      "locale": "ar-u-nu-latn",
+      "message": "المكوّنات",
+      "args": {},
+      "expected": "المكوّنات"
+    },
+    {
+      "id": "ar systemRound.component",
+      "locale": "ar-u-nu-latn",
+      "message": "المكوّن",
+      "args": {},
+      "expected": "المكوّن"
+    },
+    {
+      "id": "ar systemRound.inUse",
+      "locale": "ar-u-nu-latn",
+      "message": "قيد الاستخدام",
+      "args": {},
+      "expected": "قيد الاستخدام"
+    },
+    {
+      "id": "ar systemRound.minimum",
+      "locale": "ar-u-nu-latn",
+      "message": "الحد الأدنى",
+      "args": {},
+      "expected": "الحد الأدنى"
+    },
+    {
+      "id": "ar systemRound.resource.agents",
+      "locale": "ar-u-nu-latn",
+      "message": "الوكلاء",
+      "args": {},
+      "expected": "الوكلاء"
+    },
+    {
+      "id": "ar systemRound.resource.dev",
+      "locale": "ar-u-nu-latn",
+      "message": "خوادم التطوير",
+      "args": {},
+      "expected": "خوادم التطوير"
+    },
+    {
+      "id": "ar systemRound.resourceHelp.postgres",
+      "locale": "ar-u-nu-latn",
+      "message": "قاعدة البيانات",
+      "args": {},
+      "expected": "قاعدة البيانات"
+    },
+    {
+      "id": "ar systemRound.resourceHelp.temporal",
+      "locale": "ar-u-nu-latn",
+      "message": "مسارات العمل",
+      "args": {},
+      "expected": "مسارات العمل"
+    },
+    {
+      "id": "ar systemRound.resourceHelp.neo4j",
+      "locale": "ar-u-nu-latn",
+      "message": "الذاكرة المترابطة",
+      "args": {},
+      "expected": "الذاكرة المترابطة"
+    },
+    {
+      "id": "ar systemRound.resourceHelp.runner",
+      "locale": "ar-u-nu-latn",
+      "message": "يتولّى التشغيل على هذا الجهاز",
+      "args": {},
+      "expected": "يتولّى التشغيل على هذا الجهاز"
+    },
+    {
+      "id": "ar systemRound.resourceHelp.agents",
+      "locale": "ar-u-nu-latn",
+      "message": "لكل وكيل",
+      "args": {},
+      "expected": "لكل وكيل"
+    },
+    {
+      "id": "ar systemRound.resourceHelp.dev",
+      "locale": "ar-u-nu-latn",
+      "message": "خوادم التطوير والطرفيات",
+      "args": {},
+      "expected": "خوادم التطوير والطرفيات"
+    },
+    {
+      "id": "ar systemRound.limitFor",
+      "locale": "ar-u-nu-latn",
+      "message": "حدّ الذاكرة للمكوّن ⁨{component}⁩",
+      "args": {
+        "component": "neo4j"
+      },
+      "expected": "حدّ الذاكرة للمكوّن ⁨neo4j⁩"
+    },
+    {
+      "id": "ar systemRound.refusedWork",
+      "locale": "ar-u-nu-latn",
+      "message": "رفض العمل الجديد",
+      "args": {},
+      "expected": "رفض العمل الجديد"
+    },
+    {
+      "id": "ar systemRound.preset",
+      "locale": "ar-u-nu-latn",
+      "message": "الإعداد المسبق",
+      "args": {},
+      "expected": "الإعداد المسبق"
+    },
+    {
+      "id": "ar systemRound.concurrency",
+      "locale": "ar-u-nu-latn",
+      "message": "التشغيل في الوقت نفسه",
+      "args": {},
+      "expected": "التشغيل في الوقت نفسه"
+    },
+    {
+      "id": "ar systemRound.concurrent.agents",
+      "locale": "ar-u-nu-latn",
+      "message": "الوكلاء في الوقت نفسه",
+      "args": {},
+      "expected": "الوكلاء في الوقت نفسه"
+    },
+    {
+      "id": "ar systemRound.concurrent.environments",
+      "locale": "ar-u-nu-latn",
+      "message": "البيئات في الوقت نفسه",
+      "args": {},
+      "expected": "البيئات في الوقت نفسه"
+    },
+    {
+      "id": "ar systemRound.concurrent.builds",
+      "locale": "ar-u-nu-latn",
+      "message": "عمليات البناء في الوقت نفسه",
+      "args": {},
+      "expected": "عمليات البناء في الوقت نفسه"
+    },
+    {
+      "id": "ar systemRound.concurrentHelp.agents",
+      "locale": "ar-u-nu-latn",
+      "message": "زيادة عدد الوكلاء تزيد استهلاك الذاكرة.",
+      "args": {},
+      "expected": "زيادة عدد الوكلاء تزيد استهلاك الذاكرة."
+    },
+    {
+      "id": "ar systemRound.concurrentHelp.environments",
+      "locale": "ar-u-nu-latn",
+      "message": "بيئات معزولة لعمليات التشغيل.",
+      "args": {},
+      "expected": "بيئات معزولة لعمليات التشغيل."
+    },
+    {
+      "id": "ar systemRound.concurrentHelp.builds",
+      "locale": "ar-u-nu-latn",
+      "message": "تستهلك عمليات البناء قدرًا كبيرًا من قدرة المعالج.",
+      "args": {},
+      "expected": "تستهلك عمليات البناء قدرًا كبيرًا من قدرة المعالج."
+    },
+    {
+      "id": "ar systemRound.enforcement",
+      "locale": "ar-u-nu-latn",
+      "message": "يرفض المكوّن العمل الجديد إذا تجاوز حدّه، ثم يُعاد تشغيله.",
+      "args": {},
+      "expected": "يرفض المكوّن العمل الجديد إذا تجاوز حدّه، ثم يُعاد تشغيله."
+    },
+    {
+      "id": "ar systemRound.aboveHelp total=36 hardware=32",
+      "locale": "ar-u-nu-latn",
+      "message": "مجموع الحدود {total} غيغابايت، وسعة هذا الجهاز {hardware} غيغابايت. عندما تنفد الذاكرة، تتباطأ المكوّنات أو يُعاد تشغيلها.",
+      "args": {
+        "total": 36,
+        "hardware": 32
+      },
+      "expected": "مجموع الحدود 36 غيغابايت، وسعة هذا الجهاز 32 غيغابايت. عندما تنفد الذاكرة، تتباطأ المكوّنات أو يُعاد تشغيلها."
+    },
+    {
+      "id": "ar systemRound.licence.platform",
+      "locale": "ar-u-nu-latn",
+      "message": "إصدار المنصّة",
+      "args": {},
+      "expected": "إصدار المنصّة"
+    },
+    {
+      "id": "ar systemRound.licence.open",
+      "locale": "ar-u-nu-latn",
+      "message": "مفتوح المصدر بلا تاريخ انتهاء.",
+      "args": {},
+      "expected": "مفتوح المصدر بلا تاريخ انتهاء."
+    },
+    {
+      "id": "ar systemRound.licence.enterprise",
+      "locale": "ar-u-nu-latn",
+      "message": "يضيف ترخيص المؤسسات تسجيل الدخول الموحّد وتصدير سجل التدقيق ودعم عدّة مؤسسات.",
+      "args": {},
+      "expected": "يضيف ترخيص المؤسسات تسجيل الدخول الموحّد وتصدير سجل التدقيق ودعم عدّة مؤسسات."
+    },
+    {
+      "id": "ar systemRound.licence.openOther",
+      "locale": "ar-u-nu-latn",
+      "message": "إصدار المجتمع بموجب ترخيصه المفتوح.",
+      "args": {},
+      "expected": "إصدار المجتمع بموجب ترخيصه المفتوح."
+    },
+    {
+      "id": "ar systemRound.licence.neoEnterprise",
+      "locale": "ar-u-nu-latn",
+      "message": "يضيف ترخيص المؤسسات النسخ الاحتياطي عبر الإنترنت والتجميع.",
+      "args": {},
+      "expected": "يضيف ترخيص المؤسسات النسخ الاحتياطي عبر الإنترنت والتجميع."
+    },
+    {
+      "id": "ar systemRound.licence.noNeed",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يتطلّب ترخيصًا",
+      "args": {},
+      "expected": "لا يتطلّب ترخيصًا"
+    },
+    {
+      "id": "ar systemRound.licence.backups",
+      "locale": "ar-u-nu-latn",
+      "message": "يتيح مقارنة المخطّطات وجدولة النسخ الاحتياطية.",
+      "args": {},
+      "expected": "يتيح مقارنة المخطّطات وجدولة النسخ الاحتياطية."
+    },
+    {
+      "id": "ar systemRound.licence.rulePacks",
+      "locale": "ar-u-nu-latn",
+      "message": "يستمر الفحص بعد الانتهاء، ويتوقّف وصول حزم القواعد الجديدة.",
+      "args": {},
+      "expected": "يستمر الفحص بعد الانتهاء، ويتوقّف وصول حزم القواعد الجديدة."
+    },
+    {
+      "id": "ar systemRound.licence.seo",
+      "locale": "ar-u-nu-latn",
+      "message": "أداة تحسين نتائج البحث",
+      "args": {},
+      "expected": "أداة تحسين نتائج البحث"
+    },
+    {
+      "id": "ar systemRound.licence.readonly",
+      "locale": "ar-u-nu-latn",
+      "message": "تعمل الأداة للقراءة فقط إلى أن تُضيف ترخيصًا.",
+      "args": {},
+      "expected": "تعمل الأداة للقراءة فقط إلى أن تُضيف ترخيصًا."
+    },
+    {
+      "id": "ar systemRound.licence.mismatch",
+      "locale": "ar-u-nu-latn",
+      "message": "هذا الترخيص مخصّص لتثبيت آخر.",
+      "args": {},
+      "expected": "هذا الترخيص مخصّص لتثبيت آخر."
+    },
+    {
+      "id": "ar systemRound.licence.replaceHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "يمكنك إضافة ترخيص صالح لهذا الإصدار أو إزالة الترخيص الحالي.",
+      "args": {},
+      "expected": "يمكنك إضافة ترخيص صالح لهذا الإصدار أو إزالة الترخيص الحالي."
+    },
+    {
+      "id": "ar systemRound.licence.team",
+      "locale": "ar-u-nu-latn",
+      "message": "الفريق",
+      "args": {},
+      "expected": "الفريق"
+    },
+    {
+      "id": "ar systemRound.licence.replace",
+      "locale": "ar-u-nu-latn",
+      "message": "استبدل",
+      "args": {},
+      "expected": "استبدل"
+    },
+    {
+      "id": "ar systemRound.licence.addFor",
+      "locale": "ar-u-nu-latn",
+      "message": "أضف ترخيصًا لـ ⁨{name}⁩",
+      "args": {
+        "name": "neo4j"
+      },
+      "expected": "أضف ترخيصًا لـ ⁨neo4j⁩"
+    },
+    {
+      "id": "ar systemRound.licence.addHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "ألصق المفتاح أو اختر ملفًا أو أدخل رمزًا.",
+      "args": {},
+      "expected": "ألصق المفتاح أو اختر ملفًا أو أدخل رمزًا."
+    },
+    {
+      "id": "ar systemRound.licence.covers",
+      "locale": "ar-u-nu-latn",
+      "message": "يشمل",
+      "args": {},
+      "expected": "يشمل"
+    },
+    {
+      "id": "ar systemRound.licence.enterpriseEdition",
+      "locale": "ar-u-nu-latn",
+      "message": "المؤسسات",
+      "args": {},
+      "expected": "المؤسسات"
+    },
+    {
+      "id": "ar systemRound.licence.ends",
+      "locale": "ar-u-nu-latn",
+      "message": "ينتهي",
+      "args": {},
+      "expected": "ينتهي"
+    },
+    {
+      "id": "ar systemRound.licence.warning",
+      "locale": "ar-u-nu-latn",
+      "message": "قد يتعذّر على الإصدار المفتوح فتح هذه البيانات",
+      "args": {},
+      "expected": "قد يتعذّر على الإصدار المفتوح فتح هذه البيانات"
+    },
+    {
+      "id": "ar systemRound.licence.warningHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "عند انتهاء الترخيص، تُعاد بناء الذاكرة المترابطة من السجلات.",
+      "args": {},
+      "expected": "عند انتهاء الترخيص، تُعاد بناء الذاكرة المترابطة من السجلات."
+    },
+    {
+      "id": "ar systemRound.licence.online",
+      "locale": "ar-u-nu-latn",
+      "message": "هل تريد التحقّق من هذا الترخيص عبر الإنترنت؟",
+      "args": {},
+      "expected": "هل تريد التحقّق من هذا الترخيص عبر الإنترنت؟"
+    },
+    {
+      "id": "ar systemRound.licence.onlineHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "تُحاكي هذه المعاينة التحقّق عبر ⁨{host}⁩.",
+      "args": {
+        "host": "licence.example.org"
+      },
+      "expected": "تُحاكي هذه المعاينة التحقّق عبر ⁨licence.example.org⁩."
+    },
+    {
+      "id": "ar systemRound.licence.checkOnline",
+      "locale": "ar-u-nu-latn",
+      "message": "تحقّق عبر الإنترنت",
+      "args": {},
+      "expected": "تحقّق عبر الإنترنت"
+    },
+    {
+      "id": "ar systemRound.openModules",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح الوحدات",
+      "args": {},
+      "expected": "افتح الوحدات"
+    },
+    {
+      "id": "ar systemRound.lockdownHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "تتوقّف الوحدات الخارجية في وضع الإغلاق. يمكنك تغيير هذا الوضع في الإعدادات.",
+      "args": {},
+      "expected": "تتوقّف الوحدات الخارجية في وضع الإغلاق. يمكنك تغيير هذا الوضع في الإعدادات."
+    },
+    {
+      "id": "ar systemRound.openSettings",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح الإعدادات",
+      "args": {},
+      "expected": "افتح الإعدادات"
+    },
+    {
+      "id": "ar systemRound.markedTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "إحدى شاشات النماذج المحلية متاحة بالإنجليزية فقط",
+      "args": {},
+      "expected": "إحدى شاشات النماذج المحلية متاحة بالإنجليزية فقط"
+    },
+    {
+      "id": "ar systemRound.markedHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "تستخدم صفحات الوحدة لغتها الافتراضية ومظهرها الفاتح.",
+      "args": {},
+      "expected": "تستخدم صفحات الوحدة لغتها الافتراضية ومظهرها الفاتح."
+    },
+    {
+      "id": "ar systemRound.moduleName",
+      "locale": "ar-u-nu-latn",
+      "message": "الوحدة",
+      "args": {},
+      "expected": "الوحدة"
+    },
+    {
+      "id": "ar systemRound.moduleKind",
+      "locale": "ar-u-nu-latn",
+      "message": "النوع",
+      "args": {},
+      "expected": "النوع"
+    },
+    {
+      "id": "ar systemRound.moduleSource",
+      "locale": "ar-u-nu-latn",
+      "message": "المصدر",
+      "args": {},
+      "expected": "المصدر"
+    },
+    {
+      "id": "ar systemRound.on",
+      "locale": "ar-u-nu-latn",
+      "message": "مفعّلة",
+      "args": {},
+      "expected": "مفعّلة"
+    },
+    {
+      "id": "ar systemRound.moduleSwitch",
+      "locale": "ar-u-nu-latn",
+      "message": "فعّل ⁨{name}⁩",
+      "args": {
+        "name": "neo4j"
+      },
+      "expected": "فعّل ⁨neo4j⁩"
+    },
+    {
+      "id": "ar systemRound.module.database",
+      "locale": "ar-u-nu-latn",
+      "message": "أداة قاعدة البيانات",
+      "args": {},
+      "expected": "أداة قاعدة البيانات"
+    },
+    {
+      "id": "ar systemRound.module.design",
+      "locale": "ar-u-nu-latn",
+      "message": "أداة التصميم",
+      "args": {},
+      "expected": "أداة التصميم"
+    },
+    {
+      "id": "ar systemRound.module.vector",
+      "locale": "ar-u-nu-latn",
+      "message": "البحث بالمتجهات",
+      "args": {},
+      "expected": "البحث بالمتجهات"
+    },
+    {
+      "id": "ar systemRound.module.rules",
+      "locale": "ar-u-nu-latn",
+      "message": "قواعد المراجعة",
+      "args": {},
+      "expected": "قواعد المراجعة"
+    },
+    {
+      "id": "ar systemRound.module.deploy",
+      "locale": "ar-u-nu-latn",
+      "message": "فحوص النشر",
+      "args": {},
+      "expected": "فحوص النشر"
+    },
+    {
+      "id": "ar systemRound.moduleKind.tool",
+      "locale": "ar-u-nu-latn",
+      "message": "أداة",
+      "args": {},
+      "expected": "أداة"
+    },
+    {
+      "id": "ar systemRound.moduleKind.provider",
+      "locale": "ar-u-nu-latn",
+      "message": "مزود",
+      "args": {},
+      "expected": "مزود"
+    },
+    {
+      "id": "ar systemRound.moduleKind.service",
+      "locale": "ar-u-nu-latn",
+      "message": "خدمة",
+      "args": {},
+      "expected": "خدمة"
+    },
+    {
+      "id": "ar systemRound.moduleKind.content",
+      "locale": "ar-u-nu-latn",
+      "message": "محتوى الوكيل",
+      "args": {},
+      "expected": "محتوى الوكيل"
+    },
+    {
+      "id": "ar systemRound.moduleSource.builtIn",
+      "locale": "ar-u-nu-latn",
+      "message": "مدمج",
+      "args": {},
+      "expected": "مدمج"
+    },
+    {
+      "id": "ar systemRound.moduleSource.git",
+      "locale": "ar-u-nu-latn",
+      "message": "مستودع ⁦Git⁩",
+      "args": {},
+      "expected": "مستودع ⁦Git⁩"
+    },
+    {
+      "id": "ar systemRound.moduleSource.folder",
+      "locale": "ar-u-nu-latn",
+      "message": "مجلد",
+      "args": {},
+      "expected": "مجلد"
+    },
+    {
+      "id": "ar systemRound.moduleSource.archive",
+      "locale": "ar-u-nu-latn",
+      "message": "أرشيف",
+      "args": {},
+      "expected": "أرشيف"
+    },
+    {
+      "id": "ar systemRound.moduleState.running",
+      "locale": "ar-u-nu-latn",
+      "message": "قيد التشغيل",
+      "args": {},
+      "expected": "قيد التشغيل"
+    },
+    {
+      "id": "ar systemRound.moduleState.stopped",
+      "locale": "ar-u-nu-latn",
+      "message": "متوقّفة",
+      "args": {},
+      "expected": "متوقّفة"
+    },
+    {
+      "id": "ar systemRound.moduleState.unhealthy",
+      "locale": "ar-u-nu-latn",
+      "message": "بها خلل",
+      "args": {},
+      "expected": "بها خلل"
+    },
+    {
+      "id": "ar systemRound.moduleState.disabled",
+      "locale": "ar-u-nu-latn",
+      "message": "معطّلة",
+      "args": {},
+      "expected": "معطّلة"
+    },
+    {
+      "id": "ar systemRound.moduleState.active",
+      "locale": "ar-u-nu-latn",
+      "message": "نشطة",
+      "args": {},
+      "expected": "نشطة"
+    },
+    {
+      "id": "ar systemRound.vectorHealth",
+      "locale": "ar-u-nu-latn",
+      "message": "توقّفت الوحدة بعد ثلاثة فحوص فاشلة لأن المنفذ قيد الاستخدام.",
+      "args": {},
+      "expected": "توقّفت الوحدة بعد ثلاثة فحوص فاشلة لأن المنفذ قيد الاستخدام."
+    },
+    {
+      "id": "ar systemRound.moduleAdds",
+      "locale": "ar-u-nu-latn",
+      "message": "ما تضيفه",
+      "args": {},
+      "expected": "ما تضيفه"
+    },
+    {
+      "id": "ar systemRound.moduleLimits",
+      "locale": "ar-u-nu-latn",
+      "message": "الحدود والترخيص",
+      "args": {},
+      "expected": "الحدود والترخيص"
+    },
+    {
+      "id": "ar systemRound.disable",
+      "locale": "ar-u-nu-latn",
+      "message": "عطّل",
+      "args": {},
+      "expected": "عطّل"
+    },
+    {
+      "id": "ar systemRound.enable",
+      "locale": "ar-u-nu-latn",
+      "message": "فعّل",
+      "args": {},
+      "expected": "فعّل"
+    },
+    {
+      "id": "ar systemRound.modulesHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "لكل وحدة برنامج تشغيل مستقل وأذونات خاصة بها.",
+      "args": {},
+      "expected": "لكل وحدة برنامج تشغيل مستقل وأذونات خاصة بها."
+    },
+    {
+      "id": "ar systemRound.section.programs",
+      "locale": "ar-u-nu-latn",
+      "message": "برامج التشغيل",
+      "args": {},
+      "expected": "برامج التشغيل"
+    },
+    {
+      "id": "ar systemRound.section.api",
+      "locale": "ar-u-nu-latn",
+      "message": "طرق واجهة البرمجة",
+      "args": {},
+      "expected": "طرق واجهة البرمجة"
+    },
+    {
+      "id": "ar systemRound.section.project",
+      "locale": "ar-u-nu-latn",
+      "message": "نطاقات المشاريع",
+      "args": {},
+      "expected": "نطاقات المشاريع"
+    },
+    {
+      "id": "ar systemRound.section.secrets",
+      "locale": "ar-u-nu-latn",
+      "message": "الأسرار",
+      "args": {},
+      "expected": "الأسرار"
+    },
+    {
+      "id": "ar systemRound.section.network",
+      "locale": "ar-u-nu-latn",
+      "message": "الشبكة",
+      "args": {},
+      "expected": "الشبكة"
+    },
+    {
+      "id": "ar systemRound.section.files",
+      "locale": "ar-u-nu-latn",
+      "message": "الملفات",
+      "args": {},
+      "expected": "الملفات"
+    },
+    {
+      "id": "ar systemRound.section.search",
+      "locale": "ar-u-nu-latn",
+      "message": "قسم بحث في كل مشروع",
+      "args": {},
+      "expected": "قسم بحث في كل مشروع"
+    },
+    {
+      "id": "ar systemRound.section.tools",
+      "locale": "ar-u-nu-latn",
+      "message": "أمران وثلاث أدوات للوكلاء",
+      "args": {},
+      "expected": "أمران وثلاث أدوات للوكلاء"
+    },
+    {
+      "id": "ar systemRound.permission.register",
+      "locale": "ar-u-nu-latn",
+      "message": "التسجيل كمزود نماذج",
+      "args": {},
+      "expected": "التسجيل كمزود نماذج"
+    },
+    {
+      "id": "ar systemRound.permission.report",
+      "locale": "ar-u-nu-latn",
+      "message": "الإبلاغ عن الاستهلاك لكل تشغيل",
+      "args": {},
+      "expected": "الإبلاغ عن الاستهلاك لكل تشغيل"
+    },
+    {
+      "id": "ar systemRound.permission.noProjectFiles",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يُسمح بالوصول إلى ملفات المشروع",
+      "args": {},
+      "expected": "لا يُسمح بالوصول إلى ملفات المشروع"
+    },
+    {
+      "id": "ar systemRound.permission.none",
+      "locale": "ar-u-nu-latn",
+      "message": "لا شيء",
+      "args": {},
+      "expected": "لا شيء"
+    },
+    {
+      "id": "ar systemRound.permission.download",
+      "locale": "ar-u-nu-latn",
+      "message": "تنزيل النماذج من السجل",
+      "args": {},
+      "expected": "تنزيل النماذج من السجل"
+    },
+    {
+      "id": "ar systemRound.permission.listen",
+      "locale": "ar-u-nu-latn",
+      "message": "الاستماع على هذا الجهاز فقط",
+      "args": {},
+      "expected": "الاستماع على هذا الجهاز فقط"
+    },
+    {
+      "id": "ar systemRound.permission.data",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدام مجلد بيانات الوحدة حتى 40 غيغابايت",
+      "args": {},
+      "expected": "استخدام مجلد بيانات الوحدة حتى 40 غيغابايت"
+    },
+    {
+      "id": "ar systemRound.permission.noNetwork",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يُسمح بالوصول إلى الشبكة",
+      "args": {},
+      "expected": "لا يُسمح بالوصول إلى الشبكة"
+    },
+    {
+      "id": "ar systemRound.permission.port",
+      "locale": "ar-u-nu-latn",
+      "message": "يستمع على المنفذ 11500 بدلًا من 11434",
+      "args": {},
+      "expected": "يستمع على المنفذ 11500 بدلًا من 11434"
+    },
+    {
+      "id": "ar systemRound.permission.newDownload",
+      "locale": "ar-u-nu-latn",
+      "message": "إذن جديد لتنزيل النماذج من السجل",
+      "args": {},
+      "expected": "إذن جديد لتنزيل النماذج من السجل"
+    },
+    {
+      "id": "ar systemRound.permission.removedProject",
+      "locale": "ar-u-nu-latn",
+      "message": "أُلغي الوصول إلى ملفات المشروع",
+      "args": {},
+      "expected": "أُلغي الوصول إلى ملفات المشروع"
+    },
+    {
+      "id": "ar systemRound.installLead.fetch",
+      "locale": "ar-u-nu-latn",
+      "message": "تجري معاينة فحص ملفات النماذج المحلية ⁦0.5.0⁩ قبل التثبيت.",
+      "args": {},
+      "expected": "تجري معاينة فحص ملفات النماذج المحلية ⁦0.5.0⁩ قبل التثبيت."
+    },
+    {
+      "id": "ar systemRound.installLead.review",
+      "locale": "ar-u-nu-latn",
+      "message": "النماذج المحلية ⁦0.5.0⁩ من مستودع ⁦Git⁩. راجع ما ستفعله الوحدة.",
+      "args": {},
+      "expected": "النماذج المحلية ⁦0.5.0⁩ من مستودع ⁦Git⁩. راجع ما ستفعله الوحدة."
+    },
+    {
+      "id": "ar systemRound.installLead.refused",
+      "locale": "ar-u-nu-latn",
+      "message": "الملفات لا تطابق البصمة المثبّتة.",
+      "args": {},
+      "expected": "الملفات لا تطابق البصمة المثبّتة."
+    },
+    {
+      "id": "ar systemRound.installLead.approve",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر نطاق تثبيت الوحدة وأكّد أذوناتها.",
+      "args": {},
+      "expected": "اختر نطاق تثبيت الوحدة وأكّد أذوناتها."
+    },
+    {
+      "id": "ar systemRound.installLead.installed",
+      "locale": "ar-u-nu-latn",
+      "message": "يظهر الإصدار ⁦0.5.0⁩ قيد التشغيل في المعاينة.",
+      "args": {},
+      "expected": "يظهر الإصدار ⁦0.5.0⁩ قيد التشغيل في المعاينة."
+    },
+    {
+      "id": "ar systemRound.installLead.update",
+      "locale": "ar-u-nu-latn",
+      "message": "يواصل الإصدار المثبّت العمل إلى أن توافق على التحديث.",
+      "args": {},
+      "expected": "يواصل الإصدار المثبّت العمل إلى أن توافق على التحديث."
+    },
+    {
+      "id": "ar systemRound.continueApprove",
+      "locale": "ar-u-nu-latn",
+      "message": "انتقل إلى الموافقة",
+      "args": {},
+      "expected": "انتقل إلى الموافقة"
+    },
+    {
+      "id": "ar systemRound.digestHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "البصمة المتوقّعة ⁨{digest}⁩. رُفض التثبيت.",
+      "args": {
+        "digest": "sha256:9f2c…41ab"
+      },
+      "expected": "البصمة المتوقّعة ⁨sha256:9f2c…41ab⁩. رُفض التثبيت."
+    },
+    {
+      "id": "ar systemRound.installSteps",
+      "locale": "ar-u-nu-latn",
+      "message": "الخطوات",
+      "args": {},
+      "expected": "الخطوات"
+    },
+    {
+      "id": "ar systemRound.installStep.fetch",
+      "locale": "ar-u-nu-latn",
+      "message": "جلب الملفات",
+      "args": {},
+      "expected": "جلب الملفات"
+    },
+    {
+      "id": "ar systemRound.installStep.review",
+      "locale": "ar-u-nu-latn",
+      "message": "المراجعة",
+      "args": {},
+      "expected": "المراجعة"
+    },
+    {
+      "id": "ar systemRound.installStep.approve",
+      "locale": "ar-u-nu-latn",
+      "message": "الموافقة",
+      "args": {},
+      "expected": "الموافقة"
+    },
+    {
+      "id": "ar systemRound.installStep.installed",
+      "locale": "ar-u-nu-latn",
+      "message": "مثبّت",
+      "args": {},
+      "expected": "مثبّت"
+    },
+    {
+      "id": "ar systemRound.digestPinned",
+      "locale": "ar-u-nu-latn",
+      "message": "يجب أن تطابق الملفات البصمة المثبّتة أدناه.",
+      "args": {},
+      "expected": "يجب أن تطابق الملفات البصمة المثبّتة أدناه."
+    },
+    {
+      "id": "ar systemRound.fetching",
+      "locale": "ar-u-nu-latn",
+      "message": "تجري مقارنة حزمة تجريبية ببصمتها المثبّتة.",
+      "args": {},
+      "expected": "تجري مقارنة حزمة تجريبية ببصمتها المثبّتة."
+    },
+    {
+      "id": "ar systemRound.installFor",
+      "locale": "ar-u-nu-latn",
+      "message": "نطاق التثبيت",
+      "args": {},
+      "expected": "نطاق التثبيت"
+    },
+    {
+      "id": "ar systemRound.installationScope",
+      "locale": "ar-u-nu-latn",
+      "message": "التثبيت بأكمله",
+      "args": {},
+      "expected": "التثبيت بأكمله"
+    },
+    {
+      "id": "ar systemRound.workspaceScope",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحة عمل واحدة",
+      "args": {},
+      "expected": "مساحة عمل واحدة"
+    },
+    {
+      "id": "ar systemRound.approving",
+      "locale": "ar-u-nu-latn",
+      "message": "الأذونات التي توافق عليها",
+      "args": {},
+      "expected": "الأذونات التي توافق عليها"
+    },
+    {
+      "id": "ar systemRound.installedHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "تجد النماذج المحلية ضمن الوحدات، وحدودها ضمن الموارد.",
+      "args": {},
+      "expected": "تجد النماذج المحلية ضمن الوحدات، وحدودها ضمن الموارد."
+    },
+    {
+      "id": "ar systemRound.changedSince",
+      "locale": "ar-u-nu-latn",
+      "message": "ما تغيّر منذ ⁨{version}⁩",
+      "args": {
+        "version": "0.4.2"
+      },
+      "expected": "ما تغيّر منذ ⁨0.4.2⁩"
+    },
+    {
+      "id": "ar systemRound.unchanged",
+      "locale": "ar-u-nu-latn",
+      "message": "الأذونات التي تبقى كما هي",
+      "args": {},
+      "expected": "الأذونات التي تبقى كما هي"
     },
     {
       "id": "en syntax: exact value wins over its category",
