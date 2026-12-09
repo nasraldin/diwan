@@ -18,7 +18,7 @@
 - The Assistant docks beside the Home preview or opens a full conversation. It shows linked answers, an action confirmation, sample account setup, task context, composer selections, attachments, Connections, and the voice examples.
 - Usage has five summary metrics, stacked daily costs, account limits, a project breakdown and the daily budget prompt. Activity shows a year of example data and handles empty, loading and error states independently in its chart.
 - Run now shows the timeline and durations, terminal takeover dialog, file diff and line discussion, and the handoff and failure states. The Terminal preview docks below the Board or Run and supports resize, expansion, connection states and simulated actions.
-- Desktop build and type checking, lint, existing catalog and shared UI checks, and browser renders with sample preload data. No new tests or desktop e2e.
+- `pnpm verify` passed with 53 successful workspace tasks. Desktop renderer comparisons used sample preload data. Diwan Dev reloaded to the lock screen on this Mac. No new tests or desktop e2e.
 
 ## Desktop frame follow-up (8 December 2026)
 
