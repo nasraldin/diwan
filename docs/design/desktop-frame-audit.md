@@ -4,7 +4,7 @@ Follow-up for [PR #149](https://github.com/nasraldin/diwan/pull/149) on 8 Decemb
 
 The route names below open from **Desktop design previews**. First run and sign-in use the regular desktop entry points. **Interaction checked** means the corresponding behavior was exercised in the renderer with sample data in English light and Arabic dark. **Rendered** records that the corresponding UI was opened and inspected. **Route mapped** records where to review the state and carries no individual verification claim. All 34 preview entry routes rendered at 1440 × 900 and 1000 × 760 in English and Arabic in both themes. All 48 S03 variants rendered and the sheet measured 640 px at the design width. Inbox and Library state checks also ran across the four combinations. First-run and sign-in checks used a simulated preload and covered both layouts with selected states. Pixel-level parity remains open for individual states and variants.
 
-**Compared in four variants** means the source frame was reviewed and the corresponding screen or state was opened in English light/dark and Arabic light/dark. The 9 December follow-up covered Home, Board, Plan, Command Palette, the remaining Approval and Inbox variants, and the Workspaces, Machines and installation-wide Usage pages.
+**Compared in four variants** means the source frame was reviewed and the corresponding screen or state was opened in English light/dark and Arabic light/dark. The 9 December follow-up covered Workspace Overview, Home, Board, Plan, Command Palette, the remaining Approval and Inbox variants, and the Workspaces, Machines and installation-wide Usage pages.
 
 The table links each state to its first frame and records its sibling node IDs in the order EN light, EN dark, AR light and AR dark where those variants exist. Standalone references and historical frames have their own rows.
 
@@ -83,20 +83,20 @@ Preview route or entry point: `workspace-setup`. [Figma page](https://www.figma.
 
 | Figma state | Variant node IDs | Review |
 |---|---|---|
-| [S14 · Setup · C1 This machine](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=66-2726) | `66:2726`, `66:3094`, `66:3462`, `66:3984` | Route mapped |
-| [S14 · Setup · Assistant joins](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=66-4507) | `66:4507`, `66:4898`, `66:5282`, `66:5861` | Route mapped |
-| [S14 · Setup · C2 Add machine](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=67-1890) | `67:1890`, `67:2349`, `67:2746`, `67:3324` | Route mapped |
-| [S14 · Setup · C2 Code expired](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=67-3886) | `67:3886`, `67:4309`, `67:4726`, `67:5302` | Route mapped |
-| [S14 · Setup · C2 Machine offline](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=67-5873) | `67:5873`, `67:6291`, `67:6702`, `67:7262` | Route mapped |
-| [S14 · Setup · C3 Agent accounts](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=67-7818) | `67:7818`, `67:8714`, `67:9124`, `67:9689` | Route mapped |
-| [S14 · Setup · C4 Code hosts](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=67-10247) | `67:10247`, `67:10750`, `67:11236`, `67:11861` | Route mapped |
-| [S14 · Setup · C4 Host error](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=67-12480) | `67:12480`, `67:12991`, `67:13500`, `67:14143` | Route mapped |
-| [S14 · Setup · C5 First project](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=67-14785) | `67:14785`, `67:15148`, `67:15511`, `67:15983` | Route mapped |
-| [S14 · Setup · Locked tooltip](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=67-16456) | `67:16456`, `67:16807`, `67:17136`, `67:17585` | Route mapped |
-| [S14 · Dashboard](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=69-9135) | `69:9135`, `69:9759`, `69:10104`, `69:10639` | Route mapped |
-| [S14 · Dashboard · Calm](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=69-11157) | `69:11157`, `69:11548`, `69:11875`, `69:12373` | Route mapped |
-| [S14 · Dashboard · Collapsed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=129-21269) | `129:21269`, `129:21555`, `129:21838`, `129:22246` | Route mapped |
-| [S14 · F0 · C5 asked the Assistant](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=386-15289) | `386:15289`, `386:15701`, `386:16315`, `386:16727` | Route mapped |
+| [S14 · Setup · C1 This machine](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=66-2726) | `66:2726`, `66:3094`, `66:3462`, `66:3984` | Compared in four variants |
+| [S14 · Setup · Assistant joins](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=66-4507) | `66:4507`, `66:4898`, `66:5282`, `66:5861` | Compared in four variants |
+| [S14 · Setup · C2 Add machine](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=67-1890) | `67:1890`, `67:2349`, `67:2746`, `67:3324` | Compared in four variants |
+| [S14 · Setup · C2 Code expired](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=67-3886) | `67:3886`, `67:4309`, `67:4726`, `67:5302` | Compared in four variants |
+| [S14 · Setup · C2 Machine offline](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=67-5873) | `67:5873`, `67:6291`, `67:6702`, `67:7262` | Compared in four variants |
+| [S14 · Setup · C3 Agent accounts](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=67-7818) | `67:7818`, `67:8714`, `67:9124`, `67:9689` | Compared in four variants |
+| [S14 · Setup · C4 Code hosts](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=67-10247) | `67:10247`, `67:10750`, `67:11236`, `67:11861` | Compared in four variants |
+| [S14 · Setup · C4 Host error](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=67-12480) | `67:12480`, `67:12991`, `67:13500`, `67:14143` | Compared in four variants |
+| [S14 · Setup · C5 First project](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=67-14785) | `67:14785`, `67:15148`, `67:15511`, `67:15983` | Compared in four variants |
+| [S14 · Setup · Locked tooltip](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=67-16456) | `67:16456`, `67:16807`, `67:17136`, `67:17585` | Compared in four variants |
+| [S14 · Dashboard](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=69-9135) | `69:9135`, `69:9759`, `69:10104`, `69:10639` | Compared in four variants |
+| [S14 · Dashboard · Calm](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=69-11157) | `69:11157`, `69:11548`, `69:11875`, `69:12373` | Compared in four variants |
+| [S14 · Dashboard · Collapsed](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=129-21269) | `129:21269`, `129:21555`, `129:21838`, `129:22246` | Compared in four variants |
+| [S14 · F0 · C5 asked the Assistant](https://www.figma.com/design/hSP2B27tqrvRslqODuVMeU/Diwan-Desktop-App?node-id=386-15289) | `386:15289`, `386:15701`, `386:16315`, `386:16727` | Compared in four variants |
 
 ## 01 · Home
 

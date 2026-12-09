@@ -81,4 +81,4 @@ Decisions:
 
 ## Desktop UI on this branch
 
-The workspace setup design preview includes code-host selection, a default branch, a connection failure and a link to the New project wizard.
+The workspace setup design preview starts with the machine scan and projects folder. It includes an enrolment dialog with a waiting and expired example, a separate offline machine, agent account controls, and code-host selection and retry. The Assistant opens alongside the checklist after the first step. Create project starts the New project wizard, while the Assistant opens its sample draft directly in Review. Closing the wizard returns to the same checklist and conversation. The dashboard shows sample projects, running work, accounts and machines, with a separate all-clear state.

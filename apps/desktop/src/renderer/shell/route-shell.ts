@@ -72,7 +72,9 @@ export function useSignedInShellDefaults(
         appLevel = preview !== undefined;
         workspacePreview =
           route.screen !== undefined &&
-          ["home", "palette", "approval", "approval-deny", "inbox"].includes(route.screen);
+          ["home", "palette", "approval", "approval-deny", "inbox", "workspace-setup"].includes(
+            route.screen,
+          );
         const previewProject =
           route.screen !== undefined &&
           ["board", "task", "plan", "plan-feature"].includes(route.screen);
@@ -83,6 +85,13 @@ export function useSignedInShellDefaults(
             content: t(preview === undefined ? "designPreview.title" : labels[preview]),
           },
         ];
+        if (route.screen === "workspace-setup") {
+          trail = [
+            { id: "workspaces", content: t("nav.workspaces") },
+            { id: "ws", content: t("projectFrames.workspaceName") },
+            { id: "overview", content: t("dashboardPreview.setup.overview") },
+          ];
+        }
         if (previewProject) {
           trail = [
             { id: "ws", content: workspaceName },

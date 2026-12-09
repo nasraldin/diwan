@@ -14,7 +14,7 @@ interface OpenDraft {
   readonly step: ProjectStep;
 }
 
-const reviewDraft: ProjectDraft = {
+export const reviewDraft: ProjectDraft = {
   ...emptyDraft,
   name: "Ajrly",
   key: "AJR",

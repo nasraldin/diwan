@@ -23171,6 +23171,206 @@
       "expected": "Keep repositories on your machines."
     },
     {
+      "id": "en workspaceFrames.saveContinue",
+      "locale": "en-GB",
+      "message": "Save and continue",
+      "args": {},
+      "expected": "Save and continue"
+    },
+    {
+      "id": "en workspaceFrames.keychain",
+      "locale": "en-GB",
+      "message": "Saved in the keychain on {machine}.",
+      "args": {
+        "machine": "This Mac"
+      },
+      "expected": "Saved in the keychain on This Mac."
+    },
+    {
+      "id": "en workspaceFrames.hideKey",
+      "locale": "en-GB",
+      "message": "Hide key",
+      "args": {},
+      "expected": "Hide key"
+    },
+    {
+      "id": "en workspaceFrames.credentialType",
+      "locale": "en-GB",
+      "message": "Account type",
+      "args": {},
+      "expected": "Account type"
+    },
+    {
+      "id": "en workspaceFrames.apiKey",
+      "locale": "en-GB",
+      "message": "API key",
+      "args": {},
+      "expected": "API key"
+    },
+    {
+      "id": "en workspaceFrames.keychainLocation",
+      "locale": "en-GB",
+      "message": "Keychain on {machine}",
+      "args": {
+        "machine": "This Mac"
+      },
+      "expected": "Keychain on This Mac"
+    },
+    {
+      "id": "en workspaceFrames.saveAccount",
+      "locale": "en-GB",
+      "message": "Save account",
+      "args": {},
+      "expected": "Save account"
+    },
+    {
+      "id": "en workspaceFrames.mainCopy",
+      "locale": "en-GB",
+      "message": "Main copy",
+      "args": {},
+      "expected": "Main copy"
+    },
+    {
+      "id": "en workspaceFrames.showKey",
+      "locale": "en-GB",
+      "message": "Show key",
+      "args": {},
+      "expected": "Show key"
+    },
+    {
+      "id": "en workspaceFrames.installGitHub",
+      "locale": "en-GB",
+      "message": "Install GitHub App",
+      "args": {},
+      "expected": "Install GitHub App"
+    },
+    {
+      "id": "en workspaceFrames.firstProject",
+      "locale": "en-GB",
+      "message": "Create a repository, import one, or ask the Assistant to draft a project with you.",
+      "args": {},
+      "expected": "Create a repository, import one, or ask the Assistant to draft a project with you."
+    },
+    {
+      "id": "en workspaceFrames.askBalanced",
+      "locale": "en-GB",
+      "message": "What does Balanced mean?",
+      "args": {},
+      "expected": "What does Balanced mean?"
+    },
+    {
+      "id": "en workspaceFrames.askGitHub",
+      "locale": "en-GB",
+      "message": "How do I connect GitHub?",
+      "args": {},
+      "expected": "How do I connect GitHub?"
+    },
+    {
+      "id": "en workspaceFrames.balancedAnswer",
+      "locale": "en-GB",
+      "message": "Agents can work and open change requests on their own. They ask you before merging.",
+      "args": {},
+      "expected": "Agents can work and open change requests on their own. They ask you before merging."
+    },
+    {
+      "id": "en workspaceFrames.githubAnswer",
+      "locale": "en-GB",
+      "message": "Open Code hosts in setup and choose GitHub to install the app.",
+      "args": {},
+      "expected": "Open Code hosts in setup and choose GitHub to install the app."
+    },
+    {
+      "id": "en workspaceFrames.dashboardComplete",
+      "locale": "en-GB",
+      "message": "Setup complete",
+      "args": {},
+      "expected": "Setup complete"
+    },
+    {
+      "id": "en workspaceFrames.dashboardLead",
+      "locale": "en-GB",
+      "message": "2 projects · 2 runs in progress",
+      "args": {},
+      "expected": "2 projects · 2 runs in progress"
+    },
+    {
+      "id": "en workspaceFrames.dashboardApproval",
+      "locale": "en-GB",
+      "message": "Merge change request #12 into main",
+      "args": {},
+      "expected": "Merge change request #12 into main"
+    },
+    {
+      "id": "en workspaceFrames.dashboardQuestion",
+      "locale": "en-GB",
+      "message": "Back up Postgres every night",
+      "args": {},
+      "expected": "Back up Postgres every night"
+    },
+    {
+      "id": "en workspaceFrames.dashboardRunReview",
+      "locale": "en-GB",
+      "message": "Telegram notification channel",
+      "args": {},
+      "expected": "Telegram notification channel"
+    },
+    {
+      "id": "en workspaceFrames.dashboardRunReviewDetail",
+      "locale": "en-GB",
+      "message": "Writing tests…",
+      "args": {},
+      "expected": "Writing tests…"
+    },
+    {
+      "id": "en workspaceFrames.dashboardRunBackup",
+      "locale": "en-GB",
+      "message": "Rotate Tailscale keys",
+      "args": {},
+      "expected": "Rotate Tailscale keys"
+    },
+    {
+      "id": "en workspaceFrames.dashboardRunBackupDetail",
+      "locale": "en-GB",
+      "message": "Reviewing the diff…",
+      "args": {},
+      "expected": "Reviewing the diff…"
+    },
+    {
+      "id": "en workspaceFrames.dashboardDigest",
+      "locale": "en-GB",
+      "message": "3 tasks finished · 1 change request merged · {cost} spent",
+      "args": {
+        "cost": "$1.92"
+      },
+      "expected": "3 tasks finished · 1 change request merged · $1.92 spent"
+    },
+    {
+      "id": "en workspaceFrames.dashboardProject ready=3 running=1",
+      "locale": "en-GB",
+      "message": "{ready} ready · {running} running",
+      "args": {
+        "ready": 3,
+        "running": 1
+      },
+      "expected": "3 ready · 1 running"
+    },
+    {
+      "id": "en workspaceFrames.pause",
+      "locale": "en-GB",
+      "message": "Pause {name}",
+      "args": {
+        "name": "Home"
+      },
+      "expected": "Pause Home"
+    },
+    {
+      "id": "en workspaceFrames.dashboardMachines",
+      "locale": "en-GB",
+      "message": "Machines and accounts",
+      "args": {},
+      "expected": "Machines and accounts"
+    },
+    {
       "id": "en workspaceFrames.assistantReady",
       "locale": "en-GB",
       "message": "The Assistant is ready",
@@ -48683,6 +48883,206 @@
       "message": "احتفظ بالمستودعات على أجهزتك المتصلة.",
       "args": {},
       "expected": "احتفظ بالمستودعات على أجهزتك المتصلة."
+    },
+    {
+      "id": "ar workspaceFrames.saveContinue",
+      "locale": "ar-u-nu-latn",
+      "message": "احفظ وتابع",
+      "args": {},
+      "expected": "احفظ وتابع"
+    },
+    {
+      "id": "ar workspaceFrames.keychain",
+      "locale": "ar-u-nu-latn",
+      "message": "يُحفظ المفتاح في سلسلة المفاتيح على {machine}.",
+      "args": {
+        "machine": "This Mac"
+      },
+      "expected": "يُحفظ المفتاح في سلسلة المفاتيح على This Mac."
+    },
+    {
+      "id": "ar workspaceFrames.hideKey",
+      "locale": "ar-u-nu-latn",
+      "message": "أخفِ المفتاح",
+      "args": {},
+      "expected": "أخفِ المفتاح"
+    },
+    {
+      "id": "ar workspaceFrames.credentialType",
+      "locale": "ar-u-nu-latn",
+      "message": "نوع الحساب",
+      "args": {},
+      "expected": "نوع الحساب"
+    },
+    {
+      "id": "ar workspaceFrames.apiKey",
+      "locale": "ar-u-nu-latn",
+      "message": "مفتاح واجهة البرمجة",
+      "args": {},
+      "expected": "مفتاح واجهة البرمجة"
+    },
+    {
+      "id": "ar workspaceFrames.keychainLocation",
+      "locale": "ar-u-nu-latn",
+      "message": "سلسلة المفاتيح على {machine}",
+      "args": {
+        "machine": "This Mac"
+      },
+      "expected": "سلسلة المفاتيح على This Mac"
+    },
+    {
+      "id": "ar workspaceFrames.saveAccount",
+      "locale": "ar-u-nu-latn",
+      "message": "احفظ الحساب",
+      "args": {},
+      "expected": "احفظ الحساب"
+    },
+    {
+      "id": "ar workspaceFrames.mainCopy",
+      "locale": "ar-u-nu-latn",
+      "message": "النسخة الرئيسية",
+      "args": {},
+      "expected": "النسخة الرئيسية"
+    },
+    {
+      "id": "ar workspaceFrames.showKey",
+      "locale": "ar-u-nu-latn",
+      "message": "أظهر المفتاح",
+      "args": {},
+      "expected": "أظهر المفتاح"
+    },
+    {
+      "id": "ar workspaceFrames.installGitHub",
+      "locale": "ar-u-nu-latn",
+      "message": "ثبّت تطبيق ⁦GitHub⁩",
+      "args": {},
+      "expected": "ثبّت تطبيق ⁦GitHub⁩"
+    },
+    {
+      "id": "ar workspaceFrames.firstProject",
+      "locale": "ar-u-nu-latn",
+      "message": "أنشئ مستودعاً أو استورده، أو اسأل المساعد ليساعدك في إعداد مسودة مشروع.",
+      "args": {},
+      "expected": "أنشئ مستودعاً أو استورده، أو اسأل المساعد ليساعدك في إعداد مسودة مشروع."
+    },
+    {
+      "id": "ar workspaceFrames.askBalanced",
+      "locale": "ar-u-nu-latn",
+      "message": "ماذا يعني الوضع المتوازن؟",
+      "args": {},
+      "expected": "ماذا يعني الوضع المتوازن؟"
+    },
+    {
+      "id": "ar workspaceFrames.askGitHub",
+      "locale": "ar-u-nu-latn",
+      "message": "كيف أربط ⁦GitHub⁩؟",
+      "args": {},
+      "expected": "كيف أربط ⁦GitHub⁩؟"
+    },
+    {
+      "id": "ar workspaceFrames.balancedAnswer",
+      "locale": "ar-u-nu-latn",
+      "message": "يمكن للوكلاء العمل وفتح طلبات التغيير دون الرجوع إليك. ويطلبون موافقتك قبل الدمج.",
+      "args": {},
+      "expected": "يمكن للوكلاء العمل وفتح طلبات التغيير دون الرجوع إليك. ويطلبون موافقتك قبل الدمج."
+    },
+    {
+      "id": "ar workspaceFrames.githubAnswer",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح قسم مستضيف الكود في الإعدادات واختر ⁦GitHub⁩ لتثبيت التطبيق.",
+      "args": {},
+      "expected": "افتح قسم مستضيف الكود في الإعدادات واختر ⁦GitHub⁩ لتثبيت التطبيق."
+    },
+    {
+      "id": "ar workspaceFrames.dashboardComplete",
+      "locale": "ar-u-nu-latn",
+      "message": "اكتمل الإعداد",
+      "args": {},
+      "expected": "اكتمل الإعداد"
+    },
+    {
+      "id": "ar workspaceFrames.dashboardLead",
+      "locale": "ar-u-nu-latn",
+      "message": "مشروعان وتشغيلان قيد التنفيذ",
+      "args": {},
+      "expected": "مشروعان وتشغيلان قيد التنفيذ"
+    },
+    {
+      "id": "ar workspaceFrames.dashboardApproval",
+      "locale": "ar-u-nu-latn",
+      "message": "ادمج طلب التغيير رقم 12 في ⁦main⁩",
+      "args": {},
+      "expected": "ادمج طلب التغيير رقم 12 في ⁦main⁩"
+    },
+    {
+      "id": "ar workspaceFrames.dashboardQuestion",
+      "locale": "ar-u-nu-latn",
+      "message": "أنشئ نسخة احتياطية من بوستغرس كل ليلة",
+      "args": {},
+      "expected": "أنشئ نسخة احتياطية من بوستغرس كل ليلة"
+    },
+    {
+      "id": "ar workspaceFrames.dashboardRunReview",
+      "locale": "ar-u-nu-latn",
+      "message": "قناة إشعارات تيليغرام",
+      "args": {},
+      "expected": "قناة إشعارات تيليغرام"
+    },
+    {
+      "id": "ar workspaceFrames.dashboardRunReviewDetail",
+      "locale": "ar-u-nu-latn",
+      "message": "تجري كتابة الاختبارات…",
+      "args": {},
+      "expected": "تجري كتابة الاختبارات…"
+    },
+    {
+      "id": "ar workspaceFrames.dashboardRunBackup",
+      "locale": "ar-u-nu-latn",
+      "message": "بدّل مفاتيح ⁦Tailscale⁩",
+      "args": {},
+      "expected": "بدّل مفاتيح ⁦Tailscale⁩"
+    },
+    {
+      "id": "ar workspaceFrames.dashboardRunBackupDetail",
+      "locale": "ar-u-nu-latn",
+      "message": "تجري مراجعة التغييرات…",
+      "args": {},
+      "expected": "تجري مراجعة التغييرات…"
+    },
+    {
+      "id": "ar workspaceFrames.dashboardDigest",
+      "locale": "ar-u-nu-latn",
+      "message": "اكتملت 3 مهام ودُمج طلب تغيير واحد، وبلغ الإنفاق {cost}",
+      "args": {
+        "cost": "$1.92"
+      },
+      "expected": "اكتملت 3 مهام ودُمج طلب تغيير واحد، وبلغ الإنفاق $1.92"
+    },
+    {
+      "id": "ar workspaceFrames.dashboardProject ready=3 running=1",
+      "locale": "ar-u-nu-latn",
+      "message": "{ready} جاهزة و{running} قيد التنفيذ",
+      "args": {
+        "ready": 3,
+        "running": 1
+      },
+      "expected": "3 جاهزة و1 قيد التنفيذ"
+    },
+    {
+      "id": "ar workspaceFrames.pause",
+      "locale": "ar-u-nu-latn",
+      "message": "أوقف {name} مؤقتاً",
+      "args": {
+        "name": "Home"
+      },
+      "expected": "أوقف Home مؤقتاً"
+    },
+    {
+      "id": "ar workspaceFrames.dashboardMachines",
+      "locale": "ar-u-nu-latn",
+      "message": "الأجهزة والحسابات",
+      "args": {},
+      "expected": "الأجهزة والحسابات"
     },
     {
       "id": "ar workspaceFrames.assistantReady",

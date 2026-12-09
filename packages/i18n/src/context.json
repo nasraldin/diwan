@@ -2259,6 +2259,37 @@
       "path": "~/Projects/Home/ajrly"
     }
   },
+  "workspaceFrames.keychain": {
+    "where": ["Desktop workspace setup preview"],
+    "args": {
+      "machine": "This Mac"
+    }
+  },
+  "workspaceFrames.keychainLocation": {
+    "where": ["Desktop workspace setup preview"],
+    "args": {
+      "machine": "This Mac"
+    }
+  },
+  "workspaceFrames.dashboardDigest": {
+    "where": ["Desktop workspace setup preview"],
+    "args": {
+      "cost": "$1.92"
+    }
+  },
+  "workspaceFrames.dashboardProject": {
+    "where": ["Desktop workspace setup preview"],
+    "args": {
+      "ready": 3,
+      "running": 1
+    }
+  },
+  "workspaceFrames.pause": {
+    "where": ["Desktop workspace setup preview"],
+    "args": {
+      "name": "Home"
+    }
+  },
   "workspaceFrames.assistantPrompt": {
     "where": ["Desktop design preview"],
     "args": {

@@ -6,7 +6,7 @@ import { AppLevelPreview, AppMachinesPreview, AppUsagePreview } from "./app-leve
 import { ApprovalPreview } from "./approval.js";
 import { AssistantHandoffPreview } from "./assistant-handoff.js";
 import { AssistantPreview, TerminalPreview } from "./assistant-terminal.js";
-import { HomePreview, InboxPreview, WorkspaceSetupPreview } from "./dashboard.js";
+import { HomePreview, InboxPreview } from "./dashboard.js";
 import { MembersPreview, SystemStatusPreview } from "./installation.js";
 import { LanguagesPreview } from "./languages.js";
 import {
@@ -28,6 +28,7 @@ import { ServiceSetupPreview } from "./service-setup.js";
 import { SettingsPreview } from "./settings.js";
 import { SystemControlsPreview } from "./system-controls.js";
 import { BoardPreview, RunPreview } from "./work.js";
+import { WorkspaceSetupPreview } from "./workspace-setup.js";
 
 import "./preview.css";
 
@@ -214,6 +215,7 @@ export function DesignPreviewScreen({
       "inbox",
       "plan",
       "plan-feature",
+      "workspace-setup",
     ].includes(screen);
   return (
     <section className="dw-design-preview">
