@@ -166,7 +166,7 @@ export function ShellProvider({
     [],
   );
 
-  const refresh = useCallback(() => {
+  const refreshData = useCallback(() => {
     const activeRuns = api.listRuns("active").then(
       (list) => {
         setRuns(list);
@@ -199,6 +199,10 @@ export function ShellProvider({
     void api.getOwner().then(setOwner, () => undefined);
     return activeRuns;
   }, [inventory]);
+
+  const refresh = useCallback(() => {
+    void refreshData();
+  }, [refreshData]);
 
   useEffect(() => {
     refresh();
@@ -299,11 +303,11 @@ export function ShellProvider({
         setPauseFailed(failed);
         if (!failed) setBulkOperation(null);
       } finally {
-        await refresh();
+        await refreshData();
         setPauseBusy(false);
       }
     },
-    [refresh],
+    [refreshData],
   );
   const pauseAllLiveRuns = useCallback(
     () => changeRuns((runs ?? []).filter(isLive), api.pauseRun),

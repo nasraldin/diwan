@@ -12,6 +12,12 @@ interface InventoryUpdates {
   onAccounts: (result: InventoryResult<ProviderAccount>) => void;
 }
 
+interface InventoryRefresh {
+  load(): Promise<void>;
+  recordRunner(runner: Runner): void;
+  recordAccount(account: ProviderAccount): void;
+}
+
 function createInventoryList<T extends { id: string }>(
   fetchItems: () => Promise<T[]>,
   onResult: (result: InventoryResult<T>) => void,
@@ -35,12 +41,17 @@ function createInventoryList<T extends { id: string }>(
 
   return {
     load,
-    record: (item: T) => pending?.set(item.id, item),
+    record: (item: T) => {
+      pending?.set(item.id, item);
+    },
   };
 }
 
 /** Keep both lists independent and preserve updates that arrive while a request is pending. */
-export function createInventoryRefresh(source: InventorySource, updates: InventoryUpdates) {
+export function createInventoryRefresh(
+  source: InventorySource,
+  updates: InventoryUpdates,
+): InventoryRefresh {
   const runners = createInventoryList(source.runners, updates.onRunners);
   const accounts = createInventoryList(source.accounts, updates.onAccounts);
   return {

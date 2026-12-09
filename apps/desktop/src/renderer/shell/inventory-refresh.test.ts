@@ -73,7 +73,7 @@ describe("workspace inventory requests", () => {
     };
     const onRunners = vi.fn();
     const refresh = createInventoryRefresh(
-      { runners: () => pending.promise, accounts: async () => [] },
+      { runners: () => pending.promise, accounts: () => Promise.resolve([]) },
       { onRunners, onAccounts: vi.fn() },
     );
 
