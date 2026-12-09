@@ -482,22 +482,25 @@ export function useFirstRun(
           dispatch({ type: "busy", busy: true });
           // Finish any deferred owner/about writes first if the owner reached the end before
           // background startup finished.
-          let createdCodes: readonly string[] | null = null;
-          if (backgroundOwner.current !== null) {
-            createdCodes = await backgroundOwner.current;
-            if (createdCodes === null) return;
-          } else if (latest.current.state.ownerDeferred) {
-            if (!(await embeddedUp(now.controlPlane))) {
-              dispatch({ type: "error", key: "firstRun.owner.notReady" });
-              return;
-            }
-            const current = latest.current.state;
-            if (current.ownerDeferred || backgroundOwner.current !== null) {
-              createdCodes = await createDeferredOwner();
-              if (createdCodes === null) return;
-            } else if (!ownerPersistedOnServer(current)) {
-              return;
-            }
+          if (
+            initialCurrent.ownerDeferred &&
+            backgroundOwner.current === null &&
+            !(await embeddedUp(now.controlPlane))
+          ) {
+            dispatch({ type: "error", key: "firstRun.owner.notReady" });
+            return;
+          }
+          const current = latest.current.state;
+          const creating =
+            backgroundOwner.current ?? (current.ownerDeferred ? createDeferredOwner() : null);
+          const createdCodes = creating === null ? null : await creating;
+          if (creating !== null && createdCodes === null) return;
+          if (
+            initialCurrent.ownerDeferred &&
+            creating === null &&
+            !ownerPersistedOnServer(current)
+          ) {
+            return;
           }
           if (latest.current.state.aboutDeferred) {
             const { about } = latest.current.state;
