@@ -451,6 +451,7 @@ describe("desktop shell", () => {
         timeout: 30_000,
       })
       .toBe("cancelled");
+    await daemon?.runs.settled(id);
   }
 
   it("puts terminal failures in Home’s Needs you section", async () => {
@@ -493,6 +494,7 @@ describe("desktop shell", () => {
 
   it("starts a live run through the node and runner, streams events, and survives quit", async () => {
     const runId = await startFixtureRun("E2E behavioral run", "work on task");
+    controlledRuns.add(runId);
 
     // Navigate directly to the run view and verify timeline events stream in.
     await page.evaluate((id) => {
@@ -505,6 +507,7 @@ describe("desktop shell", () => {
 
     await page.getByRole("button", { name: "Pause", exact: true }).click();
     await page.getByText("Paused at a checkpoint").waitFor({ timeout: 30_000 });
+    await waitForCheckpoint(runId);
     await page.getByRole("button", { name: "Resume", exact: true }).click();
     await page.waitForURL(
       (url) => url.hash !== `#/runs/${runId}` && url.hash.startsWith("#/runs/"),
@@ -584,6 +587,7 @@ describe("desktop shell", () => {
         { timeout: 30_000 },
       )
       .toBe(true);
+    await daemon?.runs.settled(id);
   }
 
   it("reports a partial bulk pause and retries the remaining run before resuming both", async () => {
