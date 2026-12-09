@@ -32803,6 +32803,36 @@
       "expected": "Colours"
     },
     {
+      "id": "en workspaceFrames.assistantWelcome",
+      "locale": "en-GB",
+      "message": "Hi {name}. Claude Code is signed in on this Mac. Keep using the checklist, or tell me what you want to set up.",
+      "args": {
+        "name": "Maya"
+      },
+      "expected": "Hi Maya. Claude Code is signed in on this Mac. Keep using the checklist, or tell me what you want to set up."
+    },
+    {
+      "id": "en workspaceFrames.askProject",
+      "locale": "en-GB",
+      "message": "Create a project for me",
+      "args": {},
+      "expected": "Create a project for me"
+    },
+    {
+      "id": "en homeFrames.approveLowRisk",
+      "locale": "en-GB",
+      "message": "Approve all low-risk requests",
+      "args": {},
+      "expected": "Approve all low-risk requests"
+    },
+    {
+      "id": "en homeFrames.noLowRisk",
+      "locale": "en-GB",
+      "message": "There are no low-risk approvals waiting.",
+      "args": {},
+      "expected": "There are no low-risk approvals waiting."
+    },
+    {
       "id": "ar glossary.notch",
       "locale": "ar-u-nu-latn",
       "message": "الشريط",
@@ -65323,6 +65353,36 @@
       "message": "الألوان",
       "args": {},
       "expected": "الألوان"
+    },
+    {
+      "id": "ar workspaceFrames.assistantWelcome",
+      "locale": "ar-u-nu-latn",
+      "message": "مرحباً {name}. تم تسجيل الدخول إلى كلود كود على هذا الجهاز. تابِع القائمة، أو أخبرني بما تريد إعداده.",
+      "args": {
+        "name": "Maya"
+      },
+      "expected": "مرحباً Maya. تم تسجيل الدخول إلى كلود كود على هذا الجهاز. تابِع القائمة، أو أخبرني بما تريد إعداده."
+    },
+    {
+      "id": "ar workspaceFrames.askProject",
+      "locale": "ar-u-nu-latn",
+      "message": "أنشِئ لي مشروعاً",
+      "args": {},
+      "expected": "أنشِئ لي مشروعاً"
+    },
+    {
+      "id": "ar homeFrames.approveLowRisk",
+      "locale": "ar-u-nu-latn",
+      "message": "وافِق على كل الطلبات منخفضة المخاطر",
+      "args": {},
+      "expected": "وافِق على كل الطلبات منخفضة المخاطر"
+    },
+    {
+      "id": "ar homeFrames.noLowRisk",
+      "locale": "ar-u-nu-latn",
+      "message": "لا توجد طلبات موافقة منخفضة المخاطر في الانتظار.",
+      "args": {},
+      "expected": "لا توجد طلبات موافقة منخفضة المخاطر في الانتظار."
     },
     {
       "id": "en syntax: exact value wins over its category",

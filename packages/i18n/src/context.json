@@ -2790,5 +2790,10 @@
     "args": {
       "name": "Preview"
     }
+  },
+  "workspaceFrames.assistantWelcome": {
+    "args": {
+      "name": "Maya"
+    }
   }
 }

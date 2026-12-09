@@ -158,7 +158,7 @@ export function HomePreview({
   compact?: boolean;
 }> = {}): React.JSX.Element {
   const { t } = useT();
-  const { ownerName } = useShell();
+  const { ownerName, showToast } = useShell();
   const [state, setState] = useState<HomeState>(initial);
   const [confirm, setConfirm] = useState(false);
   const [retro, setRetro] = useState(false);
@@ -167,7 +167,7 @@ export function HomePreview({
   const paused = state === "paused";
   const clear = state === "clear";
   const displayedRuns = compact ? homeRuns.slice(0, 2) : homeRuns;
-  const runCount = displayedRuns.length + (started?.length ?? 0);
+  const runCount = homeRuns.length + (started?.length ?? 0);
   const needsCount = clear ? 0 : Number(!reviewResolved) + Number(!answered) + Number(!compact);
   const openRun = () => {
     navigate({ page: "design", screen: "run" });
@@ -222,12 +222,24 @@ export function HomePreview({
             />
           )}
           <section className="dw-review-fields">
-            <div className="dw-review-actions">
-              <h2 className="dw-type-title-m dw-task-title">{t("home.needsYou")}</h2>
-              {needsCount > 0 && (
-                <Tag tone="warning" mono>
-                  {String(needsCount)}
-                </Tag>
+            <div className="dw-review-actions dw-preview-split">
+              <div className="dw-review-actions">
+                <h2 className="dw-type-title-m dw-task-title">{t("home.needsYou")}</h2>
+                {needsCount > 0 && !compact && (
+                  <Tag tone="warning" mono>
+                    {String(needsCount)}
+                  </Tag>
+                )}
+              </div>
+              {!compact && !clear && (
+                <CapsuleButton
+                  variant="Plain"
+                  onClick={() => {
+                    showToast(t("homeFrames.noLowRisk"));
+                  }}
+                >
+                  {t("homeFrames.approveLowRisk")}
+                </CapsuleButton>
               )}
             </div>
             {clear ? (
@@ -267,12 +279,26 @@ export function HomePreview({
                     </CapsuleButton>
                   </div>
                 )}
-                <QuestionPreview
-                  inline={!compact}
-                  onAnswered={() => {
-                    setAnswered(true);
-                  }}
-                />
+                {compact ? (
+                  <button
+                    type="button"
+                    className="dw-review-card dw-home-attention dw-home-approval dw-home-compact-task"
+                    onClick={() => {
+                      navigate({ page: "design", screen: "task" });
+                    }}
+                  >
+                    <span className="dw-home-attention__dot" aria-hidden="true" />
+                    <bdi className="dw-type-caption dw-text-secondary">AJR-142</bdi>
+                    <strong>{t("workPreview.cancel")}</strong>
+                  </button>
+                ) : (
+                  <QuestionPreview
+                    inline
+                    onAnswered={() => {
+                      setAnswered(true);
+                    }}
+                  />
+                )}
                 {!compact && (
                   <button
                     type="button"

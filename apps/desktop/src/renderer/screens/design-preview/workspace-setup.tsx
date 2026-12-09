@@ -155,7 +155,7 @@ export function WorkspaceSetupPreview({
   accountDraft = false,
 }: Readonly<{ accountDraft?: boolean }> = {}): React.JSX.Element {
   const { t, intl } = useT();
-  const { ownerName, showToast } = useShell();
+  const { ownerName, activeWorkspace, showToast } = useShell();
   const [active, setStep] = useState<Step | undefined>(accountDraft ? "accounts" : "machine");
   const [complete, setComplete] = useState<readonly Step[]>(
     accountDraft ? ["machine", "machines"] : [],
@@ -178,6 +178,7 @@ export function WorkspaceSetupPreview({
   const [hostError, setHostError] = useState(false);
   const [token, setToken] = useState(false);
   const [assistant, setAssistant] = useState(false);
+  const [assistantMode, setAssistantMode] = useState<"quick" | "deep">("quick");
   const [message, setMessage] = useState("");
   const [drafted, setDrafted] = useState(false);
   const [input, setInput] = useState("");
@@ -185,7 +186,7 @@ export function WorkspaceSetupPreview({
   const [calm, setCalm] = useState(false);
   const [wizard, setWizard] = useState<{ draft: ProjectDraft; step: ProjectStep }>();
   const [provision, setProvision] = useState<ProjectDraft>();
-  const workspace = t("projectFrames.workspaceName");
+  const workspace = activeWorkspace?.name ?? t("projectFrames.workspaceName");
   const draftPrompt = t("workspaceFrames.assistantPrompt", { template: "Next.js" });
 
   function finish(item: Step): void {
@@ -767,11 +768,35 @@ export function WorkspaceSetupPreview({
                   if (tab === "inbox") openExample("inbox");
                 }}
                 inboxLabel={t("inbox.title")}
+                inboxCount={5}
                 assistantLabel={t("assistant.title")}
                 closeLabel={t("common.close")}
                 onClose={() => {
                   setAssistant(false);
                 }}
+                header={
+                  <div className="dw-workspace-setup-dock__header">
+                    <AgentChip
+                      provider="Claude"
+                      agentName={t("assistant.name")}
+                      role={t(
+                        assistantMode === "quick"
+                          ? "assistantScenes.quick"
+                          : "assistantPreview.choice.deep",
+                      )}
+                    />
+                    <SegmentedControl
+                      name="workspace-assistant-mode"
+                      label={t("assistantPreview.control.effort")}
+                      options={[
+                        { value: "quick", label: t("assistantScenes.quick") },
+                        { value: "deep", label: t("assistantPreview.choice.deep") },
+                      ]}
+                      value={assistantMode}
+                      onChange={setAssistantMode}
+                    />
+                  </div>
+                }
                 footer={
                   <Composer
                     value={input}
@@ -785,8 +810,12 @@ export function WorkspaceSetupPreview({
                   />
                 }
               >
-                <div className="dw-review-fields">
-                  <ChatBubble sender="assistant">{t("workspaceFrames.assistantReady")}</ChatBubble>
+                <div className="dw-review-fields dw-workspace-setup-dock__conversation">
+                  {!message && (
+                    <ChatBubble sender="assistant">
+                      {t("workspaceFrames.assistantWelcome", { name: ownerName })}
+                    </ChatBubble>
+                  )}
                   {message && (
                     <>
                       <ChatBubble sender="owner">{message}</ChatBubble>
@@ -813,7 +842,7 @@ export function WorkspaceSetupPreview({
                   {!drafted && (
                     <>
                       <SuggestionChip
-                        label={t("wizard.createAction")}
+                        label={t("workspaceFrames.askProject")}
                         onClick={() => {
                           ask(draftPrompt);
                         }}

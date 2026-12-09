@@ -2647,3 +2647,24 @@
 .dw-run-preview .dw-criterion[data-state="pending"] .dw-criterion__icon svg {
   visibility: hidden;
 }
+
+.dw-workspace-setup-dock__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ds-space-8);
+  padding: var(--ds-space-8) var(--ds-space-16);
+}
+
+.dw-workspace-setup-dock__conversation {
+  margin-block-start: auto;
+}
+
+.dw-home-compact-task {
+  text-align: start;
+}
+
+.dw-home-compact-task .dw-home-attention__dot {
+  background: var(--ds-status-needs-you);
+}

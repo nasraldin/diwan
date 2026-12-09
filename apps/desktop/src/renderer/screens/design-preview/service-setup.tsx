@@ -37,7 +37,13 @@ export function ServiceSetupPreview(): React.JSX.Element {
               number={index + 1}
               label={t(`serviceFrames.${id}`)}
               state={index === active ? "Current" : index < active ? "Done" : "Upcoming"}
-              {...(index < active ? { onSelect: () => { setStage(id); } } : {})}
+              {...(index < active
+                ? {
+                    onSelect: () => {
+                      setStage(id);
+                    },
+                  }
+                : {})}
             />
           ))}
         </ol>
@@ -72,12 +78,16 @@ export function ServiceSetupPreview(): React.JSX.Element {
                 label={t("membersPreview.systemAddress")}
                 value={address}
                 dir="ltr"
-                onChange={(event) => { setAddress(event.target.value); }}
+                onChange={(event) => {
+                  setAddress(event.target.value);
+                }}
               />
             )}
             <CapsuleButton
               disabled={place === "server" && address.trim() === ""}
-              onClick={() => { setStage(place === "local" ? "register" : "ready"); }}
+              onClick={() => {
+                setStage(place === "local" ? "register" : "ready");
+              }}
             >
               {t("common.continue")}
             </CapsuleButton>
@@ -88,7 +98,12 @@ export function ServiceSetupPreview(): React.JSX.Element {
             <p>{t("serviceFrames.registerHelp")}</p>
             <div className="dw-review-actions">
               <strong>{t(`systemControls.preset.${size}`)}</strong>
-              <CapsuleButton variant="Glass" onClick={() => { setSizes(!sizes); }}>
+              <CapsuleButton
+                variant="Glass"
+                onClick={() => {
+                  setSizes(!sizes);
+                }}
+              >
                 {t("setup.change")}
               </CapsuleButton>
             </div>
@@ -140,7 +155,11 @@ export function ServiceSetupPreview(): React.JSX.Element {
         {stage === "ready" && (
           <>
             <InlineAlert tone="Info" title={t("firstRun.sidebar.serviceStage.ready")} />
-            <CapsuleButton onClick={() => { navigate({ page: "design", screen: "workspace-setup" }); }}>
+            <CapsuleButton
+              onClick={() => {
+                navigate({ page: "design", screen: "workspace-setup" });
+              }}
+            >
               {t("dashboardPreview.setup")}
             </CapsuleButton>
           </>

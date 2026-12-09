@@ -3659,5 +3659,9 @@
   "extensionExamples.publishSkill": "Publish to a Git repository",
   "desktopTheme.namedRemoveTitle": "Delete “{name}”?",
   "desktopTheme.editorLead": "The preview updates as you make changes. Save when you want to keep them.",
-  "desktopTheme.colours": "Colours"
+  "desktopTheme.colours": "Colours",
+  "workspaceFrames.assistantWelcome": "Hi {name}. Claude Code is signed in on this Mac. Keep using the checklist, or tell me what you want to set up.",
+  "workspaceFrames.askProject": "Create a project for me",
+  "homeFrames.approveLowRisk": "Approve all low-risk requests",
+  "homeFrames.noLowRisk": "There are no low-risk approvals waiting."
 }
