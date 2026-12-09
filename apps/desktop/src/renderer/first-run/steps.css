@@ -60,13 +60,13 @@
 .dw-fr-page {
   position: absolute;
   inset-block: 104px 44px;
-  inset-inline: 280px 0;
+  inset-inline: calc(var(--first-run-sidebar-width) + 8px) 0;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   gap: 28px;
   /* 880 wide, centred beside the sidebar (x 420 in a 1440 window, as in Figma). Percentages
      in padding resolve against the window, so the area is computed from the viewport. */
-  padding-inline: max(24px, calc((100vw - 280px - 880px) / 2));
+  padding-inline: max(24px, calc((100vw - var(--first-run-sidebar-width) - 8px - 880px) / 2));
 }
 .dw-fr-page__content {
   display: grid;

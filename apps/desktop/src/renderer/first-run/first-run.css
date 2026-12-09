@@ -6,11 +6,16 @@
 .dw-flow {
   position: relative;
   block-size: 100%;
-  overflow: hidden;
+  overflow: clip;
   isolation: isolate;
   background: var(--ds-bg-canvas);
   color: var(--ds-text-primary);
   font-family: var(--ds-font-sans);
+}
+
+.dw-flow--guided {
+  --first-run-sidebar-width: clamp(174px, 19vw, 272px);
+  --first-run-panel-width: clamp(346px, 38.4vw, 552px);
 }
 
 /* Page swap between Conversation and Step by step. Fills the flow so absolute pages
@@ -176,7 +181,7 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  inline-size: 272px;
+  inline-size: var(--first-run-sidebar-width);
   padding: 56px 14px 12px;
   border: 1px solid var(--ds-material-glass-edge);
   border-radius: 18px;
@@ -393,7 +398,7 @@
 .dw-flow__title {
   position: absolute;
   inset-block-start: 16px;
-  inset-inline-start: 304px;
+  inset-inline-start: calc(var(--first-run-sidebar-width) + 32px);
   display: flex;
   flex-direction: column;
   gap: 1px;

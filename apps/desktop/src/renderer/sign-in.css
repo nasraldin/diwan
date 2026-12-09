@@ -11,8 +11,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  inline-size: 360px;
-  max-inline-size: calc(100% - 32px);
+  inline-size: min(440px, calc(100% - 32px));
 }
 .dw-sign-in-screen__logo {
   flex-shrink: 0;
@@ -21,11 +20,14 @@
 .dw-sign-in-screen__title {
   text-align: center;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .dw-sign-in-screen__where {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   margin: 10px 0 0;
   color: var(--ds-text-secondary);
   font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
@@ -36,6 +38,8 @@
   color: var(--ds-icon-default);
 }
 .dw-sign-in-screen__host {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   font: 400 12px / 18px var(--ds-font-mono);
 }
 
@@ -57,8 +61,7 @@
 /* Figma's Locked stack is 440 wide around the 360 buttons. */
 .dw-sign-in-screen__alert {
   box-sizing: border-box;
-  inline-size: 440px;
-  max-inline-size: calc(100vw - 32px);
+  inline-size: 100%;
   text-align: start;
 }
 .dw-sign-in-screen__notice {
@@ -78,7 +81,7 @@
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  inline-size: 100%;
+  inline-size: min(360px, 100%);
   margin-block-start: 32px;
 }
 .dw-sign-in-screen__field {
