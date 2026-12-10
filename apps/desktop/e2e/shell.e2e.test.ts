@@ -417,9 +417,13 @@ describe("desktop shell", () => {
   });
 
   it("keeps the desktop background static when the OS requests reduced motion", async () => {
-    const iris = page.locator(".dw-app > .dw-backdrop .dw-backdrop__petal--iris");
+    const selector = ".dw-app > .dw-backdrop .dw-backdrop__petal--iris";
+    const iris = page.locator(selector);
+    await iris.waitFor();
     const animationName = () =>
-      iris.evaluate<string, undefined>("element => getComputedStyle(element).animationName");
+      page.evaluate<string>(
+        `getComputedStyle(document.querySelector(${JSON.stringify(selector)})).animationName`,
+      );
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await expect.poll(animationName).toBe("dw-backdrop-glow-sea-iris");
     try {
@@ -429,6 +433,46 @@ describe("desktop shell", () => {
     } finally {
       await page.emulateMedia({ reducedMotion: null });
     }
+  });
+
+  it("opens a setting from search, focuses its label, and applies it by keyboard", async () => {
+    const copy = catalogs.en;
+    await page
+      .locator(".dw-sidebar")
+      .getByRole("button", { name: copy["nav.settings"], exact: true })
+      .click();
+    const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+    const search = settings.getByRole("searchbox", { name: copy["prefs.searchPlaceholder"] });
+
+    await search.fill("does-not-match-any-setting");
+    await settings.getByText(copy["prefs.search.empty"], { exact: true }).waitFor();
+    await settings.getByRole("button", { name: copy["prefs.search.clear"], exact: true }).click();
+    await expect.poll(() => search.inputValue()).toBe("");
+    await expect.poll(() => search.and(page.locator(":focus")).count()).toBe(1);
+
+    const contrastLabel = copy["appearance.highContrast.label"];
+    await search.fill(contrastLabel);
+    const result = settings
+      .locator(".dw-settings-row")
+      .filter({ has: page.getByText(contrastLabel, { exact: true }) });
+    await result.getByRole("button", { name: copy["common.open"], exact: true }).press("Enter");
+    const focusedLabel = settings
+      .locator(".dw-settings-row__label:focus")
+      .filter({ hasText: contrastLabel });
+    await focusedLabel.waitFor();
+
+    const toggle = settings.getByRole("switch", { name: contrastLabel, exact: true });
+    const root = page.locator("html");
+    await expect.poll(() => toggle.getAttribute("aria-checked")).toBe("false");
+    await page.keyboard.press("Tab");
+    await expect.poll(() => toggle.and(page.locator(":focus")).count()).toBe(1);
+    await page.keyboard.press("Space");
+    await expect.poll(() => toggle.getAttribute("aria-checked")).toBe("true");
+    await expect.poll(() => root.getAttribute("data-contrast")).toBe("high");
+    await page.keyboard.press("Space");
+    await expect.poll(() => root.getAttribute("data-contrast")).toBeNull();
+    await page.keyboard.press("Escape");
+    await settings.waitFor({ state: "hidden" });
   });
 
   it("opens and closes Command Palette, Assistant panel, and Side Workspace", async () => {
@@ -476,21 +520,34 @@ describe("desktop shell", () => {
   });
 
   it("keeps Home readable while the node restarts and refreshes after reconnect", async () => {
+    const copy = catalogs.en;
     await page.evaluate(() => {
       (globalThis as unknown as { location: { hash: string } }).location.hash = "#/home";
     });
     const banner = page.locator('.dw-banner[data-tone="offline"]');
+    const processes = page.getByRole("table", { name: copy["installation.processes"] });
+    const api = processes.getByRole("row").filter({ hasText: copy["system.apiStatus"] });
     await banner.waitFor({ state: "detached", timeout: 30_000 });
     await controlNode(dataDir, "stop");
     let restartStartedAt = 0;
     try {
       await banner.waitFor({ timeout: 30_000 });
       await page.getByRole("heading", { name: "Running now" }).waitFor();
+      await openDesktopPage("#/system");
+      await api.getByText(copy["system.offline"], { exact: true }).waitFor();
+      await page.getByRole("tabpanel").getByRole("alert").waitFor();
     } finally {
       restartStartedAt = Date.now();
       await controlNode(dataDir, "start");
     }
     await banner.waitFor({ state: "detached", timeout: 60_000 });
+    const health = (await apiJson("/v1/health")) as { version: string };
+    await page
+      .getByRole("button", { name: copy["controlPlane.action.retry"], exact: true })
+      .click();
+    await api.getByRole("cell", { name: health.version, exact: true }).waitFor();
+    await api.getByText(copy["system.connected"], { exact: true }).waitFor();
+    await page.getByRole("tabpanel").getByRole("alert").waitFor({ state: "hidden" });
     await page.evaluate(() => {
       (globalThis as unknown as { location: { hash: string } }).location.hash = "#/usage";
     });
@@ -1049,6 +1106,80 @@ describe("desktop shell", () => {
       .getByText(`Earlier @builder; ask @${copy["taskFrames.sara"]}`, { exact: true })
       .waitFor();
     await expect.poll(() => reply.inputValue()).toBe("");
+  });
+
+  it("creates a manual language draft and updates its plural sample", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/settings/languages");
+    const surface = page.locator(".dw-languages-preview");
+    await surface.getByRole("button", { name: copy["languagesPreview.add"], exact: true }).click();
+    const search = surface.getByRole("searchbox", {
+      name: copy["languagesPreview.searchLanguages"],
+    });
+    const next = surface.getByRole("button", { name: copy["common.continue"], exact: true });
+    await search.fill("does-not-match-any-language");
+    await surface.getByText(copy["languageScenes.wizard.empty"], { exact: true }).waitFor();
+    await expect.poll(() => next.isEnabled()).toBe(false);
+    await search.fill("deutsch");
+    await surface.getByRole("radio", { name: /Deutsch/u }).check();
+    await next.click();
+    await surface.getByRole("heading", { name: copy["languagesPreview.add.source"] }).waitFor();
+    await next.click();
+    await surface.getByText(copy["languagesPreview.manual"], { exact: true }).click();
+    await expect
+      .poll(() =>
+        surface
+          .getByRole("radio", { name: new RegExp(copy["languagesPreview.manual"]) })
+          .isChecked(),
+      )
+      .toBe(true);
+    await next.click();
+    await surface
+      .getByRole("heading", { level: 1, name: copy["languagesPreview.add.review"] })
+      .waitFor();
+    await surface.getByRole("button", { name: copy["languagesPreview.createPack"] }).click();
+
+    const singular = surface.getByRole("textbox", { name: "one", exact: true });
+    const plural = surface.getByRole("textbox", { name: "other", exact: true });
+    await expect.poll(() => singular.inputValue()).toBe("# approval");
+    await expect.poll(() => plural.inputValue()).toBe("# approvals");
+    await plural.fill("# pending approvals");
+    await surface.getByRole("button", { name: "2", exact: true }).click();
+    await surface.getByText("2 pending approvals", { exact: true }).waitFor();
+    await expect.poll(() => singular.inputValue()).toBe("# approval");
+  });
+
+  it("rejects an invalid theme colour and keeps the corrected palette when saved", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/settings/details?section=appearance");
+    const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+    await settings.getByRole("button", { name: copy["desktopTheme.openEditor"] }).click();
+    const editor = page.getByRole("dialog", { name: copy["desktopTheme.editor"] });
+    const accent = editor.getByRole("button", {
+      name: copy["desktopTheme.pickColour"].replace("{colour}", copy["desktopTheme.colour.accent"]),
+      exact: true,
+    });
+    await accent.click();
+    await expect.poll(() => accent.getAttribute("aria-expanded")).toBe("true");
+    await accent.click();
+    await expect.poll(() => accent.getAttribute("aria-expanded")).toBe("false");
+    await accent.click();
+
+    const hex = editor.getByRole("textbox", { name: copy["desktopTheme.hex"] });
+    const save = editor.getByRole("button", { name: copy["desktopTheme.save"], exact: true });
+    await hex.fill("invalid");
+    await expect.poll(() => save.isEnabled()).toBe(false);
+    await editor.locator('input[type="color"]').fill("#225588");
+    await expect.poll(() => hex.inputValue()).toBe("#225588");
+    await hex.press("Enter");
+    await expect.poll(() => accent.getAttribute("aria-expanded")).toBe("false");
+    await editor
+      .getByRole("textbox", { name: copy["installation.name"], exact: true })
+      .fill("Slate for reviews");
+    await save.click();
+    await editor.waitFor({ state: "hidden" });
+    await settings.getByRole("button", { name: "Slate for reviews" }).waitFor();
+    await page.keyboard.press("Escape");
   });
 
   it("cancels machine removal, then revokes the enrolled runner through the node", async () => {

@@ -20,6 +20,8 @@ test("builds the production renderer without warnings and caps each JavaScript c
 
   expect(warnings).toEqual([]);
   if (!("output" in result)) throw new Error("Expected a single renderer build output");
+  const entry = result.output.find((file) => file.fileName === "index.html");
+  expect(entry?.type === "asset" ? entry.source : undefined).toContain("<title>Diwan</title>");
   const chunks = result.output.filter((file) => file.type === "chunk");
   expect(chunks.length).toBeGreaterThan(0);
   const designSystem = chunks.find(({ fileName }) => fileName.startsWith("assets/design-system-"));

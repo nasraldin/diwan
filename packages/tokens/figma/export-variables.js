@@ -48,4 +48,6 @@
       })),
   };
   console.log(JSON.stringify(out, null, 2));
-})();
+})().catch((error) => {
+  console.error("Could not export Diwan variables from Figma.", error);
+});
