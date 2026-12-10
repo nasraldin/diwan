@@ -80,10 +80,10 @@ export interface RunnerHubOptions {
   /** How long a new socket has to answer its challenge. */
   authTimeoutMs?: number;
   /**
-   * Runs inside the transaction that stores a batch of run events, after they are appended, so
-   * the run's own row (src/runs) changes with them or not at all.
+   * Projects the run in the transaction before the event log is locked. The returned run is
+   * published atomically after the raw events.
    */
-  onRunEvents?: (runId: string, events: readonly RunEvent[], tx: Executor) => Promise<void>;
+  onRunEvents?: (runId: string, events: readonly RunEvent[], tx: Executor) => Promise<Run | null>;
   /**
    * Runs inside the transaction that stores a runner's hello, with the runs it says it still
    * has. Returns settled runs to publish and stale runs to stop on the machine after commit.
@@ -165,7 +165,7 @@ export class RunnerHub {
       helloTimeoutMs: 10_000,
       authTimeoutMs: RUNNER_AUTH_TIMEOUT_SECONDS * 1000,
       pendingAuthMax: RUNNER_PENDING_AUTH_MAX,
-      onRunEvents: () => Promise.resolve(),
+      onRunEvents: () => Promise.resolve(null),
       onRunnerHello: () => Promise.resolve({ settled: [], stale: [] }),
       onRunnerHeartbeat: () => Promise.resolve([]),
       pendingAuthPerAddress: RUNNER_PENDING_AUTH_PER_ADDRESS,
@@ -760,13 +760,14 @@ export class RunnerHub {
     }
     await store.transaction(async (tx) => {
       if (events.some((event) => event.type === "finished")) await store.endRun(runId, now(), tx);
+      const run = await this.options.onRunEvents(runId, events, tx);
       // Already stored events (a replay after reconnect) are skipped by the log (runId + seq).
       const inputs: DomainEventInput[] = events.map((payload) => ({
         type: "run.event",
         payload,
       }));
+      if (run !== null) inputs.push({ type: "run.updated", payload: run });
       await eventLog.append(inputs, tx);
-      await this.options.onRunEvents(runId, events, tx);
     });
     const seq = Math.max(...events.map((event) => event.seq));
     connection.send({ kind: "run.ack", runId, seq });

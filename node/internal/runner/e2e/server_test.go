@@ -49,7 +49,7 @@ func runServer(dsn, port string) int {
 	log := &events.Log{DB: pool}
 	runStore := &runs.Store{DB: pool}
 	hubOpts := channel.HubOptions{Store: runners, EventLog: log}
-	runs.Wire(&hubOpts, runStore, log)
+	runs.Wire(&hubOpts, runStore)
 	hub := channel.NewHub(hubOpts)
 	if err := hub.Start(ctx); err != nil {
 		fmt.Fprintln(os.Stderr, "server:", err)

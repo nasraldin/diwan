@@ -393,6 +393,32 @@ func checkRevokedRun(t *testing.T, n *node, store *runs.Store, runID string, cur
 
 func revokeWhileRunIsLocked(t *testing.T, n *node, token, runnerID, runID string) (int, []byte) {
 	t.Helper()
+	type outcome struct {
+		status int
+		data   []byte
+		err    error
+	}
+	done := make(chan outcome, 1)
+	checkEventLogDuringRunUpdate(t, n, runID, func() {
+		go func() {
+			status, data, err := postHTTPJSON(n.http, n.url+"/v1/runners/"+runnerID+"/revoke", nil, token)
+			done <- outcome{status: status, data: data, err: err}
+		}()
+	})
+	select {
+	case result := <-done:
+		if result.err != nil {
+			t.Fatal(result.err)
+		}
+		return result.status, result.data
+	case <-time.After(10 * time.Second):
+		t.Fatal("revocation did not finish after releasing the run row")
+		return 0, nil
+	}
+}
+
+func checkEventLogDuringRunUpdate(t *testing.T, n *node, runID string, start func()) {
+	t.Helper()
 	ctx := t.Context()
 	locker, err := n.pool.Begin(ctx)
 	if err != nil {
@@ -407,39 +433,20 @@ func revokeWhileRunIsLocked(t *testing.T, n *node, token, runnerID, runID string
 		t.Fatal(err)
 	}
 
-	type outcome struct {
-		status int
-		data   []byte
-		err    error
-	}
-	done := make(chan outcome, 1)
-	go func() {
-		status, data, err := postHTTPJSON(n.http, n.url+"/v1/runners/"+runnerID+"/revoke", nil, token)
-		done <- outcome{status: status, data: data, err: err}
-	}()
+	start()
 	waitFor(t, func() bool {
 		var blocked bool
 		err := n.pool.QueryRow(ctx, `SELECT EXISTS (
 			SELECT 1 FROM pg_stat_activity WHERE $1::int = ANY(pg_blocking_pids(pid))
 		)`, pid).Scan(&blocked)
 		return err == nil && blocked
-	}, "revocation did not wait for the run row")
+	}, "the runner update did not wait for the run row")
 
 	if _, err := locker.Exec(ctx, "SELECT 1 FROM event_log_head FOR UPDATE NOWAIT"); err != nil {
-		t.Fatalf("revocation locked the event log while waiting for the run: %v", err)
+		t.Fatalf("the runner update locked the event log while waiting for the run: %v", err)
 	}
 	if err := locker.Rollback(ctx); err != nil {
 		t.Fatal(err)
-	}
-	select {
-	case result := <-done:
-		if result.err != nil {
-			t.Fatal(result.err)
-		}
-		return result.status, result.data
-	case <-time.After(10 * time.Second):
-		t.Fatal("revocation did not finish after releasing the run row")
-		return 0, nil
 	}
 }
 
@@ -526,6 +533,56 @@ func TestRunnerChannelWebSocket(t *testing.T) {
 		return err == nil && runner != nil && runner.Runner.State == "online"
 	}, "runner did not go online over websocket")
 	checkHelloSettledRun(t, n, runStore, runID, cursor)
+	nextRunID := createRunnerTestRun(t, runStore, runnerID, account.GetId())
+	assigned, err := n.store.AssignRun(t.Context(), nil, nextRunID, runnerID, "claude-code")
+	if err != nil || !assigned {
+		t.Fatalf("assign run for the runner event test: %v", err)
+	}
+	checkRunnerEventAppend(t, n, ws, runStore, nextRunID)
+}
+
+func checkRunnerEventAppend(t *testing.T, n *node, ws *websocket.Conn, store *runs.Store, runID string) {
+	t.Helper()
+	ctx := t.Context()
+	cursor, err := n.runner.EventLog.Head(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ws.SetReadDeadline(time.Now().Add(10 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	const activity = "Reconciled the outstanding invoices"
+	checkEventLogDuringRunUpdate(t, n, runID, func() {
+		if err := websocket.JSON.Send(ws, map[string]any{
+			"kind": "run.events", "runId": runID,
+			"events": []map[string]any{
+				{
+					"runId": runID, "seq": 0, "at": n.clock.Now().Format(time.RFC3339Nano),
+					"type": "activity", "payload": map[string]any{"summary": activity},
+				},
+			},
+		}); err != nil {
+			t.Fatal(err)
+		}
+	})
+	var ack struct {
+		Kind  string `json:"kind"`
+		RunID string `json:"runId"`
+	}
+	if err := websocket.JSON.Receive(ws, &ack); err != nil || ack.Kind != "run.ack" || ack.RunID != runID {
+		t.Fatalf("expected an acknowledgment for the event batch: %+v, %v", ack, err)
+	}
+	run, err := store.Get(ctx, nil, runID, false)
+	if err != nil || run == nil || run.Run.GetActivity() != activity {
+		t.Fatalf("event did not update the run: %v", err)
+	}
+	page, err := n.runner.EventLog.List(ctx, cursor, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(page.Events) != 2 || page.Events[0].GetType() != "run.event" || page.Events[1].GetType() != "run.updated" {
+		t.Fatal("the runner batch did not publish the event before the projected update")
+	}
 }
 
 func checkHelloSettledRun(t *testing.T, n *node, store *runs.Store, runID string, cursor int64) {

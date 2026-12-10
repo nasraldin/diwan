@@ -167,7 +167,7 @@ func newNodeOn(t *testing.T, pool *pgxpool.Pool, clock *testClock, factors *auth
 		AuthTimeout:  time.Second,
 		HelloTimeout: time.Second,
 	}
-	runs.Wire(&hubOpts, runStore, eventLog)
+	runs.Wire(&hubOpts, runStore)
 	runnerHub := channel.NewHub(hubOpts)
 	_ = runnerHub.Start(t.Context())
 	runnerServer := &RunnerServer{

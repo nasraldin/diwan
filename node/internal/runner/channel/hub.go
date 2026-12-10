@@ -36,7 +36,7 @@ type HubOptions struct {
 	AuthTimeout           time.Duration
 	PendingAuthMax        int
 	PendingAuthPerAddress int
-	OnRunEvents           func(ctx context.Context, runID string, evts []*domainv1.RunEvent, tx Executor) error
+	OnRunEvents           func(ctx context.Context, runID string, evts []*domainv1.RunEvent, tx Executor) (*domainv1.Run, error)
 	OnRunnerHello         func(ctx context.Context, runnerID string, activeRuns []string, tx Executor) ([]string, []events.Event, error)
 	OnRunnerHeartbeat     func(ctx context.Context, runnerID string, activeRuns []string) ([]string, error)
 }
@@ -831,13 +831,16 @@ func checkAndEndRun(ctx context.Context, tx Executor, s *Store, runID string, ev
 	return nil
 }
 
-func appendRunEventsLog(ctx context.Context, tx Executor, el *events.Log, protoEvents []*domainv1.RunEvent) error {
+func appendRunEventsLog(ctx context.Context, tx Executor, el *events.Log, protoEvents []*domainv1.RunEvent, run *domainv1.Run) error {
 	if el == nil {
 		return nil
 	}
-	domainEvents := make([]events.Event, len(protoEvents))
-	for i, pe := range protoEvents {
-		domainEvents[i] = events.Event{Type: "run.event", Payload: pe}
+	domainEvents := make([]events.Event, 0, len(protoEvents)+1)
+	for _, pe := range protoEvents {
+		domainEvents = append(domainEvents, events.Event{Type: "run.event", Payload: pe})
+	}
+	if run != nil {
+		domainEvents = append(domainEvents, events.Event{Type: "run.updated", Payload: run})
 	}
 	_, err := el.Append(ctx, tx, domainEvents...)
 	return err
@@ -848,13 +851,15 @@ func (h *Hub) recordRunEvents(ctx context.Context, runID string, eventsList []ra
 		if err := checkAndEndRun(ctx, tx, h.options.Store, runID, eventsList, now); err != nil {
 			return err
 		}
-		if err := appendRunEventsLog(ctx, tx, h.options.EventLog, protoEvents); err != nil {
-			return err
-		}
+		var run *domainv1.Run
 		if h.options.OnRunEvents != nil {
-			return h.options.OnRunEvents(ctx, runID, protoEvents, tx)
+			var err error
+			run, err = h.options.OnRunEvents(ctx, runID, protoEvents, tx)
+			if err != nil {
+				return err
+			}
 		}
-		return nil
+		return appendRunEventsLog(ctx, tx, h.options.EventLog, protoEvents, run)
 	})
 }
 
