@@ -148,8 +148,8 @@ export function UsageActivity({
         />
       )}
       {frame.state === "loading" && (
-        <p className="dw-type-caption" role="status">
-          {t("usageScenes.loadingActivity")}
+        <p className="dw-type-caption">
+          <output>{t("usageScenes.loadingActivity")}</output>
         </p>
       )}
       {ready && mode === "daily" && !table && detail !== undefined && (

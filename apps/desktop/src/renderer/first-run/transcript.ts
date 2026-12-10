@@ -534,8 +534,8 @@ function normalizeForMatch(value: string): string {
     .toLocaleLowerCase()
     .replace(/[\u064B-\u065F\u0670\u0640]/gu, "")
     .replace(/[أإآٱ]/gu, "ا")
-    .replace(/ى/gu, "ي")
-    .replace(/ة/gu, "ه")
+    .replaceAll("ى", "ي")
+    .replaceAll("ة", "ه")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 }

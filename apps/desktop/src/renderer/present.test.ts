@@ -8,6 +8,7 @@ import {
   greetingKey,
   needsAttention,
   runErrorKey,
+  runRowState,
   toolLabel,
 } from "./present.js";
 
@@ -89,4 +90,13 @@ describe("setup checklist text (DIW-112)", () => {
     expect(greetingKey(new Date(2026, 11, 7, 14))).toBe("home.greeting.afternoon");
     expect(greetingKey(new Date(2026, 11, 7, 20))).toBe("home.greeting.evening");
   });
+});
+
+it("shows a distinct row state for runs that are queued, waiting, or paused", () => {
+  expect(runRowState("starting")).toBe("Queued");
+  expect(runRowState("queued")).toBe("Queued");
+  expect(runRowState("waiting")).toBe("Waiting");
+  expect(runRowState("paused")).toBe("Paused");
+  expect(runRowState("rate_limited")).toBe("Paused");
+  expect(runRowState("running")).toBe("Running");
 });

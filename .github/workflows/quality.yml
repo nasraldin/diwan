@@ -331,11 +331,19 @@ jobs:
           TMPDIR="$desktop" GOFLAGS='-ldflags=-w' pnpm --filter @diwan/desktop run test:e2e --coverage e2e/first-run.e2e.test.ts e2e/shell.e2e.test.ts
           test -s apps/desktop/coverage/e2e/lcov.info
           awk -F, '
-            /^SF:/ { renderer = index($0, "SF:src/renderer/") == 1 }
-            /^DA:/ && renderer && $2 > 0 { covered = 1 }
-            END { exit !covered }
-          ' apps/desktop/coverage/e2e/lcov.info
-          sed 's|^SF:|SF:apps/desktop/|' apps/desktop/coverage/e2e/lcov.info > desktop-e2e.lcov
+            /^SF:/ {
+              renderer = index($0, "SF:src/renderer/") == 1
+              ui = index($0, "SF:../../packages/ui/src/") == 1
+              if (ui) sub(/^SF:\.\.\/\.\.\//, "SF:")
+              else sub(/^SF:/, "SF:apps/desktop/")
+            }
+            /^DA:/ && $2 > 0 {
+              if (renderer) renderer_covered = 1
+              if (ui) ui_covered = 1
+            }
+            { print }
+            END { exit !(renderer_covered && ui_covered) }
+          ' apps/desktop/coverage/e2e/lcov.info > desktop-e2e.lcov
           go tool covdata textfmt -i="$GOCOVERDIR" -o=desktop-node-coverage.out
           test -s desktop-node-coverage.out
       - name: Upload Linux integration coverage
@@ -563,10 +571,10 @@ jobs:
           const { task } = await get("/api/ce/task?id=" + encodeURIComponent(report.get("ceTaskId")));
           if (!task.analysisId) throw new Error("SonarQube did not produce an analysis");
           const { projectStatus } = await get("/api/qualitygates/project_status?analysisId=" + encodeURIComponent(task.analysisId));
-          const metrics = new URLSearchParams({ component: report.get("projectKey"), metricKeys: "new_coverage,new_line_coverage,new_branch_coverage,new_lines_to_cover,new_conditions_to_cover" });
+          const metrics = new URLSearchParams({ component: report.get("projectKey"), metricKeys: "coverage,line_coverage,branch_coverage,lines_to_cover,conditions_to_cover,new_coverage,new_line_coverage,new_branch_coverage,new_lines_to_cover,new_conditions_to_cover" });
           const { component } = await get("/api/measures/component?" + metrics);
           for (const measure of component.measures) {
-            const value = measure.period?.value ?? measure.periods?.[0]?.value;
+            const value = measure.value ?? measure.period?.value ?? measure.periods?.[0]?.value;
             if (value !== undefined) console.log(measure.metric + ": " + value);
           }
           for (const c of projectStatus.conditions) {

@@ -86,21 +86,19 @@ function emitAccentOverride(
   return lines;
 }
 
-export function emitCss(tokens: TokenSet): string {
+function emitRoot(tokens: TokenSet): string[] {
   const primCssByName = new Map(tokens.primitives.map((p) => [p.name, p.cssVar]));
-  const lines: string[] = [...generatedHeader(tokens.fileKey), ""];
+  const lines = [":root {", "  color-scheme: light;", "  /* Primitives */"];
 
   // :root base definitions (Primitives, default Iris Accent, Dimensions, Font options, EN typography, Light theme)
-  lines.push(":root {");
-  lines.push("  color-scheme: light;");
-  lines.push("  /* Primitives */");
   for (const p of tokens.primitives) {
     lines.push(`  ${p.cssVar}: ${p.value};`);
   }
   lines.push("  /* Accent (default: Iris) */");
   for (const a of tokens.accents) {
     const primCss = primCssByName.get(a.values.primitiveNames.iris);
-    lines.push(`  ${a.cssVar}: ${primCss ? `var(${primCss})` : a.values.iris};`);
+    const value = primCss ? `var(${primCss})` : a.values.iris;
+    lines.push(`  ${a.cssVar}: ${value};`);
   }
   lines.push("  /* Dimensions */");
   for (const d of tokens.dimensions) {
@@ -119,6 +117,11 @@ export function emitCss(tokens: TokenSet): string {
     lines.push(`  ${c.cssVar}: ${c.values.cssValues.light};`);
   }
   lines.push("}", "");
+  return lines;
+}
+
+export function emitCss(tokens: TokenSet): string {
+  const lines = [...generatedHeader(tokens.fileKey), "", ...emitRoot(tokens)];
 
   // Accent palette overrides (unscoped so preview swatches and cards can set data-accent locally)
   const accentModes: readonly (readonly [
@@ -137,8 +140,8 @@ export function emitCss(tokens: TokenSet): string {
   }
 
   // OS prefers-color-scheme: dark fallback when data-theme is unset / system
-  lines.push("@media (prefers-color-scheme: dark) {");
   lines.push(
+    "@media (prefers-color-scheme: dark) {",
     ...emitColorBlock(
       ':root:not([data-theme="light"]):not([data-theme="dark"])',
       tokens.colors,
@@ -146,62 +149,54 @@ export function emitCss(tokens: TokenSet): string {
       "  ",
       ["color-scheme: dark;"],
     ),
-  );
-  lines.push(
     ...emitColorBlock(
       ':root:not([data-theme="light"]):not([data-theme="dark"])[data-color-vision="red-green"]',
       tokens.colors,
       "redGreenDark",
       "  ",
     ),
-  );
-  lines.push(
     ...emitColorBlock(
       ':root:not([data-theme="light"]):not([data-theme="dark"])[data-color-vision="blue-yellow"]',
       tokens.colors,
       "blueYellowDark",
       "  ",
     ),
-  );
-  lines.push(
     ...emitColorBlock(
       ':root:not([data-theme="light"]):not([data-theme="dark"])[data-contrast="high"]',
       tokens.colors,
       "highContrastDark",
       "  ",
     ),
+    "}",
+    "",
   );
-  lines.push("}", "");
 
   // OS prefers-contrast: more fallback when data-contrast is unset
-  lines.push("@media (prefers-contrast: more) {");
   lines.push(
+    "@media (prefers-contrast: more) {",
     ...emitColorBlock(
       ':root:not([data-contrast="normal"]):not([data-contrast="high"])',
       tokens.colors,
       "highContrastLight",
       "  ",
     ),
-  );
-  lines.push(
     ...emitColorBlock(
       ':root:not([data-contrast="normal"]):not([data-contrast="high"])[data-theme="dark"]',
       tokens.colors,
       "highContrastDark",
       "  ",
     ),
-  );
-  lines.push("  @media (prefers-color-scheme: dark) {");
-  lines.push(
+    "  @media (prefers-color-scheme: dark) {",
     ...emitColorBlock(
       ':root:not([data-contrast="normal"]):not([data-contrast="high"]):not([data-theme="light"]):not([data-theme="dark"])',
       tokens.colors,
       "highContrastDark",
       "    ",
     ),
+    "  }",
+    "}",
+    "",
   );
-  lines.push("  }");
-  lines.push("}", "");
 
   // Explicit Color mode overrides (unscoped so ThemeCard previews can render any mode locally;
   // cascade order: Light -> CVD Light -> Dark -> CVD Dark -> High contrast)

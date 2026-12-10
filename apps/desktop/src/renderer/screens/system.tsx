@@ -128,8 +128,8 @@ export function SystemScreen(): React.JSX.Element {
 
   const loadHealth = useCallback(() => {
     setError(null);
-    void api.getHealth().then(setHealth, (failure: unknown) => {
-      setError(problemKey(failure));
+    void api.getHealth().then(setHealth, (error_: unknown) => {
+      setError(problemKey(error_));
     });
   }, []);
 
@@ -239,8 +239,8 @@ export function SystemScreen(): React.JSX.Element {
                   id: "node",
                   cells: [
                     t("system.apiStatus"),
-                    <bdi>{health?.version ?? "—"}</bdi>,
-                    <Tag tone={connection.connected ? "success" : "neutral"}>
+                    <bdi key="version">{health?.version ?? "—"}</bdi>,
+                    <Tag key="state" tone={connection.connected ? "success" : "neutral"}>
                       {t(connection.connected ? "system.connected" : "system.offline")}
                     </Tag>,
                     "—",
@@ -255,7 +255,7 @@ export function SystemScreen(): React.JSX.Element {
                     cells: [
                       t(`controlPlane.component.${name}`),
                       "—",
-                      <Tag tone={state === "ready" ? "success" : "neutral"}>
+                      <Tag key="state" tone={state === "ready" ? "success" : "neutral"}>
                         {t(`installation.process.${state}`)}
                       </Tag>,
                       "—",
@@ -361,8 +361,8 @@ function WorkspacesPage(): React.JSX.Element {
       setName("");
       refresh();
       showToast(t("installation.workspaceCreated"));
-    } catch (failure) {
-      setError(problemKey(failure));
+    } catch (error_) {
+      setError(problemKey(error_));
     } finally {
       setBusy(false);
     }
@@ -420,6 +420,7 @@ function WorkspacesPage(): React.JSX.Element {
             id: workspace.id,
             cells: [
               <button
+                key="workspace"
                 type="button"
                 className="dw-installation-link"
                 onClick={() => {
@@ -433,7 +434,7 @@ function WorkspacesPage(): React.JSX.Element {
               "—",
               "—",
               "—",
-              <Tag tone={workspace.archivedAt === null ? "success" : "neutral"}>
+              <Tag key="state" tone={workspace.archivedAt === null ? "success" : "neutral"}>
                 {t(workspace.archivedAt === null ? "installation.active" : "installation.archived")}
               </Tag>,
             ],
@@ -491,8 +492,8 @@ function MachinesPage(): React.JSX.Element {
       refresh();
       setRevoke(null);
       showToast(t("installation.machineRemoved"));
-    } catch (failure) {
-      setError(problemKey(failure));
+    } catch (error_) {
+      setError(problemKey(error_));
     } finally {
       setBusy(false);
     }
@@ -550,8 +551,8 @@ function MachinesPage(): React.JSX.Element {
           rows={runners.map((runner) => ({
             id: runner.id,
             cells: [
-              <bdi>{runner.name}</bdi>,
-              <bdi>{runner.os}</bdi>,
+              <bdi key="machine">{runner.name}</bdi>,
+              <bdi key="platform">{runner.os}</bdi>,
               runner.workspaces
                 .map((id) => workspaces.find((workspace) => workspace.id === id)?.name)
                 .filter(Boolean)
@@ -560,7 +561,7 @@ function MachinesPage(): React.JSX.Element {
               runner.lastHeartbeatAt === null
                 ? "—"
                 : lastSeen(runner.lastHeartbeatAt, Date.now(), intl),
-              <Tag tone={runner.state === "online" ? "success" : "neutral"}>
+              <Tag key="state" tone={runner.state === "online" ? "success" : "neutral"}>
                 {t(
                   runner.state === "draining"
                     ? "installation.draining"
@@ -568,6 +569,7 @@ function MachinesPage(): React.JSX.Element {
                 )}
               </Tag>,
               <CapsuleButton
+                key="actions"
                 variant="Plain"
                 onClick={() => {
                   setError(null);
@@ -650,8 +652,8 @@ function MembersPage(): React.JSX.Element {
           {
             id: "owner",
             cells: [
-              <bdi>{owner?.fullName ?? ownerName}</bdi>,
-              <StatusBadge status="Done" label={t("account.ownerRole")} />,
+              <bdi key="member">{owner?.fullName ?? ownerName}</bdi>,
+              <StatusBadge key="role" status="Done" label={t("account.ownerRole")} />,
               "—",
               "—",
               "—",

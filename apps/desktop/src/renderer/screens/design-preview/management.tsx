@@ -347,6 +347,7 @@ export function AgentsPreview({
               id,
               cells: [
                 <button
+                  key="profile"
                   type="button"
                   className="dw-member-name"
                   onClick={() => {
@@ -363,6 +364,7 @@ export function AgentsPreview({
                     : "agentScenes.role." + (profileNames[id] ? "builder" : id),
                 ),
                 <div
+                  key="chain"
                   className="dw-agent-preview-chain"
                   aria-label={t("agentScenes.chain")}
                   role="group"
@@ -375,9 +377,9 @@ export function AgentsPreview({
                     </span>
                   ))}
                 </div>,
-                <bdi>{profile.skills ? (skillsByRole[id] ?? 1) : 0}</bdi>,
-                <bdi>{profile.concurrency}</bdi>,
-                <bdi dir="ltr">{`$${profile.budget}`}</bdi>,
+                <bdi key="routing">{profile.skills ? (skillsByRole[id] ?? 1) : 0}</bdi>,
+                <bdi key="approval">{profile.concurrency}</bdi>,
+                <bdi key="limit" dir="ltr">{`$${profile.budget}`}</bdi>,
                 profile.scope === "project" ? (
                   <>
                     {t("management.profile.project")} · <bdi>Ajrly</bdi>

@@ -141,9 +141,11 @@ function SampleEnrollment({
             body={t("setup.addMachine.expiredBody", { minutes: 10 })}
           />
         ) : (
-          <p className="dw-add-machine__status" role="status">
-            <Icon name="Retry" size={13} className="dw-add-machine__spin" />
-            {t("setup.addMachine.waiting")}
+          <p className="dw-add-machine__status">
+            <output>
+              <Icon name="Retry" size={13} className="dw-add-machine__spin" />
+              {t("setup.addMachine.waiting")}
+            </output>
           </p>
         )}
       </div>

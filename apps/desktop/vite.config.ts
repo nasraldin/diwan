@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 import { defineConfig } from "vite";
@@ -13,6 +14,21 @@ export default defineConfig({
   root: fileURLToPath(new URL("src/renderer/", import.meta.url)),
   base: "/",
   plugins: [
+    {
+      name: "desktop-workspace-source-maps",
+      apply: "build",
+      enforce: "pre",
+      load: {
+        filter: { id: /\/packages\/ui\/dist\/.+\.js$/ },
+        async handler(id) {
+          const [code, map] = await Promise.all([
+            readFile(id, "utf8"),
+            readFile(`${id}.map`, "utf8"),
+          ]);
+          return { code, map };
+        },
+      },
+    },
     {
       name: "desktop-client-directives",
       apply: "build",

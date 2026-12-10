@@ -329,6 +329,7 @@ export function MembersPreview(): React.JSX.Element {
                 id: member.id,
                 cells: [
                   <button
+                    key="member"
                     type="button"
                     className="dw-member-name"
                     onClick={() => {
@@ -341,6 +342,7 @@ export function MembersPreview(): React.JSX.Element {
                     </small>
                   </button>,
                   <Tag
+                    key="role"
                     tone={
                       state === "active" && member.role === "owner" ? "running" : memberTones[state]
                     }
@@ -348,9 +350,12 @@ export function MembersPreview(): React.JSX.Element {
                     {state === "active" ? roleLabel(member.role) : stateLabel(state)}
                   </Tag>,
                   methods(member),
-                  <bdi dir="ltr">{member.devices.length}</bdi>,
+                  <bdi key="joined" dir="ltr">
+                    {member.devices.length}
+                  </bdi>,
                   lastSeen(member),
                   <GlassIconButton
+                    key="actions"
                     icon="More"
                     size="SM"
                     label={t("membersFrames.memberActions", { name: member.name })}

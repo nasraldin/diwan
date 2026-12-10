@@ -549,7 +549,7 @@ export function AttachmentChip({
   onClick,
   className,
 }: Readonly<AttachmentChipProps>): React.JSX.Element {
-  const icon: IconName = kind === "task" ? "Board" : kind === "screenshot" ? "Eye" : "File Code";
+  const icon: IconName = ({ task: "Board", screenshot: "Eye", file: "File Code" } as const)[kind];
   return (
     <span className={cx("dw-attachment-chip", className)}>
       <button type="button" className="dw-attachment-chip__main" onClick={onClick}>
@@ -592,7 +592,7 @@ export function DeviceSessionRow({
   onAction,
   className,
 }: Readonly<DeviceSessionRowProps>): React.JSX.Element {
-  const icon: IconName = kind === "mobile" ? "Phone" : kind === "web" ? "Globe" : "Laptop";
+  const icon: IconName = ({ mobile: "Phone", web: "Globe", desktop: "Laptop" } as const)[kind];
   return (
     <div className={cx("dw-session-row", className)}>
       <span className="dw-session-row__icon" aria-hidden="true">
@@ -636,7 +636,7 @@ export function RegistryItem({
   onAction,
   className,
 }: Readonly<RegistryItemProps>): React.JSX.Element {
-  const icon: IconName = kind === "connector" ? "Webhook" : kind === "pack" ? "Globe" : "Flask";
+  const icon: IconName = ({ connector: "Webhook", pack: "Globe", skill: "Flask" } as const)[kind];
   return (
     <div className={cx("dw-registry-item", className)}>
       <span className="dw-registry-item__icon" aria-hidden="true">

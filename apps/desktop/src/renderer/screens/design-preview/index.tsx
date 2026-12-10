@@ -368,9 +368,9 @@ export function DesktopWorkflowScreen({
     <section className="dw-desktop-workflow" aria-label={t(label)}>
       <div className="dw-workflow-toolbar">
         <WorkflowBack area={area} />
-        <span role="status">
+        <output>
           {t(area === "help" ? "desktopWorkflow.references" : "desktopWorkflow.sample")}
-        </span>
+        </output>
         <WorkflowLinks area={area} selected={screen} />
       </div>
       <DesignPreviewScreen

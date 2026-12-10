@@ -18,10 +18,18 @@ import { useMemo, useState } from "react";
 import { api, problemKey } from "../api.js";
 import { displayText } from "../agent-text.js";
 import { useT } from "../i18n.js";
-import { agentOf, agentOfProvider, isLive } from "../present.js";
+import { agentOf, agentOfProvider, isLive, runRowState } from "../present.js";
 import { navigate } from "../route.js";
 import { useShell } from "../shell/shell-context.js";
 import { runCostShort } from "../usage-present.js";
+
+const accountStatus = {
+  active: "Active",
+  cooling: "Cooling",
+  exhausted: "Exhausted",
+  disabled: "Failed",
+  error: "Failed",
+} as const;
 
 /** S07 · Agents, providers & runners screen. */
 export function AgentsScreen(): React.JSX.Element {
@@ -152,18 +160,7 @@ export function AgentsScreen(): React.JSX.Element {
                         {acc.label} {machine ? `· ${machine.name}` : ""}
                       </span>
                     </div>
-                    <StatusBadge
-                      status={
-                        acc.state === "active"
-                          ? "Active"
-                          : acc.state === "cooling"
-                            ? "Cooling"
-                            : acc.state === "exhausted"
-                              ? "Exhausted"
-                              : "Failed"
-                      }
-                      label={acc.state}
-                    />
+                    <StatusBadge status={accountStatus[acc.state]} label={acc.state} />
                   </div>
                 </article>
               );
@@ -235,14 +232,7 @@ export function AgentsScreen(): React.JSX.Element {
                 </div>
                 <div className="dw-list">
                   {list.map((run) => {
-                    const state =
-                      run.state === "paused" || run.state === "rate_limited"
-                        ? "Paused"
-                        : run.state === "waiting"
-                          ? "Waiting"
-                          : run.state === "queued" || run.state === "starting"
-                            ? "Queued"
-                            : "Running";
+                    const state = runRowState(run.state);
                     return (
                       <RunRow
                         key={run.id}

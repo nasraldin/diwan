@@ -233,6 +233,7 @@ export function ModulesExample({
               id: item.id,
               cells: [
                 <button
+                  key="module"
                   className="dw-member-name"
                   type="button"
                   onClick={() => {
@@ -241,16 +242,19 @@ export function ModulesExample({
                 >
                   {t(moduleName(item.id))}
                 </button>,
-                <Tag>{t(`systemRound.moduleKind.${item.kind}`)}</Tag>,
+                <Tag key="state">{t(`systemRound.moduleKind.${item.kind}`)}</Tag>,
                 ...(!detail
                   ? [
-                      <bdi dir="ltr">{version(item)}</bdi>,
+                      <bdi key="version" dir="ltr">
+                        {version(item)}
+                      </bdi>,
                       t(`systemRound.moduleSource.${item.source}`),
                     ]
                   : []),
                 badge(item),
                 toggle(item),
                 <GlassIconButton
+                  key="actions"
                   icon="More"
                   size="SM"
                   label={t("systemFrames.processActions", { name: t(moduleName(item.id)) })}
@@ -474,7 +478,11 @@ function ModuleInstall({
           </bdi>
         </aside>
         <div className="dw-review-card dw-review-section dw-system-install-panel">
-          {stage === "fetch" && <p role="status">{t("systemRound.fetching")}</p>}
+          {stage === "fetch" && (
+            <p>
+              <output>{t("systemRound.fetching")}</output>
+            </p>
+          )}
           {review &&
             permissions.map((entry) => (
               <div className="dw-system-install-group" key={entry.section}>

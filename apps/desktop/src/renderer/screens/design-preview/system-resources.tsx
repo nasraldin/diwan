@@ -160,15 +160,15 @@ export function ResourcesExample({
                 return {
                   id,
                   cells: [
-                    <span className="dw-system-row-meta">
+                    <span key="component" className="dw-system-row-meta">
                       <bdi className="dw-type-mono-s">{name}</bdi>
                       <span>{t(`systemRound.resourceHelp.${id}`)}</span>
                     </span>,
-                    <span className="dw-system-row-meta">
+                    <span key="usage" className="dw-system-row-meta">
                       <bdi dir="ltr">{label}</bdi>
                       <Progress value={Math.min(100, used / Math.max(minimum, limit))} />
                     </span>,
-                    <span className="dw-system-limit">
+                    <span key="limit" className="dw-system-limit">
                       <input
                         className="dw-project-wizard__command"
                         type="number"
@@ -189,7 +189,11 @@ export function ResourcesExample({
                       />
                       <bdi dir="ltr">GB</bdi>
                     </span>,
-                    <bdi dir="ltr" className={under ? "dw-system-limit-error" : undefined}>
+                    <bdi
+                      key="minimum"
+                      dir="ltr"
+                      className={under ? "dw-system-limit-error" : undefined}
+                    >
                       {capacity(minimum)}
                     </bdi>,
                     id === "dev" ? (

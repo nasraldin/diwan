@@ -18,7 +18,7 @@ import { useState } from "react";
 import { api, problemKey } from "../api.js";
 import { displayText } from "../agent-text.js";
 import { useT } from "../i18n.js";
-import { agentOf, agentOfProvider, isLive } from "../present.js";
+import { agentOf, agentOfProvider, isLive, runRowState } from "../present.js";
 import { navigate } from "../route.js";
 import { useShell } from "../shell/shell-context.js";
 import { runCostShort } from "../usage-present.js";
@@ -98,8 +98,8 @@ export function OverviewScreen(): React.JSX.Element {
 
   if (!inventoryLoaded && !failed) {
     return (
-      <p className="dw-type-body-m dw-text-tertiary" role="status">
-        {t("common.loading")}
+      <p className="dw-type-body-m dw-text-tertiary">
+        <output>{t("common.loading")}</output>
       </p>
     );
   }
@@ -226,14 +226,7 @@ export function OverviewScreen(): React.JSX.Element {
           <div className="dw-list">
             {activeRuns.map((run) => {
               const agent = agentOf(run.adapter);
-              const state =
-                run.state === "paused" || run.state === "rate_limited"
-                  ? "Paused"
-                  : run.state === "waiting"
-                    ? "Waiting"
-                    : run.state === "queued" || run.state === "starting"
-                      ? "Queued"
-                      : "Running";
+              const state = runRowState(run.state);
               return (
                 <RunRow
                   key={run.id}

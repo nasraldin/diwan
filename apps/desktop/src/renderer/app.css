@@ -871,17 +871,24 @@ body {
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(-2px);
-  transition:
-    opacity 120ms ease,
-    transform 120ms ease,
-    visibility 120ms ease;
 }
 .dw-toolbar-trailing [data-tooltip]:hover::after,
 .dw-toolbar-trailing [data-tooltip]:focus-visible::after {
   opacity: 1;
   visibility: visible;
-  transform: translateY(0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dw-toolbar-trailing [data-tooltip]::after {
+    transform: translateY(-2px);
+    transition:
+      opacity 120ms ease,
+      transform 120ms ease,
+      visibility 120ms ease;
+  }
+  .dw-toolbar-trailing [data-tooltip]:hover::after,
+  .dw-toolbar-trailing [data-tooltip]:focus-visible::after {
+    transform: translateY(0);
+  }
 }
 .dw-toolbar-search,
 .dw-toolbar-pause,

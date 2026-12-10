@@ -377,7 +377,12 @@ export function UsagePreview({
                     columns={[t("usageFrames.date"), t("usage.kpi.cost")]}
                     rows={data.map(({ label, displayValue }) => ({
                       id: label,
-                      cells: [label, <bdi dir="ltr">{displayValue}</bdi>],
+                      cells: [
+                        label,
+                        <bdi key="cost" dir="ltr">
+                          {displayValue}
+                        </bdi>,
+                      ],
                     }))}
                   />
                 ) : (
@@ -401,8 +406,8 @@ export function UsagePreview({
                   />
                 )}
                 {loading && (
-                  <p className="dw-type-caption" role="status">
-                    {label("loadingUsage")}
+                  <p className="dw-type-caption">
+                    <output>{label("loadingUsage")}</output>
                   </p>
                 )}
                 <div className="dw-review-actions">
@@ -465,6 +470,7 @@ export function UsagePreview({
                 id,
                 cells: [
                   <button
+                    key="task"
                     type="button"
                     className="dw-member-name"
                     onClick={() => {
@@ -474,8 +480,12 @@ export function UsagePreview({
                     <bdi>{id}</bdi> {t(title)}
                   </button>,
                   String(runs),
-                  <bdi dir="ltr">{providers}</bdi>,
-                  <bdi dir="ltr">{money(cost)}</bdi>,
+                  <bdi key="providers" dir="ltr">
+                    {providers}
+                  </bdi>,
+                  <bdi key="cost" dir="ltr">
+                    {money(cost)}
+                  </bdi>,
                 ],
               }))}
             />

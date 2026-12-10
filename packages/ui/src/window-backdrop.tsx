@@ -22,7 +22,7 @@ export function WindowBackdrop({
   imageUrl,
   className,
 }: Readonly<WindowBackdropProps>): React.JSX.Element {
-  const reactId = useId().replace(/:/gu, "");
+  const reactId = useId().replaceAll(":", "");
   const wave1 = `dw-wave-1-${reactId}`;
   const wave2 = `dw-wave-2-${reactId}`;
   const wave3 = `dw-wave-3-${reactId}`;
@@ -84,7 +84,7 @@ function WaveSvg({
   className: string;
 }>): React.JSX.Element {
   return (
-    <svg className={className} viewBox="0 0 1440 900" preserveAspectRatio="none">
+    <svg className={className} viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id={ids.wave1} x1="0" y1="0" x2="1" y2="0.4">
           <stop offset="0%" stopColor="var(--ds-wallpaper-wave-1-start)" />

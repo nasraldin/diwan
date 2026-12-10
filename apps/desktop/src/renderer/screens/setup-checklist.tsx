@@ -203,15 +203,15 @@ export function SetupChecklist({
     }
     if (runners.length > 0) {
       return (
-        <p className="dw-type-body-m dw-text-secondary" role="status">
-          {t("setup.machine.scanning", { machine: runners[0]?.name ?? "" })}
+        <p className="dw-type-body-m dw-text-secondary">
+          <output>{t("setup.machine.scanning", { machine: runners[0]?.name ?? "" })}</output>
         </p>
       );
     }
     if (connection === null) {
       return (
-        <p className="dw-type-body-m dw-text-secondary" role="status">
-          {t("common.loading")}
+        <p className="dw-type-body-m dw-text-secondary">
+          <output>{t("common.loading")}</output>
         </p>
       );
     }

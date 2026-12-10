@@ -17,3 +17,10 @@
 - The merge-base SonarQube scan of `94bb6c71` passed with 93.1% coverage and zero new issues. It imported the runner, cursor, contracts, Go policy, and Electron coverage reports.
 - CodeQL ran successfully on the candidate branch, and GitHub lists zero open alerts on the branch after false-positive triage of #30 and #31. Eight actionable alerts are still open on the default branch until the code lands and its scanner completes.
 - Scorecard's repository-age and approval-history findings need time and genuine review activity. The current ruleset requires the Verify check and zero approvals. The maintainer is the only direct collaborator. Add an independent reviewer before enforcing approval so routine merges remain possible. The OpenSSF Best Practices badge needs external project evidence.
+
+## Whole-project SonarQube follow-up
+
+- The main project reports 65.1% across the full codebase and 422 open findings. The 59.3% and 389 findings above are for its active new-code period. At the current denominator, exceeding 80% overall means testing roughly 9,800 more lines or conditions.
+- Fixed the renderer source-map chain so actual Electron execution of `packages/ui` maps to its TypeScript. The Linux browser report now includes 77 shared UI source records, and CI verifies there are positive execution counts in the desktop and shared UI trees. The quality job reports absolute and changed-code metrics separately.
+- Four Linux Electron regressions passed with coverage collection: reduced motion, live System data, workspace creation verified through the node API, and the shipped security preview’s risk and licence decisions. The production sourcemap regression also passed. This is progress toward the overall target; the whole-project CI scan still needs to confirm the measured change.
+- Resolved batches of findings in token generation, React table reconciliation, reduced motion, live run status rendering, and accessibility. The token suite confirms emitted CSS and Swift files match the committed outputs.

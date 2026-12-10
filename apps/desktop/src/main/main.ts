@@ -296,10 +296,8 @@ if (!app.requestSingleInstanceLock()) {
         if (window === null || window.isDestroyed()) return;
         if (action === "close") window.close();
         else if (action === "minimize") window.minimize();
-        else {
-          if (window.isMaximized()) window.unmaximize();
-          else window.maximize();
-        }
+        else if (window.isMaximized()) window.unmaximize();
+        else window.maximize();
       },
       applyMenu,
     );

@@ -645,8 +645,8 @@ export function BoardPreview({
                         collapseLabel={t("shell.sidebar.collapse")}
                       />
                       {blocked !== undefined && (
-                        <p className="dw-preview-drop-warning" role="status">
-                          {t(blocked)}
+                        <p className="dw-preview-drop-warning">
+                          <output>{t(blocked)}</output>
                         </p>
                       )}
                       {loading

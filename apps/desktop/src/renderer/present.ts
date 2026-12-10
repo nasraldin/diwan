@@ -1,5 +1,5 @@
 import type { Provider, Run, RunState } from "@diwan/contracts";
-import type { AvatarProvider, Status } from "@diwan/ui";
+import type { AvatarProvider, RunRowProps, Status } from "@diwan/ui";
 
 /**
  * How runs read on screen: the pure mappings shared by Home and the Run view. Product names
@@ -122,6 +122,22 @@ export function badgeOf(state: RunState): { status: Status; key: string } {
     case "cancelled":
       // A stopped run is over, like Done, but it did not finish its work: the neutral Skipped look.
       return { status: "Skipped", key: "run.state.cancelled" };
+  }
+}
+
+/** Lists distinguish a run waiting for input from one that has yet to start. */
+export function runRowState(state: RunState): RunRowProps["state"] {
+  switch (state) {
+    case "paused":
+    case "rate_limited":
+      return "Paused";
+    case "waiting":
+      return "Waiting";
+    case "queued":
+    case "starting":
+      return "Queued";
+    default:
+      return "Running";
   }
 }
 

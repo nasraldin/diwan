@@ -29,15 +29,20 @@
 
 .dw-window-controls__btn {
   cursor: pointer;
-  transition:
-    filter 120ms ease,
-    transform 120ms ease;
 }
 
 .dw-window-controls__btn:hover {
   filter: brightness(0.92);
 }
 
-.dw-window-controls__btn:active {
-  transform: scale(0.92);
+@media (prefers-reduced-motion: no-preference) {
+  .dw-window-controls__btn {
+    transition:
+      filter 120ms ease,
+      transform 120ms ease;
+  }
+
+  .dw-window-controls__btn:active {
+    transform: scale(0.92);
+  }
 }

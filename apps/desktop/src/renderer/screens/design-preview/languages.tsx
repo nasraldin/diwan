@@ -721,6 +721,7 @@ export function LanguagesPreview(): React.JSX.Element {
                               id: key,
                               cells: [
                                 <button
+                                  key="message-key"
                                   type="button"
                                   className="dw-member-name"
                                   aria-pressed={keyName === key}
@@ -738,8 +739,10 @@ export function LanguagesPreview(): React.JSX.Element {
                                     </Tag>
                                   )}
                                 </button>,
-                                <bdi dir={direction(comparison)}>{catalogs[comparison][key]}</bdi>,
-                                <bdi dir={languageDirection(pack)}>
+                                <bdi key="comparison" dir={direction(comparison)}>
+                                  {catalogs[comparison][key]}
+                                </bdi>,
+                                <bdi key="translation" dir={languageDirection(pack)}>
                                   {current[key] ?? existing[key] ?? catalogs[base][key]}
                                 </bdi>,
                               ],
@@ -907,11 +910,15 @@ export function LanguagesPreview(): React.JSX.Element {
                         rows={Object.entries(current).map(([key, text]) => ({
                           id: key,
                           cells: [
-                            <bdi dir="ltr">{key}</bdi>,
-                            <bdi dir={languageDirection(pack)}>
+                            <bdi key="message-key" dir="ltr">
+                              {key}
+                            </bdi>,
+                            <bdi key="before" dir={languageDirection(pack)}>
                               {existing[key as MessageKey] ?? catalogs[base][key as MessageKey]}
                             </bdi>,
-                            <bdi dir={languageDirection(pack)}>{text}</bdi>,
+                            <bdi key="after" dir={languageDirection(pack)}>
+                              {text}
+                            </bdi>,
                           ],
                         }))}
                       />
@@ -1135,8 +1142,11 @@ export function LanguagesPreview(): React.JSX.Element {
                           id,
                           cells: [
                             catalogs.en[id],
-                            <bdi dir="rtl">{catalogs.ar[id]}</bdi>,
+                            <bdi key="arabic" dir="rtl">
+                              {catalogs.ar[id]}
+                            </bdi>,
                             <input
+                              key="translation"
                               className="dw-project-wizard__command"
                               aria-label={catalogs.en[id]}
                               dir={languageDirection(pack)}

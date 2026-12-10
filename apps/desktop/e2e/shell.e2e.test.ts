@@ -11,6 +11,7 @@ import {
   RunnerList,
   type RunSpec,
   TokenPair,
+  WorkspaceList,
 } from "@diwan/contracts";
 import { catalogs } from "@diwan/i18n";
 import { FileKeyStore, RunnerDaemon, type RunnerDaemonOptions, enroll } from "@diwan/runner";
@@ -413,6 +414,23 @@ describe("desktop shell", () => {
     await checkTheme("system", "iris");
     await page.keyboard.press("Escape");
     await settings.waitFor({ state: "hidden" });
+  });
+
+  it("keeps the desktop background static when the OS requests reduced motion", async () => {
+    const iris = page.locator(".dw-app > .dw-backdrop .dw-backdrop__petal--iris");
+    const animationName = () =>
+      iris.evaluate(
+        (element) => element.ownerDocument.defaultView?.getComputedStyle(element).animationName,
+      );
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect.poll(animationName).toBe("dw-backdrop-glow-sea-iris");
+    try {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await expect.poll(animationName).toBe("none");
+      await expect.poll(() => iris.isVisible()).toBe(true);
+    } finally {
+      await page.emulateMedia({ reducedMotion: null });
+    }
   });
 
   it("opens and closes Command Palette, Assistant panel, and Side Workspace", async () => {
@@ -825,5 +843,102 @@ describe("desktop shell", () => {
     await wizard.getByRole("heading", { name: copy["wizard.mode.heading"] }).waitFor();
     await close.click();
     await wizard.waitFor({ state: "hidden" });
+  });
+
+  async function openDesktopPage(path: string): Promise<void> {
+    await page.evaluate((hash) => {
+      (globalThis as unknown as { location: { hash: string } }).location.hash = hash;
+    }, path);
+    await page.waitForURL((url) => url.hash === path);
+  }
+
+  it("reads the running node and runner capacity from System", async () => {
+    const copy = catalogs.en;
+    const health = (await apiJson("/v1/health")) as { version: string };
+    await openDesktopPage("#/system");
+    const panel = page.getByRole("tabpanel");
+    const processes = panel.getByRole("table", { name: copy["installation.processes"] });
+    const api = processes.getByRole("row").filter({ hasText: copy["system.apiStatus"] });
+    await api.getByRole("cell", { name: health.version, exact: true }).waitFor();
+    await api.getByText(copy["system.connected"], { exact: true }).waitFor();
+
+    await page.getByRole("tab", { name: copy["installation.resources"] }).click();
+    const { runners } = RunnerList.parse(await apiJson("/v1/runners"));
+    const capacity = runners
+      .filter((runner) => runner.state === "online")
+      .reduce((sum, runner) => sum + runner.maxConcurrency, 0);
+    const available = panel
+      .locator(".dw-key-value-row")
+      .filter({ hasText: copy["installation.slots"] });
+    await available.getByText(String(capacity), { exact: true }).waitFor();
+
+    await page.getByRole("tab", { name: copy["system.tab.licences"] }).click();
+    await panel.getByText("Apache-2.0", { exact: true }).waitFor();
+    await page.getByRole("tab", { name: copy["installation.modules"] }).click();
+    await panel.getByText(copy["installation.modulesEmpty"], { exact: true }).waitFor();
+  });
+
+  it("creates a workspace in the node and opens it from the installation table", async () => {
+    const copy = catalogs.en;
+    const name = "Release verification";
+    await openDesktopPage("#/workspaces");
+    const main = page.locator("main.dw-app__page");
+    await main.getByRole("button", { name: copy["workspace.create"], exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: copy["workspace.create"] });
+    const field = dialog.getByLabel(copy["firstRun.workspace.name"]);
+    const submit = dialog.getByRole("button", { name: copy["workspace.create"], exact: true });
+    await field.fill("   ");
+    await expect.poll(() => submit.isEnabled()).toBe(false);
+    await field.fill(name);
+    await submit.click();
+    await dialog.waitFor({ state: "hidden" });
+
+    const data = WorkspaceList.parse(await apiJson("/v1/workspaces"));
+    expect(data.workspaces.map((workspace) => workspace.name)).toContain(name);
+
+    await page.reload();
+    const table = main.getByRole("table", { name: copy["nav.workspaces"] });
+    await table.getByRole("button", { name, exact: true }).click();
+    await page.waitForURL((url) => url.hash === "#/overview");
+  });
+
+  it("keeps the security preview held until high-risk findings and required checks are resolved", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/board/security");
+    const surface = page.locator(".dw-desktop-workflow");
+    const gate = surface
+      .locator("li.dw-preview-row")
+      .filter({ hasText: copy["lifecycle.security.release"] });
+    async function openFinding(label: string): Promise<void> {
+      await surface
+        .locator("li.dw-preview-row")
+        .filter({ hasText: label })
+        .getByRole("button", { name: copy["common.open"], exact: true })
+        .click();
+    }
+
+    await gate.getByText(copy["lifecycle.security.held"], { exact: true }).waitFor();
+    await openFinding(copy["lifecycle.security.dependency"]);
+    const accept = surface.getByRole("button", {
+      name: copy["lifecycle.security.acceptAction"],
+      exact: true,
+    });
+    await accept.click();
+    await expect.poll(() => accept.isEnabled()).toBe(false);
+    await surface.getByLabel(copy["approvalPreview.reason"]).fill("Upgrade verified in staging.");
+    await surface
+      .getByLabel(copy["lifecycle.security.expires"], { exact: true })
+      .selectOption("30");
+    await accept.click();
+    await surface.getByText(copy["lifecycle.security.accepted"], { exact: true }).waitFor();
+
+    await openFinding(copy["lifecycle.security.secret"]);
+    await surface.getByRole("button", { name: copy["lifecycle.dismiss"], exact: true }).click();
+    await surface.getByText(copy["lifecycle.security.dismissed"], { exact: true }).waitFor();
+    await gate.getByText(copy["lifecycle.security.held"], { exact: true }).waitFor();
+    await surface
+      .getByRole("button", { name: copy["lifecycleFrames.security.setup"], exact: true })
+      .click();
+    await gate.getByText(copy["lifecycle.security.clear"], { exact: true }).waitFor();
   });
 });

@@ -149,6 +149,8 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Desktop window controls and toolbar tooltips respect the system’s reduced-motion preference ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
 - First-run node setup uses Maven Central’s primary download endpoint for the PostgreSQL archive to avoid rate limits on the alternate endpoint ([#143](https://github.com/nasraldin/diwan/pull/143)).
 - On Windows, the node can answer local HTTP requests over its named pipe while listening for the next request. This fixes health checks timing out during service installation ([#134](https://github.com/nasraldin/diwan/pull/134)).
 - The Linux AppImage bundles its launcher dependencies on x64 and ARM64 ([#136](https://github.com/nasraldin/diwan/pull/136)).

@@ -14,7 +14,8 @@ export default defineConfig({
       provider: "v8",
       autoAttachSubprocess: true,
       // Match the compiled app before Vitest remaps coverage to the original source.
-      include: ["src/**/*.{ts,tsx}", "dist/**/*.js"],
+      allowExternal: true,
+      include: ["src/**/*.{ts,tsx}", "dist/**/*.js", "../../packages/ui/src/**/*.{ts,tsx}"],
       excludeAfterRemap: true,
       reportsDirectory: "./coverage/e2e",
       reporter: ["lcov"],
