@@ -25,6 +25,7 @@ import {
   Divider,
   DonutChart,
   ErrorState,
+  GraphNode,
   Kbd,
   KeyboardHintRow,
   LineChart,
@@ -563,6 +564,19 @@ describe("Command Palette search", () => {
 });
 
 describe("domain Figma pattern families", () => {
+  it.each([
+    ["done", "Done", "success"],
+    ["failed", "Failed", "danger"],
+    ["running", "Running", "running"],
+    ["queued", "Queued", "neutral"],
+  ] as const)("shows a %s Graph task with its status label and tone", (state, label, tone) => {
+    const markup = html(
+      <GraphNode taskKey="DIW-747" title="Verify coverage" state={state} stateLabel={label} />,
+    );
+    expect(markup).toContain(`data-state="${state}"`);
+    expect(markup).toContain(`class="dw-tag" data-tone="${tone}">${label}</span>`);
+  });
+
   it("renders work, diff and chain components", () => {
     expect(
       html(<ColumnHeader title="In progress" count={3} state="wip-exceeded" wipLabel="WIP" />),

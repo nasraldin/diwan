@@ -405,6 +405,12 @@ export interface GraphNodeProps {
   className?: string;
 }
 
+const GRAPH_STATE_TONES: Partial<Record<TaskCardState, TagTone>> = {
+  done: "success",
+  failed: "danger",
+  running: "running",
+};
+
 /** *Graph Node* (Figma `86:1194`): dependency DAG task node card. */
 export function GraphNode({
   taskKey,
@@ -425,19 +431,7 @@ export function GraphNode({
     >
       <div className="dw-graph-node__top">
         <span className="dw-graph-node__key dw-mono dw-ltr">{taskKey}</span>
-        <Tag
-          tone={
-            state === "done"
-              ? "success"
-              : state === "failed"
-                ? "danger"
-                : state === "running"
-                  ? "running"
-                  : "neutral"
-          }
-        >
-          {stateLabel}
-        </Tag>
+        <Tag tone={GRAPH_STATE_TONES[state] ?? "neutral"}>{stateLabel}</Tag>
       </div>
       <span className="dw-graph-node__title">{title}</span>
     </button>
