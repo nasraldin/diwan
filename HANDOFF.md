@@ -1,5 +1,13 @@
 # Handoff
 
+## PR test builds as workflow artifacts (branch `ci/pr-desktop-test-artifacts`)
+
+- `.github/workflows/build.yml` uploads the desktop packages of same-repository pull requests as artifacts named `pr-test-<PR number>-desktop-{macos,linux,windows}`, kept 7 days. The macOS app is zipped with `ditto` and is ad-hoc signed, not notarised.
+- Nothing is published as a GitHub Release or tag, and no signing secret is used. Fork pull requests get no artifacts.
+- Checked: `actionlint`, `zizmor --offline` (no findings), `pnpm check:governance` (32 of 32), Prettier on the workflow. Not run: `pnpm verify`, and no PR is open yet.
+- No roadmap task covers this change. Before a PR, the owner should decide whether it needs a row in `docs/15-roadmap-and-tasks.md`.
+- Open question: artifacts need a GitHub login with access to the repository, unlike public Release downloads.
+
 ## Desktop production build warnings (DIW-113)
 
 - Rolldown splits the desktop renderer by package and feature. The largest minified chunk fell from 2,314.85 kB to 436.21 kB with Vite's 500 kB warning threshold.
