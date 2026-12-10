@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { constants } from "node:fs";
 import {
   type FileHandle,
   mkdir,
@@ -209,25 +210,24 @@ export class RunOutbox {
   /** Loads a run's outbox, or null for a folder a crash left before anything was written. */
   static async load(folder: string): Promise<RunOutbox | null> {
     const file = join(folder, "events.jsonl");
-    const exists = await stat(file).then(
-      () => true,
-      () => false,
-    );
-    if (!exists) {
-      // Created (mkdir, meta) but no event file yet: nothing was ever written.
-      await rm(folder, { recursive: true, force: true });
-      return null;
-    }
-    const metaText = await readFile(join(folder, "meta.json"), "utf8").catch(() => null);
-    const meta =
-      metaText === null
-        ? { runId: basename(folder), project: "unknown", createdAt: new Date().toISOString() }
-        : RunMeta.parse(JSON.parse(metaText));
-    const ackedText = await readFile(join(folder, "acked"), "utf8").catch(() => "-1");
-    const parsed = Number.parseInt(ackedText, 10);
-    const acked = Number.isNaN(parsed) ? -1 : parsed;
-    const handle = await open(file, "a+", 0o600);
+    // Open the existing log without O_CREAT. A missing log may belong to a run still being
+    // created, so leave the directory alone. Other failures must reach the caller.
+    let handle: FileHandle;
     try {
+      handle = await open(file, constants.O_RDWR | constants.O_APPEND);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw error;
+    }
+    try {
+      const metaText = await readFile(join(folder, "meta.json"), "utf8").catch(() => null);
+      const meta =
+        metaText === null
+          ? { runId: basename(folder), project: "unknown", createdAt: new Date().toISOString() }
+          : RunMeta.parse(JSON.parse(metaText));
+      const ackedText = await readFile(join(folder, "acked"), "utf8").catch(() => "-1");
+      const parsed = Number.parseInt(ackedText, 10);
+      const acked = Number.isNaN(parsed) ? -1 : parsed;
       const loaded = await loadEvents(handle, file, acked);
       const closed = await stat(join(folder, "closed")).then(
         () => true,

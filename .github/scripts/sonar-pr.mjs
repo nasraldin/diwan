@@ -1,7 +1,7 @@
 // Community Build tracks one branch per project. Seed a private PR project with the exact
 // common ancestor before analyzing its head. Never post a PR analysis to the main project.
 import { execFileSync } from "node:child_process";
-import { appendFileSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { setTimeout } from "node:timers/promises";
 
 const { SONAR_HOST_URL: host, SONAR_TOKEN: token, SONAR_PROJECT_KEY: main } = process.env;
@@ -12,7 +12,7 @@ const output = (name, value) => {
   if (!/^[A-Za-z0-9_-]+$/.test(safeName) || /[\r\n]/.test(safeValue)) {
     throw new Error(`Refusing unsafe GITHUB_OUTPUT entry for ${safeName}`);
   }
-  appendFileSync(process.env.GITHUB_OUTPUT, `${safeName}=${safeValue}\n`);
+  process.stdout.write(`${safeName}=${safeValue}\n`);
 };
 
 async function api(method, path, fields) {
@@ -102,11 +102,11 @@ async function prepare() {
     ps: "500",
   });
   const previous = result.analyses.find((analysis) => analysis.revision === base);
+  if (!previous) git("worktree", "add", "--detach", process.env.BASELINE_DIR, base);
   output("key", key);
   output("analysis", previous?.key || "");
   output("base", base);
   output("date", date);
-  if (!previous) git("worktree", "add", "--detach", process.env.BASELINE_DIR, base);
 }
 
 async function setBaseline() {

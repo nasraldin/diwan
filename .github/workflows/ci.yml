@@ -5,7 +5,7 @@ on:
   workflow_call:
     inputs:
       release:
-        description: "Set by release.yml so Platform CI runs scanners only (avoiding duplicate CodeQL, Scorecard, and SonarQube runs on main)."
+        description: "Set by release.yml so Platform CI runs scanners only (avoiding duplicate SonarQube runs on main)."
         type: boolean
         default: false
     secrets:
@@ -37,7 +37,6 @@ jobs:
       schema: ${{ steps.diff.outputs.schema }}
       desktop: ${{ steps.diff.outputs.desktop }}
       code: ${{ steps.diff.outputs.code }}
-      security_config: ${{ steps.diff.outputs.security_config }}
       tokens: ${{ steps.diff.outputs.tokens }}
     steps:
       - name: Check out
@@ -134,13 +133,9 @@ jobs:
     if: ${{ !inputs.verify_pr && !cancelled() }}
     permissions:
       contents: read
-      actions: read
-      security-events: write
-      id-token: write
-    uses: ./.github/workflows/security.yml # zizmor: ignore[self-repository]
+    uses: ./.github/workflows/quality.yml # zizmor: ignore[self-repository]
     with:
       release: ${{ inputs.release == true }}
       code: ${{ needs.changes.result != 'success' || needs.changes.outputs.code == 'true' }}
-      security_config: ${{ needs.changes.result != 'success' || needs.changes.outputs.security_config == 'true' }}
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

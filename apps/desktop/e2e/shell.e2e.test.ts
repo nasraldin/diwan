@@ -354,6 +354,67 @@ describe("desktop shell", () => {
     await settings.waitFor({ state: "hidden" });
   });
 
+  it("restores appearance choices after the renderer reloads", async () => {
+    const copy = catalogs.en;
+    const root = page.locator("html");
+    const settings = page.locator("dialog.dw-settings-modal[open]");
+    const appearance = settings.locator(".dw-settings-modal__nav").getByRole("button", {
+      name: copy["prefs.nav.appearance"],
+      exact: true,
+    });
+
+    async function openAppearance(): Promise<void> {
+      await page
+        .locator(".dw-sidebar")
+        .getByRole("button", {
+          name: copy["nav.settings"],
+          exact: true,
+        })
+        .click();
+      await appearance.click();
+    }
+
+    async function checkTheme(theme: "dark" | "system", accent: "teal" | "iris"): Promise<void> {
+      await expect
+        .poll(() => root.getAttribute("data-theme"))
+        .toBe(theme === "dark" ? "dark" : null);
+      await expect.poll(() => root.getAttribute("data-accent")).toBe(accent);
+      await expect
+        .poll(() =>
+          page.evaluate(
+            async () => (await (globalThis as unknown as AppWindow).app.preferences.get()).ui,
+          ),
+        )
+        .toMatchObject({ theme, accent });
+    }
+
+    await openAppearance();
+    await settings
+      .getByRole("button", { name: copy["appearance.theme.dark"], exact: true })
+      .click();
+    await expect.poll(() => root.getAttribute("data-theme")).toBe("dark");
+    await settings
+      .getByRole("button", { name: copy["appearance.accent.teal"], exact: true })
+      .click();
+    await checkTheme("dark", "teal");
+
+    await page.reload();
+    await page.locator(".dw-app").waitFor();
+    await checkTheme("dark", "teal");
+
+    await openAppearance();
+    await settings
+      .getByRole("button", { name: copy["appearance.theme.system"], exact: true })
+      .click();
+    await expect.poll(() => root.getAttribute("data-theme")).toBeNull();
+    await settings
+      .getByRole("button", { name: copy["appearance.accent.iris"], exact: true })
+      .click();
+    await checkTheme("system", "iris");
+    await page.keyboard.press("Escape");
+    await settings.waitFor({ state: "hidden" });
+  });
+
   it("opens and closes Command Palette, Assistant panel, and Side Workspace", async () => {
     // Command Palette
     await page.locator(".dw-toolbar-search").click();
@@ -384,6 +445,63 @@ describe("desktop shell", () => {
       .getByRole("button", { name: catalogs.en["common.close"], exact: true })
       .click();
     await sideWs.waitFor({ state: "hidden" });
+  });
+
+  it("validates an import draft and restores it after closing the project wizard", async () => {
+    const copy = catalogs.en;
+    const wizard = page.locator("dialog.dw-project-wizard[open]");
+    const next = wizard.getByRole("button", { name: copy["common.continue"] });
+    const close = wizard.getByRole("button", { name: copy["common.close"], exact: true });
+    const confirm = page.locator("dialog.dw-project-wizard-keep[open]");
+
+    async function openWizard(): Promise<void> {
+      await page.locator(".dw-toolbar-search").click();
+      const palette = page.locator("dialog.dw-cmd-palette[open]");
+      await palette.getByRole("combobox").fill(copy["wizard.title"]);
+      await palette.getByRole("option", { name: new RegExp(copy["wizard.title"]) }).click();
+      await wizard.waitFor({ state: "visible" });
+    }
+
+    await openWizard();
+    await wizard.getByRole("radio", { name: copy["wizard.mode.importTitle"] }).click();
+    await next.click();
+    await expect.poll(() => next.isEnabled()).toBe(false);
+
+    const name = wizard.getByLabel(copy["wizard.basics.nameLabel"]);
+    await name.fill("Release notes");
+    await next.click();
+
+    const remote = wizard.getByLabel(copy["wizard.code.remote"]);
+    await remote.fill("not a URL");
+    await expect.poll(() => next.isEnabled()).toBe(false);
+    await remote.fill("https://example.test/release-notes.git");
+    await wizard.getByLabel(copy["wizard.code.branch"]).fill("stable");
+    await next.click();
+
+    for (const step of ["context", "agents"] as const) {
+      await wizard.getByRole("heading", { name: copy[`wizard.${step}.heading`] }).waitFor();
+      await next.click();
+    }
+
+    const review = wizard.getByRole("heading", { name: copy["wizard.review.heading"] });
+    await review.waitFor();
+    await expect
+      .poll(() => wizard.getByRole("button", { name: copy["wizard.createAction"] }).isEnabled())
+      .toBe(false);
+    await close.click();
+    await confirm.getByRole("button", { name: copy["wizard.keep"], exact: true }).click();
+    await wizard.waitFor({ state: "hidden" });
+
+    await openWizard();
+    await review.waitFor();
+    await close.click();
+    await confirm.getByRole("button", { name: copy["wizard.discard"], exact: true }).click();
+    await wizard.waitFor({ state: "hidden" });
+
+    await openWizard();
+    await wizard.getByRole("heading", { name: copy["wizard.mode.heading"] }).waitFor();
+    await close.click();
+    await wizard.waitFor({ state: "hidden" });
   });
 
   it("navigates sidebar sections without leaving stale active highlights", async () => {

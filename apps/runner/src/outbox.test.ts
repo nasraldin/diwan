@@ -104,6 +104,19 @@ describe("Outbox", () => {
     expect((await Outbox.open(folder)).get(runId)).toBeUndefined();
   });
 
+  it("ignores an incomplete outbox without deleting its directory", async () => {
+    const folder = await root();
+    const runId = crypto.randomUUID();
+    const runFolder = join(folder, runId);
+    await mkdir(runFolder);
+    await writeFile(join(runFolder, "meta.json"), "{}");
+
+    const outbox = await Outbox.open(folder);
+    expect(outbox.get(runId)).toBeUndefined();
+    expect(await readFile(join(runFolder, "meta.json"), "utf8")).toBe("{}");
+    await outbox.release();
+  });
+
   it("drops a torn last line (a crash mid-write), but not damage elsewhere", async () => {
     const folder = await root();
     const runId = crypto.randomUUID();

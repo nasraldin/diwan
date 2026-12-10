@@ -18,7 +18,7 @@ import {
 import { pino } from "pino";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { FakeAdapter, emit } from "../test/fake-adapter.js";
+import { FakeAdapter } from "../test/fake-adapter.js";
 import { fakeGit, withPathFirst } from "../test/fake-git.js";
 import { REAL_GIT } from "../test/real-git.js";
 import { git, homeWithMainClone, runSpec } from "../test/repo.js";
@@ -37,13 +37,14 @@ afterEach(async () => {
 const logger = pino({ level: process.env["APP_TEST_LOG"] ?? "silent" });
 
 const WRITE_HANDOFF = `require('node:fs').writeFileSync('HANDOFF.md', '# Handoff\\n\\n## Status\\nDone.\\n');`;
-const STARTED = emit({ type: "started", payload: { adapter: "fake", adapterVersion: "1.0.0" } });
-const SUCCEEDED = emit({ type: "finished", payload: { outcome: "succeeded" } });
+const STARTED = `console.log('{"type":"started","payload":{"adapter":"fake","adapterVersion":"1.0.0"}}');`;
+const SUCCEEDED = `console.log('{"type":"finished","payload":{"outcome":"succeeded"}}');`;
 const WAIT = "setInterval(() => {}, 1000);";
 
 async function setup(
   script: (spec: RunSpec) => string,
   options: {
+    agentArgs?: string[];
     maxConcurrency?: number;
     adapters?: AgentAdapter[];
     extra?: Partial<RunManagerOptions>;
@@ -54,7 +55,7 @@ async function setup(
   const outbox = await Outbox.open(home.outbox);
   cleanups.push(() => outbox.release());
   const secrets = new FileKeyStore(join(home.internal, "test-secrets"));
-  const adapter = new FakeAdapter(script);
+  const adapter = new FakeAdapter(script, options.agentArgs);
   const runs = new RunManager({
     home,
     outbox,
@@ -76,7 +77,7 @@ describe("RunManager", () => {
   it("runs an agent in its sandbox, stamps seq, checkpoints and finishes", async () => {
     const { home, mainClone, runs, events } = await setup(
       () =>
-        `${STARTED} console.log('compiling…'); ${emit({ type: "activity", payload: { summary: "Writing refund rules" } })} require('node:fs').writeFileSync('refund.ts', 'export {};\\n'); ${WRITE_HANDOFF} ${SUCCEEDED}`,
+        `${STARTED} console.log('compiling…'); console.log('{"type":"activity","payload":{"summary":"Writing refund rules"}}'); require('node:fs').writeFileSync('refund.ts', 'export {};\\n'); ${WRITE_HANDOFF} ${SUCCEEDED}`,
     );
     const spec = runSpec();
     const headBefore = git(mainClone, "rev-parse", "HEAD");
@@ -229,14 +230,21 @@ describe("RunManager", () => {
   });
 
   it("counts usage at the bounds and reports usage past them as USAGE_OUT_OF_RANGE, never sending it (DIW-114)", async () => {
-    const usage = (inputTokens: number, costUsd: number) =>
-      emit({
-        type: "usage",
-        payload: { inputTokens, outputTokens: 1, cacheTokens: 0, costUsd, exact: true },
-      });
+    const usage = (inputTokens: number, costUsd: number): AdapterEvent => ({
+      type: "usage",
+      payload: { inputTokens, outputTokens: 1, cacheTokens: 0, costUsd, exact: true },
+    });
     const { runs, events } = await setup(
       () =>
-        `${STARTED} ${usage(USAGE_EVENT_MAX_TOKENS, USAGE_EVENT_MAX_COST_USD)} ${usage(USAGE_EVENT_MAX_TOKENS + 1, 1)} ${usage(5, USAGE_EVENT_MAX_COST_USD * 2)} ${usage(7, 0.01)} ${WRITE_HANDOFF} ${SUCCEEDED}`,
+        `${STARTED} for (const event of process.argv.slice(1)) console.log(event); ${WRITE_HANDOFF} ${SUCCEEDED}`,
+      {
+        agentArgs: [
+          usage(USAGE_EVENT_MAX_TOKENS, USAGE_EVENT_MAX_COST_USD),
+          usage(USAGE_EVENT_MAX_TOKENS + 1, 1),
+          usage(5, USAGE_EVENT_MAX_COST_USD * 2),
+          usage(7, 0.01),
+        ].map((event) => JSON.stringify(event)),
+      },
     );
     const warn = vi.spyOn(logger, "warn");
     const spec = runSpec();
@@ -578,11 +586,11 @@ describe("RunManager", () => {
     });
 
     it("R10: deleting HANDOFF.md, or leaving it empty, fails the run", async () => {
-      for (const change of [
-        "require('node:fs').rmSync('HANDOFF.md');",
-        "require('node:fs').writeFileSync('HANDOFF.md', '');",
+      for (const script of [
+        `${STARTED} require('node:fs').rmSync('HANDOFF.md'); ${SUCCEEDED}`,
+        `${STARTED} require('node:fs').writeFileSync('HANDOFF.md', ''); ${SUCCEEDED}`,
       ]) {
-        const { runs, events } = await setup(() => `${STARTED} ${change} ${SUCCEEDED}`);
+        const { runs, events } = await setup(() => script);
         const spec = runSpec();
         await runs.start(spec);
         await runs.settled(spec.runId);

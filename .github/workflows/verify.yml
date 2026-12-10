@@ -144,6 +144,11 @@ jobs:
         if: matrix.check == 'go' && inputs.go
         run: pnpm check:go
 
+      - name: Fuzz policy path normalization
+        if: matrix.check == 'go' && inputs.go
+        working-directory: node
+        run: go test ./internal/policy -run '^$' -fuzz '^FuzzNormaliseRepoPath$' -fuzztime 15s
+
       - name: Schema
         if: matrix.check == 'schema' && inputs.schema
         env:
