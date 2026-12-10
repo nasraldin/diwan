@@ -117,6 +117,17 @@ describe("Outbox", () => {
     await outbox.release();
   });
 
+  it("reports a directory in place of the event log and leaves its contents intact", async () => {
+    const folder = await root();
+    const log = join(folder, crypto.randomUUID(), "events.jsonl");
+    await mkdir(log, { recursive: true });
+    const marker = join(log, "diagnostic.txt");
+    await writeFile(marker, "unexpected log structure");
+
+    await expect(Outbox.open(folder)).rejects.toThrow(/events\.jsonl/u);
+    expect(await readFile(marker, "utf8")).toBe("unexpected log structure");
+  });
+
   it("drops a torn last line (a crash mid-write), but not damage elsewhere", async () => {
     const folder = await root();
     const runId = crypto.randomUUID();
@@ -162,7 +173,7 @@ describe("Outbox", () => {
     await again.release();
   });
 
-  it("clears a folder a crash left before any event, and loads one whose meta.json is missing", async () => {
+  it("ignores a folder with no events and loads a log whose meta.json is missing", async () => {
     const folder = await root();
     const empty = crypto.randomUUID();
     await mkdir(join(folder, empty));

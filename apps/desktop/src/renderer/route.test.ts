@@ -53,7 +53,7 @@ describe("desktop navigation", () => {
       [{ page: "run", runId }, `#/runs/${runId}`],
       [{ page: "design" }, "#/design"],
       [{ page: "design", screen: "settings-page" }, "#/design/settings-page"],
-    ] as const satisfies ReadonlyArray<readonly [Route, string]>;
+    ] as const satisfies readonly (readonly [Route, string])[];
     for (const [route, hash] of links) {
       expect(parseRoute(hash)).toEqual(route);
       expect(routeToHash(route)).toBe(hash);
