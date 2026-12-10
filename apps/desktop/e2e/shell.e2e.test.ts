@@ -7,7 +7,9 @@ import { fileURLToPath } from "node:url";
 import {
   CreateOwnerResult,
   DeviceList,
+  Owner,
   type RefreshSessionRequest,
+  Run,
   RunnerEnrollment,
   RunnerList,
   type RunSpec,
@@ -26,7 +28,7 @@ import type { ControlPlaneStatus } from "../src/node/status.js";
 import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
 import { controlNode, stopNode } from "../test/appnode.js";
 import { emptyAppDataDir, eventually } from "../test/helpers.js";
-import { collectRendererCoverage } from "../test/renderer-coverage.js";
+import { type RendererCoverage, collectRendererCoverage } from "../test/renderer-coverage.js";
 
 /**
  * Functional end-to-end tests for the desktop shell: origin security, sign-in,
@@ -117,7 +119,7 @@ let serverUrl: string;
 let harnessRefresh: RefreshSessionRequest;
 let harnessTokens: TokenPair;
 let dataDir: string;
-let saveCoverage: (() => Promise<void>) | undefined;
+let rendererCoverage: RendererCoverage | undefined;
 
 async function bearer(): Promise<string> {
   if (Date.parse(harnessTokens.accessExpiresAt) > Date.now() + 5_000) {
@@ -151,7 +153,7 @@ async function launch(dir: string): Promise<Page> {
     timeout: 60_000,
   });
   const win = await app.firstWindow();
-  saveCoverage = await collectRendererCoverage(win);
+  rendererCoverage = await collectRendererCoverage(win);
   await app.evaluate(({ BrowserWindow }) => {
     BrowserWindow.getAllWindows()[0]?.setContentSize(1440, 900);
   });
@@ -183,6 +185,7 @@ describe("desktop shell", () => {
   const controlledRuns = new Set<string>();
 
   afterEach(async () => {
+    await rendererCoverage?.capture();
     if (controlledRuns.size === 0) return;
     const { runs } = (await apiJson("/v1/runs?scope=active")) as {
       runs: { id: string; handoffFrom: string | null }[];
@@ -296,6 +299,7 @@ describe("desktop shell", () => {
     }, 30_000);
 
     // Reload so the window enters Sign-in with the owner present.
+    await rendererCoverage?.capture();
     await page.reload();
     const password = page.locator('input[type="password"]');
     await password.waitFor({ state: "visible" });
@@ -306,9 +310,12 @@ describe("desktop shell", () => {
 
   afterAll(async () => {
     await daemon?.stop().catch(() => undefined);
-    await saveCoverage?.().catch(() => undefined);
-    await app?.close().catch(() => undefined);
-    if (dataDir) await stopNode(dataDir);
+    try {
+      await rendererCoverage?.stop();
+    } finally {
+      await app?.close().catch(() => undefined);
+      if (dataDir) await stopNode(dataDir);
+    }
   }, 60_000);
 
   it("serves the renderer from the app origin and denies dangerous permissions", async () => {
@@ -419,6 +426,7 @@ describe("desktop shell", () => {
       .click();
     await checkTheme("dark", "teal");
 
+    await rendererCoverage?.capture();
     await page.reload();
     await page.locator(".dw-app").waitFor();
     await checkTheme("dark", "teal");
@@ -801,8 +809,8 @@ describe("desktop shell", () => {
     await expect.poll(overviewProgress, { timeout: 30_000 }).toEqual(progress);
 
     // Quit Electron and verify the run is still active on the node.
-    await saveCoverage?.();
-    saveCoverage = undefined;
+    await rendererCoverage?.stop();
+    rendererCoverage = undefined;
     await app?.close();
     app = undefined;
 
@@ -829,7 +837,15 @@ describe("desktop shell", () => {
     await page.getByText(copy["library.empty.title"], { exact: true }).waitFor();
     const id = await startFixtureRun(title, "report changes");
     controlledRuns.add(id);
-    await openDesktopPage(`#/runs/${id}`);
+    const run = Run.parse(await apiJson(`/v1/runs/${id}`));
+    await page.locator(".dw-toolbar-search").click();
+    const palette = page.getByRole("dialog", { name: copy["palette.placeholder"] });
+    const search = palette.getByRole("combobox");
+    await search.fill(run.taskKey);
+    const exact = palette.getByRole("option", { name: new RegExp(title) });
+    await expect.poll(() => exact.getAttribute("aria-selected")).toBe("true");
+    await search.press("Enter");
+    await page.waitForURL((url) => url.hash === `#/runs/${id}`);
     await page.getByRole("heading", { name: new RegExp(title) }).waitFor();
     const files = page.getByRole("tab", { name: new RegExp(copy["run.tab.files"]) });
     await files.click();
@@ -1066,7 +1082,11 @@ describe("desktop shell", () => {
     await openProjectWizard();
     const wizard = page.locator("dialog.dw-project-wizard[open]");
     const next = wizard.getByRole("button", { name: copy["common.continue"], exact: true });
-    await next.click();
+    await page.keyboard.press("3");
+    await expect.poll(() => wizard.locator('input[value="local"]').isChecked()).toBe(true);
+    await page.keyboard.press("1");
+    await expect.poll(() => wizard.locator('input[value="new"]').isChecked()).toBe(true);
+    await page.keyboard.press("Control+Enter");
     await wizard.getByLabel(copy["wizard.basics.nameLabel"]).fill("Release verification");
     const key = wizard.getByLabel(copy["wizard.basics.key"], { exact: true });
     await key.fill("r");
@@ -1107,6 +1127,12 @@ describe("desktop shell", () => {
     await expect.poll(() => limits.innerText()).toMatch(/Supervised.*\$8.*2 Parallel runs/s);
     await wizard.getByRole("button", { name: "Edit Context", exact: true }).click();
     await expect.poll(() => check.inputValue()).toBe("pnpm test");
+    await wizard.getByLabel(copy["wizard.context.build"], { exact: true }).fill("pnpm build");
+    await next.click();
+    await next.click();
+    await wizard.getByText("2 commands", { exact: true }).waitFor();
+    await plan.getByText("Start with the Python FastAPI template", { exact: true }).waitFor();
+    await expect.poll(() => limits.innerText()).toMatch(/Supervised.*\$8.*2 Parallel runs/s);
 
     await wizard.getByRole("button", { name: copy["common.close"], exact: true }).click();
     await page
@@ -1122,6 +1148,45 @@ describe("desktop shell", () => {
     }, path);
     await page.waitForURL((url) => url.hash === path);
   }
+
+  it("rejects an unknown timezone and reloads the saved owner preference", async () => {
+    const copy = catalogs.en;
+    const original = Owner.parse(await apiJson("/v1/owner")).timezone;
+    const updated = original === "Asia/Riyadh" ? "Asia/Dubai" : "Asia/Riyadh";
+    const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+    const timezone = settings.getByLabel(copy["prefs.account.timezone"]);
+    const save = settings.getByRole("button", { name: copy["common.save"], exact: true });
+
+    async function openAccount(): Promise<void> {
+      await page
+        .locator(".dw-sidebar")
+        .getByRole("button", { name: copy["nav.settings"], exact: true })
+        .click();
+      await settings.getByRole("button", { name: copy["prefs.nav.account"], exact: true }).click();
+      await timezone.waitFor();
+    }
+
+    await openDesktopPage("#/overview");
+    try {
+      await openAccount();
+      await timezone.fill("Unknown/Timezone");
+      await save.click();
+      await settings.getByText(copy["common.error"], { exact: true }).waitFor();
+      expect(Owner.parse(await apiJson("/v1/owner")).timezone).toBe(original);
+
+      await timezone.fill(updated);
+      await save.click();
+      await expect.poll(async () => Owner.parse(await apiJson("/v1/owner")).timezone).toBe(updated);
+      await settings.getByRole("button", { name: copy["common.close"], exact: true }).click();
+      await rendererCoverage?.capture();
+      await page.reload();
+      await openAccount();
+      await expect.poll(() => timezone.inputValue()).toBe(updated);
+    } finally {
+      await apiJson("/v1/owner", { method: "PATCH", body: JSON.stringify({ timezone: original }) });
+      await page.keyboard.press("Escape");
+    }
+  });
 
   it("confirms and revokes a signed-in device through Settings", async () => {
     const copy = catalogs.en;
@@ -1257,6 +1322,7 @@ describe("desktop shell", () => {
     const data = WorkspaceList.parse(await apiJson("/v1/workspaces"));
     expect(data.workspaces.map((workspace) => workspace.name)).toContain(name);
 
+    await rendererCoverage?.capture();
     await page.reload();
     const table = main.getByRole("table", { name: copy["nav.workspaces"] });
     await table.getByRole("button", { name, exact: true }).click();
@@ -1347,6 +1413,45 @@ describe("desktop shell", () => {
     await saved.getByRole("button", { name: copy["wizard.review.edit"], exact: true }).click();
     expect(await event.inputValue()).toBe("opened");
     expect(await action.inputValue()).toBe("task");
+  });
+
+  it("reports a rejected pause on the live Board and moves the run after retry", async () => {
+    const copy = catalogs.en;
+    const title = "Run controlled from Board";
+    const id = await startFixtureRun(title, "work on the board task");
+    controlledRuns.add(id);
+    await openDesktopPage("#/board");
+    const board = page.locator(".dw-board-page");
+    const column = (name: string) =>
+      board.locator("section.dw-board-column").filter({
+        has: page.getByRole("heading", { name, exact: true }),
+      });
+    const active = column(copy["board.col.inProgress"]);
+    await active.getByRole("button", { name: title, exact: true }).press("Enter");
+    const sheet = page.locator("dialog.dw-side-sheet-overlay[open]");
+    await sheet.getByText("Working on task", { exact: true }).waitFor();
+    const pause = sheet.getByRole("button", { name: copy["run.action.pause"], exact: true });
+    refusedPauses.add(id);
+    await pause.click();
+    await sheet.getByRole("alert").getByText(copy["common.error"], { exact: true }).waitFor({
+      timeout: 15_000,
+    });
+    expect(Run.parse(await apiJson(`/v1/runs/${id}`)).state).toBe("running");
+
+    await pause.click();
+    await waitForCheckpoint(id);
+    await sheet.getByRole("button", { name: copy["run.action.resume"], exact: true }).waitFor();
+    await expect.poll(() => sheet.getByRole("alert").count()).toBe(0);
+    await page.keyboard.press("Escape");
+    await sheet.waitFor({ state: "hidden" });
+    await column(copy["board.col.needsYou"])
+      .getByRole("button", { name: title, exact: true })
+      .waitFor();
+    await board.getByRole("tab", { name: copy["board.view.list"], exact: true }).click();
+    await board.locator(".dw-board-list").getByRole("button", { name: title, exact: true }).click();
+    await sheet.getByRole("button", { name: copy["run.action.stop"], exact: true }).click();
+    await waitForCancelled(id);
+    await page.keyboard.press("Escape");
   });
 
   it("finds, sorts, and opens work items, then adds a valid board draft", async () => {

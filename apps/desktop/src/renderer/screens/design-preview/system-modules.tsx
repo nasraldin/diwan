@@ -77,6 +77,20 @@ type Module = (typeof modules)[number];
 const steps = ["fetch", "review", "approve", "installed"] as const;
 type ModuleStage = (typeof steps)[number] | "refused" | "update";
 
+const programByModule: Partial<Record<Module["id"], string>> = {
+  vector: "vector-search serve --port 7711",
+  local: "local-models serve --port 11434",
+};
+
+const installAction: Record<ModuleStage, string> = {
+  fetch: "common.continue",
+  review: "systemRound.continueApprove",
+  approve: "systemControls.module.approveInstall",
+  installed: "systemRound.openModules",
+  refused: "systemRound.continueApprove",
+  update: "systemRound.continueApprove",
+};
+
 const permissions = [
   { section: "programs", commands: ["local-models serve --port 11500", "local-models pull"] },
   { section: "api", keys: ["register", "report"] },
@@ -110,16 +124,11 @@ export function ModulesExample({
   const [installed, setInstalled] = useState(false);
   const blocked = (item: Module) => scenario === "lockdown" && item.source !== "builtIn";
   const enabled = (item: Module) => !blocked(item) && (overrides[item.id] ?? item.enabled);
-  const state = (item: Module) =>
-    blocked(item)
-      ? "stopped"
-      : enabled(item)
-        ? item.state === "stopped" || item.state === "disabled"
-          ? "running"
-          : item.state
-        : item.enabled
-          ? "disabled"
-          : item.state;
+  const state = (item: Module): Module["state"] => {
+    if (blocked(item)) return "stopped";
+    if (!enabled(item)) return item.enabled ? "disabled" : item.state;
+    return item.state === "stopped" || item.state === "disabled" ? "running" : item.state;
+  };
   const badge = (item: Module) => (
     <Tag tone={moduleTone(state(item))}>{t(`systemRound.moduleState.${state(item)}`)}</Tag>
   );
@@ -294,11 +303,7 @@ export function ModulesExample({
                   {
                     title: (
                       <bdi dir="ltr">
-                        {detail.id === "vector"
-                          ? "vector-search serve --port 7711"
-                          : detail.id === "local"
-                            ? "local-models serve --port 11434"
-                            : t("systemRound.moduleSource.builtIn")}
+                        {programByModule[detail.id] ?? t("systemRound.moduleSource.builtIn")}
                       </bdi>
                     ),
                   },
@@ -393,7 +398,8 @@ function ModuleInstall({
   const { t } = useT();
   const [scope, setScope] = useState<"installation" | "workspace">("installation");
   const [workspace, setWorkspace] = useState("work");
-  const stepIndex = stage === "refused" ? 0 : stage === "update" ? 1 : steps.indexOf(stage);
+  const reviewStage = stage === "update" ? "review" : stage;
+  const stepIndex = reviewStage === "refused" ? 0 : steps.indexOf(reviewStage);
   const next = () => {
     if (stage === "approve") onInstalled();
     if (stage === "installed") onClose();
@@ -426,15 +432,7 @@ function ModuleInstall({
           disabled={stage === "refused"}
           onClick={next}
         >
-          {t(
-            stage === "approve"
-              ? "systemControls.module.approveInstall"
-              : stage === "installed"
-                ? "systemRound.openModules"
-                : stage === "fetch"
-                  ? "common.continue"
-                  : "systemRound.continueApprove",
-          )}
+          {t(installAction[stage])}
         </CapsuleButton>
       </PreviewHeading>
       {stage === "refused" && (
@@ -448,20 +446,18 @@ function ModuleInstall({
         <aside className="dw-review-section">
           <SectionHeader label={t("systemRound.installSteps")} />
           <ol className="dw-review-card dw-system-install-steps">
-            {steps.map((step, index) => (
-              <StepItem
-                key={step}
-                label={t(`systemRound.installStep.${step}`)}
-                number={index + 1}
-                state={
-                  index < stepIndex || stage === "installed"
-                    ? "Done"
-                    : index === stepIndex
-                      ? "Current"
-                      : "Upcoming"
-                }
-              />
-            ))}
+            {steps.map((step, index) => {
+              const pending = index === stepIndex ? "Current" : "Upcoming";
+              const done = index < stepIndex || stage === "installed";
+              return (
+                <StepItem
+                  key={step}
+                  label={t(`systemRound.installStep.${step}`)}
+                  number={index + 1}
+                  state={done ? "Done" : pending}
+                />
+              );
+            })}
           </ol>
           {stage === "refused" && (
             <CapsuleButton

@@ -307,10 +307,16 @@ async function clearLeftovers(provider, repo, prefix) {
   }
 }
 
-async function serveJob(guest, provider, config, signal) {
+export async function serveJob(
+  guest,
+  provider,
+  config,
+  signal,
+  registry = { register, unregister, unavailable: registrationUnavailable },
+) {
   const { repo, base, prefix, labels } = config;
   const vm = `${prefix}${String(Math.floor(Date.now() / 1000))}-${randomBytes(2).toString("hex")}`;
-  const registered = register(repo, vm, labels);
+  const registered = registry.register(repo, vm, labels);
   if (registered === null) {
     log("could not register a runner; retrying in 60 s");
     await delay(60_000, undefined, { signal });
@@ -334,7 +340,7 @@ async function serveJob(guest, provider, config, signal) {
       provider,
       vm,
       jit: registered.jit,
-      unavailable: (sessionSignal) => registrationUnavailable(repo, registered.id, sessionSignal),
+      unavailable: (sessionSignal) => registry.unavailable(repo, registered.id, sessionSignal),
       signal,
     });
     completed = done?.code === 0; // A JIT runner removes itself once its job is done.
@@ -349,7 +355,7 @@ async function serveJob(guest, provider, config, signal) {
     try {
       await provider.delete(vm);
     } finally {
-      if (!completed) unregister(repo, registered.id);
+      if (!completed) registry.unregister(repo, registered.id);
     }
   }
 }

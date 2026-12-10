@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Show errors from run actions in the Board detail sheet so owners can retry from the same card ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Show each recorded run artifact once in the desktop Library when a run is both active and recent ([#161](https://github.com/nasraldin/diwan/pull/161)).
 
 - Desktop window controls and toolbar tooltips respect the system’s reduced-motion preference ([#161](https://github.com/nasraldin/diwan/pull/161)).

@@ -334,15 +334,22 @@ jobs:
             /^SF:/ {
               renderer = index($0, "SF:src/renderer/") == 1
               ui = index($0, "SF:../../packages/ui/src/") == 1
+              wizard = $0 == "SF:src/renderer/screens/new-project-steps.tsx"
               if (ui) sub(/^SF:\.\.\/\.\.\//, "SF:")
               else sub(/^SF:/, "SF:apps/desktop/")
             }
             /^DA:/ && $2 > 0 {
               if (renderer) renderer_covered = 1
               if (ui) ui_covered = 1
+              if (wizard) wizard_covered = 1
             }
             { print }
-            END { exit !(renderer_covered && ui_covered) }
+            END {
+              if (!renderer_covered || !ui_covered || !wizard_covered) {
+                print "Electron report is missing executed renderer, shared UI, or project wizard lines" > "/dev/stderr"
+                exit 1
+              }
+            }
           ' apps/desktop/coverage/e2e/lcov.info > desktop-e2e.lcov
           go tool covdata textfmt -i="$GOCOVERDIR" -o=desktop-node-coverage.out
           test -s desktop-node-coverage.out

@@ -8,7 +8,7 @@ Home greets you and shows **Running now**: every run on your machines, live. The
 
 On **Board** or in **Inbox**, press Tab to focus the title of an item and Enter to open it. Other actions, such as **Archive**, have their own buttons.
 
-Press Escape to close a Board detail sheet and return to the card.
+Press Escape to close a Board detail sheet and return to the card. If a run action fails, the sheet shows the error and lets you try again.
 
 ![Home with a run](images/home-running.jpg)
 

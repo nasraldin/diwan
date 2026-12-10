@@ -1,4 +1,4 @@
-import { type ReactNode, useId } from "react";
+import { type KeyboardEventHandler, type ReactNode, useId } from "react";
 
 import { CapsuleButton } from "./capsule-button.js";
 import { cx } from "./cx.js";
@@ -35,6 +35,7 @@ export interface ModalShellProps {
     tone?: "accent" | "danger";
   };
   children: ReactNode;
+  onKeyDown?: KeyboardEventHandler<HTMLDialogElement>;
   className?: string;
 }
 
@@ -55,6 +56,7 @@ export function ModalShell({
   primaryAction,
   children,
   className,
+  onKeyDown,
 }: Readonly<ModalShellProps>): React.JSX.Element {
   const ref = useLightDismissDialog(open);
   const titleId = useId();
@@ -67,6 +69,7 @@ export function ModalShell({
       data-size={size}
       aria-labelledby={titleId}
       aria-describedby={subtitle ? subtitleId : undefined}
+      onKeyDown={onKeyDown}
       onCancel={(e) => {
         if (e.target !== e.currentTarget) return;
         e.preventDefault();

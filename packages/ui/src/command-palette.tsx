@@ -60,6 +60,64 @@ function oneEditAway(query: string, candidate: string): boolean {
   );
 }
 
+/** Keep exact keys ahead of text matches without promoting suggestions to exact results. */
+function findCommands(
+  items: readonly CommandPaletteItem[],
+  trimmed: string,
+  {
+    fallback,
+    suggestLabel,
+    noResultsDescription,
+  }: {
+    fallback: CommandPaletteProps["fallback"];
+    suggestLabel: CommandPaletteProps["suggestLabel"];
+    noResultsDescription: CommandPaletteProps["noResultsDescription"];
+  },
+) {
+  const normalized = trimmed.normalize("NFKC").toLowerCase();
+  const terms = normalized.split(/\s+/);
+  const matches =
+    normalized === ""
+      ? items
+      : items.filter((item) => {
+          const text = [item.title, item.subtitle, item.group, item.keywords, item.matchKey]
+            .join(" ")
+            .normalize("NFKC")
+            .toLowerCase();
+          return terms.every((term) => text.includes(term));
+        });
+  if (matches.length > 0) {
+    const exact = matches.find((item) => item.matchKey?.toLowerCase() === normalized);
+    const filtered =
+      exact === undefined ? matches : [exact, ...matches.filter((item) => item !== exact)];
+    return { hasMatches: true, filtered, emptyDescription: noResultsDescription };
+  }
+  if (fallback !== undefined) {
+    return { hasMatches: false, filtered: fallback.items, emptyDescription: fallback.description };
+  }
+  if (suggestLabel !== undefined && terms.length === 1 && normalized.length >= 4) {
+    const suggestion = items
+      .flatMap(
+        ({ title }) =>
+          title
+            .normalize("NFKC")
+            .toLowerCase()
+            .match(/[\p{L}\p{M}]+/gu) ?? [],
+      )
+      .find((word) => oneEditAway(normalized, word));
+    if (suggestion !== undefined) {
+      return {
+        hasMatches: false,
+        filtered: items.filter(({ title }) =>
+          title.normalize("NFKC").toLowerCase().includes(suggestion),
+        ),
+        emptyDescription: suggestLabel(suggestion),
+      };
+    }
+  }
+  return { hasMatches: false, filtered: matches, emptyDescription: noResultsDescription };
+}
+
 /**
  * *Command Palette* (library 742:29346): 600 px glass palette supporting grouped commands,
  * task-key direct jumps, Ask Assistant fallback (⌘↵) and ↑/↓/↵/Esc navigation.
@@ -97,46 +155,11 @@ export function CommandPalette({
   }, [open]);
 
   const trimmed = query.trim();
-  const normalized = trimmed.normalize("NFKC").toLowerCase();
-  const terms = normalized.split(/\s+/);
-  const matches =
-    normalized === ""
-      ? items
-      : items.filter((item) => {
-          const text = [item.title, item.subtitle, item.group, item.keywords, item.matchKey]
-            .join(" ")
-            .normalize("NFKC")
-            .toLowerCase();
-          return terms.every((term) => text.includes(term));
-        });
-  const exact = matches.find((item) => item.matchKey?.toLowerCase() === normalized);
-  const suggestion =
-    suggestLabel !== undefined &&
-    matches.length === 0 &&
-    terms.length === 1 &&
-    normalized.length >= 4
-      ? items
-          .flatMap(
-            ({ title }) =>
-              title
-                .normalize("NFKC")
-                .toLowerCase()
-                .match(/[\p{L}\p{M}]+/gu) ?? [],
-          )
-          .find((word) => oneEditAway(normalized, word))
-      : undefined;
-  const fallbackResult = matches.length === 0 ? fallback : undefined;
-  const filtered =
-    fallbackResult !== undefined
-      ? fallbackResult.items
-      : suggestion !== undefined
-        ? items.filter(({ title }) => title.normalize("NFKC").toLowerCase().includes(suggestion))
-        : exact === undefined
-          ? matches
-          : [exact, ...matches.filter((item) => item !== exact)];
-  const emptyDescription =
-    fallbackResult?.description ??
-    (suggestion === undefined ? noResultsDescription : suggestLabel?.(suggestion));
+  const { hasMatches, filtered, emptyDescription } = findCommands(items, trimmed, {
+    fallback,
+    suggestLabel,
+    noResultsDescription,
+  });
   const canAsk = onAskAssistant !== undefined && trimmed !== "";
   const ask: CommandPaletteItem | undefined =
     canAsk && askLabel !== undefined
@@ -153,14 +176,18 @@ export function CommandPalette({
       : undefined;
 
   const grouped = new Map<string, CommandPaletteItem[]>();
-  const ordered = ask === undefined ? filtered : askFirst ? [ask, ...filtered] : [...filtered, ask];
+  const ordered = [...filtered];
+  if (ask !== undefined) {
+    if (askFirst) ordered.unshift(ask);
+    else ordered.push(ask);
+  }
   for (const item of ordered) {
     const list = grouped.get(item.group) ?? [];
     list.push(item);
     grouped.set(item.group, list);
   }
   const options = [...grouped.values()].flat();
-  const first = matches.length === 0 && ask !== undefined ? options.indexOf(ask) : 0;
+  const first = !hasMatches && ask !== undefined ? options.indexOf(ask) : 0;
   const active = options.length === 0 ? 0 : Math.min(activeIndex ?? first, options.length - 1);
 
   useEffect(() => {
@@ -243,7 +270,7 @@ export function CommandPalette({
           <Divider />
           {actionPreview?.content}
           <div id={listboxId} role="listbox" className="dw-cmd-palette__list">
-            {matches.length === 0 && actionPreview === undefined && (
+            {!hasMatches && actionPreview === undefined && (
               <div className="dw-cmd-palette__empty">
                 <p className="dw-cmd-palette__empty-title">
                   {trimmed === "" ? (emptyTitle ?? noResultsTitle) : noResultsTitle}

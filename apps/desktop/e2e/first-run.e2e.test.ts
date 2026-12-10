@@ -12,7 +12,7 @@ import type { ControlPlaneStatus, DesktopApi } from "../src/main/api.js";
 import { CONTROL_PLANE_CHANNELS } from "../src/main/channels.js";
 import { stopNode } from "../test/appnode.js";
 import { emptyAppDataDir } from "../test/helpers.js";
-import { collectRendererCoverage } from "../test/renderer-coverage.js";
+import { type RendererCoverage, collectRendererCoverage } from "../test/renderer-coverage.js";
 
 /**
  * Functional end-to-end tests for first-run onboarding and password sign-in.
@@ -38,7 +38,7 @@ const OWNER = {
 };
 
 const running: ElectronApplication[] = [];
-const coverage = new Map<ElectronApplication, () => Promise<void>>();
+const coverage = new Map<ElectronApplication, RendererCoverage>();
 
 async function launch(dataDir: string): Promise<{ app: ElectronApplication; page: Page }> {
   const app = await _electron.launch({
@@ -49,8 +49,8 @@ async function launch(dataDir: string): Promise<{ app: ElectronApplication; page
   });
   running.push(app);
   const page = await app.firstWindow();
-  const saveCoverage = await collectRendererCoverage(page);
-  if (saveCoverage !== undefined) coverage.set(app, saveCoverage);
+  const capture = await collectRendererCoverage(page);
+  if (capture !== undefined) coverage.set(app, capture);
   await app.evaluate(({ BrowserWindow }) => {
     BrowserWindow.getAllWindows()[0]?.setContentSize(1440, 900);
   });
@@ -61,9 +61,9 @@ async function launch(dataDir: string): Promise<{ app: ElectronApplication; page
 
 async function close(app: ElectronApplication): Promise<void> {
   try {
-    const saveCoverage = coverage.get(app);
+    const capture = coverage.get(app);
     coverage.delete(app);
-    await saveCoverage?.();
+    await capture?.stop();
   } finally {
     await app.close();
     const at = running.indexOf(app);

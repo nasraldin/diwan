@@ -14,7 +14,7 @@ import {
 } from "@diwan/ui";
 import { useMemo, useState } from "react";
 
-import { api, useRunEvents } from "../api.js";
+import { api, problemKey, useRunEvents } from "../api.js";
 import { displayText } from "../agent-text.js";
 import { useT } from "../i18n.js";
 import { agentOf, badgeOf, isLive } from "../present.js";
@@ -58,12 +58,16 @@ function RunSheetBody({
   const badge = badgeOf(run.state);
   const cost = formatCost(run.usage);
   const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
 
   const act = async (fn: (id: string) => Promise<Run>) => {
     setBusy(true);
+    setProblem(null);
     try {
       await fn(run.id);
       onActionDone();
+    } catch (error) {
+      setProblem(problemKey(error));
     } finally {
       setBusy(false);
     }
@@ -78,6 +82,7 @@ function RunSheetBody({
         {cost && <span className="dw-type-mono-s dw-ltr">{cost}</span>}
       </div>
 
+      {problem !== null && <InlineAlert tone="Error" title={t("common.error")} body={t(problem)} />}
       <div className="dw-row-gap-8">
         {isLive(run) && (
           <CapsuleButton
@@ -194,6 +199,7 @@ export function BoardScreen(): React.JSX.Element {
   ];
 
   const selectedRun = allRuns.find((r) => r.id === selectedRunId) ?? null;
+  const hasRuns = allRuns.length > 0;
 
   return (
     <>
@@ -270,7 +276,7 @@ export function BoardScreen(): React.JSX.Element {
 
         <InlineAlert tone="Info" title={t("board.runsBackedNotice")} />
 
-        {allRuns.length === 0 ? (
+        {!hasRuns && (
           <EmptyState
             icon="Board"
             title={t("board.empty.title")}
@@ -286,7 +292,8 @@ export function BoardScreen(): React.JSX.Element {
               </CapsuleButton>
             }
           />
-        ) : view === "board" ? (
+        )}
+        {hasRuns && view === "board" && (
           <div className="dw-board-columns">
             {columns.map((col) => (
               <section key={col.id} className="dw-board-column">
@@ -325,7 +332,8 @@ export function BoardScreen(): React.JSX.Element {
               </section>
             ))}
           </div>
-        ) : (
+        )}
+        {hasRuns && view === "list" && (
           <div className="dw-board-list">
             {allRuns.map((run) => {
               const agent = agentOf(run.adapter);
@@ -369,7 +377,9 @@ export function BoardScreen(): React.JSX.Element {
             }
           : {})}
       >
-        {selectedRun !== null && <RunSheetBody run={selectedRun} onActionDone={refresh} />}
+        {selectedRun !== null && (
+          <RunSheetBody key={selectedRun.id} run={selectedRun} onActionDone={refresh} />
+        )}
       </SideSheetShell>
     </>
   );

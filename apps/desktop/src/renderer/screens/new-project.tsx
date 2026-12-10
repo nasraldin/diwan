@@ -200,6 +200,22 @@ export function NewProjectWizardScreen({
         title={t("wizard.title")}
         closeLabel={t("common.close")}
         className="dw-project-wizard"
+        onKeyDown={(event) => {
+          if (!(event.target instanceof Node) || !stage.current?.contains(event.target)) return;
+          if ((event.metaKey || event.ctrlKey) && event.key === "Enter" && canContinue && next) {
+            event.preventDefault();
+            setStep(next);
+          } else if (
+            step === "mode" &&
+            !event.metaKey &&
+            !event.ctrlKey &&
+            !event.altKey &&
+            /^[1-3]$/.test(event.key)
+          ) {
+            const mode = modes[Number(event.key) - 1];
+            if (mode !== undefined) update("mode", mode.id);
+          }
+        }}
       >
         <aside className="dw-project-wizard__rail" aria-label={t("wizard.title")}>
           <p className="dw-type-body-m-strong">{t("wizard.title")}</p>
@@ -240,21 +256,6 @@ export function NewProjectWizardScreen({
           ref={stage}
           tabIndex={-1}
           aria-labelledby="project-wizard-heading"
-          onKeyDown={(event) => {
-            if ((event.metaKey || event.ctrlKey) && event.key === "Enter" && canContinue && next) {
-              event.preventDefault();
-              setStep(next);
-            } else if (
-              step === "mode" &&
-              !event.metaKey &&
-              !event.ctrlKey &&
-              !event.altKey &&
-              /^[1-3]$/.test(event.key)
-            ) {
-              const mode = modes[Number(event.key) - 1];
-              if (mode !== undefined) update("mode", mode.id);
-            }
-          }}
         >
           <div className="dw-project-wizard__scroll" key={step}>
             <div className="dw-project-wizard__intro">

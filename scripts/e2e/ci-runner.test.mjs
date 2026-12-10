@@ -5,6 +5,7 @@ import {
   CI_GUESTS,
   prepareScript,
   runRegisteredGuest,
+  serveJob,
   startScript,
   waitForLostRunner,
 } from "./ci-runner.mjs";
@@ -185,5 +186,102 @@ describe("registered runner session", () => {
     assert.equal(done, null);
     assert.equal(inspections, 2);
     assert.equal(stopped, true);
+  });
+});
+
+describe("ephemeral CI job cleanup", () => {
+  it("unregisters the runner and discards the partial clone when boot fails", async () => {
+    const operations = [];
+    let name;
+    const repo = "example/diwan";
+    const config = { repo, base: "fixture-base", prefix: "fixture-job-", labels: ["self-hosted"] };
+    await serveJob(
+      "linux",
+      {
+        async clone(base, vm) {
+          assert.equal(base, config.base);
+          assert.equal(vm, name);
+          operations.push("clone");
+        },
+        async boot(vm) {
+          assert.equal(vm, name);
+          operations.push("boot");
+          throw new Error("fixture boot failure");
+        },
+        async delete(vm) {
+          assert.equal(vm, name);
+          operations.push("delete");
+        },
+      },
+      config,
+      AbortSignal.timeout(5000),
+      {
+        register(repository, vm, labels) {
+          assert.equal(repository, repo);
+          assert.ok(vm.startsWith(config.prefix));
+          assert.deepEqual(labels, config.labels);
+          name = vm;
+          operations.push("register");
+          return { id: 15, jit: "fixture-config" };
+        },
+        unregister(repository, id) {
+          assert.equal(repository, repo);
+          assert.equal(id, 15);
+          operations.push("unregister");
+        },
+      },
+    );
+    assert.deepEqual(operations, ["register", "clone", "boot", "delete", "unregister"]);
+  });
+
+  it("disposes a finished guest without deleting a registration that GitHub owns", async () => {
+    const operations = [];
+    const config = {
+      repo: "example/diwan",
+      base: "fixture-base",
+      prefix: "fixture-job-",
+      labels: ["self-hosted"],
+    };
+    await serveJob(
+      "linux",
+      {
+        async clone() {
+          operations.push("clone");
+        },
+        async boot() {
+          operations.push("boot");
+          return { child: { kill: () => operations.push("stop") } };
+        },
+        async waitReady() {
+          operations.push("ready");
+        },
+        exec(_vm, script, options) {
+          assert.equal(script, startScript("linux"));
+          operations.push("run");
+          return runCommand(
+            process.execPath,
+            ["-e", 'require("node:fs").readFileSync(0)'],
+            options,
+          );
+        },
+        async delete() {
+          operations.push("delete");
+        },
+      },
+      config,
+      AbortSignal.timeout(5000),
+      {
+        register() {
+          return { id: 15, jit: "fixture-config" };
+        },
+        unavailable() {
+          return Promise.resolve(false);
+        },
+        unregister() {
+          assert.fail("the completed registration belongs to GitHub");
+        },
+      },
+    );
+    assert.deepEqual(operations, ["clone", "boot", "ready", "run", "stop", "delete"]);
   });
 });
