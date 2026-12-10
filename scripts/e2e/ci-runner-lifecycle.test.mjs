@@ -4,20 +4,17 @@ import { once } from "node:events";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
 import { CI_GUESTS } from "./ci-runner.mjs";
-import { accelerator } from "./qemu.mjs";
 
 test(
   "the runner removes a stale registration and cleans up an interrupted job",
   {
-    skip: process.platform === "win32" || "error" in accelerator(process),
+    skip: process.platform === "win32",
     timeout: 10_000,
   },
   async (t) => {
-    const { system } = accelerator(process);
     const dir = mkdtempSync(join(tmpdir(), "diwan-runner-"));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     const bin = join(dir, "bin");
@@ -54,7 +51,7 @@ esac
 `,
     );
     fixture("qemu-img", 'for arg do target=$arg; done\n: > "$target"\n');
-    fixture("qemu-system-" + system, "exec /bin/sleep 10\n");
+    fixture("qemu-system-aarch64", "exec /bin/sleep 10\n");
     fixture(
       "ssh",
       String.raw`for arg do command=$arg; done
@@ -65,8 +62,17 @@ printf '%s\n' "received config" > "$E2E_HOME/ran"
 `,
     );
 
-    const href = fileURLToPath(new URL("./ci-runner.mjs", import.meta.url));
-    const child = spawn(process.execPath, [href, "serve", "linux"], {
+    // The fixture executables exercise the QEMU provider's process and disk lifecycle.
+    // Choose their configured host explicitly so the test needs neither HVF nor /dev/kvm.
+    const importFrom = (path) => JSON.stringify(new URL(path, import.meta.url).href);
+    const program = `
+import { serve } from ${importFrom("./ci-runner.mjs")};
+import { qemuProvider } from ${importFrom("./qemu.mjs")};
+import { USER } from ${importFrom("./ubuntu.mjs")};
+const provider = qemuProvider({ host: { platform: "darwin", arch: "arm64" }, user: USER });
+await serve("linux", provider);
+`;
+    const child = spawn(process.execPath, ["--input-type=module", "--eval", program], {
       env: {
         ...process.env,
         PATH: [bin, "/usr/bin", "/bin"].join(delimiter),

@@ -374,11 +374,11 @@ function serveJobs(run, signal) {
   });
 }
 
-async function serve(guest) {
+export async function serve(guest, hostProvider) {
   const repo = process.env.RUNNER_REPO ?? "";
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo))
     throw new Error("set RUNNER_REPO to the repository, owner/name");
-  const provider = providerFor(guest);
+  const provider = hostProvider ?? providerFor(guest);
   const { system } = provider.acceleration;
   const { base, prefix, labels } = CI_GUESTS[guest];
   if (!(await provider.list()).includes(base)) {
