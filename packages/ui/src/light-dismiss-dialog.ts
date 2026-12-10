@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 
 /** Synchronizes a controlled modal with native Escape and backdrop dismissal requests. */
-export function useLightDismissDialog(open: boolean) {
+export function useLightDismissDialog(open: boolean): RefObject<HTMLDialogElement | null> {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
