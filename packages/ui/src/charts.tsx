@@ -343,6 +343,13 @@ export interface ActivityHeatmapProps extends Omit<ChartFrameProps, "children"> 
   moreLabel?: string;
 }
 
+function firstSelectableDay(weeks: readonly (readonly HeatmapCell[])[]) {
+  const hasTitle = (cell: HeatmapCell) => Boolean(cell.title);
+  const week = weeks.findIndex((cells) => cells.some(hasTitle));
+  const day = weeks[week]?.findIndex(hasTitle) ?? -1;
+  return { week, day };
+}
+
 /** *Activity Heatmap* (library 136:2376): chronological weeks × 7 days using chart/heat/1–4. */
 export function ActivityHeatmap({
   weeks,
@@ -352,7 +359,10 @@ export function ActivityHeatmap({
   moreLabel = "More",
   ...frame
 }: Readonly<ActivityHeatmapProps>): React.JSX.Element {
-  const [focus, setFocus] = useState({ week: 0, day: 0 });
+  const [lastFocus, setFocus] = useState({ week: 0, day: 0 });
+  const focus = weeks[lastFocus.week]?.[lastFocus.day]?.title
+    ? lastFocus
+    : firstSelectableDay(weeks);
   const grid = useRef<HTMLDivElement>(null);
 
   function moveFocus(event: KeyboardEvent<HTMLButtonElement>, week: number, day: number): void {

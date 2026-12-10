@@ -45,6 +45,7 @@ Rules:
 ### Colour and accessibility
 
 The calendar's shading is one hue in steps, readable in every [theme](settings.md#appearance), with the exact value in a tooltip and in a table view for screen readers. It never uses the status colours.
+Tab initially enters the activity grid on its first available date. Arrow keys move between dates in the grid.
 
 ## The Library (FR-95)
 

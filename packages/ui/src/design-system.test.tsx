@@ -173,6 +173,23 @@ describe("charts", () => {
     expect(selectable).toContain('aria-label="Monday, 2 runs" aria-pressed="true" tabindex="0"');
   });
 
+  it("keeps one keyboard entry point when activity starts partway through a week", () => {
+    const markup = html(
+      <ActivityHeatmap
+        title="Activity"
+        weeks={[
+          [{ level: 0 }, { level: 0 }],
+          [{ level: 0 }, { level: 2, title: "Tuesday, 2 runs" }],
+          [{ level: 1, title: "Monday, 1 run" }],
+        ]}
+        onSelectDay={() => undefined}
+      />,
+    );
+    expect(markup).toContain('aria-label="Tuesday, 2 runs" aria-pressed="false" tabindex="0"');
+    expect(markup).toContain('aria-label="Monday, 1 run" aria-pressed="false" tabindex="-1"');
+    expect(markup.match(/tabindex="0"/gu)).toHaveLength(1);
+  });
+
   it("keeps BarChart and DonutChart plot geometry LTR in every direction", () => {
     const bar = html(
       <BarChart

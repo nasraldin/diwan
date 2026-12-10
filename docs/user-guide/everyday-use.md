@@ -73,7 +73,7 @@ Choose **Workflow examples** on a desktop page, or search for the workflow in th
 - On **Board**, choose **Plan a feature**, **Specifications**, **Security**, or **Operations**. From a Run, use the terminal example to try its input and takeover states.
 - Open the Assistant or Inbox workspace from the expand control in its toolbar panel. **Needs you** on Home also links to an approval example.
 - In **Settings**, choose **Explore these settings** to open an example for the selected section. **Workspace settings page** opens the policy layout. The **Language** section links to **Languages & text**.
-- In **Usage**, open **Activity** and use the arrow keys to move through the heatmap or choose **Table** to read the same data.
+- In **Usage**, open **Activity**. Press Tab to enter the heatmap, which starts on the first available date. Use the arrow keys to move between dates or choose **Table** to read the same data.
 - From **Review & create** in the New project wizard, choose **Preview provisioning** to try progress, failure, and ready with the draft you entered. Close it to return to Review.
 - In **System**, choose **Explore system controls** to open the current Processes, Resources, Licences, or Modules example. **Menu bar controls** opens the tray design in the app.
 
