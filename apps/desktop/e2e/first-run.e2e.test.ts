@@ -631,11 +631,17 @@ describe("first run & sign-in", () => {
     it("Conversation: checking, unreachable, reachable, owner already exists", async () => {
       await page.getByRole("button", { name: "Let’s start" }).click();
       await page.locator('.dw-choice-card:has(input[value="server"])').click();
+      const conversation = log(page);
+      const unreachable = conversation.getByText(/Can’t reach this address/);
       await say(page, url(silent));
       await page.getByText("Checking connection…").waitFor();
-      await page.getByText(/Can’t reach this address/).waitFor({ timeout: 30_000 });
-      await say(page, url(closed));
-      await page.getByText(/Can’t reach this address/).waitFor();
+      await unreachable.waitFor({ timeout: 30_000 });
+      const closedUrl = url(closed);
+      await say(page, closedUrl);
+      // Both failures show the same message. Wait for the new address in the transcript
+      // before reading its result so the previous failure cannot satisfy the wait.
+      await conversation.getByText(closedUrl, { exact: true }).waitFor();
+      await unreachable.waitFor();
       await say(page, url(appServer));
       await page.getByText("Connected · no owner yet").waitFor({ timeout: 30_000 });
       ownerExists = true;

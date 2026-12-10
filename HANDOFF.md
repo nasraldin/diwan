@@ -7,7 +7,7 @@
 - The macOS warm runner checks the new pnpm path. A fresh-home bootstrap smoke test went from exit 127 to exit 0.
 - The hash-checked Semgrep installer resolves dependencies with two explicit overrides for vulnerable upstream pins. The local scan completed with 0 findings.
 - Full `pnpm verify` passed formatting, governance, Mermaid, tools, Go build and Go lint. Go integration test `TestExternalNodeMigratesAndKeepsItsOwnerAcrossRestart` hit the client deadline at `CreateFirstAccount`. An isolated rerun with the race detector hit the same deadline. Go code and Go check scripts match the PR head.
-- [Windows x64 E2E](https://github.com/nasraldin/diwan/actions/runs/48543332064/job/149145916888) timed out waiting for the A2 connection status. Its cause is open. The local Windows ARM64 attempt was stopped during tool installation, before the app tests started.
+- [Windows x64 E2E](https://github.com/nasraldin/diwan/actions/runs/48543332064/job/149145916888) timed out waiting for the A2 connection status. The Conversation test now waits for the second address to appear before accepting the repeated unreachable message. This prevents the first result from advancing the test while the second probe is still checking. The transcript and Conversation suites passed all 29 tests. Desktop type-check, lint and governance passed. Windows x64 CI needs the new commit.
 - The review fixes are on `codex/pr-158-review-fixes`. Pushing to [PR #158](https://github.com/nasraldin/diwan/pull/158) needs a separate agent GitHub identity under [agent governance](docs/engineering/agent-governance.md#51-nothing-reaches-main-without-the-maintainer-diw-748). The configured GitHub login belongs to the maintainer.
 
 ## Desktop production build warnings (DIW-113)
