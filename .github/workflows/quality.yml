@@ -120,7 +120,7 @@ jobs:
           bash .github/scripts/check-dco.sh "$range"
 
   windows-coverage:
-    name: Windows Go coverage
+    name: Windows node and desktop coverage
     if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && inputs.code)) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ci-proxmox-windows-x64
     timeout-minutes: 40
@@ -163,6 +163,25 @@ jobs:
         run: |
           node --test --experimental-test-coverage --test-reporter=lcov scripts/e2e/prepared-image.test.mjs scripts/governance/git-path.test.mjs > windows-tools.raw
           sed '/^SF:/ s|\\|/|g' windows-tools.raw > windows-tools.lcov
+      - name: Check the preinstalled pnpm
+        id: pnpm
+        shell: bash
+        run: bash .github/scripts/detect-pnpm.sh >> "$GITHUB_OUTPUT"
+      - name: Set up pnpm
+        if: steps.pnpm.outputs.ready != 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Test the Windows desktop with app coverage
+        shell: bash
+        env:
+          PNPM_STORE: ${{ runner.temp }}/../.ci-pnpm-store
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        run: |
+          pnpm install --frozen-lockfile --prefer-offline --store-dir "$PNPM_STORE"
+          pnpm turbo run build --filter=@diwan/desktop...
+          pnpm --filter @diwan/desktop run test:e2e --coverage \
+            e2e/app.e2e.test.ts e2e/first-run.e2e.test.ts e2e/shell.e2e.test.ts e2e/webauthn-origin.e2e.test.ts
+          bash .github/scripts/normalize-desktop-coverage.sh apps/desktop/coverage/e2e/lcov.info > desktop-windows.lcov
       - name: Upload Windows coverage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -170,6 +189,7 @@ jobs:
           path: |
             windows-coverage.out
             windows-tools.lcov
+            desktop-windows.lcov
           if-no-files-found: error
           retention-days: 1
 
@@ -330,28 +350,7 @@ jobs:
           systemctl --user set-environment "GOCOVERDIR=$GOCOVERDIR"
           TMPDIR="$desktop" GOFLAGS='-ldflags=-w' pnpm --filter @diwan/desktop run test:e2e --coverage \
             e2e/app.e2e.test.ts e2e/first-run.e2e.test.ts e2e/shell.e2e.test.ts e2e/webauthn-origin.e2e.test.ts
-          test -s apps/desktop/coverage/e2e/lcov.info
-          awk -F, '
-            /^SF:/ {
-              renderer = index($0, "SF:src/renderer/") == 1
-              ui = index($0, "SF:../../packages/ui/src/") == 1
-              wizard = $0 == "SF:src/renderer/screens/new-project-steps.tsx"
-              if (ui) sub(/^SF:\.\.\/\.\.\//, "SF:")
-              else sub(/^SF:/, "SF:apps/desktop/")
-            }
-            /^DA:/ && $2 > 0 {
-              if (renderer) renderer_covered = 1
-              if (ui) ui_covered = 1
-              if (wizard) wizard_covered = 1
-            }
-            { print }
-            END {
-              if (!renderer_covered || !ui_covered || !wizard_covered) {
-                print "Electron report is missing executed renderer, shared UI, or project wizard lines" > "/dev/stderr"
-                exit 1
-              }
-            }
-          ' apps/desktop/coverage/e2e/lcov.info > desktop-e2e.lcov
+          bash .github/scripts/normalize-desktop-coverage.sh apps/desktop/coverage/e2e/lcov.info > desktop-e2e.lcov
           go tool covdata textfmt -i="$GOCOVERDIR" -o=desktop-node-coverage.out
           test -s desktop-node-coverage.out
       - name: Upload Linux integration coverage
@@ -534,6 +533,15 @@ jobs:
         with:
           name: sonar-windows-coverage
 
+      - name: Verify the Windows coverage reports
+        run: |
+          for report in windows-coverage.out windows-tools.lcov desktop-windows.lcov; do
+            if ! test -s "$report"; then
+              echo "Missing Windows coverage report: $report" >&2
+              exit 1
+            fi
+          done
+
       - name: Restore the scanner Node runtime
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -554,7 +562,7 @@ jobs:
             -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
             -Dsonar.go.coverage.reportPaths=windows-coverage.out,node-coverage.out,temporal-tool-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out,schema-spike-integration.out,node-service-integration.out,desktop-node-coverage.out
-            -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov,schema-client-tools.lcov,desktop-e2e.lcov
+            -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov,schema-client-tools.lcov,desktop-e2e.lcov,desktop-windows.lcov
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
 
