@@ -312,7 +312,27 @@ describe("first run & sign-in", () => {
       await form.getByLabel("Full name").fill(OWNER.fullName);
       await form.getByLabel("What should the app call you?").fill("Release engineer");
       await form.getByLabel("Email").fill(OWNER.email);
-      await form.getByLabel("Password", { exact: true }).fill(OWNER.password);
+      const password = form.getByLabel("Password", { exact: true });
+      await password.fill("short");
+      await password.press("Tab");
+      const passwordError = form.getByText(
+        "Use at least 12 characters. A short phrase works well",
+        {
+          exact: true,
+        },
+      );
+      const strength = form.locator(".dw-password-strength");
+      const errorId = await passwordError.getAttribute("id");
+      const strengthId = await strength.getAttribute("id");
+      expect(errorId).toBeTruthy();
+      expect(strengthId).toBeTruthy();
+      expect((await password.getAttribute("aria-describedby"))?.split(" ")).toEqual([
+        errorId,
+        strengthId,
+      ]);
+      await password.fill(OWNER.password);
+      await passwordError.waitFor({ state: "hidden" });
+      expect(await password.getAttribute("aria-describedby")).toBe(strengthId);
       const confirmation = form.getByLabel("Confirm password");
       await confirmation.fill("these passwords differ");
       await expect.poll(() => next.isEnabled()).toBe(false);

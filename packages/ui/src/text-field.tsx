@@ -1,5 +1,7 @@
 import {
+  cloneElement,
   type InputHTMLAttributes,
+  type ReactElement,
   type ReactNode,
   type TextareaHTMLAttributes,
   forwardRef,
@@ -43,7 +45,7 @@ interface FieldFrameProps extends FieldAppearance {
   className?: string | undefined;
   disabled?: boolean | undefined;
   multiline?: boolean;
-  control: (attributes: ControlAttributes) => ReactNode;
+  control: ReactElement<ControlAttributes>;
 }
 
 function FieldFrame({
@@ -62,6 +64,9 @@ function FieldFrame({
   const inputId = id ?? generated;
   const noteId = `${inputId}-note`;
   const note = error ?? helper;
+  const description = [note === undefined ? undefined : noteId, control.props["aria-describedby"]]
+    .filter(Boolean)
+    .join(" ");
   const shownStatus = error === undefined ? status : undefined;
   let statusIcon: ReactNode | undefined;
   if (shownStatus === "Validating") {
@@ -82,13 +87,14 @@ function FieldFrame({
         {label}
       </label>
       <div className="dw-text-field__field">
-        {control({
+        {cloneElement(control, {
           id: inputId,
           className: "dw-text-field__input",
           disabled,
           "aria-invalid": error !== undefined || undefined,
           "aria-busy": shownStatus === "Validating" || undefined,
-          "aria-describedby": note === undefined ? undefined : noteId,
+          ...control.props,
+          "aria-describedby": description || undefined,
         })}
         {end !== undefined && <span className="dw-text-field__trailing">{end}</span>}
       </div>
@@ -116,7 +122,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
       className={className}
       id={id}
       disabled={disabled}
-      control={(attributes) => <input ref={ref} {...attributes} {...rest} />}
+      control={<input ref={ref} {...rest} />}
     />
   );
 });
@@ -137,7 +143,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
       id={id}
       disabled={disabled}
       multiline
-      control={(attributes) => <textarea ref={ref} rows={rows} {...attributes} {...rest} />}
+      control={<textarea ref={ref} rows={rows} {...rest} />}
     />
   );
 });

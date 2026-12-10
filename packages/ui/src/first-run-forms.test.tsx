@@ -17,6 +17,7 @@ import {
   RadioGroup,
   RecoveryCodes,
   SegmentedControl,
+  TextArea,
   TextField,
   TimeRange,
 } from "./index.js";
@@ -283,6 +284,30 @@ describe("Text Field (42:104) states", () => {
     expect(markup).toContain('aria-invalid="true"');
     expect(markup).toContain('aria-describedby="f-note"');
     expect(markup).toContain('id="f-note" class="dw-text-field__note">Wrong<');
+  });
+
+  it("announces the password error alongside existing strength guidance", () => {
+    const markup = html(
+      <TextField
+        id="password"
+        type="password"
+        label="Password"
+        error="Use a longer password"
+        aria-describedby="strength"
+      />,
+    );
+    expect(markup).toContain('aria-describedby="password-note strength"');
+    expect(markup).toContain(
+      'id="password-note" class="dw-text-field__note">Use a longer password<',
+    );
+  });
+
+  it("preserves a field error when the caller has no extra guidance yet", () => {
+    const markup = html(
+      <TextArea id="prompt" label="Prompt" error="Enter a prompt" aria-describedby={undefined} />,
+    );
+    expect(markup).toContain('aria-describedby="prompt-note"');
+    expect(markup).toContain('id="prompt-note" class="dw-text-field__note">Enter a prompt<');
   });
 
   it("Validating is busy with a turning Retry; Success shows a check", () => {
