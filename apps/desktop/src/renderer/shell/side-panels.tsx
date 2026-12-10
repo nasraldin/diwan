@@ -527,7 +527,7 @@ export function DockedSideWorkspace(): React.JSX.Element | null {
   const activeRuns = runs ?? [];
   const firstRun = activeRuns[0];
 
-  return (
+  const frame = (
     <SideWorkspaceFrame
       tabs={uiTabs}
       activeTabId={activeId}
@@ -680,5 +680,10 @@ export function DockedSideWorkspace(): React.JSX.Element | null {
         </div>
       )}
     </SideWorkspaceFrame>
+  );
+  return (
+    <div className="dw-app__dock-workspace" data-dock={sideWorkspaceDock}>
+      {frame}
+    </div>
   );
 }

@@ -30,6 +30,8 @@ In a short window, scroll inside the **Start a run** dialog to reach the buttons
 
 Open **Library** to find file changes from recent runs. Select a file entry to open the run that recorded it.
 
+Use **Side Workspace** in the toolbar to see a run’s terminal output or changes alongside the current page. When you close and reopen the panel in the same window, your open tabs and selected tool are still there.
+
 ![A run's timeline](images/run-timeline.jpg)
 
 [عرض هذه الشاشة بالعربية](images/run-timeline-arabic.jpg)

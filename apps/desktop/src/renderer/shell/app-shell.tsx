@@ -946,11 +946,7 @@ export function AppShell({
 
       <main className="dw-app__page">{children}</main>
 
-      {shell.sideWorkspaceOpen && (
-        <div className="dw-app__dock-workspace" data-dock={shell.sideWorkspaceDock}>
-          <DockedSideWorkspace />
-        </div>
-      )}
+      <DockedSideWorkspace />
 
       <div
         ref={askPanelRef}

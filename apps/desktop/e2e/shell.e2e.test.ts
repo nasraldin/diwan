@@ -1050,6 +1050,51 @@ describe("desktop shell", () => {
     await page.getByRole("heading", { name: new RegExp(title) }).waitFor();
   });
 
+  it("keeps live runner output and changes tabs when the Side Workspace reopens", async () => {
+    const copy = catalogs.en;
+    const title = "Check terminal output across docking";
+    const runId = await startFixtureRun(title, "report changes");
+    controlledRuns.add(runId);
+    await openDesktopPage(`#/runs/${runId}`);
+    await page
+      .locator(".dw-timeline-event")
+      .getByText("Working on task", { exact: true })
+      .waitFor();
+    const toggle = page
+      .locator("header.dw-app__toolbar")
+      .getByRole("button", { name: copy["sideWorkspace.toggle"], exact: true });
+    const workspace = page.locator(".dw-side-workspace");
+    await toggle.click();
+    await workspace.getByRole("button", { name: /^Terminal/u }).click();
+    const terminal = workspace.getByRole("tab", { name: title, exact: true });
+    await terminal.waitFor();
+    const output = workspace.locator(".dw-xterm").getByText("$ pnpm test", { exact: true });
+    await output.waitFor();
+
+    await workspace
+      .getByRole("button", { name: copy["sideWorkspace.newTab"], exact: true })
+      .click();
+    await workspace.getByRole("button", { name: /^Changes/u }).click();
+    const changes = workspace.getByRole("tab", { name: copy["sideWorkspace.tool.changes"] });
+    await changes.waitFor();
+    const dock = page.locator(".dw-app__dock-workspace");
+    const nextDock = (await dock.getAttribute("data-dock")) === "bottom" ? "side" : "bottom";
+    const dockLabel =
+      copy[nextDock === "side" ? "sideWorkspace.dockSide" : "sideWorkspace.dockBottom"];
+    await workspace.getByRole("button", { name: dockLabel, exact: true }).click();
+    await expect.poll(() => dock.getAttribute("data-dock")).toBe(nextDock);
+    const close = workspace
+      .locator(".dw-side-workspace__actions")
+      .getByRole("button", { name: copy["common.close"], exact: true });
+    await close.click();
+    await workspace.waitFor({ state: "hidden" });
+    await toggle.click();
+    await expect.poll(() => changes.getAttribute("aria-selected"), { timeout: 5_000 }).toBe("true");
+    await terminal.click();
+    await output.waitFor();
+    await close.click();
+  });
+
   it("pauses a run from Overview and resumes it from its checkpoint", async () => {
     const title = "Run controlled from Overview";
     const id = await startFixtureRun(title, "work on the overview task");

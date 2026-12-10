@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Closing and reopening the Side Workspace keeps the open tabs and the selected tool ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The specification preview and its coverage view agree on which requirement still needs a test ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Runner reconnects and removals keep installation events flowing while waiting for a run to finish updating ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - During setup, screen readers can read the password validation error together with password strength guidance ([#161](https://github.com/nasraldin/diwan/pull/161)).
