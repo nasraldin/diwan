@@ -95,6 +95,10 @@ jobs:
           shopt -s nullglob
           apps=(apps/desktop/release/mac*/*.app)
           test "${#apps[@]}" -eq 1
+          # CSC_IDENTITY_AUTO_DISCOVERY is off, so electron-builder leaves only the linker's signature,
+          # which does not seal the bundle. macOS reports an unsealed app as damaged: seal it ad hoc.
+          codesign --force --deep --sign - "${apps[0]}"
+          codesign --verify --deep --strict "${apps[0]}"
           mkdir -p pr-test
           ditto -c -k --sequesterRsrc --keepParent "${apps[0]}" "pr-test/diwan-pr-$PR-macos-arm64.zip"
 
