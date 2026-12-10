@@ -84,6 +84,33 @@ jobs:
         if: steps.reach.outputs.run == 'true'
         run: ls -ld apps/desktop/release/mac*/*.app
 
+      # A test build for reviewers of this pull request. The app is ad-hoc signed and not notarised,
+      # so macOS asks testers to open it deliberately. ditto keeps the framework symlinks intact.
+      - name: Zip the test build
+        if: steps.reach.outputs.run == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apps=(apps/desktop/release/mac*/*.app)
+          test "${#apps[@]}" -eq 1
+          # CSC_IDENTITY_AUTO_DISCOVERY is off, so electron-builder leaves only the linker's signature,
+          # which does not seal the bundle. macOS reports an unsealed app as damaged: seal it ad hoc.
+          codesign --force --deep --sign - "${apps[0]}"
+          codesign --verify --deep --strict "${apps[0]}"
+          mkdir -p pr-test
+          ditto -c -k --sequesterRsrc --keepParent "${apps[0]}" "pr-test/diwan-pr-$PR-macos-arm64.zip"
+
+      - name: Keep the macOS test build for this pull request
+        if: steps.reach.outputs.run == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-test-${{ github.event.pull_request.number }}-desktop-macos-attempt-${{ github.run_attempt }}
+          path: pr-test/*.zip
+          retention-days: 7
+          if-no-files-found: error
+
   desktop-linux:
     name: desktop (linux)
     if: ${{ !cancelled() }}
@@ -149,6 +176,24 @@ jobs:
       - name: List the packages
         if: steps.reach.outputs.run == 'true'
         run: ls -l apps/desktop/release/*.AppImage apps/desktop/release/*.deb
+
+      # The artifact ZIP drops file permissions. A tar archive keeps the AppImages executable.
+      - name: Archive the AppImages
+        if: steps.reach.outputs.run == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        working-directory: apps/desktop/release
+        run: tar -cf diwan-appimages.tar -- ./*.AppImage
+
+      # A test build for reviewers of this pull request (same-repository pull requests only).
+      - name: Keep the Linux test build for this pull request
+        if: steps.reach.outputs.run == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-test-${{ github.event.pull_request.number }}-desktop-linux-attempt-${{ github.run_attempt }}
+          path: |
+            apps/desktop/release/diwan-appimages.tar
+            apps/desktop/release/*.deb
+          retention-days: 7
+          if-no-files-found: error
 
   desktop-windows:
     name: desktop (windows)
@@ -218,3 +263,13 @@ jobs:
       - name: List the packages
         if: steps.reach.outputs.run == 'true'
         run: ls -l apps/desktop/release/*-setup.exe
+
+      # A test build for reviewers of this pull request (same-repository pull requests only).
+      - name: Keep the Windows test build for this pull request
+        if: steps.reach.outputs.run == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-test-${{ github.event.pull_request.number }}-desktop-windows-attempt-${{ github.run_attempt }}
+          path: apps/desktop/release/*-setup.exe
+          retention-days: 7
+          if-no-files-found: error

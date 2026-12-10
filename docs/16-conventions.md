@@ -65,6 +65,7 @@ Workspace packages use `@diwan/*`, design tokens use `--ds-*`, and application e
   - **swift client** runs only when `packages/contracts/**` changes.
   - **desktop build (linux)** packages the desktop app for Linux (AppImage and `.deb`, x64 and arm64) on the Linux runners when the change reaches `@diwan/desktop`, and always on `main`.
   - **desktop build (windows)** packages it for Windows (NSIS installers, x64 and arm64) in the warm Windows 11 ARM64 QEMU guest on the owner's Mac (DIW-891), on the same rule. It runs Electron tests in the runner's signed-in desktop session.
+  - Desktop build jobs on same-repository pull requests upload test packages under `pr-test-<PR number>-desktop-<os>-attempt-<run attempt>` for seven days. Download them from the workflow run. For Linux, unpack the downloaded ZIP, then run `tar -xf diwan-appimages.tar` to extract the executable AppImages. The `.deb` packages are directly inside the ZIP.
   - **desktop e2e (windows x64)** runs the same Electron suites in the signed-in desktop session of the `ci-windows-x64` Proxmox VM.
   - **desktop e2e (macos)** runs when the change reaches `@diwan/desktop`'s tests by the same `--affected` selection, and always on `main`.
   - **desktop e2e (linux)** runs the suite in Ubuntu 26.04 LTS with GNOME on the owner's Mac. The Proxmox Ubuntu LTS and Fedora x64 jobs each build a native AppImage and run the same suite.
