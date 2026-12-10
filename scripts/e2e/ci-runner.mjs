@@ -307,13 +307,7 @@ async function clearLeftovers(provider, repo, prefix) {
   }
 }
 
-export async function serveJob(
-  guest,
-  provider,
-  config,
-  signal,
-  registry = { register, unregister, unavailable: registrationUnavailable },
-) {
+export async function serveJob(guest, provider, config, signal, registry) {
   const { repo, base, prefix, labels } = config;
   const vm = `${prefix}${String(Math.floor(Date.now() / 1000))}-${randomBytes(2).toString("hex")}`;
   const registered = registry.register(repo, vm, labels);
@@ -398,7 +392,11 @@ async function serve(guest) {
   process.once("SIGTERM", stop);
   try {
     const config = { repo, base, prefix, labels: labels[system] };
-    await serveJobs(() => serveJob(guest, provider, config, control.signal), control.signal);
+    const registry = { register, unregister, unavailable: registrationUnavailable };
+    await serveJobs(
+      () => serveJob(guest, provider, config, control.signal, registry),
+      control.signal,
+    );
   } finally {
     process.off("SIGINT", stop);
     process.off("SIGTERM", stop);

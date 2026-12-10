@@ -107,13 +107,7 @@ export function registerRunnerRoutes(app: FastifyInstance, options: RunnerRouteO
       if (current.revokedAt !== null) return current;
       const updated = await store.update(current.id, { revokedAt: now(), state: "offline" }, tx);
       if (updated === null) throw new Error("revoked runner disappeared");
-      const accounts = await store.listLocalCliAccounts(current.id, tx);
-      const disabled = [];
-      for (const account of accounts) {
-        if (account.state !== "disabled") {
-          disabled.push(await store.updateAccount(account.id, { state: "disabled" }, tx));
-        }
-      }
+      const disabled = await store.disableLocalCliAccounts(current.id, tx);
       await eventLog.append(
         [
           { type: "runner.updated", payload: toRunner(updated) },

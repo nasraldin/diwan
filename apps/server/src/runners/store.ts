@@ -11,7 +11,7 @@ import {
   RunnerTool,
   type RunnerToolName,
 } from "@diwan/contracts";
-import { and, asc, eq, isNull, lt, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, lt, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import type { Database, Executor } from "../db/client.js";
@@ -209,6 +209,21 @@ export class RunnerStore {
       .where(and(eq(providerAccounts.runnerId, runnerId), eq(providerAccounts.kind, "localCli")))
       .for("update");
     return rows.map(toAccountRecord);
+  }
+
+  async disableLocalCliAccounts(runnerId: string, tx: Executor): Promise<ProviderAccount[]> {
+    const rows = await tx
+      .update(providerAccounts)
+      .set({ state: "disabled" })
+      .where(
+        and(
+          eq(providerAccounts.runnerId, runnerId),
+          eq(providerAccounts.kind, "localCli"),
+          ne(providerAccounts.state, "disabled"),
+        ),
+      )
+      .returning();
+    return rows.map((row) => ProviderAccount.parse(toAccountRecord(row)));
   }
 
   async insertLocalCliAccount(
