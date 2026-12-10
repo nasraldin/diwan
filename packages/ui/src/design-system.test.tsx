@@ -10,6 +10,7 @@ import {
   BarChart,
   BrandMark,
   ChainRow,
+  ChartFrame,
   ColumnHeader,
   CommandPalette,
   type CommandPaletteItem,
@@ -25,6 +26,7 @@ import {
   ErrorState,
   Kbd,
   KeyboardHintRow,
+  LineChart,
   LogoWordmark,
   NotificationItem,
   PathField,
@@ -193,6 +195,39 @@ describe("charts", () => {
 
     const empty = html(<BarChart title="Spend" state="empty" emptyTitle="No usage" data={[]} />);
     expect(empty).toContain(">No usage<");
+  });
+
+  it("keeps every trend point inside the plot when the date labels are sparse", () => {
+    const markup = html(
+      <LineChart
+        title="Recorded spend"
+        labels={["June"]}
+        lines={[{ series: 1, points: [-2, 4, 12] }]}
+        maxAxis={8}
+      />,
+    );
+    expect(markup).toContain('role="img" aria-label="Recorded spend"');
+    expect(markup).toContain('points="0.0,144.0 270.0,72.0 540.0,0.0"');
+  });
+
+  it("keeps the retry control visible when a chart cannot load its data", () => {
+    const markup = html(
+      <ChartFrame
+        title="Spend today"
+        state="error"
+        errorTitle="Could not load today’s spend"
+        errorMessage="The node is temporarily offline."
+        retryLabel="Try again"
+        onRetry={() => undefined}
+      >
+        <span>Account breakdown</span>
+      </ChartFrame>,
+    );
+    expect(markup).toContain('role="alert"');
+    expect(markup).toContain("Could not load today’s spend");
+    expect(markup).toContain("The node is temporarily offline.");
+    expect(markup).toContain(">Try again</button>");
+    expect(markup).not.toContain("Account breakdown");
   });
 });
 

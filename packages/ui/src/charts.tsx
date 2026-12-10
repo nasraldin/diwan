@@ -201,14 +201,15 @@ export function LineChart({
   const allVals = lines.flatMap((l) => l.points);
   const peak = Math.max(1, maxAxis ?? Math.max(0, ...allVals));
   const mid = Math.round((peak / 2) * 100) / 100;
-  const count = Math.max(2, labels.length);
+  // Labels can be sparse. Give every measured point a position inside the shared plot.
+  const lastIndex = Math.max(1, labels.length - 1, ...lines.map(({ points }) => points.length - 1));
   const w = 540;
   const h = 144;
 
   const toPolyline = (pts: readonly number[]) =>
     pts
       .map((val, idx) => {
-        const x = count <= 1 ? 0 : (idx / (count - 1)) * w;
+        const x = (idx / lastIndex) * w;
         const y = h - (Math.min(peak, Math.max(0, val)) / peak) * h;
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       })

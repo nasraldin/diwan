@@ -112,6 +112,8 @@ Every directional component has `Direction=LTR|RTL`; colours follow the Color mo
 
 The documentation-derived coverage audit is in [19 · Component coverage](20-component-coverage.md). The unpublished library now contains 153 public component families (icons/brand/archive excluded); Account Meter covers Active, Cooling, Exhausted, Disabled and Error. **Coverage · Review** shows the new patterns in both languages and themes. Full screens remain in the product design files.
 
+Chart plots keep chronological order. Trend charts fit the full series within the plot when the date labels are sparse.
+
 Desktop multiline form fields use the same label, typography, surface and focus states as a Text Field. A Textarea fits its form column and resizes vertically. The Assistant composer has its own glass surface for the message and its actions.
 
 ### 5.1 Sidebar modes and page layout (desktop)
