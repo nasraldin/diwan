@@ -152,6 +152,8 @@ Every change people using the app would notice, newest first. The format follows
 - Desktop window controls and toolbar tooltips respect the system’s reduced-motion preference ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Removing a machine keeps it out of the desktop inventory when its final offline event arrives ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Board cards and Inbox notifications can be opened with the keyboard when they have an action ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Press Escape to dismiss a desktop side sheet and return focus to the control that opened it ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Dragging from inside a desktop dialog to the backdrop keeps the dialog open ([#161](https://github.com/nasraldin/diwan/pull/161)).
 
 - First-run node setup uses Maven Central’s primary download endpoint for the PostgreSQL archive to avoid rate limits on the alternate endpoint ([#143](https://github.com/nasraldin/diwan/pull/143)).
 - On Windows, the node can answer local HTTP requests over its named pipe while listening for the next request. This fixes health checks timing out during service installation ([#134](https://github.com/nasraldin/diwan/pull/134)).

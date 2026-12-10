@@ -11,6 +11,7 @@ import {
   RunnerList,
   type RunSpec,
   TokenPair,
+  UsageSummary,
   WorkspaceList,
 } from "@diwan/contracts";
 import { catalogs } from "@diwan/i18n";
@@ -471,7 +472,14 @@ describe("desktop shell", () => {
     await expect.poll(() => root.getAttribute("data-contrast")).toBe("high");
     await page.keyboard.press("Space");
     await expect.poll(() => root.getAttribute("data-contrast")).toBeNull();
-    await page.keyboard.press("Escape");
+    const bounds = await settings.boundingBox();
+    if (!bounds) throw new Error("Settings dialog has no bounds");
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(4, 4);
+    await page.mouse.up();
+    expect(await settings.isVisible()).toBe(true);
+    await page.mouse.click(4, 4);
     await settings.waitFor({ state: "hidden" });
   });
 
@@ -520,6 +528,58 @@ describe("desktop shell", () => {
     await home.click();
     await expect.poll(() => home.getAttribute("aria-current")).toBe("page");
     await expect.poll(() => usage.getAttribute("aria-current")).toBeNull();
+  });
+
+  it("opens a spelling suggestion by keyboard and uses the assistant to read live node usage", async () => {
+    const copy = catalogs.en;
+    const trigger = page.locator(".dw-toolbar-search");
+    const palette = page.getByRole("dialog", { name: copy["palette.placeholder"] });
+    const search = palette.getByRole("combobox");
+    await trigger.click();
+    await search.fill("libray");
+    await palette
+      .getByText(copy["palette.didYouMean"].replace("{suggestion}", "library"))
+      .waitFor();
+    const suggestion = palette.getByRole("option", { name: copy["nav.library"], exact: true });
+    await search.press("ArrowDown");
+    await expect.poll(() => suggestion.getAttribute("aria-selected")).toBe("true");
+    await search.press("Enter");
+    await page.waitForURL((url) => url.hash === "#/library");
+    await palette.waitFor({ state: "hidden" });
+
+    const query = "Show usage for the current installation";
+    await trigger.click();
+    await search.fill(query);
+    await palette.getByText(copy["palette.noQueryMatches"].replace("{query}", query)).waitFor();
+    await search.press("Control+Enter");
+    await palette.waitFor({ state: "hidden" });
+    const assistant = page.locator(".dw-side-panel");
+    const draft = assistant.getByPlaceholder(copy["assistant.placeholder"]);
+    await expect.poll(() => draft.inputValue()).toBe(query);
+    const usage = UsageSummary.parse(await apiJson("/v1/usage?period=today"));
+    const cost = (usage.totals.exactCostUsd + usage.totals.estimatedCostUsd).toFixed(2);
+    const reply = copy["assistant.local.usageReply"]
+      .replace("{cost}", `$${cost}`)
+      .replace("{accounts}", String(usage.accounts.length));
+    const send = assistant.getByRole("button", { name: copy["assistant.send"], exact: true });
+    await send.click();
+    await assistant.getByText(reply, { exact: true }).waitFor();
+
+    const { runners } = RunnerList.parse(await apiJson("/v1/runners"));
+    const online = runners.filter(({ state }) => state === "online");
+    await draft.fill("Which machines are online?");
+    await send.click();
+    const machines = copy["assistant.local.machinesReply"]
+      .replace("{online}", String(online.length))
+      .replace("{total}", String(runners.length))
+      .replace("{names}", online.map(({ name }) => name).join(", ") || "—");
+    await assistant.getByText(machines, { exact: true }).waitFor();
+    await assistant.getByRole("button", { name: copy["nav.usage"], exact: true }).click();
+    await page.waitForURL((url) => url.hash === "#/usage");
+    await assistant
+      .locator(".dw-side-panel__win-actions")
+      .getByRole("button", { name: copy["common.close"], exact: true })
+      .click();
   });
 
   it("keeps Home readable while the node restarts and refreshes after reconnect", async () => {
@@ -626,9 +686,18 @@ describe("desktop shell", () => {
     await page.locator(".xterm-rows").getByText("fixture failed", { exact: false }).waitFor();
 
     await openDesktopPage("#/board");
-    await page.getByRole("button", { name: title, exact: true }).press("Enter");
+    const card = page.getByRole("button", { name: title, exact: true });
+    await card.press("Enter");
     const details = page.getByRole("complementary", { name: title, exact: true });
     await details.getByRole("heading", { name: title, exact: true }).waitFor();
+    await page.keyboard.press("Escape");
+    await expect.poll(() => details.isVisible()).toBe(false);
+    await expect.poll(() => card.and(page.locator(":focus")).count()).toBe(1);
+    await card.press("Enter");
+    await details.waitFor();
+    await page.mouse.click(4, 4);
+    await expect.poll(() => details.isVisible()).toBe(false);
+    await card.press("Enter");
     await details.getByRole("button", { name: catalogs.en["board.sheet.openFull"] }).press("Enter");
     await page.waitForURL((url) => url.hash === `#/runs/${runId}`);
   });
@@ -1189,6 +1258,11 @@ describe("desktop shell", () => {
     await save.click();
     await editor.waitFor({ state: "hidden" });
     await settings.getByRole("button", { name: "Slate for reviews" }).waitFor();
+    await settings.getByRole("button", { name: copy["desktopTheme.openEditor"] }).click();
+    await accent.getByText("#225588", { exact: true }).waitFor();
+    await page.keyboard.press("Escape");
+    await editor.waitFor({ state: "hidden" });
+    expect(await settings.isVisible()).toBe(true);
     await page.keyboard.press("Escape");
   });
 

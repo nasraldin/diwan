@@ -76,12 +76,11 @@ export function ModalShell({
       data-size={size}
       aria-labelledby={titleId}
       aria-describedby={subtitle ? subtitleId : undefined}
+      closedby="any"
       onCancel={(e) => {
+        if (e.target !== e.currentTarget) return;
         e.preventDefault();
         onOpenChange(false);
-      }}
-      onClick={(e) => {
-        if (e.target === ref.current) onOpenChange(false);
       }}
     >
       <div className="dw-modal-shell__surface">
@@ -222,12 +221,11 @@ export function SettingsModal({
       className={cx("dw-modal-shell dw-settings-modal", className)}
       data-size="1040"
       aria-labelledby={titleId}
+      closedby="any"
       onCancel={(e) => {
+        if (e.target !== e.currentTarget) return;
         e.preventDefault();
         onOpenChange(false);
-      }}
-      onClick={(e) => {
-        if (e.target === ref.current) onOpenChange(false);
       }}
     >
       <div className="dw-settings-modal__surface">
@@ -348,37 +346,57 @@ export function SideSheetShell({
   width = 640,
   children,
   className,
-}: Readonly<SideSheetShellProps>): React.JSX.Element | null {
-  if (!open) return null;
+}: Readonly<SideSheetShellProps>): React.JSX.Element {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  function close(): void {
+    ref.current?.close();
+    onClose();
+  }
+
   return (
-    <div className="dw-side-sheet-overlay" onClick={onClose}>
-      <aside
-        className={cx("dw-side-sheet", className)}
-        data-width={width}
-        aria-label={title}
-        onClick={(e) => {
-          e.stopPropagation();
-        }}
-      >
-        <header className="dw-side-sheet__header">
-          {itemKey && <span className="dw-side-sheet__key dw-mono dw-ltr">{itemKey}</span>}
-          <h2 className="dw-side-sheet__title">{title}</h2>
-          <div className="dw-side-sheet__actions">
-            {onOpenFull && (
-              <GlassIconButton
-                icon="External"
-                size="SM"
-                label={openFullLabel}
-                onClick={onOpenFull}
-              />
-            )}
-            {onMore && <GlassIconButton icon="More" size="SM" label={moreLabel} onClick={onMore} />}
-            <GlassIconButton icon="Close" size="SM" label={closeLabel} onClick={onClose} />
-          </div>
-        </header>
-        <div className="dw-side-sheet__body">{children}</div>
-      </aside>
-    </div>
+    <dialog
+      ref={ref}
+      className="dw-side-sheet-overlay"
+      data-width={width}
+      aria-label={title}
+      closedby="any"
+      onCancel={(event) => {
+        if (event.currentTarget !== event.target) return;
+        event.preventDefault();
+        close();
+      }}
+    >
+      {open && (
+        <aside className={cx("dw-side-sheet", className)} aria-label={title}>
+          <header className="dw-side-sheet__header">
+            {itemKey && <span className="dw-side-sheet__key dw-mono dw-ltr">{itemKey}</span>}
+            <h2 className="dw-side-sheet__title">{title}</h2>
+            <div className="dw-side-sheet__actions">
+              {onOpenFull && (
+                <GlassIconButton
+                  icon="External"
+                  size="SM"
+                  label={openFullLabel}
+                  onClick={onOpenFull}
+                />
+              )}
+              {onMore && (
+                <GlassIconButton icon="More" size="SM" label={moreLabel} onClick={onMore} />
+              )}
+              <GlassIconButton icon="Close" size="SM" label={closeLabel} onClick={close} />
+            </div>
+          </header>
+          <div className="dw-side-sheet__body">{children}</div>
+        </aside>
+      )}
+    </dialog>
   );
 }
 

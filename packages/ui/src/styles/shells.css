@@ -260,29 +260,39 @@
 
 /* Side Sheet Shell */
 .dw-side-sheet-overlay {
-  position: fixed;
+  --dw-side-sheet-inset: var(--ds-space-8);
   inset: 0;
-  z-index: 40;
-  display: flex;
-  justify-content: flex-end;
-  padding: var(--ds-space-8);
+  inline-size: min(640px, calc(100% - 2 * var(--dw-side-sheet-inset)));
+  max-inline-size: none;
+  block-size: calc(100% - 2 * var(--dw-side-sheet-inset));
+  max-block-size: none;
+  margin-block: var(--dw-side-sheet-inset);
+  margin-inline: auto var(--dw-side-sheet-inset);
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: var(--ds-text-primary);
+}
+
+.dw-side-sheet-overlay[data-width="600"] {
+  inline-size: min(600px, calc(100% - 2 * var(--dw-side-sheet-inset)));
+}
+
+.dw-side-sheet-overlay::backdrop {
   background: var(--ds-overlay-scrim-subtle);
 }
 
 .dw-side-sheet {
   display: flex;
   flex-direction: column;
-  inline-size: min(640px, 100%);
+  inline-size: 100%;
   block-size: 100%;
   border-radius: 20px;
   border: 1px solid var(--ds-material-hairline);
   background: var(--ds-bg-surface);
   box-shadow: var(--ds-ui-shadow-md);
   overflow: hidden;
-}
-
-.dw-side-sheet[data-width="600"] {
-  inline-size: min(600px, 100%);
 }
 
 .dw-side-sheet__header {

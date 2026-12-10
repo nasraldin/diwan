@@ -8,6 +8,8 @@ Home greets you and shows **Running now**: every run on your machines, live. The
 
 On **Board** or in **Inbox**, press Tab to focus the title of an item and Enter to open it. Other actions, such as **Archive**, have their own buttons.
 
+Press Escape to close a Board detail sheet and return to the card.
+
 ![Home with a run](images/home-running.jpg)
 
 [عرض هذه الشاشة بالعربية](images/home-running-arabic.jpg)
