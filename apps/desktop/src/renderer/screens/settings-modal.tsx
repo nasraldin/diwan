@@ -700,18 +700,13 @@ export function SettingsModalContainer(): React.JSX.Element {
                   dateStyle: "medium",
                   timeStyle: "short",
                 }).format(new Date(device.lastSeenAt));
-                const statusLabel =
-                  device.revokedAt !== null
-                    ? t("prefs.devices.revoked")
-                    : device.confirmedAt !== null
-                      ? t("prefs.devices.confirmed")
-                      : t("prefs.devices.pending");
-                const kind =
-                  device.platform === "ios"
-                    ? "mobile"
-                    : device.platform === "web"
-                      ? "web"
-                      : "desktop";
+                const activeLabel =
+                  device.confirmedAt === null ? "prefs.devices.pending" : "prefs.devices.confirmed";
+                const statusLabel = t(
+                  device.revokedAt === null ? activeLabel : "prefs.devices.revoked",
+                );
+                const webOrDesktop = device.platform === "web" ? "web" : "desktop";
+                const kind = device.platform === "ios" ? "mobile" : webOrDesktop;
                 return (
                   <DeviceSessionRow
                     key={device.id}
@@ -895,6 +890,7 @@ export function SettingsModalContainer(): React.JSX.Element {
             <SettingsGroup>
               {accounts.map((acc, idx) => {
                 const agent = agentOfProvider(acc.provider);
+                const inactiveStatus = acc.state === "cooling" ? "Cooling" : "Failed";
                 return (
                   <SettingsRow
                     key={acc.id}
@@ -905,13 +901,7 @@ export function SettingsModalContainer(): React.JSX.Element {
                     separator={idx < accounts.length - 1}
                     control={
                       <StatusBadge
-                        status={
-                          acc.state === "active"
-                            ? "Active"
-                            : acc.state === "cooling"
-                              ? "Cooling"
-                              : "Failed"
-                        }
+                        status={acc.state === "active" ? "Active" : inactiveStatus}
                         label={acc.state}
                       />
                     }

@@ -228,29 +228,32 @@ func parseComparisonFields(m map[string]any, prefix string, c *PolicyConditions,
 }
 
 func parseConditionScalars(m map[string]any, prefix string, c *PolicyConditions, issues []parseIssue) []parseIssue {
-	if v, ok := m["provider"].(string); ok {
-		if !knownProviders[v] {
+	if raw, present := m["provider"]; present {
+		v, ok := raw.(string)
+		if !ok || !knownProviders[v] {
 			issues = append(issues, issue(prefix+".provider", invalidValueIssue))
 		} else {
 			c.Provider = &v
 		}
 	}
-	if v, ok := m["profile"].(string); ok && v != "" {
-		c.Profile = &v
+	if raw, present := m["profile"]; present {
+		v, ok := raw.(string)
+		switch {
+		case !ok:
+			issues = append(issues, issue(prefix+".profile", invalidTypeIssue))
+		case v == "":
+			issues = append(issues, issue(prefix+".profile", tooSmallIssue))
+		default:
+			c.Profile = &v
+		}
 	}
-	if v, ok := m["risk"].(string); ok {
-		if !knownRisks[Risk(v)] {
+	if raw, present := m["risk"]; present {
+		v, ok := raw.(string)
+		if !ok || !knownRisks[Risk(v)] {
 			issues = append(issues, issue(prefix+".risk", invalidValueIssue))
 		} else {
 			r := Risk(v)
 			c.Risk = &r
-		}
-	}
-	if v, ok := m["timeWindow"]; ok {
-		tw, iss := parseTimeWindow(v, prefix+".timeWindow")
-		issues = append(issues, iss...)
-		if len(iss) == 0 {
-			c.TimeWindow = &tw
 		}
 	}
 	return issues
@@ -281,6 +284,13 @@ func parseConditions(m map[string]any, prefix string) (PolicyConditions, []parse
 	issues = append(issues, labelIssues...)
 	issues = parseComparisonFields(m, prefix, &c, issues)
 	issues = parseConditionScalars(m, prefix, &c, issues)
+	if v, ok := m["timeWindow"]; ok {
+		tw, iss := parseTimeWindow(v, prefix+".timeWindow")
+		issues = append(issues, iss...)
+		if len(iss) == 0 {
+			c.TimeWindow = &tw
+		}
+	}
 	return c, issues
 }
 

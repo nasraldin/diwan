@@ -149,6 +149,8 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Show each recorded run artifact once in the desktop Library when a run is both active and recent ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
 - Desktop window controls and toolbar tooltips respect the system’s reduced-motion preference ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Removing a machine keeps it out of the desktop inventory when its final offline event arrives ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Board cards and Inbox notifications can be opened with the keyboard when they have an action ([#161](https://github.com/nasraldin/diwan/pull/161)).
@@ -166,6 +168,8 @@ Every change people using the app would notice, newest first. The format follows
 - Bugs and code smells SonarQube found ([#64](https://github.com/nasraldin/diwan/pull/64)).
 
 ### Security
+
+- The Go policy engine rejects malformed provider, profile and risk conditions instead of dropping them ([#161](https://github.com/nasraldin/diwan/pull/161)).
 
 - Reject drive-qualified repository paths after normalization. Preserve the desktop event cursor without persisting the server URL, and recover runner outboxes without deleting an incomplete run folder ([#161](https://github.com/nasraldin/diwan/pull/161)).
 

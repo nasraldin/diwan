@@ -295,6 +295,7 @@ export function InstallationSettingsScreen(): React.JSX.Element {
   const { t } = useT();
   const { openSettings } = useUiPrefs();
   const place = useConnectionPlace();
+  const placeLabel = place?.kind === "this_mac" ? "installation.thisMachine" : "common.loading";
   return (
     <section className="dw-installation-page">
       <InstallationHeading
@@ -314,11 +315,7 @@ export function InstallationSettingsScreen(): React.JSX.Element {
       <SettingsGroup>
         <KeyValueRow
           label={t("installation.where")}
-          value={
-            place?.kind === "server"
-              ? place.host
-              : t(place?.kind === "this_mac" ? "installation.thisMachine" : "common.loading")
-          }
+          value={place?.kind === "server" ? place.host : t(placeLabel)}
         />
         <KeyValueRow label={t("system.communityEdition")} value="Apache-2.0" />
       </SettingsGroup>

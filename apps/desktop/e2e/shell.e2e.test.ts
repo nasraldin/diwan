@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import {
   CreateOwnerResult,
+  DeviceList,
   type RefreshSessionRequest,
   RunnerEnrollment,
   RunnerList,
@@ -67,11 +68,29 @@ process.exit(0);`
             })}
 process.exit(1);`
           : "process.stdin.resume();";
+    const fileEvents =
+      spec.prompt === "report changes"
+        ? [
+            emit({
+              type: "file_changed",
+              payload: { path: "notes.txt", change: "added", previousPath: null },
+            }),
+            emit({
+              type: "file_changed",
+              payload: { path: "notes.txt", change: "modified", previousPath: null },
+            }),
+            emit({
+              type: "file_changed",
+              payload: { path: "obsolete.txt", change: "deleted", previousPath: null },
+            }),
+          ].join("\n")
+        : "";
     return `
       ${emit({ type: "started", payload: { adapter: spec.adapter, adapterVersion: "1.0.0" } })}
       ${emit({ type: "activity", payload: { summary: "Working on task" } })}
       ${emit({ type: "command", payload: { command: "pnpm test", exitCode: 0 } })}
       ${emit({ type: "usage", payload: { inputTokens: 1200, outputTokens: 340, cacheTokens: 0, costUsd: 0.42, exact: true } })}
+      ${fileEvents}
       ${result}`;
   });
   return {
@@ -803,6 +822,40 @@ describe("desktop shell", () => {
     await waitForCancelled(resumedId);
   });
 
+  it("shows runner file changes, keeps the latest change per path, and opens their run from Library", async () => {
+    const copy = catalogs.en;
+    const title = "Run with file changes";
+    const id = await startFixtureRun(title, "report changes");
+    controlledRuns.add(id);
+    await openDesktopPage(`#/runs/${id}`);
+    await page.getByRole("heading", { name: new RegExp(title) }).waitFor();
+    const files = page.getByRole("tab", { name: new RegExp(copy["run.tab.files"]) });
+    await files.click();
+
+    const panel = page.getByRole("tabpanel");
+    const notes = panel.getByRole("listitem").filter({ hasText: "notes.txt" });
+    await notes.getByText(copy["run.file.modified"], { exact: true }).waitFor();
+    await expect.poll(() => notes.count()).toBe(1);
+    await panel
+      .getByRole("listitem")
+      .filter({ hasText: "obsolete.txt" })
+      .getByText(copy["run.file.deleted"], { exact: true })
+      .waitFor();
+
+    await page.getByRole("tab", { name: copy["run.tab.terminal"], exact: true }).click();
+    await page.locator(".xterm-rows").getByText("pnpm test", { exact: false }).waitFor();
+    await openDesktopPage("#/library");
+    const artifacts = page.locator(".dw-library-grid");
+    const entry = artifacts.getByRole("button", { name: "obsolete.txt", exact: true });
+    await expect.poll(() => entry.count()).toBe(1);
+    await page.getByRole("tab", { name: copy["library.tab.skills"] }).click();
+    await page.getByText(copy["library.skillsUnavailable"], { exact: true }).waitFor();
+    await page.getByRole("tab", { name: copy["library.tab.artifacts"] }).click();
+    await entry.press("Enter");
+    await page.waitForURL((url) => url.hash === `#/runs/${id}`);
+    await page.getByRole("heading", { name: new RegExp(title) }).waitFor();
+  });
+
   it("pauses a run from Overview and resumes it from its checkpoint", async () => {
     const title = "Run controlled from Overview";
     const id = await startFixtureRun(title, "work on the overview task");
@@ -1013,6 +1066,49 @@ describe("desktop shell", () => {
     }, path);
     await page.waitForURL((url) => url.hash === path);
   }
+
+  it("confirms and revokes a signed-in device through Settings", async () => {
+    const copy = catalogs.en;
+    const deviceName = "Release verification browser";
+    const signIn = await fetch(`${serverUrl}/v1/auth/sign-in/password`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        password: OWNER.password,
+        twoStepCode: null,
+        device: { name: deviceName, platform: "web", locale: "en" },
+        credential: null,
+      }),
+    });
+    expect(signIn.ok).toBe(true);
+    await signIn.body?.cancel();
+
+    await openDesktopPage("#/app/settings");
+    await page
+      .locator("main.dw-app__page")
+      .getByRole("button", { name: copy["prefs.nav.appearance"], exact: true })
+      .click();
+    const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+    await settings.getByRole("button", { name: copy["prefs.nav.devices"], exact: true }).click();
+    const device = settings.locator(".dw-session-row").filter({ hasText: deviceName });
+    await device.getByText(new RegExp(copy["prefs.devices.pending"])).waitFor();
+    await device.getByRole("button", { name: copy["prefs.devices.confirmAction"] }).click();
+    await device.getByText(copy["prefs.devices.confirmed"], { exact: true }).waitFor();
+
+    const listDevice = async () => {
+      const { devices } = DeviceList.parse(await apiJson("/v1/devices"));
+      return devices.find(({ name }) => name === deviceName);
+    };
+    const confirmed = await listDevice();
+    expect(confirmed?.platform).toBe("web");
+    expect(typeof confirmed?.confirmedAt).toBe("string");
+    expect(confirmed?.revokedAt).toBeNull();
+    await device.getByRole("button", { name: copy["prefs.devices.revokeAction"] }).click();
+    await device.getByText(new RegExp(copy["prefs.devices.revoked"])).waitFor();
+    await expect.poll(() => device.getByRole("button").count()).toBe(0);
+    expect(typeof (await listDevice())?.revokedAt).toBe("string");
+    await settings.getByRole("button", { name: copy["common.close"], exact: true }).click();
+  });
 
   it("reads the running node and runner capacity from System", async () => {
     const copy = catalogs.en;

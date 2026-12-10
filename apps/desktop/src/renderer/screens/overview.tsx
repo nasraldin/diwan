@@ -106,17 +106,15 @@ export function OverviewScreen(): React.JSX.Element {
 
   if (inventoryLoaded && (!setup.complete || reviewSetup)) {
     return (
-      <>
-        <SetupChecklist
-          onShowDashboard={
-            setup.complete
-              ? () => {
-                  setReviewSetup(false);
-                }
-              : undefined
-          }
-        />
-      </>
+      <SetupChecklist
+        onShowDashboard={
+          setup.complete
+            ? () => {
+                setReviewSetup(false);
+              }
+            : undefined
+        }
+      />
     );
   }
 
@@ -227,6 +225,10 @@ export function OverviewScreen(): React.JSX.Element {
             {activeRuns.map((run) => {
               const agent = agentOf(run.adapter);
               const state = runRowState(run.state);
+              const fallbackActivity =
+                state === "Paused" ? "status.paused" : "run.activity.starting";
+              const controlLabel =
+                run.state === "paused" ? "run.action.resume" : "run.action.pause";
               return (
                 <RunRow
                   key={run.id}
@@ -234,11 +236,7 @@ export function OverviewScreen(): React.JSX.Element {
                   agent={<AgentChip provider={agent.provider} agentName={agent.name} />}
                   taskKey={run.taskKey}
                   title={displayText(run.title)}
-                  activity={
-                    run.activity !== ""
-                      ? displayText(run.activity)
-                      : t(state === "Paused" ? "status.paused" : "run.activity.starting")
-                  }
+                  activity={run.activity !== "" ? displayText(run.activity) : t(fallbackActivity)}
                   criteria={run.criteriaProgress.total > 0 ? run.criteriaProgress : null}
                   cost={runCostShort(run.usage, t)}
                   onOpen={() => {
@@ -247,9 +245,7 @@ export function OverviewScreen(): React.JSX.Element {
                   control={
                     !runControlBusy && (isLive(run) || run.state === "paused")
                       ? {
-                          label: t(
-                            run.state === "paused" ? "run.action.resume" : "run.action.pause",
-                          ),
+                          label: t(controlLabel),
                           onClick: () => void toggleRunPause(run),
                         }
                       : undefined

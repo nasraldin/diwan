@@ -13,7 +13,7 @@ These came up while reviewing other products' settings and profile pages. In Diw
 | Tokens and cost per run | **Built**: `usage` run events, summed on the run |
 | The Usage screen | Specified and designed ([S08](../screens/S08-usage.md)): period, KPIs, accounts, charts, budgets. Not built (DIW-114, DIW-507) |
 | An activity calendar, lifetime totals, "how you work" | Not specified |
-| A place to browse files and images | Not specified. Attachments are designed for the Assistant; an artifact store is planned (P26) |
+| Recent run artifacts | **Built**: Library shows file-change events from up to eight distinct runs, with active runs listed first. Each item opens the run. Attachments and stored artifact contents still need the planned artifact store (P26) |
 | The work pane beside a run | Specified on [S04](../screens/S04-run.md): Timeline, Terminal, Files changed. Timeline, a read-only terminal and the file list are built |
 
 ## Activity and insights (FR-94)
@@ -83,9 +83,12 @@ flowchart LR
   rollup["Daily roll-up<br/>computed on the server"]
   usage["Usage screen<br/>Activity · How you work"]
   library["Library screen"]
+  recent["File-change events<br/>up to eight distinct runs"]
   viewers["Viewers by kind<br/>planned · P22"]
 
   events --> rollup
+  events --> recent
+  recent --> library
   runs --> rollup
   rollup --> usage
   attach --> library

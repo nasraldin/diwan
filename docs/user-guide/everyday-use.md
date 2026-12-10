@@ -26,6 +26,8 @@ In a short window, scroll inside the **Start a run** dialog to reach the buttons
 - the **terminal**, the agent's own output, shown as text only;
 - **files** it changed.
 
+Open **Library** to find file changes from recent runs. Select a file entry to open the run that recorded it.
+
 ![A run's timeline](images/run-timeline.jpg)
 
 [عرض هذه الشاشة بالعربية](images/run-timeline-arabic.jpg)
