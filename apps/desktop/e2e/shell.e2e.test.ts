@@ -686,6 +686,24 @@ describe("desktop shell", () => {
     await page.locator(".xterm-rows").getByText("fixture failed", { exact: false }).waitFor();
 
     await openDesktopPage("#/board");
+    const inbox = page
+      .locator("header.dw-app__toolbar")
+      .getByRole("button", { name: catalogs.en["inbox.title"], exact: true });
+    await inbox.click();
+    const panel = page.locator(".dw-side-panel");
+    const notification = panel.locator(".dw-notification-item").filter({ hasText: title });
+    await expect.poll(() => notification.getAttribute("data-read")).toBe("false");
+    await notification.getByRole("button", { name: title, exact: true }).press("Enter");
+    await page.waitForURL((url) => url.hash === `#/runs/${runId}`);
+    await panel.waitFor({ state: "hidden" });
+    await inbox.click();
+    await expect.poll(() => notification.getAttribute("data-read")).toBe("true");
+    await panel
+      .locator(".dw-side-panel__win-actions")
+      .getByRole("button", { name: catalogs.en["common.close"], exact: true })
+      .click();
+
+    await openDesktopPage("#/board");
     const card = page.getByRole("button", { name: title, exact: true });
     await card.press("Enter");
     const details = page.getByRole("complementary", { name: title, exact: true });

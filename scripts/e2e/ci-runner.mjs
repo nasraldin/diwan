@@ -239,7 +239,7 @@ async function registrationUnavailable(repo, id, signal) {
       "--paginate",
       `repos/${repo}/actions/runners`,
       "--jq",
-      String.raw`.runners[] | [.id, .status, .busy] | @tsv`,
+      ".runners[] | [.id, .status, .busy] | @tsv",
     ],
     { quiet: true, timeoutMs: 15_000, signal },
   );

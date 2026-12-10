@@ -11,6 +11,21 @@ import { Divider } from "./primitives.js";
 export type ModalSize =
   "358" | "520" | "568" | "640" | "880" | "900" | "960" | "1040" | "1120" | "full";
 
+function useLightDismissDialog(open: boolean) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog || open === dialog.open) return;
+    if (open) {
+      dialog.closedBy = "any";
+      dialog.showModal();
+    } else {
+      dialog.close();
+    }
+  }, [open]);
+  return ref;
+}
+
 export interface ModalShellProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -55,19 +70,9 @@ export function ModalShell({
   children,
   className,
 }: Readonly<ModalShellProps>): React.JSX.Element {
-  const ref = useRef<HTMLDialogElement>(null);
+  const ref = useLightDismissDialog(open);
   const titleId = useId();
   const subtitleId = useId();
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (open && !el.open) {
-      el.showModal();
-    } else if (!open && el.open) {
-      el.close();
-    }
-  }, [open]);
 
   return (
     <dialog
@@ -76,7 +81,6 @@ export function ModalShell({
       data-size={size}
       aria-labelledby={titleId}
       aria-describedby={subtitle ? subtitleId : undefined}
-      closedby="any"
       onCancel={(e) => {
         if (e.target !== e.currentTarget) return;
         e.preventDefault();
@@ -191,18 +195,8 @@ export function SettingsModal({
   children,
   className,
 }: Readonly<SettingsModalProps>): React.JSX.Element {
-  const ref = useRef<HTMLDialogElement>(null);
+  const ref = useLightDismissDialog(open);
   const titleId = useId();
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (open && !el.open) {
-      el.showModal();
-    } else if (!open && el.open) {
-      el.close();
-    }
-  }, [open]);
 
   const query = searchQuery.trim().toLowerCase();
   const showResults = query !== "" && searchResults !== undefined;
@@ -221,7 +215,6 @@ export function SettingsModal({
       className={cx("dw-modal-shell dw-settings-modal", className)}
       data-size="1040"
       aria-labelledby={titleId}
-      closedby="any"
       onCancel={(e) => {
         if (e.target !== e.currentTarget) return;
         e.preventDefault();
@@ -347,13 +340,7 @@ export function SideSheetShell({
   children,
   className,
 }: Readonly<SideSheetShellProps>): React.JSX.Element {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
+  const ref = useLightDismissDialog(open);
 
   function close(): void {
     ref.current?.close();
@@ -366,7 +353,6 @@ export function SideSheetShell({
       className="dw-side-sheet-overlay"
       data-width={width}
       aria-label={title}
-      closedby="any"
       onCancel={(event) => {
         if (event.currentTarget !== event.target) return;
         event.preventDefault();
