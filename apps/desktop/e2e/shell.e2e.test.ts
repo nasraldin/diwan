@@ -1518,6 +1518,47 @@ describe("desktop shell", () => {
     expect(await action.inputValue()).toBe("task");
   });
 
+  it("keeps a refused run controllable in Agents and shows it in Recent after it stops", async () => {
+    const copy = catalogs.en;
+    const title = "Run controlled from Agents";
+    const id = await startFixtureRun(title, "work on the agents task");
+    controlledRuns.add(id);
+
+    await openDesktopPage("#/agents");
+    const view = page.locator(".dw-agents-page");
+    const filter = (label: string) => view.locator("header").getByText(label, { exact: true });
+    const row = view.locator(".dw-run-row").filter({ hasText: title });
+    const pause = row.getByRole("button", { name: copy["run.action.pause"], exact: true });
+    await filter(copy["agents.filter.active"]).click();
+    await pause.waitFor();
+
+    refusedPauses.add(id);
+    await pause.click();
+    const failed = view
+      .getByRole("alert")
+      .getByText(copy["run.action.pauseFailed"], { exact: true });
+    await failed.waitFor({ timeout: 6_000 });
+    expect(Run.parse(await apiJson(`/v1/runs/${id}`)).state).toBe("running");
+
+    await pause.click();
+    await waitForCheckpoint(id);
+    await failed.waitFor({ state: "hidden" });
+    await filter(copy["inbox.filter.all"]).click();
+    await row.getByRole("button", { name: new RegExp(title) }).click();
+    await page.waitForURL((url) => url.hash === `#/runs/${id}`);
+    await page.getByRole("button", { name: copy["run.action.stop"], exact: true }).click();
+    await waitForCancelled(id);
+
+    await openDesktopPage("#/agents");
+    await filter(copy["agents.filter.active"]).click();
+    await row.waitFor({ state: "hidden" });
+    await filter(copy["agents.filter.recent"]).click();
+    await row.waitFor();
+    expect(
+      await row.getByRole("button", { name: copy["run.action.pause"], exact: true }).count(),
+    ).toBe(0);
+  });
+
   it("reports a rejected pause on the live Board and moves the run after retry", async () => {
     const copy = catalogs.en;
     const title = "Run controlled from Board";

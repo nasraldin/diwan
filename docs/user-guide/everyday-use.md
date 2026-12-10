@@ -6,6 +6,8 @@ Recent failed runs appear under **Needs you**. If Diwan can’t load your runs, 
 
 Home greets you and shows **Running now**: every run on your machines, live. The sidebar holds **Home**, **Board**, **Agents**, **Usage** and **Settings**; its button at the top folds it to icons.
 
+In **Agents**, use the action next to a run to pause or resume it. If the action fails, stay on that run and try again from the same row.
+
 On **Board** or in **Inbox**, press Tab to focus the title of an item and Enter to open it. Other actions, such as **Archive**, have their own buttons.
 
 Press Escape to close a Board detail sheet and return to the card. If a run action fails, the sheet shows the error and lets you try again.

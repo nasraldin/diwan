@@ -1092,6 +1092,8 @@
   "prefs.terminal.subtitle": "حجم خط السجلات وإعدادات عرض الطرفية.",
   "run.action.pause": "إيقاف مؤقت",
   "run.action.resume": "استئناف",
+  "run.action.pauseFailed": "تعذّر إيقاف هذا التشغيل مؤقتًا. حاول مرة أخرى.",
+  "run.action.resumeFailed": "تعذّر استئناف هذا التشغيل. حاول مرة أخرى.",
   "run.action.stop": "إنهاء",
   "run.terminal.liveFallback": "تابع مخرجات التشغيل الحي داخل اللوحة الجانبية.",
   "shell.group.manage": "إدارة",

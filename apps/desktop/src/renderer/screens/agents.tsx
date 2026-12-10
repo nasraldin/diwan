@@ -38,6 +38,7 @@ export function AgentsScreen(): React.JSX.Element {
   const [filter, setFilter] = useState<"all" | "active" | "recent">("all");
   const [enrollment, setEnrollment] = useState<RunnerEnrollment | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [controlError, setControlError] = useState<string | null>(null);
 
   const visibleRuns = useMemo(() => {
     const active = runs ?? [];
@@ -60,9 +61,12 @@ export function AgentsScreen(): React.JSX.Element {
 
   const togglePause = async (runId: string, paused: boolean) => {
     setBusyId(runId);
+    setControlError(null);
     try {
       await (paused ? api.resumeRun(runId) : api.pauseRun(runId));
       refresh();
+    } catch {
+      setControlError(paused ? "run.action.resumeFailed" : "run.action.pauseFailed");
     } finally {
       setBusyId(null);
     }
@@ -133,6 +137,7 @@ export function AgentsScreen(): React.JSX.Element {
           { id: "performance", label: t("management.agents.performance") },
         ]}
       />
+      {controlError !== null && <InlineAlert tone="Error" title={t(controlError)} />}
       {enrollment !== null && (
         <InlineAlert tone="Info" title={t("machines.enrollmentCreated")} body={enrollment.token} />
       )}

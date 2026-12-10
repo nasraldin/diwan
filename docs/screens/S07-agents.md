@@ -17,6 +17,8 @@ Live and Accounts tabs; profiles read-only with quick toggles (pause, concurrenc
 ## Arabic
 Model and provider names stay Latin; table columns mirrored.
 
+The live Agents page keeps a run’s control available after a failed pause or resume and tells the owner which action to retry.
+
 ## Design (Figma — Desktop App › 04 · Agents & Runs)
 Section `105:8191`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
 - Live: active runs grouped by profile, then idle profiles with their last run
