@@ -17,7 +17,9 @@ import { fileURLToPath } from "node:url";
 
 import { WINDOWS_GIT, installWindowsGit } from "./windows-git.mjs";
 import { WINDOWS_USER } from "./autounattend.mjs";
+import { poll } from "./poll.mjs";
 import { STATE, qemuProvider } from "./qemu.mjs";
+import { runCommand } from "./tart.mjs";
 import { USER as UBUNTU_USER, ensureUbuntu } from "./ubuntu.mjs";
 import { ensureWindows } from "./windows.mjs";
 
@@ -209,6 +211,73 @@ const unregister = (repo, id) =>
     },
   );
 
+/** Wait through three minutes of sustained registration loss before checking the guest. */
+export function waitForLostRunner({ unavailable, guestIdle, signal, intervalMs = 60_000 }) {
+  let observations = 0;
+  const checkRegistration = () => unavailable().catch(() => false);
+  return poll(
+    async () => {
+      if (!(await checkRegistration())) {
+        observations = 0;
+        return false;
+      }
+      observations += 1;
+      if (observations < 4 || !(await guestIdle().catch(() => false))) return false;
+      if (await checkRegistration()) return true;
+      observations = 0;
+      return false;
+    },
+    { intervalMs, signal },
+  );
+}
+
+async function registrationUnavailable(repo, id, signal) {
+  const { code, stdout } = await runCommand(
+    hostExecutable("gh"),
+    [
+      "api",
+      "--paginate",
+      `repos/${repo}/actions/runners`,
+      "--jq",
+      String.raw`.runners[] | [.id, .status, .busy] | @tsv`,
+    ],
+    { quiet: true, timeoutMs: 15_000, signal },
+  );
+  if (code !== 0) return false;
+  const registration = stdout.split("\n").find((line) => line.startsWith(`${String(id)}\t`));
+  return registration === undefined || registration.trimEnd() === `${String(id)}\toffline\tfalse`;
+}
+
+async function guestIdle(guest, provider, vm, signal) {
+  const command =
+    guest === "windows"
+      ? `if (Get-CimInstance -ClassName Win32_Process -Filter "Name = 'Runner.Worker.exe'" -ErrorAction Stop) { exit 1 }; exit 0`
+      : 'pgrep -x Runner.Worker >/dev/null; test "$?" -eq 1';
+  const result = await provider.exec(vm, command, { quiet: true, timeoutMs: 10_000, signal });
+  return result.code === 0;
+}
+
+async function runRegisteredGuest(guest, provider, repo, vm, registered, signal) {
+  const session = new AbortController();
+  const sessionSignal = AbortSignal.any([signal, session.signal]);
+  const command = provider.exec(vm, startScript(guest), {
+    signal: sessionSignal,
+    input: Readable.from([`${registered.jit}\n`]),
+    output: (chunk) => process.stdout.write(chunk),
+  });
+  const lost = waitForLostRunner({
+    unavailable: () => registrationUnavailable(repo, registered.id, sessionSignal),
+    guestIdle: () => guestIdle(guest, provider, vm, sessionSignal),
+    signal: sessionSignal,
+  }).then(() => null);
+  try {
+    return await Promise.race([command, lost]);
+  } finally {
+    session.abort();
+    await Promise.allSettled([command, lost]);
+  }
+}
+
 async function clearLeftovers(provider, repo, prefix) {
   // Clones a crash or a restart left behind (their QEMU died with the previous service).
   const runs = join(STATE, "runs");
@@ -251,13 +320,10 @@ async function serveJob(guest, provider, config, signal) {
     signal.throwIfAborted();
     await provider.waitReady(vm, undefined, signal);
     signal.throwIfAborted();
-    const done = await provider.exec(vm, startScript(guest), {
-      signal,
-      input: Readable.from([`${registered.jit}\n`]),
-      output: (chunk) => process.stdout.write(chunk),
-    });
-    completed = done.code === 0; // A JIT runner removes itself once its job is done.
+    const done = await runRegisteredGuest(guest, provider, repo, vm, registered, signal);
+    completed = done?.code === 0; // A JIT runner removes itself once its job is done.
     if (completed) log(`${vm} finished its job`);
+    else if (done === null) log(`${vm} lost its GitHub registration and has no active worker`);
     else log(`${vm}'s runner exited with code ${String(done.code)}`);
   } catch (error) {
     if (!signal.aborted) log(`${vm}: ${error instanceof Error ? error.message : String(error)}`);

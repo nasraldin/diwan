@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { CI_GUESTS, prepareScript, startScript } from "./ci-runner.mjs";
+import { CI_GUESTS, prepareScript, startScript, waitForLostRunner } from "./ci-runner.mjs";
 
 describe("CI runner guests", () => {
   it("records a SHA-256 and a GitHub release URL for every download (the values are the publishers')", () => {
@@ -50,5 +50,54 @@ describe("CI runner guests", () => {
     assert.ok(startScript("windows").includes("run.cmd --jitconfig $jit"));
     assert.match(startScript("linux"), /^read -r jit\n/);
     assert.ok(startScript("linux").includes("WAYLAND_DISPLAY=wayland-0"));
+  });
+});
+
+describe("CI runner recovery", () => {
+  it("releases a lost registration only after four consecutive observations and an idle guest check", async () => {
+    const checks = [];
+    const statuses = [true, true, new Error("GitHub unavailable"), true, true, true, true, true];
+    await waitForLostRunner({
+      unavailable: () => {
+        checks.push("GitHub");
+        const status = statuses.shift();
+        return status instanceof Error ? Promise.reject(status) : Promise.resolve(status);
+      },
+      guestIdle: () => {
+        checks.push("guest");
+        return Promise.resolve(true);
+      },
+      intervalMs: 1,
+      signal: AbortSignal.timeout(1000),
+    });
+    assert.deepEqual(checks, [...Array(7).fill("GitHub"), "guest", "GitHub"]);
+  });
+
+  it("keeps an active guest and waits again if GitHub reports a reconnect", async () => {
+    const stages = [];
+    const statuses = [...Array(5).fill(true), false, ...Array(5).fill(true)];
+    const worker = [false, true, true];
+    await waitForLostRunner({
+      unavailable: () => {
+        stages.push("GitHub");
+        return Promise.resolve(statuses.shift());
+      },
+      guestIdle: () => {
+        stages.push("guest");
+        return Promise.resolve(worker.shift());
+      },
+      intervalMs: 1,
+      signal: AbortSignal.timeout(1000),
+    });
+    assert.deepEqual(stages, [
+      ...Array(4).fill("GitHub"),
+      "guest",
+      "GitHub",
+      "guest",
+      "GitHub",
+      ...Array(4).fill("GitHub"),
+      "guest",
+      "GitHub",
+    ]);
   });
 });

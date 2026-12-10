@@ -51,6 +51,7 @@ The runner shows in GitHub under Settings → Actions → Runners as `ci-windows
 ## Operate
 
 - Log: `~/Library/Logs/qemu-ci-runner-<guest>.log`.
+- If the registration disappears or stays offline and idle for three minutes, the service checks that no Actions worker is running in the guest and confirms the GitHub status again before replacing the clone. An unavailable GitHub lookup or a failed guest probe leaves the VM alone.
 - Stop: `launchctl bootout "gui/$(id -u)/local.ci-runner.qemu.<guest>"`. The service deletes its VM and the idle runner's registration.
 - New script version: repeat the `git archive` line and restart the service (bootout, then bootstrap).
 - New runner or Git version: change the pins in `CI_GUESTS` (`scripts/e2e/ci-runner.mjs`), stop the service, run `prepare` again, start the service.
