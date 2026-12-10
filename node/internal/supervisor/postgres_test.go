@@ -154,6 +154,59 @@ func TestStopsAndLeavesNoProcessBehind(t *testing.T) {
 	}
 }
 
+func TestRestartsPostgresAfterAnIndependentShutdownAndKeepsCommittedData(t *testing.T) {
+	s := startServices(t, t.TempDir())
+	cleanup(t, s)
+	before := s.Postgres.Running()
+	if before == nil {
+		t.Fatal("no running postmaster")
+	}
+	dsn := s.Postgres.DSN(Database)
+	conn, err := pgx.Connect(t.Context(), dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, writeErr := conn.Exec(t.Context(), "CREATE TABLE restart_check AS SELECT 'persisted'::text AS value")
+	closeErr := conn.Close(t.Context())
+	if writeErr != nil || closeErr != nil {
+		t.Fatalf("prepare committed data: write=%v close=%v", writeErr, closeErr)
+	}
+
+	ready := make(chan struct{}, 1)
+	unsubscribe := s.Supervisor.Subscribe(func(status Status) {
+		for _, service := range status.Services {
+			if service.Name == "postgres" && service.State == StateReady && service.Restarts == 1 {
+				select {
+				case ready <- struct{}{}:
+				default:
+				}
+			}
+		}
+	})
+	defer unsubscribe()
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	stop := program(ctx, pgdist.Exe(s.Postgres.Bin, "pg_ctl"), "-D", s.Postgres.dataDir(), "-m", "fast", "-w", "stop")
+	if output, err := stop.CombinedOutput(); err != nil {
+		t.Fatalf("stop the test cluster: %v: %s", err, output)
+	}
+	select {
+	case <-ready:
+	case <-ctx.Done():
+		t.Fatalf("the supervisor did not restore PostgreSQL: %+v", s.Supervisor.Status())
+	}
+	after := s.Postgres.Running()
+	if after == nil || SameProcess(ctx, *before) || !SameProcess(ctx, *after) {
+		t.Fatal("the supervisor did not replace the stopped postmaster")
+	}
+	if s.Postgres.DSN(Database) != dsn {
+		t.Fatal("the database endpoint changed on restart")
+	}
+	if got := queryOne(t, dsn, "SELECT value FROM restart_check"); got != "persisted" {
+		t.Fatalf("lost the committed value: %q", got)
+	}
+}
+
 // node runs the helper as a node on root and returns once it reports ready (or fails), with a
 // function that kills it (-9) and waits until it is gone.
 func node(t *testing.T, root, mode string) (func(), string) {
