@@ -1,19 +1,19 @@
-import { readFileSync } from "node:fs";
-import { Script } from "node:vm";
-import { fileURLToPath } from "node:url";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 
-const filename = fileURLToPath(new URL("./export-variables.js", import.meta.url));
-const exporter = new Script(readFileSync(filename, "utf8"), { filename });
+const exporter = "./export-variables.js";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  vi.resetModules();
+});
 
 it("exports selected collections and resolves colour aliases by variable name", async () => {
-  const log = vi.fn<(value: string) => void>();
-  const error = vi.fn();
-  const result: unknown = exporter.runInNewContext({
-    console: { log, error },
-    figma: {
-      fileKey: "fixture",
-      variables: {
+  const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+  const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  vi.stubGlobal("figma", {
+    fileKey: "fixture",
+    variables: {
         getLocalVariableCollectionsAsync: () =>
           Promise.resolve([
             {
@@ -38,12 +38,11 @@ it("exports selected collections and resolves colour aliases by variable name", 
               valuesByMode: { light: { type: "VARIABLE_ALIAS", id: "primary" } },
             },
           ]),
-      },
     },
   });
-  await Promise.resolve(result);
+  await import(exporter);
 
-  const output: unknown = JSON.parse(log.mock.calls[0]?.[0] ?? "");
+  const output: unknown = JSON.parse(String(log.mock.calls[0]?.[0] ?? ""));
   expect(output).toEqual({
     fileKey: "fixture",
     collections: [
@@ -66,16 +65,13 @@ it("exports selected collections and resolves colour aliases by variable name", 
 });
 
 it("reports a rejected Figma request without emitting a partial export", async () => {
-  const log = vi.fn();
-  const error = vi.fn();
+  const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+  const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
   const failure = new Error("Variable collection unavailable");
-  const result: unknown = exporter.runInNewContext({
-    console: { log, error },
-    figma: {
-      variables: { getLocalVariableCollectionsAsync: () => Promise.reject(failure) },
-    },
+  vi.stubGlobal("figma", {
+    variables: { getLocalVariableCollectionsAsync: () => Promise.reject(failure) },
   });
-  await Promise.resolve(result);
+  await import(exporter);
 
   expect(log).not.toHaveBeenCalled();
   expect(error).toHaveBeenCalledExactlyOnceWith("Could not export Diwan variables from Figma.", failure);

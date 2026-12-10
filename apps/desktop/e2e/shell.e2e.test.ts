@@ -621,6 +621,13 @@ describe("desktop shell", () => {
     await page.getByText("Run failed").waitFor({ timeout: 30_000 });
     await page.getByRole("tab", { name: "Terminal" }).click();
     await page.locator(".xterm-rows").getByText("fixture failed", { exact: false }).waitFor();
+
+    await openDesktopPage("#/board");
+    await page.getByRole("button", { name: title, exact: true }).press("Enter");
+    const details = page.getByRole("complementary", { name: title, exact: true });
+    await details.getByRole("heading", { name: title, exact: true }).waitFor();
+    await details.getByRole("button", { name: catalogs.en["board.sheet.openFull"] }).press("Enter");
+    await page.waitForURL((url) => url.hash === `#/runs/${runId}`);
   });
 
   async function openOverview(): Promise<void> {
@@ -1217,5 +1224,74 @@ describe("desktop shell", () => {
       RunnerList.parse(await apiJson("/v1/runners")).runners.map(({ id }) => id),
     ).not.toContain(connected.id);
     await machine.waitFor({ state: "hidden" });
+  });
+
+  it("keeps the workspace setup draft when closing and reopening a checklist step", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/overview/setup");
+    const checklist = page.locator(".dw-workspace-setup-preview");
+    const machine = checklist
+      .locator(".dw-checklist-item")
+      .filter({ hasText: copy["setup.machine.title"] });
+    const toggle = machine.locator("button.dw-checklist-item__toggle");
+    const folder = machine.getByRole("textbox", { name: copy["glossary.homeFolder"] });
+    const save = machine.getByRole("button", { name: copy["workspaceFrames.saveContinue"] });
+    const project = checklist
+      .locator(".dw-checklist-item")
+      .filter({ hasText: copy["setup.project.title"] });
+    await expect.poll(() => project.getAttribute("data-state")).toBe("locked");
+    await folder.fill(" ");
+    await expect.poll(() => save.isEnabled()).toBe(false);
+    await folder.fill("~/Workspace draft");
+    await toggle.click();
+    await folder.waitFor({ state: "hidden" });
+    await toggle.press("Enter");
+    await expect.poll(() => folder.inputValue()).toBe("~/Workspace draft");
+    await save.click();
+    await expect.poll(() => machine.getAttribute("data-state")).toBe("done");
+    await expect.poll(() => project.getAttribute("data-state")).toBe("locked");
+  });
+
+  it("updates the profile table when a draft disables repository skills", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/agents/profiles");
+    const table = page.getByRole("table", { name: copy["management.agents.profiles"] });
+    const builder = table.getByRole("row").filter({ hasText: copy["agentScenes.implementer"] });
+    const profile = builder.getByRole("button", { name: copy["management.role.builder"] });
+    const sheet = page.getByRole("complementary", { name: copy["management.role.builder"] });
+    await builder.getByRole("cell", { name: "6", exact: true }).waitFor();
+    await profile.press("Enter");
+    const skills = sheet.getByRole("switch", { name: copy["management.profile.repoSkills"] });
+    await expect.poll(() => skills.getAttribute("aria-checked")).toBe("true");
+    await skills.click();
+    await sheet.getByRole("button", { name: copy["common.save"], exact: true }).click();
+    await sheet.waitFor({ state: "hidden" });
+    await builder.getByRole("cell", { name: "0", exact: true }).waitFor();
+    await profile.press("Enter");
+    await expect.poll(() => skills.getAttribute("aria-checked")).toBe("false");
+    await sheet.getByRole("button", { name: copy["common.close"], exact: true }).click();
+  });
+
+  it("requires minimum memory allocations and confirms the settings after a restart decision", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/system/controls?section=resources");
+    const panel = page.getByRole("tabpanel", { name: copy["installation.resources"] });
+    const postgres = panel.getByRole("spinbutton", {
+      name: copy["systemRound.limitFor"].replace("{component}", "postgres"),
+      exact: true,
+    });
+    const save = panel.getByRole("button", { name: copy["common.save"], exact: true });
+    await postgres.fill("0.25");
+    await expect.poll(() => postgres.getAttribute("aria-invalid")).toBe("true");
+    await expect.poll(() => save.isEnabled()).toBe(false);
+    await postgres.fill("0.75");
+    await expect.poll(() => postgres.getAttribute("aria-invalid")).toBeNull();
+    await save.click();
+    await panel
+      .getByRole("button", { name: copy["systemControls.restartLater"], exact: true })
+      .click();
+    await panel.getByText(copy["lifecycle.saved"], { exact: true }).waitFor();
+    await expect.poll(() => postgres.inputValue()).toBe("0.75");
+    await expect.poll(() => save.isEnabled()).toBe(false);
   });
 });

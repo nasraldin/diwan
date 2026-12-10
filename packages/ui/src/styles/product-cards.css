@@ -1,6 +1,30 @@
 /* Product cards & rows from Figma Cards, Work, Notifications & Product Patterns */
 
+.dw-card-open {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.dw-card-open::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ds-radius-lg);
+  content: "";
+}
+
+.dw-task-card__question button,
+.dw-notification-item__actions button {
+  position: relative;
+  z-index: 1;
+}
+
 .dw-task-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--ds-space-10);
@@ -8,7 +32,6 @@
   border-radius: var(--ds-radius-lg);
   border: 1px solid var(--ds-material-hairline);
   background: var(--ds-material-group);
-  cursor: pointer;
   transition:
     border-color 120ms ease,
     background-color 120ms ease;
@@ -221,6 +244,7 @@
 
 /* Notification Item */
 .dw-notification-item {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: var(--ds-space-10);
@@ -228,7 +252,6 @@
   border-radius: var(--ds-radius-lg);
   border: 1px solid var(--ds-material-hairline);
   background: var(--ds-material-group);
-  cursor: pointer;
 }
 
 .dw-notification-item[data-read="false"] {

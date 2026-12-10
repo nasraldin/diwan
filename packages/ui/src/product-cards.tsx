@@ -62,27 +62,28 @@ export function TaskCard({
   className,
 }: Readonly<TaskCardProps>): React.JSX.Element {
   return (
-    <article className={cx("dw-task-card", className)} data-state={state} onClick={onClick}>
+    <article className={cx("dw-task-card", className)} data-state={state}>
       <div className="dw-task-card__top">
         <span className="dw-task-card__dot" data-state={state} aria-hidden="true" />
         <span className="dw-task-card__key dw-mono dw-ltr">{taskKey}</span>
         <span className="dw-task-card__spacer" />
         <Tag tone={stateTone(state)}>{stateLabel}</Tag>
       </div>
-      <h4 className="dw-task-card__title">{title}</h4>
+      <h4 className="dw-task-card__title">
+        {onClick === undefined ? (
+          title
+        ) : (
+          <button type="button" className="dw-card-open" onClick={onClick}>
+            {title}
+          </button>
+        )}
+      </h4>
       {progress !== undefined && <Progress value={progress} />}
       {question && (
         <div className="dw-task-card__question">
           <p>{question}</p>
           {onAnswer && answerLabel && (
-            <CapsuleButton
-              variant="Glass"
-              size="MD"
-              onClick={(e) => {
-                e.stopPropagation();
-                onAnswer();
-              }}
-            >
+            <CapsuleButton variant="Glass" size="MD" onClick={onAnswer}>
               {answerLabel}
             </CapsuleButton>
           )}
@@ -352,39 +353,31 @@ export function NotificationItem({
       className={cx("dw-notification-item", className)}
       data-severity={severity}
       data-read={read ? "true" : "false"}
-      onClick={onSelect}
     >
       <span className="dw-notification-item__dot" aria-hidden="true" />
       <div className="dw-notification-item__body">
         <div className="dw-notification-item__head">
-          <h4 className="dw-notification-item__title">{title}</h4>
+          <h4 className="dw-notification-item__title">
+            {onSelect === undefined ? (
+              title
+            ) : (
+              <button type="button" className="dw-card-open" onClick={onSelect}>
+                {title}
+              </button>
+            )}
+          </h4>
           <span className="dw-notification-item__time dw-mono dw-ltr">{timestamp}</span>
         </div>
         <p className="dw-notification-item__desc">{body}</p>
         {(actionLabel ?? onArchive) && (
           <div className="dw-notification-item__actions">
             {onAction && actionLabel && (
-              <CapsuleButton
-                variant="Glass"
-                size="MD"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onAction();
-                }}
-              >
+              <CapsuleButton variant="Glass" size="MD" onClick={onAction}>
                 {actionLabel}
               </CapsuleButton>
             )}
             {onArchive && (
-              <GlassIconButton
-                icon="Archive"
-                size="SM"
-                label={archiveLabel}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onArchive();
-                }}
-              />
+              <GlassIconButton icon="Archive" size="SM" label={archiveLabel} onClick={onArchive} />
             )}
           </div>
         )}

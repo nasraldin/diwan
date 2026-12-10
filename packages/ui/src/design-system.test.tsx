@@ -24,6 +24,7 @@ import {
   Kbd,
   KeyboardHintRow,
   LogoWordmark,
+  NotificationItem,
   PathField,
   PolicyResolutionRow,
   ProvisioningStep,
@@ -176,6 +177,40 @@ describe("charts", () => {
 });
 
 describe("composite widgets", () => {
+  it("offers keyboard focus for card titles and keeps card actions separate", () => {
+    const task = html(
+      <TaskCard
+        taskKey="DIW-747"
+        title="Review deployment"
+        state="needs-you"
+        stateLabel="Needs you"
+        question="Publish the release?"
+        onClick={() => undefined}
+        onAnswer={() => undefined}
+        answerLabel="Answer"
+      />,
+    );
+    expect(task).toContain('<button type="button" class="dw-card-open">Review deployment</button>');
+    expect(task).toContain(">Answer<");
+    expect(task.match(/<button\b/gu)).toHaveLength(2);
+
+    const notification = html(
+      <NotificationItem
+        severity="critical"
+        title="Build failed"
+        body="The integration test reported a failure."
+        timestamp="10:15"
+        onSelect={() => undefined}
+        onArchive={() => undefined}
+      />,
+    );
+    expect(notification).toContain(
+      '<button type="button" class="dw-card-open">Build failed</button>',
+    );
+    expect(notification).toContain('aria-label="Archive"');
+    expect(notification.match(/<button\b/gu)).toHaveLength(2);
+  });
+
   it("separates attachment removal and device revocation from the displayed identity", () => {
     const attachment = html(
       <AttachmentChip
