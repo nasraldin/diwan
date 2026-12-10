@@ -375,15 +375,15 @@ const file_app_domain_v1_approval_proto_rawDesc = "" +
 	"\tdevice_id\x18\x01 \x01(\tB\x0e\xbaH\x05r\x03\xb0\x01\x01\xc2\xf3\x18\x02\b\x01H\x00R\bdeviceId\x88\x01\x01\x12P\n" +
 	"\achannel\x18\x02 \x01(\tB6\xbaH3r1R\x05inappR\x04pushR\btelegramR\bwhatsappR\x05emailR\awebhookR\achannelB\f\n" +
 	"\n" +
-	"_device_id\"\x98\v\n" +
+	"_device_id\"\xa0\v\n" +
 	"\bApproval\x12\x18\n" +
 	"\x02id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x02id\x125\n" +
 	"\fwork_item_id\x18\x02 \x01(\tB\x0e\xbaH\x05r\x03\xb0\x01\x01\xc2\xf3\x18\x02\b\x01H\x00R\n" +
 	"workItemId\x88\x01\x01\x12*\n" +
-	"\x06run_id\x18\x03 \x01(\tB\x0e\xbaH\x05r\x03\xb0\x01\x01\xc2\xf3\x18\x02\b\x01H\x01R\x05runId\x88\x01\x01\x12\xe2\x03\n" +
-	"\x06action\x18\x04 \x01(\tB\xc9\x03\xbaH\xc5\x03r\xc2\x03R\x0fagent.run.startR\x1cagent.run.resume_after_limitR\x11provider.fallbackR\x15provider.use_paid_apiR\rbudget.exceedR\n" +
+	"\x06run_id\x18\x03 \x01(\tB\x0e\xbaH\x05r\x03\xb0\x01\x01\xc2\xf3\x18\x02\b\x01H\x01R\x05runId\x88\x01\x01\x12\xea\x03\n" +
+	"\x06action\x18\x04 \x01(\tB\xd1\x03\xbaH\xcd\x03r\xca\x03R\x0fagent.run.startR\x1cagent.run.resume_after_limitR\x11provider.fallbackR\x15provider.use_paid_apiR\rbudget.exceedR\n" +
 	"plan.applyR\n" +
-	"shell.execR\rshell.networkR\bdeps.addR\x15files.write.sensitiveR\ffiles.deleteR\bgit.pushR\x0egit.force_pushR\vgit.pr.openR\tgit.mergeR\x0edeploy.stagingR\x11deploy.productionR\fsecrets.readR\rpolicy.changeR\vtask.createR\x0eproject.createR\vrepo.createR\frepo.protectR\x14repo.settings.changeR\vrepo.deleteR\rassistant.actR\x15assistant.run_commandR\x0flanguage.changeR\x06action\x128\n" +
+	"shell.execR\rshell.networkR\bdeps.addR\x15files.write.sensitiveR\ffiles.deleteR\bgit.pushR\x06ci.runR\x0egit.force_pushR\vgit.pr.openR\tgit.mergeR\x0edeploy.stagingR\x11deploy.productionR\fsecrets.readR\rpolicy.changeR\vtask.createR\x0eproject.createR\vrepo.createR\frepo.protectR\x14repo.settings.changeR\vrepo.deleteR\rassistant.actR\x15assistant.run_commandR\x0flanguage.changeR\x06action\x128\n" +
 	"\acontext\x18\x05 \x01(\v2\x1e.app.domain.v1.ApprovalContextR\acontext\x12,\n" +
 	"\x04risk\x18\x06 \x01(\tB\x18\xbaH\x15r\x13R\x03lowR\x06mediumR\x04highR\x04risk\x129\n" +
 	"\x0epolicy_rule_id\x18\a \x01(\tB\x0e\xbaH\x05r\x03\xb0\x01\x01\xc2\xf3\x18\x02\b\x01H\x02R\fpolicyRuleId\x88\x01\x01\x12o\n" +

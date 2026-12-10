@@ -47,3 +47,9 @@ Decisions:
 
 
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the review modal stays centred; Home behind it reflows.
+
+## Desktop UI on this branch
+
+The approval design preview opens over Home. Review shows evidence and changed files. Denial requests a note, and Always allow shows the rule draft and dry run. Approval removes the item from Needs you and shows a merge confirmation. Decided and expired examples disable the decision actions. [Desktop frame audit](../design/desktop-frame-audit.md)
+
+Denial opens the shared multiline field. The decided example retains its risk label and shows the recorded approval without decision controls. [Frame audit](../design/desktop-frame-audit.md)

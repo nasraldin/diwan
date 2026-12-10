@@ -17,7 +17,56 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Desktop app
 
+- Require a password and recovery-code confirmation during owner setup. Show recent failed runs in Home and report run-control or setup failures with a way to retry. Include the app icon in the packaged About window ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
+- Open the desktop UI workflows from their regular pages, including Board lifecycle tabs, Inbox, Assistant, Settings, and System. The New project wizard carries its draft into the provisioning walkthrough ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
+- Refine the Home and workspace setup previews for the original Assistant and onboarding flows ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
+- Apply the chosen accent to Home’s provider usage meter and the active status palette to Run’s acceptance criteria ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
+- Reconcile the Extensions, Terminal and theme editor previews with the desktop review, picker and confirmation states ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
+- Match the Settings dialog previews for search, keyboard, notification routing, agent defaults, appearance, security and privacy ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
+- Add the full-page Settings preview with policy scopes, overrides, notification routing, skills, devices and activity ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
+- Keep first-run conversation, form controls and sign-in messages within narrow desktop windows ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Match the Run and docked Terminal previews to the desktop timeline, takeover, transcript and resize states ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Match the Agents live runs, provider chains, account setup and runner states to the desktop design ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Match the desktop System Controls previews for Processes, Resources, Licences and Modules, including the install review and refusal screens ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Recreate the desktop cover and both onboarding exploration layouts with a live location choice and language switch ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Match Languages & Text to the desktop language wizard, editor, and import and publish review states ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Match the Usage and Activity previews to the desktop charts, account cards, budget states and year-long activity grid ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Give the Assistant preview a docked Home layout, a full conversation view, and anchored composer controls for models, scope, machine and Connections ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Refine the New Project wizard layout, first-commit switches and agent profile selection. The preview can resume a kept draft and show provisioning progress, conflict and retry states ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Rework the System Status and Members previews with a process table, service confirmations, member invitations and a full-window sign-in screen ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Expand Lifecycle previews with finding evidence, editable automations, specification coverage, rollback steps, agent comparison and discussion threads ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Walk through the Workspace Overview checklist from the first step, see machine enrolment and connection states, and open a project draft from the Assistant ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Bring the desktop Board preview in line with the Figma column and list layouts, including filters, loading and drag feedback ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Rework the Home, Command Palette, plan and app-wide installation previews to match their Figma layouts and states ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
+- Expand Desktop design previews with interactive task, run, Settings, Assistant, Inbox, Usage, Library, project setup, and service setup states ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Desktop design previews and app-level pages fill the space beside the sidebar on wide windows ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
+- Multiline form fields match the desktop input styles and stay within their form columns in English and Arabic ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
+- Open Desktop design previews from the command palette to walk through plan approval, project provisioning, lifecycle, language packs and other desktop flows using examples. Settings search opens matching controls, and app-level navigation groups Workspaces, System, Members, Machines, Usage and Settings ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
+- The Inbox separates items that need you from updates, folds updates about one task into a thread, and shows the connection status when it goes offline ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Find a run by task key in the command palette. Runs needing attention appear first when you open it, and you can carry any query into the Assistant's composer ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Draft a new project, repository import or local project in the New project wizard. Review its settings and keep the draft while you work in the same workspace ([#149](https://github.com/nasraldin/diwan/pull/149)).
+
+- Rebuild the central `@diwan/tokens` and `@diwan/ui` design system packages from the Figma *Diwan — Design System* library (`Readex Pro` + `IBM Plex Mono` by default; Settings lets you choose the English, Arabic and code fonts from the bundled open-licence font options, and the terminal font from 11 Nerd Fonts installed on the Mac, CaskaydiaCove by default, 7 variable collections, 8 colour modes, 6 accent palettes, plummy glass shadows, charts, command palette, shell overlays, work/form/pattern cards) and implement desktop shell, Home digest, Board, Agents & Runs, Usage, New Project wizard, Library, System & Settings screens backed by the node API ([#149](https://github.com/nasraldin/diwan/pull/149)).
 - First run, sign-in, assistant avatars and desktop package icons use the five-petal Diwan Bloom ([#148](https://github.com/nasraldin/diwan/pull/148)).
+- First run follows the approved Figma screens: the agent-freedom step lists what agents do alone under each preset (with *Reset to Balanced*) and gets its own *Fine-tune actions* page in Step by step; the sidebar shows what you answered so far; the logo carries the Diwan wordmark; a globe menu switches the language; the window uses the corner glow backdrop; and the assistant introduces itself by name. Running tests and CI is a policy action of its own (`ci.run`, low risk) ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- On macOS the menu bar has the Diwan app menu in the app's language, with *Settings…* (⌘,) that opens Settings once you are signed in, plus Edit, View and Window menus ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- *About Diwan* opens a dedicated About window (icon, version, build date, *Copy version info*, copyright). *Check for Updates…* is in the app menu and on that window; until automatic updates ship it says so honestly ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- A workspace's Overview walks you through setting it up: this machine and its tools, your machines (with a one-time code to add one when the app runs on a server), and agent accounts. Each step ticks itself off from what the node reports, steps that need features not built yet stay locked with the reason, and the sidebar shows how far setup has got. Once done, Overview becomes the workspace dashboard ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Home always shows *Needs you* (waiting and failed runs, or an *All clear* empty state with *Open board*), a *Since you last looked* digest of real finished runs, a paused banner when every run is paused, and a locked *Ready queue* under *Usage today* until the board dispatcher lands. Approvals, agent questions and the Manager retro stay out until their backends exist ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Ask is named after the character you choose in Settings, Robot by default, and the list shows each face beside its name. Account and Machines open inside the sidebar. The command palette list scrolls. Ask and Inbox stay open until you close them. Switching the first-run layout moves only the page ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Continue on the lock screen goes to Home without a second startup screen. When no password was set, Sign in does not say so ([#149](https://github.com/nasraldin/diwan/pull/149)).
+- Pages fill the area beside the sidebar. Buttons, fields and cards share one set of sizes, and Usage no longer reserves a column when there are no accounts ([#149](https://github.com/nasraldin/diwan/pull/149)).
 
 - Windows restarts the node up to three times when the service reports a startup failure. Desktop setup finds the protected service helper in either Windows Program Files folder and reports an error if it cannot prepare the helper ([#131](https://github.com/nasraldin/diwan/pull/131)).
 - When you switch from the local node to another server, the desktop checks the owner on the selected server ([#131](https://github.com/nasraldin/diwan/pull/131)).

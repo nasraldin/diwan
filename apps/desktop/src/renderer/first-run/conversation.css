@@ -9,12 +9,12 @@
 .dw-chat {
   position: absolute;
   inset-block: 60px 20px;
-  inset-inline: 288px 8px;
+  inset-inline: calc(var(--first-run-sidebar-width) + 16px) 8px;
   display: flex;
   justify-content: center;
 }
 .dw-chat[data-panel] {
-  inset-inline-end: calc(552px + 8px + 8px);
+  inset-inline-end: calc(var(--first-run-panel-width) + 16px);
 }
 
 .dw-chat__column {
@@ -26,7 +26,7 @@
   min-block-size: 0;
 }
 .dw-chat[data-panel] .dw-chat__column {
-  inline-size: min(520px, 100% - 48px);
+  inline-size: min(520px, 100% - clamp(24px, 3.4vw, 48px));
 }
 
 /* Bottom-anchored: the log grows upwards and scrolls when it no longer fits. */
@@ -36,6 +36,7 @@
   flex-direction: column;
   min-block-size: 0;
   overflow-y: auto;
+  overscroll-behavior-block: contain;
   scrollbar-width: none;
 }
 .dw-chat__log {
@@ -49,8 +50,8 @@
 .dw-chat__time {
   margin: 0;
   color: var(--ds-text-tertiary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
   text-align: center;
 }
 
@@ -87,14 +88,27 @@
   inset-inline-end: 8px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
   box-sizing: border-box;
-  inline-size: 552px;
+  inline-size: var(--first-run-panel-width);
   padding: 20px;
   border: 1px solid var(--ds-material-hairline);
   border-radius: 18px;
   background: var(--ds-material-group);
   box-shadow: var(--ds-ui-shadow-lg);
+}
+.dw-chat-panel__form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 18px;
+  min-block-size: 0;
+}
+.dw-chat-panel__step {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 18px;
+  min-block-size: 0;
 }
 .dw-chat-panel__body {
   display: flex;
@@ -105,6 +119,7 @@
   margin-inline: -4px;
   padding-inline: 4px;
   overflow-y: auto;
+  overscroll-behavior-block: contain;
 }
 .dw-chat-panel__footer {
   display: flex;
@@ -115,4 +130,44 @@
 }
 .dw-chat-panel__footer[data-split] {
   justify-content: space-between;
+}
+.dw-chat-panel__back {
+  margin-inline-end: auto;
+}
+.dw-chat-panel__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-12);
+}
+
+@media (max-width: 1190px) {
+  .dw-chat-panel__footer,
+  .dw-chat-panel__actions {
+    flex-wrap: wrap;
+  }
+
+  .dw-chat-panel__actions {
+    justify-content: end;
+    max-inline-size: 100%;
+    margin-inline-start: auto;
+  }
+
+  .dw-chat-panel__actions .dw-capsule-button {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    white-space: normal;
+  }
+
+  .dw-chat-panel .dw-preset-tile__title-row {
+    flex-wrap: wrap;
+  }
+
+  .dw-chat-panel .dw-preset-tile__title {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .dw-chat-panel .dw-preset-tile__key {
+    display: none;
+  }
 }

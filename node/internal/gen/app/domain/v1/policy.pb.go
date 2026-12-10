@@ -354,14 +354,14 @@ const file_app_domain_v1_policy_proto_rawDesc = "" +
 	"\t_providerB\n" +
 	"\n" +
 	"\b_profileB\a\n" +
-	"\x05_risk\"\xba\t\n" +
+	"\x05_risk\"\xc2\t\n" +
 	"\n" +
 	"PolicyRule\x12\x18\n" +
 	"\x02id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x02id\x12*\n" +
-	"\x05scope\x18\x02 \x01(\v2\x14.app.domain.v1.ScopeR\x05scope\x12\xe2\x03\n" +
-	"\x06action\x18\x03 \x01(\tB\xc9\x03\xbaH\xc5\x03r\xc2\x03R\x0fagent.run.startR\x1cagent.run.resume_after_limitR\x11provider.fallbackR\x15provider.use_paid_apiR\rbudget.exceedR\n" +
+	"\x05scope\x18\x02 \x01(\v2\x14.app.domain.v1.ScopeR\x05scope\x12\xea\x03\n" +
+	"\x06action\x18\x03 \x01(\tB\xd1\x03\xbaH\xcd\x03r\xca\x03R\x0fagent.run.startR\x1cagent.run.resume_after_limitR\x11provider.fallbackR\x15provider.use_paid_apiR\rbudget.exceedR\n" +
 	"plan.applyR\n" +
-	"shell.execR\rshell.networkR\bdeps.addR\x15files.write.sensitiveR\ffiles.deleteR\bgit.pushR\x0egit.force_pushR\vgit.pr.openR\tgit.mergeR\x0edeploy.stagingR\x11deploy.productionR\fsecrets.readR\rpolicy.changeR\vtask.createR\x0eproject.createR\vrepo.createR\frepo.protectR\x14repo.settings.changeR\vrepo.deleteR\rassistant.actR\x15assistant.run_commandR\x0flanguage.changeR\x06action\x12?\n" +
+	"shell.execR\rshell.networkR\bdeps.addR\x15files.write.sensitiveR\ffiles.deleteR\bgit.pushR\x06ci.runR\x0egit.force_pushR\vgit.pr.openR\tgit.mergeR\x0edeploy.stagingR\x11deploy.productionR\fsecrets.readR\rpolicy.changeR\vtask.createR\x0eproject.createR\vrepo.createR\frepo.protectR\x14repo.settings.changeR\vrepo.deleteR\rassistant.actR\x15assistant.run_commandR\x0flanguage.changeR\x06action\x12?\n" +
 	"\n" +
 	"conditions\x18\x04 \x01(\v2\x1f.app.domain.v1.PolicyConditionsR\n" +
 	"conditions\x121\n" +

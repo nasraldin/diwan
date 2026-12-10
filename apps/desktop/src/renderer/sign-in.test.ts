@@ -22,6 +22,16 @@ describe("S12 Sign in state", () => {
     },
   );
 
+  it.each(["en", "ar"] as const)("uses the globe LocaleMenu in the top corner in %s", (locale) => {
+    const html = render(
+      SignIn,
+      { reason: null, ownerName: null, host: null, passkeyHere: false },
+      locale,
+    );
+    expect(html).toContain("dw-locale-menu");
+    expect(html).not.toContain("dw-language-switch");
+  });
+
   it("starts on Touch ID when this Mac has it, and on the password when it does not", () => {
     expect(initialSignInState(null)).toMatchObject({ touchId: null, notice: null, lock: null });
     expect(withTouchId(true).mode).toBe("touchId");

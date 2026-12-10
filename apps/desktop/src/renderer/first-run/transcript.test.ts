@@ -324,18 +324,26 @@ describe("transcript (S12 Conversation)", () => {
         "Diwan: firstRun.chat.recovery.newCodes",
       ]);
       expect(said.join("\n")).not.toMatch(/touchIdOn|passwordOnly/u);
-      const signIn = soFar(atCodes)[3];
-      expect(signIn).toMatchObject({
-        state: "Current",
-        value: { key: "firstRun.chat.soFar.codesWaiting" },
-      });
+      expect(soFar(atCodes)[1]?.state).toBe("Current");
       const saved = reduce(atCodes, { type: "codes_saved", saved: true });
-      expect(soFar(saved)[3]?.value).toEqual({ key: "firstRun.chat.soFar.signInReady" });
+      expect(soFar(saved)[1]?.state).toBe("Done");
     });
   });
 
   it("is the same for the same state (switching layouts keeps it)", () => {
     expect(transcript(atAbout)).toEqual(transcript(structuredClone(atAbout)));
+  });
+
+  it("does not leave an unconfirmed Mac highlight stuck on A2 or drop B1 history filled in Steps", () => {
+    const highlighted = reduce(atWhere, { type: "choose_where", where: "this_mac" });
+    expect(lines(transcript(highlighted)).at(-1)).toBe("cards(none, active)");
+
+    // Name filled via Step-by-step form (owner_field without give_name) still appears once past B1.
+    const viaSteps = [
+      { type: "owner_field", field: "fullName", value: "Omar" } as const,
+      { type: "owner_created", recoveryCodes: ["A", "B"] } as const,
+    ].reduce(reduce, atOwner);
+    expect(lines(transcript(viaSteps))).toContain("You: Omar");
   });
 });
 
@@ -347,11 +355,153 @@ describe("interpret (the composer)", () => {
 
   it("picks an answer by digit or by its label", () => {
     expect(interpret(atAbout, "2", options)).toEqual({ kind: "reply", id: "hours_mon_fri" });
+    expect(interpret(atAbout, "٢", options)).toEqual({ kind: "reply", id: "hours_mon_fri" });
     expect(interpret(atAbout, " sun–thu, 9 TO 6 ", options)).toEqual({
       kind: "reply",
       id: "hours_sun_thu",
     });
     expect(interpret(atAbout, "9", options)).toEqual({ kind: "unknown", echo: true });
+  });
+
+  it("understands natural English and Arabic answers across setup steps", () => {
+    const whereOptions = [
+      { id: "this_mac", label: "On this Mac" },
+      { id: "server", label: "On my server" },
+    ] as const;
+    for (const phrase of ["on mac", "this mac", "run locally", "على الماك", "على ماك", "جهازي"]) {
+      expect(interpret(atWhere, phrase, whereOptions)).toEqual({ kind: "reply", id: "this_mac" });
+    }
+    for (const phrase of ["my server", "use a remote server", "على خادمي", "سيرفر"]) {
+      expect(interpret(atWhere, phrase, whereOptions)).toEqual({ kind: "reply", id: "server" });
+    }
+    // Ambiguous phrasing mentioning both options does not guess.
+    expect(interpret(atWhere, "mac or server?", whereOptions)).toEqual({
+      kind: "unknown",
+      echo: true,
+    });
+
+    // Server branch: URLs stay server addresses; natural replies pick the offered action.
+    const serverUnreachable = [
+      { type: "choose_where", where: "server" } as const,
+      { type: "server_input", value: "https://a.ts.net" } as const,
+      {
+        type: "server_checked",
+        status: { state: "unreachable", code: "unreachable" },
+      } as const,
+    ].reduce(reduce, atWhere);
+    const serverReplies = [
+      { id: "check_again", label: "Check again" },
+      { id: "use_this_mac", label: "Use this Mac instead" },
+    ] as const;
+    expect(interpret(serverUnreachable, "https://b.ts.net", serverReplies)).toEqual({
+      kind: "server",
+      value: "https://b.ts.net",
+    });
+    expect(interpret(serverUnreachable, "try again", serverReplies)).toEqual({
+      kind: "reply",
+      id: "check_again",
+    });
+    expect(interpret(serverUnreachable, "use mac instead", serverReplies)).toEqual({
+      kind: "reply",
+      id: "use_this_mac",
+    });
+
+    // B1b Touch ID: natural yes/no/Arabic answers work while passwords stay hidden.
+    const touchOptions = [
+      { id: "touch_id", label: "Set up Touch ID" },
+      { id: "skip_touch_id", label: "Skip for now" },
+    ] as const;
+    expect(interpret(created, "yes enable fingerprint", touchOptions)).toEqual({
+      kind: "reply",
+      id: "touch_id",
+    });
+    expect(interpret(created, "تفعيل البصمة", touchOptions)).toEqual({
+      kind: "reply",
+      id: "touch_id",
+    });
+    expect(interpret(created, "skip for now please", touchOptions)).toEqual({
+      kind: "reply",
+      id: "skip_touch_id",
+    });
+    expect(interpret(created, "لاحقًا", touchOptions)).toEqual({
+      kind: "reply",
+      id: "skip_touch_id",
+    });
+    expect(interpret(created, "hunter2hunter2", touchOptions)).toEqual({
+      kind: "unknown",
+      echo: false,
+    });
+
+    // B2 working hours & how much to hear.
+    const hourOptions = [
+      { id: "hours_sun_thu", label: "Sun–Thu, 9 to 6" },
+      { id: "hours_mon_fri", label: "Mon–Fri, 9 to 6" },
+      { id: "hours_custom", label: "Choose other hours" },
+    ] as const;
+    expect(interpret(atAbout, "sunday to thursday", hourOptions)).toEqual({
+      kind: "reply",
+      id: "hours_sun_thu",
+    });
+    expect(interpret(atAbout, "الأحد إلى الخميس", hourOptions)).toEqual({
+      kind: "reply",
+      id: "hours_sun_thu",
+    });
+    expect(interpret(atAbout, "weekdays mon to fri", hourOptions)).toEqual({
+      kind: "reply",
+      id: "hours_mon_fri",
+    });
+    expect(interpret(atAbout, "custom hours", hourOptions)).toEqual({
+      kind: "reply",
+      id: "hours_custom",
+    });
+
+    const atHear = reduce(atAbout, { type: "hours_answered" });
+    const hearOptions = [
+      { id: "hear_balanced", label: "Balanced" },
+      { id: "hear_needs_me_only", label: "Only what needs me" },
+      { id: "hear_everything", label: "Everything" },
+    ] as const;
+    expect(interpret(atHear, "keep it quiet, urgent only", hearOptions)).toEqual({
+      kind: "reply",
+      id: "hear_needs_me_only",
+    });
+    expect(interpret(atHear, "كل شيء", hearOptions)).toEqual({
+      kind: "reply",
+      id: "hear_everything",
+    });
+
+    // B3 workspace: exact suggestion picks the reply, custom names are never hijacked.
+    const atWorkspace = reduce(atAbout, { type: "go", step: "workspace" });
+    const nameOptions = [
+      { id: "name_home", label: "Home" },
+      { id: "name_work", label: "Work" },
+      { id: "name_personal", label: "Personal" },
+    ] as const;
+    expect(interpret(atWorkspace, "Home", nameOptions)).toEqual({ kind: "reply", id: "name_home" });
+    expect(interpret(atWorkspace, "Home Lab", nameOptions)).toEqual({
+      kind: "workspace",
+      value: "Home Lab",
+    });
+
+    // B3b agent freedom.
+    const atFreedom = reduce(atWorkspace, { type: "go", step: "freedom" });
+    const freedomOptions = [
+      { id: "go_with", label: "Go with Balanced" },
+      { id: "explain", label: "Explain the presets" },
+      { id: "stricter", label: "Make it stricter" },
+    ] as const;
+    expect(interpret(atFreedom, "sounds good, let's go", freedomOptions)).toEqual({
+      kind: "reply",
+      id: "go_with",
+    });
+    expect(interpret(atFreedom, "اشرح لي الخيارات", freedomOptions)).toEqual({
+      kind: "reply",
+      id: "explain",
+    });
+    expect(interpret(atFreedom, "make it safer and supervised", freedomOptions)).toEqual({
+      kind: "reply",
+      id: "stricter",
+    });
   });
 
   it("gives other text to the open question, or nowhere", () => {
@@ -398,15 +548,19 @@ describe("interpret (the composer)", () => {
   });
 });
 
-describe("soFar (Your Diwan so far)", () => {
+describe("soFar (the sidebar's So far)", () => {
   const view = (state: FlowState) =>
     soFar(state).map((item) => `${item.state} ${show(item.value)}`);
 
-  it("follows the Figma tables", () => {
+  it("follows the Figma frames", () => {
+    expect(soFar(atWhere).map((item) => item.label)).toEqual([
+      "firstRun.sidebar.runsOn",
+      "firstRun.sidebar.account",
+      "firstRun.sidebar.about",
+      "firstRun.sidebar.workspace",
+    ]);
     expect(view(atWhere)).toEqual([
-      "Done firstRun.chat.soFar.languageValue",
       "Current firstRun.chat.soFar.waiting",
-      "Upcoming —",
       "Upcoming —",
       "Upcoming —",
       "Upcoming —",
@@ -415,34 +569,29 @@ describe("soFar (Your Diwan so far)", () => {
       { type: "choose_where", where: "server" } as const,
       { type: "server_checking" } as const,
     ].reduce(reduce, atWhere);
-    expect(view(checking)[1]).toBe("Current firstRun.chat.soFar.serverChecking");
-    expect(view(named).slice(1, 3)).toEqual([
+    expect(view(checking)[0]).toBe("Current firstRun.chat.soFar.serverChecking");
+    expect(view(named).slice(0, 2)).toEqual([
       "Done firstRun.sidebar.thisMac",
-      "Current firstRun.chat.soFar.ownerWaiting(name=Nasr Aldin)",
+      "Current Nasr Aldin",
     ]);
-    expect(view(created)[3]).toBe("Current firstRun.chat.soFar.touchIdSettingUp");
     const recovery = reduce(created, { type: "touch_id", state: "added" });
-    expect(view(recovery)[3]).toBe("Current firstRun.chat.soFar.touchIdCodesWaiting");
-    expect(view(reduce(recovery, { type: "codes_saved", saved: true }))[3]).toBe(
-      "Done firstRun.chat.soFar.touchIdAndCodes",
-    );
-    expect(view(atAbout)[4]).toBe("Current firstRun.chat.soFar.hoursWaiting");
+    expect(view(recovery)[1]).toBe("Current Nasr Aldin");
+    expect(view(reduce(recovery, { type: "codes_saved", saved: true }))[1]).toBe("Done Nasr Aldin");
+    expect(view(atAbout)[2]).toBe("Current firstRun.chat.soFar.waiting");
     const hearing = reduce(atAbout, { type: "hours_answered" });
-    expect(view(hearing)[4]).toBe(
-      "Current firstRun.chat.soFar.hoursHearing(days=firstRun.about.sunThu, hours=09:00–18:00)",
+    expect(view(hearing)[2]).toBe(
+      "Current firstRun.sidebar.aboutValue(days=firstRun.about.sunThu, hours=09:00–18:00)",
     );
     const custom = [
       { type: "about", change: { days: "custom", customDays: [1, 3, 7] } } satisfies Action,
       { type: "go", step: "workspace" } satisfies Action,
     ].reduce(reduce, hearing);
-    expect(view(custom)[4]).toBe(
+    expect(view(custom)[2]).toBe(
       "Done firstRun.sidebar.aboutValue(days=days(7,1,3), hours=09:00–18:00)",
     );
-    expect(view(custom)[5]).toBe("Current firstRun.chat.soFar.workspaceWaiting");
+    expect(view(custom)[3]).toBe("Current firstRun.chat.soFar.waiting");
     const freedom = reduce(custom, { type: "go", step: "freedom" });
-    expect(view(freedom)[5]).toBe(
-      "Current firstRun.chat.soFar.workspaceFreedom(name=Home, preset=preset.balanced)",
-    );
+    expect(view(freedom)[3]).toBe("Current Home");
   });
 });
 

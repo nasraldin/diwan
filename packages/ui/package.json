@@ -36,10 +36,27 @@
   },
   "dependencies": {
     "@diwan/tokens": "workspace:*",
-    "@fontsource-variable/geist": "catalog:",
-    "@fontsource-variable/geist-mono": "catalog:",
+    "@fontsource-variable/arimo": "catalog:",
+    "@fontsource-variable/cascadia-mono": "catalog:",
+    "@fontsource-variable/fira-code": "catalog:",
+    "@fontsource-variable/google-sans": "catalog:",
+    "@fontsource-variable/inter": "catalog:",
+    "@fontsource-variable/jetbrains-mono": "catalog:",
+    "@fontsource-variable/noto-sans": "catalog:",
+    "@fontsource-variable/noto-sans-arabic": "catalog:",
+    "@fontsource-variable/open-sans": "catalog:",
+    "@fontsource-variable/raleway": "catalog:",
     "@fontsource-variable/readex-pro": "catalog:",
-    "@radix-ui/react-dialog": "catalog:"
+    "@fontsource-variable/roboto": "catalog:",
+    "@fontsource-variable/rubik": "catalog:",
+    "@fontsource-variable/source-code-pro": "catalog:",
+    "@fontsource/google-sans-flex": "catalog:",
+    "@fontsource/ibm-plex-mono": "catalog:",
+    "@fontsource/momo-signature": "catalog:",
+    "@fontsource/tajawal": "catalog:",
+    "@fontsource/zain": "catalog:",
+    "@radix-ui/react-dialog": "catalog:",
+    "motion": "catalog:"
   },
   "peerDependencies": {
     "react": "catalog:"

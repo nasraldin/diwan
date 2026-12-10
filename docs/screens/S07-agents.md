@@ -35,3 +35,7 @@ Decisions:
 
 
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the Profiles table fills 1328 px; the Scope column takes the extra width.
+
+## Desktop UI on this branch
+
+The Agents design preview groups four live runs by profile and lists idle profiles. Profile rows show the ordered provider chain, skill count, limits and scope. Accounts show cooling, failure and disabled states alongside a three-step sample connection flow. Runner cards show adapter versions, slots and heartbeat and disable actions when a machine is offline. The preview uses local sample data. [Frame audit](../design/desktop-frame-audit.md#04--agents--runs)

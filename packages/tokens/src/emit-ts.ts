@@ -1,47 +1,80 @@
 import { generatedHeader } from "./emit-css.js";
 import type { TokenSet } from "./source.js";
 
-const str = (s: string): string => JSON.stringify(s);
+function emitRecord(name: string, entries: readonly (readonly [string, unknown])[]): string[] {
+  const lines = [`export const ${name} = {`];
+  for (const [key, value] of entries) {
+    lines.push(`  ${JSON.stringify(key)}: ${JSON.stringify(value)},`);
+  }
+  lines.push("} as const;");
+  return lines;
+}
 
-/**
- * src/generated/tokens.ts: the same tokens as constants, keyed by Figma variable name, with
- * resolved values. For code that can't read CSS variables, such as chart libraries that draw
- * on a canvas. Each entry also carries its code syntax (`css`, `ios`).
- */
 export function emitTs(tokens: TokenSet): string {
-  const lines: string[] = [
-    ...generatedHeader(tokens.fileKey).map((l) => `// ${l}`),
-    "",
-    "/** Primitive colours (Figma collection Primitives). Prefer the semantic `colors`. */",
-    "export const primitives = {",
-    ...tokens.primitives.map(
-      (p) => `  ${str(p.name)}: { css: ${str(p.css)}, value: ${str(p.value)} },`,
+  const lines: string[] = [...generatedHeader(tokens.fileKey), ""];
+
+  lines.push(
+    ...emitRecord(
+      "primitives",
+      tokens.primitives.map((p) => [p.name, { cssVar: p.cssVar, value: p.value }]),
     ),
-    "} as const;",
     "",
-    "/** Semantic colours (Figma collection Color), resolved for each theme. */",
-    "export const colors = {",
-    ...tokens.colors.map(
-      (c) =>
-        `  ${str(c.name)}: { css: ${str(c.css)}, ios: ${str(c.ios)}, light: ${str(c.light.hex)}, dark: ${str(c.dark.hex)} },`,
+    ...emitRecord(
+      "accents",
+      tokens.accents.map((a) => [
+        a.name,
+        {
+          cssVar: a.cssVar,
+          iris: a.values.iris,
+          teal: a.values.teal,
+          leaf: a.values.leaf,
+          sunflower: a.values.sunflower,
+          rose: a.values.rose,
+          plum: a.values.plum,
+        },
+      ]),
     ),
-    "} as const;",
     "",
-    "/** Spacing, radius and layout in px (Figma collection Dimension). */",
-    "export const dimensions = {",
-    ...tokens.dimensions.map(
-      (d) =>
-        `  ${str(d.name)}: { css: ${str(d.css)}, ios: ${str(d.ios)}, value: ${String(d.value)} },`,
+    ...emitRecord(
+      "colors",
+      tokens.colors.map((c) => [
+        c.name,
+        {
+          cssVar: c.cssVar,
+          light: c.values.light,
+          dark: c.values.dark,
+          redGreenLight: c.values.redGreenLight,
+          redGreenDark: c.values.redGreenDark,
+          blueYellowLight: c.values.blueYellowLight,
+          blueYellowDark: c.values.blueYellowDark,
+          highContrastLight: c.values.highContrastLight,
+          highContrastDark: c.values.highContrastDark,
+          accentRefs: c.values.accentRefs,
+        },
+      ]),
     ),
-    "} as const;",
     "",
-    "/** Per-language font family, line heights and letter-spacing in px (Figma collection Language). */",
-    "export const language = {",
-    ...tokens.language.map((t) => {
-      const v = (x: string | number) => (typeof x === "string" ? str(x) : String(x));
-      return `  ${str(t.name)}: { css: ${str(t.css)}, ios: ${str(t.ios)}, en: ${v(t.en)}, ar: ${v(t.ar)} },`;
-    }),
-    "} as const;",
-  ];
-  return `${lines.join("\n")}\n`;
+    ...emitRecord(
+      "dimensions",
+      tokens.dimensions.map((d) => [d.name, { cssVar: d.cssVar, value: d.value }]),
+    ),
+    "",
+    ...emitRecord(
+      "language",
+      tokens.language.map((l) => [l.name, { cssVar: l.cssVar, en: l.values.en, ar: l.values.ar }]),
+    ),
+    "",
+    ...emitRecord(
+      "fontOptions",
+      tokens.fontOptions.map((f) => [f.name, { cssVar: f.cssVar, value: f.value }]),
+    ),
+    "",
+    ...emitRecord(
+      "brand",
+      tokens.brand.map((b) => [b.name, b.value]),
+    ),
+    "",
+  );
+
+  return lines.join("\n");
 }

@@ -1,0 +1,265 @@
+.dw-project-wizard {
+  --project-wizard-rail: 260px;
+  --project-wizard-gutter: var(--ds-space-24);
+}
+
+.dw-project-wizard .dw-modal-shell__surface {
+  position: relative;
+  block-size: min(820px, calc(100vh - 32px));
+  background: var(--ds-bg-surface);
+}
+
+.dw-project-wizard .dw-modal-shell__header {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--ds-space-24);
+  inset-inline-end: var(--project-wizard-gutter);
+  padding: 0;
+}
+
+.dw-project-wizard .dw-modal-shell__titles {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.dw-project-wizard .dw-modal-shell__content {
+  display: grid;
+  grid-template-columns: var(--project-wizard-rail) minmax(0, 1fr);
+  padding: 0;
+  overflow: hidden;
+}
+
+.dw-project-wizard__rail {
+  min-block-size: 0;
+  overflow-y: auto;
+  background: var(--ds-bg-subtle);
+  padding: var(--ds-space-24) var(--ds-space-20);
+}
+
+.dw-project-wizard__rail p,
+.dw-project-wizard__intro :is(p, h2),
+.dw-project-wizard__summary p {
+  margin: 0;
+}
+
+.dw-project-wizard__rail p + p {
+  margin-block-start: var(--ds-space-4);
+}
+
+.dw-project-wizard__rail ol {
+  display: grid;
+  gap: var(--ds-space-4);
+  margin: var(--ds-space-24) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dw-project-wizard__stage {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.dw-project-wizard__stage:focus {
+  outline: none;
+}
+
+.dw-project-wizard__scroll {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-20);
+  padding: var(--ds-space-40) var(--project-wizard-gutter) var(--ds-space-16);
+}
+
+.dw-project-wizard__intro {
+  display: grid;
+  gap: var(--ds-space-6);
+  padding-inline-end: var(--ds-space-32);
+}
+
+.dw-project-wizard__intro h2 {
+  margin-block-start: var(--ds-space-8);
+}
+
+.dw-project-wizard__choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-12);
+}
+
+.dw-project-wizard__choices .dw-choice-card {
+  flex: initial;
+  inline-size: 100%;
+  gap: var(--ds-space-10);
+}
+
+.dw-project-wizard__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-12);
+  padding: var(--ds-space-16) var(--project-wizard-gutter) var(--ds-space-48);
+}
+
+.dw-project-wizard__footer [data-variant="prominent"] {
+  margin-inline-start: auto;
+}
+
+.dw-project-wizard__pair,
+.dw-project-wizard__templates,
+.dw-project-wizard__budget {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-12);
+}
+
+.dw-project-wizard__templates {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+}
+
+.dw-project-wizard__budget {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dw-project-wizard__options,
+.dw-project-wizard__browse {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-12);
+}
+
+.dw-project-wizard__browse > .dw-text-field {
+  flex: 1 1 190px;
+}
+
+.dw-project-wizard__browse {
+  align-items: end;
+}
+
+.dw-project-wizard__group {
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.dw-project-wizard__group legend {
+  margin-block-end: var(--ds-space-8);
+  padding: 0;
+}
+
+.dw-project-wizard__summary {
+  display: grid;
+  padding: var(--ds-space-4) var(--ds-space-16);
+  border: 1px solid var(--ds-material-hairline);
+  border-radius: var(--ds-radius-xl);
+  background: var(--ds-bg-subtle);
+}
+
+.dw-project-wizard__summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ds-space-12);
+  padding-block: var(--ds-space-8);
+  overflow-wrap: anywhere;
+}
+
+.dw-project-wizard__summary-row + .dw-project-wizard__summary-row {
+  border-block-start: 1px solid var(--ds-material-hairline);
+}
+
+.dw-project-wizard__plan {
+  display: grid;
+  gap: var(--ds-space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dw-project-wizard__plan li {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+}
+
+@media (max-width: 740px) {
+  .dw-project-wizard {
+    --project-wizard-rail: 180px;
+    --project-wizard-gutter: var(--ds-space-20);
+  }
+}
+
+@media (max-height: 740px) {
+  .dw-project-wizard__footer {
+    padding-block-end: var(--ds-space-20);
+  }
+}
+
+@media (max-width: 560px) {
+  .dw-project-wizard .dw-modal-shell__content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dw-project-wizard__rail {
+    display: none;
+  }
+}
+
+.dw-project-wizard__identity,
+.dw-project-wizard__appearance {
+  display: grid;
+  gap: var(--ds-space-12);
+}
+
+.dw-project-wizard__identity {
+  grid-template-columns: minmax(0, 3fr) minmax(120px, 1fr);
+}
+
+.dw-project-wizard__appearance {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dw-project-wizard__licence {
+  padding-block: var(--ds-space-8);
+  padding-inline: var(--ds-space-12);
+}
+
+.dw-project-wizard__summary-row {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(0, 3fr) auto;
+}
+
+@media (max-width: 650px) {
+  .dw-project-wizard__appearance {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.dw-project-wizard__command {
+  box-sizing: border-box;
+  inline-size: min(330px, 42vw);
+  min-inline-size: 0;
+  padding-block: var(--ds-space-6);
+  padding-inline: var(--ds-space-8);
+  border: 1px solid var(--ds-material-hairline);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-bg-surface);
+  color: var(--ds-text-primary);
+  font: inherit;
+  font-family: var(--ds-font-mono);
+}
+
+@media (min-width: 1110px) {
+  .dw-project-wizard__templates {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

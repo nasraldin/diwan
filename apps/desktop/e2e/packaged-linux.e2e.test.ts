@@ -32,8 +32,9 @@ it.runIf(image)("opens onboarding in the packaged Linux desktop", async () => {
         const context = browser.contexts()[0];
         if (!context) throw new Error("Packaged desktop has no browser context");
         const page = context.pages()[0] ?? (await context.waitForEvent("page"));
-        await page.getByRole("button", { name: "Let’s start" }).click();
-        await page.getByRole("radio", { name: /On this Mac/ }).waitFor();
+        await page.locator(".dw-flow").waitFor({ state: "visible" });
+        await page.locator('.dw-flow__brand button[data-variant="prominent"]').click();
+        await page.locator('input[type="radio"]').first().waitFor({ state: "attached" });
         return;
       } finally {
         await browser.close();

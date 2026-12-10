@@ -18,8 +18,8 @@
   border-radius: var(--ds-radius-full);
   background: var(--ds-mode-bg);
   color: var(--ds-mode-text);
-  font: 500 12px / var(--ds-caption-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-strong-ls);
+  font: 500 12px / var(--ds-type-caption-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-strong-letter-spacing);
   white-space: nowrap;
   cursor: default;
 }
@@ -78,8 +78,8 @@
   border-radius: var(--ds-radius-md);
   background: none;
   color: var(--ds-text-primary);
-  font: 400 13px / var(--ds-body-s-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-s-ls);
+  font: 400 13px / var(--ds-type-body-s-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-s-letter-spacing);
   text-align: start;
   cursor: default;
 }

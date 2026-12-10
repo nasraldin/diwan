@@ -81,6 +81,58 @@ describe("first-run steps", () => {
     expect(resumeState("Asia/Dubai", { signedIn: false, where: "server" }).step).toBe("owner");
     expect(resumeState("Asia/Dubai", { signedIn: false, where: null }).step).toBe("welcome");
   });
+
+  it("tracks the furthest step across Back navigation and resets it when an earlier choice changes", () => {
+    const atOwner = [
+      { type: "start" } as const,
+      { type: "choose_where", where: "this_mac" } as const,
+      { type: "go", step: "owner" } as const,
+    ].reduce(reduce, fresh());
+    expect(atOwner.furthestStep).toBe("owner");
+
+    // Going Back in Step by step keeps furthestStep so switching back to Conversation resumes.
+    const backAtWhere = reduce(atOwner, { type: "go", step: "where" });
+    const backAtWelcome = reduce(backAtWhere, { type: "go", step: "welcome" });
+    expect(backAtWelcome.step).toBe("welcome");
+    expect(backAtWelcome.furthestStep).toBe("owner");
+    const restarted = reduce(backAtWelcome, { type: "start" });
+    expect(restarted.furthestStep).toBe("owner");
+    expect(reduce(restarted, { type: "resume_furthest" }).step).toBe("owner");
+
+    // Explicitly changing the destination resets furthestStep to "where".
+    const switchedToServer = reduce(backAtWhere, { type: "choose_where", where: "server" });
+    expect(switchedToServer.furthestStep).toBe("where");
+  });
+
+  it("supports non-blocking deferred owner creation while the local service starts", () => {
+    const deferred = reduce(filled(), { type: "defer_owner" });
+    expect(deferred.ownerDeferred).toBe(true);
+    expect(deferred.step).toBe("about");
+
+    const aboutDeferred = reduce(deferred, { type: "defer_about" });
+    expect(aboutDeferred.aboutDeferred).toBe(true);
+    expect(aboutDeferred.step).toBe("workspace");
+
+    // Background completion clears the password without kicking the owner off their current step.
+    const created = reduce(aboutDeferred, {
+      type: "owner_created_background",
+      recoveryCodes: ["AAAAA-BBBBB"],
+    });
+    expect(created.ownerDeferred).toBe(false);
+    expect(created.step).toBe("workspace");
+    expect(created.owner.password).toBe("");
+    expect(created.recoveryCodes).toEqual(["AAAAA-BBBBB"]);
+
+    // A background refusal (e.g. breached password) returns cleanly to B1 with the field error.
+    const refused = reduce(aboutDeferred, {
+      type: "owner_refused",
+      error: { field: "password", key: "firstRun.owner.passwordBreached" },
+      breached: true,
+    });
+    expect(refused.ownerDeferred).toBe(false);
+    expect(refused.step).toBe("owner");
+    expect(refused.furthestStep).toBe("owner");
+  });
 });
 
 describe("B1 owner account", () => {

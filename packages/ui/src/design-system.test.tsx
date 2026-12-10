@@ -1,0 +1,331 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import {
+  AccentSwatch,
+  AccountMenu,
+  AssistantHeader,
+  BarChart,
+  BrandMark,
+  ChainRow,
+  ColumnHeader,
+  CommandPalette,
+  ConfirmationCard,
+  DateRange,
+  DeliveryRow,
+  DiffFileRow,
+  DiffLine,
+  DispatcherStrip,
+  Divider,
+  DonutChart,
+  ErrorState,
+  Kbd,
+  KeyboardHintRow,
+  LogoWordmark,
+  PathField,
+  PolicyResolutionRow,
+  QRBlock,
+  QuestionCard,
+  SecretField,
+  Skeleton,
+  Tag,
+  TaskCard,
+  ThemeCard,
+  Toast,
+  Toggle,
+  TokenCountdown,
+  TreeRow,
+  WindowBackdrop,
+  WindowControls,
+} from "./index.js";
+import { computeSidebarMenuPosition, MENU_ANCHOR_GAP_PX, shouldDismissMenu } from "./menus.js";
+
+const html = (element: React.JSX.Element) => renderToStaticMarkup(element);
+
+describe("primitives", () => {
+  it("renders Tag with tone and LTR monospace when mono", () => {
+    const markup = html(
+      <Tag tone="running" mono>
+        DIW-943
+      </Tag>,
+    );
+    expect(markup).toContain('data-tone="running"');
+    expect(markup).toContain("dw-mono dw-ltr");
+    expect(markup).toContain(">DIW-943<");
+  });
+
+  it("renders Divider, Skeleton, ErrorState, Toggle and Toast", () => {
+    expect(html(<Divider />)).toContain('role="separator"');
+    expect(html(<Skeleton shape="card" />)).toContain('data-shape="card"');
+    expect(
+      html(
+        <ErrorState
+          title="Failed"
+          message="Try again"
+          retryLabel="Retry"
+          onRetry={() => undefined}
+        />,
+      ),
+    ).toContain(">Failed<");
+    const toggle = html(<Toggle checked onChange={() => undefined} label="High contrast" />);
+    expect(toggle).toContain('role="switch"');
+    expect(toggle).toContain('aria-checked="true"');
+    const toast = html(<Toast message="Saved" actionLabel="Undo" onAction={() => undefined} />);
+    expect(toast).toContain('role="status"');
+    expect(toast).toContain(">Saved<");
+  });
+});
+
+describe("keyboard hints & chrome", () => {
+  it("isolates Kbd keycaps LTR", () => {
+    const markup = html(<Kbd>⌘K</Kbd>);
+    expect(markup).toContain('<bdi dir="ltr">⌘K</bdi>');
+    const row = html(<KeyboardHintRow hints={[{ keys: ["⌘", "K"], label: "Palette" }]} />);
+    expect(row).toContain("dw-kbd-hint-row");
+    expect(row).toContain(">Palette<");
+  });
+
+  it("renders WindowControls, WindowBackdrop and BrandMark", () => {
+    const controls = html(
+      <WindowControls
+        onClose={() => undefined}
+        onMinimize={() => undefined}
+        onMaximize={() => undefined}
+        closeLabel="Close window"
+        minimizeLabel="Minimise window"
+        maximizeLabel="Zoom window"
+      />,
+    );
+    expect(controls).toContain('data-control="close"');
+    expect(controls).toContain('aria-label="Close window"');
+    expect(html(<WindowBackdrop kind="wallpaper" />)).toContain('data-kind="wallpaper"');
+    expect(html(<WindowBackdrop kind="glow" />)).toContain('data-kind="glow"');
+    expect(html(<WindowBackdrop />)).toContain('data-kind="glow"');
+    expect(html(<WindowBackdrop kind="glow" />)).toContain("dw-backdrop__glow");
+    expect(html(<WindowBackdrop kind="glow" />)).toContain("dw-backdrop__petal--iris");
+    // Glow is petals only (same Figma image); Motion adds base + waves.
+    expect(html(<WindowBackdrop kind="glow" />)).not.toContain("dw-backdrop__waves");
+    expect(html(<WindowBackdrop kind="glow" />)).not.toContain("dw-backdrop__base");
+    expect(html(<WindowBackdrop kind="motion" />)).toContain("dw-backdrop__motion");
+    expect(html(<WindowBackdrop kind="motion" />)).toContain("dw-backdrop__waves");
+    expect(html(<BrandMark kind="claude" size={24} />)).toContain("dw-brand-mark");
+  });
+
+  it("paints the Auto wordmark in the text colour, at the drawing's proportions", () => {
+    const auto = html(<LogoWordmark language="ar" height={36} label="ديوان" />);
+    expect(auto).toContain('data-tone="auto"');
+    expect(auto).toContain('role="img"');
+    expect(auto).toContain('aria-label="ديوان"');
+    expect(auto).toContain("diwan-wordmark-ar-auto.svg");
+    expect(auto).toContain("inline-size:88px");
+    expect(html(<LogoWordmark tone="white" />)).toMatch(/<img[^>]*diwan-wordmark-en-white\.svg/u);
+  });
+});
+
+describe("appearance cards", () => {
+  it("marks selected ThemeCard and AccentSwatch with aria-pressed", () => {
+    const card = html(
+      <ThemeCard
+        label="Dark"
+        sampleText="Diwan"
+        theme="dark"
+        selected
+        onSelect={() => undefined}
+      />,
+    );
+    expect(card).toContain('aria-pressed="true"');
+    expect(card).toContain('data-theme="dark"');
+    const swatch = html(
+      <AccentSwatch accent="iris" label="Iris" selected onSelect={() => undefined} />,
+    );
+    expect(swatch).toContain('aria-pressed="true"');
+    expect(swatch).toContain('data-accent="iris"');
+  });
+});
+
+describe("charts", () => {
+  it("keeps BarChart and DonutChart plot geometry LTR in every direction", () => {
+    const bar = html(
+      <BarChart
+        title="Spend"
+        value="$12.40"
+        data={[{ label: "Mon", segments: [{ series: 1, value: 8 }], displayValue: "$8.00" }]}
+      />,
+    );
+    expect(bar).toContain('dir="ltr"');
+    expect(bar).toContain("dw-bar-chart");
+
+    const donut = html(
+      <DonutChart
+        title="Mix"
+        centerValue="$12.40"
+        segments={[{ series: 1, value: 12.4, label: "Claude" }]}
+      />,
+    );
+    expect(donut).toContain("dw-donut-chart");
+    expect(donut).toContain(">$12.40<");
+
+    const empty = html(<BarChart title="Spend" state="empty" emptyTitle="No usage" data={[]} />);
+    expect(empty).toContain(">No usage<");
+  });
+});
+
+describe("composite widgets", () => {
+  it("renders TaskCard, CommandPalette and AccountMenu", () => {
+    const task = html(
+      <TaskCard
+        taskKey="DIW-1"
+        title="Wire design tokens"
+        state="needs-you"
+        stateLabel="Needs you"
+        question="Approve schema?"
+      />,
+    );
+    expect(task).toContain('data-state="needs-you"');
+    expect(task).toContain(">DIW-1<");
+    expect(task).toContain(">Approve schema?<");
+
+    const palette = html(
+      <CommandPalette
+        open={false}
+        onOpenChange={() => undefined}
+        query=""
+        onQueryChange={() => undefined}
+        placeholder="Search…"
+        items={[]}
+        noResultsTitle="Nothing matched"
+        hints={[]}
+      />,
+    );
+    expect(palette).toContain("dw-cmd-palette");
+
+    const menu = html(
+      <AccountMenu
+        open
+        onClose={() => undefined}
+        name="Nasr"
+        handle="nasr@example.com"
+        roleLabel="Owner"
+        groups={[
+          [
+            {
+              id: "sign-out",
+              icon: "Lock",
+              label: "Sign out",
+              danger: true,
+              onSelect: () => undefined,
+            },
+          ],
+        ]}
+      />,
+    );
+    expect(menu).toContain(">Nasr<");
+    expect(menu).toContain(">Sign out<");
+
+    const menuChild = {} as EventTarget;
+    const triggerChild = {} as EventTarget;
+    const outside = {} as EventTarget;
+    const fakeMenu = { contains: (node: unknown) => node === menuChild } as unknown as HTMLElement;
+    const fakeTrigger = {
+      contains: (node: unknown) => node === triggerChild,
+    } as unknown as HTMLElement;
+    expect(shouldDismissMenu(menuChild, fakeMenu, fakeTrigger)).toBe(false);
+    expect(shouldDismissMenu(triggerChild, fakeMenu, fakeTrigger)).toBe(false);
+    expect(shouldDismissMenu(outside, fakeMenu, fakeTrigger)).toBe(true);
+
+    const trigger = { top: 500, right: 280, bottom: 548, left: 16 };
+    const menuSize = { width: 280, height: 200 };
+    const viewport = { width: 1280, height: 800 };
+    const ltr = computeSidebarMenuPosition(trigger, menuSize, viewport, { rtl: false });
+    expect(ltr.insetInlineStart).toBe(280 + MENU_ANCHOR_GAP_PX);
+    expect(ltr.insetBlockEnd).toBe(800 - 548);
+    const rtl = computeSidebarMenuPosition(trigger, menuSize, viewport, { rtl: true });
+    expect(rtl.insetInlineStart).toBe(1280 - 16 + MENU_ANCHOR_GAP_PX);
+    expect(rtl.insetBlockEnd).toBe(ltr.insetBlockEnd);
+    const tall = computeSidebarMenuPosition(trigger, { width: 280, height: 700 }, viewport, {
+      rtl: false,
+    });
+    expect(tall.insetBlockEnd).toBe(800 - 700 - 8);
+  });
+});
+
+describe("domain Figma pattern families", () => {
+  it("renders work, diff and chain components", () => {
+    expect(
+      html(<ColumnHeader title="In progress" count={3} state="wip-exceeded" wipLabel="WIP" />),
+    ).toContain('data-state="wip-exceeded"');
+    expect(html(<DispatcherStrip summary="Dispatching" count={2} />)).toContain("dw-dispatcher");
+    expect(
+      html(<DiffFileRow path="src/main.ts" additions={12} deletions={3} selected />),
+    ).toContain('data-selected="true"');
+    expect(
+      html(<DiffLine kind="add" oldLine="" newLine={10} content="export const x = 1;" />),
+    ).toContain('dir="ltr"');
+    expect(html(<ChainRow order={1} provider="Claude" accountName="Personal" />)).toContain(
+      "dw-chain-row",
+    );
+  });
+
+  it("renders form, pairing, assistant and policy resolution components", () => {
+    expect(
+      html(<SecretField label="Token" value="abc" onToggleReveal={() => undefined} />),
+    ).toContain('type="password"');
+    expect(
+      html(<DateRange start="2026-12-01" end="2026-12-07" onChange={() => undefined} />),
+    ).toContain('dir="ltr"');
+    expect(html(<PathField label="Repo" value="/Users/nasr/Sources/diwan" />)).toContain(
+      "dw-path-field",
+    );
+    expect(html(<TreeRow name="packages" kind="folder" expanded />)).toContain("dw-tree-row");
+    expect(
+      html(
+        <QRBlock
+          label="Pair"
+          matrix={[
+            [true, false],
+            [false, true],
+          ]}
+        />,
+      ),
+    ).toContain("dw-qr-block__svg");
+    expect(html(<TokenCountdown label="Expires in" secondsRemaining={125} />)).toContain(">02:05<");
+    expect(
+      html(<QuestionCard question="Continue?" state="waiting" onSubmitAnswer={() => undefined} />),
+    ).toContain('data-state="waiting"');
+    expect(
+      html(<DeliveryRow channel="Telegram" statusLabel="Delivered" timestamp="10:15" />),
+    ).toContain("dw-delivery-row");
+    expect(
+      html(
+        <PolicyResolutionRow
+          state="effective"
+          scopeLabel="Project"
+          valueLabel="Ask"
+          reason="Project rule"
+        />,
+      ),
+    ).toContain('data-state="effective"');
+    expect(
+      html(
+        <AssistantHeader
+          title="Robot"
+          mode="quick"
+          modeLabels={{ quick: "Quick", deep: "Deep", basic: "Basic" }}
+        />,
+      ),
+    ).toContain("dw-assistant-header");
+    expect(
+      html(
+        <ConfirmationCard
+          title="Stop run?"
+          description="Stops active process"
+          risk="high"
+          confirmLabel="Stop"
+          cancelLabel="Cancel"
+          onConfirm={() => undefined}
+          onCancel={() => undefined}
+        />,
+      ),
+    ).toContain('data-risk="high"');
+  });
+});

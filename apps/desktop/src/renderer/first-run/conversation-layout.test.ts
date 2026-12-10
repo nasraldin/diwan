@@ -34,17 +34,18 @@ const status = (phase: ControlPlaneStatus["phase"]): ControlPlaneStatus => ({
 describe("Conversation layout (S12)", () => {
   it("A2 asks inline with the choice cards and no panel (47:2234)", () => {
     const html = render(ConversationLayout, props(run({ type: "start" })));
-    expect(html).toContain("Your setup so far");
+    expect(html).toContain(">So far<");
     expect(html).toContain("First question: where should I run?");
     expect(html).toContain("On this Mac");
     expect(html).toContain("Recommended");
     expect(html).toContain("Waiting for your answer…");
-    // Nothing promises an assistant that answers free questions (U7, docs/17 L1, P2).
+    // Nothing promises an assistant that answers free questions (docs/17 L1, P2); basic mode
+    // needs no AI, so the hint can say it works offline.
     expect(html).toContain("Type or pick an answer…");
-    expect(html).toContain("↵ to send · 1–9 to pick an answer</p>");
-    expect(html).not.toMatch(/ask me|offline|basic mode/u);
+    expect(html).toContain("↵ to send · 1–9 to pick an answer · works offline in basic mode</p>");
+    expect(html).not.toMatch(/ask me/u);
     expect(html).toMatch(/Today \d\d:\d\d/u);
-    expect(html).not.toContain("Opened by Diwan");
+    expect(html).not.toContain("Opened by the assistant");
   });
 
   it("A2 server unreachable offers Check again (↵) and this Mac (2)", () => {
@@ -80,9 +81,9 @@ describe("Conversation layout (S12)", () => {
       ),
     );
     expect(html).toContain("Nice to meet you, Nasr Aldin. ✓");
-    expect(html).toContain("Opened by Diwan");
+    expect(html).toContain("Opened by the assistant");
     expect(html).toContain("Create your owner account");
-    expect(html).toContain("Nasr Aldin · waiting for email…");
+    expect(html).toContain('<bdi class="dw-so-far-item__value">Nasr Aldin</bdi>');
     expect(html).toContain("⌘↵");
   });
 
@@ -100,30 +101,51 @@ describe("Conversation layout (S12)", () => {
     expect(creating).toContain("Creating “المنزل”…");
   });
 
-  describe("B1 on this Mac waits for Diwan to start (U2)", () => {
+  describe("background service progress in the sidebar (non-blocking B1)", () => {
     const named = run(
       { type: "start" },
       { type: "choose_where", where: "this_mac" },
       { type: "go", step: "owner" },
       { type: "give_name", fullName: "Nasr Aldin" },
     );
-    it("shows “Diwan is starting…” on Continue while it starts", () => {
-      const html = render(ConversationLayout, props(named, status("starting")));
-      expect(html).toContain("Diwan is starting…");
-      expect(html).not.toContain("Creating your account…");
+    it("shows live stage progress in the sidebar without blocking Continue", () => {
+      const html = render(
+        ConversationLayout,
+        props(named, {
+          ...status("starting"),
+          progress: { stage: "installing", percent: 38 },
+        }),
+      );
+      expect(html).toContain("Starting on this Mac");
+      expect(html).toContain("38%");
+      expect(html).toContain("Downloading and setting up the local database…");
+      expect(html).not.toContain("Diwan is starting…");
     });
 
-    it("shows why it failed and Try again, with Continue off", () => {
+    it("shows why it failed with Try again in both the sidebar and form", () => {
       const html = render(ConversationLayout, props(named, status("failed")));
+      expect(html).toContain("Could not start on this Mac");
       expect(html).toContain("Diwan can’t find a free port on this Mac.");
       expect(html).toContain("Try again");
-      expect(html).not.toContain("Diwan is starting…");
-      expect(html).toMatch(/<button[^>]*disabled=""[^>]*>(?:(?!<\/button>).)*Continue/su);
     });
 
-    it("is ready once it runs", () => {
+    it("shows Ready on this Mac once running", () => {
       const html = render(ConversationLayout, props(named, status("ready")));
-      expect(html).not.toContain("Diwan is starting…");
+      expect(html).toContain("Ready on this Mac");
+      expect(html).toContain("Active in the background. You’re all set.");
+    });
+
+    it("offers Back in Conversation panel after entering user info", () => {
+      const deferredAbout = {
+        ...named,
+        step: "about" as const,
+        furthestStep: "about" as const,
+        ownerDeferred: true,
+      };
+      const html = render(ConversationLayout, props(deferredAbout, status("starting")));
+      expect(html).toContain(">Back<");
+      expect(html).toContain("dw-fr-hear__card");
+      expect(html).toContain('data-tone="amber"');
     });
   });
 });

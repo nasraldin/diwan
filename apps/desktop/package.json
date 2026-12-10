@@ -24,7 +24,7 @@
     "build:node": "node scripts/build-appnode.mjs",
     "test:e2e": "node scripts/build-appnode.mjs && vitest run --config vitest.e2e.config.ts",
     "vendor": "node dist/vendor/cli.js",
-    "start": "node scripts/build-appnode.mjs && electron .",
+    "start": "node scripts/build-appnode.mjs && node scripts/start.mjs",
     "package": "electron-builder --config electron-builder.config.mjs --mac",
     "package:linux": "electron-builder --config electron-builder.config.mjs --linux",
     "package:win": "electron-builder --config electron-builder.config.mjs --win"
@@ -42,6 +42,7 @@
     "electron": "catalog:",
     "electron-builder": "catalog:",
     "eslint": "catalog:",
+    "motion": "catalog:",
     "playwright-core": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

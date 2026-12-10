@@ -32,8 +32,8 @@
   border: 1.5px solid var(--ds-border-strong);
   border-radius: 12px;
   color: var(--ds-text-tertiary);
-  font: 500 12px / var(--ds-caption-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-strong-ls);
+  font: 500 12px / var(--ds-type-caption-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-strong-letter-spacing);
 }
 .dw-step-item__text {
   display: flex;
@@ -42,13 +42,13 @@
 }
 .dw-step-item__label {
   color: var(--ds-text-secondary);
-  font: 400 14px / var(--ds-body-m-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-m-ls);
+  font: 400 14px / var(--ds-type-body-m-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-m-letter-spacing);
 }
 .dw-step-item__value {
   color: var(--ds-text-tertiary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
 }
 .dw-step-item[data-state="current"] .dw-step-item__row {
   background: var(--ds-material-group);
@@ -62,8 +62,8 @@
 .dw-step-item[data-state="current"] .dw-step-item__label {
   color: var(--ds-text-primary);
   font-weight: 500;
-  line-height: var(--ds-body-m-strong-lh);
-  letter-spacing: var(--ds-body-m-strong-ls);
+  line-height: var(--ds-type-body-m-strong-line-height);
+  letter-spacing: var(--ds-type-body-m-strong-letter-spacing);
 }
 .dw-step-item[data-state="done"] .dw-step-item__node {
   border-color: transparent;

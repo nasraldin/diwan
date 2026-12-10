@@ -1,0 +1,59 @@
+.dw-installation-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-20);
+  align-content: start;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.dw-installation-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ds-space-16);
+}
+
+.dw-installation-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 156px), 1fr));
+  gap: var(--ds-space-12);
+}
+
+.dw-installation-table {
+  overflow: auto;
+  border: 1px solid var(--ds-material-hairline);
+  border-radius: var(--ds-radius-xl);
+  background: var(--ds-bg-surface);
+}
+
+.dw-installation-table table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.dw-installation-table :is(th, td) {
+  text-align: start;
+  padding: var(--ds-space-12);
+  border-block-end: 1px solid var(--ds-material-hairline);
+}
+
+.dw-installation-table tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+.dw-installation-table thead {
+  background: var(--ds-bg-subtle);
+  color: var(--ds-text-secondary);
+}
+
+.dw-installation-link {
+  border: 0;
+  padding: 0;
+  color: var(--ds-text-accent);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}

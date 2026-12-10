@@ -41,7 +41,10 @@ sequenceDiagram
   App->>Node: create owner (local socket: no setup code)
   Node->>DB: owner, device, session
   Node-->>App: session tokens
-  Owner->>App: passkey or Touch ID, recovery codes, workspace (B1b–B3)
+  Owner->>App: set up passkey or skip (B1b)
+  Owner->>App: confirm recovery codes are saved (B1c)
+  Owner->>App: create workspace (B3)
+  App->>Node: save workspace
   App->>App: quit
   Note over Node: the node and the API keep running
 ```
@@ -159,6 +162,8 @@ sequenceDiagram
 
 [17 §6](../17-first-run-and-project-lifecycle.md#6-part-d--project-lifecycle), `ProjectProvisionWorkflow` (DIW-206). Starts when the owner finishes the wizard (S15); needs a workspace, a machine and, unless the project is local-only, a code host connection.
 
+The desktop edits a project draft in the renderer. Review opens the provisioning walkthrough with the current draft and returns to Review when closed. Draft data stays in memory while its workspace stays selected. The sequence below describes the planned submission and provisioning path.
+
 ```mermaid
 sequenceDiagram
   actor Owner
@@ -167,7 +172,7 @@ sequenceDiagram
   participant Pol as Policy engine
   participant Host as Code host
   participant R as Runner
-  Owner->>App: wizard D1–D8, review, create
+  Owner->>App: wizard D1–D7, review, create
   App->>WF: start (project spec)
   WF->>WF: step P1 validate name, key, folder
   WF->>Pol: decide(repo.create)
@@ -182,6 +187,7 @@ sequenceDiagram
     WF-->>Owner: stops at that step with a fix-it action
     Owner->>WF: retry (resumes from the failed step)
   end
+  WF-->>App: project ready (D8)
 ```
 
 Each step is idempotent. A created repository is never deleted automatically. The steps `P1`–`P11` here are provisioning steps; plan tasks are written with two digits (`P01`–`P44`).
@@ -271,3 +277,22 @@ flowchart TB
 ```
 
 Deterministic controls never depend on a model or a hosted service. Diwan never switches to a paid provider or downloads a model without the owner's choice. A missing capability is reported as missing; it is never presented as a result.
+
+
+## 11. Trying desktop workflows with example data
+
+The desktop shell exposes each walkthrough from the corresponding product area. Workflow links use their product path and stay in the walkthrough as the user moves between its screens. The regular pages continue reading the node through the Desktop API. Drafts, simulated approvals, edits, and other walkthrough actions stay in memory in the renderer. Device theme and language controls use the existing UI preferences.
+
+```mermaid
+flowchart LR
+  workspace[Regular desktop pages] --> api[Desktop API]
+  api --> node[Node]
+  workspace --> links[Workflow links]
+  palette[Command palette] --> links
+  links --> workflow[Product walkthrough route]
+  workflow --> state[Example data and local UI state]
+  workflow --> workspace
+  review[New project Review] --> provision[Provisioning walkthrough with current draft]
+  provision --> review
+  palette --> references[Design references and the original audit index]
+```

@@ -23,6 +23,7 @@ var catalogTable = map[string]struct {
 	"files.write.sensitive":        {ModeAsk, false, RiskHigh, false},
 	"files.delete":                 {ModeNotify, false, RiskMedium, false},
 	"git.push":                     {ModeAuto, false, RiskLow, false},
+	"ci.run":                       {ModeAuto, false, RiskLow, false},
 	"git.force_push":               {ModeOff, true, RiskHigh, false},
 	"git.pr.open":                  {ModeNotify, false, RiskLow, false},
 	"git.merge":                    {ModeNotify, false, RiskMedium, false},

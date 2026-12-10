@@ -49,3 +49,7 @@ Built in `apps/desktop` (`#/usage`, the sidebar's *Usage*) from section `109:387
 - **Not in DIW-114** (DIW-507): the period filter (7 days, month, custom), the scope select, the cost-per-day chart, cost by project, budgets and *Budget reached*, the *Tasks done*, *Cost per task* and *Handoffs* KPIs and their deltas. Home's rail *Usage today* is built with this task ([S01](S01-home.md#implementation-diw-114)).
 
 Design questions for the owner (no frame shows these yet): the *Today* layout without the period filter and chart; *Runs today* as the main list; the copy for usage with no price and for a remaining not learned yet.
+
+## Desktop UI on this branch
+
+The Usage design preview shows the selected project and billing window, five summary metrics, stacked daily cost and provider account limits. The breakdown adds project budgets and a task-cost table. The budget preview can raise the sample daily limit. Activity shows a year of example data with selectable days and daily, weekly and cumulative views. Overview and Activity both show loading, empty and unavailable data.

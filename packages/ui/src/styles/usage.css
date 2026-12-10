@@ -12,8 +12,8 @@
 .dw-kpi-tile__label,
 .dw-kpi-tile__caption {
   color: var(--ds-text-secondary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
 }
 .dw-kpi-tile__caption[data-tone="warning"] {
   color: var(--ds-text-warning);
@@ -22,7 +22,7 @@
   align-self: flex-start;
   color: var(--ds-text-primary);
   font:
-    600 32px / 40px "Geist Mono",
+    600 32px / 40px var(--ds-font-mono),
     ui-monospace,
     monospace;
   white-space: nowrap;

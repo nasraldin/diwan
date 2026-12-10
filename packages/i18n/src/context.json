@@ -1,4 +1,34 @@
 {
+  "glossary.workspace": {
+    "forms": {
+      "ar": ["مساحات العمل"]
+    }
+  },
+  "glossary.project": {
+    "forms": {
+      "ar": ["المشاريع", "مشروع", "مشروعي"]
+    }
+  },
+  "glossary.repo": {
+    "forms": {
+      "ar": ["مستودع", "المستودعات"]
+    }
+  },
+  "glossary.board": {
+    "forms": {
+      "ar": ["لوحة", "لوحات"]
+    }
+  },
+  "glossary.workItem": {
+    "forms": {
+      "ar": ["عناصر عمل", "عناصر العمل"]
+    }
+  },
+  "glossary.task": {
+    "forms": {
+      "ar": ["المهام", "مهام"]
+    }
+  },
   "glossary.device": {
     "forms": {
       "ar": ["الأجهزة المتصلة"]
@@ -14,16 +44,94 @@
       "ar": ["الأجهزة", "أجهزتك"]
     }
   },
+  "glossary.worktree": {
+    "forms": {
+      "ar": ["بيئته المعزولة", "بيئتهم المعزولة"]
+    }
+  },
+  "glossary.changeRequest": {
+    "forms": {
+      "ar": ["طلبات التغيير", "طلب التغيير", "طلبات تغيير"]
+    }
+  },
   "glossary.agent": {
     "forms": {
       "ar": ["الوكلاء"]
+    }
+  },
+  "glossary.provider": {
+    "forms": {
+      "ar": ["مزوّد", "المزوّدين"]
+    }
+  },
+  "glossary.providerAccount": {
+    "forms": {
+      "ar": ["حساب", "حسابات", "الحسابات"]
+    }
+  },
+  "glossary.run": {
+    "forms": {
+      "ar": ["تشغيل", "تشغيلًا", "التشغيلات", "تشغيلات"]
+    }
+  },
+  "glossary.runner": {
+    "forms": {
+      "ar": ["مشغّل", "المشغّلات"]
+    }
+  },
+  "glossary.adapter": {
+    "forms": {
+      "ar": ["محوّل"]
+    }
+  },
+  "glossary.usage": {
+    "forms": {
+      "ar": ["استهلاك"]
+    }
+  },
+  "glossary.assistant": {
+    "forms": {
+      "ar": ["مساعد"]
+    }
+  },
+  "glossary.policy": {
+    "forms": {
+      "ar": ["السياسات", "سياسات", "سياسة"]
+    }
+  },
+  "glossary.action": {
+    "forms": {
+      "ar": ["الإجراءات", "إجراءات"]
+    }
+  },
+  "glossary.approval": {
+    "forms": {
+      "ar": ["الموافقات", "موافقة"]
+    }
+  },
+  "glossary.preset": {
+    "forms": {
+      "ar": ["الإعدادات المسبقة", "الإعداد المسبق", "إعدادات مسبقة"]
     }
   },
   "glossary.pauseAll": {
     "where": ["S01 · Home", "S14 · Workspace overview", "S10 · Command palette"],
     "note": "Stops every agent at once. A safety control: keep it short and unmistakable.",
     "protected": true,
-    "group": "pauseAll"
+    "group": "pauseAll",
+    "forms": {
+      "ar": ["إيقاف كل التشغيلات"]
+    }
+  },
+  "glossary.step": {
+    "forms": {
+      "ar": ["الخطوات", "خطوات"]
+    }
+  },
+  "glossary.panel": {
+    "forms": {
+      "ar": ["الألواح", "ألواح"]
+    }
   },
   "mode.off": {
     "where": ["S09 · Settings › Policies"],
@@ -396,7 +504,9 @@
   },
   "home.usageToday.stale": {
     "where": ["S01 · Home"],
-    "args": { "time": "14:02" }
+    "args": {
+      "time": "14:02"
+    }
   },
   "home.usageToday.empty": {
     "where": ["S01 · Home"]
@@ -640,7 +750,9 @@
   },
   "usage.error.retrying": {
     "where": ["S08 · Usage"],
-    "args": { "seconds": 30 }
+    "args": {
+      "seconds": 30
+    }
   },
   "usage.error.stale": {
     "where": ["S08 · Usage"],
@@ -766,10 +878,14 @@
     "where": ["S12 · First run"],
     "note": "Under the window title on B2 (step 3 of 4). New copy without a Figma frame."
   },
+  "firstRun.chrome.privacyTitle": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.agent"],
+    "note": "Sidebar callout card title on A2–B3b. Arabic uses the plural possessive “وكلائك” rather than the singular “الوكيل”."
+  },
   "firstRun.chrome.privacyBody": {
     "where": ["S12 · First run"],
-    "unrelatedTerms": ["glossary.run"],
-    "note": "“Runs” is the verb (Diwan runs on your machines), not an agent run."
+    "note": "Sidebar callout card body on A2–B3b."
   },
   "firstRun.chrome.footer": {
     "where": ["S12 · First run", "S12 · Sign in"],
@@ -777,28 +893,23 @@
     "note": "Footer of the brand screens (A1 Welcome, Sign in). “Runs” is the verb, not an agent run."
   },
   "firstRun.welcome.hero": {
-    "where": ["S12 · First run"]
+    "where": ["S12 · First run"],
+    "args": {
+      "assistant": "Robot"
+    },
+    "note": "{assistant} is the assistant's name (assistant.name), changeable in Settings; {brand} is Diwan."
   },
   "firstRun.welcome.lead": {
-    "where": ["S12 · First run"],
-    "unrelatedTerms": ["glossary.run"]
+    "where": ["S12 · First run"]
   },
   "firstRun.welcome.start": {
     "where": ["S12 · First run"]
-  },
-  "firstRun.welcome.talkInThisLanguage": {
-    "where": ["S12 · First run"],
-    "note": "Shown in the OTHER language's screen: the English text appears on the Arabic welcome and the Arabic text on the English one (docs/19 §4 exception). Write it in this catalog's own language."
   },
   "firstRun.welcome.haveServer": {
     "where": ["S12 · First run"]
   },
   "firstRun.welcome.hintConversation": {
     "where": ["S12 · First run"]
-  },
-  "firstRun.welcome.footerConversation": {
-    "where": ["S12 · First run"],
-    "unrelatedTerms": ["glossary.run"]
   },
   "firstRun.welcome.overline": {
     "where": ["S12 · First run"],
@@ -808,27 +919,13 @@
     "where": ["S12 · First run"],
     "unrelatedTerms": ["glossary.agent"]
   },
-  "firstRun.welcome.leadSteps": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.welcome.chooseLanguage": {
-    "where": ["S12 · First run"],
-    "note": "Shown in both languages side by side (“Choose your language · اختر لغتك”)."
-  },
   "firstRun.welcome.languageName": {
     "where": ["S12 · First run"],
     "note": "The name of this catalog's language, in that language. Each option of the language picker shows its own catalog's text."
   },
-  "firstRun.welcome.getStarted": {
-    "where": ["S12 · First run"]
-  },
   "firstRun.welcome.hintSteps": {
     "where": ["S12 · First run"],
     "unrelatedTerms": ["glossary.step"]
-  },
-  "firstRun.welcome.footerSteps": {
-    "where": ["S12 · First run"],
-    "unrelatedTerms": ["glossary.run"]
   },
   "firstRun.steps.overline": {
     "where": ["S12 · First run"],
@@ -857,6 +954,9 @@
     "where": ["S12 · First run"],
     "unrelatedTerms": ["glossary.run"]
   },
+  "firstRun.sidebar.runsOn": {
+    "where": ["S12 · First run"]
+  },
   "firstRun.sidebar.account": {
     "where": ["S12 · First run"]
   },
@@ -872,20 +972,6 @@
   "firstRun.sidebar.myServer": {
     "where": ["S12 · First run"]
   },
-  "firstRun.sidebar.accountTouchId": {
-    "where": ["S12 · First run"],
-    "args": {
-      "count": 10
-    },
-    "note": "Done value of “Your account”: Touch ID was added and how many recovery codes were shown."
-  },
-  "firstRun.sidebar.accountPassword": {
-    "where": ["S12 · First run"],
-    "args": {
-      "count": 10
-    },
-    "note": "Done value of “Your account” when Touch ID was skipped."
-  },
   "firstRun.sidebar.aboutValue": {
     "where": ["S12 · First run"],
     "args": {
@@ -893,21 +979,53 @@
       "hours": "09:00–18:00"
     }
   },
-  "firstRun.sidebar.workspaceValue": {
+  "firstRun.sidebar.serviceTitle": {
+    "where": ["S12 · First run"],
+    "note": "Sidebar background service progress card title while starting on this Mac."
+  },
+  "firstRun.sidebar.serviceReadyTitle": {
+    "where": ["S12 · First run"],
+    "note": "Sidebar background service progress card title once the local node is ready."
+  },
+  "firstRun.sidebar.serviceFailedTitle": {
+    "where": ["S12 · First run"],
+    "note": "Sidebar background service progress card title when the local node failed to start."
+  },
+  "firstRun.sidebar.serviceProgress": {
     "where": ["S12 · First run"],
     "args": {
-      "name": "Home",
-      "preset": "Balanced"
-    },
-    "unrelatedTerms": ["glossary.preset"]
+      "percent": "38"
+    }
   },
-  "firstRun.sidebar.done": {
+  "firstRun.sidebar.serviceStage.checking": {
     "where": ["S12 · First run"],
-    "note": "Read by screen readers after a done step's name."
+    "unrelatedTerms": ["glossary.provisioning"]
   },
-  "firstRun.sidebar.upcoming": {
+  "firstRun.sidebar.serviceStage.installing": {
     "where": ["S12 · First run"],
-    "note": "Read by screen readers after an upcoming step's name."
+    "unrelatedTerms": ["glossary.provisioning"]
+  },
+  "firstRun.sidebar.serviceStage.configuring": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.sidebar.serviceStage.starting": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.sidebar.serviceStage.connecting": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.sidebar.serviceStage.ready": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.sidebar.serviceFinishing": {
+    "where": ["S12 · First run"],
+    "unrelatedTerms": ["glossary.provisioning"]
+  },
+  "firstRun.sidebar.editStep": {
+    "where": ["S12 · First run"],
+    "args": {
+      "step": "Account"
+    }
   },
   "firstRun.where.title": {
     "where": ["S12 · First run"],
@@ -1201,6 +1319,15 @@
   "firstRun.about.timezoneHelper": {
     "where": ["S12 · First run"]
   },
+  "firstRun.about.timezonePlaceholder": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.timezoneEmpty": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.about.timezoneList": {
+    "where": ["S12 · First run"]
+  },
   "firstRun.about.daysHours": {
     "where": ["S12 · First run"],
     "note": "Section overline (capitals in English)."
@@ -1401,6 +1528,14 @@
     },
     "unrelatedTerms": ["glossary.project"]
   },
+  "firstRun.freedom.overline": {
+    "where": ["S12 · First run"],
+    "args": {
+      "step": 4,
+      "name": "Home"
+    },
+    "note": "Overline over the Step by step B3b page: shown in capitals in English."
+  },
   "firstRun.freedom.preset.supervised": {
     "where": ["S12 · First run"]
   },
@@ -1415,9 +1550,36 @@
     "where": ["S12 · First run"],
     "note": "Section header (capitals in English)."
   },
+  "firstRun.freedom.alone": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.freedom.reset": {
+    "where": ["S12 · First run"],
+    "args": {
+      "preset": "Balanced"
+    }
+  },
+  "firstRun.freedom.action.agent.run.start": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.freedom.action.git.push": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.freedom.action.ci.run": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.freedom.action.git.pr.open": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.freedom.action.deps.add": {
+    "where": ["S12 · First run"]
+  },
+  "firstRun.freedom.action.git.merge": {
+    "where": ["S12 · First run"]
+  },
   "firstRun.freedom.lockedCaption": {
     "where": ["S12 · First run"],
-    "unrelatedTerms": ["glossary.policy", "glossary.preset"]
+    "unrelatedTerms": ["glossary.policy"]
   },
   "firstRun.freedom.action.secrets.read": {
     "where": ["S12 · First run"]
@@ -1432,9 +1594,6 @@
     }
   },
   "firstRun.freedom.customiseLater": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.chat.overline": {
     "where": ["S12 · First run"]
   },
   "firstRun.chat.today": {
@@ -1658,27 +1817,6 @@
       "name": "Home"
     }
   },
-  "firstRun.chat.soFar.language": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.chat.soFar.languageValue": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.chat.soFar.runsOn": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.chat.soFar.owner": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.chat.soFar.signIn": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.chat.soFar.quietHours": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.chat.soFar.workspace": {
-    "where": ["S12 · First run"]
-  },
   "firstRun.chat.soFar.stateDone": {
     "where": ["S12 · First run"]
   },
@@ -1703,68 +1841,6 @@
   "firstRun.chat.soFar.serverTaken": {
     "where": ["S12 · First run"]
   },
-  "firstRun.chat.soFar.ownerWaiting": {
-    "where": ["S12 · First run"],
-    "args": {
-      "name": "Nasr Aldin"
-    }
-  },
-  "firstRun.chat.soFar.ownerDone": {
-    "where": ["S12 · First run"],
-    "args": {
-      "name": "Nasr Aldin",
-      "email": "nasr@example.com"
-    }
-  },
-  "firstRun.chat.soFar.signInReady": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.chat.soFar.touchIdSettingUp": {
-    "where": ["S12 · First run"],
-    "unrelatedTerms": ["glossary.provisioning"],
-    "note": "Touch ID is being set up for sign-in; not project provisioning."
-  },
-  "firstRun.chat.soFar.passwordOnly": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.chat.soFar.touchIdCodesWaiting": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.chat.soFar.passwordCodesWaiting": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.chat.soFar.codesWaiting": {
-    "where": ["S12 · First run"],
-    "note": "So-far Sign-in value at B1c after a restart (whether Touch ID was added before it is not known). New copy without a Figma frame."
-  },
-  "firstRun.chat.soFar.touchIdAndCodes": {
-    "where": ["S12 · First run"],
-    "unrelatedTerms": ["glossary.recoveryCode"]
-  },
-  "firstRun.chat.soFar.passwordAndCodes": {
-    "where": ["S12 · First run"],
-    "unrelatedTerms": ["glossary.recoveryCode"]
-  },
-  "firstRun.chat.soFar.hoursWaiting": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.chat.soFar.hoursHearing": {
-    "where": ["S12 · First run"],
-    "args": {
-      "days": "Sun–Thu",
-      "hours": "09:00–18:00"
-    }
-  },
-  "firstRun.chat.soFar.workspaceWaiting": {
-    "where": ["S12 · First run"]
-  },
-  "firstRun.chat.soFar.workspaceFreedom": {
-    "where": ["S12 · First run"],
-    "args": {
-      "name": "Home",
-      "preset": "Balanced"
-    }
-  },
   "firstRun.chat.codesElsewhere": {
     "unrelatedTerms": ["glossary.device"],
     "where": ["S12 · First run › B2 (resumed)"],
@@ -1779,5 +1855,937 @@
     "where": ["S12 · First run (session ended)"],
     "unrelatedTerms": ["glossary.provisioning"],
     "note": "Accessible name of the Sign in dialog that covers first run when the session ends (idle lock, expiry)."
+  },
+  "appearance.backdrop.chooseImage": {
+    "where": ["Settings · Appearance"]
+  },
+  "appearance.backdrop.clearImage": {
+    "where": ["Settings · Appearance"]
+  },
+  "appearance.backdrop.glow": {
+    "where": ["Settings · Appearance"]
+  },
+  "appearance.backdrop.image": {
+    "where": ["Settings · Appearance"]
+  },
+  "appearance.backdrop.label": {
+    "where": ["Settings · Appearance"]
+  },
+  "appearance.backdrop.motion": {
+    "where": ["Settings · Appearance"]
+  },
+  "appearance.backdrop.plain": {
+    "where": ["Settings · Appearance"]
+  },
+  "appearance.backdrop.wallpaper": {
+    "where": ["Settings · Appearance"]
+  },
+  "about.copyright": {
+    "args": {
+      "year": 2026
+    }
+  },
+  "assistant.askNamed": {
+    "args": {
+      "name": "Robot"
+    },
+    "note": "{name} is the current character's name. Robot is the default."
+  },
+  "assistant.local.machinesReply": {
+    "args": {
+      "online": 1,
+      "total": 2,
+      "names": "Mac Studio"
+    }
+  },
+  "assistant.local.noInference": {
+    "args": {
+      "running": 2,
+      "online": 1
+    }
+  },
+  "assistant.local.summaryReply": {
+    "args": {
+      "needsYou": 1,
+      "running": 2,
+      "workspaces": 2,
+      "accounts": 2
+    }
+  },
+  "assistant.local.usageReply": {
+    "args": {
+      "cost": "$12.40",
+      "accounts": 2
+    }
+  },
+  "home.allClear.body": {
+    "args": {
+      "agents": 3
+    }
+  },
+  "home.recentFinished.summary": {
+    "args": {
+      "count": 4
+    }
+  },
+  "inbox.thread.more": {
+    "where": ["S06 · Inbox"],
+    "args": {
+      "count": 3,
+      "task": "AJR-139"
+    }
+  },
+  "machines.rowSummary": {
+    "args": {
+      "online": 2,
+      "active": 1
+    }
+  },
+  "overview.digestSummary": {
+    "args": {
+      "count": 4,
+      "cost": "$12.40"
+    }
+  },
+  "overview.inventoryError": {
+    "where": ["Desktop workspace Overview"],
+    "note": "Shown when the machine or agent account list could not load."
+  },
+  "setup.title": {
+    "args": {
+      "workspace": "Home"
+    }
+  },
+  "setup.intro": {
+    "args": {
+      "workspace": "Home"
+    }
+  },
+  "setup.progress": {
+    "args": {
+      "completed": 2,
+      "total": 6,
+      "minutes": 6
+    }
+  },
+  "setup.machine.summary": {
+    "args": {
+      "tools": "Claude Code, Codex and Git",
+      "folder": "~/Diwan"
+    }
+  },
+  "setup.machine.summaryNone": {
+    "args": {
+      "folder": "~/Diwan"
+    }
+  },
+  "setup.machine.found": {
+    "args": {
+      "machine": "This Mac"
+    }
+  },
+  "setup.machine.scanning": {
+    "args": {
+      "machine": "This Mac"
+    }
+  },
+  "setup.machines.description": {
+    "args": {
+      "workspace": "Home"
+    }
+  },
+  "setup.machines.summary": {
+    "args": {
+      "machines": "This Mac and Mac mini",
+      "online": 1
+    }
+  },
+  "setup.machines.lastSeen": {
+    "args": {
+      "time": "2 hours ago"
+    }
+  },
+  "setup.machines.offlineTitle": {
+    "args": {
+      "name": "Mac mini"
+    }
+  },
+  "setup.accounts.summary": {
+    "args": {
+      "count": 2
+    }
+  },
+  "setup.accounts.empty": {
+    "args": {
+      "agents": "Claude Code, Codex, Gemini CLI or opencode"
+    }
+  },
+  "setup.addMachine.expiresIn": {
+    "args": {
+      "time": "14:32"
+    }
+  },
+  "setup.addMachine.connected": {
+    "args": {
+      "name": "Mac mini"
+    }
+  },
+  "setup.addMachine.expiredBody": {
+    "args": {
+      "minutes": 15
+    }
+  },
+  "palette.askQuery": {
+    "where": ["S10 · Command palette"],
+    "args": {
+      "query": "refund"
+    }
+  },
+  "palette.noQueryMatches": {
+    "where": ["S10 · Command palette"],
+    "args": {
+      "query": "refund"
+    }
+  },
+  "prefs.security.passkeysCount": {
+    "args": {
+      "count": 2
+    }
+  },
+  "shell.pauseModal.failed": {
+    "where": ["Desktop bulk run control confirmation"],
+    "note": "Shown when at least one pause or resume request failed."
+  },
+  "shell.pauseModal.body": {
+    "args": {
+      "count": 3
+    }
+  },
+  "shell.resumeModal.body": {
+    "args": {
+      "count": 2
+    }
+  },
+  "sideWorkspace.workspacesCount": {
+    "args": {
+      "count": 2
+    }
+  },
+  "usage.runs.activeAccounts": {
+    "args": {
+      "count": 2
+    }
+  },
+  "wizard.basics.keyHint": {
+    "where": ["S15 · New project"],
+    "args": {
+      "key": "AJR"
+    }
+  },
+  "wizard.code.inWorkspace": {
+    "where": ["S15 · New project"],
+    "args": {
+      "workspace": "Work"
+    }
+  },
+  "wizard.review.commandCount": {
+    "where": ["S15 · New project"],
+    "args": {
+      "count": 5
+    }
+  },
+  "wizard.review.editStep": {
+    "where": ["S15 · New project"],
+    "args": {
+      "step": "Code"
+    }
+  },
+  "wizard.review.templatePlan": {
+    "where": ["S15 · New project"],
+    "args": {
+      "template": "Node + TypeScript"
+    }
+  },
+  "wizard.stepOf": {
+    "args": {
+      "current": 1,
+      "total": 5
+    }
+  },
+  "workspace.settingUp": {
+    "where": ["S14 · Workspace overview"],
+    "unrelatedTerms": ["glossary.provisioning"],
+    "note": "Setting up a workspace from its checklist, not provisioning a project.",
+    "args": {
+      "completed": 2,
+      "total": 6
+    }
+  },
+  "planPreview.accepted": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "ready": 5,
+      "backlog": 1
+    }
+  },
+  "planPreview.after": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "tasks": "P-2, P-3"
+    }
+  },
+  "approvalPreview.dryRun": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 3
+    }
+  },
+  "lifecycle.security.days": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "days": 90
+    }
+  },
+  "prefs.search.count": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 2,
+      "query": "font"
+    }
+  },
+  "provisionPreview.repo": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "repo": "ajrly"
+    }
+  },
+  "provisionPreview.createRepo": {
+    "where": ["New project provisioning walkthrough"],
+    "args": {
+      "repo": "ajrly"
+    }
+  },
+  "provisionPreview.import": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "repo": "ajrly"
+    }
+  },
+  "provisionPreview.repoExists": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "repo": "ajrly"
+    }
+  },
+  "languagesPreview.historyEntry": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 3
+    }
+  },
+  "management.usage.day": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "day": "2"
+    }
+  },
+  "palette.didYouMean": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "suggestion": "refund"
+    }
+  },
+  "appPreview.pauseTitle": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "workspace": "Experiments"
+    }
+  },
+  "desktopTheme.pickColour": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "colour": "Background"
+    }
+  },
+  "desktopPolicy.dryRun": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 3
+    }
+  },
+  "extraSettings.shortcutConflict": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "shortcut": "Command palette"
+    }
+  },
+  "extraSettings.eraseConfirm": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "word": "erase"
+    }
+  },
+  "assistantHandoff.blockedAnswer": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "run": "7f3c",
+      "provider": "Claude"
+    }
+  },
+  "assistantHandoff.assigned": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "run": "8a21",
+      "checkpoint": "a3f9c21",
+      "provider": "Codex"
+    }
+  },
+  "projectFrames.provision.running": {
+    "where": ["Desktop project wizard preview"],
+    "args": {
+      "name": "Ajrly"
+    }
+  },
+  "projectFrames.provision.ready": {
+    "where": ["Desktop project wizard preview"],
+    "args": {
+      "name": "Ajrly"
+    }
+  },
+  "projectFrames.clone": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "path": "~/Projects/Home/ajrly"
+    }
+  },
+  "workspaceFrames.keychain": {
+    "where": ["Desktop workspace setup preview"],
+    "args": {
+      "machine": "This Mac"
+    }
+  },
+  "workspaceFrames.keychainLocation": {
+    "where": ["Desktop workspace setup preview"],
+    "args": {
+      "machine": "This Mac"
+    }
+  },
+  "workspaceFrames.dashboardDigest": {
+    "where": ["Desktop workspace setup preview"],
+    "args": {
+      "cost": "$1.92"
+    }
+  },
+  "workspaceFrames.dashboardProject": {
+    "where": ["Desktop workspace setup preview"],
+    "args": {
+      "ready": 3,
+      "running": 1
+    }
+  },
+  "workspaceFrames.pause": {
+    "where": ["Desktop workspace setup preview"],
+    "args": {
+      "name": "Home"
+    }
+  },
+  "workspaceFrames.assistantPrompt": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "template": "Next.js"
+    }
+  },
+  "workspaceFrames.assistantDraft": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "template": "Next.js"
+    }
+  },
+  "taskFrames.thread.source": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "file": "cancel.ts"
+    }
+  },
+  "taskFrames.bannerBody.running": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "provider": "Claude"
+    }
+  },
+  "taskFrames.banner.done": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "branch": "main"
+    }
+  },
+  "taskFrames.met": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "done": 3
+    }
+  },
+  "runFrames.handoff": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "provider": "Codex"
+    }
+  },
+  "runFrames.handoffBody": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "provider": "Claude"
+    }
+  },
+  "runFrames.questionFrom": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "task": "AJR-147"
+    }
+  },
+  "usageFrames.runs": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 9
+    }
+  },
+  "usageFrames.dayLabel": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "date": "Oct 14, 2026",
+      "count": 9
+    }
+  },
+  "libraryFrames.required": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "task": "AJR-144"
+    }
+  },
+  "planFrames.runStarted": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 2
+    }
+  },
+  "approvalFrames.merged": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "branch": "main"
+    }
+  },
+  "runFrames.stepDuration": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "seconds": 75
+    }
+  },
+  "usageFrames.dayTokens": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "tokens": "1.9M"
+    }
+  },
+  "taskFrames.usageValue": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "cost": "$1.84"
+    }
+  },
+  "appFrames.paused": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 1
+    }
+  },
+  "appFrames.members": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 3
+    }
+  },
+  "appFrames.workspaceActions": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "workspace": "Work"
+    }
+  },
+  "appFrames.limitTitle": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "workspace": "Work"
+    }
+  },
+  "appFrames.totalLimit": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "limit": "$400.00"
+    }
+  },
+  "paletteFrames.running": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "provider": "Claude"
+    }
+  },
+  "planFrames.estimate": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 6,
+      "cost": "$0.31"
+    }
+  },
+  "planFrames.discardBody": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "count": 6,
+      "cost": "$0.31"
+    }
+  },
+  "planFrames.replanEstimate": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "cost": "$0.30",
+      "provider": "Claude"
+    }
+  },
+  "boardFrames.dependency": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "key": "AJR-139"
+    }
+  },
+  "boardFrames.selectTask": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "key": "AJR-142"
+    }
+  },
+  "boardFrames.next": {
+    "where": ["Desktop design preview"],
+    "args": {
+      "key": "AJR-151"
+    }
+  },
+  "lifecycleFrames.security.acceptTitle": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "finding": "Query built from strings"
+    }
+  },
+  "lifecycleFrames.spec.coverageTitle": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "name": "Refunds and cancellations"
+    }
+  },
+  "lifecycleFrames.spec.documentMeta": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "file": "docs/specs/refunds.md",
+      "revision": "a3f9c21"
+    }
+  },
+  "lifecycleFrames.spec.document1": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "task": "AJR-142"
+    }
+  },
+  "lifecycleFrames.spec.document2": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "task": "AJR-147"
+    }
+  },
+  "lifecycleFrames.spec.changed": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "id": "FR-4"
+    }
+  },
+  "lifecycleFrames.spec.missing": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "id": "FR-6"
+    }
+  },
+  "lifecycleFrames.performance.count": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "count": 41
+    }
+  },
+  "lifecycleFrames.performance.suggestion": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "model": "Claude"
+    }
+  },
+  "lifecycleFrames.discussion.title": {
+    "where": ["Desktop lifecycle previews"],
+    "args": {
+      "key": "AJR-147"
+    }
+  },
+  "systemFrames.updateReady": {
+    "where": ["Desktop installation design preview"],
+    "args": {
+      "version": "0.1.1"
+    }
+  },
+  "systemFrames.updateTitle": {
+    "where": ["Desktop installation design preview"],
+    "args": {
+      "version": "0.1.1"
+    }
+  },
+  "systemFrames.processActions": {
+    "where": ["Desktop installation design preview"],
+    "args": {
+      "name": "server"
+    }
+  },
+  "membersFrames.memberActions": {
+    "where": ["Desktop installation design preview"],
+    "args": {
+      "name": "Layla"
+    }
+  },
+  "membersFrames.lastSeenAt": {
+    "where": ["Desktop installation design preview"],
+    "args": {
+      "time": "yesterday"
+    }
+  },
+  "assistantScenes.scope.ajrly": {
+    "where": ["Desktop assistant preview"],
+    "args": {
+      "project": "Ajrly"
+    }
+  },
+  "assistantScenes.scope.auvra": {
+    "where": ["Desktop assistant preview"],
+    "args": {
+      "project": "Auvra"
+    }
+  },
+  "assistantScenes.connectionCount": {
+    "where": ["Desktop assistant preview"],
+    "args": {
+      "count": 1
+    }
+  },
+  "assistantScenes.question.deep": {
+    "where": ["Desktop assistant preview"],
+    "args": {
+      "provider": "Claude"
+    }
+  },
+  "assistantScenes.question.setup": {
+    "where": ["Desktop assistant preview"],
+    "args": {
+      "provider": "Gemini"
+    }
+  },
+  "assistantScenes.suggestion.plan": {
+    "where": ["Desktop assistant preview"],
+    "args": {
+      "project": "Ajrly"
+    }
+  },
+  "usageScenes.projectBudget": {
+    "where": ["Desktop Usage preview"],
+    "args": {
+      "name": "Ajrly"
+    }
+  },
+  "usageScenes.budgetReached": {
+    "where": ["Desktop Usage preview"],
+    "args": {
+      "name": "Ajrly"
+    }
+  },
+  "systemRound.confirm.stop": {
+    "args": {
+      "name": "neo4j"
+    }
+  },
+  "systemRound.confirm.forceStop": {
+    "args": {
+      "name": "neo4j"
+    }
+  },
+  "systemRound.confirm.disable": {
+    "args": {
+      "name": "neo4j"
+    }
+  },
+  "systemRound.confirm.restart": {
+    "args": {
+      "name": "neo4j"
+    }
+  },
+  "systemRound.hardwareHelp": {
+    "args": {
+      "current": 64,
+      "previous": 32
+    }
+  },
+  "systemRound.cores": {
+    "args": {
+      "count": 10
+    }
+  },
+  "systemRound.limitFor": {
+    "args": {
+      "component": "neo4j"
+    }
+  },
+  "systemRound.aboveHelp": {
+    "args": {
+      "total": 36,
+      "hardware": 32
+    }
+  },
+  "systemRound.licence.addFor": {
+    "args": {
+      "name": "neo4j"
+    }
+  },
+  "systemRound.licence.onlineHelp": {
+    "args": {
+      "host": "licence.example.org"
+    }
+  },
+  "systemRound.moduleSwitch": {
+    "args": {
+      "name": "neo4j"
+    }
+  },
+  "systemRound.digestHelp": {
+    "args": {
+      "digest": "sha256:9f2c…41ab"
+    }
+  },
+  "systemRound.changedSince": {
+    "args": {
+      "version": "0.4.2"
+    }
+  },
+  "agentScenes.slots": {
+    "args": {
+      "count": 2
+    }
+  },
+  "agentScenes.runningCount": {
+    "args": {
+      "count": 4
+    }
+  },
+  "agentScenes.availableRepos": {
+    "args": {
+      "count": 6
+    }
+  },
+  "agentScenes.heartbeat": {
+    "args": {
+      "age": "2 s"
+    }
+  },
+  "runScenes.limitReached": {
+    "args": {
+      "provider": "Claude"
+    }
+  },
+  "runScenes.newRunHelp": {
+    "args": {
+      "provider": "Codex",
+      "checkpoint": "a3f9c21"
+    }
+  },
+  "runScenes.terminalStatus": {
+    "args": {
+      "provider": "Claude",
+      "branch": "agent/ajr-147"
+    }
+  },
+  "terminalScenes.runTab": {
+    "args": {
+      "task": "AJR-147"
+    }
+  },
+  "terminalScenes.runStatus": {
+    "args": {
+      "shell": "zsh",
+      "folder": "~/worktrees/ajr-147"
+    }
+  },
+  "terminalScenes.projectStatus": {
+    "args": {
+      "shell": "zsh",
+      "folder": "~/code/ajrly",
+      "machine": "This Mac"
+    }
+  },
+  "settingsScenes.revokeTitle": {
+    "args": {
+      "name": "Mac mini"
+    }
+  },
+  "settingsDialog.logDays": {
+    "args": {
+      "count": 90
+    }
+  },
+  "settingsDialog.searchCount": {
+    "args": {
+      "count": 3
+    }
+  },
+  "settingsDialog.searchQuery": {
+    "args": {
+      "query": "theme"
+    }
+  },
+  "settingsDialog.searchEmpty": {
+    "args": {
+      "query": "webhok"
+    }
+  },
+  "settingsDialog.newPasskey": {
+    "args": {
+      "number": 3
+    }
+  },
+  "extensionExamples.title.inspect": {
+    "args": {
+      "name": "Preview"
+    }
+  },
+  "extensionExamples.title.update": {
+    "args": {
+      "name": "Preview"
+    }
+  },
+  "extensionExamples.title.refused": {
+    "args": {
+      "name": "Preview"
+    }
+  },
+  "desktopTheme.namedRemoveTitle": {
+    "args": {
+      "name": "Preview"
+    }
+  },
+  "workspaceFrames.assistantWelcome": {
+    "args": {
+      "name": "Maya"
+    }
+  },
+  "desktopWorkflow.command": {
+    "args": {
+      "name": "Board"
+    }
   }
 }

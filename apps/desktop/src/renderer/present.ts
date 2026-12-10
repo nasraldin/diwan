@@ -6,6 +6,34 @@ import type { AvatarProvider, Status } from "@diwan/ui";
  * stay Latin in both languages (docs/19 §4).
  */
 
+/** The greeting follows the time of day where the owner is. */
+export function greetingKey(now: Date): string {
+  const hour = now.getHours();
+  if (hour < 12) return "home.greeting.morning";
+  if (hour < 18) return "home.greeting.afternoon";
+  return "home.greeting.evening";
+}
+
+const TOOL_NAMES: Readonly<Record<string, string>> = {
+  "claude-code": "Claude Code",
+  codex: "Codex",
+  opencode: "opencode",
+  "gemini-cli": "Gemini CLI",
+  git: "Git",
+  gh: "GitHub CLI",
+  glab: "glab",
+  node: "Node.js",
+  pnpm: "pnpm",
+  python: "Python",
+  dotnet: ".NET",
+  swift: "Swift",
+};
+
+/** A scanned tool's product name; a tool a newer runner reports shows as it is named. */
+export function toolLabel(name: string): string {
+  return TOOL_NAMES[name] ?? name;
+}
+
 /** The agent behind a run's adapter: its library avatar and product name. */
 export function agentOf(adapter: string): { provider: AvatarProvider; name: string } {
   switch (adapter) {
@@ -101,6 +129,18 @@ export const isActive = (run: Run): boolean =>
   ["queued", "starting", "running", "waiting", "paused", "rate_limited"].includes(run.state);
 export const isLive = (run: Run): boolean =>
   ["queued", "starting", "running", "waiting", "rate_limited"].includes(run.state);
+
+/** Waiting runs come from the active list. Terminal failures come from recent history. */
+export function needsAttention<T extends Pick<Run, "id" | "state">>(
+  active: readonly T[],
+  recent: readonly T[],
+): T[] {
+  const activeIds = new Set(active.map(({ id }) => id));
+  return [
+    ...active.filter(({ state }) => state === "waiting"),
+    ...recent.filter(({ id, state }) => state === "failed" && !activeIds.has(id)),
+  ];
+}
 
 /** 24-hour time in the UI language (Western digits). */
 export function formatTime(iso: string, intl: string): string {

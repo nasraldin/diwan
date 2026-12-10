@@ -2,13 +2,12 @@ import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 
 import type { ControlPlaneStatus } from "../../main/api.js";
-import { type FlowState, type Step, initialState } from "./flow.js";
+import { type FlowState, type Step, initialState, reduce } from "./flow.js";
 import { render, stubActions } from "./test-render.js";
 
-const { StepsLayout, daysSummary, serverStatusLine, stepValue } = await import("./steps-layout.js");
+const { StepsLayout, serverStatusLine } = await import("./steps-layout.js");
+const { backTarget, canJumpToStep } = await import("./use-first-run.js");
 
-const t = (key: string, values?: Record<string, unknown>) =>
-  `${key}${values === undefined ? "" : JSON.stringify(values)}`;
 const fresh = (): FlowState => initialState("Asia/Dubai");
 const at = (step: Step, change: Partial<FlowState> = {}): FlowState => ({
   ...fresh(),
@@ -37,27 +36,6 @@ const prominent = (html: string) =>
   /<button[^>]*data-variant="prominent"[^>]*>/.exec(html)?.[0] ?? "";
 
 describe("Step by step helpers", () => {
-  it("summarises the working days", () => {
-    const { about } = fresh();
-    expect(daysSummary(t, "en", about)).toBe("firstRun.about.sunThu");
-    expect(daysSummary(t, "en", { ...about, days: "custom", customDays: [5, 7, 1] })).toBe(
-      "Sun, Mon, Fri",
-    );
-  });
-
-  it("shows done answers under the Step Items", () => {
-    const state = at("workspace", { recoveryCodes: ["A", "B"], touchId: "added" });
-    expect(stepValue(t, "en", state, 1)).toBe("firstRun.sidebar.thisMac");
-    expect(stepValue(t, "en", state, 2)).toBe('firstRun.sidebar.accountTouchId{"count":2}');
-    expect(stepValue(t, "en", { ...state, touchId: "skipped" }, 2)).toBe(
-      'firstRun.sidebar.accountPassword{"count":2}',
-    );
-    expect(stepValue(t, "en", { ...state, recoveryCodes: [] }, 2)).toBeUndefined();
-    expect(stepValue(t, "en", state, 3)).toBe(
-      'firstRun.sidebar.aboutValue{"days":"firstRun.about.sunThu","hours":"09:00–18:00"}',
-    );
-  });
-
   it("gives every server check outcome a Field Status line", () => {
     expect(serverStatusLine({ state: "idle" })).toBeNull();
     expect(serverStatusLine({ state: "checking" })?.state).toBe("Checking");
@@ -74,7 +52,7 @@ describe("Step by step pages", () => {
     const html = page({ ...fresh(), step: "where" });
     expect(html).toContain("Step 1 of 4");
     expect(html).toContain("About two minutes left");
-    expect(html).toContain("Where should Diwan run?");
+    expect(html).toContain("Where should the app run?");
     expect(html).not.toContain("You can change this later.");
     expect(html).not.toContain("ask me");
     expect(html).toContain("Back");
@@ -102,11 +80,15 @@ describe("Step by step pages", () => {
     expect(server({ state: "taken", url: "https://x" })).toContain("Sign in instead");
   });
 
-  it("B1: Continue is off until the form is complete, and waits for Diwan to start", () => {
+  it("B1: Continue is off until the form is complete, and sidebar shows background progress", () => {
     expect(prominent(page(at("owner")))).toContain("disabled");
-    const starting = page(at("owner"), { phase: "starting" } as ControlPlaneStatus);
-    expect(starting).toContain("Diwan is starting…");
-    expect(prominent(starting)).toContain('aria-busy="true"');
+    const starting = page(at("owner"), {
+      phase: "starting",
+      progress: { stage: "starting", percent: 68 },
+    } as ControlPlaneStatus);
+    expect(starting).toContain("Starting on this Mac");
+    expect(starting).toContain("Starting the database and local service in the background…");
+    expect(prominent(starting)).not.toContain('aria-busy="true"');
   });
 
   it("B1b: Skip and Set up Touch ID; only Skip when Touch ID is unavailable", () => {
@@ -137,9 +119,9 @@ describe("Step by step pages", () => {
     expect(html).toContain('aria-current="step"');
   });
 
-  it("B3: the presets and Create workspace, no Fine-tune page (U8); Creating while busy", () => {
+  it("B3: the presets, Fine-tune actions and Create workspace; Creating while busy", () => {
     const html = page(at("workspace"));
-    expect(html).not.toContain("Fine-tune actions");
+    expect(html).toContain("Fine-tune actions");
     expect(html).toContain("Almost done");
     expect(html).toContain("Supervised");
     expect(html).toContain("Autopilot");
@@ -150,17 +132,49 @@ describe("Step by step pages", () => {
     expect(busy).toContain("Almost done");
   });
 
-  it("B3b from the Conversation shows B3 (no page of its own), creating, in both languages", () => {
+  it("B3b: the Fine-tune page (53:23484) with Building, Shipping and Protected; creating", () => {
+    const html = page(at("freedom"));
+    expect(html).toContain("Step 4 of 4 · Workspace “Home”");
+    expect(html).toContain("How much freedom do agents get?");
+    expect(html).toContain("Building");
+    expect(html).toContain("Shipping");
+    expect(html).toContain("Reset to Balanced");
+    expect(html).toContain("Protected · Locked in every preset");
+    expect(html).not.toContain("Only you can unlock them.");
+    expect(html).toContain("Create “Home”");
+    expect(html).toContain(">Back<");
+    expect(html.indexOf("Run tests and CI")).toBeLessThan(html.indexOf("Open change requests"));
     const creating = page(at("freedom", { busy: true }));
-    expect(creating).toContain("Create your first workspace");
     expect(creating).toContain("Creating “Home”…");
     const ar = page(
       at("freedom", { busy: true, workspace: { ...fresh().workspace, name: "المنزل" } }),
       ready,
       "ar",
     );
+    expect(ar).toContain("التطوير");
     expect(ar).toContain("جارٍ إنشاء");
     const failed = page(at("workspace", { error: "error.workspace_exists" }));
     expect(failed).toContain("You already have a workspace with this name.");
+  });
+
+  it("allows going back from B2 to B1 when owner creation is deferred", () => {
+    const deferredAbout = at("about", { ownerDeferred: true });
+    expect(backTarget(deferredAbout)).toBe("owner");
+    expect(canJumpToStep(deferredAbout, "owner")).toBe(true);
+    expect(canJumpToStep(deferredAbout, "where")).toBe(true);
+    expect(page(deferredAbout)).toContain(">Back<");
+
+    const committedAbout = at("about", { ownerDeferred: false, recoveryCodes: [] });
+    expect(backTarget(committedAbout)).toBeUndefined();
+    expect(canJumpToStep(committedAbout, "owner")).toBe(false);
+
+    // The guided flow keeps both names in its draft.
+    const kept = [
+      { type: "owner_field" as const, field: "fullName" as const, value: "Nasr Aldin" },
+      { type: "owner_field" as const, field: "preferredName" as const, value: "Nasr Aldin" },
+    ].reduce(reduce, fresh());
+    expect(kept.owner.fullName).toBe("Nasr Aldin");
+    expect(kept.owner.preferredName).toBe("Nasr Aldin");
+    expect(kept.nameGiven).toBe(true);
   });
 });

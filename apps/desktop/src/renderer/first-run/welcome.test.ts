@@ -5,7 +5,7 @@ import { initialState } from "./flow.js";
 import { flowKey } from "./keys.js";
 import { render, stubActions } from "./test-render.js";
 
-const { Welcome, otherLocale } = await import("./welcome.js");
+const { Welcome } = await import("./welcome.js");
 
 const props = (layout: "conversation" | "step-by-step") => ({
   state: initialState("Asia/Dubai"),
@@ -18,17 +18,26 @@ const props = (layout: "conversation" | "step-by-step") => ({
 });
 
 describe("A1 Welcome", () => {
-  it("offers the other language in its own words", () => {
-    expect(otherLocale("en")).toBe("ar");
-    expect(otherLocale("ar")).toBe("en");
+  it("greets with the character name from Diwan and offers two actions with no footer", () => {
     const en = render(Welcome, props("conversation"));
-    expect(en).toContain("Hi, I’m Diwan.");
-    expect(en).toContain('lang="ar"');
-    expect(en).toContain("تحدث معي بالعربية");
+    expect(en).toContain("Hi, I’m Robot from Diwan.");
+    expect(en).toContain(
+      "What are you working on? I’ll help your AI agents work together on it. Let’s get set up.",
+    );
+    expect(en).toContain("Let’s start");
     expect(en).toContain("I already have a server");
+    expect(en).not.toContain("تحدث معي بالعربية");
+    expect(en).not.toContain("dw-flow__footer");
+    expect(en).toMatch(/dw-fr-welcome__hint"[^>]*><svg/);
     const ar = render(Welcome, props("conversation"), "ar");
-    expect(ar).toContain("مرحبًا، أنا ديوان.");
-    expect(ar).toContain("Talk to me in English");
+    expect(ar).toContain("مرحبًا، أنا ⁨الروبوت⁩ من ديوان.");
+    expect(ar).toContain(
+      "ما الذي تعمل عليه؟ سأساعدك على تنسيق العمل بين وكلاء الذكاء الاصطناعي لديك. لنبدأ الإعداد معًا.",
+    );
+    expect(ar).toContain("لنبدأ");
+    expect(ar).toContain("لديّ خادم بالفعل");
+    expect(ar).not.toContain("Talk to me in English");
+    expect(ar).not.toContain("dw-flow__footer");
   });
 
   it("autofocuses the Prominent button with its key hint", () => {
@@ -39,14 +48,17 @@ describe("A1 Welcome", () => {
     expect(html).toContain("↵");
   });
 
-  it("shows the bilingual language picker in Step by step", () => {
+  it("uses the standardized lead copy and two actions in Step by step without a language picker or footer", () => {
     const html = render(Welcome, props("step-by-step"));
-    expect(html).toContain("Choose your language");
-    expect(html).toContain("اختر لغتك");
-    expect(html).toContain("English");
-    expect(html).toContain("العربية");
-    expect(html).toContain("Get started");
-    expect(html).toContain("Diwan · Private · Runs on your machines");
+    expect(html).toContain(
+      "What are you working on? I’ll help your AI agents work together on it. Let’s get set up.",
+    );
+    expect(html).toContain("Let’s start");
+    expect(html).toContain("I already have a server");
+    expect(html).not.toContain("Choose your language");
+    expect(html).not.toContain("اختر لغتك");
+    expect(html).not.toContain("dw-flow__footer");
+    expect(html).toMatch(/dw-fr-welcome__hint"[^>]*><svg/);
   });
 });
 

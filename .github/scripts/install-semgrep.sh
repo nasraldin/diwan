@@ -74,7 +74,7 @@ resolved=$(
   "$venv/bin/python" - "$api" "$wheel" <<'PY'
 import json, sys, urllib.request
 api, want = sys.argv[1], sys.argv[2]
-data = json.load(urllib.request.urlopen(api))
+data = json.load(urllib.request.urlopen(api, timeout=30))
 for item in data["urls"]:
     if item["filename"] == want:
         print(item["url"])
@@ -91,7 +91,18 @@ if [ "$expected" != "$wheel_sha" ]; then
   exit 1
 fi
 
-curl -fsSL "$url" -o "$tmp/$wheel"
+# Resume partial transfers on a slow connection. Verify the entire wheel afterwards.
+for attempt in 1 2 3 4 5; do
+  if curl -fsSL --continue-at - --connect-timeout 15 --max-time 300 \
+    --speed-limit 1024 --speed-time 30 "$url" -o "$tmp/$wheel"; then
+    break
+  fi
+  if [ "$attempt" -eq 5 ]; then
+    echo "could not download the pinned Semgrep wheel" >&2
+    exit 1
+  fi
+  sleep "$attempt"
+done
 checksum "$tmp/$wheel" "$wheel_sha"
 
 echo "installing verified Semgrep ${SEMGREP_VERSION}" >&2

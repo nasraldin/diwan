@@ -9,21 +9,21 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-inline-size: 640px;
+  max-inline-size: 760px;
   padding-inline: 16px;
 }
 .dw-fr-welcome__overline {
   margin: 36px 0 0;
   color: var(--ds-text-accent);
-  font: 600 11px / var(--ds-overline-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-overline-ls);
+  font: 600 11px / var(--ds-type-overline-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-overline-letter-spacing);
   text-transform: uppercase;
 }
 .dw-fr-welcome__hero {
   margin: 40px 0 0;
   color: var(--ds-text-primary);
-  font: 600 56px / var(--ds-hero-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-hero-ls);
+  font: 600 56px / var(--ds-type-hero-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-hero-letter-spacing);
 }
 .dw-fr-welcome[data-layout="steps"] .dw-fr-welcome__hero {
   margin-block-start: 12px;
@@ -32,8 +32,8 @@
   max-inline-size: 560px;
   margin: 18px 0 0;
   color: var(--ds-text-secondary);
-  font: 400 16px / var(--ds-body-l-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-l-ls);
+  font: 400 16px / var(--ds-type-body-l-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-l-letter-spacing);
 }
 .dw-fr-welcome__actions {
   display: flex;
@@ -42,33 +42,37 @@
   gap: 10px;
   margin-block-start: 36px;
 }
-.dw-fr-welcome__language-label {
-  margin: 36px 0 10px;
-  color: var(--ds-text-secondary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
-}
-.dw-fr-welcome__start {
-  margin-block-start: 28px;
-}
 .dw-fr-welcome__hint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   margin: 18px 0 0;
   color: var(--ds-text-tertiary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
+}
+.dw-fr-welcome__hint svg {
+  flex-shrink: 0;
 }
 
 /* A2 → B3b · the page beside the sidebar: header, a scrolling body, the footer. */
 .dw-fr-page {
   position: absolute;
   inset-block: 104px 44px;
-  inset-inline: 280px 0;
+  inset-inline: calc(var(--first-run-sidebar-width) + 8px) 0;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 28px;
   /* 880 wide, centred beside the sidebar (x 420 in a 1440 window, as in Figma). Percentages
      in padding resolve against the window, so the area is computed from the viewport. */
-  padding-inline: max(24px, calc((100vw - 280px - 880px) / 2));
+  padding-inline: max(24px, calc((100vw - var(--first-run-sidebar-width) - 8px - 880px) / 2));
+}
+.dw-fr-page__content {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 28px;
+  min-block-size: 0;
 }
 .dw-fr-page__header {
   display: flex;
@@ -78,15 +82,15 @@
 .dw-fr-page__overline {
   margin: 0;
   color: var(--ds-text-accent);
-  font: 600 11px / var(--ds-overline-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-overline-ls);
+  font: 600 11px / var(--ds-type-overline-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-overline-letter-spacing);
   text-transform: uppercase;
 }
 .dw-fr-page__title {
   margin: 0;
   color: var(--ds-text-primary);
-  font: 600 40px / var(--ds-title-xl-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-title-xl-ls);
+  font: 600 40px / var(--ds-type-title-xl-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-title-xl-letter-spacing);
 }
 .dw-fr-page__title:focus {
   outline: none;
@@ -94,8 +98,8 @@
 .dw-fr-page__lead {
   margin: 0;
   color: var(--ds-text-secondary);
-  font: 400 16px / var(--ds-body-l-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-l-ls);
+  font: 400 16px / var(--ds-type-body-l-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-l-letter-spacing);
 }
 .dw-fr-page__body {
   display: flex;
@@ -145,8 +149,8 @@
 .dw-fr-page__hint {
   margin: 0;
   color: var(--ds-text-tertiary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
   text-align: end;
 }
 

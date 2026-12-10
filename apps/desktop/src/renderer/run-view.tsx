@@ -11,16 +11,17 @@ import {
   Tabs,
   TimelineEvent,
 } from "@diwan/ui";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { api, type Load, problemKey, useLoad, useRunEvents, useServerEvents } from "./api.js";
 import { displayText } from "./agent-text.js";
 import { useT } from "./i18n.js";
 import { agentOf, badgeOf, formatElapsed, formatTime, isActive, isLive } from "./present.js";
 import { navigate } from "./route.js";
-import { AppShell } from "./shell/app-shell.js";
+import { useRegisterShellChrome } from "./shell/shell-chrome.js";
 import { TerminalView } from "./terminal-view.js";
 import { RunErrorText, free, timelineOf } from "./timeline.js";
+import { useUiPrefs } from "./ui-prefs.js";
 import { costBasis, formatCost, ltr, runCostShort } from "./usage-present.js";
 
 type Tab = "timeline" | "terminal" | "files";
@@ -121,39 +122,31 @@ function runViewDerived(
 }
 
 function RunViewLoading({
-  trail,
-  runners,
-  activeRuns,
   loaded,
   reload,
   t,
 }: Readonly<{
-  trail: { id: string; content: React.ReactNode }[];
-  runners: Runner[];
-  activeRuns: Run[];
   loaded: Load<Run>;
   reload: () => void;
   t: (key: string, values?: Record<string, unknown>) => string;
 }>): React.JSX.Element {
   return (
-    <AppShell trail={trail} runners={runners} runs={activeRuns} home={false}>
-      <div className="dw-page">
-        <div className="dw-page__main">
-          {loaded.status === "error" ? (
-            <InlineAlert
-              tone="Error"
-              title={t(`error.${loaded.error.code}`)}
-              primary={{ label: t("controlPlane.action.retry"), onClick: reload }}
-            />
-          ) : (
-            <div className="dw-list" aria-busy="true">
-              <div className="dw-skeleton" />
-              <div className="dw-skeleton" />
-            </div>
-          )}
-        </div>
+    <div className="dw-page">
+      <div className="dw-page__main">
+        {loaded.status === "error" ? (
+          <InlineAlert
+            tone="Error"
+            title={t(`error.${loaded.error.code}`)}
+            primary={{ label: t("controlPlane.action.retry"), onClick: reload }}
+          />
+        ) : (
+          <div className="dw-list" aria-busy="true">
+            <div className="dw-skeleton" />
+            <div className="dw-skeleton" />
+          </div>
+        )}
       </div>
-    </AppShell>
+    </div>
   );
 }
 
@@ -200,25 +193,25 @@ export function RunView({
     }
   };
 
-  const trail = [
-    { id: "home", content: t("nav.home") },
-    {
-      id: "task",
-      content: run === null ? "" : <bdi dir="ltr">{run.taskKey}</bdi>,
-    },
-    { id: "run", content: t("glossary.run") },
-  ];
+  const taskKey = run?.taskKey ?? "";
+  const shellChrome = useMemo(
+    () => ({
+      trail: [
+        { id: "home", content: t("nav.home") },
+        {
+          id: "task",
+          content: taskKey === "" ? "" : <bdi dir="ltr">{taskKey}</bdi>,
+        },
+        { id: "run", content: t("glossary.run") },
+      ],
+      runners,
+      runs: activeRuns,
+    }),
+    [t, taskKey, runners, activeRuns],
+  );
+  useRegisterShellChrome(shellChrome);
   if (run === null) {
-    return (
-      <RunViewLoading
-        trail={trail}
-        runners={runners}
-        activeRuns={activeRuns}
-        loaded={loaded}
-        reload={reload}
-        t={t}
-      />
-    );
+    return <RunViewLoading loaded={loaded} reload={reload} t={t} />;
   }
 
   const derived = runViewDerived(run, runners, events, now, t, intl);
@@ -240,76 +233,82 @@ export function RunView({
   } = derived;
 
   return (
-    <AppShell trail={trail} runners={runners} runs={activeRuns} home={false}>
-      {/* S04 layout: the header, title and summary span both columns; the rail starts below. */}
-      <div className="dw-run">
-        <div className="dw-run__top">
-          <div className="dw-run-header">
-            <div className="dw-run-header__start">
-              <AgentChip provider={agent.provider} agentName={agent.name} />
-              <StatusBadge status={badge.status} label={t(badge.key)} />
-            </div>
-            <RunHeaderEnd
-              elapsed={elapsed}
-              cost={cost}
-              ended={ended}
-              paused={paused}
+    <div className="dw-run">
+      <div className="dw-run__top">
+        <div className="dw-run-header">
+          <div className="dw-run-header__start">
+            <AgentChip provider={agent.provider} agentName={agent.name} />
+            <StatusBadge status={badge.status} label={t(badge.key)} />
+            <CapsuleButton
+              variant="Plain"
+              icon="Terminal"
+              onClick={() => {
+                navigate({ page: "workflow", screen: "terminal" });
+              }}
+            >
+              {t("desktopWorkflow.command", { name: t("terminalPreview.title") })}
+            </CapsuleButton>
+          </div>
+          <RunHeaderEnd
+            elapsed={elapsed}
+            cost={cost}
+            ended={ended}
+            paused={paused}
+            busy={busy}
+            runId={run.id}
+            act={act}
+            t={t}
+          />
+        </div>
+        <h1 className="dw-run-title">
+          <bdi className="dw-run-title__key" dir="ltr">
+            {run.taskKey}
+          </bdi>
+          <bdi>{displayText(run.title)}</bdi>
+        </h1>
+        <RunSummaryStrip run={run} runner={runner} activityText={activityText} t={t} />
+      </div>
+      <div className="dw-page">
+        <div className="dw-page__main">
+          <div className="dw-run-body">
+            {problem !== null && <InlineAlert tone="Error" title={t(problem)} />}
+            <Tabs<Tab>
+              label={t("glossary.run")}
+              idPrefix="run"
+              selected={tab}
+              onSelect={setTab}
+              items={[
+                { id: "timeline", label: t("run.tab.timeline") },
+                { id: "terminal", label: t("run.tab.terminal") },
+                {
+                  id: "files",
+                  label: t("run.tab.files"),
+                  ...(files.length > 0 ? { count: String(files.length) } : {}),
+                },
+              ]}
+            />
+            <RunTabPanel
+              tab={tab}
+              run={run}
+              events={events}
               busy={busy}
-              runId={run.id}
               act={act}
+              intl={intl}
               t={t}
+              paused={paused}
+              failed={failed}
+              ended={ended}
+              timeline={timeline}
+              files={files}
+              limitResetAt={limitResetAt}
+              lastError={lastError}
+              status={status}
             />
           </div>
-          <h1 className="dw-run-title">
-            <bdi className="dw-run-title__key" dir="ltr">
-              {run.taskKey}
-            </bdi>
-            <bdi>{displayText(run.title)}</bdi>
-          </h1>
-          <RunSummaryStrip run={run} runner={runner} activityText={activityText} t={t} />
         </div>
-        <div className="dw-page">
-          <div className="dw-page__main">
-            <div className="dw-run-body">
-              {problem !== null && <InlineAlert tone="Error" title={t(problem)} />}
-              <Tabs<Tab>
-                label={t("glossary.run")}
-                idPrefix="run"
-                selected={tab}
-                onSelect={setTab}
-                items={[
-                  { id: "timeline", label: t("run.tab.timeline") },
-                  { id: "terminal", label: t("run.tab.terminal") },
-                  {
-                    id: "files",
-                    label: t("run.tab.files"),
-                    ...(files.length > 0 ? { count: String(files.length) } : {}),
-                  },
-                ]}
-              />
-              <RunTabPanel
-                tab={tab}
-                run={run}
-                events={events}
-                busy={busy}
-                act={act}
-                intl={intl}
-                t={t}
-                paused={paused}
-                failed={failed}
-                ended={ended}
-                timeline={timeline}
-                files={files}
-                limitResetAt={limitResetAt}
-                lastError={lastError}
-                status={status}
-              />
-            </div>
-          </div>
-          <RunDetailsRail run={run} agentName={agent.name} runner={runner} intl={intl} t={t} />
-        </div>
+        <RunDetailsRail run={run} agentName={agent.name} runner={runner} intl={intl} t={t} />
       </div>
-    </AppShell>
+    </div>
   );
 }
 
@@ -404,6 +403,7 @@ function RunTabPanel({
   lastError: Extract<RunEvent, { type: "error" }> | undefined;
   status: string;
 }>): React.JSX.Element {
+  const { prefs } = useUiPrefs();
   return (
     <div
       className="dw-run-panel"
@@ -450,10 +450,23 @@ function RunTabPanel({
         />
       )}
       {failed && tab === "timeline" && (
-        <TerminalView events={events} live={false} status={status} tail={20} />
+        <TerminalView
+          events={events}
+          live={false}
+          status={status}
+          tail={20}
+          fontSize={prefs.terminalFontSize}
+        />
       )}
       {!failed && tab === "timeline" && <RunTimelineList timeline={timeline} t={t} />}
-      {tab === "terminal" && <TerminalView events={events} live={!ended} status={status} />}
+      {tab === "terminal" && (
+        <TerminalView
+          events={events}
+          live={!ended}
+          status={status}
+          fontSize={prefs.terminalFontSize}
+        />
+      )}
       {tab === "files" && <RunFilesList files={files} t={t} />}
     </div>
   );

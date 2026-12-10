@@ -1,6 +1,13 @@
 import type { PresetId, UpdatePreference } from "@diwan/contracts";
 
-import { type FlowState, type Step, passwordError, passwordStrength, workingDays } from "./flow.js";
+import {
+  type FlowState,
+  type Step,
+  passwordError,
+  passwordStrength,
+  stepIndex,
+  workingDays,
+} from "./flow.js";
 
 /**
  * The Conversation layout's script (S12 v2, Figma 47:2226 … 53:18269). Everything Diwan says and
@@ -113,18 +120,7 @@ export interface Aside {
   readonly assistant: readonly Text[];
 }
 
-const ORDER: readonly Step[] = [
-  "welcome",
-  "where",
-  "owner",
-  "touch_id",
-  "recovery",
-  "about",
-  "workspace",
-  "freedom",
-  "done",
-];
-const index = (step: Step): number => ORDER.indexOf(step);
+const index = stepIndex;
 
 /** The workspace name suggestions (B3) and the answer that names each. */
 export const NAME_REPLIES = {
@@ -212,15 +208,16 @@ function appendWhere(ctx: TranscriptCtx): void {
   if (ctx.resumed || !ctx.reached("where")) return;
   const { state, current, past, say, you, end, reply, out } = ctx;
   let replies: Reply[] | null = null;
+  const macConfirmed = state.where === "this_mac" && (past("where") || state.busy);
   say("firstRun.chat.where.ask");
   say("firstRun.chat.where.explain");
   out.push({
     kind: "where",
-    selected: state.where,
+    selected: state.where === "this_mac" && !macConfirmed ? null : state.where,
     active: current("where") && !state.busy && state.server.state !== "checking",
     replies: [reply("this_mac", SHARED.thisMac), reply("server", SHARED.server)],
   });
-  if (state.where === "this_mac") {
+  if (macConfirmed) {
     you(k(SHARED.thisMac));
     if (past("where")) say("firstRun.chat.where.done");
   } else if (state.where === "server") {
@@ -248,9 +245,9 @@ function ownerPasswordHints(ctx: TranscriptCtx): void {
 /** B1 · Owner account (49:7805): the name in chat, then the form in the panel. */
 function appendOwner(ctx: TranscriptCtx): void {
   if (ctx.resumed || !ctx.reached("owner")) return;
-  const { state, current, say, you, end } = ctx;
+  const { state, current, past, say, you, end } = ctx;
   say("firstRun.chat.owner.askName");
-  if (state.nameGiven) {
+  if (state.nameGiven || past("owner")) {
     const name = state.owner.fullName.trim() || state.owner.preferredName.trim();
     if (name !== "") {
       you(lit(name));
@@ -265,7 +262,9 @@ function appendOwner(ctx: TranscriptCtx): void {
 /** B1b · Touch ID (50:10848); offered again after a restart unless it was added or skipped. */
 function appendTouchId(ctx: TranscriptCtx): void {
   if (!ctx.reached("touch_id") || (ctx.resumed && ctx.state.resumedAt !== "touch_id")) return;
-  const { state, resumed, say, you, end, reply } = ctx;
+  const { state, resumed, current, say, you, end, reply } = ctx;
+  // When the owner moved ahead while the local service was starting, Touch ID hasn't been shown yet.
+  if (!current("touch_id") && state.touchId !== "added" && state.touchId !== "skipped") return;
   let replies: Reply[] | null = null;
   if (!resumed) say("firstRun.chat.touchId.created");
   switch (state.touchId) {
@@ -310,7 +309,8 @@ function appendRecovery(ctx: TranscriptCtx): void {
   ) {
     return;
   }
-  const { state, resumed, say, you, end } = ctx;
+  const { state, resumed, current, say, you, end } = ctx;
+  if (!current("recovery") && !state.codesSaved) return;
   if (seenBefore(state, "recovery")) {
     say(
       state.touchId === "added"
@@ -501,9 +501,534 @@ export function freeTextSlot(state: FlowState): "name" | "server" | "workspace" 
   return null;
 }
 
+const ARABIC_DIGITS: Readonly<Record<string, string>> = {
+  "٠": "0",
+  "١": "1",
+  "٢": "2",
+  "٣": "3",
+  "٤": "4",
+  "٥": "5",
+  "٦": "6",
+  "٧": "7",
+  "٨": "8",
+  "٩": "9",
+  "۰": "0",
+  "۱": "1",
+  "۲": "2",
+  "۳": "3",
+  "۴": "4",
+  "۵": "5",
+  "۶": "6",
+  "۷": "7",
+  "۸": "8",
+  "۹": "9",
+};
+
 /**
- * Reads what the owner typed: a digit picks that answer, an answer's label picks it, the open
- * question takes the text, and anything else is something Diwan cannot take during setup.
+ * Normalises typed English or Arabic text for local intent matching: ASCII digits, lower case,
+ * unified Arabic letter forms (no diacritics, أ/إ/آ→ا, ى→ي, ة→ه), punctuation collapsed to spaces.
+ */
+function normalizeForMatch(value: string): string {
+  return value
+    .replace(/[٠-٩۰-۹]/gu, (digit) => ARABIC_DIGITS[digit] ?? digit)
+    .toLocaleLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/gu, "")
+    .replace(/[أإآٱ]/gu, "ا")
+    .replace(/ى/gu, "ي")
+    .replace(/ة/gu, "ه")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+/** Splits normalised text into tokens and adds Arabic stems without leading "ال" (الماك → ماك). */
+function tokenSet(normalised: string): Set<string> {
+  const tokens = new Set<string>();
+  for (const token of normalised.split(" ")) {
+    if (token === "") continue;
+    tokens.add(token);
+    if (token.startsWith("ال") && token.length >= 4) tokens.add(token.slice(2));
+  }
+  return tokens;
+}
+
+/** Stop words ignored when matching a typed sentence against an offered reply's label. */
+const STOP_WORDS: ReadonlySet<string> = new Set([
+  "a",
+  "an",
+  "and",
+  "at",
+  "be",
+  "by",
+  "can",
+  "do",
+  "for",
+  "from",
+  "i",
+  "in",
+  "is",
+  "it",
+  "just",
+  "let",
+  "lets",
+  "me",
+  "my",
+  "of",
+  "on",
+  "or",
+  "please",
+  "run",
+  "should",
+  "that",
+  "the",
+  "this",
+  "to",
+  "use",
+  "want",
+  "we",
+  "with",
+  "you",
+  "your",
+  "ان",
+  "انا",
+  "اريد",
+  "علي",
+  "في",
+  "من",
+  "هذا",
+  "هذه",
+  "مع",
+  "الي",
+  "او",
+  "هو",
+  "هي",
+  "شغله",
+  "تشغيل",
+  "استخدم",
+  "استخدام",
+  "فضلك",
+]);
+
+/**
+ * Natural English and normalised Arabic phrases for each scripted choice during setup (before any
+ * AI model is configured). Free-text workspace suggestions (`name_*`) are intentionally omitted so
+ * custom workspace names like "Home Lab" or "My work apps" are never hijacked.
+ */
+const REPLY_PHRASES: Readonly<Partial<Record<ReplyId, readonly string[]>>> = {
+  this_mac: [
+    "mac",
+    "macbook",
+    "this mac",
+    "on mac",
+    "my mac",
+    "local",
+    "locally",
+    "here",
+    "this machine",
+    "this computer",
+    "this device",
+    "my computer",
+    "my machine",
+    "my device",
+    "laptop",
+    "desktop",
+    "recommended",
+    "ماك",
+    "جهاز ماك",
+    "جهازي",
+    "هذا الجهاز",
+    "الجهاز",
+    "محلي",
+    "محليا",
+    "هنا",
+    "الكمبيوتر",
+    "الحاسوب",
+    "كمبيوتري",
+    "حاسوبي",
+    "الموصي",
+  ],
+  server: [
+    "server",
+    "my server",
+    "on server",
+    "remote",
+    "vps",
+    "linux",
+    "docker",
+    "cloud",
+    "self host",
+    "selfhost",
+    "tailscale",
+    "host",
+    "external",
+    "خادم",
+    "خادمي",
+    "سيرفر",
+    "سيرفري",
+    "عن بعد",
+    "بعيد",
+    "سحابي",
+    "استضافه",
+  ],
+  continue_server: [
+    "continue",
+    "next",
+    "proceed",
+    "go",
+    "go ahead",
+    "connect",
+    "use it",
+    "looks good",
+    "confirm",
+    "yes",
+    "yep",
+    "yeah",
+    "ok",
+    "okay",
+    "sure",
+    "متابعه",
+    "تابع",
+    "استمر",
+    "استمرار",
+    "التالي",
+    "نعم",
+    "اجل",
+    "تمام",
+    "موافق",
+    "حسنا",
+    "كمل",
+    "اتصل",
+  ],
+  use_this_mac: [
+    "mac",
+    "macbook",
+    "this mac",
+    "on mac",
+    "use mac",
+    "local",
+    "locally",
+    "instead",
+    "here",
+    "switch to mac",
+    "ماك",
+    "جهازي",
+    "هذا الجهاز",
+    "محلي",
+    "بدلا",
+    "استخدم ماك",
+  ],
+  check_again: [
+    "check",
+    "check again",
+    "retry",
+    "try again",
+    "again",
+    "recheck",
+    "test",
+    "refresh",
+    "تحقق",
+    "اعاده",
+    "حاول",
+    "مجددا",
+    "مره اخري",
+    "فحص",
+  ],
+  sign_in: ["sign in", "signin", "login", "log in", "تسجيل الدخول", "سجل الدخول", "دخول", "ادخل"],
+  different_server: [
+    "different",
+    "another",
+    "other",
+    "change",
+    "new server",
+    "change server",
+    "اخر",
+    "مختلف",
+    "غيره",
+    "تغيير",
+    "خادم اخر",
+    "سيرفر اخر",
+  ],
+  touch_id: [
+    "touch id",
+    "touchid",
+    "fingerprint",
+    "biometric",
+    "set up",
+    "setup",
+    "enable",
+    "turn on",
+    "yes",
+    "yep",
+    "yeah",
+    "sure",
+    "ok",
+    "okay",
+    "try again",
+    "retry",
+    "بصمه",
+    "تفعيل",
+    "فعل",
+    "اعداد",
+    "نعم",
+    "اجل",
+    "تمام",
+    "موافق",
+    "حاول",
+    "مجددا",
+  ],
+  skip_touch_id: [
+    "skip",
+    "not now",
+    "later",
+    "no",
+    "nope",
+    "nah",
+    "password",
+    "use password",
+    "continue",
+    "next",
+    "تخطي",
+    "تخط",
+    "ليس الان",
+    "لاحقا",
+    "لا",
+    "كلمه المرور",
+    "بكلمه المرور",
+    "متابعه",
+    "التالي",
+    "بدون",
+  ],
+  hours_sun_thu: [
+    "sun",
+    "sunday",
+    "thu",
+    "thursday",
+    "sun thu",
+    "sunday to thursday",
+    "gulf",
+    "middle east",
+    "احد",
+    "خميس",
+    "خليج",
+  ],
+  hours_mon_fri: [
+    "mon",
+    "monday",
+    "fri",
+    "friday",
+    "mon fri",
+    "monday to friday",
+    "weekdays",
+    "western",
+    "اثنين",
+    "جمعه",
+  ],
+  hours_custom: [
+    "custom",
+    "other",
+    "different",
+    "choose",
+    "change",
+    "my own",
+    "pick",
+    "edit",
+    "flexible",
+    "night",
+    "evening",
+    "مخصص",
+    "اخري",
+    "غير",
+    "تغيير",
+    "اختيار",
+    "ساعات اخري",
+    "مختلفه",
+  ],
+  hear_balanced: [
+    "balanced",
+    "balance",
+    "normal",
+    "medium",
+    "moderate",
+    "default",
+    "recommended",
+    "middle",
+    "standard",
+    "متوازن",
+    "متوسط",
+    "عادي",
+    "افتراضي",
+    "وسط",
+    "معتدل",
+    "موصي",
+  ],
+  hear_needs_me_only: [
+    "only",
+    "needs me",
+    "minimal",
+    "quiet",
+    "less",
+    "urgent",
+    "important",
+    "approvals",
+    "critical",
+    "low",
+    "rarely",
+    "silent",
+    "فقط",
+    "تدخلي",
+    "يحتاجني",
+    "ضروري",
+    "مهم",
+    "قليل",
+    "هادي",
+    "حرج",
+    "موافقات",
+  ],
+  hear_everything: [
+    "everything",
+    "all",
+    "every",
+    "full",
+    "verbose",
+    "loud",
+    "always",
+    "max",
+    "كل",
+    "كل شيء",
+    "جميع",
+    "دائما",
+    "كامل",
+  ],
+  go_with: [
+    "go",
+    "go with",
+    "balanced",
+    "create",
+    "ok",
+    "okay",
+    "yes",
+    "yep",
+    "yeah",
+    "sure",
+    "looks good",
+    "sounds good",
+    "good",
+    "fine",
+    "proceed",
+    "continue",
+    "done",
+    "finish",
+    "start",
+    "approve",
+    "default",
+    "keep",
+    "اعتماد",
+    "اعتمد",
+    "موافق",
+    "نعم",
+    "اجل",
+    "تمام",
+    "حسنا",
+    "متوازن",
+    "انشاء",
+    "متابعه",
+    "تابع",
+    "ابدا",
+    "جيد",
+    "ممتاز",
+    "افتراضي",
+  ],
+  explain: [
+    "explain",
+    "details",
+    "info",
+    "more",
+    "help",
+    "tell me",
+    "presets",
+    "options",
+    "difference",
+    "compare",
+    "meaning",
+    "what are",
+    "what is",
+    "اشرح",
+    "شرح",
+    "وضح",
+    "تفاصيل",
+    "ما هي",
+    "ما الفرق",
+    "خيارات",
+    "مساعده",
+    "اخبرني",
+  ],
+  stricter: [
+    "strict",
+    "stricter",
+    "supervised",
+    "safer",
+    "safe",
+    "careful",
+    "more control",
+    "ask me",
+    "tighter",
+    "lock",
+    "restrict",
+    "cautious",
+    "تشديد",
+    "اشد",
+    "اكثر",
+    "صارم",
+    "مراقب",
+    "رقابه",
+    "امن",
+    "حذر",
+    "تحكم",
+    "اسالني",
+  ],
+};
+
+function looksLikeServerAddress(text: string): boolean {
+  if (/\s/u.test(text)) return false;
+  return (
+    text.includes("://") ||
+    /^localhost(?::\d+)?(?:\/.*)?$/iu.test(text) ||
+    /^[^\s/]+\.[^\s/]+/u.test(text) ||
+    /^[^\s:]+:\d+(?:\/.*)?$/u.test(text)
+  );
+}
+
+function matchesPhrase(normalised: string, tokens: ReadonlySet<string>, phrase: string): boolean {
+  if (!phrase.includes(" ")) return tokens.has(phrase);
+  return ` ${normalised} `.includes(` ${phrase} `);
+}
+
+function matchesOption(
+  normalised: string,
+  tokens: ReadonlySet<string>,
+  option: { readonly id: ReplyId; readonly label: string },
+): boolean {
+  const phrases = REPLY_PHRASES[option.id];
+  if (phrases?.some((phrase) => matchesPhrase(normalised, tokens, phrase)) === true) return true;
+  const labelTokens = [...tokenSet(normalizeForMatch(option.label))].filter(
+    (token) => token.length >= 2 && !STOP_WORDS.has(token),
+  );
+  return labelTokens.some((token) => tokens.has(token));
+}
+
+function matchNaturalReply(
+  normalised: string,
+  options: readonly { readonly id: ReplyId; readonly label: string }[],
+): ReplyId | null {
+  if (normalised === "" || options.length === 0) return null;
+  const tokens = tokenSet(normalised);
+  const hits = options.filter((option) => matchesOption(normalised, tokens, option));
+  return hits.length === 1 ? (hits[0]?.id ?? null) : null;
+}
+
+/**
+ * Reads what the owner typed: a digit (1–9 / ١–٩) picks that answer, an answer's label or natural
+ * English/Arabic phrasing matching a single offered answer picks it, an open free-text question
+ * takes manual input (names, server addresses, workspace names), and anything else is unrecognised.
  */
 export function interpret(
   state: FlowState,
@@ -511,14 +1036,24 @@ export function interpret(
   options: readonly { readonly id: ReplyId; readonly label: string }[],
 ): Intent {
   const text = typed.trim();
-  if (/^[1-9]$/u.test(text)) {
-    const option = options[Number(text) - 1];
-    if (option !== undefined) return { kind: "reply", id: option.id };
-  }
-  const folded = text.toLocaleLowerCase();
-  const match = options.find((option) => option.label.trim().toLocaleLowerCase() === folded);
-  if (match !== undefined) return { kind: "reply", id: match.id };
   const slot = freeTextSlot(state);
+  const asciiDigit = text.replace(/[٠-٩۰-۹]/gu, (digit) => ARABIC_DIGITS[digit] ?? digit);
+  if (/^[1-9]$/u.test(asciiDigit)) {
+    const option = options[Number(asciiDigit) - 1];
+    if (option !== undefined) return { kind: "reply", id: option.id };
+    if (slot === null) return { kind: "unknown", echo: !SECURE.has(state.step) };
+  }
+  const normalised = normalizeForMatch(text);
+  const exact = options.find((option) => normalizeForMatch(option.label) === normalised);
+  if (exact !== undefined && normalised !== "") return { kind: "reply", id: exact.id };
+  if (slot === "name" || slot === "workspace") {
+    return text !== ""
+      ? { kind: slot, value: text }
+      : { kind: "unknown", echo: !SECURE.has(state.step) };
+  }
+  if (slot === "server" && looksLikeServerAddress(text)) return { kind: "server", value: text };
+  const natural = matchNaturalReply(normalised, options);
+  if (natural !== null) return { kind: "reply", id: natural };
   if (slot !== null && text !== "") return { kind: slot, value: text };
   return { kind: "unknown", echo: !SECURE.has(state.step) };
 }
@@ -541,7 +1076,11 @@ function daysText(about: FlowState["about"]): Text {
   return { days: workingDays(about) };
 }
 
-/** The six So-far Items for this state, with the values the Figma tables show. */
+/**
+ * The four So-far Items of the sidebar, in both layouts (Figma S12: Runs on, Your account, About
+ * you, First workspace). A step's value shows as soon as the owner gives it; a step not reached
+ * shows the dash.
+ */
 export function soFar(state: FlowState): SoFar[] {
   const at = index(state.step);
   const stage = (from: Step, to: Step = from): SoFarState => {
@@ -550,18 +1089,21 @@ export function soFar(state: FlowState): SoFar[] {
     return "Upcoming";
   };
   const item = (label: string, itemState: SoFarState, value: () => Text): SoFar => ({
-    label: `firstRun.chat.soFar.${label}`,
+    label: `firstRun.sidebar.${label}`,
     state: itemState,
     value: itemState === "Upcoming" ? lit(NO_VALUE) : value(),
   });
-  const v = (key: string, values?: Record<string, Text>) => k(`firstRun.chat.soFar.${key}`, values);
+  const v = (key: string) => k(`firstRun.chat.soFar.${key}`);
   const waiting = v("waiting");
-  const resumed = isResumed(state);
+  const answer = (itemState: SoFarState, text: string): Text => {
+    if (text !== "") return lit(text);
+    return itemState === "Current" ? waiting : lit(NO_VALUE);
+  };
 
   const runsOn = item("runsOn", stage("where"), () => {
     if (state.where === "this_mac") return k("firstRun.sidebar.thisMac");
-    if (state.where !== "server") return resumed ? lit(NO_VALUE) : waiting;
-    if (index(state.step) > index("where")) return k("firstRun.sidebar.myServer");
+    if (state.where !== "server") return isResumed(state) ? lit(NO_VALUE) : waiting;
+    if (at > index("where")) return k("firstRun.sidebar.myServer");
     switch (state.server.state) {
       case "idle":
         return waiting;
@@ -576,58 +1118,31 @@ export function soFar(state: FlowState): SoFar[] {
     }
   });
 
-  const ownerState = stage("owner");
-  const owner = item("owner", ownerState, () => {
-    const name = state.owner.fullName.trim() || state.owner.preferredName.trim();
-    const email = state.owner.email.trim();
-    if (ownerState === "Current" && !state.nameGiven) return waiting;
-    if (name === "") return lit(NO_VALUE);
-    if (ownerState === "Current" && email === "") return v("ownerWaiting", { name: lit(name) });
-    return email === "" ? lit(name) : v("ownerDone", { name: lit(name), email: lit(email) });
-  });
+  // The account step is done once the recovery codes are saved (B1c), not only when B2 starts.
+  let accountState = stage("owner", "recovery");
+  if (state.step === "recovery" && state.codesSaved) accountState = "Done";
+  const account = item("account", accountState, () =>
+    answer(accountState, state.owner.fullName.trim() || state.owner.preferredName.trim()),
+  );
 
-  // Sign-in is done once the codes are saved (B1c), not only when B2 starts.
-  let signInState = stage("touch_id", "recovery");
-  if (state.step === "recovery" && state.codesSaved) signInState = "Done";
-  const signIn = item("signIn", signInState, () => {
-    // Before a restart at B1c, Touch ID may or may not have been added: say neither.
-    if (resumed && !seenBefore(state, "recovery")) {
-      return signInState === "Done" ? v("signInReady") : v("codesWaiting");
-    }
-    const touchId = state.touchId === "added";
-    if (signInState === "Done") return v(touchId ? "touchIdAndCodes" : "passwordAndCodes");
-    if (state.step === "recovery")
-      return v(touchId ? "touchIdCodesWaiting" : "passwordCodesWaiting");
-    return state.touchId === "unavailable" ? v("passwordOnly") : v("touchIdSettingUp");
-  });
-
-  const hoursState = stage("about");
-  const quietHours = item("quietHours", hoursState, () => {
-    const values = {
+  const aboutState = stage("about");
+  const about = item("about", aboutState, () => {
+    if (aboutState === "Current" && !state.hoursAnswered) return waiting;
+    return k("firstRun.sidebar.aboutValue", {
       days: daysText(state.about),
       hours: lit(`${state.about.start}–${state.about.end}`),
-    };
-    if (hoursState === "Done") return k("firstRun.sidebar.aboutValue", values);
-    return state.hoursAnswered ? v("hoursHearing", values) : v("hoursWaiting");
+    });
   });
 
-  const workspace = item("workspace", stage("workspace", "freedom"), () => {
-    const name = lit(state.workspace.name.trim());
-    const preset = k(SHARED.preset[state.workspace.preset]);
-    if (index(state.step) > index("freedom"))
-      return k("firstRun.sidebar.workspaceValue", { name, preset });
-    if (state.step === "freedom") return v("workspaceFreedom", { name, preset });
-    return state.workspaceNamed ? name : v("workspaceWaiting");
-  });
+  const workspaceState = stage("workspace", "freedom");
+  const workspace = item("workspace", workspaceState, () =>
+    answer(
+      workspaceState,
+      state.workspaceNamed || at > index("workspace") ? state.workspace.name.trim() : "",
+    ),
+  );
 
-  return [
-    { label: "firstRun.chat.soFar.language", state: "Done", value: v("languageValue") },
-    runsOn,
-    owner,
-    signIn,
-    quietHours,
-    workspace,
-  ];
+  return [runsOn, account, about, workspace];
 }
 
 /** Short day names in the locale's list form ("Sun, Mon and Tue"). */

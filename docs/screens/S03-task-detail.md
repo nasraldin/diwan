@@ -67,3 +67,7 @@ Decisions:
 
 
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the board behind the sheet gets wider; the sheet keeps 640 px.
+
+## Desktop UI on this branch
+
+The task preview opens a 640 px sheet over the Board. Overview shows approval, question, running, failed and done states. Diff supports file selection and inline replies. Runs and Activity show the sample history, and Discussion supports replies, mentions and resolution. [Desktop frame audit](../design/desktop-frame-audit.md)

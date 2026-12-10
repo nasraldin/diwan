@@ -1,4 +1,4 @@
-import type { DomainEvent, Run, Runner } from "@diwan/contracts";
+import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 
 import type {
@@ -8,14 +8,28 @@ import type {
   FlowLayout,
   SessionState,
 } from "../main/api.js";
-import { api, useServerEvents } from "./api.js";
+import { api } from "./api.js";
 import { desktop } from "./bridge.js";
 import { FirstRun } from "./first-run/first-run.js";
 import { type FlowState, initialState, resumeState } from "./first-run/flow.js";
 import { SessionCover } from "./first-run/session-cover.js";
 import { Home } from "./home.js";
-import { useRoute } from "./route.js";
+import { SCREEN_TRANSITION } from "./motion.js";
+import { type Route, navigate, useRoute } from "./route.js";
 import { RunView } from "./run-view.js";
+import { AgentsScreen } from "./screens/agents.js";
+import { BoardScreen } from "./screens/board.js";
+import { DesignPreviewScreen, DesktopWorkflowScreen } from "./screens/design-preview/index.js";
+import { MemberSignInExample } from "./screens/design-preview/installation.js";
+import { LibraryScreen } from "./screens/library.js";
+import { NewProjectWizardScreen } from "./screens/new-project.js";
+import { OverviewScreen } from "./screens/overview.js";
+import { InstallationScreen, InstallationSettingsScreen, SystemScreen } from "./screens/system.js";
+import { WorkflowLinks, workflowArea } from "./screens/workflow-links.js";
+import { AppShell } from "./shell/app-shell.js";
+import { ShellChromeProvider } from "./shell/shell-chrome.js";
+import { useSignedInShellDefaults } from "./shell/route-shell.js";
+import { ShellProvider, useShell } from "./shell/shell-context.js";
 import { SignIn, StartingSurface, UnreachableSurface } from "./sign-in.js";
 import { UsageView } from "./usage-view.js";
 
@@ -105,10 +119,12 @@ function isApiReady(
   return status.phase === "ready" || status.phase === "degraded";
 }
 
-/** Signing out leaves the shell for Sign in; signing in decides again. */
+/**
+ * Signing out leaves the shell for Sign in. A successful Continue stays on Sign in until the
+ * next screen is known, so the startup surface does not appear as a second gate.
+ */
 function screenAfterSessionChange(screen: Screen, session: SessionState | null): Screen | null {
   if (screen.kind === "shell" && session?.status === "signed_out") return { kind: "sign_in" };
-  if (screen.kind === "sign_in" && session?.status === "signed_in") return { kind: "loading" };
   return null;
 }
 
@@ -168,7 +184,18 @@ export function App(): React.JSX.Element {
     if (next !== null) setScreen(next);
   }, [screen.kind, session]);
 
-  return renderAppScreen({
+  // Unlock finished: choose Home or first run without showing the startup screen in between.
+  useEffect(() => {
+    if (screen.kind !== "sign_in" || session?.status !== "signed_in" || connection === null) return;
+    if (connection.kind === "none" || !apiReady) return;
+    const run = { cancelled: false };
+    void decideAppScreen(connection, session, progress, run, setScreen);
+    return () => {
+      run.cancelled = true;
+    };
+  }, [screen.kind, session, connection, apiReady, progress]);
+
+  const content = renderAppScreen({
     screen,
     session,
     connection,
@@ -178,6 +205,21 @@ export function App(): React.JSX.Element {
     setScreen,
     setAttempt,
   });
+
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={screen.kind}
+        className="dw-motion-screen"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={SCREEN_TRANSITION}
+      >
+        {content}
+      </motion.div>
+    </AnimatePresence>
+  );
 }
 
 function changeServerAction(
@@ -298,53 +340,88 @@ function FirstRunScreen({
 
 /** Runs and machines, kept live from the event stream, for the shell and its pages. */
 function SignedIn({ ownerName }: Readonly<{ ownerName: string }>): React.JSX.Element {
-  const route = useRoute();
-  const [runs, setRuns] = useState<Run[] | null>(null);
-  const [runners, setRunners] = useState<Runner[]>([]);
-  const [failed, setFailed] = useState(false);
-  const refresh = useCallback(() => {
-    void api.listRuns("active").then(
-      (list) => {
-        setRuns(list);
-        setFailed(false);
-      },
-      () => {
-        setFailed(true);
-      },
-    );
-    void api.listRunners().then(setRunners, () => undefined);
-  }, []);
-  useEffect(refresh, [refresh]);
-  useServerEvents((event: DomainEvent) => {
-    if (event.type === "run.updated") {
-      const run = event.payload;
-      setRuns((current) => {
-        if (current === null) return current;
-        const others = current.filter((each) => each.id !== run.id);
-        const active = ["queued", "starting", "running", "waiting", "paused", "rate_limited"];
-        return active.includes(run.state) ? [...others, run].sort(byStart) : others;
-      });
-    }
-    if (event.type === "runner.updated") {
-      const runner = event.payload;
-      setRunners((current) => [...current.filter((each) => each.id !== runner.id), runner]);
-    }
-  });
-  if (route.page === "run") {
-    return <RunView runId={route.runId} runners={runners} activeRuns={runs ?? []} />;
-  }
-  if (route.page === "usage") {
-    return <UsageView runners={runners} activeRuns={runs ?? []} />;
-  }
   return (
-    <Home ownerName={ownerName} runs={runs} failed={failed} onRetry={refresh} runners={runners} />
+    <ShellProvider ownerName={ownerName}>
+      <SignedInRoutes />
+    </ShellProvider>
   );
 }
 
-/** Oldest start first. ISO timestamps sort by code unit, the same on every machine. */
-const byStart = (a: Run, b: Run): number => {
-  const left = a.startedAt ?? "";
-  const right = b.startedAt ?? "";
-  if (left < right) return -1;
-  return left > right ? 1 : 0;
-};
+const overviewRoute = { page: "overview" } as const satisfies Route;
+
+function SignedInRoutes(): React.JSX.Element {
+  const route = useRoute();
+  const { activeWorkspace, ownerName, runs, runners, failed, refresh } = useShell();
+  const wizardOpen = route.page === "new-project";
+  const pageRoute = wizardOpen ? overviewRoute : route;
+  const shellDefaults = useSignedInShellDefaults(pageRoute, runners, runs);
+  const area = workflowArea(pageRoute);
+
+  if (route.page === "design" && route.screen === "member-sign-in") return <MemberSignInExample />;
+  if (route.page === "workflow" && route.screen === "member-sign-in") {
+    return <MemberSignInExample inWorkflow />;
+  }
+
+  const routeKey =
+    pageRoute.page === "run"
+      ? `run-${pageRoute.runId}`
+      : pageRoute.page === "workflow"
+        ? `workflow-${pageRoute.screen}-${pageRoute.section ?? ""}`
+        : pageRoute.page;
+  let page: React.JSX.Element;
+  if (pageRoute.page === "overview") page = <OverviewScreen />;
+  else if (route.page === "board") page = <BoardScreen />;
+  else if (route.page === "agents") page = <AgentsScreen />;
+  else if (route.page === "library") page = <LibraryScreen />;
+  else if (route.page === "design") page = <DesignPreviewScreen screen={route.screen} />;
+  else if (route.page === "workflow")
+    page = <DesktopWorkflowScreen screen={route.screen} section={route.section} />;
+  else if (route.page === "system") page = <SystemScreen />;
+  else if (route.page === "workspaces" || route.page === "machines" || route.page === "members") {
+    page = <InstallationScreen page={route.page} />;
+  } else if (route.page === "app-settings") page = <InstallationSettingsScreen />;
+  else if (route.page === "project") page = <BoardScreen />;
+  else if (route.page === "lifecycle") page = <OverviewScreen />;
+  else if (route.page === "run") {
+    page = <RunView runId={route.runId} runners={runners} activeRuns={runs ?? []} />;
+  } else if (route.page === "usage" || route.page === "app-usage") {
+    page = (
+      <UsageView runners={runners} activeRuns={runs ?? []} appLevel={route.page === "app-usage"} />
+    );
+  } else {
+    page = (
+      <Home ownerName={ownerName} runs={runs} failed={failed} onRetry={refresh} runners={runners} />
+    );
+  }
+
+  return (
+    <ShellChromeProvider defaults={shellDefaults}>
+      <AppShell>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={routeKey}
+            className="dw-motion-page"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={SCREEN_TRANSITION}
+          >
+            {area !== undefined && (
+              <div className="dw-workflow-toolbar dw-workflow-toolbar--entry">
+                <WorkflowLinks area={area} />
+              </div>
+            )}
+            {page}
+          </motion.div>
+        </AnimatePresence>
+        <NewProjectWizardScreen
+          key={activeWorkspace?.id}
+          open={wizardOpen}
+          onClose={() => {
+            navigate(overviewRoute);
+          }}
+        />
+      </AppShell>
+    </ShellChromeProvider>
+  );
+}

@@ -59,3 +59,7 @@ Decisions:
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the five working columns grow from 198 to 238 px.
 
 **Flow states (DIW-012):** Desktop App › 02 · Board, section *S02 · Flow states (DIW-012)*: the plan accepted, five tasks in Ready and one in Backlog (F1, `385:31796`); the dispatcher starting two (F1, `385:34596`); Ajrly's empty board in the Home workspace (F0, `386:47514`). iOS & iPadOS › 05 · Board: the Done column with AJR-142 merged (F3, `92:16267`). Every row is in EN·Light · EN·Dark · AR·Light · AR·Dark; prototypes: [DIW-012 evidence](../design-evidence/DIW-012/README.md).
+
+## Desktop UI on this branch
+
+The Board design preview shows sample project columns or a sortable list. Search and the label, agent and priority filters apply to both views. The dispatcher strip can collapse, and an invalid drag highlights the refused column and the available Backlog target. Separate examples cover loading, an empty project, a paused project, no filter results and the collapsed sidebar. Add item opens the sample task form.

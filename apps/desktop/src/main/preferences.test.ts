@@ -2,9 +2,16 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { CODE_FONTS, TERMINAL_FONTS, UI_AR_FONTS, UI_EN_FONTS } from "@diwan/tokens";
 import { describe, expect, it } from "vitest";
 
 import { PreferencesStore, defaultLocale } from "./preferences.js";
+import {
+  CodeFontPreference,
+  TerminalFontPreference,
+  UiArFontPreference,
+  UiEnFontPreference,
+} from "./preferences-schema.js";
 
 const folder = () => mkdtemp(join(tmpdir(), "diwan-prefs-"));
 
@@ -63,5 +70,39 @@ describe("PreferencesStore", () => {
     await expect(store.setConnection({ kind: "server", url: "file:///etc" })).rejects.toThrow();
     await store.setConnection({ kind: "this_mac" });
     expect((await store.get()).connection).toEqual({ kind: "this_mac" });
+  });
+
+  it("remembers the interface, code and terminal fonts, and refuses a font that is not offered", async () => {
+    const dir = await folder();
+    const store = new PreferencesStore(dir, ["en"]);
+    const defaults = await store.setUiPreferences({});
+    expect(defaults.ui).toMatchObject({
+      fontUiEn: "readex-pro",
+      fontUiAr: "readex-pro",
+      fontCode: "ibm-plex-mono",
+      fontTerminal: "caskaydia-cove",
+    });
+    await store.setUiPreferences({
+      fontUiEn: "inter",
+      fontUiAr: "tajawal",
+      fontCode: "jetbrains-mono",
+      fontTerminal: "fira-code",
+    });
+    const again = await new PreferencesStore(dir, ["en"]).get();
+    expect(again.ui).toMatchObject({
+      fontUiEn: "inter",
+      fontUiAr: "tajawal",
+      fontCode: "jetbrains-mono",
+      fontTerminal: "fira-code",
+    });
+    await expect(store.setUiPreferences({ fontUiEn: "comic-sans" as "inter" })).rejects.toThrow();
+    await expect(store.setUiPreferences({ fontUiAr: "inter" as "tajawal" })).rejects.toThrow();
+  });
+
+  it("matches the font lists exported by @diwan/tokens without importing it at runtime", () => {
+    expect(UiEnFontPreference.options).toEqual(UI_EN_FONTS);
+    expect(UiArFontPreference.options).toEqual(UI_AR_FONTS);
+    expect(CodeFontPreference.options).toEqual(CODE_FONTS);
+    expect(TerminalFontPreference.options).toEqual(TERMINAL_FONTS);
   });
 });

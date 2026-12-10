@@ -1,8 +1,10 @@
 import { CapsuleButton, InlineAlert, PanelHeader } from "@diwan/ui";
+import { AnimatePresence, motion } from "motion/react";
 import { type ReactNode, useEffect, useId, useRef } from "react";
 
 import type { ControlPlaneStatus } from "../../main/api.js";
 import { useT } from "../i18n.js";
+import { SPRING_GENTLE, STEP_TRANSITION, focusNextEmptyInput } from "../motion.js";
 import type { FlowState } from "./flow.js";
 import {
   AboutFields,
@@ -13,10 +15,9 @@ import {
   TouchIdBody,
   WorkspaceFields,
   aboutProblem,
-  embeddedWait,
   ownerReady,
 } from "./forms.js";
-import type { FirstRunActions } from "./use-first-run.js";
+import { type FirstRunActions, backTarget } from "./use-first-run.js";
 import { flowOwnsKey } from "./keys.js";
 
 /** Whether the inspector panel is open: B1 once the name is given, then B1b … B3b (not A2). */
@@ -50,7 +51,7 @@ interface PanelContent {
   title: string;
   description: string;
   body: ReactNode;
-  /** The Prominent action (⌘↵). */
+  /** The Prominent action (↵ in fields or ⌘↵ anywhere). */
   primary: PanelAction;
   /** A Glass action at the start of the footer (Skip for now, Customise later). */
   secondary?: PanelAction;
@@ -58,9 +59,10 @@ interface PanelContent {
 
 /**
  * The Conversation's inspector panel (“Opened by Diwan”, Figma 49:7805 … 53:18269): the form of
- * the current step, opened beside the chat, with its Prominent action on ⌘↵. The form bodies are
- * the ones the Step-by-step pages use (`forms.tsx`, `variant="panel"`). It has no close button:
- * the step needs the form, and closing it has no defined meaning (an owner question).
+ * the current step, opened beside the chat, with its Prominent action on ↵ (inside form fields)
+ * and ⌘↵ (anywhere). The form bodies are the ones the Step-by-step pages use (`forms.tsx`,
+ * `variant="panel"`). It has no close button: the step needs the form, and closing it has no
+ * defined meaning (an owner question).
  */
 export function ConversationPanel({
   state,
@@ -69,10 +71,10 @@ export function ConversationPanel({
 }: Readonly<{
   state: FlowState;
   actions: FirstRunActions;
-  /** B1 on this Mac waits for the embedded control plane (starting, failed). */
+  /** B1 on this Mac starts the local service in the background; failed shows an inline alert. */
   controlPlane: ControlPlaneStatus | null;
 }>): React.JSX.Element | null {
-  const { t } = useT();
+  const { t, dir } = useT();
   const titleId = useId();
   const content = panelContent(state, actions, t, controlPlane);
 
@@ -80,7 +82,9 @@ export function ConversationPanel({
   primary.current = content?.primary ?? null;
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Enter" || !event.metaKey || event.defaultPrevented) return;
+      if (event.key !== "Enter" || (!event.metaKey && !event.ctrlKey) || event.defaultPrevented) {
+        return;
+      }
       if (!flowOwnsKey(event)) return;
       const action = primary.current;
       if (action === null || action.disabled === true || action.loading === true) return;
@@ -106,46 +110,122 @@ export function ConversationPanel({
 
   if (content === null) return null;
   const { secondary } = content;
+  const canBack = backTarget(state) !== undefined;
   // B1b shows its own refusals (TouchIdBody); B1 shows the form's refusal under the fields.
   const showError = state.error !== null && state.step !== "touch_id";
+  const slideX = dir === "rtl" ? -40 : 40;
+  const stepSlide = dir === "rtl" ? -24 : 24;
+  const canSubmit = content.primary.disabled !== true && content.primary.loading !== true;
+
+  const submit = () => {
+    if (canSubmit) content.primary.onClick();
+  };
+
   return (
-    <section ref={section} className="dw-chat-panel" aria-labelledby={titleId}>
-      <PanelHeader
-        overline={t("firstRun.chat.panelOverline")}
-        title={content.title}
-        description={content.description}
-        titleId={titleId}
-      />
-      <div className="dw-chat-panel__body">
-        {content.body}
-        {showError && state.error !== null && <InlineAlert tone="Error" title={t(state.error)} />}
-      </div>
-      <div className="dw-chat-panel__footer" data-split={secondary !== undefined || undefined}>
-        {secondary !== undefined && (
-          <CapsuleButton
-            variant="Glass"
-            size="LG"
-            disabled={secondary.disabled}
-            onClick={secondary.onClick}
+    <motion.section
+      ref={section}
+      className="dw-chat-panel"
+      aria-labelledby={titleId}
+      initial={{ opacity: 0, x: slideX, scale: 0.985 }}
+      animate={{ opacity: 1, x: 0, scale: 1 }}
+      exit={{ opacity: 0, x: slideX * 0.7, scale: 0.985 }}
+      transition={SPRING_GENTLE}
+    >
+      <form
+        className="dw-chat-panel__form"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+        onKeyDown={(event) => {
+          if (
+            event.key !== "Enter" ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.altKey ||
+            event.shiftKey ||
+            event.nativeEvent.isComposing ||
+            event.defaultPrevented
+          ) {
+            return;
+          }
+          if (!(event.target instanceof HTMLInputElement)) return;
+          if (["button", "submit", "reset", "radio", "checkbox"].includes(event.target.type)) {
+            return;
+          }
+          event.preventDefault();
+          if (canSubmit) submit();
+          else focusNextEmptyInput(section.current, event.target);
+        }}
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={state.step}
+            className="dw-chat-panel__step"
+            initial={{ opacity: 0, x: stepSlide, filter: "blur(4px)" }}
+            animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, x: -stepSlide * 0.5, filter: "blur(3px)" }}
+            transition={STEP_TRANSITION}
           >
-            {secondary.label}
-          </CapsuleButton>
-        )}
-        <CapsuleButton
-          variant="Prominent"
-          size="LG"
-          shortcut="⌘↵"
-          disabled={content.primary.disabled}
-          loading={content.primary.loading ?? false}
-          {...(content.primary.loadingLabel === undefined
-            ? {}
-            : { loadingLabel: content.primary.loadingLabel })}
-          onClick={content.primary.onClick}
+            <PanelHeader
+              overline={t("firstRun.chat.panelOverline")}
+              title={content.title}
+              description={content.description}
+              titleId={titleId}
+            />
+            <div className="dw-chat-panel__body">
+              {content.body}
+              {showError && state.error !== null && (
+                <InlineAlert tone="Error" title={t(state.error)} />
+              )}
+            </div>
+          </motion.div>
+        </AnimatePresence>
+        <div
+          className="dw-chat-panel__footer"
+          data-split={canBack || secondary !== undefined || undefined}
         >
-          {content.primary.label}
-        </CapsuleButton>
-      </div>
-    </section>
+          {canBack && (
+            <CapsuleButton
+              variant="Glass"
+              size="LG"
+              icon={dir === "rtl" ? "Arrow Right" : "Arrow Left"}
+              className="dw-chat-panel__back"
+              disabled={state.busy}
+              onClick={actions.back}
+            >
+              {t("firstRun.steps.back")}
+            </CapsuleButton>
+          )}
+          <div className="dw-chat-panel__actions">
+            {secondary !== undefined && (
+              <CapsuleButton
+                variant="Glass"
+                size="LG"
+                disabled={secondary.disabled}
+                onClick={secondary.onClick}
+              >
+                {secondary.label}
+              </CapsuleButton>
+            )}
+            <CapsuleButton
+              type="submit"
+              variant="Prominent"
+              size="LG"
+              shortcut="⌘↵"
+              disabled={content.primary.disabled}
+              loading={content.primary.loading ?? false}
+              {...(content.primary.loadingLabel === undefined
+                ? {}
+                : { loadingLabel: content.primary.loadingLabel })}
+            >
+              {content.primary.label}
+            </CapsuleButton>
+          </div>
+        </div>
+      </form>
+    </motion.section>
   );
 }
 
@@ -160,8 +240,6 @@ function panelContent(
   const name = state.workspace.name.trim();
   switch (state.step) {
     case "owner": {
-      // As on the Step-by-step page: on this Mac, Continue waits for Diwan to start.
-      const { failed, starting } = embeddedWait(state, controlPlane);
       return {
         title: t("firstRun.owner.title"),
         description: t("firstRun.owner.panelDescription"),
@@ -178,9 +256,9 @@ function panelContent(
         ),
         primary: {
           label: continueLabel,
-          disabled: !ownerReady(state) || failed,
-          loading: state.busy || starting,
-          loadingLabel: t(starting ? "firstRun.owner.starting" : "firstRun.owner.creating"),
+          disabled: !ownerReady(state),
+          loading: state.busy,
+          loadingLabel: t("firstRun.owner.creating"),
           onClick: () => {
             void actions.createOwner();
           },
@@ -236,7 +314,7 @@ function panelContent(
             ? t("firstRun.about.titleNoName")
             : t("firstRun.about.title", { name: preferred }),
         description: t("firstRun.about.panelDescription"),
-        body: <AboutFields state={state} actions={actions} variant="panel" hear="segmented" />,
+        body: <AboutFields state={state} actions={actions} variant="panel" />,
         primary: {
           label: continueLabel,
           disabled: aboutProblem(state.about) !== null,
@@ -279,7 +357,9 @@ function panelContent(
           label: t("firstRun.freedom.create", { name }),
           disabled: name === "",
           loading: state.busy,
-          loadingLabel: t("firstRun.workspace.creating", { name }),
+          loadingLabel: state.ownerDeferred
+            ? t("firstRun.sidebar.serviceFinishing")
+            : t("firstRun.workspace.creating", { name }),
           onClick: create,
         },
       };

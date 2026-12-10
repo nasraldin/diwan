@@ -1,15 +1,26 @@
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import type { IpcMain, IpcMainInvokeEvent, WebContents } from "electron";
 import { describe, expect, it } from "vitest";
 
 import type { LocalNode } from "../node/local-node.js";
 import type { ControlPlaneStatus } from "../node/status.js";
-import { CONTROL_PLANE_CHANNELS, SESSION_CHANNELS, WINDOW_CHANNELS } from "./channels.js";
+import {
+  CONTROL_PLANE_CHANNELS,
+  PREFERENCES_CHANNELS,
+  SESSION_CHANNELS,
+  WINDOW_CHANNELS,
+} from "./channels.js";
 import {
   pageGuard,
   registerControlPlaneIpc,
+  registerPreferencesIpc,
   registerSessionIpc,
   registerWindowIpc,
 } from "./ipc.js";
+import { PreferencesStore } from "./preferences.js";
 import type { OwnerSession } from "./session.js";
 
 const ORIGIN = "https://app.diwan.localhost";
@@ -170,11 +181,10 @@ describe("registerSessionIpc", () => {
   it("lets the page call only the owner routes it needs, and only from the app's page", async () => {
     const { invoke, calls } = setupSession();
     await invoke(SESSION_CHANNELS.call, PAGE, "listRuns", { query: { scope: "active" } });
-    expect(calls).toEqual(["listRuns"]);
-    expect(() => invoke(SESSION_CHANNELS.call, PAGE, "createRunnerEnrollment", {})).toThrow(
-      /refused/,
-    );
-    expect(() => invoke(SESSION_CHANNELS.call, PAGE, "revokeDevice", {})).toThrow(/refused/);
+    await invoke(SESSION_CHANNELS.call, PAGE, "createRunnerEnrollment", {});
+    expect(calls).toEqual(["listRuns", "createRunnerEnrollment"]);
+    expect(() => invoke(SESSION_CHANNELS.call, PAGE, "signIn", {})).toThrow(/refused/);
+    expect(() => invoke(SESSION_CHANNELS.call, PAGE, "createOwner", {})).toThrow(/refused/);
     expect(() =>
       invoke(SESSION_CHANNELS.call, "https://attacker.example/", "listRuns", {}),
     ).toThrow(/refused/);
@@ -313,6 +323,117 @@ describe("registerWindowIpc (DIW-859)", () => {
     const { handlers, modes, dispose, send } = windowSetup();
     expect(() => send("collapsed", "https://attacker.example/")).toThrow(/refused/);
     expect(modes).toEqual([]);
+    dispose();
+    expect(handlers.size).toBe(0);
+  });
+
+  it("passes on a valid app menu from the page and refuses anything else", () => {
+    const handlers = new Map<string, (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown>();
+    const menus: unknown[] = [];
+    const ipcMain = {
+      handle: (channel: string, handler: (event: IpcMainInvokeEvent) => unknown) => {
+        handlers.set(channel, handler);
+      },
+      removeHandler: (channel: string) => {
+        handlers.delete(channel);
+      },
+    } as unknown as IpcMain;
+    registerWindowIpc(
+      ipcMain,
+      () => undefined,
+      guard,
+      undefined,
+      (state) => menus.push(state),
+    );
+    const send = (state: unknown, url = PAGE) =>
+      handlers.get(WINDOW_CHANNELS.setMenu)?.(
+        { senderFrame: { url, parent: null } } as unknown as IpcMainInvokeEvent,
+        state,
+      );
+    const names = [
+      "about",
+      "checkUpdates",
+      "settings",
+      "services",
+      "hide",
+      "hideOthers",
+      "showAll",
+      "quit",
+    ];
+    const more = ["edit", "undo", "redo", "cut", "copy", "paste", "selectAll", "view"];
+    const rest = ["toggleFullScreen", "window", "minimize", "zoom", "close", "front"];
+    const labels = Object.fromEntries([...names, ...more, ...rest].map((name) => [name, name]));
+    const about = {
+      appName: "Diwan",
+      version: "Version",
+      copyVersion: "Copy version info",
+      checkUpdates: "Check for Updates…",
+      copyright: "Copyright © 2026 Nasr Aldin. All rights reserved.",
+      updatesTitle: "Updates are not available yet",
+      updatesBody: "Automatic updates are not available in this build yet.",
+      copied: "Copied",
+    };
+    send({ labels, about, settings: true, locale: "en", dark: true });
+    expect(menus).toEqual([{ labels, about, settings: true, locale: "en", dark: true }]);
+    expect(() => send({ labels: { about: "About" }, settings: true })).toThrow();
+    expect(() =>
+      send(
+        { labels, about, settings: true, locale: "en", dark: true },
+        "https://attacker.example/",
+      ),
+    ).toThrow(/refused/);
+    expect(menus).toHaveLength(1);
+  });
+});
+
+describe("registerPreferencesIpc", () => {
+  it("merges single-field UI preference patches without resetting other saved fields", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "diwan-ipc-prefs-"));
+    const store = new PreferencesStore(dir, ["en-GB"]);
+    const handlers = new Map<string, (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown>();
+    const ipcMain = {
+      handle: (
+        channel: string,
+        handler: (event: IpcMainInvokeEvent, ...args: unknown[]) => unknown,
+      ) => {
+        handlers.set(channel, handler);
+      },
+      removeHandler: (channel: string) => {
+        handlers.delete(channel);
+      },
+    } as unknown as IpcMain;
+
+    const dispose = registerPreferencesIpc(ipcMain, store, () => undefined, guard);
+    const invoke = (channel: string, url: string, ...args: unknown[]) => {
+      const handler = handlers.get(channel);
+      if (handler === undefined) throw new Error(`no handler for ${channel}`);
+      return handler(
+        { senderFrame: { url, parent: null } } as unknown as IpcMainInvokeEvent,
+        ...args,
+      );
+    };
+
+    await invoke(PREFERENCES_CHANNELS.setUiPreferences, PAGE, { theme: "dark" });
+    await invoke(PREFERENCES_CHANNELS.setUiPreferences, PAGE, { fontCode: "jetbrains-mono" });
+    const afterAccent = (await invoke(PREFERENCES_CHANNELS.setUiPreferences, PAGE, {
+      accent: "teal",
+    })) as Awaited<ReturnType<PreferencesStore["get"]>>;
+
+    expect(afterAccent.ui).toMatchObject({
+      theme: "dark",
+      accent: "teal",
+      fontCode: "jetbrains-mono",
+    });
+
+    expect(() =>
+      invoke(PREFERENCES_CHANNELS.setUiPreferences, PAGE, { accent: "not-an-accent" }),
+    ).toThrow();
+    expect(() =>
+      invoke(PREFERENCES_CHANNELS.setUiPreferences, "https://attacker.example/", {
+        theme: "light",
+      }),
+    ).toThrow(/refused/);
+
     dispose();
     expect(handlers.size).toBe(0);
   });

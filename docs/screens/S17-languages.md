@@ -146,3 +146,8 @@ Decisions:
 - A string Diwan proposes to change is locked: its field is disabled and the proposal's Approval Card sits above it.
 - An Arabic value in a text field is right-aligned in English screens too: the field follows its text, not the screen.
 
+## Desktop UI on this branch
+
+Language settings opens the catalog design preview. It includes the Languages & Text list, a full-page four-step wizard, a three-column editor with a live plural example, publish review, history, a translation review and an import report. The approval wording preview lets you edit a draft in place. Appearance & language shows the sample active packs. The preview shows the loading, error, offline, conflict, source changed, locked, disabled and empty states with local sample data.
+
+The desktop frame audit records the comparison of all 20 S17 entries in English and Arabic in both themes at 1440 × 900 and 1000 × 760. [Frame audit](../design/desktop-frame-audit.md#06b--languages--text-s17)

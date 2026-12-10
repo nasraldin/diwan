@@ -1,0 +1,107 @@
+/* Locale Trigger (library 476:583) and Locale Menu (476:865). */
+.dw-locale-menu {
+  position: relative;
+  display: inline-flex;
+}
+.dw-locale-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-6);
+  box-sizing: border-box;
+  block-size: 36px;
+  padding-inline: var(--ds-space-12);
+  border: 1px solid var(--ds-ui-glass-edge-95);
+  border-radius: var(--ds-radius-full);
+  background: var(--ds-ui-glass-thick-82);
+  backdrop-filter: var(--ds-ui-glass-control-blur);
+  box-shadow: var(--ds-ui-glass-control-shadow);
+  color: var(--ds-text-primary);
+  font: 500 13px / var(--ds-type-body-s-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-s-strong-letter-spacing);
+  white-space: nowrap;
+  cursor: default;
+}
+.dw-locale-menu__trigger:hover,
+.dw-locale-menu[data-open] .dw-locale-menu__trigger {
+  background: var(--ds-bg-subtle);
+}
+.dw-locale-menu__trigger:focus-visible {
+  outline: var(--ds-ui-focus-width) solid var(--ds-border-focus);
+  outline-offset: 0;
+}
+.dw-locale-menu__trigger svg {
+  flex-shrink: 0;
+  color: var(--ds-icon-default);
+}
+.dw-locale-menu[data-open] .dw-locale-menu__chevron {
+  transform: rotate(180deg);
+}
+.dw-locale-menu__menu {
+  position: absolute;
+  z-index: 10;
+  inset-block-start: calc(100% + var(--ds-space-6));
+  inset-inline-end: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  box-sizing: border-box;
+  inline-size: 272px;
+  padding: var(--ds-space-6);
+  border: 1px solid var(--ds-material-hairline);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-bg-surface);
+  box-shadow: var(--ds-ui-shadow-lg);
+}
+.dw-locale-menu__item,
+.dw-locale-menu__manage {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  padding-inline: var(--ds-space-10);
+  border: 0;
+  border-radius: var(--ds-radius-md);
+  background: none;
+  color: var(--ds-text-primary);
+  text-align: start;
+  cursor: default;
+}
+.dw-locale-menu__item {
+  block-size: 44px;
+}
+.dw-locale-menu__manage {
+  block-size: 36px;
+  font: 400 13px / var(--ds-type-body-s-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-s-letter-spacing);
+}
+.dw-locale-menu__item:hover,
+.dw-locale-menu__item:focus-visible,
+.dw-locale-menu__manage:hover,
+.dw-locale-menu__manage:focus-visible {
+  outline: none;
+  background: var(--ds-bg-subtle);
+}
+.dw-locale-menu__names {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+.dw-locale-menu__native {
+  font: 500 13px / var(--ds-type-body-s-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-s-strong-letter-spacing);
+}
+.dw-locale-menu__name {
+  color: var(--ds-text-secondary);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
+}
+.dw-locale-menu__check {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  color: var(--ds-icon-accent);
+}
+.dw-locale-menu__divider {
+  display: block;
+  block-size: 1px;
+  background: var(--ds-border-default);
+}

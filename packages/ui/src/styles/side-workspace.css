@@ -1,0 +1,186 @@
+.dw-workspace-tab {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-4);
+  block-size: 28px;
+  padding-inline: var(--ds-space-10) var(--ds-space-6);
+  border-radius: var(--ds-radius-full);
+  color: var(--ds-text-secondary);
+  flex-shrink: 0;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.dw-workspace-tab[data-selected="true"] {
+  background: var(--ds-ui-glass-thick-82);
+  backdrop-filter: var(--ds-ui-glass-control-blur);
+  border: 1px solid var(--ds-ui-glass-edge-95);
+  box-shadow: var(--ds-ui-glass-control-shadow);
+  color: var(--ds-text-primary);
+}
+
+.dw-workspace-tab__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-6);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: var(--ds-type-caption-strong-line-height);
+  cursor: pointer;
+}
+
+.dw-workspace-tab__label {
+  max-inline-size: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dw-workspace-tab__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 18px;
+  block-size: 18px;
+  border: 0;
+  border-radius: var(--ds-radius-full);
+  background: transparent;
+  color: var(--ds-icon-default);
+  cursor: pointer;
+}
+
+.dw-workspace-tab__close:hover {
+  background: var(--ds-bg-subtle);
+  color: var(--ds-icon-hover);
+}
+
+.dw-tool-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  inline-size: 132px;
+  block-size: 88px;
+  padding: var(--ds-space-16);
+  border-radius: var(--ds-radius-xl);
+  border: 1px solid var(--ds-material-hairline);
+  background: var(--ds-material-group);
+  color: var(--ds-text-primary);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.dw-tool-tile:hover {
+  background: var(--ds-bg-subtle);
+}
+
+.dw-tool-tile__icon {
+  color: var(--ds-icon-default);
+  display: inline-flex;
+}
+
+.dw-tool-tile__label {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: var(--ds-type-body-s-strong-line-height);
+}
+
+.dw-side-workspace {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-8);
+  padding: var(--ds-space-8);
+  border-radius: 18px;
+  border: 1px solid var(--ds-ui-glass-edge-95);
+  background: var(--ds-ui-glass-thick-82);
+  backdrop-filter: var(--ds-ui-glass-pane-blur);
+  box-shadow: var(--ds-ui-glass-pane-shadow);
+  overflow: hidden;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.dw-side-workspace[data-dock="side"] {
+  flex: 1;
+  block-size: 100%;
+}
+
+.dw-side-workspace[data-dock="bottom"] {
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+.dw-side-workspace[data-dock="full"] {
+  flex: 1;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/*
+ * Figma Tab strip (615:7524): 2 px padding around 28 px glass controls so
+ * border-radius stays inside the strip. Overflow clips Glass/Control shadows
+ * here instead of letting them paint under the opaque `__body` (that hard edge
+ * was the flat bottoms / rectangular “ghost” behind New tab).
+ */
+.dw-side-workspace__bar {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-4);
+  flex-shrink: 0;
+  padding: 2px;
+  min-block-size: calc(28px + 4px);
+  overflow: hidden;
+}
+
+.dw-side-workspace__start {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-4);
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.dw-side-workspace__tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-4);
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  /*
+   * Horizontal scroll only. Non-visible overflow-x also clips overflow-y, so
+   * pad the scrollport by 2 px (then pull back with margin) so the 28 px pill
+   * radius is not shaved by the scrollport before the bar’s own clip.
+   */
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 2px;
+  margin-block: -2px;
+}
+
+.dw-side-workspace__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-4);
+  flex-shrink: 0;
+}
+
+.dw-side-workspace__body {
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-bg-surface);
+  border: 1px solid var(--ds-material-hairline);
+}

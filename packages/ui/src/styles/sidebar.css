@@ -49,8 +49,8 @@
 }
 .dw-sidebar-group-header__label {
   margin: 0;
-  font: 600 11px / var(--ds-overline-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-overline-ls);
+  font: 600 11px / var(--ds-type-overline-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-overline-letter-spacing);
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -90,13 +90,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--ds-text-primary);
-  font: 400 13px / var(--ds-body-s-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-s-ls);
+  font: 400 13px / var(--ds-type-body-s-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-s-letter-spacing);
 }
 .dw-runner-item__meta {
   color: var(--ds-text-tertiary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
 }
 .dw-runner-item__status {
   flex-shrink: 0;

@@ -1,19 +1,25 @@
 import type { ApiErrorCode } from "@diwan/contracts";
 import {
+  confirmDevice,
+  createRunnerEnrollment,
   createWorkspace,
+  getHealth,
   getOwner,
-  listWorkspaces,
-  updateOwner,
   getRun,
   getUsage,
+  listDevices,
   listProviderAccounts,
   listRunEvents,
   listRunners,
   listRuns,
+  listWorkspaces,
   pauseRun,
   resumeRun,
+  revokeDevice,
+  revokeRunner,
   startRun,
   stopRun,
+  updateOwner,
 } from "@diwan/contracts";
 
 /**
@@ -97,8 +103,14 @@ export interface ApiAnswer {
  * refused by the main process.
  */
 export const PAGE_ROUTES = {
+  getHealth,
   getOwner,
+  listDevices,
+  confirmDevice,
+  revokeDevice,
   listRunners,
+  createRunnerEnrollment,
+  revokeRunner,
   listProviderAccounts,
   listRuns,
   getRun,

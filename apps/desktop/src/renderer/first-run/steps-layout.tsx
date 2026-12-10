@@ -7,85 +7,34 @@ import {
   type FieldStatusState,
   type IconName,
   InlineAlert,
-  StepItem,
-  type StepItemState,
   TextField,
 } from "@diwan/ui";
+import { AnimatePresence, motion } from "motion/react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import type { ControlPlaneStatus } from "../../main/api.js";
 import { useT } from "../i18n.js";
+import { STEP_TRANSITION, focusNextEmptyInput } from "../motion.js";
 import { GuidedWindow, timeLeftKey } from "./chrome.js";
 import type { LayoutProps } from "./first-run.js";
-import { type FlowState, STEP_NUMBER, type ServerStatus, type Step } from "./flow.js";
-import { BACK } from "./use-first-run.js";
+import { type FlowState, STEP_NUMBER, type ServerStatus, stepIndex } from "./flow.js";
+import { backTarget } from "./use-first-run.js";
 import {
   AboutFields,
   ControlPlaneFailed,
+  FreedomBody,
   OwnerFields,
   PRESETS,
   RecoveryBody,
   TouchIdBody,
-  WEEK,
   WorkspaceFields,
   aboutProblem,
-  embeddedWait,
   ownerReady,
-  weekdayName,
 } from "./forms.js";
 import { type FlowKey, useFlowKeys } from "./keys.js";
 import "./steps.css";
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
-
-/** The four Step Items of the sidebar (A2 · B1–B1c · B2 · B3–B3b). */
-const ITEMS = [
-  { number: 1, label: "firstRun.sidebar.where" },
-  { number: 2, label: "firstRun.sidebar.account" },
-  { number: 3, label: "firstRun.sidebar.about" },
-  { number: 4, label: "firstRun.sidebar.workspace" },
-] as const;
-
-/** The working days as the owner sees them: “Sun–Thu”, “Mon–Fri”, or the custom days listed. */
-export function daysSummary(t: Translate, intl: string, about: FlowState["about"]): string {
-  if (about.days === "sun_thu") return t("firstRun.about.sunThu");
-  if (about.days === "mon_fri") return t("firstRun.about.monFri");
-  const days = WEEK.filter((day) => about.customDays.includes(day)).map((day) =>
-    weekdayName(intl, day),
-  );
-  return new Intl.ListFormat(intl, { style: "short", type: "unit" }).format(days);
-}
-
-/** The answer shown under a done Step Item, or undefined when there is nothing to show. */
-export function stepValue(
-  t: Translate,
-  intl: string,
-  state: FlowState,
-  number: number,
-): string | undefined {
-  if (number === 1) {
-    if (state.where === null) return undefined;
-    return t(state.where === "server" ? "firstRun.sidebar.myServer" : "firstRun.sidebar.thisMac");
-  }
-  if (number === 2) {
-    const count = state.recoveryCodes.length;
-    if (count === 0) return undefined;
-    return t(
-      state.touchId === "added"
-        ? "firstRun.sidebar.accountTouchId"
-        : "firstRun.sidebar.accountPassword",
-      { count },
-    );
-  }
-  if (number === 3) {
-    const { about } = state;
-    return t("firstRun.sidebar.aboutValue", {
-      days: daysSummary(t, intl, about),
-      hours: `${about.start}–${about.end}`,
-    });
-  }
-  return undefined;
-}
 
 /** Field Status of the A2 server check, or null while nothing was checked. */
 export function serverStatusLine(
@@ -104,9 +53,6 @@ export function serverStatusLine(
       return { state: "Error", key: `firstRun.server.error.${server.code}` };
   }
 }
-
-/** Steps where Back goes somewhere (use-first-run's BACK): elsewhere it is not shown. */
-const HAS_BACK: ReadonlySet<Step> = new Set(Object.keys(BACK) as Step[]);
 
 interface Button {
   label: string;
@@ -147,25 +93,25 @@ export function StepsLayout({
   toolbar,
   controlPlane,
   onSignIn,
+  shell = true,
 }: Readonly<LayoutProps>): React.JSX.Element {
-  const { t, intl, dir } = useT();
+  const { t, dir } = useT();
   const titleId = useId();
+  const formRef = useRef<HTMLFormElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [pending, setPending] = useState(false);
   const { step } = state;
   const current = STEP_NUMBER[step];
+  const prevStepRef = useRef(step);
+  const forward = stepIndex(step) >= stepIndex(prevStepRef.current);
+  useEffect(() => {
+    prevStepRef.current = step;
+  }, [step]);
 
   // A new step: its title takes focus, so a screen reader announces where the owner is.
   useEffect(() => {
     titleRef.current?.focus();
   }, [step]);
-
-  // B3's page holds the presets and creates the workspace, so Step by step has no B3b page:
-  // arriving there from the Conversation (its preset question) shows B3.
-  const { dispatch } = actions;
-  useEffect(() => {
-    if (step === "freedom" && !state.busy) dispatch({ type: "go", step: "workspace" });
-  }, [step, state.busy, dispatch]);
 
   const run = (task: () => Promise<void>) => {
     setPending(true);
@@ -179,117 +125,133 @@ export function StepsLayout({
   };
 
   const page = pageFor(state, actions, { t, controlPlane, pending, run, onSignIn });
+  const canSubmit = page.primary.disabled !== true && page.primary.loading !== true;
 
   useFlowKeys((key: FlowKey, event) => {
-    if (key.kind === "submit") {
-      const { primary } = page;
+    if (key.kind === "submit" || key.kind === "enter") {
       event.preventDefault();
-      if (primary.disabled !== true && primary.loading !== true) primary.onClick();
-    } else if (key.kind === "digit" && page.onDigit !== undefined) {
+      if (canSubmit) page.primary.onClick();
+    } else if (page.onDigit !== undefined) {
       event.preventDefault();
       page.onDigit(key.digit);
     }
   });
 
-  const items = ITEMS.map((item) => {
-    let itemState: StepItemState;
-    if (item.number < current) itemState = "Done";
-    else if (item.number === current) itemState = "Current";
-    else itemState = "Upcoming";
-    const value = itemState === "Done" ? stepValue(t, intl, state, item.number) : undefined;
-    return (
-      <StepItem
-        key={item.number}
-        number={item.number}
-        state={itemState}
-        label={t(item.label)}
-        {...(value === undefined ? {} : { value })}
-        {...(itemState === "Current"
-          ? {}
-          : {
-              stateLabel: t(
-                itemState === "Done" ? "firstRun.sidebar.done" : "firstRun.sidebar.upcoming",
-              ),
-            })}
-      />
-    );
-  });
-
   const subtitle = t(timeLeftKey(current));
   const showError = state.error !== null && step !== "touch_id";
+  const canBack = backTarget(state) !== undefined;
+  const slideOffset = (forward ? 36 : -36) * (dir === "rtl" ? -1 : 1);
 
+  const pageBody = (
+    <form
+      ref={formRef}
+      className="dw-fr-page"
+      aria-labelledby={titleId}
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (canSubmit) page.primary.onClick();
+      }}
+      onKeyDown={(event) => {
+        if (
+          event.key !== "Enter" ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.altKey ||
+          event.shiftKey ||
+          event.nativeEvent.isComposing ||
+          event.defaultPrevented
+        ) {
+          return;
+        }
+        if (!(event.target instanceof HTMLInputElement)) return;
+        if (["button", "submit", "reset", "radio", "checkbox"].includes(event.target.type)) {
+          return;
+        }
+        event.preventDefault();
+        if (canSubmit) page.primary.onClick();
+        else focusNextEmptyInput(formRef.current, event.target);
+      }}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={step}
+          className="dw-fr-page__content"
+          initial={{ opacity: 0, x: slideOffset, filter: "blur(4px)" }}
+          animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+          exit={{ opacity: 0, x: -slideOffset * 0.55, filter: "blur(3px)" }}
+          transition={STEP_TRANSITION}
+        >
+          <header className="dw-fr-page__header">
+            <p className="dw-fr-page__overline">{page.overline}</p>
+            <h1 ref={titleRef} id={titleId} className="dw-fr-page__title" tabIndex={-1}>
+              {page.title}
+            </h1>
+            <p className="dw-fr-page__lead">{page.lead}</p>
+          </header>
+          <div className="dw-fr-page__body" data-step={step}>
+            {page.body}
+            {showError && <InlineAlert tone="Error" title={t(state.error ?? "")} />}
+          </div>
+        </motion.div>
+      </AnimatePresence>
+      <footer className="dw-fr-page__footer">
+        {canBack && (
+          <CapsuleButton
+            variant="Glass"
+            size="LG"
+            icon={dir === "rtl" ? "Arrow Right" : "Arrow Left"}
+            className="dw-fr-page__back"
+            disabled={state.busy || pending}
+            onClick={actions.back}
+          >
+            {t("firstRun.steps.back")}
+          </CapsuleButton>
+        )}
+        <div className="dw-fr-page__actions">
+          {page.hint !== undefined && <p className="dw-fr-page__hint">{page.hint}</p>}
+          {page.secondary !== undefined && (
+            <CapsuleButton
+              variant="Glass"
+              size="LG"
+              disabled={page.secondary.disabled === true}
+              onClick={page.secondary.onClick}
+            >
+              {page.secondary.label}
+            </CapsuleButton>
+          )}
+          <CapsuleButton
+            type="submit"
+            variant="Prominent"
+            size="LG"
+            shortcut="⌘↵"
+            disabled={page.primary.disabled === true}
+            loading={page.primary.loading === true}
+            {...(page.primary.loadingLabel === undefined
+              ? {}
+              : { loadingLabel: page.primary.loadingLabel })}
+          >
+            {page.primary.label}
+          </CapsuleButton>
+        </div>
+      </footer>
+    </form>
+  );
+  if (!shell) return pageBody;
   return (
     <GuidedWindow
       toolbar={toolbar}
       step={Math.max(current, 1)}
       subtitle={subtitle}
-      overline={t("firstRun.sidebar.overline")}
-      items={items}
+      state={state}
       page="steps"
+      controlPlane={controlPlane}
+      onRetryControlPlane={() => {
+        void actions.retryControlPlane();
+      }}
+      onGoToStep={actions.goToStep}
     >
-      <form
-        className="dw-fr-page"
-        aria-labelledby={titleId}
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (page.primary.disabled !== true && page.primary.loading !== true) {
-            page.primary.onClick();
-          }
-        }}
-      >
-        <header className="dw-fr-page__header">
-          <p className="dw-fr-page__overline">{page.overline}</p>
-          <h1 ref={titleRef} id={titleId} className="dw-fr-page__title" tabIndex={-1}>
-            {page.title}
-          </h1>
-          <p className="dw-fr-page__lead">{page.lead}</p>
-        </header>
-        <div className="dw-fr-page__body" data-step={step}>
-          {page.body}
-          {showError && <InlineAlert tone="Error" title={t(state.error ?? "")} />}
-        </div>
-        <footer className="dw-fr-page__footer">
-          {HAS_BACK.has(step) && (
-            <CapsuleButton
-              variant="Glass"
-              size="LG"
-              icon={dir === "rtl" ? "Arrow Right" : "Arrow Left"}
-              className="dw-fr-page__back"
-              disabled={state.busy || pending}
-              onClick={actions.back}
-            >
-              {t("firstRun.steps.back")}
-            </CapsuleButton>
-          )}
-          <div className="dw-fr-page__actions">
-            {page.hint !== undefined && <p className="dw-fr-page__hint">{page.hint}</p>}
-            {page.secondary !== undefined && (
-              <CapsuleButton
-                variant="Glass"
-                size="LG"
-                disabled={page.secondary.disabled === true}
-                onClick={page.secondary.onClick}
-              >
-                {page.secondary.label}
-              </CapsuleButton>
-            )}
-            <CapsuleButton
-              type="submit"
-              variant="Prominent"
-              size="LG"
-              shortcut="⌘↵"
-              disabled={page.primary.disabled === true}
-              loading={page.primary.loading === true}
-              {...(page.primary.loadingLabel === undefined
-                ? {}
-                : { loadingLabel: page.primary.loadingLabel })}
-            >
-              {page.primary.label}
-            </CapsuleButton>
-          </div>
-        </footer>
-      </form>
+      {pageBody}
     </GuidedWindow>
   );
 }
@@ -317,7 +279,6 @@ function pageFor(
     case "where":
       return wherePage(state, actions, { t, overline, pending, run, onSignIn });
     case "owner": {
-      const { failed, starting } = embeddedWait(state, controlPlane);
       return {
         overline,
         title: t("firstRun.owner.title"),
@@ -338,9 +299,9 @@ function pageFor(
           onClick: () => {
             void actions.createOwner();
           },
-          disabled: !ownerReady(state) || failed,
-          loading: state.busy || starting,
-          loadingLabel: starting ? t("firstRun.owner.starting") : t("firstRun.owner.creating"),
+          disabled: !ownerReady(state),
+          loading: state.busy,
+          loadingLabel: t("firstRun.owner.creating"),
         },
       };
     }
@@ -404,7 +365,7 @@ function pageFor(
             {state.codesElsewhere && (
               <InlineAlert tone="Info" title={t("firstRun.about.codesElsewhere")} />
             )}
-            <AboutFields state={state} actions={actions} variant="page" hear="cards" />
+            <AboutFields state={state} actions={actions} variant="page" />
           </>
         ),
         hint: t("firstRun.steps.changeLater"),
@@ -436,6 +397,13 @@ function pageFor(
             <FreedomCards state={state} actions={actions} />
           </>
         ),
+        secondary: {
+          label: t("firstRun.workspace.fineTune"),
+          onClick: () => {
+            actions.dispatch({ type: "go", step: "freedom" });
+          },
+          disabled: name === "" || state.busy,
+        },
         primary: {
           label: t("firstRun.workspace.create"),
           onClick: () => {
@@ -443,7 +411,9 @@ function pageFor(
           },
           disabled: name === "",
           loading: state.busy,
-          loadingLabel: t("firstRun.workspace.creating", { name }),
+          loadingLabel: state.ownerDeferred
+            ? t("firstRun.sidebar.serviceFinishing")
+            : t("firstRun.workspace.creating", { name }),
         },
         onDigit: (digit) => {
           selectPreset(state, actions, digit);
@@ -451,24 +421,29 @@ function pageFor(
       };
     case "freedom":
     case "done":
-      // Shown only while the workspace is being created from the Conversation's B3b (the
-      // effect above moves an idle B3b to B3), and after it, until Home opens.
+      // B3b, and after it the same page until Home opens.
       return {
-        overline,
-        title: t("firstRun.workspace.title"),
-        lead: t("firstRun.workspace.lead"),
-        body: (
-          <>
-            <WorkspaceFields state={state} actions={actions} variant="page" />
-            <FreedomCards state={state} actions={actions} />
-          </>
-        ),
+        overline: t("firstRun.freedom.overline", {
+          step: STEP_NUMBER[state.step],
+          name,
+        }),
+        title: t("firstRun.freedom.title"),
+        lead: t("firstRun.freedom.lead"),
+        body: <FreedomBody state={state} actions={actions} variant="page" />,
+        hint: t("firstRun.steps.changeLater"),
         primary: {
-          label: t("firstRun.workspace.create"),
-          onClick: () => undefined,
+          label: t("firstRun.freedom.create", { name }),
+          onClick: () => {
+            void actions.createWorkspace();
+          },
           disabled: name === "",
-          loading: true,
-          loadingLabel: t("firstRun.workspace.creating", { name }),
+          loading: state.busy || state.step === "done",
+          loadingLabel: state.ownerDeferred
+            ? t("firstRun.sidebar.serviceFinishing")
+            : t("firstRun.workspace.creating", { name }),
+        },
+        onDigit: (digit) => {
+          selectPreset(state, actions, digit);
         },
       };
   }

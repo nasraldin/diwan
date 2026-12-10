@@ -91,7 +91,8 @@ The design system guarantees readable contrast in both languages and both modes 
 - **Background** *(proposed 16 November 2026, [desktop window](desktop-window.md#backdrop); desktop only)*. What shows behind the window's content: *Glow* (default), *Waves*, *Plain*, or an image the owner browses for on this machine (PNG, JPEG or WebP; it is copied into the app's data and never leaves the device). One choice is selected; *Browse…* opens the system file picker; a picked image can be replaced or removed.
 - **Toolbar labels** *(proposed 16 November 2026, [desktop window](desktop-window.md#toolbar-controls))*: *Icon and text* (default) or *Icon only*. In *Icon only* the label is the tooltip and the accessible name.
 - **Text size** and **reading width** for conversations and the Timeline; **density** as specified.
-- **Code.** Font (any monospace font installed on the machine, falling back to Geist Mono), size, and a syntax theme chosen separately for light and for dark, with a live preview that includes a diff.
+- **Fonts.** An English and an Arabic interface font, and a code font, each from the bundled list in [12 §3](../12-design-system-and-brand.md#3-typography) (defaults Readex Pro and IBM Plex Mono). The terminal font is in the Terminal section.
+- **Code.** Size, and a syntax theme chosen separately for light and for dark, with a live preview that includes a diff.
 - **Reduce motion:** follow the system, on, or off. **Increased contrast:** follow the system, on, or off.
 - **Diff markers:** colour, or `+` and `−` signs as well as colour.
 - These are **per device**: they are stored on the device, not on the server, as S09 already says of theme and language.

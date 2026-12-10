@@ -5,7 +5,7 @@
   padding: 0;
   min-inline-size: 0;
   border: 1px solid var(--ds-material-hairline);
-  border-radius: 14px;
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-material-group);
 }
 .dw-settings-row {
@@ -29,6 +29,9 @@
   inset-inline: 50px 0;
   block-size: 1px;
   background: var(--ds-material-hairline);
+}
+.dw-settings-row[data-no-icon]::after {
+  inset-inline-start: var(--ds-space-12);
 }
 .dw-settings-row[data-separator="false"]::after,
 .dw-settings-row:last-child::after {
@@ -74,8 +77,8 @@
   align-items: center;
   gap: var(--ds-space-6);
   color: var(--ds-text-primary);
-  font: 400 14px / var(--ds-body-m-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-m-ls);
+  font: 400 14px / var(--ds-type-body-m-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-m-letter-spacing);
 }
 .dw-settings-row__lock {
   flex-shrink: 0;
@@ -83,8 +86,8 @@
 }
 .dw-settings-row__description {
   color: var(--ds-text-secondary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
 }
 .dw-settings-row__control {
   display: inline-flex;

@@ -67,7 +67,7 @@ message Approval {
     (app.options.v1.json).nullable = true
   ];
   string action = 4 [
-    (buf.validate.field).string = {in: ["agent.run.start", "agent.run.resume_after_limit", "provider.fallback", "provider.use_paid_api", "budget.exceed", "plan.apply", "shell.exec", "shell.network", "deps.add", "files.write.sensitive", "files.delete", "git.push", "git.force_push", "git.pr.open", "git.merge", "deploy.staging", "deploy.production", "secrets.read", "policy.change", "task.create", "project.create", "repo.create", "repo.protect", "repo.settings.change", "repo.delete", "assistant.act", "assistant.run_command", "language.change"]}
+    (buf.validate.field).string = {in: ["agent.run.start", "agent.run.resume_after_limit", "provider.fallback", "provider.use_paid_api", "budget.exceed", "plan.apply", "shell.exec", "shell.network", "deps.add", "files.write.sensitive", "files.delete", "git.push", "ci.run", "git.force_push", "git.pr.open", "git.merge", "deploy.staging", "deploy.production", "secrets.read", "policy.change", "task.create", "project.create", "repo.create", "repo.protect", "repo.settings.change", "repo.delete", "assistant.act", "assistant.run_command", "language.change"]}
   ];
   ApprovalContext context = 5;
   string risk = 6 [

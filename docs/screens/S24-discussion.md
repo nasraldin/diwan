@@ -33,3 +33,7 @@ Not designed.
 Node ids and what was looked at are in the [evidence](../design-evidence/DIW-843/README.md).
 
 Not designed yet: editing and deleting a comment; a mention that cannot be delivered; threads on a specification and on an incident; the code host unreachable.
+
+## Desktop UI on this branch
+
+The Discussion design preview shows the open thread, a resolved task discussion and a code-host comment. Run Files also shows the open thread between the changed line and the next line of the patch.

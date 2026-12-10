@@ -51,6 +51,7 @@ const allowedLatin = new Set([
   "Secure",
   "Enclave",
   "main",
+  "CI",
   "txt",
 ]);
 

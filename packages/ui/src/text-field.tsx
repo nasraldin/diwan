@@ -1,9 +1,15 @@
-import { type InputHTMLAttributes, type ReactNode, forwardRef, useId } from "react";
+import {
+  type InputHTMLAttributes,
+  type ReactNode,
+  type TextareaHTMLAttributes,
+  forwardRef,
+  useId,
+} from "react";
 
 import { cx } from "./cx.js";
 import { Icon } from "./icon.js";
 
-export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "children"> {
+interface FieldAppearance {
   label: string;
   /** Shown under the field; marks it invalid (Figma `State=Error`). */
   error?: string | undefined;
@@ -21,14 +27,37 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   trailing?: ReactNode;
 }
 
-/**
- * *Text Field* (42:104): label, field and an error or helper line. Default, Focus and Filled come
- * from the input itself; Disabled from `disabled`.
- */
-export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
-  { label, error, helper, status, trailing, className, id, disabled, ...rest },
-  ref,
-) {
+export interface TextFieldProps
+  extends FieldAppearance, Omit<InputHTMLAttributes<HTMLInputElement>, "children"> {}
+
+export interface TextAreaProps
+  extends FieldAppearance, Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "children"> {}
+
+type ControlAttributes = Pick<
+  InputHTMLAttributes<HTMLInputElement>,
+  "id" | "className" | "disabled" | "aria-invalid" | "aria-busy" | "aria-describedby"
+>;
+
+interface FieldFrameProps extends FieldAppearance {
+  id?: string | undefined;
+  className?: string | undefined;
+  disabled?: boolean | undefined;
+  multiline?: boolean;
+  control: (attributes: ControlAttributes) => ReactNode;
+}
+
+function FieldFrame({
+  label,
+  error,
+  helper,
+  status,
+  trailing,
+  className,
+  id,
+  disabled,
+  multiline = false,
+  control,
+}: Readonly<FieldFrameProps>): React.JSX.Element {
   const generated = useId();
   const inputId = id ?? generated;
   const noteId = `${inputId}-note`;
@@ -47,21 +76,20 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
       data-invalid={error !== undefined || undefined}
       data-status={shownStatus?.toLowerCase()}
       data-disabled={disabled === true || undefined}
+      data-multiline={multiline || undefined}
     >
       <label className="dw-text-field__label" htmlFor={inputId}>
         {label}
       </label>
       <div className="dw-text-field__field">
-        <input
-          ref={ref}
-          id={inputId}
-          className="dw-text-field__input"
-          disabled={disabled}
-          aria-invalid={error !== undefined || undefined}
-          aria-busy={shownStatus === "Validating" || undefined}
-          aria-describedby={note === undefined ? undefined : noteId}
-          {...rest}
-        />
+        {control({
+          id: inputId,
+          className: "dw-text-field__input",
+          disabled,
+          "aria-invalid": error !== undefined || undefined,
+          "aria-busy": shownStatus === "Validating" || undefined,
+          "aria-describedby": note === undefined ? undefined : noteId,
+        })}
         {end !== undefined && <span className="dw-text-field__trailing">{end}</span>}
       </div>
       {note !== undefined && (
@@ -70,5 +98,46 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
         </p>
       )}
     </div>
+  );
+}
+
+/** *Text Field* (42:104), with an optional helper, validation state or trailing control. */
+export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
+  { label, error, helper, status, trailing, className, id, disabled, ...rest },
+  ref,
+) {
+  return (
+    <FieldFrame
+      label={label}
+      error={error}
+      helper={helper}
+      status={status}
+      trailing={trailing}
+      className={className}
+      id={id}
+      disabled={disabled}
+      control={(attributes) => <input ref={ref} {...attributes} {...rest} />}
+    />
+  );
+});
+
+/** *Textarea* (81:949), the multiline form control with the same states as Text Field. */
+export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(
+  { label, error, helper, status, trailing, className, id, disabled, rows = 2, ...rest },
+  ref,
+) {
+  return (
+    <FieldFrame
+      label={label}
+      error={error}
+      helper={helper}
+      status={status}
+      trailing={trailing}
+      className={className}
+      id={id}
+      disabled={disabled}
+      multiline
+      control={(attributes) => <textarea ref={ref} rows={rows} {...attributes} {...rest} />}
+    />
   );
 });

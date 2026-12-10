@@ -1,0 +1,323 @@
+.dw-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--ds-bg-canvas);
+  z-index: 0;
+}
+
+.dw-backdrop__art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+:dir(rtl) .dw-backdrop__wallpaper,
+:dir(rtl) .dw-backdrop__motion,
+:dir(rtl) .dw-backdrop__glow,
+:dir(rtl) .dw-backdrop__image {
+  transform: scaleX(-1);
+}
+
+/* Living colour blooms and waves (default Motion backdrop, also soft motion on Glow / Wallpaper). */
+@keyframes dw-backdrop-drift-iris {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(4%, 3%, 0) scale(1.06);
+  }
+  66% {
+    transform: translate3d(-3%, 5%, 0) scale(0.97);
+  }
+}
+
+@keyframes dw-backdrop-drift-teal {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  40% {
+    transform: translate3d(-5%, -4%, 0) scale(1.08);
+  }
+  75% {
+    transform: translate3d(3%, -2%, 0) scale(0.96);
+  }
+}
+
+@keyframes dw-backdrop-drift-rose {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  28% {
+    transform: translate3d(-4%, 4%, 0) scale(1.05);
+  }
+  62% {
+    transform: translate3d(5%, -3%, 0) scale(1.1);
+  }
+}
+
+@keyframes dw-backdrop-wave-shift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-2.5%, 1.5%, 0);
+  }
+}
+
+@keyframes dw-backdrop-wave-shift-alt {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(2%, -1.2%, 0);
+  }
+}
+
+/* Glow petals only: same Figma shapes, a slower sea-like roll (no extra layers). */
+@keyframes dw-backdrop-glow-sea-iris {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  25% {
+    transform: translate3d(5%, 2%, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(2%, 5%, 0) scale(1.07);
+  }
+  75% {
+    transform: translate3d(-4%, 3%, 0) scale(1.02);
+  }
+}
+
+@keyframes dw-backdrop-glow-sea-teal {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  30% {
+    transform: translate3d(-6%, -2%, 0) scale(1.05);
+  }
+  55% {
+    transform: translate3d(-2%, -5%, 0) scale(1.08);
+  }
+  80% {
+    transform: translate3d(4%, -1%, 0) scale(0.98);
+  }
+}
+
+@keyframes dw-backdrop-glow-sea-rose {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  35% {
+    transform: translate3d(-3%, 4%, 0) scale(1.06);
+  }
+  65% {
+    transform: translate3d(5%, -2%, 0) scale(1.09);
+  }
+}
+
+@keyframes dw-backdrop-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(2%, -2%, 0) scale(1.08);
+  }
+}
+
+/* Glow (library 599:4622): three blurred ellipses on the 1440 × 900 frame; logical insets mirror
+   them in RTL (Direction=RTL). Figma's 200 layer blur is a 100 px CSS blur. */
+.dw-backdrop__petal {
+  position: absolute;
+  border-radius: 50%;
+  filter: var(--ds-ui-blur-ambient);
+  will-change: transform;
+}
+
+.dw-backdrop__petal--iris {
+  inline-size: 68.06%;
+  block-size: 77.78%;
+  inset-inline-start: -18.06%;
+  inset-block-start: -33.33%;
+  background: var(--ds-glow-iris);
+  animation: dw-backdrop-glow-sea-iris 20s ease-in-out infinite;
+}
+
+.dw-backdrop__petal--teal {
+  inline-size: 56.94%;
+  block-size: 68.89%;
+  inset-inline-start: -16.67%;
+  inset-block-start: 57.78%;
+  background: var(--ds-glow-teal);
+  animation: dw-backdrop-glow-sea-teal 26s ease-in-out infinite;
+}
+
+.dw-backdrop__petal--rose {
+  inline-size: 56.94%;
+  block-size: 62.22%;
+  inset-inline-start: 62.5%;
+  inset-block-start: -37.78%;
+  background: var(--ds-glow-rose);
+  animation: dw-backdrop-glow-sea-rose 17s ease-in-out infinite;
+}
+
+/* Motion uses the gentler shared drifts (not Glow’s sea-roll). */
+.dw-backdrop__motion .dw-backdrop__petal--iris {
+  animation-name: dw-backdrop-drift-iris;
+  animation-duration: 18s;
+}
+.dw-backdrop__motion .dw-backdrop__petal--teal {
+  animation-name: dw-backdrop-drift-teal;
+  animation-duration: 24s;
+}
+.dw-backdrop__motion .dw-backdrop__petal--rose {
+  animation-name: dw-backdrop-drift-rose;
+  animation-duration: 15s;
+}
+
+.dw-backdrop__base {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    var(--ds-wallpaper-base-start) 0%,
+    var(--ds-wallpaper-base-end) 100%
+  );
+}
+
+.dw-backdrop__wave-glow {
+  position: absolute;
+  border-radius: var(--ds-radius-full);
+  filter: var(--ds-ui-blur-soft);
+}
+
+.dw-backdrop__wave-glow--1 {
+  inline-size: 45%;
+  aspect-ratio: 1;
+  inset-inline-start: 6%;
+  inset-block-start: 31%;
+  background: radial-gradient(circle, var(--ds-wallpaper-glow-1) 0%, transparent 70%);
+  animation: dw-backdrop-glow-pulse 16s ease-in-out infinite;
+}
+
+.dw-backdrop__wave-glow--2 {
+  inline-size: 36%;
+  aspect-ratio: 1;
+  inset-inline-end: 3%;
+  inset-block-start: 5%;
+  background: radial-gradient(circle, var(--ds-wallpaper-glow-2) 0%, transparent 70%);
+  animation: dw-backdrop-glow-pulse 21s ease-in-out infinite reverse;
+}
+
+.dw-backdrop__ring {
+  position: absolute;
+  border-radius: var(--ds-radius-full);
+  border: 1px solid var(--ds-wallpaper-ring);
+}
+
+.dw-backdrop__ring--1 {
+  inline-size: 366px;
+  aspect-ratio: 1;
+  inset-inline-end: 9.4%;
+  inset-block-start: 15.6%;
+}
+
+.dw-backdrop__ring--2 {
+  inline-size: 539px;
+  aspect-ratio: 1;
+  inset-inline-end: 3.4%;
+  inset-block-start: 6%;
+}
+
+.dw-backdrop__ring--3 {
+  inline-size: 711px;
+  aspect-ratio: 1;
+  inset-inline-end: -2.6%;
+  inset-block-start: -3.6%;
+}
+
+.dw-backdrop__ring--4 {
+  inline-size: 884px;
+  aspect-ratio: 1;
+  inset-inline-end: -8.6%;
+  inset-block-start: -13.2%;
+}
+
+.dw-backdrop__ring--5 {
+  inline-size: 1056px;
+  aspect-ratio: 1;
+  inset-inline-end: -14.5%;
+  inset-block-start: -22.7%;
+}
+
+.dw-backdrop__waves {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.dw-backdrop__wave-path--1 {
+  transform-origin: center;
+  animation: dw-backdrop-wave-shift 26s ease-in-out infinite;
+}
+
+.dw-backdrop__wave-path--2 {
+  transform-origin: center;
+  animation: dw-backdrop-wave-shift-alt 32s ease-in-out infinite;
+}
+
+.dw-backdrop__wave-path--3 {
+  transform-origin: center;
+  animation: dw-backdrop-wave-shift 38s ease-in-out infinite reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dw-backdrop__petal,
+  .dw-backdrop__wave-glow,
+  .dw-backdrop__wave-path--1,
+  .dw-backdrop__wave-path--2,
+  .dw-backdrop__wave-path--3 {
+    animation: none !important;
+  }
+}
+
+.dw-backdrop__photo {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.dw-backdrop__image-fallback {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    148deg,
+    var(--ds-wallpaper-wave-2-start) 14%,
+    var(--ds-wallpaper-wave-1-mid) 50%,
+    var(--ds-wallpaper-wave-2-end) 86%
+  );
+}
+
+.dw-backdrop__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--ds-backdrop-scrim);
+}

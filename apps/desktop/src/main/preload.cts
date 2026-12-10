@@ -63,7 +63,12 @@ const channels = {
   copyText: "app:clipboard:copy-text",
   regenerateRecoveryCodes: "app:session:regenerate-recovery-codes",
   setFirstRunProgress: "app:preferences:set-first-run-progress",
+  setUiPreferences: "app:preferences:set-ui",
   setSidebarMode: "app:window:set-sidebar-mode",
+  windowAction: "app:window:action",
+  setMenu: "app:window:set-menu",
+  openSettings: "app:window:open-settings",
+  chooseImage: "app:dialog:choose-image",
 } as const;
 
 /** Subscribes to a main → renderer channel; returns the unsubscribe function. */
@@ -100,9 +105,15 @@ const api: DesktopApi = {
     setLayout: (layout) => ipcRenderer.invoke(channels.setLayout, layout) as Promise<Preferences>,
     setFirstRunProgress: (progress) =>
       ipcRenderer.invoke(channels.setFirstRunProgress, progress) as Promise<Preferences>,
+    setUiPreferences: (patch) =>
+      ipcRenderer.invoke(channels.setUiPreferences, patch) as Promise<Preferences>,
   },
   window: {
+    platform: process.platform,
     setSidebarMode: (mode) => ipcRenderer.invoke(channels.setSidebarMode, mode) as Promise<void>,
+    action: (kind) => ipcRenderer.invoke(channels.windowAction, kind) as Promise<void>,
+    setMenu: (state) => ipcRenderer.invoke(channels.setMenu, state) as Promise<void>,
+    onOpenSettings: (listener) => listen(channels.openSettings, listener),
   },
   connection: {
     get: () => ipcRenderer.invoke(channels.get) as Promise<ConnectionState>,
@@ -152,6 +163,7 @@ const api: DesktopApi = {
   },
   dialog: {
     chooseFolder: () => ipcRenderer.invoke(channels.chooseFolder) as Promise<string | null>,
+    chooseImage: () => ipcRenderer.invoke(channels.chooseImage) as Promise<string | null>,
     saveText: (name, text) => ipcRenderer.invoke(channels.saveText, name, text) as Promise<boolean>,
     copyText: (text) => ipcRenderer.invoke(channels.copyText, text) as Promise<boolean>,
   },

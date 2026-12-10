@@ -35,4 +35,8 @@ Section `245:1410`, each row in **EN·Light · EN·Dark · AR·Light · AR·Dark
 
 Node ids and what was looked at are in the [evidence](../design-evidence/DIW-821/README.md).
 
-Not designed yet: an event trigger with conditions; each kind of action; the full history; the template list; at-budget and failing states.
+Not designed yet: each kind of action; the full history; the template list; at-budget and failing states.
+
+## Desktop UI on this branch
+
+The Automations design preview shows active automations, recent firings and templates. The editor saves schedule or event conditions, actions, and limits in memory so they are visible when you reopen it.

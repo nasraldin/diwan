@@ -4,15 +4,14 @@ import {
   type PresetId,
   type UpdatePreference,
   type WorkspaceIcon,
-  catalogEntry,
+  defaultForAction,
+  presetMode,
 } from "@diwan/contracts";
 import { type Locale, catalogs } from "@diwan/i18n";
 import {
   type ActionMode,
   CapsuleButton,
   Checkbox,
-  ChoiceCard,
-  ChoiceCardGroup,
   Chip,
   ColourSwatch,
   Icon,
@@ -34,10 +33,12 @@ import {
   type TileColor,
   isTimeValue,
 } from "@diwan/ui";
-import { useId, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import type { ControlPlaneStatus } from "../../main/api.js";
 import { useT } from "../i18n.js";
+import { EASE_SMOOTH, SPRING_SNAPPY } from "../motion.js";
 import {
   type DaysPreset,
   type FlowState,
@@ -527,26 +528,274 @@ const DAYS_LABEL: Record<DaysPreset, string> = {
   custom: "firstRun.about.custom",
 };
 
-const HEAR: readonly { value: UpdatePreference; icon: IconName }[] = [
-  { value: "needs_me_only", icon: "Bell" },
-  { value: "balanced", icon: "Sparkle" },
-  { value: "everything", icon: "Zap" },
+const HEAR: readonly {
+  value: UpdatePreference;
+  icon: IconName;
+  tone: "amber" | "iris" | "teal";
+}[] = [
+  { value: "needs_me_only", icon: "Bell", tone: "amber" },
+  { value: "balanced", icon: "Sparkle", tone: "iris" },
+  { value: "everything", icon: "Zap", tone: "teal" },
 ];
 
 /** The IANA zone this Mac reports (B2 "Detected automatically"). */
 const detectedZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+interface TimezoneEntry {
+  id: string;
+  label: string;
+  offset: string;
+  search: string;
+}
+
+let cachedZones: readonly TimezoneEntry[] | null = null;
+
+function formatUtcOffset(timeZone: string, now: Date): string {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      timeZoneName: "shortOffset",
+    }).formatToParts(now);
+    const raw = parts.find((part) => part.type === "timeZoneName")?.value ?? "";
+    if (raw === "GMT" || raw === "UTC") return "UTC+00:00";
+    const match = /^(?:GMT|UTC)([+-])(\d{1,2})(?::?(\d{2}))?$/u.exec(raw);
+    if (match === null) return raw;
+    const [, sign = "+", hours = "0", minutes = "00"] = match;
+    return `UTC${sign}${hours.padStart(2, "0")}:${minutes}`;
+  } catch {
+    return "";
+  }
+}
+
+function worldTimezones(): readonly TimezoneEntry[] {
+  if (cachedZones !== null) return cachedZones;
+  let ids: string[];
+  try {
+    const supported = (Intl as unknown as { supportedValuesOf?: (key: string) => string[] })
+      .supportedValuesOf;
+    ids = typeof supported === "function" ? supported("timeZone") : [];
+  } catch {
+    ids = [];
+  }
+  if (ids.length === 0) {
+    ids = [
+      "UTC",
+      "America/New_York",
+      "America/Chicago",
+      "America/Denver",
+      "America/Los_Angeles",
+      "Europe/London",
+      "Europe/Berlin",
+      "Europe/Paris",
+      "Africa/Cairo",
+      "Asia/Riyadh",
+      "Asia/Dubai",
+      "Asia/Kolkata",
+      "Asia/Singapore",
+      "Asia/Tokyo",
+      "Australia/Sydney",
+    ];
+  }
+  const now = new Date();
+  const entries = ids.map((id) => {
+    const label = id.replaceAll("_", " ");
+    const offset = formatUtcOffset(id, now);
+    return {
+      id,
+      label,
+      offset,
+      search: `${id} ${label} ${offset}`.toLowerCase(),
+    };
+  });
+  cachedZones = entries;
+  return entries;
+}
+
+/** Searchable world IANA timezone combobox with live UTC offsets and keyboard navigation. */
+function TimezoneSelect({
+  value,
+  disabled,
+  onChange,
+}: Readonly<{
+  value: string;
+  disabled: boolean;
+  onChange: (next: string) => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const listId = useId();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState<string | null>(null);
+  const [highlight, setHighlight] = useState(0);
+  const zones = useMemo(() => worldTimezones(), []);
+
+  const inputValue = query ?? value;
+  const filtered = useMemo(() => {
+    const needle = (query ?? "").trim().toLowerCase();
+    if (needle === "") {
+      // Pin the current/detected timezone first so it is easy to spot when opening the list.
+      const current = zones.find((zone) => zone.id === value);
+      if (current === undefined) return zones.slice(0, 80);
+      return [current, ...zones.filter((zone) => zone.id !== value).slice(0, 79)];
+    }
+    return zones.filter((zone) => zone.search.includes(needle)).slice(0, 80);
+  }, [zones, query, value]);
+
+  useEffect(() => {
+    setHighlight(0);
+  }, [filtered]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (
+        containerRef.current !== null &&
+        event.target instanceof Node &&
+        !containerRef.current.contains(event.target)
+      ) {
+        setOpen(false);
+        setQuery(null);
+      }
+    };
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open]);
+
+  const pick = (zoneId: string) => {
+    onChange(zoneId);
+    setQuery(null);
+    setOpen(false);
+  };
+
+  return (
+    <div ref={containerRef} className="dw-fr-tz" data-open={open || undefined}>
+      <TextField
+        label={t("firstRun.about.timezone")}
+        value={inputValue}
+        placeholder={t("firstRun.about.timezonePlaceholder")}
+        dir="ltr"
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        spellCheck={false}
+        autoComplete="off"
+        disabled={disabled}
+        helper={value === detectedZone() ? t("firstRun.about.timezoneHelper") : undefined}
+        trailing={
+          <button
+            type="button"
+            className="dw-fr-tz__toggle"
+            aria-label={t("firstRun.about.timezoneList")}
+            aria-expanded={open}
+            disabled={disabled}
+            onMouseDown={(event) => {
+              event.preventDefault();
+            }}
+            onClick={() => {
+              setOpen((was) => !was);
+              setQuery(null);
+            }}
+          >
+            <Icon name="Chevron Down" size={16} />
+          </button>
+        }
+        onFocus={() => {
+          setOpen(true);
+        }}
+        onChange={(event) => {
+          const typed = event.currentTarget.value;
+          setQuery(typed);
+          setOpen(true);
+          onChange(typed);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown") {
+            event.preventDefault();
+            if (!open) setOpen(true);
+            else setHighlight((i) => Math.min(filtered.length - 1, i + 1));
+          } else if (event.key === "ArrowUp") {
+            event.preventDefault();
+            setHighlight((i) => Math.max(0, i - 1));
+          } else if (event.key === "Escape" && open) {
+            event.preventDefault();
+            setOpen(false);
+            setQuery(null);
+          } else if (event.key === "Enter" && open && filtered.length > 0) {
+            const chosen = filtered[highlight];
+            if (chosen !== undefined && chosen.id !== value) {
+              event.preventDefault();
+              pick(chosen.id);
+            } else {
+              setOpen(false);
+              setQuery(null);
+            }
+          }
+        }}
+      />
+      <AnimatePresence>
+        {open && (
+          <motion.ul
+            id={listId}
+            className="dw-fr-tz__menu"
+            role="listbox"
+            aria-label={t("firstRun.about.timezoneList")}
+            initial={{ opacity: 0, y: -4, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.985 }}
+            transition={{ duration: 0.16, ease: EASE_SMOOTH }}
+          >
+            {filtered.length === 0 ? (
+              <li className="dw-fr-tz__empty">{t("firstRun.about.timezoneEmpty")}</li>
+            ) : (
+              filtered.map((zone, index) => {
+                const selected = zone.id === value;
+                const active = index === highlight;
+                return (
+                  <li
+                    key={zone.id}
+                    role="option"
+                    aria-selected={selected}
+                    className="dw-fr-tz__option"
+                    data-active={active || undefined}
+                    data-selected={selected || undefined}
+                    onMouseEnter={() => {
+                      setHighlight(index);
+                    }}
+                    onMouseDown={(event) => {
+                      event.preventDefault();
+                      pick(zone.id);
+                    }}
+                  >
+                    <span className="dw-fr-tz__name" dir="ltr">
+                      {zone.label}
+                    </span>
+                    <span className="dw-fr-tz__meta" dir="ltr">
+                      {zone.offset}
+                      {selected && <Icon name="Check" size={14} />}
+                    </span>
+                  </li>
+                );
+              })
+            )}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 /**
- * B2 · about you (Figma 51:15276): timezone, working days (Sun–Thu, Mon–Fri, Custom: the days as
- * Chips) and hours, the quiet-hours caption, and how much to hear: `hear="segmented"` (the
- * panel: Segmented Control and the chosen option's description) or `"cards"` (the page: three
- * Choice Cards, keys 1–3). The default follows `variant`.
+ * B2 · about you (Figma 51:15276): searchable world timezone, working days (Sun–Thu, Mon–Fri,
+ * Custom) and hours, quiet-hours caption, and standardized uniquely colored assistant cadence
+ * cards across both Conversation and Step-by-step modes.
  */
 export function AboutFields({
   state,
   actions,
   variant,
-  hear = variant === "page" ? "cards" : "segmented",
 }: FormProps & { hear?: "segmented" | "cards" }): React.JSX.Element {
   const { t, intl } = useT();
   const daysId = useId();
@@ -559,16 +808,11 @@ export function AboutFields({
   const timesWrong = problem === "firstRun.about.timeInvalid";
   return (
     <div className="dw-fr-form" data-variant={variant} data-section="about">
-      <TextField
-        label={t("firstRun.about.timezone")}
+      <TimezoneSelect
         value={about.timezone}
-        dir="ltr"
-        spellCheck={false}
-        autoComplete="off"
         disabled={state.busy}
-        helper={about.timezone === detectedZone() ? t("firstRun.about.timezoneHelper") : undefined}
-        onChange={(event) => {
-          change({ timezone: event.currentTarget.value });
+        onChange={(timezone) => {
+          change({ timezone });
         }}
       />
       <p id={daysId} className="dw-fr-overline">
@@ -640,43 +884,61 @@ export function AboutFields({
       <p id={hearId} className="dw-fr-overline dw-fr-about__hear">
         {t("firstRun.about.hear")}
       </p>
-      {hear === "segmented" ? (
-        <>
-          <SegmentedControl<UpdatePreference>
-            className="dw-fr-about__hear-control"
-            name={`${hearId}-hear`}
-            labelledBy={hearId}
-            options={HEAR.map(({ value }) => ({ value, label: t(`firstRun.about.hear.${value}`) }))}
-            value={about.hear}
-            disabled={state.busy}
-            onChange={(value) => {
-              change({ hear: value });
-            }}
-          />
-          <p className="dw-fr-caption" aria-live="polite">
-            {t(`firstRun.about.hear.${about.hear}.description`)}
-          </p>
-        </>
-      ) : (
-        <ChoiceCardGroup labelledBy={hearId}>
-          {HEAR.map(({ value, icon }, index) => (
-            <ChoiceCard<UpdatePreference>
+      <RadioGroup
+        labelledBy={hearId}
+        className={
+          variant === "page" ? "dw-fr-hear dw-fr-hear--page" : "dw-fr-hear dw-fr-hear--panel"
+        }
+      >
+        {HEAR.map(({ value, icon, tone }, index) => {
+          const checked = about.hear === value;
+          return (
+            <motion.label
               key={value}
-              name={`${hearId}-hear`}
-              value={value}
-              checked={about.hear === value}
-              disabled={state.busy}
-              onChange={(next) => {
-                change({ hear: next });
-              }}
-              icon={icon}
-              title={t(`firstRun.about.hear.${value}`)}
-              description={t(`firstRun.about.hear.${value}.description`)}
-              shortcut={String(index + 1)}
-            />
-          ))}
-        </ChoiceCardGroup>
-      )}
+              className="dw-fr-hear__card"
+              data-tone={tone}
+              data-checked={checked || undefined}
+              data-disabled={state.busy || undefined}
+              {...(state.busy ? {} : { whileHover: { y: -1 }, whileTap: { scale: 0.99 } })}
+              transition={SPRING_SNAPPY}
+            >
+              <input
+                type="radio"
+                className="dw-visually-hidden"
+                name={`${hearId}-hear`}
+                value={value}
+                checked={checked}
+                disabled={state.busy}
+                onChange={() => {
+                  change({ hear: value });
+                }}
+              />
+              <span className="dw-fr-hear__icon" aria-hidden="true">
+                <Icon name={icon} size={18} />
+              </span>
+              <span className="dw-fr-hear__copy">
+                <span className="dw-fr-hear__head">
+                  <span className="dw-fr-hear__title">{t(`firstRun.about.hear.${value}`)}</span>
+                  {value === "balanced" && (
+                    <span className="dw-fr-hear__tag">{t("firstRun.where.recommended")}</span>
+                  )}
+                  {variant === "page" && (
+                    <span className="dw-fr-hear__shortcut" aria-hidden="true">
+                      {String(index + 1)}
+                    </span>
+                  )}
+                </span>
+                <span className="dw-fr-hear__desc">
+                  {t(`firstRun.about.hear.${value}.description`)}
+                </span>
+              </span>
+              <span className="dw-fr-hear__check" aria-hidden="true">
+                {checked && <Icon name="Check" size={14} />}
+              </span>
+            </motion.label>
+          );
+        })}
+      </RadioGroup>
     </div>
   );
 }
@@ -835,18 +1097,39 @@ export function WorkspaceFields({
   );
 }
 
-/** The presets, their Preset Tile level and their i18n stem. */
-export const PRESETS: readonly { id: PresetId; level: 1 | 2 | 3 }[] = [
-  { id: "supervised", level: 1 },
-  { id: "balanced", level: 2 },
-  { id: "autopilot", level: 3 },
+/** The presets, their Preset Tile level and lead icon. */
+export const PRESETS: readonly { id: PresetId; level: 1 | 2 | 3; icon: IconName }[] = [
+  { id: "supervised", level: 1, icon: "Eye" },
+  { id: "balanced", level: 2, icon: "Sliders" },
+  { id: "autopilot", level: 3, icon: "Rocket" },
 ];
 
+interface FreedomAction {
+  id: ActionId;
+  icon: IconName;
+  tile: TileColor;
+  /** The default-branch row of the action (`git.merge`: Merge to main). */
+  onDefaultBranch?: boolean;
+}
+
 /**
- * The actions locked in every preset (docs/07 §8, Figma "Protected"). Their modes come from the
- * catalog (`@diwan/contracts`), never from here.
+ * Figma "What agents do alone": the actions that change with the preset, as Building and
+ * Shipping on the Step by step page. Their modes come from `presetMode` (`@diwan/contracts`,
+ * docs/07 §8), never from here.
  */
-export const PROTECTED_ACTIONS: readonly { id: ActionId; icon: IconName; tile: TileColor }[] = [
+const BUILDING_ACTIONS: readonly FreedomAction[] = [
+  { id: "agent.run.start", icon: "Play", tile: "green" },
+  { id: "git.push", icon: "Commit", tile: "teal" },
+  { id: "ci.run", icon: "Flask", tile: "indigo" },
+];
+const SHIPPING_ACTIONS: readonly FreedomAction[] = [
+  { id: "git.pr.open", icon: "Pull Request", tile: "blue" },
+  { id: "deps.add", icon: "Package", tile: "orange" },
+  { id: "git.merge", icon: "Merge", tile: "indigo", onDefaultBranch: true },
+];
+
+/** The actions locked in every preset (docs/07 §8, Figma "Protected"). */
+export const PROTECTED_ACTIONS: readonly FreedomAction[] = [
   { id: "secrets.read", icon: "Key", tile: "gray" },
   { id: "deploy.production", icon: "Rocket", tile: "red" },
 ];
@@ -860,69 +1143,111 @@ const MODE: Record<AutonomyMode, ActionMode> = {
 
 /**
  * B3b · agent freedom (Figma 53:18271): the three Preset Tiles (dispatch the workspace preset),
- * then only the Protected section: the catalog's locked actions as read-only Settings Rows with
- * a disabled Mode Menu, and the caption. The per-action "What agents do alone" list is not shown:
- * docs/07 §8 does not define per-action modes for each preset (an owner question).
+ * "What agents do alone" with each action's mode under the chosen preset and Reset to Balanced,
+ * then Protected and the caption; the Step by step page (53:23484) splits the actions into
+ * Building and Shipping columns and names the lock in Protected's header instead. The modes are
+ * read-only here; a row locked at Global (Merge to main, the protected actions) shows the lock.
  */
 export function FreedomBody({ state, actions, variant }: Readonly<FormProps>): React.JSX.Element {
   const { t } = useT();
   const id = useId();
+  const { preset } = state.workspace;
   const modeLabels: Record<ActionMode, string> = {
     Auto: t("mode.auto"),
     Notify: t("mode.notify"),
     Ask: t("mode.ask"),
     Off: t("mode.off"),
   };
+  const choose = (next: PresetId) => {
+    actions.dispatch({ type: "workspace", change: { preset: next } });
+  };
+  const rows = (list: readonly FreedomAction[]) =>
+    list.map((action, index) => {
+      const label = t(`firstRun.freedom.action.${action.id}`);
+      const options = { onDefaultBranch: action.onDefaultBranch === true };
+      const mode = presetMode(action.id, preset, options);
+      const locked = defaultForAction(action.id, options).lockedAtGlobal;
+      return (
+        <SettingsRow
+          key={action.id}
+          icon={action.icon}
+          tile={action.tile}
+          label={label}
+          locked={locked}
+          lockedLabel={t("glossary.locked")}
+          separator={index < list.length - 1}
+          control={
+            <ModeMenu
+              mode={MODE[mode]}
+              modeLabels={modeLabels}
+              label={label}
+              disabled
+              onChange={() => undefined}
+            />
+          }
+        />
+      );
+    });
+  const reset = {
+    label: t("firstRun.freedom.reset", { preset: t("preset.balanced") }),
+    onClick: () => {
+      if (!state.busy) choose("balanced");
+    },
+  };
+  const section = (
+    key: string,
+    label: string,
+    list: readonly FreedomAction[],
+    action?: typeof reset,
+  ) => (
+    <section className="dw-fr-freedom__section" aria-labelledby={`${id}-${key}`}>
+      <SectionHeader
+        id={`${id}-${key}`}
+        label={label}
+        {...(action === undefined ? {} : { action })}
+      />
+      <SettingsGroup labelledBy={`${id}-${key}`}>{rows(list)}</SettingsGroup>
+    </section>
+  );
+  const page = variant === "page";
   return (
     <div className="dw-fr-freedom" data-variant={variant}>
       <RadioGroup label={t("glossary.preset")} className="dw-fr-freedom__presets">
-        {PRESETS.map(({ id: preset, level }, index) => (
+        {PRESETS.map(({ id: each, level, icon }, index) => (
           <PresetTile<PresetId>
-            key={preset}
+            key={each}
             name={`${id}-preset`}
-            value={preset}
+            value={each}
             level={level}
-            checked={state.workspace.preset === preset}
+            icon={icon}
+            checked={preset === each}
             disabled={state.busy}
-            title={t(`preset.${preset}`)}
-            description={t(`firstRun.freedom.preset.${preset}`)}
+            title={t(`preset.${each}`)}
+            description={t(`firstRun.freedom.preset.${each}`)}
             shortcut={String(index + 1)}
-            onChange={(next) => {
-              actions.dispatch({ type: "workspace", change: { preset: next } });
-            }}
+            onChange={choose}
           />
         ))}
       </RadioGroup>
-      <section className="dw-fr-freedom__section" aria-labelledby={`${id}-protected`}>
-        <SectionHeader id={`${id}-protected`} label={t("firstRun.freedom.protected")} />
-        <SettingsGroup labelledBy={`${id}-protected`}>
-          {PROTECTED_ACTIONS.map((action, index) => {
-            const label = t(`firstRun.freedom.action.${action.id}`);
-            const mode = catalogEntry(action.id)?.mode ?? "ask";
-            return (
-              <SettingsRow
-                key={action.id}
-                icon={action.icon}
-                tile={action.tile}
-                label={label}
-                locked
-                lockedLabel={t("glossary.locked")}
-                separator={index < PROTECTED_ACTIONS.length - 1}
-                control={
-                  <ModeMenu
-                    mode={MODE[mode]}
-                    modeLabels={modeLabels}
-                    label={label}
-                    disabled
-                    onChange={() => undefined}
-                  />
-                }
-              />
-            );
-          })}
-        </SettingsGroup>
-        <p className="dw-fr-caption">{t("firstRun.freedom.lockedCaption")}</p>
-      </section>
+      {page ? (
+        <div className="dw-fr-freedom__columns">
+          {section("building", t("firstRun.freedom.building"), BUILDING_ACTIONS, reset)}
+          {section("shipping", t("firstRun.freedom.shipping"), SHIPPING_ACTIONS)}
+        </div>
+      ) : (
+        section(
+          "alone",
+          t("firstRun.freedom.alone"),
+          [...BUILDING_ACTIONS, ...SHIPPING_ACTIONS],
+          reset,
+        )
+      )}
+      {section(
+        "protected",
+        t(page ? "firstRun.freedom.protectedLocked" : "firstRun.freedom.protected"),
+        PROTECTED_ACTIONS,
+      )}
+      {!page && <p className="dw-fr-caption">{t("firstRun.freedom.lockedCaption")}</p>}
     </div>
   );
 }

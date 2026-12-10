@@ -1,19 +1,23 @@
 import {
   ApiError,
+  type CreateWorkspaceRequest,
+  Device,
+  DeviceList,
   type DomainEvent,
+  Health,
+  Owner,
   type ProviderAccount,
   ProviderAccountList,
   Run,
   type RunEvent,
   RunEventPage,
   RunList,
-  type Runner,
+  Runner,
+  RunnerEnrollment,
   RunnerList,
   type StartRunRequest,
-  UsageSummary,
-  type CreateWorkspaceRequest,
-  Owner,
   type UpdateOwnerRequest,
+  UsageSummary,
   Workspace,
   WorkspaceList,
 } from "@diwan/contracts";
@@ -46,6 +50,13 @@ async function call(
 
 /** The owner routes the page uses, parsed with their contracts. */
 export const api = {
+  getHealth: async (): Promise<Health> => Health.parse(await call("getHealth")),
+  getOwner: async (): Promise<Owner> => Owner.parse(await call("getOwner")),
+  listDevices: async (): Promise<Device[]> => DeviceList.parse(await call("listDevices")).devices,
+  confirmDevice: async (deviceId: string): Promise<Device> =>
+    Device.parse(await call("confirmDevice", { params: { deviceId } })),
+  revokeDevice: async (deviceId: string): Promise<Device> =>
+    Device.parse(await call("revokeDevice", { params: { deviceId } })),
   listRuns: async (scope: "active" | "recent"): Promise<Run[]> =>
     RunList.parse(await call("listRuns", { query: { scope } })).runs,
   getRun: async (runId: string): Promise<Run> =>
@@ -55,6 +66,10 @@ export const api = {
       await call("listRunEvents", { params: { runId }, query: { after, limit: 500 } }),
     ),
   listRunners: async (): Promise<Runner[]> => RunnerList.parse(await call("listRunners")).runners,
+  createRunnerEnrollment: async (): Promise<RunnerEnrollment> =>
+    RunnerEnrollment.parse(await call("createRunnerEnrollment")),
+  revokeRunner: async (runnerId: string): Promise<Runner> =>
+    Runner.parse(await call("revokeRunner", { params: { runnerId } })),
   listProviderAccounts: async (): Promise<ProviderAccount[]> =>
     ProviderAccountList.parse(await call("listProviderAccounts")).accounts,
   startRun: async (body: StartRunRequest): Promise<Run> =>

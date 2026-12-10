@@ -4,9 +4,25 @@ import { join } from "node:path";
 
 import { Locale } from "@diwan/contracts";
 
-import { Connection, FirstRunProgress, FlowLayout, Preferences } from "./preferences-schema.js";
+import {
+  Connection,
+  DEFAULT_UI_PREFERENCES,
+  FirstRunProgress,
+  FlowLayout,
+  Preferences,
+  type UiPreferencesPatch,
+  UiPreferences as UiPreferencesSchema,
+} from "./preferences-schema.js";
 
-export { Connection, FirstRunProgress, FlowLayout, Preferences } from "./preferences-schema.js";
+export {
+  Connection,
+  DEFAULT_UI_PREFERENCES,
+  FirstRunProgress,
+  FlowLayout,
+  Preferences,
+  UiPreferences,
+  UiPreferencesPatch,
+} from "./preferences-schema.js";
 
 /** The first language: the Mac's own when it prefers Arabic, otherwise English. */
 export function defaultLocale(systemLanguages: readonly string[]): Locale {
@@ -69,6 +85,20 @@ export class PreferencesStore {
   /** Records how far first run got (null: done). */
   async setFirstRunProgress(progress: FirstRunProgress | null): Promise<Preferences> {
     return this.update({ firstRun: progress === null ? null : FirstRunProgress.parse(progress) });
+  }
+
+  /** Saves per-device UI appearance and toolbar preferences. */
+  async setUiPreferences(patch: UiPreferencesPatch): Promise<Preferences> {
+    const current = await this.get();
+    const cleanPatch = Object.fromEntries(
+      Object.entries(patch).filter(([, value]) => value !== undefined),
+    ) as UiPreferencesPatch;
+    const merged = UiPreferencesSchema.parse({
+      ...DEFAULT_UI_PREFERENCES,
+      ...current.ui,
+      ...cleanPatch,
+    });
+    return this.update({ ui: merged });
   }
 
   private async update(change: Partial<Preferences>): Promise<Preferences> {

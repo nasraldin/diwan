@@ -118,7 +118,7 @@ Found while converting about 4,000 screens; each is now how the library works an
 - **Tags pass 4.5 : 1 in all eight colour modes**, and a neutral tag is visible on a dark card.
 - **Charts take real data** (5, 7, 10, 12, 14 or 30 points; editable ticks and labels; bars set by value; up to six series). The card mirrors in Arabic; the plot's time axis stays left to right.
 - **A user's own theme colours are not tokens.** In the theme editor the swatches are fixed colours, each hex label is its swatch, and each contrast note is the computed ratio.
-- **Typography is Readex Pro for both languages and IBM Plex Mono for code** (owner, 18 November 2026, [12 §3](../12-design-system-and-brand.md#3-typography)). The code still ships Geist and Geist Mono until DIW-943.
+- **Typography is Readex Pro for both languages and IBM Plex Mono for code** (owner, 18 November 2026, [12 §3](../12-design-system-and-brand.md#3-typography)). The desktop ships them since DIW-943; the owner can choose other bundled fonts per device in Settings.
 
 ## State of the Figma files (18 November 2026)
 

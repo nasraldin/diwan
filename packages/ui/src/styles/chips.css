@@ -10,13 +10,13 @@
 .dw-avatar[data-size="md"] {
   inline-size: 28px;
   block-size: 28px;
-  font: 500 12px / var(--ds-caption-strong-lh) var(--ds-font-sans);
+  font: 500 12px / var(--ds-type-caption-strong-line-height) var(--ds-font-sans);
 }
 .dw-avatar[data-size="sm"] {
   inline-size: 20px;
   block-size: 20px;
-  font: 600 11px / var(--ds-overline-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-overline-ls);
+  font: 600 11px / var(--ds-type-overline-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-overline-letter-spacing);
   text-transform: uppercase;
 }
 .dw-avatar[data-provider="claude"] {
@@ -57,13 +57,13 @@
 }
 .dw-agent-chip__name {
   color: var(--ds-text-primary);
-  font: 500 12px / var(--ds-caption-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-strong-ls);
+  font: 500 12px / var(--ds-type-caption-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-strong-letter-spacing);
 }
 .dw-agent-chip__role {
   color: var(--ds-text-tertiary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
 }
 
 .dw-status-badge {
@@ -74,8 +74,8 @@
   padding-block: var(--ds-space-2);
   padding-inline: 8px 10px;
   border-radius: var(--ds-radius-full);
-  font: 500 12px / var(--ds-caption-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-strong-ls);
+  font: 500 12px / var(--ds-type-caption-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-strong-letter-spacing);
   white-space: nowrap;
 }
 .dw-status-badge[data-tone="running"] {
@@ -128,7 +128,7 @@
   inline-size: 180px;
   color: var(--ds-text-secondary);
   font:
-    400 12px / 18px "Geist Mono",
+    400 12px / 18px var(--ds-font-mono),
     ui-monospace,
     monospace;
 }

@@ -43,6 +43,18 @@ describe("catalogs", () => {
     expect(isMessageKey("glossary.nothing")).toBe(false);
   });
 
+  // Settings / first-run build labels as appearance.theme.${mode}; missing keys show as raw IDs.
+  it.each(["system", "light", "dark"] as const)(
+    "appearance.theme.%s has English and Arabic labels",
+    (mode) => {
+      const key = `appearance.theme.${mode}`;
+      expect(isMessageKey(key), key).toBe(true);
+      expect(catalogs.en[key as MessageKey].trim()).toBeTruthy();
+      expect(catalogs.ar[key as MessageKey].trim()).toBeTruthy();
+      expect(catalogs.en[key as MessageKey]).not.toBe(key);
+    },
+  );
+
   it("is frozen", () => {
     expect(Object.isFrozen(catalogs)).toBe(true);
     expect(Object.isFrozen(catalogs.ar)).toBe(true);

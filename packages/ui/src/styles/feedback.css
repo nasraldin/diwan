@@ -20,14 +20,14 @@
 .dw-empty-state__title {
   margin: 0;
   color: var(--ds-text-primary);
-  font: 600 15px / var(--ds-title-s-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-title-s-ls);
+  font: 600 15px / var(--ds-type-title-s-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-title-s-letter-spacing);
 }
 .dw-empty-state__body {
   margin: 0;
   color: var(--ds-text-secondary);
-  font: 400 13px / var(--ds-body-s-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-s-ls);
+  font: 400 13px / var(--ds-type-body-s-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-s-letter-spacing);
 }
 
 .dw-banner {
@@ -60,13 +60,13 @@
 }
 .dw-banner__title {
   color: var(--ds-text-primary);
-  font: 500 13px / var(--ds-body-s-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-s-strong-ls);
+  font: 500 13px / var(--ds-type-body-s-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-s-strong-letter-spacing);
 }
 .dw-banner__body {
   color: var(--ds-text-secondary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
 }
 .dw-banner__action,
 .dw-inline-alert__primary,
@@ -77,8 +77,8 @@
   border-radius: var(--ds-radius-full);
   background: var(--ds-material-glass-thick);
   color: var(--ds-text-primary);
-  font: 500 12px / var(--ds-caption-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-strong-ls);
+  font: 500 12px / var(--ds-type-caption-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-strong-letter-spacing);
   white-space: nowrap;
   cursor: default;
 }
@@ -137,14 +137,14 @@
 .dw-inline-alert__title {
   margin: 0;
   color: var(--ds-text-primary);
-  font: 500 13px / var(--ds-body-s-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-s-strong-ls);
+  font: 500 13px / var(--ds-type-body-s-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-s-strong-letter-spacing);
 }
 .dw-inline-alert__body {
   overflow-wrap: anywhere;
   color: var(--ds-text-secondary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
 }
 .dw-inline-alert__actions {
   display: flex;
@@ -194,14 +194,14 @@
 .dw-dialog__title {
   margin: 0;
   color: var(--ds-text-primary);
-  font: 600 18px / var(--ds-title-m-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-title-m-ls);
+  font: 600 18px / var(--ds-type-title-m-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-title-m-letter-spacing);
 }
 .dw-dialog__body {
   margin: 0;
   color: var(--ds-text-secondary);
-  font: 400 13px / var(--ds-body-s-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-s-ls);
+  font: 400 13px / var(--ds-type-body-s-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-s-letter-spacing);
 }
 .dw-dialog__actions {
   display: flex;

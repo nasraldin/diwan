@@ -8,11 +8,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--ds-space-6);
+  min-inline-size: 0;
 }
 .dw-text-field__label {
   color: var(--ds-text-primary);
-  font: 500 13px / var(--ds-body-s-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-s-strong-ls);
+  font: 500 13px / var(--ds-type-body-s-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-s-strong-letter-spacing);
 }
 .dw-text-field__field {
   display: flex;
@@ -34,9 +35,26 @@
   border: 0;
   background: none;
   color: var(--ds-text-primary);
-  font: 400 14px / var(--ds-body-m-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-m-ls);
+  font: 400 14px / var(--ds-type-body-m-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-m-letter-spacing);
 }
+/* Multiline fields share the label, surface and validation states of single-line fields. */
+.dw-text-field[data-multiline] .dw-text-field__field {
+  align-items: flex-start;
+  block-size: auto;
+}
+
+.dw-text-field[data-multiline] .dw-text-field__input {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: auto;
+  padding-block: var(--ds-space-10);
+  resize: vertical;
+  resize: block;
+}
+
 .dw-text-field__input::placeholder {
   color: var(--ds-text-tertiary);
 }
@@ -56,8 +74,8 @@
 .dw-text-field__note {
   margin: 0;
   color: var(--ds-text-tertiary);
-  font: 400 12px / var(--ds-caption-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-ls);
+  font: 400 12px / var(--ds-type-caption-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-letter-spacing);
 }
 .dw-text-field[data-invalid] .dw-text-field__field {
   border: 1.5px solid var(--ds-status-failed);
@@ -92,8 +110,8 @@
   align-items: center;
   gap: 6px;
   margin: 0;
-  font: 500 12px / var(--ds-caption-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-strong-ls);
+  font: 500 12px / var(--ds-type-caption-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-strong-letter-spacing);
 }
 .dw-field-status__icon {
   flex-shrink: 0;
@@ -142,8 +160,8 @@
   background: var(--ds-bg-muted);
 }
 .dw-password-strength__label {
-  font: 500 12px / var(--ds-caption-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-strong-ls);
+  font: 500 12px / var(--ds-type-caption-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-strong-letter-spacing);
 }
 .dw-password-strength[data-strength="weak"] .dw-password-strength__bar[data-filled] {
   background: var(--ds-status-failed);
@@ -206,7 +224,7 @@
   background: none;
   color: var(--ds-text-primary);
   font:
-    400 13px / 20px "Geist Mono",
+    400 13px / 20px var(--ds-font-mono),
     monospace;
   font-variant-numeric: tabular-nums;
 }
@@ -215,18 +233,18 @@
 }
 .dw-time-range__dash {
   color: var(--ds-text-tertiary);
-  font: 400 14px / var(--ds-body-m-lh) var(--ds-font-sans);
+  font: 400 14px / var(--ds-type-body-m-line-height) var(--ds-font-sans);
 }
 
 /* Recovery Codes */
 .dw-recovery-codes {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--ds-space-16);
   box-sizing: border-box;
-  padding: 16px 18px;
+  padding: var(--ds-space-16);
   border: 1px solid var(--ds-material-hairline);
-  border-radius: 14px;
+  border-radius: var(--ds-radius-xl);
   background: var(--ds-bg-subtle);
 }
 .dw-recovery-codes__list {
@@ -245,13 +263,13 @@
 .dw-recovery-codes__index {
   color: var(--ds-text-tertiary);
   font:
-    400 12px / 18px "Geist Mono",
+    400 12px / 18px var(--ds-font-mono),
     monospace;
 }
 .dw-recovery-codes__code {
   color: var(--ds-text-primary);
   font:
-    400 13px / 20px "Geist Mono",
+    400 13px / 20px var(--ds-font-mono),
     monospace;
   user-select: all;
 }
@@ -269,8 +287,8 @@
   border-radius: var(--ds-radius-full);
   background: var(--ds-material-group);
   color: var(--ds-text-primary);
-  font: 500 12px / var(--ds-caption-strong-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-caption-strong-ls);
+  font: 500 12px / var(--ds-type-caption-strong-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-caption-strong-letter-spacing);
   white-space: nowrap;
   cursor: default;
 }

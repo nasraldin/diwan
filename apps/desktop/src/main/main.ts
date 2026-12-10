@@ -1,15 +1,26 @@
-import { readFileSync } from "node:fs";
-import { writeFile } from "node:fs/promises";
+import { mkdirSync, readFileSync, realpathSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
 import { homedir, hostname } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { BrowserWindow, app, clipboard, dialog, ipcMain, safeStorage, session } from "electron";
+import {
+  BrowserWindow,
+  Menu,
+  app,
+  clipboard,
+  dialog,
+  ipcMain,
+  safeStorage,
+  session,
+} from "electron";
 
 import { createRunnerEnrollment, RunnerEnrollment } from "@diwan/contracts";
 import { attachRunner } from "../node/enroll-runner.js";
 import { LocalNode } from "../node/local-node.js";
-import { CONNECTION_CHANNELS, SESSION_CHANNELS } from "./channels.js";
+import { type AppMenuState, appMenuTemplate } from "./app-menu.js";
+import { showAboutWindow, showUpdatesUnavailable } from "./about-window.js";
+import { CONNECTION_CHANNELS, SESSION_CHANNELS, WINDOW_CHANNELS } from "./channels.js";
 import { copyWithExpiry } from "./clipboard.js";
 import { Connections } from "./connection.js";
 import { EventStream } from "./event-stream.js";
@@ -68,6 +79,8 @@ const guard = pageGuard(rp.pageOrigin);
 const preferences = new PreferencesStore(dataDir, app.getPreferredSystemLanguages());
 let window: BrowserWindow | null = null;
 let locale: Preferences["locale"] = "en";
+/** True once Quit / Cmd+Q / a signal starts tearing the process down. */
+let isQuitting = false;
 
 /** How the page draws its sidebar; a new page starts expanded and reports any change. */
 let sidebarMode: SidebarMode = "expanded";
@@ -83,6 +96,46 @@ function placeWindowButtons(target: BrowserWindow): void {
   target.setWindowButtonPosition(windowButtonPosition({ mode: sidebarMode, locale, contentWidth }));
 }
 
+/** The page's last menu state: kept so closing the window can turn Settings… off. */
+let menuState: AppMenuState | null = null;
+
+function applyMenu(state: AppMenuState): void {
+  menuState = state;
+  if (process.platform !== "darwin") return;
+  const openAbout = () => {
+    showAboutWindow({
+      app,
+      parent: window,
+      labels: { ...state.about, appName: app.name },
+      locale: state.locale,
+      dark: state.dark,
+      mainDir: here,
+    });
+  };
+  Menu.setApplicationMenu(
+    Menu.buildFromTemplate(
+      appMenuTemplate(state, {
+        appName: app.name,
+        development: !app.isPackaged,
+        openAbout,
+        checkForUpdates: () => {
+          showUpdatesUnavailable({
+            parent: window,
+            title: state.about.updatesTitle,
+            body: state.about.updatesBody,
+          });
+        },
+        openSettings: () => {
+          if (window === null || window.webContents.isDestroyed()) return;
+          window.show();
+          window.focus();
+          window.webContents.send(WINDOW_CHANNELS.openSettings);
+        },
+      }),
+    ),
+  );
+}
+
 function createWindow(): BrowserWindow {
   sidebarMode = "expanded";
   const created = new BrowserWindow({
@@ -92,6 +145,9 @@ function createWindow(): BrowserWindow {
             ? join(process.resourcesPath, "window-icon.png")
             : join(app.getAppPath(), "../../brand/desktop/linux/256x256.png"),
         }
+      : {}),
+    ...(process.platform === "win32" && !app.isPackaged
+      ? { icon: join(app.getAppPath(), "../../brand/desktop/windows/icon.ico") }
       : {}),
     width: 1280,
     height: 800,
@@ -115,8 +171,17 @@ function createWindow(): BrowserWindow {
     event.preventDefault();
   });
   created.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  // macOS: the red traffic light hides the UI; the process and the node stay up
+  // (docs/03 §2.7). Dock / activate shows the same window instead of a cold reload.
+  created.on("close", (event) => {
+    if (process.platform === "darwin" && !isQuitting) {
+      event.preventDefault();
+      created.hide();
+    }
+  });
   created.on("closed", () => {
     if (window === created) window = null;
+    if (menuState?.settings === true) applyMenu({ ...menuState, settings: false });
   });
   created.on("resize", () => {
     placeWindowButtons(created);
@@ -136,11 +201,19 @@ if (!app.requestSingleInstanceLock()) {
       return;
     }
     if (window.isMinimized()) window.restore();
+    if (!window.isVisible()) window.show();
     window.focus();
   });
 
   app.on("activate", () => {
-    if (window === null && app.isReady()) window = createWindow();
+    if (!app.isReady()) return;
+    if (window === null) {
+      window = createWindow();
+      return;
+    }
+    if (window.isMinimized()) window.restore();
+    if (!window.isVisible()) window.show();
+    window.focus();
   });
 
   // macOS apps stay open without windows. The node keeps running either way (docs/03 §2.7).
@@ -148,8 +221,13 @@ if (!app.requestSingleInstanceLock()) {
     if (process.platform !== "darwin") app.quit();
   });
 
+  app.on("before-quit", () => {
+    isQuitting = true;
+  });
+
   for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"] as const) {
     process.on(signal, () => {
+      isQuitting = true;
       app.quit();
     });
   }
@@ -157,6 +235,11 @@ if (!app.requestSingleInstanceLock()) {
   // Not a top-level await: Electron emits `ready` only after the ESM entry has finished
   // evaluating, so awaiting it here would never return.
   void app.whenReady().then(async () => {
+    // A packaged app carries its icon (electron-builder); a development run would show
+    // Electron's own in the Dock.
+    if (!app.isPackaged && process.platform === "darwin") {
+      app.dock?.setIcon(join(app.getAppPath(), "../../brand/desktop/linux/512x512.png"));
+    }
     // The window's partition answers only the app's origin, from the renderer folder; any
     // other request it makes never reaches the network (src/main/protocol.ts).
     const pageSession = session.fromPartition(APP_PARTITION);
@@ -209,11 +292,26 @@ if (!app.requestSingleInstanceLock()) {
         if (window !== null) placeWindowButtons(window);
       },
       guard,
+      (action) => {
+        if (window === null || window.isDestroyed()) return;
+        if (action === "close") window.close();
+        else if (action === "minimize") window.minimize();
+        else {
+          if (window.isMaximized()) window.unmaximize();
+          else window.maximize();
+        }
+      },
+      applyMenu,
     );
     const nodeRoot =
       app.isPackaged || process.env["APP_DATA_DIR"] === undefined
         ? undefined
-        : join(dataDir, "node");
+        : (() => {
+            // Canonicalize symlinks (e.g. macOS /tmp -> /private/tmp) so appnode's PostgreSQL
+            // process-path check matches the real command line of the running server.
+            mkdirSync(dataDir, { recursive: true });
+            return join(realpathSync(dataDir), "node");
+          })();
     const running = new LocalNode({
       binary: appnodeBinary(),
       packaged: app.isPackaged,
@@ -362,6 +460,23 @@ if (!app.requestSingleInstanceLock()) {
             ? await dialog.showOpenDialog(options)
             : await dialog.showOpenDialog(window, options);
         return picked.canceled ? null : (picked.filePaths[0] ?? null);
+      },
+      chooseImage: async () => {
+        const options = {
+          properties: ["openFile" as const],
+          filters: [{ name: "Images", extensions: ["png", "jpg", "jpeg", "webp"] }],
+        };
+        const picked =
+          window === null
+            ? await dialog.showOpenDialog(options)
+            : await dialog.showOpenDialog(window, options);
+        const filePath = picked.filePaths[0];
+        if (picked.canceled || !filePath) return null;
+        const buf = await readFile(filePath);
+        if (buf.byteLength > 8 * 1024 * 1024) return null;
+        const ext = filePath.split(".").pop()?.toLowerCase() ?? "png";
+        const mime = ext === "jpg" ? "jpeg" : ext;
+        return `data:image/${mime};base64,${buf.toString("base64")}`;
       },
       saveText: async (defaultName, text) => {
         const options = {

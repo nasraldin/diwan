@@ -51,5 +51,6 @@ export function stubActions(): FirstRunActions {
     reauthenticate: vi.fn(() => Promise.resolve()),
     createWorkspace: vi.fn(() => Promise.resolve()),
     back: vi.fn(),
+    goToStep: vi.fn(),
   };
 }

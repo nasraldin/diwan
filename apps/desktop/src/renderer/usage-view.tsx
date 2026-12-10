@@ -7,6 +7,9 @@ import type {
 } from "@diwan/contracts";
 import {
   Avatar,
+  BarChart,
+  CapsuleButton,
+  DonutChart,
   EmptyState,
   Icon,
   InlineAlert,
@@ -15,14 +18,14 @@ import {
   type Status,
   StatusBadge,
 } from "@diwan/ui";
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { displayText } from "./agent-text.js";
 import { api, useServerEvents } from "./api.js";
 import { useT } from "./i18n.js";
 import { agentOf, agentOfProvider } from "./present.js";
 import { navigate } from "./route.js";
-import { AppShell } from "./shell/app-shell.js";
+import { useRegisterShellChrome } from "./shell/shell-chrome.js";
 import {
   formatTokens,
   formatUsd,
@@ -148,16 +151,29 @@ export function useUsage(): {
 export function UsageView({
   runners,
   activeRuns,
+  appLevel = false,
 }: Readonly<{
   runners: Runner[];
   activeRuns: Run[];
+  appLevel?: boolean;
 }>): React.JSX.Element {
   const { t, intl } = useT();
   const { summary, failed, loadedAt, reload } = useUsage();
-  const trail = [
-    { id: "usage", content: t("nav.usage") },
-    { id: "today", content: t("usage.today") },
-  ];
+  const [period, setPeriod] = useState<"today" | "7d" | "30d">("today");
+  const shellChrome = useMemo(
+    () => ({
+      trail: [
+        { id: "usage", content: t("nav.usage") },
+        { id: "today", content: t("usage.today") },
+      ],
+      current: appLevel ? ("app-usage" as const) : ("usage" as const),
+      appLevel,
+      runners,
+      runs: activeRuns,
+    }),
+    [t, runners, activeRuns, appLevel],
+  );
+  useRegisterShellChrome(shellChrome);
   const problem = failed && (
     <InlineAlert
       tone="Error"
@@ -174,29 +190,76 @@ export function UsageView({
     />
   );
   return (
-    <AppShell trail={trail} runners={runners} runs={activeRuns} home={false} current="usage">
-      <div className="dw-usage">
-        <div className="dw-usage__head">
-          <h1 className="dw-usage__title">{t("nav.usage")}</h1>
-          {summary !== null && (
-            <span className="dw-usage__period">
-              {t("usage.period", {
-                date: new Intl.DateTimeFormat(intl, {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                  timeZone: summary.timeZone,
-                }).format(new Date(summary.from)),
+    <div className="dw-usage">
+      <div className="dw-usage__head">
+        <h1 className="dw-usage__title">{t("nav.usage")}</h1>
+        <CapsuleButton
+          variant="Plain"
+          icon="Activity"
+          onClick={() => {
+            navigate({
+              page: "workflow",
+              screen: appLevel ? "app-level-usage" : "usage",
+              section: "activity",
+            });
+          }}
+        >
+          {t("systemFrames.activity")}
+        </CapsuleButton>
+        {summary !== null && (
+          <span className="dw-usage__period">
+            {t("usage.period", {
+              date: new Intl.DateTimeFormat(intl, {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
                 timeZone: summary.timeZone,
-              })}
-            </span>
-          )}
-        </div>
-        {problem}
-        {summary === null && !failed && <UsageLoading />}
-        {summary !== null && <UsageBody summary={summary} runners={runners} />}
+              }).format(new Date(summary.from)),
+              timeZone: summary.timeZone,
+            })}
+          </span>
+        )}
       </div>
-    </AppShell>
+      <div className="dw-usage__periods" role="group" aria-label={t("usage.periodGroup")}>
+        <CapsuleButton
+          variant={period === "today" ? "Prominent" : "Glass"}
+          size="MD"
+          onClick={() => {
+            setPeriod("today");
+          }}
+        >
+          {t("usage.today")}
+        </CapsuleButton>
+        <CapsuleButton
+          variant={period === "7d" ? "Prominent" : "Glass"}
+          size="MD"
+          onClick={() => {
+            setPeriod("7d");
+          }}
+        >
+          7d
+        </CapsuleButton>
+        <CapsuleButton
+          variant={period === "30d" ? "Prominent" : "Glass"}
+          size="MD"
+          onClick={() => {
+            setPeriod("30d");
+          }}
+        >
+          30d
+        </CapsuleButton>
+      </div>
+      {period !== "today" && (
+        <InlineAlert
+          tone="Info"
+          title={t("usage.multiDayUnavailableTitle")}
+          body={t("usage.multiDayUnavailableBody")}
+        />
+      )}
+      {problem}
+      {summary === null && !failed && <UsageLoading />}
+      {summary !== null && period === "today" && <UsageBody summary={summary} runners={runners} />}
+    </div>
   );
 }
 
@@ -249,6 +312,31 @@ function UsageBody({
       ? t("usage.cost.unpriced", { tokens: ltr(formatTokens(totals.unpricedTokens)) })
       : null;
   const tokens = totalTokens(totals);
+  const runBars = summary.runs.slice(0, 8).map((run) => {
+    const usdVal = run.usage.exactCostUsd + run.usage.estimatedCostUsd;
+    return {
+      label: run.taskKey,
+      segments: [
+        { series: 1 as const, value: run.usage.estimatedCostUsd },
+        { series: 2 as const, value: run.usage.exactCostUsd },
+      ],
+      displayValue: formatUsd(usdVal),
+    };
+  });
+  const donutSegments = [
+    ...(totals.estimatedCostUsd > 0
+      ? [
+          {
+            series: 1 as const,
+            value: totals.estimatedCostUsd,
+            label: t("usage.billing.subscriptions"),
+          },
+        ]
+      : []),
+    ...(totals.exactCostUsd > 0
+      ? [{ series: 2 as const, value: totals.exactCostUsd, label: t("usage.billing.api") }]
+      : []),
+  ];
   return (
     <>
       <div className="dw-usage__kpis">
@@ -273,23 +361,61 @@ function UsageBody({
             cache: ltr(formatTokens(totals.cacheTokens)),
           })}
         />
+        <KpiTile
+          label={t("usage.kpi.runs")}
+          value={String(summary.runCount)}
+          caption={t("usage.runs.activeAccounts", { count: summary.accounts.length })}
+        />
       </div>
-      <div className="dw-usage__lower">
+      <div className="dw-usage__charts">
+        <BarChart
+          title={t("usage.chart.byRun")}
+          value={cost.value}
+          state={runBars.length === 0 ? "empty" : "ready"}
+          emptyTitle={t("usage.empty.title")}
+          emptyBody={t("usage.empty.body")}
+          data={runBars}
+          series={[
+            { key: "sub", label: t("usage.billing.subscriptions"), colorToken: 1 },
+            { key: "api", label: t("usage.billing.api"), colorToken: 2 },
+          ]}
+        />
+        <DonutChart
+          title={t("usage.chart.mix")}
+          value={cost.value}
+          state={donutSegments.length === 0 ? "empty" : "ready"}
+          emptyTitle={t("usage.empty.title")}
+          emptyBody={t("usage.empty.body")}
+          centerValue={cost.value}
+          segments={donutSegments}
+          series={donutSegments.map((s) => ({
+            key: s.label,
+            label: s.label,
+            colorToken: s.series,
+          }))}
+        />
+      </div>
+      <div
+        className="dw-usage__lower"
+        data-accounts={summary.accounts.length > 0 ? "true" : "false"}
+      >
         <UsageRuns summary={summary} />
-        <section className="dw-usage__accounts" aria-labelledby="usage-accounts">
-          <h2 id="usage-accounts" className="dw-section__title">
-            {t("usage.accounts")}
-          </h2>
-          {summary.accounts.map((each) => (
-            <AccountCard
-              key={each.account.id}
-              usage={each}
-              runners={runners}
-              asOf={summary.asOf}
-              timeZone={summary.timeZone}
-            />
-          ))}
-        </section>
+        {summary.accounts.length > 0 && (
+          <section className="dw-usage__accounts" aria-labelledby="usage-accounts">
+            <h2 id="usage-accounts" className="dw-section__title">
+              {t("usage.accounts")}
+            </h2>
+            {summary.accounts.map((each) => (
+              <AccountCard
+                key={each.account.id}
+                usage={each}
+                runners={runners}
+                asOf={summary.asOf}
+                timeZone={summary.timeZone}
+              />
+            ))}
+          </section>
+        )}
       </div>
     </>
   );

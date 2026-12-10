@@ -148,9 +148,13 @@ export default {
   ],
   extraResources: [
     { from: `dist/appnode-\${arch}/${BINARY}`, to: BINARY },
-    ...(TARGET === "linux"
-      ? [{ from: "../../brand/desktop/linux/256x256.png", to: "window-icon.png" }]
-      : []),
+    {
+      from:
+        TARGET === "linux"
+          ? "../../brand/desktop/linux/256x256.png"
+          : "../../brand/png/diwan-app-icon-180.png",
+      to: "window-icon.png",
+    },
   ],
   afterPack: checkPackagedApp,
   asar: true,

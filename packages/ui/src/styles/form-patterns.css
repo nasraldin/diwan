@@ -1,0 +1,169 @@
+/* SecretField, DateRange, PathField, TreeRow, QRBlock and TokenCountdown (logical CSS only). */
+
+.dw-secret-field,
+.dw-path-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-6);
+}
+
+.dw-secret-field__label,
+.dw-path-field__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ds-text-primary);
+}
+
+.dw-secret-field__row,
+.dw-path-field__row {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+}
+
+.dw-secret-field__input,
+.dw-path-field__input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  box-sizing: border-box;
+  block-size: 40px;
+  padding-inline: var(--ds-space-12);
+  border-radius: 10px;
+  border: 1px solid var(--ds-border-input);
+  background: var(--ds-material-group);
+  color: var(--ds-text-primary);
+  font: 400 14px / var(--ds-type-body-m-line-height) var(--ds-font-sans);
+}
+
+.dw-secret-field[data-error="true"] .dw-secret-field__input {
+  border-color: var(--ds-status-failed);
+}
+
+.dw-secret-field__hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ds-text-secondary);
+}
+
+.dw-secret-field__error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ds-text-danger);
+}
+
+.dw-date-range {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+}
+
+.dw-date-range__part {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-6);
+}
+
+.dw-date-range__label,
+.dw-date-range__sep {
+  font-size: 12px;
+  color: var(--ds-text-secondary);
+}
+
+.dw-date-range__input {
+  box-sizing: border-box;
+  block-size: 40px;
+  padding-inline: var(--ds-space-12);
+  border-radius: 10px;
+  border: 1px solid var(--ds-border-input);
+  background: var(--ds-material-group);
+  color: var(--ds-text-primary);
+  font: 400 14px / var(--ds-type-body-m-line-height) var(--ds-font-sans);
+}
+
+.dw-tree-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding-inline-end: var(--ds-space-12);
+  padding-block: var(--ds-space-6);
+  border: 0;
+  border-radius: var(--ds-radius-md);
+  background: transparent;
+  color: var(--ds-text-primary);
+  text-align: start;
+}
+
+button.dw-tree-row {
+  cursor: pointer;
+}
+
+.dw-tree-row[data-selected="true"] {
+  background: var(--ds-material-selected);
+}
+
+.dw-tree-row__chevron {
+  inline-size: 12px;
+  display: inline-flex;
+  justify-content: center;
+  color: var(--ds-text-tertiary);
+}
+
+.dw-tree-row__name {
+  flex-shrink: 0;
+  max-inline-size: 60%;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dw-tree-row__meta {
+  min-inline-size: 0;
+  margin-inline-start: auto;
+  font-size: 12px;
+  text-align: end;
+  color: var(--ds-text-tertiary);
+}
+
+.dw-qr-block {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-space-8);
+  padding: var(--ds-space-16);
+  border-radius: var(--ds-radius-lg);
+  border: 1px solid var(--ds-border-default);
+  background: var(--ds-bg-surface);
+}
+
+.dw-qr-block__svg {
+  inline-size: 160px;
+  block-size: 160px;
+  fill: var(--ds-text-primary);
+}
+
+.dw-qr-block__caption {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ds-text-secondary);
+  text-align: center;
+}
+
+.dw-token-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-8);
+  padding-inline: var(--ds-space-10);
+  padding-block: var(--ds-space-6);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-bg-subtle);
+  color: var(--ds-text-primary);
+  font-size: 13px;
+}
+
+.dw-token-countdown[data-expired="true"] {
+  background: var(--ds-bg-danger-subtle);
+  color: var(--ds-text-danger);
+}

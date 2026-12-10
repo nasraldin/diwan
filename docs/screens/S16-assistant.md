@@ -11,7 +11,7 @@
 - Context: when opened from a task/project, a context chip shows ("AJR-142") and questions are scoped to it.
 
 ## Composer controls: approved additions
-Approved on 11 November 2026, not yet designed or built: a model menu built from the owner's provider accounts, effort where the model offers it, the account's limits, where the work runs, a `/` command menu, connection switches and the autonomy in effect. Content and states: [composer](../platform/composer.md) (FR-92, DIW-769–775).
+Approved on 11 November 2026: a model menu built from the owner's provider accounts, effort where the model offers it, the account's limits, where the work runs, a `/` command menu, connection switches and the autonomy in effect. Content and states: [composer](../platform/composer.md) (FR-92, DIW-769–775).
 
 ## Banners
 - **Provider switched:** inline note "Claude limit reached — continuing with Codex".
@@ -56,3 +56,7 @@ The panel is opaque content with glass tabs and controls. It sits on the end sid
 First composer-control frames (DIW-769, in progress), section `77:2`: node ids and what is still owed are in the [design evidence](../design-evidence/DIW-769/README.md).
 
 **Flow states (DIW-012):** Section *S16 · Flow states (DIW-012)* on Desktop App › 09 and iOS & iPadOS › 10 (iPad: › 15, *S16 · iPad · Flow states (DIW-012)*): why AJR-142 is blocked, the reassign confirmation card, done, and the later answer by Codex · Claude back at 14:00 (F7; desktop `383:24567`, `384:25419`, `384:26491`, `384:27645`; iPhone `90:1982`, `90:2418`, `90:2750`, `90:3170`). Every row is in EN·Light · EN·Dark · AR·Light · AR·Dark; prototypes: [DIW-012 evidence](../design-evidence/DIW-012/README.md).
+
+## Desktop UI on this branch
+
+The Assistant preview opens beside Home or in a full conversation view. Sample states show linked answers, fallback, task replies, pause confirmation and account setup. Composer controls open menus for models and account limits, effort, scope, machine, autonomy and Connections. The preview shows attachment and voice states with session-local examples.

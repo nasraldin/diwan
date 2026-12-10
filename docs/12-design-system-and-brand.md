@@ -57,7 +57,18 @@ A new variable needs both names before the export; the generator fails without t
 | Arabic UI | **Readex Pro** | Same weight names; taller line heights; letter-spacing 0 |
 | Code, IDs, costs, logs | **IBM Plex Mono** | Always LTR. Latin and numerals only: it has no Arabic glyphs, so Arabic running text is never set in it; identifiers and amounts inside Arabic text are isolated and may be mono |
 
-**Decided by the owner on 18 November 2026** (DIW-942): one sans family for both languages, Readex Pro, and IBM Plex Mono for code. This replaces Geist and Geist Mono, which the library used until the redesign. The published Figma library already uses the new fonts. **The code does not yet:** `packages/tokens` and the apps still ship Geist and Geist Mono until DIW-943 changes them. Older sections of this document and earlier design evidence name Geist because that was true when they were written.
+**Decided by the owner on 18 November 2026** (DIW-942): one sans family for both languages, Readex Pro, and IBM Plex Mono for code. This replaces Geist and Geist Mono, which the library used until the redesign. Since DIW-943 the code ships them too. Older sections of this document and earlier design evidence name Geist because that was true when they were written.
+
+**Font options.** The defaults above can be changed per device in Settings. The choices are the Figma *Font options* collection; `packages/tokens` emits each as `--ds-font-<role>-<name>`, and `data-font-ui-en`, `data-font-ui-ar`, `data-font-code` and `data-font-terminal` on the root element pick one per role (`--ds-font-default-<role>`). `--ds-font-sans` and `--ds-font-mono` start with the chosen font, so every text style follows the choice.
+
+| Role | Default | Choices | Where the files come from |
+|---|---|---|---|
+| English interface | Readex Pro | Google Sans, Google Sans Flex, Roboto, Open Sans, Inter, Arimo, Noto Sans, Raleway, Rubik | Bundled (`@fontsource`, SIL OFL 1.1) |
+| Arabic interface | Readex Pro | Google Sans, Rubik, Tajawal, Noto Sans Arabic, Zain | Bundled (`@fontsource`, SIL OFL 1.1) |
+| Code | IBM Plex Mono | JetBrains Mono, Source Code Pro | Bundled (`@fontsource`, SIL OFL 1.1) |
+| Terminal | CaskaydiaCove Nerd Font | Ten more Nerd Font Mono families ([terminal](platform/terminal.md#font)) | Installed on the Mac; not bundled. A missing one falls back to a bundled face with the same letterforms (Cascadia Mono, Fira Code, Source Code Pro) or to IBM Plex Mono |
+
+Figma also lists Ubuntu (Ubuntu Font Licence, not on the [licence allowlist](../config/license-allowlist.txt)) and the expressive faces Momo Signature and Agrave Pro. Ubuntu is not offered. Momo Signature is bundled for `.dw-type-expressive` only; Agrave Pro is not bundled. Choosing a font never changes the Arabic-never-in-mono rule: the code and terminal choices are all Latin monospace faces.
 
 Text styles: Display, Title/L/M/S, Body/M(+Strong), Body/S(+Strong), Caption(+Strong), Overline, Mono/M, Mono/S, and iOS sizes (Large Title … Caption). Switching the Language mode re-types every style.
 
@@ -94,12 +105,14 @@ Every directional component has `Direction=LTR|RTL`; colours follow the Color mo
 | Work | Column Header, Dispatcher Strip, Table Header Cell, Table Row, Run Row, Timeline Event, Diff File Row, Diff Line, Review Comment, Terminal, Acceptance Criterion, Evidence Row, Policy Line, Graph Node, Proposed Task Row, Chain Row |
 | Assistant & Setup | Assistant Header, Confirmation Card, Source Chip, Answered By, Suggestion Chip, Setup Progress, Checklist Item, Provisioning Step, Project Card, Health Pill, Help Card, Repo Row, Template Tile |
 | Usage & Settings | Account Meter, Scope Switcher, Override Indicator, Rule Row, Menu Bar Extra; KPI Tile and Bar Chart masters now live on Analytics & Appearance |
-| Flows (ADR-0011) | Diwan Avatar, Capsule Button, Glass Icon Button, Layout Switch, Language Switch, Mode Menu, Toolbar Controls, Chat Bubble, Composer, Step Item, Section Header, Settings Row, Panel Header, Preset Tile, Choice Card, So-far Item |
+| Flows (ADR-0011) | Diwan Avatar, Capsule Button, Glass Icon Button, Layout Switch, Language Switch, Locale Trigger and Locale Menu, Mode Menu, Toolbar Controls, Chat Bubble, Composer, Step Item, Section Header, Settings Row, Panel Header, Preset Tile, Choice Card, So-far Item |
 | iOS & iPadOS | Tab Bar, Large Title Nav, Bottom Sheet, Swipe Row, Push Notification (4 categories), Live Activity, Dynamic Island, Widget (Small/Medium/Lock Screen) |
 | Product Patterns (unpublished) | Disclosure Row, Question Card, Attachment Chip, Device Session Row, Delivery Row, Registry Item, Budget Meter, Policy Resolution Row, Secret Field, Panel Shell |
 | Analytics & Appearance (unpublished) | Theme Option Card, Period Filter, Key Value Row, Resource Meter, Metric Group, Branded Loading Surface, KPI Tile, Legend Item, Chart Tooltip, Chart Frame, Bar Chart, Line Chart, Donut Chart, Activity Heatmap |
 
 The documentation-derived coverage audit is in [19 · Component coverage](20-component-coverage.md). The unpublished library now contains 153 public component families (icons/brand/archive excluded); Account Meter covers Active, Cooling, Exhausted, Disabled and Error. **Coverage · Review** shows the new patterns in both languages and themes. Full screens remain in the product design files.
+
+Desktop multiline form fields use the same label, typography, surface and focus states as a Text Field. A Textarea fits its form column and resizes vertically. The Assistant composer has its own glass surface for the message and its actions.
 
 ### 5.1 Sidebar modes and page layout (desktop)
 
@@ -119,8 +132,7 @@ The sidebar has two modes, both glass, on the start side (the end side in Arabic
 - **Other desktop systems, toolbar and backdrop** *(proposed 16 November 2026)*. The window is the same on Linux and Windows, where the app draws these controls itself; the toolbar's two displays, the maximised and full-screen states and the window backdrop are in [desktop window](platform/desktop-window.md) ([ADR-0020](adr/0020-one-desktop-window-on-every-os.md)).
 
 **Page content.** Content starts 16 px after the sidebar (`layout/content-gutter`): x 296 expanded, x 96 collapsed (mirrored in Arabic). When the sidebar collapses, the extra 200 px goes to the content:
-- **Fill:** boards, tables, charts and grids stretch to the window edge (Board columns, Agents tables, Usage charts).
-- **Reading pages** (Home, Task, Run, Settings, Plan, Workspace overview) grow up to a 1280 px content width (`layout/content-max`) and stay start-aligned. Side rails keep their width (Home rail 320, Run rail 320).
+- **Pages** fill the width available beside the sidebar, including reading pages, app-level views and design previews. A side-docked workspace reserves its own space. Side rails keep their width (Home rail 320, Run rail 320).
 - **Overlays** (dialogs, the command palette, the wizard, the Assistant panel) don't move. Sheets keep their width and dock to the end edge.
 
 ### 5.2 Development glyphs and brand marks (unpublished · 2026-11-08)

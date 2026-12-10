@@ -157,7 +157,7 @@ A pack has, besides its messages:
 | `digits` | `latn` (Western), as in docs/16 §4 | yes: the language's native digits (Persian ۱۲۳) |
 | `baseLocale` | `en`, or `ar` for RTL languages | yes |
 
-- **Fonts.** Geist and Readex Pro cover Latin and Arabic-script languages. For other scripts (Cyrillic, Greek, Hebrew, Devanagari, CJK, Thai…) the font stack ends in the platform's system font, which has the glyphs. Tokens: `--ds-font-sans` gets the system fallback; no new font files are shipped.
+- **Fonts.** Readex Pro covers Latin and Arabic-script languages. For other scripts (Cyrillic, Greek, Hebrew, Devanagari, CJK, Thai…) the font stack ends in the platform's system font, which has the glyphs. Tokens: `--ds-font-sans` gets the system fallback; no new font files are shipped.
 - **Tokens.** Today the `Language` tokens follow direction (`[dir="rtl"]`, [13 §3](13-tech-stack.md)). Metrics independent of direction need the selector to move to `[data-metrics="latin"|"arabic"]`, set next to `dir`; Swift picks `DWLanguage` from `metrics` too. Part of DIW-514.
 - `intlLocale` keeps `en-GB` and `ar-u-nu-latn` for the built-in languages. For a pack it is the tag plus `-u-nu-<digits>-hc-h23` (24-hour clock in data, docs/19 §3); when the tag already has a `-u-` extension, its own `nu`/`hc` keys are replaced, not duplicated.
 

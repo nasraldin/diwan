@@ -1,4 +1,14 @@
-import { CapsuleButton, Icon, InlineAlert, LanguageSwitch, LogoSymbol, TextField } from "@diwan/ui";
+import { catalogs, locales } from "@diwan/i18n";
+import {
+  CapsuleButton,
+  EmptyState,
+  Icon,
+  InlineAlert,
+  LocaleMenu,
+  ProvisioningStep,
+  TextField,
+  WindowBackdrop,
+} from "@diwan/ui";
 import {
   type RefObject,
   type SyntheticEvent,
@@ -11,19 +21,23 @@ import {
 
 import type { ControlPlaneStatus } from "../main/api.js";
 import { desktop } from "./bridge.js";
-import { BrandAurora, BrandWindow } from "./first-run/chrome.js";
+import { BrandLogo, BrandWindow } from "./first-run/chrome.js";
 import { useT } from "./i18n.js";
-import { Aurora } from "./shell/app-shell.js";
 import "./sign-in.css";
 import { type PasskeyFailure, getPasskey, platformAuthenticatorAvailable } from "./webauthn.js";
 
-/** The language switch in the top end corner of the brand screens (S12). */
+/** The globe Locale Menu in the top end corner of the brand screens (S12). */
 function CornerLanguage({ className }: Readonly<{ className: string }>): React.JSX.Element {
   const { t, locale, setLocale } = useT();
   return (
     <div className={className}>
-      <LanguageSwitch
+      <LocaleMenu
         value={locale}
+        options={locales.map((each) => ({
+          value: each,
+          nativeName: catalogs[each]["firstRun.welcome.languageName"],
+          name: t(`shell.languageName.${each}`),
+        }))}
         label={t("shell.language")}
         onChange={(next) => {
           void setLocale(next);
@@ -51,11 +65,11 @@ export function UnreachableSurface({
   const { t } = useT();
   return (
     <div className="dw-centre">
-      <Aurora />
+      <WindowBackdrop kind="glow" />
       <CornerLanguage className="dw-centre__toolbar" />
       <div className="dw-sign-in" role="alert">
-        <LogoSymbol size={96} className="dw-sign-in__logo" />
-        <p className="dw-form-error">{t(message)}</p>
+        <BrandLogo className="dw-sign-in__logo" />
+        <EmptyState icon="Server" title={t("systemPreview.unreachable")} body={t(message)} />
         <div className="dw-sign-in-screen__buttons">
           <CapsuleButton variant="Prominent" size="LG" onClick={onRetry}>
             {t("controlPlane.action.retry")}
@@ -81,11 +95,41 @@ export function StartingSurface({
   const failed = status?.phase === "failed";
   return (
     <div className="dw-centre">
-      <Aurora />
+      <WindowBackdrop kind="glow" />
       <CornerLanguage className="dw-centre__toolbar" />
       <div className="dw-sign-in" role="status" aria-live="polite">
-        <LogoSymbol size={96} className="dw-sign-in__logo" />
-        <p className="dw-subtitle">{t(`controlPlane.phase.${status?.phase ?? "starting"}`)}</p>
+        <BrandLogo className="dw-sign-in__logo" />
+        <h1 className="dw-type-title-l">
+          {t(`controlPlane.phase.${status?.phase ?? "starting"}`)}
+        </h1>
+        {status?.progress !== undefined && (
+          <div className="dw-sign-in-progress">
+            <label>
+              {t(`firstRun.sidebar.serviceStage.${status.progress.stage}`)}
+              <progress max={100} value={status.progress.percent} />
+            </label>
+          </div>
+        )}
+        {status !== null && status.components.length > 0 && (
+          <div className="dw-sign-in-services">
+            {status.components.map(({ name, state }) => (
+              <ProvisioningStep
+                key={name}
+                label={t(`controlPlane.component.${name}`)}
+                detail={t(`installation.process.${state}`)}
+                state={
+                  state === "ready"
+                    ? "done"
+                    : state === "failed" || state === "unhealthy"
+                      ? "failed"
+                      : state === "stopped"
+                        ? "pending"
+                        : "running"
+                }
+              />
+            ))}
+          </div>
+        )}
         {failed && status.error !== null && (
           <p className="dw-form-error">{t(status.error.messageKey)}</p>
         )}
@@ -110,7 +154,10 @@ export function StartingSurface({
 // The screen's state (pure; sign-in.test.ts)
 // ---------------------------------------------------------------------------------------------
 
-/** Figma states Touch ID (with Waiting and Locked), Password (Wrong password), Recovery code. */
+/**
+ * Figma states Touch ID (with Waiting and Locked), Password (Wrong password), Recovery code;
+ * plus Continue when quick start left a local unlock secret (no password the owner chose).
+ */
 export type SignInMode = "touchId" | "password" | "recovery";
 export type Attempt = "passkey" | "password" | "recovery";
 
@@ -450,8 +497,7 @@ export function SignIn({
       return { ok: false as const, code: "internal" as const, retryAfterSeconds: null };
     });
     if (!outcome.ok) dispatch({ type: "failed", attempt, failure: outcome, now: Date.now() });
-    // Signed in: the session change unmounts this screen; clear pending if it has not yet.
-    else dispatch({ type: "cancelled" });
+    // Signed in: keep the button loading until this screen is replaced.
   };
 
   const screen = useRef<HTMLDivElement>(null);
@@ -463,12 +509,8 @@ export function SignIn({
         toolbar={<CornerLanguage className="dw-flow__toolbar" />}
         footer={t("firstRun.chrome.footer")}
       >
-        {/* Dark mode only: a second, fainter aurora brings the assets' 0.16 up to Figma's 0.22. */}
-        <div className="dw-sign-in-screen__aurora-boost">
-          <BrandAurora />
-        </div>
         <div className="dw-sign-in-screen__stack">
-          <LogoSymbol variant="Color" size={96} className="dw-sign-in-screen__logo" />
+          <BrandLogo className="dw-sign-in-screen__logo" />
           <SignInHeading ownerName={ownerName} host={host} />
           <SignInStatus state={state} />
           <SignInActions

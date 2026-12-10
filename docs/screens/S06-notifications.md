@@ -47,3 +47,15 @@ Decisions:
 **Sidebar collapsed** ([12 §5.1](../12-design-system-and-brand.md)): an extra row at the end of the section, in all four variants, with the 72 px icon rail. Frame names include “Collapsed”. Here the Inbox panel keeps 400 px; Home beside it gets wider.
 
 **Flow states (DIW-012):** iOS & iPadOS › 02 · Inbox, section *S06 · Flow states (DIW-012)*: a question answered from the notification, shown as answered (F2, `92:6154`). Every row is in EN·Light · EN·Dark · AR·Light · AR·Dark; prototypes: [DIW-012 evidence](../design-evidence/DIW-012/README.md).
+
+## Desktop UI implementation
+
+The Inbox shows **Needs you**, **Updates** and **Info** with a separate empty state for each. It reads current and recent run states from the shell, counts them in the tabs, and groups updates for the same task. Opening a notification takes you to its run. Read markers stay in the current desktop session. When the event connection is offline, the list stays visible and shows its last sync time when available.
+
+Reply, approval, delivery, quiet-hours and workspace filtering await their data and actions. Info displays its empty state with the available run data.
+
+## Desktop UI on this branch
+
+The Inbox design preview shows a question and reply, delivery details, grouping, quiet hours, offline and empty states.
+
+The collapsed-sidebar example reserves space beside the Inbox. J and K move focus among notification actions. [Frame audit](../design/desktop-frame-audit.md)

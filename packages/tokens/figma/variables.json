@@ -24,7 +24,7 @@
             "WEB": "var(--ds-ink-25)"
           },
           "values": {
-            "Value": "#FBFBFC"
+            "Value": "#FDFCFA"
           }
         },
         {
@@ -34,7 +34,7 @@
             "WEB": "var(--ds-ink-50)"
           },
           "values": {
-            "Value": "#F6F7F9"
+            "Value": "#FBF9F6"
           }
         },
         {
@@ -44,7 +44,7 @@
             "WEB": "var(--ds-ink-100)"
           },
           "values": {
-            "Value": "#EEF0F3"
+            "Value": "#F3F0EC"
           }
         },
         {
@@ -54,7 +54,7 @@
             "WEB": "var(--ds-ink-200)"
           },
           "values": {
-            "Value": "#E2E5EA"
+            "Value": "#E5E0DA"
           }
         },
         {
@@ -64,7 +64,7 @@
             "WEB": "var(--ds-ink-300)"
           },
           "values": {
-            "Value": "#CDD2DA"
+            "Value": "#CFC9C2"
           }
         },
         {
@@ -74,7 +74,7 @@
             "WEB": "var(--ds-ink-400)"
           },
           "values": {
-            "Value": "#A3AAB6"
+            "Value": "#B7B2C0"
           }
         },
         {
@@ -84,7 +84,7 @@
             "WEB": "var(--ds-ink-500)"
           },
           "values": {
-            "Value": "#747C8A"
+            "Value": "#78727F"
           }
         },
         {
@@ -94,7 +94,7 @@
             "WEB": "var(--ds-ink-600)"
           },
           "values": {
-            "Value": "#565D6A"
+            "Value": "#5B5664"
           }
         },
         {
@@ -104,7 +104,7 @@
             "WEB": "var(--ds-ink-700)"
           },
           "values": {
-            "Value": "#3D434E"
+            "Value": "#3E3A47"
           }
         },
         {
@@ -114,7 +114,7 @@
             "WEB": "var(--ds-ink-800)"
           },
           "values": {
-            "Value": "#262A32"
+            "Value": "#36333F"
           }
         },
         {
@@ -124,7 +124,7 @@
             "WEB": "var(--ds-ink-850)"
           },
           "values": {
-            "Value": "#1C1F25"
+            "Value": "#25232C"
           }
         },
         {
@@ -134,7 +134,7 @@
             "WEB": "var(--ds-ink-900)"
           },
           "values": {
-            "Value": "#14161A"
+            "Value": "#1C1A23"
           }
         },
         {
@@ -144,227 +144,227 @@
             "WEB": "var(--ds-ink-950)"
           },
           "values": {
-            "Value": "#0D0F12"
+            "Value": "#131218"
           }
         },
         {
-          "name": "lapis/50",
+          "name": "teal/50",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-lapis-50)"
+            "WEB": "var(--ds-teal-50)"
           },
           "values": {
-            "Value": "#EEF1FC"
+            "Value": "#E1F8FA"
           }
         },
         {
-          "name": "lapis/100",
+          "name": "teal/100",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-lapis-100)"
+            "WEB": "var(--ds-teal-100)"
           },
           "values": {
-            "Value": "#DCE2F9"
+            "Value": "#C6F2F6"
           }
         },
         {
-          "name": "lapis/200",
+          "name": "teal/200",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-lapis-200)"
+            "WEB": "var(--ds-teal-200)"
           },
           "values": {
-            "Value": "#B9C5F3"
+            "Value": "#8EE2EA"
           }
         },
         {
-          "name": "lapis/300",
+          "name": "teal/300",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-lapis-300)"
+            "WEB": "var(--ds-teal-300)"
           },
           "values": {
-            "Value": "#8FA2EA"
+            "Value": "#00CAD8"
           }
         },
         {
-          "name": "lapis/400",
+          "name": "teal/400",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-lapis-400)"
+            "WEB": "var(--ds-teal-400)"
           },
           "values": {
-            "Value": "#6680E0"
+            "Value": "#00AAB6"
           }
         },
         {
-          "name": "lapis/500",
+          "name": "teal/500",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-lapis-500)"
+            "WEB": "var(--ds-teal-500)"
           },
           "values": {
-            "Value": "#4461D6"
+            "Value": "#00818A"
           }
         },
         {
-          "name": "lapis/600",
+          "name": "teal/600",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-lapis-600)"
+            "WEB": "var(--ds-teal-600)"
           },
           "values": {
-            "Value": "#3349BD"
+            "Value": "#006E76"
           }
         },
         {
-          "name": "lapis/700",
+          "name": "teal/700",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-lapis-700)"
+            "WEB": "var(--ds-teal-700)"
           },
           "values": {
-            "Value": "#2A3B97"
+            "Value": "#005A61"
           }
         },
         {
-          "name": "lapis/800",
+          "name": "teal/800",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-lapis-800)"
+            "WEB": "var(--ds-teal-800)"
           },
           "values": {
-            "Value": "#232F74"
+            "Value": "#00484E"
           }
         },
         {
-          "name": "lapis/900",
+          "name": "teal/900",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-lapis-900)"
+            "WEB": "var(--ds-teal-900)"
           },
           "values": {
-            "Value": "#1B2457"
+            "Value": "#00363B"
           }
         },
         {
-          "name": "saffron/50",
+          "name": "sun/50",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-saffron-50)"
+            "WEB": "var(--ds-sun-50)"
           },
           "values": {
-            "Value": "#FEF6E7"
+            "Value": "#FFF2DD"
           }
         },
         {
-          "name": "saffron/100",
+          "name": "sun/100",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-saffron-100)"
+            "WEB": "var(--ds-sun-100)"
           },
           "values": {
-            "Value": "#FCE9C3"
+            "Value": "#FEE7C0"
           }
         },
         {
-          "name": "saffron/300",
+          "name": "sun/300",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-saffron-300)"
+            "WEB": "var(--ds-sun-300)"
           },
           "values": {
-            "Value": "#F5C062"
+            "Value": "#EDAB00"
           }
         },
         {
-          "name": "saffron/500",
+          "name": "sun/500",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-saffron-500)"
+            "WEB": "var(--ds-sun-500)"
           },
           "values": {
-            "Value": "#E09A1E"
+            "Value": "#9F6900"
           }
         },
         {
-          "name": "saffron/700",
+          "name": "sun/700",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-saffron-700)"
+            "WEB": "var(--ds-sun-700)"
           },
           "values": {
-            "Value": "#9A600D"
+            "Value": "#754600"
           }
         },
         {
-          "name": "saffron/900",
+          "name": "sun/900",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-saffron-900)"
+            "WEB": "var(--ds-sun-900)"
           },
           "values": {
-            "Value": "#3A2706"
+            "Value": "#4B2800"
           }
         },
         {
-          "name": "emerald/50",
+          "name": "leaf/50",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-emerald-50)"
+            "WEB": "var(--ds-leaf-50)"
           },
           "values": {
-            "Value": "#E9F8F1"
+            "Value": "#E4F9EC"
           }
         },
         {
-          "name": "emerald/100",
+          "name": "leaf/100",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-emerald-100)"
+            "WEB": "var(--ds-leaf-100)"
           },
           "values": {
-            "Value": "#CDEFE0"
+            "Value": "#CCF3DC"
           }
         },
         {
-          "name": "emerald/300",
+          "name": "leaf/300",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-emerald-300)"
+            "WEB": "var(--ds-leaf-300)"
           },
           "values": {
-            "Value": "#6FCFA3"
+            "Value": "#2FCF8B"
           }
         },
         {
-          "name": "emerald/500",
+          "name": "leaf/500",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-emerald-500)"
+            "WEB": "var(--ds-leaf-500)"
           },
           "values": {
-            "Value": "#1FA971"
+            "Value": "#00855C"
           }
         },
         {
-          "name": "emerald/700",
+          "name": "leaf/700",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-emerald-700)"
+            "WEB": "var(--ds-leaf-700)"
           },
           "values": {
-            "Value": "#116C48"
+            "Value": "#005D40"
           }
         },
         {
-          "name": "emerald/900",
+          "name": "leaf/900",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-emerald-900)"
+            "WEB": "var(--ds-leaf-900)"
           },
           "values": {
-            "Value": "#0B3324"
+            "Value": "#003825"
           }
         },
         {
@@ -374,7 +374,7 @@
             "WEB": "var(--ds-rose-50)"
           },
           "values": {
-            "Value": "#FDECEE"
+            "Value": "#FFF0F4"
           }
         },
         {
@@ -384,7 +384,7 @@
             "WEB": "var(--ds-rose-100)"
           },
           "values": {
-            "Value": "#FAD3D8"
+            "Value": "#FFE3EA"
           }
         },
         {
@@ -394,7 +394,7 @@
             "WEB": "var(--ds-rose-300)"
           },
           "values": {
-            "Value": "#F08A97"
+            "Value": "#FF98B7"
           }
         },
         {
@@ -404,7 +404,7 @@
             "WEB": "var(--ds-rose-500)"
           },
           "values": {
-            "Value": "#E1475B"
+            "Value": "#D72C75"
           }
         },
         {
@@ -414,7 +414,7 @@
             "WEB": "var(--ds-rose-600)"
           },
           "values": {
-            "Value": "#C33045"
+            "Value": "#C10964"
           }
         },
         {
@@ -424,67 +424,67 @@
             "WEB": "var(--ds-rose-900)"
           },
           "values": {
-            "Value": "#3D1018"
+            "Value": "#650031"
           }
         },
         {
-          "name": "violet/50",
+          "name": "plum/50",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-violet-50)"
+            "WEB": "var(--ds-plum-50)"
           },
           "values": {
-            "Value": "#F3EEFD"
+            "Value": "#F6F1FF"
           }
         },
         {
-          "name": "violet/100",
+          "name": "plum/100",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-violet-100)"
+            "WEB": "var(--ds-plum-100)"
           },
           "values": {
-            "Value": "#E4D9FB"
+            "Value": "#EFE6FF"
           }
         },
         {
-          "name": "violet/300",
+          "name": "plum/300",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-violet-300)"
+            "WEB": "var(--ds-plum-300)"
           },
           "values": {
-            "Value": "#B79BF3"
+            "Value": "#CAA6FB"
           }
         },
         {
-          "name": "violet/500",
+          "name": "plum/500",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-violet-500)"
+            "WEB": "var(--ds-plum-500)"
           },
           "values": {
-            "Value": "#8B5CF6"
+            "Value": "#8863B7"
           }
         },
         {
-          "name": "violet/600",
+          "name": "plum/600",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-violet-600)"
+            "WEB": "var(--ds-plum-600)"
           },
           "values": {
-            "Value": "#7444DB"
+            "Value": "#7751A4"
           }
         },
         {
-          "name": "violet/900",
+          "name": "plum/900",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-violet-900)"
+            "WEB": "var(--ds-plum-900)"
           },
           "values": {
-            "Value": "#2A1854"
+            "Value": "#3D2558"
           }
         },
         {
@@ -494,117 +494,117 @@
             "WEB": "var(--ds-rose-700)"
           },
           "values": {
-            "Value": "#9C2536"
+            "Value": "#A10052"
           }
         },
         {
-          "name": "indigo/50",
+          "name": "iris/50",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-indigo-50)"
+            "WEB": "var(--ds-iris-50)"
           },
           "values": {
-            "Value": "#F1F0FE"
+            "Value": "#F2F3FF"
           }
         },
         {
-          "name": "indigo/100",
+          "name": "iris/100",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-indigo-100)"
+            "WEB": "var(--ds-iris-100)"
           },
           "values": {
-            "Value": "#E4E3FD"
+            "Value": "#E6E8FF"
           }
         },
         {
-          "name": "indigo/200",
+          "name": "iris/200",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-indigo-200)"
+            "WEB": "var(--ds-iris-200)"
           },
           "values": {
-            "Value": "#C9C7FB"
+            "Value": "#CED1FF"
           }
         },
         {
-          "name": "indigo/300",
+          "name": "iris/300",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-indigo-300)"
+            "WEB": "var(--ds-iris-300)"
           },
           "values": {
-            "Value": "#A9A7FF"
+            "Value": "#ADB0FF"
           }
         },
         {
-          "name": "indigo/400",
+          "name": "iris/400",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-indigo-400)"
+            "WEB": "var(--ds-iris-400)"
           },
           "values": {
-            "Value": "#8B88FF"
+            "Value": "#8F8DFF"
           }
         },
         {
-          "name": "indigo/500",
+          "name": "iris/500",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-indigo-500)"
+            "WEB": "var(--ds-iris-500)"
           },
           "values": {
-            "Value": "#5F5CE8"
+            "Value": "#6D58FF"
           }
         },
         {
-          "name": "indigo/600",
+          "name": "iris/600",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-indigo-600)"
+            "WEB": "var(--ds-iris-600)"
           },
           "values": {
-            "Value": "#4B47E6"
+            "Value": "#5F42ED"
           }
         },
         {
-          "name": "indigo/700",
+          "name": "iris/700",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-indigo-700)"
+            "WEB": "var(--ds-iris-700)"
           },
           "values": {
-            "Value": "#3A36C9"
+            "Value": "#4F2ED0"
           }
         },
         {
-          "name": "indigo/800",
+          "name": "iris/800",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-indigo-800)"
+            "WEB": "var(--ds-iris-800)"
           },
           "values": {
-            "Value": "#2D2A9E"
+            "Value": "#4021AE"
           }
         },
         {
-          "name": "indigo/900",
+          "name": "iris/900",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-indigo-900)"
+            "WEB": "var(--ds-iris-900)"
           },
           "values": {
-            "Value": "#1E1C6B"
+            "Value": "#301886"
           }
         },
         {
-          "name": "indigo/950",
+          "name": "iris/950",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-indigo-950)"
+            "WEB": "var(--ds-iris-950)"
           },
           "values": {
-            "Value": "#1F1D45"
+            "Value": "#230E6A"
           }
         },
         {
@@ -614,7 +614,7 @@
             "WEB": "var(--ds-ink-450)"
           },
           "values": {
-            "Value": "#5E6573"
+            "Value": "#6F6A78"
           }
         },
         {
@@ -624,27 +624,27 @@
             "WEB": "var(--ds-ink-350)"
           },
           "values": {
-            "Value": "#9AA1AE"
+            "Value": "#9D98A8"
           }
         },
         {
-          "name": "saffron/600",
+          "name": "sun/600",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-saffron-600)"
+            "WEB": "var(--ds-sun-600)"
           },
           "values": {
-            "Value": "#C07C0C"
+            "Value": "#8B5800"
           }
         },
         {
-          "name": "emerald/600",
+          "name": "leaf/600",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-emerald-600)"
+            "WEB": "var(--ds-leaf-600)"
           },
           "values": {
-            "Value": "#1A9564"
+            "Value": "#00724E"
           }
         },
         {
@@ -654,7 +654,7 @@
             "WEB": "var(--ds-ink-420)"
           },
           "values": {
-            "Value": "#868D9A"
+            "Value": "#8C857D"
           }
         },
         {
@@ -664,7 +664,387 @@
             "WEB": "var(--ds-ink-520)"
           },
           "values": {
-            "Value": "#6B7280"
+            "Value": "#7A7584"
+          }
+        },
+        {
+          "name": "teal/950",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-teal-950)"
+          },
+          "values": {
+            "Value": "#00282C"
+          }
+        },
+        {
+          "name": "sun/200",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-sun-200)"
+          },
+          "values": {
+            "Value": "#F9CE84"
+          }
+        },
+        {
+          "name": "sun/400",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-sun-400)"
+          },
+          "values": {
+            "Value": "#CC8D00"
+          }
+        },
+        {
+          "name": "sun/800",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-sun-800)"
+          },
+          "values": {
+            "Value": "#613600"
+          }
+        },
+        {
+          "name": "sun/950",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-sun-950)"
+          },
+          "values": {
+            "Value": "#381D00"
+          }
+        },
+        {
+          "name": "leaf/200",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-leaf-200)"
+          },
+          "values": {
+            "Value": "#9AE4BB"
+          }
+        },
+        {
+          "name": "leaf/400",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-leaf-400)"
+          },
+          "values": {
+            "Value": "#00AF71"
+          }
+        },
+        {
+          "name": "leaf/800",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-leaf-800)"
+          },
+          "values": {
+            "Value": "#004B32"
+          }
+        },
+        {
+          "name": "leaf/950",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-leaf-950)"
+          },
+          "values": {
+            "Value": "#002A1A"
+          }
+        },
+        {
+          "name": "plum/200",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-plum-200)"
+          },
+          "values": {
+            "Value": "#E0CCFE"
+          }
+        },
+        {
+          "name": "plum/400",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-plum-400)"
+          },
+          "values": {
+            "Value": "#AE88DF"
+          }
+        },
+        {
+          "name": "plum/700",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-plum-700)"
+          },
+          "values": {
+            "Value": "#63408C"
+          }
+        },
+        {
+          "name": "plum/800",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-plum-800)"
+          },
+          "values": {
+            "Value": "#503273"
+          }
+        },
+        {
+          "name": "plum/950",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-plum-950)"
+          },
+          "values": {
+            "Value": "#2D1A44"
+          }
+        },
+        {
+          "name": "rose/200",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-rose-200)"
+          },
+          "values": {
+            "Value": "#FFC5D5"
+          }
+        },
+        {
+          "name": "rose/400",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-rose-400)"
+          },
+          "values": {
+            "Value": "#FF609A"
+          }
+        },
+        {
+          "name": "rose/800",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-rose-800)"
+          },
+          "values": {
+            "Value": "#830041"
+          }
+        },
+        {
+          "name": "rose/950",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-rose-950)"
+          },
+          "values": {
+            "Value": "#4D0024"
+          }
+        },
+        {
+          "name": "brand/petal-rose",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-brand-petal-rose)"
+          },
+          "values": {
+            "Value": "#F2709C"
+          }
+        },
+        {
+          "name": "brand/petal-sun",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-brand-petal-sun)"
+          },
+          "values": {
+            "Value": "#FFC24B"
+          }
+        },
+        {
+          "name": "brand/petal-leaf",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-brand-petal-leaf)"
+          },
+          "values": {
+            "Value": "#4CC38A"
+          }
+        },
+        {
+          "name": "brand/petal-teal",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-brand-petal-teal)"
+          },
+          "values": {
+            "Value": "#2EB8C4"
+          }
+        },
+        {
+          "name": "brand/petal-iris",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-brand-petal-iris)"
+          },
+          "values": {
+            "Value": "#7B6CF6"
+          }
+        },
+        {
+          "name": "brand/petal-heart",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-brand-petal-heart)"
+          },
+          "values": {
+            "Value": "#54489B"
+          }
+        },
+        {
+          "name": "brand/plum",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-brand-plum)"
+          },
+          "values": {
+            "Value": "#2E2440"
+          }
+        },
+        {
+          "name": "brand/plum-pale",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-brand-plum-pale)"
+          },
+          "values": {
+            "Value": "#DCD5E8"
+          }
+        },
+        {
+          "name": "brand/paper",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-brand-paper)"
+          },
+          "values": {
+            "Value": "#FBF9F6"
+          }
+        },
+        {
+          "name": "brand/night",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-brand-night)"
+          },
+          "values": {
+            "Value": "#131218"
+          }
+        },
+        {
+          "name": "ink/825",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-ink-825)"
+          },
+          "values": {
+            "Value": "#2E2C36"
+          }
+        },
+        {
+          "name": "black",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-black)"
+          },
+          "values": {
+            "Value": "#000000"
+          }
+        },
+        {
+          "name": "os/close",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-os-close)"
+          },
+          "values": {
+            "Value": "#FF5F57"
+          }
+        },
+        {
+          "name": "os/minimise",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-os-minimise)"
+          },
+          "values": {
+            "Value": "#FEBC2E"
+          }
+        },
+        {
+          "name": "os/zoom",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-os-zoom)"
+          },
+          "values": {
+            "Value": "#28C840"
+          }
+        },
+        {
+          "name": "brand/overlap-rose-sun",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-brand-overlap-rose-sun)"
+          },
+          "values": {
+            "Value": "#D08168"
+          }
+        },
+        {
+          "name": "brand/overlap-rose-iris",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-brand-overlap-rose-iris)"
+          },
+          "values": {
+            "Value": "#9A5EAD"
+          }
+        },
+        {
+          "name": "brand/overlap-sun-leaf",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-brand-overlap-sun-leaf)"
+          },
+          "values": {
+            "Value": "#8DA360"
+          }
+        },
+        {
+          "name": "brand/overlap-leaf-teal",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-brand-overlap-leaf-teal)"
+          },
+          "values": {
+            "Value": "#37A092"
+          }
+        },
+        {
+          "name": "brand/overlap-teal-iris",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-brand-overlap-teal-iris)"
+          },
+          "values": {
+            "Value": "#4A7CBE"
           }
         }
       ]
@@ -673,15 +1053,20 @@
       "name": "Color",
       "modes": [
         "Light",
-        "Dark"
+        "Dark",
+        "Red–green · Light",
+        "Red–green · Dark",
+        "Blue–yellow · Light",
+        "Blue–yellow · Dark",
+        "High contrast · Light",
+        "High contrast · Dark"
       ],
       "variables": [
         {
           "name": "bg/canvas",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-bg-canvas)",
-            "iOS": "Color.dw.bgCanvas"
+            "WEB": "var(--ds-bg-canvas)"
           },
           "values": {
             "Light": {
@@ -689,21 +1074,54 @@
             },
             "Dark": {
               "alias": "ink/950"
-            }
+            },
+            "Red–green · Light": {
+              "alias": "ink/50"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/950"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/50"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/950"
+            },
+            "High contrast · Light": {
+              "alias": "ink/50"
+            },
+            "High contrast · Dark": "#0B0A0F"
           }
         },
         {
           "name": "bg/surface",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-bg-surface)",
-            "iOS": "Color.dw.bgSurface"
+            "WEB": "var(--ds-bg-surface)"
           },
           "values": {
             "Light": {
               "alias": "white"
             },
             "Dark": {
+              "alias": "ink/900"
+            },
+            "Red–green · Light": {
+              "alias": "white"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/900"
+            },
+            "Blue–yellow · Light": {
+              "alias": "white"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/900"
+            },
+            "High contrast · Light": {
+              "alias": "white"
+            },
+            "High contrast · Dark": {
               "alias": "ink/900"
             }
           }
@@ -712,14 +1130,31 @@
           "name": "bg/raised",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-bg-raised)",
-            "iOS": "Color.dw.bgRaised"
+            "WEB": "var(--ds-bg-raised)"
           },
           "values": {
             "Light": {
               "alias": "white"
             },
             "Dark": {
+              "alias": "ink/850"
+            },
+            "Red–green · Light": {
+              "alias": "white"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/850"
+            },
+            "Blue–yellow · Light": {
+              "alias": "white"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/850"
+            },
+            "High contrast · Light": {
+              "alias": "white"
+            },
+            "High contrast · Dark": {
               "alias": "ink/850"
             }
           }
@@ -728,14 +1163,31 @@
           "name": "bg/subtle",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-bg-subtle)",
-            "iOS": "Color.dw.bgSubtle"
+            "WEB": "var(--ds-bg-subtle)"
           },
           "values": {
             "Light": {
               "alias": "ink/100"
             },
             "Dark": {
+              "alias": "ink/850"
+            },
+            "Red–green · Light": {
+              "alias": "ink/100"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/850"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/100"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/850"
+            },
+            "High contrast · Light": {
+              "alias": "ink/100"
+            },
+            "High contrast · Dark": {
               "alias": "ink/850"
             }
           }
@@ -744,14 +1196,31 @@
           "name": "bg/muted",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-bg-muted)",
-            "iOS": "Color.dw.bgMuted"
+            "WEB": "var(--ds-bg-muted)"
           },
           "values": {
             "Light": {
               "alias": "ink/200"
             },
             "Dark": {
+              "alias": "ink/800"
+            },
+            "Red–green · Light": {
+              "alias": "ink/200"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/800"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/200"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/800"
+            },
+            "High contrast · Light": {
+              "alias": "ink/200"
+            },
+            "High contrast · Dark": {
               "alias": "ink/800"
             }
           }
@@ -760,14 +1229,31 @@
           "name": "bg/inverse",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-bg-inverse)",
-            "iOS": "Color.dw.bgInverse"
+            "WEB": "var(--ds-bg-inverse)"
           },
           "values": {
             "Light": {
               "alias": "ink/900"
             },
             "Dark": {
+              "alias": "ink/50"
+            },
+            "Red–green · Light": {
+              "alias": "ink/900"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/50"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/900"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/50"
+            },
+            "High contrast · Light": {
+              "alias": "ink/900"
+            },
+            "High contrast · Dark": {
               "alias": "ink/50"
             }
           }
@@ -776,15 +1262,32 @@
           "name": "bg/accent",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-bg-accent)",
-            "iOS": "Color.dw.bgAccent"
+            "WEB": "var(--ds-bg-accent)"
           },
           "values": {
             "Light": {
-              "alias": "indigo/600"
+              "alias": "accent/600"
             },
             "Dark": {
-              "alias": "indigo/500"
+              "alias": "accent/500"
+            },
+            "Red–green · Light": {
+              "alias": "accent/600"
+            },
+            "Red–green · Dark": {
+              "alias": "accent/500"
+            },
+            "Blue–yellow · Light": {
+              "alias": "accent/600"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "accent/500"
+            },
+            "High contrast · Light": {
+              "alias": "accent/600"
+            },
+            "High contrast · Dark": {
+              "alias": "accent/500"
             }
           }
         },
@@ -792,15 +1295,32 @@
           "name": "bg/accent-hover",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-bg-accent-hover)",
-            "iOS": "Color.dw.bgAccentHover"
+            "WEB": "var(--ds-bg-accent-hover)"
           },
           "values": {
             "Light": {
-              "alias": "indigo/700"
+              "alias": "accent/700"
             },
             "Dark": {
-              "alias": "indigo/600"
+              "alias": "accent/600"
+            },
+            "Red–green · Light": {
+              "alias": "accent/700"
+            },
+            "Red–green · Dark": {
+              "alias": "accent/600"
+            },
+            "Blue–yellow · Light": {
+              "alias": "accent/700"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "accent/600"
+            },
+            "High contrast · Light": {
+              "alias": "accent/700"
+            },
+            "High contrast · Dark": {
+              "alias": "accent/600"
             }
           }
         },
@@ -808,15 +1328,32 @@
           "name": "bg/accent-subtle",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-bg-accent-subtle)",
-            "iOS": "Color.dw.bgAccentSubtle"
+            "WEB": "var(--ds-bg-accent-subtle)"
           },
           "values": {
             "Light": {
-              "alias": "indigo/50"
+              "alias": "accent/50"
             },
             "Dark": {
-              "alias": "indigo/950"
+              "alias": "accent/950"
+            },
+            "Red–green · Light": {
+              "alias": "accent/50"
+            },
+            "Red–green · Dark": {
+              "alias": "accent/950"
+            },
+            "Blue–yellow · Light": {
+              "alias": "accent/50"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "accent/950"
+            },
+            "High contrast · Light": {
+              "alias": "accent/50"
+            },
+            "High contrast · Dark": {
+              "alias": "accent/950"
             }
           }
         },
@@ -824,15 +1361,24 @@
           "name": "bg/running-subtle",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-bg-running-subtle)",
-            "iOS": "Color.dw.bgRunningSubtle"
+            "WEB": "var(--ds-bg-running-subtle)"
           },
           "values": {
             "Light": {
-              "alias": "lapis/50"
+              "alias": "teal/50"
             },
             "Dark": {
-              "alias": "lapis/900"
+              "alias": "teal/900"
+            },
+            "Red–green · Light": "#EAEDF9",
+            "Red–green · Dark": "#2E3350",
+            "Blue–yellow · Light": "#EAEDF9",
+            "Blue–yellow · Dark": "#313551",
+            "High contrast · Light": {
+              "alias": "teal/50"
+            },
+            "High contrast · Dark": {
+              "alias": "teal/900"
             }
           }
         },
@@ -840,15 +1386,24 @@
           "name": "bg/success-subtle",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-bg-success-subtle)",
-            "iOS": "Color.dw.bgSuccessSubtle"
+            "WEB": "var(--ds-bg-success-subtle)"
           },
           "values": {
             "Light": {
-              "alias": "emerald/50"
+              "alias": "leaf/50"
             },
             "Dark": {
-              "alias": "emerald/900"
+              "alias": "leaf/900"
+            },
+            "Red–green · Light": "#E7F4FC",
+            "Red–green · Dark": "#194453",
+            "Blue–yellow · Light": "#E8F2EC",
+            "Blue–yellow · Dark": "#234236",
+            "High contrast · Light": {
+              "alias": "leaf/50"
+            },
+            "High contrast · Dark": {
+              "alias": "leaf/900"
             }
           }
         },
@@ -856,15 +1411,24 @@
           "name": "bg/warning-subtle",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-bg-warning-subtle)",
-            "iOS": "Color.dw.bgWarningSubtle"
+            "WEB": "var(--ds-bg-warning-subtle)"
           },
           "values": {
             "Light": {
-              "alias": "saffron/50"
+              "alias": "sun/50"
             },
             "Dark": {
-              "alias": "saffron/900"
+              "alias": "sun/900"
+            },
+            "Red–green · Light": "#F2EDE6",
+            "Red–green · Dark": "#4B462A",
+            "Blue–yellow · Light": "#F6EDE6",
+            "Blue–yellow · Dark": "#4E372C",
+            "High contrast · Light": {
+              "alias": "sun/50"
+            },
+            "High contrast · Dark": {
+              "alias": "sun/900"
             }
           }
         },
@@ -872,14 +1436,31 @@
           "name": "bg/danger",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-bg-danger)",
-            "iOS": "Color.dw.bgDanger"
+            "WEB": "var(--ds-bg-danger)"
           },
           "values": {
             "Light": {
               "alias": "rose/600"
             },
             "Dark": {
+              "alias": "rose/500"
+            },
+            "Red–green · Light": {
+              "alias": "rose/600"
+            },
+            "Red–green · Dark": {
+              "alias": "rose/500"
+            },
+            "Blue–yellow · Light": {
+              "alias": "rose/600"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "rose/500"
+            },
+            "High contrast · Light": {
+              "alias": "rose/600"
+            },
+            "High contrast · Dark": {
               "alias": "rose/500"
             }
           }
@@ -888,14 +1469,23 @@
           "name": "bg/danger-subtle",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-bg-danger-subtle)",
-            "iOS": "Color.dw.bgDangerSubtle"
+            "WEB": "var(--ds-bg-danger-subtle)"
           },
           "values": {
             "Light": {
               "alias": "rose/50"
             },
             "Dark": {
+              "alias": "rose/900"
+            },
+            "Red–green · Light": "#FCEDE7",
+            "Red–green · Dark": "#4E2F2A",
+            "Blue–yellow · Light": "#FAE8EB",
+            "Blue–yellow · Dark": "#4E2936",
+            "High contrast · Light": {
+              "alias": "rose/50"
+            },
+            "High contrast · Dark": {
               "alias": "rose/900"
             }
           }
@@ -904,15 +1494,24 @@
           "name": "bg/review-subtle",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-bg-review-subtle)",
-            "iOS": "Color.dw.bgReviewSubtle"
+            "WEB": "var(--ds-bg-review-subtle)"
           },
           "values": {
             "Light": {
-              "alias": "violet/50"
+              "alias": "plum/50"
             },
             "Dark": {
-              "alias": "violet/900"
+              "alias": "plum/900"
+            },
+            "Red–green · Light": "#EEE9F0",
+            "Red–green · Dark": "#402340",
+            "Blue–yellow · Light": "#F2EAF7",
+            "Blue–yellow · Dark": "#352945",
+            "High contrast · Light": {
+              "alias": "plum/50"
+            },
+            "High contrast · Dark": {
+              "alias": "plum/900"
             }
           }
         },
@@ -920,15 +1519,24 @@
           "name": "status/running",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-status-running)",
-            "iOS": "Color.dw.statusRunning"
+            "WEB": "var(--ds-status-running)"
           },
           "values": {
             "Light": {
-              "alias": "lapis/500"
+              "alias": "teal/500"
             },
             "Dark": {
-              "alias": "lapis/300"
+              "alias": "teal/300"
+            },
+            "Red–green · Light": "#2F49C4",
+            "Red–green · Dark": "#6F8CF0",
+            "Blue–yellow · Light": "#2F49C4",
+            "Blue–yellow · Dark": "#7D95F5",
+            "High contrast · Light": {
+              "alias": "teal/700"
+            },
+            "High contrast · Dark": {
+              "alias": "teal/200"
             }
           }
         },
@@ -936,15 +1544,24 @@
           "name": "status/needs-you",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-status-needs-you)",
-            "iOS": "Color.dw.statusNeedsYou"
+            "WEB": "var(--ds-status-needs-you)"
           },
           "values": {
             "Light": {
-              "alias": "saffron/600"
+              "alias": "sun/600"
             },
             "Dark": {
-              "alias": "saffron/300"
+              "alias": "sun/300"
+            },
+            "Red–green · Light": "#804D00",
+            "Red–green · Dark": "#F0E442",
+            "Blue–yellow · Light": "#A34A00",
+            "Blue–yellow · Dark": "#FF9D4D",
+            "High contrast · Light": {
+              "alias": "sun/700"
+            },
+            "High contrast · Dark": {
+              "alias": "sun/200"
             }
           }
         },
@@ -952,15 +1569,24 @@
           "name": "status/review",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-status-review)",
-            "iOS": "Color.dw.statusReview"
+            "WEB": "var(--ds-status-review)"
           },
           "values": {
             "Light": {
-              "alias": "violet/500"
+              "alias": "plum/500"
             },
             "Dark": {
-              "alias": "violet/300"
+              "alias": "plum/300"
+            },
+            "Red–green · Light": "#592466",
+            "Red–green · Dark": "#BF43A6",
+            "Blue–yellow · Light": "#7B2FB3",
+            "Blue–yellow · Dark": "#8C60BF",
+            "High contrast · Light": {
+              "alias": "plum/700"
+            },
+            "High contrast · Dark": {
+              "alias": "plum/200"
             }
           }
         },
@@ -968,15 +1594,24 @@
           "name": "status/done",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-status-done)",
-            "iOS": "Color.dw.statusDone"
+            "WEB": "var(--ds-status-done)"
           },
           "values": {
             "Light": {
-              "alias": "emerald/600"
+              "alias": "leaf/600"
             },
             "Dark": {
-              "alias": "emerald/300"
+              "alias": "leaf/300"
+            },
+            "Red–green · Light": "#0B96E6",
+            "Red–green · Dark": "#0DD7FF",
+            "Blue–yellow · Light": "#167A3E",
+            "Blue–yellow · Dark": "#3ECF7A",
+            "High contrast · Light": {
+              "alias": "leaf/700"
+            },
+            "High contrast · Dark": {
+              "alias": "leaf/200"
             }
           }
         },
@@ -984,8 +1619,7 @@
           "name": "status/failed",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-status-failed)",
-            "iOS": "Color.dw.statusFailed"
+            "WEB": "var(--ds-status-failed)"
           },
           "values": {
             "Light": {
@@ -993,6 +1627,16 @@
             },
             "Dark": {
               "alias": "rose/300"
+            },
+            "Red–green · Light": "#E64D0B",
+            "Red–green · Dark": "#FF7A45",
+            "Blue–yellow · Light": "#C9183A",
+            "Blue–yellow · Dark": "#FF5C7A",
+            "High contrast · Light": {
+              "alias": "rose/700"
+            },
+            "High contrast · Dark": {
+              "alias": "rose/200"
             }
           }
         },
@@ -1000,14 +1644,31 @@
           "name": "status/idle",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-status-idle)",
-            "iOS": "Color.dw.statusIdle"
+            "WEB": "var(--ds-status-idle)"
           },
           "values": {
             "Light": {
               "alias": "ink/500"
             },
             "Dark": {
+              "alias": "ink/400"
+            },
+            "Red–green · Light": {
+              "alias": "ink/500"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/400"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/500"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/400"
+            },
+            "High contrast · Light": {
+              "alias": "ink/600"
+            },
+            "High contrast · Dark": {
               "alias": "ink/400"
             }
           }
@@ -1016,14 +1677,31 @@
           "name": "text/primary",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-text-primary)",
-            "iOS": "Color.dw.textPrimary"
+            "WEB": "var(--ds-text-primary)"
           },
           "values": {
             "Light": {
               "alias": "ink/900"
             },
             "Dark": {
+              "alias": "ink/50"
+            },
+            "Red–green · Light": {
+              "alias": "ink/900"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/50"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/900"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/50"
+            },
+            "High contrast · Light": {
+              "alias": "ink/900"
+            },
+            "High contrast · Dark": {
               "alias": "ink/50"
             }
           }
@@ -1032,8 +1710,7 @@
           "name": "text/secondary",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-text-secondary)",
-            "iOS": "Color.dw.textSecondary"
+            "WEB": "var(--ds-text-secondary)"
           },
           "values": {
             "Light": {
@@ -1041,6 +1718,24 @@
             },
             "Dark": {
               "alias": "ink/400"
+            },
+            "Red–green · Light": {
+              "alias": "ink/600"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/400"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/600"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/400"
+            },
+            "High contrast · Light": {
+              "alias": "ink/800"
+            },
+            "High contrast · Dark": {
+              "alias": "ink/200"
             }
           }
         },
@@ -1048,8 +1743,7 @@
           "name": "text/tertiary",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-text-tertiary)",
-            "iOS": "Color.dw.textTertiary"
+            "WEB": "var(--ds-text-tertiary)"
           },
           "values": {
             "Light": {
@@ -1057,6 +1751,24 @@
             },
             "Dark": {
               "alias": "ink/350"
+            },
+            "Red–green · Light": {
+              "alias": "ink/450"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/350"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/450"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/350"
+            },
+            "High contrast · Light": {
+              "alias": "ink/700"
+            },
+            "High contrast · Dark": {
+              "alias": "ink/300"
             }
           }
         },
@@ -1064,14 +1776,31 @@
           "name": "text/on-accent",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-text-on-accent)",
-            "iOS": "Color.dw.textOnAccent"
+            "WEB": "var(--ds-text-on-accent)"
           },
           "values": {
             "Light": {
               "alias": "white"
             },
             "Dark": {
+              "alias": "white"
+            },
+            "Red–green · Light": {
+              "alias": "white"
+            },
+            "Red–green · Dark": {
+              "alias": "white"
+            },
+            "Blue–yellow · Light": {
+              "alias": "white"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "white"
+            },
+            "High contrast · Light": {
+              "alias": "white"
+            },
+            "High contrast · Dark": {
               "alias": "white"
             }
           }
@@ -1080,14 +1809,31 @@
           "name": "text/on-inverse",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-text-on-inverse)",
-            "iOS": "Color.dw.textOnInverse"
+            "WEB": "var(--ds-text-on-inverse)"
           },
           "values": {
             "Light": {
               "alias": "white"
             },
             "Dark": {
+              "alias": "ink/900"
+            },
+            "Red–green · Light": {
+              "alias": "white"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/900"
+            },
+            "Blue–yellow · Light": {
+              "alias": "white"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/900"
+            },
+            "High contrast · Light": {
+              "alias": "white"
+            },
+            "High contrast · Dark": {
               "alias": "ink/900"
             }
           }
@@ -1096,15 +1842,32 @@
           "name": "text/accent",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-text-accent)",
-            "iOS": "Color.dw.textAccent"
+            "WEB": "var(--ds-text-accent)"
           },
           "values": {
             "Light": {
-              "alias": "indigo/700"
+              "alias": "accent/700"
             },
             "Dark": {
-              "alias": "indigo/300"
+              "alias": "accent/300"
+            },
+            "Red–green · Light": {
+              "alias": "accent/700"
+            },
+            "Red–green · Dark": {
+              "alias": "accent/300"
+            },
+            "Blue–yellow · Light": {
+              "alias": "accent/700"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "accent/300"
+            },
+            "High contrast · Light": {
+              "alias": "accent/700"
+            },
+            "High contrast · Dark": {
+              "alias": "accent/300"
             }
           }
         },
@@ -1112,15 +1875,24 @@
           "name": "text/success",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-text-success)",
-            "iOS": "Color.dw.textSuccess"
+            "WEB": "var(--ds-text-success)"
           },
           "values": {
             "Light": {
-              "alias": "emerald/700"
+              "alias": "leaf/700"
             },
             "Dark": {
-              "alias": "emerald/300"
+              "alias": "leaf/300"
+            },
+            "Red–green · Light": "#0972B0",
+            "Red–green · Dark": "#0DD7FF",
+            "Blue–yellow · Light": "#167A3E",
+            "Blue–yellow · Dark": "#3ECF7A",
+            "High contrast · Light": {
+              "alias": "leaf/700"
+            },
+            "High contrast · Dark": {
+              "alias": "leaf/200"
             }
           }
         },
@@ -1128,15 +1900,24 @@
           "name": "text/warning",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-text-warning)",
-            "iOS": "Color.dw.textWarning"
+            "WEB": "var(--ds-text-warning)"
           },
           "values": {
             "Light": {
-              "alias": "saffron/700"
+              "alias": "sun/700"
             },
             "Dark": {
-              "alias": "saffron/300"
+              "alias": "sun/300"
+            },
+            "Red–green · Light": "#804D00",
+            "Red–green · Dark": "#F0E442",
+            "Blue–yellow · Light": "#A34A00",
+            "Blue–yellow · Dark": "#FF9D4D",
+            "High contrast · Light": {
+              "alias": "sun/700"
+            },
+            "High contrast · Dark": {
+              "alias": "sun/200"
             }
           }
         },
@@ -1144,8 +1925,7 @@
           "name": "text/danger",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-text-danger)",
-            "iOS": "Color.dw.textDanger"
+            "WEB": "var(--ds-text-danger)"
           },
           "values": {
             "Light": {
@@ -1153,6 +1933,16 @@
             },
             "Dark": {
               "alias": "rose/300"
+            },
+            "Red–green · Light": "#BF400A",
+            "Red–green · Dark": "#FF7A45",
+            "Blue–yellow · Light": "#C9183A",
+            "Blue–yellow · Dark": "#FF6E89",
+            "High contrast · Light": {
+              "alias": "rose/700"
+            },
+            "High contrast · Dark": {
+              "alias": "rose/200"
             }
           }
         },
@@ -1160,15 +1950,24 @@
           "name": "text/review",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-text-review)",
-            "iOS": "Color.dw.textReview"
+            "WEB": "var(--ds-text-review)"
           },
           "values": {
             "Light": {
-              "alias": "violet/600"
+              "alias": "plum/600"
             },
             "Dark": {
-              "alias": "violet/300"
+              "alias": "plum/300"
+            },
+            "Red–green · Light": "#592466",
+            "Red–green · Dark": "#D177BF",
+            "Blue–yellow · Light": "#7B2FB3",
+            "Blue–yellow · Dark": "#A989CF",
+            "High contrast · Light": {
+              "alias": "plum/700"
+            },
+            "High contrast · Dark": {
+              "alias": "plum/200"
             }
           }
         },
@@ -1176,8 +1975,7 @@
           "name": "icon/default",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-icon-default)",
-            "iOS": "Color.dw.iconDefault"
+            "WEB": "var(--ds-icon-default)"
           },
           "values": {
             "Light": {
@@ -1185,6 +1983,24 @@
             },
             "Dark": {
               "alias": "ink/400"
+            },
+            "Red–green · Light": {
+              "alias": "ink/500"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/400"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/500"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/400"
+            },
+            "High contrast · Light": {
+              "alias": "ink/800"
+            },
+            "High contrast · Dark": {
+              "alias": "ink/200"
             }
           }
         },
@@ -1192,14 +2008,31 @@
           "name": "icon/strong",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-icon-strong)",
-            "iOS": "Color.dw.iconStrong"
+            "WEB": "var(--ds-icon-strong)"
           },
           "values": {
             "Light": {
               "alias": "ink/900"
             },
             "Dark": {
+              "alias": "ink/50"
+            },
+            "Red–green · Light": {
+              "alias": "ink/900"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/50"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/900"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/50"
+            },
+            "High contrast · Light": {
+              "alias": "ink/900"
+            },
+            "High contrast · Dark": {
               "alias": "ink/50"
             }
           }
@@ -1208,15 +2041,32 @@
           "name": "icon/accent",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-icon-accent)",
-            "iOS": "Color.dw.iconAccent"
+            "WEB": "var(--ds-icon-accent)"
           },
           "values": {
             "Light": {
-              "alias": "indigo/600"
+              "alias": "accent/600"
             },
             "Dark": {
-              "alias": "indigo/300"
+              "alias": "accent/300"
+            },
+            "Red–green · Light": {
+              "alias": "accent/600"
+            },
+            "Red–green · Dark": {
+              "alias": "accent/300"
+            },
+            "Blue–yellow · Light": {
+              "alias": "accent/600"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "accent/300"
+            },
+            "High contrast · Light": {
+              "alias": "accent/600"
+            },
+            "High contrast · Dark": {
+              "alias": "accent/300"
             }
           }
         },
@@ -1224,14 +2074,31 @@
           "name": "icon/on-accent",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-icon-on-accent)",
-            "iOS": "Color.dw.iconOnAccent"
+            "WEB": "var(--ds-icon-on-accent)"
           },
           "values": {
             "Light": {
               "alias": "white"
             },
             "Dark": {
+              "alias": "white"
+            },
+            "Red–green · Light": {
+              "alias": "white"
+            },
+            "Red–green · Dark": {
+              "alias": "white"
+            },
+            "Blue–yellow · Light": {
+              "alias": "white"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "white"
+            },
+            "High contrast · Light": {
+              "alias": "white"
+            },
+            "High contrast · Dark": {
               "alias": "white"
             }
           }
@@ -1240,8 +2107,7 @@
           "name": "border/default",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-border-default)",
-            "iOS": "Color.dw.borderDefault"
+            "WEB": "var(--ds-border-default)"
           },
           "values": {
             "Light": {
@@ -1249,6 +2115,24 @@
             },
             "Dark": {
               "alias": "ink/800"
+            },
+            "Red–green · Light": {
+              "alias": "ink/200"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/800"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/200"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/800"
+            },
+            "High contrast · Light": {
+              "alias": "ink/500"
+            },
+            "High contrast · Dark": {
+              "alias": "ink/420"
             }
           }
         },
@@ -1256,8 +2140,7 @@
           "name": "border/strong",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-border-strong)",
-            "iOS": "Color.dw.borderStrong"
+            "WEB": "var(--ds-border-strong)"
           },
           "values": {
             "Light": {
@@ -1265,6 +2148,24 @@
             },
             "Dark": {
               "alias": "ink/500"
+            },
+            "Red–green · Light": {
+              "alias": "ink/500"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/500"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/500"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/500"
+            },
+            "High contrast · Light": {
+              "alias": "ink/600"
+            },
+            "High contrast · Dark": {
+              "alias": "ink/400"
             }
           }
         },
@@ -1272,15 +2173,32 @@
           "name": "border/focus",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-border-focus)",
-            "iOS": "Color.dw.borderFocus"
+            "WEB": "var(--ds-border-focus)"
           },
           "values": {
             "Light": {
-              "alias": "indigo/600"
+              "alias": "accent/600"
             },
             "Dark": {
-              "alias": "indigo/400"
+              "alias": "accent/400"
+            },
+            "Red–green · Light": {
+              "alias": "accent/600"
+            },
+            "Red–green · Dark": {
+              "alias": "accent/400"
+            },
+            "Blue–yellow · Light": {
+              "alias": "accent/600"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "accent/400"
+            },
+            "High contrast · Light": {
+              "alias": "accent/600"
+            },
+            "High contrast · Dark": {
+              "alias": "accent/400"
             }
           }
         },
@@ -1288,15 +2206,32 @@
           "name": "border/accent",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-border-accent)",
-            "iOS": "Color.dw.borderAccent"
+            "WEB": "var(--ds-border-accent)"
           },
           "values": {
             "Light": {
-              "alias": "indigo/200"
+              "alias": "accent/200"
             },
             "Dark": {
-              "alias": "indigo/800"
+              "alias": "accent/800"
+            },
+            "Red–green · Light": {
+              "alias": "accent/200"
+            },
+            "Red–green · Dark": {
+              "alias": "accent/800"
+            },
+            "Blue–yellow · Light": {
+              "alias": "accent/200"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "accent/800"
+            },
+            "High contrast · Light": {
+              "alias": "accent/200"
+            },
+            "High contrast · Dark": {
+              "alias": "accent/800"
             }
           }
         },
@@ -1304,15 +2239,24 @@
           "name": "border/warning",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-border-warning)",
-            "iOS": "Color.dw.borderWarning"
+            "WEB": "var(--ds-border-warning)"
           },
           "values": {
             "Light": {
-              "alias": "saffron/300"
+              "alias": "sun/300"
             },
             "Dark": {
-              "alias": "saffron/700"
+              "alias": "sun/700"
+            },
+            "Red–green · Light": "#804D00",
+            "Red–green · Dark": "#F0E442",
+            "Blue–yellow · Light": "#A34A00",
+            "Blue–yellow · Dark": "#FF9D4D",
+            "High contrast · Light": {
+              "alias": "sun/700"
+            },
+            "High contrast · Dark": {
+              "alias": "sun/200"
             }
           }
         },
@@ -1320,14 +2264,31 @@
           "name": "bg/danger-hover",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-bg-danger-hover)",
-            "iOS": "Color.dw.bgDangerHover"
+            "WEB": "var(--ds-bg-danger-hover)"
           },
           "values": {
             "Light": {
               "alias": "rose/700"
             },
             "Dark": {
+              "alias": "rose/600"
+            },
+            "Red–green · Light": {
+              "alias": "rose/700"
+            },
+            "Red–green · Dark": {
+              "alias": "rose/600"
+            },
+            "Blue–yellow · Light": {
+              "alias": "rose/700"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "rose/600"
+            },
+            "High contrast · Light": {
+              "alias": "rose/700"
+            },
+            "High contrast · Dark": {
               "alias": "rose/600"
             }
           }
@@ -1336,87 +2297,166 @@
           "name": "material/glass",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-material-glass)",
-            "iOS": "Color.dw.materialGlass"
+            "WEB": "var(--ds-material-glass)"
           },
           "values": {
             "Light": "#FFFFFF94",
-            "Dark": "#1C1F2694"
+            "Dark": "#1C1A2394",
+            "Red–green · Light": "#FFFFFF94",
+            "Red–green · Dark": "#1C1A2394",
+            "Blue–yellow · Light": "#FFFFFF94",
+            "Blue–yellow · Dark": "#1C1A2394",
+            "High contrast · Light": "#FFFFFFEB",
+            "High contrast · Dark": "#1C1A23EB"
           }
         },
         {
           "name": "material/glass-thick",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-material-glass-thick)",
-            "iOS": "Color.dw.materialGlassThick"
+            "WEB": "var(--ds-material-glass-thick)"
           },
           "values": {
             "Light": "#FFFFFFD1",
-            "Dark": "#2C303AB8"
+            "Dark": "#2A2731B8",
+            "Red–green · Light": "#FFFFFFD1",
+            "Red–green · Dark": "#2A2731B8",
+            "Blue–yellow · Light": "#FFFFFFD1",
+            "Blue–yellow · Dark": "#2A2731B8",
+            "High contrast · Light": "#FFFFFFF5",
+            "High contrast · Dark": "#2A2731F5"
           }
         },
         {
           "name": "material/glass-edge",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-material-glass-edge)",
-            "iOS": "Color.dw.materialGlassEdge"
+            "WEB": "var(--ds-material-glass-edge)"
           },
           "values": {
             "Light": "#FFFFFFF2",
-            "Dark": "#FFFFFF24"
+            "Dark": "#FFFFFF24",
+            "Red–green · Light": "#FFFFFFF2",
+            "Red–green · Dark": "#FFFFFF24",
+            "Blue–yellow · Light": "#FFFFFFF2",
+            "Blue–yellow · Dark": "#FFFFFF24",
+            "High contrast · Light": "#FFFFFFF2",
+            "High contrast · Dark": "#FFFFFF24"
           }
         },
         {
           "name": "material/hairline",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-material-hairline)",
-            "iOS": "Color.dw.materialHairline"
+            "WEB": "var(--ds-material-hairline)"
           },
           "values": {
-            "Light": "#10121812",
-            "Dark": "#FFFFFF14"
+            "Light": "#1D1A2412",
+            "Dark": "#FFFFFF14",
+            "Red–green · Light": "#1D1A2412",
+            "Red–green · Dark": "#FFFFFF14",
+            "Blue–yellow · Light": "#1D1A2412",
+            "Blue–yellow · Dark": "#FFFFFF14",
+            "High contrast · Light": "#1D1A2452",
+            "High contrast · Dark": "#FFFFFF5C"
           }
         },
         {
           "name": "material/group",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-material-group)",
-            "iOS": "Color.dw.materialGroup"
+            "WEB": "var(--ds-material-group)"
           },
           "values": {
-            "Light": "#FFFFFF",
-            "Dark": "#24272F"
+            "Light": {
+              "alias": "white"
+            },
+            "Dark": {
+              "alias": "ink/850"
+            },
+            "Red–green · Light": {
+              "alias": "white"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/850"
+            },
+            "Blue–yellow · Light": {
+              "alias": "white"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/850"
+            },
+            "High contrast · Light": {
+              "alias": "white"
+            },
+            "High contrast · Dark": {
+              "alias": "ink/850"
+            }
           }
         },
         {
-          "name": "chat/bubble-assistant",
+          "name": "chat/bubble-agent",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-chat-bubble-assistant)",
-            "iOS": "Color.dw.chatBubbleAssistant"
+            "WEB": "var(--ds-chat-bubble-agent)"
           },
           "values": {
-            "Light": "#ECEEF2",
-            "Dark": "#282B34"
+            "Light": {
+              "alias": "ink/100"
+            },
+            "Dark": {
+              "alias": "ink/800"
+            },
+            "Red–green · Light": {
+              "alias": "ink/100"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/800"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/100"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/800"
+            },
+            "High contrast · Light": {
+              "alias": "ink/100"
+            },
+            "High contrast · Dark": {
+              "alias": "ink/800"
+            }
           }
         },
         {
           "name": "chat/bubble-you",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-chat-bubble-you)",
-            "iOS": "Color.dw.chatBubbleYou"
+            "WEB": "var(--ds-chat-bubble-you)"
           },
           "values": {
             "Light": {
-              "alias": "indigo/600"
+              "alias": "accent/600"
             },
             "Dark": {
-              "alias": "indigo/500"
+              "alias": "accent/500"
+            },
+            "Red–green · Light": {
+              "alias": "accent/600"
+            },
+            "Red–green · Dark": {
+              "alias": "accent/500"
+            },
+            "Blue–yellow · Light": {
+              "alias": "accent/600"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "accent/500"
+            },
+            "High contrast · Light": {
+              "alias": "accent/600"
+            },
+            "High contrast · Dark": {
+              "alias": "accent/500"
             }
           }
         },
@@ -1424,111 +2464,288 @@
           "name": "chat/on-bubble-you",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-chat-on-bubble-you)",
-            "iOS": "Color.dw.chatOnBubbleYou"
+            "WEB": "var(--ds-chat-on-bubble-you)"
           },
           "values": {
-            "Light": "#FFFFFF",
-            "Dark": "#FFFFFF"
+            "Light": {
+              "alias": "white"
+            },
+            "Dark": {
+              "alias": "white"
+            },
+            "Red–green · Light": {
+              "alias": "white"
+            },
+            "Red–green · Dark": {
+              "alias": "white"
+            },
+            "Blue–yellow · Light": {
+              "alias": "white"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "white"
+            },
+            "High contrast · Light": {
+              "alias": "white"
+            },
+            "High contrast · Dark": {
+              "alias": "white"
+            }
           }
         },
         {
           "name": "tile/green",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-tile-green)",
-            "iOS": "Color.dw.tileGreen"
+            "WEB": "var(--ds-tile-green)"
           },
           "values": {
-            "Light": "#34A86C",
-            "Dark": "#30B270"
+            "Light": {
+              "alias": "leaf/500"
+            },
+            "Dark": {
+              "alias": "leaf/500"
+            },
+            "Red–green · Light": {
+              "alias": "leaf/500"
+            },
+            "Red–green · Dark": {
+              "alias": "leaf/500"
+            },
+            "Blue–yellow · Light": {
+              "alias": "leaf/500"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "leaf/500"
+            },
+            "High contrast · Light": {
+              "alias": "leaf/500"
+            },
+            "High contrast · Dark": {
+              "alias": "leaf/500"
+            }
           }
         },
         {
           "name": "tile/blue",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-tile-blue)",
-            "iOS": "Color.dw.tileBlue"
+            "WEB": "var(--ds-tile-blue)"
           },
           "values": {
-            "Light": "#336EE6",
-            "Dark": "#4880F0"
+            "Light": {
+              "alias": "iris/600"
+            },
+            "Dark": {
+              "alias": "iris/500"
+            },
+            "Red–green · Light": {
+              "alias": "iris/600"
+            },
+            "Red–green · Dark": {
+              "alias": "iris/500"
+            },
+            "Blue–yellow · Light": {
+              "alias": "iris/600"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "iris/500"
+            },
+            "High contrast · Light": {
+              "alias": "iris/600"
+            },
+            "High contrast · Dark": {
+              "alias": "iris/500"
+            }
           }
         },
         {
           "name": "tile/indigo",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-tile-indigo)",
-            "iOS": "Color.dw.tileIndigo"
+            "WEB": "var(--ds-tile-indigo)"
           },
           "values": {
-            "Light": "#5856D6",
-            "Dark": "#6C6AE6"
+            "Light": {
+              "alias": "plum/500"
+            },
+            "Dark": {
+              "alias": "plum/500"
+            },
+            "Red–green · Light": {
+              "alias": "plum/500"
+            },
+            "Red–green · Dark": {
+              "alias": "plum/500"
+            },
+            "Blue–yellow · Light": {
+              "alias": "plum/500"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "plum/500"
+            },
+            "High contrast · Light": {
+              "alias": "plum/500"
+            },
+            "High contrast · Dark": {
+              "alias": "plum/500"
+            }
           }
         },
         {
           "name": "tile/orange",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-tile-orange)",
-            "iOS": "Color.dw.tileOrange"
+            "WEB": "var(--ds-tile-orange)"
           },
           "values": {
-            "Light": "#F08C28",
-            "Dark": "#F69638"
+            "Light": {
+              "alias": "sun/400"
+            },
+            "Dark": {
+              "alias": "sun/400"
+            },
+            "Red–green · Light": {
+              "alias": "sun/400"
+            },
+            "Red–green · Dark": {
+              "alias": "sun/400"
+            },
+            "Blue–yellow · Light": {
+              "alias": "sun/400"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "sun/400"
+            },
+            "High contrast · Light": {
+              "alias": "sun/400"
+            },
+            "High contrast · Dark": {
+              "alias": "sun/400"
+            }
           }
         },
         {
           "name": "tile/red",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-tile-red)",
-            "iOS": "Color.dw.tileRed"
+            "WEB": "var(--ds-tile-red)"
           },
           "values": {
-            "Light": "#E24848",
-            "Dark": "#EC5A5A"
+            "Light": {
+              "alias": "rose/500"
+            },
+            "Dark": {
+              "alias": "rose/500"
+            },
+            "Red–green · Light": {
+              "alias": "rose/500"
+            },
+            "Red–green · Dark": {
+              "alias": "rose/500"
+            },
+            "Blue–yellow · Light": {
+              "alias": "rose/500"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "rose/500"
+            },
+            "High contrast · Light": {
+              "alias": "rose/500"
+            },
+            "High contrast · Dark": {
+              "alias": "rose/500"
+            }
           }
         },
         {
           "name": "tile/gray",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-tile-gray)",
-            "iOS": "Color.dw.tileGray"
+            "WEB": "var(--ds-tile-gray)"
           },
           "values": {
-            "Light": "#8E929C",
-            "Dark": "#6E727C"
+            "Light": {
+              "alias": "ink/500"
+            },
+            "Dark": {
+              "alias": "ink/600"
+            },
+            "Red–green · Light": {
+              "alias": "ink/500"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/600"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/500"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/600"
+            },
+            "High contrast · Light": {
+              "alias": "ink/500"
+            },
+            "High contrast · Dark": {
+              "alias": "ink/600"
+            }
           }
         },
         {
           "name": "tile/teal",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-tile-teal)",
-            "iOS": "Color.dw.tileTeal"
+            "WEB": "var(--ds-tile-teal)"
           },
           "values": {
-            "Light": "#20A0B4",
-            "Dark": "#28B0C4"
+            "Light": {
+              "alias": "teal/500"
+            },
+            "Dark": {
+              "alias": "teal/500"
+            },
+            "Red–green · Light": {
+              "alias": "teal/500"
+            },
+            "Red–green · Dark": {
+              "alias": "teal/500"
+            },
+            "Blue–yellow · Light": {
+              "alias": "teal/500"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "teal/500"
+            },
+            "High contrast · Light": {
+              "alias": "teal/500"
+            },
+            "High contrast · Dark": {
+              "alias": "teal/500"
+            }
           }
         },
         {
           "name": "chart/series/1",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-chart-series-1)",
-            "iOS": "Color.dw.chartSeries1"
+            "WEB": "var(--ds-chart-series-1)"
           },
           "values": {
             "Light": {
-              "alias": "lapis/700"
+              "alias": "iris/500"
             },
             "Dark": {
-              "alias": "lapis/300"
+              "alias": "iris/400"
+            },
+            "Red–green · Light": "#2F49C4",
+            "Red–green · Dark": "#6F8CF0",
+            "Blue–yellow · Light": "#2F49C4",
+            "Blue–yellow · Dark": "#7D95F5",
+            "High contrast · Light": {
+              "alias": "iris/700"
+            },
+            "High contrast · Dark": {
+              "alias": "iris/200"
             }
           }
         },
@@ -1536,15 +2753,24 @@
           "name": "chart/series/2",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-chart-series-2)",
-            "iOS": "Color.dw.chartSeries2"
+            "WEB": "var(--ds-chart-series-2)"
           },
           "values": {
             "Light": {
-              "alias": "saffron/700"
+              "alias": "teal/500"
             },
             "Dark": {
-              "alias": "saffron/300"
+              "alias": "teal/400"
+            },
+            "Red–green · Light": "#804D00",
+            "Red–green · Dark": "#F0E442",
+            "Blue–yellow · Light": "#A34A00",
+            "Blue–yellow · Dark": "#FF9D4D",
+            "High contrast · Light": {
+              "alias": "teal/700"
+            },
+            "High contrast · Dark": {
+              "alias": "teal/200"
             }
           }
         },
@@ -1552,15 +2778,24 @@
           "name": "chart/series/3",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-chart-series-3)",
-            "iOS": "Color.dw.chartSeries3"
+            "WEB": "var(--ds-chart-series-3)"
           },
           "values": {
             "Light": {
-              "alias": "emerald/700"
+              "alias": "leaf/500"
             },
             "Dark": {
-              "alias": "emerald/300"
+              "alias": "leaf/400"
+            },
+            "Red–green · Light": "#0B96E6",
+            "Red–green · Dark": "#0DD7FF",
+            "Blue–yellow · Light": "#167A3E",
+            "Blue–yellow · Dark": "#3ECF7A",
+            "High contrast · Light": {
+              "alias": "leaf/700"
+            },
+            "High contrast · Dark": {
+              "alias": "leaf/200"
             }
           }
         },
@@ -1568,15 +2803,24 @@
           "name": "chart/series/4",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-chart-series-4)",
-            "iOS": "Color.dw.chartSeries4"
+            "WEB": "var(--ds-chart-series-4)"
           },
           "values": {
             "Light": {
-              "alias": "violet/600"
+              "alias": "sun/500"
             },
             "Dark": {
-              "alias": "violet/300"
+              "alias": "sun/400"
+            },
+            "Red–green · Light": "#592466",
+            "Red–green · Dark": "#BF43A6",
+            "Blue–yellow · Light": "#7B2FB3",
+            "Blue–yellow · Dark": "#8C60BF",
+            "High contrast · Light": {
+              "alias": "sun/700"
+            },
+            "High contrast · Dark": {
+              "alias": "sun/200"
             }
           }
         },
@@ -1584,15 +2828,24 @@
           "name": "chart/series/5",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-chart-series-5)",
-            "iOS": "Color.dw.chartSeries5"
+            "WEB": "var(--ds-chart-series-5)"
           },
           "values": {
             "Light": {
-              "alias": "rose/700"
+              "alias": "rose/500"
             },
             "Dark": {
-              "alias": "rose/300"
+              "alias": "rose/400"
+            },
+            "Red–green · Light": "#E64D0B",
+            "Red–green · Dark": "#FF7A45",
+            "Blue–yellow · Light": "#C9183A",
+            "Blue–yellow · Dark": "#FF5C7A",
+            "High contrast · Light": {
+              "alias": "rose/700"
+            },
+            "High contrast · Dark": {
+              "alias": "rose/200"
             }
           }
         },
@@ -1600,15 +2853,32 @@
           "name": "chart/series/6",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-chart-series-6)",
-            "iOS": "Color.dw.chartSeries6"
+            "WEB": "var(--ds-chart-series-6)"
           },
           "values": {
             "Light": {
-              "alias": "ink/600"
+              "alias": "plum/500"
             },
             "Dark": {
+              "alias": "plum/400"
+            },
+            "Red–green · Light": {
+              "alias": "ink/600"
+            },
+            "Red–green · Dark": {
               "alias": "ink/300"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/600"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/300"
+            },
+            "High contrast · Light": {
+              "alias": "plum/700"
+            },
+            "High contrast · Dark": {
+              "alias": "plum/200"
             }
           }
         },
@@ -1616,14 +2886,31 @@
           "name": "chart/grid",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-chart-grid)",
-            "iOS": "Color.dw.chartGrid"
+            "WEB": "var(--ds-chart-grid)"
           },
           "values": {
             "Light": {
               "alias": "ink/100"
             },
             "Dark": {
+              "alias": "ink/700"
+            },
+            "Red–green · Light": {
+              "alias": "ink/100"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/700"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/100"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/700"
+            },
+            "High contrast · Light": {
+              "alias": "ink/100"
+            },
+            "High contrast · Dark": {
               "alias": "ink/700"
             }
           }
@@ -1632,14 +2919,31 @@
           "name": "chart/track",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-chart-track)",
-            "iOS": "Color.dw.chartTrack"
+            "WEB": "var(--ds-chart-track)"
           },
           "values": {
             "Light": {
               "alias": "ink/200"
             },
             "Dark": {
+              "alias": "ink/700"
+            },
+            "Red–green · Light": {
+              "alias": "ink/200"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/700"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/200"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/700"
+            },
+            "High contrast · Light": {
+              "alias": "ink/200"
+            },
+            "High contrast · Dark": {
               "alias": "ink/700"
             }
           }
@@ -1648,15 +2952,32 @@
           "name": "chart/heat/1",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-chart-heat-1)",
-            "iOS": "Color.dw.chartHeat1"
+            "WEB": "var(--ds-chart-heat-1)"
           },
           "values": {
             "Light": {
-              "alias": "lapis/200"
+              "alias": "iris/100"
             },
             "Dark": {
-              "alias": "lapis/900"
+              "alias": "iris/900"
+            },
+            "Red–green · Light": {
+              "alias": "iris/100"
+            },
+            "Red–green · Dark": {
+              "alias": "iris/900"
+            },
+            "Blue–yellow · Light": {
+              "alias": "iris/100"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "iris/900"
+            },
+            "High contrast · Light": {
+              "alias": "iris/100"
+            },
+            "High contrast · Dark": {
+              "alias": "iris/900"
             }
           }
         },
@@ -1664,15 +2985,32 @@
           "name": "chart/heat/2",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-chart-heat-2)",
-            "iOS": "Color.dw.chartHeat2"
+            "WEB": "var(--ds-chart-heat-2)"
           },
           "values": {
             "Light": {
-              "alias": "lapis/400"
+              "alias": "iris/300"
             },
             "Dark": {
-              "alias": "lapis/700"
+              "alias": "iris/700"
+            },
+            "Red–green · Light": {
+              "alias": "iris/300"
+            },
+            "Red–green · Dark": {
+              "alias": "iris/700"
+            },
+            "Blue–yellow · Light": {
+              "alias": "iris/300"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "iris/700"
+            },
+            "High contrast · Light": {
+              "alias": "iris/300"
+            },
+            "High contrast · Dark": {
+              "alias": "iris/700"
             }
           }
         },
@@ -1680,15 +3018,32 @@
           "name": "chart/heat/3",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-chart-heat-3)",
-            "iOS": "Color.dw.chartHeat3"
+            "WEB": "var(--ds-chart-heat-3)"
           },
           "values": {
             "Light": {
-              "alias": "lapis/600"
+              "alias": "iris/500"
             },
             "Dark": {
-              "alias": "lapis/500"
+              "alias": "iris/500"
+            },
+            "Red–green · Light": {
+              "alias": "iris/500"
+            },
+            "Red–green · Dark": {
+              "alias": "iris/500"
+            },
+            "Blue–yellow · Light": {
+              "alias": "iris/500"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "iris/500"
+            },
+            "High contrast · Light": {
+              "alias": "iris/500"
+            },
+            "High contrast · Dark": {
+              "alias": "iris/500"
             }
           }
         },
@@ -1696,15 +3051,32 @@
           "name": "chart/heat/4",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-chart-heat-4)",
-            "iOS": "Color.dw.chartHeat4"
+            "WEB": "var(--ds-chart-heat-4)"
           },
           "values": {
             "Light": {
-              "alias": "lapis/800"
+              "alias": "iris/700"
             },
             "Dark": {
-              "alias": "lapis/300"
+              "alias": "iris/300"
+            },
+            "Red–green · Light": {
+              "alias": "iris/700"
+            },
+            "Red–green · Dark": {
+              "alias": "iris/300"
+            },
+            "Blue–yellow · Light": {
+              "alias": "iris/700"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "iris/300"
+            },
+            "High contrast · Light": {
+              "alias": "iris/700"
+            },
+            "High contrast · Dark": {
+              "alias": "iris/300"
             }
           }
         },
@@ -1712,20 +3084,32 @@
           "name": "material/selected",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-material-selected)",
-            "iOS": "Color.dw.materialSelected"
+            "WEB": "var(--ds-material-selected)"
           },
           "values": {
-            "Light": "#FFFFFF",
-            "Dark": "#FFFFFF38"
+            "Light": {
+              "alias": "white"
+            },
+            "Dark": "#FFFFFF38",
+            "Red–green · Light": {
+              "alias": "white"
+            },
+            "Red–green · Dark": "#FFFFFF38",
+            "Blue–yellow · Light": {
+              "alias": "white"
+            },
+            "Blue–yellow · Dark": "#FFFFFF38",
+            "High contrast · Light": {
+              "alias": "white"
+            },
+            "High contrast · Dark": "#FFFFFF38"
           }
         },
         {
           "name": "border/input",
           "type": "COLOR",
           "codeSyntax": {
-            "WEB": "var(--ds-border-input)",
-            "iOS": "Color.dw.borderInput"
+            "WEB": "var(--ds-border-input)"
           },
           "values": {
             "Light": {
@@ -1733,6 +3117,944 @@
             },
             "Dark": {
               "alias": "ink/520"
+            },
+            "Red–green · Light": {
+              "alias": "ink/420"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/520"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/420"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/520"
+            },
+            "High contrast · Light": {
+              "alias": "ink/700"
+            },
+            "High contrast · Dark": {
+              "alias": "ink/300"
+            }
+          }
+        },
+        {
+          "name": "icon/hover",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-icon-hover)"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/700"
+            },
+            "Dark": {
+              "alias": "ink/200"
+            },
+            "Red–green · Light": {
+              "alias": "ink/700"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/200"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/700"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/200"
+            },
+            "High contrast · Light": {
+              "alias": "ink/700"
+            },
+            "High contrast · Dark": {
+              "alias": "ink/200"
+            }
+          }
+        },
+        {
+          "name": "icon/accent-hover",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-icon-accent-hover)"
+          },
+          "values": {
+            "Light": {
+              "alias": "accent/700"
+            },
+            "Dark": {
+              "alias": "accent/200"
+            },
+            "Red–green · Light": {
+              "alias": "accent/700"
+            },
+            "Red–green · Dark": {
+              "alias": "accent/200"
+            },
+            "Blue–yellow · Light": {
+              "alias": "accent/700"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "accent/200"
+            },
+            "High contrast · Light": {
+              "alias": "accent/700"
+            },
+            "High contrast · Dark": {
+              "alias": "accent/200"
+            }
+          }
+        },
+        {
+          "name": "icon/disabled",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-icon-disabled)"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/300"
+            },
+            "Dark": {
+              "alias": "ink/600"
+            },
+            "Red–green · Light": {
+              "alias": "ink/300"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/600"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/300"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/600"
+            },
+            "High contrast · Light": {
+              "alias": "ink/300"
+            },
+            "High contrast · Dark": {
+              "alias": "ink/600"
+            }
+          }
+        },
+        {
+          "name": "icon/success",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-icon-success)"
+          },
+          "values": {
+            "Light": {
+              "alias": "leaf/600"
+            },
+            "Dark": {
+              "alias": "leaf/300"
+            },
+            "Red–green · Light": "#0B96E6",
+            "Red–green · Dark": "#0DD7FF",
+            "Blue–yellow · Light": "#167A3E",
+            "Blue–yellow · Dark": "#3ECF7A",
+            "High contrast · Light": {
+              "alias": "leaf/700"
+            },
+            "High contrast · Dark": {
+              "alias": "leaf/200"
+            }
+          }
+        },
+        {
+          "name": "icon/warning",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-icon-warning)"
+          },
+          "values": {
+            "Light": {
+              "alias": "sun/600"
+            },
+            "Dark": {
+              "alias": "sun/300"
+            },
+            "Red–green · Light": "#804D00",
+            "Red–green · Dark": "#F0E442",
+            "Blue–yellow · Light": "#A34A00",
+            "Blue–yellow · Dark": "#FF9D4D",
+            "High contrast · Light": {
+              "alias": "sun/700"
+            },
+            "High contrast · Dark": {
+              "alias": "sun/200"
+            }
+          }
+        },
+        {
+          "name": "icon/danger",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-icon-danger)"
+          },
+          "values": {
+            "Light": {
+              "alias": "rose/600"
+            },
+            "Dark": {
+              "alias": "rose/300"
+            },
+            "Red–green · Light": "#E64D0B",
+            "Red–green · Dark": "#FF7A45",
+            "Blue–yellow · Light": "#C9183A",
+            "Blue–yellow · Dark": "#FF5C7A",
+            "High contrast · Light": {
+              "alias": "rose/700"
+            },
+            "High contrast · Dark": {
+              "alias": "rose/200"
+            }
+          }
+        },
+        {
+          "name": "bg/attention",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-bg-attention)"
+          },
+          "values": {
+            "Light": {
+              "alias": "sun/300"
+            },
+            "Dark": {
+              "alias": "sun/300"
+            },
+            "Red–green · Light": {
+              "alias": "sun/300"
+            },
+            "Red–green · Dark": {
+              "alias": "sun/300"
+            },
+            "Blue–yellow · Light": {
+              "alias": "sun/300"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "sun/300"
+            },
+            "High contrast · Light": {
+              "alias": "sun/300"
+            },
+            "High contrast · Dark": {
+              "alias": "sun/300"
+            }
+          }
+        },
+        {
+          "name": "text/on-attention",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-text-on-attention)"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/900"
+            },
+            "Dark": {
+              "alias": "ink/900"
+            },
+            "Red–green · Light": {
+              "alias": "ink/900"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/900"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/900"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/900"
+            },
+            "High contrast · Light": {
+              "alias": "ink/900"
+            },
+            "High contrast · Dark": {
+              "alias": "ink/900"
+            }
+          }
+        },
+        {
+          "name": "icon/on-status",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-icon-on-status)"
+          },
+          "values": {
+            "Light": {
+              "alias": "icon/on-accent"
+            },
+            "Dark": {
+              "alias": "ink/950"
+            },
+            "Red–green · Light": {
+              "alias": "icon/on-accent"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/950"
+            },
+            "Blue–yellow · Light": {
+              "alias": "icon/on-accent"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/950"
+            },
+            "High contrast · Light": {
+              "alias": "icon/on-accent"
+            },
+            "High contrast · Dark": {
+              "alias": "ink/950"
+            }
+          }
+        },
+        {
+          "name": "material/on-dark-fill",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-material-on-dark-fill)"
+          },
+          "values": {
+            "Light": "#FFFFFF29",
+            "Dark": "#FFFFFF29",
+            "Red–green · Light": "#FFFFFF29",
+            "Red–green · Dark": "#FFFFFF29",
+            "Blue–yellow · Light": "#FFFFFF29",
+            "Blue–yellow · Dark": "#FFFFFF29",
+            "High contrast · Light": "#FFFFFF29",
+            "High contrast · Dark": "#FFFFFF29"
+          }
+        },
+        {
+          "name": "glow/iris",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-glow-iris)"
+          },
+          "values": {
+            "Light": "#7B6CF633",
+            "Dark": "#7B6CF647",
+            "Red–green · Light": "#7B6CF633",
+            "Red–green · Dark": "#7B6CF647",
+            "Blue–yellow · Light": "#7B6CF633",
+            "Blue–yellow · Dark": "#7B6CF647",
+            "High contrast · Light": "#7B6CF60D",
+            "High contrast · Dark": "#7B6CF60D"
+          }
+        },
+        {
+          "name": "glow/teal",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-glow-teal)"
+          },
+          "values": {
+            "Light": "#2EB8C424",
+            "Dark": "#2EB8C42E",
+            "Red–green · Light": "#2EB8C424",
+            "Red–green · Dark": "#2EB8C42E",
+            "Blue–yellow · Light": "#2EB8C424",
+            "Blue–yellow · Dark": "#2EB8C42E",
+            "High contrast · Light": "#2EB8C40D",
+            "High contrast · Dark": "#2EB8C40D"
+          }
+        },
+        {
+          "name": "glow/rose",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-glow-rose)"
+          },
+          "values": {
+            "Light": "#F2709C1C",
+            "Dark": "#F2709C29",
+            "Red–green · Light": "#F2709C1C",
+            "Red–green · Dark": "#F2709C29",
+            "Blue–yellow · Light": "#F2709C1C",
+            "Blue–yellow · Dark": "#F2709C29",
+            "High contrast · Light": "#F2709C0D",
+            "High contrast · Dark": "#F2709C0D"
+          }
+        },
+        {
+          "name": "wallpaper/base-start",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-wallpaper-base-start)"
+          },
+          "values": {
+            "Light": {
+              "alias": "iris/50"
+            },
+            "Dark": {
+              "alias": "ink/950"
+            },
+            "Red–green · Light": {
+              "alias": "iris/50"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/950"
+            },
+            "Blue–yellow · Light": {
+              "alias": "iris/50"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/950"
+            },
+            "High contrast · Light": {
+              "alias": "iris/50"
+            },
+            "High contrast · Dark": {
+              "alias": "ink/950"
+            }
+          }
+        },
+        {
+          "name": "wallpaper/base-end",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-wallpaper-base-end)"
+          },
+          "values": {
+            "Light": {
+              "alias": "iris/100"
+            },
+            "Dark": {
+              "alias": "brand/plum"
+            },
+            "Red–green · Light": {
+              "alias": "iris/100"
+            },
+            "Red–green · Dark": {
+              "alias": "brand/plum"
+            },
+            "Blue–yellow · Light": {
+              "alias": "iris/100"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "brand/plum"
+            },
+            "High contrast · Light": {
+              "alias": "iris/100"
+            },
+            "High contrast · Dark": {
+              "alias": "brand/plum"
+            }
+          }
+        },
+        {
+          "name": "wallpaper/glow-1",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-wallpaper-glow-1)"
+          },
+          "values": {
+            "Light": "#8F8DFF73",
+            "Dark": "#5F42ED8C",
+            "Red–green · Light": "#8F8DFF73",
+            "Red–green · Dark": "#5F42ED8C",
+            "Blue–yellow · Light": "#8F8DFF73",
+            "Blue–yellow · Dark": "#5F42ED8C",
+            "High contrast · Light": "#8F8DFF73",
+            "High contrast · Dark": "#5F42ED8C"
+          }
+        },
+        {
+          "name": "wallpaper/glow-2",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-wallpaper-glow-2)"
+          },
+          "values": {
+            "Light": "#8EE2EA59",
+            "Dark": "#00CAD847",
+            "Red–green · Light": "#8EE2EA59",
+            "Red–green · Dark": "#00CAD847",
+            "Blue–yellow · Light": "#8EE2EA59",
+            "Blue–yellow · Dark": "#00CAD847",
+            "High contrast · Light": "#8EE2EA59",
+            "High contrast · Dark": "#00CAD847"
+          }
+        },
+        {
+          "name": "wallpaper/ring",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-wallpaper-ring)"
+          },
+          "values": {
+            "Light": "#5F42ED0F",
+            "Dark": "#FFFFFF0D",
+            "Red–green · Light": "#5F42ED0F",
+            "Red–green · Dark": "#FFFFFF0D",
+            "Blue–yellow · Light": "#5F42ED0F",
+            "Blue–yellow · Dark": "#FFFFFF0D",
+            "High contrast · Light": "#5F42ED0F",
+            "High contrast · Dark": "#FFFFFF0D"
+          }
+        },
+        {
+          "name": "wallpaper/wave-1-start",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-wallpaper-wave-1-start)"
+          },
+          "values": {
+            "Light": "#CED1FFE5",
+            "Dark": "#6D58FF8C",
+            "Red–green · Light": "#CED1FFE5",
+            "Red–green · Dark": "#6D58FF8C",
+            "Blue–yellow · Light": "#CED1FFE5",
+            "Blue–yellow · Dark": "#6D58FF8C",
+            "High contrast · Light": "#CED1FFE5",
+            "High contrast · Dark": "#6D58FF8C"
+          }
+        },
+        {
+          "name": "wallpaper/wave-1-mid",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-wallpaper-wave-1-mid)"
+          },
+          "values": {
+            "Light": "#E6E8FFCC",
+            "Dark": "#ADB0FF73",
+            "Red–green · Light": "#E6E8FFCC",
+            "Red–green · Dark": "#ADB0FF73",
+            "Blue–yellow · Light": "#E6E8FFCC",
+            "Blue–yellow · Dark": "#ADB0FF73",
+            "High contrast · Light": "#E6E8FFCC",
+            "High contrast · Dark": "#ADB0FF73"
+          }
+        },
+        {
+          "name": "wallpaper/wave-1-end",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-wallpaper-wave-1-end)"
+          },
+          "values": {
+            "Light": "#C6F2F6B2",
+            "Dark": "#8EE2EA59",
+            "Red–green · Light": "#C6F2F6B2",
+            "Red–green · Dark": "#8EE2EA59",
+            "Blue–yellow · Light": "#C6F2F6B2",
+            "Blue–yellow · Dark": "#8EE2EA59",
+            "High contrast · Light": "#C6F2F6B2",
+            "High contrast · Dark": "#8EE2EA59"
+          }
+        },
+        {
+          "name": "wallpaper/wave-2-start",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-wallpaper-wave-2-start)"
+          },
+          "values": {
+            "Light": "#8F8DFFBF",
+            "Dark": "#4021AED9",
+            "Red–green · Light": "#8F8DFFBF",
+            "Red–green · Dark": "#4021AED9",
+            "Blue–yellow · Light": "#8F8DFFBF",
+            "Blue–yellow · Dark": "#4021AED9",
+            "High contrast · Light": "#8F8DFFBF",
+            "High contrast · Dark": "#4021AED9"
+          }
+        },
+        {
+          "name": "wallpaper/wave-2-mid",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-wallpaper-wave-2-mid)"
+          },
+          "values": {
+            "Light": "#ADB0FFB2",
+            "Dark": "#6D58FFBF",
+            "Red–green · Light": "#ADB0FFB2",
+            "Red–green · Dark": "#6D58FFBF",
+            "Blue–yellow · Light": "#ADB0FFB2",
+            "Blue–yellow · Dark": "#6D58FFBF",
+            "High contrast · Light": "#ADB0FFB2",
+            "High contrast · Dark": "#6D58FFBF"
+          }
+        },
+        {
+          "name": "wallpaper/wave-2-end",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-wallpaper-wave-2-end)"
+          },
+          "values": {
+            "Light": "#8EE2EA99",
+            "Dark": "#00CAD88C",
+            "Red–green · Light": "#8EE2EA99",
+            "Red–green · Dark": "#00CAD88C",
+            "Blue–yellow · Light": "#8EE2EA99",
+            "Blue–yellow · Dark": "#00CAD88C",
+            "High contrast · Light": "#8EE2EA99",
+            "High contrast · Dark": "#00CAD88C"
+          }
+        },
+        {
+          "name": "wallpaper/wave-3-start",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-wallpaper-wave-3-start)"
+          },
+          "values": {
+            "Light": "#5F42ED8C",
+            "Dark": "#230E6AE5",
+            "Red–green · Light": "#5F42ED8C",
+            "Red–green · Dark": "#230E6AE5",
+            "Blue–yellow · Light": "#5F42ED8C",
+            "Blue–yellow · Dark": "#230E6AE5",
+            "High contrast · Light": "#5F42ED8C",
+            "High contrast · Dark": "#230E6AE5"
+          }
+        },
+        {
+          "name": "wallpaper/wave-3-mid",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-wallpaper-wave-3-mid)"
+          },
+          "values": {
+            "Light": "#8F8DFF80",
+            "Dark": "#5F42EDCC",
+            "Red–green · Light": "#8F8DFF80",
+            "Red–green · Dark": "#5F42EDCC",
+            "Blue–yellow · Light": "#8F8DFF80",
+            "Blue–yellow · Dark": "#5F42EDCC",
+            "High contrast · Light": "#8F8DFF80",
+            "High contrast · Dark": "#5F42EDCC"
+          }
+        },
+        {
+          "name": "wallpaper/wave-3-end",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-wallpaper-wave-3-end)"
+          },
+          "values": {
+            "Light": "#00CAD873",
+            "Dark": "#00AAB699",
+            "Red–green · Light": "#00CAD873",
+            "Red–green · Dark": "#00AAB699",
+            "Blue–yellow · Light": "#00CAD873",
+            "Blue–yellow · Dark": "#00AAB699",
+            "High contrast · Light": "#00CAD873",
+            "High contrast · Dark": "#00AAB699"
+          }
+        },
+        {
+          "name": "wallpaper/edge-1",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-wallpaper-edge-1)"
+          },
+          "values": {
+            "Light": "#FFFFFFD9",
+            "Dark": "#FFFFFF59",
+            "Red–green · Light": "#FFFFFFD9",
+            "Red–green · Dark": "#FFFFFF59",
+            "Blue–yellow · Light": "#FFFFFFD9",
+            "Blue–yellow · Dark": "#FFFFFF59",
+            "High contrast · Light": "#FFFFFFD9",
+            "High contrast · Dark": "#FFFFFF59"
+          }
+        },
+        {
+          "name": "wallpaper/edge-2",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-wallpaper-edge-2)"
+          },
+          "values": {
+            "Light": "#FFFFFF99",
+            "Dark": "#FFFFFF40",
+            "Red–green · Light": "#FFFFFF99",
+            "Red–green · Dark": "#FFFFFF40",
+            "Blue–yellow · Light": "#FFFFFF99",
+            "Blue–yellow · Dark": "#FFFFFF40",
+            "High contrast · Light": "#FFFFFF99",
+            "High contrast · Dark": "#FFFFFF40"
+          }
+        },
+        {
+          "name": "backdrop/scrim",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-backdrop-scrim)"
+          },
+          "values": {
+            "Light": "#FBF9F68C",
+            "Dark": "#13121880",
+            "Red–green · Light": "#FBF9F68C",
+            "Red–green · Dark": "#13121880",
+            "Blue–yellow · Light": "#FBF9F68C",
+            "Blue–yellow · Dark": "#13121880",
+            "High contrast · Light": "#FBF9F6E5",
+            "High contrast · Dark": "#131218E5"
+          }
+        },
+        {
+          "name": "brand/appearance",
+          "type": "STRING",
+          "codeSyntax": {},
+          "values": {
+            "Light": "Light",
+            "Dark": "Dark",
+            "Red–green · Light": "Light",
+            "Red–green · Dark": "Dark",
+            "Blue–yellow · Light": "Light",
+            "Blue–yellow · Dark": "Dark",
+            "High contrast · Light": "Light",
+            "High contrast · Dark": "Dark"
+          }
+        },
+        {
+          "name": "overlay/scrim",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-overlay-scrim)"
+          },
+          "values": {
+            "Light": "#00000052",
+            "Dark": "#00000052",
+            "Red–green · Light": "#00000052",
+            "Red–green · Dark": "#00000052",
+            "Blue–yellow · Light": "#00000052",
+            "Blue–yellow · Dark": "#00000052",
+            "High contrast · Light": "#00000080",
+            "High contrast · Dark": "#00000080"
+          }
+        },
+        {
+          "name": "overlay/scrim-subtle",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-overlay-scrim-subtle)"
+          },
+          "values": {
+            "Light": "#0000003D",
+            "Dark": "#0000003D",
+            "Red–green · Light": "#0000003D",
+            "Red–green · Dark": "#0000003D",
+            "Blue–yellow · Light": "#0000003D",
+            "Blue–yellow · Dark": "#0000003D",
+            "High contrast · Light": "#00000066",
+            "High contrast · Dark": "#00000066"
+          }
+        },
+        {
+          "name": "bg/system-dark",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-bg-system-dark)"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/950"
+            },
+            "Dark": {
+              "alias": "ink/950"
+            },
+            "Red–green · Light": {
+              "alias": "ink/950"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/950"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/950"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/950"
+            },
+            "High contrast · Light": {
+              "alias": "ink/950"
+            },
+            "High contrast · Dark": {
+              "alias": "ink/950"
+            }
+          }
+        },
+        {
+          "name": "text/on-dark",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-text-on-dark)"
+          },
+          "values": {
+            "Light": "#FFFFFF",
+            "Dark": "#FFFFFF",
+            "Red–green · Light": "#FFFFFF",
+            "Red–green · Dark": "#FFFFFF",
+            "Blue–yellow · Light": "#FFFFFF",
+            "Blue–yellow · Dark": "#FFFFFF",
+            "High contrast · Light": "#FFFFFF",
+            "High contrast · Dark": "#FFFFFF"
+          }
+        },
+        {
+          "name": "text/on-dark-secondary",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-text-on-dark-secondary)"
+          },
+          "values": {
+            "Light": "#FFFFFF99",
+            "Dark": "#FFFFFF99",
+            "Red–green · Light": "#FFFFFF99",
+            "Red–green · Dark": "#FFFFFF99",
+            "Blue–yellow · Light": "#FFFFFF99",
+            "Blue–yellow · Dark": "#FFFFFF99",
+            "High contrast · Light": "#FFFFFFCC",
+            "High contrast · Dark": "#FFFFFFCC"
+          }
+        },
+        {
+          "name": "material/on-dark-fill-subtle",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-material-on-dark-fill-subtle)"
+          },
+          "values": {
+            "Light": "#FFFFFF0F",
+            "Dark": "#FFFFFF0F",
+            "Red–green · Light": "#FFFFFF0F",
+            "Red–green · Dark": "#FFFFFF0F",
+            "Blue–yellow · Light": "#FFFFFF0F",
+            "Blue–yellow · Dark": "#FFFFFF0F",
+            "High contrast · Light": "#FFFFFF1A",
+            "High contrast · Dark": "#FFFFFF1A"
+          }
+        },
+        {
+          "name": "border/on-dark",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-border-on-dark)"
+          },
+          "values": {
+            "Light": "#FFFFFF1F",
+            "Dark": "#FFFFFF1F",
+            "Red–green · Light": "#FFFFFF1F",
+            "Red–green · Dark": "#FFFFFF1F",
+            "Blue–yellow · Light": "#FFFFFF1F",
+            "Blue–yellow · Dark": "#FFFFFF1F",
+            "High contrast · Light": "#FFFFFF4D",
+            "High contrast · Dark": "#FFFFFF4D"
+          }
+        },
+        {
+          "name": "material/glass-dark",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-material-glass-dark)"
+          },
+          "values": {
+            "Light": "#131218B8",
+            "Dark": "#131218B8",
+            "Red–green · Light": "#131218B8",
+            "Red–green · Dark": "#131218B8",
+            "Blue–yellow · Light": "#131218B8",
+            "Blue–yellow · Dark": "#131218B8",
+            "High contrast · Light": "#131218EB",
+            "High contrast · Dark": "#131218EB"
+          }
+        },
+        {
+          "name": "bg/neutral-subtle",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-bg-neutral-subtle)"
+          },
+          "values": {
+            "Light": {
+              "alias": "ink/100"
+            },
+            "Dark": {
+              "alias": "ink/825"
+            },
+            "Red–green · Light": {
+              "alias": "ink/100"
+            },
+            "Red–green · Dark": {
+              "alias": "ink/825"
+            },
+            "Blue–yellow · Light": {
+              "alias": "ink/100"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "ink/825"
+            },
+            "High contrast · Light": {
+              "alias": "ink/100"
+            },
+            "High contrast · Dark": {
+              "alias": "ink/825"
+            }
+          }
+        },
+        {
+          "name": "text/running",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-text-running)"
+          },
+          "values": {
+            "Light": {
+              "alias": "teal/600"
+            },
+            "Dark": {
+              "alias": "teal/300"
+            },
+            "Red–green · Light": "#2F49C4",
+            "Red–green · Dark": "#829BF2",
+            "Blue–yellow · Light": "#2F49C4",
+            "Blue–yellow · Dark": "#869CF6",
+            "High contrast · Light": {
+              "alias": "teal/700"
+            },
+            "High contrast · Dark": {
+              "alias": "teal/200"
+            }
+          }
+        },
+        {
+          "name": "material/hardware",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-material-hardware)"
+          },
+          "values": {
+            "Light": {
+              "alias": "black"
+            },
+            "Dark": {
+              "alias": "black"
+            },
+            "Red–green · Light": {
+              "alias": "black"
+            },
+            "Red–green · Dark": {
+              "alias": "black"
+            },
+            "Blue–yellow · Light": {
+              "alias": "black"
+            },
+            "Blue–yellow · Dark": {
+              "alias": "black"
+            },
+            "High contrast · Light": {
+              "alias": "black"
+            },
+            "High contrast · Dark": {
+              "alias": "black"
             }
           }
         }
@@ -1748,8 +4070,7 @@
           "name": "space/0",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-space-0)",
-            "iOS": "CGFloat.dw.space0"
+            "WEB": "var(--ds-space-0)"
           },
           "values": {
             "Default": 0
@@ -1759,8 +4080,7 @@
           "name": "space/2",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-space-2)",
-            "iOS": "CGFloat.dw.space2"
+            "WEB": "var(--ds-space-2)"
           },
           "values": {
             "Default": 2
@@ -1770,8 +4090,7 @@
           "name": "space/4",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-space-4)",
-            "iOS": "CGFloat.dw.space4"
+            "WEB": "var(--ds-space-4)"
           },
           "values": {
             "Default": 4
@@ -1781,8 +4100,7 @@
           "name": "space/6",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-space-6)",
-            "iOS": "CGFloat.dw.space6"
+            "WEB": "var(--ds-space-6)"
           },
           "values": {
             "Default": 6
@@ -1792,8 +4110,7 @@
           "name": "space/8",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-space-8)",
-            "iOS": "CGFloat.dw.space8"
+            "WEB": "var(--ds-space-8)"
           },
           "values": {
             "Default": 8
@@ -1803,8 +4120,7 @@
           "name": "space/10",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-space-10)",
-            "iOS": "CGFloat.dw.space10"
+            "WEB": "var(--ds-space-10)"
           },
           "values": {
             "Default": 10
@@ -1814,8 +4130,7 @@
           "name": "space/12",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-space-12)",
-            "iOS": "CGFloat.dw.space12"
+            "WEB": "var(--ds-space-12)"
           },
           "values": {
             "Default": 12
@@ -1825,8 +4140,7 @@
           "name": "space/16",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-space-16)",
-            "iOS": "CGFloat.dw.space16"
+            "WEB": "var(--ds-space-16)"
           },
           "values": {
             "Default": 16
@@ -1836,8 +4150,7 @@
           "name": "space/20",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-space-20)",
-            "iOS": "CGFloat.dw.space20"
+            "WEB": "var(--ds-space-20)"
           },
           "values": {
             "Default": 20
@@ -1847,8 +4160,7 @@
           "name": "space/24",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-space-24)",
-            "iOS": "CGFloat.dw.space24"
+            "WEB": "var(--ds-space-24)"
           },
           "values": {
             "Default": 24
@@ -1858,8 +4170,7 @@
           "name": "space/32",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-space-32)",
-            "iOS": "CGFloat.dw.space32"
+            "WEB": "var(--ds-space-32)"
           },
           "values": {
             "Default": 32
@@ -1869,8 +4180,7 @@
           "name": "space/40",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-space-40)",
-            "iOS": "CGFloat.dw.space40"
+            "WEB": "var(--ds-space-40)"
           },
           "values": {
             "Default": 40
@@ -1880,8 +4190,7 @@
           "name": "space/48",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-space-48)",
-            "iOS": "CGFloat.dw.space48"
+            "WEB": "var(--ds-space-48)"
           },
           "values": {
             "Default": 48
@@ -1891,8 +4200,7 @@
           "name": "space/64",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-space-64)",
-            "iOS": "CGFloat.dw.space64"
+            "WEB": "var(--ds-space-64)"
           },
           "values": {
             "Default": 64
@@ -1902,8 +4210,7 @@
           "name": "radius/xs",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-radius-xs)",
-            "iOS": "CGFloat.dw.radiusXs"
+            "WEB": "var(--ds-radius-xs)"
           },
           "values": {
             "Default": 4
@@ -1913,8 +4220,7 @@
           "name": "radius/sm",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-radius-sm)",
-            "iOS": "CGFloat.dw.radiusSm"
+            "WEB": "var(--ds-radius-sm)"
           },
           "values": {
             "Default": 6
@@ -1924,8 +4230,7 @@
           "name": "radius/md",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-radius-md)",
-            "iOS": "CGFloat.dw.radiusMd"
+            "WEB": "var(--ds-radius-md)"
           },
           "values": {
             "Default": 8
@@ -1935,8 +4240,7 @@
           "name": "radius/lg",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-radius-lg)",
-            "iOS": "CGFloat.dw.radiusLg"
+            "WEB": "var(--ds-radius-lg)"
           },
           "values": {
             "Default": 12
@@ -1946,8 +4250,7 @@
           "name": "radius/xl",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-radius-xl)",
-            "iOS": "CGFloat.dw.radiusXl"
+            "WEB": "var(--ds-radius-xl)"
           },
           "values": {
             "Default": 16
@@ -1957,8 +4260,7 @@
           "name": "radius/2xl",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-radius-2xl)",
-            "iOS": "CGFloat.dw.radius2xl"
+            "WEB": "var(--ds-radius-2xl)"
           },
           "values": {
             "Default": 24
@@ -1968,8 +4270,7 @@
           "name": "radius/full",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-radius-full)",
-            "iOS": "CGFloat.dw.radiusFull"
+            "WEB": "var(--ds-radius-full)"
           },
           "values": {
             "Default": 999
@@ -1979,8 +4280,7 @@
           "name": "layout/sidebar-expanded",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-layout-sidebar-expanded)",
-            "iOS": "CGFloat.dw.layoutSidebarExpanded"
+            "WEB": "var(--ds-layout-sidebar-expanded)"
           },
           "values": {
             "Default": 272
@@ -1990,8 +4290,7 @@
           "name": "layout/sidebar-collapsed",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-layout-sidebar-collapsed)",
-            "iOS": "CGFloat.dw.layoutSidebarCollapsed"
+            "WEB": "var(--ds-layout-sidebar-collapsed)"
           },
           "values": {
             "Default": 72
@@ -2001,8 +4300,7 @@
           "name": "layout/window-inset",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-layout-window-inset)",
-            "iOS": "CGFloat.dw.layoutWindowInset"
+            "WEB": "var(--ds-layout-window-inset)"
           },
           "values": {
             "Default": 8
@@ -2012,8 +4310,7 @@
           "name": "layout/content-gutter",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-layout-content-gutter)",
-            "iOS": "CGFloat.dw.layoutContentGutter"
+            "WEB": "var(--ds-layout-content-gutter)"
           },
           "values": {
             "Default": 16
@@ -2023,8 +4320,7 @@
           "name": "layout/content-max",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-layout-content-max)",
-            "iOS": "CGFloat.dw.layoutContentMax"
+            "WEB": "var(--ds-layout-content-max)"
           },
           "values": {
             "Default": 1280
@@ -2034,11 +4330,50 @@
           "name": "layout/auto-collapse",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-layout-auto-collapse)",
-            "iOS": "CGFloat.dw.layoutAutoCollapse"
+            "WEB": "var(--ds-layout-auto-collapse)"
           },
           "values": {
             "Default": 1200
+          }
+        },
+        {
+          "name": "space/1",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--ds-space-1)"
+          },
+          "values": {
+            "Default": 1
+          }
+        },
+        {
+          "name": "space/80",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--ds-space-80)"
+          },
+          "values": {
+            "Default": 80
+          }
+        },
+        {
+          "name": "space/96",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--ds-space-96)"
+          },
+          "values": {
+            "Default": 96
+          }
+        },
+        {
+          "name": "space/120",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--ds-space-120)"
+          },
+          "values": {
+            "Default": 120
           }
         }
       ]
@@ -2054,11 +4389,10 @@
           "name": "font/sans",
           "type": "STRING",
           "codeSyntax": {
-            "WEB": "var(--ds-font-sans)",
-            "iOS": "dwLanguage.fontSans"
+            "WEB": "var(--ds-font-sans)"
           },
           "values": {
-            "English": "Geist",
+            "English": "Readex Pro",
             "العربية": "Readex Pro"
           }
         },
@@ -2066,8 +4400,7 @@
           "name": "type/display/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-display-lh)",
-            "iOS": "dwLanguage.displayLineHeight"
+            "WEB": "var(--ds-type-display-line-height)"
           },
           "values": {
             "English": 40,
@@ -2078,8 +4411,7 @@
           "name": "type/display/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-display-ls)",
-            "iOS": "dwLanguage.displayLetterSpacing"
+            "WEB": "var(--ds-type-display-letter-spacing)"
           },
           "values": {
             "English": -0.8,
@@ -2090,8 +4422,7 @@
           "name": "type/title-l/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-title-l-lh)",
-            "iOS": "dwLanguage.titleLLineHeight"
+            "WEB": "var(--ds-type-title-l-line-height)"
           },
           "values": {
             "English": 32,
@@ -2102,8 +4433,7 @@
           "name": "type/title-l/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-title-l-ls)",
-            "iOS": "dwLanguage.titleLLetterSpacing"
+            "WEB": "var(--ds-type-title-l-letter-spacing)"
           },
           "values": {
             "English": -0.4,
@@ -2114,8 +4444,7 @@
           "name": "type/title-m/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-title-m-lh)",
-            "iOS": "dwLanguage.titleMLineHeight"
+            "WEB": "var(--ds-type-title-m-line-height)"
           },
           "values": {
             "English": 26,
@@ -2126,8 +4455,7 @@
           "name": "type/title-m/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-title-m-ls)",
-            "iOS": "dwLanguage.titleMLetterSpacing"
+            "WEB": "var(--ds-type-title-m-letter-spacing)"
           },
           "values": {
             "English": -0.2,
@@ -2138,8 +4466,7 @@
           "name": "type/title-s/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-title-s-lh)",
-            "iOS": "dwLanguage.titleSLineHeight"
+            "WEB": "var(--ds-type-title-s-line-height)"
           },
           "values": {
             "English": 22,
@@ -2150,8 +4477,7 @@
           "name": "type/title-s/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-title-s-ls)",
-            "iOS": "dwLanguage.titleSLetterSpacing"
+            "WEB": "var(--ds-type-title-s-letter-spacing)"
           },
           "values": {
             "English": -0.1,
@@ -2162,8 +4488,7 @@
           "name": "type/body-m/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-body-m-lh)",
-            "iOS": "dwLanguage.bodyMLineHeight"
+            "WEB": "var(--ds-type-body-m-line-height)"
           },
           "values": {
             "English": 20,
@@ -2174,8 +4499,7 @@
           "name": "type/body-m/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-body-m-ls)",
-            "iOS": "dwLanguage.bodyMLetterSpacing"
+            "WEB": "var(--ds-type-body-m-letter-spacing)"
           },
           "values": {
             "English": 0,
@@ -2186,8 +4510,7 @@
           "name": "type/body-m-strong/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-body-m-strong-lh)",
-            "iOS": "dwLanguage.bodyMStrongLineHeight"
+            "WEB": "var(--ds-type-body-m-strong-line-height)"
           },
           "values": {
             "English": 20,
@@ -2198,8 +4521,7 @@
           "name": "type/body-m-strong/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-body-m-strong-ls)",
-            "iOS": "dwLanguage.bodyMStrongLetterSpacing"
+            "WEB": "var(--ds-type-body-m-strong-letter-spacing)"
           },
           "values": {
             "English": 0,
@@ -2210,8 +4532,7 @@
           "name": "type/body-s/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-body-s-lh)",
-            "iOS": "dwLanguage.bodySLineHeight"
+            "WEB": "var(--ds-type-body-s-line-height)"
           },
           "values": {
             "English": 18,
@@ -2222,8 +4543,7 @@
           "name": "type/body-s/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-body-s-ls)",
-            "iOS": "dwLanguage.bodySLetterSpacing"
+            "WEB": "var(--ds-type-body-s-letter-spacing)"
           },
           "values": {
             "English": 0,
@@ -2234,8 +4554,7 @@
           "name": "type/body-s-strong/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-body-s-strong-lh)",
-            "iOS": "dwLanguage.bodySStrongLineHeight"
+            "WEB": "var(--ds-type-body-s-strong-line-height)"
           },
           "values": {
             "English": 18,
@@ -2246,8 +4565,7 @@
           "name": "type/body-s-strong/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-body-s-strong-ls)",
-            "iOS": "dwLanguage.bodySStrongLetterSpacing"
+            "WEB": "var(--ds-type-body-s-strong-letter-spacing)"
           },
           "values": {
             "English": 0,
@@ -2258,8 +4576,7 @@
           "name": "type/caption/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-caption-lh)",
-            "iOS": "dwLanguage.captionLineHeight"
+            "WEB": "var(--ds-type-caption-line-height)"
           },
           "values": {
             "English": 16,
@@ -2270,8 +4587,7 @@
           "name": "type/caption/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-caption-ls)",
-            "iOS": "dwLanguage.captionLetterSpacing"
+            "WEB": "var(--ds-type-caption-letter-spacing)"
           },
           "values": {
             "English": 0,
@@ -2282,8 +4598,7 @@
           "name": "type/caption-strong/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-caption-strong-lh)",
-            "iOS": "dwLanguage.captionStrongLineHeight"
+            "WEB": "var(--ds-type-caption-strong-line-height)"
           },
           "values": {
             "English": 16,
@@ -2294,8 +4609,7 @@
           "name": "type/caption-strong/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-caption-strong-ls)",
-            "iOS": "dwLanguage.captionStrongLetterSpacing"
+            "WEB": "var(--ds-type-caption-strong-letter-spacing)"
           },
           "values": {
             "English": 0,
@@ -2306,8 +4620,7 @@
           "name": "type/overline/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-overline-lh)",
-            "iOS": "dwLanguage.overlineLineHeight"
+            "WEB": "var(--ds-type-overline-line-height)"
           },
           "values": {
             "English": 16,
@@ -2318,8 +4631,7 @@
           "name": "type/overline/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-overline-ls)",
-            "iOS": "dwLanguage.overlineLetterSpacing"
+            "WEB": "var(--ds-type-overline-letter-spacing)"
           },
           "values": {
             "English": 0.6,
@@ -2330,8 +4642,7 @@
           "name": "type/ios-large-title/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-large-title-lh)",
-            "iOS": "dwLanguage.iosLargeTitleLineHeight"
+            "WEB": "var(--ds-type-ios-large-title-line-height)"
           },
           "values": {
             "English": 41,
@@ -2342,8 +4653,7 @@
           "name": "type/ios-large-title/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-large-title-ls)",
-            "iOS": "dwLanguage.iosLargeTitleLetterSpacing"
+            "WEB": "var(--ds-type-ios-large-title-letter-spacing)"
           },
           "values": {
             "English": 0.4,
@@ -2354,8 +4664,7 @@
           "name": "type/ios-title-2/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-title-2-lh)",
-            "iOS": "dwLanguage.iosTitle2LineHeight"
+            "WEB": "var(--ds-type-ios-title-2-line-height)"
           },
           "values": {
             "English": 28,
@@ -2366,8 +4675,7 @@
           "name": "type/ios-title-2/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-title-2-ls)",
-            "iOS": "dwLanguage.iosTitle2LetterSpacing"
+            "WEB": "var(--ds-type-ios-title-2-letter-spacing)"
           },
           "values": {
             "English": -0.3,
@@ -2378,8 +4686,7 @@
           "name": "type/ios-headline/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-headline-lh)",
-            "iOS": "dwLanguage.iosHeadlineLineHeight"
+            "WEB": "var(--ds-type-ios-headline-line-height)"
           },
           "values": {
             "English": 22,
@@ -2390,8 +4697,7 @@
           "name": "type/ios-headline/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-headline-ls)",
-            "iOS": "dwLanguage.iosHeadlineLetterSpacing"
+            "WEB": "var(--ds-type-ios-headline-letter-spacing)"
           },
           "values": {
             "English": -0.4,
@@ -2402,8 +4708,7 @@
           "name": "type/ios-body/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-body-lh)",
-            "iOS": "dwLanguage.iosBodyLineHeight"
+            "WEB": "var(--ds-type-ios-body-line-height)"
           },
           "values": {
             "English": 22,
@@ -2414,8 +4719,7 @@
           "name": "type/ios-body/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-body-ls)",
-            "iOS": "dwLanguage.iosBodyLetterSpacing"
+            "WEB": "var(--ds-type-ios-body-letter-spacing)"
           },
           "values": {
             "English": -0.4,
@@ -2426,8 +4730,7 @@
           "name": "type/ios-callout/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-callout-lh)",
-            "iOS": "dwLanguage.iosCalloutLineHeight"
+            "WEB": "var(--ds-type-ios-callout-line-height)"
           },
           "values": {
             "English": 21,
@@ -2438,8 +4741,7 @@
           "name": "type/ios-callout/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-callout-ls)",
-            "iOS": "dwLanguage.iosCalloutLetterSpacing"
+            "WEB": "var(--ds-type-ios-callout-letter-spacing)"
           },
           "values": {
             "English": -0.3,
@@ -2450,8 +4752,7 @@
           "name": "type/ios-subheadline/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-subheadline-lh)",
-            "iOS": "dwLanguage.iosSubheadlineLineHeight"
+            "WEB": "var(--ds-type-ios-subheadline-line-height)"
           },
           "values": {
             "English": 20,
@@ -2462,8 +4763,7 @@
           "name": "type/ios-subheadline/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-subheadline-ls)",
-            "iOS": "dwLanguage.iosSubheadlineLetterSpacing"
+            "WEB": "var(--ds-type-ios-subheadline-letter-spacing)"
           },
           "values": {
             "English": -0.2,
@@ -2474,8 +4774,7 @@
           "name": "type/ios-subheadline-strong/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-subheadline-strong-lh)",
-            "iOS": "dwLanguage.iosSubheadlineStrongLineHeight"
+            "WEB": "var(--ds-type-ios-subheadline-strong-line-height)"
           },
           "values": {
             "English": 20,
@@ -2486,8 +4785,7 @@
           "name": "type/ios-subheadline-strong/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-subheadline-strong-ls)",
-            "iOS": "dwLanguage.iosSubheadlineStrongLetterSpacing"
+            "WEB": "var(--ds-type-ios-subheadline-strong-letter-spacing)"
           },
           "values": {
             "English": -0.2,
@@ -2498,8 +4796,7 @@
           "name": "type/ios-footnote/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-footnote-lh)",
-            "iOS": "dwLanguage.iosFootnoteLineHeight"
+            "WEB": "var(--ds-type-ios-footnote-line-height)"
           },
           "values": {
             "English": 18,
@@ -2510,8 +4807,7 @@
           "name": "type/ios-footnote/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-footnote-ls)",
-            "iOS": "dwLanguage.iosFootnoteLetterSpacing"
+            "WEB": "var(--ds-type-ios-footnote-letter-spacing)"
           },
           "values": {
             "English": -0.1,
@@ -2522,8 +4818,7 @@
           "name": "type/ios-caption/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-caption-lh)",
-            "iOS": "dwLanguage.iosCaptionLineHeight"
+            "WEB": "var(--ds-type-ios-caption-line-height)"
           },
           "values": {
             "English": 16,
@@ -2534,8 +4829,7 @@
           "name": "type/ios-caption/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-caption-ls)",
-            "iOS": "dwLanguage.iosCaptionLetterSpacing"
+            "WEB": "var(--ds-type-ios-caption-letter-spacing)"
           },
           "values": {
             "English": 0,
@@ -2546,8 +4840,7 @@
           "name": "type/ios-caption-strong/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-caption-strong-lh)",
-            "iOS": "dwLanguage.iosCaptionStrongLineHeight"
+            "WEB": "var(--ds-type-ios-caption-strong-line-height)"
           },
           "values": {
             "English": 16,
@@ -2558,8 +4851,7 @@
           "name": "type/ios-caption-strong/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-ios-caption-strong-ls)",
-            "iOS": "dwLanguage.iosCaptionStrongLetterSpacing"
+            "WEB": "var(--ds-type-ios-caption-strong-letter-spacing)"
           },
           "values": {
             "English": 0,
@@ -2570,8 +4862,7 @@
           "name": "type/hero/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-hero-lh)",
-            "iOS": "dwLanguage.heroLineHeight"
+            "WEB": "var(--ds-type-hero-line-height)"
           },
           "values": {
             "English": 62,
@@ -2582,8 +4873,7 @@
           "name": "type/hero/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-hero-ls)",
-            "iOS": "dwLanguage.heroLetterSpacing"
+            "WEB": "var(--ds-type-hero-letter-spacing)"
           },
           "values": {
             "English": -1.8,
@@ -2594,8 +4884,7 @@
           "name": "type/title-xl/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-title-xl-lh)",
-            "iOS": "dwLanguage.titleXlLineHeight"
+            "WEB": "var(--ds-type-title-xl-line-height)"
           },
           "values": {
             "English": 46,
@@ -2606,8 +4895,7 @@
           "name": "type/title-xl/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-title-xl-ls)",
-            "iOS": "dwLanguage.titleXlLetterSpacing"
+            "WEB": "var(--ds-type-title-xl-letter-spacing)"
           },
           "values": {
             "English": -1.2,
@@ -2618,8 +4906,7 @@
           "name": "type/body-l/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-body-l-lh)",
-            "iOS": "dwLanguage.bodyLLineHeight"
+            "WEB": "var(--ds-type-body-l-line-height)"
           },
           "values": {
             "English": 26,
@@ -2630,8 +4917,7 @@
           "name": "type/body-l/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-body-l-ls)",
-            "iOS": "dwLanguage.bodyLLetterSpacing"
+            "WEB": "var(--ds-type-body-l-letter-spacing)"
           },
           "values": {
             "English": -0.1,
@@ -2642,8 +4928,7 @@
           "name": "type/body-l-strong/line-height",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-body-l-strong-lh)",
-            "iOS": "dwLanguage.bodyLStrongLineHeight"
+            "WEB": "var(--ds-type-body-l-strong-line-height)"
           },
           "values": {
             "English": 26,
@@ -2654,12 +4939,804 @@
           "name": "type/body-l-strong/letter-spacing",
           "type": "FLOAT",
           "codeSyntax": {
-            "WEB": "var(--ds-body-l-strong-ls)",
-            "iOS": "dwLanguage.bodyLStrongLetterSpacing"
+            "WEB": "var(--ds-type-body-l-strong-letter-spacing)"
           },
           "values": {
             "English": -0.1,
             "العربية": 0
+          }
+        },
+        {
+          "name": "font/mono",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-mono)"
+          },
+          "values": {
+            "English": "IBM Plex Mono",
+            "العربية": "IBM Plex Mono"
+          }
+        },
+        {
+          "name": "brand/name",
+          "type": "STRING",
+          "codeSyntax": {},
+          "values": {
+            "English": {
+              "alias": "name/latin"
+            },
+            "العربية": {
+              "alias": "name/arabic"
+            }
+          }
+        },
+        {
+          "name": "brand/name-latin",
+          "type": "STRING",
+          "codeSyntax": {},
+          "values": {
+            "English": {
+              "alias": "name/latin"
+            },
+            "العربية": {
+              "alias": "name/latin"
+            }
+          }
+        },
+        {
+          "name": "brand/name-arabic",
+          "type": "STRING",
+          "codeSyntax": {},
+          "values": {
+            "English": {
+              "alias": "name/arabic"
+            },
+            "العربية": {
+              "alias": "name/arabic"
+            }
+          }
+        },
+        {
+          "name": "assistant/name",
+          "type": "STRING",
+          "codeSyntax": {},
+          "values": {
+            "English": {
+              "alias": "assistant/latin"
+            },
+            "العربية": {
+              "alias": "assistant/arabic"
+            }
+          }
+        },
+        {
+          "name": "assistant/name-latin",
+          "type": "STRING",
+          "codeSyntax": {},
+          "values": {
+            "English": {
+              "alias": "assistant/latin"
+            },
+            "العربية": {
+              "alias": "assistant/latin"
+            }
+          }
+        },
+        {
+          "name": "assistant/name-arabic",
+          "type": "STRING",
+          "codeSyntax": {},
+          "values": {
+            "English": {
+              "alias": "assistant/arabic"
+            },
+            "العربية": {
+              "alias": "assistant/arabic"
+            }
+          }
+        },
+        {
+          "name": "type/ios-clock/line-height",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--ds-type-ios-clock-line-height)"
+          },
+          "values": {
+            "English": 110,
+            "العربية": 110
+          }
+        },
+        {
+          "name": "type/ios-clock/letter-spacing",
+          "type": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--ds-type-ios-clock-letter-spacing)"
+          },
+          "values": {
+            "English": 0.4,
+            "العربية": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accent",
+      "modes": [
+        "Iris",
+        "Teal",
+        "Leaf",
+        "Sunflower",
+        "Rose",
+        "Plum"
+      ],
+      "variables": [
+        {
+          "name": "accent/50",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-accent-50)"
+          },
+          "values": {
+            "Iris": {
+              "alias": "iris/50"
+            },
+            "Teal": {
+              "alias": "teal/50"
+            },
+            "Leaf": {
+              "alias": "leaf/50"
+            },
+            "Sunflower": {
+              "alias": "sun/50"
+            },
+            "Rose": {
+              "alias": "rose/50"
+            },
+            "Plum": {
+              "alias": "plum/50"
+            }
+          }
+        },
+        {
+          "name": "accent/200",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-accent-200)"
+          },
+          "values": {
+            "Iris": {
+              "alias": "iris/200"
+            },
+            "Teal": {
+              "alias": "teal/200"
+            },
+            "Leaf": {
+              "alias": "leaf/200"
+            },
+            "Sunflower": {
+              "alias": "sun/200"
+            },
+            "Rose": {
+              "alias": "rose/200"
+            },
+            "Plum": {
+              "alias": "plum/200"
+            }
+          }
+        },
+        {
+          "name": "accent/300",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-accent-300)"
+          },
+          "values": {
+            "Iris": {
+              "alias": "iris/300"
+            },
+            "Teal": {
+              "alias": "teal/300"
+            },
+            "Leaf": {
+              "alias": "leaf/300"
+            },
+            "Sunflower": {
+              "alias": "sun/300"
+            },
+            "Rose": {
+              "alias": "rose/300"
+            },
+            "Plum": {
+              "alias": "plum/300"
+            }
+          }
+        },
+        {
+          "name": "accent/400",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-accent-400)"
+          },
+          "values": {
+            "Iris": {
+              "alias": "iris/400"
+            },
+            "Teal": {
+              "alias": "teal/400"
+            },
+            "Leaf": {
+              "alias": "leaf/400"
+            },
+            "Sunflower": {
+              "alias": "sun/400"
+            },
+            "Rose": {
+              "alias": "rose/400"
+            },
+            "Plum": {
+              "alias": "plum/400"
+            }
+          }
+        },
+        {
+          "name": "accent/500",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-accent-500)"
+          },
+          "values": {
+            "Iris": {
+              "alias": "iris/500"
+            },
+            "Teal": {
+              "alias": "teal/500"
+            },
+            "Leaf": {
+              "alias": "leaf/500"
+            },
+            "Sunflower": {
+              "alias": "sun/500"
+            },
+            "Rose": {
+              "alias": "rose/500"
+            },
+            "Plum": {
+              "alias": "plum/500"
+            }
+          }
+        },
+        {
+          "name": "accent/600",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-accent-600)"
+          },
+          "values": {
+            "Iris": {
+              "alias": "iris/600"
+            },
+            "Teal": {
+              "alias": "teal/600"
+            },
+            "Leaf": {
+              "alias": "leaf/600"
+            },
+            "Sunflower": {
+              "alias": "sun/600"
+            },
+            "Rose": {
+              "alias": "rose/600"
+            },
+            "Plum": {
+              "alias": "plum/600"
+            }
+          }
+        },
+        {
+          "name": "accent/700",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-accent-700)"
+          },
+          "values": {
+            "Iris": {
+              "alias": "iris/700"
+            },
+            "Teal": {
+              "alias": "teal/700"
+            },
+            "Leaf": {
+              "alias": "leaf/700"
+            },
+            "Sunflower": {
+              "alias": "sun/700"
+            },
+            "Rose": {
+              "alias": "rose/700"
+            },
+            "Plum": {
+              "alias": "plum/700"
+            }
+          }
+        },
+        {
+          "name": "accent/800",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-accent-800)"
+          },
+          "values": {
+            "Iris": {
+              "alias": "iris/800"
+            },
+            "Teal": {
+              "alias": "teal/800"
+            },
+            "Leaf": {
+              "alias": "leaf/800"
+            },
+            "Sunflower": {
+              "alias": "sun/800"
+            },
+            "Rose": {
+              "alias": "rose/800"
+            },
+            "Plum": {
+              "alias": "plum/800"
+            }
+          }
+        },
+        {
+          "name": "accent/950",
+          "type": "COLOR",
+          "codeSyntax": {
+            "WEB": "var(--ds-accent-950)"
+          },
+          "values": {
+            "Iris": {
+              "alias": "iris/950"
+            },
+            "Teal": {
+              "alias": "teal/950"
+            },
+            "Leaf": {
+              "alias": "leaf/950"
+            },
+            "Sunflower": {
+              "alias": "sun/950"
+            },
+            "Rose": {
+              "alias": "rose/950"
+            },
+            "Plum": {
+              "alias": "plum/950"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Font options",
+      "modes": [
+        "Value"
+      ],
+      "variables": [
+        {
+          "name": "ui-ar/readex-pro",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-ui-ar-readex-pro)"
+          },
+          "values": {
+            "Value": "Readex Pro"
+          }
+        },
+        {
+          "name": "ui-ar/google-sans",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-ui-ar-google-sans)"
+          },
+          "values": {
+            "Value": "Google Sans"
+          }
+        },
+        {
+          "name": "ui-ar/rubik",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-ui-ar-rubik)"
+          },
+          "values": {
+            "Value": "Rubik"
+          }
+        },
+        {
+          "name": "ui-ar/tajawal",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-ui-ar-tajawal)"
+          },
+          "values": {
+            "Value": "Tajawal"
+          }
+        },
+        {
+          "name": "ui-ar/noto-sans-arabic",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-ui-ar-noto-sans-arabic)"
+          },
+          "values": {
+            "Value": "Noto Sans Arabic"
+          }
+        },
+        {
+          "name": "ui-ar/zain",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-ui-ar-zain)"
+          },
+          "values": {
+            "Value": "Zain"
+          }
+        },
+        {
+          "name": "ui-en/readex-pro",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-ui-en-readex-pro)"
+          },
+          "values": {
+            "Value": "Readex Pro"
+          }
+        },
+        {
+          "name": "ui-en/google-sans",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-ui-en-google-sans)"
+          },
+          "values": {
+            "Value": "Google Sans"
+          }
+        },
+        {
+          "name": "ui-en/google-sans-flex",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-ui-en-google-sans-flex)"
+          },
+          "values": {
+            "Value": "Google Sans Flex"
+          }
+        },
+        {
+          "name": "ui-en/roboto",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-ui-en-roboto)"
+          },
+          "values": {
+            "Value": "Roboto"
+          }
+        },
+        {
+          "name": "ui-en/open-sans",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-ui-en-open-sans)"
+          },
+          "values": {
+            "Value": "Open Sans"
+          }
+        },
+        {
+          "name": "ui-en/inter",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-ui-en-inter)"
+          },
+          "values": {
+            "Value": "Inter"
+          }
+        },
+        {
+          "name": "ui-en/arimo",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-ui-en-arimo)"
+          },
+          "values": {
+            "Value": "Arimo"
+          }
+        },
+        {
+          "name": "ui-en/noto-sans",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-ui-en-noto-sans)"
+          },
+          "values": {
+            "Value": "Noto Sans"
+          }
+        },
+        {
+          "name": "ui-en/raleway",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-ui-en-raleway)"
+          },
+          "values": {
+            "Value": "Raleway"
+          }
+        },
+        {
+          "name": "ui-en/rubik",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-ui-en-rubik)"
+          },
+          "values": {
+            "Value": "Rubik"
+          }
+        },
+        {
+          "name": "ui-en/ubuntu",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-ui-en-ubuntu)"
+          },
+          "values": {
+            "Value": "Ubuntu"
+          }
+        },
+        {
+          "name": "code/ibm-plex-mono",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-code-ibm-plex-mono)"
+          },
+          "values": {
+            "Value": "IBM Plex Mono"
+          }
+        },
+        {
+          "name": "code/jetbrains-mono",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-code-jetbrains-mono)"
+          },
+          "values": {
+            "Value": "JetBrains Mono"
+          }
+        },
+        {
+          "name": "code/source-code-pro",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-code-source-code-pro)"
+          },
+          "values": {
+            "Value": "Source Code Pro"
+          }
+        },
+        {
+          "name": "terminal/blexmono",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-terminal-blexmono)"
+          },
+          "values": {
+            "Value": "BlexMono Nerd Font Mono"
+          }
+        },
+        {
+          "name": "terminal/annotation-mono",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-terminal-annotation-mono)"
+          },
+          "values": {
+            "Value": "AnnotationM Nerd Font Mono"
+          }
+        },
+        {
+          "name": "terminal/adwaita-mono",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-terminal-adwaita-mono)"
+          },
+          "values": {
+            "Value": "AdwaitaMono Nerd Font Mono"
+          }
+        },
+        {
+          "name": "terminal/caskaydia-cove",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-terminal-caskaydia-cove)"
+          },
+          "values": {
+            "Value": "CaskaydiaCove Nerd Font Mono"
+          }
+        },
+        {
+          "name": "terminal/caskaydia-mono",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-terminal-caskaydia-mono)"
+          },
+          "values": {
+            "Value": "CaskaydiaMono Nerd Font Mono"
+          }
+        },
+        {
+          "name": "terminal/code-new-roman",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-terminal-code-new-roman)"
+          },
+          "values": {
+            "Value": "CodeNewRoman Nerd Font Mono"
+          }
+        },
+        {
+          "name": "terminal/comic-shanns-mono",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-terminal-comic-shanns-mono)"
+          },
+          "values": {
+            "Value": "ComicShannsMono Nerd Font Mono"
+          }
+        },
+        {
+          "name": "terminal/daddy-time-mono",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-terminal-daddy-time-mono)"
+          },
+          "values": {
+            "Value": "DaddyTimeMono Nerd Font Mono"
+          }
+        },
+        {
+          "name": "terminal/fira-code",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-terminal-fira-code)"
+          },
+          "values": {
+            "Value": "FiraCode Nerd Font Mono"
+          }
+        },
+        {
+          "name": "terminal/meslo-lgs",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-terminal-meslo-lgs)"
+          },
+          "values": {
+            "Value": "MesloLGS Nerd Font Mono"
+          }
+        },
+        {
+          "name": "terminal/sauce-code-pro",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-terminal-sauce-code-pro)"
+          },
+          "values": {
+            "Value": "SauceCodePro Nerd Font Mono"
+          }
+        },
+        {
+          "name": "expressive/momo-signature",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-expressive-momo-signature)"
+          },
+          "values": {
+            "Value": "Momo Signature"
+          }
+        },
+        {
+          "name": "expressive/agrave-pro",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-expressive-agrave-pro)"
+          },
+          "values": {
+            "Value": "Agrave Pro"
+          }
+        },
+        {
+          "name": "default/ui-ar",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-default-ui-ar)"
+          },
+          "values": {
+            "Value": {
+              "alias": "ui-ar/readex-pro"
+            }
+          }
+        },
+        {
+          "name": "default/ui-en",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-default-ui-en)"
+          },
+          "values": {
+            "Value": {
+              "alias": "ui-en/readex-pro"
+            }
+          }
+        },
+        {
+          "name": "default/code",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-default-code)"
+          },
+          "values": {
+            "Value": {
+              "alias": "code/ibm-plex-mono"
+            }
+          }
+        },
+        {
+          "name": "default/terminal",
+          "type": "STRING",
+          "codeSyntax": {
+            "WEB": "var(--ds-font-default-terminal)"
+          },
+          "values": {
+            "Value": {
+              "alias": "terminal/caskaydia-cove"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Brand",
+      "modes": [
+        "Value"
+      ],
+      "variables": [
+        {
+          "name": "name/latin",
+          "type": "STRING",
+          "codeSyntax": {},
+          "values": {
+            "Value": "Diwan"
+          }
+        },
+        {
+          "name": "name/arabic",
+          "type": "STRING",
+          "codeSyntax": {},
+          "values": {
+            "Value": "ديوان"
+          }
+        },
+        {
+          "name": "assistant/latin",
+          "type": "STRING",
+          "codeSyntax": {},
+          "values": {
+            "Value": "Robot"
+          }
+        },
+        {
+          "name": "assistant/arabic",
+          "type": "STRING",
+          "codeSyntax": {},
+          "values": {
+            "Value": "الروبوت"
           }
         }
       ]

@@ -14,8 +14,8 @@
   text-align: start;
   cursor: default;
   position: relative;
-  font: 400 14px / var(--ds-body-m-lh) var(--ds-font-sans);
-  letter-spacing: var(--ds-body-m-ls);
+  font: 400 14px / var(--ds-type-body-m-line-height) var(--ds-font-sans);
+  letter-spacing: var(--ds-type-body-m-letter-spacing);
 }
 .dw-nav-item__icon {
   flex-shrink: 0;
@@ -40,7 +40,7 @@
   box-shadow: var(--ds-ui-shadow-xs);
   color: var(--ds-text-primary);
   font-weight: 500;
-  letter-spacing: var(--ds-body-m-strong-ls);
+  letter-spacing: var(--ds-type-body-m-strong-letter-spacing);
 }
 .dw-nav-item[data-active] .dw-nav-item__icon {
   color: var(--ds-icon-strong);

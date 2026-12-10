@@ -176,3 +176,7 @@ Not designed. It follows with the iOS app after release 1 ([ADR-0031](../adr/003
   - Tiles go from four across to two by two below 1024. Tables drop columns as the page narrows; at 390 a row keeps name, state and, where there is room, one control. The detail panel sits beside the list at 1440 and 1024 and is a full-width sheet at 768 and 390. Dialogs take the width of the page at 390.
   - *Stop the system* is not offered on the web ([S27](S27-system-status-and-members.md#web)).
   - Every state this page lists is drawn on the web too.
+
+## Desktop UI on this branch
+
+The desktop System screen shows Processes, Resources, Licences and Modules. Process and machine rows use existing node data. Figures the current node does not report are marked unavailable. **System controls** in the design previews shows inline process and module details alongside the tables, centered confirmations, editable resource limits and hardware warnings, a catalogue of sample licences, and the full-page module install and update review. The preview simulates licence validation and system actions with local example data. The desktop frame audit records all 26 entries at 1440 × 900 and 1000 × 760 in both languages and themes. [Frame audit](../design/desktop-frame-audit.md#11--system-s26)

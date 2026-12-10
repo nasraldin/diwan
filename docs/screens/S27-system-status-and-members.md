@@ -122,3 +122,7 @@ Not designed; follows with the iOS app.
 - **Web: Members drawn (2026-11-21).** File *Web*, page `10 · Members (S27)` (`394:18511`), sections 1440 `394:18512`, 1024 `394:18519`, 768 `394:18526`, 390 `394:18533`; eight rows each (list, invite, a member, member states, the last Owner, Settings › System, the unreachable system, sign-in with several users), 128 frames.
   - On the web, Settings › System shows where the page is served from, the address, the version and the update channel, and says that starting, stopping and removing are done on the machine that runs the system. It has the Settings navigation: a list beside the content at 1440 and 1024, and a section select at 768 and 390. The other Settings sections are not drawn on the web; that is the Web Settings page, a task of its own.
   - The sign-in frames are copies of the S12 web sign-in with the password step removed.
+
+## Desktop UI on this branch
+
+The live startup screen shows reported service states and progress. System Status previews show the stopped, unreachable and starting states, the background notice over Processes, and the System settings confirmations. The tray preview renders the running and stopped menus in the app. Members previews use the installation table, a centred invitation dialog, a full member detail page, and the last-Owner guard. Member sign-in uses the first-run brand layout. All service and member actions use local preview state.

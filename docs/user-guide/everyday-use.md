@@ -2,6 +2,8 @@
 
 ## Home
 
+Recent failed runs appear under **Needs you**. If Diwan can’t load your runs, choose **Try again** in that section.
+
 Home greets you and shows **Running now**: every run on your machines, live. The sidebar holds **Home**, **Board**, **Agents**, **Usage** and **Settings**; its button at the top folds it to icons.
 
 ![Home with a run](images/home-running.jpg)
@@ -41,6 +43,33 @@ You can pause a run and resume it from its last checkpoint, or stop it. When an 
 ![Usage](images/usage.jpg)
 
 [عرض هذه الشاشة بالعربية](images/usage-arabic.jpg)
+
+## Drafting a project
+
+Open **New project** from the sidebar. Choose whether to start a new project, import a repository or use a folder on this machine. Enter the details, then check them in **Review & create**. **Create project** is unavailable until project setup is connected. Choose **Keep draft** when closing the wizard to reopen it at the same step while you stay in the workspace.
+
+## Opening the Inbox
+
+Choose the bell in the toolbar. **Needs you** shows runs that need your attention. **Updates** groups recent updates by task. Expand a group to see earlier items, or choose **Open** to see the run. If the connection drops, the Inbox keeps the items it has already received.
+
+## Workspace and app navigation
+
+Choose **System** in the workspace sidebar to open the app-level sidebar. Use it to switch among **Workspaces**, **System**, **Members**, **Machines**, **Usage** and **Settings**. Select a workspace to return to its sidebar.
+
+Open **Settings** and search for a setting by name. Selecting a result opens its section and moves focus to the matching control when one is available.
+
+## Trying desktop workflows
+
+Choose **Workflow examples** on a desktop page, or search for the workflow in the command palette. The walkthroughs use example data and keep their edits in the current session. **Back to the app** returns to the corresponding live area.
+
+- On **Board**, choose **Plan a feature**, **Specifications**, **Security**, or **Operations**. From a Run, use the terminal example to try its input and takeover states.
+- Open the Assistant or Inbox workspace from the expand control in its toolbar panel. **Needs you** on Home also links to an approval example.
+- In **Settings**, choose **Explore these settings** to open an example for the selected section. **Workspace settings page** opens the policy layout. The **Language** section links to **Languages & text**.
+- In **Usage**, open **Activity** and use the arrow keys to move through the heatmap or choose **Table** to read the same data.
+- From **Review & create** in the New project wizard, choose **Preview provisioning** to try progress, failure, and ready with the draft you entered. Close it to return to Review.
+- In **System**, choose **Explore system controls** to open the current Processes, Resources, Licences, or Modules example. **Menu bar controls** opens the tray design in the app.
+
+The command palette also opens **Design references** and the original **Desktop design previews** index. [Desktop frame audit](../design/desktop-frame-audit.md)
 
 ## Signing in
 

@@ -101,7 +101,7 @@ describe("B1 owner fields", () => {
       variant: "page",
     });
     expect(page.match(/dw-fr-form__row/g)).toHaveLength(2);
-    expect(page).toContain("What should Diwan call you?");
+    expect(page).toContain("What should the app call you?");
     expect(page).toContain("Strong password");
     expect(page).toContain("Next: Touch ID for daily sign-in, then your recovery codes.");
     expect(page).not.toContain("Setup code");
@@ -223,13 +223,19 @@ describe("B2 about you", () => {
     expect(weekdayName("ar", 7)).toBe("الأحد");
   });
 
-  it("uses cards on the page and the segmented control in the panel", () => {
+  it("uses the same uniquely coloured hear cards in both page and panel modes", () => {
     const state = fresh();
     const page = render(AboutFields, { state, actions: stubActions(), variant: "page" });
-    expect(page.match(/dw-choice-card"/g)).toHaveLength(3);
     const panel = render(AboutFields, { state, actions: stubActions(), variant: "panel" });
-    expect(panel).not.toContain("dw-choice-card");
-    expect(panel).toContain("Also finished tasks and change requests ready for review.");
+    for (const html of [page, panel]) {
+      expect(html.match(/dw-fr-hear__card"/g)).toHaveLength(3);
+      expect(html).toContain('data-tone="amber"');
+      expect(html).toContain('data-tone="iris"');
+      expect(html).toContain('data-tone="teal"');
+      expect(html).toContain("Also finished tasks and change requests ready for review.");
+      expect(html).toContain('role="combobox"');
+      expect(html).toContain('aria-autocomplete="list"');
+    }
   });
 
   it("offers the seven days as chips for custom hours", () => {
@@ -261,19 +267,46 @@ describe("B3 workspace fields", () => {
 });
 
 describe("B3b agent freedom", () => {
-  it("shows only the protected actions, with their catalog modes, locked", () => {
+  const modes = (html: string) => [...html.matchAll(/data-mode="(\w+)"/g)].map((match) => match[1]);
+
+  it("shows what agents do alone under Balanced, then the protected actions, read-only", () => {
     const html = render(FreedomBody, { state: fresh(), actions: stubActions(), variant: "panel" });
     expect(html.match(/dw-preset-tile"/g)).toHaveLength(3);
+    expect(html).toContain("What agents do alone");
+    expect(html).toContain("Reset to Balanced");
+    expect(html).toContain("Run tests and CI");
+    expect(html).toContain("Merge to main");
     expect(html).toContain("Read or change secrets");
     expect(html).toContain("Deploy to production");
-    // docs/07 §4: secrets.read is Off and deploy.production is Ask, both locked at Global.
-    expect(html).toContain('data-mode="off"');
-    expect(html).toContain('data-mode="ask"');
-    expect(html.match(/disabled=""/g)?.length).toBeGreaterThanOrEqual(2);
-    expect(html).not.toContain("Merge to main");
+    // docs/07 §4 and §8, in Figma's row order. Merge to main and the protected actions are locked.
+    expect(modes(html)).toEqual(["auto", "auto", "auto", "notify", "ask", "ask", "off", "ask"]);
+    expect(html.match(/dw-mode-menu__trigger[^>]*disabled=""/g)).toHaveLength(8);
+    expect(html.match(/aria-label="Locked"/g)).toHaveLength(3);
     expect(html).toContain("Locked in every preset.");
     // Nothing points to a Settings screen that is not built yet (U8).
     expect(html).not.toContain("Settings");
+  });
+
+  it("follows the chosen preset and never moves a locked action", () => {
+    const at = (preset: "supervised" | "autopilot") =>
+      modes(
+        render(FreedomBody, {
+          state: reduce(fresh(), { type: "workspace", change: { preset } }),
+          actions: stubActions(),
+          variant: "panel",
+        }),
+      );
+    expect(at("supervised")).toEqual(["ask", "ask", "ask", "ask", "ask", "ask", "off", "ask"]);
+    expect(at("autopilot")).toEqual([
+      "auto",
+      "auto",
+      "auto",
+      "auto",
+      "notify",
+      "ask",
+      "off",
+      "ask",
+    ]);
   });
 
   it("renders in Arabic", () => {

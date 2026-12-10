@@ -1,11 +1,15 @@
 import { useId } from "react";
 
 import { cx } from "./cx.js";
+import { Icon } from "./icon.js";
+import type { IconName } from "./icons.js";
 import type { RadioItemProps } from "./radio-group.js";
 
 export interface PresetTileProps<T extends string> extends RadioItemProps<T> {
   /** Figma `Level`: how much freedom the preset gives (1 Supervised, 2 Balanced, 3 Autopilot). */
   level: 1 | 2 | 3;
+  /** Figma `Lead icon`. */
+  icon: IconName;
   title: string;
   description: string;
   /** Figma `Key`: the digit that picks this preset (the parent handles the key). */
@@ -27,6 +31,7 @@ export function PresetTile<T extends string>({
   disabled,
   className,
   level,
+  icon,
   title,
   description,
   shortcut,
@@ -52,6 +57,7 @@ export function PresetTile<T extends string>({
         }}
       />
       <span className="dw-preset-tile__title-row">
+        <Icon name={icon} size={18} className="dw-preset-tile__icon" />
         <span className="dw-preset-tile__title">{title}</span>
         {shortcut !== undefined && (
           <span className="dw-preset-tile__key" aria-hidden="true">
