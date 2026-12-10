@@ -2,6 +2,7 @@
 
 ## Done
 
+- The changes are in draft [PR #161](https://github.com/nasraldin/diwan/pull/161).
 - The maintainer approved one security and coverage pull request and authorised the work in this session. The checked-out baseline is the merge of #158 on `main`.
 - CodeQL and Scorecard now have their own workflow result while retaining the existing analysis keys. SonarQube still waits for the original Quality Gate in the separate quality workflow.
 - Scorecard publishing uses a workflow with no global environment and surfaces API rejections. CodeQL publishes PR results to GitHub for review.
@@ -11,7 +12,7 @@
 
 ## Verification and pending work
 
-- `pnpm verify` passed with the pinned Node 26.14.0 toolchain. The Electron tests ran in a Linux VM: the shell passed all 14 tests, and a targeted rerun of the two new flows passed and produced renderer LCOV. The policy fuzzer ran for 15 seconds. The first macOS VM did not boot.
+- `pnpm verify` passed with the pinned Node 26.14.0 toolchain. The full Linux Electron VM suite passed 25 tests with one packaged-build test skipped. A separate run of the two new flows passed and produced renderer LCOV. The policy fuzzer ran for 15 seconds. The first macOS VM did not boot.
 - The SonarQube main project last reported 59.3% new-code coverage and 389 findings. Its previous-version period starts on 12 November 2026. Desktop accounts for 12,614 of the uncovered lines and conditions, including both shipping screens and design reference routes. Keep the gate, baseline and coverage scope intact while extending tested behaviour. The branch preflight compares against the actual merge base and cannot prove the target for the longer main period.
 - The merge-base SonarQube scan of `94bb6c71` passed with 93.1% coverage and zero new issues. It imported the runner, cursor, contracts, Go policy, and Electron coverage reports.
 - CodeQL ran successfully on the candidate branch, and GitHub lists zero open alerts on the branch after false-positive triage of #30 and #31. Eight actionable alerts are still open on the default branch until the code lands and its scanner completes.
