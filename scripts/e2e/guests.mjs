@@ -35,12 +35,12 @@ node --version && pnpm --version`;
 
 // SHA-256 values published with the archives at go.dev/dl.
 const goChecksums = {
-  "go1.27.4.darwin-arm64.tar.gz":
-    "91a44a2b8a716600ad94a4f143e156116620db8828086a6e3602291be9bd0bb4",
-  "go1.27.4.linux-amd64.tar.gz": "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840",
-  "go1.27.4.linux-arm64.tar.gz": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92",
-  "go1.27.4.windows-amd64.zip": "178ab98950ac69ab25069307dc6ade79f3816e414cce95b4da166a115cde1e7e",
-  "go1.27.4.windows-arm64.zip": "9e7a72565792b8ab370b37ac9ac109799237abacb39ff2f541c438b963c0cc64",
+  "go1.27.5.darwin-arm64.tar.gz":
+    "fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0",
+  "go1.27.5.linux-amd64.tar.gz": "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91",
+  "go1.27.5.linux-arm64.tar.gz": "6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb",
+  "go1.27.5.windows-amd64.zip": "d32fac0b088b92c35df5c230fd5e8a71f3b68c5196c5c53dd349cbcb989e1847",
+  "go1.27.5.windows-arm64.zip": "b7e41817ec8dac63a69df507c489b0ea4d958e7fd14fd16e2cf3656b14abf2ef",
 };
 
 function goChecksum(file) {
