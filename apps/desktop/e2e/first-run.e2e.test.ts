@@ -917,13 +917,16 @@ describe("first run & sign-in", () => {
       const passwordInput = page.locator('input[type="password"]');
       await passwordInput.waitFor({ state: "visible", timeout: 60_000 });
       const submitBtn = page.locator('form button[type="submit"]').first();
+      const rejected = page.getByText("That password isn’t right. Try again.", { exact: true });
+      const locked = page.getByText("Too many attempts", { exact: true });
+      // Allow the real node to hash and record each attempt while the runner is busy.
+      const replyTimeout = 15_000;
 
       // Wrong password stays on sign-in and marks the password field invalid.
       await passwordInput.fill("wrong password value");
       await submitBtn.click();
-      await expect
-        .poll(() => passwordInput.getAttribute("aria-invalid"), { timeout: 15_000 })
-        .toBe("true");
+      await rejected.waitFor({ timeout: replyTimeout });
+      expect(await passwordInput.getAttribute("aria-invalid")).toBe("true");
       expect(await page.locator(".dw-app").count()).toBe(0);
 
       // Correct password enters the main shell.
@@ -941,12 +944,14 @@ describe("first run & sign-in", () => {
       await passwordInput.waitFor({ state: "visible" });
       for (let attempt = 0; attempt < 5; attempt += 1) {
         await passwordInput.fill(`incorrect password ${String(attempt)}`);
+        await rejected.waitFor({ state: "hidden", timeout: replyTimeout });
         await submitBtn.click();
         if (attempt < 4) {
-          await expect.poll(() => passwordInput.getAttribute("aria-invalid")).toBe("true");
+          await rejected.waitFor({ timeout: replyTimeout });
+          expect(await passwordInput.getAttribute("aria-invalid")).toBe("true");
         }
       }
-      await page.getByText("Too many attempts", { exact: true }).waitFor();
+      await locked.waitFor({ timeout: replyTimeout });
       await expect.poll(() => submitBtn.isDisabled()).toBe(true);
     } finally {
       await finish(app, dataDir);
