@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { CI_GUESTS, prepareScript, startScript, waitForLostRunner } from "./ci-runner.mjs";
+import {
+  CI_GUESTS,
+  prepareScript,
+  runRegisteredGuest,
+  startScript,
+  waitForLostRunner,
+} from "./ci-runner.mjs";
+import { runCommand } from "./tart.mjs";
 
 describe("CI runner guests", () => {
   it("records a SHA-256 and a GitHub release URL for every download (the values are the publishers')", () => {
@@ -99,5 +106,84 @@ describe("CI runner recovery", () => {
       "guest",
       "GitHub",
     ]);
+  });
+});
+
+describe("registered runner session", () => {
+  it("passes the runner configuration to stdin and cancels the monitor when its process exits", async () => {
+    let monitoredSignal;
+    const done = await runRegisteredGuest({
+      guest: "linux",
+      vm: "fixture-vm",
+      jit: "fixture-config",
+      provider: {
+        exec(vm, script, options) {
+          assert.equal(vm, "fixture-vm");
+          assert.equal(script, startScript("linux"));
+          return runCommand(
+            process.execPath,
+            [
+              "-e",
+              'process.exitCode = require("node:fs").readFileSync(0, "utf8") === "fixture-config\\n" ? 0 : 2',
+            ],
+            options,
+          );
+        },
+      },
+      unavailable(signal) {
+        monitoredSignal = signal;
+        return Promise.resolve(false);
+      },
+      intervalMs: 1,
+      signal: AbortSignal.timeout(5000),
+    });
+    assert.equal(done.code, 0);
+    assert.equal(monitoredSignal.aborted, true);
+  });
+
+  it("waits for the abandoned guest command to settle after confirming its guest is idle", async () => {
+    let reading;
+    let stopped = false;
+    let inspections = 0;
+    const ready = new Promise((resolve) => {
+      reading = resolve;
+    });
+    const done = await runRegisteredGuest({
+      guest: "linux",
+      vm: "fixture-vm",
+      jit: "fixture-config",
+      provider: {
+        async exec(vm, script, options) {
+          assert.equal(vm, "fixture-vm");
+          if (script !== startScript("linux")) {
+            assert.match(script, /pgrep -x Runner.Worker/);
+            inspections += 1;
+            return { code: inspections === 1 ? 1 : 0 };
+          }
+          // Exercise cancellation against a subprocess that has really opened stdin and is idle.
+          try {
+            return await runCommand(
+              process.execPath,
+              [
+                "-e",
+                'require("node:fs").readFileSync(0); process.stdout.write("ready"); setInterval(() => {}, 1000)',
+              ],
+              { ...options, output: reading },
+            );
+          } finally {
+            stopped = true;
+          }
+        },
+      },
+      async unavailable() {
+        await ready;
+        return true;
+      },
+      intervalMs: 1,
+      signal: AbortSignal.timeout(5000),
+    });
+    assert.equal(done, null);
+    assert.equal(inspections, 2);
+    assert.equal(stopped, true);
   });
 });

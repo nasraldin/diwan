@@ -257,18 +257,27 @@ async function guestIdle(guest, provider, vm, signal) {
   return result.code === 0;
 }
 
-async function runRegisteredGuest(guest, provider, repo, vm, registered, signal) {
+export async function runRegisteredGuest({
+  guest,
+  provider,
+  vm,
+  jit,
+  unavailable,
+  signal,
+  intervalMs,
+}) {
   const session = new AbortController();
   const sessionSignal = AbortSignal.any([signal, session.signal]);
   const command = provider.exec(vm, startScript(guest), {
     signal: sessionSignal,
-    input: Readable.from([`${registered.jit}\n`]),
+    input: Readable.from([`${jit}\n`]),
     output: (chunk) => process.stdout.write(chunk),
   });
   const lost = waitForLostRunner({
-    unavailable: () => registrationUnavailable(repo, registered.id, sessionSignal),
+    unavailable: () => unavailable(sessionSignal),
     guestIdle: () => guestIdle(guest, provider, vm, sessionSignal),
     signal: sessionSignal,
+    intervalMs,
   }).then(() => null);
   try {
     return await Promise.race([command, lost]);
@@ -320,7 +329,14 @@ async function serveJob(guest, provider, config, signal) {
     signal.throwIfAborted();
     await provider.waitReady(vm, undefined, signal);
     signal.throwIfAborted();
-    const done = await runRegisteredGuest(guest, provider, repo, vm, registered, signal);
+    const done = await runRegisteredGuest({
+      guest,
+      provider,
+      vm,
+      jit: registered.jit,
+      unavailable: (sessionSignal) => registrationUnavailable(repo, registered.id, sessionSignal),
+      signal,
+    });
     completed = done?.code === 0; // A JIT runner removes itself once its job is done.
     if (completed) log(`${vm} finished its job`);
     else if (done === null) log(`${vm} lost its GitHub registration and has no active worker`);
