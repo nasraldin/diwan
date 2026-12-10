@@ -491,6 +491,16 @@ describe("desktop shell", () => {
     await expect
       .poll(() => palette.getByRole("combobox").and(page.locator(":focus")).count())
       .toBe(1);
+    const paletteBounds = await palette.boundingBox();
+    if (!paletteBounds) throw new Error("Command Palette dialog has no bounds");
+    await page.mouse.move(
+      paletteBounds.x + paletteBounds.width / 2,
+      paletteBounds.y + paletteBounds.height / 2,
+    );
+    await page.mouse.down();
+    await page.mouse.move(4, 4);
+    await page.mouse.up();
+    expect(await palette.isVisible()).toBe(true);
     await page.keyboard.press("Escape");
     await palette.waitFor({ state: "hidden" });
 

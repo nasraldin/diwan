@@ -5,6 +5,7 @@ import { cx } from "./cx.js";
 import { Icon } from "./icon.js";
 import type { IconName } from "./icons.js";
 import { Kbd, KeyboardHintRow, type KeyboardHintItem } from "./kbd.js";
+import { useLightDismissDialog } from "./light-dismiss-dialog.js";
 import { Divider } from "./primitives.js";
 import type { TileColor } from "./settings-row.js";
 
@@ -83,20 +84,15 @@ export function CommandPalette({
   hints,
   className,
 }: Readonly<CommandPaletteProps>): React.JSX.Element {
-  const ref = useRef<HTMLDialogElement>(null);
+  const ref = useLightDismissDialog(open);
   const inputRef = useRef<HTMLInputElement>(null);
   const listboxId = useId();
   const [activeIndex, setActiveIndex] = useState<number>();
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (open && !el.open) {
-      el.showModal();
+    if (open) {
       setActiveIndex(undefined);
       queueMicrotask(() => inputRef.current?.focus());
-    } else if (!open && el.open) {
-      el.close();
     }
   }, [open]);
 
@@ -191,12 +187,10 @@ export function CommandPalette({
       className={cx("dw-cmd-palette", className)}
       aria-label={placeholder}
       onCancel={(e) => {
+        if (e.target !== e.currentTarget) return;
         e.preventDefault();
         if (actionPreview) actionPreview.cancel();
         else onOpenChange(false);
-      }}
-      onClick={(e) => {
-        if (e.target === ref.current) onOpenChange(false);
       }}
     >
       {open && (

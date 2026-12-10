@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useRef } from "react";
+import { type ReactNode, useId } from "react";
 
 import { CapsuleButton } from "./capsule-button.js";
 import { cx } from "./cx.js";
@@ -6,25 +6,11 @@ import { GlassIconButton } from "./glass-icon-button.js";
 import { Icon } from "./icon.js";
 import type { IconName } from "./icons.js";
 import { KeyboardHintRow, type KeyboardHintItem } from "./kbd.js";
+import { useLightDismissDialog } from "./light-dismiss-dialog.js";
 import { Divider } from "./primitives.js";
 
 export type ModalSize =
   "358" | "520" | "568" | "640" | "880" | "900" | "960" | "1040" | "1120" | "full";
-
-function useLightDismissDialog(open: boolean) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog || open === dialog.open) return;
-    if (open) {
-      dialog.closedBy = "any";
-      dialog.showModal();
-    } else {
-      dialog.close();
-    }
-  }, [open]);
-  return ref;
-}
 
 export interface ModalShellProps {
   open: boolean;

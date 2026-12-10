@@ -71,6 +71,8 @@ Containers whose content differs per screen. Each has a `Content area` slot; the
 | **Side Panel Shell** | Panel Assistant, Inbox × Layout Docked, Full page × Direction | The assistant and inbox panels: tabs, header, content, composer |
 | **Auth Card** | Direction; optional *Icon Tile*; title as "Sign in to" + the bound product name | Sign-in and pairing cards |
 
+In the desktop renderer, dialogs and side sheets keep keyboard focus in the active surface. Escape or a click on its backdrop requests dismissal. A gesture that starts inside the surface and ends outside leaves it open. The Command Palette cancels an active action preview before dismissing the palette itself.
+
 ## Names: one source each
 
 | Name | Source in the library | Default | Rule |
