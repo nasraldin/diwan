@@ -229,8 +229,10 @@ export function ShellProvider({
     }
     if (event.type === "runner.updated") {
       const runner = event.payload;
-      inventory.recordRunner(runner);
-      setRunners((current) => [...current.filter((each) => each.id !== runner.id), runner]);
+      void inventory.recordRunner(runner);
+      if (runner.state !== "offline") {
+        setRunners((current) => [...current.filter((each) => each.id !== runner.id), runner]);
+      }
     }
     if (event.type === "provider_account.updated") {
       const account = event.payload;

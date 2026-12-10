@@ -14,7 +14,7 @@ interface InventoryUpdates {
 
 interface InventoryRefresh {
   load(): Promise<void>;
-  recordRunner(runner: Runner): void;
+  recordRunner(runner: Runner): Promise<void>;
   recordAccount(account: ProviderAccount): void;
 }
 
@@ -58,7 +58,14 @@ export function createInventoryRefresh(
     load: async () => {
       await Promise.all([runners.load(), accounts.load()]);
     },
-    recordRunner: runners.record,
+    recordRunner: async (runner) => {
+      // The event reports both disconnections and revocations as offline.
+      if (runner.state === "offline") {
+        await runners.load();
+      } else {
+        runners.record(runner);
+      }
+    },
     recordAccount: accounts.record,
   };
 }

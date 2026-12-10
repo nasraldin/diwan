@@ -25,9 +25,10 @@ let aboutWindow: BrowserWindow | null = null;
 /** Facts for this running process: version, optional commit and build time, runtime versions. */
 export function collectAboutInfo(app: App): AboutInfo {
   const build = app.isPackaged ? packagedBuild() : developmentBuild();
+  const configuredCommit = process.env["DIWAN_COMMIT"]?.trim();
   return aboutInfo({
     version: app.getVersion(),
-    commit: process.env["DIWAN_COMMIT"]?.trim() || build.commit,
+    commit: configuredCommit?.length ? configuredCommit : build.commit,
     builtAt: build.builtAt,
     versions: {
       electron: process.versions.electron,

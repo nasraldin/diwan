@@ -129,6 +129,8 @@ stateDiagram-v2
 
 On `hello` the server reconciles runs ([scenario 5](scenarios.md#5-a-machine-comes-back-without-the-run-built)). Removing a machine closes its channel with 4401, disables its accounts and pauses its runs as `machine_revoked`. `draining` is in the contract for a planned graceful stop; nothing sets it yet. `Enrolled`, `Authenticating` and `Revoked` describe the channel and the `runners` row, not values of `RunnerState`.
 
+When the desktop receives an offline `runner.updated` event, it reloads the machine inventory from `GET /v1/runners`. An enrolled machine stays in the response while disconnected, and a revoked machine disappears even if its event arrives after an inventory refresh.
+
 ## Session (built)
 
 `apps/server/src/auth`; rules in [03 §2.1a](../03-architecture.md#21a-auth-appsserversrcauth) and [14 §3](../14-security-and-privacy.md#3-owner-authentication).

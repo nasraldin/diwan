@@ -78,10 +78,42 @@ describe("workspace inventory requests", () => {
     );
 
     const loading = refresh.load();
-    refresh.recordRunner(machine);
+    await refresh.recordRunner(machine);
     pending.resolve([{ ...machine, state: "offline" }]);
     await loading;
 
     expect(onRunners).toHaveBeenCalledWith({ status: "ready", items: [machine] });
+  });
+
+  it("checks the enrolled list on offline events, retaining disconnected machines and removing revoked ones", async () => {
+    const machine: Runner = {
+      id: "01900000-0000-7000-8000-000000000001",
+      name: "Build machine",
+      os: "linux",
+      homeFolder: "/home/runner/Diwan",
+      tools: [],
+      adapters: [],
+      maxConcurrency: 1,
+      workspaces: [],
+      state: "offline",
+      lastHeartbeatAt: null,
+    };
+    const onRunners = vi.fn();
+    const runners = vi.fn<() => Promise<Runner[]>>().mockResolvedValueOnce([machine]);
+    const stale = Promise.withResolvers<Runner[]>();
+    runners.mockReturnValueOnce(stale.promise).mockResolvedValueOnce([]);
+    const inventory = createInventoryRefresh(
+      { runners, accounts: () => Promise.resolve([]) },
+      { onRunners, onAccounts: vi.fn() },
+    );
+
+    await inventory.recordRunner(machine);
+    expect(onRunners).toHaveBeenLastCalledWith({ status: "ready", items: [machine] });
+
+    const loading = inventory.load();
+    await inventory.recordRunner(machine);
+    stale.resolve([machine]);
+    await loading;
+    expect(onRunners).toHaveBeenLastCalledWith({ status: "ready", items: [] });
   });
 });

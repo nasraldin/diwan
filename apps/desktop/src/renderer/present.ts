@@ -136,7 +136,11 @@ export function runRowState(state: RunState): RunRowProps["state"] {
     case "queued":
     case "starting":
       return "Queued";
-    default:
+    case "cancelled":
+    case "failed":
+    case "handed_off":
+    case "running":
+    case "succeeded":
       return "Running";
   }
 }

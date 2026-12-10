@@ -17,7 +17,10 @@ export const ELEMENT = {
   tag: 8,
 } as const;
 
-type SourceLocation = { start: { offset: number }; end: { offset: number } };
+interface SourceLocation {
+  start: { offset: number };
+  end: { offset: number };
+}
 
 interface Element {
   type: number;

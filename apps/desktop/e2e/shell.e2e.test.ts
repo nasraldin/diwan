@@ -419,9 +419,7 @@ describe("desktop shell", () => {
   it("keeps the desktop background static when the OS requests reduced motion", async () => {
     const iris = page.locator(".dw-app > .dw-backdrop .dw-backdrop__petal--iris");
     const animationName = () =>
-      iris.evaluate(
-        (element) => element.ownerDocument.defaultView?.getComputedStyle(element).animationName,
-      );
+      iris.evaluate<string, undefined>("element => getComputedStyle(element).animationName");
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await expect.poll(animationName).toBe("dw-backdrop-glow-sea-iris");
     try {
@@ -1084,9 +1082,9 @@ describe("desktop shell", () => {
       .getByRole("button", { name: copy["prefs.devices.revokeAction"], exact: true })
       .click();
     await dialog.waitFor({ state: "hidden" });
-    await machine.waitFor({ state: "hidden" });
     expect(
       RunnerList.parse(await apiJson("/v1/runners")).runners.map(({ id }) => id),
     ).not.toContain(connected.id);
+    await machine.waitFor({ state: "hidden" });
   });
 });
