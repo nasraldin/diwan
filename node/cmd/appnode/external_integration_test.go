@@ -55,7 +55,9 @@ func TestExternalNodeMigratesAndKeepsItsOwnerAcrossRestart(t *testing.T) {
 	t.Setenv("APP_HOST", "127.0.0.1")
 	t.Setenv("APP_RP_ID", "localhost")
 	t.Setenv("APP_RP_ORIGINS", "http://localhost")
-	client := &http.Client{Timeout: 2 * time.Second}
+	// Account creation runs the production password hash and uses the test's deadline.
+	// Only readiness probes need a short deadline so that polling can retry.
+	client := &http.Client{}
 	t.Cleanup(client.CloseIdleConnections)
 
 	auth, stop := startExternalTestNode(t, ctx, client)
@@ -138,6 +140,8 @@ func startExternalTestNode(t *testing.T, parent context.Context, client *http.Cl
 }
 
 func externalTestHealthy(ctx context.Context, client *http.Client, address string) bool {
+	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+address+"/v1/health", nil)
 	if err != nil {
 		return false

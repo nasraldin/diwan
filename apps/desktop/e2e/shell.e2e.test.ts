@@ -480,6 +480,9 @@ describe("desktop shell", () => {
     await page.locator(".dw-toolbar-search").click();
     const palette = page.locator("dialog.dw-cmd-palette[open]");
     await palette.waitFor({ state: "visible" });
+    await expect
+      .poll(() => palette.getByRole("combobox").and(page.locator(":focus")).count())
+      .toBe(1);
     await page.keyboard.press("Escape");
     await palette.waitFor({ state: "hidden" });
 
