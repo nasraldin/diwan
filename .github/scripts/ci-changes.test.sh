@@ -78,6 +78,25 @@ pr_case "file moved into contracts" "scope=affected swift=true" \
 pr_case "ci.yml changed" "scope=all swift=true" 'echo x >> .github/workflows/ci.yml'
 pr_case "change detector changed" "scope=all swift=true" \
   'mkdir -p .github/scripts && echo x > .github/scripts/ci-changes.sh'
+# The desktop build runs only when its workflow changes, so its uploads are exercised.
+pr_case "build workflow changed" "scope=all swift=true" 'echo x >> .github/workflows/build.yml'
+desktop_pr_case() {
+  local name=$1 want=$2 repo got
+  shift 2
+  repo=$(new_repo)
+  (cd "$repo" && eval "$*" && git add -A && git commit -q -m pr)
+  as_pull_request "$repo"
+  n=$((n + 1))
+  got=$(cd "$repo" && "$script" pull_request "" | grep -E '^desktop=')
+  if [ "$got" = "$want" ]; then
+    echo "ok $n - $name"
+  else
+    echo "not ok $n - $name: want '$want', got '$got'"
+    failures=$((failures + 1))
+  fi
+}
+desktop_pr_case "build workflow runs the desktop build" "desktop=true" 'echo x >> .github/workflows/build.yml'
+desktop_pr_case "docs only leaves the desktop build off" "desktop=false" 'echo x >> docs/a.md'
 
 # Tokens: the Swift tokens package runs only when packages/tokens changes.
 tokens_pr_case() {
