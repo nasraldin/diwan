@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Screen readers can identify the run context meter and read its warning when one is shown ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Keep trend chart points visible when the series has more measurements than date labels ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Report failed pause and resume actions in Agents and keep the run controls available for retry ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Keep anchored menus inside the window when space is limited in English and Arabic ([#161](https://github.com/nasraldin/diwan/pull/161)).

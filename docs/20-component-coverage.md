@@ -171,7 +171,7 @@ New parts, on the library page *Parts · Settings, composer, library*:
 | Settings Control Row | `332:42459` | 14 | A settings row with one control: none, toggle, select, button, value, mode, segmented |
 | Checkbox | `332:42508` | 12 | Lists with several choices |
 | Control Pill | `332:42533` | 4 | The composer's model, effort and place controls |
-| Context Bar | `332:42554` | 4 | The composer's context line |
+| Context Bar | `332:42554` | 4 | A labelled meter for the percentage of the context window in use, with an associated warning when supplied |
 | Library Item | `332:42575` | 4 | A file tile, with *Show more* and *Favourite* |
 | Theme Card | `337:42430` | 4 | The theme picker |
 | Accent Swatch | `337:42439` | 2 | The accent picker |

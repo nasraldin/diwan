@@ -1,4 +1,4 @@
-import type { ReactNode, SyntheticEvent } from "react";
+import { type ReactNode, type SyntheticEvent, useId } from "react";
 
 import { cx } from "./cx.js";
 import { Icon } from "./icon.js";
@@ -55,20 +55,27 @@ export function ContextBar({
   note,
   className,
 }: Readonly<ContextBarProps>): React.JSX.Element {
+  const summaryId = useId();
+  const noteId = `${summaryId}-note`;
   const clamped = Math.max(0, Math.min(100, percent));
   return (
     <div className={cx("dw-context-bar", className)} data-tone={tone}>
-      <p className="dw-context-bar__summary">{summary}</p>
-      <div
+      <p className="dw-context-bar__summary" id={summaryId}>
+        {summary}
+      </p>
+      <meter
         className="dw-context-bar__track"
-        role="progressbar"
-        aria-valuenow={clamped}
-        aria-valuemin={0}
-        aria-valuemax={100}
-      >
-        <div className="dw-context-bar__fill" style={{ inlineSize: `${String(clamped)}%` }} />
-      </div>
-      {note && <p className="dw-context-bar__note">{note}</p>}
+        min={0}
+        max={100}
+        value={clamped}
+        aria-labelledby={summaryId}
+        aria-describedby={note ? noteId : undefined}
+      />
+      {note && (
+        <p className="dw-context-bar__note" id={noteId}>
+          {note}
+        </p>
+      )}
     </div>
   );
 }
