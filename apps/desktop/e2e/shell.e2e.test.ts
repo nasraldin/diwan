@@ -447,63 +447,6 @@ describe("desktop shell", () => {
     await sideWs.waitFor({ state: "hidden" });
   });
 
-  it("validates an import draft and restores it after closing the project wizard", async () => {
-    const copy = catalogs.en;
-    const wizard = page.locator("dialog.dw-project-wizard[open]");
-    const next = wizard.getByRole("button", { name: copy["common.continue"] });
-    const close = wizard.getByRole("button", { name: copy["common.close"], exact: true });
-    const confirm = page.locator("dialog.dw-project-wizard-keep[open]");
-
-    async function openWizard(): Promise<void> {
-      await page.locator(".dw-toolbar-search").click();
-      const palette = page.locator("dialog.dw-cmd-palette[open]");
-      await palette.getByRole("combobox").fill(copy["wizard.title"]);
-      await palette.getByRole("option", { name: new RegExp(copy["wizard.title"]) }).click();
-      await wizard.waitFor({ state: "visible" });
-    }
-
-    await openWizard();
-    await wizard.getByRole("radio", { name: copy["wizard.mode.importTitle"] }).click();
-    await next.click();
-    await expect.poll(() => next.isEnabled()).toBe(false);
-
-    const name = wizard.getByLabel(copy["wizard.basics.nameLabel"]);
-    await name.fill("Release notes");
-    await next.click();
-
-    const remote = wizard.getByLabel(copy["wizard.code.remote"]);
-    await remote.fill("not a URL");
-    await expect.poll(() => next.isEnabled()).toBe(false);
-    await remote.fill("https://example.test/release-notes.git");
-    await wizard.getByLabel(copy["wizard.code.branch"]).fill("stable");
-    await next.click();
-
-    for (const step of ["context", "agents"] as const) {
-      await wizard.getByRole("heading", { name: copy[`wizard.${step}.heading`] }).waitFor();
-      await next.click();
-    }
-
-    const review = wizard.getByRole("heading", { name: copy["wizard.review.heading"] });
-    await review.waitFor();
-    await expect
-      .poll(() => wizard.getByRole("button", { name: copy["wizard.createAction"] }).isEnabled())
-      .toBe(false);
-    await close.click();
-    await confirm.getByRole("button", { name: copy["wizard.keep"], exact: true }).click();
-    await wizard.waitFor({ state: "hidden" });
-
-    await openWizard();
-    await review.waitFor();
-    await close.click();
-    await confirm.getByRole("button", { name: copy["wizard.discard"], exact: true }).click();
-    await wizard.waitFor({ state: "hidden" });
-
-    await openWizard();
-    await wizard.getByRole("heading", { name: copy["wizard.mode.heading"] }).waitFor();
-    await close.click();
-    await wizard.waitFor({ state: "hidden" });
-  });
-
   it("navigates sidebar sections without leaving stale active highlights", async () => {
     const sidebar = page.locator(".dw-sidebar");
     const usage = sidebar.getByRole("button", { name: catalogs.en["nav.usage"], exact: true });
@@ -820,5 +763,64 @@ describe("desktop shell", () => {
       .toBe("running");
     await page.getByRole("button", { name: "Stop", exact: true }).click();
     await page.getByText("Stopped", { exact: true }).first().waitFor({ timeout: 30_000 });
+  });
+
+  it("validates an import draft and restores it after closing the project wizard", async () => {
+    const copy = catalogs.en;
+    const wizard = page.locator("dialog.dw-project-wizard[open]");
+    const next = wizard.getByRole("button", { name: copy["common.continue"] });
+    const close = wizard.getByRole("button", { name: copy["common.close"], exact: true });
+    const confirm = page.locator("dialog.dw-project-wizard-keep[open]");
+
+    async function openWizard(): Promise<void> {
+      await page.locator(".dw-toolbar-search").click();
+      const palette = page.locator("dialog.dw-cmd-palette[open]");
+      await palette.getByRole("combobox").fill(copy["wizard.title"]);
+      await palette
+        .getByRole("option", { name: `${copy["wizard.title"]} ⌘N`, exact: true })
+        .click();
+      await wizard.waitFor({ state: "visible" });
+    }
+
+    await openWizard();
+    await wizard.getByRole("radio", { name: copy["wizard.mode.importTitle"] }).click();
+    await next.click();
+    await expect.poll(() => next.isEnabled()).toBe(false);
+
+    const name = wizard.getByLabel(copy["wizard.basics.nameLabel"]);
+    await name.fill("Release notes");
+    await next.click();
+
+    const remote = wizard.getByLabel(copy["wizard.code.remote"]);
+    await remote.fill("not a URL");
+    await expect.poll(() => next.isEnabled()).toBe(false);
+    await remote.fill("https://example.test/release-notes.git");
+    await wizard.getByLabel(copy["wizard.code.branch"]).fill("stable");
+    await next.click();
+
+    for (const step of ["context", "agents"] as const) {
+      await wizard.getByRole("heading", { name: copy[`wizard.${step}.heading`] }).waitFor();
+      await next.click();
+    }
+
+    const review = wizard.getByRole("heading", { name: copy["wizard.review.heading"] });
+    await review.waitFor();
+    await expect
+      .poll(() => wizard.getByRole("button", { name: copy["wizard.createAction"] }).isEnabled())
+      .toBe(false);
+    await close.click();
+    await confirm.getByRole("button", { name: copy["wizard.keep"], exact: true }).click();
+    await wizard.waitFor({ state: "hidden" });
+
+    await openWizard();
+    await review.waitFor();
+    await close.click();
+    await confirm.getByRole("button", { name: copy["wizard.discard"], exact: true }).click();
+    await wizard.waitFor({ state: "hidden" });
+
+    await openWizard();
+    await wizard.getByRole("heading", { name: copy["wizard.mode.heading"] }).waitFor();
+    await close.click();
+    await wizard.waitFor({ state: "hidden" });
   });
 });
