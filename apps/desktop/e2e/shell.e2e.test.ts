@@ -1601,6 +1601,56 @@ describe("desktop shell", () => {
     expect(await action.inputValue()).toBe("task");
   });
 
+  it("keeps Assistant composer selections when moving between docked and expanded layouts", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/assistant");
+    const surface = page.locator(".dw-desktop-workflow");
+    const scenario = surface.getByLabel(copy["languagesPreview.scenario"]);
+    await scenario.selectOption("connections");
+    const connections = surface.getByRole("group", { name: copy["assistantFrames.connections"] });
+    const github = connections.getByRole("button", { name: /^GitHub/u });
+    await expect.poll(() => github.getAttribute("aria-pressed")).toBe("true");
+    await github.click();
+    await expect.poll(() => github.getAttribute("aria-pressed")).toBe("false");
+    expect(await connections.getByRole("button", { name: /^Figma/u }).isEnabled()).toBe(false);
+
+    await surface.getByRole("button", { name: copy["signIn.thisMac"], exact: true }).click();
+    const machines = surface.getByRole("group", { name: copy["assistantPreview.control.machine"] });
+    const managed = machines.getByRole("button", { name: /Managed environment/u });
+    expect(await managed.isEnabled()).toBe(false);
+    await machines.getByRole("button", { name: /^Mac mini/u }).click();
+    const otherMac = surface.getByRole("button", { name: "Mac mini", exact: true });
+    await otherMac.waitFor();
+
+    await surface
+      .getByRole("button", { name: copy["assistantPreview.choice.automatic"], exact: true })
+      .click();
+    const models = surface.getByRole("group", { name: copy["assistantPreview.control.model"] });
+    expect(await models.getByRole("button", { name: /^Codex/u }).isEnabled()).toBe(false);
+    await models.getByRole("button", { name: /^Sonnet/u }).click();
+    const sonnet = surface.getByRole("button", { name: "Sonnet", exact: true });
+    await sonnet.waitFor();
+
+    await surface
+      .getByRole("button", { name: copy["terminalPreview.expand"], exact: true })
+      .click();
+    await surface.locator(".dw-assistant-full").waitFor();
+    await sonnet.waitFor();
+    await otherMac.waitFor();
+    await surface.getByRole("button", { name: copy["terminalPreview.dock"], exact: true }).click();
+    await surface.locator(".dw-assistant-preview-panel").waitFor();
+    await sonnet.waitFor();
+    await otherMac.waitFor();
+
+    await scenario.selectOption("voiceUnavailable");
+    await surface.getByText(copy["assistantFrames.voiceUnavailable"], { exact: true }).waitFor();
+    const microphone = surface.getByRole("button", { name: copy["assistantPreview.voice"] });
+    expect(await microphone.isEnabled()).toBe(false);
+    expect(await surface.getByRole("textbox", { name: copy["assistant.title"] }).isEnabled()).toBe(
+      true,
+    );
+  });
+
   it("keeps a refused run controllable in Agents and shows it in Recent after it stops", async () => {
     const copy = catalogs.en;
     const title = "Run controlled from Agents";

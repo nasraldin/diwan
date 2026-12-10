@@ -206,12 +206,38 @@ export function AssistantPreview({
     setConnectionsOpen(false);
   }
 
-  const machineLabel =
-    machine === "automatic"
-      ? t("assistantPreview.choice.automatic")
-      : machine === "otherMac"
-        ? "Mac mini"
-        : t("signIn.thisMac");
+  const machineNames = {
+    automatic: modelNames.automatic,
+    thisMac: t("signIn.thisMac"),
+    otherMac: "Mac mini",
+    managed: label("managed"),
+  };
+  const online = t("runner.state.online");
+  const machineDetails = {
+    automatic: label("appChooses"),
+    thisMac: online,
+    otherMac: online,
+    managed: label("unavailable"),
+  };
+  const modelDetails = {
+    automatic: label("automaticModelLead"),
+    opus: "Claude Max",
+    sonnet: "Claude Max",
+    codex: label("cooldown"),
+  };
+  const moreEffort = label("effortLead");
+  const effortDetails = {
+    low: undefined,
+    medium: label("default"),
+    high: moreEffort,
+    max: moreEffort,
+  };
+  const scopeDetails = {
+    ajrly: label("scope.project"),
+    auvra: undefined,
+    work: label("scope.all"),
+    folder: undefined,
+  };
   const scopeName =
     scope === "folder" ? (folder ?? label("scope.folder")) : label(`scope.${scope}`);
   const connectionMenu = (
@@ -250,13 +276,7 @@ export function AssistantPreview({
           <MenuChoice
             key={id}
             label={modelNames[id]}
-            detail={
-              id === "automatic"
-                ? label("automaticModelLead")
-                : id === "codex"
-                  ? label("cooldown")
-                  : "Claude Max"
-            }
+            detail={modelDetails[id]}
             selected={model === id}
             disabled={id === "codex"}
             onClick={() => {
@@ -274,13 +294,7 @@ export function AssistantPreview({
             key={id}
             label={label(`effort.${id}`)}
             selected={effort === id}
-            detail={
-              id === "medium"
-                ? label("default")
-                : id === "high" || id === "max"
-                  ? label("effortLead")
-                  : undefined
-            }
+            detail={effortDetails[id]}
             onClick={() => {
               setEffort(id);
               setPicker(undefined);
@@ -296,13 +310,7 @@ export function AssistantPreview({
             key={id}
             label={label(`scope.${id}`)}
             selected={scope === id}
-            detail={
-              id === "ajrly"
-                ? label("scope.project")
-                : id === "work"
-                  ? label("scope.all")
-                  : undefined
-            }
+            detail={scopeDetails[id]}
             onClick={() => {
               if (id !== "folder") setScope(id);
               else {
@@ -329,23 +337,9 @@ export function AssistantPreview({
         {machines.map((id) => (
           <MenuChoice
             key={id}
-            label={
-              id === "thisMac"
-                ? t("signIn.thisMac")
-                : id === "otherMac"
-                  ? "Mac mini"
-                  : id === "automatic"
-                    ? t("assistantPreview.choice.automatic")
-                    : label("managed")
-            }
+            label={machineNames[id]}
             selected={machine === id}
-            detail={
-              id === "managed"
-                ? label("unavailable")
-                : id === "automatic"
-                  ? label("appChooses")
-                  : t("runner.state.online")
-            }
+            detail={machineDetails[id]}
             disabled={id === "managed"}
             onClick={() => {
               setMachine(id);
@@ -719,7 +713,7 @@ export function AssistantPreview({
             active={picker === "scope"}
           />
           <ControlPill
-            label={machineLabel}
+            label={machineNames[machine]}
             onClick={() => {
               nextPicker("machine");
             }}
