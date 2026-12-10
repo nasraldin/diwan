@@ -58,7 +58,7 @@ func runServer(dsn, port string) int {
 	defer hub.Stop()
 
 	node := api.New(api.Options{
-		Services: api.Services{Runner: &api.RunnerServer{Store: runners, Hub: hub, EventLog: log, OnRevoked: runs.OnRevoked(runStore, log)}},
+		Services: api.Services{Runner: &api.RunnerServer{Store: runners, Hub: hub, EventLog: log, OnRevoked: runStore.PauseRevoked}},
 		Guard:    api.GuardOptions{Listen: "127.0.0.1"},
 	})
 	mux := http.NewServeMux()

@@ -176,7 +176,7 @@ func newNodeOn(t *testing.T, pool *pgxpool.Pool, clock *testClock, factors *auth
 		Auth:      svc,
 		EventLog:  eventLog,
 		Now:       clock.Now,
-		OnRevoked: runs.OnRevoked(runStore, eventLog),
+		OnRevoked: runStore.PauseRevoked,
 	}
 	opts := Options{
 		Services: Services{

@@ -91,7 +91,7 @@ func assembleWithKey(ctx context.Context, pool *pgxpool.Pool, cfg AssembleConfig
 		People:     &PeopleServer{Auth: service},
 		Runner: &RunnerServer{
 			Store: runnerStore, Hub: hub, Auth: service, EventLog: log, Now: time.Now,
-			OnRevoked: runs.OnRevoked(runStore, log),
+			OnRevoked: runStore.PauseRevoked,
 		},
 		Runs: runService,
 	}

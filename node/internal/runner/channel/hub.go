@@ -37,7 +37,7 @@ type HubOptions struct {
 	PendingAuthMax        int
 	PendingAuthPerAddress int
 	OnRunEvents           func(ctx context.Context, runID string, evts []*domainv1.RunEvent, tx Executor) error
-	OnRunnerHello         func(ctx context.Context, runnerID string, activeRuns []string, tx Executor) ([]string, error)
+	OnRunnerHello         func(ctx context.Context, runnerID string, activeRuns []string, tx Executor) ([]string, []events.Event, error)
 	OnRunnerHeartbeat     func(ctx context.Context, runnerID string, activeRuns []string) ([]string, error)
 }
 
@@ -705,13 +705,14 @@ func (h *Hub) onHello(conn *Connection, data []byte) error {
 		RunnerVersion:   &hello.RunnerVersion,
 		State:           &online,
 		LastHeartbeatAt: &now,
-	}, func(ctx context.Context, tx Executor) error {
-		if h.options.OnRunnerHello != nil {
-			var err error
-			stale, err = h.options.OnRunnerHello(ctx, conn.runnerID, hello.ActiveRuns, tx)
-			return err
+	}, func(ctx context.Context, tx Executor) ([]events.Event, error) {
+		if h.options.OnRunnerHello == nil {
+			return nil, nil
 		}
-		return nil
+		var updates []events.Event
+		var err error
+		stale, updates, err = h.options.OnRunnerHello(ctx, conn.runnerID, hello.ActiveRuns, tx)
+		return updates, err
 	})
 	if err != nil {
 		return err
@@ -934,7 +935,7 @@ func (h *Hub) stopStale(conn *Connection, runIDs []string) {
 	}
 }
 
-func (h *Hub) logRunnerUpdateEvents(ctx context.Context, tx Executor, up *RunnerRecord, accounts []*domainv1.ProviderAccount) error {
+func (h *Hub) logRunnerUpdateEvents(ctx context.Context, tx Executor, up *RunnerRecord, accounts []*domainv1.ProviderAccount, updates []events.Event) error {
 	if h.options.EventLog == nil {
 		return nil
 	}
@@ -944,11 +945,12 @@ func (h *Hub) logRunnerUpdateEvents(ctx context.Context, tx Executor, up *Runner
 	for _, acct := range accounts {
 		domainEvents = append(domainEvents, events.Event{Type: "provider_account.updated", Payload: acct})
 	}
+	domainEvents = append(domainEvents, updates...)
 	_, err := h.options.EventLog.Append(ctx, tx, domainEvents...)
 	return err
 }
 
-func (h *Hub) applyRunnerUpdate(ctx context.Context, tx Executor, runnerID string, values RunnerUpdates, also func(ctx context.Context, tx Executor) error) (*RunnerRecord, error) {
+func (h *Hub) applyRunnerUpdate(ctx context.Context, tx Executor, runnerID string, values RunnerUpdates, also func(ctx context.Context, tx Executor) ([]events.Event, error)) (*RunnerRecord, error) {
 	current, err := h.options.Store.Find(ctx, tx, runnerID, true)
 	if err != nil || current == nil || current.RevokedAt != nil {
 		return nil, err
@@ -961,18 +963,20 @@ func (h *Hub) applyRunnerUpdate(ctx context.Context, tx Executor, runnerID strin
 	if err != nil {
 		return nil, err
 	}
-	if err := h.logRunnerUpdateEvents(ctx, tx, up, accounts); err != nil {
-		return nil, err
-	}
+	var updates []events.Event
 	if also != nil {
-		if err := also(ctx, tx); err != nil {
+		updates, err = also(ctx, tx)
+		if err != nil {
 			return nil, err
 		}
+	}
+	if err := h.logRunnerUpdateEvents(ctx, tx, up, accounts, updates); err != nil {
+		return nil, err
 	}
 	return up, nil
 }
 
-func (h *Hub) updateRunner(runnerID string, values RunnerUpdates, also func(ctx context.Context, tx Executor) error) (bool, error) {
+func (h *Hub) updateRunner(runnerID string, values RunnerUpdates, also func(ctx context.Context, tx Executor) ([]events.Event, error)) (bool, error) {
 	ctx := context.Background()
 	var updated *RunnerRecord
 	err := h.options.Store.WithTx(ctx, nil, func(tx Executor) error {

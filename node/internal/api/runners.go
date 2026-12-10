@@ -28,7 +28,7 @@ type RunnerServer struct {
 	Auth      *auth.Service
 	EventLog  *events.Log
 	Now       func() time.Time
-	OnRevoked func(ctx context.Context, runnerID string, tx channel.Executor) error
+	OnRevoked func(ctx context.Context, runnerID string, tx events.Executor) ([]events.Event, error)
 }
 
 func (s *RunnerServer) now() time.Time {
@@ -204,7 +204,7 @@ func (s *RunnerServer) disableRunnerLocalAccounts(ctx context.Context, tx channe
 	return disabled, nil
 }
 
-func (s *RunnerServer) logRevokeEvents(ctx context.Context, tx channel.Executor, updated *channel.RunnerRecord, disabled []*domainv1.ProviderAccount) error {
+func (s *RunnerServer) logRevokeEvents(ctx context.Context, tx channel.Executor, updated *channel.RunnerRecord, disabled []*domainv1.ProviderAccount, updates []events.Event) error {
 	if s.EventLog == nil {
 		return nil
 	}
@@ -214,6 +214,7 @@ func (s *RunnerServer) logRevokeEvents(ctx context.Context, tx channel.Executor,
 	for _, acct := range disabled {
 		domainEvents = append(domainEvents, events.Event{Type: "provider_account.updated", Payload: acct})
 	}
+	domainEvents = append(domainEvents, updates...)
 	_, err := s.EventLog.Append(ctx, tx, domainEvents...)
 	return err
 }
@@ -241,13 +242,15 @@ func (s *RunnerServer) revokeRunnerTx(ctx context.Context, tx channel.Executor, 
 	if err != nil {
 		return nil, err
 	}
-	if err := s.logRevokeEvents(ctx, tx, updated, disabled); err != nil {
-		return nil, err
-	}
+	var updates []events.Event
 	if s.OnRevoked != nil {
-		if err := s.OnRevoked(ctx, current.Runner.Id, tx); err != nil {
+		updates, err = s.OnRevoked(ctx, current.Runner.Id, tx)
+		if err != nil {
 			return nil, err
 		}
+	}
+	if err := s.logRevokeEvents(ctx, tx, updated, disabled, updates); err != nil {
+		return nil, err
 	}
 	return updated, nil
 }

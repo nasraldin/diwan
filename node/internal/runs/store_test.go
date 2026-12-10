@@ -180,7 +180,12 @@ func TestReconcileHelloPausesARunTheMachineNoLongerHas(t *testing.T) {
 	var stale []string
 	err := w.store.InTx(t.Context(), func(tx events.Executor) error {
 		var err error
-		stale, err = ReconcileHello(t.Context(), w.store, w.log, w.runner, []string{kept.Run.GetId()}, tx)
+		var updates []events.Event
+		stale, updates, err = ReconcileHello(t.Context(), w.store, w.runner, []string{kept.Run.GetId()}, tx)
+		if err != nil {
+			return err
+		}
+		_, err = w.log.Append(t.Context(), tx, updates...)
 		return err
 	})
 	if err != nil {
@@ -206,7 +211,12 @@ func TestPauseRevokedPausesEveryActiveRun(t *testing.T) {
 	w := newWorld(t)
 	record := w.create(t, "Going", "/tmp/going", "go")
 	err := w.store.InTx(t.Context(), func(tx events.Executor) error {
-		return PauseRevoked(t.Context(), w.store, w.log, w.runner, tx)
+		updates, err := w.store.PauseRevoked(t.Context(), w.runner, tx)
+		if err != nil {
+			return err
+		}
+		_, err = w.log.Append(t.Context(), tx, updates...)
+		return err
 	})
 	if err != nil {
 		t.Fatal(err)

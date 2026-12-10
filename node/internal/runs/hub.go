@@ -19,17 +19,10 @@ func Wire(opts *channel.HubOptions, store *Store, log *events.Log) {
 		_, err = log.Append(ctx, tx, events.Event{Type: "run.updated", Payload: run})
 		return err
 	}
-	opts.OnRunnerHello = func(ctx context.Context, runnerID string, active []string, tx channel.Executor) ([]string, error) {
-		return ReconcileHello(ctx, store, log, runnerID, active, tx)
+	opts.OnRunnerHello = func(ctx context.Context, runnerID string, active []string, tx channel.Executor) ([]string, []events.Event, error) {
+		return ReconcileHello(ctx, store, runnerID, active, tx)
 	}
 	opts.OnRunnerHeartbeat = func(ctx context.Context, runnerID string, active []string) ([]string, error) {
 		return store.EndedRunning(ctx, nil, runnerID, active)
-	}
-}
-
-// OnRevoked is the runner service's callback: a removed machine's runs pause.
-func OnRevoked(store *Store, log *events.Log) func(ctx context.Context, runnerID string, tx channel.Executor) error {
-	return func(ctx context.Context, runnerID string, tx channel.Executor) error {
-		return PauseRevoked(ctx, store, log, runnerID, tx)
 	}
 }

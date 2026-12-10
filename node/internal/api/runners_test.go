@@ -11,6 +11,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -19,6 +20,7 @@ import (
 	"golang.org/x/net/websocket"
 
 	"node/internal/runner/channel"
+	"node/internal/runs"
 )
 
 func newRunnerKey() (ed25519.PublicKey, ed25519.PrivateKey, string) {
@@ -296,8 +298,13 @@ func TestRunnerRevocationAndAccountsHTTP(t *testing.T) {
 		t.Fatalf("unexpected runners list: %v", listRes.Runners)
 	}
 
-	// Insert local account for this runner
-	_, _ = n.store.InsertLocalCliAccount(t.Context(), nil, runnerID, "claude-code", "claude", "local:claude-code@MacBook")
+	// Insert a local account and a started run for this runner.
+	account, err := n.store.InsertLocalCliAccount(t.Context(), nil, runnerID, "claude-code", "claude", "local:claude-code@MacBook")
+	if err != nil {
+		t.Fatal(err)
+	}
+	runStore := &runs.Store{DB: n.pool}
+	runID := createRunnerTestRun(t, runStore, runnerID, account.GetId())
 
 	// List provider accounts
 	statusCode, data, _ = getHTTPJSON(n.http, n.url+"/v1/provider-accounts", token)
@@ -311,9 +318,13 @@ func TestRunnerRevocationAndAccountsHTTP(t *testing.T) {
 	if len(acctsRes.Accounts) != 1 || acctsRes.Accounts[0]["state"] != "active" {
 		t.Fatalf("unexpected accounts: %v", acctsRes.Accounts)
 	}
+	cursor, err := n.runner.EventLog.Head(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
 
-	// Revoke runner
-	statusCode, data, _ = postHTTPJSON(n.http, n.url+"/v1/runners/"+runnerID+"/revoke", nil, token)
+	// Revoke runner while another transaction still holds one of its run rows.
+	statusCode, data = revokeWhileRunIsLocked(t, n, token, runnerID, runID)
 	if statusCode != 200 {
 		t.Fatalf("revoke expected 200, got %v: %s", statusCode, string(data))
 	}
@@ -322,6 +333,7 @@ func TestRunnerRevocationAndAccountsHTTP(t *testing.T) {
 	if revokedRes["state"] != "offline" {
 		t.Fatalf("expected state offline, got %v", revokedRes["state"])
 	}
+	checkRevokedRun(t, n, runStore, runID, cursor)
 
 	// List runners now empty
 	_, data, _ = getHTTPJSON(n.http, n.url+"/v1/runners", token)
@@ -341,6 +353,93 @@ func TestRunnerRevocationAndAccountsHTTP(t *testing.T) {
 	statusCode, data, _ = postHTTPJSON(n.http, n.url+"/v1/runners/"+uuid.NewString()+"/revoke", nil, token)
 	if statusCode != 404 {
 		t.Fatalf("revoke unknown runner expected 404, got %v: %s", statusCode, string(data))
+	}
+}
+
+func createRunnerTestRun(t *testing.T, store *runs.Store, runnerID, accountID string) string {
+	t.Helper()
+	run, err := store.Create(t.Context(), nil, runs.NewRun{
+		ID: uuid.NewString(), RunnerID: runnerID, ProviderAccountID: accountID,
+		Adapter: "claude-code", Title: "Reconcile invoices", Slug: "reconcile-invoices",
+		Workspace: "Work", Project: "Ledger", Prompt: "Reconcile pending invoices",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return run.Run.GetId()
+}
+
+func checkRevokedRun(t *testing.T, n *node, store *runs.Store, runID string, cursor int64) {
+	t.Helper()
+	settled, err := store.Get(t.Context(), nil, runID, false)
+	if err != nil || settled == nil {
+		t.Fatalf("read settled run: %v", err)
+	}
+	if settled.Run.GetPauseReason() != "machine_revoked" || !settled.Progress.MachineDone {
+		t.Fatal("the revoked runner's run remained active")
+	}
+	published, err := n.runner.EventLog.List(t.Context(), cursor, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var types []string
+	for _, event := range published.Events {
+		types = append(types, event.GetType())
+	}
+	if !slices.Equal(types, []string{"runner.updated", "provider_account.updated", "run.updated"}) {
+		t.Fatalf("revocation published %v", types)
+	}
+}
+
+func revokeWhileRunIsLocked(t *testing.T, n *node, token, runnerID, runID string) (int, []byte) {
+	t.Helper()
+	ctx := t.Context()
+	locker, err := n.pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = locker.Rollback(ctx) }()
+	if _, err := locker.Exec(ctx, "SELECT id FROM runs WHERE id = $1 FOR UPDATE", runID); err != nil {
+		t.Fatal(err)
+	}
+	var pid int32
+	if err := locker.QueryRow(ctx, "SELECT pg_backend_pid()").Scan(&pid); err != nil {
+		t.Fatal(err)
+	}
+
+	type outcome struct {
+		status int
+		data   []byte
+		err    error
+	}
+	done := make(chan outcome, 1)
+	go func() {
+		status, data, err := postHTTPJSON(n.http, n.url+"/v1/runners/"+runnerID+"/revoke", nil, token)
+		done <- outcome{status: status, data: data, err: err}
+	}()
+	waitFor(t, func() bool {
+		var blocked bool
+		err := n.pool.QueryRow(ctx, `SELECT EXISTS (
+			SELECT 1 FROM pg_stat_activity WHERE $1::int = ANY(pg_blocking_pids(pid))
+		)`, pid).Scan(&blocked)
+		return err == nil && blocked
+	}, "revocation did not wait for the run row")
+
+	if _, err := locker.Exec(ctx, "SELECT 1 FROM event_log_head FOR UPDATE NOWAIT"); err != nil {
+		t.Fatalf("revocation locked the event log while waiting for the run: %v", err)
+	}
+	if err := locker.Rollback(ctx); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case result := <-done:
+		if result.err != nil {
+			t.Fatal(result.err)
+		}
+		return result.status, result.data
+	case <-time.After(10 * time.Second):
+		t.Fatal("revocation did not finish after releasing the run row")
+		return 0, nil
 	}
 }
 
@@ -370,6 +469,17 @@ func TestRunnerChannelWebSocket(t *testing.T) {
 	var runnerRes map[string]any
 	_ = json.Unmarshal(data, &runnerRes)
 	runnerID := runnerRes["id"].(string)
+
+	account, err := n.store.InsertLocalCliAccount(t.Context(), nil, runnerID, "claude-code", "claude", "local:claude-code@MacBook")
+	if err != nil {
+		t.Fatal(err)
+	}
+	runStore := &runs.Store{DB: n.pool}
+	runID := createRunnerTestRun(t, runStore, runnerID, account.GetId())
+	cursor, err := n.runner.EventLog.Head(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	// Dial WebSocket
 	u, _ := url.Parse(n.url)
@@ -411,18 +521,27 @@ func TestRunnerChannelWebSocket(t *testing.T) {
 		t.Fatalf("failed to send hello: %v", err)
 	}
 
-	// Check runner goes online
-	deadline := time.Now().Add(3 * time.Second)
-	online := false
-	for time.Now().Before(deadline) {
-		r, _ := n.store.Find(t.Context(), nil, runnerID, false)
-		if r != nil && r.Runner.State == "online" {
-			online = true
-			break
-		}
-		time.Sleep(20 * time.Millisecond)
+	waitFor(t, func() bool {
+		runner, err := n.store.Find(t.Context(), nil, runnerID, false)
+		return err == nil && runner != nil && runner.Runner.State == "online"
+	}, "runner did not go online over websocket")
+	checkHelloSettledRun(t, n, runStore, runID, cursor)
+}
+
+func checkHelloSettledRun(t *testing.T, n *node, store *runs.Store, runID string, cursor int64) {
+	t.Helper()
+	run, err := store.Get(t.Context(), nil, runID, false)
+	if err != nil || run == nil {
+		t.Fatalf("read run after hello: %v", err)
 	}
-	if !online {
-		t.Fatal("runner did not go online over websocket")
+	if run.Run.GetPauseReason() != "machine_lost" || !run.Progress.MachineDone {
+		t.Fatal("hello left a run active that the machine no longer has")
+	}
+	page, err := n.runner.EventLog.List(t.Context(), cursor, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(page.Events) < 2 || page.Events[0].GetType() != "runner.updated" || page.Events[len(page.Events)-1].GetType() != "run.updated" {
+		t.Fatal("hello did not publish the machine update before the run update")
 	}
 }
