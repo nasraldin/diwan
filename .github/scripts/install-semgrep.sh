@@ -12,7 +12,7 @@ set -euo pipefail
 
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 prefix=${1:-${RUNNER_TEMP:?RUNNER_TEMP unset}/semgrep}
-SEMGREP_VERSION=${SEMGREP_VERSION:-1.185.0}
+SEMGREP_VERSION=${SEMGREP_VERSION:-1.189.0}
 UV_VERSION=${UV_VERSION:-0.13.7}
 
 os=$(uname -s)
@@ -66,6 +66,6 @@ export UV_LINK_MODE=copy
 UV_PYTHON_DOWNLOADS=automatic "$uv" venv "$venv" --python 3.12 >&2
 
 echo "installing hash-verified Semgrep ${SEMGREP_VERSION}" >&2
-"$uv" pip install --python "$venv/bin/python" --no-cache --require-hashes -r "$script_dir/semgrep-requirements.txt" >&2
+"$uv" pip install --python "$venv/bin/python" --no-cache --no-deps --require-hashes -r "$script_dir/semgrep-requirements.txt" >&2
 "$venv/bin/semgrep" --version >&2
 echo "$venv/bin"
