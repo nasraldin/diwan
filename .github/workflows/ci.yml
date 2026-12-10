@@ -3,6 +3,11 @@ name: Platform CI
 on:
   pull_request:
   workflow_call:
+    inputs:
+      release:
+        description: "Set by release.yml so Platform CI runs scanners only (avoiding duplicate CodeQL, Scorecard, and SonarQube runs on main)."
+        type: boolean
+        default: false
     secrets:
       SONAR_TOKEN:
         required: false
@@ -134,7 +139,7 @@ jobs:
       id-token: write
     uses: ./.github/workflows/security.yml # zizmor: ignore[self-repository]
     with:
-      release: ${{ github.event_name == 'workflow_call' }}
+      release: ${{ inputs.release == true }}
       code: ${{ needs.changes.result != 'success' || needs.changes.outputs.code == 'true' }}
       security_config: ${{ needs.changes.result != 'success' || needs.changes.outputs.security_config == 'true' }}
     secrets:
