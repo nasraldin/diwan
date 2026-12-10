@@ -1,8 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { createReadStream } from "node:fs";
 import {
   type FileHandle,
-  appendFile,
   mkdir,
   open,
   readFile,
@@ -10,7 +8,6 @@ import {
   rename,
   rm,
   stat,
-  truncate,
   writeFile,
 } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
@@ -87,12 +84,9 @@ interface Loaded {
  * holds no more in memory than the outbox cap. Checks that seqs follow one another, drops a torn
  * last line, and restores a last line's lost newline.
  */
-async function loadEvents(file: string, acked: number): Promise<Loaded> {
-  const size = await stat(file).then(
-    (info) => info.size,
-    () => -1,
-  );
-  if (size < 0) return { unacked: [], last: undefined, lastSeq: -1, lines: 0 };
+async function loadEvents(handle: FileHandle, file: string, acked: number): Promise<Loaded> {
+  const { size } = await handle.stat();
+  if (size === 0) return { unacked: [], last: undefined, lastSeq: -1, lines: 0 };
   const unacked: RunEvent[] = [];
   let lastSeq = -1;
   let last: RunEvent | undefined;
@@ -100,7 +94,7 @@ async function loadEvents(file: string, acked: number): Promise<Loaded> {
   let good = 0;
   let torn: number | undefined;
   const reader = createInterface({
-    input: createReadStream(file, { encoding: "utf8" }),
+    input: handle.createReadStream({ encoding: "utf8", start: 0, autoClose: false }),
     crlfDelay: Infinity,
   });
   let index = 0;
@@ -128,9 +122,9 @@ async function loadEvents(file: string, acked: number): Promise<Loaded> {
   }
   if (good > size) {
     // The last event is whole but its newline was lost: restore the newline, keep the event.
-    await appendFile(file, "\n");
+    await handle.write("\n");
   } else if (good < size) {
-    await truncate(file, good);
+    await handle.truncate(good);
   }
   return { unacked, last, lastSeq, lines };
 }
@@ -232,13 +226,18 @@ export class RunOutbox {
     const ackedText = await readFile(join(folder, "acked"), "utf8").catch(() => "-1");
     const parsed = Number.parseInt(ackedText, 10);
     const acked = Number.isNaN(parsed) ? -1 : parsed;
-    const loaded = await loadEvents(file, acked);
-    const closed = await stat(join(folder, "closed")).then(
-      () => true,
-      () => false,
-    );
-    const handle = await open(file, "a", 0o600);
-    return new RunOutbox(folder, meta, handle, loaded, acked, closed);
+    const handle = await open(file, "a+", 0o600);
+    try {
+      const loaded = await loadEvents(handle, file, acked);
+      const closed = await stat(join(folder, "closed")).then(
+        () => true,
+        () => false,
+      );
+      return new RunOutbox(folder, meta, handle, loaded, acked, closed);
+    } catch (error) {
+      await handle.close().catch(() => undefined);
+      throw error;
+    }
   }
 
   get closed(): boolean {

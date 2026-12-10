@@ -393,9 +393,15 @@ func TestAMessageThatLandsWhileTheFinalSummaryIsDeliveredResumesTheThreadR1(t *t
 // its turn on an interrupt does: the setting is inherited by the program it starts.
 func ignoringSIGINT(t *testing.T, cli *contract.FakeCLI) string {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "codex")
+	dir := t.TempDir()
+	path := filepath.Join(dir, "codex")
 	text := "#!/bin/sh\ntrap '' INT\nexec '" + cli.Executable + "' \"$@\"\n"
-	if err := os.WriteFile(path, []byte(text), os.FileMode(0o600)|os.FileMode(0o100)); err != nil {
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = root.Close() }()
+	if err := root.WriteFile("codex", []byte(text), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	return path

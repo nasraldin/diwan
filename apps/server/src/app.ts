@@ -1,4 +1,5 @@
 import { RUNNER_FRAME_MAX_BYTES } from "@diwan/contracts";
+import rateLimit from "@fastify/rate-limit";
 import websocket from "@fastify/websocket";
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from "fastify";
 import type pg from "pg";
@@ -15,7 +16,7 @@ import { Webauthn } from "./auth/webauthn.js";
 import { DEFAULT_RP_ID } from "./config.js";
 import type { EventLog } from "./events/log.js";
 import type { EventNotifier } from "./events/notifier.js";
-import { registerErrorHandling } from "./http/errors.js";
+import { RequestRateLimitError, registerErrorHandling } from "./http/errors.js";
 import { registerRequestGuard } from "./http/origin.js";
 import { serializerCompiler, validatorCompiler } from "./http/zod.js";
 import { registerAuthRoutes } from "./routes/auth.js";
@@ -45,6 +46,7 @@ export interface AppDependencies {
   host: string;
   allowedOrigins: readonly string[];
   allowedHosts: readonly string[];
+  trustedProxyAddresses: readonly string[];
   /** Encrypted secrets (TOTP, code host tokens) under the server secret key. */
   secrets: SecretStore;
   /** The key recovery codes are hashed under, derived from the server secret key. */
@@ -98,6 +100,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   const app = Fastify({
     loggerInstance: logger,
     bodyLimit: BODY_LIMIT,
+    trustProxy: deps.trustedProxyAddresses.length === 0 ? false : [...deps.trustedProxyAddresses],
     // Shutdown closes idle keep-alive connections too.
     forceCloseConnections: true,
   });
@@ -109,7 +112,15 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     allowedOrigins: deps.allowedOrigins,
     allowedHosts: deps.allowedHosts,
   });
-  // After the request guard: a refused Origin or Host is 403 with or without a token.
+  await app.register(rateLimit, {
+    global: false,
+    max: 600,
+    timeWindow: "1 minute",
+    errorResponseBuilder: (_request, { ttl }) =>
+      new RequestRateLimitError(Math.max(1, Math.ceil(ttl / 1_000))),
+  });
+  // Shared hooks run before route hooks. Limit requests after guarding Origin and Host, before auth.
+  app.addHook("onRequest", app.rateLimit());
   registerAuth(app, { sessions: deps.auth.sessions });
   // An upgrade request answered with an error (bad cursor, refused origin) is written to a socket
   // Node's HTTP server no longer manages; end it here, or a client could hold it open and stall

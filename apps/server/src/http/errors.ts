@@ -13,6 +13,17 @@ const PART: Record<HttpPart, string> = {
   headers: "headers",
 };
 
+/** The per-address request budget was exceeded before session authentication. */
+export class RequestRateLimitError extends Error {
+  readonly retryAfterSeconds: number;
+
+  constructor(retryAfterSeconds: number) {
+    super("rate_limited");
+    this.name = "RequestRateLimitError";
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
 /** Sends an `ApiError`, serialised through its own schema whatever the route declared. */
 export function sendError(
   reply: FastifyReply,
@@ -62,11 +73,11 @@ export function registerErrorHandling(app: FastifyInstance): void {
   app.setNotFoundHandler((_request, reply) => sendError(reply, 404, "not_found"));
 
   app.setErrorHandler((error: FastifyError, request, reply) => {
-    if (error instanceof ChallengeRateLimitError) {
+    if (error instanceof ChallengeRateLimitError || error instanceof RequestRateLimitError) {
       return sendError(
         reply.header("retry-after", String(error.retryAfterSeconds)),
         429,
-        "challenge_rate_limited",
+        error instanceof RequestRateLimitError ? "rate_limited" : "challenge_rate_limited",
         [],
         error.retryAfterSeconds,
       );

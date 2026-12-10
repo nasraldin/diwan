@@ -86,5 +86,7 @@ export class FakeAdapter implements AgentAdapter {
 }
 
 /** Node code for a fake agent: prints each event as a JSON line. */
-export const emit = (event: AdapterEvent): string =>
-  `console.log(${JSON.stringify(JSON.stringify(event))});`;
+export const emit = (event: AdapterEvent): string => {
+  const encoded = Buffer.from(JSON.stringify(event), "utf8").toString("base64");
+  return `console.log(Buffer.from("${encoded}", "base64").toString("utf8"));`;
+};

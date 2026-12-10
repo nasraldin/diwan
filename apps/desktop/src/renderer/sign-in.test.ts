@@ -122,6 +122,17 @@ describe("S12 Sign in state", () => {
     expect(state.fieldError).toBeNull();
   });
 
+  it("shows a request rate limit without putting sign-in in the password lock state", () => {
+    const state = signInReducer(withTouchId(true), {
+      type: "failed",
+      attempt: "password",
+      failure: { code: "rate_limited", retryAfterSeconds: 30 },
+      now: NOW,
+    });
+    expect(state.notice).toEqual({ key: "error.rate_limited", tone: "error" });
+    expect(state.lock).toBeNull();
+  });
+
   it("locks for the server's time, back on Touch ID, and unlocks when it has passed", () => {
     const password = signInReducer(withTouchId(true), { type: "mode", mode: "password" });
     const locked = signInReducer(password, {

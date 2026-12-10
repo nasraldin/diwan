@@ -53,8 +53,8 @@ export const GENERATED = [
 export const SWIFT_PLUGINS = [
   {
     repo: "https://github.com/apple/swift-protobuf.git",
-    tag: "1.42.1",
-    commit: "e4042831ebb4b6774a88d8c7fa75df6e1b25cd1b",
+    tag: "1.43.0",
+    commit: "0c8bd809d31c7322762454fbc2395ce25d1e661f",
     product: "protoc-gen-swift",
   },
   {

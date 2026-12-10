@@ -38,8 +38,9 @@ export class FileStreamCursor implements StreamCursor {
   /** Written atomically, one write at a time. */
   save(serverUrl: string, seq: number): Promise<void> {
     const write = async () => {
+      const payload = CursorFile.parse({ version: 1, serverUrl, seq });
       const temporary = `${this.file}.${randomUUID()}.tmp`;
-      await writeFile(temporary, `${JSON.stringify({ version: 1, serverUrl, seq })}\n`, {
+      await writeFile(temporary, `${JSON.stringify(payload)}\n`, {
         mode: 0o600,
       });
       await rename(temporary, this.file);

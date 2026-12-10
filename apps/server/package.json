@@ -52,6 +52,7 @@
   "dependencies": {
     "@diwan/contracts": "workspace:*",
     "@diwan/i18n": "workspace:*",
+    "@fastify/rate-limit": "catalog:",
     "@fastify/websocket": "catalog:",
     "@simplewebauthn/server": "catalog:",
     "drizzle-orm": "catalog:",
