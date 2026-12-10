@@ -229,6 +229,8 @@ export function LineChart({
           </div>
           <svg
             className="dw-line-chart__svg"
+            role="img"
+            aria-label={frame.title}
             viewBox={`0 0 ${String(w)} ${String(h)}`}
             preserveAspectRatio="none"
           >
@@ -283,7 +285,12 @@ export function DonutChart({
   return (
     <ChartFrame {...frame}>
       <div className="dw-donut-chart">
-        <svg className="dw-donut-chart__svg" viewBox="0 0 192 192">
+        <svg
+          className="dw-donut-chart__svg"
+          viewBox="0 0 192 192"
+          role="img"
+          aria-label={frame.title}
+        >
           <circle
             className="dw-donut-chart__track"
             cx="96"

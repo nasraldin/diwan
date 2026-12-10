@@ -40,6 +40,7 @@ export {
   MAX_VARIANTS,
   PLURAL_CATEGORIES,
   parseMessage,
+  pluralOptionSources,
   renderVariant,
 } from "./icu.js";
 export { hasVisibleText, labelSkeleton } from "./skeleton.js";

@@ -141,12 +141,10 @@ function SampleEnrollment({
             body={t("setup.addMachine.expiredBody", { minutes: 10 })}
           />
         ) : (
-          <p className="dw-add-machine__status">
-            <output>
-              <Icon name="Retry" size={13} className="dw-add-machine__spin" />
-              {t("setup.addMachine.waiting")}
-            </output>
-          </p>
+          <output className="dw-add-machine__status">
+            <Icon name="Retry" size={13} className="dw-add-machine__spin" />
+            {t("setup.addMachine.waiting")}
+          </output>
         )}
       </div>
     </ModalShell>
@@ -158,7 +156,7 @@ export function WorkspaceSetupPreview({
 }: Readonly<{ accountDraft?: boolean }> = {}): React.JSX.Element {
   const { t, intl } = useT();
   const { ownerName, activeWorkspace, showToast } = useShell();
-  const [active, setStep] = useState<Step | undefined>(accountDraft ? "accounts" : "machine");
+  const [active, setActive] = useState<Step | undefined>(accountDraft ? "accounts" : "machine");
   const [complete, setComplete] = useState<readonly Step[]>(
     accountDraft ? ["machine", "machines"] : [],
   );
@@ -193,7 +191,7 @@ export function WorkspaceSetupPreview({
 
   function finish(item: Step): void {
     setComplete((previous) => (previous.includes(item) ? previous : [...previous, item]));
-    setStep(steps[steps.indexOf(item) + 1]);
+    setActive(steps[steps.indexOf(item) + 1]);
     if (item === "machine" && !complete.includes(item)) {
       setAssistant(true);
       showToast(t("workspaceFrames.assistantReady"));
@@ -661,7 +659,7 @@ export function WorkspaceSetupPreview({
                   const skip = item === "mobile" && !done;
                   const change = done && !expanded;
                   const toggle = () => {
-                    setStep(expanded ? undefined : item);
+                    setActive(expanded ? undefined : item);
                   };
                   return (
                     <ChecklistItem

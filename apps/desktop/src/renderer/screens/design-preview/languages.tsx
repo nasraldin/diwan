@@ -5,6 +5,7 @@ import {
   type Locale,
   type MessageKey,
   PLURAL_CATEGORIES,
+  pluralOptionSources,
   validateCatalog,
 } from "@diwan/i18n";
 import {
@@ -124,18 +125,10 @@ const settingsSections = [
 
 const approvedTimeoutText = "مهلة انتظار الموافقة";
 
-function pluralForms(message: string): Record<string, string> {
-  return Object.fromEntries(
-    [...message.matchAll(/(=?[a-z0-9]+)\s*\{([^{}]*)\}/g)].map((match) => [
-      match[1] ?? "",
-      match[2] ?? "",
-    ]),
-  );
-}
-
 function countExample(message: string, language: Pack, count: number): string {
   const locale = language === "en" || language === "ar" ? intlLocale(language) : language;
-  const forms = pluralForms(message);
+  const forms = pluralOptionSources(message, "count");
+  if (forms === null) return "";
   const category = new Intl.PluralRules(locale).select(count);
   const text = forms[`=${String(count)}`] ?? forms[category] ?? forms["other"] ?? "";
   return text.replaceAll("#", new Intl.NumberFormat(locale).format(count));
@@ -155,8 +148,9 @@ function TextEditor({
   const { t } = useT();
   const selectedForms = base === "ar" ? PLURAL_CATEGORIES : (["=0", "one", "other"] as const);
 
-  if (keyName === "count.approval") {
-    const values = pluralForms(text);
+  const values = keyName === "count.approval" ? pluralOptionSources(text, "count") : null;
+
+  if (values !== null) {
     return (
       <>
         <p className="dw-type-caption dw-text-secondary">{t("languagesPreview.pluralHint")}</p>

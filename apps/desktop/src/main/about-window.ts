@@ -24,10 +24,11 @@ let aboutWindow: BrowserWindow | null = null;
 
 /** Facts for this running process: version, optional commit and build time, runtime versions. */
 export function collectAboutInfo(app: App): AboutInfo {
+  const build = app.isPackaged ? packagedBuild() : developmentBuild();
   return aboutInfo({
     version: app.getVersion(),
-    commit: readCommit(app),
-    builtAt: readBuiltAt(app),
+    commit: process.env["DIWAN_COMMIT"]?.trim() || build.commit,
+    builtAt: build.builtAt,
     versions: {
       electron: process.versions.electron,
       chrome: process.versions.chrome,
@@ -41,41 +42,39 @@ export function collectAboutInfo(app: App): AboutInfo {
   });
 }
 
-function readCommit(app: App): string | null {
-  const fromEnv = process.env["DIWAN_COMMIT"]?.trim();
-  if (fromEnv) return fromEnv;
-  if (app.isPackaged) return null;
+type Build = Pick<AboutInfo, "commit" | "builtAt">;
+
+function packagedBuild(): Build {
   try {
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
-    return execFileSync("git", ["rev-parse", "HEAD"], {
-      cwd: root,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
+    return { commit: null, builtAt: statSync(process.execPath).mtime };
   } catch {
-    return null;
+    return { commit: null, builtAt: null };
   }
 }
 
-function readBuiltAt(app: App): Date | null {
-  if (app.isPackaged) {
-    try {
-      return statSync(process.execPath).mtime;
-    } catch {
-      return null;
-    }
-  }
+function developmentBuild(): Build {
+  const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
+  const git =
+    process.platform === "win32" ? "C:\\Program Files\\Git\\cmd\\git.exe" : "/usr/bin/git";
   try {
-    const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
-    const iso = execFileSync("git", ["log", "-1", "--format=%cI"], {
-      cwd: root,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
-    const date = new Date(iso);
-    return Number.isNaN(date.getTime()) ? null : date;
+    if (process.platform === "darwin") {
+      // The system Git shim opens an installation prompt when no developer tools are selected.
+      execFileSync("/usr/bin/xcode-select", ["-p"], { stdio: "ignore", timeout: 1_000 });
+    }
+    const [revision = "", committedAt = ""] = execFileSync(
+      git,
+      ["show", "-s", "--format=%H%n%cI", "HEAD"],
+      { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+    )
+      .trim()
+      .split(/\r?\n/u);
+    const date = new Date(committedAt);
+    return {
+      commit: revision || null,
+      builtAt: Number.isNaN(date.getTime()) ? null : date,
+    };
   } catch {
-    return null;
+    return { commit: null, builtAt: null };
   }
 }
 

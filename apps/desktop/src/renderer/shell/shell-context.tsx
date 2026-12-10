@@ -101,9 +101,9 @@ export function ShellProvider({
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string>("");
   const [failed, setFailed] = useState(false);
 
-  const [sidePanel, setSidePanelState] = useState<SidePanelTab | null>(null);
+  const [sidePanelState, setSidePanelState] = useState<SidePanelTab | null>(null);
   const [sidePanelExpanded, setSidePanelExpanded] = useState(false);
-  const [sideWorkspaceOpen, setSideWorkspaceOpenState] = useState(false);
+  const [sideWorkspaceOpenState, setSideWorkspaceOpenState] = useState(false);
   const [sideWorkspaceDock, setSideWorkspaceDock] = useState<SideWorkspaceDock>("side");
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [startRunOpen, setStartRunOpen] = useState(false);
@@ -340,11 +340,11 @@ export function ShellProvider({
       failed,
       refresh,
       refreshRuns,
-      sidePanel,
+      sidePanel: sidePanelState,
       setSidePanel,
       sidePanelExpanded,
       setSidePanelExpanded,
-      sideWorkspaceOpen,
+      sideWorkspaceOpen: sideWorkspaceOpenState,
       setSideWorkspaceOpen,
       sideWorkspaceDock,
       setSideWorkspaceDock,
@@ -382,10 +382,10 @@ export function ShellProvider({
       failed,
       refresh,
       refreshRuns,
-      sidePanel,
+      sidePanelState,
       setSidePanel,
       sidePanelExpanded,
-      sideWorkspaceOpen,
+      sideWorkspaceOpenState,
       setSideWorkspaceOpen,
       sideWorkspaceDock,
       commandPaletteOpen,

@@ -727,7 +727,6 @@ export function SecuritySettingsExamples({
       />
       <ModalShell
         open={requireSignIn}
-        children={null}
         onOpenChange={setRequireSignIn}
         title={t("extraSettings.signAgain")}
         subtitle={t("extraSettings.signAgainBody")}
@@ -749,7 +748,9 @@ export function SecuritySettingsExamples({
             setRequireSignIn(false);
           },
         }}
-      />
+      >
+        {null}
+      </ModalShell>
       <ModalShell
         open={pair !== undefined}
         onOpenChange={() => {

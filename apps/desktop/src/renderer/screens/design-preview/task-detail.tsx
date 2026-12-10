@@ -220,7 +220,7 @@ export function TaskDiscussion(): React.JSX.Element {
   const [olderResolved, setOlderResolved] = useState(true);
   const [replies, setReplies] = useState<string[]>([]);
   const [host, setHost] = useState(false);
-  const mention = /(?:^|\s)@([^\s]*)$/.exec(draft)?.[1];
+  const mention = /(?:^|\s)@(\S*)$/.exec(draft);
   const names = [
     { name: t("taskFrames.sara"), allowed: true },
     { name: t("taskFrames.omar"), allowed: false },
@@ -330,21 +330,22 @@ export function TaskDiscussion(): React.JSX.Element {
             setDraft(event.currentTarget.value);
           }}
         />
-        {mention !== undefined && (
+        {mention !== null && (
           <div
             className="dw-review-card dw-review-list"
             role="group"
             aria-label={t("lifecycle.discussion.mentions")}
           >
             {names
-              .filter(({ name }) => name.toLowerCase().includes(mention.toLowerCase()))
+              .filter(({ name }) => name.toLowerCase().includes((mention[1] ?? "").toLowerCase()))
               .map(({ name, allowed }) => (
                 <CapsuleButton
                   key={name}
                   disabled={!allowed}
                   variant="Plain"
                   onClick={() => {
-                    setDraft(draft.replace(/@[^\s]*$/, `@${name} `));
+                    const start = mention.index + mention[0].indexOf("@");
+                    setDraft(`${draft.slice(0, start)}@${name} `);
                   }}
                 >
                   {allowed ? name : `${name} · ${t("taskFrames.noAccess")}`}

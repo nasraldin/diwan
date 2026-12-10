@@ -859,7 +859,9 @@ describe("desktop shell", () => {
     const panel = page.getByRole("tabpanel");
     const processes = panel.getByRole("table", { name: copy["installation.processes"] });
     const api = processes.getByRole("row").filter({ hasText: copy["system.apiStatus"] });
-    await api.getByRole("cell", { name: health.version, exact: true }).waitFor();
+    await expect
+      .poll(() => api.getByRole("cell", { name: health.version, exact: true }).isVisible())
+      .toBe(true);
     await api.getByText(copy["system.connected"], { exact: true }).waitFor();
 
     await page.getByRole("tab", { name: copy["installation.resources"] }).click();
@@ -940,5 +942,151 @@ describe("desktop shell", () => {
       .getByRole("button", { name: copy["lifecycleFrames.security.setup"], exact: true })
       .click();
     await gate.getByText(copy["lifecycle.security.clear"], { exact: true }).waitFor();
+  });
+
+  it("validates an automation draft, saves it, and reads back the selected event", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/agents/automations");
+    const surface = page.locator(".dw-desktop-workflow");
+    await surface
+      .getByRole("button", { name: copy["lifecycleFrames.automation.browse"], exact: true })
+      .click();
+    const weekly = surface
+      .locator("li.dw-preview-row")
+      .filter({ hasText: copy["lifecycle.automations.weekly"] });
+    await weekly
+      .getByRole("button", { name: copy["lifecycleFrames.automation.useTemplate"], exact: true })
+      .click();
+
+    const save = surface.getByRole("button", { name: copy["lifecycle.save"], exact: true });
+    const name = surface.getByLabel(copy["lifecycle.automations.name"]);
+    const trigger = surface.getByLabel(copy["lifecycle.automations.trigger"], { exact: true });
+    const action = surface.getByLabel(copy["lifecycleFrames.automation.action"], { exact: true });
+    expect(await trigger.inputValue()).toBe("schedule");
+    expect(await action.inputValue()).toBe("run");
+    await name.fill(" ");
+    await expect.poll(() => save.isEnabled()).toBe(false);
+    await name.fill("Triage verified reports");
+    await trigger.selectOption("event");
+    expect(await action.inputValue()).toBe("task");
+
+    const event = surface.getByLabel(copy["lifecycleFrames.automation.event"], { exact: true });
+    await event.selectOption("opened");
+    await surface
+      .getByLabel(copy["lifecycle.automations.onlyIf"], { exact: true })
+      .fill("The report is verified.");
+    await save.click();
+
+    const saved = surface
+      .locator("li.dw-preview-row")
+      .filter({ hasText: "Triage verified reports" });
+    await saved.getByText("The report is verified.", { exact: true }).waitFor();
+    const enabled = saved.getByRole("switch", { name: "Triage verified reports", exact: true });
+    await expect.poll(() => enabled.getAttribute("aria-checked")).toBe("true");
+    await enabled.click();
+    await expect.poll(() => enabled.getAttribute("aria-checked")).toBe("false");
+    await saved.getByRole("button", { name: copy["wizard.review.edit"], exact: true }).click();
+    expect(await event.inputValue()).toBe("opened");
+    expect(await action.inputValue()).toBe("task");
+  });
+
+  it("finds, sorts, and opens work items, then adds a valid board draft", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/board/work-items");
+    const surface = page.locator(".dw-desktop-workflow");
+    await surface.getByRole("tab", { name: copy["workPreview.list"], exact: true }).click();
+
+    const table = surface.getByRole("table", { name: copy["workPreview.tasks"] });
+    const search = surface.getByLabel(copy["workPreview.search"]);
+    await search.fill("AJR-142");
+    const row = table.getByRole("row").filter({ hasText: "AJR-142" });
+    await row.waitFor();
+    await expect.poll(() => table.locator("tbody tr").count()).toBe(1);
+    await search.fill("");
+    await expect.poll(() => table.locator("tbody tr").count()).toBeGreaterThan(1);
+
+    const updated = table.getByRole("columnheader", { name: copy["boardFrames.updated"] });
+    await expect.poll(() => updated.getAttribute("aria-sort")).toBe("descending");
+    await updated.getByRole("button").click();
+    await expect.poll(() => updated.getAttribute("aria-sort")).toBe("ascending");
+
+    await row.getByRole("button", { name: copy["workPreview.cancel"], exact: true }).click();
+    const detail = page.locator(".dw-task-sheet");
+    await detail.getByRole("heading", { name: copy["workPreview.cancel"], exact: true }).waitFor();
+    await detail.getByRole("button", { name: copy["common.close"], exact: true }).click();
+    await detail.waitFor({ state: "hidden" });
+
+    await surface.getByRole("button", { name: copy["workPreview.add"], exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: copy["workPreview.add"], exact: true });
+    const add = dialog.getByRole("button", { name: copy["workPreview.add"], exact: true });
+    await dialog.getByLabel(copy["planPreview.taskTitle"]).fill(" ");
+    await expect.poll(() => add.isEnabled()).toBe(false);
+    await dialog.getByLabel(copy["planPreview.taskTitle"]).fill("Review deployment evidence");
+    await add.click();
+    await dialog.waitFor({ state: "hidden" });
+    await table.getByRole("button", { name: "Review deployment evidence", exact: true }).waitFor();
+    await surface.getByRole("tab", { name: copy["nav.board"], exact: true }).click();
+    await table.waitFor({ state: "hidden" });
+    await surface.getByText("Review deployment evidence", { exact: true }).waitFor();
+  });
+
+  it("completes only the active mention and prevents choosing people without access", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/board/discussion");
+    const surface = page.locator(".dw-desktop-workflow");
+    const reply = surface.getByLabel(copy["taskFrames.reply"], { exact: true });
+    const mentions = surface.getByRole("group", { name: copy["lifecycle.discussion.mentions"] });
+    await reply.fill("Earlier @builder; ask @om");
+    const unavailable = mentions.getByRole("button", { name: new RegExp(copy["taskFrames.omar"]) });
+    await expect.poll(() => unavailable.isEnabled()).toBe(false);
+    await reply.fill("Earlier @builder; ask @sa");
+    await mentions.getByRole("button", { name: copy["taskFrames.sara"], exact: true }).click();
+    await expect
+      .poll(() => reply.inputValue())
+      .toBe(`Earlier @builder; ask @${copy["taskFrames.sara"]} `);
+    await surface
+      .getByRole("button", { name: copy["lifecycle.discussion.send"], exact: true })
+      .click();
+    await surface
+      .getByText(`Earlier @builder; ask @${copy["taskFrames.sara"]}`, { exact: true })
+      .waitFor();
+    await expect.poll(() => reply.inputValue()).toBe("");
+  });
+
+  it("cancels machine removal, then revokes the enrolled runner through the node", async () => {
+    const copy = catalogs.en;
+    const initial = RunnerList.parse(await apiJson("/v1/runners"));
+    const connected = initial.runners.find(
+      ({ name, state }) => name === "This Mac" && state === "online",
+    );
+    if (connected === undefined) throw new Error("Expected the enrolled runner");
+    await openDesktopPage("#/machines");
+    const table = page.getByRole("table", { name: copy["shell.machines"] });
+    const machine = table.getByRole("row").filter({ hasText: connected.name });
+    const remove = machine.getByRole("button", {
+      name: copy["prefs.devices.revokeAction"],
+      exact: true,
+    });
+    const dialog = page.getByRole("dialog", {
+      name: copy["installation.removeMachine"],
+      exact: true,
+    });
+
+    await remove.click();
+    await dialog.getByRole("button", { name: copy["common.cancel"], exact: true }).click();
+    await dialog.waitFor({ state: "hidden" });
+    expect(RunnerList.parse(await apiJson("/v1/runners")).runners.map(({ id }) => id)).toContain(
+      connected.id,
+    );
+
+    await remove.click();
+    await dialog
+      .getByRole("button", { name: copy["prefs.devices.revokeAction"], exact: true })
+      .click();
+    await dialog.waitFor({ state: "hidden" });
+    await machine.waitFor({ state: "hidden" });
+    expect(
+      RunnerList.parse(await apiJson("/v1/runners")).runners.map(({ id }) => id),
+    ).not.toContain(connected.id);
   });
 });

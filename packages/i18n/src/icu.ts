@@ -17,14 +17,16 @@ export const ELEMENT = {
   tag: 8,
 } as const;
 
+type SourceLocation = { start: { offset: number }; end: { offset: number } };
+
 interface Element {
   type: number;
   value?: string;
-  options?: Record<string, { value: Element[] }>;
+  options?: Record<string, { value: Element[]; location?: SourceLocation }>;
   pluralType?: "cardinal" | "ordinal";
   offset?: number;
   children?: Element[];
-  location?: { start: { offset: number }; end: { offset: number } };
+  location?: SourceLocation;
 }
 
 /** CLDR plural categories, the only words a `plural` may use besides exact values (`=0`). */
@@ -107,6 +109,28 @@ function parseAst(message: string): Element[] {
       typeof located.message === "string" ? located.message : "INVALID",
       located.location?.start?.offset ?? null,
     );
+  }
+}
+
+/** Editable ICU source for the options of a top-level plural. */
+export function pluralOptionSources(
+  message: string,
+  argument: string,
+): Record<string, string> | null {
+  try {
+    const plural = parseAst(message).find(
+      (element) => element.type === ELEMENT.plural && element.value === argument,
+    );
+    if (plural?.options === undefined) return null;
+    const entries = Object.entries(plural.options).map(([selector, option]) => {
+      const location = option.location;
+      if (location === undefined) throw new Error("Missing ICU option source location");
+      return [selector, message.slice(location.start.offset + 1, location.end.offset - 1)] as const;
+    });
+    return Object.fromEntries(entries);
+  } catch (error) {
+    if (error instanceof IcuSyntaxError) return null;
+    throw error;
   }
 }
 

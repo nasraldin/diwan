@@ -447,7 +447,6 @@ export function AppearanceExamples({
       )}
       <ModalShell
         open={remove}
-        children={null}
         onOpenChange={setRemove}
         title={t("desktopTheme.namedRemoveTitle", { name: themeName })}
         subtitle={t("desktopTheme.removeBody")}
@@ -469,7 +468,9 @@ export function AppearanceExamples({
             setRemove(false);
           },
         }}
-      />
+      >
+        {null}
+      </ModalShell>
       <SettingsConfirm
         open={rename !== undefined}
         onOpenChange={(open) => {
@@ -544,7 +545,7 @@ function ThemeEditor({
   const [side, setSide] = useState<Theme>("light");
   const [draft, setDraft] = useState(initial);
   const [name, setName] = useState(initialName);
-  const [colour, setPicker] = useState<Colour>();
+  const [colour, setColour] = useState<Colour>();
   const [source, setSource] = useState<string>();
   const [refused, setRefused] = useState(false);
   const palette = draft[side];
@@ -554,7 +555,7 @@ function ThemeEditor({
   ) as Palette;
   const ratio = new Intl.NumberFormat(intl, { maximumFractionDigits: 1 });
 
-  function setColour(key: Colour, value: string): void {
+  function updateColour(key: Colour, value: string): void {
     setDraft({ ...draft, [side]: { ...palette, [key]: value } });
   }
 
@@ -575,7 +576,7 @@ function ThemeEditor({
           selected={side}
           onSelect={(next) => {
             setSide(next);
-            setPicker(undefined);
+            setColour(undefined);
           }}
           items={(["light", "dark"] as const).map((id) => ({
             id,
@@ -670,7 +671,7 @@ function ThemeEditor({
                           type="button"
                           className="dw-theme-editor__swatch"
                           onClick={() => {
-                            setPicker(colour === key ? undefined : key);
+                            setColour(colour === key ? undefined : key);
                           }}
                         >
                           <span aria-hidden="true" style={{ background: visible[key] }} />
@@ -683,7 +684,7 @@ function ThemeEditor({
                               aria-label={t("desktopTheme.pickColour", { colour: label })}
                               value={visible[key]}
                               onChange={(event) => {
-                                setColour(key, event.target.value);
+                                updateColour(key, event.target.value);
                               }}
                             />
                             <TextField
@@ -691,18 +692,18 @@ function ThemeEditor({
                               dir="ltr"
                               value={palette[key]}
                               onChange={(event) => {
-                                setColour(key, event.target.value);
+                                updateColour(key, event.target.value);
                               }}
                               onKeyDown={(event) => {
                                 if (event.key !== "Escape" && event.key !== "Enter") return;
                                 event.preventDefault();
-                                setPicker(undefined);
+                                setColour(undefined);
                               }}
                             />
                             <CapsuleButton
                               variant="Plain"
                               onClick={() => {
-                                setPicker(undefined);
+                                setColour(undefined);
                               }}
                             >
                               {t("common.done")}

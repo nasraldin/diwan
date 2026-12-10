@@ -1791,7 +1791,7 @@ body {
   color: var(--ds-text-secondary);
 }
 
-.dw-workflow-toolbar > [role="status"] {
+.dw-workflow-toolbar > output {
   margin-inline-end: auto;
   font-size: 0.8125rem;
 }

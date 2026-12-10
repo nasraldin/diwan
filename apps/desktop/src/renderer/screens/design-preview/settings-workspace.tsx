@@ -573,7 +573,7 @@ function ProjectsExample(): React.JSX.Element {
 
 function ActivityExample(): React.JSX.Element {
   const { t } = useT();
-  const [onlyRevertible, setFilter] = useState(false);
+  const [onlyRevertible, setOnlyRevertible] = useState(false);
   const [reverted, setReverted] = useState<readonly string[]>([]);
   const [error, setError] = useState(false);
   const visible = changes.filter(({ revert }) => !onlyRevertible || revert);
@@ -587,7 +587,7 @@ function ActivityExample(): React.JSX.Element {
               aria-label={t("workspaceSettings.activityFilter")}
               value={onlyRevertible ? "revertible" : "all"}
               onChange={(event) => {
-                setFilter(event.currentTarget.value === "revertible");
+                setOnlyRevertible(event.currentTarget.value === "revertible");
               }}
             >
               <option value="all">{t("workspaceSettings.allChanges")}</option>
