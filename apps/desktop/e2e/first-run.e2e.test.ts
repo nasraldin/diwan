@@ -182,6 +182,33 @@ async function chooseLayout(page: Page, layout: "Conversation" | "Step by step")
 const bridge = <T>(page: Page, run: (app: DesktopApi) => Promise<T>): Promise<T> =>
   page.evaluate<T>(`(${run.toString()})(globalThis.app)`);
 
+async function provisionOwnerAndWorkspace(page: Page): Promise<string> {
+  await page.evaluate(() => (globalThis as unknown as AppWindow).app.connection.useThisMac());
+  const serverUrl = await waitNodeReady(page);
+  const created = await fetch(`${serverUrl}/v1/owner`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...OWNER, setupCode: null }),
+  });
+  expect(created.status).toBe(201);
+  const createdJson = (await created.json()) as { tokens: { accessToken: string } };
+  const workspace = await fetch(`${serverUrl}/v1/workspaces`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${createdJson.tokens.accessToken}`,
+    },
+    body: JSON.stringify({
+      name: "Home",
+      color: "tile/indigo",
+      icon: "Home",
+      defaultPresetId: "balanced",
+    }),
+  });
+  expect(workspace.status).toBe(201);
+  return serverUrl;
+}
+
 /** True when `element` has the focus (runs in the page; no DOM types in this tsconfig). */
 const isFocused = (element: unknown): boolean =>
   element ===
@@ -812,34 +839,57 @@ describe("first run & sign-in", () => {
     }, 240_000);
   });
 
+  it("signs in to the chosen server and keeps that connection across a desktop restart", async () => {
+    const serverDir = await emptyAppDataDir();
+    const clientDir = await emptyAppDataDir();
+    const server = await launch(serverDir);
+    let client: Awaited<ReturnType<typeof launch>> | undefined;
+    try {
+      const endpoint = await provisionOwnerAndWorkspace(server.page);
+      await close(server.app);
+      client = await launch(clientDir);
+      const { page } = client;
+      await page.getByRole("button", { name: "Let’s start" }).click();
+      await page.locator('.dw-choice-card:has(input[value="server"])').click();
+      await say(page, endpoint);
+      await reply(page, "Sign in instead").click();
+
+      const password = page.locator('input[type="password"]');
+      await password.fill(OWNER.password);
+      await password.press("Enter");
+      await page.locator(".dw-app").waitFor({ timeout: 30_000 });
+      expect(await owner(page)).toMatchObject({ email: OWNER.email });
+      expect(await bridge(page, (appBridge) => appBridge.connection.get())).toMatchObject({
+        kind: "server",
+        url: endpoint,
+      });
+      expect(await bridge(page, (appBridge) => appBridge.controlPlane.getStatus())).toMatchObject({
+        phase: "stopped",
+      });
+
+      await close(client.app);
+      client = await launch(clientDir);
+      await client.page.locator(".dw-app").waitFor({ timeout: 30_000 });
+      expect(await bridge(client.page, (appBridge) => appBridge.connection.get())).toMatchObject({
+        kind: "server",
+        url: endpoint,
+      });
+      expect(await owner(client.page)).toMatchObject({ email: OWNER.email });
+    } finally {
+      try {
+        if (client !== undefined && running.includes(client.app)) await close(client.app);
+        if (running.includes(server.app)) await close(server.app);
+      } finally {
+        await Promise.all([stopNode(serverDir), stopNode(clientDir)]);
+      }
+    }
+  }, 360_000);
+
   it("rejects wrong passwords and signs in cleanly without leaking tokens", async () => {
     const dataDir = await emptyAppDataDir();
     let { app, page } = await launch(dataDir);
     try {
-      // Bring up local node and create owner via API so sign-in can be tested directly.
-      await page.evaluate(() => (globalThis as unknown as AppWindow).app.connection.useThisMac());
-      const serverUrl = await waitNodeReady(page);
-      const created = await fetch(`${serverUrl}/v1/owner`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...OWNER, setupCode: null }),
-      });
-      expect(created.status).toBe(201);
-      const createdJson = (await created.json()) as { tokens: { accessToken: string } };
-      const workspace = await fetch(`${serverUrl}/v1/workspaces`, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          authorization: `Bearer ${createdJson.tokens.accessToken}`,
-        },
-        body: JSON.stringify({
-          name: "Home",
-          color: "tile/indigo",
-          icon: "Home",
-          defaultPresetId: "balanced",
-        }),
-      });
-      expect(workspace.status).toBe(201);
+      await provisionOwnerAndWorkspace(page);
       await close(app);
 
       // Relaunch: owner + workspace exist, no session -> sign-in screen renders.
