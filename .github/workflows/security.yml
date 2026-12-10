@@ -89,8 +89,9 @@ jobs:
           if-no-files-found: error
           retention-days: 5
 
+      # Scorecard writes SARIF before publication. Keep the GitHub report if OpenSSF rejects it.
       - name: Upload to code scanning
-        if: github.event_name != 'pull_request'
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && hashFiles('results.sarif') != '' }}
         uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           sarif_file: results.sarif
