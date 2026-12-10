@@ -161,7 +161,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Security
 
-- Reject drive-qualified repository paths after normalization. Preserve the desktop event cursor without persisting the server URL, and recover runner outboxes without deleting an incomplete run folder.
+- Reject drive-qualified repository paths after normalization. Preserve the desktop event cursor without persisting the server URL, and recover runner outboxes without deleting an incomplete run folder ([#161](https://github.com/nasraldin/diwan/pull/161)).
 
 - The TypeScript server limits requests per client address before checking sessions, including clients behind a configured reverse proxy. Its HTTP 429 response tells clients when to retry ([#158](https://github.com/nasraldin/diwan/pull/158)).
 - Agent output in the run terminal is shown as text only, never interpreted ([#45](https://github.com/nasraldin/diwan/pull/45)).
