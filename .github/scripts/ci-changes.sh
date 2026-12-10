@@ -42,7 +42,7 @@ if [ "$known" = true ]; then
   while IFS= read -r -d '' path; do
     files=$((files + 1))
     case "$path" in
-      .github/workflows/ci.yml | .github/scripts/ci-changes.sh | .github/scripts/ci-changes.test.sh)
+      .github/workflows/ci.yml | .github/workflows/build.yml | .github/scripts/ci-changes.sh | .github/scripts/ci-changes.test.sh)
         workflow_changed=true
         ;;
     esac
