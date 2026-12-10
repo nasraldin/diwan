@@ -53,7 +53,9 @@ esac
 tmp=${RUNNER_TEMP:-$(mktemp -d)}
 download() {
   local url=$1 out=$2 sha=$3
-  curl -fsSL "$url" -o "$out"
+  # Release assets are immutable. Retry interrupted downloads before checking their digest.
+  curl -fsSL --retry 3 --retry-all-errors --retry-max-time 180 \
+    --connect-timeout 15 --max-time 120 "$url" -o "$out"
   # Status goes to stderr so command substitution captures only the final bin path.
   echo "${sha}  ${out}" | sha256sum -c - >&2
 }
