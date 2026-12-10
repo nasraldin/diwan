@@ -2,13 +2,11 @@
 
 ## PR test builds as workflow artifacts (branch `ci/pr-desktop-test-artifacts`)
 
-- `.github/workflows/build.yml` uploads the desktop packages of same-repository pull requests as artifacts named `pr-test-<PR number>-desktop-{macos,linux,windows}`, kept 7 days. The macOS app is zipped with `ditto` and is ad-hoc signed, not notarised.
+- `.github/workflows/build.yml` uploads the desktop packages of same-repository pull requests for seven days. Artifact names include the workflow attempt so a rerun can keep its own downloads. The macOS app is zipped with `ditto` and ad-hoc signed. The Linux download includes a tar archive that preserves AppImage executable permissions and the `.deb` packages alongside it. Extraction instructions are in [CI conventions](docs/16-conventions.md#8-ci).
 - Nothing is published as a GitHub Release or tag, and no signing secret is used. Fork pull requests get no artifacts.
 - A change to `build.yml` now counts as a workflow change in `.github/scripts/ci-changes.sh`, so every CI job runs, including the desktop build that makes the uploads. Before this, the first PR run skipped the build, so the uploads were never exercised. Covered by `ci-changes.test.sh` (21 of 21, with two new cases).
-- Checked: `actionlint`, `zizmor --offline` (no findings), `pnpm check:governance` (32 of 32), Prettier on the workflow, `shellcheck` on the change detector. `pnpm verify` does not pass locally only because of the git-ignored `.impeccable/hook.cache.json` (see the PR description).
-- Still to confirm: the Platform CI run on the new head shows the desktop build jobs and the three uploads green.
-- No roadmap task covers this change. Before a PR, the owner should decide whether it needs a row in `docs/15-roadmap-and-tasks.md`.
-- Open question: artifacts need a GitHub login with access to the repository, unlike public Release downloads.
+- The [initial Platform CI run](https://github.com/nasraldin/diwan/actions/runs/48540768358) passed and published all three artifacts before the review fixes. The review regression check reproduced the colliding names on the original workflow and confirmed distinct names for attempts 1 and 2 on all three platforms after the fix. It also ran the Linux archive step on two sample AppImages and confirmed both could execute after ZIP and tar extraction.
+- Next: confirm all three revised uploads on Platform CI for [PR #159](https://github.com/nasraldin/diwan/pull/159).
 
 ## Desktop production build warnings (DIW-113)
 
