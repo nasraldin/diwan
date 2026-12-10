@@ -150,11 +150,11 @@ export function CodeStep({
   ] as const;
   const hosted = hasHostedRepository(draft);
   const showHost = draft.mode !== "local" || draft.publish;
-  const choices =
+  const choices: readonly (typeof hosts)[number][] =
     showHost && (draft.mode === "import" || draft.mode === "local")
       ? hosts.filter((host) => host !== "local")
       : hosts;
-  const host = choices.some((choice) => choice === draft.host) ? draft.host : "github";
+  const host = choices.includes(draft.host) ? draft.host : "github";
 
   async function chooseFolder(): Promise<void> {
     setPickerError(false);
@@ -547,9 +547,7 @@ export function ContextStep({
               {t("projectFrames.testCommands")}
             </CapsuleButton>
             {commandsReviewed && (
-              <span role="status" className="dw-type-caption">
-                {t("projectFrames.sampleCommandCheck")}
-              </span>
+              <output className="dw-type-caption">{t("projectFrames.sampleCommandCheck")}</output>
             )}
           </div>
         )}

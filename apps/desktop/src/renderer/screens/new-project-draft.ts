@@ -117,7 +117,8 @@ export function draftKey(draft: ProjectDraft): string {
     draft.key ??
     draft.name
       .toUpperCase()
-      .replace(/^[^A-Z]+|[^A-Z0-9]/g, "")
+      .replace(/^[^A-Z]+/, "")
+      .replace(/[^A-Z0-9]/g, "")
       .slice(0, 3)
   );
 }

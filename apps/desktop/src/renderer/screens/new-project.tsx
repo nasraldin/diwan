@@ -50,6 +50,12 @@ function isComplete(step: ProjectStep, draft: ProjectDraft): boolean {
   }
 }
 
+function wizardStepState(position: number, current: number) {
+  if (position < 0) return "Skipped";
+  if (position < current) return "Done";
+  return position === current ? "Current" : "Upcoming";
+}
+
 interface NewProjectWizardProps {
   open: boolean;
   onClose: () => void;
@@ -202,22 +208,13 @@ export function NewProjectWizardScreen({
             {steps.map((item) => {
               const position = ordered.indexOf(item);
               const visited = position >= 0 && position < index;
-              const state =
-                position < 0
-                  ? "Skipped"
-                  : visited
-                    ? "Done"
-                    : item === step
-                      ? "Current"
-                      : "Upcoming";
-              const value =
-                item === "mode"
-                  ? t(`wizard.mode.${draft.mode}Title`)
-                  : item === "basics"
-                    ? draft.name
-                    : item === "starter" && draft.starter === "template"
-                      ? templates.find(([id]) => id === draft.template)?.[1]
-                      : undefined;
+              const state = wizardStepState(position, index);
+              let value: string | undefined;
+              if (item === "mode") value = t(`wizard.mode.${draft.mode}Title`);
+              if (item === "basics") value = draft.name;
+              if (item === "starter" && draft.starter === "template") {
+                value = templates.find(([id]) => id === draft.template)?.[1];
+              }
               return (
                 <StepItem
                   key={item}
