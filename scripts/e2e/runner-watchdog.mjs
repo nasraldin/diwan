@@ -32,9 +32,13 @@ export function createWatchdog({ runners, restart, log, offlineMs, cooldownMs })
   }
 
   async function recoverIfStillOffline(name, command, now, list) {
-    const since = offlineSince.get(name) ?? now;
+    const observedAt = now();
+    const since = offlineSince.get(name) ?? observedAt;
     offlineSince.set(name, since);
-    if (now - since < offlineMs || now - (lastAttempt.get(name) ?? -Infinity) < cooldownMs) {
+    if (
+      observedAt - since < offlineMs ||
+      observedAt - (lastAttempt.get(name) ?? -Infinity) < cooldownMs
+    ) {
       return true;
     }
 
@@ -45,7 +49,7 @@ export function createWatchdog({ runners, restart, log, offlineMs, cooldownMs })
       return true;
     }
 
-    lastAttempt.set(name, now);
+    lastAttempt.set(name, now());
     try {
       await restart(name, command);
       log(`${name}: recovery command completed`);
@@ -140,7 +144,7 @@ export async function runWatchdog(
           typeof runner.busy === "boolean",
       );
   do {
-    const available = await watchdog(performance.now(), list);
+    const available = await watchdog(() => performance.now(), list);
     if (mode === "--once") return available ? 0 : 1;
     await setTimeout(60_000);
   } while (true);

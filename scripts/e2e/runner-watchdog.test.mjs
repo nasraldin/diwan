@@ -18,7 +18,7 @@ function fixture() {
     restart: (name) => restarted.push(name),
     log: (message) => log.push(message),
   });
-  return { watchdog, restarted, log };
+  return { watchdog: (now, list) => watchdog(() => now, list), restarted, log };
 }
 
 test("recovers a continuously offline idle runner and throttles retries", async () => {
@@ -130,9 +130,18 @@ test("a failed recovery is logged and subject to the cooldown", async () => {
     },
     log: (message) => log.push(message),
   });
-  await watchdog(0, async () => [offline]);
-  await watchdog(120, async () => [offline]);
-  await watchdog(121, async () => [offline]);
+  await watchdog(
+    () => 0,
+    async () => [offline],
+  );
+  await watchdog(
+    () => 120,
+    async () => [offline],
+  );
+  await watchdog(
+    () => 121,
+    async () => [offline],
+  );
   assert.equal(attempts, 1);
   assert.ok(log.includes("arm: recovery command failed or the runner became busy"));
 });
@@ -158,4 +167,42 @@ test("a failed final lookup aborts recovery and requires another full offline in
   assert.deepEqual(restarted, []);
   await watchdog(360, async () => [offline]);
   assert.deepEqual(restarted, ["arm"]);
+});
+
+test("cooldown starts when the recovery command runs after a slow GitHub recheck", async () => {
+  let now = 0;
+  let attempts = 0;
+  const watchdog = createWatchdog({
+    ...options,
+    runners: { arm: ["/recover"] },
+    restart: () => {
+      attempts += 1;
+    },
+    log: () => {},
+  });
+  await watchdog(
+    () => now,
+    async () => [offline],
+  );
+  now = 120;
+  let calls = 0;
+  await watchdog(
+    () => now,
+    async () => {
+      if (calls++ === 1) now = 500;
+      return [offline];
+    },
+  );
+  now = 720;
+  await watchdog(
+    () => now,
+    async () => [offline],
+  );
+  assert.equal(attempts, 1);
+  now = 1100;
+  await watchdog(
+    () => now,
+    async () => [offline],
+  );
+  assert.equal(attempts, 2);
 });
