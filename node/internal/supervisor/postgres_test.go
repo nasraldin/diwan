@@ -172,18 +172,7 @@ func TestRestartsPostgresAfterAnIndependentShutdownAndKeepsCommittedData(t *test
 		t.Fatalf("prepare committed data: write=%v close=%v", writeErr, closeErr)
 	}
 
-	ready := make(chan struct{}, 1)
-	unsubscribe := s.Supervisor.Subscribe(func(status Status) {
-		for _, service := range status.Services {
-			if service.Name == "postgres" && service.State == StateReady && service.Restarts == 1 {
-				select {
-				case ready <- struct{}{}:
-				default:
-				}
-			}
-		}
-	})
-	defer unsubscribe()
+	ready := subscribeToPostgresRestart(t, s.Supervisor)
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
 	stop := program(ctx, pgdist.Exe(s.Postgres.Bin, "pg_ctl"), "-D", s.Postgres.dataDir(), "-m", "fast", "-w", "stop")
@@ -205,6 +194,23 @@ func TestRestartsPostgresAfterAnIndependentShutdownAndKeepsCommittedData(t *test
 	if got := queryOne(t, dsn, "SELECT value FROM restart_check"); got != "persisted" {
 		t.Fatalf("lost the committed value: %q", got)
 	}
+}
+
+func subscribeToPostgresRestart(t *testing.T, supervisor *Supervisor) <-chan struct{} {
+	t.Helper()
+	ready := make(chan struct{}, 1)
+	unsubscribe := supervisor.Subscribe(func(status Status) {
+		for _, service := range status.Services {
+			if service.Name == "postgres" && service.State == StateReady && service.Restarts == 1 {
+				select {
+				case ready <- struct{}{}:
+				default:
+				}
+			}
+		}
+	})
+	t.Cleanup(unsubscribe)
+	return ready
 }
 
 // node runs the helper as a node on root and returns once it reports ready (or fails), with a
