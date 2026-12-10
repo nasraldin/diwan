@@ -431,6 +431,12 @@ describe("desktop shell", () => {
       name: copy["prefs.nav.appearance"],
       exact: true,
     });
+    const toolbarSearch = page.locator(".dw-toolbar-search");
+    const searchLabel = copy["palette.placeholder"];
+    const contrast = settings.getByRole("switch", {
+      name: copy["appearance.highContrast.label"],
+      exact: true,
+    });
 
     async function openAppearance(): Promise<void> {
       await page
@@ -466,13 +472,32 @@ describe("desktop shell", () => {
       .getByRole("button", { name: copy["appearance.accent.teal"], exact: true })
       .click();
     await checkTheme("dark", "teal");
+    await settings.getByText(copy["appearance.toolbarLabels.iconOnly"], { exact: true }).click();
+    await expect.poll(() => toolbarSearch.getAttribute("data-icon-only")).toBe("true");
+    await contrast.click();
+    await expect.poll(() => root.getAttribute("data-contrast")).toBe("high");
+    await expect
+      .poll(() =>
+        page.evaluate(
+          async () => (await (globalThis as unknown as AppWindow).app.preferences.get()).ui,
+        ),
+      )
+      .toMatchObject({ toolbarLabels: "icon-only", highContrast: true });
 
     await rendererCoverage?.capture();
     await page.reload();
     await page.locator(".dw-app").waitFor();
     await checkTheme("dark", "teal");
+    await expect.poll(() => root.getAttribute("data-contrast")).toBe("high");
+    expect(await toolbarSearch.innerText()).toBe("");
+    expect(await toolbarSearch.getAttribute("aria-label")).toBe(searchLabel);
+    expect(await page.getByRole("button", { name: searchLabel, exact: true }).count()).toBe(1);
 
     await openAppearance();
+    await settings.getByText(copy["appearance.toolbarLabels.iconAndText"], { exact: true }).click();
+    await expect.poll(() => toolbarSearch.getAttribute("data-icon-only")).toBeNull();
+    await contrast.click();
+    await expect.poll(() => root.getAttribute("data-contrast")).toBeNull();
     await settings
       .getByRole("button", { name: copy["appearance.theme.system"], exact: true })
       .click();
@@ -572,15 +597,22 @@ describe("desktop shell", () => {
     await page.keyboard.press("Escape");
     await palette.waitFor({ state: "hidden" });
 
-    // Assistant / Inbox side panel
-    await page.locator(".dw-toolbar-assistant").click();
+    // Assistant and Inbox keep keyboard focus in the open panel and return it on Escape.
+    const assistant = page.locator(".dw-toolbar-assistant");
+    await assistant.press("Enter");
     const sidePanel = page.locator(".dw-side-panel");
     await sidePanel.waitFor({ state: "visible" });
-    await sidePanel
-      .locator(".dw-side-panel__win-actions")
-      .getByRole("button", { name: catalogs.en["common.close"], exact: true })
-      .click();
+    const focused = page.locator(":focus");
+    const initialControl = sidePanel.getByRole("tab", { name: catalogs.en["inbox.title"] });
+    await expect.poll(() => initialControl.and(focused).count()).toBe(1);
+    await page.keyboard.press("Shift+Tab");
+    await expect.poll(() => sidePanel.locator(":focus").count()).toBe(1);
+    expect(await initialControl.and(focused).count()).toBe(0);
+    await page.keyboard.press("Tab");
+    await expect.poll(() => initialControl.and(focused).count()).toBe(1);
+    await page.keyboard.press("Escape");
     await sidePanel.waitFor({ state: "hidden" });
+    await expect.poll(() => assistant.and(focused).count()).toBe(1);
 
     // Side Workspace opens and closes via its Close button
     await page
