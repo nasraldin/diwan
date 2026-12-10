@@ -31,6 +31,14 @@ import { RefundDiff } from "./task-detail.js";
 
 const runScenarios = ["running", "question", "paused", "failed", "handoff", "done"] as const;
 type RunScenario = (typeof runScenarios)[number];
+const runStatus = {
+  running: "Running",
+  question: "Needs you",
+  paused: "Paused",
+  failed: "Failed",
+  handoff: "Paused",
+  done: "Done",
+} as const satisfies Record<RunScenario, string>;
 type RunTab = "timeline" | "terminal" | "files" | "details";
 
 const logs = [
@@ -90,6 +98,97 @@ const runEvents = [
 const calendarCriteria = ["dateRange", "blocked", "zone", "speed"] as const;
 const runTabs = ["timeline", "terminal", "files", "details"] as const;
 
+function RunPreviewTimeline({
+  durations,
+  events,
+  filter,
+  onFilterChange,
+  handoff,
+}: Readonly<{
+  durations: boolean;
+  events: readonly (typeof runEvents)[number][];
+  filter: "all" | "steps";
+  onFilterChange: (filter: "all" | "steps") => void;
+  handoff: boolean;
+}>): React.JSX.Element {
+  const { t } = useT();
+  let visibleEvents = events;
+  if (durations) {
+    const filtered = filter === "steps" ? events.filter((event) => event.seconds > 0) : events;
+    visibleEvents = filtered.toReversed();
+  }
+
+  return (
+    <div className="dw-review-fields">
+      {durations && (
+        <>
+          <fieldset className="dw-review-actions dw-run-preview__filters">
+            <legend className="dw-visually-hidden">{t("runFrames.timelineFilter")}</legend>
+            {(["all", "steps"] as const).map((id) => (
+              <CapsuleButton
+                key={id}
+                aria-pressed={filter === id}
+                variant={filter === id ? "Prominent" : "Glass"}
+                onClick={() => {
+                  onFilterChange(id);
+                }}
+              >
+                {t(id === "all" ? "runFrames.event.all" : "runScenes.stepsOnly")}
+              </CapsuleButton>
+            ))}
+          </fieldset>
+          <SectionHeader label={t("runScenes.runningEvents")} />
+          <ul className="dw-preview-rows dw-run-preview__timeline">
+            <TimelineEvent
+              kind="Test"
+              title={<bdi dir="ltr">pnpm test refund</bdi>}
+              time="0:42"
+              detail={t("runScenes.startedTest")}
+            />
+            <TimelineEvent
+              kind="Tool"
+              title={<bdi dir="ltr">Search: softDelete</bdi>}
+              time="0:03"
+              detail={<bdi dir="ltr">apps/api</bdi>}
+              showLine={false}
+            />
+          </ul>
+          <SectionHeader label={t("runScenes.finishedEvents")} />
+        </>
+      )}
+      <ul className="dw-preview-rows dw-run-preview__timeline">
+        {visibleEvents.map((event, index) => (
+          <TimelineEvent
+            key={event.time}
+            kind={event.kind}
+            title={t(event.title)}
+            time={event.time}
+            detail={
+              durations && event.seconds > 0 ? (
+                <>
+                  {t(event.detail)} · {t("runFrames.stepDuration", { seconds: event.seconds })}
+                </>
+              ) : (
+                t(event.detail)
+              )
+            }
+            showLine={index < visibleEvents.length - 1 || handoff}
+          />
+        ))}
+        {handoff && (
+          <TimelineEvent
+            kind="Step"
+            title={t("runFrames.handoff", { provider: "Codex" })}
+            time="14:02"
+            detail={t("runFrames.handoffBody", { provider: "Claude" })}
+            showLine={false}
+          />
+        )}
+      </ul>
+    </div>
+  );
+}
+
 export function RunPreview({
   initialTab = "timeline",
   embedded = false,
@@ -123,16 +222,7 @@ export function RunPreview({
   const [exported, setExported] = useState<"done" | "error">();
   const handoff = state === "handoff";
   const failed = state === "failed";
-  const status =
-    state === "paused" || handoff
-      ? "Paused"
-      : failed
-        ? "Failed"
-        : state === "question"
-          ? "Needs you"
-          : state === "done"
-            ? "Done"
-            : "Running";
+  const status = runStatus[state];
   const locked = state === "done" || failed || handoff;
   const task = handoff ? "AJR-149" : "AJR-147";
   const title = t(handoff ? "referencePreview.calendarApi" : "referencePreview.refundRules");
@@ -378,80 +468,13 @@ export function RunPreview({
             />
           )}
           {tab === "timeline" && (
-            <div className="dw-review-fields">
-              {presentation === "durations" && (
-                <>
-                  <div
-                    className="dw-review-actions"
-                    role="group"
-                    aria-label={t("runFrames.timelineFilter")}
-                  >
-                    {(["all", "steps"] as const).map((id) => (
-                      <CapsuleButton
-                        key={id}
-                        aria-pressed={filter === id}
-                        variant={filter === id ? "Prominent" : "Glass"}
-                        onClick={() => {
-                          setFilter(id);
-                        }}
-                      >
-                        {t(id === "all" ? "runFrames.event.all" : "runScenes.stepsOnly")}
-                      </CapsuleButton>
-                    ))}
-                  </div>
-                  <SectionHeader label={t("runScenes.runningEvents")} />
-                  <ul className="dw-preview-rows dw-run-preview__timeline">
-                    <TimelineEvent
-                      kind="Test"
-                      title={<bdi dir="ltr">pnpm test refund</bdi>}
-                      time="0:42"
-                      detail={t("runScenes.startedTest")}
-                    />
-                    <TimelineEvent
-                      kind="Tool"
-                      title={<bdi dir="ltr">Search: softDelete</bdi>}
-                      time="0:03"
-                      detail={<bdi dir="ltr">apps/api</bdi>}
-                      showLine={false}
-                    />
-                  </ul>
-                  <SectionHeader label={t("runScenes.finishedEvents")} />
-                </>
-              )}
-              <ul className="dw-preview-rows dw-run-preview__timeline">
-                {(presentation === "durations"
-                  ? events.filter((event) => filter === "all" || event.seconds > 0).toReversed()
-                  : events
-                ).map((event, index) => (
-                  <TimelineEvent
-                    key={event.time}
-                    kind={event.kind}
-                    title={t(event.title)}
-                    time={event.time}
-                    detail={
-                      presentation === "durations" && event.seconds > 0 ? (
-                        <>
-                          {t(event.detail)} ·{" "}
-                          {t("runFrames.stepDuration", { seconds: event.seconds })}
-                        </>
-                      ) : (
-                        t(event.detail)
-                      )
-                    }
-                    showLine={index < events.length - 1 || handoff}
-                  />
-                ))}
-                {handoff && (
-                  <TimelineEvent
-                    kind="Step"
-                    title={t("runFrames.handoff", { provider: "Codex" })}
-                    time="14:02"
-                    detail={t("runFrames.handoffBody", { provider: "Claude" })}
-                    showLine={false}
-                  />
-                )}
-              </ul>
-            </div>
+            <RunPreviewTimeline
+              durations={presentation === "durations"}
+              events={events}
+              filter={filter}
+              onFilterChange={setFilter}
+              handoff={handoff}
+            />
           )}
           {tab === "terminal" && (
             <div className="dw-run-preview__terminal">

@@ -626,7 +626,10 @@ function ActivityExample(): React.JSX.Element {
             <CapsuleButton
               onClick={() => {
                 const log = visible
-                  .map(({ id, time }) => `${time} ${t(`workspaceSettings.event.${id}`)}`)
+                  .map(({ id, time }) => {
+                    const event = t(`workspaceSettings.event.${id}`);
+                    return `${time} ${event}`;
+                  })
                   .join("\n");
                 void desktop.dialog.saveText("settings-activity.txt", log).catch(() => {
                   setError(true);

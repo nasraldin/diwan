@@ -32,13 +32,9 @@ export function PaletteExamples(): React.JSX.Element {
   const mixed = normalized === mixedQuery.normalize("NFKC").toLowerCase();
   const words = normalized === t("paletteExamples.query.words").normalize("NFKC").toLowerCase();
 
-  function show(screen: string): void {
-    navigateWithinWorkflow(screen);
-  }
-
   function confirmPlan(): void {
     setOpen(false);
-    show("plan-feature");
+    navigateWithinWorkflow("plan-feature");
   }
 
   const taskKey = "AJR-142";
@@ -52,7 +48,7 @@ export function PaletteExamples(): React.JSX.Element {
       title: `${taskKey} ${t("workPreview.cancel")}`,
       subtitle: t("inbox.filter.needsYou"),
       onSelect: () => {
-        show("task");
+        navigateWithinWorkflow("task");
       },
     },
     {
@@ -63,7 +59,7 @@ export function PaletteExamples(): React.JSX.Element {
       title: t("paletteExamples.review"),
       subtitle: t("approvalPreview.risk"),
       onSelect: () => {
-        show("approval");
+        navigateWithinWorkflow("approval");
       },
     },
     {
@@ -74,7 +70,7 @@ export function PaletteExamples(): React.JSX.Element {
       title: t("paletteExamples.answer"),
       subtitle: t("dashboardPreview.questionTitle"),
       onSelect: () => {
-        show("inbox");
+        navigateWithinWorkflow("inbox");
       },
     },
     {
@@ -98,7 +94,7 @@ export function PaletteExamples(): React.JSX.Element {
       keywords: taskKey,
       title: t("paletteExamples.board"),
       onSelect: () => {
-        show("board");
+        navigateWithinWorkflow("board");
       },
     },
     {
@@ -122,7 +118,7 @@ export function PaletteExamples(): React.JSX.Element {
       keywords: words ? query : "",
       title: `AJR-147 ${t("lifecycle.discussion.subject")}`,
       onSelect: () => {
-        show("task");
+        navigateWithinWorkflow("task");
       },
     },
     {
@@ -134,7 +130,7 @@ export function PaletteExamples(): React.JSX.Element {
       keywords: words ? query : "",
       title: `AJR-139 ${t("workPreview.pagination")}`,
       onSelect: () => {
-        show("task");
+        navigateWithinWorkflow("task");
       },
     },
     {
@@ -144,7 +140,7 @@ export function PaletteExamples(): React.JSX.Element {
       keywords: mixed ? query : "",
       title: t("paletteExamples.codexRuns"),
       onSelect: () => {
-        show("run");
+        navigateWithinWorkflow("run");
       },
     },
     {
@@ -154,7 +150,7 @@ export function PaletteExamples(): React.JSX.Element {
       keywords: mixed ? query : "",
       title: t("paletteExamples.codexUsage"),
       onSelect: () => {
-        show("usage");
+        navigateWithinWorkflow("usage");
       },
     },
   ];
@@ -167,7 +163,7 @@ export function PaletteExamples(): React.JSX.Element {
       title: t("paletteFrames.approve"),
       subtitle: t("approvalPreview.risk"),
       onSelect: () => {
-        show("approval");
+        navigateWithinWorkflow("approval");
       },
     },
     {
@@ -178,7 +174,7 @@ export function PaletteExamples(): React.JSX.Element {
       title: t("paletteFrames.answer"),
       subtitle: t("dashboardPreview.questionTitle"),
       onSelect: () => {
-        show("inbox");
+        navigateWithinWorkflow("inbox");
       },
     },
     {
@@ -188,7 +184,7 @@ export function PaletteExamples(): React.JSX.Element {
       title: t("paletteFrames.board"),
       shortcut: "⌘2",
       onSelect: () => {
-        show("board");
+        navigateWithinWorkflow("board");
       },
     },
     {
@@ -198,7 +194,7 @@ export function PaletteExamples(): React.JSX.Element {
       title: `AJR-147 ${t("lifecycle.discussion.subject")}`,
       subtitle: t("paletteFrames.running", { provider: "Claude" }),
       onSelect: () => {
-        show("run");
+        navigateWithinWorkflow("run");
       },
     },
     {
@@ -219,7 +215,7 @@ export function PaletteExamples(): React.JSX.Element {
       group: group("actions"),
       title: t("dashboardPreview.planAction"),
       onSelect: () => {
-        show("plan-feature");
+        navigateWithinWorkflow("plan-feature");
       },
     },
     {
@@ -253,7 +249,7 @@ export function PaletteExamples(): React.JSX.Element {
       group: group("actions"),
       title: t("paletteFrames.language"),
       onSelect: () => {
-        show("languages");
+        navigateWithinWorkflow("languages");
       },
     },
   ];

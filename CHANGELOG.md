@@ -149,6 +149,8 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Editing the server address during setup clears the old connection check, even if its response arrives later ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The Run preview’s timeline ends at the last event shown by its duration filter ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Closing and reopening the Side Workspace keeps the open tabs and the selected tool ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The specification preview and its coverage view agree on which requirement still needs a test ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Runner reconnects and removals keep installation events flowing while waiting for a run to finish updating ([#161](https://github.com/nasraldin/diwan/pull/161)).

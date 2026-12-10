@@ -183,6 +183,17 @@ function TaskDetailsPreview(): React.JSX.Element {
   return <BoardPreview showTask />;
 }
 
+function SystemSettingsPreview(): React.JSX.Element {
+  return <SystemStatusPreview settings />;
+}
+
+const installation = {
+  "app-level": AppLevelPreview,
+  "system-settings": SystemSettingsPreview,
+  "app-level-machines": AppMachinesPreview,
+  "app-level-usage": AppUsagePreview,
+};
+
 /** Synthetic data for reviewing UI whose node integration is still pending. */
 export function DesignPreviewScreen({
   screen,
@@ -194,12 +205,6 @@ export function DesignPreviewScreen({
   section?: string;
 }>): React.JSX.Element {
   const { t } = useT();
-  const installation = {
-    "app-level": AppLevelPreview,
-    "system-settings": () => <SystemStatusPreview settings />,
-    "app-level-machines": AppMachinesPreview,
-    "app-level-usage": AppUsagePreview,
-  };
   const Installation =
     screen !== undefined && Object.hasOwn(installation, screen)
       ? installation[screen as keyof typeof installation]

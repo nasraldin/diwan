@@ -1720,11 +1720,124 @@ describe("desktop shell", () => {
     await surface.getByText(response, { exact: true }).waitFor();
   });
 
+  it("filters finished run events and ends the timeline at the last visible event", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/agents/run");
+    const run = page.locator(".dw-run-preview");
+    const scenario = run.getByLabel(copy["languagesPreview.scenario"]);
+    await scenario.selectOption("durations");
+    const filter = run.getByRole("group", { name: copy["runFrames.timelineFilter"] });
+    const steps = filter.getByRole("button", { name: copy["runScenes.stepsOnly"], exact: true });
+    const all = filter.getByRole("button", { name: copy["runFrames.event.all"], exact: true });
+    await expect.poll(() => steps.getAttribute("aria-pressed")).toBe("true");
+    const finished = run.locator(".dw-run-preview__timeline").last();
+    const events = finished.locator(".dw-timeline-event");
+    const firstEvent = finished.getByText(copy["workPreview.start"], { exact: true });
+    const eventRails = finished.locator(".dw-timeline-event__line");
+    expect(await firstEvent.isVisible()).toBe(false);
+    expect(await events.count()).toBe(5);
+    expect(await eventRails.count()).toBe(4);
+    expect(await events.first().innerText()).toContain(copy["workPreview.writingTests"]);
+    await all.click();
+    await firstEvent.waitFor();
+    expect(await events.count()).toBe(6);
+    expect(await eventRails.count()).toBe(5);
+    expect(await events.last().innerText()).toContain(copy["workPreview.start"]);
+
+    await scenario.selectOption("failed");
+    const transcript = run.locator(".dw-terminal");
+    await transcript.getByText("Tests: 1 failed, 42 passed", { exact: false }).waitFor();
+    expect(await transcript.getAttribute("data-state")).toBe("read-only");
+    expect(
+      await run
+        .getByRole("button", { name: copy["workPreview.takeover"], exact: true })
+        .isVisible(),
+    ).toBe(false);
+    await run.getByRole("button", { name: copy["controlPlane.action.retry"], exact: true }).click();
+    await expect.poll(() => scenario.inputValue()).toBe("running");
+    await run.getByRole("button", { name: copy["run.action.pause"], exact: true }).click();
+    await expect.poll(() => scenario.inputValue()).toBe("paused");
+    await run.getByRole("button", { name: copy["run.action.resume"], exact: true }).click();
+    await expect.poll(() => scenario.inputValue()).toBe("running");
+  });
+
+  it("keeps sample terminal transcripts separate and gates input on the selected session", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/agents/terminal");
+    const surface = page.locator(".dw-terminal-preview-page");
+    const layout = surface.locator(".dw-terminal-preview-layout");
+    const workspace = surface.locator(".dw-side-workspace");
+    const terminal = workspace.locator(".dw-terminal");
+    const input = workspace.getByRole("textbox", { name: copy["terminalPreview.input"] });
+    const append = workspace.getByRole("button", { name: copy["terminalPreview.append"] });
+    const projectTab = workspace.getByRole("tab", { name: "ajrly", exact: true });
+    const runTab = workspace.getByRole("tab", {
+      name: copy["terminalScenes.runTab"].replace("{task}", "AJR-147"),
+      exact: true,
+    });
+    const takeover = copy["workPreview.takeover"];
+
+    await input.fill("project note");
+    await append.click();
+    await terminal.getByText("$ project note", { exact: false }).waitFor();
+    await runTab.click();
+    await input.waitFor({ state: "hidden" });
+    await expect.poll(() => terminal.getAttribute("data-state")).toBe("read-only");
+    expect(await terminal.innerText()).not.toContain("project note");
+    const dialog = page.getByRole("dialog", { name: copy["runScenes.takeoverTitle"] });
+    await workspace.getByRole("button", { name: takeover, exact: true }).click();
+    await dialog.getByRole("button", { name: copy["common.cancel"], exact: true }).click();
+    await dialog.waitFor({ state: "hidden" });
+    expect(await input.isVisible()).toBe(false);
+
+    await workspace.getByRole("button", { name: takeover, exact: true }).click();
+    await dialog.getByRole("button", { name: takeover, exact: true }).click();
+    await input.fill("run note");
+    await append.click();
+    await terminal.getByText("$ run note", { exact: false }).waitFor();
+    await workspace.getByRole("button", { name: copy["runScenes.handBack"], exact: true }).click();
+    await input.waitFor({ state: "hidden" });
+    await expect.poll(() => terminal.getAttribute("data-state")).toBe("read-only");
+
+    await projectTab.click();
+    await workspace.getByRole("button", { name: copy["terminalFrames.switchDock"] }).click();
+    await expect.poll(() => layout.getAttribute("data-dock")).toBe("side");
+    await terminal.getByText("$ project note", { exact: false }).waitFor();
+    expect(await terminal.innerText()).not.toContain("run note");
+
+    const scenario = surface
+      .locator(":scope > .dw-review-heading")
+      .getByLabel(copy["languagesPreview.scenario"]);
+    await scenario.selectOption("refused");
+    await terminal.waitFor({ state: "hidden" });
+    await workspace
+      .getByRole("button", { name: copy["terminalScenes.askApproval"], exact: true })
+      .click();
+    await workspace
+      .getByRole("button", { name: copy["terminalScenes.requested"], exact: true })
+      .waitFor();
+    expect(await input.isVisible()).toBe(false);
+
+    await scenario.selectOption("ended");
+    await terminal.getByText("$ exit 1", { exact: false }).waitFor();
+    expect(await terminal.getAttribute("data-state")).toBe("read-only");
+    await workspace
+      .getByRole("button", { name: copy["terminalScenes.startAgain"], exact: true })
+      .click();
+    await terminal.getByText(copy["terminalScenes.starting"], { exact: true }).waitFor();
+    await workspace
+      .getByRole("button", { name: copy["terminalScenes.openExample"], exact: true })
+      .click();
+    await expect.poll(() => terminal.getAttribute("data-state")).toBe("live");
+  });
+
   it("keeps Assistant composer selections when moving between docked and expanded layouts", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/assistant");
-    const surface = page.locator(".dw-desktop-workflow");
-    const scenario = surface.getByLabel(copy["languagesPreview.scenario"]);
+    const surface = page.locator(".dw-assistant-preview");
+    const scenario = surface
+      .locator(".dw-assistant-preview-scenes")
+      .getByLabel(copy["languagesPreview.scenario"]);
     await scenario.selectOption("connections");
     const connections = surface.getByRole("group", { name: copy["assistantFrames.connections"] });
     const github = connections.getByRole("button", { name: /^GitHub/u });

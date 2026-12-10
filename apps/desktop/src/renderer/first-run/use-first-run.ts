@@ -264,11 +264,16 @@ export function useFirstRun(
     const outcome = await desktop.connection.check(input);
     if (mine !== checks.current) return;
     if (!outcome.ok) {
-      dispatch({ type: "server_checked", status: { state: "unreachable", code: outcome.code } });
+      dispatch({
+        type: "server_probe_finished",
+        input,
+        status: { state: "unreachable", code: outcome.code },
+      });
       return;
     }
     dispatch({
-      type: "server_checked",
+      type: "server_probe_finished",
+      input,
       status:
         outcome.next === "sign_in"
           ? { state: "taken", url: outcome.url }

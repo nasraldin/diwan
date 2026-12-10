@@ -144,6 +144,7 @@ export function SettingsPreviewPanel({
                     <div className="dw-review-actions">
                       {delivery.map((channel) => {
                         const key = `${id}.${channel}`;
+                        const channelLabel = t(`settingsPreview.channel.${channel}`);
                         return (
                           <button
                             key={channel}
@@ -151,7 +152,7 @@ export function SettingsPreviewPanel({
                             className="dw-control-pill"
                             data-active={routes.has(key) ? "true" : undefined}
                             aria-pressed={routes.has(key)}
-                            aria-label={`${label} · ${t(`settingsPreview.channel.${channel}`)}`}
+                            aria-label={`${label} · ${channelLabel}`}
                             onClick={() => {
                               const next = new Set(routes);
                               if (next.has(key)) next.delete(key);
@@ -159,7 +160,7 @@ export function SettingsPreviewPanel({
                               setRoutes(next);
                             }}
                           >
-                            {t(`settingsPreview.channel.${channel}`)}
+                            {channelLabel}
                           </button>
                         );
                       })}

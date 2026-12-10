@@ -28,6 +28,34 @@ function filled() {
 }
 
 describe("first-run steps", () => {
+  it("applies connection results only to the address still being checked", () => {
+    const oldAddress = "https://old.example.test";
+    const newAddress = "https://new.example.test";
+    const server = reduce(fresh(), { type: "choose_where", where: "server" });
+    const entered = reduce(server, { type: "server_input", value: oldAddress });
+    const checking = reduce(entered, { type: "server_checking" });
+    const oldResult = {
+      type: "server_probe_finished",
+      input: oldAddress,
+      status: { state: "taken", url: oldAddress },
+    } as const;
+    const edited = reduce(checking, { type: "server_input", value: newAddress });
+    expect(reduce(edited, oldResult).server.state).toBe("idle");
+    const anotherCheck = reduce(edited, { type: "server_checking" });
+    expect(reduce(anotherCheck, oldResult).server.state).toBe("checking");
+    const newResult = {
+      type: "server_probe_finished",
+      input: newAddress,
+      status: { state: "reachable", url: newAddress, setupCodeRequired: true },
+    } as const;
+    const current = reduce(anotherCheck, newResult);
+    expect(current.server).toEqual({
+      state: "reachable",
+      url: newAddress,
+      setupCodeRequired: true,
+    });
+  });
+
   it("follow docs/17 and count A2 as step 1 and B1–B1c as step 2 of 4", () => {
     const order = [];
     for (let step = fresh().step; step !== "done"; step = nextStep(step)) order.push(step);

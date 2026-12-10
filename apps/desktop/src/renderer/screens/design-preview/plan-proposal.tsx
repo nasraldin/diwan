@@ -144,20 +144,23 @@ function PlanGraph({
                   }),
               )}
             </svg>
-            {tasks.map((task) => (
-              <div className="dw-plan-graph__node" key={task.key} data-task={task.key}>
-                <GraphNode
-                  taskKey={task.key}
-                  title={task.title}
-                  state={task.accepted ? "done" : "queued"}
-                  stateLabel={`${t(`planPreview.role.${task.role}`)} · ${task.size}`}
-                  selected={selected === task.key}
-                  onClick={() => {
-                    onSelect(task.key);
-                  }}
-                />
-              </div>
-            ))}
+            {tasks.map((task) => {
+              const role = t(`planPreview.role.${task.role}`);
+              return (
+                <div className="dw-plan-graph__node" key={task.key} data-task={task.key}>
+                  <GraphNode
+                    taskKey={task.key}
+                    title={task.title}
+                    state={task.accepted ? "done" : "queued"}
+                    stateLabel={`${role} · ${task.size}`}
+                    selected={selected === task.key}
+                    onClick={() => {
+                      onSelect(task.key);
+                    }}
+                  />
+                </div>
+              );
+            })}
           </>
         )}
       </div>
