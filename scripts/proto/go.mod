@@ -1,6 +1,6 @@
 module tools
 
-go 1.27.4
+go 1.27.5
 
 tool (
 	connectrpc.com/connect/v2/cmd/protoc-gen-connect-go
@@ -26,7 +26,7 @@ require (
 	buf.build/go/standard v0.1.1-0.20261123142522-61705666d6b1 // indirect
 	cel.dev/cel-go v0.33.4 // indirect
 	cel.dev/expr v0.26.0 // indirect
-	connectrpc.com/connect/v2 v2.0.2 // indirect
+	connectrpc.com/connect/v2 v2.2.0 // indirect
 	connectrpc.com/otelconnect v0.11.0 // indirect
 	connectrpc.com/protoc-gen-connect-openapi v0.30.0 // indirect
 	github.com/Microsoft/go-winio v0.6.4 // indirect
@@ -38,6 +38,7 @@ require (
 	github.com/buger/jsonparser v1.6.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/cli/browser v1.3.0 // indirect
+	github.com/coder/websocket v1.8.15 // indirect
 	github.com/containerd/errdefs v1.0.0 // indirect
 	github.com/containerd/errdefs/pkg v0.3.0 // indirect
 	github.com/cpuguy83/go-md2man/v2 v2.0.7 // indirect
