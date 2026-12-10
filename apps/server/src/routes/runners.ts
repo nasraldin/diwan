@@ -1,6 +1,7 @@
 import { createPublicKey, randomUUID } from "node:crypto";
 
 import {
+  type Run,
   RUNNER_ENROLLMENT_MINUTES,
   createRunnerEnrollment,
   enrollRunner,
@@ -26,8 +27,8 @@ export interface RunnerRouteOptions {
   hub: RunnerHub;
   eventLog: EventLog;
   now: () => Date;
-  /** Runs in the revoking transaction: settles the machine's runs that can never report again. */
-  onRevoked?: (runnerId: string, tx: Executor) => Promise<void>;
+  /** Settles the machine's runs inside the revoking transaction, before appending the events. */
+  onRevoked?: (runnerId: string, tx: Executor) => Promise<Run[]>;
 }
 
 const MINUTE = 60_000;
@@ -108,14 +109,15 @@ export function registerRunnerRoutes(app: FastifyInstance, options: RunnerRouteO
       const updated = await store.update(current.id, { revokedAt: now(), state: "offline" }, tx);
       if (updated === null) throw new Error("revoked runner disappeared");
       const disabled = await store.disableLocalCliAccounts(current.id, tx);
+      const settled = (await options.onRevoked?.(current.id, tx)) ?? [];
       await eventLog.append(
         [
           { type: "runner.updated", payload: toRunner(updated) },
           ...disabled.map((payload) => ({ type: "provider_account.updated" as const, payload })),
+          ...settled.map((payload) => ({ type: "run.updated" as const, payload })),
         ],
         tx,
       );
-      await options.onRevoked?.(current.id, tx);
       return updated;
     });
     if (revoked === null) {

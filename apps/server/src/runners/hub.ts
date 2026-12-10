@@ -7,6 +7,7 @@ import {
   RUNNER_OFFLINE_SECONDS,
   RUNNER_PENDING_AUTH_MAX,
   RUNNER_PENDING_AUTH_PER_ADDRESS,
+  type Run,
   type RunEvent,
   type RunSpec,
   RunnerCloseCode,
@@ -85,14 +86,13 @@ export interface RunnerHubOptions {
   onRunEvents?: (runId: string, events: readonly RunEvent[], tx: Executor) => Promise<void>;
   /**
    * Runs inside the transaction that stores a runner's hello, with the runs it says it still
-   * has. Settles the runs the machine no longer has; returns the runs it has that the server
-   * already ended, which are then stopped on the machine.
+   * has. Returns settled runs to publish and stale runs to stop on the machine after commit.
    */
   onRunnerHello?: (
     runnerId: string,
     activeRuns: readonly string[],
     tx: Executor,
-  ) => Promise<string[]>;
+  ) => Promise<{ settled: Run[]; stale: string[] }>;
   /**
    * With each heartbeat's runs: returns those the server already ended (a Stop that timed out on
    * a slow machine), which are then stopped on the machine, once per connection.
@@ -166,7 +166,7 @@ export class RunnerHub {
       authTimeoutMs: RUNNER_AUTH_TIMEOUT_SECONDS * 1000,
       pendingAuthMax: RUNNER_PENDING_AUTH_MAX,
       onRunEvents: () => Promise.resolve(),
-      onRunnerHello: () => Promise.resolve([]),
+      onRunnerHello: () => Promise.resolve({ settled: [], stale: [] }),
       onRunnerHeartbeat: () => Promise.resolve([]),
       pendingAuthPerAddress: RUNNER_PENDING_AUTH_PER_ADDRESS,
       ...options,
@@ -606,7 +606,9 @@ export class RunnerHub {
         lastHeartbeatAt: this.options.now(),
       },
       async (tx) => {
-        stale = await this.options.onRunnerHello(connection.runnerId, hello.activeRuns, tx);
+        const result = await this.options.onRunnerHello(connection.runnerId, hello.activeRuns, tx);
+        stale = result.stale;
+        return result.settled.map((payload) => ({ type: "run.updated", payload }));
       },
     );
     if (!updated) return;
@@ -635,7 +637,7 @@ export class RunnerHub {
   private async updateRunner(
     connection: Connection,
     values: Parameters<RunnerStore["update"]>[1],
-    also?: (tx: Executor) => Promise<void>,
+    also?: (tx: Executor) => Promise<DomainEventInput[]>,
   ): Promise<boolean> {
     const { store, eventLog } = this.options;
     const runner = await store.transaction(async (tx) => {
@@ -645,14 +647,15 @@ export class RunnerHub {
       if (updated === null) return null;
       const accounts =
         values.tools === undefined ? [] : await this.syncAccounts(updated, values.tools, tx);
+      const additionalEvents = (await also?.(tx)) ?? [];
       await eventLog.append(
         [
           { type: "runner.updated", payload: toRunner(updated) },
           ...accounts.map((payload) => ({ type: "provider_account.updated" as const, payload })),
+          ...additionalEvents,
         ],
         tx,
       );
-      await also?.(tx);
       return updated;
     });
     if (runner === null) {

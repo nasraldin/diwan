@@ -146,7 +146,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
         if (run !== null) await eventLog.append({ type: "run.updated", payload: run }, tx);
       },
       onRunnerHello: (runnerId, activeRuns, tx) =>
-        reconcileRunnerHello(runStore, eventLog, runnerId, activeRuns, tx),
+        reconcileRunnerHello(runStore, runnerId, activeRuns, tx),
       onRunnerHeartbeat: (runnerId, activeRuns) => endedButRunning(runnerId, activeRuns, db),
       ...options.runnerHub,
     });
