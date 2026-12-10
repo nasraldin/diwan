@@ -33,7 +33,7 @@ swift_plugin https://github.com/apple/swift-protobuf.git "$SWIFT_PROTOBUF_TAG" "
 swift_plugin https://github.com/connectrpc/connect-swift.git "$CONNECT_SWIFT_TAG" "$CONNECT_SWIFT_COMMIT" protoc-gen-connect-swift
 
 # Go plugins: the tool versions in go.mod. TypeScript plugin: ts/package.json.
-GOBIN="$BIN" go install google.golang.org/protobuf/cmd/protoc-gen-go connectrpc.com/connect/v2/cmd/protoc-gen-connect-go
+go build -o "$BIN/" google.golang.org/protobuf/cmd/protoc-gen-go connectrpc.com/connect/v2/cmd/protoc-gen-connect-go
 (cd ts && pnpm install --frozen-lockfile --silent)
 export PATH="$BIN:$PWD/ts/node_modules/.bin:$PATH"
 

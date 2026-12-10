@@ -5,7 +5,7 @@ ENV AGENT_TOOLSDIRECTORY=/opt/hostedtoolcache \
     PNPM_HOME=/home/runner/.local/share/pnpm \
     GOMODCACHE=/home/runner/.cache/ci/go-mod \
     GOCACHE=/home/runner/.cache/ci/go-build
-ENV PATH="/opt/hostedtoolcache/node/26.14.0/x64/bin:/opt/hostedtoolcache/go/1.27.4/x64/bin:${PNPM_HOME}:${PATH}"
+ENV PATH="/opt/hostedtoolcache/node/26.14.0/x64/bin:/opt/hostedtoolcache/go/1.27.5/x64/bin:${PNPM_HOME}:${PATH}"
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get -y --no-remove dist-upgrade \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     ca-certificates curl dirmngr git git-lfs gpg jq libicu76 libkrb5-3 libssl3t64 openssh-client procps python3 tar unzip xz-utils \
@@ -18,10 +18,12 @@ RUN set -euo pipefail; cd /tmp; \
       curl --fail --silent --show-error --location --retry 3 "https://nodejs.org/dist/v${version}/SHASUMS256.txt" | awk -v file="$file" '$2 == file' | sha256sum -c -; \
       path="/opt/hostedtoolcache/node/$version/x64"; mkdir -p "$path"; tar -xJf "$file" --strip-components=1 -C "$path"; touch "$path.complete"; rm "$file"; \
     done; \
-    curl --fail --silent --show-error --location --retry 3 -O https://go.dev/dl/go1.27.4.linux-amd64.tar.gz; \
-    printf '%s\n' '7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840  go1.27.4.linux-amd64.tar.gz' | sha256sum -c -; \
-    path=/opt/hostedtoolcache/go/1.27.4/x64; mkdir -p "$path"; tar -xzf go1.27.4.linux-amd64.tar.gz --strip-components=1 -C "$path"; touch "$path.complete"; rm go1.27.4.linux-amd64.tar.gz; \
-    npm install --global --prefix /usr/local pnpm@12.26.0; npm cache clean --force; \
+    curl --fail --silent --show-error --location --retry 3 -O https://go.dev/dl/go1.27.5.linux-amd64.tar.gz; \
+    printf '%s\n' '174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91  go1.27.5.linux-amd64.tar.gz' | sha256sum -c -; \
+    path=/opt/hostedtoolcache/go/1.27.5/x64; mkdir -p "$path"; tar -xzf go1.27.5.linux-amd64.tar.gz --strip-components=1 -C "$path"; touch "$path.complete"; rm go1.27.5.linux-amd64.tar.gz; \
+    curl --fail --silent --show-error --location --retry 3 -O https://github.com/pnpm/pnpm/releases/download/v12.28.0/pnpm-linux-x64.tar.gz; \
+    printf '%s\n' '1ff4db79e0b3d029189e7c1ae8e23e7de1ea0136f180e7e87fcbb283af1e0ee4  pnpm-linux-x64.tar.gz' | sha256sum -c -; \
+    tar -xzf pnpm-linux-x64.tar.gz -C /usr/local/bin pnpm; rm pnpm-linux-x64.tar.gz; \
     chown -R runner:runner /opt/hostedtoolcache
 WORKDIR /home/runner/actions-runner
 RUN set -euo pipefail; \
