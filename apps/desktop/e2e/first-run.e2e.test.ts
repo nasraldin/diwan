@@ -215,6 +215,8 @@ describe("first run & sign-in", () => {
       await atB1(page);
       await say(page, OWNER.fullName);
       await waitNodeReady(page);
+      const progress = page.getByRole("progressbar", { name: "Ready on this Mac" });
+      await expect.poll(() => progress.getAttribute("value")).toBe("100");
       await panel(page).getByLabel("Email").fill(OWNER.email);
       await panel(page).getByLabel("Password", { exact: true }).fill(OWNER.password);
       await panel(page).getByLabel("Confirm password").fill(OWNER.password);

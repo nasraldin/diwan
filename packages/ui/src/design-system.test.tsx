@@ -12,6 +12,7 @@ import {
   ChainRow,
   ColumnHeader,
   CommandPalette,
+  type CommandPaletteItem,
   ConfirmationCard,
   DateRange,
   DeliveryRow,
@@ -393,6 +394,70 @@ describe("composite widgets", () => {
 
     expect(computeSidebarMenuPosition(trigger, menu, viewport)).toEqual(expected);
     expect(computeSidebarMenuPosition(rtlTrigger, menu, viewport, { rtl: true })).toEqual(expected);
+  });
+});
+
+describe("Command Palette search", () => {
+  const onSelect = () => undefined;
+  const basic = {
+    open: true,
+    onOpenChange: onSelect,
+    onQueryChange: onSelect,
+    placeholder: "Find a command",
+    noResultsTitle: "No commands found",
+    hints: [],
+  };
+  const exact: CommandPaletteItem = {
+    id: "run",
+    group: "Runs",
+    icon: "Activity",
+    title: "Run details",
+    matchKey: "DIW-943",
+    onSelect,
+  };
+  const related: CommandPaletteItem = {
+    id: "summary",
+    group: "Actions",
+    icon: "List",
+    title: "Read the project summary",
+    keywords: "DIW-943",
+    onSelect,
+  };
+
+  it("selects the exact run key before a related command when the query uses full-width characters", () => {
+    const markup = html(
+      <CommandPalette {...basic} query="  ＤＩＷ－９４３  " items={[related, exact]} />,
+    );
+    const buttons = markup.match(/<button\b[^>]*role="option"[^>]*>[\s\S]*?<\/button>/gu);
+    expect(buttons).toHaveLength(2);
+    expect(buttons?.[0]).toContain('aria-selected="true"');
+    expect(buttons?.[0]).toContain("Run details");
+    expect(buttons?.[1]).toContain("Read the project summary");
+  });
+
+  it("offers the supplied recovery command and makes Ask the default for an unmatched query", () => {
+    const markup = html(
+      <CommandPalette
+        {...basic}
+        query="unavailable report"
+        items={[exact]}
+        fallback={{
+          items: [{ ...related, title: "Open activity history" }],
+          description: "Search the retained activity for older reports.",
+        }}
+        askLabel="Ask the assistant"
+        onAskAssistant={onSelect}
+      />,
+    );
+    const buttons = markup.match(/<button\b[^>]*role="option"[^>]*>[\s\S]*?<\/button>/gu);
+    expect(markup).toContain("No commands found");
+    expect(markup).toContain("Search the retained activity for older reports.");
+    expect(markup).not.toContain("Run details");
+    expect(buttons).toHaveLength(2);
+    expect(buttons?.[0]).toContain("Open activity history");
+    expect(buttons?.[0]).toContain('aria-selected="false"');
+    expect(buttons?.[1]).toContain("Ask the assistant");
+    expect(buttons?.[1]).toContain('aria-selected="true"');
   });
 });
 

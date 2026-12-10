@@ -316,29 +316,30 @@ function ServiceProgressCard({
         )}
       </div>
       {!failed && (
-        <div
-          className="dw-flow__service-track"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={percent}
-          aria-label={t(titleKey)}
-        >
-          <motion.div
-            className="dw-flow__service-fill"
-            initial={false}
-            animate={{ width: `${String(percent)}%` }}
-            transition={SPRING_GENTLE}
-          >
-            {!ready && (
-              <motion.span
-                className="dw-flow__service-sheen"
-                animate={{ x: ["-100%", "200%"] }}
-                transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-              />
-            )}
-          </motion.div>
-        </div>
+        <>
+          <progress
+            className="dw-visually-hidden"
+            max={100}
+            value={percent}
+            aria-label={t(titleKey)}
+          />
+          <div className="dw-flow__service-track" aria-hidden="true">
+            <motion.div
+              className="dw-flow__service-fill"
+              initial={false}
+              animate={{ width: `${String(percent)}%` }}
+              transition={SPRING_GENTLE}
+            >
+              {!ready && (
+                <motion.span
+                  className="dw-flow__service-sheen"
+                  animate={{ x: ["-100%", "200%"] }}
+                  transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                />
+              )}
+            </motion.div>
+          </div>
+        </>
       )}
       <AnimatePresence mode="wait" initial={false}>
         <motion.p
