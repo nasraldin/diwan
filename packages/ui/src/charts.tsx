@@ -359,7 +359,7 @@ export function ActivityHeatmap({
   moreLabel = "More",
   ...frame
 }: Readonly<ActivityHeatmapProps>): React.JSX.Element {
-  const [lastFocus, setFocus] = useState({ week: 0, day: 0 });
+  const [lastFocus, setLastFocus] = useState({ week: 0, day: 0 });
   const focus = weeks[lastFocus.week]?.[lastFocus.day]?.title
     ? lastFocus
     : firstSelectableDay(weeks);
@@ -421,7 +421,7 @@ export function ActivityHeatmap({
                       moveFocus(event, wIdx, dIdx);
                     }}
                     onFocus={() => {
-                      setFocus({ week: wIdx, day: dIdx });
+                      setLastFocus({ week: wIdx, day: dIdx });
                     }}
                     onClick={() => {
                       onSelectDay(wIdx, dIdx);
