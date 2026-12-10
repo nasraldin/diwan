@@ -30,3 +30,13 @@
 - SonarQube passed on `05846e72` with 87.0% new-code coverage, 84.8% line coverage, 89.3% branch coverage, and zero open new-code issues. The Windows reconnect follow-up changes only the E2E test and these notes. [SonarQube CI job](https://github.com/nasraldin/diwan/actions/runs/48373193621/job/148572172940)
 - Windows x64 cleared the run-start failures after the heartbeat check. It received the individual Overview pause request but did not show the refusal alert in the test. The Overview E2E case now checks a real pause, checkpoint, and resume by keyboard. The separate bulk E2E case still checks rejection, the error alert, and retry. Windows ARM64 packaging is queued because its dedicated runner is offline.
 - Windows x64 also timed out waiting for the Overview Resume control after a successful-path pause. The run controls now refresh the active and recent run lists independently of the setup inventory. The Overview test confirms the node recorded the checkpoint before checking Resume. Desktop lint, type-check, formatting, and all 23 enabled Linux E2E tests passed with this follow-up.
+
+## CI runner recovery (DIW-1012)
+
+- PR #149 at `dcaed806` passed all 19 checks after the stale Windows ARM64 listener was restarted inside its interactive guest.
+- The separate watchdog checks GitHub independently of the workers and only recovers configured offline, idle registrations. It rechecks status immediately before each attempt, and the local recovery commands refuse to signal a listener while a worker is present.
+- Host power logs and the runner's OAuth rejection showed that the guest clock was 23 minutes behind after sleep. Windows Time resync restored a valid clock, and GitHub reported all 12 persistent runners online. The watchdog checks the guest clock before recovery and holds a macOS keep-awake assertion while the Mac is on AC.
+- Installed the watchdog as `local.diwan.runner-watchdog` on the Mac. It can recover Windows ARM64, the warm Tart macOS guest, and three local Linux containers.
+- The seven Proxmox runners are monitored. Both existing Proxmox SSH aliases refused public-key authentication, so recovery commands are disabled for those runners.
+- The watchdog observes per-job registrations and leaves their recovery to their launchers.
+- Verification passed with Go 1.27.4: `pnpm verify --concurrency=2` completed all 53 workspace tasks. Four watchdog tests passed. The five local recovery commands passed their access checks, and the Windows guest clock was within two seconds of the host after synchronization.

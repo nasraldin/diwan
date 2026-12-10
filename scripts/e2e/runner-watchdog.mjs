@@ -1,0 +1,136 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { setTimeout } from "node:timers/promises";
+
+function offlineAndIdle(runner) {
+  return runner?.status === "offline" && runner.busy === false;
+}
+
+export function createWatchdog({ runners, restart, log, offlineMs, cooldownMs }) {
+  const offlineSince = new Map();
+  const lastAttempt = new Map();
+  const lastStatus = new Map();
+
+  async function observe(list) {
+    try {
+      return new Map((await list()).map((runner) => [runner.name, runner]));
+    } catch {
+      offlineSince.clear();
+      log("GitHub runner status unavailable");
+      return null;
+    }
+  }
+
+  return async (now, list) => {
+    const current = await observe(list);
+    if (current === null) return false;
+    for (const name of lastStatus.keys()) {
+      if (!Object.hasOwn(runners, name) && !current.has(name)) lastStatus.delete(name);
+    }
+    for (const name of new Set([...Object.keys(runners), ...current.keys()])) {
+      const command = Object.hasOwn(runners, name) ? runners[name] : null;
+      const runner = current.get(name);
+      const status = runner?.status ?? "missing";
+      if (lastStatus.get(name) !== status) {
+        lastStatus.set(name, status);
+        log(`${name}: ${status}`);
+      }
+
+      if (!offlineAndIdle(runner)) {
+        offlineSince.delete(name);
+        continue;
+      }
+      if (command === null) continue;
+
+      const since = offlineSince.get(name) ?? now;
+      offlineSince.set(name, since);
+      if (now - since < offlineMs || now - (lastAttempt.get(name) ?? -Infinity) < cooldownMs) {
+        continue;
+      }
+
+      const fresh = await observe(list);
+      if (fresh === null) return false;
+      if (!offlineAndIdle(fresh.get(name))) {
+        offlineSince.delete(name);
+        continue;
+      }
+      lastAttempt.set(name, now);
+      try {
+        await restart(name, command);
+        log(`${name}: recovery command completed`);
+      } catch {
+        log(`${name}: recovery command failed or the runner became busy`);
+      }
+    }
+    return true;
+  };
+}
+
+function run([program, ...args]) {
+  return execFileSync(program, args, {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+    timeout: 30_000,
+  });
+}
+
+function readConfig(file) {
+  const config = JSON.parse(readFileSync(file, "utf8"));
+  if (
+    !/^[\w.-]+\/[\w.-]+$/.test(config.repo ?? "") ||
+    !config.runners ||
+    typeof config.runners !== "object" ||
+    Array.isArray(config.runners) ||
+    Object.entries(config.runners).some(
+      ([name, command]) =>
+        !/^[\w.-]+$/.test(name) ||
+        (command !== null &&
+          (!Array.isArray(command) ||
+            typeof command[0] !== "string" ||
+            !command[0].startsWith("/") ||
+            !command.every((part) => typeof part === "string"))),
+    )
+  ) {
+    throw new Error("Invalid watchdog configuration");
+  }
+  return config;
+}
+
+async function main() {
+  const [, , file, mode] = process.argv;
+  if (!file || (mode !== undefined && mode !== "--once")) {
+    throw new Error("Usage: node runner-watchdog.mjs CONFIG.json [--once]");
+  }
+  const { repo, runners } = readConfig(file);
+  const watchdog = createWatchdog({
+    runners,
+    restart: (_name, command) => run(command),
+    log: (message) => console.log(`${new Date().toISOString()} ${message}`),
+    offlineMs: 180_000,
+    cooldownMs: 900_000,
+  });
+  const list = () =>
+    JSON.parse(
+      run(["gh", "api", `repos/${repo}/actions/runners?per_page=100`, "--paginate", "--slurp"]),
+    )
+      .flatMap((page) => page.runners)
+      .filter(
+        (runner) =>
+          /^[\w.-]+$/.test(runner.name) &&
+          ["online", "offline"].includes(runner.status) &&
+          typeof runner.busy === "boolean",
+      );
+  do {
+    const available = await watchdog(performance.now(), list);
+    if (mode === "--once") {
+      if (!available) process.exitCode = 1;
+      break;
+    }
+    await setTimeout(60_000);
+  } while (true);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main();
+}
