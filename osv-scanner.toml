@@ -150,3 +150,60 @@ name = "khroma"
 ecosystem = "npm"
 license.override = ["MIT"]
 reason = "khroma ships an MIT license file; package.json omits the field so deps.dev/OSV report UNKNOWN. Transitive via mermaid (DIW-754)."
+
+# CI-only Semgrep CLI and its hash-pinned PyPI transitive dependencies (.github/scripts/semgrep-requirements.txt).
+# None of these are linked or shipped in Diwan; Semgrep runs out-of-process in CI and `pnpm check:semgrep`.
+
+[[PackageOverrides]]
+name = "semgrep"
+ecosystem = "PyPI"
+license.ignore = true
+reason = "LGPL-2.1-or-later CI-only SAST CLI tool invoked out-of-process by `pnpm check:semgrep`; never linked or shipped in Diwan."
+
+[[PackageOverrides]]
+name = "boltons"
+ecosystem = "PyPI"
+license.override = ["BSD-3-Clause"]
+reason = "Upstream LICENSE is BSD-3-Clause; OSV reports non-standard. Transitive via CI-only semgrep."
+
+[[PackageOverrides]]
+name = "colorama"
+ecosystem = "PyPI"
+license.override = ["BSD-3-Clause"]
+reason = "Upstream LICENSE.txt is BSD-3-Clause; OSV reports non-standard. Transitive via CI-only semgrep."
+
+[[PackageOverrides]]
+name = "face"
+ecosystem = "PyPI"
+license.override = ["BSD-3-Clause"]
+reason = "Upstream LICENSE is BSD-3-Clause; OSV reports UNKNOWN. Transitive via CI-only semgrep."
+
+[[PackageOverrides]]
+name = "glom"
+ecosystem = "PyPI"
+license.override = ["BSD-3-Clause"]
+reason = "Upstream LICENSE is BSD-3-Clause; OSV reports non-standard. Transitive via CI-only semgrep."
+
+[[PackageOverrides]]
+name = "peewee"
+ecosystem = "PyPI"
+license.override = ["MIT"]
+reason = "Upstream LICENSE is MIT; OSV reports UNKNOWN. Transitive via CI-only semgrep."
+
+[[PackageOverrides]]
+name = "pywin32"
+ecosystem = "PyPI"
+license.override = ["PSF-2.0"]
+reason = "Upstream license is PSF-2.0; OSV reports UNKNOWN. Transitive via CI-only semgrep."
+
+[[PackageOverrides]]
+name = "semantic-version"
+ecosystem = "PyPI"
+license.override = ["BSD-2-Clause"]
+reason = "Upstream LICENSE is BSD-2-Clause; OSV reports non-standard. Transitive via CI-only semgrep."
+
+[[PackageOverrides]]
+name = "wrapt"
+ecosystem = "PyPI"
+license.override = ["BSD-2-Clause"]
+reason = "Upstream LICENSE is BSD-2-Clause; OSV reports non-standard. Transitive via CI-only semgrep."
