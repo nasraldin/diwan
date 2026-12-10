@@ -147,6 +147,18 @@ func testStoreRunnerUpdateAndOffline(t *testing.T, store *Store, ctx context.Con
 		t.Fatalf("updated record mismatch: %+v", updated.Runner)
 	}
 
+	// A heartbeat or state-only update (Tools/Adapters nil) must preserve previously stored slices.
+	hb := time.Now().UTC()
+	afterHeartbeat, err := store.Update(ctx, nil, runnerID, RunnerUpdates{
+		LastHeartbeatAt: &hb,
+	})
+	if err != nil || afterHeartbeat == nil {
+		t.Fatalf("heartbeat update failed: %v", err)
+	}
+	if len(afterHeartbeat.Runner.Tools) != 1 || len(afterHeartbeat.Runner.Adapters) != 1 {
+		t.Fatalf("heartbeat update wiped tools/adapters: tools=%d adapters=%d", len(afterHeartbeat.Runner.Tools), len(afterHeartbeat.Runner.Adapters))
+	}
+
 	stale, err := store.MarkAllOffline(ctx, nil)
 	if err != nil || len(stale) != 1 {
 		t.Fatalf("markAllOffline expected 1, got %d, err=%v", len(stale), err)

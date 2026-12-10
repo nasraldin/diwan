@@ -148,7 +148,7 @@ func appendSetClause[T any](clauses *[]string, args *[]any, col string, val *T) 
 	}
 }
 
-func appendJSONSetClause(clauses *[]string, args *[]any, col string, val any) error {
+func appendJSONSetClause[T any](clauses *[]string, args *[]any, col string, val []T) error {
 	if val == nil {
 		return nil
 	}
