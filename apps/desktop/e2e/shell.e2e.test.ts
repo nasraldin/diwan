@@ -825,6 +825,8 @@ describe("desktop shell", () => {
   it("shows runner file changes, keeps the latest change per path, and opens their run from Library", async () => {
     const copy = catalogs.en;
     const title = "Run with file changes";
+    await openDesktopPage("#/library");
+    await page.getByText(copy["library.empty.title"], { exact: true }).waitFor();
     const id = await startFixtureRun(title, "report changes");
     controlledRuns.add(id);
     await openDesktopPage(`#/runs/${id}`);
@@ -1108,6 +1110,51 @@ describe("desktop shell", () => {
     await expect.poll(() => device.getByRole("button").count()).toBe(0);
     expect(typeof (await listDevice())?.revokedAt).toBe("string");
     await settings.getByRole("button", { name: copy["common.close"], exact: true }).click();
+  });
+
+  it("navigates activity dates by keyboard and preserves totals in the equivalent table", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/usage/activity");
+    await page.getByRole("tab", { name: copy["management.usage.activity"], exact: true }).click();
+    const chart = page.locator(".dw-heatmap__grid");
+    const cell = (week: number, day: number) =>
+      chart.locator(`button[data-week="${String(week)}"][data-day="${String(day)}"]`);
+    await cell(0, 0).press("ArrowRight");
+    await expect.poll(() => cell(1, 0).and(page.locator(":focus")).count()).toBe(1);
+    await page.keyboard.press("ArrowDown");
+    await expect.poll(() => cell(1, 1).and(page.locator(":focus")).count()).toBe(1);
+    await page.keyboard.press("End");
+    const lastWeek = (await chart.locator(".dw-heatmap__week").count()) - 1;
+    await expect.poll(() => cell(lastWeek, 1).and(page.locator(":focus")).count()).toBe(1);
+    await page.keyboard.press("Home");
+    await expect.poll(() => cell(0, 1).and(page.locator(":focus")).count()).toBe(1);
+
+    const label = await cell(0, 1).getAttribute("aria-label");
+    expect(label).toBeTruthy();
+    const [date = "", runs = ""] = (label ?? "").split(" · ");
+    await page.keyboard.press("Enter");
+    await expect.poll(() => cell(0, 1).getAttribute("aria-pressed")).toBe("true");
+    const detail = page.getByRole("region", { name: copy["usageFrames.dayDetail"] });
+    await detail.getByText(date, { exact: true }).waitFor();
+    await detail.getByText(runs, { exact: true }).waitFor();
+    await detail.getByRole("button", { name: copy["common.close"], exact: true }).click();
+    await expect.poll(() => cell(0, 1).getAttribute("aria-pressed")).toBe("false");
+
+    await page.getByRole("button", { name: copy["management.usage.table"], exact: true }).click();
+    const table = page.getByRole("table", { name: copy["management.usage.activity"] });
+    const day = table
+      .getByRole("row")
+      .filter({ has: page.getByRole("rowheader", { name: date, exact: true }) });
+    const [runsCount = ""] = runs.split(" ");
+    await day.getByRole("cell", { name: runsCount, exact: true }).waitFor();
+    await page.getByRole("button", { name: copy["usageFrames.weekly"], exact: true }).click();
+    const totals = table.getByRole("cell");
+    await expect.poll(() => totals.count()).toBe(lastWeek + 1);
+    const sum = (await totals.allTextContents()).reduce((value, count) => value + Number(count), 0);
+    await page
+      .getByRole("button", { name: copy["management.usage.cumulative"], exact: true })
+      .click();
+    await expect.poll(() => totals.last().textContent()).toBe(String(sum));
   });
 
   it("reads the running node and runner capacity from System", async () => {

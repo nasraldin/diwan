@@ -1,15 +1,16 @@
-import { type KeyboardEvent, type ReactNode, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
 
 import { cx } from "./cx.js";
 import { EmptyState } from "./empty-state.js";
 import { ErrorState, Skeleton } from "./primitives.js";
 
 export type ChartState = "ready" | "zero" | "empty" | "loading" | "error" | "unavailable";
+type ChartSeriesToken = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface ChartSeriesMeta {
   readonly key: string;
   readonly label: string;
-  readonly colorToken?: 1 | 2 | 3 | 4 | 5 | 6;
+  readonly colorToken?: ChartSeriesToken;
 }
 
 export interface ChartFrameProps {
@@ -103,7 +104,7 @@ export function ChartFrame({
 
 export interface BarChartDatum {
   readonly label: string;
-  readonly segments: readonly { readonly series: 1 | 2 | 3 | 4 | 5 | 6; readonly value: number }[];
+  readonly segments: readonly { readonly series: ChartSeriesToken; readonly value: number }[];
   readonly displayValue?: string;
 }
 
@@ -180,7 +181,7 @@ export function BarChart({ data, maxAxis, ...frame }: Readonly<BarChartProps>): 
 }
 
 export interface LineChartSeries {
-  readonly series: 1 | 2 | 3 | 4 | 5 | 6;
+  readonly series: ChartSeriesToken;
   readonly points: readonly number[];
 }
 
@@ -261,7 +262,7 @@ export function LineChart({
 }
 
 export interface DonutSegment {
-  readonly series: 1 | 2 | 3 | 4 | 5 | 6;
+  readonly series: ChartSeriesToken;
   readonly value: number;
   readonly label: string;
 }
@@ -351,23 +352,36 @@ export function ActivityHeatmap({
   ...frame
 }: Readonly<ActivityHeatmapProps>): React.JSX.Element {
   const [focus, setFocus] = useState({ week: 0, day: 0 });
-  function moveFocus(event: KeyboardEvent<HTMLDivElement>): void {
-    const target = event.target;
-    if (!(target instanceof HTMLButtonElement)) return;
-    const week = Number(target.dataset["week"]);
-    const day = Number(target.dataset["day"]);
-    const key = event.key;
-    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(key)) return;
-    const nextWeek =
-      key === "Home"
-        ? 0
-        : key === "End"
-          ? weeks.length - 1
-          : week + (key === "ArrowLeft" ? -1 : key === "ArrowRight" ? 1 : 0);
-    const nextDay = day + (key === "ArrowUp" ? -1 : key === "ArrowDown" ? 1 : 0);
+  const grid = useRef<HTMLDivElement>(null);
+
+  function moveFocus(event: KeyboardEvent<HTMLButtonElement>, week: number, day: number): void {
+    let nextWeek = week;
+    let nextDay = day;
+    switch (event.key) {
+      case "ArrowLeft":
+        nextWeek -= 1;
+        break;
+      case "ArrowRight":
+        nextWeek += 1;
+        break;
+      case "ArrowUp":
+        nextDay -= 1;
+        break;
+      case "ArrowDown":
+        nextDay += 1;
+        break;
+      case "Home":
+        nextWeek = 0;
+        break;
+      case "End":
+        nextWeek = weeks.length - 1;
+        break;
+      default:
+        return;
+    }
     event.preventDefault();
-    event.currentTarget
-      .querySelector<HTMLButtonElement>(
+    grid.current
+      ?.querySelector<HTMLButtonElement>(
         `button[data-week="${String(nextWeek)}"][data-day="${String(nextDay)}"]`,
       )
       ?.focus();
@@ -376,7 +390,7 @@ export function ActivityHeatmap({
   return (
     <ChartFrame {...frame}>
       <div className="dw-heatmap">
-        <div className="dw-heatmap__grid" onKeyDown={onSelectDay ? moveFocus : undefined}>
+        <div className="dw-heatmap__grid" ref={grid}>
           {weeks.map((week, wIdx) => (
             <div key={wIdx} className="dw-heatmap__week">
               {week.map((cell, dIdx) =>
@@ -392,6 +406,9 @@ export function ActivityHeatmap({
                     aria-label={cell.title}
                     aria-pressed={selectedDay?.week === wIdx && selectedDay.day === dIdx}
                     tabIndex={focus.week === wIdx && focus.day === dIdx ? 0 : -1}
+                    onKeyDown={(event) => {
+                      moveFocus(event, wIdx, dIdx);
+                    }}
                     onFocus={() => {
                       setFocus({ week: wIdx, day: dIdx });
                     }}

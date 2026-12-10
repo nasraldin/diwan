@@ -126,6 +126,52 @@ describe("signed-in desktop route chrome", () => {
     });
   });
 
+  it.each([
+    ["#/agents", "agents", "nav.agents"],
+    ["#/usage", "usage", "nav.usage"],
+    ["#/library", "library", "nav.library"],
+    ["#/workspaces", "workspaces", "nav.workspaces"],
+    ["#/members", "members", "nav.members"],
+    ["#/machines", "machines", "shell.machines"],
+    ["#/app/usage", "app-usage", "nav.usage"],
+    ["#/app/settings", "app-settings", "nav.settings"],
+  ])("gives sidebar destination %s one matching breadcrumb", (hash, current, label) => {
+    expect(chrome(hash)).toMatchObject({
+      current,
+      trail: [{ id: current, content: translate(label) }],
+    });
+  });
+
+  it("retains the navigation context when opening gallery examples", () => {
+    expect(chrome("#/design/assistant")).toMatchObject({
+      current: "home",
+      trail: [
+        { id: "home", content: translate("nav.home") },
+        { id: "ws", content: workspace },
+        { id: "today", content: translate("usage.today") },
+      ],
+    });
+    expect(chrome("#/design/inbox")).toMatchObject({
+      current: "home",
+      trail: [{ id: "design", content: translate("designPreview.title") }],
+    });
+    expect(chrome("#/design/project-import")).toMatchObject({
+      current: "home",
+      trail: [
+        { id: "workspaces", content: translate("nav.workspaces") },
+        { id: "ws", content: workspace },
+        { id: "overview", content: translate("nav.overview") },
+      ],
+    });
+    expect(chrome("#/design/usage")).toMatchObject({
+      current: "usage",
+      trail: [
+        { id: "ws", content: workspace },
+        { id: "usage", content: translate("nav.usage") },
+      ],
+    });
+  });
+
   it("uses the translated name until a workspace is loaded", () => {
     const route = parseRoute("#/overview");
     expect(signedInRouteChrome(route, translate).trail[0]).toEqual({

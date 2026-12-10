@@ -269,6 +269,79 @@ describe("first run & sign-in", () => {
     }
   }, 300_000);
 
+  it("completes step-by-step setup with custom working days and a supervised workspace", async () => {
+    const dataDir = await emptyAppDataDir();
+    const { app, page } = await launch(dataDir);
+    const form = page.locator("form.dw-fr-page");
+    const next = form.getByRole("button", { name: "Continue", exact: true });
+    try {
+      await page.getByRole("button", { name: "Let’s start" }).click();
+      await chooseLayout(page, "Step by step");
+      await next.click();
+      await waitNodeReady(page);
+
+      await form.getByLabel("Full name").fill(OWNER.fullName);
+      await form.getByLabel("What should the app call you?").fill("Release engineer");
+      await form.getByLabel("Email").fill(OWNER.email);
+      await form.getByLabel("Password", { exact: true }).fill(OWNER.password);
+      const confirmation = form.getByLabel("Confirm password");
+      await confirmation.fill("these passwords differ");
+      await expect.poll(() => next.isEnabled()).toBe(false);
+      await confirmation.fill(OWNER.password);
+      await continueOwner(form, /^Continue$/);
+
+      await form.getByRole("button", { name: "Skip for now", exact: true }).click();
+      await form.locator(".dw-recovery-codes__list > li").nth(9).waitFor();
+      await expect.poll(() => next.isEnabled()).toBe(false);
+      await form.getByText("I’ve saved my recovery codes somewhere safe", { exact: true }).click();
+      await next.click();
+
+      await form.getByText("Custom", { exact: true }).click();
+      const customDays = form.getByRole("group", { name: "Days you work" });
+      for (const day of ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"]) {
+        await customDays.getByRole("button", { name: `Remove ${day}`, exact: true }).click();
+      }
+      await form.getByRole("alert").getByText("Pick at least one day", { exact: true }).waitFor();
+      await expect.poll(() => next.isEnabled()).toBe(false);
+      await customDays.getByRole("button", { name: "Tue", exact: true }).click();
+      await customDays.getByRole("button", { name: "Thu", exact: true }).click();
+      await form.getByText("Only what needs me", { exact: true }).click();
+      await next.click();
+
+      const name = form.getByLabel("Workspace name");
+      await name.fill("   ");
+      const fineTune = form.getByRole("button", { name: "Fine-tune actions" });
+      await expect.poll(() => fineTune.isEnabled()).toBe(false);
+      await name.fill("Release engineering");
+      await fineTune.click();
+      const freedom = form.getByRole("heading", { name: "How much freedom do agents get?" });
+      await freedom.waitFor();
+      await freedom.press("1");
+      const supervised = form.locator('input[value="supervised"]');
+      await expect.poll(() => supervised.isChecked()).toBe(true);
+      await form.getByRole("button", { name: "Reset to Balanced" }).click();
+      await expect.poll(() => form.locator('input[value="balanced"]').isChecked()).toBe(true);
+      await freedom.press("1");
+      await form.getByRole("button", { name: "Create “Release engineering”" }).click();
+      await page.locator(".dw-app").waitFor({ timeout: 30_000 });
+
+      expect(await owner(page)).toMatchObject({
+        preferredName: "Release engineer",
+        workingHours: { days: [2, 4], start: "09:00", end: "18:00" },
+        updatePreference: "needs_me_only",
+      });
+      const workspaces = await bridge(
+        page,
+        async (appBridge) => (await appBridge.api.call("listWorkspaces")).body,
+      );
+      expect(workspaces).toMatchObject({
+        workspaces: [{ name: "Release engineering", defaultPresetId: "supervised" }],
+      });
+    } finally {
+      await finish(app, dataDir);
+    }
+  }, 300_000);
+
   it.each(["relaunch during recovery", "retry after startup fails"] as const)(
     "requires recovery codes after deferred owner creation when we %s",
     async (scenario) => {

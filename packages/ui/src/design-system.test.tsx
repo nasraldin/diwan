@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   AccentSwatch,
+  ActivityHeatmap,
   AccountMenu,
   AssistantHeader,
   AttachmentChip,
@@ -150,6 +151,24 @@ describe("appearance cards", () => {
 });
 
 describe("charts", () => {
+  it("makes named activity cells selectable without adding tab stops to display-only cells", () => {
+    const weeks = [[{ level: 2, title: "Monday, 2 runs" }, { level: 0 }]] as const;
+    const readOnly = html(<ActivityHeatmap title="Activity" weeks={weeks} />);
+    expect(readOnly).toContain('title="Monday, 2 runs"');
+    expect(readOnly).not.toContain("<button");
+
+    const selectable = html(
+      <ActivityHeatmap
+        title="Activity"
+        weeks={weeks}
+        selectedDay={{ week: 0, day: 0 }}
+        onSelectDay={() => undefined}
+      />,
+    );
+    expect(selectable.match(/<button\b/gu)).toHaveLength(1);
+    expect(selectable).toContain('aria-label="Monday, 2 runs" aria-pressed="true" tabindex="0"');
+  });
+
   it("keeps BarChart and DonutChart plot geometry LTR in every direction", () => {
     const bar = html(
       <BarChart
