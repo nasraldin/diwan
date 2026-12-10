@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Keep anchored menus inside the window when space is limited in English and Arabic ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Show errors from run actions in the Board detail sheet so owners can retry from the same card ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Show each recorded run artifact once in the desktop Library when a run is both active and recent ([#161](https://github.com/nasraldin/diwan/pull/161)).
 

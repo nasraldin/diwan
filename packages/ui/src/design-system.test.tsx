@@ -366,13 +366,33 @@ describe("composite widgets", () => {
     const ltr = computeSidebarMenuPosition(trigger, menuSize, viewport, { rtl: false });
     expect(ltr.insetInlineStart).toBe(280 + MENU_ANCHOR_GAP_PX);
     expect(ltr.insetBlockEnd).toBe(800 - 548);
-    const rtl = computeSidebarMenuPosition(trigger, menuSize, viewport, { rtl: true });
-    expect(rtl.insetInlineStart).toBe(1280 - 16 + MENU_ANCHOR_GAP_PX);
+    const mirrored = {
+      ...trigger,
+      left: viewport.width - trigger.right,
+      right: viewport.width - trigger.left,
+    };
+    const rtl = computeSidebarMenuPosition(mirrored, menuSize, viewport, { rtl: true });
+    expect(rtl.insetInlineStart).toBe(ltr.insetInlineStart);
     expect(rtl.insetBlockEnd).toBe(ltr.insetBlockEnd);
     const tall = computeSidebarMenuPosition(trigger, { width: 280, height: 700 }, viewport, {
       rtl: false,
     });
     expect(tall.insetBlockEnd).toBe(800 - 700 - 8);
+  });
+
+  it("keeps a flyout in the viewport after the window shrinks in either direction", () => {
+    const viewport = { width: 460, height: 360 };
+    const menu = { width: 280, height: 200 };
+    const trigger = { top: 280, bottom: 328, left: 16, right: 270 };
+    const rtlTrigger = {
+      ...trigger,
+      left: viewport.width - trigger.right,
+      right: viewport.width - trigger.left,
+    };
+    const expected = { insetInlineStart: 172, insetBlockEnd: 32 };
+
+    expect(computeSidebarMenuPosition(trigger, menu, viewport)).toEqual(expected);
+    expect(computeSidebarMenuPosition(rtlTrigger, menu, viewport, { rtl: true })).toEqual(expected);
   });
 });
 

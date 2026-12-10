@@ -42,13 +42,13 @@ export function computeSidebarMenuPosition(
   trigger: MenuAnchorBox,
   menu: MenuAnchorSize,
   viewport: MenuAnchorViewport,
-  options: { readonly gap?: number; readonly rtl: boolean; readonly margin?: number } = {
-    rtl: false,
-  },
+  options?: { readonly gap?: number; readonly rtl: boolean; readonly margin?: number },
 ): SidebarMenuPosition {
-  const gap = options.gap ?? MENU_ANCHOR_GAP_PX;
-  const margin = options.margin ?? MENU_VIEWPORT_MARGIN_PX;
-  const insetInlineStart = (options.rtl ? viewport.width - trigger.left : trigger.right) + gap;
+  const gap = options?.gap ?? MENU_ANCHOR_GAP_PX;
+  const margin = options?.margin ?? MENU_VIEWPORT_MARGIN_PX;
+  const preferredStart = (options?.rtl ? viewport.width - trigger.left : trigger.right) + gap;
+  const maxStart = Math.max(margin, viewport.width - menu.width - margin);
+  const insetInlineStart = Math.max(margin, Math.min(preferredStart, maxStart));
   const preferredBottom = viewport.height - trigger.bottom;
   const maxBottom = Math.max(margin, viewport.height - menu.height - margin);
   const insetBlockEnd = Math.max(margin, Math.min(preferredBottom, maxBottom));
