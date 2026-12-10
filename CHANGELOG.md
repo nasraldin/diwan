@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Runner reconnects and removals keep installation events flowing while waiting for a run to finish updating ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - During setup, screen readers can read the password validation error together with password strength guidance ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The Activity heatmap remains reachable by keyboard when its first week has no available dates ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Screen readers can identify the run context meter and read its warning when one is shown ([#161](https://github.com/nasraldin/diwan/pull/161)).
