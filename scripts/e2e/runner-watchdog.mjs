@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { setTimeout } from "node:timers/promises";
+import { setTimeout } from "node:timers";
 
 function offlineAndIdle(runner) {
   return runner?.status === "offline" && runner.busy === false;
@@ -112,6 +112,7 @@ export async function runWatchdog(
   [file, mode],
   {
     runCommand = run,
+    scheduleNext = setTimeout,
     log = (message) => console.log(`${new Date().toISOString()} ${message}`),
   } = {},
 ) {
@@ -143,11 +144,22 @@ export async function runWatchdog(
           ["online", "offline"].includes(runner.status) &&
           typeof runner.busy === "boolean",
       );
-  do {
-    const available = await watchdog(() => performance.now(), list);
-    if (mode === "--once") return available ? 0 : 1;
-    await setTimeout(60_000);
-  } while (true);
+  const poll = () => watchdog(() => performance.now(), list);
+  const available = await poll();
+  if (mode === "--once") return available ? 0 : 1;
+
+  function schedule() {
+    scheduleNext(
+      () =>
+        poll().then(schedule, () => {
+          log("Unexpected watchdog error");
+          process.exitCode = 1;
+        }),
+      60_000,
+    );
+  }
+  schedule();
+  return 0;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

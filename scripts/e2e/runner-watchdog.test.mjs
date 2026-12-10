@@ -206,3 +206,30 @@ test("cooldown starts when the recovery command runs after a slow GitHub recheck
   );
   assert.equal(attempts, 2);
 });
+
+test("the daemon schedules its next poll only after the current one finishes", async (t) => {
+  const config = await configFile(t);
+  const scheduled = [];
+  let requests = 0;
+  const status = await runWatchdog([config], {
+    runCommand: () => {
+      requests += 1;
+      if (requests === 2) throw new Error("API unavailable");
+      return JSON.stringify([{ runners: [online] }]);
+    },
+    log: () => {},
+    scheduleNext: (callback, delay) => scheduled.push({ callback, delay }),
+  });
+  assert.equal(status, 0);
+  assert.equal(requests, 1);
+  assert.deepEqual(
+    scheduled.map(({ delay }) => delay),
+    [60_000],
+  );
+  await scheduled.shift().callback();
+  assert.equal(requests, 2);
+  assert.deepEqual(
+    scheduled.map(({ delay }) => delay),
+    [60_000],
+  );
+});
