@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { CreateOwnerResult } from "@diwan/contracts";
 import { type ElectronApplication, type Locator, type Page, _electron } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -182,7 +183,9 @@ async function chooseLayout(page: Page, layout: "Conversation" | "Step by step")
 const bridge = <T>(page: Page, run: (app: DesktopApi) => Promise<T>): Promise<T> =>
   page.evaluate<T>(`(${run.toString()})(globalThis.app)`);
 
-async function provisionOwnerAndWorkspace(page: Page): Promise<string> {
+async function provisionOwnerAndWorkspace(
+  page: Page,
+): Promise<{ serverUrl: string; recoveryCode: string }> {
   await page.evaluate(() => (globalThis as unknown as AppWindow).app.connection.useThisMac());
   const serverUrl = await waitNodeReady(page);
   const created = await fetch(`${serverUrl}/v1/owner`, {
@@ -191,7 +194,9 @@ async function provisionOwnerAndWorkspace(page: Page): Promise<string> {
     body: JSON.stringify({ ...OWNER, setupCode: null }),
   });
   expect(created.status).toBe(201);
-  const createdJson = (await created.json()) as { tokens: { accessToken: string } };
+  const createdJson = CreateOwnerResult.parse(await created.json());
+  const recoveryCode = createdJson.recoveryCodes.codes[0];
+  if (recoveryCode === undefined) throw new Error("The node did not issue a recovery code");
   const workspace = await fetch(`${serverUrl}/v1/workspaces`, {
     method: "POST",
     headers: {
@@ -206,7 +211,7 @@ async function provisionOwnerAndWorkspace(page: Page): Promise<string> {
     }),
   });
   expect(workspace.status).toBe(201);
-  return serverUrl;
+  return { serverUrl, recoveryCode };
 }
 
 /** True when `element` has the focus (runs in the page; no DOM types in this tsconfig). */
@@ -865,7 +870,7 @@ describe("first run & sign-in", () => {
     const server = await launch(serverDir);
     let client: Awaited<ReturnType<typeof launch>> | undefined;
     try {
-      const endpoint = await provisionOwnerAndWorkspace(server.page);
+      const { serverUrl: endpoint } = await provisionOwnerAndWorkspace(server.page);
       await close(server.app);
       client = await launch(clientDir);
       const { page } = client;
@@ -902,6 +907,38 @@ describe("first run & sign-in", () => {
       } finally {
         await Promise.all([stopNode(serverDir), stopNode(clientDir)]);
       }
+    }
+  }, 360_000);
+
+  it("signs in with a recovery code and rejects it after use", async () => {
+    const dataDir = await emptyAppDataDir();
+    let { app, page } = await launch(dataDir);
+    try {
+      const { recoveryCode } = await provisionOwnerAndWorkspace(page);
+      await close(app);
+      ({ app, page } = await launch(dataDir));
+      const recovery = page.getByRole("button", { name: "Can’t sign in? Use a recovery code" });
+      const input = page.getByRole("textbox", { name: "Recovery code", exact: true });
+
+      await recovery.click();
+      await expect.poll(() => input.evaluate(isFocused)).toBe(true);
+      await input.fill(`  ${recoveryCode.replaceAll("-", "").toLowerCase()}  `);
+      await input.press("Enter");
+      await page.locator(".dw-app").waitFor({ timeout: 30_000 });
+      expect(await owner(page)).toMatchObject({ email: OWNER.email });
+
+      await page.locator(".dw-account-row").click();
+      await page.getByRole("menuitem", { name: "Sign out", exact: true }).click();
+      await recovery.click();
+      await input.fill(recoveryCode);
+      await input.press("Enter");
+      await page
+        .getByText("That code isn’t right, or it’s already been used.", { exact: true })
+        .waitFor({ timeout: 15_000 });
+      expect(await input.getAttribute("aria-invalid")).toBe("true");
+      expect(await page.locator(".dw-app").count()).toBe(0);
+    } finally {
+      await finish(app, dataDir);
     }
   }, 360_000);
 
