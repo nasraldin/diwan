@@ -27,14 +27,14 @@ describe("workspace Overview inventory", () => {
 
   it("shows loading while data is pending and offers a retry after a failed request", () => {
     const loading = render(OverviewScreen, {});
-    expect(loading).toContain('role="status"');
+    expect(loading).toContain("<output>");
     expect(loading).not.toContain("Try again");
 
     inventory.inventoryFailed = true;
     const error = render(OverviewScreen, {});
     expect(error).toContain("Couldn’t load setup information");
     expect(error).toContain("Try again");
-    expect(error).not.toContain('role="status"');
+    expect(error).not.toContain("<output>");
   });
 
   it("shows only the first setup step as interactive once an empty inventory loads", () => {
