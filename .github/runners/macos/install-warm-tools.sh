@@ -42,6 +42,6 @@ sw_vers
 xcodebuild -version
 node --version
 go version
-"$HOME/ci-tools/node_modules/.bin/pnpm" --version
+"$HOME/ci-tools/bin/pnpm" --version
 unlink "$archive"
 rmdir "$work"

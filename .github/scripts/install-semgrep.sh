@@ -4,7 +4,8 @@
 #
 # Uses a pinned uv static binary (download + SHA-256, same pattern as gitleaks)
 # to create a managed CPython venv and install Semgrep and every transitive
-# dependency with `--require-hashes` from semgrep-requirements.txt. Does not
+# dependency with `--require-hashes` from semgrep-requirements.txt. The resolver
+# checks the full dependency set, with two security overrides listed separately. Does not
 # use the runner's system python3-venv / ensurepip.
 #
 # Platforms: linux x86_64 / aarch64 (CI), macOS arm64 (local).
@@ -66,6 +67,7 @@ export UV_LINK_MODE=copy
 UV_PYTHON_DOWNLOADS=automatic "$uv" venv "$venv" --python 3.12 >&2
 
 echo "installing hash-verified Semgrep ${SEMGREP_VERSION}" >&2
-"$uv" pip install --python "$venv/bin/python" --no-cache --no-deps --require-hashes -r "$script_dir/semgrep-requirements.txt" >&2
+"$uv" pip install --python "$venv/bin/python" --no-cache --require-hashes \
+  --overrides "$script_dir/semgrep-overrides.txt" -r "$script_dir/semgrep-requirements.txt" >&2
 "$venv/bin/semgrep" --version >&2
 echo "$venv/bin"
