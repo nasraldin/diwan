@@ -1000,6 +1000,15 @@ describe("desktop shell", () => {
     await page.getByText("Stopped", { exact: true }).first().waitFor({ timeout: 30_000 });
   });
 
+  async function openProjectWizard(): Promise<void> {
+    const copy = catalogs.en;
+    await page.locator(".dw-toolbar-search").click();
+    const palette = page.locator("dialog.dw-cmd-palette[open]");
+    await palette.getByRole("combobox").fill(copy["wizard.title"]);
+    await palette.getByRole("option", { name: `${copy["wizard.title"]} ⌘N`, exact: true }).click();
+    await page.locator("dialog.dw-project-wizard[open]").waitFor({ state: "visible" });
+  }
+
   it("validates an import draft and restores it after closing the project wizard", async () => {
     const copy = catalogs.en;
     const wizard = page.locator("dialog.dw-project-wizard[open]");
@@ -1007,17 +1016,7 @@ describe("desktop shell", () => {
     const close = wizard.getByRole("button", { name: copy["common.close"], exact: true });
     const confirm = page.locator("dialog.dw-project-wizard-keep[open]");
 
-    async function openWizard(): Promise<void> {
-      await page.locator(".dw-toolbar-search").click();
-      const palette = page.locator("dialog.dw-cmd-palette[open]");
-      await palette.getByRole("combobox").fill(copy["wizard.title"]);
-      await palette
-        .getByRole("option", { name: `${copy["wizard.title"]} ⌘N`, exact: true })
-        .click();
-      await wizard.waitFor({ state: "visible" });
-    }
-
-    await openWizard();
+    await openProjectWizard();
     await wizard
       .locator(".dw-choice-card")
       .getByText(copy["wizard.mode.importTitle"], { exact: true })
@@ -1050,15 +1049,70 @@ describe("desktop shell", () => {
     await confirm.getByRole("button", { name: copy["wizard.keep"], exact: true }).click();
     await wizard.waitFor({ state: "hidden" });
 
-    await openWizard();
+    await openProjectWizard();
     await review.waitFor();
     await close.click();
     await confirm.getByRole("button", { name: copy["wizard.discard"], exact: true }).click();
     await wizard.waitFor({ state: "hidden" });
 
-    await openWizard();
+    await openProjectWizard();
     await wizard.getByRole("heading", { name: copy["wizard.mode.heading"] }).waitFor();
     await close.click();
+    await wizard.waitFor({ state: "hidden" });
+  });
+
+  it("keeps the chosen starter, context, and limits when editing a new project draft", async () => {
+    const copy = catalogs.en;
+    await openProjectWizard();
+    const wizard = page.locator("dialog.dw-project-wizard[open]");
+    const next = wizard.getByRole("button", { name: copy["common.continue"], exact: true });
+    await next.click();
+    await wizard.getByLabel(copy["wizard.basics.nameLabel"]).fill("Release verification");
+    const key = wizard.getByLabel(copy["wizard.basics.key"], { exact: true });
+    await key.fill("r");
+    await expect.poll(() => next.isEnabled()).toBe(false);
+    await key.fill("r-v");
+    await expect.poll(() => key.inputValue()).toBe("RV");
+    await next.click();
+
+    await wizard.getByText(copy["wizard.host.local"], { exact: true }).click();
+    await wizard.getByLabel(copy["wizard.code.branch"]).fill("stable");
+    await next.click();
+    await wizard.getByRole("button", { name: /Python FastAPI/ }).click();
+    const firstCommit = wizard.getByRole("group", { name: copy["wizard.starter.commit"] });
+    await firstCommit.getByRole("switch", { name: copy["wizard.starter.readme"] }).click();
+    await firstCommit.getByLabel(copy["wizard.starter.licence"]).selectOption("MIT");
+    await next.click();
+
+    const check = wizard.getByLabel(copy["wizard.context.test"], { exact: true });
+    await check.fill("pnpm test");
+    await wizard.getByLabel(copy["wizard.context.summary"]).fill("Verify the release notes.");
+    await next.click();
+    await wizard
+      .getByRole("combobox", { name: new RegExp(`^${copy["wizard.agents.autonomy"]}`) })
+      .selectOption("supervised");
+    await wizard.getByLabel(copy["wizard.agents.daily"]).fill("8");
+    await wizard.getByLabel(copy["wizard.agents.parallel"]).fill("2");
+    await next.click();
+
+    const plan = wizard.getByRole("group", { name: copy["wizard.review.plan"] });
+    await plan.getByText("Start with the Python FastAPI template", { exact: true }).waitFor();
+    await expect
+      .poll(() => plan.getByText(copy["wizard.starter.readme"], { exact: true }).count())
+      .toBe(0);
+    await wizard.getByText("1 command", { exact: true }).waitFor();
+    const limits = wizard
+      .locator(".dw-project-wizard__summary-row")
+      .filter({ hasText: copy["wizard.step.agents"] });
+    await expect.poll(() => limits.innerText()).toMatch(/Supervised.*\$8.*2 Parallel runs/s);
+    await wizard.getByRole("button", { name: "Edit Context", exact: true }).click();
+    await expect.poll(() => check.inputValue()).toBe("pnpm test");
+
+    await wizard.getByRole("button", { name: copy["common.close"], exact: true }).click();
+    await page
+      .locator("dialog.dw-project-wizard-keep[open]")
+      .getByRole("button", { name: copy["wizard.discard"], exact: true })
+      .click();
     await wizard.waitFor({ state: "hidden" });
   });
 
