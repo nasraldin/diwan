@@ -6,7 +6,14 @@ import { setTimeout } from "node:timers/promises";
 
 const { SONAR_HOST_URL: host, SONAR_TOKEN: token, SONAR_PROJECT_KEY: main } = process.env;
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
-const output = (name, value) => appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`);
+const output = (name, value) => {
+  const safeName = String(name);
+  const safeValue = String(value);
+  if (!/^[A-Za-z0-9_-]+$/.test(safeName) || /[\r\n]/.test(safeValue)) {
+    throw new Error(`Refusing unsafe GITHUB_OUTPUT entry for ${safeName}`);
+  }
+  appendFileSync(process.env.GITHUB_OUTPUT, `${safeName}=${safeValue}\n`);
+};
 
 async function api(method, path, fields) {
   const url = new URL("/api/" + path, host);

@@ -30,7 +30,7 @@ export function unreleasedLines(changelog) {
 /** The text outside fenced code blocks, then outside HTML comments. */
 function prose(text) {
   let fenced = false;
-  return text
+  let result = text
     .split("\n")
     .filter((line) => {
       if (/^\s*(```|~~~)/.test(line)) {
@@ -39,8 +39,13 @@ function prose(text) {
       }
       return !fenced;
     })
-    .join("\n")
-    .replace(/<!--[\s\S]*?-->/g, "");
+    .join("\n");
+  let previous;
+  do {
+    previous = result;
+    result = result.replace(/<!--[\s\S]*?-->/g, "");
+  } while (result !== previous);
+  return result;
 }
 
 const WAIVERS = { Changelog: "not needed", "User guide": "not affected" };
