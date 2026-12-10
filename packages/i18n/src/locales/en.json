@@ -226,7 +226,7 @@
   "error.last_owner": "This installation needs at least one Owner. Make someone else an Owner first.",
   "error.address_taken": "This email address already has an account or an open invitation.",
   "error.invitation_unusable": "This invitation can no longer be used. Ask for a new one.",
-  "error.rate_limited": "Too many sign-in attempts from this network. Wait a moment, then try again.",
+  "error.rate_limited": "Too many requests from this network. Wait a moment, then try again.",
   "notification.auth.new_device.title": "New sign-in on {device}",
   "notification.auth.new_device.body": "If this wasn’t you, revoke it now.",
   "notification.auth.failed_attempts.title": "{count, plural, one {# failed sign-in attempt} other {# failed sign-in attempts}}",

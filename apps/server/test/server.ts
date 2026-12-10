@@ -23,6 +23,7 @@ export interface TestServerOptions {
   clock?: TestClock;
   /** Interface to listen on; 127.0.0.1 by default. */
   host?: string;
+  trustedProxyAddresses?: readonly string[];
   /** How often open streams are pinged and their session rechecked; 30 s by default. */
   streamPingIntervalMs?: number;
   /** Receives the first-run setup code the server prints. */
@@ -47,6 +48,7 @@ export async function startTestServer(options: TestServerOptions = {}): Promise<
     now: options.clock?.now ?? (() => new Date()),
     webauthn: options.webauthn ?? { rpId: TEST_RP_ID, origins: [TEST_RP_ORIGIN] },
     ...(options.host === undefined ? {} : { host: options.host }),
+    trustedProxyAddresses: options.trustedProxyAddresses ?? [],
     ...(options.streamPingIntervalMs === undefined
       ? {}
       : { streamPingIntervalMs: options.streamPingIntervalMs }),

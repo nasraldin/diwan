@@ -1,10 +1,13 @@
 # Handoff
 
-## PR #158 rate limiter (DIW-105)
+## PR #158 review follow-up (DIW-105, DIW-746)
 
-- The TypeScript server checks Origin and Host, applies the per-address request limit, then checks the session. Requests over budget return the contract's `too_many_attempts` error with matching retry delays in the body and header.
-- Both regressions in `apps/server/src/http/contract.test.ts` failed on the PR head and passed with the fix. All 415 server tests passed across 35 files. Server build, lint, type-check, formatting, governance, and Mermaid checks passed.
-- A push to [PR #158](https://github.com/nasraldin/diwan/pull/158) needs a separate agent GitHub identity under [agent governance](docs/engineering/agent-governance.md#51-nothing-reaches-main-without-the-maintainer-diw-748).
+- The TypeScript server uses separate budgets for clients behind proxies listed in `APP_TRUSTED_PROXY_ADDRESSES`. Direct requests use their socket address. The request-wide 429 uses `rate_limited` and preserves the same retry delay in the body and header.
+- Targeted server tests cover hook order, distinct client budgets behind a trusted proxy, ignored forwarded addresses on direct requests, and the 429 response. The sign-in regression covers the generic error notice.
+- The macOS warm runner checks the new pnpm path. A fresh-home bootstrap smoke test went from exit 127 to exit 0.
+- The hash-checked Semgrep installer resolves dependencies with two explicit overrides for vulnerable upstream pins. The local scan completed with 0 findings.
+- [Windows x64 E2E](https://github.com/nasraldin/diwan/actions/runs/48543332064/job/149145916888) timed out waiting for the A2 connection status. Its cause is open.
+- The review fixes are on `codex/pr-158-review-fixes`. Pushing to [PR #158](https://github.com/nasraldin/diwan/pull/158) needs a separate agent GitHub identity under [agent governance](docs/engineering/agent-governance.md#51-nothing-reaches-main-without-the-maintainer-diw-748). The configured GitHub login belongs to the maintainer.
 
 ## Desktop production build warnings (DIW-113)
 

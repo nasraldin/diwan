@@ -46,6 +46,7 @@ export interface AppDependencies {
   host: string;
   allowedOrigins: readonly string[];
   allowedHosts: readonly string[];
+  trustedProxyAddresses: readonly string[];
   /** Encrypted secrets (TOTP, code host tokens) under the server secret key. */
   secrets: SecretStore;
   /** The key recovery codes are hashed under, derived from the server secret key. */
@@ -99,6 +100,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   const app = Fastify({
     loggerInstance: logger,
     bodyLimit: BODY_LIMIT,
+    trustProxy: deps.trustedProxyAddresses.length === 0 ? false : [...deps.trustedProxyAddresses],
     // Shutdown closes idle keep-alive connections too.
     forceCloseConnections: true,
   });

@@ -3330,9 +3330,9 @@
     {
       "id": "en error.rate_limited",
       "locale": "en-GB",
-      "message": "Too many sign-in attempts from this network. Wait a moment, then try again.",
+      "message": "Too many requests from this network. Wait a moment, then try again.",
       "args": {},
-      "expected": "Too many sign-in attempts from this network. Wait a moment, then try again."
+      "expected": "Too many requests from this network. Wait a moment, then try again."
     },
     {
       "id": "en notification.auth.new_device.title",
@@ -35949,9 +35949,9 @@
     {
       "id": "ar error.rate_limited",
       "locale": "ar-u-nu-latn",
-      "message": "محاولات تسجيل دخول كثيرة من هذه الشبكة. انتظر قليلًا ثم حاول مرة أخرى.",
+      "message": "كثرت الطلبات من هذه الشبكة. انتظر قليلًا ثم حاول مرة أخرى.",
       "args": {},
-      "expected": "محاولات تسجيل دخول كثيرة من هذه الشبكة. انتظر قليلًا ثم حاول مرة أخرى."
+      "expected": "كثرت الطلبات من هذه الشبكة. انتظر قليلًا ثم حاول مرة أخرى."
     },
     {
       "id": "ar notification.auth.new_device.title",

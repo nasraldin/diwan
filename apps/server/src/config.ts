@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { isIPv4 } from "node:net";
+import { isIP, isIPv4 } from "node:net";
 
 import { z } from "zod";
 
@@ -32,6 +32,7 @@ const Environment = z.object({
   APP_LOG_LEVEL: LogLevel.default("info"),
   APP_ALLOWED_ORIGINS: commaList.pipe(z.array(z.url({ protocol: /^(https?|app)$/ }))),
   APP_ALLOWED_HOSTS: commaList.pipe(z.array(z.string().regex(/^[A-Za-z0-9.:[\]-]+$/))),
+  APP_TRUSTED_PROXY_ADDRESSES: commaList.pipe(z.array(z.string().refine((ip) => isIP(ip) !== 0))),
   // Only `serve` needs it (main checks); `migrate` runs without.
   APP_SECRET_KEY_FILE: z.string().trim().min(1).optional(),
   APP_RP_ID: z
@@ -56,6 +57,7 @@ export interface ServerConfig {
   logLevel: LogLevel;
   allowedOrigins: string[];
   allowedHosts: string[];
+  trustedProxyAddresses: string[];
   /**
    * File holding the base64 of the 32-byte server secret key; read it with {@link loadSecretKey}.
    * Null when unset: `migrate` does not need it, `serve` refuses to start without it.
@@ -194,6 +196,7 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): S
     APP_LOG_LEVEL,
     APP_ALLOWED_ORIGINS,
     APP_ALLOWED_HOSTS,
+    APP_TRUSTED_PROXY_ADDRESSES,
     APP_SECRET_KEY_FILE,
     APP_RP_ID,
     APP_RP_ORIGINS,
@@ -238,6 +241,7 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): S
     logLevel: APP_LOG_LEVEL,
     allowedOrigins: APP_ALLOWED_ORIGINS,
     allowedHosts: APP_ALLOWED_HOSTS,
+    trustedProxyAddresses: APP_TRUSTED_PROXY_ADDRESSES,
     secretKeyFile: APP_SECRET_KEY_FILE ?? null,
     rpId: APP_RP_ID,
     rpOrigins,

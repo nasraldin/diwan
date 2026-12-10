@@ -45,6 +45,7 @@ export async function main(
     logLevel: config.logLevel,
     allowedOrigins: config.allowedOrigins,
     allowedHosts: config.allowedHosts,
+    trustedProxyAddresses: config.trustedProxyAddresses,
     logger,
     secretKey: loadSecretKey(secretKeyFile),
     webauthn: { rpId, origins: rpOrigins },

@@ -161,7 +161,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Security
 
-- The TypeScript server limits requests per client address before checking sessions and tells clients when to retry in an HTTP 429 response ([#158](https://github.com/nasraldin/diwan/pull/158)).
+- The TypeScript server limits requests per client address before checking sessions, including clients behind a configured reverse proxy. Its HTTP 429 response tells clients when to retry ([#158](https://github.com/nasraldin/diwan/pull/158)).
 - Agent output in the run terminal is shown as text only, never interpreted ([#45](https://github.com/nasraldin/diwan/pull/45)).
 - The runner treats a worktree as untrusted input to Git, and needs Git 2.41 or later for a hardened checkout ([#33](https://github.com/nasraldin/diwan/pull/33), [#42](https://github.com/nasraldin/diwan/pull/42)).
 - Dependency updates for known vulnerabilities (minimatch, esbuild) and newer i18next ([#11](https://github.com/nasraldin/diwan/pull/11), [#23](https://github.com/nasraldin/diwan/pull/23), [#27](https://github.com/nasraldin/diwan/pull/27), [#28](https://github.com/nasraldin/diwan/pull/28)).

@@ -18,7 +18,7 @@ export class RequestRateLimitError extends Error {
   readonly retryAfterSeconds: number;
 
   constructor(retryAfterSeconds: number) {
-    super("too_many_attempts");
+    super("rate_limited");
     this.name = "RequestRateLimitError";
     this.retryAfterSeconds = retryAfterSeconds;
   }
@@ -77,7 +77,7 @@ export function registerErrorHandling(app: FastifyInstance): void {
       return sendError(
         reply.header("retry-after", String(error.retryAfterSeconds)),
         429,
-        error instanceof RequestRateLimitError ? "too_many_attempts" : "challenge_rate_limited",
+        error instanceof RequestRateLimitError ? "rate_limited" : "challenge_rate_limited",
         [],
         error.retryAfterSeconds,
       );

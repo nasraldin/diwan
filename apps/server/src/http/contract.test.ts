@@ -23,7 +23,7 @@ let server: TestServer;
 let headers: Record<string, string>;
 
 beforeAll(async () => {
-  server = await startTestServer();
+  server = await startTestServer({ trustedProxyAddresses: ["192.0.2.3"] });
   headers = authHeaders((await signUpOwner(server)).tokens.accessToken);
   await server.eventLog.append([notification("for conformance")]);
 });
@@ -125,9 +125,16 @@ describe("contract conformance", () => {
 });
 
 describe("request rate limit", () => {
-  async function useRequestBudget(remoteAddress: string): Promise<void> {
+  async function useRequestBudget(
+    remoteAddress: string,
+    requestHeaders: Record<string, string> = {},
+  ): Promise<void> {
     for (let count = 0; count < 600; count += 1) {
-      const response = await server.app.inject({ url: "/v1/health", remoteAddress });
+      const response = await server.app.inject({
+        url: "/v1/health",
+        remoteAddress,
+        headers: requestHeaders,
+      });
       expect(response.statusCode).toBe(200);
     }
   }
@@ -161,10 +168,35 @@ describe("request rate limit", () => {
     expect(response.statusCode).toBe(429);
     expect(retryAfter).toBeGreaterThan(0);
     expect(response.json()).toEqual({
-      code: "too_many_attempts",
+      code: "rate_limited",
       issues: [],
       retryAfterSeconds: retryAfter,
     });
+  });
+
+  it("keeps clients behind a trusted proxy on separate budgets", async () => {
+    const remoteAddress = "192.0.2.3";
+    const forwarded = (address: string) =>
+      server.app.inject({
+        url: "/v1/health",
+        remoteAddress,
+        headers: { "x-forwarded-for": address },
+      });
+
+    await useRequestBudget(remoteAddress, { "x-forwarded-for": "198.51.100.1" });
+    expect((await forwarded("198.51.100.1")).statusCode).toBe(429);
+    expect((await forwarded("198.51.100.2")).statusCode).toBe(200);
+  });
+
+  it("ignores forwarded addresses from a direct client", async () => {
+    const remoteAddress = "192.0.2.4";
+    await useRequestBudget(remoteAddress);
+    const response = await server.app.inject({
+      url: "/v1/health",
+      remoteAddress,
+      headers: { "x-forwarded-for": "198.51.100.3" },
+    });
+    expect(response.statusCode).toBe(429);
   });
 });
 

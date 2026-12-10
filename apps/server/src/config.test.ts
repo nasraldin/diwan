@@ -48,12 +48,23 @@ describe("loadConfig", () => {
       logLevel: "info",
       allowedOrigins: [],
       allowedHosts: [],
+      trustedProxyAddresses: [],
       secretKeyFile: KEY_FILE,
       rpId: "localhost",
       rpOrigins: [],
       droppedRpOrigins: [],
     });
     expect(DEFAULT_HOST).toBe("127.0.0.1");
+  });
+
+  it("accepts only explicitly listed proxy IP addresses", () => {
+    const base = { DATABASE_URL: "postgres://diwan@db:5432/diwan" };
+    expect(loadConfig({ ...base, APP_TRUSTED_PROXY_ADDRESSES: "127.0.0.1, ::1" })).toMatchObject({
+      trustedProxyAddresses: ["127.0.0.1", "::1"],
+    });
+    expect(() => loadConfig({ ...base, APP_TRUSTED_PROXY_ADDRESSES: "0.0.0.0/0" })).toThrow(
+      /APP_TRUSTED_PROXY_ADDRESSES/,
+    );
   });
 
   it.each(["127.0.0.1", "localhost", "::1", "[::1]"])("accepts the loopback host %s", (host) => {

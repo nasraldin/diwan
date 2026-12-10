@@ -39,6 +39,8 @@ export interface ServerOptions {
   allowedOrigins?: readonly string[];
   /** Host names clients may use besides loopback and the listen address (Tailscale IP, MagicDNS name). */
   allowedHosts?: readonly string[];
+  /** Socket peer addresses allowed to forward a client address. Empty by default. */
+  trustedProxyAddresses?: readonly string[];
   /** Use this logger instead of creating one (the desktop app passes its own). */
   logger?: Logger;
   /** Where the SQL migrations are; the default is the copy shipped with this package. */
@@ -176,6 +178,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       host,
       allowedOrigins: options.allowedOrigins ?? [],
       allowedHosts: options.allowedHosts ?? [],
+      trustedProxyAddresses: options.trustedProxyAddresses ?? [],
       secrets,
       recoveryCodeKey,
       auth,
