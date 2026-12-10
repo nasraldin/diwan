@@ -216,6 +216,9 @@ export function ApprovalCard({
 }: Readonly<ApprovalCardProps>): React.JSX.Element {
   const [denyMode, setDenyMode] = useState(initiallyDenying);
   const [note, setNote] = useState("");
+  const pendingTone = highRisk ? "danger" : "warning";
+  const completedTone = status === "decided" ? "success" : "neutral";
+  const tone = status === "pending" ? pendingTone : completedTone;
 
   return (
     <article className={cx("dw-approval-card", className)} data-status={status}>
@@ -227,20 +230,7 @@ export function ApprovalCard({
           <h4 className="dw-approval-card__title">{title}</h4>
           <p className="dw-approval-card__reason">{reason}</p>
         </div>
-        <Tag
-          tone={
-            statusTone ??
-            (status === "pending"
-              ? highRisk
-                ? "danger"
-                : "warning"
-              : status === "decided"
-                ? "success"
-                : "neutral")
-          }
-        >
-          {statusLabel}
-        </Tag>
+        <Tag tone={statusTone ?? tone}>{statusLabel}</Tag>
       </div>
       {evidence && <pre className="dw-approval-card__evidence dw-mono dw-ltr">{evidence}</pre>}
       {children}

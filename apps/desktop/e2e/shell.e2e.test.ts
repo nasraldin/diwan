@@ -882,13 +882,54 @@ describe("desktop shell", () => {
   }
 
   it("starts a live run through the node and runner, streams events, and survives quit", async () => {
-    const runId = await startFixtureRun("E2E behavioral run", "work on task");
-    controlledRuns.add(runId);
+    const copy = catalogs.en;
+    const title = "E2E behavioral run";
+    const runnerId = daemon?.machine.runnerId;
+    const { accounts } = ProviderAccountList.parse(await apiJson("/v1/provider-accounts"));
+    const localAccount = accounts.find(
+      (item) => item.runnerId === runnerId && item.provider === "claude" && item.state === "active",
+    );
+    if (runnerId === undefined || localAccount === undefined) {
+      throw new Error("Expected an enrolled runner with an active Claude account");
+    }
 
-    // Navigate directly to the run view and verify timeline events stream in.
-    await page.evaluate((id) => {
-      (globalThis as unknown as { location: { hash: string } }).location.hash = `#/runs/${id}`;
-    }, runId);
+    await openDesktopPage("#/agents");
+    await page
+      .locator(".dw-agents-page__head")
+      .getByRole("button", { name: copy["home.startRun"], exact: true })
+      .click();
+    const start = page.getByRole("dialog", { name: copy["start.title"], exact: true });
+    let runId: string;
+    try {
+      const submit = start.getByRole("button", { name: copy["start.submit"], exact: true });
+      const machine = start.getByLabel(copy["start.machine"], { exact: true });
+      const account = start.getByLabel(copy["start.agent"], { exact: true });
+
+      await expect.poll(() => submit.isEnabled()).toBe(false);
+      await expect.poll(() => machine.inputValue(), { timeout: 30_000 }).toBe(runnerId);
+      await expect.poll(() => account.inputValue(), { timeout: 30_000 }).toBe(localAccount.id);
+
+      await start.getByLabel(copy["start.folder"], { exact: true }).fill(` ${folder} `);
+      await start.getByLabel(copy["start.taskTitle"], { exact: true }).fill(` ${title} `);
+      const prompt = start.getByLabel(copy["start.prompt"], { exact: true });
+      await prompt.fill("   ");
+      await expect.poll(() => submit.isEnabled()).toBe(false);
+      await prompt.fill(" work on task ");
+      await submit.click();
+      await start.waitFor({ state: "hidden" });
+      await page.waitForURL((url) => url.hash.startsWith("#/runs/"));
+      runId = new URL(page.url()).hash.slice("#/runs/".length);
+    } finally {
+      if (await start.isVisible()) await page.keyboard.press("Escape");
+    }
+    controlledRuns.add(runId);
+    expect(Run.parse(await apiJson(`/v1/runs/${runId}`))).toMatchObject({
+      title,
+      runnerId,
+      providerAccountId: localAccount.id,
+      folder,
+    });
+
     await page
       .locator(".dw-timeline-event")
       .getByText("Working on task", { exact: true })
@@ -1068,12 +1109,22 @@ describe("desktop shell", () => {
     expect(successors).toHaveLength(2);
   });
 
-  it("shows usage figures recorded by a run", async () => {
-    await page.evaluate(() => {
-      (globalThis as unknown as { location: { hash: string } }).location.hash = "#/usage";
-    });
+  it("shows recorded usage for today and flags unavailable multi-day billing windows", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/usage");
     const usage = page.locator('section[aria-labelledby="usage-runs"]');
     await usage.getByText("E2E behavioral run", { exact: true }).first().waitFor();
+    await expect.poll(() => usage.textContent()).toContain("$0.42");
+
+    const periods = page.getByRole("group", { name: copy["usage.periodGroup"] });
+    const unavailable = page.getByText(copy["usage.multiDayUnavailableTitle"], { exact: true });
+    await periods.getByRole("button", { name: "7d", exact: true }).click();
+    await unavailable.waitFor();
+    await usage.waitFor({ state: "hidden" });
+    await periods.getByRole("button", { name: "30d", exact: true }).click();
+    expect(await unavailable.isVisible()).toBe(true);
+    await periods.getByRole("button", { name: copy["usage.today"], exact: true }).click();
+    await unavailable.waitFor({ state: "hidden" });
     await expect.poll(() => usage.textContent()).toContain("$0.42");
   });
 

@@ -5,6 +5,7 @@ import {
   AccentSwatch,
   ActivityHeatmap,
   AccountMenu,
+  ApprovalCard,
   AssistantHeader,
   AttachmentChip,
   BarChart,
@@ -430,6 +431,54 @@ describe("composite widgets", () => {
     expect(computeSidebarMenuPosition(trigger, menu, viewport)).toEqual(expected);
     expect(computeSidebarMenuPosition(rtlTrigger, menu, viewport, { rtl: true })).toEqual(expected);
   });
+});
+
+describe("approval controls", () => {
+  const decline = {
+    title: "Publish release",
+    reason: "This release needs a decision",
+    approveOnceLabel: "Approve this release",
+    denySubmitLabel: "Confirm denial",
+    onApproveOnce: () => undefined,
+    onDeny: () => undefined,
+  };
+
+  it("requires a reason before submitting a denial and removes competing actions", () => {
+    const markup = html(
+      <ApprovalCard
+        {...decline}
+        highRisk
+        status="pending"
+        statusLabel="Decision needed"
+        initiallyDenying
+        multilineDenyNote
+        denyNoteRequired
+        denyPlaceholder="Release reason"
+        cancelDenyLabel="Back to decision"
+      />,
+    );
+    expect(markup).toContain('data-tone="danger"');
+    expect(markup).toMatch(/<textarea\b[^>]*required=""/u);
+    expect(markup).toMatch(/<button\b[^>]*disabled=""[^>]*><span>Confirm denial/u);
+    expect(markup).toContain("Back to decision");
+    expect(markup).not.toContain("Approve this release");
+  });
+
+  it.each(["decided", "expired"] as const)(
+    "keeps a %s approval reviewable without action buttons",
+    (status) => {
+      const markup = html(
+        <ApprovalCard
+          {...decline}
+          evidence="Production release 3.2"
+          status={status}
+          statusLabel={status === "decided" ? "Decision recorded" : "Expired"}
+        />,
+      );
+      expect(markup).toContain("Production release 3.2");
+      expect(markup).not.toContain("<button");
+    },
+  );
 });
 
 describe("Command Palette search", () => {
