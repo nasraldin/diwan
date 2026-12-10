@@ -31,7 +31,12 @@ func tool(t *testing.T, bin, name string, cases map[string]answer) {
 
 // writeExecutable writes a script only its owner may read, change or run.
 func writeExecutable(path, text string) error {
-	return os.WriteFile(path, []byte(text), os.FileMode(0o600)|os.FileMode(0o100))
+	root, err := os.OpenRoot(filepath.Dir(path))
+	if err != nil {
+		return err
+	}
+	defer func() { _ = root.Close() }()
+	return root.WriteFile(filepath.Base(path), []byte(text), 0o700)
 }
 
 type answer struct{ out, code string }

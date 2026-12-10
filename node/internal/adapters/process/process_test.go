@@ -78,7 +78,12 @@ func TestLooksACommandUpOnThePathOfTheEnvironmentItIsGivenNotThisProcesses(t *te
 	}
 	folder := t.TempDir()
 	script := "#!/bin/sh\necho found\n"
-	if err := os.WriteFile(filepath.Join(folder, "agent-on-its-own-path"), []byte(script), os.FileMode(0o600)|os.FileMode(0o100)); err != nil {
+	root, err := os.OpenRoot(folder)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = root.Close() }()
+	if err := root.WriteFile("agent-on-its-own-path", []byte(script), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", "/usr/bin:/bin")

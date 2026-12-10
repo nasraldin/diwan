@@ -29,7 +29,7 @@ export const TARGETS = [
 
 // The tools, pinned. `go run module@version` builds each with the pinned Go and checks the
 // module against the Go checksum database, so no binary is downloaded and nothing else pins them.
-export const GOLANGCI_LINT = "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0";
+export const GOLANGCI_LINT = "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0";
 export const GOVULNCHECK = "golang.org/x/vuln/cmd/govulncheck@v1.10.0";
 
 /** The message for a Go that is not the pinned one, or none when it is. */

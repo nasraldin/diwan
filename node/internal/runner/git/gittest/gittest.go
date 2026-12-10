@@ -81,7 +81,12 @@ func command(t testing.TB, git, dir string, args []string) *exec.Cmd {
 // WriteExecutable writes a script only its owner may read, change or run.
 func WriteExecutable(t testing.TB, path, text string) {
 	t.Helper()
-	if err := os.WriteFile(path, []byte(text), os.FileMode(0o600)|os.FileMode(0o100)); err != nil {
+	root, err := os.OpenRoot(filepath.Dir(path))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = root.Close() }()
+	if err := root.WriteFile(filepath.Base(path), []byte(text), 0o700); err != nil {
 		t.Fatal(err)
 	}
 }

@@ -240,13 +240,13 @@ func uninstallCommand(ctx context.Context, args []string, _ io.Writer) error {
 }
 
 func desktopMachineCommand(args []string) bool {
-	if len(args) == 0 {
-		return false
+	for _, arg := range args {
+		switch arg {
+		case "install", configureDesktop, "start":
+			return true
+		default:
+			return false
+		}
 	}
-	switch args[0] {
-	case "install", configureDesktop, "start":
-		return true
-	default:
-		return false
-	}
+	return false
 }
