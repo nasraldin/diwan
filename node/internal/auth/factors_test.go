@@ -159,6 +159,46 @@ func TestTwoStepSignIn(t *testing.T) {
 	}
 }
 
+type failedSecurityEvent struct{ cause error }
+
+func (e failedSecurityEvent) Append(context.Context, Executor, ...Event) error {
+	return e.cause
+}
+
+func TestTwoStepConfirmationRollsBackWhenPublishingFails(t *testing.T) {
+	e := newEnv(t)
+	ctx := t.Context()
+	first := e.signUpOwner(t)
+	caller := e.caller(t, first.Tokens.AccessToken)
+	_, secret := e.enrol(t, caller)
+	code := e.codeNow(secret)
+	cause := errors.New("event log unavailable")
+	e.svc.Events = failedSecurityEvent{cause: cause}
+
+	if err := e.svc.ConfirmTOTP(ctx, caller, code); !errors.Is(err, cause) {
+		t.Fatalf("confirmation error = %v, want event log failure", err)
+	}
+	if e.count(t, `SELECT count(*) FROM owner WHERE totp_secret_ref IS NULL AND totp_pending_secret_ref IS NOT NULL`) != 1 ||
+		e.count(t, `SELECT count(*) FROM secrets WHERE purpose = 'totp_pending'`) != 1 ||
+		e.count(t, `SELECT count(*) FROM secrets WHERE purpose = 'totp'`) != 0 {
+		t.Fatal("failed confirmation changed the pending setup")
+	}
+
+	e.events.reset()
+	e.svc.Events = e.events
+	if err := e.svc.ConfirmTOTP(ctx, caller, code); err != nil {
+		t.Fatalf("retry confirmation: %v", err)
+	}
+	if e.count(t, `SELECT count(*) FROM owner WHERE totp_secret_ref IS NOT NULL AND totp_pending_secret_ref IS NULL`) != 1 ||
+		e.count(t, `SELECT count(*) FROM secrets WHERE purpose = 'totp'`) != 1 ||
+		e.count(t, `SELECT count(*) FROM secrets WHERE purpose = 'totp_pending'`) != 0 {
+		t.Fatal("successful confirmation did not promote the pending setup")
+	}
+	if got := e.events.types(); !slices.Equal(got, []string{"owner.updated"}) {
+		t.Fatalf("events after successful retry = %v", got)
+	}
+}
+
 // waitForLockWaiters waits until n statements of this database wait for a lock.
 func (e *env) waitForLockWaiters(t *testing.T, n int) {
 	t.Helper()
