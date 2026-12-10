@@ -67,6 +67,20 @@ jobs:
       - name: Secret scan (gitleaks)
         run: gitleaks detect --source . --config .gitleaks.toml --verbose
 
+      - name: Check the preinstalled Go
+        id: go
+        run: bash .github/scripts/detect-go.sh >> "$GITHUB_OUTPUT"
+
+      - name: Set up the repository Go toolchain
+        if: steps.go.outputs.ready != 'true'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
+      - name: Prepare Temporal for Go reachability analysis
+        run: go -C node run ./_tools/preparetemporal
+
       - name: Dependency vulnerability scan (osv-scanner)
         run: osv-scanner scan source --config=./osv-scanner.toml -r .
 
