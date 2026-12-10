@@ -1,4 +1,5 @@
 import { RUNNER_FRAME_MAX_BYTES } from "@diwan/contracts";
+import rateLimit from "@fastify/rate-limit";
 import websocket from "@fastify/websocket";
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from "fastify";
 import type pg from "pg";
@@ -109,7 +110,18 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     allowedOrigins: deps.allowedOrigins,
     allowedHosts: deps.allowedHosts,
   });
-  // After the request guard: a refused Origin or Host is 403 with or without a token.
+  await app.register(rateLimit, {
+    max: 600,
+    timeWindow: "1 minute",
+    errorResponseBuilder: (_request, context) => ({
+      statusCode: 429,
+      code: "too_many_attempts",
+      issues: [],
+      retryAfterSeconds: Math.max(1, Math.ceil(context.ttl / 1_000)),
+    }),
+  });
+  // After the request guard and rate limiter: a refused Origin or Host is 403, and a flood is 429
+  // before session authentication runs.
   registerAuth(app, { sessions: deps.auth.sessions });
   // An upgrade request answered with an error (bad cursor, refused origin) is written to a socket
   // Node's HTTP server no longer manages; end it here, or a client could hold it open and stall
