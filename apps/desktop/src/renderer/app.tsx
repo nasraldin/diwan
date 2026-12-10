@@ -362,36 +362,69 @@ function SignedInRoutes(): React.JSX.Element {
     return <MemberSignInExample inWorkflow />;
   }
 
-  const routeKey =
-    pageRoute.page === "run"
-      ? `run-${pageRoute.runId}`
-      : pageRoute.page === "workflow"
-        ? `workflow-${pageRoute.screen}-${pageRoute.section ?? ""}`
-        : pageRoute.page;
+  let routeKey: string = pageRoute.page;
+  if (pageRoute.page === "run") routeKey = `run-${pageRoute.runId}`;
+  if (pageRoute.page === "workflow") {
+    routeKey = `workflow-${pageRoute.screen}-${pageRoute.section ?? ""}`;
+  }
+
   let page: React.JSX.Element;
-  if (pageRoute.page === "overview") page = <OverviewScreen />;
-  else if (route.page === "board") page = <BoardScreen />;
-  else if (route.page === "agents") page = <AgentsScreen />;
-  else if (route.page === "library") page = <LibraryScreen />;
-  else if (route.page === "design") page = <DesignPreviewScreen screen={route.screen} />;
-  else if (route.page === "workflow")
-    page = <DesktopWorkflowScreen screen={route.screen} section={route.section} />;
-  else if (route.page === "system") page = <SystemScreen />;
-  else if (route.page === "workspaces" || route.page === "machines" || route.page === "members") {
-    page = <InstallationScreen page={route.page} />;
-  } else if (route.page === "app-settings") page = <InstallationSettingsScreen />;
-  else if (route.page === "project") page = <BoardScreen />;
-  else if (route.page === "lifecycle") page = <OverviewScreen />;
-  else if (route.page === "run") {
-    page = <RunView runId={route.runId} runners={runners} activeRuns={runs ?? []} />;
-  } else if (route.page === "usage" || route.page === "app-usage") {
-    page = (
-      <UsageView runners={runners} activeRuns={runs ?? []} appLevel={route.page === "app-usage"} />
-    );
-  } else {
-    page = (
-      <Home ownerName={ownerName} runs={runs} failed={failed} onRetry={refresh} runners={runners} />
-    );
+  switch (pageRoute.page) {
+    case "overview":
+    case "lifecycle":
+      page = <OverviewScreen />;
+      break;
+    case "board":
+    case "project":
+      page = <BoardScreen />;
+      break;
+    case "agents":
+      page = <AgentsScreen />;
+      break;
+    case "library":
+      page = <LibraryScreen />;
+      break;
+    case "design":
+      page = <DesignPreviewScreen screen={pageRoute.screen} />;
+      break;
+    case "workflow":
+      page = <DesktopWorkflowScreen screen={pageRoute.screen} section={pageRoute.section} />;
+      break;
+    case "system":
+      page = <SystemScreen />;
+      break;
+    case "workspaces":
+    case "machines":
+    case "members":
+      page = <InstallationScreen page={pageRoute.page} />;
+      break;
+    case "app-settings":
+      page = <InstallationSettingsScreen />;
+      break;
+    case "run":
+      page = <RunView runId={pageRoute.runId} runners={runners} activeRuns={runs ?? []} />;
+      break;
+    case "usage":
+    case "app-usage":
+      page = (
+        <UsageView
+          runners={runners}
+          activeRuns={runs ?? []}
+          appLevel={pageRoute.page === "app-usage"}
+        />
+      );
+      break;
+    case "home":
+      page = (
+        <Home
+          ownerName={ownerName}
+          runs={runs}
+          failed={failed}
+          onRetry={refresh}
+          runners={runners}
+        />
+      );
+      break;
   }
 
   return (

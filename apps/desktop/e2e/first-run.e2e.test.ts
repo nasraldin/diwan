@@ -342,6 +342,61 @@ describe("first run & sign-in", () => {
     }
   }, 300_000);
 
+  it("recovers a workspace that the node already created and keeps its saved settings", async () => {
+    const dataDir = await emptyAppDataDir();
+    const { app, page } = await launch(dataDir);
+    try {
+      await page.getByRole("button", { name: "Let’s start" }).click();
+      await page.locator('.dw-choice-card:has(input[value="this_mac"])').click();
+      await atB1(page);
+      await say(page, OWNER.fullName);
+      await waitNodeReady(page);
+      await createOwner(page);
+      await panel(page).getByRole("button", { name: "Skip for now" }).click();
+      await panel(page)
+        .getByText("I’ve saved my recovery codes somewhere safe", { exact: true })
+        .click();
+      await panel(page).getByRole("button", { name: "Continue" }).click();
+      await reply(page, "Sun–Thu, 9 to 6").click();
+      await reply(page, "Everything").click();
+      await reply(page, "Home").click();
+      await panel(page).getByRole("button", { name: "Continue" }).click();
+      const create = panel(page).getByRole("button", { name: "Create “Home”" });
+      await create.waitFor();
+
+      // The node accepts the first request before the wizard submits again.
+      const original = await bridge(
+        page,
+        async (appBridge) =>
+          (
+            await appBridge.api.call("createWorkspace", {
+              body: {
+                name: "home",
+                color: "tile/blue",
+                icon: "Home",
+                defaultPresetId: "supervised",
+              },
+            })
+          ).body,
+      );
+      expect(original).toMatchObject({
+        name: "home",
+        color: "tile/blue",
+        defaultPresetId: "supervised",
+      });
+
+      await create.click();
+      await page.locator(".dw-app").waitFor({ state: "visible", timeout: 30_000 });
+      const saved = await bridge(
+        page,
+        async (appBridge) => (await appBridge.api.call("listWorkspaces")).body,
+      );
+      expect(saved).toEqual({ workspaces: [original] });
+    } finally {
+      await finish(app, dataDir);
+    }
+  }, 300_000);
+
   it.each(["relaunch during recovery", "retry after startup fails"] as const)(
     "requires recovery codes after deferred owner creation when we %s",
     async (scenario) => {

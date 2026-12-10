@@ -39,6 +39,18 @@ const examples = [
   "offline",
 ] as const;
 type Example = (typeof examples)[number];
+
+const responseKeys: Partial<Record<Example, string>> = {
+  review: "assistantScenes.pauseReply",
+  task: "assistantScenes.taskReply",
+  setup: "assistantFrames.setupReply",
+  project: "assistantFrames.projectDraft",
+  fallback: "assistantScenes.fallbackReply",
+};
+const exampleLabels: Partial<Record<Example, string>> = {
+  deep: "assistantFrames.deepThinking",
+  connections: "assistantFrames.connections",
+};
 type Picker =
   "model" | "effort" | "scope" | "machine" | "policy" | "add" | "limits" | "connections";
 const models = ["automatic", "opus", "sonnet", "codex"] as const;
@@ -137,14 +149,16 @@ export function AssistantPreview({
   const [listening, setListening] = useState(false);
   const isPinned = model !== "automatic";
   const label = (key: string) => t(`assistantScenes.${key}`, sampleArgs[key]);
-  const modelName = (id: (typeof models)[number]) =>
-    id === "automatic"
-      ? t("assistantPreview.choice.automatic")
-      : id === "opus"
-        ? "Opus"
-        : id === "sonnet"
-          ? "Sonnet"
-          : "Codex";
+  const modelNames = {
+    automatic: t("assistantPreview.choice.automatic"),
+    opus: "Opus",
+    sonnet: "Sonnet",
+    codex: "Codex",
+  };
+  const chosenProvider = isPinned ? modelNames[model] : "Claude";
+  const providerLabel = example === "fallback" ? "Codex" : chosenProvider;
+  const regularVoiceState = listening ? "listening" : "idle";
+  const voiceState = example === "voiceUnavailable" ? "unavailable" : regularVoiceState;
   const nextPicker = (next: Picker) => {
     setRich(true);
     setPicker(picker === next ? undefined : next);
@@ -235,7 +249,7 @@ export function AssistantPreview({
         {models.map((id) => (
           <MenuChoice
             key={id}
-            label={modelName(id)}
+            label={modelNames[id]}
             detail={
               id === "automatic"
                 ? label("automaticModelLead")
@@ -358,7 +372,7 @@ export function AssistantPreview({
     limits: (
       <AssistantMenu title={label("contextLimit")}>
         <strong>
-          {modelName(model)} · {model === "codex" ? "ChatGPT Pro" : "Claude Max"}
+          {modelNames[model]} · {model === "codex" ? "ChatGPT Pro" : "Claude Max"}
         </strong>
         <Progress value={0.42} />
         <span className="dw-type-caption dw-text-secondary">{t("assistantFrames.modelLimit")}</span>
@@ -520,17 +534,7 @@ export function AssistantPreview({
             <InlineAlert tone="Handoff" title={t("assistantFrames.switched")} />
           )}
           <ChatBubble sender="assistant" senderLabel={t("assistant.title")}>
-            {example === "review"
-              ? label("pauseReply")
-              : example === "task"
-                ? label("taskReply")
-                : example === "setup"
-                  ? t("assistantFrames.setupReply")
-                  : example === "project"
-                    ? t("assistantFrames.projectDraft")
-                    : example === "fallback"
-                      ? label("fallbackReply")
-                      : label("attentionReply")}
+            {t(responseKeys[example] ?? "assistantScenes.attentionReply")}
           </ChatBubble>
           {(example === "answer" || (full && example === "review")) && (
             <>
@@ -569,9 +573,7 @@ export function AssistantPreview({
               {t("assistantFrames.openDraft")}
             </CapsuleButton>
           )}
-          <AnsweredBy
-            label={example === "fallback" ? "Codex" : isPinned ? modelName(model) : "Claude"}
-          />
+          <AnsweredBy label={providerLabel} />
         </>
       )}
       {full && example === "answer" && reply === "done" && (
@@ -657,14 +659,12 @@ export function AssistantPreview({
           onMic={() => {
             if (example !== "voiceUnavailable") setListening(!listening);
           }}
-          voiceState={
-            example === "voiceUnavailable" ? "unavailable" : listening ? "listening" : "idle"
-          }
+          voiceState={voiceState}
           disabled={example === "offline"}
           controls={
             <div className="dw-review-actions">
               <ControlPill
-                label={modelName(model)}
+                label={modelNames[model]}
                 onClick={() => {
                   nextPicker("model");
                 }}
@@ -787,9 +787,7 @@ export function AssistantPreview({
                   <AssistantHeader
                     title={label("persona")}
                     mode={example === "basic" ? "basic" : depth}
-                    providerLabel={
-                      example === "fallback" ? "Codex" : isPinned ? modelName(model) : "Claude"
-                    }
+                    providerLabel={providerLabel}
                     modeLabels={{
                       quick: label("quick"),
                       deep: t("assistantPreview.choice.deep"),
@@ -830,13 +828,7 @@ export function AssistantPreview({
           >
             {examples.map((id) => (
               <option key={id} value={id}>
-                {t(
-                  id === "deep"
-                    ? "assistantFrames.deepThinking"
-                    : id === "connections"
-                      ? "assistantFrames.connections"
-                      : `assistantPreview.mode.${id}`,
-                )}
+                {t(exampleLabels[id] ?? `assistantPreview.mode.${id}`)}
               </option>
             ))}
           </select>

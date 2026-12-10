@@ -8,6 +8,7 @@ import {
   CreateOwnerResult,
   DeviceList,
   Owner,
+  ProviderAccountList,
   type RefreshSessionRequest,
   Run,
   RunnerEnrollment,
@@ -349,6 +350,46 @@ describe("desktop shell", () => {
     expect(permissions).toEqual({ notification: "denied", clipboard: "refused" });
   });
 
+  it("rotates recovery codes on the node and removes them when the dialog is dismissed", async () => {
+    const copy = catalogs.en;
+    const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+    const codes = page.getByRole("dialog", { name: copy["prefs.security.newCodesTitle"] });
+    const list = codes.getByRole("list", { name: copy["prefs.security.recoveryCodes"] });
+    const rows = list.getByRole("listitem");
+
+    await openDesktopPage("#/app/settings");
+    await page
+      .locator("main.dw-app__page")
+      .getByRole("button", { name: copy["prefs.nav.appearance"], exact: true })
+      .click();
+    try {
+      await settings.getByRole("button", { name: copy["prefs.nav.security"], exact: true }).click();
+      const generate = settings.getByRole("button", { name: copy["prefs.security.regenerate"] });
+
+      await generate.click();
+      await expect.poll(() => rows.count()).toBe(10);
+      const first = new Set(await rows.allTextContents());
+      expect(first.size).toBe(10);
+      const done = codes.getByRole("button", { name: copy["common.done"], exact: true });
+      await done.click();
+      await codes.waitFor({ state: "hidden" });
+      expect(await page.locator(".dw-recovery-codes__list").count()).toBe(0);
+
+      await generate.click();
+      await expect.poll(() => rows.count()).toBe(10);
+      const next = new Set(await rows.allTextContents());
+      expect(next.size).toBe(10);
+      expect([...next].some((code) => first.has(code))).toBe(false);
+      await done.press("Escape");
+      await codes.waitFor({ state: "hidden" });
+      expect(await page.locator(".dw-recovery-codes__list").count()).toBe(0);
+    } finally {
+      if (await codes.isVisible()) await page.keyboard.press("Escape");
+      if (await settings.isVisible()) await page.keyboard.press("Escape");
+      await openDesktopPage("#/home");
+    }
+  });
+
   it("renders the signed-in shell and toggles sidebar and direction", async () => {
     await expect.poll(() => page.locator(".dw-sidebar").getAttribute("data-mode")).toBe("expanded");
     await expect.poll(() => page.locator("header.dw-app__toolbar").isVisible()).toBe(true);
@@ -617,6 +658,68 @@ describe("desktop shell", () => {
       .locator(".dw-side-panel__win-actions")
       .getByRole("button", { name: copy["common.close"], exact: true })
       .click();
+  });
+
+  it("keeps spelling suggestions separate from exact matches and exposes the active command", async () => {
+    const copy = catalogs.en;
+    await page.locator(".dw-toolbar-search").click();
+    const palette = page.getByRole("dialog", { name: copy["palette.placeholder"] });
+    const search = palette.getByRole("combobox");
+    const library = palette.getByRole("option", { name: copy["nav.library"], exact: true });
+    const suggestion = palette.getByText(
+      copy["palette.didYouMean"].replace("{suggestion}", "library"),
+      { exact: true },
+    );
+
+    await page.mouse.move(4, 4);
+    try {
+      await search.fill("librarry");
+      await suggestion.waitFor();
+      await search.fill("librery");
+      await suggestion.waitFor();
+      await search.fill("librayr");
+      await suggestion.waitFor();
+      await expect.poll(() => library.getAttribute("aria-selected")).toBe("false");
+
+      const options = palette.getByRole("option");
+      const optionIds = await options.evaluateAll((items: readonly { id: string }[]) =>
+        items.map(({ id }) => id),
+      );
+      const activeId = await search.getAttribute("aria-activedescendant");
+      const index = activeId === null ? -1 : optionIds.indexOf(activeId);
+      expect(index).toBeGreaterThanOrEqual(0);
+      expect(optionIds.length).toBeGreaterThan(1);
+      const previousIndex = (index + optionIds.length - 1) % optionIds.length;
+
+      await search.press("ArrowUp");
+      await expect
+        .poll(() => options.nth(previousIndex).getAttribute("aria-selected"))
+        .toBe("true");
+      await expect
+        .poll(() => search.getAttribute("aria-activedescendant"))
+        .toBe(optionIds[previousIndex]);
+
+      await search.fill("  ＬＩＢＲＡＲＹ  ");
+      await suggestion.waitFor({ state: "hidden" });
+      await expect.poll(() => library.getAttribute("aria-selected")).toBe("true");
+
+      const question = "library zqx";
+      await search.fill(question);
+      await palette
+        .getByText(copy["palette.noQueryMatches"].replace("{query}", question))
+        .waitFor();
+      await library.waitFor({ state: "hidden" });
+      await expect
+        .poll(() =>
+          palette
+            .getByRole("option", { name: copy["palette.askQuery"].replace("{query}", question) })
+            .getAttribute("aria-selected"),
+        )
+        .toBe("true");
+    } finally {
+      await search.press("Escape");
+      await palette.waitFor({ state: "hidden" });
+    }
   });
 
   it("keeps Home readable while the node restarts and refreshes after reconnect", async () => {
@@ -1596,13 +1699,20 @@ describe("desktop shell", () => {
     await page.keyboard.press("Escape");
   });
 
-  it("cancels machine removal, then revokes the enrolled runner through the node", async () => {
+  it("cancels machine removal, then revokes the runner and shows the disabled provider account", async () => {
     const copy = catalogs.en;
     const initial = RunnerList.parse(await apiJson("/v1/runners"));
     const connected = initial.runners.find(
       ({ name, state }) => name === "This Mac" && state === "online",
     );
     if (connected === undefined) throw new Error("Expected the enrolled runner");
+    const accounts = async () =>
+      ProviderAccountList.parse(await apiJson("/v1/provider-accounts")).accounts;
+    const account = (await accounts()).find(
+      ({ runnerId, provider }) => runnerId === connected.id && provider === "claude",
+    );
+    if (account === undefined) throw new Error("Expected the runner’s Claude account");
+    expect(account.state).toBe("active");
     await openDesktopPage("#/machines");
     const table = page.getByRole("table", { name: copy["shell.machines"] });
     const machine = table.getByRole("row").filter({ hasText: connected.name });
@@ -1631,6 +1741,27 @@ describe("desktop shell", () => {
       RunnerList.parse(await apiJson("/v1/runners")).runners.map(({ id }) => id),
     ).not.toContain(connected.id);
     await machine.waitFor({ state: "hidden" });
+    expect((await accounts()).find(({ id }) => id === account.id)?.state).toBe("disabled");
+
+    const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+    await openDesktopPage("#/app/settings");
+    await page
+      .locator("main.dw-app__page")
+      .getByRole("button", { name: copy["prefs.nav.appearance"], exact: true })
+      .click();
+    try {
+      await settings
+        .getByRole("button", { name: copy["prefs.nav.providerAccounts"], exact: true })
+        .click();
+      await settings
+        .locator(".dw-settings-row")
+        .filter({ hasText: account.label })
+        .getByText("localCli · disabled", { exact: true })
+        .waitFor();
+    } finally {
+      await page.keyboard.press("Escape");
+      await settings.waitFor({ state: "hidden" });
+    }
   });
 
   it("keeps the workspace setup draft when closing and reopening a checklist step", async () => {

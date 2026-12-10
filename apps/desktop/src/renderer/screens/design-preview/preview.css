@@ -319,6 +319,7 @@
 }
 
 .dw-preview-task {
+  position: relative;
   border-radius: var(--ds-radius-lg);
   background: var(--ds-bg-surface);
 }
@@ -1298,6 +1299,7 @@
 }
 
 .dw-terminal-preview-body {
+  align-content: start;
   padding: var(--ds-space-12);
 }
 
@@ -1641,10 +1643,6 @@
   background: var(--ds-bg-danger-subtle);
   color: var(--ds-text-danger);
   font-size: var(--ds-type-caption-font-size);
-}
-
-.dw-preview-task {
-  position: relative;
 }
 
 .dw-board-card-open--hidden {
@@ -2489,10 +2487,6 @@
 .dw-terminal-preview-page .dw-side-workspace {
   position: relative;
   overflow: visible;
-}
-
-.dw-terminal-preview-body {
-  align-content: start;
 }
 
 .dw-terminal-preview-display {

@@ -62,7 +62,7 @@ describe("primitives", () => {
   });
 
   it("renders Divider, Skeleton, ErrorState, Toggle and Toast", () => {
-    expect(html(<Divider />)).toContain('role="separator"');
+    expect(html(<Divider />)).toBe('<hr class="dw-divider"/>');
     expect(html(<Skeleton shape="card" />)).toContain('data-shape="card"');
     expect(
       html(

@@ -1,6 +1,8 @@
 .dw-divider {
   inline-size: 100%;
   block-size: 1px;
+  margin: 0;
+  border: 0;
   background: var(--ds-material-hairline);
   flex-shrink: 0;
 }

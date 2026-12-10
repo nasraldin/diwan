@@ -68,6 +68,7 @@
 .dw-system-row-meta > span {
   color: var(--ds-text-secondary);
   font-size: 12px;
+  font-weight: 400;
 }
 
 .dw-system-limit {
@@ -159,8 +160,4 @@
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-}
-
-.dw-system-row-meta > span {
-  font-weight: 400;
 }

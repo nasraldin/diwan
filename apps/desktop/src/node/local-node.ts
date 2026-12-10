@@ -183,45 +183,56 @@ export class LocalNode {
     deadline: number,
   ): Promise<CommandResult | null> {
     const install = health.service === "not_installed";
-    const configure =
-      !install &&
-      (health.desktopVersion !== 1 ||
-        health.rpId !== this.options.rpId ||
-        !this.options.origins.every((origin) => health.origins?.includes(origin)) ||
-        !health.listen);
-    if (install || configure) {
-      this.setProgress(install ? "installing" : "configuring", install ? 38 : 48);
-      const port = await freePort();
-      if (port === null) {
-        this.fail("port_unavailable", "no free port on 127.0.0.1");
-        return null;
-      }
-      const args = [
-        install ? "install" : "configure-desktop",
-        "--port",
-        String(port),
-        "--rp-id",
-        this.options.rpId,
-      ];
-      for (const origin of this.options.origins) args.push("--origin", origin);
-      result = await this.manage(args, remainingMs(deadline));
-      if (
-        (configure || (process.platform === "win32" && this.options.packaged)) &&
-        result.code !== 0
-      ) {
-        this.fail(
-          "start_failed",
-          detailOf(result, "the installed node is incompatible with this desktop"),
-        );
-        return null;
-      }
-    } else if (health.answers !== true) {
-      this.setProgress("starting", 68);
-      result = await this.manage(["start"], remainingMs(deadline));
-      if (this.options.packaged && process.platform === "win32" && result.code !== 0) {
-        this.fail("start_failed", detailOf(result, "the Windows service could not be started"));
-        return null;
-      }
+    if (install || this.needsDesktopConfiguration(health)) {
+      return this.configureService(install, deadline);
+    }
+    if (health.answers === true) return result;
+    this.setProgress("starting", 68);
+    const started = await this.manage(["start"], remainingMs(deadline));
+    if (this.options.packaged && process.platform === "win32" && started.code !== 0) {
+      this.fail("start_failed", detailOf(started, "the Windows service could not be started"));
+      return null;
+    }
+    return started;
+  }
+
+  private needsDesktopConfiguration(health: Health): boolean {
+    return (
+      health.desktopVersion !== 1 ||
+      health.rpId !== this.options.rpId ||
+      !this.options.origins.every((origin) => health.origins?.includes(origin)) ||
+      !health.listen
+    );
+  }
+
+  private async configureService(
+    install: boolean,
+    deadline: number,
+  ): Promise<CommandResult | null> {
+    this.setProgress(install ? "installing" : "configuring", install ? 38 : 48);
+    const port = await freePort();
+    if (port === null) {
+      this.fail("port_unavailable", "no free port on 127.0.0.1");
+      return null;
+    }
+    const args = [
+      install ? "install" : "configure-desktop",
+      "--port",
+      String(port),
+      "--rp-id",
+      this.options.rpId,
+    ];
+    for (const origin of this.options.origins) args.push("--origin", origin);
+    const result = await this.manage(args, remainingMs(deadline));
+    if (
+      (!install || (process.platform === "win32" && this.options.packaged)) &&
+      result.code !== 0
+    ) {
+      this.fail(
+        "start_failed",
+        detailOf(result, "the installed node is incompatible with this desktop"),
+      );
+      return null;
     }
     return result;
   }
