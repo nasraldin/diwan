@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
-import { createWatchdog } from "./runner-watchdog.mjs";
+import { createWatchdog, runWatchdog } from "./runner-watchdog.mjs";
 
 const offline = { name: "arm", status: "offline", busy: false };
 const online = { ...offline, status: "online" };
@@ -65,4 +68,94 @@ test("observes unconfigured job runners without attempting recovery", async () =
     log.filter((line) => line.startsWith("job-runner")),
     ["job-runner: offline"],
   );
+});
+
+test("the one-shot command observes paginated registrations and ignores malformed records", async (t) => {
+  const config = await configFile(t);
+  const calls = [];
+  const log = [];
+  const status = await runWatchdog([config, "--once"], {
+    runCommand: (args) => {
+      calls.push(args);
+      return JSON.stringify([
+        { runners: [online] },
+        {
+          runners: [
+            { ...offline, name: "remote" },
+            { ...online, name: "bad\nname" },
+          ],
+        },
+      ]);
+    },
+    log: (message) => log.push(message),
+  });
+  assert.equal(status, 0);
+  assert.deepEqual(calls, [
+    ["gh", "api", "repos/owner/repo/actions/runners?per_page=100", "--paginate", "--slurp"],
+  ]);
+  assert.deepEqual(log, ["arm: online", "remote: offline"]);
+});
+
+test("a failed lookup returns a failing exit status without restarting anything", async (t) => {
+  const config = await configFile(t);
+  const log = [];
+  const calls = [];
+  const status = await runWatchdog([config, "--once"], {
+    runCommand: (args) => {
+      calls.push(args);
+      throw new Error("API unavailable");
+    },
+    log: (message) => log.push(message),
+  });
+  assert.equal(status, 1);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(log, ["GitHub runner status unavailable"]);
+});
+
+test("rejects invalid invocation and refuses a recovery executable on PATH", async (t) => {
+  const config = await configFile(t, { arm: ["recover"] });
+  await assert.rejects(runWatchdog([config, "--unknown"]), /Usage:/);
+  await assert.rejects(runWatchdog([config, "--once"]), /Invalid watchdog configuration/);
+});
+
+test("a failed recovery is logged and subject to the cooldown", async () => {
+  const log = [];
+  let attempts = 0;
+  const watchdog = createWatchdog({
+    ...options,
+    runners: { arm: ["/recover"] },
+    restart: () => {
+      attempts += 1;
+      throw new Error("local worker present");
+    },
+    log: (message) => log.push(message),
+  });
+  await watchdog(0, async () => [offline]);
+  await watchdog(120, async () => [offline]);
+  await watchdog(121, async () => [offline]);
+  assert.equal(attempts, 1);
+  assert.ok(log.includes("arm: recovery command failed or the runner became busy"));
+});
+
+async function configFile(t, runners = { arm: ["/recover"], remote: null }) {
+  const directory = await mkdtemp(join(tmpdir(), "runner-watchdog-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const file = join(directory, "watchdog.json");
+  await writeFile(file, JSON.stringify({ repo: "owner/repo", runners }));
+  return file;
+}
+
+test("a failed final lookup aborts recovery and requires another full offline interval", async () => {
+  const { watchdog, restarted } = fixture();
+  await watchdog(0, async () => [offline]);
+  let calls = 0;
+  const available = await watchdog(120, async () => {
+    if (calls++ === 0) return [offline];
+    throw new Error("API unavailable");
+  });
+  assert.equal(available, false);
+  await watchdog(240, async () => [offline]);
+  assert.deepEqual(restarted, []);
+  await watchdog(360, async () => [offline]);
+  assert.deepEqual(restarted, ["arm"]);
 });

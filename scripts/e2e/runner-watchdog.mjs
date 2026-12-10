@@ -22,46 +22,53 @@ export function createWatchdog({ runners, restart, log, offlineMs, cooldownMs })
     }
   }
 
+  function noteStatus(name, runner) {
+    const status = runner?.status ?? "missing";
+    if (lastStatus.get(name) !== status) {
+      lastStatus.set(name, status);
+      log(`${name}: ${status}`);
+    }
+    if (!offlineAndIdle(runner)) offlineSince.delete(name);
+  }
+
+  async function recoverIfStillOffline(name, command, now, list) {
+    const since = offlineSince.get(name) ?? now;
+    offlineSince.set(name, since);
+    if (now - since < offlineMs || now - (lastAttempt.get(name) ?? -Infinity) < cooldownMs) {
+      return true;
+    }
+
+    const fresh = await observe(list);
+    if (fresh === null) return false;
+    if (!offlineAndIdle(fresh.get(name))) {
+      offlineSince.delete(name);
+      return true;
+    }
+
+    lastAttempt.set(name, now);
+    try {
+      await restart(name, command);
+      log(`${name}: recovery command completed`);
+    } catch {
+      log(`${name}: recovery command failed or the runner became busy`);
+    }
+    return true;
+  }
+
   return async (now, list) => {
     const current = await observe(list);
     if (current === null) return false;
     for (const name of lastStatus.keys()) {
       if (!Object.hasOwn(runners, name) && !current.has(name)) lastStatus.delete(name);
     }
-    for (const name of new Set([...Object.keys(runners), ...current.keys()])) {
-      const command = Object.hasOwn(runners, name) ? runners[name] : null;
+
+    for (const [name, runner] of current) noteStatus(name, runner);
+    for (const [name, command] of Object.entries(runners)) {
       const runner = current.get(name);
-      const status = runner?.status ?? "missing";
-      if (lastStatus.get(name) !== status) {
-        lastStatus.set(name, status);
-        log(`${name}: ${status}`);
-      }
-
-      if (!offlineAndIdle(runner)) {
-        offlineSince.delete(name);
-        continue;
-      }
-      if (command === null) continue;
-
-      const since = offlineSince.get(name) ?? now;
-      offlineSince.set(name, since);
-      if (now - since < offlineMs || now - (lastAttempt.get(name) ?? -Infinity) < cooldownMs) {
-        continue;
-      }
-
-      const fresh = await observe(list);
-      if (fresh === null) return false;
-      if (!offlineAndIdle(fresh.get(name))) {
-        offlineSince.delete(name);
-        continue;
-      }
-      lastAttempt.set(name, now);
-      try {
-        await restart(name, command);
-        log(`${name}: recovery command completed`);
-      } catch {
-        log(`${name}: recovery command failed or the runner became busy`);
-      }
+      if (runner === undefined) noteStatus(name, runner);
+      if (command === null || !offlineAndIdle(runner)) continue;
+      // Recheck and recover one runner at a time so concurrent restarts cannot drain the fleet.
+      if (!(await recoverIfStillOffline(name, command, now, list))) return false;
     }
     return true;
   };
@@ -97,22 +104,33 @@ function readConfig(file) {
   return config;
 }
 
-async function main() {
-  const [, , file, mode] = process.argv;
+export async function runWatchdog(
+  [file, mode],
+  {
+    runCommand = run,
+    log = (message) => console.log(`${new Date().toISOString()} ${message}`),
+  } = {},
+) {
   if (!file || (mode !== undefined && mode !== "--once")) {
     throw new Error("Usage: node runner-watchdog.mjs CONFIG.json [--once]");
   }
   const { repo, runners } = readConfig(file);
   const watchdog = createWatchdog({
     runners,
-    restart: (_name, command) => run(command),
-    log: (message) => console.log(`${new Date().toISOString()} ${message}`),
+    restart: (_name, command) => runCommand(command),
+    log,
     offlineMs: 180_000,
     cooldownMs: 900_000,
   });
   const list = () =>
     JSON.parse(
-      run(["gh", "api", `repos/${repo}/actions/runners?per_page=100`, "--paginate", "--slurp"]),
+      runCommand([
+        "gh",
+        "api",
+        `repos/${repo}/actions/runners?per_page=100`,
+        "--paginate",
+        "--slurp",
+      ]),
     )
       .flatMap((page) => page.runners)
       .filter(
@@ -123,14 +141,11 @@ async function main() {
       );
   do {
     const available = await watchdog(performance.now(), list);
-    if (mode === "--once") {
-      if (!available) process.exitCode = 1;
-      break;
-    }
+    if (mode === "--once") return available ? 0 : 1;
     await setTimeout(60_000);
   } while (true);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  await main();
+  process.exitCode = await runWatchdog(process.argv.slice(2));
 }
