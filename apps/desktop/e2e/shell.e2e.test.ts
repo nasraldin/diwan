@@ -783,7 +783,10 @@ describe("desktop shell", () => {
     }
 
     await openWizard();
-    await wizard.getByRole("radio", { name: copy["wizard.mode.importTitle"] }).click();
+    await wizard
+      .locator(".dw-choice-card")
+      .getByText(copy["wizard.mode.importTitle"], { exact: true })
+      .click();
     await next.click();
     await expect.poll(() => next.isEnabled()).toBe(false);
 
