@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"node/internal/events"
+	domainv1 "node/internal/gen/app/domain/v1"
 	"node/internal/runner/channel"
 )
 
@@ -79,6 +80,96 @@ func TestStopRecordsWhetherTheRunnerStillHasTheRun(t *testing.T) {
 			_, err = svc.Stop(t.Context(), randomID(t))
 			assertRefusal(t, err, 404, "not_found")
 		})
+	}
+}
+
+func TestPauseRecordsLostRunsAndPreservesRunsThatRefuse(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		err  error
+		lost bool
+	}{
+		{"already gone", &channel.RunnerCommandFailedError{ErrorDetail: channel.RunnerCommandError{Code: "unknown_run"}}, true},
+		{"ownership gone", &channel.RunOwnershipError{}, true},
+		{"checkpoint refused", &channel.RunnerCommandFailedError{ErrorDetail: channel.RunnerCommandError{Code: "checkpoint_failed"}}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := newWorld(t)
+			ctx := t.Context()
+			run := w.create(t, "Pause", "/tmp/pause", "pause")
+			id := run.Run.GetId()
+			svc := &Service{Store: w.store, Runners: w.runners, Hub: &fakeHub{pauseErr: tc.err}, Events: w.log}
+			_, err := svc.Pause(ctx, id)
+			saved, savedErr := w.store.Get(ctx, nil, id, false)
+			if savedErr != nil || saved == nil {
+				t.Fatalf("read run after pause: %v", savedErr)
+			}
+			if !tc.lost {
+				assertRefusal(t, err, 409, "run_refused")
+				if saved.Run.GetState() != run.Run.GetState() || saved.Progress.MachineDone {
+					t.Fatalf("refusal changed the run: %v", saved)
+				}
+				return
+			}
+			if err != nil || saved.Run.GetState() != "paused" || saved.Run.GetPauseReason() != "machine_lost" || !saved.Progress.MachineDone {
+				t.Fatalf("lost run did not become resumable: %v, %v", saved, err)
+			}
+			_, err = svc.Pause(ctx, id)
+			assertRefusal(t, err, 409, "run_already_paused")
+		})
+	}
+}
+
+func TestConcurrentResumeOnlyHandsOffOnce(t *testing.T) {
+	w := newWorld(t)
+	ctx := t.Context()
+	original := w.create(t, "Resume once", "/tmp/resume-once", "resume")
+	id := original.Run.GetId()
+	hub := &fakeHub{}
+	svc := &Service{Store: w.store, Runners: w.runners, Hub: hub, Events: w.log}
+	if _, err := svc.Pause(ctx, id); err != nil {
+		t.Fatal(err)
+	}
+	_, err := svc.Resume(ctx, id)
+	assertRefusal(t, err, 409, "run_still_stopping")
+	if len(hub.specs) != 0 {
+		t.Fatal("dispatch happened before the machine saved its checkpoint")
+	}
+	err = w.store.InTx(ctx, func(tx events.Executor) error {
+		_, err := w.store.ApplyEvents(ctx, tx, id, []*domainv1.RunEvent{
+			runEvent(id, 0, "paused", map[string]any{"reason": "requested"}),
+		})
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	type attempt struct {
+		record *Record
+		err    error
+	}
+	results := make(chan attempt, 2)
+	resume := func() {
+		record, err := svc.Resume(ctx, id)
+		results <- attempt{record, err}
+	}
+	go resume()
+	go resume()
+	first, second := <-results, <-results
+	if first.err != nil {
+		first, second = second, first
+	}
+	if first.err != nil || first.record == nil || first.record.Run.GetHandoffFrom() != id ||
+		first.record.Run.GetTaskKey() != original.Run.GetTaskKey() {
+		t.Fatalf("continuation = %v, %v", first.record, first.err)
+	}
+	assertRefusal(t, second.err, 409, "run_not_active")
+	saved, err := w.store.Get(ctx, nil, id, false)
+	if err != nil || saved == nil || saved.Run.GetState() != "handed_off" {
+		t.Fatalf("source run = %v, %v", saved, err)
+	}
+	if len(hub.specs) != 1 || hub.specs[0].RunID != first.record.Run.GetId() {
+		t.Fatalf("expected exactly one dispatch, got %d", len(hub.specs))
 	}
 }
 
