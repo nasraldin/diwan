@@ -16,7 +16,7 @@ import { Webauthn } from "./auth/webauthn.js";
 import { DEFAULT_RP_ID } from "./config.js";
 import type { EventLog } from "./events/log.js";
 import type { EventNotifier } from "./events/notifier.js";
-import { registerErrorHandling } from "./http/errors.js";
+import { RequestRateLimitError, registerErrorHandling } from "./http/errors.js";
 import { registerRequestGuard } from "./http/origin.js";
 import { serializerCompiler, validatorCompiler } from "./http/zod.js";
 import { registerAuthRoutes } from "./routes/auth.js";
@@ -111,17 +111,14 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     allowedHosts: deps.allowedHosts,
   });
   await app.register(rateLimit, {
+    global: false,
     max: 600,
     timeWindow: "1 minute",
-    errorResponseBuilder: (_request, context) => ({
-      statusCode: 429,
-      code: "too_many_attempts",
-      issues: [],
-      retryAfterSeconds: Math.max(1, Math.ceil(context.ttl / 1_000)),
-    }),
+    errorResponseBuilder: (_request, { ttl }) =>
+      new RequestRateLimitError(Math.max(1, Math.ceil(ttl / 1_000))),
   });
-  // After the request guard and rate limiter: a refused Origin or Host is 403, and a flood is 429
-  // before session authentication runs.
+  // Shared hooks run before route hooks. Limit requests after guarding Origin and Host, before auth.
+  app.addHook("onRequest", app.rateLimit());
   registerAuth(app, { sessions: deps.auth.sessions });
   // An upgrade request answered with an error (bad cursor, refused origin) is written to a socket
   // Node's HTTP server no longer manages; end it here, or a client could hold it open and stall

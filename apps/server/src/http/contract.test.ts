@@ -10,7 +10,7 @@ import {
   listEvents,
 } from "@diwan/contracts";
 import Fastify from "fastify";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { authHeaders, signUpOwner } from "../../test/auth.js";
 import { notification } from "../../test/samples.js";
@@ -120,6 +120,50 @@ describe("contract conformance", () => {
       code: "not_found",
       issues: [],
       retryAfterSeconds: null,
+    });
+  });
+});
+
+describe("request rate limit", () => {
+  async function useRequestBudget(remoteAddress: string): Promise<void> {
+    for (let count = 0; count < 600; count += 1) {
+      const response = await server.app.inject({ url: "/v1/health", remoteAddress });
+      expect(response.statusCode).toBe(200);
+    }
+  }
+
+  it("runs after the request guard and before session authentication", async () => {
+    const remoteAddress = "192.0.2.1";
+    await useRequestBudget(remoteAddress);
+    const authenticate = vi.spyOn(server.auth.sessions, "authenticate");
+    try {
+      const forbidden = await server.app.inject({
+        url: "/v1/owner",
+        remoteAddress,
+        headers: { ...headers, origin: "https://unlisted.example.test" },
+      });
+      expect(forbidden.statusCode).toBe(403);
+
+      const limited = await server.app.inject({ url: "/v1/owner", remoteAddress, headers });
+      expect(authenticate.mock.calls).toHaveLength(0);
+      expect(limited.statusCode).toBe(429);
+    } finally {
+      authenticate.mockRestore();
+    }
+  });
+
+  it("answers with a 429 ApiError and the same retry delay in Retry-After", async () => {
+    const remoteAddress = "192.0.2.2";
+    await useRequestBudget(remoteAddress);
+    const response = await server.app.inject({ url: "/v1/health", remoteAddress });
+    const retryAfter = Number(response.headers["retry-after"]);
+
+    expect(response.statusCode).toBe(429);
+    expect(retryAfter).toBeGreaterThan(0);
+    expect(response.json()).toEqual({
+      code: "too_many_attempts",
+      issues: [],
+      retryAfterSeconds: retryAfter,
     });
   });
 });

@@ -1,5 +1,11 @@
 # Handoff
 
+## PR #158 rate limiter (DIW-105)
+
+- The TypeScript server checks Origin and Host, applies the per-address request limit, then checks the session. Requests over budget return the contract's `too_many_attempts` error with matching retry delays in the body and header.
+- Both regressions in `apps/server/src/http/contract.test.ts` failed on the PR head and passed with the fix. All 415 server tests passed across 35 files. Server build, lint, type-check, formatting, governance, and Mermaid checks passed.
+- A push to [PR #158](https://github.com/nasraldin/diwan/pull/158) needs a separate agent GitHub identity under [agent governance](docs/engineering/agent-governance.md#51-nothing-reaches-main-without-the-maintainer-diw-748).
+
 ## Desktop production build warnings (DIW-113)
 
 - Rolldown splits the desktop renderer by package and feature. The largest minified chunk fell from 2,314.85 kB to 436.21 kB with Vite's 500 kB warning threshold.
