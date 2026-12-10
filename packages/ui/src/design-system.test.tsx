@@ -5,6 +5,7 @@ import {
   AccentSwatch,
   AccountMenu,
   AssistantHeader,
+  AttachmentChip,
   BarChart,
   BrandMark,
   ChainRow,
@@ -13,6 +14,7 @@ import {
   ConfirmationCard,
   DateRange,
   DeliveryRow,
+  DeviceSessionRow,
   DiffFileRow,
   DiffLine,
   DispatcherStrip,
@@ -24,10 +26,13 @@ import {
   LogoWordmark,
   PathField,
   PolicyResolutionRow,
+  ProvisioningStep,
   QRBlock,
   QuestionCard,
+  RegistryItem,
   SecretField,
   Skeleton,
+  SourceChip,
   Tag,
   TaskCard,
   ThemeCard,
@@ -171,6 +176,74 @@ describe("charts", () => {
 });
 
 describe("composite widgets", () => {
+  it("separates attachment removal and device revocation from the displayed identity", () => {
+    const attachment = html(
+      <AttachmentChip
+        kind="task"
+        label="DIW-747"
+        removeLabel="Remove DIW-747 attachment"
+        onRemove={() => undefined}
+      />,
+    );
+    expect(attachment).toContain('class="dw-mono dw-ltr">DIW-747<');
+    expect(attachment).toContain('aria-label="Remove DIW-747 attachment"');
+    expect(html(<AttachmentChip kind="screenshot" label="Test failure" />)).not.toContain(
+      "dw-attachment-chip__remove",
+    );
+
+    const current = html(
+      <DeviceSessionRow
+        name="Build Mac"
+        detail="Last used now"
+        current
+        currentLabel="Current device"
+      />,
+    );
+    expect(current).toContain(">Current device<");
+    expect(current).not.toContain("<button");
+    const remote = html(
+      <DeviceSessionRow
+        name="Phone"
+        detail="Last used yesterday"
+        kind="mobile"
+        actionLabel="Revoke device"
+        onAction={() => undefined}
+      />,
+    );
+    expect(remote).toContain(">Revoke device<");
+    expect(remote).not.toContain(">Current device<");
+  });
+
+  it("renders source citations and distinguishes disabled items and failed setup steps", () => {
+    const source = html(<SourceChip kind="run" label="DIW-747 · Run 3" />);
+    expect(source).toContain('<button type="button"');
+    expect(source).toContain(">DIW-747 · Run 3<");
+
+    const registry = html(
+      <RegistryItem
+        kind="connector"
+        name="Repository events"
+        description="Updates from the project repository"
+        meta="GitHub"
+        enabled={false}
+        actionLabel="Enable"
+        onAction={() => undefined}
+      />,
+    );
+    expect(registry).toContain(">Off<");
+    expect(registry).toContain(">GitHub<");
+    expect(registry).toContain(">Enable<");
+
+    const failed = html(
+      <ProvisioningStep label="Check out repository" state="failed" detail="Branch unavailable" />,
+    );
+    expect(failed).toContain('data-state="failed"');
+    expect(failed).toContain(">Branch unavailable<");
+    const pending = html(<ProvisioningStep label="Build workspace" state="pending" />);
+    expect(pending).toContain('data-state="pending"');
+    expect(pending).not.toContain("dw-prov-step__detail");
+  });
+
   it("renders TaskCard, CommandPalette and AccountMenu", () => {
     const task = html(
       <TaskCard

@@ -23,7 +23,7 @@ export interface AboutWindowOptions {
 let aboutWindow: BrowserWindow | null = null;
 
 /** Facts for this running process: version, optional commit and build time, runtime versions. */
-export function collectAboutInfo(app: App): AboutInfo {
+export function collectAboutInfo(app: Pick<App, "isPackaged" | "getVersion">): AboutInfo {
   const build = app.isPackaged ? packagedBuild() : developmentBuild();
   const configuredCommit = process.env["DIWAN_COMMIT"]?.trim();
   return aboutInfo({
@@ -56,7 +56,7 @@ function packagedBuild(): Build {
 function developmentBuild(): Build {
   const root = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
   const git =
-    process.platform === "win32" ? "C:\\Program Files\\Git\\cmd\\git.exe" : "/usr/bin/git";
+    process.platform === "win32" ? String.raw`C:\Program Files\Git\cmd\git.exe` : "/usr/bin/git";
   try {
     if (process.platform === "darwin") {
       // The system Git shim opens an installation prompt when no developer tools are selected.
