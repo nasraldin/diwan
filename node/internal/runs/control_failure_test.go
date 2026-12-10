@@ -83,15 +83,13 @@ func TestStopRecordsWhetherTheRunnerStillHasTheRun(t *testing.T) {
 	}
 }
 
-func TestPauseRecordsLostRunsAndPreservesRunsThatRefuse(t *testing.T) {
+func TestPauseRecordsARunTheMachineNoLongerHas(t *testing.T) {
 	for _, tc := range []struct {
 		name string
 		err  error
-		lost bool
 	}{
-		{"already gone", &channel.RunnerCommandFailedError{ErrorDetail: channel.RunnerCommandError{Code: "unknown_run"}}, true},
-		{"ownership gone", &channel.RunOwnershipError{}, true},
-		{"checkpoint refused", &channel.RunnerCommandFailedError{ErrorDetail: channel.RunnerCommandError{Code: "checkpoint_failed"}}, false},
+		{"already gone", &channel.RunnerCommandFailedError{ErrorDetail: channel.RunnerCommandError{Code: "unknown_run"}}},
+		{"ownership gone", &channel.RunOwnershipError{}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			w := newWorld(t)
@@ -99,24 +97,37 @@ func TestPauseRecordsLostRunsAndPreservesRunsThatRefuse(t *testing.T) {
 			run := w.create(t, "Pause", "/tmp/pause", "pause")
 			id := run.Run.GetId()
 			svc := &Service{Store: w.store, Runners: w.runners, Hub: &fakeHub{pauseErr: tc.err}, Events: w.log}
-			_, err := svc.Pause(ctx, id)
-			saved, savedErr := w.store.Get(ctx, nil, id, false)
-			if savedErr != nil || saved == nil {
-				t.Fatalf("read run after pause: %v", savedErr)
+			if _, err := svc.Pause(ctx, id); err != nil {
+				t.Fatal(err)
 			}
-			if !tc.lost {
-				assertRefusal(t, err, 409, "run_refused")
-				if saved.Run.GetState() != run.Run.GetState() || saved.Progress.MachineDone {
-					t.Fatalf("refusal changed the run: %v", saved)
-				}
-				return
+			saved, err := w.store.Get(ctx, nil, id, false)
+			if err != nil || saved == nil {
+				t.Fatalf("read run after pause: %v", err)
 			}
-			if err != nil || saved.Run.GetState() != "paused" || saved.Run.GetPauseReason() != "machine_lost" || !saved.Progress.MachineDone {
-				t.Fatalf("lost run did not become resumable: %v, %v", saved, err)
+			if saved.Run.GetState() != "paused" || saved.Run.GetPauseReason() != "machine_lost" || !saved.Progress.MachineDone {
+				t.Fatalf("lost run did not become resumable: %v", saved)
 			}
 			_, err = svc.Pause(ctx, id)
 			assertRefusal(t, err, 409, "run_already_paused")
 		})
+	}
+}
+
+func TestRefusingAPauseKeepsTheRunActive(t *testing.T) {
+	w := newWorld(t)
+	ctx := t.Context()
+	run := w.create(t, "Pause refused", "/tmp/pause-refused", "pause")
+	id := run.Run.GetId()
+	refused := &channel.RunnerCommandFailedError{ErrorDetail: channel.RunnerCommandError{Code: "checkpoint_failed"}}
+	svc := &Service{Store: w.store, Runners: w.runners, Hub: &fakeHub{pauseErr: refused}, Events: w.log}
+	_, err := svc.Pause(ctx, id)
+	assertRefusal(t, err, 409, "run_refused")
+	saved, err := w.store.Get(ctx, nil, id, false)
+	if err != nil || saved == nil {
+		t.Fatalf("read run after pause refusal: %v", err)
+	}
+	if saved.Run.GetState() != run.Run.GetState() || saved.Progress.MachineDone {
+		t.Fatalf("refusal changed the run: %v", saved)
 	}
 }
 
