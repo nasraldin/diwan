@@ -1003,10 +1003,17 @@ const requirements = [
   { id: "2", task: "AJR-147", test: "refund_partial_spec", status: "failing" },
   { id: "3", task: "AJR-142", test: "no_show_spec", status: "covered" },
   { id: "4", task: "AJR-142", test: "status_spec", status: "covered" },
-  { id: "5", task: "AJR-147", test: null, status: "noTest" },
-  { id: "6", task: "AJR-151", test: "receipt_spec", status: "covered" },
+  { id: "5", task: "AJR-147", test: "refund_response_spec", status: "covered" },
+  { id: "6", task: "AJR-151", test: null, status: "noTest" },
 ] as const;
 const displayedRequirements = ["1", "2", "4", "6"] as const;
+const requirementTones = { covered: "success", failing: "danger", noTest: "neutral" } as const;
+const documentStatus = {
+  "1": "lifecycleFrames.spec.verified",
+  "2": "lifecycleFrames.spec.implementing",
+  "4": "lifecycleFrames.spec.verified",
+  "6": "lifecycle.spec.noTest",
+} as const;
 
 export function SpecificationsPreview(): React.JSX.Element {
   const { t } = useT();
@@ -1104,15 +1111,7 @@ export function SpecificationsPreview(): React.JSX.Element {
                 )}
               </>
             ),
-            end: (
-              <Tag
-                tone={
-                  status === "covered" ? "success" : status === "failing" ? "danger" : "neutral"
-                }
-              >
-                {t(`lifecycle.spec.${status}`)}
-              </Tag>
-            ),
+            end: <Tag tone={requirementTones[status]}>{t(`lifecycle.spec.${status}`)}</Tag>,
           }))}
         />
       </div>
@@ -1145,7 +1144,7 @@ export function SpecificationsPreview(): React.JSX.Element {
                 id,
                 title: (
                   <>
-                    <bdi dir="ltr">FR-{id}</bdi> · {t(`lifecycle.spec.requirement${id}`)}
+                    <bdi dir="ltr">FR-{id}</bdi> · {t(`lifecycleFrames.spec.requirement${id}`)}
                   </>
                 ),
                 description:
@@ -1164,15 +1163,7 @@ export function SpecificationsPreview(): React.JSX.Element {
                       {t("approvalPreview.review")}
                     </CapsuleButton>
                   ) : (
-                    <Tag tone={id === "6" ? "neutral" : "success"}>
-                      {t(
-                        id === "6"
-                          ? "lifecycle.spec.noTest"
-                          : id === "2"
-                            ? "lifecycleFrames.spec.implementing"
-                            : "lifecycleFrames.spec.verified",
-                      )}
-                    </Tag>
+                    <Tag tone={id === "6" ? "neutral" : "success"}>{t(documentStatus[id])}</Tag>
                   ),
               }))}
             />
@@ -1270,7 +1261,7 @@ export function SpecificationsPreview(): React.JSX.Element {
           },
           {
             title: t("lifecycleFrames.spec.missing", { id: "\u2066FR-6\u2069" }),
-            description: t("lifecycle.spec.requirement6"),
+            description: t("lifecycleFrames.spec.requirement6"),
             end: (
               <CapsuleButton
                 onClick={() => {

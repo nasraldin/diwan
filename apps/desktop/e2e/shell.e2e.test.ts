@@ -1601,6 +1601,80 @@ describe("desktop shell", () => {
     expect(await action.inputValue()).toBe("task");
   });
 
+  it("requires approval and verification before the rollback runbook records mitigation", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/board/operations");
+    const surface = page.locator(".dw-desktop-workflow");
+    const row = (title: string) =>
+      surface.locator("li.dw-preview-row").filter({
+        has: page.locator("p.dw-type-body-m-strong").and(page.getByText(title, { exact: true })),
+      });
+    const production = row(copy["lifecycle.ops.production"]);
+    const checkout = row(copy["lifecycleFrames.ops.checkout"]);
+    await production.getByText(copy["lifecycle.ops.unhealthy"], { exact: true }).waitFor();
+    await checkout.getByRole("button", { name: copy["common.open"], exact: true }).click();
+    await row(copy["lifecycleFrames.ops.rollbackTitle"])
+      .getByRole("button", { name: copy["lifecycleFrames.ops.run"], exact: true })
+      .click();
+
+    const approve = surface.getByRole("button", { name: copy["approvalPreview.approve"] });
+    const verify = surface.getByRole("button", { name: copy["lifecycle.ops.check"], exact: true });
+    const mitigate = surface.getByRole("button", { name: copy["lifecycle.ops.mitigate"] });
+    await row(copy["lifecycleFrames.ops.from"]).getByText("1.8.0 · a3f9c21").waitFor();
+    await row(copy["lifecycleFrames.ops.to"]).getByText("1.7.4 · 9be04d7").waitFor();
+    expect(await verify.count()).toBe(0);
+    expect(await mitigate.count()).toBe(0);
+    await approve.click();
+    await verify.waitFor();
+    expect(await mitigate.count()).toBe(0);
+    await verify.click();
+    await mitigate.click();
+    await expect.poll(() => mitigate.count()).toBe(0);
+
+    const back = surface.getByRole("button", { name: copy["common.back"], exact: true });
+    await back.click();
+    await row(copy["lifecycle.ops.mitigated"]).waitFor();
+    await back.click();
+    await production.getByText(copy["lifecycle.ops.healthy"], { exact: true }).waitFor();
+    await checkout.getByText(copy["lifecycle.ops.mitigated"], { exact: true }).waitFor();
+  });
+
+  it("distinguishes missing and failing requirement tests and retains a review answer", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/board/specifications");
+    const surface = page.locator(".dw-desktop-workflow");
+    const rows = surface.locator("li.dw-preview-row");
+    const open = (title: string) =>
+      rows
+        .filter({ has: page.getByText(title, { exact: true }) })
+        .getByRole("button", { name: copy["common.open"], exact: true })
+        .click();
+    const requirement = (id: string) =>
+      rows.filter({ has: page.locator("bdi").and(page.getByText(id, { exact: true })) });
+    const result = (id: string) => requirement(id).locator(".dw-tag");
+    await open(copy["lifecycle.spec.refunds"]);
+    expect(await result("FR-6").innerText()).toBe(copy["lifecycle.spec.noTest"]);
+    await open(copy["lifecycle.spec.coverage"]);
+    expect(await result("R1").getAttribute("data-tone")).toBe("success");
+    expect(await result("R2").getAttribute("data-tone")).toBe("danger");
+    expect(await result("R6").getAttribute("data-tone")).toBe("neutral");
+    expect(await result("R6").innerText()).toBe(copy["lifecycle.spec.noTest"]);
+
+    await surface.getByRole("button", { name: copy["common.back"], exact: true }).click();
+    await surface.getByRole("button", { name: copy["dashboardPreview.answer"] }).click();
+    const answer = surface.getByRole("textbox", { name: copy["lifecycle.spec.question"] });
+    const save = surface.getByRole("button", { name: copy["common.save"], exact: true });
+    await answer.fill(" ");
+    await expect.poll(() => save.isEnabled()).toBe(false);
+    const response = "Insurance is handled separately from the refund.";
+    await answer.fill(response);
+    await save.click();
+    await answer.waitFor({ state: "hidden" });
+    await open(copy["lifecycle.spec.coverage"]);
+    await surface.getByRole("button", { name: copy["common.back"], exact: true }).click();
+    await surface.getByText(response, { exact: true }).waitFor();
+  });
+
   it("keeps Assistant composer selections when moving between docked and expanded layouts", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/assistant");
@@ -1649,6 +1723,49 @@ describe("desktop shell", () => {
     expect(await surface.getByRole("textbox", { name: copy["assistant.title"] }).isEnabled()).toBe(
       true,
     );
+  });
+
+  it("keeps incomplete and dependent tasks from starting when reviewing a plan", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/board/plan/new");
+    const surface = page.locator(".dw-desktop-workflow");
+    const description = surface.getByRole("textbox", { name: copy["planFeature.feature"] });
+    const planThis = surface.getByRole("button", { name: copy["planFeature.submit"], exact: true });
+    await description.fill("   ");
+    await expect.poll(() => planThis.isEnabled()).toBe(false);
+    const request = "Record which invoices have been reconciled.";
+    await description.fill(`  ${request}  `);
+    await planThis.click();
+    await surface.getByText(request, { exact: true }).waitFor();
+    const accept = surface.getByRole("button", { name: copy["planPreview.accept"], exact: true });
+    expect(await accept.isEnabled()).toBe(false);
+    await surface.getByRole("button", { name: copy["planPreview.showDraft"], exact: true }).click();
+
+    const firstTask = surface
+      .locator(".dw-plan-task")
+      .filter({ has: page.getByText("P-1", { exact: true }) });
+    await firstTask.getByRole("button", { name: /Payments data model/u }).click();
+    const taskTitle = firstTask.getByRole("textbox", { name: copy["planPreview.taskTitle"] });
+    await taskTitle.fill("");
+    await expect.poll(() => accept.isEnabled()).toBe(false);
+    await taskTitle.fill(copy["planPreview.task1"]);
+    await firstTask.getByRole("textbox", { name: copy["planPreview.criteria"] }).fill(" ");
+    await accept.click();
+    await firstTask.getByText(copy["planPreview.backlog"], { exact: true }).waitFor();
+
+    await surface
+      .getByRole("button", { name: copy["home.allClear.openBoard"], exact: true })
+      .click();
+    await surface.getByRole("button", { name: copy["planFrames.dispatch"], exact: true }).click();
+    const started = copy["planFrames.runStarted"].replace("{count}", "1");
+    await surface.getByText(started, { exact: true }).waitFor();
+    const column = (name: string) =>
+      surface.locator(".dw-preview-column").filter({ has: page.getByText(name, { exact: true }) });
+    const working = column(copy["workPreview.column.working"]);
+    const ready = column(copy["workPreview.column.ready"]);
+    await working.getByText(copy["planPreview.task2"], { exact: true }).waitFor();
+    await ready.getByText(copy["planPreview.task3"], { exact: true }).waitFor();
+    expect(await working.getByText(copy["planPreview.task1"], { exact: true }).count()).toBe(0);
   });
 
   it("keeps a refused run controllable in Agents and shows it in Recent after it stops", async () => {
