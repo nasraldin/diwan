@@ -4,7 +4,8 @@ import { type ReactNode, useEffect, useId, useRef } from "react";
 
 import type { ControlPlaneStatus } from "../../main/api.js";
 import { useT } from "../i18n.js";
-import { SPRING_GENTLE, STEP_TRANSITION, focusNextEmptyInput } from "../motion.js";
+import { SPRING_GENTLE, STEP_TRANSITION } from "../motion.js";
+import { FormAllowsSubmit } from "./first-run-text-field.js";
 import type { FlowState } from "./flow.js";
 import {
   AboutFields,
@@ -138,26 +139,6 @@ export function ConversationPanel({
           event.preventDefault();
           submit();
         }}
-        onKeyDown={(event) => {
-          if (
-            event.key !== "Enter" ||
-            event.metaKey ||
-            event.ctrlKey ||
-            event.altKey ||
-            event.shiftKey ||
-            event.nativeEvent.isComposing ||
-            event.defaultPrevented
-          ) {
-            return;
-          }
-          if (!(event.target instanceof HTMLInputElement)) return;
-          if (["button", "submit", "reset", "radio", "checkbox"].includes(event.target.type)) {
-            return;
-          }
-          event.preventDefault();
-          if (canSubmit) submit();
-          else focusNextEmptyInput(section.current, event.target);
-        }}
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -175,7 +156,7 @@ export function ConversationPanel({
               titleId={titleId}
             />
             <div className="dw-chat-panel__body">
-              {content.body}
+              <FormAllowsSubmit value={canSubmit}>{content.body}</FormAllowsSubmit>
               {showError && state.error !== null && (
                 <InlineAlert tone="Error" title={t(state.error)} />
               )}

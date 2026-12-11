@@ -271,10 +271,17 @@ describe("first run & sign-in", () => {
       await waitNodeReady(page);
       const progress = page.getByRole("progressbar", { name: "Ready on this Mac" });
       await expect.poll(() => progress.getAttribute("value")).toBe("100");
-      await panel(page).getByLabel("Email").fill(OWNER.email);
-      await panel(page).getByLabel("Password", { exact: true }).fill(OWNER.password);
-      await panel(page).getByLabel("Confirm password").fill(OWNER.password);
-      await continueOwner(panel(page));
+      const email = panel(page).getByLabel("Email");
+      const password = panel(page).getByLabel("Password", { exact: true });
+      const confirmation = panel(page).getByLabel("Confirm password");
+      await email.fill(OWNER.email);
+      await email.press("Enter");
+      await expect.poll(() => password.evaluate(isFocused)).toBe(true);
+      await password.fill(OWNER.password);
+      await password.press("Enter");
+      await expect.poll(() => confirmation.evaluate(isFocused)).toBe(true);
+      await confirmation.fill(OWNER.password);
+      await confirmation.press("Enter");
       await panel(page)
         .getByRole("button", { name: "Set up Touch ID" })
         .waitFor({ timeout: 150_000 });
@@ -361,10 +368,13 @@ describe("first run & sign-in", () => {
       await passwordError.waitFor({ state: "hidden" });
       expect(await password.getAttribute("aria-describedby")).toBe(strengthId);
       const confirmation = form.getByLabel("Confirm password");
+      await password.press("Enter");
+      await expect.poll(() => confirmation.evaluate(isFocused)).toBe(true);
       await confirmation.fill("these passwords differ");
       await expect.poll(() => next.isEnabled()).toBe(false);
       await confirmation.fill(OWNER.password);
-      await continueOwner(form, /^Continue$/);
+      await expect.poll(() => next.isEnabled()).toBe(true);
+      await confirmation.press("Enter");
 
       await form.getByRole("button", { name: "Skip for now", exact: true }).click();
       await form.locator(".dw-recovery-codes__list > li").nth(9).waitFor();
@@ -381,8 +391,16 @@ describe("first run & sign-in", () => {
       await expect.poll(() => next.isEnabled()).toBe(false);
       await customDays.getByRole("button", { name: "Tue", exact: true }).click();
       await customDays.getByRole("button", { name: "Thu", exact: true }).click();
+      const start = form.getByLabel("Start", { exact: true });
+      const end = form.getByLabel("End", { exact: true });
+      await start.fill("");
+      await expect.poll(() => next.isEnabled()).toBe(false);
+      await start.press("Enter");
+      await expect.poll(() => end.evaluate(isFocused)).toBe(true);
+      await start.fill("09:00");
       await form.getByText("Only what needs me", { exact: true }).click();
-      await next.click();
+      await expect.poll(() => next.isEnabled()).toBe(true);
+      await end.press("Enter");
 
       const name = form.getByLabel("Workspace name");
       await name.fill("   ");

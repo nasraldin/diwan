@@ -7,15 +7,15 @@ import {
   type FieldStatusState,
   type IconName,
   InlineAlert,
-  TextField,
 } from "@diwan/ui";
 import { AnimatePresence, motion } from "motion/react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import type { ControlPlaneStatus } from "../../main/api.js";
 import { useT } from "../i18n.js";
-import { STEP_TRANSITION, focusNextEmptyInput } from "../motion.js";
+import { STEP_TRANSITION } from "../motion.js";
 import { GuidedWindow, timeLeftKey } from "./chrome.js";
+import { FirstRunTextField, FormAllowsSubmit } from "./first-run-text-field.js";
 import type { LayoutProps } from "./first-run.js";
 import { type FlowState, STEP_NUMBER, type ServerStatus, stepIndex } from "./flow.js";
 import { backTarget } from "./use-first-run.js";
@@ -97,7 +97,6 @@ export function StepsLayout({
 }: Readonly<LayoutProps>): React.JSX.Element {
   const { t, dir } = useT();
   const titleId = useId();
-  const formRef = useRef<HTMLFormElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [pending, setPending] = useState(false);
   const { step } = state;
@@ -144,33 +143,12 @@ export function StepsLayout({
 
   const pageBody = (
     <form
-      ref={formRef}
       className="dw-fr-page"
       aria-labelledby={titleId}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
         if (canSubmit) page.primary.onClick();
-      }}
-      onKeyDown={(event) => {
-        if (
-          event.key !== "Enter" ||
-          event.metaKey ||
-          event.ctrlKey ||
-          event.altKey ||
-          event.shiftKey ||
-          event.nativeEvent.isComposing ||
-          event.defaultPrevented
-        ) {
-          return;
-        }
-        if (!(event.target instanceof HTMLInputElement)) return;
-        if (["button", "submit", "reset", "radio", "checkbox"].includes(event.target.type)) {
-          return;
-        }
-        event.preventDefault();
-        if (canSubmit) page.primary.onClick();
-        else focusNextEmptyInput(formRef.current, event.target);
       }}
     >
       <AnimatePresence mode="wait" initial={false}>
@@ -190,7 +168,7 @@ export function StepsLayout({
             <p className="dw-fr-page__lead">{page.lead}</p>
           </header>
           <div className="dw-fr-page__body" data-step={step}>
-            {page.body}
+            <FormAllowsSubmit value={canSubmit}>{page.body}</FormAllowsSubmit>
             {showError && <InlineAlert tone="Error" title={t(state.error ?? "")} />}
           </div>
         </motion.div>
@@ -574,7 +552,7 @@ function WhereBody({
       {choice === "server" && (
         <div className="dw-fr-server">
           <div className="dw-fr-server__row">
-            <TextField
+            <FirstRunTextField
               className="dw-fr-server__field"
               label={t("firstRun.server.address")}
               type="url"

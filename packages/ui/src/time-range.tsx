@@ -1,3 +1,5 @@
+import type { KeyboardEventHandler } from "react";
+
 import { cx } from "./cx.js";
 import { Icon } from "./icon.js";
 
@@ -16,6 +18,7 @@ export interface TimeRangeProps {
   end: string;
   onStartChange: (value: string) => void;
   onEndChange: (value: string) => void;
+  onInputKeyDown?: KeyboardEventHandler<HTMLInputElement> | undefined;
   /** Accessible name of the pair, e.g. “Working hours”. */
   label: string;
   /** Accessible name of the first box, e.g. “Start”. */
@@ -36,6 +39,7 @@ export function TimeRange({
   end,
   onStartChange,
   onEndChange,
+  onInputKeyDown,
   label,
   startLabel,
   endLabel,
@@ -56,6 +60,7 @@ export function TimeRange({
         aria-label={name}
         value={value}
         disabled={disabled}
+        onKeyDown={onInputKeyDown}
         onChange={(event) => {
           onChange(event.currentTarget.value);
         }}
