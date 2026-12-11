@@ -8,12 +8,14 @@
 - Exercised saving or discarding an issue automation, keeping a specification draft, selecting Board rows with the keyboard, and choosing or cancelling an Assistant folder. The specification and Board tests passed with their preceding tests selected in the same Linux ARM64 run.
 - Exercised recovery-code redemption through three API lifecycles on the same PostgreSQL database. A used code stays invalid after restart and the remaining codes still work.
 - The macOS runner acknowledged an assignment but started no worker. GitHub retained its busy flag while marking it offline. Guest HTTPS and IPv4 forwarding worked. The guarded recovery command restarted the listener and the runner accepted a new job. The watchdog now allows recovery for this state only for explicitly configured runners with a local worker guard. Enabled it for `ci-macos` in the installed watchdog and confirmed the new process reported the runner online.
+- OSV Scanner received SIGKILL on `ci-linux-01` and `ci-linux-02`. In an isolated Linux ARM64 guest, the 5 GiB Go memory target reduced peak resident memory from about 7.5 GiB to 5.7 GiB and preserved both findings. The node and the Temporal spike now use `go-openapi/swag/yamlutils` 0.27.1, which fixes GHSA-hwp8-w8pv-xq8f. Both the vulnerability and licence scans passed on the patched tree in an 8 GiB scope.
 
 ## Verification
 
 - `pnpm verify` passed after the desktop test additions. The API restart test passed separately with the Go race detector.
 - GitHub's Go lint flagged the recovery test's complexity. Both integration tests now share the server setup. The API package lint and both assembly tests passed locally with the recovery assertions intact.
 - All 15 watchdog tests passed, including rechecking GitHub before recovery and handling a refusal from the local worker guard.
+- Actionlint and the governance checks passed with the OSV memory configuration. The Temporal spike built with the updated Go dependency.
 - The final isolated Linux ARM64 run built the native AppImage and passed 133 tests across all five suites, with two platform-specific skips. All 114 shell tests passed, including the export, evidence deletion and Pause cases. The packaged app opened onboarding and preserved one window when relaunched.
 - A private analysis against the November 12 baseline reproduced 78.3% new-code coverage for the initial Linux fix. A separate scan of `3e712ee9` passed the PR Quality Gate against `a262354e` with 80.2% whole-project coverage and zero open findings. The default project and gate were left as configured.
 

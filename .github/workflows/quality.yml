@@ -82,9 +82,14 @@ jobs:
         run: go -C node run ./_tools/preparetemporal
 
       - name: Dependency vulnerability scan (osv-scanner)
+        env:
+          # Leave headroom for the Go toolchain while OSV builds the reachability graph.
+          GOMEMLIMIT: 5GiB
         run: osv-scanner scan source --config=./osv-scanner.toml -r .
 
       - name: Licence allowlist (osv-scanner)
+        env:
+          GOMEMLIMIT: 5GiB
         run: |
           set -euo pipefail
           allowlist=$(grep -vE '^\s*(#|$)' config/license-allowlist.txt | paste -sd, -)

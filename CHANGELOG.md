@@ -231,6 +231,8 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Security
 
+- Updated the Go YAML parser dependency used by the node and the Temporal integration to the version that fixes GHSA-hwp8-w8pv-xq8f ([#162](https://github.com/nasraldin/diwan/pull/162)).
+
 - The Go policy engine rejects malformed provider, profile and risk conditions instead of dropping them ([#161](https://github.com/nasraldin/diwan/pull/161)).
 
 - Reject drive-qualified repository paths after normalization. Preserve the desktop event cursor without persisting the server URL, and recover runner outboxes without deleting an incomplete run folder ([#161](https://github.com/nasraldin/diwan/pull/161)).

@@ -14,6 +14,8 @@ This guide covers private GitHub repositories with trusted contributors and dedi
 | Windows 11 26H2 ARM64 | Apple silicon Mac, QEMU HVF | 6 vCPU, 12 GiB RAM | `ci-windows-arm64` |
 | macOS 27.2.1 ARM64 | Apple silicon Mac, Tart | 6 vCPU, 12 GiB RAM | `ci-macos-arm64` |
 
+The OSV Scanner steps use a 5 GiB Go memory target to leave room for the runner and the Go toolchain during reachability analysis. A scan with the same source and configuration reported the same advisories and used about 1.8 GiB less peak resident memory with that target. Both vulnerability and licence checks retain their full repository scope.
+
 Open repository **Settings → Actions → Runners** and keep fork workflows off any persistent runner. Point provisioning commands at the repository or an organisation runner group dedicated to repositories with the same trust level. Keep signing on a runner trusted for the release workflow.
 
 Use the versions declared in `.nvmrc`, `.go-version`, and `packageManager` in `package.json`. Advance those pins with the matching vendor checksums and run the platform checks before installing the new toolchain on all guests.
