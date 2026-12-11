@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 
 	"node/internal/events"
 )
@@ -971,20 +972,8 @@ func testRegressVerificationQueue(t *testing.T, shutdown bool) {
 	firstID, firstKey, _ := enrollTestRunner(t, env, "First machine")
 	secondID, secondKey, _ := enrollTestRunner(t, env, "Second machine")
 
-	// Hold a real database lock to keep the first runner's read in progress while
-	// the second arrives. The verification slot must remain occupied until the read ends.
-	lock, err := env.store.DB.Begin(t.Context())
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = lock.Rollback(context.Background()) }()
-	var holder int
-	if err := lock.QueryRow(t.Context(), `SELECT pg_backend_pid()`).Scan(&holder); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := lock.Exec(t.Context(), `LOCK TABLE runners IN ACCESS EXCLUSIVE MODE`); err != nil {
-		t.Fatal(err)
-	}
+	// Keep the first runner's read in progress while the second arrives.
+	lock, holder := lockRunnerTable(t, env.store.DB)
 
 	type result struct {
 		reply any
@@ -1013,18 +1002,7 @@ func testRegressVerificationQueue(t *testing.T, shutdown bool) {
 	}
 
 	first, firstResult := begin("192.0.2.1", firstID, firstKey)
-	if err := first.Until(func() bool {
-		var blocked bool
-		if err := env.store.DB.QueryRow(t.Context(), `SELECT EXISTS (
-			SELECT 1 FROM pg_stat_activity WHERE datname = current_database()
-			AND $1::int = ANY(pg_blocking_pids(pid))
-		)`, holder).Scan(&blocked); err != nil {
-			t.Fatal(err)
-		}
-		return blocked
-	}); err != nil {
-		t.Fatal("the first runner did not reach the database lock")
-	}
+	waitForBlockedRunnerRead(t, first, env.store.DB, holder)
 
 	second, secondResult := begin("192.0.2.2", secondID, secondKey)
 	if err := second.Until(func() bool { return env.hub.WaitingForVerification() == 1 }); err != nil {
@@ -1048,5 +1026,38 @@ func testRegressVerificationQueue(t *testing.T, shutdown bool) {
 	}
 	if count := env.hub.WaitingForVerification(); count != 0 || env.hub.IsConnected(firstID) {
 		t.Fatalf("after verification: %d queued, first runner connected = %t", count, env.hub.IsConnected(firstID))
+	}
+}
+
+func lockRunnerTable(t *testing.T, db Beginner) (pgx.Tx, int) {
+	t.Helper()
+	lock, err := db.Begin(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = lock.Rollback(context.Background()) })
+	var holder int
+	if err := lock.QueryRow(t.Context(), `SELECT pg_backend_pid()`).Scan(&holder); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := lock.Exec(t.Context(), `LOCK TABLE runners IN ACCESS EXCLUSIVE MODE`); err != nil {
+		t.Fatal(err)
+	}
+	return lock, holder
+}
+
+func waitForBlockedRunnerRead(t *testing.T, client *mockClient, db Beginner, holder int) {
+	t.Helper()
+	if err := client.Until(func() bool {
+		var blocked bool
+		if err := db.QueryRow(t.Context(), `SELECT EXISTS (
+			SELECT 1 FROM pg_stat_activity WHERE datname = current_database()
+			AND $1::int = ANY(pg_blocking_pids(pid))
+		)`, holder).Scan(&blocked); err != nil {
+			t.Fatal(err)
+		}
+		return blocked
+	}); err != nil {
+		t.Fatal("the first runner did not reach the database lock")
 	}
 }
