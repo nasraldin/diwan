@@ -337,6 +337,36 @@ func TestRunnerRevocationAndAccountsHTTP(t *testing.T) {
 	}
 }
 
+func TestRunnerRevocationRequiresRecentSignIn(t *testing.T) {
+	n := newNode(t)
+	token := n.signUpOwner(t).GetTokens().GetAccessToken()
+	runnerID := enrollRunnerForRevocation(t, n, token)
+	revokeURL := n.url + "/v1/runners/" + runnerID + "/revoke"
+
+	n.clock.Advance(11 * time.Minute)
+	status, data, err := postHTTPJSON(n.http, revokeURL, nil, token)
+	if err != nil || status != http.StatusUnauthorized {
+		t.Fatalf("revoke with an older sign-in: status %d, error %v", status, err)
+	}
+	var problem struct{ Code string }
+	if err := json.Unmarshal(data, &problem); err != nil || problem.Code != CodeReauthRequired {
+		t.Fatalf("revoke refusal: code %q, error %v", problem.Code, err)
+	}
+	runner, err := n.store.Find(t.Context(), nil, runnerID, false)
+	if err != nil || runner == nil || runner.RevokedAt != nil {
+		t.Fatalf("the refused request changed the runner: %v", err)
+	}
+
+	fresh, err := n.auth.SignInWithPassword(t.Context(), signInRequest())
+	if err != nil {
+		t.Fatal(err)
+	}
+	status, _, err = postHTTPJSON(n.http, revokeURL, nil, fresh.GetSignIn().GetTokens().GetAccessToken())
+	if err != nil || status != http.StatusOK {
+		t.Fatalf("revoke after signing in again: status %d, error %v", status, err)
+	}
+}
+
 func TestRunnerRevocationRetriesAfterEventWriteFailure(t *testing.T) {
 	n := newNode(t)
 	token := n.signUpOwner(t).GetTokens().GetAccessToken()

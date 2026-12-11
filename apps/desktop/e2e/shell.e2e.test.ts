@@ -226,6 +226,14 @@ const pageDir = (): Promise<string> =>
         .documentElement.dir,
   );
 
+async function signInAsOwner(): Promise<void> {
+  const password = page.locator('input[type="password"]');
+  await password.waitFor({ state: "visible" });
+  await password.fill(OWNER.password);
+  await password.press("Enter");
+  await page.locator(".dw-app").waitFor({ state: "visible" });
+}
+
 describe("desktop shell", () => {
   const controlledRuns = new Set<string>();
 
@@ -346,11 +354,7 @@ describe("desktop shell", () => {
     // Reload so the window enters Sign-in with the owner present.
     await rendererCoverage?.capture();
     await page.reload();
-    const password = page.locator('input[type="password"]');
-    await password.waitFor({ state: "visible" });
-    await password.fill(OWNER.password);
-    await password.press("Enter");
-    await page.locator(".dw-app").waitFor({ state: "visible" });
+    await signInAsOwner();
   }, 360_000);
 
   afterAll(async () => {
@@ -4992,6 +4996,11 @@ describe("desktop shell", () => {
     );
     if (account === undefined) throw new Error("Expected the runner’s Claude account");
     expect(account.state).toBe("active");
+
+    // Runner revocation requires a sign-in within the last ten minutes.
+    await page.locator(".dw-account-row").click();
+    await page.getByRole("menuitem", { name: copy["signIn.action.signOut"], exact: true }).click();
+    await signInAsOwner();
     await openDesktopPage("#/machines");
     const table = page.getByRole("table", { name: copy["shell.machines"] });
     const machine = table.getByRole("row").filter({ hasText: connected.name });
@@ -5015,7 +5024,13 @@ describe("desktop shell", () => {
     await dialog
       .getByRole("button", { name: copy["prefs.devices.revokeAction"], exact: true })
       .click();
-    await dialog.waitFor({ state: "hidden" });
+    const error = dialog.getByRole("alert");
+    await eventually(async () => {
+      if (await error.isVisible()) {
+        throw new Error(`Removing a machine failed: ${await error.innerText()}`);
+      }
+      return !(await dialog.isVisible());
+    });
     expect(
       RunnerList.parse(await apiJson("/v1/runners")).runners.map(({ id }) => id),
     ).not.toContain(connected.id);
