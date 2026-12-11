@@ -55,8 +55,13 @@ const OWNER = {
 
 type Adapter = NonNullable<RunnerDaemonOptions["adapters"]>[number];
 const refusedPauses = new Set<string>();
+const rankedUsagePrompt = "record ranked usage before and after resuming";
 function fakeClaude(): Adapter {
   const fake = new FakeAdapter((spec: RunSpec) => {
+    let costUsd = 0.42;
+    if (spec.prompt.startsWith(rankedUsagePrompt)) {
+      costUsd = spec.newBranch === true ? 2.7 : 3.45;
+    }
     const result =
       spec.newBranch === true && spec.prompt === "reach the account limit"
         ? `${emit({
@@ -92,7 +97,7 @@ process.exit(1);`
       ${emit({ type: "started", payload: { adapter: spec.adapter, adapterVersion: "1.0.0" } })}
       ${emit({ type: "activity", payload: { summary: "Working on task" } })}
       ${emit({ type: "command", payload: { command: "pnpm test", exitCode: 0 } })}
-      ${emit({ type: "usage", payload: { inputTokens: 1200, outputTokens: 340, cacheTokens: 0, costUsd: 0.42, exact: true } })}
+      ${emit({ type: "usage", payload: { inputTokens: 1200, outputTokens: 340, cacheTokens: 0, costUsd, exact: true } })}
       ${fileEvents}
       ${result}`;
   });
@@ -1239,6 +1244,36 @@ describe("desktop shell", () => {
     expect(await today.getAttribute("aria-pressed")).toBe("false");
     expect(await month.getAttribute("aria-pressed")).toBe("false");
     await page.getByText(copy["usage.multiDayUnavailableTitle"], { exact: true }).waitFor();
+  });
+
+  it("keeps the original usage bar when a resumed run with the same task ranks above it", async () => {
+    const copy = catalogs.en;
+    const originalId = await startFixtureRun("Usage across a resumed run", rankedUsagePrompt);
+    controlledRuns.add(originalId);
+    const original = Run.parse(await apiJson(`/v1/runs/${originalId}`));
+    const bars = page
+      .locator(".dw-chart-card")
+      .filter({ has: page.getByRole("heading", { name: copy["usage.chart.byRun"] }) })
+      .locator(".dw-bar-chart__col")
+      .filter({ has: page.getByText(original.taskKey, { exact: true }) });
+
+    await openDesktopPage("#/usage");
+    await bars.first().waitFor();
+    await bars.first().hover();
+    await bars.first().getByText("$2.70", { exact: true }).waitFor();
+    const originalBar = await bars.first().elementHandle();
+
+    await apiJson(`/v1/runs/${originalId}/pause`, { method: "POST" });
+    await waitForCheckpoint(originalId);
+    const resumed = Run.parse(await apiJson(`/v1/runs/${originalId}/resume`, { method: "POST" }));
+    expect(resumed.taskKey).toBe(original.taskKey);
+
+    await expect.poll(() => bars.count()).toBe(2);
+    expect(await bars.nth(1).evaluate((bar, previous) => bar === previous, originalBar)).toBe(true);
+    await bars.first().hover();
+    await bars.first().getByText("$3.45", { exact: true }).waitFor();
+    await bars.nth(1).hover();
+    await bars.nth(1).getByText("$2.70", { exact: true }).waitFor();
   });
 
   it("shows a paused run when its machine restarts", async () => {

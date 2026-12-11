@@ -50,6 +50,8 @@ You can pause a run and resume it from its last checkpoint, or stop it. When an 
 
 **Usage** shows today's tokens and cost, by account.
 
+Use Tab to move between the period buttons and Space to select one. If a run resumes under the same task key, hover over either bar in the cost chart to see that run’s own cost.
+
 ![Usage](images/usage.jpg)
 
 [عرض هذه الشاشة بالعربية](images/usage-arabic.jpg)

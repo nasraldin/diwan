@@ -103,6 +103,7 @@ export function ChartFrame({
 }
 
 export interface BarChartDatum {
+  readonly id?: string;
   readonly label: string;
   readonly segments: readonly { readonly series: ChartSeriesToken; readonly value: number }[];
   readonly displayValue?: string;
@@ -115,7 +116,7 @@ export interface BarChartProps extends Omit<ChartFrameProps, "children"> {
 
 /** *Bar Chart* (library 88:1073): single or stacked vertical bars with hover value tooltip. */
 export function BarChart({ data, maxAxis, ...frame }: Readonly<BarChartProps>): React.JSX.Element {
-  const [hovered, setHovered] = useState<number | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
   const totals = data.map((d) => d.segments.reduce((acc, s) => acc + s.value, 0));
   const peak = Math.max(1, maxAxis ?? Math.max(0, ...totals));
   const mid = Math.round((peak / 2) * 100) / 100;
@@ -137,18 +138,19 @@ export function BarChart({ data, maxAxis, ...frame }: Readonly<BarChartProps>): 
           <div className="dw-bar-chart__bars">
             {data.map((d, i) => {
               const total = totals[i] ?? 0;
+              const id = d.id ?? d.label;
               return (
                 <div
-                  key={d.label}
+                  key={id}
                   className="dw-bar-chart__col"
                   onMouseEnter={() => {
-                    setHovered(i);
+                    setHovered(id);
                   }}
                   onMouseLeave={() => {
                     setHovered(null);
                   }}
                 >
-                  {hovered === i && (
+                  {hovered === id && (
                     <div className="dw-chart-tooltip dw-mono">{d.displayValue ?? total}</div>
                   )}
                   <div className="dw-bar-chart__stack-wrap">

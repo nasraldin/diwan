@@ -319,6 +319,7 @@ function UsageBody({
   const runBars = summary.runs.slice(0, 8).map((run) => {
     const usdVal = run.usage.exactCostUsd + run.usage.estimatedCostUsd;
     return {
+      id: run.runId,
       label: run.taskKey,
       segments: [
         { series: 1 as const, value: run.usage.estimatedCostUsd },
