@@ -1986,6 +1986,57 @@ describe("desktop shell", () => {
     await reasoning.getByRole("button", { name: copy["common.close"], exact: true }).click();
   });
 
+  it("keeps the profile photo editor open for a rejected file and accepts a supported image", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/settings/details?section=account");
+    const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+    const photoLabel = copy["workspaceSettings.photo"];
+    const row = settings
+      .locator(".dw-settings-row")
+      .filter({ has: page.getByText(photoLabel, { exact: true }) });
+    await row.getByRole("button", { name: copy["workspaceSettings.change"], exact: true }).click();
+    const editor = page.getByRole("dialog", { name: photoLabel, exact: true });
+    const file = editor.getByLabel(photoLabel, { exact: true });
+    await file.setInputFiles({
+      name: "notes.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("This file is not an image."),
+    });
+    await editor.getByText(copy["workspaceSettings.photoInvalid"], { exact: true }).waitFor();
+
+    await file.setInputFiles(join(APP_DIR, "../../brand/desktop/linux/512x512.png"));
+    await editor.waitFor({ state: "hidden" });
+    await row.getByText("512x512.png", { exact: true }).waitFor();
+  });
+
+  it("keeps an irreversible entry read-only and restores the selected activity entry", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/settings/details?section=activity");
+    const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+    const row = (label: string) =>
+      settings.locator(".dw-settings-row").filter({
+        has: page.getByText(label, { exact: true }),
+      });
+    const restored = row(copy["workspaceSettings.event.push"]);
+    const other = row(copy["workspaceSettings.event.lockdown"]);
+    const irreversible = row(copy["workspaceSettings.event.machine"]);
+    const revert = (entry: ReturnType<typeof row>) =>
+      entry.getByRole("button", { name: copy["workspaceSettings.revert"], exact: true });
+    const filter = settings.getByLabel(copy["workspaceSettings.activityFilter"], { exact: true });
+
+    await irreversible.waitFor();
+    expect(await revert(irreversible).count()).toBe(0);
+    await filter.selectOption("revertible");
+    await irreversible.waitFor({ state: "hidden" });
+    await revert(restored).click();
+    await restored.getByText(copy["workspaceSettings.reverted"], { exact: true }).waitFor();
+    expect(await revert(restored).count()).toBe(0);
+    expect(await revert(other).isEnabled()).toBe(true);
+    await filter.selectOption("all");
+    await irreversible.waitFor();
+    await restored.getByText(copy["workspaceSettings.reverted"], { exact: true }).waitFor();
+  });
+
   it("keeps the current session when signing out other sample devices", async () => {
     const copy = catalogs.en;
     const before = Owner.parse(await apiJson("/v1/owner"));

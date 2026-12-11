@@ -20,6 +20,11 @@ import { navigateWithinWorkflow } from "../../route.js";
 type WorkspaceSection =
   "account" | "language" | "accounts" | "machines" | "projects" | "activity" | "connections";
 const agentAccounts = ["Claude Max", "Codex"] as const;
+const accountDialogTitles = {
+  photo: "workspaceSettings.photo",
+  signin: "extraSettings.signAgain",
+  email: "prefs.account.email",
+} as const;
 const projectOptions = [
   { id: "ajr", name: "Ajrly", key: "AJR", budget: 120, limit: 3 },
   { id: "auv", name: "Auvra", key: "AUV", budget: 80, limit: 2 },
@@ -80,7 +85,7 @@ export function WorkspaceSettingsExamples({
 
 function AccountExample(): React.JSX.Element {
   const { t } = useT();
-  const [view, setView] = useState<"photo" | "signin" | "email">();
+  const [view, setView] = useState<keyof typeof accountDialogTitles>();
   const [photo, setPhoto] = useState("");
   const [photoError, setPhotoError] = useState(false);
   const [email, setEmail] = useState("owner@example.test");
@@ -163,19 +168,13 @@ function AccountExample(): React.JSX.Element {
         <ModalShell
           open
           size="520"
-          title={t(
-            view === "photo"
-              ? "workspaceSettings.photo"
-              : view === "signin"
-                ? "extraSettings.signAgain"
-                : "prefs.account.email",
-          )}
+          title={t(accountDialogTitles[view])}
           closeLabel={t("common.close")}
           onOpenChange={(open) => {
             if (!open) setView(undefined);
           }}
         >
-          {view === "photo" ? (
+          {view === "photo" && (
             <TextField
               type="file"
               accept="image/png,image/jpeg,image/webp"
@@ -197,7 +196,8 @@ function AccountExample(): React.JSX.Element {
                 setView(undefined);
               }}
             />
-          ) : view === "signin" ? (
+          )}
+          {view === "signin" && (
             <div className="dw-review-fields">
               <p>{t("extraSettings.signAgainBody")}</p>
               <CapsuleButton
@@ -209,7 +209,8 @@ function AccountExample(): React.JSX.Element {
                 {t("common.continue")}
               </CapsuleButton>
             </div>
-          ) : (
+          )}
+          {view === "email" && (
             <form
               className="dw-review-fields"
               onSubmit={(event) => {
@@ -241,6 +242,7 @@ function LanguageExample(): React.JSX.Element {
   const { t, locale } = useT();
   const [language, setLanguage] = useState(locale);
   const [system, setSystem] = useState(false);
+  const exampleLanguage = system ? locale : language;
   return (
     <>
       <SettingsGroup>
@@ -277,7 +279,7 @@ function LanguageExample(): React.JSX.Element {
         <SettingsRow
           label={t("workspaceSettings.exampleText")}
           description={
-            (system ? locale : language) === "ar" ? (
+            exampleLanguage === "ar" ? (
               <bdi lang="ar">مرحبًا بك في ديوان</bdi>
             ) : (
               <bdi lang="en">Welcome to Diwan</bdi>
@@ -597,26 +599,30 @@ function ActivityExample(): React.JSX.Element {
         />
       </SettingsGroup>
       <SettingsGroup>
-        {visible.map(({ id, time, revert }) => (
-          <SettingsRow
-            key={id}
-            label={t(`workspaceSettings.event.${id}`)}
-            description={<bdi>{time}</bdi>}
-            control={
-              reverted.includes(id) ? (
-                <Tag tone="neutral">{t("workspaceSettings.reverted")}</Tag>
-              ) : revert ? (
-                <CapsuleButton
-                  onClick={() => {
-                    setReverted([...reverted, id]);
-                  }}
-                >
-                  {t("workspaceSettings.revert")}
-                </CapsuleButton>
-              ) : undefined
-            }
-          />
-        ))}
+        {visible.map(({ id, time, revert }) => {
+          let control: React.JSX.Element | undefined;
+          if (reverted.includes(id)) {
+            control = <Tag tone="neutral">{t("workspaceSettings.reverted")}</Tag>;
+          } else if (revert) {
+            control = (
+              <CapsuleButton
+                onClick={() => {
+                  setReverted((previous) => [...previous, id]);
+                }}
+              >
+                {t("workspaceSettings.revert")}
+              </CapsuleButton>
+            );
+          }
+          return (
+            <SettingsRow
+              key={id}
+              label={t(`workspaceSettings.event.${id}`)}
+              description={<bdi>{time}</bdi>}
+              control={control}
+            />
+          );
+        })}
       </SettingsGroup>
       {error && <InlineAlert tone="Error" title={t("libraryFrames.saveError")} />}
       <SettingsGroup>
