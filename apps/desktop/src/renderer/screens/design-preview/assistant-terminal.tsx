@@ -237,16 +237,16 @@ export function TerminalPreview(): React.JSX.Element {
     mode === "directions" ? "terminalScenes.directionsTitle" : `terminalPreview.mode.${mode}`,
   );
   const transcript = lines[active] ?? (runTab ? runTranscript : projectTranscript);
-  const terminalStatus =
-    mode === "live" || mode === "directions"
-      ? t(readonly ? "terminalScenes.runStatus" : "terminalScenes.projectStatus", {
-          shell: "zsh",
-          folder: runTab ? "~/worktrees/ajr-147" : "~/code/ajrly",
-          machine: t(
-            active === "mini-sample" ? "agentScenes.machine.mini" : "installation.thisMachine",
-          ),
-        })
-      : status;
+  let terminalStatus = status;
+  if (mode === "live" || mode === "directions") {
+    terminalStatus = t(readonly ? "terminalScenes.runStatus" : "terminalScenes.projectStatus", {
+      shell: "zsh",
+      folder: runTab ? "~/worktrees/ajr-147" : "~/code/ajrly",
+      machine: t(
+        active === "mini-sample" ? "agentScenes.machine.mini" : "installation.thisMachine",
+      ),
+    });
+  }
 
   function actOnSessionAlert(): void {
     if (mode === "refused") setApproved(true);

@@ -59,6 +59,7 @@ const levels = { supervised: 1, balanced: 2, autopilot: 3 } as const;
 const presetIcons = { supervised: "Eye", balanced: "Sliders", autopilot: "Rocket" } as const;
 type Preset = (typeof presets)[number];
 const scopes = ["global", "workspace", "project", "agent"] as const;
+const exampleRuleMatches: Readonly<Partial<Record<number, number>>> = { 1: 3, 2: 2 };
 type Scope = (typeof scopes)[number];
 
 const actionIds: Readonly<Record<Action, string>> = {
@@ -443,7 +444,7 @@ export function PolicyRulesExamples({
             resetLabel={t("wizard.review.edit")}
           />
           <p className="dw-text-secondary">
-            {t("desktopPolicy.dryRun", { count: rule.id === 1 ? 3 : rule.id === 2 ? 2 : 0 })}
+            {t("desktopPolicy.dryRun", { count: exampleRuleMatches[rule.id] ?? 0 })}
           </p>
         </div>
       ))}

@@ -83,6 +83,8 @@ Choose **Workflow examples** on a desktop page, or search for the workflow in th
 
 The command palette also opens **Design references** and the original **Desktop design previews** index. [Desktop frame audit](../design/desktop-frame-audit.md)
 
+In **Onboarding explorations**, opening the location step focuses the selected option. Press 1 or 2 to select a location, or Escape to go back.
+
 ## Signing in
 
 When your session ends, sign in with your password (or Touch ID on a Mac where you set it up). After too many wrong passwords the account locks for a while; your recovery codes still let you in.

@@ -159,12 +159,12 @@ export function AppearanceExamples({
   const [remove, setRemove] = useState(false);
   const [showAccent, setShowAccent] = useState(false);
   const themeName = customName || t("desktopTheme.customName");
-  const selectedTheme: Theme =
-    mode === "system"
-      ? window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light"
-      : mode;
+  let selectedTheme: Theme;
+  if (mode === "system") {
+    selectedTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  } else {
+    selectedTheme = mode;
+  }
   const modeOptions = (["system", "light", "dark"] as const).map((value) => ({
     value,
     label: t(`appearance.theme.${value}`),

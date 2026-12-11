@@ -1998,6 +1998,28 @@ describe("desktop shell", () => {
     await reasoning.getByRole("button", { name: copy["common.close"], exact: true }).click();
   });
 
+  it("focuses the location choice and keeps radio shortcuts on keyboard controls", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/help/explorations");
+    const preview = page.locator(".dw-reference-window");
+    const start = preview.getByRole("button", { name: copy["referencePreview.getStarted"] });
+    const local = preview.locator('input[type="radio"][value="local"]');
+    const remote = preview.locator('input[type="radio"][value="server"]');
+    await start.press("Enter");
+    await expect.poll(() => local.and(page.locator(":focus")).count()).toBe(1);
+    expect(await local.isChecked()).toBe(true);
+    await page.keyboard.press("2");
+    await expect.poll(() => remote.isChecked()).toBe(true);
+    await remote.press("Escape");
+    await start.waitFor();
+
+    await page.getByRole("tab", { name: copy["referencePreview.directionC"], exact: true }).click();
+    await start.press("Enter");
+    await preview.locator(".dw-reference-window__sidebar").waitFor();
+    await expect.poll(() => local.and(page.locator(":focus")).count()).toBe(1);
+    expect(await local.isChecked()).toBe(true);
+  });
+
   it("keeps the profile photo editor open for a rejected file and accepts a supported image", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/settings/details?section=account");

@@ -10,7 +10,7 @@ import {
   Tag,
   WindowControls,
 } from "@diwan/ui";
-import { useState } from "react";
+import { type KeyboardEvent, useState } from "react";
 
 import { useT } from "../../i18n.js";
 import { navigateWithinWorkflow } from "../../route.js";
@@ -131,6 +131,7 @@ export function DesktopCoverPreview(): React.JSX.Element {
 }
 
 const explorationStages = ["welcome", "where", "account", "about", "workspace"] as const;
+const explorationProgress = ["Done", "Current"] as const;
 const places = ["local", "server"] as const;
 type Direction = "b" | "c";
 type Place = (typeof places)[number];
@@ -184,6 +185,11 @@ export function ExplorationsPreview(): React.JSX.Element {
   const light = direction === "c";
   const proceed = () => {
     navigateWithinWorkflow("workspace-setup");
+  };
+  const handleLocationKey = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === "1") setPlace("local");
+    if (event.key === "2") setPlace("server");
+    if (event.key === "Escape") setWhere(false);
   };
 
   return (
@@ -241,7 +247,7 @@ export function ExplorationsPreview(): React.JSX.Element {
                     key={id}
                     label={t(`referencePreview.stage.${id}`)}
                     number={index + 1}
-                    state={index === 0 ? "Done" : index === 1 ? "Current" : "Upcoming"}
+                    state={explorationProgress[index] ?? "Upcoming"}
                   />
                 ))}
               </ol>
@@ -329,28 +335,26 @@ export function ExplorationsPreview(): React.JSX.Element {
           </>
         ) : (
           <>
-            <div
-              className="dw-reference-window__content"
-              onKeyDown={(event) => {
-                if (event.key === "1") setPlace("local");
-                if (event.key === "2") setPlace("server");
-                if (event.key === "Escape") setWhere(false);
-              }}
-            >
+            <div className="dw-reference-window__content">
               <div className="dw-reference-window__step">
                 {!light && <span aria-hidden="true" />}
                 {t("wizard.stepOf", { current: light ? 2 : 1, total: light ? 5 : 4 })}
               </div>
               <h1>{t("referencePreview.whereTitle")}</h1>
               <p>{t("firstRun.where.lead")}</p>
-              <ChoiceCardGroup className="dw-reference-window__choices">
+              <ChoiceCardGroup
+                className="dw-reference-window__choices"
+                label={t("referencePreview.whereTitle")}
+              >
                 {places.map((option, index) => (
                   <ChoiceCard
                     key={option}
                     name="exploration-place"
                     value={option}
                     checked={place === option}
+                    autoFocus={place === option}
                     onChange={setPlace}
+                    onKeyDown={handleLocationKey}
                     icon={option === "local" ? "Laptop" : "Server"}
                     title={t(
                       option === "local" ? "firstRun.where.thisMac" : "firstRun.where.server",
@@ -368,6 +372,7 @@ export function ExplorationsPreview(): React.JSX.Element {
               <div className="dw-reference-window__footer">
                 <CapsuleButton
                   variant="Plain"
+                  onKeyDown={handleLocationKey}
                   onClick={() => {
                     setWhere(false);
                   }}
@@ -378,6 +383,7 @@ export function ExplorationsPreview(): React.JSX.Element {
                   className="dw-reference-primary"
                   variant="Prominent"
                   shortcut="↵"
+                  onKeyDown={handleLocationKey}
                   onClick={proceed}
                 >
                   {t("common.continue")}
