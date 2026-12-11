@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- `diwan-runner --help` prints usage and exits successfully, like help for an individual command ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Saving device preferences together preserves changes to different settings, including appearance, terminal font and language ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The Operations example keeps the monitor form open when the address is invalid and accepts a valid URL from the keyboard ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The automation editor requires a whole-number run or work item limit before saving ([#161](https://github.com/nasraldin/diwan/pull/161)).
