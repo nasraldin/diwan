@@ -73,7 +73,7 @@ Open **Settings** and search for a setting by name. Selecting a result opens its
 Choose **Workflow examples** on a desktop page, or search for the workflow in the command palette. The walkthroughs use example data and keep their edits in the current session. **Back to the app** returns to the corresponding live area.
 
 - On **Board**, choose **Plan a feature**, **Specifications**, **Security**, or **Operations**. From a Run, use the terminal example to try its input and takeover states.
-- Open the Assistant or Inbox workspace from the expand control in its toolbar panel. **Needs you** on Home also links to an approval example.
+- Open the Assistant or Inbox workspace from the expand control in its toolbar panel. In the Inbox example, Tab into the selected panel, then use J or K to move between its actions. Escape closes delivery details. **Needs you** on Home also links to an approval example.
 - In **Settings**, choose **Explore these settings** to open an example for the selected section. **Workspace settings page** opens the policy layout. Choose **Why does this mode apply?** to see the effective mode for the selected scope. The **Language** section links to **Languages & text**.
 - In **Usage**, open **Activity**. Press Tab to enter the heatmap, which starts on the first available date. Use the arrow keys to move between dates or choose **Table** to read the same data.
 - From **Review & create** in the New project wizard, choose **Preview provisioning** to try progress, failure, and ready with the draft you entered. Close it to return to Review.

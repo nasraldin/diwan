@@ -504,7 +504,7 @@ export function InboxPreview(): React.JSX.Element {
   const [rail, setRail] = useState(false);
   const [expanded, setExpanded] = useState(false);
 
-  function moveFocus(event: KeyboardEvent<HTMLDivElement>): void {
+  function moveFocus(event: KeyboardEvent<HTMLElement>): void {
     if (event.key === "Escape" && delivery) {
       event.stopPropagation();
       setDelivery(false);
@@ -519,23 +519,18 @@ export function InboxPreview(): React.JSX.Element {
     )
       return;
     const buttons = [
-      ...event.currentTarget.querySelectorAll<HTMLButtonElement>(
-        "section[role=tabpanel] button:not(:disabled)",
-      ),
+      ...event.currentTarget.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"),
     ];
     if (buttons.length === 0) return;
-    const current = buttons.findIndex((button) => button === event.target);
-    const index =
-      current === -1
-        ? 0
-        : (current + (key === "arrowdown" || key === "j" ? 1 : -1) + buttons.length) %
-          buttons.length;
+    const current = event.target instanceof HTMLButtonElement ? buttons.indexOf(event.target) : -1;
+    const step = key === "arrowdown" || key === "j" ? 1 : -1;
+    const index = current === -1 ? 0 : (current + step + buttons.length) % buttons.length;
     event.preventDefault();
     buttons[index]?.focus();
   }
 
   const scene = (
-    <div className="dw-review-section dw-inbox-preview-body" onKeyDown={moveFocus}>
+    <div className="dw-review-section dw-inbox-preview-body">
       <div className="dw-review-actions">
         <label>
           {t("languagesPreview.scenario")}{" "}
@@ -576,6 +571,7 @@ export function InboxPreview(): React.JSX.Element {
         aria-labelledby={`inbox-preview-tab-${tab}`}
         role="tabpanel"
         className="dw-review-section"
+        onKeyDown={moveFocus}
       >
         {state === "empty" ? (
           <EmptyState

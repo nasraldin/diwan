@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- The Inbox preview keeps item shortcuts inside the selected tab’s content ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Form fields announce their active validation errors and busy states to assistive technology ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The module preview opens the Local models update review from the matching module ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The policy preview’s explanation shows the same effective mode as the action it describes ([#161](https://github.com/nasraldin/diwan/pull/161)).

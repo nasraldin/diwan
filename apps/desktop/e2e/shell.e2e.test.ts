@@ -1953,6 +1953,35 @@ describe("desktop shell", () => {
       .waitFor();
   });
 
+  it("keeps Inbox shortcuts inside the selected tab’s content", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/inbox");
+    const inbox = page.locator(".dw-inbox-preview-body");
+    const updates = inbox.getByRole("tab", { name: copy["inbox.filter.updates"], exact: true });
+    await updates.click();
+    const panel = inbox.getByRole("tabpanel", { name: copy["inbox.filter.updates"], exact: true });
+    const delivery = panel.getByRole("button", { name: copy["dashboardPreview.delivery"] });
+    const thread = panel.getByRole("button", {
+      name: /AJR-139/u,
+    });
+    await delivery.waitFor();
+    await updates.press("j");
+    await expect.poll(() => updates.evaluate((tab) => tab === document.activeElement)).toBe(true);
+
+    await delivery.press("j");
+    await expect.poll(() => thread.evaluate((item) => item === document.activeElement)).toBe(true);
+    await thread.press("k");
+    await expect
+      .poll(() => delivery.evaluate((item) => item === document.activeElement))
+      .toBe(true);
+
+    await delivery.press("Enter");
+    const detail = panel.getByRole("region", { name: copy["dashboardPreview.delivery"] });
+    await detail.getByText(copy["settingsPreview.channel.email"]).waitFor();
+    await detail.getByRole("button", { name: copy["common.close"] }).press("Escape");
+    await detail.waitFor({ state: "hidden" });
+  });
+
   it("filters finished run events and ends the timeline at the last visible event", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/agents/run");
