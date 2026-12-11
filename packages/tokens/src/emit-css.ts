@@ -169,10 +169,8 @@ export function emitCss(tokens: TokenSet): string {
     ),
     "}",
     "",
-  );
 
-  // OS prefers-contrast: more fallback when data-contrast is unset
-  lines.push(
+    // OS prefers-contrast: more fallback when data-contrast is unset
     "@media (prefers-contrast: more) {",
     ...emitColorBlock(
       ':root:not([data-contrast="normal"]):not([data-contrast="high"])',
@@ -196,11 +194,8 @@ export function emitCss(tokens: TokenSet): string {
     "  }",
     "}",
     "",
-  );
 
-  // Explicit Color mode overrides (unscoped so ThemeCard previews can render any mode locally;
-  // cascade order: Light -> CVD Light -> Dark -> CVD Dark -> High contrast)
-  lines.push(
+    // Explicit modes also apply to individual ThemeCards. The order controls the cascade.
     ...emitColorBlock('[data-theme="light"]', tokens.colors, "light", "", ["color-scheme: light;"]),
     "",
     ...emitColorBlock('[data-color-vision="red-green"]', tokens.colors, "redGreenLight"),
@@ -229,14 +224,13 @@ export function emitCss(tokens: TokenSet): string {
       "highContrastDark",
     ),
     "",
-  );
 
-  // Arabic language typography overrides
-  lines.push(":lang(ar) {");
-  for (const l of tokens.language) {
-    lines.push(`  ${l.cssVar}: ${cssLanguageValue(l, "ar")};`);
-  }
-  lines.push("}", "");
+    // Arabic language typography overrides
+    ":lang(ar) {",
+    ...tokens.language.map((token) => `  ${token.cssVar}: ${cssLanguageValue(token, "ar")};`),
+    "}",
+    "",
+  );
 
   // Runtime font-option role selectors (data-font-ui-en, data-font-ui-ar, data-font-code, data-font-terminal)
   const fontRoles: readonly (readonly [string, string, string])[] = [

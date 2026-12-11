@@ -220,10 +220,12 @@ export function UsageView({
           </span>
         )}
       </div>
-      <div className="dw-usage__periods" role="group" aria-label={t("usage.periodGroup")}>
+      <fieldset className="dw-usage__periods">
+        <legend className="dw-visually-hidden">{t("usage.periodGroup")}</legend>
         <CapsuleButton
           variant={period === "today" ? "Prominent" : "Glass"}
           size="MD"
+          aria-pressed={period === "today"}
           onClick={() => {
             setPeriod("today");
           }}
@@ -233,6 +235,7 @@ export function UsageView({
         <CapsuleButton
           variant={period === "7d" ? "Prominent" : "Glass"}
           size="MD"
+          aria-pressed={period === "7d"}
           onClick={() => {
             setPeriod("7d");
           }}
@@ -242,13 +245,14 @@ export function UsageView({
         <CapsuleButton
           variant={period === "30d" ? "Prominent" : "Glass"}
           size="MD"
+          aria-pressed={period === "30d"}
           onClick={() => {
             setPeriod("30d");
           }}
         >
           30d
         </CapsuleButton>
-      </div>
+      </fieldset>
       {period !== "today" && (
         <InlineAlert
           tone="Info"

@@ -1222,6 +1222,25 @@ describe("desktop shell", () => {
     await expect.poll(() => usage.textContent()).toContain("$0.42");
   });
 
+  it("announces the selected billing period when changing it with the keyboard", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/usage");
+    const periods = page.getByRole("group", { name: copy["usage.periodGroup"] });
+    const today = periods.getByRole("button", { name: copy["usage.today"], exact: true });
+    const week = periods.getByRole("button", { name: "7d", exact: true });
+    const month = periods.getByRole("button", { name: "30d", exact: true });
+    await today.waitFor();
+    expect(await today.getAttribute("aria-pressed")).toBe("true");
+    expect(await week.getAttribute("aria-pressed")).toBe("false");
+    await today.press("Tab");
+    await expect.poll(() => week.and(page.locator(":focus")).count()).toBe(1);
+    await week.press("Space");
+    await expect.poll(() => week.getAttribute("aria-pressed")).toBe("true");
+    expect(await today.getAttribute("aria-pressed")).toBe("false");
+    expect(await month.getAttribute("aria-pressed")).toBe("false");
+    await page.getByText(copy["usage.multiDayUnavailableTitle"], { exact: true }).waitFor();
+  });
+
   it("shows a paused run when its machine restarts", async () => {
     const runId = await startFixtureRun("Run interrupted by a runner restart", "working on a task");
     await page.evaluate((id) => {
