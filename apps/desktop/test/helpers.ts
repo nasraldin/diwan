@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import { copyFile, mkdir, mkdtemp, readdir, readFile } from "node:fs/promises";
+import { copyFile, link, mkdir, mkdtemp, readdir, readFile, realpath } from "node:fs/promises";
 import { realpathSync } from "node:fs";
 import { basename, join } from "node:path";
 
@@ -56,7 +56,16 @@ export async function emptyAppDataDir(): Promise<string> {
   if (postgresArchive !== undefined) {
     const cache = join(dataDir, "node", "data", "cache");
     await mkdir(cache, { recursive: true });
-    await copyFile(postgresArchive, join(cache, basename(postgresArchive)));
+    const source = await realpath(postgresArchive);
+    const destination = join(cache, basename(postgresArchive));
+    // The node only reads a verified archive. If replacement is needed it verifies a new
+    // file and renames it into place. The extracted binaries and databases are per fixture.
+    try {
+      await link(source, destination);
+    } catch (error) {
+      if (!(error instanceof Error) || !("code" in error) || error.code !== "EXDEV") throw error;
+      await copyFile(source, destination);
+    }
   }
   return dataDir;
 }

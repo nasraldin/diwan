@@ -168,6 +168,12 @@ jobs:
         env:
           ARCH: ${{ matrix.arch }}
         run: |
+          staging=apps/desktop/release/linux-unpacked
+          if [[ "$ARCH" == arm64 ]]; then
+            staging=apps/desktop/release/linux-arm64-unpacked
+          fi
+          trap 'rm -rf -- "$staging"' EXIT
+          df -h "$RUNNER_TEMP"
           pnpm --filter @diwan/desktop exec electron-builder --config electron-builder.config.mjs --linux AppImage "--$ARCH"
           images=(apps/desktop/release/*.AppImage)
           test "${#images[@]}" -eq 1
@@ -181,6 +187,7 @@ jobs:
           E2E_KEEP_DATA: "1"
         run: |
           mkdir -p "$E2E_TMP"
+          df -h "$E2E_TMP"
           TMPDIR="$E2E_TMP" pnpm --filter @diwan/desktop run test:e2e
 
       - name: Keep the screenshots and node logs of a failed run
