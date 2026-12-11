@@ -1800,6 +1800,45 @@ describe("desktop shell", () => {
     await moduleRow(vector).getByText("2.1.0", { exact: true }).waitFor();
   });
 
+  it("reviews extension tools and refuses an extension whose digest changed", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/settings/details?section=extensions");
+    const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+    const pane = settings.locator(".dw-settings-pane");
+    const review = (item: string) =>
+      pane
+        .getByRole("listitem")
+        .filter({ has: page.getByText(item, { exact: true }) })
+        .getByRole("button", { name: copy["approvalPreview.review"], exact: true });
+    const approve = pane.getByRole("button", {
+      name: copy["systemControls.module.approveInstall"],
+      exact: true,
+    });
+    const tab = (name: string) => pane.getByRole("tab", { name, exact: true });
+
+    await pane.getByRole("button", { name: copy["extensionExamples.toggleOffline"] }).click();
+    await pane.getByText(copy["extensionExamples.cachedTitle"], { exact: true }).waitFor();
+    expect(await review(copy["extensionExamples.item.release"]).count()).toBe(0);
+    await pane.getByRole("button", { name: copy["management.retry"], exact: true }).click();
+
+    await review(copy["extensionExamples.item.release"]).click();
+    await pane.getByText(copy["extensionExamples.mismatch"], { exact: true }).waitFor();
+    expect(await approve.count()).toBe(0);
+    await pane.getByRole("button", { name: copy["common.back"], exact: true }).click();
+
+    await review(copy["extensionExamples.item.tracker"]).click();
+    const tools = pane.getByText("list_issues · read_issue · create_issue · update_issue");
+    expect(await tools.count()).toBe(0);
+    await pane.getByRole("button", { name: copy["workPreview.details"], exact: true }).click();
+    await tools.waitFor();
+    await approve.click();
+    await tab(copy["extensionExamples.tab.installed"]).click();
+    await pane.getByText(copy["extensionExamples.item.tracker"], { exact: true }).waitFor();
+    expect(
+      await pane.getByText(copy["extensionExamples.item.release"], { exact: true }).count(),
+    ).toBe(0);
+  });
+
   it("explains the same inherited dependency policy that applies in the project workflow", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/settings/policies");
@@ -1965,15 +2004,14 @@ describe("desktop shell", () => {
       name: /AJR-139/u,
     });
     await delivery.waitFor();
+    const focused = page.locator(":focus");
     await updates.press("j");
-    await expect.poll(() => updates.evaluate((tab) => tab === document.activeElement)).toBe(true);
+    await expect.poll(() => updates.and(focused).count()).toBe(1);
 
     await delivery.press("j");
-    await expect.poll(() => thread.evaluate((item) => item === document.activeElement)).toBe(true);
+    await expect.poll(() => thread.and(focused).count()).toBe(1);
     await thread.press("k");
-    await expect
-      .poll(() => delivery.evaluate((item) => item === document.activeElement))
-      .toBe(true);
+    await expect.poll(() => delivery.and(focused).count()).toBe(1);
 
     await delivery.press("Enter");
     const detail = panel.getByRole("region", { name: copy["dashboardPreview.delivery"] });

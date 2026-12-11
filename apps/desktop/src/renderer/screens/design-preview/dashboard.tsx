@@ -39,6 +39,15 @@ export function QuestionPreview({
   const [editing, setEditing] = useState(inline);
   const [draft, setDraft] = useState("");
   const [answer, setAnswer] = useState("");
+  const answerAction =
+    answer === "" && !editing
+      ? {
+          actionLabel: t("dashboardPreview.answer"),
+          onAction: () => {
+            setEditing(true);
+          },
+        }
+      : {};
   return (
     <div
       className={inline ? "dw-review-card dw-home-preview-question" : "dw-review-section"}
@@ -58,14 +67,7 @@ export function QuestionPreview({
           body={t("dashboardPreview.question")}
           timestamp="AJR-142"
           read={answer !== ""}
-          {...(answer === "" && !editing
-            ? {
-                actionLabel: t("dashboardPreview.answer"),
-                onAction: () => {
-                  setEditing(true);
-                },
-              }
-            : {})}
+          {...answerAction}
         />
       )}
       {editing && (

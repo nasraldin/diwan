@@ -87,6 +87,7 @@ export function ApprovalPreview({
   const [labels, setLabels] = useState("docs");
   const file = files[selected] ?? files[0];
   const pending = state === "pending";
+  const settledStatus = state === "expired" ? "expired" : "decided";
 
   function replay(next: ReviewState, deny = false): void {
     setState(next);
@@ -168,7 +169,7 @@ export function ApprovalPreview({
             initiallyDenying={denyOnOpen}
             title={t("approvalPreview.subject")}
             reason={t("approvalPreview.context")}
-            status={pending ? "pending" : state === "expired" ? "expired" : "decided"}
+            status={pending ? "pending" : settledStatus}
             statusLabel={t("approvalPreview.risk")}
             statusTone="danger"
             highRisk
