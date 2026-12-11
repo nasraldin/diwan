@@ -1638,6 +1638,33 @@ describe("desktop shell", () => {
     await settings.getByRole("button", { name: copy["common.close"], exact: true }).click();
   });
 
+  it("keeps budget warnings scoped to the selected project and applies a revised limit", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/usage/activity");
+    const usage = page.locator(".dw-usage-preview");
+    await usage.getByRole("tab", { name: copy["management.usage.budget"], exact: true }).click();
+
+    const raise = usage.getByRole("button", { name: copy["usageScenes.raiseBudget"], exact: true });
+    const scope = usage.getByLabel(copy["usageFrames.scope"]);
+    await raise.waitFor();
+    await scope.selectOption("auvra");
+    await usage.getByText("$1.10 / $10.00", { exact: true }).waitFor();
+    expect(await raise.isVisible()).toBe(false);
+    expect(await usage.getByText("$25.00 / $25.00", { exact: true }).count()).toBe(0);
+
+    await scope.selectOption("ajrly");
+    await raise.click();
+    const editor = usage.getByRole("dialog", { name: copy["management.usage.editBudget"] });
+    const limit = editor.getByRole("spinbutton", { name: copy["management.usage.budget"] });
+    expect(await limit.inputValue()).toBe("25");
+    await limit.fill("30.50");
+    await editor.getByRole("button", { name: copy["common.save"], exact: true }).click();
+    await editor.waitFor({ state: "hidden" });
+    await usage.getByText("$25.00 / $30.50", { exact: true }).waitFor();
+    await usage.getByText("$5.50", { exact: true }).waitFor();
+    expect(await raise.isVisible()).toBe(false);
+  });
+
   it("navigates activity dates by keyboard and preserves totals in the equivalent table", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/usage/activity");
@@ -1838,6 +1865,44 @@ describe("desktop shell", () => {
     expect(await table.locator("tbody tr").count()).toBe(1);
   });
 
+  it("requires another active owner before changing the last owner’s role", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/members/manage");
+    const members = page.locator(".dw-members-preview");
+    const maya = members.getByRole("button", { name: /^Maya / });
+    const role = members.getByRole("combobox", { name: copy["membersPreview.roleLabel"] });
+    const lastOwner = page.getByRole("dialog", { name: copy["membersFrames.lastOwner"] });
+    await maya.click();
+    expect(await role.inputValue()).toBe("owner");
+    await role.selectOption("viewer");
+    await lastOwner.getByRole("button", { name: copy["common.cancel"], exact: true }).click();
+    await maya.click();
+    expect(await role.inputValue()).toBe("owner");
+
+    await role.selectOption("viewer");
+    const chooseOwner = copy["membersFrames.newOwner"];
+    await lastOwner.getByRole("button", { name: chooseOwner, exact: true }).click();
+    const replacement = page.getByRole("dialog", { name: chooseOwner });
+    await replacement.getByRole("combobox", { name: chooseOwner }).selectOption("admin");
+    await replacement.getByRole("button", { name: copy["common.save"], exact: true }).click();
+
+    await maya.click();
+    await role.selectOption("viewer");
+    await expect.poll(() => role.inputValue()).toBe("viewer");
+    await members.getByRole("button", { name: copy["membersFrames.allMembers"] }).click();
+    const table = members.getByRole("table", { name: copy["nav.members"], exact: true });
+    await table
+      .getByRole("row")
+      .filter({ hasText: "Layla" })
+      .getByText(copy["membersPreview.role.owner"], { exact: true })
+      .waitFor();
+    await table
+      .getByRole("row")
+      .filter({ hasText: "Maya" })
+      .getByText(copy["membersPreview.role.viewer"], { exact: true })
+      .waitFor();
+  });
+
   it("keeps the security preview held until high-risk findings and required checks are resolved", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/board/security");
@@ -1996,6 +2061,90 @@ describe("desktop shell", () => {
     await open(copy["lifecycle.spec.coverage"]);
     await surface.getByRole("button", { name: copy["common.back"], exact: true }).click();
     await surface.getByText(response, { exact: true }).waitFor();
+  });
+
+  it("keeps process actions read-only until controls are available and asks before restarting", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/system/controls?section=processes");
+    const system = page.locator(".dw-system-controls");
+    const process = system.getByRole("button", { name: "neo4j", exact: true });
+    const detail = system.getByRole("complementary", { name: "neo4j", exact: true });
+    const restartName = copy["systemControls.action.restart"];
+    const restart = detail.getByRole("button", { name: restartName, exact: true });
+    const login = detail.getByRole("switch", { name: copy["systemRound.startLogin"], exact: true });
+    const scenario = system.getByLabel(copy["languagesPreview.scenario"]);
+    await scenario.selectOption("readonly");
+    await process.click();
+    await detail.getByText(copy["systemRound.healthFailed"], { exact: true }).waitFor();
+    expect(await login.isEnabled()).toBe(false);
+    expect(await restart.count()).toBe(0);
+
+    await scenario.selectOption("normal");
+    await process.click();
+    expect(await login.isEnabled()).toBe(true);
+    await restart.click();
+    const confirm = page.getByRole("dialog", {
+      name: copy["systemRound.confirm.restart"].replace("{name}", "neo4j"),
+    });
+    await confirm.getByRole("button", { name: copy["common.cancel"], exact: true }).click();
+    await detail.getByText(copy["systemRound.healthFailed"], { exact: true }).waitFor();
+    await restart.click();
+    await confirm.getByRole("button", { name: restartName, exact: true }).click();
+    const row = system
+      .getByRole("row")
+      .filter({ has: page.getByRole("button", { name: "neo4j", exact: true }) });
+    await row.getByText(copy["installation.process.starting"], { exact: true }).waitFor();
+    await process.click();
+    expect(await detail.getByText(copy["systemRound.healthFailed"], { exact: true }).count()).toBe(
+      0,
+    );
+  });
+
+  it("requires online confirmation before changing the licence card and clears expiry on removal", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/system/controls?section=licences");
+    const system = page.locator(".dw-system-controls");
+    const card = system
+      .getByRole("article")
+      .filter({ has: page.getByRole("heading", { name: copy["systemControls.licence.sample"] }) });
+    const replace = copy["systemRound.licence.replace"];
+    const title = copy["systemRound.licence.addFor"].replace(
+      "{name}",
+      copy["systemControls.licence.sample"],
+    );
+    await card.getByRole("button", { name: replace, exact: true }).click();
+    const form = page.getByRole("dialog", { name: title, exact: true });
+    const apply = form.getByRole("button", { name: copy["systemControls.apply"], exact: true });
+    expect(await apply.isEnabled()).toBe(false);
+    const key = form
+      .getByLabel(copy["systemControls.licence.key"], { exact: true })
+      .and(form.locator('input[type="password"]'));
+    await key.fill("sample key");
+    await apply.click();
+
+    const confirmation = page.getByRole("dialog", { name: copy["systemRound.licence.online"] });
+    await confirmation.getByRole("button", { name: copy["common.cancel"], exact: true }).click();
+    await form.waitFor();
+    await form.getByRole("button", { name: copy["common.cancel"], exact: true }).click();
+    await card.getByText(copy["systemControls.licence.soon"], { exact: true }).waitFor();
+
+    await card.getByRole("button", { name: replace, exact: true }).click();
+    expect(await apply.isEnabled()).toBe(false);
+    await key.fill("replacement");
+    await apply.click();
+    await confirmation
+      .getByRole("button", { name: copy["systemRound.licence.checkOnline"], exact: true })
+      .click();
+    await card.getByText(copy["systemControls.licence.valid"], { exact: true }).waitFor();
+    await card.getByText("2027-11-20", { exact: true }).waitFor();
+
+    await card.getByRole("button", { name: copy["systemControls.remove"], exact: true }).click();
+    await card.getByText(copy["systemControls.licence.missing"], { exact: true }).waitFor();
+    expect(await card.getByText("2026-12-03", { exact: true }).count()).toBe(0);
+    expect(await card.getByText("2027-11-20", { exact: true }).count()).toBe(0);
+    await card
+      .getByRole("button", { name: copy["systemControls.licence.add"], exact: true })
+      .waitFor();
   });
 
   it("refuses a changed module digest and applies only an approved module example", async () => {

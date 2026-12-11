@@ -3,6 +3,7 @@ package supervisor
 import (
 	"bufio"
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -230,6 +231,44 @@ func TestStopsAndLeavesNoProcessBehind(t *testing.T) {
 	}
 	if len(RecordFiles(s.Layout.RunDir, "postgres")) != 0 {
 		t.Fatal("its record was left")
+	}
+}
+
+func TestPostgresClosesItsListenerWhenItsProcessRecordCannotBeWritten(t *testing.T) {
+	root := t.TempDir()
+	s := startServices(t, root)
+	s.Supervisor.Stop()
+	p := s.Postgres
+	// Use the real cluster and only fail publication of the new process record.
+	p.Layout.RunDir = filepath.Join(t.TempDir(), "record-folder")
+	if err := os.WriteFile(p.Layout.RunDir, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if p.ping(context.Background()) {
+			ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+			defer cancel()
+			_, _ = p.pgCtl(ctx, "stop", "-D", p.dataDir(), "-m", "fast", "-w", "-t", "10")
+		}
+	})
+
+	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+	defer cancel()
+	var failure *Failure
+	if err := p.Start(ctx); !errors.As(err, &failure) || failure.Code != CodeDataDirUnwritable {
+		t.Fatalf("expected the process record write failure, got %v", err)
+	}
+	if p.ping(ctx) {
+		t.Fatal("postgres still accepts queries after startup failed")
+	}
+	if _, err := os.Stat(filepath.Join(p.dataDir(), postmasterPIDFile)); !os.IsNotExist(err) {
+		t.Fatalf("the database shutdown did not remove postmaster.pid: %v", err)
+	}
+
+	restarted := startServices(t, root)
+	cleanup(t, restarted)
+	if got := queryOne(t, restarted.Postgres.DSN(Database), "SELECT current_database()"); got != Database {
+		t.Fatalf("retry opened database %q, want %q", got, Database)
 	}
 }
 

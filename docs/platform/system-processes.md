@@ -64,6 +64,8 @@ Built in DIW-969 (`node/internal/supervisor`, `records.go`). The supervisor writ
 | `command` | Its exact argument vector, element by element |
 | `startedAtUnixMs` | When it started, in milliseconds since the Unix epoch (a point in time, so a time-zone change does not alter it) |
 
+If the node starts PostgreSQL but cannot write its process record, it shuts down that instance before returning the startup error. After the record folder is writable again, the node can start using the same database.
+
 A program is the recorded one only if its id is alive, its argument vector equals `command` exactly, and its start time equals `startedAtUnixMs`. A reader also checks `command` against the one the node would start, rebuilt from the data folder, never trusted from the file. A record that is incomplete, of another format, or whose process is gone or is now something else is removed without a signal; a record of a running program that is not what the node would start is kept and never signalled. When the node starts it adopts the one running copy that matches and stops any duplicate (`Adopt`). The data folder itself is locked by the kernel while a node runs (`supervisor/`: an exclusive `flock` on macOS and Linux, a lock file opened with no sharing on Windows), so two nodes never manage the same records.
 
 ## Safety rules

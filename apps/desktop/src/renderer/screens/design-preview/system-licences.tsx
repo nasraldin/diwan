@@ -143,7 +143,9 @@ export function LicencesExample({
               const overrideTone = override ? "success" : "neutral";
               const currentStatus = override === undefined ? status : overrideStatus;
               const statusTone = override === undefined ? tone : overrideTone;
-              const originalEnd = /^\d/.test(end) ? end : t(end);
+              let expiry: string | undefined;
+              if (override === true) expiry = "2027-11-20";
+              if (override === undefined) expiry = /^\d/.test(end) ? end : t(end);
               return (
                 <LicenceCard
                   key={id}
@@ -159,7 +161,7 @@ export function LicencesExample({
                       : `systemControls.licence.${currentStatus}`,
                   )}
                   statusTone={statusTone}
-                  ends={override === true ? "2027-11-20" : originalEnd}
+                  ends={expiry}
                   unlocks={t(detail)}
                   primaryActionLabel={t(
                     hasLicence ? "systemRound.licence.replace" : "systemControls.licence.add",

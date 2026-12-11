@@ -450,7 +450,12 @@ func (p *Postgres) launch(ctx context.Context, port int) error {
 			Detail: fmt.Sprintf("the postmaster runs %q, not %q", found.Command, p.postmasterArgv())}
 	}
 	if _, err := WriteRecord(p.Layout.RunDir, "postgres", id); err != nil {
-		return &Failure{Code: CodeDataDirUnwritable, Service: "postgres", Detail: "cannot write the process record", Err: err}
+		// The caller's startup deadline may already have elapsed. Finish cleaning up the
+		// postmaster before reporting that it could not be recorded.
+		cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 85*time.Second)
+		defer cancel()
+		return &Failure{Code: CodeDataDirUnwritable, Service: "postgres", Detail: "cannot write the process record",
+			Err: errors.Join(err, p.stopPostmaster(cleanup, id))}
 	}
 	p.setRunning(&id)
 	return nil
@@ -598,14 +603,24 @@ func (p *Postgres) Stop(ctx context.Context) error {
 	if running == nil {
 		return nil
 	}
+	if err := p.stopPostmaster(ctx, *running); err != nil {
+		return err
+	}
+	return RemoveRecord(p.Layout.RunDir, "postgres", running.PID)
+}
+
+func (p *Postgres) stopPostmaster(ctx context.Context, id Identity) error {
 	if _, err := p.pgCtl(ctx, "stop", "-D", p.dataDir(), "-m", "fast", "-w", "-t", "60"); err != nil {
 		p.logger().Warn("pg_ctl stop failed; stopping by signal", "error", err)
 	}
-	TerminateIdentified(ctx, *running, postmasterSteps)
-	if SameProcess(ctx, *running) {
-		return fmt.Errorf("supervisor: postgres %d did not stop", running.PID)
+	TerminateIdentified(ctx, id, postmasterSteps)
+	if err := ctx.Err(); err != nil {
+		return fmt.Errorf("supervisor: cannot confirm postgres %d stopped: %w", id.PID, err)
 	}
-	return RemoveRecord(p.Layout.RunDir, "postgres", running.PID)
+	if SameProcess(ctx, id) {
+		return fmt.Errorf("supervisor: postgres %d did not stop", id.PID)
+	}
+	return nil
 }
 
 func appendFile(path, text string) error {

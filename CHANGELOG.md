@@ -149,6 +149,9 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- The node shuts down PostgreSQL if it cannot save its process record, so startup can be retried after the folder is repaired ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The Usage preview keeps budget warnings in their project, and the System licence preview clears the expiry when a licence is removed ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
 - Home and End reach the first or last available date on the same weekday in the activity calendar, even when a week is incomplete ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Correcting a language import clears the previous error while keeping the draft intact ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The runner removes its temporary key file when a write fails. The Compose server builds with the repository’s pinned Go toolchain ([#161](https://github.com/nasraldin/diwan/pull/161)).

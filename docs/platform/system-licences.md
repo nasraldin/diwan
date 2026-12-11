@@ -30,7 +30,7 @@ A component with no slot does not appear here.
 2. The node validates it by the component's declared check and shows what it covers and when it ends.
 3. The licence is stored encrypted with the platform's other secrets ([14](../14-security-and-privacy.md)). It is never shown again in full, never written to a log, and never sent to a model.
 4. The node applies it: it reconfigures or replaces the component as its manifest describes, and reports the result.
-5. Removing a licence returns the component to its behaviour without one.
+5. Removing a licence returns the component to its behaviour without one. Its former expiry no longer appears on the card.
 
 ## Status and expiry
 

@@ -161,6 +161,89 @@ function UsageAccounts({ loading }: Readonly<{ loading: boolean }>): React.JSX.E
   );
 }
 
+interface UsageDates {
+  start: string;
+  end: string;
+}
+
+function UsagePeriodPicker({
+  period,
+  setPeriod,
+  dates,
+  setDates,
+  dateRange,
+}: Readonly<{
+  period: Period;
+  setPeriod: (period: Period) => void;
+  dates: UsageDates;
+  setDates: (dates: UsageDates) => void;
+  dateRange: string;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const [pickDates, setPickDates] = useState(false);
+  const label = (id: string) => t(`usageScenes.${id}`);
+  return (
+    <div className="dw-review-fields">
+      <CapsuleButton
+        icon="Clock"
+        variant="Glass"
+        aria-expanded={pickDates}
+        onClick={() => {
+          setPickDates(!pickDates);
+        }}
+      >
+        {dateRange}
+      </CapsuleButton>
+      {pickDates && (
+        <div className="dw-review-actions">
+          <TextField
+            type="date"
+            label={label("from")}
+            value={dates.start}
+            max={dates.end}
+            onChange={(event) => {
+              const start = event.currentTarget.value;
+              if (start && start <= dates.end) setDates({ ...dates, start });
+            }}
+          />
+          <TextField
+            type="date"
+            label={label("to")}
+            value={dates.end}
+            min={dates.start}
+            onChange={(event) => {
+              const end = event.currentTarget.value;
+              if (end && end >= dates.start) setDates({ ...dates, end });
+            }}
+          />
+          <CapsuleButton
+            disabled={dates.start > dates.end}
+            onClick={() => {
+              setPeriod("custom");
+              setPickDates(false);
+            }}
+          >
+            {t("common.save")}
+          </CapsuleButton>
+        </div>
+      )}
+      <Tabs
+        idPrefix="usage-window"
+        label={t("usage.periodGroup")}
+        items={periods.map((id) => ({
+          id,
+          label: id === "today" ? t("management.usage.period1") : label(`period.${id}`),
+        }))}
+        selected={period}
+        onSelect={(id) => {
+          setPeriod(id);
+          setPickDates(id === "custom");
+        }}
+      />
+    </div>
+  );
+}
+
 export function UsagePreview({
   initialTab,
 }: Readonly<{ initialTab?: string | undefined }> = {}): React.JSX.Element {
@@ -173,7 +256,6 @@ export function UsagePreview({
   const [limit, setLimit] = useState(25);
   const [edit, setEdit] = useState(false);
   const [dates, setDates] = useState({ start: "2026-09-01", end: "2026-09-07" });
-  const [pickDates, setPickDates] = useState(false);
   const label = (id: string) => t(`usageScenes.${id}`);
   const empty = state === "zero" || state === "empty";
   const loading = state === "loading";
@@ -195,6 +277,10 @@ export function UsagePreview({
   const tick = new Intl.DateTimeFormat(intl, { month: "short", day: "numeric", timeZone: "UTC" });
   const dateRange =
     first === last ? formatter.format(date(first)) : formatter.formatRange(date(first), date(last));
+  const shownRange =
+    empty && period === "week"
+      ? formatter.formatRange(date(dates.start), date(dates.end))
+      : dateRange;
   const share = project === "all" ? 1 : sampleProjectSpend[project] / sampleTotalSpend;
   const initial = first === "2026-10-30" ? baseCharges.length - 1 : 0;
   const samples = Array.from({ length: numberOfDays }, (_, index) => {
@@ -240,7 +326,8 @@ export function UsagePreview({
   const historyValue = !empty && !loading && state !== "error" ? { value: money(total) } : {};
   const showBudget = tab === "budget";
   const ajrlySpend = showBudget ? 25 : 6.2;
-  const reached = showBudget && limit <= ajrlySpend;
+  const canEditBudget = showBudget && project !== "auvra";
+  const reached = canEditBudget && limit <= ajrlySpend;
   const budgets = (
     <section className="dw-review-fields">
       <h2 className="dw-type-title-s dw-task-title">{label("budgets")}</h2>
@@ -260,7 +347,7 @@ export function UsagePreview({
             remainingValue={money(Math.max(0, max - used))}
           />
         ))}
-      {showBudget && !reached && (
+      {canEditBudget && !reached && (
         <CapsuleButton
           variant="Glass"
           onClick={() => {
@@ -310,66 +397,13 @@ export function UsagePreview({
           </select>
         </label>
       </PreviewHeading>
-      <div className="dw-review-fields">
-        <CapsuleButton
-          icon="Clock"
-          variant="Glass"
-          aria-expanded={pickDates}
-          onClick={() => {
-            setPickDates(!pickDates);
-          }}
-        >
-          {empty && period === "week"
-            ? formatter.formatRange(date(dates.start), date(dates.end))
-            : dateRange}
-        </CapsuleButton>
-        {pickDates && (
-          <div className="dw-review-actions">
-            <TextField
-              type="date"
-              label={label("from")}
-              value={dates.start}
-              max={dates.end}
-              onChange={(event) => {
-                const start = event.currentTarget.value;
-                if (start && start <= dates.end) setDates({ ...dates, start });
-              }}
-            />
-            <TextField
-              type="date"
-              label={label("to")}
-              value={dates.end}
-              min={dates.start}
-              onChange={(event) => {
-                const end = event.currentTarget.value;
-                if (end && end >= dates.start) setDates({ ...dates, end });
-              }}
-            />
-            <CapsuleButton
-              disabled={dates.start > dates.end}
-              onClick={() => {
-                setPeriod("custom");
-                setPickDates(false);
-              }}
-            >
-              {t("common.save")}
-            </CapsuleButton>
-          </div>
-        )}
-        <Tabs
-          idPrefix="usage-window"
-          label={t("usage.periodGroup")}
-          items={periods.map((id) => ({
-            id,
-            label: id === "today" ? t("management.usage.period1") : label(`period.${id}`),
-          }))}
-          selected={period}
-          onSelect={(id) => {
-            setPeriod(id);
-            setPickDates(id === "custom");
-          }}
-        />
-      </div>
+      <UsagePeriodPicker
+        period={period}
+        setPeriod={setPeriod}
+        dates={dates}
+        setDates={setDates}
+        dateRange={shownRange}
+      />
       <Tabs
         items={usageTabs.map((id) => ({ id, label: t(`management.usage.${id}`) }))}
         selected={tab}

@@ -581,6 +581,8 @@ export function BoardPreview({
           >
             {columns.map((column) => {
               const items = visible.filter((task) => task.column === column);
+              const columnCapacity = scenario === "empty" ? undefined : capacity[column];
+              const limit = columnCapacity === undefined ? {} : { capacity: columnCapacity };
               const blocked =
                 target === column && draggingTask !== undefined
                   ? dropRestriction(draggingTask, column)
@@ -632,9 +634,7 @@ export function BoardPreview({
                       <ColumnHeader
                         title={t(`workPreview.column.${column}`)}
                         count={items.length}
-                        {...(capacity[column] === undefined || scenario === "empty"
-                          ? {}
-                          : { capacity: capacity[column] })}
+                        {...limit}
                         state={column === "waiting" ? "awaiting-you" : "normal"}
                         onCollapse={() => {
                           setCollapsed((current) => [

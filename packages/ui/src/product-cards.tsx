@@ -725,7 +725,7 @@ export interface LicenceCardProps {
   edition: string;
   status: string;
   statusTone?: TagTone;
-  ends: string;
+  ends?: string | undefined;
   unlocks: string;
   primaryActionLabel?: string;
   onPrimaryAction?: () => void;
@@ -757,7 +757,7 @@ export function LicenceCard({
         <span className="dw-task-card__spacer" />
         <Tag tone={statusTone}>{status}</Tag>
       </div>
-      <p className="dw-licence-card__line">{ends}</p>
+      {ends !== undefined && <p className="dw-licence-card__line">{ends}</p>}
       <p className="dw-licence-card__line">{unlocks}</p>
       {(primaryActionLabel ?? secondaryActionLabel) && (
         <div className="dw-licence-card__actions">

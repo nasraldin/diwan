@@ -18,9 +18,12 @@ import (
 
 	"connectrpc.com/connect/v2"
 	"connectrpc.com/connect/v2/connecthttp"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
 
 	authv1 "node/internal/gen/app/auth/v1"
 	"node/internal/gen/app/auth/v1/authv1connect"
+	workspacesv1 "node/internal/gen/app/workspaces/v1"
 	"node/internal/store/pgtest"
 )
 
@@ -84,20 +87,70 @@ func TestExternalNodeMigratesAndKeepsItsOwnerAcrossRestart(t *testing.T) {
 			t.Fatal("the signed-in owner should see the workspace listing tool")
 		}
 	})
+	const workspaceName = "Release planning"
+	token := first.GetSignIn().GetTokens().GetAccessToken()
+	var workspaceID string
+	t.Run("MCP creates a workspace through the running API", func(t *testing.T) {
+		t.Setenv("APP_ACCESS_TOKEN", token)
+		var created workspacesv1.CreateWorkspaceResponse
+		externalMCPCall(t, origin, "workspace.create-workspace", map[string]string{
+			"name": workspaceName, "color": "tile/teal", "icon": "Board", "defaultPresetId": "balanced",
+		}, &created)
+		item := created.GetWorkspace()
+		if item.GetName() != workspaceName || item.GetColor() != "tile/teal" ||
+			item.GetIcon() != "Board" || item.GetDefaultPresetId() != "balanced" || item.GetId() == "" {
+			t.Fatal("MCP did not return the saved workspace")
+		}
+		workspaceID = item.GetId()
+	})
 	stop()
 
-	restarted, _, _ := startExternalTestNode(t, ctx, client)
+	restarted, restartedOrigin, _ := startExternalTestNode(t, ctx, client)
 	assertExternalOwner(t, ctx, restarted, true)
+	t.Run("MCP reads the same workspace and settings after restart", func(t *testing.T) {
+		t.Setenv("APP_ACCESS_TOKEN", token)
+		var listed workspacesv1.ListWorkspacesResponse
+		externalMCPCall(t, restartedOrigin, "workspace.list-workspaces", nil, &listed)
+		items := listed.GetWorkspaces()
+		if len(items) != 1 || items[0].GetId() != workspaceID || items[0].GetName() != workspaceName ||
+			items[0].GetDefaultPresetId() != "balanced" {
+			t.Fatal("MCP did not read back the original workspace")
+		}
+	})
 }
 
-func externalMCPTools(t *testing.T, origin string) []string {
+func externalMCPCall(t *testing.T, origin, tool string, args map[string]string, out proto.Message) {
+	t.Helper()
+	request, err := json.Marshal(map[string]any{
+		"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+		"params": map[string]any{"name": tool, "arguments": args},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var reply struct {
+		Result struct {
+			IsError bool
+			Content []struct{ Text string }
+		}
+	}
+	externalMCP(t, origin, string(request), &reply)
+	if reply.Result.IsError || len(reply.Result.Content) != 1 {
+		t.Fatalf("MCP did not return a successful result for %s", tool)
+	}
+	if err := protojson.Unmarshal([]byte(reply.Result.Content[0].Text), out); err != nil {
+		t.Fatalf("MCP returned an invalid result for %s: %v", tool, err)
+	}
+}
+
+func externalMCP(t *testing.T, origin, request string, response any) {
 	t.Helper()
 	input, err := os.CreateTemp(t.TempDir(), "mcp-input")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer func() { _ = input.Close() }()
-	if _, err := io.WriteString(input, `{"jsonrpc":"2.0","id":1,"method":"tools/list"}`+"\n"); err != nil {
+	if _, err := io.WriteString(input, request+"\n"); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := input.Seek(0, io.SeekStart); err != nil {
@@ -110,14 +163,19 @@ func externalMCPTools(t *testing.T, origin string) []string {
 	if code := run([]string{"mcp", "--addr", origin}, &output, &stderr); code != 0 || stderr.Len() != 0 {
 		t.Fatalf("MCP exited with code %d or wrote unexpected diagnostics", code)
 	}
+	if err := json.NewDecoder(&output).Decode(response); err != nil {
+		t.Fatalf("MCP did not return JSON: %v", err)
+	}
+}
+
+func externalMCPTools(t *testing.T, origin string) []string {
+	t.Helper()
 	var response struct {
 		Result struct {
 			Tools []struct{ Name string }
 		}
 	}
-	if err := json.NewDecoder(&output).Decode(&response); err != nil {
-		t.Fatalf("MCP did not return a tool list: %v", err)
-	}
+	externalMCP(t, origin, `{"jsonrpc":"2.0","id":1,"method":"tools/list"}`, &response)
 	names := make([]string, 0, len(response.Result.Tools))
 	for _, tool := range response.Result.Tools {
 		names = append(names, tool.Name)
