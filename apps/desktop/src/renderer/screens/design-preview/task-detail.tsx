@@ -24,8 +24,17 @@ import { navigateWithinWorkflow } from "../../route.js";
 
 const phases = ["approval", "question", "running", "failed", "done"] as const;
 type Phase = (typeof phases)[number];
+const phaseTagTones = {
+  approval: "warning",
+  question: "warning",
+  running: "running",
+  failed: "danger",
+  done: "success",
+} as const;
 const detailTabs = ["overview", "diff", "runs", "activity", "discussion"] as const;
 type DetailTab = (typeof detailTabs)[number];
+const taskActions = ["agent", "provider", "pause", "split", "copy", "editor", "delete"] as const;
+type TaskAction = (typeof taskActions)[number];
 const evidence = [
   "refund_full_spec",
   "refund_partial_spec",
@@ -361,6 +370,31 @@ export function TaskDiscussion(): React.JSX.Element {
   );
 }
 
+function TaskPhaseAlert({
+  phase,
+  paused,
+  provider,
+}: Readonly<{
+  phase: Exclude<Phase, "question">;
+  paused: boolean;
+  provider: string;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const tones = { approval: "Warning", running: "Info", failed: "Error", done: "Info" } as const;
+  const tone = tones[phase];
+  if (paused) return <InlineAlert tone={tone} title={t("taskFrames.paused")} />;
+
+  const title =
+    phase === "done"
+      ? t("taskFrames.banner.done", { branch: "main" })
+      : t(`taskFrames.banner.${phase}`);
+  const body =
+    phase === "running"
+      ? t("taskFrames.bannerBody.running", { provider })
+      : t(`taskFrames.bannerBody.${phase}`);
+  return <InlineAlert tone={tone} title={title} body={body} />;
+}
+
 export function TaskDetailSheet({
   onClose,
   standalone = false,
@@ -405,6 +439,46 @@ export function TaskDetailSheet({
     }
   }
 
+  async function copyBranch(): Promise<void> {
+    try {
+      const copied = await desktop.dialog.copyText("agent/ajr-142");
+      setActionNote(t(copied ? "taskFrames.copied" : "taskFrames.copyRefused"));
+    } catch {
+      setActionNote(t("taskFrames.copyRefused"));
+    }
+  }
+
+  function performMenuAction(actionId: TaskAction): void {
+    setMenu(false);
+    switch (actionId) {
+      case "copy":
+        void copyBranch();
+        break;
+      case "split":
+        navigateWithinWorkflow("plan-feature");
+        break;
+      case "pause":
+        setPaused(true);
+        setPhase("running");
+        break;
+      case "agent":
+      case "provider":
+      case "editor":
+        setSelection(actionId === "agent" ? agent : provider);
+        setMenuDialog(actionId);
+        break;
+      case "delete":
+        break;
+    }
+  }
+
+  function saveMenuDialog(): void {
+    if (menuDialog === "agent") setAgent(selection);
+    if (menuDialog === "provider") setProvider(selection);
+    if (menuDialog === "editor") void copyBranch();
+    setMenuDialog(undefined);
+  }
+
   return (
     <SideSheetShell
       open
@@ -429,17 +503,7 @@ export function TaskDetailSheet({
       <div className="dw-review-section">
         <div className="dw-review-actions dw-preview-split">
           <div className="dw-review-actions">
-            <Tag
-              tone={
-                phase === "done"
-                  ? "success"
-                  : phase === "failed"
-                    ? "danger"
-                    : phase === "running"
-                      ? "running"
-                      : "warning"
-              }
-            >
+            <Tag tone={phaseTagTones[phase]}>
               {t(paused ? "workPreview.run.paused" : `taskFrames.phase.${phase}`)}
             </Tag>
             <Tag tone="warning">{t("taskFrames.priority")}</Tag>
@@ -461,37 +525,13 @@ export function TaskDetailSheet({
             role="group"
             aria-label={t("taskFrames.more")}
           >
-            {["agent", "provider", "pause", "split", "copy", "editor", "delete"].map((id) => (
+            {taskActions.map((id) => (
               <CapsuleButton
                 key={id}
                 variant="Plain"
                 disabled={id === "delete"}
                 onClick={() => {
-                  setMenu(false);
-                  if (id === "copy") {
-                    void desktop.dialog.copyText("agent/ajr-142").then(
-                      (success) => {
-                        setActionNote(t(success ? "taskFrames.copied" : "taskFrames.copyRefused"));
-                      },
-                      () => {
-                        setActionNote(t("taskFrames.copyRefused"));
-                      },
-                    );
-                    return;
-                  }
-                  if (id === "split") {
-                    navigateWithinWorkflow("plan-feature");
-                    return;
-                  }
-                  if (id === "pause") {
-                    setPaused(true);
-                    setPhase("running");
-                    return;
-                  }
-                  if (id === "agent" || id === "provider" || id === "editor") {
-                    setSelection(id === "agent" ? agent : provider);
-                    setMenuDialog(id);
-                  }
+                  performMenuAction(id);
                 }}
               >
                 {t(`taskFrames.menu.${id}`)}
@@ -519,21 +559,7 @@ export function TaskDetailSheet({
             }}
             primaryAction={{
               label: t(menuDialog === "editor" ? "taskFrames.menu.copy" : "common.save"),
-              onClick: () => {
-                if (menuDialog === "agent") setAgent(selection);
-                if (menuDialog === "provider") setProvider(selection);
-                if (menuDialog === "editor") {
-                  void desktop.dialog.copyText("agent/ajr-142").then(
-                    (success) => {
-                      setActionNote(t(success ? "taskFrames.copied" : "taskFrames.copyRefused"));
-                    },
-                    () => {
-                      setActionNote(t("taskFrames.copyRefused"));
-                    },
-                  );
-                }
-                setMenuDialog(undefined);
-              },
+              onClick: saveMenuDialog,
             }}
           >
             {menuDialog === "editor" ? (
@@ -613,23 +639,7 @@ export function TaskDetailSheet({
                   </CapsuleButton>
                 </form>
               ) : (
-                <InlineAlert
-                  tone={phase === "approval" ? "Warning" : phase === "failed" ? "Error" : "Info"}
-                  title={
-                    paused
-                      ? t("taskFrames.paused")
-                      : phase === "done"
-                        ? t("taskFrames.banner.done", { branch: "main" })
-                        : t(`taskFrames.banner.${phase}`)
-                  }
-                  body={
-                    paused
-                      ? undefined
-                      : phase === "running"
-                        ? t("taskFrames.bannerBody.running", { provider })
-                        : t(`taskFrames.bannerBody.${phase}`)
-                  }
-                />
+                <TaskPhaseAlert phase={phase} paused={paused} provider={provider} />
               )}
               {phase === "failed" && (
                 <TextArea

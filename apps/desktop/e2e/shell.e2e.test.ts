@@ -29,11 +29,7 @@ import type { ControlPlaneStatus } from "../src/node/status.js";
 import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
 import { controlNode, stopNode } from "../test/appnode.js";
 import { emptyAppDataDir, eventually } from "../test/helpers.js";
-import {
-  type RendererCoverage,
-  collectRendererCoverage,
-  rendererCoverageArgs,
-} from "../test/renderer-coverage.js";
+import { type RendererCoverage, collectRendererCoverage } from "../test/renderer-coverage.js";
 
 /**
  * Functional end-to-end tests for the desktop shell: origin security, sign-in,
@@ -153,7 +149,7 @@ async function apiJson(path: string, init: RequestInit = {}): Promise<unknown> {
 async function launch(dir: string): Promise<Page> {
   app = await _electron.launch({
     executablePath: ELECTRON,
-    args: [...rendererCoverageArgs(), APP_DIR],
+    args: [APP_DIR],
     env: { ...process.env, APP_DATA_DIR: dir, APP_RP_ID: "diwan.localhost" },
     timeout: 60_000,
   });
@@ -2423,6 +2419,58 @@ describe("desktop shell", () => {
     await surface.getByRole("tab", { name: copy["nav.board"], exact: true }).click();
     await table.waitFor({ state: "hidden" });
     await surface.getByText("Review deployment evidence", { exact: true }).waitFor();
+  });
+
+  it("carries retry instructions and a required answer into the next task run", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/design/task");
+    const task = page.locator(".dw-task-sheet");
+    const scenario = task.getByRole("combobox", { name: copy["languagesPreview.scenario"] });
+    await scenario.selectOption("failed");
+    await task.getByText(copy["taskFrames.banner.failed"], { exact: true }).waitFor();
+    const retryNote = "Check the refund calculation at the boundary.";
+    await task
+      .getByRole("textbox", { name: copy["taskFrames.retryNote"] })
+      .fill(`  ${retryNote}  `);
+    await task
+      .getByRole("button", { name: copy["controlPlane.action.retry"], exact: true })
+      .click();
+    await task.getByText(copy["taskFrames.nextInstructions"], { exact: true }).waitFor();
+    await task.getByText(retryNote, { exact: true }).waitFor();
+
+    await task.getByRole("button", { name: copy["taskFrames.more"], exact: true }).click();
+    const changeProvider = copy["taskFrames.menu.provider"];
+    await task.getByRole("button", { name: changeProvider, exact: true }).click();
+    const providerDialog = page.getByRole("dialog", { name: changeProvider, exact: true });
+    await providerDialog
+      .getByRole("combobox", { name: copy["workPreview.provider"] })
+      .selectOption("Codex");
+    await providerDialog.getByRole("button", { name: copy["common.save"], exact: true }).click();
+    await providerDialog.waitFor({ state: "hidden" });
+    await task
+      .getByText(copy["taskFrames.bannerBody.running"].replace("{provider}", "Codex"), {
+        exact: true,
+      })
+      .waitFor();
+
+    await scenario.selectOption("question");
+    const answer = task.getByRole("textbox", { name: copy["taskFrames.answer"] });
+    const send = task.getByRole("button", { name: copy["taskFrames.sendAnswer"], exact: true });
+    await answer.fill("   ");
+    expect(await send.isEnabled()).toBe(false);
+    const decision = "Use the time the booking was confirmed.";
+    await answer.fill(decision);
+    await send.click();
+    await task.getByText(decision, { exact: true }).waitFor();
+    expect(await task.getByText(retryNote, { exact: true }).count()).toBe(0);
+
+    await scenario.selectOption("done");
+    await task
+      .getByText(copy["taskFrames.banner.done"].replace("{branch}", "main"), {
+        exact: true,
+      })
+      .waitFor();
+    expect(await task.getByText(decision, { exact: true }).count()).toBe(0);
   });
 
   it("completes only the active mention and prevents choosing people without access", async () => {
