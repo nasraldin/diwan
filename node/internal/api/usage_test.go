@@ -321,3 +321,31 @@ func TestUsageRecoversAfterRepairedStoredLimits(t *testing.T) {
 		t.Fatalf("repaired limit returned %v", remaining)
 	}
 }
+
+func TestUsageAppliesBothLearnedLimitsToTheSameRollingWindow(t *testing.T) {
+	f := newUsageFixture(t, "2026-11-10T00:00:00Z")
+	run := f.start(t, f.claude, "Subscription work across midnight")
+	otherRun := f.start(t, f.codex, "Work on another account")
+
+	// The five-hour window starts at 19:00 UTC. The Dubai calendar day starts at 20:00 UTC.
+	f.record(t, run, f.claude, 1, "2026-11-09T19:00:00Z", usageSample{900, 0, 0, micro(9_000_000), false})
+	f.record(t, run, f.claude, 2, "2026-11-09T19:30:00Z", usageSample{100, 0, 0, micro(3_000_000), false})
+	f.record(t, run, f.claude, 3, "2026-11-10T00:00:00Z", usageSample{200, 50, 50, micro(5_000_000), false})
+	f.record(t, otherRun, f.codex, 1, "2026-11-09T23:00:00Z", usageSample{900, 0, 0, micro(9_000_000), true})
+
+	limits := `[{"window":"5h","limit":1000,"unit":"tokens","confidence":0.6},
+		{"window":"5h","limit":10,"unit":"usd","confidence":0.8}]`
+	if _, err := f.pool.Exec(t.Context(), `UPDATE provider_accounts SET limits = $1 WHERE id = $2`, limits, f.claude); err != nil {
+		t.Fatal(err)
+	}
+
+	account := accountIn(f.summary(t), f.claude)
+	sameTotals(t, "subscription usage today", account.GetUsage(), &usagev1.UsageTotals{
+		InputTokens: 200, OutputTokens: 50, CacheTokens: 50, EstimatedCostUsd: 5,
+	})
+	remaining := account.GetRemaining()
+	if remaining.GetWindow() != "5h" || remaining.GetUnit() != "usd" || remaining.GetLimit() != 10 ||
+		remaining.GetConfidence() != 0.8 || math.Abs(remaining.GetFractionLeft()-0.2) > 1e-10 {
+		t.Fatalf("the tighter cost limit should use $8 from the rolling window, got %v", remaining)
+	}
+}
