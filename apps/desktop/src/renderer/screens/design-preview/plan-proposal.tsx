@@ -57,6 +57,19 @@ const dependencies: Record<TaskKey, TaskKey[]> = {
   "P-6": ["P-4"],
 };
 
+const initialPaths: Partial<Record<TaskKey, string>> = {
+  "P-3": "src/billing/refund.ts, src/billing/rates.ts",
+  "P-5": "infra/**",
+};
+
+function initialCriteria(key: TaskKey, t: Translator["t"]): string {
+  if (key === "P-6") return "";
+  if (key === "P-3") {
+    return [1, 2, 3].map((i) => t(`planPreview.refundCriterion${String(i)}`)).join("\n");
+  }
+  return t("planPreview.fixtureCriterion");
+}
+
 function initialTasks(t: Translator["t"]): ProposedTask[] {
   return taskKeys.map((key, index) => ({
     key,
@@ -65,18 +78,8 @@ function initialTasks(t: Translator["t"]): ProposedTask[] {
     size: index === 0 || index > 3 ? "S" : "M",
     priority: "normal",
     after: dependencies[key],
-    criteria:
-      key === "P-6"
-        ? ""
-        : key === "P-3"
-          ? [1, 2, 3].map((i) => t(`planPreview.refundCriterion${String(i)}`)).join("\n")
-          : t("planPreview.fixtureCriterion"),
-    paths:
-      key === "P-3"
-        ? "src/billing/refund.ts, src/billing/rates.ts"
-        : key === "P-5"
-          ? "infra/**"
-          : "",
+    criteria: initialCriteria(key, t),
+    paths: initialPaths[key] ?? "",
     labels: key === "P-3" ? "backend, payments" : "",
     accepted: false,
   }));
@@ -402,11 +405,12 @@ export function PlanProposalPreview({
       const ready = task.criteria.trim() !== "";
       const id = `AJR-${String(151 + index)}`;
       const working = state !== "board" && readyToDispatch.includes(task);
+      const initialColumn = ready ? ("ready" as const) : ("backlog" as const);
       return {
         id,
         titleKey: "",
         title: task.title,
-        column: working ? ("working" as const) : ready ? ("ready" as const) : ("backlog" as const),
+        column: working ? ("working" as const) : initialColumn,
         ready,
       };
     });

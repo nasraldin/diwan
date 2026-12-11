@@ -284,10 +284,27 @@ func TestMachineRefusalFailsTheRun(t *testing.T) {
 	w := newWorld(t)
 	hub := &fakeHub{startErr: &channel.RunnerCommandFailedError{ErrorDetail: channel.RunnerCommandError{Code: "at_capacity", Message: "full"}}}
 	svc := &Service{Store: w.store, Runners: w.runners, Hub: hub, Events: w.log}
-	_, err := svc.Start(t.Context(), StartInput{RunnerID: w.runner, ProviderAccountID: w.account, Title: "Refund rules", Folder: "/tmp/rules", Prompt: "go"})
-	var refusal *Refusal
-	if !errors.As(err, &refusal) || refusal.Code != "run_refused" || refusal.Status != 409 {
-		t.Fatalf("err = %#v", err)
+	ctx := t.Context()
+	_, err := svc.Start(ctx, StartInput{RunnerID: w.runner, ProviderAccountID: w.account, Title: "Refund rules", Folder: "/tmp/rules", Prompt: "go"})
+	assertRefusal(t, err, 409, "run_refused")
+	if len(hub.specs) != 1 {
+		t.Fatalf("expected one start command, got %d", len(hub.specs))
+	}
+	id := hub.specs[0].RunID
+	run, err := w.store.Get(ctx, nil, id, false)
+	if err != nil || run == nil || run.Run.GetState() != "failed" || !run.Progress.MachineDone {
+		t.Fatalf("refused run remained active: %v, %v", run, err)
+	}
+	page, err := w.log.List(ctx, 0, 10)
+	if err != nil || len(page.Events) != 2 {
+		t.Fatalf("expected a creation and failure event, got %d: %v", len(page.Events), err)
+	}
+	for index, state := range []string{"starting", "failed"} {
+		event := page.Events[index]
+		fields := event.GetPayload().GetFields()
+		if event.GetType() != "run.updated" || fields["id"].GetStringValue() != id || fields["state"].GetStringValue() != state {
+			t.Fatalf("expected a %s update for %s, got %v", state, id, event)
+		}
 	}
 }
 
