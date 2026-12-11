@@ -3324,12 +3324,12 @@ describe("desktop shell", () => {
     }
   });
 
-  it("keeps Home run controls clickable next to activity in a narrow window", async () => {
+  it("keeps Home run controls clickable when the Side Workspace narrows the page", async () => {
     const copy = catalogs.en;
     const originalSize = await page.evaluate<{ width: number; height: number }>(
       "({ width: innerWidth, height: innerHeight })",
     );
-    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.setViewportSize({ width: 1200, height: 900 });
     const toggle = page
       .locator("header.dw-app__toolbar")
       .getByRole("button", { name: copy["sideWorkspace.toggle"], exact: true });
@@ -3351,11 +3351,13 @@ describe("desktop shell", () => {
       const content = home.locator(".dw-home-preview-main");
       const activity = home.locator(".dw-home-preview-aside");
       const row = content.locator(".dw-run-row").filter({ hasText: "AJR-147" });
-      const mainBounds = await content.boundingBox();
-      const activityBounds = await activity.boundingBox();
-      if (mainBounds === null || activityBounds === null)
-        throw new Error("Home content is missing");
-      expect(activityBounds.y).toBeGreaterThanOrEqual(mainBounds.y + mainBounds.height);
+      await activity.waitFor();
+      await expect
+        .poll(async () => {
+          const [main, rail] = await Promise.all([content.boundingBox(), activity.boundingBox()]);
+          return main !== null && rail !== null && rail.y >= main.y + main.height;
+        })
+        .toBe(true);
       const control = row.getByRole("button", { name: copy["run.action.pause"], exact: true });
       await control.click();
       await row.getByRole("button", { name: copy["run.action.resume"], exact: true }).waitFor();
