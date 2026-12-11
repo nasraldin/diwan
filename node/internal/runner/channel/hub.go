@@ -189,13 +189,14 @@ type Hub struct {
 	options HubOptions
 	logger  *slog.Logger
 
-	mu          sync.Mutex
-	connections map[string]*Connection // runnerID -> Connection
-	pending     []*pendingSocket
-	slotWaiters []*slotWaiter
-	verifying   int
-	stopped     bool
-	sweeperStop chan struct{}
+	mu             sync.Mutex
+	connections    map[string]*Connection // runnerID -> Connection
+	offlinePending map[string]struct{}
+	pending        []*pendingSocket
+	slotWaiters    []*slotWaiter
+	verifying      int
+	stopped        bool
+	sweeperStop    chan struct{}
 }
 
 // NewHub creates a new RunnerHub.
@@ -233,10 +234,11 @@ func NewHub(options HubOptions) *Hub {
 	}
 
 	return &Hub{
-		options:     options,
-		logger:      logger,
-		connections: make(map[string]*Connection),
-		sweeperStop: make(chan struct{}),
+		options:        options,
+		logger:         logger,
+		connections:    make(map[string]*Connection),
+		offlinePending: make(map[string]struct{}),
+		sweeperStop:    make(chan struct{}),
 	}
 }
 
@@ -292,6 +294,7 @@ func (h *Hub) Stop() {
 		openConns = append(openConns, c)
 	}
 	h.connections = make(map[string]*Connection)
+	h.offlinePending = nil
 	h.mu.Unlock()
 
 	for _, c := range openConns {
@@ -589,6 +592,7 @@ func (h *Hub) attach(socket Socket, runner *RunnerRecord) {
 	h.mu.Lock()
 	prev := h.connections[runner.Runner.Id]
 	h.connections[runner.Runner.Id] = conn
+	delete(h.offlinePending, runner.Runner.Id)
 	h.mu.Unlock()
 
 	if prev != nil {
@@ -623,7 +627,9 @@ func (h *Hub) attach(socket Socket, runner *RunnerRecord) {
 
 		if isCurrent && !stopped {
 			go func() {
-				_ = h.markOffline(context.Background(), runner.Runner.Id)
+				ctx, cancel := context.WithTimeout(context.Background(), offlineWriteTimeout)
+				defer cancel()
+				h.publishOffline(ctx, runner.Runner.Id)
 			}()
 		}
 	}()
@@ -1053,6 +1059,21 @@ func (h *Hub) syncOneLocalCli(ctx context.Context, tx Executor, runner *RunnerRe
 	return h.options.Store.UpdateAccount(ctx, tx, account.Account.Id, &state, &label)
 }
 
+const offlineWriteTimeout = 5 * time.Second
+
+// publishOffline keeps a failed state transition for the next sweep. The row and its event
+// still commit together, and a new connection supersedes a pending disconnect.
+func (h *Hub) publishOffline(ctx context.Context, runnerID string) {
+	if err := h.markOffline(ctx, runnerID); err == nil {
+		return
+	}
+	h.mu.Lock()
+	if !h.stopped && h.connections[runnerID] == nil {
+		h.offlinePending[runnerID] = struct{}{}
+	}
+	h.mu.Unlock()
+}
+
 func (h *Hub) markOffline(ctx context.Context, runnerID string) error {
 	return h.options.Store.WithTx(ctx, nil, func(tx Executor) error {
 		current, err := h.options.Store.Find(ctx, tx, runnerID, true)
@@ -1084,6 +1105,7 @@ func (h *Hub) Revoked(runnerID string) {
 	h.mu.Lock()
 	conn := h.connections[runnerID]
 	delete(h.connections, runnerID)
+	delete(h.offlinePending, runnerID)
 	h.mu.Unlock()
 
 	if conn == nil {
@@ -1243,10 +1265,23 @@ func (h *Hub) sweep(now time.Time) {
 			toDrop = append(toDrop, conn.socket)
 		}
 	}
+	pending := make([]string, 0, len(h.offlinePending))
+	for id := range h.offlinePending {
+		pending = append(pending, id)
+	}
+	clear(h.offlinePending)
 	h.mu.Unlock()
 
 	for _, s := range toDrop {
 		_ = s.Terminate()
+	}
+	if len(pending) == 0 {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), offlineWriteTimeout)
+	defer cancel()
+	for _, id := range pending {
+		h.publishOffline(ctx, id)
 	}
 }
 

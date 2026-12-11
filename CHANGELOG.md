@@ -149,6 +149,8 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- When publishing a disconnect fails, the node retries after the event store recovers so the machine does not stay listed as online ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
 - Reopening a completed task in the preview clears its previous pause. Policy explanations show the effective setting at each scope, and published wording stays searchable in the language editor ([#161](https://github.com/nasraldin/diwan/pull/161)).
 
 - The project setup preview keeps the organisation when importing an existing repository. Its workspace form applies the same name rules as the node ([#161](https://github.com/nasraldin/diwan/pull/161)).

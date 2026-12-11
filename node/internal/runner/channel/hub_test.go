@@ -533,6 +533,125 @@ func testAnswersHeartbeatsAndDisconnect(t *testing.T) {
 	}
 }
 
+func TestDisconnectPublishesOfflineWhenTheEventStoreRecovers(t *testing.T) {
+	env := newTestEnv(t)
+	runnerID, _, client := onlineTestRunner(t, env)
+	ctx := t.Context()
+	cursor, err := env.eventLog.Head(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := env.store.DB.Exec(ctx, `ALTER TABLE events ADD CONSTRAINT reject_runner_disconnect
+		CHECK (type <> 'runner.updated' OR payload->>'state' <> 'offline') NOT VALID`); err != nil {
+		t.Fatal(err)
+	}
+	disconnectAtEventWrite(t, env, client)
+
+	record, err := env.store.Find(ctx, nil, runnerID, false)
+	if err != nil || record == nil || record.Runner.GetState() != "online" {
+		t.Fatalf("a failed event write should roll the state back: %v", err)
+	}
+	if _, err := env.store.DB.Exec(ctx, `ALTER TABLE events DROP CONSTRAINT reject_runner_disconnect`); err != nil {
+		t.Fatal(err)
+	}
+	if err := client.Until(func() bool {
+		record, err := env.store.Find(ctx, nil, runnerID, false)
+		return err == nil && record != nil && record.Runner.GetState() == "offline"
+	}); err != nil {
+		t.Fatal("a disconnected runner never went offline after event writes recovered")
+	}
+
+	page, err := env.eventLog.List(ctx, cursor, 10)
+	if err != nil || len(page.Events) != 1 {
+		t.Fatalf("expected one disconnect event, got %v: %v", page.Events, err)
+	}
+	event := page.Events[0]
+	fields := event.GetPayload().GetFields()
+	if event.GetType() != "runner.updated" || fields["state"].GetStringValue() != "offline" ||
+		fields["id"].GetStringValue() != runnerID {
+		t.Fatalf("published the wrong disconnect event: %v", event)
+	}
+}
+
+func TestReconnectionSupersedesAnOfflineEventWaitingToBePublished(t *testing.T) {
+	env := newTestEnv(t, func(options *HubOptions) {
+		options.SweepInterval = time.Hour
+	})
+	runnerID, identity, client := onlineTestRunner(t, env)
+	ctx := t.Context()
+	if _, err := env.store.DB.Exec(ctx, `ALTER TABLE events ADD CONSTRAINT reject_runner_disconnect
+		CHECK (type <> 'runner.updated' OR payload->>'state' <> 'offline') NOT VALID`); err != nil {
+		t.Fatal(err)
+	}
+	disconnectAtEventWrite(t, env, client)
+	socket, reconnected := newMockSocket("127.0.0.1")
+	go env.hub.Accept(socket, "127.0.0.1")
+	if welcome, err := reconnected.Settled(signedAnswer(runnerID, identity)); err != nil || welcome != "welcome" {
+		t.Fatalf("reconnecting the existing runner: %s, %v", welcome, err)
+	}
+	reconnected.Send(helloMsg())
+	if err := reconnected.Until(func() bool { return env.hub.ReadyForCommands(runnerID) }); err != nil {
+		t.Fatal(err)
+	}
+
+	cursor, err := env.eventLog.Head(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := env.store.DB.Exec(ctx, `ALTER TABLE events DROP CONSTRAINT reject_runner_disconnect`); err != nil {
+		t.Fatal(err)
+	}
+	env.hub.sweep(time.Now())
+	record, err := env.store.Find(ctx, nil, runnerID, false)
+	if err != nil || record == nil || record.Runner.GetState() != "online" {
+		t.Fatalf("the disconnected socket marked its replacement offline: %v", err)
+	}
+	page, err := env.eventLog.List(ctx, cursor, 10)
+	if err != nil || len(page.Events) != 0 {
+		t.Fatalf("a reconnected runner should not publish an offline update: %v", err)
+	}
+}
+
+// Hold the log's write lock until the disconnect transaction is waiting to publish its event.
+func disconnectAtEventWrite(t *testing.T, env *testEnv, client *mockClient) {
+	t.Helper()
+	ctx := t.Context()
+	locker, err := env.store.DB.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = locker.Rollback(ctx) }()
+	if _, err := locker.Exec(ctx, "SELECT 1 FROM event_log_head FOR UPDATE"); err != nil {
+		t.Fatal(err)
+	}
+	var pid int32
+	if err := locker.QueryRow(ctx, "SELECT pg_backend_pid()").Scan(&pid); err != nil {
+		t.Fatal(err)
+	}
+	client.Close()
+	if err := client.Until(func() bool {
+		var waiting bool
+		err := env.store.DB.QueryRow(ctx, `SELECT EXISTS (
+			SELECT 1 FROM pg_stat_activity WHERE $1::int = ANY(pg_blocking_pids(pid))
+		)`, pid).Scan(&waiting)
+		return err == nil && waiting
+	}); err != nil {
+		t.Fatal("the disconnect did not attempt to publish the offline event")
+	}
+	if err := locker.Rollback(ctx); err != nil {
+		t.Fatal(err)
+	}
+	// The transaction must finish under the refusal before the test lifts it.
+	waiter, err := env.store.DB.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = waiter.Rollback(ctx) }()
+	if _, err := waiter.Exec(ctx, "SELECT 1 FROM event_log_head FOR UPDATE"); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func testDropsRunnerOnHeartbeatTimeout(t *testing.T) {
 	env := newTestEnv(t, func(o *HubOptions) {
 		// Drive the sweep after registration so a slow database cannot expire
