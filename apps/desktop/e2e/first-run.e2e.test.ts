@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { mkdir, readFile, rm } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
 import { createServer, type Server } from "node:http";
 import { createRequire } from "node:module";
@@ -450,6 +450,42 @@ describe("first run & sign-in", () => {
       expect(workspaces).toMatchObject({
         workspaces: [{ name: "Release engineering", defaultPresetId: "supervised" }],
       });
+    } finally {
+      await finish(app, dataDir);
+    }
+  }, 300_000);
+
+  it("retries real node startup after the invalid local configuration has been moved aside", async () => {
+    const dataDir = await emptyAppDataDir();
+    const program = join(dataDir, "node", "program");
+    const config = join(program, "node.json");
+    const rejectedConfig = "an incomplete node configuration\n";
+    await mkdir(program, { recursive: true, mode: 0o700 });
+    await writeFile(config, rejectedConfig, { mode: 0o600 });
+    const { app, page } = await launch(dataDir);
+    try {
+      await page.getByRole("button", { name: "Let’s start" }).click();
+      await page.locator('.dw-choice-card:has(input[value="this_mac"])').click();
+      await atB1(page);
+      const retry = page.getByRole("button", { name: "Try again", exact: true });
+      await retry.waitFor({ timeout: 90_000 });
+      const failed = await bridge(page, (appBridge) => appBridge.controlPlane.getStatus());
+      expect(failed.phase).toBe("failed");
+      expect(await readFile(config, "utf8")).toBe(rejectedConfig);
+
+      await rename(config, join(program, "node.json.previous"));
+      await retry.click();
+      await retry.waitFor({ state: "hidden" });
+      const address = await waitNodeReady(page);
+      const health = await fetch(new URL("/v1/health", address));
+      expect(await health.json()).toMatchObject({ status: "ok", database: "up" });
+      expect(await readFile(join(program, "node.json.previous"), "utf8")).toBe(rejectedConfig);
+
+      await say(page, OWNER.fullName);
+      await createOwner(page);
+      await panel(page).getByRole("button", { name: "Skip for now" }).click();
+      expect(await recoveryCodes(page)).toHaveLength(10);
+      expect(await owner(page)).toMatchObject({ email: OWNER.email });
     } finally {
       await finish(app, dataDir);
     }
