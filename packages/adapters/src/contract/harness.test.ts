@@ -53,6 +53,45 @@ describe("contract harness", () => {
     }
   });
 
+  it("takes the final unterminated stdin line before satisfying the EOF step", async () => {
+    const folder = await mkdtemp(join(tmpdir(), "diwan-cli-input-"));
+    cleanup.push(() => rm(folder, { recursive: true, force: true }));
+    const script = join(folder, "input.jsonl");
+    await writeFile(
+      script,
+      [
+        { stdin: { contains: ["first request"] } },
+        { stdout: "ready for the final request" },
+        { stdin: { contains: ["final request"] } },
+        { stdinEnd: true },
+        { stdout: "complete" },
+        { exit: 0 },
+      ]
+        .map((step) => JSON.stringify(step))
+        .join("\n"),
+    );
+    const cli = await fakeCli(script);
+    cleanup.push(() => cli.dispose());
+    const child = spawn(cli.executable, { stdio: ["pipe", "pipe", "pipe"] });
+    try {
+      const closed = once(child, "close");
+      const stdout = text(child.stdout);
+      const stderr = text(child.stderr);
+      child.stdin.write("first request\nfinal ");
+      await cli.until((record) => record.stdin.length === 1);
+      child.stdin.end("request");
+      expect(await closed).toEqual([0, null]);
+      expect(await stdout).toBe("ready for the final request\ncomplete\n");
+      expect(await stderr).toBe("");
+      expect(await cli.read()).toMatchObject({
+        stdin: ["first request", "final request"],
+        stdinEnded: true,
+      });
+    } finally {
+      child.kill();
+    }
+  });
+
   it("dispose ends the CLI even while a read is still pending after a timeout", async () => {
     const script = fileURLToPath(
       new URL("../claude-code/fixtures/2.1.319/unresponsive.synthesised.jsonl", import.meta.url),

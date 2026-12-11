@@ -199,6 +199,11 @@ function MemberInvite({
   );
 }
 
+function displayedMemberStatus(member: Member, showOutcomes: boolean): MemberState {
+  if (showOutcomes && member.state !== "removed") return outcomes[member.id] ?? member.state;
+  return member.state;
+}
+
 function memberSignInMethods(
   member: Member,
   state: MemberState,
@@ -267,8 +272,7 @@ function MemberDirectory({
           t("membersFrames.actions"),
         ]}
         rows={members.map((member) => {
-          const example = showOutcomes ? outcomes[member.id] : undefined;
-          const state = member.state === "removed" ? member.state : (example ?? member.state);
+          const state = displayedMemberStatus(member, showOutcomes);
           return {
             id: member.id,
             cells: [
@@ -471,7 +475,15 @@ export function MembersPreview(): React.JSX.Element {
             title={t("installation.signInMethods")}
             rows={
               person.state !== "active" && person.state !== "accepted"
-                ? [{ title: memberSignInMethods(person, person.state, t) }]
+                ? [
+                    {
+                      title: memberSignInMethods(
+                        person,
+                        displayedMemberStatus(person, showOutcomes),
+                        t,
+                      ),
+                    },
+                  ]
                 : [
                     { title: t("membersFrames.passkey"), end: t("membersFrames.methodSet") },
                     {

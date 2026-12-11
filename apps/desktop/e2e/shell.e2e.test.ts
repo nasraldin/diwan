@@ -1484,6 +1484,53 @@ describe("desktop shell", () => {
     await wizard.waitFor({ state: "hidden" });
   });
 
+  it("offers a retry for a renamed repository and keeps the organisation when importing it", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/projects/create");
+    const wizard = page.getByRole("dialog", { name: copy["wizard.title"], exact: true });
+    await wizard.getByRole("button", { name: copy["wizard.createAction"], exact: true }).click();
+    const conflict = wizard.getByRole("button", {
+      name: copy["provisionPreview.failed.title"],
+      exact: true,
+    });
+    await conflict.click();
+    const alreadyExists = (repo: string) =>
+      copy["provisionPreview.repoExists"].replace("{repo}", repo);
+    await wizard.getByText(alreadyExists("example/ajrly"), { exact: true }).waitFor();
+    await wizard
+      .getByRole("button", { name: copy["provisionPreview.rename"], exact: true })
+      .click();
+    const repository = wizard.getByRole("textbox", {
+      name: copy["wizard.code.repository"],
+      exact: true,
+    });
+    const retry = wizard.getByRole("button", { name: copy["provisionPreview.retry"], exact: true });
+    await repository.fill(" ");
+    expect(await retry.isEnabled()).toBe(false);
+    await repository.fill("ajrly-releases");
+    await retry.click();
+    await conflict.click();
+    await wizard.getByText(alreadyExists("example/ajrly-releases"), { exact: true }).waitFor();
+    await wizard
+      .getByRole("button", { name: copy["provisionPreview.useExisting"], exact: true })
+      .click();
+    await wizard
+      .getByText(copy["provisionPreview.import"].replace("{repo}", "example/ajrly-releases"), {
+        exact: true,
+      })
+      .waitFor();
+    const ready = wizard.getByRole("button", {
+      name: copy["provisionPreview.ready.title"],
+      exact: true,
+    });
+    await ready.and(wizard.locator("footer button")).click();
+    await wizard
+      .getByRole("heading", {
+        name: copy["projectFrames.provision.ready"].replace("{name}", "Ajrly"),
+      })
+      .waitFor();
+  });
+
   it("keeps the chosen starter, context, and limits when editing a new project draft", async () => {
     const copy = catalogs.en;
     await openProjectWizard();
@@ -1852,6 +1899,59 @@ describe("desktop shell", () => {
     await home.press("Enter");
     await page.waitForURL((url) => url.hash === "#/overview");
     await expect.poll(() => switcher.innerText()).toContain("Home");
+  });
+
+  it("validates workspace names and keeps a pause local to the chosen workspace", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/workspaces/manage");
+    const workspaces = page.locator(".dw-desktop-workflow");
+    const table = workspaces.getByRole("table", { name: copy["nav.workspaces"], exact: true });
+    const newWorkspace = copy["appPreview.newWorkspace"];
+    const create = workspaces.getByRole("button", { name: newWorkspace, exact: true });
+    const form = page.getByRole("dialog", { name: newWorkspace, exact: true });
+    const name = form.getByRole("textbox", { name: copy["installation.workspace"], exact: true });
+    const save = form.getByRole("button", { name: copy["common.save"], exact: true });
+    await create.click();
+    for (const invalid of ["work", "Drafts/2026", ".hidden"]) {
+      await name.fill(invalid);
+      expect(await save.isEnabled()).toBe(false);
+    }
+    await name.fill("  Cafe\u0301  ");
+    await save.click();
+    const added = table.getByRole("row").filter({ hasText: "Café" });
+    await added.getByRole("button", { name: "Café", exact: true }).waitFor();
+    await create.click();
+    await name.fill("cafe\u0301");
+    expect(await save.isEnabled()).toBe(false);
+    await form.getByRole("button", { name: copy["common.close"], exact: true }).click();
+
+    const active = copy["installation.active"];
+    const paused = copy["workPreview.run.paused"];
+    const work = table.getByRole("row").filter({
+      has: page.getByRole("button", { name: "Work", exact: true }),
+    });
+    const actions = work.getByRole("button", {
+      name: copy["appFrames.workspaceActions"].replace("{workspace}", "Work"),
+    });
+    const pause = copy["appPreview.pause"];
+    const confirm = page.getByRole("dialog", {
+      name: copy["appPreview.pauseTitle"].replace("{workspace}", "Work"),
+    });
+    const requestPause = async () => {
+      await actions.click();
+      await work.getByRole("button", { name: pause, exact: true }).click();
+    };
+    await requestPause();
+    await confirm.getByRole("button", { name: copy["common.cancel"], exact: true }).click();
+    await work.getByText(active, { exact: true }).waitFor();
+    await requestPause();
+    await confirm.getByRole("button", { name: pause, exact: true }).click();
+    await work.getByText(paused, { exact: true }).waitFor();
+    await added.getByText(active, { exact: true }).waitFor();
+
+    await actions.click();
+    await work.getByRole("button", { name: copy["appPreview.resume"], exact: true }).click();
+    await work.getByText(active, { exact: true }).waitFor();
   });
 
   it("shows the signed-in owner in installation Members", async () => {

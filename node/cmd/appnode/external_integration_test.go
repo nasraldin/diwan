@@ -20,6 +20,7 @@ import (
 	"connectrpc.com/connect/v2/connecthttp"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/reflect/protoreflect"
 
 	authv1 "node/internal/gen/app/auth/v1"
 	"node/internal/gen/app/auth/v1/authv1connect"
@@ -87,43 +88,57 @@ func TestExternalNodeMigratesAndKeepsItsOwnerAcrossRestart(t *testing.T) {
 			t.Fatal("the signed-in owner should see the workspace listing tool")
 		}
 	})
-	const workspaceName = "Release planning"
 	token := first.GetSignIn().GetTokens().GetAccessToken()
-	var workspaceID string
-	t.Run("MCP creates a workspace through the running API", func(t *testing.T) {
-		t.Setenv("APP_ACCESS_TOKEN", token)
-		var created workspacesv1.CreateWorkspaceResponse
-		externalMCPCall(t, origin, "workspace.create-workspace", map[string]string{
-			"name": workspaceName, "color": "tile/teal", "icon": "Board", "defaultPresetId": "balanced",
-		}, &created)
-		item := created.GetWorkspace()
-		if item.GetName() != workspaceName || item.GetColor() != "tile/teal" ||
-			item.GetIcon() != "Board" || item.GetDefaultPresetId() != "balanced" || item.GetId() == "" {
-			t.Fatal("MCP did not return the saved workspace")
-		}
-		workspaceID = item.GetId()
-	})
+	t.Setenv("APP_ACCESS_TOKEN", token)
+	workspaceID := createWorkspaceThroughMCP(t, origin)
 	stop()
 
 	restarted, restartedOrigin, _ := startExternalTestNode(t, ctx, client)
 	assertExternalOwner(t, ctx, restarted, true)
-	t.Run("MCP reads the same workspace and settings after restart", func(t *testing.T) {
-		t.Setenv("APP_ACCESS_TOKEN", token)
-		var listed workspacesv1.ListWorkspacesResponse
-		externalMCPCall(t, restartedOrigin, "workspace.list-workspaces", nil, &listed)
-		items := listed.GetWorkspaces()
-		if len(items) != 1 || items[0].GetId() != workspaceID || items[0].GetName() != workspaceName ||
-			items[0].GetDefaultPresetId() != "balanced" {
-			t.Fatal("MCP did not read back the original workspace")
-		}
-	})
+	checkWorkspaceThroughMCP(t, restartedOrigin, workspaceID)
 }
 
-func externalMCPCall(t *testing.T, origin, tool string, args map[string]string, out proto.Message) {
+const mcpWorkspaceName = "Release planning"
+
+func createWorkspaceThroughMCP(t *testing.T, origin string) string {
 	t.Helper()
+	request := &workspacesv1.CreateWorkspaceRequest{
+		Name: mcpWorkspaceName, Icon: "Board", DefaultPresetId: "balanced",
+	}
+	message := request.ProtoReflect()
+	colour := message.Descriptor().Fields().ByNumber(2)
+	message.Set(colour, protoreflect.ValueOfString("tile/teal"))
+	var created workspacesv1.CreateWorkspaceResponse
+	externalMCPCall(t, origin, "workspace.create-workspace", request, &created)
+	item := created.GetWorkspace()
+	if item.GetName() != request.GetName() || item.GetColor() != request.GetColor() ||
+		item.GetIcon() != request.GetIcon() || item.GetDefaultPresetId() != request.GetDefaultPresetId() ||
+		item.GetId() == "" {
+		t.Fatal("MCP did not return the saved workspace")
+	}
+	return item.GetId()
+}
+
+func checkWorkspaceThroughMCP(t *testing.T, origin, workspaceID string) {
+	t.Helper()
+	var listed workspacesv1.ListWorkspacesResponse
+	externalMCPCall(t, origin, "workspace.list-workspaces", &workspacesv1.ListWorkspacesRequest{}, &listed)
+	items := listed.GetWorkspaces()
+	if len(items) != 1 || items[0].GetId() != workspaceID || items[0].GetName() != mcpWorkspaceName ||
+		items[0].GetDefaultPresetId() != "balanced" {
+		t.Fatal("MCP did not read back the original workspace")
+	}
+}
+
+func externalMCPCall(t *testing.T, origin, tool string, args, out proto.Message) {
+	t.Helper()
+	arguments, err := protojson.Marshal(args)
+	if err != nil {
+		t.Fatal(err)
+	}
 	request, err := json.Marshal(map[string]any{
 		"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-		"params": map[string]any{"name": tool, "arguments": args},
+		"params": map[string]any{"name": tool, "arguments": json.RawMessage(arguments)},
 	})
 	if err != nil {
 		t.Fatal(err)

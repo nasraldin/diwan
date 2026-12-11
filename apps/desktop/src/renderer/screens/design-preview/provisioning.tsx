@@ -80,6 +80,47 @@ function provisioningLabel(
   return t(`provisionPreview.step.${step}`);
 }
 
+function RepositoryConflict({
+  repository,
+  name,
+  onRename,
+  onImport,
+}: Readonly<{
+  repository: string;
+  name: string;
+  onRename: (name: string) => void;
+  onImport: () => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const [renaming, setRenaming] = useState(false);
+  return (
+    <>
+      <InlineAlert
+        tone="Error"
+        title={t("provisionPreview.repoExists", { repo: repository })}
+        body={t("provisionPreview.repoExistsLead")}
+        primary={{
+          label: t("provisionPreview.rename"),
+          onClick: () => {
+            setRenaming(true);
+          },
+        }}
+        secondary={{ label: t("provisionPreview.useExisting"), onClick: onImport }}
+      />
+      {renaming && (
+        <TextField
+          label={t("wizard.code.repository")}
+          dir="ltr"
+          value={name}
+          onChange={(event) => {
+            onRename(event.currentTarget.value);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
 export function ProvisioningPreview({
   draft,
   onBoard,
@@ -92,7 +133,6 @@ export function ProvisioningPreview({
   const { t } = useT();
   const [state, setState] = useState<State>("running");
   const [open, setOpen] = useState(true);
-  const [renaming, setRenaming] = useState(false);
   const [repo, setRepo] = useState(() => initialRepository(draft));
   const [source, setSource] = useState<"new" | "import">(
     draft?.mode === "import" ? "import" : "new",
@@ -102,7 +142,8 @@ export function ProvisioningPreview({
   const localOnly = draft !== undefined && draft.mode !== "import" && !hasHostedRepository(draft);
   const projectWork = localOnly ? (["repo", "instructions", "board"] as const) : work;
   const runningIndex = localOnly ? 1 : 4;
-  const repository = source === "new" && draft?.owner ? `${draft.owner}/${repo}` : repo;
+  const owner = draft?.mode === "import" ? undefined : draft?.owner;
+  const repository = owner ? `${owner}/${repo.trim()}` : repo.trim();
   const orderedSteps = steps.filter(
     (step) => step !== "starter" || (draft?.mode ?? "new") === "new",
   );
@@ -113,7 +154,6 @@ export function ProvisioningPreview({
 
   function show(next: State): void {
     setState(next);
-    setRenaming(false);
     setOpen(true);
   }
 
@@ -140,7 +180,7 @@ export function ProvisioningPreview({
 
   return (
     <>
-      {onDismiss === undefined && stateActions}
+      {!open && onDismiss === undefined && stateActions}
       <ModalShell
         open={open}
         onOpenChange={(next) => {
@@ -167,12 +207,8 @@ export function ProvisioningPreview({
         </aside>
         <div className="dw-project-wizard__stage">
           <div className="dw-project-wizard__scroll">
-            {onDismiss && (
-              <>
-                <InlineAlert tone="Info" title={t("desktopWorkflow.sample")} />
-                {stateActions}
-              </>
-            )}
+            {onDismiss && <InlineAlert tone="Info" title={t("desktopWorkflow.sample")} />}
+            {stateActions}
             <header className="dw-project-wizard__intro">
               <p className="dw-type-overline dw-text-accent">{t("provisionPreview.progress")}</p>
               <h2 className="dw-type-title-l">
@@ -203,36 +239,15 @@ export function ProvisioningPreview({
                       {...(progress === "done" && detail ? { detail } : {})}
                     />
                     {progress === "failed" && !localOnly && (
-                      <>
-                        <InlineAlert
-                          tone="Error"
-                          title={t("provisionPreview.repoExists", { repo: repository })}
-                          body={t("provisionPreview.repoExistsLead")}
-                          primary={{
-                            label: t("provisionPreview.rename"),
-                            onClick: () => {
-                              setRenaming(true);
-                            },
-                          }}
-                          secondary={{
-                            label: t("provisionPreview.useExisting"),
-                            onClick: () => {
-                              setSource("import");
-                              show("running");
-                            },
-                          }}
-                        />
-                        {renaming && (
-                          <TextField
-                            label={t("wizard.code.repository")}
-                            dir="ltr"
-                            value={repo}
-                            onChange={(event) => {
-                              setRepo(event.currentTarget.value);
-                            }}
-                          />
-                        )}
-                      </>
+                      <RepositoryConflict
+                        repository={repository}
+                        name={repo}
+                        onRename={setRepo}
+                        onImport={() => {
+                          setSource("import");
+                          show("running");
+                        }}
+                      />
                     )}
                   </div>
                 );

@@ -122,18 +122,22 @@ process.stdin.on("end", () => {
   wake?.();
 });
 
-/** Waits until `ready()` holds, or gives up after WAIT_LIMIT_MS. */
+/** Wakes when stdin changes, or gives up after WAIT_LIMIT_MS. */
 async function until(ready: () => boolean, what: string): Promise<void> {
-  const deadline = Date.now() + WAIT_LIMIT_MS;
-  while (!ready()) {
-    if (Date.now() > deadline) {
-      return exitAfterOutput(98, "", `fake-cli: timed out waiting for ${what}\n`);
-    }
-    await new Promise<void>((resolve) => {
-      wake = resolve;
-      setTimeout(resolve, 50);
-    });
-  }
+  if (ready()) return;
+  const received = await new Promise<boolean>((resolve) => {
+    const timer = setTimeout(() => {
+      wake = undefined;
+      resolve(false);
+    }, WAIT_LIMIT_MS);
+    wake = () => {
+      if (!ready()) return;
+      clearTimeout(timer);
+      wake = undefined;
+      resolve(true);
+    };
+  });
+  if (!received) await exitAfterOutput(98, "", `fake-cli: timed out waiting for ${what}\n`);
 }
 
 /** Writes and waits until the pipe took it, so output order and backpressure are real. */

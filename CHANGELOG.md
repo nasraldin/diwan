@@ -149,6 +149,8 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- The project setup preview keeps the organisation when importing an existing repository. Its workspace form applies the same name rules as the node ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
 - The node shuts down PostgreSQL if it cannot save its process record, so startup can be retried after the folder is repaired ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The Usage preview keeps budget warnings in their project, and the System licence preview clears the expiry when a licence is removed ([#161](https://github.com/nasraldin/diwan/pull/161)).
 
