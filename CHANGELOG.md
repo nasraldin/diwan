@@ -155,6 +155,9 @@ Every change people using the app would notice, newest first. The format follows
 - Reinstalling the node preserves an unreadable previous configuration and reports the error before replacing the binary ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The Usage period buttons announce the selected period to assistive technology ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The Usage chart keeps each run’s cost attached to its own bar when a resumed run shares the same task key ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Use the arrow keys to move through the workspace chooser, Enter to switch workspaces, and Escape to return to the chooser button ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The Usage chart keeps each billing category in its own segment when a second cost type appears ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Opening Diwan again keeps one window and lets startup finish before the window opens ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The Inbox preview keeps item shortcuts inside the selected tab’s content ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Form fields announce their active validation errors and busy states to assistive technology ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The module preview opens the Local models update review from the matching module ([#161](https://github.com/nasraldin/diwan/pull/161)).
