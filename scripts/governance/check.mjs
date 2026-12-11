@@ -7,9 +7,10 @@
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, posix, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GIT } from "./git-path.mjs";
+import { checkMarkdownLinks } from "./markdown-links.mjs";
 import { checkChangelog, checkGuide } from "./pull-request.mjs";
 import { secretsOutsideRelease } from "./release-secrets.mjs";
 import { validatePolicy } from "./policy.mjs";
@@ -28,22 +29,6 @@ const markdown = files.filter((path) => path.endsWith(".md") || path.endsWith(".
 
 const problems = [];
 const report = (path, message) => problems.push(`${path}: ${message}`);
-
-/** The lines of a Markdown file outside fenced code blocks, with their line numbers. */
-function prose(text) {
-  const lines = [];
-  let fence = null;
-  text.split("\n").forEach((line, index) => {
-    const marker = /^\s*(`{3,}|~{3,})/.exec(line);
-    if (marker !== null) {
-      if (fence === null) fence = marker[1][0];
-      else if (marker[1][0] === fence) fence = null;
-      return;
-    }
-    if (fence === null) lines.push({ line: line.replace(/`[^`]*`/g, ""), number: index + 1 });
-  });
-  return lines;
-}
 
 // 1. One instruction source: every agent adapter is short and points at AGENTS.md.
 const ADAPTERS = [
@@ -141,131 +126,7 @@ try {
 }
 
 // 4. Local Markdown links point at files that exist, and at headings that exist in them.
-/** Markdown `[text](url)` at `i`, or null. */
-function takeMarkdownLink(title, i) {
-  if (title[i] !== "[") return null;
-  const close = title.indexOf("]", i + 1);
-  if (close === -1 || title[close + 1] !== "(") return null;
-  const end = title.indexOf(")", close + 2);
-  if (end === -1) return null;
-  return { text: title.slice(i + 1, close), next: end + 1 };
-}
-
-/** HTML tag at `i` (same line), or null. */
-function takeHtmlTag(title, i) {
-  if (title[i] !== "<") return null;
-  const gt = title.indexOf(">", i + 1);
-  if (gt === -1 || title.slice(i + 1, gt).includes("\n")) return null;
-  return { next: gt + 1 };
-}
-
-/** Drop Markdown links and HTML tags from a heading title (no nested-quantifier regex). */
-function stripHeadingMarkup(title) {
-  let out = "";
-  let i = 0;
-  while (i < title.length) {
-    const link = takeMarkdownLink(title, i);
-    if (link !== null) {
-      out += link.text;
-      i = link.next;
-      continue;
-    }
-    const tag = takeHtmlTag(title, i);
-    if (tag !== null) {
-      i = tag.next;
-      continue;
-    }
-    out += title[i];
-    i += 1;
-  }
-  return out;
-}
-
-/** GitHub heading slug base for one Markdown line, or null if it is not a heading. */
-function headingSlugBase(line) {
-  let level = 0;
-  while (level < 6 && line[level] === "#") level += 1;
-  if (level === 0 || level >= line.length) return null;
-  const afterHash = line[level];
-  if (afterHash !== " " && afterHash !== "\t") return null;
-  let title = line.slice(level).trim();
-  while (title.endsWith("#")) title = title.slice(0, -1).trimEnd();
-  return stripHeadingMarkup(title)
-    .toLowerCase()
-    .replaceAll(/[^\p{L}\p{N}\p{M}\p{Pc} -]/gu, "")
-    .replaceAll(" ", "-");
-}
-
-/** First unused GitHub-style slug for `base` in `found`. */
-function uniqueSlug(found, base) {
-  let slug = base;
-  let suffix = 0;
-  while (found.has(slug)) {
-    suffix += 1;
-    slug = `${base}-${suffix}`;
-  }
-  return slug;
-}
-
-/** GitHub's heading anchors for a Markdown file: lower case, punctuation dropped, spaces to "-". */
-const anchorCache = new Map();
-function anchors(path) {
-  if (!anchorCache.has(path)) {
-    const found = new Set();
-    const text = read(path);
-    for (const { line } of proseWithCode(text)) {
-      const base = headingSlugBase(line);
-      if (base === null) continue;
-      found.add(uniqueSlug(found, base));
-    }
-    for (const [, id] of text.matchAll(/<a\s+(?:id|name)="([^"]+)"/g)) found.add(id);
-    anchorCache.set(path, found);
-  }
-  return anchorCache.get(path);
-}
-/** Like `prose`, but keeps inline code, which is part of a heading's anchor. */
-function proseWithCode(text) {
-  const lines = [];
-  let fence = null;
-  for (const line of text.split("\n")) {
-    const marker = /^\s*(`{3,}|~{3,})/.exec(line);
-    if (marker !== null) {
-      if (fence === null) fence = marker[1][0];
-      else if (marker[1][0] === fence) fence = null;
-      continue;
-    }
-    if (fence === null) lines.push({ line });
-  }
-  return lines;
-}
-for (const path of markdown) {
-  for (const { line, number } of prose(read(path))) {
-    for (const [, raw] of line.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
-      if (/^[a-z][a-z0-9+.-]*:/i.test(raw)) continue;
-      const [file, fragment] = raw.split("#");
-      let target;
-      let heading;
-      try {
-        target = decodeURIComponent(file.split("?")[0]);
-        heading = fragment === undefined ? "" : decodeURIComponent(fragment).toLowerCase();
-      } catch {
-        report(`${path}:${number}`, "malformed escape in Markdown link");
-        continue;
-      }
-      let resolved;
-      if (target.length === 0) resolved = path;
-      else if (target.startsWith("/")) resolved = target.slice(1);
-      else resolved = posix.normalize(posix.join(posix.dirname(path), target));
-      if (!existsSync(join(root, resolved))) {
-        report(`${path}:${number}`, `broken link ${raw}`);
-      } else if (heading.length > 0 && /\.mdc?$/.test(resolved)) {
-        if (!anchors(resolved).has(heading)) {
-          report(`${path}:${number}`, `no heading for ${raw}`);
-        }
-      }
-    }
-  }
-}
+checkMarkdownLinks(root, markdown, report);
 
 // 5. Every Mermaid block starts with a diagram type Mermaid knows.
 const MERMAID = new Set(

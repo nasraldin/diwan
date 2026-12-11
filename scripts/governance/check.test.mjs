@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { it } from "node:test";
 
 import { GIT } from "./git-path.mjs";
+import { checkMarkdownLinks } from "./markdown-links.mjs";
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), "diwan-governance-"));
@@ -19,6 +20,7 @@ function fixture(t) {
     ".github/CODEOWNERS",
     "scripts/governance/check.mjs",
     "scripts/governance/git-path.mjs",
+    "scripts/governance/markdown-links.mjs",
     "scripts/governance/pull-request.mjs",
     "scripts/governance/release-secrets.mjs",
     "scripts/governance/policy.mjs",
@@ -61,7 +63,7 @@ function fixture(t) {
       encoding: "utf8",
     });
   };
-  return { write, commit, run };
+  return { root, write, commit, run };
 }
 
 it("reports broken links in Arabic Markdown filenames", (t) => {
@@ -85,8 +87,31 @@ it("reports malformed local links and keeps checking other headings", (t) => {
       "[Broken escape in the path](الدليل%no.md)",
       "[Broken escape in the heading](#%D8)",
       "[Missing heading](#لا-يوجد)",
+      "[Absolute link](/docs/مرجع.md?view=plain#الإشارات)",
+      "[Relative link](مرجع.md#extra)",
+      "[Quoted heading](مرجع.md#عنوان-البرنامج)",
+      "[External documentation](https://example.com/)",
+      "`[Ignored inline link](not-found.md)`",
+      "~~~md",
+      "[Ignored example link](not-found.md)",
+      "~~~",
+      "[Missing page](missing.md)",
     ].join("\n"),
   );
+  repo.write(
+    "docs/مرجع.md",
+    '# الإشارات\n## عنوان [البرنامج](https://example.com/)\n## إعداد <code>المضيف</code>\n<a id="extra"></a>\n',
+  );
+  const problems = [];
+  checkMarkdownLinks(repo.root, ["docs/الدليل.md"], (where, message) => {
+    problems.push([where, message]);
+  });
+  assert.deepEqual(problems, [
+    ["docs/الدليل.md:6", "malformed escape in Markdown link"],
+    ["docs/الدليل.md:7", "malformed escape in Markdown link"],
+    ["docs/الدليل.md:8", "no heading for #لا-يوجد"],
+    ["docs/الدليل.md:17", "broken link missing.md"],
+  ]);
   const result = repo.run();
   assert.equal(result.status, 1);
   assert.match(result.stderr, /docs\/الدليل\.md:6: malformed escape in Markdown link/);
