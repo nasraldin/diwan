@@ -234,11 +234,12 @@ if (!app.requestSingleInstanceLock()) {
     });
   }
 
-  void initializeDesktop();
+  // Electron emits ready after the main entry point finishes evaluating.
+  app.once("ready", () => {
+    void initializeDesktop();
+  });
 
   async function initializeDesktop(): Promise<void> {
-    // The ESM entry must finish evaluating before Electron emits ready.
-    await app.whenReady();
     // A packaged app carries its icon (electron-builder); a development run would show
     // Electron's own in the Dock.
     if (!app.isPackaged && process.platform === "darwin") {
