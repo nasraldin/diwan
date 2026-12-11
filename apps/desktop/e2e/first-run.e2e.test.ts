@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { mkdir, readFile, rm } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
 import { createServer, type Server } from "node:http";
@@ -5,7 +6,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { CreateOwnerResult } from "@diwan/contracts";
+import { CreateOwnerResult, TotpEnrolment } from "@diwan/contracts";
 import { type ElectronApplication, type Locator, type Page, _electron } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -185,7 +186,7 @@ const bridge = <T>(page: Page, run: (app: DesktopApi) => Promise<T>): Promise<T>
 
 async function provisionOwnerAndWorkspace(
   page: Page,
-): Promise<{ serverUrl: string; recoveryCode: string }> {
+): Promise<{ serverUrl: string; recoveryCode: string; accessToken: string }> {
   await page.evaluate(() => (globalThis as unknown as AppWindow).app.connection.useThisMac());
   const serverUrl = await waitNodeReady(page);
   const created = await fetch(`${serverUrl}/v1/owner`, {
@@ -211,7 +212,28 @@ async function provisionOwnerAndWorkspace(
     }),
   });
   expect(workspace.status).toBe(201);
-  return { serverUrl, recoveryCode };
+  return { serverUrl, recoveryCode, accessToken: createdJson.tokens.accessToken };
+}
+
+/** Generates a code for the temporary authenticator enrolled by the test. */
+function authenticatorCode(secret: string, step: number): string {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const bytes: number[] = [];
+  let value = 0;
+  let bits = 0;
+  for (const digit of secret) {
+    value = (value << 5) | alphabet.indexOf(digit);
+    bits += 5;
+    if (bits >= 8) {
+      bits -= 8;
+      bytes.push((value >>> bits) & 255);
+    }
+  }
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(step));
+  const digest = createHmac("sha1", Buffer.from(bytes)).update(counter).digest();
+  const offset = digest.readUInt8(digest.length - 1) & 15;
+  return String((digest.readUInt32BE(offset) & 0x7fff_ffff) % 1_000_000).padStart(6, "0");
 }
 
 /** True when `element` has the focus (runs in the page; no DOM types in this tsconfig). */
@@ -912,6 +934,71 @@ describe("first run & sign-in", () => {
       ).toMatchObject({
         phase: "stopped",
       });
+    } finally {
+      try {
+        if (client !== undefined && running.includes(client.app)) await close(client.app);
+        if (running.includes(server.app)) await close(server.app);
+      } finally {
+        await Promise.all([stopNode(serverDir), stopNode(clientDir)]);
+      }
+    }
+  }, 360_000);
+
+  it("requires an unused two-step code when signing in on a new device", async () => {
+    const serverDir = await emptyAppDataDir();
+    const clientDir = await emptyAppDataDir();
+    const server = await launch(serverDir);
+    let client: Awaited<ReturnType<typeof launch>> | undefined;
+    try {
+      const { serverUrl, accessToken } = await provisionOwnerAndWorkspace(server.page);
+      const headers = {
+        authorization: `Bearer ${accessToken}`,
+        "content-type": "application/json",
+        "Connect-Protocol-Version": "1",
+      };
+      const auth = `${serverUrl}/app.auth.v1.AuthService`;
+      const enrolment = await fetch(`${auth}/StartTotpEnrolment`, {
+        method: "POST",
+        headers,
+        body: "{}",
+      });
+      expect(enrolment.status).toBe(200);
+      const { secret } = TotpEnrolment.parse(await enrolment.json());
+      const enrolmentStep = Math.floor(Date.now() / 30_000);
+      const enrolledCode = authenticatorCode(secret, enrolmentStep);
+      const confirmation = await fetch(`${auth}/ConfirmTotp`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ code: enrolledCode }),
+      });
+      expect(confirmation.status).toBe(200);
+      await close(server.app);
+
+      client = await launch(clientDir);
+      const { page } = client;
+      await page.getByRole("button", { name: "Let’s start" }).click();
+      await page.locator('.dw-choice-card:has(input[value="server"])').click();
+      await say(page, serverUrl);
+      await reply(page, "Sign in instead").click();
+      const password = page.locator('input[type="password"]');
+      await password.fill(OWNER.password);
+      await password.press("Enter");
+      const code = page.getByRole("textbox", { name: "Two-step code" });
+      await code.waitFor();
+      expect(await page.locator(".dw-app").isVisible()).toBe(false);
+
+      await code.fill(enrolledCode);
+      await code.press("Enter");
+      await page.getByText(/That two-step code didn’t work/u).waitFor();
+      expect(await page.locator(".dw-app").isVisible()).toBe(false);
+
+      await expect
+        .poll(() => Math.floor(Date.now() / 30_000), { timeout: 35_000 })
+        .toBeGreaterThan(enrolmentStep);
+      await code.fill(authenticatorCode(secret, Math.floor(Date.now() / 30_000)));
+      await code.press("Enter");
+      await page.locator(".dw-app").waitFor();
+      expect(await owner(page)).toMatchObject({ twoStepEnabled: true });
     } finally {
       try {
         if (client !== undefined && running.includes(client.app)) await close(client.app);
