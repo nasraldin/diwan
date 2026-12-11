@@ -76,15 +76,24 @@ record({
   pid: process.pid,
 });
 
-for (const step of steps) {
-  if ("respond" in step && JSON.stringify(step.respond.args) === JSON.stringify(args)) {
-    if (step.respond.stdout !== undefined) process.stdout.write(step.respond.stdout);
-    if (step.respond.stderr !== undefined) process.stderr.write(step.respond.stderr);
-    process.exitCode = step.respond.exit;
-    // Let the writes drain, then exit with the code.
-    process.stdout.end(() => process.exit(step.respond.exit));
-    await new Promise(() => undefined);
-  }
+async function exitAfterOutput(code: number, stdout = "", stderr = ""): Promise<never> {
+  const finish = (stream: NodeJS.WriteStream, text: string) =>
+    new Promise<void>((resolve) => {
+      stream.end(text, () => {
+        resolve();
+      });
+    });
+  await Promise.all([finish(process.stdout, stdout), finish(process.stderr, stderr)]);
+  process.exit(code);
+}
+
+const requestedArgs = JSON.stringify(args);
+const response = steps.find(
+  (step) => "respond" in step && JSON.stringify(step.respond.args) === requestedArgs,
+);
+if (response !== undefined && "respond" in response) {
+  const { exit, stdout, stderr } = response.respond;
+  await exitAfterOutput(exit, stdout, stderr);
 }
 
 const lines: string[] = [];
@@ -118,8 +127,7 @@ async function until(ready: () => boolean, what: string): Promise<void> {
   const deadline = Date.now() + WAIT_LIMIT_MS;
   while (!ready()) {
     if (Date.now() > deadline) {
-      process.stderr.write(`fake-cli: timed out waiting for ${what}\n`);
-      process.exit(98);
+      return exitAfterOutput(98, "", `fake-cli: timed out waiting for ${what}\n`);
     }
     await new Promise<void>((resolve) => {
       wake = resolve;
@@ -136,6 +144,7 @@ const write = (stream: NodeJS.WriteStream, text: string): Promise<void> =>
   });
 
 let active = true;
+let status = 0;
 for (const step of steps) {
   if ("when" in step) {
     const { argsInclude, argsExclude } = step.when;
@@ -172,11 +181,11 @@ for (const step of steps) {
   } else if ("sleep" in step) {
     await new Promise((resolve) => setTimeout(resolve, step.sleep));
   } else if ("exit" in step) {
-    process.stdout.end(() => process.exit(step.exit));
-    await new Promise(() => undefined);
+    status = step.exit;
+    break;
   } else {
     setInterval(() => undefined, 60_000);
     await new Promise(() => undefined);
   }
 }
-process.exit(0);
+await exitAfterOutput(status);
