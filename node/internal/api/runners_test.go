@@ -609,6 +609,33 @@ func TestRunnerChannelWebSocket(t *testing.T) {
 	}
 	checkRunnerEventAppend(t, n, ws, runStore, nextRunID)
 	checkRunnerScanKeepsDisabledAccount(t, n, ws, runnerID, account.GetId())
+	checkRunnerClosePublishesOffline(t, n, ws, runnerID)
+}
+
+func checkRunnerClosePublishesOffline(t *testing.T, n *node, ws *websocket.Conn, runnerID string) {
+	t.Helper()
+	ctx := t.Context()
+	cursor, err := n.runner.EventLog.Head(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ws.Close(); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, func() bool {
+		runner, err := n.store.Find(ctx, nil, runnerID, false)
+		return err == nil && runner != nil && runner.Runner.GetState() == "offline"
+	}, "the runner stayed online after disconnecting")
+	page, err := n.runner.EventLog.List(ctx, cursor, 10)
+	if err != nil || len(page.Events) != 1 {
+		t.Fatalf("disconnect should publish one update, got %v: %v", page.Events, err)
+	}
+	event := page.Events[0]
+	fields := event.GetPayload().GetFields()
+	if event.GetType() != "runner.updated" || fields["id"].GetStringValue() != runnerID ||
+		fields["state"].GetStringValue() != "offline" {
+		t.Fatalf("disconnect published the wrong runner state: %v", event)
+	}
 }
 
 func checkRunnerScanKeepsDisabledAccount(t *testing.T, n *node, ws *websocket.Conn, runnerID, accountID string) {
