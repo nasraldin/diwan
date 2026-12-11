@@ -39,7 +39,15 @@ const runStatus = {
   handoff: "Paused",
   done: "Done",
 } as const satisfies Record<RunScenario, string>;
-type RunTab = "timeline" | "terminal" | "files" | "details";
+const runProgressLabels = {
+  running: "workPreview.writingTests",
+  question: "workPreview.writingTests",
+  paused: "runScenes.pausedAfter",
+  failed: "runScenes.failedSummary",
+  handoff: "runScenes.limitReached",
+  done: "workPreview.writingTests",
+} as const satisfies Record<RunScenario, string>;
+type RunTab = (typeof runTabs)[number]["id"];
 
 const logs = [
   "$ pnpm test --filter booking",
@@ -96,7 +104,12 @@ const runEvents = [
 ] as const;
 
 const calendarCriteria = ["dateRange", "blocked", "zone", "speed"] as const;
-const runTabs = ["timeline", "terminal", "files", "details"] as const;
+const runTabs = [
+  { id: "timeline", label: "workPreview.timeline" },
+  { id: "terminal", label: "prefs.nav.terminal" },
+  { id: "files", label: "runScenes.files" },
+  { id: "details", label: "workPreview.details" },
+] as const;
 
 function RunPreviewTimeline({
   durations,
@@ -224,6 +237,7 @@ export function RunPreview({
   const failed = state === "failed";
   const status = runStatus[state];
   const locked = state === "done" || failed || handoff;
+  const terminalStatus = locked ? "workPreview.terminalReadOnly" : "runScenes.terminalStatus";
   const task = handoff ? "AJR-149" : "AJR-147";
   const title = t(handoff ? "referencePreview.calendarApi" : "referencePreview.refundRules");
   const branch = handoff ? "agent/ajr-149" : "agent/ajr-147";
@@ -344,17 +358,7 @@ export function RunPreview({
         )}
       </PreviewHeading>
       <div className="dw-review-card dw-review-actions dw-run-preview__progress">
-        <strong>
-          {handoff
-            ? t("runScenes.limitReached", { provider: "Claude" })
-            : t(
-                state === "paused"
-                  ? "runScenes.pausedAfter"
-                  : failed
-                    ? "runScenes.failedSummary"
-                    : "workPreview.writingTests",
-              )}
-        </strong>
+        <strong>{t(runProgressLabels[state], handoff ? { provider: "Claude" } : undefined)}</strong>
         <Progress value={progress.met / progress.total} />
         <bdi dir="ltr">
           {progress.met}/{progress.total}
@@ -409,15 +413,9 @@ export function RunPreview({
             label={t("workPreview.runTitle")}
             selected={tab}
             onSelect={setTab}
-            items={runTabs.map((id) => ({
+            items={runTabs.map(({ id, label }) => ({
               id,
-              label: t(
-                id === "terminal"
-                  ? "prefs.nav.terminal"
-                  : id === "files"
-                    ? "runScenes.files"
-                    : `workPreview.${id}`,
-              ),
+              label: t(label),
               ...(id === "files" ? { count: "4" } : {}),
             }))}
           />
@@ -480,14 +478,10 @@ export function RunPreview({
             <div className="dw-run-preview__terminal">
               <Terminal
                 state={!locked ? "Live" : "Read-only"}
-                status={t(
-                  takeover
-                    ? "workPreview.takeoverPreview"
-                    : locked
-                      ? "workPreview.terminalReadOnly"
-                      : "runScenes.terminalStatus",
-                  { provider, branch },
-                )}
+                status={t(takeover ? "workPreview.takeoverPreview" : terminalStatus, {
+                  provider,
+                  branch,
+                })}
               >
                 <pre>
                   {presentation === "arabic" ? (

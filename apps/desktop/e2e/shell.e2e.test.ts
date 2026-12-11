@@ -2546,6 +2546,9 @@ describe("desktop shell", () => {
 
     await scenario.selectOption("failed");
     const transcript = run.locator(".dw-terminal");
+    const progress = run.locator(".dw-run-preview__progress");
+    await progress.getByText(copy["runScenes.failedSummary"], { exact: true }).waitFor();
+    await transcript.getByText(copy["workPreview.terminalReadOnly"], { exact: true }).waitFor();
     await transcript.getByText("Tests: 1 failed, 42 passed", { exact: false }).waitFor();
     expect(await transcript.getAttribute("data-state")).toBe("read-only");
     expect(
@@ -2557,8 +2560,10 @@ describe("desktop shell", () => {
     await expect.poll(() => scenario.inputValue()).toBe("running");
     await run.getByRole("button", { name: copy["run.action.pause"], exact: true }).click();
     await expect.poll(() => scenario.inputValue()).toBe("paused");
+    await progress.getByText(copy["runScenes.pausedAfter"], { exact: true }).waitFor();
     await run.getByRole("button", { name: copy["run.action.resume"], exact: true }).click();
     await expect.poll(() => scenario.inputValue()).toBe("running");
+    await progress.getByText(copy["workPreview.writingTests"], { exact: true }).waitFor();
   });
 
   it("keeps sample terminal transcripts separate and gates input on the selected session", async () => {

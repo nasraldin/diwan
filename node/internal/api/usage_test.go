@@ -10,6 +10,7 @@ import (
 
 	"node/internal/schema"
 
+	ownerv1 "node/internal/gen/app/owner/v1"
 	usagev1 "node/internal/gen/app/usage/v1"
 )
 
@@ -347,5 +348,33 @@ func TestUsageAppliesBothLearnedLimitsToTheSameRollingWindow(t *testing.T) {
 	if remaining.GetWindow() != "5h" || remaining.GetUnit() != "usd" || remaining.GetLimit() != 10 ||
 		remaining.GetConfidence() != 0.8 || math.Abs(remaining.GetFractionLeft()-0.2) > 1e-10 {
 		t.Fatalf("the tighter cost limit should use $8 from the rolling window, got %v", remaining)
+	}
+}
+
+func TestUsageFollowsTheOwnersChangedTimeZone(t *testing.T) {
+	f := newUsageFixture(t, "2026-11-10T03:00:00Z")
+	run := f.start(t, f.claude, "Work across the owner's midnight")
+	f.record(t, run, f.claude, 1, "2026-11-09T19:00:00Z", usageSample{300, 0, 0, micro(300_000), true})
+	f.record(t, run, f.claude, 2, "2026-11-09T22:00:00Z", usageSample{400, 0, 0, micro(400_000), true})
+
+	for _, c := range []struct {
+		zone, from string
+		tokens     float64
+		cost       float64
+	}{
+		{"Asia/Dubai", "2026-11-09T20:00:00.000Z", 400, 0.4},
+		{"America/Los_Angeles", "2026-11-09T08:00:00.000Z", 700, 0.7},
+		{"Asia/Dubai", "2026-11-09T20:00:00.000Z", 400, 0.4},
+	} {
+		if _, err := f.owner.UpdateOwner(f.ctx, &ownerv1.UpdateOwnerRequest{Timezone: &c.zone}); err != nil {
+			t.Fatalf("set time zone %s: %v", c.zone, err)
+		}
+		summary := f.summary(t)
+		if summary.GetTimeZone() != c.zone || summary.GetFrom() != c.from || summary.GetRunCount() != 1 {
+			t.Fatalf("unexpected date range or run count for %s: %v", c.zone, summary)
+		}
+		want := &usagev1.UsageTotals{InputTokens: c.tokens, ExactCostUsd: c.cost}
+		sameTotals(t, c.zone, summary.GetTotals(), want)
+		sameTotals(t, c.zone+" by account", accountIn(summary, f.claude).GetUsage(), want)
 	}
 }
