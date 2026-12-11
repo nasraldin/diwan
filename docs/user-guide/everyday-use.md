@@ -66,7 +66,7 @@ Choose the bell in the toolbar. **Needs you** shows runs that need your attentio
 
 ## Workspace and app navigation
 
-Choose **System** in the workspace sidebar to open the app-level sidebar. Use it to switch among **Workspaces**, **System**, **Members**, **Machines**, **Usage** and **Settings**. Select a workspace to return to its sidebar.
+Choose **System** in the workspace sidebar to open the app-level sidebar. Use it to switch among **Workspaces**, **System**, **Members**, **Machines**, **Usage** and **Settings**. Select a workspace to return to its sidebar. In the workspace chooser, use the arrow keys to move, Enter to select, and Escape to return to the chooser button.
 
 Open **Settings** and search for a setting by name. Selecting a result opens its section and moves focus to the matching control when one is available.
 

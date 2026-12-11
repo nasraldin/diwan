@@ -1697,6 +1697,34 @@ describe("desktop shell", () => {
     const table = main.getByRole("table", { name: copy["nav.workspaces"] });
     await table.getByRole("button", { name, exact: true }).click();
     await page.waitForURL((url) => url.hash === "#/overview");
+
+    const switcher = page.locator(".dw-workspace-switcher");
+    const menu = page.locator(".dw-workspace-popover");
+    const focused = page.locator(":focus");
+    await switcher.press("Enter");
+    const current = menu.getByRole("menuitemradio", { name, exact: true });
+    await expect.poll(() => current.and(focused).count(), { timeout: 5_000 }).toBe(1);
+    expect(await current.getAttribute("aria-checked")).toBe("true");
+    await current.press("Escape");
+    await expect.poll(() => menu.isVisible()).toBe(false);
+    await expect.poll(() => switcher.and(focused).count()).toBe(1);
+
+    await openDesktopPage("#/workspaces");
+    await switcher.press("Enter");
+    const home = menu.getByRole("menuitemradio", { name: "Home", exact: true });
+    await current.press("Home");
+    await expect.poll(() => home.and(focused).count()).toBe(1);
+    const manage = menu.getByRole("menuitem", { name: copy["workspace.manageAll"], exact: true });
+    await home.press("End");
+    await expect.poll(() => manage.and(focused).count()).toBe(1);
+    await manage.press("ArrowDown");
+    await expect.poll(() => home.and(focused).count()).toBe(1);
+    await home.press("ArrowUp");
+    await expect.poll(() => manage.and(focused).count()).toBe(1);
+    await manage.press("Home");
+    await home.press("Enter");
+    await page.waitForURL((url) => url.hash === "#/overview");
+    await expect.poll(() => switcher.innerText()).toContain("Home");
   });
 
   it("shows the signed-in owner in installation Members", async () => {

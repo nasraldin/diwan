@@ -9,7 +9,6 @@ import {
   GlassIconButton,
   Icon,
   InlineAlert,
-  LogoSymbol,
   MachinesMenu,
   ModalShell,
   NavItem,
@@ -29,7 +28,6 @@ import { desktop } from "../bridge.js";
 import { useT } from "../i18n.js";
 import { agentOf, badgeOf, isLive } from "../present.js";
 import { installationPreviewRoutes, navigate } from "../route.js";
-import { setupChecklist } from "../screens/overview-setup.js";
 import { SettingsModalContainer } from "../screens/settings-modal.js";
 import { StartRunDialog } from "../start-run.js";
 import { useUiPrefs } from "../ui-prefs.js";
@@ -38,6 +36,7 @@ import { useShell } from "./shell-context.js";
 import { useShellChromeContext } from "./shell-chrome.js";
 import { useSidebarMode } from "./sidebar-mode.js";
 import { DockedSidePanel, DockedSideWorkspace } from "./side-panels.js";
+import { WorkspaceSwitcher } from "./workspace-switcher.js";
 
 export type AppSectionId =
   | "home"
@@ -112,6 +111,152 @@ function useOverlayFocus(open: boolean, container: React.RefObject<HTMLDivElemen
   }, [open, container]);
 }
 
+interface SidebarNavigationProps {
+  sidebar: ReturnType<typeof useSidebarMode>;
+  appLevel: boolean;
+  activeNav: AppSectionId | undefined;
+  workspacePreview: boolean;
+  previewNavigation: boolean | undefined;
+  liveCount: number;
+  settingsActive: boolean;
+  openSettings: () => void;
+}
+
+function SidebarNavigation({
+  sidebar,
+  appLevel,
+  activeNav,
+  workspacePreview,
+  previewNavigation,
+  liveCount,
+  settingsActive,
+  openSettings,
+}: Readonly<SidebarNavigationProps>): React.JSX.Element {
+  const { t } = useT();
+  const collapsed = sidebar.mode === "Collapsed";
+  return (
+    <>
+      {(appLevel ? APP_NAV : WORKSPACE_NAV).map((item) => (
+        <NavItem
+          key={item.id}
+          mode={sidebar.mode}
+          icon={item.icon}
+          label={t(item.key)}
+          active={activeNav === item.id}
+          {...(workspacePreview && collapsed ? { title: t(item.key) } : {})}
+          {...(item.id === "agents" && liveCount > 0 ? { count: String(liveCount) } : {})}
+          onClick={() => {
+            if (previewNavigation && item.id in installationPreviewRoutes) {
+              navigate({
+                page: "design",
+                screen:
+                  installationPreviewRoutes[item.id as keyof typeof installationPreviewRoutes],
+              });
+            } else {
+              navigate({ page: item.id });
+            }
+            sidebar.closeOverlay();
+          }}
+        />
+      ))}
+      {appLevel && collapsed && (
+        <NavItem
+          mode={sidebar.mode}
+          icon="Home"
+          label={t("nav.overview")}
+          active={false}
+          onClick={() => {
+            navigate({ page: "overview" });
+            sidebar.closeOverlay();
+          }}
+        />
+      )}
+      {!appLevel && (
+        <>
+          <NavItem
+            mode={sidebar.mode}
+            icon="Settings"
+            label={t("nav.settings")}
+            active={settingsActive}
+            onClick={() => {
+              openSettings();
+              sidebar.closeOverlay();
+            }}
+          />
+
+          {workspacePreview && (
+            <div className="dw-preview-sidebar-projects">
+              <SidebarGroupHeader mode={sidebar.mode} label={t("prefs.nav.projects")} />
+              {[
+                { name: "Ajrly", icon: "Rocket", count: "2" },
+                { name: "Auvra", icon: "Board", count: "1" },
+              ].map(({ name, icon, count }) => (
+                <NavItem
+                  key={name}
+                  mode={sidebar.mode}
+                  icon={icon as "Rocket" | "Board"}
+                  label={name}
+                  count={count}
+                  onClick={() => {
+                    navigate({ page: "design", screen: "board" });
+                    sidebar.closeOverlay();
+                  }}
+                />
+              ))}
+              {collapsed && (
+                <div className="dw-preview-project-flyout" aria-label={t("prefs.nav.projects")}>
+                  <SidebarGroupHeader mode="Expanded" label={t("prefs.nav.projects")} />
+                  {["Ajrly", "Auvra"].map((name) => (
+                    <NavItem
+                      key={name}
+                      icon="Board"
+                      label={name}
+                      onClick={() => {
+                        navigate({ page: "design", screen: "board" });
+                      }}
+                    />
+                  ))}
+                  <NavItem
+                    icon="Plus"
+                    label={t("wizard.nav")}
+                    onClick={() => {
+                      navigate({ page: "design", screen: "project-creation" });
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="dw-sidebar__divider-space" />
+          <SidebarGroupHeader mode={sidebar.mode} label={t("shell.group.manage")} />
+
+          <NavItem
+            mode={sidebar.mode}
+            icon="Plus"
+            label={t("wizard.nav")}
+            active={false}
+            onClick={() => {
+              navigate({ page: "new-project" });
+              sidebar.closeOverlay();
+            }}
+          />
+          <NavItem
+            mode={sidebar.mode}
+            icon="Server"
+            label={t("nav.system")}
+            active={activeNav === "system"}
+            onClick={() => {
+              navigate({ page: "system" });
+              sidebar.closeOverlay();
+            }}
+          />
+        </>
+      )}
+    </>
+  );
+}
+
 export interface AppShellProps {
   /** The breadcrumb, from the top level down (overridden by {@link ShellChromeProvider}). */
   trail?: readonly BreadcrumbItem[];
@@ -170,7 +315,6 @@ export function AppShell({
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const machinesTriggerRef = useRef<HTMLButtonElement>(null);
   const accountTriggerRef = useRef<HTMLButtonElement>(null);
-  const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState("");
   const [assistantQuery, setAssistantQuery] = useState("");
 
@@ -203,7 +347,6 @@ export function AppShell({
     };
   }, [openSettings, askOverlayOpen, shell.setSidePanel]);
 
-  const setup = shell.inventoryLoaded ? setupChecklist(shell.runners, shell.accounts) : null;
   const activeNav = home ? "home" : current;
   const liveCount = shell.liveRunCount;
   const onlineRunners = runners.filter((r) => r.state === "online").length;
@@ -481,193 +624,18 @@ export function AppShell({
             </div>
           )}
 
-          {!collapsed && (
-            <div className="dw-workspace-switcher-wrap">
-              <button
-                type="button"
-                className="dw-workspace-switcher"
-                aria-expanded={workspaceMenuOpen}
-                onClick={() => {
-                  setWorkspaceMenuOpen((o) => !o);
-                }}
-              >
-                {appLevel ? (
-                  <LogoSymbol size={24} />
-                ) : (
-                  <span className="dw-workspace-switcher__badge">
-                    {(shell.activeWorkspace?.name ?? t("about.appName")).slice(0, 2).toUpperCase()}
-                  </span>
-                )}
-                <span className="dw-workspace-switcher__text">
-                  <span className="dw-workspace-switcher__name">
-                    {appLevel
-                      ? t("about.appName")
-                      : (shell.activeWorkspace?.name ?? t("workspace.defaultName"))}
-                  </span>
-                  {!appLevel && setup !== null && !setup.complete && (
-                    <span className="dw-workspace-switcher__meta">
-                      {t("workspace.settingUp", {
-                        completed: setup.completed,
-                        total: setup.total,
-                      })}
-                    </span>
-                  )}
-                </span>
-                <Icon name="Chevron Down" size={14} className="dw-workspace-switcher__chev" />
-              </button>
-              {workspaceMenuOpen && (
-                <div className="dw-workspace-popover" role="menu">
-                  {shell.workspaces.map((ws) => (
-                    <button
-                      key={ws.id}
-                      type="button"
-                      role="menuitem"
-                      className="dw-workspace-popover__item"
-                      data-active={ws.id === shell.activeWorkspace?.id ? "true" : undefined}
-                      onClick={() => {
-                        shell.setActiveWorkspaceId(ws.id);
-                        setWorkspaceMenuOpen(false);
-                        if (appLevel) navigate({ page: "overview" });
-                      }}
-                    >
-                      <span>{ws.name}</span>
-                      {ws.id === shell.activeWorkspace?.id && <Icon name="Check" size={14} />}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="dw-workspace-popover__item dw-workspace-popover__action"
-                    onClick={() => {
-                      setWorkspaceMenuOpen(false);
-                      navigate({ page: "workspaces" });
-                    }}
-                  >
-                    <Icon name="Settings" size={14} />
-                    <span>{t("workspace.manageAll")}</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
+          <WorkspaceSwitcher appLevel={appLevel} collapsed={collapsed} />
 
-          {(appLevel ? APP_NAV : WORKSPACE_NAV).map((item) => (
-            <NavItem
-              key={item.id}
-              mode={sidebar.mode}
-              icon={item.icon}
-              label={t(item.key)}
-              active={activeNav === item.id}
-              {...(workspacePreview && collapsed ? { title: t(item.key) } : {})}
-              {...(item.id === "agents" && liveCount > 0 ? { count: String(liveCount) } : {})}
-              onClick={() => {
-                if (chromeCtx?.chrome.previewNavigation && item.id in installationPreviewRoutes) {
-                  navigate({
-                    page: "design",
-                    screen:
-                      installationPreviewRoutes[item.id as keyof typeof installationPreviewRoutes],
-                  });
-                } else {
-                  navigate({ page: item.id });
-                }
-                sidebar.closeOverlay();
-              }}
-            />
-          ))}
-          {appLevel && collapsed && (
-            <NavItem
-              mode={sidebar.mode}
-              icon="Home"
-              label={t("nav.overview")}
-              active={false}
-              onClick={() => {
-                navigate({ page: "overview" });
-                sidebar.closeOverlay();
-              }}
-            />
-          )}
-          {!appLevel && (
-            <>
-              <NavItem
-                mode={sidebar.mode}
-                icon="Settings"
-                label={t("nav.settings")}
-                active={current === "app-settings" || settingsOpen}
-                onClick={() => {
-                  openSettings();
-                  sidebar.closeOverlay();
-                }}
-              />
-
-              {workspacePreview && (
-                <div className="dw-preview-sidebar-projects">
-                  <SidebarGroupHeader mode={sidebar.mode} label={t("prefs.nav.projects")} />
-                  {[
-                    { name: "Ajrly", icon: "Rocket", count: "2" },
-                    { name: "Auvra", icon: "Board", count: "1" },
-                  ].map(({ name, icon, count }) => (
-                    <NavItem
-                      key={name}
-                      mode={sidebar.mode}
-                      icon={icon as "Rocket" | "Board"}
-                      label={name}
-                      count={count}
-                      onClick={() => {
-                        navigate({ page: "design", screen: "board" });
-                        sidebar.closeOverlay();
-                      }}
-                    />
-                  ))}
-                  {collapsed && (
-                    <div className="dw-preview-project-flyout" aria-label={t("prefs.nav.projects")}>
-                      <SidebarGroupHeader mode="Expanded" label={t("prefs.nav.projects")} />
-                      {["Ajrly", "Auvra"].map((name) => (
-                        <NavItem
-                          key={name}
-                          icon="Board"
-                          label={name}
-                          onClick={() => {
-                            navigate({ page: "design", screen: "board" });
-                          }}
-                        />
-                      ))}
-                      <NavItem
-                        icon="Plus"
-                        label={t("wizard.nav")}
-                        onClick={() => {
-                          navigate({ page: "design", screen: "project-creation" });
-                        }}
-                      />
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div className="dw-sidebar__divider-space" />
-              <SidebarGroupHeader mode={sidebar.mode} label={t("shell.group.manage")} />
-
-              <NavItem
-                mode={sidebar.mode}
-                icon="Plus"
-                label={t("wizard.nav")}
-                active={false}
-                onClick={() => {
-                  navigate({ page: "new-project" });
-                  sidebar.closeOverlay();
-                }}
-              />
-              <NavItem
-                mode={sidebar.mode}
-                icon="Server"
-                label={t("nav.system")}
-                active={activeNav === "system"}
-                onClick={() => {
-                  navigate({ page: "system" });
-                  sidebar.closeOverlay();
-                }}
-              />
-            </>
-          )}
+          <SidebarNavigation
+            sidebar={sidebar}
+            appLevel={appLevel}
+            activeNav={activeNav}
+            workspacePreview={workspacePreview}
+            previewNavigation={chromeCtx?.chrome.previewNavigation}
+            liveCount={liveCount}
+            settingsActive={current === "app-settings" || settingsOpen}
+            openSettings={openSettings}
+          />
 
           <SidebarSpacer />
 
