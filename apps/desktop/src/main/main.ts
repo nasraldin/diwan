@@ -88,6 +88,7 @@ let window: BrowserWindow | null = null;
 let locale: Preferences["locale"] = "en";
 /** True once Quit / Cmd+Q / a signal starts tearing the process down. */
 let isQuitting = false;
+let initialized = false;
 
 /** How the page draws its sidebar; a new page starts expanded and reports any change. */
 let sidebarMode: SidebarMode = "expanded";
@@ -198,30 +199,24 @@ function createWindow(): BrowserWindow {
   return created;
 }
 
+/** Activation requests must wait for the renderer protocol and IPC registration. */
+function showDesktopWindow(): void {
+  if (!initialized || isQuitting) return;
+  if (window === null) {
+    window = createWindow();
+    return;
+  }
+  if (window.isMinimized()) window.restore();
+  if (!window.isVisible()) window.show();
+  window.focus();
+}
+
 if (!app.requestSingleInstanceLock()) {
   // Another Diwan already runs on this data folder: it gets focus, this one leaves.
   app.quit();
 } else {
-  app.on("second-instance", () => {
-    if (window === null) {
-      window = createWindow();
-      return;
-    }
-    if (window.isMinimized()) window.restore();
-    if (!window.isVisible()) window.show();
-    window.focus();
-  });
-
-  app.on("activate", () => {
-    if (!app.isReady()) return;
-    if (window === null) {
-      window = createWindow();
-      return;
-    }
-    if (window.isMinimized()) window.restore();
-    if (!window.isVisible()) window.show();
-    window.focus();
-  });
+  app.on("second-instance", showDesktopWindow);
+  app.on("activate", showDesktopWindow);
 
   // macOS apps stay open without windows. The node keeps running either way (docs/03 §2.7).
   app.on("window-all-closed", () => {
@@ -239,9 +234,11 @@ if (!app.requestSingleInstanceLock()) {
     });
   }
 
-  // Not a top-level await: Electron emits `ready` only after the ESM entry has finished
-  // evaluating, so awaiting it here would never return.
-  void app.whenReady().then(async () => {
+  void initializeDesktop();
+
+  async function initializeDesktop(): Promise<void> {
+    // The ESM entry must finish evaluating before Electron emits ready.
+    await app.whenReady();
     // A packaged app carries its icon (electron-builder); a development run would show
     // Electron's own in the Dock.
     if (!app.isPackaged && process.platform === "darwin") {
@@ -515,6 +512,7 @@ if (!app.requestSingleInstanceLock()) {
     });
     running.logger.info({ packaged: app.isPackaged, rpId: rp.rpId }, "app ready");
     await connections.start();
-    window = createWindow();
-  });
+    initialized = true;
+    showDesktopWindow();
+  }
 }
