@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtemp, readdir, rm, stat } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -39,6 +39,19 @@ async function roundTrip(store: KeyStore) {
 }
 
 describe("FileKeyStore", () => {
+  it("removes an incomplete write when the final key file cannot be replaced", async () => {
+    const path = await folder();
+    const store = new FileKeyStore(path);
+    const account = "key-test";
+    const keyFile = `${Buffer.from(account).toString("base64url")}.key`;
+    await mkdir(join(path, keyFile));
+
+    await expect(store.set(account, "new value")).rejects.toThrow();
+
+    expect(await readdir(path)).toEqual([keyFile]);
+    expect((await stat(join(path, keyFile))).isDirectory()).toBe(true);
+  });
+
   it("stores values in files only the user can read", async () => {
     const path = await folder();
     const store = new FileKeyStore(join(path, "keys"));
@@ -56,7 +69,16 @@ describe.skipIf(process.platform !== "darwin")("MacKeychain", () => {
     execFileSync("security", ["create-keychain", "-p", "test", path]);
     try {
       execFileSync("security", ["unlock-keychain", "-p", "test", path]);
-      await roundTrip(new MacKeychain("dev.diwan.test", path));
+      const identity = new MacKeychain("dev.diwan.test.identity", path);
+      const provider = new MacKeychain("dev.diwan.test.provider", path);
+      await roundTrip(identity);
+      await identity.set("shared-account", "runner identity");
+      await provider.set("shared-account", "provider credential");
+
+      await identity.delete("shared-account");
+
+      expect(await identity.get("shared-account")).toBeNull();
+      expect(await provider.get("shared-account")).toBe("provider credential");
     } finally {
       execFileSync("security", ["delete-keychain", path]);
     }

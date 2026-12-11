@@ -167,8 +167,13 @@ export class FileKeyStore implements KeyStore {
     await mkdir(this.folder, { recursive: true, mode: 0o700 });
     const target = this.path(account);
     const temporary = `${target}.${randomUUID()}.tmp`;
-    await writeFile(temporary, encode(value), { mode: 0o600 });
-    await rename(temporary, target);
+    try {
+      await writeFile(temporary, encode(value), { mode: 0o600 });
+      await rename(temporary, target);
+    } catch (error) {
+      await rm(temporary, { force: true }).catch(() => undefined);
+      throw error;
+    }
   }
 
   async delete(account: string): Promise<void> {

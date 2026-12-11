@@ -21,6 +21,8 @@ Security maintainer, supported versions and how to report a vulnerability (GitHu
 | Owner password, recovery codes, tokens, device keys | PostgreSQL, hashed only (argon2id for the password; HMAC-SHA256 keyed from the server secret key for recovery codes, §3; SHA-256 for random tokens and device keys) | Plain values are shown once and never stored |
 | Approvals & audit | PostgreSQL | Append-only events; nightly backups |
 
+The opt-in file store replaces each key in one rename and removes its temporary file if the write or rename fails.
+
 ## 2. Threats and mitigations
 
 | Threat | Mitigation |
