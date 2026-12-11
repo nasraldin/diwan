@@ -22,6 +22,7 @@ import (
 	domainv1 "node/internal/gen/app/domain/v1"
 	eventsv1 "node/internal/gen/app/events/v1"
 	"node/internal/gen/app/events/v1/eventsv1connect"
+	peoplev1 "node/internal/gen/app/people/v1"
 )
 
 // The cases of apps/server/src/routes/events.test.ts, carried by name, over Connect: the stream is
@@ -469,6 +470,66 @@ func TestDeviceRevocationKeepsTheSessionAndStreamWhenTheEventCannotCommit(t *tes
 	}
 	if err := r.ended(t); codeOf(err) != CodeUnauthorized {
 		t.Fatalf("the stream did not end on committed revocation: %v", err)
+	}
+}
+
+func TestRemovingMemberKeepsAccessAndTwoStepIfTheirCredentialsCannotBeDeleted(t *testing.T) {
+	e := newEventNode(t)
+	e.server.Heartbeat = time.Hour
+	ctx := t.Context()
+	owner := as(ctx, e.signUpOwner(t).GetTokens().GetAccessToken())
+	const email = "member@example.com"
+	const password = "a different long passphrase"
+	invitation, err := e.people.Invite(owner, &peoplev1.InviteRequest{Email: email, Role: "member"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	joined, err := e.people.AcceptInvitation(ctx, &peoplev1.AcceptInvitationRequest{
+		Token: invitation.GetToken(), FullName: "Sam Member", PreferredName: "Sam", Password: password, Device: mac,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	token := joined.GetSignIn().GetTokens().GetAccessToken()
+	member := as(ctx, token)
+	e.enableTOTP(t, token)
+	r := e.open(t, token, 0)
+	_, before := r.eventsUntilCaughtUp(t)
+	request := &peoplev1.RemovePersonRequest{PersonId: joined.GetPerson().GetId()}
+
+	// Fail the removal at its last credential deletion, after it has changed the devices and sessions.
+	if _, err := e.pool.Exec(ctx, `CREATE TABLE retained_totp (id uuid REFERENCES secrets (id))`); err != nil {
+		t.Fatal(err)
+	}
+	insert, err := e.pool.Exec(ctx, `INSERT INTO retained_totp SELECT id FROM secrets WHERE purpose = 'totp'`)
+	if err != nil || insert.RowsAffected() != 1 {
+		t.Fatalf("retain the member's active two-step secret: %v", err)
+	}
+
+	if _, err := e.people.RemovePerson(owner, request); connect.CodeOf(err) != connect.CodeInternal {
+		t.Fatalf("remove with a referenced credential: %v", err)
+	}
+	if _, err := e.devices.ListDevices(member, &devicesv1.ListDevicesRequest{}); err != nil {
+		t.Fatalf("the failed removal revoked the member's session: %v", err)
+	}
+	if _, err := e.auth.SignInWithPassword(ctx, &authv1.SignInWithPasswordRequest{
+		Email: email, Password: password, Device: imac,
+	}); codeOf(err) != CodeTotpRequired {
+		t.Fatalf("the failed removal changed the member's two-step sign-in: %v", err)
+	}
+	e.appendDevices(t, 1, "After the rolled-back removal")
+	if got := r.liveEvents(t, 1); !slices.Equal(got, []int64{before + 1}) {
+		t.Fatalf("the member's stream missed the next event: %v", got)
+	}
+
+	if _, err := e.pool.Exec(ctx, `DROP TABLE retained_totp`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.people.RemovePerson(owner, request); err != nil {
+		t.Fatalf("retry removing the member: %v", err)
+	}
+	if err := r.ended(t); codeOf(err) != CodeUnauthorized {
+		t.Fatalf("the successful removal did not close the member's stream: %v", err)
 	}
 }
 
