@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 
 import { Avatar } from "./avatar.js";
 import { cx } from "./cx.js";
+import { keyedItems } from "./keys.js";
 import { Icon } from "./icon.js";
 import type { IconName } from "./icons.js";
 import { Divider, Tag } from "./primitives.js";
@@ -263,32 +264,34 @@ export function AccountMenu({
           {roleLabel && <Tag tone="neutral">{roleLabel}</Tag>}
         </div>
       )}
-      {groups.map((items, groupIdx) => (
-        <div key={groupIdx} className="dw-glass-menu__group">
-          {(showIdentity || groupIdx > 0) && (
-            <div className="dw-glass-menu__sep">
-              <Divider />
-            </div>
-          )}
-          {items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="menuitem"
-              className="dw-glass-menu__item"
-              data-danger={item.danger ? "true" : undefined}
-              onClick={() => {
-                onClose();
-                item.onSelect();
-              }}
-            >
-              <Icon name={item.icon} size={16} />
-              <span className="dw-glass-menu__item-label">{item.label}</span>
-              {item.trailing && <span className="dw-glass-menu__trailing">{item.trailing}</span>}
-            </button>
-          ))}
-        </div>
-      ))}
+      {keyedItems(groups, (items) => JSON.stringify(items.map(({ id }) => id))).map(
+        ({ item: items, key }, groupIdx) => (
+          <div key={key} className="dw-glass-menu__group">
+            {(showIdentity || groupIdx > 0) && (
+              <div className="dw-glass-menu__sep">
+                <Divider />
+              </div>
+            )}
+            {items.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="menuitem"
+                className="dw-glass-menu__item"
+                data-danger={item.danger ? "true" : undefined}
+                onClick={() => {
+                  onClose();
+                  item.onSelect();
+                }}
+              >
+                <Icon name={item.icon} size={16} />
+                <span className="dw-glass-menu__item-label">{item.label}</span>
+                {item.trailing && <span className="dw-glass-menu__trailing">{item.trailing}</span>}
+              </button>
+            ))}
+          </div>
+        ),
+      )}
     </div>
   );
 }

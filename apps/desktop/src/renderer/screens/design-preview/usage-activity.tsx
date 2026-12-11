@@ -125,6 +125,7 @@ export function UsageActivity({
             value={t("usageFrames.runs", { count: total })}
             weeks={weeks.map((week) =>
               week.map(({ date, runs }) => ({
+                id: date.toISOString(),
                 level: activityLevel(runs),
                 title: t("usageFrames.dayLabel", { date: formatDay.format(date), count: runs }),
               })),
@@ -144,6 +145,7 @@ export function UsageActivity({
           title={t("usageFrames.weekly")}
           value={t("usageFrames.runs", { count: total })}
           data={chartDays.map(({ date, runs }) => ({
+            id: date.toISOString(),
             label: formatWeek.format(date),
             segments: [{ series: 1, value: runs }],
             displayValue: String(runs),
@@ -156,7 +158,10 @@ export function UsageActivity({
           title={t("management.usage.cumulative")}
           value={t("usageFrames.runs", { count: total })}
           lines={[{ series: 1, points: cumulative }]}
-          labels={chartDays.map(({ date }) => formatWeek.format(date))}
+          labels={chartDays.map(({ date }) => ({
+            id: date.toISOString(),
+            label: formatWeek.format(date),
+          }))}
         />
       )}
       {frame.state === "loading" && (

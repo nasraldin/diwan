@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Normalize an Electron report from either platform to repository-relative source paths.
+# Normalize an Electron report from a native platform to repository-relative source paths.
 set -euo pipefail
 report=${1:?path to the Electron LCOV report is required}
 test -s "$report"

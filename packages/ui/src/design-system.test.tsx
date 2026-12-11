@@ -224,6 +224,30 @@ describe("charts", () => {
     expect(empty).toContain(">No usage<");
   });
 
+  it("stacks only charged usage categories and preserves their proportions", () => {
+    const markup = html(
+      <BarChart
+        title="Spend by run"
+        data={[
+          {
+            id: "first",
+            label: "First run",
+            segments: [
+              { series: 1, value: 0 },
+              { series: 2, value: 6 },
+              { series: 3, value: 2 },
+            ],
+          },
+          { id: "empty", label: "Second run", segments: [{ series: 1, value: 0 }] },
+        ]}
+      />,
+    );
+    expect(markup).not.toContain('data-series="1"');
+    expect(markup).toContain('data-series="2" style="block-size:75%"');
+    expect(markup).toContain('data-series="3" style="block-size:25%"');
+    expect(markup).toContain("Second run");
+  });
+
   it("keeps every trend point inside the plot when the date labels are sparse", () => {
     const markup = html(
       <LineChart

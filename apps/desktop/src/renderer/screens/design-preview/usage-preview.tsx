@@ -94,6 +94,44 @@ function money(amount: number): string {
   return `$${amount.toFixed(2)}`;
 }
 
+const sampleProjectSpend = { ajrly: 14.1, auvra: 4.3 } as const;
+const sampleTotalSpend = 18.4;
+type UsageProject = keyof typeof sampleProjectSpend;
+type UsageScope = UsageProject | "all";
+
+function projectCost(total: number, project: UsageProject, scope: UsageScope): number {
+  if (scope === "all") return (total * sampleProjectSpend[project]) / sampleTotalSpend;
+  return project === scope ? total : 0;
+}
+
+function UsageMetrics({
+  rows,
+  loading,
+  empty,
+}: Readonly<{
+  rows: readonly { title: string; value: string; caption: string }[];
+  loading: boolean;
+  empty: boolean;
+}>): React.JSX.Element {
+  if (loading) {
+    return (
+      <div className="dw-usage-overview-metrics">
+        {rows.map(({ title }) => (
+          <Skeleton key={title} shape="card" />
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="dw-usage-overview-metrics">
+      {rows.map(({ title, value, caption }) => {
+        const details = empty ? {} : { caption };
+        return <KpiTile key={title} label={title} value={value} {...details} />;
+      })}
+    </div>
+  );
+}
+
 function UsageAccounts({ loading }: Readonly<{ loading: boolean }>): React.JSX.Element {
   const { t } = useT();
   return (
@@ -129,7 +167,7 @@ export function UsagePreview({
   const { t, intl } = useT();
   const [tab, setTab] = useState<UsageTab>(usageTabs.find((id) => id === initialTab) ?? "overview");
   const [period, setPeriod] = useState<Period>("week");
-  const [project, setProject] = useState("all");
+  const [project, setProject] = useState<UsageScope>("all");
   const [state, setState] = useState<ChartState>("ready");
   const [display, setDisplay] = useState<"daily" | "cumulative" | "table">("daily");
   const [limit, setLimit] = useState(25);
@@ -157,7 +195,7 @@ export function UsagePreview({
   const tick = new Intl.DateTimeFormat(intl, { month: "short", day: "numeric", timeZone: "UTC" });
   const dateRange =
     first === last ? formatter.format(date(first)) : formatter.formatRange(date(first), date(last));
-  const share = project === "all" ? 1 : project === "ajrly" ? 14.1 / 18.4 : 4.3 / 18.4;
+  const share = project === "all" ? 1 : sampleProjectSpend[project] / sampleTotalSpend;
   const initial = first === "2026-10-30" ? baseCharges.length - 1 : 0;
   const samples = Array.from({ length: numberOfDays }, (_, index) => {
     const day = baseCharges[(index + initial) % baseCharges.length] ?? baseCharges[0];
@@ -198,6 +236,8 @@ export function UsagePreview({
       setState("ready");
     },
   };
+  const historyTitle = display === "daily" ? label("perDay") : t("management.usage.cumulative");
+  const historyValue = !empty && !loading && state !== "error" ? { value: money(total) } : {};
   const showBudget = tab === "budget";
   const ajrlySpend = showBudget ? 25 : 6.2;
   const reached = showBudget && limit <= ajrlySpend;
@@ -260,7 +300,8 @@ export function UsagePreview({
           <select
             value={project}
             onChange={(event) => {
-              setProject(event.currentTarget.value);
+              const scope = event.currentTarget.value;
+              if (scope === "all" || scope === "ajrly" || scope === "auvra") setProject(scope);
             }}
           >
             <option value="all">{t("usageFrames.workspace")}</option>
@@ -355,20 +396,7 @@ export function UsagePreview({
                 primary={{ label: t("management.retry"), onClick: frame.onRetry }}
               />
             )}
-            <div className="dw-usage-overview-metrics">
-              {metricRows.map(({ title, value, caption }) =>
-                loading ? (
-                  <Skeleton key={title} shape="card" />
-                ) : (
-                  <KpiTile
-                    key={title}
-                    label={title}
-                    value={value}
-                    {...(!empty ? { caption } : {})}
-                  />
-                ),
-              )}
-            </div>
+            <UsageMetrics rows={metricRows} loading={loading} empty={empty} />
             <div className="dw-usage-overview-columns">
               <div className="dw-review-fields">
                 {display === "table" && state === "ready" ? (
@@ -388,8 +416,8 @@ export function UsagePreview({
                 ) : (
                   <BarChart
                     {...frame}
-                    title={display === "daily" ? label("perDay") : t("management.usage.cumulative")}
-                    {...(!empty && !loading && state !== "error" ? { value: money(total) } : {})}
+                    title={historyTitle}
+                    {...historyValue}
                     data={data}
                     series={[
                       {
@@ -440,15 +468,13 @@ export function UsagePreview({
                   {
                     key: "ajrly",
                     series: 1,
-                    value:
-                      project === "auvra" ? 0 : project === "ajrly" ? total : (total * 14.1) / 18.4,
+                    value: projectCost(total, "ajrly", project),
                     label: "Ajrly",
                   },
                   {
                     key: "auvra",
                     series: 2,
-                    value:
-                      project === "ajrly" ? 0 : project === "auvra" ? total : (total * 4.3) / 18.4,
+                    value: projectCost(total, "auvra", project),
                     label: "Auvra",
                   },
                 ]}

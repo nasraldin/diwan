@@ -157,6 +157,12 @@ export function ResourcesExample({
                 const limit = Number(limits[index]);
                 const under = limit < minimum;
                 const name = id === "agents" || id === "dev" ? t(`systemRound.resource.${id}`) : id;
+                let status: React.ReactNode = "—";
+                if (id === "dev") {
+                  status = <Tag tone="danger">{t("systemRound.refusedWork")}</Tag>;
+                } else if (id === "neo4j" && restart) {
+                  status = <Tag tone="warning">{t("systemControls.restartNeeded")}</Tag>;
+                }
                 return {
                   id,
                   cells: [
@@ -196,13 +202,7 @@ export function ResourcesExample({
                     >
                       {capacity(minimum)}
                     </bdi>,
-                    id === "dev" ? (
-                      <Tag tone="danger">{t("systemRound.refusedWork")}</Tag>
-                    ) : id === "neo4j" && restart ? (
-                      <Tag tone="warning">{t("systemControls.restartNeeded")}</Tag>
-                    ) : (
-                      "—"
-                    ),
+                    status,
                   ],
                 };
               })}

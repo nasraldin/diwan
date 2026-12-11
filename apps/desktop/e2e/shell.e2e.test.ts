@@ -1296,6 +1296,10 @@ describe("desktop shell", () => {
     await bars.first().waitFor();
     await bars.first().hover();
     await bars.first().getByText("$2.70", { exact: true }).waitFor();
+    const apiSlice = bars.first().locator('.dw-bar-chart__segment[data-series="2"]');
+    await apiSlice.waitFor();
+    expect(await bars.first().locator('.dw-bar-chart__segment[data-series="1"]').count()).toBe(0);
+    const originalSlice = await apiSlice.elementHandle();
     const originalBar = await bars.first().elementHandle();
 
     await apiJson(`/v1/runs/${originalId}/pause`, { method: "POST" });
@@ -1317,6 +1321,10 @@ describe("desktop shell", () => {
     // The page refreshes the persisted summary at most once a second while runs are changing.
     await expect.poll(() => bars.count(), { timeout: 30_000 }).toBe(2);
     expect(await bars.nth(1).evaluate((bar, previous) => bar === previous, originalBar)).toBe(true);
+    const previousSlice = bars.nth(1).locator('.dw-bar-chart__segment[data-series="2"]');
+    expect(
+      await previousSlice.evaluate((slice, previous) => slice === previous, originalSlice),
+    ).toBe(true);
     await bars.first().hover();
     await bars.first().getByText("$3.45", { exact: true }).waitFor();
     await bars.nth(1).hover();

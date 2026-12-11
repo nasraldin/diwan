@@ -1,6 +1,7 @@
 import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
 
 import { cx } from "./cx.js";
+import { keyedItems } from "./keys.js";
 import { EmptyState } from "./empty-state.js";
 import { ErrorState, Skeleton } from "./primitives.js";
 
@@ -102,10 +103,20 @@ export function ChartFrame({
   );
 }
 
+interface PlotSeries {
+  /** Distinguishes separate categories that share a colour. */
+  readonly id?: string;
+  readonly series: ChartSeriesToken;
+}
+
+function seriesIdentity(series: PlotSeries): string {
+  return series.id ?? String(series.series);
+}
+
 export interface BarChartDatum {
   readonly id?: string;
   readonly label: string;
-  readonly segments: readonly { readonly series: ChartSeriesToken; readonly value: number }[];
+  readonly segments: readonly (PlotSeries & { readonly value: number })[];
   readonly displayValue?: string;
 }
 
@@ -158,11 +169,12 @@ export function BarChart({ data, maxAxis, ...frame }: Readonly<BarChartProps>): 
                       className="dw-bar-chart__stack"
                       style={{ blockSize: `${String(Math.min(100, (total / peak) * 100))}%` }}
                     >
-                      {d.segments.map((seg, segIdx) => {
+                      {keyedItems(d.segments, seriesIdentity).map(({ item: seg, key }) => {
+                        if (seg.value === 0) return null;
                         const pct = total > 0 ? (seg.value / total) * 100 : 0;
                         return (
                           <div
-                            key={segIdx}
+                            key={key}
                             className="dw-bar-chart__segment"
                             data-series={seg.series}
                             style={{ blockSize: `${String(pct)}%` }}
@@ -182,13 +194,12 @@ export function BarChart({ data, maxAxis, ...frame }: Readonly<BarChartProps>): 
   );
 }
 
-export interface LineChartSeries {
-  readonly series: ChartSeriesToken;
+export interface LineChartSeries extends PlotSeries {
   readonly points: readonly number[];
 }
 
 export interface LineChartProps extends Omit<ChartFrameProps, "children"> {
-  labels: readonly string[];
+  labels: readonly (string | { readonly id: string; readonly label: string })[];
   lines: readonly LineChartSeries[];
   maxAxis?: number;
 }
@@ -238,9 +249,9 @@ export function LineChart({
             viewBox={`0 0 ${String(w)} ${String(h)}`}
             preserveAspectRatio="none"
           >
-            {lines.map((line, i) => (
+            {keyedItems(lines, seriesIdentity).map(({ item: line, key }) => (
               <polyline
-                key={i}
+                key={key}
                 className="dw-line-chart__path"
                 data-series={line.series}
                 fill="none"
@@ -252,11 +263,13 @@ export function LineChart({
             ))}
           </svg>
           <div className="dw-chart-xaxis">
-            {labels.map((lbl, idx) => (
-              <span key={idx} className="dw-chart-xaxis__label dw-mono">
-                {lbl}
-              </span>
-            ))}
+            {keyedItems(labels, (label) => (typeof label === "string" ? label : label.id)).map(
+              ({ item: label, key }) => (
+                <span key={key} className="dw-chart-xaxis__label dw-mono">
+                  {typeof label === "string" ? label : label.label}
+                </span>
+              ),
+            )}
           </div>
         </div>
       </div>
@@ -335,6 +348,7 @@ export function DonutChart({
 }
 
 export interface HeatmapCell {
+  readonly id?: string;
   readonly level: 0 | 1 | 2 | 3 | 4;
   readonly title?: string;
 }
@@ -406,39 +420,43 @@ export function ActivityHeatmap({
     <ChartFrame {...frame}>
       <div className="dw-heatmap">
         <div className="dw-heatmap__grid" ref={grid}>
-          {weeks.map((week, wIdx) => (
-            <div key={wIdx} className="dw-heatmap__week">
-              {week.map((cell, dIdx) =>
-                onSelectDay && cell.title ? (
-                  <button
-                    key={dIdx}
-                    type="button"
-                    className="dw-heatmap__cell"
-                    data-level={cell.level}
-                    data-week={wIdx}
-                    data-day={dIdx}
-                    title={cell.title}
-                    aria-label={cell.title}
-                    aria-pressed={selectedDay?.week === wIdx && selectedDay.day === dIdx}
-                    tabIndex={focus.week === wIdx && focus.day === dIdx ? 0 : -1}
-                    onKeyDown={(event) => {
-                      moveFocus(event, wIdx, dIdx);
-                    }}
-                    onFocus={() => {
-                      setLastFocus({ week: wIdx, day: dIdx });
-                    }}
-                    onClick={() => {
-                      onSelectDay(wIdx, dIdx);
-                    }}
-                  />
-                ) : (
-                  <span
-                    key={dIdx}
-                    className="dw-heatmap__cell"
-                    data-level={cell.level}
-                    title={cell.title}
-                  />
-                ),
+          {keyedItems(weeks, (week) => {
+            const anchor = week.find((cell) => cell.id !== undefined || cell.title !== undefined);
+            return anchor?.id ?? anchor?.title ?? "";
+          }).map(({ item: week, key: weekKey }, wIdx) => (
+            <div key={weekKey} className="dw-heatmap__week">
+              {keyedItems(week, (cell) => cell.id ?? cell.title ?? "").map(
+                ({ item: cell, key: dayKey }, dIdx) =>
+                  onSelectDay && cell.title ? (
+                    <button
+                      key={dayKey}
+                      type="button"
+                      className="dw-heatmap__cell"
+                      data-level={cell.level}
+                      data-week={wIdx}
+                      data-day={dIdx}
+                      title={cell.title}
+                      aria-label={cell.title}
+                      aria-pressed={selectedDay?.week === wIdx && selectedDay.day === dIdx}
+                      tabIndex={focus.week === wIdx && focus.day === dIdx ? 0 : -1}
+                      onKeyDown={(event) => {
+                        moveFocus(event, wIdx, dIdx);
+                      }}
+                      onFocus={() => {
+                        setLastFocus({ week: wIdx, day: dIdx });
+                      }}
+                      onClick={() => {
+                        onSelectDay(wIdx, dIdx);
+                      }}
+                    />
+                  ) : (
+                    <span
+                      key={dayKey}
+                      className="dw-heatmap__cell"
+                      data-level={cell.level}
+                      title={cell.title}
+                    />
+                  ),
               )}
             </div>
           ))}
