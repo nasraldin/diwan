@@ -102,6 +102,78 @@ const OWNER = {
   credential: null,
 };
 
+it.runIf(process.platform === "darwin")(
+  "opens About from the macOS menu and copies the running version information",
+  async () => {
+    const dataDir = await emptyAppDataDir();
+    const { app, page } = await launch(dataDir);
+    const info = await app.evaluate(({ app: electron }) => ({
+      name: electron.name,
+      version: electron.getVersion(),
+      runtime: process.versions.electron,
+    }));
+    const aboutLabel = "About Diwan";
+    try {
+      await expect
+        .poll(
+          () =>
+            app.evaluate(({ Menu }, label) => {
+              return (
+                Menu.getApplicationMenu()?.items.some((item) =>
+                  item.submenu?.items.some((option) => option.label === label),
+                ) ?? false
+              );
+            }, aboutLabel),
+          { timeout: CHECKS_MS },
+        )
+        .toBe(true);
+
+      const openAbout = () =>
+        app.evaluate(({ BrowserWindow, Menu }, label) => {
+          const menuItem = Menu.getApplicationMenu()
+            ?.items.flatMap((item) => item.submenu?.items ?? [])
+            .find((item) => item.label === label);
+          if (menuItem === undefined) throw new Error("About menu item is unavailable");
+          const focused = BrowserWindow.getFocusedWindow();
+          menuItem.click({}, focused, focused?.webContents);
+        }, aboutLabel);
+
+      const opening = app.waitForEvent("window", { timeout: LAUNCH_MS });
+      await openAbout();
+      const about = await opening;
+      await about.getByRole("heading", { name: info.name, exact: true }).waitFor();
+      await about.getByText(`Version ${info.version}`, { exact: true }).waitFor();
+      expect(await about.locator("img.icon").getAttribute("src")).toMatch(
+        /^data:image\/png;base64,/,
+      );
+
+      await openAbout();
+      expect(app.windows()).toHaveLength(2);
+      expect(app.windows()).toEqual(expect.arrayContaining([page, about]));
+
+      await app.evaluate(({ clipboard }) => clipboard.clear());
+      await about.getByRole("button", { name: "Copy version info", exact: true }).click();
+      await expect
+        .poll(() => app.evaluate(async ({ clipboard }) => (await clipboard.readText()).split("\n")))
+        .toEqual(expect.arrayContaining([`Version: ${info.version}`, `Electron: ${info.runtime}`]));
+      await app.evaluate(({ clipboard }) => clipboard.clear());
+
+      await about.close();
+      const reopening = app.waitForEvent("window", { timeout: LAUNCH_MS });
+      await openAbout();
+      const reopened = await reopening;
+      await reopened.getByRole("heading", { name: info.name, exact: true }).waitFor();
+    } finally {
+      try {
+        await quit(app);
+      } finally {
+        await releaseNodeFixture(dataDir);
+      }
+    }
+  },
+  TEST_MS,
+);
+
 describe("Diwan app on a fresh data folder", () => {
   it(
     "finds or installs the node, survives a restart, and leaves the node running after quit",
