@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/base64"
@@ -10,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -60,7 +62,7 @@ func TestExternalNodeMigratesAndKeepsItsOwnerAcrossRestart(t *testing.T) {
 	client := &http.Client{}
 	t.Cleanup(client.CloseIdleConnections)
 
-	auth, stop := startExternalTestNode(t, ctx, client)
+	auth, origin, stop := startExternalTestNode(t, ctx, client)
 	assertExternalOwner(t, ctx, auth, false)
 	first, err := auth.CreateFirstAccount(ctx, &authv1.CreateFirstAccountRequest{
 		FullName: "Test User", PreferredName: "Test", Email: "owner@example.com", Timezone: "UTC",
@@ -70,10 +72,55 @@ func TestExternalNodeMigratesAndKeepsItsOwnerAcrossRestart(t *testing.T) {
 	if err != nil || first.GetSignIn().GetTokens().GetAccessToken() == "" {
 		t.Fatalf("creating the owner failed: %v", err)
 	}
+	t.Run("MCP lists the owner's available tools through the running API", func(t *testing.T) {
+		t.Setenv("APP_ACCESS_TOKEN", "")
+		guest := externalMCPTools(t, origin)
+		if !slices.Contains(guest, "system.get-health") || slices.Contains(guest, "workspace.list-workspaces") {
+			t.Fatal("the guest should see health but not the owner's workspaces")
+		}
+		t.Setenv("APP_ACCESS_TOKEN", first.GetSignIn().GetTokens().GetAccessToken())
+		owner := externalMCPTools(t, origin)
+		if !slices.Contains(owner, "workspace.list-workspaces") {
+			t.Fatal("the signed-in owner should see the workspace listing tool")
+		}
+	})
 	stop()
 
-	restarted, _ := startExternalTestNode(t, ctx, client)
+	restarted, _, _ := startExternalTestNode(t, ctx, client)
 	assertExternalOwner(t, ctx, restarted, true)
+}
+
+func externalMCPTools(t *testing.T, origin string) []string {
+	t.Helper()
+	request := filepath.Join(t.TempDir(), "mcp-input")
+	if err := os.WriteFile(request, []byte(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	input, err := os.Open(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = input.Close() }()
+	original := os.Stdin
+	os.Stdin = input
+	defer func() { os.Stdin = original }()
+	var output, stderr bytes.Buffer
+	if code := run([]string{"mcp", "--addr", origin}, &output, &stderr); code != 0 || stderr.Len() != 0 {
+		t.Fatalf("MCP exited with code %d or wrote unexpected diagnostics", code)
+	}
+	var response struct {
+		Result struct {
+			Tools []struct{ Name string }
+		}
+	}
+	if err := json.NewDecoder(&output).Decode(&response); err != nil {
+		t.Fatalf("MCP did not return a tool list: %v", err)
+	}
+	names := make([]string, 0, len(response.Result.Tools))
+	for _, tool := range response.Result.Tools {
+		names = append(names, tool.Name)
+	}
+	return names
 }
 
 func assertExternalOwner(t *testing.T, ctx context.Context, auth authv1connect.AuthServiceClient, present bool) {
@@ -94,7 +141,7 @@ func externalTestAddress(t *testing.T) string {
 	return address
 }
 
-func startExternalTestNode(t *testing.T, parent context.Context, client *http.Client) (authv1connect.AuthServiceClient, func()) {
+func startExternalTestNode(t *testing.T, parent context.Context, client *http.Client) (authv1connect.AuthServiceClient, string, func()) {
 	t.Helper()
 	address := externalTestAddress(t)
 	_, port, err := net.SplitHostPort(address)
@@ -127,7 +174,8 @@ func startExternalTestNode(t *testing.T, parent context.Context, client *http.Cl
 		select {
 		case <-ticks.C:
 			if externalTestHealthy(ctx, client, address) {
-				return authv1connect.NewAuthServiceClient(connect.NewClient(connecthttp.NewTransport(client, "http://"+address))), stop
+				origin := "http://" + address
+				return authv1connect.NewAuthServiceClient(connect.NewClient(connecthttp.NewTransport(client, origin))), origin, stop
 			}
 		case <-done:
 			cancel()
