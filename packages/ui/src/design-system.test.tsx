@@ -248,6 +248,46 @@ describe("charts", () => {
     expect(markup).toContain(">Try again</button>");
     expect(markup).not.toContain("Account breakdown");
   });
+
+  it.each(["empty", "loading", "unavailable"] as const)(
+    "hides an old usage total, plot and legend when the chart is %s",
+    (state) => {
+      const markup = html(
+        <ChartFrame
+          title="Account usage"
+          state={state}
+          value="$12.40"
+          unavailableMessage="This node does not report usage"
+          series={[{ key: "provider", label: "Model calls" }]}
+        >
+          <span>Old usage plot</span>
+        </ChartFrame>,
+      );
+      expect(markup).toContain("Account usage");
+      expect(markup).not.toMatch(/\$12\.40|Old usage plot|Model calls/u);
+      if (state === "unavailable") expect(markup).toContain("This node does not report usage");
+    },
+  );
+
+  it("keeps a measured zero on the usage chart without fabricating a ring segment", () => {
+    const markup = html(
+      <DonutChart
+        title="Recorded cost"
+        state="zero"
+        value="$0.00"
+        segments={[
+          { series: 1, value: 0, label: "Model calls" },
+          { series: 2, value: -1, label: "Adjustment" },
+        ]}
+        series={[{ key: "model", label: "Model calls", colorToken: 1 }]}
+      />,
+    );
+    expect(markup).toContain(">$0.00<");
+    expect(markup).toContain('role="img" aria-label="Recorded cost"');
+    expect(markup).toContain("dw-donut-chart__track");
+    expect(markup).toContain(">Model calls<");
+    expect(markup).not.toContain("dw-donut-chart__seg");
+  });
 });
 
 describe("composite widgets", () => {

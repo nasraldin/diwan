@@ -199,6 +199,38 @@ func TestTwoStepConfirmationRollsBackWhenPublishingFails(t *testing.T) {
 	}
 }
 
+func TestTwoStepConfirmationRequiresCurrentSessionToken(t *testing.T) {
+	e := newEnv(t)
+	ctx := t.Context()
+	e.signUpOwner(t)
+	signedIn := e.signInNewDevice(t, mac)
+	staleCaller := e.caller(t, signedIn.Tokens.AccessToken)
+	_, secret := e.enrol(t, staleCaller)
+	code := e.codeNow(secret)
+	rotated := mustPair(t)(e.svc.Refresh(ctx, signedIn.Tokens.RefreshToken, credentialOf(signedIn)))
+	e.events.reset()
+
+	var denied *AccessDenied
+	err := e.svc.ConfirmTOTP(ctx, staleCaller, code)
+	if !errors.As(err, &denied) || denied.Decision != DecisionUnauthorised {
+		t.Fatalf("stale caller confirmation = %v, want unauthorised", err)
+	}
+	if e.count(t, `SELECT count(*) FROM owner WHERE totp_secret_ref IS NULL AND totp_pending_secret_ref IS NOT NULL`) != 1 {
+		t.Fatal("stale caller changed the pending setup")
+	}
+	if len(e.events.types()) != 0 {
+		t.Fatal("stale caller published a security change")
+	}
+
+	currentCaller := e.caller(t, rotated.AccessToken)
+	if err := e.svc.ConfirmTOTP(ctx, currentCaller, code); err != nil {
+		t.Fatalf("confirm with the rotated access token: %v", err)
+	}
+	if e.count(t, `SELECT count(*) FROM owner WHERE totp_secret_ref IS NOT NULL AND totp_pending_secret_ref IS NULL`) != 1 {
+		t.Fatal("current caller did not activate the pending setup")
+	}
+}
+
 // waitForLockWaiters waits until n statements of this database wait for a lock.
 func (e *env) waitForLockWaiters(t *testing.T, n int) {
 	t.Helper()

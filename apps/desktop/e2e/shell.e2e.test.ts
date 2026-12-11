@@ -1833,6 +1833,50 @@ describe("desktop shell", () => {
     await moduleRow(vector).getByText("2.1.0", { exact: true }).waitFor();
   });
 
+  it("requires confirmation before reassigning a shortcut and restores both defaults", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/settings/details?section=shortcuts");
+    const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+    const pane = settings.locator(".dw-settings-pane");
+    const shortcut = (name: string) =>
+      pane.locator(".dw-settings-row").filter({ has: page.getByText(name, { exact: true }) });
+    const palette = shortcut(copy["shortcuts.commandPalette"]);
+    const assistant = shortcut(copy["shortcuts.askAssistant"]);
+    const edit = assistant.getByRole("button", { name: copy["wizard.review.edit"], exact: true });
+    const capture = pane.getByRole("textbox", { name: copy["extraSettings.shortcutNew"] });
+    const reassign = pane.getByRole("button", {
+      name: copy["extraSettings.saveAnyway"],
+      exact: true,
+    });
+    const command = "⌘K";
+    const assistantDefault = "⌘J";
+
+    await edit.click();
+    await capture.press("Meta+q");
+    await pane.getByText(copy["extraSettings.reserved"], { exact: true }).waitFor();
+    expect(
+      await pane.getByRole("button", { name: copy["common.save"], exact: true }).isDisabled(),
+    ).toBe(true);
+    await capture.press("Meta+k");
+    await reassign.waitFor();
+    expect(await capture.inputValue()).toBe(command);
+    expect(new URL(page.url()).hash).toBe("#/settings/details?section=shortcuts");
+    await pane.getByRole("button", { name: copy["common.back"], exact: true }).click();
+    await palette.getByText(command, { exact: true }).waitFor();
+    await assistant.getByText(assistantDefault, { exact: true }).waitFor();
+
+    await edit.click();
+    await capture.press("Meta+k");
+    await reassign.click();
+    await expect
+      .poll(() => palette.locator(".dw-review-actions").textContent())
+      .toBe(copy["mode.off"] + copy["wizard.review.edit"]);
+    await assistant.getByText(command, { exact: true }).waitFor();
+    await pane.getByRole("button", { name: copy["settingsDialog.reset"], exact: true }).click();
+    await palette.getByText(command, { exact: true }).waitFor();
+    await assistant.getByText(assistantDefault, { exact: true }).waitFor();
+  });
+
   it("retains Assistant instructions and reasoning choices when reopening settings editors", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/settings/details?section=assistant");
