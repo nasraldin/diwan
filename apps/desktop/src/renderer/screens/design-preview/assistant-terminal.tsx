@@ -208,6 +208,62 @@ function TerminalNotice({
   );
 }
 
+function terminalLabels(
+  mode: TerminalMode,
+  active: string,
+  readOnly: boolean,
+  t: ReturnType<typeof useT>["t"],
+): { heading: string; status: string } {
+  const heading = t(
+    mode === "directions" ? "terminalScenes.directionsTitle" : `terminalPreview.mode.${mode}`,
+  );
+  if (mode !== "live" && mode !== "directions") return { heading, status: heading };
+  return {
+    heading,
+    status: t(readOnly ? "terminalScenes.runStatus" : "terminalScenes.projectStatus", {
+      shell: "zsh",
+      folder: active === "run-sample" ? "~/worktrees/ajr-147" : "~/code/ajrly",
+      machine: t(
+        active === "mini-sample" ? "agentScenes.machine.mini" : "installation.thisMachine",
+      ),
+    }),
+  };
+}
+
+function TerminalDisplay({
+  mode,
+  status,
+  transcript,
+  readOnly,
+  runTab,
+  taken,
+  onTakeover,
+}: Readonly<{
+  mode: TerminalMode;
+  status: string;
+  transcript: readonly string[];
+  readOnly: boolean;
+  runTab: boolean;
+  taken: boolean;
+  onTakeover: () => void;
+}>): React.JSX.Element | null {
+  const { t } = useT();
+  if (mode === "refused") return null;
+  const live = mode === "live";
+  return (
+    <div className="dw-terminal-preview-display">
+      <Terminal state={live && !readOnly ? "Live" : "Read-only"} status={status}>
+        <pre>{terminalOutput(mode, transcript, t("terminalScenes.starting"))}</pre>
+      </Terminal>
+      {live && runTab && (
+        <CapsuleButton className="dw-terminal-preview-takeover" onClick={onTakeover}>
+          {t(taken ? "runScenes.handBack" : "workPreview.takeover")}
+        </CapsuleButton>
+      )}
+    </div>
+  );
+}
+
 export function TerminalPreview(): React.JSX.Element {
   const { t } = useT();
   const [mode, setMode] = useState<TerminalMode>("live");
@@ -233,20 +289,8 @@ export function TerminalPreview(): React.JSX.Element {
   const [linkConfirmed, setLinkConfirmed] = useState(false);
   const runTab = active === "run-sample";
   const readonly = runTab && !taken;
-  const status = t(
-    mode === "directions" ? "terminalScenes.directionsTitle" : `terminalPreview.mode.${mode}`,
-  );
+  const { heading, status } = terminalLabels(mode, active, readonly, t);
   const transcript = lines[active] ?? (runTab ? runTranscript : projectTranscript);
-  let terminalStatus = status;
-  if (mode === "live" || mode === "directions") {
-    terminalStatus = t(readonly ? "terminalScenes.runStatus" : "terminalScenes.projectStatus", {
-      shell: "zsh",
-      folder: runTab ? "~/worktrees/ajr-147" : "~/code/ajrly",
-      machine: t(
-        active === "mini-sample" ? "agentScenes.machine.mini" : "installation.thisMachine",
-      ),
-    });
-  }
 
   function actOnSessionAlert(): void {
     if (mode === "refused") setApproved(true);
@@ -354,7 +398,7 @@ export function TerminalPreview(): React.JSX.Element {
         {mode === "hidden" ? (
           <EmptyState
             icon="Terminal"
-            title={status}
+            title={heading}
             body={t("terminalPreview.reopenBody")}
             action={
               <CapsuleButton
@@ -455,27 +499,18 @@ export function TerminalPreview(): React.JSX.Element {
                   {linkConfirmed && (
                     <InlineAlert tone="Info" title={t("terminalScenes.linkReviewed")} />
                   )}
-                  {mode !== "refused" && (
-                    <div className="dw-terminal-preview-display">
-                      <Terminal
-                        state={mode === "live" && !readonly ? "Live" : "Read-only"}
-                        status={terminalStatus}
-                      >
-                        <pre>{terminalOutput(mode, transcript, t("terminalScenes.starting"))}</pre>
-                      </Terminal>
-                      {mode === "live" && runTab && (
-                        <CapsuleButton
-                          className="dw-terminal-preview-takeover"
-                          onClick={() => {
-                            if (taken) setTaken(false);
-                            else setNotice("takeover");
-                          }}
-                        >
-                          {t(taken ? "runScenes.handBack" : "workPreview.takeover")}
-                        </CapsuleButton>
-                      )}
-                    </div>
-                  )}
+                  <TerminalDisplay
+                    mode={mode}
+                    status={status}
+                    transcript={transcript}
+                    readOnly={readonly}
+                    runTab={runTab}
+                    taken={taken}
+                    onTakeover={() => {
+                      if (taken) setTaken(false);
+                      else setNotice("takeover");
+                    }}
+                  />
                   {mode === "starting" && (
                     <CapsuleButton
                       variant="Plain"

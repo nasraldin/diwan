@@ -1347,6 +1347,203 @@ export function SpecificationsPreview(): React.JSX.Element {
   );
 }
 
+function operationsAction(text: string, onClick: () => void): React.JSX.Element {
+  return <CapsuleButton onClick={onClick}>{text}</CapsuleButton>;
+}
+
+function OperationsIncident({
+  booking,
+  mitigated,
+  running,
+  verified,
+  onBack,
+  onRollback,
+  onMitigate,
+}: Readonly<{
+  booking: boolean;
+  mitigated: boolean;
+  running: boolean;
+  verified: boolean;
+  onBack: () => void;
+  onRollback: () => void;
+  onMitigate: () => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const label = (key: string) => t(`lifecycleFrames.ops.${key}`);
+  return (
+    <div className="dw-review-section">
+      <LifecycleHeading
+        screen="operations"
+        title={booking ? label("slowBooking") : label("checkout")}
+        body={booking ? label("reviewed") : t("lifecycle.ops.acknowledged")}
+      >
+        <PreviewBack onClick={onBack} />
+      </LifecycleHeading>
+      <PreviewRows
+        title={label("now")}
+        rows={[
+          {
+            title: t("lifecycle.ops.production"),
+            description: booking ? label("previousRelease") : describeHealth(verified, running, t),
+            end: (
+              <Tag tone={mitigated || booking ? "success" : "neutral"}>
+                {mitigated || booking ? label("reviewed") : t("lifecycle.ops.acknowledged")}
+              </Tag>
+            ),
+          },
+          {
+            title: label("fix"),
+            description: (
+              <>
+                <bdi dir="ltr">{booking ? "AJR-144" : "AJR-161"}</bdi> · {label("fixLead")}
+              </>
+            ),
+            end: operationsAction(t("common.open"), () => {
+              navigateWithinWorkflow("task");
+            }),
+          },
+        ]}
+      />
+      <PreviewRows
+        title={label("timeline")}
+        rows={
+          booking
+            ? [{ title: label("slowBooking"), description: label("reviewed") }]
+            : [
+                {
+                  title: (
+                    <>
+                      <bdi dir="ltr">14:12</bdi> · {label("promoted")}
+                    </>
+                  ),
+                  description: label("byOwner"),
+                },
+                {
+                  title: (
+                    <>
+                      <bdi dir="ltr">14:20</bdi> · {t("lifecycle.ops.alert")}
+                    </>
+                  ),
+                  description: label("fromMonitoring"),
+                },
+                {
+                  title: (
+                    <>
+                      <bdi dir="ltr">14:21</bdi> · {label("opened")}
+                    </>
+                  ),
+                  description: label("currentRelease"),
+                },
+                {
+                  title: (
+                    <>
+                      <bdi dir="ltr">14:24</bdi> · {t("lifecycle.ops.acknowledged")}
+                    </>
+                  ),
+                  description: label("byOwner"),
+                },
+                ...(mitigated
+                  ? [{ title: t("lifecycle.ops.mitigated"), description: label("byOwner") }]
+                  : []),
+              ]
+        }
+      />
+      {!booking && (
+        <PreviewRows
+          title={label("act")}
+          rows={[
+            {
+              title: label("rollbackTitle"),
+              description: t("lifecycle.ops.productionApproval"),
+              end: operationsAction(label("run"), onRollback),
+            },
+            {
+              title: t("lifecycle.ops.mitigate"),
+              description: label("mitigatedLead"),
+              end: (
+                <CapsuleButton disabled={mitigated} onClick={onMitigate}>
+                  {t(mitigated ? "lifecycle.ops.mitigated" : "lifecycle.ops.mitigate")}
+                </CapsuleButton>
+              ),
+            },
+          ]}
+        />
+      )}
+    </div>
+  );
+}
+
+type RollbackStage = "approve" | "verify" | "report" | "done";
+
+function RollbackRunbook({
+  runbook,
+  onBack,
+  onAdvance,
+}: Readonly<{
+  runbook: RollbackStage;
+  onBack: () => void;
+  onAdvance: (next: RollbackStage) => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const label = (key: string) => t(`lifecycleFrames.ops.${key}`);
+  const running = runbook !== "approve";
+  const verified = runbook === "report" || runbook === "done";
+  const phase = (done: boolean) => (
+    <Tag tone={done ? "success" : "neutral"}>{t(done ? "status.done" : "status.queued")}</Tag>
+  );
+  return (
+    <div className="dw-review-section">
+      <LifecycleHeading screen="operations" title={label("rollbackTitle")}>
+        <PreviewBack onClick={onBack} />
+      </LifecycleHeading>
+      <PreviewRows
+        title={t("lifecycle.ops.steps")}
+        rows={[
+          { title: label("stopDeploys"), end: phase(true) },
+          {
+            title: label("rollbackTitle"),
+            description: t("lifecycle.ops.productionApproval"),
+            end: running
+              ? phase(true)
+              : operationsAction(t("approvalPreview.approve"), () => {
+                  onAdvance("verify");
+                }),
+          },
+          {
+            title: label("verifyWindow"),
+            description: label("afterRollback"),
+            end:
+              runbook === "verify"
+                ? operationsAction(t("lifecycle.ops.check"), () => {
+                    onAdvance("report");
+                  })
+                : phase(verified),
+          },
+          {
+            title: t("lifecycle.ops.mitigate"),
+            description: label("afterVerification"),
+            end:
+              runbook === "report"
+                ? operationsAction(t("lifecycle.ops.mitigate"), () => {
+                    onAdvance("done");
+                  })
+                : phase(runbook === "done"),
+          },
+        ]}
+      />
+      <PreviewRows
+        title={label("effect")}
+        rows={[
+          { title: label("environment"), end: t("lifecycle.ops.production") },
+          { title: label("from"), end: <bdi dir="ltr">1.8.0 · a3f9c21</bdi> },
+          { title: label("to"), end: <bdi dir="ltr">1.7.4 · 9be04d7</bdi> },
+          { title: label("database"), description: label("databaseLead") },
+        ]}
+      />
+    </div>
+  );
+}
+
 export function OperationsPreview(): React.JSX.Element {
   const { t } = useT();
   const [view, setView] = useState<
@@ -1354,16 +1551,13 @@ export function OperationsPreview(): React.JSX.Element {
   >("list");
   const [booking, setBooking] = useState(false);
   const [mitigated, setMitigated] = useState(false);
-  const [runbook, setRunbook] = useState<"approve" | "verify" | "report" | "done">("approve");
+  const [runbook, setRunbook] = useState<RollbackStage>("approve");
   const [checked, setChecked] = useState(false);
   const [connection, setConnection] = useState("");
   const goList = () => {
     setView("list");
   };
   const label = (key: string) => t(`lifecycleFrames.ops.${key}`);
-  const action = (text: string, onClick: () => void) => (
-    <CapsuleButton onClick={onClick}>{text}</CapsuleButton>
-  );
   const running = runbook !== "approve";
   const verified = runbook === "report" || runbook === "done";
   const phase = (done: boolean) => (
@@ -1421,114 +1615,19 @@ export function OperationsPreview(): React.JSX.Element {
 
   if (view === "incident") {
     return (
-      <div className="dw-review-section">
-        <LifecycleHeading
-          screen="operations"
-          title={booking ? label("slowBooking") : label("checkout")}
-          body={booking ? label("reviewed") : t("lifecycle.ops.acknowledged")}
-        >
-          <PreviewBack onClick={goList} />
-        </LifecycleHeading>
-        <PreviewRows
-          title={label("now")}
-          rows={[
-            {
-              title: t("lifecycle.ops.production"),
-              description: booking
-                ? label("previousRelease")
-                : describeHealth(verified, running, t),
-              end: (
-                <Tag tone={mitigated || booking ? "success" : "neutral"}>
-                  {mitigated || booking ? label("reviewed") : t("lifecycle.ops.acknowledged")}
-                </Tag>
-              ),
-            },
-            {
-              title: label("fix"),
-              description: (
-                <>
-                  <bdi dir="ltr">{booking ? "AJR-144" : "AJR-161"}</bdi> · {label("fixLead")}
-                </>
-              ),
-              end: action(t("common.open"), () => {
-                navigateWithinWorkflow("task");
-              }),
-            },
-          ]}
-        />
-        <PreviewRows
-          title={label("timeline")}
-          rows={
-            booking
-              ? [{ title: label("slowBooking"), description: label("reviewed") }]
-              : [
-                  {
-                    title: (
-                      <>
-                        <bdi dir="ltr">14:12</bdi> · {label("promoted")}
-                      </>
-                    ),
-                    description: label("byOwner"),
-                  },
-                  {
-                    title: (
-                      <>
-                        <bdi dir="ltr">14:20</bdi> · {t("lifecycle.ops.alert")}
-                      </>
-                    ),
-                    description: label("fromMonitoring"),
-                  },
-                  {
-                    title: (
-                      <>
-                        <bdi dir="ltr">14:21</bdi> · {label("opened")}
-                      </>
-                    ),
-                    description: label("currentRelease"),
-                  },
-                  {
-                    title: (
-                      <>
-                        <bdi dir="ltr">14:24</bdi> · {t("lifecycle.ops.acknowledged")}
-                      </>
-                    ),
-                    description: label("byOwner"),
-                  },
-                  ...(mitigated
-                    ? [{ title: t("lifecycle.ops.mitigated"), description: label("byOwner") }]
-                    : []),
-                ]
-          }
-        />
-        {!booking && (
-          <PreviewRows
-            title={label("act")}
-            rows={[
-              {
-                title: label("rollbackTitle"),
-                description: t("lifecycle.ops.productionApproval"),
-                end: action(label("run"), () => {
-                  setView("runbook");
-                }),
-              },
-              {
-                title: t("lifecycle.ops.mitigate"),
-                description: label("mitigatedLead"),
-                end: (
-                  <CapsuleButton
-                    disabled={mitigated}
-                    onClick={() => {
-                      setMitigated(true);
-                    }}
-                  >
-                    {t(mitigated ? "lifecycle.ops.mitigated" : "lifecycle.ops.mitigate")}
-                  </CapsuleButton>
-                ),
-              },
-            ]}
-          />
-        )}
-      </div>
+      <OperationsIncident
+        booking={booking}
+        mitigated={mitigated}
+        running={running}
+        verified={verified}
+        onBack={goList}
+        onRollback={() => {
+          setView("runbook");
+        }}
+        onMitigate={() => {
+          setMitigated(true);
+        }}
+      />
     );
   }
 
@@ -1544,7 +1643,7 @@ export function OperationsPreview(): React.JSX.Element {
             { title: label("workerPause"), end: phase(true) },
             {
               title: label("worker"),
-              end: action(t("approvalPreview.approve"), () => {
+              end: operationsAction(t("approvalPreview.approve"), () => {
                 setChecked(true);
                 goList();
               }),
@@ -1558,60 +1657,16 @@ export function OperationsPreview(): React.JSX.Element {
 
   if (view === "runbook") {
     return (
-      <div className="dw-review-section">
-        <LifecycleHeading screen="operations" title={label("rollbackTitle")}>
-          <PreviewBack
-            onClick={() => {
-              setView("incident");
-            }}
-          />
-        </LifecycleHeading>
-        <PreviewRows
-          title={t("lifecycle.ops.steps")}
-          rows={[
-            { title: label("stopDeploys"), end: phase(true) },
-            {
-              title: label("rollbackTitle"),
-              description: t("lifecycle.ops.productionApproval"),
-              end: running
-                ? phase(true)
-                : action(t("approvalPreview.approve"), () => {
-                    setRunbook("verify");
-                  }),
-            },
-            {
-              title: label("verifyWindow"),
-              description: label("afterRollback"),
-              end:
-                runbook === "verify"
-                  ? action(t("lifecycle.ops.check"), () => {
-                      setRunbook("report");
-                    })
-                  : phase(verified),
-            },
-            {
-              title: t("lifecycle.ops.mitigate"),
-              description: label("afterVerification"),
-              end:
-                runbook === "report"
-                  ? action(t("lifecycle.ops.mitigate"), () => {
-                      setRunbook("done");
-                      setMitigated(true);
-                    })
-                  : phase(runbook === "done"),
-            },
-          ]}
-        />
-        <PreviewRows
-          title={label("effect")}
-          rows={[
-            { title: label("environment"), end: t("lifecycle.ops.production") },
-            { title: label("from"), end: <bdi dir="ltr">1.8.0 · a3f9c21</bdi> },
-            { title: label("to"), end: <bdi dir="ltr">1.7.4 · 9be04d7</bdi> },
-            { title: label("database"), description: label("databaseLead") },
-          ]}
-        />
-      </div>
+      <RollbackRunbook
+        runbook={runbook}
+        onBack={() => {
+          setView("incident");
+        }}
+        onAdvance={(next) => {
+          setRunbook(next);
+          if (next === "done") setMitigated(true);
+        }}
+      />
     );
   }
 
@@ -1637,7 +1692,7 @@ export function OperationsPreview(): React.JSX.Element {
           {
             title: t("lifecycle.ops.staging"),
             description: t(checked ? "lifecycle.ops.checked" : "lifecycle.ops.stagingLead"),
-            end: action(t("lifecycle.ops.check"), () => {
+            end: operationsAction(t("lifecycle.ops.check"), () => {
               setChecked(true);
             }),
           },
@@ -1649,7 +1704,7 @@ export function OperationsPreview(): React.JSX.Element {
           {
             title: label("checkout"),
             description: t(mitigated ? "lifecycle.ops.mitigated" : "lifecycle.ops.incidentLead"),
-            end: action(t("common.open"), () => {
+            end: operationsAction(t("common.open"), () => {
               setBooking(false);
               setView("incident");
             }),
@@ -1657,7 +1712,7 @@ export function OperationsPreview(): React.JSX.Element {
           {
             title: label("slowBooking"),
             description: label("reviewed"),
-            end: action(t("common.open"), () => {
+            end: operationsAction(t("common.open"), () => {
               setBooking(true);
               setView("incident");
             }),
@@ -1670,14 +1725,14 @@ export function OperationsPreview(): React.JSX.Element {
           {
             title: t("lifecycle.ops.rollback"),
             description: t("lifecycle.ops.rollbackLead"),
-            end: action(label("run"), () => {
+            end: operationsAction(label("run"), () => {
               setView("runbook");
             }),
           },
           {
             title: label("worker"),
             description: <bdi dir="ltr">docs/runbooks/worker.md</bdi>,
-            end: action(label("run"), () => {
+            end: operationsAction(label("run"), () => {
               setView("worker");
             }),
           },

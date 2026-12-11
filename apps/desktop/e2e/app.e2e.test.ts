@@ -135,7 +135,7 @@ it.runIf(process.platform === "darwin")(
             .find((item) => item.label === label);
           if (menuItem === undefined) throw new Error("About menu item is unavailable");
           const focused = BrowserWindow.getFocusedWindow();
-          menuItem.click({}, focused, focused?.webContents);
+          Reflect.apply(menuItem.click, menuItem, [{}, focused, focused?.webContents]);
         }, aboutLabel);
 
       const opening = app.waitForEvent("window", { timeout: LAUNCH_MS });
@@ -151,12 +151,16 @@ it.runIf(process.platform === "darwin")(
       expect(app.windows()).toHaveLength(2);
       expect(app.windows()).toEqual(expect.arrayContaining([page, about]));
 
-      await app.evaluate(({ clipboard }) => clipboard.clear());
+      await app.evaluate(({ clipboard }) => {
+        clipboard.clear();
+      });
       await about.getByRole("button", { name: "Copy version info", exact: true }).click();
       await expect
         .poll(() => app.evaluate(async ({ clipboard }) => (await clipboard.readText()).split("\n")))
         .toEqual(expect.arrayContaining([`Version: ${info.version}`, `Electron: ${info.runtime}`]));
-      await app.evaluate(({ clipboard }) => clipboard.clear());
+      await app.evaluate(({ clipboard }) => {
+        clipboard.clear();
+      });
 
       await about.close();
       const reopening = app.waitForEvent("window", { timeout: LAUNCH_MS });
