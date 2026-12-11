@@ -264,29 +264,10 @@ func TestRunnerRevocationAndAccountsHTTP(t *testing.T) {
 	n := newNode(t)
 	in := n.signUpOwner(t)
 	token := in.GetTokens().GetAccessToken()
-
-	// Enroll runner
-	_, data, _ := postHTTPJSON(n.http, n.url+"/v1/runners/enrollments", nil, token)
-	var enrollRes struct {
-		Token string `json:"token"`
-	}
-	_ = json.Unmarshal(data, &enrollRes)
-	_, _, pubKey := newRunnerKey()
-	statusCode, data, _ := postHTTPJSON(n.http, n.url+"/v1/runners", map[string]any{
-		"token":     enrollRes.Token,
-		"name":      "MacBook",
-		"os":        "macos",
-		"publicKey": pubKey,
-	})
-	if statusCode != 201 {
-		t.Fatal(statusCode)
-	}
-	var runnerRes map[string]any
-	_ = json.Unmarshal(data, &runnerRes)
-	runnerID := runnerRes["id"].(string)
+	runnerID := enrollRunnerForRevocation(t, n, token)
 
 	// List runners
-	statusCode, data, _ = getHTTPJSON(n.http, n.url+"/v1/runners", token)
+	statusCode, data, _ := getHTTPJSON(n.http, n.url+"/v1/runners", token)
 	if statusCode != 200 {
 		t.Fatalf("list runners expected 200, got %v", statusCode)
 	}
@@ -354,6 +335,94 @@ func TestRunnerRevocationAndAccountsHTTP(t *testing.T) {
 	if statusCode != 404 {
 		t.Fatalf("revoke unknown runner expected 404, got %v: %s", statusCode, string(data))
 	}
+}
+
+func TestRunnerRevocationRetriesAfterEventWriteFailure(t *testing.T) {
+	n := newNode(t)
+	token := n.signUpOwner(t).GetTokens().GetAccessToken()
+	runnerID := enrollRunnerForRevocation(t, n, token)
+	ctx := t.Context()
+	account, err := n.store.InsertLocalCliAccount(ctx, nil, runnerID, "claude-code", "claude", "local:claude-code@MacBook")
+	if err != nil {
+		t.Fatal(err)
+	}
+	runStore := &runs.Store{DB: n.pool}
+	runID := createRunnerTestRun(t, runStore, runnerID, account.GetId())
+	cursor, err := n.runner.EventLog.Head(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Reject the account event after the revocation has staged the runner, account and run updates.
+	if _, err := n.pool.Exec(ctx, `ALTER TABLE events ADD CONSTRAINT reject_account_update CHECK (type <> 'provider_account.updated')`); err != nil {
+		t.Fatal(err)
+	}
+
+	revokeURL := n.url + "/v1/runners/" + runnerID + "/revoke"
+	if status, _, err := postHTTPJSON(n.http, revokeURL, nil, token); err != nil || status != http.StatusInternalServerError {
+		t.Fatalf("revoke with failed event write: status %d, error %v", status, err)
+	}
+	checkRevocationRolledBack(t, n, runStore, runnerID, runID, cursor)
+
+	if _, err := n.pool.Exec(ctx, `ALTER TABLE events DROP CONSTRAINT reject_account_update`); err != nil {
+		t.Fatal(err)
+	}
+	if status, _, err := postHTTPJSON(n.http, revokeURL, nil, token); err != nil || status != http.StatusOK {
+		t.Fatalf("retry revocation: status %d, error %v", status, err)
+	}
+	checkRevokedRun(t, n, runStore, runID, cursor)
+
+	if status, _, err := postHTTPJSON(n.http, revokeURL, nil, token); err != nil || status != http.StatusOK {
+		t.Fatalf("repeat revocation: status %d, error %v", status, err)
+	}
+	checkRevokedRun(t, n, runStore, runID, cursor)
+}
+
+func checkRevocationRolledBack(t *testing.T, n *node, store *runs.Store, runnerID, runID string, cursor int64) {
+	t.Helper()
+	ctx := t.Context()
+	runner, err := n.store.Find(ctx, nil, runnerID, false)
+	if err != nil || runner == nil || runner.RevokedAt != nil {
+		t.Fatalf("runner revocation was not rolled back: %v", err)
+	}
+	accounts, err := n.store.ListLocalCliAccounts(ctx, nil, runnerID, false)
+	if err != nil || len(accounts) != 1 || accounts[0].Account.GetState() != "active" {
+		t.Fatalf("account disable was not rolled back: %v", err)
+	}
+	run, err := store.Get(ctx, nil, runID, false)
+	if err != nil || run == nil || run.Progress.MachineDone || run.Run.GetPauseReason() == "machine_revoked" {
+		t.Fatalf("run pause was not rolled back: %v", err)
+	}
+	if head, err := n.runner.EventLog.Head(ctx); err != nil || head != cursor {
+		t.Fatalf("revocation advanced the event cursor from %d to %d: %v", cursor, head, err)
+	}
+}
+
+func enrollRunnerForRevocation(t *testing.T, n *node, token string) string {
+	t.Helper()
+	status, data, err := postHTTPJSON(n.http, n.url+"/v1/runners/enrollments", nil, token)
+	if err != nil || status != http.StatusCreated {
+		t.Fatalf("start runner enrollment: status %d, error %v", status, err)
+	}
+	var enrollment struct {
+		Token string `json:"token"`
+	}
+	if err := json.Unmarshal(data, &enrollment); err != nil || enrollment.Token == "" {
+		t.Fatalf("read enrollment response: %v", err)
+	}
+	_, _, publicKey := newRunnerKey()
+	status, data, err = postHTTPJSON(n.http, n.url+"/v1/runners", map[string]any{
+		"token": enrollment.Token, "name": "MacBook", "os": "macos", "publicKey": publicKey,
+	})
+	if err != nil || status != http.StatusCreated {
+		t.Fatalf("enroll runner: status %d, error %v", status, err)
+	}
+	var runner struct {
+		ID string `json:"id"`
+	}
+	if err := json.Unmarshal(data, &runner); err != nil || runner.ID == "" {
+		t.Fatalf("read runner response: %v", err)
+	}
+	return runner.ID
 }
 
 func createRunnerTestRun(t *testing.T, store *runs.Store, runnerID, accountID string) string {
