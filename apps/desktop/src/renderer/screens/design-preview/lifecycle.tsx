@@ -556,6 +556,32 @@ const automationDefaults: AutomationDraft = {
   limit: "1",
 };
 
+function automationSeed(
+  source: string | undefined,
+  t: ReturnType<typeof useT>["t"],
+): AutomationDraft {
+  if (source === undefined) return automationDefaults;
+  const name = t(`lifecycle.automations.${source}`);
+  if (source === "event") {
+    return {
+      ...automationDefaults,
+      name,
+      trigger: "event",
+      action: "task",
+      target: "bug",
+      limit: "20",
+      notes: t("lifecycle.automations.eventCondition"),
+    };
+  }
+  const scheduled = {
+    ...automationDefaults,
+    name,
+    notes: t("lifecycle.automations.promptExample"),
+  };
+  if (source === "nightly") return { ...scheduled, time: "02:00", schedule: "nightly" };
+  return scheduled;
+}
+
 function ChoiceSelect({
   label,
   value,
@@ -599,27 +625,9 @@ export function AutomationsPreview(): React.JSX.Element {
   const label = (key: string) => t(`lifecycleFrames.automation.${key}`);
 
   function edit(id: string | undefined, template?: AutomationId): void {
-    const source = template ?? id;
-    const seed =
-      source === undefined
-        ? automationDefaults
-        : {
-            ...automationDefaults,
-            name: t(`lifecycle.automations.${source}`),
-            time: source === "nightly" ? "02:00" : "09:00",
-            schedule: source === "nightly" ? "nightly" : "weekly",
-            trigger: source === "event" ? "event" : "schedule",
-            action: source === "event" ? "task" : "run",
-            target: source === "event" ? "bug" : "builder",
-            limit: source === "event" ? "20" : "1",
-            notes: t(
-              source === "event"
-                ? "lifecycle.automations.eventCondition"
-                : "lifecycle.automations.promptExample",
-            ),
-          };
+    const saved = id === undefined ? undefined : items[id];
     setAutomation(id);
-    setDraft((id === undefined ? undefined : items[id]) ?? seed);
+    setDraft(saved ?? automationSeed(template ?? id, t));
     setView("editor");
   }
 

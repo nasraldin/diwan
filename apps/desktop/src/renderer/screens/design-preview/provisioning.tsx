@@ -51,6 +51,35 @@ function stepProgress(
   return index === runningIndex ? "running" : "pending";
 }
 
+function provisioningLabel(
+  step: (typeof work)[number] | "board",
+  options: Readonly<{
+    draft: ProjectDraft | undefined;
+    localOnly: boolean;
+    source: "new" | "import";
+    repository: string;
+    template: string | undefined;
+  }>,
+  t: ReturnType<typeof useT>["t"],
+): string {
+  const { draft, localOnly, source, repository, template } = options;
+  if (step === "repo") {
+    if (localOnly) return t("wizard.review.localPlan");
+    if (source === "import") return t("provisionPreview.import", { repo: repository });
+    const privateRepo = draft === undefined || draft.visibility === "private";
+    return t(privateRepo ? "provisionPreview.repo" : "provisionPreview.createRepo", {
+      repo: repository,
+    });
+  }
+  if (step === "board") return t("wizard.review.boardPlan");
+  if (step === "template" && template !== undefined)
+    return t("wizard.review.templatePlan", { template });
+  if (step === "clone" && draft !== undefined) {
+    return t("projectFrames.clone", { path: `~/Projects/Home/${draftSlug(draft)}` });
+  }
+  return t(`provisionPreview.step.${step}`);
+}
+
 export function ProvisioningPreview({
   draft,
   onBoard,
@@ -160,30 +189,11 @@ export function ProvisioningPreview({
             <div className="dw-review-list">
               {projectWork.map((key, index) => {
                 const progress = stepProgress(state, index, runningIndex);
-                let label: string;
-                if (key === "repo") {
-                  if (localOnly) {
-                    label = t("wizard.review.localPlan");
-                  } else if (source === "import") {
-                    label = t("provisionPreview.import", { repo: repository });
-                  } else {
-                    const privateRepo = draft === undefined || draft.visibility === "private";
-                    label = t(
-                      privateRepo ? "provisionPreview.repo" : "provisionPreview.createRepo",
-                      {
-                        repo: repository,
-                      },
-                    );
-                  }
-                } else if (key === "board") {
-                  label = t("wizard.review.boardPlan");
-                } else if (key === "template" && template !== undefined) {
-                  label = t("wizard.review.templatePlan", { template });
-                } else if (key === "clone" && draft !== undefined) {
-                  label = t("projectFrames.clone", { path: `~/Projects/Home/${draftSlug(draft)}` });
-                } else {
-                  label = t(`provisionPreview.step.${key}`);
-                }
+                const label = provisioningLabel(
+                  key,
+                  { draft, localOnly, source, repository, template },
+                  t,
+                );
                 const detail = localOnly && key === "repo" ? draft.folder : durations[index];
                 return (
                   <div key={key} className="dw-review-list">
