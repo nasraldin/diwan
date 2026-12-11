@@ -8,19 +8,26 @@ import (
 
 	"connectrpc.com/connect/v2"
 	"connectrpc.com/connect/v2/connecthttp"
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"node/internal/gen/app/auth/v1/authv1connect"
 )
 
-func TestAssembledNodeServesTheDesktop(t *testing.T) {
-	cfg := AssembleConfig{Version: "1.2.3", Origins: []string{testOrigin}, Migrated: func(context.Context) bool { return true }}
-	assembled, err := assembleWithKey(t.Context(), database(t), cfg, bytes.Repeat([]byte{2}, 32))
+func serveAssembledNode(t *testing.T, pool *pgxpool.Pool, cfg AssembleConfig, key []byte) *httptest.Server {
+	t.Helper()
+	assembled, err := assembleWithKey(t.Context(), pool, cfg, key)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(assembled.Close)
 	server := httptest.NewServer(assembled.Handler)
 	t.Cleanup(server.Close)
+	return server
+}
+
+func TestAssembledNodeServesTheDesktop(t *testing.T) {
+	cfg := AssembleConfig{Version: "1.2.3", Origins: []string{testOrigin}, Migrated: func(context.Context) bool { return true }}
+	server := serveAssembledNode(t, database(t), cfg, bytes.Repeat([]byte{2}, 32))
 	client := desktopClient{base: server.URL}
 	status := client.request(t, "GET", "/v1/auth/status", nil, 200)
 	if status.body["ownerExists"] != false {
@@ -41,13 +48,7 @@ func TestAssembledNodePreservesRecoveryCodesAndRedemptionsAcrossRestarts(t *test
 	key := bytes.Repeat([]byte{2}, 32)
 	start := func(t *testing.T) *node {
 		t.Helper()
-		assembled, err := assembleWithKey(t.Context(), pool, AssembleConfig{Origins: []string{testOrigin}}, key)
-		if err != nil {
-			t.Fatal(err)
-		}
-		t.Cleanup(assembled.Close)
-		server := httptest.NewServer(assembled.Handler)
-		t.Cleanup(server.Close)
+		server := serveAssembledNode(t, pool, AssembleConfig{Origins: []string{testOrigin}}, key)
 		client := connect.NewClient(connecthttp.NewTransport(server.Client(), server.URL))
 		return &node{auth: authv1connect.NewAuthServiceClient(client)}
 	}

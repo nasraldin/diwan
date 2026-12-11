@@ -11,6 +11,7 @@
 ## Verification
 
 - `pnpm verify` passed after the desktop test additions. The API restart test passed separately with the Go race detector.
+- GitHub's Go lint flagged the recovery test's complexity. Both integration tests now share the server setup. The API package lint and both assembly tests passed locally with the recovery assertions intact.
 - The final isolated Linux ARM64 run built the native AppImage and passed 133 tests across all five suites, with two platform-specific skips. All 114 shell tests passed, including the export, evidence deletion and Pause cases. The packaged app opened onboarding and preserved one window when relaunched.
 - A private analysis against the November 12 baseline reproduced 78.3% new-code coverage for the initial Linux fix. A separate scan of `3e712ee9` passed the PR Quality Gate against `a262354e` with 80.2% whole-project coverage and zero open findings. The default project and gate were left as configured.
 
