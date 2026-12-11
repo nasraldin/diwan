@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -194,6 +195,37 @@ func TestInstallPreservesAnUnreadablePreviousConfiguration(t *testing.T) {
 	}
 	if state, err := in.manager.state(t.Context()); err != nil || state != StateNotInstalled {
 		t.Fatalf("service was registered after failed validation: %v, %v", state, err)
+	}
+}
+
+func TestInstallKeepsValidExistingClientAddressesAndPasskeySettings(t *testing.T) {
+	in, progs := fixture(t)
+	if err := os.MkdirAll(in.Paths.Program, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	previous := Config{
+		Data:    in.Paths.Data,
+		Local:   local.Default(filepath.Join(in.Paths.Data, "previous")).String(),
+		Listen:  "127.0.0.1:46001",
+		RPID:    "diwan.localhost",
+		Origins: []string{"https://diwan.localhost"},
+	}
+	config := in.Paths.ConfigFile()
+	if err := writeConfig(config, previous); err != nil {
+		t.Fatal(err)
+	}
+	ctx := t.Context()
+	if _, err := in.Install(ctx, InstallOptions{Program: program(t, progs, "1.0.0")}); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = in.manager.stop(context.Background()) })
+	installed, err := ReadConfig(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if installed.Local != previous.Local || installed.Listen != previous.Listen ||
+		installed.RPID != previous.RPID || !slices.Equal(installed.Origins, previous.Origins) {
+		t.Fatal("install changed a client address or relying-party setting")
 	}
 }
 

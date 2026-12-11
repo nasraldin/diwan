@@ -4,6 +4,7 @@ export interface WindowControlsProps {
   onClose?: () => void;
   onMinimize?: () => void;
   onMaximize?: () => void;
+  label?: string;
   closeLabel?: string;
   minimizeLabel?: string;
   maximizeLabel?: string;
@@ -19,6 +20,7 @@ export function WindowControls({
   onClose,
   onMinimize,
   onMaximize,
+  label = "Window",
   closeLabel = "Close",
   minimizeLabel = "Minimise",
   maximizeLabel = "Zoom",
@@ -35,12 +37,14 @@ export function WindowControls({
     );
   }
   return (
-    <div className={cx("dw-window-controls", className)} role="group">
+    <fieldset className={cx("dw-window-controls", className)}>
+      <legend className="dw-visually-hidden">{label}</legend>
       <button
         type="button"
         className="dw-window-controls__dot dw-window-controls__btn"
         data-control="close"
         aria-label={closeLabel}
+        disabled={onClose === undefined}
         onClick={onClose}
       />
       <button
@@ -48,6 +52,7 @@ export function WindowControls({
         className="dw-window-controls__dot dw-window-controls__btn"
         data-control="minimize"
         aria-label={minimizeLabel}
+        disabled={onMinimize === undefined}
         onClick={onMinimize}
       />
       <button
@@ -55,8 +60,9 @@ export function WindowControls({
         className="dw-window-controls__dot dw-window-controls__btn"
         data-control="zoom"
         aria-label={maximizeLabel}
+        disabled={onMaximize === undefined}
         onClick={onMaximize}
       />
-    </div>
+    </fieldset>
   );
 }

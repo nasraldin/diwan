@@ -592,6 +592,19 @@ describe("desktop shell", () => {
   });
 
   it("opens and closes Command Palette, Assistant panel, and Side Workspace", async () => {
+    if (process.platform !== "darwin") {
+      const copy = catalogs.en;
+      const controls = page.getByRole("group", { name: copy["appMenu.window"], exact: true });
+      const close = controls.getByRole("button", { name: copy["window.close"], exact: true });
+      const minimize = controls.getByRole("button", { name: copy["window.minimize"], exact: true });
+      const zoom = controls.getByRole("button", { name: copy["window.maximize"], exact: true });
+      const focused = page.locator(":focus");
+      await close.press("Tab");
+      await expect.poll(() => minimize.and(focused).count()).toBe(1);
+      await minimize.press("Tab");
+      await expect.poll(() => zoom.and(focused).count()).toBe(1);
+    }
+
     // Command Palette
     await page.locator(".dw-toolbar-search").click();
     const palette = page.locator("dialog.dw-cmd-palette[open]");

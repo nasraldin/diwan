@@ -473,6 +473,7 @@ export function AppShell({
                 onClose={() => void desktop.window.action("close")}
                 onMinimize={() => void desktop.window.action("minimize")}
                 onMaximize={() => void desktop.window.action("maximize")}
+                label={t("appMenu.window")}
                 closeLabel={t("window.close")}
                 minimizeLabel={t("window.minimize")}
                 maximizeLabel={t("window.maximize")}

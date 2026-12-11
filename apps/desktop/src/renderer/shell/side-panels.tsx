@@ -98,7 +98,7 @@ export function DockedSidePanel({
 
   const attention = notifications.filter((notification) => notification.isNeeds);
   const updates = notifications.filter((notification) => !notification.isNeeds);
-  const visible = inboxFilter === "needsYou" ? attention : inboxFilter === "updates" ? updates : [];
+  const visible = { needsYou: attention, updates, info: [] }[inboxFilter];
   const threads = new Map<string, (typeof visible)[number][]>();
   for (const notification of visible) {
     const key =

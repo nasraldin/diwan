@@ -3,6 +3,10 @@
   align-items: center;
   gap: var(--ds-space-8);
   flex-shrink: 0;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
   -webkit-app-region: no-drag;
 }
 
@@ -27,11 +31,11 @@
   background: var(--ds-os-zoom);
 }
 
-.dw-window-controls__btn {
+.dw-window-controls__btn:enabled {
   cursor: pointer;
 }
 
-.dw-window-controls__btn:hover {
+.dw-window-controls__btn:enabled:hover {
   filter: brightness(0.92);
 }
 
@@ -42,7 +46,7 @@
       transform 120ms ease;
   }
 
-  .dw-window-controls__btn:active {
+  .dw-window-controls__btn:enabled:active {
     transform: scale(0.92);
   }
 }

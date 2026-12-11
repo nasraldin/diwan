@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Assistive technology announces the Linux and Windows window buttons as one group ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Reinstalling the node preserves an unreadable previous configuration and reports the error before replacing the binary ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The Usage period buttons announce the selected period to assistive technology ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The Usage chart keeps each run’s cost attached to its own bar when a resumed run shares the same task key ([#161](https://github.com/nasraldin/diwan/pull/161)).

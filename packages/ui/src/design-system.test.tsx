@@ -123,6 +123,14 @@ describe("keyboard hints & chrome", () => {
     expect(html(<BrandMark kind="claude" size={24} />)).toContain("dw-brand-mark");
   });
 
+  it("groups the available window actions and skips unavailable actions in the tab order", () => {
+    const markup = html(<WindowControls onClose={() => undefined} />);
+    expect(markup).toMatch(/<fieldset[^>]*>\s*<legend[^>]*>Window<\/legend>/u);
+    expect(markup).toMatch(/data-control="close" aria-label="Close"\s*><\/button>/u);
+    expect(markup).toMatch(/data-control="minimize" aria-label="Minimise" disabled=""/u);
+    expect(markup).toMatch(/data-control="zoom" aria-label="Zoom" disabled=""/u);
+  });
+
   it("paints the Auto wordmark in the text colour, at the drawing's proportions", () => {
     const auto = html(<LogoWordmark language="ar" height={36} label="ديوان" />);
     expect(auto).toContain('data-tone="auto"');
