@@ -279,23 +279,18 @@ jobs:
           go tool covdata textfmt -i="$graph/coverage" -o=graph-spike-integration.out
           test -s graph-spike-integration.out
       - name: Restore the pinned PostgreSQL fixture cache
-        id: pg-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ${{ runner.temp }}/diwan-sonar-postgres
-          key: embedded-postgres-linux-arm64v8-18.7.0-762b7e43
-      - name: Download the pinned PostgreSQL fixture once
+          path: ${{ runner.temp }}/diwan-sonar-postgres/appnode-tests
+          key: embedded-postgres-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('node/internal/supervisor/pgdist/pgdist.go') }}
+      - name: Prepare the verified PostgreSQL fixture once
         run: |
-          archive_dir="${RUNNER_TEMP}/diwan-sonar-postgres"
-          archive="embedded-postgres-binaries-linux-arm64v8-18.7.0.jar"
-          mkdir -p "$archive_dir"
-          if [[ ! -s "$archive_dir/$archive" ]]; then
-            curl --fail --silent --show-error --location --retry 4 --retry-max-time 180 \
-              --output "$archive_dir/$archive" \
-              "https://repo.maven.apache.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-linux-arm64v8/18.7.0/$archive"
-          fi
-          echo "762b7e43792918748e1e19c027f3ea2b294e8574c58a110faeef0e239affac0f  $archive_dir/$archive" | sha256sum --check -
-          echo "APP_E2E_POSTGRES_ARCHIVE=$archive_dir/$archive" >> "$GITHUB_ENV"
+          fixture_counters="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-postgres-counters.XXXXXX")"
+          archive="$(XDG_CACHE_HOME="$RUNNER_TEMP/diwan-sonar-postgres" GOCOVERDIR="$fixture_counters" \
+            go -C node run -cover ./_tools/preparepostgres)"
+          test -s "$archive"
+          echo "APP_E2E_POSTGRES_ARCHIVE=$archive" >> "$GITHUB_ENV"
+          echo "PG_FIXTURE_COUNTERS=$fixture_counters" >> "$GITHUB_ENV"
       - name: Test Temporal crash recovery and shutdown
         run: |
           temporal="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-temporal.XXXXXX")"
@@ -360,12 +355,12 @@ jobs:
           mkdir "$GOCOVERDIR"
           # These tests install units under unique names. Only this disposable user manager
           # passes the same output directory to their appnode service processes.
-          trap 'systemctl --user unset-environment GOCOVERDIR; rm -rf "$desktop"' EXIT
+          trap 'systemctl --user unset-environment GOCOVERDIR; rm -rf "$desktop" "$PG_FIXTURE_COUNTERS"' EXIT
           systemctl --user set-environment "GOCOVERDIR=$GOCOVERDIR"
           TMPDIR="$desktop" GOFLAGS='-ldflags=-w' pnpm --filter @diwan/desktop run test:e2e --coverage \
             e2e/app.e2e.test.ts e2e/first-run.e2e.test.ts e2e/shell.e2e.test.ts e2e/webauthn-origin.e2e.test.ts
           bash .github/scripts/normalize-desktop-coverage.sh apps/desktop/coverage/e2e/lcov.info > desktop-e2e.lcov
-          go tool covdata textfmt -i="$GOCOVERDIR" -o=desktop-node-coverage.out
+          go tool covdata textfmt -i="$GOCOVERDIR,$PG_FIXTURE_COUNTERS" -o=desktop-node-coverage.out
           test -s desktop-node-coverage.out
       - name: Upload Linux integration coverage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
