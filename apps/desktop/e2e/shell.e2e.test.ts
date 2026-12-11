@@ -2251,6 +2251,57 @@ describe("desktop shell", () => {
     expect(await action.inputValue()).toBe("task");
   });
 
+  it("requires a whole-number automation limit and retains the saved nightly schedule", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/home");
+    await openDesktopPage("#/agents/automations");
+    const surface = page.locator(".dw-desktop-workflow");
+    await surface
+      .locator("li.dw-preview-row")
+      .filter({ has: page.getByText(copy["lifecycle.automations.refused"], { exact: true }) })
+      .getByRole("button", { name: copy["approvalPreview.review"], exact: true })
+      .click();
+    const save = surface.getByRole("button", { name: copy["lifecycle.save"], exact: true });
+    const limit = surface.getByRole("spinbutton", {
+      name: copy["lifecycleFrames.automation.concurrent"],
+      exact: true,
+    });
+    const budget = surface.getByRole("spinbutton", {
+      name: copy["lifecycleFrames.automation.budget"],
+      exact: true,
+    });
+    const time = surface.getByLabel(copy["lifecycle.automations.time"], { exact: true });
+    const zone = surface.getByRole("combobox", {
+      name: copy["lifecycleFrames.automation.timezone"],
+      exact: true,
+    });
+    const missed = surface.getByRole("combobox", {
+      name: copy["lifecycleFrames.automation.missed"],
+      exact: true,
+    });
+    expect(await time.inputValue()).toBe("02:00");
+    await limit.fill("1.5");
+    expect(await save.isEnabled()).toBe(false);
+    await limit.fill("2");
+    await budget.fill("0");
+    expect(await save.isEnabled()).toBe(false);
+    await budget.fill("25");
+    await time.fill("");
+    expect(await save.isEnabled()).toBe(false);
+    await time.fill("03:45");
+    await zone.selectOption("UTC");
+    await missed.selectOption("skip");
+    await save.click();
+    const nightly = surface.locator("li.dw-preview-row").filter({ hasText: "03:45 · UTC" });
+    await nightly.getByText(copy["lifecycle.automations.nightly"], { exact: true }).waitFor();
+    await nightly.getByRole("button", { name: copy["wizard.review.edit"], exact: true }).click();
+    expect(await limit.inputValue()).toBe("2");
+    expect(await budget.inputValue()).toBe("25");
+    expect(await time.inputValue()).toBe("03:45");
+    expect(await zone.inputValue()).toBe("UTC");
+    expect(await missed.inputValue()).toBe("skip");
+  });
+
   it("requires approval and verification before the rollback runbook records mitigation", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/board/operations");
@@ -2287,6 +2338,38 @@ describe("desktop shell", () => {
     await back.click();
     await production.getByText(copy["lifecycle.ops.healthy"], { exact: true }).waitFor();
     await checkout.getByText(copy["lifecycle.ops.mitigated"], { exact: true }).waitFor();
+  });
+
+  it("rejects an invalid monitoring URL and keeps production health independent from staging", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/home");
+    await openDesktopPage("#/board/operations");
+    const surface = page.locator(".dw-desktop-workflow");
+    await surface.getByRole("button", { name: copy["lifecycle.emptyView"], exact: true }).click();
+    await surface
+      .getByRole("button", { name: copy["lifecycleFrames.ops.connect"], exact: true })
+      .click();
+    const endpoint = surface.getByRole("textbox", {
+      name: copy["lifecycleFrames.ops.monitorUrl"],
+      exact: true,
+    });
+    const save = surface.getByRole("button", { name: copy["common.save"], exact: true });
+    expect(await save.isEnabled()).toBe(false);
+    await endpoint.fill("invalid endpoint");
+    await save.click();
+    expect(await endpoint.isVisible()).toBe(true);
+    await endpoint.fill("https://example.test/health");
+    await endpoint.press("Enter");
+    await endpoint.waitFor({ state: "hidden" });
+
+    const production = surface.locator("li.dw-preview-row").filter({
+      has: page.getByText(copy["lifecycle.ops.production"], { exact: true }),
+    });
+    const staging = surface.locator("li.dw-preview-row").filter({
+      has: page.getByText(copy["lifecycle.ops.staging"], { exact: true }),
+    });
+    await staging.getByText(copy["lifecycle.ops.checked"], { exact: true }).waitFor();
+    await production.getByText(copy["lifecycle.ops.unhealthy"], { exact: true }).waitFor();
   });
 
   it("distinguishes missing and failing requirement tests and retains a review answer", async () => {
@@ -3004,6 +3087,50 @@ describe("desktop shell", () => {
     }
   });
 
+  it("keeps a paused Home run paused after resuming the rest and records an answer", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/home/activity-example");
+    const home = page.locator(".dw-home-preview");
+    const question = home.locator(".dw-home-preview-question");
+    const answer = question.getByRole("textbox", { name: copy["dashboardPreview.yourAnswer"] });
+    const send = question.getByRole("button", { name: copy["dashboardPreview.sendAnswer"] });
+    await answer.fill(" ");
+    expect(await send.isEnabled()).toBe(false);
+    await answer.fill("Keep bookings made before the cutoff.");
+    await send.click();
+    await question.getByText(copy["dashboardPreview.answerSaved"], { exact: true }).waitFor();
+    await question.getByText("Keep bookings made before the cutoff.", { exact: true }).waitFor();
+    await answer.waitFor({ state: "hidden" });
+
+    const first = home.locator(".dw-run-row").filter({ hasText: "AJR-147" });
+    const second = home.locator(".dw-run-row").filter({ hasText: "AJR-139" });
+    const pause = copy["run.action.pause"];
+    const resume = copy["run.action.resume"];
+    await first.getByRole("button", { name: pause, exact: true }).click();
+    await first.getByRole("button", { name: resume, exact: true }).waitFor();
+    await second.getByRole("button", { name: pause, exact: true }).waitFor();
+
+    const pauseAll = copy["shell.pauseAll"];
+    await home.getByRole("button", { name: pauseAll, exact: true }).click();
+    const confirmation = page.getByRole("dialog", {
+      name: copy["homeFrames.pauseTitle"],
+      exact: true,
+    });
+    await confirmation.getByRole("button", { name: pauseAll, exact: true }).click();
+    await home.getByText(copy["home.paused.title"], { exact: true }).waitFor();
+    expect(await second.getByRole("button", { name: resume, exact: true }).isEnabled()).toBe(false);
+    await home.getByRole("button", { name: copy["shell.resumeAll"], exact: true }).click();
+    await second.getByRole("button", { name: pause, exact: true }).waitFor();
+    expect(await first.getByRole("button", { name: resume, exact: true }).isEnabled()).toBe(true);
+    await home.getByRole("button", { name: copy["dashboardPreview.retro"], exact: true }).click();
+    const retro = page.getByRole("complementary", {
+      name: copy["dashboardPreview.retro"],
+      exact: true,
+    });
+    await retro.getByText(copy["dashboardPreview.retroBody"], { exact: true }).waitFor();
+    await retro.getByRole("button", { name: copy["common.close"], exact: true }).click();
+  });
+
   it("keeps Inbox shortcuts inside the selected tab’s content", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/inbox");
@@ -3409,6 +3536,67 @@ describe("desktop shell", () => {
     );
   });
 
+  it("keeps Assistant attachments unique and cancels a pending command before a reply", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/home");
+    await openDesktopPage("#/assistant");
+    const surface = page.locator(".dw-assistant-preview");
+    const scenario = surface
+      .locator(".dw-assistant-preview-scenes")
+      .getByLabel(copy["languagesPreview.scenario"]);
+    await scenario.selectOption("connections");
+    await scenario.selectOption("answer");
+    const attach = surface.getByRole("button", {
+      name: copy["assistantPreview.attach"],
+      exact: true,
+    });
+    const picker = surface.getByRole("group", {
+      name: copy["assistantPreview.attach"],
+      exact: true,
+    });
+    const chooseTask = picker.getByRole("button", {
+      name: copy["assistantScenes.attachTask"],
+      exact: true,
+    });
+    await attach.click();
+    await chooseTask.click();
+    const attachment = surface.locator(".dw-assistant-attachment");
+    await attachment.waitFor();
+    await attach.click();
+    await chooseTask.click();
+    expect(await attachment.count()).toBe(1);
+    await attachment
+      .getByRole("button", { name: copy["assistantScenes.removeAttachment"], exact: true })
+      .click();
+    await attachment.waitFor({ state: "hidden" });
+
+    const input = surface.getByRole("textbox", { name: copy["assistant.title"], exact: true });
+    await input.fill("/");
+    const commands = surface.getByRole("group", {
+      name: copy["assistantFrames.commands"],
+      exact: true,
+    });
+    const command = copy["assistantFrames.command.review"];
+    await commands.getByRole("button", { name: command, exact: true }).click();
+    expect(await input.inputValue()).toBe(command);
+    await surface.getByRole("button", { name: copy["assistant.send"], exact: true }).click();
+
+    const transcript = surface.locator(".dw-assistant-transcript");
+    await transcript.getByText(command, { exact: true }).waitFor();
+    const show = transcript.getByRole("button", {
+      name: copy["assistantPreview.showReply"],
+      exact: true,
+    });
+    await show.waitFor();
+    await surface.getByRole("button", { name: copy["assistantPreview.stop"], exact: true }).click();
+    await show.waitFor({ state: "hidden" });
+    await transcript.getByText(command, { exact: true }).waitFor({ state: "hidden" });
+    expect(
+      await transcript.getByText(copy["assistantScenes.pauseTitle"], { exact: true }).count(),
+    ).toBe(0);
+    expect(await input.isEnabled()).toBe(true);
+  });
+
   it("requires handoff confirmation and resets the conversation to its initial layout", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/assistant/handoff");
@@ -3720,6 +3908,48 @@ describe("desktop shell", () => {
     expect(await working.locator('[data-task="AJR-154"]').count()).toBe(0);
   });
 
+  it("loads Board lanes, blocks invalid drops and prevents moving cards while paused", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/home");
+    await page.locator(".dw-preview-board").waitFor({ state: "hidden" });
+    await openDesktopPage("#/board/work-items");
+    const surface = page.locator(".dw-desktop-workflow");
+    await surface.getByRole("tab", { name: copy["nav.board"], exact: true }).click();
+    const board = surface.locator(".dw-preview-board");
+    const scenario = surface.getByLabel(copy["languagesPreview.scenario"]);
+    await scenario.selectOption("loading");
+    await expect.poll(() => board.getAttribute("aria-busy")).toBe("true");
+    await scenario.selectOption("empty");
+    await surface.getByText(copy["projectFrames.firstFeature"], { exact: true }).waitFor();
+    expect(await board.locator("[data-task]").count()).toBe(0);
+    await scenario.selectOption("normal");
+
+    const working = board.locator(".dw-preview-column").filter({
+      hasText: copy["workPreview.column.working"],
+    });
+    const review = board.locator(".dw-preview-column").filter({
+      has: page
+        .locator(".dw-col-header__title")
+        .and(page.getByText(copy["workPreview.column.review"], { exact: true })),
+    });
+    const active = working.locator('[data-task="AJR-147"]');
+    const ready = board.locator('[data-task="AJR-151"]');
+    await active.dragTo(review);
+    await expect.poll(() => working.locator('[data-task="AJR-147"]').count()).toBe(1);
+    expect(await review.locator('[data-task="AJR-147"]').count()).toBe(0);
+    await scenario.selectOption("paused");
+    await active.getByText(copy["homeFrames.pausedStep"], { exact: true }).waitFor();
+    expect(await ready.getAttribute("draggable")).toBe("false");
+    await ready.getByRole("button", { name: copy["workPreview.receipt"], exact: true }).click();
+    const details = page.getByRole("complementary", { name: copy["workPreview.receipt"] });
+    const move = details.getByRole("combobox", { name: copy["workPreview.move"] });
+    expect(await move.isEnabled()).toBe(false);
+    await details.getByRole("button", { name: copy["common.close"], exact: true }).click();
+    await scenario.selectOption("normal");
+    await ready.dragTo(working);
+    await working.locator('[data-task="AJR-151"]').waitFor();
+  });
+
   it("reopens a completed task without retaining a pause from the previous run", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/board/task");
@@ -3965,6 +4195,266 @@ describe("desktop shell", () => {
       english.getByRole("button", { name: copy["languagesPreview.export"], exact: true }).click(),
     );
     expect(JSON.parse(exported)).toMatchObject({ "nav.library": wording });
+  });
+
+  it("recovers language loading and previews the Arabic plural form selected by the count", async () => {
+    const copy = catalogs.en;
+    const surface = page.locator(".dw-languages-preview");
+    await openDesktopPage("#/home");
+    await surface.waitFor({ state: "hidden" });
+    await openDesktopPage("#/settings/languages");
+    const scenario = surface.getByLabel(copy["languagesPreview.scenario"], { exact: true });
+    const add = surface.getByRole("button", { name: copy["languagesPreview.add"], exact: true });
+    await scenario.selectOption("loading");
+    expect(await add.isEnabled()).toBe(false);
+    await surface.getByText(copy["common.loading"], { exact: true }).first().waitFor();
+    await scenario.selectOption("error");
+    await surface.getByText(copy["languagesPreview.loadError"], { exact: true }).waitFor();
+    await surface.getByRole("button", { name: copy["management.retry"], exact: true }).click();
+    await expect.poll(() => add.isEnabled()).toBe(true);
+
+    await scenario.selectOption("conflict");
+    await surface.getByText(copy["languageScenes.conflictLead"], { exact: true }).waitFor();
+    await surface.getByRole("button", { name: copy["languagesPreview.keep"], exact: true }).click();
+    const few = surface.getByRole("textbox", { name: "few", exact: true });
+    const other = surface.getByRole("textbox", { name: "other", exact: true });
+    const previousOther = await other.inputValue();
+    await few.fill("# طلبات تنتظر الموافقة");
+    expect(await other.inputValue()).toBe(previousOther);
+    const sample = surface.locator(".dw-language-fields p.dw-review-card");
+    await surface.getByRole("button", { name: "3", exact: true }).click();
+    await expect.poll(() => sample.textContent()).toMatch(/طلبات تنتظر الموافقة/u);
+    await surface.getByRole("button", { name: "11", exact: true }).click();
+    await expect.poll(() => sample.textContent()).not.toMatch(/طلبات تنتظر الموافقة/u);
+    await surface
+      .getByRole("button", { name: copy["languageScenes.filter.draft"], exact: true })
+      .click();
+    await surface
+      .getByRole("table", { name: copy["languagesPreview.page.edit"] })
+      .getByRole("button", { name: /count\.approval/u })
+      .waitFor();
+  });
+
+  it("keeps notification routing by severity and only tests a connected channel", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/settings/policies");
+    const settings = page.locator(".dw-settings-page-preview");
+    const nav = settings.getByRole("navigation", { name: copy["nav.settings"], exact: true });
+    await nav.getByRole("button", { name: copy["prefs.nav.notifications"], exact: true }).click();
+    const view = settings.locator(".dw-settings-page-preview__surface");
+    const critical = view.getByRole("button", {
+      name: `${copy["settingsPreview.severity.critical"]} · ${copy["settingsPreview.channel.email"]}`,
+      exact: true,
+    });
+    const updates = view.getByRole("button", {
+      name: `${copy["settingsPreview.severity.updates"]} · ${copy["settingsPreview.channel.email"]}`,
+      exact: true,
+    });
+    expect(await critical.getAttribute("aria-pressed")).toBe("true");
+    expect(await updates.getAttribute("aria-pressed")).toBe("false");
+    await updates.click();
+    await critical.click();
+    expect(await updates.getAttribute("aria-pressed")).toBe("true");
+    expect(await critical.getAttribute("aria-pressed")).toBe("false");
+    const quietStart = view.getByLabel(copy["settingsPreview.field.quietFrom"], { exact: true });
+    await quietStart.fill("21:15");
+    await view
+      .getByRole("switch", { name: copy["settingsPreview.field.quiet"], exact: true })
+      .click();
+    expect(await quietStart.inputValue()).toBe("21:15");
+
+    await view.getByRole("button", { name: copy["prefs.nav.channels"], exact: true }).click();
+    const webhook = view.locator(".dw-settings-row").filter({
+      has: page.getByText(copy["settingsPreview.channel.webhook"], { exact: true }),
+    });
+    const connect = webhook.getByRole("button", {
+      name: copy["settingsPreview.connect"],
+      exact: true,
+    });
+    const sendTest = webhook.getByRole("button", {
+      name: copy["settingsPreview.sendTest"],
+      exact: true,
+    });
+    const address = view.getByRole("textbox", {
+      name: copy["settingsPreview.channelLabel"],
+      exact: true,
+    });
+    expect(await sendTest.count()).toBe(0);
+    await connect.click();
+    await address.waitFor();
+    await view.getByRole("button", { name: copy["common.cancel"], exact: true }).click();
+    await address.waitFor({ state: "hidden" });
+    await connect.click();
+    await address.fill("https://example.test/notifications");
+    await address.press("Enter");
+    await sendTest.click();
+    await view.getByText(copy["settingsPreview.testPreview"], { exact: true }).waitFor();
+    await view.getByRole("button", { name: copy["prefs.nav.notifications"], exact: true }).click();
+    expect(await updates.getAttribute("aria-pressed")).toBe("true");
+    expect(await critical.getAttribute("aria-pressed")).toBe("false");
+    expect(await quietStart.inputValue()).toBe("21:15");
+  });
+
+  it("keeps approval timeout and confirmation preferences separate from agent defaults", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/settings/policies");
+    const settings = page.locator(".dw-settings-page-preview");
+    const nav = settings.getByRole("navigation", { name: copy["nav.settings"], exact: true });
+    const approvals = nav.getByRole("button", { name: copy["prefs.nav.approvals"], exact: true });
+    const agents = nav.getByRole("button", { name: copy["prefs.nav.agents"], exact: true });
+    const view = settings.locator(".dw-settings-page-preview__surface");
+    await approvals.click();
+    const wait = view.getByRole("combobox", {
+      name: copy["settingsPreview.field.wait"],
+      exact: true,
+    });
+    const timeout = view.getByRole("combobox", {
+      name: copy["settingsPreview.field.timeout"],
+      exact: true,
+    });
+    const touch = view.getByRole("switch", {
+      name: copy["settingsPreview.field.touch"],
+      exact: true,
+    });
+    await wait.selectOption("minutes60");
+    expect(await timeout.inputValue()).toBe("deny");
+    await timeout.selectOption("leave");
+    await touch.click();
+    expect(await wait.inputValue()).toBe("minutes60");
+    expect(await touch.getAttribute("aria-checked")).toBe("false");
+    await view
+      .getByRole("radio", { name: copy["settingsPreview.option.high"], exact: true })
+      .press("Space");
+    await agents.click();
+    const builder = view.getByRole("combobox", {
+      name: copy["settingsPreview.field.builder"],
+      exact: true,
+    });
+    const reviewer = view.getByRole("combobox", {
+      name: copy["settingsPreview.field.reviewer"],
+      exact: true,
+    });
+    expect(await reviewer.inputValue()).toBe("claude");
+    await builder.selectOption("claude");
+    expect(await reviewer.inputValue()).toBe("claude");
+    await approvals.click();
+    expect(await wait.inputValue()).toBe("minutes60");
+    expect(await timeout.inputValue()).toBe("leave");
+    expect(await touch.getAttribute("aria-checked")).toBe("false");
+    expect(
+      await view
+        .getByRole("radio", { name: copy["settingsPreview.option.high"], exact: true })
+        .isChecked(),
+    ).toBe(true);
+  });
+
+  it("validates protected paths and keeps only one copy of each path", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/settings/policies");
+    const settings = page.locator(".dw-settings-page-preview");
+    await settings
+      .getByRole("navigation", { name: copy["nav.settings"], exact: true })
+      .getByRole("button", { name: copy["prefs.nav.agents"], exact: true })
+      .click();
+    const view = settings.locator(".dw-settings-page-preview__surface");
+    const field = view.getByRole("textbox", { name: copy["settingsScenes.addPath"], exact: true });
+    const add = view.getByRole("button", { name: copy["settingsScenes.add"], exact: true });
+    const path = "docs/deploy/**";
+    const entry = view.getByRole("button", { name: path, exact: true });
+    await field.fill("   ");
+    expect(await add.isEnabled()).toBe(false);
+    await field.fill(`  ${path}  `);
+    await add.click();
+    await entry.waitFor();
+    await field.fill(path);
+    await field.press("Enter");
+    expect(await entry.count()).toBe(1);
+    await entry.click();
+    await entry.waitFor({ state: "hidden" });
+    expect(await view.getByRole("button", { name: "infra/**", exact: true }).count()).toBe(1);
+  });
+
+  it("keeps the project limit and work item types scoped to the selected project", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/settings/details?section=projects");
+    const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+    const project = settings.getByRole("combobox", {
+      name: copy["management.profile.project"],
+      exact: true,
+    });
+    const limit = settings.getByRole("combobox", {
+      name: copy["workspaceSettings.wip"],
+      exact: true,
+    });
+    const types = settings.locator(".dw-settings-row").filter({
+      has: page.getByText(copy["workspaceSettings.types"], { exact: true }),
+    });
+    const details = page.getByRole("dialog", {
+      name: copy["workspaceSettings.types"],
+      exact: true,
+    });
+    expect(await limit.inputValue()).toBe("3");
+    await limit.selectOption("5");
+    await types.getByRole("button", { name: copy["wizard.review.edit"], exact: true }).click();
+    await details
+      .getByRole("textbox", { name: copy["workspaceSettings.types"] })
+      .fill("Fix, Review");
+    await details.getByRole("button", { name: copy["common.done"], exact: true }).click();
+    await types.getByText("Fix, Review", { exact: true }).waitFor();
+    await project.selectOption("auv");
+    await types.getByText(copy["workspaceSettings.defaultTypes"], { exact: true }).waitFor();
+    expect(await limit.inputValue()).toBe("2");
+    await settings
+      .locator(".dw-settings-row")
+      .filter({ has: page.getByText(copy["workspaceSettings.setupFiles"], { exact: true }) })
+      .getByRole("button", { name: copy["workspaceSettings.manage"], exact: true })
+      .click();
+    const setupFiles = page.getByRole("dialog", {
+      name: copy["workspaceSettings.setupFiles"],
+      exact: true,
+    });
+    await setupFiles.getByText("AGENTS.md", { exact: true }).waitFor();
+    await setupFiles.getByRole("button", { name: copy["common.close"], exact: true }).click();
+    await project.selectOption("ajr");
+    await types.getByText("Fix, Review", { exact: true }).waitFor();
+    expect(await limit.inputValue()).toBe("5");
+    await page.keyboard.press("Escape");
+    await settings.waitFor({ state: "hidden" });
+  });
+
+  it("rejects duplicate skill names and adds a trimmed name only after saving", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/settings/policies");
+    const settings = page.locator(".dw-settings-page-preview");
+    await settings
+      .getByRole("navigation", { name: copy["nav.settings"], exact: true })
+      .getByRole("button", { name: copy["systemFrames.skills"], exact: true })
+      .click();
+    const editor = settings.locator(".dw-settings-page-preview__surface");
+    const addLabel = copy["settingsScenes.addSkill"];
+    const add = editor.getByRole("button", { name: addLabel, exact: true });
+    const dialog = page.getByRole("dialog", { name: addLabel, exact: true });
+    const field = dialog.getByRole("textbox", {
+      name: copy["settingsScenes.skillName"],
+      exact: true,
+    });
+    const save = dialog.getByRole("button", { name: copy["common.save"], exact: true });
+    await add.click();
+    await field.fill("  agent-handoff  ");
+    expect(await save.isEnabled()).toBe(false);
+    await field.fill("release-review");
+    await dialog.getByRole("button", { name: copy["common.cancel"], exact: true }).click();
+    await dialog.waitFor({ state: "hidden" });
+    expect(await editor.getByText("release-review", { exact: true }).count()).toBe(0);
+    await add.click();
+    expect(await field.inputValue()).toBe("");
+    await field.fill("  release-review  ");
+    await save.click();
+    await editor.getByText("release-review", { exact: true }).waitFor();
+    await add.click();
+    await field.fill("release-review");
+    expect(await save.isEnabled()).toBe(false);
+    await dialog.getByRole("button", { name: copy["common.cancel"], exact: true }).click();
   });
 
   it("checks custom terminal options and restores both settings tabs only after confirmation", async () => {
@@ -4223,6 +4713,52 @@ describe("desktop shell", () => {
     await review.getByRole("button", { name: copy["common.close"], exact: true }).click();
     await review.waitFor({ state: "hidden" });
     await openDraft.waitFor();
+  });
+
+  it("renews an expired machine enrollment and keeps machine assignments independent", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/home");
+    const setup = page.locator(".dw-workspace-setup-preview");
+    await setup.waitFor({ state: "hidden" });
+    await openDesktopPage("#/overview/setup");
+    await setup
+      .getByRole("button", { name: copy["workspaceFrames.saveContinue"], exact: true })
+      .click();
+    await setup.getByRole("button", { name: copy["workspaceFrames.expired"], exact: true }).click();
+    const add = page.getByRole("dialog", { name: copy["machines.addMachine"], exact: true });
+    await add.getByText(copy["setup.addMachine.expiredTitle"], { exact: true }).waitFor();
+    const copyButtons = add.getByRole("button", {
+      name: copy["setup.addMachine.copy"],
+      exact: true,
+    });
+    expect(await copyButtons.count()).toBe(2);
+    expect(await copyButtons.first().isEnabled()).toBe(false);
+    expect(await copyButtons.last().isEnabled()).toBe(false);
+    await add.getByRole("button", { name: copy["setup.addMachine.newCode"], exact: true }).click();
+    await add.getByText(copy["setup.addMachine.waiting"], { exact: true }).waitFor();
+    expect(await copyButtons.first().isEnabled()).toBe(true);
+    expect(await copyButtons.last().isEnabled()).toBe(true);
+    await page.keyboard.press("Escape");
+    await add.waitFor({ state: "hidden" });
+
+    await setup.getByRole("button", { name: copy["runner.state.offline"], exact: true }).click();
+    const offline = copy["setup.machines.offlineTitle"].replace("{name}", "Mac mini");
+    await setup.getByText(offline, { exact: true }).waitFor();
+    const machines = setup.locator(".dw-checklist-item").filter({
+      has: page.getByText(copy["setup.machines.title"], { exact: true }),
+    });
+    const machineSwitch = (name: string) =>
+      machines
+        .locator(".dw-setup__row")
+        .filter({ hasText: name })
+        .getByRole("switch", { name: copy["workspaceFrames.assign"], exact: true });
+    const local = machineSwitch(copy["signIn.thisMac"]);
+    const remote = machineSwitch("Mac mini");
+    expect(await local.getAttribute("aria-checked")).toBe("true");
+    const previous = await remote.getAttribute("aria-checked");
+    await remote.click();
+    expect(await remote.getAttribute("aria-checked")).not.toBe(previous);
+    expect(await local.getAttribute("aria-checked")).toBe("true");
   });
 
   it("preserves a provider account's failure after it is disabled and re-enabled", async () => {

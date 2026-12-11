@@ -681,8 +681,8 @@ export function LanguagesPreview(): React.JSX.Element {
             <>
               <PreviewHeading title={heading} body={t("languagesPreview.lead")}>
                 <label className="dw-select-field">
-                  <span className="dw-visually-hidden">{t("languagesPreview.scenario")}</span>
                   <select
+                    aria-label={t("languagesPreview.scenario")}
                     value={scenario}
                     onChange={(event) => {
                       selectScenario(event.currentTarget.value);

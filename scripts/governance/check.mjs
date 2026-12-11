@@ -380,9 +380,9 @@ for (const path of files) {
   for (const [kind, pattern] of SECRETS) {
     /** @type {RegExp} */
     const regex = pattern;
-    for (const [match] of text.matchAll(regex)) {
-      if (allowed.some((entry) => entry.path === path && entry.match === match)) continue;
-      const line = text.slice(0, text.indexOf(match)).split("\n").length;
+    for (const match of text.matchAll(regex)) {
+      if (allowed.some((entry) => entry.path === path && entry.match === match[0])) continue;
+      const line = text.slice(0, match.index).split("\n").length;
       report(`${path}:${line}`, `looks like ${kind}; remove it, and revoke it if it was real`);
     }
   }

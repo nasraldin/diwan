@@ -781,6 +781,7 @@ export function BoardPreview({
               <span>{t("workPreview.move")}</span>
               <select
                 value={selected.column}
+                disabled={isPaused}
                 onChange={(event) => {
                   const next = columns.find((column) => column === event.currentTarget.value);
                   if (next !== undefined) move(selected.id, next);

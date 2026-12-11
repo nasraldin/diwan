@@ -610,6 +610,14 @@ function ChoiceSelect({
   );
 }
 
+function canSaveAutomation(draft: AutomationDraft): boolean {
+  const limit = Number(draft.limit);
+  if (!draft.name.trim() || !Number.isSafeInteger(limit) || limit < 1) return false;
+  if (draft.trigger === "event") return true;
+  const budget = Number(draft.budget);
+  return Number.isFinite(budget) && budget >= 1 && draft.time !== "";
+}
+
 function AutomationEditor({
   draft,
   setDraft,
@@ -807,15 +815,7 @@ function AutomationEditor({
           { title: label("policy"), description: label("policyLead") },
         ]}
       />
-      <CapsuleButton
-        variant="Prominent"
-        disabled={
-          !draft.name.trim() ||
-          Number(draft.limit) < 1 ||
-          (!isEvent && (Number(draft.budget) < 1 || !draft.time))
-        }
-        onClick={onSave}
-      >
+      <CapsuleButton variant="Prominent" disabled={!canSaveAutomation(draft)} onClick={onSave}>
         {t("lifecycle.save")}
       </CapsuleButton>
     </div>
@@ -1606,9 +1606,17 @@ export function OperationsPreview(): React.JSX.Element {
         <LifecycleHeading screen="operations" title={label("connect")}>
           <PreviewBack onClick={goList} />
         </LifecycleHeading>
-        <div className="dw-review-card dw-review-fields">
+        <form
+          className="dw-review-card dw-review-fields"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setChecked(true);
+            goList();
+          }}
+        >
           <TextField
             type="url"
+            required
             dir="ltr"
             label={label("monitorUrl")}
             value={connection}
@@ -1616,17 +1624,10 @@ export function OperationsPreview(): React.JSX.Element {
               setConnection(event.currentTarget.value);
             }}
           />
-          <CapsuleButton
-            variant="Prominent"
-            disabled={!connection.trim()}
-            onClick={() => {
-              setChecked(true);
-              goList();
-            }}
-          >
+          <CapsuleButton variant="Prominent" type="submit" disabled={!connection.trim()}>
             {t("common.save")}
           </CapsuleButton>
-        </div>
+        </form>
       </div>
     );
   }

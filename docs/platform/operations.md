@@ -10,6 +10,8 @@ Diwan's plan ends when a release is promoted. A product's life does not. This cl
 
 ## What exists today
 
+The desktop Operations example validates the monitor URL before returning to the environment list. Checking staging in the example leaves the production status independent.
+
 | | Today |
 |---|---|
 | Deploying and verifying a rollout | Specified (P31–P34) |

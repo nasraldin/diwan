@@ -261,6 +261,51 @@ it("checks the documented migration range against both database migration sets",
   assert.equal(updated.status, 0, updated.stderr);
 });
 
+it("reports each unapproved credential at its own line without exposing the value", (t) => {
+  const repo = fixture(t);
+  const value = ["AK", "IA", "0".repeat(16)].join("");
+  repo.write(
+    "src/example.txt",
+    `# First setting\nkey=${value}\n\n# Second setting\nkey=${value}\n`,
+  );
+  repo.write("src/approved.txt", `key=${value}\n`);
+  repo.write(
+    "config/secret-scan-allowlist.json",
+    JSON.stringify({
+      allowed: [{ path: "src/approved.txt", match: value, reason: "Test fixture" }],
+    }),
+  );
+  const result = repo.run();
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /^src\/example\.txt:2: looks like an AWS access key id/m);
+  assert.match(result.stderr, /^src\/example\.txt:5: looks like an AWS access key id/m);
+  assert.ok(!result.stderr.includes("src/approved.txt"));
+  assert.ok(!result.stderr.includes(value));
+});
+
+it("requires complete plan tasks and a diagram for each platform specification", (t) => {
+  const repo = fixture(t);
+  const plan = "docs/superpowers/plans/2026-11-10-platform-expansion/01-fixture.md";
+  repo.write(plan, "# Plan\n## P01: Storage\n**Task key:** DIW-701\n\n## P02: Dispatch\n");
+  repo.write(
+    "docs/15-roadmap-and-tasks.md",
+    `# Roadmap\n| DIW-799 | [P01](${plan.slice(5)}) |\n| DIW-703 | [P03](${plan.slice(5)}) |\n`,
+  );
+  repo.write("docs/platform/storage.md", "# Storage\n");
+  repo.write("docs/architecture/storage.md", "# Storage diagram\n");
+  const result = repo.run();
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /P02 has no task key/);
+  assert.match(result.stderr, /backlog maps P01 to DIW-799, plan says DIW-701/);
+  assert.match(result.stderr, /backlog row P03 has no plan section/);
+  assert.match(result.stderr, /P01 has no "### Acceptance cases"/);
+  assert.match(result.stderr, /docs\/architecture\/README\.md: does not list storage\.md/);
+  assert.match(
+    result.stderr,
+    /docs\/platform\/storage\.md: does not link a diagram in docs\/architecture/,
+  );
+});
+
 it("reports an unavailable PR base without attempting a diff", (t) => {
   const repo = fixture(t);
   repo.write("docs/user-guide/sources.json", "{}\n");
