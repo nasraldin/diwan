@@ -2967,7 +2967,7 @@ describe("desktop shell", () => {
     expect(await posted.count()).toBe(2);
   });
 
-  it("creates a manual language draft and updates its plural sample", async () => {
+  it("keeps a manual language draft intact when an import contains invalid text", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/settings/languages");
     const surface = page.locator(".dw-languages-preview");
@@ -3006,6 +3006,43 @@ describe("desktop shell", () => {
     await surface.getByRole("button", { name: "2", exact: true }).click();
     await surface.getByText("2 pending approvals", { exact: true }).waitFor();
     await expect.poll(() => singular.inputValue()).toBe("# approval");
+
+    await surface.getByRole("button", { name: copy["languagesPreview.load"], exact: true }).click();
+    const source = surface.getByRole("textbox", { name: copy["languagesPreview.importJson"] });
+    const check = surface.getByRole("button", { name: copy["languagesPreview.checkImport"] });
+    const importDraft = surface.getByRole("button", { name: copy["languagesPreview.importDraft"] });
+    const malformed = surface.getByText(copy["languagesPreview.importError"], { exact: true });
+
+    await source.fill("{");
+    await check.click();
+    await malformed.waitFor();
+    await expect.poll(() => importDraft.isEnabled()).toBe(false);
+
+    const timeout = "Wartezeit für Freigaben";
+    const timeoutKey = "settings.approvals.timeout.label";
+    await source.fill(
+      JSON.stringify({
+        [timeoutKey]: timeout,
+        "count.approval":
+          "{count, plural, one {# Freigabe für {owner}} other {# Freigaben für {owner}}}",
+      }),
+    );
+    await malformed.waitFor({ state: "hidden", timeout: 5_000 });
+    await check.click();
+    await surface
+      .getByText(copy["textCheck.argumentUnknown"].replace("{argument}", "{owner}"), {
+        exact: true,
+      })
+      .waitFor();
+    await importDraft.click();
+
+    await expect.poll(() => plural.inputValue()).toBe("# pending approvals");
+    await surface.getByRole("button").filter({ hasText: timeoutKey }).click();
+    await expect
+      .poll(() =>
+        surface.getByRole("textbox", { name: copy["languagesPreview.yourText"] }).inputValue(),
+      )
+      .toBe(timeout);
   });
 
   it("rejects an invalid theme colour and keeps the corrected palette when saved", async () => {

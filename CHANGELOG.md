@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Correcting a language import clears the previous error while keeping the draft intact ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The runner removes its temporary key file when a write fails. The Compose server builds with the repository’s pinned Go toolchain ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The machine scan reports Claude Code as signed out when its sign-in check fails ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The local node can start its database when the data folder path contains an apostrophe, including for databases the node already set up ([#161](https://github.com/nasraldin/diwan/pull/161)).

@@ -1060,6 +1060,7 @@ export function LanguagesPreview(): React.JSX.Element {
                         maxLength={24000}
                         onChange={(event) => {
                           setImportText(event.currentTarget.value);
+                          setImportError(false);
                           setPick({});
                           setReport(undefined);
                         }}
