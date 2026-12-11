@@ -2362,6 +2362,45 @@ describe("desktop shell", () => {
     );
   });
 
+  it("requires System stop confirmation and restores process controls on start", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/system/controls?section=resources");
+    await openDesktopPage("#/system/controls?section=processes");
+    const system = page.locator(".dw-system-controls");
+    const table = system.getByRole("table", { name: copy["installation.processes"], exact: true });
+    const stopName = copy["systemPreview.stop"];
+    const start = system.getByRole("button", { name: copy["systemPreview.start"], exact: true });
+    const stop = system.getByRole("button", { name: stopName, exact: true });
+    const confirm = page.getByRole("dialog", { name: copy["systemFrames.stopTitle"], exact: true });
+    const stopped = table.getByText(copy["installation.process.stopped"], { exact: true });
+    const stoppedBefore = await stopped.count();
+    await stop.click();
+    await confirm.getByRole("button", { name: copy["common.cancel"], exact: true }).click();
+    await confirm.waitFor({ state: "hidden" });
+    expect(await start.count()).toBe(0);
+    expect(await stopped.count()).toBe(stoppedBefore);
+
+    await stop.click();
+    await confirm.getByRole("button", { name: stopName, exact: true }).click();
+    await start.waitFor();
+    await expect.poll(() => stopped.count()).toBeGreaterThan(stoppedBefore);
+    await table.getByRole("button", { name: "neo4j", exact: true }).click();
+    const details = system.getByRole("complementary", { name: "neo4j" });
+    await details.getByText(copy["installation.process.stopped"], { exact: true }).waitFor();
+    expect(
+      await details.getByRole("switch", { name: copy["systemRound.startLogin"] }).isEnabled(),
+    ).toBe(false);
+    await start.click();
+    await stop.waitFor();
+    await details.getByText(copy["installation.process.stopped"], { exact: true }).waitFor({
+      state: "hidden",
+    });
+    expect(
+      await details.getByRole("switch", { name: copy["systemRound.startLogin"] }).isEnabled(),
+    ).toBe(true);
+    await details.getByRole("button", { name: copy["common.close"], exact: true }).click();
+  });
+
   it("requires online confirmation before changing the licence card and clears expiry on removal", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/system/controls?section=licences");
@@ -3926,6 +3965,65 @@ describe("desktop shell", () => {
       english.getByRole("button", { name: copy["languagesPreview.export"], exact: true }).click(),
     );
     expect(JSON.parse(exported)).toMatchObject({ "nav.library": wording });
+  });
+
+  it("checks custom terminal options and restores both settings tabs only after confirmation", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/settings/details?section=terminal");
+    const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+    const fontName = copy["terminalSettingsExamples.font"];
+    const shellName = copy["terminalSettingsExamples.shell"];
+    const font = settings.getByRole("combobox", { name: fontName, exact: true });
+    const shell = settings.getByRole("combobox", { name: shellName, exact: true });
+    const fontDialog = page.getByRole("dialog", {
+      name: copy["terminalSettingsExamples.chooseFont"],
+    });
+    await font.selectOption("choose");
+    const fontInput = fontDialog.getByRole("textbox", { name: fontName, exact: true });
+    const saveFont = fontDialog.getByRole("button", { name: copy["common.save"], exact: true });
+    const initialFont = await font.inputValue();
+    await fontInput.fill("Not a bundled terminal font");
+    await saveFont.click();
+    await settings
+      .getByText(copy["terminalSettingsExamples.fontRefused"], { exact: true })
+      .waitFor();
+    expect(await font.inputValue()).toBe(initialFont);
+    await font.selectOption("choose");
+    await fontInput.fill("IBM Plex Mono");
+    await saveFont.click();
+    await expect.poll(() => font.inputValue()).toBe("IBM Plex Mono");
+
+    await shell.selectOption("choose");
+    const shellDialog = page.getByRole("dialog", {
+      name: copy["terminalSettingsExamples.chooseShell"],
+    });
+    const shellInput = shellDialog.getByRole("textbox", { name: shellName, exact: true });
+    const saveShell = shellDialog.getByRole("button", { name: copy["common.save"], exact: true });
+    await shellInput.fill("bin/bash");
+    expect(await saveShell.isEnabled()).toBe(false);
+    await shellInput.fill("/bin/bash");
+    await saveShell.click();
+    await expect.poll(() => shell.inputValue()).toBe("/bin/bash");
+
+    await settings.getByRole("tab", { name: copy["terminalSettingsExamples.safety"] }).click();
+    const paste = settings.getByRole("switch", { name: copy["terminalSettingsExamples.paste"] });
+    await paste.click();
+    const resetName = copy["terminalSettingsExamples.reset"];
+    const reset = settings.getByRole("button", { name: resetName, exact: true });
+    const confirm = page.getByRole("dialog", {
+      name: copy["terminalSettingsExamples.confirmReset"],
+    });
+    await reset.click();
+    await confirm.getByRole("button", { name: copy["common.cancel"], exact: true }).click();
+    expect(await paste.getAttribute("aria-checked")).toBe("false");
+    await reset.click();
+    await confirm.getByRole("button", { name: resetName, exact: true }).click();
+    await expect.poll(() => paste.getAttribute("aria-checked")).toBe("true");
+    await settings.getByRole("tab", { name: copy["prefs.nav.appearance"], exact: true }).click();
+    expect(await font.inputValue()).toBe(initialFont);
+    expect(await shell.inputValue()).toBe("login");
+    await page.keyboard.press("Escape");
+    await settings.waitFor({ state: "hidden" });
   });
 
   it("rejects an invalid theme colour and keeps the corrected palette when saved", async () => {

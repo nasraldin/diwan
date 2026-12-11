@@ -653,7 +653,7 @@ describe("RunManager", () => {
         pause: () => Promise.resolve(),
         stop: () => Promise.resolve(),
       };
-      const { runs, events, outbox } = await setup(() => "", {
+      const { home, runs, events, outbox } = await setup(() => "", {
         adapters: [adapter],
         extra: { outboxRunMaxBytes: 2_000, outboxPauseGraceMs: 5_000 },
       });
@@ -666,9 +666,11 @@ describe("RunManager", () => {
       await runOutbox.ack(1);
       await runs.settled(spec.runId);
       expect(pulledAfterLimit).toBe(true);
+      const sandbox = home.worktreePath(spec.project, spec.taskKey, spec.slug);
+      const checkpoint = git(sandbox, "rev-parse", "HEAD");
       expect(events(spec.runId).map(({ type, seq, payload }) => ({ type, seq, payload }))).toEqual([
         { type: "activity", seq: 2, payload: { summary: "Final buffered event" } },
-        { type: "checkpoint", seq: 3, payload: { sha: expect.any(String) } },
+        { type: "checkpoint", seq: 3, payload: { sha: checkpoint } },
         { type: "paused", seq: 4, payload: { reason: "outbox_full" } },
       ]);
     });
