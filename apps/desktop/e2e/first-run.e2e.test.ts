@@ -455,7 +455,7 @@ describe("first run & sign-in", () => {
     }
   }, 300_000);
 
-  it("retries real node startup after the invalid local configuration has been moved aside", async () => {
+  it("finishes deferred onboarding after repairing the real local node configuration", async () => {
     const dataDir = await emptyAppDataDir();
     const program = join(dataDir, "node", "program");
     const config = join(program, "node.json");
@@ -467,25 +467,48 @@ describe("first run & sign-in", () => {
       await page.getByRole("button", { name: "Let’s start" }).click();
       await page.locator('.dw-choice-card:has(input[value="this_mac"])').click();
       await atB1(page);
-      const retry = page.getByRole("button", { name: "Try again", exact: true });
+      const retry = page
+        .locator(".dw-flow__service")
+        .getByRole("button", { name: "Try again", exact: true });
       await retry.waitFor({ timeout: 90_000 });
       const failed = await bridge(page, (appBridge) => appBridge.controlPlane.getStatus());
       expect(failed.phase).toBe("failed");
       expect(await readFile(config, "utf8")).toBe(rejectedConfig);
 
+      await say(page, OWNER.fullName);
+      await createOwner(page);
+      await reply(page, "Sun–Thu, 9 to 6").click();
+      await reply(page, "Everything").click();
+      await reply(page, "Home").click();
+      await panel(page).getByRole("button", { name: "Continue", exact: true }).click();
+      const create = panel(page).getByRole("button", { name: "Create “Home”" });
+      await create.click();
+      await page.getByText(/is still starting on this Mac/).waitFor();
+
       await rename(config, join(program, "node.json.previous"));
       await retry.click();
-      await retry.waitFor({ state: "hidden" });
       const address = await waitNodeReady(page);
       const health = await fetch(new URL("/v1/health", address));
       expect(await health.json()).toMatchObject({ status: "ok", database: "up" });
       expect(await readFile(join(program, "node.json.previous"), "utf8")).toBe(rejectedConfig);
 
-      await say(page, OWNER.fullName);
-      await createOwner(page);
+      await create.click();
       await panel(page).getByRole("button", { name: "Skip for now" }).click();
       expect(await recoveryCodes(page)).toHaveLength(10);
-      expect(await owner(page)).toMatchObject({ email: OWNER.email });
+      await panel(page)
+        .getByText("I’ve saved my recovery codes somewhere safe", { exact: true })
+        .click();
+      await panel(page).getByRole("button", { name: "Continue", exact: true }).click();
+      await page.locator(".dw-app").waitFor();
+      expect(await owner(page)).toMatchObject({
+        email: OWNER.email,
+        updatePreference: "everything",
+      });
+      const workspaces = await bridge(
+        page,
+        async (appBridge) => (await appBridge.api.call("listWorkspaces")).body,
+      );
+      expect(workspaces).toMatchObject({ workspaces: [{ name: "Home" }] });
     } finally {
       await finish(app, dataDir);
     }
