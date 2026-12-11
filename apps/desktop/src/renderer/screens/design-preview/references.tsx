@@ -10,7 +10,7 @@ import {
   Tag,
   WindowControls,
 } from "@diwan/ui";
-import { type KeyboardEvent, useState } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { useT } from "../../i18n.js";
 import { navigateWithinWorkflow } from "../../route.js";
@@ -182,6 +182,10 @@ export function ExplorationsPreview(): React.JSX.Element {
   const [direction, setDirection] = useState<Direction>("b");
   const [where, setWhere] = useState(false);
   const [place, setPlace] = useState<Place>("local");
+  const selectedLocation = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (where) selectedLocation.current?.focus();
+  }, [where]);
   const light = direction === "c";
   const proceed = () => {
     navigateWithinWorkflow("workspace-setup");
@@ -352,7 +356,7 @@ export function ExplorationsPreview(): React.JSX.Element {
                     name="exploration-place"
                     value={option}
                     checked={place === option}
-                    autoFocus={place === option}
+                    inputRef={place === option ? selectedLocation : null}
                     onChange={setPlace}
                     onKeyDown={handleLocationKey}
                     icon={option === "local" ? "Laptop" : "Server"}

@@ -1356,6 +1356,33 @@ describe("desktop shell", () => {
     await page.locator("dialog.dw-project-wizard[open]").waitFor({ state: "visible" });
   }
 
+  it("opens the expected wizard step from each project workflow link", async () => {
+    const copy = catalogs.en;
+    const wizard = page.locator("dialog.dw-project-wizard[open]");
+
+    await openDesktopPage("#/projects/prepare");
+    await wizard.getByRole("heading", { name: copy["wizard.mode.heading"], exact: true }).waitFor();
+    expect(await wizard.locator('input[type="radio"]').count()).toBeGreaterThan(1);
+
+    await openDesktopPage("#/projects/import");
+    await wizard.getByRole("heading", { name: copy["wizard.code.heading"], exact: true }).waitFor();
+    const repository = wizard.getByRole("radio", { name: "ajrly", exact: true });
+    expect(await repository.isChecked()).toBe(false);
+    await repository.check();
+    expect(await repository.isChecked()).toBe(true);
+    expect(await wizard.getByLabel(copy["wizard.code.branch"]).inputValue()).toBe("main");
+
+    await openDesktopPage("#/projects/create");
+    await wizard
+      .getByRole("heading", { name: copy["wizard.review.heading"], exact: true })
+      .waitFor();
+    expect(
+      await wizard.getByRole("button", { name: copy["wizard.createAction"] }).isVisible(),
+    ).toBe(true);
+    await openDesktopPage("#/overview");
+    await wizard.waitFor({ state: "hidden" });
+  });
+
   it("validates an import draft and restores it after closing the project wizard", async () => {
     const copy = catalogs.en;
     const wizard = page.locator("dialog.dw-project-wizard[open]");
@@ -2010,6 +2037,8 @@ describe("desktop shell", () => {
     expect(await local.isChecked()).toBe(true);
     await page.keyboard.press("2");
     await expect.poll(() => remote.isChecked()).toBe(true);
+    await remote.press("1");
+    await expect.poll(() => local.isChecked()).toBe(true);
     await remote.press("Escape");
     await start.waitFor();
 

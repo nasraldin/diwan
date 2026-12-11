@@ -1,4 +1,4 @@
-import { type KeyboardEventHandler, useId } from "react";
+import { type KeyboardEventHandler, type Ref, useId } from "react";
 
 import { cx } from "./cx.js";
 import { Icon } from "./icon.js";
@@ -14,7 +14,7 @@ export interface ChoiceCardProps<T extends string> extends RadioItemProps<T> {
   tag?: string | undefined;
   /** Figma `Key`: the digit that picks this card (the parent handles the key). */
   shortcut?: string | undefined;
-  autoFocus?: boolean;
+  inputRef?: Ref<HTMLInputElement>;
   onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
 }
 
@@ -34,7 +34,7 @@ export function ChoiceCard<T extends string>({
   description,
   tag,
   shortcut,
-  autoFocus,
+  inputRef,
   onKeyDown,
 }: Readonly<ChoiceCardProps<T>>): React.JSX.Element {
   const id = useId();
@@ -51,7 +51,7 @@ export function ChoiceCard<T extends string>({
         value={value}
         checked={checked}
         disabled={disabled}
-        autoFocus={autoFocus}
+        ref={inputRef}
         aria-describedby={`${id}-description`}
         onKeyDown={onKeyDown}
         onChange={() => {
