@@ -63,6 +63,24 @@ type Scenario =
   | "conflict";
 type Drafts = Partial<Record<MessageKey, string>>;
 
+const editorScenarioKeys: Partial<Record<Scenario, MessageKey>> = {
+  locked: "settings.approvals.timeout.label",
+  conflict: "count.approval",
+  source: "validation.timeZone",
+};
+
+const modeTitles: Record<Mode, MessageKey> = {
+  home: "languagesPreview.page.home",
+  edit: "languagesPreview.page.edit",
+  review: "languagesPreview.page.review",
+  history: "languagesPreview.page.history",
+  translation: "languagesPreview.page.translation",
+  import: "languagesPreview.page.import",
+  appearance: "languageScenes.appearance",
+  add: "languagesPreview.add",
+  preview: "prefs.nav.approvals",
+};
+
 const scenarios = [
   "normal",
   "empty",
@@ -233,14 +251,8 @@ export function LanguagesPreview(): React.JSX.Element {
   const locked =
     scenario === "locked" || scenario === "offline" || (scenario === "disabled" && !builtIn);
   const label = (key: string) => t(`languageScenes.${key}`);
-  const heading =
-    mode === "edit"
-      ? `${t("languagesPreview.page.edit")} · ${languageNames[pack]}`
-      : mode === "appearance"
-        ? label("appearance")
-        : mode === "preview"
-          ? t("prefs.nav.approvals")
-          : t(`languagesPreview.page.${mode}`);
+  const title = t(modeTitles[mode]);
+  const heading = mode === "edit" ? `${title} · ${languageNames[pack]}` : title;
   const openEditor = mode === "edit";
 
   const edit = (next: Pack) => {
@@ -249,6 +261,19 @@ export function LanguagesPreview(): React.JSX.Element {
     setQuery("");
     setFilter("all");
   };
+  function selectScenario(value: string): void {
+    const next = scenarios.find((item) => item === value);
+    if (next === undefined) return;
+    setScenario(next);
+    const editorKey = editorScenarioKeys[next];
+    if (editorKey !== undefined) {
+      edit("ar");
+      setKeyName(editorKey);
+    } else if (next !== "normal") {
+      setMode("home");
+    }
+  }
+
   const setText = (text: string) => {
     setDrafts((all) => ({ ...all, [pack]: { ...all[pack], [keyName]: text } }));
   };
@@ -287,6 +312,18 @@ export function LanguagesPreview(): React.JSX.Element {
     setDrafts((all) => ({ ...all, [pack]: {} }));
     setWarningAccepted(false);
     setMode("history");
+  }
+
+  function packDescription(item: Pack): React.ReactNode {
+    if (item === "en" || item === "ar") {
+      return t(item === locale ? "languagesPreview.onDevice" : "languagesPreview.builtIn");
+    }
+    return (
+      <span className="dw-language-pack-progress">
+        {label("packProgress")}
+        <Progress value={0.75} />
+      </span>
+    );
   }
 
   const store = (next: Pack) =>
@@ -371,20 +408,7 @@ export function LanguagesPreview(): React.JSX.Element {
                   <select
                     value={scenario}
                     onChange={(event) => {
-                      const next = scenarios.find((item) => item === event.currentTarget.value);
-                      if (next !== undefined) {
-                        setScenario(next);
-                        if (next === "locked" || next === "conflict" || next === "source") {
-                          edit("ar");
-                          setKeyName(
-                            next === "source"
-                              ? "validation.timeZone"
-                              : next === "locked"
-                                ? "settings.approvals.timeout.label"
-                                : "count.approval",
-                          );
-                        } else if (next !== "normal") setMode("home");
-                      }
+                      selectScenario(event.currentTarget.value);
                     }}
                   >
                     {scenarios.map((item) => (
@@ -432,7 +456,7 @@ export function LanguagesPreview(): React.JSX.Element {
                   body={t("languagesPreview.readOnly")}
                 />
               )}
-              {scenario === "loading" ? (
+              {scenario === "loading" && (
                 <>
                   {[t("languagesPreview.packs"), t("languagesPreview.page.history")].map(
                     (title) => (
@@ -449,7 +473,8 @@ export function LanguagesPreview(): React.JSX.Element {
                   )}
                   {device}
                 </>
-              ) : scenario === "error" ? (
+              )}
+              {scenario === "error" && (
                 <>
                   <div className="dw-review-card">
                     <EmptyState
@@ -469,7 +494,8 @@ export function LanguagesPreview(): React.JSX.Element {
                   </div>
                   {device}
                 </>
-              ) : (
+              )}
+              {scenario !== "loading" && scenario !== "error" && (
                 <>
                   {mode === "home" && (
                     <>
@@ -488,19 +514,7 @@ export function LanguagesPreview(): React.JSX.Element {
                               </bdi>
                             </>
                           ),
-                          description:
-                            item === "en" || item === "ar" ? (
-                              t(
-                                item === locale
-                                  ? "languagesPreview.onDevice"
-                                  : "languagesPreview.builtIn",
-                              )
-                            ) : (
-                              <span className="dw-language-pack-progress">
-                                {label("packProgress")}
-                                <Progress value={0.75} />
-                              </span>
-                            ),
+                          description: packDescription(item),
                           end:
                             item !== "en" && item !== "ar" && scenario === "disabled" ? (
                               <div className="dw-review-actions">
@@ -1190,11 +1204,9 @@ export function LanguagesPreview(): React.JSX.Element {
                       <SettingsGroup>
                         <SettingsRow
                           label={
-                            builtInOnly
-                              ? catalogs[base]["settings.approvals.timeout.label"]
-                              : previewText.trim()
-                                ? previewText
-                                : catalogs[base]["settings.approvals.timeout.label"]
+                            !builtInOnly && previewText.trim()
+                              ? previewText
+                              : catalogs[base]["settings.approvals.timeout.label"]
                           }
                           control={
                             <select aria-label={catalogs[base]["settings.approvals.timeout.label"]}>

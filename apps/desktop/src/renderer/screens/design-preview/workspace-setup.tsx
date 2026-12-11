@@ -35,6 +35,18 @@ import { WorkspaceDashboard } from "./workspace-dashboard.js";
 const steps = ["machine", "machines", "accounts", "hosts", "project", "mobile"] as const;
 const hosts = ["github", "gitlab", "local"] as const;
 type Step = (typeof steps)[number];
+
+function checklistState(locked: boolean, done: boolean, expanded: boolean) {
+  if (locked) return "locked";
+  if (done) return "done";
+  return expanded ? "active" : "pending";
+}
+
+function hostActionLabel(failed: boolean, provider: (typeof hosts)[number], useToken: boolean) {
+  if (failed) return "management.retry";
+  return provider === "github" && !useToken ? "workspaceFrames.installGitHub" : "common.continue";
+}
+
 const tools = [
   { name: "Claude Code", version: "2.1.4", status: "signedIn", tone: "success" },
   { name: "Codex", version: "0.48.0", status: "signedIn", tone: "success" },
@@ -188,6 +200,10 @@ export function WorkspaceSetupPreview({
   const [provision, setProvision] = useState<ProjectDraft>();
   const workspace = activeWorkspace?.name ?? t("projectFrames.workspaceName");
   const draftPrompt = t("workspaceFrames.assistantPrompt", { template: "Next.js" });
+  const adviceKey =
+    message === t("workspaceFrames.askBalanced")
+      ? "workspaceFrames.balancedAnswer"
+      : "workspaceFrames.githubAnswer";
 
   function finish(item: Step): void {
     setComplete((previous) => (previous.includes(item) ? previous : [...previous, item]));
@@ -534,13 +550,7 @@ export function WorkspaceSetupPreview({
               finish("hosts");
             }}
           >
-            {t(
-              hostError
-                ? "management.retry"
-                : provider === "github" && !token
-                  ? "workspaceFrames.installGitHub"
-                  : "common.continue",
-            )}
+            {t(hostActionLabel(hostError, provider, token))}
           </CapsuleButton>
           {provider !== "local" && (
             <CapsuleButton
@@ -657,32 +667,28 @@ export function WorkspaceSetupPreview({
                   const done = complete.includes(item);
                   const expanded = active === item && !locked;
                   const skip = item === "mobile" && !done;
-                  const change = done && !expanded;
                   const toggle = () => {
                     setActive(expanded ? undefined : item);
                   };
+                  const skipStep = () => {
+                    finish(item);
+                  };
+                  const action = skip
+                    ? { label: t("firstRun.touchId.skip"), onClick: skipStep }
+                    : undefined;
+                  const changeAction =
+                    done && !expanded ? { label: t("setup.change"), onClick: toggle } : undefined;
                   return (
                     <ChecklistItem
                       key={item}
                       step={index + 1}
                       title={t(`setup.${item}.title`)}
                       description={descriptions[item]}
-                      state={locked ? "locked" : done ? "done" : expanded ? "active" : "pending"}
+                      state={checklistState(locked, done, expanded)}
                       expanded={expanded}
                       onToggle={toggle}
                       className={item === "hosts" && hostError ? "dw-workspace-setup-error" : ""}
-                      action={
-                        change || skip
-                          ? {
-                              label: t(skip ? "firstRun.touchId.skip" : "setup.change"),
-                              onClick: skip
-                                ? () => {
-                                    finish(item);
-                                  }
-                                : toggle,
-                            }
-                          : undefined
-                      }
+                      action={action ?? changeAction}
                       why={
                         locked
                           ? { label: t("setup.why"), reason: t("setup.project.why") }
@@ -822,11 +828,7 @@ export function WorkspaceSetupPreview({
                       <ChatBubble sender="assistant">
                         {drafted
                           ? t("workspaceFrames.assistantDraft", { template: "Next.js" })
-                          : t(
-                              message === t("workspaceFrames.askBalanced")
-                                ? "workspaceFrames.balancedAnswer"
-                                : "workspaceFrames.githubAnswer",
-                            )}
+                          : t(adviceKey)}
                       </ChatBubble>
                       {drafted && (
                         <CapsuleButton

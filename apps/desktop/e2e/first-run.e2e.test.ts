@@ -999,6 +999,18 @@ describe("first run & sign-in", () => {
       const { page } = client;
       await page.getByRole("button", { name: "Let’s start" }).click();
       await page.locator('.dw-choice-card:has(input[value="server"])').click();
+
+      const insecureEndpoint = "http://diwan.example.test";
+      await say(page, insecureEndpoint);
+      await log(page)
+        .getByText(/This address isn’t encrypted/)
+        .waitFor();
+      const composer = page.getByRole("textbox", { name: "Message Diwan" });
+      await expect.poll(() => composer.inputValue()).toBe(insecureEndpoint);
+      expect(await bridge(page, (appBridge) => appBridge.connection.get())).toEqual({
+        kind: "none",
+      });
+
       await say(page, endpoint);
       await reply(page, "Sign in instead").click();
 

@@ -121,6 +121,130 @@ function MenuChoice({
   );
 }
 
+function AssistantTranscript({
+  reply,
+  question,
+  depth,
+  example,
+  full,
+  approval,
+  refs,
+  confirmation,
+  providerLabel,
+  onSuggest,
+  onShowReply,
+}: Readonly<{
+  reply: "idle" | "thinking" | "done";
+  question: string;
+  depth: "quick" | "deep";
+  example: Example;
+  full: boolean;
+  approval: ReactNode;
+  refs: ReactNode;
+  confirmation: ReactNode;
+  providerLabel: string;
+  onSuggest: (id: string) => void;
+  onShowReply: () => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const label = (key: string) => t(`assistantScenes.${key}`, sampleArgs[key]);
+  return (
+    <div className="dw-review-fields dw-assistant-transcript" aria-live="polite">
+      {reply === "idle" && (
+        <>
+          <p>{label("greeting")}</p>
+          <div className="dw-assistant-suggestions">
+            {["needs", "summary", "spend", "plan"].map((id) => (
+              <SuggestionChip
+                key={id}
+                label={label(`suggestion.${id}`)}
+                onClick={() => {
+                  onSuggest(id);
+                }}
+              />
+            ))}
+          </div>
+        </>
+      )}
+      {question && (
+        <ChatBubble sender="owner" senderLabel={t("assistant.you")}>
+          {question}
+        </ChatBubble>
+      )}
+      {reply === "thinking" && (
+        <div className="dw-review-fields">
+          <ChatBubble sender="assistant" senderLabel={t("assistant.title")}>
+            {depth === "deep" ? label("deepThinking") : t("assistantPreview.thinking")}
+          </ChatBubble>
+          <Skeleton shape="row" className="dw-assistant-thinking-skeleton" />
+          <CapsuleButton variant="Plain" onClick={onShowReply}>
+            {t("assistantPreview.showReply")}
+          </CapsuleButton>
+        </div>
+      )}
+      {reply === "done" && (
+        <>
+          {example === "fallback" && (
+            <InlineAlert tone="Handoff" title={t("assistantFrames.switched")} />
+          )}
+          <ChatBubble sender="assistant" senderLabel={t("assistant.title")}>
+            {t(responseKeys[example] ?? "assistantScenes.attentionReply")}
+          </ChatBubble>
+          {(example === "answer" || (full && example === "review")) && (
+            <>
+              {approval}
+              {refs}
+            </>
+          )}
+          {example === "review" && confirmation}
+          {example === "task" && (
+            <>
+              <QuestionPreview inline />
+              {refs}
+            </>
+          )}
+          {example === "fallback" && refs}
+          {example === "setup" && (
+            <div className="dw-review-fields">
+              <CapsuleButton
+                variant="Prominent"
+                icon="Sparkle"
+                onClick={() => {
+                  openExample("workspace-account");
+                }}
+              >
+                {label("fill")}
+              </CapsuleButton>
+              <p className="dw-type-caption dw-text-secondary">{label("keyHint")}</p>
+            </div>
+          )}
+          {example === "project" && (
+            <CapsuleButton
+              onClick={() => {
+                openExample("project-creation");
+              }}
+            >
+              {t("assistantFrames.openDraft")}
+            </CapsuleButton>
+          )}
+          <AnsweredBy label={providerLabel} />
+        </>
+      )}
+      {full && example === "answer" && reply === "done" && (
+        <>
+          <ChatBubble sender="owner" senderLabel={t("assistant.you")}>
+            {label("question.review")}
+          </ChatBubble>
+          <ChatBubble sender="assistant" senderLabel={t("assistant.title")}>
+            {label("pauseReply")}
+          </ChatBubble>
+          {confirmation}
+        </>
+      )}
+    </div>
+  );
+}
+
 export function AssistantPreview({
   initialDraft = "",
 }: Readonly<{ initialDraft?: string }> = {}): React.JSX.Element {
@@ -482,105 +606,24 @@ export function AssistantPreview({
       />
     );
   const transcript = (
-    <div className="dw-review-fields dw-assistant-transcript" aria-live="polite">
-      {reply === "idle" && (
-        <>
-          <p>{label("greeting")}</p>
-          <div className="dw-assistant-suggestions">
-            {["needs", "summary", "spend", "plan"].map((id) => (
-              <SuggestionChip
-                key={id}
-                label={label(`suggestion.${id}`)}
-                onClick={() => {
-                  setValue(label(`suggestion.${id}`));
-                  if (id === "plan") setExample("project");
-                }}
-              />
-            ))}
-          </div>
-        </>
-      )}
-      {question && (
-        <ChatBubble sender="owner" senderLabel={t("assistant.you")}>
-          {question}
-        </ChatBubble>
-      )}
-      {reply === "thinking" && (
-        <div className="dw-review-fields">
-          <ChatBubble sender="assistant" senderLabel={t("assistant.title")}>
-            {depth === "deep" ? label("deepThinking") : t("assistantPreview.thinking")}
-          </ChatBubble>
-          <Skeleton shape="row" className="dw-assistant-thinking-skeleton" />
-          <CapsuleButton
-            variant="Plain"
-            onClick={() => {
-              setReply("done");
-            }}
-          >
-            {t("assistantPreview.showReply")}
-          </CapsuleButton>
-        </div>
-      )}
-      {reply === "done" && (
-        <>
-          {example === "fallback" && (
-            <InlineAlert tone="Handoff" title={t("assistantFrames.switched")} />
-          )}
-          <ChatBubble sender="assistant" senderLabel={t("assistant.title")}>
-            {t(responseKeys[example] ?? "assistantScenes.attentionReply")}
-          </ChatBubble>
-          {(example === "answer" || (full && example === "review")) && (
-            <>
-              {approval}
-              {refs}
-            </>
-          )}
-          {example === "review" && confirmation}
-          {example === "task" && (
-            <>
-              <QuestionPreview inline />
-              {refs}
-            </>
-          )}
-          {example === "fallback" && refs}
-          {example === "setup" && (
-            <div className="dw-review-fields">
-              <CapsuleButton
-                variant="Prominent"
-                icon="Sparkle"
-                onClick={() => {
-                  openExample("workspace-account");
-                }}
-              >
-                {label("fill")}
-              </CapsuleButton>
-              <p className="dw-type-caption dw-text-secondary">{label("keyHint")}</p>
-            </div>
-          )}
-          {example === "project" && (
-            <CapsuleButton
-              onClick={() => {
-                openExample("project-creation");
-              }}
-            >
-              {t("assistantFrames.openDraft")}
-            </CapsuleButton>
-          )}
-          <AnsweredBy label={providerLabel} />
-        </>
-      )}
-      {full && example === "answer" && reply === "done" && (
-        <>
-          <ChatBubble sender="owner" senderLabel={t("assistant.you")}>
-            {label("question.review")}
-          </ChatBubble>
-          <ChatBubble sender="assistant" senderLabel={t("assistant.title")}>
-            {label("pauseReply")}
-          </ChatBubble>
-          {confirmation}
-        </>
-      )}
-    </div>
+    <AssistantTranscript
+      reply={reply}
+      question={question}
+      depth={depth}
+      example={example}
+      full={full}
+      approval={approval}
+      refs={refs}
+      confirmation={confirmation}
+      providerLabel={providerLabel}
+      onSuggest={(id) => {
+        setValue(label(`suggestion.${id}`));
+        if (id === "plan") setExample("project");
+      }}
+      onShowReply={() => {
+        setReply("done");
+      }}
+    />
   );
   const footer = (
     <div className="dw-assistant-preview-footer">
