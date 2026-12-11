@@ -73,6 +73,29 @@ describe("AgentProcess", () => {
     expect((await collect(agent)).map((l) => l.line)).toEqual(["got answer"]);
   });
 
+  it("cancels an idle output read without stopping the child or taking its next line", async () => {
+    const agent = await start("process.stdin.once('data', () => console.log('received'));");
+    const lines = agent.output();
+    const pending = lines.next();
+    const closed = lines.return(undefined);
+    try {
+      const result = await Promise.race([
+        closed,
+        new Promise<"timeout">((resolve) => setTimeout(() => resolve("timeout"), 300)),
+      ]);
+      expect(result).toEqual({ done: true, value: undefined });
+      expect(await pending).toEqual({ done: true, value: undefined });
+
+      await agent.write("continue\n");
+      agent.endInput();
+      expect(await collect(agent)).toEqual([{ stream: "stdout", line: "received" }]);
+      expect(await agent.exited).toMatchObject({ code: 0 });
+    } finally {
+      await agent.terminate(50);
+      await closed;
+    }
+  });
+
   it("refuses to start a missing executable", async () => {
     await expect(
       AgentProcess.start("/nonexistent/agent-cli", [], { cwd: tmpdir(), env }),

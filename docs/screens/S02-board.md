@@ -63,3 +63,5 @@ Decisions:
 ## Desktop UI on this branch
 
 The Board design preview shows sample project columns or a sortable list. Search and the label, agent and priority filters apply to both views. The dispatcher strip can collapse, and an invalid drag highlights the refused column and the available Backlog target. Separate examples cover loading, an empty project, a paused project, no filter results and the collapsed sidebar. Add item opens the sample task form.
+
+In the Board preview, a card that is not ready stays out of Ready and In progress. The same rule applies when dragging the card or using its Move to column control.

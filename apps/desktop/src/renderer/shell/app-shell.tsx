@@ -797,6 +797,7 @@ export function AppShell({
             type="button"
             className="dw-machines-row"
             data-mode={sidebar.mode.toLowerCase()}
+            aria-haspopup="menu"
             aria-expanded={machinesMenuOpen}
             aria-label={t("shell.machines")}
             onClick={() => {
@@ -826,6 +827,7 @@ export function AppShell({
             type="button"
             className="dw-account-row"
             data-mode={sidebar.mode.toLowerCase()}
+            aria-haspopup="menu"
             aria-expanded={accountMenuOpen}
             aria-label={shell.ownerName}
             onClick={() => {

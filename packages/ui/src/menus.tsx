@@ -120,16 +120,51 @@ export function shouldDismissMenu(
   return true;
 }
 
+function focusMenuItem(menu: HTMLDivElement, key: string): boolean {
+  const items = Array.from(menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
+  const length = items.length;
+  if (length === 0) return false;
+  const current = items.findIndex((item) => item === menu.ownerDocument.activeElement);
+  switch (key) {
+    case "Home":
+      items[0]?.focus();
+      return true;
+    case "End":
+      items.at(-1)?.focus();
+      return true;
+    case "ArrowDown":
+      items[(current + 1) % length]?.focus();
+      return true;
+    case "ArrowUp":
+      items[(Math.max(current, 0) + length - 1) % length]?.focus();
+      return true;
+    default:
+      return false;
+  }
+}
+
 function useMenuDismiss(
   open: boolean,
   onClose: () => void,
   menuRef: React.RefObject<HTMLDivElement | null>,
   triggerRef?: React.RefObject<HTMLElement | null>,
 ): void {
+  useLayoutEffect(() => {
+    if (open && menuRef.current !== null) focusMenuItem(menuRef.current, "Home");
+  }, [open, menuRef]);
+
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+    const onKey = (event: KeyboardEvent) => {
+      const menu = menuRef.current;
+      const inside = event.target instanceof Node && menu !== null && menu.contains(event.target);
+      if (event.key === "Escape" || (inside && event.key === "Tab")) {
+        if (event.key === "Escape") event.preventDefault();
+        onClose();
+        triggerRef?.current?.focus();
+        return;
+      }
+      if (inside && menu !== null && focusMenuItem(menu, event.key)) event.preventDefault();
     };
     const onPointer = (e: MouseEvent) => {
       if (shouldDismissMenu(e.target, menuRef.current, triggerRef?.current ?? null)) {
@@ -277,6 +312,7 @@ export function AccountMenu({
                 key={item.id}
                 type="button"
                 role="menuitem"
+                tabIndex={-1}
                 className="dw-glass-menu__item"
                 data-danger={item.danger ? "true" : undefined}
                 onClick={() => {
@@ -367,6 +403,7 @@ export function MachinesMenu({
               key={m.id}
               type="button"
               role="menuitem"
+              tabIndex={-1}
               className="dw-glass-menu__item"
               onClick={() => {
                 onClose();
@@ -395,6 +432,7 @@ export function MachinesMenu({
               key={item.id}
               type="button"
               role="menuitem"
+              tabIndex={-1}
               className="dw-glass-menu__item"
               onClick={() => {
                 onClose();

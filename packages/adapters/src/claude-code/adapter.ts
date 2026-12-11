@@ -102,8 +102,8 @@ interface ClaudeRun {
   early: string[];
   /** Interrupt requests sent so far, for unique request ids. */
   interrupts: number;
-  /** The prompt and early messages are still being written: new messages queue behind them. */
-  draining: boolean;
+  /** Writes of user messages, including the initial prompt, in acceptance order. */
+  userWrites: Promise<void>;
   /** Diwan's settings, MCP config and project instructions for this run. */
   session: ClaudeSession | undefined;
 }
@@ -182,7 +182,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       early: [],
       interrupts: 0,
       session: undefined,
-      draining: true,
+      userWrites: Promise.resolve(),
     };
     // Registered now, not when the stream is first read: pause and stop may come before that.
     this.runs.set(spec.runId, run);
@@ -203,7 +203,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       });
       return;
     }
-    if (run.agent === undefined || run.draining) {
+    if (run.agent === undefined) {
       run.early.push(message);
       return;
     }
@@ -212,7 +212,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
         `Claude Code has already finished its work in run ${runId}, so it can't take a message now`,
       );
     }
-    await this.say(run, message);
+    await this.queueUserMessage(run, message);
   }
 
   pause(runId: string): Promise<void> {
@@ -407,15 +407,12 @@ export class ClaudeCodeAdapter implements AgentAdapter {
         // Stopped while the process was starting: it never gets the task.
         this.interrupt(run);
       } else {
-        // The prompt goes first, before anything a send() right after `started` could write.
-        await this.quietly(run, () => this.say(run, run.spec.prompt));
-        // Messages sent meanwhile queue behind the prompt until the queue is empty (send()).
-        while (run.early.length > 0 && !stopping(run) && !pausing(run)) {
-          const message = run.early.shift() ?? "";
-          await this.quietly(run, () => this.say(run, message));
+        // The CLI may write output before it reads stdin. Schedule the prompt and any
+        // early messages in order, then start consuming output while those writes proceed.
+        for (const message of [run.spec.prompt, ...run.early.splice(0)]) {
+          void this.queueUserMessage(run, message);
         }
       }
-      run.draining = false;
       yield {
         type: "started",
         payload: { adapter: this.id, adapterVersion: `${this.version} (Claude Code ${version})` },
@@ -430,6 +427,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       yield* this.pumpClaude(run, agent, translator, outcome);
       run.inputOpen = false;
       const status = await agent.exited;
+      await run.userWrites;
       // The run counts as ended only once everything it started is gone.
       await this.terminate(agent);
       yield* this.finishClaude(run, outcome, status);
@@ -598,6 +596,18 @@ export class ClaudeCodeAdapter implements AgentAdapter {
     } catch {
       // See above: the exit status reports what happened.
     }
+  }
+
+  private queueUserMessage(run: ClaudeRun, text: string): Promise<void> {
+    const pending = run.userWrites.then(() => {
+      if (stopping(run) || pausing(run)) {
+        throw new Error(`Run ${run.spec.runId} is stopping, so it can't take a message now`);
+      }
+      return this.say(run, text);
+    });
+    // The individual sender can see a write failure, without stopping later queue entries.
+    run.userWrites = pending.catch(() => undefined);
+    return pending;
   }
 
   /** Writes one user message (the prompt, a redirect) to Claude Code. */

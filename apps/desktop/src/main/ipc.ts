@@ -256,8 +256,8 @@ export function refused(error: z.ZodError): Refusal {
 
 /** Text the page saves or copies (the recovery codes): bounded plain text. */
 const PlainText = z.string().min(1).max(16_384);
-/** A bare .txt file name for the save panel. */
-const FileName = z.string().regex(/^[^/\\:\0]{1,120}\.txt$/);
+/** A bare file name for a text or JSON export. */
+const FileName = z.string().regex(/^[^/\\:\0]{1,120}\.(?:txt|json)$/);
 
 export interface SessionIpcOptions {
   chooseFolder: () => Promise<string | null>;

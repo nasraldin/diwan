@@ -87,7 +87,7 @@ export class LogJoiner {
   private omitting: number | undefined;
 
   /** Takes one piece; returns the log writes it completes, in order. */
-  push(piece: OutputLine): readonly [first?: string, second?: string] {
+  push(piece: OutputLine): [] | [string] | [string, string] {
     if (piece.cut !== true) {
       const [unfinished] = this.flush();
       return unfinished === undefined ? [piece.line] : [unfinished, piece.line];
@@ -107,7 +107,7 @@ export class LogJoiner {
   }
 
   /** The cut line still being joined (at a whole line or the end of the stream). */
-  flush(): readonly [line?: string] {
+  flush(): [] | [string] {
     if (this.omitting !== undefined) {
       const length = this.omitting;
       this.omitting = undefined;

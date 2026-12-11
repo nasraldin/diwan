@@ -86,7 +86,7 @@ export class AgentProcess {
   private readonly readers = new Set<NodeJS.ReadableStream>();
   /** Each stream's unfinished line. */
   private readonly partials = new Set<PartialLine>();
-  private wake: (() => void) | undefined;
+  private readonly outputWaiters = new Set<() => void>();
   private openStreams = 2;
   private status: ExitStatus | undefined;
   /** Set as soon as the leader exits, before its output has drained. */
@@ -258,30 +258,52 @@ export class AgentProcess {
   }
 
   /**
-   * Output lines as they arrive; ends once the process has exited and both streams are drained.
-   * A plain loop on purpose: each step waits for the previous line, in order, and holds nothing
-   * once handed out.
+   * Output lines as they arrive, until the process and both streams have drained.
+   * Closing a reader cancels its pending reads without consuming the child's next line.
    */
-  async *output(): AsyncGenerator<OutputLine> {
-    for (;;) {
-      const next = this.queue.shift();
-      if (next !== undefined) {
-        this.queuedBytes -= next.line.length + 1;
-        this.resumeIfDrained();
-        yield next;
-        continue;
-      }
-      if (this.status !== undefined && this.openStreams === 0) return;
-      // Invariant: paused ⇒ something is queued. Nothing is, so the unfinished lines are what
-      // holds the cap: hand them out as cut pieces, or resume when there are none, before waiting.
-      if (this.paused) {
-        this.ensureDrainable();
-        continue;
-      }
-      await new Promise<void>((resolve) => {
-        this.wake = resolve;
-      });
-    }
+  output(): AsyncIterableIterator<OutputLine, undefined> & {
+    return(value?: undefined): Promise<IteratorReturnResult<undefined>>;
+  } {
+    const done: IteratorReturnResult<undefined> = { done: true, value: undefined };
+    let closed = false;
+    const pending = new Map<() => void, (result: IteratorReturnResult<undefined>) => void>();
+    return {
+      [Symbol.asyncIterator]() {
+        return this;
+      },
+      next: () => {
+        if (closed) return Promise.resolve(done);
+        return new Promise((resolve) => {
+          const read = () => {
+            this.ensureDrainable();
+            const next = this.queue.shift();
+            const drained = this.status !== undefined && this.openStreams === 0;
+            if (next === undefined && !drained) return;
+            pending.delete(read);
+            this.outputWaiters.delete(read);
+            if (next === undefined) {
+              resolve(done);
+              return;
+            }
+            this.queuedBytes -= next.line.length + 1;
+            this.resumeIfDrained();
+            resolve({ done: false, value: next });
+          };
+          pending.set(read, resolve);
+          this.outputWaiters.add(read);
+          read();
+        });
+      },
+      return: () => {
+        closed = true;
+        for (const [read, resolve] of pending) {
+          this.outputWaiters.delete(read);
+          resolve(done);
+        }
+        pending.clear();
+        return Promise.resolve(done);
+      },
+    };
   }
 
   /** Restores "paused ⇒ queue not empty": cuts unfinished lines, or resumes the streams. */
@@ -478,8 +500,6 @@ export class AgentProcess {
   }
 
   private notify(): void {
-    const wake = this.wake;
-    this.wake = undefined;
-    wake?.();
+    for (const read of this.outputWaiters) read();
   }
 }

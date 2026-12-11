@@ -251,14 +251,17 @@ describe("registerSessionIpc", () => {
     expect(calls).toEqual(["addPasskey"]);
   });
 
-  it("saves only a .txt file name chosen by the page, and never from another page", async () => {
+  it("accepts only bare text and JSON export names from the app page", async () => {
     const { invoke, saved } = setupSession();
     await invoke(SESSION_CHANNELS.saveText, PAGE, "Diwan recovery codes.txt", "AAAAA-BBBBB");
     expect(saved).toEqual(["Diwan recovery codes.txt", "AAAAA-BBBBB"]);
-    for (const name of ["../../.zshrc", "codes.sh", "a/b.txt"]) {
+    const language = JSON.stringify({ "nav.library": "Library for reviews" });
+    expect(await invoke(SESSION_CHANNELS.saveText, PAGE, "en.json", language)).toBe(true);
+    expect(saved.slice(-2)).toEqual(["en.json", language]);
+    for (const name of ["../../.zshrc", "codes.sh", "a/b.txt", "a/b.json"]) {
       expect(await invoke(SESSION_CHANNELS.saveText, PAGE, name, "x")).toBe(false);
     }
-    expect(saved).toHaveLength(2);
+    expect(saved).toHaveLength(4);
     expect(() =>
       invoke(SESSION_CHANNELS.saveText, "https://attacker.example/", "codes.txt", "x"),
     ).toThrow(/refused/);

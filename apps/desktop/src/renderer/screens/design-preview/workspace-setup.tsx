@@ -227,6 +227,50 @@ function WorkspaceSetupConversation({
   );
 }
 
+function WorkspaceSetupScenarios({
+  active,
+  machine,
+  provider,
+  hostError,
+  onShowDashboard,
+  onExpireEnrollment,
+  onToggleMachine,
+  onShowHostError,
+}: Readonly<{
+  active: Step | undefined;
+  machine: "online" | "offline";
+  provider: (typeof hosts)[number];
+  hostError: boolean;
+  onShowDashboard: () => void;
+  onExpireEnrollment: () => void;
+  onToggleMachine: () => void;
+  onShowHostError: () => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  return (
+    <div className="dw-review-actions dw-workspace-preview-controls">
+      <CapsuleButton variant="Plain" onClick={onShowDashboard}>
+        {t("setup.showDashboard")}
+      </CapsuleButton>
+      {active === "machines" && (
+        <>
+          <CapsuleButton variant="Plain" onClick={onExpireEnrollment}>
+            {t("workspaceFrames.expired")}
+          </CapsuleButton>
+          <CapsuleButton variant="Plain" onClick={onToggleMachine}>
+            {t(machine === "online" ? "runner.state.offline" : "runner.state.online")}
+          </CapsuleButton>
+        </>
+      )}
+      {active === "hosts" && provider !== "local" && !hostError && (
+        <CapsuleButton variant="Plain" onClick={onShowHostError}>
+          {t("dashboardPreview.hostFailure")}
+        </CapsuleButton>
+      )}
+    </div>
+  );
+}
+
 export function WorkspaceSetupPreview({
   accountDraft = false,
 }: Readonly<{ accountDraft?: boolean }> = {}): React.JSX.Element {
@@ -760,46 +804,24 @@ export function WorkspaceSetupPreview({
                   );
                 })}
               </div>
-              <div className="dw-review-actions dw-workspace-preview-controls">
-                <CapsuleButton
-                  variant="Plain"
-                  onClick={() => {
-                    setDashboard(true);
-                  }}
-                >
-                  {t("setup.showDashboard")}
-                </CapsuleButton>
-                {active === "machines" && (
-                  <>
-                    <CapsuleButton
-                      variant="Plain"
-                      onClick={() => {
-                        setEnrollment("expired");
-                      }}
-                    >
-                      {t("workspaceFrames.expired")}
-                    </CapsuleButton>
-                    <CapsuleButton
-                      variant="Plain"
-                      onClick={() => {
-                        setMachine(machine === "online" ? "offline" : "online");
-                      }}
-                    >
-                      {t(machine === "online" ? "runner.state.offline" : "runner.state.online")}
-                    </CapsuleButton>
-                  </>
-                )}
-                {active === "hosts" && provider !== "local" && !hostError && (
-                  <CapsuleButton
-                    variant="Plain"
-                    onClick={() => {
-                      setHostError(true);
-                    }}
-                  >
-                    {t("dashboardPreview.hostFailure")}
-                  </CapsuleButton>
-                )}
-              </div>
+              <WorkspaceSetupScenarios
+                active={active}
+                machine={machine}
+                provider={provider}
+                hostError={hostError}
+                onShowDashboard={() => {
+                  setDashboard(true);
+                }}
+                onExpireEnrollment={() => {
+                  setEnrollment("expired");
+                }}
+                onToggleMachine={() => {
+                  setMachine((current) => (current === "online" ? "offline" : "online"));
+                }}
+                onShowHostError={() => {
+                  setHostError(true);
+                }}
+              />
             </main>
             <aside className="dw-setup__aside">
               <HelpCard title={t("setup.help.title")} body={t("setup.help.body")} />

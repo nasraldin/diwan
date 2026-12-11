@@ -99,48 +99,59 @@ export async function projectInstructions(
   const seen = new Set<string>();
   /** The file's text within the budget (spending it), or undefined: missing, outside, seen. */
   const read = async (name: string): Promise<string | undefined> => {
+    if (budget.spent) return undefined;
     const real = await resolveInside(root, name);
     if (real === undefined || seen.has(real)) return undefined;
     seen.add(real);
-    if (budget.spent) return undefined;
     const text = await readPrefix(real, budget.left);
     if (text === undefined) return undefined;
     files.push(name);
     return budget.take(text.text, text.whole);
   };
 
-  const tops: { name: string; text: string }[] = [];
-  for (const name of ["CLAUDE.md", ".claude/CLAUDE.md"]) {
+  const sources: InstructionSection[] = [];
+  const readSection = async (name: string): Promise<void> => {
     const text = await read(name);
-    if (text !== undefined) tops.push({ name, text });
-  }
-  if (tops.length === 0) {
-    const text = await read("AGENTS.md");
-    if (text !== undefined) tops.push({ name: "AGENTS.md", text });
-  }
-  if (tops.length === 0) return { text: "", files };
+    if (text !== undefined) sources.push({ name, lines: text.split("\n") });
+  };
+  await readSection("CLAUDE.md");
+  await readSection(".claude/CLAUDE.md");
+  if (sources.length === 0) await readSection("AGENTS.md");
+  if (sources.length === 0) return { text: "", files };
 
-  let imports = 0;
-  const sections: string[] = [];
-  for (const { name, text } of tops) {
-    const lines: string[] = [];
-    for (const line of text.split("\n")) {
-      const target = /^@(\S+)$/.exec(line.trim())?.[1];
-      if (target === undefined || imports >= PROJECT_IMPORTS_MAX || budget.spent) {
-        lines.push(line);
-        continue;
-      }
-      imports += 1;
-      const imported = await read(target);
-      lines.push(imported ?? line);
-    }
-    sections.push(`## ${name}\n\n${lines.join("\n").trim()}\n`);
+  // Each expansion spends the same remaining byte budget. Pull the next import only
+  // after the current read finishes, so limits and source order stay consistent.
+  for await (const { lines, index, content } of instructionImports(sources, read)) {
+    if (content !== undefined) lines[index] = content;
   }
+  const sections = sources.map(({ name, lines }) => `## ${name}\n\n${lines.join("\n").trim()}\n`);
   let result = `# Project instructions\n\nThe repository's own instructions, loaded by Diwan from the files below.\n\n${sections.join("\n")}`;
   if (budget.spent) {
     result += `\n[Diwan left out the rest: the instructions are longer than ${String(PROJECT_INSTRUCTIONS_MAX_BYTES / 1024)} KiB. Read the files themselves for the rest.]\n`;
   }
   return { text: result, files };
+}
+
+interface InstructionSection {
+  name: string;
+  lines: string[];
+}
+
+/** Finds import lines in order, without interpreting anything from the imported files. */
+function* instructionImports(
+  sources: readonly InstructionSection[],
+  read: (name: string) => Promise<string | undefined>,
+): Generator<Promise<{ lines: string[]; index: number; content: string | undefined }>> {
+  let remaining = PROJECT_IMPORTS_MAX;
+  for (const { lines } of sources) {
+    for (const [index, line] of lines.entries()) {
+      const target = /^@(\S+)$/.exec(line.trim())?.[1];
+      if (target === undefined) continue;
+      yield read(target).then((content) => ({ lines, index, content }));
+      remaining -= 1;
+      if (remaining === 0) return;
+    }
+  }
 }
 
 /** What is left of the instructions' budget, in UTF-8 bytes. */

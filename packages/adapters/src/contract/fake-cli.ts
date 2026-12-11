@@ -149,6 +149,7 @@ const write = (stream: NodeJS.WriteStream, text: string): Promise<void> =>
 
 let active = true;
 let status = 0;
+let hangs = false;
 for (const step of steps) {
   if ("when" in step) {
     const { argsInclude, argsExclude } = step.when;
@@ -188,8 +189,12 @@ for (const step of steps) {
     status = step.exit;
     break;
   } else {
-    setInterval(() => undefined, 60_000);
-    await new Promise(() => undefined);
+    hangs = true;
+    break;
   }
+}
+if (hangs) {
+  setInterval(() => undefined, 60_000);
+  await new Promise(() => undefined);
 }
 await exitAfterOutput(status);

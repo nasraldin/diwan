@@ -1,4 +1,4 @@
-import { type KeyboardEventHandler, type ReactNode, useState } from "react";
+import { type KeyboardEventHandler, type ReactNode, useRef, useState } from "react";
 
 import { AgentChip } from "./agent-chip.js";
 import { Avatar, type AvatarProvider } from "./avatar.js";
@@ -799,23 +799,26 @@ export function ScopeSwitcher({
   onSelect,
   className,
 }: Readonly<ScopeSwitcherProps>): React.JSX.Element {
+  const list = useRef<HTMLDivElement>(null);
+  const onKeyDown: KeyboardEventHandler<HTMLButtonElement> = (event) => {
+    const tablist = list.current;
+    if (tablist === null) return;
+    const current = scopes.findIndex(({ id }) => id === activeId);
+    const direction = getComputedStyle(tablist).direction;
+    const next = horizontalTabIndex(event.key, current, scopes.length, direction);
+    if (next === undefined) return;
+    const target = scopes[next];
+    if (target === undefined) return;
+    event.preventDefault();
+    onSelect(target.id);
+    tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+  };
   return (
     <div
+      ref={list}
       className={cx("dw-scope-switcher", className)}
       role="tablist"
       aria-label={label}
-      onKeyDown={(event) => {
-        const list = event.currentTarget;
-        const current = scopes.findIndex(({ id }) => id === activeId);
-        const direction = getComputedStyle(list).direction;
-        const next = horizontalTabIndex(event.key, current, scopes.length, direction);
-        if (next === undefined) return;
-        const target = scopes[next];
-        if (target === undefined) return;
-        event.preventDefault();
-        onSelect(target.id);
-        list.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
-      }}
     >
       {scopes.map((s) => (
         <button
@@ -824,6 +827,7 @@ export function ScopeSwitcher({
           role="tab"
           aria-selected={activeId === s.id}
           tabIndex={activeId === s.id ? 0 : -1}
+          onKeyDown={onKeyDown}
           className="dw-scope-switcher__item"
           onClick={() => {
             onSelect(s.id);

@@ -152,7 +152,7 @@ it("records the real child's complete log lines before the parser receives the n
     'process.stderr.write("last diagnostic");';
   const agent = await AgentProcess.start(process.execPath, ["-e", output], {
     cwd: process.cwd(),
-    env: process.env,
+    env: {},
   });
   const stdout: string[] = [];
   const stderr: string[] = [];

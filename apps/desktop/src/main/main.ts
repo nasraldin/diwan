@@ -482,9 +482,12 @@ if (!app.requestSingleInstanceLock()) {
         return `data:image/${mime};base64,${buf.toString("base64")}`;
       },
       saveText: async (defaultName, text) => {
+        const filter = defaultName.endsWith(".json")
+          ? { name: "JSON", extensions: ["json"] }
+          : { name: "Text", extensions: ["txt"] };
         const options = {
           defaultPath: join(app.getPath("documents"), defaultName),
-          filters: [{ name: "Text", extensions: ["txt"] }],
+          filters: [filter],
         };
         const picked =
           window === null

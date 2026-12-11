@@ -186,7 +186,7 @@ function boardAgent(task: PreviewTask): "qa" | "planner" | "reviewer" | "builder
 
 function dropRestriction(task: PreviewTask, column: Column): string | undefined {
   if (task.column === column) return undefined;
-  if (column === "ready" && !task.ready) return "workPreview.notReady";
+  if ((column === "ready" || column === "working") && !task.ready) return "workPreview.notReady";
   if (column === "review" || column === "qa" || column === "done") return "workPreview.dragBlocked";
   return undefined;
 }

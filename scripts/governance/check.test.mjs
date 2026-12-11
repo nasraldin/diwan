@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { it } from "node:test";
@@ -65,6 +65,42 @@ function fixture(t) {
   };
   return { root, write, commit, run };
 }
+
+it("rejects unreviewed replacements of shared agent instructions", (t) => {
+  const repo = fixture(t);
+  const owners = readFileSync(join(repo.root, ".github/CODEOWNERS"), "utf8");
+  repo.write(
+    ".github/CODEOWNERS",
+    owners.replace(/^\/scripts\/governance\/[^\n]*\n/mu, "") + "\n/packages @not an owner\n",
+  );
+  repo.write("packages/ui/AGENTS.override.md", "# Private rules\n");
+  repo.write("packages/ui/AGENTS.md", "# Separate rules\n");
+  repo.write("GEMINI.md", "# Another copy of the shared rules\n");
+  const run = repo.run();
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /packages\/ui\/AGENTS\.override\.md: replaces AGENTS\.md/u);
+  assert.match(run.stderr, /packages\/ui\/AGENTS\.md: must link the root AGENTS\.md/u);
+  assert.match(run.stderr, /GEMINI\.md: must point at AGENTS\.md/u);
+  assert.match(run.stderr, /CODEOWNERS: does not list \/scripts\/governance\//u);
+  assert.match(run.stderr, /CODEOWNERS: \/packages needs at least one owner/u);
+});
+
+it("reports malformed package and secret-scan metadata without treating it as approval", (t) => {
+  const repo = fixture(t);
+  repo.write("packages/missing/package.json", "{}\n");
+  repo.write("packages/invalid/package.json", "{\n");
+  repo.write(
+    "config/secret-scan-allowlist.json",
+    '{"allowed":[{"path":"missing.mjs","match":"example","reason":""}]}',
+  );
+  const run = repo.run();
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /packages\/missing\/package\.json: license must be "Apache-2\.0"/u);
+  assert.match(run.stderr, /packages\/missing\/package\.json: private must be true/u);
+  assert.match(run.stderr, /packages\/invalid\/package\.json: cannot be read/u);
+  assert.match(run.stderr, /entry for missing\.mjs has no reason/u);
+  assert.match(run.stderr, /entry for missing\.mjs matches nothing/u);
+});
 
 it("reports broken links in Arabic Markdown filenames", (t) => {
   const repo = fixture(t);

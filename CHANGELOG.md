@@ -149,6 +149,9 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Desktop language and theme JSON exports now reach the native save dialogue. The sidebar's Machines and Account menus support arrow keys and restore focus on Escape ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Incomplete cards stay out of Ready and In progress in the Board preview, including when using Move to column ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
 - The runner uses a valid fallback checkpoint author address for machine names that contain no ASCII letters or numbers ([#161](https://github.com/nasraldin/diwan/pull/161)).
 
 - Re-enabling an account in the Agents preview preserves its previous status, and opening Add account starts a fresh draft. The policy scope selector supports arrow keys, Home and End ([#161](https://github.com/nasraldin/diwan/pull/161)).
