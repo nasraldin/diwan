@@ -18,7 +18,7 @@ import {
 import { pino } from "pino";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { FakeAdapter, emit } from "../test/fake-adapter.js";
+import { FakeAdapter } from "../test/fake-adapter.js";
 import { fakeGit, withPathFirst } from "../test/fake-git.js";
 import { REAL_GIT } from "../test/real-git.js";
 import { git, homeWithMainClone, runSpec } from "../test/repo.js";
@@ -37,13 +37,14 @@ afterEach(async () => {
 const logger = pino({ level: process.env["APP_TEST_LOG"] ?? "silent" });
 
 const WRITE_HANDOFF = `require('node:fs').writeFileSync('HANDOFF.md', '# Handoff\\n\\n## Status\\nDone.\\n');`;
-const STARTED = emit({ type: "started", payload: { adapter: "fake", adapterVersion: "1.0.0" } });
-const SUCCEEDED = emit({ type: "finished", payload: { outcome: "succeeded" } });
+const STARTED = `console.log('{"type":"started","payload":{"adapter":"fake","adapterVersion":"1.0.0"}}');`;
+const SUCCEEDED = `console.log('{"type":"finished","payload":{"outcome":"succeeded"}}');`;
 const WAIT = "setInterval(() => {}, 1000);";
 
 async function setup(
   script: (spec: RunSpec) => string,
   options: {
+    agentArgs?: string[];
     maxConcurrency?: number;
     adapters?: AgentAdapter[];
     extra?: Partial<RunManagerOptions>;
@@ -54,7 +55,7 @@ async function setup(
   const outbox = await Outbox.open(home.outbox);
   cleanups.push(() => outbox.release());
   const secrets = new FileKeyStore(join(home.internal, "test-secrets"));
-  const adapter = new FakeAdapter(script);
+  const adapter = new FakeAdapter(script, options.agentArgs);
   const runs = new RunManager({
     home,
     outbox,
@@ -76,7 +77,7 @@ describe("RunManager", () => {
   it("runs an agent in its sandbox, stamps seq, checkpoints and finishes", async () => {
     const { home, mainClone, runs, events } = await setup(
       () =>
-        `${STARTED} console.log('compiling…'); ${emit({ type: "activity", payload: { summary: "Writing refund rules" } })} require('node:fs').writeFileSync('refund.ts', 'export {};\\n'); ${WRITE_HANDOFF} ${SUCCEEDED}`,
+        `${STARTED} console.log('compiling…'); console.log('{"type":"activity","payload":{"summary":"Writing refund rules"}}'); require('node:fs').writeFileSync('refund.ts', 'export {};\\n'); ${WRITE_HANDOFF} ${SUCCEEDED}`,
     );
     const spec = runSpec();
     const headBefore = git(mainClone, "rev-parse", "HEAD");
@@ -104,6 +105,21 @@ describe("RunManager", () => {
     const log = await readFile(home.logFile("ajrly", spec.runId), "utf8");
     expect(log).toMatch(/ stdout compiling…\n/);
     expect(runs.activeRuns()).toEqual([]);
+  });
+
+  it("uses a valid fallback author for a machine name written entirely in Arabic", async () => {
+    const { home, mainClone, runs } = await setup(
+      () => `${STARTED} ${WRITE_HANDOFF} ${SUCCEEDED}`,
+      {
+        extra: { machineName: "جهاز الاختبار" },
+      },
+    );
+    git(mainClone, "config", "--local", "user.email", "");
+    const spec = runSpec();
+    expect(await runs.start(spec)).toBeNull();
+    await runs.settled(spec.runId);
+    const worktree = home.worktreePath("ajrly", spec.taskKey, spec.slug);
+    expect(git(worktree, "log", "-1", "--format=%ae")).toBe("runner@machine.diwan.invalid");
   });
 
   it("fails a run that did not update HANDOFF.md", async () => {
@@ -229,14 +245,21 @@ describe("RunManager", () => {
   });
 
   it("counts usage at the bounds and reports usage past them as USAGE_OUT_OF_RANGE, never sending it (DIW-114)", async () => {
-    const usage = (inputTokens: number, costUsd: number) =>
-      emit({
-        type: "usage",
-        payload: { inputTokens, outputTokens: 1, cacheTokens: 0, costUsd, exact: true },
-      });
+    const usage = (inputTokens: number, costUsd: number): AdapterEvent => ({
+      type: "usage",
+      payload: { inputTokens, outputTokens: 1, cacheTokens: 0, costUsd, exact: true },
+    });
     const { runs, events } = await setup(
       () =>
-        `${STARTED} ${usage(USAGE_EVENT_MAX_TOKENS, USAGE_EVENT_MAX_COST_USD)} ${usage(USAGE_EVENT_MAX_TOKENS + 1, 1)} ${usage(5, USAGE_EVENT_MAX_COST_USD * 2)} ${usage(7, 0.01)} ${WRITE_HANDOFF} ${SUCCEEDED}`,
+        `${STARTED} for (const event of process.argv.slice(1)) console.log(event); ${WRITE_HANDOFF} ${SUCCEEDED}`,
+      {
+        agentArgs: [
+          usage(USAGE_EVENT_MAX_TOKENS, USAGE_EVENT_MAX_COST_USD),
+          usage(USAGE_EVENT_MAX_TOKENS + 1, 1),
+          usage(5, USAGE_EVENT_MAX_COST_USD * 2),
+          usage(7, 0.01),
+        ].map((event) => JSON.stringify(event)),
+      },
     );
     const warn = vi.spyOn(logger, "warn");
     const spec = runSpec();
@@ -578,11 +601,11 @@ describe("RunManager", () => {
     });
 
     it("R10: deleting HANDOFF.md, or leaving it empty, fails the run", async () => {
-      for (const change of [
-        "require('node:fs').rmSync('HANDOFF.md');",
-        "require('node:fs').writeFileSync('HANDOFF.md', '');",
+      for (const script of [
+        `${STARTED} require('node:fs').rmSync('HANDOFF.md'); ${SUCCEEDED}`,
+        `${STARTED} require('node:fs').writeFileSync('HANDOFF.md', ''); ${SUCCEEDED}`,
       ]) {
-        const { runs, events } = await setup(() => `${STARTED} ${change} ${SUCCEEDED}`);
+        const { runs, events } = await setup(() => script);
         const spec = runSpec();
         await runs.start(spec);
         await runs.settled(spec.runId);
@@ -611,6 +634,45 @@ describe("RunManager", () => {
       // The server never acked: the run is stopped at the cap, not left to grow.
       expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
       expect(outbox.get(spec.runId)?.unackedBytes ?? 0).toBeLessThan(200_000 + 5_000);
+    });
+
+    it("drains buffered adapter events after the server acknowledges a full outbox", async () => {
+      let pulledAfterLimit = false;
+      const adapter: AgentAdapter = {
+        id: "fake",
+        version: "1.0.0",
+        detect: () =>
+          Promise.resolve({ id: "fake", installed: true, version: "1", signedIn: true }),
+        async *start(_spec, context) {
+          await writeFile(join(context.workdir, "HANDOFF.md"), "# Handoff\n\nWork saved.\n");
+          yield { type: "activity", payload: { summary: "x".repeat(3_000) } };
+          pulledAfterLimit = true;
+          yield { type: "activity", payload: { summary: "Final buffered event" } };
+        },
+        send: () => Promise.resolve(),
+        pause: () => Promise.resolve(),
+        stop: () => Promise.resolve(),
+      };
+      const { home, runs, events, outbox } = await setup(() => "", {
+        adapters: [adapter],
+        extra: { outboxRunMaxBytes: 2_000, outboxPauseGraceMs: 5_000 },
+      });
+      const spec = runSpec();
+      expect(await runs.start(spec)).toBeNull();
+      await expect.poll(() => types(events(spec.runId))).toEqual(["activity", "error"]);
+      expect(pulledAfterLimit).toBe(false);
+      const runOutbox = outbox.get(spec.runId);
+      if (runOutbox === undefined) throw new Error("Expected the run outbox");
+      await runOutbox.ack(1);
+      await runs.settled(spec.runId);
+      expect(pulledAfterLimit).toBe(true);
+      const sandbox = home.worktreePath(spec.project, spec.taskKey, spec.slug);
+      const checkpoint = git(sandbox, "rev-parse", "HEAD");
+      expect(events(spec.runId).map(({ type, seq, payload }) => ({ type, seq, payload }))).toEqual([
+        { type: "activity", seq: 2, payload: { summary: "Final buffered event" } },
+        { type: "checkpoint", seq: 3, payload: { sha: checkpoint } },
+        { type: "paused", seq: 4, payload: { reason: "outbox_full" } },
+      ]);
     });
 
     it("R8: the run log stops growing at its cap", async () => {
@@ -1085,7 +1147,7 @@ describe("RunManager", () => {
             stop: () => Promise.resolve(),
           };
           const lines: string[] = [];
-          const { runs, events } = await setup(() => "", {
+          const { home, runs, events } = await setup(() => "", {
             adapters: [adapter],
             extra: {
               iteratorCloseMs: 100,
@@ -1111,6 +1173,18 @@ describe("RunManager", () => {
           const errors = stored.filter((event) => event.type === "error");
           // The pause notice of an outbox-full run comes on top of its failures.
           expect(errors).toHaveLength(expected.length + (outboxFull ? 1 : 0));
+          const file = await readFile(join(home.outbox, spec.runId, "events.jsonl"), "utf8");
+          const persisted = file
+            .trimEnd()
+            .split("\n")
+            .map((line) => RunEvent.parse(JSON.parse(line)));
+          expect(persisted).toEqual(stored);
+          expect(persisted.map((event) => event.seq)).toEqual(stored.map((_, seq) => seq));
+          expect(
+            errors
+              .filter((event) => event.payload.code !== "OUTBOX_FULL_PAUSED")
+              .map((event) => event.payload.code),
+          ).toEqual(expected);
           // The registered group was always terminated by the runner itself.
           expect(terminations).toBe(1);
           expect(runs.activeRuns()).toEqual([]);

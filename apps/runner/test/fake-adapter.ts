@@ -26,8 +26,11 @@ export class FakeAdapter implements AgentAdapter {
   private readonly paused = new Set<string>();
   private readonly script: (spec: RunSpec) => string;
 
-  constructor(script: (spec: RunSpec) => string) {
+  private readonly args: readonly string[];
+
+  constructor(script: (spec: RunSpec) => string, args: readonly string[] = []) {
     this.script = script;
+    this.args = args;
   }
 
   detect(): Promise<AdapterInfo> {
@@ -36,10 +39,14 @@ export class FakeAdapter implements AgentAdapter {
 
   async *start(spec: RunSpec, context: RunContext): AsyncGenerator<AdapterEvent> {
     this.starts += 1;
-    const agent = await AgentProcess.start(process.execPath, ["-e", this.script(spec)], {
-      cwd: context.workdir,
-      env: context.env,
-    });
+    const agent = await AgentProcess.start(
+      process.execPath,
+      ["-e", this.script(spec), "--", ...this.args],
+      {
+        cwd: context.workdir,
+        env: context.env,
+      },
+    );
     this.processes.set(spec.runId, agent);
     // So the runner can end it itself if this adapter's cleanup never finishes.
     context.register(agent);

@@ -63,7 +63,7 @@ node vm.mjs                                                 # in a fresh 16 GB U
 FOOTPRINT_REPORT=linux-16gb-limits FOOTPRINT_ARGS="--limits-only --sizes 1000000" node vm.mjs
 ```
 
-Flags: `--profiles name=heap/pagecache/transactions[/nopretouch],…`, `--sizes`, `--batch`, `--limits`, `--limits-only`. The archives are downloaded once and checked against the SHA-256 their publishers list ([`internal/neo/install.go`](internal/neo/install.go)). The operating-system limit cases need Linux with systemd and `sudo` (the e2e image has both). Neo4j is configured with Bolt on 127.0.0.1 only, HTTP and the browser interface off, usage reports off, and a password made on the machine.
+Flags: `--profiles name=heap/pagecache/transactions[/nopretouch],…`, `--sizes`, `--batch`, `--limits`, `--limits-only`. Supply positive event counts separated by commas and a positive batch size. The command validates both before downloading archives or producing a report. The archives are downloaded once and checked against the SHA-256 their publishers list ([`internal/neo/install.go`](internal/neo/install.go)). The operating-system limit cases need Linux with systemd and `sudo` (the e2e image has both). Neo4j is configured with Bolt on 127.0.0.1 only, HTTP and the browser interface off, usage reports off, and a password made on the machine.
 
 ## Not run, and why
 

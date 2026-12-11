@@ -50,6 +50,12 @@ function isComplete(step: ProjectStep, draft: ProjectDraft): boolean {
   }
 }
 
+function wizardStepState(position: number, current: number) {
+  if (position < 0) return "Skipped";
+  if (position < current) return "Done";
+  return position === current ? "Current" : "Upcoming";
+}
+
 interface NewProjectWizardProps {
   open: boolean;
   onClose: () => void;
@@ -194,6 +200,22 @@ export function NewProjectWizardScreen({
         title={t("wizard.title")}
         closeLabel={t("common.close")}
         className="dw-project-wizard"
+        onKeyDown={(event) => {
+          if (!(event.target instanceof Node) || !stage.current?.contains(event.target)) return;
+          if ((event.metaKey || event.ctrlKey) && event.key === "Enter" && canContinue && next) {
+            event.preventDefault();
+            setStep(next);
+          } else if (
+            step === "mode" &&
+            !event.metaKey &&
+            !event.ctrlKey &&
+            !event.altKey &&
+            /^[1-3]$/.test(event.key)
+          ) {
+            const mode = modes[Number(event.key) - 1];
+            if (mode !== undefined) update("mode", mode.id);
+          }
+        }}
       >
         <aside className="dw-project-wizard__rail" aria-label={t("wizard.title")}>
           <p className="dw-type-body-m-strong">{t("wizard.title")}</p>
@@ -202,22 +224,13 @@ export function NewProjectWizardScreen({
             {steps.map((item) => {
               const position = ordered.indexOf(item);
               const visited = position >= 0 && position < index;
-              const state =
-                position < 0
-                  ? "Skipped"
-                  : visited
-                    ? "Done"
-                    : item === step
-                      ? "Current"
-                      : "Upcoming";
-              const value =
-                item === "mode"
-                  ? t(`wizard.mode.${draft.mode}Title`)
-                  : item === "basics"
-                    ? draft.name
-                    : item === "starter" && draft.starter === "template"
-                      ? templates.find(([id]) => id === draft.template)?.[1]
-                      : undefined;
+              const state = wizardStepState(position, index);
+              let value: string | undefined;
+              if (item === "mode") value = t(`wizard.mode.${draft.mode}Title`);
+              if (item === "basics") value = draft.name;
+              if (item === "starter" && draft.starter === "template") {
+                value = templates.find(([id]) => id === draft.template)?.[1];
+              }
               return (
                 <StepItem
                   key={item}
@@ -243,21 +256,6 @@ export function NewProjectWizardScreen({
           ref={stage}
           tabIndex={-1}
           aria-labelledby="project-wizard-heading"
-          onKeyDown={(event) => {
-            if ((event.metaKey || event.ctrlKey) && event.key === "Enter" && canContinue && next) {
-              event.preventDefault();
-              setStep(next);
-            } else if (
-              step === "mode" &&
-              !event.metaKey &&
-              !event.ctrlKey &&
-              !event.altKey &&
-              /^[1-3]$/.test(event.key)
-            ) {
-              const mode = modes[Number(event.key) - 1];
-              if (mode !== undefined) update("mode", mode.id);
-            }
-          }}
         >
           <div className="dw-project-wizard__scroll" key={step}>
             <div className="dw-project-wizard__intro">

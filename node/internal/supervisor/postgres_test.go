@@ -3,6 +3,7 @@ package supervisor
 import (
 	"bufio"
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -118,6 +119,45 @@ func TestListensOn127001OnlyAndHasNoUnixSocket(t *testing.T) {
 	}
 }
 
+func TestUsesPostgresLogDirectoryWithAnApostrophe(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "O'Brien")
+	s := startServices(t, root)
+	cleanup(t, s)
+	if got := queryOne(t, s.Postgres.DSN(Database), "SHOW log_directory"); got != filepath.ToSlash(s.Layout.LogsDir) {
+		t.Fatalf("log_directory %q, want %q", got, filepath.ToSlash(s.Layout.LogsDir))
+	}
+}
+
+func TestRepairsTheManagedLogDirectoryInAnExistingCluster(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "O'Brien")
+	s := startServices(t, root)
+	cleanup(t, s)
+	s.Supervisor.Stop()
+	data := filepath.Join(s.Layout.Postgres, "data")
+	config, err := readFileIn(data, postgresConfigFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantDirectory := filepath.ToSlash(s.Layout.LogsDir)
+	legacy := strings.Replace(string(config), "log_directory = '"+escapePostgresPath(wantDirectory)+"'", "log_directory = '"+wantDirectory+"'", 1)
+	if legacy == string(config) {
+		t.Fatal("the installed configuration did not contain the managed log path")
+	}
+	legacy += "\nlog_min_duration_statement = 250ms\n"
+	if err := writeFileAtomic(data, postgresConfigFile, []byte(legacy)); err != nil {
+		t.Fatal(err)
+	}
+
+	again := startServices(t, root)
+	cleanup(t, again)
+	if got := queryOne(t, again.Postgres.DSN(Database), "SHOW log_directory"); got != wantDirectory {
+		t.Fatalf("log_directory %q, want %q", got, wantDirectory)
+	}
+	if got := queryOne(t, again.Postgres.DSN(Database), "SHOW log_min_duration_statement"); got != "250ms" {
+		t.Fatalf("the existing log duration setting changed: %q", got)
+	}
+}
+
 // restart safety
 func TestKeepsTheDataAndThePortAcrossARestart(t *testing.T) {
 	root := t.TempDir()
@@ -142,6 +182,46 @@ func TestKeepsTheDataAndThePortAcrossARestart(t *testing.T) {
 	}
 }
 
+func TestPostgresRefusesToReinitialiseAClusterMissingItsPassword(t *testing.T) {
+	root := t.TempDir()
+	s := startServices(t, root)
+	cleanup(t, s)
+	conn, err := pgx.Connect(t.Context(), s.Postgres.DSN(Database))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = conn.Exec(t.Context(), "CREATE TABLE preserved AS SELECT 'kept'::text AS item")
+	_ = conn.Close(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.Supervisor.Stop()
+
+	files, err := os.OpenRoot(s.Layout.Postgres)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = files.Close() }()
+	if err := files.Rename("password", "password.saved"); err != nil {
+		t.Fatal(err)
+	}
+	refused := NewServices(root, testLogger(t), testBin(t))
+	cleanup(t, refused)
+	st := refused.Supervisor.Start()
+	if st.Phase != PhaseFailed || st.Error == nil || st.Error.Code != CodeStartFailed || st.Error.Service != "postgres" {
+		t.Fatalf("startup without the existing database password: %+v", st)
+	}
+	refused.Supervisor.Stop()
+	if err := files.Rename("password.saved", "password"); err != nil {
+		t.Fatal(err)
+	}
+	again := startServices(t, root)
+	cleanup(t, again)
+	if got := queryOne(t, again.Postgres.DSN(Database), "SELECT item FROM preserved"); got != "kept" {
+		t.Fatalf("restored database lost its committed row: %q", got)
+	}
+}
+
 func TestStopsAndLeavesNoProcessBehind(t *testing.T) {
 	s := startServices(t, t.TempDir())
 	id := s.Postgres.Running()
@@ -152,6 +232,103 @@ func TestStopsAndLeavesNoProcessBehind(t *testing.T) {
 	if len(RecordFiles(s.Layout.RunDir, "postgres")) != 0 {
 		t.Fatal("its record was left")
 	}
+}
+
+func TestPostgresClosesItsListenerWhenItsProcessRecordCannotBeWritten(t *testing.T) {
+	root := t.TempDir()
+	s := startServices(t, root)
+	s.Supervisor.Stop()
+	p := s.Postgres
+	// Use the real cluster and only fail publication of the new process record.
+	p.Layout.RunDir = filepath.Join(t.TempDir(), "record-folder")
+	if err := os.WriteFile(p.Layout.RunDir, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if p.ping(context.Background()) {
+			ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+			defer cancel()
+			_, _ = p.pgCtl(ctx, "stop", "-D", p.dataDir(), "-m", "fast", "-w", "-t", "10")
+		}
+	})
+
+	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+	defer cancel()
+	var failure *Failure
+	if err := p.Start(ctx); !errors.As(err, &failure) || failure.Code != CodeDataDirUnwritable {
+		t.Fatalf("expected the process record write failure, got %v", err)
+	}
+	if p.ping(ctx) {
+		t.Fatal("postgres still accepts queries after startup failed")
+	}
+	if _, err := os.Stat(filepath.Join(p.dataDir(), postmasterPIDFile)); !os.IsNotExist(err) {
+		t.Fatalf("the database shutdown did not remove postmaster.pid: %v", err)
+	}
+
+	restarted := startServices(t, root)
+	cleanup(t, restarted)
+	if got := queryOne(t, restarted.Postgres.DSN(Database), "SELECT current_database()"); got != Database {
+		t.Fatalf("retry opened database %q, want %q", got, Database)
+	}
+}
+
+func TestRestartsPostgresAfterAnIndependentShutdownAndKeepsCommittedData(t *testing.T) {
+	s := startServices(t, t.TempDir())
+	cleanup(t, s)
+	before := s.Postgres.Running()
+	if before == nil {
+		t.Fatal("no running postmaster")
+	}
+	dsn := s.Postgres.DSN(Database)
+	conn, err := pgx.Connect(t.Context(), dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, writeErr := conn.Exec(t.Context(), "CREATE TABLE restart_check AS SELECT 'persisted'::text AS value")
+	closeErr := conn.Close(t.Context())
+	if writeErr != nil || closeErr != nil {
+		t.Fatalf("prepare committed data: write=%v close=%v", writeErr, closeErr)
+	}
+
+	ready := subscribeToPostgresRestart(t, s.Supervisor)
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	stop := program(ctx, pgdist.Exe(s.Postgres.Bin, "pg_ctl"), "-D", s.Postgres.dataDir(), "-m", "fast", "-w", "stop")
+	if output, err := stop.CombinedOutput(); err != nil {
+		t.Fatalf("stop the test cluster: %v: %s", err, output)
+	}
+	select {
+	case <-ready:
+	case <-ctx.Done():
+		t.Fatalf("the supervisor did not restore PostgreSQL: %+v", s.Supervisor.Status())
+	}
+	after := s.Postgres.Running()
+	if after == nil || SameProcess(ctx, *before) || !SameProcess(ctx, *after) {
+		t.Fatal("the supervisor did not replace the stopped postmaster")
+	}
+	if s.Postgres.DSN(Database) != dsn {
+		t.Fatal("the database endpoint changed on restart")
+	}
+	if got := queryOne(t, dsn, "SELECT value FROM restart_check"); got != "persisted" {
+		t.Fatalf("lost the committed value: %q", got)
+	}
+}
+
+func subscribeToPostgresRestart(t *testing.T, supervisor *Supervisor) <-chan struct{} {
+	t.Helper()
+	ready := make(chan struct{}, 1)
+	unsubscribe := supervisor.Subscribe(func(status Status) {
+		for _, service := range status.Services {
+			if service.Name == "postgres" && service.State == StateReady && service.Restarts == 1 {
+				select {
+				case ready <- struct{}{}:
+				default:
+				}
+			}
+		}
+	})
+	t.Cleanup(unsubscribe)
+	return ready
 }
 
 // node runs the helper as a node on root and returns once it reports ready (or fails), with a

@@ -149,6 +149,74 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Windows runner enrollment can finish its tool scan when a tool uses a command shim or an installed program fails to start ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- `diwan-runner --help` prints usage and exits successfully, like help for an individual command ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Saving device preferences together preserves changes to different settings, including appearance, terminal font and language ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The Operations example keeps the monitor form open when the address is invalid and accepts a valid URL from the keyboard ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The automation editor requires a whole-number run or work item limit before saving ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
+- Desktop language and theme JSON exports and Library Markdown downloads now reach the native save dialogue. The sidebar's Machines and Account menus support arrow keys and restore focus on Escape ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Incomplete cards stay out of Ready and In progress in the Board preview, including when using Move to column. A paused Board disables its move control, and Board filters expose their labels to assistive technologies ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
+- The runner uses a valid fallback checkpoint author address for machine names that contain no ASCII letters or numbers ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
+- Re-enabling an account in the Agents preview preserves its previous status, and opening Add account starts a fresh draft. The policy scope selector supports arrow keys, Home and End ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The Codex version check records complete output lines, using the same ordered logging as adapter runs ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
+- The Run preview keeps the selected task and branch when opening a replacement run after a provider handoff. The selected run's operator commands appear in its summary only when the owner includes the transcript with redaction turned off ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
+- A runner can finish stopping an agent whose process group exits between the final check and stop signal ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Resetting the Assistant handoff preview restores the initial dock and reasoning mode. The System Resources preview recognises hardware changes in both directions ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
+- When publishing a disconnect fails, the node retries after the event store recovers so the machine does not stay listed as online ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
+- Reopening a completed task in the preview clears its previous pause. Policy explanations show the effective setting at each scope, and published wording stays searchable in the language editor ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
+- The project setup preview keeps the organisation when importing an existing repository. Its workspace form applies the same name rules as the node ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
+- The node shuts down PostgreSQL if it cannot save its process record, so startup can be retried after the folder is repaired ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The Usage preview keeps budget warnings in their project, and the System licence preview clears the expiry when a licence is removed ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
+- Home and End reach the first or last available date on the same weekday in the activity calendar, even when a week is incomplete ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Correcting a language import clears the previous error while keeping the draft intact ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The runner removes its temporary key file when a write fails. The Compose server builds with the repository’s pinned Go toolchain ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The machine scan reports Claude Code as signed out when its sign-in check fails ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The local node can start its database when the data folder path contains an apostrophe, including for databases the node already set up ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Assistive technology reads the name of each group in the theme colour picker, the Assistant choices, and the language and task controls ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The onboarding reference opens its location choices with keyboard focus on the selected option ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- When an onboarding connection attempt fails, any new server address already typed in the conversation stays in the message field ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Assistive technology announces the Linux and Windows window buttons as one group ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Reinstalling the node preserves an unreadable previous configuration and reports the error before replacing the binary ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The Usage period buttons announce the selected period to assistive technology ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The Usage chart keeps each run’s cost attached to its own bar when a resumed run shares the same task key ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Use the arrow keys to move through the workspace chooser, Enter to switch workspaces, and Escape to return to the chooser button ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The Usage chart keeps each billing category in its own segment when a second cost type appears ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Opening Diwan again keeps one window and lets startup finish before the window opens ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The Inbox preview keeps item shortcuts inside the selected tab’s content ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Form fields announce their active validation errors and busy states to assistive technology ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The module preview opens the Local models update review from the matching module ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The policy preview’s explanation shows the same effective mode as the action it describes ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Use the arrow keys, Home, and End to switch Side Workspace tabs ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Editing the server address during setup clears the old connection check, even if its response arrives later ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The Run preview’s timeline ends at the last event shown by its duration filter ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Closing and reopening the Side Workspace keeps the open tabs and the selected tool ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The specification preview and its coverage view agree on which requirement still needs a test ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Runner reconnects and removals keep installation events flowing while waiting for a run to finish updating ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- During setup, screen readers can read the password validation error together with password strength guidance ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The Activity heatmap remains reachable by keyboard when its first week has no available dates ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Screen readers can identify the run context meter and read its warning when one is shown ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Keep trend chart points visible when the series has more measurements than date labels ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Report failed pause and resume actions in Agents and keep the run controls available for retry ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Keep anchored menus inside the window when space is limited in English and Arabic ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Show errors from run actions in the Board detail sheet so owners can retry from the same card ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Show each recorded run artifact once in the desktop Library when a run is both active and recent ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
+- Desktop window controls and toolbar tooltips respect the system’s reduced-motion preference ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Removing a machine keeps it out of the desktop inventory when its final offline event arrives ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Board cards and Inbox notifications can be opened with the keyboard when they have an action ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Press Escape to dismiss a desktop side sheet and return focus to the control that opened it ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Dragging from inside a desktop dialog to the backdrop keeps the dialog open ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
 - First-run node setup uses Maven Central’s primary download endpoint for the PostgreSQL archive to avoid rate limits on the alternate endpoint ([#143](https://github.com/nasraldin/diwan/pull/143)).
 - On Windows, the node can answer local HTTP requests over its named pipe while listening for the next request. This fixes health checks timing out during service installation ([#134](https://github.com/nasraldin/diwan/pull/134)).
 - The Linux AppImage bundles its launcher dependencies on x64 and ARM64 ([#136](https://github.com/nasraldin/diwan/pull/136)).
@@ -160,6 +228,10 @@ Every change people using the app would notice, newest first. The format follows
 - Bugs and code smells SonarQube found ([#64](https://github.com/nasraldin/diwan/pull/64)).
 
 ### Security
+
+- The Go policy engine rejects malformed provider, profile and risk conditions instead of dropping them ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
+- Reject drive-qualified repository paths after normalization. Preserve the desktop event cursor without persisting the server URL, and recover runner outboxes without deleting an incomplete run folder ([#161](https://github.com/nasraldin/diwan/pull/161)).
 
 - The TypeScript server limits requests per client address before checking sessions, including clients behind a configured reverse proxy. Its HTTP 429 response tells clients when to retry ([#158](https://github.com/nasraldin/diwan/pull/158)).
 - Agent output in the run terminal is shown as text only, never interpreted ([#45](https://github.com/nasraldin/diwan/pull/45)).

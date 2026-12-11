@@ -140,10 +140,10 @@ export function AddMachineDialog({
               </span>
               <CopyButton text={enrollment.token} label={t("setup.addMachine.copy")} />
             </div>
-            <p className="dw-add-machine__status" role="status">
+            <output className="dw-add-machine__status">
               <Icon name="Retry" size={13} className="dw-add-machine__spin" />
               {t("setup.addMachine.waiting")}
-            </p>
+            </output>
           </>
         )}
         {expired && (
@@ -155,10 +155,10 @@ export function AddMachineDialog({
           />
         )}
         {joined !== null && (
-          <p className="dw-add-machine__status" data-tone="done" role="status">
+          <output className="dw-add-machine__status" data-tone="done">
             <Icon name="Check" size={13} />
             {t("setup.addMachine.connected", { name: joined.name })}
-          </p>
+          </output>
         )}
       </div>
     </ModalShell>

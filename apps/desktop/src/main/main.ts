@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, realpathSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { homedir, hostname } from "node:os";
-import { join } from "node:path";
+import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -57,6 +57,13 @@ const dataDir = resolveDataDir(process.env, {
 // Electron's own files and its single-instance lock follow the data folder.
 app.setPath("userData", dataDir);
 
+// Record block coverage in Electron tests before Chromium starts the renderer.
+if (!app.isPackaged && process.env["NODE_V8_COVERAGE"] !== undefined) {
+  const jsFlags = app.commandLine.getSwitchValue("js-flags");
+  const coverageFlags = "--no-opt --no-maglev --no-sparkplug --no-compilation-cache";
+  app.commandLine.appendSwitch("js-flags", `${jsFlags} ${coverageFlags}`.trim());
+}
+
 const here = fileURLToPath(new URL(".", import.meta.url));
 const rendererRoot = join(here, "..", "renderer");
 
@@ -81,6 +88,7 @@ let window: BrowserWindow | null = null;
 let locale: Preferences["locale"] = "en";
 /** True once Quit / Cmd+Q / a signal starts tearing the process down. */
 let isQuitting = false;
+let initialized = false;
 
 /** How the page draws its sidebar; a new page starts expanded and reports any change. */
 let sidebarMode: SidebarMode = "expanded";
@@ -191,30 +199,24 @@ function createWindow(): BrowserWindow {
   return created;
 }
 
+/** Activation requests must wait for the renderer protocol and IPC registration. */
+function showDesktopWindow(): void {
+  if (!initialized || isQuitting) return;
+  if (window === null) {
+    window = createWindow();
+    return;
+  }
+  if (window.isMinimized()) window.restore();
+  if (!window.isVisible()) window.show();
+  window.focus();
+}
+
 if (!app.requestSingleInstanceLock()) {
   // Another Diwan already runs on this data folder: it gets focus, this one leaves.
   app.quit();
 } else {
-  app.on("second-instance", () => {
-    if (window === null) {
-      window = createWindow();
-      return;
-    }
-    if (window.isMinimized()) window.restore();
-    if (!window.isVisible()) window.show();
-    window.focus();
-  });
-
-  app.on("activate", () => {
-    if (!app.isReady()) return;
-    if (window === null) {
-      window = createWindow();
-      return;
-    }
-    if (window.isMinimized()) window.restore();
-    if (!window.isVisible()) window.show();
-    window.focus();
-  });
+  app.on("second-instance", showDesktopWindow);
+  app.on("activate", showDesktopWindow);
 
   // macOS apps stay open without windows. The node keeps running either way (docs/03 §2.7).
   app.on("window-all-closed", () => {
@@ -232,9 +234,12 @@ if (!app.requestSingleInstanceLock()) {
     });
   }
 
-  // Not a top-level await: Electron emits `ready` only after the ESM entry has finished
-  // evaluating, so awaiting it here would never return.
-  void app.whenReady().then(async () => {
+  // Electron emits ready after the main entry point finishes evaluating.
+  app.once("ready", () => {
+    void initializeDesktop();
+  });
+
+  async function initializeDesktop(): Promise<void> {
     // A packaged app carries its icon (electron-builder); a development run would show
     // Electron's own in the Dock.
     if (!app.isPackaged && process.platform === "darwin") {
@@ -296,10 +301,8 @@ if (!app.requestSingleInstanceLock()) {
         if (window === null || window.isDestroyed()) return;
         if (action === "close") window.close();
         else if (action === "minimize") window.minimize();
-        else {
-          if (window.isMaximized()) window.unmaximize();
-          else window.maximize();
-        }
+        else if (window.isMaximized()) window.unmaximize();
+        else window.maximize();
       },
       applyMenu,
     );
@@ -479,9 +482,11 @@ if (!app.requestSingleInstanceLock()) {
         return `data:image/${mime};base64,${buf.toString("base64")}`;
       },
       saveText: async (defaultName, text) => {
+        const extension = extname(defaultName).slice(1);
+        const format: Record<string, string> = { json: "JSON", md: "Markdown", txt: "Text" };
         const options = {
           defaultPath: join(app.getPath("documents"), defaultName),
-          filters: [{ name: "Text", extensions: ["txt"] }],
+          filters: [{ name: format[extension] ?? "Text", extensions: [extension] }],
         };
         const picked =
           window === null
@@ -510,6 +515,7 @@ if (!app.requestSingleInstanceLock()) {
     });
     running.logger.info({ packaged: app.isPackaged, rpId: rp.rpId }, "app ready");
     await connections.start();
-    window = createWindow();
-  });
+    initialized = true;
+    showDesktopWindow();
+  }
 }

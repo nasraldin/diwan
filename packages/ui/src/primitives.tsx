@@ -33,7 +33,7 @@ export interface DividerProps {
 
 /** *Divider* (library 737:10401): 1 px hairline separating grouped rows or sections. */
 export function Divider({ className }: Readonly<DividerProps>): React.JSX.Element {
-  return <div className={cx("dw-divider", className)} role="separator" />;
+  return <hr className={cx("dw-divider", className)} />;
 }
 
 export interface SkeletonProps {

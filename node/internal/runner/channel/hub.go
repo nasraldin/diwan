@@ -36,8 +36,8 @@ type HubOptions struct {
 	AuthTimeout           time.Duration
 	PendingAuthMax        int
 	PendingAuthPerAddress int
-	OnRunEvents           func(ctx context.Context, runID string, evts []*domainv1.RunEvent, tx Executor) error
-	OnRunnerHello         func(ctx context.Context, runnerID string, activeRuns []string, tx Executor) ([]string, error)
+	OnRunEvents           func(ctx context.Context, runID string, evts []*domainv1.RunEvent, tx Executor) (*domainv1.Run, error)
+	OnRunnerHello         func(ctx context.Context, runnerID string, activeRuns []string, tx Executor) ([]string, []events.Event, error)
 	OnRunnerHeartbeat     func(ctx context.Context, runnerID string, activeRuns []string) ([]string, error)
 }
 
@@ -134,6 +134,9 @@ func (c *Connection) command(ctx context.Context, timeout time.Duration, build f
 	if err != nil {
 		return err
 	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	if err := c.send(msgJSON); err != nil {
 		return err
 	}
@@ -189,13 +192,14 @@ type Hub struct {
 	options HubOptions
 	logger  *slog.Logger
 
-	mu          sync.Mutex
-	connections map[string]*Connection // runnerID -> Connection
-	pending     []*pendingSocket
-	slotWaiters []*slotWaiter
-	verifying   int
-	stopped     bool
-	sweeperStop chan struct{}
+	mu             sync.Mutex
+	connections    map[string]*Connection // runnerID -> Connection
+	offlinePending map[string]struct{}
+	pending        []*pendingSocket
+	slotWaiters    []*slotWaiter
+	verifying      int
+	stopped        bool
+	sweeperStop    chan struct{}
 }
 
 // NewHub creates a new RunnerHub.
@@ -233,10 +237,11 @@ func NewHub(options HubOptions) *Hub {
 	}
 
 	return &Hub{
-		options:     options,
-		logger:      logger,
-		connections: make(map[string]*Connection),
-		sweeperStop: make(chan struct{}),
+		options:        options,
+		logger:         logger,
+		connections:    make(map[string]*Connection),
+		offlinePending: make(map[string]struct{}),
+		sweeperStop:    make(chan struct{}),
 	}
 }
 
@@ -292,6 +297,7 @@ func (h *Hub) Stop() {
 		openConns = append(openConns, c)
 	}
 	h.connections = make(map[string]*Connection)
+	h.offlinePending = nil
 	h.mu.Unlock()
 
 	for _, c := range openConns {
@@ -589,6 +595,7 @@ func (h *Hub) attach(socket Socket, runner *RunnerRecord) {
 	h.mu.Lock()
 	prev := h.connections[runner.Runner.Id]
 	h.connections[runner.Runner.Id] = conn
+	delete(h.offlinePending, runner.Runner.Id)
 	h.mu.Unlock()
 
 	if prev != nil {
@@ -623,7 +630,9 @@ func (h *Hub) attach(socket Socket, runner *RunnerRecord) {
 
 		if isCurrent && !stopped {
 			go func() {
-				_ = h.markOffline(context.Background(), runner.Runner.Id)
+				ctx, cancel := context.WithTimeout(context.Background(), offlineWriteTimeout)
+				defer cancel()
+				h.publishOffline(ctx, runner.Runner.Id)
 			}()
 		}
 	}()
@@ -705,13 +714,14 @@ func (h *Hub) onHello(conn *Connection, data []byte) error {
 		RunnerVersion:   &hello.RunnerVersion,
 		State:           &online,
 		LastHeartbeatAt: &now,
-	}, func(ctx context.Context, tx Executor) error {
-		if h.options.OnRunnerHello != nil {
-			var err error
-			stale, err = h.options.OnRunnerHello(ctx, conn.runnerID, hello.ActiveRuns, tx)
-			return err
+	}, func(ctx context.Context, tx Executor) ([]events.Event, error) {
+		if h.options.OnRunnerHello == nil {
+			return nil, nil
 		}
-		return nil
+		var updates []events.Event
+		var err error
+		stale, updates, err = h.options.OnRunnerHello(ctx, conn.runnerID, hello.ActiveRuns, tx)
+		return updates, err
 	})
 	if err != nil {
 		return err
@@ -830,13 +840,16 @@ func checkAndEndRun(ctx context.Context, tx Executor, s *Store, runID string, ev
 	return nil
 }
 
-func appendRunEventsLog(ctx context.Context, tx Executor, el *events.Log, protoEvents []*domainv1.RunEvent) error {
+func appendRunEventsLog(ctx context.Context, tx Executor, el *events.Log, protoEvents []*domainv1.RunEvent, run *domainv1.Run) error {
 	if el == nil {
 		return nil
 	}
-	domainEvents := make([]events.Event, len(protoEvents))
-	for i, pe := range protoEvents {
-		domainEvents[i] = events.Event{Type: "run.event", Payload: pe}
+	domainEvents := make([]events.Event, 0, len(protoEvents)+1)
+	for _, pe := range protoEvents {
+		domainEvents = append(domainEvents, events.Event{Type: "run.event", Payload: pe})
+	}
+	if run != nil {
+		domainEvents = append(domainEvents, events.Event{Type: "run.updated", Payload: run})
 	}
 	_, err := el.Append(ctx, tx, domainEvents...)
 	return err
@@ -847,13 +860,15 @@ func (h *Hub) recordRunEvents(ctx context.Context, runID string, eventsList []ra
 		if err := checkAndEndRun(ctx, tx, h.options.Store, runID, eventsList, now); err != nil {
 			return err
 		}
-		if err := appendRunEventsLog(ctx, tx, h.options.EventLog, protoEvents); err != nil {
-			return err
-		}
+		var run *domainv1.Run
 		if h.options.OnRunEvents != nil {
-			return h.options.OnRunEvents(ctx, runID, protoEvents, tx)
+			var err error
+			run, err = h.options.OnRunEvents(ctx, runID, protoEvents, tx)
+			if err != nil {
+				return err
+			}
 		}
-		return nil
+		return appendRunEventsLog(ctx, tx, h.options.EventLog, protoEvents, run)
 	})
 }
 
@@ -934,7 +949,7 @@ func (h *Hub) stopStale(conn *Connection, runIDs []string) {
 	}
 }
 
-func (h *Hub) logRunnerUpdateEvents(ctx context.Context, tx Executor, up *RunnerRecord, accounts []*domainv1.ProviderAccount) error {
+func (h *Hub) logRunnerUpdateEvents(ctx context.Context, tx Executor, up *RunnerRecord, accounts []*domainv1.ProviderAccount, updates []events.Event) error {
 	if h.options.EventLog == nil {
 		return nil
 	}
@@ -944,11 +959,12 @@ func (h *Hub) logRunnerUpdateEvents(ctx context.Context, tx Executor, up *Runner
 	for _, acct := range accounts {
 		domainEvents = append(domainEvents, events.Event{Type: "provider_account.updated", Payload: acct})
 	}
+	domainEvents = append(domainEvents, updates...)
 	_, err := h.options.EventLog.Append(ctx, tx, domainEvents...)
 	return err
 }
 
-func (h *Hub) applyRunnerUpdate(ctx context.Context, tx Executor, runnerID string, values RunnerUpdates, also func(ctx context.Context, tx Executor) error) (*RunnerRecord, error) {
+func (h *Hub) applyRunnerUpdate(ctx context.Context, tx Executor, runnerID string, values RunnerUpdates, also func(ctx context.Context, tx Executor) ([]events.Event, error)) (*RunnerRecord, error) {
 	current, err := h.options.Store.Find(ctx, tx, runnerID, true)
 	if err != nil || current == nil || current.RevokedAt != nil {
 		return nil, err
@@ -961,18 +977,20 @@ func (h *Hub) applyRunnerUpdate(ctx context.Context, tx Executor, runnerID strin
 	if err != nil {
 		return nil, err
 	}
-	if err := h.logRunnerUpdateEvents(ctx, tx, up, accounts); err != nil {
-		return nil, err
-	}
+	var updates []events.Event
 	if also != nil {
-		if err := also(ctx, tx); err != nil {
+		updates, err = also(ctx, tx)
+		if err != nil {
 			return nil, err
 		}
+	}
+	if err := h.logRunnerUpdateEvents(ctx, tx, up, accounts, updates); err != nil {
+		return nil, err
 	}
 	return up, nil
 }
 
-func (h *Hub) updateRunner(runnerID string, values RunnerUpdates, also func(ctx context.Context, tx Executor) error) (bool, error) {
+func (h *Hub) updateRunner(runnerID string, values RunnerUpdates, also func(ctx context.Context, tx Executor) ([]events.Event, error)) (bool, error) {
 	ctx := context.Background()
 	var updated *RunnerRecord
 	err := h.options.Store.WithTx(ctx, nil, func(tx Executor) error {
@@ -1044,6 +1062,21 @@ func (h *Hub) syncOneLocalCli(ctx context.Context, tx Executor, runner *RunnerRe
 	return h.options.Store.UpdateAccount(ctx, tx, account.Account.Id, &state, &label)
 }
 
+const offlineWriteTimeout = 5 * time.Second
+
+// publishOffline keeps a failed state transition for the next sweep. The row and its event
+// still commit together, and a new connection supersedes a pending disconnect.
+func (h *Hub) publishOffline(ctx context.Context, runnerID string) {
+	if err := h.markOffline(ctx, runnerID); err == nil {
+		return
+	}
+	h.mu.Lock()
+	if !h.stopped && h.connections[runnerID] == nil {
+		h.offlinePending[runnerID] = struct{}{}
+	}
+	h.mu.Unlock()
+}
+
 func (h *Hub) markOffline(ctx context.Context, runnerID string) error {
 	return h.options.Store.WithTx(ctx, nil, func(tx Executor) error {
 		current, err := h.options.Store.Find(ctx, tx, runnerID, true)
@@ -1075,6 +1108,7 @@ func (h *Hub) Revoked(runnerID string) {
 	h.mu.Lock()
 	conn := h.connections[runnerID]
 	delete(h.connections, runnerID)
+	delete(h.offlinePending, runnerID)
 	h.mu.Unlock()
 
 	if conn == nil {
@@ -1098,8 +1132,8 @@ func (h *Hub) connected(runnerID string) (*Connection, error) {
 	return conn, nil
 }
 
-func (h *Hub) runConnection(runID string) (*Connection, error) {
-	owner, err := h.options.Store.RunOwner(context.Background(), nil, runID)
+func (h *Hub) runConnection(ctx context.Context, runID string) (*Connection, error) {
+	owner, err := h.options.Store.RunOwner(ctx, nil, runID)
 	if err != nil {
 		return nil, err
 	}
@@ -1153,7 +1187,7 @@ func (h *Hub) StartRun(ctx context.Context, runnerID string, spec *RunSpec) erro
 
 // SendToRun delivers an instruction to a running agent.
 func (h *Hub) SendToRun(ctx context.Context, runID string, message string) error {
-	conn, err := h.runConnection(runID)
+	conn, err := h.runConnection(ctx, runID)
 	if err != nil {
 		return err
 	}
@@ -1169,7 +1203,7 @@ func (h *Hub) SendToRun(ctx context.Context, runID string, message string) error
 
 // PauseRun pauses an in-progress run.
 func (h *Hub) PauseRun(ctx context.Context, runID string) error {
-	conn, err := h.runConnection(runID)
+	conn, err := h.runConnection(ctx, runID)
 	if err != nil {
 		return err
 	}
@@ -1184,7 +1218,7 @@ func (h *Hub) PauseRun(ctx context.Context, runID string) error {
 
 // StopRun stops an in-progress run.
 func (h *Hub) StopRun(ctx context.Context, runID string) error {
-	conn, err := h.runConnection(runID)
+	conn, err := h.runConnection(ctx, runID)
 	if err != nil {
 		return err
 	}
@@ -1234,10 +1268,23 @@ func (h *Hub) sweep(now time.Time) {
 			toDrop = append(toDrop, conn.socket)
 		}
 	}
+	pending := make([]string, 0, len(h.offlinePending))
+	for id := range h.offlinePending {
+		pending = append(pending, id)
+	}
+	clear(h.offlinePending)
 	h.mu.Unlock()
 
 	for _, s := range toDrop {
 		_ = s.Terminate()
+	}
+	if len(pending) == 0 {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), offlineWriteTimeout)
+	defer cancel()
+	for _, id := range pending {
+		h.publishOffline(ctx, id)
 	}
 }
 

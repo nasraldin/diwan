@@ -2,7 +2,7 @@ import { IntlMessageFormat } from "intl-messageformat";
 import { describe, expect, it } from "vitest";
 
 import { type Locale, type MessageKey, catalogs, isMessageKey } from "./catalogs.js";
-import { ELEMENT, parseMessage } from "./icu.js";
+import { ELEMENT, parseMessage, pluralOptionSources } from "./icu.js";
 import { validateCatalog } from "./validate.js";
 
 const keys = Object.keys(catalogs.en) as MessageKey[];
@@ -86,5 +86,21 @@ describe("catalogs", () => {
         expect(selectors.every((selector) => ["=0", "one", "other"].includes(selector))).toBe(true);
       }
     });
+  });
+});
+
+describe("editable plural options", () => {
+  it("preserves nested placeholders, quoted braces, and empty options", () => {
+    const message = "{count, plural, =0 {} one {{name} has # item} other {# items '{in review}'}}";
+    expect(pluralOptionSources(message, "count")).toEqual({
+      "=0": "",
+      one: "{name} has # item",
+      other: "# items '{in review}'",
+    });
+  });
+
+  it("keeps invalid and unrelated messages out of the plural fields", () => {
+    expect(pluralOptionSources("{count, plural, one {broken}", "count")).toBeNull();
+    expect(pluralOptionSources("{other, plural, other {#}}", "count")).toBeNull();
   });
 });

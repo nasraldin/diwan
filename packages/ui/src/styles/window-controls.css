@@ -3,6 +3,10 @@
   align-items: center;
   gap: var(--ds-space-8);
   flex-shrink: 0;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
   -webkit-app-region: no-drag;
 }
 
@@ -27,17 +31,22 @@
   background: var(--ds-os-zoom);
 }
 
-.dw-window-controls__btn {
+.dw-window-controls__btn:enabled {
   cursor: pointer;
-  transition:
-    filter 120ms ease,
-    transform 120ms ease;
 }
 
-.dw-window-controls__btn:hover {
+.dw-window-controls__btn:enabled:hover {
   filter: brightness(0.92);
 }
 
-.dw-window-controls__btn:active {
-  transform: scale(0.92);
+@media (prefers-reduced-motion: no-preference) {
+  .dw-window-controls__btn {
+    transition:
+      filter 120ms ease,
+      transform 120ms ease;
+  }
+
+  .dw-window-controls__btn:enabled:active {
+    transform: scale(0.92);
+  }
 }

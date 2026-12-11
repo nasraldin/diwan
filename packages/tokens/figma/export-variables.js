@@ -1,6 +1,6 @@
 // Paste into the Figma Desktop DevTools console on Diwan — Design System (JxR18l6GTSHFpcfXbFd2I2),
 // or run via Figma MCP use_figma on that file to regenerate packages/tokens/figma/variables.json.
-(async () => {
+async function exportVariables() {
   const COLLECTIONS = new Set([
     "Primitives",
     "Color",
@@ -48,4 +48,10 @@
       })),
   };
   console.log(JSON.stringify(out, null, 2));
-})();
+}
+
+try {
+  await exportVariables();
+} catch (error) {
+  console.error("Could not export Diwan variables from Figma.", error);
+}

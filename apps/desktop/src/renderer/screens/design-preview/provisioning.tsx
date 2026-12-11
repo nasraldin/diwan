@@ -3,6 +3,7 @@ import {
   InlineAlert,
   ModalShell,
   ProvisioningStep,
+  type ProvisioningStepProps,
   StepItem,
   TextField,
 } from "@diwan/ui";
@@ -34,6 +35,92 @@ const work = [
 ] as const;
 const durations = ["1.2 s", "3.8 s", "0.6 s", "0.9 s", "1.4 s", "0.5 s", "12 s", "0.8 s"];
 
+function initialRepository(draft: ProjectDraft | undefined): string {
+  if (draft === undefined) return "ajrly";
+  return draft.mode === "import" ? draft.remote : draftSlug(draft);
+}
+
+function stepProgress(
+  state: State,
+  index: number,
+  runningIndex: number,
+): ProvisioningStepProps["state"] {
+  if (state === "ready") return "done";
+  if (state === "failed") return index === 0 ? "failed" : "pending";
+  if (index < runningIndex) return "done";
+  return index === runningIndex ? "running" : "pending";
+}
+
+function provisioningLabel(
+  step: (typeof work)[number] | "board",
+  options: Readonly<{
+    draft: ProjectDraft | undefined;
+    localOnly: boolean;
+    source: "new" | "import";
+    repository: string;
+    template: string | undefined;
+  }>,
+  t: ReturnType<typeof useT>["t"],
+): string {
+  const { draft, localOnly, source, repository, template } = options;
+  if (step === "repo") {
+    if (localOnly) return t("wizard.review.localPlan");
+    if (source === "import") return t("provisionPreview.import", { repo: repository });
+    const privateRepo = draft === undefined || draft.visibility === "private";
+    return t(privateRepo ? "provisionPreview.repo" : "provisionPreview.createRepo", {
+      repo: repository,
+    });
+  }
+  if (step === "board") return t("wizard.review.boardPlan");
+  if (step === "template" && template !== undefined)
+    return t("wizard.review.templatePlan", { template });
+  if (step === "clone" && draft !== undefined) {
+    return t("projectFrames.clone", { path: `~/Projects/Home/${draftSlug(draft)}` });
+  }
+  return t(`provisionPreview.step.${step}`);
+}
+
+function RepositoryConflict({
+  repository,
+  name,
+  onRename,
+  onImport,
+}: Readonly<{
+  repository: string;
+  name: string;
+  onRename: (name: string) => void;
+  onImport: () => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const [renaming, setRenaming] = useState(false);
+  return (
+    <>
+      <InlineAlert
+        tone="Error"
+        title={t("provisionPreview.repoExists", { repo: repository })}
+        body={t("provisionPreview.repoExistsLead")}
+        primary={{
+          label: t("provisionPreview.rename"),
+          onClick: () => {
+            setRenaming(true);
+          },
+        }}
+        secondary={{ label: t("provisionPreview.useExisting"), onClick: onImport }}
+      />
+      {renaming && (
+        <TextField
+          label={t("wizard.code.repository")}
+          dir="ltr"
+          value={name}
+          onChange={(event) => {
+            onRename(event.currentTarget.value);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
 export function ProvisioningPreview({
   draft,
   onBoard,
@@ -46,10 +133,7 @@ export function ProvisioningPreview({
   const { t } = useT();
   const [state, setState] = useState<State>("running");
   const [open, setOpen] = useState(true);
-  const [renaming, setRenaming] = useState(false);
-  const [repo, setRepo] = useState(
-    draft === undefined ? "ajrly" : draft.mode === "import" ? draft.remote : draftSlug(draft),
-  );
+  const [repo, setRepo] = useState(() => initialRepository(draft));
   const [source, setSource] = useState<"new" | "import">(
     draft?.mode === "import" ? "import" : "new",
   );
@@ -58,7 +142,8 @@ export function ProvisioningPreview({
   const localOnly = draft !== undefined && draft.mode !== "import" && !hasHostedRepository(draft);
   const projectWork = localOnly ? (["repo", "instructions", "board"] as const) : work;
   const runningIndex = localOnly ? 1 : 4;
-  const repository = source === "new" && draft?.owner ? `${draft.owner}/${repo}` : repo;
+  const owner = draft?.mode === "import" ? undefined : draft?.owner;
+  const repository = owner ? `${owner}/${repo.trim()}` : repo.trim();
   const orderedSteps = steps.filter(
     (step) => step !== "starter" || (draft?.mode ?? "new") === "new",
   );
@@ -69,7 +154,6 @@ export function ProvisioningPreview({
 
   function show(next: State): void {
     setState(next);
-    setRenaming(false);
     setOpen(true);
   }
 
@@ -96,7 +180,7 @@ export function ProvisioningPreview({
 
   return (
     <>
-      {onDismiss === undefined && stateActions}
+      {!open && onDismiss === undefined && stateActions}
       <ModalShell
         open={open}
         onOpenChange={(next) => {
@@ -123,12 +207,8 @@ export function ProvisioningPreview({
         </aside>
         <div className="dw-project-wizard__stage">
           <div className="dw-project-wizard__scroll">
-            {onDismiss && (
-              <>
-                <InlineAlert tone="Info" title={t("desktopWorkflow.sample")} />
-                {stateActions}
-              </>
-            )}
+            {onDismiss && <InlineAlert tone="Info" title={t("desktopWorkflow.sample")} />}
+            {stateActions}
             <header className="dw-project-wizard__intro">
               <p className="dw-type-overline dw-text-accent">{t("provisionPreview.progress")}</p>
               <h2 className="dw-type-title-l">
@@ -144,38 +224,12 @@ export function ProvisioningPreview({
             </header>
             <div className="dw-review-list">
               {projectWork.map((key, index) => {
-                const progress =
-                  state === "ready" || (state === "running" && index < runningIndex)
-                    ? "done"
-                    : state === "running" && index === runningIndex
-                      ? "running"
-                      : state === "failed" && index === 0
-                        ? "failed"
-                        : "pending";
-                let label: string;
-                if (key === "repo") {
-                  if (localOnly) {
-                    label = t("wizard.review.localPlan");
-                  } else if (source === "import") {
-                    label = t("provisionPreview.import", { repo: repository });
-                  } else {
-                    const privateRepo = draft === undefined || draft.visibility === "private";
-                    label = t(
-                      privateRepo ? "provisionPreview.repo" : "provisionPreview.createRepo",
-                      {
-                        repo: repository,
-                      },
-                    );
-                  }
-                } else if (key === "board") {
-                  label = t("wizard.review.boardPlan");
-                } else if (key === "template" && template !== undefined) {
-                  label = t("wizard.review.templatePlan", { template });
-                } else if (key === "clone" && draft !== undefined) {
-                  label = t("projectFrames.clone", { path: `~/Projects/Home/${draftSlug(draft)}` });
-                } else {
-                  label = t(`provisionPreview.step.${key}`);
-                }
+                const progress = stepProgress(state, index, runningIndex);
+                const label = provisioningLabel(
+                  key,
+                  { draft, localOnly, source, repository, template },
+                  t,
+                );
                 const detail = localOnly && key === "repo" ? draft.folder : durations[index];
                 return (
                   <div key={key} className="dw-review-list">
@@ -185,36 +239,15 @@ export function ProvisioningPreview({
                       {...(progress === "done" && detail ? { detail } : {})}
                     />
                     {progress === "failed" && !localOnly && (
-                      <>
-                        <InlineAlert
-                          tone="Error"
-                          title={t("provisionPreview.repoExists", { repo: repository })}
-                          body={t("provisionPreview.repoExistsLead")}
-                          primary={{
-                            label: t("provisionPreview.rename"),
-                            onClick: () => {
-                              setRenaming(true);
-                            },
-                          }}
-                          secondary={{
-                            label: t("provisionPreview.useExisting"),
-                            onClick: () => {
-                              setSource("import");
-                              show("running");
-                            },
-                          }}
-                        />
-                        {renaming && (
-                          <TextField
-                            label={t("wizard.code.repository")}
-                            dir="ltr"
-                            value={repo}
-                            onChange={(event) => {
-                              setRepo(event.currentTarget.value);
-                            }}
-                          />
-                        )}
-                      </>
+                      <RepositoryConflict
+                        repository={repository}
+                        name={repo}
+                        onRename={setRepo}
+                        onImport={() => {
+                          setSource("import");
+                          show("running");
+                        }}
+                      />
                     )}
                   </div>
                 );

@@ -10,6 +10,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 const step = 30 * time.Second
@@ -159,6 +161,78 @@ func TestTwoStepSignIn(t *testing.T) {
 	}
 }
 
+type failedSecurityEvent struct{ cause error }
+
+func (e failedSecurityEvent) Append(context.Context, Executor, ...Event) error {
+	return e.cause
+}
+
+func TestTwoStepConfirmationRollsBackWhenPublishingFails(t *testing.T) {
+	e := newEnv(t)
+	ctx := t.Context()
+	first := e.signUpOwner(t)
+	caller := e.caller(t, first.Tokens.AccessToken)
+	_, secret := e.enrol(t, caller)
+	code := e.codeNow(secret)
+	cause := errors.New("event log unavailable")
+	e.svc.Events = failedSecurityEvent{cause: cause}
+
+	if err := e.svc.ConfirmTOTP(ctx, caller, code); !errors.Is(err, cause) {
+		t.Fatalf("confirmation error = %v, want event log failure", err)
+	}
+	if e.count(t, `SELECT count(*) FROM owner WHERE totp_secret_ref IS NULL AND totp_pending_secret_ref IS NOT NULL`) != 1 ||
+		e.count(t, `SELECT count(*) FROM secrets WHERE purpose = 'totp_pending'`) != 1 ||
+		e.count(t, `SELECT count(*) FROM secrets WHERE purpose = 'totp'`) != 0 {
+		t.Fatal("failed confirmation changed the pending setup")
+	}
+
+	e.events.reset()
+	e.svc.Events = e.events
+	if err := e.svc.ConfirmTOTP(ctx, caller, code); err != nil {
+		t.Fatalf("retry confirmation: %v", err)
+	}
+	if e.count(t, `SELECT count(*) FROM owner WHERE totp_secret_ref IS NOT NULL AND totp_pending_secret_ref IS NULL`) != 1 ||
+		e.count(t, `SELECT count(*) FROM secrets WHERE purpose = 'totp'`) != 1 ||
+		e.count(t, `SELECT count(*) FROM secrets WHERE purpose = 'totp_pending'`) != 0 {
+		t.Fatal("successful confirmation did not promote the pending setup")
+	}
+	if got := e.events.types(); !slices.Equal(got, []string{"owner.updated"}) {
+		t.Fatalf("events after successful retry = %v", got)
+	}
+}
+
+func TestTwoStepConfirmationRequiresCurrentSessionToken(t *testing.T) {
+	e := newEnv(t)
+	ctx := t.Context()
+	e.signUpOwner(t)
+	signedIn := e.signInNewDevice(t, mac)
+	staleCaller := e.caller(t, signedIn.Tokens.AccessToken)
+	_, secret := e.enrol(t, staleCaller)
+	code := e.codeNow(secret)
+	rotated := mustPair(t)(e.svc.Refresh(ctx, signedIn.Tokens.RefreshToken, credentialOf(signedIn)))
+	e.events.reset()
+
+	var denied *AccessDenied
+	err := e.svc.ConfirmTOTP(ctx, staleCaller, code)
+	if !errors.As(err, &denied) || denied.Decision != DecisionUnauthorised {
+		t.Fatalf("stale caller confirmation = %v, want unauthorised", err)
+	}
+	if e.count(t, `SELECT count(*) FROM owner WHERE totp_secret_ref IS NULL AND totp_pending_secret_ref IS NOT NULL`) != 1 {
+		t.Fatal("stale caller changed the pending setup")
+	}
+	if len(e.events.types()) != 0 {
+		t.Fatal("stale caller published a security change")
+	}
+
+	currentCaller := e.caller(t, rotated.AccessToken)
+	if err := e.svc.ConfirmTOTP(ctx, currentCaller, code); err != nil {
+		t.Fatalf("confirm with the rotated access token: %v", err)
+	}
+	if e.count(t, `SELECT count(*) FROM owner WHERE totp_secret_ref IS NOT NULL AND totp_pending_secret_ref IS NULL`) != 1 {
+		t.Fatal("current caller did not activate the pending setup")
+	}
+}
+
 // waitForLockWaiters waits until n statements of this database wait for a lock.
 func (e *env) waitForLockWaiters(t *testing.T, n int) {
 	t.Helper()
@@ -194,6 +268,43 @@ func TestRecoveryCodeSignIn(t *testing.T) {
 			e := newEnv(t)
 			c.run(t, e, e.signUpOwner(t))
 		})
+	}
+}
+
+func TestRecoveryCodeRegenerationKeepsOldCodesWhenReplacementFails(t *testing.T) {
+	e := newEnv(t)
+	ctx := t.Context()
+	first := e.signUpOwner(t)
+	caller := e.caller(t, first.Tokens.AccessToken)
+	// Let existing codes be marked used while refusing inserts of fresh unused codes.
+	if _, err := e.pool.Exec(ctx, `ALTER TABLE recovery_codes ADD CONSTRAINT refuse_replacement CHECK (used_at IS NOT NULL) NOT VALID`); err != nil {
+		t.Fatal("could not set up the database refusal")
+	}
+
+	codes, err := e.svc.RegenerateRecoveryCodes(ctx, caller)
+	var refusal *pgconn.PgError
+	if len(codes) != 0 || !errors.As(err, &refusal) || refusal.ConstraintName != "refuse_replacement" {
+		t.Fatal("regeneration did not report the database refusal")
+	}
+	left, err := e.svc.RecoveryCodesLeft(ctx, first.Device.UserID)
+	if err != nil || left != len(first.RecoveryCodes) {
+		t.Fatalf("remaining codes after refusal = %d, want %d", left, len(first.RecoveryCodes))
+	}
+	if _, err := e.recoverySignIn("", first.RecoveryCodes[0]); err != nil {
+		t.Fatal("an old recovery code did not work after the rollback")
+	}
+
+	if _, err := e.pool.Exec(ctx, `ALTER TABLE recovery_codes DROP CONSTRAINT refuse_replacement`); err != nil {
+		t.Fatal("could not remove the database refusal")
+	}
+	codes, err = e.svc.RegenerateRecoveryCodes(ctx, caller)
+	if err != nil || len(codes) != len(first.RecoveryCodes) {
+		t.Fatal("regeneration did not replace the full set after the database recovered")
+	}
+	_, err = e.recoverySignIn("", first.RecoveryCodes[1])
+	unauthorised(t, err)
+	if _, err := e.recoverySignIn("", codes[0]); err != nil {
+		t.Fatal("a recovery code from the new set did not work")
 	}
 }
 

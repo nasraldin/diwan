@@ -41,16 +41,17 @@ export function SettingsPagePreview(): React.JSX.Element {
   const [section, setSection] = useState<Section>("autonomy");
   const [scope, setScope] = useState<Scope>("workspace");
   const [channelView, setChannelView] = useState(false);
-  const level = (id: Scope) =>
-    id === "workspace"
-      ? "Work"
-      : id === "project"
-        ? "Ajrly"
-        : t(id === "agent" ? "management.role.builder" : "desktopPolicy.scope.global");
+  const scopeLabels = {
+    global: t("desktopPolicy.scope.global"),
+    workspace: "Work",
+    project: "Ajrly",
+    agent: t("management.role.builder"),
+  };
   const scopePicker = (
     <ScopeSwitcher
-      scopes={scopes.map((id) => ({ id, label: level(id) }))}
+      scopes={scopes.map((id) => ({ id, label: scopeLabels[id] }))}
       activeId={scope}
+      label={t("glossary.scope")}
       onSelect={(id) => {
         const next = scopes.find((entry) => entry === id);
         if (next) setScope(next);
@@ -377,6 +378,30 @@ function PageActivity(): React.JSX.Element {
   const visible = activity.filter(({ id }) =>
     t(`settingsScenes.activity.${id}`).toLowerCase().includes(query.trim().toLowerCase()),
   );
+  function activityAction(id: (typeof activity)[number]["id"], revert: boolean): React.JSX.Element {
+    if (reverted.includes(id)) return <Tag>{t("workspaceSettings.reverted")}</Tag>;
+    if (revert) {
+      return (
+        <CapsuleButton
+          onClick={() => {
+            setReverted([...reverted, id]);
+          }}
+        >
+          {t("workspaceSettings.revert")}
+        </CapsuleButton>
+      );
+    }
+    return (
+      <CapsuleButton
+        variant="Plain"
+        onClick={() => {
+          setDetail(id);
+        }}
+      >
+        {t("desktopPolicy.explain")}
+      </CapsuleButton>
+    );
+  }
   return (
     <div className="dw-review-section">
       <TextField
@@ -401,26 +426,7 @@ function PageActivity(): React.JSX.Element {
               </>
             ),
             description: t(`settingsScenes.activityLead.${id}`),
-            end: reverted.includes(id) ? (
-              <Tag>{t("workspaceSettings.reverted")}</Tag>
-            ) : revert ? (
-              <CapsuleButton
-                onClick={() => {
-                  setReverted([...reverted, id]);
-                }}
-              >
-                {t("workspaceSettings.revert")}
-              </CapsuleButton>
-            ) : (
-              <CapsuleButton
-                variant="Plain"
-                onClick={() => {
-                  setDetail(id);
-                }}
-              >
-                {t("desktopPolicy.explain")}
-              </CapsuleButton>
-            ),
+            end: activityAction(id, revert),
           }))}
         />
       ) : (

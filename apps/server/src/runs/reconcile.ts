@@ -1,9 +1,8 @@
-import { ENDED_RUN_STATES } from "@diwan/contracts";
+import { ENDED_RUN_STATES, type Run, type RunPauseReason } from "@diwan/contracts";
 import { and, eq, inArray } from "drizzle-orm";
 
 import type { Executor } from "../db/client.js";
 import { runs } from "../db/schema.js";
-import type { EventLog } from "../events/log.js";
 import type { RunStore } from "./store.js";
 
 /**
@@ -15,27 +14,24 @@ import type { RunStore } from "./store.js";
  * Events the machine still holds (it replays them after its hello) apply on top, so a
  * `paused { reason }` or a `finished` it stored before stopping still wins.
  *
- * Returns the runs the machine has that ended here meanwhile (the owner stopped them while the
- * machine was away): they are stopped on the machine.
+ * Returns settled runs to publish and the runs the machine has that ended here meanwhile.
+ * The runner stops those runs after the transaction commits.
  */
 export async function reconcileRunnerHello(
   store: RunStore,
-  eventLog: EventLog,
   runnerId: string,
   activeRuns: readonly string[],
   tx: Executor,
-): Promise<string[]> {
+): Promise<{ settled: Run[]; stale: string[] }> {
   const has = new Set(activeRuns);
-  for (const record of await store.unsettledOn(runnerId, tx)) {
-    if (has.has(record.run.id)) continue;
-    const paused = record.run.state === "paused";
-    const updated = await store.setState(record.run.id, "paused", null, tx, {
-      pauseReason: paused ? (record.progress.pauseReason ?? "requested") : "machine_lost",
-      machineDone: true,
-    });
-    await eventLog.append({ type: "run.updated", payload: updated.run }, tx);
-  }
-  return endedButRunning(runnerId, activeRuns, tx);
+  const lost = (await store.unsettledOn(runnerId, tx)).filter(({ run }) => !has.has(run.id));
+  const changes: { id: string; reason: RunPauseReason }[] = lost.map(({ run, progress }) => ({
+    id: run.id,
+    reason: run.state === "paused" ? (progress.pauseReason ?? "requested") : "machine_lost",
+  }));
+  const settled = await store.settleOnMachine(changes, tx);
+  const stale = await endedButRunning(runnerId, activeRuns, tx);
+  return { settled, stale };
 }
 
 /**
@@ -68,15 +64,12 @@ export async function endedButRunning(
  */
 export async function pauseRevokedRuns(
   store: RunStore,
-  eventLog: EventLog,
   runnerId: string,
   tx: Executor,
-): Promise<void> {
-  for (const record of await store.activeOn(runnerId, tx)) {
-    const updated = await store.setState(record.run.id, "paused", null, tx, {
-      pauseReason: "machine_revoked",
-      machineDone: true,
-    });
-    await eventLog.append({ type: "run.updated", payload: updated.run }, tx);
-  }
+): Promise<Run[]> {
+  const active = await store.activeOn(runnerId, tx);
+  return store.settleOnMachine(
+    active.map(({ run }) => ({ id: run.id, reason: "machine_revoked" })),
+    tx,
+  );
 }

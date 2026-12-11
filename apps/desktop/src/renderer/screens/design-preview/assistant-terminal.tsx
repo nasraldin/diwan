@@ -36,10 +36,238 @@ const sideTools = [
   { id: "library", icon: "File Code", key: "nav.library" },
 ] as const;
 
+const projectTranscript = [
+  "$ git status -sb",
+  "## main...origin/main [ahead 1]",
+  " M src/booking/refund.ts",
+  "$ ls docs/",
+  "  README.md    خطة-الإصدار.md    الفواتير.md",
+] as const;
+
+const runTranscript = [
+  "$ git status -sb",
+  "## agent/ajr-147",
+  " M src/booking/refund.ts",
+  " M test/refund_partial_spec.ts",
+] as const;
+
+const terminalAlerts = {
+  disconnected: {
+    title: "terminalScenes.disconnected",
+    body: "terminalFrames.state.disconnected",
+    tone: "Info",
+    action: "terminalFrames.newTab",
+  },
+  ended: {
+    title: "terminalScenes.ended",
+    body: "terminalFrames.state.ended",
+    tone: "Info",
+    action: "terminalScenes.startAgain",
+  },
+  refused: {
+    title: "terminalScenes.refused",
+    body: "terminalFrames.state.refused",
+    tone: "Warning",
+    action: "terminalScenes.askApproval",
+  },
+  directions: {
+    title: "terminalScenes.directionsTitle",
+    body: "terminalScenes.directionsHelp",
+    tone: "Warning",
+    action: undefined,
+  },
+} as const;
+
+function TerminalSessionAlert({
+  mode,
+  approved,
+  onAction,
+}: Readonly<{
+  mode: TerminalMode;
+  approved: boolean;
+  onAction: () => void;
+}>): React.JSX.Element | null {
+  const { t } = useT();
+  if (mode === "hidden" || mode === "live" || mode === "starting") return null;
+  const { title, body, tone, action } = terminalAlerts[mode];
+  const label = mode === "refused" && approved ? "terminalScenes.requested" : action;
+  return (
+    <InlineAlert
+      tone={tone}
+      title={t(title)}
+      body={t(body)}
+      {...(label === undefined ? {} : { primary: { label: t(label), onClick: onAction } })}
+    />
+  );
+}
+
+function terminalOutput(
+  mode: TerminalMode,
+  transcript: readonly string[],
+  starting: string,
+): string {
+  if (mode === "starting") return starting;
+  if (mode === "directions")
+    return "$ ls downloads/\n  invoice-[RLO]fdp.exe    notes.txt    تقرير.pdf";
+  const output = transcript.join("\n");
+  return mode === "ended" ? `${output}\n$ exit 1` : output;
+}
+
+const confirmationNotices = {
+  link: {
+    icon: "Question",
+    title: "terminalPreview.linkTitle",
+    body: "terminalScenes.linkBody",
+    action: "common.open",
+  },
+  takeover: {
+    icon: "Terminal",
+    title: "runScenes.takeoverTitle",
+    body: "workPreview.takeoverLead",
+    action: "workPreview.takeover",
+  },
+} as const;
+
+const inputNotices = {
+  paste: {
+    title: "terminalPreview.pasteTitle",
+    body: "terminalPreview.pasteBody",
+    action: "terminalPreview.paste",
+  },
+  directions: {
+    title: "terminalFrames.directions",
+    body: "terminalFrames.directionsBody",
+    action: "terminalFrames.removeDirections",
+  },
+} as const;
+
+type TerminalNoticeKind = keyof typeof confirmationNotices | keyof typeof inputNotices;
+
+function TerminalNotice({
+  notice,
+  draft,
+  onDismiss,
+  onCancel,
+  onConfirm,
+}: Readonly<{
+  notice: TerminalNoticeKind;
+  draft: string;
+  onDismiss: () => void;
+  onCancel: () => void;
+  onConfirm: () => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+
+  function handleOpen(open: boolean): void {
+    if (!open) onDismiss();
+  }
+
+  if (notice === "link" || notice === "takeover") {
+    const { icon, title, body, action } = confirmationNotices[notice];
+    return (
+      <Dialog
+        open
+        icon={icon}
+        title={t(title)}
+        body={t(body)}
+        onOpenChange={handleOpen}
+        actions={
+          <>
+            <CapsuleButton variant="Plain" onClick={onCancel}>
+              {t("common.cancel")}
+            </CapsuleButton>
+            <CapsuleButton variant="Prominent" onClick={onConfirm}>
+              {t(action)}
+            </CapsuleButton>
+          </>
+        }
+      >
+        {notice === "link" && <bdi dir="ltr">https://docs.example.test/refunds</bdi>}
+      </Dialog>
+    );
+  }
+
+  const { title, body, action } = inputNotices[notice];
+  return (
+    <ModalShell
+      open
+      size="520"
+      title={t(title)}
+      closeLabel={t("common.close")}
+      onOpenChange={handleOpen}
+      secondaryAction={{ label: t("common.cancel"), onClick: onCancel }}
+      primaryAction={{ label: t(action), onClick: onConfirm }}
+    >
+      <div className="dw-review-section">
+        <p>{t(body)}</p>
+        {notice === "paste" && (
+          <TextArea label={t("terminalPreview.input")} value={draft} readOnly rows={3} dir="ltr" />
+        )}
+      </div>
+    </ModalShell>
+  );
+}
+
+function terminalLabels(
+  mode: TerminalMode,
+  active: string,
+  readOnly: boolean,
+  t: ReturnType<typeof useT>["t"],
+): { heading: string; status: string } {
+  const heading = t(
+    mode === "directions" ? "terminalScenes.directionsTitle" : `terminalPreview.mode.${mode}`,
+  );
+  if (mode !== "live" && mode !== "directions") return { heading, status: heading };
+  return {
+    heading,
+    status: t(readOnly ? "terminalScenes.runStatus" : "terminalScenes.projectStatus", {
+      shell: "zsh",
+      folder: active === "run-sample" ? "~/worktrees/ajr-147" : "~/code/ajrly",
+      machine: t(
+        active === "mini-sample" ? "agentScenes.machine.mini" : "installation.thisMachine",
+      ),
+    }),
+  };
+}
+
+function TerminalDisplay({
+  mode,
+  status,
+  transcript,
+  readOnly,
+  runTab,
+  taken,
+  onTakeover,
+}: Readonly<{
+  mode: TerminalMode;
+  status: string;
+  transcript: readonly string[];
+  readOnly: boolean;
+  runTab: boolean;
+  taken: boolean;
+  onTakeover: () => void;
+}>): React.JSX.Element | null {
+  const { t } = useT();
+  if (mode === "refused") return null;
+  const live = mode === "live";
+  return (
+    <div className="dw-terminal-preview-display">
+      <Terminal state={live && !readOnly ? "Live" : "Read-only"} status={status}>
+        <pre>{terminalOutput(mode, transcript, t("terminalScenes.starting"))}</pre>
+      </Terminal>
+      {live && runTab && (
+        <CapsuleButton className="dw-terminal-preview-takeover" onClick={onTakeover}>
+          {t(taken ? "runScenes.handBack" : "workPreview.takeover")}
+        </CapsuleButton>
+      )}
+    </div>
+  );
+}
+
 export function TerminalPreview(): React.JSX.Element {
   const { t } = useT();
   const [mode, setMode] = useState<TerminalMode>("live");
-  const [notice, setNotice] = useState<"paste" | "link" | "directions" | "takeover">();
+  const [notice, setNotice] = useState<TerminalNoticeKind>();
   const [dock, setDock] = useState<SideWorkspaceDock>("bottom");
   const [width, setWidth] = useState(430);
   const [height, setHeight] = useState(296);
@@ -61,36 +289,14 @@ export function TerminalPreview(): React.JSX.Element {
   const [linkConfirmed, setLinkConfirmed] = useState(false);
   const runTab = active === "run-sample";
   const readonly = runTab && !taken;
-  const status = t(
-    mode === "directions" ? "terminalScenes.directionsTitle" : `terminalPreview.mode.${mode}`,
-  );
-  const transcript = lines[active] ?? [
-    "$ git status -sb",
-    runTab ? "## agent/ajr-147" : "## main...origin/main [ahead 1]",
-    " M src/booking/refund.ts",
-    runTab ? " M test/refund_partial_spec.ts" : "$ ls docs/",
-    ...(runTab ? [] : ["  README.md    خطة-الإصدار.md    الفواتير.md"]),
-  ];
-  const terminalStatus =
-    mode === "live" || mode === "directions"
-      ? t(readonly ? "terminalScenes.runStatus" : "terminalScenes.projectStatus", {
-          shell: "zsh",
-          folder: runTab ? "~/worktrees/ajr-147" : "~/code/ajrly",
-          machine: t(
-            active === "mini-sample" ? "agentScenes.machine.mini" : "installation.thisMachine",
-          ),
-        })
-      : status;
-  const stateText =
-    mode === "disconnected"
-      ? "terminalScenes.disconnected"
-      : mode === "ended"
-        ? "terminalScenes.ended"
-        : mode === "refused"
-          ? "terminalScenes.refused"
-          : mode === "directions"
-            ? "terminalScenes.directionsTitle"
-            : `terminalPreview.mode.${mode}`;
+  const { heading, status } = terminalLabels(mode, active, readonly, t);
+  const transcript = lines[active] ?? (runTab ? runTranscript : projectTranscript);
+
+  function actOnSessionAlert(): void {
+    if (mode === "refused") setApproved(true);
+    else if (mode === "disconnected") setCreate(true);
+    else setMode("starting");
+  }
 
   function addTerminal(label: string): void {
     const id = `terminal-${String(sequence)}`;
@@ -109,6 +315,14 @@ export function TerminalPreview(): React.JSX.Element {
       [active]: [...transcript, ...text.split(/\r?\n/).map((line) => `$ ${line}`)],
     });
     setDraft("");
+  }
+
+  function confirmNotice(): void {
+    if (notice === "takeover") setTaken(true);
+    else if (notice === "link") setLinkConfirmed(true);
+    else if (notice === "paste") append(draft);
+    else if (notice === "directions") setDraft(draft.replace(/\p{Bidi_Control}/gu, ""));
+    setNotice(undefined);
   }
 
   return (
@@ -184,7 +398,7 @@ export function TerminalPreview(): React.JSX.Element {
         {mode === "hidden" ? (
           <EmptyState
             icon="Terminal"
-            title={status}
+            title={heading}
             body={t("terminalPreview.reopenBody")}
             action={
               <CapsuleButton
@@ -277,67 +491,26 @@ export function TerminalPreview(): React.JSX.Element {
                 </>
               ) : (
                 <>
-                  {mode !== "live" && mode !== "starting" && (
-                    <InlineAlert
-                      tone={mode === "refused" || mode === "directions" ? "Warning" : "Info"}
-                      title={t(stateText)}
-                      body={t(
-                        mode === "directions"
-                          ? "terminalScenes.directionsHelp"
-                          : `terminalFrames.state.${mode}`,
-                      )}
-                      {...(mode === "directions"
-                        ? {}
-                        : {
-                            primary: {
-                              label: t(
-                                mode === "refused"
-                                  ? approved
-                                    ? "terminalScenes.requested"
-                                    : "terminalScenes.askApproval"
-                                  : mode === "ended"
-                                    ? "terminalScenes.startAgain"
-                                    : "terminalFrames.newTab",
-                              ),
-                              onClick: () => {
-                                if (mode === "refused") setApproved(true);
-                                else if (mode === "disconnected") setCreate(true);
-                                else setMode("starting");
-                              },
-                            },
-                          })}
-                    />
-                  )}
+                  <TerminalSessionAlert
+                    mode={mode}
+                    approved={approved}
+                    onAction={actOnSessionAlert}
+                  />
                   {linkConfirmed && (
                     <InlineAlert tone="Info" title={t("terminalScenes.linkReviewed")} />
                   )}
-                  {mode !== "refused" && (
-                    <div className="dw-terminal-preview-display">
-                      <Terminal
-                        state={mode === "live" && !readonly ? "Live" : "Read-only"}
-                        status={terminalStatus}
-                      >
-                        <pre>
-                          {mode === "starting"
-                            ? t("terminalScenes.starting")
-                            : mode === "directions"
-                              ? "$ ls downloads/\n  invoice-[RLO]fdp.exe    notes.txt    تقرير.pdf"
-                              : `${transcript.join("\n")}${mode === "ended" ? "\n$ exit 1" : ""}`}
-                        </pre>
-                      </Terminal>
-                      {mode === "live" && runTab && (
-                        <CapsuleButton
-                          className="dw-terminal-preview-takeover"
-                          onClick={() => {
-                            if (taken) setTaken(false);
-                            else setNotice("takeover");
-                          }}
-                        >
-                          {t(taken ? "runScenes.handBack" : "workPreview.takeover")}
-                        </CapsuleButton>
-                      )}
-                    </div>
-                  )}
+                  <TerminalDisplay
+                    mode={mode}
+                    status={status}
+                    transcript={transcript}
+                    readOnly={readonly}
+                    runTab={runTab}
+                    taken={taken}
+                    onTakeover={() => {
+                      if (taken) setTaken(false);
+                      else setNotice("takeover");
+                    }}
+                  />
                   {mode === "starting" && (
                     <CapsuleButton
                       variant="Plain"
@@ -395,91 +568,19 @@ export function TerminalPreview(): React.JSX.Element {
           </SideWorkspaceFrame>
         )}
       </div>
-      {(notice === "link" || notice === "takeover") && (
-        <Dialog
-          open
-          icon={notice === "takeover" ? "Terminal" : "Question"}
-          title={t(notice === "takeover" ? "runScenes.takeoverTitle" : "terminalPreview.linkTitle")}
-          body={t(notice === "takeover" ? "workPreview.takeoverLead" : "terminalScenes.linkBody")}
-          onOpenChange={(open) => {
-            if (!open) setNotice(undefined);
+      {notice !== undefined && (
+        <TerminalNotice
+          notice={notice}
+          draft={draft}
+          onDismiss={() => {
+            setNotice(undefined);
           }}
-          actions={
-            <>
-              <CapsuleButton
-                variant="Plain"
-                onClick={() => {
-                  setNotice(undefined);
-                }}
-              >
-                {t("common.cancel")}
-              </CapsuleButton>
-              <CapsuleButton
-                variant="Prominent"
-                onClick={() => {
-                  if (notice === "takeover") setTaken(true);
-                  if (notice === "link") setLinkConfirmed(true);
-                  setNotice(undefined);
-                }}
-              >
-                {t(notice === "takeover" ? "workPreview.takeover" : "common.open")}
-              </CapsuleButton>
-            </>
-          }
-        >
-          {notice === "link" && <bdi dir="ltr">https://docs.example.test/refunds</bdi>}
-        </Dialog>
-      )}
-      {(notice === "paste" || notice === "directions") && (
-        <ModalShell
-          open
-          size="520"
-          title={t(
-            notice === "directions"
-              ? "terminalFrames.directions"
-              : `terminalPreview.${notice}Title`,
-          )}
-          closeLabel={t("common.close")}
-          onOpenChange={(open) => {
-            if (!open) setNotice(undefined);
+          onCancel={() => {
+            if (notice === "paste" || notice === "directions") setDraft("");
+            setNotice(undefined);
           }}
-          secondaryAction={{
-            label: t("common.cancel"),
-            onClick: () => {
-              setDraft("");
-              setNotice(undefined);
-            },
-          }}
-          primaryAction={{
-            label: t(
-              notice === "directions" ? "terminalFrames.removeDirections" : "terminalPreview.paste",
-            ),
-            onClick: () => {
-              if (notice === "paste") append(draft);
-              if (notice === "directions") setDraft(draft.replace(/\p{Bidi_Control}/gu, ""));
-              setNotice(undefined);
-            },
-          }}
-        >
-          <div className="dw-review-section">
-            <p>
-              {t(
-                notice === "directions"
-                  ? "terminalFrames.directionsBody"
-                  : `terminalPreview.${notice}Body`,
-              )}
-            </p>
-            {notice === "paste" && (
-              <TextArea
-                label={t("terminalPreview.input")}
-                value={draft}
-                readOnly
-                rows={3}
-                dir="ltr"
-              />
-            )}
-          </div>
-        </ModalShell>
+          onConfirm={confirmNotice}
+        />
       )}
     </div>
   );

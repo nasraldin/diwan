@@ -35,6 +35,18 @@ import { WorkspaceDashboard } from "./workspace-dashboard.js";
 const steps = ["machine", "machines", "accounts", "hosts", "project", "mobile"] as const;
 const hosts = ["github", "gitlab", "local"] as const;
 type Step = (typeof steps)[number];
+
+function checklistState(locked: boolean, done: boolean, expanded: boolean) {
+  if (locked) return "locked";
+  if (done) return "done";
+  return expanded ? "active" : "pending";
+}
+
+function hostActionLabel(failed: boolean, provider: (typeof hosts)[number], useToken: boolean) {
+  if (failed) return "management.retry";
+  return provider === "github" && !useToken ? "workspaceFrames.installGitHub" : "common.continue";
+}
+
 const tools = [
   { name: "Claude Code", version: "2.1.4", status: "signedIn", tone: "success" },
   { name: "Codex", version: "0.48.0", status: "signedIn", tone: "success" },
@@ -141,13 +153,121 @@ function SampleEnrollment({
             body={t("setup.addMachine.expiredBody", { minutes: 10 })}
           />
         ) : (
-          <p className="dw-add-machine__status" role="status">
+          <output className="dw-add-machine__status">
             <Icon name="Retry" size={13} className="dw-add-machine__spin" />
             {t("setup.addMachine.waiting")}
-          </p>
+          </output>
         )}
       </div>
     </ModalShell>
+  );
+}
+
+function WorkspaceSetupConversation({
+  ownerName,
+  draftPrompt,
+  message,
+  drafted,
+  ask,
+  onOpenDraft,
+}: Readonly<{
+  ownerName: string;
+  draftPrompt: string;
+  message: string;
+  drafted: boolean;
+  ask: (text: string, draft?: boolean) => void;
+  onOpenDraft: () => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const adviceKey =
+    message === t("workspaceFrames.askBalanced")
+      ? "workspaceFrames.balancedAnswer"
+      : "workspaceFrames.githubAnswer";
+  return (
+    <div className="dw-review-fields dw-workspace-setup-dock__conversation">
+      {!message && (
+        <ChatBubble sender="assistant">
+          {t("workspaceFrames.assistantWelcome", { name: ownerName })}
+        </ChatBubble>
+      )}
+      {message && (
+        <>
+          <ChatBubble sender="owner">{message}</ChatBubble>
+          <ChatBubble sender="assistant">
+            {drafted ? t("workspaceFrames.assistantDraft", { template: "Next.js" }) : t(adviceKey)}
+          </ChatBubble>
+          {drafted && (
+            <CapsuleButton onClick={onOpenDraft}>{t("projectFrames.openDraft")}</CapsuleButton>
+          )}
+        </>
+      )}
+      {!drafted && (
+        <>
+          <SuggestionChip
+            label={t("workspaceFrames.askProject")}
+            onClick={() => {
+              ask(draftPrompt);
+            }}
+          />
+          <SuggestionChip
+            label={t("workspaceFrames.askBalanced")}
+            onClick={() => {
+              ask(t("workspaceFrames.askBalanced"), false);
+            }}
+          />
+          <SuggestionChip
+            label={t("workspaceFrames.askGitHub")}
+            onClick={() => {
+              ask(t("workspaceFrames.askGitHub"), false);
+            }}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
+function WorkspaceSetupScenarios({
+  active,
+  machine,
+  provider,
+  hostError,
+  onShowDashboard,
+  onExpireEnrollment,
+  onToggleMachine,
+  onShowHostError,
+}: Readonly<{
+  active: Step | undefined;
+  machine: "online" | "offline";
+  provider: (typeof hosts)[number];
+  hostError: boolean;
+  onShowDashboard: () => void;
+  onExpireEnrollment: () => void;
+  onToggleMachine: () => void;
+  onShowHostError: () => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  return (
+    <div className="dw-review-actions dw-workspace-preview-controls">
+      <CapsuleButton variant="Plain" onClick={onShowDashboard}>
+        {t("setup.showDashboard")}
+      </CapsuleButton>
+      {active === "machines" && (
+        <>
+          <CapsuleButton variant="Plain" onClick={onExpireEnrollment}>
+            {t("workspaceFrames.expired")}
+          </CapsuleButton>
+          <CapsuleButton variant="Plain" onClick={onToggleMachine}>
+            {t(machine === "online" ? "runner.state.offline" : "runner.state.online")}
+          </CapsuleButton>
+        </>
+      )}
+      {active === "hosts" && provider !== "local" && !hostError && (
+        <CapsuleButton variant="Plain" onClick={onShowHostError}>
+          {t("dashboardPreview.hostFailure")}
+        </CapsuleButton>
+      )}
+    </div>
   );
 }
 
@@ -156,7 +276,7 @@ export function WorkspaceSetupPreview({
 }: Readonly<{ accountDraft?: boolean }> = {}): React.JSX.Element {
   const { t, intl } = useT();
   const { ownerName, activeWorkspace, showToast } = useShell();
-  const [active, setStep] = useState<Step | undefined>(accountDraft ? "accounts" : "machine");
+  const [active, setActive] = useState<Step | undefined>(accountDraft ? "accounts" : "machine");
   const [complete, setComplete] = useState<readonly Step[]>(
     accountDraft ? ["machine", "machines"] : [],
   );
@@ -191,7 +311,7 @@ export function WorkspaceSetupPreview({
 
   function finish(item: Step): void {
     setComplete((previous) => (previous.includes(item) ? previous : [...previous, item]));
-    setStep(steps[steps.indexOf(item) + 1]);
+    setActive(steps[steps.indexOf(item) + 1]);
     if (item === "machine" && !complete.includes(item)) {
       setAssistant(true);
       showToast(t("workspaceFrames.assistantReady"));
@@ -534,13 +654,7 @@ export function WorkspaceSetupPreview({
               finish("hosts");
             }}
           >
-            {t(
-              hostError
-                ? "management.retry"
-                : provider === "github" && !token
-                  ? "workspaceFrames.installGitHub"
-                  : "common.continue",
-            )}
+            {t(hostActionLabel(hostError, provider, token))}
           </CapsuleButton>
           {provider !== "local" && (
             <CapsuleButton
@@ -657,32 +771,28 @@ export function WorkspaceSetupPreview({
                   const done = complete.includes(item);
                   const expanded = active === item && !locked;
                   const skip = item === "mobile" && !done;
-                  const change = done && !expanded;
                   const toggle = () => {
-                    setStep(expanded ? undefined : item);
+                    setActive(expanded ? undefined : item);
                   };
+                  const skipStep = () => {
+                    finish(item);
+                  };
+                  const action = skip
+                    ? { label: t("firstRun.touchId.skip"), onClick: skipStep }
+                    : undefined;
+                  const changeAction =
+                    done && !expanded ? { label: t("setup.change"), onClick: toggle } : undefined;
                   return (
                     <ChecklistItem
                       key={item}
                       step={index + 1}
                       title={t(`setup.${item}.title`)}
                       description={descriptions[item]}
-                      state={locked ? "locked" : done ? "done" : expanded ? "active" : "pending"}
+                      state={checklistState(locked, done, expanded)}
                       expanded={expanded}
                       onToggle={toggle}
                       className={item === "hosts" && hostError ? "dw-workspace-setup-error" : ""}
-                      action={
-                        change || skip
-                          ? {
-                              label: t(skip ? "firstRun.touchId.skip" : "setup.change"),
-                              onClick: skip
-                                ? () => {
-                                    finish(item);
-                                  }
-                                : toggle,
-                            }
-                          : undefined
-                      }
+                      action={action ?? changeAction}
                       why={
                         locked
                           ? { label: t("setup.why"), reason: t("setup.project.why") }
@@ -694,46 +804,24 @@ export function WorkspaceSetupPreview({
                   );
                 })}
               </div>
-              <div className="dw-review-actions dw-workspace-preview-controls">
-                <CapsuleButton
-                  variant="Plain"
-                  onClick={() => {
-                    setDashboard(true);
-                  }}
-                >
-                  {t("setup.showDashboard")}
-                </CapsuleButton>
-                {active === "machines" && (
-                  <>
-                    <CapsuleButton
-                      variant="Plain"
-                      onClick={() => {
-                        setEnrollment("expired");
-                      }}
-                    >
-                      {t("workspaceFrames.expired")}
-                    </CapsuleButton>
-                    <CapsuleButton
-                      variant="Plain"
-                      onClick={() => {
-                        setMachine(machine === "online" ? "offline" : "online");
-                      }}
-                    >
-                      {t(machine === "online" ? "runner.state.offline" : "runner.state.online")}
-                    </CapsuleButton>
-                  </>
-                )}
-                {active === "hosts" && provider !== "local" && !hostError && (
-                  <CapsuleButton
-                    variant="Plain"
-                    onClick={() => {
-                      setHostError(true);
-                    }}
-                  >
-                    {t("dashboardPreview.hostFailure")}
-                  </CapsuleButton>
-                )}
-              </div>
+              <WorkspaceSetupScenarios
+                active={active}
+                machine={machine}
+                provider={provider}
+                hostError={hostError}
+                onShowDashboard={() => {
+                  setDashboard(true);
+                }}
+                onExpireEnrollment={() => {
+                  setEnrollment("expired");
+                }}
+                onToggleMachine={() => {
+                  setMachine((current) => (current === "online" ? "offline" : "online"));
+                }}
+                onShowHostError={() => {
+                  setHostError(true);
+                }}
+              />
             </main>
             <aside className="dw-setup__aside">
               <HelpCard title={t("setup.help.title")} body={t("setup.help.body")} />
@@ -810,58 +898,16 @@ export function WorkspaceSetupPreview({
                   />
                 }
               >
-                <div className="dw-review-fields dw-workspace-setup-dock__conversation">
-                  {!message && (
-                    <ChatBubble sender="assistant">
-                      {t("workspaceFrames.assistantWelcome", { name: ownerName })}
-                    </ChatBubble>
-                  )}
-                  {message && (
-                    <>
-                      <ChatBubble sender="owner">{message}</ChatBubble>
-                      <ChatBubble sender="assistant">
-                        {drafted
-                          ? t("workspaceFrames.assistantDraft", { template: "Next.js" })
-                          : t(
-                              message === t("workspaceFrames.askBalanced")
-                                ? "workspaceFrames.balancedAnswer"
-                                : "workspaceFrames.githubAnswer",
-                            )}
-                      </ChatBubble>
-                      {drafted && (
-                        <CapsuleButton
-                          onClick={() => {
-                            setWizard({ draft: reviewDraft, step: "review" });
-                          }}
-                        >
-                          {t("projectFrames.openDraft")}
-                        </CapsuleButton>
-                      )}
-                    </>
-                  )}
-                  {!drafted && (
-                    <>
-                      <SuggestionChip
-                        label={t("workspaceFrames.askProject")}
-                        onClick={() => {
-                          ask(draftPrompt);
-                        }}
-                      />
-                      <SuggestionChip
-                        label={t("workspaceFrames.askBalanced")}
-                        onClick={() => {
-                          ask(t("workspaceFrames.askBalanced"), false);
-                        }}
-                      />
-                      <SuggestionChip
-                        label={t("workspaceFrames.askGitHub")}
-                        onClick={() => {
-                          ask(t("workspaceFrames.askGitHub"), false);
-                        }}
-                      />
-                    </>
-                  )}
-                </div>
+                <WorkspaceSetupConversation
+                  ownerName={ownerName}
+                  draftPrompt={draftPrompt}
+                  message={message}
+                  drafted={drafted}
+                  ask={ask}
+                  onOpenDraft={() => {
+                    setWizard({ draft: reviewDraft, step: "review" });
+                  }}
+                />
               </SidePanelShell>
             </div>
           )}

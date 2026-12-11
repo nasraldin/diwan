@@ -39,22 +39,36 @@
 }
 
 .dw-context-bar__track {
+  --dw-context-fill: var(--ds-status-running);
+
+  appearance: none;
   inline-size: 100%;
   block-size: 6px;
+  border: 0;
   border-radius: var(--ds-radius-full);
   background: var(--ds-chart-track);
   overflow: hidden;
 }
 
-.dw-context-bar__fill {
-  block-size: 100%;
-  border-radius: var(--ds-radius-full);
-  background: var(--ds-status-running);
-  transition: inline-size 180ms ease;
+.dw-context-bar[data-tone="warning"] .dw-context-bar__track {
+  --dw-context-fill: var(--ds-status-needs-you);
 }
 
-.dw-context-bar[data-tone="warning"] .dw-context-bar__fill {
-  background: var(--ds-status-needs-you);
+.dw-context-bar__track::-webkit-meter-bar {
+  block-size: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: var(--ds-chart-track);
+}
+
+.dw-context-bar__track::-webkit-meter-optimum-value {
+  border-radius: var(--ds-radius-full);
+  background: var(--dw-context-fill);
+}
+
+.dw-context-bar__track::-moz-meter-bar {
+  border-radius: var(--ds-radius-full);
+  background: var(--dw-context-fill);
 }
 
 .dw-context-bar__note {

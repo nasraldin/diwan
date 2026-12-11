@@ -1,6 +1,7 @@
-import type { RunUsage, UsageTotals } from "@diwan/contracts";
+import { type RunUsage, UsageAccount, type UsageTotals } from "@diwan/contracts";
 import { describe, expect, it } from "vitest";
 
+import { render } from "./first-run/test-render.js";
 import {
   costBasis,
   formatCost,
@@ -12,6 +13,8 @@ import {
   totalsCost,
   usageWindow,
 } from "./usage-present.js";
+
+const { AccountCard } = await import("./usage-view.js");
 
 const usage = (over: Partial<RunUsage> = {}): RunUsage => ({
   inputTokens: 1_200,
@@ -153,5 +156,56 @@ describe("Home's Usage today when a refresh fails (review R5)", () => {
       staleNotice({ failed: true, loadedAt: null, timeZone: "Asia/Dubai" }, t, "en"),
     ).toBeNull();
     expect(staleNotice({ failed: true, loadedAt, timeZone: null }, t, "en")).toBeNull();
+  });
+});
+
+describe("provider account usage cards", () => {
+  const asOf = "2026-11-10T10:00:00.000Z";
+  const timeZone = "Asia/Dubai";
+  const provider = { id: "00000000-0000-4000-8000-000000000001", provider: "claude", limits: [] };
+
+  it("shows a learned subscription balance and the reset in the owner’s time zone", () => {
+    const usage = UsageAccount.parse({
+      account: {
+        ...provider,
+        kind: "subscription",
+        label: "Planning subscription",
+        state: "cooling",
+        resetAt: "2026-11-10T11:00:00.000Z",
+      },
+      billing: "subscription",
+      usage: totals({ inputTokens: 1_240, estimatedCostUsd: 0.42 }),
+      runCount: 1,
+      limitEvents: 2,
+      remaining: { window: "5h", limit: 2_000, unit: "tokens", confidence: 0.8, fractionLeft: 0.1 },
+      lastLimit: { at: "2026-11-10T09:10:00.000Z", resetAt: "2026-11-10T11:00:00.000Z" },
+    });
+    const card = render(AccountCard, { usage, runners: [], asOf, timeZone });
+    expect(card).toContain('aria-label="Planning subscription"');
+    expect(card).toContain("≈ $0.42");
+    expect(card).toContain("≈ 10%");
+    expect(card).toContain("left in the last 5 hours");
+    expect(card).toContain("learned from 2 limits");
+    expect(card).toContain('data-tone="warning"');
+    expect(card).toContain("Limit reached at 13:10 · resets at 15:00");
+  });
+
+  it("reports unpriced API tokens without showing a subscription allowance or an artificial zero cost", () => {
+    const usage = UsageAccount.parse({
+      account: { ...provider, kind: "apiKey", state: "active", label: "Research API" },
+      billing: "api",
+      usage: totals({ inputTokens: 950, unpricedTokens: 950 }),
+      runCount: 1,
+      limitEvents: 0,
+      remaining: null,
+      lastLimit: null,
+    });
+    const card = render(AccountCard, { usage, runners: [], asOf, timeZone });
+    expect(card).toContain('aria-label="Research API"');
+    expect(card).toContain("950");
+    expect(card).toContain("no price");
+    expect(card).not.toContain("$0.00");
+    expect(card).not.toContain("Remaining");
+    expect(card).not.toContain("dw-progress");
   });
 });

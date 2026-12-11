@@ -39,6 +39,18 @@ const examples = [
   "offline",
 ] as const;
 type Example = (typeof examples)[number];
+
+const responseKeys: Partial<Record<Example, string>> = {
+  review: "assistantScenes.pauseReply",
+  task: "assistantScenes.taskReply",
+  setup: "assistantFrames.setupReply",
+  project: "assistantFrames.projectDraft",
+  fallback: "assistantScenes.fallbackReply",
+};
+const exampleLabels: Partial<Record<Example, string>> = {
+  deep: "assistantFrames.deepThinking",
+  connections: "assistantFrames.connections",
+};
 type Picker =
   "model" | "effort" | "scope" | "machine" | "policy" | "add" | "limits" | "connections";
 const models = ["automatic", "opus", "sonnet", "codex"] as const;
@@ -70,13 +82,12 @@ function AssistantMenu({
   children,
 }: Readonly<{ title: string; children: ReactNode }>): React.JSX.Element {
   return (
-    <div
+    <fieldset
       className="dw-assistant-preview-menu dw-review-card dw-review-list"
-      role="group"
       aria-label={title}
     >
       {children}
-    </div>
+    </fieldset>
   );
 }
 
@@ -110,6 +121,222 @@ function MenuChoice({
   );
 }
 
+function AssistantTranscript({
+  reply,
+  question,
+  depth,
+  example,
+  full,
+  approval,
+  refs,
+  confirmation,
+  providerLabel,
+  onSuggest,
+  onShowReply,
+}: Readonly<{
+  reply: "idle" | "thinking" | "done";
+  question: string;
+  depth: "quick" | "deep";
+  example: Example;
+  full: boolean;
+  approval: ReactNode;
+  refs: ReactNode;
+  confirmation: ReactNode;
+  providerLabel: string;
+  onSuggest: (id: string) => void;
+  onShowReply: () => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const label = (key: string) => t(`assistantScenes.${key}`, sampleArgs[key]);
+  return (
+    <div className="dw-review-fields dw-assistant-transcript" aria-live="polite">
+      {reply === "idle" && (
+        <>
+          <p>{label("greeting")}</p>
+          <div className="dw-assistant-suggestions">
+            {["needs", "summary", "spend", "plan"].map((id) => (
+              <SuggestionChip
+                key={id}
+                label={label(`suggestion.${id}`)}
+                onClick={() => {
+                  onSuggest(id);
+                }}
+              />
+            ))}
+          </div>
+        </>
+      )}
+      {question && (
+        <ChatBubble sender="owner" senderLabel={t("assistant.you")}>
+          {question}
+        </ChatBubble>
+      )}
+      {reply === "thinking" && (
+        <div className="dw-review-fields">
+          <ChatBubble sender="assistant" senderLabel={t("assistant.title")}>
+            {depth === "deep" ? label("deepThinking") : t("assistantPreview.thinking")}
+          </ChatBubble>
+          <Skeleton shape="row" className="dw-assistant-thinking-skeleton" />
+          <CapsuleButton variant="Plain" onClick={onShowReply}>
+            {t("assistantPreview.showReply")}
+          </CapsuleButton>
+        </div>
+      )}
+      {reply === "done" && (
+        <>
+          {example === "fallback" && (
+            <InlineAlert tone="Handoff" title={t("assistantFrames.switched")} />
+          )}
+          <ChatBubble sender="assistant" senderLabel={t("assistant.title")}>
+            {t(responseKeys[example] ?? "assistantScenes.attentionReply")}
+          </ChatBubble>
+          {(example === "answer" || (full && example === "review")) && (
+            <>
+              {approval}
+              {refs}
+            </>
+          )}
+          {example === "review" && confirmation}
+          {example === "task" && (
+            <>
+              <QuestionPreview inline />
+              {refs}
+            </>
+          )}
+          {example === "fallback" && refs}
+          {example === "setup" && (
+            <div className="dw-review-fields">
+              <CapsuleButton
+                variant="Prominent"
+                icon="Sparkle"
+                onClick={() => {
+                  openExample("workspace-account");
+                }}
+              >
+                {label("fill")}
+              </CapsuleButton>
+              <p className="dw-type-caption dw-text-secondary">{label("keyHint")}</p>
+            </div>
+          )}
+          {example === "project" && (
+            <CapsuleButton
+              onClick={() => {
+                openExample("project-creation");
+              }}
+            >
+              {t("assistantFrames.openDraft")}
+            </CapsuleButton>
+          )}
+          <AnsweredBy label={providerLabel} />
+        </>
+      )}
+      {full && example === "answer" && reply === "done" && (
+        <>
+          <ChatBubble sender="owner" senderLabel={t("assistant.you")}>
+            {label("question.review")}
+          </ChatBubble>
+          <ChatBubble sender="assistant" senderLabel={t("assistant.title")}>
+            {label("pauseReply")}
+          </ChatBubble>
+          {confirmation}
+        </>
+      )}
+    </div>
+  );
+}
+
+function AssistantLayout({
+  open,
+  full,
+  paused,
+  example,
+  depth,
+  providerLabel,
+  transcript,
+  footer,
+  onDock,
+  onExpand,
+  onClose,
+  onModeChange,
+}: Readonly<{
+  open: boolean;
+  full: boolean;
+  paused: boolean;
+  example: Example;
+  depth: "quick" | "deep";
+  providerLabel: string;
+  transcript: ReactNode;
+  footer: ReactNode;
+  onDock: () => void;
+  onExpand: () => void;
+  onClose: () => void;
+  onModeChange: (mode: "quick" | "deep") => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const homeState = paused ? "paused" : "ready";
+  return (
+    <div className="dw-assistant-preview-layout" data-panel={(open && !full) || undefined}>
+      {full ? (
+        <div className="dw-review-section dw-assistant-full">
+          <PreviewHeading title={t("assistant.title")}>
+            <CapsuleButton variant="Plain" onClick={onDock}>
+              {t("terminalPreview.dock")}
+            </CapsuleButton>
+          </PreviewHeading>
+          {transcript}
+          {footer}
+        </div>
+      ) : (
+        <>
+          <HomePreview key={homeState} initial={homeState} backdrop compact={open} />
+          {open && (
+            <SidePanelShell
+              className="dw-assistant-preview-panel"
+              activeTab="assistant"
+              onSelectTab={(tab) => {
+                if (tab === "inbox") openExample("inbox");
+              }}
+              inboxLabel={t("inbox.title")}
+              inboxCount={5}
+              assistantLabel={t("assistant.title")}
+              onExpand={onExpand}
+              expandLabel={t("terminalPreview.expand")}
+              onClose={onClose}
+              closeLabel={t("common.close")}
+              header={
+                <AssistantHeader
+                  title={t("assistantScenes.persona")}
+                  mode={example === "basic" ? "basic" : depth}
+                  providerLabel={providerLabel}
+                  modeLabels={{
+                    quick: t("assistantScenes.quick"),
+                    deep: t("assistantPreview.choice.deep"),
+                    basic: t("assistantFrames.basic"),
+                  }}
+                  onModeChange={onModeChange}
+                />
+              }
+              footer={footer}
+            >
+              {example === "offline" && (
+                <InlineAlert tone="Warning" title={t("assistantPreview.offline")} />
+              )}
+              {example === "basic" && (
+                <InlineAlert
+                  tone="Info"
+                  title={t("assistantFrames.basic")}
+                  body={t("assistantFrames.basicBody")}
+                />
+              )}
+              {transcript}
+            </SidePanelShell>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
 export function AssistantPreview({
   initialDraft = "",
 }: Readonly<{ initialDraft?: string }> = {}): React.JSX.Element {
@@ -137,14 +364,16 @@ export function AssistantPreview({
   const [listening, setListening] = useState(false);
   const isPinned = model !== "automatic";
   const label = (key: string) => t(`assistantScenes.${key}`, sampleArgs[key]);
-  const modelName = (id: (typeof models)[number]) =>
-    id === "automatic"
-      ? t("assistantPreview.choice.automatic")
-      : id === "opus"
-        ? "Opus"
-        : id === "sonnet"
-          ? "Sonnet"
-          : "Codex";
+  const modelNames = {
+    automatic: t("assistantPreview.choice.automatic"),
+    opus: "Opus",
+    sonnet: "Sonnet",
+    codex: "Codex",
+  };
+  const chosenProvider = isPinned ? modelNames[model] : "Claude";
+  const providerLabel = example === "fallback" ? "Codex" : chosenProvider;
+  const regularVoiceState = listening ? "listening" : "idle";
+  const voiceState = example === "voiceUnavailable" ? "unavailable" : regularVoiceState;
   const nextPicker = (next: Picker) => {
     setRich(true);
     setPicker(picker === next ? undefined : next);
@@ -192,12 +421,38 @@ export function AssistantPreview({
     setConnectionsOpen(false);
   }
 
-  const machineLabel =
-    machine === "automatic"
-      ? t("assistantPreview.choice.automatic")
-      : machine === "otherMac"
-        ? "Mac mini"
-        : t("signIn.thisMac");
+  const machineNames = {
+    automatic: modelNames.automatic,
+    thisMac: t("signIn.thisMac"),
+    otherMac: "Mac mini",
+    managed: label("managed"),
+  };
+  const online = t("runner.state.online");
+  const machineDetails = {
+    automatic: label("appChooses"),
+    thisMac: online,
+    otherMac: online,
+    managed: label("unavailable"),
+  };
+  const modelDetails = {
+    automatic: label("automaticModelLead"),
+    opus: "Claude Max",
+    sonnet: "Claude Max",
+    codex: label("cooldown"),
+  };
+  const moreEffort = label("effortLead");
+  const effortDetails = {
+    low: undefined,
+    medium: label("default"),
+    high: moreEffort,
+    max: moreEffort,
+  };
+  const scopeDetails = {
+    ajrly: label("scope.project"),
+    auvra: undefined,
+    work: label("scope.all"),
+    folder: undefined,
+  };
   const scopeName =
     scope === "folder" ? (folder ?? label("scope.folder")) : label(`scope.${scope}`);
   const connectionMenu = (
@@ -235,14 +490,8 @@ export function AssistantPreview({
         {models.map((id) => (
           <MenuChoice
             key={id}
-            label={modelName(id)}
-            detail={
-              id === "automatic"
-                ? label("automaticModelLead")
-                : id === "codex"
-                  ? label("cooldown")
-                  : "Claude Max"
-            }
+            label={modelNames[id]}
+            detail={modelDetails[id]}
             selected={model === id}
             disabled={id === "codex"}
             onClick={() => {
@@ -260,13 +509,7 @@ export function AssistantPreview({
             key={id}
             label={label(`effort.${id}`)}
             selected={effort === id}
-            detail={
-              id === "medium"
-                ? label("default")
-                : id === "high" || id === "max"
-                  ? label("effortLead")
-                  : undefined
-            }
+            detail={effortDetails[id]}
             onClick={() => {
               setEffort(id);
               setPicker(undefined);
@@ -282,13 +525,7 @@ export function AssistantPreview({
             key={id}
             label={label(`scope.${id}`)}
             selected={scope === id}
-            detail={
-              id === "ajrly"
-                ? label("scope.project")
-                : id === "work"
-                  ? label("scope.all")
-                  : undefined
-            }
+            detail={scopeDetails[id]}
             onClick={() => {
               if (id !== "folder") setScope(id);
               else {
@@ -315,23 +552,9 @@ export function AssistantPreview({
         {machines.map((id) => (
           <MenuChoice
             key={id}
-            label={
-              id === "thisMac"
-                ? t("signIn.thisMac")
-                : id === "otherMac"
-                  ? "Mac mini"
-                  : id === "automatic"
-                    ? t("assistantPreview.choice.automatic")
-                    : label("managed")
-            }
+            label={machineNames[id]}
             selected={machine === id}
-            detail={
-              id === "managed"
-                ? label("unavailable")
-                : id === "automatic"
-                  ? label("appChooses")
-                  : t("runner.state.online")
-            }
+            detail={machineDetails[id]}
             disabled={id === "managed"}
             onClick={() => {
               setMachine(id);
@@ -358,7 +581,7 @@ export function AssistantPreview({
     limits: (
       <AssistantMenu title={label("contextLimit")}>
         <strong>
-          {modelName(model)} · {model === "codex" ? "ChatGPT Pro" : "Claude Max"}
+          {modelNames[model]} · {model === "codex" ? "ChatGPT Pro" : "Claude Max"}
         </strong>
         <Progress value={0.42} />
         <span className="dw-type-caption dw-text-secondary">{t("assistantFrames.modelLimit")}</span>
@@ -475,117 +698,24 @@ export function AssistantPreview({
       />
     );
   const transcript = (
-    <div className="dw-review-fields dw-assistant-transcript" aria-live="polite">
-      {reply === "idle" && (
-        <>
-          <p>{label("greeting")}</p>
-          <div className="dw-assistant-suggestions">
-            {["needs", "summary", "spend", "plan"].map((id) => (
-              <SuggestionChip
-                key={id}
-                label={label(`suggestion.${id}`)}
-                onClick={() => {
-                  setValue(label(`suggestion.${id}`));
-                  if (id === "plan") setExample("project");
-                }}
-              />
-            ))}
-          </div>
-        </>
-      )}
-      {question && (
-        <ChatBubble sender="owner" senderLabel={t("assistant.you")}>
-          {question}
-        </ChatBubble>
-      )}
-      {reply === "thinking" && (
-        <div className="dw-review-fields">
-          <ChatBubble sender="assistant" senderLabel={t("assistant.title")}>
-            {depth === "deep" ? label("deepThinking") : t("assistantPreview.thinking")}
-          </ChatBubble>
-          <Skeleton shape="row" className="dw-assistant-thinking-skeleton" />
-          <CapsuleButton
-            variant="Plain"
-            onClick={() => {
-              setReply("done");
-            }}
-          >
-            {t("assistantPreview.showReply")}
-          </CapsuleButton>
-        </div>
-      )}
-      {reply === "done" && (
-        <>
-          {example === "fallback" && (
-            <InlineAlert tone="Handoff" title={t("assistantFrames.switched")} />
-          )}
-          <ChatBubble sender="assistant" senderLabel={t("assistant.title")}>
-            {example === "review"
-              ? label("pauseReply")
-              : example === "task"
-                ? label("taskReply")
-                : example === "setup"
-                  ? t("assistantFrames.setupReply")
-                  : example === "project"
-                    ? t("assistantFrames.projectDraft")
-                    : example === "fallback"
-                      ? label("fallbackReply")
-                      : label("attentionReply")}
-          </ChatBubble>
-          {(example === "answer" || (full && example === "review")) && (
-            <>
-              {approval}
-              {refs}
-            </>
-          )}
-          {example === "review" && confirmation}
-          {example === "task" && (
-            <>
-              <QuestionPreview inline />
-              {refs}
-            </>
-          )}
-          {example === "fallback" && refs}
-          {example === "setup" && (
-            <div className="dw-review-fields">
-              <CapsuleButton
-                variant="Prominent"
-                icon="Sparkle"
-                onClick={() => {
-                  openExample("workspace-account");
-                }}
-              >
-                {label("fill")}
-              </CapsuleButton>
-              <p className="dw-type-caption dw-text-secondary">{label("keyHint")}</p>
-            </div>
-          )}
-          {example === "project" && (
-            <CapsuleButton
-              onClick={() => {
-                openExample("project-creation");
-              }}
-            >
-              {t("assistantFrames.openDraft")}
-            </CapsuleButton>
-          )}
-          <AnsweredBy
-            label={example === "fallback" ? "Codex" : isPinned ? modelName(model) : "Claude"}
-          />
-        </>
-      )}
-      {full && example === "answer" && reply === "done" && (
-        <>
-          <ChatBubble sender="owner" senderLabel={t("assistant.you")}>
-            {label("question.review")}
-          </ChatBubble>
-          <ChatBubble sender="assistant" senderLabel={t("assistant.title")}>
-            {label("pauseReply")}
-          </ChatBubble>
-          {confirmation}
-        </>
-      )}
-    </div>
+    <AssistantTranscript
+      reply={reply}
+      question={question}
+      depth={depth}
+      example={example}
+      full={full}
+      approval={approval}
+      refs={refs}
+      confirmation={confirmation}
+      providerLabel={providerLabel}
+      onSuggest={(id) => {
+        setValue(label(`suggestion.${id}`));
+        if (id === "plan") setExample("project");
+      }}
+      onShowReply={() => {
+        setReply("done");
+      }}
+    />
   );
   const footer = (
     <div className="dw-assistant-preview-footer">
@@ -657,14 +787,12 @@ export function AssistantPreview({
           onMic={() => {
             if (example !== "voiceUnavailable") setListening(!listening);
           }}
-          voiceState={
-            example === "voiceUnavailable" ? "unavailable" : listening ? "listening" : "idle"
-          }
+          voiceState={voiceState}
           disabled={example === "offline"}
           controls={
             <div className="dw-review-actions">
               <ControlPill
-                label={modelName(model)}
+                label={modelNames[model]}
                 onClick={() => {
                   nextPicker("model");
                 }}
@@ -719,7 +847,7 @@ export function AssistantPreview({
             active={picker === "scope"}
           />
           <ControlPill
-            label={machineLabel}
+            label={machineNames[machine]}
             onClick={() => {
               nextPicker("machine");
             }}
@@ -741,83 +869,26 @@ export function AssistantPreview({
 
   return (
     <div className="dw-review-section dw-assistant-preview">
-      <div className="dw-assistant-preview-layout" data-panel={(open && !full) || undefined}>
-        {full ? (
-          <div className="dw-review-section dw-assistant-full">
-            <PreviewHeading title={t("assistant.title")}>
-              <CapsuleButton
-                variant="Plain"
-                onClick={() => {
-                  setFull(false);
-                }}
-              >
-                {t("terminalPreview.dock")}
-              </CapsuleButton>
-            </PreviewHeading>
-            {transcript}
-            {footer}
-          </div>
-        ) : (
-          <>
-            <HomePreview
-              key={decision === "accepted" ? "paused" : "active"}
-              initial={decision === "accepted" ? "paused" : "ready"}
-              backdrop
-              compact={open}
-            />
-            {open && (
-              <SidePanelShell
-                className="dw-assistant-preview-panel"
-                activeTab="assistant"
-                onSelectTab={(tab) => {
-                  if (tab === "inbox") openExample("inbox");
-                }}
-                inboxLabel={t("inbox.title")}
-                inboxCount={5}
-                assistantLabel={t("assistant.title")}
-                onExpand={() => {
-                  setFull(true);
-                }}
-                expandLabel={t("terminalPreview.expand")}
-                onClose={() => {
-                  setOpen(false);
-                }}
-                closeLabel={t("common.close")}
-                header={
-                  <AssistantHeader
-                    title={label("persona")}
-                    mode={example === "basic" ? "basic" : depth}
-                    providerLabel={
-                      example === "fallback" ? "Codex" : isPinned ? modelName(model) : "Claude"
-                    }
-                    modeLabels={{
-                      quick: label("quick"),
-                      deep: t("assistantPreview.choice.deep"),
-                      basic: t("assistantFrames.basic"),
-                    }}
-                    onModeChange={(next) => {
-                      setDepth(next);
-                    }}
-                  />
-                }
-                footer={footer}
-              >
-                {example === "offline" && (
-                  <InlineAlert tone="Warning" title={t("assistantPreview.offline")} />
-                )}
-                {example === "basic" && (
-                  <InlineAlert
-                    tone="Info"
-                    title={t("assistantFrames.basic")}
-                    body={t("assistantFrames.basicBody")}
-                  />
-                )}
-                {transcript}
-              </SidePanelShell>
-            )}
-          </>
-        )}
-      </div>
+      <AssistantLayout
+        open={open}
+        full={full}
+        paused={decision === "accepted"}
+        example={example}
+        depth={depth}
+        providerLabel={providerLabel}
+        transcript={transcript}
+        footer={footer}
+        onDock={() => {
+          setFull(false);
+        }}
+        onExpand={() => {
+          setFull(true);
+        }}
+        onClose={() => {
+          setOpen(false);
+        }}
+        onModeChange={setDepth}
+      />
       <div className="dw-review-actions dw-assistant-preview-scenes">
         <label className="dw-select-field">
           {t("languagesPreview.scenario")}
@@ -830,13 +901,7 @@ export function AssistantPreview({
           >
             {examples.map((id) => (
               <option key={id} value={id}>
-                {t(
-                  id === "deep"
-                    ? "assistantFrames.deepThinking"
-                    : id === "connections"
-                      ? "assistantFrames.connections"
-                      : `assistantPreview.mode.${id}`,
-                )}
+                {t(exampleLabels[id] ?? `assistantPreview.mode.${id}`)}
               </option>
             ))}
           </select>

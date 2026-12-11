@@ -76,15 +76,24 @@ record({
   pid: process.pid,
 });
 
-for (const step of steps) {
-  if ("respond" in step && JSON.stringify(step.respond.args) === JSON.stringify(args)) {
-    if (step.respond.stdout !== undefined) process.stdout.write(step.respond.stdout);
-    if (step.respond.stderr !== undefined) process.stderr.write(step.respond.stderr);
-    process.exitCode = step.respond.exit;
-    // Let the writes drain, then exit with the code.
-    process.stdout.end(() => process.exit(step.respond.exit));
-    await new Promise(() => undefined);
-  }
+async function exitAfterOutput(code: number, stdout = "", stderr = ""): Promise<never> {
+  const finish = (stream: NodeJS.WriteStream, text: string) =>
+    new Promise<void>((resolve) => {
+      stream.end(text, () => {
+        resolve();
+      });
+    });
+  await Promise.all([finish(process.stdout, stdout), finish(process.stderr, stderr)]);
+  process.exit(code);
+}
+
+const requestedArgs = JSON.stringify(args);
+const response = steps.find(
+  (step) => "respond" in step && JSON.stringify(step.respond.args) === requestedArgs,
+);
+if (response !== undefined && "respond" in response) {
+  const { exit, stdout, stderr } = response.respond;
+  await exitAfterOutput(exit, stdout, stderr);
 }
 
 const lines: string[] = [];
@@ -113,19 +122,22 @@ process.stdin.on("end", () => {
   wake?.();
 });
 
-/** Waits until `ready()` holds, or gives up after WAIT_LIMIT_MS. */
+/** Wakes when stdin changes, or gives up after WAIT_LIMIT_MS. */
 async function until(ready: () => boolean, what: string): Promise<void> {
-  const deadline = Date.now() + WAIT_LIMIT_MS;
-  while (!ready()) {
-    if (Date.now() > deadline) {
-      process.stderr.write(`fake-cli: timed out waiting for ${what}\n`);
-      process.exit(98);
-    }
-    await new Promise<void>((resolve) => {
-      wake = resolve;
-      setTimeout(resolve, 50);
-    });
-  }
+  if (ready()) return;
+  const received = await new Promise<boolean>((resolve) => {
+    const timer = setTimeout(() => {
+      wake = undefined;
+      resolve(false);
+    }, WAIT_LIMIT_MS);
+    wake = () => {
+      if (!ready()) return;
+      clearTimeout(timer);
+      wake = undefined;
+      resolve(true);
+    };
+  });
+  if (!received) await exitAfterOutput(98, "", `fake-cli: timed out waiting for ${what}\n`);
 }
 
 /** Writes and waits until the pipe took it, so output order and backpressure are real. */
@@ -136,6 +148,8 @@ const write = (stream: NodeJS.WriteStream, text: string): Promise<void> =>
   });
 
 let active = true;
+let status = 0;
+let hangs = false;
 for (const step of steps) {
   if ("when" in step) {
     const { argsInclude, argsExclude } = step.when;
@@ -172,11 +186,15 @@ for (const step of steps) {
   } else if ("sleep" in step) {
     await new Promise((resolve) => setTimeout(resolve, step.sleep));
   } else if ("exit" in step) {
-    process.stdout.end(() => process.exit(step.exit));
-    await new Promise(() => undefined);
+    status = step.exit;
+    break;
   } else {
-    setInterval(() => undefined, 60_000);
-    await new Promise(() => undefined);
+    hangs = true;
+    break;
   }
 }
-process.exit(0);
+if (hangs) {
+  setInterval(() => undefined, 60_000);
+  await new Promise(() => undefined);
+}
+await exitAfterOutput(status);

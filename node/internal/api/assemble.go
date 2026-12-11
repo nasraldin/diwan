@@ -76,7 +76,7 @@ func assembleWithKey(ctx context.Context, pool *pgxpool.Pool, cfg AssembleConfig
 	runnerStore := &channel.Store{DB: pool}
 	runStore := &runs.Store{DB: pool}
 	hubOpts := channel.HubOptions{Store: runnerStore, EventLog: log, Logger: logger, Now: time.Now}
-	runs.Wire(&hubOpts, runStore, log)
+	runs.Wire(&hubOpts, runStore)
 	hub := channel.NewHub(hubOpts)
 	runService := &runs.Service{Store: runStore, Runners: runnerStore, Hub: hub, Events: log, Now: time.Now}
 	workspacesStore := &workspaces.Store{DB: pool, Auth: service, Events: authEvents, Now: time.Now}
@@ -91,7 +91,7 @@ func assembleWithKey(ctx context.Context, pool *pgxpool.Pool, cfg AssembleConfig
 		People:     &PeopleServer{Auth: service},
 		Runner: &RunnerServer{
 			Store: runnerStore, Hub: hub, Auth: service, EventLog: log, Now: time.Now,
-			OnRevoked: runs.OnRevoked(runStore, log),
+			OnRevoked: runStore.PauseRevoked,
 		},
 		Runs: runService,
 	}

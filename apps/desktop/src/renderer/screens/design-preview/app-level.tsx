@@ -1,3 +1,4 @@
+import { WorkspaceName } from "@diwan/contracts";
 import {
   CapsuleButton,
   EmptyState,
@@ -148,10 +149,12 @@ export function AppLevelPreview(): React.JSX.Element {
           runs: 0,
         })),
       ];
-  const valid =
-    draft.trim() !== "" &&
-    !workspaces.some(({ name }) => name === draft.trim()) &&
-    !names.includes(draft.trim());
+  const proposed = WorkspaceName.safeParse(draft);
+  const existing = [...workspaces.map(({ name }) => name), ...names];
+  const availableName =
+    proposed.success && existing.every((name) => name.toLowerCase() !== proposed.data.toLowerCase())
+      ? proposed.data
+      : null;
   const usd = new Intl.NumberFormat(intl, { style: "currency", currency: "USD" });
   const totalAgents = data.reduce(
     (sum, item) => sum + (paused.has(item.name) ? 0 : item.agents),
@@ -337,8 +340,8 @@ export function AppLevelPreview(): React.JSX.Element {
           className="dw-review-fields"
           onSubmit={(event) => {
             event.preventDefault();
-            if (!valid) return;
-            setNames([...names, draft.trim()]);
+            if (availableName === null) return;
+            setNames((current) => [...current, availableName]);
             setEmpty(false);
             setCreating(false);
           }}
@@ -351,7 +354,7 @@ export function AppLevelPreview(): React.JSX.Element {
               setDraft(event.currentTarget.value);
             }}
           />
-          <CapsuleButton type="submit" disabled={!valid}>
+          <CapsuleButton type="submit" disabled={availableName === null}>
             {t("common.save")}
           </CapsuleButton>
         </form>

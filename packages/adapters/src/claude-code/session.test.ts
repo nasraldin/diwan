@@ -106,6 +106,21 @@ describe("projectInstructions", () => {
     expect((await projectInstructions(workdir)).text).toContain("Linked rules.");
   });
 
+  it("shares one import order and de-duplicates sources across both instruction sections", async () => {
+    const workdir = await folder();
+    await mkdir(join(workdir, ".claude"));
+    await writeFile(join(workdir, "CLAUDE.md"), "Root rules.\n@shared.md\n");
+    await writeFile(join(workdir, ".claude", "CLAUDE.md"), "Other rules.\n@shared.md\n@local.md\n");
+    await writeFile(join(workdir, "shared.md"), "Shared text.");
+    await writeFile(join(workdir, "local.md"), "Additional text.");
+
+    const { text, files } = await projectInstructions(workdir);
+    expect(files).toEqual(["CLAUDE.md", ".claude/CLAUDE.md", "shared.md", "local.md"]);
+    expect(text.match(/Shared text\./gu)).toHaveLength(1);
+    expect(text).toContain("## CLAUDE.md\n\nRoot rules.\nShared text.");
+    expect(text).toContain("## .claude/CLAUDE.md\n\nOther rules.\n@shared.md\nAdditional text.");
+  });
+
   it("caps the instructions at their limit", async () => {
     const workdir = await folder();
     await writeFile(join(workdir, "CLAUDE.md"), "x".repeat(PROJECT_INSTRUCTIONS_MAX_BYTES * 4));

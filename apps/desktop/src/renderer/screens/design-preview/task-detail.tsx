@@ -24,8 +24,28 @@ import { navigateWithinWorkflow } from "../../route.js";
 
 const phases = ["approval", "question", "running", "failed", "done"] as const;
 type Phase = (typeof phases)[number];
+const phaseTagTones = {
+  approval: "warning",
+  question: "warning",
+  running: "running",
+  failed: "danger",
+  done: "success",
+} as const;
 const detailTabs = ["overview", "diff", "runs", "activity", "discussion"] as const;
 type DetailTab = (typeof detailTabs)[number];
+const taskActions = ["agent", "provider", "pause", "split", "copy", "editor", "delete"] as const;
+type TaskAction = (typeof taskActions)[number];
+
+interface DiscussionReply {
+  id: string;
+  body: string;
+}
+
+function replyFromDraft(draft: string): DiscussionReply | null {
+  const body = draft.trim();
+  if (body === "") return null;
+  return { id: crypto.randomUUID(), body };
+}
 const evidence = [
   "refund_full_spec",
   "refund_partial_spec",
@@ -84,7 +104,7 @@ export function RefundDiff({
   const [reply, setReply] = useState(runThread);
   const [threadExpanded, setThreadExpanded] = useState(!runThread);
   const [draft, setDraft] = useState("");
-  const [comments, setComments] = useState<string[]>([]);
+  const [comments, setComments] = useState<DiscussionReply[]>([]);
   const [resolved, setResolved] = useState(false);
   const change = changes[file] ?? changes[0];
   return (
@@ -162,9 +182,9 @@ export function RefundDiff({
                 </p>
               </>
             )}
-            {comments.map((body, index) => (
+            {comments.map(({ id, body }) => (
               <ReviewComment
-                key={index}
+                key={id}
                 author={t("lifecycle.discussion.you")}
                 timestamp={t("lifecycle.discussion.now")}
                 body={body}
@@ -175,8 +195,9 @@ export function RefundDiff({
                 className="dw-review-fields"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  if (draft.trim() === "") return;
-                  setComments([...comments, draft.trim()]);
+                  const comment = replyFromDraft(draft);
+                  if (comment === null) return;
+                  setComments((previous) => [...previous, comment]);
                   setDraft("");
                   setReply(runThread);
                 }}
@@ -218,9 +239,9 @@ export function TaskDiscussion(): React.JSX.Element {
   const [draft, setDraft] = useState("");
   const [resolved, setResolved] = useState(false);
   const [olderResolved, setOlderResolved] = useState(true);
-  const [replies, setReplies] = useState<string[]>([]);
+  const [replies, setReplies] = useState<DiscussionReply[]>([]);
   const [host, setHost] = useState(false);
-  const mention = /(?:^|\s)@([^\s]*)$/.exec(draft)?.[1];
+  const mention = /(?:^|\s)@(\S*)$/.exec(draft);
   const names = [
     { name: t("taskFrames.sara"), allowed: true },
     { name: t("taskFrames.omar"), allowed: false },
@@ -263,9 +284,9 @@ export function TaskDiscussion(): React.JSX.Element {
             {t("lifecycle.discussion.reopen")}
           </CapsuleButton>
         )}
-        {replies.map((body, index) => (
+        {replies.map(({ id, body }) => (
           <ReviewComment
-            key={index}
+            key={id}
             author={t("lifecycle.discussion.you")}
             timestamp={t("lifecycle.discussion.now")}
             body={body}
@@ -317,8 +338,9 @@ export function TaskDiscussion(): React.JSX.Element {
         className="dw-review-fields"
         onSubmit={(event) => {
           event.preventDefault();
-          if (draft.trim() === "") return;
-          setReplies([...replies, draft.trim()]);
+          const reply = replyFromDraft(draft);
+          if (reply === null) return;
+          setReplies((previous) => [...previous, reply]);
           setDraft("");
         }}
       >
@@ -330,27 +352,27 @@ export function TaskDiscussion(): React.JSX.Element {
             setDraft(event.currentTarget.value);
           }}
         />
-        {mention !== undefined && (
-          <div
+        {mention !== null && (
+          <fieldset
             className="dw-review-card dw-review-list"
-            role="group"
             aria-label={t("lifecycle.discussion.mentions")}
           >
             {names
-              .filter(({ name }) => name.toLowerCase().includes(mention.toLowerCase()))
+              .filter(({ name }) => name.toLowerCase().includes((mention[1] ?? "").toLowerCase()))
               .map(({ name, allowed }) => (
                 <CapsuleButton
                   key={name}
                   disabled={!allowed}
                   variant="Plain"
                   onClick={() => {
-                    setDraft(draft.replace(/@[^\s]*$/, `@${name} `));
+                    const start = mention.index + mention[0].indexOf("@");
+                    setDraft(`${draft.slice(0, start)}@${name} `);
                   }}
                 >
                   {allowed ? name : `${name} · ${t("taskFrames.noAccess")}`}
                 </CapsuleButton>
               ))}
-          </div>
+          </fieldset>
         )}
         <CapsuleButton variant="Prominent" type="submit" disabled={draft.trim() === ""}>
           {t("lifecycle.discussion.send")}
@@ -360,13 +382,40 @@ export function TaskDiscussion(): React.JSX.Element {
   );
 }
 
+function TaskPhaseAlert({
+  phase,
+  paused,
+  provider,
+}: Readonly<{
+  phase: Exclude<Phase, "question">;
+  paused: boolean;
+  provider: string;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const tones = { approval: "Warning", running: "Info", failed: "Error", done: "Info" } as const;
+  const tone = tones[phase];
+  if (paused) return <InlineAlert tone={tone} title={t("taskFrames.paused")} />;
+
+  const title =
+    phase === "done"
+      ? t("taskFrames.banner.done", { branch: "main" })
+      : t(`taskFrames.banner.${phase}`);
+  const body =
+    phase === "running"
+      ? t("taskFrames.bannerBody.running", { provider })
+      : t(`taskFrames.bannerBody.${phase}`);
+  return <InlineAlert tone={tone} title={title} body={body} />;
+}
+
 export function TaskDetailSheet({
   onClose,
   standalone = false,
 }: Readonly<{ onClose: () => void; standalone?: boolean }>): React.JSX.Element {
   const { t, intl } = useT();
   const prefix = useId();
-  const [phase, setPhase] = useState<Phase>("approval");
+  const [progress, setProgress] = useState<Phase | "paused">("approval");
+  const phase = progress === "paused" ? "running" : progress;
+  const paused = progress === "paused";
   const [tab, setTab] = useState<DetailTab>("overview");
   const [menu, setMenu] = useState(false);
   const [actionNote, setActionNote] = useState("");
@@ -374,7 +423,6 @@ export function TaskDetailSheet({
   const [agent, setAgent] = useState("builder");
   const [provider, setProvider] = useState("Claude");
   const [selection, setSelection] = useState("");
-  const [paused, setPaused] = useState(false);
   const [answer, setAnswer] = useState("");
   const [retry, setRetry] = useState("");
   const [nextInstructions, setNextInstructions] = useState("");
@@ -383,25 +431,71 @@ export function TaskDetailSheet({
   const action = {
     approval: tab === "diff" ? "taskFrames.changeRequest" : "taskFrames.review",
     question: "",
-    running: paused ? "run.action.resume" : "taskFrames.liveRun",
+    running: "taskFrames.liveRun",
+    paused: "run.action.resume",
     failed: "controlPlane.action.retry",
     done: "lifecycle.discussion.reopen",
-  }[phase];
+  }[progress];
 
   function performPrimary(): void {
-    if (phase === "failed") {
-      setNextInstructions(retry.trim());
-      setRetry("");
-      setPhase("running");
+    switch (progress) {
+      case "failed":
+        setNextInstructions(retry.trim());
+        setRetry("");
+        setProgress("running");
+        break;
+      case "done":
+      case "paused":
+        setProgress("running");
+        break;
+      case "running":
+        navigateWithinWorkflow("run");
+        break;
+      case "approval":
+        navigateWithinWorkflow("approval");
+        break;
+      case "question":
+        break;
     }
-    if (phase === "done") setPhase("running");
-    if (phase === "running") {
-      if (paused) setPaused(false);
-      else navigateWithinWorkflow("run");
+  }
+
+  async function copyBranch(): Promise<void> {
+    try {
+      const copied = await desktop.dialog.copyText("agent/ajr-142");
+      setActionNote(t(copied ? "taskFrames.copied" : "taskFrames.copyRefused"));
+    } catch {
+      setActionNote(t("taskFrames.copyRefused"));
     }
-    if (phase === "approval") {
-      navigateWithinWorkflow("approval");
+  }
+
+  function performMenuAction(actionId: TaskAction): void {
+    setMenu(false);
+    switch (actionId) {
+      case "copy":
+        void copyBranch();
+        break;
+      case "split":
+        navigateWithinWorkflow("plan-feature");
+        break;
+      case "pause":
+        setProgress("paused");
+        break;
+      case "agent":
+      case "provider":
+      case "editor":
+        setSelection(actionId === "agent" ? agent : provider);
+        setMenuDialog(actionId);
+        break;
+      case "delete":
+        break;
     }
+  }
+
+  function saveMenuDialog(): void {
+    if (menuDialog === "agent") setAgent(selection);
+    if (menuDialog === "provider") setProvider(selection);
+    if (menuDialog === "editor") void copyBranch();
+    setMenuDialog(undefined);
   }
 
   return (
@@ -428,17 +522,7 @@ export function TaskDetailSheet({
       <div className="dw-review-section">
         <div className="dw-review-actions dw-preview-split">
           <div className="dw-review-actions">
-            <Tag
-              tone={
-                phase === "done"
-                  ? "success"
-                  : phase === "failed"
-                    ? "danger"
-                    : phase === "running"
-                      ? "running"
-                      : "warning"
-              }
-            >
+            <Tag tone={phaseTagTones[phase]}>
               {t(paused ? "workPreview.run.paused" : `taskFrames.phase.${phase}`)}
             </Tag>
             <Tag tone="warning">{t("taskFrames.priority")}</Tag>
@@ -455,48 +539,23 @@ export function TaskDetailSheet({
         </div>
         <h2 className="dw-type-title-l dw-task-title">{t("workPreview.cancel")}</h2>
         {menu && (
-          <div
+          <fieldset
             className="dw-review-card dw-review-list dw-task-menu"
-            role="group"
             aria-label={t("taskFrames.more")}
           >
-            {["agent", "provider", "pause", "split", "copy", "editor", "delete"].map((id) => (
+            {taskActions.map((id) => (
               <CapsuleButton
                 key={id}
                 variant="Plain"
                 disabled={id === "delete"}
                 onClick={() => {
-                  setMenu(false);
-                  if (id === "copy") {
-                    void desktop.dialog.copyText("agent/ajr-142").then(
-                      (success) => {
-                        setActionNote(t(success ? "taskFrames.copied" : "taskFrames.copyRefused"));
-                      },
-                      () => {
-                        setActionNote(t("taskFrames.copyRefused"));
-                      },
-                    );
-                    return;
-                  }
-                  if (id === "split") {
-                    navigateWithinWorkflow("plan-feature");
-                    return;
-                  }
-                  if (id === "pause") {
-                    setPaused(true);
-                    setPhase("running");
-                    return;
-                  }
-                  if (id === "agent" || id === "provider" || id === "editor") {
-                    setSelection(id === "agent" ? agent : provider);
-                    setMenuDialog(id);
-                  }
+                  performMenuAction(id);
                 }}
               >
                 {t(`taskFrames.menu.${id}`)}
               </CapsuleButton>
             ))}
-          </div>
+          </fieldset>
         )}
         {actionNote !== "" && (
           <InlineAlert tone="Info" title={actionNote} body={t("designPreview.sample")} />
@@ -518,21 +577,7 @@ export function TaskDetailSheet({
             }}
             primaryAction={{
               label: t(menuDialog === "editor" ? "taskFrames.menu.copy" : "common.save"),
-              onClick: () => {
-                if (menuDialog === "agent") setAgent(selection);
-                if (menuDialog === "provider") setProvider(selection);
-                if (menuDialog === "editor") {
-                  void desktop.dialog.copyText("agent/ajr-142").then(
-                    (success) => {
-                      setActionNote(t(success ? "taskFrames.copied" : "taskFrames.copyRefused"));
-                    },
-                    () => {
-                      setActionNote(t("taskFrames.copyRefused"));
-                    },
-                  );
-                }
-                setMenuDialog(undefined);
-              },
+              onClick: saveMenuDialog,
             }}
           >
             {menuDialog === "editor" ? (
@@ -594,7 +639,7 @@ export function TaskDetailSheet({
                     if (answer.trim() === "") return;
                     setNextInstructions(answer.trim());
                     setAnswer("");
-                    setPhase("running");
+                    setProgress("running");
                   }}
                 >
                   <Tag tone="warning">{t("planPreview.role.builder")}</Tag>
@@ -612,23 +657,7 @@ export function TaskDetailSheet({
                   </CapsuleButton>
                 </form>
               ) : (
-                <InlineAlert
-                  tone={phase === "approval" ? "Warning" : phase === "failed" ? "Error" : "Info"}
-                  title={
-                    paused
-                      ? t("taskFrames.paused")
-                      : phase === "done"
-                        ? t("taskFrames.banner.done", { branch: "main" })
-                        : t(`taskFrames.banner.${phase}`)
-                  }
-                  body={
-                    paused
-                      ? undefined
-                      : phase === "running"
-                        ? t("taskFrames.bannerBody.running", { provider })
-                        : t(`taskFrames.bannerBody.${phase}`)
-                  }
-                />
+                <TaskPhaseAlert phase={phase} paused={paused} provider={provider} />
               )}
               {phase === "failed" && (
                 <TextArea
@@ -750,7 +779,7 @@ export function TaskDetailSheet({
               onChange={(event) => {
                 const next = phases.find((value) => value === event.currentTarget.value);
                 if (next !== undefined) {
-                  setPhase(next);
+                  setProgress(next);
                   setActionNote("");
                   setNextInstructions("");
                   setTab("overview");

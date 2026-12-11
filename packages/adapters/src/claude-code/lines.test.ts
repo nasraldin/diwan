@@ -1,7 +1,15 @@
+import { setImmediate } from "node:timers/promises";
+
 import { describe, expect, it } from "vitest";
 
-import { OUTPUT_LINE_MAX_CHARS } from "../process.js";
-import { ASSEMBLED_LINE_MAX_CHARS, LineAssembler, LogJoiner, omittedLine } from "./lines.js";
+import { AgentProcess, OUTPUT_LINE_MAX_CHARS } from "../process.js";
+import {
+  ASSEMBLED_LINE_MAX_CHARS,
+  LineAssembler,
+  LogJoiner,
+  omittedLine,
+  recordOutput,
+} from "./lines.js";
 import {
   isSupportedClaudeCode,
   parseClaudeCodeVersion,
@@ -136,6 +144,35 @@ describe("LogJoiner", () => {
     expect(writes).toEqual([omittedLine(big.length), "after"]);
     expect([...joiner.push(cut("x")), ...joiner.flush()]).toEqual(["x"]);
   });
+});
+
+it("records the real child's complete log lines before the parser receives the next message", async () => {
+  const output =
+    `process.stdout.write("x".repeat(${String(LIMIT)}) + " tail\\nnext\\n");` +
+    'process.stderr.write("last diagnostic");';
+  const agent = await AgentProcess.start(process.execPath, ["-e", output], {
+    cwd: process.cwd(),
+    env: {},
+  });
+  const stdout: string[] = [];
+  const stderr: string[] = [];
+  let writing = false;
+  const recorded = recordOutput(agent.output(), async (stream, line) => {
+    expect(writing).toBe(false);
+    writing = true;
+    await setImmediate();
+    (stream === "stdout" ? stdout : stderr).push(line);
+    writing = false;
+  });
+  for await (const piece of recorded) {
+    if (piece.stream === "stdout" && piece.line === "next") {
+      expect(stdout.map((line) => line.length)).toEqual([LIMIT + 5, 4]);
+      expect(stdout[0]?.endsWith(" tail")).toBe(true);
+    }
+  }
+  expect(await agent.exited).toMatchObject({ code: 0 });
+  expect(stdout.at(-1)).toBe("next");
+  expect(stderr).toEqual(["last diagnostic"]);
 });
 
 describe("Claude Code version pin", () => {

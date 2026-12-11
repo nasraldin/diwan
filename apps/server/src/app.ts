@@ -206,7 +206,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
     hub: deps.runners.hub,
     eventLog: deps.eventLog,
     now: deps.now,
-    onRevoked: (runnerId, tx) => pauseRevokedRuns(deps.runs, deps.eventLog, runnerId, tx),
+    onRevoked: (runnerId, tx) => pauseRevokedRuns(deps.runs, runnerId, tx),
   });
   registerRunRoutes(app, {
     runs: deps.runs,

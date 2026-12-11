@@ -22,6 +22,7 @@ import (
 	domainv1 "node/internal/gen/app/domain/v1"
 	eventsv1 "node/internal/gen/app/events/v1"
 	"node/internal/gen/app/events/v1/eventsv1connect"
+	peoplev1 "node/internal/gen/app/people/v1"
 )
 
 // The cases of apps/server/src/routes/events.test.ts, carried by name, over Connect: the stream is
@@ -434,6 +435,104 @@ func TestSessionChecksOnAnOpenStream(t *testing.T) {
 	})
 }
 
+func TestDeviceRevocationKeepsTheSessionAndStreamWhenTheEventCannotCommit(t *testing.T) {
+	e := newEventNode(t)
+	e.server.Heartbeat = time.Hour
+	in := e.signUpOwner(t)
+	token := in.GetTokens().GetAccessToken()
+	ctx := as(t.Context(), token)
+	r := e.open(t, token, 0)
+	_, before := r.eventsUntilCaughtUp(t)
+	request := &devicesv1.RevokeDeviceRequest{DeviceId: in.GetDeviceId()}
+
+	if _, err := e.pool.Exec(ctx, `ALTER TABLE events ADD CONSTRAINT refuse_device_update CHECK (type <> 'device.updated') NOT VALID`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.devices.RevokeDevice(ctx, request); connect.CodeOf(err) != connect.CodeInternal {
+		t.Fatalf("revoke with event log refusal: %v", err)
+	}
+	if _, err := e.devices.ListDevices(ctx, &devicesv1.ListDevicesRequest{}); err != nil {
+		t.Fatalf("the failed revoke ended the session: %v", err)
+	}
+	if head, err := e.log.Head(ctx); err != nil || head != before {
+		t.Fatalf("event cursor after rollback: %d, %v", head, err)
+	}
+
+	if _, err := e.pool.Exec(ctx, `ALTER TABLE events DROP CONSTRAINT refuse_device_update`); err != nil {
+		t.Fatal(err)
+	}
+	e.appendDevices(t, 1, "After the rolled-back revocation")
+	if got := r.liveEvents(t, 1); !slices.Equal(got, []int64{before + 1}) {
+		t.Fatalf("the stream missed the next event: %v", got)
+	}
+	if _, err := e.devices.RevokeDevice(ctx, request); err != nil {
+		t.Fatalf("retry device revocation: %v", err)
+	}
+	if err := r.ended(t); codeOf(err) != CodeUnauthorized {
+		t.Fatalf("the stream did not end on committed revocation: %v", err)
+	}
+}
+
+func TestRemovingMemberKeepsAccessAndTwoStepIfTheirCredentialsCannotBeDeleted(t *testing.T) {
+	e := newEventNode(t)
+	e.server.Heartbeat = time.Hour
+	ctx := t.Context()
+	owner := as(ctx, e.signUpOwner(t).GetTokens().GetAccessToken())
+	const email = "member@example.com"
+	const password = "a different long passphrase"
+	invitation, err := e.people.Invite(owner, &peoplev1.InviteRequest{Email: email, Role: "member"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	joined, err := e.people.AcceptInvitation(ctx, &peoplev1.AcceptInvitationRequest{
+		Token: invitation.GetToken(), FullName: "Sam Member", PreferredName: "Sam", Password: password, Device: mac,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	token := joined.GetSignIn().GetTokens().GetAccessToken()
+	member := as(ctx, token)
+	e.enableTOTP(t, token)
+	r := e.open(t, token, 0)
+	_, before := r.eventsUntilCaughtUp(t)
+	request := &peoplev1.RemovePersonRequest{PersonId: joined.GetPerson().GetId()}
+
+	// Fail the removal at its last credential deletion, after it has changed the devices and sessions.
+	if _, err := e.pool.Exec(ctx, `CREATE TABLE retained_totp (id uuid REFERENCES secrets (id))`); err != nil {
+		t.Fatal(err)
+	}
+	insert, err := e.pool.Exec(ctx, `INSERT INTO retained_totp SELECT id FROM secrets WHERE purpose = 'totp'`)
+	if err != nil || insert.RowsAffected() != 1 {
+		t.Fatalf("retain the member's active two-step secret: %v", err)
+	}
+
+	if _, err := e.people.RemovePerson(owner, request); connect.CodeOf(err) != connect.CodeInternal {
+		t.Fatalf("remove with a referenced credential: %v", err)
+	}
+	if _, err := e.devices.ListDevices(member, &devicesv1.ListDevicesRequest{}); err != nil {
+		t.Fatalf("the failed removal revoked the member's session: %v", err)
+	}
+	if _, err := e.auth.SignInWithPassword(ctx, &authv1.SignInWithPasswordRequest{
+		Email: email, Password: password, Device: imac,
+	}); codeOf(err) != CodeTotpRequired {
+		t.Fatalf("the failed removal changed the member's two-step sign-in: %v", err)
+	}
+	e.appendDevices(t, 1, "After the rolled-back removal")
+	if got := r.liveEvents(t, 1); !slices.Equal(got, []int64{before + 1}) {
+		t.Fatalf("the member's stream missed the next event: %v", got)
+	}
+
+	if _, err := e.pool.Exec(ctx, `DROP TABLE retained_totp`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.people.RemovePerson(owner, request); err != nil {
+		t.Fatalf("retry removing the member: %v", err)
+	}
+	if err := r.ended(t); codeOf(err) != CodeUnauthorized {
+		t.Fatalf("the successful removal did not close the member's stream: %v", err)
+	}
+}
+
 func waitFor(t *testing.T, ok func() bool, msg string) {
 	t.Helper()
 	deadline := time.Now().Add(10 * time.Second)
@@ -536,6 +635,49 @@ func TestAuthEventsArePublishedAsTheContractSays(t *testing.T) {
 	f := owner.GetPayload().GetFields()
 	if owner == nil || !f["twoStepEnabled"].GetBoolValue() || f["email"].GetStringValue() != "owner@example.com" || f["workingHours"].GetStructValue() == nil {
 		t.Fatalf("owner.updated: %v", owner)
+	}
+}
+
+func TestDisablingTwoStepPreservesSignInPolicyUntilTheOwnerUpdateCommits(t *testing.T) {
+	e := newEventNode(t)
+	token := e.signUpOwner(t).GetTokens().GetAccessToken()
+	e.addPasskey(t, token)
+	secret, _ := e.enableTOTP(t, token)
+	e.clock.Advance(30 * time.Second)
+	ctx := as(t.Context(), token)
+	request := &authv1.DisableTotpRequest{Code: e.codeNow(t, secret)}
+	r := e.open(t, token, 0)
+	_, before := r.eventsUntilCaughtUp(t)
+
+	if _, err := e.pool.Exec(ctx, `ALTER TABLE events ADD CONSTRAINT refuse_owner_update CHECK (type <> 'owner.updated') NOT VALID`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.auth.DisableTotp(ctx, request); connect.CodeOf(err) != connect.CodeInternal {
+		t.Fatalf("disable two-step with an unavailable event log: %v", err)
+	}
+	if _, err := e.newDeviceSignIn(t, ""); codeOf(err) != CodeTotpRequired {
+		t.Fatalf("new device no longer requires two-step after rollback: %v", err)
+	}
+	if head, err := e.log.Head(ctx); err != nil || head != before {
+		t.Fatalf("event cursor after failed disable: %d, %v", head, err)
+	}
+
+	if _, err := e.pool.Exec(ctx, `ALTER TABLE events DROP CONSTRAINT refuse_owner_update`); err != nil {
+		t.Fatal(err)
+	}
+	off, err := e.auth.DisableTotp(ctx, request)
+	if err != nil || off.GetTwoStepEnabled() {
+		t.Fatalf("retry disabling two-step: %v", err)
+	}
+	event := r.next(t).GetEvent()
+	payload := event.GetPayload().GetFields()
+	enabled, present := payload["twoStepEnabled"]
+	if event.GetType() != "owner.updated" || int64(event.GetSeq()) != before+1 || !present || enabled.GetBoolValue() ||
+		len(payload["passkeys"].GetListValue().GetValues()) != 1 {
+		t.Fatal("the committed owner update did not show two-step disabled with the existing passkey")
+	}
+	if _, err := e.newDeviceSignIn(t, ""); err != nil {
+		t.Fatalf("new device still needs two-step after the update committed: %v", err)
 	}
 }
 

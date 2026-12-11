@@ -220,10 +220,12 @@ export function UsageView({
           </span>
         )}
       </div>
-      <div className="dw-usage__periods" role="group" aria-label={t("usage.periodGroup")}>
+      <fieldset className="dw-usage__periods">
+        <legend className="dw-visually-hidden">{t("usage.periodGroup")}</legend>
         <CapsuleButton
           variant={period === "today" ? "Prominent" : "Glass"}
           size="MD"
+          aria-pressed={period === "today"}
           onClick={() => {
             setPeriod("today");
           }}
@@ -233,6 +235,7 @@ export function UsageView({
         <CapsuleButton
           variant={period === "7d" ? "Prominent" : "Glass"}
           size="MD"
+          aria-pressed={period === "7d"}
           onClick={() => {
             setPeriod("7d");
           }}
@@ -242,13 +245,14 @@ export function UsageView({
         <CapsuleButton
           variant={period === "30d" ? "Prominent" : "Glass"}
           size="MD"
+          aria-pressed={period === "30d"}
           onClick={() => {
             setPeriod("30d");
           }}
         >
           30d
         </CapsuleButton>
-      </div>
+      </fieldset>
       {period !== "today" && (
         <InlineAlert
           tone="Info"
@@ -315,6 +319,7 @@ function UsageBody({
   const runBars = summary.runs.slice(0, 8).map((run) => {
     const usdVal = run.usage.exactCostUsd + run.usage.estimatedCostUsd;
     return {
+      id: run.runId,
       label: run.taskKey,
       segments: [
         { series: 1 as const, value: run.usage.estimatedCostUsd },
@@ -327,6 +332,7 @@ function UsageBody({
     ...(totals.estimatedCostUsd > 0
       ? [
           {
+            key: "subscriptions",
             series: 1 as const,
             value: totals.estimatedCostUsd,
             label: t("usage.billing.subscriptions"),
@@ -334,7 +340,14 @@ function UsageBody({
         ]
       : []),
     ...(totals.exactCostUsd > 0
-      ? [{ series: 2 as const, value: totals.exactCostUsd, label: t("usage.billing.api") }]
+      ? [
+          {
+            key: "api",
+            series: 2 as const,
+            value: totals.exactCostUsd,
+            label: t("usage.billing.api"),
+          },
+        ]
       : []),
   ];
   return (
@@ -389,7 +402,7 @@ function UsageBody({
           centerValue={cost.value}
           segments={donutSegments}
           series={donutSegments.map((s) => ({
-            key: s.label,
+            key: s.key,
             label: s.label,
             colorToken: s.series,
           }))}

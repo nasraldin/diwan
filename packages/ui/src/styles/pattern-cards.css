@@ -209,7 +209,10 @@
 
 .dw-assistant-header__modes {
   display: inline-flex;
+  min-inline-size: 0;
+  margin: 0;
   padding: 2px;
+  border: 0;
   border-radius: var(--ds-radius-full);
   background: var(--ds-bg-muted);
 }

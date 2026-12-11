@@ -148,9 +148,10 @@ const sampleAccounts = [
     name: "Claude API · work",
     provider: "Claude",
     auth: "key",
-    state: "disabled",
+    state: "active",
+    disabled: true,
     slots: 0,
-    usage: "disabled",
+    usage: "new",
     share: 0,
   },
 ] as const;
@@ -160,11 +161,26 @@ type Account = Readonly<{
   name: string;
   provider: AvatarProvider;
   auth: "subscription" | "key";
-  state: "active" | "cooling" | "failed" | "disabled";
+  state: "active" | "cooling" | "failed";
+  disabled?: boolean;
   slots: number;
   usage: string;
   share: number;
 }>;
+
+const accountTone = {
+  active: "success",
+  cooling: "warning",
+  failed: "danger",
+  disabled: "neutral",
+} as const satisfies Record<Account["state"] | "disabled", string>;
+
+const newAccount = { auth: "key", provider: "Gemini", storage: "mac" } as const;
+
+function machineStatus(online: boolean, draining: boolean): string {
+  if (draining) return "installation.draining";
+  return online ? "runner.state.online" : "runner.state.offline";
+}
 
 const runs = [
   {
@@ -251,8 +267,8 @@ export function AgentsPreview({
   const [draft, setDraft] = useState(defaultProfile);
   const [accounts, setAccounts] = useState<readonly Account[]>(sampleAccounts);
   const [checkedAccount, setCheckedAccount] = useState<string>();
-  const [auth, setAuth] = useState<Account["auth"]>("key");
-  const [provider, setProvider] = useState<AvatarProvider>("Gemini");
+  const [auth, setAuth] = useState<Account["auth"]>(newAccount.auth);
+  const [provider, setProvider] = useState<AvatarProvider>(newAccount.provider);
   const [accountName, setAccountName] = useState("");
   const [secretPresent, setSecretPresent] = useState(false);
   const [secretVisible, setSecretVisible] = useState(false);
@@ -260,9 +276,18 @@ export function AgentsPreview({
   const [paused, setPaused] = useState<readonly string[]>([]);
   const [draining, setDraining] = useState<readonly string[]>([]);
   const [upgraded, setUpgraded] = useState<readonly string[]>([]);
-  const [storage, setStorage] = useState("mac");
+  const [storage, setStorage] = useState<string>(newAccount.storage);
 
   const label = (id: string) => profileNames[id] ?? t(`agentScenes.role.${id}`);
+  function profileRole(id: string): string {
+    if (id === "builder") return t("agentScenes.implementer");
+    return t(`agentScenes.role.${profileNames[id] ? "builder" : id}`);
+  }
+  function toggleRunPause(runId: string): void {
+    setPaused((items) =>
+      items.includes(runId) ? items.filter((id) => id !== runId) : [...items, runId],
+    );
+  }
   const providerFor = (id: string): AvatarProvider =>
     accounts.find((item) => item.id === id)?.provider ?? "Codex";
   const accountOptions = accounts.map(({ id, name }) => (
@@ -273,6 +298,9 @@ export function AgentsPreview({
   const resetAccount = () => {
     setAddStep(0);
     setAccountName("");
+    setAuth(newAccount.auth);
+    setProvider(newAccount.provider);
+    setStorage(newAccount.storage);
     setSecretPresent(false);
     setSecretVisible(false);
   };
@@ -347,6 +375,7 @@ export function AgentsPreview({
               id,
               cells: [
                 <button
+                  key="profile"
                   type="button"
                   className="dw-member-name"
                   onClick={() => {
@@ -357,15 +386,11 @@ export function AgentsPreview({
                 >
                   <AgentChip provider={providerFor(profile.primary)} agentName={label(id)} />
                 </button>,
-                t(
-                  id === "builder"
-                    ? "agentScenes.implementer"
-                    : "agentScenes.role." + (profileNames[id] ? "builder" : id),
-                ),
-                <div
+                profileRole(id),
+                <fieldset
+                  key="chain"
                   className="dw-agent-preview-chain"
                   aria-label={t("agentScenes.chain")}
-                  role="group"
                 >
                   {[profile.primary, ...profile.fallbacks].map((account, index) => (
                     <span key={account} title={account}>
@@ -374,10 +399,10 @@ export function AgentsPreview({
                       <span className="dw-visually-hidden">{account}</span>
                     </span>
                   ))}
-                </div>,
-                <bdi>{profile.skills ? (skillsByRole[id] ?? 1) : 0}</bdi>,
-                <bdi>{profile.concurrency}</bdi>,
-                <bdi dir="ltr">{`$${profile.budget}`}</bdi>,
+                </fieldset>,
+                <bdi key="routing">{profile.skills ? (skillsByRole[id] ?? 1) : 0}</bdi>,
+                <bdi key="approval">{profile.concurrency}</bdi>,
+                <bdi key="limit" dir="ltr">{`$${profile.budget}`}</bdi>,
                 profile.scope === "project" ? (
                   <>
                     {t("management.profile.project")} · <bdi>Ajrly</bdi>
@@ -392,90 +417,76 @@ export function AgentsPreview({
         {tab === "accounts" && (
           <div className="dw-installation-table">
             <ul className="dw-agent-preview-accounts">
-              {accounts.map((item) => (
-                <li key={item.id}>
-                  <div className="dw-agent-preview-account">
-                    <Avatar provider={item.provider} />
-                    <div className="dw-agent-preview-meta">
-                      <strong>
-                        <bdi>{item.name}</bdi>
-                      </strong>
-                      <Tag>{t(`agentFrames.auth.${item.auth}`)}</Tag>
+              {accounts.map((item) => {
+                const state = item.disabled === true ? "disabled" : item.state;
+                return (
+                  <li key={item.id}>
+                    <div className="dw-agent-preview-account">
+                      <Avatar provider={item.provider} />
+                      <div className="dw-agent-preview-meta">
+                        <strong>
+                          <bdi>{item.name}</bdi>
+                        </strong>
+                        <Tag>{t(`agentFrames.auth.${item.auth}`)}</Tag>
+                      </div>
                     </div>
-                  </div>
-                  <div>
-                    <Tag
-                      tone={
-                        item.state === "active"
-                          ? "success"
-                          : item.state === "cooling"
-                            ? "warning"
-                            : item.state === "failed"
-                              ? "danger"
-                              : "neutral"
-                      }
-                    >
-                      {t(`agentScenes.account.${item.state}`)}
-                    </Tag>
-                  </div>
-                  <div className="dw-agent-preview-meta">
-                    {(item.state === "active" || item.state === "cooling") && (
-                      <Progress
-                        value={item.share}
-                        tone={item.state === "cooling" ? "Warning" : "Running"}
+                    <div>
+                      <Tag tone={accountTone[state]}>{t(`agentScenes.account.${state}`)}</Tag>
+                    </div>
+                    <div className="dw-agent-preview-meta">
+                      {(state === "active" || state === "cooling") && (
+                        <Progress
+                          value={item.share}
+                          tone={state === "cooling" ? "Warning" : "Running"}
+                        />
+                      )}
+                      <span>
+                        {t(
+                          `agentScenes.accountNote.${state === "disabled" ? "disabled" : item.usage}`,
+                        )}
+                      </span>
+                    </div>
+                    <span>
+                      {state === "disabled" ? "—" : t("agentScenes.slots", { count: item.slots })}
+                    </span>
+                    <div className="dw-review-actions">
+                      <CapsuleButton
+                        disabled={state === "disabled"}
+                        onClick={() => {
+                          setCheckedAccount(item.id);
+                        }}
+                      >
+                        {t("agentScenes.test")}
+                      </CapsuleButton>
+                      <CapsuleButton
+                        variant="Plain"
+                        onClick={() => {
+                          setCheckedAccount(undefined);
+                          setAccounts((all) =>
+                            all.map((account) =>
+                              account.id === item.id
+                                ? { ...account, disabled: account.disabled !== true }
+                                : account,
+                            ),
+                          );
+                        }}
+                      >
+                        {t(state === "disabled" ? "agentFrames.enable" : "agentFrames.disable")}
+                      </CapsuleButton>
+                    </div>
+                    {checkedAccount === item.id && (
+                      <InlineAlert
+                        tone={state === "failed" ? "Error" : "Info"}
+                        title={t(
+                          state === "failed"
+                            ? "agentScenes.accountNote.failed"
+                            : "agentScenes.testDone",
+                        )}
                       />
                     )}
-                    <span>
-                      {t(
-                        `agentScenes.accountNote.${item.state === "disabled" ? "disabled" : item.usage === "disabled" ? "new" : item.usage}`,
-                      )}
-                    </span>
-                  </div>
-                  <span>
-                    {item.state === "disabled"
-                      ? "—"
-                      : t("agentScenes.slots", { count: item.slots })}
-                  </span>
-                  <div className="dw-review-actions">
-                    <CapsuleButton
-                      disabled={item.state === "disabled"}
-                      onClick={() => {
-                        setCheckedAccount(item.id);
-                      }}
-                    >
-                      {t("agentScenes.test")}
-                    </CapsuleButton>
-                    <CapsuleButton
-                      variant="Plain"
-                      onClick={() => {
-                        setCheckedAccount(undefined);
-                        setAccounts((all) =>
-                          all.map((account) =>
-                            account.id === item.id
-                              ? {
-                                  ...account,
-                                  state: account.state === "disabled" ? "active" : "disabled",
-                                }
-                              : account,
-                          ),
-                        );
-                      }}
-                    >
-                      {t(item.state === "disabled" ? "agentFrames.enable" : "agentFrames.disable")}
-                    </CapsuleButton>
-                  </div>
-                  {checkedAccount === item.id && (
-                    <InlineAlert
-                      tone={item.state === "failed" ? "Error" : "Info"}
-                      title={t(
-                        item.state === "failed"
-                          ? "agentScenes.accountNote.failed"
-                          : "agentScenes.testDone",
-                      )}
-                    />
-                  )}
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}
@@ -522,11 +533,7 @@ export function AgentsPreview({
                           paused.includes(run.id) ? "run.action.resume" : "run.action.pause",
                         ),
                         onClick: () => {
-                          setPaused((items) =>
-                            items.includes(run.id)
-                              ? items.filter((id) => id !== run.id)
-                              : [...items, run.id],
-                          );
+                          toggleRunPause(run.id);
                         },
                       }}
                     />
@@ -560,13 +567,7 @@ export function AgentsPreview({
                       <bdi dir="ltr">{item.system}</bdi>
                     </div>
                     <Tag tone={item.online ? "success" : "neutral"}>
-                      {t(
-                        draining.includes(item.id)
-                          ? "installation.draining"
-                          : item.online
-                            ? "runner.state.online"
-                            : "runner.state.offline",
-                      )}
+                      {t(machineStatus(item.online, draining.includes(item.id)))}
                     </Tag>
                   </div>
                   <div className="dw-review-actions">
@@ -818,6 +819,7 @@ export function AgentsPreview({
             <label className="dw-select-field">
               <span>{t("management.provider")}</span>
               <select
+                aria-label={t("management.provider")}
                 value={provider}
                 disabled={addStep > 1}
                 onChange={(event) => {
@@ -839,6 +841,7 @@ export function AgentsPreview({
               <label className="dw-select-field">
                 <span>{t("agentFrames.authMethod")}</span>
                 <select
+                  aria-label={t("agentFrames.authMethod")}
                   value={auth}
                   onChange={(event) => {
                     setAuth(event.currentTarget.value === "key" ? "key" : "subscription");
@@ -886,6 +889,7 @@ export function AgentsPreview({
               <label className="dw-select-field">
                 <span>{t("agentScenes.storage")}</span>
                 <select
+                  aria-label={t("agentScenes.storage")}
                   value={storage}
                   onChange={(event) => {
                     setStorage(event.currentTarget.value);

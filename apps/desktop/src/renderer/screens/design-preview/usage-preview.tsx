@@ -15,7 +15,7 @@ import {
   Tag,
   TextField,
 } from "@diwan/ui";
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 
 import { useT } from "../../i18n.js";
 import { navigateWithinWorkflow } from "../../route.js";
@@ -94,6 +94,44 @@ function money(amount: number): string {
   return `$${amount.toFixed(2)}`;
 }
 
+const sampleProjectSpend = { ajrly: 14.1, auvra: 4.3 } as const;
+const sampleTotalSpend = 18.4;
+type UsageProject = keyof typeof sampleProjectSpend;
+type UsageScope = UsageProject | "all";
+
+function projectCost(total: number, project: UsageProject, scope: UsageScope): number {
+  if (scope === "all") return (total * sampleProjectSpend[project]) / sampleTotalSpend;
+  return project === scope ? total : 0;
+}
+
+function UsageMetrics({
+  rows,
+  loading,
+  empty,
+}: Readonly<{
+  rows: readonly { title: string; value: string; caption: string }[];
+  loading: boolean;
+  empty: boolean;
+}>): React.JSX.Element {
+  if (loading) {
+    return (
+      <div className="dw-usage-overview-metrics">
+        {rows.map(({ title }) => (
+          <Skeleton key={title} shape="card" />
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="dw-usage-overview-metrics">
+      {rows.map(({ title, value, caption }) => {
+        const details = empty ? {} : { caption };
+        return <KpiTile key={title} label={title} value={value} {...details} />;
+      })}
+    </div>
+  );
+}
+
 function UsageAccounts({ loading }: Readonly<{ loading: boolean }>): React.JSX.Element {
   const { t } = useT();
   return (
@@ -123,19 +161,165 @@ function UsageAccounts({ loading }: Readonly<{ loading: boolean }>): React.JSX.E
   );
 }
 
+interface UsageDates {
+  start: string;
+  end: string;
+}
+
+function UsagePeriodPicker({
+  period,
+  setPeriod,
+  dates,
+  setDates,
+  dateRange,
+}: Readonly<{
+  period: Period;
+  setPeriod: (period: Period) => void;
+  dates: UsageDates;
+  setDates: (dates: UsageDates) => void;
+  dateRange: string;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const [pickDates, setPickDates] = useState(false);
+  const label = (id: string) => t(`usageScenes.${id}`);
+  return (
+    <div className="dw-review-fields">
+      <CapsuleButton
+        icon="Clock"
+        variant="Glass"
+        aria-expanded={pickDates}
+        onClick={() => {
+          setPickDates(!pickDates);
+        }}
+      >
+        {dateRange}
+      </CapsuleButton>
+      {pickDates && (
+        <div className="dw-review-actions">
+          <TextField
+            type="date"
+            label={label("from")}
+            value={dates.start}
+            max={dates.end}
+            onChange={(event) => {
+              const start = event.currentTarget.value;
+              if (start && start <= dates.end) setDates({ ...dates, start });
+            }}
+          />
+          <TextField
+            type="date"
+            label={label("to")}
+            value={dates.end}
+            min={dates.start}
+            onChange={(event) => {
+              const end = event.currentTarget.value;
+              if (end && end >= dates.start) setDates({ ...dates, end });
+            }}
+          />
+          <CapsuleButton
+            disabled={dates.start > dates.end}
+            onClick={() => {
+              setPeriod("custom");
+              setPickDates(false);
+            }}
+          >
+            {t("common.save")}
+          </CapsuleButton>
+        </div>
+      )}
+      <Tabs
+        idPrefix="usage-window"
+        label={t("usage.periodGroup")}
+        items={periods.map((id) => ({
+          id,
+          label: id === "today" ? t("management.usage.period1") : label(`period.${id}`),
+        }))}
+        selected={period}
+        onSelect={(id) => {
+          setPeriod(id);
+          setPickDates(id === "custom");
+        }}
+      />
+    </div>
+  );
+}
+
+function UsageHistory({
+  display,
+  frame,
+  data,
+  subscriptions,
+  api,
+}: Readonly<{
+  display: "daily" | "cumulative" | "table";
+  frame: Pick<
+    ComponentProps<typeof BarChart>,
+    | "state"
+    | "emptyTitle"
+    | "emptyBody"
+    | "errorTitle"
+    | "errorMessage"
+    | "unavailableMessage"
+    | "retryLabel"
+    | "onRetry"
+  >;
+  data: ComponentProps<typeof BarChart>["data"];
+  subscriptions: number;
+  api: number;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const label = (id: string) => t(`usageScenes.${id}`);
+  const historyTitle = display === "daily" ? label("perDay") : t("management.usage.cumulative");
+  const showTotal = frame.state === "ready" || frame.state === "unavailable";
+  const historyValue = showTotal ? { value: money(subscriptions + api) } : {};
+  return display === "table" && frame.state === "ready" ? (
+    <InstallationTable
+      label={label("perDay")}
+      columns={[t("usageFrames.date"), t("usage.kpi.cost")]}
+      rows={data.map(({ label, displayValue }) => ({
+        id: label,
+        cells: [
+          label,
+          <bdi key="cost" dir="ltr">
+            {displayValue}
+          </bdi>,
+        ],
+      }))}
+    />
+  ) : (
+    <BarChart
+      {...frame}
+      title={historyTitle}
+      {...historyValue}
+      data={data}
+      series={[
+        {
+          key: "subscriptions",
+          label: `${t("usage.billing.subscriptions")} · ${money(subscriptions)}`,
+          colorToken: 1,
+        },
+        {
+          key: "api",
+          label: `${t("usage.billing.api")} · ${money(api)}`,
+          colorToken: 2,
+        },
+      ]}
+    />
+  );
+}
+
 export function UsagePreview({
   initialTab,
 }: Readonly<{ initialTab?: string | undefined }> = {}): React.JSX.Element {
   const { t, intl } = useT();
   const [tab, setTab] = useState<UsageTab>(usageTabs.find((id) => id === initialTab) ?? "overview");
   const [period, setPeriod] = useState<Period>("week");
-  const [project, setProject] = useState("all");
+  const [project, setProject] = useState<UsageScope>("all");
   const [state, setState] = useState<ChartState>("ready");
   const [display, setDisplay] = useState<"daily" | "cumulative" | "table">("daily");
   const [limit, setLimit] = useState(25);
   const [edit, setEdit] = useState(false);
   const [dates, setDates] = useState({ start: "2026-09-01", end: "2026-09-07" });
-  const [pickDates, setPickDates] = useState(false);
   const label = (id: string) => t(`usageScenes.${id}`);
   const empty = state === "zero" || state === "empty";
   const loading = state === "loading";
@@ -157,7 +341,11 @@ export function UsagePreview({
   const tick = new Intl.DateTimeFormat(intl, { month: "short", day: "numeric", timeZone: "UTC" });
   const dateRange =
     first === last ? formatter.format(date(first)) : formatter.formatRange(date(first), date(last));
-  const share = project === "all" ? 1 : project === "ajrly" ? 14.1 / 18.4 : 4.3 / 18.4;
+  const shownRange =
+    empty && period === "week"
+      ? formatter.formatRange(date(dates.start), date(dates.end))
+      : dateRange;
+  const share = project === "all" ? 1 : sampleProjectSpend[project] / sampleTotalSpend;
   const initial = first === "2026-10-30" ? baseCharges.length - 1 : 0;
   const samples = Array.from({ length: numberOfDays }, (_, index) => {
     const day = baseCharges[(index + initial) % baseCharges.length] ?? baseCharges[0];
@@ -200,7 +388,8 @@ export function UsagePreview({
   };
   const showBudget = tab === "budget";
   const ajrlySpend = showBudget ? 25 : 6.2;
-  const reached = showBudget && limit <= ajrlySpend;
+  const canEditBudget = showBudget && project !== "auvra";
+  const reached = canEditBudget && limit <= ajrlySpend;
   const budgets = (
     <section className="dw-review-fields">
       <h2 className="dw-type-title-s dw-task-title">{label("budgets")}</h2>
@@ -220,7 +409,7 @@ export function UsagePreview({
             remainingValue={money(Math.max(0, max - used))}
           />
         ))}
-      {showBudget && !reached && (
+      {canEditBudget && !reached && (
         <CapsuleButton
           variant="Glass"
           onClick={() => {
@@ -260,7 +449,8 @@ export function UsagePreview({
           <select
             value={project}
             onChange={(event) => {
-              setProject(event.currentTarget.value);
+              const scope = event.currentTarget.value;
+              if (scope === "all" || scope === "ajrly" || scope === "auvra") setProject(scope);
             }}
           >
             <option value="all">{t("usageFrames.workspace")}</option>
@@ -269,66 +459,13 @@ export function UsagePreview({
           </select>
         </label>
       </PreviewHeading>
-      <div className="dw-review-fields">
-        <CapsuleButton
-          icon="Clock"
-          variant="Glass"
-          aria-expanded={pickDates}
-          onClick={() => {
-            setPickDates(!pickDates);
-          }}
-        >
-          {empty && period === "week"
-            ? formatter.formatRange(date(dates.start), date(dates.end))
-            : dateRange}
-        </CapsuleButton>
-        {pickDates && (
-          <div className="dw-review-actions">
-            <TextField
-              type="date"
-              label={label("from")}
-              value={dates.start}
-              max={dates.end}
-              onChange={(event) => {
-                const start = event.currentTarget.value;
-                if (start && start <= dates.end) setDates({ ...dates, start });
-              }}
-            />
-            <TextField
-              type="date"
-              label={label("to")}
-              value={dates.end}
-              min={dates.start}
-              onChange={(event) => {
-                const end = event.currentTarget.value;
-                if (end && end >= dates.start) setDates({ ...dates, end });
-              }}
-            />
-            <CapsuleButton
-              disabled={dates.start > dates.end}
-              onClick={() => {
-                setPeriod("custom");
-                setPickDates(false);
-              }}
-            >
-              {t("common.save")}
-            </CapsuleButton>
-          </div>
-        )}
-        <Tabs
-          idPrefix="usage-window"
-          label={t("usage.periodGroup")}
-          items={periods.map((id) => ({
-            id,
-            label: id === "today" ? t("management.usage.period1") : label(`period.${id}`),
-          }))}
-          selected={period}
-          onSelect={(id) => {
-            setPeriod(id);
-            setPickDates(id === "custom");
-          }}
-        />
-      </div>
+      <UsagePeriodPicker
+        period={period}
+        setPeriod={setPeriod}
+        dates={dates}
+        setDates={setDates}
+        dateRange={shownRange}
+      />
       <Tabs
         items={usageTabs.map((id) => ({ id, label: t(`management.usage.${id}`) }))}
         selected={tab}
@@ -355,54 +492,19 @@ export function UsagePreview({
                 primary={{ label: t("management.retry"), onClick: frame.onRetry }}
               />
             )}
-            <div className="dw-usage-overview-metrics">
-              {metricRows.map(({ title, value, caption }) =>
-                loading ? (
-                  <Skeleton key={title} shape="card" />
-                ) : (
-                  <KpiTile
-                    key={title}
-                    label={title}
-                    value={value}
-                    {...(!empty ? { caption } : {})}
-                  />
-                ),
-              )}
-            </div>
+            <UsageMetrics rows={metricRows} loading={loading} empty={empty} />
             <div className="dw-usage-overview-columns">
               <div className="dw-review-fields">
-                {display === "table" && state === "ready" ? (
-                  <InstallationTable
-                    label={label("perDay")}
-                    columns={[t("usageFrames.date"), t("usage.kpi.cost")]}
-                    rows={data.map(({ label, displayValue }) => ({
-                      id: label,
-                      cells: [label, <bdi dir="ltr">{displayValue}</bdi>],
-                    }))}
-                  />
-                ) : (
-                  <BarChart
-                    {...frame}
-                    title={display === "daily" ? label("perDay") : t("management.usage.cumulative")}
-                    {...(!empty && !loading && state !== "error" ? { value: money(total) } : {})}
-                    data={data}
-                    series={[
-                      {
-                        key: "subscriptions",
-                        label: `${t("usage.billing.subscriptions")} · ${money(subscriptions)}`,
-                        colorToken: 1,
-                      },
-                      {
-                        key: "api",
-                        label: `${t("usage.billing.api")} · ${money(api)}`,
-                        colorToken: 2,
-                      },
-                    ]}
-                  />
-                )}
+                <UsageHistory
+                  display={display}
+                  frame={frame}
+                  data={data}
+                  subscriptions={subscriptions}
+                  api={api}
+                />
                 {loading && (
-                  <p className="dw-type-caption" role="status">
-                    {label("loadingUsage")}
+                  <p className="dw-type-caption">
+                    <output>{label("loadingUsage")}</output>
                   </p>
                 )}
                 <div className="dw-review-actions">
@@ -433,15 +535,15 @@ export function UsagePreview({
                 value={money(total)}
                 segments={[
                   {
+                    key: "ajrly",
                     series: 1,
-                    value:
-                      project === "auvra" ? 0 : project === "ajrly" ? total : (total * 14.1) / 18.4,
+                    value: projectCost(total, "ajrly", project),
                     label: "Ajrly",
                   },
                   {
+                    key: "auvra",
                     series: 2,
-                    value:
-                      project === "ajrly" ? 0 : project === "auvra" ? total : (total * 4.3) / 18.4,
+                    value: projectCost(total, "auvra", project),
                     label: "Auvra",
                   },
                 ]}
@@ -465,6 +567,7 @@ export function UsagePreview({
                 id,
                 cells: [
                   <button
+                    key="task"
                     type="button"
                     className="dw-member-name"
                     onClick={() => {
@@ -474,8 +577,12 @@ export function UsagePreview({
                     <bdi>{id}</bdi> {t(title)}
                   </button>,
                   String(runs),
-                  <bdi dir="ltr">{providers}</bdi>,
-                  <bdi dir="ltr">{money(cost)}</bdi>,
+                  <bdi key="providers" dir="ltr">
+                    {providers}
+                  </bdi>,
+                  <bdi key="cost" dir="ltr">
+                    {money(cost)}
+                  </bdi>,
                 ],
               }))}
             />

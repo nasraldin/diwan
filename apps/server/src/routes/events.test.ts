@@ -79,6 +79,65 @@ describe("GET /v1/events/stream (WebSocket)", () => {
     await second.close();
   });
 
+  it("replays multiple pages in order before marking a new subscriber caught up", async () => {
+    const before = await server.eventLog.head();
+    const written = await server.eventLog.append(
+      Array.from({ length: 1_001 }, (_, index) =>
+        notification(`Pending update ${String(index + 1)}`),
+      ),
+    );
+    const client = new StreamClient(server.url, `?after=${String(before)}`, { headers });
+    try {
+      await client.until(() => client.frames.some((frame) => frame.kind === "caught_up"));
+      expect(client.seqs()).toEqual(written.map((event) => event.seq));
+      expect(client.frames.at(-1)).toEqual({ kind: "caught_up", lastSeq: before + written.length });
+      const [newEvent] = await server.eventLog.append(notification("Live update after replay"));
+      await client.until(() => client.frames.length === written.length + 2);
+      expect(client.frames.at(-1)).toEqual({ kind: "event", event: newEvent });
+    } finally {
+      await client.close();
+    }
+  });
+
+  it("interrupts replay at invalid stored data without delivering later events", async () => {
+    const own = await startTestServer();
+    try {
+      const liveHeaders = authHeaders((await signUpOwner(own)).tokens.accessToken);
+      const before = await own.eventLog.head();
+      const valid = await own.eventLog.append(
+        Array.from({ length: 500 }, () => notification("Previously stored update")),
+      );
+      const last = valid.at(-1);
+      if (last === undefined) throw new Error("Expected a full page of events");
+      const admin = new pg.Client({ connectionString: own.database.url });
+      await admin.connect();
+      try {
+        await admin.query(
+          "INSERT INTO events (seq, type, payload) VALUES ($1, 'task.updated', '{}'), ($2, $3, $4)",
+          [last.seq + 1, last.seq + 2, last.type, JSON.stringify(last.payload)],
+        );
+      } finally {
+        await admin.end();
+      }
+      const client = new StreamClient(own.url, `?after=${String(before)}`, {
+        headers: liveHeaders,
+      });
+      await client.until(() => client.closed !== undefined);
+      expect(client.closed?.code).toBe(1011);
+      expect(client.seqs()).toEqual(valid.map((event) => event.seq));
+      expect(client.frames.some((frame) => frame.kind === "caught_up")).toBe(false);
+
+      const resumed = new StreamClient(own.url, `?after=${String(last.seq)}`, {
+        headers: liveHeaders,
+      });
+      await resumed.until(() => resumed.closed !== undefined);
+      expect(resumed.closed?.code).toBe(1011);
+      expect(resumed.frames).toEqual([]);
+    } finally {
+      await own.stop();
+    }
+  });
+
   it("starts from the beginning when after is left out", async () => {
     const client = new StreamClient(server.url, "", { headers });
     await client.until(() => client.frames.some((frame) => frame.kind === "caught_up"));
@@ -205,6 +264,36 @@ describe("GET /v1/events", () => {
 });
 
 describe("session checks on an open stream", () => {
+  it("drops a client that stops answering pings and delivers the missed event after reconnect", async () => {
+    const own = await startTestServer({ streamPingIntervalMs: 400 });
+    try {
+      const { tokens } = await signUpOwner(own);
+      const liveHeaders = authHeaders(tokens.accessToken);
+      const checkpoint = await own.eventLog.head();
+      const cursor = `?after=${String(checkpoint)}`;
+      const stalled = new StreamClient(own.url, cursor, { headers: liveHeaders, autoPong: false });
+      const receiving = new StreamClient(own.url, cursor, { headers: liveHeaders });
+      await Promise.all([
+        stalled.until(() => stalled.frames.some((frame) => frame.kind === "caught_up")),
+        receiving.until(() => receiving.frames.some((frame) => frame.kind === "caught_up")),
+      ]);
+
+      await stalled.until(() => stalled.closed !== undefined);
+      expect(stalled.closed?.code).toBe(1006);
+      expect(receiving.closed).toBeUndefined();
+
+      const [written] = await own.eventLog.append(notification("While another client was away"));
+      await receiving.until(() => receiving.seqs().length > 0);
+      expect(receiving.seqs()).toEqual([written?.seq]);
+
+      const reconnected = new StreamClient(own.url, cursor, { headers: liveHeaders });
+      await reconnected.until(() => reconnected.frames.some((frame) => frame.kind === "caught_up"));
+      expect(reconnected.seqs()).toEqual([written?.seq]);
+    } finally {
+      await own.stop();
+    }
+  });
+
   it("an open stream closes with 4423 once the session idles past its lock", async () => {
     const clock = createTestClock();
     const own = await startTestServer({ clock, streamPingIntervalMs: 50 });

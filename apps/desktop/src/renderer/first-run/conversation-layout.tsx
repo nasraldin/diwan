@@ -188,13 +188,11 @@ export function ConversationLayout({
     }
   }, [state, actions]);
 
-  // Unreachable: the composer gets the address back, to fix and send again (48:6501).
-  const latestInput = useRef(state.serverInput);
-  latestInput.current = state.serverInput;
-  const serverState = state.server.state;
+  // Return the failed address to an empty composer so it can be corrected and sent again.
+  const failedAddress = state.server.state === "unreachable" ? state.serverInput : null;
   useEffect(() => {
-    if (serverState === "unreachable") setDraft(latestInput.current);
-  }, [serverState]);
+    if (failedAddress !== null) setDraft((current) => current || failedAddress);
+  }, [failedAddress]);
 
   const send = (typed: string) => {
     const intent = interpret(state, typed, options);

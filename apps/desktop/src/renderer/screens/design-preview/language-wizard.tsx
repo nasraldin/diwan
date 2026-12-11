@@ -41,11 +41,11 @@ export function LanguageWizard({
   const [search, setSearch] = useState("");
   const names = new Intl.DisplayNames(intl, { type: "language" });
   const query = search.trim().toLowerCase();
-  const matching = available.filter((entry) =>
+  const matching: readonly LanguagePack[] = available.filter((entry) =>
     `${entry} ${languages[entry]} ${names.of(entry) ?? ""}`.toLowerCase().includes(query),
   );
   const selectedHeading = headings[step] ?? "choose";
-  const canContinue = step !== 0 || matching.some((id) => id === pack);
+  const canContinue = step !== 0 || matching.includes(pack);
   const directionKey = (id: LanguagePack) => `languageScenes.direction.${languageDirection(id)}`;
   const methodLabel = (id: TranslationMethod) =>
     t(id === "import" ? "languagesPreview.load" : `languagesPreview.${id}`);
@@ -154,7 +154,7 @@ export function LanguageWizard({
               checked={method === id}
               title={methodLabel(id)}
               description={t(`languageScenes.method.${id}`)}
-              icon={id === "assistant" ? "Sparkle" : id === "import" ? "File Code" : "File Code"}
+              icon={id === "assistant" ? "Sparkle" : "File Code"}
               tag={id === "assistant" ? t("firstRun.tag.recommended") : undefined}
               onChange={setMethod}
             />

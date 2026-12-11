@@ -170,7 +170,7 @@ export const COLLECTIONS = {
 
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/;
 const CSS_SYNTAX = /^var\((--ds-[a-z0-9]+(?:-[a-z0-9]+)*)\)$/;
-const SWIFT_PREFIX = /^(Color\.dw|CGFloat\.dw|dwLanguage)\.([A-Za-z0-9_]+)$/;
+const SWIFT_PREFIX = /^(Color\.dw|CGFloat\.dw|dwLanguage)\.(\w+)$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

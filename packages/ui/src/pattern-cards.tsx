@@ -114,8 +114,9 @@ export function PolicyResolutionRow({
   reason,
   className,
 }: Readonly<PolicyResolutionRowProps>): React.JSX.Element {
-  const tone: TagTone =
-    state === "effective" ? "accent" : state === "inherited" ? "neutral" : "warning";
+  const tone: TagTone = (
+    { effective: "accent", inherited: "neutral", ignored: "warning" } as const
+  )[state];
   return (
     <div className={cx("dw-policy-res-row", className)} data-state={state}>
       <Tag tone={tone}>{scopeLabel}</Tag>
@@ -222,7 +223,8 @@ export function AssistantHeader({
         <Tag tone="neutral">{modeLabels.basic}</Tag>
       ) : (
         onModeChange && (
-          <div className="dw-assistant-header__modes" role="group">
+          <fieldset className="dw-assistant-header__modes">
+            <legend className="dw-visually-hidden">{title}</legend>
             {(["quick", "deep"] as const).map((m) => (
               <button
                 key={m}
@@ -237,7 +239,7 @@ export function AssistantHeader({
                 {modeLabels[m]}
               </button>
             ))}
-          </div>
+          </fieldset>
         )
       )}
     </div>
@@ -299,7 +301,7 @@ export function SourceChip({
   onClick,
   className,
 }: Readonly<SourceChipProps>): React.JSX.Element {
-  const icon: IconName = kind === "task" ? "Board" : kind === "run" ? "Play" : "Usage";
+  const icon: IconName = ({ task: "Board", run: "Play", usage: "Usage" } as const)[kind];
   return (
     <button type="button" className={cx("dw-source-chip", className)} onClick={onClick}>
       <Icon name={icon} size={13} />
@@ -423,7 +425,9 @@ export function ChecklistItem({
   const id = useId();
   const locked = state === "locked";
   const open = expanded && !locked && children !== undefined;
-  const icon: IconName = state === "done" ? "Check" : locked ? "Lock" : "Clock";
+  const icon: IconName = (
+    { done: "Check", locked: "Lock", active: "Clock", pending: "Clock" } as const
+  )[state];
   const header = (
     <>
       <span className="dw-checklist-item__badge" aria-hidden="true">
@@ -513,14 +517,15 @@ export function ProvisioningStep({
   detail,
   className,
 }: Readonly<ProvisioningStepProps>): React.JSX.Element {
-  const icon: IconName =
-    state === "done"
-      ? "Check"
-      : state === "failed"
-        ? "Close"
-        : state === "running"
-          ? "Activity"
-          : "Clock";
+  const icon: IconName = (
+    {
+      done: "Check",
+      failed: "Close",
+      running: "Activity",
+      pending: "Clock",
+      skipped: "Clock",
+    } as const
+  )[state];
   return (
     <div className={cx("dw-prov-step", className)} data-state={state}>
       <span className="dw-prov-step__icon">

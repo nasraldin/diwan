@@ -103,16 +103,23 @@ describe("repository paths in ActionContext (review fix)", () => {
     expect(ActionContext.safeParse({ ...minimal, paths: [path] }).success).toBe(true);
   });
 
-  it.each(["/etc/passwd", "\\\\server\\share", "C:/repo/a", "../outside", "a/../../b", ".", "./"])(
-    "refuses %s: absolute, escaping the repository, or no file at all",
-    (path) => {
-      expect(normaliseRepoPath(path)).toBeNull();
-      const issues = ActionContext.safeParse({ ...minimal, paths: [path] }).error?.issues ?? [];
-      expect(issues).toContainEqual(
-        expect.objectContaining({ path: ["paths", 0], message: ValidationMessage.repoPath }),
-      );
-    },
-  );
+  it.each([
+    "/etc/passwd",
+    "\\\\server\\share",
+    "C:/repo/a",
+    "./C:relative",
+    "src/../C:/repo/a",
+    "../outside",
+    "a/../../b",
+    ".",
+    "./",
+  ])("refuses %s: absolute, escaping the repository, or no file at all", (path) => {
+    expect(normaliseRepoPath(path)).toBeNull();
+    const issues = ActionContext.safeParse({ ...minimal, paths: [path] }).error?.issues ?? [];
+    expect(issues).toContainEqual(
+      expect.objectContaining({ path: ["paths", 0], message: ValidationMessage.repoPath }),
+    );
+  });
 });
 
 describe("policy schemas refuse unknown keys (PR #36 R1)", () => {

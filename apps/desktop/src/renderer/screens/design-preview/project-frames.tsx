@@ -43,13 +43,11 @@ export function ProjectCreationPreview({
   starting = false,
 }: Readonly<{ importing?: boolean; starting?: boolean }> = {}): React.JSX.Element {
   const { t } = useT();
-  const [wizard, setWizard] = useState<OpenDraft>(
-    importing
-      ? { draft: { ...reviewDraft, mode: "import" }, step: "code" }
-      : starting
-        ? { draft: { ...emptyDraft, owner: "example" }, step: "mode" }
-        : { draft: reviewDraft, step: "review" },
-  );
+  const [wizard, setWizard] = useState<OpenDraft>(() => {
+    if (importing) return { draft: { ...reviewDraft, mode: "import" }, step: "code" };
+    if (starting) return { draft: { ...emptyDraft, owner: "example" }, step: "mode" };
+    return { draft: reviewDraft, step: "review" };
+  });
   const [revision, setRevision] = useState(0);
   const [open, setOpen] = useState(true);
   const [provision, setProvision] = useState<ProjectDraft>();

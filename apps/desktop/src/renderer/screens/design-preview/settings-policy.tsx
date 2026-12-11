@@ -56,8 +56,10 @@ const actionIcons = {
 const locked = new Set<Action>(["merge", "migrate", "infra"]);
 const presets = ["supervised", "balanced", "autopilot"] as const;
 const levels = { supervised: 1, balanced: 2, autopilot: 3 } as const;
+const presetIcons = { supervised: "Eye", balanced: "Sliders", autopilot: "Rocket" } as const;
 type Preset = (typeof presets)[number];
 const scopes = ["global", "workspace", "project", "agent"] as const;
+const exampleRuleMatches: Readonly<Partial<Record<number, number>>> = { 1: 3, 2: 2 };
 type Scope = (typeof scopes)[number];
 
 const actionIds: Readonly<Record<Action, string>> = {
@@ -73,8 +75,7 @@ const actionIds: Readonly<Record<Action, string>> = {
   delete: "file.delete",
 };
 
-function inherited(preset: Preset, action: Action): ActionMode {
-  if (locked.has(action)) return "Ask";
+function presetMode(preset: Preset, action: Action): ActionMode {
   if (action === "read") return "Auto";
   if (preset === "supervised") return "Ask";
   if (action === "install") return preset === "balanced" ? "Notify" : "Auto";
@@ -105,20 +106,23 @@ export function PolicyExamples({
     ? actions.map((action) => [action, `desktopPolicy.action.${action}`] as const)
     : modalActions;
   const explainAction = rows.find(([action]) => action === why)?.[1] ?? "desktopPolicy.explain";
-  const inheritedMode = (action: Action): ActionMode => {
-    if (locked.has(action)) return "Ask";
-    for (const parent of scopes.slice(0, scopes.indexOf(scope)).reverse()) {
-      const override = overrides[parent]?.[action];
-      if (override !== undefined) return override;
-    }
-    return inherited(preset, action);
-  };
+  const explainedScopes = scope === "agent" ? scopes : scopes.slice(0, -1);
   const labels: Record<ActionMode, string> = {
     Auto: t("mode.auto"),
     Notify: t("mode.notify"),
     Ask: t("mode.ask"),
     Off: t("mode.off"),
   };
+
+  function effectiveMode(action: Action, at: Scope = scope): ActionMode {
+    if (locked.has(action)) return "Ask";
+    if (lockdown && action === "web") return "Off";
+    for (const level of scopes.slice(0, scopes.indexOf(at) + 1).reverse()) {
+      const override = overrides[level]?.[action];
+      if (override !== undefined) return override;
+    }
+    return presetMode(preset, action);
+  }
 
   function setAction(action: Action, mode: ActionMode): void {
     setLast({ scope, action, previous: scoped[action] });
@@ -199,7 +203,7 @@ export function PolicyExamples({
             <PresetTile
               key={item}
               level={levels[item]}
-              icon={item === "supervised" ? "Eye" : item === "balanced" ? "Sliders" : "Rocket"}
+              icon={presetIcons[item]}
               name="example-preset"
               value={item}
               checked={preset === item}
@@ -245,26 +249,21 @@ export function PolicyExamples({
       <SettingsGroup>
         {rows.map(([action, key]) => {
           const label = t(key);
+          let description: string | undefined;
+          if (scoped[action] !== undefined) description = t("desktopPolicy.override");
+          else if (!page && locked.has(action)) description = t("desktopPolicy.locked");
           return (
             <SettingsRow
               key={action}
               {...(page ? { icon: actionIcons[action] } : {})}
               label={label}
               locked={locked.has(action)}
-              {...(scoped[action] !== undefined
-                ? { description: t("desktopPolicy.override") }
-                : !page && locked.has(action)
-                  ? { description: t("desktopPolicy.locked") }
-                  : {})}
+              description={description}
               control={
                 <div className="dw-review-actions">
                   <ModeMenu
                     label={label}
-                    mode={
-                      lockdown && action === "web"
-                        ? "Off"
-                        : (scoped[action] ?? inheritedMode(action))
-                    }
+                    mode={effectiveMode(action)}
                     modeLabels={labels}
                     {...(locked.has(action) ? { modes: ["Ask"] } : {})}
                     disabled={lockdown && action === "web"}
@@ -343,10 +342,10 @@ export function PolicyExamples({
               ruleName={actionIds[why]}
               detail={t(locked.has(why) ? "desktopPolicy.locked" : "desktopPolicy.inherited")}
               matches
-              matchLabel={labels[scoped[why] ?? inherited(preset, why)]}
+              matchLabel={labels[effectiveMode(why)]}
             />
             <SettingsGroup>
-              {(["global", "workspace", "project"] as const).map((item) => (
+              {explainedScopes.map((item) => (
                 <SettingsRow
                   key={item}
                   icon="Shield"
@@ -355,11 +354,7 @@ export function PolicyExamples({
                   description={t(
                     item === scope ? "desktopPolicy.currentScope" : "desktopPolicy.inherited",
                   )}
-                  control={
-                    <Tag tone="neutral">
-                      {labels[overrides[item]?.[why] ?? inherited(preset, why)]}
-                    </Tag>
-                  }
+                  control={<Tag tone="neutral">{labels[effectiveMode(why, item)]}</Tag>}
                 />
               ))}
             </SettingsGroup>
@@ -442,7 +437,7 @@ export function PolicyRulesExamples({
             resetLabel={t("wizard.review.edit")}
           />
           <p className="dw-text-secondary">
-            {t("desktopPolicy.dryRun", { count: rule.id === 1 ? 3 : rule.id === 2 ? 2 : 0 })}
+            {t("desktopPolicy.dryRun", { count: exampleRuleMatches[rule.id] ?? 0 })}
           </p>
         </div>
       ))}

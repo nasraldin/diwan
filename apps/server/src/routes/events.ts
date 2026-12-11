@@ -1,4 +1,10 @@
-import { EventStreamFrame, StreamCloseCode, eventStream, listEvents } from "@diwan/contracts";
+import {
+  type EventPage,
+  EventStreamFrame,
+  StreamCloseCode,
+  eventStream,
+  listEvents,
+} from "@diwan/contracts";
 import type { FastifyBaseLogger, FastifyInstance } from "fastify";
 import type { WebSocket } from "ws";
 
@@ -100,6 +106,53 @@ function send(socket: WebSocket, frame: EventStreamFrame): Promise<void> {
   });
 }
 
+/** A subscriber pulls a bounded page when ready, sleeping only after it reaches the log head. */
+function followEventPages(
+  eventLog: EventLog,
+  notifier: EventNotifier,
+  after: number,
+  signal: AbortSignal,
+): AsyncIterable<EventPage> {
+  return {
+    [Symbol.asyncIterator](): AsyncIterator<EventPage> {
+      let cursor = after;
+      let waitForVersion: number | undefined;
+      return {
+        async next() {
+          if (waitForVersion !== undefined) {
+            await notifier.waitForChange(waitForVersion, signal);
+          }
+          if (signal.aborted) return { done: true, value: undefined };
+          // Read the version before querying so an append during delivery cannot go unnoticed.
+          const version = notifier.version;
+          const page = await eventLog.list(cursor, STREAM_PAGE);
+          if (isAborted(signal)) return { done: true, value: undefined };
+          cursor = page.lastSeq;
+          waitForVersion = page.hasMore ? undefined : version;
+          return { done: false, value: page };
+        },
+      };
+    },
+  };
+}
+
+async function* eventFrames(
+  pages: AsyncIterable<EventPage>,
+  signal: AbortSignal,
+): AsyncGenerator<EventStreamFrame> {
+  let caughtUp = false;
+  for await (const page of pages) {
+    for (const event of page.events) {
+      if (isAborted(signal)) return;
+      yield { kind: "event", event };
+    }
+    if (!page.hasMore && !caughtUp && !isAborted(signal)) {
+      caughtUp = true;
+      yield { kind: "caught_up", lastSeq: page.lastSeq };
+    }
+  }
+}
+
 /**
  * Replays the log after `after`, says `caught_up`, then follows it live. The stream pulls
  * from the log at its own pace: nothing is buffered per client, and events are never skipped
@@ -155,23 +208,11 @@ async function stream(
   ping.unref();
 
   let cursor = after;
-  let caughtUp = false;
   try {
-    while (!signal.aborted) {
-      const version = notifier.version;
-      const page = await eventLog.list(cursor, STREAM_PAGE);
-      for (const event of page.events) {
-        // The client may leave while frames are in flight.
-        if (isAborted(signal)) return;
-        await send(socket, { kind: "event", event });
-        cursor = event.seq;
-      }
-      if (page.hasMore) continue;
-      if (!caughtUp) {
-        await send(socket, { kind: "caught_up", lastSeq: cursor });
-        caughtUp = true;
-      }
-      await notifier.waitForChange(version, signal);
+    const pages = followEventPages(eventLog, notifier, after, signal);
+    for await (const frame of eventFrames(pages, signal)) {
+      await send(socket, frame);
+      if (frame.kind === "event") cursor = frame.event.seq;
     }
   } catch (error) {
     // A client that left mid-send is not a failure; it reconnects with its cursor.

@@ -122,6 +122,17 @@ describe("Compose deploy, read without Docker (deploy/docker-compose.yaml)", () 
     expect([...services.keys()].sort()).toEqual([...LONG_RUNNING, ...ONE_SHOT].sort());
   });
 
+  it("builds the server with the Go version pinned by the checkout", async () => {
+    const [dockerfile, version] = await Promise.all([
+      readFile(`${DEPLOY}server/Dockerfile`, "utf8"),
+      readFile(new URL("../../../../.go-version", import.meta.url), "utf8"),
+    ]);
+    const image = /^ARG GO_IMAGE=golang:(?<version>[0-9.]+)-[a-z]+@sha256:[a-f0-9]{64}$/mu.exec(
+      dockerfile,
+    );
+    expect(image?.groups?.["version"]).toBe(version.trim());
+  });
+
   it("pins every image by version and digest, except the server image it builds", () => {
     const text = uncommented(compose);
     const lines = text.split("\n").filter((line) => /^\s*(?:image|x-[a-z-]+-image):/.test(line));

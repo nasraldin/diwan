@@ -13795,6 +13795,20 @@
       "expected": "Resume"
     },
     {
+      "id": "en run.action.pauseFailed",
+      "locale": "en-GB",
+      "message": "Couldn’t pause this run. Try again.",
+      "args": {},
+      "expected": "Couldn’t pause this run. Try again."
+    },
+    {
+      "id": "en run.action.resumeFailed",
+      "locale": "en-GB",
+      "message": "Couldn’t resume this run. Try again.",
+      "args": {},
+      "expected": "Couldn’t resume this run. Try again."
+    },
+    {
       "id": "en run.action.stop",
       "locale": "en-GB",
       "message": "Stop",
@@ -46412,6 +46426,20 @@
       "message": "استئناف",
       "args": {},
       "expected": "استئناف"
+    },
+    {
+      "id": "ar run.action.pauseFailed",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر إيقاف هذا التشغيل مؤقتًا. حاول مرة أخرى.",
+      "args": {},
+      "expected": "تعذّر إيقاف هذا التشغيل مؤقتًا. حاول مرة أخرى."
+    },
+    {
+      "id": "ar run.action.resumeFailed",
+      "locale": "ar-u-nu-latn",
+      "message": "تعذّر استئناف هذا التشغيل. حاول مرة أخرى.",
+      "args": {},
+      "expected": "تعذّر استئناف هذا التشغيل. حاول مرة أخرى."
     },
     {
       "id": "ar run.action.stop",

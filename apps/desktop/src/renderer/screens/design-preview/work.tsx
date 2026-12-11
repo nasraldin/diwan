@@ -16,7 +16,7 @@ import {
   type TaskCardState,
   TextField,
 } from "@diwan/ui";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { useT } from "../../i18n.js";
 import { navigateWithinWorkflow } from "../../route.js";
@@ -186,7 +186,7 @@ function boardAgent(task: PreviewTask): "qa" | "planner" | "reviewer" | "builder
 
 function dropRestriction(task: PreviewTask, column: Column): string | undefined {
   if (task.column === column) return undefined;
-  if (column === "ready" && !task.ready) return "workPreview.notReady";
+  if ((column === "ready" || column === "working") && !task.ready) return "workPreview.notReady";
   if (column === "review" || column === "qa" || column === "done") return "workPreview.dragBlocked";
   return undefined;
 }
@@ -225,6 +225,7 @@ export function BoardPreview({
   const [added, setAdded] = useState<Record<string, string>>({});
   const [dragging, setDragging] = useState<string | null>(null);
   const [restriction, setRestriction] = useState<string | null>(null);
+  const filtersId = useId();
   const getTitle = (task: PreviewTask) => added[task.id] ?? task.title ?? t(task.titleKey);
   const isPaused = scenario === "paused";
   const loading = scenario === "loading";
@@ -393,8 +394,9 @@ export function BoardPreview({
       </div>
       <div className="dw-preview-board-actions">
         <label className="dw-select-field">
-          <span>{t("boardFrames.label")}</span>
+          <span id={`${filtersId}-label`}>{t("boardFrames.label")}</span>
           <select
+            aria-labelledby={`${filtersId}-label`}
             value={labelFilter}
             onChange={(event) => {
               setLabelFilter(event.currentTarget.value);
@@ -409,8 +411,9 @@ export function BoardPreview({
           </select>
         </label>
         <label className="dw-select-field">
-          <span>{t("taskFrames.agent")}</span>
+          <span id={`${filtersId}-agent`}>{t("taskFrames.agent")}</span>
           <select
+            aria-labelledby={`${filtersId}-agent`}
             value={agentFilter}
             onChange={(event) => {
               setAgentFilter(event.currentTarget.value);
@@ -425,8 +428,9 @@ export function BoardPreview({
           </select>
         </label>
         <label className="dw-select-field">
-          <span>{t("planPreview.priority")}</span>
+          <span id={`${filtersId}-priority`}>{t("planPreview.priority")}</span>
           <select
+            aria-labelledby={`${filtersId}-priority`}
             value={priorityFilter}
             onChange={(event) => {
               setPriorityFilter(event.currentTarget.value);
@@ -581,6 +585,8 @@ export function BoardPreview({
           >
             {columns.map((column) => {
               const items = visible.filter((task) => task.column === column);
+              const columnCapacity = scenario === "empty" ? undefined : capacity[column];
+              const limit = columnCapacity === undefined ? {} : { capacity: columnCapacity };
               const blocked =
                 target === column && draggingTask !== undefined
                   ? dropRestriction(draggingTask, column)
@@ -632,9 +638,7 @@ export function BoardPreview({
                       <ColumnHeader
                         title={t(`workPreview.column.${column}`)}
                         count={items.length}
-                        {...(capacity[column] === undefined || scenario === "empty"
-                          ? {}
-                          : { capacity: capacity[column] })}
+                        {...limit}
                         state={column === "waiting" ? "awaiting-you" : "normal"}
                         onCollapse={() => {
                           setCollapsed((current) => [
@@ -645,8 +649,8 @@ export function BoardPreview({
                         collapseLabel={t("shell.sidebar.collapse")}
                       />
                       {blocked !== undefined && (
-                        <p className="dw-preview-drop-warning" role="status">
-                          {t(blocked)}
+                        <p className="dw-preview-drop-warning">
+                          <output>{t(blocked)}</output>
                         </p>
                       )}
                       {loading
@@ -777,6 +781,7 @@ export function BoardPreview({
               <span>{t("workPreview.move")}</span>
               <select
                 value={selected.column}
+                disabled={isPaused}
                 onChange={(event) => {
                   const next = columns.find((column) => column === event.currentTarget.value);
                   if (next !== undefined) move(selected.id, next);

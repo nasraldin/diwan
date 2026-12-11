@@ -10,6 +10,8 @@ A factory runs without someone pressing a button for each job. An automation is 
 
 ## What exists today
 
+The desktop example validates the draft before saving. The maximum number of concurrent runs or monthly work items must be a positive whole number.
+
 | | Today |
 |---|---|
 | Fixed schedules | Specified: drift check daily, catch-up and retro ([03 §2.2](../03-architecture.md#22-workflow-engine-appsworkflows-temporal)) |

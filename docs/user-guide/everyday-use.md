@@ -6,6 +6,12 @@ Recent failed runs appear under **Needs you**. If Diwan can’t load your runs, 
 
 Home greets you and shows **Running now**: every run on your machines, live. The sidebar holds **Home**, **Board**, **Agents**, **Usage** and **Settings**; its button at the top folds it to icons.
 
+In **Agents**, use the action next to a run to pause or resume it. If the action fails, stay on that run and try again from the same row.
+
+On **Board** or in **Inbox**, press Tab to focus the title of an item and Enter to open it. Other actions, such as **Archive**, have their own buttons.
+
+Press Escape to close a Board detail sheet and return to the card. If a run action fails, the sheet shows the error and lets you try again.
+
 ![Home with a run](images/home-running.jpg)
 
 [عرض هذه الشاشة بالعربية](images/home-running-arabic.jpg)
@@ -21,6 +27,10 @@ In a short window, scroll inside the **Start a run** dialog to reach the buttons
 - the **timeline** of what the agent did, with tokens and cost;
 - the **terminal**, the agent's own output, shown as text only;
 - **files** it changed.
+
+Open **Library** to find file changes from recent runs. Select a file entry to open the run that recorded it.
+
+Use **Side Workspace** in the toolbar to see a run’s terminal output or changes alongside the current page. With a tab focused, use the arrow keys to switch tabs, or press Home or End to jump to the first or last tab. When you close and reopen the panel in the same window, your open tabs and selected tool are still there.
 
 ![A run's timeline](images/run-timeline.jpg)
 
@@ -40,6 +50,8 @@ You can pause a run and resume it from its last checkpoint, or stop it. When an 
 
 **Usage** shows today's tokens and cost, by account.
 
+Use Tab to move between the period buttons and Space to select one. If a run resumes under the same task key, hover over either bar in the cost chart to see that run’s own cost.
+
 ![Usage](images/usage.jpg)
 
 [عرض هذه الشاشة بالعربية](images/usage-arabic.jpg)
@@ -54,7 +66,7 @@ Choose the bell in the toolbar. **Needs you** shows runs that need your attentio
 
 ## Workspace and app navigation
 
-Choose **System** in the workspace sidebar to open the app-level sidebar. Use it to switch among **Workspaces**, **System**, **Members**, **Machines**, **Usage** and **Settings**. Select a workspace to return to its sidebar.
+Choose **System** in the workspace sidebar to open the app-level sidebar. Use it to switch among **Workspaces**, **System**, **Members**, **Machines**, **Usage** and **Settings**. Select a workspace to return to its sidebar. In the workspace chooser, use the arrow keys to move, Enter to select, and Escape to return to the chooser button.
 
 Open **Settings** and search for a setting by name. Selecting a result opens its section and moves focus to the matching control when one is available.
 
@@ -63,13 +75,15 @@ Open **Settings** and search for a setting by name. Selecting a result opens its
 Choose **Workflow examples** on a desktop page, or search for the workflow in the command palette. The walkthroughs use example data and keep their edits in the current session. **Back to the app** returns to the corresponding live area.
 
 - On **Board**, choose **Plan a feature**, **Specifications**, **Security**, or **Operations**. From a Run, use the terminal example to try its input and takeover states.
-- Open the Assistant or Inbox workspace from the expand control in its toolbar panel. **Needs you** on Home also links to an approval example.
-- In **Settings**, choose **Explore these settings** to open an example for the selected section. **Workspace settings page** opens the policy layout. The **Language** section links to **Languages & text**.
-- In **Usage**, open **Activity** and use the arrow keys to move through the heatmap or choose **Table** to read the same data.
+- Open the Assistant or Inbox workspace from the expand control in its toolbar panel. In the Inbox example, Tab into the selected panel, then use J or K to move between its actions. Escape closes delivery details. **Needs you** on Home also links to an approval example.
+- In **Settings**, choose **Explore these settings** to open an example for the selected section. **Workspace settings page** opens the policy layout. Choose **Why does this mode apply?** to see the effective mode for the selected scope. The **Language** section links to **Languages & text**.
+- In **Usage**, open **Activity**. Press Tab to enter the heatmap, which starts on the first available date. Use the arrow keys to move between dates, or press Home or End to reach the first or last available date on the same weekday. Choose **Table** to read the same data.
 - From **Review & create** in the New project wizard, choose **Preview provisioning** to try progress, failure, and ready with the draft you entered. Close it to return to Review.
 - In **System**, choose **Explore system controls** to open the current Processes, Resources, Licences, or Modules example. **Menu bar controls** opens the tray design in the app.
 
 The command palette also opens **Design references** and the original **Desktop design previews** index. [Desktop frame audit](../design/desktop-frame-audit.md)
+
+In **Onboarding explorations**, opening the location step focuses the selected option. Press 1 or 2 to select a location, or Escape to go back.
 
 ## Signing in
 

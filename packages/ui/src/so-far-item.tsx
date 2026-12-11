@@ -47,7 +47,7 @@ export function SoFarItem({
           transition={NODE_SPRING}
         >
           <AnimatePresence mode="wait" initial={false}>
-            {state === "Done" ? (
+            {state === "Done" && (
               <motion.span
                 key="done"
                 className="dw-so-far-item__icon"
@@ -58,7 +58,8 @@ export function SoFarItem({
               >
                 <Icon name="Check" size={14} />
               </motion.span>
-            ) : state === "Current" ? (
+            )}
+            {state === "Current" && (
               <motion.span
                 key="current"
                 className="dw-so-far-item__dot"
@@ -70,7 +71,7 @@ export function SoFarItem({
                   opacity: { duration: 0.2 },
                 }}
               />
-            ) : null}
+            )}
           </AnimatePresence>
         </motion.span>
         {!last && (

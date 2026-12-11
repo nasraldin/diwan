@@ -1,10 +1,11 @@
-import { type ReactNode, useState } from "react";
+import { type KeyboardEventHandler, type ReactNode, useRef, useState } from "react";
 
 import { AgentChip } from "./agent-chip.js";
 import { Avatar, type AvatarProvider } from "./avatar.js";
 import { CapsuleButton } from "./capsule-button.js";
 import { cx } from "./cx.js";
 import { GlassIconButton } from "./glass-icon-button.js";
+import { horizontalTabIndex } from "./horizontal-tab-index.js";
 import { Icon } from "./icon.js";
 import type { IconName } from "./icons.js";
 import { Divider, Tag, type TagTone } from "./primitives.js";
@@ -62,27 +63,28 @@ export function TaskCard({
   className,
 }: Readonly<TaskCardProps>): React.JSX.Element {
   return (
-    <article className={cx("dw-task-card", className)} data-state={state} onClick={onClick}>
+    <article className={cx("dw-task-card", className)} data-state={state}>
       <div className="dw-task-card__top">
         <span className="dw-task-card__dot" data-state={state} aria-hidden="true" />
         <span className="dw-task-card__key dw-mono dw-ltr">{taskKey}</span>
         <span className="dw-task-card__spacer" />
         <Tag tone={stateTone(state)}>{stateLabel}</Tag>
       </div>
-      <h4 className="dw-task-card__title">{title}</h4>
+      <h4 className="dw-task-card__title">
+        {onClick === undefined ? (
+          title
+        ) : (
+          <button type="button" className="dw-card-open" onClick={onClick}>
+            {title}
+          </button>
+        )}
+      </h4>
       {progress !== undefined && <Progress value={progress} />}
       {question && (
         <div className="dw-task-card__question">
           <p>{question}</p>
           {onAnswer && answerLabel && (
-            <CapsuleButton
-              variant="Glass"
-              size="MD"
-              onClick={(e) => {
-                e.stopPropagation();
-                onAnswer();
-              }}
-            >
+            <CapsuleButton variant="Glass" size="MD" onClick={onAnswer}>
               {answerLabel}
             </CapsuleButton>
           )}
@@ -215,6 +217,9 @@ export function ApprovalCard({
 }: Readonly<ApprovalCardProps>): React.JSX.Element {
   const [denyMode, setDenyMode] = useState(initiallyDenying);
   const [note, setNote] = useState("");
+  const pendingTone = highRisk ? "danger" : "warning";
+  const completedTone = status === "decided" ? "success" : "neutral";
+  const tone = status === "pending" ? pendingTone : completedTone;
 
   return (
     <article className={cx("dw-approval-card", className)} data-status={status}>
@@ -226,20 +231,7 @@ export function ApprovalCard({
           <h4 className="dw-approval-card__title">{title}</h4>
           <p className="dw-approval-card__reason">{reason}</p>
         </div>
-        <Tag
-          tone={
-            statusTone ??
-            (status === "pending"
-              ? highRisk
-                ? "danger"
-                : "warning"
-              : status === "decided"
-                ? "success"
-                : "neutral")
-          }
-        >
-          {statusLabel}
-        </Tag>
+        <Tag tone={statusTone ?? tone}>{statusLabel}</Tag>
       </div>
       {evidence && <pre className="dw-approval-card__evidence dw-mono dw-ltr">{evidence}</pre>}
       {children}
@@ -330,6 +322,7 @@ export interface NotificationItemProps {
   archiveLabel?: string;
   actionLabel?: string;
   onAction?: () => void;
+  onActionKeyDown?: KeyboardEventHandler<HTMLButtonElement> | undefined;
   className?: string;
 }
 
@@ -345,6 +338,7 @@ export function NotificationItem({
   archiveLabel = "Archive",
   actionLabel,
   onAction,
+  onActionKeyDown,
   className,
 }: Readonly<NotificationItemProps>): React.JSX.Element {
   return (
@@ -352,12 +346,19 @@ export function NotificationItem({
       className={cx("dw-notification-item", className)}
       data-severity={severity}
       data-read={read ? "true" : "false"}
-      onClick={onSelect}
     >
       <span className="dw-notification-item__dot" aria-hidden="true" />
       <div className="dw-notification-item__body">
         <div className="dw-notification-item__head">
-          <h4 className="dw-notification-item__title">{title}</h4>
+          <h4 className="dw-notification-item__title">
+            {onSelect === undefined ? (
+              title
+            ) : (
+              <button type="button" className="dw-card-open" onClick={onSelect}>
+                {title}
+              </button>
+            )}
+          </h4>
           <span className="dw-notification-item__time dw-mono dw-ltr">{timestamp}</span>
         </div>
         <p className="dw-notification-item__desc">{body}</p>
@@ -367,24 +368,14 @@ export function NotificationItem({
               <CapsuleButton
                 variant="Glass"
                 size="MD"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onAction();
-                }}
+                onClick={onAction}
+                onKeyDown={onActionKeyDown}
               >
                 {actionLabel}
               </CapsuleButton>
             )}
             {onArchive && (
-              <GlassIconButton
-                icon="Archive"
-                size="SM"
-                label={archiveLabel}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onArchive();
-                }}
-              />
+              <GlassIconButton icon="Archive" size="SM" label={archiveLabel} onClick={onArchive} />
             )}
           </div>
         )}
@@ -549,7 +540,7 @@ export function AttachmentChip({
   onClick,
   className,
 }: Readonly<AttachmentChipProps>): React.JSX.Element {
-  const icon: IconName = kind === "task" ? "Board" : kind === "screenshot" ? "Eye" : "File Code";
+  const icon: IconName = ({ task: "Board", screenshot: "Eye", file: "File Code" } as const)[kind];
   return (
     <span className={cx("dw-attachment-chip", className)}>
       <button type="button" className="dw-attachment-chip__main" onClick={onClick}>
@@ -592,7 +583,7 @@ export function DeviceSessionRow({
   onAction,
   className,
 }: Readonly<DeviceSessionRowProps>): React.JSX.Element {
-  const icon: IconName = kind === "mobile" ? "Phone" : kind === "web" ? "Globe" : "Laptop";
+  const icon: IconName = ({ mobile: "Phone", web: "Globe", desktop: "Laptop" } as const)[kind];
   return (
     <div className={cx("dw-session-row", className)}>
       <span className="dw-session-row__icon" aria-hidden="true">
@@ -636,7 +627,7 @@ export function RegistryItem({
   onAction,
   className,
 }: Readonly<RegistryItemProps>): React.JSX.Element {
-  const icon: IconName = kind === "connector" ? "Webhook" : kind === "pack" ? "Globe" : "Flask";
+  const icon: IconName = ({ connector: "Webhook", pack: "Globe", skill: "Flask" } as const)[kind];
   return (
     <div className={cx("dw-registry-item", className)}>
       <span className="dw-registry-item__icon" aria-hidden="true">
@@ -735,7 +726,7 @@ export interface LicenceCardProps {
   edition: string;
   status: string;
   statusTone?: TagTone;
-  ends: string;
+  ends?: string | undefined;
   unlocks: string;
   primaryActionLabel?: string;
   onPrimaryAction?: () => void;
@@ -767,7 +758,7 @@ export function LicenceCard({
         <span className="dw-task-card__spacer" />
         <Tag tone={statusTone}>{status}</Tag>
       </div>
-      <p className="dw-licence-card__line">{ends}</p>
+      {ends !== undefined && <p className="dw-licence-card__line">{ends}</p>}
       <p className="dw-licence-card__line">{unlocks}</p>
       {(primaryActionLabel ?? secondaryActionLabel) && (
         <div className="dw-licence-card__actions">
@@ -795,6 +786,7 @@ export interface ScopeLevelItem {
 export interface ScopeSwitcherProps {
   scopes: readonly ScopeLevelItem[];
   activeId: string;
+  label?: string;
   onSelect: (id: string) => void;
   className?: string;
 }
@@ -803,17 +795,39 @@ export interface ScopeSwitcherProps {
 export function ScopeSwitcher({
   scopes,
   activeId,
+  label,
   onSelect,
   className,
 }: Readonly<ScopeSwitcherProps>): React.JSX.Element {
+  const list = useRef<HTMLDivElement>(null);
+  const onKeyDown: KeyboardEventHandler<HTMLButtonElement> = (event) => {
+    const tablist = list.current;
+    if (tablist === null) return;
+    const current = scopes.findIndex(({ id }) => id === activeId);
+    const direction = getComputedStyle(tablist).direction;
+    const next = horizontalTabIndex(event.key, current, scopes.length, direction);
+    if (next === undefined) return;
+    const target = scopes[next];
+    if (target === undefined) return;
+    event.preventDefault();
+    onSelect(target.id);
+    tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+  };
   return (
-    <div className={cx("dw-scope-switcher", className)} role="tablist">
+    <div
+      ref={list}
+      className={cx("dw-scope-switcher", className)}
+      role="tablist"
+      aria-label={label}
+    >
       {scopes.map((s) => (
         <button
           key={s.id}
           type="button"
           role="tab"
           aria-selected={activeId === s.id}
+          tabIndex={activeId === s.id ? 0 : -1}
+          onKeyDown={onKeyDown}
           className="dw-scope-switcher__item"
           onClick={() => {
             onSelect(s.id);

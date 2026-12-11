@@ -141,12 +141,9 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
       logger,
       now,
       // Each run's row follows its events, and clients hear of it, in the same transaction.
-      onRunEvents: async (runId, events, tx) => {
-        const run = await runStore.applyEvents(runId, events, tx);
-        if (run !== null) await eventLog.append({ type: "run.updated", payload: run }, tx);
-      },
+      onRunEvents: (runId, events, tx) => runStore.applyEvents(runId, events, tx),
       onRunnerHello: (runnerId, activeRuns, tx) =>
-        reconcileRunnerHello(runStore, eventLog, runnerId, activeRuns, tx),
+        reconcileRunnerHello(runStore, runnerId, activeRuns, tx),
       onRunnerHeartbeat: (runnerId, activeRuns) => endedButRunning(runnerId, activeRuns, db),
       ...options.runnerHub,
     });

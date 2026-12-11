@@ -79,7 +79,10 @@ export function ResourcesExample({
           <select
             value={hardware === configuredMemory ? "normal" : "hardware"}
             onChange={(event) => {
-              setHardware(event.currentTarget.value === "hardware" ? 64 : 32);
+              const otherMachineMemory = configuredMemory === 32 ? 64 : 32;
+              setHardware(
+                event.currentTarget.value === "hardware" ? otherMachineMemory : configuredMemory,
+              );
             }}
           >
             <option value="normal">{t("installation.resources")}</option>
@@ -157,18 +160,24 @@ export function ResourcesExample({
                 const limit = Number(limits[index]);
                 const under = limit < minimum;
                 const name = id === "agents" || id === "dev" ? t(`systemRound.resource.${id}`) : id;
+                let status: React.ReactNode = "—";
+                if (id === "dev") {
+                  status = <Tag tone="danger">{t("systemRound.refusedWork")}</Tag>;
+                } else if (id === "neo4j" && restart) {
+                  status = <Tag tone="warning">{t("systemControls.restartNeeded")}</Tag>;
+                }
                 return {
                   id,
                   cells: [
-                    <span className="dw-system-row-meta">
+                    <span key="component" className="dw-system-row-meta">
                       <bdi className="dw-type-mono-s">{name}</bdi>
                       <span>{t(`systemRound.resourceHelp.${id}`)}</span>
                     </span>,
-                    <span className="dw-system-row-meta">
+                    <span key="usage" className="dw-system-row-meta">
                       <bdi dir="ltr">{label}</bdi>
                       <Progress value={Math.min(100, used / Math.max(minimum, limit))} />
                     </span>,
-                    <span className="dw-system-limit">
+                    <span key="limit" className="dw-system-limit">
                       <input
                         className="dw-project-wizard__command"
                         type="number"
@@ -189,16 +198,14 @@ export function ResourcesExample({
                       />
                       <bdi dir="ltr">GB</bdi>
                     </span>,
-                    <bdi dir="ltr" className={under ? "dw-system-limit-error" : undefined}>
+                    <bdi
+                      key="minimum"
+                      dir="ltr"
+                      className={under ? "dw-system-limit-error" : undefined}
+                    >
                       {capacity(minimum)}
                     </bdi>,
-                    id === "dev" ? (
-                      <Tag tone="danger">{t("systemRound.refusedWork")}</Tag>
-                    ) : id === "neo4j" && restart ? (
-                      <Tag tone="warning">{t("systemControls.restartNeeded")}</Tag>
-                    ) : (
-                      "—"
-                    ),
+                    status,
                   ],
                 };
               })}

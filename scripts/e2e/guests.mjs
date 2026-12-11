@@ -8,10 +8,12 @@ import { fileURLToPath } from "node:url";
 import { WINDOWS_GIT, installWindowsGit } from "./windows-git.mjs";
 
 const GUEST_REPO = "~/workspace";
-const GO_VERSION = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".go-version"),
-  "utf8",
-).trim();
+function pinnedGoVersion() {
+  return readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".go-version"),
+    "utf8",
+  ).trim();
+}
 /** POSIX guests: the snapshot is unpacked by tar in the shell. */
 const posixCopy = {
   raw: false,
@@ -48,15 +50,15 @@ function goChecksum(file) {
   return goChecksums[file];
 }
 
-function installGo(archive) {
-  const file = `go${GO_VERSION}.${archive}.tar.gz`;
+export function installGo(archive) {
+  const file = `go${pinnedGoVersion()}.${archive}.tar.gz`;
   const verify = archive.startsWith("darwin") ? "shasum -a 256 -c -" : "sha256sum -c -";
   return `file="${file}"
 curl -fsSLO "https://go.dev/dl/$file"
 echo "${goChecksum(file)}  $file" | ${verify}
 rm -rf ~/.e2e-go && mkdir -p ~/.e2e-go
 tar -xzf "$file" -C ~/.e2e-go --strip-components 1 && rm "$file"
-go version`;
+"$HOME/.e2e-go/bin/go" version`;
 }
 
 /** Fills the caches every run reuses: the pnpm store, the Go module cache, Electron. */
@@ -117,7 +119,7 @@ Run pnpm --version`;
 }
 
 function windowsWarmCaches(goArchive) {
-  const file = `go${GO_VERSION}.${goArchive}.zip`;
+  const file = `go${pinnedGoVersion()}.${goArchive}.zip`;
   return String.raw`${PS_PRELUDE}
 $file = "${file}"
 $zip = Join-Path $env:TEMP $file

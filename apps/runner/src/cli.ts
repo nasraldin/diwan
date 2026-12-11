@@ -89,7 +89,7 @@ async function scanCommand(values: CliValues): Promise<number> {
 }
 
 /** The `diwan-runner` command (launchd/systemd run `diwan-runner start`). */
-async function main(argv: string[]): Promise<number> {
+export async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
   const { values } = parseArgs({
     args: rest,
@@ -105,7 +105,7 @@ async function main(argv: string[]): Promise<number> {
     },
   });
   const home = values.home ?? process.env["APP_HOME"] ?? DEFAULT_HOME;
-  if (values.help === true || command === undefined) {
+  if (values.help === true || command === "--help" || command === undefined) {
     process.stdout.write(`${USAGE}\n`);
     return command === undefined ? 1 : 0;
   }
@@ -122,9 +122,11 @@ async function main(argv: string[]): Promise<number> {
   }
 }
 
-try {
-  process.exitCode = await main(process.argv.slice(2));
-} catch (error: unknown) {
-  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
-  process.exitCode = 1;
+if (import.meta.main) {
+  try {
+    process.exitCode = await main(process.argv.slice(2));
+  } catch (error: unknown) {
+    process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+    process.exitCode = 1;
+  }
 }

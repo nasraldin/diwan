@@ -77,12 +77,14 @@ export function LibraryPreview(): React.JSX.Element {
 
   function download(sample: Artifact): void {
     if (sample.kind === "images") return;
-    const body =
-      sample.kind === "exports"
-        ? events.map(({ time, title }) => `${time} ${t(title)}`).join("\n")
-        : sample.name === "refund-rules.md"
-          ? [t("management.library.refunds"), ...refund.map((key) => t(key))].join("\n")
-          : t("management.library.releaseBody");
+    let body: string;
+    if (sample.kind === "exports") {
+      body = events.map(({ time, title }) => `${time} ${t(title)}`).join("\n");
+    } else if (sample.name === "refund-rules.md") {
+      body = [t("management.library.refunds"), ...refund.map((key) => t(key))].join("\n");
+    } else {
+      body = t("management.library.releaseBody");
+    }
     const filename =
       sample.kind === "exports" ? sample.name.replace(/\.html$/, ".txt") : sample.name;
     void desktop.dialog.saveText(filename, body).catch(() => {
@@ -93,11 +95,8 @@ export function LibraryPreview(): React.JSX.Element {
   function actionMenu(sample: Artifact): React.JSX.Element | null {
     if (menu !== sample.name) return null;
     return (
-      <div
-        className="dw-review-card dw-review-list dw-library-preview-menu"
-        aria-label={t("management.library.itemMenu")}
-        role="group"
-      >
+      <fieldset className="dw-review-card dw-review-list dw-library-preview-menu">
+        <legend className="dw-visually-hidden">{t("management.library.itemMenu")}</legend>
         <CapsuleButton
           variant="Plain"
           onClick={() => {
@@ -139,7 +138,117 @@ export function LibraryPreview(): React.JSX.Element {
         >
           {t("libraryFrames.delete")}
         </CapsuleButton>
-      </div>
+      </fieldset>
+    );
+  }
+
+  function renderResults(): React.JSX.Element {
+    if (tab === "skills") {
+      return (
+        <PreviewRows
+          title={t("library.tab.skills")}
+          rows={[
+            {
+              title: t("library.builtInEnAr"),
+              description: t("library.builtInEnArDesc"),
+              end: (
+                <CapsuleButton
+                  variant="Glass"
+                  onClick={() => {
+                    navigateWithinWorkflow("languages");
+                  }}
+                >
+                  {t("common.open")}
+                </CapsuleButton>
+              ),
+            },
+          ]}
+        />
+      );
+    }
+    if (visible.length === 0) {
+      return (
+        <EmptyState
+          icon="File Code"
+          title={t(empty ? "libraryFrames.emptyTitle" : "management.library.noMatch")}
+          body={t(empty ? "libraryFrames.emptyBody" : "management.library.noMatchBody")}
+          action={
+            !empty && (
+              <CapsuleButton
+                variant="Glass"
+                onClick={() => {
+                  setQuery("");
+                  setTask("all");
+                  setTab("all");
+                }}
+              >
+                {t("libraryFrames.clear")}
+              </CapsuleButton>
+            )
+          }
+        />
+      );
+    }
+    if (grid) {
+      return (
+        <div className="dw-preview-library-grid">
+          {visible.map((sample) => (
+            <div key={sample.name} className="dw-library-preview-anchor">
+              <LibraryItem
+                name={sample.name}
+                details={`${sample.origin} · ${sample.size}`}
+                favourite={favourites.has(sample.name)}
+                onOpen={() => {
+                  setActive(sample);
+                  setMenu(undefined);
+                }}
+                onMore={() => {
+                  setMenu(menu === sample.name ? undefined : sample.name);
+                }}
+                moreLabel={t("management.library.itemMenu")}
+              />
+              {actionMenu(sample)}
+            </div>
+          ))}
+        </div>
+      );
+    }
+    return (
+      <PreviewRows
+        title={t("library.artifactsSection")}
+        rows={visible.map((sample) => ({
+          id: sample.name,
+          title: <bdi>{sample.name}</bdi>,
+          description: (
+            <bdi>
+              {sample.origin} · {sample.size}
+            </bdi>
+          ),
+          end: (
+            <div className="dw-review-actions dw-library-preview-anchor">
+              <CapsuleButton
+                variant="Plain"
+                onClick={() => {
+                  setActive(sample);
+                  setMenu(undefined);
+                }}
+              >
+                {t("common.open")}
+              </CapsuleButton>
+              <CapsuleButton
+                variant="Glass"
+                aria-expanded={menu === sample.name}
+                onClick={() => {
+                  setMenu(menu === sample.name ? undefined : sample.name);
+                }}
+              >
+                {t("management.library.itemMenu")}
+              </CapsuleButton>
+              {actionMenu(sample)}
+            </div>
+          ),
+        }))}
+      />
     );
   }
 
@@ -207,104 +316,7 @@ export function LibraryPreview(): React.JSX.Element {
         aria-labelledby={`library-preview-tab-${tab}`}
         className="dw-review-section"
       >
-        {tab === "skills" ? (
-          <PreviewRows
-            title={t("library.tab.skills")}
-            rows={[
-              {
-                title: t("library.builtInEnAr"),
-                description: t("library.builtInEnArDesc"),
-                end: (
-                  <CapsuleButton
-                    variant="Glass"
-                    onClick={() => {
-                      navigateWithinWorkflow("languages");
-                    }}
-                  >
-                    {t("common.open")}
-                  </CapsuleButton>
-                ),
-              },
-            ]}
-          />
-        ) : visible.length === 0 ? (
-          <EmptyState
-            icon="File Code"
-            title={t(empty ? "libraryFrames.emptyTitle" : "management.library.noMatch")}
-            body={t(empty ? "libraryFrames.emptyBody" : "management.library.noMatchBody")}
-            action={
-              !empty && (
-                <CapsuleButton
-                  variant="Glass"
-                  onClick={() => {
-                    setQuery("");
-                    setTask("all");
-                    setTab("all");
-                  }}
-                >
-                  {t("libraryFrames.clear")}
-                </CapsuleButton>
-              )
-            }
-          />
-        ) : grid ? (
-          <div className="dw-preview-library-grid">
-            {visible.map((sample) => (
-              <div key={sample.name} className="dw-library-preview-anchor">
-                <LibraryItem
-                  name={sample.name}
-                  details={`${sample.origin} · ${sample.size}`}
-                  favourite={favourites.has(sample.name)}
-                  onOpen={() => {
-                    setActive(sample);
-                    setMenu(undefined);
-                  }}
-                  onMore={() => {
-                    setMenu(menu === sample.name ? undefined : sample.name);
-                  }}
-                  moreLabel={t("management.library.itemMenu")}
-                />
-                {actionMenu(sample)}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <PreviewRows
-            title={t("library.artifactsSection")}
-            rows={visible.map((sample) => ({
-              id: sample.name,
-              title: <bdi>{sample.name}</bdi>,
-              description: (
-                <bdi>
-                  {sample.origin} · {sample.size}
-                </bdi>
-              ),
-              end: (
-                <div className="dw-review-actions dw-library-preview-anchor">
-                  <CapsuleButton
-                    variant="Plain"
-                    onClick={() => {
-                      setActive(sample);
-                      setMenu(undefined);
-                    }}
-                  >
-                    {t("common.open")}
-                  </CapsuleButton>
-                  <CapsuleButton
-                    variant="Glass"
-                    aria-expanded={menu === sample.name}
-                    onClick={() => {
-                      setMenu(menu === sample.name ? undefined : sample.name);
-                    }}
-                  >
-                    {t("management.library.itemMenu")}
-                  </CapsuleButton>
-                  {actionMenu(sample)}
-                </div>
-              ),
-            }))}
-          />
-        )}
+        {renderResults()}
       </div>
       {remove !== undefined && (
         <ModalShell

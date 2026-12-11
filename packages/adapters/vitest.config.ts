@@ -7,5 +7,6 @@ export default defineConfig({
     // unit tests do not flake on Vitest's 5 s default.
     testTimeout: 30_000,
     hookTimeout: 60_000,
+    coverage: { autoAttachSubprocess: true },
   },
 });

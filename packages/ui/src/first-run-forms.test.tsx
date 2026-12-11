@@ -17,6 +17,7 @@ import {
   RadioGroup,
   RecoveryCodes,
   SegmentedControl,
+  TextArea,
   TextField,
   TimeRange,
 } from "./index.js";
@@ -285,8 +286,32 @@ describe("Text Field (42:104) states", () => {
     expect(markup).toContain('id="f-note" class="dw-text-field__note">Wrong<');
   });
 
+  it("announces the password error alongside existing strength guidance", () => {
+    const markup = html(
+      <TextField
+        id="password"
+        type="password"
+        label="Password"
+        error="Use a longer password"
+        aria-describedby="strength"
+      />,
+    );
+    expect(markup).toContain('aria-describedby="password-note strength"');
+    expect(markup).toContain(
+      'id="password-note" class="dw-text-field__note">Use a longer password<',
+    );
+  });
+
+  it("preserves a field error when the caller has no extra guidance yet", () => {
+    const markup = html(
+      <TextArea id="prompt" label="Prompt" error="Enter a prompt" aria-describedby={undefined} />,
+    );
+    expect(markup).toContain('aria-describedby="prompt-note"');
+    expect(markup).toContain('id="prompt-note" class="dw-text-field__note">Enter a prompt<');
+  });
+
   it("Validating is busy with a turning Retry; Success shows a check", () => {
-    const validating = html(<TextField label="Address" status="Validating" />);
+    const validating = html(<TextField label="Address" status="Validating" aria-busy={false} />);
     expect(validating).toContain('data-status="validating"');
     expect(validating).toContain('aria-busy="true"');
     expect(validating).toContain("dw-text-field__spinner");
@@ -296,14 +321,30 @@ describe("Text Field (42:104) states", () => {
   });
 
   it("error wins over status; trailing replaces the status icon; disabled marks the root", () => {
-    const both = html(<TextField label="A" status="Success" error="No" />);
+    const both = html(<TextField label="A" status="Success" error="No" aria-invalid={false} />);
     expect(both).not.toContain("data-status");
+    expect(both).toContain('aria-invalid="true"');
     const trailing = html(
       <TextField label="Password" status="Success" trailing={<button type="button">eye</button>} />,
     );
     expect(trailing).toContain('<span class="dw-text-field__trailing"><button');
     expect(trailing).not.toContain(ICONS.Check.d);
     expect(html(<TextField label="A" disabled />)).toContain("data-disabled");
+  });
+
+  it("preserves external validation and guidance when the field has no message of its own", () => {
+    const markup = html(
+      <TextArea
+        label="Message"
+        aria-invalid="grammar"
+        aria-busy={true}
+        aria-describedby="message-guidance"
+      />,
+    );
+    expect(markup).toContain('aria-invalid="grammar"');
+    expect(markup).toContain('aria-busy="true"');
+    expect(markup).toContain('aria-describedby="message-guidance"');
+    expect(markup).not.toContain("dw-text-field__note");
   });
 });
 

@@ -1,4 +1,5 @@
 import { cx } from "./cx.js";
+import { keyedItems } from "./keys.js";
 
 export interface KbdProps {
   children: string;
@@ -35,11 +36,11 @@ export function KeyboardHintRow({
     <div className={cx("dw-kbd-hint-wrap", className)}>
       {withDivider && <div className="dw-divider" aria-hidden="true" />}
       <div className="dw-kbd-hint-row">
-        {hints.slice(0, 5).map((hint, idx) => (
-          <span key={idx} className="dw-kbd-hint-row__item">
+        {keyedItems(hints.slice(0, 5), (hint) => hint.label).map(({ item: hint, key }) => (
+          <span key={key} className="dw-kbd-hint-row__item">
             <span className="dw-kbd-hint-row__keys">
-              {hint.keys.slice(0, 3).map((key, keyIdx) => (
-                <Kbd key={keyIdx}>{key}</Kbd>
+              {keyedItems(hint.keys.slice(0, 3), (label) => label).map(({ item: label, key }) => (
+                <Kbd key={key}>{label}</Kbd>
               ))}
             </span>
             <span className="dw-kbd-hint-row__label">{hint.label}</span>

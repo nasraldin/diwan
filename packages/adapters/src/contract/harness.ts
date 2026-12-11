@@ -53,8 +53,12 @@ export async function fakeCli(script: string): Promise<FakeCli> {
     const escaped = value.replaceAll("'", String.raw`'\''`);
     return `'${escaped}'`;
   };
+  // The real adapter filters inherited variables. The fixture restores only the test
+  // runner's coverage output directory when launching its own Node process.
+  const coverage = process.env["NODE_V8_COVERAGE"];
   const shebang = [
     "#!/bin/sh",
+    ...(coverage === undefined ? [] : [`export NODE_V8_COVERAGE=${quote(coverage)}`]),
     `exec ${quote(process.execPath)} ${quote(FAKE_CLI)} ${quote(script)} ${quote(record)} "$@"`,
     "",
   ].join("\n");
@@ -117,31 +121,42 @@ export async function waitForRecord(
     watcher = undefined;
   }
   const deadline = Date.now() + timeoutMs;
+  const waitForChangeOrPoll = () =>
+    new Promise<void>((resolve) => {
+      const done = () => {
+        clearTimeout(timer);
+        wake = undefined;
+        resolve();
+      };
+      const timer = setTimeout(done, Math.min(POLL_MS, deadline - Date.now()));
+      wake = done;
+    });
+  const updates: AsyncIterable<FakeRecord> = {
+    [Symbol.asyncIterator]() {
+      let seen: number | undefined;
+      let expired = false;
+      return {
+        async next() {
+          if (expired) return { done: true, value: undefined };
+          if (changes === seen) await waitForChangeOrPoll();
+          seen = changes;
+          const record = await read();
+          expired = Date.now() >= deadline;
+          return { done: false, value: record };
+        },
+      };
+    },
+  };
   try {
-    for (;;) {
-      const seen = changes;
-      const record = await read();
+    let last: FakeRecord | undefined;
+    for await (const record of updates) {
       if (ready(record)) return record;
-      const left = deadline - Date.now();
-      if (left <= 0) {
-        throw new Error(
-          `the fake CLI's record didn't get there within ${String(timeoutMs)} ms: ${JSON.stringify(record).slice(0, 500)}`,
-        );
-      }
-      // A change during the read: read again at once. Otherwise wait for one (or the poll).
-      if (changes !== seen) continue;
-      await new Promise<void>((resolve) => {
-        // Always a bounded look again: a watcher can miss or delay an event (macOS FSEvents
-        // under load), and then only the deadline would end the wait. Its notifications only
-        // wake the barrier early.
-        const timer = setTimeout(resolve, Math.min(POLL_MS, left));
-        wake = () => {
-          clearTimeout(timer);
-          resolve();
-        };
-      });
-      wake = undefined;
+      last = record;
     }
+    const summary = JSON.stringify(last ?? {}).slice(0, 500);
+    throw new Error(
+      `the fake CLI's record didn't get there within ${String(timeoutMs)} ms: ${summary}`,
+    );
   } finally {
     watcher?.close();
   }
@@ -241,6 +256,17 @@ export async function startRun(
     events.push(step.value);
     return step.value;
   };
+  const readEvents = (timeoutMs?: number): AsyncIterable<AdapterEvent> => ({
+    [Symbol.asyncIterator]() {
+      return {
+        async next() {
+          const event = await next(timeoutMs);
+          if (event === undefined) return { done: true, value: undefined };
+          return { done: false, value: event };
+        },
+      };
+    },
+  });
   return {
     spec,
     context,
@@ -251,20 +277,15 @@ export async function startRun(
     events,
     next,
     until: async (type, timeoutMs) => {
-      for (;;) {
-        const event = await next(timeoutMs);
-        if (event === undefined) {
-          throw new Error(`the stream ended before a ${type} event (events: ${types(events)})`);
-        }
+      for await (const event of readEvents(timeoutMs)) {
         if (event.type === type) return event;
       }
+      throw new Error(`the stream ended before a ${type} event (events: ${types(events)})`);
     },
     rest: async (timeoutMs) => {
-      const start = events.length;
-      while ((await next(timeoutMs)) !== undefined) {
-        // collecting
-      }
-      return events.slice(start);
+      const remaining: AdapterEvent[] = [];
+      for await (const event of readEvents(timeoutMs)) remaining.push(event);
+      return remaining;
     },
     dispose: async () => {
       // The runner's order (finalizeRun): end the processes first, so a read still pending

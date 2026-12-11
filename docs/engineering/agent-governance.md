@@ -64,7 +64,7 @@ Instructions alone do not stop an agent that ignores them. This table is the hon
 | DCO sign-off on every commit | Enforced in CI | `check-dco.sh` in the `security` job; every non-merge commit introduced by the change needs `Signed-off-by:` |
 | Diwan-specific unsafe patterns (raw runner `git`, logging secret fields) | Enforced in CI | `pnpm check:semgrep` / Semgrep with [`config/semgrep/project.yml`](../../config/semgrep/project.yml) in the `security` job |
 | Static analysis (CodeQL) and OpenSSF Scorecard | Enforced in CI when public | the `codeql` job of [`security.yml`](../../.github/workflows/security.yml) and the `scorecard` job of [`security.yml`](../../.github/workflows/security.yml); skipped while private (DIW-747 / DIW-748) |
-| SonarQube / SonarQube Cloud analysis upload | Enforced in CI when the owner configures the project | the `sonarqube` job of [`security.yml`](../../.github/workflows/security.yml); skipped until `SONAR_PROJECT_KEY` is set ([sonarqube.md](sonarqube.md)) |
+| SonarQube / SonarQube Cloud analysis upload | Enforced in CI when the owner configures the project | the `sonarqube` job of [`quality.yml`](../../.github/workflows/quality.yml); skipped until `SONAR_PROJECT_KEY` is set ([sonarqube.md](sonarqube.md)) |
 | Clear Sonar new-code issues before opening a PR | Advisory for agents; merge gate only if the owner requires the Sonar check / Quality Gate | [AGENTS.md §3](../../AGENTS.md#3-how-to-work), [sonarqube.md §5](sonarqube.md#5-agents-before-a-pull-request). Agents must not open a PR with new Sonar debt; CI does not yet block the open itself |
 | Engineering / secure-development standards (no shortcuts, fix root causes) | Advisory | [AGENTS.md §3](../../AGENTS.md#3-how-to-work), [engineering standards](engineering-standards.md); agent's compliance |
 | Plan tasks complete; specifications and tasks linked to diagrams | Enforced in CI | `pnpm check:governance` |
@@ -156,13 +156,15 @@ When several agents work at once:
 - `CODEOWNERS` gives every rule an owner and lists the files that govern agents;
 - instruction files name only root `pnpm` scripts that exist;
 - the policy file is valid and fails closed;
-- local Markdown links resolve;
+- local Markdown links resolve, including in files whose names contain Arabic characters;
 - every Mermaid block starts with a known diagram type, and the [architecture index](../architecture/README.md) lists every diagram page (parsing is a separate step: `pnpm check:mermaid`, DIW-754);
 - the [data diagram](../architecture/data.md) names the latest migration in `apps/server/drizzle`;
 - every platform specification links its diagram, and every platform task is complete and has a row in the [traceability map](../architecture/traceability.md);
 - the platform plan's task graph is complete and acyclic, and matches the [docs/15](../15-roadmap-and-tasks.md) backlog;
 - no plan requires a third-party skill;
 - no tracked file holds a credential in a well-known format ([secure development §4](secure-development.md#4-controls-in-the-order-they-become-necessary)).
+
+Pull request checks compare the changelog and user guide with Git's verified base commit. If the base is unavailable, the command reports the missing revision and fails alongside any repository-wide findings.
 
 CI runs it in the `verify` job, then `pnpm check:mermaid`, which parses every fenced Mermaid diagram with a pinned `mermaid` (needs `pnpm install`; the keyword check above stays dependency-free). These checks prove the files are consistent. They do not prove that an agent obeys them, and they cannot stop an agent that has write access.
 

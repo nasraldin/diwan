@@ -1092,6 +1092,8 @@
   "prefs.terminal.subtitle": "Transcript font sizing and terminal rendering behaviour.",
   "run.action.pause": "Pause",
   "run.action.resume": "Resume",
+  "run.action.pauseFailed": "Couldn’t pause this run. Try again.",
+  "run.action.resumeFailed": "Couldn’t resume this run. Try again.",
   "run.action.stop": "Stop",
   "run.terminal.liveFallback": "Follow a live run transcript inside the side pane.",
   "shell.group.manage": "Manage",

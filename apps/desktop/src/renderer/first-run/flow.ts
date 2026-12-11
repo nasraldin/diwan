@@ -312,6 +312,7 @@ export type Action =
   | { type: "server_input"; value: string }
   | { type: "server_checking" }
   | { type: "server_checked"; status: ServerStatus }
+  | { type: "server_probe_finished"; input: string; status: ServerStatus }
   | { type: "give_name"; fullName: string }
   | { type: "owner_field"; field: keyof OwnerForm; value: string }
   | { type: "busy"; busy: boolean }
@@ -380,6 +381,12 @@ const reduceHandlers: { [K in Action["type"]]: ActionHandler<K> } = {
   }),
   server_checking: (state) => ({ ...state, server: { state: "checking" } }),
   server_checked: (state, action) => ({ ...state, server: action.status }),
+  server_probe_finished: (state, action) => {
+    if (state.server.state !== "checking" || state.serverInput.trim() !== action.input) {
+      return state;
+    }
+    return { ...state, server: action.status };
+  },
   give_name: (state, action) => {
     const fullName = action.fullName.trim();
     if (fullName === "") return state;

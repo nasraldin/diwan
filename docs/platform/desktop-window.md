@@ -30,7 +30,7 @@ One design on macOS, Linux and Windows ([ADR-0020](../adr/0020-one-desktop-windo
 
 - One set: close, minimise, zoom. They sit at the top of the sidebar on the start side (left in English, right in Arabic, order mirrored), 52 wide, at the positions [12 §5.1](../12-design-system-and-brand.md#51-sidebar-modes-and-page-layout-desktop) gives for each sidebar mode.
 - macOS shows the system's own buttons at that position (built). Linux and Windows draw the library part *Window Controls* at the same position and size, and the main process closes, minimises or zooms the window.
-- Drawn controls are buttons: each has a name for screen readers, a visible focus ring, and the same hover symbols as macOS. The system's own shortcuts for closing, minimising and zooming keep working.
+- Drawn controls are grouped under the accessible name *Window*. Each button has a name for screen readers, a visible focus ring, and the same hover symbols as macOS. The system's own shortcuts for closing, minimising and zooming keep working.
 - No other window buttons exist anywhere in the window. A design or a build that shows a second set is wrong.
 
 ### Toolbar controls

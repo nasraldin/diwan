@@ -73,6 +73,33 @@ describe("AgentProcess", () => {
     expect((await collect(agent)).map((l) => l.line)).toEqual(["got answer"]);
   });
 
+  it("cancels an idle output read without stopping the child or taking its next line", async () => {
+    const agent = await start("process.stdin.once('data', () => console.log('received'));");
+    const lines = agent.output();
+    const pending = lines.next();
+    const closed = lines.return(undefined);
+    try {
+      const result = await Promise.race([
+        closed,
+        new Promise<"timeout">((resolve) => {
+          setTimeout(() => {
+            resolve("timeout");
+          }, 300);
+        }),
+      ]);
+      expect(result).toEqual({ done: true, value: undefined });
+      expect(await pending).toEqual({ done: true, value: undefined });
+
+      await agent.write("continue\n");
+      agent.endInput();
+      expect(await collect(agent)).toEqual([{ stream: "stdout", line: "received" }]);
+      expect(await agent.exited).toMatchObject({ code: 0 });
+    } finally {
+      await agent.terminate(50);
+      await closed;
+    }
+  });
+
   it("refuses to start a missing executable", async () => {
     await expect(
       AgentProcess.start("/nonexistent/agent-cli", [], { cwd: tmpdir(), env }),
@@ -88,7 +115,8 @@ describe("AgentProcess", () => {
       );
       const lines = agent.output();
       const first = await lines.next();
-      const childPid = Number((first.value as OutputLine).line);
+      if (first.done) throw new Error("The agent exited before reporting its child process");
+      const childPid = Number(first.value.line);
       expect(alive(childPid)).toBe(true);
       const status = await agent.terminate(2_000);
       expect(status.signal).toBe("SIGTERM");
@@ -277,6 +305,31 @@ describe("AgentProcess", () => {
         await expect(agent.terminate(100)).rejects.toBeInstanceOf(ProcessGroupError);
         // Later calls (the leader long reaped, probes still refused) must not report success.
         await expect(agent.terminate(50)).rejects.toBeInstanceOf(ProcessGroupError);
+      } finally {
+        kill.mockRestore();
+      }
+    },
+  );
+
+  it.skipIf(process.platform === "win32")(
+    "confirms the group is gone when it exits between a successful probe and a kill",
+    async () => {
+      const agent = await start("process.exit(0)");
+      await collect(agent);
+      const real = process.kill.bind(process);
+      let probes = 0;
+      const kill = vi.spyOn(process, "kill").mockImplementation((pid, signal) => {
+        if (pid !== -agent.pid) return real(pid, signal);
+        if (signal === 0) {
+          probes++;
+          if (probes > 2) return true;
+          throw Object.assign(new Error("kill EPERM"), { code: "EPERM" });
+        }
+        throw Object.assign(new Error("kill ESRCH"), { code: "ESRCH" });
+      });
+      try {
+        await expect(agent.terminate(50)).resolves.toMatchObject({ code: 0 });
+        expect(kill).toHaveBeenCalledWith(-agent.pid, "SIGKILL");
       } finally {
         kill.mockRestore();
       }

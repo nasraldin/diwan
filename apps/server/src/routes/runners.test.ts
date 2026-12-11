@@ -54,12 +54,16 @@ function connect(server: TestServer, answer: Answer): ChannelClient {
 }
 
 /** Enrolls a runner and opens its channel with a hello. */
-async function online(server: TestServer) {
-  const enrolled = await enrollTestRunner(server);
+async function online(server: TestServer, accessToken?: string) {
+  const enrolled = await enrollTestRunner(server, accessToken);
   const client = connect(server, signedAnswer(enrolled.runnerId, enrolled.keys.privateKey));
   expect(await client.settled()).toBe("welcome");
   client.send(hello());
-  await until(async () => (await getRunners(server, enrolled.accessToken))[0]?.state === "online");
+  await until(async () =>
+    (await getRunners(server, enrolled.accessToken)).some(
+      (runner) => runner.id === enrolled.runnerId && runner.state === "online",
+    ),
+  );
   return { ...enrolled, client };
 }
 
@@ -641,6 +645,94 @@ describe("review regressions", () => {
 });
 
 describe("revocation", () => {
+  it("disables every local CLI on the revoked machine once and leaves the other machine active", async () => {
+    const server = await start();
+    const first = await online(server);
+    const second = await online(server, first.accessToken);
+    first.client.send({
+      kind: "scan",
+      tools: TOOLS.map((tool) =>
+        tool.name === "codex" ? { ...tool, signedIn: true, status: "signed_in" } : tool,
+      ),
+    });
+    await until(async () => (await getAccounts(server, first.accessToken)).length === 3);
+    const accounts = await getAccounts(server, first.accessToken);
+    const targetIds = accounts
+      .filter((account) => account.runnerId === first.runnerId)
+      .map((account) => account.id);
+    expect(targetIds).toHaveLength(2);
+    expect(accounts.every((account) => account.state === "active")).toBe(true);
+    const before = (await server.eventLog.list(0, 100)).events.length;
+    const revoke = () =>
+      fetch(`${server.url}/v1/runners/${first.runnerId}/revoke`, {
+        method: "POST",
+        headers: authHeaders(first.accessToken),
+      });
+
+    for (const response of await Promise.all([revoke(), revoke()])) {
+      expect(response.status).toBe(200);
+      expect(Runner.parse(await response.json()).state).toBe("offline");
+    }
+
+    const updated = await getAccounts(server, first.accessToken);
+    expect(updated).toEqual(
+      accounts.map((account) =>
+        targetIds.includes(account.id) ? { ...account, state: "disabled" } : account,
+      ),
+    );
+    expect(await getRunners(server, first.accessToken)).toEqual([
+      expect.objectContaining({ id: second.runnerId, state: "online" }),
+    ]);
+    const events = (await server.eventLog.list(0, 100)).events.slice(before);
+    expect(events.map((event) => event.type)).toEqual([
+      "runner.updated",
+      "provider_account.updated",
+      "provider_account.updated",
+    ]);
+    const disabled = events.filter((event) => event.type === "provider_account.updated");
+    expect(disabled.map((event) => event.payload.id).sort()).toEqual(targetIds.sort());
+    expect(disabled.every((event) => event.payload.state === "disabled")).toBe(true);
+  });
+
+  it("keeps the machine and its account active when revocation cannot publish its event", async () => {
+    const server = await start();
+    const { runnerId, accessToken, client } = await online(server);
+    const initialAccounts = await getAccounts(server, accessToken);
+    const initialEvents = (await server.eventLog.list(0, 100)).events;
+    const revoke = () =>
+      fetch(`${server.url}/v1/runners/${runnerId}/revoke`, {
+        method: "POST",
+        headers: authHeaders(accessToken),
+      });
+
+    await query(
+      server,
+      "ALTER TABLE events ADD CONSTRAINT refuse_account_event CHECK (type <> 'provider_account.updated') NOT VALID",
+    );
+    const failed = await revoke();
+    expect(failed.status).toBe(500);
+    expect(await failed.json()).toEqual({
+      code: "internal",
+      issues: [],
+      retryAfterSeconds: null,
+    });
+    expect(await getRunners(server, accessToken)).toEqual([
+      expect.objectContaining({ id: runnerId, state: "online" }),
+    ]);
+    expect(await getAccounts(server, accessToken)).toEqual(initialAccounts);
+    expect((await server.eventLog.list(0, 100)).events).toEqual(initialEvents);
+    expect(client.closed).toBeUndefined();
+
+    await query(server, "ALTER TABLE events DROP CONSTRAINT refuse_account_event");
+    const retried = await revoke();
+    expect(retried.status).toBe(200);
+    expect(Runner.parse(await retried.json()).state).toBe("offline");
+    expect((await getAccounts(server, accessToken)).map(({ state }) => state)).toEqual([
+      "disabled",
+    ]);
+    await client.until(() => client.closed?.code === RunnerCloseCode.unauthorized);
+  });
+
   it("closes the connection with 4401, disables its accounts and refuses its key", async () => {
     const server = await start();
     const { runnerId, keys, accessToken, client } = await online(server);

@@ -199,8 +199,287 @@ function MemberInvite({
   );
 }
 
-export function MembersPreview(): React.JSX.Element {
+function displayedMemberStatus(member: Member, showOutcomes: boolean): MemberState {
+  if (showOutcomes && member.state !== "removed") return outcomes[member.id] ?? member.state;
+  return member.state;
+}
+
+function memberSignInMethods(
+  member: Member,
+  state: MemberState,
+  t: ReturnType<typeof useT>["t"],
+): string {
+  if (state !== "active" && state !== "accepted") return t("membersFrames.noMethods");
+  return t(member.password ? "membersFrames.bothMethods" : "membersFrames.passkey");
+}
+
+function MemberDirectory({
+  members,
+  notice,
+  showOutcomes,
+  onInvite,
+  onSelect,
+  onToggleOutcomes,
+}: Readonly<{
+  members: readonly Member[];
+  notice: boolean;
+  showOutcomes: boolean;
+  onInvite: () => void;
+  onSelect: (id: string) => void;
+  onToggleOutcomes: () => void;
+}>): React.JSX.Element {
   const { t, intl } = useT();
+  const relative = new Intl.RelativeTimeFormat(intl, { numeric: "auto" });
+  const roleLabel = (role: MemberRole) => t(`membersPreview.role.${role}`);
+  const stateLabel = (state: MemberState) => {
+    if (state === "accepted") return t("membersFrames.accepted");
+    if (state === "noMethod") return t("membersFrames.cannotSignIn");
+    return t(`membersPreview.state.${state}`);
+  };
+  const lastSeen = (member: Member, state: MemberState) => {
+    switch (state) {
+      case "invited":
+        return t("membersFrames.invitedToday");
+      case "expired":
+        return t("membersFrames.invitedEarlier");
+      case "removed":
+        return t("membersFrames.removedToday");
+      case "accepted":
+      case "active":
+      case "noMethod":
+        if (member.id === "admin") return relative.format(-2, "hour");
+        if (member.id === "member") return relative.format(-1, "day");
+        if (member.id === "viewer") return relative.format(-3, "day");
+        return t("membersFrames.now");
+    }
+  };
+  return (
+    <>
+      <PreviewHeading title={t("nav.members")} body={t("membersFrames.lead")}>
+        <CapsuleButton variant="Prominent" icon="Plus" onClick={onInvite}>
+          {t("membersPreview.invite")}
+        </CapsuleButton>
+      </PreviewHeading>
+      {notice && <InlineAlert tone="Info" title={t("membersPreview.invitePreview")} />}
+      <InstallationTable
+        label={t("nav.members")}
+        columns={[
+          t("membersFrames.person"),
+          t("membersPreview.roleLabel"),
+          t("installation.signInMethods"),
+          t("prefs.nav.devices"),
+          t("membersFrames.lastSeen"),
+          t("membersFrames.actions"),
+        ]}
+        rows={members.map((member) => {
+          const state = displayedMemberStatus(member, showOutcomes);
+          return {
+            id: member.id,
+            cells: [
+              <button
+                key="member"
+                type="button"
+                className="dw-member-name"
+                onClick={() => {
+                  onSelect(member.id);
+                }}
+              >
+                <bdi>{member.name}</bdi>
+                <small>
+                  <bdi dir="ltr">{member.email}</bdi>
+                </small>
+              </button>,
+              <Tag
+                key="role"
+                tone={
+                  state === "active" && member.role === "owner" ? "running" : memberTones[state]
+                }
+              >
+                {state === "active" ? roleLabel(member.role) : stateLabel(state)}
+              </Tag>,
+              memberSignInMethods(member, state, t),
+              <bdi key="joined" dir="ltr">
+                {member.devices.length}
+              </bdi>,
+              lastSeen(member, state),
+              <GlassIconButton
+                key="actions"
+                icon="More"
+                size="SM"
+                label={t("membersFrames.memberActions", { name: member.name })}
+                onClick={() => {
+                  onSelect(member.id);
+                }}
+              />,
+            ],
+          };
+        })}
+      />
+      <p className="dw-type-caption dw-text-secondary">{t("membersFrames.ownerLead")}</p>
+      <div className="dw-review-actions">
+        <CapsuleButton
+          variant="Plain"
+          onClick={() => {
+            onToggleOutcomes();
+          }}
+        >
+          {t("membersFrames.states")}
+        </CapsuleButton>
+        <CapsuleButton
+          variant="Plain"
+          onClick={() => {
+            navigateWithinWorkflow("member-sign-in");
+          }}
+        >
+          {t("membersPreview.signInExample")}
+        </CapsuleButton>
+      </div>
+    </>
+  );
+}
+
+function MemberAccess({
+  person,
+  showOutcomes,
+  onBack,
+  onChangeRole,
+  onSignOut,
+  onRemove,
+}: Readonly<{
+  person: Member;
+  showOutcomes: boolean;
+  onBack: () => void;
+  onChangeRole: (role: MemberRole) => void;
+  onSignOut: (device?: DeviceName) => void;
+  onRemove: () => void;
+}>): React.JSX.Element {
+  const { t, intl } = useT();
+  const roleLabel = (role: MemberRole) => t(`membersPreview.role.${role}`);
+  const relative = new Intl.RelativeTimeFormat(intl, { numeric: "auto" });
+  return (
+    <>
+      <PreviewHeading title={person.name} body={person.email}>
+        <Tag tone="neutral">{roleLabel(person.role)}</Tag>
+        <CapsuleButton icon="Agent" onClick={onBack}>
+          {t("membersFrames.allMembers")}
+        </CapsuleButton>
+      </PreviewHeading>
+      <PreviewRows
+        title={t("membersFrames.roleAccess")}
+        rows={[
+          {
+            title: t("membersPreview.roleLabel"),
+            description: t("membersFrames.roleLead"),
+            end: (
+              <select
+                aria-label={t("membersPreview.roleLabel")}
+                value={person.role}
+                onChange={(event) => {
+                  const role = event.currentTarget.value as MemberRole;
+                  if (role !== person.role) onChangeRole(role);
+                }}
+              >
+                {roles.map((role) => (
+                  <option key={role} value={role}>
+                    {roleLabel(role)}
+                  </option>
+                ))}
+              </select>
+            ),
+          },
+          {
+            title: t("membersFrames.projects"),
+            end: t(
+              person.allProjects === false
+                ? "membersFrames.chooseProjects"
+                : "membersFrames.allProjects",
+            ),
+          },
+        ]}
+      />
+      <PreviewRows
+        title={t("installation.signInMethods")}
+        rows={
+          person.state !== "active" && person.state !== "accepted"
+            ? [
+                {
+                  title: memberSignInMethods(
+                    person,
+                    displayedMemberStatus(person, showOutcomes),
+                    t,
+                  ),
+                },
+              ]
+            : [
+                { title: t("membersFrames.passkey"), end: t("membersFrames.methodSet") },
+                {
+                  title: t("signIn.password"),
+                  end: person.password
+                    ? t("membersFrames.methodSet")
+                    : t("membersFrames.noMethods"),
+                },
+              ]
+        }
+      />
+      <PreviewRows
+        title={t("prefs.nav.devices")}
+        rows={
+          person.devices.length === 0
+            ? [{ title: t("membersFrames.noDevices") }]
+            : person.devices.map((device, index) => ({
+                id: device,
+                title: (
+                  <>
+                    <Icon name="Laptop" size={14} /> {device}
+                  </>
+                ),
+                description: t("membersFrames.lastSeenAt", {
+                  time: index === 0 ? relative.format(-2, "hour") : relative.format(-1, "day"),
+                }),
+                end: (
+                  <CapsuleButton
+                    onClick={() => {
+                      onSignOut(device);
+                    }}
+                  >
+                    {t("membersPreview.signOut")}
+                  </CapsuleButton>
+                ),
+              }))
+        }
+      />
+      {person.state !== "removed" && (
+        <PreviewRows
+          title={t("systemControls.remove")}
+          rows={[
+            {
+              title: t("membersFrames.signOutAll"),
+              description: t("membersFrames.signOutLead"),
+              end: (
+                <CapsuleButton
+                  disabled={person.devices.length === 0}
+                  onClick={() => {
+                    onSignOut();
+                  }}
+                >
+                  {t("membersFrames.signOut")}
+                </CapsuleButton>
+              ),
+            },
+            {
+              title: t("membersPreview.remove"),
+              description: t("membersFrames.removeLead"),
+              end: <CapsuleButton onClick={onRemove}>{t("systemControls.remove")}</CapsuleButton>,
+            },
+          ]}
+        />
+      )}
+    </>
+  );
+}
+
+export function MembersPreview(): React.JSX.Element {
+  const { t } = useT();
   const { setChrome } = useShellChromeContext() ?? {};
   const [members, setMembers] = useState(initialMembers);
   const [selected, setSelected] = useState<string>();
@@ -228,16 +507,21 @@ export function MembersPreview(): React.JSX.Element {
     );
   }
 
-  function remove(member: Member): void {
-    const activeOwners = members.filter(
-      (candidate) => candidate.role === "owner" && candidate.state === "active",
+  function protectLastOwner(member: Member): boolean {
+    if (member.role !== "owner" || member.state !== "active") return false;
+    const hasOtherOwner = members.some(
+      (candidate) =>
+        candidate.id !== member.id && candidate.role === "owner" && candidate.state === "active",
     );
-    if (member.role === "owner" && activeOwners.length === 1) {
-      setSelected(undefined);
-      setGuard("last");
-    } else {
-      setConfirmation({ id: member.id, task: "remove" });
-    }
+    if (hasOtherOwner) return false;
+    setSelected(undefined);
+    setGuard("last");
+    return true;
+  }
+
+  function remove(member: Member): void {
+    if (protectLastOwner(member)) return;
+    setConfirmation({ id: member.id, task: "remove" });
   }
 
   function applyConfirmation(): void {
@@ -258,262 +542,46 @@ export function MembersPreview(): React.JSX.Element {
     setConfirmation(undefined);
   }
 
-  const memberStatus = (member: Member) =>
-    (showOutcomes && member.state !== "removed" ? outcomes[member.id] : undefined) ?? member.state;
-  const methods = (member: Member) => {
-    const state = memberStatus(member);
-    if (state !== "active" && state !== "accepted") return t("membersFrames.noMethods");
-    return member.password ? t("membersFrames.bothMethods") : t("membersFrames.passkey");
-  };
-  const relative = (value: number, unit: Intl.RelativeTimeFormatUnit) =>
-    new Intl.RelativeTimeFormat(intl, { numeric: "auto" }).format(value, unit);
-  const lastSeen = (member: Member) => {
-    switch (memberStatus(member)) {
-      case "invited":
-        return t("membersFrames.invitedToday");
-      case "expired":
-        return t("membersFrames.invitedEarlier");
-      case "removed":
-        return t("membersFrames.removedToday");
-      case "accepted":
-      case "active":
-      case "noMethod":
-        if (member.id === "admin") return relative(-2, "hour");
-        if (member.id === "member") return relative(-1, "day");
-        if (member.id === "viewer") return relative(-3, "day");
-        return t("membersFrames.now");
-    }
-  };
-  const roleLabel = (role: MemberRole) => t(`membersPreview.role.${role}`);
-  const stateLabel = (state: MemberState) =>
-    t(
-      state === "accepted"
-        ? "membersFrames.accepted"
-        : state === "noMethod"
-          ? "membersFrames.cannotSignIn"
-          : `membersPreview.state.${state}`,
-    );
   const eligible = members.filter((member) => member.role !== "owner" && member.state === "active");
   const candidate = eligible.find(({ id }) => id === replacement) ?? eligible[0];
 
   return (
     <div className="dw-review-section dw-members-preview">
       {person === undefined ? (
-        <>
-          <PreviewHeading title={t("nav.members")} body={t("membersFrames.lead")}>
-            <CapsuleButton
-              variant="Prominent"
-              icon="Plus"
-              onClick={() => {
-                setNotice(false);
-                setInvite(true);
-              }}
-            >
-              {t("membersPreview.invite")}
-            </CapsuleButton>
-          </PreviewHeading>
-          {notice && <InlineAlert tone="Info" title={t("membersPreview.invitePreview")} />}
-          <InstallationTable
-            label={t("nav.members")}
-            columns={[
-              t("membersFrames.person"),
-              t("membersPreview.roleLabel"),
-              t("installation.signInMethods"),
-              t("prefs.nav.devices"),
-              t("membersFrames.lastSeen"),
-              t("membersFrames.actions"),
-            ]}
-            rows={members.map((member) => {
-              const state = memberStatus(member);
-              return {
-                id: member.id,
-                cells: [
-                  <button
-                    type="button"
-                    className="dw-member-name"
-                    onClick={() => {
-                      setSelected(member.id);
-                    }}
-                  >
-                    <bdi>{member.name}</bdi>
-                    <small>
-                      <bdi dir="ltr">{member.email}</bdi>
-                    </small>
-                  </button>,
-                  <Tag
-                    tone={
-                      state === "active" && member.role === "owner" ? "running" : memberTones[state]
-                    }
-                  >
-                    {state === "active" ? roleLabel(member.role) : stateLabel(state)}
-                  </Tag>,
-                  methods(member),
-                  <bdi dir="ltr">{member.devices.length}</bdi>,
-                  lastSeen(member),
-                  <GlassIconButton
-                    icon="More"
-                    size="SM"
-                    label={t("membersFrames.memberActions", { name: member.name })}
-                    onClick={() => {
-                      setSelected(member.id);
-                    }}
-                  />,
-                ],
-              };
-            })}
-          />
-          <p className="dw-type-caption dw-text-secondary">{t("membersFrames.ownerLead")}</p>
-          <div className="dw-review-actions">
-            <CapsuleButton
-              variant="Plain"
-              onClick={() => {
-                setShowOutcomes(!showOutcomes);
-              }}
-            >
-              {t("membersFrames.states")}
-            </CapsuleButton>
-            <CapsuleButton
-              variant="Plain"
-              onClick={() => {
-                navigateWithinWorkflow("member-sign-in");
-              }}
-            >
-              {t("membersPreview.signInExample")}
-            </CapsuleButton>
-          </div>
-        </>
+        <MemberDirectory
+          members={members}
+          notice={notice}
+          showOutcomes={showOutcomes}
+          onInvite={() => {
+            setNotice(false);
+            setInvite(true);
+          }}
+          onSelect={setSelected}
+          onToggleOutcomes={() => {
+            setShowOutcomes((current) => !current);
+          }}
+        />
       ) : (
-        <>
-          <PreviewHeading title={person.name} body={person.email}>
-            <Tag tone="neutral">{roleLabel(person.role)}</Tag>
-            <CapsuleButton
-              icon="Agent"
-              onClick={() => {
-                setSelected(undefined);
-              }}
-            >
-              {t("membersFrames.allMembers")}
-            </CapsuleButton>
-          </PreviewHeading>
-          <PreviewRows
-            title={t("membersFrames.roleAccess")}
-            rows={[
-              {
-                title: t("membersPreview.roleLabel"),
-                description: t("membersFrames.roleLead"),
-                end: (
-                  <select
-                    aria-label={t("membersPreview.roleLabel")}
-                    value={person.role}
-                    onChange={(event) => {
-                      const role = event.currentTarget.value as MemberRole;
-                      if (
-                        person.role === "owner" &&
-                        members.filter(
-                          (member) => member.role === "owner" && member.state === "active",
-                        ).length === 1
-                      ) {
-                        setSelected(undefined);
-                        setGuard("last");
-                      } else recordChange(person.id, { role });
-                    }}
-                  >
-                    {roles.map((role) => (
-                      <option key={role} value={role}>
-                        {roleLabel(role)}
-                      </option>
-                    ))}
-                  </select>
-                ),
-              },
-              {
-                title: t("membersFrames.projects"),
-                end: t(
-                  person.allProjects === false
-                    ? "membersFrames.chooseProjects"
-                    : "membersFrames.allProjects",
-                ),
-              },
-            ]}
-          />
-          <PreviewRows
-            title={t("installation.signInMethods")}
-            rows={
-              person.state !== "active" && person.state !== "accepted"
-                ? [{ title: methods(person) }]
-                : [
-                    { title: t("membersFrames.passkey"), end: t("membersFrames.methodSet") },
-                    {
-                      title: t("signIn.password"),
-                      end: person.password
-                        ? t("membersFrames.methodSet")
-                        : t("membersFrames.noMethods"),
-                    },
-                  ]
-            }
-          />
-          <PreviewRows
-            title={t("prefs.nav.devices")}
-            rows={
-              person.devices.length === 0
-                ? [{ title: t("membersFrames.noDevices") }]
-                : person.devices.map((device, index) => ({
-                    id: device,
-                    title: (
-                      <>
-                        <Icon name="Laptop" size={14} /> {device}
-                      </>
-                    ),
-                    description: t("membersFrames.lastSeenAt", {
-                      time: index === 0 ? relative(-2, "hour") : relative(-1, "day"),
-                    }),
-                    end: (
-                      <CapsuleButton
-                        onClick={() => {
-                          setConfirmation({ id: person.id, task: "signOut", device });
-                        }}
-                      >
-                        {t("membersPreview.signOut")}
-                      </CapsuleButton>
-                    ),
-                  }))
-            }
-          />
-          {person.state !== "removed" && (
-            <PreviewRows
-              title={t("systemControls.remove")}
-              rows={[
-                {
-                  title: t("membersFrames.signOutAll"),
-                  description: t("membersFrames.signOutLead"),
-                  end: (
-                    <CapsuleButton
-                      disabled={person.devices.length === 0}
-                      onClick={() => {
-                        setConfirmation({ id: person.id, task: "signOut" });
-                      }}
-                    >
-                      {t("membersFrames.signOut")}
-                    </CapsuleButton>
-                  ),
-                },
-                {
-                  title: t("membersPreview.remove"),
-                  description: t("membersFrames.removeLead"),
-                  end: (
-                    <CapsuleButton
-                      onClick={() => {
-                        remove(person);
-                      }}
-                    >
-                      {t("systemControls.remove")}
-                    </CapsuleButton>
-                  ),
-                },
-              ]}
-            />
-          )}
-        </>
+        <MemberAccess
+          person={person}
+          showOutcomes={showOutcomes}
+          onBack={() => {
+            setSelected(undefined);
+          }}
+          onChangeRole={(role) => {
+            if (!protectLastOwner(person)) recordChange(person.id, { role });
+          }}
+          onSignOut={(device) => {
+            setConfirmation({
+              id: person.id,
+              task: "signOut",
+              ...(device === undefined ? {} : { device }),
+            });
+          }}
+          onRemove={() => {
+            remove(person);
+          }}
+        />
       )}
       {invite && (
         <MemberInvite

@@ -183,6 +183,88 @@ function TaskDetailsPreview(): React.JSX.Element {
   return <BoardPreview showTask />;
 }
 
+function SystemSettingsPreview(): React.JSX.Element {
+  return <SystemStatusPreview settings />;
+}
+
+const installation = {
+  "app-level": AppLevelPreview,
+  "system-settings": SystemSettingsPreview,
+  "app-level-machines": AppMachinesPreview,
+  "app-level-usage": AppUsagePreview,
+};
+
+const previewAliases = new Map([
+  ["workspace-account", "workspace-setup"],
+  ["approval-deny", "approval"],
+  ["board-list", "board"],
+]);
+
+function workflowPreview(screen: string | undefined, section: string | undefined) {
+  switch (screen) {
+    case "system-controls":
+      return (
+        <section className="dw-design-preview">
+          <SystemControlsPreview initialTab={section} />
+        </section>
+      );
+    case "service":
+      return (
+        <section className="dw-design-preview">
+          <SystemStatusPreview initialState={section} />
+        </section>
+      );
+    case "usage":
+      return (
+        <section className="dw-design-preview">
+          <UsagePreview initialTab={section} />
+        </section>
+      );
+    case "settings":
+      return <SettingsPreview requestedSection={section} inWorkflow />;
+    case undefined:
+    default:
+      return undefined;
+  }
+}
+
+function agentPreviewTab(screen: string | undefined) {
+  switch (screen) {
+    case "agent-live":
+      return "live";
+    case "agent-profiles":
+      return "profiles";
+    case "agent-accounts":
+      return "accounts";
+    case "agent-runners":
+      return "runners";
+    case undefined:
+    default:
+      return undefined;
+  }
+}
+
+function previewSurface(
+  screen: string | undefined,
+  selected: (typeof screens)[number],
+  agentTab: ReturnType<typeof agentPreviewTab>,
+): React.JSX.Element {
+  switch (screen) {
+    case "workspace-account":
+      return <WorkspaceSetupPreview key={screen} accountDraft />;
+    case "approval-deny":
+      return <ApprovalPreview denyInitially />;
+    case "board-list":
+      return <BoardPreview initialView="list" />;
+    case undefined:
+    default: {
+      if (agentTab !== undefined) return <AgentsPreview key={agentTab} initialTab={agentTab} />;
+      const Surface = selected.Component;
+      return <Surface key={selected.id} />;
+    }
+  }
+}
+
 /** Synthetic data for reviewing UI whose node integration is still pending. */
 export function DesignPreviewScreen({
   screen,
@@ -194,12 +276,6 @@ export function DesignPreviewScreen({
   section?: string;
 }>): React.JSX.Element {
   const { t } = useT();
-  const installation = {
-    "app-level": AppLevelPreview,
-    "system-settings": () => <SystemStatusPreview settings />,
-    "app-level-machines": AppMachinesPreview,
-    "app-level-usage": AppUsagePreview,
-  };
   const Installation =
     screen !== undefined && Object.hasOwn(installation, screen)
       ? installation[screen as keyof typeof installation]
@@ -212,52 +288,13 @@ export function DesignPreviewScreen({
     );
   }
   if (screen === "member-sign-in") return <MemberSignInExample />;
-  if (inWorkflow && screen === "system-controls") {
-    return (
-      <section className="dw-design-preview">
-        <SystemControlsPreview initialTab={section} />
-      </section>
-    );
-  }
-  if (inWorkflow && screen === "service") {
-    return (
-      <section className="dw-design-preview">
-        <SystemStatusPreview initialState={section} />
-      </section>
-    );
-  }
-  if (inWorkflow && screen === "usage") {
-    return (
-      <section className="dw-design-preview">
-        <UsagePreview initialTab={section} />
-      </section>
-    );
-  }
-  if (inWorkflow && screen === "settings") {
-    return <SettingsPreview requestedSection={section} inWorkflow />;
-  }
-  const agentTab = screen?.replace(/^agent-/, "");
-  const previewAgentTab =
-    screen?.startsWith("agent-") === true &&
-    (agentTab === "live" ||
-      agentTab === "profiles" ||
-      agentTab === "accounts" ||
-      agentTab === "runners")
-      ? agentTab
-      : undefined;
-  const selected = screens.find(
-    ({ id }) =>
-      id ===
-      (screen === "workspace-account"
-        ? "workspace-setup"
-        : screen === "approval-deny"
-          ? "approval"
-          : screen === "board-list"
-            ? "board"
-            : previewAgentTab !== undefined
-              ? "agents"
-              : screen),
-  );
+  const specialWorkflow = inWorkflow ? workflowPreview(screen, section) : undefined;
+  if (specialWorkflow !== undefined) return specialWorkflow;
+
+  const agentTab = agentPreviewTab(screen);
+  const selectedId =
+    agentTab === undefined ? (previewAliases.get(screen ?? "") ?? screen) : "agents";
+  const selected = screens.find(({ id }) => id === selectedId);
 
   if (selected === undefined) {
     return (
@@ -283,7 +320,6 @@ export function DesignPreviewScreen({
     );
   }
 
-  const Surface = selected.Component;
   const hideBar =
     screen !== undefined &&
     (Object.hasOwn(lifecyclePreviewLabels, screen) ||
@@ -333,17 +369,7 @@ export function DesignPreviewScreen({
           <InlineAlert tone="Info" title={t("designPreview.sample")} />
         </div>
       )}
-      {screen === "workspace-account" ? (
-        <WorkspaceSetupPreview key={screen} accountDraft />
-      ) : screen === "approval-deny" ? (
-        <ApprovalPreview denyInitially />
-      ) : screen === "board-list" ? (
-        <BoardPreview initialView="list" />
-      ) : previewAgentTab !== undefined ? (
-        <AgentsPreview key={previewAgentTab} initialTab={previewAgentTab} />
-      ) : (
-        <Surface key={selected.id} />
-      )}
+      {previewSurface(screen, selected, agentTab)}
       {!inWorkflow && hideBar && (
         <CapsuleButton
           variant="Plain"
@@ -368,9 +394,9 @@ export function DesktopWorkflowScreen({
     <section className="dw-desktop-workflow" aria-label={t(label)}>
       <div className="dw-workflow-toolbar">
         <WorkflowBack area={area} />
-        <span role="status">
+        <output>
           {t(area === "help" ? "desktopWorkflow.references" : "desktopWorkflow.sample")}
-        </span>
+        </output>
         <WorkflowLinks area={area} selected={screen} />
       </div>
       <DesignPreviewScreen

@@ -192,7 +192,8 @@ export type RunUsage = z.infer<typeof RunUsage>;
  */
 export function normaliseRepoPath(path: string): string | null {
   const slashed = path.replaceAll("\\", "/");
-  if (slashed.startsWith("/") || /^[A-Za-z]:/.test(slashed) || slashed.includes("\0")) return null;
+  const drivePrefix = /^[A-Za-z]:/;
+  if (slashed.startsWith("/") || drivePrefix.test(slashed) || slashed.includes("\0")) return null;
   const segments: string[] = [];
   for (const segment of slashed.split("/")) {
     if (segment === "" || segment === ".") continue;
@@ -201,7 +202,8 @@ export function normaliseRepoPath(path: string): string | null {
       segments.pop();
     } else segments.push(segment);
   }
-  return segments.length === 0 ? null : segments.join("/");
+  const [first] = segments;
+  return first === undefined || drivePrefix.test(first) ? null : segments.join("/");
 }
 
 /** Whether `text` holds a C0 control character (newline, NUL, tab…) or DEL. */

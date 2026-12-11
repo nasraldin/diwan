@@ -309,6 +309,62 @@ func TestPeopleOverTheAPI(t *testing.T) {
 	}
 }
 
+func TestRoleChangesRevokeOnlyInvitationsThatExceedTheNewRole(t *testing.T) {
+	n := newNode(t)
+	ctx := t.Context()
+	owner := as(ctx, n.signUpOwner(t).GetTokens().GetAccessToken())
+
+	invite := func(actor context.Context, email, role string) string {
+		t.Helper()
+		inv, err := n.people.Invite(actor, &peoplev1.InviteRequest{Email: email, Role: role})
+		if err != nil {
+			t.Fatalf("invite a %s: %v", role, err)
+		}
+		return inv.GetToken()
+	}
+	accept := func(token string) (*peoplev1.AcceptInvitationResponse, error) {
+		return n.people.AcceptInvitation(ctx, &peoplev1.AcceptInvitationRequest{
+			Token: token, FullName: "Invited Person", PreferredName: "Person",
+			Password: "another long passphrase", Device: mac,
+		})
+	}
+	second, err := accept(invite(owner, "other-owner@example.com", "owner"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondCtx := as(ctx, second.GetSignIn().GetTokens().GetAccessToken())
+	changeRole := func(role string) {
+		t.Helper()
+		result, err := n.people.ChangeRole(owner, &peoplev1.ChangeRoleRequest{
+			PersonId: second.GetPerson().GetId(), Role: role,
+		})
+		if err != nil || result.GetPerson().GetRole() != role {
+			t.Fatalf("change the inviter's role to %s: %v", role, err)
+		}
+	}
+
+	ownerInvitation := invite(secondCtx, "future-owner@example.com", "owner")
+	memberInvitation := invite(secondCtx, "new-member@example.com", "member")
+	changeRole("admin")
+	if _, err := accept(ownerInvitation); codeOf(err) != CodeInvitationUnusable {
+		t.Fatalf("an Owner invitation survived the inviter's move to Admin: %v", err)
+	}
+	joined, err := accept(memberInvitation)
+	if err != nil || joined.GetPerson().GetRole() != "member" {
+		t.Fatalf("the Admin's Member invitation did not survive: %v", err)
+	}
+
+	viewerInvitation := invite(secondCtx, "new-viewer@example.com", "viewer")
+	changeRole("viewer")
+	changeRole("owner")
+	if _, err := accept(viewerInvitation); codeOf(err) != CodeInvitationUnusable {
+		t.Fatalf("reinstating the inviter restored an already revoked Viewer invitation: %v", err)
+	}
+	if _, err := accept(ownerInvitation); codeOf(err) != CodeInvitationUnusable {
+		t.Fatalf("reinstating the inviter restored an already revoked Owner invitation: %v", err)
+	}
+}
+
 // A request that breaks the schema's rules is refused with each issue's path and key.
 func TestValidationIssuesCarryPathsAndKeys(t *testing.T) {
 	n := newNode(t)

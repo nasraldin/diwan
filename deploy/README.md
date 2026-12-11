@@ -229,6 +229,8 @@ Compose sets these; they matter only if you run the image some other way:
 | `APP_DATABASE_USER` | `diwan` | Role the server connects as |
 | `APP_DATABASE_NAME` | `diwan` | Database |
 
+The build stage uses the Go version in `.go-version`. Update the version and digest in the [server Dockerfile](server/Dockerfile) when the Go pin changes.
+
 Set `DATABASE_URL` instead to give the whole URL yourself. The runtime image is the Go node
 (`appnode`) and its entrypoint: no toolchain, and no shell as the server process.
 

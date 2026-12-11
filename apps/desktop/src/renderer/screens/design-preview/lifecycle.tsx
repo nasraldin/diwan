@@ -8,7 +8,7 @@ import {
   TextField,
   Toggle,
 } from "@diwan/ui";
-import { type ReactNode, useState } from "react";
+import { type Dispatch, type ReactNode, type SetStateAction, useState } from "react";
 
 import { useT } from "../../i18n.js";
 import {
@@ -206,6 +206,10 @@ export function SecurityPreview(): React.JSX.Element {
   const findings = findingIds.filter((item) => !closed.includes(item));
   const high = findings.some((item) => item !== "code");
   const held = high || !licences;
+  let releaseDetail: string;
+  if (high) releaseDetail = t("lifecycle.security.heldLead");
+  else if (licences) releaseDetail = t("lifecycle.security.clearLead");
+  else releaseDetail = t("lifecycleFrames.security.licencesLead");
   const evidence = findingData[finding];
   const findingTitle = t(`lifecycle.security.${finding}`);
   const goList = () => {
@@ -452,13 +456,7 @@ export function SecurityPreview(): React.JSX.Element {
         rows={[
           {
             title: t("lifecycle.security.release"),
-            description: t(
-              high
-                ? "lifecycle.security.heldLead"
-                : licences
-                  ? "lifecycle.security.clearLead"
-                  : "lifecycleFrames.security.licencesLead",
-            ),
+            description: releaseDetail,
             end: (
               <Tag tone={held ? "warning" : "success"}>
                 {t(held ? "lifecycle.security.held" : "lifecycle.security.clear")}
@@ -558,6 +556,32 @@ const automationDefaults: AutomationDraft = {
   limit: "1",
 };
 
+function automationSeed(
+  source: string | undefined,
+  t: ReturnType<typeof useT>["t"],
+): AutomationDraft {
+  if (source === undefined) return automationDefaults;
+  const name = t(`lifecycle.automations.${source}`);
+  if (source === "event") {
+    return {
+      ...automationDefaults,
+      name,
+      trigger: "event",
+      action: "task",
+      target: "bug",
+      limit: "20",
+      notes: t("lifecycle.automations.eventCondition"),
+    };
+  }
+  const scheduled = {
+    ...automationDefaults,
+    name,
+    notes: t("lifecycle.automations.promptExample"),
+  };
+  if (source === "nightly") return { ...scheduled, time: "02:00", schedule: "nightly" };
+  return scheduled;
+}
+
 function ChoiceSelect({
   label,
   value,
@@ -586,6 +610,218 @@ function ChoiceSelect({
   );
 }
 
+function canSaveAutomation(draft: AutomationDraft): boolean {
+  const limit = Number(draft.limit);
+  if (!draft.name.trim() || !Number.isSafeInteger(limit) || limit < 1) return false;
+  if (draft.trigger === "event") return true;
+  const budget = Number(draft.budget);
+  return Number.isFinite(budget) && budget >= 1 && draft.time !== "";
+}
+
+function AutomationEditor({
+  draft,
+  setDraft,
+  onBack,
+  onSave,
+}: Readonly<{
+  draft: AutomationDraft;
+  setDraft: Dispatch<SetStateAction<AutomationDraft>>;
+  onBack: () => void;
+  onSave: () => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const label = (key: string) => t(`lifecycleFrames.automation.${key}`);
+  const isEvent = draft.trigger === "event";
+  const startsRun = draft.action === "run";
+  const select = (
+    field: keyof AutomationDraft,
+    title: string,
+    choices: readonly (readonly [string, string])[],
+  ) => (
+    <ChoiceSelect
+      label={title}
+      value={draft[field]}
+      choices={choices}
+      onChange={(value) => {
+        setDraft((current) => ({ ...current, [field]: value }));
+      }}
+    />
+  );
+  const text = (field: keyof AutomationDraft, title: string, type = "text") => (
+    <TextField
+      type={type}
+      label={title}
+      value={draft[field]}
+      onChange={(event) => {
+        const value = event.currentTarget.value;
+        setDraft((current) => ({ ...current, [field]: value }));
+      }}
+    />
+  );
+  return (
+    <div className="dw-review-section dw-lifecycle-editor">
+      <LifecycleHeading
+        screen="automations"
+        title={draft.name || t("lifecycle.automations.new")}
+        body={t("lifecycle.automations.editor")}
+      >
+        <PreviewBack onClick={onBack} />
+      </LifecycleHeading>
+      <PreviewRows
+        title={label("when")}
+        rows={[
+          {
+            title: t("lifecycle.automations.trigger"),
+            end: (
+              <ChoiceSelect
+                label={t("lifecycle.automations.trigger")}
+                value={draft.trigger}
+                choices={[
+                  ["schedule", t("lifecycle.automations.schedule")],
+                  ["event", t("lifecycle.automations.eventTrigger")],
+                ]}
+                onChange={(value) => {
+                  setDraft((current) => ({
+                    ...current,
+                    trigger: value,
+                    action: value === "event" ? "task" : "run",
+                    target: value === "event" ? "bug" : "builder",
+                    limit: value === "event" ? "20" : "1",
+                  }));
+                }}
+              />
+            ),
+          },
+          ...(isEvent
+            ? [
+                {
+                  title: label("event"),
+                  end: select("event", label("event"), [
+                    ["labelled", t("lifecycle.automations.labelled")],
+                    ["opened", label("issueOpened")],
+                  ]),
+                },
+                { title: t("lifecycle.automations.onlyIf"), description: draft.notes },
+              ]
+            : [
+                {
+                  title: label("days"),
+                  description: (
+                    <bdi dir="ltr">
+                      {draft.time} · {draft.timezone}
+                    </bdi>
+                  ),
+                  end: (
+                    <div className="dw-review-actions">
+                      {select("schedule", label("days"), [
+                        ["weekly", label("mondays")],
+                        ["nightly", label("daily")],
+                      ])}
+                      {text("time", t("lifecycle.automations.time"), "time")}
+                      {select("timezone", label("timezone"), [
+                        ["Europe/London", "Europe/London"],
+                        ["UTC", "UTC"],
+                      ])}
+                    </div>
+                  ),
+                },
+                {
+                  title: label("missed"),
+                  end: select("missed", label("missed"), [
+                    ["once", label("runOnce")],
+                    ["skip", label("skip")],
+                  ]),
+                },
+              ]),
+        ]}
+      />
+      <PreviewRows
+        title={label("action")}
+        rows={[
+          {
+            title: label("action"),
+            end: (
+              <ChoiceSelect
+                label={label("action")}
+                value={draft.action}
+                choices={[
+                  ["run", label("startRun")],
+                  ["task", label("createWork")],
+                ]}
+                onChange={(value) => {
+                  setDraft((current) => ({
+                    ...current,
+                    action: value,
+                    target: value === "run" ? "builder" : "bug",
+                  }));
+                }}
+              />
+            ),
+          },
+          startsRun
+            ? {
+                title: label("agent"),
+                end: select("target", label("agent"), [
+                  ["builder", t("planPreview.role.builder")],
+                  ["reviewer", t("management.role.reviewer")],
+                ]),
+              }
+            : {
+                title: label("type"),
+                end: select("target", label("type"), [
+                  ["bug", label("bug")],
+                  ["task", label("task")],
+                ]),
+              },
+          ...(isEvent
+            ? [
+                {
+                  title: label("duplicate"),
+                  description: label("duplicateLead"),
+                  end: label("skip"),
+                },
+              ]
+            : []),
+        ]}
+      />
+      <div className="dw-review-card dw-review-fields">
+        {text("name", t("lifecycle.automations.name"))}
+        <TextArea
+          label={t(isEvent ? "lifecycle.automations.onlyIf" : "lifecycle.automations.prompt")}
+          value={draft.notes}
+          rows={2}
+          onChange={(event) => {
+            const notes = event.currentTarget.value;
+            setDraft((current) => ({ ...current, notes }));
+          }}
+        />
+      </div>
+      <PreviewRows
+        title={label("limits")}
+        rows={[
+          ...(!isEvent
+            ? [
+                {
+                  title: label("budget"),
+                  description: label("budgetLead"),
+                  end: text("budget", label("budget"), "number"),
+                },
+              ]
+            : []),
+          {
+            title: label(isEvent ? "monthly" : "concurrent"),
+            end: text("limit", label(isEvent ? "monthly" : "concurrent"), "number"),
+          },
+          { title: label("policy"), description: label("policyLead") },
+        ]}
+      />
+      <CapsuleButton variant="Prominent" disabled={!canSaveAutomation(draft)} onClick={onSave}>
+        {t("lifecycle.save")}
+      </CapsuleButton>
+    </div>
+  );
+}
+
 export function AutomationsPreview(): React.JSX.Element {
   const { t } = useT();
   const [view, setView] = useState<"list" | "editor" | "templates" | "empty">("list");
@@ -601,27 +837,9 @@ export function AutomationsPreview(): React.JSX.Element {
   const label = (key: string) => t(`lifecycleFrames.automation.${key}`);
 
   function edit(id: string | undefined, template?: AutomationId): void {
-    const source = template ?? id;
-    const seed =
-      source === undefined
-        ? automationDefaults
-        : {
-            ...automationDefaults,
-            name: t(`lifecycle.automations.${source}`),
-            time: source === "nightly" ? "02:00" : "09:00",
-            schedule: source === "nightly" ? "nightly" : "weekly",
-            trigger: source === "event" ? "event" : "schedule",
-            action: source === "event" ? "task" : "run",
-            target: source === "event" ? "bug" : "builder",
-            limit: source === "event" ? "20" : "1",
-            notes: t(
-              source === "event"
-                ? "lifecycle.automations.eventCondition"
-                : "lifecycle.automations.promptExample",
-            ),
-          };
+    const saved = id === undefined ? undefined : items[id];
     setAutomation(id);
-    setDraft((id === undefined ? undefined : items[id]) ?? seed);
+    setDraft(saved ?? automationSeed(template ?? id, t));
     setView("editor");
   }
 
@@ -631,6 +849,17 @@ export function AutomationsPreview(): React.JSX.Element {
     if (automation === undefined) setActive((current) => [...current, id]);
     setSaved(true);
     goList();
+  }
+
+  function ruleDescription(id: string): React.ReactNode {
+    const item = items[id];
+    if (item === undefined) return t(`lifecycle.automations.${id}Lead`);
+    if (item.trigger === "event") return item.notes;
+    return (
+      <bdi dir="ltr">
+        {item.time} · {item.timezone}
+      </bdi>
+    );
   }
 
   if (view === "empty") {
@@ -679,202 +908,8 @@ export function AutomationsPreview(): React.JSX.Element {
   }
 
   if (view === "editor") {
-    const isEvent = draft.trigger === "event";
-    const startsRun = draft.action === "run";
-    const select = (
-      field: keyof AutomationDraft,
-      title: string,
-      choices: readonly (readonly [string, string])[],
-    ) => (
-      <ChoiceSelect
-        label={title}
-        value={draft[field]}
-        choices={choices}
-        onChange={(value) => {
-          setDraft((current) => ({ ...current, [field]: value }));
-        }}
-      />
-    );
-    const text = (field: keyof AutomationDraft, title: string, type = "text") => (
-      <TextField
-        type={type}
-        label={title}
-        value={draft[field]}
-        onChange={(event) => {
-          const value = event.currentTarget.value;
-          setDraft((current) => ({ ...current, [field]: value }));
-        }}
-      />
-    );
     return (
-      <div className="dw-review-section dw-lifecycle-editor">
-        <LifecycleHeading
-          screen="automations"
-          title={draft.name || t("lifecycle.automations.new")}
-          body={t("lifecycle.automations.editor")}
-        >
-          <PreviewBack onClick={goList} />
-        </LifecycleHeading>
-        <PreviewRows
-          title={label("when")}
-          rows={[
-            {
-              title: t("lifecycle.automations.trigger"),
-              end: (
-                <ChoiceSelect
-                  label={t("lifecycle.automations.trigger")}
-                  value={draft.trigger}
-                  choices={[
-                    ["schedule", t("lifecycle.automations.schedule")],
-                    ["event", t("lifecycle.automations.eventTrigger")],
-                  ]}
-                  onChange={(value) => {
-                    setDraft((current) => ({
-                      ...current,
-                      trigger: value,
-                      action: value === "event" ? "task" : "run",
-                      target: value === "event" ? "bug" : "builder",
-                      limit: value === "event" ? "20" : "1",
-                    }));
-                  }}
-                />
-              ),
-            },
-            ...(isEvent
-              ? [
-                  {
-                    title: label("event"),
-                    end: select("event", label("event"), [
-                      ["labelled", t("lifecycle.automations.labelled")],
-                      ["opened", label("issueOpened")],
-                    ]),
-                  },
-                  { title: t("lifecycle.automations.onlyIf"), description: draft.notes },
-                ]
-              : [
-                  {
-                    title: label("days"),
-                    description: (
-                      <bdi dir="ltr">
-                        {draft.time} · {draft.timezone}
-                      </bdi>
-                    ),
-                    end: (
-                      <div className="dw-review-actions">
-                        {select("schedule", label("days"), [
-                          ["weekly", label("mondays")],
-                          ["nightly", label("daily")],
-                        ])}
-                        {text("time", t("lifecycle.automations.time"), "time")}
-                        {select("timezone", label("timezone"), [
-                          ["Europe/London", "Europe/London"],
-                          ["UTC", "UTC"],
-                        ])}
-                      </div>
-                    ),
-                  },
-                  {
-                    title: label("missed"),
-                    end: select("missed", label("missed"), [
-                      ["once", label("runOnce")],
-                      ["skip", label("skip")],
-                    ]),
-                  },
-                ]),
-          ]}
-        />
-        <PreviewRows
-          title={label("action")}
-          rows={[
-            {
-              title: label("action"),
-              end: (
-                <ChoiceSelect
-                  label={label("action")}
-                  value={draft.action}
-                  choices={[
-                    ["run", label("startRun")],
-                    ["task", label("createWork")],
-                  ]}
-                  onChange={(value) => {
-                    setDraft((current) => ({
-                      ...current,
-                      action: value,
-                      target: value === "run" ? "builder" : "bug",
-                    }));
-                  }}
-                />
-              ),
-            },
-            startsRun
-              ? {
-                  title: label("agent"),
-                  end: select("target", label("agent"), [
-                    ["builder", t("planPreview.role.builder")],
-                    ["reviewer", t("management.role.reviewer")],
-                  ]),
-                }
-              : {
-                  title: label("type"),
-                  end: select("target", label("type"), [
-                    ["bug", label("bug")],
-                    ["task", label("task")],
-                  ]),
-                },
-            ...(isEvent
-              ? [
-                  {
-                    title: label("duplicate"),
-                    description: label("duplicateLead"),
-                    end: label("skip"),
-                  },
-                ]
-              : []),
-          ]}
-        />
-        <div className="dw-review-card dw-review-fields">
-          {text("name", t("lifecycle.automations.name"))}
-          <TextArea
-            label={t(isEvent ? "lifecycle.automations.onlyIf" : "lifecycle.automations.prompt")}
-            value={draft.notes}
-            rows={2}
-            onChange={(event) => {
-              const notes = event.currentTarget.value;
-              setDraft((current) => ({ ...current, notes }));
-            }}
-          />
-        </div>
-        <PreviewRows
-          title={label("limits")}
-          rows={[
-            ...(!isEvent
-              ? [
-                  {
-                    title: label("budget"),
-                    description: label("budgetLead"),
-                    end: text("budget", label("budget"), "number"),
-                  },
-                ]
-              : []),
-            {
-              title: label(isEvent ? "monthly" : "concurrent"),
-              end: text("limit", label(isEvent ? "monthly" : "concurrent"), "number"),
-            },
-            { title: label("policy"), description: label("policyLead") },
-          ]}
-        />
-        <CapsuleButton
-          variant="Prominent"
-          disabled={
-            !draft.name.trim() ||
-            Number(draft.limit) < 1 ||
-            (!isEvent && (Number(draft.budget) < 1 || !draft.time))
-          }
-          onClick={storeDraft}
-        >
-          {t("lifecycle.save")}
-        </CapsuleButton>
-      </div>
+      <AutomationEditor draft={draft} setDraft={setDraft} onBack={goList} onSave={storeDraft} />
     );
   }
 
@@ -891,16 +926,7 @@ export function AutomationsPreview(): React.JSX.Element {
         rows={keys.map((id) => ({
           id,
           title: items[id]?.name ?? t(`lifecycle.automations.${id}`),
-          description:
-            items[id] === undefined ? (
-              t(`lifecycle.automations.${id}Lead`)
-            ) : items[id].trigger === "event" ? (
-              items[id].notes
-            ) : (
-              <bdi dir="ltr">
-                {items[id].time} · {items[id].timezone}
-              </bdi>
-            ),
+          description: ruleDescription(id),
           end: (
             <div className="dw-review-actions">
               <CapsuleButton
@@ -1003,10 +1029,17 @@ const requirements = [
   { id: "2", task: "AJR-147", test: "refund_partial_spec", status: "failing" },
   { id: "3", task: "AJR-142", test: "no_show_spec", status: "covered" },
   { id: "4", task: "AJR-142", test: "status_spec", status: "covered" },
-  { id: "5", task: "AJR-147", test: null, status: "noTest" },
-  { id: "6", task: "AJR-151", test: "receipt_spec", status: "covered" },
+  { id: "5", task: "AJR-147", test: "refund_response_spec", status: "covered" },
+  { id: "6", task: "AJR-151", test: null, status: "noTest" },
 ] as const;
 const displayedRequirements = ["1", "2", "4", "6"] as const;
+const requirementTones = { covered: "success", failing: "danger", noTest: "neutral" } as const;
+const documentStatus = {
+  "1": "lifecycleFrames.spec.verified",
+  "2": "lifecycleFrames.spec.implementing",
+  "4": "lifecycleFrames.spec.verified",
+  "6": "lifecycle.spec.noTest",
+} as const;
 
 export function SpecificationsPreview(): React.JSX.Element {
   const { t } = useT();
@@ -1104,15 +1137,7 @@ export function SpecificationsPreview(): React.JSX.Element {
                 )}
               </>
             ),
-            end: (
-              <Tag
-                tone={
-                  status === "covered" ? "success" : status === "failing" ? "danger" : "neutral"
-                }
-              >
-                {t(`lifecycle.spec.${status}`)}
-              </Tag>
-            ),
+            end: <Tag tone={requirementTones[status]}>{t(`lifecycle.spec.${status}`)}</Tag>,
           }))}
         />
       </div>
@@ -1145,7 +1170,7 @@ export function SpecificationsPreview(): React.JSX.Element {
                 id,
                 title: (
                   <>
-                    <bdi dir="ltr">FR-{id}</bdi> · {t(`lifecycle.spec.requirement${id}`)}
+                    <bdi dir="ltr">FR-{id}</bdi> · {t(`lifecycleFrames.spec.requirement${id}`)}
                   </>
                 ),
                 description:
@@ -1164,15 +1189,7 @@ export function SpecificationsPreview(): React.JSX.Element {
                       {t("approvalPreview.review")}
                     </CapsuleButton>
                   ) : (
-                    <Tag tone={id === "6" ? "neutral" : "success"}>
-                      {t(
-                        id === "6"
-                          ? "lifecycle.spec.noTest"
-                          : id === "2"
-                            ? "lifecycleFrames.spec.implementing"
-                            : "lifecycleFrames.spec.verified",
-                      )}
-                    </Tag>
+                    <Tag tone={id === "6" ? "neutral" : "success"}>{t(documentStatus[id])}</Tag>
                   ),
               }))}
             />
@@ -1270,7 +1287,7 @@ export function SpecificationsPreview(): React.JSX.Element {
           },
           {
             title: t("lifecycleFrames.spec.missing", { id: "\u2066FR-6\u2069" }),
-            description: t("lifecycle.spec.requirement6"),
+            description: t("lifecycleFrames.spec.requirement6"),
             end: (
               <CapsuleButton
                 onClick={() => {
@@ -1348,6 +1365,203 @@ export function SpecificationsPreview(): React.JSX.Element {
   );
 }
 
+function operationsAction(text: string, onClick: () => void): React.JSX.Element {
+  return <CapsuleButton onClick={onClick}>{text}</CapsuleButton>;
+}
+
+function OperationsIncident({
+  booking,
+  mitigated,
+  running,
+  verified,
+  onBack,
+  onRollback,
+  onMitigate,
+}: Readonly<{
+  booking: boolean;
+  mitigated: boolean;
+  running: boolean;
+  verified: boolean;
+  onBack: () => void;
+  onRollback: () => void;
+  onMitigate: () => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const label = (key: string) => t(`lifecycleFrames.ops.${key}`);
+  return (
+    <div className="dw-review-section">
+      <LifecycleHeading
+        screen="operations"
+        title={booking ? label("slowBooking") : label("checkout")}
+        body={booking ? label("reviewed") : t("lifecycle.ops.acknowledged")}
+      >
+        <PreviewBack onClick={onBack} />
+      </LifecycleHeading>
+      <PreviewRows
+        title={label("now")}
+        rows={[
+          {
+            title: t("lifecycle.ops.production"),
+            description: booking ? label("previousRelease") : describeHealth(verified, running, t),
+            end: (
+              <Tag tone={mitigated || booking ? "success" : "neutral"}>
+                {mitigated || booking ? label("reviewed") : t("lifecycle.ops.acknowledged")}
+              </Tag>
+            ),
+          },
+          {
+            title: label("fix"),
+            description: (
+              <>
+                <bdi dir="ltr">{booking ? "AJR-144" : "AJR-161"}</bdi> · {label("fixLead")}
+              </>
+            ),
+            end: operationsAction(t("common.open"), () => {
+              navigateWithinWorkflow("task");
+            }),
+          },
+        ]}
+      />
+      <PreviewRows
+        title={label("timeline")}
+        rows={
+          booking
+            ? [{ title: label("slowBooking"), description: label("reviewed") }]
+            : [
+                {
+                  title: (
+                    <>
+                      <bdi dir="ltr">14:12</bdi> · {label("promoted")}
+                    </>
+                  ),
+                  description: label("byOwner"),
+                },
+                {
+                  title: (
+                    <>
+                      <bdi dir="ltr">14:20</bdi> · {t("lifecycle.ops.alert")}
+                    </>
+                  ),
+                  description: label("fromMonitoring"),
+                },
+                {
+                  title: (
+                    <>
+                      <bdi dir="ltr">14:21</bdi> · {label("opened")}
+                    </>
+                  ),
+                  description: label("currentRelease"),
+                },
+                {
+                  title: (
+                    <>
+                      <bdi dir="ltr">14:24</bdi> · {t("lifecycle.ops.acknowledged")}
+                    </>
+                  ),
+                  description: label("byOwner"),
+                },
+                ...(mitigated
+                  ? [{ title: t("lifecycle.ops.mitigated"), description: label("byOwner") }]
+                  : []),
+              ]
+        }
+      />
+      {!booking && (
+        <PreviewRows
+          title={label("act")}
+          rows={[
+            {
+              title: label("rollbackTitle"),
+              description: t("lifecycle.ops.productionApproval"),
+              end: operationsAction(label("run"), onRollback),
+            },
+            {
+              title: t("lifecycle.ops.mitigate"),
+              description: label("mitigatedLead"),
+              end: (
+                <CapsuleButton disabled={mitigated} onClick={onMitigate}>
+                  {t(mitigated ? "lifecycle.ops.mitigated" : "lifecycle.ops.mitigate")}
+                </CapsuleButton>
+              ),
+            },
+          ]}
+        />
+      )}
+    </div>
+  );
+}
+
+type RollbackStage = "approve" | "verify" | "report" | "done";
+
+function RollbackRunbook({
+  runbook,
+  onBack,
+  onAdvance,
+}: Readonly<{
+  runbook: RollbackStage;
+  onBack: () => void;
+  onAdvance: (next: RollbackStage) => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const label = (key: string) => t(`lifecycleFrames.ops.${key}`);
+  const running = runbook !== "approve";
+  const verified = runbook === "report" || runbook === "done";
+  const phase = (done: boolean) => (
+    <Tag tone={done ? "success" : "neutral"}>{t(done ? "status.done" : "status.queued")}</Tag>
+  );
+  return (
+    <div className="dw-review-section">
+      <LifecycleHeading screen="operations" title={label("rollbackTitle")}>
+        <PreviewBack onClick={onBack} />
+      </LifecycleHeading>
+      <PreviewRows
+        title={t("lifecycle.ops.steps")}
+        rows={[
+          { title: label("stopDeploys"), end: phase(true) },
+          {
+            title: label("rollbackTitle"),
+            description: t("lifecycle.ops.productionApproval"),
+            end: running
+              ? phase(true)
+              : operationsAction(t("approvalPreview.approve"), () => {
+                  onAdvance("verify");
+                }),
+          },
+          {
+            title: label("verifyWindow"),
+            description: label("afterRollback"),
+            end:
+              runbook === "verify"
+                ? operationsAction(t("lifecycle.ops.check"), () => {
+                    onAdvance("report");
+                  })
+                : phase(verified),
+          },
+          {
+            title: t("lifecycle.ops.mitigate"),
+            description: label("afterVerification"),
+            end:
+              runbook === "report"
+                ? operationsAction(t("lifecycle.ops.mitigate"), () => {
+                    onAdvance("done");
+                  })
+                : phase(runbook === "done"),
+          },
+        ]}
+      />
+      <PreviewRows
+        title={label("effect")}
+        rows={[
+          { title: label("environment"), end: t("lifecycle.ops.production") },
+          { title: label("from"), end: <bdi dir="ltr">1.8.0 · a3f9c21</bdi> },
+          { title: label("to"), end: <bdi dir="ltr">1.7.4 · 9be04d7</bdi> },
+          { title: label("database"), description: label("databaseLead") },
+        ]}
+      />
+    </div>
+  );
+}
+
 export function OperationsPreview(): React.JSX.Element {
   const { t } = useT();
   const [view, setView] = useState<
@@ -1355,16 +1569,13 @@ export function OperationsPreview(): React.JSX.Element {
   >("list");
   const [booking, setBooking] = useState(false);
   const [mitigated, setMitigated] = useState(false);
-  const [runbook, setRunbook] = useState<"approve" | "verify" | "report" | "done">("approve");
+  const [runbook, setRunbook] = useState<RollbackStage>("approve");
   const [checked, setChecked] = useState(false);
   const [connection, setConnection] = useState("");
   const goList = () => {
     setView("list");
   };
   const label = (key: string) => t(`lifecycleFrames.ops.${key}`);
-  const action = (text: string, onClick: () => void) => (
-    <CapsuleButton onClick={onClick}>{text}</CapsuleButton>
-  );
   const running = runbook !== "approve";
   const verified = runbook === "report" || runbook === "done";
   const phase = (done: boolean) => (
@@ -1395,9 +1606,17 @@ export function OperationsPreview(): React.JSX.Element {
         <LifecycleHeading screen="operations" title={label("connect")}>
           <PreviewBack onClick={goList} />
         </LifecycleHeading>
-        <div className="dw-review-card dw-review-fields">
+        <form
+          className="dw-review-card dw-review-fields"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setChecked(true);
+            goList();
+          }}
+        >
           <TextField
             type="url"
+            required
             dir="ltr"
             label={label("monitorUrl")}
             value={connection}
@@ -1405,131 +1624,29 @@ export function OperationsPreview(): React.JSX.Element {
               setConnection(event.currentTarget.value);
             }}
           />
-          <CapsuleButton
-            variant="Prominent"
-            disabled={!connection.trim()}
-            onClick={() => {
-              setChecked(true);
-              goList();
-            }}
-          >
+          <CapsuleButton variant="Prominent" type="submit" disabled={!connection.trim()}>
             {t("common.save")}
           </CapsuleButton>
-        </div>
+        </form>
       </div>
     );
   }
 
   if (view === "incident") {
     return (
-      <div className="dw-review-section">
-        <LifecycleHeading
-          screen="operations"
-          title={booking ? label("slowBooking") : label("checkout")}
-          body={booking ? label("reviewed") : t("lifecycle.ops.acknowledged")}
-        >
-          <PreviewBack onClick={goList} />
-        </LifecycleHeading>
-        <PreviewRows
-          title={label("now")}
-          rows={[
-            {
-              title: t("lifecycle.ops.production"),
-              description: booking
-                ? label("previousRelease")
-                : describeHealth(verified, running, t),
-              end: (
-                <Tag tone={mitigated || booking ? "success" : "neutral"}>
-                  {mitigated || booking ? label("reviewed") : t("lifecycle.ops.acknowledged")}
-                </Tag>
-              ),
-            },
-            {
-              title: label("fix"),
-              description: (
-                <>
-                  <bdi dir="ltr">{booking ? "AJR-144" : "AJR-161"}</bdi> · {label("fixLead")}
-                </>
-              ),
-              end: action(t("common.open"), () => {
-                navigateWithinWorkflow("task");
-              }),
-            },
-          ]}
-        />
-        <PreviewRows
-          title={label("timeline")}
-          rows={
-            booking
-              ? [{ title: label("slowBooking"), description: label("reviewed") }]
-              : [
-                  {
-                    title: (
-                      <>
-                        <bdi dir="ltr">14:12</bdi> · {label("promoted")}
-                      </>
-                    ),
-                    description: label("byOwner"),
-                  },
-                  {
-                    title: (
-                      <>
-                        <bdi dir="ltr">14:20</bdi> · {t("lifecycle.ops.alert")}
-                      </>
-                    ),
-                    description: label("fromMonitoring"),
-                  },
-                  {
-                    title: (
-                      <>
-                        <bdi dir="ltr">14:21</bdi> · {label("opened")}
-                      </>
-                    ),
-                    description: label("currentRelease"),
-                  },
-                  {
-                    title: (
-                      <>
-                        <bdi dir="ltr">14:24</bdi> · {t("lifecycle.ops.acknowledged")}
-                      </>
-                    ),
-                    description: label("byOwner"),
-                  },
-                  ...(mitigated
-                    ? [{ title: t("lifecycle.ops.mitigated"), description: label("byOwner") }]
-                    : []),
-                ]
-          }
-        />
-        {!booking && (
-          <PreviewRows
-            title={label("act")}
-            rows={[
-              {
-                title: label("rollbackTitle"),
-                description: t("lifecycle.ops.productionApproval"),
-                end: action(label("run"), () => {
-                  setView("runbook");
-                }),
-              },
-              {
-                title: t("lifecycle.ops.mitigate"),
-                description: label("mitigatedLead"),
-                end: (
-                  <CapsuleButton
-                    disabled={mitigated}
-                    onClick={() => {
-                      setMitigated(true);
-                    }}
-                  >
-                    {t(mitigated ? "lifecycle.ops.mitigated" : "lifecycle.ops.mitigate")}
-                  </CapsuleButton>
-                ),
-              },
-            ]}
-          />
-        )}
-      </div>
+      <OperationsIncident
+        booking={booking}
+        mitigated={mitigated}
+        running={running}
+        verified={verified}
+        onBack={goList}
+        onRollback={() => {
+          setView("runbook");
+        }}
+        onMitigate={() => {
+          setMitigated(true);
+        }}
+      />
     );
   }
 
@@ -1545,7 +1662,7 @@ export function OperationsPreview(): React.JSX.Element {
             { title: label("workerPause"), end: phase(true) },
             {
               title: label("worker"),
-              end: action(t("approvalPreview.approve"), () => {
+              end: operationsAction(t("approvalPreview.approve"), () => {
                 setChecked(true);
                 goList();
               }),
@@ -1559,60 +1676,16 @@ export function OperationsPreview(): React.JSX.Element {
 
   if (view === "runbook") {
     return (
-      <div className="dw-review-section">
-        <LifecycleHeading screen="operations" title={label("rollbackTitle")}>
-          <PreviewBack
-            onClick={() => {
-              setView("incident");
-            }}
-          />
-        </LifecycleHeading>
-        <PreviewRows
-          title={t("lifecycle.ops.steps")}
-          rows={[
-            { title: label("stopDeploys"), end: phase(true) },
-            {
-              title: label("rollbackTitle"),
-              description: t("lifecycle.ops.productionApproval"),
-              end: running
-                ? phase(true)
-                : action(t("approvalPreview.approve"), () => {
-                    setRunbook("verify");
-                  }),
-            },
-            {
-              title: label("verifyWindow"),
-              description: label("afterRollback"),
-              end:
-                runbook === "verify"
-                  ? action(t("lifecycle.ops.check"), () => {
-                      setRunbook("report");
-                    })
-                  : phase(verified),
-            },
-            {
-              title: t("lifecycle.ops.mitigate"),
-              description: label("afterVerification"),
-              end:
-                runbook === "report"
-                  ? action(t("lifecycle.ops.mitigate"), () => {
-                      setRunbook("done");
-                      setMitigated(true);
-                    })
-                  : phase(runbook === "done"),
-            },
-          ]}
-        />
-        <PreviewRows
-          title={label("effect")}
-          rows={[
-            { title: label("environment"), end: t("lifecycle.ops.production") },
-            { title: label("from"), end: <bdi dir="ltr">1.8.0 · a3f9c21</bdi> },
-            { title: label("to"), end: <bdi dir="ltr">1.7.4 · 9be04d7</bdi> },
-            { title: label("database"), description: label("databaseLead") },
-          ]}
-        />
-      </div>
+      <RollbackRunbook
+        runbook={runbook}
+        onBack={() => {
+          setView("incident");
+        }}
+        onAdvance={(next) => {
+          setRunbook(next);
+          if (next === "done") setMitigated(true);
+        }}
+      />
     );
   }
 
@@ -1638,7 +1711,7 @@ export function OperationsPreview(): React.JSX.Element {
           {
             title: t("lifecycle.ops.staging"),
             description: t(checked ? "lifecycle.ops.checked" : "lifecycle.ops.stagingLead"),
-            end: action(t("lifecycle.ops.check"), () => {
+            end: operationsAction(t("lifecycle.ops.check"), () => {
               setChecked(true);
             }),
           },
@@ -1650,7 +1723,7 @@ export function OperationsPreview(): React.JSX.Element {
           {
             title: label("checkout"),
             description: t(mitigated ? "lifecycle.ops.mitigated" : "lifecycle.ops.incidentLead"),
-            end: action(t("common.open"), () => {
+            end: operationsAction(t("common.open"), () => {
               setBooking(false);
               setView("incident");
             }),
@@ -1658,7 +1731,7 @@ export function OperationsPreview(): React.JSX.Element {
           {
             title: label("slowBooking"),
             description: label("reviewed"),
-            end: action(t("common.open"), () => {
+            end: operationsAction(t("common.open"), () => {
               setBooking(true);
               setView("incident");
             }),
@@ -1671,14 +1744,14 @@ export function OperationsPreview(): React.JSX.Element {
           {
             title: t("lifecycle.ops.rollback"),
             description: t("lifecycle.ops.rollbackLead"),
-            end: action(label("run"), () => {
+            end: operationsAction(label("run"), () => {
               setView("runbook");
             }),
           },
           {
             title: label("worker"),
             description: <bdi dir="ltr">docs/runbooks/worker.md</bdi>,
-            end: action(label("run"), () => {
+            end: operationsAction(label("run"), () => {
               setView("worker");
             }),
           },

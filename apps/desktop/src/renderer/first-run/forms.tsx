@@ -28,7 +28,6 @@ import {
   SettingsGroup,
   SettingsRow,
   type SwatchColour,
-  TextField,
   TimeRange,
   type TileColor,
   isTimeValue,
@@ -48,6 +47,7 @@ import {
   passwordError,
   passwordStrength,
 } from "./flow.js";
+import { FirstRunTextField, useAdvanceInput } from "./first-run-text-field.js";
 import type { FirstRunActions } from "./use-first-run.js";
 import "./forms.css";
 
@@ -198,10 +198,14 @@ export function OwnerFields({ state, actions, variant }: Readonly<FormProps>): R
   const formError = state.ownerError?.field === "form" ? state.ownerError.key : null;
 
   const fullName = (
-    <TextField label={t("firstRun.owner.fullName")} autoComplete="name" {...field("fullName")} />
+    <FirstRunTextField
+      label={t("firstRun.owner.fullName")}
+      autoComplete="name"
+      {...field("fullName")}
+    />
   );
   const preferredName = (
-    <TextField
+    <FirstRunTextField
       label={t("firstRun.owner.preferredName")}
       autoComplete="nickname"
       {...field("preferredName")}
@@ -209,7 +213,7 @@ export function OwnerFields({ state, actions, variant }: Readonly<FormProps>): R
   );
   const password = (
     <div className="dw-fr-form__password">
-      <TextField
+      <FirstRunTextField
         label={t("firstRun.owner.password")}
         type={revealed ? "text" : "password"}
         autoComplete="new-password"
@@ -237,7 +241,7 @@ export function OwnerFields({ state, actions, variant }: Readonly<FormProps>): R
     </div>
   );
   const confirm = (
-    <TextField
+    <FirstRunTextField
       label={t("firstRun.owner.confirm")}
       type="password"
       autoComplete="new-password"
@@ -258,7 +262,7 @@ export function OwnerFields({ state, actions, variant }: Readonly<FormProps>): R
           {preferredName}
         </>
       )}
-      <TextField
+      <FirstRunTextField
         label={t("firstRun.owner.email")}
         type="email"
         autoComplete="email"
@@ -279,7 +283,7 @@ export function OwnerFields({ state, actions, variant }: Readonly<FormProps>): R
         </>
       )}
       {needsSetupCode(state) && (
-        <TextField
+        <FirstRunTextField
           label={t("firstRun.owner.setupCode")}
           autoComplete="one-time-code"
           dir="ltr"
@@ -321,7 +325,7 @@ export function ReauthPrompt({
         title={t("firstRun.reauth.title")}
         body={t("firstRun.reauth.body")}
       />
-      <TextField
+      <FirstRunTextField
         label={t("signIn.password")}
         type="password"
         autoComplete="current-password"
@@ -671,7 +675,7 @@ function TimezoneSelect({
 
   return (
     <div ref={containerRef} className="dw-fr-tz" data-open={open || undefined}>
-      <TextField
+      <FirstRunTextField
         label={t("firstRun.about.timezone")}
         value={inputValue}
         placeholder={t("firstRun.about.timezonePlaceholder")}
@@ -798,6 +802,7 @@ export function AboutFields({
   variant,
 }: FormProps & { hear?: "segmented" | "cards" }): React.JSX.Element {
   const { t, intl } = useT();
+  const advance = useAdvanceInput();
   const daysId = useId();
   const hearId = useId();
   const { about } = state;
@@ -833,6 +838,7 @@ export function AboutFields({
           }}
         />
         <TimeRange
+          onInputKeyDown={advance}
           label={t("firstRun.about.hours")}
           startLabel={t("firstRun.about.start")}
           endLabel={t("firstRun.about.end")}
@@ -1008,7 +1014,7 @@ export function WorkspaceFields({
   const colour = workspace.color.replace("tile/", "") as SwatchColour;
   return (
     <div className="dw-fr-form" data-variant={variant} data-section="workspace">
-      <TextField
+      <FirstRunTextField
         label={t("firstRun.workspace.name")}
         value={workspace.name}
         maxLength={40}

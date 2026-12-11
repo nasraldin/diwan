@@ -17,6 +17,8 @@ Live and Accounts tabs; profiles read-only with quick toggles (pause, concurrenc
 ## Arabic
 Model and provider names stay Latin; table columns mirrored.
 
+The live Agents page keeps a run’s control available after a failed pause or resume and tells the owner which action to retry.
+
 ## Design (Figma — Desktop App › 04 · Agents & Runs)
 Section `105:8191`, with every row in **EN·Light · EN·Dark · AR·Light · AR·Dark**:
 - Live: active runs grouped by profile, then idle profiles with their last run
@@ -39,3 +41,7 @@ Decisions:
 ## Desktop UI on this branch
 
 The Agents design preview groups four live runs by profile and lists idle profiles. Profile rows show the ordered provider chain, skill count, limits and scope. Accounts show cooling, failure and disabled states alongside a three-step sample connection flow. Runner cards show adapter versions, slots and heartbeat and disable actions when a machine is offline. The preview uses local sample data. [Frame audit](../design/desktop-frame-audit.md#04--agents--runs)
+
+In the provider accounts preview, disabling an account leaves its last reported condition intact. Re-enabling it restores that condition. Each Add account form starts with its original provider, credential method and storage choice.
+
+In the sidebar Machines menu, opening the menu focuses its first item. Use Up and Down to move through the list and Home or End to jump to either end. Escape closes the menu and returns focus to Machines. The Account menu uses the same keys.

@@ -297,6 +297,89 @@ function TrayExample({
   );
 }
 
+function StartupProgress({
+  step,
+  onContinue,
+}: Readonly<{ step: number; onContinue: () => void }>): React.JSX.Element {
+  const { t } = useT();
+  return (
+    <>
+      <PreviewHeading title={t("systemPreview.starting")} body={t("systemPreview.startingBody")} />
+      <div className="dw-review-card dw-system-startup">
+        {startup.map((service, index) => {
+          const label =
+            service === "runner"
+              ? t("systemFrames.runner")
+              : t(`controlPlane.component.${service}`);
+          if (index < step) {
+            return (
+              <ProvisioningStep
+                key={service}
+                label={label}
+                state="done"
+                detail={index === 0 ? "1.2 s" : "2.4 s"}
+              />
+            );
+          }
+          return (
+            <ProvisioningStep
+              key={service}
+              label={label}
+              state={index === step ? "running" : "pending"}
+            />
+          );
+        })}
+      </div>
+      <CapsuleButton variant="Plain" onClick={onContinue}>
+        {t("common.continue")}
+      </CapsuleButton>
+    </>
+  );
+}
+
+function ServiceUnavailable({
+  state,
+  onStart,
+}: Readonly<{
+  state: "stopped" | "unreachable";
+  onStart: () => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const stopped = state === "stopped";
+  const secondary = stopped
+    ? {
+        label: "systemFrames.openProcesses",
+        icon: "Activity" as const,
+        onClick: () => {
+          openExample("system-controls");
+        },
+      }
+    : { label: "systemPreview.local", icon: "Laptop" as const, onClick: onStart };
+
+  return (
+    <div className="dw-system-unavailable">
+      <EmptyState
+        icon="Inbox"
+        title={t(`systemPreview.${state}`)}
+        body={t(`systemPreview.${state}Body`)}
+        action={
+          <CapsuleButton variant="Prominent" onClick={onStart}>
+            {t(stopped ? "systemPreview.start" : "controlPlane.action.retry")}
+          </CapsuleButton>
+        }
+      />
+      {!stopped && (
+        <bdi dir="ltr" className="dw-type-mono-s dw-text-secondary">
+          {exampleHost}
+        </bdi>
+      )}
+      <CapsuleButton variant="Plain" icon={secondary.icon} onClick={secondary.onClick}>
+        {t(secondary.label)}
+      </CapsuleButton>
+    </div>
+  );
+}
+
 export function SystemStatusPreview({
   settings = false,
   initialState,
@@ -317,6 +400,10 @@ export function SystemStatusPreview({
     setStep(0);
     setState("starting");
   }
+  function advanceStartup(): void {
+    if (step + 1 < startup.length) setStep(step + 1);
+    else setState("running");
+  }
   function notice(): void {
     setState(hideNotice ? "running" : "background");
   }
@@ -332,68 +419,9 @@ export function SystemStatusPreview({
 
   return (
     <div className="dw-review-section dw-system-status-preview">
-      {state === "starting" && (
-        <>
-          <PreviewHeading
-            title={t("systemPreview.starting")}
-            body={t("systemPreview.startingBody")}
-          />
-          <div className="dw-review-card dw-system-startup">
-            {startup.map((service, index) => (
-              <ProvisioningStep
-                key={service}
-                label={
-                  service === "runner"
-                    ? t("systemFrames.runner")
-                    : t(`controlPlane.component.${service}`)
-                }
-                state={index < step ? "done" : index === step ? "running" : "pending"}
-                {...(index < step ? { detail: index === 0 ? "1.2 s" : "2.4 s" } : {})}
-              />
-            ))}
-          </div>
-          <CapsuleButton
-            variant="Plain"
-            onClick={() => {
-              if (step + 1 < startup.length) setStep(step + 1);
-              else setState("running");
-            }}
-          >
-            {t("common.continue")}
-          </CapsuleButton>
-        </>
-      )}
+      {state === "starting" && <StartupProgress step={step} onContinue={advanceStartup} />}
       {(state === "stopped" || state === "unreachable") && (
-        <div className="dw-system-unavailable">
-          <EmptyState
-            icon="Inbox"
-            title={t(`systemPreview.${state}`)}
-            body={t(`systemPreview.${state}Body`)}
-            action={
-              <CapsuleButton variant="Prominent" onClick={start}>
-                {t(state === "stopped" ? "systemPreview.start" : "controlPlane.action.retry")}
-              </CapsuleButton>
-            }
-          />
-          {state === "unreachable" && (
-            <bdi dir="ltr" className="dw-type-mono-s dw-text-secondary">
-              {exampleHost}
-            </bdi>
-          )}
-          <CapsuleButton
-            variant="Plain"
-            icon={state === "stopped" ? "Activity" : "Laptop"}
-            onClick={
-              state === "stopped"
-                ? () => {
-                    openExample("system-controls");
-                  }
-                : start
-            }
-          >
-            {t(state === "stopped" ? "systemFrames.openProcesses" : "systemPreview.local")}
-          </CapsuleButton>
-        </div>
+        <ServiceUnavailable state={state} onStart={start} />
       )}
       {(state === "running" || state === "background") && (
         <SystemControlsPreview

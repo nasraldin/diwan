@@ -1,14 +1,16 @@
-import { readFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { readFile, readdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 
 import { type ElectronApplication, type Page, _electron } from "playwright-core";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { DesktopApi } from "../src/main/api.js";
 import type { ControlPlaneStatus } from "../src/node/status.js";
-import { uninstallNode } from "../test/appnode.js";
+import { releaseNodeFixture, uninstallNode } from "../test/appnode.js";
 import { emptyAppDataDir, processesMentioning } from "../test/helpers.js";
 
 /**
@@ -28,6 +30,7 @@ interface AppWindow {
 // No trailing separator: on Windows a trailing backslash escapes the quote around the argument.
 const APP_DIR = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
 const ELECTRON = createRequire(import.meta.url)("electron") as unknown as string;
+const runElectron = promisify(execFile);
 
 const apps: ElectronApplication[] = [];
 afterEach(async () => {
@@ -102,12 +105,126 @@ const OWNER = {
   credential: null,
 };
 
+it.runIf(process.platform === "darwin")(
+  "opens About from the macOS menu and copies the running version information",
+  async () => {
+    const dataDir = await emptyAppDataDir();
+    const { app, page } = await launch(dataDir);
+    const info = await app.evaluate(({ app: electron }) => ({
+      name: electron.name,
+      version: electron.getVersion(),
+      runtime: process.versions.electron,
+    }));
+    const aboutLabel = "About Diwan";
+    try {
+      await expect
+        .poll(
+          () =>
+            app.evaluate(({ Menu }, label) => {
+              return (
+                Menu.getApplicationMenu()?.items.some((item) =>
+                  item.submenu?.items.some((option) => option.label === label),
+                ) ?? false
+              );
+            }, aboutLabel),
+          { timeout: CHECKS_MS },
+        )
+        .toBe(true);
+
+      const openAbout = () =>
+        app.evaluate(({ BrowserWindow, Menu }, label) => {
+          const menuItem = Menu.getApplicationMenu()
+            ?.items.flatMap((item) => item.submenu?.items ?? [])
+            .find((item) => item.label === label);
+          if (menuItem === undefined) throw new Error("About menu item is unavailable");
+          const focused = BrowserWindow.getFocusedWindow();
+          Reflect.apply(menuItem.click, menuItem, [{}, focused, focused?.webContents]);
+        }, aboutLabel);
+
+      const opening = app.waitForEvent("window", { timeout: LAUNCH_MS });
+      await openAbout();
+      const about = await opening;
+      await about.getByRole("heading", { name: info.name, exact: true }).waitFor();
+      await about.getByText(`Version ${info.version}`, { exact: true }).waitFor();
+      expect(await about.locator("img.icon").getAttribute("src")).toMatch(
+        /^data:image\/png;base64,/,
+      );
+
+      await openAbout();
+      expect(app.windows()).toHaveLength(2);
+      expect(app.windows()).toEqual(expect.arrayContaining([page, about]));
+
+      await app.evaluate(({ clipboard }) => {
+        clipboard.clear();
+      });
+      await about.getByRole("button", { name: "Copy version info", exact: true }).click();
+      await expect
+        .poll(() => app.evaluate(async ({ clipboard }) => (await clipboard.readText()).split("\n")))
+        .toEqual(expect.arrayContaining([`Version: ${info.version}`, `Electron: ${info.runtime}`]));
+      await app.evaluate(({ clipboard }) => {
+        clipboard.clear();
+      });
+
+      await about.close();
+      const reopening = app.waitForEvent("window", { timeout: LAUNCH_MS });
+      await openAbout();
+      const reopened = await reopening;
+      await reopened.getByRole("heading", { name: info.name, exact: true }).waitFor();
+    } finally {
+      try {
+        await quit(app);
+      } finally {
+        await releaseNodeFixture(dataDir);
+      }
+    }
+  },
+  TEST_MS,
+);
+
 describe("Diwan app on a fresh data folder", () => {
+  it.runIf(process.platform === "darwin")(
+    "reopens the hidden macOS window when Diwan is launched with the same data folder",
+    async () => {
+      const dataDir = await emptyAppDataDir();
+      const { app, page } = await launch(dataDir);
+      const windowState = () =>
+        app.evaluate(({ BrowserWindow }) =>
+          BrowserWindow.getAllWindows().map((window) => ({
+            id: window.webContents.id,
+            visible: window.isVisible(),
+          })),
+        );
+      try {
+        const original = await windowState();
+        expect(original).toMatchObject([{ visible: true }]);
+        expect(await getStatus(page)).toMatchObject({ phase: "stopped" });
+        await app.evaluate(({ BrowserWindow }) => {
+          BrowserWindow.getAllWindows()[0]?.close();
+        });
+        await expect.poll(windowState).toMatchObject([{ visible: false }]);
+
+        await runElectron(ELECTRON, [APP_DIR], {
+          env: { ...process.env, APP_DATA_DIR: dataDir },
+          timeout: LAUNCH_MS,
+        });
+        await expect.poll(windowState).toEqual(original);
+        expect(await getStatus(page)).toMatchObject({ phase: "stopped" });
+        expect(await processesMentioning(join(dataDir, "node"))).toEqual([]);
+      } finally {
+        await quit(app);
+      }
+    },
+    2 * LAUNCH_MS + QUIT_MS + CHECKS_MS,
+  );
+
   it(
     "finds or installs the node, survives a restart, and leaves the node running after quit",
     async () => {
       const dataDir = await emptyAppDataDir();
       try {
+        await expect(releaseNodeFixture(join(dataDir, "nested"))).rejects.toThrow(
+          "Cannot release a node outside this Electron test run",
+        );
         const first = await launch(dataDir);
         const pushed: string[] = [];
         await first.page.exposeFunction("recordPhase", (phase: string) => pushed.push(phase));
@@ -160,8 +277,18 @@ describe("Diwan app on a fresh data folder", () => {
         const still = await fetch(`${status.serverUrl ?? ""}/v1/health`);
         expect(still.status).toBe(200);
 
-        const log = await readFile(join(dataDir, "node", "data", "logs", "node.log"), "utf8");
+        const nodeData = join(dataDir, "node", "data");
+        const logPath = join(nodeData, "logs", "node.log");
+        const log = await readFile(logPath, "utf8");
         expect(log).not.toContain(OWNER.password);
+        expect(await readdir(nodeData)).toContain("postgres");
+
+        await releaseNodeFixture(dataDir);
+        const retained = await readdir(nodeData);
+        expect(retained).toContain("supervisor");
+        expect(retained).not.toContain("postgres");
+        expect(retained).not.toContain("cache");
+        expect(await readFile(logPath, "utf8")).toContain(log);
       } finally {
         await uninstallNode(dataDir);
       }

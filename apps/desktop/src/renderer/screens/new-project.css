@@ -165,7 +165,8 @@
 }
 
 .dw-project-wizard__summary-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(0, 3fr) auto;
   justify-content: space-between;
   align-items: center;
   gap: var(--ds-space-12);
@@ -231,11 +232,6 @@
 .dw-project-wizard__licence {
   padding-block: var(--ds-space-8);
   padding-inline: var(--ds-space-12);
-}
-
-.dw-project-wizard__summary-row {
-  display: grid;
-  grid-template-columns: minmax(100px, 1fr) minmax(0, 3fr) auto;
 }
 
 @media (max-width: 650px) {

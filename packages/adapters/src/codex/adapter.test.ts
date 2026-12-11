@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { access, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { setImmediate } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 import type { RunSpec } from "@diwan/contracts";
@@ -144,6 +145,45 @@ function gone(agent: AgentProcess): boolean {
 }
 
 describe("CodexAdapter", () => {
+  it.each(["answer", "pause", "abort"] as const)(
+    "wakes a suspended question when the owner chooses %s",
+    async (action) => {
+      const h = await harness({ turns: ["question", "answer"] });
+      const stream = h.adapter.start(h.spec, h.context)[Symbol.asyncIterator]();
+      let question = await stream.next();
+      while (!question.done && question.value.type !== "question") question = await stream.next();
+      if (question.done) throw new Error("Codex ended the stream before the question");
+
+      const next = stream.next();
+      try {
+        expect(await Promise.race([next, setImmediate("waiting")])).toBe("waiting");
+        expect(await h.calls()).toHaveLength(1);
+        if (action === "pause") {
+          await h.adapter.pause(h.spec.runId);
+          expect((await next).done).toBe(true);
+          expect(await h.calls()).toHaveLength(1);
+        } else if (action === "abort") {
+          h.abort.abort();
+          expect((await next).value).toEqual({
+            type: "finished",
+            payload: { outcome: "cancelled" },
+          });
+          expect(await h.calls()).toHaveLength(1);
+        } else {
+          await h.adapter.send(h.spec.runId, "Use the existing README.");
+          const events = [];
+          for (let step = await next; !step.done; step = await stream.next())
+            events.push(step.value);
+          expect(events.at(-1)).toEqual({ type: "finished", payload: { outcome: "succeeded" } });
+          expect((await h.calls())[1]?.stdin).toBe("Use the existing README.");
+        }
+      } finally {
+        h.abort.abort();
+        await stream.return?.();
+      }
+    },
+  );
+
   it("start · activity · command · usage · finish: runs codex exec and maps its events", async () => {
     const h = await harness({ turns: ["command"] });
     const events = await collect(h);

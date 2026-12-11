@@ -12,7 +12,7 @@ import {
   type RunContext,
 } from "../adapter.js";
 import { AgentProcess, type ExitStatus, ProcessGroupError } from "../process.js";
-import { LineAssembler, LogJoiner } from "./lines.js";
+import { type AssembledLine, LineAssembler, recordOutput } from "./lines.js";
 import { type ClaudeSession, prepareSession } from "./session.js";
 import {
   answerInput,
@@ -102,8 +102,8 @@ interface ClaudeRun {
   early: string[];
   /** Interrupt requests sent so far, for unique request ids. */
   interrupts: number;
-  /** The prompt and early messages are still being written: new messages queue behind them. */
-  draining: boolean;
+  /** Writes of user messages, including the initial prompt, in acceptance order. */
+  userWrites: Promise<void>;
   /** Diwan's settings, MCP config and project instructions for this run. */
   session: ClaudeSession | undefined;
 }
@@ -182,7 +182,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       early: [],
       interrupts: 0,
       session: undefined,
-      draining: true,
+      userWrites: Promise.resolve(),
     };
     // Registered now, not when the stream is first read: pause and stop may come before that.
     this.runs.set(spec.runId, run);
@@ -203,7 +203,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       });
       return;
     }
-    if (run.agent === undefined || run.draining) {
+    if (run.agent === undefined) {
       run.early.push(message);
       return;
     }
@@ -212,7 +212,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
         `Claude Code has already finished its work in run ${runId}, so it can't take a message now`,
       );
     }
-    await this.say(run, message);
+    await this.queueUserMessage(run, message);
   }
 
   pause(runId: string): Promise<void> {
@@ -332,46 +332,44 @@ export class ClaudeCodeAdapter implements AgentAdapter {
     return { version, session };
   }
 
-  /** Writes whole lines to the run log, and keeps a redacted tail of stderr for errors. */
+  /** Writes a whole log line and keeps a redacted tail of stderr for errors. */
   private async writeClaudeLog(
     context: ClaudeRun["context"],
-    outcome: Outcome | undefined,
+    outcome: Outcome,
     stream: OutputStream,
-    texts: readonly string[],
+    text: string,
   ): Promise<void> {
-    await texts.reduce(async (previous, text) => {
-      await previous;
-      await context.output(stream, text);
-      if (outcome === undefined || stream !== "stderr") return;
-      // The excerpt goes into an event: redact the whole line first, then cut the
-      // redacted text (a cut through a secret would leave a fragment redaction can't see).
-      outcome.stderr.push(context.redact(text).slice(-STDERR_LINE_MAX_CHARS));
-      if (outcome.stderr.length > STDERR_TAIL_LINES) outcome.stderr.shift();
-    }, Promise.resolve());
+    await context.output(stream, text);
+    if (stream !== "stderr") return;
+    // Redact the complete line before cutting its excerpt for the error event.
+    outcome.stderr.push(context.redact(text).slice(-STDERR_LINE_MAX_CHARS));
+    if (outcome.stderr.length > STDERR_TAIL_LINES) outcome.stderr.shift();
   }
 
-  /** Streams Claude Code's output into adapter events, each line's events as it is handled. */
+  private async *claudeMessages(
+    run: ClaudeRun,
+    agent: AgentProcess,
+    outcome: Outcome,
+  ): AsyncGenerator<AssembledLine> {
+    const lines = new LineAssembler();
+    const output = recordOutput(agent.output(), (stream, text) =>
+      this.writeClaudeLog(run.context, outcome, stream, text),
+    );
+    for await (const piece of output) {
+      if (piece.stream === "stdout") yield* lines.push(piece);
+    }
+    yield* lines.flush();
+  }
+
+  /** Streams Claude Code's messages into adapter events, applying effects before publishing. */
   private async *pumpClaude(
     run: ClaudeRun,
     agent: AgentProcess,
     translator: ClaudeTranslator,
     outcome: Outcome,
   ): AsyncGenerator<AdapterEvent> {
-    const { context } = run;
-    const lines = new LineAssembler();
-    // Whole lines to the run log, so the runner's redaction sees each secret in one piece.
-    const log = { stdout: new LogJoiner(), stderr: new LogJoiner() };
-    for await (const piece of agent.output()) {
-      await this.writeClaudeLog(context, outcome, piece.stream, log[piece.stream].push(piece));
-      if (piece.stream === "stderr") continue;
-      for (const line of lines.push(piece)) {
-        yield* await this.handle(run, translator, line.value ?? parse(line.text), outcome);
-      }
-    }
-    await this.writeClaudeLog(context, outcome, "stdout", log.stdout.flush());
-    await this.writeClaudeLog(context, outcome, "stderr", log.stderr.flush());
-    for (const line of lines.flush()) {
-      yield* await this.handle(run, translator, parse(line.text), outcome);
+    for await (const line of this.claudeMessages(run, agent, outcome)) {
+      yield* await this.handle(run, translator, line.value ?? parse(line.text), outcome);
     }
   }
 
@@ -409,15 +407,12 @@ export class ClaudeCodeAdapter implements AgentAdapter {
         // Stopped while the process was starting: it never gets the task.
         this.interrupt(run);
       } else {
-        // The prompt goes first, before anything a send() right after `started` could write.
-        await this.quietly(run, () => this.say(run, run.spec.prompt));
-        // Messages sent meanwhile queue behind the prompt until the queue is empty (send()).
-        while (run.early.length > 0 && !stopping(run) && !pausing(run)) {
-          const message = run.early.shift() ?? "";
-          await this.quietly(run, () => this.say(run, message));
+        // The CLI may write output before it reads stdin. Schedule the prompt and any
+        // early messages in order, then start consuming output while those writes proceed.
+        for (const message of [run.spec.prompt, ...run.early.splice(0)]) {
+          void this.queueUserMessage(run, message);
         }
       }
-      run.draining = false;
       yield {
         type: "started",
         payload: { adapter: this.id, adapterVersion: `${this.version} (Claude Code ${version})` },
@@ -432,6 +427,7 @@ export class ClaudeCodeAdapter implements AgentAdapter {
       yield* this.pumpClaude(run, agent, translator, outcome);
       run.inputOpen = false;
       const status = await agent.exited;
+      await run.userWrites;
       // The run counts as ended only once everything it started is gone.
       await this.terminate(agent);
       yield* this.finishClaude(run, outcome, status);
@@ -573,13 +569,10 @@ export class ClaudeCodeAdapter implements AgentAdapter {
     try {
       probe.endInput();
       let output = "";
-      const log = { stdout: new LogJoiner(), stderr: new LogJoiner() };
-      for await (const line of probe.output()) {
-        await this.writeClaudeLog(context, undefined, line.stream, log[line.stream].push(line));
+      const recorded = recordOutput(probe.output(), (stream, text) => context.output(stream, text));
+      for await (const line of recorded) {
         if (line.stream === "stdout" && output.length < 4096) output += `${line.line}\n`;
       }
-      await this.writeClaudeLog(context, undefined, "stdout", log.stdout.flush());
-      await this.writeClaudeLog(context, undefined, "stderr", log.stderr.flush());
       const status = await probe.exited;
       if (clock.late) return { timedOut: true };
       return { version: status.code === 0 ? parseClaudeCodeVersion(output) : null };
@@ -603,6 +596,18 @@ export class ClaudeCodeAdapter implements AgentAdapter {
     } catch {
       // See above: the exit status reports what happened.
     }
+  }
+
+  private queueUserMessage(run: ClaudeRun, text: string): Promise<void> {
+    const pending = run.userWrites.then(() => {
+      if (stopping(run) || pausing(run)) {
+        throw new Error(`Run ${run.spec.runId} is stopping, so it can't take a message now`);
+      }
+      return this.say(run, text);
+    });
+    // The individual sender can see a write failure, without stopping later queue entries.
+    run.userWrites = pending.catch(() => undefined);
+    return pending;
   }
 
   /** Writes one user message (the prompt, a redirect) to Claude Code. */

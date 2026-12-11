@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 
 import { Avatar } from "./avatar.js";
 import { cx } from "./cx.js";
+import { keyedItems } from "./keys.js";
 import { Icon } from "./icon.js";
 import type { IconName } from "./icons.js";
 import { Divider, Tag } from "./primitives.js";
@@ -42,13 +43,13 @@ export function computeSidebarMenuPosition(
   trigger: MenuAnchorBox,
   menu: MenuAnchorSize,
   viewport: MenuAnchorViewport,
-  options: { readonly gap?: number; readonly rtl: boolean; readonly margin?: number } = {
-    rtl: false,
-  },
+  options?: { readonly gap?: number; readonly rtl: boolean; readonly margin?: number },
 ): SidebarMenuPosition {
-  const gap = options.gap ?? MENU_ANCHOR_GAP_PX;
-  const margin = options.margin ?? MENU_VIEWPORT_MARGIN_PX;
-  const insetInlineStart = (options.rtl ? viewport.width - trigger.left : trigger.right) + gap;
+  const gap = options?.gap ?? MENU_ANCHOR_GAP_PX;
+  const margin = options?.margin ?? MENU_VIEWPORT_MARGIN_PX;
+  const preferredStart = (options?.rtl ? viewport.width - trigger.left : trigger.right) + gap;
+  const maxStart = Math.max(margin, viewport.width - menu.width - margin);
+  const insetInlineStart = Math.max(margin, Math.min(preferredStart, maxStart));
   const preferredBottom = viewport.height - trigger.bottom;
   const maxBottom = Math.max(margin, viewport.height - menu.height - margin);
   const insetBlockEnd = Math.max(margin, Math.min(preferredBottom, maxBottom));
@@ -119,16 +120,53 @@ export function shouldDismissMenu(
   return true;
 }
 
+function focusMenuItem(menu: HTMLDivElement, key: string): boolean {
+  const items = Array.from(menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
+  const length = items.length;
+  if (length === 0) return false;
+  const active = menu.ownerDocument.activeElement;
+  const current = active instanceof HTMLButtonElement ? items.indexOf(active) : -1;
+  switch (key) {
+    case "Home":
+      items[0]?.focus();
+      return true;
+    case "End":
+      items.at(-1)?.focus();
+      return true;
+    case "ArrowDown":
+      items[(current + 1) % length]?.focus();
+      return true;
+    case "ArrowUp":
+      items[(Math.max(current, 0) + length - 1) % length]?.focus();
+      return true;
+    default:
+      return false;
+  }
+}
+
 function useMenuDismiss(
   open: boolean,
   onClose: () => void,
   menuRef: React.RefObject<HTMLDivElement | null>,
   triggerRef?: React.RefObject<HTMLElement | null>,
 ): void {
+  useLayoutEffect(() => {
+    if (open && menuRef.current !== null) focusMenuItem(menuRef.current, "Home");
+  }, [open, menuRef]);
+
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+    const onKey = (event: KeyboardEvent) => {
+      const menu = menuRef.current;
+      if (menu === null) return;
+      const inside = event.target instanceof Node && menu.contains(event.target);
+      if (event.key === "Escape" || (inside && event.key === "Tab")) {
+        if (event.key === "Escape") event.preventDefault();
+        onClose();
+        triggerRef?.current?.focus();
+        return;
+      }
+      if (inside && focusMenuItem(menu, event.key)) event.preventDefault();
     };
     const onPointer = (e: MouseEvent) => {
       if (shouldDismissMenu(e.target, menuRef.current, triggerRef?.current ?? null)) {
@@ -263,32 +301,35 @@ export function AccountMenu({
           {roleLabel && <Tag tone="neutral">{roleLabel}</Tag>}
         </div>
       )}
-      {groups.map((items, groupIdx) => (
-        <div key={groupIdx} className="dw-glass-menu__group">
-          {(showIdentity || groupIdx > 0) && (
-            <div className="dw-glass-menu__sep">
-              <Divider />
-            </div>
-          )}
-          {items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="menuitem"
-              className="dw-glass-menu__item"
-              data-danger={item.danger ? "true" : undefined}
-              onClick={() => {
-                onClose();
-                item.onSelect();
-              }}
-            >
-              <Icon name={item.icon} size={16} />
-              <span className="dw-glass-menu__item-label">{item.label}</span>
-              {item.trailing && <span className="dw-glass-menu__trailing">{item.trailing}</span>}
-            </button>
-          ))}
-        </div>
-      ))}
+      {keyedItems(groups, (items) => JSON.stringify(items.map(({ id }) => id))).map(
+        ({ item: items, key }, groupIdx) => (
+          <div key={key} className="dw-glass-menu__group">
+            {(showIdentity || groupIdx > 0) && (
+              <div className="dw-glass-menu__sep">
+                <Divider />
+              </div>
+            )}
+            {items.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="menuitem"
+                tabIndex={-1}
+                className="dw-glass-menu__item"
+                data-danger={item.danger ? "true" : undefined}
+                onClick={() => {
+                  onClose();
+                  item.onSelect();
+                }}
+              >
+                <Icon name={item.icon} size={16} />
+                <span className="dw-glass-menu__item-label">{item.label}</span>
+                {item.trailing && <span className="dw-glass-menu__trailing">{item.trailing}</span>}
+              </button>
+            ))}
+          </div>
+        ),
+      )}
     </div>
   );
 }
@@ -364,6 +405,7 @@ export function MachinesMenu({
               key={m.id}
               type="button"
               role="menuitem"
+              tabIndex={-1}
               className="dw-glass-menu__item"
               onClick={() => {
                 onClose();
@@ -392,6 +434,7 @@ export function MachinesMenu({
               key={item.id}
               type="button"
               role="menuitem"
+              tabIndex={-1}
               className="dw-glass-menu__item"
               onClick={() => {
                 onClose();

@@ -235,11 +235,15 @@ function ServiceProgressCard({
   const failed = phase === "failed";
   const stage: ControlPlaneStage = ready ? "ready" : (controlPlane.progress?.stage ?? "starting");
   const percent = ready ? 100 : Math.max(8, Math.min(96, controlPlane.progress?.percent ?? 20));
-  const tone = failed ? "failed" : ready ? "ready" : "starting";
-
+  let tone = "starting";
   let titleKey = "firstRun.sidebar.serviceTitle";
-  if (ready) titleKey = "firstRun.sidebar.serviceReadyTitle";
-  else if (failed) titleKey = "firstRun.sidebar.serviceFailedTitle";
+  if (ready) {
+    tone = "ready";
+    titleKey = "firstRun.sidebar.serviceReadyTitle";
+  } else if (failed) {
+    tone = "failed";
+    titleKey = "firstRun.sidebar.serviceFailedTitle";
+  }
 
   const detail =
     failed && controlPlane.error !== null
@@ -261,7 +265,7 @@ function ServiceProgressCard({
       <div className="dw-flow__service-head">
         <span className="dw-flow__service-badge" aria-hidden="true">
           <AnimatePresence mode="wait" initial={false}>
-            {failed ? (
+            {failed && (
               <motion.span
                 key="failed"
                 className="dw-flow__service-icon"
@@ -272,7 +276,8 @@ function ServiceProgressCard({
               >
                 <Icon name="Alert" size={14} />
               </motion.span>
-            ) : ready ? (
+            )}
+            {ready && (
               <motion.span
                 key="ready"
                 className="dw-flow__service-icon"
@@ -283,7 +288,8 @@ function ServiceProgressCard({
               >
                 <Icon name="Check" size={14} />
               </motion.span>
-            ) : (
+            )}
+            {!failed && !ready && (
               <motion.span
                 key="starting"
                 className="dw-flow__service-orb"
@@ -316,29 +322,30 @@ function ServiceProgressCard({
         )}
       </div>
       {!failed && (
-        <div
-          className="dw-flow__service-track"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={percent}
-          aria-label={t(titleKey)}
-        >
-          <motion.div
-            className="dw-flow__service-fill"
-            initial={false}
-            animate={{ width: `${String(percent)}%` }}
-            transition={SPRING_GENTLE}
-          >
-            {!ready && (
-              <motion.span
-                className="dw-flow__service-sheen"
-                animate={{ x: ["-100%", "200%"] }}
-                transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-              />
-            )}
-          </motion.div>
-        </div>
+        <>
+          <progress
+            className="dw-visually-hidden"
+            max={100}
+            value={percent}
+            aria-label={t(titleKey)}
+          />
+          <div className="dw-flow__service-track" aria-hidden="true">
+            <motion.div
+              className="dw-flow__service-fill"
+              initial={false}
+              animate={{ width: `${String(percent)}%` }}
+              transition={SPRING_GENTLE}
+            >
+              {!ready && (
+                <motion.span
+                  className="dw-flow__service-sheen"
+                  animate={{ x: ["-100%", "200%"] }}
+                  transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                />
+              )}
+            </motion.div>
+          </div>
+        </>
       )}
       <AnimatePresence mode="wait" initial={false}>
         <motion.p

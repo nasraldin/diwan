@@ -17,7 +17,10 @@ import { fileURLToPath } from "node:url";
 
 import { WINDOWS_GIT, installWindowsGit } from "./windows-git.mjs";
 import { WINDOWS_USER } from "./autounattend.mjs";
+import { installGo } from "./guests.mjs";
+import { poll } from "./poll.mjs";
 import { STATE, qemuProvider } from "./qemu.mjs";
+import { runCommand } from "./tart.mjs";
 import { USER as UBUNTU_USER, ensureUbuntu } from "./ubuntu.mjs";
 import { ensureWindows } from "./windows.mjs";
 
@@ -86,8 +89,10 @@ git --version
 bash --version | Select-Object -First 1
 Get-Item C:\actions-runner\run.cmd | Select-Object -ExpandProperty Name`;
   }
+  const goArchive = system === "aarch64" ? "linux-arm64" : "linux-amd64";
   return `set -euo pipefail
 cd /tmp
+${installGo(goArchive)}
 curl -fsSL -o runner.tar.gz "${pin.url}"
 echo "${pin.sha256}  runner.tar.gz" | sha256sum -c -
 rm -rf ~/actions-runner && mkdir ~/actions-runner
@@ -110,6 +115,7 @@ exit $LASTEXITCODE`;
   }
   // The logged-in GNOME session, so desktop e2e can open windows (as guests.mjs does).
   return `read -r jit
+export PATH="$HOME/.e2e-go/bin:$PATH"
 export XDG_RUNTIME_DIR="/run/user/$(id -u)" WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
 export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=ubuntu:GNOME
 export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
@@ -209,6 +215,82 @@ const unregister = (repo, id) =>
     },
   );
 
+/** Wait through three minutes of sustained registration loss before checking the guest. */
+export function waitForLostRunner({ unavailable, guestIdle, signal, intervalMs = 60_000 }) {
+  let observations = 0;
+  const checkRegistration = () => unavailable().catch(() => false);
+  return poll(
+    async () => {
+      if (!(await checkRegistration())) {
+        observations = 0;
+        return false;
+      }
+      observations += 1;
+      if (observations < 4 || !(await guestIdle().catch(() => false))) return false;
+      if (await checkRegistration()) return true;
+      observations = 0;
+      return false;
+    },
+    { intervalMs, signal },
+  );
+}
+
+async function registrationUnavailable(repo, id, signal) {
+  const { code, stdout } = await runCommand(
+    hostExecutable("gh"),
+    [
+      "api",
+      "--paginate",
+      `repos/${repo}/actions/runners`,
+      "--jq",
+      ".runners[] | [.id, .status, .busy] | @tsv",
+    ],
+    { quiet: true, timeoutMs: 15_000, signal },
+  );
+  if (code !== 0) return false;
+  const registration = stdout.split("\n").find((line) => line.startsWith(`${String(id)}\t`));
+  return registration === undefined || registration.trimEnd() === `${String(id)}\toffline\tfalse`;
+}
+
+async function guestIdle(guest, provider, vm, signal) {
+  const command =
+    guest === "windows"
+      ? `if (Get-CimInstance -ClassName Win32_Process -Filter "Name = 'Runner.Worker.exe'" -ErrorAction Stop) { exit 1 }; exit 0`
+      : 'pgrep -x Runner.Worker >/dev/null; test "$?" -eq 1';
+  const result = await provider.exec(vm, command, { quiet: true, timeoutMs: 10_000, signal });
+  return result.code === 0;
+}
+
+export async function runRegisteredGuest({
+  guest,
+  provider,
+  vm,
+  jit,
+  unavailable,
+  signal,
+  intervalMs,
+}) {
+  const session = new AbortController();
+  const sessionSignal = AbortSignal.any([signal, session.signal]);
+  const command = provider.exec(vm, startScript(guest), {
+    signal: sessionSignal,
+    input: Readable.from([`${jit}\n`]),
+    output: (chunk) => process.stdout.write(chunk),
+  });
+  const lost = waitForLostRunner({
+    unavailable: () => unavailable(sessionSignal),
+    guestIdle: () => guestIdle(guest, provider, vm, sessionSignal),
+    signal: sessionSignal,
+    intervalMs,
+  }).then(() => null);
+  try {
+    return await Promise.race([command, lost]);
+  } finally {
+    session.abort();
+    await Promise.allSettled([command, lost]);
+  }
+}
+
 async function clearLeftovers(provider, repo, prefix) {
   // Clones a crash or a restart left behind (their QEMU died with the previous service).
   const runs = join(STATE, "runs");
@@ -229,10 +311,10 @@ async function clearLeftovers(provider, repo, prefix) {
   }
 }
 
-async function serveJob(guest, provider, config, signal) {
+export async function serveJob(guest, provider, config, signal, registry) {
   const { repo, base, prefix, labels } = config;
   const vm = `${prefix}${String(Math.floor(Date.now() / 1000))}-${randomBytes(2).toString("hex")}`;
-  const registered = register(repo, vm, labels);
+  const registered = registry.register(repo, vm, labels);
   if (registered === null) {
     log("could not register a runner; retrying in 60 s");
     await delay(60_000, undefined, { signal });
@@ -251,13 +333,17 @@ async function serveJob(guest, provider, config, signal) {
     signal.throwIfAborted();
     await provider.waitReady(vm, undefined, signal);
     signal.throwIfAborted();
-    const done = await provider.exec(vm, startScript(guest), {
+    const done = await runRegisteredGuest({
+      guest,
+      provider,
+      vm,
+      jit: registered.jit,
+      unavailable: (sessionSignal) => registry.unavailable(repo, registered.id, sessionSignal),
       signal,
-      input: Readable.from([`${registered.jit}\n`]),
-      output: (chunk) => process.stdout.write(chunk),
     });
-    completed = done.code === 0; // A JIT runner removes itself once its job is done.
+    completed = done?.code === 0; // A JIT runner removes itself once its job is done.
     if (completed) log(`${vm} finished its job`);
+    else if (done === null) log(`${vm} lost its GitHub registration and has no active worker`);
     else log(`${vm}'s runner exited with code ${String(done.code)}`);
   } catch (error) {
     if (!signal.aborted) log(`${vm}: ${error instanceof Error ? error.message : String(error)}`);
@@ -267,7 +353,7 @@ async function serveJob(guest, provider, config, signal) {
     try {
       await provider.delete(vm);
     } finally {
-      if (!completed) unregister(repo, registered.id);
+      if (!completed) registry.unregister(repo, registered.id);
     }
   }
 }
@@ -292,11 +378,11 @@ function serveJobs(run, signal) {
   });
 }
 
-async function serve(guest) {
+export async function serve(guest, hostProvider) {
   const repo = process.env.RUNNER_REPO ?? "";
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo))
     throw new Error("set RUNNER_REPO to the repository, owner/name");
-  const provider = providerFor(guest);
+  const provider = hostProvider ?? providerFor(guest);
   const { system } = provider.acceleration;
   const { base, prefix, labels } = CI_GUESTS[guest];
   if (!(await provider.list()).includes(base)) {
@@ -310,7 +396,11 @@ async function serve(guest) {
   process.once("SIGTERM", stop);
   try {
     const config = { repo, base, prefix, labels: labels[system] };
-    await serveJobs(() => serveJob(guest, provider, config, control.signal), control.signal);
+    const registry = { register, unregister, unavailable: registrationUnavailable };
+    await serveJobs(
+      () => serveJob(guest, provider, config, control.signal, registry),
+      control.signal,
+    );
   } finally {
     process.off("SIGINT", stop);
     process.off("SIGTERM", stop);

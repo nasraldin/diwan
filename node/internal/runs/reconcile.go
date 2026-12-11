@@ -13,16 +13,16 @@ var endedStates = []string{"handed_off", "succeeded", "failed", "cancelled"}
 // there, whose last event has not come in, and that the machine does not have, becomes paused
 // (machine_lost), or, when the owner already paused it, just has its machine marked done.
 // Events the machine still holds are applied after the hello, so a paused or finished it stored
-// before stopping still wins. The returned ids are runs the machine says it has that ended here:
-// they are stopped on the machine.
-func ReconcileHello(ctx context.Context, store *Store, log *events.Log, runnerID string, active []string, tx events.Executor) ([]string, error) {
+// before stopping still wins. The caller publishes the updates in its transaction and stops
+// the stale runs on the machine after commit.
+func ReconcileHello(ctx context.Context, store *Store, runnerID string, active []string, tx events.Executor) (stale []string, updates []events.Event, err error) {
 	has := map[string]bool{}
 	for _, id := range active {
 		has[id] = true
 	}
 	unsettled, err := store.UnsettledOn(ctx, tx, runnerID)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	for _, record := range unsettled {
 		if has[record.Run.GetId()] {
@@ -39,13 +39,12 @@ func ReconcileHello(ctx context.Context, store *Store, log *events.Log, runnerID
 			PauseReason: &reason, MachineDone: boolPtr(true),
 		})
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
-		if err := Publish(ctx, log, tx, updated); err != nil {
-			return nil, err
-		}
+		updates = append(updates, events.Event{Type: "run.updated", Payload: updated.Run})
 	}
-	return store.EndedRunning(ctx, tx, runnerID, active)
+	stale, err = store.EndedRunning(ctx, tx, runnerID, active)
+	return stale, updates, err
 }
 
 // EndedRunning returns the runs a machine says it still has that ended here. Used on hello and
@@ -74,25 +73,24 @@ func (s *Store) EndedRunning(ctx context.Context, tx events.Executor, runnerID s
 }
 
 // PauseRevoked pauses every run still going on a machine that was removed: it can never report
-// again, and the runs can be stopped here.
-func PauseRevoked(ctx context.Context, store *Store, log *events.Log, runnerID string, tx events.Executor) error {
-	active, err := store.ActiveOn(ctx, tx, runnerID)
+// again, and the runs can be stopped here. The caller publishes the updates in its transaction.
+func (s *Store) PauseRevoked(ctx context.Context, runnerID string, tx events.Executor) ([]events.Event, error) {
+	active, err := s.ActiveOn(ctx, tx, runnerID)
 	if err != nil {
-		return err
+		return nil, err
 	}
+	updates := make([]events.Event, 0, len(active))
 	reason := "machine_revoked"
 	for _, record := range active {
-		updated, err := store.SetState(ctx, tx, record.Run.GetId(), "paused", nil, StateChange{
+		updated, err := s.SetState(ctx, tx, record.Run.GetId(), "paused", nil, StateChange{
 			PauseReason: &reason, MachineDone: boolPtr(true),
 		})
 		if err != nil {
-			return err
+			return nil, err
 		}
-		if err := Publish(ctx, log, tx, updated); err != nil {
-			return err
-		}
+		updates = append(updates, events.Event{Type: "run.updated", Payload: updated.Run})
 	}
-	return nil
+	return updates, nil
 }
 
 func boolPtr(value bool) *bool { return &value }

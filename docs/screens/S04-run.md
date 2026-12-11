@@ -67,4 +67,8 @@ The header's cost and the run details show the run's usage: *Tokens* (input · o
 
 The run design preview covers the timeline, terminal transcript, changed files, run details, handoff, pause, failure and question states.
 
+In the durations view, the timeline ends at the last event included by the selected filter.
+
 The Run design preview shows the activity strip, timeline and durations, acceptance criteria and run details. Files changed opens a diff and its line discussion. The terminal uses example output and the takeover dialog switches that example to editable input. Paused, failed and handoff runs use their own banners and actions. [Frame audit](../design/desktop-frame-audit.md#04--agents--runs)
+
+In the Run preview, opening the replacement run after a provider handoff keeps the same work item, branch, checkpoint and acceptance criteria. The Details tab shows the replacement provider.

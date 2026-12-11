@@ -1,12 +1,20 @@
-# macOS CI runner (Tart, one VM per job)
+# macOS CI runners on Tart
 
-Two jobs need macOS: `tokens swift (macos)` ([`ci.yml`](../../workflows/ci.yml); the DesignTokens package uses SwiftUI) and `desktop e2e (macos)` ([`ci.yml`](../../workflows/ci.yml); the Electron app's end-to-end tests need a window server). They run on the owner's Mac, each job in a fresh [Tart](https://tart.run) VM:
+Platform CI uses the persistent `ci-macos` [Tart](https://tart.run) guest for the SwiftUI token check, Electron end-to-end tests and macOS builds. The workflows require the custom `ci-macos-arm64` label. Follow the [warm runner setup](../../../docs/engineering/warm-ci-runners.md#macos-arm64-on-the-mac) to operate this guest.
+
+After Verify passes, GitHub queues the macOS jobs until an online runner has that label. Compare the queued job's labels with the runner inventory. If the matching registration is offline while the VM is running, check HTTPS from inside the guest with `tart exec ci-macos /usr/bin/curl --head --connect-timeout 6 --max-time 10 https://github.com`. A working host connection does not establish that the Softnet guest can reach GitHub.
+
+If HTTPS still times out, check the guest's default route and compare its subnet with the rules in `sudo /sbin/pfctl -a com.apple.internet-sharing/shared_v4 -s nat` on the Mac. Check `/usr/sbin/sysctl -n net.inet.ip.forwarding` while the guest is running. A matching NAT rule still needs IPv4 forwarding to move packets from the VM bridge to the Mac's uplink. If forwarding is disabled and macOS prevents restarting its Network Sharing service, schedule a host restart with the operator. After login, verify guest HTTPS, the exact GitHub runner registration and a completed macOS job.
+
+## Disposable JIT runner
+
+The one-job launcher registers runners with GitHub's built-in labels and serves workflows that select those labels.
 
 1. [`job-runner.sh`](job-runner.sh) asks GitHub for a one-job (JIT) runner with the labels `self-hosted`, `macOS`, `ARM64`.
 2. It clones the base VM, boots it headless, and starts the runner inside with that config (passed on stdin).
 3. The runner takes one job and exits; the script deletes the clone and starts the next one.
 
-No job sees another job's files, and no runner credential outlives its job. The VM runs on [Softnet](https://github.com/cirruslabs/softnet): it reaches the internet but not this Mac or the local network. The workflow refuses pull requests from forks, so only this repository's code runs here. One VM (6 CPUs, 12 GB, a 1920 × 1200 display in the owner's logged-in session) waits for a job at a time, so macOS jobs run one after another.
+Each job has its own files and short-lived runner credentials. [Softnet](https://github.com/cirruslabs/softnet) provides internet access and isolates the guest from the Mac and the local network. One VM (6 CPUs, 12 GB, a 1920 × 1200 display in the owner's logged-in session) waits for a job at a time.
 
 ## Requirements
 
@@ -21,7 +29,7 @@ No job sees another job's files, and no runner credential outlives its job. The 
 
 ## Who can run code here
 
-The repository is private, and its Actions setting refuses workflows from fork pull requests (`run_workflows_from_fork_pull_requests: false`). That setting, not the workflow file, keeps outside code off this Mac: a pull request can edit its own workflow. The job's `if:` (same-repository pull requests only) is a second layer. **If the repository goes public**, take this runner off pull requests first (or move to an organisation runner group limited to `main`'s workflow).
+On a private repository, configure Actions to refuse workflows from fork pull requests (`run_workflows_from_fork_pull_requests: false`). A pull request can edit its own workflow, so enforce repository-level restrictions on what may reach the runner. For a public repository, use a runner group restricted to trusted workflows or take the disposable runner off pull requests.
 
 ## Set up
 

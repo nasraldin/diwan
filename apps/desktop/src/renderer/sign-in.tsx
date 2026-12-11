@@ -20,6 +20,7 @@ import {
 } from "react";
 
 import type { ControlPlaneStatus } from "../main/api.js";
+import type { ComponentState } from "../node/status.js";
 import { desktop } from "./bridge.js";
 import { BrandLogo, BrandWindow } from "./first-run/chrome.js";
 import { useT } from "./i18n.js";
@@ -85,6 +86,16 @@ export function UnreachableSurface({
   );
 }
 
+const componentProgress = {
+  stopped: "pending",
+  starting: "running",
+  ready: "done",
+  unhealthy: "failed",
+  restarting: "running",
+  failed: "failed",
+  stopping: "running",
+} as const satisfies Record<ComponentState, string>;
+
 /** While the embedded control plane starts (or after it failed): what it is doing, and retry. */
 export function StartingSurface({
   status,
@@ -117,15 +128,7 @@ export function StartingSurface({
                 key={name}
                 label={t(`controlPlane.component.${name}`)}
                 detail={t(`installation.process.${state}`)}
-                state={
-                  state === "ready"
-                    ? "done"
-                    : state === "failed" || state === "unhealthy"
-                      ? "failed"
-                      : state === "stopped"
-                        ? "pending"
-                        : "running"
-                }
+                state={componentProgress[state]}
               />
             ))}
           </div>

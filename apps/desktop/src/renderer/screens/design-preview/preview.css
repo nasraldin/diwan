@@ -19,6 +19,13 @@
   justify-content: space-between;
 }
 
+.dw-run-preview__filters {
+  min-inline-size: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
 .dw-review-heading {
   display: flex;
   justify-content: space-between;
@@ -54,6 +61,16 @@
   border-radius: var(--ds-radius-xl);
   background: var(--ds-bg-surface);
   min-inline-size: 0;
+}
+
+fieldset:is(.dw-review-card, .dw-theme-editor__picker, .dw-agent-preview-chain) {
+  margin: 0;
+  min-inline-size: 0;
+}
+
+fieldset.dw-agent-preview-chain {
+  border: 0;
+  padding: 0;
 }
 
 .dw-review-card :is(p, h2, h3) {
@@ -319,6 +336,7 @@
 }
 
 .dw-preview-task {
+  position: relative;
   border-radius: var(--ds-radius-lg);
   background: var(--ds-bg-surface);
 }
@@ -1245,6 +1263,7 @@
   inset-inline-end: var(--ds-space-8);
   z-index: 2;
   min-inline-size: max-content;
+  margin: 0;
   box-shadow: var(--ds-shadow-lg);
 }
 
@@ -1298,6 +1317,7 @@
 }
 
 .dw-terminal-preview-body {
+  align-content: start;
   padding: var(--ds-space-12);
 }
 
@@ -1641,10 +1661,6 @@
   background: var(--ds-bg-danger-subtle);
   color: var(--ds-text-danger);
   font-size: var(--ds-type-caption-font-size);
-}
-
-.dw-preview-task {
-  position: relative;
 }
 
 .dw-board-card-open--hidden {
@@ -2273,7 +2289,7 @@
   position: relative;
 }
 
-.dw-language-menu > [role="group"] {
+.dw-language-menu > fieldset {
   position: absolute;
   z-index: 2;
   inset-inline-end: 0;
@@ -2489,10 +2505,6 @@
 .dw-terminal-preview-page .dw-side-workspace {
   position: relative;
   overflow: visible;
-}
-
-.dw-terminal-preview-body {
-  align-content: start;
 }
 
 .dw-terminal-preview-display {

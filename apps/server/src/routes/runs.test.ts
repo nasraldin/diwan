@@ -12,6 +12,7 @@ import {
   type RunnerMessage,
   type ServerMessage,
 } from "@diwan/contracts";
+import pg from "pg";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { authHeaders } from "../../test/auth.js";
@@ -105,6 +106,40 @@ const starts = (client: ChannelClient) =>
   client.messages.flatMap((message: ServerMessage) =>
     message.kind === "run.start" ? [message.spec] : [],
   );
+
+async function checkEventLogWhileRunLocked<T>(
+  context: Awaited<ReturnType<typeof setup>>,
+  runId: string,
+  start: () => T,
+): Promise<T> {
+  const locker = new pg.Client({ connectionString: context.server.database.url });
+  await locker.connect();
+  let pending: T;
+  try {
+    await locker.query("BEGIN");
+    await locker.query("SELECT id FROM runs WHERE id = $1 FOR UPDATE", [runId]);
+    const lockedBy = await locker.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
+    const pid = lockedBy.rows[0]?.pid;
+    expect(pid).toBeDefined();
+    pending = start();
+    await until(async () => {
+      await locker.query("SELECT pg_stat_clear_snapshot()");
+      const waiting = await locker.query(
+        "SELECT 1 FROM pg_stat_activity WHERE $1::int = ANY(pg_blocking_pids(pid))",
+        [pid],
+      );
+      return waiting.rowCount === 1;
+    });
+    await locker.query("SELECT 1 FROM event_log_head FOR UPDATE NOWAIT");
+  } finally {
+    try {
+      await locker.query("ROLLBACK");
+    } finally {
+      await locker.end();
+    }
+  }
+  return pending;
+}
 
 let at = Date.parse("2026-11-09T10:00:00Z");
 const event = (runId: string, seq: number, type: RunEvent["type"], payload: unknown): RunEvent =>
@@ -502,6 +537,45 @@ describe("runs whose machine is gone (DIW-113 R1)", () => {
     });
     const stopped = await context.call(`/v1/runs/${run.id}/stop`, { method: "POST" });
     expect(Run.parse(await stopped.json()).state).toBe("cancelled");
+  });
+
+  it("leaves the event log writable while revocation waits to settle its runs", async () => {
+    const context = await setup();
+    const first = await running(context);
+    const second = await running(context);
+    const revoked = await checkEventLogWhileRunLocked(context, first.id, () =>
+      context.call(`/v1/runners/${context.runnerId}/revoke`, { method: "POST" }),
+    );
+    expect(revoked.status).toBe(200);
+    const events = (await context.server.eventLog.list(0, 500)).events;
+    const paused = events.flatMap((item) =>
+      item.type === "run.updated" && item.payload.pauseReason === "machine_revoked"
+        ? [item.payload.id]
+        : [],
+    );
+    expect(paused).toEqual([first.id, second.id]);
+  });
+
+  it("leaves the event log writable while an event batch waits to update the run", async () => {
+    const context = await setup();
+    const run = await running(context);
+    const cursor = await context.server.eventLog.head();
+    const activity = "Reconciled the outstanding invoices";
+    await checkEventLogWhileRunLocked(context, run.id, () => {
+      context.client.send({
+        kind: "run.events",
+        runId: run.id,
+        events: [event(run.id, 1, "activity", { summary: activity })],
+      });
+    });
+    await context.client.until(() =>
+      context.client.messages.some(
+        (message) => message.kind === "run.ack" && message.runId === run.id && message.seq === 1,
+      ),
+    );
+    expect((await context.getRun(run.id)).activity).toBe(activity);
+    const batch = await context.server.eventLog.list(cursor, 10);
+    expect(batch.events.map(({ type }) => type)).toEqual(["run.event", "run.updated"]);
   });
 
   it("refuses with a code that says what is wrong (R6)", async () => {

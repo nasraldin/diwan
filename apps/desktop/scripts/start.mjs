@@ -21,21 +21,21 @@ function developmentBundle() {
   const version = readFileSync(join(source, "..", "version"), "utf8");
   if (!existsSync(bundle) || !existsSync(stamp) || readFileSync(stamp, "utf8") !== version) {
     rmSync(bundle, { recursive: true, force: true });
-    execFileSync("ditto", [source, bundle]);
+    execFileSync("/usr/bin/ditto", [source, bundle]);
     const plist = join(bundle, "Contents", "Info.plist");
     for (const [key, value] of [
       ["CFBundleName", name],
       ["CFBundleDisplayName", name],
       ["CFBundleIdentifier", `${brand.appId}.dev`],
     ]) {
-      execFileSync("plutil", ["-replace", key, "-string", value, plist]);
+      execFileSync("/usr/bin/plutil", ["-replace", key, "-string", value, plist]);
     }
     copyFileSync(
       join(desktop, "..", "..", "brand", "desktop", "macos", "icon.icns"),
       join(bundle, "Contents", "Resources", "electron.icns"),
     );
     // Editing Info.plist breaks Electron's signature; Apple silicon runs only signed code.
-    execFileSync("codesign", ["--force", "--deep", "--sign", "-", bundle]);
+    execFileSync("/usr/bin/codesign", ["--force", "--deep", "--sign", "-", bundle]);
     writeFileSync(stamp, version);
   }
   return join(bundle, "Contents", "MacOS", "Electron");

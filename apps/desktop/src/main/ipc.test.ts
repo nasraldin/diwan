@@ -251,14 +251,27 @@ describe("registerSessionIpc", () => {
     expect(calls).toEqual(["addPasskey"]);
   });
 
-  it("saves only a .txt file name chosen by the page, and never from another page", async () => {
+  it("accepts only bare text, JSON and Markdown export names from the app page", async () => {
     const { invoke, saved } = setupSession();
     await invoke(SESSION_CHANNELS.saveText, PAGE, "Diwan recovery codes.txt", "AAAAA-BBBBB");
     expect(saved).toEqual(["Diwan recovery codes.txt", "AAAAA-BBBBB"]);
-    for (const name of ["../../.zshrc", "codes.sh", "a/b.txt"]) {
+    const language = JSON.stringify({ "nav.library": "Library for reviews" });
+    expect(await invoke(SESSION_CHANNELS.saveText, PAGE, "en.json", language)).toBe(true);
+    expect(saved.slice(-2)).toEqual(["en.json", language]);
+    const document = "# Refund rules\nApply the cutoff to each booking.";
+    expect(await invoke(SESSION_CHANNELS.saveText, PAGE, "refund-rules.md", document)).toBe(true);
+    expect(saved.slice(-2)).toEqual(["refund-rules.md", document]);
+    for (const name of [
+      "../../.zshrc",
+      "codes.sh",
+      "report.html",
+      "a/b.txt",
+      "a/b.json",
+      "a/b.md",
+    ]) {
       expect(await invoke(SESSION_CHANNELS.saveText, PAGE, name, "x")).toBe(false);
     }
-    expect(saved).toHaveLength(2);
+    expect(saved).toHaveLength(6);
     expect(() =>
       invoke(SESSION_CHANNELS.saveText, "https://attacker.example/", "codes.txt", "x"),
     ).toThrow(/refused/);

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { chmod, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -19,6 +19,33 @@ async function folder(): Promise<string> {
   folders.push(path);
   return path;
 }
+
+it.runIf(process.platform === "win32")(
+  "scans Windows command shims even when another installed tool cannot start",
+  async () => {
+    const home = await folder();
+    const bin = join(home, "Local tools & 100% helpers");
+    await mkdir(bin);
+    await writeFile(join(bin, "pnpm.cmd"), "@echo off\r\necho 12.28.0\r\n");
+    await writeFile(
+      join(bin, "codex.bat"),
+      '@echo off\r\nif "%1"=="--version" (echo codex-cli 0.48.0) else (echo Logged in)\r\n',
+    );
+    await writeFile(join(bin, "node.exe"), "A damaged executable");
+
+    const tools = await scanTools({ env: { Path: bin, Pathext: ".EXE;.CMD;.BAT" }, home });
+    expect(tools.find(({ name }) => name === "pnpm")).toMatchObject({
+      version: "12.28.0",
+      status: "ready",
+    });
+    expect(tools.find(({ name }) => name === "codex")).toMatchObject({
+      version: "0.48.0",
+      signedIn: true,
+      status: "signed_in",
+    });
+    expect(tools.find(({ name }) => name === "node")).toMatchObject({ status: "missing" });
+  },
+);
 
 /** A stand-in CLI: a shell script that answers like the real one for the given arguments. */
 async function tool(
@@ -92,23 +119,20 @@ describe.skipIf(process.platform === "win32")("scanTools", () => {
     expect(tools.find((entry) => entry.name === "git")).toMatchObject({ version, status });
   });
 
-  it("marks Git before 2.41 as outdated, and a CLI that fails or hangs as missing or signed out", async () => {
+  it("reports the usable versions and refuses a sign-in result from a failed probe", async () => {
     const bin = await folder();
     const home = await folder();
     await tool(bin, "git", { "--version": { out: "git version 2.39.5" } });
     // Installed, but `--version` fails: not usable, so missing.
     await tool(bin, "codex", { "--version": { out: "boom", code: 1 } });
-    // Signed-in probe hangs: counts as signed out once the timeout passes.
-    await writeFile(
-      join(bin, "claude"),
-      '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "2.1.4"; exit 0; fi\nsleep 30\n',
-    );
-    await chmod(join(bin, "claude"), 0o755);
+    await tool(bin, "claude", {
+      "--version": { out: "2.1.4" },
+      "auth status --json": { out: '{"loggedIn": true}', code: 1 },
+    });
     const tools = await scanTools({
       env: { PATH: bin },
       home,
       platform: "linux",
-      timeoutMs: 2_000,
     });
     const byName = Object.fromEntries(tools.map((entry) => [entry.name, entry]));
     expect(byName["git"]).toMatchObject({ version: "2.39.5", status: "outdated" });
@@ -119,18 +143,24 @@ describe.skipIf(process.platform === "win32")("scanTools", () => {
 
   it("does not wait for a probe that ignores SIGTERM", async () => {
     const bin = await folder();
-    await writeFile(join(bin, "git"), "#!/bin/sh\ntrap '' TERM\nsleep 30\n");
+    const receipt = join(bin, "probe.pid");
+    await writeFile(
+      join(bin, "git"),
+      '#!/bin/sh\ntrap \'\' TERM\nprintf "%s\\n" "$$" > "$PROBE_PID_FILE"\nexec /bin/sleep 30\n',
+    );
     await chmod(join(bin, "git"), 0o755);
     const started = Date.now();
     const tools = await scanTools({
-      env: { PATH: bin },
+      env: { PATH: bin, PROBE_PID_FILE: receipt },
       home: bin,
       platform: "linux",
-      timeoutMs: 300,
     });
-    expect(Date.now() - started).toBeLessThan(5_000);
+    expect(Date.now() - started).toBeLessThan(18_000);
+    const pid = Number((await readFile(receipt, "utf8")).trim());
+    expect(pid).toBeGreaterThan(0);
+    expect(() => process.kill(pid, 0)).toThrow(expect.objectContaining({ code: "ESRCH" }));
     expect(tools.find((entry) => entry.name === "git")?.status).toBe("missing");
-  });
+  }, 20_000);
 
   it("matches the tools really installed on this machine (git and node)", async () => {
     const tools = await scanTools();

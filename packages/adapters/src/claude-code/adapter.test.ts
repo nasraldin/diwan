@@ -106,6 +106,29 @@ describe("ClaudeCodeAdapter", () => {
     expect(record.stdinEnded).toBe(true);
   });
 
+  it("delivers startup messages after the prompt and before messages sent on started", async () => {
+    const steps = await okSteps();
+    const firstRead = steps.findIndex((step) => "stdin" in step);
+    const early = "Also preserve the booking history";
+    const later = "Keep the current refund limit";
+    steps.splice(
+      firstRead + 1,
+      0,
+      { stdin: { contains: [early] } },
+      { stdin: { contains: [later] } },
+    );
+    const { adapter, cli, run: started } = await run(await script(steps));
+    await adapter.send(started.spec.runId, early);
+    await started.until("started");
+    await adapter.send(started.spec.runId, later);
+    await started.rest();
+    const messages = (await cli.read()).stdin.map(
+      (line) => (JSON.parse(line) as { message?: { content: string } }).message?.content,
+    );
+    expect(messages).toEqual([started.spec.prompt, early, later]);
+    expect(started.events.at(-1)?.payload).toEqual({ outcome: "succeeded" });
+  });
+
   it("passes model and permission mode through", async () => {
     const { cli, run: r } = await run(fixture("ok"), { model: "sonnet", permissionMode: "plan" });
     await r.rest();

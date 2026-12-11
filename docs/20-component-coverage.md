@@ -48,7 +48,7 @@ Result: **141 families**, **916 variants/standalone components** in the same cou
 | Requirement | Existing family / master | Coverage assessment |
 |---|---|---|
 | Canonical statuses, risk, identity, keyboard hints | Status Badge `7:32`, Tag `7:85`, Avatar `7:61`, Agent Chip `15:173`, Kbd `7:90` | Present; distinguish domain state, visual status and structural card state. |
-| Shared forms, selectors, validation, time/date, paths | Text Field `42:104`, Select `81:924`, Field Status `82:1001`, Time Range `82:937`, Date Range `82:956`, Path Field `82:1576`, Tree Row `82:1733` | Present; Text Field includes Validating/Success. Folder/repository/timezone pickers are compositions of these controls and rows. |
+| Shared forms, selectors, validation, time/date, paths | Text Field `42:104`, Select `81:924`, Field Status `82:1001`, Time Range `82:937`, Date Range `82:956`, Path Field `82:1576`, Tree Row `82:1733` | Text Field supports Validating and Success. A field's validation message is announced alongside other guidance, such as password strength. Folder, repository and timezone pickers combine these controls and rows. |
 | Owner onboarding and pairing controls | Password Strength `42:302`, Recovery Codes `82:1065`, Token Countdown `82:1114`, QR Block `82:1555` | Present; native auth/pairing behavior is not replaced by custom Figma UI. |
 | Task/review/approval content | Task Card `10:186`, compact `91:1329`; Approval Card `15:874`, compact `91:1356`; Evidence Row `86:1156`, Acceptance Criterion `86:1111` | Present; expanded approval already covers Pending, Deny with note, Decided and Expired. Action-specific rule/command editing still needs screen composition. |
 | Notifications, threads and reply | Notification Item `11:122`, Thread Count `91:1495`, Channel Chip `11:183` | Present; Notification Item already has Selected and Reply modes. Question Card supports reuse outside the Inbox row. |
@@ -171,7 +171,7 @@ New parts, on the library page *Parts · Settings, composer, library*:
 | Settings Control Row | `332:42459` | 14 | A settings row with one control: none, toggle, select, button, value, mode, segmented |
 | Checkbox | `332:42508` | 12 | Lists with several choices |
 | Control Pill | `332:42533` | 4 | The composer's model, effort and place controls |
-| Context Bar | `332:42554` | 4 | The composer's context line |
+| Context Bar | `332:42554` | 4 | A labelled meter for the percentage of the context window in use, with an associated warning when supplied |
 | Library Item | `332:42575` | 4 | A file tile, with *Show more* and *Favourite* |
 | Theme Card | `337:42430` | 4 | The theme picker |
 | Accent Swatch | `337:42439` | 2 | The accent picker |

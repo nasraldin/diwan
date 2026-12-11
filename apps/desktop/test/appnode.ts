@@ -1,8 +1,10 @@
 import { execFile } from "node:child_process";
-import { access, readdir } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { access, readdir, rm } from "node:fs/promises";
+import { dirname, isAbsolute, join } from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
+
+import { inject } from "vitest";
 
 /** `appnode` built for this machine (`scripts/build-appnode.mjs`). */
 export function appnodeBinary(): string {
@@ -53,6 +55,27 @@ export async function stopNode(dataDir: string): Promise<void> {
  */
 export async function uninstallNode(dataDir: string): Promise<void> {
   await runAppnode(dataDir, ["uninstall"]);
+}
+
+/** Releases a finished Electron fixture's database and archives while keeping its node logs. */
+export async function releaseNodeFixture(dataDir: string): Promise<void> {
+  if (!isAbsolute(dataDir) || dirname(dataDir) !== inject("testRoot")) {
+    throw new Error("Cannot release a node outside this Electron test run");
+  }
+  const root = join(dataDir, "node");
+  const data = join(root, "data");
+  const files = await readdir(data).catch((error: unknown) => {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw error;
+  });
+  const storage = files.filter((name) => name === "postgres" || name === "cache");
+  if (storage.length === 0) return;
+  // Uninstall must succeed before removing any database files. Tests that will still use the
+  // fixture call stopNode instead and keep the service registration and data intact.
+  await promisify(execFile)(appnodeBinary(), ["uninstall"], {
+    env: { ...process.env, APPNODE_ROOT: root },
+  });
+  await Promise.all(storage.map((name) => rm(join(data, name), { recursive: true, force: true })));
 }
 
 /** Uninstalls every isolated node under a test-run root (each folder's `node` directory). */

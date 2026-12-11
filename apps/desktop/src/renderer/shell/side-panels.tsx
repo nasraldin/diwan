@@ -1,3 +1,4 @@
+import type { Run } from "@diwan/contracts";
 import {
   Banner,
   CapsuleButton,
@@ -98,7 +99,7 @@ export function DockedSidePanel({
 
   const attention = notifications.filter((notification) => notification.isNeeds);
   const updates = notifications.filter((notification) => !notification.isNeeds);
-  const visible = inboxFilter === "needsYou" ? attention : inboxFilter === "updates" ? updates : [];
+  const visible = { needsYou: attention, updates, info: [] }[inboxFilter];
   const threads = new Map<string, (typeof visible)[number][]>();
   for (const notification of visible) {
     const key =
@@ -463,6 +464,46 @@ function SideWorkspaceTerminal({ runId }: Readonly<{ runId: string }>): React.JS
   );
 }
 
+function TerminalTabContent({
+  runId,
+  runs,
+  selectRun,
+}: Readonly<{
+  runId: string | undefined;
+  runs: readonly Run[];
+  selectRun: (run: Run) => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  if (runId !== undefined) return <SideWorkspaceTerminal runId={runId} />;
+  if (runs.length === 0) {
+    return (
+      <EmptyState
+        icon="Terminal"
+        title={t("sideWorkspace.noActiveRunTerminal.title")}
+        body={t("sideWorkspace.noActiveRunTerminal.body")}
+      />
+    );
+  }
+
+  return (
+    <div className="dw-side-ws-picker">
+      <p className="dw-type-body-s-strong">{t("sideWorkspace.pickRunTerminal")}</p>
+      {runs.map((run) => (
+        <CapsuleButton
+          key={run.id}
+          variant="Glass"
+          size="MD"
+          onClick={() => {
+            selectRun(run);
+          }}
+        >
+          {run.title || displayText(run.branch)}
+        </CapsuleButton>
+      ))}
+    </div>
+  );
+}
+
 /** Dockable Side Workspace frame (S25): New tab picker, live Run Terminal, Changes overview. */
 export function DockedSideWorkspace(): React.JSX.Element | null {
   const { t } = useT();
@@ -527,7 +568,7 @@ export function DockedSideWorkspace(): React.JSX.Element | null {
   const activeRuns = runs ?? [];
   const firstRun = activeRuns[0];
 
-  return (
+  const frame = (
     <SideWorkspaceFrame
       tabs={uiTabs}
       activeTabId={activeId}
@@ -606,31 +647,13 @@ export function DockedSideWorkspace(): React.JSX.Element | null {
 
       {activeTab?.kind === "terminal" && (
         <div className="dw-side-ws-panel">
-          {activeTab.runId !== undefined ? (
-            <SideWorkspaceTerminal runId={activeTab.runId} />
-          ) : activeRuns.length > 0 ? (
-            <div className="dw-side-ws-picker">
-              <p className="dw-type-body-s-strong">{t("sideWorkspace.pickRunTerminal")}</p>
-              {activeRuns.map((run) => (
-                <CapsuleButton
-                  key={run.id}
-                  variant="Glass"
-                  size="MD"
-                  onClick={() => {
-                    replaceActiveWith("terminal", run.title || displayText(run.branch), run.id);
-                  }}
-                >
-                  {run.title || displayText(run.branch)}
-                </CapsuleButton>
-              ))}
-            </div>
-          ) : (
-            <EmptyState
-              icon="Terminal"
-              title={t("sideWorkspace.noActiveRunTerminal.title")}
-              body={t("sideWorkspace.noActiveRunTerminal.body")}
-            />
-          )}
+          <TerminalTabContent
+            runId={activeTab.runId}
+            runs={activeRuns}
+            selectRun={(run) => {
+              replaceActiveWith("terminal", run.title || displayText(run.branch), run.id);
+            }}
+          />
         </div>
       )}
 
@@ -680,5 +703,10 @@ export function DockedSideWorkspace(): React.JSX.Element | null {
         </div>
       )}
     </SideWorkspaceFrame>
+  );
+  return (
+    <div className="dw-app__dock-workspace" data-dock={sideWorkspaceDock}>
+      {frame}
+    </div>
   );
 }

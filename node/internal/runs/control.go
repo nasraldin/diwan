@@ -368,15 +368,8 @@ func runnerFailure(err error) *Refusal {
 	if errors.As(err, &failed) {
 		return refuse(409, "run_refused")
 	}
-	if unreachable(err) {
-		var ownership *channel.RunOwnershipError
-		if errors.As(err, &ownership) {
-			return refuse(502, "runner_unavailable")
-		}
-		return refuse(502, "runner_unavailable")
-	}
 	var ownership *channel.RunOwnershipError
-	if errors.As(err, &ownership) {
+	if unreachable(err) || errors.As(err, &ownership) {
 		return refuse(502, "runner_unavailable")
 	}
 	return nil

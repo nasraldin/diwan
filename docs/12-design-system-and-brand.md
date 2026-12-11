@@ -112,6 +112,8 @@ Every directional component has `Direction=LTR|RTL`; colours follow the Color mo
 
 The documentation-derived coverage audit is in [19 · Component coverage](20-component-coverage.md). The unpublished library now contains 153 public component families (icons/brand/archive excluded); Account Meter covers Active, Cooling, Exhausted, Disabled and Error. **Coverage · Review** shows the new patterns in both languages and themes. Full screens remain in the product design files.
 
+Chart plots keep chronological order. Trend charts fit the full series within the plot when the date labels are sparse.
+
 Desktop multiline form fields use the same label, typography, surface and focus states as a Text Field. A Textarea fits its form column and resizes vertically. The Assistant composer has its own glass surface for the message and its actions.
 
 ### 5.1 Sidebar modes and page layout (desktop)
@@ -126,7 +128,7 @@ The sidebar has two modes, both glass, on the start side (the end side in Arabic
 - **Toggle.** A sidebar button sits in the sidebar's top corner opposite the window controls (`Icon/Sidebar`, `Icon/Sidebar RTL` in Arabic). The shortcut is ⌘\. The choice is remembered per window.
 - **Window controls.** The macOS window controls (52 px wide) sit inside the sidebar, 24 px from the top of the window, on the start side: left in English, right in Arabic. Expanded, they are 24 px from the window's start edge. Collapsed, they are centred over the rail, 18 px from the edge (8 + (72 − 52) / 2), which leaves 10 px on each side. In a narrow window the open overlay is the expanded sidebar, so they take the 24 px inset while it is open. The app moves them when the sidebar mode, the window size or the language changes.
 - **Auto-collapse.** When the window is narrower than 1200 px (`layout/auto-collapse`), the sidebar collapses on its own and the toggle opens it as an overlay instead of pushing content.
-- **Collapsed hover.** Hovering an icon shows a Tooltip with the label and shortcut. The Projects group opens a **Sidebar Flyout** with every project, running counts and *New project*. The flyout also opens with Enter and closes with Esc.
+- **Collapsed hover.** Hovering an icon shows a Tooltip with the label and shortcut. The Projects group opens a **Sidebar Flyout** with every project, running counts and *New project*. The flyout also opens with Enter and closes with Esc. Anchored menus stay within the window as it resizes, in both text directions.
 - **Every part has `Mode=Expanded/Collapsed`:** Nav Item (40 × 40; a count turns into a dot), Workspace Switcher (tile only), Project Item (tile and dot), Runner Item (icon and status dot), Sidebar Group Header (divider).
 
 - **Other desktop systems, toolbar and backdrop** *(proposed 16 November 2026)*. The window is the same on Linux and Windows, where the app draws these controls itself; the toolbar's two displays, the maximised and full-screen states and the window backdrop are in [desktop window](platform/desktop-window.md) ([ADR-0020](adr/0020-one-desktop-window-on-every-os.md)).

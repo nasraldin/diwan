@@ -1,6 +1,6 @@
 import { access } from "node:fs/promises";
 import { homedir } from "node:os";
-import { delimiter, join } from "node:path";
+import { delimiter, join, win32 } from "node:path";
 
 import type { RunnerTool, RunnerToolKind, RunnerToolName } from "@diwan/contracts";
 
@@ -60,6 +60,7 @@ const PROBES: readonly Probe[] = [
     // `claude auth status` prints JSON with `loggedIn` (Claude Code 2.x).
     signedIn: async (command, { run }) => {
       const result = await run(command, ["auth", "status", "--json"]);
+      if (result.code !== 0) return false;
       try {
         return (JSON.parse(result.stdout) as { loggedIn?: unknown }).loggedIn === true;
       } catch {
@@ -122,14 +123,27 @@ const PROBES: readonly Probe[] = [
   },
 ];
 
+function environmentValue(
+  env: NodeJS.ProcessEnv,
+  name: string,
+  platform: NodeJS.Platform,
+): string | undefined {
+  const key =
+    platform === "win32" ? Object.keys(env).find((entry) => entry.toUpperCase() === name) : name;
+  return key === undefined ? undefined : env[key];
+}
+
 /** Finds an executable on PATH, like `which`. */
 export async function which(
   command: string,
   env: NodeJS.ProcessEnv,
   platform: NodeJS.Platform,
 ): Promise<string | null> {
-  const extensions = platform === "win32" ? (env["PATHEXT"] ?? ".EXE;.CMD;.BAT").split(";") : [""];
-  for (const folder of (env["PATH"] ?? "").split(delimiter)) {
+  const extensions =
+    platform === "win32"
+      ? (environmentValue(env, "PATHEXT", platform) ?? ".EXE;.CMD;.BAT").split(";")
+      : [""];
+  for (const folder of (environmentValue(env, "PATH", platform) ?? "").split(delimiter)) {
     if (folder === "") continue;
     for (const extension of extensions) {
       const candidate = join(folder, command + extension);
@@ -167,6 +181,36 @@ export function atLeast(version: string, minimum: readonly number[]): boolean {
   return true;
 }
 
+function runWindowsBatchProbe(
+  path: string,
+  args: readonly string[],
+  env: NodeJS.ProcessEnv,
+  timeoutMs: number,
+): Promise<ProgramResult> {
+  // Pass the path in the child's environment so cmd.exe expands it once inside quotes.
+  // Disable AutoRun and delayed expansion, and allow only the scanner's literal argument tokens.
+  const root = process.env["SystemRoot"];
+  if (
+    root === undefined ||
+    !win32.isAbsolute(root) ||
+    !win32.isAbsolute(path) ||
+    /["\r\n]/u.test(path) ||
+    args.some((arg) => arg === "" || /[^a-z0-9-]/iu.test(arg))
+  ) {
+    return Promise.resolve({ code: null, stdout: "", stderr: "", missing: true, timedOut: false });
+  }
+  const command = `""%DIWAN_SCAN_TOOL%" ${args.join(" ")}"`;
+  return runProgram(
+    win32.join(root, "System32", "cmd.exe"),
+    ["/d", "/v:off", "/s", "/c", command],
+    {
+      env: { ...env, DIWAN_SCAN_TOOL: path },
+      timeoutMs,
+      windowsVerbatimArguments: true,
+    },
+  );
+}
+
 /**
  * The machine scan (FR-53, docs/17 §5 C1): every tool in {@link PROBES}, installed or not, with
  * its version and, for agent CLIs, whether it is signed in. Probes run in parallel, without
@@ -179,7 +223,9 @@ export async function scanTools(options: ScanOptions = {}): Promise<RunnerTool[]
   const timeoutMs = options.timeoutMs ?? 10_000;
   const home = options.home ?? homedir();
   const run = (command: string, args: readonly string[]) =>
-    runProgram(command, args, { env, timeoutMs });
+    platform === "win32" && /\.(?:cmd|bat)$/iu.test(command)
+      ? runWindowsBatchProbe(command, args, env, timeoutMs)
+      : runProgram(command, args, { env, timeoutMs });
   let developerDir: Promise<boolean> | undefined;
   const hasDeveloperDir = () =>
     (developerDir ??= run("xcode-select", ["-p"]).then((result) => result.code === 0));

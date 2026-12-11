@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile, execFileSync } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -84,7 +84,7 @@ test("reuses the dated merge-base analysis after a newer analysis exists", async
   t.after(() => new Promise((resolve) => server.close(resolve)));
   const output = join(cwd, "output");
   const script = fileURLToPath(new URL("./sonar-pr.mjs", import.meta.url));
-  await promisify(execFile)(process.execPath, [script, "prepare"], {
+  const { stdout: prepared } = await promisify(execFile)(process.execPath, [script, "prepare"], {
     cwd,
     env: {
       ...process.env,
@@ -97,7 +97,7 @@ test("reuses the dated merge-base analysis after a newer analysis exists", async
       SONAR_TOKEN: "fixture",
     },
   });
-  const prepared = readFileSync(output, "utf8");
+  assert.equal(existsSync(output), false);
   assert.match(prepared, /^date=2026-11-22T21:15:00\+0000$/m);
   assert.match(prepared, /^analysis=baseline$/m);
 });

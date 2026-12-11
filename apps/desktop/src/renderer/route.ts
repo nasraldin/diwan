@@ -49,6 +49,29 @@ export const lifecyclePreviewLabels = {
 const RUN = /^#\/runs\/([0-9a-f-]{36})$/;
 const PROJECT = /^#\/projects\/([a-zA-Z0-9_-]+)(?:\/([a-zA-Z0-9_-]+))?$/;
 
+const fixedRouteHashes = {
+  home: "#/",
+  overview: "#/overview",
+  board: "#/board",
+  agents: "#/agents",
+  usage: "#/usage",
+  library: "#/library",
+  "new-project": "#/projects/new",
+  workspaces: "#/workspaces",
+  system: "#/system",
+  members: "#/members",
+  machines: "#/machines",
+  "app-usage": "#/app/usage",
+  "app-settings": "#/app/settings",
+  lifecycle: "#/lifecycle",
+} as const;
+
+type FixedPage = keyof typeof fixedRouteHashes;
+
+const fixedPages = new Map<string, FixedPage>(
+  (Object.keys(fixedRouteHashes) as FixedPage[]).map((page) => [fixedRouteHashes[page], page]),
+);
+
 export function parseRoute(hash: string): Route {
   const [path = "", query] = hash.slice(1).split("?", 2);
   const workflow = desktopWorkflowAt(path);
@@ -58,22 +81,11 @@ export function parseRoute(hash: string): Route {
       ? { page: "workflow", screen: workflow, section }
       : { page: "workflow", screen: workflow };
   }
-  if (hash === "#/overview") return { page: "overview" };
-  if (hash === "#/board") return { page: "board" };
-  if (hash === "#/agents") return { page: "agents" };
-  if (hash === "#/usage") return { page: "usage" };
-  if (hash === "#/library") return { page: "library" };
-  if (hash === "#/projects/new") return { page: "new-project" };
-  if (hash === "#/workspaces") return { page: "workspaces" };
-  if (hash === "#/system") return { page: "system" };
-  if (hash === "#/members") return { page: "members" };
-  if (hash === "#/machines") return { page: "machines" };
-  if (hash === "#/app/usage") return { page: "app-usage" };
-  if (hash === "#/app/settings") return { page: "app-settings" };
+  const page = fixedPages.get(hash);
+  if (page !== undefined) return { page };
   if (hash === "#/design") return { page: "design" };
   const design = /^#\/design\/([a-z-]+)$/.exec(hash)?.[1];
   if (design !== undefined) return { page: "design", screen: design };
-  if (hash === "#/lifecycle") return { page: "lifecycle" };
 
   const projectMatch = PROJECT.exec(hash);
   if (projectMatch?.[1] !== undefined) {
@@ -89,38 +101,12 @@ export function parseRoute(hash: string): Route {
 
 export function routeToHash(route: Route): string {
   switch (route.page) {
-    case "home":
-      return "#/";
-    case "overview":
-      return "#/overview";
-    case "board":
-      return "#/board";
-    case "agents":
-      return "#/agents";
-    case "usage":
-      return "#/usage";
-    case "library":
-      return "#/library";
-    case "new-project":
-      return "#/projects/new";
     case "project":
       return route.section !== undefined
         ? `#/projects/${route.projectId}/${route.section}`
         : `#/projects/${route.projectId}`;
     case "run":
       return `#/runs/${route.runId}`;
-    case "workspaces":
-      return "#/workspaces";
-    case "system":
-      return "#/system";
-    case "members":
-      return "#/members";
-    case "machines":
-      return "#/machines";
-    case "app-usage":
-      return "#/app/usage";
-    case "app-settings":
-      return "#/app/settings";
     case "design":
       return route.screen === undefined ? "#/design" : `#/design/${route.screen}`;
     case "workflow": {
@@ -130,8 +116,21 @@ export function routeToHash(route: Route): string {
           : "";
       return `#${desktopWorkflows[route.screen][0]}${query}`;
     }
+    case "home":
+    case "overview":
+    case "board":
+    case "agents":
+    case "usage":
+    case "library":
+    case "new-project":
+    case "workspaces":
+    case "system":
+    case "members":
+    case "machines":
+    case "app-usage":
+    case "app-settings":
     case "lifecycle":
-      return "#/lifecycle";
+      return fixedRouteHashes[route.page];
   }
 }
 

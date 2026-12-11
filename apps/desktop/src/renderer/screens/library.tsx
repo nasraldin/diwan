@@ -14,6 +14,38 @@ interface CollectedArtifact {
   readonly taskKey: string;
 }
 
+function RunArtifacts({
+  artifacts,
+  loading,
+}: Readonly<{ artifacts: readonly CollectedArtifact[]; loading: boolean }>): React.JSX.Element {
+  const { t } = useT();
+  if (loading) return <div className="dw-skeleton" />;
+  if (artifacts.length === 0) {
+    return (
+      <EmptyState
+        icon="File Code"
+        title={t("library.empty.title")}
+        body={t("library.empty.body")}
+      />
+    );
+  }
+  return (
+    <div className="dw-library-grid">
+      {artifacts.map((art) => (
+        <LibraryItem
+          key={art.id}
+          name={art.path.split("/").pop() ?? art.path}
+          details={`${art.taskKey} · ${art.change} · ${art.path}`}
+          icon="File Code"
+          onOpen={() => {
+            navigate({ page: "run", runId: art.runId });
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 /** S18 · Library screen (real file_changed run artifacts + honest extension registry state). */
 export function LibraryScreen(): React.JSX.Element {
   const { t } = useT();
@@ -23,7 +55,9 @@ export function LibraryScreen(): React.JSX.Element {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const combined = [...(runs ?? []), ...recentRuns].slice(0, 8);
+    // Recent runs include active runs. Fetch each run once before applying the display limit.
+    const uniqueRuns = new Map([...(runs ?? []), ...recentRuns].map((run) => [run.id, run]));
+    const combined = [...uniqueRuns.values()].slice(0, 8);
     if (combined.length === 0) {
       setArtifacts([]);
       return;
@@ -82,29 +116,7 @@ export function LibraryScreen(): React.JSX.Element {
       {tab === "artifacts" ? (
         <section className="dw-overview__section">
           <SectionHeader label={t("library.artifactsSection")} />
-          {loading ? (
-            <div className="dw-skeleton" />
-          ) : artifacts.length === 0 ? (
-            <EmptyState
-              icon="File Code"
-              title={t("library.empty.title")}
-              body={t("library.empty.body")}
-            />
-          ) : (
-            <div className="dw-library-grid">
-              {artifacts.map((art) => (
-                <LibraryItem
-                  key={art.id}
-                  name={art.path.split("/").pop() ?? art.path}
-                  details={`${art.taskKey} · ${art.change} · ${art.path}`}
-                  icon="File Code"
-                  onOpen={() => {
-                    navigate({ page: "run", runId: art.runId });
-                  }}
-                />
-              ))}
-            </div>
-          )}
+          <RunArtifacts artifacts={artifacts} loading={loading} />
         </section>
       ) : (
         <section className="dw-overview__section">

@@ -1,6 +1,7 @@
 package supervisor
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -24,7 +25,10 @@ import (
 	"node/internal/supervisor/pgdist"
 )
 
-const postmasterPIDFile = "postmaster.pid"
+const (
+	postmasterPIDFile  = "postmaster.pid"
+	postgresConfigFile = "postgresql.conf"
+)
 
 // PostgresUser is the cluster's superuser; Database is the node's database.
 const (
@@ -243,14 +247,7 @@ func (p *Postgres) install(ctx context.Context) error {
 // ready. A folder left half-made by a run cut short is moved aside, never deleted.
 func (p *Postgres) ensureInitialised(ctx context.Context) error {
 	if _, err := os.Stat(p.readyMarker()); err == nil {
-		raw, err := readFileIn(p.Layout.Postgres, "password")
-		if err != nil {
-			return &Failure{Code: CodeStartFailed, Service: "postgres", Detail: "the database password file is missing", Err: err}
-		}
-		p.mu.Lock()
-		p.password = strings.TrimSpace(string(raw))
-		p.mu.Unlock()
-		return nil
+		return p.loadInitialised()
 	}
 	stamp := strconv.FormatInt(time.Now().UnixMilli(), 10)
 	for _, half := range []string{p.dataDir(), p.building()} {
@@ -273,11 +270,8 @@ func (p *Postgres) ensureInitialised(ctx context.Context) error {
 	if err := p.runInitdb(ctx); err != nil {
 		return err
 	}
-	conf := "\n# Written by the node: loopback only, over TCP, logs rotated by PostgreSQL itself.\n" +
-		"listen_addresses = '127.0.0.1'\nunix_socket_directories = ''\nmax_connections = 100\n" +
-		"logging_collector = on\nlog_directory = '" + filepath.ToSlash(p.Layout.LogsDir) + "'\n" +
-		"log_filename = 'postgres-%a.log'\nlog_truncate_on_rotation = on\nlog_rotation_size = 10MB\n"
-	if err := appendFile(filepath.Join(p.building(), "postgresql.conf"), conf); err != nil {
+	logDirectory := filepath.ToSlash(p.Layout.LogsDir)
+	if err := appendFile(filepath.Join(p.building(), postgresConfigFile), managedPostgresConfig(escapePostgresPath(logDirectory))); err != nil {
 		return err
 	}
 	if err := os.Rename(p.building(), p.dataDir()); err != nil {
@@ -287,6 +281,52 @@ func (p *Postgres) ensureInitialised(ctx context.Context) error {
 	p.password = password
 	p.mu.Unlock()
 	return writeFileAtomic(p.Layout.Postgres, "data.ready", []byte(time.Now().UTC().Format(time.RFC3339)+"\n"))
+}
+
+func (p *Postgres) loadInitialised() error {
+	raw, err := readFileIn(p.Layout.Postgres, "password")
+	if err != nil {
+		return &Failure{Code: CodeStartFailed, Service: "postgres", Detail: "the database password file is missing", Err: err}
+	}
+	if err := p.repairLogDirectory(); err != nil {
+		return &Failure{Code: CodeStartFailed, Service: "postgres", Detail: "cannot repair the PostgreSQL log directory", Err: err}
+	}
+	p.mu.Lock()
+	p.password = strings.TrimSpace(string(raw))
+	p.mu.Unlock()
+	return nil
+}
+
+// Escape the filesystem path as a string in postgresql.conf, including literal backslashes.
+func escapePostgresPath(path string) string {
+	return strings.NewReplacer(`\`, `\\`, "'", "''", "\n", `\n`, "\r", `\r`).Replace(path)
+}
+
+func managedPostgresConfig(logDirectory string) string {
+	return "\n# Written by the node: loopback only, over TCP, logs rotated by PostgreSQL itself.\n" +
+		"listen_addresses = '127.0.0.1'\nunix_socket_directories = ''\nmax_connections = 100\n" +
+		"logging_collector = on\nlog_directory = '" + logDirectory + "'\n" +
+		"log_filename = 'postgres-%a.log'\nlog_truncate_on_rotation = on\nlog_rotation_size = 10MB\n"
+}
+
+// Repair the old node-generated block on an already initialised cluster. The rest of the
+// configuration, including settings added by the owner, is kept as written.
+func (p *Postgres) repairLogDirectory() error {
+	oldPath := filepath.ToSlash(p.Layout.LogsDir)
+	newPath := escapePostgresPath(oldPath)
+	if oldPath == newPath {
+		return nil
+	}
+	config, err := readFileIn(p.dataDir(), postgresConfigFile)
+	if err != nil {
+		return err
+	}
+	oldBlock := []byte(managedPostgresConfig(oldPath))
+	if !bytes.Contains(config, oldBlock) {
+		return nil
+	}
+	updated := bytes.Replace(config, oldBlock, []byte(managedPostgresConfig(newPath)), 1)
+	return writeFileAtomic(p.dataDir(), postgresConfigFile, updated)
 }
 
 // runInitdb runs initdb into the side folder as the node's child, recorded so that a node killed
@@ -410,7 +450,12 @@ func (p *Postgres) launch(ctx context.Context, port int) error {
 			Detail: fmt.Sprintf("the postmaster runs %q, not %q", found.Command, p.postmasterArgv())}
 	}
 	if _, err := WriteRecord(p.Layout.RunDir, "postgres", id); err != nil {
-		return &Failure{Code: CodeDataDirUnwritable, Service: "postgres", Detail: "cannot write the process record", Err: err}
+		// The caller's startup deadline may already have elapsed. Finish cleaning up the
+		// postmaster before reporting that it could not be recorded.
+		cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 85*time.Second)
+		defer cancel()
+		return &Failure{Code: CodeDataDirUnwritable, Service: "postgres", Detail: "cannot write the process record",
+			Err: errors.Join(err, p.stopPostmaster(cleanup, id))}
 	}
 	p.setRunning(&id)
 	return nil
@@ -558,14 +603,24 @@ func (p *Postgres) Stop(ctx context.Context) error {
 	if running == nil {
 		return nil
 	}
+	if err := p.stopPostmaster(ctx, *running); err != nil {
+		return err
+	}
+	return RemoveRecord(p.Layout.RunDir, "postgres", running.PID)
+}
+
+func (p *Postgres) stopPostmaster(ctx context.Context, id Identity) error {
 	if _, err := p.pgCtl(ctx, "stop", "-D", p.dataDir(), "-m", "fast", "-w", "-t", "60"); err != nil {
 		p.logger().Warn("pg_ctl stop failed; stopping by signal", "error", err)
 	}
-	TerminateIdentified(ctx, *running, postmasterSteps)
-	if SameProcess(ctx, *running) {
-		return fmt.Errorf("supervisor: postgres %d did not stop", running.PID)
+	TerminateIdentified(ctx, id, postmasterSteps)
+	if err := ctx.Err(); err != nil {
+		return fmt.Errorf("supervisor: cannot confirm postgres %d stopped: %w", id.PID, err)
 	}
-	return RemoveRecord(p.Layout.RunDir, "postgres", running.PID)
+	if SameProcess(ctx, id) {
+		return fmt.Errorf("supervisor: postgres %d did not stop", id.PID)
+	}
+	return nil
 }
 
 func appendFile(path, text string) error {

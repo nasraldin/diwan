@@ -132,10 +132,12 @@ export function SettingsSearch({
               ? t("settingsDialog.searchCount", { count: matches.length })
               : t("prefs.search.results")}
           </h3>
-          <p className="dw-type-body-m dw-text-secondary" role="status">
-            {preview
-              ? t("settingsDialog.searchQuery", { query: query.trim() })
-              : t("prefs.search.count", { count: matches.length, query: query.trim() })}
+          <p className="dw-type-body-m dw-text-secondary">
+            <output>
+              {preview
+                ? t("settingsDialog.searchQuery", { query: query.trim() })
+                : t("prefs.search.count", { count: matches.length, query: query.trim() })}
+            </output>
           </p>
         </div>
       )}

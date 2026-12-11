@@ -180,7 +180,12 @@ func TestReconcileHelloPausesARunTheMachineNoLongerHas(t *testing.T) {
 	var stale []string
 	err := w.store.InTx(t.Context(), func(tx events.Executor) error {
 		var err error
-		stale, err = ReconcileHello(t.Context(), w.store, w.log, w.runner, []string{kept.Run.GetId()}, tx)
+		var updates []events.Event
+		stale, updates, err = ReconcileHello(t.Context(), w.store, w.runner, []string{kept.Run.GetId()}, tx)
+		if err != nil {
+			return err
+		}
+		_, err = w.log.Append(t.Context(), tx, updates...)
 		return err
 	})
 	if err != nil {
@@ -206,7 +211,12 @@ func TestPauseRevokedPausesEveryActiveRun(t *testing.T) {
 	w := newWorld(t)
 	record := w.create(t, "Going", "/tmp/going", "go")
 	err := w.store.InTx(t.Context(), func(tx events.Executor) error {
-		return PauseRevoked(t.Context(), w.store, w.log, w.runner, tx)
+		updates, err := w.store.PauseRevoked(t.Context(), w.runner, tx)
+		if err != nil {
+			return err
+		}
+		_, err = w.log.Append(t.Context(), tx, updates...)
+		return err
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -274,10 +284,27 @@ func TestMachineRefusalFailsTheRun(t *testing.T) {
 	w := newWorld(t)
 	hub := &fakeHub{startErr: &channel.RunnerCommandFailedError{ErrorDetail: channel.RunnerCommandError{Code: "at_capacity", Message: "full"}}}
 	svc := &Service{Store: w.store, Runners: w.runners, Hub: hub, Events: w.log}
-	_, err := svc.Start(t.Context(), StartInput{RunnerID: w.runner, ProviderAccountID: w.account, Title: "Refund rules", Folder: "/tmp/rules", Prompt: "go"})
-	var refusal *Refusal
-	if !errors.As(err, &refusal) || refusal.Code != "run_refused" || refusal.Status != 409 {
-		t.Fatalf("err = %#v", err)
+	ctx := t.Context()
+	_, err := svc.Start(ctx, StartInput{RunnerID: w.runner, ProviderAccountID: w.account, Title: "Refund rules", Folder: "/tmp/rules", Prompt: "go"})
+	assertRefusal(t, err, 409, "run_refused")
+	if len(hub.specs) != 1 {
+		t.Fatalf("expected one start command, got %d", len(hub.specs))
+	}
+	id := hub.specs[0].RunID
+	run, err := w.store.Get(ctx, nil, id, false)
+	if err != nil || run == nil || run.Run.GetState() != "failed" || !run.Progress.MachineDone {
+		t.Fatalf("refused run remained active: %v, %v", run, err)
+	}
+	page, err := w.log.List(ctx, 0, 10)
+	if err != nil || len(page.Events) != 2 {
+		t.Fatalf("expected a creation and failure event, got %d: %v", len(page.Events), err)
+	}
+	for index, state := range []string{"starting", "failed"} {
+		event := page.Events[index]
+		fields := event.GetPayload().GetFields()
+		if event.GetType() != "run.updated" || fields["id"].GetStringValue() != id || fields["state"].GetStringValue() != state {
+			t.Fatalf("expected a %s update for %s, got %v", state, id, event)
+		}
 	}
 }
 
@@ -319,6 +346,7 @@ func TestStopOfAPausedRunEndsItHere(t *testing.T) {
 
 type fakeHub struct {
 	startErr error
+	pauseErr error
 	stopErr  error
 	specs    []*channel.RunSpec
 	stopped  bool
@@ -329,7 +357,7 @@ func (h *fakeHub) StartRun(_ context.Context, _ string, spec *channel.RunSpec) e
 	return h.startErr
 }
 
-func (h *fakeHub) PauseRun(context.Context, string) error { return nil }
+func (h *fakeHub) PauseRun(context.Context, string) error { return h.pauseErr }
 
 func (h *fakeHub) StopRun(context.Context, string) error {
 	h.stopped = true

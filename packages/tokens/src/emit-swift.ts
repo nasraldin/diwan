@@ -3,7 +3,8 @@ import type { TokenSet } from "./source.js";
 /** Generates 0xRRGGBBAA UInt32 literals matching DynamicColor.swift expectations. */
 function swiftHex(hex: string): string {
   const clean = hex.slice(1).toUpperCase();
-  return `0x${clean.length === 6 ? `${clean}FF` : clean}`;
+  const alpha = clean.length === 6 ? "FF" : "";
+  return `0x${clean}${alpha}`;
 }
 
 export function emitSwift(tokens: TokenSet): string {
@@ -25,14 +26,11 @@ export function emitSwift(tokens: TokenSet): string {
     );
   }
 
-  lines.push("  }", "}", "");
-  lines.push("public extension CGFloat {", "  enum dw {");
+  lines.push("  }", "}", "", "public extension CGFloat {", "  enum dw {");
   for (const d of tokens.dimensions) {
     lines.push(`    public static let ${d.swiftMember}: CGFloat = ${String(d.value)}`);
   }
-  lines.push("  }", "}", "");
-
-  lines.push("public struct DesignLanguage: Sendable, Equatable {");
+  lines.push("  }", "}", "", "public struct DesignLanguage: Sendable, Equatable {");
   for (const l of tokens.language) {
     const swiftType = l.type === "STRING" ? "String" : "CGFloat";
     lines.push(`  public let ${l.swiftMember}: ${swiftType}`);

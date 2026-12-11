@@ -1,0 +1,722 @@
+# CLI security checks and SonarQube coverage have their own workflow result.
+name: Quality & Security
+
+on:
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      release:
+        description: "Set by the release workflow's Platform CI on a push to main: run the CLI security checks only."
+        type: boolean
+        default: false
+      code:
+        type: boolean
+        default: true
+    secrets:
+      SONAR_TOKEN:
+        required: false
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-security-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TURBO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  scanners:
+    name: scanners
+    if: ${{ inputs.release || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && fromJSON('["self-hosted","linux"]') || 'ci-proxmox-linux' }}
+    timeout-minutes: 35
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      OSV_SCANNER_VERSION: "2.7.1"
+      ACTIONLINT_VERSION: "1.7.12"
+      ZIZMOR_VERSION: "1.32.0"
+      SHELLCHECK_VERSION: "0.11.0"
+      HADOLINT_VERSION: "2.15.1"
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Test the DCO checker
+        run: bash .github/scripts/check-dco.test.sh
+
+      - name: Install security tools
+        run: |
+          set -euo pipefail
+          bin=$(bash .github/scripts/install-security-tools.sh)
+          echo "$bin" >> "$GITHUB_PATH"
+          export PATH="$bin:$PATH"
+          gitleaks version
+          osv-scanner --version
+          actionlint -version
+          zizmor --version
+          shellcheck --version
+          hadolint --version
+
+      - name: Secret scan (gitleaks)
+        run: gitleaks detect --source . --config .gitleaks.toml --verbose
+
+      - name: Check the preinstalled Go
+        id: go
+        run: bash .github/scripts/detect-go.sh >> "$GITHUB_OUTPUT"
+
+      - name: Set up the repository Go toolchain
+        if: steps.go.outputs.ready != 'true'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
+      - name: Prepare Temporal for Go reachability analysis
+        run: go -C node run ./_tools/preparetemporal
+
+      - name: Dependency vulnerability scan (osv-scanner)
+        run: osv-scanner scan source --config=./osv-scanner.toml -r .
+
+      - name: Licence allowlist (osv-scanner)
+        run: |
+          set -euo pipefail
+          allowlist=$(grep -vE '^\s*(#|$)' config/license-allowlist.txt | paste -sd, -)
+          osv-scanner scan source --config=./osv-scanner.toml --licenses="$allowlist" -r .
+
+      - name: Workflow lint (actionlint)
+        run: actionlint -color
+
+      - name: Workflow security (zizmor)
+        run: zizmor --offline .github/workflows
+
+      - name: Shell lint (shellcheck)
+        run: |
+          set -euo pipefail
+          find . -name '*.sh' \
+            -not -path './node_modules/*' \
+            -not -path './.git/*' \
+            -not -path './apps/desktop/vendor/*' \
+            -print0 \
+            | xargs -0 -r shellcheck -S warning -x
+
+      - name: Dockerfile lint (hadolint)
+        run: hadolint deploy/server/Dockerfile
+
+      - name: Custom Semgrep rules
+        env:
+          SEMGREP_VERSION: "1.189.0"
+          UV_VERSION: "0.13.7"
+          SEMGREP_SEND_METRICS: "off"
+          UV_LINK_MODE: copy
+        run: bash .github/scripts/run-semgrep.sh
+
+      - name: Developer Certificate of Origin
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = pull_request ]; then
+            range='HEAD^1..HEAD^2'
+          elif [ "$EVENT" = push ] && [ -n "${BEFORE:-}" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            range="${BEFORE}..HEAD"
+          else
+            echo "DCO: no bounded commit range for event=$EVENT; checking the tip only"
+            range='HEAD^1..HEAD'
+          fi
+          bash .github/scripts/check-dco.sh "$range"
+
+  windows-coverage:
+    name: Windows node and desktop coverage
+    if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && inputs.code)) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ci-proxmox-windows-x64
+    timeout-minutes: 40
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Check the preinstalled Go
+        id: go
+        shell: bash
+        run: bash .github/scripts/detect-go.sh >> "$GITHUB_OUTPUT"
+      - name: Set up Go
+        if: steps.go.outputs.ready != 'true'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+      - name: Test native Windows packages
+        shell: bash
+        working-directory: node
+        run: |
+          go run ./_tools/preparetemporal
+          go test -timeout 20m -coverprofile=windows.out ./cmd/appnode ./internal/local ./internal/runner/keystore ./internal/runner/outbox ./internal/supervisor/service
+          # Keep Linux's cross-package counts for shared files. Add the Windows-only sources.
+          awk 'NR == 1 || /_windows[.]go:/' windows.out > ../windows-coverage.out
+      - name: Check the preinstalled Node.js
+        id: node
+        shell: bash
+        run: bash .github/scripts/detect-node.sh >> "$GITHUB_OUTPUT"
+      - name: Set up the native Node test runtime
+        if: steps.node.outputs.ready != 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Test Windows snapshot and screenshot archives
+        shell: bash
+        run: |
+          node --test --experimental-test-coverage --test-reporter=lcov scripts/e2e/prepared-image.test.mjs scripts/governance/git-path.test.mjs > windows-tools.raw
+          sed '/^SF:/ s|\\|/|g' windows-tools.raw > windows-tools.lcov
+      - name: Check the preinstalled pnpm
+        id: pnpm
+        shell: bash
+        run: bash .github/scripts/detect-pnpm.sh >> "$GITHUB_OUTPUT"
+      - name: Set up pnpm
+        if: steps.pnpm.outputs.ready != 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Test the Windows desktop with app coverage
+        shell: bash
+        env:
+          PNPM_STORE: ${{ runner.temp }}/../.ci-pnpm-store
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        run: |
+          pnpm install --frozen-lockfile --prefer-offline --store-dir "$PNPM_STORE"
+          pnpm turbo run build --filter=@diwan/desktop...
+          pnpm --filter @diwan/runner run test:scan --coverage \
+            --coverage.include=src/scan.ts --coverage.include=src/program.ts \
+            --coverage.reporter=lcov --coverage.reportsDirectory=coverage/windows-scan
+          test -s apps/runner/coverage/windows-scan/lcov.info
+          sed '/^SF:/ { s|\\|/|g; s|^SF:|SF:apps/runner/|; }' \
+            apps/runner/coverage/windows-scan/lcov.info >> windows-tools.lcov
+          pnpm --filter @diwan/desktop run test:e2e --coverage \
+            e2e/app.e2e.test.ts e2e/first-run.e2e.test.ts e2e/shell.e2e.test.ts e2e/webauthn-origin.e2e.test.ts
+          bash .github/scripts/normalize-desktop-coverage.sh apps/desktop/coverage/e2e/lcov.info > desktop-windows.lcov
+      - name: Upload Windows coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sonar-windows-coverage
+          path: |
+            windows-coverage.out
+            windows-tools.lcov
+            desktop-windows.lcov
+          if-no-files-found: error
+          retention-days: 1
+
+  macos-coverage:
+    name: macOS node and desktop coverage
+    if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && inputs.code)) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ci-macos-arm64
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Check the preinstalled Go
+        id: go
+        run: bash .github/scripts/detect-go.sh >> "$GITHUB_OUTPUT"
+      - name: Set up Go
+        if: steps.go.outputs.ready != 'true'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+      - name: Test native macOS packages
+        working-directory: node
+        run: |
+          go run ./_tools/preparetemporal
+          go test -timeout 20m -coverprofile=../macos-coverage.out ./cmd/appnode ./internal/local ./internal/runner/keystore ./internal/runner/outbox ./internal/supervisor/service
+          test -s ../macos-coverage.out
+      - name: Check the preinstalled Node.js
+        id: node
+        run: bash .github/scripts/detect-node.sh >> "$GITHUB_OUTPUT"
+      - name: Set up the native Node.js runtime
+        if: steps.node.outputs.ready != 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Check the preinstalled pnpm
+        id: pnpm
+        run: bash .github/scripts/detect-pnpm.sh >> "$GITHUB_OUTPUT"
+      - name: Set up pnpm
+        if: steps.pnpm.outputs.ready != 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Install native test dependencies
+        run: |
+          pnpm install --frozen-lockfile --prefer-offline
+          pnpm turbo run build --filter=@diwan/desktop...
+      - name: Test macOS Keychain and Mach-O handling
+        run: |
+          pnpm --filter @diwan/runner test src/keystore.test.ts --coverage \
+            --coverage.include=src/keystore.ts --coverage.reporter=lcov --coverage.reportsDirectory=coverage/macos-native
+          pnpm --filter @diwan/desktop test src/packaging/macho.test.ts --coverage \
+            --coverage.include=src/packaging/macho.ts --coverage.reporter=lcov --coverage.reportsDirectory=coverage/macos-native
+          for report in apps/{runner,desktop}/coverage/macos-native/lcov.info; do
+            test -s "$report"
+            sed "s|^SF:|SF:${report%/coverage/macos-native/lcov.info}/|" "$report"
+          done > macos-native.lcov
+      - name: Test the macOS desktop with app coverage
+        run: |
+          desktop="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-macos.XXXXXX")"
+          trap 'rm -rf -- "$desktop"' EXIT
+          TMPDIR="$desktop" bash scripts/e2e/macos-keychain.sh pnpm --filter @diwan/desktop run test:e2e --coverage \
+            e2e/app.e2e.test.ts e2e/first-run.e2e.test.ts e2e/shell.e2e.test.ts e2e/webauthn-origin.e2e.test.ts
+          bash .github/scripts/normalize-desktop-coverage.sh apps/desktop/coverage/e2e/lcov.info > desktop-macos.lcov
+      - name: Upload macOS coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sonar-macos-coverage
+          path: |
+            macos-coverage.out
+            macos-native.lcov
+            desktop-macos.lcov
+          if-no-files-found: error
+          retention-days: 1
+
+  linux-integration-coverage:
+    name: Linux integration coverage
+    if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && inputs.code)) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: [self-hosted, ARM64, linux-desktop]
+    timeout-minutes: 90
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Check the preinstalled Go
+        id: go
+        run: bash .github/scripts/detect-go.sh >> "$GITHUB_OUTPUT"
+      - name: Set up Go
+        if: steps.go.outputs.ready != 'true'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+      - name: Check the preinstalled Node.js
+        id: node
+        run: bash .github/scripts/detect-node.sh >> "$GITHUB_OUTPUT"
+      - name: Set up the test runtime
+        if: steps.node.outputs.ready != 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Test graph rebuild, start on demand and memory limits
+        run: |
+          # The runner mounts /tmp as tmpfs. Keep the databases and event log on disk so
+          # they cannot exhaust the memory that the Neo4j subprocesses need.
+          graph="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-graph.XXXXXX")"
+          trap 'rm -rf "$graph"' EXIT
+          mkdir "$graph/coverage"
+          go -C spikes/graph-footprint build -cover -o "$graph/footprint" ./cmd/footprint
+          GOCOVERDIR="$graph/coverage" "$graph/footprint" --work "$graph/work" --cache "$graph/cache" --sizes 10000 --profiles xs=512m/256m/256m --limits=false > "$graph/report.json"
+          node --input-type=module - "$graph/report.json" <<'JS'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+          const { profiles } = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          assert.equal(profiles.length, 1);
+          const [profile] = profiles;
+          assert.equal(profile.error, undefined);
+          assert.equal(profile.sizes.length, 1);
+          const [rebuild] = profile.sizes;
+          assert.equal(rebuild.error, undefined);
+          assert.equal(rebuild.events, 10000);
+          assert.ok(rebuild.nodes > 0 && rebuild.relationships > 0);
+          assert.ok(rebuild.onDemandFirstQueryMs.length > 0);
+          JS
+          GOCOVERDIR="$graph/coverage" "$graph/footprint" --work "$graph/limits" --cache "$graph/cache" --limits-only --sizes 1000000 > "$graph/limits.json"
+          node --input-type=module - "$graph/limits.json" <<'JS'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+          const { limits } = JSON.parse(readFileSync(process.argv[2], "utf8"));
+          assert.equal(limits.length, 4, JSON.stringify(limits));
+          for (const query of limits.slice(0, 2)) {
+            assert.equal(query.outcome, "refused");
+            assert.equal(query.serverAliveAfter, true);
+          }
+          for (const systemLimit of limits.slice(2)) {
+            assert.ok(systemLimit.case.includes("systemd MemoryMax"));
+            if (systemLimit.outcome !== "did not start under the limit") {
+              assert.equal(systemLimit.rebuildResumedToCompletion, true);
+            }
+          }
+          JS
+          go tool covdata textfmt -i="$graph/coverage" -o=graph-spike-integration.out
+          test -s graph-spike-integration.out
+      - name: Restore the pinned PostgreSQL fixture cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/diwan-sonar-postgres/appnode-tests
+          key: embedded-postgres-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('node/internal/supervisor/pgdist/pgdist.go') }}
+      - name: Prepare the verified PostgreSQL fixture once
+        run: |
+          fixture_counters="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-postgres-counters.XXXXXX")"
+          archive="$(XDG_CACHE_HOME="$RUNNER_TEMP/diwan-sonar-postgres" GOCOVERDIR="$fixture_counters" \
+            go -C node run -cover ./_tools/preparepostgres)"
+          test -s "$archive"
+          echo "APP_E2E_POSTGRES_ARCHIVE=$archive" >> "$GITHUB_ENV"
+          echo "PG_FIXTURE_COUNTERS=$fixture_counters" >> "$GITHUB_ENV"
+      - name: Test Temporal crash recovery and shutdown
+        run: |
+          temporal="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-temporal.XXXXXX")"
+          trap 'rm -rf "$temporal"' EXIT
+          mkdir "$temporal/bin" "$temporal/coverage"
+          go -C node run ./_tools/preparetemporal
+          # Link one coverage binary at a time within the desktop runner's memory budget.
+          go -C spikes/node-temporal build -p 1 -ldflags='-s -w' -cover -o "$temporal/bin/" ./cmd/...
+          archive_dir="$(dirname "$APP_E2E_POSTGRES_ARCHIVE")"
+          for mode in embedded external; do
+            if ! GOCOVERDIR="$temporal/coverage" "$temporal/bin/probe" \
+              --bin "$temporal/bin" --work "$temporal/$mode" --cache "$archive_dir" \
+              --mode "$mode" --timer 20s --settle 2s --load 8 --load-timer 1s > "$temporal/$mode.json"; then
+              cat "$temporal/$mode.json"
+              exit 1
+            fi
+          done
+          go tool covdata textfmt -i="$temporal/coverage" -o=temporal-spike-integration.out
+          test -s temporal-spike-integration.out
+      - name: Test schema clients across reconnects and TLS
+        run: |
+          schema="$(mktemp -d)"
+          trap 'rm -rf "$schema"' EXIT
+          mkdir "$schema/coverage"
+          go -C spikes/schema-clients build -cover -o "$schema/spike" ./cmd/spike
+          (
+            cd "$schema"
+            for mode in cleartext tls; do
+              args=()
+              if [ "$mode" = tls ]; then args=(-tls); fi
+              GOCOVERDIR="$schema/coverage" "$schema/spike" "${args[@]}" -label "$mode" \
+                -clients go-connect,go-grpc,curl -seed 50 -events 80 -every 15ms -burst 1s -quiet 100ms \
+                -min-life 150ms -max-life 400ms -stall-ratio 0 -watchdog 2s -timeout 30s
+            done
+          )
+          go tool covdata textfmt -i="$schema/coverage" -o=schema-spike-integration.out
+          test -s schema-spike-integration.out
+      - name: Test the installed node lifecycle
+        run: |
+          native="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-node.XXXXXX")"
+          trap 'rm -rf "$native"' EXIT
+          mkdir "$native/builds" "$native/counters"
+          go -C node run ./_tools/preparetemporal
+          go -C node build -cover -ldflags='-s -w -X main.version=1.0.0' -o "$native/builds/appnode-1.0.0" ./cmd/appnode
+          go -C node build -cover -ldflags='-s -w -X main.version=2.0.0' -o "$native/builds/appnode-2.0.0" ./cmd/appnode
+          go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/appnode-3.0.0" ./internal/supervisor/service/testdata/brokennode
+          bash node/internal/supervisor/service/e2e/coverage-linux.sh "$native/builds" "$native/counters" "$(dirname "$APP_E2E_POSTGRES_ARCHIVE")"
+          go tool covdata textfmt -i="$native/counters" -o=node-service-integration.out
+          test -s node-service-integration.out
+      - name: Check the preinstalled pnpm
+        id: pnpm
+        run: bash .github/scripts/detect-pnpm.sh >> "$GITHUB_OUTPUT"
+      - name: Set up pnpm
+        if: steps.pnpm.outputs.ready != 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Test desktop setup, shell, and WebAuthn with app and node coverage
+        run: |
+          pnpm install --frozen-lockfile --prefer-offline
+          pnpm turbo run build --filter=@diwan/desktop...
+          desktop="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-desktop.XXXXXX")"
+          export GOCOVERDIR="$desktop/counters"
+          mkdir "$GOCOVERDIR"
+          # These tests install units under unique names. Only this disposable user manager
+          # passes the same output directory to their appnode service processes.
+          trap 'systemctl --user unset-environment GOCOVERDIR; rm -rf "$desktop" "$PG_FIXTURE_COUNTERS"' EXIT
+          systemctl --user set-environment "GOCOVERDIR=$GOCOVERDIR"
+          TMPDIR="$desktop" GOFLAGS='-ldflags=-w' pnpm --filter @diwan/desktop run test:e2e --coverage \
+            e2e/app.e2e.test.ts e2e/first-run.e2e.test.ts e2e/shell.e2e.test.ts e2e/webauthn-origin.e2e.test.ts
+          bash .github/scripts/normalize-desktop-coverage.sh apps/desktop/coverage/e2e/lcov.info > desktop-e2e.lcov
+          go tool covdata textfmt -i="$GOCOVERDIR,$PG_FIXTURE_COUNTERS" -o=desktop-node-coverage.out
+          test -s desktop-node-coverage.out
+      - name: Upload Linux integration coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sonar-linux-integration-coverage
+          path: |
+            graph-spike-integration.out
+            temporal-spike-integration.out
+            schema-spike-integration.out
+            node-service-integration.out
+            desktop-e2e.lcov
+            desktop-node-coverage.out
+          if-no-files-found: error
+          retention-days: 1
+
+  sonarqube:
+    needs: [windows-coverage, macos-coverage, linux-integration-coverage]
+    name: sonarqube
+    if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && inputs.code)) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ci-proxmox-linux
+    env:
+      SONAR_SCANNER_JAVA_OPTS: -Xmx512m
+    timeout-minutes: 60
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          # Full history: Sonar blame / new-code detection needs it.
+          fetch-depth: 0
+
+      # Use Sonar's supported Node LTS. The repository's Node 26 triggers an analyzer warning.
+      - name: Set up Node.js (Sonar LTS)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.23.0"
+          package-manager-cache: false
+
+      # Official self-hosted prerequisite: gpg (+ dirmngr) verifies the scanner zip. The runner
+      # image provides them (docs/engineering/sonarqube.md §3); a job never installs packages
+      # on a runner. Do not set skipSignatureVerification: that disables the check.
+      - name: Check GPG for scanner signature verification
+        run: |
+          set -euo pipefail
+          for tool in gpg dirmngr unzip curl; do
+            command -v "$tool" >/dev/null || {
+              echo "$tool is missing on this runner: add it to the runner image" >&2
+              exit 1
+            }
+          done
+          gpg --version | head -n 1
+
+      - name: Prepare private PR analysis against the merge base
+        if: github.event_name == 'pull_request'
+        id: pr
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASELINE_DIR: ${{ runner.temp }}/sonar-base-${{ github.run_id }}-${{ github.run_attempt }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          node --test .github/scripts/sonar-pr.test.mjs
+          node .github/scripts/sonar-pr.mjs prepare >> "$GITHUB_OUTPUT"
+
+      - name: Analyze the merge base
+        if: github.event_name == 'pull_request' && steps.pr.outputs.analysis == ''
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+        with:
+          projectBaseDir: ${{ runner.temp }}/sonar-base-${{ github.run_id }}-${{ github.run_attempt }}
+          args: >-
+            -Dsonar.javascript.node.maxspace=3072
+            -Dsonar.scanner.socketTimeout=180
+            -Dsonar.scanner.responseTimeout=180
+            -Dsonar.projectKey=${{ steps.pr.outputs.key }}
+            -Dsonar.projectVersion=${{ steps.pr.outputs.base }}
+            -Dsonar.scm.revision=${{ steps.pr.outputs.base }}
+            -Dsonar.projectDate=${{ steps.pr.outputs.date }}
+
+      - name: Set the PR baseline
+        if: github.event_name == 'pull_request'
+        env:
+          BASELINE_DIR: ${{ runner.temp }}/sonar-base-${{ github.run_id }}-${{ github.run_attempt }}
+          BASELINE_ANALYSIS: ${{ steps.pr.outputs.analysis }}
+          PR_PROJECT: ${{ steps.pr.outputs.key }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+        run: node .github/scripts/sonar-pr.mjs baseline
+
+      - name: Check the preinstalled Go
+        id: go
+        run: bash .github/scripts/detect-go.sh >> "$GITHUB_OUTPUT"
+
+      - name: Set up the repository Go toolchain
+        if: steps.go.outputs.ready != 'true'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .go-version
+          cache: false
+
+      - name: Collect Go coverage
+        working-directory: node
+        run: |
+          go run ./_tools/preparetemporal
+          go test -coverprofile=../temporal-tool-coverage.out ./_tools/preparetemporal
+          subprocess_coverage="$(mktemp -d)"
+          trap 'rm -rf "$subprocess_coverage"' EXIT
+          APP_TEST_SUBPROCESS_COVERDIR="$subprocess_coverage" go test -count=1 -timeout 30m -coverpkg=./... -coverprofile=../node-coverage.out ./...
+          go tool covdata textfmt -i="$subprocess_coverage" -o=../node-subprocess-coverage.out
+          test -s ../node-subprocess-coverage.out
+
+      - name: Collect Go spike coverage
+        run: |
+          go -C spikes/graph-footprint test -timeout 10m -coverpkg=./... -coverprofile=../../graph-footprint-coverage.out ./...
+          go -C spikes/schema-clients test -timeout 10m -coverpkg=./... -coverprofile=../../schema-clients-coverage.out ./...
+
+      - name: Check the preinstalled Node.js
+        id: node
+        run: bash .github/scripts/detect-node.sh >> "$GITHUB_OUTPUT"
+
+      - name: Set up the desktop test runtime
+        if: steps.node.outputs.ready != 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Check the preinstalled pnpm
+        id: pnpm
+        run: bash .github/scripts/detect-pnpm.sh >> "$GITHUB_OUTPUT"
+
+      - name: Set up pnpm
+        if: steps.pnpm.outputs.ready != 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Collect workspace coverage
+        run: |
+          pnpm install --frozen-lockfile
+          node --test --experimental-test-coverage --test-reporter=lcov \
+            scripts/e2e/ scripts/governance/ scripts/release/ scripts/user-guide/ scripts/go/ scripts/proto/ \
+            scripts/governance/check.mjs scripts/governance/check-mermaid.mjs scripts/proto/check.mjs > tools.lcov
+          test -s tools.lcov
+          pnpm turbo run build
+          pnpm --recursive --workspace-concurrency=2 --if-present run test --coverage --coverage.reporter=lcov
+          for report in apps/*/coverage/lcov.info packages/*/coverage/lcov.info; do
+            sed "s|^SF:|SF:${report%/coverage/lcov.info}/|" "$report"
+          done > workspaces.lcov
+
+      - name: Collect schema client coverage
+        working-directory: spikes/schema-clients/ts
+        run: |
+          pnpm install --frozen-lockfile
+          node --test --experimental-test-coverage --test-reporter=lcov src/*.test.ts \
+            | sed 's|^SF:|SF:spikes/schema-clients/ts/|' > ../../../schema-client-tools.lcov
+
+      - name: Download Linux integration coverage for this workflow run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: sonar-linux-*-coverage
+          merge-multiple: true
+
+      - name: Verify the Linux integration coverage reports
+        run: |
+          for report in graph-spike-integration.out temporal-spike-integration.out schema-spike-integration.out \
+            node-service-integration.out desktop-e2e.lcov desktop-node-coverage.out; do
+            if ! test -s "$report"; then
+              echo "Missing Linux integration coverage report: $report" >&2
+              exit 1
+            fi
+          done
+
+      - name: Download Windows coverage for this workflow run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sonar-windows-coverage
+
+      - name: Verify the Windows coverage reports
+        run: |
+          for report in windows-coverage.out windows-tools.lcov desktop-windows.lcov; do
+            if ! test -s "$report"; then
+              echo "Missing Windows coverage report: $report" >&2
+              exit 1
+            fi
+          done
+
+      - name: Download macOS coverage for this workflow run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sonar-macos-coverage
+
+      - name: Verify the macOS coverage reports
+        run: |
+          test -s macos-coverage.out
+          test -s macos-native.lcov
+          test -s desktop-macos.lcov
+
+      - name: Restore the scanner Node runtime
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.23.0"
+          package-manager-cache: false
+
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          # Empty on SonarQube Cloud; set the Server URL as a repository variable when using Server.
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+        with:
+          args: >-
+            -Dsonar.javascript.node.maxspace=3072
+            -Dsonar.scanner.socketTimeout=180
+            -Dsonar.scanner.responseTimeout=180
+            -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.go.coverage.reportPaths=macos-coverage.out,windows-coverage.out,node-coverage.out,temporal-tool-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out,schema-spike-integration.out,node-service-integration.out,desktop-node-coverage.out
+            -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov,schema-client-tools.lcov,desktop-e2e.lcov,desktop-windows.lcov,desktop-macos.lcov,macos-native.lcov
+          # Cloud organization is unused for now. Restore inside args when needed:
+          # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
+
+      - name: Report quality gate and new-code coverage
+        if: always() && !cancelled() && hashFiles('.scannerwork/report-task.txt') != ''
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from "node:fs";
+          const report = new URLSearchParams(readFileSync(".scannerwork/report-task.txt", "utf8").trim().split(/\r?\n/).join("&"));
+          const base = process.env.SONAR_HOST_URL || "https://sonarcloud.io";
+          async function get(path) {
+            const response = await fetch(new URL(path, base), {
+              headers: { Authorization: `Bearer ${process.env.SONAR_TOKEN}` },
+              redirect: "error",
+            });
+            if (!response.ok) throw new Error(`SonarQube returned HTTP ${response.status}`);
+            return response.json();
+          }
+          const { task } = await get("/api/ce/task?id=" + encodeURIComponent(report.get("ceTaskId")));
+          if (!task.analysisId) throw new Error("SonarQube did not produce an analysis");
+          const { projectStatus } = await get("/api/qualitygates/project_status?analysisId=" + encodeURIComponent(task.analysisId));
+          const metrics = new URLSearchParams({ component: report.get("projectKey"), metricKeys: "coverage,line_coverage,branch_coverage,lines_to_cover,conditions_to_cover,new_coverage,new_line_coverage,new_branch_coverage,new_lines_to_cover,new_conditions_to_cover" });
+          const { component } = await get("/api/measures/component?" + metrics);
+          for (const measure of component.measures) {
+            const value = measure.value ?? measure.period?.value ?? measure.periods?.[0]?.value;
+            if (value !== undefined) console.log(measure.metric + ": " + value);
+          }
+          for (const c of projectStatus.conditions) {
+            if (c.status === "ERROR") console.log(`${c.metricKey}: ${c.actualValue} (gate fails when ${c.comparator} ${c.errorThreshold})`);
+          }
+          const branches = component.measures.find(m => m.metric === "new_branch_coverage");
+          const branchCoverage = Number(branches?.period?.value ?? branches?.periods?.[0]?.value);
+          if (branchCoverage < 90 || projectStatus.conditions.some(c => c.status === "ERROR" && c.metricKey === "new_coverage")) {
+            const query = new URLSearchParams({ component: report.get("projectKey"), metricKeys: "new_uncovered_lines,new_uncovered_conditions", qualifiers: "FIL", ps: "500" });
+            for (let page = 1; ; page++) {
+              query.set("p", String(page));
+              const { components, paging } = await get("/api/measures/component_tree?" + query);
+              for (const file of components) {
+                for (const measure of file.measures) {
+                  const count = Number(measure.period?.value ?? measure.periods?.[0]?.value);
+                  if (count > 0) console.log(`${file.path}: ${measure.metric} = ${count}`);
+                }
+              }
+              if (page * paging.pageSize >= paging.total) break;
+            }
+          }
+          const query = new URLSearchParams({ componentKeys: report.get("projectKey"), resolved: "false", inNewCodePeriod: "true", ps: "100" });
+          for (let page = 1; ; page++) {
+            query.set("p", String(page));
+            const { issues, paging } = await get("/api/issues/search?" + query);
+            if (page === 1) console.log(`Open issues in new code: ${paging.total}`);
+            for (const issue of issues) console.log(`${issue.component}:${issue.line || 1} ${issue.rule} ${issue.message}`);
+            if (page * paging.pageSize >= paging.total) break;
+          }
+          JS

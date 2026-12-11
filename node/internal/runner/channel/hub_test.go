@@ -1,17 +1,18 @@
 package channel
 
 import (
+	"context"
 	"crypto/ed25519"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"sync"
-	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 
 	"node/internal/events"
 )
@@ -532,6 +533,125 @@ func testAnswersHeartbeatsAndDisconnect(t *testing.T) {
 	}
 }
 
+func TestDisconnectPublishesOfflineWhenTheEventStoreRecovers(t *testing.T) {
+	env := newTestEnv(t)
+	runnerID, _, client := onlineTestRunner(t, env)
+	ctx := t.Context()
+	cursor, err := env.eventLog.Head(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := env.store.DB.Exec(ctx, `ALTER TABLE events ADD CONSTRAINT reject_runner_disconnect
+		CHECK (type <> 'runner.updated' OR payload->>'state' <> 'offline') NOT VALID`); err != nil {
+		t.Fatal(err)
+	}
+	disconnectAtEventWrite(t, env, client)
+
+	record, err := env.store.Find(ctx, nil, runnerID, false)
+	if err != nil || record == nil || record.Runner.GetState() != "online" {
+		t.Fatalf("a failed event write should roll the state back: %v", err)
+	}
+	if _, err := env.store.DB.Exec(ctx, `ALTER TABLE events DROP CONSTRAINT reject_runner_disconnect`); err != nil {
+		t.Fatal(err)
+	}
+	if err := client.Until(func() bool {
+		record, err := env.store.Find(ctx, nil, runnerID, false)
+		return err == nil && record != nil && record.Runner.GetState() == "offline"
+	}); err != nil {
+		t.Fatal("a disconnected runner never went offline after event writes recovered")
+	}
+
+	page, err := env.eventLog.List(ctx, cursor, 10)
+	if err != nil || len(page.Events) != 1 {
+		t.Fatalf("expected one disconnect event, got %v: %v", page.Events, err)
+	}
+	event := page.Events[0]
+	fields := event.GetPayload().GetFields()
+	if event.GetType() != "runner.updated" || fields["state"].GetStringValue() != "offline" ||
+		fields["id"].GetStringValue() != runnerID {
+		t.Fatalf("published the wrong disconnect event: %v", event)
+	}
+}
+
+func TestReconnectionSupersedesAnOfflineEventWaitingToBePublished(t *testing.T) {
+	env := newTestEnv(t, func(options *HubOptions) {
+		options.SweepInterval = time.Hour
+	})
+	runnerID, identity, client := onlineTestRunner(t, env)
+	ctx := t.Context()
+	if _, err := env.store.DB.Exec(ctx, `ALTER TABLE events ADD CONSTRAINT reject_runner_disconnect
+		CHECK (type <> 'runner.updated' OR payload->>'state' <> 'offline') NOT VALID`); err != nil {
+		t.Fatal(err)
+	}
+	disconnectAtEventWrite(t, env, client)
+	socket, reconnected := newMockSocket("127.0.0.1")
+	go env.hub.Accept(socket, "127.0.0.1")
+	if welcome, err := reconnected.Settled(signedAnswer(runnerID, identity)); err != nil || welcome != "welcome" {
+		t.Fatalf("reconnecting the existing runner: %s, %v", welcome, err)
+	}
+	reconnected.Send(helloMsg())
+	if err := reconnected.Until(func() bool { return env.hub.ReadyForCommands(runnerID) }); err != nil {
+		t.Fatal(err)
+	}
+
+	cursor, err := env.eventLog.Head(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := env.store.DB.Exec(ctx, `ALTER TABLE events DROP CONSTRAINT reject_runner_disconnect`); err != nil {
+		t.Fatal(err)
+	}
+	env.hub.sweep(time.Now())
+	record, err := env.store.Find(ctx, nil, runnerID, false)
+	if err != nil || record == nil || record.Runner.GetState() != "online" {
+		t.Fatalf("the disconnected socket marked its replacement offline: %v", err)
+	}
+	page, err := env.eventLog.List(ctx, cursor, 10)
+	if err != nil || len(page.Events) != 0 {
+		t.Fatalf("a reconnected runner should not publish an offline update: %v", err)
+	}
+}
+
+// Hold the log's write lock until the disconnect transaction is waiting to publish its event.
+func disconnectAtEventWrite(t *testing.T, env *testEnv, client *mockClient) {
+	t.Helper()
+	ctx := t.Context()
+	locker, err := env.store.DB.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = locker.Rollback(ctx) }()
+	if _, err := locker.Exec(ctx, "SELECT 1 FROM event_log_head FOR UPDATE"); err != nil {
+		t.Fatal(err)
+	}
+	var pid int32
+	if err := locker.QueryRow(ctx, "SELECT pg_backend_pid()").Scan(&pid); err != nil {
+		t.Fatal(err)
+	}
+	client.Close()
+	if err := client.Until(func() bool {
+		var waiting bool
+		err := env.store.DB.QueryRow(ctx, `SELECT EXISTS (
+			SELECT 1 FROM pg_stat_activity WHERE $1::int = ANY(pg_blocking_pids(pid))
+		)`, pid).Scan(&waiting)
+		return err == nil && waiting
+	}); err != nil {
+		t.Fatal("the disconnect did not attempt to publish the offline event")
+	}
+	if err := locker.Rollback(ctx); err != nil {
+		t.Fatal(err)
+	}
+	// The transaction must finish under the refusal before the test lifts it.
+	waiter, err := env.store.DB.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = waiter.Rollback(ctx) }()
+	if _, err := waiter.Exec(ctx, "SELECT 1 FROM event_log_head FOR UPDATE"); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func testDropsRunnerOnHeartbeatTimeout(t *testing.T) {
 	env := newTestEnv(t, func(o *HubOptions) {
 		// Drive the sweep after registration so a slow database cannot expire
@@ -622,6 +742,79 @@ func TestRuns(t *testing.T) {
 	t.Run("refuses events for a run that is not this runner's", testRunsRefusesOtherRunEvents)
 	t.Run("closes a runner that mixes runs in one batch", testRunsClosesOnMixedRuns)
 	t.Run("reports the runner's refusal, an offline runner, and a run owned by another runner", testRunsReportsRefusalOfflineAndOtherOwner)
+}
+
+func TestRunControlSkipsCancelledRequestsAndWaitsForRunnerAcknowledgement(t *testing.T) {
+	env := newTestEnv(t)
+	runnerID, _, client := onlineTestRunner(t, env)
+	ctx := t.Context()
+	runID := uuid.NewString()
+	assigned, err := env.store.AssignRun(ctx, nil, runID, runnerID, "fake")
+	if err != nil || !assigned {
+		t.Fatalf("assign run: %t, %v", assigned, err)
+	}
+	cancelled, cancel := context.WithCancel(ctx)
+	cancel()
+	if err := env.hub.PauseRun(cancelled, runID); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled pause returned %v", err)
+	}
+	if err := env.hub.RequestScan(cancelled, runnerID); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled scan returned %v", err)
+	}
+	client.drain()
+	for _, message := range client.messages {
+		if message["kind"] == "run.pause" || message["kind"] == "scan.request" {
+			t.Fatalf("a cancelled request reached the runner: %s", message["kind"])
+		}
+	}
+
+	testCompletedRunCommand(t, client, "run.send", runID, "Review the test output", func() error {
+		return env.hub.SendToRun(ctx, runID, "Review the test output")
+	})
+	testCompletedRunCommand(t, client, "run.pause", runID, nil, func() error {
+		return env.hub.PauseRun(ctx, runID)
+	})
+	testCompletedRunCommand(t, client, "run.stop", runID, nil, func() error {
+		return env.hub.StopRun(ctx, runID)
+	})
+	testCompletedRunCommand(t, client, "scan.request", nil, nil, func() error {
+		return env.hub.RequestScan(ctx, runnerID)
+	})
+}
+
+func testCompletedRunCommand(t *testing.T, client *mockClient, kind string, runID, text any, call func() error) {
+	t.Helper()
+	answer := make(chan error, 1)
+	go func() { answer <- call() }()
+	var message map[string]any
+	if err := client.Until(func() bool {
+		for _, sent := range client.messages {
+			if sent["kind"] == kind {
+				message = sent
+				return true
+			}
+		}
+		return false
+	}); err != nil {
+		t.Fatalf("%s was not sent: %v", kind, err)
+	}
+	if message["runId"] != runID || message["message"] != text {
+		t.Fatalf("%s went to the wrong run or carried an unexpected message", kind)
+	}
+	select {
+	case err := <-answer:
+		t.Fatalf("%s returned before acknowledgement: %v", kind, err)
+	default:
+	}
+	client.Send(map[string]any{"kind": "command.result", "commandId": message["commandId"], "error": nil})
+	select {
+	case err := <-answer:
+		if err != nil {
+			t.Fatalf("%s returned %v after acknowledgement", kind, err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatalf("%s did not complete after acknowledgement", kind)
+	}
 }
 
 func autoReplyRunStart(client *mockClient, errPayload any) {
@@ -842,8 +1035,12 @@ func TestReviewRegressions(t *testing.T) {
 	t.Run("frees a run its runner refused, so another runner can take it", testRegressFreesRefusedRun)
 	t.Run("a revoked runner's messages are no longer handled", testRegressRevokedRunnerMessagesIgnored)
 	t.Run("a heartbeat puts back online a runner a late update marked offline", testRegressHeartbeatPutsRunnerBackOnline)
-	t.Run("R3: sockets stay counted while their signature is verified, so lookups stay bounded", testRegressSlotVerificationBounded)
-	t.Run("R3: waiters for a verification slot go when their socket goes, and on stop", testRegressSlotWaitersCleanedUp)
+	t.Run("R3: a waiting runner connects after storage is available", func(t *testing.T) {
+		testRegressVerificationQueue(t, false)
+	})
+	t.Run("R3: shutdown releases a runner waiting for verification", func(t *testing.T) {
+		testRegressVerificationQueue(t, true)
+	})
 }
 
 func testRegressDoesNotSendRunAgainOnceEvents(t *testing.T) {
@@ -959,64 +1156,100 @@ func testRegressHeartbeatPutsRunnerBackOnline(t *testing.T) {
 	}
 }
 
-func testRegressSlotVerificationBounded(t *testing.T) {
+func testRegressVerificationQueue(t *testing.T, shutdown bool) {
 	env := newTestEnv(t, func(o *HubOptions) {
-		o.PendingAuthMax = 2
-		o.PendingAuthPerAddress = 1
+		o.PendingAuthMax = 1
+		o.AuthTimeout = 30 * time.Second
 	})
-	runnerID, privKey, _ := enrollTestRunner(t, env, "MacBook")
+	firstID, firstKey, _ := enrollTestRunner(t, env, "First machine")
+	secondID, secondKey, _ := enrollTestRunner(t, env, "Second machine")
 
-	var inFlight atomic.Int32
-	var most atomic.Int32
-	gate := make(chan struct{})
+	// Keep the first runner's read in progress while the second arrives.
+	lock, holder := lockRunnerTable(t, env.store.DB)
 
-	// Intercept Find on database or simulate slot hold
-	// Instead of replacing store method, we test verification slot bounding
-	for i := 0; i < 10; i++ {
-		sock, client := newMockSocket(fmt.Sprintf("192.168.1.%d", i))
-		go func(s *mockSocket, c *mockClient) {
-			inFlight.Add(1)
-			cur := inFlight.Load()
-			for {
-				m := most.Load()
-				if cur <= m || most.CompareAndSwap(m, cur) {
-					break
-				}
-			}
-			env.hub.Accept(s, s.RemoteAddr())
-			inFlight.Add(-1)
-		}(sock, client)
-
-		_, _ = client.Settled(signedAnswer(runnerID, privKey))
+	type result struct {
+		reply any
+		err   error
 	}
-	close(gate)
+	begin := func(address, id string, key ed25519.PrivateKey) (*mockClient, <-chan result) {
+		socket, client := newMockSocket(address)
+		outcome := make(chan result, 1)
+		go env.hub.Accept(socket, address)
+		go func() {
+			reply, err := client.Settled(signedAnswer(id, key))
+			outcome <- result{reply, err}
+		}()
+		return client, outcome
+	}
+	check := func(outcome <-chan result, want any) {
+		t.Helper()
+		select {
+		case got := <-outcome:
+			if got.err != nil || got.reply != want {
+				t.Fatalf("runner outcome %v (%v), want %v", got.reply, got.err, want)
+			}
+		case <-time.After(15 * time.Second):
+			t.Fatalf("runner did not receive %v", want)
+		}
+	}
+
+	first, firstResult := begin("192.0.2.1", firstID, firstKey)
+	waitForBlockedRunnerRead(t, first, env.store.DB, holder)
+
+	second, secondResult := begin("192.0.2.2", secondID, secondKey)
+	if err := second.Until(func() bool { return env.hub.WaitingForVerification() == 1 }); err != nil {
+		t.Fatal("the second runner did not wait for the only verification slot")
+	}
+	check(firstResult, CloseNormal)
+	if shutdown {
+		env.hub.Stop()
+		check(secondResult, CloseNormal)
+	}
+	if err := lock.Commit(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+
+	if !shutdown {
+		check(secondResult, "welcome")
+		second.Send(helloMsg())
+		if err := second.Until(func() bool { return env.hub.ReadyForCommands(secondID) }); err != nil {
+			t.Fatal("the waiting runner did not finish registering after the lock cleared")
+		}
+	}
+	if count := env.hub.WaitingForVerification(); count != 0 || env.hub.IsConnected(firstID) {
+		t.Fatalf("after verification: %d queued, first runner connected = %t", count, env.hub.IsConnected(firstID))
+	}
 }
 
-func testRegressSlotWaitersCleanedUp(t *testing.T) {
-	env := newTestEnv(t, func(o *HubOptions) {
-		o.PendingAuthMax = 2
-		o.PendingAuthPerAddress = 1
-		o.AuthTimeout = 50 * time.Millisecond
-	})
-	runnerID, privKey, _ := enrollTestRunner(t, env, "MacBook")
-
-	var clients []*mockClient
-	for i := 0; i < 20; i++ {
-		sock, client := newMockSocket(fmt.Sprintf("172.16.0.%d", i))
-		clients = append(clients, client)
-		go env.hub.Accept(sock, sock.RemoteAddr())
-		go func(c *mockClient) { _, _ = c.Settled(signedAnswer(runnerID, privKey)) }(client)
+func lockRunnerTable(t *testing.T, db Beginner) (pgx.Tx, int) {
+	t.Helper()
+	lock, err := db.Begin(t.Context())
+	if err != nil {
+		t.Fatal(err)
 	}
-
-	for _, c := range clients {
-		_ = c.Until(func() bool {
-			c.mu.Lock()
-			defer c.mu.Unlock()
-			return c.closed != nil || len(c.messages) > 1
-		})
+	t.Cleanup(func() { _ = lock.Rollback(context.Background()) })
+	var holder int
+	if err := lock.QueryRow(t.Context(), `SELECT pg_backend_pid()`).Scan(&holder); err != nil {
+		t.Fatal(err)
 	}
+	if _, err := lock.Exec(t.Context(), `LOCK TABLE runners IN ACCESS EXCLUSIVE MODE`); err != nil {
+		t.Fatal(err)
+	}
+	return lock, holder
+}
 
-	if count := env.hub.WaitingForVerification(); count != 0 {
-		t.Fatalf("expected 0 waiters for verification slot, got %d", count)
+func waitForBlockedRunnerRead(t *testing.T, client *mockClient, db Beginner, holder int) {
+	t.Helper()
+	if err := client.Until(func() bool {
+		var blocked bool
+		if err := db.QueryRow(t.Context(), `SELECT EXISTS (
+			SELECT 1 FROM pg_stat_activity WHERE datname = current_database()
+			AND $1::int = ANY(pg_blocking_pids(pid))
+		)`, holder).Scan(&blocked); err != nil {
+			t.Fatal(err)
+		}
+		return blocked
+	}); err != nil {
+		t.Fatal("the first runner did not reach the database lock")
 	}
 }

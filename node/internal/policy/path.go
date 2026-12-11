@@ -28,7 +28,7 @@ func NormaliseRepoPath(path string) (string, bool) {
 			segments = append(segments, segment)
 		}
 	}
-	if len(segments) == 0 {
+	if len(segments) == 0 || driveOrUNC(segments[0]) {
 		return "", false
 	}
 	return strings.Join(segments, "/"), true

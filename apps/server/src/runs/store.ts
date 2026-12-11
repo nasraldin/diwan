@@ -7,7 +7,7 @@ import {
   RunStage,
   RunState,
 } from "@diwan/contracts";
-import { and, asc, desc, eq, gt, inArray } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, gt, inArray, sql } from "drizzle-orm";
 
 import type { Database, Executor } from "../db/client.js";
 import { events, limitEvents, runs, usageRecords } from "../db/schema.js";
@@ -234,6 +234,29 @@ export class RunStore {
       .returning();
     if (row === undefined) throw new Error(`run ${id} is missing`);
     return toRecord(row);
+  }
+
+  /** Settle already locked runs and return them in the same order for the event log. */
+  async settleOnMachine(
+    changes: readonly { id: string; reason: RunPauseReason }[],
+    tx: Executor,
+  ): Promise<Run[]> {
+    if (changes.length === 0) return [];
+    const ids = changes.map(({ id }) => id);
+    const reasons = changes.map(({ reason }) => reason);
+    const update = sql`unnest(${sql.param(ids)}::uuid[], ${sql.param(reasons)}::text[]) AS updates(id, reason)`;
+    const rows = await tx
+      .update(runs)
+      .set({ state: "paused", endedAt: null, pauseReason: sql`updates.reason`, machineDone: true })
+      .from(update)
+      .where(eq(runs.id, sql`updates.id`))
+      .returning(getTableColumns(runs));
+    const updated = new Map(rows.map((row) => [row.id, toRecord(row).run]));
+    return ids.map((id) => {
+      const run = updated.get(id);
+      if (run === undefined) throw new Error(`run ${id} is missing`);
+      return run;
+    });
   }
 
   /**

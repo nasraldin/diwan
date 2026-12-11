@@ -1,5 +1,5 @@
 import type { RunUsageDelta } from "@diwan/contracts";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import type { AdapterEvent, AgentAdapter } from "../adapter.js";
 import {
@@ -95,19 +95,20 @@ export function describeAdapterContract(subject: AdapterContractSubject): void {
   const { scenarios } = subject;
 
   describe(`${subject.name} · adapter contract`, { timeout: 30_000 }, () => {
-    const cleanup: (() => Promise<void>)[] = [];
-    afterEach(async () => {
-      for (const dispose of cleanup.splice(0).reverse()) await dispose();
+    let cleanup: AsyncDisposableStack;
+    beforeEach(() => {
+      cleanup = new AsyncDisposableStack();
     });
+    afterEach(() => cleanup.disposeAsync());
 
     async function begin(
       script: string,
     ): Promise<{ run: ContractRun; cli: FakeCli; adapter: AgentAdapter }> {
       const cli = await fakeCli(script);
-      cleanup.push(() => cli.dispose());
+      cleanup.defer(() => cli.dispose());
       const adapter = subject.makeAdapter(cli.executable);
       const run = await startRun(adapter);
-      cleanup.push(() => run.dispose());
+      cleanup.defer(() => run.dispose());
       return { run, cli, adapter };
     }
 
@@ -250,7 +251,7 @@ export function describeAdapterContract(subject: AdapterContractSubject): void {
     it("failure: a CLI that isn't installed fails the run with an actionable, non-retryable error", async () => {
       const adapter = subject.makeAdapter(MISSING_CLI);
       const run = await startRun(adapter);
-      cleanup.push(() => run.dispose());
+      cleanup.defer(() => run.dispose());
       const events = await run.rest();
       expect(events).toEqual([
         {

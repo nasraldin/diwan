@@ -64,13 +64,14 @@ export function LogoWordmark({
   const a11y = label === undefined ? { "aria-hidden": true } : { role: "img", "aria-label": label };
   if (tone === "auto") {
     const [width, gridHeight] = WORDMARK_SIZE[language];
+    const asset = wordmarkUrls[`${language}-auto`];
     return (
       <span
         className={cx("dw-logo-wordmark", className)}
         data-tone="auto"
         style={
           {
-            "--dw-wordmark": `url("${wordmarkUrls[`${language}-auto`]}")`,
+            "--dw-wordmark": `url("${asset}")`,
             blockSize: height,
             inlineSize: (height * width) / gridHeight,
           } as React.CSSProperties

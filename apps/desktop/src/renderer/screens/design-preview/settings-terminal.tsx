@@ -302,7 +302,6 @@ export function TerminalSettingsExamples(): React.JSX.Element {
       </SettingsConfirm>
       <ModalShell
         open={reset}
-        children={null}
         onOpenChange={setReset}
         title={t("terminalSettingsExamples.confirmReset")}
         subtitle={t("terminalSettingsExamples.resetBody")}
@@ -323,7 +322,9 @@ export function TerminalSettingsExamples(): React.JSX.Element {
             setReset(false);
           },
         }}
-      />
+      >
+        {null}
+      </ModalShell>
     </div>
   );
 }

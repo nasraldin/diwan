@@ -178,7 +178,7 @@ export function DiffLine({
   content,
   className,
 }: Readonly<DiffLineProps>): React.JSX.Element {
-  const sigil = kind === "add" ? "+" : kind === "del" ? "−" : " ";
+  const sigil = ({ add: "+", del: "−", context: " " } as const)[kind];
   return (
     <div className={cx("dw-diff-line dw-mono dw-ltr", className)} data-kind={kind} dir="ltr">
       <span className="dw-diff-line__num">{oldLine}</span>
@@ -247,14 +247,9 @@ export function AcceptanceCriterion({
   note,
   className,
 }: Readonly<AcceptanceCriterionProps>): React.JSX.Element {
-  const icon =
-    state === "met"
-      ? "Check"
-      : state === "unmet"
-        ? "Close"
-        : state === "running"
-          ? "Activity"
-          : "Clock";
+  const icon = ({ met: "Check", unmet: "Close", running: "Activity", pending: "Clock" } as const)[
+    state
+  ];
   return (
     <div className={cx("dw-criterion", className)} data-state={state}>
       <span className="dw-criterion__icon">
@@ -320,14 +315,9 @@ export function PolicyLine({
   scope,
   className,
 }: Readonly<PolicyLineProps>): React.JSX.Element {
-  const tone: TagTone =
-    mode === "Auto"
-      ? "success"
-      : mode === "Ask"
-        ? "warning"
-        : mode === "Off"
-          ? "danger"
-          : "neutral";
+  const tone: TagTone = (
+    { Auto: "success", Ask: "warning", Off: "danger", Notify: "neutral" } as const
+  )[mode];
   return (
     <div className={cx("dw-policy-line", className)}>
       <span className="dw-policy-line__label">{label}</span>
@@ -415,6 +405,12 @@ export interface GraphNodeProps {
   className?: string;
 }
 
+const GRAPH_STATE_TONES: Partial<Record<TaskCardState, TagTone>> = {
+  done: "success",
+  failed: "danger",
+  running: "running",
+};
+
 /** *Graph Node* (Figma `86:1194`): dependency DAG task node card. */
 export function GraphNode({
   taskKey,
@@ -435,19 +431,7 @@ export function GraphNode({
     >
       <div className="dw-graph-node__top">
         <span className="dw-graph-node__key dw-mono dw-ltr">{taskKey}</span>
-        <Tag
-          tone={
-            state === "done"
-              ? "success"
-              : state === "failed"
-                ? "danger"
-                : state === "running"
-                  ? "running"
-                  : "neutral"
-          }
-        >
-          {stateLabel}
-        </Tag>
+        <Tag tone={GRAPH_STATE_TONES[state] ?? "neutral"}>{stateLabel}</Tag>
       </div>
       <span className="dw-graph-node__title">{title}</span>
     </button>

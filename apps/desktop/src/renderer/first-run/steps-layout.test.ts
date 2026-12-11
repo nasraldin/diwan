@@ -1,12 +1,12 @@
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 
-import type { ControlPlaneStatus } from "../../main/api.js";
+import type { ControlPlaneStatus, Refusal } from "../../main/api.js";
 import { type FlowState, type Step, initialState, reduce } from "./flow.js";
 import { render, stubActions } from "./test-render.js";
 
 const { StepsLayout, serverStatusLine } = await import("./steps-layout.js");
-const { backTarget, canJumpToStep } = await import("./use-first-run.js");
+const { backTarget, canJumpToStep, ownerRefusal } = await import("./use-first-run.js");
 
 const fresh = (): FlowState => initialState("Asia/Dubai");
 const at = (step: Step, change: Partial<FlowState> = {}): FlowState => ({
@@ -176,5 +176,53 @@ describe("Step by step pages", () => {
     expect(kept.owner.fullName).toBe("Nasr Aldin");
     expect(kept.owner.preferredName).toBe("Nasr Aldin");
     expect(kept.nameGiven).toBe(true);
+  });
+
+  it("keeps the chosen server fixed after the owner confirmed recovery codes on another device", () => {
+    const returningOwner = at("owner", {
+      where: "server",
+      ownerDeferred: false,
+      recoveryCodes: [],
+      codesElsewhere: true,
+    });
+    expect(backTarget(returningOwner)).toBeUndefined();
+    expect(canJumpToStep(returningOwner, "where")).toBe(false);
+    expect(page(returningOwner)).not.toContain(">Back<");
+  });
+
+  it("puts a rejected setup code on the remote field and gives local recovery instructions", () => {
+    const refusal: Refusal = {
+      ok: false,
+      code: "setup_code_required",
+      issues: [],
+      retryAfterSeconds: null,
+    };
+    expect(ownerRefusal(refusal, "server")).toEqual({
+      error: { field: "setupCode", key: "firstRun.owner.setupCodeWrong" },
+      breached: false,
+    });
+    const local = ownerRefusal(refusal, "this_mac");
+    expect(local).toEqual({
+      error: { field: "form", key: "firstRun.owner.setupCodeExpired" },
+      breached: false,
+    });
+    const retry = reduce(at("owner"), { type: "owner_refused", error: local.error });
+    expect(page(retry)).toContain("has expired. Quit Diwan and open it again to get a new one.");
+  });
+
+  it("shows a breach warning even when the server also rejects the password length", () => {
+    const refusal = ownerRefusal(
+      {
+        ok: false,
+        code: "bad_request",
+        issues: ["validation.passwordTooShort", "validation.passwordBreached"],
+        retryAfterSeconds: null,
+      },
+      "server",
+    );
+    expect(refusal).toEqual({
+      error: { field: "password", key: "firstRun.owner.passwordBreached" },
+      breached: true,
+    });
   });
 });

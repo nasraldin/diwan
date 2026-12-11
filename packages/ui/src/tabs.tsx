@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useRef } from "react";
 
 import { cx } from "./cx.js";
+import { horizontalTabIndex } from "./horizontal-tab-index.js";
 import { Icon } from "./icon.js";
 import type { IconName } from "./icons.js";
 
@@ -40,13 +41,9 @@ export function Tabs<T extends string>({
   const list = useRef<HTMLDivElement>(null);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const index = items.findIndex((item) => item.id === selected);
-    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-    const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[event.key];
-    let next: number | null = null;
-    if (step !== undefined) next = (index + step + items.length) % items.length;
-    if (event.key === "Home") next = 0;
-    if (event.key === "End") next = items.length - 1;
-    const target = next === null ? undefined : items[next];
+    const direction = getComputedStyle(event.currentTarget).direction;
+    const next = horizontalTabIndex(event.key, index, items.length, direction);
+    const target = next === undefined ? undefined : items[next];
     if (target === undefined) return;
     event.preventDefault();
     onSelect(target.id);

@@ -25,7 +25,7 @@ import {
 } from "./events.js";
 import { classifyFailure } from "./limits.js";
 // The run-log joiner DIW-109 wrote for claude-code: the same rule holds for every adapter.
-import { LogJoiner } from "../claude-code/lines.js";
+import { recordOutput } from "../claude-code/lines.js";
 import { JsonlAssembler } from "./lines.js";
 import {
   SUPPORTED_CODEX_VERSION,
@@ -130,8 +130,9 @@ class CodexRun {
     return this.intent;
   }
 
-  /** Resolves when a message arrives or the intent changes. */
-  changed(): Promise<void> {
+  /** Waits for an answer, pause or stop. A decision that already arrived needs no listener. */
+  waitForInput(): Promise<void> {
+    if (this.inbox.length > 0 || this.intent !== "run") return Promise.resolve();
     return new Promise((resolve) => {
       this.wake = resolve;
     });
@@ -329,8 +330,7 @@ export class CodexAdapter implements AgentAdapter {
     }
 
     yield this.question(final.message);
-    // Wait for the answer, or for the run to be paused or stopped.
-    while (run.inbox.length === 0 && run.current() === "run") await run.changed();
+    await run.waitForInput();
     const waited = run.current();
     if (waited === "stop") {
       yield { type: "finished", payload: { outcome: "cancelled" } };
@@ -503,9 +503,7 @@ export class CodexAdapter implements AgentAdapter {
       agent.endInput();
 
       const lines = new JsonlAssembler();
-      // Whole lines to the run log, so the runner's redaction sees each secret in one piece.
-      const log = { stdout: new LogJoiner(), stderr: new LogJoiner() };
-      yield* this.streamCodexOutput(context, agent, lines, log, mapper);
+      yield* this.streamCodexOutput(context, agent, lines, mapper);
       const exit = await agent.exited;
       return { mapper, exit };
     } finally {
@@ -528,16 +526,12 @@ export class CodexAdapter implements AgentAdapter {
     context: RunContext,
     agent: AgentProcess,
     lines: JsonlAssembler,
-    log: { stdout: LogJoiner; stderr: LogJoiner },
     mapper: CodexTurnMapper,
   ): AsyncGenerator<AdapterEvent> {
-    for await (const piece of agent.output()) {
-      for (const text of log[piece.stream].push(piece)) await context.output(piece.stream, text);
+    const output = recordOutput(agent.output(), (stream, text) => context.output(stream, text));
+    for await (const piece of output) {
       if (piece.stream !== "stdout") continue;
       for (const line of lines.push(piece)) yield* this.mapLine(mapper, line);
-    }
-    for (const stream of ["stdout", "stderr"] as const) {
-      for (const text of log[stream].flush()) await context.output(stream, text);
     }
     for (const line of lines.flush()) yield* this.mapLine(mapper, line);
   }
@@ -593,8 +587,8 @@ export class CodexAdapter implements AgentAdapter {
     try {
       agent.endInput();
       let output = "";
-      for await (const piece of agent.output()) {
-        await context.output(piece.stream, piece.line);
+      const recorded = recordOutput(agent.output(), (stream, text) => context.output(stream, text));
+      for await (const piece of recorded) {
         if (piece.stream === "stdout" && output.length < 4_096) output += `${piece.line}\n`;
       }
       await agent.exited;
