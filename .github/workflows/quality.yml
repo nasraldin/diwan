@@ -193,6 +193,7 @@ jobs:
         run: |
           pnpm install --frozen-lockfile --prefer-offline --store-dir "$PNPM_STORE"
           pnpm turbo run build --filter=@diwan/desktop...
+          pnpm --filter @diwan/desktop run build:coverage-renderer
           pnpm --filter @diwan/desktop run test:e2e --coverage \
             e2e/app.e2e.test.ts e2e/first-run.e2e.test.ts e2e/shell.e2e.test.ts e2e/webauthn-origin.e2e.test.ts
           bash .github/scripts/normalize-desktop-coverage.sh apps/desktop/coverage/e2e/lcov.info > desktop-windows.lcov
@@ -355,6 +356,7 @@ jobs:
         run: |
           pnpm install --frozen-lockfile --prefer-offline
           pnpm turbo run build --filter=@diwan/desktop...
+          pnpm --filter @diwan/desktop run build:coverage-renderer
           desktop="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-desktop.XXXXXX")"
           export GOCOVERDIR="$desktop/counters"
           mkdir "$GOCOVERDIR"
