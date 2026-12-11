@@ -4,6 +4,7 @@
 
 - Confirmed PR #161 landed as `a262354e`. The default SonarQube project reported 80.2% overall coverage, zero open issues, and 78.3% new-code coverage against its November 12, 2026 period. The Quality Gate requires 80% for that period. The PR passed against its own Git merge base.
 - Fixed Home's run control overlap by using the width of the Home content area for the layout. The new Electron test reproduced the overlap with the Side Workspace docked, then passed after the fix.
+- A repeat AppImage run found a second overlap in the two-column layout. The implicit tracks let a run row extend past its column. The regression was red before constraining the inner grid and passed after the fix, along with the existing Home pause test. The test clears its browser metrics override when it exits.
 - Made the Library export assertion wait for the whole expected document or run summary, and start the deletion test on a fresh Library screen.
 - Exercised saving or discarding an issue automation, keeping a specification draft, selecting Board rows with the keyboard, and choosing or cancelling an Assistant folder. The specification and Board tests passed with their preceding tests selected in the same Linux ARM64 run.
 - Exercised recovery-code redemption through three API lifecycles on the same PostgreSQL database. A used code stays invalid after restart and the remaining codes still work.
@@ -15,6 +16,7 @@
 - `pnpm verify` passed after the desktop test additions. The API restart test passed separately with the Go race detector.
 - GitHub's Go lint flagged the recovery test's complexity. Both integration tests now share the server setup. The API package lint and both assembly tests passed locally with the recovery assertions intact.
 - All 15 watchdog tests passed, including rechecking GitHub before recovery and handling a refusal from the local worker guard.
+- The workspace setup test waits for its checklist to render on a fresh route. This addresses the locator timing failure recorded by the macOS rehearsal. It passed with the neighbouring Home tests in the isolated Linux run.
 - Actionlint and the governance checks passed with the OSV memory configuration. `pnpm check:go` and the Temporal spike build passed with the updated Go dependency.
 - The final isolated Linux ARM64 run built the native AppImage and passed 133 tests across all five suites, with two platform-specific skips. All 114 shell tests passed, including the export, evidence deletion and Pause cases. The packaged app opened onboarding and preserved one window when relaunched.
 - A private analysis against the November 12 baseline reproduced 78.3% new-code coverage for the initial Linux fix. The final scoped scan of `c66df0df` passed the PR Quality Gate against `a262354e` with 80.1% whole-project coverage and zero open findings. The default project and gate were left as configured.

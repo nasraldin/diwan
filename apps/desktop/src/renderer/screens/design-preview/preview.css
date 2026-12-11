@@ -1451,8 +1451,9 @@ fieldset.dw-agent-preview-chain {
   gap: var(--ds-space-24);
 }
 
-.dw-home-preview-main {
-  min-inline-size: 0;
+.dw-home-preview-main,
+.dw-home-preview-main > .dw-review-fields {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .dw-home-preview-question,

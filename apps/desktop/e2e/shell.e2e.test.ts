@@ -3326,31 +3326,49 @@ describe("desktop shell", () => {
 
   it("keeps Home run controls clickable when the Side Workspace narrows the page", async () => {
     const copy = catalogs.en;
-    const originalSize = await page.evaluate<{ width: number; height: number }>(
-      "({ width: innerWidth, height: innerHeight })",
-    );
-    await page.setViewportSize({ width: 1200, height: 900 });
+    const metrics = await page.context().newCDPSession(page);
     const toggle = page
       .locator("header.dw-app__toolbar")
       .getByRole("button", { name: copy["sideWorkspace.toggle"], exact: true });
     const dock = page.locator(".dw-app__dock-workspace");
     const workspace = page.locator(".dw-side-workspace");
-    await openDesktopPage("#/home/activity-example");
-    const wasOpen = (await toggle.getAttribute("aria-pressed")) === "true";
-    if (!wasOpen) await toggle.click();
-    const moveToSide = workspace.getByRole("button", {
-      name: copy["sideWorkspace.dockSide"],
-      exact: true,
-    });
-    await dock.waitFor();
-    const wasBottom = await moveToSide.isVisible();
+    const dockIsOpen = async () => (await toggle.getAttribute("aria-pressed")) === "true";
+    let wasOpen: boolean | undefined;
+    let movedDock = false;
     try {
-      if (wasBottom) await moveToSide.click();
-      await expect.poll(() => dock.getAttribute("data-dock")).toBe("side");
+      await metrics.send("Emulation.setDeviceMetricsOverride", {
+        width: 1200,
+        height: 900,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
+      await openDesktopPage("#/home/activity-example");
+      wasOpen = await dockIsOpen();
+      if (wasOpen) await toggle.click();
       const home = page.locator(".dw-home-preview");
       const content = home.locator(".dw-home-preview-main");
       const activity = home.locator(".dw-home-preview-aside");
       const row = content.locator(".dw-run-row").filter({ hasText: "AJR-147" });
+      const control = row.getByRole("button", { name: copy["run.action.pause"], exact: true });
+      await control.waitFor();
+      await expect
+        .poll(async () => {
+          const [main, button] = await Promise.all([content.boundingBox(), control.boundingBox()]);
+          return main !== null && button !== null && button.x + button.width <= main.x + main.width;
+        })
+        .toBe(true);
+
+      await toggle.click();
+      const moveToSide = workspace.getByRole("button", {
+        name: copy["sideWorkspace.dockSide"],
+        exact: true,
+      });
+      await dock.waitFor();
+      if (await moveToSide.isVisible()) {
+        await moveToSide.click();
+        movedDock = true;
+      }
+      await expect.poll(() => dock.getAttribute("data-dock")).toBe("side");
       await activity.waitFor();
       await expect
         .poll(async () => {
@@ -3358,17 +3376,16 @@ describe("desktop shell", () => {
           return main !== null && rail !== null && rail.y >= main.y + main.height;
         })
         .toBe(true);
-      const control = row.getByRole("button", { name: copy["run.action.pause"], exact: true });
       await control.click();
       await row.getByRole("button", { name: copy["run.action.resume"], exact: true }).waitFor();
     } finally {
-      if (wasBottom) {
+      await metrics.send("Emulation.clearDeviceMetricsOverride").finally(() => metrics.detach());
+      if (movedDock) {
         await workspace
           .getByRole("button", { name: copy["sideWorkspace.dockBottom"], exact: true })
           .click();
       }
-      if (!wasOpen) await toggle.click();
-      await page.setViewportSize(originalSize);
+      if (wasOpen !== undefined && (await dockIsOpen()) !== wasOpen) await toggle.click();
       await openDesktopPage("#/home");
       await page.locator(".dw-home-preview").waitFor({ state: "hidden" });
     }
@@ -5028,8 +5045,10 @@ describe("desktop shell", () => {
 
   it("keeps the workspace setup draft when closing and reopening a checklist step", async () => {
     const copy = catalogs.en;
-    await openDesktopPage("#/overview/setup");
     const checklist = page.locator(".dw-workspace-setup-preview");
+    await openDesktopPage("#/home");
+    await checklist.waitFor({ state: "hidden" });
+    await openDesktopPage("#/overview/setup");
     const machine = checklist
       .locator(".dw-checklist-item")
       .filter({ hasText: copy["setup.machine.title"] });
@@ -5039,6 +5058,7 @@ describe("desktop shell", () => {
     const project = checklist
       .locator(".dw-checklist-item")
       .filter({ hasText: copy["setup.project.title"] });
+    await project.waitFor();
     await expect.poll(() => project.getAttribute("data-state")).toBe("locked");
     await folder.fill(" ");
     await expect.poll(() => save.isEnabled()).toBe(false);
