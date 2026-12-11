@@ -248,10 +248,22 @@ jobs:
       - name: Set up pnpm
         if: steps.pnpm.outputs.ready != 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - name: Test the macOS desktop with app coverage
+      - name: Install native test dependencies
         run: |
           pnpm install --frozen-lockfile --prefer-offline
           pnpm turbo run build --filter=@diwan/desktop...
+      - name: Test macOS Keychain and Mach-O handling
+        run: |
+          pnpm --filter @diwan/runner test src/keystore.test.ts --coverage \
+            --coverage.include=src/keystore.ts --coverage.reporter=lcov --coverage.reportsDirectory=coverage/macos-native
+          pnpm --filter @diwan/desktop test src/packaging/macho.test.ts --coverage \
+            --coverage.include=src/packaging/macho.ts --coverage.reporter=lcov --coverage.reportsDirectory=coverage/macos-native
+          for report in apps/{runner,desktop}/coverage/macos-native/lcov.info; do
+            test -s "$report"
+            sed "s|^SF:|SF:${report%/coverage/macos-native/lcov.info}/|" "$report"
+          done > macos-native.lcov
+      - name: Test the macOS desktop with app coverage
+        run: |
           desktop="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-macos.XXXXXX")"
           trap 'rm -rf -- "$desktop"' EXIT
           TMPDIR="$desktop" bash scripts/e2e/macos-keychain.sh pnpm --filter @diwan/desktop run test:e2e --coverage \
@@ -263,6 +275,7 @@ jobs:
           name: sonar-macos-coverage
           path: |
             macos-coverage.out
+            macos-native.lcov
             desktop-macos.lcov
           if-no-files-found: error
           retention-days: 1
@@ -619,6 +632,7 @@ jobs:
       - name: Verify the macOS coverage reports
         run: |
           test -s macos-coverage.out
+          test -s macos-native.lcov
           test -s desktop-macos.lcov
 
       - name: Restore the scanner Node runtime
@@ -641,7 +655,7 @@ jobs:
             -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
             -Dsonar.go.coverage.reportPaths=macos-coverage.out,windows-coverage.out,node-coverage.out,temporal-tool-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out,schema-spike-integration.out,node-service-integration.out,desktop-node-coverage.out
-            -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov,schema-client-tools.lcov,desktop-e2e.lcov,desktop-windows.lcov,desktop-macos.lcov
+            -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov,schema-client-tools.lcov,desktop-e2e.lcov,desktop-windows.lcov,desktop-macos.lcov,macos-native.lcov
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
 
