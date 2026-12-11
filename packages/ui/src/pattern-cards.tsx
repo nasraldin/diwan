@@ -223,7 +223,8 @@ export function AssistantHeader({
         <Tag tone="neutral">{modeLabels.basic}</Tag>
       ) : (
         onModeChange && (
-          <div className="dw-assistant-header__modes" role="group">
+          <fieldset className="dw-assistant-header__modes">
+            <legend className="dw-visually-hidden">{title}</legend>
             {(["quick", "deep"] as const).map((m) => (
               <button
                 key={m}
@@ -238,7 +239,7 @@ export function AssistantHeader({
                 {modeLabels[m]}
               </button>
             ))}
-          </div>
+          </fieldset>
         )
       )}
     </div>

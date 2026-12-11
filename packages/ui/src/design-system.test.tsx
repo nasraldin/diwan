@@ -704,3 +704,19 @@ describe("domain Figma pattern families", () => {
     ).toContain('data-risk="high"');
   });
 });
+
+describe("Assistant mode", () => {
+  it("names the native group and exposes the selected mode", () => {
+    const markup = html(
+      <AssistantHeader
+        title="Robot"
+        mode="deep"
+        modeLabels={{ quick: "Quick", deep: "Deep", basic: "Basic" }}
+        onModeChange={() => undefined}
+      />,
+    );
+    expect(markup).toMatch(/<fieldset[^>]*>\s*<legend[^>]*>Robot<\/legend>/u);
+    expect(markup).toMatch(/<button[^>]*aria-pressed="false"[^>]*>Quick<\/button>/u);
+    expect(markup).toMatch(/<button[^>]*aria-pressed="true"[^>]*>Deep<\/button>/u);
+  });
+});

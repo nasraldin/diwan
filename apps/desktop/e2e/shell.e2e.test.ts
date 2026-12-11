@@ -2569,6 +2569,21 @@ describe("desktop shell", () => {
     await expect.poll(() => github.getAttribute("aria-pressed")).toBe("false");
     expect(await connections.getByRole("button", { name: /^Figma/u }).isEnabled()).toBe(false);
 
+    const modes = surface.getByRole("group", {
+      name: copy["assistantScenes.persona"],
+      exact: true,
+    });
+    const quick = modes.getByRole("button", { name: copy["assistantScenes.quick"], exact: true });
+    const deep = modes.getByRole("button", {
+      name: copy["assistantPreview.choice.deep"],
+      exact: true,
+    });
+    await expect.poll(() => quick.getAttribute("aria-pressed")).toBe("true");
+    await deep.focus();
+    await deep.press("Space");
+    await expect.poll(() => deep.getAttribute("aria-pressed")).toBe("true");
+    expect(await quick.getAttribute("aria-pressed")).toBe("false");
+
     await surface.getByRole("button", { name: copy["signIn.thisMac"], exact: true }).click();
     const machines = surface.getByRole("group", { name: copy["assistantPreview.control.machine"] });
     const managed = machines.getByRole("button", { name: /Managed environment/u });

@@ -273,3 +273,51 @@ func usageCaptureAndTheUsageViewCase6(t *testing.T) {
 		t.Fatalf("a week: %v", err)
 	}
 }
+
+func TestUsageRunRankingKeepsAllRunsInTheTotals(t *testing.T) {
+	f := newUsageFixture(t, "2026-11-10T10:00:00Z")
+	const totalRuns = 22
+	var ids [totalRuns]string
+	for i := range ids {
+		ids[i] = f.start(t, f.claude, "Ranked run")
+		// Insert least expensive first and give the cheapest run the most tokens.
+		f.record(t, ids[i], f.claude, 1, "2026-11-10T08:00:00Z",
+			usageSample{int64(totalRuns - i), 0, 0, micro(int64(i+1) * 1_000_000), i%2 == 0})
+	}
+	summary := f.summary(t)
+	if summary.GetRunCount() != totalRuns || len(summary.GetRuns()) != 20 {
+		t.Fatalf("run count %d with %d ranked rows", summary.GetRunCount(), len(summary.GetRuns()))
+	}
+	for rank, run := range summary.GetRuns() {
+		if run.GetRunId() != ids[totalRuns-1-rank] {
+			t.Fatalf("rank %d: got run %s, want %s", rank, run.GetRunId(), ids[totalRuns-1-rank])
+		}
+	}
+	want := &usagev1.UsageTotals{InputTokens: 253, ExactCostUsd: 121, EstimatedCostUsd: 132}
+	sameTotals(t, "all runs", summary.GetTotals(), want)
+	account := accountIn(summary, f.claude)
+	if account.GetRunCount() != totalRuns {
+		t.Fatalf("account counts %d runs", account.GetRunCount())
+	}
+	sameTotals(t, "all runs in the account", account.GetUsage(), want)
+}
+
+func TestUsageRecoversAfterRepairedStoredLimits(t *testing.T) {
+	f := newUsageFixture(t, "2026-11-10T10:00:00Z")
+	run := f.start(t, f.claude, "Subscription work")
+	f.record(t, run, f.claude, 1, "2026-11-10T09:00:00Z", usageSample{300, 0, 0, nil, false})
+
+	if _, err := f.pool.Exec(t.Context(), `UPDATE provider_accounts SET limits = '[{"window":"0h","limit":1000,"unit":"tokens","confidence":0.7}]' WHERE id = $1`, f.claude); err != nil {
+		t.Fatal(err)
+	}
+	if partial, err := f.usage.GetUsage(f.ctx, &usagev1.GetUsageRequest{}); err == nil || partial != nil {
+		t.Fatalf("invalid stored limit returned a partial summary: %v (error %v)", partial, err)
+	}
+	if _, err := f.pool.Exec(t.Context(), `UPDATE provider_accounts SET limits = '[{"window":"5h","limit":1000,"unit":"tokens","confidence":0.7}]' WHERE id = $1`, f.claude); err != nil {
+		t.Fatal(err)
+	}
+	remaining := accountIn(f.summary(t), f.claude).GetRemaining()
+	if remaining.GetWindow() != "5h" || remaining.GetLimit() != 1_000 || math.Abs(remaining.GetFractionLeft()-0.7) > 1e-10 {
+		t.Fatalf("repaired limit returned %v", remaining)
+	}
+}
