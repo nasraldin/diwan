@@ -222,6 +222,7 @@ function workflowPreview(screen: string | undefined, section: string | undefined
       );
     case "settings":
       return <SettingsPreview requestedSection={section} inWorkflow />;
+    case undefined:
     default:
       return undefined;
   }
@@ -237,6 +238,7 @@ function agentPreviewTab(screen: string | undefined) {
       return "accounts";
     case "agent-runners":
       return "runners";
+    case undefined:
     default:
       return undefined;
   }
@@ -254,6 +256,7 @@ function previewSurface(
       return <ApprovalPreview denyInitially />;
     case "board-list":
       return <BoardPreview initialView="list" />;
+    case undefined:
     default: {
       if (agentTab !== undefined) return <AgentsPreview key={agentTab} initialTab={agentTab} />;
       const Surface = selected.Component;

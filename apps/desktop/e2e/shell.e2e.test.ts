@@ -1992,6 +1992,43 @@ describe("desktop shell", () => {
       .waitFor();
   });
 
+  it("requires a denial reason and keeps settled approval previews closed to action", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/design/approval-deny");
+    const dialog = page.getByRole("dialog", {
+      name: copy["approvalPreview.modalTitle"],
+      exact: true,
+    });
+    const deny = dialog.getByRole("button", {
+      name: copy["approvalPreview.denySubmit"],
+      exact: true,
+    });
+    const reason = dialog.getByPlaceholder(copy["approvalPreview.reason"]);
+    await reason.waitFor();
+    await reason.fill("   ");
+    expect(await deny.isEnabled()).toBe(false);
+    await reason.fill("The review is missing the migration plan.");
+    await deny.click();
+    await dialog.waitFor({ state: "hidden" });
+    await page.getByText(copy["approvalPreview.result.denied"], { exact: true }).waitFor();
+
+    const settled = [
+      [copy["approvalPreview.expired"], copy["approvalPreview.expiredLead"]],
+      [copy["approvalPreview.decided"], copy["approvalPreview.decidedLead"]],
+    ] as const;
+    for (const [label, detail] of settled) {
+      await page.getByRole("button", { name: label, exact: true }).click();
+      await dialog.getByText(detail, { exact: true }).waitFor();
+      expect(
+        await dialog
+          .getByRole("button", { name: copy["approvalPreview.approve"], exact: true })
+          .count(),
+      ).toBe(0);
+      await dialog.getByRole("button", { name: copy["common.close"], exact: true }).click();
+      await dialog.waitFor({ state: "hidden" });
+    }
+  });
+
   it("keeps Inbox shortcuts inside the selected tab’s content", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/inbox");
