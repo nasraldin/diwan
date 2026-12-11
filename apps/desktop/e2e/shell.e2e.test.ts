@@ -2971,7 +2971,15 @@ describe("desktop shell", () => {
     const copy = catalogs.en;
     await openDesktopPage("#/settings/languages");
     const surface = page.locator(".dw-languages-preview");
-    await surface.getByRole("button", { name: copy["languagesPreview.add"], exact: true }).click();
+    const add = surface.getByRole("button", { name: copy["languagesPreview.add"], exact: true });
+    const availability = surface.getByRole("combobox", { name: copy["languagesPreview.scenario"] });
+
+    await availability.selectOption("loading");
+    await expect.poll(() => add.isEnabled()).toBe(false);
+    await availability.selectOption("error");
+    await surface.getByText(copy["languagesPreview.loadError"], { exact: true }).waitFor();
+    await surface.getByRole("button", { name: copy["management.retry"], exact: true }).click();
+    await add.click();
     const search = surface.getByRole("searchbox", {
       name: copy["languagesPreview.searchLanguages"],
     });

@@ -204,6 +204,114 @@ function TextEditor({
   );
 }
 
+function LanguagePackLoadState({
+  scenario,
+  device,
+  onRetry,
+}: Readonly<{
+  scenario: Scenario;
+  device: React.ReactNode;
+  onRetry: () => void;
+}>): React.JSX.Element | null {
+  const { t } = useT();
+  if (scenario === "loading") {
+    return (
+      <>
+        {[t("languagesPreview.packs"), t("languagesPreview.page.history")].map((title) => (
+          <section key={title} className="dw-review-fields" aria-label={title}>
+            <SectionHeader label={title} />
+            <div className="dw-review-card dw-review-list">
+              <output className="dw-visually-hidden">{t("common.loading")}</output>
+              {["first", "second", "third"].map((row) => (
+                <Skeleton key={row} shape="row" />
+              ))}
+            </div>
+          </section>
+        ))}
+        {device}
+      </>
+    );
+  }
+  if (scenario !== "error") return null;
+  return (
+    <>
+      <div className="dw-review-card">
+        <EmptyState
+          icon="Alert"
+          title={t("languagesPreview.loadError")}
+          body={t("languageScenes.loadErrorLead")}
+          action={<CapsuleButton onClick={onRetry}>{t("management.retry")}</CapsuleButton>}
+        />
+      </div>
+      {device}
+    </>
+  );
+}
+
+function SourceReview({
+  scenario,
+  keyName,
+  comparison,
+  base,
+  onUseSource,
+  onKeepText,
+}: Readonly<{
+  scenario: Scenario;
+  keyName: MessageKey;
+  comparison: Locale;
+  base: Locale;
+  onUseSource: () => void;
+  onKeepText: () => void;
+}>): React.JSX.Element | null {
+  const { t } = useT();
+  if (scenario !== "source" && scenario !== "conflict") return null;
+  const sourceChanged = scenario === "source";
+  return (
+    <>
+      <InlineAlert
+        tone="Warning"
+        title={t(`languagesPreview.scenario.${scenario}`)}
+        body={t(sourceChanged ? "languageScenes.sourceLead" : "languageScenes.conflictLead")}
+        primary={{
+          label: t(sourceChanged ? "languageScenes.useNew" : "languageScenes.useDevice"),
+          onClick: onUseSource,
+        }}
+        secondary={{ label: t("languagesPreview.keep"), onClick: onKeepText }}
+      />
+      {sourceChanged && (
+        <PreviewRows
+          title={t("languageScenes.sourceVersions")}
+          rows={[
+            {
+              title: t("languageScenes.oldSource"),
+              description: <s>{catalogs.en[keyName]}</s>,
+            },
+            {
+              title: t("languageScenes.newSource"),
+              description: catalogs[comparison][keyName],
+            },
+            {
+              title: t("languageScenes.newBuiltIn"),
+              description: catalogs[base][keyName],
+            },
+          ]}
+        />
+      )}
+    </>
+  );
+}
+
+function DraftValidation({
+  issue,
+}: Readonly<{
+  issue: ReturnType<typeof validateCatalog>["errors"][number] | undefined;
+}>): React.JSX.Element {
+  const { t } = useT();
+  if (issue === undefined)
+    return <InlineAlert tone="Info" title={t("languagesPreview.noErrors")} />;
+  return <InlineAlert tone="Error" title={t(issue.reason, issue.params)} />;
+}
+
 export function LanguagesPreview(): React.JSX.Element {
   const { t, locale } = useT();
   const [mode, setMode] = useState<Mode>("home");
@@ -254,6 +362,14 @@ export function LanguagesPreview(): React.JSX.Element {
   const title = t(modeTitles[mode]);
   const heading = mode === "edit" ? `${title} · ${languageNames[pack]}` : title;
   const openEditor = mode === "edit";
+  const visiblePacks =
+    scenario === "empty" ? packs.filter((item) => item === "en" || item === "ar") : packs;
+  const recentHistoryCount = scenario === "empty" ? 1 : 3;
+  const translationAction = translationPaused ? "run.action.resume" : "run.action.pause";
+  const approvalLabel =
+    !builtInOnly && previewText.trim()
+      ? previewText
+      : catalogs[base]["settings.approvals.timeout.label"];
 
   const edit = (next: Pack) => {
     setPack(next);
@@ -456,55 +572,20 @@ export function LanguagesPreview(): React.JSX.Element {
                   body={t("languagesPreview.readOnly")}
                 />
               )}
-              {scenario === "loading" && (
-                <>
-                  {[t("languagesPreview.packs"), t("languagesPreview.page.history")].map(
-                    (title) => (
-                      <section key={title} className="dw-review-fields" aria-label={title}>
-                        <SectionHeader label={title} />
-                        <div className="dw-review-card dw-review-list">
-                          <output className="dw-visually-hidden">{t("common.loading")}</output>
-                          {["first", "second", "third"].map((row) => (
-                            <Skeleton key={row} shape="row" />
-                          ))}
-                        </div>
-                      </section>
-                    ),
-                  )}
-                  {device}
-                </>
-              )}
-              {scenario === "error" && (
-                <>
-                  <div className="dw-review-card">
-                    <EmptyState
-                      icon="Alert"
-                      title={t("languagesPreview.loadError")}
-                      body={label("loadErrorLead")}
-                      action={
-                        <CapsuleButton
-                          onClick={() => {
-                            setScenario("normal");
-                          }}
-                        >
-                          {t("management.retry")}
-                        </CapsuleButton>
-                      }
-                    />
-                  </div>
-                  {device}
-                </>
-              )}
+              <LanguagePackLoadState
+                scenario={scenario}
+                device={device}
+                onRetry={() => {
+                  setScenario("normal");
+                }}
+              />
               {scenario !== "loading" && scenario !== "error" && (
                 <>
                   {mode === "home" && (
                     <>
                       <PreviewRows
                         title={t("languagesPreview.packs")}
-                        rows={(scenario === "empty"
-                          ? packs.filter((item) => item === "en" || item === "ar")
-                          : packs
-                        ).map((item) => ({
+                        rows={visiblePacks.map((item) => ({
                           id: item,
                           title: (
                             <>
@@ -597,7 +678,7 @@ export function LanguagesPreview(): React.JSX.Element {
                         title={t("languagesPreview.page.history")}
                         rows={historyExamples
                           .filter(({ id }) => !reverted.includes(id))
-                          .slice(0, scenario === "empty" ? 1 : 3)
+                          .slice(0, recentHistoryCount)
                           .map(({ id, pack: item, detail, day, time }) => ({
                             id,
                             title: label(`history.${detail}`),
@@ -757,45 +838,19 @@ export function LanguagesPreview(): React.JSX.Element {
                           <bdi className="dw-type-mono-s" dir="ltr">
                             {keyName}
                           </bdi>
-                          {(scenario === "source" || scenario === "conflict") && (
-                            <InlineAlert
-                              tone="Warning"
-                              title={t(`languagesPreview.scenario.${scenario}`)}
-                              body={label(scenario === "source" ? "sourceLead" : "conflictLead")}
-                              primary={{
-                                label: label(scenario === "source" ? "useNew" : "useDevice"),
-                                onClick: () => {
-                                  setText(catalogs[base][keyName]);
-                                  setScenario("normal");
-                                },
-                              }}
-                              secondary={{
-                                label: t("languagesPreview.keep"),
-                                onClick: () => {
-                                  setScenario("normal");
-                                },
-                              }}
-                            />
-                          )}
-                          {scenario === "source" && (
-                            <PreviewRows
-                              title={label("sourceVersions")}
-                              rows={[
-                                {
-                                  title: label("oldSource"),
-                                  description: <s>{catalogs.en[keyName]}</s>,
-                                },
-                                {
-                                  title: label("newSource"),
-                                  description: catalogs[comparison][keyName],
-                                },
-                                {
-                                  title: label("newBuiltIn"),
-                                  description: catalogs[base][keyName],
-                                },
-                              ]}
-                            />
-                          )}
+                          <SourceReview
+                            scenario={scenario}
+                            keyName={keyName}
+                            comparison={comparison}
+                            base={base}
+                            onUseSource={() => {
+                              setText(catalogs[base][keyName]);
+                              setScenario("normal");
+                            }}
+                            onKeepText={() => {
+                              setScenario("normal");
+                            }}
+                          />
                           <fieldset className="dw-language-fields" disabled={locked}>
                             <TextEditor
                               text={value}
@@ -837,15 +892,7 @@ export function LanguagesPreview(): React.JSX.Element {
                               </p>
                             </div>
                           )}
-                          <InlineAlert
-                            tone={check.errors.length === 0 ? "Info" : "Error"}
-                            title={t(
-                              check.errors.length === 0
-                                ? "languagesPreview.noErrors"
-                                : (check.errors[0]?.reason ?? "common.error"),
-                              check.errors[0]?.params,
-                            )}
-                          />
+                          <DraftValidation issue={check.errors[0]} />
                           <div className="dw-review-actions">
                             <CapsuleButton
                               variant="Plain"
@@ -1135,7 +1182,7 @@ export function LanguagesPreview(): React.JSX.Element {
                             setTranslationPaused(!translationPaused);
                           }}
                         >
-                          {t(translationPaused ? "run.action.resume" : "run.action.pause")}
+                          {t(translationAction)}
                         </CapsuleButton>
                         <CapsuleButton variant="Plain" onClick={goHome}>
                           {t("common.cancel")}
@@ -1204,11 +1251,7 @@ export function LanguagesPreview(): React.JSX.Element {
                       />
                       <SettingsGroup>
                         <SettingsRow
-                          label={
-                            !builtInOnly && previewText.trim()
-                              ? previewText
-                              : catalogs[base]["settings.approvals.timeout.label"]
-                          }
+                          label={approvalLabel}
                           control={
                             <select aria-label={catalogs[base]["settings.approvals.timeout.label"]}>
                               <option>{label("minutes")}</option>
