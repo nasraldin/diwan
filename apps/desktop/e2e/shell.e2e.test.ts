@@ -1258,6 +1258,10 @@ describe("desktop shell", () => {
       .filter({ has: page.getByText(original.taskKey, { exact: true }) });
 
     await openDesktopPage("#/usage");
+    await page
+      .getByRole("group", { name: copy["usage.periodGroup"] })
+      .getByRole("button", { name: copy["usage.today"], exact: true })
+      .click();
     await bars.first().waitFor();
     await bars.first().hover();
     await bars.first().getByText("$2.70", { exact: true }).waitFor();

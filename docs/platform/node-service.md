@@ -38,6 +38,8 @@ The desktop uses `configure-desktop` to add a missing loopback listener and pass
 
 `appnode install` copies the program into its own folder, apart from the data, writes the installation's configuration (`node.json`: the data folder and the API's address on 127.0.0.1), registers the service, starts it and waits until the node answers. `--bundle <folder>` copies archives (the pinned PostgreSQL build) into the data folder's cache, for a machine with no network.
 
+If a previous installation left a configuration, `appnode install` validates it before copying a binary or registering a service. An unreadable or invalid configuration stops the install and stays available for repair.
+
 | | macOS | Linux | Windows |
 |---|---|---|---|
 | Service | A launchd agent of the user's session (`~/Library/LaunchAgents/local.appnode.plist`): started at login, started again only after a failure (`KeepAlive` `SuccessfulExit` false, so a stop holds), its process group left alone when it exits (`AbandonProcessGroup`) | A systemd user unit (`~/.config/systemd/user/appnode.service`), `Restart=on-failure`; lingering is turned on so it starts at boot with no one logged in; `KillMode=process`, so the unit's stop signals the node alone | A service of the service control manager, automatic start, restarted after a crash or a reported failure up to three times at five-second intervals, running as its own virtual account `NT SERVICE\appnode` |

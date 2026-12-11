@@ -166,6 +166,37 @@ func TestUninstallKeepsTheDataUnlessPurged(t *testing.T) {
 	}
 }
 
+func TestInstallPreservesAnUnreadablePreviousConfiguration(t *testing.T) {
+	in, progs := fixture(t)
+	if err := os.MkdirAll(in.Paths.Program, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	const invalid = `{"desktopVersion":1,"listen":`
+	config := in.Paths.ConfigFile()
+	if err := writeFile(config, []byte(invalid), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := in.Install(t.Context(), InstallOptions{Program: program(t, progs, "1.0.0")}); err == nil {
+		t.Fatal("install replaced an unreadable previous configuration")
+	}
+	if exists(in.Paths.Executable()) {
+		t.Fatal("install copied a program before validating the previous configuration")
+	}
+	root, err := os.OpenRoot(in.Paths.Program)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = root.Close() }()
+	contents, err := root.ReadFile(filepath.Base(config))
+	if err != nil || string(contents) != invalid {
+		t.Fatalf("previous configuration changed: %v", err)
+	}
+	if state, err := in.manager.state(t.Context()); err != nil || state != StateNotInstalled {
+		t.Fatalf("service was registered after failed validation: %v, %v", state, err)
+	}
+}
+
 func TestTheAPIListensOnLoopbackOnly(t *testing.T) {
 	dir := t.TempDir()
 	for _, listen := range []string{"0.0.0.0:4000", "[::]:4000", "192.168.1.2:4000", "localhost:4000", ":4000"} {

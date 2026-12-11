@@ -118,12 +118,12 @@ func (in *Installation) place(ctx context.Context, opts InstallOptions) error {
 	if err := trustFolder(in.Paths.Program); err != nil {
 		return err
 	}
-	if err := copyFile(program, in.Paths.Executable()); err != nil {
-		return fmt.Errorf("service: copying the program: %w", err)
-	}
 	cfg, err := in.config(opts)
 	if err != nil {
 		return err
+	}
+	if err := copyFile(program, in.Paths.Executable()); err != nil {
+		return fmt.Errorf("service: copying the program: %w", err)
 	}
 	return writeConfig(in.Paths.ConfigFile(), cfg)
 }
@@ -144,38 +144,35 @@ func (in *Installation) config(opts InstallOptions) (Config, error) {
 		}
 		cfg.AccessSID = opts.DesktopUserSID
 	}
-	var old Config
-	haveOld := false
-	if read, err := ReadConfig(in.Paths.ConfigFile()); err == nil {
-		old, haveOld = read, true
-		if old.Local != "" {
-			cfg.Local = old.Local
-		}
-		if old.AccessSID != "" {
-			cfg.AccessSID = old.AccessSID
-		}
-		if opts.Port == 0 {
-			cfg.Listen = old.Listen
-		}
+	old, err := ReadConfig(in.Paths.ConfigFile())
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return Config{}, fmt.Errorf("service: reading previous configuration: %w", err)
 	}
-	if opts.Port > 0 {
+	if old.Local != "" {
+		cfg.Local = old.Local
+	}
+	if old.AccessSID != "" {
+		cfg.AccessSID = old.AccessSID
+	}
+	switch {
+	case opts.Port == 0:
+		cfg.Listen = old.Listen
+	case opts.Port > 0:
 		cfg.Listen = listenAddress(opts.Port)
 	}
-	return relyingParty(cfg, opts, old, haveOld), nil
+	return relyingParty(cfg, opts, old), nil
 }
 
 // relyingParty keeps the WebAuthn settings: the ones this install was given, or the earlier
 // installation's when this one names none.
-func relyingParty(cfg Config, opts InstallOptions, old Config, haveOld bool) Config {
+func relyingParty(cfg Config, opts InstallOptions, old Config) Config {
 	if opts.RPID != "" {
 		cfg.RPID = opts.RPID
 		cfg.Origins = opts.Origins
 		return cfg
 	}
-	if haveOld {
-		cfg.RPID = old.RPID
-		cfg.Origins = old.Origins
-	}
+	cfg.RPID = old.RPID
+	cfg.Origins = old.Origins
 	return cfg
 }
 
