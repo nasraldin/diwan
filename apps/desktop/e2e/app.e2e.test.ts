@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { DesktopApi } from "../src/main/api.js";
 import type { ControlPlaneStatus } from "../src/node/status.js";
-import { uninstallNode } from "../test/appnode.js";
+import { releaseNodeFixture, uninstallNode } from "../test/appnode.js";
 import { emptyAppDataDir, processesMentioning } from "../test/helpers.js";
 
 /**
@@ -108,6 +108,9 @@ describe("Diwan app on a fresh data folder", () => {
     async () => {
       const dataDir = await emptyAppDataDir();
       try {
+        await expect(releaseNodeFixture(join(dataDir, "nested"))).rejects.toThrow(
+          "Cannot release a node outside this Electron test run",
+        );
         const first = await launch(dataDir);
         const pushed: string[] = [];
         await first.page.exposeFunction("recordPhase", (phase: string) => pushed.push(phase));
@@ -160,8 +163,18 @@ describe("Diwan app on a fresh data folder", () => {
         const still = await fetch(`${status.serverUrl ?? ""}/v1/health`);
         expect(still.status).toBe(200);
 
-        const log = await readFile(join(dataDir, "node", "data", "logs", "node.log"), "utf8");
+        const nodeData = join(dataDir, "node", "data");
+        const logPath = join(nodeData, "logs", "node.log");
+        const log = await readFile(logPath, "utf8");
         expect(log).not.toContain(OWNER.password);
+        expect(await readdir(nodeData)).toContain("postgres");
+
+        await releaseNodeFixture(dataDir);
+        const retained = await readdir(nodeData);
+        expect(retained).toContain("supervisor");
+        expect(retained).not.toContain("postgres");
+        expect(retained).not.toContain("cache");
+        expect(await readFile(logPath, "utf8")).toContain(log);
       } finally {
         await uninstallNode(dataDir);
       }

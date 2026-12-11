@@ -12,7 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { ControlPlaneStatus, DesktopApi } from "../src/main/api.js";
 import { CONTROL_PLANE_CHANNELS } from "../src/main/channels.js";
-import { stopNode } from "../test/appnode.js";
+import { releaseNodeFixture } from "../test/appnode.js";
 import { emptyAppDataDir } from "../test/helpers.js";
 import { type RendererCoverage, collectRendererCoverage } from "../test/renderer-coverage.js";
 
@@ -77,7 +77,7 @@ async function finish(app: ElectronApplication, dataDir: string): Promise<void> 
   try {
     await close(app);
   } finally {
-    await stopNode(dataDir);
+    await releaseNodeFixture(dataDir);
   }
 }
 
@@ -791,7 +791,7 @@ describe("first run & sign-in", () => {
   describe("A2 On my server (both layouts)", () => {
     let app: ElectronApplication;
     let page: Page;
-    let dataDir: string;
+    let dataDir: string | undefined;
     let silent: Server;
     /** A port nothing listens on (bound, then closed). */
     let closed: Server;
@@ -824,9 +824,12 @@ describe("first run & sign-in", () => {
     }, 300_000);
 
     afterAll(async () => {
-      silent.close();
-      appServer.close();
-      await finish(app, dataDir);
+      silent?.close();
+      appServer?.close();
+      if (dataDir !== undefined) {
+        if (app !== undefined) await finish(app, dataDir);
+        else await releaseNodeFixture(dataDir);
+      }
     });
 
     const url = (server: Server) =>
@@ -939,7 +942,11 @@ describe("first run & sign-in", () => {
         if (client !== undefined && running.includes(client.app)) await close(client.app);
         if (running.includes(server.app)) await close(server.app);
       } finally {
-        await Promise.all([stopNode(serverDir), stopNode(clientDir)]);
+        try {
+          await releaseNodeFixture(serverDir);
+        } finally {
+          await releaseNodeFixture(clientDir);
+        }
       }
     }
   }, 360_000);
@@ -1017,7 +1024,11 @@ describe("first run & sign-in", () => {
         if (client !== undefined && running.includes(client.app)) await close(client.app);
         if (running.includes(server.app)) await close(server.app);
       } finally {
-        await Promise.all([stopNode(serverDir), stopNode(clientDir)]);
+        try {
+          await releaseNodeFixture(serverDir);
+        } finally {
+          await releaseNodeFixture(clientDir);
+        }
       }
     }
   }, 360_000);

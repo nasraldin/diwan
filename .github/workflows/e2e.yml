@@ -75,7 +75,7 @@ jobs:
       - name: Electron e2e
         if: steps.reach.outputs.run == 'true'
         env:
-          E2E_TMP: ${{ runner.temp }}/e2e
+          E2E_TMP: ${{ runner.temp }}/diwan-e2e-${{ github.run_id }}-${{ github.run_attempt }}
           E2E_KEEP_DATA: "1"
         run: |
           mkdir -p "$E2E_TMP"
@@ -88,8 +88,14 @@ jobs:
           name: desktop-e2e-screenshots-macos
           path: |
             apps/desktop/e2e/screenshots
-            ${{ runner.temp }}/e2e/**/logs/*.log
+            ${{ runner.temp }}/diwan-e2e-${{ github.run_id }}-${{ github.run_attempt }}/**/logs/*.log
           retention-days: 7
+
+      - name: Release this run's temporary data
+        if: always() && steps.reach.outputs.run == 'true'
+        env:
+          E2E_TMP: ${{ runner.temp }}/diwan-e2e-${{ github.run_id }}-${{ github.run_attempt }}
+        run: rm -rf -- "$E2E_TMP"
 
   desktop-linux:
     name: desktop (${{ matrix.platform }})
@@ -171,7 +177,7 @@ jobs:
       - name: Electron e2e
         if: steps.reach.outputs.run == 'true'
         env:
-          E2E_TMP: ${{ runner.temp }}/e2e
+          E2E_TMP: ${{ runner.temp }}/diwan-e2e-${{ github.run_id }}-${{ github.run_attempt }}
           E2E_KEEP_DATA: "1"
         run: |
           mkdir -p "$E2E_TMP"
@@ -184,8 +190,14 @@ jobs:
           name: desktop-e2e-screenshots-${{ matrix.artifact }}
           path: |
             apps/desktop/e2e/screenshots
-            ${{ runner.temp }}/e2e/**/logs/*.log
+            ${{ runner.temp }}/diwan-e2e-${{ github.run_id }}-${{ github.run_attempt }}/**/logs/*.log
           retention-days: 7
+
+      - name: Release this run's temporary data
+        if: always() && steps.reach.outputs.run == 'true'
+        env:
+          E2E_TMP: ${{ runner.temp }}/diwan-e2e-${{ github.run_id }}-${{ github.run_attempt }}
+        run: rm -rf -- "$E2E_TMP"
 
   desktop-windows:
     name: desktop (${{ matrix.platform }})

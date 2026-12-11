@@ -2003,6 +2003,7 @@ describe("desktop shell", () => {
       buffer: Buffer.from("This file is not an image."),
     });
     await editor.getByText(copy["workspaceSettings.photoInvalid"], { exact: true }).waitFor();
+    expect(await file.getAttribute("aria-invalid")).toBe("true");
 
     await file.setInputFiles(join(APP_DIR, "../../brand/desktop/linux/512x512.png"));
     await editor.waitFor({ state: "hidden" });
