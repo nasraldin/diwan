@@ -154,6 +154,23 @@ func TestFetchArchiveReturnsThePinnedFixtureFromTheSharedCache(t *testing.T) {
 	}
 }
 
+func TestFetchArchiveRejectsAFileInPlaceOfTheCacheDirectory(t *testing.T) {
+	cache := filepath.Join(t.TempDir(), "postgres-cache")
+	const existing = "keep this file"
+	if err := os.WriteFile(cache, []byte(existing), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	archive, err := FetchArchive(t.Context(), cache)
+	if err == nil || archive != "" {
+		t.Fatal("an unusable cache should fail without returning an archive")
+	}
+	contents, err := os.ReadFile(cache)
+	if err != nil || string(contents) != existing {
+		t.Fatalf("existing cache path changed after a failed download: %v", err)
+	}
+}
+
 func TestAValidJarWithoutAPostgresArchiveIsRefused(t *testing.T) {
 	var buf bytes.Buffer
 	jar := zip.NewWriter(&buf)
