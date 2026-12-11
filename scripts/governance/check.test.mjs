@@ -74,6 +74,74 @@ it("reports broken links in Arabic Markdown filenames", (t) => {
   assert.match(result.stderr, /docs\/دليل\.md:2: broken link missing\.md/);
 });
 
+it("checks each Mermaid fence after its frontmatter and reports source lines", (t) => {
+  const repo = fixture(t);
+  repo.write(
+    "docs/diagrams.md",
+    [
+      "# Diagram checks",
+      "```mermaid",
+      "---",
+      "title: Route",
+      "---",
+      "%% The type follows the comment.",
+      "flowchart LR",
+      "end[Invalid node name]",
+      "```",
+      "```mermaid",
+      "sequenceDiagram",
+      "A->>B: One; two",
+      "```",
+      "```mermaid",
+      "unknownDiagram",
+    ].join("\n"),
+  );
+  const result = repo.run();
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /docs\/diagrams\.md:8: "end" is a Mermaid keyword/);
+  assert.match(result.stderr, /docs\/diagrams\.md:12: ";" splits this sequenceDiagram line/);
+  assert.match(result.stderr, /docs\/diagrams\.md:14: Mermaid block starts with "unknownDiagram"/);
+  assert.match(result.stderr, /docs\/diagrams\.md:14: Mermaid block is not closed/);
+  assert.doesNotMatch(result.stderr, /docs\/diagrams\.md:2:/);
+});
+
+it("reports a dependency cycle and an unknown dependency in the actual plan check", (t) => {
+  const repo = fixture(t);
+  const plan = "docs/superpowers/plans/2026-11-10-platform-expansion/01-fixture.md";
+  const required = [
+    "### Files and ownership",
+    "### Interfaces",
+    "### Acceptance cases",
+    "### Implementation steps",
+    "### Failure and recovery boundary",
+  ];
+  repo.write(
+    plan,
+    [
+      "# Plan",
+      "## P01: Initial service",
+      "**Task key:** DIW-701",
+      "**Depends on:** P02",
+      ...required,
+      "## P02: Service health",
+      "**Task key:** DIW-702",
+      "**Depends on:** P01, P03",
+      ...required,
+    ].join("\n"),
+  );
+  const reference = plan.slice("docs/".length);
+  repo.write(
+    "docs/15-roadmap-and-tasks.md",
+    `# Roadmap\n| DIW-701 | [P01](${reference}) |\n| DIW-702 | [P02](${reference}) |\n`,
+  );
+  const result = repo.run();
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /P02 depends on unknown P03/);
+  assert.match(result.stderr, /dependency cycle: P01 -> P02 -> P01/);
+  assert.match(result.stderr, /has no row with a diagram link for P01/);
+  assert.doesNotMatch(result.stderr, /backlog maps|has no "### Interfaces"/);
+});
+
 it("reports malformed local links and keeps checking other headings", (t) => {
   const repo = fixture(t);
   repo.write(
