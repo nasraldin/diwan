@@ -57,31 +57,19 @@ func Archive() (string, bool) {
 // into cache (and checking its SHA-256) the first time. dir is created by renaming a complete
 // unpacked folder, so concurrent installers never see half of one.
 func Install(ctx context.Context, dir, cache string) (string, error) {
-	a, ok := archives[runtime.GOOS+"/"+runtime.GOARCH]
-	if !ok {
+	if _, ok := Archive(); !ok {
 		return "", fmt.Errorf("pgdist: no PostgreSQL build pinned for %s/%s", runtime.GOOS, runtime.GOARCH)
 	}
 	bin := filepath.Join(dir, "bin")
 	if _, err := os.Stat(Exe(bin, "pg_ctl")); err == nil {
 		return bin, nil
 	}
-	if err := os.MkdirAll(cache, 0o750); err != nil {
-		return "", err
-	}
 	if err := os.MkdirAll(filepath.Dir(dir), 0o750); err != nil {
 		return "", err
 	}
-	file := fmt.Sprintf("embedded-postgres-binaries-%s-%s.jar", a.name, Version)
-	jar := filepath.Join(cache, file)
-	if verify(jar, a.sha256) != nil {
-		source := fmt.Sprintf("https://repo.maven.apache.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-%s/%s/%s", a.name, Version, file)
-		if err := download(ctx, source, jar); err != nil {
-			return "", err
-		}
-		if err := verify(jar, a.sha256); err != nil {
-			_ = os.Remove(jar)
-			return "", err
-		}
+	jar, err := FetchArchive(ctx, cache)
+	if err != nil {
+		return "", err
 	}
 	partial, err := os.MkdirTemp(filepath.Dir(dir), "unpacking-")
 	if err != nil {
@@ -98,6 +86,31 @@ func Install(ctx context.Context, dir, cache string) (string, error) {
 		return "", err
 	}
 	return bin, nil
+}
+
+// FetchArchive returns the pinned PostgreSQL archive for this system, verified even on a cache hit.
+func FetchArchive(ctx context.Context, cache string) (string, error) {
+	a, ok := archives[runtime.GOOS+"/"+runtime.GOARCH]
+	if !ok {
+		return "", fmt.Errorf("pgdist: no PostgreSQL build pinned for %s/%s", runtime.GOOS, runtime.GOARCH)
+	}
+	file := fmt.Sprintf("embedded-postgres-binaries-%s-%s.jar", a.name, Version)
+	jar := filepath.Join(cache, file)
+	source := fmt.Sprintf("https://repo.maven.apache.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-%s/%s/%s", a.name, Version, file)
+	if err := cacheArchive(ctx, source, jar, a.sha256); err != nil {
+		return "", err
+	}
+	return jar, nil
+}
+
+func cacheArchive(ctx context.Context, source, jar, digest string) error {
+	if verify(jar, digest) == nil {
+		return nil
+	}
+	if err := os.MkdirAll(filepath.Dir(jar), 0o750); err != nil {
+		return err
+	}
+	return download(ctx, source, jar, digest)
 }
 
 func verify(file, want string) error {
@@ -121,7 +134,7 @@ func verify(file, want string) error {
 	return nil
 }
 
-func download(ctx context.Context, source, to string) error {
+func download(ctx context.Context, source, to, digest string) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, source, nil)
 	if err != nil {
 		return err
@@ -147,6 +160,9 @@ func download(ctx context.Context, source, to string) error {
 		return err
 	}
 	if err := f.Close(); err != nil {
+		return err
+	}
+	if err := verify(tmp, digest); err != nil {
 		return err
 	}
 	return os.Rename(tmp, to)

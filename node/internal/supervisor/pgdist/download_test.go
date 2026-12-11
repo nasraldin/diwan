@@ -3,6 +3,8 @@ package pgdist
 import (
 	"archive/zip"
 	"bytes"
+	"crypto/sha256"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -10,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 )
 
@@ -26,10 +29,11 @@ func TestTwoDownloadsAtOnceBothSucceed(t *testing.T) {
 	defer srv.Close()
 	dir := t.TempDir()
 	to := filepath.Join(dir, "archive.jar")
+	digest := fmt.Sprintf("%x", sha256.Sum256(body))
 	var wg sync.WaitGroup
 	errs := make([]error, 8)
 	for i := range errs {
-		wg.Go(func() { errs[i] = download(t.Context(), srv.URL, to) })
+		wg.Go(func() { errs[i] = download(t.Context(), srv.URL, to, digest) })
 	}
 	wg.Wait()
 	for i, err := range errs {
@@ -67,6 +71,9 @@ func TestDownloadPublishesOnlyACompleteArchive(t *testing.T) {
 		w.Header().Set("Content-Length", "1000")
 		_, _ = io.WriteString(w, "partial archive")
 	})
+	mux.HandleFunc("GET /wrong", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, "different complete archive")
+	})
 	server := httptest.NewServer(mux)
 	t.Cleanup(server.Close)
 
@@ -77,12 +84,13 @@ func TestDownloadPublishesOnlyACompleteArchive(t *testing.T) {
 	}
 	defer func() { _ = root.Close() }()
 	archive := filepath.Join(cache, "postgres.jar")
-	if err := download(t.Context(), server.URL+"/complete", archive); err != nil {
+	digest := fmt.Sprintf("%x", sha256.Sum256([]byte("complete archive")))
+	if err := download(t.Context(), server.URL+"/complete", archive, digest); err != nil {
 		t.Fatal(err)
 	}
-	for _, endpoint := range []string{"/partial", "/missing"} {
+	for _, endpoint := range []string{"/partial", "/missing", "/wrong"} {
 		t.Run(endpoint, func(t *testing.T) {
-			if err := download(t.Context(), server.URL+endpoint, archive); err == nil {
+			if err := download(t.Context(), server.URL+endpoint, archive, digest); err == nil {
 				t.Fatal("incomplete download succeeded")
 			}
 			content, err := root.ReadFile("postgres.jar")
@@ -94,6 +102,38 @@ func TestDownloadPublishesOnlyACompleteArchive(t *testing.T) {
 				t.Fatalf("partial download remained in the cache: %v, %v", entries, err)
 			}
 		})
+	}
+}
+
+func TestReusesTheVerifiedArchiveAndRefreshesCorruptCacheEntries(t *testing.T) {
+	const content = "pinned archive"
+	digest := fmt.Sprintf("%x", sha256.Sum256([]byte(content)))
+	var requests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		requests.Add(1)
+		_, _ = io.WriteString(w, content)
+	}))
+	t.Cleanup(server.Close)
+	archive := filepath.Join(t.TempDir(), "cache", "postgres.jar")
+	for range 2 {
+		if err := cacheArchive(t.Context(), server.URL, archive, digest); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := requests.Load(); got != 1 {
+		t.Fatalf("made %d requests for the same archive, want 1", got)
+	}
+	if err := os.WriteFile(archive, []byte("corrupt cached file"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := cacheArchive(t.Context(), server.URL, archive, digest); err != nil {
+		t.Fatal(err)
+	}
+	if got := requests.Load(); got != 2 {
+		t.Fatalf("made %d requests after replacing a damaged archive, want 2", got)
+	}
+	if err := verify(archive, digest); err != nil {
+		t.Fatal(err)
 	}
 }
 
