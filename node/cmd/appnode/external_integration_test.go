@@ -92,15 +92,17 @@ func TestExternalNodeMigratesAndKeepsItsOwnerAcrossRestart(t *testing.T) {
 
 func externalMCPTools(t *testing.T, origin string) []string {
 	t.Helper()
-	request := filepath.Join(t.TempDir(), "mcp-input")
-	if err := os.WriteFile(request, []byte(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`+"\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	input, err := os.Open(request)
+	input, err := os.CreateTemp(t.TempDir(), "mcp-input")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer func() { _ = input.Close() }()
+	if _, err := io.WriteString(input, `{"jsonrpc":"2.0","id":1,"method":"tools/list"}`+"\n"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := input.Seek(0, io.SeekStart); err != nil {
+		t.Fatal(err)
+	}
 	original := os.Stdin
 	os.Stdin = input
 	defer func() { os.Stdin = original }()
