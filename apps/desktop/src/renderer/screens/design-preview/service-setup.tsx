@@ -4,8 +4,10 @@ import {
   ChoiceCardGroup,
   InlineAlert,
   ProvisioningStep,
+  type ProvisioningStepProps,
   SegmentedControl,
   StepItem,
+  type StepItemState,
   TextField,
 } from "@diwan/ui";
 import { useState } from "react";
@@ -16,6 +18,16 @@ import { navigateWithinWorkflow } from "../../route.js";
 const stages = ["where", "register", "starting", "ready"] as const;
 type ServiceStage = (typeof stages)[number];
 const parts = ["register", "postgres", "temporal", "memory", "server", "runner"] as const;
+
+function stageState(index: number, active: number): StepItemState {
+  if (index === active) return "Current";
+  return index < active ? "Done" : "Upcoming";
+}
+
+function startupProgress(index: number, completed: number): ProvisioningStepProps["state"] {
+  if (index < completed) return "done";
+  return index === completed ? "running" : "pending";
+}
 
 export function ServiceSetupPreview(): React.JSX.Element {
   const { t } = useT();
@@ -36,7 +48,7 @@ export function ServiceSetupPreview(): React.JSX.Element {
               key={id}
               number={index + 1}
               label={t(`serviceFrames.${id}`)}
-              state={index === active ? "Current" : index < active ? "Done" : "Upcoming"}
+              state={stageState(index, active)}
               {...(index < active
                 ? {
                     onSelect: () => {
@@ -139,7 +151,7 @@ export function ServiceSetupPreview(): React.JSX.Element {
                     ? `controlPlane.component.${part}`
                     : `serviceFrames.part.${part}`,
                 )}
-                state={index < completed ? "done" : index === completed ? "running" : "pending"}
+                state={startupProgress(index, completed)}
               />
             ))}
             <CapsuleButton

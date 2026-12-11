@@ -82,13 +82,12 @@ function AssistantMenu({
   children,
 }: Readonly<{ title: string; children: ReactNode }>): React.JSX.Element {
   return (
-    <div
+    <fieldset
       className="dw-assistant-preview-menu dw-review-card dw-review-list"
-      role="group"
       aria-label={title}
     >
       {children}
-    </div>
+    </fieldset>
   );
 }
 

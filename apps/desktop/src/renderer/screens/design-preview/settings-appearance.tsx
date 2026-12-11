@@ -678,7 +678,7 @@ function ThemeEditor({
                           <bdi dir="ltr">{palette[key]}</bdi>
                         </button>
                         {colour === key && (
-                          <div className="dw-theme-editor__picker" role="group" aria-label={label}>
+                          <fieldset className="dw-theme-editor__picker" aria-label={label}>
                             <input
                               type="color"
                               aria-label={t("desktopTheme.pickColour", { colour: label })}
@@ -708,7 +708,7 @@ function ThemeEditor({
                             >
                               {t("common.done")}
                             </CapsuleButton>
-                          </div>
+                          </fieldset>
                         )}
                       </div>
                     }

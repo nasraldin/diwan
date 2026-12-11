@@ -353,9 +353,8 @@ export function TaskDiscussion(): React.JSX.Element {
           }}
         />
         {mention !== null && (
-          <div
+          <fieldset
             className="dw-review-card dw-review-list"
-            role="group"
             aria-label={t("lifecycle.discussion.mentions")}
           >
             {names
@@ -373,7 +372,7 @@ export function TaskDiscussion(): React.JSX.Element {
                   {allowed ? name : `${name} · ${t("taskFrames.noAccess")}`}
                 </CapsuleButton>
               ))}
-          </div>
+          </fieldset>
         )}
         <CapsuleButton variant="Prominent" type="submit" disabled={draft.trim() === ""}>
           {t("lifecycle.discussion.send")}
@@ -533,9 +532,8 @@ export function TaskDetailSheet({
         </div>
         <h2 className="dw-type-title-l dw-task-title">{t("workPreview.cancel")}</h2>
         {menu && (
-          <div
+          <fieldset
             className="dw-review-card dw-review-list dw-task-menu"
-            role="group"
             aria-label={t("taskFrames.more")}
           >
             {taskActions.map((id) => (
@@ -550,7 +548,7 @@ export function TaskDetailSheet({
                 {t(`taskFrames.menu.${id}`)}
               </CapsuleButton>
             ))}
-          </div>
+          </fieldset>
         )}
         {actionNote !== "" && (
           <InlineAlert tone="Info" title={actionNote} body={t("designPreview.sample")} />

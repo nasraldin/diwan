@@ -285,14 +285,11 @@ export function MembersPreview(): React.JSX.Element {
     }
   };
   const roleLabel = (role: MemberRole) => t(`membersPreview.role.${role}`);
-  const stateLabel = (state: MemberState) =>
-    t(
-      state === "accepted"
-        ? "membersFrames.accepted"
-        : state === "noMethod"
-          ? "membersFrames.cannotSignIn"
-          : `membersPreview.state.${state}`,
-    );
+  const stateLabel = (state: MemberState) => {
+    if (state === "accepted") return t("membersFrames.accepted");
+    if (state === "noMethod") return t("membersFrames.cannotSignIn");
+    return t(`membersPreview.state.${state}`);
+  };
   const eligible = members.filter((member) => member.role !== "owner" && member.state === "active");
   const candidate = eligible.find(({ id }) => id === replacement) ?? eligible[0];
 

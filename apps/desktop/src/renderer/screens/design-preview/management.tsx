@@ -363,11 +363,10 @@ export function AgentsPreview({
                     ? "agentScenes.implementer"
                     : "agentScenes.role." + (profileNames[id] ? "builder" : id),
                 ),
-                <div
+                <fieldset
                   key="chain"
                   className="dw-agent-preview-chain"
                   aria-label={t("agentScenes.chain")}
-                  role="group"
                 >
                   {[profile.primary, ...profile.fallbacks].map((account, index) => (
                     <span key={account} title={account}>
@@ -376,7 +375,7 @@ export function AgentsPreview({
                       <span className="dw-visually-hidden">{account}</span>
                     </span>
                   ))}
-                </div>,
+                </fieldset>,
                 <bdi key="routing">{profile.skills ? (skillsByRole[id] ?? 1) : 0}</bdi>,
                 <bdi key="approval">{profile.concurrency}</bdi>,
                 <bdi key="limit" dir="ltr">{`$${profile.budget}`}</bdi>,

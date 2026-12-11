@@ -139,8 +139,11 @@ export function LicencesExample({
               const { id, status, end, detail, tone } = licence;
               const override = installed[id];
               const hasLicence = override ?? (status !== "noNeed" && status !== "missing");
-              const currentStatus =
-                override === true ? "valid" : override === false ? "missing" : status;
+              const overrideStatus = override ? "valid" : "missing";
+              const overrideTone = override ? "success" : "neutral";
+              const currentStatus = override === undefined ? status : overrideStatus;
+              const statusTone = override === undefined ? tone : overrideTone;
+              const originalEnd = /^\d/.test(end) ? end : t(end);
               return (
                 <LicenceCard
                   key={id}
@@ -155,8 +158,8 @@ export function LicencesExample({
                       ? "systemRound.licence.noNeed"
                       : `systemControls.licence.${currentStatus}`,
                   )}
-                  statusTone={override === true ? "success" : override === false ? "neutral" : tone}
-                  ends={override === true ? "2027-11-20" : /^\d/.test(end) ? end : t(end)}
+                  statusTone={statusTone}
+                  ends={override === true ? "2027-11-20" : originalEnd}
                   unlocks={t(detail)}
                   primaryActionLabel={t(
                     hasLicence ? "systemRound.licence.replace" : "systemControls.licence.add",

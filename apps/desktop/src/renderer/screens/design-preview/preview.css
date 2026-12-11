@@ -63,6 +63,16 @@
   min-inline-size: 0;
 }
 
+fieldset:is(.dw-review-card, .dw-theme-editor__picker, .dw-agent-preview-chain) {
+  margin: 0;
+  min-inline-size: 0;
+}
+
+fieldset.dw-agent-preview-chain {
+  border: 0;
+  padding: 0;
+}
+
 .dw-review-card :is(p, h2, h3) {
   margin: 0;
 }
@@ -2279,7 +2289,7 @@
   position: relative;
 }
 
-.dw-language-menu > [role="group"] {
+.dw-language-menu > fieldset {
   position: absolute;
   z-index: 2;
   inset-inline-end: 0;

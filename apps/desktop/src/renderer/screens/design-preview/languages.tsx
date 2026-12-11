@@ -438,11 +438,8 @@ export function LanguagesPreview(): React.JSX.Element {
                     (title) => (
                       <section key={title} className="dw-review-fields" aria-label={title}>
                         <SectionHeader label={title} />
-                        <div
-                          className="dw-review-card dw-review-list"
-                          role="status"
-                          aria-label={t("common.loading")}
-                        >
+                        <div className="dw-review-card dw-review-list">
+                          <output className="dw-visually-hidden">{t("common.loading")}</output>
                           {["first", "second", "third"].map((row) => (
                             <Skeleton key={row} shape="row" />
                           ))}
@@ -1321,9 +1318,8 @@ export function LanguagesPreview(): React.JSX.Element {
                                 <bdi lang={previewDevice}>{languageNames[previewDevice]}</bdi>
                               </CapsuleButton>
                               {languageMenu && (
-                                <div
+                                <fieldset
                                   className="dw-review-card dw-review-list"
-                                  role="group"
                                   aria-label={t("shell.language")}
                                 >
                                   {packs
@@ -1347,7 +1343,7 @@ export function LanguagesPreview(): React.JSX.Element {
                                   <CapsuleButton variant="Plain" onClick={goHome}>
                                     {label("manage")}
                                   </CapsuleButton>
-                                </div>
+                                </fieldset>
                               )}
                             </div>
                           }

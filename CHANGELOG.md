@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Assistive technology reads the name of each group in the theme colour picker, the Assistant choices, and the language and task controls ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The onboarding reference opens its location choices with keyboard focus on the selected option ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - When an onboarding connection attempt fails, any new server address already typed in the conversation stays in the message field ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Assistive technology announces the Linux and Windows window buttons as one group ([#161](https://github.com/nasraldin/diwan/pull/161)).

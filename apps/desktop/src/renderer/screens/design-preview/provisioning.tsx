@@ -3,6 +3,7 @@ import {
   InlineAlert,
   ModalShell,
   ProvisioningStep,
+  type ProvisioningStepProps,
   StepItem,
   TextField,
 } from "@diwan/ui";
@@ -34,6 +35,22 @@ const work = [
 ] as const;
 const durations = ["1.2 s", "3.8 s", "0.6 s", "0.9 s", "1.4 s", "0.5 s", "12 s", "0.8 s"];
 
+function initialRepository(draft: ProjectDraft | undefined): string {
+  if (draft === undefined) return "ajrly";
+  return draft.mode === "import" ? draft.remote : draftSlug(draft);
+}
+
+function stepProgress(
+  state: State,
+  index: number,
+  runningIndex: number,
+): ProvisioningStepProps["state"] {
+  if (state === "ready") return "done";
+  if (state === "failed") return index === 0 ? "failed" : "pending";
+  if (index < runningIndex) return "done";
+  return index === runningIndex ? "running" : "pending";
+}
+
 export function ProvisioningPreview({
   draft,
   onBoard,
@@ -47,9 +64,7 @@ export function ProvisioningPreview({
   const [state, setState] = useState<State>("running");
   const [open, setOpen] = useState(true);
   const [renaming, setRenaming] = useState(false);
-  const [repo, setRepo] = useState(
-    draft === undefined ? "ajrly" : draft.mode === "import" ? draft.remote : draftSlug(draft),
-  );
+  const [repo, setRepo] = useState(() => initialRepository(draft));
   const [source, setSource] = useState<"new" | "import">(
     draft?.mode === "import" ? "import" : "new",
   );
@@ -144,14 +159,7 @@ export function ProvisioningPreview({
             </header>
             <div className="dw-review-list">
               {projectWork.map((key, index) => {
-                const progress =
-                  state === "ready" || (state === "running" && index < runningIndex)
-                    ? "done"
-                    : state === "running" && index === runningIndex
-                      ? "running"
-                      : state === "failed" && index === 0
-                        ? "failed"
-                        : "pending";
+                const progress = stepProgress(state, index, runningIndex);
                 let label: string;
                 if (key === "repo") {
                   if (localOnly) {

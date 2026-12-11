@@ -2997,13 +2997,18 @@ describe("desktop shell", () => {
     await expect.poll(() => accent.getAttribute("aria-expanded")).toBe("false");
     await accent.click();
 
-    const hex = editor.getByRole("textbox", { name: copy["desktopTheme.hex"] });
+    const picker = editor.getByRole("group", {
+      name: copy["desktopTheme.colour.accent"],
+      exact: true,
+    });
+    const hex = picker.getByRole("textbox", { name: copy["desktopTheme.hex"] });
     const save = editor.getByRole("button", { name: copy["desktopTheme.save"], exact: true });
     await hex.fill("invalid");
     await expect.poll(() => save.isEnabled()).toBe(false);
-    await editor.locator('input[type="color"]').fill("#225588");
+    await picker.locator('input[type="color"]').fill("#225588");
     await expect.poll(() => hex.inputValue()).toBe("#225588");
     await hex.press("Enter");
+    await picker.waitFor({ state: "hidden" });
     await expect.poll(() => accent.getAttribute("aria-expanded")).toBe("false");
     await editor
       .getByRole("textbox", { name: copy["installation.name"], exact: true })
