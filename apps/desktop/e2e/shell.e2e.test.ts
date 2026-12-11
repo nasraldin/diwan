@@ -1938,7 +1938,10 @@ describe("desktop shell", () => {
     const pane = settings.locator(".dw-settings-pane");
     const instructionsLabel = copy["extraSettings.instructions"];
     const instructionDialog = page.getByRole("dialog", { name: instructionsLabel, exact: true });
-    const edit = pane.getByRole("button", { name: copy["wizard.review.edit"], exact: true });
+    const edit = pane
+      .locator(".dw-settings-row")
+      .filter({ has: page.getByText(instructionsLabel, { exact: true }) })
+      .getByRole("button", { name: copy["wizard.review.edit"], exact: true });
     const instructions = instructionDialog.getByRole("textbox", { name: instructionsLabel });
     const draft = "Ask for the change log before planning a deployment.";
     await edit.click();
