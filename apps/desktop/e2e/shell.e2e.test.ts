@@ -2570,8 +2570,10 @@ describe("desktop shell", () => {
 
   it("keeps a specification draft when leaving the editor and keeps its text out of other specifications", async () => {
     const copy = catalogs.en;
-    await openDesktopPage("#/board/specifications");
     const surface = page.locator(".dw-desktop-workflow");
+    await openDesktopPage("#/home");
+    await surface.waitFor({ state: "hidden" });
+    await openDesktopPage("#/board/specifications");
     const button = (label: string) => surface.getByRole("button", { name: label, exact: true });
     const editDraft = () => button(copy["common.continue"]).click();
     const description = surface.getByRole("textbox", { name: copy["lifecycle.spec.describe"] });
@@ -3880,6 +3882,67 @@ describe("desktop shell", () => {
     expect(await input.isEnabled()).toBe(true);
   });
 
+  it("keeps the Assistant scope until a local folder is successfully selected", async () => {
+    if (app === undefined) throw new Error("The desktop app has not started");
+    const copy = catalogs.en;
+    const surface = page.locator(".dw-assistant-preview");
+    await openDesktopPage("#/home");
+    await surface.waitFor({ state: "hidden" });
+    await openDesktopPage("#/assistant");
+    await surface
+      .locator(".dw-assistant-preview-scenes")
+      .getByLabel(copy["languagesPreview.scenario"])
+      .selectOption("connections");
+    const project = surface.getByRole("button", { name: /^Work · .*Ajrly/u });
+    const scopes = surface.getByRole("group", { name: copy["assistantPreview.control.scope"] });
+    const local = scopes.getByRole("button", { name: copy["assistantScenes.scope.folder"] });
+    const picker = await app.evaluateHandle(({ dialog }, directory) => {
+      const original = Reflect.getOwnPropertyDescriptor(dialog, "showOpenDialog");
+      let calls = 0;
+      dialog.showOpenDialog = () => {
+        calls += 1;
+        if (calls === 1) return Promise.resolve({ canceled: true, filePaths: [] });
+        if (calls === 2) return Promise.reject(new Error("The test picker could not open"));
+        return Promise.resolve({ canceled: false, filePaths: [directory] });
+      };
+      return {
+        calls: () => calls,
+        restore: () => {
+          if (original === undefined) Reflect.deleteProperty(dialog, "showOpenDialog");
+          else Reflect.defineProperty(dialog, "showOpenDialog", original);
+        },
+      };
+    }, dataDir);
+    try {
+      await project.click();
+      await local.click();
+      await expect.poll(() => picker.evaluate(({ calls }) => calls())).toBe(1);
+      await project.waitFor();
+
+      await project.click();
+      await local.click();
+      await page.getByText(copy["wizard.code.pickerError"], { exact: true }).waitFor();
+      await project.waitFor();
+
+      await project.click();
+      await local.click();
+      const folder = surface.getByRole("button", { name: dataDir, exact: true });
+      await folder.waitFor();
+      await folder.click();
+      await expect.poll(() => local.getAttribute("aria-pressed")).toBe("true");
+      await scopes.getByRole("button", { name: /^Work Every project$/u }).click();
+      await surface
+        .getByRole("button", { name: copy["assistantScenes.scope.work"], exact: true })
+        .waitFor();
+      expect(await folder.count()).toBe(0);
+    } finally {
+      await picker.evaluate(({ restore }) => {
+        restore();
+      });
+      await picker.dispose();
+    }
+  });
+
   it("requires handoff confirmation and resets the conversation to its initial layout", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/assistant/handoff");
@@ -4151,6 +4214,36 @@ describe("desktop shell", () => {
     expect(
       await Promise.all([labels, agents, priorities, search].map((field) => field.inputValue())),
     ).toEqual(["", "", "", ""]);
+  });
+
+  it("keeps the selected work items when they are hidden by a filter or the Board view", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/board/work-items");
+    const surface = page.locator(".dw-desktop-workflow");
+    const listTab = surface.getByRole("tab", { name: copy["workPreview.list"], exact: true });
+    await listTab.click();
+    const table = surface.getByRole("table", { name: copy["workPreview.tasks"] });
+    const select = (key: string) =>
+      table.getByRole("row").filter({ hasText: key }).getByRole("checkbox");
+    const refund = select("AJR-147");
+    const receipt = select("AJR-151");
+    const search = surface.getByLabel(copy["workPreview.search"], { exact: true });
+    await refund.press("Space");
+    await receipt.press("Space");
+    await search.fill("AJR-151");
+    await refund.waitFor({ state: "hidden" });
+    expect(await receipt.isChecked()).toBe(true);
+    await search.clear();
+    expect(await refund.isChecked()).toBe(true);
+    await surface.getByRole("tab", { name: copy["nav.board"], exact: true }).click();
+    await table.waitFor({ state: "hidden" });
+    await listTab.click();
+    expect(await refund.isChecked()).toBe(true);
+    expect(await receipt.isChecked()).toBe(true);
+    await receipt.press("Space");
+    expect(await refund.isChecked()).toBe(true);
+    expect(await receipt.isChecked()).toBe(false);
+    await refund.press("Space");
   });
 
   it("keeps incomplete cards out of Ready and In progress through the move control", async () => {

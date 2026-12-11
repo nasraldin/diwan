@@ -45,6 +45,8 @@ A push to main updates the configured project. For a PR the workflow uses a priv
 
 In the workflow log, open **Report quality gate and new-code coverage** for the gate, whole-project coverage, changed-code coverage, and the open issue count on that revision. A stacked PR can report zero new conditions after its base advances. When that happens, record the changed lines and branches exercised by the native test report against the exact Git merge base, with the commit IDs and denominator. A zero denominator supplies no coverage percentage.
 
+The PR's merge base and the default project's new-code period can cover different changes. Before merging a PR intended to fix a failed default-branch gate, compare its coverage with the failing condition and period shown on the default project's Quality Gate page. A private analysis against the same historical baseline can verify this before merge. Whole-project coverage is a separate measure shown in the same report.
+
 The first-run Electron suite releases each finished installation before starting the next case. It uninstalls the isolated node, frees its database and PostgreSQL cache, and keeps the node logs and process records. Cases that test relaunch and reconnect keep their data until their final assertion. The macOS and Linux desktop jobs then upload failure artifacts and remove only the temporary directory created for that job attempt.
 
 The merge-base scan uses the base commit’s exact committer timestamp in UTC for `sonar.projectDate`. The workflow searches analyses from that UTC day for the exact merge-base revision, so later scans do not displace the baseline.
