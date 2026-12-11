@@ -101,7 +101,8 @@ var probes = []probe{
 			var status struct {
 				LoggedIn bool `json:"loggedIn"`
 			}
-			return json.Unmarshal([]byte(c.run(command, "auth", "status", "--json").Stdout), &status) == nil && status.LoggedIn
+			result := c.run(command, "auth", "status", "--json")
+			return result.Code == 0 && json.Unmarshal([]byte(result.Stdout), &status) == nil && status.LoggedIn
 		},
 	},
 	{

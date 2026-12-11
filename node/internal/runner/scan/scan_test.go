@@ -141,18 +141,17 @@ func TestReportsGitAtTheCheckoutAttributeSourceBoundary(t *testing.T) { // scan.
 	}
 }
 
-func TestMarksGitBefore241AsOutdatedAndACLIThatFailsOrHangsAsMissingOrSignedOut(t *testing.T) { // scan.test.ts
+func TestReportsUsableVersionsAndRefusesFailedSignInResults(t *testing.T) { // scan.test.ts
 	skipOnWindows(t)
 	bin, home := t.TempDir(), t.TempDir()
 	tool(t, bin, "git", map[string]answer{"--version": ok("git version 2.39.5")})
 	// Installed, but `--version` fails: not usable, so missing.
 	tool(t, bin, "codex", map[string]answer{"--version": fails("boom")})
-	// Signed-in probe hangs: counts as signed out once the timeout passes.
-	script := "#!/bin/sh\nif [ \"$1\" = \"--version\" ]; then echo \"2.1.4\"; exit 0; fi\nsleep 30\n"
-	if err := writeExecutable(filepath.Join(bin, "claude"), script); err != nil {
-		t.Fatal(err)
-	}
-	tools := byName(Tools(t.Context(), Options{Env: []string{"PATH=" + bin}, Home: home, GOOS: "linux", Timeout: 2 * time.Second}))
+	tool(t, bin, "claude", map[string]answer{
+		"--version":          ok("2.1.4"),
+		"auth status --json": fails(`{"loggedIn": true}`),
+	})
+	tools := byName(Tools(t.Context(), Options{Env: []string{"PATH=" + bin}, Home: home, GOOS: "linux"}))
 	for name, want := range map[string]string{
 		"git":         "git git 2.39.5 outdated",
 		"codex":       "codex agent null missing",
@@ -168,11 +167,14 @@ func TestMarksGitBefore241AsOutdatedAndACLIThatFailsOrHangsAsMissingOrSignedOut(
 func TestDoesNotWaitForAProbeThatIgnoresSIGTERM(t *testing.T) { // scan.test.ts
 	skipOnWindows(t)
 	bin := t.TempDir()
-	if err := writeExecutable(filepath.Join(bin, "git"), "#!/bin/sh\ntrap '' TERM\nsleep 30\n"); err != nil {
+	if err := writeExecutable(filepath.Join(bin, "git"), "#!/bin/sh\ntrap '' TERM\nexec /bin/sleep 30\n"); err != nil {
 		t.Fatal(err)
 	}
 	started := time.Now()
-	tools := Tools(t.Context(), Options{Env: []string{"PATH=" + bin}, Home: bin, GOOS: "linux", Timeout: 300 * time.Millisecond})
+	tools := Tools(t.Context(), Options{Env: []string{"PATH=" + bin}, Home: bin, GOOS: "linux", Timeout: 2 * time.Second})
+	if took := time.Since(started); took < 2*time.Second {
+		t.Errorf("the probe exited before its timeout after %s", took)
+	}
 	if took := time.Since(started); took > 5*time.Second {
 		t.Errorf("the scan took %s", took)
 	}

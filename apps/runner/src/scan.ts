@@ -60,6 +60,7 @@ const PROBES: readonly Probe[] = [
     // `claude auth status` prints JSON with `loggedIn` (Claude Code 2.x).
     signedIn: async (command, { run }) => {
       const result = await run(command, ["auth", "status", "--json"]);
+      if (result.code !== 0) return false;
       try {
         return (JSON.parse(result.stdout) as { loggedIn?: unknown }).loggedIn === true;
       } catch {
