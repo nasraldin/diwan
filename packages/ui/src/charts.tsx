@@ -368,6 +368,30 @@ function firstSelectableDay(weeks: readonly (readonly HeatmapCell[])[]) {
   return { week, day };
 }
 
+export function activityDateTarget(
+  weeks: readonly (readonly HeatmapCell[])[],
+  week: number,
+  day: number,
+  key: string,
+): { week: number; day: number } | undefined {
+  switch (key) {
+    case "ArrowLeft":
+      return { week: week - 1, day };
+    case "ArrowRight":
+      return { week: week + 1, day };
+    case "ArrowUp":
+      return { week, day: day - 1 };
+    case "ArrowDown":
+      return { week, day: day + 1 };
+    case "Home":
+      return { week: weeks.findIndex((cells) => Boolean(cells[day]?.title)), day };
+    case "End":
+      return { week: weeks.findLastIndex((cells) => Boolean(cells[day]?.title)), day };
+    default:
+      return undefined;
+  }
+}
+
 /** *Activity Heatmap* (library 136:2376): chronological weeks × 7 days using chart/heat/1–4. */
 export function ActivityHeatmap({
   weeks,
@@ -384,34 +408,12 @@ export function ActivityHeatmap({
   const grid = useRef<HTMLDivElement>(null);
 
   function moveFocus(event: KeyboardEvent<HTMLButtonElement>, week: number, day: number): void {
-    let nextWeek = week;
-    let nextDay = day;
-    switch (event.key) {
-      case "ArrowLeft":
-        nextWeek -= 1;
-        break;
-      case "ArrowRight":
-        nextWeek += 1;
-        break;
-      case "ArrowUp":
-        nextDay -= 1;
-        break;
-      case "ArrowDown":
-        nextDay += 1;
-        break;
-      case "Home":
-        nextWeek = 0;
-        break;
-      case "End":
-        nextWeek = weeks.length - 1;
-        break;
-      default:
-        return;
-    }
+    const target = activityDateTarget(weeks, week, day, event.key);
+    if (target === undefined) return;
     event.preventDefault();
     grid.current
       ?.querySelector<HTMLButtonElement>(
-        `button[data-week="${String(nextWeek)}"][data-day="${String(nextDay)}"]`,
+        `button[data-week="${String(target.week)}"][data-day="${String(target.day)}"]`,
       )
       ?.focus();
   }

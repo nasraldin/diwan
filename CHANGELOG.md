@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Home and End reach the first or last available date on the same weekday in the activity calendar, even when a week is incomplete ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Correcting a language import clears the previous error while keeping the draft intact ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The runner removes its temporary key file when a write fails. The Compose server builds with the repository’s pinned Go toolchain ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The machine scan reports Claude Code as signed out when its sign-in check fails ([#161](https://github.com/nasraldin/diwan/pull/161)).

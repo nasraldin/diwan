@@ -1,3 +1,4 @@
+import { activityDateTarget } from "./charts.js";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
@@ -164,6 +165,31 @@ describe("appearance cards", () => {
 });
 
 describe("charts", () => {
+  it("moves to the first and last available date in a weekday row with incomplete weeks", () => {
+    const weeks = [
+      [{ level: 2, title: "Monday" }, { level: 0 }],
+      [
+        { level: 1, title: "Monday" },
+        { level: 1, title: "Tuesday" },
+      ],
+      [
+        { level: 0, title: "Monday" },
+        { level: 0, title: "Tuesday" },
+      ],
+      [{ level: 1, title: "Monday" }],
+    ] as const;
+
+    expect(activityDateTarget(weeks, 2, 1, "Home")).toEqual({ week: 1, day: 1 });
+    expect(activityDateTarget(weeks, 1, 1, "End")).toEqual({ week: 2, day: 1 });
+    expect(activityDateTarget(weeks, 1, 0, "Home")).toEqual({ week: 0, day: 0 });
+    expect(activityDateTarget(weeks, 1, 0, "End")).toEqual({ week: 3, day: 0 });
+    expect(activityDateTarget(weeks, 1, 1, "ArrowLeft")).toEqual({ week: 0, day: 1 });
+    expect(activityDateTarget(weeks, 1, 1, "ArrowRight")).toEqual({ week: 2, day: 1 });
+    expect(activityDateTarget(weeks, 1, 1, "ArrowUp")).toEqual({ week: 1, day: 0 });
+    expect(activityDateTarget(weeks, 1, 0, "ArrowDown")).toEqual({ week: 1, day: 1 });
+    expect(activityDateTarget(weeks, 1, 1, "Enter")).toBeUndefined();
+  });
+
   it("makes named activity cells selectable without adding tab stops to display-only cells", () => {
     const weeks = [[{ level: 2, title: "Monday, 2 runs" }, { level: 0 }]] as const;
     const readOnly = html(<ActivityHeatmap title="Activity" weeks={weeks} />);

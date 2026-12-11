@@ -1676,11 +1676,29 @@ describe("desktop shell", () => {
     await page.getByRole("button", { name: copy["usageFrames.weekly"], exact: true }).click();
     const totals = table.getByRole("cell");
     await expect.poll(() => totals.count()).toBe(lastWeek + 1);
-    const sum = (await totals.allTextContents()).reduce((value, count) => value + Number(count), 0);
-    await page
-      .getByRole("button", { name: copy["management.usage.cumulative"], exact: true })
-      .click();
+    const weeklyCounts = (await totals.allTextContents()).map(Number);
+    const sum = weeklyCounts.reduce((value, count) => value + count, 0);
+    const cumulative = page.getByRole("button", {
+      name: copy["management.usage.cumulative"],
+      exact: true,
+    });
+    await cumulative.click();
     await expect.poll(() => totals.last().textContent()).toBe(String(sum));
+
+    await page.getByRole("button", { name: copy["management.usage.table"], exact: true }).click();
+    const trend = page.getByRole("img", { name: copy["management.usage.cumulative"], exact: true });
+    const path = trend.locator("polyline");
+    await expect
+      .poll(async () => (await path.getAttribute("points"))?.split(" ").length)
+      .toBe(weeklyCounts.length);
+
+    await page.getByRole("button", { name: copy["usageFrames.weekly"], exact: true }).click();
+    const weekly = page.locator(".dw-bar-chart__col");
+    await expect.poll(() => weekly.count()).toBe(weeklyCounts.length);
+    await weekly.last().hover();
+    await expect
+      .poll(() => weekly.last().locator(".dw-chart-tooltip").textContent())
+      .toBe(String(weeklyCounts.at(-1)));
   });
 
   it("reads the running node and runner capacity from System", async () => {
