@@ -4,6 +4,8 @@ Platform CI uses the persistent `ci-macos` [Tart](https://tart.run) guest for th
 
 After Verify passes, GitHub queues the macOS jobs until an online runner has that label. Compare the queued job's labels with the runner inventory. If the matching registration is offline while the VM is running, check HTTPS from inside the guest with `tart exec ci-macos /usr/bin/curl --head --connect-timeout 6 --max-time 10 https://github.com`. A working host connection does not establish that the Softnet guest can reach GitHub.
 
+If HTTPS still times out, check the guest's default route and compare its subnet with the rules in `sudo /sbin/pfctl -a com.apple.internet-sharing/shared_v4 -s nat` on the Mac. Check `/usr/sbin/sysctl -n net.inet.ip.forwarding` while the guest is running. A matching NAT rule still needs IPv4 forwarding to move packets from the VM bridge to the Mac's uplink. If forwarding is disabled and macOS prevents restarting its Network Sharing service, schedule a host restart with the operator. After login, verify guest HTTPS, the exact GitHub runner registration and a completed macOS job.
+
 ## Disposable JIT runner
 
 The one-job launcher registers runners with GitHub's built-in labels and serves workflows that select those labels.
