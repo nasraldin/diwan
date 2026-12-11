@@ -1392,6 +1392,15 @@ describe("desktop shell", () => {
     const copy = catalogs.en;
     const wizard = page.locator("dialog.dw-project-wizard[open]");
 
+    await openDesktopPage("#/home");
+    await page
+      .locator(".dw-sidebar")
+      .getByRole("button", { name: copy["wizard.nav"], exact: true })
+      .click();
+    await wizard.getByRole("heading", { name: copy["wizard.mode.heading"], exact: true }).waitFor();
+    await page.keyboard.press("Escape");
+    await wizard.waitFor({ state: "hidden" });
+
     await openDesktopPage("#/projects/prepare");
     await wizard.getByRole("heading", { name: copy["wizard.mode.heading"], exact: true }).waitFor();
     expect(await wizard.locator('input[type="radio"]').count()).toBeGreaterThan(1);
@@ -1669,7 +1678,12 @@ describe("desktop shell", () => {
   it("reads the running node and runner capacity from System", async () => {
     const copy = catalogs.en;
     const health = (await apiJson("/v1/health")) as { version: string };
-    await openDesktopPage("#/system");
+    await openDesktopPage("#/home");
+    await page
+      .locator(".dw-sidebar")
+      .getByRole("button", { name: copy["nav.system"], exact: true })
+      .click();
+    await page.waitForURL((url) => url.hash === "#/system");
     const panel = page.getByRole("tabpanel");
     const processes = panel.getByRole("table", { name: copy["installation.processes"] });
     const api = processes.getByRole("row").filter({ hasText: copy["system.apiStatus"] });
