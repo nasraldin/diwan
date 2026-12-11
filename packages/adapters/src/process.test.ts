@@ -283,6 +283,31 @@ describe("AgentProcess", () => {
     },
   );
 
+  it.skipIf(process.platform === "win32")(
+    "confirms the group is gone when it exits between a successful probe and a kill",
+    async () => {
+      const agent = await start("process.exit(0)");
+      await collect(agent);
+      const real = process.kill.bind(process);
+      let probes = 0;
+      const kill = vi.spyOn(process, "kill").mockImplementation((pid, signal) => {
+        if (pid !== -agent.pid) return real(pid, signal);
+        if (signal === 0) {
+          probes++;
+          if (probes > 2) return true;
+          throw Object.assign(new Error("kill EPERM"), { code: "EPERM" });
+        }
+        throw Object.assign(new Error("kill ESRCH"), { code: "ESRCH" });
+      });
+      try {
+        await expect(agent.terminate(50)).resolves.toMatchObject({ code: 0 });
+        expect(kill).toHaveBeenCalledWith(-agent.pid, "SIGKILL");
+      } finally {
+        kill.mockRestore();
+      }
+    },
+  );
+
   it("R8: a line with no newline is split at the line limit and never buffers past the cap", async () => {
     // 8 MiB with no newline at all, then a short line.
     const agent = await start(

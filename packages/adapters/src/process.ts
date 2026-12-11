@@ -1,4 +1,5 @@
 import { type ChildProcess, spawn } from "node:child_process";
+import { setInterval as ticks } from "node:timers/promises";
 
 import type { OutputStream } from "./adapter.js";
 
@@ -379,11 +380,15 @@ export class AgentProcess {
     // macOS answers EPERM for a group of zombies, so ask again for a short while: ESRCH means
     // gone; members we may signal get SIGKILL; still refused at the end means members we may
     // not signal remain.
-    const deadline = Date.now() + REAP_WAIT_MS;
-    while (this.state() === "denied" && Date.now() < deadline) {
-      if (this.probeAfterDenial() === "ok") process.kill(-this.pid, "SIGKILL");
-      if (this.state() !== "denied") break;
-      await new Promise((resolve) => setTimeout(resolve, 25).unref());
+    const deadline = performance.now() + REAP_WAIT_MS;
+    const retry = () => {
+      if (this.state() !== "denied" || performance.now() >= deadline) return false;
+      if (this.probeAfterDenial() === "ok") this.send("SIGKILL");
+      return this.state() === "denied";
+    };
+    if (!retry()) return;
+    for await (const _tick of ticks(25, undefined, { ref: false })) {
+      if (!retry()) break;
     }
   }
 

@@ -245,6 +245,98 @@ function AssistantTranscript({
   );
 }
 
+function AssistantLayout({
+  open,
+  full,
+  paused,
+  example,
+  depth,
+  providerLabel,
+  transcript,
+  footer,
+  onDock,
+  onExpand,
+  onClose,
+  onModeChange,
+}: Readonly<{
+  open: boolean;
+  full: boolean;
+  paused: boolean;
+  example: Example;
+  depth: "quick" | "deep";
+  providerLabel: string;
+  transcript: ReactNode;
+  footer: ReactNode;
+  onDock: () => void;
+  onExpand: () => void;
+  onClose: () => void;
+  onModeChange: (mode: "quick" | "deep") => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const homeState = paused ? "paused" : "ready";
+  return (
+    <div className="dw-assistant-preview-layout" data-panel={(open && !full) || undefined}>
+      {full ? (
+        <div className="dw-review-section dw-assistant-full">
+          <PreviewHeading title={t("assistant.title")}>
+            <CapsuleButton variant="Plain" onClick={onDock}>
+              {t("terminalPreview.dock")}
+            </CapsuleButton>
+          </PreviewHeading>
+          {transcript}
+          {footer}
+        </div>
+      ) : (
+        <>
+          <HomePreview key={homeState} initial={homeState} backdrop compact={open} />
+          {open && (
+            <SidePanelShell
+              className="dw-assistant-preview-panel"
+              activeTab="assistant"
+              onSelectTab={(tab) => {
+                if (tab === "inbox") openExample("inbox");
+              }}
+              inboxLabel={t("inbox.title")}
+              inboxCount={5}
+              assistantLabel={t("assistant.title")}
+              onExpand={onExpand}
+              expandLabel={t("terminalPreview.expand")}
+              onClose={onClose}
+              closeLabel={t("common.close")}
+              header={
+                <AssistantHeader
+                  title={t("assistantScenes.persona")}
+                  mode={example === "basic" ? "basic" : depth}
+                  providerLabel={providerLabel}
+                  modeLabels={{
+                    quick: t("assistantScenes.quick"),
+                    deep: t("assistantPreview.choice.deep"),
+                    basic: t("assistantFrames.basic"),
+                  }}
+                  onModeChange={onModeChange}
+                />
+              }
+              footer={footer}
+            >
+              {example === "offline" && (
+                <InlineAlert tone="Warning" title={t("assistantPreview.offline")} />
+              )}
+              {example === "basic" && (
+                <InlineAlert
+                  tone="Info"
+                  title={t("assistantFrames.basic")}
+                  body={t("assistantFrames.basicBody")}
+                />
+              )}
+              {transcript}
+            </SidePanelShell>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
 export function AssistantPreview({
   initialDraft = "",
 }: Readonly<{ initialDraft?: string }> = {}): React.JSX.Element {
@@ -777,81 +869,26 @@ export function AssistantPreview({
 
   return (
     <div className="dw-review-section dw-assistant-preview">
-      <div className="dw-assistant-preview-layout" data-panel={(open && !full) || undefined}>
-        {full ? (
-          <div className="dw-review-section dw-assistant-full">
-            <PreviewHeading title={t("assistant.title")}>
-              <CapsuleButton
-                variant="Plain"
-                onClick={() => {
-                  setFull(false);
-                }}
-              >
-                {t("terminalPreview.dock")}
-              </CapsuleButton>
-            </PreviewHeading>
-            {transcript}
-            {footer}
-          </div>
-        ) : (
-          <>
-            <HomePreview
-              key={decision === "accepted" ? "paused" : "active"}
-              initial={decision === "accepted" ? "paused" : "ready"}
-              backdrop
-              compact={open}
-            />
-            {open && (
-              <SidePanelShell
-                className="dw-assistant-preview-panel"
-                activeTab="assistant"
-                onSelectTab={(tab) => {
-                  if (tab === "inbox") openExample("inbox");
-                }}
-                inboxLabel={t("inbox.title")}
-                inboxCount={5}
-                assistantLabel={t("assistant.title")}
-                onExpand={() => {
-                  setFull(true);
-                }}
-                expandLabel={t("terminalPreview.expand")}
-                onClose={() => {
-                  setOpen(false);
-                }}
-                closeLabel={t("common.close")}
-                header={
-                  <AssistantHeader
-                    title={label("persona")}
-                    mode={example === "basic" ? "basic" : depth}
-                    providerLabel={providerLabel}
-                    modeLabels={{
-                      quick: label("quick"),
-                      deep: t("assistantPreview.choice.deep"),
-                      basic: t("assistantFrames.basic"),
-                    }}
-                    onModeChange={(next) => {
-                      setDepth(next);
-                    }}
-                  />
-                }
-                footer={footer}
-              >
-                {example === "offline" && (
-                  <InlineAlert tone="Warning" title={t("assistantPreview.offline")} />
-                )}
-                {example === "basic" && (
-                  <InlineAlert
-                    tone="Info"
-                    title={t("assistantFrames.basic")}
-                    body={t("assistantFrames.basicBody")}
-                  />
-                )}
-                {transcript}
-              </SidePanelShell>
-            )}
-          </>
-        )}
-      </div>
+      <AssistantLayout
+        open={open}
+        full={full}
+        paused={decision === "accepted"}
+        example={example}
+        depth={depth}
+        providerLabel={providerLabel}
+        transcript={transcript}
+        footer={footer}
+        onDock={() => {
+          setFull(false);
+        }}
+        onExpand={() => {
+          setFull(true);
+        }}
+        onClose={() => {
+          setOpen(false);
+        }}
+        onModeChange={setDepth}
+      />
       <div className="dw-review-actions dw-assistant-preview-scenes">
         <label className="dw-select-field">
           {t("languagesPreview.scenario")}

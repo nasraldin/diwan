@@ -163,6 +163,70 @@ function SampleEnrollment({
   );
 }
 
+function WorkspaceSetupConversation({
+  ownerName,
+  draftPrompt,
+  message,
+  drafted,
+  ask,
+  onOpenDraft,
+}: Readonly<{
+  ownerName: string;
+  draftPrompt: string;
+  message: string;
+  drafted: boolean;
+  ask: (text: string, draft?: boolean) => void;
+  onOpenDraft: () => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const adviceKey =
+    message === t("workspaceFrames.askBalanced")
+      ? "workspaceFrames.balancedAnswer"
+      : "workspaceFrames.githubAnswer";
+  return (
+    <div className="dw-review-fields dw-workspace-setup-dock__conversation">
+      {!message && (
+        <ChatBubble sender="assistant">
+          {t("workspaceFrames.assistantWelcome", { name: ownerName })}
+        </ChatBubble>
+      )}
+      {message && (
+        <>
+          <ChatBubble sender="owner">{message}</ChatBubble>
+          <ChatBubble sender="assistant">
+            {drafted ? t("workspaceFrames.assistantDraft", { template: "Next.js" }) : t(adviceKey)}
+          </ChatBubble>
+          {drafted && (
+            <CapsuleButton onClick={onOpenDraft}>{t("projectFrames.openDraft")}</CapsuleButton>
+          )}
+        </>
+      )}
+      {!drafted && (
+        <>
+          <SuggestionChip
+            label={t("workspaceFrames.askProject")}
+            onClick={() => {
+              ask(draftPrompt);
+            }}
+          />
+          <SuggestionChip
+            label={t("workspaceFrames.askBalanced")}
+            onClick={() => {
+              ask(t("workspaceFrames.askBalanced"), false);
+            }}
+          />
+          <SuggestionChip
+            label={t("workspaceFrames.askGitHub")}
+            onClick={() => {
+              ask(t("workspaceFrames.askGitHub"), false);
+            }}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
 export function WorkspaceSetupPreview({
   accountDraft = false,
 }: Readonly<{ accountDraft?: boolean }> = {}): React.JSX.Element {
@@ -200,10 +264,6 @@ export function WorkspaceSetupPreview({
   const [provision, setProvision] = useState<ProjectDraft>();
   const workspace = activeWorkspace?.name ?? t("projectFrames.workspaceName");
   const draftPrompt = t("workspaceFrames.assistantPrompt", { template: "Next.js" });
-  const adviceKey =
-    message === t("workspaceFrames.askBalanced")
-      ? "workspaceFrames.balancedAnswer"
-      : "workspaceFrames.githubAnswer";
 
   function finish(item: Step): void {
     setComplete((previous) => (previous.includes(item) ? previous : [...previous, item]));
@@ -816,54 +876,16 @@ export function WorkspaceSetupPreview({
                   />
                 }
               >
-                <div className="dw-review-fields dw-workspace-setup-dock__conversation">
-                  {!message && (
-                    <ChatBubble sender="assistant">
-                      {t("workspaceFrames.assistantWelcome", { name: ownerName })}
-                    </ChatBubble>
-                  )}
-                  {message && (
-                    <>
-                      <ChatBubble sender="owner">{message}</ChatBubble>
-                      <ChatBubble sender="assistant">
-                        {drafted
-                          ? t("workspaceFrames.assistantDraft", { template: "Next.js" })
-                          : t(adviceKey)}
-                      </ChatBubble>
-                      {drafted && (
-                        <CapsuleButton
-                          onClick={() => {
-                            setWizard({ draft: reviewDraft, step: "review" });
-                          }}
-                        >
-                          {t("projectFrames.openDraft")}
-                        </CapsuleButton>
-                      )}
-                    </>
-                  )}
-                  {!drafted && (
-                    <>
-                      <SuggestionChip
-                        label={t("workspaceFrames.askProject")}
-                        onClick={() => {
-                          ask(draftPrompt);
-                        }}
-                      />
-                      <SuggestionChip
-                        label={t("workspaceFrames.askBalanced")}
-                        onClick={() => {
-                          ask(t("workspaceFrames.askBalanced"), false);
-                        }}
-                      />
-                      <SuggestionChip
-                        label={t("workspaceFrames.askGitHub")}
-                        onClick={() => {
-                          ask(t("workspaceFrames.askGitHub"), false);
-                        }}
-                      />
-                    </>
-                  )}
-                </div>
+                <WorkspaceSetupConversation
+                  ownerName={ownerName}
+                  draftPrompt={draftPrompt}
+                  message={message}
+                  drafted={drafted}
+                  ask={ask}
+                  onOpenDraft={() => {
+                    setWizard({ draft: reviewDraft, step: "review" });
+                  }}
+                />
               </SidePanelShell>
             </div>
           )}

@@ -15,7 +15,7 @@ import {
   Tag,
   TextField,
 } from "@diwan/ui";
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 
 import { useT } from "../../i18n.js";
 import { navigateWithinWorkflow } from "../../route.js";
@@ -244,6 +244,70 @@ function UsagePeriodPicker({
   );
 }
 
+function UsageHistory({
+  display,
+  frame,
+  data,
+  subscriptions,
+  api,
+}: Readonly<{
+  display: "daily" | "cumulative" | "table";
+  frame: Pick<
+    ComponentProps<typeof BarChart>,
+    | "state"
+    | "emptyTitle"
+    | "emptyBody"
+    | "errorTitle"
+    | "errorMessage"
+    | "unavailableMessage"
+    | "retryLabel"
+    | "onRetry"
+  >;
+  data: ComponentProps<typeof BarChart>["data"];
+  subscriptions: number;
+  api: number;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const label = (id: string) => t(`usageScenes.${id}`);
+  const historyTitle = display === "daily" ? label("perDay") : t("management.usage.cumulative");
+  const showTotal = frame.state === "ready" || frame.state === "unavailable";
+  const historyValue = showTotal ? { value: money(subscriptions + api) } : {};
+  return display === "table" && frame.state === "ready" ? (
+    <InstallationTable
+      label={label("perDay")}
+      columns={[t("usageFrames.date"), t("usage.kpi.cost")]}
+      rows={data.map(({ label, displayValue }) => ({
+        id: label,
+        cells: [
+          label,
+          <bdi key="cost" dir="ltr">
+            {displayValue}
+          </bdi>,
+        ],
+      }))}
+    />
+  ) : (
+    <BarChart
+      {...frame}
+      title={historyTitle}
+      {...historyValue}
+      data={data}
+      series={[
+        {
+          key: "subscriptions",
+          label: `${t("usage.billing.subscriptions")} · ${money(subscriptions)}`,
+          colorToken: 1,
+        },
+        {
+          key: "api",
+          label: `${t("usage.billing.api")} · ${money(api)}`,
+          colorToken: 2,
+        },
+      ]}
+    />
+  );
+}
+
 export function UsagePreview({
   initialTab,
 }: Readonly<{ initialTab?: string | undefined }> = {}): React.JSX.Element {
@@ -322,8 +386,6 @@ export function UsagePreview({
       setState("ready");
     },
   };
-  const historyTitle = display === "daily" ? label("perDay") : t("management.usage.cumulative");
-  const historyValue = !empty && !loading && state !== "error" ? { value: money(total) } : {};
   const showBudget = tab === "budget";
   const ajrlySpend = showBudget ? 25 : 6.2;
   const canEditBudget = showBudget && project !== "auvra";
@@ -433,40 +495,13 @@ export function UsagePreview({
             <UsageMetrics rows={metricRows} loading={loading} empty={empty} />
             <div className="dw-usage-overview-columns">
               <div className="dw-review-fields">
-                {display === "table" && state === "ready" ? (
-                  <InstallationTable
-                    label={label("perDay")}
-                    columns={[t("usageFrames.date"), t("usage.kpi.cost")]}
-                    rows={data.map(({ label, displayValue }) => ({
-                      id: label,
-                      cells: [
-                        label,
-                        <bdi key="cost" dir="ltr">
-                          {displayValue}
-                        </bdi>,
-                      ],
-                    }))}
-                  />
-                ) : (
-                  <BarChart
-                    {...frame}
-                    title={historyTitle}
-                    {...historyValue}
-                    data={data}
-                    series={[
-                      {
-                        key: "subscriptions",
-                        label: `${t("usage.billing.subscriptions")} · ${money(subscriptions)}`,
-                        colorToken: 1,
-                      },
-                      {
-                        key: "api",
-                        label: `${t("usage.billing.api")} · ${money(api)}`,
-                        colorToken: 2,
-                      },
-                    ]}
-                  />
-                )}
+                <UsageHistory
+                  display={display}
+                  frame={frame}
+                  data={data}
+                  subscriptions={subscriptions}
+                  api={api}
+                />
                 {loading && (
                   <p className="dw-type-caption">
                     <output>{label("loadingUsage")}</output>

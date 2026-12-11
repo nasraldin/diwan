@@ -83,6 +83,8 @@ export function AssistantHandoffPreview(): React.JSX.Element {
           variant="Glass"
           onClick={() => {
             setVisible(false);
+            setExpanded(false);
+            setEffort("fast");
             setStep("empty");
             setDraft("");
             setFirstQuestion("");

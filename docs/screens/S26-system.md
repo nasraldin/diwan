@@ -182,3 +182,5 @@ Not designed. It follows with the iOS app after release 1 ([ADR-0031](../adr/003
 The desktop System screen shows Processes, Resources, Licences and Modules. Process and machine rows use existing node data. Figures the current node does not report are marked unavailable. **System controls** in the design previews shows inline process and module details alongside the tables, centered confirmations, editable resource limits and hardware warnings, a catalogue of sample licences, and the full-page module install and update review. The preview simulates licence validation and system actions with local example data. The desktop frame audit records all 26 entries at 1440 × 900 and 1000 × 760 in both languages and themes. [Frame audit](../design/desktop-frame-audit.md#11--system-s26)
 
 The update review is available on the Local models example, which supplies the new version and changed permissions.
+
+In the Resources preview, the hardware-change scenario shows a new proposal whenever the sample memory differs from the last proposed configuration, including a change back to the smaller machine.

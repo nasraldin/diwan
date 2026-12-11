@@ -60,3 +60,4 @@ First composer-control frames (DIW-769, in progress), section `77:2`: node ids a
 ## Desktop UI on this branch
 
 The Assistant preview opens beside Home or in a full conversation view. Sample states show linked answers, fallback, task replies, pause confirmation and account setup. Composer controls open menus for models and account limits, effort, scope, machine, autonomy and Connections. The preview shows attachment and voice states with session-local examples.
+Resetting the handoff preview clears the conversation and returns to the docked layout with its default reasoning mode. Closing the panel alone preserves the conversation.

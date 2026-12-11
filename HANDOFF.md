@@ -1,5 +1,13 @@
 # Handoff · DIW-747 / DIW-748
 
+## Latest verification
+
+- The published SonarQube scan of `1a2b966e` measured 76.8% whole-project coverage, 76.0% changed-code coverage, and 25 open findings. Its other GitHub checks passed, including CodeQL, Scorecard, packaging, and platform tests on Linux, macOS and Windows. The isolated macOS runner reached GitHub with HTTP 200 over Apple NAT after the host reboot.
+- The local scan of `e6f86f2d` measured 77.9% whole-project coverage and 22 open findings using fresh pinned workspace tests, fresh Go tests and Electron coverage, and unchanged files from the earlier native platform reports. The full Linux Electron suite passed 93 tests. This scan did not measure changed-code coverage. GitHub has not analysed this local revision.
+- The next local batch simplifies the flagged Assistant, Members, Automation, Run, Usage and workspace setup views. Nine Electron workflow tests passed together, including the Assistant handoff confirmation and reset, provider source links, separate workspace budget limits and both directions of the resource hardware change.
+- The subprocess regression reproduced an ESRCH failure during cleanup when the process group exited between the probe and the signal. All 21 process tests passed after the fix. The full verification and updated preflight are pending.
+- PR #161 remains draft. Whole-project coverage must exceed 80%, findings still need resolution, and the final candidate requires green CI and SonarQube. Main still reports 65.1% whole-project coverage.
+
 ## Done
 
 - The changes are in draft [PR #161](https://github.com/nasraldin/diwan/pull/161).

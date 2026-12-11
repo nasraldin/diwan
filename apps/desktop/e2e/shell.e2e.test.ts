@@ -1956,6 +1956,61 @@ describe("desktop shell", () => {
     await work.getByText(active, { exact: true }).waitFor();
   });
 
+  it("keeps workspace budget warnings accurate while limits are edited separately", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/app/usage/activity");
+    const usage = page.locator(".dw-desktop-workflow");
+    const table = usage.getByRole("table", {
+      name: copy["appFrames.usageByWorkspace"],
+      exact: true,
+    });
+    const dialog = page.getByRole("dialog", { name: copy["appPreview.setLimits"], exact: true });
+    const limit = dialog.getByRole("spinbutton", { name: copy["management.usage.budget"] });
+    const save = dialog.getByRole("button", { name: copy["common.save"], exact: true });
+    const warning = usage.getByRole("alert");
+    const workspaceRow = (workspace: string) =>
+      table.getByRole("row").filter({
+        has: page.getByRole("rowheader", { name: workspace, exact: true }),
+      });
+    const edit = (workspace: string) =>
+      workspaceRow(workspace)
+        .getByRole("button", {
+          name: copy["appFrames.workspaceActions"].replace("{workspace}", workspace),
+          exact: true,
+        })
+        .click();
+    const change = async (workspace: string, amount: string) => {
+      await edit(workspace);
+      await limit.fill(amount);
+      await save.click();
+      await dialog.waitFor({ state: "hidden" });
+    };
+    const warningFor = (workspace: string) =>
+      warning.getByText(copy["appFrames.limitTitle"].replace("{workspace}", workspace), {
+        exact: true,
+      });
+
+    const meter = (workspace: string) => workspaceRow(workspace).locator("meter");
+    await expect.poll(() => meter("Work").getAttribute("max")).toBe("250");
+    await edit("Work");
+    await limit.fill("");
+    await save.click();
+    expect(await dialog.isVisible()).toBe(true);
+    await limit.fill("100.50");
+    await save.click();
+    await warningFor("Work").waitFor();
+    expect(await meter("Home").getAttribute("max")).toBe("100");
+
+    await change("Home", "50");
+    await warningFor("Work").waitFor();
+    await change("Work", "250");
+    await warningFor("Home").waitFor();
+    await change("Home", "0");
+    await warningFor("Home").waitFor({ state: "hidden" });
+    expect(await meter("Home").count()).toBe(0);
+    expect(await meter("Work").getAttribute("max")).toBe("250");
+  });
+
   it("shows the signed-in owner in installation Members", async () => {
     const copy = catalogs.en;
     const owner = Owner.parse(await apiJson("/v1/owner"));
@@ -3065,6 +3120,85 @@ describe("desktop shell", () => {
     );
   });
 
+  it("requires handoff confirmation and resets the conversation to its initial layout", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/assistant/handoff");
+    const surface = page.locator(".dw-desktop-workflow");
+    const dock = surface.locator(".dw-assistant-example-dock");
+    const ask = surface.getByRole("button", { name: copy["assistant.ask"], exact: true });
+    await ask.click();
+    await dock.getByRole("button", { name: copy["terminalPreview.expand"], exact: true }).click();
+    await dock
+      .getByRole("button", { name: copy["assistantHandoff.blockedQuestion"], exact: true })
+      .click();
+    await dock.getByRole("button", { name: "7f3c", exact: true }).waitFor();
+    const offer = dock.getByRole("button", { name: copy["assistantHandoff.give"], exact: true });
+    await offer.click();
+    const confirm = dock.getByRole("button", {
+      name: copy["assistantHandoff.confirm"],
+      exact: true,
+    });
+    const composer = dock.getByRole("textbox", { name: copy["assistant.title"], exact: true });
+    expect(await composer.isEnabled()).toBe(false);
+    await dock.getByRole("button", { name: copy["common.cancel"], exact: true }).click();
+    await expect.poll(() => confirm.count()).toBe(0);
+    expect(await composer.isEnabled()).toBe(true);
+    expect(await dock.getByRole("button", { name: "8a21", exact: true }).count()).toBe(0);
+
+    await offer.click();
+    await confirm.click();
+    await dock.getByRole("button", { name: "8a21", exact: true }).waitFor();
+    expect(await dock.locator(".dw-answered-by").allTextContents()).toEqual([
+      copy["assistantHandoff.claude"],
+      copy["assistantHandoff.claude"],
+    ]);
+    await dock
+      .getByRole("button", { name: copy["assistantHandoff.progressQuestion"], exact: true })
+      .click();
+    await dock.getByText(copy["assistantHandoff.progress"]).waitFor();
+    expect(await dock.locator(".dw-answered-by").last().innerText()).toContain(
+      copy["assistantHandoff.codex"],
+    );
+
+    await dock.getByRole("button", { name: copy["common.close"], exact: true }).click();
+    await dock.waitFor({ state: "hidden" });
+    await surface.getByRole("button", { name: copy["designPreview.reset"], exact: true }).click();
+    await ask.click();
+    await dock.getByText(copy["assistant.greeting"], { exact: true }).waitFor();
+    expect(await dock.getAttribute("data-expanded")).toBeNull();
+    expect(await dock.getByText(copy["assistantHandoff.progress"]).count()).toBe(0);
+  });
+
+  it("links a fallback reply to its sources and opens the selected project draft", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/assistant");
+    const surface = page.locator(".dw-assistant-preview");
+    const scenario = surface
+      .locator(".dw-assistant-preview-scenes")
+      .getByLabel(copy["languagesPreview.scenario"]);
+    const transcript = surface.locator(".dw-assistant-transcript");
+    await scenario.selectOption("fallback");
+    await transcript.getByText(copy["assistantFrames.switched"], { exact: true }).waitFor();
+    await transcript.getByText(copy["assistantScenes.fallbackReply"], { exact: true }).waitFor();
+    expect(await transcript.locator(".dw-answered-by").innerText()).toBe("Codex");
+    const task = transcript.getByRole("button", { name: "AJR-142", exact: true });
+    await task.waitFor();
+
+    await scenario.selectOption("project");
+    expect(await task.count()).toBe(0);
+    expect(
+      await transcript.getByText(copy["assistantFrames.switched"], { exact: true }).count(),
+    ).toBe(0);
+    await transcript
+      .getByRole("button", { name: copy["assistantFrames.openDraft"], exact: true })
+      .click();
+    await page.waitForURL((url) => url.hash === "#/projects/create");
+    const wizard = page.getByRole("dialog", { name: copy["wizard.title"], exact: true });
+    await wizard.waitFor();
+    await openDesktopPage("#/home");
+    await wizard.waitFor({ state: "hidden" });
+  });
+
   it("keeps incomplete and dependent tasks from starting when reviewing a plan", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/board/plan/new");
@@ -3626,6 +3760,18 @@ describe("desktop shell", () => {
   it("requires minimum memory allocations and confirms the settings after a restart decision", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/system/controls?section=resources");
+    const control = page.locator(".dw-system-controls");
+    const scenario = control.getByLabel(copy["languagesPreview.scenario"]);
+    const proposal = control.getByRole("button", { name: copy["systemRound.newProposal"] });
+    const changed = control.getByText(copy["systemRound.hardwareChanged"], { exact: true });
+    await scenario.selectOption("hardware");
+    await changed.waitFor();
+    await proposal.click();
+    await changed.waitFor({ state: "hidden" });
+    await scenario.selectOption("hardware");
+    await changed.waitFor();
+    await proposal.click();
+    await changed.waitFor({ state: "hidden" });
     const panel = page.getByRole("tabpanel", { name: copy["installation.resources"] });
     const postgres = panel.getByRole("spinbutton", {
       name: copy["systemRound.limitFor"].replace("{component}", "postgres"),

@@ -476,6 +476,31 @@ function RunSummaryDialog({
   );
 }
 
+function runDetails(handoff: boolean) {
+  if (handoff) {
+    return {
+      task: "AJR-149",
+      titleKey: "referencePreview.calendarApi",
+      branch: "agent/ajr-149",
+      amount: "$0.31",
+      elapsed: "31:04",
+      nextCheckpoint: "13:31",
+      progress: { met: 1, total: 4 },
+      events: runEvents.slice(0, 4),
+    };
+  }
+  return {
+    task: "AJR-147",
+    titleKey: "referencePreview.refundRules",
+    branch: "agent/ajr-147",
+    amount: "$0.42",
+    elapsed: "12:41",
+    nextCheckpoint: "14:02",
+    progress: { met: 3, total: 5 },
+    events: runEvents,
+  };
+}
+
 export function RunPreview({
   initialTab = "timeline",
   embedded = false,
@@ -505,12 +530,9 @@ export function RunPreview({
   const failed = state === "failed";
   const status = runStatus[state];
   const locked = state === "done" || failed || handoff;
-  const task = handoff ? "AJR-149" : "AJR-147";
-  const title = t(handoff ? "referencePreview.calendarApi" : "referencePreview.refundRules");
-  const branch = handoff ? "agent/ajr-149" : "agent/ajr-147";
-  const amount = handoff ? "$0.31" : "$0.42";
-  const progress = handoff ? { met: 1, total: 4 } : { met: 3, total: 5 };
-  const events = handoff ? runEvents.slice(0, 4) : runEvents;
+  const { task, titleKey, branch, amount, elapsed, nextCheckpoint, progress, events } =
+    runDetails(handoff);
+  const title = t(titleKey);
   const closeDialog = (open: boolean) => {
     if (!open) setDialog(null);
   };
@@ -587,7 +609,7 @@ export function RunPreview({
         </div>
         <div className="dw-review-actions">
           <bdi dir="ltr">
-            {handoff ? "31:04" : "12:41"} · {amount}
+            {elapsed} · {amount}
           </bdi>
           {!locked && state !== "paused" && (
             <CapsuleButton
@@ -876,7 +898,7 @@ export function RunPreview({
             <KeyValueRow label={t("workPreview.checkpoint")} value={<bdi dir="ltr">a3f9c21</bdi>} />
             <KeyValueRow
               label={t("runScenes.started")}
-              value={<bdi dir="ltr">{handoff ? "13:31" : "14:02"}</bdi>}
+              value={<bdi dir="ltr">{nextCheckpoint}</bdi>}
             />
             <KeyValueRow label={t("runFrames.cost")} value={<bdi dir="ltr">{amount}</bdi>} />
           </SettingsGroup>

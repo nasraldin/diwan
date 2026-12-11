@@ -8,7 +8,7 @@ import {
   TextField,
   Toggle,
 } from "@diwan/ui";
-import { type ReactNode, useState } from "react";
+import { type Dispatch, type ReactNode, type SetStateAction, useState } from "react";
 
 import { useT } from "../../i18n.js";
 import {
@@ -610,6 +610,218 @@ function ChoiceSelect({
   );
 }
 
+function AutomationEditor({
+  draft,
+  setDraft,
+  onBack,
+  onSave,
+}: Readonly<{
+  draft: AutomationDraft;
+  setDraft: Dispatch<SetStateAction<AutomationDraft>>;
+  onBack: () => void;
+  onSave: () => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const label = (key: string) => t(`lifecycleFrames.automation.${key}`);
+  const isEvent = draft.trigger === "event";
+  const startsRun = draft.action === "run";
+  const select = (
+    field: keyof AutomationDraft,
+    title: string,
+    choices: readonly (readonly [string, string])[],
+  ) => (
+    <ChoiceSelect
+      label={title}
+      value={draft[field]}
+      choices={choices}
+      onChange={(value) => {
+        setDraft((current) => ({ ...current, [field]: value }));
+      }}
+    />
+  );
+  const text = (field: keyof AutomationDraft, title: string, type = "text") => (
+    <TextField
+      type={type}
+      label={title}
+      value={draft[field]}
+      onChange={(event) => {
+        const value = event.currentTarget.value;
+        setDraft((current) => ({ ...current, [field]: value }));
+      }}
+    />
+  );
+  return (
+    <div className="dw-review-section dw-lifecycle-editor">
+      <LifecycleHeading
+        screen="automations"
+        title={draft.name || t("lifecycle.automations.new")}
+        body={t("lifecycle.automations.editor")}
+      >
+        <PreviewBack onClick={onBack} />
+      </LifecycleHeading>
+      <PreviewRows
+        title={label("when")}
+        rows={[
+          {
+            title: t("lifecycle.automations.trigger"),
+            end: (
+              <ChoiceSelect
+                label={t("lifecycle.automations.trigger")}
+                value={draft.trigger}
+                choices={[
+                  ["schedule", t("lifecycle.automations.schedule")],
+                  ["event", t("lifecycle.automations.eventTrigger")],
+                ]}
+                onChange={(value) => {
+                  setDraft((current) => ({
+                    ...current,
+                    trigger: value,
+                    action: value === "event" ? "task" : "run",
+                    target: value === "event" ? "bug" : "builder",
+                    limit: value === "event" ? "20" : "1",
+                  }));
+                }}
+              />
+            ),
+          },
+          ...(isEvent
+            ? [
+                {
+                  title: label("event"),
+                  end: select("event", label("event"), [
+                    ["labelled", t("lifecycle.automations.labelled")],
+                    ["opened", label("issueOpened")],
+                  ]),
+                },
+                { title: t("lifecycle.automations.onlyIf"), description: draft.notes },
+              ]
+            : [
+                {
+                  title: label("days"),
+                  description: (
+                    <bdi dir="ltr">
+                      {draft.time} · {draft.timezone}
+                    </bdi>
+                  ),
+                  end: (
+                    <div className="dw-review-actions">
+                      {select("schedule", label("days"), [
+                        ["weekly", label("mondays")],
+                        ["nightly", label("daily")],
+                      ])}
+                      {text("time", t("lifecycle.automations.time"), "time")}
+                      {select("timezone", label("timezone"), [
+                        ["Europe/London", "Europe/London"],
+                        ["UTC", "UTC"],
+                      ])}
+                    </div>
+                  ),
+                },
+                {
+                  title: label("missed"),
+                  end: select("missed", label("missed"), [
+                    ["once", label("runOnce")],
+                    ["skip", label("skip")],
+                  ]),
+                },
+              ]),
+        ]}
+      />
+      <PreviewRows
+        title={label("action")}
+        rows={[
+          {
+            title: label("action"),
+            end: (
+              <ChoiceSelect
+                label={label("action")}
+                value={draft.action}
+                choices={[
+                  ["run", label("startRun")],
+                  ["task", label("createWork")],
+                ]}
+                onChange={(value) => {
+                  setDraft((current) => ({
+                    ...current,
+                    action: value,
+                    target: value === "run" ? "builder" : "bug",
+                  }));
+                }}
+              />
+            ),
+          },
+          startsRun
+            ? {
+                title: label("agent"),
+                end: select("target", label("agent"), [
+                  ["builder", t("planPreview.role.builder")],
+                  ["reviewer", t("management.role.reviewer")],
+                ]),
+              }
+            : {
+                title: label("type"),
+                end: select("target", label("type"), [
+                  ["bug", label("bug")],
+                  ["task", label("task")],
+                ]),
+              },
+          ...(isEvent
+            ? [
+                {
+                  title: label("duplicate"),
+                  description: label("duplicateLead"),
+                  end: label("skip"),
+                },
+              ]
+            : []),
+        ]}
+      />
+      <div className="dw-review-card dw-review-fields">
+        {text("name", t("lifecycle.automations.name"))}
+        <TextArea
+          label={t(isEvent ? "lifecycle.automations.onlyIf" : "lifecycle.automations.prompt")}
+          value={draft.notes}
+          rows={2}
+          onChange={(event) => {
+            const notes = event.currentTarget.value;
+            setDraft((current) => ({ ...current, notes }));
+          }}
+        />
+      </div>
+      <PreviewRows
+        title={label("limits")}
+        rows={[
+          ...(!isEvent
+            ? [
+                {
+                  title: label("budget"),
+                  description: label("budgetLead"),
+                  end: text("budget", label("budget"), "number"),
+                },
+              ]
+            : []),
+          {
+            title: label(isEvent ? "monthly" : "concurrent"),
+            end: text("limit", label(isEvent ? "monthly" : "concurrent"), "number"),
+          },
+          { title: label("policy"), description: label("policyLead") },
+        ]}
+      />
+      <CapsuleButton
+        variant="Prominent"
+        disabled={
+          !draft.name.trim() ||
+          Number(draft.limit) < 1 ||
+          (!isEvent && (Number(draft.budget) < 1 || !draft.time))
+        }
+        onClick={onSave}
+      >
+        {t("lifecycle.save")}
+      </CapsuleButton>
+    </div>
+  );
+}
+
 export function AutomationsPreview(): React.JSX.Element {
   const { t } = useT();
   const [view, setView] = useState<"list" | "editor" | "templates" | "empty">("list");
@@ -696,202 +908,8 @@ export function AutomationsPreview(): React.JSX.Element {
   }
 
   if (view === "editor") {
-    const isEvent = draft.trigger === "event";
-    const startsRun = draft.action === "run";
-    const select = (
-      field: keyof AutomationDraft,
-      title: string,
-      choices: readonly (readonly [string, string])[],
-    ) => (
-      <ChoiceSelect
-        label={title}
-        value={draft[field]}
-        choices={choices}
-        onChange={(value) => {
-          setDraft((current) => ({ ...current, [field]: value }));
-        }}
-      />
-    );
-    const text = (field: keyof AutomationDraft, title: string, type = "text") => (
-      <TextField
-        type={type}
-        label={title}
-        value={draft[field]}
-        onChange={(event) => {
-          const value = event.currentTarget.value;
-          setDraft((current) => ({ ...current, [field]: value }));
-        }}
-      />
-    );
     return (
-      <div className="dw-review-section dw-lifecycle-editor">
-        <LifecycleHeading
-          screen="automations"
-          title={draft.name || t("lifecycle.automations.new")}
-          body={t("lifecycle.automations.editor")}
-        >
-          <PreviewBack onClick={goList} />
-        </LifecycleHeading>
-        <PreviewRows
-          title={label("when")}
-          rows={[
-            {
-              title: t("lifecycle.automations.trigger"),
-              end: (
-                <ChoiceSelect
-                  label={t("lifecycle.automations.trigger")}
-                  value={draft.trigger}
-                  choices={[
-                    ["schedule", t("lifecycle.automations.schedule")],
-                    ["event", t("lifecycle.automations.eventTrigger")],
-                  ]}
-                  onChange={(value) => {
-                    setDraft((current) => ({
-                      ...current,
-                      trigger: value,
-                      action: value === "event" ? "task" : "run",
-                      target: value === "event" ? "bug" : "builder",
-                      limit: value === "event" ? "20" : "1",
-                    }));
-                  }}
-                />
-              ),
-            },
-            ...(isEvent
-              ? [
-                  {
-                    title: label("event"),
-                    end: select("event", label("event"), [
-                      ["labelled", t("lifecycle.automations.labelled")],
-                      ["opened", label("issueOpened")],
-                    ]),
-                  },
-                  { title: t("lifecycle.automations.onlyIf"), description: draft.notes },
-                ]
-              : [
-                  {
-                    title: label("days"),
-                    description: (
-                      <bdi dir="ltr">
-                        {draft.time} · {draft.timezone}
-                      </bdi>
-                    ),
-                    end: (
-                      <div className="dw-review-actions">
-                        {select("schedule", label("days"), [
-                          ["weekly", label("mondays")],
-                          ["nightly", label("daily")],
-                        ])}
-                        {text("time", t("lifecycle.automations.time"), "time")}
-                        {select("timezone", label("timezone"), [
-                          ["Europe/London", "Europe/London"],
-                          ["UTC", "UTC"],
-                        ])}
-                      </div>
-                    ),
-                  },
-                  {
-                    title: label("missed"),
-                    end: select("missed", label("missed"), [
-                      ["once", label("runOnce")],
-                      ["skip", label("skip")],
-                    ]),
-                  },
-                ]),
-          ]}
-        />
-        <PreviewRows
-          title={label("action")}
-          rows={[
-            {
-              title: label("action"),
-              end: (
-                <ChoiceSelect
-                  label={label("action")}
-                  value={draft.action}
-                  choices={[
-                    ["run", label("startRun")],
-                    ["task", label("createWork")],
-                  ]}
-                  onChange={(value) => {
-                    setDraft((current) => ({
-                      ...current,
-                      action: value,
-                      target: value === "run" ? "builder" : "bug",
-                    }));
-                  }}
-                />
-              ),
-            },
-            startsRun
-              ? {
-                  title: label("agent"),
-                  end: select("target", label("agent"), [
-                    ["builder", t("planPreview.role.builder")],
-                    ["reviewer", t("management.role.reviewer")],
-                  ]),
-                }
-              : {
-                  title: label("type"),
-                  end: select("target", label("type"), [
-                    ["bug", label("bug")],
-                    ["task", label("task")],
-                  ]),
-                },
-            ...(isEvent
-              ? [
-                  {
-                    title: label("duplicate"),
-                    description: label("duplicateLead"),
-                    end: label("skip"),
-                  },
-                ]
-              : []),
-          ]}
-        />
-        <div className="dw-review-card dw-review-fields">
-          {text("name", t("lifecycle.automations.name"))}
-          <TextArea
-            label={t(isEvent ? "lifecycle.automations.onlyIf" : "lifecycle.automations.prompt")}
-            value={draft.notes}
-            rows={2}
-            onChange={(event) => {
-              const notes = event.currentTarget.value;
-              setDraft((current) => ({ ...current, notes }));
-            }}
-          />
-        </div>
-        <PreviewRows
-          title={label("limits")}
-          rows={[
-            ...(!isEvent
-              ? [
-                  {
-                    title: label("budget"),
-                    description: label("budgetLead"),
-                    end: text("budget", label("budget"), "number"),
-                  },
-                ]
-              : []),
-            {
-              title: label(isEvent ? "monthly" : "concurrent"),
-              end: text("limit", label(isEvent ? "monthly" : "concurrent"), "number"),
-            },
-            { title: label("policy"), description: label("policyLead") },
-          ]}
-        />
-        <CapsuleButton
-          variant="Prominent"
-          disabled={
-            !draft.name.trim() ||
-            Number(draft.limit) < 1 ||
-            (!isEvent && (Number(draft.budget) < 1 || !draft.time))
-          }
-          onClick={storeDraft}
-        >
-          {t("lifecycle.save")}
-        </CapsuleButton>
-      </div>
+      <AutomationEditor draft={draft} setDraft={setDraft} onBack={goList} onSave={storeDraft} />
     );
   }
 

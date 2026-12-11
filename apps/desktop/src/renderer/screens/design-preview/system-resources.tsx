@@ -79,7 +79,10 @@ export function ResourcesExample({
           <select
             value={hardware === configuredMemory ? "normal" : "hardware"}
             onChange={(event) => {
-              setHardware(event.currentTarget.value === "hardware" ? 64 : 32);
+              const otherMachineMemory = configuredMemory === 32 ? 64 : 32;
+              setHardware(
+                event.currentTarget.value === "hardware" ? otherMachineMemory : configuredMemory,
+              );
             }}
           >
             <option value="normal">{t("installation.resources")}</option>
