@@ -1560,11 +1560,34 @@ describe("desktop shell", () => {
     const data = WorkspaceList.parse(await apiJson("/v1/workspaces"));
     expect(data.workspaces.map((workspace) => workspace.name)).toContain(name);
 
+    await main.getByRole("button", { name: copy["workspace.create"], exact: true }).click();
+    await field.fill(name);
+    await submit.click();
+    await dialog.getByText(copy["error.workspace_exists"], { exact: true }).waitFor();
+    expect(
+      WorkspaceList.parse(await apiJson("/v1/workspaces")).workspaces.filter(
+        (workspace) => workspace.name === name,
+      ),
+    ).toHaveLength(1);
+    await dialog.getByRole("button", { name: copy["common.close"], exact: true }).click();
+    await dialog.waitFor({ state: "hidden" });
+
     await rendererCoverage?.capture();
     await page.reload();
     const table = main.getByRole("table", { name: copy["nav.workspaces"] });
     await table.getByRole("button", { name, exact: true }).click();
     await page.waitForURL((url) => url.hash === "#/overview");
+  });
+
+  it("shows the signed-in owner in installation Members", async () => {
+    const copy = catalogs.en;
+    const owner = Owner.parse(await apiJson("/v1/owner"));
+    await openDesktopPage("#/members");
+    const table = page.getByRole("table", { name: copy["nav.members"], exact: true });
+    const row = table.getByRole("row").filter({ hasText: owner.fullName });
+    await row.getByText(copy["account.ownerRole"], { exact: true }).waitFor();
+    await page.getByText(copy["system.singleOwnerCommunity"], { exact: true }).waitFor();
+    expect(await table.locator("tbody tr").count()).toBe(1);
   });
 
   it("keeps the security preview held until high-risk findings and required checks are resolved", async () => {

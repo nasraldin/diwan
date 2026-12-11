@@ -900,6 +900,18 @@ describe("first run & sign-in", () => {
         url: endpoint,
       });
       expect(await owner(client.page)).toMatchObject({ email: OWNER.email });
+      await client.page.evaluate(() => {
+        (globalThis as unknown as { location: { hash: string } }).location.hash = "#/app/settings";
+      });
+      await client.page
+        .locator(".dw-installation-page")
+        .getByText(new URL(endpoint).host, { exact: true })
+        .waitFor();
+      expect(
+        await bridge(client.page, (appBridge) => appBridge.controlPlane.getStatus()),
+      ).toMatchObject({
+        phase: "stopped",
+      });
     } finally {
       try {
         if (client !== undefined && running.includes(client.app)) await close(client.app);
