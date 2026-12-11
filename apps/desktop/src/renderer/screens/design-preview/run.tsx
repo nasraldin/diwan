@@ -30,6 +30,7 @@ import { PreviewHeading, PreviewRows } from "./lifecycle.js";
 import { RefundDiff } from "./task-detail.js";
 
 const runScenarios = ["running", "question", "paused", "failed", "handoff", "done"] as const;
+const runPresentations = ["durations", "composer", "arabic"] as const;
 type RunScenario = (typeof runScenarios)[number];
 const runStatus = {
   running: "Running",
@@ -539,18 +540,22 @@ export function RunPreview({
   };
 
   function chooseRun(value: string): void {
-    if (value === "durations" || value === "composer" || value === "arabic") {
+    const next = [...runScenarios, ...runPresentations].find((item) => item === value);
+    if (next === undefined) return;
+    const nextTask = next === "handoff" ? "calendar" : "refund";
+    if (nextTask !== taskKind) {
+      setTerminalInput("");
+      setTerminalLines([]);
+    }
+    setTaskKind(nextTask);
+    if (next === "durations" || next === "composer" || next === "arabic") {
       setState("running");
-      setTaskKind("refund");
-      setPresentation(value);
-      setTab(value === "arabic" ? "terminal" : "timeline");
-      if (value === "durations") setFilter("steps");
+      setPresentation(next);
+      setTab(next === "arabic" ? "terminal" : "timeline");
+      if (next === "durations") setFilter("steps");
       return;
     }
-    const next = runScenarios.find((item) => item === value);
-    if (next === undefined) return;
     setState(next);
-    setTaskKind(next === "handoff" ? "calendar" : "refund");
     setPresentation("standard");
     setTab(next === "failed" ? "terminal" : initialTab);
     setAnswer("");
@@ -575,7 +580,8 @@ export function RunPreview({
   }
 
   function saveSummary(options: RunSummaryOptions): void {
-    const { includeTimeline, includeFiles, includeCost, privacy, transcript } = options;
+    const { includeTimeline, includeFiles, includeCost, privacy, redaction, transcript } = options;
+    const transcriptLines = redaction ? [logs] : [logs, ...terminalLines];
     setExported(undefined);
     const summary = [
       task,
@@ -583,7 +589,7 @@ export function RunPreview({
       ...(includeTimeline ? events.map(({ time, title }) => `${time} ${t(title)}`) : []),
       ...(includeFiles ? ["src/booking/refund.ts", "src/booking/cancel.ts"] : []),
       ...(includeCost ? [amount] : []),
-      ...(!privacy && transcript ? [logs] : []),
+      ...(!privacy && transcript ? transcriptLines : []),
     ].join("\n");
     void desktop.dialog.saveText(`${task}-summary.txt`, summary).then(
       (saved) => {

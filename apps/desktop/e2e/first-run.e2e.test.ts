@@ -1,13 +1,16 @@
 import { createHmac } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
 import { createServer, type Server } from "node:http";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { CreateOwnerResult, TotpEnrolment } from "@diwan/contracts";
+import { CreateOwnerResult, RunnerList, TotpEnrolment } from "@diwan/contracts";
+import { catalogs } from "@diwan/i18n";
+import { FileKeyStore, RunnerDaemon, enroll } from "@diwan/runner";
 import { type ElectronApplication, type Locator, type Page, _electron } from "playwright-core";
+import { pino } from "pino";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { ControlPlaneStatus, DesktopApi } from "../src/main/api.js";
@@ -183,6 +186,61 @@ async function chooseLayout(page: Page, layout: "Conversation" | "Step by step")
 
 const bridge = <T>(page: Page, run: (app: DesktopApi) => Promise<T>): Promise<T> =>
   page.evaluate<T>(`(${run.toString()})(globalThis.app)`);
+
+async function enrollMachineFromDesktop(
+  page: Page,
+  dataDir: string,
+  serverUrl: string,
+): Promise<void> {
+  const copy = catalogs.en;
+  const name = "Enrollment test runner";
+  const machineHome = await mkdtemp(join(dataDir, "machine-enrollment-"));
+  const keyStores = {
+    identity: new FileKeyStore(join(machineHome, "keys", "identity")),
+    secrets: new FileKeyStore(join(machineHome, "keys", "secrets")),
+  };
+  await page.evaluate(() => {
+    (globalThis as unknown as { location: { hash: string } }).location.hash = "#/machines";
+  });
+  const table = page.getByRole("table", { name: copy["shell.machines"] });
+  const row = table.getByRole("row").filter({ hasText: name });
+  expect(await row.count()).toBe(0);
+  await page
+    .locator(".dw-installation-heading")
+    .getByRole("button", { name: copy["machines.addMachine"], exact: true })
+    .click();
+  const dialog = page.getByRole("dialog", { name: copy["machines.addMachine"], exact: true });
+  await dialog.getByText(copy["setup.addMachine.waiting"], { exact: true }).waitFor();
+  const code = dialog.locator(".dw-add-machine__code");
+  const token = await code.locator("code").innerText();
+  await code.getByRole("button", { name: copy["setup.addMachine.copy"], exact: true }).click();
+  await code.getByRole("button", { name: copy["firstRun.codes.copied"] }).waitFor();
+  const { runner, home } = await enroll({ serverUrl, token, home: machineHome, name, keyStores });
+  let enrolledDaemon: RunnerDaemon | undefined;
+  try {
+    enrolledDaemon = await RunnerDaemon.start({
+      home: home.root,
+      keyStores,
+      maxConcurrency: 1,
+      adapters: [],
+      logger: pino({ level: "silent" }),
+    });
+    await dialog
+      .getByText(copy["setup.addMachine.connected"].replace("{name}", name), { exact: true })
+      .waitFor();
+    await code.waitFor({ state: "hidden" });
+    await dialog.getByRole("button", { name: copy["common.done"], exact: true }).click();
+    await dialog.waitFor({ state: "hidden" });
+    await row.getByText(copy["runner.state.online"], { exact: true }).waitFor();
+    expect(
+      RunnerList.parse(
+        await bridge(page, async (app) => (await app.api.call("listRunners")).body),
+      ).runners.find(({ id }) => id === runner.id),
+    ).toMatchObject({ name, state: "online", maxConcurrency: 1 });
+  } finally {
+    await enrolledDaemon?.stop();
+  }
+}
 
 async function provisionOwnerAndWorkspace(
   page: Page,
@@ -1035,6 +1093,8 @@ describe("first run & sign-in", () => {
       expect(await bridge(page, (appBridge) => appBridge.controlPlane.getStatus())).toMatchObject({
         phase: "stopped",
       });
+
+      await enrollMachineFromDesktop(page, clientDir, endpoint);
 
       await close(client.app);
       client = await launch(clientDir);

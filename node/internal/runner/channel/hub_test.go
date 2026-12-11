@@ -744,6 +744,79 @@ func TestRuns(t *testing.T) {
 	t.Run("reports the runner's refusal, an offline runner, and a run owned by another runner", testRunsReportsRefusalOfflineAndOtherOwner)
 }
 
+func TestRunControlSkipsCancelledRequestsAndWaitsForRunnerAcknowledgement(t *testing.T) {
+	env := newTestEnv(t)
+	runnerID, _, client := onlineTestRunner(t, env)
+	ctx := t.Context()
+	runID := uuid.NewString()
+	assigned, err := env.store.AssignRun(ctx, nil, runID, runnerID, "fake")
+	if err != nil || !assigned {
+		t.Fatalf("assign run: %t, %v", assigned, err)
+	}
+	cancelled, cancel := context.WithCancel(ctx)
+	cancel()
+	if err := env.hub.PauseRun(cancelled, runID); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled pause returned %v", err)
+	}
+	if err := env.hub.RequestScan(cancelled, runnerID); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled scan returned %v", err)
+	}
+	client.drain()
+	for _, message := range client.messages {
+		if message["kind"] == "run.pause" || message["kind"] == "scan.request" {
+			t.Fatalf("a cancelled request reached the runner: %s", message["kind"])
+		}
+	}
+
+	testCompletedRunCommand(t, client, "run.send", runID, "Review the test output", func() error {
+		return env.hub.SendToRun(ctx, runID, "Review the test output")
+	})
+	testCompletedRunCommand(t, client, "run.pause", runID, nil, func() error {
+		return env.hub.PauseRun(ctx, runID)
+	})
+	testCompletedRunCommand(t, client, "run.stop", runID, nil, func() error {
+		return env.hub.StopRun(ctx, runID)
+	})
+	testCompletedRunCommand(t, client, "scan.request", nil, nil, func() error {
+		return env.hub.RequestScan(ctx, runnerID)
+	})
+}
+
+func testCompletedRunCommand(t *testing.T, client *mockClient, kind string, runID, text any, call func() error) {
+	t.Helper()
+	answer := make(chan error, 1)
+	go func() { answer <- call() }()
+	var message map[string]any
+	if err := client.Until(func() bool {
+		for _, sent := range client.messages {
+			if sent["kind"] == kind {
+				message = sent
+				return true
+			}
+		}
+		return false
+	}); err != nil {
+		t.Fatalf("%s was not sent: %v", kind, err)
+	}
+	if message["runId"] != runID || message["message"] != text {
+		t.Fatalf("%s went to the wrong run or carried an unexpected message", kind)
+	}
+	select {
+	case err := <-answer:
+		t.Fatalf("%s returned before acknowledgement: %v", kind, err)
+	default:
+	}
+	client.Send(map[string]any{"kind": "command.result", "commandId": message["commandId"], "error": nil})
+	select {
+	case err := <-answer:
+		if err != nil {
+			t.Fatalf("%s returned %v after acknowledgement", kind, err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatalf("%s did not complete after acknowledgement", kind)
+	}
+}
+
 func autoReplyRunStart(client *mockClient, errPayload any) {
 	go func() {
 		_ = client.Until(func() bool {

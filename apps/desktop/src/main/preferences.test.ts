@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -97,6 +97,41 @@ describe("PreferencesStore", () => {
     });
     await expect(store.setUiPreferences({ fontUiEn: "comic-sans" as "inter" })).rejects.toThrow();
     await expect(store.setUiPreferences({ fontUiAr: "inter" as "tajawal" })).rejects.toThrow();
+  });
+
+  it("preserves simultaneous appearance and terminal changes after reopening the file", async () => {
+    const dir = await folder();
+    const store = new PreferencesStore(dir, ["en"]);
+    await Promise.all([
+      store.setUiPreferences({ theme: "dark" }),
+      store.setUiPreferences({ fontTerminal: "fira-code" }),
+      store.setUiPreferences({ terminalFontSize: 18 }),
+      store.setLocale("ar"),
+    ]);
+
+    const expected = {
+      locale: "ar",
+      ui: { theme: "dark", fontTerminal: "fira-code", terminalFontSize: 18 },
+    };
+    expect(await store.get()).toMatchObject(expected);
+    expect(await new PreferencesStore(dir, ["en"]).get()).toMatchObject(expected);
+    expect(await readdir(dir)).toEqual(["preferences.json"]);
+  });
+
+  it("keeps the last saved settings and cleans the temporary file when replacement fails", async () => {
+    const dir = await folder();
+    const store = new PreferencesStore(dir, ["en"]);
+    await store.get();
+    await mkdir(store.file);
+    await expect(store.setUiPreferences({ theme: "dark" })).rejects.toThrow();
+    expect((await store.get()).ui).toBeUndefined();
+    expect(await readdir(dir)).toEqual(["preferences.json"]);
+    await rmdir(store.file);
+    await store.setUiPreferences({ terminalFontSize: 18 });
+    expect((await new PreferencesStore(dir, ["en"]).get()).ui).toMatchObject({
+      theme: "system",
+      terminalFontSize: 18,
+    });
   });
 
   it("matches the font lists exported by @diwan/tokens without importing it at runtime", () => {

@@ -124,7 +124,8 @@ function focusMenuItem(menu: HTMLDivElement, key: string): boolean {
   const items = Array.from(menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
   const length = items.length;
   if (length === 0) return false;
-  const current = items.findIndex((item) => item === menu.ownerDocument.activeElement);
+  const active = menu.ownerDocument.activeElement;
+  const current = active instanceof HTMLButtonElement ? items.indexOf(active) : -1;
   switch (key) {
     case "Home":
       items[0]?.focus();
@@ -157,14 +158,15 @@ function useMenuDismiss(
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
       const menu = menuRef.current;
-      const inside = event.target instanceof Node && menu !== null && menu.contains(event.target);
+      if (menu === null) return;
+      const inside = event.target instanceof Node && menu.contains(event.target);
       if (event.key === "Escape" || (inside && event.key === "Tab")) {
         if (event.key === "Escape") event.preventDefault();
         onClose();
         triggerRef?.current?.focus();
         return;
       }
-      if (inside && menu !== null && focusMenuItem(menu, event.key)) event.preventDefault();
+      if (inside && focusMenuItem(menu, event.key)) event.preventDefault();
     };
     const onPointer = (e: MouseEvent) => {
       if (shouldDismissMenu(e.target, menuRef.current, triggerRef?.current ?? null)) {

@@ -120,6 +120,7 @@ sequenceDiagram
   participant API as API server
   participant R as Runner
   Owner->>API: pause
+  Note over API,R: The Go hub checks for request cancellation before sending
   API->>R: run.pause
   R->>R: stop the agent, checkpoint
   R->>API: paused (requested), machine done

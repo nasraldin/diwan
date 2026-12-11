@@ -16,7 +16,7 @@ import {
   type TaskCardState,
   TextField,
 } from "@diwan/ui";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { useT } from "../../i18n.js";
 import { navigateWithinWorkflow } from "../../route.js";
@@ -225,6 +225,7 @@ export function BoardPreview({
   const [added, setAdded] = useState<Record<string, string>>({});
   const [dragging, setDragging] = useState<string | null>(null);
   const [restriction, setRestriction] = useState<string | null>(null);
+  const filtersId = useId();
   const getTitle = (task: PreviewTask) => added[task.id] ?? task.title ?? t(task.titleKey);
   const isPaused = scenario === "paused";
   const loading = scenario === "loading";
@@ -393,8 +394,9 @@ export function BoardPreview({
       </div>
       <div className="dw-preview-board-actions">
         <label className="dw-select-field">
-          <span>{t("boardFrames.label")}</span>
+          <span id={`${filtersId}-label`}>{t("boardFrames.label")}</span>
           <select
+            aria-labelledby={`${filtersId}-label`}
             value={labelFilter}
             onChange={(event) => {
               setLabelFilter(event.currentTarget.value);
@@ -409,8 +411,9 @@ export function BoardPreview({
           </select>
         </label>
         <label className="dw-select-field">
-          <span>{t("taskFrames.agent")}</span>
+          <span id={`${filtersId}-agent`}>{t("taskFrames.agent")}</span>
           <select
+            aria-labelledby={`${filtersId}-agent`}
             value={agentFilter}
             onChange={(event) => {
               setAgentFilter(event.currentTarget.value);
@@ -425,8 +428,9 @@ export function BoardPreview({
           </select>
         </label>
         <label className="dw-select-field">
-          <span>{t("planPreview.priority")}</span>
+          <span id={`${filtersId}-priority`}>{t("planPreview.priority")}</span>
           <select
+            aria-labelledby={`${filtersId}-priority`}
             value={priorityFilter}
             onChange={(event) => {
               setPriorityFilter(event.currentTarget.value);

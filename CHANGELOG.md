@@ -149,15 +149,17 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Saving device preferences together preserves changes to different settings, including appearance, terminal font and language ([#161](https://github.com/nasraldin/diwan/pull/161)).
+
 - Desktop language and theme JSON exports now reach the native save dialogue. The sidebar's Machines and Account menus support arrow keys and restore focus on Escape ([#161](https://github.com/nasraldin/diwan/pull/161)).
-- Incomplete cards stay out of Ready and In progress in the Board preview, including when using Move to column ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Incomplete cards stay out of Ready and In progress in the Board preview, including when using Move to column. Board filters expose their labels to assistive technologies ([#161](https://github.com/nasraldin/diwan/pull/161)).
 
 - The runner uses a valid fallback checkpoint author address for machine names that contain no ASCII letters or numbers ([#161](https://github.com/nasraldin/diwan/pull/161)).
 
 - Re-enabling an account in the Agents preview preserves its previous status, and opening Add account starts a fresh draft. The policy scope selector supports arrow keys, Home and End ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The Codex version check records complete output lines, using the same ordered logging as adapter runs ([#161](https://github.com/nasraldin/diwan/pull/161)).
 
-- The Run preview keeps the selected task and branch when opening a replacement run after a provider handoff ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- The Run preview keeps the selected task and branch when opening a replacement run after a provider handoff. The selected run's operator commands appear in its summary only when the owner includes the transcript with redaction turned off ([#161](https://github.com/nasraldin/diwan/pull/161)).
 
 - A runner can finish stopping an agent whose process group exits between the final check and stop signal ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Resetting the Assistant handoff preview restores the initial dock and reasoning mode. The System Resources preview recognises hardware changes in both directions ([#161](https://github.com/nasraldin/diwan/pull/161)).

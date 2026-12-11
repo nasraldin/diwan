@@ -134,6 +134,9 @@ func (c *Connection) command(ctx context.Context, timeout time.Duration, build f
 	if err != nil {
 		return err
 	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	if err := c.send(msgJSON); err != nil {
 		return err
 	}
@@ -1129,8 +1132,8 @@ func (h *Hub) connected(runnerID string) (*Connection, error) {
 	return conn, nil
 }
 
-func (h *Hub) runConnection(runID string) (*Connection, error) {
-	owner, err := h.options.Store.RunOwner(context.Background(), nil, runID)
+func (h *Hub) runConnection(ctx context.Context, runID string) (*Connection, error) {
+	owner, err := h.options.Store.RunOwner(ctx, nil, runID)
 	if err != nil {
 		return nil, err
 	}
@@ -1184,7 +1187,7 @@ func (h *Hub) StartRun(ctx context.Context, runnerID string, spec *RunSpec) erro
 
 // SendToRun delivers an instruction to a running agent.
 func (h *Hub) SendToRun(ctx context.Context, runID string, message string) error {
-	conn, err := h.runConnection(runID)
+	conn, err := h.runConnection(ctx, runID)
 	if err != nil {
 		return err
 	}
@@ -1200,7 +1203,7 @@ func (h *Hub) SendToRun(ctx context.Context, runID string, message string) error
 
 // PauseRun pauses an in-progress run.
 func (h *Hub) PauseRun(ctx context.Context, runID string) error {
-	conn, err := h.runConnection(runID)
+	conn, err := h.runConnection(ctx, runID)
 	if err != nil {
 		return err
 	}
@@ -1215,7 +1218,7 @@ func (h *Hub) PauseRun(ctx context.Context, runID string) error {
 
 // StopRun stops an in-progress run.
 func (h *Hub) StopRun(ctx context.Context, runID string) error {
-	conn, err := h.runConnection(runID)
+	conn, err := h.runConnection(ctx, runID)
 	if err != nil {
 		return err
 	}

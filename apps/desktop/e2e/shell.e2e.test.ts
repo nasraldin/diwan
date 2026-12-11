@@ -134,10 +134,14 @@ async function saveTextTo(fileName: string, clickExport: () => Promise<void>): P
   // Choose the destination at the native picker boundary. The renderer, IPC and disk write
   // all run through the shipped export action.
   const restore = await app.evaluateHandle(({ dialog }, path) => {
-    const original = dialog.showSaveDialog;
+    const original = Reflect.getOwnPropertyDescriptor(dialog, "showSaveDialog");
     dialog.showSaveDialog = () => Promise.resolve({ canceled: false, filePath: path });
     return () => {
-      dialog.showSaveDialog = original;
+      if (original === undefined) {
+        Reflect.deleteProperty(dialog, "showSaveDialog");
+      } else {
+        Reflect.defineProperty(dialog, "showSaveDialog", original);
+      }
     };
   }, output);
   try {
@@ -3129,6 +3133,50 @@ describe("desktop shell", () => {
     expect(summary).not.toContain("$ pnpm test");
   });
 
+  it("includes operator input only in the selected run's unredacted transcript export", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/agents/run");
+    const run = page.locator(".dw-run-preview");
+    await run.getByRole("tab", { name: copy["prefs.nav.terminal"], exact: true }).click();
+    const takeover = copy["workPreview.takeover"];
+    await run.getByRole("button", { name: takeover, exact: true }).click();
+    const confirmation = page.getByRole("dialog", { name: copy["runScenes.takeoverTitle"] });
+    await confirmation.getByRole("button", { name: takeover, exact: true }).click();
+    const command = "git status --short";
+    await run.getByRole("textbox", { name: copy["terminalPreview.input"] }).fill(command);
+    await run.getByRole("button", { name: copy["terminalPreview.append"], exact: true }).click();
+    const displayedCommand = run.getByText(`$ ${command}`);
+    await displayedCommand.waitFor();
+
+    const openExport = run.getByRole("button", {
+      name: copy["languagesPreview.export"],
+      exact: true,
+    });
+    const dialog = page.getByRole("dialog", { name: copy["workPreview.exportTitle"] });
+    const save = dialog.getByRole("button", { name: copy["languagesPreview.export"], exact: true });
+    await openExport.click();
+    const privateProject = dialog.getByRole("switch", { name: copy["workPreview.private"] });
+    if ((await privateProject.getAttribute("aria-checked")) === "true")
+      await privateProject.click();
+    await dialog.getByRole("switch", { name: copy["runFrames.includeTranscript"] }).click();
+    const redact = dialog.getByRole("switch", { name: copy["runFrames.redact"] });
+    await redact.click();
+    const summary = await saveTextTo("test-operator-run-summary.txt", () => save.click());
+    expect(summary).toContain("AJR-147");
+    expect(summary).toContain("refund_full_spec");
+    expect(summary).toContain(`$ ${command}`);
+
+    await openExport.click();
+    await redact.click();
+    const redacted = await saveTextTo("test-redacted-run-summary.txt", () => save.click());
+    expect(redacted).toContain("refund_full_spec");
+    expect(redacted).not.toContain(command);
+
+    await run.getByLabel(copy["languagesPreview.scenario"]).selectOption("handoff");
+    await run.getByRole("tab", { name: copy["prefs.nav.terminal"], exact: true }).click();
+    expect(await displayedCommand.count()).toBe(0);
+  });
+
   it("keeps sample terminal transcripts separate and gates input on the selected session", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/agents/terminal");
@@ -3508,15 +3556,48 @@ describe("desktop shell", () => {
     await surface.getByText("Review deployment evidence", { exact: true }).waitFor();
   });
 
+  it("combines work-item filters and restores the list after clearing a no-match search", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/board/work-items");
+    const surface = page.locator(".dw-desktop-workflow");
+    await surface.getByRole("tab", { name: copy["workPreview.list"], exact: true }).click();
+    const table = surface.getByRole("table", { name: copy["workPreview.tasks"] });
+    const refund = table.getByRole("row").filter({ hasText: "AJR-147" });
+    const checkout = table.getByRole("row").filter({ hasText: "AJR-144" });
+    const labels = surface.getByLabel(copy["boardFrames.label"], { exact: true });
+    const agents = surface.getByLabel(copy["taskFrames.agent"], { exact: true });
+    const priorities = surface.getByLabel(copy["planPreview.priority"], { exact: true });
+    const search = surface.getByLabel(copy["workPreview.search"], { exact: true });
+    await labels.selectOption("payments");
+    await priorities.selectOption("high");
+    await refund.waitFor();
+    await checkout.waitFor();
+    await expect.poll(() => table.locator("tbody tr").count()).toBe(2);
+    await agents.selectOption("qa");
+    await refund.waitFor({ state: "hidden" });
+    await checkout.waitFor();
+    await search.fill("AJR-147");
+    await checkout.waitFor({ state: "hidden" });
+    await surface.getByText(copy["workPreview.noMatches"], { exact: true }).waitFor();
+    await surface.getByRole("button", { name: copy["libraryFrames.clear"] }).click();
+    await refund.waitFor();
+    await checkout.waitFor();
+    expect(
+      await Promise.all([labels, agents, priorities, search].map((field) => field.inputValue())),
+    ).toEqual(["", "", "", ""]);
+  });
+
   it("keeps incomplete cards out of Ready and In progress through the move control", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/board/work-items");
-    const board = page.locator(".dw-preview-board");
+    const surface = page.locator(".dw-desktop-workflow");
+    await surface.getByRole("tab", { name: copy["nav.board"], exact: true }).click();
+    const board = surface.locator(".dw-preview-board");
     const backlog = board.getByRole("button", {
       name: copy["workPreview.column.backlog"],
       exact: true,
     });
-    await backlog.click();
+    if (await backlog.count()) await backlog.click();
     const incomplete = board.locator('[data-task="AJR-154"]');
     await incomplete
       .getByRole("button", { name: copy["boardFrames.payouts"], exact: true })
@@ -3828,6 +3909,30 @@ describe("desktop shell", () => {
     await settings.getByRole("button", { name: "Slate for reviews" }).waitFor();
     await settings.getByRole("button", { name: copy["desktopTheme.openEditor"] }).click();
     await accent.getByText("#225588", { exact: true }).waitFor();
+    const exportTheme = editor.getByRole("button", { name: copy["languagesPreview.export"] });
+    const exported = await saveTextTo("test-review-theme.json", () => exportTheme.click());
+    expect(JSON.parse(exported)).toMatchObject({ light: { accent: "#225588" } });
+    const importText = editor.getByRole("textbox", { name: copy["desktopTheme.import"] });
+    const importTheme = editor.getByRole("button", {
+      name: copy["desktopTheme.import"],
+      exact: true,
+    });
+    await importTheme.click();
+    const importForm = editor.locator("form").filter({
+      has: page.getByRole("textbox", { name: copy["desktopTheme.import"] }),
+    });
+    const submit = importForm.getByRole("button", {
+      name: copy["desktopTheme.import"],
+      exact: true,
+    });
+    await importText.fill('{"light":{}, "dark":{}}');
+    await submit.click();
+    await editor.getByText(copy["desktopTheme.importRefused"], { exact: true }).waitFor();
+    await accent.getByText("#225588", { exact: true }).waitFor();
+    await importText.fill(exported.replace("#225588", "#315989"));
+    await submit.click();
+    await importText.waitFor({ state: "hidden" });
+    await accent.getByText("#315989", { exact: true }).waitFor();
     await page.keyboard.press("Escape");
     await editor.waitFor({ state: "hidden" });
     expect(await settings.isVisible()).toBe(true);
@@ -3923,6 +4028,45 @@ describe("desktop shell", () => {
     await save.click();
     await expect.poll(() => machine.getAttribute("data-state")).toBe("done");
     await expect.poll(() => project.getAttribute("data-state")).toBe("locked");
+  });
+
+  it("keeps an Assistant setup suggestion separate from a project draft until review", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/overview/setup");
+    const setup = page.locator(".dw-workspace-setup-preview");
+    await setup
+      .getByRole("button", { name: copy["workspaceFrames.saveContinue"], exact: true })
+      .click();
+    const dock = setup.locator(".dw-workspace-setup-dock");
+    const openDraft = dock.getByRole("button", { name: copy["projectFrames.openDraft"] });
+    await dock
+      .getByRole("button", { name: copy["workspaceFrames.askBalanced"], exact: true })
+      .click();
+    await dock.getByText(copy["workspaceFrames.balancedAnswer"], { exact: true }).waitFor();
+    expect(await openDraft.count()).toBe(0);
+    await dock
+      .getByRole("button", { name: copy["workspaceFrames.askGitHub"], exact: true })
+      .click();
+    await dock.getByText(copy["workspaceFrames.githubAnswer"], { exact: true }).waitFor();
+    expect(await openDraft.count()).toBe(0);
+    await dock
+      .getByRole("button", { name: copy["workspaceFrames.askProject"], exact: true })
+      .click();
+    await dock
+      .getByText(copy["workspaceFrames.assistantDraft"].replace("{template}", "Next.js"), {
+        exact: true,
+      })
+      .waitFor();
+    const review = page.getByRole("dialog", { name: copy["wizard.title"] });
+    expect(await review.count()).toBe(0);
+    await openDraft.click();
+    await review
+      .getByRole("heading", { name: copy["wizard.review.heading"], exact: true })
+      .waitFor();
+    await review.getByText("Ajrly", { exact: true }).first().waitFor();
+    await review.getByRole("button", { name: copy["common.close"], exact: true }).click();
+    await review.waitFor({ state: "hidden" });
+    await openDraft.waitFor();
   });
 
   it("preserves a provider account's failure after it is disabled and re-enabled", async () => {

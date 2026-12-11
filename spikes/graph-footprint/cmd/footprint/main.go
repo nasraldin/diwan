@@ -106,6 +106,15 @@ func main() {
 		fmt.Fprintln(os.Stderr, "--work is required")
 		os.Exit(2)
 	}
+	eventCounts, err := parseSizes(*sizes)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
+	}
+	if *batch < 1 {
+		fmt.Fprintln(os.Stderr, "--batch must be positive")
+		os.Exit(2)
+	}
 	if *cache == "" {
 		*cache = filepath.Join(*work, "cache")
 	}
@@ -114,7 +123,7 @@ func main() {
 	if *limitsOnly {
 		chosen, *limits = nil, true
 	}
-	r, err := run(ctx, *work, *cache, parseSizes(*sizes), chosen, *batch, *limits)
+	r, err := run(ctx, *work, *cache, eventCounts, chosen, *batch, *limits)
 	out, _ := json.MarshalIndent(r, "", "  ")
 	fmt.Println(string(out))
 	if err != nil {
@@ -123,14 +132,16 @@ func main() {
 	}
 }
 
-func parseSizes(s string) []int {
+func parseSizes(s string) ([]int, error) {
 	var out []int
 	for _, part := range strings.Split(s, ",") {
-		if n, err := strconv.Atoi(strings.TrimSpace(part)); err == nil {
-			out = append(out, n)
+		n, err := strconv.Atoi(strings.TrimSpace(part))
+		if err != nil || n < 1 {
+			return nil, fmt.Errorf("--sizes requires positive event counts, got %q", part)
 		}
+		out = append(out, n)
 	}
-	return out
+	return out, nil
 }
 
 func parseProfiles(s string) []profile {

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { open, readFile, rename } from "node:fs/promises";
+import { open, readFile, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 
 import { Locale } from "@diwan/contracts";
@@ -57,7 +57,7 @@ export class PreferencesStore {
         parsed = null;
       }
     }
-    this.current = parsed ?? {
+    this.current ??= parsed ?? {
       version: 1,
       locale: defaultLocale(this.systemLanguages),
       connection: null,
@@ -89,35 +89,42 @@ export class PreferencesStore {
 
   /** Saves per-device UI appearance and toolbar preferences. */
   async setUiPreferences(patch: UiPreferencesPatch): Promise<Preferences> {
-    const current = await this.get();
     const cleanPatch = Object.fromEntries(
       Object.entries(patch).filter(([, value]) => value !== undefined),
     ) as UiPreferencesPatch;
-    const merged = UiPreferencesSchema.parse({
-      ...DEFAULT_UI_PREFERENCES,
-      ...current.ui,
-      ...cleanPatch,
-    });
-    return this.update({ ui: merged });
+    return this.update((current) => ({
+      ui: UiPreferencesSchema.parse({ ...DEFAULT_UI_PREFERENCES, ...current.ui, ...cleanPatch }),
+    }));
   }
 
-  private async update(change: Partial<Preferences>): Promise<Preferences> {
-    const next: Preferences = { ...(await this.get()), ...change };
-    this.current = next;
-    const write = async () => {
+  private update(
+    change: Partial<Preferences> | ((current: Preferences) => Partial<Preferences>),
+  ): Promise<Preferences> {
+    const saved = this.writing.then(async () => {
+      const current = await this.get();
+      const next = { ...current, ...(typeof change === "function" ? change(current) : change) };
       const temporary = `${this.file}.${randomUUID()}.tmp`;
       // fsync before the rename: a crash leaves the old file or the new one, never a torn one.
-      const handle = await open(temporary, "w", 0o600);
+      const handle = await open(temporary, "wx", 0o600);
       try {
-        await handle.writeFile(`${JSON.stringify(next, null, 2)}\n`);
-        await handle.sync();
-      } finally {
-        await handle.close();
+        try {
+          await handle.writeFile(`${JSON.stringify(next, null, 2)}\n`);
+          await handle.sync();
+        } finally {
+          await handle.close();
+        }
+        await rename(temporary, this.file);
+      } catch (error) {
+        await rm(temporary, { force: true }).catch(() => undefined);
+        throw error;
       }
-      await rename(temporary, this.file);
-    };
-    this.writing = this.writing.then(write, write);
-    await this.writing;
-    return next;
+      this.current = next;
+      return next;
+    });
+    this.writing = saved.then(
+      () => undefined,
+      () => undefined,
+    );
+    return saved;
   }
 }

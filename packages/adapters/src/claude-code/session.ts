@@ -138,10 +138,10 @@ interface InstructionSection {
 }
 
 /** Finds import lines in order, without interpreting anything from the imported files. */
-function* instructionImports(
+async function* instructionImports(
   sources: readonly InstructionSection[],
   read: (name: string) => Promise<string | undefined>,
-): Generator<Promise<{ lines: string[]; index: number; content: string | undefined }>> {
+): AsyncGenerator<{ lines: string[]; index: number; content: string | undefined }> {
   let remaining = PROJECT_IMPORTS_MAX;
   for (const { lines } of sources) {
     for (const [index, line] of lines.entries()) {

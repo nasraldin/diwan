@@ -81,7 +81,11 @@ describe("AgentProcess", () => {
     try {
       const result = await Promise.race([
         closed,
-        new Promise<"timeout">((resolve) => setTimeout(() => resolve("timeout"), 300)),
+        new Promise<"timeout">((resolve) => {
+          setTimeout(() => {
+            resolve("timeout");
+          }, 300);
+        }),
       ]);
       expect(result).toEqual({ done: true, value: undefined });
       expect(await pending).toEqual({ done: true, value: undefined });
@@ -111,7 +115,8 @@ describe("AgentProcess", () => {
       );
       const lines = agent.output();
       const first = await lines.next();
-      const childPid = Number((first.value as OutputLine).line);
+      if (first.done) throw new Error("The agent exited before reporting its child process");
+      const childPid = Number(first.value.line);
       expect(alive(childPid)).toBe(true);
       const status = await agent.terminate(2_000);
       expect(status.signal).toBe("SIGTERM");
