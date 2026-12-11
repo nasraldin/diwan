@@ -1285,31 +1285,86 @@ describe("first run & sign-in", () => {
     }
   }, 360_000);
 
-  it("signs in with a recovery code and rejects it after use", async () => {
+  it("rotates recovery codes in Settings and accepts a replacement code once", async () => {
+    const copy = catalogs.en;
     const dataDir = await emptyAppDataDir();
     let { app, page } = await launch(dataDir);
     try {
       const { recoveryCode } = await provisionOwnerAndWorkspace(page);
       await close(app);
       ({ app, page } = await launch(dataDir));
+
+      const password = page.locator('input[type="password"]');
+      await password.fill(OWNER.password, { timeout: 60_000 });
+      await password.press("Enter");
+      await page.locator(".dw-app").waitFor({ timeout: 30_000 });
+      await page
+        .locator(".dw-sidebar")
+        .getByRole("button", { name: copy["nav.settings"], exact: true })
+        .click();
+      const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+      await settings.getByRole("button", { name: copy["prefs.nav.security"], exact: true }).click();
+      await settings
+        .getByRole("button", { name: copy["prefs.security.regenerate"], exact: true })
+        .click();
+
+      const codesDialog = page.getByRole("dialog", { name: copy["prefs.security.newCodesTitle"] });
+      const displayed = codesDialog.locator(".dw-recovery-codes__code");
+      await expect.poll(() => displayed.count()).toBe(10);
+      const codes = await displayed.allTextContents();
+      const newCode = codes[0];
+      if (newCode === undefined || codes.includes(recoveryCode) || new Set(codes).size !== 10) {
+        throw new Error("Recovery code rotation did not produce ten unique replacement codes");
+      }
+      await codesDialog
+        .getByRole("button", { name: copy["firstRun.codes.copy"], exact: true })
+        .click();
+      try {
+        await expect
+          .poll(() =>
+            app.evaluate(
+              async ({ clipboard }, expected) => (await clipboard.readText()) === expected,
+              codes.join("\n"),
+            ),
+          )
+          .toBe(true);
+      } finally {
+        await app.evaluate(({ clipboard }) => {
+          clipboard.clear();
+        });
+      }
+      await codesDialog.getByRole("button", { name: copy["common.done"], exact: true }).click();
+      await codesDialog.waitFor({ state: "hidden" });
+      await settings.getByRole("button", { name: copy["common.close"], exact: true }).click();
+
+      async function signOut(): Promise<void> {
+        await page.locator(".dw-account-row").click();
+        await page.getByRole("menuitem", { name: "Sign out", exact: true }).click();
+      }
+      await signOut();
       const recovery = page.getByRole("button", { name: "Can’t sign in? Use a recovery code" });
       const input = page.getByRole("textbox", { name: "Recovery code", exact: true });
+      const rejected = page.getByText("That code isn’t right, or it’s already been used.", {
+        exact: true,
+      });
 
       await recovery.click();
       await expect.poll(() => input.evaluate(isFocused)).toBe(true);
-      await input.fill(`  ${recoveryCode.replaceAll("-", "").toLowerCase()}  `);
+      await input.fill(recoveryCode);
+      await input.press("Enter");
+      await rejected.waitFor({ timeout: 15_000 });
+      expect(await page.locator(".dw-app").count()).toBe(0);
+
+      await input.fill(`  ${newCode.replaceAll("-", "").toLowerCase()}  `);
       await input.press("Enter");
       await page.locator(".dw-app").waitFor({ timeout: 30_000 });
       expect(await owner(page)).toMatchObject({ email: OWNER.email });
 
-      await page.locator(".dw-account-row").click();
-      await page.getByRole("menuitem", { name: "Sign out", exact: true }).click();
+      await signOut();
       await recovery.click();
-      await input.fill(recoveryCode);
+      await input.fill(newCode);
       await input.press("Enter");
-      await page
-        .getByText("That code isn’t right, or it’s already been used.", { exact: true })
-        .waitFor({ timeout: 15_000 });
+      await rejected.waitFor({ timeout: 15_000 });
       expect(await input.getAttribute("aria-invalid")).toBe("true");
       expect(await page.locator(".dw-app").count()).toBe(0);
     } finally {

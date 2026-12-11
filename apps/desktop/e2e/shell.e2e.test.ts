@@ -1710,6 +1710,95 @@ describe("desktop shell", () => {
     await page.waitForURL((url) => url.hash === path);
   }
 
+  it("keeps the current backdrop when choosing is cancelled and renders an imported image after reload", async () => {
+    if (app === undefined) throw new Error("The desktop app has not started");
+    const copy = catalogs.en;
+    const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+    const backdrop = page.locator(".dw-app > .dw-backdrop");
+    const photo = backdrop.locator("img");
+    const image = join(dataDir, "appearance-backdrop.png");
+    const png = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO/Rqv8AAAAASUVORK5CYII=",
+      "base64",
+    );
+    await writeFile(image, png);
+
+    async function openAppearance(): Promise<void> {
+      await page
+        .locator(".dw-sidebar")
+        .getByRole("button", { name: copy["nav.settings"], exact: true })
+        .click();
+      await settings
+        .getByRole("button", { name: copy["prefs.nav.appearance"], exact: true })
+        .click();
+    }
+
+    const picker = await app.evaluateHandle(({ dialog }, filePath) => {
+      const original = Reflect.getOwnPropertyDescriptor(dialog, "showOpenDialog");
+      let calls = 0;
+      dialog.showOpenDialog = () => {
+        calls += 1;
+        return Promise.resolve(
+          calls === 1
+            ? { canceled: true, filePaths: [] }
+            : { canceled: false, filePaths: [filePath] },
+        );
+      };
+      return {
+        calls: () => calls,
+        restore: () => {
+          if (original === undefined) Reflect.deleteProperty(dialog, "showOpenDialog");
+          else Reflect.defineProperty(dialog, "showOpenDialog", original);
+        },
+      };
+    }, image);
+    try {
+      await openDesktopPage("#/overview");
+      await openAppearance();
+      const wallpaper = settings.getByRole("button", {
+        name: copy["appearance.backdrop.wallpaper"],
+        exact: true,
+      });
+      const choose = settings.getByRole("button", {
+        name: copy["appearance.backdrop.image"],
+        exact: true,
+      });
+      await wallpaper.click();
+      await expect.poll(() => backdrop.getAttribute("data-kind")).toBe("wallpaper");
+      await choose.click();
+      await expect.poll(() => picker.evaluate(({ calls }) => calls())).toBe(1);
+      expect(await backdrop.getAttribute("data-kind")).toBe("wallpaper");
+      await choose.click();
+      await expect.poll(() => backdrop.getAttribute("data-kind")).toBe("image");
+      await photo.waitFor({ state: "attached" });
+      await expect
+        .poll(() => photo.getAttribute("src"))
+        .toBe(`data:image/png;base64,${png.toString("base64")}`);
+      await expect
+        .poll(() => photo.evaluate((element: { naturalWidth: number }) => element.naturalWidth))
+        .toBe(1);
+
+      await rendererCoverage?.capture();
+      await page.reload();
+      await photo.waitFor({ state: "attached" });
+      await expect
+        .poll(() => photo.evaluate((element: { naturalWidth: number }) => element.naturalWidth))
+        .toBe(1);
+      await openAppearance();
+      await settings
+        .getByRole("button", { name: copy["appearance.backdrop.clearImage"], exact: true })
+        .click();
+      await expect.poll(() => backdrop.getAttribute("data-kind")).toBe("glow");
+      await photo.waitFor({ state: "detached" });
+      await settings.getByRole("button", { name: copy["common.close"], exact: true }).click();
+    } finally {
+      await picker.evaluate(({ restore }) => {
+        restore();
+      });
+      await picker.dispose();
+    }
+  });
+
   it("rejects an unknown timezone and reloads the saved owner preference", async () => {
     const copy = catalogs.en;
     const original = Owner.parse(await apiJson("/v1/owner")).timezone;

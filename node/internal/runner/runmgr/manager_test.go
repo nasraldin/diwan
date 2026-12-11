@@ -108,6 +108,72 @@ func TestFailsARunThatDidNotUpdateHandoffMd(t *testing.T) {
 	}
 }
 
+func TestRateLimitedRunCheckpointsBeforeItCanBeResumed(t *testing.T) {
+	resetAt := "2026-12-12T00:00:00.000Z"
+	handoff := "# Handoff\n\nRefund calculation saved. Re-run settlement tests.\n"
+	m, folder, main := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
+		return func(yield func(adapters.Event, error) bool) {
+			if !yield(adapters.Started{Adapter: "fake", AdapterVersion: "1"}, nil) {
+				return
+			}
+			if err := os.WriteFile(filepath.Join(rc.Workdir, "HANDOFF.md"), []byte(handoff), 0o600); err != nil {
+				yield(nil, err)
+				return
+			}
+			yield(adapters.RateLimited{ResetAt: &resetAt}, nil)
+		}
+	}))
+	base := gittest.Git(t, main, "rev-parse", "HEAD")
+	run := spec()
+	mustStart(t, m, run)
+	waitRun(t, m, run.RunID)
+
+	worktree := folder.WorktreePath("ajrly", run.TaskKey, run.Slug)
+	checkpoint := gittest.Git(t, worktree, "rev-parse", "HEAD")
+	if checkpoint == base || gittest.Git(t, main, "rev-parse", "HEAD") != base {
+		t.Fatal("the checkpoint must advance only the sandbox branch")
+	}
+	if got := gittest.Git(t, worktree, "show", checkpoint+":HANDOFF.md"); got != strings.TrimSpace(handoff) {
+		t.Fatalf("committed handoff = %q", got)
+	}
+	events := readEvents(t, m, run.RunID)
+	if len(events) != 4 ||
+		events[0].Type != "started" ||
+		events[1].Type != "rate_limited" || events[1].payload("resetAt") != resetAt ||
+		events[2].Type != "checkpoint" || events[2].payload("sha") != checkpoint ||
+		events[3].Type != "paused" || events[3].payload("reason") != "rate_limited" {
+		t.Fatalf("events = %+v", events)
+	}
+}
+
+func TestRunFailsWhenTheCheckpointHasAnEmptyHandoff(t *testing.T) {
+	m, folder, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
+		return func(yield func(adapters.Event, error) bool) {
+			if err := os.WriteFile(filepath.Join(rc.Workdir, "HANDOFF.md"), nil, 0o600); err != nil {
+				yield(nil, err)
+				return
+			}
+			yield(adapters.Finished{Outcome: "succeeded"}, nil)
+		}
+	}))
+	run := spec()
+	mustStart(t, m, run)
+	waitRun(t, m, run.RunID)
+
+	worktree := folder.WorktreePath("ajrly", run.TaskKey, run.Slug)
+	head := gittest.Git(t, worktree, "rev-parse", "HEAD")
+	if got := gittest.Git(t, worktree, "cat-file", "-s", head+":HANDOFF.md"); got != "0" {
+		t.Fatalf("committed handoff size = %q, want 0", got)
+	}
+	events := readEvents(t, m, run.RunID)
+	if len(events) != 3 ||
+		events[0].Type != "checkpoint" || events[0].payload("sha") != head ||
+		!eventHasCode(events, "HANDOFF_MISSING") ||
+		events[2].Type != "finished" || events[2].payload("outcome") != "failed" {
+		t.Fatalf("events = %+v", events)
+	}
+}
+
 func TestStopCancelsTheAgentProcessEndsAndTheRunFinishesCancelled(t *testing.T) {
 	release := make(chan struct{})
 	m, _, _ := setup(t, &fakeAdapter{startFn: func(ctx context.Context, _ adapters.RunSpec, _ adapters.RunContext) adapters.Stream {

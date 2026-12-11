@@ -1,7 +1,9 @@
+import { execFile } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 
 import { type ElectronApplication, type Page, _electron } from "playwright-core";
 import { afterEach, describe, expect, it } from "vitest";
@@ -28,6 +30,7 @@ interface AppWindow {
 // No trailing separator: on Windows a trailing backslash escapes the quote around the argument.
 const APP_DIR = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
 const ELECTRON = createRequire(import.meta.url)("electron") as unknown as string;
+const runElectron = promisify(execFile);
 
 const apps: ElectronApplication[] = [];
 afterEach(async () => {
@@ -179,6 +182,41 @@ it.runIf(process.platform === "darwin")(
 );
 
 describe("Diwan app on a fresh data folder", () => {
+  it.runIf(process.platform === "darwin")(
+    "reopens the hidden macOS window when Diwan is launched with the same data folder",
+    async () => {
+      const dataDir = await emptyAppDataDir();
+      const { app, page } = await launch(dataDir);
+      const windowState = () =>
+        app.evaluate(({ BrowserWindow }) =>
+          BrowserWindow.getAllWindows().map((window) => ({
+            id: window.webContents.id,
+            visible: window.isVisible(),
+          })),
+        );
+      try {
+        const original = await windowState();
+        expect(original).toMatchObject([{ visible: true }]);
+        expect(await getStatus(page)).toMatchObject({ phase: "stopped" });
+        await app.evaluate(({ BrowserWindow }) => {
+          BrowserWindow.getAllWindows()[0]?.close();
+        });
+        await expect.poll(windowState).toMatchObject([{ visible: false }]);
+
+        await runElectron(ELECTRON, [APP_DIR], {
+          env: { ...process.env, APP_DATA_DIR: dataDir },
+          timeout: LAUNCH_MS,
+        });
+        await expect.poll(windowState).toEqual(original);
+        expect(await getStatus(page)).toMatchObject({ phase: "stopped" });
+        expect(await processesMentioning(join(dataDir, "node"))).toEqual([]);
+      } finally {
+        await quit(app);
+      }
+    },
+    2 * LAUNCH_MS + QUIT_MS + CHECKS_MS,
+  );
+
   it(
     "finds or installs the node, survives a restart, and leaves the node running after quit",
     async () => {
