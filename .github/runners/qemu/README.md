@@ -46,7 +46,7 @@ sed -e "s|__GUEST__|windows|g" \
 launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/local.ci-runner.qemu.windows.plist
 ```
 
-The runner shows in GitHub under Settings → Actions → Runners as `ci-windows-job-<time>`, idle until a job arrives. For the Linux guest (`desktop e2e (linux)`), use `linux` in place of `windows` in both steps; it needs no ISO.
+The runner shows in GitHub under Settings → Actions → Runners as `ci-windows-job-<time>`, idle until a job arrives. For the Linux guest (`desktop e2e (linux)`), use `linux` in place of `windows` in both steps. It needs no ISO. Preparation installs the Go version from `.go-version` after verifying the archive checksum. The Linux runner adds that installation to each job’s `PATH`. Rebuild the base when the Go pin changes.
 
 ## Operate
 

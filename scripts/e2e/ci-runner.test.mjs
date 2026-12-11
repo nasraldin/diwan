@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import {
@@ -58,6 +59,24 @@ describe("CI runner guests", () => {
     assert.ok(startScript("windows").includes("run.cmd --jitconfig $jit"));
     assert.match(startScript("linux"), /^read -r jit\n/);
     assert.ok(startScript("linux").includes("WAYLAND_DISPLAY=wayland-0"));
+  });
+
+  it("installs the repository-pinned Go on each Linux runner image and makes it available to jobs", () => {
+    const version = readFileSync(new URL("../../.go-version", import.meta.url), "utf8").trim();
+    for (const [system, arch] of [
+      ["aarch64", "arm64"],
+      ["x86_64", "amd64"],
+    ]) {
+      const prepare = prepareScript("linux", system);
+      assert.ok(prepare.includes(`file="go${version}.linux-${arch}.tar.gz"`));
+      const checksum = /echo "[a-f0-9]{64}  \$file" \| sha256sum -c -/.exec(prepare);
+      assert.ok(checksum && checksum.index < prepare.indexOf('tar -xzf "$file"'));
+      assert.match(prepare, /"\$HOME\/\.e2e-go\/bin\/go" version/);
+    }
+    assert.match(
+      startScript("linux"),
+      /export PATH="\$HOME\/\.e2e-go\/bin:\$PATH"[\s\S]*exec \.\/run\.sh/,
+    );
   });
 });
 

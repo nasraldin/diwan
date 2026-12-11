@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 
 import { WINDOWS_GIT, installWindowsGit } from "./windows-git.mjs";
 import { WINDOWS_USER } from "./autounattend.mjs";
+import { installGo } from "./guests.mjs";
 import { poll } from "./poll.mjs";
 import { STATE, qemuProvider } from "./qemu.mjs";
 import { runCommand } from "./tart.mjs";
@@ -88,8 +89,10 @@ git --version
 bash --version | Select-Object -First 1
 Get-Item C:\actions-runner\run.cmd | Select-Object -ExpandProperty Name`;
   }
+  const goArchive = system === "aarch64" ? "linux-arm64" : "linux-amd64";
   return `set -euo pipefail
 cd /tmp
+${installGo(goArchive)}
 curl -fsSL -o runner.tar.gz "${pin.url}"
 echo "${pin.sha256}  runner.tar.gz" | sha256sum -c -
 rm -rf ~/actions-runner && mkdir ~/actions-runner
@@ -112,6 +115,7 @@ exit $LASTEXITCODE`;
   }
   // The logged-in GNOME session, so desktop e2e can open windows (as guests.mjs does).
   return `read -r jit
+export PATH="$HOME/.e2e-go/bin:$PATH"
 export XDG_RUNTIME_DIR="/run/user/$(id -u)" WAYLAND_DISPLAY=wayland-0 DISPLAY=:0
 export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=ubuntu:GNOME
 export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
