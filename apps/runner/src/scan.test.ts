@@ -20,6 +20,33 @@ async function folder(): Promise<string> {
   return path;
 }
 
+it.runIf(process.platform === "win32")(
+  "scans Windows command shims even when another installed tool cannot start",
+  async () => {
+    const home = await folder();
+    const bin = join(home, "Local tools & 100% helpers");
+    await mkdir(bin);
+    await writeFile(join(bin, "pnpm.cmd"), "@echo off\r\necho 12.28.0\r\n");
+    await writeFile(
+      join(bin, "codex.bat"),
+      '@echo off\r\nif "%1"=="--version" (echo codex-cli 0.48.0) else (echo Logged in)\r\n',
+    );
+    await writeFile(join(bin, "node.exe"), "A damaged executable");
+
+    const tools = await scanTools({ env: { Path: bin, Pathext: ".EXE;.CMD;.BAT" }, home });
+    expect(tools.find(({ name }) => name === "pnpm")).toMatchObject({
+      version: "12.28.0",
+      status: "ready",
+    });
+    expect(tools.find(({ name }) => name === "codex")).toMatchObject({
+      version: "0.48.0",
+      signedIn: true,
+      status: "signed_in",
+    });
+    expect(tools.find(({ name }) => name === "node")).toMatchObject({ status: "missing" });
+  },
+);
+
 /** A stand-in CLI: a shell script that answers like the real one for the given arguments. */
 async function tool(
   bin: string,

@@ -123,6 +123,8 @@ Each row is a `RunnerTool` (`name`, `kind`, `version`, `signedIn`, `status`: `si
 
 **A detected, signed-in agent CLI can be used immediately** by the Assistant through the runner, before any account is added in C3 (it appears as an implicit "local CLI session" account, see [18 §4](18-diwan-assistant.md)).
 
+On Windows, the TypeScript runner's scan opens installed `.cmd` and `.bat` tool shims with the system command interpreter and fixed probe arguments. An executable that the operating system cannot start is reported as missing while the other probes continue.
+
 ### C1 · Diwan home folder
 Default `~/Diwan` (configurable per machine). Layout:
 

@@ -24,6 +24,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
+    "test:scan": "vitest run --config vitest.scan.config.ts",
     "start": "node dist/cli.js start"
   },
   "devDependencies": {

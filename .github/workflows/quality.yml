@@ -193,6 +193,12 @@ jobs:
         run: |
           pnpm install --frozen-lockfile --prefer-offline --store-dir "$PNPM_STORE"
           pnpm turbo run build --filter=@diwan/desktop...
+          pnpm --filter @diwan/runner run test:scan --coverage \
+            --coverage.include=src/scan.ts --coverage.include=src/program.ts \
+            --coverage.reporter=lcov --coverage.reportsDirectory=coverage/windows-scan
+          test -s apps/runner/coverage/windows-scan/lcov.info
+          sed '/^SF:/ { s|\\|/|g; s|^SF:|SF:apps/runner/|; }' \
+            apps/runner/coverage/windows-scan/lcov.info >> windows-tools.lcov
           pnpm --filter @diwan/desktop run test:e2e --coverage \
             e2e/app.e2e.test.ts e2e/first-run.e2e.test.ts e2e/shell.e2e.test.ts e2e/webauthn-origin.e2e.test.ts
           bash .github/scripts/normalize-desktop-coverage.sh apps/desktop/coverage/e2e/lcov.info > desktop-windows.lcov
