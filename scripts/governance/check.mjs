@@ -18,11 +18,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (path) => readFileSync(join(root, path), "utf8");
 
 /** Every file Git would commit: tracked, plus new files that are not ignored. */
-const files = execFileSync(GIT, ["ls-files", "--cached", "--others", "--exclude-standard"], {
+const files = execFileSync(GIT, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], {
   cwd: root,
   encoding: "utf8",
 })
-  .split("\n")
+  .split("\0")
   .filter((path) => path.length > 0 && existsSync(join(root, path)));
 const markdown = files.filter((path) => path.endsWith(".md") || path.endsWith(".mdc"));
 
@@ -534,15 +534,21 @@ const pullRequest = process.env["PR_TITLE"];
 if (pullRequest !== undefined) {
   const base = process.env["PR_BASE"] ?? "";
   // Fail closed: without a base commit to compare with, every line would look new.
-  const baseKnown =
-    base !== "" &&
-    spawnSync(GIT, ["rev-parse", "--verify", "--quiet", `${base}^{commit}`], { cwd: root })
-      .status === 0;
-  if (!baseKnown) {
+  const verifiedBase = spawnSync(
+    GIT,
+    ["rev-parse", "--verify", "--quiet", "--end-of-options", `${base}^{commit}`],
+    { cwd: root, encoding: "utf8" },
+  );
+  if (verifiedBase.status !== 0) {
     problems.push(
       `CHANGELOG.md: PR_BASE ("${base}") is not a commit here, so the pull request's changelog lines cannot be checked`,
     );
+  } else {
+    checkPullRequest(pullRequest, verifiedBase.stdout.trim());
   }
+}
+
+function checkPullRequest(pullRequest, base) {
   let baseChangelog = "";
   try {
     baseChangelog = execFileSync(GIT, ["show", `${base}:CHANGELOG.md`], {
@@ -566,11 +572,11 @@ if (pullRequest !== undefined) {
   // The user guide's pages follow the code they describe (DIW-928).
   const SOURCES = "docs/user-guide/sources.json";
   if (existsSync(join(root, SOURCES))) {
-    const changedFiles = execFileSync(GIT, ["diff", "--name-only", base, "HEAD"], {
+    const changedFiles = execFileSync(GIT, ["diff", "--name-only", "-z", base, "HEAD"], {
       cwd: root,
       encoding: "utf8",
     })
-      .split("\n")
+      .split("\0")
       .filter((path) => path !== "");
     const sources = JSON.parse(read(SOURCES));
     for (const message of checkGuide({ body, changedFiles, sources })) problems.push(message);

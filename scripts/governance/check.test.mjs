@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { it } from "node:test";
+
+import { GIT } from "./git-path.mjs";
+
+function fixture(t) {
+  const root = mkdtempSync(join(tmpdir(), "diwan-governance-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const write = (path, content) => {
+    const target = join(root, path);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, content);
+  };
+  for (const path of [
+    ".github/CODEOWNERS",
+    "scripts/governance/check.mjs",
+    "scripts/governance/git-path.mjs",
+    "scripts/governance/pull-request.mjs",
+    "scripts/governance/release-secrets.mjs",
+    "scripts/governance/policy.mjs",
+    "config/agent-policy.json",
+    "package.json",
+  ]) {
+    write(path, "");
+    copyFileSync(new URL("../../" + path, import.meta.url), join(root, path));
+  }
+  write("AGENTS.md", "# Agent instructions\n");
+  for (const adapter of [
+    "CLAUDE.md",
+    "GEMINI.md",
+    ".github/copilot-instructions.md",
+    ".cursor/rules/project.mdc",
+  ]) {
+    write(adapter, "See AGENTS.md.\n");
+  }
+  write("config/secret-scan-allowlist.json", '{"allowed":[]}\n');
+  write("docs/15-roadmap-and-tasks.md", "# Roadmap\n");
+  write("docs/architecture/README.md", "# Architecture\n[Traceability](traceability.md)\n");
+  write("docs/architecture/traceability.md", "# Traceability\n");
+  const git = (...args) => execFileSync(GIT, args, { cwd: root, encoding: "utf8" }).trim();
+  git("init", "--quiet");
+  git("config", "core.quotePath", "true");
+  git("config", "user.name", "Test author");
+  git("config", "user.email", "author@example.invalid");
+  git("config", "commit.gpgsign", "false");
+  const commit = (message) => {
+    git("add", ".");
+    git("-c", "core.hooksPath=" + join(root, "hooks-disabled"), "commit", "-qm", message);
+    return git("rev-parse", "HEAD");
+  };
+  const run = (pr) => {
+    const env = { ...process.env };
+    for (const key of ["PR_TITLE", "PR_BASE", "PR_BODY"]) delete env[key];
+    return spawnSync(process.execPath, ["scripts/governance/check.mjs"], {
+      cwd: root,
+      env: { ...env, ...pr },
+      encoding: "utf8",
+    });
+  };
+  return { write, commit, run };
+}
+
+it("reports broken links in Arabic Markdown filenames", (t) => {
+  const repo = fixture(t);
+  repo.write("docs/دليل.md", "# الدليل\n[Page](missing.md)\n");
+  const result = repo.run();
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /docs\/دليل\.md:2: broken link missing\.md/);
+});
+
+it("reports an unavailable PR base without attempting a diff", (t) => {
+  const repo = fixture(t);
+  repo.write("docs/user-guide/sources.json", "{}\n");
+  repo.commit("Set up governance fixtures");
+  const result = repo.run({ PR_BASE: "missing-base", PR_TITLE: "fix: improve a workflow" });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /PR_BASE \("missing-base"\) is not a commit here/);
+  assert.doesNotMatch(result.stderr, /Command failed|ambiguous argument|node:internal/);
+});
+
+it("requires an update to a guide when its Arabic-named source changes", (t) => {
+  const repo = fixture(t);
+  repo.write(
+    "docs/user-guide/sources.json",
+    JSON.stringify({ "review.md": { paths: ["src/واجهة.ts"], images: ["review.jpg"] } }),
+  );
+  repo.write("docs/user-guide/review.md", "# Review\n");
+  repo.write("src/واجهة.ts", 'export const title = "Review";\n');
+  const base = repo.commit("Add the review workflow and its guide");
+  repo.write("src/واجهة.ts", 'export const title = "Review changes";\n');
+  repo.commit("Change the workflow");
+  const pr = { PR_BASE: base, PR_TITLE: "chore: change a workflow" };
+  const result = repo.run(pr);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /review\.md describes src\/واجهة\.ts, which changed/);
+
+  repo.write("docs/user-guide/review.md", "# Review changes\n");
+  repo.commit("Update the guide");
+  const updated = repo.run(pr);
+  assert.equal(updated.status, 0, updated.stderr);
+});
