@@ -1701,6 +1701,31 @@ describe("desktop shell", () => {
       .toBe(String(weeklyCounts.at(-1)));
   });
 
+  it("offers the matching recovery action for an unreachable or stopped System service", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/system/status?section=unreachable");
+    const status = page.locator(".dw-system-status-preview");
+    await status.getByText(copy["systemPreview.unreachableBody"], { exact: true }).waitFor();
+    const retry = status.getByRole("button", {
+      name: copy["controlPlane.action.retry"],
+      exact: true,
+    });
+    await retry.click();
+    await status
+      .getByRole("heading", { name: copy["systemPreview.starting"], exact: true })
+      .waitFor();
+
+    await status
+      .getByRole("combobox", { name: copy["languagesPreview.scenario"] })
+      .selectOption("stopped");
+    await status.getByText(copy["systemPreview.stoppedBody"], { exact: true }).waitFor();
+    expect(await retry.count()).toBe(0);
+    await status
+      .getByRole("button", { name: copy["systemFrames.openProcesses"], exact: true })
+      .click();
+    await page.getByRole("tab", { name: copy["installation.processes"], exact: true }).waitFor();
+  });
+
   it("reads the running node and runner capacity from System", async () => {
     const copy = catalogs.en;
     const health = (await apiJson("/v1/health")) as { version: string };
@@ -2590,6 +2615,47 @@ describe("desktop shell", () => {
     await run.getByRole("button", { name: copy["run.action.resume"], exact: true }).click();
     await expect.poll(() => scenario.inputValue()).toBe("running");
     await progress.getByText(copy["workPreview.writingTests"], { exact: true }).waitFor();
+  });
+
+  it("requires redaction for a private run summary and does not restore the excluded transcript", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/agents/run");
+    const run = page.locator(".dw-run-preview");
+    const openExport = run.getByRole("button", {
+      name: copy["languagesPreview.export"],
+      exact: true,
+    });
+    await openExport.click();
+    const dialog = page.getByRole("dialog", { name: copy["workPreview.exportTitle"], exact: true });
+    const redact = dialog.getByRole("switch", { name: copy["runFrames.redact"] });
+    const transcript = dialog.getByRole("switch", { name: copy["runFrames.includeTranscript"] });
+    const privateProject = dialog.getByRole("switch", { name: copy["workPreview.private"] });
+    const exportSummary = dialog.getByRole("button", {
+      name: copy["languagesPreview.export"],
+      exact: true,
+    });
+
+    await transcript.click();
+    await expect.poll(() => transcript.getAttribute("aria-checked")).toBe("true");
+    await redact.click();
+    await expect.poll(() => exportSummary.isEnabled()).toBe(true);
+
+    await privateProject.click();
+    await dialog.getByText(copy["runFrames.privateExportBody"], { exact: true }).waitFor();
+    await expect.poll(() => exportSummary.isEnabled()).toBe(false);
+    await expect.poll(() => transcript.isEnabled()).toBe(false);
+    await expect.poll(() => transcript.getAttribute("aria-checked")).toBe("false");
+
+    await redact.click();
+    await expect.poll(() => exportSummary.isEnabled()).toBe(true);
+    await dialog.getByRole("button", { name: copy["common.cancel"], exact: true }).click();
+    await dialog.waitFor({ state: "hidden" });
+    await openExport.click();
+    await expect.poll(() => privateProject.getAttribute("aria-checked")).toBe("true");
+
+    await privateProject.click();
+    await expect.poll(() => transcript.isEnabled()).toBe(true);
+    await expect.poll(() => transcript.getAttribute("aria-checked")).toBe("false");
   });
 
   it("keeps sample terminal transcripts separate and gates input on the selected session", async () => {

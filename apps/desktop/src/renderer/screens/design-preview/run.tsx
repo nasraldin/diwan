@@ -361,6 +361,121 @@ function RunPreviewComposer({
   );
 }
 
+const summaryFields = [
+  { key: "includeTimeline", label: "workPreview.timeline" },
+  { key: "includeFiles", label: "workPreview.files" },
+  { key: "includeCost", label: "runFrames.cost" },
+  { key: "redaction", label: "runFrames.redact" },
+] as const;
+
+interface RunSummaryOptions {
+  privacy: boolean;
+  includeTimeline: boolean;
+  includeFiles: boolean;
+  includeCost: boolean;
+  redaction: boolean;
+  transcript: boolean;
+}
+
+function RunSummaryDialog({
+  open,
+  onClose,
+  onSave,
+}: Readonly<{
+  open: boolean;
+  onClose: () => void;
+  onSave: (options: RunSummaryOptions) => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  const [options, setOptions] = useState<RunSummaryOptions>({
+    privacy: false,
+    includeTimeline: true,
+    includeFiles: true,
+    includeCost: true,
+    redaction: true,
+    transcript: false,
+  });
+  const { privacy, redaction, transcript } = options;
+  const privateLabel = t("workPreview.private");
+  const transcriptLabel = t("runFrames.includeTranscript");
+  return (
+    <ModalShell
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title={t("workPreview.exportTitle")}
+      subtitle={t("designPreview.sample")}
+      closeLabel={t("common.close")}
+      secondaryAction={{ label: t("common.cancel"), onClick: onClose }}
+      primaryAction={{
+        label: t("languagesPreview.export"),
+        disabled: privacy && !redaction,
+        onClick: () => {
+          onSave(options);
+          onClose();
+        },
+      }}
+    >
+      <div className="dw-review-fields">
+        <SettingsGroup>
+          <SettingsRow
+            label={privateLabel}
+            control={
+              <Toggle
+                label={privateLabel}
+                checked={privacy}
+                onChange={(next) => {
+                  setOptions((current) => ({
+                    ...current,
+                    privacy: next,
+                    transcript: !next && current.transcript,
+                  }));
+                }}
+              />
+            }
+          />
+          {summaryFields.map(({ key, label }) => (
+            <SettingsRow
+              key={key}
+              label={t(label)}
+              control={
+                <Toggle
+                  label={t(label)}
+                  checked={options[key]}
+                  onChange={(checked) => {
+                    setOptions((current) => ({ ...current, [key]: checked }));
+                  }}
+                />
+              }
+            />
+          ))}
+          <SettingsRow
+            label={transcriptLabel}
+            control={
+              <Toggle
+                label={transcriptLabel}
+                checked={transcript}
+                onChange={(checked) => {
+                  setOptions((current) => ({ ...current, transcript: checked }));
+                }}
+                disabled={privacy}
+              />
+            }
+          />
+        </SettingsGroup>
+        {privacy && (
+          <InlineAlert
+            tone="Warning"
+            title={t("runFrames.privateExport")}
+            body={t("runFrames.privateExportBody")}
+          />
+        )}
+      </div>
+    </ModalShell>
+  );
+}
+
 export function RunPreview({
   initialTab = "timeline",
   embedded = false,
@@ -380,16 +495,10 @@ export function RunPreview({
   const [mic, setMic] = useState(false);
   const [compacted, setCompacted] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const [redaction, setRedaction] = useState(true);
-  const [transcript, setTranscript] = useState(false);
   const [dialog, setDialog] = useState<"stop" | "export" | "takeover" | null>(null);
   const [takeover, setTakeover] = useState(false);
   const [terminalInput, setTerminalInput] = useState("");
   const [terminalLines, setTerminalLines] = useState<string[]>([]);
-  const [privacy, setPrivacy] = useState(false);
-  const [includeTimeline, setIncludeTimeline] = useState(true);
-  const [includeFiles, setIncludeFiles] = useState(true);
-  const [includeCost, setIncludeCost] = useState(true);
   const [noteAttached, setNoteAttached] = useState(false);
   const [exported, setExported] = useState<"done" | "error">();
   const handoff = state === "handoff";
@@ -440,7 +549,9 @@ export function RunPreview({
     setTerminalInput("");
   }
 
-  function saveSummary(): void {
+  function saveSummary(options: RunSummaryOptions): void {
+    const { includeTimeline, includeFiles, includeCost, privacy, transcript } = options;
+    setExported(undefined);
     const summary = [
       task,
       title,
@@ -800,12 +911,17 @@ export function RunPreview({
           </>
         }
       />
-      <ModalShell
-        open={dialog !== null && dialog !== "takeover"}
-        onOpenChange={(open) => {
-          if (!open) setDialog(null);
+      <RunSummaryDialog
+        open={dialog === "export"}
+        onClose={() => {
+          setDialog(null);
         }}
-        title={t(dialog === "export" ? "workPreview.exportTitle" : "run.action.stop")}
+        onSave={saveSummary}
+      />
+      <ModalShell
+        open={dialog === "stop"}
+        onOpenChange={closeDialog}
+        title={t("run.action.stop")}
         subtitle={t("designPreview.sample")}
         closeLabel={t("common.close")}
         secondaryAction={{
@@ -815,95 +931,14 @@ export function RunPreview({
           },
         }}
         primaryAction={{
-          label: t(dialog === "export" ? "languagesPreview.export" : "lifecycle.spec.confirm"),
-          disabled: dialog === "export" && privacy && !redaction,
+          label: t("lifecycle.spec.confirm"),
           onClick: () => {
-            if (dialog === "stop") setState("done");
-            if (dialog === "export") {
-              setExported(undefined);
-              saveSummary();
-            }
+            setState("done");
             setDialog(null);
           },
         }}
       >
-        {dialog === "export" && (
-          <div className="dw-review-fields">
-            <SettingsGroup>
-              <SettingsRow
-                label={t("workPreview.private")}
-                control={
-                  <Toggle
-                    label={t("workPreview.private")}
-                    checked={privacy}
-                    onChange={(next) => {
-                      setPrivacy(next);
-                      if (next) setTranscript(false);
-                    }}
-                  />
-                }
-              />
-              <SettingsRow
-                label={t("workPreview.timeline")}
-                control={
-                  <Toggle
-                    label={t("workPreview.timeline")}
-                    checked={includeTimeline}
-                    onChange={setIncludeTimeline}
-                  />
-                }
-              />
-              <SettingsRow
-                label={t("workPreview.files")}
-                control={
-                  <Toggle
-                    label={t("workPreview.files")}
-                    checked={includeFiles}
-                    onChange={setIncludeFiles}
-                  />
-                }
-              />
-              <SettingsRow
-                label={t("runFrames.cost")}
-                control={
-                  <Toggle
-                    label={t("runFrames.cost")}
-                    checked={includeCost}
-                    onChange={setIncludeCost}
-                  />
-                }
-              />
-              <SettingsRow
-                label={t("runFrames.redact")}
-                control={
-                  <Toggle
-                    label={t("runFrames.redact")}
-                    checked={redaction}
-                    onChange={setRedaction}
-                  />
-                }
-              />
-              <SettingsRow
-                label={t("runFrames.includeTranscript")}
-                control={
-                  <Toggle
-                    label={t("runFrames.includeTranscript")}
-                    checked={transcript}
-                    onChange={setTranscript}
-                    disabled={privacy}
-                  />
-                }
-              />
-            </SettingsGroup>
-            {privacy && (
-              <InlineAlert
-                tone="Warning"
-                title={t("runFrames.privateExport")}
-                body={t("runFrames.privateExportBody")}
-              />
-            )}
-          </div>
-        )}
+        {null}
       </ModalShell>
     </div>
   );
