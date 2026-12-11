@@ -56,7 +56,7 @@ Section `100:20681`, with every row in **EN·Light · EN·Dark · AR·Light · A
 - Runs: stage · agent, provider, time and cost for each run; each opens S04
 - Activity: timeline with dispatcher and policy decisions; decisions carry *Why?*
 - More actions (⋯) menu: *Delete* is disabled outside Backlog and says so
-- Done: no primary action; *Reopen* is secondary
+- Done: no primary action; *Reopen* is secondary. The reopened preview starts running without carrying over a previous pause.
 
 Decisions:
 - **One primary action** sits on the status row, chosen by the table above. The banner explains the state and never repeats the action.

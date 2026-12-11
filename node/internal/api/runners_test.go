@@ -689,26 +689,23 @@ func checkRunnerEventAppend(t *testing.T, n *node, ws *websocket.Conn, store *ru
 		t.Fatal(err)
 	}
 	const activity = "Reconciled the outstanding invoices"
-	checkEventLogDuringRunUpdate(t, n, runID, func() {
-		if err := websocket.JSON.Send(ws, map[string]any{
-			"kind": "run.events", "runId": runID,
-			"events": []map[string]any{
-				{
-					"runId": runID, "seq": 0, "at": n.clock.Now().Format(time.RFC3339Nano),
-					"type": "activity", "payload": map[string]any{"summary": activity},
-				},
+	const seq = int64(0)
+	batch := map[string]any{
+		"kind": "run.events", "runId": runID,
+		"events": []map[string]any{
+			{
+				"runId": runID, "seq": seq, "at": n.clock.Now().Format(time.RFC3339Nano),
+				"type": "activity", "payload": map[string]any{"summary": activity},
 			},
-		}); err != nil {
+		},
+	}
+	send := func() {
+		if err := websocket.JSON.Send(ws, batch); err != nil {
 			t.Fatal(err)
 		}
-	})
-	var ack struct {
-		Kind  string `json:"kind"`
-		RunID string `json:"runId"`
 	}
-	if err := websocket.JSON.Receive(ws, &ack); err != nil || ack.Kind != "run.ack" || ack.RunID != runID {
-		t.Fatalf("expected an acknowledgment for the event batch: %+v, %v", ack, err)
-	}
+	checkEventLogDuringRunUpdate(t, n, runID, send)
+	expectRunnerEventAck(t, ws, runID, seq)
 	run, err := store.Get(ctx, nil, runID, false)
 	if err != nil || run == nil || run.Run.GetActivity() != activity {
 		t.Fatalf("event did not update the run: %v", err)
@@ -719,6 +716,28 @@ func checkRunnerEventAppend(t *testing.T, n *node, ws *websocket.Conn, store *ru
 	}
 	if len(page.Events) != 2 || page.Events[0].GetType() != "run.event" || page.Events[1].GetType() != "run.updated" {
 		t.Fatal("the runner batch did not publish the event before the projected update")
+	}
+
+	// A runner that did not receive the acknowledgement sends the same saved batch again.
+	// It needs another acknowledgement, and clients following the log must see no new events.
+	send()
+	expectRunnerEventAck(t, ws, runID, seq)
+	replayed, err := n.runner.EventLog.List(ctx, page.LastSeq, 10)
+	if err != nil || len(replayed.Events) != 0 {
+		t.Fatalf("acknowledging a replay published additional events: %v", err)
+	}
+}
+
+func expectRunnerEventAck(t *testing.T, ws *websocket.Conn, runID string, seq int64) {
+	t.Helper()
+	var ack struct {
+		Kind  string `json:"kind"`
+		RunID string `json:"runId"`
+		Seq   *int64 `json:"seq"`
+	}
+	if err := websocket.JSON.Receive(ws, &ack); err != nil || ack.Kind != "run.ack" ||
+		ack.RunID != runID || ack.Seq == nil || *ack.Seq != seq {
+		t.Fatalf("expected an acknowledgment for the run at sequence %d: %+v, %v", seq, ack, err)
 	}
 }
 

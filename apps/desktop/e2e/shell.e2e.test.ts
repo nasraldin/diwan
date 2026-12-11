@@ -2623,7 +2623,26 @@ describe("desktop shell", () => {
       .locator(".dw-rule-row")
       .getByText(copy["mode.auto"], { exact: true });
     await effective.waitFor({ timeout: 5_000 });
+    const scopeMode = (scope: "global" | "workspace" | "project" | "agent", mode: string) =>
+      explanation
+        .locator(".dw-settings-row")
+        .filter({ has: page.getByText(copy[`desktopPolicy.scope.${scope}`], { exact: true }) })
+        .getByText(mode, { exact: true });
+    await scopeMode("global", copy["mode.notify"]).waitFor();
+    await scopeMode("workspace", copy["mode.auto"]).waitFor();
+    await scopeMode("project", copy["mode.auto"]).waitFor({ timeout: 5_000 });
     await explanation.getByRole("button", { name: copy["common.close"], exact: true }).click();
+
+    await trigger(copy["mode.auto"]).click();
+    await menu.getByRole("menuitemradio", { name: copy["mode.off"], exact: true }).click();
+    await settings.getByRole("tab", { name: copy["management.role.builder"], exact: true }).click();
+    await trigger(copy["mode.off"]).click();
+    await menu.getByRole("menuitem", { name: copy["desktopPolicy.explain"], exact: true }).click();
+    await scopeMode("agent", copy["mode.off"]).waitFor();
+    await explanation.getByRole("button", { name: copy["common.close"], exact: true }).click();
+    await settings.getByRole("tab", { name: "Ajrly", exact: true }).click();
+    await settings.getByRole("button", { name: copy["desktopPolicy.undo"], exact: true }).click();
+    await trigger(copy["mode.auto"]).waitFor();
 
     const merge = copy["desktopPolicy.action.merge"];
     await settings
@@ -3207,6 +3226,32 @@ describe("desktop shell", () => {
     await surface.getByText("Review deployment evidence", { exact: true }).waitFor();
   });
 
+  it("reopens a completed task without retaining a pause from the previous run", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/board/task");
+    const detail = page.locator(".dw-task-sheet");
+    const more = detail.getByRole("button", { name: copy["taskFrames.more"], exact: true });
+    const scenario = detail.getByLabel(copy["languagesPreview.scenario"]);
+    await scenario.selectOption("running");
+    await more.click();
+    await detail.getByRole("button", { name: copy["taskFrames.menu.pause"], exact: true }).click();
+    const resume = detail.getByRole("button", { name: copy["run.action.resume"], exact: true });
+    await resume.waitFor();
+    await detail.getByText(copy["workPreview.run.paused"], { exact: true }).waitFor();
+
+    await scenario.selectOption("done");
+    await detail
+      .getByText(copy["taskFrames.phase.done"], { exact: true })
+      .and(detail.locator(".dw-tag"))
+      .waitFor();
+    expect(await detail.getByText(copy["workPreview.run.paused"], { exact: true }).count()).toBe(0);
+    await detail
+      .getByRole("button", { name: copy["lifecycle.discussion.reopen"], exact: true })
+      .click();
+    await detail.getByRole("button", { name: copy["taskFrames.liveRun"], exact: true }).waitFor();
+    expect(await resume.count()).toBe(0);
+  });
+
   it("carries retry instructions and a required answer into the next task run", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/design/task");
@@ -3384,6 +3429,42 @@ describe("desktop shell", () => {
         surface.getByRole("textbox", { name: copy["languagesPreview.yourText"] }).inputValue(),
       )
       .toBe(timeout);
+  });
+
+  it("lets an owner find imported wording again after publishing it in the language preview", async () => {
+    const copy = catalogs.en;
+    const surface = page.locator(".dw-languages-preview");
+    await openDesktopPage("#/home");
+    await surface.waitFor({ state: "hidden" });
+    await openDesktopPage("#/settings/languages");
+    const english = surface.locator("li.dw-preview-row").filter({
+      has: page.locator('bdi[lang="en"]'),
+    });
+    const edit = english.getByRole("button", { name: copy["languagesPreview.edit"], exact: true });
+    await edit.click();
+    await surface.getByRole("button", { name: copy["languagesPreview.load"], exact: true }).click();
+    const wording = "Library for reviews";
+    await surface
+      .getByRole("textbox", { name: copy["languagesPreview.importJson"] })
+      .fill(JSON.stringify({ "nav.library": wording }));
+    await surface.getByRole("button", { name: copy["languagesPreview.checkImport"] }).click();
+    await surface.getByRole("button", { name: copy["languagesPreview.importDraft"] }).click();
+    await surface.getByRole("button", { name: copy["languagesPreview.page.review"] }).click();
+    await surface.getByText(wording, { exact: true }).waitFor();
+    await surface
+      .getByRole("button", { name: copy["languagesPreview.publish"], exact: true })
+      .click();
+
+    await surface.getByRole("button", { name: copy["common.back"], exact: true }).click();
+    await edit.click();
+    await surface.getByRole("button", { name: copy["languageScenes.filter.custom"] }).click();
+    await surface
+      .getByRole("searchbox", { name: copy["languagesPreview.searchKeys"] })
+      .fill(wording);
+    await surface.getByRole("button", { name: "nav.library", exact: true }).click();
+    expect(
+      await surface.getByRole("textbox", { name: copy["languagesPreview.yourText"] }).inputValue(),
+    ).toBe(wording);
   });
 
   it("rejects an invalid theme colour and keeps the corrected palette when saved", async () => {

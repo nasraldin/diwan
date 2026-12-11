@@ -75,8 +75,7 @@ const actionIds: Readonly<Record<Action, string>> = {
   delete: "file.delete",
 };
 
-function inherited(preset: Preset, action: Action): ActionMode {
-  if (locked.has(action)) return "Ask";
+function presetMode(preset: Preset, action: Action): ActionMode {
   if (action === "read") return "Auto";
   if (preset === "supervised") return "Ask";
   if (action === "install") return preset === "balanced" ? "Notify" : "Auto";
@@ -107,14 +106,7 @@ export function PolicyExamples({
     ? actions.map((action) => [action, `desktopPolicy.action.${action}`] as const)
     : modalActions;
   const explainAction = rows.find(([action]) => action === why)?.[1] ?? "desktopPolicy.explain";
-  const inheritedMode = (action: Action): ActionMode => {
-    if (locked.has(action)) return "Ask";
-    for (const parent of scopes.slice(0, scopes.indexOf(scope)).reverse()) {
-      const override = overrides[parent]?.[action];
-      if (override !== undefined) return override;
-    }
-    return inherited(preset, action);
-  };
+  const explainedScopes = scope === "agent" ? scopes : scopes.slice(0, -1);
   const labels: Record<ActionMode, string> = {
     Auto: t("mode.auto"),
     Notify: t("mode.notify"),
@@ -122,9 +114,14 @@ export function PolicyExamples({
     Off: t("mode.off"),
   };
 
-  function effectiveMode(action: Action): ActionMode {
+  function effectiveMode(action: Action, at: Scope = scope): ActionMode {
+    if (locked.has(action)) return "Ask";
     if (lockdown && action === "web") return "Off";
-    return scoped[action] ?? inheritedMode(action);
+    for (const level of scopes.slice(0, scopes.indexOf(at) + 1).reverse()) {
+      const override = overrides[level]?.[action];
+      if (override !== undefined) return override;
+    }
+    return presetMode(preset, action);
   }
 
   function setAction(action: Action, mode: ActionMode): void {
@@ -348,7 +345,7 @@ export function PolicyExamples({
               matchLabel={labels[effectiveMode(why)]}
             />
             <SettingsGroup>
-              {(["global", "workspace", "project"] as const).map((item) => (
+              {explainedScopes.map((item) => (
                 <SettingsRow
                   key={item}
                   icon="Shield"
@@ -357,11 +354,7 @@ export function PolicyExamples({
                   description={t(
                     item === scope ? "desktopPolicy.currentScope" : "desktopPolicy.inherited",
                   )}
-                  control={
-                    <Tag tone="neutral">
-                      {labels[overrides[item]?.[why] ?? inherited(preset, why)]}
-                    </Tag>
-                  }
+                  control={<Tag tone="neutral">{labels[effectiveMode(why, item)]}</Tag>}
                 />
               ))}
             </SettingsGroup>

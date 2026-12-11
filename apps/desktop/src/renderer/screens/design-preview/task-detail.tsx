@@ -413,7 +413,9 @@ export function TaskDetailSheet({
 }: Readonly<{ onClose: () => void; standalone?: boolean }>): React.JSX.Element {
   const { t, intl } = useT();
   const prefix = useId();
-  const [phase, setPhase] = useState<Phase>("approval");
+  const [progress, setProgress] = useState<Phase | "paused">("approval");
+  const phase = progress === "paused" ? "running" : progress;
+  const paused = progress === "paused";
   const [tab, setTab] = useState<DetailTab>("overview");
   const [menu, setMenu] = useState(false);
   const [actionNote, setActionNote] = useState("");
@@ -421,7 +423,6 @@ export function TaskDetailSheet({
   const [agent, setAgent] = useState("builder");
   const [provider, setProvider] = useState("Claude");
   const [selection, setSelection] = useState("");
-  const [paused, setPaused] = useState(false);
   const [answer, setAnswer] = useState("");
   const [retry, setRetry] = useState("");
   const [nextInstructions, setNextInstructions] = useState("");
@@ -430,24 +431,31 @@ export function TaskDetailSheet({
   const action = {
     approval: tab === "diff" ? "taskFrames.changeRequest" : "taskFrames.review",
     question: "",
-    running: paused ? "run.action.resume" : "taskFrames.liveRun",
+    running: "taskFrames.liveRun",
+    paused: "run.action.resume",
     failed: "controlPlane.action.retry",
     done: "lifecycle.discussion.reopen",
-  }[phase];
+  }[progress];
 
   function performPrimary(): void {
-    if (phase === "failed") {
-      setNextInstructions(retry.trim());
-      setRetry("");
-      setPhase("running");
-    }
-    if (phase === "done") setPhase("running");
-    if (phase === "running") {
-      if (paused) setPaused(false);
-      else navigateWithinWorkflow("run");
-    }
-    if (phase === "approval") {
-      navigateWithinWorkflow("approval");
+    switch (progress) {
+      case "failed":
+        setNextInstructions(retry.trim());
+        setRetry("");
+        setProgress("running");
+        break;
+      case "done":
+      case "paused":
+        setProgress("running");
+        break;
+      case "running":
+        navigateWithinWorkflow("run");
+        break;
+      case "approval":
+        navigateWithinWorkflow("approval");
+        break;
+      case "question":
+        break;
     }
   }
 
@@ -470,8 +478,7 @@ export function TaskDetailSheet({
         navigateWithinWorkflow("plan-feature");
         break;
       case "pause":
-        setPaused(true);
-        setPhase("running");
+        setProgress("paused");
         break;
       case "agent":
       case "provider":
@@ -632,7 +639,7 @@ export function TaskDetailSheet({
                     if (answer.trim() === "") return;
                     setNextInstructions(answer.trim());
                     setAnswer("");
-                    setPhase("running");
+                    setProgress("running");
                   }}
                 >
                   <Tag tone="warning">{t("planPreview.role.builder")}</Tag>
@@ -772,7 +779,7 @@ export function TaskDetailSheet({
               onChange={(event) => {
                 const next = phases.find((value) => value === event.currentTarget.value);
                 if (next !== undefined) {
-                  setPhase(next);
+                  setProgress(next);
                   setActionNote("");
                   setNextInstructions("");
                   setTab("overview");
