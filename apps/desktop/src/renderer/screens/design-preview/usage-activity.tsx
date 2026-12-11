@@ -27,6 +27,14 @@ const details = [
   ["AJR-139", "workPreview.pagination"],
 ] as const;
 
+function activityLevel(runs: number): 0 | 1 | 2 | 3 | 4 {
+  if (runs === 0) return 0;
+  if (runs < 3) return 1;
+  if (runs < 5) return 2;
+  if (runs < 7) return 3;
+  return 4;
+}
+
 export function UsageActivity({
   frame,
 }: Readonly<{ frame: Omit<ChartFrameProps, "children" | "title"> }>): React.JSX.Element {
@@ -35,6 +43,7 @@ export function UsageActivity({
   const [table, setTable] = useState(false);
   const [selected, setSelected] = useState<{ week: number; day: number }>();
   const ready = frame.state === "ready" || frame.state === "zero";
+  const showTable = table && ready;
   const days = counts.map((runs, index) => ({
     date: new Date(activityStart.getTime() + index * 86_400_000),
     runs: frame.state === "zero" ? 0 : runs,
@@ -87,7 +96,7 @@ export function UsageActivity({
           {t("management.usage.table")}
         </CapsuleButton>
       </div>
-      {table && ready ? (
+      {showTable && (
         <div className="dw-review-card dw-task-review">
           <table className="dw-usage-preview-table">
             <caption>{t("management.usage.activity")}</caption>
@@ -107,7 +116,8 @@ export function UsageActivity({
             </tbody>
           </table>
         </div>
-      ) : mode === "daily" ? (
+      )}
+      {!showTable && mode === "daily" && (
         <div className="dw-usage-activity-heatmap">
           <ActivityHeatmap
             {...frame}
@@ -115,7 +125,7 @@ export function UsageActivity({
             value={t("usageFrames.runs", { count: total })}
             weeks={weeks.map((week) =>
               week.map(({ date, runs }) => ({
-                level: runs === 0 ? 0 : runs < 3 ? 1 : runs < 5 ? 2 : runs < 7 ? 3 : 4,
+                level: activityLevel(runs),
                 title: t("usageFrames.dayLabel", { date: formatDay.format(date), count: runs }),
               })),
             )}
@@ -127,7 +137,8 @@ export function UsageActivity({
             }}
           />
         </div>
-      ) : mode === "weekly" ? (
+      )}
+      {!showTable && mode === "weekly" && (
         <BarChart
           {...frame}
           title={t("usageFrames.weekly")}
@@ -138,7 +149,8 @@ export function UsageActivity({
             displayValue: String(runs),
           }))}
         />
-      ) : (
+      )}
+      {!showTable && mode === "cumulative" && (
         <LineChart
           {...frame}
           title={t("management.usage.cumulative")}

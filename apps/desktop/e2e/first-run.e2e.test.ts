@@ -1026,6 +1026,79 @@ describe("first run & sign-in", () => {
     }
   }, 360_000);
 
+  it("finishes owner setup on a separate Go node after restarting the desktop", async () => {
+    const serverDir = await emptyAppDataDir();
+    const clientDir = await emptyAppDataDir();
+    const server = await launch(serverDir);
+    let client: Awaited<ReturnType<typeof launch>> | undefined;
+    try {
+      await bridge(server.page, (appBridge) => appBridge.connection.useThisMac());
+      const endpoint = await waitNodeReady(server.page);
+      const authStatus = async () => (await fetch(`${endpoint}/v1/auth/status`)).json();
+      expect(await authStatus()).toMatchObject({ ownerExists: false });
+      await close(server.app);
+
+      client = await launch(clientDir);
+      const { page } = client;
+      await page.getByRole("button", { name: "Let’s start" }).click();
+      await page.locator('.dw-choice-card:has(input[value="server"])').click();
+      await say(page, endpoint);
+      await page.getByText("Connected · no owner yet").waitFor();
+      await reply(page, "Continue").click();
+      await atB1(page);
+      await say(page, OWNER.fullName);
+      await createOwner(page);
+      await panel(page).getByRole("button", { name: "Skip for now" }).click();
+      expect(await recoveryCodes(page)).toHaveLength(10);
+      const saved = panel(page).getByRole("checkbox", {
+        name: "I’ve saved my recovery codes somewhere safe",
+      });
+      await saved.press("Space");
+      expect(await saved.isChecked()).toBe(true);
+      await panel(page).getByRole("button", { name: "Continue" }).click();
+      await reply(page, "Sun–Thu, 9 to 6").waitFor();
+      expect(await authStatus()).toMatchObject({ ownerExists: true });
+
+      await close(client.app);
+      client = await launch(clientDir);
+      const resumed = client.page;
+      await reply(resumed, "Sun–Thu, 9 to 6").click();
+      await reply(resumed, "Everything").click();
+      await reply(resumed, "Home").click();
+      await panel(resumed).getByRole("button", { name: "Continue" }).click();
+      await panel(resumed).getByRole("button", { name: "Create “Home”" }).click();
+      await resumed.locator(".dw-app").waitFor();
+      expect(await owner(resumed)).toMatchObject({
+        email: OWNER.email,
+        updatePreference: "everything",
+      });
+      expect(
+        await bridge(
+          resumed,
+          async (appBridge) => (await appBridge.api.call("listWorkspaces")).body,
+        ),
+      ).toMatchObject({ workspaces: [{ name: "Home" }] });
+      expect(await bridge(resumed, (appBridge) => appBridge.connection.get())).toMatchObject({
+        kind: "server",
+        url: endpoint,
+      });
+      expect(
+        await bridge(resumed, (appBridge) => appBridge.controlPlane.getStatus()),
+      ).toMatchObject({ phase: "stopped" });
+    } finally {
+      try {
+        if (client !== undefined && running.includes(client.app)) await close(client.app);
+        if (running.includes(server.app)) await close(server.app);
+      } finally {
+        try {
+          await releaseNodeFixture(serverDir);
+        } finally {
+          await releaseNodeFixture(clientDir);
+        }
+      }
+    }
+  }, 360_000);
+
   it("requires an unused two-step code when signing in on a new device", async () => {
     const serverDir = await emptyAppDataDir();
     const clientDir = await emptyAppDataDir();
