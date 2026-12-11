@@ -56,13 +56,15 @@ export function ExtensionExamples(): React.JSX.Element {
       (!offline || item === "checklist" || item === "tracker" || source === "folder")
     );
   });
-  const title = newSkill
-    ? t("extensionExamples.newSkill")
-    : selected
-      ? t(`extensionExamples.title.${selected.view}`, {
+  const tabTitle =
+    tab === "connections" ? "workspaceSettings.connections" : `extensionExamples.tab.${tab}`;
+  const reviewTitle =
+    selected === undefined
+      ? undefined
+      : t(`extensionExamples.title.${selected.view}`, {
           name: t(`extensionExamples.item.${selected.item}`),
-        })
-      : t(tab === "connections" ? "workspaceSettings.connections" : `extensionExamples.tab.${tab}`);
+        });
+  const title = newSkill ? t("extensionExamples.newSkill") : (reviewTitle ?? t(tabTitle));
 
   function inspect(item: Extension, view: Review): void {
     setShowTools(false);

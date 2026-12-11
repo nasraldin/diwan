@@ -355,6 +355,10 @@ function ProcessesExample({
                 const groupItems = empty ? [] : processes.filter(({ kind }) => kind === group);
                 const expanded = !collapsed.includes(group);
                 const span = openDetail ? 5 : 7;
+                const processLocation =
+                  group === "runner" || group === "local"
+                    ? "installation.thisMachine"
+                    : "nav.system";
                 return (
                   <tbody key={group}>
                     <tr className="dw-system-process-group">
@@ -405,11 +409,7 @@ function ProcessesExample({
                               {sample.link ? (
                                 <bdi dir="ltr">{sample.link}</bdi>
                               ) : (
-                                t(
-                                  group === "runner" || group === "local"
-                                    ? "installation.thisMachine"
-                                    : "nav.system",
-                                )
+                                t(processLocation)
                               )}
                             </td>
                           )}

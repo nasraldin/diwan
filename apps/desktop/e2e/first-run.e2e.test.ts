@@ -999,6 +999,19 @@ describe("first run & sign-in", () => {
       await code.press("Enter");
       await page.locator(".dw-app").waitFor();
       expect(await owner(page)).toMatchObject({ twoStepEnabled: true });
+      await page.evaluate(() => {
+        (globalThis as unknown as { location: { hash: string } }).location.hash = "#/app/settings";
+      });
+      await page
+        .locator(".dw-installation-page")
+        .getByRole("button", { name: "Appearance", exact: true })
+        .click();
+      const settings = page.getByRole("dialog", { name: "Settings", exact: true });
+      await settings.getByRole("button", { name: "Security", exact: true }).click();
+      const twoStep = settings
+        .locator(".dw-settings-row")
+        .filter({ hasText: "Two-step verification" });
+      await twoStep.getByText("Enabled", { exact: true }).waitFor();
     } finally {
       try {
         if (client !== undefined && running.includes(client.app)) await close(client.app);

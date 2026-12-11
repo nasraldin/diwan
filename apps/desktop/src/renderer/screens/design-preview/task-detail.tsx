@@ -35,6 +35,17 @@ const detailTabs = ["overview", "diff", "runs", "activity", "discussion"] as con
 type DetailTab = (typeof detailTabs)[number];
 const taskActions = ["agent", "provider", "pause", "split", "copy", "editor", "delete"] as const;
 type TaskAction = (typeof taskActions)[number];
+
+interface DiscussionReply {
+  id: string;
+  body: string;
+}
+
+function replyFromDraft(draft: string): DiscussionReply | null {
+  const body = draft.trim();
+  if (body === "") return null;
+  return { id: crypto.randomUUID(), body };
+}
 const evidence = [
   "refund_full_spec",
   "refund_partial_spec",
@@ -93,7 +104,7 @@ export function RefundDiff({
   const [reply, setReply] = useState(runThread);
   const [threadExpanded, setThreadExpanded] = useState(!runThread);
   const [draft, setDraft] = useState("");
-  const [comments, setComments] = useState<string[]>([]);
+  const [comments, setComments] = useState<DiscussionReply[]>([]);
   const [resolved, setResolved] = useState(false);
   const change = changes[file] ?? changes[0];
   return (
@@ -171,9 +182,9 @@ export function RefundDiff({
                 </p>
               </>
             )}
-            {comments.map((body, index) => (
+            {comments.map(({ id, body }) => (
               <ReviewComment
-                key={index}
+                key={id}
                 author={t("lifecycle.discussion.you")}
                 timestamp={t("lifecycle.discussion.now")}
                 body={body}
@@ -184,8 +195,9 @@ export function RefundDiff({
                 className="dw-review-fields"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  if (draft.trim() === "") return;
-                  setComments([...comments, draft.trim()]);
+                  const comment = replyFromDraft(draft);
+                  if (comment === null) return;
+                  setComments((previous) => [...previous, comment]);
                   setDraft("");
                   setReply(runThread);
                 }}
@@ -227,7 +239,7 @@ export function TaskDiscussion(): React.JSX.Element {
   const [draft, setDraft] = useState("");
   const [resolved, setResolved] = useState(false);
   const [olderResolved, setOlderResolved] = useState(true);
-  const [replies, setReplies] = useState<string[]>([]);
+  const [replies, setReplies] = useState<DiscussionReply[]>([]);
   const [host, setHost] = useState(false);
   const mention = /(?:^|\s)@(\S*)$/.exec(draft);
   const names = [
@@ -272,9 +284,9 @@ export function TaskDiscussion(): React.JSX.Element {
             {t("lifecycle.discussion.reopen")}
           </CapsuleButton>
         )}
-        {replies.map((body, index) => (
+        {replies.map(({ id, body }) => (
           <ReviewComment
-            key={index}
+            key={id}
             author={t("lifecycle.discussion.you")}
             timestamp={t("lifecycle.discussion.now")}
             body={body}
@@ -326,8 +338,9 @@ export function TaskDiscussion(): React.JSX.Element {
         className="dw-review-fields"
         onSubmit={(event) => {
           event.preventDefault();
-          if (draft.trim() === "") return;
-          setReplies([...replies, draft.trim()]);
+          const reply = replyFromDraft(draft);
+          if (reply === null) return;
+          setReplies((previous) => [...previous, reply]);
           setDraft("");
         }}
       >

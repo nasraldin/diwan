@@ -319,6 +319,16 @@ describe("desktop shell", () => {
     }
   }, 60_000);
 
+  it("configures the renderer’s V8 interpreter when collecting coverage", async () => {
+    if (app === undefined) throw new Error("Expected the desktop to be running");
+    const flags = await app.evaluate(({ app: electron }) =>
+      electron.commandLine.getSwitchValue("js-flags"),
+    );
+    expect(flags.split(" ").includes("--no-sparkplug")).toBe(
+      process.env["NODE_V8_COVERAGE"] !== undefined,
+    );
+  });
+
   it("serves the renderer from the app origin and denies dangerous permissions", async () => {
     expect(page.url()).toBe("https://app.diwan.localhost/index.html");
     const localAccess = await page.evaluate(async (url) => {
@@ -1823,6 +1833,111 @@ describe("desktop shell", () => {
     await moduleRow(vector).getByText("2.1.0", { exact: true }).waitFor();
   });
 
+  it("retains Assistant instructions and reasoning choices when reopening settings editors", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/settings/details?section=assistant");
+    const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+    const pane = settings.locator(".dw-settings-pane");
+    const instructionsLabel = copy["extraSettings.instructions"];
+    const instructionDialog = page.getByRole("dialog", { name: instructionsLabel, exact: true });
+    const edit = pane.getByRole("button", { name: copy["wizard.review.edit"], exact: true });
+    const instructions = instructionDialog.getByRole("textbox", { name: instructionsLabel });
+    const draft = "Ask for the change log before planning a deployment.";
+    await edit.click();
+    await instructions.fill(draft);
+    await instructionDialog.getByRole("button", { name: copy["common.save"], exact: true }).click();
+    await instructionDialog.waitFor({ state: "hidden" });
+    await edit.click();
+    expect(await instructions.inputValue()).toBe(draft);
+    await instructionDialog
+      .getByRole("button", { name: copy["common.close"], exact: true })
+      .click();
+
+    const reasoning = page.getByRole("dialog", {
+      name: copy["settingsDialog.reasoning"],
+      exact: true,
+    });
+    const choose = pane.getByRole("button", { name: copy["settingsDialog.choose"], exact: true });
+    const deep = reasoning.getByRole("switch", { name: copy["assistantPreview.choice.deep"] });
+    await choose.click();
+    expect(await deep.getAttribute("aria-checked")).toBe("false");
+    await deep.click();
+    await reasoning.getByRole("button", { name: copy["common.close"], exact: true }).click();
+    await choose.click();
+    expect(await deep.getAttribute("aria-checked")).toBe("true");
+    await reasoning.getByRole("button", { name: copy["common.close"], exact: true }).click();
+  });
+
+  it("keeps the current session when signing out other sample devices", async () => {
+    const copy = catalogs.en;
+    const before = Owner.parse(await apiJson("/v1/owner"));
+    await openDesktopPage("#/settings/details?section=devices");
+    const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+    await settings.getByRole("heading", { name: copy["settingsDialog.devicesSessions"] }).waitFor();
+    const row = (label: string) =>
+      settings.locator(".dw-settings-row").filter({
+        has: page.getByText(label, { exact: true }),
+      });
+    const signOut = (label: string) =>
+      row(label).getByRole("button", { name: copy["signIn.action.signOut"], exact: true });
+    await signOut("iPhone").click();
+    await row("iPhone").waitFor({ state: "hidden" });
+    await row("MacBook").waitFor();
+    await signOut(copy["settingsDialog.endOtherSessions"]).click();
+    await row("MacBook").waitFor({ state: "hidden" });
+    await row(copy["signIn.thisMac"]).getByText(copy["installation.active"]).waitFor();
+    expect(Owner.parse(await apiJson("/v1/owner")).id).toBe(before.id);
+  });
+
+  it("shows log retention and checks destructive confirmations in the privacy example", async () => {
+    const copy = catalogs.en;
+    const workspaceIds = async () =>
+      WorkspaceList.parse(await apiJson("/v1/workspaces"))
+        .workspaces.map(({ id }) => id)
+        .toSorted();
+    const before = await workspaceIds();
+    await openDesktopPage("#/settings/details?section=privacy");
+    const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+    const pane = settings.locator(".dw-settings-pane");
+    const tab = (name: string) => pane.getByRole("tab", { name, exact: true });
+    const retention = pane.getByRole("combobox", { name: copy["settingsDialog.keepLogs"] });
+    await retention.selectOption("60");
+    await tab(copy["extraSettings.storage"]).click();
+    const logs = pane
+      .locator(".dw-settings-row")
+      .filter({ hasText: copy["extraSettings.storage.logs"] });
+    await logs.getByText("60 days", { exact: true }).waitFor();
+    await logs.getByText("6.8 GB", { exact: true }).waitFor();
+    const clean = copy["systemControls.clean"];
+    const cleanDialog = page.getByRole("dialog", { name: clean, exact: true });
+    await pane.getByRole("button", { name: clean, exact: true }).click();
+    await cleanDialog.getByRole("button", { name: copy["common.cancel"], exact: true }).click();
+    await cleanDialog.waitFor({ state: "hidden" });
+    expect(await logs.getByText("6.8 GB", { exact: true }).isVisible()).toBe(true);
+
+    await pane.getByRole("button", { name: clean, exact: true }).click();
+    await cleanDialog.getByRole("button", { name: clean, exact: true }).click();
+    await logs.getByText("5.6 GB", { exact: true }).waitFor();
+    await pane.getByText("2.1 GB", { exact: true }).waitFor();
+    await tab(copy["prefs.nav.privacy"]).click();
+    expect(await retention.inputValue()).toBe("60");
+
+    const erase = copy["extraSettings.erase"];
+    await pane.getByRole("button", { name: erase, exact: true }).click();
+    const eraseDialog = page.getByRole("dialog", { name: copy["settingsDialog.eraseTitle"] });
+    const confirm = eraseDialog.getByRole("button", { name: erase, exact: true });
+    const phrase = eraseDialog.getByRole("textbox", {
+      name: copy["extraSettings.eraseConfirm"].replace("{word}", "erase"),
+    });
+    await phrase.fill("erase later");
+    expect(await confirm.isEnabled()).toBe(false);
+    await phrase.fill("erase");
+    expect(await confirm.isEnabled()).toBe(true);
+    await eraseDialog.getByRole("button", { name: copy["settingsDialog.keepData"] }).click();
+    await eraseDialog.waitFor({ state: "hidden" });
+    expect(await workspaceIds()).toEqual(before);
+  });
+
   it("reviews extension tools and refuses an extension whose digest changed", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/settings/details?section=extensions");
@@ -2494,6 +2609,24 @@ describe("desktop shell", () => {
       .getByText(`Earlier @builder; ask @${copy["taskFrames.sara"]}`, { exact: true })
       .waitFor();
     await expect.poll(() => reply.inputValue()).toBe("");
+
+    const message = `Earlier @builder; ask @${copy["taskFrames.sara"]}`;
+    const posted = surface.getByText(message, { exact: true });
+    await reply.fill(message);
+    await surface
+      .getByRole("button", { name: copy["lifecycle.discussion.send"], exact: true })
+      .click();
+    await expect.poll(() => posted.count()).toBe(2);
+    const thread = surface
+      .locator(".dw-review-card")
+      .filter({ has: page.getByText(message, { exact: true }) });
+    await thread
+      .getByRole("button", { name: copy["lifecycle.discussion.resolve"], exact: true })
+      .click();
+    await thread
+      .getByRole("button", { name: copy["lifecycle.discussion.reopen"], exact: true })
+      .click();
+    expect(await posted.count()).toBe(2);
   });
 
   it("creates a manual language draft and updates its plural sample", async () => {

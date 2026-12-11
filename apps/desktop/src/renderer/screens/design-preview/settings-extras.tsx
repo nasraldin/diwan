@@ -36,13 +36,19 @@ function SettingsPane({
 }
 
 type PreferenceGroup = "assistant" | "notch" | "preview";
+const assistantEditorTitles = {
+  instruction: "extraSettings.instructions",
+  memory: "extraSettings.remembers",
+  feedback: "extraSettings.report",
+  reasoning: "settingsDialog.reasoning",
+} as const;
 
 export function MoreSettingsExamples({
   section,
 }: Readonly<{ section: PreferenceGroup }>): React.JSX.Element {
   const { t } = useT();
   const [instructions, setInstructions] = useState("");
-  const [editor, setEditor] = useState<"instruction" | "memory" | "feedback" | "reasoning">();
+  const [editor, setEditor] = useState<keyof typeof assistantEditorTitles>();
   const [levels, setLevels] = useState<ReadonlySet<string>>(new Set(["fast", "balanced"]));
   const choices = (options: Readonly<Record<string, string>>) =>
     Object.entries(options).map(([value, key]) => ({ value, label: t(key) }));
@@ -191,15 +197,7 @@ export function MoreSettingsExamples({
         onOpenChange={() => {
           setEditor(undefined);
         }}
-        title={t(
-          editor === "memory"
-            ? "extraSettings.remembers"
-            : editor === "feedback"
-              ? "extraSettings.report"
-              : editor === "reasoning"
-                ? "settingsDialog.reasoning"
-                : "extraSettings.instructions",
-        )}
+        title={t(assistantEditorTitles[editor ?? "instruction"])}
         size="568"
         closeLabel={t("common.close")}
       >
@@ -457,11 +455,17 @@ export function ShortcutExamples(): React.JSX.Element {
   );
 }
 
+const securityPanelTitles = {
+  passkeys: "prefs.security.passkeys",
+  devices: "settingsDialog.devicesSessions",
+  history: "extraSettings.securityHistory",
+} as const;
+
 export function SecuritySettingsExamples({
   showDevices = false,
 }: Readonly<{ showDevices?: boolean }> = {}): React.JSX.Element {
   const { t } = useT();
-  const [pane, setPane] = useState<"passkeys" | "devices" | "history" | undefined>(
+  const [pane, setPane] = useState<keyof typeof securityPanelTitles | undefined>(
     showDevices ? "devices" : undefined,
   );
   const [pair, setPair] = useState<"method" | "code">();
@@ -473,14 +477,7 @@ export function SecuritySettingsExamples({
   const [name, setName] = useState("");
   const [history, setHistory] = useState("all");
   const [details, setDetails] = useState<"password" | "codes">();
-  const title =
-    pane === "passkeys"
-      ? "prefs.security.passkeys"
-      : pane === "devices"
-        ? "settingsDialog.devicesSessions"
-        : pane === "history"
-          ? "extraSettings.securityHistory"
-          : "prefs.nav.security";
+  const title = pane === undefined ? "prefs.nav.security" : securityPanelTitles[pane];
   const add = () => {
     setRequireSignIn(true);
   };

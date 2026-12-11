@@ -57,6 +57,13 @@ const dataDir = resolveDataDir(process.env, {
 // Electron's own files and its single-instance lock follow the data folder.
 app.setPath("userData", dataDir);
 
+// Record block coverage in Electron tests before Chromium starts the renderer.
+if (!app.isPackaged && process.env["NODE_V8_COVERAGE"] !== undefined) {
+  const jsFlags = app.commandLine.getSwitchValue("js-flags");
+  const coverageFlags = "--no-opt --no-maglev --no-sparkplug --no-compilation-cache";
+  app.commandLine.appendSwitch("js-flags", `${jsFlags} ${coverageFlags}`.trim());
+}
+
 const here = fileURLToPath(new URL(".", import.meta.url));
 const rendererRoot = join(here, "..", "renderer");
 
