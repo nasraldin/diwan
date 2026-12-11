@@ -1747,9 +1747,23 @@ describe("desktop shell", () => {
     await scenario.selectOption("normal");
     await expect.poll(() => moduleSwitch.getAttribute("aria-checked")).toBe("true");
 
+    const detail = system.locator(".dw-system-control-detail");
+    await system.getByRole("button", { name: localName, exact: true }).click();
+    await detail.getByRole("button", { name: copy["systemPreview.update"], exact: true }).click();
+    await system
+      .getByText(copy["systemRound.changedSince"].replace("{version}", "0.4.2"), { exact: true })
+      .waitFor();
+    await system.getByText(copy["systemRound.permission.newDownload"], { exact: true }).waitFor();
+    await system.getByText(copy["systemRound.unchanged"], { exact: true }).waitFor();
+    await system.getByRole("button", { name: copy["common.cancel"], exact: true }).click();
+    const moduleRow = (name: string) =>
+      system.getByRole("row").filter({
+        has: page.getByRole("button", { name, exact: true }),
+      });
+    await moduleRow(localName).getByText("0.4.2", { exact: true }).waitFor();
+
     const vector = copy["systemRound.module.vector"];
     await system.getByRole("button", { name: vector, exact: true }).click();
-    const detail = system.locator(".dw-system-control-detail");
     expect(
       await detail
         .getByRole("button", { name: copy["systemPreview.update"], exact: true })
@@ -1782,10 +1796,6 @@ describe("desktop shell", () => {
     await system
       .getByRole("button", { name: copy["systemRound.openModules"], exact: true })
       .click();
-    const moduleRow = (name: string) =>
-      system.getByRole("row").filter({
-        has: page.getByRole("button", { name, exact: true }),
-      });
     await moduleRow(localName).getByText("0.5.0", { exact: true }).waitFor();
     await moduleRow(vector).getByText("2.1.0", { exact: true }).waitFor();
   });

@@ -91,9 +91,9 @@ function FieldFrame({
           id: inputId,
           className: "dw-text-field__input",
           disabled,
-          "aria-invalid": error !== undefined || undefined,
-          "aria-busy": shownStatus === "Validating" || undefined,
           ...control.props,
+          "aria-invalid": error === undefined ? control.props["aria-invalid"] : true,
+          "aria-busy": shownStatus === "Validating" ? true : control.props["aria-busy"],
           "aria-describedby": description || undefined,
         })}
         {end !== undefined && <span className="dw-text-field__trailing">{end}</span>}
