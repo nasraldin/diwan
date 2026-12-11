@@ -641,6 +641,62 @@ describe("desktop shell", () => {
     expect(await trigger.and(focused).count()).toBe(1);
   });
 
+  it("remembers terminal font and size together after reloading the desktop window", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/overview");
+    const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+    const terminal = settings.getByRole("button", {
+      name: copy["prefs.nav.terminal"],
+      exact: true,
+    });
+    const font = settings.getByRole("combobox", { name: copy["prefs.terminal.fontFamily"] });
+    const size = settings.locator(".dw-settings-row").filter({
+      has: page.getByText(copy["prefs.terminal.fontSize"], { exact: true }),
+    });
+    const readPreferences = () =>
+      page.evaluate(() => (globalThis as unknown as AppWindow).app.preferences.get());
+    async function openTerminalSettings(): Promise<void> {
+      await page
+        .locator(".dw-sidebar")
+        .getByRole("button", { name: copy["nav.settings"], exact: true })
+        .click();
+      await terminal.click();
+      await font.waitFor();
+    }
+    await openTerminalSettings();
+    const before = await readPreferences();
+    const originalFont = await font.inputValue();
+    const originalSize = before.ui?.terminalFontSize ?? 13;
+    const selectFont = originalFont === "fira-code" ? "caskaydia-cove" : "fira-code";
+    const changeSize = originalSize < 24 ? "+" : "−";
+    const expectedSize = changeSize === "+" ? originalSize + 1 : originalSize - 1;
+    try {
+      await font.selectOption(selectFont);
+      await size.getByRole("button", { name: changeSize, exact: true }).click();
+      await size.getByText(`${String(expectedSize)} px`, { exact: true }).waitFor();
+      await expect.poll(readPreferences).toMatchObject({
+        ui: { fontTerminal: selectFont, terminalFontSize: expectedSize },
+      });
+      await rendererCoverage?.capture();
+      await page.reload();
+      await openTerminalSettings();
+      expect(await font.inputValue()).toBe(selectFont);
+      await size.getByText(`${String(expectedSize)} px`, { exact: true }).waitFor();
+      expect(await page.locator("html").getAttribute("data-font-terminal")).toBe(selectFont);
+    } finally {
+      if (await settings.isVisible()) {
+        await font.selectOption(originalFont);
+        await size
+          .getByRole("button", { name: changeSize === "+" ? "−" : "+", exact: true })
+          .click();
+        await expect.poll(readPreferences).toMatchObject({
+          ui: { fontTerminal: originalFont, terminalFontSize: originalSize },
+        });
+        await page.keyboard.press("Escape");
+      }
+    }
+  });
+
   it("opens and closes Command Palette, Assistant panel, and Side Workspace", async () => {
     if (process.platform !== "darwin") {
       const copy = catalogs.en;
@@ -4032,6 +4088,8 @@ describe("desktop shell", () => {
 
   it("keeps an Assistant setup suggestion separate from a project draft until review", async () => {
     const copy = catalogs.en;
+    await openDesktopPage("#/home");
+    await page.locator(".dw-workspace-setup-preview").waitFor({ state: "hidden" });
     await openDesktopPage("#/overview/setup");
     const setup = page.locator(".dw-workspace-setup-preview");
     await setup

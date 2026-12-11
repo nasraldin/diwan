@@ -30,6 +30,24 @@ export function defaultLocale(systemLanguages: readonly string[]): Locale {
   return first === "ar" || first.startsWith("ar-") ? "ar" : "en";
 }
 
+async function writePreferences(file: string, preferences: Preferences): Promise<void> {
+  const temporary = `${file}.${randomUUID()}.tmp`;
+  // fsync before the rename: a crash leaves the old file or the new one, never a torn one.
+  const handle = await open(temporary, "wx", 0o600);
+  try {
+    try {
+      await handle.writeFile(`${JSON.stringify(preferences, null, 2)}\n`);
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
+    await rename(temporary, file);
+  } catch (error) {
+    await rm(temporary, { force: true }).catch(() => undefined);
+    throw error;
+  }
+}
+
 export class PreferencesStore {
   readonly file: string;
   private current: Preferences | null = null;
@@ -103,21 +121,7 @@ export class PreferencesStore {
     const saved = this.writing.then(async () => {
       const current = await this.get();
       const next = { ...current, ...(typeof change === "function" ? change(current) : change) };
-      const temporary = `${this.file}.${randomUUID()}.tmp`;
-      // fsync before the rename: a crash leaves the old file or the new one, never a torn one.
-      const handle = await open(temporary, "wx", 0o600);
-      try {
-        try {
-          await handle.writeFile(`${JSON.stringify(next, null, 2)}\n`);
-          await handle.sync();
-        } finally {
-          await handle.close();
-        }
-        await rename(temporary, this.file);
-      } catch (error) {
-        await rm(temporary, { force: true }).catch(() => undefined);
-        throw error;
-      }
+      await writePreferences(this.file, next);
       this.current = next;
       return next;
     });
