@@ -654,6 +654,20 @@ describe("desktop shell", () => {
       .getByRole("button", { name: catalogs.en["common.close"], exact: true })
       .click();
     await sideWs.waitFor({ state: "hidden" });
+
+    const pause = page
+      .locator("header.dw-app__toolbar")
+      .getByRole("button", { name: catalogs.en["shell.pauseAll"], exact: true });
+    await pause.press("Enter");
+    const noRuns = page.getByRole("dialog", { name: catalogs.en["shell.pauseModal.title"] });
+    await noRuns.getByText(catalogs.en["shell.pauseModal.noRuns"], { exact: true }).waitFor();
+    expect(
+      await noRuns
+        .getByRole("button", { name: catalogs.en["shell.pauseAll"], exact: true })
+        .isEnabled(),
+    ).toBe(false);
+    await page.keyboard.press("Escape");
+    await noRuns.waitFor({ state: "hidden" });
   });
 
   it("navigates sidebar sections without leaving stale active highlights", async () => {
@@ -1081,19 +1095,22 @@ describe("desktop shell", () => {
   it("keeps live runner output and changes tabs when the Side Workspace reopens", async () => {
     const copy = catalogs.en;
     const title = "Check terminal output across docking";
-    const runId = await startFixtureRun(title, "report changes");
-    controlledRuns.add(runId);
-    await openDesktopPage(`#/runs/${runId}`);
-    await page
-      .locator(".dw-timeline-event")
-      .getByText("Working on task", { exact: true })
-      .waitFor();
+    await openOverview();
     const toggle = page
       .locator("header.dw-app__toolbar")
       .getByRole("button", { name: copy["sideWorkspace.toggle"], exact: true });
     const workspace = page.locator(".dw-side-workspace");
     await toggle.click();
     await workspace.getByRole("button", { name: /^Terminal/u }).click();
+    await workspace
+      .getByText(copy["sideWorkspace.noActiveRunTerminal.title"], { exact: true })
+      .waitFor();
+
+    const runId = await startFixtureRun(title, "report changes");
+    controlledRuns.add(runId);
+    const attach = workspace.getByRole("button", { name: title, exact: true });
+    await attach.waitFor();
+    await attach.press("Enter");
     const terminal = workspace.getByRole("tab", { name: title, exact: true });
     await terminal.waitFor();
     const output = workspace.locator(".dw-xterm").getByText("$ pnpm test", { exact: true });

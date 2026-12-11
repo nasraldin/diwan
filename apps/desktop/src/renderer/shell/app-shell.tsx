@@ -257,6 +257,165 @@ function SidebarNavigation({
   );
 }
 
+function AppToolbar({ trail }: Readonly<{ trail: readonly BreadcrumbItem[] }>): React.JSX.Element {
+  const { t, dir } = useT();
+  const { prefs } = useUiPrefs();
+  const shell = useShell();
+  const iconOnly = prefs.toolbarLabels === "icon-only";
+  const iconOnlyAttr = iconOnly ? "true" : undefined;
+  const askLabel = t("assistant.askNamed", { name: t(characterNameKey(prefs.character)) });
+  const pauseLabel = t(shell.globalPaused ? "shell.resumeAll" : "shell.pauseAll");
+  const assistantOpen = shell.sidePanel === "assistant";
+  const inboxOpen = shell.sidePanel === "inbox";
+
+  return (
+    <header className="dw-app__toolbar">
+      <div className="dw-toolbar-leading">
+        <Breadcrumb items={trail} label={t("shell.breadcrumb")} direction={dir} />
+      </div>
+
+      <div className="dw-toolbar-trailing">
+        <button
+          type="button"
+          className="dw-toolbar-search"
+          data-icon-only={iconOnlyAttr}
+          data-tooltip={`${t("palette.trigger")} ⌘K`}
+          aria-label={t("palette.placeholder")}
+          onClick={() => {
+            shell.setCommandPaletteOpen(true);
+          }}
+        >
+          <Icon name="Search" size={16} />
+          {!iconOnly && (
+            <>
+              <span className="dw-toolbar-search__text">{t("palette.trigger")}</span>
+              <span className="dw-toolbar-search__kbd dw-mono dw-ltr">⌘K</span>
+            </>
+          )}
+        </button>
+
+        <button
+          type="button"
+          className="dw-toolbar-pause"
+          data-paused={shell.globalPaused ? "true" : undefined}
+          data-icon-only={iconOnlyAttr}
+          data-tooltip={pauseLabel}
+          aria-label={pauseLabel}
+          onClick={() => {
+            shell.setPauseConfirmOpen(true);
+          }}
+        >
+          <Icon name={shell.globalPaused ? "Play" : "Pause"} size={16} />
+          {!iconOnly && <span>{pauseLabel}</span>}
+        </button>
+
+        <button
+          type="button"
+          className="dw-toolbar-assistant"
+          data-active={assistantOpen ? "true" : undefined}
+          data-icon-only={iconOnlyAttr}
+          data-tooltip={`${askLabel} ⌘J`}
+          aria-label={askLabel}
+          aria-pressed={assistantOpen}
+          onClick={() => {
+            shell.setSidePanel(assistantOpen ? null : "assistant");
+          }}
+        >
+          <span className="dw-toolbar-assistant__mark" data-character={prefs.character}>
+            <CharacterMark id={prefs.character} />
+          </span>
+          {!iconOnly && (
+            <>
+              <span className="dw-toolbar-assistant__label">{askLabel}</span>
+              <span className="dw-toolbar-search__kbd dw-mono dw-ltr">⌘J</span>
+            </>
+          )}
+        </button>
+
+        <div className="dw-toolbar-notif-wrap">
+          <GlassIconButton
+            icon="Bell"
+            size="MD"
+            label={t("inbox.title")}
+            data-tooltip={t("inbox.title")}
+            aria-pressed={inboxOpen}
+            onClick={() => {
+              shell.setSidePanel(inboxOpen ? null : "inbox");
+            }}
+          />
+          {shell.needsYouRuns.length > 0 && <span className="dw-toolbar-notif-dot" />}
+        </div>
+
+        <GlassIconButton
+          icon={dir === "rtl" ? "Sidebar" : "Sidebar RTL"}
+          size="MD"
+          label={t("sideWorkspace.toggle")}
+          data-tooltip={t("sideWorkspace.toggle")}
+          aria-pressed={shell.sideWorkspaceOpen}
+          onClick={() => {
+            shell.setSideWorkspaceOpen(!shell.sideWorkspaceOpen);
+          }}
+        />
+      </div>
+    </header>
+  );
+}
+
+const bulkRunCopy = {
+  pause: {
+    title: "shell.pauseModal.title",
+    subtitle: "shell.pauseModal.subtitle",
+    body: "shell.pauseModal.body",
+    action: "shell.pauseAll",
+  },
+  resume: {
+    title: "shell.resumeModal.title",
+    subtitle: "shell.resumeModal.subtitle",
+    body: "shell.resumeModal.body",
+    action: "shell.resumeAll",
+  },
+} as const;
+
+function BulkRunDialog(): React.JSX.Element {
+  const { t } = useT();
+  const shell = useShell();
+  const copy = bulkRunCopy[shell.confirmResume ? "resume" : "pause"];
+  const count = shell.confirmResume ? shell.pausedRunCount : shell.liveRunCount;
+  const hasControllableRuns = shell.liveRunCount > 0 || shell.pausedRunCount > 0;
+  return (
+    <ModalShell
+      open={shell.pauseConfirmOpen}
+      onOpenChange={shell.setPauseConfirmOpen}
+      size="520"
+      title={t(copy.title)}
+      subtitle={t(copy.subtitle, {
+        running: shell.liveRunCount,
+        paused: shell.pausedRunCount,
+      })}
+      closeLabel={t("common.close")}
+      secondaryAction={{
+        label: t("common.cancel"),
+        disabled: shell.pauseBusy,
+        onClick: () => {
+          shell.setPauseConfirmOpen(false);
+        },
+      }}
+      primaryAction={{
+        label: t(copy.action),
+        tone: shell.confirmResume ? "accent" : "danger",
+        disabled: shell.pauseBusy || count === 0,
+        onClick: () =>
+          void (shell.confirmResume ? shell.resumeAllPausedRuns() : shell.pauseAllLiveRuns()),
+      }}
+    >
+      <p className="dw-type-body-m dw-text-secondary">
+        {hasControllableRuns ? t(copy.body, { count }) : t("shell.pauseModal.noRuns")}
+      </p>
+      {shell.pauseFailed && <InlineAlert tone="Error" title={t("shell.pauseModal.failed")} />}
+    </ModalShell>
+  );
+}
+
 export interface AppShellProps {
   /** The breadcrumb, from the top level down (overridden by {@link ShellChromeProvider}). */
   trail?: readonly BreadcrumbItem[];
@@ -288,9 +447,6 @@ export function AppShell({
   const { t, dir, locale, setLocale } = useT();
   const { prefs, setUiPrefs, openSettings, settingsOpen } = useUiPrefs();
   const shell = useShell();
-  const bulkRunCount = shell.confirmResume ? shell.pausedRunCount : shell.liveRunCount;
-  const bulkBody = shell.confirmResume ? "shell.resumeModal.body" : "shell.pauseModal.body";
-  const hasControllableRuns = shell.liveRunCount > 0 || shell.pausedRunCount > 0;
   const chromeCtx = useShellChromeContext();
   const trail = chromeCtx?.chrome.trail ?? trailProp;
   const home = chromeCtx?.chrome.home ?? homeProp;
@@ -307,9 +463,6 @@ export function AppShell({
 
   const runners = chromeCtx?.chrome.runners ?? runnersProp ?? shell.runners;
   const runs = chromeCtx?.chrome.runs ?? runsProp ?? shell.runs ?? [];
-  const iconOnly = prefs.toolbarLabels === "icon-only";
-  const assistantName = t(characterNameKey(prefs.character));
-  const askLabel = t("assistant.askNamed", { name: assistantName });
 
   const [machinesMenuOpen, setMachinesMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -818,97 +971,7 @@ export function AppShell({
         />
       )}
 
-      <header className="dw-app__toolbar">
-        <div className="dw-toolbar-leading">
-          <Breadcrumb items={trail} label={t("shell.breadcrumb")} direction={dir} />
-        </div>
-
-        <div className="dw-toolbar-trailing">
-          <button
-            type="button"
-            className="dw-toolbar-search"
-            data-icon-only={iconOnly ? "true" : undefined}
-            data-tooltip={`${t("palette.trigger")} ⌘K`}
-            aria-label={t("palette.placeholder")}
-            onClick={() => {
-              shell.setCommandPaletteOpen(true);
-            }}
-          >
-            <Icon name="Search" size={16} />
-            {!iconOnly && (
-              <>
-                <span className="dw-toolbar-search__text">{t("palette.trigger")}</span>
-                <span className="dw-toolbar-search__kbd dw-mono dw-ltr">⌘K</span>
-              </>
-            )}
-          </button>
-
-          <button
-            type="button"
-            className="dw-toolbar-pause"
-            data-paused={shell.globalPaused ? "true" : undefined}
-            data-icon-only={iconOnly ? "true" : undefined}
-            data-tooltip={t(shell.globalPaused ? "shell.resumeAll" : "shell.pauseAll")}
-            aria-label={t(shell.globalPaused ? "shell.resumeAll" : "shell.pauseAll")}
-            onClick={() => {
-              shell.setPauseConfirmOpen(true);
-            }}
-          >
-            <Icon name={shell.globalPaused ? "Play" : "Pause"} size={16} />
-            {!iconOnly && (
-              <span>{t(shell.globalPaused ? "shell.resumeAll" : "shell.pauseAll")}</span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            className="dw-toolbar-assistant"
-            data-active={shell.sidePanel === "assistant" ? "true" : undefined}
-            data-icon-only={iconOnly ? "true" : undefined}
-            data-tooltip={`${askLabel} ⌘J`}
-            aria-label={askLabel}
-            aria-pressed={shell.sidePanel === "assistant"}
-            onClick={() => {
-              shell.setSidePanel(shell.sidePanel === "assistant" ? null : "assistant");
-            }}
-          >
-            <span className="dw-toolbar-assistant__mark" data-character={prefs.character}>
-              <CharacterMark id={prefs.character} />
-            </span>
-            {!iconOnly && (
-              <>
-                <span className="dw-toolbar-assistant__label">{askLabel}</span>
-                <span className="dw-toolbar-search__kbd dw-mono dw-ltr">⌘J</span>
-              </>
-            )}
-          </button>
-
-          <div className="dw-toolbar-notif-wrap">
-            <GlassIconButton
-              icon="Bell"
-              size="MD"
-              label={t("inbox.title")}
-              data-tooltip={t("inbox.title")}
-              aria-pressed={shell.sidePanel === "inbox"}
-              onClick={() => {
-                shell.setSidePanel(shell.sidePanel === "inbox" ? null : "inbox");
-              }}
-            />
-            {shell.needsYouRuns.length > 0 && <span className="dw-toolbar-notif-dot" />}
-          </div>
-
-          <GlassIconButton
-            icon={dir === "rtl" ? "Sidebar" : "Sidebar RTL"}
-            size="MD"
-            label={t("sideWorkspace.toggle")}
-            data-tooltip={t("sideWorkspace.toggle")}
-            aria-pressed={shell.sideWorkspaceOpen}
-            onClick={() => {
-              shell.setSideWorkspaceOpen(!shell.sideWorkspaceOpen);
-            }}
-          />
-        </div>
-      </header>
+      <AppToolbar trail={trail} />
 
       <main className="dw-app__page">{children}</main>
 
@@ -947,43 +1010,7 @@ export function AppShell({
         ]}
       />
 
-      <ModalShell
-        open={shell.pauseConfirmOpen}
-        onOpenChange={shell.setPauseConfirmOpen}
-        size="520"
-        title={t(shell.confirmResume ? "shell.resumeModal.title" : "shell.pauseModal.title")}
-        subtitle={t(
-          shell.confirmResume ? "shell.resumeModal.subtitle" : "shell.pauseModal.subtitle",
-          {
-            running: shell.liveRunCount,
-            paused: shell.pausedRunCount,
-          },
-        )}
-        closeLabel={t("common.close")}
-        secondaryAction={{
-          label: t("common.cancel"),
-          disabled: shell.pauseBusy,
-          onClick: () => {
-            shell.setPauseConfirmOpen(false);
-          },
-        }}
-        primaryAction={{
-          label: t(shell.confirmResume ? "shell.resumeAll" : "shell.pauseAll"),
-          tone: shell.confirmResume ? "accent" : "danger",
-          disabled:
-            shell.pauseBusy ||
-            (shell.confirmResume ? shell.pausedRunCount === 0 : shell.liveRunCount === 0),
-          onClick: () =>
-            void (shell.confirmResume ? shell.resumeAllPausedRuns() : shell.pauseAllLiveRuns()),
-        }}
-      >
-        <p className="dw-type-body-m dw-text-secondary">
-          {hasControllableRuns
-            ? t(bulkBody, { count: bulkRunCount })
-            : t("shell.pauseModal.noRuns")}
-        </p>
-        {shell.pauseFailed && <InlineAlert tone="Error" title={t("shell.pauseModal.failed")} />}
-      </ModalShell>
+      <BulkRunDialog />
 
       <StartRunDialog
         open={shell.startRunOpen}
