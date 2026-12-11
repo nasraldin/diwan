@@ -1529,6 +1529,8 @@ describe("desktop shell", () => {
         name: copy["projectFrames.provision.ready"].replace("{name}", "Ajrly"),
       })
       .waitFor();
+    await wizard.getByRole("button", { name: copy["common.close"], exact: true }).click();
+    await wizard.waitFor({ state: "hidden" });
   });
 
   it("keeps the chosen starter, context, and limits when editing a new project draft", async () => {
