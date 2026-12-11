@@ -74,6 +74,8 @@ export interface StreamClientOptions {
   headers?: Record<string, string>;
   /** Subprotocols to offer, e.g. `bearerProtocols(token)`. */
   protocols?: string[];
+  /** False when testing an open connection whose client stops answering pings. */
+  autoPong?: boolean;
 }
 
 /** The subprotocols a client offers to authenticate the stream without an Authorization header. */
@@ -99,7 +101,10 @@ export class StreamClient {
     this.socket = new WebSocket(
       `${baseUrl.replace(/^http/, "ws")}/v1/events/stream${query}`,
       options.protocols ?? [],
-      options.headers === undefined ? {} : { headers: options.headers },
+      {
+        ...(options.headers === undefined ? {} : { headers: options.headers }),
+        autoPong: options.autoPong ?? true,
+      },
     );
     this.socket.on("open", () => {
       this.opened = true;

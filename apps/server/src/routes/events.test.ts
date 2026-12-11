@@ -205,6 +205,36 @@ describe("GET /v1/events", () => {
 });
 
 describe("session checks on an open stream", () => {
+  it("drops a client that stops answering pings and delivers the missed event after reconnect", async () => {
+    const own = await startTestServer({ streamPingIntervalMs: 400 });
+    try {
+      const { tokens } = await signUpOwner(own);
+      const liveHeaders = authHeaders(tokens.accessToken);
+      const checkpoint = await own.eventLog.head();
+      const cursor = `?after=${String(checkpoint)}`;
+      const stalled = new StreamClient(own.url, cursor, { headers: liveHeaders, autoPong: false });
+      const receiving = new StreamClient(own.url, cursor, { headers: liveHeaders });
+      await Promise.all([
+        stalled.until(() => stalled.frames.some((frame) => frame.kind === "caught_up")),
+        receiving.until(() => receiving.frames.some((frame) => frame.kind === "caught_up")),
+      ]);
+
+      await stalled.until(() => stalled.closed !== undefined);
+      expect(stalled.closed?.code).toBe(1006);
+      expect(receiving.closed).toBeUndefined();
+
+      const [written] = await own.eventLog.append(notification("While another client was away"));
+      await receiving.until(() => receiving.seqs().length > 0);
+      expect(receiving.seqs()).toEqual([written?.seq]);
+
+      const reconnected = new StreamClient(own.url, cursor, { headers: liveHeaders });
+      await reconnected.until(() => reconnected.frames.some((frame) => frame.kind === "caught_up"));
+      expect(reconnected.seqs()).toEqual([written?.seq]);
+    } finally {
+      await own.stop();
+    }
+  });
+
   it("an open stream closes with 4423 once the session idles past its lock", async () => {
     const clock = createTestClock();
     const own = await startTestServer({ clock, streamPingIntervalMs: 50 });
