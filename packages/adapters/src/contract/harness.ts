@@ -53,8 +53,12 @@ export async function fakeCli(script: string): Promise<FakeCli> {
     const escaped = value.replaceAll("'", String.raw`'\''`);
     return `'${escaped}'`;
   };
+  // The real adapter filters inherited variables. The fixture restores only the test
+  // runner's coverage output directory when launching its own Node process.
+  const coverage = process.env["NODE_V8_COVERAGE"];
   const shebang = [
     "#!/bin/sh",
+    ...(coverage === undefined ? [] : [`export NODE_V8_COVERAGE=${quote(coverage)}`]),
     `exec ${quote(process.execPath)} ${quote(FAKE_CLI)} ${quote(script)} ${quote(record)} "$@"`,
     "",
   ].join("\n");
