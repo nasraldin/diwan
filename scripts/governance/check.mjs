@@ -199,7 +199,7 @@ function headingSlugBase(line) {
 /** First unused GitHub-style slug for `base` in `found`. */
 function uniqueSlug(found, base) {
   let slug = base;
-  let suffix = 1;
+  let suffix = 0;
   while (found.has(slug)) {
     suffix += 1;
     slug = `${base}-${suffix}`;
@@ -243,15 +243,23 @@ for (const path of markdown) {
     for (const [, raw] of line.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g)) {
       if (/^[a-z][a-z0-9+.-]*:/i.test(raw)) continue;
       const [file, fragment] = raw.split("#");
-      const target = decodeURIComponent(file.split("?")[0]);
+      let target;
+      let heading;
+      try {
+        target = decodeURIComponent(file.split("?")[0]);
+        heading = fragment === undefined ? "" : decodeURIComponent(fragment).toLowerCase();
+      } catch {
+        report(`${path}:${number}`, "malformed escape in Markdown link");
+        continue;
+      }
       let resolved;
       if (target.length === 0) resolved = path;
       else if (target.startsWith("/")) resolved = target.slice(1);
       else resolved = posix.normalize(posix.join(posix.dirname(path), target));
       if (!existsSync(join(root, resolved))) {
         report(`${path}:${number}`, `broken link ${raw}`);
-      } else if (fragment !== undefined && fragment.length > 0 && /\.mdc?$/.test(resolved)) {
-        if (!anchors(resolved).has(decodeURIComponent(fragment).toLowerCase())) {
+      } else if (heading.length > 0 && /\.mdc?$/.test(resolved)) {
+        if (!anchors(resolved).has(heading)) {
           report(`${path}:${number}`, `no heading for ${raw}`);
         }
       }

@@ -72,6 +72,66 @@ it("reports broken links in Arabic Markdown filenames", (t) => {
   assert.match(result.stderr, /docs\/دليل\.md:2: broken link missing\.md/);
 });
 
+it("reports malformed local links and keeps checking other headings", (t) => {
+  const repo = fixture(t);
+  repo.write(
+    "docs/الدليل.md",
+    [
+      "# مرجع `CI`",
+      "## خطوات",
+      "## خطوات",
+      "[Second occurrence](#خطوات-1)",
+      "[Inline code in the heading](#مرجع-ci)",
+      "[Broken escape in the path](الدليل%no.md)",
+      "[Broken escape in the heading](#%D8)",
+      "[Missing heading](#لا-يوجد)",
+    ].join("\n"),
+  );
+  const result = repo.run();
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /docs\/الدليل\.md:6: malformed escape in Markdown link/);
+  assert.match(result.stderr, /docs\/الدليل\.md:7: malformed escape in Markdown link/);
+  assert.match(result.stderr, /docs\/الدليل\.md:8: no heading for #لا-يوجد/);
+  assert.doesNotMatch(result.stderr, /URIError|docs\/الدليل\.md:[45]:/);
+});
+
+it("checks the documented migration range against both database migration sets", (t) => {
+  const repo = fixture(t);
+  repo.write(
+    "docs/architecture/README.md",
+    "# Architecture\n[Traceability](traceability.md)\n[Data](data.md)\n",
+  );
+  repo.write("apps/server/drizzle/0000_initial.sql", "CREATE TABLE former_runs (id integer);\n");
+  repo.write(
+    "node/internal/store/migrations/0000_initial.sql",
+    "CREATE TABLE runs (id integer);\n",
+  );
+  repo.write(
+    "node/internal/store/migrations/0001_priorities.sql",
+    "ALTER TABLE runs ADD COLUMN priority integer;\n",
+  );
+  repo.write(
+    "docs/architecture/data.md",
+    "# Data\n\nThis covers migrations `0000`–`0000` in `node/internal/store/migrations`.\n",
+  );
+  const stale = repo.run();
+  assert.equal(stale.status, 1);
+  assert.match(stale.stderr, /data\.md: covers migrations up to 0000, but 0001 exists/);
+  assert.match(stale.stderr, /data\.md: must say which migrations it covers/);
+
+  repo.write(
+    "docs/architecture/data.md",
+    [
+      "# Data",
+      "",
+      "This covers migrations `0000`–`0001` in `node/internal/store/migrations`.",
+      "It also covers migrations `0000`–`0000` in `apps/server/drizzle`.",
+    ].join("\n"),
+  );
+  const updated = repo.run();
+  assert.equal(updated.status, 0, updated.stderr);
+});
+
 it("reports an unavailable PR base without attempting a diff", (t) => {
   const repo = fixture(t);
   repo.write("docs/user-guide/sources.json", "{}\n");
