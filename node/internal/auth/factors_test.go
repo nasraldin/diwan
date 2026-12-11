@@ -10,6 +10,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 const step = 30 * time.Second
@@ -266,6 +268,43 @@ func TestRecoveryCodeSignIn(t *testing.T) {
 			e := newEnv(t)
 			c.run(t, e, e.signUpOwner(t))
 		})
+	}
+}
+
+func TestRecoveryCodeRegenerationKeepsOldCodesWhenReplacementFails(t *testing.T) {
+	e := newEnv(t)
+	ctx := t.Context()
+	first := e.signUpOwner(t)
+	caller := e.caller(t, first.Tokens.AccessToken)
+	// Let existing codes be marked used while refusing inserts of fresh unused codes.
+	if _, err := e.pool.Exec(ctx, `ALTER TABLE recovery_codes ADD CONSTRAINT refuse_replacement CHECK (used_at IS NOT NULL) NOT VALID`); err != nil {
+		t.Fatal("could not set up the database refusal")
+	}
+
+	codes, err := e.svc.RegenerateRecoveryCodes(ctx, caller)
+	var refusal *pgconn.PgError
+	if len(codes) != 0 || !errors.As(err, &refusal) || refusal.ConstraintName != "refuse_replacement" {
+		t.Fatal("regeneration did not report the database refusal")
+	}
+	left, err := e.svc.RecoveryCodesLeft(ctx, first.Device.UserID)
+	if err != nil || left != len(first.RecoveryCodes) {
+		t.Fatalf("remaining codes after refusal = %d, want %d", left, len(first.RecoveryCodes))
+	}
+	if _, err := e.recoverySignIn("", first.RecoveryCodes[0]); err != nil {
+		t.Fatal("an old recovery code did not work after the rollback")
+	}
+
+	if _, err := e.pool.Exec(ctx, `ALTER TABLE recovery_codes DROP CONSTRAINT refuse_replacement`); err != nil {
+		t.Fatal("could not remove the database refusal")
+	}
+	codes, err = e.svc.RegenerateRecoveryCodes(ctx, caller)
+	if err != nil || len(codes) != len(first.RecoveryCodes) {
+		t.Fatal("regeneration did not replace the full set after the database recovered")
+	}
+	_, err = e.recoverySignIn("", first.RecoveryCodes[1])
+	unauthorised(t, err)
+	if _, err := e.recoverySignIn("", codes[0]); err != nil {
+		t.Fatal("a recovery code from the new set did not work")
 	}
 }
 
