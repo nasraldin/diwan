@@ -341,7 +341,7 @@ describe("first run & sign-in", () => {
       await page.getByRole("button", { name: "Let’s start" }).click();
       await chooseLayout(page, "Step by step");
       await next.click();
-      await waitNodeReady(page);
+      const serverUrl = await waitNodeReady(page);
 
       await form.getByLabel("Full name").fill(OWNER.fullName);
       await form.getByLabel("What should the app call you?").fill("Release engineer");
@@ -372,6 +372,25 @@ describe("first run & sign-in", () => {
       await expect.poll(() => confirmation.evaluate(isFocused)).toBe(true);
       await confirmation.fill("these passwords differ");
       await expect.poll(() => next.isEnabled()).toBe(false);
+
+      // This is a public fixture from the Go node's bundled breach list.
+      const listedPassword = "q1w2e3r4t5y6";
+      await password.fill(listedPassword);
+      await confirmation.fill(listedPassword);
+      await expect.poll(() => next.isEnabled()).toBe(true);
+      await confirmation.press("Enter");
+      const breached = form.getByText(
+        "This password has appeared in a data breach. Choose another one",
+        {
+          exact: true,
+        },
+      );
+      await breached.waitFor();
+      expect(await password.getAttribute("aria-invalid")).toBe("true");
+      const auth = await fetch(`${serverUrl}/v1/auth/status`);
+      expect(await auth.json()).toMatchObject({ ownerExists: false });
+
+      await password.fill(OWNER.password);
       await confirmation.fill(OWNER.password);
       await expect.poll(() => next.isEnabled()).toBe(true);
       await confirmation.press("Enter");
