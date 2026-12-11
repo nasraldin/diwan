@@ -1,13 +1,13 @@
 package channel
 
 import (
+	"context"
 	"crypto/ed25519"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"sync"
-	"sync/atomic"
 	"testing"
 	"time"
 
@@ -842,8 +842,12 @@ func TestReviewRegressions(t *testing.T) {
 	t.Run("frees a run its runner refused, so another runner can take it", testRegressFreesRefusedRun)
 	t.Run("a revoked runner's messages are no longer handled", testRegressRevokedRunnerMessagesIgnored)
 	t.Run("a heartbeat puts back online a runner a late update marked offline", testRegressHeartbeatPutsRunnerBackOnline)
-	t.Run("R3: sockets stay counted while their signature is verified, so lookups stay bounded", testRegressSlotVerificationBounded)
-	t.Run("R3: waiters for a verification slot go when their socket goes, and on stop", testRegressSlotWaitersCleanedUp)
+	t.Run("R3: a waiting runner connects after storage is available", func(t *testing.T) {
+		testRegressVerificationQueue(t, false)
+	})
+	t.Run("R3: shutdown releases a runner waiting for verification", func(t *testing.T) {
+		testRegressVerificationQueue(t, true)
+	})
 }
 
 func testRegressDoesNotSendRunAgainOnceEvents(t *testing.T) {
@@ -959,64 +963,90 @@ func testRegressHeartbeatPutsRunnerBackOnline(t *testing.T) {
 	}
 }
 
-func testRegressSlotVerificationBounded(t *testing.T) {
+func testRegressVerificationQueue(t *testing.T, shutdown bool) {
 	env := newTestEnv(t, func(o *HubOptions) {
-		o.PendingAuthMax = 2
-		o.PendingAuthPerAddress = 1
+		o.PendingAuthMax = 1
+		o.AuthTimeout = 30 * time.Second
 	})
-	runnerID, privKey, _ := enrollTestRunner(t, env, "MacBook")
+	firstID, firstKey, _ := enrollTestRunner(t, env, "First machine")
+	secondID, secondKey, _ := enrollTestRunner(t, env, "Second machine")
 
-	var inFlight atomic.Int32
-	var most atomic.Int32
-	gate := make(chan struct{})
+	// Hold a real database lock to keep the first runner's read in progress while
+	// the second arrives. The verification slot must remain occupied until the read ends.
+	lock, err := env.store.DB.Begin(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = lock.Rollback(context.Background()) }()
+	var holder int
+	if err := lock.QueryRow(t.Context(), `SELECT pg_backend_pid()`).Scan(&holder); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := lock.Exec(t.Context(), `LOCK TABLE runners IN ACCESS EXCLUSIVE MODE`); err != nil {
+		t.Fatal(err)
+	}
 
-	// Intercept Find on database or simulate slot hold
-	// Instead of replacing store method, we test verification slot bounding
-	for i := 0; i < 10; i++ {
-		sock, client := newMockSocket(fmt.Sprintf("192.168.1.%d", i))
-		go func(s *mockSocket, c *mockClient) {
-			inFlight.Add(1)
-			cur := inFlight.Load()
-			for {
-				m := most.Load()
-				if cur <= m || most.CompareAndSwap(m, cur) {
-					break
-				}
+	type result struct {
+		reply any
+		err   error
+	}
+	begin := func(address, id string, key ed25519.PrivateKey) (*mockClient, <-chan result) {
+		socket, client := newMockSocket(address)
+		outcome := make(chan result, 1)
+		go env.hub.Accept(socket, address)
+		go func() {
+			reply, err := client.Settled(signedAnswer(id, key))
+			outcome <- result{reply, err}
+		}()
+		return client, outcome
+	}
+	check := func(outcome <-chan result, want any) {
+		t.Helper()
+		select {
+		case got := <-outcome:
+			if got.err != nil || got.reply != want {
+				t.Fatalf("runner outcome %v (%v), want %v", got.reply, got.err, want)
 			}
-			env.hub.Accept(s, s.RemoteAddr())
-			inFlight.Add(-1)
-		}(sock, client)
-
-		_, _ = client.Settled(signedAnswer(runnerID, privKey))
-	}
-	close(gate)
-}
-
-func testRegressSlotWaitersCleanedUp(t *testing.T) {
-	env := newTestEnv(t, func(o *HubOptions) {
-		o.PendingAuthMax = 2
-		o.PendingAuthPerAddress = 1
-		o.AuthTimeout = 50 * time.Millisecond
-	})
-	runnerID, privKey, _ := enrollTestRunner(t, env, "MacBook")
-
-	var clients []*mockClient
-	for i := 0; i < 20; i++ {
-		sock, client := newMockSocket(fmt.Sprintf("172.16.0.%d", i))
-		clients = append(clients, client)
-		go env.hub.Accept(sock, sock.RemoteAddr())
-		go func(c *mockClient) { _, _ = c.Settled(signedAnswer(runnerID, privKey)) }(client)
+		case <-time.After(15 * time.Second):
+			t.Fatalf("runner did not receive %v", want)
+		}
 	}
 
-	for _, c := range clients {
-		_ = c.Until(func() bool {
-			c.mu.Lock()
-			defer c.mu.Unlock()
-			return c.closed != nil || len(c.messages) > 1
-		})
+	first, firstResult := begin("192.0.2.1", firstID, firstKey)
+	if err := first.Until(func() bool {
+		var blocked bool
+		if err := env.store.DB.QueryRow(t.Context(), `SELECT EXISTS (
+			SELECT 1 FROM pg_stat_activity WHERE datname = current_database()
+			AND $1::int = ANY(pg_blocking_pids(pid))
+		)`, holder).Scan(&blocked); err != nil {
+			t.Fatal(err)
+		}
+		return blocked
+	}); err != nil {
+		t.Fatal("the first runner did not reach the database lock")
 	}
 
-	if count := env.hub.WaitingForVerification(); count != 0 {
-		t.Fatalf("expected 0 waiters for verification slot, got %d", count)
+	second, secondResult := begin("192.0.2.2", secondID, secondKey)
+	if err := second.Until(func() bool { return env.hub.WaitingForVerification() == 1 }); err != nil {
+		t.Fatal("the second runner did not wait for the only verification slot")
+	}
+	check(firstResult, CloseNormal)
+	if shutdown {
+		env.hub.Stop()
+		check(secondResult, CloseNormal)
+	}
+	if err := lock.Commit(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+
+	if !shutdown {
+		check(secondResult, "welcome")
+		second.Send(helloMsg())
+		if err := second.Until(func() bool { return env.hub.ReadyForCommands(secondID) }); err != nil {
+			t.Fatal("the waiting runner did not finish registering after the lock cleared")
+		}
+	}
+	if count := env.hub.WaitingForVerification(); count != 0 || env.hub.IsConnected(firstID) {
+		t.Fatalf("after verification: %d queued, first runner connected = %t", count, env.hub.IsConnected(firstID))
 	}
 }
