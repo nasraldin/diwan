@@ -332,6 +332,7 @@ function UsageBody({
     ...(totals.estimatedCostUsd > 0
       ? [
           {
+            key: "subscriptions",
             series: 1 as const,
             value: totals.estimatedCostUsd,
             label: t("usage.billing.subscriptions"),
@@ -339,7 +340,14 @@ function UsageBody({
         ]
       : []),
     ...(totals.exactCostUsd > 0
-      ? [{ series: 2 as const, value: totals.exactCostUsd, label: t("usage.billing.api") }]
+      ? [
+          {
+            key: "api",
+            series: 2 as const,
+            value: totals.exactCostUsd,
+            label: t("usage.billing.api"),
+          },
+        ]
       : []),
   ];
   return (
@@ -394,7 +402,7 @@ function UsageBody({
           centerValue={cost.value}
           segments={donutSegments}
           series={donutSegments.map((s) => ({
-            key: s.label,
+            key: s.key,
             label: s.label,
             colorToken: s.series,
           }))}

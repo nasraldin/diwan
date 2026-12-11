@@ -56,6 +56,7 @@ const OWNER = {
 type Adapter = NonNullable<RunnerDaemonOptions["adapters"]>[number];
 const refusedPauses = new Set<string>();
 const rankedUsagePrompt = "record ranked usage before and after resuming";
+const subscriptionUsagePrompt = "record a subscription cost estimate";
 function fakeClaude(): Adapter {
   const fake = new FakeAdapter((spec: RunSpec) => {
     let costUsd = 0.42;
@@ -97,7 +98,7 @@ process.exit(1);`
       ${emit({ type: "started", payload: { adapter: spec.adapter, adapterVersion: "1.0.0" } })}
       ${emit({ type: "activity", payload: { summary: "Working on task" } })}
       ${emit({ type: "command", payload: { command: "pnpm test", exitCode: 0 } })}
-      ${emit({ type: "usage", payload: { inputTokens: 1200, outputTokens: 340, cacheTokens: 0, costUsd, exact: true } })}
+      ${emit({ type: "usage", payload: { inputTokens: 1200, outputTokens: 340, cacheTokens: 0, costUsd, exact: spec.prompt !== subscriptionUsagePrompt } })}
       ${fileEvents}
       ${result}`;
   });
@@ -1320,6 +1321,20 @@ describe("desktop shell", () => {
     await bars.first().getByText("$3.45", { exact: true }).waitFor();
     await bars.nth(1).hover();
     await bars.nth(1).getByText("$2.70", { exact: true }).waitFor();
+
+    const mix = page.getByRole("img", { name: copy["usage.chart.mix"], exact: true });
+    const apiSegment = mix.locator('.dw-donut-chart__seg[data-series="2"]');
+    const subscription = mix.locator('.dw-donut-chart__seg[data-series="1"]');
+    await expect.poll(() => subscription.count()).toBe(0);
+    const originalApiSegment = await apiSegment.elementHandle();
+    const metered = await startFixtureRun("Usage from a subscription", subscriptionUsagePrompt);
+    controlledRuns.add(metered);
+    await expect.poll(() => subscription.count(), { timeout: 30_000 }).toBe(1);
+    expect(
+      await apiSegment.evaluate((segment, previous) => segment === previous, originalApiSegment),
+    ).toBe(true);
+    const summary = UsageSummary.parse(await apiJson("/v1/usage?period=today"));
+    expect(summary.runs.find(({ runId }) => runId === metered)?.usage.estimatedCostUsd).toBe(0.42);
   });
 
   it("shows a paused run when its machine restarts", async () => {

@@ -438,12 +438,14 @@ export function UsagePreview({
                 value={money(total)}
                 segments={[
                   {
+                    key: "ajrly",
                     series: 1,
                     value:
                       project === "auvra" ? 0 : project === "ajrly" ? total : (total * 14.1) / 18.4,
                     label: "Ajrly",
                   },
                   {
+                    key: "auvra",
                     series: 2,
                     value:
                       project === "ajrly" ? 0 : project === "auvra" ? total : (total * 4.3) / 18.4,

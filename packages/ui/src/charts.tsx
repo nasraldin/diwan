@@ -265,6 +265,8 @@ export function LineChart({
 }
 
 export interface DonutSegment {
+  /** Identity of the category, independent of its value or position. */
+  readonly key: string;
   readonly series: ChartSeriesToken;
   readonly value: number;
   readonly label: string;
@@ -304,14 +306,14 @@ export function DonutChart({
             strokeWidth="22"
           />
           {total > 0 &&
-            segments.map((seg, idx) => {
+            segments.map((seg) => {
               const frac = Math.max(0, seg.value) / total;
               const len = frac * c;
               const dashOffset = -offset;
               offset += len;
               return (
                 <circle
-                  key={idx}
+                  key={seg.key}
                   className="dw-donut-chart__seg"
                   data-series={seg.series}
                   cx="96"

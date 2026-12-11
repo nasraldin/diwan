@@ -214,7 +214,7 @@ describe("charts", () => {
       <DonutChart
         title="Mix"
         centerValue="$12.40"
-        segments={[{ series: 1, value: 12.4, label: "Claude" }]}
+        segments={[{ key: "claude", series: 1, value: 12.4, label: "Claude" }]}
       />,
     );
     expect(donut).toContain("dw-donut-chart");
@@ -284,8 +284,8 @@ describe("charts", () => {
         state="zero"
         value="$0.00"
         segments={[
-          { series: 1, value: 0, label: "Model calls" },
-          { series: 2, value: -1, label: "Adjustment" },
+          { key: "model", series: 1, value: 0, label: "Model calls" },
+          { key: "adjustment", series: 2, value: -1, label: "Adjustment" },
         ]}
         series={[{ key: "model", label: "Model calls", colorToken: 1 }]}
       />,
