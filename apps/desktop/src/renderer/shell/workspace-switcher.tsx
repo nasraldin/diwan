@@ -11,7 +11,7 @@ function menuPosition(key: string, current: number, count: number): number | und
     case "ArrowDown":
       return (current + 1) % count;
     case "ArrowUp":
-      return (current + count - 1) % count;
+      return current <= 0 ? count - 1 : current - 1;
     case "Home":
       return 0;
     case "End":
@@ -37,7 +37,8 @@ export function WorkspaceSwitcher({
   useEffect(() => {
     if (!open || collapsed) return;
     const selected = menu.current?.querySelector<HTMLButtonElement>('[aria-checked="true"]');
-    (selected ?? menu.current?.querySelector("button"))?.focus();
+    const first = menu.current?.querySelector("button");
+    (selected ?? first ?? menu.current)?.focus();
   }, [open, collapsed]);
 
   const closeMenu = () => {
@@ -53,7 +54,8 @@ export function WorkspaceSwitcher({
       return;
     }
     const items = Array.from(event.currentTarget.querySelectorAll("button"));
-    const current = items.findIndex((item) => item === document.activeElement);
+    const active = document.activeElement;
+    const current = active instanceof HTMLButtonElement ? items.indexOf(active) : -1;
     const next = menuPosition(event.key, current, items.length);
     if (next === undefined) return;
     event.preventDefault();
@@ -108,6 +110,7 @@ export function WorkspaceSwitcher({
           id={menuId}
           className="dw-workspace-popover"
           role="menu"
+          tabIndex={-1}
           aria-labelledby={buttonId}
           onKeyDown={onMenuKey}
         >

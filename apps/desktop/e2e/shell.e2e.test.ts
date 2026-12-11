@@ -1705,7 +1705,11 @@ describe("desktop shell", () => {
     const current = menu.getByRole("menuitemradio", { name, exact: true });
     await expect.poll(() => current.and(focused).count(), { timeout: 5_000 }).toBe(1);
     expect(await current.getAttribute("aria-checked")).toBe("true");
-    await current.press("Escape");
+    const manage = menu.getByRole("menuitem", { name: copy["workspace.manageAll"], exact: true });
+    await menu.focus();
+    await menu.press("ArrowUp");
+    await expect.poll(() => manage.and(focused).count()).toBe(1);
+    await manage.press("Escape");
     await expect.poll(() => menu.isVisible()).toBe(false);
     await expect.poll(() => switcher.and(focused).count()).toBe(1);
 
@@ -1714,7 +1718,6 @@ describe("desktop shell", () => {
     const home = menu.getByRole("menuitemradio", { name: "Home", exact: true });
     await current.press("Home");
     await expect.poll(() => home.and(focused).count()).toBe(1);
-    const manage = menu.getByRole("menuitem", { name: copy["workspace.manageAll"], exact: true });
     await home.press("End");
     await expect.poll(() => manage.and(focused).count()).toBe(1);
     await manage.press("ArrowDown");
