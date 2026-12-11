@@ -91,6 +91,42 @@ function headingsIn(text) {
   return found;
 }
 
+function targetPath(path, target) {
+  if (target === "") return path;
+  if (target.startsWith("/")) return target.slice(1);
+  return posix.normalize(posix.join(posix.dirname(path), target));
+}
+
+function linkProblem(root, path, raw, anchors) {
+  if (/^[a-z][a-z0-9+.-]*:/i.test(raw)) return undefined;
+  const [file, fragment] = raw.split("#");
+  let target;
+  let heading;
+  try {
+    target = decodeURIComponent(file.split("?")[0]);
+    heading = fragment === undefined ? "" : decodeURIComponent(fragment).toLowerCase();
+  } catch {
+    return "malformed escape in Markdown link";
+  }
+  const resolved = targetPath(path, target);
+  if (!existsSync(join(root, resolved))) return `broken link ${raw}`;
+  if (heading.length > 0 && /\.mdc?$/.test(resolved) && !anchors(resolved).has(heading)) {
+    return `no heading for ${raw}`;
+  }
+  return undefined;
+}
+
+function* linksFrom(text) {
+  for (const { line, number } of markdownLines(text)) {
+    const outsideInlineCode = line.replace(/`[^`]*`/g, "");
+    for (const [, raw] of outsideInlineCode.matchAll(
+      /\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g,
+    )) {
+      yield { raw, number };
+    }
+  }
+}
+
 /** Validate local Markdown links against the repository files and their GitHub-style anchors. */
 export function checkMarkdownLinks(root, markdown, report) {
   const read = (path) => readFileSync(join(root, path), "utf8");
@@ -101,34 +137,9 @@ export function checkMarkdownLinks(root, markdown, report) {
   };
 
   for (const path of markdown) {
-    for (const { line, number } of markdownLines(read(path))) {
-      const outsideInlineCode = line.replace(/`[^`]*`/g, "");
-      for (const [, raw] of outsideInlineCode.matchAll(
-        /\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g,
-      )) {
-        if (/^[a-z][a-z0-9+.-]*:/i.test(raw)) continue;
-        const [file, fragment] = raw.split("#");
-        let target;
-        let heading;
-        try {
-          target = decodeURIComponent(file.split("?")[0]);
-          heading = fragment === undefined ? "" : decodeURIComponent(fragment).toLowerCase();
-        } catch {
-          report(`${path}:${number}`, "malformed escape in Markdown link");
-          continue;
-        }
-        let resolved;
-        if (target.length === 0) resolved = path;
-        else if (target.startsWith("/")) resolved = target.slice(1);
-        else resolved = posix.normalize(posix.join(posix.dirname(path), target));
-        if (!existsSync(join(root, resolved))) {
-          report(`${path}:${number}`, `broken link ${raw}`);
-        } else if (heading.length > 0 && /\.mdc?$/.test(resolved)) {
-          if (!anchors(resolved).has(heading)) {
-            report(`${path}:${number}`, `no heading for ${raw}`);
-          }
-        }
-      }
+    for (const { raw, number } of linksFrom(read(path))) {
+      const problem = linkProblem(root, path, raw, anchors);
+      if (problem !== undefined) report(`${path}:${number}`, problem);
     }
   }
 }
