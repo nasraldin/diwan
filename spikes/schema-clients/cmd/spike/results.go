@@ -69,10 +69,11 @@ type sink struct {
 	mu      sync.Mutex
 	results map[string]result
 	arrived chan string
+	changed chan struct{}
 }
 
 func newSink() *sink {
-	return &sink{results: map[string]result{}, arrived: make(chan string, 16)}
+	return &sink{results: map[string]result{}, arrived: make(chan string, 16), changed: make(chan struct{})}
 }
 
 func (s *sink) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -92,6 +93,8 @@ func (s *sink) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	s.results[res.Client] = res
+	close(s.changed)
+	s.changed = make(chan struct{})
 	s.mu.Unlock()
 	s.arrived <- res.Client
 	w.WriteHeader(http.StatusNoContent)
@@ -102,4 +105,12 @@ func (s *sink) get(client string) (result, bool) {
 	defer s.mu.Unlock()
 	r, ok := s.results[client]
 	return r, ok
+}
+
+// watches returns the current result state and a notification for the next change.
+func (s *sink) watches(client string) (bool, <-chan struct{}) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	_, ok := s.results[client]
+	return ok, s.changed
 }

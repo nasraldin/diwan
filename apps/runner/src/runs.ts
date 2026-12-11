@@ -760,6 +760,35 @@ export class RunManager {
     };
   }
 
+  /** Pulls one event at a time and stops reading while the outbox is full. */
+  private async *readAdapter(
+    run: ActiveRun,
+    events: AsyncIterable<AdapterEvent>,
+    result: Consumed,
+    guard: CapGuard,
+  ): AsyncGenerator<AdapterEvent | "outbox_full"> {
+    const iterator = events[Symbol.asyncIterator]();
+    result.iterator = iterator;
+    for (;;) {
+      if (this.overCap(run)) {
+        guard.check();
+        if ((await guard.waitForRoom()) === "expired") {
+          yield "outbox_full";
+          return;
+        }
+      }
+      result.nextPending = true;
+      const next = await untilAborted(iterator.next(), guard.expired);
+      if (next === "expired") {
+        yield "outbox_full";
+        return;
+      }
+      result.nextPending = false;
+      if (next.done === true) return;
+      yield next.value;
+    }
+  }
+
   /**
    * Reads the adapter's stream until it ends, reports `finished`, fails, or a cap deadline passes,
    * storing each event. Records what happened; never decides the outcome (finalizeRun does).
@@ -779,27 +808,11 @@ export class RunManager {
     };
     const guard = this.capGuard(run, log);
     try {
-      // The adapter's code too: a throw here is the adapter failing, like any other.
-      const iterator = events[Symbol.asyncIterator]();
-      result.iterator = iterator;
-      for (;;) {
-        // Over a cap: read nothing more until acks bring the run under it, or the deadline.
-        if (this.overCap(run)) {
-          guard.check();
-          if ((await guard.waitForRoom()) === "expired") {
-            failures.push({ code: "OUTBOX_FULL", message: OUTBOX_FULL_STOPPED, retryable: true });
-            break;
-          }
-        }
-        result.nextPending = true;
-        const next = await untilAborted(iterator.next(), guard.expired);
-        if (next === "expired") {
+      for await (const event of this.readAdapter(run, events, result, guard)) {
+        if (event === "outbox_full") {
           failures.push({ code: "OUTBOX_FULL", message: OUTBOX_FULL_STOPPED, retryable: true });
           break;
         }
-        result.nextPending = false;
-        if (next.done === true) break;
-        const event = next.value;
         if (event.type === "finished") {
           result.finished = event.payload.outcome;
           break;
@@ -1141,7 +1154,12 @@ export class RunManager {
   }
 
   private machineSlug(): string {
-    return this.options.machineName.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-") || "machine";
+    const slug = this.options.machineName
+      .toLowerCase()
+      .replaceAll(/[^a-z0-9]+/g, "-")
+      .replace(/^-/, "")
+      .replace(/-$/, "");
+    return slug || "machine";
   }
 }
 

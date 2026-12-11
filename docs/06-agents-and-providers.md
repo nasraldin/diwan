@@ -109,7 +109,7 @@ Implementing refund rules; endpoint and validation done. 3/5 criteria met.
 codex · Builder · run 7f3c… · checkpoint a3f9c21
 ```
 
-The runner refuses to finish a run without a checkpoint commit and an updated `HANDOFF.md`: a run that reports success without them fails. A run that pauses (owner pause, rate limit, runner shutdown) without them is not failed: it stays paused and resumable, with a retryable error saying what is missing, and the requirement applies again when it finishes.
+The runner refuses to finish a run without a checkpoint commit and an updated `HANDOFF.md`: a run that reports success without them fails. A run that pauses (owner pause, rate limit, runner shutdown) without them is not failed: it stays paused and resumable, with a retryable error saying what is missing, and the requirement applies again when it finishes. When there is no configured Git author email, the runner uses a placeholder address. Machine names with no ASCII letters or digits use `runner@machine.diwan.invalid`.
 
 ## 6. Failover
 

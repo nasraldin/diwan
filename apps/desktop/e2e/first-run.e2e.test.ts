@@ -327,6 +327,15 @@ describe("first run & sign-in", () => {
 
       console.info(`US-14 timings (s from launch): ${JSON.stringify(timings)}`);
       expect(timings.workspaceCreated).toBeLessThan(180);
+
+      await page.locator("button.dw-account-row").click();
+      await page.getByRole("menuitem", { name: "Sign out", exact: true }).click();
+      const touchId = page.getByRole("button", { name: "Sign in with Touch ID", exact: true });
+      await touchId.waitFor();
+      await expect.poll(() => page.locator(".dw-app").count()).toBe(0);
+      await touchId.click();
+      await page.locator(".dw-app").waitFor({ timeout: 30_000 });
+      expect(await owner(page)).toMatchObject({ email: OWNER.email, preferredName: "Nasr" });
     } finally {
       await finish(app, dataDir);
     }

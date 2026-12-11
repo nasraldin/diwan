@@ -107,6 +107,21 @@ describe("RunManager", () => {
     expect(runs.activeRuns()).toEqual([]);
   });
 
+  it("uses a valid fallback author for a machine name written entirely in Arabic", async () => {
+    const { home, mainClone, runs } = await setup(
+      () => `${STARTED} ${WRITE_HANDOFF} ${SUCCEEDED}`,
+      {
+        extra: { machineName: "جهاز الاختبار" },
+      },
+    );
+    git(mainClone, "config", "--local", "user.email", "");
+    const spec = runSpec();
+    expect(await runs.start(spec)).toBeNull();
+    await runs.settled(spec.runId);
+    const worktree = home.worktreePath("ajrly", spec.taskKey, spec.slug);
+    expect(git(worktree, "log", "-1", "--format=%ae")).toBe("runner@machine.diwan.invalid");
+  });
+
   it("fails a run that did not update HANDOFF.md", async () => {
     const { runs, events } = await setup(
       () => `${STARTED} require('node:fs').writeFileSync('refund.ts', '');  ${SUCCEEDED}`,
@@ -619,6 +634,43 @@ describe("RunManager", () => {
       // The server never acked: the run is stopped at the cap, not left to grow.
       expect(stored.at(-1)?.payload).toEqual({ outcome: "failed" });
       expect(outbox.get(spec.runId)?.unackedBytes ?? 0).toBeLessThan(200_000 + 5_000);
+    });
+
+    it("drains buffered adapter events after the server acknowledges a full outbox", async () => {
+      let pulledAfterLimit = false;
+      const adapter: AgentAdapter = {
+        id: "fake",
+        version: "1.0.0",
+        detect: () =>
+          Promise.resolve({ id: "fake", installed: true, version: "1", signedIn: true }),
+        async *start(_spec, context) {
+          await writeFile(join(context.workdir, "HANDOFF.md"), "# Handoff\n\nWork saved.\n");
+          yield { type: "activity", payload: { summary: "x".repeat(3_000) } };
+          pulledAfterLimit = true;
+          yield { type: "activity", payload: { summary: "Final buffered event" } };
+        },
+        send: () => Promise.resolve(),
+        pause: () => Promise.resolve(),
+        stop: () => Promise.resolve(),
+      };
+      const { runs, events, outbox } = await setup(() => "", {
+        adapters: [adapter],
+        extra: { outboxRunMaxBytes: 2_000, outboxPauseGraceMs: 5_000 },
+      });
+      const spec = runSpec();
+      expect(await runs.start(spec)).toBeNull();
+      await expect.poll(() => types(events(spec.runId))).toEqual(["activity", "error"]);
+      expect(pulledAfterLimit).toBe(false);
+      const runOutbox = outbox.get(spec.runId);
+      if (runOutbox === undefined) throw new Error("Expected the run outbox");
+      await runOutbox.ack(1);
+      await runs.settled(spec.runId);
+      expect(pulledAfterLimit).toBe(true);
+      expect(events(spec.runId).map(({ type, seq, payload }) => ({ type, seq, payload }))).toEqual([
+        { type: "activity", seq: 2, payload: { summary: "Final buffered event" } },
+        { type: "checkpoint", seq: 3, payload: { sha: expect.any(String) } },
+        { type: "paused", seq: 4, payload: { reason: "outbox_full" } },
+      ]);
     });
 
     it("R8: the run log stops growing at its cap", async () => {

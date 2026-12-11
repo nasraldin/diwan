@@ -57,7 +57,7 @@ flowchart TB
 ## 2. Components
 
 ### 2.1 API server (`apps/server`)
-- REST (OpenAPI generated from Zod schemas in `packages/contracts`) + WebSocket stream of events.
+- REST (OpenAPI generated from Zod schemas in `packages/contracts`) + WebSocket stream of events. The WebSocket pulls one log page at a time and sends each frame before reading the next. It closes if a stored event cannot be decoded, so clients can retry from their last received sequence without skipping the invalid entry.
 - Current auth: one owner account with a session per device ([ADR-0014](adr/0014-owner-account-and-device-sessions.md), §2.1a), deployed privately using the documented network controls. Team access and deployment options follow [ADR-0016](adr/0016-community-and-enterprise.md) and §7; they are not implemented yet.
 - Publishes each state change it makes as an event on the WebSocket. Today these are `owner.updated`, `device.updated`, `runner.updated`, `provider_account.updated`, `workspace.updated`, `run.updated`, `run.event` and `notification.created` (the new-device and failed-attempt notifications, §2.1a). `DomainEvent` in `packages/contracts` also defines `task.updated` and `approval.created`; nothing emits them yet, because work items and approvals are not built (P04, P03 and DIW-403).
 - Planned, not built: APNs pushes (DIW-304) and webhooks for code hosts (GitHub, GitLab; DIW-201, DIW-202, DIW-214) and Telegram (DIW-308). No such route is registered today ([snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot)).

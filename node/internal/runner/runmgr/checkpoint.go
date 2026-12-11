@@ -151,7 +151,7 @@ func (m *Manager) handoffUpdated(run *active, head string) (bool, error) {
 }
 
 func (m *Manager) machineSlug() string {
-	slug := nonSlug.ReplaceAllString(strings.ToLower(m.machine), "-")
+	slug := strings.Trim(nonSlug.ReplaceAllString(strings.ToLower(m.machine), "-"), "-")
 	if slug == "" {
 		return "machine"
 	}

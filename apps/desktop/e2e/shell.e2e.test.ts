@@ -2668,7 +2668,14 @@ describe("desktop shell", () => {
       .click();
     await trigger(copy["mode.auto"]).waitFor();
 
-    await settings.getByRole("tab", { name: "Ajrly", exact: true }).click();
+    const scopes = settings.getByRole("tablist", { name: copy["glossary.scope"], exact: true });
+    const workspace = scopes.getByRole("tab", { name: "Work", exact: true });
+    const project = scopes.getByRole("tab", { name: "Ajrly", exact: true });
+    expect(await project.getAttribute("tabindex")).toBe("-1");
+    await workspace.press("ArrowRight");
+    await expect.poll(() => project.getAttribute("aria-selected")).toBe("true");
+    expect(await project.getAttribute("tabindex")).toBe("0");
+    expect(await project.and(page.locator(":focus")).count()).toBe(1);
     await trigger(copy["mode.auto"]).click();
     await menu.getByRole("menuitem", { name: copy["desktopPolicy.explain"], exact: true }).click();
     const explanation = page.getByRole("dialog", {
@@ -2940,6 +2947,92 @@ describe("desktop shell", () => {
     await run.getByRole("button", { name: copy["run.action.resume"], exact: true }).click();
     await expect.poll(() => scenario.inputValue()).toBe("running");
     await progress.getByText(copy["workPreview.writingTests"], { exact: true }).waitFor();
+  });
+
+  it("keeps the task and branch when a run hands off to another provider", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/agents/run");
+    const run = page.locator(".dw-run-preview");
+    await run.getByLabel(copy["languagesPreview.scenario"]).selectOption("handoff");
+    const title = run.getByRole("heading", { name: /AJR-149/u });
+    await title.waitFor();
+    const criterion = run.getByText(copy["runScenes.calendarCriterion.dateRange"], { exact: true });
+    await criterion.waitFor();
+    await run.getByRole("button", { name: copy["runScenes.newRun"], exact: true }).click();
+    await title.waitFor();
+    await criterion.waitFor();
+    await run.getByRole("tab", { name: copy["workPreview.details"], exact: true }).click();
+    const details = run.locator(".dw-run-preview__main");
+    await details.getByText("agent/ajr-149", { exact: true }).waitFor();
+    await details.getByText("Codex", { exact: true }).waitFor();
+    expect(await details.getByText("agent/ajr-147", { exact: true }).count()).toBe(0);
+  });
+
+  it("shows the comparison for the selected work and applies a suggestion only after review", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/agents/performance");
+    const surface = page.locator(".dw-desktop-workflow");
+    const kind = surface.getByRole("combobox", { name: copy["lifecycle.performance.kind"] });
+    const review = surface.getByRole("button", {
+      name: copy["approvalPreview.review"],
+      exact: true,
+    });
+    await surface.getByText("78%", { exact: true }).waitFor();
+    await kind.selectOption("features");
+    await surface.getByText("68%", { exact: true }).waitFor();
+    expect(await surface.getByText("78%", { exact: true }).count()).toBe(0);
+    expect(await review.count()).toBe(0);
+
+    await kind.selectOption("bugs");
+    await review.click();
+    await surface.getByText("78%", { exact: true }).waitFor();
+    await surface.getByText("Claude → Codex", { exact: true }).waitFor();
+    await surface.getByRole("button", { name: copy["common.back"], exact: true }).click();
+    expect(await kind.inputValue()).toBe("bugs");
+    await review.click();
+    await surface
+      .getByRole("button", { name: copy["lifecycle.performance.accept"], exact: true })
+      .click();
+    await surface.getByText(copy["lifecycle.performance.accepted"], { exact: true }).waitFor();
+    expect(await review.count()).toBe(0);
+  });
+
+  it("keeps review comments on their diff when another changed file is selected", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/agents/run");
+    const run = page.locator(".dw-run-preview");
+    await run.getByRole("tab", { name: copy["runScenes.files"] }).click();
+    const show = run.getByRole("button", { name: copy["runScenes.showThread"], exact: true });
+    const hide = run.getByRole("button", { name: copy["runScenes.hideThread"], exact: true });
+    const question = run.getByText(copy["taskFrames.thread.question"], { exact: true });
+    await show.click();
+    await question.waitFor();
+    const comment = run.getByRole("textbox", { name: copy["lifecycle.discussion.reply"] });
+    const send = run.getByRole("button", { name: copy["lifecycle.discussion.send"], exact: true });
+    await comment.fill("  ");
+    await expect.poll(() => send.isEnabled()).toBe(false);
+    await comment.fill("Please keep the original booking record.");
+    await send.click();
+    const added = run.getByText("Please keep the original booking record.", { exact: true });
+    await added.waitFor();
+    await hide.click();
+    await question.waitFor({ state: "hidden" });
+    await show.click();
+    await added.waitFor();
+
+    await run.getByRole("button", { name: /test\/refund_partial_spec\.ts/u }).click();
+    await run.getByText("expect(refund.amount).toEqual(40);", { exact: true }).waitFor();
+    expect(await added.count()).toBe(0);
+    expect(await question.count()).toBe(0);
+    await run.getByRole("button", { name: /src\/booking\/refund\.ts/u }).click();
+    await added.waitFor();
+    await run
+      .getByRole("button", { name: copy["lifecycle.discussion.resolve"], exact: true })
+      .click();
+    const response = run.locator(".dw-review-comment").filter({
+      hasText: copy["taskFrames.thread.answer"],
+    });
+    await expect.poll(() => response.getAttribute("data-resolved")).toBe("true");
   });
 
   it("requires redaction for a private run summary and does not restore the excluded transcript", async () => {
@@ -3735,6 +3828,85 @@ describe("desktop shell", () => {
     await save.click();
     await expect.poll(() => machine.getAttribute("data-state")).toBe("done");
     await expect.poll(() => project.getAttribute("data-state")).toBe("locked");
+  });
+
+  it("preserves a provider account's failure after it is disabled and re-enabled", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/agents/accounts");
+    const surface = page.locator(".dw-desktop-workflow");
+    const account = surface
+      .locator(".dw-agent-preview-accounts > li")
+      .filter({ hasText: "OpenCode · local" });
+    const check = account.getByRole("button", { name: copy["agentScenes.test"], exact: true });
+    await check.click();
+    await account
+      .getByRole("alert")
+      .getByText(copy["agentScenes.accountNote.failed"], { exact: true })
+      .waitFor();
+    await account.getByRole("button", { name: copy["agentFrames.disable"], exact: true }).click();
+    await account.getByText(copy["agentScenes.account.disabled"], { exact: true }).waitFor();
+    expect(await check.isEnabled()).toBe(false);
+    await account.getByRole("button", { name: copy["agentFrames.enable"], exact: true }).click();
+    await account.getByText(copy["agentScenes.account.failed"], { exact: true }).waitFor();
+    await check.click();
+    await account
+      .getByRole("alert")
+      .getByText(copy["agentScenes.accountNote.failed"], { exact: true })
+      .waitFor();
+  });
+
+  it("opens a fresh provider draft after saving and keeps its credential masked", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/agents/accounts");
+    const surface = page.locator(".dw-desktop-workflow");
+    const add = surface.getByRole("button", { name: copy["management.accountAdd"], exact: true });
+    const dialog = page.getByRole("dialog", { name: copy["management.accountAdd"], exact: true });
+    const next = dialog.getByRole("button", { name: copy["common.continue"], exact: true });
+    const finish = dialog.getByRole("button", {
+      name: copy["agentScenes.saveAccount"],
+      exact: true,
+    });
+    const provider = dialog.getByLabel(copy["management.provider"], { exact: true });
+    const method = dialog.getByLabel(copy["agentFrames.authMethod"], { exact: true });
+    const name = dialog.getByLabel(copy["management.accountName"], { exact: true });
+
+    await add.click();
+    await provider.selectOption("Claude");
+    await next.click();
+    await name.fill("Claude Max · personal");
+    await expect.poll(() => next.isEnabled()).toBe(false);
+    await name.fill("Operations subscription");
+    await method.selectOption("subscription");
+    await next.click();
+    await dialog.getByText(copy["agentScenes.sampleSubscription"], { exact: true }).waitFor();
+    await dialog.getByLabel(copy["agentScenes.storage"], { exact: true }).selectOption("mini");
+    await finish.click();
+    await dialog.waitFor({ state: "hidden" });
+    const account = surface.locator(".dw-agent-preview-accounts > li").filter({
+      hasText: "Operations subscription",
+    });
+    await account.getByText(copy["agentFrames.auth.subscription"], { exact: true }).waitFor();
+
+    await add.click();
+    expect(await provider.inputValue()).toBe("Gemini");
+    await next.click();
+    expect(await method.inputValue()).toBe("key");
+    await name.fill("Isolated test account");
+    await next.click();
+    const credential = dialog.getByLabel(copy["agentFrames.auth.key"], { exact: true });
+    expect(await credential.getAttribute("type")).toBe("password");
+    expect(await finish.isEnabled()).toBe(false);
+    await credential.fill("example value");
+    await expect.poll(() => finish.isEnabled()).toBe(true);
+    await dialog.getByRole("button", { name: copy["agentScenes.show"], exact: true }).click();
+    expect(await credential.getAttribute("type")).toBe("text");
+    await dialog.getByRole("button", { name: copy["common.back"], exact: true }).click();
+    await next.click();
+    expect(await credential.inputValue()).toBe("");
+    expect(await credential.getAttribute("type")).toBe("password");
+    expect(await dialog.getByLabel(copy["agentScenes.storage"]).inputValue()).toBe("mac");
+    await dialog.getByRole("button", { name: copy["common.close"], exact: true }).click();
+    await dialog.waitFor({ state: "hidden" });
   });
 
   it("updates the profile table when a draft disables repository skills", async () => {

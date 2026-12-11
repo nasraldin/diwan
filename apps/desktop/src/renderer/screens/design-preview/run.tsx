@@ -476,8 +476,8 @@ function RunSummaryDialog({
   );
 }
 
-function runDetails(handoff: boolean) {
-  if (handoff) {
+function runDetails(taskKind: "refund" | "calendar") {
+  if (taskKind === "calendar") {
     return {
       task: "AJR-149",
       titleKey: "referencePreview.calendarApi",
@@ -507,6 +507,7 @@ export function RunPreview({
 }: Readonly<{ initialTab?: RunTab; embedded?: boolean }> = {}): React.JSX.Element {
   const { t } = useT();
   const [state, setState] = useState<RunScenario>("running");
+  const [taskKind, setTaskKind] = useState<"refund" | "calendar">("refund");
   const [tab, setTab] = useState<RunTab>(initialTab);
   const [message, setMessage] = useState("");
   const [messageReceipt, setMessageReceipt] = useState("");
@@ -531,7 +532,7 @@ export function RunPreview({
   const status = runStatus[state];
   const locked = state === "done" || failed || handoff;
   const { task, titleKey, branch, amount, elapsed, nextCheckpoint, progress, events } =
-    runDetails(handoff);
+    runDetails(taskKind);
   const title = t(titleKey);
   const closeDialog = (open: boolean) => {
     if (!open) setDialog(null);
@@ -540,6 +541,7 @@ export function RunPreview({
   function chooseRun(value: string): void {
     if (value === "durations" || value === "composer" || value === "arabic") {
       setState("running");
+      setTaskKind("refund");
       setPresentation(value);
       setTab(value === "arabic" ? "terminal" : "timeline");
       if (value === "durations") setFilter("steps");
@@ -548,6 +550,7 @@ export function RunPreview({
     const next = runScenarios.find((item) => item === value);
     if (next === undefined) return;
     setState(next);
+    setTaskKind(next === "handoff" ? "calendar" : "refund");
     setPresentation("standard");
     setTab(next === "failed" ? "terminal" : initialTab);
     setAnswer("");
@@ -803,11 +806,11 @@ export function RunPreview({
                   { title: t("runFrames.machine"), description: t("installation.thisMachine") },
                   {
                     title: t("runFrames.workingFolder"),
-                    description: <bdi>~/Diwan/worktrees/ajr-147</bdi>,
+                    description: <bdi>~/Diwan/worktrees/{task.toLowerCase()}</bdi>,
                   },
-                  { title: t("wizard.code.branch"), description: <bdi>agent/ajr-147</bdi> },
+                  { title: t("wizard.code.branch"), description: <bdi>{branch}</bdi> },
                   { title: t("workPreview.checkpoint"), description: <bdi>a3f9c21</bdi> },
-                  { title: t("workPreview.provider"), description: <bdi>Claude</bdi> },
+                  { title: t("workPreview.provider"), description: <bdi>{provider}</bdi> },
                 ]}
               />
               <div className="dw-review-card dw-review-section dw-task-review">
@@ -882,7 +885,7 @@ export function RunPreview({
               <AcceptanceCriterion
                 key={number}
                 label={t(
-                  handoff
+                  taskKind === "calendar"
                     ? `runScenes.calendarCriterion.${calendarCriteria[number - 1] ?? "dateRange"}`
                     : `lifecycle.spec.requirement${String(number)}`,
                 )}

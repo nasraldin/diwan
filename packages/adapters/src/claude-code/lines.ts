@@ -1,3 +1,4 @@
+import type { OutputStream } from "../adapter.js";
 import { OUTPUT_LINE_MAX_CHARS, type OutputLine } from "../process.js";
 
 /**
@@ -86,11 +87,10 @@ export class LogJoiner {
   private omitting: number | undefined;
 
   /** Takes one piece; returns the log writes it completes, in order. */
-  push(piece: OutputLine): string[] {
+  push(piece: OutputLine): readonly [first?: string, second?: string] {
     if (piece.cut !== true) {
-      const done = this.flush();
-      done.push(piece.line);
-      return done;
+      const [unfinished] = this.flush();
+      return unfinished === undefined ? [piece.line] : [unfinished, piece.line];
     }
     if (this.omitting !== undefined) {
       this.omitting += piece.line.length;
@@ -107,7 +107,7 @@ export class LogJoiner {
   }
 
   /** The cut line still being joined (at a whole line or the end of the stream). */
-  flush(): string[] {
+  flush(): readonly [line?: string] {
     if (this.omitting !== undefined) {
       const length = this.omitting;
       this.omitting = undefined;
@@ -117,6 +117,24 @@ export class LogJoiner {
     this.buffer = undefined;
     return text === undefined ? [] : [text];
   }
+}
+
+/** Records complete lines in order before handing each piece to the protocol parser. */
+export async function* recordOutput(
+  output: AsyncIterable<OutputLine>,
+  write: (stream: OutputStream, line: string) => Promise<void>,
+): AsyncGenerator<OutputLine> {
+  const log = { stdout: new LogJoiner(), stderr: new LogJoiner() };
+  for await (const piece of output) {
+    const [first, second] = log[piece.stream].push(piece);
+    if (first !== undefined) await write(piece.stream, first);
+    if (second !== undefined) await write(piece.stream, second);
+    yield piece;
+  }
+  const [stdout] = log.stdout.flush();
+  if (stdout !== undefined) await write("stdout", stdout);
+  const [stderr] = log.stderr.flush();
+  if (stderr !== undefined) await write("stderr", stderr);
 }
 
 /** What the run log gets instead of a line longer than {@link ASSEMBLED_LINE_MAX_CHARS}. */

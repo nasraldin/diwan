@@ -51,6 +51,7 @@ export function SettingsPagePreview(): React.JSX.Element {
     <ScopeSwitcher
       scopes={scopes.map((id) => ({ id, label: scopeLabels[id] }))}
       activeId={scope}
+      label={t("glossary.scope")}
       onSelect={(id) => {
         const next = scopes.find((entry) => entry === id);
         if (next) setScope(next);

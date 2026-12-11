@@ -99,6 +99,45 @@ describe("GET /v1/events/stream (WebSocket)", () => {
     }
   });
 
+  it("interrupts replay at invalid stored data without delivering later events", async () => {
+    const own = await startTestServer();
+    try {
+      const liveHeaders = authHeaders((await signUpOwner(own)).tokens.accessToken);
+      const before = await own.eventLog.head();
+      const valid = await own.eventLog.append(
+        Array.from({ length: 500 }, () => notification("Previously stored update")),
+      );
+      const last = valid.at(-1);
+      if (last === undefined) throw new Error("Expected a full page of events");
+      const admin = new pg.Client({ connectionString: own.database.url });
+      await admin.connect();
+      try {
+        await admin.query(
+          "INSERT INTO events (seq, type, payload) VALUES ($1, 'task.updated', '{}'), ($2, $3, $4)",
+          [last.seq + 1, last.seq + 2, last.type, JSON.stringify(last.payload)],
+        );
+      } finally {
+        await admin.end();
+      }
+      const client = new StreamClient(own.url, `?after=${String(before)}`, {
+        headers: liveHeaders,
+      });
+      await client.until(() => client.closed !== undefined);
+      expect(client.closed?.code).toBe(1011);
+      expect(client.seqs()).toEqual(valid.map((event) => event.seq));
+      expect(client.frames.some((frame) => frame.kind === "caught_up")).toBe(false);
+
+      const resumed = new StreamClient(own.url, `?after=${String(last.seq)}`, {
+        headers: liveHeaders,
+      });
+      await resumed.until(() => resumed.closed !== undefined);
+      expect(resumed.closed?.code).toBe(1011);
+      expect(resumed.frames).toEqual([]);
+    } finally {
+      await own.stop();
+    }
+  });
+
   it("starts from the beginning when after is left out", async () => {
     const client = new StreamClient(server.url, "", { headers });
     await client.until(() => client.frames.some((frame) => frame.kind === "caught_up"));

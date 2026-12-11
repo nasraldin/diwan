@@ -199,10 +199,16 @@ func untilResult(ctx context.Context, cmd *exec.Cmd, results *sink, name string)
 	if err := cmd.Start(); err != nil {
 		return err
 	}
-	waitFor(ctx, results, name)
-	_ = cmd.Process.Kill()
-	_ = cmd.Wait()
-	return nil
+	exited := make(chan error, 1)
+	go func() {
+		exited <- cmd.Wait()
+		close(exited)
+	}()
+	defer func() {
+		_ = cmd.Process.Kill()
+		<-exited
+	}()
+	return waitFor(ctx, results, name, exited)
 }
 
 // safari opens the page in Safari, which has no headless mode, then closes that tab.
@@ -215,7 +221,7 @@ func safari(ctx context.Context, env clientEnv, results *sink) error {
 	if err := exec.CommandContext(ctx, "open", argv...).Run(); err != nil {
 		return err
 	}
-	waitFor(ctx, results, "safari")
+	resultErr := waitFor(ctx, results, "safari", nil)
 	// Safari has no "whose" filter over every tab of every window: close this run's tabs one by
 	// one, and only them (the user's own tabs stay).
 	script := []string{"-e"}
@@ -227,7 +233,7 @@ end repeat
 end repeat
 end tell`, env.web))
 	_ = exec.CommandContext(ctx, "osascript", script...).Run()
-	return nil
+	return resultErr
 }
 
 // electron runs the Electron app: the stream in the main process, the events checked in a
@@ -296,17 +302,27 @@ func runIOS(ctx context.Context, env clientEnv, fresh bool) error {
 	return nil
 }
 
-func waitFor(ctx context.Context, results *sink, name string) {
-	tick := time.NewTicker(500 * time.Millisecond)
-	defer tick.Stop()
+func waitFor(ctx context.Context, results *sink, name string, exited <-chan error) error {
 	for {
-		if _, ok := results.get(name); ok {
-			return
+		ready, changed := results.watches(name)
+		if ready {
+			return nil
 		}
 		select {
 		case <-ctx.Done():
-			return
-		case <-tick.C:
+			return ctx.Err()
+		case err := <-exited:
+			if _, ok := results.get(name); ok {
+				return nil
+			}
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			if err != nil {
+				return fmt.Errorf("%s exited before posting its result: %w", name, err)
+			}
+			return fmt.Errorf("%s exited before posting its result", name)
+		case <-changed:
 		}
 	}
 }
@@ -331,7 +347,11 @@ func (e clientEnv) post(ctx context.Context, r result) error {
 	if err != nil {
 		return err
 	}
-	return resp.Body.Close()
+	closeErr := resp.Body.Close()
+	if resp.StatusCode != http.StatusNoContent {
+		return fmt.Errorf("result submission returned HTTP %d", resp.StatusCode)
+	}
+	return closeErr
 }
 
 // tail is the last n bytes of a command's output, enough to say why it failed.

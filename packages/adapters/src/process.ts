@@ -381,14 +381,14 @@ export class AgentProcess {
     // gone; members we may signal get SIGKILL; still refused at the end means members we may
     // not signal remain.
     const deadline = performance.now() + REAP_WAIT_MS;
-    const retry = () => {
-      if (this.state() !== "denied" || performance.now() >= deadline) return false;
+    const retry = (until: number) => {
+      if (this.state() !== "denied" || performance.now() >= until) return false;
       if (this.probeAfterDenial() === "ok") this.send("SIGKILL");
       return this.state() === "denied";
     };
-    if (!retry()) return;
-    for await (const _tick of ticks(25, undefined, { ref: false })) {
-      if (!retry()) break;
+    if (!retry(deadline)) return;
+    for await (const until of ticks(25, deadline, { ref: false })) {
+      if (!retry(until)) break;
     }
   }
 

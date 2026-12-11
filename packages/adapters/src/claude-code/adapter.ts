@@ -12,7 +12,7 @@ import {
   type RunContext,
 } from "../adapter.js";
 import { AgentProcess, type ExitStatus, ProcessGroupError } from "../process.js";
-import { LineAssembler, LogJoiner } from "./lines.js";
+import { type AssembledLine, LineAssembler, recordOutput } from "./lines.js";
 import { type ClaudeSession, prepareSession } from "./session.js";
 import {
   answerInput,
@@ -332,46 +332,44 @@ export class ClaudeCodeAdapter implements AgentAdapter {
     return { version, session };
   }
 
-  /** Writes whole lines to the run log, and keeps a redacted tail of stderr for errors. */
+  /** Writes a whole log line and keeps a redacted tail of stderr for errors. */
   private async writeClaudeLog(
     context: ClaudeRun["context"],
-    outcome: Outcome | undefined,
+    outcome: Outcome,
     stream: OutputStream,
-    texts: readonly string[],
+    text: string,
   ): Promise<void> {
-    await texts.reduce(async (previous, text) => {
-      await previous;
-      await context.output(stream, text);
-      if (outcome === undefined || stream !== "stderr") return;
-      // The excerpt goes into an event: redact the whole line first, then cut the
-      // redacted text (a cut through a secret would leave a fragment redaction can't see).
-      outcome.stderr.push(context.redact(text).slice(-STDERR_LINE_MAX_CHARS));
-      if (outcome.stderr.length > STDERR_TAIL_LINES) outcome.stderr.shift();
-    }, Promise.resolve());
+    await context.output(stream, text);
+    if (stream !== "stderr") return;
+    // Redact the complete line before cutting its excerpt for the error event.
+    outcome.stderr.push(context.redact(text).slice(-STDERR_LINE_MAX_CHARS));
+    if (outcome.stderr.length > STDERR_TAIL_LINES) outcome.stderr.shift();
   }
 
-  /** Streams Claude Code's output into adapter events, each line's events as it is handled. */
+  private async *claudeMessages(
+    run: ClaudeRun,
+    agent: AgentProcess,
+    outcome: Outcome,
+  ): AsyncGenerator<AssembledLine> {
+    const lines = new LineAssembler();
+    const output = recordOutput(agent.output(), (stream, text) =>
+      this.writeClaudeLog(run.context, outcome, stream, text),
+    );
+    for await (const piece of output) {
+      if (piece.stream === "stdout") yield* lines.push(piece);
+    }
+    yield* lines.flush();
+  }
+
+  /** Streams Claude Code's messages into adapter events, applying effects before publishing. */
   private async *pumpClaude(
     run: ClaudeRun,
     agent: AgentProcess,
     translator: ClaudeTranslator,
     outcome: Outcome,
   ): AsyncGenerator<AdapterEvent> {
-    const { context } = run;
-    const lines = new LineAssembler();
-    // Whole lines to the run log, so the runner's redaction sees each secret in one piece.
-    const log = { stdout: new LogJoiner(), stderr: new LogJoiner() };
-    for await (const piece of agent.output()) {
-      await this.writeClaudeLog(context, outcome, piece.stream, log[piece.stream].push(piece));
-      if (piece.stream === "stderr") continue;
-      for (const line of lines.push(piece)) {
-        yield* await this.handle(run, translator, line.value ?? parse(line.text), outcome);
-      }
-    }
-    await this.writeClaudeLog(context, outcome, "stdout", log.stdout.flush());
-    await this.writeClaudeLog(context, outcome, "stderr", log.stderr.flush());
-    for (const line of lines.flush()) {
-      yield* await this.handle(run, translator, parse(line.text), outcome);
+    for await (const line of this.claudeMessages(run, agent, outcome)) {
+      yield* await this.handle(run, translator, line.value ?? parse(line.text), outcome);
     }
   }
 
@@ -573,13 +571,10 @@ export class ClaudeCodeAdapter implements AgentAdapter {
     try {
       probe.endInput();
       let output = "";
-      const log = { stdout: new LogJoiner(), stderr: new LogJoiner() };
-      for await (const line of probe.output()) {
-        await this.writeClaudeLog(context, undefined, line.stream, log[line.stream].push(line));
+      const recorded = recordOutput(probe.output(), (stream, text) => context.output(stream, text));
+      for await (const line of recorded) {
         if (line.stream === "stdout" && output.length < 4096) output += `${line.line}\n`;
       }
-      await this.writeClaudeLog(context, undefined, "stdout", log.stdout.flush());
-      await this.writeClaudeLog(context, undefined, "stderr", log.stderr.flush());
       const status = await probe.exited;
       if (clock.late) return { timedOut: true };
       return { version: status.code === 0 ? parseClaudeCodeVersion(output) : null };

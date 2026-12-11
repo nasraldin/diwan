@@ -65,6 +65,29 @@ func TestRunsAnAgentInItsSandboxStampsSeqCheckpointsAndFinishes(t *testing.T) {
 	}
 }
 
+func TestCheckpointAuthorForNonLatinMachineName(t *testing.T) {
+	m, folder, main := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
+		return func(yield func(adapters.Event, error) bool) {
+			if err := os.WriteFile(filepath.Join(rc.Workdir, "HANDOFF.md"), []byte("# Handoff\n\nDone.\n"), 0o600); err != nil {
+				yield(nil, err)
+				return
+			}
+			yield(adapters.Finished{Outcome: "succeeded"}, nil)
+		}
+	}))
+	m.machine = "جهاز الاختبار"
+	gittest.Git(t, main, "config", "--local", "user.email", "")
+	run := spec()
+	if err, failure := m.Start(t.Context(), run); err != nil || failure != nil {
+		t.Fatalf("start: %v %v", err, failure)
+	}
+	waitRun(t, m, run.RunID)
+	worktree := folder.WorktreePath("ajrly", run.TaskKey, run.Slug)
+	if email := gittest.Git(t, worktree, "log", "-1", "--format=%ae"); email != "runner@machine.diwan.invalid" {
+		t.Fatalf("checkpoint author email = %q, want the default machine address", email)
+	}
+}
+
 func TestFailsARunThatDidNotUpdateHandoffMd(t *testing.T) {
 	m, _, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
 		return func(yield func(adapters.Event, error) bool) {

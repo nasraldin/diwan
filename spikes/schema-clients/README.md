@@ -2,6 +2,8 @@
 
 Does one Protocol Buffers schema serve Go, TypeScript and Swift, including the live event stream, or must the stream stay on WebSocket ([ADR-0025](../../docs/adr/0025-schema-first-api.md) point 4)? Task and acceptance cases: [migration plan, DIW-950](../../docs/superpowers/plans/2026-11-21-go-node-migration.md#diw-950-spike-generated-clients-and-the-event-stream). Spike code: nothing here is product code, and nothing is used outside this folder.
 
+The harness reports a headless browser that exits before posting its result. A successful submission requires the result endpoint to answer with HTTP 204.
+
 ## Result
 
 **Every client receives every event exactly once, in order, across hundreds of dropped and stalled connections: Go (Connect and gRPC), TypeScript in Chrome, Firefox and Safari, TypeScript in a sandboxed Electron page through the main process, and Swift on the iOS simulator.** Plain `curl` with JSON calls the request–response method. A breaking change to the schema is refused by the check. No run had a gap, a repeat or an event out of order.

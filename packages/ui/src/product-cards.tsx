@@ -5,6 +5,7 @@ import { Avatar, type AvatarProvider } from "./avatar.js";
 import { CapsuleButton } from "./capsule-button.js";
 import { cx } from "./cx.js";
 import { GlassIconButton } from "./glass-icon-button.js";
+import { horizontalTabIndex } from "./horizontal-tab-index.js";
 import { Icon } from "./icon.js";
 import type { IconName } from "./icons.js";
 import { Divider, Tag, type TagTone } from "./primitives.js";
@@ -785,6 +786,7 @@ export interface ScopeLevelItem {
 export interface ScopeSwitcherProps {
   scopes: readonly ScopeLevelItem[];
   activeId: string;
+  label?: string;
   onSelect: (id: string) => void;
   className?: string;
 }
@@ -793,17 +795,35 @@ export interface ScopeSwitcherProps {
 export function ScopeSwitcher({
   scopes,
   activeId,
+  label,
   onSelect,
   className,
 }: Readonly<ScopeSwitcherProps>): React.JSX.Element {
   return (
-    <div className={cx("dw-scope-switcher", className)} role="tablist">
+    <div
+      className={cx("dw-scope-switcher", className)}
+      role="tablist"
+      aria-label={label}
+      onKeyDown={(event) => {
+        const list = event.currentTarget;
+        const current = scopes.findIndex(({ id }) => id === activeId);
+        const direction = getComputedStyle(list).direction;
+        const next = horizontalTabIndex(event.key, current, scopes.length, direction);
+        if (next === undefined) return;
+        const target = scopes[next];
+        if (target === undefined) return;
+        event.preventDefault();
+        onSelect(target.id);
+        list.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+      }}
+    >
       {scopes.map((s) => (
         <button
           key={s.id}
           type="button"
           role="tab"
           aria-selected={activeId === s.id}
+          tabIndex={activeId === s.id ? 0 : -1}
           className="dw-scope-switcher__item"
           onClick={() => {
             onSelect(s.id);
