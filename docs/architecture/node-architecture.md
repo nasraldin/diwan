@@ -59,6 +59,7 @@ flowchart TB
 - The runner connects outwards to the hub ([ADR-0015](../adr/0015-runner-identity-and-channel.md)); nothing connects in to a machine.
 - A module talks to the node only through the API, with its own scoped token ([ADR-0027](../adr/0027-modules-and-component-manifest.md)).
 - The supervisor starts, sizes and stops every managed program, and is what Processes and Resources read ([ADR-0028](../adr/0028-system-tools.md)).
+- The local PostgreSQL supervisor escapes the log path when writing its configuration. On restart it repairs an older node-generated block with an unescaped path and preserves other settings.
 
 ## The same binary at three sizes
 

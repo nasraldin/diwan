@@ -1093,7 +1093,7 @@ describe("RunManager", () => {
             stop: () => Promise.resolve(),
           };
           const lines: string[] = [];
-          const { runs, events } = await setup(() => "", {
+          const { home, runs, events } = await setup(() => "", {
             adapters: [adapter],
             extra: {
               iteratorCloseMs: 100,
@@ -1119,6 +1119,18 @@ describe("RunManager", () => {
           const errors = stored.filter((event) => event.type === "error");
           // The pause notice of an outbox-full run comes on top of its failures.
           expect(errors).toHaveLength(expected.length + (outboxFull ? 1 : 0));
+          const file = await readFile(join(home.outbox, spec.runId, "events.jsonl"), "utf8");
+          const persisted = file
+            .trimEnd()
+            .split("\n")
+            .map((line) => RunEvent.parse(JSON.parse(line)));
+          expect(persisted).toEqual(stored);
+          expect(persisted.map((event) => event.seq)).toEqual(stored.map((_, seq) => seq));
+          expect(
+            errors
+              .filter((event) => event.payload.code !== "OUTBOX_FULL_PAUSED")
+              .map((event) => event.payload.code),
+          ).toEqual(expected);
           // The registered group was always terminated by the runner itself.
           expect(terminations).toBe(1);
           expect(runs.activeRuns()).toEqual([]);

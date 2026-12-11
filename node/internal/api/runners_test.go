@@ -608,6 +608,47 @@ func TestRunnerChannelWebSocket(t *testing.T) {
 		t.Fatalf("assign run for the runner event test: %v", err)
 	}
 	checkRunnerEventAppend(t, n, ws, runStore, nextRunID)
+	checkRunnerScanKeepsDisabledAccount(t, n, ws, runnerID, account.GetId())
+}
+
+func checkRunnerScanKeepsDisabledAccount(t *testing.T, n *node, ws *websocket.Conn, runnerID, accountID string) {
+	t.Helper()
+	ctx := t.Context()
+	disabled := "disabled"
+	if _, err := n.store.UpdateAccount(ctx, nil, accountID, &disabled, nil); err != nil {
+		t.Fatal(err)
+	}
+	cursor, err := n.runner.EventLog.Head(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tools := []map[string]any{
+		{"name": "claude-code", "kind": "agent", "status": "signed_in", "signed_in": true, "version": "2.0.0"},
+		{"name": "codex", "kind": "agent", "status": "signed_out", "signed_in": false, "version": "1.0.0"},
+	}
+	if err := websocket.JSON.Send(ws, map[string]any{"kind": "scan", "tools": tools}); err != nil {
+		t.Fatal(err)
+	}
+	if err := ws.SetReadDeadline(time.Now().Add(10 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	if err := websocket.JSON.Send(ws, map[string]any{"kind": "heartbeat", "activeRuns": []string{}}); err != nil {
+		t.Fatal(err)
+	}
+	var ack struct {
+		Kind string `json:"kind"`
+	}
+	if err := websocket.JSON.Receive(ws, &ack); err != nil || ack.Kind != "heartbeat.ack" {
+		t.Fatalf("runner did not complete scan before acknowledging heartbeat: %+v, %v", ack, err)
+	}
+	accounts, err := n.store.ListLocalCliAccounts(ctx, nil, runnerID, false)
+	if err != nil || len(accounts) != 1 || accounts[0].Account.GetId() != accountID || accounts[0].Account.GetState() != disabled {
+		t.Fatalf("scan modified the disabled account or added a signed-out account: %v", err)
+	}
+	page, err := n.runner.EventLog.List(ctx, cursor, 10)
+	if err != nil || len(page.Events) != 1 || page.Events[0].GetType() != "runner.updated" {
+		t.Fatalf("scan should publish only the runner update: %v", err)
+	}
 }
 
 func checkRunnerEventAppend(t *testing.T, n *node, ws *websocket.Conn, store *runs.Store, runID string) {

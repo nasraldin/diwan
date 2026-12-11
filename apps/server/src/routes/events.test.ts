@@ -79,6 +79,26 @@ describe("GET /v1/events/stream (WebSocket)", () => {
     await second.close();
   });
 
+  it("replays multiple pages in order before marking a new subscriber caught up", async () => {
+    const before = await server.eventLog.head();
+    const written = await server.eventLog.append(
+      Array.from({ length: 1_001 }, (_, index) =>
+        notification(`Pending update ${String(index + 1)}`),
+      ),
+    );
+    const client = new StreamClient(server.url, `?after=${String(before)}`, { headers });
+    try {
+      await client.until(() => client.frames.some((frame) => frame.kind === "caught_up"));
+      expect(client.seqs()).toEqual(written.map((event) => event.seq));
+      expect(client.frames.at(-1)).toEqual({ kind: "caught_up", lastSeq: before + written.length });
+      const [newEvent] = await server.eventLog.append(notification("Live update after replay"));
+      await client.until(() => client.frames.length === written.length + 2);
+      expect(client.frames.at(-1)).toEqual({ kind: "event", event: newEvent });
+    } finally {
+      await client.close();
+    }
+  });
+
   it("starts from the beginning when after is left out", async () => {
     const client = new StreamClient(server.url, "", { headers });
     await client.until(() => client.frames.some((frame) => frame.kind === "caught_up"));

@@ -909,13 +909,14 @@ export class RunManager {
     log: Logger,
     level: "warn" | "error",
   ): Promise<void> {
-    for (const item of items) {
+    // Queue in order in the same tick so the outbox can make the batch durable together.
+    const writes = items.map((item) => {
       if (level === "warn") {
         log.warn({ code: item.code, reason: item.message }, "paused run needs attention");
       } else {
         log.error({ code: item.code, reason: item.message }, "run failed");
       }
-      await this.record(
+      return this.record(
         run,
         {
           type: "error",
@@ -927,7 +928,8 @@ export class RunManager {
         },
         log,
       );
-    }
+    });
+    await Promise.all(writes);
   }
 
   private async recordTerminal(

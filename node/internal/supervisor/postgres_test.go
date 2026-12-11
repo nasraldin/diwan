@@ -118,6 +118,45 @@ func TestListensOn127001OnlyAndHasNoUnixSocket(t *testing.T) {
 	}
 }
 
+func TestUsesPostgresLogDirectoryWithAnApostrophe(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "O'Brien")
+	s := startServices(t, root)
+	cleanup(t, s)
+	if got := queryOne(t, s.Postgres.DSN(Database), "SHOW log_directory"); got != filepath.ToSlash(s.Layout.LogsDir) {
+		t.Fatalf("log_directory %q, want %q", got, filepath.ToSlash(s.Layout.LogsDir))
+	}
+}
+
+func TestRepairsTheManagedLogDirectoryInAnExistingCluster(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "O'Brien")
+	s := startServices(t, root)
+	cleanup(t, s)
+	s.Supervisor.Stop()
+	data := filepath.Join(s.Layout.Postgres, "data")
+	config, err := readFileIn(data, postgresConfigFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantDirectory := filepath.ToSlash(s.Layout.LogsDir)
+	legacy := strings.Replace(string(config), "log_directory = '"+escapePostgresPath(wantDirectory)+"'", "log_directory = '"+wantDirectory+"'", 1)
+	if legacy == string(config) {
+		t.Fatal("the installed configuration did not contain the managed log path")
+	}
+	legacy += "\nlog_min_duration_statement = 250ms\n"
+	if err := writeFileAtomic(data, postgresConfigFile, []byte(legacy)); err != nil {
+		t.Fatal(err)
+	}
+
+	again := startServices(t, root)
+	cleanup(t, again)
+	if got := queryOne(t, again.Postgres.DSN(Database), "SHOW log_directory"); got != wantDirectory {
+		t.Fatalf("log_directory %q, want %q", got, wantDirectory)
+	}
+	if got := queryOne(t, again.Postgres.DSN(Database), "SHOW log_min_duration_statement"); got != "250ms" {
+		t.Fatalf("the existing log duration setting changed: %q", got)
+	}
+}
+
 // restart safety
 func TestKeepsTheDataAndThePortAcrossARestart(t *testing.T) {
 	root := t.TempDir()
@@ -139,6 +178,46 @@ func TestKeepsTheDataAndThePortAcrossARestart(t *testing.T) {
 	}
 	if got := queryOne(t, again.Postgres.DSN(Database), "SELECT v FROM kept"); got != "across" {
 		t.Fatalf("lost the data: %q", got)
+	}
+}
+
+func TestPostgresRefusesToReinitialiseAClusterMissingItsPassword(t *testing.T) {
+	root := t.TempDir()
+	s := startServices(t, root)
+	cleanup(t, s)
+	conn, err := pgx.Connect(t.Context(), s.Postgres.DSN(Database))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = conn.Exec(t.Context(), "CREATE TABLE preserved AS SELECT 'kept'::text AS item")
+	_ = conn.Close(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.Supervisor.Stop()
+
+	files, err := os.OpenRoot(s.Layout.Postgres)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = files.Close() }()
+	if err := files.Rename("password", "password.saved"); err != nil {
+		t.Fatal(err)
+	}
+	refused := NewServices(root, testLogger(t), testBin(t))
+	cleanup(t, refused)
+	st := refused.Supervisor.Start()
+	if st.Phase != PhaseFailed || st.Error == nil || st.Error.Code != CodeStartFailed || st.Error.Service != "postgres" {
+		t.Fatalf("startup without the existing database password: %+v", st)
+	}
+	refused.Supervisor.Stop()
+	if err := files.Rename("password.saved", "password"); err != nil {
+		t.Fatal(err)
+	}
+	again := startServices(t, root)
+	cleanup(t, again)
+	if got := queryOne(t, again.Postgres.DSN(Database), "SELECT item FROM preserved"); got != "kept" {
+		t.Fatalf("restored database lost its committed row: %q", got)
 	}
 }
 

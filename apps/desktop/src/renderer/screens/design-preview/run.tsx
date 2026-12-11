@@ -202,11 +202,170 @@ function RunPreviewTimeline({
   );
 }
 
+function RunPreviewTerminal({
+  arabic,
+  branch,
+  input,
+  lines,
+  locked,
+  provider,
+  takeover,
+  onTakeover,
+  onAppend,
+  onInputChange,
+}: Readonly<{
+  arabic: boolean;
+  branch: string;
+  input: string;
+  lines: readonly string[];
+  locked: boolean;
+  provider: string;
+  takeover: boolean;
+  onTakeover: () => void;
+  onAppend: () => void;
+  onInputChange: (value: string) => void;
+}>): React.JSX.Element {
+  const { t, locale } = useT();
+  const terminalStatus = locked ? "workPreview.terminalReadOnly" : "runScenes.terminalStatus";
+  return (
+    <div className="dw-run-preview__terminal">
+      <Terminal
+        state={!locked ? "Live" : "Read-only"}
+        status={t(takeover ? "workPreview.takeoverPreview" : terminalStatus, {
+          provider,
+          branch,
+        })}
+      >
+        <pre>
+          {arabic ? (
+            <>
+              <span>{"$ ls مشاريع/\n"}</span>
+              <bdi dir="rtl">{"الفواتير.md    خطة-الإصدار.pdf"}</bdi>
+              {"    README.md\n$ git log --oneline -2\na3f9c21 "}
+              <bdi dir="rtl">{"إضافة قواعد الاسترداد الجزئي"}</bdi>
+              {"\n9be84d7 fix: refund rounding\n"}
+            </>
+          ) : (
+            logs
+          )}
+          {!arabic && locale === "ar" && (
+            <>
+              {"\n"}
+              <bdi dir="rtl">{t("runFrames.arabicTranscript")}</bdi>
+            </>
+          )}
+          {lines.length > 0 && `\n${lines.join("\n")}`}
+        </pre>
+      </Terminal>
+      {!locked && (
+        <CapsuleButton className="dw-run-preview__takeover" variant="Glass" onClick={onTakeover}>
+          {t(takeover ? "runScenes.handBack" : "workPreview.takeover")}
+        </CapsuleButton>
+      )}
+      {takeover && (
+        <form
+          className="dw-review-actions"
+          onSubmit={(event) => {
+            event.preventDefault();
+            onAppend();
+          }}
+        >
+          <TextField
+            label={t("terminalPreview.input")}
+            dir="ltr"
+            value={input}
+            onChange={(event) => {
+              onInputChange(event.currentTarget.value);
+            }}
+          />
+          <CapsuleButton type="submit">{t("terminalPreview.append")}</CapsuleButton>
+        </form>
+      )}
+    </div>
+  );
+}
+
+function RunPreviewComposer({
+  rich,
+  mic,
+  message,
+  noteAttached,
+  provider,
+  task,
+  onMic,
+  onChange,
+  onAttach,
+  onProviderChange,
+  onDetails,
+  onSubmit,
+}: Readonly<{
+  rich: boolean;
+  mic: boolean;
+  message: string;
+  noteAttached: boolean;
+  provider: string;
+  task: string;
+  onMic: () => void;
+  onChange: (value: string) => void;
+  onAttach: () => void;
+  onProviderChange: () => void;
+  onDetails: () => void;
+  onSubmit: (value: string) => void;
+}>): React.JSX.Element {
+  const { t } = useT();
+  return (
+    <ComposerWithControls
+      className={
+        rich
+          ? "dw-run-preview__composer dw-run-preview__composer--rich"
+          : "dw-run-preview__composer"
+      }
+      onMic={onMic}
+      micLabel={t("assistantPreview.voice")}
+      voiceState={mic ? "listening" : "idle"}
+      value={message}
+      onChange={onChange}
+      label={t("workPreview.message")}
+      placeholder={t("workPreview.message")}
+      sendLabel={t("assistant.send")}
+      attachLabel={t("assistantPreview.attach")}
+      onAttach={onAttach}
+      controls={
+        rich ? (
+          <>
+            <ControlPill label={provider} onClick={onProviderChange} />
+            <ControlPill label="97%" onClick={onDetails} />
+          </>
+        ) : undefined
+      }
+      contextRow={
+        (noteAttached || rich) && (
+          <div className="dw-review-actions">
+            {noteAttached && (
+              <Tag tone="neutral" mono>
+                refund-rules.md
+              </Tag>
+            )}
+            {rich && (
+              <>
+                <Tag tone="neutral" mono>{`Ajrly · ${task}`}</Tag>
+                <Tag>{t("installation.thisMachine")}</Tag>
+                <Tag>{t("systemControls.preset.balanced")}</Tag>
+              </>
+            )}
+          </div>
+        )
+      }
+      onSubmit={onSubmit}
+    />
+  );
+}
+
 export function RunPreview({
   initialTab = "timeline",
   embedded = false,
 }: Readonly<{ initialTab?: RunTab; embedded?: boolean }> = {}): React.JSX.Element {
-  const { t, locale } = useT();
+  const { t } = useT();
   const [state, setState] = useState<RunScenario>("running");
   const [tab, setTab] = useState<RunTab>(initialTab);
   const [message, setMessage] = useState("");
@@ -237,7 +396,6 @@ export function RunPreview({
   const failed = state === "failed";
   const status = runStatus[state];
   const locked = state === "done" || failed || handoff;
-  const terminalStatus = locked ? "workPreview.terminalReadOnly" : "runScenes.terminalStatus";
   const task = handoff ? "AJR-149" : "AJR-147";
   const title = t(handoff ? "referencePreview.calendarApi" : "referencePreview.refundRules");
   const branch = handoff ? "agent/ajr-149" : "agent/ajr-147";
@@ -265,6 +423,21 @@ export function RunPreview({
     setQuestionDraft("");
     setProvider("Claude");
     setTakeover(false);
+  }
+
+  function toggleTakeover(): void {
+    if (takeover) {
+      setTakeover(false);
+      setState("running");
+    } else {
+      setDialog("takeover");
+    }
+  }
+
+  function appendTerminalLine(): void {
+    const command = terminalInput.trim();
+    if (command) setTerminalLines((lines) => [...lines, `$ ${command}`]);
+    setTerminalInput("");
   }
 
   function saveSummary(): void {
@@ -475,71 +648,18 @@ export function RunPreview({
             />
           )}
           {tab === "terminal" && (
-            <div className="dw-run-preview__terminal">
-              <Terminal
-                state={!locked ? "Live" : "Read-only"}
-                status={t(takeover ? "workPreview.takeoverPreview" : terminalStatus, {
-                  provider,
-                  branch,
-                })}
-              >
-                <pre>
-                  {presentation === "arabic" ? (
-                    <>
-                      <span>{"$ ls مشاريع/\n"}</span>
-                      <bdi dir="rtl">{"الفواتير.md    خطة-الإصدار.pdf"}</bdi>
-                      {"    README.md\n$ git log --oneline -2\na3f9c21 "}
-                      <bdi dir="rtl">{"إضافة قواعد الاسترداد الجزئي"}</bdi>
-                      {"\n9be84d7 fix: refund rounding\n"}
-                    </>
-                  ) : (
-                    logs
-                  )}
-                  {presentation !== "arabic" && locale === "ar" && (
-                    <>
-                      {"\n"}
-                      <bdi dir="rtl">{t("runFrames.arabicTranscript")}</bdi>
-                    </>
-                  )}
-                  {terminalLines.length > 0 && `\n${terminalLines.join("\n")}`}
-                </pre>
-              </Terminal>
-              {!locked && (
-                <CapsuleButton
-                  className="dw-run-preview__takeover"
-                  variant="Glass"
-                  onClick={() => {
-                    if (takeover) {
-                      setTakeover(false);
-                      setState("running");
-                    } else setDialog("takeover");
-                  }}
-                >
-                  {t(takeover ? "runScenes.handBack" : "workPreview.takeover")}
-                </CapsuleButton>
-              )}
-              {takeover && (
-                <form
-                  className="dw-review-actions"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    if (terminalInput.trim())
-                      setTerminalLines([...terminalLines, `$ ${terminalInput.trim()}`]);
-                    setTerminalInput("");
-                  }}
-                >
-                  <TextField
-                    label={t("terminalPreview.input")}
-                    dir="ltr"
-                    value={terminalInput}
-                    onChange={(event) => {
-                      setTerminalInput(event.currentTarget.value);
-                    }}
-                  />
-                  <CapsuleButton type="submit">{t("terminalPreview.append")}</CapsuleButton>
-                </form>
-              )}
-            </div>
+            <RunPreviewTerminal
+              arabic={presentation === "arabic"}
+              branch={branch}
+              input={terminalInput}
+              lines={terminalLines}
+              locked={locked}
+              provider={provider}
+              takeover={takeover}
+              onTakeover={toggleTakeover}
+              onAppend={appendTerminalLine}
+              onInputChange={setTerminalInput}
+            />
           )}
           {tab === "files" && <RefundDiff runThread />}
           {tab === "details" && (
@@ -594,62 +714,26 @@ export function RunPreview({
             </div>
           )}
           {!locked && state !== "question" && !embedded && (
-            <ComposerWithControls
-              className={
-                presentation === "composer"
-                  ? "dw-run-preview__composer dw-run-preview__composer--rich"
-                  : "dw-run-preview__composer"
-              }
+            <RunPreviewComposer
+              rich={presentation === "composer"}
+              mic={mic}
+              message={message}
+              noteAttached={noteAttached}
+              provider={provider}
+              task={task}
               onMic={() => {
                 setMic(!mic);
               }}
-              micLabel={t("assistantPreview.voice")}
-              voiceState={mic ? "listening" : "idle"}
-              value={message}
               onChange={setMessage}
-              label={t("workPreview.message")}
-              placeholder={t("workPreview.message")}
-              sendLabel={t("assistant.send")}
-              attachLabel={t("assistantPreview.attach")}
               onAttach={() => {
                 setNoteAttached(!noteAttached);
               }}
-              controls={
-                presentation === "composer" ? (
-                  <>
-                    <ControlPill
-                      label={provider}
-                      onClick={() => {
-                        setProvider(provider === "Claude" ? "Codex" : "Claude");
-                      }}
-                    />
-                    <ControlPill
-                      label="97%"
-                      onClick={() => {
-                        setTab("details");
-                      }}
-                    />
-                  </>
-                ) : undefined
-              }
-              contextRow={
-                (noteAttached || presentation === "composer") && (
-                  <div className="dw-review-actions">
-                    {noteAttached && (
-                      <Tag tone="neutral" mono>
-                        refund-rules.md
-                      </Tag>
-                    )}
-                    {presentation === "composer" && (
-                      <>
-                        <Tag tone="neutral" mono>{`Ajrly · ${task}`}</Tag>
-                        <Tag>{t("installation.thisMachine")}</Tag>
-                        <Tag>{t("systemControls.preset.balanced")}</Tag>
-                      </>
-                    )}
-                  </div>
-                )
-              }
+              onProviderChange={() => {
+                setProvider(provider === "Claude" ? "Codex" : "Claude");
+              }}
+              onDetails={() => {
+                setTab("details");
+              }}
               onSubmit={(value) => {
                 setMessageReceipt(value);
                 setMessage("");
