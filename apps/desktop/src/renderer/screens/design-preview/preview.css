@@ -1440,6 +1440,10 @@ fieldset.dw-agent-preview-chain {
   min-inline-size: 0;
 }
 
+.dw-home-preview {
+  container: home-preview / inline-size;
+}
+
 .dw-home-preview-layout {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(240px, 3fr);
@@ -1474,7 +1478,7 @@ fieldset.dw-agent-preview-chain {
   justify-self: start;
 }
 
-@media (max-width: 1100px) {
+@container home-preview (max-width: 864px) {
   .dw-home-preview-layout {
     grid-template-columns: minmax(0, 1fr);
   }

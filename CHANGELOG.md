@@ -149,6 +149,8 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Home’s activity example keeps run controls reachable when the Side Workspace reduces the space beside them ([#162](https://github.com/nasraldin/diwan/pull/162)).
+
 - Windows runner enrollment can finish its tool scan when a tool uses a command shim or an installed program fails to start ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - `diwan-runner --help` prints usage and exits successfully, like help for an individual command ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Saving device preferences together preserves changes to different settings, including appearance, terminal font and language ([#161](https://github.com/nasraldin/diwan/pull/161)).

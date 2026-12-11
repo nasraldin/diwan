@@ -128,7 +128,11 @@ let harnessTokens: TokenPair;
 let dataDir: string;
 let rendererCoverage: RendererCoverage | undefined;
 
-async function saveTextTo(fileName: string, clickExport: () => Promise<void>): Promise<string> {
+async function saveTextTo(
+  fileName: string,
+  clickExport: () => Promise<void>,
+  finalText = "",
+): Promise<string> {
   if (app === undefined) throw new Error("The desktop app has not started");
   const output = join(dataDir, fileName);
   // Choose the destination at the native picker boundary. The renderer, IPC and disk write
@@ -146,8 +150,14 @@ async function saveTextTo(fileName: string, clickExport: () => Promise<void>): P
   }, output);
   try {
     await clickExport();
-    await expect.poll(() => readFile(output, "utf8").catch(() => undefined)).toBeTypeOf("string");
-    return await readFile(output, "utf8");
+    let saved = "";
+    await expect
+      .poll(async () => {
+        saved = await readFile(output, "utf8").catch(() => "");
+        return saved.length > 0 && saved.endsWith(finalText);
+      })
+      .toBe(true);
+    return saved;
   } finally {
     await restore.evaluate((restoreDialog) => {
       restoreDialog();
@@ -2392,6 +2402,65 @@ describe("desktop shell", () => {
     expect(await missed.inputValue()).toBe("skip");
   });
 
+  it("uses an issue template and keeps only the changes saved to the new rule", async () => {
+    const copy = catalogs.en;
+    const surface = page.locator(".dw-desktop-workflow");
+    await openDesktopPage("#/home");
+    await surface.waitFor({ state: "hidden" });
+    await openDesktopPage("#/agents/automations");
+    const row = (title: string) =>
+      surface.locator("li.dw-preview-row").filter({
+        has: page.getByText(title, { exact: true }),
+      });
+    const template = copy["lifecycle.automations.event"];
+    const browse = surface.getByRole("button", {
+      name: copy["lifecycleFrames.automation.browse"],
+      exact: true,
+    });
+    const useTemplate = row(template).getByRole("button", {
+      name: copy["lifecycleFrames.automation.useTemplate"],
+      exact: true,
+    });
+    const name = surface.getByLabel(copy["lifecycle.automations.name"], { exact: true });
+    const back = surface.getByRole("button", { name: copy["common.back"], exact: true });
+    const save = surface.getByRole("button", { name: copy["lifecycle.save"], exact: true });
+    await browse.click();
+    await useTemplate.click();
+    const limit = surface.getByRole("spinbutton", {
+      name: copy["lifecycleFrames.automation.monthly"],
+      exact: true,
+    });
+    const target = surface.getByRole("combobox", {
+      name: copy["lifecycleFrames.automation.type"],
+      exact: true,
+    });
+    expect(await limit.inputValue()).toBe("20");
+    expect(await target.inputValue()).toBe("bug");
+    await name.fill("Abandoned issue rule");
+    await limit.fill("2");
+    await back.click();
+    expect(await row("Abandoned issue rule").count()).toBe(0);
+
+    await browse.click();
+    await useTemplate.click();
+    expect(await limit.inputValue()).toBe("20");
+    await name.fill("  Open a triage task  ");
+    await target.selectOption("task");
+    await limit.fill("3");
+    await save.click();
+    const saved = row("Open a triage task");
+    await saved.getByRole("button", { name: copy["wizard.review.edit"], exact: true }).click();
+    expect(await name.inputValue()).toBe("Open a triage task");
+    expect(await target.inputValue()).toBe("task");
+    expect(await limit.inputValue()).toBe("3");
+    await back.click();
+    await row(template)
+      .getByRole("button", { name: copy["wizard.review.edit"], exact: true })
+      .click();
+    expect(await target.inputValue()).toBe("bug");
+    expect(await limit.inputValue()).toBe("20");
+  });
+
   it("requires approval and verification before the rollback runbook records mitigation", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/board/operations");
@@ -2497,6 +2566,37 @@ describe("desktop shell", () => {
     await open(copy["lifecycle.spec.coverage"]);
     await surface.getByRole("button", { name: copy["common.back"], exact: true }).click();
     await surface.getByText(response, { exact: true }).waitFor();
+  });
+
+  it("keeps a specification draft when leaving the editor and keeps its text out of other specifications", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/board/specifications");
+    const surface = page.locator(".dw-desktop-workflow");
+    const button = (label: string) => surface.getByRole("button", { name: label, exact: true });
+    const editDraft = () => button(copy["common.continue"]).click();
+    const description = surface.getByRole("textbox", { name: copy["lifecycle.spec.describe"] });
+    const review = button(copy["lifecycle.spec.reviewDraft"]);
+    const draft = "Show booking deadlines in the workspace’s timezone.";
+    await button(copy["lifecycle.emptyView"]).click();
+    await button(copy["lifecycle.spec.new"]).click();
+    await description.fill("   ");
+    expect(await review.isEnabled()).toBe(false);
+    await description.fill(draft);
+    await button(copy["common.back"]).click();
+    await editDraft();
+    expect(await description.inputValue()).toBe(draft);
+    await review.click();
+    await surface.getByText(draft, { exact: true }).waitFor();
+    await button(copy["common.back"]).click();
+    await surface
+      .locator("li.dw-preview-row")
+      .filter({ has: page.getByText(copy["lifecycle.spec.refunds"], { exact: true }) })
+      .getByRole("button", { name: copy["common.open"], exact: true })
+      .click();
+    await surface
+      .getByRole("heading", { name: copy["lifecycle.spec.refunds"], exact: true })
+      .waitFor();
+    expect(await surface.getByText(draft, { exact: true }).count()).toBe(0);
   });
 
   it("keeps process actions read-only until controls are available and asks before restarting", async () => {
@@ -3055,7 +3155,11 @@ describe("desktop shell", () => {
       .waitFor();
     const download = (dialog: Locator) =>
       dialog.getByRole("button", { name: copy["libraryFrames.download"], exact: true }).click();
-    const markdown = await saveTextTo("test-library-refund-rules.md", () => download(document));
+    const markdown = await saveTextTo(
+      "test-library-refund-rules.md",
+      () => download(document),
+      copy["taskFrames.criterion.item5"],
+    );
     expect(markdown).toContain(copy["management.library.refunds"]);
     expect(markdown).toContain(copy["taskFrames.criterion.item1"]);
     await document.getByRole("button", { name: copy["common.close"], exact: true }).click();
@@ -3066,9 +3170,14 @@ describe("desktop shell", () => {
     const exportName = "AJR-147-run.html";
     await panel.getByRole("button", { name: exportName, exact: true }).click();
     const run = page.getByRole("dialog", { name: exportName, exact: true });
-    const summary = await saveTextTo("test-library-ajr-147-run.txt", () => download(run));
+    const finalEvent = `12:14 ${copy["libraryFrames.edited"]}`;
+    const summary = await saveTextTo(
+      "test-library-ajr-147-run.txt",
+      () => download(run),
+      finalEvent,
+    );
     expect(summary).toContain(`12:02 ${copy["libraryFrames.started"]}`);
-    expect(summary).toContain(`12:14 ${copy["libraryFrames.edited"]}`);
+    expect(summary).toContain(finalEvent);
     expect(summary).not.toContain(copy["taskFrames.criterion.item1"]);
     await run.getByRole("button", { name: copy["common.close"], exact: true }).click();
     await library.getByRole("tab", { name: copy["management.library.all"], exact: true }).click();
@@ -3076,8 +3185,10 @@ describe("desktop shell", () => {
 
   it("keeps evidence files when the Library workflow denies deletion", async () => {
     const copy = catalogs.en;
-    await openDesktopPage("#/library/browse");
     const library = page.locator(".dw-desktop-workflow");
+    await openDesktopPage("#/home");
+    await library.waitFor({ state: "hidden" });
+    await openDesktopPage("#/library/browse");
     const search = library.getByRole("searchbox", { name: copy["management.library.search"] });
     const task = library.getByLabel(copy["workPreview.tasks"]);
     await task.selectOption("AJR-144");
@@ -3208,6 +3319,54 @@ describe("desktop shell", () => {
       ).toBe(0);
       await dialog.getByRole("button", { name: copy["common.close"], exact: true }).click();
       await dialog.waitFor({ state: "hidden" });
+    }
+  });
+
+  it("keeps Home run controls clickable next to activity in a narrow window", async () => {
+    const copy = catalogs.en;
+    const originalSize = await page.evaluate<{ width: number; height: number }>(
+      "({ width: innerWidth, height: innerHeight })",
+    );
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const toggle = page
+      .locator("header.dw-app__toolbar")
+      .getByRole("button", { name: copy["sideWorkspace.toggle"], exact: true });
+    const dock = page.locator(".dw-app__dock-workspace");
+    const workspace = page.locator(".dw-side-workspace");
+    await openDesktopPage("#/home/activity-example");
+    const wasOpen = (await toggle.getAttribute("aria-pressed")) === "true";
+    if (!wasOpen) await toggle.click();
+    const moveToSide = workspace.getByRole("button", {
+      name: copy["sideWorkspace.dockSide"],
+      exact: true,
+    });
+    await dock.waitFor();
+    const wasBottom = await moveToSide.isVisible();
+    try {
+      if (wasBottom) await moveToSide.click();
+      await expect.poll(() => dock.getAttribute("data-dock")).toBe("side");
+      const home = page.locator(".dw-home-preview");
+      const content = home.locator(".dw-home-preview-main");
+      const activity = home.locator(".dw-home-preview-aside");
+      const row = content.locator(".dw-run-row").filter({ hasText: "AJR-147" });
+      const mainBounds = await content.boundingBox();
+      const activityBounds = await activity.boundingBox();
+      if (mainBounds === null || activityBounds === null)
+        throw new Error("Home content is missing");
+      expect(activityBounds.y).toBeGreaterThanOrEqual(mainBounds.y + mainBounds.height);
+      const control = row.getByRole("button", { name: copy["run.action.pause"], exact: true });
+      await control.click();
+      await row.getByRole("button", { name: copy["run.action.resume"], exact: true }).waitFor();
+    } finally {
+      if (wasBottom) {
+        await workspace
+          .getByRole("button", { name: copy["sideWorkspace.dockBottom"], exact: true })
+          .click();
+      }
+      if (!wasOpen) await toggle.click();
+      await page.setViewportSize(originalSize);
+      await openDesktopPage("#/home");
+      await page.locator(".dw-home-preview").waitFor({ state: "hidden" });
     }
   });
 
