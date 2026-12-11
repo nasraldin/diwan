@@ -789,43 +789,41 @@ describe("first run & sign-in", () => {
   }, 300_000);
 
   describe("A2 On my server (both layouts)", () => {
-    let app: ElectronApplication;
+    let app: ElectronApplication | undefined;
     let page: Page;
     let dataDir: string | undefined;
-    let silent: Server;
-    /** A port nothing listens on (bound, then closed). */
-    let closed: Server;
-    let appServer: Server;
     let ownerExists = false;
+    const silent = createServer(() => undefined);
+    /** A port nothing listens on (bound, then closed). */
+    const closed = createServer();
+    // A Diwan server as the contracts describe it, for Reachable and Owner already exists.
+    const appServer = createServer((request, response) => {
+      response.setHeader("content-type", "application/json");
+      if (request.url === "/v1/health") {
+        response.end(JSON.stringify({ status: "ok", database: "up", version: "0.1.0" }));
+      } else if (request.url === "/v1/auth/status") {
+        response.end(JSON.stringify({ ownerExists, setupCodeRequired: !ownerExists }));
+      } else {
+        response.statusCode = 404;
+        response.end(JSON.stringify({ code: "not_found", issues: [], retryAfterSeconds: null }));
+      }
+    });
 
     beforeAll(async () => {
       // A server that accepts and never answers: Checking stays on screen.
-      silent = createServer(() => undefined).listen(0, "127.0.0.1");
-      closed = createServer().listen(0, "127.0.0.1");
-      await new Promise((resolve) => closed.once("listening", resolve));
+      await new Promise<void>((resolve) => silent.listen(0, "127.0.0.1", resolve));
+      await new Promise<void>((resolve) => closed.listen(0, "127.0.0.1", resolve));
       const closedAddress = closed.address();
+      await new Promise<void>((resolve) => appServer.listen(0, "127.0.0.1", resolve));
       await new Promise((resolve) => closed.close(resolve));
       closed.address = () => closedAddress;
-      // A Diwan server as the contracts describe it (health, auth status), for Reachable and
-      // Owner already exists. Creating the owner on a real server is covered by DIW-115.
-      appServer = createServer((request, response) => {
-        response.setHeader("content-type", "application/json");
-        if (request.url === "/v1/health") {
-          response.end(JSON.stringify({ status: "ok", database: "up", version: "0.1.0" }));
-        } else if (request.url === "/v1/auth/status") {
-          response.end(JSON.stringify({ ownerExists, setupCodeRequired: !ownerExists }));
-        } else {
-          response.statusCode = 404;
-          response.end(JSON.stringify({ code: "not_found", issues: [], retryAfterSeconds: null }));
-        }
-      }).listen(0, "127.0.0.1");
       dataDir = await emptyAppDataDir();
       ({ app, page } = await launch(dataDir));
     }, 300_000);
 
     afterAll(async () => {
-      silent?.close();
-      appServer?.close();
+      silent.close();
+      appServer.close();
       if (dataDir !== undefined) {
         if (app !== undefined) await finish(app, dataDir);
         else await releaseNodeFixture(dataDir);
@@ -839,16 +837,20 @@ describe("first run & sign-in", () => {
       await page.getByRole("button", { name: "Let’s start" }).click();
       await page.locator('.dw-choice-card:has(input[value="server"])').click();
       const conversation = log(page);
+      const composer = page.getByRole("textbox", { name: "Message Diwan" });
       const unreachable = conversation.getByText(/Can’t reach this address/);
       await say(page, url(silent));
       await page.getByText("Checking connection…").waitFor();
-      await unreachable.waitFor({ timeout: 30_000 });
       const closedUrl = url(closed);
-      await say(page, closedUrl);
+      await composer.fill(closedUrl);
+      await unreachable.waitFor({ timeout: 30_000 });
+      expect(await composer.inputValue()).toBe(closedUrl);
+      await composer.press("Enter");
       // Both failures show the same message. Wait for the new address in the transcript
       // before reading its result so the previous failure cannot satisfy the wait.
       await conversation.getByText(closedUrl, { exact: true }).waitFor();
       await unreachable.waitFor();
+      await expect.poll(() => composer.inputValue()).toBe(closedUrl);
       await say(page, url(appServer));
       await page.getByText("Connected · no owner yet").waitFor({ timeout: 30_000 });
       ownerExists = true;

@@ -18,6 +18,7 @@ The same screen in Arabic, right to left:
 - **On my server**: the app connects to a server you run, reached over Tailscale, so agents keep working while this computer is closed. Enter the server's address; the app checks it and tells you whether an owner already exists there.
 
 If you edit the server address while a check is running, check the new address before continuing.
+In Conversation, a failed check leaves any new address you have started typing in the message field.
 
 Choose one and **Continue**. In the Conversation layout, **I already have a server** takes you directly to the server address.
 

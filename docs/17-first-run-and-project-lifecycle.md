@@ -51,6 +51,7 @@ flowchart LR
 | **On my server** | User enters the server URL (Tailscale name, [deploy/README.md](../deploy/README.md)). Diwan checks the URL (https, or plain http only to a node the local Tailscale lists, [14 §3c](14-security-and-privacy.md)), reachability and TLS, that a Diwan server answers and its database is ready, then shows *Create owner* (fresh server; the owner types the setup code from `docker compose logs server`) or *Sign in* (owner exists). A1 *I already have a Diwan* starts here. The choice is remembered on this Mac (`preferences.json`) and is not changed from first run once an owner is signed in (moving is §10). `checkServer` in `apps/desktop/src/server-connection` ([03 §5](03-architecture.md)). |
 
 Editing the server address clears its connection status. A check that finishes after the address changes cannot supply a result for the new address.
+If a connection check fails, the conversation returns the failed address to an empty message field. If the owner has started typing a different address, their draft stays in the field.
 
 The owner-status check follows the current choice. On this Mac it uses the local node socket. After switching to a server it uses that server’s URL, even if the local node is still running.
 

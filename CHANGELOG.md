@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- When an onboarding connection attempt fails, any new server address already typed in the conversation stays in the message field ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Assistive technology announces the Linux and Windows window buttons as one group ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Reinstalling the node preserves an unreadable previous configuration and reports the error before replacing the binary ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The Usage period buttons announce the selected period to assistive technology ([#161](https://github.com/nasraldin/diwan/pull/161)).

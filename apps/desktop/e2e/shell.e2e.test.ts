@@ -1285,7 +1285,19 @@ describe("desktop shell", () => {
     const resumed = Run.parse(await apiJson(`/v1/runs/${originalId}/resume`, { method: "POST" }));
     expect(resumed.taskKey).toBe(original.taskKey);
 
-    await expect.poll(() => bars.count()).toBe(2);
+    await expect
+      .poll(
+        async () => {
+          const summary = UsageSummary.parse(await apiJson("/v1/usage?period=today"));
+          return summary.runs.some(
+            ({ runId, usage }) => runId === resumed.id && usage.exactCostUsd > 0,
+          );
+        },
+        { timeout: 30_000 },
+      )
+      .toBe(true);
+    // The page refreshes the persisted summary at most once a second while runs are changing.
+    await expect.poll(() => bars.count(), { timeout: 30_000 }).toBe(2);
     expect(await bars.nth(1).evaluate((bar, previous) => bar === previous, originalBar)).toBe(true);
     await bars.first().hover();
     await bars.first().getByText("$3.45", { exact: true }).waitFor();
