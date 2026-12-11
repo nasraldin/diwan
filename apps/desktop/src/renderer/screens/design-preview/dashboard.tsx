@@ -17,7 +17,7 @@ import {
   Tag,
   TextField,
 } from "@diwan/ui";
-import { type KeyboardEvent, useState } from "react";
+import { type KeyboardEvent, type KeyboardEventHandler, useRef, useState } from "react";
 
 import { useT } from "../../i18n.js";
 import { navigateWithinWorkflow } from "../../route.js";
@@ -34,7 +34,12 @@ type HomeState = (typeof homeStates)[number];
 export function QuestionPreview({
   inline = false,
   onAnswered,
-}: Readonly<{ inline?: boolean; onAnswered?: () => void }> = {}): React.JSX.Element {
+  onActionKeyDown,
+}: Readonly<{
+  inline?: boolean;
+  onAnswered?: () => void;
+  onActionKeyDown?: KeyboardEventHandler<HTMLButtonElement>;
+}> = {}): React.JSX.Element {
   const { t } = useT();
   const [editing, setEditing] = useState(inline);
   const [draft, setDraft] = useState("");
@@ -67,6 +72,7 @@ export function QuestionPreview({
           body={t("dashboardPreview.question")}
           timestamp="AJR-142"
           read={answer !== ""}
+          onActionKeyDown={onActionKeyDown}
           {...answerAction}
         />
       )}
@@ -91,12 +97,18 @@ export function QuestionPreview({
             }}
           />
           <div className="dw-review-actions">
-            <CapsuleButton variant="Prominent" type="submit" disabled={!draft.trim()}>
+            <CapsuleButton
+              variant="Prominent"
+              type="submit"
+              disabled={!draft.trim()}
+              onKeyDown={onActionKeyDown}
+            >
               {t("dashboardPreview.sendAnswer")}
             </CapsuleButton>
             {!inline && (
               <CapsuleButton
                 variant="Glass"
+                onKeyDown={onActionKeyDown}
                 onClick={() => {
                   setEditing(false);
                 }}
@@ -505,8 +517,9 @@ export function InboxPreview(): React.JSX.Element {
   const [delivery, setDelivery] = useState(false);
   const [rail, setRail] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const panel = useRef<HTMLElement>(null);
 
-  function moveFocus(event: KeyboardEvent<HTMLElement>): void {
+  function moveFocus(event: KeyboardEvent<HTMLButtonElement>): void {
     if (event.key === "Escape" && delivery) {
       event.stopPropagation();
       setDelivery(false);
@@ -514,19 +527,13 @@ export function InboxPreview(): React.JSX.Element {
     }
     const key = event.key.toLowerCase();
     if (!["arrowdown", "arrowup", "j", "k"].includes(key)) return;
-    if (
-      event.target instanceof HTMLInputElement ||
-      event.target instanceof HTMLTextAreaElement ||
-      event.target instanceof HTMLSelectElement
-    )
-      return;
     const buttons = [
-      ...event.currentTarget.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"),
+      ...(panel.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []),
     ];
-    if (buttons.length === 0) return;
-    const current = event.target instanceof HTMLButtonElement ? buttons.indexOf(event.target) : -1;
+    const current = buttons.indexOf(event.currentTarget);
+    if (current === -1) return;
     const step = key === "arrowdown" || key === "j" ? 1 : -1;
-    const index = current === -1 ? 0 : (current + step + buttons.length) % buttons.length;
+    const index = (current + step + buttons.length) % buttons.length;
     event.preventDefault();
     buttons[index]?.focus();
   }
@@ -573,7 +580,7 @@ export function InboxPreview(): React.JSX.Element {
         aria-labelledby={`inbox-preview-tab-${tab}`}
         role="tabpanel"
         className="dw-review-section"
-        onKeyDown={moveFocus}
+        ref={panel}
       >
         {state === "empty" ? (
           <EmptyState
@@ -591,11 +598,12 @@ export function InboxPreview(): React.JSX.Element {
                   body={t("dashboardPreview.mergeProof")}
                   timestamp="AJR-142"
                   actionLabel={t("common.open")}
+                  onActionKeyDown={moveFocus}
                   onAction={() => {
                     navigateWithinWorkflow("approval");
                   }}
                 />
-                {state !== "offline" && <QuestionPreview />}
+                {state !== "offline" && <QuestionPreview onActionKeyDown={moveFocus} />}
               </>
             )}
             {tab === "updates" && (
@@ -606,6 +614,7 @@ export function InboxPreview(): React.JSX.Element {
                   body={t("workPreview.pagination")}
                   timestamp="AJR-139"
                   actionLabel={t("dashboardPreview.delivery")}
+                  onActionKeyDown={moveFocus}
                   onAction={() => {
                     setDelivery(!delivery);
                   }}
@@ -620,6 +629,7 @@ export function InboxPreview(): React.JSX.Element {
                       <GlassIconButton
                         icon="Close"
                         label={t("common.close")}
+                        onKeyDown={moveFocus}
                         onClick={() => {
                           setDelivery(false);
                         }}
@@ -653,6 +663,7 @@ export function InboxPreview(): React.JSX.Element {
                 )}
                 <CapsuleButton
                   variant="Glass"
+                  onKeyDown={moveFocus}
                   onClick={() => {
                     setThread(!thread);
                   }}

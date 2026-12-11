@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type KeyboardEventHandler, type ReactNode, useState } from "react";
 
 import { AgentChip } from "./agent-chip.js";
 import { Avatar, type AvatarProvider } from "./avatar.js";
@@ -321,6 +321,7 @@ export interface NotificationItemProps {
   archiveLabel?: string;
   actionLabel?: string;
   onAction?: () => void;
+  onActionKeyDown?: KeyboardEventHandler<HTMLButtonElement> | undefined;
   className?: string;
 }
 
@@ -336,6 +337,7 @@ export function NotificationItem({
   archiveLabel = "Archive",
   actionLabel,
   onAction,
+  onActionKeyDown,
   className,
 }: Readonly<NotificationItemProps>): React.JSX.Element {
   return (
@@ -362,7 +364,12 @@ export function NotificationItem({
         {(actionLabel ?? onArchive) && (
           <div className="dw-notification-item__actions">
             {onAction && actionLabel && (
-              <CapsuleButton variant="Glass" size="MD" onClick={onAction}>
+              <CapsuleButton
+                variant="Glass"
+                size="MD"
+                onClick={onAction}
+                onKeyDown={onActionKeyDown}
+              >
                 {actionLabel}
               </CapsuleButton>
             )}

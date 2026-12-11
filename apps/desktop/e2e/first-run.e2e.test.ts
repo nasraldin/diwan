@@ -13,7 +13,11 @@ import type { ControlPlaneStatus, DesktopApi } from "../src/main/api.js";
 import { CONTROL_PLANE_CHANNELS } from "../src/main/channels.js";
 import { stopNode } from "../test/appnode.js";
 import { emptyAppDataDir } from "../test/helpers.js";
-import { type RendererCoverage, collectRendererCoverage } from "../test/renderer-coverage.js";
+import {
+  type RendererCoverage,
+  collectRendererCoverage,
+  rendererCoverageArgs,
+} from "../test/renderer-coverage.js";
 
 /**
  * Functional end-to-end tests for first-run onboarding and password sign-in.
@@ -44,7 +48,7 @@ const coverage = new Map<ElectronApplication, RendererCoverage>();
 async function launch(dataDir: string): Promise<{ app: ElectronApplication; page: Page }> {
   const app = await _electron.launch({
     executablePath: ELECTRON,
-    args: [APP_DIR],
+    args: [...rendererCoverageArgs(), APP_DIR],
     env: { ...process.env, APP_DATA_DIR: dataDir, APP_RP_ID: RP_ID },
     timeout: 60_000,
   });

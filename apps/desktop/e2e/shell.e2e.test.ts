@@ -29,7 +29,11 @@ import type { ControlPlaneStatus } from "../src/node/status.js";
 import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
 import { controlNode, stopNode } from "../test/appnode.js";
 import { emptyAppDataDir, eventually } from "../test/helpers.js";
-import { type RendererCoverage, collectRendererCoverage } from "../test/renderer-coverage.js";
+import {
+  type RendererCoverage,
+  collectRendererCoverage,
+  rendererCoverageArgs,
+} from "../test/renderer-coverage.js";
 
 /**
  * Functional end-to-end tests for the desktop shell: origin security, sign-in,
@@ -149,7 +153,7 @@ async function apiJson(path: string, init: RequestInit = {}): Promise<unknown> {
 async function launch(dir: string): Promise<Page> {
   app = await _electron.launch({
     executablePath: ELECTRON,
-    args: [APP_DIR],
+    args: [...rendererCoverageArgs(), APP_DIR],
     env: { ...process.env, APP_DATA_DIR: dir, APP_RP_ID: "diwan.localhost" },
     timeout: 60_000,
   });
@@ -2078,6 +2082,21 @@ describe("desktop shell", () => {
     await detail.getByText(copy["settingsPreview.channel.email"]).waitFor();
     await detail.getByRole("button", { name: copy["common.close"] }).press("Escape");
     await detail.waitFor({ state: "hidden" });
+
+    await inbox.getByRole("tab", { name: copy["inbox.filter.needsYou"], exact: true }).click();
+    const needsYou = inbox.getByRole("tabpanel", {
+      name: copy["inbox.filter.needsYou"],
+      exact: true,
+    });
+    await needsYou
+      .getByRole("button", { name: copy["dashboardPreview.answer"], exact: true })
+      .click();
+    const answer = needsYou.getByRole("textbox", { name: copy["dashboardPreview.yourAnswer"] });
+    await answer.press("j");
+    await expect.poll(() => answer.inputValue()).toBe("j");
+    await expect.poll(() => answer.and(focused).count()).toBe(1);
+    await needsYou.getByRole("button", { name: copy["dashboardPreview.sendAnswer"] }).click();
+    await needsYou.getByText(copy["dashboardPreview.answerSaved"], { exact: true }).waitFor();
   });
 
   it("filters finished run events and ends the timeline at the last visible event", async () => {

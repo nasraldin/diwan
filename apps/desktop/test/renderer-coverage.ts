@@ -12,6 +12,11 @@ export interface RendererCoverage {
   stop: () => Promise<void>;
 }
 
+/** Optimized renderer functions can lose block-level counters during long coverage runs. */
+export function rendererCoverageArgs(): string[] {
+  return process.env["NODE_V8_COVERAGE"] === undefined ? [] : ["--js-flags=--no-opt --no-maglev"];
+}
+
 // Use the V8 subprocess coverage directory that Vitest allocates for a coverage run.
 export async function collectRendererCoverage(window: Page): Promise<RendererCoverage | undefined> {
   const coverageDir = process.env["NODE_V8_COVERAGE"];
