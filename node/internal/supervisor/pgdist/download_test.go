@@ -137,6 +137,23 @@ func TestReusesTheVerifiedArchiveAndRefreshesCorruptCacheEntries(t *testing.T) {
 	}
 }
 
+func TestFetchArchiveReturnsThePinnedFixtureFromTheSharedCache(t *testing.T) {
+	base, err := os.UserCacheDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cache := filepath.Join(base, "appnode-tests")
+	archive, err := FetchArchive(t.Context(), cache)
+	if err != nil {
+		t.Fatal(err)
+	}
+	platform, _ := Archive()
+	want := filepath.Join(cache, fmt.Sprintf("embedded-postgres-binaries-%s-%s.jar", platform, Version))
+	if archive != want {
+		t.Fatalf("archive = %q, want %q", archive, want)
+	}
+}
+
 func TestAValidJarWithoutAPostgresArchiveIsRefused(t *testing.T) {
 	var buf bytes.Buffer
 	jar := zip.NewWriter(&buf)

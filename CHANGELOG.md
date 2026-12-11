@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- The module preview opens the Local models update review from the matching module ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The policy preview’s explanation shows the same effective mode as the action it describes ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Use the arrow keys, Home, and End to switch Side Workspace tabs ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Editing the server address during setup clears the old connection check, even if its response arrives later ([#161](https://github.com/nasraldin/diwan/pull/161)).

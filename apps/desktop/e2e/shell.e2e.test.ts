@@ -1727,6 +1727,69 @@ describe("desktop shell", () => {
     await surface.getByText(response, { exact: true }).waitFor();
   });
 
+  it("refuses a changed module digest and applies only an approved module example", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/system/controls?section=modules");
+    const system = page.locator(".dw-system-controls");
+    const scenario = system.getByLabel(copy["languagesPreview.scenario"]);
+    const install = system.getByRole("button", {
+      name: copy["systemControls.module.install"],
+      exact: true,
+    });
+    const localName = copy["systemControls.module.sample"];
+    const moduleSwitch = system.getByRole("switch", {
+      name: copy["systemRound.moduleSwitch"].replace("{name}", localName),
+    });
+    await scenario.selectOption("lockdown");
+    await system.getByText(copy["systemControls.module.locked"], { exact: true }).waitFor();
+    expect(await install.isEnabled()).toBe(false);
+    expect(await moduleSwitch.isEnabled()).toBe(false);
+    await scenario.selectOption("normal");
+    await expect.poll(() => moduleSwitch.getAttribute("aria-checked")).toBe("true");
+
+    const vector = copy["systemRound.module.vector"];
+    await system.getByRole("button", { name: vector, exact: true }).click();
+    const detail = system.locator(".dw-system-control-detail");
+    expect(
+      await detail
+        .getByRole("button", { name: copy["systemPreview.update"], exact: true })
+        .isEnabled(),
+    ).toBe(false);
+    await detail.getByRole("button", { name: copy["common.close"], exact: true }).click();
+    await install.click();
+    await system
+      .getByRole("button", { name: copy["systemControls.module.showRefused"], exact: true })
+      .click();
+    await system.getByText(copy["systemControls.module.changedDigest"], { exact: true }).waitFor();
+    const review = system.getByRole("button", {
+      name: copy["systemRound.continueApprove"],
+      exact: true,
+    });
+    expect(await review.isEnabled()).toBe(false);
+    await system.getByRole("button", { name: copy["management.retry"], exact: true }).click();
+    await system.getByRole("button", { name: copy["common.continue"], exact: true }).click();
+    await review.click();
+    await system
+      .getByRole("radiogroup", { name: copy["systemRound.installFor"], exact: true })
+      .getByText(copy["systemRound.workspaceScope"], { exact: true })
+      .click();
+    await system
+      .getByRole("combobox", { name: copy["glossary.workspace"] })
+      .selectOption("personal");
+    await system
+      .getByRole("button", { name: copy["systemControls.module.approveInstall"], exact: true })
+      .click();
+    await system
+      .getByRole("button", { name: copy["systemRound.openModules"], exact: true })
+      .click();
+    const moduleRow = (name: string) =>
+      system.getByRole("row").filter({
+        has: page.getByRole("button", { name, exact: true }),
+      });
+    await moduleRow(localName).getByText("0.5.0", { exact: true }).waitFor();
+    await moduleRow(vector).getByText("2.1.0", { exact: true }).waitFor();
+  });
+
   it("explains the same inherited dependency policy that applies in the project workflow", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/settings/policies");
@@ -1827,6 +1890,18 @@ describe("desktop shell", () => {
     await panel.getByRole("button", { name: "refund-rules.md", exact: true }).waitFor();
     expect(await task.inputValue()).toBe("all");
     expect(await search.inputValue()).toBe("");
+
+    const all = library.getByRole("tab", { name: copy["management.library.all"], exact: true });
+    const skills = library.getByRole("tab", {
+      name: copy["management.library.skills"],
+      exact: true,
+    });
+    await all.press("End");
+    await expect.poll(() => skills.getAttribute("aria-selected")).toBe("true");
+    await panel.getByText(copy["library.builtInEnAr"], { exact: true }).waitFor();
+    await skills.press("Home");
+    await expect.poll(() => all.getAttribute("aria-selected")).toBe("true");
+    await panel.getByRole("button", { name: "refund-rules.md", exact: true }).waitFor();
   });
 
   it("requires confirmation for a free-text planning command and keeps results in the workflow", async () => {
@@ -1846,14 +1921,23 @@ describe("desktop shell", () => {
     await page.waitForURL((url) => url.hash === "#/board/plan/new");
     await page.getByRole("textbox", { name: copy["planFeature.feature"] }).waitFor();
 
-    await openDesktopPage("#/search/commands");
-    await search.fill("AJR-142");
-    const review = palette.getByRole("option", {
-      name: copy["paletteExamples.review"],
-      exact: false,
-    });
-    await review.click();
-    await page.waitForURL((url) => url.hash === "#/board/approval");
+    const openTaskAction = async (name: string, destination: string) => {
+      await openDesktopPage("#/search/commands");
+      await search.fill("AJR-142");
+      await palette.getByRole("option", { name, exact: false }).click();
+      await page.waitForURL((url) => url.hash === destination);
+    };
+    await openTaskAction(copy["paletteExamples.board"], "#/board/work-items");
+    await page.locator(".dw-board-preview-body").waitFor();
+    await openTaskAction(copy["paletteExamples.answer"], "#/inbox");
+    await page
+      .locator(".dw-inbox-preview-body")
+      .getByRole("tablist", {
+        name: copy["inbox.title"],
+        exact: true,
+      })
+      .waitFor();
+    await openTaskAction(copy["paletteExamples.review"], "#/board/approval");
     await page
       .getByRole("dialog", { name: copy["approvalPreview.modalTitle"], exact: true })
       .waitFor();

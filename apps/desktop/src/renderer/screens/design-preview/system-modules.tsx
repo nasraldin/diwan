@@ -129,9 +129,10 @@ export function ModulesExample({
     if (!enabled(item)) return item.enabled ? "disabled" : item.state;
     return item.state === "stopped" || item.state === "disabled" ? "running" : item.state;
   };
-  const badge = (item: Module) => (
-    <Tag tone={moduleTone(state(item))}>{t(`systemRound.moduleState.${state(item)}`)}</Tag>
-  );
+  const badge = (item: Module) => {
+    const status = state(item);
+    return <Tag tone={moduleTone(status)}>{t(`systemRound.moduleState.${status}`)}</Tag>;
+  };
   const toggle = (item: Module) => (
     <Toggle
       label={t("systemRound.moduleSwitch", { name: t(moduleName(item.id)) })}
@@ -346,7 +347,7 @@ export function ModulesExample({
                 <CapsuleButton
                   variant="Prominent"
                   icon="Download"
-                  disabled={blocked(detail)}
+                  disabled={blocked(detail) || detail.id !== "local"}
                   onClick={() => {
                     setDetail(undefined);
                     setStage("update");
