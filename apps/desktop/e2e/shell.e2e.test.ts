@@ -1090,8 +1090,15 @@ describe("desktop shell", () => {
     await workspace.waitFor({ state: "hidden" });
     await toggle.click();
     await expect.poll(() => changes.getAttribute("aria-selected"), { timeout: 5_000 }).toBe("true");
-    await terminal.click();
+    await changes.press("ArrowLeft");
+    await expect.poll(() => terminal.getAttribute("aria-selected")).toBe("true");
+    await expect.poll(() => terminal.and(page.locator(":focus")).count()).toBe(1);
     await output.waitFor();
+    await terminal.press("End");
+    await expect.poll(() => changes.getAttribute("aria-selected")).toBe("true");
+    expect(await terminal.getAttribute("tabindex")).toBe("-1");
+    await changes.press("Home");
+    await expect.poll(() => terminal.and(page.locator(":focus")).count()).toBe(1);
     await close.click();
   });
 
@@ -1718,6 +1725,138 @@ describe("desktop shell", () => {
     await open(copy["lifecycle.spec.coverage"]);
     await surface.getByRole("button", { name: copy["common.back"], exact: true }).click();
     await surface.getByText(response, { exact: true }).waitFor();
+  });
+
+  it("explains the same inherited dependency policy that applies in the project workflow", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/settings/policies");
+    const settings = page.locator(".dw-settings-page-preview");
+    const install = copy["desktopPolicy.action.install"];
+    const trigger = (mode: string) =>
+      settings.getByRole("button", { name: `${install}: ${mode}`, exact: true });
+    const menu = settings.getByRole("menu", { name: install, exact: true });
+    const chooseAuto = async () => {
+      await trigger(copy["mode.notify"]).click();
+      await menu.getByRole("menuitemradio", { name: copy["mode.auto"], exact: true }).click();
+    };
+    const confirmation = page.getByRole("dialog", { name: copy["desktopPolicy.confirm"] });
+    await chooseAuto();
+    await confirmation
+      .getByRole("button", { name: copy["settingsScenes.keepNotify"], exact: true })
+      .click();
+    await trigger(copy["mode.notify"]).waitFor();
+    await chooseAuto();
+    await confirmation
+      .getByRole("button", { name: copy["desktopPolicy.setAuto"], exact: true })
+      .click();
+    await trigger(copy["mode.auto"]).waitFor();
+
+    await settings.getByRole("tab", { name: "Ajrly", exact: true }).click();
+    await trigger(copy["mode.auto"]).click();
+    await menu.getByRole("menuitem", { name: copy["desktopPolicy.explain"], exact: true }).click();
+    const explanation = page.getByRole("dialog", {
+      name: copy["desktopPolicy.explain"],
+      exact: true,
+    });
+    await explanation.waitFor();
+    const effective = explanation
+      .locator(".dw-rule-row")
+      .getByText(copy["mode.auto"], { exact: true });
+    await effective.waitFor({ timeout: 5_000 });
+    await explanation.getByRole("button", { name: copy["common.close"], exact: true }).click();
+
+    const merge = copy["desktopPolicy.action.merge"];
+    await settings
+      .getByRole("button", { name: `${merge}: ${copy["mode.ask"]}`, exact: true })
+      .click();
+    const offered = settings.getByRole("menu", { name: merge }).getByRole("menuitemradio");
+    expect(await offered.allTextContents()).toEqual([copy["mode.ask"]]);
+    await offered.first().press("Escape");
+    await settings.getByRole("tab", { name: "Work", exact: true }).click();
+    await settings
+      .getByRole("button", { name: copy["settingsScenes.resetBalanced"], exact: true })
+      .click();
+    await settings.getByRole("tab", { name: "Ajrly", exact: true }).click();
+    await trigger(copy["mode.notify"]).waitFor();
+  });
+
+  it("keeps evidence files when the Library workflow denies deletion", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/library/browse");
+    const library = page.locator(".dw-desktop-workflow");
+    const search = library.getByRole("searchbox", { name: copy["management.library.search"] });
+    const task = library.getByLabel(copy["workPreview.tasks"]);
+    await task.selectOption("AJR-144");
+    await search.fill("checkout");
+    const panel = library.getByRole("tabpanel");
+    const imageName = "checkout-flow.png";
+    const image = panel.locator(".dw-library-preview-anchor").filter({ hasText: imageName });
+    await image
+      .getByRole("button", { name: copy["management.library.itemMenu"], exact: true })
+      .click();
+    const menu = image.getByRole("group", { name: copy["management.library.itemMenu"] });
+    expect(
+      await menu.getByRole("button", { name: copy["libraryFrames.download"] }).isEnabled(),
+    ).toBe(false);
+    await menu.getByRole("button", { name: copy["libraryFrames.delete"], exact: true }).click();
+    const refusal = page.getByRole("dialog", { name: copy["libraryFrames.refused"], exact: true });
+    await refusal.getByText(copy["libraryFrames.required"].replace("{task}", "AJR-144")).waitFor();
+    expect(
+      await refusal
+        .getByRole("button", { name: copy["libraryFrames.delete"], exact: true })
+        .isVisible(),
+    ).toBe(false);
+    await refusal.getByRole("button", { name: copy["common.close"], exact: true }).click();
+    await image.getByRole("button", { name: imageName, exact: true }).click();
+    const preview = page.getByRole("dialog", { name: imageName, exact: true });
+    await preview.getByText(copy["libraryFrames.imagePreview"], { exact: true }).waitFor();
+    await preview
+      .getByRole("button", { name: copy["management.library.favourite"], exact: true })
+      .click();
+    await preview.getByRole("button", { name: copy["common.close"], exact: true }).click();
+    await library
+      .getByRole("tab", { name: copy["management.library.favourites"], exact: true })
+      .click();
+    await panel.getByRole("button", { name: imageName, exact: true }).waitFor();
+    expect(
+      await panel.getByRole("button", { name: "refund-rules.md", exact: true }).isVisible(),
+    ).toBe(false);
+    await search.fill("missing");
+    await panel.getByText(copy["management.library.noMatch"], { exact: true }).waitFor();
+    await panel.getByRole("button", { name: copy["libraryFrames.clear"], exact: true }).click();
+    await panel.getByRole("button", { name: "refund-rules.md", exact: true }).waitFor();
+    expect(await task.inputValue()).toBe("all");
+    expect(await search.inputValue()).toBe("");
+  });
+
+  it("requires confirmation for a free-text planning command and keeps results in the workflow", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/search/commands");
+    const palette = page.getByRole("dialog", { name: copy["palette.placeholder"] });
+    const search = palette.getByRole("combobox");
+    const confirm = palette.getByRole("button", { name: copy["paletteExamples.confirm"] });
+    const cancel = palette.getByRole("button", { name: copy["common.cancel"], exact: true });
+    await search.fill(copy["paletteExamples.query.plan"]);
+    await palette.getByText(copy["paletteExamples.willDo"], { exact: true }).waitFor();
+    await cancel.click();
+    await expect.poll(() => search.inputValue()).toBe("");
+    expect(new URL(page.url()).hash).toBe("#/search/commands");
+    await search.fill(copy["paletteExamples.query.plan"]);
+    await confirm.click();
+    await page.waitForURL((url) => url.hash === "#/board/plan/new");
+    await page.getByRole("textbox", { name: copy["planFeature.feature"] }).waitFor();
+
+    await openDesktopPage("#/search/commands");
+    await search.fill("AJR-142");
+    const review = palette.getByRole("option", {
+      name: copy["paletteExamples.review"],
+      exact: false,
+    });
+    await review.click();
+    await page.waitForURL((url) => url.hash === "#/board/approval");
+    await page
+      .getByRole("dialog", { name: copy["approvalPreview.modalTitle"], exact: true })
+      .waitFor();
   });
 
   it("filters finished run events and ends the timeline at the last visible event", async () => {

@@ -194,6 +194,12 @@ const installation = {
   "app-level-usage": AppUsagePreview,
 };
 
+const previewAliases = new Map([
+  ["workspace-account", "workspace-setup"],
+  ["approval-deny", "approval"],
+  ["board-list", "board"],
+]);
+
 /** Synthetic data for reviewing UI whose node integration is still pending. */
 export function DesignPreviewScreen({
   screen,
@@ -250,19 +256,9 @@ export function DesignPreviewScreen({
       agentTab === "runners")
       ? agentTab
       : undefined;
-  const selected = screens.find(
-    ({ id }) =>
-      id ===
-      (screen === "workspace-account"
-        ? "workspace-setup"
-        : screen === "approval-deny"
-          ? "approval"
-          : screen === "board-list"
-            ? "board"
-            : previewAgentTab !== undefined
-              ? "agents"
-              : screen),
-  );
+  const selectedId =
+    previewAgentTab === undefined ? (previewAliases.get(screen ?? "") ?? screen) : "agents";
+  const selected = screens.find(({ id }) => id === selectedId);
 
   if (selected === undefined) {
     return (

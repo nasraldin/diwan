@@ -41,15 +41,15 @@ export function SettingsPagePreview(): React.JSX.Element {
   const [section, setSection] = useState<Section>("autonomy");
   const [scope, setScope] = useState<Scope>("workspace");
   const [channelView, setChannelView] = useState(false);
-  const level = (id: Scope) =>
-    id === "workspace"
-      ? "Work"
-      : id === "project"
-        ? "Ajrly"
-        : t(id === "agent" ? "management.role.builder" : "desktopPolicy.scope.global");
+  const scopeLabels = {
+    global: t("desktopPolicy.scope.global"),
+    workspace: "Work",
+    project: "Ajrly",
+    agent: t("management.role.builder"),
+  };
   const scopePicker = (
     <ScopeSwitcher
-      scopes={scopes.map((id) => ({ id, label: level(id) }))}
+      scopes={scopes.map((id) => ({ id, label: scopeLabels[id] }))}
       activeId={scope}
       onSelect={(id) => {
         const next = scopes.find((entry) => entry === id);

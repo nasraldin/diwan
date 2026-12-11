@@ -102,7 +102,7 @@ A panel with tabs. Each tab shows one tool; the owner can open several and switc
 
 - Tabs, each with its tool's icon, a name and a close button; 28 high. The selected tab has the raised surface. Then *New tab* (+).
 - At the far end: **Dock position**, **Expand**, **Open in window**. In Arabic the strip mirrors. There is no close button here: the toolbar's Side workspace button closes the panel, and each tab closes itself.
-- Tabs are a tab list for assistive technology; arrow keys move between them, and closing a tab moves focus to its neighbour.
+- Tabs are a tab list for assistive technology. The arrow keys move between tabs in the reading direction. Home and End select the first and last tabs. Closing a tab moves focus to its neighbour.
 - Closing and reopening the docked panel in the same window keeps its tabs and their selection.
 - Open tabs are kept per project on this device and restored when the project is opened again. A tab whose subject no longer exists (a finished run's workspace that was removed) says so and offers to close.
 

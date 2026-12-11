@@ -38,6 +38,13 @@ export function PaletteExamples(): React.JSX.Element {
   }
 
   const taskKey = "AJR-142";
+  const scenarioQueries = {
+    task: taskKey,
+    words: t("paletteExamples.query.words"),
+    plan: t("paletteExamples.query.plan"),
+    typo: t("paletteExamples.query.typo"),
+    mixed: mixedQuery,
+  };
   const group = (name: string): string => t(`palette.group.${name}`);
   const items: CommandPaletteItem[] = [
     {
@@ -290,15 +297,7 @@ export function PaletteExamples(): React.JSX.Element {
             key={example}
             variant="Glass"
             onClick={() => {
-              setQuery(
-                example === "task"
-                  ? taskKey
-                  : example === "typo"
-                    ? t("paletteExamples.query.typo")
-                    : example === "mixed"
-                      ? mixedQuery
-                      : t(`paletteExamples.query.${example}`),
-              );
+              setQuery(scenarioQueries[example]);
               setOpen(true);
             }}
           >

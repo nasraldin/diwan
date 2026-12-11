@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 
 import { cx } from "./cx.js";
 import { GlassIconButton } from "./glass-icon-button.js";
+import { horizontalTabIndex } from "./horizontal-tab-index.js";
 import { Icon } from "./icon.js";
 import type { IconName } from "./icons.js";
 
@@ -17,6 +18,7 @@ export interface WorkspaceTabProps {
   onSelect: () => void;
   onClose?: () => void;
   closeLabel?: string;
+  tabIndex?: number;
   className?: string;
 }
 
@@ -27,6 +29,7 @@ export function WorkspaceTab({
   onSelect,
   onClose,
   closeLabel = "Close tab",
+  tabIndex,
   className,
 }: Readonly<WorkspaceTabProps>): React.JSX.Element {
   return (
@@ -38,6 +41,7 @@ export function WorkspaceTab({
         type="button"
         role="tab"
         aria-selected={selected}
+        tabIndex={tabIndex}
         className="dw-workspace-tab__trigger"
         onClick={onSelect}
       >
@@ -131,16 +135,40 @@ export function SideWorkspaceFrame({
   children,
   className,
 }: Readonly<SideWorkspaceFrameProps>): React.JSX.Element {
+  function onTabKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    if (!(event.target instanceof HTMLButtonElement) || event.target.role !== "tab") return;
+    const current = tabs.findIndex(({ id }) => id === activeTabId);
+    const strip = event.currentTarget;
+    const next = horizontalTabIndex(
+      event.key,
+      current,
+      tabs.length,
+      getComputedStyle(strip).direction,
+    );
+    if (next === undefined) return;
+    const tab = tabs[next];
+    if (tab === undefined) return;
+    event.preventDefault();
+    onSelectTab(tab.id);
+    strip.querySelectorAll<HTMLButtonElement>("button[role=tab]")[next]?.focus();
+  }
+
   return (
     <section className={cx("dw-side-workspace", className)} data-dock={dock}>
       <div className="dw-side-workspace__bar">
         <div className="dw-side-workspace__start">
-          <div className="dw-side-workspace__tabs" role="tablist">
+          <div
+            className="dw-side-workspace__tabs"
+            role="tablist"
+            tabIndex={-1}
+            onKeyDown={onTabKeyDown}
+          >
             {tabs.map((tab) => (
               <WorkspaceTab
                 key={tab.id}
                 tab={tab}
                 selected={tab.id === activeTabId}
+                tabIndex={tab.id === activeTabId ? 0 : -1}
                 onSelect={() => {
                   onSelectTab(tab.id);
                 }}

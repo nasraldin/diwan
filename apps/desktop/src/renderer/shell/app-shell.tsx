@@ -76,6 +76,11 @@ const APP_NAV = [
 ] as const;
 
 const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex="0"]';
+const machineStatusLabels = {
+  offline: "runner.state.offline",
+  idle: "runner.state.online",
+  running: "runner.state.busy",
+} as const;
 
 function useOverlayFocus(open: boolean, container: React.RefObject<HTMLDivElement | null>): void {
   useEffect(() => {
@@ -441,13 +446,7 @@ export function AppShell({
 
   const ownerInitial = shell.ownerName.trim().slice(0, 1).toUpperCase() || "Y";
   // Only the Side Workspace may permanently split the page. Ask/Inbox always float.
-  const sideDockedLayout = !shell.sideWorkspaceOpen
-    ? "none"
-    : shell.sideWorkspaceDock === "bottom"
-      ? "bottom"
-      : shell.sideWorkspaceDock === "full"
-        ? "full"
-        : "side";
+  const sideDockedLayout = shell.sideWorkspaceOpen ? shell.sideWorkspaceDock : "none";
 
   return (
     <div
@@ -740,16 +739,14 @@ export function AppShell({
               const activeOnRunner = runs.filter(
                 (r) => r.runnerId === runner.id && isLive(r),
               ).length;
-              const status =
-                runner.state !== "online" ? "offline" : activeOnRunner > 0 ? "running" : "idle";
+              let status: keyof typeof machineStatusLabels = "offline";
+              if (runner.state === "online") status = activeOnRunner > 0 ? "running" : "idle";
               return {
                 id: runner.id,
                 name: runner.name,
                 kind: runner.os === "macos" ? "laptop" : "server",
                 status,
-                statusLabel: t(
-                  `runner.state.${runner.state === "online" ? (activeOnRunner > 0 ? "busy" : "online") : "offline"}`,
-                ),
+                statusLabel: t(machineStatusLabels[status]),
                 onSelect: () => {
                   navigate({ page: "machines" });
                 },

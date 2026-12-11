@@ -1253,6 +1253,7 @@
   inset-inline-end: var(--ds-space-8);
   z-index: 2;
   min-inline-size: max-content;
+  margin: 0;
   box-shadow: var(--ds-shadow-lg);
 }
 
