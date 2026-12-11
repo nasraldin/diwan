@@ -206,6 +206,10 @@ export function SecurityPreview(): React.JSX.Element {
   const findings = findingIds.filter((item) => !closed.includes(item));
   const high = findings.some((item) => item !== "code");
   const held = high || !licences;
+  let releaseDetail: string;
+  if (high) releaseDetail = t("lifecycle.security.heldLead");
+  else if (licences) releaseDetail = t("lifecycle.security.clearLead");
+  else releaseDetail = t("lifecycleFrames.security.licencesLead");
   const evidence = findingData[finding];
   const findingTitle = t(`lifecycle.security.${finding}`);
   const goList = () => {
@@ -452,13 +456,7 @@ export function SecurityPreview(): React.JSX.Element {
         rows={[
           {
             title: t("lifecycle.security.release"),
-            description: t(
-              high
-                ? "lifecycle.security.heldLead"
-                : licences
-                  ? "lifecycle.security.clearLead"
-                  : "lifecycleFrames.security.licencesLead",
-            ),
+            description: releaseDetail,
             end: (
               <Tag tone={held ? "warning" : "success"}>
                 {t(held ? "lifecycle.security.held" : "lifecycle.security.clear")}
@@ -631,6 +629,17 @@ export function AutomationsPreview(): React.JSX.Element {
     if (automation === undefined) setActive((current) => [...current, id]);
     setSaved(true);
     goList();
+  }
+
+  function ruleDescription(id: string): React.ReactNode {
+    const item = items[id];
+    if (item === undefined) return t(`lifecycle.automations.${id}Lead`);
+    if (item.trigger === "event") return item.notes;
+    return (
+      <bdi dir="ltr">
+        {item.time} · {item.timezone}
+      </bdi>
+    );
   }
 
   if (view === "empty") {
@@ -891,16 +900,7 @@ export function AutomationsPreview(): React.JSX.Element {
         rows={keys.map((id) => ({
           id,
           title: items[id]?.name ?? t(`lifecycle.automations.${id}`),
-          description:
-            items[id] === undefined ? (
-              t(`lifecycle.automations.${id}Lead`)
-            ) : items[id].trigger === "event" ? (
-              items[id].notes
-            ) : (
-              <bdi dir="ltr">
-                {items[id].time} · {items[id].timezone}
-              </bdi>
-            ),
+          description: ruleDescription(id),
           end: (
             <div className="dw-review-actions">
               <CapsuleButton

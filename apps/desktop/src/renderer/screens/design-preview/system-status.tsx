@@ -297,6 +297,46 @@ function TrayExample({
   );
 }
 
+function StartupProgress({
+  step,
+  onContinue,
+}: Readonly<{ step: number; onContinue: () => void }>): React.JSX.Element {
+  const { t } = useT();
+  return (
+    <>
+      <PreviewHeading title={t("systemPreview.starting")} body={t("systemPreview.startingBody")} />
+      <div className="dw-review-card dw-system-startup">
+        {startup.map((service, index) => {
+          const label =
+            service === "runner"
+              ? t("systemFrames.runner")
+              : t(`controlPlane.component.${service}`);
+          if (index < step) {
+            return (
+              <ProvisioningStep
+                key={service}
+                label={label}
+                state="done"
+                detail={index === 0 ? "1.2 s" : "2.4 s"}
+              />
+            );
+          }
+          return (
+            <ProvisioningStep
+              key={service}
+              label={label}
+              state={index === step ? "running" : "pending"}
+            />
+          );
+        })}
+      </div>
+      <CapsuleButton variant="Plain" onClick={onContinue}>
+        {t("common.continue")}
+      </CapsuleButton>
+    </>
+  );
+}
+
 export function SystemStatusPreview({
   settings = false,
   initialState,
@@ -317,6 +357,10 @@ export function SystemStatusPreview({
     setStep(0);
     setState("starting");
   }
+  function advanceStartup(): void {
+    if (step + 1 < startup.length) setStep(step + 1);
+    else setState("running");
+  }
   function notice(): void {
     setState(hideNotice ? "running" : "background");
   }
@@ -332,37 +376,7 @@ export function SystemStatusPreview({
 
   return (
     <div className="dw-review-section dw-system-status-preview">
-      {state === "starting" && (
-        <>
-          <PreviewHeading
-            title={t("systemPreview.starting")}
-            body={t("systemPreview.startingBody")}
-          />
-          <div className="dw-review-card dw-system-startup">
-            {startup.map((service, index) => (
-              <ProvisioningStep
-                key={service}
-                label={
-                  service === "runner"
-                    ? t("systemFrames.runner")
-                    : t(`controlPlane.component.${service}`)
-                }
-                state={index < step ? "done" : index === step ? "running" : "pending"}
-                {...(index < step ? { detail: index === 0 ? "1.2 s" : "2.4 s" } : {})}
-              />
-            ))}
-          </div>
-          <CapsuleButton
-            variant="Plain"
-            onClick={() => {
-              if (step + 1 < startup.length) setStep(step + 1);
-              else setState("running");
-            }}
-          >
-            {t("common.continue")}
-          </CapsuleButton>
-        </>
-      )}
+      {state === "starting" && <StartupProgress step={step} onContinue={advanceStartup} />}
       {(state === "stopped" || state === "unreachable") && (
         <div className="dw-system-unavailable">
           <EmptyState

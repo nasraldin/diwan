@@ -377,6 +377,30 @@ function PageActivity(): React.JSX.Element {
   const visible = activity.filter(({ id }) =>
     t(`settingsScenes.activity.${id}`).toLowerCase().includes(query.trim().toLowerCase()),
   );
+  function activityAction(id: (typeof activity)[number]["id"], revert: boolean): React.JSX.Element {
+    if (reverted.includes(id)) return <Tag>{t("workspaceSettings.reverted")}</Tag>;
+    if (revert) {
+      return (
+        <CapsuleButton
+          onClick={() => {
+            setReverted([...reverted, id]);
+          }}
+        >
+          {t("workspaceSettings.revert")}
+        </CapsuleButton>
+      );
+    }
+    return (
+      <CapsuleButton
+        variant="Plain"
+        onClick={() => {
+          setDetail(id);
+        }}
+      >
+        {t("desktopPolicy.explain")}
+      </CapsuleButton>
+    );
+  }
   return (
     <div className="dw-review-section">
       <TextField
@@ -401,26 +425,7 @@ function PageActivity(): React.JSX.Element {
               </>
             ),
             description: t(`settingsScenes.activityLead.${id}`),
-            end: reverted.includes(id) ? (
-              <Tag>{t("workspaceSettings.reverted")}</Tag>
-            ) : revert ? (
-              <CapsuleButton
-                onClick={() => {
-                  setReverted([...reverted, id]);
-                }}
-              >
-                {t("workspaceSettings.revert")}
-              </CapsuleButton>
-            ) : (
-              <CapsuleButton
-                variant="Plain"
-                onClick={() => {
-                  setDetail(id);
-                }}
-              >
-                {t("desktopPolicy.explain")}
-              </CapsuleButton>
-            ),
+            end: activityAction(id, revert),
           }))}
         />
       ) : (

@@ -4,12 +4,15 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/base64"
+	"io"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -91,6 +94,42 @@ func TestHealthcheckFailsWhenNothingListens(t *testing.T) {
 	t.Setenv("APP_PORT", port)
 	if healthcheck() == 0 {
 		t.Fatal("nothing was listening and the check passed")
+	}
+}
+
+func TestHealthcheckRefusesARedirectOrNotReadyNode(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		status int
+	}{
+		{"redirect", http.StatusTemporaryRedirect},
+		{"database not ready", http.StatusServiceUnavailable},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var reached atomic.Bool
+			mux := http.NewServeMux()
+			mux.HandleFunc("GET /v1/health", func(w http.ResponseWriter, _ *http.Request) {
+				w.Header().Set("Location", "/elsewhere")
+				w.WriteHeader(tc.status)
+			})
+			mux.HandleFunc("GET /elsewhere", func(w http.ResponseWriter, _ *http.Request) {
+				reached.Store(true)
+				w.WriteHeader(http.StatusOK)
+			})
+			server := httptest.NewServer(mux)
+			t.Cleanup(server.Close)
+			_, port, err := net.SplitHostPort(server.Listener.Addr().String())
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Setenv("APP_PORT", port)
+			if got := run([]string{"healthcheck"}, io.Discard, io.Discard); got != 1 {
+				t.Fatalf("healthcheck exited %d, want 1", got)
+			}
+			if reached.Load() {
+				t.Fatal("the CLI requested the redirect target")
+			}
+		})
 	}
 }
 

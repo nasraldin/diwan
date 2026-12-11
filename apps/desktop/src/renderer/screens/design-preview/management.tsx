@@ -166,6 +166,23 @@ type Account = Readonly<{
   share: number;
 }>;
 
+const accountTone = {
+  active: "success",
+  cooling: "warning",
+  failed: "danger",
+  disabled: "neutral",
+} as const satisfies Record<Account["state"], string>;
+
+function accountUsage(item: Account): string {
+  if (item.state === "disabled") return "disabled";
+  return item.usage === "disabled" ? "new" : item.usage;
+}
+
+function machineStatus(online: boolean, draining: boolean): string {
+  if (draining) return "installation.draining";
+  return online ? "runner.state.online" : "runner.state.offline";
+}
+
 const runs = [
   {
     role: "builder",
@@ -263,6 +280,15 @@ export function AgentsPreview({
   const [storage, setStorage] = useState("mac");
 
   const label = (id: string) => profileNames[id] ?? t(`agentScenes.role.${id}`);
+  function profileRole(id: string): string {
+    if (id === "builder") return t("agentScenes.implementer");
+    return t(`agentScenes.role.${profileNames[id] ? "builder" : id}`);
+  }
+  function toggleRunPause(runId: string): void {
+    setPaused((items) =>
+      items.includes(runId) ? items.filter((id) => id !== runId) : [...items, runId],
+    );
+  }
   const providerFor = (id: string): AvatarProvider =>
     accounts.find((item) => item.id === id)?.provider ?? "Codex";
   const accountOptions = accounts.map(({ id, name }) => (
@@ -358,11 +384,7 @@ export function AgentsPreview({
                 >
                   <AgentChip provider={providerFor(profile.primary)} agentName={label(id)} />
                 </button>,
-                t(
-                  id === "builder"
-                    ? "agentScenes.implementer"
-                    : "agentScenes.role." + (profileNames[id] ? "builder" : id),
-                ),
+                profileRole(id),
                 <fieldset
                   key="chain"
                   className="dw-agent-preview-chain"
@@ -405,17 +427,7 @@ export function AgentsPreview({
                     </div>
                   </div>
                   <div>
-                    <Tag
-                      tone={
-                        item.state === "active"
-                          ? "success"
-                          : item.state === "cooling"
-                            ? "warning"
-                            : item.state === "failed"
-                              ? "danger"
-                              : "neutral"
-                      }
-                    >
+                    <Tag tone={accountTone[item.state]}>
                       {t(`agentScenes.account.${item.state}`)}
                     </Tag>
                   </div>
@@ -426,11 +438,7 @@ export function AgentsPreview({
                         tone={item.state === "cooling" ? "Warning" : "Running"}
                       />
                     )}
-                    <span>
-                      {t(
-                        `agentScenes.accountNote.${item.state === "disabled" ? "disabled" : item.usage === "disabled" ? "new" : item.usage}`,
-                      )}
-                    </span>
+                    <span>{t(`agentScenes.accountNote.${accountUsage(item)}`)}</span>
                   </div>
                   <span>
                     {item.state === "disabled"
@@ -523,11 +531,7 @@ export function AgentsPreview({
                           paused.includes(run.id) ? "run.action.resume" : "run.action.pause",
                         ),
                         onClick: () => {
-                          setPaused((items) =>
-                            items.includes(run.id)
-                              ? items.filter((id) => id !== run.id)
-                              : [...items, run.id],
-                          );
+                          toggleRunPause(run.id);
                         },
                       }}
                     />
@@ -561,13 +565,7 @@ export function AgentsPreview({
                       <bdi dir="ltr">{item.system}</bdi>
                     </div>
                     <Tag tone={item.online ? "success" : "neutral"}>
-                      {t(
-                        draining.includes(item.id)
-                          ? "installation.draining"
-                          : item.online
-                            ? "runner.state.online"
-                            : "runner.state.offline",
-                      )}
+                      {t(machineStatus(item.online, draining.includes(item.id)))}
                     </Tag>
                   </div>
                   <div className="dw-review-actions">

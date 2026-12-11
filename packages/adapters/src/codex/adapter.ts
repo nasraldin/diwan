@@ -130,8 +130,9 @@ class CodexRun {
     return this.intent;
   }
 
-  /** Resolves when a message arrives or the intent changes. */
-  changed(): Promise<void> {
+  /** Waits for an answer, pause or stop. A decision that already arrived needs no listener. */
+  waitForInput(): Promise<void> {
+    if (this.inbox.length > 0 || this.intent !== "run") return Promise.resolve();
     return new Promise((resolve) => {
       this.wake = resolve;
     });
@@ -329,8 +330,7 @@ export class CodexAdapter implements AgentAdapter {
     }
 
     yield this.question(final.message);
-    // Wait for the answer, or for the run to be paused or stopped.
-    while (run.inbox.length === 0 && run.current() === "run") await run.changed();
+    await run.waitForInput();
     const waited = run.current();
     if (waited === "stop") {
       yield { type: "finished", payload: { outcome: "cancelled" } };
