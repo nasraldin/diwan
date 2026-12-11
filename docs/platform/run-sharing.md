@@ -10,7 +10,7 @@ Let the owner show someone what a run did: the steps, the result and the changes
 
 ## What exists today
 
-A run is visible only to the signed-in owner. The desktop example can save a text summary of its sample run. A private sample excludes the transcript and requires redaction. Other sample summaries include the transcript only when selected, and omit operator-entered lines when redaction is on. Sharing data from an actual run remains an approved target. The only public routes are health, sign-in and first-run owner creation ([03 §2.1](../03-architecture.md#21-api-server-appsserver)).
+A run is visible only to the signed-in owner. The desktop example can save a text summary of its sample run. A private sample excludes the transcript and requires redaction. Other sample summaries include the transcript only when selected, and omit operator-entered lines when redaction is on. The Library example saves documents as Markdown and its run export as plain text. Sharing data from an actual run remains an approved target. The only public routes are health, sign-in and first-run owner creation ([03 §2.1](../03-architecture.md#21-api-server-appsserver)).
 
 ## The two ways to share
 

@@ -153,7 +153,7 @@ Every change people using the app would notice, newest first. The format follows
 - The Operations example keeps the monitor form open when the address is invalid and accepts a valid URL from the keyboard ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - The automation editor requires a whole-number run or work item limit before saving ([#161](https://github.com/nasraldin/diwan/pull/161)).
 
-- Desktop language and theme JSON exports now reach the native save dialogue. The sidebar's Machines and Account menus support arrow keys and restore focus on Escape ([#161](https://github.com/nasraldin/diwan/pull/161)).
+- Desktop language and theme JSON exports and Library Markdown downloads now reach the native save dialogue. The sidebar's Machines and Account menus support arrow keys and restore focus on Escape ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Incomplete cards stay out of Ready and In progress in the Board preview, including when using Move to column. A paused Board disables its move control, and Board filters expose their labels to assistive technologies ([#161](https://github.com/nasraldin/diwan/pull/161)).
 
 - The runner uses a valid fallback checkpoint author address for machine names that contain no ASCII letters or numbers ([#161](https://github.com/nasraldin/diwan/pull/161)).

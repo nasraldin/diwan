@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, realpathSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { homedir, hostname } from "node:os";
-import { join } from "node:path";
+import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -482,12 +482,11 @@ if (!app.requestSingleInstanceLock()) {
         return `data:image/${mime};base64,${buf.toString("base64")}`;
       },
       saveText: async (defaultName, text) => {
-        const filter = defaultName.endsWith(".json")
-          ? { name: "JSON", extensions: ["json"] }
-          : { name: "Text", extensions: ["txt"] };
+        const extension = extname(defaultName).slice(1);
+        const format: Record<string, string> = { json: "JSON", md: "Markdown", txt: "Text" };
         const options = {
           defaultPath: join(app.getPath("documents"), defaultName),
-          filters: [filter],
+          filters: [{ name: format[extension] ?? "Text", extensions: [extension] }],
         };
         const picked =
           window === null

@@ -2253,9 +2253,10 @@ describe("desktop shell", () => {
 
   it("requires a whole-number automation limit and retains the saved nightly schedule", async () => {
     const copy = catalogs.en;
-    await openDesktopPage("#/home");
-    await openDesktopPage("#/agents/automations");
     const surface = page.locator(".dw-desktop-workflow");
+    await openDesktopPage("#/home");
+    await surface.waitFor({ state: "hidden" });
+    await openDesktopPage("#/agents/automations");
     await surface
       .locator("li.dw-preview-row")
       .filter({ has: page.getByText(copy["lifecycle.automations.refused"], { exact: true }) })
@@ -2342,9 +2343,10 @@ describe("desktop shell", () => {
 
   it("rejects an invalid monitoring URL and keeps production health independent from staging", async () => {
     const copy = catalogs.en;
-    await openDesktopPage("#/home");
-    await openDesktopPage("#/board/operations");
     const surface = page.locator(".dw-desktop-workflow");
+    await openDesktopPage("#/home");
+    await surface.waitFor({ state: "hidden" });
+    await openDesktopPage("#/board/operations");
     await surface.getByRole("button", { name: copy["lifecycle.emptyView"], exact: true }).click();
     await surface
       .getByRole("button", { name: copy["lifecycleFrames.ops.connect"], exact: true })
@@ -2948,6 +2950,39 @@ describe("desktop shell", () => {
       .click();
     await settings.getByRole("tab", { name: "Ajrly", exact: true }).click();
     await trigger(copy["mode.notify"]).waitFor();
+  });
+
+  it("downloads the selected Markdown document and writes a Run export as plain text", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/home");
+    await openDesktopPage("#/library/browse");
+    const library = page.locator(".dw-desktop-workflow");
+    const panel = library.getByRole("tabpanel");
+    const refund = "refund-rules.md";
+    await panel.getByRole("button", { name: refund, exact: true }).click();
+    const document = page.getByRole("dialog", { name: refund, exact: true });
+    await document
+      .getByRole("heading", { name: copy["management.library.refunds"], exact: true })
+      .waitFor();
+    const download = (dialog: Locator) =>
+      dialog.getByRole("button", { name: copy["libraryFrames.download"], exact: true }).click();
+    const markdown = await saveTextTo("test-library-refund-rules.md", () => download(document));
+    expect(markdown).toContain(copy["management.library.refunds"]);
+    expect(markdown).toContain(copy["taskFrames.criterion.item1"]);
+    await document.getByRole("button", { name: copy["common.close"], exact: true }).click();
+
+    await library
+      .getByRole("tab", { name: copy["management.library.exports"], exact: true })
+      .click();
+    const exportName = "AJR-147-run.html";
+    await panel.getByRole("button", { name: exportName, exact: true }).click();
+    const run = page.getByRole("dialog", { name: exportName, exact: true });
+    const summary = await saveTextTo("test-library-ajr-147-run.txt", () => download(run));
+    expect(summary).toContain(`12:02 ${copy["libraryFrames.started"]}`);
+    expect(summary).toContain(`12:14 ${copy["libraryFrames.edited"]}`);
+    expect(summary).not.toContain(copy["taskFrames.criterion.item1"]);
+    await run.getByRole("button", { name: copy["common.close"], exact: true }).click();
+    await library.getByRole("tab", { name: copy["management.library.all"], exact: true }).click();
   });
 
   it("keeps evidence files when the Library workflow denies deletion", async () => {
