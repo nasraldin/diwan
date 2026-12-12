@@ -5370,7 +5370,9 @@ describe("desktop shell", () => {
     const step = (title: string) => setup.locator(".dw-checklist-item").filter({ hasText: title });
     const project = step(copy["setup.project.title"]);
     const hosts = step(copy["setup.hosts.title"]);
-    await expect.poll(() => project.getAttribute("data-state")).toBe("locked");
+    const inState = (item: Locator, state: "locked" | "done" | "active") =>
+      item.and(page.locator(`[data-state="${state}"]`));
+    await inState(project, "locked").waitFor();
     await hosts.locator("button.dw-checklist-item__toggle").click();
     const branch = hosts.getByRole("textbox", {
       name: copy["dashboardPreview.defaultBranch"],
@@ -5388,7 +5390,7 @@ describe("desktop shell", () => {
       .click();
     const failed = hosts.getByText(copy["dashboardPreview.hostError"], { exact: true });
     await failed.waitFor();
-    await expect.poll(() => project.getAttribute("data-state")).toBe("locked");
+    await inState(project, "locked").waitFor();
 
     await hosts
       .getByRole("radio", { name: copy["dashboardPreview.provider.local"] })
@@ -5396,8 +5398,8 @@ describe("desktop shell", () => {
     await failed.waitFor({ state: "hidden" });
     await branch.waitFor({ state: "hidden" });
     await hosts.getByRole("button", { name: copy["common.continue"], exact: true }).click();
-    await expect.poll(() => hosts.getAttribute("data-state")).toBe("done");
-    await expect.poll(() => project.getAttribute("data-state")).toBe("active");
+    await inState(hosts, "done").waitFor();
+    await inState(project, "active").waitFor();
     await project.getByRole("button", { name: copy["wizard.createAction"], exact: true }).waitFor();
   });
 
