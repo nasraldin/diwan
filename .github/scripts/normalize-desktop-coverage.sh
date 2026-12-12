@@ -10,6 +10,10 @@ awk -F, '
     if (/page = <SystemScreen[[:space:]]/) system_line = FNR
     next
   }
+  FILENAME == ARGV[2] {
+    if (/pendingWorkspace.current = null;/) deferred_workspace_line = FNR
+    next
+  }
   { sub(/\r$/, "") }
   /^SF:/ {
     gsub(/\\/, "/")
@@ -17,6 +21,7 @@ awk -F, '
     ui = index($0, "SF:../../packages/ui/src/") == 1
     wizard = $0 == "SF:src/renderer/screens/new-project-steps.tsx"
     app = $0 == "SF:src/renderer/app.tsx"
+    first_run = $0 == "SF:src/renderer/first-run/use-first-run.ts"
     if (ui) sub(/^SF:\.\.\/\.\.\//, "SF:")
     else sub(/^SF:/, "SF:apps/desktop/")
   }
@@ -26,6 +31,7 @@ awk -F, '
     if (wizard) wizard_covered = 1
     if (app && $1 == "DA:" agents_line) agents_covered = 1
     if (app && $1 == "DA:" system_line) system_covered = 1
+    if (first_run && $1 == "DA:" deferred_workspace_line) deferred_workspace_covered = 1
   }
   { print }
   END {
@@ -37,5 +43,9 @@ awk -F, '
       print "Electron report is missing executed Agents or System route lines" > "/dev/stderr"
       exit 1
     }
+    if (!deferred_workspace_covered) {
+      print "Electron report is missing the executed deferred workspace submission" > "/dev/stderr"
+      exit 1
+    }
   }
-' apps/desktop/src/renderer/app.tsx "$report"
+' apps/desktop/src/renderer/app.tsx apps/desktop/src/renderer/first-run/use-first-run.ts "$report"
