@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/shirou/gopsutil/v4/process"
 
 	"node/internal/supervisor/pgdist"
@@ -182,11 +183,9 @@ func TestKeepsTheDataAndThePortAcrossARestart(t *testing.T) {
 	}
 }
 
-func TestPostgresRefusesToReinitialiseAClusterMissingItsPassword(t *testing.T) {
-	root := t.TempDir()
-	s := startServices(t, root)
-	cleanup(t, s)
-	conn, err := pgx.Connect(t.Context(), s.Postgres.DSN(Database))
+func persistAClusterRow(t *testing.T, postgres *Postgres) {
+	t.Helper()
+	conn, err := pgx.Connect(t.Context(), postgres.DSN(Database))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -195,6 +194,13 @@ func TestPostgresRefusesToReinitialiseAClusterMissingItsPassword(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+}
+
+func TestPostgresRefusesToReinitialiseAClusterMissingItsPassword(t *testing.T) {
+	root := t.TempDir()
+	s := startServices(t, root)
+	cleanup(t, s)
+	persistAClusterRow(t, s.Postgres)
 	s.Supervisor.Stop()
 
 	files, err := os.OpenRoot(s.Layout.Postgres)
@@ -231,6 +237,64 @@ func TestStopsAndLeavesNoProcessBehind(t *testing.T) {
 	}
 	if len(RecordFiles(s.Layout.RunDir, "postgres")) != 0 {
 		t.Fatal("its record was left")
+	}
+}
+
+func TestStoppingDuringPostgresAuthenticationFailurePreservesTheCluster(t *testing.T) {
+	root := t.TempDir()
+	initial := startServices(t, root)
+	cleanup(t, initial)
+	persistAClusterRow(t, initial.Postgres)
+	initial.Supervisor.Stop()
+
+	passwordFile := initial.Postgres.passwordFile()
+	saved := passwordFile + ".saved"
+	if err := os.Rename(passwordFile, saved); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(passwordFile, []byte("does-not-match-test-cluster\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	rejected := NewServices(root, testLogger(t), testBin(t))
+	cleanup(t, rejected)
+	started := make(chan Status, 1)
+	go func() { started <- rejected.Supervisor.Start() }()
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	postmaster := rejected.Postgres.Running()
+	for postmaster == nil && sleep(ctx, 20*time.Millisecond) {
+		postmaster = rejected.Postgres.Running()
+	}
+	if postmaster == nil {
+		t.Fatal("the test cluster did not start listening")
+	}
+	conn, err := pgx.Connect(ctx, rejected.Postgres.DSN(Database))
+	if conn != nil {
+		_ = conn.Close(t.Context())
+	}
+	var denied *pgconn.PgError
+	if !errors.As(err, &denied) || denied.Code != "28P01" {
+		t.Fatal("PostgreSQL did not refuse authentication with the changed password file")
+	}
+	if status := rejected.Supervisor.Status(); status.Phase != PhaseStarting {
+		t.Fatalf("an unauthenticated cluster was published as ready: %v", status.Phase)
+	}
+	rejected.Supervisor.Stop()
+	<-started
+	if SameProcess(t.Context(), *postmaster) || len(RecordFiles(rejected.Layout.RunDir, "postgres")) != 0 {
+		t.Fatal("the postmaster or its process record survived the refused start")
+	}
+	if err := os.Remove(passwordFile); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(saved, passwordFile); err != nil {
+		t.Fatal(err)
+	}
+	again := startServices(t, root)
+	cleanup(t, again)
+	if got := queryOne(t, again.Postgres.DSN(Database), "SELECT item FROM preserved"); got != "kept" {
+		t.Fatalf("retry with the original password lost its committed row: %q", got)
 	}
 }
 
