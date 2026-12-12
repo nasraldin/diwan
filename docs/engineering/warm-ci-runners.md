@@ -74,6 +74,8 @@ Run the built AppImage directly in the guest's graphical session. Packaging uses
 
 The Linux desktop job checks its signed-in user's Secret Service before launching Electron. GNOME initially reports a collection as locked even when it can open with no password. The job asks Secret Service to open the provisioned collection and fails if the service requires an interactive prompt. It then uses the runner's real keyring adapter to write, read, replace and remove a disposable item. Run the same round trip with `APP_TEST_SECRET_SERVICE=1 go -C node test -count=1 -timeout 45s -run '^TestLinuxKeyringRoundTripInTheDesktopSession$' ./internal/runner/keystore` from the runner's graphical session after opening its keyring.
 
+If Secret Service reports that its default collection object is missing, drain the runner and rerun the desktop configuration as root. It restores a missing test collection when the alias still names `Default_keyring`. Reboot the guest so GNOME loads the repaired collection, then rerun the desktop job.
+
 For the Ubuntu ARM64 desktop on the Mac, follow the [QEMU runner setup](../../.github/runners/qemu/README.md) and use the prepared `ci-linux-desktop-base`. Its saved disk starts with fresh firmware settings so QEMU uses the cloud image's boot path. Verify that its next job reports Ubuntu 26.04.1 LTS.
 
 ## Windows guests
