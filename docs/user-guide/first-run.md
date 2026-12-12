@@ -32,6 +32,8 @@ This is the only account, and it protects your approvals, settings and agents. E
 
 On a Mac you are then offered **Touch ID** for daily sign-in; your password still works as a backup. Choose **Set up Touch ID** or **Skip for now**. Other systems sign in with the password.
 
+On the sign-in screen, press Escape to close the language menu and return to its button. Your selected sign-in method stays open.
+
 ![Touch ID offer (Mac)](images/passkey-offer.jpg)
 
 [عرض هذه الشاشة بالعربية](images/passkey-offer-arabic.jpg)
@@ -50,7 +52,7 @@ Then **save your recovery codes**. If you lose this computer and forget your pas
 
 Your timezone (detected for you), your working days and hours (outside them only critical alerts reach you), and how much you want to hear: **Only what needs me**, **Balanced** or **Everything**. You can change these later.
 
-To change the timezone, search by city, region or UTC offset. Use the arrow keys to move through the suggestions, Enter to choose one, or Escape to close the list.
+To change the timezone, search by city, region or UTC offset. Search for UTC if you want to use UTC itself. Use the arrow keys to move through the suggestions, Enter to choose one, or Escape to close the list.
 
 ## 4. Your first workspace
 

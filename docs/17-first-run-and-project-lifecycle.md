@@ -77,7 +77,7 @@ Only **one owner** exists per Diwan server. There is no sign-up after that.
 ### B2 · About you
 Timezone (auto-detected) · working hours (default 09:00–18:00, Sun–Thu or Mon–Fri selectable) → quiet hours default = outside working hours · update preference (*Only what needs me* / *Balanced* / *Everything*) → initial notification routing preset.
 
-The timezone search keeps focus in the text field and exposes the highlighted suggestion while you move through the list with the arrow keys. Enter chooses the suggestion and Escape closes the list.
+The timezone search includes UTC and keeps focus in the text field. It exposes the highlighted suggestion while you move through the list with the arrow keys. Enter chooses the suggestion and Escape closes the list.
 
 ### B3 · First workspace
 Name, colour, icon, default autonomy preset (Supervised / **Balanced** / Autopilot).
@@ -92,6 +92,8 @@ On **Create**, the user lands on the workspace **Overview** (S14) with the setup
 - **Creating the owner when one already exists.** Only when this window's own earlier create went unanswered (timeout, network: the server may have made the owner) does the same password sign in and new codes replace the ones never shown. Any other `owner_exists` (an owner made elsewhere) is left alone: the owner signs in, codes unchanged.
 
 **Session ending during first run.** If the session ends after the owner exists (the idle lock, or the device revoked from another device), Sign in covers the flow as a modal dialog: the flow underneath is inert (no focus, no screen reader, no keys), focus moves into the dialog and comes back after. Signing in lifts it and first run goes on at the same step.
+
+On the sign-in screen, Escape closes the language menu and returns focus to its button, keeping the current sign-in method.
 
 The conversation says only what this window knows: it greets the owner back and does not repeat earlier answers, nor claim whether Touch ID was added before a restart.
 

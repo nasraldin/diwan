@@ -9,15 +9,7 @@ import {
   TextField,
   WindowBackdrop,
 } from "@diwan/ui";
-import {
-  type RefObject,
-  type SyntheticEvent,
-  useCallback,
-  useEffect,
-  useReducer,
-  useRef,
-  useState,
-} from "react";
+import { type SyntheticEvent, useCallback, useEffect, useReducer, useRef, useState } from "react";
 
 import type { ControlPlaneStatus } from "../main/api.js";
 import type { ComponentState } from "../node/status.js";
@@ -503,11 +495,15 @@ export function SignIn({
     // Signed in: keep the button loading until this screen is replaced.
   };
 
-  const screen = useRef<HTMLDivElement>(null);
-  useEscapeSignIn(screen, busy, state.mode, state.touchId, setMode);
-
   return (
-    <div className="dw-sign-in-screen" ref={screen}>
+    <div
+      className="dw-sign-in-screen"
+      onKeyDown={(event) => {
+        if (event.defaultPrevented) return;
+        const next = escapeMode(state.mode, state.touchId, busy, event.key);
+        if (next !== null) setMode(next);
+      }}
+    >
       <BrandWindow
         toolbar={<CornerLanguage className="dw-flow__toolbar" />}
         footer={t("firstRun.chrome.footer")}
@@ -638,29 +634,6 @@ function SignInStatus({ state }: Readonly<{ state: SignInState }>): React.JSX.El
       )}
     </div>
   );
-}
-
-function useEscapeSignIn(
-  screen: RefObject<HTMLDivElement | null>,
-  busy: boolean,
-  mode: SignInMode,
-  touchId: boolean | null,
-  setMode: (mode: SignInMode) => void,
-): void {
-  // Esc goes back: from the recovery code, and from the password to Touch ID. Only keys from
-  // inside this screen count (they bubble up to it), never Esc pressed elsewhere in the window.
-  useEffect(() => {
-    const element = screen.current;
-    if (element === null) return;
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      const next = escapeMode(mode, touchId, busy, event.key);
-      if (next !== null) setMode(next);
-    };
-    element.addEventListener("keydown", onKey);
-    return () => {
-      element.removeEventListener("keydown", onKey);
-    };
-  }, [screen, busy, mode, touchId, setMode]);
 }
 
 type SignInActionsProps = Readonly<{

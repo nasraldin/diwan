@@ -601,7 +601,8 @@ function worldTimezones(): readonly TimezoneEntry[] {
     ];
   }
   const now = new Date();
-  const entries = ids.map((id) => {
+  // Intl accepts UTC as a time zone but supportedValuesOf can leave it out.
+  const entries = [...new Set(["UTC", ...ids])].map((id) => {
     const label = id.replaceAll("_", " ");
     const offset = formatUtcOffset(id, now);
     return {

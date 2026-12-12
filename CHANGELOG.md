@@ -149,7 +149,8 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
-- Keep the highlighted timezone visible and expose it to screen readers during first-run keyboard navigation ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Include UTC in the first-run timezone search and expose the highlighted option to screen readers during keyboard navigation ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Pressing Escape in the sign-in language menu closes the menu and preserves the selected sign-in method ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Wait for a newly registered machine to come online before confirming its connection in the desktop app ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - A competing node start cannot create an identity in a data folder held by another node ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Refresh the open Usage page when the owner saves a different time zone ([#162](https://github.com/nasraldin/diwan/pull/162)).
@@ -160,6 +161,7 @@ Every change people using the app would notice, newest first. The format follows
 - The node can start PostgreSQL when its data folder is reached through a filesystem alias, including macOS temporary folders ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - A run keeps its recorded result when it finishes while a pause or stop request is waiting for the machine to reply ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - A supervised PostgreSQL restart keeps the address used by the running node, so its API and event listener can reconnect when the database returns ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- A failed write of a replacement PostgreSQL port preserves the previous recorded port until the node can save the new one ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Home’s activity example keeps run controls reachable when the Side Workspace reduces the space beside them ([#162](https://github.com/nasraldin/diwan/pull/162)).
 
 - Windows runner enrollment can finish its tool scan when a tool uses a command shim or an installed program fails to start ([#161](https://github.com/nasraldin/diwan/pull/161)).

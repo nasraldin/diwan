@@ -1,3 +1,4 @@
+import { execFile, spawn } from "node:child_process";
 import { createHmac } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
@@ -8,14 +9,12 @@ import { fileURLToPath } from "node:url";
 
 import { CreateOwnerResult, RunnerList, TotpEnrolment } from "@diwan/contracts";
 import { catalogs } from "@diwan/i18n";
-import { FileKeyStore, RunnerDaemon, enroll } from "@diwan/runner";
 import { type ElectronApplication, type Locator, type Page, _electron } from "playwright-core";
-import { pino } from "pino";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { ControlPlaneStatus, DesktopApi } from "../src/main/api.js";
 import { CONTROL_PLANE_CHANNELS } from "../src/main/channels.js";
-import { releaseNodeFixture } from "../test/appnode.js";
+import { appnodeBinary, releaseNodeFixture } from "../test/appnode.js";
 import { emptyAppDataDir, eventually } from "../test/helpers.js";
 import { type RendererCoverage, collectRendererCoverage } from "../test/renderer-coverage.js";
 
@@ -219,10 +218,6 @@ async function enrollMachineFromDesktop(
   const copy = catalogs.en;
   const name = "Enrollment test runner";
   const machineHome = await mkdtemp(join(dataDir, "machine-enrollment-"));
-  const keyStores = {
-    identity: new FileKeyStore(join(machineHome, "keys", "identity")),
-    secrets: new FileKeyStore(join(machineHome, "keys", "secrets")),
-  };
   await page.evaluate(() => {
     (globalThis as unknown as { location: { hash: string } }).location.hash = "#/machines";
   });
@@ -240,33 +235,71 @@ async function enrollMachineFromDesktop(
   const token = await code.locator("code").innerText();
   await code.getByRole("button", { name: copy["setup.addMachine.copy"], exact: true }).click();
   await code.getByRole("button", { name: copy["firstRun.codes.copied"] }).waitFor();
-  const { runner, home } = await enroll({ serverUrl, token, home: machineHome, name, keyStores });
-  let enrolledDaemon: RunnerDaemon | undefined;
-  try {
-    // Registration creates a row before the runner opens the authenticated channel.
-    await row.getByText(copy["runner.state.offline"], { exact: true }).waitFor();
-    expect(await waiting.isVisible()).toBe(true);
-    expect(await code.isVisible()).toBe(false);
-    enrolledDaemon = await RunnerDaemon.start({
-      home: home.root,
-      keyStores,
-      maxConcurrency: 1,
-      adapters: [],
-      logger: pino({ level: "silent" }),
+  const enrollment = [
+    "runner",
+    "enroll",
+    "--server",
+    serverUrl,
+    "--token",
+    token,
+    "--home",
+    machineHome,
+    "--name",
+    name,
+    "--key-store",
+    "file",
+  ];
+  const enrolled = await new Promise<boolean>((resolve) => {
+    execFile(appnodeBinary(), enrollment, { timeout: 60_000, windowsHide: true }, (error) => {
+      // The CLI's error includes its arguments. Keep the one-time code out of the test log.
+      resolve(error === null);
     });
-    await dialog
-      .getByText(copy["setup.addMachine.connected"].replace("{name}", name), { exact: true })
-      .waitFor();
+  });
+  if (!enrolled) throw new Error("The native runner could not enrol");
+
+  const list = async () =>
+    RunnerList.parse(await bridge(page, async (app) => (await app.api.call("listRunners")).body))
+      .runners;
+  // Registration creates a row before the runner opens the authenticated channel.
+  await row.getByText(copy["runner.state.offline"], { exact: true }).waitFor();
+  expect(await waiting.isVisible()).toBe(true);
+  expect(await code.isVisible()).toBe(false);
+  const registered = (await list()).find((runner) => runner.name === name);
+  if (registered === undefined) throw new Error("The node did not list the enrolled runner");
+
+  const daemon = spawn(
+    appnodeBinary(),
+    ["runner", "start", "--home", machineHome, "--max-concurrency", "1"],
+    { stdio: "ignore", windowsHide: true },
+  );
+  const exited = new Promise<void>((resolve) => {
+    daemon.once("error", () => {
+      resolve();
+    });
+    daemon.once("close", () => {
+      resolve();
+    });
+  });
+  try {
+    await Promise.race([
+      dialog
+        .getByText(copy["setup.addMachine.connected"].replace("{name}", name), { exact: true })
+        .waitFor(),
+      exited.then(() => {
+        throw new Error("The native runner exited before connecting");
+      }),
+    ]);
     await dialog.getByRole("button", { name: copy["common.done"], exact: true }).click();
     await dialog.waitFor({ state: "hidden" });
     await row.getByText(copy["runner.state.online"], { exact: true }).waitFor();
-    expect(
-      RunnerList.parse(
-        await bridge(page, async (app) => (await app.api.call("listRunners")).body),
-      ).runners.find(({ id }) => id === runner.id),
-    ).toMatchObject({ name, state: "online", maxConcurrency: 1 });
+    expect((await list()).find(({ id }) => id === registered.id)).toMatchObject({
+      name,
+      state: "online",
+      maxConcurrency: 1,
+    });
   } finally {
-    await enrolledDaemon?.stop();
+    daemon.kill();
+    await exited;
   }
 
   await page.evaluate(() => {
@@ -509,8 +542,12 @@ describe("first run & sign-in", () => {
       await next.click();
 
       const timezone = form.getByRole("combobox", { name: "Timezone", exact: true });
-      await timezone.fill("no timezone by this name");
       const zones = form.getByRole("listbox", { name: "World timezones" });
+      await timezone.fill("UTC+00:00");
+      await zones.getByRole("option", { name: "UTC UTC+00:00", exact: true }).click();
+      await zones.waitFor({ state: "hidden" });
+      expect(await timezone.inputValue()).toBe("UTC");
+      await timezone.fill("no timezone by this name");
       await zones.getByText("No matching timezones", { exact: true }).waitFor();
       await timezone.press("Escape");
       await zones.waitFor({ state: "hidden" });
@@ -1456,6 +1493,35 @@ describe("first run & sign-in", () => {
       ({ app, page } = await launch(dataDir));
       const passwordInput = page.locator('input[type="password"]');
       await passwordInput.waitFor({ state: "visible", timeout: 60_000 });
+      const language = page.getByRole("button", { name: /^Language:/u });
+      await language.press("ArrowDown");
+      const englishMenu = page.getByRole("menu", { name: "Language", exact: true });
+      const english = englishMenu.getByRole("menuitemradio", { name: /English/u });
+      const arabic = englishMenu.getByRole("menuitemradio", { name: /العربية/u });
+      await expect.poll(() => english.evaluate(isFocused)).toBe(true);
+      await english.press("ArrowUp");
+      await expect.poll(() => arabic.evaluate(isFocused)).toBe(true);
+      await arabic.press("Escape");
+      await englishMenu.waitFor({ state: "hidden" });
+      await expect.poll(() => language.evaluate(isFocused)).toBe(true);
+      expect(await passwordInput.isVisible()).toBe(true);
+      await language.press("ArrowDown");
+      await english.press("End");
+      await expect.poll(() => arabic.evaluate(isFocused)).toBe(true);
+      await arabic.press("Enter");
+      await expect.poll(() => page.locator("html").getAttribute("dir")).toBe("rtl");
+
+      const arabicLanguage = page.getByRole("button", { name: /^اللغة:/u });
+      await arabicLanguage.press("ArrowUp");
+      const arabicMenu = page.getByRole("menu", { name: "اللغة", exact: true });
+      const checked = arabicMenu.getByRole("menuitemradio", { checked: true });
+      expect(await checked.innerText()).toContain("العربية");
+      await checked.press("Home");
+      const englishInArabic = arabicMenu.getByRole("menuitemradio", { name: /English/u });
+      await expect.poll(() => englishInArabic.evaluate(isFocused)).toBe(true);
+      await englishInArabic.press("Enter");
+      await expect.poll(() => page.locator("html").getAttribute("dir")).toBe("ltr");
+
       const submitBtn = page.locator('form button[type="submit"]').first();
       const rejected = page.getByText("That password isn’t right. Try again.", { exact: true });
       const locked = page.getByText("Too many attempts", { exact: true });
