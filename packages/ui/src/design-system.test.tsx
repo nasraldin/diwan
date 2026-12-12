@@ -11,6 +11,7 @@ import {
   AttachmentChip,
   BarChart,
   BrandMark,
+  BudgetMeter,
   ChainRow,
   ChartFrame,
   ColumnHeader,
@@ -29,6 +30,8 @@ import {
   GraphNode,
   Kbd,
   KeyboardHintRow,
+  LibraryItem,
+  LicenceCard,
   LineChart,
   LogoWordmark,
   NotificationItem,
@@ -349,6 +352,102 @@ describe("charts", () => {
 });
 
 describe("composite widgets", () => {
+  it("uses distinct task status tones and keeps the progress fill decorative", () => {
+    const statuses = [
+      ["running", "running"],
+      ["queued", "neutral"],
+      ["in-review", "review"],
+      ["handoff", "review"],
+      ["done", "success"],
+      ["blocked", "danger"],
+    ] as const;
+    for (const [state, tone] of statuses) {
+      const task = html(
+        <TaskCard
+          taskKey="DIW-113"
+          title="Verify release assets"
+          state={state}
+          stateLabel={state}
+        />,
+      );
+      expect(task).toContain(`data-tone="${tone}"`);
+      expect(task).toContain(`>${state}<`);
+    }
+    const running = html(
+      <TaskCard
+        taskKey="DIW-113"
+        title="Verify release assets"
+        state="running"
+        stateLabel="Running"
+        progress={0.37}
+        tags={["Release"]}
+        agentName="Build agent"
+        agentRole="Reviewer"
+        meta="2m"
+      />,
+    );
+    expect(running).toContain('class="dw-progress" data-tone="running" aria-hidden="true"');
+    expect(running).toContain('style="inline-size:37%"');
+    expect(running).toContain(">Release<");
+    expect(running).toContain(">Build agent<");
+    expect(running).toContain(">Reviewer<");
+  });
+
+  it("names the Library actions independently and gives decorative preview images empty alt text", () => {
+    const item = html(
+      <LibraryItem
+        name="Release notes"
+        details="Run evidence"
+        previewUrl="/fixtures/notes.png"
+        favourite
+        moreLabel="Actions for release notes"
+        onOpen={() => undefined}
+        onMore={() => undefined}
+      />,
+    );
+    expect(item).toContain('aria-label="Release notes"');
+    expect(item).toContain('aria-label="Actions for release notes"');
+    expect(item).toContain('src="/fixtures/notes.png" alt=""');
+    const readOnly = html(<LibraryItem name="Run log" details="Archived evidence" />);
+    expect(readOnly).toContain(">Run log<");
+    expect(readOnly).not.toContain("<button");
+  });
+
+  it("reports a measured budget and displays only the licence actions a caller supplied", () => {
+    const budget = html(
+      <BudgetMeter
+        title="Release budget"
+        consumedAndLimit="$20 / $50"
+        percent={0.4}
+        policyLabel="Require approval"
+        remainingLabel="Remaining"
+        remainingValue="$30"
+      />,
+    );
+    expect(budget).toContain('style="inline-size:40%"');
+    expect(budget).toContain(">$20 / $50<");
+    expect(budget).toContain(">Require approval<");
+    expect(budget).toContain("Remaining:");
+    expect(budget).toContain('dir="ltr" class="dw-mono">$30<');
+    const licence = html(
+      <LicenceCard
+        name="Team reporting"
+        edition="Enterprise"
+        status="Expired"
+        statusTone="danger"
+        ends="Expired yesterday"
+        unlocks="Team usage export"
+        primaryActionLabel="Renew"
+        onPrimaryAction={() => undefined}
+        secondaryActionLabel="View terms"
+      />,
+    );
+    expect(licence).toContain(">Expired yesterday<");
+    expect(licence).toContain(">Team usage export<");
+    expect(licence).toContain(">Renew<");
+    expect(licence).not.toContain(">View terms<");
+  });
+
   it("offers keyboard focus for card titles and keeps card actions separate", () => {
     const task = html(
       <TaskCard

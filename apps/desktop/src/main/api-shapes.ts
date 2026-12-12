@@ -130,4 +130,9 @@ export const isPageOperation = (value: unknown): value is PageOperation =>
   typeof value === "string" && Object.hasOwn(PAGE_ROUTES, value);
 
 /** Server events the main process forwards to the page from the event stream. */
-export const FORWARDED_EVENTS = ["run.event", "run.updated", "runner.updated"] as const;
+export const FORWARDED_EVENTS = [
+  "owner.updated",
+  "run.event",
+  "run.updated",
+  "runner.updated",
+] as const;

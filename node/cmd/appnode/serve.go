@@ -14,7 +14,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"node/internal/api"
@@ -98,7 +97,7 @@ func serve(ctx context.Context, cfg service.Config) error {
 	defer pool.Close()
 	built, err := api.Assemble(ctx, pool, api.AssembleConfig{
 		Version: version, DataDir: cfg.Data, RPID: cfg.RPID, Origins: cfg.Origins,
-		Migrated: func(ctx context.Context) bool { return services.Postgres.Check(ctx) && migrated(ctx, dsn) },
+		Migrated: func(ctx context.Context) bool { return migrated(ctx, pool) },
 		Log:      logger,
 	})
 	if err != nil {
@@ -184,17 +183,19 @@ func closeListeners(lns []net.Listener) {
 }
 
 // migrated reports whether the database has every migration of this build.
-func migrated(ctx context.Context, dsn string) bool {
+func migrated(ctx context.Context, pool *pgxpool.Pool) bool {
 	ms, err := store.Migrations()
 	if err != nil || len(ms) == 0 {
 		return false
 	}
-	conn, err := pgx.Connect(ctx, dsn)
+	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	conn, err := pool.Acquire(ctx)
 	if err != nil {
 		return false
 	}
-	defer func() { _ = conn.Close(context.WithoutCancel(ctx)) }()
-	v, err := store.Version(ctx, conn)
+	defer conn.Release()
+	v, err := store.Version(ctx, conn.Conn())
 	return err == nil && v >= ms[len(ms)-1].Version
 }
 

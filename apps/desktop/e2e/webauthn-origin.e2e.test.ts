@@ -9,13 +9,9 @@ import { stopNode } from "../test/appnode.js";
 import { emptyAppDataDir } from "../test/helpers.js";
 
 /**
- * Chromium's own WebAuthn checks on the window's page, with no test authenticator installed
- * (first-run.e2e replaces `navigator.credentials` and so skips them). The page origin
- * `https://app.<rpId>` must be accepted for the RP ID and refused for any other: a
- * `SecurityError` means Chromium refused the origin/RP ID pair; anything else means it got past
- * that check (an unsigned build has no platform authenticator, so the request then ends with
- * `NotAllowedError`). The refusal of a custom-scheme origin (`diwan://`) and of the RP ID
- * `localhost` from `https://app.localhost` was a manual spike (HANDOFF), not this test.
+ * Exercise Chromium's origin and RP ID checks through the native WebAuthn API. Chromium's
+ * virtual authenticator supplies a discoverable test credential without opening an interactive
+ * platform prompt. A rejected RP ID still goes through Chromium's real origin checks.
  */
 // No trailing separator: on Windows a trailing backslash escapes the quote around the argument.
 const APP_DIR = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
@@ -25,8 +21,11 @@ let app: ElectronApplication | undefined;
 let dataDir: string | undefined;
 
 afterAll(async () => {
-  await app?.close();
-  if (dataDir !== undefined) await stopNode(dataDir);
+  try {
+    await app?.close();
+  } finally {
+    if (dataDir !== undefined) await stopNode(dataDir);
+  }
 });
 
 describe("WebAuthn on the page origin (S3)", () => {
@@ -47,36 +46,77 @@ describe("WebAuthn on the page origin (S3)", () => {
     const page = await app.firstWindow();
     await page.waitForLoadState("domcontentloaded");
     expect(page.url()).toBe("https://app.diwan.localhost/index.html");
-    const attempt = (rpId: string, waitForAuthenticator: boolean) =>
-      page.evaluate(
-        async ({ id, waitForAuthenticator }) => {
-          const scope = globalThis as unknown as {
-            navigator: { credentials: { get: (options: unknown) => Promise<unknown> } };
+    const authenticator = await page.context().newCDPSession(page);
+    await authenticator.send("WebAuthn.enable");
+    const { authenticatorId } = await authenticator.send("WebAuthn.addVirtualAuthenticator", {
+      options: {
+        protocol: "ctap2",
+        transport: "internal",
+        hasResidentKey: true,
+        hasUserVerification: true,
+        isUserVerified: true,
+        automaticPresenceSimulation: true,
+      },
+    });
+    try {
+      const result = await page.evaluate(async () => {
+        const scope = globalThis as unknown as {
+          navigator: {
+            credentials: {
+              create: (options: unknown) => Promise<{ id: string } | null>;
+              get: (options: unknown) => Promise<{ id: string } | null>;
+            };
           };
+        };
+        const credentials = scope.navigator.credentials;
+        const rpId = "diwan.localhost";
+        const created = await credentials.create({
+          publicKey: {
+            rp: { id: rpId, name: "Diwan" },
+            user: { id: new Uint8Array([1]), name: "owner@example.com", displayName: "Test Owner" },
+            challenge: new Uint8Array(32).fill(1),
+            pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+            authenticatorSelection: { residentKey: "required", userVerification: "required" },
+          },
+          signal: AbortSignal.timeout(10_000),
+        });
+        async function attempt(id: string) {
           try {
-            await scope.navigator.credentials.get({
+            const assertion = await credentials.get({
               publicKey: {
                 rpId: id,
-                challenge: new Uint8Array(32),
-                timeout: waitForAuthenticator ? 1000 : 60_000,
+                challenge: new Uint8Array(32).fill(2),
                 userVerification: "required",
               },
-              // Bound the authenticator prompt only for the accepted RP. For a rejected RP,
-              // wait for Chromium to finish its origin check, including any related-origin lookup.
-              ...(waitForAuthenticator ? { signal: AbortSignal.timeout(3000) } : {}),
+              signal: AbortSignal.timeout(10_000),
             });
-            return "credential";
+            return assertion !== null && assertion.id === created?.id
+              ? "same credential"
+              : "unexpected credential";
           } catch (error) {
             return (error as { name: string }).name;
           }
+        }
+        return {
+          accepted: await attempt(rpId),
+          rejected: {
+            localhost: await attempt("localhost"),
+            unrelated: await attempt("example.com"),
+            sibling: await attempt("other.diwan.localhost"),
+          },
+        };
+      });
+      expect(result).toEqual({
+        accepted: "same credential",
+        rejected: {
+          localhost: "SecurityError",
+          unrelated: "SecurityError",
+          sibling: "SecurityError",
         },
-        { id: rpId, waitForAuthenticator },
-      );
-    expect(await attempt("localhost", false)).toBe("SecurityError");
-    expect(await attempt("example.com", false)).toBe("SecurityError");
-    expect(await attempt("other.diwan.localhost", false)).toBe("SecurityError");
-    const own = await attempt("diwan.localhost", true);
-    expect(own).not.toBe("SecurityError");
-    expect(["NotAllowedError", "AbortError", "TimeoutError"]).toContain(own);
+      });
+    } finally {
+      await authenticator.send("WebAuthn.removeVirtualAuthenticator", { authenticatorId });
+      await authenticator.detach();
+    }
   }, 300_000);
 });

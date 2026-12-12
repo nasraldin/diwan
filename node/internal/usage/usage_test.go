@@ -216,3 +216,16 @@ func remainingOfASubscriptionsRemainingIsAnEstimateCase4(t *testing.T) {
 		}
 	}
 }
+
+func TestWindowDurationRejectsInvalidUnitsAndOverflow(t *testing.T) {
+	for _, window := range []string{"", "5", "5w", "+5h", "05h", "0h", "106752d", "9223372036854775808m"} {
+		t.Run(window, func(t *testing.T) {
+			if got, err := WindowDuration(window); err == nil || got != 0 {
+				t.Fatalf("WindowDuration(%q) = %v, %v; want a rejected duration", window, got, err)
+			}
+		})
+	}
+	if got, err := WindowDuration("106751d"); err != nil || got != 106751*24*time.Hour {
+		t.Fatalf("largest complete day count = %v, %v", got, err)
+	}
+}

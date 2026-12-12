@@ -385,7 +385,7 @@ func runHelperNode(mode string) {
 		// Report as soon as initdb runs, so the test can kill the node during it.
 		go func() {
 			for {
-				if len(RecordFiles(s.Layout.RunDir, "initdb")) > 0 {
+				if initdbReadyToInterrupt(s.Layout.RunDir) {
 					fmt.Println("initdb")
 					return
 				}
@@ -400,6 +400,31 @@ func runHelperNode(mode string) {
 		fmt.Println("failed", st.Error.Code)
 	}
 	time.Sleep(2 * time.Minute)
+}
+
+// Windows' initdb wrapper must have started its restricted child before
+// the crash test can exercise termination of the whole process tree.
+func initdbReadyToInterrupt(dir string) bool {
+	records := RecordFiles(dir, "initdb")
+	if runtime.GOOS != "windows" {
+		return len(records) > 0
+	}
+	ctx := context.Background()
+	for _, file := range records {
+		record, ok := ReadRecord(file)
+		if !ok {
+			continue
+		}
+		parent, err := process.NewProcessWithContext(ctx, record.PID)
+		if err != nil {
+			continue
+		}
+		children, err := parent.ChildrenWithContext(ctx)
+		if err == nil && len(children) > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // The lifetime rule inverted: killing the node (kill -9) stops nothing it supervises; the node
@@ -556,6 +581,9 @@ func TestAnOrphanedInitdbIsStoppedBeforeTheNextStartInitialisesAgain(t *testing.
 		t.Fatalf("node said %q", line)
 	}
 	kill()
+	if runtime.GOOS == "windows" {
+		until(t, func() bool { return !initdbRuns(t, root) })
+	}
 	s := startServices(t, root)
 	cleanup(t, s)
 	if initdbRuns(t, root) {
@@ -623,5 +651,53 @@ func TestMovesToAnotherPortWhenAnotherProgramTakesIt(t *testing.T) {
 	}
 	if got := queryOne(t, again.Postgres.DSN(Database), "SELECT current_database()"); got != Database {
 		t.Fatal(got)
+	}
+}
+
+func TestKeepsPublishedPostgresAddressDuringAnInProcessRestart(t *testing.T) {
+	layout := NewLayout(t.TempDir())
+	if err := layout.Prepare(); err != nil {
+		t.Fatal(err)
+	}
+	postgres := &Postgres{
+		Layout: layout, Ports: LoadFolderState(layout.StateFile), Bin: testBin(t), Logger: testLogger(t),
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	t.Cleanup(func() {
+		cleanup, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cancel()
+		if err := postgres.Stop(cleanup); err != nil {
+			t.Error(err)
+		}
+	})
+	if err := postgres.Start(ctx); err != nil {
+		t.Fatal(err)
+	}
+	dsn := postgres.DSN(Database)
+	if err := postgres.Stop(ctx); err != nil {
+		t.Fatal(err)
+	}
+	port := postgres.Ports.Recorded("postgres")
+	var lc net.ListenConfig
+	occupant, err := lc.Listen(ctx, "tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = occupant.Close() }()
+	if err := postgres.Start(ctx); err == nil {
+		t.Fatal("a live node's database silently restarted on another address")
+	}
+	if postgres.DSN(Database) != dsn || postgres.Ports.Recorded("postgres") != port {
+		t.Fatal("a failed in-process restart changed the published address")
+	}
+	if err := occupant.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := postgres.Start(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got := queryOne(t, dsn, "SELECT current_database()"); got != Database {
+		t.Fatalf("the existing address serves the wrong database: %q", got)
 	}
 }

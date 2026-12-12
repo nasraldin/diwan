@@ -308,11 +308,15 @@ func TestUsageRecoversAfterRepairedStoredLimits(t *testing.T) {
 	run := f.start(t, f.claude, "Subscription work")
 	f.record(t, run, f.claude, 1, "2026-11-10T09:00:00Z", usageSample{300, 0, 0, nil, false})
 
-	if _, err := f.pool.Exec(t.Context(), `UPDATE provider_accounts SET limits = '[{"window":"0h","limit":1000,"unit":"tokens","confidence":0.7}]' WHERE id = $1`, f.claude); err != nil {
-		t.Fatal(err)
-	}
-	if partial, err := f.usage.GetUsage(f.ctx, &usagev1.GetUsageRequest{}); err == nil || partial != nil {
-		t.Fatalf("invalid stored limit returned a partial summary: %v (error %v)", partial, err)
+	for _, window := range []string{"0h", "106752d", "5w"} {
+		if _, err := f.pool.Exec(t.Context(), `UPDATE provider_accounts
+			SET limits = jsonb_build_array(jsonb_build_object('window', $1::text, 'limit', 1000, 'unit', 'tokens', 'confidence', 0.7))
+			WHERE id = $2`, window, f.claude); err != nil {
+			t.Fatal(err)
+		}
+		if partial, err := f.usage.GetUsage(f.ctx, &usagev1.GetUsageRequest{}); err == nil || partial != nil {
+			t.Fatalf("window %q returned a partial summary: %v (error %v)", window, partial, err)
+		}
 	}
 	if _, err := f.pool.Exec(t.Context(), `UPDATE provider_accounts SET limits = '[{"window":"5h","limit":1000,"unit":"tokens","confidence":0.7}]' WHERE id = $1`, f.claude); err != nil {
 		t.Fatal(err)

@@ -201,6 +201,48 @@ func TestTwoStepConfirmationRollsBackWhenPublishingFails(t *testing.T) {
 	}
 }
 
+func TestTwoStepRemainsEnabledWhenTheDatabaseRefusesSecretRemoval(t *testing.T) {
+	e := newEnv(t)
+	ctx := t.Context()
+	first := e.signUpOwner(t)
+	caller := e.caller(t, first.Tokens.AccessToken)
+	_, secret, _ := e.enableTOTP(t, caller)
+	e.clock.Advance(step)
+	code := e.codeNow(secret)
+	e.events.reset()
+	if _, err := e.pool.Exec(ctx, `
+		CREATE TABLE held_totp (secret_id uuid CONSTRAINT held_totp_secret REFERENCES secrets(id));
+		INSERT INTO held_totp SELECT totp_secret_ref FROM owner
+	`); err != nil {
+		t.Fatal("could not set up the database refusal")
+	}
+
+	var refusal *pgconn.PgError
+	err := e.svc.DisableTOTP(ctx, caller, code)
+	if !errors.As(err, &refusal) || refusal.ConstraintName != "held_totp_secret" {
+		t.Fatalf("disable returned %v, want a foreign key refusal", err)
+	}
+	if len(e.events.types()) != 0 || e.count(t, `SELECT count(*) FROM owner JOIN secrets ON secrets.id = owner.totp_secret_ref WHERE secrets.purpose = 'totp'`) != 1 {
+		t.Fatal("failed removal changed the enrolled factor or published a security event")
+	}
+	if _, err := e.newDeviceSignIn(t, ""); !errors.Is(err, ErrTOTPRequired) {
+		t.Fatalf("new sign-in after the rollback returned %v, want a two-step challenge", err)
+	}
+
+	if _, err := e.pool.Exec(ctx, `DROP TABLE held_totp`); err != nil {
+		t.Fatal("could not remove the database refusal")
+	}
+	if err := e.svc.DisableTOTP(ctx, caller, code); err != nil {
+		t.Fatalf("retry after database recovery: %v", err)
+	}
+	if e.count(t, `SELECT count(*) FROM secrets WHERE purpose = 'totp'`) != 0 {
+		t.Fatal("successful disable left a two-step secret behind")
+	}
+	if _, err := e.newDeviceSignIn(t, ""); err != nil {
+		t.Fatalf("new sign-in after disabling two-step sign-in: %v", err)
+	}
+}
+
 func TestTwoStepConfirmationRequiresCurrentSessionToken(t *testing.T) {
 	e := newEnv(t)
 	ctx := t.Context()

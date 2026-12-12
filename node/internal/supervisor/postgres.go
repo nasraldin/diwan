@@ -49,14 +49,15 @@ type Postgres struct {
 	// Bin overrides the binaries' folder (tests); empty installs the pinned build.
 	Bin string
 
-	mu       sync.Mutex
-	bin      string
-	port     int
-	password string
-	running  *Identity
-	initdb   context.CancelFunc
-	exitFn   func()
-	watching context.CancelFunc
+	mu        sync.Mutex
+	bin       string
+	port      int
+	fixedPort int // the address already given to clients in this node
+	password  string
+	running   *Identity
+	initdb    context.CancelFunc
+	exitFn    func()
+	watching  context.CancelFunc
 }
 
 var _ Service = (*Postgres)(nil)
@@ -168,7 +169,13 @@ func (p *Postgres) Start(ctx context.Context) error {
 	if err := p.waitReady(ctx); err != nil {
 		return err
 	}
-	return p.ensureDatabase(ctx)
+	if err := p.ensureDatabase(ctx); err != nil {
+		return err
+	}
+	p.mu.Lock()
+	p.fixedPort = p.port
+	p.mu.Unlock()
+	return nil
 }
 
 // adopt takes over a PostgreSQL that outlived the node; it listens on the port recorded when it
@@ -181,12 +188,19 @@ func (p *Postgres) adopt(id *Identity) {
 	p.setRunning(id)
 }
 
-// startFresh starts PostgreSQL on its port; when another program took the port between the check
-// and the bind, it tries once more on another.
+// startFresh may select another port during initial startup. Once the node has a usable
+// database, the API pool and event listener keep that address across supervised restarts.
 func (p *Postgres) startFresh(ctx context.Context) error {
-	port, err := p.usePort(ctx, p.Ports.Port)
-	if err != nil {
-		return err
+	p.mu.Lock()
+	fixed := p.fixedPort
+	p.mu.Unlock()
+	port := fixed
+	var err error
+	if port == 0 {
+		port, err = p.usePort(ctx, p.Ports.Port)
+		if err != nil {
+			return err
+		}
 	}
 	if err := p.clearPostmasterPid(ctx); err != nil {
 		return err
@@ -196,7 +210,7 @@ func (p *Postgres) startFresh(ctx context.Context) error {
 	}
 	err = p.launch(ctx, port)
 	// Not when a server runs on this data folder: then the port is its own.
-	if err == nil || ctx.Err() != nil || portFree(ctx, port) || p.clusterRuns(ctx) {
+	if err == nil || fixed != 0 || ctx.Err() != nil || portFree(ctx, port) || p.clusterRuns(ctx) {
 		return err
 	}
 	p.logger().Warn("the port was taken; moving to another", "port", port)
@@ -344,16 +358,18 @@ func (p *Postgres) runInitdb(ctx context.Context) error {
 	}()
 	argv := p.initdbArgv(p.building())
 	cmd := program(ictx, pgdist.Exe(p.bin, "initdb"), argv[1:]...)
-	cmd.Cancel = func() error { return stopChild(cmd.Process) }
-	cmd.WaitDelay = 5 * time.Second
 	logFile, err := appendLog(p.Layout.LogsDir, "initdb.log")
 	if err != nil {
 		return err
 	}
 	defer func() { _ = logFile.Close() }()
 	cmd.Stdout, cmd.Stderr = logFile, logFile
-	if err := cmd.Start(); err != nil {
+	closeInitdb, err := startInitdb(ictx, cmd)
+	if err != nil {
 		return &Failure{Code: CodeStartFailed, Service: "postgres", Detail: "cannot run initdb", Err: err}
+	}
+	if closeInitdb != nil {
+		defer closeInitdb()
 	}
 	if id, err := identifyStarted(ictx, pid32(cmd.Process.Pid), argv); err == nil {
 		_, _ = WriteRecord(p.Layout.RunDir, "initdb", id)
@@ -426,7 +442,10 @@ func (p *Postgres) launch(ctx context.Context, port int) error {
 		return err
 	}
 	logPath := filepath.Join(p.Layout.LogsDir, "pg_ctl.log")
-	if out, err := p.pgCtl(ctx, "start", "-D", p.dataDir(), "-w", "-t", "120", "-l", logPath); err != nil {
+	// Supply the pinned executable so pg_ctl uses the same path as the identity check,
+	// even when the configured data folder is reached through a filesystem alias.
+	expected := p.postmasterArgv()
+	if out, err := p.pgCtl(ctx, "start", "-D", p.dataDir(), "-p", expected[0], "-w", "-t", "120", "-l", logPath); err != nil {
 		if ctx.Err() != nil {
 			return &Failure{Code: CodeStartTimeout, Service: "postgres", Detail: "gave up waiting", Err: err}
 		}
@@ -441,13 +460,13 @@ func (p *Postgres) launch(ctx context.Context, port int) error {
 	if err != nil {
 		return &Failure{Code: CodeStartFailed, Service: "postgres", Detail: "bad postmaster.pid", Err: err}
 	}
-	id, err := identifyStarted(ctx, pid32(pid), p.postmasterArgv())
+	id, err := identifyStarted(ctx, pid32(pid), expected)
 	if err != nil {
 		// Started, but not provably ours: stop it rather than leave a copy nobody records.
 		found, _ := Identify(ctx, pid32(pid))
 		_, _ = p.pgCtl(ctx, "stop", "-D", p.dataDir(), "-m", "fast", "-w", "-t", "60")
 		return &Failure{Code: CodeStartFailed, Service: "postgres", Err: err,
-			Detail: fmt.Sprintf("the postmaster runs %q, not %q", found.Command, p.postmasterArgv())}
+			Detail: fmt.Sprintf("the postmaster runs %q, not %q", found.Command, expected)}
 	}
 	if _, err := WriteRecord(p.Layout.RunDir, "postgres", id); err != nil {
 		// The caller's startup deadline may already have elapsed. Finish cleaning up the

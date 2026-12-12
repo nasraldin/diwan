@@ -18,6 +18,7 @@ import (
 
 	"connectrpc.com/connect/v2"
 	"connectrpc.com/connect/v2/connecthttp"
+	"github.com/jackc/pgx/v5"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -76,6 +77,12 @@ func TestExternalNodeMigratesAndKeepsItsOwnerAcrossRestart(t *testing.T) {
 	if err != nil || first.GetSignIn().GetTokens().GetAccessToken() == "" {
 		t.Fatalf("creating the owner failed: %v", err)
 	}
+	t.Run("health uses an open database session when PostgreSQL refuses new sessions", func(t *testing.T) {
+		checkExternalHealthWithLoginsDisabled(t, ctx, client, origin, cluster)
+	})
+	t.Run("health returns unavailable while the migration lookup is blocked and recovers after release", func(t *testing.T) {
+		checkExternalHealthWithMigrationLocked(t, ctx, client, origin, cluster)
+	})
 	t.Run("MCP lists the owner's available tools through the running API", func(t *testing.T) {
 		t.Setenv("APP_ACCESS_TOKEN", "")
 		guest := externalMCPTools(t, origin)
@@ -96,6 +103,68 @@ func TestExternalNodeMigratesAndKeepsItsOwnerAcrossRestart(t *testing.T) {
 	restarted, restartedOrigin, _ := startExternalTestNode(t, ctx, client)
 	assertExternalOwner(t, ctx, restarted, true)
 	checkWorkspaceThroughMCP(t, restartedOrigin, workspaceID)
+}
+
+func checkExternalHealthWithLoginsDisabled(t *testing.T, ctx context.Context, client *http.Client, origin string, cluster *pgtest.Cluster) {
+	t.Helper()
+	admin, err := pgx.Connect(ctx, cluster.DSN("postgres"))
+	if err != nil {
+		t.Fatal("opening the database administrator session")
+	}
+	defer func() { _ = admin.Close(context.WithoutCancel(ctx)) }()
+	if _, err := admin.Exec(ctx, "ALTER ROLE tester NOLOGIN"); err != nil {
+		t.Fatal("disabling new database logins")
+	}
+	defer func() {
+		if _, err := admin.Exec(context.WithoutCancel(ctx), "ALTER ROLE tester LOGIN"); err != nil {
+			t.Error("restoring new database logins")
+		}
+	}()
+	expectExternalHealth(t, ctx, client, origin, http.StatusOK, "ok", "up")
+}
+
+func checkExternalHealthWithMigrationLocked(t *testing.T, ctx context.Context, client *http.Client, origin string, cluster *pgtest.Cluster) {
+	t.Helper()
+	admin, err := pgx.Connect(ctx, cluster.DSN("postgres"))
+	if err != nil {
+		t.Fatal("opening the database administrator session")
+	}
+	defer func() { _ = admin.Close(context.WithoutCancel(ctx)) }()
+	tx, err := admin.Begin(ctx)
+	if err != nil {
+		t.Fatal("opening the migration transaction")
+	}
+	defer func() { _ = tx.Rollback(context.WithoutCancel(ctx)) }()
+	if _, err := tx.Exec(ctx, "LOCK TABLE schema_migrations IN ACCESS EXCLUSIVE MODE"); err != nil {
+		t.Fatal("locking the migration ledger")
+	}
+	expectExternalHealth(t, ctx, client, origin, http.StatusServiceUnavailable, "unavailable", "down")
+	if err := tx.Rollback(ctx); err != nil {
+		t.Fatal("releasing the migration lock")
+	}
+	expectExternalHealth(t, ctx, client, origin, http.StatusOK, "ok", "up")
+}
+
+func expectExternalHealth(t *testing.T, ctx context.Context, client *http.Client, origin string, status int, state, database string) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, origin+"/v1/health", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	response, err := client.Do(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = response.Body.Close() }()
+	var health struct{ Status, Database string }
+	if err := json.NewDecoder(response.Body).Decode(&health); err != nil {
+		t.Fatal(err)
+	}
+	if response.StatusCode != status || health.Status != state || health.Database != database {
+		t.Fatalf("health returned %d with status %q and database %q", response.StatusCode, health.Status, health.Database)
+	}
 }
 
 const mcpWorkspaceName = "Release planning"

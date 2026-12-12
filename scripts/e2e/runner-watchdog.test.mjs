@@ -9,12 +9,13 @@ const offline = { name: "arm", status: "offline", busy: false };
 const online = { ...offline, status: "online" };
 const options = { offlineMs: 120, cooldownMs: 600 };
 
-function fixture() {
+function fixture(recoverOfflineBusy = []) {
   const restarted = [];
   const log = [];
   const watchdog = createWatchdog({
     ...options,
     runners: { arm: ["recover"], remote: null },
+    recoverOfflineBusy,
     restart: (name) => restarted.push(name),
     log: (message) => log.push(message),
   });
@@ -45,6 +46,48 @@ test("a busy runner, a missing observation, and an API failure reset the outage"
   });
   await watchdog(720, async () => [offline]);
   assert.deepEqual(restarted, []);
+});
+
+test("an opted-in runner with a stale busy flag can reach its locally guarded recovery command", async () => {
+  const { watchdog, restarted, log } = fixture(["arm"]);
+  const stale = { ...offline, busy: true };
+  await watchdog(0, async () => [stale]);
+  await watchdog(119, async () => [stale]);
+  assert.deepEqual(restarted, []);
+  await watchdog(120, async () => [stale]);
+  await watchdog(240, async () => [stale]);
+  assert.deepEqual(restarted, ["arm"]);
+  assert.ok(log.includes("arm: offline (busy)"));
+});
+
+test("an opted-in busy runner is left alone if it reconnects before recovery", async () => {
+  const { watchdog, restarted } = fixture(["arm"]);
+  const stale = { ...offline, busy: true };
+  await watchdog(0, async () => [stale]);
+  let calls = 0;
+  await watchdog(120, async () => [calls++ === 0 ? stale : { ...online, busy: true }]);
+  assert.deepEqual(restarted, []);
+});
+
+test("a local worker blocks recovery despite a stale GitHub status", async () => {
+  const log = [];
+  let attempts = 0;
+  const watchdog = createWatchdog({
+    ...options,
+    runners: { arm: ["/recover"] },
+    recoverOfflineBusy: ["arm"],
+    restart: () => {
+      attempts += 1;
+      throw new Error("local worker present");
+    },
+    log: (message) => log.push(message),
+  });
+  const list = async () => [{ ...offline, busy: true }];
+  await watchdog(() => 0, list);
+  await watchdog(() => 120, list);
+  await watchdog(() => 240, list);
+  assert.equal(attempts, 1);
+  assert.ok(log.includes("arm: recovery command failed or the runner became busy"));
 });
 
 test("rechecks GitHub just before recovering and leaves remote runners alone", async () => {
@@ -146,13 +189,18 @@ test("a failed recovery is logged and subject to the cooldown", async () => {
   assert.ok(log.includes("arm: recovery command failed or the runner became busy"));
 });
 
-async function configFile(t, runners = { arm: ["/recover"], remote: null }) {
+async function configFile(t, runners = { arm: ["/recover"], remote: null }, recoverOfflineBusy) {
   const directory = await mkdtemp(join(tmpdir(), "runner-watchdog-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const file = join(directory, "watchdog.json");
-  await writeFile(file, JSON.stringify({ repo: "owner/repo", runners }));
+  await writeFile(file, JSON.stringify({ repo: "owner/repo", runners, recoverOfflineBusy }));
   return file;
 }
+
+test("offline busy recovery requires the runner to have a recovery command", async (t) => {
+  const config = await configFile(t, { arm: ["/recover"], remote: null }, ["remote"]);
+  await assert.rejects(runWatchdog([config, "--once"]), /needs a configured recovery command/);
+});
 
 test("a failed final lookup aborts recovery and requires another full offline interval", async () => {
   const { watchdog, restarted } = fixture();

@@ -69,8 +69,8 @@ function Parts({ parts }: Readonly<{ parts: readonly string[] }>): React.JSX.Ele
 
 /**
  * The summary, kept fresh: loaded on open, again when a run changes (usage arrives with run
- * events), at the owner's midnight (a new day), and every 30 seconds after a failure. Shared by
- * the Usage view and Home's *Usage today* rail.
+ * events), when the owner changes their time zone, at midnight, and every 30 seconds after a
+ * failure. Shared by the Usage view and Home’s *Usage today* rail.
  */
 export function useUsage(): {
   summary: UsageSummary | null;
@@ -133,7 +133,8 @@ export function useUsage(): {
   // At most one fetch a second while runs change: a busy agent streams events faster than that,
   // so waiting for a quiet second (a debounce) would never refresh while usage is growing.
   useServerEvents((event) => {
-    if (event.type !== "run.updated" || refresh.current !== undefined) return;
+    const affectsUsage = event.type === "run.updated" || event.type === "owner.updated";
+    if (!affectsUsage || refresh.current !== undefined) return;
     refresh.current = setTimeout(() => {
       refresh.current = undefined;
       reload();

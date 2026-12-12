@@ -149,6 +149,16 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Refresh the open Usage page when the owner saves a different time zone ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Choose the Assistant character by keyboard and close the picker with Escape while Settings stays open ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Reject invalid subscription limit windows before calculating the remaining usage estimate ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- The node uses its database connection pool for health checks, so a temporary failure to open new database connections does not report an outage while the existing connections still work ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- On Windows, node startup recovers if the previous node stopped while PostgreSQL was creating its database for the first time ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- The node can start PostgreSQL when its data folder is reached through a filesystem alias, including macOS temporary folders ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- A run keeps its recorded result when it finishes while a pause or stop request is waiting for the machine to reply ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- A supervised PostgreSQL restart keeps the address used by the running node, so its API and event listener can reconnect when the database returns ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Home’s activity example keeps run controls reachable when the Side Workspace reduces the space beside them ([#162](https://github.com/nasraldin/diwan/pull/162)).
+
 - Windows runner enrollment can finish its tool scan when a tool uses a command shim or an installed program fails to start ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - `diwan-runner --help` prints usage and exits successfully, like help for an individual command ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Saving device preferences together preserves changes to different settings, including appearance, terminal font and language ([#161](https://github.com/nasraldin/diwan/pull/161)).
@@ -228,6 +238,8 @@ Every change people using the app would notice, newest first. The format follows
 - Bugs and code smells SonarQube found ([#64](https://github.com/nasraldin/diwan/pull/64)).
 
 ### Security
+
+- Updated the Go YAML parser dependency used by the node and the Temporal integration to the version that fixes GHSA-hwp8-w8pv-xq8f ([#162](https://github.com/nasraldin/diwan/pull/162)).
 
 - The Go policy engine rejects malformed provider, profile and risk conditions instead of dropping them ([#161](https://github.com/nasraldin/diwan/pull/161)).
 

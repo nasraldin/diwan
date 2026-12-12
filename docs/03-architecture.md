@@ -68,7 +68,7 @@ Each route declares who may call it (`auth` in `defineRoute`): **public** (anyon
 
 | Operation | Route | Auth | Answers |
 |---|---|---|---|
-| `getHealth` | `GET /v1/health` | public | `Health`: 200 when the database is reachable and fully migrated, 503 otherwise. The embedded supervisor (DIW-107) and Compose health checks poll it |
+| `getHealth` | `GET /v1/health` | public | `Health`: 200 when the database is reachable and fully migrated, 503 otherwise. The Go node checks the migration version through its API connection pool. The embedded supervisor (DIW-107) and Compose health checks poll it |
 | `listEvents` | `GET /v1/events?after=<seq>&limit=<1–500>` | owner | `EventPage { events, lastSeq, hasMore }`, oldest first; for clients that cannot keep a socket open (iOS in the background) |
 | — | `GET /v1/events/stream?after=<seq>` (WebSocket) | owner | One `EventStreamFrame` per message: every event after `after` in order, then `{ kind: "caught_up", lastSeq }`, then each new event as it is written |
 | `getAuthStatus` | `GET /v1/auth/status` | public | `AuthStatus { ownerExists, setupCodeRequired }` |

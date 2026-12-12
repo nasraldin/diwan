@@ -48,7 +48,7 @@ You can pause a run and resume it from its last checkpoint, or stop it. When an 
 
 ## Usage
 
-**Usage** shows today's tokens and cost, by account.
+**Usage** shows today's tokens and cost, by account. When you change your time zone in Settings, the open Usage page updates to use it.
 
 Use Tab to move between the period buttons and Space to select one. If a run resumes under the same task key, hover over either bar in the cost chart to see that run’s own cost.
 

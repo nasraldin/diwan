@@ -38,7 +38,7 @@ stateDiagram-v2
 | Progress (`started`, `activity`, `tool_call`, `command`, `file_changed`) moves `queued`, `starting` or `waiting` to `running` | `applyRunEvent` |
 | `question` moves to `waiting` and `rate_limited` to `rate_limited`, unless the run is ended or paused | `applyRunEvent` |
 | `paused` sets the reason (`requested`, `runner_stopping`, `outbox_full`, `rate_limited`, `machine_lost`, `machine_revoked`) and marks the machine done; the machine's reason replaces a server-side `machine_lost` | `applyRunEvent`, `reconcile.ts` |
-| `finished` ends any run that has not ended, with its outcome; owner Stop ends any active run as `cancelled` (the diagram shows the common paths only) | `applyRunEvent`, `stopRun` |
+| `finished` records the outcome of an active run. Owner Stop cancels an active run, and a concurrent Pause or Stop preserves a recorded outcome and the runner's confirmation that it saved its checkpoint | `runs.Apply`, `runs.Service` |
 | A replayed event (same or lower `seq`) changes nothing | `lastEventSeq` |
 | Outbox writes sync file contents on every platform. Windows uses NTFS journaling for directory changes | `durability.syncDirectory`, `syncDir` |
 | On shutdown the runner drains queued acknowledgements and waits for outbox removals before it can reopen the same data | `RunnerConnection.stop`, `Outbox.release` |

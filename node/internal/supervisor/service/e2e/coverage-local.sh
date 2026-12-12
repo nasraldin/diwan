@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Run from the macOS GUI session or the elevated Windows runner session. The test uses
+# a unique service and data folder under the runner's temporary directory.
+set -euo pipefail
+
+builds="$(realpath "$1")"
+coverage="$(realpath "$2")"
+bundle="$(realpath "$3")"
+work="$(mktemp -d "${TMPDIR:-/tmp}/diwan-node.XXXXXX")"
+extension=
+APPNODE_ROOT="$work/install"
+GOCOVERDIR="$coverage"
+case "$(uname -s)" in
+  Darwin) ;;
+  MINGW*|MSYS*|CYGWIN*|CLANGARM64*)
+    extension=.exe
+    bundle="$(cygpath -aw "$bundle")"
+    APPNODE_ROOT="$(cygpath -aw "$APPNODE_ROOT")"
+    GOCOVERDIR="$(cygpath -aw "$GOCOVERDIR")"
+    ;;
+  *)
+    printf 'The native lifecycle test requires macOS or Git Bash on Windows\n' >&2
+    exit 1
+    ;;
+esac
+export APPNODE_ROOT GOCOVERDIR
+installed="$work/install/program/appnode$extension"
+initial="$builds/appnode-1.0.0$extension"
+second="$builds/appnode-2.0.0$extension"
+broken="$builds/appnode-3.0.0$extension"
+if [[ -n "$extension" ]]; then
+  second="$(cygpath -aw "$second")"
+  broken="$(cygpath -aw "$broken")"
+fi
+cleanup() {
+  if [[ -f "$installed" ]]; then
+    "$initial" uninstall --purge >/dev/null
+  fi
+}
+trap cleanup EXIT
+
+read_health() {
+  node --input-type=module - "$1" "$2" <<'JS'
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const health = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+assert.equal(health.answers, true);
+assert.equal(health.version, process.argv[3]);
+assert.ok(health.nodeId);
+process.stdout.write(health.nodeId);
+JS
+}
+
+"$initial" install --bundle "$bundle" > "$work/health.json"
+node_id="$(read_health "$work/health.json" 1.0.0)"
+"$installed" stop
+"$installed" start > "$work/health.json"
+test "$(read_health "$work/health.json" 1.0.0)" = "$node_id"
+printf 'The installed node service restarted with its original data\n'
+
+"$installed" upgrade "$second" > "$work/health.json"
+test "$(read_health "$work/health.json" 2.0.0)" = "$node_id"
+if "$installed" upgrade "$broken" > "$work/health.json" 2> "$work/upgrade.err"; then
+  printf 'The upgrade accepted a build that never answered\n' >&2
+  exit 1
+fi
+grep -q 'returned to the previous program' "$work/upgrade.err"
+"$installed" status > "$work/health.json"
+test "$(read_health "$work/health.json" 2.0.0)" = "$node_id"
+printf 'The failed upgrade restored the working version and its original data\n'
+
+"$initial" uninstall --purge
+test ! -e "$work/install/data"
+printf 'The isolated database was removed by the installer\n'
