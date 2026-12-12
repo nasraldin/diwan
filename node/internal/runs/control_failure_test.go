@@ -3,6 +3,7 @@ package runs
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -228,4 +229,88 @@ func assertEventPage(t *testing.T, store *Store, id string, after int64, limit i
 			t.Fatalf("unexpected event on page: %v", event)
 		}
 	}
+}
+
+type completedCommandHub struct {
+	fakeHub
+	complete func(context.Context, string) error
+}
+
+func (h *completedCommandHub) PauseRun(ctx context.Context, id string) error {
+	return h.complete(ctx, id)
+}
+
+func (h *completedCommandHub) StopRun(ctx context.Context, id string) error {
+	return h.complete(ctx, id)
+}
+
+func TestRunControlPreservesACompletionRecordedWhileTheRunnerWasAnswering(t *testing.T) {
+	t.Run("pause", func(t *testing.T) { assertControlPreservesCompletion(t, (*Service).Pause) })
+	t.Run("stop", func(t *testing.T) { assertControlPreservesCompletion(t, (*Service).Stop) })
+}
+
+func assertControlPreservesCompletion(t *testing.T, command func(*Service, context.Context, string) (*Record, error)) {
+	t.Helper()
+	w := newWorld(t)
+	run := w.create(t, "Finish pending control", "/tmp/finish", "finish")
+	id := run.Run.GetId()
+	hub := &completedCommandHub{complete: func(ctx context.Context, id string) error {
+		if err := recordRunnerEvents(ctx, w, id, "succeeded",
+			runEvent(id, 0, "finished", map[string]any{"outcome": "succeeded"}),
+		); err != nil {
+			return err
+		}
+		return &channel.RunnerCommandFailedError{ErrorDetail: channel.RunnerCommandError{Code: "unknown_run"}}
+	}}
+	svc := &Service{Store: w.store, Runners: w.runners, Hub: hub, Events: w.log}
+	got, err := command(svc, t.Context(), id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Run.GetState() != "succeeded" || !got.Progress.MachineDone {
+		t.Fatalf("command returned state %q with machine done %t", got.Run.GetState(), got.Progress.MachineDone)
+	}
+	saved, err := w.store.Get(t.Context(), nil, id, false)
+	if err != nil || saved == nil || saved.Run.GetState() != "succeeded" {
+		t.Fatalf("completion was overwritten: %v, %v", saved, err)
+	}
+}
+
+func TestStopKeepsTheMachineCheckpointReportedBeforeTheCommandTimesOut(t *testing.T) {
+	w := newWorld(t)
+	run := w.create(t, "Stop during checkpoint", "/tmp/stop-checkpoint", "stop")
+	id := run.Run.GetId()
+	hub := &completedCommandHub{complete: func(ctx context.Context, id string) error {
+		if err := recordRunnerEvents(ctx, w, id, "paused",
+			runEvent(id, 0, "checkpoint", map[string]any{"sha": "b04841a23b5bc901d40d68cf76fa6bad279927a1"}),
+			runEvent(id, 1, "paused", map[string]any{"reason": "requested"}),
+		); err != nil {
+			return err
+		}
+		return &channel.RunnerCommandTimeoutError{}
+	}}
+	svc := &Service{Store: w.store, Runners: w.runners, Hub: hub, Events: w.log}
+	got, err := svc.Stop(t.Context(), id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Run.GetState() != "cancelled" || !got.Progress.MachineDone {
+		t.Fatalf("stop lost confirmation that the machine finished: %q, machine done %t", got.Run.GetState(), got.Progress.MachineDone)
+	}
+	if got.Progress.CheckpointSHA == "" {
+		t.Fatal("stop lost the recorded checkpoint")
+	}
+}
+
+func recordRunnerEvents(ctx context.Context, w *world, id, want string, received ...*domainv1.RunEvent) error {
+	return w.store.InTx(ctx, func(tx events.Executor) error {
+		projected, err := w.store.ApplyEvents(ctx, tx, id, received)
+		if err != nil {
+			return err
+		}
+		if projected.GetState() != want {
+			return fmt.Errorf("runner events projected %q, want %q", projected.GetState(), want)
+		}
+		return nil
+	})
 }

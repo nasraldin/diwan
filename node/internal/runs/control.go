@@ -108,17 +108,17 @@ func (s *Service) Pause(ctx context.Context, runID string) (*Record, error) {
 	if revoked, err := s.machineRevoked(ctx, record.Run.GetRunnerId()); err != nil {
 		return nil, err
 	} else if revoked {
-		return s.publish(ctx, record.Run.GetId(), "paused", nil, StateChange{PauseReason: strPtr("machine_revoked"), MachineDone: boolPtr(true)})
+		return s.updateActiveRun(ctx, record, "paused", nil, StateChange{PauseReason: strPtr("machine_revoked"), MachineDone: boolPtr(true)})
 	}
 	if err := s.Hub.PauseRun(ctx, record.Run.GetId()); err != nil {
 		return s.pauseWhenHubFails(ctx, record, err)
 	}
-	return s.markPausedRequested(ctx, record)
+	return s.updateActiveRun(ctx, record, "paused", nil, StateChange{PauseReason: strPtr("requested")})
 }
 
 func (s *Service) pauseWhenHubFails(ctx context.Context, record *Record, err error) (*Record, error) {
 	if machineLacks(err) {
-		return s.publish(ctx, record.Run.GetId(), "paused", nil, StateChange{PauseReason: strPtr("machine_lost"), MachineDone: boolPtr(true)})
+		return s.updateActiveRun(ctx, record, "paused", nil, StateChange{PauseReason: strPtr("machine_lost"), MachineDone: boolPtr(true)})
 	}
 	if refusal := runnerFailure(err); refusal != nil {
 		return nil, refusal
@@ -126,7 +126,9 @@ func (s *Service) pauseWhenHubFails(ctx context.Context, record *Record, err err
 	return nil, err
 }
 
-func (s *Service) markPausedRequested(ctx context.Context, record *Record) (*Record, error) {
+// Lock the latest run state because a runner can finish after the control request
+// starts and before it returns. The first recorded completion keeps its outcome.
+func (s *Service) updateActiveRun(ctx context.Context, record *Record, state string, endedAt *time.Time, extra StateChange) (*Record, error) {
 	var body *Record
 	err := s.Store.InTx(ctx, func(tx events.Executor) error {
 		current, err := s.Store.Get(ctx, tx, record.Run.GetId(), true)
@@ -137,16 +139,19 @@ func (s *Service) markPausedRequested(ctx context.Context, record *Record) (*Rec
 			body = record
 			return nil
 		}
-		if IsEnded(current.Run.GetState()) || current.Run.GetState() == "paused" {
+		if IsEnded(current.Run.GetState()) || (state == "paused" && current.Run.GetState() == "paused") {
 			body = current
 			return nil
 		}
-		paused, err := s.Store.SetState(ctx, tx, current.Run.GetId(), "paused", nil, StateChange{PauseReason: strPtr("requested")})
+		if current.Progress.MachineDone {
+			extra.MachineDone = nil
+		}
+		updated, err := s.Store.SetState(ctx, tx, current.Run.GetId(), state, endedAt, extra)
 		if err != nil {
 			return err
 		}
-		body = paused
-		return Publish(ctx, s.Events, tx, paused)
+		body = updated
+		return Publish(ctx, s.Events, tx, updated)
 	})
 	return body, err
 }
@@ -165,7 +170,7 @@ func (s *Service) Stop(ctx context.Context, runID string) (*Record, error) {
 		return nil, refuse(409, "run_not_active")
 	}
 	endHere := func(machineDone bool) (*Record, error) {
-		return s.publish(ctx, record.Run.GetId(), "cancelled", ptrTime(s.now()), StateChange{MachineDone: boolPtr(machineDone)})
+		return s.updateActiveRun(ctx, record, "cancelled", ptrTime(s.now()), StateChange{MachineDone: boolPtr(machineDone)})
 	}
 	if record.Run.GetState() == "paused" {
 		return endHere(record.Progress.MachineDone)
