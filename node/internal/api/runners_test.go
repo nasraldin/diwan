@@ -208,10 +208,22 @@ func TestRunnerEnrollmentRejectsInvalidDetailsWithoutSpendingTheCode(t *testing.
 			}
 		})
 	}
+	body := map[string]any{"token": token, "name": "  فريق البناء  ", "os": "linux", "publicKey": publicKey}
+	encoded, err := json.Marshal(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request, err := http.NewRequestWithContext(t.Context(), http.MethodPost, url, bytes.NewReader(append(encoded, " {}"...)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	request.Header.Set("Content-Type", "application/json")
+	if reply := contractDo(t, request); reply.status != http.StatusBadRequest || reply.code() != CodeBadRequest {
+		t.Fatalf("runner registration accepted multiple JSON values: status %d", reply.status)
+	}
 	if runners, err := n.store.List(t.Context()); err != nil || len(runners) != 0 {
 		t.Fatal("invalid details left a registered runner")
 	}
-	body := map[string]any{"token": token, "name": "  فريق البناء  ", "os": "linux", "publicKey": publicKey}
 	status, data, err := postHTTPJSON(n.http, url, body)
 	if err != nil || status != http.StatusCreated {
 		t.Fatalf("enrollment retry: status %d, error %v", status, err)

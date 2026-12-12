@@ -66,6 +66,8 @@ flowchart TB
 
 Each route declares who may call it (`auth` in `defineRoute`): **public** (anyone), **session** (a signed-in session, even an idle-locked one) or **owner** (an unlocked session). A route with no contract, a 404 included, counts as owner. Non-public routes publish bearer security and document 401. Every route documents the request guard's 403 (below), and a 429 publishes its `Retry-After` header. A request body is a strict object: an unknown key is a 400, never dropped ([04 §5](04-domain-model.md#5-code-identifiers-packagescontracts)).
 
+The Go desktop routes for owner setup, recovery sign-in and runner registration read one complete JSON document before doing any work. They reject extra content with 400 and a body over one MiB with 413.
+
 | Operation | Route | Auth | Answers |
 |---|---|---|---|
 | `getHealth` | `GET /v1/health` | public | `Health`: 200 when the database is reachable and fully migrated, 503 otherwise. The Go node checks the migration version through its API connection pool. The embedded supervisor (DIW-107) and Compose health checks poll it |
