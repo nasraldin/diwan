@@ -660,6 +660,71 @@ describe("desktop shell", () => {
     expect(await trigger.and(focused).count()).toBe(1);
   });
 
+  it("keeps the account menu reachable by keyboard and pointer after switching to Arabic", async () => {
+    await openDesktopPage("#/home");
+    const sidebar = page.locator(".dw-sidebar");
+    const toggle = sidebar.locator(".dw-sidebar__toggle");
+    const account = sidebar.locator("button.dw-account-row");
+    const menu = page.getByRole("menu", { name: OWNER.fullName, exact: true });
+    const arabic = menu.getByRole("menuitem", { name: "العربية", exact: true });
+    const focused = page.locator(":focus");
+    const startMode = await sidebar.getAttribute("data-mode");
+
+    try {
+      await account.press("Enter");
+      await menu.waitFor();
+      await page.keyboard.press("End");
+      await expect
+        .poll(() =>
+          menu
+            .getByRole("menuitem", {
+              name: catalogs.en["signIn.action.signOut"],
+              exact: true,
+            })
+            .and(focused)
+            .count(),
+        )
+        .toBe(1);
+      await page.keyboard.press("ArrowUp");
+      await page.keyboard.press("ArrowUp");
+      await expect.poll(() => arabic.and(focused).count()).toBe(1);
+      await page.keyboard.press("Enter");
+      await menu.waitFor({ state: "hidden" });
+      await expect.poll(pageDir).toBe("rtl");
+
+      if (startMode !== "collapsed") await toggle.click();
+      await expect.poll(() => sidebar.getAttribute("data-mode")).toBe("collapsed");
+      await account.press("Enter");
+      await menu.waitFor();
+      const bounds = await menu.boundingBox();
+      const sidebarBounds = await sidebar.boundingBox();
+      const width = await page.evaluate(
+        () => (globalThis as unknown as { innerWidth: number }).innerWidth,
+      );
+      if (bounds === null || sidebarBounds === null) throw new Error("Account menu bounds missing");
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(sidebarBounds.x + sidebarBounds.width);
+
+      await page.keyboard.press("Escape");
+      await menu.waitFor({ state: "hidden" });
+      await expect.poll(() => account.and(focused).count()).toBe(1);
+      await account.click();
+      await menu.waitFor();
+      await page
+        .getByRole("heading", { name: catalogs.ar["home.runningNow"], exact: true })
+        .click();
+      await menu.waitFor({ state: "hidden" });
+    } finally {
+      if ((await pageDir()) === "rtl") {
+        if (!(await menu.isVisible())) await account.click();
+        await menu.getByRole("menuitem", { name: "English", exact: true }).click();
+        await expect.poll(pageDir).toBe("ltr");
+      }
+      if ((await sidebar.getAttribute("data-mode")) !== startMode) await toggle.click();
+    }
+  });
+
   it("keeps the Machines menu usable in the collapsed sidebar and dismisses it on navigation", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/home");
