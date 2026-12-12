@@ -6,7 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strings"
 	"testing"
 
 	"node/internal/supervisor"
@@ -40,15 +39,18 @@ func TestLogsAndDoctorWorkWithTheNodeStopped(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	in := &Installation{Paths: paths}
-	var out bytes.Buffer
-	if err := Logs(in, &out, "node.log"); err != nil {
-		t.Fatal(err)
+	checkOfflineDoctor(t, paths)
+	var stdout, stderr bytes.Buffer
+	if code := Run(t.Context(), []string{"logs"}, Env{Stdout: &stdout, Stderr: &stderr}); code != 0 {
+		t.Fatalf("logs exit %d stderr %q", code, stderr.String())
 	}
-	if out.String() != logBody {
-		t.Fatalf("logs %q", out.String())
+	if stdout.String() != logBody {
+		t.Fatalf("run logs %q", stdout.String())
 	}
+}
 
+func checkOfflineDoctor(t *testing.T, paths service.Paths) {
+	t.Helper()
 	var stdout, stderr bytes.Buffer
 	if code := Run(t.Context(), []string{"doctor"}, Env{Stdout: &stdout, Stderr: &stderr}); code != 0 {
 		t.Fatalf("doctor exit %d, stderr %q", code, stderr.String())
@@ -57,7 +59,7 @@ func TestLogsAndDoctorWorkWithTheNodeStopped(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &rep); err != nil {
 		t.Fatal(err)
 	}
-	if rep.Config == "" || !strings.Contains(strings.Join(rep.Logs, ","), "node.log") {
+	if rep.Config != paths.ConfigFile() || !slices.Contains(rep.Logs, "node.log") {
 		t.Fatalf("doctor disk: %+v", rep)
 	}
 	if len(rep.ProcessRecords) != 1 || rep.ProcessRecords[0].Service != "postgres" || rep.ProcessRecords[0].Alive {
@@ -68,15 +70,6 @@ func TestLogsAndDoctorWorkWithTheNodeStopped(t *testing.T) {
 	}
 	if !slices.Contains(rep.Problems, "unreadable record: interrupted.json") {
 		t.Fatalf("doctor did not report the interrupted process record: %v", rep.Problems)
-	}
-	stdout.Reset()
-	if code := Run(t.Context(), []string{"logs"}, Env{
-		Stdout: &stdout, Stderr: &stderr, Installation: in,
-	}); code != 0 {
-		t.Fatalf("logs exit %d stderr %q", code, stderr.String())
-	}
-	if stdout.String() != logBody {
-		t.Fatalf("run logs %q", stdout.String())
 	}
 }
 
