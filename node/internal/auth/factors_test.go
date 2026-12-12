@@ -350,6 +350,37 @@ func TestRecoveryCodeRegenerationKeepsOldCodesWhenReplacementFails(t *testing.T)
 	}
 }
 
+func TestRecoveryCodeRemainsUsableWhenTheDatabaseRefusesSessionCreation(t *testing.T) {
+	e := newEnv(t)
+	ctx := t.Context()
+	first := e.signUpOwner(t)
+	if _, err := e.pool.Exec(ctx, `ALTER TABLE sessions ADD CONSTRAINT refuse_recovery_session CHECK (false) NOT VALID`); err != nil {
+		t.Fatal(err)
+	}
+
+	signedIn, err := e.recoverySignIn("", first.RecoveryCodes[0])
+	var refusal *pgconn.PgError
+	if signedIn != nil || !errors.As(err, &refusal) || refusal.ConstraintName != "refuse_recovery_session" {
+		t.Fatal("recovery did not report the session creation refusal")
+	}
+	if devices := e.count(t, `SELECT count(*) FROM devices`); devices != 1 {
+		t.Fatalf("the failed sign-in left %d devices, want one", devices)
+	}
+	if left, err := e.svc.RecoveryCodesLeft(ctx, first.Device.UserID); err != nil || left != len(first.RecoveryCodes) {
+		t.Fatalf("codes remaining after the failed sign-in = %d (%v)", left, err)
+	}
+
+	if _, err := e.pool.Exec(ctx, `ALTER TABLE sessions DROP CONSTRAINT refuse_recovery_session`); err != nil {
+		t.Fatal(err)
+	}
+	if signedIn, err := e.recoverySignIn("", first.RecoveryCodes[0]); err != nil || signedIn == nil || signedIn.Session == nil {
+		t.Fatal("the original code did not create a session once the database recovered")
+	}
+	if _, err := e.recoverySignIn("", first.RecoveryCodes[0]); !errors.Is(err, ErrSignInFailed) {
+		t.Fatal("the code worked again after a successful sign-in")
+	}
+}
+
 // The cases of apps/server/src/routes/challenge-limit.test.ts, by name.
 func limited(t *testing.T, err error, seconds int) {
 	t.Helper()
