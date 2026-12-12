@@ -89,7 +89,7 @@ If a previous installation left a configuration, `appnode install` validates it 
 | The knowledge graph stops | Work continues on the record; features that need the graph say it is unavailable |
 | One of several API copies stops | Its runners reconnect to another copy; no command is lost or run twice |
 | The disk fills | The node refuses new runs and says why, before a service fails |
-| A second node is started on the same data | Refused by the lock, as today |
+| A second node is started on the same data | The data-folder lock refuses the start before it can create or change the node identity |
 
 ## Security
 

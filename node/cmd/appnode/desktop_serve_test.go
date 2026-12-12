@@ -82,6 +82,7 @@ func TestDesktopBindConflictReleasesTheLocalEndpointForTheNextStart(t *testing.T
 	}
 	defer func() { _ = occupied.Close() }()
 	cfg.Listen = occupied.Addr().String()
+	checkInvalidDesktopIdentity(t, ctx, cfg)
 
 	var bindError *net.OpError
 	if err := serve(ctx, cfg); !errors.As(err, &bindError) || bindError.Op != "listen" || bindError.Net != "tcp" {
@@ -114,6 +115,49 @@ func TestDesktopBindConflictReleasesTheLocalEndpointForTheNextStart(t *testing.T
 	t.Run("a competing launch keeps the recovered database and identity available", func(t *testing.T) {
 		checkCompetingDesktopStart(t, ctx, cfg, localClient, id)
 	})
+}
+
+func checkInvalidDesktopIdentity(t *testing.T, ctx context.Context, cfg service.Config) {
+	t.Helper()
+	identityPath := filepath.Join(cfg.Data, "node-id")
+	if err := os.Mkdir(identityPath, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	var pathErr *os.PathError
+	if err := serve(ctx, cfg); !errors.As(err, &pathErr) || filepath.Base(pathErr.Path) != "node-id" {
+		t.Fatalf("startup with an unreadable node identity returned %v", err)
+	}
+	runDir := supervisor.NewLayout(cfg.Data).RunDir
+	if records := supervisor.RecordFiles(runDir, "postgres"); len(records) != 0 {
+		t.Fatal("identity failure left PostgreSQL running")
+	}
+	if err := os.Remove(identityPath); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestDesktopStartDoesNotWriteANodeIdentityWhenTheDataFolderIsLocked(t *testing.T) {
+	cfg := service.Config{Data: t.TempDir()}
+	layout := supervisor.NewLayout(cfg.Data)
+	if err := layout.Prepare(); err != nil {
+		t.Fatal(err)
+	}
+	lock, err := supervisor.AcquireDataDirLock(layout.Supervisor)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := lock.Release(); err != nil {
+			t.Error(err)
+		}
+	})
+
+	if err := serve(t.Context(), cfg); err == nil || !strings.Contains(err.Error(), string(supervisor.CodeDataDirLocked)) {
+		t.Fatalf("start without ownership returned %v", err)
+	}
+	if _, err := service.ReadNodeID(cfg.Data); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("the refused start created a node identity or left invalid state: %v", err)
+	}
 }
 
 func checkCompetingDesktopStart(t *testing.T, ctx context.Context, cfg service.Config, client *http.Client, id string) {

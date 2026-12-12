@@ -70,9 +70,6 @@ func serve(ctx context.Context, cfg service.Config) error {
 	}
 	defer func() { _ = logs.Close() }()
 	logger := slog.New(slog.NewJSONHandler(logs, nil)).With("version", version)
-	if _, err := service.EnsureNodeID(cfg.Data); err != nil {
-		return err
-	}
 	services := supervisor.NewServices(cfg.Data, logger, "")
 	if st := services.Supervisor.Start(); st.Phase != supervisor.PhaseReady {
 		services.Supervisor.Stop()
@@ -80,6 +77,10 @@ func serve(ctx context.Context, cfg service.Config) error {
 	}
 	// Stopping the node stops its services (the user, or the service manager, stopped it).
 	defer services.Supervisor.Stop()
+	// Starting the supervisor acquires the data-folder lock before creating the identity.
+	if _, err := service.EnsureNodeID(cfg.Data); err != nil {
+		return err
+	}
 	dsn := services.Postgres.DSN(supervisor.Database)
 	if err := migrateDuringBringUp(ctx, dsn, logger); err != nil {
 		return err

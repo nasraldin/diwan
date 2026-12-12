@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- A competing node start cannot create an identity in a data folder held by another node ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Refresh the open Usage page when the owner saves a different time zone ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Choose the Assistant character by keyboard and close the picker with Escape while Settings stays open ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Reject invalid subscription limit windows before calculating the remaining usage estimate ([#162](https://github.com/nasraldin/diwan/pull/162)).
