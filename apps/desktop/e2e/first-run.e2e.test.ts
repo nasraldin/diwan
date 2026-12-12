@@ -558,11 +558,15 @@ describe("first run & sign-in", () => {
       await timezone.press("ArrowDown");
       const nextOption = await options.nth(1).getAttribute("id");
       expect(nextOption).toBeTruthy();
+      await expect.poll(() => timezone.getAttribute("aria-activedescendant")).toBe(nextOption);
+      // Opening or scrolling the menu can move an option under a stationary mouse.
+      await options.first().dispatchEvent("mouseover");
       expect(await timezone.getAttribute("aria-activedescendant")).toBe(nextOption);
       await timezone.press("ArrowUp");
-      expect(await timezone.getAttribute("aria-activedescendant")).toBe(
-        await options.first().getAttribute("id"),
-      );
+      const firstOption = await options.first().getAttribute("id");
+      await expect.poll(() => timezone.getAttribute("aria-activedescendant")).toBe(firstOption);
+      await options.nth(1).hover();
+      await expect.poll(() => timezone.getAttribute("aria-activedescendant")).toBe(nextOption);
       await timezone.fill("Tokyo");
       await zones.getByRole("option", { name: /Asia\/Tokyo/u }).waitFor();
       await timezone.press("Enter");

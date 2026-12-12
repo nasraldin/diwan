@@ -154,6 +154,7 @@ Every change people using the app would notice, newest first. The format follows
 - Preserve queued runner events when restored outbox metadata names another run ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Keep the Assistant draft open when Enter confirms text in an input method ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Include UTC in the first-run timezone search and expose the highlighted option to screen readers during keyboard navigation ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Preserve the keyboard highlight in the first-run timezone suggestions when the mouse is stationary ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Pressing Escape in the sign-in language menu closes the menu and preserves the selected sign-in method ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Wait for a newly registered machine to come online before confirming its connection in the desktop app ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Keep the machine enrollment code usable if the desktop keyring cannot save the runner's identity ([#162](https://github.com/nasraldin/diwan/pull/162)).

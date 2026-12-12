@@ -650,10 +650,6 @@ function TimezoneSelect({
     open && activeZone !== undefined ? `${listId}-${activeZone.id}` : undefined;
 
   useEffect(() => {
-    setHighlight(0);
-  }, [filtered]);
-
-  useEffect(() => {
     if (activeOptionId === undefined) return;
     containerRef.current?.ownerDocument
       .getElementById(activeOptionId)
@@ -713,25 +709,32 @@ function TimezoneSelect({
             onClick={() => {
               setOpen((was) => !was);
               setQuery(null);
+              setHighlight(0);
             }}
           >
             <Icon name="Chevron Down" size={16} />
           </button>
         }
         onFocus={() => {
+          setHighlight(0);
           setOpen(true);
         }}
         onChange={(event) => {
           const typed = event.currentTarget.value;
           setQuery(typed);
+          setHighlight(0);
           setOpen(true);
           onChange(typed);
         }}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown") {
             event.preventDefault();
-            if (!open) setOpen(true);
-            else if (filtered.length > 0) setHighlight((i) => Math.min(filtered.length - 1, i + 1));
+            if (!open) {
+              setHighlight(0);
+              setOpen(true);
+            } else if (filtered.length > 0) {
+              setHighlight((i) => Math.min(filtered.length - 1, i + 1));
+            }
           } else if (event.key === "ArrowUp") {
             event.preventDefault();
             setHighlight((i) => Math.max(0, i - 1));
@@ -778,7 +781,7 @@ function TimezoneSelect({
                     className="dw-fr-tz__option"
                     data-active={active || undefined}
                     data-selected={selected || undefined}
-                    onMouseEnter={() => {
+                    onMouseMove={() => {
                       setHighlight(index);
                     }}
                     onMouseDown={(event) => {
