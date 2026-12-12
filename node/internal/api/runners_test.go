@@ -149,6 +149,79 @@ func TestRunnerEnrollmentRetriesAfterEventWriteFailure(t *testing.T) {
 	}
 }
 
+func TestConcurrentRunnerEnrollmentsSpendTheCodeOnce(t *testing.T) {
+	n := newNode(t)
+	owner := n.signUpOwner(t).GetTokens().GetAccessToken()
+	token := issueRunnerEnrollment(t, n, owner)
+	ctx := t.Context()
+	cursor, err := n.runner.EventLog.Head(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	start := make(chan struct{})
+	statuses := make(chan int, 2)
+	for _, name := range []string{"Runner one", "Runner two"} {
+		_, _, publicKey := newRunnerKey()
+		go func() {
+			<-start
+			status, _, err := postHTTPJSON(n.http, n.url+"/v1/runners", map[string]any{
+				"token": token, "name": name, "os": "linux", "publicKey": publicKey,
+			})
+			if err != nil {
+				t.Error(err)
+			}
+			statuses <- status
+		}()
+	}
+	close(start)
+	results := map[int]int{<-statuses: 1}
+	results[<-statuses]++
+	if results[http.StatusCreated] != 1 || results[http.StatusUnauthorized] != 1 {
+		t.Fatalf("want one registration and one refused request, got %v", results)
+	}
+	if runners, err := n.store.List(ctx); err != nil || len(runners) != 1 {
+		t.Fatal("the code did not create exactly one runner")
+	}
+	page, err := n.runner.EventLog.List(ctx, cursor, 10)
+	if err != nil || len(page.Events) != 1 || page.Events[0].GetType() != "runner.updated" {
+		t.Fatal("expected one registration event")
+	}
+}
+
+func TestRunnerEnrollmentRejectsInvalidDetailsWithoutSpendingTheCode(t *testing.T) {
+	n := newNode(t)
+	owner := n.signUpOwner(t).GetTokens().GetAccessToken()
+	token := issueRunnerEnrollment(t, n, owner)
+	_, _, publicKey := newRunnerKey()
+	url := n.url + "/v1/runners"
+	for _, tc := range []struct{ name, field, value string }{
+		{"blank machine name", "name", "   "},
+		{"overlong machine name", "name", strings.Repeat("م", 65)},
+		{"unsupported platform", "os", "freebsd"},
+		{"unknown input field", "workspace", "Home"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			body := map[string]any{"token": token, "name": "Runner", "os": "linux", "publicKey": publicKey}
+			body[tc.field] = tc.value
+			if status, _, err := postHTTPJSON(n.http, url, body); err != nil || status != http.StatusBadRequest {
+				t.Fatalf("invalid runner details: status %d, error %v", status, err)
+			}
+		})
+	}
+	if runners, err := n.store.List(t.Context()); err != nil || len(runners) != 0 {
+		t.Fatal("invalid details left a registered runner")
+	}
+	body := map[string]any{"token": token, "name": "  فريق البناء  ", "os": "linux", "publicKey": publicKey}
+	status, data, err := postHTTPJSON(n.http, url, body)
+	if err != nil || status != http.StatusCreated {
+		t.Fatalf("enrollment retry: status %d, error %v", status, err)
+	}
+	var runner struct{ Name string }
+	if err := json.Unmarshal(data, &runner); err != nil || runner.Name != "فريق البناء" {
+		t.Fatal("the registered name did not preserve the Arabic text without surrounding spaces")
+	}
+}
+
 func testEnrollNeedsSignedInOwner(t *testing.T) {
 	n := newNode(t)
 	// Refused without auth

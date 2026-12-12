@@ -148,8 +148,8 @@ func machineName(given string) (string, error) {
 	if name == "" {
 		name = strings.TrimSpace(DefaultMachineName())
 	}
-	if name == "" || utf8.RuneCountInString(name) > machineNameMax {
-		return "", &EnrollmentError{Message: fmt.Sprintf("The machine's name must be 1 to %d characters", machineNameMax)}
+	if name == "" || utf8.RuneCountInString(name) > channel.RunnerNameMax {
+		return "", &EnrollmentError{Message: fmt.Sprintf("The machine's name must be 1 to %d characters", channel.RunnerNameMax)}
 	}
 	return name, nil
 }

@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 	"golang.org/x/net/websocket"
@@ -101,7 +102,12 @@ func (s *RunnerServer) EnrollRunner(w http.ResponseWriter, r *http.Request) {
 		OS        string `json:"os"`
 		PublicKey string `json:"publicKey"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+	if !readBody(w, r, &body) {
+		return
+	}
+	body.Name = strings.TrimSpace(body.Name)
+	if body.Name == "" || utf8.RuneCountInString(body.Name) > channel.RunnerNameMax ||
+		(body.OS != "macos" && body.OS != "linux" && body.OS != "windows") {
 		writeProblem(w, http.StatusBadRequest, CodeBadRequest)
 		return
 	}
