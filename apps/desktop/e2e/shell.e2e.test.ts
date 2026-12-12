@@ -77,6 +77,11 @@ process.exit(0);`
             })}
 process.exit(1);`
           : "process.stdin.resume();";
+    const completion =
+      spec.prompt === "complete the task"
+        ? `require("node:fs").writeFileSync("HANDOFF.md", ${JSON.stringify("# Handoff\n\nThe fixture task is complete.\n")});
+${emit({ type: "finished", payload: { outcome: "succeeded" } })}`
+        : result;
     const fileEvents =
       spec.prompt === "report changes"
         ? [
@@ -100,7 +105,7 @@ process.exit(1);`
       ${emit({ type: "command", payload: { command: "pnpm test", exitCode: 0 } })}
       ${emit({ type: "usage", payload: { inputTokens: 1200, outputTokens: 340, cacheTokens: 0, costUsd, exact: spec.prompt !== subscriptionUsagePrompt } })}
       ${fileEvents}
-      ${result}`;
+      ${completion}`;
   });
   return {
     id: "claude-code",
@@ -4202,6 +4207,46 @@ describe("desktop shell", () => {
     await sheet.getByRole("button", { name: copy["run.action.stop"], exact: true }).click();
     await waitForCancelled(id);
     await page.keyboard.press("Escape");
+  });
+
+  it("opens a completed run from Home, Overview, and the Inbox update", async () => {
+    const copy = catalogs.en;
+    const title = "Run delivered by the enrolled machine";
+    const id = await startFixtureRun(title, "complete the task");
+    await expect
+      .poll(async () => Run.parse(await apiJson(`/v1/runs/${id}`)).state, {
+        timeout: 30_000,
+      })
+      .toBe("succeeded");
+    await openDesktopPage("#/home");
+    const homeDigest = page.getByRole("region", {
+      name: copy["home.sinceYouLastLooked"],
+      exact: true,
+    });
+    await homeDigest.getByRole("button", { name: new RegExp(title) }).press("Enter");
+    await page.waitForURL((url) => url.hash === `#/runs/${id}`);
+
+    await openOverview();
+    const overviewDigest = page.locator(".dw-overview__section").filter({
+      has: page.getByRole("heading", { name: copy["home.sinceYouLastLooked"], exact: true }),
+    });
+    await overviewDigest.getByRole("button", { name: new RegExp(title) }).click();
+    await page.waitForURL((url) => url.hash === `#/runs/${id}`);
+    await openOverview();
+    await overviewDigest.getByRole("button", { name: copy["nav.usage"], exact: true }).click();
+    await page.waitForURL((url) => url.hash === "#/usage");
+
+    await page
+      .locator("header.dw-app__toolbar")
+      .getByRole("button", { name: copy["inbox.title"], exact: true })
+      .click();
+    const panel = page.locator(".dw-side-panel");
+    await panel.getByRole("tab", { name: new RegExp(copy["inbox.filter.updates"]) }).click();
+    const update = panel.locator(".dw-notification-item").filter({ hasText: title });
+    await expect.poll(() => update.getAttribute("data-read")).toBe("true");
+    await update.getByRole("button", { name: copy["common.open"], exact: true }).click();
+    await page.waitForURL((url) => url.hash === `#/runs/${id}`);
+    await panel.waitFor({ state: "hidden" });
   });
 
   it("finds, sorts, and opens work items, then adds a valid board draft", async () => {
