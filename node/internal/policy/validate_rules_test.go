@@ -39,3 +39,50 @@ func TestRejectsInvalidConditionValuesInsteadOfDroppingThem(t *testing.T) {
 		})
 	}
 }
+
+func TestInvalidSavedRulesRefuseTheDecisionWithFieldDiagnostics(t *testing.T) {
+	const action = "budget.exceed"
+	cases := []struct {
+		name  string
+		field string
+		value any
+		path  string
+		key   string
+	}{
+		{"misspelled mode", "mode", "automatic", ".mode", invalidValueIssue},
+		{"lock must be explicit", "locked", "false", ".locked", invalidTypeIssue},
+		{"revision must be positive", "version", 0, ".version", tooSmallIssue},
+		{"creation time must include an offset", "createdAt", "2026-11-09T10:00:00", ".createdAt", invalidFormatIssue},
+		{"creator must be known", "createdBy", "unknown", ".createdBy", invalidValueIssue},
+		{"scope needs a project", "scope", map[string]any{"level": "project"}, ".scope.refId", "validation.scopeRefId"},
+		{"global scope cannot select a project", "scope", map[string]any{"level": "global", "refId": projectID}, ".scope.refId", "validation.scopeRefId"},
+		{"reviewers must be a list", "requireReview", "security", ".requireReview", invalidTypeIssue},
+		{"review role must be known", "requireReview", []any{"security", "unknown"}, ".requireReview[1]", invalidValueIssue},
+		{"budget must be nonnegative", "perTaskUsd", -1, ".perTaskUsd", tooSmallIssue},
+		{"an empty path filter is invalid", "conditions", map[string]any{"paths": []any{}}, ".conditions.paths", tooSmallIssue},
+		{"an empty label is invalid", "conditions", map[string]any{"labels": []any{""}}, ".conditions.labels[0]", tooSmallIssue},
+		{"ISO weekdays start at one", "conditions", map[string]any{"timeWindow": map[string]any{
+			"days": []any{0}, "start": "09:00", "end": "17:00",
+		}}, ".conditions.timeWindow.days[0]", tooSmallIssue},
+		{"a window needs a valid closing time", "conditions", map[string]any{"timeWindow": map[string]any{
+			"days": []any{1}, "start": "09:00", "end": "24:00",
+		}}, ".conditions.timeWindow.end", "validation.clockTime"},
+	}
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			invalid := rule(action, LevelProject, ModeAsk)
+			invalid[tt.field] = tt.value
+			global := rule(action, LevelGlobal, ModeAuto)
+			result := Decide(action, projectContext(nil), []any{global, invalid})
+			if result.Mode != ModeOff || result.RuleID != nil || result.Refusal == nil || result.Refusal.Code != RefusalInvalidPolicy {
+				t.Fatalf("invalid rule must refuse the decision: %+v", result)
+			}
+			path := "rules[1]" + tt.path
+			if !slices.ContainsFunc(result.Refusal.Issues, func(issue RefusalIssue) bool {
+				return issue.Path == path && issue.MessageKey == tt.key
+			}) {
+				t.Errorf("missing %s at %s: %+v", tt.key, path, result.Refusal.Issues)
+			}
+		})
+	}
+}
