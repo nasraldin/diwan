@@ -10,18 +10,25 @@ work="$(mktemp -d "${TMPDIR:-/tmp}/diwan-node.XXXXXX")"
 extension=
 APPNODE_ROOT="$work/install"
 GOCOVERDIR="$coverage"
-if [[ "$OSTYPE" == msys ]]; then
-  extension=.exe
-  bundle="$(cygpath -aw "$bundle")"
-  APPNODE_ROOT="$(cygpath -aw "$APPNODE_ROOT")"
-  GOCOVERDIR="$(cygpath -aw "$GOCOVERDIR")"
-fi
+case "$(uname -s)" in
+  Darwin) ;;
+  MINGW*|MSYS*|CYGWIN*|CLANGARM64*)
+    extension=.exe
+    bundle="$(cygpath -aw "$bundle")"
+    APPNODE_ROOT="$(cygpath -aw "$APPNODE_ROOT")"
+    GOCOVERDIR="$(cygpath -aw "$GOCOVERDIR")"
+    ;;
+  *)
+    printf 'The native lifecycle test requires macOS or Git Bash on Windows\n' >&2
+    exit 1
+    ;;
+esac
 export APPNODE_ROOT GOCOVERDIR
 installed="$work/install/program/appnode$extension"
 initial="$builds/appnode-1.0.0$extension"
 second="$builds/appnode-2.0.0$extension"
 broken="$builds/appnode-3.0.0$extension"
-if [[ "$OSTYPE" == msys ]]; then
+if [[ -n "$extension" ]]; then
   second="$(cygpath -aw "$second")"
   broken="$(cygpath -aw "$broken")"
 fi
