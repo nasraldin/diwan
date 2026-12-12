@@ -18,6 +18,8 @@ import (
 
 	authv1 "node/internal/gen/app/auth/v1"
 	"node/internal/gen/app/auth/v1/authv1connect"
+	eventsv1 "node/internal/gen/app/events/v1"
+	"node/internal/gen/app/events/v1/eventsv1connect"
 	ownerv1 "node/internal/gen/app/owner/v1"
 	"node/internal/gen/app/owner/v1/ownerv1connect"
 	"node/internal/local"
@@ -74,11 +76,46 @@ func TestServeCommandBringsUpAMigratedDesktopNode(t *testing.T) {
 	}
 	awaitDesktopPostmaster(t, ctx, cfg, before)
 	awaitDesktopHealth(t, ctx, client, done)
+	token := first.GetSignIn().GetTokens().GetAccessToken()
 	signedIn, info := connect.NewClientContext(ctx)
-	info.RequestHeader().Set("Authorization", "Bearer "+first.GetSignIn().GetTokens().GetAccessToken())
-	profile, err := ownerv1connect.NewOwnerServiceClient(rpc).GetOwner(signedIn, &ownerv1.GetOwnerRequest{})
+	info.RequestHeader().Set("Authorization", "Bearer "+token)
+	owner := ownerv1connect.NewOwnerServiceClient(rpc)
+	profile, err := owner.GetOwner(signedIn, &ownerv1.GetOwnerRequest{})
 	if err != nil || profile.GetOwner().GetEmail() != "owner@example.com" {
 		t.Fatalf("the pre-existing session could not read the owner after recovery: %v", err)
+	}
+	checkDesktopEventsAfterRecovery(t, ctx, rpc, token)
+}
+
+func checkDesktopEventsAfterRecovery(t *testing.T, ctx context.Context, rpc *connect.Client, token string) {
+	t.Helper()
+	reader, readInfo := connect.NewClientContext(ctx)
+	readInfo.RequestHeader().Set("Authorization", "Bearer "+token)
+	events := eventsv1connect.NewEventServiceClient(rpc)
+	page, err := events.ListEvents(reader, &eventsv1.ListEventsRequest{})
+	if err != nil {
+		t.Fatalf("read the event cursor after recovery: %v", err)
+	}
+	stream, err := events.StreamEvents(reader, &eventsv1.StreamEventsRequest{After: page.GetLastSeq()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = stream.Close() }()
+	frame, err := stream.Receive()
+	if err != nil || frame.GetCaughtUp() == nil || frame.GetCaughtUp().GetLastSeq() != page.GetLastSeq() {
+		t.Fatalf("event stream did not catch up to the read cursor: %v", err)
+	}
+	writer, writeInfo := connect.NewClientContext(ctx)
+	writeInfo.RequestHeader().Set("Authorization", "Bearer "+token)
+	zone := "Europe/Paris"
+	if _, err := ownerv1connect.NewOwnerServiceClient(rpc).UpdateOwner(writer, &ownerv1.UpdateOwnerRequest{Timezone: &zone}); err != nil {
+		t.Fatalf("update the owner after recovery: %v", err)
+	}
+	frame, err = stream.Receive()
+	event := frame.GetEvent()
+	if err != nil || event.GetType() != "owner.updated" || int64(event.GetSeq()) != page.GetLastSeq()+1 ||
+		event.GetPayload().GetFields()["timezone"].GetStringValue() != zone {
+		t.Fatalf("event stream did not deliver the owner change after recovery: %v", err)
 	}
 }
 
