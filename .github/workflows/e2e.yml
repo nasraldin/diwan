@@ -278,13 +278,25 @@ jobs:
       - name: Run Electron e2e directly in the runner's Windows desktop
         if: steps.reach.outputs.run == 'true'
         env:
-          TEMP: ${{ runner.temp }}
-          TMP: ${{ runner.temp }}
-        run: pnpm --filter @diwan/desktop run test:e2e
+          E2E_TMP: ${{ runner.temp }}/diwan-e2e-${{ github.run_id }}-${{ github.run_attempt }}
+          E2E_KEEP_DATA: "1"
+        run: |
+          mkdir -p "$E2E_TMP"
+          native_tmp=$(cygpath -w "$E2E_TMP")
+          TEMP="$native_tmp" TMP="$native_tmp" pnpm --filter @diwan/desktop run test:e2e
 
-      - name: Keep the Windows screenshots of a failed run
+      - name: Keep the Windows screenshots and node logs of a failed run
         if: failure() && steps.reach.outputs.run == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: desktop-e2e-screenshots-${{ matrix.artifact }}
-          path: apps/desktop/e2e/screenshots
+          path: |
+            apps/desktop/e2e/screenshots
+            ${{ runner.temp }}/diwan-e2e-${{ github.run_id }}-${{ github.run_attempt }}/**/logs/*.log
+          retention-days: 7
+
+      - name: Release this run's temporary data
+        if: always() && steps.reach.outputs.run == 'true'
+        env:
+          E2E_TMP: ${{ runner.temp }}/diwan-e2e-${{ github.run_id }}-${{ github.run_attempt }}
+        run: rm -rf -- "$E2E_TMP"

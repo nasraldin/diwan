@@ -47,7 +47,7 @@ In the workflow log, open **Report quality gate and new-code coverage** for the 
 
 The PR's merge base and the default project's new-code period can cover different changes. Before merging a PR intended to fix a failed default-branch gate, compare its coverage with the failing condition and period shown on the default project's Quality Gate page. A private analysis against the same historical baseline can verify this before merge. Whole-project coverage is a separate measure shown in the same report.
 
-The first-run Electron suite releases each finished installation before starting the next case. It uninstalls the isolated node, frees its database and PostgreSQL cache, and keeps the node logs and process records. Cases that test relaunch and reconnect keep their data until their final assertion. The macOS and Linux desktop jobs then upload failure artifacts and remove only the temporary directory created for that job attempt.
+The first-run Electron suite releases each finished installation before starting the next case. It uninstalls the isolated node, frees its database and PostgreSQL cache, and keeps the node logs and process records. Cases that test relaunch and reconnect keep their data until their final assertion. The macOS, Linux and Windows desktop jobs then upload node logs on failure and remove only the temporary directory created for that job attempt.
 
 The merge-base scan uses the base commit’s exact committer timestamp in UTC for `sonar.projectDate`. The workflow searches analyses from that UTC day for the exact merge-base revision, so later scans do not displace the baseline.
 

@@ -25,6 +25,9 @@
 
 ## Open
 
+- The later Windows ARM64 rehearsal returned HTTP 503 from the live node, then several workspace tests failed. Its teardown removed the logs. Windows CI now retains only this attempt's screenshots and node logs on failure and removes its temporary folder afterwards. A full isolated Windows ARM64 reproduction of `0ba831d7` is running with the node logs retained.
+- The health handler opened fresh database sessions for its probe. An integration test left the API pool usable and had a real PostgreSQL instance refuse new sessions. The previous handler returned 503 while the owner session still worked. The handler now uses the API pool for its migration query and the test passes. The hosted Windows failure still needs confirmation against its own logs.
+
 - The historical new-code period still needs additional coverage. An unminified renderer experiment identified line hits lost in the minified report. Adding the genuine line data while preserving the existing branch counters still produced only 78.6% against the November 12 baseline. The checked-in coverage build stays as configured. Compare changes against that baseline before marking the follow-up ready.
 - GitHub reports zero open CodeQL alerts and zero Dependabot alerts. The six Scorecard alerts concern branch protection, reviewed changesets, SAST and CI history, repository age, and the OpenSSF Best Practices badge. The review policy and badge require maintainer involvement. Scorecard's observed history changes as new checked and reviewed changesets replace older entries.
 - The older Windows ARM64 rehearsal found three failures. The System check now waits for the API version cell to render. Fixture cleanup retries transient file locks after uninstall, following Windows' handle-release behavior. The onboarding test reports a form error if saving the working week fails.
