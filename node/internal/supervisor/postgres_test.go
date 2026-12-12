@@ -385,7 +385,7 @@ func runHelperNode(mode string) {
 		// Report as soon as initdb runs, so the test can kill the node during it.
 		go func() {
 			for {
-				if len(RecordFiles(s.Layout.RunDir, "initdb")) > 0 {
+				if initdbReadyToInterrupt(s.Layout.RunDir) {
 					fmt.Println("initdb")
 					return
 				}
@@ -400,6 +400,31 @@ func runHelperNode(mode string) {
 		fmt.Println("failed", st.Error.Code)
 	}
 	time.Sleep(2 * time.Minute)
+}
+
+// Windows' initdb wrapper must have started its restricted child before
+// the crash test can exercise termination of the whole process tree.
+func initdbReadyToInterrupt(dir string) bool {
+	records := RecordFiles(dir, "initdb")
+	if runtime.GOOS != "windows" {
+		return len(records) > 0
+	}
+	ctx := context.Background()
+	for _, file := range records {
+		record, ok := ReadRecord(file)
+		if !ok {
+			continue
+		}
+		parent, err := process.NewProcessWithContext(ctx, record.PID)
+		if err != nil {
+			continue
+		}
+		children, err := parent.ChildrenWithContext(ctx)
+		if err == nil && len(children) > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // The lifetime rule inverted: killing the node (kill -9) stops nothing it supervises; the node
@@ -556,6 +581,9 @@ func TestAnOrphanedInitdbIsStoppedBeforeTheNextStartInitialisesAgain(t *testing.
 		t.Fatalf("node said %q", line)
 	}
 	kill()
+	if runtime.GOOS == "windows" {
+		until(t, func() bool { return !initdbRuns(t, root) })
+	}
 	s := startServices(t, root)
 	cleanup(t, s)
 	if initdbRuns(t, root) {

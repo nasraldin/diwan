@@ -358,17 +358,17 @@ func (p *Postgres) runInitdb(ctx context.Context) error {
 	}()
 	argv := p.initdbArgv(p.building())
 	cmd := program(ictx, pgdist.Exe(p.bin, "initdb"), argv[1:]...)
-	cmd.Cancel = func() error { return stopChild(cmd.Process) }
-	cmd.WaitDelay = 5 * time.Second
 	logFile, err := appendLog(p.Layout.LogsDir, "initdb.log")
 	if err != nil {
 		return err
 	}
 	defer func() { _ = logFile.Close() }()
 	cmd.Stdout, cmd.Stderr = logFile, logFile
-	if err := cmd.Start(); err != nil {
+	closeInitdb, err := startInitdb(ictx, cmd)
+	if err != nil {
 		return &Failure{Code: CodeStartFailed, Service: "postgres", Detail: "cannot run initdb", Err: err}
 	}
+	defer closeInitdb()
 	if id, err := identifyStarted(ictx, pid32(cmd.Process.Pid), argv); err == nil {
 		_, _ = WriteRecord(p.Layout.RunDir, "initdb", id)
 		defer func() { _ = RemoveRecord(p.Layout.RunDir, "initdb", id.PID) }()

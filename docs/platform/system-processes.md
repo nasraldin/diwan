@@ -68,6 +68,8 @@ If the node starts PostgreSQL but cannot write its process record, it shuts down
 
 A program is the recorded one only if its id is alive, its argument vector equals `command` exactly, and its start time equals `startedAtUnixMs`. A reader also checks `command` against the one the node would start, rebuilt from the data folder, never trusted from the file. A record that is incomplete, of another format, or whose process is gone or is now something else is removed without a signal; a record of a running program that is not what the node would start is kept and never signalled. When the node starts it adopts the one running copy that matches and stops any duplicate (`Adopt`). The data folder itself is locked by the kernel while a node runs (`supervisor/`: an exclusive `flock` on macOS and Linux, a lock file opened with no sharing on Windows), so two nodes never manage the same records.
 
+On Windows, the node runs first-time PostgreSQL initialization in a job object that ends the initializer and its child processes when the node exits. A restart can then discard the incomplete cluster and start again. The running PostgreSQL service has its own lifetime and is still adopted after a node crash.
+
 ## Safety rules
 
 - Only a program the platform started can be touched. The record holds its identity (start time and command, not only a process id), and identity is checked before every signal, as the control plane does today.
