@@ -243,6 +243,61 @@ func TestTwoStepRemainsEnabledWhenTheDatabaseRefusesSecretRemoval(t *testing.T) 
 	}
 }
 
+func TestTwoStepSetupKeepsTheOriginalEnrolmentWhenReplacementFails(t *testing.T) {
+	e := newEnv(t)
+	ctx := t.Context()
+	first := e.signUpOwner(t)
+	caller := e.caller(t, first.Tokens.AccessToken)
+	_, original := e.enrol(t, caller)
+	if _, err := e.pool.Exec(ctx, `ALTER TABLE owner ADD CONSTRAINT refuse_pending_factor CHECK (totp_pending_secret_ref IS NULL) NOT VALID`); err != nil {
+		t.Fatal(err)
+	}
+
+	replacement, err := e.svc.StartTOTPEnrolment(ctx, caller)
+	var refusal *pgconn.PgError
+	if replacement != nil || !errors.As(err, &refusal) || refusal.ConstraintName != "refuse_pending_factor" {
+		t.Fatal("two-step setup did not report the database refusal")
+	}
+	if pending := e.count(t, `SELECT count(*) FROM secrets WHERE purpose = 'totp_pending'`); pending != 1 {
+		t.Fatalf("the failed replacement left %d pending secrets, want one", pending)
+	}
+	if err := e.svc.ConfirmTOTP(ctx, caller, e.codeNow(original)); err != nil {
+		t.Fatalf("the original enrolment could not be confirmed: %v", err)
+	}
+	if active := e.count(t, `SELECT count(*) FROM secrets WHERE purpose = 'totp'`); active != 1 {
+		t.Fatalf("confirmed setup left %d active secrets, want one", active)
+	}
+}
+
+func TestTwoStepCodesSurviveAnUnsuccessfulSessionWrite(t *testing.T) {
+	e := newEnv(t)
+	ctx := t.Context()
+	first := e.signUpOwner(t)
+	_, secret, _ := e.enableTOTP(t, e.caller(t, first.Tokens.AccessToken))
+	e.clock.Advance(step)
+	code := e.codeNow(secret)
+	if _, err := e.pool.Exec(ctx, `ALTER TABLE sessions ADD CONSTRAINT refuse_two_step_session CHECK (false) NOT VALID`); err != nil {
+		t.Fatal(err)
+	}
+
+	signedIn, err := e.newDeviceSignIn(t, code)
+	var refusal *pgconn.PgError
+	if signedIn != nil || !errors.As(err, &refusal) || refusal.ConstraintName != "refuse_two_step_session" {
+		t.Fatal("two-step sign-in did not report the session creation refusal")
+	}
+	if devices := e.count(t, `SELECT count(*) FROM devices`); devices != 1 {
+		t.Fatalf("the unsuccessful sign-in left %d devices, want one", devices)
+	}
+	if _, err := e.pool.Exec(ctx, `ALTER TABLE sessions DROP CONSTRAINT refuse_two_step_session`); err != nil {
+		t.Fatal(err)
+	}
+	if signedIn, err := e.newDeviceSignIn(t, code); err != nil || signedIn == nil || signedIn.Session == nil {
+		t.Fatal("the same two-step code did not create a session once the database recovered")
+	}
+	_, err = e.newDeviceSignIn(t, code)
+	unauthorised(t, err)
+}
+
 func TestTwoStepConfirmationRequiresCurrentSessionToken(t *testing.T) {
 	e := newEnv(t)
 	ctx := t.Context()
