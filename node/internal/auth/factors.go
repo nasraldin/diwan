@@ -429,14 +429,15 @@ func (s *Service) passkeySignIn(ctx context.Context, tx Executor, f *SecondFacto
 // checkPasskey verifies an assertion against a passkey of its person (locked until commit) and
 // records its use; allowAll lists the person's passkeys as the ones the ceremony allowed.
 func (s *Service) checkPasskey(ctx context.Context, tx Executor, f *SecondFactors, parsed *protocol.ParsedCredentialAssertionData, expected string, passkey *Passkey, allowAll bool) error {
-	if _, err := findPasskey(ctx, tx, passkey.ID, true); err != nil {
-		return err
+	current, err := findPasskey(ctx, tx, passkey.ID, true)
+	if err != nil || current == nil || current.UserID != passkey.UserID {
+		return firstErr(err, ErrSignInFailed)
 	}
-	user, err := userByID(ctx, tx, passkey.UserID, false)
+	user, err := userByID(ctx, tx, current.UserID, false)
 	if err != nil || user == nil || user.RemovedAt != nil {
 		return firstErr(err, ErrSignInFailed)
 	}
-	all, err := passkeysOf(ctx, tx, passkey.UserID)
+	all, err := passkeysOf(ctx, tx, current.UserID)
 	if err != nil {
 		return err
 	}
@@ -444,11 +445,11 @@ func (s *Service) checkPasskey(ctx context.Context, tx Executor, f *SecondFactor
 	if allowAll {
 		allow = all
 	}
-	counter, err := f.WebAuthn.VerifySignIn(parsed, expected, passkeyUser{id: user.ID, email: user.Email, name: user.FullName, passkeys: all}, *passkey, allow)
+	counter, err := f.WebAuthn.VerifySignIn(parsed, expected, passkeyUser{id: user.ID, email: user.Email, name: user.FullName, passkeys: all}, *current, allow)
 	if err != nil {
 		return ErrSignInFailed
 	}
-	return usePasskey(ctx, tx, passkey.ID, counter, s.now())
+	return usePasskey(ctx, tx, current.ID, counter, s.now())
 }
 
 // UnlockOptions are the options to unlock the caller's idle-locked session with one of their

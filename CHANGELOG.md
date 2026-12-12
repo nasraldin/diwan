@@ -245,6 +245,7 @@ Every change people using the app would notice, newest first. The format follows
 ### Security
 
 - Updated the Go YAML parser dependency used by the node and the Temporal integration to the version that fixes GHSA-hwp8-w8pv-xq8f ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Verify each passkey against the credential held under the database lock during sign-in and unlock ([#162](https://github.com/nasraldin/diwan/pull/162)).
 
 - The Go policy engine rejects malformed provider, profile and risk conditions instead of dropping them ([#161](https://github.com/nasraldin/diwan/pull/161)).
 
