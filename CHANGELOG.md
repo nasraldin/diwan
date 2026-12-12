@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Preserve a run's assignment when its events or completion commit as the node handles a concurrent runner refusal ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Reject malformed owner setup and runner registration requests before spending a one-time code ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Report Linux keyring connection failures during runner setup and recovery ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Preserve queued runner events when restored outbox metadata names another run ([#162](https://github.com/nasraldin/diwan/pull/162)).

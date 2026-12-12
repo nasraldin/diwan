@@ -105,6 +105,7 @@ sequenceDiagram
     A-->>R: output
     R->>R: event, redact, append to outbox (fsync)
     R->>Hub: run.events batch
+    Hub->>Hub: verify and lock the assignment until commit
     Hub->>API: EventLog.append + applyRunEvent
     Hub-->>R: run.ack
     API-->>App: run.updated over the event stream

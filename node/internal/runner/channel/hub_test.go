@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"node/internal/events"
+	domainv1 "node/internal/gen/app/domain/v1"
 )
 
 type mockSocket struct {
@@ -905,6 +906,69 @@ func TestRunnerReplaysTerminalEventAfterDatabaseWriteFails(t *testing.T) {
 	var count int
 	if err := env.store.DB.QueryRow(ctx, `SELECT count(*) FROM events WHERE type = 'run.event' AND run_id = $1`, runID).Scan(&count); err != nil || count != 1 {
 		t.Fatalf("expected one committed terminal event, got %d: %v", count, err)
+	}
+}
+
+func TestRunEventCommitKeepsTheAssignmentDuringAConcurrentRefusal(t *testing.T) {
+	holder := make(chan int, 1)
+	proceed := make(chan struct{})
+	resume := sync.OnceFunc(func() { close(proceed) })
+	env := newTestEnv(t, func(options *HubOptions) {
+		options.OnRunEvents = func(ctx context.Context, _ string, _ []*domainv1.RunEvent, tx Executor) (*domainv1.Run, error) {
+			var backend int
+			if err := tx.QueryRow(ctx, `SELECT pg_backend_pid()`).Scan(&backend); err != nil {
+				return nil, err
+			}
+			holder <- backend
+			<-proceed
+			return nil, nil
+		}
+	})
+	defer resume()
+	runnerID, _, client := onlineTestRunner(t, env)
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	defer cancel()
+	runID := uuid.NewString()
+	if assigned, err := env.store.AssignRun(ctx, nil, runID, runnerID, "claude-code"); err != nil || !assigned {
+		t.Fatalf("assign run: %t (%v)", assigned, err)
+	}
+
+	client.Send(map[string]any{"kind": "run.events", "runId": runID, "events": []any{map[string]any{
+		"runId": runID, "seq": 1, "at": "2026-11-22T09:00:00.000Z",
+		"type": "activity", "payload": map[string]any{"summary": "Build started"},
+	}}})
+	var backend int
+	select {
+	case backend = <-holder:
+	case <-ctx.Done():
+		t.Fatal("the runner's event did not reach the database transaction")
+	}
+	released := make(chan error, 1)
+	go func() { released <- env.store.ReleaseRun(ctx, runID, runnerID) }()
+	waitForBlockedRunnerRead(t, client, env.store.DB, backend)
+	resume()
+	if err := <-released; err != nil {
+		t.Fatal(err)
+	}
+	if err := client.Until(func() bool {
+		client.mu.Lock()
+		defer client.mu.Unlock()
+		for _, message := range client.messages {
+			if message["kind"] == "run.ack" && message["runId"] == runID {
+				return true
+			}
+		}
+		return false
+	}); err != nil {
+		t.Fatal("the committed event was not acknowledged")
+	}
+	owner, err := env.store.RunOwner(ctx, nil, runID)
+	if err != nil || owner != runnerID {
+		t.Fatalf("the recorded run lost its assignment: %q (%v)", owner, err)
+	}
+	var count int
+	if err := env.store.DB.QueryRow(ctx, `SELECT count(*) FROM events WHERE type = 'run.event' AND run_id = $1`, runID).Scan(&count); err != nil || count != 1 {
+		t.Fatalf("committed run events = %d (%v), want one", count, err)
 	}
 }
 

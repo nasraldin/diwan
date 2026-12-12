@@ -250,6 +250,44 @@ func TestStoreRuns(t *testing.T) {
 	testStoreRunReleaseAndEnd(t, store, ctx, runID, r1.Runner.Id, r2.Runner.Id, now)
 }
 
+func TestReleaseRunKeepsACompletionBeingCommitted(t *testing.T) {
+	env := newTestEnv(t)
+	runnerID, _, client := onlineTestRunner(t, env)
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	defer cancel()
+	runID := uuid.NewString()
+	if assigned, err := env.store.AssignRun(ctx, nil, runID, runnerID, "claude-code"); err != nil || !assigned {
+		t.Fatalf("assign run: %t (%v)", assigned, err)
+	}
+
+	completion, err := env.store.DB.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = completion.Rollback(ctx) }()
+	var holder int
+	if err := completion.QueryRow(ctx, `SELECT pg_backend_pid()`).Scan(&holder); err != nil {
+		t.Fatal(err)
+	}
+	if err := env.store.EndRun(ctx, completion, runID, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+
+	released := make(chan error, 1)
+	go func() { released <- env.store.ReleaseRun(ctx, runID, runnerID) }()
+	waitForBlockedRunnerRead(t, client, env.store.DB, holder)
+	if err := completion.Commit(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-released; err != nil {
+		t.Fatal(err)
+	}
+	owner, err := env.store.RunOwner(ctx, nil, runID)
+	if err != nil || owner != runnerID {
+		t.Fatalf("releasing the dispatch dropped the completed assignment: %q (%v)", owner, err)
+	}
+}
+
 func testStoreRunAssignment(t *testing.T, store *Store, ctx context.Context, runID, r1ID, r2ID string) {
 	t.Helper()
 	ok, err := store.AssignRun(ctx, nil, runID, r1ID, "claude-code")
