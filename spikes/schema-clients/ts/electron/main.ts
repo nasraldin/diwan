@@ -17,7 +17,6 @@ const results = arg("results");
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 async function main() {
-  await app.whenReady();
   const window = new BrowserWindow({
     show: false,
     webPreferences: {
@@ -83,4 +82,6 @@ async function run() {
 }
 
 // Electron finishes loading the entry point before emitting its ready event.
-void run();
+app.once("ready", () => {
+  void run();
+});
