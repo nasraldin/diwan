@@ -3655,7 +3655,20 @@ describe("desktop shell", () => {
     await expect.poll(() => response.getAttribute("data-resolved")).toBe("true");
   });
 
-  it("requires redaction for a private run summary and does not restore the excluded transcript", async () => {
+  async function dismissRunSummaryDialog(): Promise<void> {
+    const dialog = page.getByRole("dialog", {
+      name: catalogs.en["workPreview.exportTitle"],
+      exact: true,
+    });
+    if (!(await dialog.isVisible())) return;
+    await dialog.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+  }
+
+  it("requires redaction for a private run summary and does not restore the excluded transcript", async ({
+    onTestFinished,
+  }) => {
+    onTestFinished(dismissRunSummaryDialog);
     const copy = catalogs.en;
     await openDesktopPage("#/agents/run");
     const run = page.locator(".dw-run-preview");
@@ -3704,7 +3717,10 @@ describe("desktop shell", () => {
     expect(summary).not.toContain("$ pnpm test");
   });
 
-  it("includes operator input only in the selected run's unredacted transcript export", async () => {
+  it("includes operator input only in the selected run's unredacted transcript export", async ({
+    onTestFinished,
+  }) => {
+    onTestFinished(dismissRunSummaryDialog);
     const copy = catalogs.en;
     await openDesktopPage("#/agents/run");
     const run = page.locator(".dw-run-preview");
