@@ -98,6 +98,8 @@ go run ./cmd/spike -serve                   # only the service and the proxy, to
 
 Each run prints one line per client and writes `results/<label>.json`. `curl` by hand: `curl -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:<api>/spike.events.v1.EventService/GetStatus`.
 
+The macOS quality job runs the Electron client in a temporary profile. It requires all 200 events after cleartext resets and after a TLS stall, and the renderer fails the run if it loses sandbox or context isolation.
+
 ## Versions (all pinned)
 
 Go: `connectrpc.com/connect/v2` 2.0.2, `google.golang.org/protobuf` 1.37.0-rc.1, `golang.org/x/net` 0.63.0; buf 1.76.0 as a Go tool. TypeScript: `@bufbuild/protobuf` and `@bufbuild/protoc-gen-es` 2.17.0, `@connectrpc/connect`, `-web` and `-node` 2.3.0, esbuild 0.28.2, TypeScript 7.0.2, Electron 45.6.1, with its own `pnpm-workspace.yaml` and lockfile (the repository's supply-chain rules, not one of its workspaces). Swift: connect-swift 1.2.3 and swift-protobuf 1.42.1 (`exact:`, `Package.resolved`), and their plugins built from those tags, checked against the tags' commits in `generate.sh`.
