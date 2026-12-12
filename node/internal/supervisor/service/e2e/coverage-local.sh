@@ -8,14 +8,15 @@ coverage="$(realpath "$2")"
 bundle="$(realpath "$3")"
 work="$(mktemp -d "${TMPDIR:-/tmp}/diwan-node.XXXXXX")"
 extension=
-export APPNODE_ROOT="$work/install"
-export GOCOVERDIR="$coverage"
+APPNODE_ROOT="$work/install"
+GOCOVERDIR="$coverage"
 if [[ "$OSTYPE" == msys ]]; then
   extension=.exe
   bundle="$(cygpath -aw "$bundle")"
-  export APPNODE_ROOT="$(cygpath -aw "$APPNODE_ROOT")"
-  export GOCOVERDIR="$(cygpath -aw "$GOCOVERDIR")"
+  APPNODE_ROOT="$(cygpath -aw "$APPNODE_ROOT")"
+  GOCOVERDIR="$(cygpath -aw "$GOCOVERDIR")"
 fi
+export APPNODE_ROOT GOCOVERDIR
 installed="$work/install/program/appnode$extension"
 initial="$builds/appnode-1.0.0$extension"
 second="$builds/appnode-2.0.0$extension"
