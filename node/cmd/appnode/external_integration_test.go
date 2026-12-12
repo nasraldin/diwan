@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -103,6 +104,33 @@ func TestExternalNodeMigratesAndKeepsItsOwnerAcrossRestart(t *testing.T) {
 	restarted, restartedOrigin, _ := startExternalTestNode(t, ctx, client)
 	assertExternalOwner(t, ctx, restarted, true)
 	checkWorkspaceThroughMCP(t, restartedOrigin, workspaceID)
+	t.Run("the CLI reads the saved workspace only with an active session", func(t *testing.T) {
+		checkWorkspaceThroughCLI(t, restartedOrigin, workspaceID)
+	})
+}
+
+func checkWorkspaceThroughCLI(t *testing.T, origin, workspaceID string) {
+	t.Helper()
+	args := []string{"workspace.list-workspaces", "--addr", origin, "--json"}
+	var stdout, stderr bytes.Buffer
+	if code := run(args, &stdout, &stderr); code != 0 {
+		t.Fatalf("the authenticated CLI exited with status %d", code)
+	}
+	var listed workspacesv1.ListWorkspacesResponse
+	if err := protojson.Unmarshal(stdout.Bytes(), &listed); err != nil {
+		t.Fatal("the CLI did not return schema JSON")
+	}
+	items := listed.GetWorkspaces()
+	if len(items) != 1 || items[0].GetId() != workspaceID || items[0].GetName() != mcpWorkspaceName {
+		t.Fatal("the CLI did not read back the original workspace")
+	}
+
+	t.Setenv("APP_ACCESS_TOKEN", "")
+	stdout.Reset()
+	stderr.Reset()
+	if code := run(args, &stdout, &stderr); code != 1 || stdout.Len() != 0 || !strings.Contains(stderr.String(), "unauthenticated") {
+		t.Fatalf("the unauthenticated CLI exited with status %d and did not report an authentication failure", code)
+	}
 }
 
 func checkExternalHealthWithLoginsDisabled(t *testing.T, ctx context.Context, client *http.Client, origin string, cluster *pgtest.Cluster) {
