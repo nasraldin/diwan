@@ -655,6 +655,44 @@ describe("desktop shell", () => {
     expect(await trigger.and(focused).count()).toBe(1);
   });
 
+  it("keeps the Machines menu usable in the collapsed sidebar and dismisses it on navigation", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/home");
+    const sidebar = page.locator(".dw-sidebar");
+    const toggle = sidebar.locator(".dw-sidebar__toggle");
+    const trigger = sidebar.locator("button.dw-machines-row");
+    const menu = page.getByRole("menu", { name: copy["shell.machines"], exact: true });
+    const addMachine = menu.getByRole("menuitem", {
+      name: copy["machines.addMachine"],
+      exact: true,
+    });
+    const focused = page.locator(":focus");
+    try {
+      await toggle.click();
+      await expect.poll(() => sidebar.getAttribute("data-mode")).toBe("collapsed");
+      await trigger.press("Enter");
+      await menu.waitFor();
+      await page.keyboard.press("ArrowUp");
+      await expect.poll(() => addMachine.and(focused).count()).toBe(1);
+      await addMachine.press("Enter");
+      await menu.waitFor({ state: "hidden" });
+      const dialog = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+      await dialog.waitFor();
+      await page.keyboard.press("Escape");
+      await dialog.waitFor({ state: "hidden" });
+      await trigger.click();
+      await menu.waitFor();
+      await trigger.click();
+      await menu.waitFor({ state: "hidden" });
+      await trigger.press("Enter");
+      await menu.waitFor();
+      await page.keyboard.press("Tab");
+      await menu.waitFor({ state: "hidden" });
+    } finally {
+      if ((await sidebar.getAttribute("data-mode")) === "collapsed") await toggle.click();
+    }
+  });
+
   it("remembers terminal font and size together after reloading the desktop window", async () => {
     const copy = catalogs.en;
     await openDesktopPage("#/overview");

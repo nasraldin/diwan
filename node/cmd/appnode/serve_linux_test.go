@@ -9,9 +9,15 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"syscall"
 	"testing"
 	"time"
 
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
+
+	authv1 "node/internal/gen/app/auth/v1"
+	"node/internal/gen/app/auth/v1/authv1connect"
 	"node/internal/local"
 	"node/internal/supervisor"
 	"node/internal/supervisor/pgdist"
@@ -39,7 +45,61 @@ func TestServeCommandBringsUpAMigratedDesktopNode(t *testing.T) {
 			t.Error("node did not stop after cancellation")
 		}
 	}()
-	awaitDesktopHealth(t, ctx, cfg, done)
+	transport := &http.Transport{DialContext: desktopDial(cfg)}
+	defer transport.CloseIdleConnections()
+	client := &http.Client{Transport: transport, Timeout: 5 * time.Second}
+	awaitDesktopHealth(t, ctx, client, done)
+
+	auth := authv1connect.NewAuthServiceClient(connect.NewClient(connecthttp.NewTransport(client, "http://localhost")))
+	assertExternalOwner(t, ctx, auth, false)
+	_, err := auth.CreateFirstAccount(ctx, &authv1.CreateFirstAccountRequest{
+		FullName: "Test User", PreferredName: "Test", Email: "owner@example.com", Timezone: "UTC",
+		Password: "long disposable test passphrase",
+		Device:   &authv1.DeviceInfo{Name: "Integration Test", Platform: "cli", Locale: "en"},
+	})
+	if err != nil {
+		t.Fatalf("create the owner: %v", err)
+	}
+	before := desktopPostmaster(t, ctx, cfg)
+	postmaster, err := os.FindProcess(int(before.PID))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// PostgreSQL handles SIGINT as a fast shutdown and closes its active sessions.
+	if err := postmaster.Signal(syscall.SIGINT); err != nil {
+		t.Fatal(err)
+	}
+	awaitPostmasterExit(t, ctx, before)
+	awaitDesktopHealth(t, ctx, client, done)
+	after := desktopPostmaster(t, ctx, cfg)
+	if after.PID == before.PID && after.StartedAt == before.StartedAt {
+		t.Fatal("the node did not start a replacement postmaster")
+	}
+	assertExternalOwner(t, ctx, auth, true)
+}
+
+func desktopPostmaster(t *testing.T, ctx context.Context, cfg service.Config) supervisor.Record {
+	t.Helper()
+	for _, path := range supervisor.RecordFiles(supervisor.NewLayout(cfg.Data).RunDir, "postgres") {
+		if r, ok := supervisor.ReadRecord(path); ok && supervisor.SameProcess(ctx, r.Identity) {
+			return r
+		}
+	}
+	t.Fatal("no live PostgreSQL process in the test installation")
+	return supervisor.Record{}
+}
+
+func awaitPostmasterExit(t *testing.T, ctx context.Context, record supervisor.Record) {
+	t.Helper()
+	ticks := time.NewTicker(50 * time.Millisecond)
+	defer ticks.Stop()
+	for supervisor.SameProcess(ctx, record.Identity) {
+		select {
+		case <-ctx.Done():
+			t.Fatal("the original PostgreSQL process did not stop")
+		case <-ticks.C:
+		}
+	}
 }
 
 func installedDesktopConfig(t *testing.T) service.Config {
@@ -79,11 +139,8 @@ func installedDesktopConfig(t *testing.T) service.Config {
 	return cfg
 }
 
-func awaitDesktopHealth(t *testing.T, ctx context.Context, cfg service.Config, done <-chan struct{}) {
+func awaitDesktopHealth(t *testing.T, ctx context.Context, client *http.Client, done <-chan struct{}) {
 	t.Helper()
-	transport := &http.Transport{DialContext: desktopDial(cfg)}
-	defer transport.CloseIdleConnections()
-	client := &http.Client{Transport: transport, Timeout: 2 * time.Second}
 	ticks := time.NewTicker(100 * time.Millisecond)
 	defer ticks.Stop()
 	for {
@@ -102,6 +159,8 @@ func awaitDesktopHealth(t *testing.T, ctx context.Context, cfg service.Config, d
 
 func desktopDatabaseReady(t *testing.T, ctx context.Context, client *http.Client) bool {
 	t.Helper()
+	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://localhost/v1/health", nil)
 	if err != nil {
 		t.Fatal(err)
