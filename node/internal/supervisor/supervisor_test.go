@@ -263,8 +263,16 @@ func TestRestartsAComponentAfterRepeatedFailedHealthChecks(t *testing.T) {
 		s.afterStart = func() { f.server.set(func(s *fakeService) { s.healthy = true }) }
 		s.healthy = false
 	})
-	until(t, func() bool { return stateOf(f.sup, "server").State == StateUnhealthy })
 	until(t, func() bool { return f.sup.Status().Phase == PhaseReady && stateOf(f.sup, "server").Restarts == 1 })
+	f.statusMu.Lock()
+	defer f.statusMu.Unlock()
+	if !slices.ContainsFunc(*f.statuses, func(status Status) bool {
+		return slices.ContainsFunc(status.Services, func(service ServiceStatus) bool {
+			return service.Name == "server" && service.State == StateUnhealthy
+		})
+	}) {
+		t.Fatal("the supervisor did not report that the server was unhealthy")
+	}
 }
 
 func TestDoesNotJudgeAComponentWhileOneItNeedsIsDown(t *testing.T) {
