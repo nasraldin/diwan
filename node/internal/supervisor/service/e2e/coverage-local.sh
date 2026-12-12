@@ -33,7 +33,7 @@ if [[ -n "$extension" ]]; then
   broken="$(cygpath -aw "$broken")"
 fi
 cleanup() {
-  if [[ -f "$installed" ]]; then
+  if [[ -e "$work/install/program" || -e "$work/install/data" ]]; then
     "$initial" uninstall --purge >/dev/null
   fi
 }
@@ -82,6 +82,13 @@ grep -q 'returned to the previous program' "$work/upgrade.err"
 "$installed" status > "$work/health.json"
 test "$(read_health "$work/health.json" 2.0.0)" = "$node_id"
 printf 'The failed upgrade restored the working version and its original data\n'
+
+"$initial" uninstall
+test ! -e "$installed"
+test -d "$work/install/data"
+"$initial" install --bundle "$bundle" > "$work/health.json"
+test "$(read_health "$work/health.json" 1.0.0)" = "$node_id"
+printf 'Reinstalling after a regular uninstall kept the original node and its data\n'
 
 "$initial" uninstall --purge
 test ! -e "$work/install/data"
