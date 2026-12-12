@@ -6,6 +6,8 @@ PartOf=graphical-session.target
 WorkingDirectory=%h/actions-runner
 Environment=RUNNER_TOOL_CACHE=/opt/hostedtoolcache
 Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=XDG_RUNTIME_DIR=%t
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=%t/bus
 ExecStart=%h/actions-runner/run.sh
 Restart=always
 RestartSec=10

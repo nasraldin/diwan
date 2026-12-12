@@ -163,7 +163,32 @@ jobs:
         if: steps.reach.outputs.run == 'true'
         env:
           APP_TEST_SECRET_SERVICE: "1"
-        run: go -C node test -count=1 -timeout 45s -run '^TestLinuxKeyringRoundTripInTheDesktopSession$' ./internal/runner/keystore
+        run: |
+          service=org.freedesktop.secrets
+          default=$(gdbus call --session --timeout 5 --dest "$service" \
+            --object-path /org/freedesktop/secrets --method org.freedesktop.Secret.Service.ReadAlias default)
+          collection=$(cut -d "'" -f 2 <<< "$default")
+          if [[ "$collection" != /org/freedesktop/secrets/collection/* ]]; then
+            echo '::error::The graphical session has no default keyring collection.'
+            exit 1
+          fi
+          # GNOME loads a collection locked on a fresh auto-login. Unlock returns without
+          # prompting for the provisioned test keyring. Refuse a collection that needs a password.
+          unlock=$(gdbus call --session --timeout 5 --dest "$service" \
+            --object-path /org/freedesktop/secrets --method org.freedesktop.Secret.Service.Unlock \
+            "['$collection']")
+          if [[ "$unlock" != *", objectpath '/')" ]]; then
+            echo '::error::The graphical session default keyring requires interactive authentication.'
+            exit 1
+          fi
+          locked=$(gdbus call --session --timeout 5 --dest "$service" \
+            --object-path "$collection" --method org.freedesktop.DBus.Properties.Get \
+            org.freedesktop.Secret.Collection Locked)
+          if [[ "$locked" != '(<false>,)' ]]; then
+            echo '::error::The graphical session default keyring collection is locked.'
+            exit 1
+          fi
+          go -C node test -count=1 -timeout 45s -run '^TestLinuxKeyringRoundTripInTheDesktopSession$' ./internal/runner/keystore
 
       - name: Build the desktop app and what it uses
         if: steps.reach.outputs.run == 'true'

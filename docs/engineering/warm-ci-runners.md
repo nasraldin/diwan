@@ -52,7 +52,7 @@ Use the versions declared in `.nvmrc`, `.go-version`, and `packageManager` in `p
    qm start "$VMID"
    ```
 
-4. Wait for `sudo cloud-init status --wait` and `qm guest cmd "$VMID" ping`. Use `loginctl list-sessions` to verify that `ci` has a seat0 graphical login. Run [the toolchain installer](../../.github/runners/proxmox/install-linux-desktop-tools.sh) and [desktop configuration](../../.github/runners/proxmox/configure-linux-desktop.sh) as root.
+4. Wait for `sudo cloud-init status --wait` and `qm guest cmd "$VMID" ping`. Run [the toolchain installer](../../.github/runners/proxmox/install-linux-desktop-tools.sh) and [desktop configuration](../../.github/runners/proxmox/configure-linux-desktop.sh) as root. The desktop configuration creates the test keyring before enabling automatic login. Reboot and use `loginctl list-sessions` to verify that `ci` has a seat0 graphical login.
 5. Put [the registration script](../../.github/runners/proxmox/register-linux-desktop.sh) in `/home/ci` and [the user service](../../.github/runners/proxmox/ci-runner.service) in `/home/ci/.config/systemd/user`, owned by `ci`. From the workstation, pipe a fresh registration token to the script.
 
    ```bash
@@ -72,7 +72,7 @@ Use the versions declared in `.nvmrc`, `.go-version`, and `packageManager` in `p
 
 Run the built AppImage directly in the guest's graphical session. Packaging uses electron-builder's pinned static AppImage runtime on both x64 and ARM64. The desktop account needs access to `/dev/fuse` for the mount.
 
-The Linux desktop job checks its signed-in user's Secret Service before launching Electron. The test uses the runner's real keyring adapter to write, read, replace and remove a disposable item. Run the same check with `APP_TEST_SECRET_SERVICE=1 go -C node test -count=1 -timeout 45s -run '^TestLinuxKeyringRoundTripInTheDesktopSession$' ./internal/runner/keystore` from the runner's graphical session.
+The Linux desktop job checks its signed-in user's Secret Service before launching Electron. GNOME initially reports a collection as locked even when it can open with no password. The job asks Secret Service to open the provisioned collection and fails if the service requires an interactive prompt. It then uses the runner's real keyring adapter to write, read, replace and remove a disposable item. Run the same round trip with `APP_TEST_SECRET_SERVICE=1 go -C node test -count=1 -timeout 45s -run '^TestLinuxKeyringRoundTripInTheDesktopSession$' ./internal/runner/keystore` from the runner's graphical session after opening its keyring.
 
 For the Ubuntu ARM64 desktop on the Mac, follow the [QEMU runner setup](../../.github/runners/qemu/README.md) and use the prepared `ci-linux-desktop-base`. Its saved disk starts with fresh firmware settings so QEMU uses the cloud image's boot path. Verify that its next job reports Ubuntu 26.04.1 LTS.
 

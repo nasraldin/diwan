@@ -33,3 +33,12 @@ lock-after=false
 KEYRING
 fi
 SETUP_KEYRING
+
+# Enable auto-login only after the default collection exists. GNOME opens the
+# keyring at sign-in and keeps it open for the lifetime of the desktop session.
+gdm_config=/etc/gdm/custom.conf
+if [[ -d /etc/gdm3 ]]; then
+  gdm_config=/etc/gdm3/custom.conf
+fi
+printf '[daemon]\nAutomaticLoginEnable=true\nAutomaticLogin=ci\n' > "$gdm_config"
+systemctl set-default graphical.target
