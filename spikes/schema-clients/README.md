@@ -98,7 +98,7 @@ go run ./cmd/spike -serve                   # only the service and the proxy, to
 
 Each run prints one line per client and writes `results/<label>.json`. `curl` by hand: `curl -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:<api>/spike.events.v1.EventService/GetStatus`.
 
-The macOS quality job runs the Electron client in a temporary profile. It requires all 200 events after cleartext resets and after a TLS stall, and the renderer fails the run if it loses sandbox or context isolation.
+The macOS quality job runs the Electron client in a temporary profile. It requires all 200 events after cleartext resets and after a TLS stall, and the renderer fails the run if it loses sandbox or context isolation. The job also creates a disposable iPhone simulator to check ordered delivery of 1,450 events over TLS with reused and fresh URL sessions.
 
 ## Versions (all pinned)
 

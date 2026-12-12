@@ -308,7 +308,7 @@ jobs:
             --test-reporter=lcov scripts/e2e/windows-media.test.mjs > macos-media.lcov
           test -s macos-media.lcov
           cat macos-media.lcov >> macos-native.lcov
-      - name: Test stream recovery in sandboxed Electron
+      - name: Test stream recovery in sandboxed Electron and iOS
         working-directory: spikes/schema-clients
         run: |
           (cd ts && pnpm install --frozen-lockfile --prefer-offline && node -e "require('electron')" && pnpm build)
@@ -320,8 +320,11 @@ jobs:
           args=(-clients electron -seed 50 -events 150 -every 15ms -min-life 1s -max-life 2s -timeout 1m)
           "$native/schema-spike" "${args[@]}" -stall-ratio 0 -label native-electron-reset
           "$native/schema-spike" "${args[@]}" -tls -stall-ratio 1 -stall-for 10s -label native-electron-stall
-          go tool covdata textfmt -i="$GOCOVERDIR" -o=../../macos-schema-electron.out
-          test -s ../../macos-schema-electron.out
+          "$native/schema-spike" -clients ios,ios-fresh -seed 50 -events 1400 -every 20ms \
+            -min-life 1s -max-life 2s -stall-ratio 0.4 -stall-for 10s -timeout 4m \
+            -tls -http1 -label native-ios-recovery
+          go tool covdata textfmt -i="$GOCOVERDIR" -o=../../macos-schema-coverage.out
+          test -s ../../macos-schema-coverage.out
       - name: Test the macOS desktop with app coverage
         run: |
           desktop="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-macos.XXXXXX")"
@@ -336,7 +339,7 @@ jobs:
           path: |
             macos-coverage.out
             macos-node-service-coverage.out
-            macos-schema-electron.out
+            macos-schema-coverage.out
             macos-native.lcov
             desktop-macos.lcov
           if-no-files-found: error
@@ -767,7 +770,7 @@ jobs:
         run: |
           test -s macos-coverage.out
           test -s macos-node-service-coverage.out
-          test -s macos-schema-electron.out
+          test -s macos-schema-coverage.out
           test -s macos-native.lcov
           test -s desktop-macos.lcov
 
@@ -798,7 +801,7 @@ jobs:
             -Dsonar.scanner.responseTimeout=180
             -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
-            -Dsonar.go.coverage.reportPaths=macos-coverage.out,macos-node-service-coverage.out,macos-schema-electron.out,windows-coverage.out,windows-node-service-coverage.out,node-coverage.out,temporal-tool-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out,schema-spike-integration.out,node-service-integration.out,desktop-node-coverage.out,linux-keyring-coverage.out
+            -Dsonar.go.coverage.reportPaths=macos-coverage.out,macos-node-service-coverage.out,macos-schema-coverage.out,windows-coverage.out,windows-node-service-coverage.out,node-coverage.out,temporal-tool-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out,schema-spike-integration.out,node-service-integration.out,desktop-node-coverage.out,linux-keyring-coverage.out
             -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov,schema-client-tools.lcov,desktop-e2e.lcov,desktop-windows.lcov,desktop-macos.lcov,macos-native.lcov,desktop-compose.lcov
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
