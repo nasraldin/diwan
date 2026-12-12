@@ -1,15 +1,29 @@
 #!/usr/bin/env bash
-# Run in an elevated Windows runner session. The test uses a unique service and data folder.
+# Run from the macOS GUI session or the elevated Windows runner session. The test uses
+# a unique service and data folder under the runner's temporary directory.
 set -euo pipefail
 
 builds="$(realpath "$1")"
 coverage="$(realpath "$2")"
-bundle="$(cygpath -aw "$3")"
-work="$(mktemp -d)"
-export APPNODE_ROOT="$(cygpath -aw "$work/install")"
-export GOCOVERDIR="$(cygpath -aw "$coverage")"
-installed="$work/install/program/appnode.exe"
-initial="$builds/appnode-1.0.0.exe"
+bundle="$(realpath "$3")"
+work="$(mktemp -d "${TMPDIR:-/tmp}/diwan-node.XXXXXX")"
+extension=
+export APPNODE_ROOT="$work/install"
+export GOCOVERDIR="$coverage"
+if [[ "$OSTYPE" == msys ]]; then
+  extension=.exe
+  bundle="$(cygpath -aw "$bundle")"
+  export APPNODE_ROOT="$(cygpath -aw "$APPNODE_ROOT")"
+  export GOCOVERDIR="$(cygpath -aw "$GOCOVERDIR")"
+fi
+installed="$work/install/program/appnode$extension"
+initial="$builds/appnode-1.0.0$extension"
+second="$builds/appnode-2.0.0$extension"
+broken="$builds/appnode-3.0.0$extension"
+if [[ "$OSTYPE" == msys ]]; then
+  second="$(cygpath -aw "$second")"
+  broken="$(cygpath -aw "$broken")"
+fi
 cleanup() {
   if [[ -f "$installed" ]]; then
     "$initial" uninstall --purge >/dev/null
@@ -34,11 +48,11 @@ node_id="$(read_health "$work/health.json" 1.0.0)"
 "$installed" stop
 "$installed" start > "$work/health.json"
 test "$(read_health "$work/health.json" 1.0.0)" = "$node_id"
-printf 'The installed Windows service restarted with its original data\n'
+printf 'The installed node service restarted with its original data\n'
 
-"$installed" upgrade "$(cygpath -aw "$builds/appnode-2.0.0.exe")" > "$work/health.json"
+"$installed" upgrade "$second" > "$work/health.json"
 test "$(read_health "$work/health.json" 2.0.0)" = "$node_id"
-if "$installed" upgrade "$(cygpath -aw "$builds/appnode-3.0.0.exe")" > "$work/health.json" 2> "$work/upgrade.err"; then
+if "$installed" upgrade "$broken" > "$work/health.json" 2> "$work/upgrade.err"; then
   printf 'The upgrade accepted a build that never answered\n' >&2
   exit 1
 fi
@@ -49,4 +63,4 @@ printf 'The failed upgrade restored the working version and its original data\n'
 
 "$initial" uninstall --purge
 test ! -e "$work/install/data"
-printf 'The isolated Windows database was removed by the installer\n'
+printf 'The isolated database was removed by the installer\n'

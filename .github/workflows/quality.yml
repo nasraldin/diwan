@@ -188,7 +188,7 @@ jobs:
           go -C node build -cover -ldflags='-X main.version=2.0.0' -o "$native/builds/appnode-2.0.0.exe" ./cmd/appnode
           go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/appnode-3.0.0.exe" ./internal/supervisor/service/testdata/brokennode
           archive="$(go -C node run ./_tools/preparepostgres)"
-          TMPDIR="$native" bash node/internal/supervisor/service/e2e/coverage-windows.sh "$native/builds" "$native/counters" "$(dirname "$(cygpath -au "$archive")")"
+          TMPDIR="$native" bash node/internal/supervisor/service/e2e/coverage-local.sh "$native/builds" "$native/counters" "$(dirname "$(cygpath -au "$archive")")"
           go tool covdata textfmt -i="$(cygpath -aw "$native/counters")" -o=windows-node-service-coverage.out
           test -s windows-node-service-coverage.out
       - name: Test Windows snapshot and screenshot archives
@@ -274,6 +274,18 @@ jobs:
       - name: Set up pnpm
         if: steps.pnpm.outputs.ready != 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Test the installed macOS node lifecycle
+        run: |
+          native="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-macos-node.XXXXXX")"
+          trap 'rm -rf "$native"' EXIT
+          mkdir "$native/builds" "$native/counters"
+          go -C node build -cover -ldflags='-X main.version=1.0.0' -o "$native/builds/appnode-1.0.0" ./cmd/appnode
+          go -C node build -cover -ldflags='-X main.version=2.0.0' -o "$native/builds/appnode-2.0.0" ./cmd/appnode
+          go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/appnode-3.0.0" ./internal/supervisor/service/testdata/brokennode
+          archive="$(go -C node run ./_tools/preparepostgres)"
+          TMPDIR="$native" bash node/internal/supervisor/service/e2e/coverage-local.sh "$native/builds" "$native/counters" "$(dirname "$archive")"
+          go tool covdata textfmt -i="$native/counters" -o=macos-node-service-coverage.out
+          test -s macos-node-service-coverage.out
       - name: Install native test dependencies
         run: |
           pnpm install --frozen-lockfile --prefer-offline
@@ -301,6 +313,7 @@ jobs:
           name: sonar-macos-coverage
           path: |
             macos-coverage.out
+            macos-node-service-coverage.out
             macos-native.lcov
             desktop-macos.lcov
           if-no-files-found: error
@@ -658,6 +671,7 @@ jobs:
       - name: Verify the macOS coverage reports
         run: |
           test -s macos-coverage.out
+          test -s macos-node-service-coverage.out
           test -s macos-native.lcov
           test -s desktop-macos.lcov
 
@@ -680,7 +694,7 @@ jobs:
             -Dsonar.scanner.responseTimeout=180
             -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
-            -Dsonar.go.coverage.reportPaths=macos-coverage.out,windows-coverage.out,windows-node-service-coverage.out,node-coverage.out,temporal-tool-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out,schema-spike-integration.out,node-service-integration.out,desktop-node-coverage.out
+            -Dsonar.go.coverage.reportPaths=macos-coverage.out,macos-node-service-coverage.out,windows-coverage.out,windows-node-service-coverage.out,node-coverage.out,temporal-tool-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out,schema-spike-integration.out,node-service-integration.out,desktop-node-coverage.out
             -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov,schema-client-tools.lcov,desktop-e2e.lcov,desktop-windows.lcov,desktop-macos.lcov,macos-native.lcov
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
