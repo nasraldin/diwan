@@ -16,7 +16,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { ControlPlaneStatus, DesktopApi } from "../src/main/api.js";
 import { CONTROL_PLANE_CHANNELS } from "../src/main/channels.js";
 import { releaseNodeFixture } from "../test/appnode.js";
-import { emptyAppDataDir } from "../test/helpers.js";
+import { emptyAppDataDir, eventually } from "../test/helpers.js";
 import { type RendererCoverage, collectRendererCoverage } from "../test/renderer-coverage.js";
 
 /**
@@ -489,6 +489,13 @@ describe("first run & sign-in", () => {
       await end.press("Enter");
 
       const name = form.getByLabel("Workspace name");
+      const saveError = form.locator('[data-step="about"]').getByRole("alert");
+      await eventually(async () => {
+        if (await saveError.isVisible()) {
+          throw new Error(`Saving the working week failed: ${await saveError.innerText()}`);
+        }
+        return name.isVisible();
+      });
       await name.fill("   ");
       const fineTune = form.getByRole("button", { name: "Fine-tune actions" });
       await expect.poll(() => fineTune.isEnabled()).toBe(false);

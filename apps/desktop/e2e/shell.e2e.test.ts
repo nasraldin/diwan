@@ -2022,9 +2022,7 @@ describe("desktop shell", () => {
     const panel = page.getByRole("tabpanel");
     const processes = panel.getByRole("table", { name: copy["installation.processes"] });
     const api = processes.getByRole("row").filter({ hasText: copy["system.apiStatus"] });
-    await expect
-      .poll(() => api.getByRole("cell", { name: health.version, exact: true }).isVisible())
-      .toBe(true);
+    await api.getByRole("cell", { name: health.version, exact: true }).waitFor();
     await api.getByText(copy["system.connected"], { exact: true }).waitFor();
 
     await page.getByRole("tab", { name: copy["installation.resources"] }).click();
