@@ -281,7 +281,7 @@ func enrollTestRunner(t *testing.T, env *testEnv, name string) (string, ed25519.
 	if err := env.store.InsertEnrollment(t.Context(), nil, uuid.NewString(), hash, now.Add(15*time.Minute), "", now); err != nil {
 		t.Fatal(err)
 	}
-	rec, err := env.store.Enroll(t.Context(), hash, now, name, "macos", pubDER)
+	rec, err := env.store.Enroll(t.Context(), nil, hash, now, name, "macos", pubDER)
 	if err != nil || rec == nil {
 		t.Fatalf("enroll runner failed: %v", err)
 	}

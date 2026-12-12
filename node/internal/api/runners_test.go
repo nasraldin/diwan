@@ -116,6 +116,39 @@ func TestRunnerEnrollmentHTTP(t *testing.T) {
 	t.Run("refuses a public key that is not Ed25519, without using up the token", testEnrollRefusesNonEd25519Key)
 }
 
+func TestRunnerEnrollmentRetriesAfterEventWriteFailure(t *testing.T) {
+	n := newNode(t)
+	owner := n.signUpOwner(t).GetTokens().GetAccessToken()
+	token := issueRunnerEnrollment(t, n, owner)
+	ctx := t.Context()
+	cursor, err := n.runner.EventLog.Head(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := n.pool.Exec(ctx, `ALTER TABLE events ADD CONSTRAINT refuse_runner_update CHECK (type <> 'runner.updated')`); err != nil {
+		t.Fatal(err)
+	}
+	_, _, publicKey := newRunnerKey()
+	body := map[string]any{"token": token, "name": "Enrollment retry", "os": "linux", "publicKey": publicKey}
+	url := n.url + "/v1/runners"
+	if status, _, err := postHTTPJSON(n.http, url, body); err != nil || status != http.StatusInternalServerError {
+		t.Fatalf("enroll with failed event write: status %d, error %v", status, err)
+	}
+	if runners, err := n.store.List(ctx); err != nil || len(runners) != 0 {
+		t.Fatal("failed enrollment left a runner registered")
+	}
+	if _, err := n.pool.Exec(ctx, `ALTER TABLE events DROP CONSTRAINT refuse_runner_update`); err != nil {
+		t.Fatal(err)
+	}
+	if status, _, err := postHTTPJSON(n.http, url, body); err != nil || status != http.StatusCreated {
+		t.Fatalf("retry with the same code: status %d, error %v", status, err)
+	}
+	page, err := n.runner.EventLog.List(ctx, cursor, 10)
+	if err != nil || len(page.Events) != 1 || page.Events[0].GetType() != "runner.updated" {
+		t.Fatal("the successful retry did not publish exactly one runner update")
+	}
+}
+
 func testEnrollNeedsSignedInOwner(t *testing.T) {
 	n := newNode(t)
 	// Refused without auth
@@ -427,9 +460,9 @@ func checkRevocationRolledBack(t *testing.T, n *node, store *runs.Store, runnerI
 	}
 }
 
-func enrollRunnerIdentity(t *testing.T, n *node, token string) (string, ed25519.PrivateKey) {
+func issueRunnerEnrollment(t *testing.T, n *node, ownerToken string) string {
 	t.Helper()
-	status, data, err := postHTTPJSON(n.http, n.url+"/v1/runners/enrollments", nil, token)
+	status, data, err := postHTTPJSON(n.http, n.url+"/v1/runners/enrollments", nil, ownerToken)
 	if err != nil || status != http.StatusCreated {
 		t.Fatalf("start runner enrollment: status %d, error %v", status, err)
 	}
@@ -439,9 +472,15 @@ func enrollRunnerIdentity(t *testing.T, n *node, token string) (string, ed25519.
 	if err := json.Unmarshal(data, &enrollment); err != nil || enrollment.Token == "" {
 		t.Fatalf("read enrollment response: %v", err)
 	}
+	return enrollment.Token
+}
+
+func enrollRunnerIdentity(t *testing.T, n *node, token string) (string, ed25519.PrivateKey) {
+	t.Helper()
+	enrollment := issueRunnerEnrollment(t, n, token)
 	_, privateKey, publicKey := newRunnerKey()
-	status, data, err = postHTTPJSON(n.http, n.url+"/v1/runners", map[string]any{
-		"token": enrollment.Token, "name": "MacBook", "os": "macos", "publicKey": publicKey,
+	status, data, err := postHTTPJSON(n.http, n.url+"/v1/runners", map[string]any{
+		"token": enrollment, "name": "MacBook", "os": "macos", "publicKey": publicKey,
 	})
 	if err != nil || status != http.StatusCreated {
 		t.Fatalf("enroll runner: status %d, error %v", status, err)

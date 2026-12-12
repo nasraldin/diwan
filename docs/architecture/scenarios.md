@@ -68,6 +68,7 @@ sequenceDiagram
   Owner->>R: diwan-runner enroll --server URL --token dwe_…
   R->>KC: create and keep Ed25519 private key
   R->>API: register public key with the token
+  Note over API: Save the runner and its update event in one transaction
   API-->>R: runner id
   API-->>App: registered runner is offline
   Note over App: Hide used code and keep waiting

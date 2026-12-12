@@ -118,27 +118,28 @@ func (s *RunnerServer) EnrollRunner(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	ctx := r.Context()
 	now := s.now()
-	runner, err := s.Store.Enroll(r.Context(), auth.HashToken(body.Token), now, body.Name, body.OS, body.PublicKey)
+	var runnerJSON []byte
+	err := s.Store.WithTx(ctx, nil, func(tx channel.Executor) error {
+		runner, err := s.Store.Enroll(ctx, tx, auth.HashToken(body.Token), now, body.Name, body.OS, body.PublicKey)
+		if err != nil || runner == nil {
+			return err
+		}
+		view := channel.ToRunner(runner)
+		runnerJSON, err = schema.MarshalJSON(view)
+		if err != nil || s.EventLog == nil {
+			return err
+		}
+		_, err = s.EventLog.Append(ctx, tx, events.Event{Type: "runner.updated", Payload: view})
+		return err
+	})
 	if err != nil {
 		writeProblem(w, http.StatusInternalServerError, CodeInternal)
 		return
 	}
-	if runner == nil {
+	if runnerJSON == nil {
 		writeProblem(w, http.StatusUnauthorized, "enrollment_invalid")
-		return
-	}
-
-	if s.EventLog != nil {
-		_, _ = s.EventLog.Append(r.Context(), nil, events.Event{
-			Type:    "runner.updated",
-			Payload: channel.ToRunner(runner),
-		})
-	}
-
-	runnerJSON, err := schema.MarshalJSON(channel.ToRunner(runner))
-	if err != nil {
-		writeProblem(w, http.StatusInternalServerError, CodeInternal)
 		return
 	}
 	w.Header().Set(contentTypeHeader, jsonContentType)

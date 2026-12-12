@@ -68,9 +68,9 @@ func (s *Store) InsertEnrollment(ctx context.Context, tx Executor, id, tokenHash
 }
 
 // Enroll uses up an enrollment token and creates the runner, atomically. Returns nil, nil when the token is unknown, used or expired.
-func (s *Store) Enroll(ctx context.Context, tokenHash string, now time.Time, name, osName, publicKey string) (*RunnerRecord, error) {
+func (s *Store) Enroll(ctx context.Context, tx Executor, tokenHash string, now time.Time, name, osName, publicKey string) (*RunnerRecord, error) {
 	var record *RunnerRecord
-	err := s.WithTx(ctx, nil, func(tx Executor) error {
+	err := s.WithTx(ctx, tx, func(tx Executor) error {
 		var enrollID string
 		var expiresAt time.Time
 		var usedAt *time.Time
