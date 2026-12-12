@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Wait for a newly registered machine to come online before confirming its connection in the desktop app ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - A competing node start cannot create an identity in a data folder held by another node ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Refresh the open Usage page when the owner saves a different time zone ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Choose the Assistant character by keyboard and close the picker with Escape while Settings stays open ([#162](https://github.com/nasraldin/diwan/pull/162)).

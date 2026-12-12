@@ -226,15 +226,16 @@ async function enrollMachineFromDesktop(
   await page.evaluate(() => {
     (globalThis as unknown as { location: { hash: string } }).location.hash = "#/machines";
   });
-  const table = page.getByRole("table", { name: copy["shell.machines"] });
-  const row = table.getByRole("row").filter({ hasText: name });
+  const table = page.getByRole("table", { name: copy["shell.machines"], includeHidden: true });
+  const row = table.getByRole("row", { includeHidden: true }).filter({ hasText: name });
   expect(await row.count()).toBe(0);
   await page
     .locator(".dw-installation-heading")
     .getByRole("button", { name: copy["machines.addMachine"], exact: true })
     .click();
   const dialog = page.getByRole("dialog", { name: copy["machines.addMachine"], exact: true });
-  await dialog.getByText(copy["setup.addMachine.waiting"], { exact: true }).waitFor();
+  const waiting = dialog.getByText(copy["setup.addMachine.waiting"], { exact: true });
+  await waiting.waitFor();
   const code = dialog.locator(".dw-add-machine__code");
   const token = await code.locator("code").innerText();
   await code.getByRole("button", { name: copy["setup.addMachine.copy"], exact: true }).click();
@@ -242,6 +243,10 @@ async function enrollMachineFromDesktop(
   const { runner, home } = await enroll({ serverUrl, token, home: machineHome, name, keyStores });
   let enrolledDaemon: RunnerDaemon | undefined;
   try {
+    // Registration creates a row before the runner opens the authenticated channel.
+    await row.getByText(copy["runner.state.offline"], { exact: true }).waitFor();
+    expect(await waiting.isVisible()).toBe(true);
+    expect(await code.isVisible()).toBe(false);
     enrolledDaemon = await RunnerDaemon.start({
       home: home.root,
       keyStores,
@@ -252,7 +257,6 @@ async function enrollMachineFromDesktop(
     await dialog
       .getByText(copy["setup.addMachine.connected"].replace("{name}", name), { exact: true })
       .waitFor();
-    await code.waitFor({ state: "hidden" });
     await dialog.getByRole("button", { name: copy["common.done"], exact: true }).click();
     await dialog.waitFor({ state: "hidden" });
     await row.getByText(copy["runner.state.online"], { exact: true }).waitFor();

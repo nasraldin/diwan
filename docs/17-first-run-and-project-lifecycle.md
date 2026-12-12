@@ -152,7 +152,7 @@ List of runners assigned to this workspace (work runs only on assigned machines)
 curl -fsSL https://<diwan-server>/install.sh | sh -s -- --token <one-time-token>
 ```
 
-The new machine scans itself, chooses its home folder and appears online.
+The new machine scans itself, chooses its home folder and appears online. The dialog hides the used code when the machine registers and waits until the runner reports online before confirming the connection.
 
 ### C3 · Agent accounts
 Add provider accounts (subscription / API key). Secrets go into the **chosen machine's keychain**; the server stores only `secretRef`. Test connection before saving.

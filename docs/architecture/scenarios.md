@@ -67,11 +67,14 @@ sequenceDiagram
   R->>KC: create and keep Ed25519 private key
   R->>API: register public key with the token
   API-->>R: runner id
+  API-->>App: registered runner is offline
+  Note over App: Hide used code and keep waiting
   R->>API: connect (WebSocket)
   API-->>R: challenge (nonce)
   R->>API: auth (signature over the nonce)
   API-->>R: welcome
   R->>API: hello (capabilities, tool scan, active runs)
+  API-->>App: runner is online
 ```
 
 ## 3. Starting a run on a local folder (built)
