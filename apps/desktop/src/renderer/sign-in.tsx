@@ -9,7 +9,15 @@ import {
   TextField,
   WindowBackdrop,
 } from "@diwan/ui";
-import { type SyntheticEvent, useCallback, useEffect, useReducer, useRef, useState } from "react";
+import {
+  type RefObject,
+  type SyntheticEvent,
+  useCallback,
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 
 import type { ControlPlaneStatus } from "../main/api.js";
 import type { ComponentState } from "../node/status.js";
@@ -495,15 +503,11 @@ export function SignIn({
     // Signed in: keep the button loading until this screen is replaced.
   };
 
+  const screen = useRef<HTMLDivElement>(null);
+  useEscapeSignIn(screen, busy, state.mode, state.touchId, setMode);
+
   return (
-    <div
-      className="dw-sign-in-screen"
-      onKeyDown={(event) => {
-        if (event.defaultPrevented) return;
-        const next = escapeMode(state.mode, state.touchId, busy, event.key);
-        if (next !== null) setMode(next);
-      }}
-    >
+    <div className="dw-sign-in-screen" ref={screen}>
       <BrandWindow
         toolbar={<CornerLanguage className="dw-flow__toolbar" />}
         footer={t("firstRun.chrome.footer")}
@@ -634,6 +638,27 @@ function SignInStatus({ state }: Readonly<{ state: SignInState }>): React.JSX.El
       )}
     </div>
   );
+}
+
+function useEscapeSignIn(
+  screen: RefObject<HTMLDivElement | null>,
+  busy: boolean,
+  mode: SignInMode,
+  touchId: boolean | null,
+  setMode: (mode: SignInMode) => void,
+): void {
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      // The React controls inside the screen handle their own escape first.
+      if (event.defaultPrevented || !screen.current?.contains(event.target as Node)) return;
+      const next = escapeMode(mode, touchId, busy, event.key);
+      if (next !== null) setMode(next);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [screen, busy, mode, touchId, setMode]);
 }
 
 type SignInActionsProps = Readonly<{
