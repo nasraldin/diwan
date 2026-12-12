@@ -108,6 +108,29 @@ func TestLinuxKeyringRoundTripInTheDesktopSession(t *testing.T) {
 		_ = store.Delete(ctx, "key-test")
 	})
 	roundTrip(t, store)
+	if err := store.Set(t.Context(), "key-test", ""); err != nil {
+		t.Fatal(err)
+	}
+	if value, found, err := store.Get(t.Context(), "key-test"); err != nil || !found || value != "" {
+		t.Errorf("the saved empty value should exist, found = %v, error = %v", found, err)
+	}
+	t.Run("the session bus is unavailable", func(t *testing.T) {
+		t.Setenv("DBUS_SESSION_BUS_ADDRESS", "unix:path="+filepath.Join(t.TempDir(), "no-session-bus"))
+		_, found, lookupErr := store.Get(t.Context(), "key-test")
+		var keyErr *Error
+		if found || !errors.As(lookupErr, &keyErr) {
+			t.Errorf("lookup should report an unavailable keyring, found = %v, error = %v", found, lookupErr)
+		}
+		if err := store.Delete(t.Context(), "key-test"); !errors.As(err, &keyErr) {
+			t.Errorf("clear should report an unavailable keyring, error = %v", err)
+		}
+	})
+	if err := store.Delete(t.Context(), "key-test"); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Delete(t.Context(), "key-test"); err != nil {
+		t.Fatalf("clearing an already absent value should succeed: %v", err)
+	}
 }
 
 func TestOpenUsesTheOSKeychainUnlessTheFileStoreIsChosen(t *testing.T) {

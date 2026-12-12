@@ -364,6 +364,12 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
+      - name: Test the Linux desktop keyring
+        env:
+          APP_TEST_SECRET_SERVICE: "1"
+        run: |
+          go -C node test -count=1 -timeout 45s -run '^TestLinuxKeyringRoundTripInTheDesktopSession$' -coverprofile=../linux-keyring-coverage.out ./internal/runner/keystore
+          test -s linux-keyring-coverage.out
       - name: Test graph rebuild, start on demand and memory limits
         run: |
           # The runner mounts /tmp as tmpfs. Keep the databases and event log on disk so
@@ -507,6 +513,7 @@ jobs:
         with:
           name: sonar-linux-integration-coverage
           path: |
+            linux-keyring-coverage.out
             graph-spike-integration.out
             temporal-spike-integration.out
             schema-spike-integration.out
@@ -707,7 +714,7 @@ jobs:
       - name: Verify the Linux integration coverage reports
         run: |
           for report in graph-spike-integration.out temporal-spike-integration.out schema-spike-integration.out \
-            node-service-integration.out desktop-e2e.lcov desktop-node-coverage.out; do
+            node-service-integration.out desktop-e2e.lcov desktop-node-coverage.out linux-keyring-coverage.out; do
             if ! test -s "$report"; then
               echo "Missing Linux integration coverage report: $report" >&2
               exit 1
@@ -767,7 +774,7 @@ jobs:
             -Dsonar.scanner.responseTimeout=180
             -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
-            -Dsonar.go.coverage.reportPaths=macos-coverage.out,macos-node-service-coverage.out,windows-coverage.out,windows-node-service-coverage.out,node-coverage.out,temporal-tool-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out,schema-spike-integration.out,node-service-integration.out,desktop-node-coverage.out
+            -Dsonar.go.coverage.reportPaths=macos-coverage.out,macos-node-service-coverage.out,windows-coverage.out,windows-node-service-coverage.out,node-coverage.out,temporal-tool-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out,schema-spike-integration.out,node-service-integration.out,desktop-node-coverage.out,linux-keyring-coverage.out
             -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov,schema-client-tools.lcov,desktop-e2e.lcov,desktop-windows.lcov,desktop-macos.lcov,macos-native.lcov,desktop-compose.lcov
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
