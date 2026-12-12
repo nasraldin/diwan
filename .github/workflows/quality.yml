@@ -178,6 +178,21 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
+      - name: Test the installed Windows node lifecycle
+        shell: bash
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: |
+          native="$(mktemp -d "$TMPDIR/diwan-sonar-windows-node.XXXXXX")"
+          trap 'rm -rf "$native"' EXIT
+          mkdir "$native/builds" "$native/counters"
+          go -C node build -cover -ldflags='-X main.version=1.0.0' -o "$native/builds/appnode-1.0.0.exe" ./cmd/appnode
+          go -C node build -cover -ldflags='-X main.version=2.0.0' -o "$native/builds/appnode-2.0.0.exe" ./cmd/appnode
+          go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/appnode-3.0.0.exe" ./internal/supervisor/service/testdata/brokennode
+          archive="$(go -C node run ./_tools/preparepostgres)"
+          TMPDIR="$native" bash node/internal/supervisor/service/e2e/coverage-windows.sh "$native/builds" "$native/counters" "$(dirname "$(cygpath -au "$archive")")"
+          go tool covdata textfmt -i="$native/counters" -o=windows-node-service-coverage.out
+          test -s windows-node-service-coverage.out
       - name: Test Windows snapshot and screenshot archives
         shell: bash
         run: |
@@ -214,6 +229,7 @@ jobs:
           name: sonar-windows-coverage
           path: |
             windows-coverage.out
+            windows-node-service-coverage.out
             windows-tools.lcov
             desktop-windows.lcov
           if-no-files-found: error
@@ -629,7 +645,7 @@ jobs:
 
       - name: Verify the Windows coverage reports
         run: |
-          for report in windows-coverage.out windows-tools.lcov desktop-windows.lcov; do
+          for report in windows-coverage.out windows-node-service-coverage.out windows-tools.lcov desktop-windows.lcov; do
             if ! test -s "$report"; then
               echo "Missing Windows coverage report: $report" >&2
               exit 1
@@ -666,7 +682,7 @@ jobs:
             -Dsonar.scanner.responseTimeout=180
             -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
-            -Dsonar.go.coverage.reportPaths=macos-coverage.out,windows-coverage.out,node-coverage.out,temporal-tool-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out,schema-spike-integration.out,node-service-integration.out,desktop-node-coverage.out
+            -Dsonar.go.coverage.reportPaths=macos-coverage.out,windows-coverage.out,windows-node-service-coverage.out,node-coverage.out,temporal-tool-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out,schema-spike-integration.out,node-service-integration.out,desktop-node-coverage.out
             -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov,schema-client-tools.lcov,desktop-e2e.lcov,desktop-windows.lcov,desktop-macos.lcov,macos-native.lcov
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}

@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Run in an elevated Windows runner session. The test uses a unique service and data folder.
+set -euo pipefail
+
+builds="$(realpath "$1")"
+coverage="$(realpath "$2")"
+bundle="$(cygpath -aw "$3")"
+work="$(mktemp -d)"
+export APPNODE_ROOT="$(cygpath -aw "$work/install")"
+export GOCOVERDIR="$(cygpath -aw "$coverage")"
+installed="$work/install/program/appnode.exe"
+initial="$builds/appnode-1.0.0.exe"
+cleanup() {
+  if [[ -f "$installed" ]]; then
+    "$initial" uninstall --purge >/dev/null
+  fi
+}
+trap cleanup EXIT
+
+read_health() {
+  node --input-type=module - "$1" "$2" <<'JS'
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const health = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+assert.equal(health.answers, true);
+assert.equal(health.version, process.argv[3]);
+assert.ok(health.nodeId);
+process.stdout.write(health.nodeId);
+JS
+}
+
+"$initial" install --bundle "$bundle" > "$work/health.json"
+node_id="$(read_health "$work/health.json" 1.0.0)"
+"$installed" stop
+"$installed" start > "$work/health.json"
+test "$(read_health "$work/health.json" 1.0.0)" = "$node_id"
+printf 'The installed Windows service restarted with its original data\n'
+
+"$installed" upgrade "$(cygpath -aw "$builds/appnode-2.0.0.exe")" > "$work/health.json"
+test "$(read_health "$work/health.json" 2.0.0)" = "$node_id"
+if "$installed" upgrade "$(cygpath -aw "$builds/appnode-3.0.0.exe")" > "$work/health.json" 2> "$work/upgrade.err"; then
+  printf 'The upgrade accepted a build that never answered\n' >&2
+  exit 1
+fi
+grep -q 'returned to the previous program' "$work/upgrade.err"
+"$installed" status > "$work/health.json"
+test "$(read_health "$work/health.json" 2.0.0)" = "$node_id"
+printf 'The failed upgrade restored the working version and its original data\n'
+
+"$initial" uninstall --purge
+test ! -e "$work/install/data"
+printf 'The isolated Windows database was removed by the installer\n'
