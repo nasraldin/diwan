@@ -116,7 +116,7 @@ Only an `active` account is chosen for a run or a fallback.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Enrolled: one-time token used, public key registered
+  [*] --> Enrolled: private key saved, token used, public key registered
   Enrolled --> offline
   offline --> Authenticating: outbound WebSocket opens
   Authenticating --> offline: signature wrong or no answer

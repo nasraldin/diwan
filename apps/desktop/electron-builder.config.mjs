@@ -181,6 +181,9 @@ export default {
     artifactName: `${FILE_NAME}-\${version}-linux-\${arch}.\${ext}`,
     maintainer: "Nasr Aldin <ns@nasraldin.com>",
   },
+  deb: {
+    recommends: ["libappindicator3-1", "libsecret-tools"],
+  },
   win: {
     icon: fileURLToPath(new URL("../../brand/desktop/windows/icon.ico", import.meta.url)),
     target: [{ target: storeVersion === undefined ? "nsis" : "appx", arch: ARCHS }],

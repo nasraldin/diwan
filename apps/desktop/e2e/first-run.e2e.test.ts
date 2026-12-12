@@ -1,4 +1,4 @@
-import { execFile, spawn } from "node:child_process";
+import { execFile, execFileSync, spawn } from "node:child_process";
 import { createHmac } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
@@ -740,6 +740,111 @@ describe("first run & sign-in", () => {
         async (appBridge) => (await appBridge.api.call("listWorkspaces")).body,
       );
       expect(saved).toEqual({ workspaces: [original] });
+    } finally {
+      await finish(app, dataDir);
+    }
+  }, 300_000);
+
+  it("checks local machine enrollment from the checklist using the current user's permissions", async () => {
+    const dataDir = await emptyAppDataDir();
+    let { app, page } = await launch(dataDir);
+    const copy = catalogs.en;
+    try {
+      const { serverUrl, accessToken } = await provisionOwnerAndWorkspace(page);
+      await close(app);
+      ({ app, page } = await launch(dataDir));
+      const password = page.locator('input[type="password"]');
+      await password.fill(OWNER.password);
+      await password.press("Enter");
+      await page.locator(".dw-app").waitFor();
+      await page.evaluate(() => {
+        (globalThis as unknown as { location: { hash: string } }).location.hash = "#/overview";
+      });
+
+      const runners = async () => {
+        const response = await fetch(`${serverUrl}/v1/runners`, {
+          headers: { authorization: `Bearer ${accessToken}` },
+        });
+        expect(response.status).toBe(200);
+        return RunnerList.parse(await response.json()).runners;
+      };
+      const home = join(dataDir, "checklist-runner");
+      const invalidHome = join(dataDir, "not-a-runner-folder");
+      await writeFile(invalidHome, "A regular file cannot hold the runner's database.");
+      const picker = await app.evaluateHandle(
+        ({ dialog }, [home, invalidHome]) => {
+          const original = Reflect.getOwnPropertyDescriptor(dialog, "showOpenDialog");
+          let calls = 0;
+          dialog.showOpenDialog = () => {
+            calls += 1;
+            if (calls === 1) return Promise.resolve({ canceled: true, filePaths: [] });
+            return Promise.resolve({
+              canceled: false,
+              filePaths: [calls === 2 ? invalidHome : home],
+            });
+          };
+          return {
+            calls: () => calls,
+            restore: () => {
+              if (original === undefined) Reflect.deleteProperty(dialog, "showOpenDialog");
+              else Reflect.defineProperty(dialog, "showOpenDialog", original);
+            },
+          };
+        },
+        [home, invalidHome] as const,
+      );
+      let machineId: string | undefined;
+      try {
+        const checklist = page.locator(".dw-setup");
+        const setUp = checklist.getByRole("button", {
+          name: copy["setup.machine.setUp"],
+          exact: true,
+        });
+        await setUp.click();
+        await expect.poll(() => picker.evaluate(({ calls }) => calls())).toBe(1);
+        await expect.poll(() => setUp.isEnabled()).toBe(true);
+        expect(await runners()).toEqual([]);
+
+        await setUp.click();
+        const error = checklist.getByText(copy["start.machineSetupFailed"], { exact: true });
+        await error.waitFor();
+        expect(await runners()).toEqual([]);
+
+        await setUp.click();
+        const elevatedWindows =
+          process.platform === "win32" &&
+          execFileSync(
+            "powershell.exe",
+            [
+              "-NoProfile",
+              "-NonInteractive",
+              "-Command",
+              "([Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)",
+            ],
+            { encoding: "utf8", windowsHide: true },
+          ).trim() === "True";
+        if (elevatedWindows) {
+          // Windows refuses to enable an agent with the elevated installer token.
+          await error.waitFor();
+          expect(await runners()).toEqual([]);
+        } else {
+          await expect
+            .poll(runners, { timeout: 45_000 })
+            .toMatchObject([{ state: "online", homeFolder: home }]);
+          const machine = (await runners())[0];
+          if (machine === undefined) throw new Error("The installed node did not list the runner");
+          machineId = machine.id;
+        }
+      } finally {
+        await picker.evaluate(({ restore }) => {
+          restore();
+        });
+        await picker.dispose();
+      }
+      await close(app);
+      expect(await runners()).toMatchObject(
+        machineId === undefined ? [] : [{ id: machineId, state: "online", homeFolder: home }],
+      );
     } finally {
       await finish(app, dataDir);
     }
