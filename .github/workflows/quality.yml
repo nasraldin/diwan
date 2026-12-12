@@ -164,9 +164,10 @@ jobs:
         working-directory: node
         run: |
           go run ./_tools/preparetemporal
-          go test -timeout 20m -coverprofile=windows.out ./cmd/appnode ./internal/local ./internal/runner/keystore ./internal/runner/outbox ./internal/supervisor/service
-          # Keep Linux's cross-package counts for shared files. Add the Windows-only sources.
-          awk 'NR == 1 || /_windows[.]go:/' windows.out > ../windows-coverage.out
+          go test -timeout 20m -coverprofile=../windows-coverage.out \
+            ./cmd/appnode ./internal/local ./internal/runner/keystore ./internal/runner/outbox \
+            ./internal/supervisor ./internal/supervisor/service
+          test -s ../windows-coverage.out
       - name: Check the preinstalled Node.js
         id: node
         shell: bash
