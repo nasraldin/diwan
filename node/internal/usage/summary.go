@@ -128,19 +128,23 @@ type WindowUse struct{ Tokens, MicroUSD *big.Int }
 
 // WindowDuration is a learned limit's window (5h, 7d, 30m) as a duration.
 func WindowDuration(window string) (time.Duration, error) {
-	if len(window) < 2 {
-		return 0, fmt.Errorf("usage: window %q", window)
+	if len(window) < 2 || window[0] < '1' || window[0] > '9' {
+		return 0, fmt.Errorf("usage: invalid window %q", window)
 	}
-	amount, err := strconv.ParseInt(window[:len(window)-1], 10, 64)
-	if err != nil || amount <= 0 {
-		return 0, fmt.Errorf("usage: window %q", window)
-	}
-	unit := 24 * time.Hour
+	var unit time.Duration
 	switch window[len(window)-1] {
 	case 'm':
 		unit = time.Minute
 	case 'h':
 		unit = time.Hour
+	case 'd':
+		unit = 24 * time.Hour
+	default:
+		return 0, fmt.Errorf("usage: invalid window unit in %q", window)
+	}
+	amount, err := strconv.ParseInt(window[:len(window)-1], 10, 64)
+	if err != nil || amount > math.MaxInt64/int64(unit) {
+		return 0, fmt.Errorf("usage: window %q does not fit a duration", window)
 	}
 	return time.Duration(amount) * unit, nil
 }

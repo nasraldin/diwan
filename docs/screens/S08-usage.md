@@ -50,6 +50,8 @@ Built in `apps/desktop` (`#/usage`, the sidebar's *Usage*) from section `109:387
 - The cost-by-run chart keeps distinct bars for successive runs on the same task. Each tooltip shows the cost of its run after the chart refreshes or reorders.
 - **Not in DIW-114** (DIW-507): the period filter (7 days, month, custom), the scope select, the cost-per-day chart, cost by project, budgets and *Budget reached*, the *Tasks done*, *Cost per task* and *Handoffs* KPIs and their deltas. Home's rail *Usage today* is built with this task ([S01](S01-home.md#implementation-diw-114)).
 
+An invalid or oversized stored limit window produces the usual Usage load error. The page keeps the last figures it received.
+
 Design questions for the owner (no frame shows these yet): the *Today* layout without the period filter and chart; *Runs today* as the main list; the copy for usage with no price and for a remaining not learned yet.
 
 ## Desktop UI on this branch
