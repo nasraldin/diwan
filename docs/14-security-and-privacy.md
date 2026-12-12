@@ -128,6 +128,7 @@ The packaged app ([03 §2.7b](03-architecture.md)) signs every Mach-O in it (Ele
   - `webauthn-origin.e2e.test.ts` runs Chromium's real WebAuthn on the page with no authenticator: the RP ID `diwan.localhost` is accepted from `https://app.diwan.localhost`, while `localhost`, an unrelated test domain with a deterministic lookup failure, and another subdomain are refused with `SecurityError`.
   - That Chromium refuses a custom-scheme origin (`diwan://`) and the RP ID `localhost` from `https://app.localhost` was a manual spike (DIW-111 HANDOFF), not a test.
 - **Recovery codes on the clipboard** (first run B1c *Copy*) are cleared after two minutes if the clipboard still holds them (`src/main/clipboard.ts`); the saved file is written 0600.
+- The macOS About window renders localized labels as text. Its clipboard and update commands accept requests from that window's top-level frame.
 
 ## Community and Enterprise security direction
 

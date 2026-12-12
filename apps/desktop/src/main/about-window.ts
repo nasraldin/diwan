@@ -227,7 +227,7 @@ function aboutHtml(input: {
     ${dateLine === "" ? "" : `<p class="date">${escape(dateLine)}</p>`}
     <div class="actions">
       <button type="button" class="secondary" id="check">${escape(labels.checkUpdates)}</button>
-      <button type="button" class="primary" id="copy">${escape(labels.copyVersion)}</button>
+      <button type="button" class="primary" id="copy" data-copied="${escape(labels.copied)}">${escape(labels.copyVersion)}</button>
     </div>
     <p class="copyright">${escape(labels.copyright)}</p>
   </main>
@@ -235,8 +235,8 @@ function aboutHtml(input: {
     const api = window.diwanAbout;
     const copy = document.getElementById("copy");
     const check = document.getElementById("check");
-    const copied = ${JSON.stringify(labels.copied)};
-    const copyLabel = ${JSON.stringify(labels.copyVersion)};
+    const copied = copy.dataset.copied;
+    const copyLabel = copy.textContent;
     copy.addEventListener("click", async () => {
       await api.copyVersionInfo();
       copy.textContent = copied;
@@ -301,11 +301,11 @@ export function showAboutWindow(options: AboutWindowOptions): void {
 
   ipcMain.removeHandler("app:about:copy-version");
   ipcMain.removeHandler("app:about:check-updates");
-  ipcMain.handle("app:about:copy-version", () => {
-    copy();
+  ipcMain.handle("app:about:copy-version", ({ senderFrame }) => {
+    if (!win.isDestroyed() && senderFrame === win.webContents.mainFrame) copy();
   });
-  ipcMain.handle("app:about:check-updates", () => {
-    checkUpdates();
+  ipcMain.handle("app:about:check-updates", ({ senderFrame }) => {
+    if (!win.isDestroyed() && senderFrame === win.webContents.mainFrame) checkUpdates();
   });
 
   win.on("closed", () => {
