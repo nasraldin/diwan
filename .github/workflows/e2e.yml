@@ -159,6 +159,12 @@ jobs:
           SCOPE: ${{ inputs.scope }}
         run: .github/scripts/desktop-affected.sh "$CHANGES" "$SCOPE" | tee -a "$GITHUB_OUTPUT"
 
+      - name: Verify the desktop session's Secret Service
+        if: steps.reach.outputs.run == 'true'
+        env:
+          APP_TEST_SECRET_SERVICE: "1"
+        run: go -C node test -count=1 -timeout 45s -run '^TestLinuxKeyringRoundTripInTheDesktopSession$' ./internal/runner/keystore
+
       - name: Build the desktop app and what it uses
         if: steps.reach.outputs.run == 'true'
         run: pnpm turbo run build --filter=@diwan/desktop...

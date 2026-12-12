@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Preserve queued runner events when restored outbox metadata names another run ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Keep the Assistant draft open when Enter confirms text in an input method ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Include UTC in the first-run timezone search and expose the highlighted option to screen readers during keyboard navigation ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Pressing Escape in the sign-in language menu closes the menu and preserves the selected sign-in method ([#162](https://github.com/nasraldin/diwan/pull/162)).

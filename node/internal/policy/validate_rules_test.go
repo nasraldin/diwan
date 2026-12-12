@@ -1,9 +1,45 @@
 package policy
 
 import (
+	"encoding/json"
 	"slices"
 	"testing"
 )
+
+func TestPolicyDecisionRequiresCompleteJSONDocuments(t *testing.T) {
+	const action = "task.create"
+	context, err := json.Marshal(projectContext(nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rules, err := json.Marshal([]any{rule(action, LevelProject, ModeAuto)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result := Decide(action, append(context, '\n'), append(rules, '\n')); result.Mode != ModeAuto || result.Refusal != nil {
+		t.Fatalf("well-formed JSON with trailing whitespace was refused: %+v", result)
+	}
+	for _, tc := range []struct {
+		path    string
+		context []byte
+		rules   []byte
+		code    RefusalCode
+	}{
+		{"context", append(context, "\n{}"...), rules, RefusalInvalidContext},
+		{"rules", context, append(rules, "\n[]"...), RefusalInvalidPolicy},
+	} {
+		t.Run(tc.path, func(t *testing.T) {
+			result := Decide(action, tc.context, tc.rules)
+			if result.Mode != ModeOff || result.RuleID != nil || result.Refusal == nil || result.Refusal.Code != tc.code {
+				t.Fatalf("extra JSON must refuse the decision: %+v", result)
+			}
+			want := RefusalIssue{Path: tc.path, MessageKey: invalidTypeIssue}
+			if !slices.Contains(result.Refusal.Issues, want) {
+				t.Fatalf("issues = %+v, want %+v", result.Refusal.Issues, want)
+			}
+		})
+	}
+}
 
 func TestRejectsInvalidConditionValuesInsteadOfDroppingThem(t *testing.T) {
 	tests := []struct {

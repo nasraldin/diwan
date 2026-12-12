@@ -2,12 +2,14 @@ package keystore
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 	"testing"
+	"time"
 )
 
 // roundTrip is keystore.test.ts's round trip, run against every store.
@@ -93,6 +95,19 @@ func TestMacKeychainRoundTripsThroughARealThrowawayKeychainTheSecretNeverInArgum
 		t.Fatalf("unlock-keychain: %v: %s", err, out)
 	}
 	roundTrip(t, NewMacKeychain("test.runner", path))
+}
+
+func TestLinuxKeyringRoundTripInTheDesktopSession(t *testing.T) {
+	if runtime.GOOS != "linux" || os.Getenv("APP_TEST_SECRET_SERVICE") != "1" {
+		t.Skip("requires the Linux desktop session's Secret Service")
+	}
+	store := NewSecretService("diwan-ci-probe-" + rand.Text())
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		_ = store.Delete(ctx, "key-test")
+	})
+	roundTrip(t, store)
 }
 
 func TestOpenUsesTheOSKeychainUnlessTheFileStoreIsChosen(t *testing.T) {

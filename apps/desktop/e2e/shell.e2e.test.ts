@@ -1101,16 +1101,20 @@ describe("desktop shell", () => {
       await page.getByRole("heading", { name: "Running now" }).waitFor();
       await page.locator(".dw-toolbar-assistant").click();
       const assistant = page.locator(".dw-side-panel");
-      await assistant.getByPlaceholder(copy["assistant.placeholder"]).fill("What did I spend?");
-      await assistant.getByRole("button", { name: copy["assistant.send"], exact: true }).click();
-      await assistant.getByText(copy["assistant.local.unavailable"], { exact: true }).waitFor();
-      expect(
-        await assistant.getByRole("button", { name: copy["nav.usage"], exact: true }).count(),
-      ).toBe(0);
-      await assistant
-        .locator(".dw-side-panel__win-actions")
-        .getByRole("button", { name: copy["common.close"], exact: true })
-        .click();
+      try {
+        await assistant.getByPlaceholder(copy["assistant.placeholder"]).fill("What did I spend?");
+        await assistant.getByRole("button", { name: copy["assistant.send"], exact: true }).click();
+        const reply = assistant.locator(".dw-assistant-msg").filter({
+          has: page.getByText(copy["assistant.local.unavailable"], { exact: true }),
+        });
+        await reply.waitFor();
+        expect(await reply.getByRole("button").count()).toBe(0);
+      } finally {
+        await assistant
+          .locator(".dw-side-panel__win-actions")
+          .getByRole("button", { name: copy["common.close"], exact: true })
+          .click();
+      }
       await openDesktopPage("#/system");
       await api.getByText(copy["system.offline"], { exact: true }).waitFor();
       await page.getByRole("tabpanel").getByRole("alert").waitFor();

@@ -72,6 +72,8 @@ Use the versions declared in `.nvmrc`, `.go-version`, and `packageManager` in `p
 
 Run the built AppImage directly in the guest's graphical session. Packaging uses electron-builder's pinned static AppImage runtime on both x64 and ARM64. The desktop account needs access to `/dev/fuse` for the mount.
 
+The Linux desktop job checks its signed-in user's Secret Service before launching Electron. The test uses the runner's real keyring adapter to write, read, replace and remove a disposable item. Run the same check with `APP_TEST_SECRET_SERVICE=1 go -C node test -count=1 -timeout 45s -run '^TestLinuxKeyringRoundTripInTheDesktopSession$' ./internal/runner/keystore` from the runner's graphical session.
+
 For the Ubuntu ARM64 desktop on the Mac, follow the [QEMU runner setup](../../.github/runners/qemu/README.md) and use the prepared `ci-linux-desktop-base`. Its saved disk starts with fresh firmware settings so QEMU uses the cloud image's boot path. Verify that its next job reports Ubuntu 26.04.1 LTS.
 
 ## Windows guests

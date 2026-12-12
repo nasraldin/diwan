@@ -61,15 +61,19 @@ func toJSON(v any) ([]byte, error) {
 	}
 }
 
+func decodePolicyJSON(data []byte, dest any) bool {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	return decoder.Decode(dest) == nil && len(bytes.Trim(data[decoder.InputOffset():], " \t\r\n")) == 0
+}
+
 func readableRisk(context any) *Risk {
 	raw, err := toJSON(context)
 	if err != nil {
 		return nil
 	}
 	var m map[string]any
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.UseNumber()
-	if err := dec.Decode(&m); err != nil {
+	if !decodePolicyJSON(raw, &m) {
 		return nil
 	}
 	r, ok := m["risk"].(string)
@@ -264,9 +268,7 @@ func parseRules(raw any) ([]PolicyRule, []parseIssue) {
 		return nil, []parseIssue{issue("rules", invalidTypeIssue)}
 	}
 	var arr []any
-	dec := json.NewDecoder(bytes.NewReader(data))
-	dec.UseNumber()
-	if err := dec.Decode(&arr); err != nil {
+	if !decodePolicyJSON(data, &arr) {
 		return nil, []parseIssue{issue("rules", invalidTypeIssue)}
 	}
 	rules := make([]PolicyRule, 0, len(arr))

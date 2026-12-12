@@ -42,6 +42,7 @@ stateDiagram-v2
 | A replayed event (same or lower `seq`) changes nothing | `lastEventSeq` |
 | Outbox writes sync file contents on every platform. Windows uses NTFS journaling for directory changes | `durability.syncDirectory`, `syncDir` |
 | On shutdown the runner drains queued acknowledgements and waits for outbox removals before it can reopen the same data | `RunnerConnection.stop`, `Outbox.release` |
+| On recovery the Go runner checks that each outbox folder agrees with its run metadata. A mismatch stops the load and preserves the queued events for repair | `outbox.Open`, `readMeta` |
 | Resume or retry needs the machine to be done with the run, and is refused on a removed machine (`run_machine_removed`) | `resumeRun` in `routes/runs.ts` |
 | Resume creates a new run (`handoffFrom` = the old run, same branch and checkpoint) and ends the old one as `handed_off`; if the new run cannot be sent, the old run goes back to how it was | `resumeRun` |
 | `queued` exists for the planned dispatcher; nothing creates a queued run yet | `runs.create` starts at `starting` |

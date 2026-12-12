@@ -1,19 +1,12 @@
 package policy
 
-import (
-	"bytes"
-	"encoding/json"
-)
-
 func contextMap(raw any) (map[string]any, []parseIssue) {
 	data, err := toJSON(raw)
 	if err != nil || raw == nil {
 		return nil, []parseIssue{issue("context", invalidTypeIssue)}
 	}
 	var m map[string]any
-	dec := json.NewDecoder(bytes.NewReader(data))
-	dec.UseNumber()
-	if err := dec.Decode(&m); err != nil || m == nil {
+	if !decodePolicyJSON(data, &m) || m == nil {
 		return nil, []parseIssue{issue("context", invalidTypeIssue)}
 	}
 	allowed := map[string]bool{
