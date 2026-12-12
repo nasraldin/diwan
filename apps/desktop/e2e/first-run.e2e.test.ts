@@ -508,6 +508,30 @@ describe("first run & sign-in", () => {
       await form.getByText("I’ve saved my recovery codes somewhere safe", { exact: true }).click();
       await next.click();
 
+      const timezone = form.getByRole("combobox", { name: "Timezone", exact: true });
+      await timezone.fill("no timezone by this name");
+      const zones = form.getByRole("listbox", { name: "World timezones" });
+      await zones.getByText("No matching timezones", { exact: true }).waitFor();
+      await timezone.press("Escape");
+      await zones.waitFor({ state: "hidden" });
+      expect(await timezone.evaluate(isFocused)).toBe(true);
+      await timezone.press("ArrowDown");
+      const options = zones.getByRole("option");
+      await options.first().waitFor();
+      await timezone.press("ArrowDown");
+      const nextOption = await options.nth(1).getAttribute("id");
+      expect(nextOption).toBeTruthy();
+      expect(await timezone.getAttribute("aria-activedescendant")).toBe(nextOption);
+      await timezone.press("ArrowUp");
+      expect(await timezone.getAttribute("aria-activedescendant")).toBe(
+        await options.first().getAttribute("id"),
+      );
+      await timezone.fill("Tokyo");
+      await zones.getByRole("option", { name: /Asia\/Tokyo/u }).waitFor();
+      await timezone.press("Enter");
+      await zones.waitFor({ state: "hidden" });
+      expect(await timezone.inputValue()).toBe("Asia/Tokyo");
+
       await form.getByText("Custom", { exact: true }).click();
       const customDays = form.getByRole("group", { name: "Days you work" });
       for (const day of ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"]) {
@@ -554,6 +578,7 @@ describe("first run & sign-in", () => {
 
       expect(await owner(page)).toMatchObject({
         preferredName: "Release engineer",
+        timezone: "Asia/Tokyo",
         workingHours: { days: [2, 4], start: "09:00", end: "18:00" },
         updatePreference: "needs_me_only",
       });

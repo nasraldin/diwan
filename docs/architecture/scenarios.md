@@ -43,6 +43,8 @@ sequenceDiagram
   Node-->>App: session tokens
   Owner->>App: set up passkey or skip (B1b)
   Owner->>App: confirm recovery codes are saved (B1c)
+  Owner->>App: choose timezone and working hours (B2)
+  App->>Node: save profile preferences
   Owner->>App: create workspace (B3)
   App->>Node: save workspace
   App->>App: quit

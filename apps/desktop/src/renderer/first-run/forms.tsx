@@ -644,10 +644,20 @@ function TimezoneSelect({
     }
     return zones.filter((zone) => zone.search.includes(needle)).slice(0, 80);
   }, [zones, query, value]);
+  const activeZone = filtered[highlight];
+  const activeOptionId =
+    open && activeZone !== undefined ? `${listId}-${activeZone.id}` : undefined;
 
   useEffect(() => {
     setHighlight(0);
   }, [filtered]);
+
+  useEffect(() => {
+    if (activeOptionId === undefined) return;
+    containerRef.current?.ownerDocument
+      .getElementById(activeOptionId)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [activeOptionId]);
 
   useEffect(() => {
     if (!open) return;
@@ -682,7 +692,8 @@ function TimezoneSelect({
         dir="ltr"
         role="combobox"
         aria-expanded={open}
-        aria-controls={listId}
+        aria-controls={open ? listId : undefined}
+        aria-activedescendant={activeOptionId}
         aria-autocomplete="list"
         spellCheck={false}
         autoComplete="off"
@@ -719,7 +730,7 @@ function TimezoneSelect({
           if (event.key === "ArrowDown") {
             event.preventDefault();
             if (!open) setOpen(true);
-            else setHighlight((i) => Math.min(filtered.length - 1, i + 1));
+            else if (filtered.length > 0) setHighlight((i) => Math.min(filtered.length - 1, i + 1));
           } else if (event.key === "ArrowUp") {
             event.preventDefault();
             setHighlight((i) => Math.max(0, i - 1));
@@ -760,8 +771,9 @@ function TimezoneSelect({
                 return (
                   <li
                     key={zone.id}
+                    id={`${listId}-${zone.id}`}
                     role="option"
-                    aria-selected={selected}
+                    aria-selected={active}
                     className="dw-fr-tz__option"
                     data-active={active || undefined}
                     data-selected={selected || undefined}

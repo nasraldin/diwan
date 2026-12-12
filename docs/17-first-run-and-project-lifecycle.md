@@ -77,6 +77,8 @@ Only **one owner** exists per Diwan server. There is no sign-up after that.
 ### B2 · About you
 Timezone (auto-detected) · working hours (default 09:00–18:00, Sun–Thu or Mon–Fri selectable) → quiet hours default = outside working hours · update preference (*Only what needs me* / *Balanced* / *Everything*) → initial notification routing preset.
 
+The timezone search keeps focus in the text field and exposes the highlighted suggestion while you move through the list with the arrow keys. Enter chooses the suggestion and Escape closes the list.
+
 ### B3 · First workspace
 Name, colour, icon, default autonomy preset (Supervised / **Balanced** / Autopilot).
 On **Create**, the user lands on the workspace **Overview** (S14) with the setup checklist.
