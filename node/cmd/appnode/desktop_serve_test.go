@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -108,6 +109,33 @@ func TestDesktopBindConflictReleasesTheLocalEndpointForTheNextStart(t *testing.T
 	}
 	if restartedID, err := service.ReadNodeID(cfg.Data); err != nil || restartedID != id {
 		t.Fatalf("after restart the persisted identity changed: %v", err)
+	}
+
+	t.Run("a competing launch keeps the recovered database and identity available", func(t *testing.T) {
+		checkCompetingDesktopStart(t, ctx, cfg, localClient, id)
+	})
+}
+
+func checkCompetingDesktopStart(t *testing.T, ctx context.Context, cfg service.Config, client *http.Client, id string) {
+	t.Helper()
+	runDir := supervisor.NewLayout(cfg.Data).RunDir
+	before := supervisor.RecordFiles(runDir, "postgres")
+	if len(before) != 1 {
+		t.Fatalf("expected one PostgreSQL process record, got %d", len(before))
+	}
+	record, ok := supervisor.ReadRecord(before[0])
+	if !ok || !supervisor.SameProcess(ctx, record.Identity) {
+		t.Fatal("the recorded PostgreSQL process is not running")
+	}
+
+	if err := serve(ctx, cfg); err == nil || !strings.Contains(err.Error(), string(supervisor.CodeDataDirLocked)) {
+		t.Fatalf("second node did not report the locked data folder: %v", err)
+	}
+	if !supervisor.SameProcess(ctx, record.Identity) || !databaseReadyAt(t, ctx, client, "http://localhost") {
+		t.Fatal("the second node disturbed the running node or its PostgreSQL process")
+	}
+	if current, err := service.ReadNodeID(cfg.Data); err != nil || current != id {
+		t.Fatalf("the second node disturbed the persisted identity: %v", err)
 	}
 }
 
