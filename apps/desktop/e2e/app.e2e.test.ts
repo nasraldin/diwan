@@ -126,14 +126,17 @@ it.runIf(process.platform === "darwin")(
       await expect
         .poll(
           () =>
-            app.evaluate(({ Menu }, [aboutLabel, updatesLabel]) => {
-              return (
-                Menu.getApplicationMenu()?.items.some((item) => {
-                  const labels = item.submenu?.items.map((option) => option.label);
-                  return labels?.includes(aboutLabel) && labels.includes(updatesLabel);
-                }) ?? false
-              );
-            }, [about, updates] as const),
+            app.evaluate(
+              ({ Menu }, [aboutLabel, updatesLabel]) => {
+                return (
+                  Menu.getApplicationMenu()?.items.some((item) => {
+                    const labels = item.submenu?.items.map((option) => option.label);
+                    return labels?.includes(aboutLabel) && labels.includes(updatesLabel);
+                  }) ?? false
+                );
+              },
+              [about, updates] as const,
+            ),
           { timeout: CHECKS_MS },
         )
         .toBe(true);
