@@ -6,6 +6,8 @@ import (
 	"slices"
 	"testing"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 // The four findings of the security review of DIW-956, each as refusal tests.
@@ -330,6 +332,61 @@ func inviterCheckedOnAccept(t *testing.T) {
 	// Lowered without ChangeRole (another path): the invitation is still open, and refused.
 	if _, err := p.e.pool.Exec(t.Context(), `UPDATE users SET role = 'viewer' WHERE id = $1`, p.admin); err != nil {
 		t.Fatal(err)
+	}
+	unusable(t, accept(t, p.e, inv.Token))
+}
+
+func TestDemotionRollsBackWhenInvitationRevocationFails(t *testing.T) {
+	p := newPeople(t)
+	ctx := t.Context()
+	inv, err := p.e.svc.Invite(ctx, p.admin, "new@example.com", RoleMember)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.e.pool.Exec(ctx, `ALTER TABLE invitations ADD CONSTRAINT refuse_revocation CHECK (revoked_at IS NULL) NOT VALID`); err != nil {
+		t.Fatal(err)
+	}
+	_, err = p.e.svc.ChangeRole(ctx, p.owner, p.admin, RoleMember)
+	var refusal *pgconn.PgError
+	if !errors.As(err, &refusal) || refusal.ConstraintName != "refuse_revocation" {
+		t.Fatalf("the database did not refuse revocation: %v", err)
+	}
+	if err := accept(t, p.e, inv.Token); err != nil {
+		t.Fatalf("the failed change deprived the Admin's existing invitation of authority: %v", err)
+	}
+}
+
+func TestRemovalRollsBackWhenSessionRevocationFails(t *testing.T) {
+	p := newPeople(t)
+	ctx := t.Context()
+	inv, err := p.e.svc.Invite(ctx, p.admin, "new@example.com", RoleMember)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.e.pool.Exec(ctx, `ALTER TABLE sessions ADD CONSTRAINT refuse_session_revocation CHECK (revoked_at IS NULL) NOT VALID`); err != nil {
+		t.Fatal(err)
+	}
+	var refusal *pgconn.PgError
+	if err := p.e.svc.RemoveUser(ctx, p.owner, p.admin); !errors.As(err, &refusal) || refusal.ConstraintName != "refuse_session_revocation" {
+		t.Fatalf("the database did not refuse session revocation: %v", err)
+	}
+	if !p.e.live(t, p.adminIn.Tokens.AccessToken) || p.e.streams.deviceClosed(p.adminIn.Device.ID) {
+		t.Fatal("the rolled-back removal ended the Admin's session or stream")
+	}
+	devices, err := p.e.svc.ListDevices(ctx, p.admin)
+	if err != nil || !slices.ContainsFunc(devices, func(d Device) bool {
+		return d.ID == p.adminIn.Device.ID && d.RevokedAt == nil
+	}) {
+		t.Fatalf("the rolled-back removal did not retain the Admin's device: %v", err)
+	}
+	if _, err := p.e.pool.Exec(ctx, `ALTER TABLE sessions DROP CONSTRAINT refuse_session_revocation`); err != nil {
+		t.Fatal(err)
+	}
+	if err := p.e.svc.RemoveUser(ctx, p.owner, p.admin); err != nil {
+		t.Fatal(err)
+	}
+	if p.e.live(t, p.adminIn.Tokens.AccessToken) || !p.e.streams.deviceClosed(p.adminIn.Device.ID) {
+		t.Fatal("the committed removal did not end the Admin's session and stream")
 	}
 	unusable(t, accept(t, p.e, inv.Token))
 }
