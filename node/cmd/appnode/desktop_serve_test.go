@@ -97,24 +97,7 @@ func TestDesktopBindConflictReleasesTheLocalEndpointForTheNextStart(t *testing.T
 	if err := occupied.Close(); err != nil {
 		t.Fatal(err)
 	}
-	nodeCtx, stop := context.WithCancel(ctx)
-	stopped := make(chan struct{})
-	var serveErr error
-	go func() {
-		defer close(stopped)
-		serveErr = serve(nodeCtx, cfg)
-	}()
-	defer func() {
-		stop()
-		select {
-		case <-stopped:
-			if serveErr != nil {
-				t.Errorf("restart failed: %v", serveErr)
-			}
-		case <-time.After(15 * time.Second):
-			t.Error("restarted node did not shut down")
-		}
-	}()
+	stopped := startDesktopTestNode(t, ctx, func(ctx context.Context) error { return serve(ctx, cfg) })
 	localClient := local.Client(endpoint, 3*time.Second)
 	defer localClient.CloseIdleConnections()
 	awaitDesktopHealth(t, ctx, localClient, stopped)
@@ -126,6 +109,29 @@ func TestDesktopBindConflictReleasesTheLocalEndpointForTheNextStart(t *testing.T
 	if restartedID, err := service.ReadNodeID(cfg.Data); err != nil || restartedID != id {
 		t.Fatalf("after restart the persisted identity changed: %v", err)
 	}
+}
+
+func startDesktopTestNode(t *testing.T, ctx context.Context, run func(context.Context) error) <-chan struct{} {
+	t.Helper()
+	nodeCtx, stop := context.WithCancel(ctx)
+	stopped := make(chan struct{})
+	var serveErr error
+	go func() {
+		defer close(stopped)
+		serveErr = run(nodeCtx)
+	}()
+	t.Cleanup(func() {
+		stop()
+		select {
+		case <-stopped:
+			if serveErr != nil {
+				t.Errorf("node stopped: %v", serveErr)
+			}
+		case <-time.After(30 * time.Second):
+			t.Error("test node did not shut down")
+		}
+	})
+	return stopped
 }
 
 // Use an alias on Unix to exercise the same argv comparison as a macOS /var data folder.

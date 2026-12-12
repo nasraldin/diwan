@@ -8,7 +8,6 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"path/filepath"
 	"syscall"
 	"testing"
 	"time"
@@ -31,23 +30,8 @@ import (
 func TestServeCommandBringsUpAMigratedDesktopNode(t *testing.T) {
 	cfg := installedDesktopConfig(t)
 	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
-	done := make(chan struct{})
-	var serveErr error
-	go func() {
-		defer close(done)
-		serveErr = serveCommand(ctx, nil, io.Discard)
-	}()
-	defer func() {
-		cancel()
-		select {
-		case <-done:
-			if serveErr != nil {
-				t.Errorf("serve stopped: %v", serveErr)
-			}
-		case <-time.After(30 * time.Second):
-			t.Error("node did not stop after cancellation")
-		}
-	}()
+	defer cancel()
+	done := startDesktopTestNode(t, ctx, func(ctx context.Context) error { return serveCommand(ctx, nil, io.Discard) })
 	transport := &http.Transport{DialContext: desktopDial(cfg)}
 	defer transport.CloseIdleConnections()
 	client := &http.Client{Transport: transport, Timeout: 5 * time.Second}
