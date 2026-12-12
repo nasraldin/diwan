@@ -60,6 +60,20 @@ printf 'The installed node service restarted with its original data\n'
 
 "$installed" upgrade "$second" > "$work/health.json"
 test "$(read_health "$work/health.json" 2.0.0)" = "$node_id"
+previous="$work/install/program/appnode.previous$extension"
+mv "$previous" "$work/previous-build$extension"
+mkdir "$previous"
+if "$installed" upgrade "$second" > "$work/health.json" 2> "$work/upgrade.err"; then
+  printf 'The upgrade accepted an unusable backup path\n' >&2
+  exit 1
+fi
+grep -q 'could not save the current program' "$work/upgrade.err"
+"$installed" status > "$work/health.json"
+test "$(read_health "$work/health.json" 2.0.0)" = "$node_id"
+rmdir "$previous"
+mv "$work/previous-build$extension" "$previous"
+printf 'An unavailable backup path left the current service answering\n'
+
 if "$installed" upgrade "$broken" > "$work/health.json" 2> "$work/upgrade.err"; then
   printf 'The upgrade accepted a build that never answered\n' >&2
   exit 1

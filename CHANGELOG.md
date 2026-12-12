@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Restart the installed node when an upgrade cannot save the running program, so the same version and data remain available ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Scope version copying and update prompts to the macOS About window ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Preserve a run's assignment when its events or completion commit as the node handles a concurrent runner refusal ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Reject malformed owner setup and runner registration requests before spending a one-time code ([#162](https://github.com/nasraldin/diwan/pull/162)).

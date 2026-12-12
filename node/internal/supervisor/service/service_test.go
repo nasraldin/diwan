@@ -299,6 +299,56 @@ func TestUpgradeRefusesAProgramThatDoesNotRun(t *testing.T) {
 	}
 }
 
+func TestUpgradeRestartsTheCurrentServiceWhenItsProgramCannotBeMoved(t *testing.T) {
+	in, progs := fixture(t)
+	ctx := t.Context()
+	t.Cleanup(func() { _ = in.manager.stop(context.Background()) })
+	before, err := in.Install(ctx, InstallOptions{Program: program(t, progs, "1.0.0")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(in.Paths.Previous(), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	next := program(t, progs, "2.0.0")
+
+	// The caller's deadline expires while the blocked filesystem move is retried.
+	upgrade, cancel := context.WithTimeout(ctx, time.Second)
+	defer cancel()
+	if _, err := in.Upgrade(upgrade, next); err == nil {
+		t.Fatal("the upgrade replaced a directory with the saved program")
+	}
+	if after := in.Status(ctx); !after.Answers || after.Version != before.Version || after.NodeID != before.NodeID {
+		t.Fatalf("the failed upgrade did not restore the running service: %+v", after)
+	}
+	if err := os.Remove(in.Paths.Previous()); err != nil {
+		t.Fatal(err)
+	}
+	if after, err := in.Upgrade(ctx, next); err != nil || after.Version != "2.0.0" || after.NodeID != before.NodeID {
+		t.Fatalf("retry after restoring the install directory: %+v, %v", after, err)
+	}
+}
+
+func TestUpgradeRestoresThePreviousProgramAfterTheCallerTimesOut(t *testing.T) {
+	in, progs := fixture(t)
+	ctx := t.Context()
+	t.Cleanup(func() { _ = in.manager.stop(context.Background()) })
+	before, err := in.Install(ctx, InstallOptions{Program: program(t, progs, "1.0.0")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	broken := program(t, progs, "2.0.0-broken")
+	upgrade, cancel := context.WithTimeout(ctx, time.Second)
+	defer cancel()
+	_, err = in.Upgrade(upgrade, broken)
+	if err == nil || !strings.Contains(err.Error(), "returned to the previous program") {
+		t.Fatalf("the upgrade did not report a successful rollback: %v", err)
+	}
+	if after := in.Status(ctx); !after.Answers || after.Version != before.Version || after.NodeID != before.NodeID {
+		t.Fatalf("the expired upgrade did not restore the running service: %+v", after)
+	}
+}
+
 // Removal never runs a program found in the data folder: whoever can write the data folder could
 // otherwise make a command with more rights (an administrator's, the system's) run theirs. A
 // leftover PostgreSQL is stopped only by signalling the process the node recorded.

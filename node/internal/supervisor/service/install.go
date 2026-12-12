@@ -238,9 +238,11 @@ func (in *Installation) Stop(ctx context.Context) error { return in.manager.stop
 // program answers with its own version. When it does not, the previous program is put back and
 // started again, and the error says so.
 func (in *Installation) Upgrade(ctx context.Context, program string) (Health, error) {
-	if st, err := in.manager.state(ctx); err != nil {
+	st, err := in.manager.state(ctx)
+	if err != nil {
 		return Health{}, err
-	} else if st == StateNotInstalled {
+	}
+	if st == StateNotInstalled {
 		return Health{}, errNotInstalled
 	}
 	want, err := programVersion(ctx, program)
@@ -258,9 +260,7 @@ func (in *Installation) Upgrade(ctx context.Context, program string) (Health, er
 		return Health{}, err
 	}
 	in.stopLeftovers(ctx)
-	// A rename, not a copy, keeps the previous program exactly as it was (Windows cannot replace
-	// a program while it runs, which is why the service is stopped first).
-	if err := settle(ctx, func() error { return os.Rename(in.Paths.Executable(), in.Paths.Previous()) }); err != nil {
+	if err := in.saveCurrentProgram(ctx, st); err != nil {
 		return Health{}, err
 	}
 	if err := copyFile(program, in.Paths.Executable()); err != nil {
@@ -279,8 +279,31 @@ func (in *Installation) Upgrade(ctx context.Context, program string) (Health, er
 	return Health{}, fmt.Errorf("service: %s did not start (%w): returned to the previous program", want, failed)
 }
 
+// If the filesystem refuses the move, the current program is still in place. Restore the
+// running service before returning the error, even when the upgrade deadline has elapsed.
+func (in *Installation) saveCurrentProgram(ctx context.Context, before State) error {
+	err := settle(ctx, func() error { return os.Rename(in.Paths.Executable(), in.Paths.Previous()) })
+	if err == nil {
+		return nil
+	}
+	moveErr := fmt.Errorf("service: could not save the current program: %w", err)
+	if before != StateRunning {
+		return moveErr
+	}
+	ctx, cancel := in.upgradeRecoveryContext(ctx)
+	defer cancel()
+	_, restartErr := in.Start(ctx)
+	return errors.Join(moveErr, restartErr)
+}
+
+func (in *Installation) upgradeRecoveryContext(ctx context.Context) (context.Context, context.CancelFunc) {
+	return context.WithTimeout(context.WithoutCancel(ctx), time.Minute+in.Ready)
+}
+
 // rollBack puts the previous program back and starts it; nil when it answers again.
 func (in *Installation) rollBack(ctx context.Context) error {
+	ctx, cancel := in.upgradeRecoveryContext(ctx)
+	defer cancel()
 	_ = in.manager.stop(ctx)
 	in.stopLeftovers(ctx)
 	if err := settle(ctx, func() error { return os.Rename(in.Paths.Previous(), in.Paths.Executable()) }); err != nil {
