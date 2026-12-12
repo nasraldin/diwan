@@ -151,6 +151,7 @@ Every change people using the app would notice, newest first. The format follows
 
 - The node uses its database connection pool for health checks, so a temporary failure to open new database connections does not report an outage while the existing connections still work ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - On Windows, node startup recovers if the previous node stopped while PostgreSQL was creating its database for the first time ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- The node can start PostgreSQL when its data folder is reached through a filesystem alias, including macOS temporary folders ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - A supervised PostgreSQL restart keeps the address used by the running node, so its API and event listener can reconnect when the database returns ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Home’s activity example keeps run controls reachable when the Side Workspace reduces the space beside them ([#162](https://github.com/nasraldin/diwan/pull/162)).
 

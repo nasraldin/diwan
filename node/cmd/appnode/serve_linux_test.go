@@ -24,7 +24,6 @@ import (
 	"node/internal/gen/app/owner/v1/ownerv1connect"
 	"node/internal/local"
 	"node/internal/supervisor"
-	"node/internal/supervisor/pgdist"
 	"node/internal/supervisor/service"
 )
 
@@ -146,22 +145,7 @@ func installedDesktopConfig(t *testing.T) service.Config {
 	if err != nil {
 		t.Fatal(err)
 	}
-	layout := supervisor.NewLayout(in.Paths.Data)
-	if err := layout.Prepare(); err != nil {
-		t.Fatal(err)
-	}
-	name, ok := pgdist.Archive()
-	if !ok {
-		t.Fatal("no PostgreSQL archive for this system")
-	}
-	cache, err := os.UserCacheDir()
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, err = pgdist.Install(t.Context(), filepath.Join(layout.Postgres, "bin-"+pgdist.Version+"-"+name), filepath.Join(cache, "appnode-tests"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	prepareDesktopPostgres(t, in.Paths.Data)
 	cfg := service.Config{Data: in.Paths.Data, Local: local.Default(in.Paths.Data).Path, RPID: "localhost", Origins: []string{"http://localhost"}}
 	raw, err := json.Marshal(cfg)
 	if err != nil {
@@ -174,42 +158,4 @@ func installedDesktopConfig(t *testing.T) service.Config {
 		t.Fatal(err)
 	}
 	return cfg
-}
-
-func awaitDesktopHealth(t *testing.T, ctx context.Context, client *http.Client, done <-chan struct{}) {
-	t.Helper()
-	ticks := time.NewTicker(100 * time.Millisecond)
-	defer ticks.Stop()
-	for {
-		select {
-		case <-done:
-			t.Fatal("serve stopped before health was ready")
-		case <-ctx.Done():
-			t.Fatal("node did not become healthy")
-		case <-ticks.C:
-			if desktopDatabaseReady(t, ctx, client) {
-				return
-			}
-		}
-	}
-}
-
-func desktopDatabaseReady(t *testing.T, ctx context.Context, client *http.Client) bool {
-	t.Helper()
-	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
-	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://localhost/v1/health", nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	res, err := client.Do(req)
-	if err != nil {
-		return false
-	}
-	defer func() { _ = res.Body.Close() }()
-	var health struct{ Status, Database string }
-	if err := json.NewDecoder(res.Body).Decode(&health); err != nil {
-		t.Fatal(err)
-	}
-	return res.StatusCode == http.StatusOK && health.Status == "ok" && health.Database == "up"
 }

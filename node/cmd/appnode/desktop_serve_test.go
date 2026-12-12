@@ -3,15 +3,21 @@ package main
 import (
 	"context"
 	"crypto/rand"
+	"encoding/json"
 	"errors"
 	"io"
 	"log/slog"
 	"net"
 	"net/http"
+	"os"
+	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 
 	"node/internal/local"
+	"node/internal/supervisor"
+	"node/internal/supervisor/pgdist"
 	"node/internal/supervisor/service"
 )
 
@@ -60,13 +66,15 @@ func TestDesktopListenersServeUntilNodeShutdown(t *testing.T) {
 }
 
 func TestDesktopBindConflictReleasesTheLocalEndpointForTheNextStart(t *testing.T) {
-	ctx := t.Context()
-	cfg := service.Config{Data: t.TempDir()}
+	cfg := service.Config{Data: desktopTestDataFolder(t)}
 	endpoint := local.Default(cfg.Data)
 	if endpoint.Network == "npipe" {
 		endpoint.Path += "-" + rand.Text()
 	}
 	cfg.Local = endpoint.String()
+	prepareDesktopPostgres(t, cfg.Data)
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
+	defer cancel()
 	occupied, err := (&net.ListenConfig{}).Listen(ctx, "tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
@@ -74,21 +82,123 @@ func TestDesktopBindConflictReleasesTheLocalEndpointForTheNextStart(t *testing.T
 	defer func() { _ = occupied.Close() }()
 	cfg.Listen = occupied.Addr().String()
 
-	listeners, err := openListeners(ctx, cfg)
-	defer closeListeners(listeners)
 	var bindError *net.OpError
-	if !errors.As(err, &bindError) || bindError.Op != "listen" || bindError.Net != "tcp" || len(listeners) != 0 {
-		t.Fatalf("occupied port returned %d listeners and error %v", len(listeners), err)
+	if err := serve(ctx, cfg); !errors.As(err, &bindError) || bindError.Op != "listen" || bindError.Net != "tcp" {
+		t.Fatalf("startup with an occupied TCP port returned %v", err)
+	}
+	id, err := service.ReadNodeID(cfg.Data)
+	if err != nil || id == "" {
+		t.Fatalf("node identity after the failed startup: %v", err)
+	}
+	runDir := supervisor.NewLayout(cfg.Data).RunDir
+	if records := supervisor.RecordFiles(runDir, "postgres"); len(records) != 0 {
+		t.Fatal("failed startup left PostgreSQL running")
 	}
 	if err := occupied.Close(); err != nil {
 		t.Fatal(err)
 	}
-	listeners, err = openListeners(ctx, cfg)
+	nodeCtx, stop := context.WithCancel(ctx)
+	stopped := make(chan struct{})
+	var serveErr error
+	go func() {
+		defer close(stopped)
+		serveErr = serve(nodeCtx, cfg)
+	}()
+	defer func() {
+		stop()
+		select {
+		case <-stopped:
+			if serveErr != nil {
+				t.Errorf("restart failed: %v", serveErr)
+			}
+		case <-time.After(15 * time.Second):
+			t.Error("restarted node did not shut down")
+		}
+	}()
+	localClient := local.Client(endpoint, 3*time.Second)
+	defer localClient.CloseIdleConnections()
+	awaitDesktopHealth(t, ctx, localClient, stopped)
+	tcpClient := &http.Client{Timeout: 3 * time.Second}
+	defer tcpClient.CloseIdleConnections()
+	if !databaseReadyAt(t, ctx, tcpClient, "http://"+cfg.Listen) {
+		t.Fatal("restarted node's TCP endpoint did not report a healthy database")
+	}
+	if restartedID, err := service.ReadNodeID(cfg.Data); err != nil || restartedID != id {
+		t.Fatalf("after restart the persisted identity changed: %v", err)
+	}
+}
+
+// Use an alias on Unix to exercise the same argv comparison as a macOS /var data folder.
+func desktopTestDataFolder(t *testing.T) string {
+	t.Helper()
+	root := t.TempDir()
+	if runtime.GOOS == "windows" {
+		return root
+	}
+	if err := os.Mkdir(filepath.Join(root, "data"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	alias := filepath.Join(root, "alias")
+	if err := os.Symlink("data", alias); err != nil {
+		t.Fatal(err)
+	}
+	return alias
+}
+
+func prepareDesktopPostgres(t *testing.T, data string) {
+	t.Helper()
+	layout := supervisor.NewLayout(data)
+	if err := layout.Prepare(); err != nil {
+		t.Fatal(err)
+	}
+	name, ok := pgdist.Archive()
+	if !ok {
+		t.Fatal("no PostgreSQL archive for this system")
+	}
+	cache, err := os.UserCacheDir()
 	if err != nil {
-		t.Fatalf("restart could not reopen both endpoints: %v", err)
+		t.Fatal(err)
 	}
-	defer closeListeners(listeners)
-	if len(listeners) != 2 {
-		t.Fatalf("restart opened %d listeners, want a local endpoint and TCP", len(listeners))
+	_, err = pgdist.Install(t.Context(), filepath.Join(layout.Postgres, "bin-"+pgdist.Version+"-"+name), filepath.Join(cache, "appnode-tests"))
+	if err != nil {
+		t.Fatal(err)
 	}
+}
+
+func awaitDesktopHealth(t *testing.T, ctx context.Context, client *http.Client, done <-chan struct{}) {
+	t.Helper()
+	ticks := time.NewTicker(100 * time.Millisecond)
+	defer ticks.Stop()
+	for {
+		select {
+		case <-done:
+			t.Fatal("serve stopped before health was ready")
+		case <-ctx.Done():
+			t.Fatal("node did not become healthy")
+		case <-ticks.C:
+			if databaseReadyAt(t, ctx, client, local.BaseURL()) {
+				return
+			}
+		}
+	}
+}
+
+func databaseReadyAt(t *testing.T, ctx context.Context, client *http.Client, baseURL string) bool {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, baseURL+"/v1/health", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res, err := client.Do(req)
+	if err != nil {
+		return false
+	}
+	defer func() { _ = res.Body.Close() }()
+	var health struct{ Status, Database string }
+	if err := json.NewDecoder(res.Body).Decode(&health); err != nil {
+		t.Fatal(err)
+	}
+	return res.StatusCode == http.StatusOK && health.Status == "ok" && health.Database == "up"
 }

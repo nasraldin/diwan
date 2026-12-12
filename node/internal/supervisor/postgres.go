@@ -442,7 +442,10 @@ func (p *Postgres) launch(ctx context.Context, port int) error {
 		return err
 	}
 	logPath := filepath.Join(p.Layout.LogsDir, "pg_ctl.log")
-	if out, err := p.pgCtl(ctx, "start", "-D", p.dataDir(), "-w", "-t", "120", "-l", logPath); err != nil {
+	// Supply the pinned executable so pg_ctl uses the same path as the identity check,
+	// even when the configured data folder is reached through a filesystem alias.
+	expected := p.postmasterArgv()
+	if out, err := p.pgCtl(ctx, "start", "-D", p.dataDir(), "-p", expected[0], "-w", "-t", "120", "-l", logPath); err != nil {
 		if ctx.Err() != nil {
 			return &Failure{Code: CodeStartTimeout, Service: "postgres", Detail: "gave up waiting", Err: err}
 		}
@@ -457,13 +460,13 @@ func (p *Postgres) launch(ctx context.Context, port int) error {
 	if err != nil {
 		return &Failure{Code: CodeStartFailed, Service: "postgres", Detail: "bad postmaster.pid", Err: err}
 	}
-	id, err := identifyStarted(ctx, pid32(pid), p.postmasterArgv())
+	id, err := identifyStarted(ctx, pid32(pid), expected)
 	if err != nil {
 		// Started, but not provably ours: stop it rather than leave a copy nobody records.
 		found, _ := Identify(ctx, pid32(pid))
 		_, _ = p.pgCtl(ctx, "stop", "-D", p.dataDir(), "-m", "fast", "-w", "-t", "60")
 		return &Failure{Code: CodeStartFailed, Service: "postgres", Err: err,
-			Detail: fmt.Sprintf("the postmaster runs %q, not %q", found.Command, p.postmasterArgv())}
+			Detail: fmt.Sprintf("the postmaster runs %q, not %q", found.Command, expected)}
 	}
 	if _, err := WriteRecord(p.Layout.RunDir, "postgres", id); err != nil {
 		// The caller's startup deadline may already have elapsed. Finish cleaning up the
