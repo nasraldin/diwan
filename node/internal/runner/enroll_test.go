@@ -228,6 +228,8 @@ func TestAServerThatRefusesLeavesNoKeyAndNoMachineFile(t *testing.T) {
 	server.status, server.problem = http.StatusUnauthorized, "enrollment_invalid"
 	folder := filepath.Join(t.TempDir(), "Home")
 	stores := fileStores(t)
+	identityDir := t.TempDir()
+	stores.Identity = keystore.NewFileStore(identityDir)
 
 	_, err := Enroll(context.Background(), EnrollOptions{ServerURL: server.URL, Token: goodToken, Home: folder, KeyStores: stores, Tailnet: noTailnet})
 	var refused *EnrollmentError
@@ -237,11 +239,38 @@ func TestAServerThatRefusesLeavesNoKeyAndNoMachineFile(t *testing.T) {
 	if machineFileExists(folder) {
 		t.Error("machine.json was written for a refused enrolment")
 	}
-	entries, _ := os.ReadDir(filepath.Join(filepath.Dir(folder)))
-	for _, e := range entries {
-		if e.Name() != "Home" {
-			t.Errorf("an unexpected %s next to the home folder", e.Name())
+	entries, err := os.ReadDir(identityDir)
+	if err != nil || len(entries) != 0 {
+		t.Fatal("the refused enrollment left an identity behind")
+	}
+}
+
+func TestCancelledEnrollmentClearsTheProvisionalIdentity(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	identityDir := t.TempDir()
+	stores := fileStores(t)
+	stores.Identity = keystore.NewFileStore(identityDir)
+	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, request *http.Request) {
+		if _, err := io.Copy(io.Discard, request.Body); err != nil {
+			t.Error(err)
 		}
+		entries, err := os.ReadDir(identityDir)
+		if err != nil || len(entries) != 1 {
+			t.Error("the runner sent enrollment before saving its identity")
+		}
+		cancel()
+		<-request.Context().Done()
+	}))
+	t.Cleanup(server.Close)
+	folder := filepath.Join(t.TempDir(), "Home")
+	_, err := Enroll(ctx, EnrollOptions{ServerURL: server.URL, Token: goodToken, Home: folder, KeyStores: stores, Tailnet: noTailnet})
+	if !errors.Is(err, context.Canceled) || machineFileExists(folder) {
+		t.Fatalf("cancelled enrollment did not stop cleanly: %v", err)
+	}
+	entries, err := os.ReadDir(identityDir)
+	if err != nil || len(entries) != 0 {
+		t.Fatal("the cancelled enrollment left an identity behind")
 	}
 }
 
