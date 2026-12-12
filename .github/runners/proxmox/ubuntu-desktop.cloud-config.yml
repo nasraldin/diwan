@@ -16,6 +16,7 @@ packages:
   - libnss3
   - libpam-gnome-keyring
   - libsecret-1-0
+  - libsecret-tools
   - make
   - openssh-server
   - procps

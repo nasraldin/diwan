@@ -33,6 +33,8 @@ There are two packages. Use the `.deb` on Ubuntu, Debian and their relatives; us
 
 The first time, your desktop may ask you to create a keyring or unlock it: choose a password (or use your login password) and continue. If you cancel, the app stops and tells you to unlock your login keyring in **Passwords and Keys**; do that, then choose **Try again**.
 
+To run agents on this computer, keep the keyring unlocked and install your distribution's `secret-tool` utility. On Ubuntu and Debian it comes from `libsecret-tools`.
+
 If you choose to run Diwan on this computer, the app starts the node as a systemd service for your user. Keep an internet connection available for the first PostgreSQL download. You can quit the desktop app while the node continues working.
 
 Continue with [First run](first-run.md).

@@ -280,6 +280,9 @@ func TestWhenTheKeyCannotBeKeptNoMachineFileIsWritten(t *testing.T) {
 	if machineFileExists(folder) {
 		t.Error("a machine.json without its key was written")
 	}
+	if got := server.requests.Load(); got != 0 {
+		t.Errorf("the server received %d enrollment requests after the key store refused the identity", got)
+	}
 }
 
 func TestTheEnrolmentTokenIsNotSentWhereARedirectPoints(t *testing.T) {

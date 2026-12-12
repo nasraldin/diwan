@@ -35,7 +35,7 @@ export const UBUNTU = {
   },
 };
 /** Bump when the recipe changes, so an image built by the old one is rebuilt. */
-const RECIPE = "4";
+const RECIPE = "5";
 export const USER = "tester";
 
 /** The image's name: it changes with the release, the CPU and the recipe. */
@@ -71,6 +71,7 @@ packages:
   - ubuntu-desktop-minimal
   - gnome-keyring
   - libsecret-1-0
+  - libsecret-tools
   - xz-utils
   # Node.js on arm64 links libatomic.
   - libatomic1
