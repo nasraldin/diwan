@@ -90,7 +90,7 @@ export const api = {
     Workspace.parse(await call("createWorkspace", { body })),
 };
 
-/** Subscribes to the event stream's run and machine changes while mounted. */
+/** Subscribes to the node’s event stream while mounted. */
 export function useServerEvents(listener: (event: DomainEvent) => void): void {
   const latest = useRef(listener);
   latest.current = listener;

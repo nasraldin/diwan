@@ -1522,10 +1522,15 @@ describe("desktop shell", () => {
 
   it("shows recorded usage for today and flags unavailable multi-day billing windows", async () => {
     const copy = catalogs.en;
+    const title = "Usage recorded by a live run";
+    controlledRuns.add(await startFixtureRun(title, "record usage for the billing window test"));
     await openDesktopPage("#/usage");
     const usage = page.locator('section[aria-labelledby="usage-runs"]');
-    await usage.getByText("E2E behavioral run", { exact: true }).first().waitFor();
-    await expect.poll(() => usage.textContent()).toContain("$0.42");
+    const recordedCost = usage
+      .getByRole("row")
+      .filter({ has: page.getByText(title, { exact: true }) })
+      .getByText("$0.42", { exact: true });
+    await recordedCost.waitFor();
 
     const periods = page.getByRole("group", { name: copy["usage.periodGroup"] });
     const unavailable = page.getByText(copy["usage.multiDayUnavailableTitle"], { exact: true });
@@ -1536,7 +1541,7 @@ describe("desktop shell", () => {
     expect(await unavailable.isVisible()).toBe(true);
     await periods.getByRole("button", { name: copy["usage.today"], exact: true }).click();
     await unavailable.waitFor({ state: "hidden" });
-    await expect.poll(() => usage.textContent()).toContain("$0.42");
+    await recordedCost.waitFor();
   });
 
   it("announces the selected billing period when changing it with the keyboard", async () => {
@@ -1975,7 +1980,7 @@ describe("desktop shell", () => {
     }
   });
 
-  it("rejects an unknown timezone and reloads the saved owner preference", async () => {
+  it("rejects an unknown timezone and updates the open Usage view after saving", async () => {
     const copy = catalogs.en;
     const original = Owner.parse(await apiJson("/v1/owner")).timezone;
     const updated = original === "Asia/Riyadh" ? "Asia/Dubai" : "Asia/Riyadh";
@@ -1992,7 +1997,9 @@ describe("desktop shell", () => {
       await timezone.waitFor();
     }
 
-    await openDesktopPage("#/overview");
+    await openDesktopPage("#/usage");
+    const usagePeriod = page.locator(".dw-usage__period");
+    await expect.poll(() => usagePeriod.textContent()).toContain(original);
     try {
       await openAccount();
       await timezone.fill("Unknown/Timezone");
@@ -2004,6 +2011,7 @@ describe("desktop shell", () => {
       await save.click();
       await expect.poll(async () => Owner.parse(await apiJson("/v1/owner")).timezone).toBe(updated);
       await settings.getByRole("button", { name: copy["common.close"], exact: true }).click();
+      await expect.poll(() => usagePeriod.textContent(), { timeout: 10_000 }).toContain(updated);
       await rendererCoverage?.capture();
       await page.reload();
       await openAccount();
