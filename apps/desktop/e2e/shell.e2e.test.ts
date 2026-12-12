@@ -996,8 +996,15 @@ describe("desktop shell", () => {
       .replace("{cost}", `$${cost}`)
       .replace("{accounts}", String(usage.accounts.length));
     const send = assistant.getByRole("button", { name: copy["assistant.send"], exact: true });
-    await send.click();
+    await draft.press("End");
+    await draft.press("Shift+Enter");
+    expect(await draft.inputValue()).toBe(`${query}\n`);
+    await draft.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+    expect(await draft.inputValue()).toBe(`${query}\n`);
+    expect(await assistant.getByText(reply, { exact: true }).count()).toBe(0);
+    await draft.press("Enter");
     await assistant.getByText(reply, { exact: true }).waitFor();
+    expect(await draft.inputValue()).toBe("");
 
     const { runners } = RunnerList.parse(await apiJson("/v1/runners"));
     const online = runners.filter(({ state }) => state === "online");
@@ -1092,6 +1099,18 @@ describe("desktop shell", () => {
     try {
       await banner.waitFor({ timeout: 30_000 });
       await page.getByRole("heading", { name: "Running now" }).waitFor();
+      await page.locator(".dw-toolbar-assistant").click();
+      const assistant = page.locator(".dw-side-panel");
+      await assistant.getByPlaceholder(copy["assistant.placeholder"]).fill("What did I spend?");
+      await assistant.getByRole("button", { name: copy["assistant.send"], exact: true }).click();
+      await assistant.getByText(copy["assistant.local.unavailable"], { exact: true }).waitFor();
+      expect(
+        await assistant.getByRole("button", { name: copy["nav.usage"], exact: true }).count(),
+      ).toBe(0);
+      await assistant
+        .locator(".dw-side-panel__win-actions")
+        .getByRole("button", { name: copy["common.close"], exact: true })
+        .click();
       await openDesktopPage("#/system");
       await api.getByText(copy["system.offline"], { exact: true }).waitFor();
       await page.getByRole("tabpanel").getByRole("alert").waitFor();

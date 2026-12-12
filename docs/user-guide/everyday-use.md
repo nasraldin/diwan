@@ -64,6 +64,8 @@ Open **New project** from the sidebar. Choose whether to start a new project, im
 
 Choose the bell in the toolbar. **Needs you** shows runs that need your attention. **Updates** groups recent updates by task. Expand a group to see earlier items, or choose **Open** to see the run. If the connection drops, the Inbox keeps the items it has already received.
 
+In the docked **Assistant**, press Enter to send or Shift+Enter to add a line. If your input method is composing text, Enter first confirms that text.
+
 ## Workspace and app navigation
 
 Choose **System** in the workspace sidebar to open the app-level sidebar. Use it to switch among **Workspaces**, **System**, **Members**, **Machines**, **Usage** and **Settings**. Select a workspace to return to its sidebar. In the workspace chooser, use the arrow keys to move, Enter to select, and Escape to return to the chooser button.

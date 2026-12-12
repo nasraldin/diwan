@@ -793,6 +793,74 @@ func testRecordsImplicitAccountsFromScan(t *testing.T) {
 	_ = runnerID
 }
 
+func TestRunnerScanRetriesAfterAccountEventWriteFailure(t *testing.T) {
+	env := newTestEnv(t)
+	runnerID, privateKey, client := onlineTestRunner(t, env)
+	ctx := t.Context()
+	if _, err := env.store.DB.Exec(ctx, `ALTER TABLE events ADD CONSTRAINT refuse_account_scan CHECK (type <> 'provider_account.updated') NOT VALID`); err != nil {
+		t.Fatal(err)
+	}
+	scan := map[string]any{
+		"kind": "scan",
+		"tools": []any{
+			map[string]any{"name": "claude-code", "kind": "agent", "status": "signed_out", "signed_in": false, "version": "1.0.0"},
+		},
+	}
+	client.Send(scan)
+	if err := client.Until(func() bool { return client.closed != nil }); err != nil {
+		t.Fatal("runner connection stayed open after its scan could not be saved")
+	}
+	if *client.closed != CloseProtocolError {
+		t.Fatalf("scan closed the connection with %d, want %d", *client.closed, CloseProtocolError)
+	}
+	assertScanState(t, env, runnerID, "signed_in", "active", 1)
+	if _, err := env.store.DB.Exec(ctx, `ALTER TABLE events DROP CONSTRAINT refuse_account_scan`); err != nil {
+		t.Fatal(err)
+	}
+
+	socket, retry := newMockSocket("127.0.0.1")
+	go env.hub.Accept(socket, "127.0.0.1")
+	t.Cleanup(retry.Close)
+	if result, err := retry.Settled(signedAnswer(runnerID, privateKey)); err != nil || result != "welcome" {
+		t.Fatalf("reconnect after the failed scan: %v (%v)", result, err)
+	}
+	retry.Send(helloMsg())
+	retry.Send(scan)
+	retry.Send(map[string]any{"kind": "heartbeat"})
+	if err := retry.Until(func() bool {
+		for _, message := range retry.messages {
+			if message["kind"] == "heartbeat.ack" {
+				return true
+			}
+		}
+		return false
+	}); err != nil {
+		t.Fatal("reconnected runner did not finish processing its scan")
+	}
+	assertScanState(t, env, runnerID, "signed_out", "error", 2)
+}
+
+func assertScanState(t *testing.T, env *testEnv, runnerID, toolStatus, accountState string, eventCount int) {
+	t.Helper()
+	ctx := t.Context()
+	runner, err := env.store.Find(ctx, nil, runnerID, false)
+	if err != nil || runner == nil {
+		t.Fatalf("find scanned runner: %v", err)
+	}
+	tools := runner.Runner.GetTools()
+	if len(tools) == 0 || tools[0].GetName() != "claude-code" || tools[0].GetStatus() != toolStatus {
+		t.Fatalf("scan has tools %v, want Claude Code %s", tools, toolStatus)
+	}
+	accounts, err := env.store.ListAccounts(ctx)
+	if err != nil || len(accounts) != 1 || accounts[0].State != accountState {
+		t.Fatalf("scan accounts = %v (%v), want one account in state %s", accounts, err, accountState)
+	}
+	var count int
+	if err := env.store.DB.QueryRow(ctx, `SELECT count(*) FROM events WHERE type = 'provider_account.updated'`).Scan(&count); err != nil || count != eventCount {
+		t.Fatalf("scan account event count = %d (%v), want %d", count, err, eventCount)
+	}
+}
+
 func TestRuns(t *testing.T) {
 	t.Run("sends a run to its runner and stores its events once, acking each batch", testRunsStartAndAckEvents)
 	t.Run("refuses events for a run that is not this runner's", testRunsRefusesOtherRunEvents)
