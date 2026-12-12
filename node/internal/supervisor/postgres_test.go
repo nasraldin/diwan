@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -714,6 +715,47 @@ func TestMovesToAnotherPortWhenAnotherProgramTakesIt(t *testing.T) {
 		t.Fatal("still on the taken port")
 	}
 	if got := queryOne(t, again.Postgres.DSN(Database), "SELECT current_database()"); got != Database {
+		t.Fatal(got)
+	}
+}
+
+func TestMovesToAnotherPortWhenItIsTakenAfterSelection(t *testing.T) {
+	root := t.TempDir()
+	services := startServices(t, root)
+	cleanup(t, services)
+	persistAClusterRow(t, services.Postgres)
+	port := services.Postgres.Ports.Recorded("postgres")
+	services.Supervisor.Stop()
+	if err := os.WriteFile(filepath.Join(services.Postgres.dataDir(), postmasterPIDFile), []byte("stale\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	var occupied atomic.Bool
+	logger := slog.New(slog.NewTextHandler(t.Output(), &slog.HandlerOptions{
+		ReplaceAttr: func(_ []string, attr slog.Attr) slog.Attr {
+			// This warning is emitted after port selection, before PostgreSQL is launched.
+			if attr.Key == slog.MessageKey && attr.Value.String() == "removing a stale postmaster.pid" {
+				var lc net.ListenConfig
+				listener, err := lc.Listen(t.Context(), "tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)))
+				if err != nil {
+					t.Error(err)
+				} else {
+					occupied.Store(true)
+					t.Cleanup(func() { _ = listener.Close() })
+				}
+			}
+			return attr
+		},
+	}))
+	resumed := NewServices(root, logger, services.Postgres.Bin)
+	cleanup(t, resumed)
+	if status := resumed.Supervisor.Start(); status.Phase != PhaseReady {
+		t.Fatalf("node did not recover from the port conflict: %+v", status.Error)
+	}
+	if !occupied.Load() || resumed.Postgres.Ports.Recorded("postgres") == port {
+		t.Fatal("PostgreSQL did not move away from the occupied port")
+	}
+	if got := queryOne(t, resumed.Postgres.DSN(Database), "SELECT item FROM preserved"); got != "kept" {
 		t.Fatal(got)
 	}
 }

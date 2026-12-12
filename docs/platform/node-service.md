@@ -54,6 +54,8 @@ If a previous installation left a configuration, `appnode install` validates it 
 
 `KillMode=process` (Linux) and `AbandonProcessGroup` (macOS) keep a PostgreSQL started by the node running when the node crashes, so the restarted node adopts it ([supervisor](../../node/internal/supervisor/doc.go)); a stop asked for by the user or the service manager stops the node, which stops its services itself.
 
+On a fresh node start, PostgreSQL can move to another loopback port if the chosen port is taken before it binds. The supervisor records the replacement on disk before using it. If the write fails, the previous record stays in place. In-process restarts keep the address the node has already given to the API and event listener.
+
 `appnode upgrade <program>` runs the new program's `version`, stops the service, keeps the installed program as `appnode.previous`, puts the new one in place and starts it; the upgrade is done when the node answers with the new version. When it does not, the previous program is put back and started, and the command fails saying so. The data is never touched; the database is migrated forward by the new program as it starts. `appnode uninstall` stops and unregisters the service and removes the program; `--purge` also removes the data. `status`, `start` and `stop` ask the service manager and the node's API.
 
 **Not built yet:** the node verifies the signature of an upgrade's program (today it runs it); the release signs the macOS programs, and the node will check the signature before replacing itself.

@@ -26,6 +26,43 @@ func TestKeepsAChosenPortAcrossLoads(t *testing.T) {
 	}
 }
 
+func TestPortReplacementWaitsForTheNewPortToBeSaved(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "state.json")
+	state := LoadFolderState(path)
+	previous, err := state.Port(t.Context(), "postgres", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Make an atomic replacement fail on every platform, even for an elevated runner.
+	saved := filepath.Join(dir, "previous.json")
+	if err := os.Rename(path, saved); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(path, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := state.ReplacePort(t.Context(), "postgres"); err == nil {
+		t.Fatal("replacing a directory with the port state succeeded")
+	}
+	if actual := state.Recorded("postgres"); actual != previous {
+		t.Errorf("the in-memory port changed after the save failed: %d, want %d", actual, previous)
+	}
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(saved, path); err != nil {
+		t.Fatal(err)
+	}
+	port, err := state.ReplacePort(t.Context(), "postgres")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if actual := LoadFolderState(path).Recorded("postgres"); actual != port || port == previous {
+		t.Fatalf("replacement %d was not persisted after repair: %d (previous %d)", port, actual, previous)
+	}
+}
+
 func TestUsesThePreferredPortWhenFreeAndAnotherWhenItIsTaken(t *testing.T) {
 	ctx := t.Context()
 	preferred, err := freePort(ctx)
