@@ -264,7 +264,7 @@ func TestRunnerRevocationAndAccountsHTTP(t *testing.T) {
 	n := newNode(t)
 	in := n.signUpOwner(t)
 	token := in.GetTokens().GetAccessToken()
-	runnerID := enrollRunnerForRevocation(t, n, token)
+	runnerID, _ := enrollRunnerIdentity(t, n, token)
 
 	// List runners
 	statusCode, data, _ := getHTTPJSON(n.http, n.url+"/v1/runners", token)
@@ -340,7 +340,7 @@ func TestRunnerRevocationAndAccountsHTTP(t *testing.T) {
 func TestRunnerRevocationRequiresRecentSignIn(t *testing.T) {
 	n := newNode(t)
 	token := n.signUpOwner(t).GetTokens().GetAccessToken()
-	runnerID := enrollRunnerForRevocation(t, n, token)
+	runnerID, _ := enrollRunnerIdentity(t, n, token)
 	revokeURL := n.url + "/v1/runners/" + runnerID + "/revoke"
 
 	n.clock.Advance(11 * time.Minute)
@@ -370,7 +370,7 @@ func TestRunnerRevocationRequiresRecentSignIn(t *testing.T) {
 func TestRunnerRevocationRetriesAfterEventWriteFailure(t *testing.T) {
 	n := newNode(t)
 	token := n.signUpOwner(t).GetTokens().GetAccessToken()
-	runnerID := enrollRunnerForRevocation(t, n, token)
+	runnerID, _ := enrollRunnerIdentity(t, n, token)
 	ctx := t.Context()
 	account, err := n.store.InsertLocalCliAccount(ctx, nil, runnerID, "claude-code", "claude", "local:claude-code@MacBook")
 	if err != nil {
@@ -427,7 +427,7 @@ func checkRevocationRolledBack(t *testing.T, n *node, store *runs.Store, runnerI
 	}
 }
 
-func enrollRunnerForRevocation(t *testing.T, n *node, token string) string {
+func enrollRunnerIdentity(t *testing.T, n *node, token string) (string, ed25519.PrivateKey) {
 	t.Helper()
 	status, data, err := postHTTPJSON(n.http, n.url+"/v1/runners/enrollments", nil, token)
 	if err != nil || status != http.StatusCreated {
@@ -439,7 +439,7 @@ func enrollRunnerForRevocation(t *testing.T, n *node, token string) string {
 	if err := json.Unmarshal(data, &enrollment); err != nil || enrollment.Token == "" {
 		t.Fatalf("read enrollment response: %v", err)
 	}
-	_, _, publicKey := newRunnerKey()
+	_, privateKey, publicKey := newRunnerKey()
 	status, data, err = postHTTPJSON(n.http, n.url+"/v1/runners", map[string]any{
 		"token": enrollment.Token, "name": "MacBook", "os": "macos", "publicKey": publicKey,
 	})
@@ -452,7 +452,7 @@ func enrollRunnerForRevocation(t *testing.T, n *node, token string) string {
 	if err := json.Unmarshal(data, &runner); err != nil || runner.ID == "" {
 		t.Fatalf("read runner response: %v", err)
 	}
-	return runner.ID
+	return runner.ID, privateKey
 }
 
 func createRunnerTestRun(t *testing.T, store *runs.Store, runnerID, accountID string) string {
@@ -556,25 +556,7 @@ func TestRunnerChannelWebSocket(t *testing.T) {
 	in := n.signUpOwner(t)
 	token := in.GetTokens().GetAccessToken()
 
-	// Enroll runner
-	_, data, _ := postHTTPJSON(n.http, n.url+"/v1/runners/enrollments", nil, token)
-	var enrollRes struct {
-		Token string `json:"token"`
-	}
-	_ = json.Unmarshal(data, &enrollRes)
-	_, privKey, pubKey := newRunnerKey()
-	statusCode, data, _ := postHTTPJSON(n.http, n.url+"/v1/runners", map[string]any{
-		"token":     enrollRes.Token,
-		"name":      "MacBook",
-		"os":        "macos",
-		"publicKey": pubKey,
-	})
-	if statusCode != 201 {
-		t.Fatal(statusCode)
-	}
-	var runnerRes map[string]any
-	_ = json.Unmarshal(data, &runnerRes)
-	runnerID := runnerRes["id"].(string)
+	runnerID, privKey := enrollRunnerIdentity(t, n, token)
 
 	account, err := n.store.InsertLocalCliAccount(t.Context(), nil, runnerID, "claude-code", "claude", "local:claude-code@MacBook")
 	if err != nil {
@@ -587,15 +569,38 @@ func TestRunnerChannelWebSocket(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Dial WebSocket
+	ws := connectRunner(t, n, runnerID, privKey)
+	if err := websocket.JSON.Send(ws, helloMsg()); err != nil {
+		t.Fatalf("failed to send hello: %v", err)
+	}
+
+	waitFor(t, func() bool {
+		runner, err := n.store.Find(t.Context(), nil, runnerID, false)
+		return err == nil && runner != nil && runner.Runner.State == "online"
+	}, "runner did not go online over websocket")
+	checkHelloSettledRun(t, n, runStore, runID, cursor)
+	nextRunID := createRunnerTestRun(t, runStore, runnerID, account.GetId())
+	assigned, err := n.store.AssignRun(t.Context(), nil, nextRunID, runnerID, "claude-code")
+	if err != nil || !assigned {
+		t.Fatalf("assign run for the runner event test: %v", err)
+	}
+	checkRunnerEventAppend(t, n, ws, runStore, nextRunID)
+	checkRunnerScanKeepsDisabledAccount(t, n, ws, runnerID, account.GetId())
+	checkRunnerClosePublishesOffline(t, n, ws, runnerID)
+}
+
+func connectRunner(t *testing.T, n *node, runnerID string, privKey ed25519.PrivateKey) *websocket.Conn {
+	t.Helper()
 	u, _ := url.Parse(n.url)
 	wsURL := fmt.Sprintf("ws://%s/v1/runners/connect", u.Host)
-	// Runners send no Origin (native clients); Guard refuses forged browser Origins.
 	ws, err := websocket.Dial(wsURL, "", "http://127.0.0.1")
 	if err != nil {
 		t.Fatalf("websocket.Dial failed: %v", err)
 	}
-	defer func() { _ = ws.Close() }()
+	t.Cleanup(func() { _ = ws.Close() })
+	if err := ws.SetDeadline(time.Now().Add(15 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
 
 	// Read challenge
 	var challenge map[string]any
@@ -621,25 +626,69 @@ func TestRunnerChannelWebSocket(t *testing.T) {
 	if welcome["kind"] != "welcome" || welcome["runnerId"] != runnerID {
 		t.Fatalf("unexpected welcome: %v", welcome)
 	}
+	return ws
+}
 
-	// Send hello
-	if err := websocket.JSON.Send(ws, helloMsg()); err != nil {
-		t.Fatalf("failed to send hello: %v", err)
+func TestRunnerHelloRollsBackInventoryWhenPublishingFails(t *testing.T) {
+	n := newNode(t, func(o *Options) {
+		o.Guard.AllowedOrigins = []string{"http://127.0.0.1"}
+	})
+	ctx := t.Context()
+	owner := n.signUpOwner(t)
+	runnerID, key := enrollRunnerIdentity(t, n, owner.GetTokens().GetAccessToken())
+	cursor, err := n.runner.EventLog.Head(ctx)
+	if err != nil {
+		t.Fatal(err)
 	}
+	if _, err := n.pool.Exec(ctx, `ALTER TABLE events ADD CONSTRAINT reject_runner_inventory_event
+		CHECK (type <> 'provider_account.updated') NOT VALID`); err != nil {
+		t.Fatal(err)
+	}
+	failed := connectRunner(t, n, runnerID, key)
+	if err := websocket.JSON.Send(failed, helloMsg()); err != nil {
+		t.Fatal(err)
+	}
+	var message map[string]any
+	if err := websocket.JSON.Receive(failed, &message); err == nil {
+		t.Fatalf("the runner received a message after its inventory could not be published: %v", message)
+	}
+	waitFor(t, func() bool { return !n.hub.IsConnected(runnerID) }, "the failed hello kept the runner connected")
+	checkUnpublishedRunnerInventory(t, n, runnerID, cursor)
 
-	waitFor(t, func() bool {
-		runner, err := n.store.Find(t.Context(), nil, runnerID, false)
-		return err == nil && runner != nil && runner.Runner.State == "online"
-	}, "runner did not go online over websocket")
-	checkHelloSettledRun(t, n, runStore, runID, cursor)
-	nextRunID := createRunnerTestRun(t, runStore, runnerID, account.GetId())
-	assigned, err := n.store.AssignRun(t.Context(), nil, nextRunID, runnerID, "claude-code")
-	if err != nil || !assigned {
-		t.Fatalf("assign run for the runner event test: %v", err)
+	if _, err := n.pool.Exec(ctx, "ALTER TABLE events DROP CONSTRAINT reject_runner_inventory_event"); err != nil {
+		t.Fatal(err)
 	}
-	checkRunnerEventAppend(t, n, ws, runStore, nextRunID)
-	checkRunnerScanKeepsDisabledAccount(t, n, ws, runnerID, account.GetId())
-	checkRunnerClosePublishesOffline(t, n, ws, runnerID)
+	retry := connectRunner(t, n, runnerID, key)
+	if err := websocket.JSON.Send(retry, helloMsg()); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, func() bool { return n.hub.ReadyForCommands(runnerID) }, "the same runner did not reconnect")
+	accounts, err := n.store.ListLocalCliAccounts(ctx, nil, runnerID, false)
+	if err != nil || len(accounts) != 1 || accounts[0].Account.GetState() != "active" {
+		t.Fatalf("expected one active account after reconnect: %v", err)
+	}
+	page, err := n.runner.EventLog.List(ctx, cursor, 10)
+	if err != nil || len(page.Events) != 2 ||
+		page.Events[0].GetType() != "runner.updated" || page.Events[1].GetType() != "provider_account.updated" {
+		t.Fatalf("expected one runner update and one account update after reconnect: %v", err)
+	}
+}
+
+func checkUnpublishedRunnerInventory(t *testing.T, n *node, runnerID string, cursor int64) {
+	t.Helper()
+	ctx := t.Context()
+	runner, err := n.store.Find(ctx, nil, runnerID, false)
+	if err != nil || runner == nil || runner.Runner.GetState() != "offline" || len(runner.Runner.GetTools()) != 0 {
+		t.Fatalf("the failed hello changed persisted runner inventory: %v", err)
+	}
+	accounts, err := n.store.ListLocalCliAccounts(ctx, nil, runnerID, false)
+	if err != nil || len(accounts) != 0 {
+		t.Fatalf("the failed hello left provider accounts behind: %v", err)
+	}
+	page, err := n.runner.EventLog.List(ctx, cursor, 10)
+	if err != nil || len(page.Events) != 0 {
+		t.Fatalf("the failed hello published events: %v", err)
+	}
 }
 
 func checkRunnerClosePublishesOffline(t *testing.T, n *node, ws *websocket.Conn, runnerID string) {
