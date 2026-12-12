@@ -14,7 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { ControlPlaneStatus, DesktopApi } from "../src/main/api.js";
 import { CONTROL_PLANE_CHANNELS } from "../src/main/channels.js";
-import { appnodeBinary, releaseNodeFixture } from "../test/appnode.js";
+import { appnodeBinary, controlNode, releaseNodeFixture } from "../test/appnode.js";
 import { emptyAppDataDir, eventually } from "../test/helpers.js";
 import { type RendererCoverage, collectRendererCoverage } from "../test/renderer-coverage.js";
 
@@ -811,6 +811,7 @@ describe("first run & sign-in", () => {
         expect(await runners()).toEqual([]);
 
         await setUp.click();
+        await expect.poll(() => picker.evaluate(({ calls }) => calls())).toBe(3);
         const elevatedWindows =
           process.platform === "win32" &&
           execFileSync(
@@ -842,9 +843,12 @@ describe("first run & sign-in", () => {
         await picker.dispose();
       }
       await close(app);
-      expect(await runners()).toMatchObject(
-        machineId === undefined ? [] : [{ id: machineId, state: "online", homeFolder: home }],
-      );
+      const expectedRunners =
+        machineId === undefined ? [] : [{ id: machineId, state: "online", homeFolder: home }];
+      expect(await runners()).toMatchObject(expectedRunners);
+      await controlNode(dataDir, "stop");
+      await controlNode(dataDir, "start");
+      await expect.poll(runners, { timeout: 45_000 }).toMatchObject(expectedRunners);
     } finally {
       await finish(app, dataDir);
     }
