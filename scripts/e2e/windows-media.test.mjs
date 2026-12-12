@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
@@ -69,5 +71,62 @@ test(
     assert.throws(() => windowsMedia(iso, "b".repeat(64)), /mcopy .* failed \(exit 7\)/);
     assert.deepEqual(readdirSync(join(root, "downloads")), [basename(media)]);
     assert.deepEqual(readdirSync(join(root, "tmp")), []);
+  },
+);
+
+test(
+  "exports the Windows Pro image and preserves the EFI boot path on FAT32",
+  { skip: process.platform !== "darwin" || process.env.E2E_TEST_NATIVE_MEDIA !== "1" },
+  async (t) => {
+    const root = mkdtempSync(join(tmpdir(), "diwan-native-windows-media-"));
+    const previousHome = process.env.E2E_HOME;
+    process.env.E2E_HOME = join(root, "state");
+    t.after(() => {
+      if (previousHome === undefined) delete process.env.E2E_HOME;
+      else process.env.E2E_HOME = previousHome;
+      rmSync(root, { recursive: true, force: true });
+    });
+
+    const run = (command, args) =>
+      execFileSync(command, args, { encoding: "utf8", timeout: 20_000 });
+    const tree = join(root, "iso");
+    const edition = join(root, "edition");
+    const contents = join(edition, "edition.txt");
+    const wim = join(tree, "sources", "install.wim");
+    const fixtureBoot = "EFI boot path fixture";
+    mkdirSync(edition);
+    mkdirSync(join(tree, "sources"), { recursive: true });
+    mkdirSync(join(tree, "efi", "boot"), { recursive: true });
+    writeFileSync(join(tree, "efi", "boot", "bootaa64.efi"), fixtureBoot);
+    writeFileSync(contents, "Home");
+    run("wimlib-imagex", ["capture", edition, wim, "Windows 11 Home", "--quiet"]);
+    writeFileSync(contents, "Pro");
+    run("wimlib-imagex", ["append", edition, wim, "Windows 11 Pro", "--quiet"]);
+    const iso = join(root, "test.iso");
+    run("hdiutil", [
+      "makehybrid",
+      "-iso",
+      "-joliet",
+      "-default-volume-name",
+      "DIWANTESTMEDIA",
+      "-o",
+      iso,
+      tree,
+    ]);
+
+    const { windowsMedia } = await import("./windows-media.mjs");
+    const sha256 = createHash("sha256").update(readFileSync(iso)).digest("hex");
+    const image = windowsMedia(iso, sha256);
+    assert.equal(windowsMedia(iso, sha256), image);
+    const fatPartition = `${image}@@${2048 * 512}`;
+    const split = join(root, "install.swm");
+    const boot = join(root, "bootaa64.efi");
+    run("mcopy", ["-i", fatPartition, "::/sources/install.swm", split]);
+    run("mcopy", ["-i", fatPartition, "::/efi/boot/bootaa64.efi", boot]);
+    assert.equal(readFileSync(boot, "utf8"), fixtureBoot);
+    const manifest = run("wimlib-imagex", ["info", split]);
+    assert.match(manifest, /Image Count:\s+1/u);
+    assert.match(manifest, /Name:\s+Windows 11 Pro/u);
+    assert.doesNotMatch(manifest, /Windows 11 Home/u);
   },
 );
