@@ -49,6 +49,8 @@ The PR's merge base and the default project's new-code period can cover differen
 
 The hosted Linux ARM64 Compose job builds the deployed Go node and exercises the desktop connection, backups, and restoration in fresh stacks. The scanner imports its desktop coverage alongside the native runner reports.
 
+The Linux integration runner starts from a fresh clone per job. The job restores Go module and build caches keyed by the operating system, architecture, pinned toolchain and module manifests. Temporary compiler and linker files use the runner's disk so they leave memory available to the Go compiler. The complete integration suites run on every revision and produce fresh coverage reports.
+
 The first-run Electron suite releases each finished installation before starting the next case. It uninstalls the isolated node, frees its database and PostgreSQL cache, and keeps the node logs and process records. Cases that test relaunch and reconnect keep their data until their final assertion. The macOS, Linux and Windows desktop jobs then upload node logs on failure and remove only the temporary directory created for that job attempt.
 
 The merge-base scan uses the base commit’s exact committer timestamp in UTC for `sonar.projectDate`. The workflow searches analyses from that UTC day for the exact merge-base revision, so later scans do not displace the baseline.

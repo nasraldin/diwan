@@ -339,6 +339,22 @@ jobs:
         with:
           go-version-file: .go-version
           cache: false
+      - name: Locate the Go caches
+        id: linux-go-cache
+        run: |
+          build=$(go env GOCACHE)
+          modules=$(go env GOMODCACHE)
+          printf 'build=%s\nmodules=%s\n' "$build" "$modules" >> "$GITHUB_OUTPUT"
+          # Compiler and linker files compete for memory when /tmp is a tmpfs.
+          work=$(mktemp -d "$RUNNER_TEMP/diwan-sonar-go.XXXXXX")
+          printf 'GOTMPDIR=%s\n' "$work" >> "$GITHUB_ENV"
+      - name: Restore the Go caches for the native integration suites
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ steps.linux-go-cache.outputs.build }}
+            ${{ steps.linux-go-cache.outputs.modules }}
+          key: sonar-linux-integration-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.go-version', 'node/go.mod', 'node/go.sum', 'spikes/*/go.mod', 'spikes/*/go.sum') }}
       - name: Check the preinstalled Node.js
         id: node
         run: bash .github/scripts/detect-node.sh >> "$GITHUB_OUTPUT"
