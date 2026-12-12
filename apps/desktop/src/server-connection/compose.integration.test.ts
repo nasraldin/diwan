@@ -17,8 +17,9 @@ import { callRoute, checkServer, serverUrl } from "./server-connection.js";
  * DIW-115 end to end on real Docker: the Compose stack in deploy/ comes up with one command,
  * the desktop's A2 "On my server" check and owner creation work against it, and a nightly
  * backup set restores on a fresh stack with every row intact. Needs Docker with Compose; runs
- * only with APP_COMPOSE_TEST=1 (it builds the server image, tagged for this run and removed
- * afterwards, and pulls Postgres and Temporal). Run it from a checkout Docker can bind-mount:
+ * when the Compose CI job or a local run sets APP_COMPOSE_TEST=1. It builds the server image,
+ * tagged for this run and removed afterwards, and pulls Postgres and Temporal.
+ * Run it from a checkout Docker can bind-mount:
  * Docker Desktop does not share /private (so not from /private/tmp or /var/folders):
  *
  *   APP_COMPOSE_TEST=1 pnpm --filter @diwan/desktop exec vitest run src/server-connection/compose.integration.test.ts
