@@ -7,6 +7,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/http/httputil"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -91,6 +93,46 @@ func TestClientReportsRejectedResultSubmission(t *testing.T) {
 	env := clientEnv{results: server.URL}
 	if err := env.post(t.Context(), result{Client: "browser"}); err == nil {
 		t.Fatal("the harness rejected the report, but the client reported success")
+	}
+}
+
+func TestCollectorRejectsAReportWhenTheClientReceivesNoAcknowledgement(t *testing.T) {
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `{"latestSequence":"42"}`)
+	}))
+	defer api.Close()
+	results := newSink()
+	backend := httptest.NewServer(results)
+	defer backend.Close()
+	upstream, err := url.Parse(backend.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	proxy := httputil.NewSingleHostReverseProxy(upstream)
+	proxy.ModifyResponse = func(response *http.Response) error {
+		response.StatusCode = http.StatusBadGateway
+		response.Status = "502 Bad Gateway"
+		return nil
+	}
+	boundary := httptest.NewServer(proxy)
+	defer boundary.Close()
+
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	env := clientEnv{api: api.URL, results: boundary.URL}
+	pending, completed, err := launchAll(ctx, []string{"curl"}, env, results)
+	if err != nil {
+		t.Fatal(err)
+	}
+	summary, err := collect(ctx, results, pending, completed, 42, time.Now(), 5*time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stored, ok := results.get("curl"); !ok || !check(stored, 42).Pass {
+		t.Fatal("the sink did not receive the successful status result")
+	}
+	if summary["curl"].(map[string]any)["error"] != "did not run" || verifySummary(summary) == nil {
+		t.Fatalf("the collector passed a result the client could not confirm: %v", summary)
 	}
 }
 

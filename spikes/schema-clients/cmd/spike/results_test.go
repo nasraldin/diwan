@@ -32,8 +32,8 @@ func TestResultSinkAcceptsOnlyBoundedClientResults(t *testing.T) {
 	if !ok || len(got.Sequences) != 2 || got.Sequences[1] != 2 {
 		t.Fatalf("unexpected stored result: %+v", got)
 	}
-	if len(results.arrived) != 1 {
-		t.Fatalf("invalid requests notified the collector")
+	if len(results.results) != 1 {
+		t.Fatal("the sink stored an invalid result")
 	}
 }
 
@@ -54,14 +54,18 @@ func TestTheHarnessRejectsGapsDuplicatesAndMissingReconnects(t *testing.T) {
 
 func TestTheCollectorReportsFailedAndMissingClients(t *testing.T) {
 	results := newSink()
-	results.arrived <- "irrelevant"
-	results.arrived <- "!firefox"
-	reports, err := collect(t.Context(), results, map[string]bool{"firefox": true, "chrome": true}, 4, time.Now(), 250*time.Millisecond)
+	completed := make(chan clientCompletion, 3)
+	completed <- clientCompletion{name: "irrelevant"}
+	completed <- clientCompletion{name: "firefox", err: errors.New("launcher failed")}
+	completed <- clientCompletion{name: "electron"}
+	pending := map[string]bool{"firefox": true, "chrome": true, "electron": true}
+	reports, err := collect(t.Context(), results, pending, completed, 4, time.Now(), 250*time.Millisecond)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(reports) != 2 || reports["firefox"].(map[string]any)["error"] != "did not run" ||
-		reports["chrome"].(map[string]any)["error"] != "timed out" {
+	if len(reports) != 3 || reports["firefox"].(map[string]any)["error"] != "did not run" ||
+		reports["chrome"].(map[string]any)["error"] != "timed out" ||
+		reports["electron"].(map[string]any)["error"] != "did not submit a result" {
 		t.Fatalf("unexpected summary: %+v", reports)
 	}
 	if err := verifySummary(reports); err == nil {
@@ -69,7 +73,7 @@ func TestTheCollectorReportsFailedAndMissingClients(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	if _, err := collect(ctx, newSink(), map[string]bool{"client": true}, 4, time.Now(), time.Second); !errors.Is(err, context.Canceled) {
+	if _, err := collect(ctx, newSink(), map[string]bool{"client": true}, nil, 4, time.Now(), time.Second); !errors.Is(err, context.Canceled) {
 		t.Fatalf("canceled collection returned %v", err)
 	}
 }

@@ -437,6 +437,18 @@ jobs:
                 -clients go-connect,go-grpc,curl -seed 50 -events 80 -every 15ms -burst 1s -quiet 100ms \
                 -min-life 150ms -max-life 400ms -stall-ratio 0 -watchdog 2s -timeout 30s
             done
+            # Keep the connection open past the client's watchdog and check that replay is complete.
+            GOCOVERDIR="$schema/coverage" "$schema/spike" -tls -label tls-watchdog \
+              -clients go-connect,go-grpc -seed 50 -events 80 -every 15ms -burst 1s -quiet 100ms \
+              -heartbeat 200ms -min-life 220ms -max-life 450ms -stall-ratio 1 -stall-for 3500ms \
+              -watchdog 1250ms -timeout 30s
+            node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+          const report = JSON.parse(readFileSync("results/tls-watchdog.json", "utf8"));
+          assert.ok(report.proxy.Stalls > 0, "the proxy never stalled a connection");
+          assert.ok(report["go-connect"].stats.silences > 0, "the Connect client never hit its watchdog");
+          JS
           )
           go tool covdata textfmt -i="$schema/coverage" -o=schema-spike-integration.out
           test -s schema-spike-integration.out

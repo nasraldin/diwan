@@ -226,11 +226,11 @@ func run(ctx context.Context, c config) error {
 		simulator: simulator, http1: c.http1,
 	}
 	started := time.Now()
-	pending, err := launchAll(ctx, c.clients, env, results)
+	pending, completed, err := launchAll(ctx, c.clients, env, results)
 	if err != nil {
 		return err
 	}
-	summary, err := collect(ctx, results, pending, env.target, started, c.timeout)
+	summary, err := collect(ctx, results, pending, completed, env.target, started, c.timeout)
 	if err != nil {
 		return err
 	}
@@ -245,40 +245,42 @@ func run(ctx context.Context, c config) error {
 	return verifySummary(summary)
 }
 
-// launchAll starts every client; a client that cannot run reports itself with a "!" prefix.
-func launchAll(ctx context.Context, clients []string, env clientEnv, results *sink) (map[string]bool, error) {
-	pending := map[string]bool{}
-	for _, name := range clients {
-		launch, ok := launchers[name]
-		if !ok {
-			return nil, fmt.Errorf("unknown client %q", name)
-		}
-		pending[name] = true
-		go func() {
-			if err := launch(ctx, env, results); err != nil {
-				slog.Error("client failed to run", "client", name, "error", err)
-				results.arrived <- "!" + name
-			}
-		}()
-	}
-	return pending, nil
+type clientCompletion struct {
+	name string
+	err  error
 }
 
-// collect waits for every pending client's result (or the timeout), checks each, and prints one
-// line per client.
-func collect(ctx context.Context, results *sink, pending map[string]bool, target uint64, started time.Time, timeout time.Duration) (map[string]any, error) {
+// launchAll reports completion after the launcher finishes, including its result submission.
+func launchAll(ctx context.Context, clients []string, env clientEnv, results *sink) (map[string]bool, <-chan clientCompletion, error) {
+	pending := map[string]bool{}
+	completed := make(chan clientCompletion, len(clients))
+	for _, name := range clients {
+		if _, ok := launchers[name]; !ok {
+			return nil, nil, fmt.Errorf("unknown client %q", name)
+		}
+		pending[name] = true
+	}
+	for name := range pending {
+		launch := launchers[name]
+		go func() {
+			completed <- clientCompletion{name: name, err: launch(ctx, env, results)}
+		}()
+	}
+	return pending, completed, nil
+}
+
+// collect checks each completed client's result before the harness shuts down the servers.
+func collect(ctx context.Context, results *sink, pending map[string]bool, completed <-chan clientCompletion, target uint64, started time.Time, timeout time.Duration) (map[string]any, error) {
 	summary := map[string]any{}
 	deadline := time.After(timeout)
 	for len(pending) > 0 {
 		select {
-		case name := <-results.arrived:
-			failed := strings.HasPrefix(name, "!")
-			name = strings.TrimPrefix(name, "!")
-			if !pending[name] {
+		case completion := <-completed:
+			if !pending[completion.name] {
 				continue
 			}
-			delete(pending, name)
-			summary[name] = report(results, name, failed, target, started)
+			delete(pending, completion.name)
+			summary[completion.name] = report(results, completion, target, started)
 		case <-deadline:
 			for name := range pending {
 				summary[name] = map[string]any{"pass": false, "error": "timed out"}
@@ -293,12 +295,18 @@ func collect(ctx context.Context, results *sink, pending map[string]bool, target
 }
 
 // report checks one client's result and prints its line.
-func report(results *sink, name string, failed bool, target uint64, started time.Time) map[string]any {
-	if failed {
+func report(results *sink, completion clientCompletion, target uint64, started time.Time) map[string]any {
+	name := completion.name
+	if completion.err != nil {
+		slog.Error("client failed to run", "client", name, "error", completion.err)
 		fmt.Printf("%-11s FAIL did not run\n", name)
 		return map[string]any{"pass": false, "error": "did not run"}
 	}
-	r, _ := results.get(name)
+	r, ok := results.get(name)
+	if !ok {
+		fmt.Printf("%-11s FAIL did not submit a result\n", name)
+		return map[string]any{"pass": false, "error": "did not submit a result"}
+	}
 	v := check(r, target)
 	status := "PASS"
 	if !v.Pass {

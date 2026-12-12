@@ -68,12 +68,11 @@ func check(r result, target uint64) verdict {
 type sink struct {
 	mu      sync.Mutex
 	results map[string]result
-	arrived chan string
 	changed chan struct{}
 }
 
 func newSink() *sink {
-	return &sink{results: map[string]result{}, arrived: make(chan string, 16), changed: make(chan struct{})}
+	return &sink{results: map[string]result{}, changed: make(chan struct{})}
 }
 
 func (s *sink) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -92,12 +91,14 @@ func (s *sink) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mu.Lock()
+	defer s.mu.Unlock()
+	w.WriteHeader(http.StatusNoContent)
+	if err := http.NewResponseController(w).Flush(); err != nil {
+		return
+	}
 	s.results[res.Client] = res
 	close(s.changed)
 	s.changed = make(chan struct{})
-	s.mu.Unlock()
-	s.arrived <- res.Client
-	w.WriteHeader(http.StatusNoContent)
 }
 
 func (s *sink) get(client string) (result, bool) {
