@@ -7,6 +7,7 @@ import { it } from "node:test";
 
 import { GIT } from "./git-path.mjs";
 import { checkMarkdownLinks } from "./markdown-links.mjs";
+import { checkRepositoryPullRequest } from "./pull-request.mjs";
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), "diwan-governance-"));
@@ -314,6 +315,15 @@ it("reports an unavailable PR base without attempting a diff", (t) => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /PR_BASE \("missing-base"\) is not a commit here/);
   assert.doesNotMatch(result.stderr, /Command failed|ambiguous argument|node:internal/);
+  const problems = checkRepositoryPullRequest({
+    root: repo.root,
+    gitPath: GIT,
+    title: "fix: improve a workflow",
+    body: "",
+    base: "missing-base",
+  });
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /PR_BASE \("missing-base"\) is not a commit here/);
 });
 
 it("requires an update to a guide when its Arabic-named source changes", (t) => {
@@ -331,9 +341,45 @@ it("requires an update to a guide when its Arabic-named source changes", (t) => 
   const result = repo.run(pr);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /review\.md describes src\/واجهة\.ts, which changed/);
+  const checkChange = () =>
+    checkRepositoryPullRequest({
+      root: repo.root,
+      gitPath: GIT,
+      title: pr.PR_TITLE,
+      body: "",
+      base,
+    });
+  assert.match(checkChange().join("\n"), /review\.md describes src\/واجهة\.ts, which changed/);
 
   repo.write("docs/user-guide/review.md", "# Review changes\n");
   repo.commit("Update the guide");
   const updated = repo.run(pr);
   assert.equal(updated.status, 0, updated.stderr);
+  assert.deepEqual(checkChange(), []);
+});
+
+it("compares the release note with the changelog at the actual Git base", (t) => {
+  const repo = fixture(t);
+  const original =
+    "# Changelog\n\n## Unreleased\n\n- Existing ([#1](https://github.com/o/r/pull/1)).\n";
+  repo.write("CHANGELOG.md", original);
+  const base = repo.commit("Add the original release note");
+  repo.write("src/workflow.mjs", "export const workflowEnabled = true;\n");
+  repo.commit("Enable the workflow");
+  const checkChange = () =>
+    checkRepositoryPullRequest({
+      root: repo.root,
+      gitPath: GIT,
+      title: "fix: enable the workflow",
+      body: "",
+      base,
+    });
+  assert.match(checkChange().join("\n"), /CHANGELOG\.md.*add its line under ## Unreleased/u);
+
+  repo.write(
+    "CHANGELOG.md",
+    original + "- Enabled the workflow ([#2](https://github.com/o/r/pull/2)).\n",
+  );
+  repo.commit("Add a release note for the workflow");
+  assert.deepEqual(checkChange(), []);
 });
