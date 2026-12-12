@@ -950,18 +950,7 @@ func TestRunEventCommitKeepsTheAssignmentDuringAConcurrentRefusal(t *testing.T) 
 	if err := <-released; err != nil {
 		t.Fatal(err)
 	}
-	if err := client.Until(func() bool {
-		client.mu.Lock()
-		defer client.mu.Unlock()
-		for _, message := range client.messages {
-			if message["kind"] == "run.ack" && message["runId"] == runID {
-				return true
-			}
-		}
-		return false
-	}); err != nil {
-		t.Fatal("the committed event was not acknowledged")
-	}
+	waitForRunAck(t, client, runID, "1")
 	owner, err := env.store.RunOwner(ctx, nil, runID)
 	if err != nil || owner != runnerID {
 		t.Fatalf("the recorded run lost its assignment: %q (%v)", owner, err)
@@ -1111,11 +1100,16 @@ func sendEventsAndExpectAck(t *testing.T, client *mockClient, runID string, even
 		"runId":  runID,
 		"events": events,
 	})
+	waitForRunAck(t, client, runID, expectedSeq)
+}
+
+func waitForRunAck(t *testing.T, client *mockClient, runID, expectedSeq string) {
+	t.Helper()
 	err := client.Until(func() bool {
 		client.mu.Lock()
 		defer client.mu.Unlock()
 		for _, m := range client.messages {
-			if m["kind"] == "run.ack" && fmt.Sprintf("%v", m["seq"]) == expectedSeq {
+			if m["kind"] == "run.ack" && m["runId"] == runID && fmt.Sprintf("%v", m["seq"]) == expectedSeq {
 				return true
 			}
 		}

@@ -73,9 +73,14 @@ async function main() {
   }
 }
 
+async function run() {
+  try {
+    await main();
+  } catch (error) {
+    console.error(error);
+    app.exit(1);
+  }
+}
+
 // Electron finishes loading the entry point before emitting its ready event.
-// Let the module finish while main waits for that event.
-void main().catch((error: unknown) => {
-  console.error(error);
-  app.exit(1);
-});
+void run();
