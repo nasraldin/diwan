@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Choose the Assistant character by keyboard and close the picker with Escape while Settings stays open ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Reject invalid subscription limit windows before calculating the remaining usage estimate ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - The node uses its database connection pool for health checks, so a temporary failure to open new database connections does not report an outage while the existing connections still work ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - On Windows, node startup recovers if the previous node stopped while PostgreSQL was creating its database for the first time ([#162](https://github.com/nasraldin/diwan/pull/162)).

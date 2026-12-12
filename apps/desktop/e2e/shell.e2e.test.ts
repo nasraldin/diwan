@@ -486,6 +486,60 @@ describe("desktop shell", () => {
     await settings.waitFor({ state: "hidden" });
   });
 
+  it("chooses an Assistant character by keyboard and keeps Settings open when cancelling the picker", async () => {
+    const copy = catalogs.en;
+    await openDesktopPage("#/home");
+    await page
+      .locator(".dw-sidebar")
+      .getByRole("button", { name: copy["nav.settings"], exact: true })
+      .click();
+    const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
+    await settings
+      .locator(".dw-settings-modal__nav")
+      .getByRole("button", { name: copy["prefs.nav.appearance"], exact: true })
+      .click();
+    const trigger = settings.getByRole("button", {
+      name: copy["appearance.character.label"],
+      exact: true,
+    });
+    const picker = settings.getByRole("listbox", { name: copy["appearance.character.label"] });
+    const focused = page.locator(":focus");
+    const selected = picker.getByRole("option", { selected: true });
+    const talin = picker.getByRole("option", { name: copy["character.talin"], exact: true });
+
+    try {
+      await trigger.press("Enter");
+      await picker.waitFor();
+      await expect.poll(() => selected.and(focused).count()).toBe(1);
+      await page.keyboard.press("End");
+      await expect.poll(() => talin.and(focused).count()).toBe(1);
+      expect(await talin.getAttribute("aria-selected")).toBe("false");
+      await page.keyboard.press("Escape");
+      await picker.waitFor({ state: "hidden" });
+      expect(await settings.isVisible()).toBe(true);
+      await expect.poll(() => trigger.and(focused).count()).toBe(1);
+
+      await page.keyboard.press("Enter");
+      await picker.waitFor();
+      await page.keyboard.press("Home");
+      await page.keyboard.press("ArrowDown");
+      await expect.poll(() => picker.getByRole("option").nth(1).and(focused).count()).toBe(1);
+      await page.keyboard.press("End");
+      await page.keyboard.press("Enter");
+      await picker.waitFor({ state: "hidden" });
+      await trigger.getByText(copy["character.talin"], { exact: true }).waitFor();
+      await expect.poll(() => trigger.and(focused).count()).toBe(1);
+      await trigger.press("Enter");
+      await expect.poll(() => talin.and(selected).and(focused).count()).toBe(1);
+      await picker.getByRole("option", { name: copy["character.robot"], exact: true }).click();
+      await trigger.getByText(copy["character.robot"], { exact: true }).waitFor();
+    } finally {
+      if (await picker.isVisible()) await page.keyboard.press("Escape");
+      if (await settings.isVisible()) await page.keyboard.press("Escape");
+      await settings.waitFor({ state: "hidden" });
+    }
+  });
+
   it("restores appearance choices after the renderer reloads", async () => {
     const copy = catalogs.en;
     const root = page.locator("html");

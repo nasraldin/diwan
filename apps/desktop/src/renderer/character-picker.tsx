@@ -1,5 +1,5 @@
 import { Icon } from "@diwan/ui";
-import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import type { AssistantCharacter } from "../main/preferences-schema.js";
@@ -17,6 +17,32 @@ function menuStyle(place: { top: number; inlineEnd: number; upward: boolean }): 
   };
 }
 
+function moveOptionFocus(event: KeyboardEvent<HTMLDivElement>): void {
+  const options = Array.from(
+    event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]'),
+  );
+  const current = options.findIndex((option) => option === document.activeElement);
+  let index: number;
+  switch (event.key) {
+    case "ArrowDown":
+      index = Math.min(current + 1, options.length - 1);
+      break;
+    case "ArrowUp":
+      index = Math.max(current - 1, 0);
+      break;
+    case "Home":
+      index = 0;
+      break;
+    case "End":
+      index = options.length - 1;
+      break;
+    default:
+      return;
+  }
+  event.preventDefault();
+  options[index]?.focus();
+}
+
 /**
  * Appearance's character control: the current face and name, and the same pair on every row.
  * A native select cannot draw the Notch faces.
@@ -31,6 +57,8 @@ export function CharacterPicker({
   const { t } = useT();
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [place, setPlace] = useState<{ top: number; inlineEnd: number; upward: boolean } | null>(
     null,
@@ -38,8 +66,8 @@ export function CharacterPicker({
 
   useEffect(() => {
     if (!open) return;
-    const trigger = rootRef.current?.querySelector("button");
-    if (trigger === null || trigger === undefined) return;
+    const trigger = triggerRef.current;
+    if (trigger === null) return;
     const position = () => {
       const rect = trigger.getBoundingClientRect();
       const below = window.innerHeight - rect.bottom - 12;
@@ -59,29 +87,47 @@ export function CharacterPicker({
       if (target instanceof Element && target.closest(".dw-character-picker__menu")) return;
       setOpen(false);
     };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
     window.addEventListener("pointerdown", onPointer);
-    window.addEventListener("keydown", onKey);
     window.addEventListener("resize", position);
     return () => {
       window.removeEventListener("pointerdown", onPointer);
-      window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", position);
     };
   }, [open]);
+
+  const menuVisible = open && place !== null;
+  useEffect(() => {
+    if (menuVisible) {
+      listRef.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus();
+    }
+  }, [menuVisible]);
+
+  const close = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  const onListKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape" || event.key === "Tab") {
+      if (event.key === "Escape") event.preventDefault();
+      close();
+      return;
+    }
+    moveOptionFocus(event);
+  };
 
   const dialog = rootRef.current?.closest("dialog") ?? null;
   const menu =
     open && place !== null
       ? createPortal(
           <div
+            ref={listRef}
             id={listId}
             role="listbox"
             aria-label={t("appearance.character.label")}
             className="dw-character-picker__menu"
             style={menuStyle(place)}
+            onKeyDown={onListKeyDown}
           >
             {ASSISTANT_CHARACTERS.map((id) => {
               const selected = id === value;
@@ -90,11 +136,12 @@ export function CharacterPicker({
                   key={id}
                   type="button"
                   role="option"
+                  tabIndex={-1}
                   aria-selected={selected}
                   className="dw-character-picker__option"
                   onClick={() => {
                     onChange(id);
-                    setOpen(false);
+                    close();
                   }}
                 >
                   <span className="dw-character-picker__mark">
@@ -113,6 +160,7 @@ export function CharacterPicker({
   return (
     <div className="dw-character-picker" ref={rootRef}>
       <button
+        ref={triggerRef}
         type="button"
         className="dw-character-picker__trigger"
         aria-haspopup="listbox"
