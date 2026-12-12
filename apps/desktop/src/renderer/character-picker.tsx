@@ -21,7 +21,8 @@ function moveOptionFocus(event: KeyboardEvent<HTMLDivElement>): void {
   const options = Array.from(
     event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]'),
   );
-  const current = options.findIndex((option) => option === document.activeElement);
+  const focused = document.activeElement;
+  const current = focused instanceof HTMLButtonElement ? options.indexOf(focused) : -1;
   let index: number;
   switch (event.key) {
     case "ArrowDown":
@@ -98,7 +99,9 @@ export function CharacterPicker({
   const menuVisible = open && place !== null;
   useEffect(() => {
     if (menuVisible) {
-      listRef.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus();
+      const list = listRef.current;
+      const selected = list?.querySelector<HTMLButtonElement>('[aria-selected="true"]');
+      (selected ?? list)?.focus();
     }
   }, [menuVisible]);
 
@@ -124,6 +127,7 @@ export function CharacterPicker({
             ref={listRef}
             id={listId}
             role="listbox"
+            tabIndex={-1}
             aria-label={t("appearance.character.label")}
             className="dw-character-picker__menu"
             style={menuStyle(place)}
