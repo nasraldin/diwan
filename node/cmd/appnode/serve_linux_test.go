@@ -18,6 +18,8 @@ import (
 
 	authv1 "node/internal/gen/app/auth/v1"
 	"node/internal/gen/app/auth/v1/authv1connect"
+	ownerv1 "node/internal/gen/app/owner/v1"
+	"node/internal/gen/app/owner/v1/ownerv1connect"
 	"node/internal/local"
 	"node/internal/supervisor"
 	"node/internal/supervisor/pgdist"
@@ -50,17 +52,18 @@ func TestServeCommandBringsUpAMigratedDesktopNode(t *testing.T) {
 	client := &http.Client{Transport: transport, Timeout: 5 * time.Second}
 	awaitDesktopHealth(t, ctx, client, done)
 
-	auth := authv1connect.NewAuthServiceClient(connect.NewClient(connecthttp.NewTransport(client, "http://localhost")))
+	rpc := connect.NewClient(connecthttp.NewTransport(client, "http://localhost"))
+	auth := authv1connect.NewAuthServiceClient(rpc)
 	assertExternalOwner(t, ctx, auth, false)
-	_, err := auth.CreateFirstAccount(ctx, &authv1.CreateFirstAccountRequest{
+	first, err := auth.CreateFirstAccount(ctx, &authv1.CreateFirstAccountRequest{
 		FullName: "Test User", PreferredName: "Test", Email: "owner@example.com", Timezone: "UTC",
 		Password: "long disposable test passphrase",
 		Device:   &authv1.DeviceInfo{Name: "Integration Test", Platform: "cli", Locale: "en"},
 	})
-	if err != nil {
-		t.Fatalf("create the owner: %v", err)
+	if err != nil || first.GetSignIn().GetTokens().GetAccessToken() == "" {
+		t.Fatalf("create the owner and sign in: %v", err)
 	}
-	before := desktopPostmaster(t, ctx, cfg)
+	before := awaitDesktopPostmaster(t, ctx, cfg, supervisor.Identity{})
 	postmaster, err := os.FindProcess(int(before.PID))
 	if err != nil {
 		t.Fatal(err)
@@ -69,34 +72,31 @@ func TestServeCommandBringsUpAMigratedDesktopNode(t *testing.T) {
 	if err := postmaster.Signal(syscall.SIGINT); err != nil {
 		t.Fatal(err)
 	}
-	awaitPostmasterExit(t, ctx, before)
+	awaitDesktopPostmaster(t, ctx, cfg, before)
 	awaitDesktopHealth(t, ctx, client, done)
-	after := desktopPostmaster(t, ctx, cfg)
-	if after.PID == before.PID && after.StartedAt == before.StartedAt {
-		t.Fatal("the node did not start a replacement postmaster")
+	signedIn, info := connect.NewClientContext(ctx)
+	info.RequestHeader().Set("Authorization", "Bearer "+first.GetSignIn().GetTokens().GetAccessToken())
+	profile, err := ownerv1connect.NewOwnerServiceClient(rpc).GetOwner(signedIn, &ownerv1.GetOwnerRequest{})
+	if err != nil || profile.GetOwner().GetEmail() != "owner@example.com" {
+		t.Fatalf("the pre-existing session could not read the owner after recovery: %v", err)
 	}
-	assertExternalOwner(t, ctx, auth, true)
 }
 
-func desktopPostmaster(t *testing.T, ctx context.Context, cfg service.Config) supervisor.Record {
+func awaitDesktopPostmaster(t *testing.T, ctx context.Context, cfg service.Config, previous supervisor.Identity) supervisor.Identity {
 	t.Helper()
-	for _, path := range supervisor.RecordFiles(supervisor.NewLayout(cfg.Data).RunDir, "postgres") {
-		if r, ok := supervisor.ReadRecord(path); ok && supervisor.SameProcess(ctx, r.Identity) {
-			return r
-		}
-	}
-	t.Fatal("no live PostgreSQL process in the test installation")
-	return supervisor.Record{}
-}
-
-func awaitPostmasterExit(t *testing.T, ctx context.Context, record supervisor.Record) {
-	t.Helper()
+	runDir := supervisor.NewLayout(cfg.Data).RunDir
 	ticks := time.NewTicker(50 * time.Millisecond)
 	defer ticks.Stop()
-	for supervisor.SameProcess(ctx, record.Identity) {
+	for {
+		for _, path := range supervisor.RecordFiles(runDir, "postgres") {
+			r, ok := supervisor.ReadRecord(path)
+			if ok && (r.PID != previous.PID || r.StartedAt != previous.StartedAt) && supervisor.SameProcess(ctx, r.Identity) {
+				return r.Identity
+			}
+		}
 		select {
 		case <-ctx.Done():
-			t.Fatal("the original PostgreSQL process did not stop")
+			t.Fatal("the supervisor did not record a running PostgreSQL process")
 		case <-ticks.C:
 		}
 	}
