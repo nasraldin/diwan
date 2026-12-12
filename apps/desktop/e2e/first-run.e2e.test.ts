@@ -187,6 +187,30 @@ async function chooseLayout(page: Page, layout: "Conversation" | "Step by step")
 const bridge = <T>(page: Page, run: (app: DesktopApi) => Promise<T>): Promise<T> =>
   page.evaluate<T>(`(${run.toString()})(globalThis.app)`);
 
+async function checkRemoteSetupBeforeEnrollment(page: Page): Promise<void> {
+  const copy = catalogs.en;
+  await page.evaluate(() => {
+    (globalThis as unknown as { location: { hash: string } }).location.hash = "#/overview";
+  });
+  const checklist = page.locator(".dw-setup");
+  await checklist.getByText(copy["setup.machine.server"], { exact: true }).waitFor();
+  expect(
+    await checklist.getByRole("button", { name: copy["setup.machine.setUp"], exact: true }).count(),
+  ).toBe(0);
+  await checklist.getByRole("button", { name: copy["machines.addMachine"], exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: copy["machines.addMachine"], exact: true });
+  await dialog.getByText(copy["setup.addMachine.waiting"], { exact: true }).waitFor();
+  await dialog
+    .getByRole("button", { name: copy["common.close"], exact: true })
+    .filter({ hasText: copy["common.close"] })
+    .click();
+  await dialog.waitFor({ state: "hidden" });
+  const runners = RunnerList.parse(
+    await bridge(page, async (app) => (await app.api.call("listRunners")).body),
+  );
+  expect(runners.runners).toEqual([]);
+}
+
 async function enrollMachineFromDesktop(
   page: Page,
   dataDir: string,
@@ -240,6 +264,18 @@ async function enrollMachineFromDesktop(
   } finally {
     await enrolledDaemon?.stop();
   }
+
+  await page.evaluate(() => {
+    (globalThis as unknown as { location: { hash: string } }).location.hash = "#/overview";
+  });
+  const machines = page.locator(".dw-setup .dw-checklist-item").filter({
+    has: page.getByText(copy["setup.machines.title"], { exact: true }),
+  });
+  await machines.getByRole("button", { name: copy["setup.change"], exact: true }).click();
+  await machines
+    .getByText(copy["setup.machines.offlineTitle"].replace("{name}", name), { exact: true })
+    .waitFor();
+  await machines.getByRole("button", { name: copy["setup.machines.add"], exact: true }).waitFor();
 }
 
 async function provisionOwnerAndWorkspace(
@@ -1101,6 +1137,7 @@ describe("first run & sign-in", () => {
         phase: "stopped",
       });
 
+      await checkRemoteSetupBeforeEnrollment(page);
       await enrollMachineFromDesktop(page, clientDir, endpoint);
 
       await close(client.app);
