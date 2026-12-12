@@ -49,14 +49,15 @@ type Postgres struct {
 	// Bin overrides the binaries' folder (tests); empty installs the pinned build.
 	Bin string
 
-	mu       sync.Mutex
-	bin      string
-	port     int
-	password string
-	running  *Identity
-	initdb   context.CancelFunc
-	exitFn   func()
-	watching context.CancelFunc
+	mu        sync.Mutex
+	bin       string
+	port      int
+	fixedPort int // the address already given to clients in this node
+	password  string
+	running   *Identity
+	initdb    context.CancelFunc
+	exitFn    func()
+	watching  context.CancelFunc
 }
 
 var _ Service = (*Postgres)(nil)
@@ -168,7 +169,13 @@ func (p *Postgres) Start(ctx context.Context) error {
 	if err := p.waitReady(ctx); err != nil {
 		return err
 	}
-	return p.ensureDatabase(ctx)
+	if err := p.ensureDatabase(ctx); err != nil {
+		return err
+	}
+	p.mu.Lock()
+	p.fixedPort = p.port
+	p.mu.Unlock()
+	return nil
 }
 
 // adopt takes over a PostgreSQL that outlived the node; it listens on the port recorded when it
@@ -181,12 +188,19 @@ func (p *Postgres) adopt(id *Identity) {
 	p.setRunning(id)
 }
 
-// startFresh starts PostgreSQL on its port; when another program took the port between the check
-// and the bind, it tries once more on another.
+// startFresh may select another port during initial startup. Once the node has a usable
+// database, the API pool and event listener keep that address across supervised restarts.
 func (p *Postgres) startFresh(ctx context.Context) error {
-	port, err := p.usePort(ctx, p.Ports.Port)
-	if err != nil {
-		return err
+	p.mu.Lock()
+	fixed := p.fixedPort
+	p.mu.Unlock()
+	port := fixed
+	var err error
+	if port == 0 {
+		port, err = p.usePort(ctx, p.Ports.Port)
+		if err != nil {
+			return err
+		}
 	}
 	if err := p.clearPostmasterPid(ctx); err != nil {
 		return err
@@ -196,7 +210,7 @@ func (p *Postgres) startFresh(ctx context.Context) error {
 	}
 	err = p.launch(ctx, port)
 	// Not when a server runs on this data folder: then the port is its own.
-	if err == nil || ctx.Err() != nil || portFree(ctx, port) || p.clusterRuns(ctx) {
+	if err == nil || fixed != 0 || ctx.Err() != nil || portFree(ctx, port) || p.clusterRuns(ctx) {
 		return err
 	}
 	p.logger().Warn("the port was taken; moving to another", "port", port)

@@ -625,3 +625,51 @@ func TestMovesToAnotherPortWhenAnotherProgramTakesIt(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestKeepsPublishedPostgresAddressDuringAnInProcessRestart(t *testing.T) {
+	layout := NewLayout(t.TempDir())
+	if err := layout.Prepare(); err != nil {
+		t.Fatal(err)
+	}
+	postgres := &Postgres{
+		Layout: layout, Ports: LoadFolderState(layout.StateFile), Bin: testBin(t), Logger: testLogger(t),
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	t.Cleanup(func() {
+		cleanup, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cancel()
+		if err := postgres.Stop(cleanup); err != nil {
+			t.Error(err)
+		}
+	})
+	if err := postgres.Start(ctx); err != nil {
+		t.Fatal(err)
+	}
+	dsn := postgres.DSN(Database)
+	if err := postgres.Stop(ctx); err != nil {
+		t.Fatal(err)
+	}
+	port := postgres.Ports.Recorded("postgres")
+	var lc net.ListenConfig
+	occupant, err := lc.Listen(ctx, "tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = occupant.Close() }()
+	if err := postgres.Start(ctx); err == nil {
+		t.Fatal("a live node's database silently restarted on another address")
+	}
+	if postgres.DSN(Database) != dsn || postgres.Ports.Recorded("postgres") != port {
+		t.Fatal("a failed in-process restart changed the published address")
+	}
+	if err := occupant.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := postgres.Start(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got := queryOne(t, dsn, "SELECT current_database()"); got != Database {
+		t.Fatalf("the existing address serves the wrong database: %q", got)
+	}
+}
