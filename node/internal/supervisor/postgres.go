@@ -368,7 +368,9 @@ func (p *Postgres) runInitdb(ctx context.Context) error {
 	if err != nil {
 		return &Failure{Code: CodeStartFailed, Service: "postgres", Detail: "cannot run initdb", Err: err}
 	}
-	defer closeInitdb()
+	if closeInitdb != nil {
+		defer closeInitdb()
+	}
 	if id, err := identifyStarted(ictx, pid32(cmd.Process.Pid), argv); err == nil {
 		_, _ = WriteRecord(p.Layout.RunDir, "initdb", id)
 		defer func() { _ = RemoveRecord(p.Layout.RunDir, "initdb", id.PID) }()

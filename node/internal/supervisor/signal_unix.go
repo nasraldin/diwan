@@ -25,5 +25,5 @@ func stopChild(p *os.Process) error { return p.Signal(syscall.SIGTERM) }
 func startInitdb(_ context.Context, cmd *exec.Cmd) (func(), error) {
 	cmd.Cancel = func() error { return stopChild(cmd.Process) }
 	cmd.WaitDelay = 5 * time.Second
-	return func() {}, cmd.Start()
+	return nil, cmd.Start()
 }
