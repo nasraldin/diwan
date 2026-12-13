@@ -14,6 +14,8 @@ This guide covers private GitHub repositories with trusted contributors and dedi
 | Windows 11 26H2 ARM64 | Apple silicon Mac, QEMU HVF | 6 vCPU, 12 GiB RAM | `ci-windows-arm64` |
 | macOS 27.2.1 ARM64 | Apple silicon Mac, Tart | 6 vCPU, 12 GiB RAM | `ci-macos-arm64` |
 
+The OSV Scanner steps use a 5 GiB Go memory target to leave room for the runner and the Go toolchain during reachability analysis. A scan with the same source and configuration reported the same advisories and used about 1.8 GiB less peak resident memory with that target. Both vulnerability and licence checks retain their full repository scope.
+
 Open repository **Settings → Actions → Runners** and keep fork workflows off any persistent runner. Point provisioning commands at the repository or an organisation runner group dedicated to repositories with the same trust level. Keep signing on a runner trusted for the release workflow.
 
 Use the versions declared in `.nvmrc`, `.go-version`, and `packageManager` in `package.json`. Advance those pins with the matching vendor checksums and run the platform checks before installing the new toolchain on all guests.
@@ -50,7 +52,7 @@ Use the versions declared in `.nvmrc`, `.go-version`, and `packageManager` in `p
    qm start "$VMID"
    ```
 
-4. Wait for `sudo cloud-init status --wait` and `qm guest cmd "$VMID" ping`. Use `loginctl list-sessions` to verify that `ci` has a seat0 graphical login. Run [the toolchain installer](../../.github/runners/proxmox/install-linux-desktop-tools.sh) and [desktop configuration](../../.github/runners/proxmox/configure-linux-desktop.sh) as root.
+4. Wait for `sudo cloud-init status --wait` and `qm guest cmd "$VMID" ping`. Run [the toolchain installer](../../.github/runners/proxmox/install-linux-desktop-tools.sh) and [desktop configuration](../../.github/runners/proxmox/configure-linux-desktop.sh) as root. The desktop configuration creates the test keyring before enabling automatic login. Reboot and use `loginctl list-sessions` to verify that `ci` has a seat0 graphical login.
 5. Put [the registration script](../../.github/runners/proxmox/register-linux-desktop.sh) in `/home/ci` and [the user service](../../.github/runners/proxmox/ci-runner.service) in `/home/ci/.config/systemd/user`, owned by `ci`. From the workstation, pipe a fresh registration token to the script.
 
    ```bash
@@ -69,6 +71,10 @@ Use the versions declared in `.nvmrc`, `.go-version`, and `packageManager` in `p
    ```
 
 Run the built AppImage directly in the guest's graphical session. Packaging uses electron-builder's pinned static AppImage runtime on both x64 and ARM64. The desktop account needs access to `/dev/fuse` for the mount.
+
+The Linux desktop job checks its signed-in user's Secret Service before launching Electron. GNOME initially reports a collection as locked even when it can open with no password. The job asks Secret Service to open the provisioned collection and fails if the service requires an interactive prompt. It then uses the runner's real keyring adapter to write, read, replace and remove a disposable item. Run the same round trip with `APP_TEST_SECRET_SERVICE=1 go -C node test -count=1 -timeout 45s -run '^TestLinuxKeyringRoundTripInTheDesktopSession$' ./internal/runner/keystore` from the runner's graphical session after opening its keyring.
+
+If Secret Service reports that its default collection object is missing, drain the runner and rerun the desktop configuration as root. It restores a missing test collection when the alias still names `Default_keyring`. Reboot the guest so GNOME loads the repaired collection, then rerun the desktop job.
 
 For the Ubuntu ARM64 desktop on the Mac, follow the [QEMU runner setup](../../.github/runners/qemu/README.md) and use the prepared `ci-linux-desktop-base`. Its saved disk starts with fresh firmware settings so QEMU uses the cloud image's boot path. Verify that its next job reports Ubuntu 26.04.1 LTS.
 
@@ -148,6 +154,8 @@ Check the file with `plutil -lint` and load it with `launchctl bootstrap "gui/$(
 Run the [runner watchdog](../../scripts/e2e/runner-watchdog.mjs) on a management host independent of the workers. It polls the GitHub runner inventory every minute. A registered runner must stay offline and idle for three minutes before the watchdog rechecks GitHub and tries its recovery command. Attempts for the same runner are at least 15 minutes apart. Missing registrations and failed API calls never trigger recovery. A runner can reconnect while recovery is underway. Each recovery command checks for a local worker immediately before signaling the listener, but a job assigned between that check and the signal can still be interrupted.
 
 Run the watchdog under launchd or a systemd service using an operator-owned copy of the scripts and a private JSON config. Set `repo` to the GitHub repository and `runners` to an object keyed by exact runner name. Give a runner `null` for monitoring only or a command as an argument array with an absolute executable path. Registrations omitted from the config are observed without a recovery command. The service uses the existing `gh` login with permission to list the repository's runners. Use `node runner-watchdog.mjs CONFIG.json --once` from the service account to verify the inventory lookup without restarting a runner.
+
+GitHub can retain a busy flag when a listener stops responding after accepting a job and before starting a worker. An operator can set `recoverOfflineBusy` to `["ci-macos"]` when that runner uses the guarded recovery command below. The watchdog still waits for a full offline interval and rechecks GitHub. The command itself checks for a worker in the guest before signaling the listener. Leave the option unset for commands that cannot make that local check.
 
 On the Mac, the [recovery command](../../.github/runners/recover-mac-runner.mjs) supports `ci-windows-arm64`, `ci-macos`, and the three local `diwan-linux-arm64-runner` containers. Configure each one with `["/opt/homebrew/bin/node", "/absolute/path/recover-mac-runner.mjs", "RUNNER_NAME"]`. Check the command's access with `--check`. The Windows command uses the VM's pinned SSH host key. After host sleep, a guest clock that is behind can make GitHub reject a short-lived runner token. If the guest clock differs from the host by more than 30 seconds, the command resyncs through Windows Time and checks the clock again before restarting the interactive listener. The local container and macOS launchers already restart when their listener exits.
 

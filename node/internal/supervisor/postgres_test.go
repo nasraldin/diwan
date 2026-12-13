@@ -14,10 +14,12 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/shirou/gopsutil/v4/process"
 
 	"node/internal/supervisor/pgdist"
@@ -182,11 +184,9 @@ func TestKeepsTheDataAndThePortAcrossARestart(t *testing.T) {
 	}
 }
 
-func TestPostgresRefusesToReinitialiseAClusterMissingItsPassword(t *testing.T) {
-	root := t.TempDir()
-	s := startServices(t, root)
-	cleanup(t, s)
-	conn, err := pgx.Connect(t.Context(), s.Postgres.DSN(Database))
+func persistAClusterRow(t *testing.T, postgres *Postgres) {
+	t.Helper()
+	conn, err := pgx.Connect(t.Context(), postgres.DSN(Database))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -195,6 +195,13 @@ func TestPostgresRefusesToReinitialiseAClusterMissingItsPassword(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+}
+
+func TestPostgresRefusesToReinitialiseAClusterMissingItsPassword(t *testing.T) {
+	root := t.TempDir()
+	s := startServices(t, root)
+	cleanup(t, s)
+	persistAClusterRow(t, s.Postgres)
 	s.Supervisor.Stop()
 
 	files, err := os.OpenRoot(s.Layout.Postgres)
@@ -231,6 +238,64 @@ func TestStopsAndLeavesNoProcessBehind(t *testing.T) {
 	}
 	if len(RecordFiles(s.Layout.RunDir, "postgres")) != 0 {
 		t.Fatal("its record was left")
+	}
+}
+
+func TestStoppingDuringPostgresAuthenticationFailurePreservesTheCluster(t *testing.T) {
+	root := t.TempDir()
+	initial := startServices(t, root)
+	cleanup(t, initial)
+	persistAClusterRow(t, initial.Postgres)
+	initial.Supervisor.Stop()
+
+	passwordFile := initial.Postgres.passwordFile()
+	saved := passwordFile + ".saved"
+	if err := os.Rename(passwordFile, saved); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(passwordFile, []byte("does-not-match-test-cluster\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	rejected := NewServices(root, testLogger(t), testBin(t))
+	cleanup(t, rejected)
+	started := make(chan Status, 1)
+	go func() { started <- rejected.Supervisor.Start() }()
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	postmaster := rejected.Postgres.Running()
+	for postmaster == nil && sleep(ctx, 20*time.Millisecond) {
+		postmaster = rejected.Postgres.Running()
+	}
+	if postmaster == nil {
+		t.Fatal("the test cluster did not start listening")
+	}
+	conn, err := pgx.Connect(ctx, rejected.Postgres.DSN(Database))
+	if conn != nil {
+		_ = conn.Close(t.Context())
+	}
+	var denied *pgconn.PgError
+	if !errors.As(err, &denied) || denied.Code != "28P01" {
+		t.Fatal("PostgreSQL did not refuse authentication with the changed password file")
+	}
+	if status := rejected.Supervisor.Status(); status.Phase != PhaseStarting {
+		t.Fatalf("an unauthenticated cluster was published as ready: %v", status.Phase)
+	}
+	rejected.Supervisor.Stop()
+	<-started
+	if SameProcess(t.Context(), *postmaster) || len(RecordFiles(rejected.Layout.RunDir, "postgres")) != 0 {
+		t.Fatal("the postmaster or its process record survived the refused start")
+	}
+	if err := os.Remove(passwordFile); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(saved, passwordFile); err != nil {
+		t.Fatal(err)
+	}
+	again := startServices(t, root)
+	cleanup(t, again)
+	if got := queryOne(t, again.Postgres.DSN(Database), "SELECT item FROM preserved"); got != "kept" {
+		t.Fatalf("retry with the original password lost its committed row: %q", got)
 	}
 }
 
@@ -385,7 +450,7 @@ func runHelperNode(mode string) {
 		// Report as soon as initdb runs, so the test can kill the node during it.
 		go func() {
 			for {
-				if len(RecordFiles(s.Layout.RunDir, "initdb")) > 0 {
+				if initdbReadyToInterrupt(s.Layout.RunDir) {
 					fmt.Println("initdb")
 					return
 				}
@@ -400,6 +465,31 @@ func runHelperNode(mode string) {
 		fmt.Println("failed", st.Error.Code)
 	}
 	time.Sleep(2 * time.Minute)
+}
+
+// Windows' initdb wrapper must have started its restricted child before
+// the crash test can exercise termination of the whole process tree.
+func initdbReadyToInterrupt(dir string) bool {
+	records := RecordFiles(dir, "initdb")
+	if runtime.GOOS != "windows" {
+		return len(records) > 0
+	}
+	ctx := context.Background()
+	for _, file := range records {
+		record, ok := ReadRecord(file)
+		if !ok {
+			continue
+		}
+		parent, err := process.NewProcessWithContext(ctx, record.PID)
+		if err != nil {
+			continue
+		}
+		children, err := parent.ChildrenWithContext(ctx)
+		if err == nil && len(children) > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // The lifetime rule inverted: killing the node (kill -9) stops nothing it supervises; the node
@@ -556,6 +646,9 @@ func TestAnOrphanedInitdbIsStoppedBeforeTheNextStartInitialisesAgain(t *testing.
 		t.Fatalf("node said %q", line)
 	}
 	kill()
+	if runtime.GOOS == "windows" {
+		until(t, func() bool { return !initdbRuns(t, root) })
+	}
 	s := startServices(t, root)
 	cleanup(t, s)
 	if initdbRuns(t, root) {
@@ -623,5 +716,94 @@ func TestMovesToAnotherPortWhenAnotherProgramTakesIt(t *testing.T) {
 	}
 	if got := queryOne(t, again.Postgres.DSN(Database), "SELECT current_database()"); got != Database {
 		t.Fatal(got)
+	}
+}
+
+func TestMovesToAnotherPortWhenItIsTakenAfterSelection(t *testing.T) {
+	root := t.TempDir()
+	services := startServices(t, root)
+	cleanup(t, services)
+	persistAClusterRow(t, services.Postgres)
+	port := services.Postgres.Ports.Recorded("postgres")
+	services.Supervisor.Stop()
+	if err := os.WriteFile(filepath.Join(services.Postgres.dataDir(), postmasterPIDFile), []byte("stale\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	var occupied atomic.Bool
+	logger := slog.New(slog.NewTextHandler(t.Output(), &slog.HandlerOptions{
+		ReplaceAttr: func(_ []string, attr slog.Attr) slog.Attr {
+			// This warning is emitted after port selection, before PostgreSQL is launched.
+			if attr.Key == slog.MessageKey && attr.Value.String() == "removing a stale postmaster.pid" {
+				var lc net.ListenConfig
+				listener, err := lc.Listen(t.Context(), "tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)))
+				if err != nil {
+					t.Error(err)
+				} else {
+					occupied.Store(true)
+					t.Cleanup(func() { _ = listener.Close() })
+				}
+			}
+			return attr
+		},
+	}))
+	resumed := NewServices(root, logger, services.Postgres.Bin)
+	cleanup(t, resumed)
+	if status := resumed.Supervisor.Start(); status.Phase != PhaseReady {
+		t.Fatalf("node did not recover from the port conflict: %+v", status.Error)
+	}
+	if !occupied.Load() || resumed.Postgres.Ports.Recorded("postgres") == port {
+		t.Fatal("PostgreSQL did not move away from the occupied port")
+	}
+	if got := queryOne(t, resumed.Postgres.DSN(Database), "SELECT item FROM preserved"); got != "kept" {
+		t.Fatal(got)
+	}
+}
+
+func TestKeepsPublishedPostgresAddressDuringAnInProcessRestart(t *testing.T) {
+	layout := NewLayout(t.TempDir())
+	if err := layout.Prepare(); err != nil {
+		t.Fatal(err)
+	}
+	postgres := &Postgres{
+		Layout: layout, Ports: LoadFolderState(layout.StateFile), Bin: testBin(t), Logger: testLogger(t),
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	t.Cleanup(func() {
+		cleanup, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cancel()
+		if err := postgres.Stop(cleanup); err != nil {
+			t.Error(err)
+		}
+	})
+	if err := postgres.Start(ctx); err != nil {
+		t.Fatal(err)
+	}
+	dsn := postgres.DSN(Database)
+	if err := postgres.Stop(ctx); err != nil {
+		t.Fatal(err)
+	}
+	port := postgres.Ports.Recorded("postgres")
+	var lc net.ListenConfig
+	occupant, err := lc.Listen(ctx, "tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = occupant.Close() }()
+	if err := postgres.Start(ctx); err == nil {
+		t.Fatal("a live node's database silently restarted on another address")
+	}
+	if postgres.DSN(Database) != dsn || postgres.Ports.Recorded("postgres") != port {
+		t.Fatal("a failed in-process restart changed the published address")
+	}
+	if err := occupant.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := postgres.Start(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got := queryOne(t, dsn, "SELECT current_database()"); got != Database {
+		t.Fatalf("the existing address serves the wrong database: %q", got)
 	}
 }

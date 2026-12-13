@@ -5,6 +5,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
+import { brand } from "@diwan/contracts/brand";
+import { catalogs } from "@diwan/i18n";
 import { type ElectronApplication, type Page, _electron } from "playwright-core";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -115,34 +117,49 @@ it.runIf(process.platform === "darwin")(
       version: electron.getVersion(),
       runtime: process.versions.electron,
     }));
-    const aboutLabel = "About Diwan";
-    try {
+    const waitForAbout = async (locale: "en" | "ar"): Promise<string> => {
+      const labels = catalogs[locale];
+      const about = labels["appMenu.about"].replace("{brand}", brand.name[locale]);
+      const updates = labels["appMenu.checkUpdates"];
+      // Electron's default menu can already have an About item. The app installs its
+      // own menu, including Check for Updates, after the renderer reports its locale.
       await expect
         .poll(
           () =>
-            app.evaluate(({ Menu }, label) => {
-              return (
-                Menu.getApplicationMenu()?.items.some((item) =>
-                  item.submenu?.items.some((option) => option.label === label),
-                ) ?? false
-              );
-            }, aboutLabel),
+            app.evaluate(
+              ({ Menu }, [aboutLabel, updatesLabel]) => {
+                return (
+                  Menu.getApplicationMenu()?.items.some((item) => {
+                    const labels = item.submenu?.items.map((option) => option.label);
+                    return labels?.includes(aboutLabel) && labels.includes(updatesLabel);
+                  }) ?? false
+                );
+              },
+              [about, updates] as const,
+            ),
           { timeout: CHECKS_MS },
         )
         .toBe(true);
+      return about;
+    };
+    const openAbout = (aboutLabel: string) =>
+      app.evaluate(({ BrowserWindow, Menu }, label) => {
+        const menuItem = Menu.getApplicationMenu()
+          ?.items.flatMap((item) => item.submenu?.items ?? [])
+          .find((item) => item.label === label);
+        if (menuItem === undefined) throw new Error("About menu item is unavailable");
+        const focused = BrowserWindow.getFocusedWindow();
+        Reflect.apply(menuItem.click, menuItem, [{}, focused, focused?.webContents]);
+      }, aboutLabel);
+    const expectVersionOnClipboard = () =>
+      expect
+        .poll(() => app.evaluate(async ({ clipboard }) => (await clipboard.readText()).split("\n")))
+        .toEqual(expect.arrayContaining([`Version: ${info.version}`, `Electron: ${info.runtime}`]));
 
-      const openAbout = () =>
-        app.evaluate(({ BrowserWindow, Menu }, label) => {
-          const menuItem = Menu.getApplicationMenu()
-            ?.items.flatMap((item) => item.submenu?.items ?? [])
-            .find((item) => item.label === label);
-          if (menuItem === undefined) throw new Error("About menu item is unavailable");
-          const focused = BrowserWindow.getFocusedWindow();
-          Reflect.apply(menuItem.click, menuItem, [{}, focused, focused?.webContents]);
-        }, aboutLabel);
-
+    try {
+      const aboutLabel = await waitForAbout("en");
       const opening = app.waitForEvent("window", { timeout: LAUNCH_MS });
-      await openAbout();
+      await openAbout(aboutLabel);
       const about = await opening;
       await about.getByRole("heading", { name: info.name, exact: true }).waitFor();
       await about.getByText(`Version ${info.version}`, { exact: true }).waitFor();
@@ -150,7 +167,7 @@ it.runIf(process.platform === "darwin")(
         /^data:image\/png;base64,/,
       );
 
-      await openAbout();
+      await openAbout(aboutLabel);
       expect(app.windows()).toHaveLength(2);
       expect(app.windows()).toEqual(expect.arrayContaining([page, about]));
 
@@ -158,18 +175,38 @@ it.runIf(process.platform === "darwin")(
         clipboard.clear();
       });
       await about.getByRole("button", { name: "Copy version info", exact: true }).click();
-      await expect
-        .poll(() => app.evaluate(async ({ clipboard }) => (await clipboard.readText()).split("\n")))
-        .toEqual(expect.arrayContaining([`Version: ${info.version}`, `Electron: ${info.runtime}`]));
+      await about
+        .getByRole("button", { name: catalogs.en["firstRun.codes.copied"], exact: true })
+        .waitFor();
+      await expectVersionOnClipboard();
       await app.evaluate(({ clipboard }) => {
         clipboard.clear();
       });
 
       await about.close();
+      await page.locator(".dw-locale-menu__trigger").first().click();
+      await page.getByRole("menuitemradio", { name: /العربية/u }).click();
+      const arabicAbout = await waitForAbout("ar");
       const reopening = app.waitForEvent("window", { timeout: LAUNCH_MS });
-      await openAbout();
+      await openAbout(arabicAbout);
       const reopened = await reopening;
       await reopened.getByRole("heading", { name: info.name, exact: true }).waitFor();
+      expect(await reopened.locator("html").getAttribute("dir")).toBe("rtl");
+      await reopened
+        .getByText(`${catalogs.ar["about.version"]} ${info.version}`, { exact: true })
+        .waitFor();
+      const copy = reopened.getByRole("button", {
+        name: catalogs.ar["about.copyVersion"],
+        exact: true,
+      });
+      await copy.click();
+      await reopened
+        .getByRole("button", { name: catalogs.ar["firstRun.codes.copied"], exact: true })
+        .waitFor();
+      await expectVersionOnClipboard();
+      await app.evaluate(({ clipboard }) => {
+        clipboard.clear();
+      });
     } finally {
       try {
         await quit(app);

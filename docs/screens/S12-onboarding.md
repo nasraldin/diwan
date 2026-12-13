@@ -27,7 +27,7 @@ Optional link: "Add authenticator app (2FA)".
 Error states: weak password, breached password, passkey cancelled (can skip).
 
 ## B2 · About you · عنك
-- Timezone (auto, editable).
+- Timezone (auto, editable). Arrow keys move the highlight through the suggestions. The pointer moves it only when the user moves the mouse over an option.
 - Working days + hours (segmented: Sun–Thu / Mon–Fri / custom; time range) → caption "Outside these hours only critical alerts will reach you."
 - "How much do you want to hear?" — 3 radio cards: *Only what needs me* · *Balanced* (default) · *Everything*.
 

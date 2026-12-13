@@ -5,13 +5,13 @@
  *
  *   node scripts/governance/check.mjs
  */
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GIT } from "./git-path.mjs";
 import { checkMarkdownLinks } from "./markdown-links.mjs";
-import { checkChangelog, checkGuide } from "./pull-request.mjs";
+import { checkRepositoryPullRequest } from "./pull-request.mjs";
 import { secretsOutsideRelease } from "./release-secrets.mjs";
 import { validatePolicy } from "./policy.mjs";
 
@@ -401,55 +401,15 @@ for (const message of secretsOutsideRelease(
 // change adds its CHANGELOG.md line, or says why none is needed (DIW-926).
 const pullRequest = process.env["PR_TITLE"];
 if (pullRequest !== undefined) {
-  const base = process.env["PR_BASE"] ?? "";
-  // Fail closed: without a base commit to compare with, every line would look new.
-  const verifiedBase = spawnSync(
-    GIT,
-    ["rev-parse", "--verify", "--quiet", "--end-of-options", `${base}^{commit}`],
-    { cwd: root, encoding: "utf8" },
+  problems.push(
+    ...checkRepositoryPullRequest({
+      root,
+      gitPath: GIT,
+      title: pullRequest,
+      base: process.env["PR_BASE"] ?? "",
+      body: process.env["PR_BODY"] ?? "",
+    }),
   );
-  if (verifiedBase.status !== 0) {
-    problems.push(
-      `CHANGELOG.md: PR_BASE ("${base}") is not a commit here, so the pull request's changelog lines cannot be checked`,
-    );
-  } else {
-    checkPullRequest(pullRequest, verifiedBase.stdout.trim());
-  }
-}
-
-function checkPullRequest(pullRequest, base) {
-  let baseChangelog = "";
-  try {
-    baseChangelog = execFileSync(GIT, ["show", `${base}:CHANGELOG.md`], {
-      cwd: root,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    });
-  } catch {
-    // No CHANGELOG.md at the base: every line in this one is new.
-  }
-  const headChangelog = existsSync(join(root, "CHANGELOG.md")) ? read("CHANGELOG.md") : "";
-  const body = process.env["PR_BODY"] ?? "";
-  for (const message of checkChangelog({
-    title: pullRequest,
-    body,
-    baseChangelog,
-    headChangelog,
-  })) {
-    problems.push(message);
-  }
-  // The user guide's pages follow the code they describe (DIW-928).
-  const SOURCES = "docs/user-guide/sources.json";
-  if (existsSync(join(root, SOURCES))) {
-    const changedFiles = execFileSync(GIT, ["diff", "--name-only", "-z", base, "HEAD"], {
-      cwd: root,
-      encoding: "utf8",
-    })
-      .split("\0")
-      .filter((path) => path !== "");
-    const sources = JSON.parse(read(SOURCES));
-    for (const message of checkGuide({ body, changedFiles, sources })) problems.push(message);
-  }
 }
 
 if (problems.length > 0) {

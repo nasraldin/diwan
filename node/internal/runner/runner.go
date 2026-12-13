@@ -7,6 +7,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"node/internal/runner/channel"
 	"node/internal/runner/home"
 	"node/internal/runner/keystore"
 )
@@ -19,9 +20,6 @@ const (
 	// ProviderKeysService holds provider keys that runs need.
 	ProviderKeysService = "dev.diwan.secrets"
 )
-
-// machineNameMax is the longest name a runner may have.
-const machineNameMax = 64
 
 // KeyStores are the key stores for the identity and for run secrets.
 type KeyStores struct {
@@ -69,8 +67,8 @@ func DefaultMachineName() string {
 
 func nameFromHost(host string) string {
 	name := localSuffix.ReplaceAllString(host, "")
-	if utf8.RuneCountInString(name) > machineNameMax {
-		name = string([]rune(name)[:machineNameMax])
+	if utf8.RuneCountInString(name) > channel.RunnerNameMax {
+		name = string([]rune(name)[:channel.RunnerNameMax])
 	}
 	if strings.TrimSpace(name) == "" {
 		return "Machine"

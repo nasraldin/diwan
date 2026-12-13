@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"net"
 	"path/filepath"
 	"sync"
@@ -91,14 +92,19 @@ func (s *FolderState) replaceLocked(ctx context.Context, name string) (int, erro
 }
 
 func (s *FolderState) saveLocked(name string, port int) error {
-	s.Ports[name] = port
+	ports := maps.Clone(s.Ports)
+	ports[name] = port
 	data, err := json.MarshalIndent(struct {
 		Ports map[string]int `json:"ports"`
-	}{s.Ports}, "", "  ")
+	}{ports}, "", "  ")
 	if err != nil {
 		return err
 	}
-	return writeFileAtomic(filepath.Dir(s.path), filepath.Base(s.path), append(data, '\n'))
+	if err := writeFileAtomic(filepath.Dir(s.path), filepath.Base(s.path), append(data, '\n')); err != nil {
+		return err
+	}
+	s.Ports = ports
+	return nil
 }
 
 func portFree(ctx context.Context, port int) bool {

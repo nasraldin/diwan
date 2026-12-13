@@ -75,7 +75,12 @@ export async function releaseNodeFixture(dataDir: string): Promise<void> {
   await promisify(execFile)(appnodeBinary(), ["uninstall"], {
     env: { ...process.env, APPNODE_ROOT: root },
   });
-  await Promise.all(storage.map((name) => rm(join(data, name), { recursive: true, force: true })));
+  // Windows may still be releasing a PostgreSQL DLL after the service has stopped.
+  await Promise.all(
+    storage.map((name) =>
+      rm(join(data, name), { recursive: true, force: true, maxRetries: 10, retryDelay: 250 }),
+    ),
+  );
 }
 
 /** Uninstalls every isolated node under a test-run root (each folder's `node` directory). */

@@ -71,3 +71,5 @@ The full-page preview opens from Desktop design previews as Settings & Policies.
 The explanation sheet shows the same effective mode as the selected action, including when that mode is inherited from a parent scope.
 
 The policy scope selector follows the reading direction with the arrow keys. Home and End move to the first and last scope. Only the selected scope is in the tab order.
+
+In Appearance, open the Assistant character picker with Enter. Use Up and Down to move between characters, Home and End to reach the first and last, and Enter to choose one. Escape closes the picker and returns focus to its button while Settings stays open.

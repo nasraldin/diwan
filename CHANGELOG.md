@@ -149,6 +149,31 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Restart the installed node when an upgrade cannot save the running program, so the same version and data remain available ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Scope version copying and update prompts to the macOS About window ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Preserve a run's assignment when its events or completion commit as the node handles a concurrent runner refusal ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Reject malformed owner setup and runner registration requests before spending a one-time code ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Report Linux keyring connection failures during runner setup and recovery ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Preserve queued runner events when restored outbox metadata names another run ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Keep the Assistant draft open when Enter confirms text in an input method ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Include UTC in the first-run timezone search and expose the highlighted option to screen readers during keyboard navigation ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Preserve the keyboard highlight in the first-run timezone suggestions when the mouse is stationary ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Pressing Escape in the sign-in language menu closes the menu and preserves the selected sign-in method ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Wait for a newly registered machine to come online before confirming its connection in the desktop app ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Keep the machine enrollment code usable if the desktop keyring cannot save the runner's identity ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Let a machine retry the same enrollment code if the node cannot publish its registration event ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- A competing node start cannot create an identity in a data folder held by another node ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Refresh the open Usage page when the owner saves a different time zone ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Choose the Assistant character by keyboard and close the picker with Escape while Settings stays open ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Reject invalid subscription limit windows before calculating the remaining usage estimate ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- The node uses its database connection pool for health checks, so a temporary failure to open new database connections does not report an outage while the existing connections still work ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- On Windows, node startup recovers if the previous node stopped while PostgreSQL was creating its database for the first time ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- The node can start PostgreSQL when its data folder is reached through a filesystem alias, including macOS temporary folders ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- A run keeps its recorded result when it finishes while a pause or stop request is waiting for the machine to reply ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- A supervised PostgreSQL restart keeps the address used by the running node, so its API and event listener can reconnect when the database returns ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- A failed write of a replacement PostgreSQL port preserves the previous recorded port until the node can save the new one ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Home’s activity example keeps run controls reachable when the Side Workspace reduces the space beside them ([#162](https://github.com/nasraldin/diwan/pull/162)).
+
 - Windows runner enrollment can finish its tool scan when a tool uses a command shim or an installed program fails to start ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - `diwan-runner --help` prints usage and exits successfully, like help for an individual command ([#161](https://github.com/nasraldin/diwan/pull/161)).
 - Saving device preferences together preserves changes to different settings, including appearance, terminal font and language ([#161](https://github.com/nasraldin/diwan/pull/161)).
@@ -228,6 +253,9 @@ Every change people using the app would notice, newest first. The format follows
 - Bugs and code smells SonarQube found ([#64](https://github.com/nasraldin/diwan/pull/64)).
 
 ### Security
+
+- Updated the Go YAML parser dependency used by the node and the Temporal integration to the version that fixes GHSA-hwp8-w8pv-xq8f ([#162](https://github.com/nasraldin/diwan/pull/162)).
+- Verify each passkey against the credential held under the database lock during sign-in and unlock ([#162](https://github.com/nasraldin/diwan/pull/162)).
 
 - The Go policy engine rejects malformed provider, profile and risk conditions instead of dropping them ([#161](https://github.com/nasraldin/diwan/pull/161)).
 

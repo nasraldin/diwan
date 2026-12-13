@@ -2,7 +2,7 @@
 
 Does one Protocol Buffers schema serve Go, TypeScript and Swift, including the live event stream, or must the stream stay on WebSocket ([ADR-0025](../../docs/adr/0025-schema-first-api.md) point 4)? Task and acceptance cases: [migration plan, DIW-950](../../docs/superpowers/plans/2026-11-21-go-node-migration.md#diw-950-spike-generated-clients-and-the-event-stream). Spike code: nothing here is product code, and nothing is used outside this folder.
 
-The harness reports a headless browser that exits before posting its result. A successful submission requires the result endpoint to answer with HTTP 204.
+The harness reports a headless browser that exits before posting its result. A successful submission requires the result endpoint to answer with HTTP 204. The harness waits for each launcher to finish before it shuts down the servers. The CI integration also checks that the Go clients replay every event after a TLS stream stalls long enough to trigger the Connect client's watchdog.
 
 ## Result
 
@@ -97,6 +97,8 @@ go run ./cmd/spike -serve                   # only the service and the proxy, to
 ```
 
 Each run prints one line per client and writes `results/<label>.json`. `curl` by hand: `curl -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:<api>/spike.events.v1.EventService/GetStatus`.
+
+The macOS quality job runs the Electron client in a temporary profile. It requires all 200 events after cleartext resets and after a TLS stall, and the renderer fails the run if it loses sandbox or context isolation. The job also creates a disposable iPhone simulator to check ordered delivery of 1,450 events over TLS with reused and fresh URL sessions.
 
 ## Versions (all pinned)
 

@@ -368,6 +368,51 @@ func TestClearsAFolderACrashLeftBeforeAnyEventAndLoadsOneWhoseMetaIsMissing(t *t
 	}
 }
 
+func TestOutboxKeepsQueuedEventsWhenRestoreCopiesTheWrongMetadata(t *testing.T) {
+	folder := t.TempDir()
+	box := mustOpen(t, folder)
+	first, firstID := mustCreate(t, box)
+	second, secondID := mustCreate(t, box)
+	appendAll(t, first, firstID, 0, 1)
+	appendAll(t, second, secondID, 0, 2)
+	if err := box.Release(); err != nil {
+		t.Fatal(err)
+	}
+	root, err := os.OpenRoot(folder)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = root.Close() }()
+	wrongPath := filepath.Join(firstID, metaFile)
+	original, err := root.ReadFile(wrongPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, err := root.ReadFile(filepath.Join(secondID, metaFile))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := root.WriteFile(wrongPath, other, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if restored, err := Open(folder); err == nil {
+		_ = restored.Release()
+		t.Fatal("accepted a second copy of another run's metadata")
+	} else if !strings.Contains(err.Error(), firstID+"/meta.json") {
+		t.Fatalf("expected the damaged metadata path, got %v", err)
+	}
+	if err := root.WriteFile(wrongPath, original, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	reopened := mustOpen(t, folder)
+	if run := reopened.Get(firstID); run == nil || !slices.Equal(seqs(run.Pending(10)), []int64{0, 1}) {
+		t.Fatal("the first run lost its queued events")
+	}
+	if run := reopened.Get(secondID); run == nil || !slices.Equal(seqs(run.Pending(10)), []int64{0, 1, 2}) {
+		t.Fatal("the second run lost its queued events")
+	}
+}
+
 func TestAfterAFailedWriteRefusesFurtherEventsButStillClosesAndRemoves(t *testing.T) {
 	o := mustOpen(t, t.TempDir())
 	run, id := mustCreate(t, o)

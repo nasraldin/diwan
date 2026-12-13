@@ -46,7 +46,7 @@ func Open(root string) (*Outbox, error) {
 	for _, entry := range entries {
 		if entry.IsDir() && uuidPattern.MatchString(entry.Name()) {
 			if err := o.adopt(filepath.Join(root, entry.Name())); err != nil {
-				return nil, err
+				return nil, errors.Join(err, o.Release())
 			}
 		}
 	}

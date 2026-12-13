@@ -45,13 +45,13 @@ func TestStoreEnrollment(t *testing.T) {
 	}
 
 	// Expired token cannot enroll
-	rec, err := store.Enroll(ctx, expiredHash, now, "MacBook", "macos", pubKey)
+	rec, err := store.Enroll(ctx, nil, expiredHash, now, "MacBook", "macos", pubKey)
 	if err != nil || rec != nil {
 		t.Fatalf("expired enroll expected nil, got rec=%v, err=%v", rec, err)
 	}
 
 	// Valid token enrols successfully
-	rec, err = store.Enroll(ctx, tokenHash1, now, "MacBook", "macos", pubKey)
+	rec, err = store.Enroll(ctx, nil, tokenHash1, now, "MacBook", "macos", pubKey)
 	if err != nil || rec == nil {
 		t.Fatalf("valid enroll failed: rec=%v, err=%v", rec, err)
 	}
@@ -60,13 +60,13 @@ func TestStoreEnrollment(t *testing.T) {
 	}
 
 	// Reusing token fails
-	again, err := store.Enroll(ctx, tokenHash1, now, "MacBook2", "macos", pubKey)
+	again, err := store.Enroll(ctx, nil, tokenHash1, now, "MacBook2", "macos", pubKey)
 	if err != nil || again != nil {
 		t.Fatalf("reusing token should return nil, got %v, err=%v", again, err)
 	}
 
 	// Unknown token fails
-	unknown, err := store.Enroll(ctx, "unknown_hash", now, "MacBook", "macos", pubKey)
+	unknown, err := store.Enroll(ctx, nil, "unknown_hash", now, "MacBook", "macos", pubKey)
 	if err != nil || unknown != nil {
 		t.Fatalf("unknown token should return nil, got %v, err=%v", unknown, err)
 	}
@@ -76,7 +76,7 @@ func TestStoreEnrollment(t *testing.T) {
 	if err != nil {
 		t.Fatalf("insert tokenHash2: %v", err)
 	}
-	late, err := store.Enroll(ctx, tokenHash2, now.Add(10*time.Minute), "MacBook", "macos", pubKey)
+	late, err := store.Enroll(ctx, nil, tokenHash2, now.Add(10*time.Minute), "MacBook", "macos", pubKey)
 	if err != nil || late != nil {
 		t.Fatalf("late enroll should return nil, got %v, err=%v", late, err)
 	}
@@ -94,7 +94,7 @@ func TestStoreRunnerCRUD(t *testing.T) {
 	if err := store.InsertEnrollment(ctx, nil, uuid.NewString(), hash, now.Add(15*time.Minute), "", now); err != nil {
 		t.Fatal(err)
 	}
-	rec, err := store.Enroll(ctx, hash, now, "MacBook Pro", "macos", pubKey)
+	rec, err := store.Enroll(ctx, nil, hash, now, "MacBook Pro", "macos", pubKey)
 	if err != nil || rec == nil {
 		t.Fatalf("enroll failed: %v", err)
 	}
@@ -177,7 +177,7 @@ func TestStoreAccounts(t *testing.T) {
 	_, _, pubKey := newTestKey()
 	hash := "token_hash_accts"
 	_ = store.InsertEnrollment(ctx, nil, uuid.NewString(), hash, now.Add(15*time.Minute), "", now)
-	runner, err := store.Enroll(ctx, hash, now, "MacBook", "macos", pubKey)
+	runner, err := store.Enroll(ctx, nil, hash, now, "MacBook", "macos", pubKey)
 	if err != nil || runner == nil {
 		t.Fatal(err)
 	}
@@ -239,15 +239,53 @@ func TestStoreRuns(t *testing.T) {
 	_, _, pubKey2 := newTestKey()
 
 	_ = store.InsertEnrollment(ctx, nil, uuid.NewString(), "hash_r1", now.Add(15*time.Minute), "", now)
-	r1, _ := store.Enroll(ctx, "hash_r1", now, "R1", "macos", pubKey1)
+	r1, _ := store.Enroll(ctx, nil, "hash_r1", now, "R1", "macos", pubKey1)
 
 	_ = store.InsertEnrollment(ctx, nil, uuid.NewString(), "hash_r2", now.Add(15*time.Minute), "", now)
-	r2, _ := store.Enroll(ctx, "hash_r2", now, "R2", "linux", pubKey2)
+	r2, _ := store.Enroll(ctx, nil, "hash_r2", now, "R2", "linux", pubKey2)
 
 	runID := uuid.NewString()
 
 	testStoreRunAssignment(t, store, ctx, runID, r1.Runner.Id, r2.Runner.Id)
 	testStoreRunReleaseAndEnd(t, store, ctx, runID, r1.Runner.Id, r2.Runner.Id, now)
+}
+
+func TestReleaseRunKeepsACompletionBeingCommitted(t *testing.T) {
+	env := newTestEnv(t)
+	runnerID, _, client := onlineTestRunner(t, env)
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	defer cancel()
+	runID := uuid.NewString()
+	if assigned, err := env.store.AssignRun(ctx, nil, runID, runnerID, "claude-code"); err != nil || !assigned {
+		t.Fatalf("assign run: %t (%v)", assigned, err)
+	}
+
+	completion, err := env.store.DB.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = completion.Rollback(ctx) }()
+	var holder int
+	if err := completion.QueryRow(ctx, `SELECT pg_backend_pid()`).Scan(&holder); err != nil {
+		t.Fatal(err)
+	}
+	if err := env.store.EndRun(ctx, completion, runID, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+
+	released := make(chan error, 1)
+	go func() { released <- env.store.ReleaseRun(ctx, runID, runnerID) }()
+	waitForBlockedRunnerRead(t, client, env.store.DB, holder)
+	if err := completion.Commit(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-released; err != nil {
+		t.Fatal(err)
+	}
+	owner, err := env.store.RunOwner(ctx, nil, runID)
+	if err != nil || owner != runnerID {
+		t.Fatalf("releasing the dispatch dropped the completed assignment: %q (%v)", owner, err)
+	}
 }
 
 func testStoreRunAssignment(t *testing.T, store *Store, ctx context.Context, runID, r1ID, r2ID string) {

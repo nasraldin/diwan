@@ -308,11 +308,15 @@ func TestUsageRecoversAfterRepairedStoredLimits(t *testing.T) {
 	run := f.start(t, f.claude, "Subscription work")
 	f.record(t, run, f.claude, 1, "2026-11-10T09:00:00Z", usageSample{300, 0, 0, nil, false})
 
-	if _, err := f.pool.Exec(t.Context(), `UPDATE provider_accounts SET limits = '[{"window":"0h","limit":1000,"unit":"tokens","confidence":0.7}]' WHERE id = $1`, f.claude); err != nil {
-		t.Fatal(err)
-	}
-	if partial, err := f.usage.GetUsage(f.ctx, &usagev1.GetUsageRequest{}); err == nil || partial != nil {
-		t.Fatalf("invalid stored limit returned a partial summary: %v (error %v)", partial, err)
+	for _, window := range []string{"0h", "106752d", "5w"} {
+		if _, err := f.pool.Exec(t.Context(), `UPDATE provider_accounts
+			SET limits = jsonb_build_array(jsonb_build_object('window', $1::text, 'limit', 1000, 'unit', 'tokens', 'confidence', 0.7))
+			WHERE id = $2`, window, f.claude); err != nil {
+			t.Fatal(err)
+		}
+		if partial, err := f.usage.GetUsage(f.ctx, &usagev1.GetUsageRequest{}); err == nil || partial != nil {
+			t.Fatalf("window %q returned a partial summary: %v (error %v)", window, partial, err)
+		}
 	}
 	if _, err := f.pool.Exec(t.Context(), `UPDATE provider_accounts SET limits = '[{"window":"5h","limit":1000,"unit":"tokens","confidence":0.7}]' WHERE id = $1`, f.claude); err != nil {
 		t.Fatal(err)
@@ -376,5 +380,74 @@ func TestUsageFollowsTheOwnersChangedTimeZone(t *testing.T) {
 		want := &usagev1.UsageTotals{InputTokens: c.tokens, ExactCostUsd: c.cost}
 		sameTotals(t, c.zone, summary.GetTotals(), want)
 		sameTotals(t, c.zone+" by account", accountIn(summary, f.claude).GetUsage(), want)
+	}
+}
+
+func TestUsageKeepsOneSnapshotAcrossAConcurrentOwnerUpdate(t *testing.T) {
+	f := newUsageFixture(t, "2026-11-10T02:00:00Z")
+	run := f.start(t, f.claude, "Usage across a changed time zone")
+	f.record(t, run, f.claude, 1, "2026-11-09T18:00:00Z", usageSample{100, 0, 0, nil, false})
+	f.record(t, run, f.claude, 2, "2026-11-10T00:00:00Z", usageSample{200, 0, 0, nil, false})
+
+	ctx, cancel := context.WithTimeout(f.ctx, 20*time.Second)
+	defer cancel()
+	writer, err := f.pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = writer.Rollback(t.Context()) }()
+	if _, err := writer.Exec(ctx, "LOCK TABLE provider_accounts IN ACCESS EXCLUSIVE MODE"); err != nil {
+		t.Fatal(err)
+	}
+	var pid int32
+	if err := writer.QueryRow(ctx, "SELECT pg_backend_pid()").Scan(&pid); err != nil {
+		t.Fatal(err)
+	}
+
+	type result struct {
+		response *usagev1.GetUsageResponse
+		err      error
+	}
+	done := make(chan result, 1)
+	go func() {
+		res, err := f.usage.GetUsage(ctx, &usagev1.GetUsageRequest{})
+		done <- result{res, err}
+	}()
+	waitFor(t, func() bool {
+		var blocked bool
+		err := f.pool.QueryRow(ctx, `SELECT EXISTS (
+			SELECT 1 FROM pg_stat_activity WHERE $1::int = ANY(pg_blocking_pids(pid))
+		)`, pid).Scan(&blocked)
+		return err == nil && blocked
+	}, "the summary did not reach provider accounts after reading the owner")
+
+	if _, err := writer.Exec(ctx, "UPDATE owner SET timezone = 'Asia/Tokyo' WHERE id = 1"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := writer.Exec(ctx, `INSERT INTO usage_records
+		(run_id, seq, provider_account_id, at, input_tokens, output_tokens, cache_tokens, exact)
+		VALUES ($1, 3, $2, '2026-11-10T01:00:00Z', 300, 0, 0, false)`, run, f.claude); err != nil {
+		t.Fatal(err)
+	}
+	if err := writer.Commit(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	select {
+	case outcome := <-done:
+		if outcome.err != nil {
+			t.Fatal(outcome.err)
+		}
+		snapshot := outcome.response.GetSummary()
+		if snapshot.GetTimeZone() != "Asia/Dubai" || snapshot.GetTotals().GetInputTokens() != 200 {
+			t.Fatalf("expected the old zone and its own usage snapshot, got %v", snapshot)
+		}
+	case <-ctx.Done():
+		t.Fatal("the original request did not finish after PostgreSQL released the lock")
+	}
+
+	latest := f.summary(t)
+	if latest.GetTimeZone() != "Asia/Tokyo" || latest.GetTotals().GetInputTokens() != 600 {
+		t.Fatalf("the next request did not see both committed changes: %v", latest)
 	}
 }

@@ -27,6 +27,10 @@ func TestFootprintRejectsInvalidMeasurementsBeforeInstalling(t *testing.T) {
 		{"negative event count", "--sizes", "-10", "--sizes requires positive event counts"},
 		{"zero events", "--sizes", "0", "--sizes requires positive event counts"},
 		{"zero batch", "--batch", "0", "--batch must be positive"},
+		{"incomplete profile", "--profiles", "small=512m/256m", "--profiles requires"},
+		{"unknown profile option", "--profiles", "small=512m/256m/256m/preload", "--profiles requires"},
+		{"duplicate profile", "--profiles", "small=512m/256m/256m,small=1g/512m/512m", "duplicate profile"},
+		{"unknown memory unit", "--profiles", "small=512m/256m/256q", "--profiles requires"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			work := t.TempDir()
@@ -61,9 +65,9 @@ func TestNeo4jCodeFindsTheStatusInAWrappedError(t *testing.T) {
 }
 
 func TestParseProfiles(t *testing.T) {
-	got := parseProfiles("xs=512m/256m/128m,s-np=1g/512m/512m/nopretouch,bad=1g")
-	if len(got) != 2 || got[0].Limits.Heap != "512m" || got[0].Limits.TxTotal != "128m" || !got[1].Limits.NoPreTouch {
-		t.Fatalf("parseProfiles = %+v", got)
+	got, err := parseProfiles("xs=512m/256m/128m,s-np=1g/512MiB/512m/nopretouch")
+	if err != nil || len(got) != 2 || got[0].Name != "xs" || got[0].Limits.Heap != "512m" || got[0].Limits.TxTotal != "128m" || got[0].Limits.NoPreTouch || got[1].Limits.PageCache != "512MiB" || !got[1].Limits.NoPreTouch {
+		t.Fatalf("parseProfiles = %+v, %v", got, err)
 	}
 }
 

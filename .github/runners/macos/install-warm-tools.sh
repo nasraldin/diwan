@@ -43,5 +43,7 @@ xcodebuild -version
 node --version
 go version
 "$HOME/ci-tools/bin/pnpm" --version
+HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_UPGRADE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 \
+  /opt/homebrew/bin/brew install wimlib mtools
 unlink "$archive"
 rmdir "$work"

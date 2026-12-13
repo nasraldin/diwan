@@ -8,6 +8,7 @@
 - Messages: user bubbles (accent subtle), assistant messages (plain), **source chips** under answers (AJR-142, run 7f3c, usage today), footer caption "answered by Claude".
 - **Rich cards** inside answers: Task Card (compact), Approval Card, run row, usage mini-chart, **confirmation card** for actions ("Pause 3 runs on Work?" [Confirm] [Cancel] + policy line).
 - Composer: multiline input, attach (task, file, screenshot), voice dictation (macOS), send. Suggestions chips above composer, context-aware ("What needs me?", "Summarise today", "Plan this epic").
+- Enter sends the message, Shift+Enter adds a line, and Enter during text composition confirms the input method's selection.
 - Context: when opened from a task/project, a context chip shows ("AJR-142") and questions are scoped to it.
 
 ## Composer controls: approved additions

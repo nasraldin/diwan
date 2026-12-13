@@ -159,6 +159,37 @@ jobs:
           SCOPE: ${{ inputs.scope }}
         run: .github/scripts/desktop-affected.sh "$CHANGES" "$SCOPE" | tee -a "$GITHUB_OUTPUT"
 
+      - name: Verify the desktop session's Secret Service
+        if: steps.reach.outputs.run == 'true'
+        env:
+          APP_TEST_SECRET_SERVICE: "1"
+        run: |
+          service=org.freedesktop.secrets
+          default=$(gdbus call --session --timeout 5 --dest "$service" \
+            --object-path /org/freedesktop/secrets --method org.freedesktop.Secret.Service.ReadAlias default)
+          collection=$(cut -d "'" -f 2 <<< "$default")
+          if [[ "$collection" != /org/freedesktop/secrets/collection/* ]]; then
+            echo '::error::The graphical session has no default keyring collection.'
+            exit 1
+          fi
+          # GNOME loads a collection locked on a fresh auto-login. Unlock returns without
+          # prompting for the provisioned test keyring. Refuse a collection that needs a password.
+          unlock=$(gdbus call --session --timeout 5 --dest "$service" \
+            --object-path /org/freedesktop/secrets --method org.freedesktop.Secret.Service.Unlock \
+            "['$collection']")
+          if [[ "$unlock" != *", objectpath '/')" ]]; then
+            echo '::error::The graphical session default keyring requires interactive authentication.'
+            exit 1
+          fi
+          locked=$(gdbus call --session --timeout 5 --dest "$service" \
+            --object-path "$collection" --method org.freedesktop.DBus.Properties.Get \
+            org.freedesktop.Secret.Collection Locked)
+          if [[ "$locked" != '(<false>,)' ]]; then
+            echo '::error::The graphical session default keyring collection is locked.'
+            exit 1
+          fi
+          go -C node test -count=1 -timeout 45s -run '^TestLinuxKeyringRoundTripInTheDesktopSession$' ./internal/runner/keystore
+
       - name: Build the desktop app and what it uses
         if: steps.reach.outputs.run == 'true'
         run: pnpm turbo run build --filter=@diwan/desktop...
@@ -278,13 +309,25 @@ jobs:
       - name: Run Electron e2e directly in the runner's Windows desktop
         if: steps.reach.outputs.run == 'true'
         env:
-          TEMP: ${{ runner.temp }}
-          TMP: ${{ runner.temp }}
-        run: pnpm --filter @diwan/desktop run test:e2e
+          E2E_TMP: ${{ runner.temp }}/diwan-e2e-${{ github.run_id }}-${{ github.run_attempt }}
+          E2E_KEEP_DATA: "1"
+        run: |
+          mkdir -p "$E2E_TMP"
+          native_tmp=$(cygpath -w "$E2E_TMP")
+          TEMP="$native_tmp" TMP="$native_tmp" pnpm --filter @diwan/desktop run test:e2e
 
-      - name: Keep the Windows screenshots of a failed run
+      - name: Keep the Windows screenshots and node logs of a failed run
         if: failure() && steps.reach.outputs.run == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: desktop-e2e-screenshots-${{ matrix.artifact }}
-          path: apps/desktop/e2e/screenshots
+          path: |
+            apps/desktop/e2e/screenshots
+            ${{ runner.temp }}/diwan-e2e-${{ github.run_id }}-${{ github.run_attempt }}/**/logs/*.log
+          retention-days: 7
+
+      - name: Release this run's temporary data
+        if: always() && steps.reach.outputs.run == 'true'
+        env:
+          E2E_TMP: ${{ runner.temp }}/diwan-e2e-${{ github.run_id }}-${{ github.run_attempt }}
+        run: rm -rf -- "$E2E_TMP"

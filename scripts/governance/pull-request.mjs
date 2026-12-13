@@ -2,7 +2,52 @@
 // adds its CHANGELOG.md line (DIW-926), or says in the PR body why none is needed; a change to
 // what a user guide page describes updates the page or its screenshots (DIW-928). check.mjs runs
 // these when CI gives it the pull request (PR_TITLE, PR_BODY, PR_BASE).
-import { matchesGlob } from "node:path";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { join, matchesGlob } from "node:path";
+
+/** Compare the checked-out change with its real Git base. */
+export function checkRepositoryPullRequest({ root, gitPath, title, body, base }) {
+  const options = { cwd: root, encoding: "utf8" };
+  // Fail closed: without a base commit to compare with, every line would look new.
+  const verified = spawnSync(
+    gitPath,
+    ["rev-parse", "--verify", "--quiet", "--end-of-options", `${base}^{commit}`],
+    options,
+  );
+  if (verified.status !== 0) {
+    return [
+      `CHANGELOG.md: PR_BASE ("${base}") is not a commit here, so the pull request's changelog lines cannot be checked`,
+    ];
+  }
+
+  const commit = verified.stdout.trim();
+  let baseChangelog = "";
+  try {
+    baseChangelog = execFileSync(gitPath, ["show", `${commit}:CHANGELOG.md`], {
+      ...options,
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+  } catch {
+    // No CHANGELOG.md at the base: every line in this one is new.
+  }
+  const changelogPath = join(root, "CHANGELOG.md");
+  const headChangelog = existsSync(changelogPath) ? readFileSync(changelogPath, "utf8") : "";
+  const problems = checkChangelog({ title, body, baseChangelog, headChangelog });
+  const sourcesPath = join(root, "docs/user-guide/sources.json");
+  if (existsSync(sourcesPath)) {
+    const changedFiles = execFileSync(
+      gitPath,
+      ["diff", "--name-only", "-z", commit, "HEAD"],
+      options,
+    )
+      .split("\0")
+      .filter((path) => path !== "");
+    const sources = JSON.parse(readFileSync(sourcesPath, "utf8"));
+    problems.push(...checkGuide({ body, changedFiles, sources }));
+  }
+  return problems;
+}
 
 /** The version bump a squash title releases: `feat` or `!` minor, `fix` or `perf` patch. */
 export function releaseType(title) {

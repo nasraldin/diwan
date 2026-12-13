@@ -43,6 +43,37 @@ func TestContractRoutesMatchTheDesktopClient(t *testing.T) {
 	recoverWithFirstCode(t, ts.URL, created)
 }
 
+func TestPublishedOwnerSetupRejectsAnythingAfterTheJSONDocument(t *testing.T) {
+	for _, tc := range []struct {
+		name, suffix string
+		status       int
+	}{
+		{"second value", " null", http.StatusBadRequest},
+		{"trailing text", " extra", http.StatusBadRequest},
+		{"request limit", strings.Repeat(" ", maxBody), http.StatusRequestEntityTooLarge},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ts, code := publishedServer(t)
+			valid, err := json.Marshal(ownerBody(&code))
+			if err != nil {
+				t.Fatal(err)
+			}
+			body := io.MultiReader(bytes.NewReader(valid), strings.NewReader(tc.suffix))
+			request, err := http.NewRequestWithContext(t.Context(), http.MethodPost, ts.URL+"/v1/owner", body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			request.Header.Set("Content-Type", "application/json")
+			if result := contractDo(t, request); result.status != tc.status || result.code() != CodeBadRequest {
+				t.Fatalf("owner setup returned %d, want %d and bad_request", result.status, tc.status)
+			}
+			if result := contractPost(t, ts.URL+"/v1/owner", ownerBody(&code)); result.status != http.StatusCreated {
+				t.Fatalf("a well-formed request could not reuse the setup code: status %d", result.status)
+			}
+		})
+	}
+}
+
 // TestALoopbackOnlyServerDoesNotAskLoopbackForTheSetupCode is the other half of the publish
 // rule: a server that listens only on loopback trusts a local client and does not ask for the code.
 func TestALoopbackOnlyServerDoesNotAskLoopbackForTheSetupCode(t *testing.T) {

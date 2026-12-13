@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"errors"
+	"io"
 	"log/slog"
 	"math"
 	"net"
@@ -135,18 +136,22 @@ func credentialOf(c *desktopCredential) *auth.DeviceCredential {
 }
 
 func readBody(w http.ResponseWriter, r *http.Request, dest any) bool {
-	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20))
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBody))
 	dec.DisallowUnknownFields()
-	if err := dec.Decode(dest); err != nil {
-		status := http.StatusBadRequest
-		var tooBig *http.MaxBytesError
-		if errors.As(err, &tooBig) {
-			status = http.StatusRequestEntityTooLarge
+	err := dec.Decode(dest)
+	if err == nil {
+		err = dec.Decode(new(json.RawMessage))
+		if errors.Is(err, io.EOF) {
+			return true
 		}
-		writeProblem(w, status, CodeBadRequest)
-		return false
 	}
-	return true
+	status := http.StatusBadRequest
+	var tooBig *http.MaxBytesError
+	if errors.As(err, &tooBig) {
+		status = http.StatusRequestEntityTooLarge
+	}
+	writeProblem(w, status, CodeBadRequest)
+	return false
 }
 
 type recoveryCodesBody struct {

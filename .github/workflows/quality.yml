@@ -82,9 +82,14 @@ jobs:
         run: go -C node run ./_tools/preparetemporal
 
       - name: Dependency vulnerability scan (osv-scanner)
+        env:
+          # Leave headroom for the Go toolchain while OSV builds the reachability graph.
+          GOMEMLIMIT: 5GiB
         run: osv-scanner scan source --config=./osv-scanner.toml -r .
 
       - name: Licence allowlist (osv-scanner)
+        env:
+          GOMEMLIMIT: 5GiB
         run: |
           set -euo pipefail
           allowlist=$(grep -vE '^\s*(#|$)' config/license-allowlist.txt | paste -sd, -)
@@ -159,9 +164,10 @@ jobs:
         working-directory: node
         run: |
           go run ./_tools/preparetemporal
-          go test -timeout 20m -coverprofile=windows.out ./cmd/appnode ./internal/local ./internal/runner/keystore ./internal/runner/outbox ./internal/supervisor/service
-          # Keep Linux's cross-package counts for shared files. Add the Windows-only sources.
-          awk 'NR == 1 || /_windows[.]go:/' windows.out > ../windows-coverage.out
+          go test -timeout 20m -coverprofile=../windows-coverage.out \
+            ./cmd/appnode ./internal/local ./internal/runner/keystore ./internal/runner/outbox \
+            ./internal/supervisor ./internal/supervisor/service
+          test -s ../windows-coverage.out
       - name: Check the preinstalled Node.js
         id: node
         shell: bash
@@ -172,6 +178,19 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
+      - name: Test the installed Windows node lifecycle
+        shell: bash
+        run: |
+          native="$(mktemp -d "$(cygpath -au "$RUNNER_TEMP")/diwan-sonar-windows-node.XXXXXX")"
+          trap 'rm -rf "$native"' EXIT
+          mkdir "$native/builds" "$native/counters"
+          go -C node build -cover -ldflags='-X main.version=1.0.0' -o "$native/builds/appnode-1.0.0.exe" ./cmd/appnode
+          go -C node build -cover -ldflags='-X main.version=2.0.0' -o "$native/builds/appnode-2.0.0.exe" ./cmd/appnode
+          go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/appnode-3.0.0.exe" ./internal/supervisor/service/testdata/brokennode
+          archive="$(go -C node run ./_tools/preparepostgres)"
+          TMPDIR="$native" bash node/internal/supervisor/service/e2e/coverage-local.sh "$native/builds" "$native/counters" "$(dirname "$(cygpath -au "$archive")")"
+          go tool covdata textfmt -i="$(cygpath -aw "$native/counters")" -o=windows-node-service-coverage.out
+          test -s windows-node-service-coverage.out
       - name: Test Windows snapshot and screenshot archives
         shell: bash
         run: |
@@ -208,6 +227,7 @@ jobs:
           name: sonar-windows-coverage
           path: |
             windows-coverage.out
+            windows-node-service-coverage.out
             windows-tools.lcov
             desktop-windows.lcov
           if-no-files-found: error
@@ -254,6 +274,18 @@ jobs:
       - name: Set up pnpm
         if: steps.pnpm.outputs.ready != 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Test the installed macOS node lifecycle
+        run: |
+          native="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-macos-node.XXXXXX")"
+          trap 'rm -rf "$native"' EXIT
+          mkdir "$native/builds" "$native/counters"
+          go -C node build -cover -ldflags='-X main.version=1.0.0' -o "$native/builds/appnode-1.0.0" ./cmd/appnode
+          go -C node build -cover -ldflags='-X main.version=2.0.0' -o "$native/builds/appnode-2.0.0" ./cmd/appnode
+          go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/appnode-3.0.0" ./internal/supervisor/service/testdata/brokennode
+          archive="$(go -C node run ./_tools/preparepostgres)"
+          TMPDIR="$native" bash node/internal/supervisor/service/e2e/coverage-local.sh "$native/builds" "$native/counters" "$(dirname "$archive")"
+          go tool covdata textfmt -i="$native/counters" -o=macos-node-service-coverage.out
+          test -s macos-node-service-coverage.out
       - name: Install native test dependencies
         run: |
           pnpm install --frozen-lockfile --prefer-offline
@@ -268,6 +300,31 @@ jobs:
             test -s "$report"
             sed "s|^SF:|SF:${report%/coverage/macos-native/lcov.info}/|" "$report"
           done > macos-native.lcov
+      - name: Test Windows install media with native macOS tools
+        env:
+          E2E_TEST_NATIVE_MEDIA: "1"
+        run: |
+          node --test --experimental-test-coverage --test-coverage-include='scripts/e2e/windows-media.mjs' \
+            --test-reporter=lcov scripts/e2e/windows-media.test.mjs > macos-media.lcov
+          test -s macos-media.lcov
+          cat macos-media.lcov >> macos-native.lcov
+      - name: Test stream recovery in sandboxed Electron and iOS
+        working-directory: spikes/schema-clients
+        run: |
+          (cd ts && pnpm install --frozen-lockfile --prefer-offline && node -e "require('electron')" && pnpm build)
+          native="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-schema-macos.XXXXXX")"
+          trap 'rm -rf -- "$native"' EXIT
+          mkdir "$native/counters"
+          go build -cover -o "$native/schema-spike" ./cmd/spike
+          export GOCOVERDIR="$native/counters"
+          args=(-clients electron -seed 50 -events 150 -every 15ms -min-life 1s -max-life 2s -timeout 1m)
+          "$native/schema-spike" "${args[@]}" -stall-ratio 0 -label native-electron-reset
+          "$native/schema-spike" "${args[@]}" -tls -stall-ratio 1 -stall-for 10s -label native-electron-stall
+          "$native/schema-spike" -clients ios,ios-fresh -seed 50 -events 1400 -every 20ms \
+            -min-life 1s -max-life 2s -stall-ratio 0.4 -stall-for 10s -timeout 4m \
+            -tls -http1 -label native-ios-recovery
+          go tool covdata textfmt -i="$GOCOVERDIR" -o=../../macos-schema-coverage.out
+          test -s ../../macos-schema-coverage.out
       - name: Test the macOS desktop with app coverage
         run: |
           desktop="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-macos.XXXXXX")"
@@ -281,6 +338,8 @@ jobs:
           name: sonar-macos-coverage
           path: |
             macos-coverage.out
+            macos-node-service-coverage.out
+            macos-schema-coverage.out
             macos-native.lcov
             desktop-macos.lcov
           if-no-files-found: error
@@ -306,6 +365,22 @@ jobs:
         with:
           go-version-file: .go-version
           cache: false
+      - name: Locate the Go caches
+        id: linux-go-cache
+        run: |
+          build=$(go env GOCACHE)
+          modules=$(go env GOMODCACHE)
+          printf 'build=%s\nmodules=%s\n' "$build" "$modules" >> "$GITHUB_OUTPUT"
+          # Compiler and linker files compete for memory when /tmp is a tmpfs.
+          work=$(mktemp -d "$RUNNER_TEMP/diwan-sonar-go.XXXXXX")
+          printf 'GOTMPDIR=%s\n' "$work" >> "$GITHUB_ENV"
+      - name: Restore the Go caches for the native integration suites
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ steps.linux-go-cache.outputs.build }}
+            ${{ steps.linux-go-cache.outputs.modules }}
+          key: sonar-linux-integration-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.go-version', 'node/go.mod', 'node/go.sum', 'spikes/*/go.mod', 'spikes/*/go.sum') }}
       - name: Check the preinstalled Node.js
         id: node
         run: bash .github/scripts/detect-node.sh >> "$GITHUB_OUTPUT"
@@ -315,6 +390,12 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
+      - name: Test the Linux desktop keyring
+        env:
+          APP_TEST_SECRET_SERVICE: "1"
+        run: |
+          go -C node test -count=1 -timeout 45s -run '^TestLinuxKeyringRoundTripInTheDesktopSession$' -coverprofile=../linux-keyring-coverage.out ./internal/runner/keystore
+          test -s linux-keyring-coverage.out
       - name: Test graph rebuild, start on demand and memory limits
         run: |
           # The runner mounts /tmp as tmpfs. Keep the databases and event log on disk so
@@ -404,6 +485,18 @@ jobs:
                 -clients go-connect,go-grpc,curl -seed 50 -events 80 -every 15ms -burst 1s -quiet 100ms \
                 -min-life 150ms -max-life 400ms -stall-ratio 0 -watchdog 2s -timeout 30s
             done
+            # Keep the connection open past the client's watchdog and check that replay is complete.
+            GOCOVERDIR="$schema/coverage" "$schema/spike" -tls -label tls-watchdog \
+              -clients go-connect,go-grpc -seed 50 -events 80 -every 15ms -burst 1s -quiet 100ms \
+              -heartbeat 200ms -min-life 220ms -max-life 450ms -stall-ratio 1 -stall-for 3500ms \
+              -watchdog 1250ms -timeout 30s
+            node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
+          const report = JSON.parse(readFileSync("results/tls-watchdog.json", "utf8"));
+          assert.ok(report.proxy.Stalls > 0, "the proxy never stalled a connection");
+          assert.ok(report["go-connect"].stats.silences > 0, "the Connect client never hit its watchdog");
+          JS
           )
           go tool covdata textfmt -i="$schema/coverage" -o=schema-spike-integration.out
           test -s schema-spike-integration.out
@@ -446,6 +539,7 @@ jobs:
         with:
           name: sonar-linux-integration-coverage
           path: |
+            linux-keyring-coverage.out
             graph-spike-integration.out
             temporal-spike-integration.out
             schema-spike-integration.out
@@ -455,8 +549,45 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  compose-coverage:
+    name: Compose deployment and recovery coverage
+    if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && inputs.code)) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 25
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Test the deployed node and restore a backup into a fresh stack
+        env:
+          APP_COMPOSE_TEST: "1"
+        run: |
+          docker compose version
+          pnpm install --frozen-lockfile
+          pnpm turbo run build --filter=@diwan/desktop...
+          pnpm --filter @diwan/desktop exec vitest run --coverage --coverage.reporter=lcov \
+            --coverage.reportsDirectory=coverage/compose src/server-connection/compose.integration.test.ts
+          sed 's|^SF:|SF:apps/desktop/|' apps/desktop/coverage/compose/lcov.info > desktop-compose.lcov
+          test -s desktop-compose.lcov
+      - name: Upload Compose coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sonar-compose-coverage
+          path: desktop-compose.lcov
+          if-no-files-found: error
+          retention-days: 1
+
   sonarqube:
-    needs: [windows-coverage, macos-coverage, linux-integration-coverage]
+    needs: [windows-coverage, macos-coverage, linux-integration-coverage, compose-coverage]
     name: sonarqube
     if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && inputs.code)) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ci-proxmox-linux
@@ -609,7 +740,7 @@ jobs:
       - name: Verify the Linux integration coverage reports
         run: |
           for report in graph-spike-integration.out temporal-spike-integration.out schema-spike-integration.out \
-            node-service-integration.out desktop-e2e.lcov desktop-node-coverage.out; do
+            node-service-integration.out desktop-e2e.lcov desktop-node-coverage.out linux-keyring-coverage.out; do
             if ! test -s "$report"; then
               echo "Missing Linux integration coverage report: $report" >&2
               exit 1
@@ -623,7 +754,7 @@ jobs:
 
       - name: Verify the Windows coverage reports
         run: |
-          for report in windows-coverage.out windows-tools.lcov desktop-windows.lcov; do
+          for report in windows-coverage.out windows-node-service-coverage.out windows-tools.lcov desktop-windows.lcov; do
             if ! test -s "$report"; then
               echo "Missing Windows coverage report: $report" >&2
               exit 1
@@ -638,8 +769,18 @@ jobs:
       - name: Verify the macOS coverage reports
         run: |
           test -s macos-coverage.out
+          test -s macos-node-service-coverage.out
+          test -s macos-schema-coverage.out
           test -s macos-native.lcov
           test -s desktop-macos.lcov
+
+      - name: Download Compose coverage for this workflow run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sonar-compose-coverage
+
+      - name: Verify the Compose coverage report
+        run: test -s desktop-compose.lcov
 
       - name: Restore the scanner Node runtime
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -660,8 +801,8 @@ jobs:
             -Dsonar.scanner.responseTimeout=180
             -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
-            -Dsonar.go.coverage.reportPaths=macos-coverage.out,windows-coverage.out,node-coverage.out,temporal-tool-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out,schema-spike-integration.out,node-service-integration.out,desktop-node-coverage.out
-            -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov,schema-client-tools.lcov,desktop-e2e.lcov,desktop-windows.lcov,desktop-macos.lcov,macos-native.lcov
+            -Dsonar.go.coverage.reportPaths=macos-coverage.out,macos-node-service-coverage.out,macos-schema-coverage.out,windows-coverage.out,windows-node-service-coverage.out,node-coverage.out,temporal-tool-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out,schema-spike-integration.out,node-service-integration.out,desktop-node-coverage.out,linux-keyring-coverage.out
+            -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov,schema-client-tools.lcov,desktop-e2e.lcov,desktop-windows.lcov,desktop-macos.lcov,macos-native.lcov,desktop-compose.lcov
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
 

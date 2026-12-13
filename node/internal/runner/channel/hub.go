@@ -855,14 +855,19 @@ func appendRunEventsLog(ctx context.Context, tx Executor, el *events.Log, protoE
 	return err
 }
 
-func (h *Hub) recordRunEvents(ctx context.Context, runID string, eventsList []rawRunEvent, protoEvents []*domainv1.RunEvent, now time.Time) error {
-	return h.options.Store.WithTx(ctx, nil, func(tx Executor) error {
+func (h *Hub) recordRunEvents(ctx context.Context, runnerID, runID string, eventsList []rawRunEvent, protoEvents []*domainv1.RunEvent, now time.Time) (bool, error) {
+	var accepted bool
+	err := h.options.Store.WithTx(ctx, nil, func(tx Executor) error {
+		owner, err := h.options.Store.RunOwner(ctx, tx, runID)
+		if err != nil || owner != runnerID {
+			return err
+		}
+		accepted = true
 		if err := checkAndEndRun(ctx, tx, h.options.Store, runID, eventsList, now); err != nil {
 			return err
 		}
 		var run *domainv1.Run
 		if h.options.OnRunEvents != nil {
-			var err error
 			run, err = h.options.OnRunEvents(ctx, runID, protoEvents, tx)
 			if err != nil {
 				return err
@@ -870,6 +875,7 @@ func (h *Hub) recordRunEvents(ctx context.Context, runID string, eventsList []ra
 		}
 		return appendRunEventsLog(ctx, tx, h.options.EventLog, protoEvents, run)
 	})
+	return accepted && err == nil, err
 }
 
 func maxRunEventSeq(eventsList []rawRunEvent) int64 {
@@ -894,22 +900,17 @@ func (h *Hub) onRunEvents(conn *Connection, data []byte) error {
 		return err
 	}
 
-	owner, err := h.options.Store.RunOwner(ctx, nil, msg.RunID)
+	accepted, err := h.recordRunEvents(ctx, conn.runnerID, msg.RunID, eventsList, protoEvents, h.options.Now())
 	if err != nil {
 		return err
 	}
-	if owner != conn.runnerID {
+	if !accepted {
 		refusedJSON, _ := json.Marshal(map[string]any{
 			"kind":  "run.refused",
 			"runId": msg.RunID,
 		})
 		_ = conn.send(refusedJSON)
 		return nil
-	}
-
-	now := h.options.Now()
-	if err := h.recordRunEvents(ctx, msg.RunID, eventsList, protoEvents, now); err != nil {
-		return err
 	}
 
 	ackJSON, _ := json.Marshal(map[string]any{

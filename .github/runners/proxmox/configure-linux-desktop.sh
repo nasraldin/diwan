@@ -21,8 +21,12 @@ sudo -H -u ci bash -e <<'SETUP_KEYRING'
 umask 077
 store="$HOME/.local/share/keyrings"
 mkdir -p "$store"
-if [[ ! -e "$store/default" && ! -e "$store/Default_keyring.keyring" ]]; then
-  printf 'Default_keyring\n' > "$store/default"
+# A guest can retain the default alias after losing its provisioned collection.
+# Repair that pair without replacing a different default or an existing collection.
+if [[ -e "$store/default" && $(< "$store/default") != Default_keyring ]]; then
+  exit 0
+fi
+if [[ ! -e "$store/Default_keyring.keyring" ]]; then
   cat > "$store/Default_keyring.keyring" <<'KEYRING'
 [keyring]
 display-name=Default keyring
@@ -32,4 +36,16 @@ lock-on-idle=false
 lock-after=false
 KEYRING
 fi
+if [[ ! -e "$store/default" ]]; then
+  printf 'Default_keyring\n' > "$store/default"
+fi
 SETUP_KEYRING
+
+# Enable auto-login only after the default collection exists. GNOME opens the
+# keyring at sign-in and keeps it open for the lifetime of the desktop session.
+gdm_config=/etc/gdm/custom.conf
+if [[ -d /etc/gdm3 ]]; then
+  gdm_config=/etc/gdm3/custom.conf
+fi
+printf '[daemon]\nAutomaticLoginEnable=true\nAutomaticLogin=ci\n' > "$gdm_config"
+systemctl set-default graphical.target

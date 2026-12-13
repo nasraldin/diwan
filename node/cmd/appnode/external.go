@@ -189,7 +189,7 @@ func composeHandler(ctx context.Context, pool *pgxpool.Pool, cfg externalConfig,
 		Services: api.Services{
 			System: &api.System{
 				Version:  version,
-				Migrated: func(ctx context.Context) bool { return migrated(ctx, cfg.dsn) },
+				Migrated: func(ctx context.Context) bool { return migrated(ctx, pool) },
 			},
 			Auth:       &api.AuthServer{Auth: svc, Setup: setup, LoopbackOnly: api.IsLoopback(api.HostName(cfg.host))},
 			Devices:    &api.DeviceServer{Auth: svc},

@@ -152,7 +152,7 @@ export function ComposerWithControls({
             onChange(e.currentTarget.value);
           }}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
               const text = value.trim();
               if (text !== "" && !disabled) onSubmit(text);

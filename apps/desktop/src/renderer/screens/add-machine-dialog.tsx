@@ -75,20 +75,22 @@ export function AddMachineDialog({
     if (open) create();
   }, [open, create]);
 
-  const joined =
+  const registered =
     enrollment === null ? null : (runners.find((runner) => !known.current.has(runner.id)) ?? null);
+  const joined = registered?.state === "online" ? registered : null;
   const msLeft = enrollment === null ? 0 : Date.parse(enrollment.expiresAt) - now;
-  const expired = enrollment !== null && joined === null && msLeft <= 0;
+  const expired = enrollment !== null && registered === null && msLeft <= 0;
+  const waiting = enrollment !== null && !expired && joined === null;
 
   useEffect(() => {
-    if (!open || enrollment === null || joined !== null || expired) return;
+    if (!open || enrollment === null || registered !== null || expired) return;
     const timer = setInterval(() => {
       setNow(Date.now());
     }, 1000);
     return () => {
       clearInterval(timer);
     };
-  }, [open, enrollment, joined, expired]);
+  }, [open, enrollment, registered, expired]);
 
   const command = enrollment === null ? "" : enrollCommand(serverUrl, enrollment.token);
 
@@ -116,7 +118,7 @@ export function AddMachineDialog({
             primary={{ label: t("controlPlane.action.retry"), onClick: create }}
           />
         )}
-        {enrollment !== null && !expired && joined === null && (
+        {enrollment !== null && !expired && registered === null && (
           <>
             <div className="dw-add-machine__command">
               <code className="dw-mono dw-ltr" dir="ltr">
@@ -140,11 +142,13 @@ export function AddMachineDialog({
               </span>
               <CopyButton text={enrollment.token} label={t("setup.addMachine.copy")} />
             </div>
-            <output className="dw-add-machine__status">
-              <Icon name="Retry" size={13} className="dw-add-machine__spin" />
-              {t("setup.addMachine.waiting")}
-            </output>
           </>
+        )}
+        {waiting && (
+          <output className="dw-add-machine__status">
+            <Icon name="Retry" size={13} className="dw-add-machine__spin" />
+            {t("setup.addMachine.waiting")}
+          </output>
         )}
         {expired && (
           <InlineAlert

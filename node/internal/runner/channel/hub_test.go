@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"node/internal/events"
+	domainv1 "node/internal/gen/app/domain/v1"
 )
 
 type mockSocket struct {
@@ -281,7 +282,7 @@ func enrollTestRunner(t *testing.T, env *testEnv, name string) (string, ed25519.
 	if err := env.store.InsertEnrollment(t.Context(), nil, uuid.NewString(), hash, now.Add(15*time.Minute), "", now); err != nil {
 		t.Fatal(err)
 	}
-	rec, err := env.store.Enroll(t.Context(), hash, now, name, "macos", pubDER)
+	rec, err := env.store.Enroll(t.Context(), nil, hash, now, name, "macos", pubDER)
 	if err != nil || rec == nil {
 		t.Fatalf("enroll runner failed: %v", err)
 	}
@@ -573,6 +574,62 @@ func TestDisconnectPublishesOfflineWhenTheEventStoreRecovers(t *testing.T) {
 	}
 }
 
+func TestHubRestartReconcilesPersistedRunnerStateWithItsEvent(t *testing.T) {
+	env := newTestEnv(t)
+	runnerID, _, _ := enrollTestRunner(t, env, "Build machine")
+	ctx := t.Context()
+	online := "online"
+	if _, err := env.store.Update(ctx, nil, runnerID, RunnerUpdates{State: &online}); err != nil {
+		t.Fatal(err)
+	}
+	env.hub.Stop()
+	cursor, err := env.eventLog.Head(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := env.store.DB.Exec(ctx, `ALTER TABLE events ADD CONSTRAINT reject_runner_reconcile
+		CHECK (type <> 'runner.updated') NOT VALID`); err != nil {
+		t.Fatal(err)
+	}
+	failed := NewHub(HubOptions{Store: env.store, EventLog: env.eventLog})
+	if err := failed.Start(ctx); err == nil {
+		failed.Stop()
+		t.Fatal("started despite the event storage failure")
+	}
+	current, err := env.store.Find(ctx, nil, runnerID, false)
+	if err != nil || current == nil || current.Runner.GetState() != online {
+		t.Fatalf("failed start changed the persisted runner state: %v", err)
+	}
+	if _, err := env.store.DB.Exec(ctx, `ALTER TABLE events DROP CONSTRAINT reject_runner_reconcile`); err != nil {
+		t.Fatal(err)
+	}
+	restarted := NewHub(HubOptions{Store: env.store, EventLog: env.eventLog})
+	if err := restarted.Start(ctx); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(restarted.Stop)
+	assertRestartedRunnerWentOffline(t, env, runnerID, cursor)
+}
+
+func assertRestartedRunnerWentOffline(t *testing.T, env *testEnv, runnerID string, cursor int64) {
+	t.Helper()
+	ctx := t.Context()
+	current, err := env.store.Find(ctx, nil, runnerID, false)
+	if err != nil || current == nil || current.Runner.GetState() != "offline" {
+		t.Fatalf("restart did not take the persisted runner offline: %v", err)
+	}
+	page, err := env.eventLog.List(ctx, cursor, 10)
+	if err != nil || len(page.Events) != 1 {
+		t.Fatalf("expected exactly one runner event after restart: %v", err)
+	}
+	event := page.Events[0]
+	fields := event.GetPayload().GetFields()
+	if event.GetType() != "runner.updated" || fields["id"].GetStringValue() != runnerID ||
+		fields["state"].GetStringValue() != "offline" {
+		t.Fatalf("restart published the wrong runner event: %v", event)
+	}
+}
+
 func TestReconnectionSupersedesAnOfflineEventWaitingToBePublished(t *testing.T) {
 	env := newTestEnv(t, func(options *HubOptions) {
 		options.SweepInterval = time.Hour
@@ -737,11 +794,187 @@ func testRecordsImplicitAccountsFromScan(t *testing.T) {
 	_ = runnerID
 }
 
+func TestRunnerScanRetriesAfterAccountEventWriteFailure(t *testing.T) {
+	env := newTestEnv(t)
+	runnerID, privateKey, client := onlineTestRunner(t, env)
+	ctx := t.Context()
+	if _, err := env.store.DB.Exec(ctx, `ALTER TABLE events ADD CONSTRAINT refuse_account_scan CHECK (type <> 'provider_account.updated') NOT VALID`); err != nil {
+		t.Fatal(err)
+	}
+	scan := map[string]any{
+		"kind": "scan",
+		"tools": []any{
+			map[string]any{"name": "claude-code", "kind": "agent", "status": "signed_out", "signed_in": false, "version": "1.0.0"},
+		},
+	}
+	client.Send(scan)
+	if err := client.Until(func() bool { return client.closed != nil }); err != nil {
+		t.Fatal("runner connection stayed open after its scan could not be saved")
+	}
+	if *client.closed != CloseProtocolError {
+		t.Fatalf("scan closed the connection with %d, want %d", *client.closed, CloseProtocolError)
+	}
+	assertScanState(t, env, runnerID, "signed_in", "active", 1)
+	if _, err := env.store.DB.Exec(ctx, `ALTER TABLE events DROP CONSTRAINT refuse_account_scan`); err != nil {
+		t.Fatal(err)
+	}
+
+	socket, retry := newMockSocket("127.0.0.1")
+	go env.hub.Accept(socket, "127.0.0.1")
+	t.Cleanup(retry.Close)
+	if result, err := retry.Settled(signedAnswer(runnerID, privateKey)); err != nil || result != "welcome" {
+		t.Fatalf("reconnect after the failed scan: %v (%v)", result, err)
+	}
+	retry.Send(helloMsg())
+	retry.Send(scan)
+	retry.Send(map[string]any{"kind": "heartbeat"})
+	if err := retry.Until(func() bool {
+		for _, message := range retry.messages {
+			if message["kind"] == "heartbeat.ack" {
+				return true
+			}
+		}
+		return false
+	}); err != nil {
+		t.Fatal("reconnected runner did not finish processing its scan")
+	}
+	assertScanState(t, env, runnerID, "signed_out", "error", 2)
+}
+
+func assertScanState(t *testing.T, env *testEnv, runnerID, toolStatus, accountState string, eventCount int) {
+	t.Helper()
+	ctx := t.Context()
+	runner, err := env.store.Find(ctx, nil, runnerID, false)
+	if err != nil || runner == nil {
+		t.Fatalf("find scanned runner: %v", err)
+	}
+	tools := runner.Runner.GetTools()
+	if len(tools) == 0 || tools[0].GetName() != "claude-code" || tools[0].GetStatus() != toolStatus {
+		t.Fatalf("scan has tools %v, want Claude Code %s", tools, toolStatus)
+	}
+	accounts, err := env.store.ListAccounts(ctx)
+	if err != nil || len(accounts) != 1 || accounts[0].State != accountState {
+		t.Fatalf("scan accounts = %v (%v), want one account in state %s", accounts, err, accountState)
+	}
+	var count int
+	if err := env.store.DB.QueryRow(ctx, `SELECT count(*) FROM events WHERE type = 'provider_account.updated'`).Scan(&count); err != nil || count != eventCount {
+		t.Fatalf("scan account event count = %d (%v), want %d", count, err, eventCount)
+	}
+}
+
 func TestRuns(t *testing.T) {
 	t.Run("sends a run to its runner and stores its events once, acking each batch", testRunsStartAndAckEvents)
 	t.Run("refuses events for a run that is not this runner's", testRunsRefusesOtherRunEvents)
 	t.Run("closes a runner that mixes runs in one batch", testRunsClosesOnMixedRuns)
 	t.Run("reports the runner's refusal, an offline runner, and a run owned by another runner", testRunsReportsRefusalOfflineAndOtherOwner)
+}
+
+func TestRunnerReplaysTerminalEventAfterDatabaseWriteFails(t *testing.T) {
+	env := newTestEnv(t)
+	runnerID, identity, client := onlineTestRunner(t, env)
+	ctx := t.Context()
+	runID := uuid.NewString()
+	assigned, err := env.store.AssignRun(ctx, nil, runID, runnerID, "claude-code")
+	if err != nil || !assigned {
+		t.Fatalf("assign run: %t, %v", assigned, err)
+	}
+	batch := []any{map[string]any{
+		"runId": runID, "seq": 0, "at": "2026-11-22T09:00:00.000Z",
+		"type": "finished", "payload": map[string]any{"outcome": "succeeded"},
+	}}
+	if _, err := env.store.DB.Exec(ctx, `ALTER TABLE events ADD CONSTRAINT reject_run_event_write
+		CHECK (type <> 'run.event') NOT VALID`); err != nil {
+		t.Fatal(err)
+	}
+	client.Send(map[string]any{"kind": "run.events", "runId": runID, "events": batch})
+	assertUnacknowledgedRun(t, env, client, runID)
+
+	if _, err := env.store.DB.Exec(ctx, `ALTER TABLE events DROP CONSTRAINT reject_run_event_write`); err != nil {
+		t.Fatal(err)
+	}
+	socket, replay := newMockSocket("127.0.0.1")
+	go env.hub.Accept(socket, "127.0.0.1")
+	if welcome, err := replay.Settled(signedAnswer(runnerID, identity)); err != nil || welcome != "welcome" {
+		t.Fatalf("reconnecting the runner: %s, %v", welcome, err)
+	}
+	replay.Send(helloMsg())
+	sendEventsAndExpectAck(t, replay, runID, batch, "0")
+	var ended bool
+	if err := env.store.DB.QueryRow(ctx, `SELECT ended_at IS NOT NULL FROM runner_runs WHERE run_id = $1`, runID).Scan(&ended); err != nil || !ended {
+		t.Fatalf("acknowledged the replay before ending the run: %v", err)
+	}
+	var count int
+	if err := env.store.DB.QueryRow(ctx, `SELECT count(*) FROM events WHERE type = 'run.event' AND run_id = $1`, runID).Scan(&count); err != nil || count != 1 {
+		t.Fatalf("expected one committed terminal event, got %d: %v", count, err)
+	}
+}
+
+func TestRunEventCommitKeepsTheAssignmentDuringAConcurrentRefusal(t *testing.T) {
+	holder := make(chan int, 1)
+	proceed := make(chan struct{})
+	resume := sync.OnceFunc(func() { close(proceed) })
+	env := newTestEnv(t, func(options *HubOptions) {
+		options.OnRunEvents = func(ctx context.Context, _ string, _ []*domainv1.RunEvent, tx Executor) (*domainv1.Run, error) {
+			var backend int
+			if err := tx.QueryRow(ctx, `SELECT pg_backend_pid()`).Scan(&backend); err != nil {
+				return nil, err
+			}
+			holder <- backend
+			<-proceed
+			return nil, nil
+		}
+	})
+	defer resume()
+	runnerID, _, client := onlineTestRunner(t, env)
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	defer cancel()
+	runID := uuid.NewString()
+	if assigned, err := env.store.AssignRun(ctx, nil, runID, runnerID, "claude-code"); err != nil || !assigned {
+		t.Fatalf("assign run: %t (%v)", assigned, err)
+	}
+
+	client.Send(map[string]any{"kind": "run.events", "runId": runID, "events": []any{map[string]any{
+		"runId": runID, "seq": 1, "at": "2026-11-22T09:00:00.000Z",
+		"type": "activity", "payload": map[string]any{"summary": "Build started"},
+	}}})
+	var backend int
+	select {
+	case backend = <-holder:
+	case <-ctx.Done():
+		t.Fatal("the runner's event did not reach the database transaction")
+	}
+	released := make(chan error, 1)
+	go func() { released <- env.store.ReleaseRun(ctx, runID, runnerID) }()
+	waitForBlockedRunnerRead(t, client, env.store.DB, backend)
+	resume()
+	if err := <-released; err != nil {
+		t.Fatal(err)
+	}
+	waitForRunAck(t, client, runID, "1")
+	owner, err := env.store.RunOwner(ctx, nil, runID)
+	if err != nil || owner != runnerID {
+		t.Fatalf("the recorded run lost its assignment: %q (%v)", owner, err)
+	}
+	var count int
+	if err := env.store.DB.QueryRow(ctx, `SELECT count(*) FROM events WHERE type = 'run.event' AND run_id = $1`, runID).Scan(&count); err != nil || count != 1 {
+		t.Fatalf("committed run events = %d (%v), want one", count, err)
+	}
+}
+
+func assertUnacknowledgedRun(t *testing.T, env *testEnv, client *mockClient, runID string) {
+	t.Helper()
+	if err := client.Until(func() bool { return client.closed != nil }); err != nil {
+		t.Fatal("the runner stayed connected after its batch could not be written")
+	}
+	for _, message := range client.messages {
+		if message["kind"] == "run.ack" {
+			t.Fatal("the runner received an acknowledgement for a failed write")
+		}
+	}
+	started, err := env.store.RunStarted(t.Context(), nil, runID)
+	if err != nil || started {
+		t.Fatalf("the failed write marked the run started or finished: %v", err)
+	}
 }
 
 func TestRunControlSkipsCancelledRequestsAndWaitsForRunnerAcknowledgement(t *testing.T) {
@@ -867,11 +1100,16 @@ func sendEventsAndExpectAck(t *testing.T, client *mockClient, runID string, even
 		"runId":  runID,
 		"events": events,
 	})
+	waitForRunAck(t, client, runID, expectedSeq)
+}
+
+func waitForRunAck(t *testing.T, client *mockClient, runID, expectedSeq string) {
+	t.Helper()
 	err := client.Until(func() bool {
 		client.mu.Lock()
 		defer client.mu.Unlock()
 		for _, m := range client.messages {
-			if m["kind"] == "run.ack" && fmt.Sprintf("%v", m["seq"]) == expectedSeq {
+			if m["kind"] == "run.ack" && m["runId"] == runID && fmt.Sprintf("%v", m["seq"]) == expectedSeq {
 				return true
 			}
 		}

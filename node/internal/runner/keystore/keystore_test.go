@@ -2,12 +2,14 @@ package keystore
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 	"testing"
+	"time"
 )
 
 // roundTrip is keystore.test.ts's round trip, run against every store.
@@ -93,6 +95,42 @@ func TestMacKeychainRoundTripsThroughARealThrowawayKeychainTheSecretNeverInArgum
 		t.Fatalf("unlock-keychain: %v: %s", err, out)
 	}
 	roundTrip(t, NewMacKeychain("test.runner", path))
+}
+
+func TestLinuxKeyringRoundTripInTheDesktopSession(t *testing.T) {
+	if runtime.GOOS != "linux" || os.Getenv("APP_TEST_SECRET_SERVICE") != "1" {
+		t.Skip("requires the Linux desktop session's Secret Service")
+	}
+	store := NewSecretService("diwan-ci-probe-" + rand.Text())
+	t.Cleanup(func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		_ = store.Delete(ctx, "key-test")
+	})
+	roundTrip(t, store)
+	if err := store.Set(t.Context(), "key-test", ""); err != nil {
+		t.Fatal(err)
+	}
+	if value, found, err := store.Get(t.Context(), "key-test"); err != nil || !found || value != "" {
+		t.Errorf("the saved empty value should exist, found = %v, error = %v", found, err)
+	}
+	t.Run("the session bus is unavailable", func(t *testing.T) {
+		t.Setenv("DBUS_SESSION_BUS_ADDRESS", "unix:path="+filepath.Join(t.TempDir(), "no-session-bus"))
+		_, found, lookupErr := store.Get(t.Context(), "key-test")
+		var keyErr *Error
+		if found || !errors.As(lookupErr, &keyErr) {
+			t.Errorf("lookup should report an unavailable keyring, found = %v, error = %v", found, lookupErr)
+		}
+		if err := store.Delete(t.Context(), "key-test"); !errors.As(err, &keyErr) {
+			t.Errorf("clear should report an unavailable keyring, error = %v", err)
+		}
+	})
+	if err := store.Delete(t.Context(), "key-test"); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Delete(t.Context(), "key-test"); err != nil {
+		t.Fatalf("clearing an already absent value should succeed: %v", err)
+	}
 }
 
 func TestOpenUsesTheOSKeychainUnlessTheFileStoreIsChosen(t *testing.T) {

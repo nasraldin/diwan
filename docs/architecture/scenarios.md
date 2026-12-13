@@ -43,6 +43,8 @@ sequenceDiagram
   Node-->>App: session tokens
   Owner->>App: set up passkey or skip (B1b)
   Owner->>App: confirm recovery codes are saved (B1c)
+  Owner->>App: choose timezone and working hours (B2)
+  App->>Node: save profile preferences
   Owner->>App: create workspace (B3)
   App->>Node: save workspace
   App->>App: quit
@@ -66,12 +68,16 @@ sequenceDiagram
   Owner->>R: diwan-runner enroll --server URL --token dwe_…
   R->>KC: create and keep Ed25519 private key
   R->>API: register public key with the token
+  Note over API: Save the runner and its update event in one transaction
   API-->>R: runner id
+  API-->>App: registered runner is offline
+  Note over App: Hide used code and keep waiting
   R->>API: connect (WebSocket)
   API-->>R: challenge (nonce)
   R->>API: auth (signature over the nonce)
   API-->>R: welcome
   R->>API: hello (capabilities, tool scan, active runs)
+  API-->>App: runner is online
 ```
 
 ## 3. Starting a run on a local folder (built)
@@ -99,6 +105,7 @@ sequenceDiagram
     A-->>R: output
     R->>R: event, redact, append to outbox (fsync)
     R->>Hub: run.events batch
+    Hub->>Hub: verify and lock the assignment until commit
     Hub->>API: EventLog.append + applyRunEvent
     Hub-->>R: run.ack
     API-->>App: run.updated over the event stream

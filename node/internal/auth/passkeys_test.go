@@ -119,6 +119,39 @@ func TestPasskeys(t *testing.T) {
 	}
 }
 
+func TestPasskeySignInRollsBackWhenPostgresRefusesTheSession(t *testing.T) {
+	e := newEnv(t)
+	ctx := t.Context()
+	first := e.signUpOwner(t)
+	a, passkey := e.registerPasskey(t, first)
+	devices := e.count(t, `SELECT count(*) FROM devices`)
+	sessions := e.count(t, `SELECT count(*) FROM sessions`)
+	if _, err := e.pool.Exec(ctx, `ALTER TABLE sessions ADD CONSTRAINT refuse_new_session CHECK (false) NOT VALID`); err != nil {
+		t.Fatal(err)
+	}
+	options := e.signInOptions(t)
+	e.events.reset()
+	if signedIn, err := e.passkeySignIn(t, a, options, nil); err == nil || signedIn != nil {
+		t.Fatal("passkey sign-in succeeded without a session")
+	}
+	stored, err := findPasskey(ctx, e.pool, passkey.ID, false)
+	if err != nil || stored == nil || stored.Counter != passkey.Counter || stored.LastUsedAt != nil {
+		t.Fatal("a failed sign-in changed the saved passkey")
+	}
+	if e.count(t, `SELECT count(*) FROM devices`) != devices || e.count(t, `SELECT count(*) FROM sessions`) != sessions || len(e.events.types()) != 0 {
+		t.Fatal("a failed sign-in left a device, session or event")
+	}
+	if _, err := e.pool.Exec(ctx, `ALTER TABLE sessions DROP CONSTRAINT refuse_new_session`); err != nil {
+		t.Fatal(err)
+	}
+	_, err = e.passkeySignIn(t, a, options, nil)
+	unauthorised(t, err)
+	signedIn, err := e.passkeySignIn(t, a, e.signInOptions(t), nil)
+	if err != nil || signedIn == nil || signedIn.Device.ID == first.Device.ID || !e.live(t, signedIn.Tokens.AccessToken) {
+		t.Fatalf("a fresh challenge did not sign in after database recovery: %v", err)
+	}
+}
+
 // register a passkey, then sign in with it on a new device
 func testPasskeyRegisterThenSignInOnANewDevice(t *testing.T, e *env, first *SignedIn) {
 	e.events.reset()
@@ -260,6 +293,11 @@ func testUnlockAfterTheIdleLock(t *testing.T, e *env, first *SignedIn) {
 	if len(allow) != 1 || allow[0].(map[string]any)["id"] != a.id() {
 		t.Fatalf("%v", allow)
 	}
+	e.checkUnlockWriteRefusal(t, c, tokens.AccessToken, o, a)
+	o, err = e.svc.UnlockOptions(t.Context(), c)
+	if err != nil {
+		t.Fatal(err)
+	}
 	session, err := e.svc.Unlock(t.Context(), c, o.ChallengeID, a.assert(t, o.Options))
 	if err != nil {
 		t.Fatal(err)
@@ -271,6 +309,28 @@ func testUnlockAfterTheIdleLock(t *testing.T, e *env, first *SignedIn) {
 	after, locked, _ := e.svc.Sessions.Authenticate(t.Context(), tokens.AccessToken)
 	if locked || Decide(after, now, Access{Kind: "owner"}) != DecisionOK {
 		t.Fatal("still locked")
+	}
+}
+
+func (e *env) checkUnlockWriteRefusal(t *testing.T, c Caller, accessToken string, o *Challenged[*protocol.PublicKeyCredentialRequestOptions], a *softwareAuthenticator) {
+	t.Helper()
+	ctx := t.Context()
+	if _, err := e.pool.Exec(ctx, `ALTER TABLE sessions ADD CONSTRAINT refuse_unlock CHECK (false) NOT VALID`); err != nil {
+		t.Fatal(err)
+	}
+	if session, err := e.svc.Unlock(ctx, c, o.ChallengeID, a.assert(t, o.Options)); err == nil || session != nil {
+		t.Fatal("unlock succeeded when PostgreSQL refused to update the session")
+	}
+	if _, err := e.pool.Exec(ctx, `ALTER TABLE sessions DROP CONSTRAINT refuse_unlock`); err != nil {
+		t.Fatal(err)
+	}
+	afterRefusal, locked, err := e.svc.Sessions.Authenticate(ctx, accessToken)
+	if err != nil || !locked || afterRefusal == nil || !afterRefusal.AuthenticatedAt.Equal(c.Session.AuthenticatedAt) {
+		t.Fatal("the failed unlock changed the locked session")
+	}
+	key, err := findPasskey(ctx, e.pool, a.id(), false)
+	if err != nil || key == nil || key.Counter != 0 || key.LastUsedAt != nil {
+		t.Fatal("the failed unlock changed the passkey")
 	}
 }
 

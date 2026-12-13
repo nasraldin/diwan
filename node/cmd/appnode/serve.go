@@ -14,7 +14,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"node/internal/api"
@@ -71,9 +70,6 @@ func serve(ctx context.Context, cfg service.Config) error {
 	}
 	defer func() { _ = logs.Close() }()
 	logger := slog.New(slog.NewJSONHandler(logs, nil)).With("version", version)
-	if _, err := service.EnsureNodeID(cfg.Data); err != nil {
-		return err
-	}
 	services := supervisor.NewServices(cfg.Data, logger, "")
 	if st := services.Supervisor.Start(); st.Phase != supervisor.PhaseReady {
 		services.Supervisor.Stop()
@@ -81,6 +77,10 @@ func serve(ctx context.Context, cfg service.Config) error {
 	}
 	// Stopping the node stops its services (the user, or the service manager, stopped it).
 	defer services.Supervisor.Stop()
+	// Starting the supervisor acquires the data-folder lock before creating the identity.
+	if _, err := service.EnsureNodeID(cfg.Data); err != nil {
+		return err
+	}
 	dsn := services.Postgres.DSN(supervisor.Database)
 	if err := migrateDuringBringUp(ctx, dsn, logger); err != nil {
 		return err
@@ -98,7 +98,7 @@ func serve(ctx context.Context, cfg service.Config) error {
 	defer pool.Close()
 	built, err := api.Assemble(ctx, pool, api.AssembleConfig{
 		Version: version, DataDir: cfg.Data, RPID: cfg.RPID, Origins: cfg.Origins,
-		Migrated: func(ctx context.Context) bool { return services.Postgres.Check(ctx) && migrated(ctx, dsn) },
+		Migrated: func(ctx context.Context) bool { return migrated(ctx, pool) },
 		Log:      logger,
 	})
 	if err != nil {
@@ -184,17 +184,19 @@ func closeListeners(lns []net.Listener) {
 }
 
 // migrated reports whether the database has every migration of this build.
-func migrated(ctx context.Context, dsn string) bool {
+func migrated(ctx context.Context, pool *pgxpool.Pool) bool {
 	ms, err := store.Migrations()
 	if err != nil || len(ms) == 0 {
 		return false
 	}
-	conn, err := pgx.Connect(ctx, dsn)
+	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+	defer cancel()
+	conn, err := pool.Acquire(ctx)
 	if err != nil {
 		return false
 	}
-	defer func() { _ = conn.Close(context.WithoutCancel(ctx)) }()
-	v, err := store.Version(ctx, conn)
+	defer conn.Release()
+	v, err := store.Version(ctx, conn.Conn())
 	return err == nil && v >= ms[len(ms)-1].Version
 }
 

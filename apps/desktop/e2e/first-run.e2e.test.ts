@@ -1,3 +1,4 @@
+import { execFile, execFileSync, spawn } from "node:child_process";
 import { createHmac } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
@@ -8,15 +9,13 @@ import { fileURLToPath } from "node:url";
 
 import { CreateOwnerResult, RunnerList, TotpEnrolment } from "@diwan/contracts";
 import { catalogs } from "@diwan/i18n";
-import { FileKeyStore, RunnerDaemon, enroll } from "@diwan/runner";
 import { type ElectronApplication, type Locator, type Page, _electron } from "playwright-core";
-import { pino } from "pino";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { ControlPlaneStatus, DesktopApi } from "../src/main/api.js";
 import { CONTROL_PLANE_CHANNELS } from "../src/main/channels.js";
-import { releaseNodeFixture } from "../test/appnode.js";
-import { emptyAppDataDir } from "../test/helpers.js";
+import { appnodeBinary, controlNode, releaseNodeFixture } from "../test/appnode.js";
+import { emptyAppDataDir, eventually } from "../test/helpers.js";
 import { type RendererCoverage, collectRendererCoverage } from "../test/renderer-coverage.js";
 
 /**
@@ -187,6 +186,30 @@ async function chooseLayout(page: Page, layout: "Conversation" | "Step by step")
 const bridge = <T>(page: Page, run: (app: DesktopApi) => Promise<T>): Promise<T> =>
   page.evaluate<T>(`(${run.toString()})(globalThis.app)`);
 
+async function checkRemoteSetupBeforeEnrollment(page: Page): Promise<void> {
+  const copy = catalogs.en;
+  await page.evaluate(() => {
+    (globalThis as unknown as { location: { hash: string } }).location.hash = "#/overview";
+  });
+  const checklist = page.locator(".dw-setup");
+  await checklist.getByText(copy["setup.machine.server"], { exact: true }).waitFor();
+  expect(
+    await checklist.getByRole("button", { name: copy["setup.machine.setUp"], exact: true }).count(),
+  ).toBe(0);
+  await checklist.getByRole("button", { name: copy["machines.addMachine"], exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: copy["machines.addMachine"], exact: true });
+  await dialog.getByText(copy["setup.addMachine.waiting"], { exact: true }).waitFor();
+  await dialog
+    .getByRole("button", { name: copy["common.close"], exact: true })
+    .filter({ hasText: copy["common.close"] })
+    .click();
+  await dialog.waitFor({ state: "hidden" });
+  const runners = RunnerList.parse(
+    await bridge(page, async (app) => (await app.api.call("listRunners")).body),
+  );
+  expect(runners.runners).toEqual([]);
+}
+
 async function enrollMachineFromDesktop(
   page: Page,
   dataDir: string,
@@ -195,51 +218,101 @@ async function enrollMachineFromDesktop(
   const copy = catalogs.en;
   const name = "Enrollment test runner";
   const machineHome = await mkdtemp(join(dataDir, "machine-enrollment-"));
-  const keyStores = {
-    identity: new FileKeyStore(join(machineHome, "keys", "identity")),
-    secrets: new FileKeyStore(join(machineHome, "keys", "secrets")),
-  };
   await page.evaluate(() => {
     (globalThis as unknown as { location: { hash: string } }).location.hash = "#/machines";
   });
-  const table = page.getByRole("table", { name: copy["shell.machines"] });
-  const row = table.getByRole("row").filter({ hasText: name });
+  const table = page.getByRole("table", { name: copy["shell.machines"], includeHidden: true });
+  const row = table.getByRole("row", { includeHidden: true }).filter({ hasText: name });
   expect(await row.count()).toBe(0);
   await page
     .locator(".dw-installation-heading")
     .getByRole("button", { name: copy["machines.addMachine"], exact: true })
     .click();
   const dialog = page.getByRole("dialog", { name: copy["machines.addMachine"], exact: true });
-  await dialog.getByText(copy["setup.addMachine.waiting"], { exact: true }).waitFor();
+  const waiting = dialog.getByText(copy["setup.addMachine.waiting"], { exact: true });
+  await waiting.waitFor();
   const code = dialog.locator(".dw-add-machine__code");
   const token = await code.locator("code").innerText();
   await code.getByRole("button", { name: copy["setup.addMachine.copy"], exact: true }).click();
   await code.getByRole("button", { name: copy["firstRun.codes.copied"] }).waitFor();
-  const { runner, home } = await enroll({ serverUrl, token, home: machineHome, name, keyStores });
-  let enrolledDaemon: RunnerDaemon | undefined;
-  try {
-    enrolledDaemon = await RunnerDaemon.start({
-      home: home.root,
-      keyStores,
-      maxConcurrency: 1,
-      adapters: [],
-      logger: pino({ level: "silent" }),
+  const enrollment = [
+    "runner",
+    "enroll",
+    "--server",
+    serverUrl,
+    "--token",
+    token,
+    "--home",
+    machineHome,
+    "--name",
+    name,
+    "--key-store",
+    "file",
+  ];
+  const enrolled = await new Promise<boolean>((resolve) => {
+    execFile(appnodeBinary(), enrollment, { timeout: 60_000, windowsHide: true }, (error) => {
+      // The CLI's error includes its arguments. Keep the one-time code out of the test log.
+      resolve(error === null);
     });
-    await dialog
-      .getByText(copy["setup.addMachine.connected"].replace("{name}", name), { exact: true })
-      .waitFor();
-    await code.waitFor({ state: "hidden" });
+  });
+  if (!enrolled) throw new Error("The native runner could not enrol");
+
+  const list = async () =>
+    RunnerList.parse(await bridge(page, async (app) => (await app.api.call("listRunners")).body))
+      .runners;
+  // Registration creates a row before the runner opens the authenticated channel.
+  await row.getByText(copy["runner.state.offline"], { exact: true }).waitFor();
+  expect(await waiting.isVisible()).toBe(true);
+  expect(await code.isVisible()).toBe(false);
+  const registered = (await list()).find((runner) => runner.name === name);
+  if (registered === undefined) throw new Error("The node did not list the enrolled runner");
+
+  const daemon = spawn(
+    appnodeBinary(),
+    ["runner", "start", "--home", machineHome, "--max-concurrency", "1"],
+    { stdio: "ignore", windowsHide: true },
+  );
+  const exited = new Promise<void>((resolve) => {
+    daemon.once("error", () => {
+      resolve();
+    });
+    daemon.once("close", () => {
+      resolve();
+    });
+  });
+  try {
+    await Promise.race([
+      dialog
+        .getByText(copy["setup.addMachine.connected"].replace("{name}", name), { exact: true })
+        .waitFor(),
+      exited.then(() => {
+        throw new Error("The native runner exited before connecting");
+      }),
+    ]);
     await dialog.getByRole("button", { name: copy["common.done"], exact: true }).click();
     await dialog.waitFor({ state: "hidden" });
     await row.getByText(copy["runner.state.online"], { exact: true }).waitFor();
-    expect(
-      RunnerList.parse(
-        await bridge(page, async (app) => (await app.api.call("listRunners")).body),
-      ).runners.find(({ id }) => id === runner.id),
-    ).toMatchObject({ name, state: "online", maxConcurrency: 1 });
+    expect((await list()).find(({ id }) => id === registered.id)).toMatchObject({
+      name,
+      state: "online",
+      maxConcurrency: 1,
+    });
   } finally {
-    await enrolledDaemon?.stop();
+    daemon.kill();
+    await exited;
   }
+
+  await page.evaluate(() => {
+    (globalThis as unknown as { location: { hash: string } }).location.hash = "#/overview";
+  });
+  const machines = page.locator(".dw-setup .dw-checklist-item").filter({
+    has: page.getByText(copy["setup.machines.title"], { exact: true }),
+  });
+  await machines.getByRole("button", { name: copy["setup.change"], exact: true }).click();
+  await machines
+    .getByText(copy["setup.machines.offlineTitle"].replace("{name}", name), { exact: true })
+    .waitFor();
+  await machines.getByRole("button", { name: copy["setup.machines.add"], exact: true }).waitFor();
 }
 
 async function provisionOwnerAndWorkspace(
@@ -468,6 +541,38 @@ describe("first run & sign-in", () => {
       await form.getByText("I’ve saved my recovery codes somewhere safe", { exact: true }).click();
       await next.click();
 
+      const timezone = form.getByRole("combobox", { name: "Timezone", exact: true });
+      const zones = form.getByRole("listbox", { name: "World timezones" });
+      await timezone.fill("UTC+00:00");
+      await zones.getByRole("option", { name: "UTC UTC+00:00", exact: true }).click();
+      await zones.waitFor({ state: "hidden" });
+      expect(await timezone.inputValue()).toBe("UTC");
+      await timezone.fill("no timezone by this name");
+      await zones.getByText("No matching timezones", { exact: true }).waitFor();
+      await timezone.press("Escape");
+      await zones.waitFor({ state: "hidden" });
+      expect(await timezone.evaluate(isFocused)).toBe(true);
+      await timezone.press("ArrowDown");
+      const options = zones.getByRole("option");
+      await options.first().waitFor();
+      await timezone.press("ArrowDown");
+      const nextOption = await options.nth(1).getAttribute("id");
+      expect(nextOption).toBeTruthy();
+      await expect.poll(() => timezone.getAttribute("aria-activedescendant")).toBe(nextOption);
+      // Opening or scrolling the menu can move an option under a stationary mouse.
+      await options.first().dispatchEvent("mouseover");
+      expect(await timezone.getAttribute("aria-activedescendant")).toBe(nextOption);
+      await timezone.press("ArrowUp");
+      const firstOption = await options.first().getAttribute("id");
+      await expect.poll(() => timezone.getAttribute("aria-activedescendant")).toBe(firstOption);
+      await options.nth(1).hover();
+      await expect.poll(() => timezone.getAttribute("aria-activedescendant")).toBe(nextOption);
+      await timezone.fill("Tokyo");
+      await zones.getByRole("option", { name: /Asia\/Tokyo/u }).waitFor();
+      await timezone.press("Enter");
+      await zones.waitFor({ state: "hidden" });
+      expect(await timezone.inputValue()).toBe("Asia/Tokyo");
+
       await form.getByText("Custom", { exact: true }).click();
       const customDays = form.getByRole("group", { name: "Days you work" });
       for (const day of ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"]) {
@@ -489,6 +594,13 @@ describe("first run & sign-in", () => {
       await end.press("Enter");
 
       const name = form.getByLabel("Workspace name");
+      const saveError = form.locator('[data-step="about"]').getByRole("alert");
+      await eventually(async () => {
+        if (await saveError.isVisible()) {
+          throw new Error(`Saving the working week failed: ${await saveError.innerText()}`);
+        }
+        return name.isVisible();
+      });
       await name.fill("   ");
       const fineTune = form.getByRole("button", { name: "Fine-tune actions" });
       await expect.poll(() => fineTune.isEnabled()).toBe(false);
@@ -507,6 +619,7 @@ describe("first run & sign-in", () => {
 
       expect(await owner(page)).toMatchObject({
         preferredName: "Release engineer",
+        timezone: "Asia/Tokyo",
         workingHours: { days: [2, 4], start: "09:00", end: "18:00" },
         updatePreference: "needs_me_only",
       });
@@ -631,6 +744,115 @@ describe("first run & sign-in", () => {
         async (appBridge) => (await appBridge.api.call("listWorkspaces")).body,
       );
       expect(saved).toEqual({ workspaces: [original] });
+    } finally {
+      await finish(app, dataDir);
+    }
+  }, 300_000);
+
+  it("checks local machine enrollment from the checklist using the current user's permissions", async () => {
+    const dataDir = await emptyAppDataDir();
+    let { app, page } = await launch(dataDir);
+    const copy = catalogs.en;
+    try {
+      const { serverUrl, accessToken } = await provisionOwnerAndWorkspace(page);
+      await close(app);
+      ({ app, page } = await launch(dataDir));
+      const password = page.locator('input[type="password"]');
+      await password.fill(OWNER.password);
+      await password.press("Enter");
+      await page.locator(".dw-app").waitFor();
+      await page.evaluate(() => {
+        (globalThis as unknown as { location: { hash: string } }).location.hash = "#/overview";
+      });
+
+      const runners = async () => {
+        const response = await fetch(`${serverUrl}/v1/runners`, {
+          headers: { authorization: `Bearer ${accessToken}` },
+        });
+        expect(response.status).toBe(200);
+        return RunnerList.parse(await response.json()).runners;
+      };
+      const home = join(dataDir, "checklist-runner");
+      const invalidHome = join(dataDir, "not-a-runner-folder");
+      await writeFile(invalidHome, "A regular file cannot hold the runner's database.");
+      const picker = await app.evaluateHandle(
+        ({ dialog }, [home, invalidHome]) => {
+          const original = Reflect.getOwnPropertyDescriptor(dialog, "showOpenDialog");
+          let calls = 0;
+          dialog.showOpenDialog = () => {
+            calls += 1;
+            if (calls === 1) return Promise.resolve({ canceled: true, filePaths: [] });
+            return Promise.resolve({
+              canceled: false,
+              filePaths: [calls === 2 ? invalidHome : home],
+            });
+          };
+          return {
+            calls: () => calls,
+            restore: () => {
+              if (original === undefined) Reflect.deleteProperty(dialog, "showOpenDialog");
+              else Reflect.defineProperty(dialog, "showOpenDialog", original);
+            },
+          };
+        },
+        [home, invalidHome] as const,
+      );
+      let machineId: string | undefined;
+      try {
+        const checklist = page.locator(".dw-setup");
+        const setUp = checklist.getByRole("button", {
+          name: copy["setup.machine.setUp"],
+          exact: true,
+        });
+        await setUp.click();
+        await expect.poll(() => picker.evaluate(({ calls }) => calls())).toBe(1);
+        await expect.poll(() => setUp.isEnabled()).toBe(true);
+        expect(await runners()).toEqual([]);
+
+        await setUp.click();
+        const error = checklist.getByText(copy["start.machineSetupFailed"], { exact: true });
+        await error.waitFor();
+        expect(await runners()).toEqual([]);
+
+        await setUp.click();
+        await expect.poll(() => picker.evaluate(({ calls }) => calls())).toBe(3);
+        const elevatedWindows =
+          process.platform === "win32" &&
+          execFileSync(
+            "powershell.exe",
+            [
+              "-NoProfile",
+              "-NonInteractive",
+              "-Command",
+              "([Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)",
+            ],
+            { encoding: "utf8", windowsHide: true },
+          ).trim() === "True";
+        if (elevatedWindows) {
+          // Windows refuses to enable an agent with the elevated installer token.
+          await error.waitFor();
+          expect(await runners()).toEqual([]);
+        } else {
+          await expect
+            .poll(runners, { timeout: 45_000 })
+            .toMatchObject([{ state: "online", homeFolder: home }]);
+          const machine = (await runners())[0];
+          if (machine === undefined) throw new Error("The installed node did not list the runner");
+          machineId = machine.id;
+        }
+      } finally {
+        await picker.evaluate(({ restore }) => {
+          restore();
+        });
+        await picker.dispose();
+      }
+      await close(app);
+      const expectedRunners =
+        machineId === undefined ? [] : [{ id: machineId, state: "online", homeFolder: home }];
+      expect(await runners()).toMatchObject(expectedRunners);
+      await controlNode(dataDir, "stop");
+      await controlNode(dataDir, "start");
+      await expect.poll(runners, { timeout: 45_000 }).toMatchObject(expectedRunners);
     } finally {
       await finish(app, dataDir);
     }
@@ -1094,6 +1316,7 @@ describe("first run & sign-in", () => {
         phase: "stopped",
       });
 
+      await checkRemoteSetupBeforeEnrollment(page);
       await enrollMachineFromDesktop(page, clientDir, endpoint);
 
       await close(client.app);
@@ -1383,6 +1606,35 @@ describe("first run & sign-in", () => {
       ({ app, page } = await launch(dataDir));
       const passwordInput = page.locator('input[type="password"]');
       await passwordInput.waitFor({ state: "visible", timeout: 60_000 });
+      const language = page.getByRole("button", { name: /^Language:/u });
+      await language.press("ArrowDown");
+      const englishMenu = page.getByRole("menu", { name: "Language", exact: true });
+      const english = englishMenu.getByRole("menuitemradio", { name: /English/u });
+      const arabic = englishMenu.getByRole("menuitemradio", { name: /العربية/u });
+      await expect.poll(() => english.evaluate(isFocused)).toBe(true);
+      await english.press("ArrowUp");
+      await expect.poll(() => arabic.evaluate(isFocused)).toBe(true);
+      await arabic.press("Escape");
+      await englishMenu.waitFor({ state: "hidden" });
+      await expect.poll(() => language.evaluate(isFocused)).toBe(true);
+      expect(await passwordInput.isVisible()).toBe(true);
+      await language.press("ArrowDown");
+      await english.press("End");
+      await expect.poll(() => arabic.evaluate(isFocused)).toBe(true);
+      await arabic.press("Enter");
+      await expect.poll(() => page.locator("html").getAttribute("dir")).toBe("rtl");
+
+      const arabicLanguage = page.getByRole("button", { name: /^اللغة:/u });
+      await arabicLanguage.press("ArrowUp");
+      const arabicMenu = page.getByRole("menu", { name: "اللغة", exact: true });
+      const checked = arabicMenu.getByRole("menuitemradio", { checked: true });
+      expect(await checked.innerText()).toContain("العربية");
+      await checked.press("Home");
+      const englishInArabic = arabicMenu.getByRole("menuitemradio", { name: /English/u });
+      await expect.poll(() => englishInArabic.evaluate(isFocused)).toBe(true);
+      await englishInArabic.press("Enter");
+      await expect.poll(() => page.locator("html").getAttribute("dir")).toBe("ltr");
+
       const submitBtn = page.locator('form button[type="submit"]').first();
       const rejected = page.getByText("That password isn’t right. Try again.", { exact: true });
       const locked = page.getByText("Too many attempts", { exact: true });

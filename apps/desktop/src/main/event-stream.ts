@@ -21,7 +21,7 @@ export interface StreamSession {
 
 export interface EventStreamOptions {
   session: StreamSession;
-  /** Each forwarded event (run and machine changes), in order. */
+  /** Each forwarded event, in order. */
   onEvent: (event: DomainEvent) => void;
   /** Connected and caught up, or not. The page shows Offline while it is false. */
   onConnected: (connected: boolean) => void;
@@ -53,7 +53,7 @@ const FORWARDED: ReadonlySet<string> = new Set(FORWARDED_EVENTS);
 
 /**
  * Keeps one WebSocket to `/v1/events/stream` while the owner is signed in (docs/03 §2.1) and
- * forwards run and machine changes to the page. The first connection skips the history (the page
+ * forwards desktop updates to the page. The first connection skips the history (the page
  * loads current state through the API); a reconnect resumes from the last seq, so nothing that
  * happened while it was away is missed. The token rides as a subprotocol, never in the URL.
  */

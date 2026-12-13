@@ -68,9 +68,9 @@ func (s *Store) InsertEnrollment(ctx context.Context, tx Executor, id, tokenHash
 }
 
 // Enroll uses up an enrollment token and creates the runner, atomically. Returns nil, nil when the token is unknown, used or expired.
-func (s *Store) Enroll(ctx context.Context, tokenHash string, now time.Time, name, osName, publicKey string) (*RunnerRecord, error) {
+func (s *Store) Enroll(ctx context.Context, tx Executor, tokenHash string, now time.Time, name, osName, publicKey string) (*RunnerRecord, error) {
 	var record *RunnerRecord
-	err := s.WithTx(ctx, nil, func(tx Executor) error {
+	err := s.WithTx(ctx, tx, func(tx Executor) error {
 		var enrollID string
 		var expiresAt time.Time
 		var usedAt *time.Time
@@ -373,6 +373,10 @@ func (s *Store) RunStarted(ctx context.Context, tx Executor, runID string) (bool
 // ReleaseRun removes a run assignment if the runner refused it and no events were stored.
 func (s *Store) ReleaseRun(ctx context.Context, runID, runnerID string) error {
 	return s.WithTx(ctx, nil, func(tx Executor) error {
+		owner, err := s.RunOwner(ctx, tx, runID)
+		if err != nil || owner != runnerID {
+			return err
+		}
 		started, err := s.RunStarted(ctx, tx, runID)
 		if err != nil || started {
 			return err
@@ -383,13 +387,17 @@ func (s *Store) ReleaseRun(ctx context.Context, runID, runnerID string) error {
 }
 
 // RunOwner returns the runner ID that owns the run, or "" if not found.
+// In a transaction, it locks the assignment so it cannot be released while recording events.
 func (s *Store) RunOwner(ctx context.Context, tx Executor, runID string) (string, error) {
+	query := `SELECT runner_id FROM runner_runs WHERE run_id = $1`
 	exec := tx
 	if exec == nil {
 		exec = s.DB
+	} else {
+		query += ` FOR UPDATE`
 	}
 	var runnerID string
-	err := exec.QueryRow(ctx, `SELECT runner_id FROM runner_runs WHERE run_id = $1`, runID).Scan(&runnerID)
+	err := exec.QueryRow(ctx, query, runID).Scan(&runnerID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", nil
 	}

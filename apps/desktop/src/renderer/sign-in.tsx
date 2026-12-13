@@ -647,18 +647,16 @@ function useEscapeSignIn(
   touchId: boolean | null,
   setMode: (mode: SignInMode) => void,
 ): void {
-  // Esc goes back: from the recovery code, and from the password to Touch ID. Only keys from
-  // inside this screen count (they bubble up to it), never Esc pressed elsewhere in the window.
   useEffect(() => {
-    const element = screen.current;
-    if (element === null) return;
     const onKey = (event: globalThis.KeyboardEvent) => {
+      // The React controls inside the screen handle their own escape first.
+      if (event.defaultPrevented || !screen.current?.contains(event.target as Node)) return;
       const next = escapeMode(mode, touchId, busy, event.key);
       if (next !== null) setMode(next);
     };
-    element.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey);
     return () => {
-      element.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey);
     };
   }, [screen, busy, mode, touchId, setMode]);
 }

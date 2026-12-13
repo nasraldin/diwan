@@ -16,6 +16,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"slices"
 	"strconv"
@@ -33,6 +34,9 @@ import (
 )
 
 const readPastTransactionMemory = "one read that collects more than the transaction memory"
+
+var profileName = regexp.MustCompile(`^[[:alnum:]][[:alnum:]_.-]*$`)
+var memorySize = regexp.MustCompile(`^[0-9]+(?i:[kmgtpe](?:i?b)?|b)?$`)
 
 type profile struct {
 	Name   string     `json:"name"`
@@ -119,9 +123,15 @@ func main() {
 		*cache = filepath.Join(*work, "cache")
 	}
 	ctx := context.Background()
-	chosen := parseProfiles(*profiles)
+	var chosen []profile
 	if *limitsOnly {
-		chosen, *limits = nil, true
+		*limits = true
+	} else {
+		chosen, err = parseProfiles(*profiles)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(2)
+		}
 	}
 	r, err := run(ctx, *work, *cache, eventCounts, chosen, *batch, *limits)
 	out, _ := json.MarshalIndent(r, "", "  ")
@@ -144,19 +154,30 @@ func parseSizes(s string) ([]int, error) {
 	return out, nil
 }
 
-func parseProfiles(s string) []profile {
+func parseProfiles(s string) ([]profile, error) {
 	var out []profile
+	seen := make(map[string]bool)
 	for _, part := range strings.Split(s, ",") {
-		name, spec, _ := strings.Cut(part, "=")
+		name, spec, _ := strings.Cut(strings.TrimSpace(part), "=")
 		f := strings.Split(spec, "/")
-		if len(f) < 3 {
-			continue
+		if !profileName.MatchString(name) || !validProfileLimits(f) {
+			return nil, fmt.Errorf("--profiles requires name=heap/pagecache/transactions[/nopretouch], got %q", part)
 		}
+		key := strings.ToLower(name)
+		if seen[key] {
+			return nil, fmt.Errorf("--profiles contains duplicate profile %q", name)
+		}
+		seen[key] = true
 		out = append(out, profile{Name: name, Limits: neo.Limits{
-			Heap: f[0], PageCache: f[1], TxTotal: f[2], NoPreTouch: len(f) > 3 && f[3] == "nopretouch",
+			Heap: f[0], PageCache: f[1], TxTotal: f[2], NoPreTouch: len(f) == 4,
 		}})
 	}
-	return out
+	return out, nil
+}
+
+func validProfileLimits(fields []string) bool {
+	return (len(fields) == 3 || (len(fields) == 4 && fields[3] == "nopretouch")) &&
+		memorySize.MatchString(fields[0]) && memorySize.MatchString(fields[1]) && memorySize.MatchString(fields[2])
 }
 
 func machine(ctx context.Context) map[string]any {

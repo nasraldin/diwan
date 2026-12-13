@@ -239,23 +239,34 @@ end tell`, env.web))
 // electron runs the Electron app: the stream in the main process, the events checked in a
 // sandboxed page.
 func electron(ctx context.Context, env clientEnv, _ *sink) error {
-	// Relative to the ts folder, which is the program's working folder.
-	argv := []string{"dist/electron/main.mjs"}
-	argv = append(argv,
-		"--api="+env.proxied, "--target="+strconv.FormatUint(env.target, 10),
-		"--results="+env.results, "--watchdog="+strconv.FormatInt(env.watchdog.Milliseconds(), 10),
-		"--ca="+env.caFile, "--http1="+map[bool]string{true: "1", false: "0"}[env.http1])
-	cmd := exec.CommandContext(ctx, "node_modules/.bin/electron", argv...)
-	cmd.Dir = filepath.Join(env.root, "ts")
-	if env.tls() {
-		// For the main process's fetch of /results; the stream's transport is given --ca.
-		cmd.Env = append(os.Environ(), "NODE_EXTRA_CA_CERTS="+env.caFile)
-	}
-	out, err := cmd.CombinedOutput()
+	dir := filepath.Join(env.root, "ts")
+	locate := exec.CommandContext(ctx, "node", "--print", "require('electron')")
+	locate.Dir = dir
+	path, err := locate.Output()
 	if err != nil {
-		return fmt.Errorf("electron: %w: %s", err, tail(out, 2000))
+		return fmt.Errorf("locate the Electron executable: %w", err)
 	}
-	return nil
+	// Run the executable itself so canceling the harness also stops Electron.
+	executable := strings.TrimSpace(string(path))
+	return withProfile("electron", func(profile string) error {
+		// Relative to the ts folder, which is the program's working folder.
+		argv := []string{"dist/electron/main.mjs"}
+		argv = append(argv,
+			"--user-data-dir="+profile, "--api="+env.proxied, "--target="+strconv.FormatUint(env.target, 10),
+			"--results="+env.results, "--watchdog="+strconv.FormatInt(env.watchdog.Milliseconds(), 10),
+			"--ca="+env.caFile, "--http1="+map[bool]string{true: "1", false: "0"}[env.http1])
+		cmd := exec.CommandContext(ctx, executable, argv...)
+		cmd.Dir = dir
+		if env.tls() {
+			// For the main process's fetch of /results; the stream's transport is given --ca.
+			cmd.Env = append(os.Environ(), "NODE_EXTRA_CA_CERTS="+env.caFile)
+		}
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			return fmt.Errorf("electron: %w: %s", err, tail(out, 2000))
+		}
+		return nil
+	})
 }
 
 // prepareIOS builds the iOS test before the log starts moving, so the test's start is not

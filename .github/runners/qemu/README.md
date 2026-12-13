@@ -22,7 +22,7 @@ The same rules as the [macOS runner](../macos/README.md#who-can-run-code-here): 
 ## Requirements
 
 - The `pnpm e2e` tools: QEMU (`brew install qemu`); for Windows also `wimlib` and `mtools`, and your Windows 11 ISO in `E2E_WINDOWS_ISO` (the README's [e2e section](../../../README.md#more-commands) has the details).
-- Node.js from `.nvmrc`, `gh` (`gh auth login` as a repository admin: registering a runner needs admin rights).
+- Node.js from `.nvmrc` for repository commands and a supported Node.js installation at a stable path for the host LaunchAgent. The examples use Homebrew's `bin/node` symlink. The workflows still use the repository's pinned Node version inside each job. Install `gh` and sign in as a repository admin to register runners.
 - Disk: about 30 GB for the Windows images, 10 GB for Ubuntu's, under `~/.desktop-e2e`.
 
 ## Set up (Windows)
@@ -38,7 +38,7 @@ E2E_WINDOWS_ISO=~/Downloads/ISO/Windows11_Client_arm64_en-us_26300_9457.iso \
 rm -rf ~/.qemu-ci-runner && mkdir -p ~/.qemu-ci-runner
 git archive HEAD scripts/e2e | tar -x -C ~/.qemu-ci-runner
 sed -e "s|__GUEST__|windows|g" \
-    -e "s|__NODE__|$(readlink -f "$(command -v node)")|" \
+    -e "s|__NODE__|$(brew --prefix)/bin/node|" \
     -e "s|__SCRIPT__|$HOME/.qemu-ci-runner/scripts/e2e/ci-runner.mjs|" \
     -e "s|__LOG__|$HOME/Library/Logs/qemu-ci-runner-windows.log|" \
     -e "s|__REPO__|$(gh repo view --json nameWithOwner --jq .nameWithOwner)|" \
@@ -46,7 +46,7 @@ sed -e "s|__GUEST__|windows|g" \
 launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/local.ci-runner.qemu.windows.plist
 ```
 
-The runner shows in GitHub under Settings → Actions → Runners as `ci-windows-job-<time>`, idle until a job arrives. For the Linux guest (`desktop e2e (linux)`), use `linux` in place of `windows` in both steps. It needs no ISO. Preparation installs the Go version from `.go-version` after verifying the archive checksum. The Linux runner adds that installation to each job’s `PATH`. Rebuild the base when the Go pin changes.
+The runner shows in GitHub under Settings → Actions → Runners as `ci-windows-job-<time>`, idle until a job arrives. For the Linux guest (`desktop e2e (linux)`), use `linux` in place of `windows` in both steps. It needs no ISO. Preparation installs the Go version from `.go-version` after verifying the archive checksum. The Linux runner adds that installation to each job’s `PATH`. Rebuild the base when the Go pin or the guest image recipe changes.
 
 ## Operate
 

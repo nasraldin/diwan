@@ -127,7 +127,10 @@ describe("Windows desktop session", () => {
     // The script itself, kept literal (single-quoted here-string), runs from a scheduled task
     // in the interactive session of the account that logged on.
     assert.match(wrapped, /@'\r?\nWrite-Output 'it ran'/);
-    assert.match(wrapped, /schtasks \/create \/tn [\w-]+ \/tr .* \/sc once \/st 00:00 \/it \/f/);
+    assert.match(
+      wrapped,
+      /schtasks \/create \/tn [\w-]+ \/tr .* \/sc once \/st 00:00 \/it \/rl highest \/f/,
+    );
     assert.match(wrapped, /schtasks \/run \/tn/);
     assert.match(wrapped, /exit \[int\]/);
     // The task's own variables are escaped (`$) so the outer script does not expand them.

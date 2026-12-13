@@ -146,8 +146,8 @@ Remove-Item -Recurse -Force "$HOME\workspace"`;
 
 /**
  * Runs a PowerShell script in the logged-on desktop session instead of SSH's session 0, which
- * has no interactive desktop: Electron cannot open a window there. A scheduled task with /it
- * runs it as the account that logged on; its output is streamed back and its exit code returned.
+ * has no interactive desktop: Electron cannot open a window there. The scheduled task runs as
+ * the signed-in guest administrator so the node installer can register its Windows service.
  */
 export function inDesktopSession(script, name = "e2e-desktop") {
   return `$dir = Join-Path $env:TEMP '${name}'
@@ -170,7 +170,7 @@ Set-Content -Path '$done' -Value \`$code
 "@
 Set-Content -Path (Join-Path $dir 'run.ps1') -Value $wrapper -Encoding utf8
 $command = "powershell -NoProfile -ExecutionPolicy Bypass -File $dir\\run.ps1"
-schtasks /create /tn ${name} /tr $command /sc once /st 00:00 /it /f | Out-Null
+schtasks /create /tn ${name} /tr $command /sc once /st 00:00 /it /rl highest /f | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Could not create the desktop task" }
 schtasks /run /tn ${name} | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Could not start the desktop task" }

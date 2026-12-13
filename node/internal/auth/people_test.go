@@ -7,6 +7,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 func firstAccount(password string) FirstAccount {
@@ -68,6 +70,87 @@ func TestPeople(t *testing.T) {
 		{"a removed person's device credential does not sign anyone in as that device", testPeopleARemovedPersonSDeviceCredentialDoesNotSignAnyoneInAsThatDevi},
 	} {
 		t.Run(c.name, func(t *testing.T) { c.run(t) })
+	}
+}
+
+func TestInvitationCanBeRetriedAfterAJoinWriteFails(t *testing.T) {
+	cases := []struct {
+		name, addRefusal, removeRefusal string
+	}{
+		{"credentials",
+			"ALTER TABLE user_credentials ADD CONSTRAINT refuse_join_write CHECK (false) NOT VALID",
+			"ALTER TABLE user_credentials DROP CONSTRAINT refuse_join_write"},
+		{"invitation",
+			"ALTER TABLE invitations ADD CONSTRAINT refuse_join_write CHECK (false) NOT VALID",
+			"ALTER TABLE invitations DROP CONSTRAINT refuse_join_write"},
+		{"recovery codes",
+			"ALTER TABLE recovery_codes ADD CONSTRAINT refuse_join_write CHECK (false) NOT VALID",
+			"ALTER TABLE recovery_codes DROP CONSTRAINT refuse_join_write"},
+		{"session",
+			"ALTER TABLE sessions ADD CONSTRAINT refuse_join_write CHECK (false) NOT VALID",
+			"ALTER TABLE sessions DROP CONSTRAINT refuse_join_write"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			ctx := t.Context()
+			e := newEnv(t)
+			owner := e.signUpOwner(t)
+			invitation, err := e.svc.Invite(ctx, owner.Device.UserID, "invitee@example.com", RoleMember)
+			if err != nil {
+				t.Fatal(err)
+			}
+			acceptance := Acceptance{
+				Token: invitation.Token, FullName: "Layla Haddad", PreferredName: "Layla",
+				Password: "a distinct test passphrase", Device: mac,
+			}
+			checkAcceptanceRollback(t, e, acceptance, c.addRefusal, c.removeRefusal)
+
+			signedIn, user, err := e.svc.AcceptInvitation(ctx, acceptance)
+			if err != nil || signedIn == nil || user == nil {
+				t.Fatalf("accept after PostgreSQL recovers: %v", err)
+			}
+			if user.Role != RoleMember || signedIn.Device.UserID != user.ID || !e.live(t, signedIn.Tokens.AccessToken) {
+				t.Fatal("the retried invitation did not create the invited member's session")
+			}
+			if _, _, err := e.svc.AcceptInvitation(ctx, acceptance); !errors.Is(err, ErrInvitationUnusable) {
+				t.Fatalf("the successful retry did not consume the invitation: %v", err)
+			}
+		})
+	}
+}
+
+func checkAcceptanceRollback(t *testing.T, e *env, acceptance Acceptance, addRefusal, removeRefusal string) {
+	t.Helper()
+	ctx := t.Context()
+	readRows := func() [5]int {
+		t.Helper()
+		return [5]int{
+			e.count(t, "SELECT count(*) FROM users"),
+			e.count(t, "SELECT count(*) FROM user_credentials"),
+			e.count(t, "SELECT count(*) FROM devices"),
+			e.count(t, "SELECT count(*) FROM sessions"),
+			e.count(t, "SELECT count(*) FROM recovery_codes"),
+		}
+	}
+	originalRows := readRows()
+	if _, err := e.pool.Exec(ctx, addRefusal); err != nil {
+		t.Fatal("could not set up the database refusal")
+	}
+
+	signedIn, user, err := e.svc.AcceptInvitation(ctx, acceptance)
+	var refusal *pgconn.PgError
+	if signedIn != nil || user != nil || !errors.As(err, &refusal) || refusal.ConstraintName != "refuse_join_write" {
+		t.Fatalf("acceptance did not return the database refusal: %v", err)
+	}
+	if got := readRows(); got != originalRows {
+		t.Errorf("failed acceptance changed users, credentials, devices, sessions or recovery codes: %v, want %v", got, originalRows)
+	}
+	if e.count(t, "SELECT count(*) FROM invitations WHERE accepted_at IS NULL AND accepted_by IS NULL") != 1 {
+		t.Fatal("the failed acceptance consumed the invitation")
+	}
+
+	if _, err := e.pool.Exec(ctx, removeRefusal); err != nil {
+		t.Fatal("could not remove the database refusal")
 	}
 }
 

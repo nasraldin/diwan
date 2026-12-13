@@ -3,14 +3,22 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { setTimeout } from "node:timers";
 
-function offlineAndIdle(runner) {
-  return runner?.status === "offline" && runner.busy === false;
-}
-
-export function createWatchdog({ runners, restart, log, offlineMs, cooldownMs }) {
+export function createWatchdog({
+  runners,
+  recoverOfflineBusy = [],
+  restart,
+  log,
+  offlineMs,
+  cooldownMs,
+}) {
   const offlineSince = new Map();
   const lastAttempt = new Map();
   const lastStatus = new Map();
+  const checkWorkerLocally = new Set(recoverOfflineBusy);
+
+  function canRecover(name, runner) {
+    return runner?.status === "offline" && (runner.busy === false || checkWorkerLocally.has(name));
+  }
 
   async function observe(list) {
     try {
@@ -23,12 +31,15 @@ export function createWatchdog({ runners, restart, log, offlineMs, cooldownMs })
   }
 
   function noteStatus(name, runner) {
-    const status = runner?.status ?? "missing";
+    const status =
+      runner?.status === "offline" && runner.busy
+        ? "offline (busy)"
+        : (runner?.status ?? "missing");
     if (lastStatus.get(name) !== status) {
       lastStatus.set(name, status);
       log(`${name}: ${status}`);
     }
-    if (!offlineAndIdle(runner)) offlineSince.delete(name);
+    if (!canRecover(name, runner)) offlineSince.delete(name);
   }
 
   async function recoverIfStillOffline(name, command, now, list) {
@@ -44,7 +55,7 @@ export function createWatchdog({ runners, restart, log, offlineMs, cooldownMs })
 
     const fresh = await observe(list);
     if (fresh === null) return false;
-    if (!offlineAndIdle(fresh.get(name))) {
+    if (!canRecover(name, fresh.get(name))) {
       offlineSince.delete(name);
       return true;
     }
@@ -70,7 +81,7 @@ export function createWatchdog({ runners, restart, log, offlineMs, cooldownMs })
     for (const [name, command] of Object.entries(runners)) {
       const runner = current.get(name);
       if (runner === undefined) noteStatus(name, runner);
-      if (command === null || !offlineAndIdle(runner)) continue;
+      if (command === null || !canRecover(name, runner)) continue;
       // Recheck and recover one runner at a time so concurrent restarts cannot drain the fleet.
       if (!(await recoverIfStillOffline(name, command, now, list))) return false;
     }
@@ -105,6 +116,18 @@ function readConfig(file) {
   ) {
     throw new Error("Invalid watchdog configuration");
   }
+  const recoverOfflineBusy = config.recoverOfflineBusy ?? [];
+  if (
+    !Array.isArray(recoverOfflineBusy) ||
+    !recoverOfflineBusy.every(
+      (name) =>
+        typeof name === "string" &&
+        Object.hasOwn(config.runners, name) &&
+        config.runners[name] !== null,
+    )
+  ) {
+    throw new Error("Offline busy recovery needs a configured recovery command for each runner");
+  }
   return config;
 }
 
@@ -119,9 +142,10 @@ export async function runWatchdog(
   if (!file || (mode !== undefined && mode !== "--once")) {
     throw new Error("Usage: node runner-watchdog.mjs CONFIG.json [--once]");
   }
-  const { repo, runners } = readConfig(file);
+  const { repo, runners, recoverOfflineBusy } = readConfig(file);
   const watchdog = createWatchdog({
     runners,
+    recoverOfflineBusy,
     restart: (_name, command) => runCommand(command),
     log,
     offlineMs: 180_000,

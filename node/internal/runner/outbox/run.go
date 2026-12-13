@@ -200,7 +200,7 @@ func readMeta(root *os.Root, runID string) (Meta, error) {
 		return Meta{RunID: runID, Project: "unknown", CreatedAt: time.Now().UTC().Format(time.RFC3339)}, nil
 	}
 	var meta Meta
-	if err := json.Unmarshal(text, &meta); err != nil || !uuidPattern.MatchString(meta.RunID) || meta.Project == "" {
+	if err := json.Unmarshal(text, &meta); err != nil || meta.RunID != runID || meta.Project == "" {
 		return Meta{}, fmt.Errorf("%s/meta.json is damaged", runID)
 	}
 	return meta, nil

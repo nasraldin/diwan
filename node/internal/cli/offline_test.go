@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"strings"
+	"slices"
 	"testing"
 
 	"node/internal/supervisor"
@@ -14,6 +14,7 @@ import (
 
 func TestLogsAndDoctorWorkWithTheNodeStopped(t *testing.T) {
 	root := t.TempDir()
+	t.Setenv("APPNODE_ROOT", root)
 	paths := service.Paths{Program: filepath.Join(root, "program"), Data: filepath.Join(root, "data")}
 	if err := os.MkdirAll(paths.Program, 0o700); err != nil {
 		t.Fatal(err)
@@ -34,36 +35,41 @@ func TestLogsAndDoctorWorkWithTheNodeStopped(t *testing.T) {
 	if _, err := supervisor.WriteRecord(layout.RunDir, "postgres", id); err != nil {
 		t.Fatal(err)
 	}
-
-	in := &Installation{Paths: paths}
-	var out bytes.Buffer
-	if err := Logs(in, &out, "node.log"); err != nil {
+	if err := os.WriteFile(filepath.Join(layout.RunDir, "interrupted.json"), []byte("{"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if out.String() != logBody {
-		t.Fatalf("logs %q", out.String())
-	}
 
-	rep := doctorFromDisk(t.Context(), paths)
-	if rep.Config == "" || !strings.Contains(strings.Join(rep.Logs, ","), "node.log") {
+	checkOfflineDoctor(t, paths)
+	var stdout, stderr bytes.Buffer
+	if code := Run(t.Context(), []string{"logs"}, Env{Stdout: &stdout, Stderr: &stderr}); code != 0 {
+		t.Fatalf("logs exit %d stderr %q", code, stderr.String())
+	}
+	if stdout.String() != logBody {
+		t.Fatalf("run logs %q", stdout.String())
+	}
+}
+
+func checkOfflineDoctor(t *testing.T, paths service.Paths) {
+	t.Helper()
+	var stdout, stderr bytes.Buffer
+	if code := Run(t.Context(), []string{"doctor"}, Env{Stdout: &stdout, Stderr: &stderr}); code != 0 {
+		t.Fatalf("doctor exit %d, stderr %q", code, stderr.String())
+	}
+	var rep DoctorReport
+	if err := json.Unmarshal(stdout.Bytes(), &rep); err != nil {
+		t.Fatal(err)
+	}
+	if rep.Config != paths.ConfigFile() || !slices.Contains(rep.Logs, "node.log") {
 		t.Fatalf("doctor disk: %+v", rep)
 	}
 	if len(rep.ProcessRecords) != 1 || rep.ProcessRecords[0].Service != "postgres" || rep.ProcessRecords[0].Alive {
 		t.Fatalf("records: %+v", rep.ProcessRecords)
 	}
-	if rep.Answers {
-		t.Fatal("node must not answer: it is stopped")
+	if rep.Service != service.StateNotInstalled || rep.Answers {
+		t.Fatalf("doctor reported an answering or installed node: %s, answers %t", rep.Service, rep.Answers)
 	}
-
-	// CLI entry points for logs and doctor (doctor still needs a manager for Status — use disk path via Run only for logs).
-	var stdout, stderr bytes.Buffer
-	if code := Run(t.Context(), []string{"logs", "--file", "node.log"}, Env{
-		Stdout: &stdout, Stderr: &stderr, Installation: in,
-	}); code != 0 {
-		t.Fatalf("logs exit %d stderr %q", code, stderr.String())
-	}
-	if stdout.String() != logBody {
-		t.Fatalf("run logs %q", stdout.String())
+	if !slices.Contains(rep.Problems, "unreadable record: interrupted.json") {
+		t.Fatalf("doctor did not report the interrupted process record: %v", rep.Problems)
 	}
 }
 

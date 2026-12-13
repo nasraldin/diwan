@@ -1,14 +1,16 @@
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import type { IncomingMessage, Server } from "node:http";
-import { Readable } from "node:stream";
+import { type Duplex, Readable } from "node:stream";
 import { setTimeout as delay } from "node:timers/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { rm } from "node:fs/promises";
 
+import type { DomainEvent } from "@diwan/contracts";
 import { describe, expect, it } from "vitest";
 
+import { EventStream } from "../main/event-stream.js";
 import { localWebSocket, socketFetch } from "./socket.js";
 
 const onUnix = process.platform !== "win32";
@@ -315,4 +317,95 @@ describe.skipIf(!onUnix)("localWebSocket", () => {
       await rm(path, { force: true });
     }
   });
+});
+
+function textFrame(frame: object): Buffer {
+  const payload = Buffer.from(JSON.stringify(frame));
+  const header = Buffer.alloc(payload.length < 126 ? 2 : 4);
+  header[0] = 0x81;
+  if (header.length === 2) {
+    header[1] = payload.length;
+  } else {
+    header[1] = 126;
+    header.writeUInt16BE(payload.length, 2);
+  }
+  return Buffer.concat([header, payload]);
+}
+
+it("resumes the real event socket and forwards an owner update received during reconnect", async () => {
+  const at = "2026-11-12T12:00:00.000Z";
+  const owner: Extract<DomainEvent, { type: "owner.updated" }>["payload"] = {
+    id: "00000000-0000-4000-8000-000000000001",
+    fullName: "Test Owner",
+    preferredName: "Test",
+    email: "owner@example.com",
+    passkeys: [],
+    timezone: "Asia/Dubai",
+    workingHours: { days: [1, 2, 3, 4, 5], start: "09:00", end: "17:00" },
+    updatePreference: "balanced",
+    twoStepEnabled: false,
+    createdAt: at,
+  };
+  const after: (string | null)[] = [];
+  const peers = new Set<Duplex>();
+  const server = createServer();
+  server.on("upgrade", (request, peer) => {
+    const cursor = new URL(request.url ?? "/", "http://127.0.0.1").searchParams.get("after");
+    after.push(cursor);
+    peers.add(peer);
+    peer.once("close", () => peers.delete(peer));
+    peer.write(upgradeResponse(request));
+    if (after.length === 1) {
+      peer.write(
+        textFrame({
+          kind: "event",
+          event: {
+            type: "owner.updated",
+            seq: 4,
+            at,
+            payload: { ...owner, timezone: "UTC" },
+          },
+        }),
+      );
+      peer.write(textFrame({ kind: "caught_up", lastSeq: 5 }));
+      peer.end(Buffer.from([0x88, 2, 0x03, 0xe8])); // 1000, normal closure.
+    } else {
+      peer.write(
+        textFrame({ kind: "event", event: { type: "owner.updated", seq: 6, at, payload: owner } }),
+      );
+      peer.write(textFrame({ kind: "caught_up", lastSeq: 6 }));
+    }
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  if (address === null || typeof address === "string") throw new Error("Expected a loopback port");
+  const received: DomainEvent[] = [];
+  const connections: boolean[] = [];
+  const stream = new EventStream({
+    session: {
+      accessToken: () => Promise.resolve("test-token"),
+      transportAllowed: () => Promise.resolve(true),
+      ended: () => Promise.resolve(),
+    },
+    minBackoffMs: 10,
+    maxBackoffMs: 20,
+    onConnected: (connected) => connections.push(connected),
+    onEvent: (event) => received.push(event),
+  });
+  stream.setServer(`http://127.0.0.1:${String(address.port)}`);
+  stream.start();
+  try {
+    await expect.poll(() => connections).toEqual([true, false, true]);
+    expect(after).toEqual(["0", "5"]);
+    expect(received).toEqual([{ type: "owner.updated", seq: 6, at, payload: owner }]);
+  } finally {
+    stream.stop();
+    for (const peer of peers) peer.destroy();
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => {
+        if (error) reject(error);
+        else resolve();
+      });
+    });
+  }
 });

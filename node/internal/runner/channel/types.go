@@ -19,6 +19,7 @@ import (
 // Constants matching packages/contracts.
 const (
 	RunnerEnrollmentMinutes     = 15
+	RunnerNameMax               = 64
 	RunnerAuthTimeoutSeconds    = 5
 	RunnerPendingAuthMax        = 64
 	RunnerPendingAuthPerAddress = 8

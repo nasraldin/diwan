@@ -110,13 +110,15 @@ func Enroll(ctx context.Context, opts EnrollOptions) (*Enrolled, error) {
 	if len(keys.PublicKey) > publicKeyMaxLen {
 		return nil, errors.New("the public key is longer than the server accepts")
 	}
-	runner, err := register(ctx, opts, resolved.URL, name, keys.PublicKey)
-	if err != nil {
-		return nil, err
-	}
-	// Key first, machine.json second: a machine.json always has its key.
+	// Keep the private key before spending the one-use token on a server registration.
 	if err := identity.Store(ctx, stores.Identity, keys.KeyID, keys.Private); err != nil {
 		return nil, err
+	}
+	runner, err := register(ctx, opts, resolved.URL, name, keys.PublicKey)
+	if err != nil {
+		cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+		defer cancel()
+		return nil, errors.Join(err, stores.Identity.Delete(cleanup, keys.KeyID))
 	}
 	machine := home.Machine{
 		Version:  1,
@@ -146,8 +148,8 @@ func machineName(given string) (string, error) {
 	if name == "" {
 		name = strings.TrimSpace(DefaultMachineName())
 	}
-	if name == "" || utf8.RuneCountInString(name) > machineNameMax {
-		return "", &EnrollmentError{Message: fmt.Sprintf("The machine's name must be 1 to %d characters", machineNameMax)}
+	if name == "" || utf8.RuneCountInString(name) > channel.RunnerNameMax {
+		return "", &EnrollmentError{Message: fmt.Sprintf("The machine's name must be 1 to %d characters", channel.RunnerNameMax)}
 	}
 	return name, nil
 }

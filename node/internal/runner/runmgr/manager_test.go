@@ -88,6 +88,37 @@ func TestCheckpointAuthorForNonLatinMachineName(t *testing.T) {
 	}
 }
 
+func TestCheckpointCombinesRepositoryAndOwnerIdentity(t *testing.T) {
+	settings := filepath.Join(t.TempDir(), "gitconfig")
+	if err := os.WriteFile(settings, []byte("[user]\nname = Test Owner\nemail = owner@example.test\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("GIT_CONFIG_GLOBAL", settings)
+	for _, tc := range []struct {
+		field, value string
+		want         string
+	}{
+		{"user.name", "Project Author", "Project Author <owner@example.test>"},
+		{"user.email", "project@example.test", "Test Owner <project@example.test>"},
+	} {
+		t.Run(tc.field, func(t *testing.T) {
+			m, folder, main := setup(t, script(success))
+			gittest.Git(t, main, "config", "--local", tc.field, tc.value)
+			run := spec()
+			mustStart(t, m, run)
+			waitRun(t, m, run.RunID)
+			events := readEvents(t, m, run.RunID)
+			if last := events[len(events)-1]; last.Type != "finished" || last.payload("outcome") != "succeeded" {
+				t.Fatalf("checkpoint did not finish successfully: %+v", events)
+			}
+			worktree := folder.WorktreePath(run.Project, run.TaskKey, run.Slug)
+			if author := gittest.Git(t, worktree, "log", "-1", "--format=%an <%ae>"); author != tc.want {
+				t.Fatalf("checkpoint author = %q, want %q", author, tc.want)
+			}
+		})
+	}
+}
+
 func TestFailsARunThatDidNotUpdateHandoffMd(t *testing.T) {
 	m, _, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
 		return func(yield func(adapters.Event, error) bool) {
