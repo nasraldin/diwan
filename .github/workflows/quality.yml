@@ -51,6 +51,16 @@ jobs:
       - name: Test the DCO checker
         run: bash .github/scripts/check-dco.test.sh
 
+      - name: Test release tools when publishing changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changes=$(git diff --name-only "$BASE_SHA" HEAD -- .github/workflows/release.yml '.github/scripts/install-release-tools*.sh')
+          if [[ -n "$changes" ]]; then
+            bash .github/scripts/install-release-tools.test.sh
+          fi
+
       - name: Install security tools
         run: |
           set -euo pipefail
