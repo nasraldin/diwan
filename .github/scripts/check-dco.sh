@@ -22,7 +22,10 @@ count=0
 while IFS= read -r sha; do
   [ -z "$sha" ] && continue
   count=$((count + 1))
-  if ! git log -1 --format=%B "$sha" | grep -qE '^Signed-off-by: '; then
+  # Read the complete trailer block. An early grep -q match can close the pipe
+  # while Git is still writing a long squash message and fail under pipefail.
+  signoffs=$(git log -1 --format='%(trailers:key=Signed-off-by,valueonly)' "$sha")
+  if [[ ! "$signoffs" =~ [^[:space:]] ]]; then
     subject=$(git log -1 --format=%s "$sha")
     echo "missing Signed-off-by: $sha $subject" >&2
     fail=1
