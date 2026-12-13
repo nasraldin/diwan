@@ -552,6 +552,7 @@ jobs:
       - name: Checksums and SBOMs
         run: |
           bin=$(bash .github/scripts/install-release-tools.sh)
+          echo "$bin" >> "$GITHUB_PATH"
           cd dist
           for file in *; do
             "$bin/syft" scan "file:$file" -o "cyclonedx-json=$file.cdx.json" -q
