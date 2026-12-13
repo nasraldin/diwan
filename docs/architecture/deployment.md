@@ -46,6 +46,9 @@ flowchart LR
   probe -->|answers on local pipe| ready["Publish local endpoint"]
   scm["Windows service manager"] -->|"node exits with an error"| restart["Restart after five seconds, up to three times"]
   restart --> node["Node service"]
+  node -->|first database start| staging["Create private data.init directory"]
+  staging --> init["Initialize PostgreSQL and write configuration"]
+  init -->|success| publish["Rename cluster into place"]
 ```
 
 ## Server with Compose (built)

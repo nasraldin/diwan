@@ -281,6 +281,11 @@ func (p *Postgres) ensureInitialised(ctx context.Context) error {
 	if err := writeFileAtomic(p.Layout.Postgres, "password", []byte(password+"\n")); err != nil {
 		return &Failure{Code: CodeDataDirUnwritable, Service: "postgres", Detail: "cannot write the password file", Err: err}
 	}
+	// Give initdb an empty leaf. Its recursive directory creation on Windows
+	// can try to recreate an existing profile ancestor such as AppData.
+	if err := os.Mkdir(p.building(), 0o700); err != nil {
+		return &Failure{Code: CodeDataDirUnwritable, Service: "postgres", Detail: "cannot create the initial database folder", Err: err}
+	}
 	if err := p.runInitdb(ctx); err != nil {
 		return err
 	}

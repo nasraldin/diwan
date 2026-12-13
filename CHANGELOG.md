@@ -149,6 +149,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- Start the local database when the Windows service can access its data folder but cannot list an ancestor such as AppData ([#163](https://github.com/nasraldin/diwan/pull/163)).
 - Restart the installed node when an upgrade cannot save the running program, so the same version and data remain available ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Scope version copying and update prompts to the macOS About window ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Preserve a run's assignment when its events or completion commit as the node handles a concurrent runner refusal ([#162](https://github.com/nasraldin/diwan/pull/162)).

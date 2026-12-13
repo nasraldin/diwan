@@ -72,6 +72,8 @@ Use the versions declared in `.nvmrc`, `.go-version`, and `packageManager` in `p
 
 Run the built AppImage directly in the guest's graphical session. Packaging uses electron-builder's pinned static AppImage runtime on both x64 and ARM64. The desktop account needs access to `/dev/fuse` for the mount.
 
+Fedora 45 starts oo7 by default. The desktop configuration selects GNOME Keyring for the dedicated `ci` account because it owns the provisioned test collection. After a fresh login, check that `busctl --user status org.freedesktop.secrets` identifies GNOME Keyring and that the default alias resolves to the test collection. Other users keep their desktop defaults.
+
 The Linux desktop job checks its signed-in user's Secret Service before launching Electron. GNOME initially reports a collection as locked even when it can open with no password. The job asks Secret Service to open the provisioned collection and fails if the service requires an interactive prompt. It then uses the runner's real keyring adapter to write, read, replace and remove a disposable item. Run the same round trip with `APP_TEST_SECRET_SERVICE=1 go -C node test -count=1 -timeout 45s -run '^TestLinuxKeyringRoundTripInTheDesktopSession$' ./internal/runner/keystore` from the runner's graphical session after opening its keyring.
 
 If Secret Service reports that its default collection object is missing, drain the runner and rerun the desktop configuration as root. It restores a missing test collection when the alias still names `Default_keyring`. Reboot the guest so GNOME loads the repaired collection, then rerun the desktop job.

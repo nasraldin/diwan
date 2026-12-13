@@ -44,6 +44,20 @@ git -C "$repo" add -A
 git -C "$repo" commit -q -s -m signed
 expect "signed commit passes" "$repo" "$base..HEAD" 0
 
+# A squash includes sign-offs from earlier commits and a final DCO trailer.
+# Exceed the pipe buffer so an early reader exit cannot go unnoticed on Linux.
+base=$(git -C "$repo" rev-parse HEAD)
+{
+  printf 'squash\n\nSigned-off-by: ci <ci@example.invalid>\n\n'
+  awk 'BEGIN { for (i=0; i<20000; i++) print "Change " i }'
+} | git -C "$repo" commit -q --allow-empty -s -F -
+expect "long signed squash passes" "$repo" "$base..HEAD" 0
+
+base=$(git -C "$repo" rev-parse HEAD)
+git -C "$repo" commit -q --allow-empty -m "quoted example" \
+  -m "Signed-off-by: ci <ci@example.invalid>" -m "This is body text."
+expect "a quoted sign-off in the body is not a trailer" "$repo" "$base..HEAD" 1
+
 # Unsigned commit fails.
 base=$(git -C "$repo" rev-parse HEAD)
 echo y >"$repo/a.txt"

@@ -22,7 +22,7 @@ import { catalogs } from "@diwan/i18n";
 import { FileKeyStore, RunnerDaemon, type RunnerDaemonOptions, enroll } from "@diwan/runner";
 import { type ElectronApplication, type Locator, type Page, _electron } from "playwright-core";
 import { pino } from "pino";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, onTestFailed } from "vitest";
 
 import type { DesktopApi } from "../src/main/api.js";
 import type { ControlPlaneStatus } from "../src/node/status.js";
@@ -224,12 +224,26 @@ async function waitNodeReady(win: Page): Promise<ControlPlaneStatus> {
   }
 }
 
-const pageDir = (): Promise<string> =>
-  page.evaluate(
-    () =>
-      (globalThis as unknown as { document: { documentElement: { dir: string } } }).document
-        .documentElement.dir,
+// The menu closes before the preferences IPC round trip and React render finish.
+async function expectShellLocale(locale: "ar" | "en"): Promise<void> {
+  const dir = locale === "ar" ? "rtl" : "ltr";
+  await page
+    .locator(`html[lang="${locale}"][dir="${dir}"] .dw-sidebar`)
+    .getByRole("button", { name: catalogs[locale]["shell.machines"], exact: true })
+    .waitFor();
+  const saved = await page.evaluate(() =>
+    (globalThis as unknown as AppWindow).app.preferences.get(),
   );
+  expect(saved.locale).toBe(locale);
+}
+
+// A failed assertion can race a pending locale write. Queue the reset after it
+// and reload the shared window without changing the failed test's outcome.
+async function restoreEnglishShell(): Promise<void> {
+  await page.evaluate(() => (globalThis as unknown as AppWindow).app.preferences.setLocale("en"));
+  await page.reload();
+  await expectShellLocale("en");
+}
 
 async function signInAsOwner(): Promise<void> {
   const password = page.locator('input[type="password"]');
@@ -478,10 +492,11 @@ describe("desktop shell", () => {
       .getByRole("button", { name: catalogs.en["prefs.nav.language"], exact: true })
       .click();
     const langRadios = settings.locator('.dw-language-switch [role="radio"]');
+    onTestFailed(restoreEnglishShell);
     await langRadios.nth(1).click();
-    await expect.poll(pageDir).toBe("rtl");
+    await expectShellLocale("ar");
     await langRadios.nth(0).click();
-    await expect.poll(pageDir).toBe("ltr");
+    await expectShellLocale("en");
     await page.keyboard.press("Escape");
     await settings.waitFor({ state: "hidden" });
   });
@@ -724,6 +739,7 @@ describe("desktop shell", () => {
     const focused = page.locator(":focus");
     const startMode = await sidebar.getAttribute("data-mode");
 
+    onTestFailed(restoreEnglishShell);
     try {
       await account.press("Enter");
       await menu.waitFor();
@@ -744,7 +760,7 @@ describe("desktop shell", () => {
       await expect.poll(() => arabic.and(focused).count()).toBe(1);
       await page.keyboard.press("Enter");
       await menu.waitFor({ state: "hidden" });
-      await expect.poll(pageDir).toBe("rtl");
+      await expectShellLocale("ar");
 
       if (startMode !== "collapsed") await toggle.click();
       await expect.poll(() => sidebar.getAttribute("data-mode")).toBe("collapsed");
@@ -769,12 +785,12 @@ describe("desktop shell", () => {
         .getByRole("heading", { name: catalogs.ar["home.runningNow"], exact: true })
         .click();
       await menu.waitFor({ state: "hidden" });
+
+      await account.click();
+      await menu.getByRole("menuitem", { name: "English", exact: true }).click();
+      await expectShellLocale("en");
     } finally {
-      if ((await pageDir()) === "rtl") {
-        if (!(await menu.isVisible())) await account.click();
-        await menu.getByRole("menuitem", { name: "English", exact: true }).click();
-        await expect.poll(pageDir).toBe("ltr");
-      }
+      if (await menu.isVisible()) await page.keyboard.press("Escape");
       if ((await sidebar.getAttribute("data-mode")) !== startMode) await toggle.click();
     }
   });

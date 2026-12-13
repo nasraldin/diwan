@@ -18,6 +18,16 @@ dconf update
 systemctl --global mask localsearch-3.service
 
 sudo -H -u ci bash -e <<'SETUP_KEYRING'
+# Fedora starts oo7 for GNOME sessions. It cannot open the GNOME Keyring
+# collection provisioned below. Select its owner only for the CI desktop.
+if [[ -f /usr/lib/systemd/user/oo7-daemon.service ]]; then
+  # Provisioning runs before the first login, so there is no user bus yet.
+  units="$HOME/.config/systemd/user"
+  mkdir -p "$units/default.target.wants"
+  ln -sfn /dev/null "$units/oo7-daemon.service"
+  ln -sfn /usr/lib/systemd/user/gnome-keyring-daemon.service \
+    "$units/default.target.wants/gnome-keyring-daemon.service"
+fi
 umask 077
 store="$HOME/.local/share/keyrings"
 mkdir -p "$store"

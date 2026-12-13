@@ -181,7 +181,9 @@ jobs:
       - name: Test the installed Windows node lifecycle
         shell: bash
         run: |
-          native="$(mktemp -d "$(cygpath -au "$RUNNER_TEMP")/diwan-sonar-windows-node.XXXXXX")"
+          # Exercise a real profile ancestor. The virtual service account can
+          # traverse AppData but cannot enumerate it like the signed-in user.
+          native="$(mktemp -d "$(cygpath -au "$LOCALAPPDATA")/diwan-sonar-windows-node.XXXXXX")"
           trap 'rm -rf "$native"' EXIT
           mkdir "$native/builds" "$native/counters"
           go -C node build -cover -ldflags='-X main.version=1.0.0' -o "$native/builds/appnode-1.0.0.exe" ./cmd/appnode
