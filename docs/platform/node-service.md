@@ -69,7 +69,7 @@ On a fresh node start, PostgreSQL can move to another loopback port if the chose
 
 ### Run and machine operations
 
-[RunService](../../proto/app/runs/v1/runs.proto) lists runs, fetches a run and its event pages, and starts, pauses, resumes or stops a run. [RunnerService](../../proto/app/runners/v1/runners.proto) issues enrolment codes, registers machines, lists machines and provider accounts, and revokes machines.
+Both local and external nodes serve the same run and machine RPCs. [RunService](../../proto/app/runs/v1/runs.proto) lists runs, fetches a run and its event pages, and starts, pauses, resumes or stops a run. [RunnerService](../../proto/app/runners/v1/runners.proto) issues enrolment codes, registers machines, lists machines and provider accounts, and revokes machines.
 
 The stores cover the whole installation. These RPCs require an unlocked owner or administrator session, except when registering a machine with its one-use enrolment code and public key. Issuing a code and revoking a machine also require sign-in within the last ten minutes. The desktop still uses the HTTP routes until DIW-976 switches clients.
 

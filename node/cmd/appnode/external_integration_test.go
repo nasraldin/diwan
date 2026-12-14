@@ -98,6 +98,9 @@ func TestExternalNodeMigratesAndKeepsItsOwnerAcrossRestart(t *testing.T) {
 	})
 	token := first.GetSignIn().GetTokens().GetAccessToken()
 	t.Setenv("APP_ACCESS_TOKEN", token)
+	t.Run("the CLI can call run and machine services on the external node", func(t *testing.T) {
+		checkRunServicesThroughCLI(t, origin)
+	})
 	workspaceID := createWorkspaceThroughMCP(t, origin)
 	stop()
 
@@ -107,6 +110,16 @@ func TestExternalNodeMigratesAndKeepsItsOwnerAcrossRestart(t *testing.T) {
 	t.Run("the CLI reads the saved workspace only with an active session", func(t *testing.T) {
 		checkWorkspaceThroughCLI(t, restartedOrigin, workspaceID)
 	})
+}
+
+func checkRunServicesThroughCLI(t *testing.T, origin string) {
+	t.Helper()
+	for _, method := range []string{"run.list-runs", "runner.list-runners", "runner.list-provider-accounts"} {
+		var stdout, stderr bytes.Buffer
+		if code := run([]string{method, "--addr", origin, "--json"}, &stdout, &stderr); code != 0 || !json.Valid(stdout.Bytes()) {
+			t.Errorf("%s did not return JSON (exit %d)", method, code)
+		}
+	}
 }
 
 func checkWorkspaceThroughCLI(t *testing.T, origin, workspaceID string) {

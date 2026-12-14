@@ -2,6 +2,8 @@
 
 The twelve [operations and tests](docs/superpowers/plans/2026-11-21-go-node-migration.md#diw-976-the-desktop-main-process-uses-the-generated-client) build on PR #165. Generated clients, CLI and MCP are wired. API, CLI and MCP race tests, targeted lint and 101 TypeScript client tests passed. Full verification and CI Sonar are pending.
 
+The external node lacked the run service. Both modes now use `AssembleRuns`. The external CLI regression, assembled API lifecycle and membership tests passed under the race detector. A local overlay also passed the lifecycle against a separate external node process. Packaged desktop verification remains open.
+
 Access is limited to owners and administrators while the stores are installation-wide. Machine registration uses a one-use code. Finish DIW-975 before moving the desktop, generating its allow-list and verifying token isolation and stream recovery. Keep the HTTP client until then.
 
 ## DIW-965 · Go migration evidence

@@ -440,7 +440,7 @@ New cases: `TestRedactor` ("counts characters, not bytes, and never searches its
 | DIW-963–964 | The 12 Claude Code and seven Codex transcript files match the TypeScript fixtures byte for byte after aligning the temporary folder name in the Codex file-change case. Both `TestContract` suites passed, along with `TestOnlyThePinnedRangeIsSupported`, `TestPrepareSessionUsesTheOwnersUserSettingsTheRunnersSettingsAndNoMCPServersFromOutsideTheWorktree` and `TestCodexCLIVersionPinReadsCodexVersionFromTheRealOutputOf0167`. |
 | DIW-965 | `TestGoRunnerPausesAndContinuesFromItsCheckpoint` exercises an authenticated HTTP client, the Go API and runner, PostgreSQL and Git with a scripted provider. It checks missing-run reconciliation on hello, pause, checkpoint, successor and unchanged main checkout. `TestR8OutboxStopsAnUncooperativeAdapter` covers ignored and blocked pauses and a silent agent. R15 now checks an actual child exits. `TestR16AcknowledgedEventsDoNotAccumulateOnTheHeap` checks growth below 300 KB between 1,000 and 4,000 events. |
 
-**Remaining evidence.** The Go integration test uses the in-process API with an HTTP listener. The packaged desktop suite still uses a TypeScript runner. Confirm the complete process path through `appnode serve` and compare the remaining authenticated route cases before retirement. Platform-specific checks and live provider sessions are separate from fixture results. Policy wiring belongs to DIW-703, DIW-402 and DIW-403.
+**Remaining evidence.** The Go integration test uses the in-process API with an HTTP listener. The packaged desktop suite still uses a TypeScript runner. DIW-976 separately exercised the external process with Connect. Confirm the packaged desktop path through `appnode serve` and compare the remaining authenticated route cases before retirement. Platform-specific checks and live provider sessions are separate from fixture results. Policy wiring belongs to DIW-703, DIW-402 and DIW-403.
 
 ## DIW-966: Workspaces and usage
 
@@ -553,7 +553,11 @@ Evidence: `TestContractRoutesMatchTheDesktopClient`, `TestALoopbackOnlyServerDoe
 | [RunService](../../../proto/app/runs/v1/runs.proto) | ListRuns, GetRun, ListRunEvents, StartRun, PauseRun, ResumeRun, StopRun | `TestRunRPCWithGoRunner`, `TestRunRPCRefusals` |
 | [RunnerService](../../../proto/app/runners/v1/runners.proto) | CreateRunnerEnrollment, EnrollRunner, ListRunners, RevokeRunner, ListProviderAccounts | `TestRunnerRPCEnrollmentAndRevocation`, `TestRunRPCRefusals` |
 
-The [integration tests](../../../node/internal/api/run_rpc_test.go) passed under the Go race detector. Next, finish DIW-975 and compare the desktop calls with these HTTP cases.
+The [integration tests](../../../node/internal/api/run_rpc_test.go) passed under the Go race detector. `TestRunRPCInstallationAccess` checks member refusal and administrator access. `TestRunRPCWithGoRunner` uses the assembled desktop API. The CLI subtest of `TestExternalNodeMigratesAndKeepsItsOwnerAcrossRestart` exposed a missing run service in external mode and passed after both modes began sharing `AssembleRuns`.
+
+A local Go test overlay repeated `TestRunRPCWithGoRunner` against a separate, freshly built `appnode serve --external` on loopback with a disposable database. Reconciliation, stop, start, pause, resume and event pages passed with a Go runner and scripted provider. The overlay is local evidence only. The packaged desktop process still needs its own check.
+
+Next, finish DIW-975 and compare the desktop calls with these HTTP cases.
 
 | Existing HTTP operations | Where to check parity |
 |---|---|

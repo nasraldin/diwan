@@ -1,6 +1,7 @@
 package api
 
 import (
+	"bytes"
 	"context"
 	"testing"
 	"time"
@@ -10,10 +11,12 @@ import (
 	"github.com/google/uuid"
 
 	"node/internal/auth"
+	"node/internal/gen/app/auth/v1/authv1connect"
 	runnersv1 "node/internal/gen/app/runners/v1"
 	"node/internal/gen/app/runners/v1/runnersv1connect"
 	runsv1 "node/internal/gen/app/runs/v1"
 	"node/internal/gen/app/runs/v1/runsv1connect"
+	"node/internal/runner/channel"
 	"node/internal/runner/git/gittest"
 	"node/internal/runs"
 )
@@ -66,7 +69,10 @@ func TestRunnerRPCEnrollmentAndRevocation(t *testing.T) {
 }
 
 func TestRunRPCWithGoRunner(t *testing.T) {
-	n := newNode(t)
+	pool := database(t)
+	server := serveAssembledNode(t, pool, AssembleConfig{Origins: []string{testOrigin}}, bytes.Repeat([]byte{2}, 32))
+	rpc := connect.NewClient(connecthttp.NewTransport(server.Client(), server.URL))
+	n := &node{pool: pool, url: server.URL, http: server.Client(), auth: authv1connect.NewAuthServiceClient(rpc), store: &channel.Store{DB: pool}}
 	client, machines := rpcClients(n)
 	token := n.signUpOwner(t).GetTokens().GetAccessToken()
 	ctx := as(t.Context(), token)
@@ -176,5 +182,29 @@ func TestRunRPCRefusals(t *testing.T) {
 	runID := f.start(t, f.claude, "Active")
 	if _, err := client.ResumeRun(f.ctx, &runsv1.ResumeRunRequest{RunId: runID}); codeOf(err) != CodeRunNotPaused {
 		t.Fatalf("unexpected refusal: %v", err)
+	}
+}
+
+func TestRunRPCInstallationAccess(t *testing.T) {
+	f := newUsageFixture(t, "2026-11-22T10:00:00Z")
+	client, machines := rpcClients(f.node)
+	member, _ := f.join(t, f.ctx, "member@example.com", auth.RoleMember)
+	admin, _ := f.join(t, f.ctx, "admin@example.com", auth.RoleAdmin)
+	id := f.start(t, f.claude, "Active")
+	if _, err := client.GetRun(member, &runsv1.GetRunRequest{RunId: id}); codeOf(err) != CodeForbidden {
+		t.Fatal("member read an installation run")
+	}
+	if _, err := client.StopRun(member, &runsv1.StopRunRequest{RunId: id}); codeOf(err) != CodeForbidden {
+		t.Fatal("member stopped an installation run")
+	}
+	if _, err := machines.ListProviderAccounts(member, &runnersv1.ListProviderAccountsRequest{}); codeOf(err) != CodeForbidden {
+		t.Fatal("member listed installation accounts")
+	}
+	if _, err := machines.CreateRunnerEnrollment(member, &runnersv1.CreateRunnerEnrollmentRequest{}); codeOf(err) != CodeForbidden {
+		t.Fatal("member issued an enrolment code")
+	}
+	run, err := client.GetRun(admin, &runsv1.GetRunRequest{RunId: id})
+	if err != nil || run.GetRun().GetState() != "running" {
+		t.Fatalf("administrator could not read the unchanged run: %v", err)
 	}
 }
