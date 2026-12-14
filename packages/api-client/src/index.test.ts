@@ -1,7 +1,14 @@
 import { create, fromJsonString, toJsonString } from "@bufbuild/protobuf";
 import { describe, expect, it } from "vitest";
 
-import { DatabaseState, GetHealthResponseSchema, HealthStatus, SystemService } from "./index.js";
+import {
+  DatabaseState,
+  GetHealthResponseSchema,
+  HealthStatus,
+  runners,
+  runs,
+  SystemService,
+} from "./index.js";
 
 describe("the generated client of proto/", () => {
   it("reads and writes the node's health as proto3 JSON (what curl sees)", () => {
@@ -18,5 +25,27 @@ describe("the generated client of proto/", () => {
     expect(SystemService.method.getHealth.name).toBe("GetHealth");
     const empty = create(GetHealthResponseSchema);
     expect(empty.status).toBe(HealthStatus.UNSPECIFIED);
+  });
+
+  it("exports run and runner procedures and keeps a zero event cursor distinct from the first page", () => {
+    expect(Object.keys(runs.RunService.method).sort()).toEqual([
+      "getRun",
+      "listRunEvents",
+      "listRuns",
+      "pauseRun",
+      "resumeRun",
+      "startRun",
+      "stopRun",
+    ]);
+    expect(Object.keys(runners.RunnerService.method).sort()).toEqual([
+      "createRunnerEnrollment",
+      "enrollRunner",
+      "listProviderAccounts",
+      "listRunners",
+      "revokeRunner",
+    ]);
+    const page = create(runs.ListRunEventsRequestSchema, { after: 0 });
+    expect(toJsonString(runs.ListRunEventsRequestSchema, page)).toBe('{"after":0}');
+    expect(create(runs.ListRunEventsRequestSchema).after).toBeUndefined();
   });
 });

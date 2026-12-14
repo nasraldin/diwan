@@ -12,6 +12,8 @@ import (
 	_ "node/internal/gen/app/auth/v1"
 	_ "node/internal/gen/app/devices/v1"
 	_ "node/internal/gen/app/people/v1"
+	_ "node/internal/gen/app/runners/v1"
+	_ "node/internal/gen/app/runs/v1"
 	_ "node/internal/gen/app/system/v1"
 )
 
