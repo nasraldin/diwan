@@ -1,0 +1,113 @@
+// Desktop runs operations (DIW-976). The existing HTTP client remains supported.
+syntax = "proto3";
+
+package app.runs.v1;
+
+import "app/domain/v1/run.proto";
+import "app/domain/v1/run_events.proto";
+import "app/options/v1/access.proto";
+import "buf/validate/validate.proto";
+
+option go_package = "node/internal/gen/app/runs/v1;runsv1";
+
+service RunService {
+  rpc ListRuns(ListRunsRequest) returns (ListRunsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (app.options.v1.access) = {kind: ACCESS_KIND_OWNER};
+  }
+  rpc GetRun(GetRunRequest) returns (GetRunResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (app.options.v1.access) = {kind: ACCESS_KIND_OWNER};
+  }
+  rpc ListRunEvents(ListRunEventsRequest) returns (ListRunEventsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (app.options.v1.access) = {kind: ACCESS_KIND_OWNER};
+  }
+  rpc StartRun(StartRunRequest) returns (StartRunResponse) {
+    option (app.options.v1.access) = {kind: ACCESS_KIND_OWNER};
+  }
+  rpc PauseRun(PauseRunRequest) returns (PauseRunResponse) {
+    option (app.options.v1.access) = {kind: ACCESS_KIND_OWNER};
+  }
+  rpc ResumeRun(ResumeRunRequest) returns (ResumeRunResponse) {
+    option (app.options.v1.access) = {kind: ACCESS_KIND_OWNER};
+  }
+  rpc StopRun(StopRunRequest) returns (StopRunResponse) {
+    option (app.options.v1.access) = {kind: ACCESS_KIND_OWNER};
+  }
+}
+
+message ListRunsRequest {
+  // Defaults to active. Recent returns the newest 50 runs.
+  optional string scope = 1 [(buf.validate.field).string = {in: ["active", "recent"]}];
+}
+
+message ListRunsResponse {
+  repeated app.domain.v1.Run runs = 1;
+}
+
+message GetRunRequest {
+  string run_id = 1 [(buf.validate.field).string = {uuid: true}];
+}
+
+message GetRunResponse {
+  app.domain.v1.Run run = 1;
+}
+
+message ListRunEventsRequest {
+  string run_id = 1 [(buf.validate.field).string = {uuid: true}];
+  // A missing cursor starts before event zero. A missing limit requests 500 events.
+  optional double after = 2 [
+    (buf.validate.field).double = {gte: -1 lte: 9007199254740991},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  optional int32 limit = 3 [(buf.validate.field).int32 = {gte: 1 lte: 500}];
+}
+
+message ListRunEventsResponse {
+  repeated app.domain.v1.RunEvent events = 1;
+  double last_seq = 2 [
+    (buf.validate.field).double = {gte: -1},
+    (buf.validate.field).cel = {id: "integer", message: "must be a whole number", expression: "this == double(int(this))"}
+  ];
+  bool has_more = 3;
+}
+
+message StartRunRequest {
+  string runner_id = 1 [(buf.validate.field).string = {uuid: true}];
+  string provider_account_id = 2 [(buf.validate.field).string = {uuid: true}];
+  string folder = 3 [(buf.validate.field).string = {
+    pattern: "^(/|[a-zA-Z]:[\\\\/])[^\\x00]*$"
+    max_len: 1024
+  }];
+  string title = 4 [(buf.validate.field).string = {min_len: 1 max_len: 200}];
+  string prompt = 5 [(buf.validate.field).string = {min_len: 1 max_len: 20000}];
+}
+
+message StartRunResponse {
+  app.domain.v1.Run run = 1;
+}
+
+message PauseRunRequest {
+  string run_id = 1 [(buf.validate.field).string = {uuid: true}];
+}
+
+message PauseRunResponse {
+  app.domain.v1.Run run = 1;
+}
+
+message ResumeRunRequest {
+  string run_id = 1 [(buf.validate.field).string = {uuid: true}];
+}
+
+message ResumeRunResponse {
+  app.domain.v1.Run run = 1;
+}
+
+message StopRunRequest {
+  string run_id = 1 [(buf.validate.field).string = {uuid: true}];
+}
+
+message StopRunResponse {
+  app.domain.v1.Run run = 1;
+}

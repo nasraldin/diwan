@@ -26,3 +26,5 @@ export { fromContractJson, toContractJson } from "./contract-json.js";
 export * as auth from "./gen/app/auth/v1/auth_pb.js";
 export * as devices from "./gen/app/devices/v1/devices_pb.js";
 export * as people from "./gen/app/people/v1/people_pb.js";
+export * as runners from "./gen/app/runners/v1/runners_pb.js";
+export * as runs from "./gen/app/runs/v1/runs_pb.js";

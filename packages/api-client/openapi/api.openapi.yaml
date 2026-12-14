@@ -1028,6 +1028,462 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/app.people.v1.RemovePersonResponse'
+  /app.runners.v1.RunnerService/CreateRunnerEnrollment:
+    post:
+      tags:
+        - app.runners.v1.RunnerService
+      summary: CreateRunnerEnrollment
+      operationId: app.runners.v1.RunnerService.CreateRunnerEnrollment
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.runners.v1.CreateRunnerEnrollmentRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.runners.v1.CreateRunnerEnrollmentResponse'
+  /app.runners.v1.RunnerService/EnrollRunner:
+    post:
+      tags:
+        - app.runners.v1.RunnerService
+      summary: EnrollRunner
+      operationId: app.runners.v1.RunnerService.EnrollRunner
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.runners.v1.EnrollRunnerRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.runners.v1.EnrollRunnerResponse'
+  /app.runners.v1.RunnerService/ListProviderAccounts:
+    post:
+      tags:
+        - app.runners.v1.RunnerService
+      summary: ListProviderAccounts
+      operationId: app.runners.v1.RunnerService.ListProviderAccounts
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.runners.v1.ListProviderAccountsRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.runners.v1.ListProviderAccountsResponse'
+  /app.runners.v1.RunnerService/ListRunners:
+    post:
+      tags:
+        - app.runners.v1.RunnerService
+      summary: ListRunners
+      operationId: app.runners.v1.RunnerService.ListRunners
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.runners.v1.ListRunnersRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.runners.v1.ListRunnersResponse'
+  /app.runners.v1.RunnerService/RevokeRunner:
+    post:
+      tags:
+        - app.runners.v1.RunnerService
+      summary: RevokeRunner
+      operationId: app.runners.v1.RunnerService.RevokeRunner
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.runners.v1.RevokeRunnerRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.runners.v1.RevokeRunnerResponse'
+  /app.runs.v1.RunService/GetRun:
+    post:
+      tags:
+        - app.runs.v1.RunService
+      summary: GetRun
+      operationId: app.runs.v1.RunService.GetRun
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.runs.v1.GetRunRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.runs.v1.GetRunResponse'
+  /app.runs.v1.RunService/ListRunEvents:
+    post:
+      tags:
+        - app.runs.v1.RunService
+      summary: ListRunEvents
+      operationId: app.runs.v1.RunService.ListRunEvents
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.runs.v1.ListRunEventsRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.runs.v1.ListRunEventsResponse'
+  /app.runs.v1.RunService/ListRuns:
+    post:
+      tags:
+        - app.runs.v1.RunService
+      summary: ListRuns
+      operationId: app.runs.v1.RunService.ListRuns
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.runs.v1.ListRunsRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.runs.v1.ListRunsResponse'
+  /app.runs.v1.RunService/PauseRun:
+    post:
+      tags:
+        - app.runs.v1.RunService
+      summary: PauseRun
+      operationId: app.runs.v1.RunService.PauseRun
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.runs.v1.PauseRunRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.runs.v1.PauseRunResponse'
+  /app.runs.v1.RunService/ResumeRun:
+    post:
+      tags:
+        - app.runs.v1.RunService
+      summary: ResumeRun
+      operationId: app.runs.v1.RunService.ResumeRun
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.runs.v1.ResumeRunRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.runs.v1.ResumeRunResponse'
+  /app.runs.v1.RunService/StartRun:
+    post:
+      tags:
+        - app.runs.v1.RunService
+      summary: StartRun
+      operationId: app.runs.v1.RunService.StartRun
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.runs.v1.StartRunRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.runs.v1.StartRunResponse'
+  /app.runs.v1.RunService/StopRun:
+    post:
+      tags:
+        - app.runs.v1.RunService
+      summary: StopRun
+      operationId: app.runs.v1.RunService.StopRun
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          description: Define the version of the Connect protocol
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+          example: 1
+        - name: Connect-Timeout-Ms
+          in: header
+          description: Define the timeout, in ms
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+          example: 1000
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/app.runs.v1.StopRunRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/app.runs.v1.StopRunResponse'
   /app.system.v1.SystemService/GetHealth:
     post:
       tags:
@@ -5574,6 +6030,279 @@ components:
       type: object
       title: RemovePersonResponse
       additionalProperties: false
+    app.runners.v1.CreateRunnerEnrollmentRequest:
+      type: object
+      title: CreateRunnerEnrollmentRequest
+      additionalProperties: false
+    app.runners.v1.CreateRunnerEnrollmentResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          title: token
+          pattern: ^dwe_[A-Za-z0-9_-]{43}$
+          description: Single use. The node persists only its hash.
+        expiresAt:
+          type: string
+          title: expires_at
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$
+      title: CreateRunnerEnrollmentResponse
+      additionalProperties: false
+    app.runners.v1.EnrollRunnerRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          title: token
+          pattern: ^dwe_[A-Za-z0-9_-]{43}$
+        name:
+          type: string
+          title: name
+          maxLength: 64
+          minLength: 1
+        os:
+          type: string
+          title: os
+          enum:
+            - macos
+            - linux
+            - windows
+        publicKey:
+          type: string
+          title: public_key
+          maxLength: 128
+          pattern: ^[A-Za-z0-9_-]+$
+      title: EnrollRunnerRequest
+      additionalProperties: false
+    app.runners.v1.EnrollRunnerResponse:
+      type: object
+      properties:
+        runner:
+          title: runner
+          $ref: '#/components/schemas/app.domain.v1.Runner'
+      title: EnrollRunnerResponse
+      additionalProperties: false
+    app.runners.v1.ListProviderAccountsRequest:
+      type: object
+      title: ListProviderAccountsRequest
+      additionalProperties: false
+    app.runners.v1.ListProviderAccountsResponse:
+      type: object
+      properties:
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.ProviderAccount'
+          title: accounts
+      title: ListProviderAccountsResponse
+      additionalProperties: false
+    app.runners.v1.ListRunnersRequest:
+      type: object
+      title: ListRunnersRequest
+      additionalProperties: false
+    app.runners.v1.ListRunnersResponse:
+      type: object
+      properties:
+        runners:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.Runner'
+          title: runners
+      title: ListRunnersResponse
+      additionalProperties: false
+    app.runners.v1.RevokeRunnerRequest:
+      type: object
+      properties:
+        runnerId:
+          type: string
+          title: runner_id
+          format: uuid
+      title: RevokeRunnerRequest
+      additionalProperties: false
+    app.runners.v1.RevokeRunnerResponse:
+      type: object
+      properties:
+        runner:
+          title: runner
+          $ref: '#/components/schemas/app.domain.v1.Runner'
+      title: RevokeRunnerResponse
+      additionalProperties: false
+    app.runs.v1.GetRunRequest:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+      title: GetRunRequest
+      additionalProperties: false
+    app.runs.v1.GetRunResponse:
+      type: object
+      properties:
+        run:
+          title: run
+          $ref: '#/components/schemas/app.domain.v1.Run'
+      title: GetRunResponse
+      additionalProperties: false
+    app.runs.v1.ListRunEventsRequest:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+        after:
+          type:
+            - number
+            - "null"
+          title: after
+          maximum: 9007199254740991
+          minimum: -1
+          format: double
+          description: |
+            A missing cursor starts before event zero. A missing limit requests 500 events.
+            integer // must be a whole number
+        limit:
+          type:
+            - integer
+            - "null"
+          title: limit
+          maximum: 500
+          minimum: 1
+          format: int32
+      title: ListRunEventsRequest
+      additionalProperties: false
+    app.runs.v1.ListRunEventsResponse:
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.RunEvent'
+          title: events
+        lastSeq:
+          type: number
+          title: last_seq
+          minimum: -1
+          format: double
+          description: |
+            integer // must be a whole number
+        hasMore:
+          type: boolean
+          title: has_more
+      title: ListRunEventsResponse
+      additionalProperties: false
+    app.runs.v1.ListRunsRequest:
+      type: object
+      properties:
+        scope:
+          type:
+            - string
+            - "null"
+          title: scope
+          enum:
+            - active
+            - recent
+          description: Defaults to active. Recent returns the newest 50 runs.
+      title: ListRunsRequest
+      additionalProperties: false
+    app.runs.v1.ListRunsResponse:
+      type: object
+      properties:
+        runs:
+          type: array
+          items:
+            $ref: '#/components/schemas/app.domain.v1.Run'
+          title: runs
+      title: ListRunsResponse
+      additionalProperties: false
+    app.runs.v1.PauseRunRequest:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+      title: PauseRunRequest
+      additionalProperties: false
+    app.runs.v1.PauseRunResponse:
+      type: object
+      properties:
+        run:
+          title: run
+          $ref: '#/components/schemas/app.domain.v1.Run'
+      title: PauseRunResponse
+      additionalProperties: false
+    app.runs.v1.ResumeRunRequest:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+      title: ResumeRunRequest
+      additionalProperties: false
+    app.runs.v1.ResumeRunResponse:
+      type: object
+      properties:
+        run:
+          title: run
+          $ref: '#/components/schemas/app.domain.v1.Run'
+      title: ResumeRunResponse
+      additionalProperties: false
+    app.runs.v1.StartRunRequest:
+      type: object
+      properties:
+        runnerId:
+          type: string
+          title: runner_id
+          format: uuid
+        providerAccountId:
+          type: string
+          title: provider_account_id
+          format: uuid
+        folder:
+          type: string
+          title: folder
+          maxLength: 1024
+          pattern: ^(/|[a-zA-Z]:[\\/])[^\x00]*$
+        title:
+          type: string
+          title: title
+          maxLength: 200
+          minLength: 1
+        prompt:
+          type: string
+          title: prompt
+          maxLength: 20000
+          minLength: 1
+      title: StartRunRequest
+      additionalProperties: false
+    app.runs.v1.StartRunResponse:
+      type: object
+      properties:
+        run:
+          title: run
+          $ref: '#/components/schemas/app.domain.v1.Run'
+      title: StartRunResponse
+      additionalProperties: false
+    app.runs.v1.StopRunRequest:
+      type: object
+      properties:
+        runId:
+          type: string
+          title: run_id
+          format: uuid
+      title: StopRunRequest
+      additionalProperties: false
+    app.runs.v1.StopRunResponse:
+      type: object
+      properties:
+        run:
+          title: run
+          $ref: '#/components/schemas/app.domain.v1.Run'
+      title: StopRunResponse
+      additionalProperties: false
     app.system.v1.DatabaseState:
       type: string
       title: DatabaseState
@@ -6026,6 +6755,8 @@ tags:
   - name: app.events.v1.EventService
   - name: app.owner.v1.OwnerService
   - name: app.people.v1.PeopleService
+  - name: app.runners.v1.RunnerService
+  - name: app.runs.v1.RunService
   - name: app.system.v1.SystemService
     description: 'Health and identity of the node. Public: no session is needed.'
   - name: app.usage.v1.UsageService
