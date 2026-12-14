@@ -676,15 +676,23 @@ func TestR15CleanupFailureOverridesSuccess(t *testing.T) {
 func TestR15StalledCleanupTerminatesTheRegisteredAgent(t *testing.T) {
 	release := make(chan struct{})
 	t.Cleanup(func() { close(release) })
-	var ended atomic.Bool
-	proc := &fakeProc{on: func() { ended.Store(true) }}
+	if runtime.GOOS == "windows" {
+		t.Skip("the fixture uses a Unix sleep process")
+	}
+	proc, err := process.Start("/bin/sleep", []string{"120"}, process.Options{Dir: t.TempDir()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _, _ = proc.Terminate(time.Second) })
 	checkCleanupFailure(t, proc, release, "CLEANUP_TIMEOUT", cleanupTimeout)
-	if !ended.Load() {
+	select {
+	case <-proc.Exited():
+	default:
 		t.Fatal("the registered agent was never stopped")
 	}
 }
 
-func checkCleanupFailure(t *testing.T, proc *fakeProc, release <-chan struct{}, code, message string) {
+func checkCleanupFailure(t *testing.T, proc adapters.Stoppable, release <-chan struct{}, code, message string) {
 	t.Helper()
 	m, _, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
 		rc.Register(proc)
