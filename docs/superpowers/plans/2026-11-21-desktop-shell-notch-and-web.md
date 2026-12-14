@@ -6,7 +6,7 @@
 
 **Spec:** [desktop shell](../../platform/desktop-shell.md) (FR-118, FR-119). Decisions: [ADR-0029](../../adr/0029-thin-desktop-shell.md), [ADR-0030](../../adr/0030-standalone-notch-process.md), [ADR-0031](../../adr/0031-release-1-scope.md). Diagram: [clients, node and runners](../../architecture/node-architecture.md#clients-node-and-runners).
 
-**Proposed · reviewed 14 December 2026.** ADR-0029–0031 were accepted on 22 November. The desktop already connects to the local node ([PR #131](https://github.com/nasraldin/diwan/pull/131)). The [generated client migration](2026-11-21-go-node-migration.md#diw-976-the-desktop-main-process-uses-the-generated-client) remains proposed and precedes DIW-996, DIW-1000 and DIW-1002.
+**Proposed · reviewed 14 December 2026.** ADR-0029–0031 were accepted on 22 November. The desktop already connects to the local node ([PR #131](https://github.com/nasraldin/diwan/pull/131)). The [generated client migration](2026-11-21-go-node-migration.md#diw-976-the-desktop-main-process-uses-the-generated-client) has started with twelve node RPCs. The desktop switch still precedes DIW-996, DIW-1000 and DIW-1002.
 
 **Architecture:** no new store or service. The shell is the existing Electron main process and page with less in it; the Notch is a second process of the same runtime; the web client is the same interface served by the node.
 

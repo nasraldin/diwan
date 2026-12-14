@@ -67,6 +67,12 @@ On a fresh node start, PostgreSQL can move to another loopback port if the chose
 - **Runners:** connect outwards to the server role and authenticate with their key ([ADR-0015](../adr/0015-runner-identity-and-channel.md)).
 - Every caller is authenticated and every method is checked by policy; being on the same machine grants nothing by itself.
 
+### Run and machine operations
+
+[RunService](../../proto/app/runs/v1/runs.proto) lists runs, fetches a run and its event pages, and starts, pauses, resumes or stops a run. [RunnerService](../../proto/app/runners/v1/runners.proto) issues enrolment codes, registers machines, lists machines and provider accounts, and revokes machines.
+
+The stores cover the whole installation. These RPCs require an unlocked owner or administrator session, except when registering a machine with its one-use enrolment code and public key. Issuing a code and revoking a machine also require sign-in within the last ten minutes. The desktop still uses the HTTP routes until DIW-976 switches clients.
+
 ## Command line
 
 - Generated from the API schema: one command per method, with `--json` for scripts.

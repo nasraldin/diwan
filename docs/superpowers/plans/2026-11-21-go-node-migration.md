@@ -77,11 +77,11 @@ These keep their keys and their specifications; they are built in Go against the
 
 ## Order
 
-The graph records dependencies. The spikes and tooling are complete. DIW-961–965 merged in PRs #124–128. [PR #165](https://github.com/nasraldin/diwan/pull/165) records the DIW-961–964 verification and further DIW-965 cases. DIW-966–974 are Done. [PR #131](https://github.com/nasraldin/diwan/pull/131) moved the desktop to the Go node. DIW-976–978 remain proposed.
+The graph records dependencies. The spikes and tooling are complete. DIW-961–965 merged in PRs #124–128. [PR #165](https://github.com/nasraldin/diwan/pull/165) records the DIW-961–964 verification and further DIW-965 cases. DIW-966–974 are Done. [PR #131](https://github.com/nasraldin/diwan/pull/131) moved the desktop to the Go node. DIW-976 has started with the API. DIW-977–978 remain proposed.
 
 - Runner reconnect, outbox recovery, worktrees and both adapter contracts passed on macOS. See the DIW-965 verification table for platform limits.
-- Complete the DIW-965 scenario evidence below. Check the desktop HTTP routes against the schema before switching clients. Run controls still need a generated RPC.
-- Close DIW-975 before starting DIW-976. Keep the TypeScript packages until DIW-977 meets all its dependencies. DIW-978 is independent of the desktop cutover.
+- Complete the DIW-965 scenario evidence below. Check the desktop HTTP routes against the schema before switching clients. Check run controls with both clients.
+- Close DIW-975 before switching the desktop in DIW-976. Keep the TypeScript packages until DIW-977 meets all its dependencies. DIW-978 is independent of the desktop cutover.
 
 
 ```mermaid
@@ -546,7 +546,14 @@ Evidence: `TestContractRoutesMatchTheDesktopClient`, `TestALoopbackOnlyServerDoe
 
 ## DIW-976: The desktop main process uses the generated client
 
-**Proposed.** The schema inventory on 14 December found two gaps to resolve before switching the client. Neither service group has corresponding RPCs under `proto/app`.
+**In progress, 14 December 2026.** The twelve missing operations now have Connect handlers and generated Go, TypeScript and Swift clients. The CLI and MCP use the same method list. The desktop still uses HTTP.
+
+| Service | Methods | Local evidence |
+|---|---|---|
+| [RunService](../../../proto/app/runs/v1/runs.proto) | ListRuns, GetRun, ListRunEvents, StartRun, PauseRun, ResumeRun, StopRun | `TestRunRPCWithGoRunner`, `TestRunRPCRefusals` |
+| [RunnerService](../../../proto/app/runners/v1/runners.proto) | CreateRunnerEnrollment, EnrollRunner, ListRunners, RevokeRunner, ListProviderAccounts | `TestRunnerRPCEnrollmentAndRevocation`, `TestRunRPCRefusals` |
+
+The [integration tests](../../../node/internal/api/run_rpc_test.go) passed under the Go race detector. Next, finish DIW-975 and compare the desktop calls with these HTTP cases.
 
 | Existing HTTP operations | Where to check parity |
 |---|---|
