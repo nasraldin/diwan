@@ -546,7 +546,7 @@ Evidence: `TestContractRoutesMatchTheDesktopClient`, `TestALoopbackOnlyServerDoe
 
 ## DIW-976: The desktop main process uses the generated client
 
-**In progress, 14 December 2026.** The twelve missing operations now have Connect handlers and generated Go, TypeScript and Swift clients. The CLI and MCP use the same method list. The desktop still uses HTTP.
+**In progress, 14 December 2026.** In [PR #166](https://github.com/nasraldin/diwan/pull/166), the twelve missing operations now have Connect handlers and generated Go, TypeScript and Swift clients. The CLI and MCP use the same method list. The desktop still uses HTTP.
 
 | Service | Methods | Local evidence |
 |---|---|---|
