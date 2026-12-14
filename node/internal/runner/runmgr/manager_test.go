@@ -179,9 +179,18 @@ func TestRateLimitedRunCheckpointsBeforeItCanBeResumed(t *testing.T) {
 }
 
 func TestRunFailsWhenTheCheckpointHasAnEmptyHandoff(t *testing.T) {
+	checkInvalidHandoff(t, func(path string) error { return os.WriteFile(path, nil, 0o600) }, "0")
+}
+
+func TestR10DeletingTheHandoffFailsTheRun(t *testing.T) {
+	checkInvalidHandoff(t, os.Remove, "")
+}
+
+func checkInvalidHandoff(t *testing.T, change func(string) error, size string) {
+	t.Helper()
 	m, folder, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
 		return func(yield func(adapters.Event, error) bool) {
-			if err := os.WriteFile(filepath.Join(rc.Workdir, "HANDOFF.md"), nil, 0o600); err != nil {
+			if err := change(filepath.Join(rc.Workdir, "HANDOFF.md")); err != nil {
 				yield(nil, err)
 				return
 			}
@@ -194,8 +203,8 @@ func TestRunFailsWhenTheCheckpointHasAnEmptyHandoff(t *testing.T) {
 
 	worktree := folder.WorktreePath("ajrly", run.TaskKey, run.Slug)
 	head := gittest.Git(t, worktree, "rev-parse", "HEAD")
-	if got := gittest.Git(t, worktree, "cat-file", "-s", head+":HANDOFF.md"); got != "0" {
-		t.Fatalf("committed handoff size = %q, want 0", got)
+	if got := gittest.Git(t, worktree, "ls-tree", "--format=%(objectsize)", head, "--", "HANDOFF.md"); got != size {
+		t.Fatalf("committed handoff size = %q, want %q", got, size)
 	}
 	events := readEvents(t, m, run.RunID)
 	if len(events) != 3 ||
