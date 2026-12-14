@@ -15,7 +15,7 @@ service RunnerService {
     option (app.options.v1.access) = {kind: ACCESS_KIND_OWNER step_up: true};
   }
   rpc EnrollRunner(EnrollRunnerRequest) returns (EnrollRunnerResponse) {
-    option (app.options.v1.access) = {kind: ACCESS_KIND_PUBLIC};
+    option (app.options.v1.access) = {kind: ACCESS_KIND_PUBLIC rate_limited: true};
   }
   rpc ListRunners(ListRunnersRequest) returns (ListRunnersResponse) {
     option idempotency_level = NO_SIDE_EFFECTS;

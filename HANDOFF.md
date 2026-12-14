@@ -1,6 +1,6 @@
 # DIW-976 · Run and machine RPCs
 
-The twelve [operations and tests](docs/superpowers/plans/2026-11-21-go-node-migration.md#diw-976-the-desktop-main-process-uses-the-generated-client) build on PR #165. Generated clients, CLI and MCP are wired. API, CLI and MCP race tests, targeted lint and 101 TypeScript client tests passed. Full verification and CI Sonar are pending.
+The twelve [operations and tests](docs/superpowers/plans/2026-11-21-go-node-migration.md#diw-976-the-desktop-main-process-uses-the-generated-client) build on PR #165. Generated clients, CLI and MCP are wired. API, CLI and MCP race tests, targeted lint and 101 TypeScript client tests passed. Full verification and CI Sonar are pending. The first full run exposed missing registration rate limiting and an outdated step-up inventory. Both were corrected and the targeted tests passed. The channel authentication suite passed in isolation after a full-run failure. A macOS x64 build also passed separately after an interrupted verification attempt.
 
 The external node lacked the run service. Both modes now use `AssembleRuns`. The external CLI regression, assembled API lifecycle and membership tests passed under the race detector. A local overlay also passed the lifecycle against a separate external node process. Packaged desktop verification remains open.
 

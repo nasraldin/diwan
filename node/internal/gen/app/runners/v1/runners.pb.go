@@ -502,10 +502,10 @@ const file_app_runners_v1_runners_proto_rawDesc = "" +
 	"\x06runner\x18\x01 \x01(\v2\x15.app.domain.v1.RunnerR\x06runner\"\x1d\n" +
 	"\x1bListProviderAccountsRequest\"Z\n" +
 	"\x1cListProviderAccountsResponse\x12:\n" +
-	"\baccounts\x18\x01 \x03(\v2\x1e.app.domain.v1.ProviderAccountR\baccounts2\xbc\x04\n" +
+	"\baccounts\x18\x01 \x03(\v2\x1e.app.domain.v1.ProviderAccountR\baccounts2\xbe\x04\n" +
 	"\rRunnerService\x12\x81\x01\n" +
-	"\x16CreateRunnerEnrollment\x12-.app.runners.v1.CreateRunnerEnrollmentRequest\x1a..app.runners.v1.CreateRunnerEnrollmentResponse\"\b\xca\xf3\x18\x04\b\x03\x10\x01\x12a\n" +
-	"\fEnrollRunner\x12#.app.runners.v1.EnrollRunnerRequest\x1a$.app.runners.v1.EnrollRunnerResponse\"\x06\xca\xf3\x18\x02\b\x01\x12a\n" +
+	"\x16CreateRunnerEnrollment\x12-.app.runners.v1.CreateRunnerEnrollmentRequest\x1a..app.runners.v1.CreateRunnerEnrollmentResponse\"\b\xca\xf3\x18\x04\b\x03\x10\x01\x12c\n" +
+	"\fEnrollRunner\x12#.app.runners.v1.EnrollRunnerRequest\x1a$.app.runners.v1.EnrollRunnerResponse\"\b\xca\xf3\x18\x04\b\x01\x18\x01\x12a\n" +
 	"\vListRunners\x12\".app.runners.v1.ListRunnersRequest\x1a#.app.runners.v1.ListRunnersResponse\"\t\xca\xf3\x18\x02\b\x03\x90\x02\x01\x12c\n" +
 	"\fRevokeRunner\x12#.app.runners.v1.RevokeRunnerRequest\x1a$.app.runners.v1.RevokeRunnerResponse\"\b\xca\xf3\x18\x04\b\x03\x10\x01\x12|\n" +
 	"\x14ListProviderAccounts\x12+.app.runners.v1.ListProviderAccountsRequest\x1a,.app.runners.v1.ListProviderAccountsResponse\"\t\xca\xf3\x18\x02\b\x03\x90\x02\x01B,Z*node/internal/gen/app/runners/v1;runnersv1b\x06proto3"
