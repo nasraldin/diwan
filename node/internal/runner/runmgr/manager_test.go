@@ -9,6 +9,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -491,13 +492,50 @@ func TestClosesRunsAPreviousRunnerProcessLeftOpenAsFailedAndRetryable(t *testing
 	}
 }
 
-func TestR6AStopWhileTheRunIsStillStartingLandsAndTheAgentNeverStarts(t *testing.T) {
+func TestR5TwoStartsOfTheSameRunGiveOneRunAndOneSequence(t *testing.T) {
+	checkStartingRun(t, func(m *Manager, run *channel.RunSpec) {
+		mustStart(t, m, run)
+	})
+}
+
+func TestR13SendingWhileStartingRefusesTheMessageWithoutAborting(t *testing.T) {
+	checkStartingRun(t, func(m *Manager, run *channel.RunSpec) {
+		got, err := m.Send(t.Context(), run.RunID, "continue")
+		if err != nil || got == nil || got.Code != "run_not_ready" {
+			t.Fatalf("send while starting: %v %v", got, err)
+		}
+	})
+}
+
+func checkStartingRun(t *testing.T, action func(*Manager, *channel.RunSpec)) {
+	t.Helper()
+	var starts atomic.Int32
+	m, _, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
+		starts.Add(1)
+		return success(rc)
+	}))
+	run, finish := startBehindGate(t, m)
+	action(m, run)
+	if got := finish(); got != nil {
+		t.Fatal(got)
+	}
+	waitRun(t, m, run.RunID)
+	events := readEvents(t, m, run.RunID)
+	if starts.Load() != 1 || len(events) == 0 || events[len(events)-1].payload("outcome") != "succeeded" {
+		t.Fatalf("starts = %d, events = %+v", starts.Load(), events)
+	}
+	for i, event := range events {
+		if int(event.Seq) != i {
+			t.Fatalf("seqs = %+v", events)
+		}
+	}
+}
+
+func startBehindGate(t *testing.T, m *Manager) (*channel.RunSpec, func() *channel.RunnerCommandError) {
+	t.Helper()
 	release := make(chan struct{})
-	starts := 0
-	m, _, _ := setup(t, &fakeAdapter{startFn: func(context.Context, adapters.RunSpec, adapters.RunContext) adapters.Stream {
-		starts++
-		return nil
-	}})
+	unblock := sync.OnceFunc(func() { close(release) })
+	t.Cleanup(unblock)
 	m.secrets = blockingStore{release: release, value: "sk-test-0123456789abcdef"}
 	spec := spec()
 	spec.Secrets = []channel.RunSecret{{Env: "PROVIDER_KEY", Ref: "claude-api"}}
@@ -510,15 +548,46 @@ func TestR6AStopWhileTheRunIsStillStartingLandsAndTheAgentNeverStarts(t *testing
 		done <- refusal
 	}()
 	waitUntil(t, func() bool { return len(m.ActiveRuns()) == 1 })
-	if refusal, err := m.Stop(t.Context(), spec.RunID); refusal != nil || err != nil {
+	return spec, func() *channel.RunnerCommandError {
+		unblock()
+		return <-done
+	}
+}
+
+func TestR6AStopWhileTheRunIsStillStartingLandsAndTheAgentNeverStarts(t *testing.T) {
+	checkCancelledStart(t, false)
+}
+
+func TestR6ShutdownStopsRunsThatAreStillStarting(t *testing.T) {
+	checkCancelledStart(t, true)
+}
+
+func checkCancelledStart(t *testing.T, shutdown bool) {
+	t.Helper()
+	var starts atomic.Int32
+	m, _, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
+		starts.Add(1)
+		return success(rc)
+	}))
+	run, finish := startBehindGate(t, m)
+	if shutdown {
+		res := m.get(run.RunID)
+		done := make(chan error, 1)
+		go func() { done <- m.Shutdown(t.Context()) }()
+		waitUntil(t, func() bool { return res.ctx.Err() != nil })
+		defer func() {
+			if err := <-done; err != nil {
+				t.Error(err)
+			}
+		}()
+	} else if refusal, err := m.Stop(t.Context(), run.RunID); refusal != nil || err != nil {
 		t.Fatal(refusal, err)
 	}
-	close(release)
-	if got := <-done; got == nil || got.Code != "invalid_run" {
+	if got := finish(); got == nil || got.Code != "invalid_run" {
 		t.Fatalf("start result %v", got)
 	}
-	if starts != 0 {
-		t.Fatalf("adapter starts = %d", starts)
+	if got := starts.Load(); got != 0 {
+		t.Fatalf("adapter starts = %d", got)
 	}
 }
 
