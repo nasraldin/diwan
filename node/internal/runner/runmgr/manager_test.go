@@ -362,15 +362,14 @@ func TestShortensTextPastTheEventLimit(t *testing.T) {
 
 func TestCountsUsageAtTheBoundsAndReportsUsagePastThemAsUsageOutOfRange(t *testing.T) {
 	var logs strings.Builder
-	m, _, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
+	m, _, _ := setupWithLogger(t, script(func(rc adapters.RunContext) adapters.Stream {
 		return func(yield func(adapters.Event, error) bool) {
 			yield(adapters.Usage{InputTokens: 1_000_000_000, OutputTokens: 7, CacheTokens: 0, CostUSD: floatPtr(1), Exact: true}, nil)
 			yield(adapters.Usage{InputTokens: -1, OutputTokens: 0, CacheTokens: 0, CostUSD: floatPtr(1), Exact: true}, nil)
 			_ = os.WriteFile(filepath.Join(rc.Workdir, "HANDOFF.md"), []byte("# Handoff\n\nDone\n"), 0o600)
 			yield(adapters.Finished{Outcome: "succeeded"}, nil)
 		}
-	}))
-	m.log = slog.New(slog.NewTextHandler(&logs, nil))
+	}), slog.New(slog.NewTextHandler(&logs, nil)))
 	spec := spec()
 	mustStart(t, m, spec)
 	waitRun(t, m, spec.RunID)
@@ -385,6 +384,38 @@ func TestCountsUsageAtTheBoundsAndReportsUsagePastThemAsUsageOutOfRange(t *testi
 		if event.Type == "error" && strings.Contains(event.payload("message"), "-1") {
 			t.Fatal("the timeline held the raw figure")
 		}
+	}
+}
+
+// The second lookup fails with a message quoting the first injected value.
+type failingLookup struct {
+	keystore.Store
+	value string
+}
+
+func (f failingLookup) Get(_ context.Context, ref string) (string, bool, error) {
+	if ref == "first" {
+		return f.value, true, nil
+	}
+	return "", false, errStream("keychain answered: " + f.value)
+}
+
+func TestR11RunnerLogAndRefusalRedactAnEarlierLookup(t *testing.T) {
+	var logs strings.Builder
+	m, _, _ := setupWithLogger(t, script(nil), slog.New(slog.NewTextHandler(&logs, nil)))
+	const marker = "synthetic-value-for-redaction"
+	m.secrets = failingLookup{Store: m.secrets, value: marker}
+	run := spec()
+	run.Secrets = []channel.RunSecret{{Env: "FIRST_KEY", Ref: "first"}, {Env: "SECOND_KEY", Ref: "second"}}
+	got, err := m.Start(t.Context(), run)
+	if err != nil || got == nil || got.Code != "runner_failed" {
+		t.Fatal("expected a runner_failed refusal")
+	}
+	if !strings.Contains(logs.String(), "run could not start") {
+		t.Fatal("missing startup failure log")
+	}
+	if strings.Contains(logs.String(), marker) || strings.Contains(got.Message, marker) {
+		t.Fatal("the log or refusal included an injected value")
 	}
 }
 
@@ -637,6 +668,51 @@ func TestR1ShutdownPausesARunningRunAndSaysSoWithPausedRunnerStopping(t *testing
 	}
 }
 
+func TestR15CleanupFailureOverridesSuccess(t *testing.T) {
+	groupError := &process.GroupError{PID: 4242}
+	checkCleanupFailure(t, &fakeProc{err: groupError}, nil, "PROCESS_GROUP", groupError.Error())
+}
+
+func TestR15StalledCleanupTerminatesTheRegisteredAgent(t *testing.T) {
+	release := make(chan struct{})
+	t.Cleanup(func() { close(release) })
+	var ended atomic.Bool
+	proc := &fakeProc{on: func() { ended.Store(true) }}
+	checkCleanupFailure(t, proc, release, "CLEANUP_TIMEOUT", cleanupTimeout)
+	if !ended.Load() {
+		t.Fatal("the registered agent was never stopped")
+	}
+}
+
+func checkCleanupFailure(t *testing.T, proc *fakeProc, release <-chan struct{}, code, message string) {
+	t.Helper()
+	m, _, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
+		rc.Register(proc)
+		return func(yield func(adapters.Event, error) bool) {
+			success(rc)(yield)
+			if release != nil {
+				<-release
+			}
+		}
+	}))
+	if release != nil {
+		m.closeWait = 200 * time.Millisecond
+	}
+	run := spec()
+	mustStart(t, m, run)
+	waitRun(t, m, run.RunID)
+	events := readEvents(t, m, run.RunID)
+	if len(events) == 0 || events[len(events)-1].payload("outcome") != "failed" {
+		t.Fatal("cleanup failure did not fail the run")
+	}
+	for _, e := range events {
+		if e.Type == "error" && e.payload("code") == code && e.payload("message") == message {
+			return
+		}
+	}
+	t.Fatalf("missing cleanup error %s", code)
+}
+
 func TestR19AnAdapterWhoseStreamCannotEvenOpenStillHasItsAgentEnded(t *testing.T) {
 	var ended int
 	proc := &fakeProc{on: func() { ended++ }}
@@ -839,13 +915,16 @@ func (a *fakeAdapter) Stop(id string) error {
 	return nil
 }
 
-type fakeProc struct{ on func() }
+type fakeProc struct {
+	on  func()
+	err error
+}
 
 func (p *fakeProc) Terminate(time.Duration) (process.ExitStatus, error) {
 	if p.on != nil {
 		p.on()
 	}
-	return process.ExitStatus{}, nil
+	return process.ExitStatus{}, p.err
 }
 
 type streamError struct{ message string }
@@ -886,6 +965,11 @@ func success(rc adapters.RunContext) adapters.Stream {
 
 func setup(t *testing.T, adapter *fakeAdapter) (*Manager, *home.Folder, string) {
 	t.Helper()
+	return setupWithLogger(t, adapter, slog.New(slog.DiscardHandler))
+}
+
+func setupWithLogger(t *testing.T, adapter *fakeAdapter, logger *slog.Logger) (*Manager, *home.Folder, string) {
+	t.Helper()
 	if runtime.GOOS == "windows" {
 		t.Skip("sandbox tests use a Unix shell and links")
 	}
@@ -915,7 +999,7 @@ func setup(t *testing.T, adapter *fakeAdapter) (*Manager, *home.Folder, string) 
 	mgr, err := New(Config{
 		Env: runner.RunsEnv{
 			Home: folder, Outbox: box, Secrets: keystore.NewFileStore(folder.KeyFolder()),
-			Logger: slog.New(slog.DiscardHandler), MachineName: "Test Machine", MaxConcurrency: 2,
+			Logger: logger, MachineName: "Test Machine", MaxConcurrency: 2,
 		},
 		Adapters: []adapters.Adapter{adapter},
 	})
