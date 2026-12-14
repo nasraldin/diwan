@@ -4,6 +4,8 @@ The twelve [operations and tests](docs/superpowers/plans/2026-11-21-go-node-migr
 
 The external node lacked the run service. Both modes now use `AssembleRuns`. The external CLI regression, assembled API lifecycle and membership tests passed under the race detector. A local overlay also passed the lifecycle against a separate external node process. Packaged desktop verification remains open.
 
+The non-Git folder and cross-transport revocation tests passed under the race detector. The RPC only returns documented refusal keys. The migration plan tracks the remaining legacy HTTP differences and scenario checks.
+
 Access is limited to owners and administrators while the stores are installation-wide. Machine registration uses a one-use code. Finish DIW-975 before moving the desktop, generating its allow-list and verifying token isolation and stream recovery. Keep the HTTP client until then.
 
 ## DIW-965 · Go migration evidence

@@ -112,6 +112,9 @@ func runProblem(err error) error {
 	case http.StatusNotFound:
 		return Problem(connect.CodeNotFound, refusal.Code)
 	case http.StatusConflict:
+		if message, ok := refusalMessages[refusal.RunnerCode]; ok {
+			return Problem(connect.CodeAborted, refusal.Code, &domainv1.ApiIssue{Path: []string{"runner", refusal.RunnerCode}, Message: message})
+		}
 		return Problem(connect.CodeAborted, refusal.Code)
 	case http.StatusBadGateway:
 		return Problem(connect.CodeUnavailable, refusal.Code)
@@ -153,4 +156,19 @@ func (s runRPC) StopRun(ctx context.Context, req *runsv1.StopRunRequest) (*runsv
 		return nil, err
 	}
 	return &runsv1.StopRunResponse{Run: run}, nil
+}
+
+// Only known reasons cross the API boundary. A runner's text can contain local paths.
+var refusalMessages = map[string]string{
+	"at_capacity":     "validation.runRefusedAtCapacity",
+	"unknown_adapter": "validation.runRefusedUnknownAdapter",
+	"unknown_run":     "validation.runRefusedUnknownRun",
+	"invalid_run":     "validation.runRefusedInvalidRun",
+	"worktree_failed": "validation.runRefusedWorktreeFailed",
+	"secret_missing":  "validation.runRefusedSecretMissing",
+	"adapter_failed":  "validation.runRefusedAdapterFailed",
+	"runner_failed":   "validation.runRefusedRunnerFailed",
+	"run_not_ready":   "validation.runRefusedRunNotReady",
+	"branch_exists":   "validation.runRefusedBranchExists",
+	"git_unsupported": "validation.runRefusedGitUnsupported",
 }

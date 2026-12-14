@@ -3,6 +3,8 @@ package api
 import (
 	"bytes"
 	"context"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -12,6 +14,7 @@ import (
 
 	"node/internal/auth"
 	"node/internal/gen/app/auth/v1/authv1connect"
+	domainv1 "node/internal/gen/app/domain/v1"
 	runnersv1 "node/internal/gen/app/runners/v1"
 	"node/internal/gen/app/runners/v1/runnersv1connect"
 	runsv1 "node/internal/gen/app/runs/v1"
@@ -93,6 +96,7 @@ func TestRunRPCWithGoRunner(t *testing.T) {
 	if err != nil || stopped.GetRun().GetState() != "cancelled" {
 		t.Fatalf("stop: %v", err)
 	}
+	checkRunRefusal(t, ctx, client, id, account.Id)
 	folder := t.TempDir()
 	gittest.Git(t, folder, "init", "--quiet")
 	gittest.Git(t, folder, "commit", "--allow-empty", "-m", "Initial")
@@ -206,5 +210,58 @@ func TestRunRPCInstallationAccess(t *testing.T) {
 	run, err := client.GetRun(admin, &runsv1.GetRunRequest{RunId: id})
 	if err != nil || run.GetRun().GetState() != "running" {
 		t.Fatalf("administrator could not read the unchanged run: %v", err)
+	}
+}
+
+func checkRunRefusal(t *testing.T, ctx context.Context, client runsv1connect.RunServiceClient, machine, account string) {
+	t.Helper()
+	folder := t.TempDir()
+	_, err := client.StartRun(ctx, &runsv1.StartRunRequest{RunnerId: machine, ProviderAccountId: account, Folder: folder, Title: "Missing repository", Prompt: "Inspect"})
+	body := ApiErrorOf(err)
+	if body.GetCode() != CodeRunRefused || len(body.GetIssues()) != 1 || strings.Contains(body.String(), folder) {
+		t.Fatal("expected one safe reason for refusing a folder outside Git")
+	}
+	issue := body.GetIssues()[0]
+	if !slices.Equal(issue.GetPath(), []string{"runner", "worktree_failed"}) || issue.GetMessage() != "validation.runRefusedWorktreeFailed" {
+		t.Fatal("missing worktree refusal key")
+	}
+	recent, err := client.ListRuns(ctx, &runsv1.ListRunsRequest{Scope: ptr("recent")})
+	if err != nil || !slices.ContainsFunc(recent.GetRuns(), func(r *domainv1.Run) bool {
+		return r.GetTitle() == "Missing repository" && r.GetState() == "failed"
+	}) {
+		t.Fatal("refused run was not recorded as failed")
+	}
+}
+
+func TestRunRPCAndHTTPAfterRevocation(t *testing.T) {
+	f := newUsageFixture(t, "2026-11-22T10:00:00Z")
+	client, machines := rpcClients(f.node)
+	desktop := desktopClient{base: f.url}
+	desktop.request(t, "GET", "/v1/runs", nil, 401)
+	login := desktop.request(t, "POST", "/v1/auth/sign-in/password", map[string]any{
+		"password": ownerPassword, "device": mac,
+	}, 200)
+	desktop.token = login.nestedString("tokens", "accessToken")
+	id := f.start(t, f.claude, "Interrupted")
+	path := "/v1/runs/" + id
+	if _, err := machines.RevokeRunner(f.ctx, &runnersv1.RevokeRunnerRequest{RunnerId: f.runner}); err != nil {
+		t.Fatal(err)
+	}
+	if desktop.request(t, "GET", path, nil, 200).body["pauseReason"] != "machine_revoked" {
+		t.Fatal("desktop did not see the machine revocation")
+	}
+	refusal := desktop.request(t, "POST", path+"/resume", nil, 409)
+	_, err := client.ResumeRun(f.ctx, &runsv1.ResumeRunRequest{RunId: id})
+	if refusal.code() != CodeRunMachineRemoved || codeOf(err) != refusal.code() {
+		t.Fatal("resume did not report the removed machine on both transports")
+	}
+	recent, err := client.ListRuns(f.ctx, &runsv1.ListRunsRequest{Scope: ptr("recent")})
+	if err != nil || len(recent.GetRuns()) != 1 || recent.Runs[0].GetState() != "paused" {
+		t.Fatal("refused resume changed the original run or created a successor")
+	}
+	desktop.request(t, "POST", path+"/stop", nil, 200)
+	_, err = client.PauseRun(f.ctx, &runsv1.PauseRunRequest{RunId: id})
+	if codeOf(err) != CodeRunNotActive || desktop.request(t, "POST", path+"/stop", nil, 409).code() != CodeRunNotActive {
+		t.Fatal("ended run accepted further controls")
 	}
 }
