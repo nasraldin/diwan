@@ -1,5 +1,7 @@
 # Desktop platforms and end-to-end tests in VMs Implementation Plan
 
+**Implemented in part · 14 December 2026.** The [release run 49145625074](https://github.com/nasraldin/diwan/actions/runs/49145625074) passed desktop E2E on macOS, Linux ARM64, Ubuntu x64, Fedora x64, Windows x64 and Windows ARM64. This closes the x64 execution gap recorded below for DIW-888. See the [beta plan](2026-11-26-warm-ci-and-beta.md) for outstanding runner checks.
+
 > **For whoever implements this:** follow [`AGENTS.md`](../../../AGENTS.md) and the [engineering standards](../../engineering/engineering-standards.md). One task is one pull request, made by the session that owns it. No skill is required: none is adopted ([AI skills](../../engineering/ai-skills.md)). Steps use checkbox (`- [ ]`) syntax.
 
 **Goal:** the desktop app builds and passes its end-to-end tests on macOS, Linux and Windows from now on, and those tests never run on the developer's own machine: they run in a fresh VM of the target OS, created with the right tool for the developer's OS.
@@ -63,7 +65,7 @@ Owner decisions (14 November 2026):
 - [x] **1.** Build targets: `darwin-arm64`, `linux-x64`, `linux-arm64`, `win32-x64`, `win32-arm64`. The vendor manifest gains the Windows programs (Temporal CLI, Node.js), each pinned by SHA-256; embedded Postgres for each target. `darwin-x64` (Intel Macs) is left out: macOS stays as it is, arm64 only, and adding Intel is a separate decision (a non-goal of the releases design, DIW-927).
 - [x] **2.** electron-builder configuration per OS, unsigned in CI: Linux AppImage and `.deb`, Windows NSIS installer (formats confirmed against [P43](2026-11-10-platform-expansion/10-distributions-and-release.md)). macOS stays as it is.
 - [x] **3.** CI jobs `desktop build (linux)` and `desktop build (windows)` on every change that reaches `@diwan/desktop`: Linux on the repository's Linux runners, Windows in a fresh Windows 11 VM per job (DIW-891's QEMU runner). The packages are built and listed, not kept: one run's (about 850 MB) exceeds a private repository's artefact storage on GitHub Free; Releases (DIW-927) are where packages are kept.
-- **Evidence:** each target builds in CI; each package starts to its first window in its VM (the full e2e is DIW-889 and DIW-890). Done 16 November 2026: CI run 43771625879; the arm64 .deb (Ubuntu 24.04) and the arm64 installer (Windows 11) opened their first window in VMs. x64 packages are built, not run (no x64 machine yet, DIW-929).
+- **Evidence:** each target builds in CI; each package starts to its first window in its VM (the full e2e is DIW-889 and DIW-890). Done 16 November 2026: CI run 43771625879; the arm64 .deb (Ubuntu 24.04) and the arm64 installer (Windows 11) opened their first window in VMs. At that time x64 packages were build-only. DIW-929 later added x64 E2E coverage.
 
 ## DIW-889: desktop runtime on Linux
 

@@ -1,5 +1,7 @@
 # Warm CI and Desktop Beta Implementation Plan
 
+**Implemented in part · 14 December 2026.** The [release run 49145625074](https://github.com/nasraldin/diwan/actions/runs/49145625074) built and published [v0.1.0-beta.82](https://github.com/nasraldin/diwan/releases/tag/v0.1.0-beta.82) from `19b2937` with 27 assets. Desktop E2E passed on macOS, Linux ARM64, Ubuntu x64, Fedora x64 and Windows x64 and ARM64. [PR #160](https://github.com/nasraldin/diwan/pull/160) added the watchdog and recovery scripts. Live recovery after reboot, cache behaviour and the failure and retry checks below still need evidence.
+
 > Follow AGENTS.md. Use the checkboxes to record verified work.
 
 **Goal:** Keep desktop and repository CI runners warm, verify the full desktop platform matrix, and publish a tested beta for each push to main.
@@ -15,7 +17,7 @@
 The maintainer accepted the two [native rehearsals](https://github.com/nasraldin/diwan/pull/136#issuecomment-7220548494) and the [local verification on the integrated branch](https://github.com/nasraldin/diwan/pull/136#issuecomment-7429422524) for PR #136. Several native jobs on the integration commit were canceled. The maintainer waived repeating the full CI run before merge.
 
 - **Runner operations:** Record runner reconnection and cache reuse after a guest reboot, cache invalidation after a tool-pin change, and cleanup across two consecutive jobs. Track the replacement Mac runner and remaining jobs above the 4–5 minute target.
-- **Release operations:** Record a blocked publication after a platform failure and verify tag identity and artifact completeness on retry. Keep actual beta publication, stable promotion, and Microsoft Store certification with the authorized release process.
+- **Release operations:** Record a blocked publication after a platform failure and verify tag identity and artifact completeness on retry. Keep stable promotion and Microsoft Store certification with the authorized release process.
 
 ## Global Constraints
 
@@ -38,7 +40,8 @@ The maintainer accepted the two [native rehearsals](https://github.com/nasraldin
 - [ ] Patch `ci-linux` and prove the four runners reconnect after maintenance.
 - [ ] Provision `ci-ubuntu` and `ci-fedora` with a minimal interactive desktop, SSH, QEMU Guest Agent and separate runner labels.
 - [ ] Upgrade `ci-windows-x64` to Windows 11 26H2 and confirm the signed-in runner and guest agent reconnect after reboot.
-- [ ] Run a real package and Electron test on both new Linux variants.
+- [x] Run Electron E2E on Ubuntu and Fedora x64 (release run 49145625074).
+- [ ] Record separate installed-package smoke tests on both variants.
 
 ## Task 2. Warm the Apple silicon guests
 
@@ -48,10 +51,11 @@ The maintainer accepted the two [native rehearsals](https://github.com/nasraldin
 
 ## Task 3. Verify beta and stable publishing separately
 
-- [ ] Add version and release-path regressions under `scripts/release`.
+- [x] Add version and release-path regressions in `scripts/release/version.test.mjs` and `scripts/release/cli.test.mjs`.
 - [ ] Reuse `.github/workflows/release.yml` signing, checksums, and SBOMs for both channels.
 - [ ] Build and test platform artifacts for the exact revision. Prove that missing or failing platform artifacts stop publication.
-- [ ] Perform a branch packaging rehearsal, then verify main publishes a prerelease and stable uses manual dispatch.
+- [x] Rehearse packaging (PR #136) and verify main publishes a prerelease (beta.82).
+- [ ] Record an authorized stable promotion through manual dispatch.
 
 ## Task 4. Document proven developer setup
 
