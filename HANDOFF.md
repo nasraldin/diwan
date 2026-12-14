@@ -6,13 +6,9 @@
 - Added seven run manager regression tests for R5, R6, R10, R11, R13 and R15. No production behaviour changed.
 - All 20 runner, adapter and runs packages passed under the Go race detector on macOS arm64. The Linux keyring test skipped. Four HTTP and channel tests passed separately. The final run manager suite passed with all new cases. See the [evidence and remaining cases](docs/superpowers/plans/2026-11-21-go-node-migration.md#diw-965-runs).
 
-## Next steps and decisions
+## Follow-up in [PR #165](https://github.com/nasraldin/diwan/pull/165)
 
-- Complete the Go runner scenario checks and remaining DIW-965 cases. Desktop E2E uses the Go API with a TypeScript runner and fake Claude. The R15 timeout test checks a registered fake process. Live provider checks, Windows shell-test gaps and a real process exit check remain open.
-- Close DIW-975 with its dependencies. DIW-976 remains proposed. Confirm ownership of the [missing schema operations](docs/superpowers/plans/2026-11-21-go-node-migration.md#diw-976-the-desktop-main-process-uses-the-generated-client) before changing the client. Retain the TypeScript backend until DIW-977 meets its dependencies.
-- [Foundation sign-off](docs/15-roadmap-and-tasks.md#open-milestone-items-after-the-foundation-audit) still needs real daily use, Tailscale, design and setup evidence. No release or deployment was initiated.
-
-## Checks
-
-- `pnpm verify` passed locally with all 53 workspace tasks successful and none cached. The desktop and adapter suites each reported a skipped test file. Final documentation checks passed with 44 governance tests and 91 diagrams. The changed package passed a separate golangci-lint run with zero issues.
-- No new desktop VM run, branch CI, Sonar analysis or publication. The desktop matrix cited above belongs to the main revision, not this branch.
+- All 20 packages passed under the race detector. Both adapters now use identical versioned fixture data to their TypeScript counterparts. A targeted Codex rerun passed after the file-change fixture and replay paths were aligned.
+- Go lifecycle, checkpoint, outbox, real process and heap tests passed locally. See the [verification table](docs/superpowers/plans/2026-11-21-go-node-migration.md#diw-965-runs). Confirm the packaged node path and remaining HTTP parity before retiring TypeScript.
+- The maintainer authorized draft CI for Sonar after local project access returned 403. Keep the PR in draft while checks run. Full local verification passed on the initial revision. The additions passed targeted race tests, lint of the API and run manager, and Semgrep. No local Windows or live provider run.
+- The maintainer requested a separate change for the twelve RPCs. The desktop cutover still depends on DIW-975. No migration or deletion of the existing HTTP client is included here.

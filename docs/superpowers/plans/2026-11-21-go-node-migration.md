@@ -77,9 +77,9 @@ These keep their keys and their specifications; they are built in Go against the
 
 ## Order
 
-The graph records dependencies. The spikes and tooling are complete. DIW-961–965 merged in PRs #124–128 and still need acceptance review. DIW-966–974 are Done. [PR #131](https://github.com/nasraldin/diwan/pull/131) moved the desktop to the Go node. DIW-976–978 remain proposed.
+The graph records dependencies. The spikes and tooling are complete. DIW-961–965 merged in PRs #124–128. [PR #165](https://github.com/nasraldin/diwan/pull/165) records the DIW-961–964 verification and further DIW-965 cases. DIW-966–974 are Done. [PR #131](https://github.com/nasraldin/diwan/pull/131) moved the desktop to the Go node. DIW-976–978 remain proposed.
 
-- Verify runner reconnect, outbox recovery, worktrees and both adapter contracts. Record platform gaps separately from successful macOS tests.
+- Runner reconnect, outbox recovery, worktrees and both adapter contracts passed on macOS. See the DIW-965 verification table for platform limits.
 - Complete the DIW-965 scenario evidence below. Check the desktop HTTP routes against the schema before switching clients. Run controls still need a generated RPC.
 - Close DIW-975 before starting DIW-976. Keep the TypeScript packages until DIW-977 meets all its dependencies. DIW-978 is independent of the desktop cutover.
 
@@ -431,7 +431,16 @@ New cases: `TestRedactor` ("counts characters, not bytes, and never searches its
 
 **Desktop scenarios.** The [release matrix](https://github.com/nasraldin/diwan/actions/runs/49145625074) passed on six targets. The [shell suite](../../../apps/desktop/e2e/shell.e2e.test.ts) covers [scenarios 3–5](../../architecture/scenarios.md#3-starting-a-run-on-a-local-folder-built) with “starts a live run through the node and runner, streams events, and survives quit”, “pauses a run from Overview and resumes it from its checkpoint” and “shows a paused run when its machine restarts”. It uses the Go node with a TypeScript runner and fake Claude. `TestRunnerChannelWebSocket` checks the missing run becomes `machine_lost`.
 
-**Remaining evidence.** Exercise the same path with the Go runner before removing the TypeScript runner. Compare authenticated HTTP cases with the TypeScript suite. Run RPC coverage and policy enforcement remain open. R15 uses a registered test process. A real process exit check remains open. Other cases include heap profiling (R16), an ignored cap or stalled pause, a checkpoint whose Git settings change (e), and the security scripts (a)–(d). The shell-based manager and home-folder tests skip on Windows. Retiring the TypeScript runs code is DIW-977.
+**Additional verification in [PR #165](https://github.com/nasraldin/diwan/pull/165).** All 20 packages passed a fresh race run on macOS. The following evidence supplements the earlier results.
+
+| Task | Acceptance evidence |
+|---|---|
+| DIW-961 | `TestAKeyPairIsAnEd25519KeyTheServerAccepts`, `TestMacKeychainRoundTripsThroughARealThrowawayKeychainTheSecretNeverInArguments`, `TestResolveAllowsHTTPSAndThisMachineWithoutAskingTailscale`, `TestEnrolmentWorksFromTheCommandLineAndTheMachineThenConnects` and the reconnect and outbox cases above |
+| DIW-962 | The mapped Git, scan and redaction suites passed. `pnpm check:semgrep` ran four rules with zero findings. `TestCheckpointHonoursSandboxBoundaries` covers redirected Git metadata, worktree filters, hooks, diff tools and the Git environment. `TestCheckpointRejectsSettingsChangedDuringGit` checks refusal during the checkpoint itself. |
+| DIW-963–964 | The 12 Claude Code and seven Codex transcript files match the TypeScript fixtures byte for byte after aligning the temporary folder name in the Codex file-change case. Both `TestContract` suites passed, along with `TestOnlyThePinnedRangeIsSupported`, `TestPrepareSessionUsesTheOwnersUserSettingsTheRunnersSettingsAndNoMCPServersFromOutsideTheWorktree` and `TestCodexCLIVersionPinReadsCodexVersionFromTheRealOutputOf0167`. |
+| DIW-965 | `TestGoRunnerPausesAndContinuesFromItsCheckpoint` exercises an authenticated HTTP client, the Go API and runner, PostgreSQL and Git with a scripted provider. It checks missing-run reconciliation on hello, pause, checkpoint, successor and unchanged main checkout. `TestR8OutboxStopsAnUncooperativeAdapter` covers ignored and blocked pauses and a silent agent. R15 now checks an actual child exits. `TestR16AcknowledgedEventsDoNotAccumulateOnTheHeap` checks growth below 300 KB between 1,000 and 4,000 events. |
+
+**Remaining evidence.** The Go integration test uses the in-process API with an HTTP listener. The packaged desktop suite still uses a TypeScript runner. Confirm the complete process path through `appnode serve` and compare the remaining authenticated route cases before retirement. Platform-specific checks and live provider sessions are separate from fixture results. Policy wiring belongs to DIW-703, DIW-402 and DIW-403.
 
 ## DIW-966: Workspaces and usage
 
