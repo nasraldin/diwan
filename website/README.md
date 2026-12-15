@@ -1,0 +1,95 @@
+# DIW-1015 · Public product site
+
+Approved by the maintainer on 15 December 2026. Depends on the existing brand and guide images. No open task dependencies.
+
+## Scope and acceptance
+
+Build static product, CLI, benchmarks, editions, downloads, release notes, getting started, security and privacy pages from the two message catalogs. Show current desktop features using the guide's four localized screens. Separate planned capabilities by edition following [ADR-0016](../docs/adr/0016-community-and-enterprise.md). Verify navigation, image zoom, both themes and directions at phone and desktop widths. Preserve navigation if preference storage fails. Keep assets relative to the project path. Keep the public pages independent of the app API and telemetry. Publish the tested site automatically on pushes to `main`.
+
+## Build and boundary
+
+Use the Node version in `.nvmrc` and the pnpm version in `package.json`. After `pnpm install`, run `pnpm lint:site` and `pnpm test:site`. The tests build the site. To build it separately, run `pnpm build:site`. Preview website/dist/index.html. Only the contents of website/dist belong in a GitHub Pages artifact. The build requires the existing UI fonts and fails on missing source assets or translations. Rebuild from a clean checkout before publishing. Check the beta link against the [snapshot](../docs/15-roadmap-and-tasks.md#current-implementation-snapshot) when updating the tour.
+
+```mermaid
+flowchart LR
+  Sources["Catalogs, brand, fonts and guide images"] --> Build["Static generator"]
+  Reports["DIW-949 JSON reports"] --> Build
+  Build --> Files["Tested website/dist"]
+  Files -->|Push to main only| Pages["GitHub Pages"]
+  Pages --> Browser["Visitor"]
+  Browser -->|Installer, checksum or release details| GitHub
+  Browser -->|Downloads link| Downloads["Downloads overview"]
+  Privacy -->|Download Diwan| Downloads
+  Browser -->|Platform menu| Device["Desktop, iOS and Android pages"]
+  Device --> Desktop["macOS, Windows and Linux sections"]
+  Desktop -->|Desktop installers| GitHub
+  Browser -->|Homepage card or Security page privacy section| Privacy["Local privacy page"]
+  Browser -->|Security policy or reporting guidance| GitHub
+  Browser -->|Explicit link| GitHub["GitHub releases and docs"]
+```
+
+## Publication
+
+The [Pages workflow](../.github/workflows/pages.yml) lints, builds and tests the site on pull requests targeting `main` and on pushes to `main`. Only pushes to `main` upload the tested artifact. The separate deployment job uses the `github-pages` environment and the short-lived GitHub Pages and identity token permissions. It never checks out code. Set the Pages source to GitHub Actions. The public address is [nasraldin.github.io/diwan](https://nasraldin.github.io/diwan/).
+
+The workflow publishes the release pinned in the generator. A newly published desktop beta needs a release entry and bilingual notes before the site offers it.
+
+## Checks
+
+Local preview built on 15 December 2026. The 30 site tests in `website/site.test.mjs` check the two sets of links and guide images. Chrome rendered all 12 pages at 320, 390, 600, 950, 1130, 1280, 1281 and 1440 CSS pixels in each language and theme without horizontal overflow. At 390 and 1440, the four tour buttons, enlarged view, Escape, language switch, FAQ and theme persistence worked. The theme also switched with storage blocked. The screenshots keep their original app theme.
+
+Three homepage cards follow the tour. They link to features, language and appearance settings information, and Privacy. Chrome verified the default, hover and keyboard highlights and privacy navigation at eight widths in both themes and languages.
+
+The homepage waves move in staggered 10 and 12 second loops. Each side fades to transparent at the center so the two waves never overlap. The page selects a static SVG by default and loads the animated asset only when motion is allowed. The wave test checks the two assets and the media query. Chrome captures 1.1 seconds apart showed motion with the default preference and identical frames with reduced motion on English desktop and Arabic mobile.
+
+The tour crossfades every five seconds. Selecting a screen restarts the interval. Pause holds the current screen, including after manual selection. Zooming or hiding the tab suspends the timer. Reduced motion starts with autoplay disabled.
+
+The Downloads label and the Privacy page download button open the overview. Hover over Downloads in the desktop header, press Arrow Down on the link or tap the adjacent arrow to reveal the platform pages. Escape closes the list. Chrome verified these interactions in both languages.
+
+The Desktop page groups macOS, Windows and Linux into linked sections. Each shares the overview’s installer data and shows a different localized screenshot. Chrome checked each jump and kept the Linux section in view when switching languages. The iOS and iPadOS page and the Android page show concept artwork and link to the overview. iOS is planned and Android is on hold.
+
+The downloads directory serves both languages. Browser hints reorder the cards locally without selecting a processor or starting a download. When changing the pinned beta, verify the filenames, rounded decimal MB sizes and checksum link against the release assets. Chrome checks covered the manual controls, timer, zoom, reduced motion, hosted subpath navigation and platform selection for macOS, Windows, Linux and Android.
+
+## Release history
+
+The release-notes directory lists published desktop betas newest first. The first tag in the releases array in build.mjs also supplies the download links. Compare each pair of tags on GitHub before summarizing changes in both catalogs. The [beta 84 comparison](https://github.com/nasraldin/diwan/compare/v0.1.0-beta.83...v0.1.0-beta.84) covers the new node methods. The [beta 83 comparison](https://github.com/nasraldin/diwan/compare/v0.1.0-beta.82...v0.1.0-beta.83) contains tests and documentation. The roadmap snapshot predates this release. Chrome checks covered the version index, direct links and retaining the selected version across languages.
+
+The iOS and Android cards display availability only. Add store links when the respective builds are published.
+
+## Platform artwork and motion
+
+The download cards use local images with adjacent platform names. The store icons identify planned platforms and have no store links. Check brand permissions before public distribution, including [Apple’s marketing guidelines](https://developer.apple.com/app-store/marketing/guidelines/).
+
+| Image | Source |
+|---|---|
+| Apple | [Apple logo, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Apple_logo_black.svg) |
+| Windows | [Windows logo, Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Windows_logo_-_2021.svg) |
+| Linux | [Tux by Larry Ewing, Linux Kernel Archives](https://www.kernel.org/theme/images/logos/favicon.png) |
+| App Store | [Apple Developer](https://developer.apple.com/assets/elements/icons/app-store/app-store-128x128_2x.png) |
+| Google Play | [Google](https://fonts.gstatic.com/s/i/productlogos/play_prism/v8/192px.svg) |
+
+With motion enabled, pointer hover lifts the cards. Keyboard focus on a download link also lifts its card. Hovering or focusing the latest release straightens it and turns the Bloom once. Reduced motion keeps the resting angles and omits the lift and spin.
+
+The header and footer call the release history Changelog in English and سجل التغييرات in Arabic. Its URL remains /release-notes/. The header marks the current page or linked section with a brush stroke and aria-current. The stroke draws from the reading direction on hover and keyboard focus, appearing immediately with reduced motion.
+
+## Developer pages
+
+The CLI page links the six appnode archives from the pinned release and shows commands defined by [the node CLI](../node/internal/cli/run.go). Copy buttons put plain text on the clipboard only after a click. A failed write selects the command for manual copying. The page never executes commands or contacts the node.
+
+The benchmarks page reads the six committed JSON reports from [DIW-949](../spikes/node-temporal/README.md#measurements) at build time. The five-second load timer comes from the study protocol. The thirty-second crash test timer is separate. Use this study only to compare the prototype configurations. Counts and bars animate on entry. Static HTML, assistive technology and reduced motion expose the final values.
+
+The repository and release links use the [GitHub Octicons mark](https://github.com/primer/octicons/blob/main/icons/mark-github-24.svg) under the [MIT licence](logos/octicons-license.txt), copied into the artifact. Terminal examples use IBM Plex Mono from the installed UI fonts.
+
+## Privacy page
+
+The illustrated story follows a failing test from a local workspace to a cloud provider, then explains the Usage view and site preferences. It follows the [privacy boundary](../docs/14-security-and-privacy.md#4-privacy) and [run guide](../docs/user-guide/everyday-use.md). Chrome verified the illustrations animate only when motion is allowed in both languages.
+
+## Security page
+
+The security directory summarizes the [security policy](../SECURITY.md) and [current controls](../docs/14-security-and-privacy.md). The privacy section explains local storage, telemetry, cloud providers and site preferences. It links to the matching language on the privacy page. The site collects no reports. Visitors can jump to the reporting guide and switch languages without losing their place. GitHub reported private vulnerability reporting disabled on 15 December 2026. The policy lists the maintainer contact for requesting a private channel. Recheck repository settings and policy together before publication.
+
+## Homepage previews and controls
+
+Sync, Tab Tiling, tab stacks in Workspaces and Translate appear as design concepts. Basic workspace creation already exists. The sync illustration is an original SVG. The page does not collect or synchronise data, translate pages or add desktop functionality.
+
+The main actions, package links, tour controls and icon buttons share an inset top highlight, a hover and keyboard focus glow and pressed feedback. Reduced motion disables the movement of controls and the sync illustration.

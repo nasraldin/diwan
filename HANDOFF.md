@@ -1,0 +1,9 @@
+# DIW-1015 · GitHub Pages
+
+The bilingual site and [publication workflow](.github/workflows/pages.yml) are ready for review. The [site guide](website/README.md) describes the 12 pages, local checks and deployment. The maintainer requested a non-draft PR with SonarQube reviewed in CI.
+
+GitHub Pages is configured for Actions. PRs build and test the site. After a merge to main, a successful Pages build publishes website/dist. The site pins beta 84. The iOS and Android pages have no store downloads.
+
+Local evidence includes a clean installation matching the Pages workflow, all 30 site tests, 55,183 i18n tests, formatting, workspace and site lint, governance, Mermaid, actionlint and zizmor. All 14 linked release files match the published beta.
+
+Before merging, review CI and SonarQube and remove this handoff once the checks and review are complete. After merge, confirm the Pages deployment and check both languages at the project URL.
