@@ -54,6 +54,8 @@ const OWNER = {
 };
 
 type Adapter = NonNullable<RunnerDaemonOptions["adapters"]>[number];
+const limitPrompt = "reach the account limit";
+const limitActivity = "Checking account capacity";
 const refusedPauses = new Set<string>();
 const rankedUsagePrompt = "record ranked usage before and after resuming";
 const subscriptionUsagePrompt = "record a subscription cost estimate";
@@ -63,20 +65,23 @@ function fakeClaude(): Adapter {
     if (spec.prompt.startsWith(rankedUsagePrompt)) {
       costUsd = spec.newBranch === true ? 2.7 : 3.45;
     }
-    const result =
-      spec.newBranch === true && spec.prompt === "reach the account limit"
-        ? `${emit({
+    const simulateLimit = spec.newBranch === true && spec.prompt === limitPrompt;
+    // Let the test open the running view before sending the live limit event.
+    const result = simulateLimit
+      ? `process.stdin.once("data", () => {
+          process.stdin.destroy();
+          ${emit({
             type: "rate_limited",
             payload: { resetAt: new Date(Date.now() - 60_000).toISOString() },
           })}
-process.exit(0);`
-        : spec.prompt === "fail on purpose"
-          ? `${emit({
-              type: "error",
-              payload: { message: "fixture failed", retryable: false, code: null },
-            })}
+        });`
+      : spec.prompt === "fail on purpose"
+        ? `${emit({
+            type: "error",
+            payload: { message: "fixture failed", retryable: false, code: null },
+          })}
 process.exit(1);`
-          : "process.stdin.resume();";
+        : "process.stdin.resume();";
     const completion =
       spec.prompt === "complete the task"
         ? `require("node:fs").writeFileSync("HANDOFF.md", ${JSON.stringify("# Handoff\n\nThe fixture task is complete.\n")});
@@ -101,7 +106,7 @@ ${emit({ type: "finished", payload: { outcome: "succeeded" } })}`
         : "";
     return `
       ${emit({ type: "started", payload: { adapter: spec.adapter, adapterVersion: "1.0.0" } })}
-      ${emit({ type: "activity", payload: { summary: "Working on task" } })}
+      ${emit({ type: "activity", payload: { summary: simulateLimit ? limitActivity : "Working on task" } })}
       ${emit({ type: "command", payload: { command: "pnpm test", exitCode: 0 } })}
       ${emit({ type: "usage", payload: { inputTokens: 1200, outputTokens: 340, cacheTokens: 0, costUsd, exact: spec.prompt !== subscriptionUsagePrompt } })}
       ${fileEvents}
@@ -1687,14 +1692,19 @@ describe("desktop shell", () => {
   });
 
   it("shows an account limit reset and can resume and stop the paused run", async () => {
-    const runId = await startFixtureRun(
-      "Run paused at the account limit",
-      "reach the account limit",
-    );
+    const runId = await startFixtureRun("Run paused at the account limit", limitPrompt);
+    controlledRuns.add(runId);
     await page.evaluate((id) => {
       (globalThis as unknown as { location: { hash: string } }).location.hash = `#/runs/${id}`;
     }, runId);
-    await page.getByText("Paused: the account reached its limit").waitFor({ timeout: 30_000 });
+    await page
+      .locator(".dw-timeline-event")
+      .getByText(limitActivity, { exact: true })
+      .waitFor({ timeout: 30_000 });
+    expect(await daemon?.runs.send(runId, "trigger limit")).toBeNull();
+    await page
+      .getByText(catalogs.en["run.paused.summary.rate_limited"])
+      .waitFor({ timeout: 30_000 });
     await expect
       .poll(() => page.locator(".dw-banner").first().textContent())
       .toMatch(/resets at \d\d:\d\d/);

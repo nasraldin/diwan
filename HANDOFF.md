@@ -7,3 +7,5 @@ GitHub Pages is configured for Actions. PRs build and test the site. After a mer
 Local evidence includes a clean installation matching the Pages workflow, all 30 site tests, 55,183 i18n tests, formatting, workspace and site lint, governance, Mermaid, actionlint and zizmor. All 14 linked release files match the published beta.
 
 Before merging, review CI and SonarQube and remove this handoff once the checks and review are complete. After merge, confirm the Pages deployment and check both languages at the project URL.
+
+PR #167 coverage follow-up. The first macOS coverage run timed out waiting for the account-limit banner. The test now triggers the fake agent’s limit through stdin after its activity appears, then checks the same pause, reset, resume and stop behavior. Desktop lint, typecheck, formatting and 30 site tests passed. The signal and exit check passed ten times. The local Mac has no Tart base image, so the full Electron check runs in CI.
