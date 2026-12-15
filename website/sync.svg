@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 440" fill="none">
+  <defs>
+    <linearGradient id="shell" x2=".5" y2="1">
+      <stop stop-color="#fff"/><stop offset=".48" stop-color="#c9c3ff"/><stop offset="1" stop-color="#988cd6"/>
+    </linearGradient>
+    <linearGradient id="screen" x2="1" y2=".85">
+      <stop stop-color="#f5f4ff"/><stop offset=".56" stop-color="#e5deff"/><stop offset="1" stop-color="#ffe6ef"/>
+    </linearGradient>
+    <linearGradient id="sky" x1=".2" x2=".8" y2="1">
+      <stop stop-color="#ffce90"/><stop offset="1" stop-color="#ff9db5"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1=".4" x2=".85" y2="1">
+      <stop stop-color="#9986ff"/><stop offset="1" stop-color="#5033ca"/>
+    </linearGradient>
+    <linearGradient id="face" x1=".2" x2=".6" y2="1">
+      <stop stop-color="#ffbf8c"/><stop offset="1" stop-color="#e48b68"/>
+    </linearGradient>
+    <linearGradient id="hair" x1=".1" x2=".6" y2="1">
+      <stop stop-color="#594173"/><stop offset="1" stop-color="#291e43"/>
+    </linearGradient>
+    <filter id="shadow" x="-50%" y="-50%" width="200%" height="220%">
+      <feDropShadow dx="1" dy="12" stdDeviation="13" flood-color="#352069" flood-opacity=".23"/>
+    </filter>
+    <clipPath id="circle"><circle r="100"/></clipPath>
+    <g id="avatar" clip-path="url(#circle)">
+      <circle r="100" fill="url(#sky)"/>
+      <path d="M-85 102Q-82 61-36 52Q0 40 36 52Q78 61 85 102" fill="url(#shirt)"/>
+      <path d="M-43 54Q-36 78 0 86Q36 78 43 54L22 47H-22Z" fill="#4534b6"/>
+      <path d="M-22 21V49Q-21 68 0 71Q22 67 22 49V21" fill="#e18a67"/>
+      <path d="M-22 29V46Q-7 62 22 56V25Z" fill="#c26a53"/>
+      <path d="M-47-6Q-62-26-51-47Q-55-69-30-74Q-17-91 4-82Q22-93 37-73Q62-71 55-48Q66-31 47-6Z" fill="url(#hair)"/>
+      <g fill="#e98e6b">
+        <circle cx="-44" cy="1" r="13"/><circle cx="44" cy="1" r="13"/>
+      </g>
+      <path d="M-45-32Q-46-61 2-59Q45-62 45-25V4Q43 43 0 48Q-42 43-45 4Z" fill="url(#face)"/>
+      <path d="M-47-5Q-39-11-38-37Q-15-30-4-46Q17-29 34-40Q42-31 45-4L51-35Q49-69 0-74Q-56-67-47-5Z" fill="url(#hair)"/>
+      <path d="M-39-57Q-35-67-23-65M-9-70Q3-78 13-68M27-63Q39-63 40-53" stroke="#846198" stroke-width="5" stroke-linecap="round" opacity=".53"/>
+      <g stroke="#362440" stroke-width="4" stroke-linecap="round">
+        <path d="M-32-21Q-23-26-15-22M15-22Q24-26 31-21"/>
+        <path d="M-20-6V-2M20-6V-2"/>
+      </g>
+      <g stroke="#39294f" stroke-width="3">
+        <circle cx="-22" cy="-4" r="16"/><circle cx="22" cy="-4" r="16"/>
+        <path d="M-6-5Q0-9 6-5M-38-7L-45-9M38-7L45-9"/>
+      </g>
+      <path d="M-2 2L-5 9Q-1 12 3 10" stroke="#c96851" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M-14 19Q0 24 14 19Q12 30 0 30Q-10 30-14 19" fill="#8c3741"/>
+      <path d="M-11 20Q0 23 11 20Q9 24 0 24Q-10 24-11 20" fill="#fff"/>
+      <path d="M-31 55L-8 87M31 55L8 87" stroke="#baafff" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <path id="star" d="M0-17Q2-2 16 0Q2 2 0 17Q-2 2-16 0Q-2-2 0-17Z"/>
+  </defs>
+  <path d="M65 232C-6 94 98 47 201 61S502 0 519 173M536 282C567 382 396 427 316 394" stroke="#9981ec" stroke-width="2" stroke-dasharray="6 8" stroke-linecap="round"/>
+  <use href="#star" x="108" y="45" fill="#ed86bc"/>
+  <use href="#star" x="460" y="54" fill="#ffc45b"/>
+  <use href="#star" x="565" y="284" fill="#9074f6"/>
+  <circle cx="71" cy="90" r="6" fill="#41c4b2"/>
+  <circle cx="396" cy="62" r="5" fill="#f48880"/>
+  <g filter="url(#shadow)">
+    <rect x="48" y="108" width="386" height="250" rx="23" fill="#302947" stroke="url(#shell)" stroke-width="5"/>
+    <rect x="61" y="121" width="360" height="221" rx="12" fill="url(#screen)"/>
+    <circle cx="79" cy="138" r="4" fill="#f17899"/><circle cx="92" cy="138" r="4" fill="#f8ba4c"/><circle cx="105" cy="138" r="4" fill="#45be92"/>
+    <path d="M22 352H460Q460 375 431 375H51Q22 375 22 352" fill="url(#shell)"/>
+    <path d="M198 352H284Q284 361 272 361H210Q198 361 198 352" fill="#aba2d6"/>
+    <rect x="88" y="293" width="306" height="30" rx="11" fill="white" opacity=".85"/>
+    <circle cx="108" cy="308" r="7" fill="#57c79e"/>
+    <path d="M127 308H228M314 308H370" stroke="#c3bae6" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(236 171)" filter="url(#shadow)">
+    <circle r="107" fill="#fff"/>
+    <use href="#avatar"/>
+  </g>
+  <g transform="rotate(8 463 269)" filter="url(#shadow)">
+    <rect x="397" y="144" width="135" height="253" rx="29" fill="#302947" stroke="url(#shell)" stroke-width="4"/>
+    <rect x="405" y="152" width="119" height="237" rx="22" fill="url(#screen)"/>
+    <rect x="444" y="160" width="41" height="10" rx="5" fill="#302947"/>
+    <use href="#avatar" transform="translate(464 237) scale(.44)"/>
+    <path d="M431 300H497M442 314H486" stroke="#b5a9de" stroke-width="7" stroke-linecap="round"/>
+    <rect x="426" y="334" width="76" height="23" rx="9" fill="url(#shirt)"/>
+    <path d="M446 378H482" stroke="#433960" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(385 185)" filter="url(#shadow)">
+    <circle r="43" fill="white"/>
+    <circle r="38" fill="url(#shirt)"/>
+    <path d="M-19-4A20 20 0 0 1 17-11L20-6M20-18V-6H8M19 4A20 20 0 0 1-17 11L-20 6M-20 18V6H-8" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

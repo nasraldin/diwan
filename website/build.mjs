@@ -1,0 +1,538 @@
+import { readFileSync, copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { ICONS } from "../packages/ui/src/icons.ts";
+import brand from "../packages/contracts/src/brand.json" with { type: "json" };
+import en from "../packages/i18n/src/locales/en.json" with { type: "json" };
+import ar from "../packages/i18n/src/locales/ar.json" with { type: "json" };
+
+const repo = "https://github.com/nasraldin/diwan";
+const docs = repo + "/blob/main/docs/";
+const releases = [
+  {
+    tag: "v0.1.0-beta.84",
+    date: "2026-12-15",
+    title: "title84",
+    summary: "summary84",
+    changes: [
+      ["runsLabel", "runs84"],
+      ["machinesLabel", "machines84"],
+    ],
+  },
+  {
+    tag: "v0.1.0-beta.83",
+    date: "2026-12-15",
+    title: "title83",
+    summary: "summary83",
+    changes: [
+      ["verified", "resume83"],
+      ["verified", "bounds83"],
+      ["documentation", "docs83"],
+    ],
+  },
+  {
+    tag: "v0.1.0-beta.82",
+    date: "2026-12-13",
+    title: "title82",
+    summary: "summary82",
+    changes: [
+      ["setupLabel", "owner82"],
+      ["shellLabel", "home82"],
+    ],
+  },
+];
+const version = releases[0].tag;
+const systems = {
+  desktop: "desktop",
+  iosPlan: "ios",
+  androidPlan: "android",
+};
+const directories = {
+  ...systems,
+  security: "security",
+  cli: "cli",
+  benchmarks: "benchmarks",
+  downloads: "downloads",
+  notes: "release-notes",
+};
+
+const pages = [
+  ...Object.keys(systems),
+  "security",
+  "cli",
+  "benchmarks",
+  "notes",
+  "downloads",
+  "index",
+  "editions",
+  "guide",
+  "privacy",
+];
+const releaseFiles = repo + "/releases/download/" + version + "/";
+const platformLogos = {
+  mac: "apple.svg",
+  win: "windows.svg",
+  linux: "linux.png",
+  iosPlan: "app-store.png",
+  androidPlan: "google-play.svg",
+};
+function platformLogo(key) {
+  return `<img class="platformLogo" src="${platformLogos[key]}" width="36" height="36" alt="">`;
+}
+const platforms = [
+  {
+    key: "mac",
+    os: "macOS",
+    packages: [["macos-arm64.dmg", "Apple silicon", 144]],
+  },
+  {
+    key: "win",
+    os: "Windows",
+    packages: [
+      ["windows-x64-setup.exe", "x64", 143],
+      ["windows-arm64-setup.exe", "Arm64", 135],
+    ],
+  },
+  {
+    key: "linux",
+    os: "Linux",
+    packages: [
+      ["linux-amd64.deb", "x64", 123],
+      ["linux-arm64.deb", "Arm64", 116],
+      ["linux-x86_64.AppImage", "x64", 141],
+      ["linux-arm64.AppImage", "Arm64", 140],
+    ],
+  },
+];
+const phones = [
+  { key: "iosPlan", os: "iOS &amp; iPadOS" },
+  { key: "androidPlan", os: "Android" },
+];
+
+const screens = {
+  timeline: ["run-timeline", "Activity"],
+  home: ["home-running", "Home"],
+  terminal: ["run-terminal", "Terminal"],
+  usage: ["usage", "Usage"],
+};
+const concepts = { sync: "Retry", tiling: "Sidebar", spaces: "Workspace", translate: "Globe" };
+const features = {
+  local: "Folder",
+  watch: "Activity",
+  controls: "Sliders",
+  spend: "Usage",
+  setup: "Laptop",
+  locale: "Globe",
+};
+function icon(name) {
+  const { d, strokeWidth } = ICONS[name];
+  return `<svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>`;
+}
+
+const cliSystems = [
+  ["macos", "macOS", "darwin", "apple.svg"],
+  ["linux", "Ubuntu", "linux", "linux.png"],
+  ["windows", "Windows", "windows", "windows.svg"],
+];
+const modes = ["embedded", "external"];
+const reports = cliSystems.map(([id, label]) => ({
+  label,
+  results: modes.map((mode) =>
+    JSON.parse(readFileSync(`spikes/node-temporal/results/${id}-${mode}.json`, "utf8")),
+  ),
+}));
+
+const metrics = [
+  ["cold", "seconds", 1, (r) => r.coldStartMs / 1000],
+  ["restart", "seconds", 2, (r) => r.crash.restartMs / 1000],
+  ["idle", "megabytes", 0, (r) => r.idleRssBytesMedian / 1048576],
+  ["peak", "megabytes", 0, (r) => r.loadRssBytesPeak / 1048576],
+  ["elapsed", "seconds", 1, (r) => r.loadSeconds],
+  ["shutdown", "seconds", 1, (r) => r.cleanStopMs / 1000],
+];
+
+function count(value) {
+  return `<span class="counter"><span class="srOnly">${value}</span><span aria-hidden="true" data-count="${value}">${value}</span></span>`;
+}
+
+function chart(t, [key, unit, digits, read]) {
+  const max = Math.max(...reports.flatMap(({ results }) => results.map(read)));
+  const rows = reports
+    .map(({ label, results }) => {
+      const bars = results
+        .map((sample, i) => {
+          const value = read(sample);
+          if (!Number.isFinite(value) || value <= 0) throw new Error("Missing measurement: " + key);
+          return `<div class="barRow"><span class="srOnly">${t(i ? "separate" : "embedded")}</span>
+ <div class="track"><div style="width:${((100 * value) / max).toFixed(2)}%"></div></div>
+ <bdi>${count(value.toFixed(digits))}</bdi></div>`;
+        })
+        .join("");
+      return `<div class="series"><bdi>${label}</bdi><div>${bars}</div></div>`;
+    })
+    .join("");
+  return `<section class="chart" data-animate><h3>${t(key)} <small>${t(unit)}</small></h3>${rows}</section>`;
+}
+
+function benchmarks({ t, repo, icon, dateLabel }) {
+  const stats = [
+    ["systems", reports.length],
+    ["jobs", reports[0].results[0].loadWorkflows],
+    ["timer", 5],
+  ];
+  return `<section class="devHero"><div class="art" aria-hidden="true"></div>
+ <small>${t("benchmarks")} · <time datetime="2026-11-22">${dateLabel("2026-11-22")}</time></small>
+ <h1>${t("benchTitle")} <span>${t("benchAccent")}</span></h1><p>${t("benchIntro")}</p>
+ <div class="stats" data-animate>${stats.map(([key, value]) => `<div><strong>${count(value)}${key === "timer" ? " " + t("seconds") : ""}</strong>${t(key)}</div>`).join("")}</div></section>
+ <div class="devBody"><h2>${t("comparison")}</h2><p>${t("lower")}</p>
+ <div class="legend"><span>${t("embedded")}</span><span>${t("separate")}</span></div>
+ <div class="charts">${metrics.map((metric) => chart(t, metric)).join("")}</div>
+ <section class="method"><h2>${t("method")}</h2><bdi>Apple M1 Max · Arm64 · Temporal 1.32.2 · PostgreSQL 18.7</bdi>
+ <p>${t("methodBody")}</p><p>${t("limits")}</p>
+ <a href="${repo}/tree/main/spikes/node-temporal#measurements">${t("report")}${icon("External")}</a></section></div>`;
+}
+
+function cli({ t, icon, releaseFiles, version, repo, path }) {
+  function command(cmd) {
+    return `<div class="command" dir="ltr"><code>appnode ${cmd}</code>
+  <button aria-label="${t("copyCommand")} appnode ${cmd}" title="${t("copyCommand")}">${icon("Copy")}${icon("Check")}</button></div>`;
+  }
+  const builds = cliSystems
+    .map(([id, label, os, logo]) => {
+      const links = ["amd64", "arm64"]
+        .map((cpu) => {
+          const ext = os === "windows" ? "zip" : "tar.gz";
+          const file = `appnode-${version.slice(1)}-${os}-${cpu}.${ext}`;
+          return `<a href="${releaseFiles}${file}">${icon("Download")}<bdi>${cpu === "amd64" ? "x64" : "Arm64"}</bdi></a>`;
+        })
+        .join("");
+      return `<section class="cliBuild" data-os="${id === "macos" ? "mac" : id}"><h3><img class="platformLogo" src="${logo}" alt="" width="30" height="30"><bdi>${id === "linux" ? "Linux" : label}</bdi></h3><div>${links}</div></section>`;
+    })
+    .join("");
+  return `<section class="devHero"><div class="art" aria-hidden="true"></div>
+ <div><small>${t("cli")} · <bdi>${version}</bdi></small>
+ <h1>${t("cliTitle")}<br><span>${t("cliAccent")}</span></h1>
+ <p>${t("cliIntro")}</p><a class="button" href="${path("cli")}#builds">${icon("Download")}${t("getCli")}</a></div>
+ <div class="terminal" dir="ltr"><div class="terminalTop"><span></span>appnode</div>
+ ${command("version")}<samp>${version.slice(1)}</samp>
+ ${command("status")}<span class="cursor" aria-hidden="true"></span></div></section>
+ <div class="devBody"><section id="builds"><h2>${t("firstCommand")}</h2><p>${t("getBinary")}</p>
+ <div class="builds">${builds}</div>
+ <p>${t("checkVersion")}</p><a href="${path("guide")}">${t("guide")}${icon("Laptop")}</a></section>
+ <section class="commands"><h2>${t("cmds")}</h2><p>${t("cmdIntro")}</p>
+ ${["version", "status", "doctor", "logs", "start", "stop"].map((cmd) => `<div class="reference">${command(cmd)}<p>${t(cmd + "Cmd")}</p></div>`).join("")}
+ <a href="${repo}/tree/main/node/internal/cli">${t("cliSource")}${icon("External")}</a></section></div>
+ <div role="status" class="copyStatus" data-success="${t("copied")}" data-failure="${t("copyManually")}"></div>`;
+}
+
+const output = "website/dist/";
+for (const directory of Object.values(directories))
+  mkdirSync(output + directory, { recursive: true });
+function copy(path, target = path.split("/").at(-1)) {
+  copyFileSync(path, output + target);
+}
+for (const file of ["style.css", "theme.js", "site.js"]) copy("website/" + file);
+for (const file of Object.values(platformLogos)) copy("website/logos/" + file);
+copy("website/logos/github.svg");
+copy("website/security.svg");
+copy("website/privacy.svg");
+copy("website/sync.svg");
+copy("website/logos/octicons-license.txt");
+const mono = "packages/ui/node_modules/@fontsource/ibm-plex-mono/";
+copy(mono + "files/ibm-plex-mono-latin-400-normal.woff2");
+copy(mono + "LICENSE", "mono-license.txt");
+copy("brand/svg/diwan-favicon.svg");
+copy("brand/svg/diwan-symbol-color.svg");
+const fonts = "packages/ui/node_modules/@fontsource-variable/readex-pro/";
+copy(fonts + "LICENSE", "font-license.txt");
+for (const subset of ["latin", "arabic"])
+  copy(fonts + "files/readex-pro-" + subset + "-wght-normal.woff2");
+writeFileSync(output + ".nojekyll", "");
+for (const [lang, catalog] of Object.entries({ en, ar })) {
+  const rtl = lang === "ar";
+  const name = brand.name[lang];
+  const path = (page, arabic = rtl) =>
+    (directories[page] ? directories[page] + "/index" : page) + (arabic ? "-ar" : "") + ".html";
+  function t(key) {
+    const value = catalog["site." + key];
+    if (!value) throw new Error("Missing site." + key);
+    return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
+  }
+  for (const mode of ["dark", "light"]) copy(`brand/svg/diwan-lockup-${lang}-on-${mode}.svg`);
+  const logo = `<a class="logo" aria-label="${name}" href="${path("index")}">${["light", "dark"].map((mode) => `<img alt="" class="${mode}" src="diwan-lockup-${lang}-on-${mode}.svg">`).join("")}</a>`;
+  const slides = [];
+  const shots = Object.entries(screens)
+    .map(([key, [file, glyph]]) => {
+      const src = file + (rtl ? "-arabic" : "") + ".jpg";
+      copy("docs/user-guide/images/" + src);
+      slides.push(
+        `<img src="${src}" alt="${t(key + "Alt")}" width="1440" height="900" aria-hidden="${key !== "timeline"}">`,
+      );
+      return `<button data-src="${src}" data-alt="${t(key + "Alt")}" aria-pressed="${key === "timeline"}">${icon(glyph)}${t(key)}</button>`;
+    })
+    .join("");
+  const first = "run-timeline" + (rtl ? "-arabic" : "") + ".jpg";
+  const button = (href, label, glyph) =>
+    `<a href="${href}" class="button">${icon(glyph)}${t(label)}</a>`;
+  const section = (title, body) => `<h2>${t(title)}</h2><p>${t(body)}</p>`;
+  function installers(packages) {
+    const links = packages
+      .map(([file, cpu, size]) => {
+        const extension = file.split(".").at(-1);
+        return `<a class="package" href="${releaseFiles}diwan-${version.slice(1)}-${file}">${icon("Download")}<bdi>${cpu}</bdi><span><bdi>.${extension} · ${size} MB</bdi></span></a>`;
+      })
+      .join("");
+    return `<div class="packages">${links}</div>`;
+  }
+  const cards = platforms
+    .map(({ key, os, packages }) => {
+      return `<section class="platform" data-os="${key}">
+    <div><div class="platformHeading">${platformLogo(key)}<h2><bdi>${os}</bdi></h2><small>${t("detected")}</small></div>
+    <p>${t(key + "Req")}</p>${installers(packages)}</div>
+    <div class="instructions"><strong>${t("afterDownload")}</strong><p>${t(key + "Help")}</p>
+    <a href="${docs}user-guide/install-${os.toLowerCase()}.md">${t("installGuide")}${icon("External")}</a></div></section>`;
+    })
+    .join("");
+  const mobileCards = phones
+    .map(
+      ({ os, key }) =>
+        `<section class="platform planned"><div class="platformHeading">${platformLogo(key)}<h2><bdi>${os}</bdi></h2><small>${t(key === "iosPlan" ? "planned" : "onHold")}</small></div><p>${t(key)}</p></section>`,
+    )
+    .join("");
+  function phonePage({ key, os }) {
+    return `<div class="device" data-os="${key}">
+      <section class="deviceHero"><div><small>${platformLogo(key)}${t(key === "iosPlan" ? "planned" : "onHold")}</small>
+      <h1>${t("diwanFor")} <span><bdi>${os}</bdi></span></h1>
+      <p>${t(key + "Lead")}</p><p>${t(key)}</p>${button(path("downloads"), "allDownloads", "Laptop")}</div>
+      <figure><div class="deviceArt"><div class="handset" aria-hidden="true"><img src="diwan-symbol-color.svg" alt=""><strong>${name}</strong></div></div><figcaption>${t("mobilePreview")}</figcaption></figure></section></div>`;
+  }
+  function desktopSection({ key, os, packages }) {
+    const shot = { mac: "timeline", win: "home", linux: "terminal" }[key];
+    const id = os.toLowerCase();
+    return `<section id="${id}" data-os="${key}" class="deviceHero ${key}">
+      <div><h2>${platformLogo(key)}<bdi>${os}</bdi></h2><p>${t(key + "Lead")}</p>
+      <strong>${t(key + "Req")}</strong>${installers(packages)}
+      <div class="deviceHelp"><p>${t(key + "Help")}</p><a href="${docs}user-guide/install-${id}.md">${t("installGuide")}${icon("External")}</a></div></div>
+      <figure><div class="deviceArt"><img class="appShot" src="${screens[shot][0]}${rtl ? "-arabic" : ""}.jpg" width="1440" height="900" alt="${t(shot + "Alt")}"></div><figcaption>${t("deskPreview")} · ${t(shot)}</figcaption></figure></section>`;
+  }
+  const privacyTopics = [
+    ["privateLocal", "Laptop", "Folder"],
+    ["privateCloud", "Cloud", "Terminal"],
+    ["privateMeter", "Usage", "Activity"],
+    ["privateWeb", "Globe", "Moon"],
+  ];
+  const story = privacyTopics
+    .map(
+      ([key, glyph, accent]) => `<section class="storyRow">
+    <div class="storyArt" aria-hidden="true">${icon(glyph)}${icon(accent)}</div>
+    <div><h2>${t(key)}</h2><p>${t(key + "Body")}</p><p>${t(key + "More")}</p></div></section>`,
+    )
+    .join("");
+  const dateLabel = (date, monthOnly = false) =>
+    new Intl.DateTimeFormat(rtl ? "ar-AE-u-nu-latn" : "en-US", {
+      month: "long",
+      year: "numeric",
+      day: monthOnly ? undefined : "numeric",
+      timeZone: "UTC",
+    }).format(new Date(date));
+  const jump = (tag) => path("notes") + "#" + tag;
+  const releaseIndex = releases
+    .map(({ tag, date }, index) => {
+      const newMonth = date.slice(0, 7) !== releases[index - 1]?.date.slice(0, 7);
+      return `${newMonth ? `<small>${dateLabel(date, true)}</small>` : ""}<a href="${jump(tag)}"><bdi>${tag}</bdi><time datetime="${date}">${date.slice(-2)}</time></a>`;
+    })
+    .join("");
+  const github = (href) =>
+    `<a class="github" href="${href}" aria-label="${t("source")}" title="${t("source")}"><img src="github.svg" alt="" width="23" height="23"></a>`;
+  const entries = releases
+    .map(
+      ({ tag, title, summary, date, changes }) =>
+        `<article id="${tag}">
+      <time datetime="${date}">${dateLabel(date)}</time>
+      <h2><a href="${jump(tag)}"><bdi>${tag}</bdi></a></h2>
+      <h3>${t(title)}</h3><p>${t(summary)}</p>
+      <dl>${changes.map(([label, detail]) => `<div><dt>${t(label)}</dt><dd>${t(detail)}</dd></div>`).join("")}</dl>
+      ${github(repo + "/releases/tag/" + tag)}
+    </article>`,
+    )
+    .join("");
+  const protections = [
+    ["Laptop", "localConnection", "connectionBody"],
+    ["Key", "ownerAccess", "ownerAccessBody"],
+    ["Cloud", "providerAccess", "providerBody"],
+  ];
+  const reporting = [
+    ["reportChannel", "channelBody"],
+    ["reportDetails", "detailsBody"],
+    ["reportRedact", "redactBody"],
+  ];
+  function featureCards(items) {
+    return Object.entries(items)
+      .map(
+        ([key, glyph]) =>
+          `<article${key === "locale" ? ' id="locale"' : ""}>${icon(glyph)}<div><h3>${t(key)}</h3><p>${t(key + "Body")}</p></div></article>`,
+      )
+      .join("");
+  }
+  const main = {
+    ...Object.fromEntries(phones.map((phone) => [phone.key, phonePage(phone)])),
+    desktop: `<div class="device"><div class="deskIntro">
+      <a class="badge" href="${path("notes")}"><i></i>${t("beta")} <bdi>${version}</bdi></a>
+      <h1>${t("desktopTitle")}</h1><p>${t("desktopLead")}</p>
+      <div class="deskLinks">${platforms.map(({ key, os }) => `<a class="button" data-os="${key}" href="${path("desktop")}#${os.toLowerCase()}">${platformLogo(key)}<bdi>${os}</bdi></a>`).join("")}</div></div>
+      ${platforms.map(desktopSection).join("")}
+      <div class="deskLinks"><a href="${releaseFiles}SHA256SUMS.txt">${t("checksums")}${icon("Shield")}</a>${button(path("downloads"), "allDownloads", "Download")}</div></div>`,
+    security: `<section class="devHero"><div class="art" aria-hidden="true"></div>
+    <div><small>${icon("Shield")}${t("securityNav")}</small>
+    <h1>${t("secureTitle")}<br><span>${t("secureAccent")}</span></h1>
+    <p>${t("secureIntro")}</p>
+    ${button(path("security") + "#report", "reportLink", "Bug")}</div>
+    <img class="shield" src="security.svg" alt="" width="520" height="440"></section>
+    <div class="devBody">
+    <section class="safeguards"><h2>${t("protection")}</h2>
+    <div class="grid">${protections.map(([glyph, title, body]) => `<article>${icon(glyph)}<h3>${t(title)}</h3><p>${t(body)}</p></article>`).join("")}</div>
+    <a href="${docs}14-security-and-privacy.md">${t("securityDocs")}${icon("External")}</a></section>
+    <section id="privacy" aria-labelledby="privacyTitle">
+    <img src="privacy.svg" alt="" width="440" height="340" loading="lazy">
+    <div><h2 id="privacyTitle">${t("privacyTitle")}</h2>
+    <p>${t("privacyDesktop")}</p><p>${t("privacyWeb")}</p>
+    ${button(path("privacy"), "privacyLink", "Shield")}</div></section>
+    <section id="report"><div><h2>${t("reportTitle")}</h2><p>${t("reportIntro")}</p>
+    ${button(repo + "/blob/main/SECURITY.md", "security", "Shield")}
+    <a href="${repo}/security">${t("securityTab")}${icon("External")}</a></div>
+    <ol>${reporting.map(([title, body]) => `<li><h3>${t(title)}</h3><p>${t(body)}</p></li>`).join("")}</ol></section>
+    <section class="securityFaq"><h2>${t("faq")}</h2>
+    ${["support", "scope", "response"].map((key) => `<details><summary>${t(key + "Title")}</summary><p>${t(key + "Body")}</p></details>`).join("")}</section></div>`,
+
+    cli: cli({ t, icon, releaseFiles, version, repo, path }),
+    benchmarks: benchmarks({ t, icon, repo, dateLabel }),
+    notes: `<section class="notesHero">
+    <div class="art" aria-hidden="true"></div>
+    <div><h1>${t("notes")}</h1><p>${t("notesIntro")}</p>${button(path("downloads"), "downloads", "Download")}</div>
+    <a class="latest" href="${jump(version)}"><img src="diwan-symbol-color.svg" alt=""><small>${t("latestBeta")}</small><bdi>${version}</bdi>${t(releases[0].title)}</a>
+    </section>
+    <div class="archive"><aside><strong>${t("history")}</strong>${releaseIndex}<a href="${repo}/releases">${t("releases")}${icon("External")}</a></aside>
+    <div>${entries}</div></div>`,
+    downloads: `<div class="art" aria-hidden="true"></div>
+    <div class="downloadIntro"><a class="badge" href="${path("notes")}"><i></i>${t("beta")} <bdi>${version}</bdi></a>
+    <h1>${t("choose")} <span>${t("platform")}</span></h1>
+    <p>${t("downloadIntro")}</p>
+    <div class="releaseLinks"><a href="${path("notes")}">${t("notes")}${icon("Release")}</a>
+    <a href="${repo}/releases">${t("releases")}${icon("External")}</a>
+    <a href="${releaseFiles}SHA256SUMS.txt">${t("checksums")}${icon("Shield")}</a></div></div>
+    <div class="platforms">${cards}${mobileCards}</div>`,
+
+    index: `<section class="hero">
+ <div class="art" aria-hidden="true"></div>
+ <a class="badge" href="${path("notes")}"><i></i>${t("beta")} <bdi>${version}</bdi>${icon("Release")}</a>
+ <h1>${t("headline")}<br><span>${t("accent")}</span></h1>
+ <p>${t("intro")}</p>
+ <div class="actions">${button(path("downloads"), "download", "Download")}${button("#tour", "tour", "Play")}</div>
+ <figure id="tour">
+ <div class="switcher" role="group" aria-label="${t("tour")}">${shots}<button id="rotation" data-pause="${t("pauseTour")}" data-play="${t("playTour")}" aria-label="${t("pauseTour")}">${icon("Pause")}${icon("Play")}</button></div>
+ <button class="frame" aria-label="${t("expand")}">${slides.join("")}${icon("Expand")}</button>
+ <figcaption aria-live="polite">${t("timelineAlt")}</figcaption>
+ </figure>
+ <dialog aria-label="${t("tour")}"><button aria-label="${t("close")}">${icon("Close")}</button><img src="${first}" alt="${t("timelineAlt")}"></dialog>
+ </section>
+ <section class="expect" aria-labelledby="expectTitle">
+ <h2 id="expectTitle">${t("expectTitle")}</h2>
+ <div class="expectCards">${[
+   ["inControl", "#features"],
+   ["personal", "#locale"],
+   ["private", path("privacy")],
+ ]
+   .map(([key, href]) => `<a href="${href}"><h3>${t(key)}</h3><p>${t(key + "Body")}</p></a>`)
+   .join("")}</div></section>
+ <section id="features"><h2>${t("featureTitle")}<br>${t("featureEnd")}</h2>
+ <div class="grid">${featureCards(features)}</div>
+ ${button(path("editions"), "next", "Branch")}</section>
+ <section class="concepts" aria-labelledby="conceptsTitle">
+ <h2 id="conceptsTitle">${t("concepts")}</h2><p>${t("conceptsLead")}</p>
+ <div class="previewGrid">${featureCards(concepts)}</div>
+ </section>
+ <section id="sync" aria-labelledby="syncTitle">
+ <div><small>${t("syncPreview")}</small><h2 id="syncTitle">${t("syncTitle")}</h2>
+ <p>${t("syncLead")}</p>${button(path("security"), "syncSecurity", "Shield")}</div>
+ <img src="sync.svg" width="600" height="440" alt=""></section>`,
+    editions: `<small>${t("editions")}</small><h1>${t("editionTitle")}</h1><h2>${t("community")}</h2><h3>${t("current")}</h3><p>${t("currentBody")}</p>
+ <h3>${t("future")}</h3><ul>${["planA", "planB", "planC"].map((key) => `<li>${t(key)}</li>`).join("")}</ul>
+ ${section("enterprise", "enterpriseBody")}${button(docs + "15-roadmap-and-tasks.md", "roadmap", "External")}`,
+    guide: `<small>${t("guide")}</small><h1>${t("install")}</h1><p>${t("installBody")}</p>
+ ${button(path("downloads"), "downloads", "Download")}
+ <div class="systems">${["macOS", "Windows", "Linux"].map((os) => `<a href="${docs}user-guide/install-${os.toLowerCase()}.md"><bdi>${os}</bdi>${icon("External")}</a>`).join("")}</div>
+ ${section("first", "firstBody")}<a href="${docs}user-guide/README.md">${t("docs")} ${icon("External")}</a>
+ <h2 id="faq">${t("faq")}</h2>${["offline", "cost", "team"].map((k) => `<details><summary>${t(k)}</summary><p>${t(k + "Body")}</p></details>`).join("")}`,
+    privacy: `<section class="storyHero"><div><h1>${t("privacyTitle")}</h1><p>${t("privacyLead")}</p></div>
+      <img src="privacy.svg" alt="" width="440" height="340"></section>
+      ${story}<section class="privacyCta"><h2>${t("ownTitle")}</h2><p>${t("ownBody")}</p>${button(path("downloads"), "downloadDiwan", "Download")}</section>`,
+  };
+  for (const page of pages) {
+    const other = path(page, !rtl);
+    function menuLink(target, label = target, fragment = "") {
+      const current = page === target && !fragment ? ' aria-current="page"' : "";
+      return `<a href="${path(target)}${fragment}"${current}>${t(label)}</a>`;
+    }
+    const device = phones.find(({ key }) => key === page);
+    const picker = `<div class="downloadNav">${menuLink("downloads")}
+    <button id="chooseOS" aria-label="${t("chooseOS")}" aria-expanded="false" aria-controls="osLinks">${icon("Chevron Down")}</button>
+    <div id="osLinks" hidden><a href="${path("desktop")}"${page === "desktop" ? ' aria-current="page"' : ""}>${icon("Laptop")}${t("desktop")}</a>${phones.map(({ key, os }) => `<a data-os="${key}" href="${path(key)}"${page === key ? ' aria-current="page"' : ""}>${platformLogo(key)}<bdi>${os}</bdi></a>`).join("")}</div></div>`;
+    const title = device
+      ? t("diwanFor") + " " + device.os
+      : page === "index"
+        ? t("headline") + " " + t("accent")
+        : t(page);
+    writeFileSync(
+      output + path(page),
+      `<!doctype html>
+ <html lang="${lang}" dir="${rtl ? "rtl" : "ltr"}"><head><meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ ${directories[page] ? '<base href="../">' : ""}
+ <title>${name} · ${title}</title><meta name="description" content="${t(page === "privacy" ? "privacyLead" : device || page === "desktop" ? page + "Lead" : page === "security" ? "secureIntro" : page === "cli" ? "cliIntro" : page === "benchmarks" ? "benchIntro" : "intro")}">
+ <link rel="alternate" hreflang="${rtl ? "en" : "ar"}" href="${other}">
+ <link rel="icon" href="diwan-favicon.svg"><script src="theme.js"></script>
+ <link rel="stylesheet" href="style.css"><script defer src="site.js"></script></head>
+ <body><header>${logo}
+ <nav id="nav">${menuLink("index", "features", "#features")}${menuLink("cli")}${menuLink("benchmarks")}${menuLink("editions")}${menuLink("security", "securityNav")}${picker}${menuLink("guide", "faq", "#faq")}${menuLink("notes", "changelog")}</nav>
+ <div class="tools">${github(repo)}<a id="language" lang="${rtl ? "en" : "ar"}" href="${other}">${icon("Globe")}${(rtl ? en : ar)["site.language"]}</a>
+ <button id="theme" aria-label="${t("theme")}">${icon("Moon")}${icon("Sun")}</button>
+ <a class="button" href="${path("guide")}">${t("guide")}</a>
+ <button id="menu" aria-label="${t("menu")}" aria-expanded="false" aria-controls="nav">${icon("List")}</button></div></header>
+ <main class="${page}">${main[page]}</main>
+ <footer>${logo}<a href="${path("cli")}">${t("cli")}</a><a href="${path("benchmarks")}">${t("benchmarks")}</a><a href="${path("notes")}">${t("changelog")}</a><a href="${path("downloads")}">${t("downloads")}</a><a href="${path("guide")}">${t("guide")}</a><a href="${path("security")}">${t("securityNav")}</a><a href="${path("privacy")}">${t("privacy")}</a><a href="${repo}/blob/main/LICENSE">${t("license")}</a>${github(repo)}</footer></body></html>`,
+    );
+  }
+}
+
+// Fade each fan to transparent at the midpoint before it reaches the opposite wave.
+function fan(color, flip, animated) {
+  const lines = Array.from({ length: 64 }, (_, i) => {
+    const t = i / 63;
+    // Offset neighbouring lines so the crest travels through the ribbon.
+    const delay = flip ? 6 - t * 4 : t * 4;
+    const offset = animated ? ` style="animation-delay:-${delay.toFixed(3)}s"` : "";
+    return `<path${offset} d="M-20 ${70 + t * 310} C220 ${60 + t * 480} 270 ${590 - t * 400} 545 ${500 - t * 70} S760 600 880 670"/>`;
+  });
+  const id = flip ? "coral" : "violet";
+  return `<defs>
+    <linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="390" x2="720">
+      <stop stop-color="${color}"/>
+      <stop offset="1" stop-color="${color}" stop-opacity="0"/>
+    </linearGradient>
+  </defs><g stroke="url(#${id})" transform="${flip ? "translate(1440 45) scale(-1 1)" : ""}">${lines.join("")}</g>`;
+}
+const ripple = `<style>
+  @keyframes ripple {
+    0%, 100% { transform: translateY(-32px) skewY(4deg); }
+    50% { transform: translateY(32px) skewY(-4deg); }
+  }
+  path { animation: ripple 10s ease-in-out infinite; }
+  g:last-child path { animation-duration: 12s; }
+</style>`;
+
+for (const animated of [false, true]) {
+  writeFileSync(
+    output + (animated ? "waves-motion.svg" : "waves.svg"),
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 720" preserveAspectRatio="none" fill="none" stroke-width="1" stroke-opacity=".34">
+    ${animated ? ripple : ""}
+    ${fan("#9071f5", false, animated)}${fan("#f08a87", true, animated)}</svg>`,
+  );
+}

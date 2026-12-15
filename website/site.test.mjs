@@ -1,0 +1,243 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import "./build.mjs";
+
+const output = "website/dist";
+const read = (file) => readFileSync(join(output, file), "utf8");
+for (const locale of ["ar", "en"]) {
+  const rtl = locale === "ar";
+  const suffix = rtl ? "-ar.html" : ".html";
+  test(locale + " pages work under a repository subpath", () => {
+    for (const page of [
+      "index",
+      "editions",
+      "privacy",
+      "guide",
+      "downloads/index",
+      "desktop/index",
+      "ios/index",
+      "android/index",
+      "release-notes/index",
+      "cli/index",
+      "benchmarks/index",
+      "security/index",
+    ]) {
+      const html = read(page + suffix);
+      assert.ok(html.includes('lang="' + locale + '" dir="' + (rtl ? "rtl" : "ltr") + '"'));
+      assert.ok(html.includes('href="' + page + (rtl ? ".html" : "-ar.html") + '"'));
+      assert.doesNotMatch(html, /undefined|\{brand\}/);
+      for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+        if (url === "../" && page.endsWith("/index")) continue;
+        if (url.startsWith("https://github.com/nasraldin/diwan")) continue;
+        assert.doesNotMatch(url, /^(?:\/|\.\.|\w+:)/);
+        const [file, anchor] = url.split("#");
+        if (file) assert.ok(existsSync(join(output, file)), url);
+        if (anchor) assert.ok((file ? read(file) : html).includes('id="' + anchor + '"'), url);
+      }
+    }
+  });
+  test(
+    locale + " home separates feature concepts from the beta and includes the sync illustration",
+    () => {
+      const html = read("index" + suffix);
+      const previews = html.match(/<section class="concepts".*?<\/section>/s)[0];
+      assert.equal((previews.match(/<article>/g) ?? []).length, 4);
+      assert.match(html, /<section id="sync".*?<img src="sync.svg"/s);
+      assert.ok(html.includes('href="security/index' + suffix + '"'));
+      assert.doesNotMatch(html, /vivaldi\.com/);
+    },
+  );
+  test(locale + " homepage links its three promises to features, preferences and privacy", () => {
+    const home = read("index" + suffix);
+    const cards = home.match(/<div class="expectCards">(.*?)<\/div>/s)[1];
+    assert.deepEqual(
+      [...cards.matchAll(/<a href="([^"]+)">/g)].map((match) => match[1]),
+      ["#features", "#locale", "privacy" + suffix],
+    );
+    assert.ok(home.indexOf('id="tour"') < home.indexOf(cards));
+    assert.ok(home.indexOf(cards) < home.indexOf('id="features"'));
+  });
+  test(locale + " security explains privacy and links to the local privacy page", () => {
+    const section = read("security/index" + suffix).match(
+      /<section id="privacy".*?<\/section>/s,
+    )?.[0];
+    assert.ok(section?.includes('href="privacy' + suffix + '"'));
+    assert.ok(section.includes('src="privacy.svg"'));
+    assert.ok(read("privacy.svg").includes("<svg"));
+    assert.match(section, locale === "ar" ? /نحترم خصوصيتك/ : /We respect your privacy/);
+  });
+  test(locale + " security links lead to the policy and private reporting instructions", () => {
+    const file = "security/index" + suffix;
+    const page = read(file);
+    assert.ok(page.includes('href="' + file + '#report"'));
+    assert.ok(read("privacy" + suffix).includes('href="' + file + '"'));
+    assert.ok(page.includes('href="https://github.com/nasraldin/diwan/security"'));
+    assert.ok(page.includes('href="https://github.com/nasraldin/diwan/blob/main/SECURITY.md"'));
+    assert.doesNotMatch(page, /issues\/new|advisories\/new|<form/);
+    assert.equal((page.match(/<details>/g) ?? []).length, 3);
+  });
+  test(locale + " CLI links each platform and describes the offline commands", () => {
+    const html = read("cli/index" + suffix);
+    for (const os of ["darwin", "linux", "windows"]) {
+      for (const arch of ["amd64", "arm64"]) {
+        assert.ok(html.includes(`-${os}-${arch}.${os === "windows" ? "zip" : "tar.gz"}"`));
+      }
+    }
+    const commandList = readFileSync("node/internal/cli/run.go", "utf8")
+      .split("const usageText = `")[1]
+      .split("`")[0];
+    const commands = Array.from(html.matchAll(/<code>appnode (\w+)<\/code>/g), (m) => m[1]);
+    assert.equal(new Set(commands).size, 6);
+    for (const command of commands) assert.ok(commandList.includes(command));
+    assert.match(
+      html,
+      /class="github" href="https:\/\/github.com\/nasraldin\/diwan" aria-label="[^"]+"/,
+    );
+  });
+  test(locale + " benchmark values are available before animation", () => {
+    const html = read("benchmarks/index" + suffix);
+    const values = Array.from(html.matchAll(/data-count="([\d.]+)">([^<]+)/g), (m) => {
+      assert.equal(m[1], m[2]);
+      return Number(m[1]);
+    });
+    assert.equal(values.length, 39);
+    assert.deepEqual(values.slice(0, 9), [3, 200, 5, 2.6, 2.2, 3.2, 1.3, 18.8, 19.3]);
+    assert.equal((html.match(/class="track"/g) ?? []).length, 36);
+  });
+  test(locale + " changelog keeps the release-notes route and current menu state", () => {
+    const label = rtl ? "سجل التغييرات" : "Changelog";
+    const url = "release-notes/index" + suffix;
+    const menu = (file) => read(file).match(/<nav id="nav">(.*?)<\/nav>/s)[1];
+    assert.ok(menu(url).includes(`href="${url}" aria-current="page">${label}</a>`));
+    assert.ok(menu("index" + suffix).includes(`href="${url}">${label}</a>`));
+    assert.doesNotMatch(menu("index" + suffix), /aria-current/);
+  });
+  test(locale + " downloads link all desktop installers and checksums", () => {
+    const html = read("downloads/index" + suffix);
+    assert.ok(html.includes('<base href="../">'));
+    const logos = [...html.split("<main")[1].matchAll(/class="platformLogo" src="([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+    assert.deepEqual(logos, [
+      "apple.svg",
+      "windows.svg",
+      "linux.png",
+      "app-store.png",
+      "google-play.svg",
+    ]);
+    const files = Array.from(
+      html.matchAll(
+        /href="https:\/\/github.com\/nasraldin\/diwan\/releases\/download\/v([^/]+)\/([^"]+)"/g,
+      ),
+      ([, version, file]) => file.replace("diwan-" + version + "-", ""),
+    );
+    assert.deepEqual(
+      files.sort(),
+      [
+        "SHA256SUMS.txt",
+        "macos-arm64.dmg",
+        "windows-arm64-setup.exe",
+        "windows-x64-setup.exe",
+        "linux-amd64.deb",
+        "linux-arm64.deb",
+        "linux-arm64.AppImage",
+        "linux-x86_64.AppImage",
+      ].sort(),
+    );
+    assert.ok(read("index" + suffix).includes('href="downloads/index' + suffix + '"'));
+  });
+  test(locale + " Downloads keeps a direct link and three platform destinations", () => {
+    const picker = read("index" + suffix).match(/<div class="downloadNav">.*?<\/div><\/div>/s)[0];
+    assert.ok(
+      picker.startsWith('<div class="downloadNav"><a href="downloads/index' + suffix + '"'),
+    );
+    for (const [os, count] of Object.entries({
+      desktop: 7,
+      ios: 0,
+      android: 0,
+    })) {
+      const url = os + "/index" + suffix;
+      assert.ok(picker.includes('href="' + url + '"'));
+      const page = read(url);
+      assert.ok(page.includes('href="' + url + '" aria-current="page"'));
+      assert.equal((page.match(/class="package"/g) ?? []).length, count);
+      if (!count) assert.doesNotMatch(page, /releases\/download|apps\.apple|play\.google/);
+    }
+    assert.equal(picker.match(/<a /g).length, 4);
+    const desktop = read("desktop/index" + suffix);
+    for (const [name, count] of Object.entries({ macos: 1, windows: 2, linux: 4 })) {
+      assert.ok(desktop.includes('href="desktop/index' + suffix + "#" + name + '"'));
+      const section = desktop.split('<section id="' + name + '"')[1].split("</section>")[0];
+      assert.equal(section.match(/class="package"/g).length, count);
+      assert.ok(section.includes("install-" + name + ".md"));
+    }
+  });
+  test(locale + " privacy explains four data flows and leads to Downloads", () => {
+    const story = read("privacy" + suffix);
+    assert.equal(story.match(/class="storyRow"/g).length, 4);
+    assert.ok(story.includes('src="privacy.svg"'));
+    const cta = read("privacy" + suffix).match(/<section class="privacyCta">.*?<\/section>/s)[0];
+    assert.ok(cta.includes('href="downloads/index' + suffix + '"'));
+  });
+  test(locale + " mobile cards are visible without store links", () => {
+    const html = read("downloads/index" + suffix);
+    const cards = [...html.matchAll(/<section class="platform planned">(.*?)<\/section>/gs)];
+    assert.equal(cards.length, 2);
+    assert.match(cards[0][1], /iOS/);
+    assert.match(cards[1][1], /Android/);
+    for (const card of cards) assert.doesNotMatch(card[1], /<a |<button/);
+  });
+  test(locale + " notes list the current download first and link each release", () => {
+    const html = read("release-notes/index" + suffix);
+    const tags = Array.from(html.matchAll(/<article id="([^"]+)"/g), (m) => m[1]);
+    assert.ok(tags.length >= 2);
+    assert.ok(read("downloads/index" + suffix).includes("/releases/download/" + tags[0] + "/"));
+    for (const tag of tags) {
+      assert.ok(html.includes('href="release-notes/index' + suffix + "#" + tag + '"'));
+      assert.ok(html.includes("/releases/tag/" + tag));
+    }
+  });
+  test(locale + " tour uses four matching guide images", () => {
+    const html = read("index" + suffix);
+    const sources = Array.from(html.matchAll(/data-src="([^"]+)"/g), (m) => m[1]);
+    assert.equal(new Set(sources).size, 4);
+    assert.match(html, /id="rotation" data-pause="[^"]+" data-play="[^"]+"/);
+    for (const src of sources) assert.ok(html.includes('<img src="' + src + '"'));
+    for (const src of sources) {
+      assert.equal(src.endsWith("-arabic.jpg"), rtl);
+      assert.deepEqual(
+        readFileSync(join(output, src)),
+        readFileSync(join("docs/user-guide/images", src)),
+      );
+    }
+  });
+}
+
+test("hero waves animate only when motion is allowed", () => {
+  assert.doesNotMatch(read("waves.svg"), /animation|@keyframes/);
+  assert.match(
+    read("style.css"),
+    /@media \(prefers-reduced-motion: no-preference\)\s*\{\s*\.art\s*\{\s*--waves: url\(waves-motion\.svg\)/,
+  );
+  const groups = [...read("waves-motion.svg").matchAll(/<g [^>]*>(.*?)<\/g>/gs)];
+  assert.equal(groups.length, 2);
+  for (const group of groups) {
+    const offsets = Array.from(group[1].matchAll(/animation-delay:([-\d.]+)s/g), (m) => m[1]);
+    assert.equal(new Set(offsets).size, 64);
+  }
+});
+
+test("both hero waves fade out before they overlap", () => {
+  for (const file of ["waves.svg", "waves-motion.svg"]) {
+    const svg = read(file);
+    assert.match(svg, /translate\(1440 45\) scale\(-1 1\)/);
+    for (const id of ["violet", "coral"]) {
+      assert.ok(svg.includes(`stroke="url(#${id})"`));
+      const gradient = svg.split(`<linearGradient id="${id}"`)[1].split("</linearGradient>")[0];
+      assert.match(gradient, /gradientUnits="userSpaceOnUse" x1="390" x2="720"/);
+      assert.match(gradient, /<stop offset="1" [^>]*stop-opacity="0"/);
+    }
+  }
+});

@@ -13,6 +13,9 @@
   },
   "scripts": {
     "build": "turbo run build",
+    "build:site": "node website/build.mjs",
+    "lint:site": "eslint website/*.js website/*.mjs",
+    "test:site": "node --test website/site.test.mjs",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
