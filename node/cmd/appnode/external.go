@@ -21,7 +21,6 @@ import (
 	"node/internal/api"
 	"node/internal/auth"
 	"node/internal/events"
-	"node/internal/runner/channel"
 	"node/internal/store"
 	"node/internal/usage"
 	"node/internal/workspaces"
@@ -180,8 +179,8 @@ func composeHandler(ctx context.Context, pool *pgxpool.Pool, cfg externalConfig,
 		return nil, nil, err
 	}
 	svc := &auth.Service{DB: pool, Sessions: sessions, Events: api.AuthEvents{Log: eventLog}, SecondFactors: factors}
-	runnerStore := &channel.Store{DB: pool}
-	hub := channel.NewHub(channel.HubOptions{Store: runnerStore, EventLog: eventLog, Now: time.Now})
+	runnerServer, runService := api.AssembleRuns(pool, svc, eventLog, nil)
+	hub := runnerServer.Hub
 	if err := hub.Start(ctx); err != nil {
 		return nil, nil, err
 	}
@@ -198,7 +197,8 @@ func composeHandler(ctx context.Context, pool *pgxpool.Pool, cfg externalConfig,
 			Workspaces: &api.WorkspaceServer{Store: &workspaces.Store{DB: pool, Auth: svc, Events: api.AuthEvents{Log: eventLog}, Now: time.Now}},
 			Owner:      &api.OwnerServer{Auth: svc},
 			Usage:      &api.UsageServer{Auth: svc, Store: &usage.Store{DB: pool}, Now: time.Now},
-			Runner:     &api.RunnerServer{Store: runnerStore, Hub: hub, Auth: svc, EventLog: eventLog, Now: time.Now},
+			Runner:     runnerServer,
+			Runs:       runService,
 		},
 		Authn:          api.NewAuthenticator(svc),
 		Guard:          api.GuardOptions{Listen: cfg.addr, AllowedHosts: cfg.hosts, AllowedOrigins: cfg.origins},

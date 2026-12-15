@@ -12,7 +12,6 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/google/uuid"
 	"golang.org/x/net/websocket"
 
 	"node/internal/auth"
@@ -72,26 +71,12 @@ func (s *RunnerServer) CreateEnrollment(w http.ResponseWriter, r *http.Request, 
 	if err != nil {
 		return
 	}
-	now := s.now()
-	token := auth.NewToken(auth.EnrollmentToken)
-	expiresAt := now.Add(channel.RunnerEnrollmentMinutes * time.Minute)
-	id := uuid.NewString()
-	tokenHash := auth.HashToken(token)
-
-	err = s.Store.WithTx(r.Context(), nil, func(tx channel.Executor) error {
-		return s.Store.InsertEnrollment(r.Context(), tx, id, tokenHash, expiresAt, caller.Session.DeviceID, now)
-	})
+	issued, err := s.issueEnrollment(r.Context(), caller.Session.DeviceID)
 	if err != nil {
 		writeProblem(w, http.StatusInternalServerError, CodeInternal)
 		return
 	}
-
-	w.Header().Set(contentTypeHeader, jsonContentType)
-	w.WriteHeader(http.StatusCreated)
-	_ = json.NewEncoder(w).Encode(map[string]any{
-		"token":     token,
-		"expiresAt": timestamp(expiresAt),
-	})
+	writeJSON(w, http.StatusCreated, map[string]any{"token": issued.Token, "expiresAt": issued.ExpiresAt})
 }
 
 // EnrollRunner registers this machine as a runner using an enrollment token and Ed25519 public key.
@@ -124,33 +109,23 @@ func (s *RunnerServer) EnrollRunner(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ctx := r.Context()
-	now := s.now()
-	var runnerJSON []byte
-	err := s.Store.WithTx(ctx, nil, func(tx channel.Executor) error {
-		runner, err := s.Store.Enroll(ctx, tx, auth.HashToken(body.Token), now, body.Name, body.OS, body.PublicKey)
-		if err != nil || runner == nil {
-			return err
-		}
-		view := channel.ToRunner(runner)
-		runnerJSON, err = schema.MarshalJSON(view)
-		if err != nil || s.EventLog == nil {
-			return err
-		}
-		_, err = s.EventLog.Append(ctx, tx, events.Event{Type: "runner.updated", Payload: view})
-		return err
-	})
+	view, err := s.registerRunner(r.Context(), body.Token, body.Name, body.OS, body.PublicKey)
+	if err != nil {
+		writeRefusal(w, r, nil, err)
+		return
+	}
+	writeRunner(w, http.StatusCreated, view)
+}
+
+func writeRunner(w http.ResponseWriter, status int, view *domainv1.Runner) {
+	raw, err := schema.MarshalJSON(view)
 	if err != nil {
 		writeProblem(w, http.StatusInternalServerError, CodeInternal)
 		return
 	}
-	if runnerJSON == nil {
-		writeProblem(w, http.StatusUnauthorized, "enrollment_invalid")
-		return
-	}
 	w.Header().Set(contentTypeHeader, jsonContentType)
-	w.WriteHeader(http.StatusCreated)
-	_, _ = w.Write(runnerJSON)
+	w.WriteHeader(status)
+	_, _ = w.Write(raw)
 }
 
 // ListRunners returns all enrolled runners that were not revoked.
@@ -158,24 +133,17 @@ func (s *RunnerServer) ListRunners(w http.ResponseWriter, r *http.Request, authn
 	if _, err := s.requireAuth(w, r, authn, auth.Access{Kind: "owner", StepUp: false}); err != nil {
 		return
 	}
-	list, err := s.Store.List(r.Context())
+	list, err := s.runnerViews(r.Context())
 	if err != nil {
 		writeProblem(w, http.StatusInternalServerError, CodeInternal)
 		return
 	}
-
-	runners := make([]json.RawMessage, len(list))
-	for i, rec := range list {
-		b, err := schema.MarshalJSON(channel.ToRunner(rec))
-		if err != nil {
-			writeProblem(w, http.StatusInternalServerError, CodeInternal)
-			return
-		}
-		runners[i] = b
+	raw, err := messagesOf(list)
+	if err != nil {
+		writeProblem(w, http.StatusInternalServerError, CodeInternal)
+		return
 	}
-	w.Header().Set(contentTypeHeader, jsonContentType)
-	w.WriteHeader(http.StatusOK)
-	_ = json.NewEncoder(w).Encode(map[string]any{"runners": runners})
+	writeJSON(w, http.StatusOK, map[string]any{"runners": raw})
 }
 
 var errNotFound = errors.New("not found")
@@ -267,35 +235,12 @@ func (s *RunnerServer) RevokeRunner(w http.ResponseWriter, r *http.Request, auth
 	if _, err := s.requireAuth(w, r, authn, auth.Access{Kind: "owner", StepUp: true}); err != nil {
 		return
 	}
-	runnerID := parseRunnerIDPath(r)
-	now := s.now()
-	var updated *channel.RunnerRecord
-	err := s.Store.WithTx(r.Context(), nil, func(tx channel.Executor) error {
-		var txErr error
-		updated, txErr = s.revokeRunnerTx(r.Context(), tx, runnerID, now)
-		return txErr
-	})
-	if errors.Is(err, errNotFound) {
-		writeProblem(w, http.StatusNotFound, CodeNotFound)
-		return
-	}
+	view, err := s.revoke(r.Context(), parseRunnerIDPath(r))
 	if err != nil {
-		writeProblem(w, http.StatusInternalServerError, CodeInternal)
+		writeRefusal(w, r, nil, err)
 		return
 	}
-
-	if s.Hub != nil {
-		s.Hub.Revoked(updated.Runner.Id)
-	}
-
-	runnerJSON, err := schema.MarshalJSON(channel.ToRunner(updated))
-	if err != nil {
-		writeProblem(w, http.StatusInternalServerError, CodeInternal)
-		return
-	}
-	w.Header().Set(contentTypeHeader, jsonContentType)
-	w.WriteHeader(http.StatusOK)
-	_, _ = w.Write(runnerJSON)
+	writeRunner(w, http.StatusOK, view)
 }
 
 // ListProviderAccounts returns all provider accounts including implicit localCli accounts.
@@ -309,18 +254,12 @@ func (s *RunnerServer) ListProviderAccounts(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	rawAccounts := make([]json.RawMessage, len(accounts))
-	for i, acct := range accounts {
-		b, err := schema.MarshalJSON(acct)
-		if err != nil {
-			writeProblem(w, http.StatusInternalServerError, CodeInternal)
-			return
-		}
-		rawAccounts[i] = b
+	raw, err := messagesOf(accounts)
+	if err != nil {
+		writeProblem(w, http.StatusInternalServerError, CodeInternal)
+		return
 	}
-	w.Header().Set(contentTypeHeader, jsonContentType)
-	w.WriteHeader(http.StatusOK)
-	_ = json.NewEncoder(w).Encode(map[string]any{"accounts": rawAccounts})
+	writeJSON(w, http.StatusOK, map[string]any{"accounts": raw})
 }
 
 // Mount registers runner HTTP routes and the WebSocket runner channel on mux.

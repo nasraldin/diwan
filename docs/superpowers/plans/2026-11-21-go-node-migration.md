@@ -77,11 +77,11 @@ These keep their keys and their specifications; they are built in Go against the
 
 ## Order
 
-The graph records dependencies. The spikes and tooling are complete. DIW-961–965 merged in PRs #124–128. [PR #165](https://github.com/nasraldin/diwan/pull/165) records the DIW-961–964 verification and further DIW-965 cases. DIW-966–974 are Done. [PR #131](https://github.com/nasraldin/diwan/pull/131) moved the desktop to the Go node. DIW-976–978 remain proposed.
+The graph records dependencies. The spikes and tooling are complete. DIW-961–965 merged in PRs #124–128. [PR #165](https://github.com/nasraldin/diwan/pull/165) records the DIW-961–964 verification and further DIW-965 cases. DIW-966–974 are Done. [PR #131](https://github.com/nasraldin/diwan/pull/131) moved the desktop to the Go node. DIW-976 has started with the API. DIW-977–978 remain proposed.
 
 - Runner reconnect, outbox recovery, worktrees and both adapter contracts passed on macOS. See the DIW-965 verification table for platform limits.
-- Complete the DIW-965 scenario evidence below. Check the desktop HTTP routes against the schema before switching clients. Run controls still need a generated RPC.
-- Close DIW-975 before starting DIW-976. Keep the TypeScript packages until DIW-977 meets all its dependencies. DIW-978 is independent of the desktop cutover.
+- Complete the DIW-965 scenario evidence below. Check the desktop HTTP routes against the schema before switching clients. Check run controls with both clients.
+- Close DIW-975 before switching the desktop in DIW-976. Keep the TypeScript packages until DIW-977 meets all its dependencies. DIW-978 is independent of the desktop cutover.
 
 
 ```mermaid
@@ -440,7 +440,11 @@ New cases: `TestRedactor` ("counts characters, not bytes, and never searches its
 | DIW-963–964 | The 12 Claude Code and seven Codex transcript files match the TypeScript fixtures byte for byte after aligning the temporary folder name in the Codex file-change case. Both `TestContract` suites passed, along with `TestOnlyThePinnedRangeIsSupported`, `TestPrepareSessionUsesTheOwnersUserSettingsTheRunnersSettingsAndNoMCPServersFromOutsideTheWorktree` and `TestCodexCLIVersionPinReadsCodexVersionFromTheRealOutputOf0167`. |
 | DIW-965 | `TestGoRunnerPausesAndContinuesFromItsCheckpoint` exercises an authenticated HTTP client, the Go API and runner, PostgreSQL and Git with a scripted provider. It checks missing-run reconciliation on hello, pause, checkpoint, successor and unchanged main checkout. `TestR8OutboxStopsAnUncooperativeAdapter` covers ignored and blocked pauses and a silent agent. R15 now checks an actual child exits. `TestR16AcknowledgedEventsDoNotAccumulateOnTheHeap` checks growth below 300 KB between 1,000 and 4,000 events. |
 
-**Remaining evidence.** The Go integration test uses the in-process API with an HTTP listener. The packaged desktop suite still uses a TypeScript runner. Confirm the complete process path through `appnode serve` and compare the remaining authenticated route cases before retirement. Platform-specific checks and live provider sessions are separate from fixture results. Policy wiring belongs to DIW-703, DIW-402 and DIW-403.
+**Authenticated route comparison (14 December).** The [TypeScript cases](../../../apps/server/src/routes/runs.test.ts) require a signed-in caller, a matching machine and account, an absolute path, and a reason when a machine refuses a command. `TestRunRPCAndHTTPAfterRevocation` in [PR #166](https://github.com/nasraldin/diwan/pull/166) checks anonymous refusal, the desktop pause reason after RPC revocation, refusal to resume without a new row, local stop and refusal of further controls. `TestRunnerRevocationAndAccountsHTTP` covers a locked run during revocation. `TestHeartbeatRequestsStopForAStaleRun` checks the channel side of R12.
+
+Before retiring the TypeScript routes, verify the retry prompt and branch (R9), event log availability while an event batch waits, and the complete timed-out stop and heartbeat sequence (R12). The legacy Go HTTP start handler still decodes the folder without the TypeScript absolute-path check. Its generic refusal omits the machine reason. The new RPC validates the folder and returns a known message key for each of the eleven documented reasons.
+
+**Remaining evidence.** The Go integration test uses the in-process API with an HTTP listener. The packaged desktop suite still uses a TypeScript runner. DIW-976 separately exercised the external process with Connect. Confirm the packaged desktop path through `appnode serve` and compare the remaining authenticated route cases before retirement. Platform-specific checks and live provider sessions are separate from fixture results. Policy wiring belongs to DIW-703, DIW-402 and DIW-403.
 
 ## DIW-966: Workspaces and usage
 
@@ -546,7 +550,18 @@ Evidence: `TestContractRoutesMatchTheDesktopClient`, `TestALoopbackOnlyServerDoe
 
 ## DIW-976: The desktop main process uses the generated client
 
-**Proposed.** The schema inventory on 14 December found two gaps to resolve before switching the client. Neither service group has corresponding RPCs under `proto/app`.
+**In progress, 14 December 2026.** In [PR #166](https://github.com/nasraldin/diwan/pull/166), the twelve missing operations now have Connect handlers and generated Go, TypeScript and Swift clients. The CLI and MCP use the same method list. The desktop still uses HTTP.
+
+| Service | Methods | Local evidence |
+|---|---|---|
+| [RunService](../../../proto/app/runs/v1/runs.proto) | ListRuns, GetRun, ListRunEvents, StartRun, PauseRun, ResumeRun, StopRun | `TestRunRPCWithGoRunner`, `TestRunRPCRefusals` |
+| [RunnerService](../../../proto/app/runners/v1/runners.proto) | CreateRunnerEnrollment, EnrollRunner, ListRunners, RevokeRunner, ListProviderAccounts | `TestRunnerRPCEnrollmentAndRevocation`, `TestRunRPCRefusals` |
+
+The [integration tests](../../../node/internal/api/run_rpc_test.go) passed under the Go race detector. The [access tests](../../../node/internal/api/factors_test.go) check the rate limit on registration and recent sign-in for issuing a code or revoking a machine. `TestRunRPCInstallationAccess` checks member refusal and administrator access. `TestRunRPCWithGoRunner` uses the assembled desktop API. It also starts a run outside a Git repository and checks the safe worktree refusal and failed row. The CLI subtest of `TestExternalNodeMigratesAndKeepsItsOwnerAcrossRestart` exposed a missing run service in external mode and passed after both modes began sharing `AssembleRuns`.
+
+A local Go test overlay repeated `TestRunRPCWithGoRunner` against a separate, freshly built `appnode serve --external` on loopback with a disposable database. Reconciliation, stop, start, pause, resume and event pages passed with a Go runner and scripted provider. The overlay is local evidence only. The packaged desktop process still needs its own check.
+
+Next, finish DIW-975 and compare the desktop calls with these HTTP cases.
 
 | Existing HTTP operations | Where to check parity |
 |---|---|

@@ -307,12 +307,13 @@ func TestEveryAnonymousSignInMethodIsLimitedPerAddress(t *testing.T) {
 }
 
 // The methods that change sign-in credentials, and revoking a device, need a sign-in or unlock
-// in the last 10 minutes (packages/contracts STEP_UP_OPERATIONS; the runner ones are DIW-959's).
+// in the last 10 minutes (packages/contracts STEP_UP_OPERATIONS; including machine enrolment and revocation).
 func TestTheStepUpMethodsAreTodays(t *testing.T) {
 	want := []string{
 		"app.auth.v1.AuthService.AddPasskey", "app.auth.v1.AuthService.ConfirmTotp", "app.auth.v1.AuthService.DisableTotp",
 		"app.auth.v1.AuthService.GetPasskeyRegistrationOptions", "app.auth.v1.AuthService.RegenerateRecoveryCodes",
 		"app.auth.v1.AuthService.StartTotpEnrolment", "app.devices.v1.DeviceService.RevokeDevice",
+		"app.runners.v1.RunnerService.CreateRunnerEnrollment", "app.runners.v1.RunnerService.RevokeRunner",
 	}
 	var got []string
 	for _, m := range schemaMethods() {

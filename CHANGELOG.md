@@ -8,6 +8,8 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Node
 
+- Generated clients can now start and control runs, read run events, enrol and revoke machines, and list machines and provider accounts ([#166](https://github.com/nasraldin/diwan/pull/166)).
+
 - On the same machine, the node answers through a local socket (or a named pipe on Windows) by default, so other users and browser pages cannot reach it over a network port ([#109](https://github.com/nasraldin/diwan/pull/109)).
 
 #### Command line

@@ -14,8 +14,9 @@ import (
 
 // Refusal is a run command the server will not carry out. Code is the API error code.
 type Refusal struct {
-	Status int
-	Code   string
+	RunnerCode string
+	Status     int
+	Code       string
 }
 
 func (e *Refusal) Error() string { return e.Code }
@@ -371,7 +372,7 @@ func unreachable(err error) bool {
 func runnerFailure(err error) *Refusal {
 	var failed *channel.RunnerCommandFailedError
 	if errors.As(err, &failed) {
-		return refuse(409, "run_refused")
+		return &Refusal{Status: 409, Code: "run_refused", RunnerCode: failed.ErrorDetail.Code}
 	}
 	var ownership *channel.RunOwnershipError
 	if unreachable(err) || errors.As(err, &ownership) {

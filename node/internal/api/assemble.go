@@ -73,12 +73,8 @@ func assembleWithKey(ctx context.Context, pool *pgxpool.Pool, cfg AssembleConfig
 		Events: authEvents, SecondFactors: factors,
 	}
 	notifier := &events.Notifier{Connect: events.ListenOn(pool), Log: logger}
-	runnerStore := &channel.Store{DB: pool}
-	runStore := &runs.Store{DB: pool}
-	hubOpts := channel.HubOptions{Store: runnerStore, EventLog: log, Logger: logger, Now: time.Now}
-	runs.Wire(&hubOpts, runStore)
-	hub := channel.NewHub(hubOpts)
-	runService := &runs.Service{Store: runStore, Runners: runnerStore, Hub: hub, Events: log, Now: time.Now}
+	runnerServer, runService := AssembleRuns(pool, service, log, logger)
+	hub := runnerServer.Hub
 	workspacesStore := &workspaces.Store{DB: pool, Auth: service, Events: authEvents, Now: time.Now}
 	services := Services{
 		System:     &System{Version: cfg.Version, Migrated: cfg.Migrated},
@@ -89,11 +85,8 @@ func assembleWithKey(ctx context.Context, pool *pgxpool.Pool, cfg AssembleConfig
 		Events:     &EventServer{Log: log, Notifier: notifier, Sessions: service.Sessions, Streams: streams},
 		Devices:    &DeviceServer{Auth: service},
 		People:     &PeopleServer{Auth: service},
-		Runner: &RunnerServer{
-			Store: runnerStore, Hub: hub, Auth: service, EventLog: log, Now: time.Now,
-			OnRevoked: runStore.PauseRevoked,
-		},
-		Runs: runService,
+		Runner:     runnerServer,
+		Runs:       runService,
 	}
 	handler := New(Options{
 		Services: services,
@@ -120,4 +113,19 @@ func assembleWithKey(ctx context.Context, pool *pgxpool.Pool, cfg AssembleConfig
 			hub.Stop()
 		},
 	}, nil
+}
+
+// AssembleRuns connects the run projection and machine channel for both server modes.
+// The caller starts and stops the returned runner hub.
+func AssembleRuns(pool *pgxpool.Pool, service *auth.Service, log *events.Log, logger *slog.Logger) (*RunnerServer, *runs.Service) {
+	runnerStore := &channel.Store{DB: pool}
+	runStore := &runs.Store{DB: pool}
+	hubOpts := channel.HubOptions{Store: runnerStore, EventLog: log, Logger: logger, Now: time.Now}
+	runs.Wire(&hubOpts, runStore)
+	hub := channel.NewHub(hubOpts)
+	runService := &runs.Service{Store: runStore, Runners: runnerStore, Hub: hub, Events: log, Now: time.Now}
+	return &RunnerServer{
+		Store: runnerStore, Hub: hub, Auth: service, EventLog: log, Now: time.Now,
+		OnRevoked: runStore.PauseRevoked,
+	}, runService
 }
