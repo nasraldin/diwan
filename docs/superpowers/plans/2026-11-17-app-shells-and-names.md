@@ -8,7 +8,7 @@
 
 **Decisions it rests on:** [ADR-0020](../../adr/0020-one-desktop-window-on-every-os.md) (one desktop window), [ADR-0022](../../adr/0022-product-name-in-one-place.md) (the product name in one place), and the owner's decisions of 17 November 2026 listed in [app shells › Decisions](../../platform/app-shells.md#decisions).
 
-**Plan status:** proposed on 17 November 2026; six tasks added on 18 November 2026. The design is done and published in the Figma library. No code task is approved and nothing in code is changed.
+**Implemented in part · 14 December 2026.** [PR #149](https://github.com/nasraldin/diwan/pull/149) shipped desktop UI work and the Readex Pro and IBM Plex Mono defaults. The [generated CSS](../../../packages/tokens/css/tokens.css) and [Swift tokens](../../../packages/tokens/swift/Sources/DesignTokens/Tokens.swift) carry the new fonts. DIW-919 library reconciliation and the full DIW-943 checklist below remain open.
 
 **Architecture:** no new container, store or service. New and changed React components in `packages/ui`, the desktop renderer, and later the web client; two catalog placeholders in `packages/i18n`.
 
@@ -277,7 +277,7 @@ The design work continued for a day after this plan was written: [what changed](
 **Depends on:** nothing. A decision task. **Done on 18 November 2026.**
 
 - [x] The owner chose Readex Pro for both languages and IBM Plex Mono for code, replacing Geist and Geist Mono.
-- [x] Recorded in [12 §3](../../12-design-system-and-brand.md#3-typography) and `AGENTS.md` §7. The code keeps Geist until DIW-943.
+- [x] Recorded in [12 §3](../../12-design-system-and-brand.md#3-typography) and `AGENTS.md` §7. DIW-943 shipped the new defaults in PR #149.
 
 ### DIW-943: Typography in code
 

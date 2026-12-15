@@ -1,5 +1,7 @@
 # Releases, changelog, user guide and desktop e2e on every OS — implementation plan
 
+**Implemented in part · 14 December 2026.** The [release run 49145625074](https://github.com/nasraldin/diwan/actions/runs/49145625074) published [v0.1.0-beta.82](https://github.com/nasraldin/diwan/releases/tag/v0.1.0-beta.82) with 27 assets. The [beta plan](2026-11-26-warm-ci-and-beta.md) now governs publication. Pushes to main produce betas. Stable promotion requires manual dispatch. The original steps below describe the initial rollout. Stable promotion, failure and retry evidence, and the installer warning screenshots still need review.
+
 > Work task by task, in order; steps use checkboxes (`- [ ]`) for tracking. AGENTS.md applies throughout.
 
 **Goal:** The desktop app is proven by e2e on macOS, Linux and Windows; every user-facing merge to `main` ships as a signed, versioned GitHub Release built from `CHANGELOG.md`; a step-by-step user guide with screenshots stays current because the checks enforce it.

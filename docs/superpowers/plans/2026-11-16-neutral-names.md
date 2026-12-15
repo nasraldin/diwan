@@ -6,11 +6,9 @@
 
 **Decision:** [ADR-0022](../../adr/0022-product-name-in-one-place.md) (proposed; the rule is the owner's, 16 November 2026). It answers DIW-899.
 
-**Plan status:** proposed on 16 November 2026. The design system file is already done (below). No code task is approved and nothing in code is changed.
+**Implemented in part · 14 December 2026.** The owner confirmed Diwan on 6 December. [PR #142](https://github.com/nasraldin/diwan/pull/142) shipped the shared configuration in [brand.json](../../../packages/contracts/src/brand.json) and the [typed reader](../../../packages/contracts/src/brand.ts). Desktop packaging reads the name and application ID there. The original field list below is broader than the shipped schema. Reconcile remaining fields with the [roadmap](../../15-roadmap-and-tasks.md#neutral-names-16-november-2026) before implementation. The package scope stays `@diwan`.
 
-**Architecture:** no new container, store or service. One new configuration file, `config/brand.json`, with its schema in `packages/contracts`.
-
-## What exists today
+## Original baseline
 
 Checked on 16 November 2026 against `main` (17254bb): the name appears about 2,360 times in 374 of 969 code and configuration files. The breakdown is in [ADR-0022](../../adr/0022-product-name-in-one-place.md#context).
 
@@ -57,7 +55,7 @@ DIW-919 and DIW-921 do not depend on each other; they touch many of the same fil
 
 ### Files and ownership
 
-`config/brand.json` (new), `packages/contracts` (its schema and a typed reader), tests.
+`packages/contracts/src/brand.json`, `packages/contracts/src/brand.ts` and tests.
 
 ### Interfaces
 

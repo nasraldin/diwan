@@ -9,6 +9,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -178,9 +179,18 @@ func TestRateLimitedRunCheckpointsBeforeItCanBeResumed(t *testing.T) {
 }
 
 func TestRunFailsWhenTheCheckpointHasAnEmptyHandoff(t *testing.T) {
+	checkInvalidHandoff(t, func(path string) error { return os.WriteFile(path, nil, 0o600) }, "0")
+}
+
+func TestR10DeletingTheHandoffFailsTheRun(t *testing.T) {
+	checkInvalidHandoff(t, os.Remove, "")
+}
+
+func checkInvalidHandoff(t *testing.T, change func(string) error, size string) {
+	t.Helper()
 	m, folder, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
 		return func(yield func(adapters.Event, error) bool) {
-			if err := os.WriteFile(filepath.Join(rc.Workdir, "HANDOFF.md"), nil, 0o600); err != nil {
+			if err := change(filepath.Join(rc.Workdir, "HANDOFF.md")); err != nil {
 				yield(nil, err)
 				return
 			}
@@ -193,8 +203,8 @@ func TestRunFailsWhenTheCheckpointHasAnEmptyHandoff(t *testing.T) {
 
 	worktree := folder.WorktreePath("ajrly", run.TaskKey, run.Slug)
 	head := gittest.Git(t, worktree, "rev-parse", "HEAD")
-	if got := gittest.Git(t, worktree, "cat-file", "-s", head+":HANDOFF.md"); got != "0" {
-		t.Fatalf("committed handoff size = %q, want 0", got)
+	if got := gittest.Git(t, worktree, "ls-tree", "--format=%(objectsize)", head, "--", "HANDOFF.md"); got != size {
+		t.Fatalf("committed handoff size = %q, want %q", got, size)
 	}
 	events := readEvents(t, m, run.RunID)
 	if len(events) != 3 ||
@@ -352,15 +362,14 @@ func TestShortensTextPastTheEventLimit(t *testing.T) {
 
 func TestCountsUsageAtTheBoundsAndReportsUsagePastThemAsUsageOutOfRange(t *testing.T) {
 	var logs strings.Builder
-	m, _, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
+	m, _, _ := setupWithLogger(t, script(func(rc adapters.RunContext) adapters.Stream {
 		return func(yield func(adapters.Event, error) bool) {
 			yield(adapters.Usage{InputTokens: 1_000_000_000, OutputTokens: 7, CacheTokens: 0, CostUSD: floatPtr(1), Exact: true}, nil)
 			yield(adapters.Usage{InputTokens: -1, OutputTokens: 0, CacheTokens: 0, CostUSD: floatPtr(1), Exact: true}, nil)
 			_ = os.WriteFile(filepath.Join(rc.Workdir, "HANDOFF.md"), []byte("# Handoff\n\nDone\n"), 0o600)
 			yield(adapters.Finished{Outcome: "succeeded"}, nil)
 		}
-	}))
-	m.log = slog.New(slog.NewTextHandler(&logs, nil))
+	}), slog.New(slog.NewTextHandler(&logs, nil)))
 	spec := spec()
 	mustStart(t, m, spec)
 	waitRun(t, m, spec.RunID)
@@ -375,6 +384,38 @@ func TestCountsUsageAtTheBoundsAndReportsUsagePastThemAsUsageOutOfRange(t *testi
 		if event.Type == "error" && strings.Contains(event.payload("message"), "-1") {
 			t.Fatal("the timeline held the raw figure")
 		}
+	}
+}
+
+// The second lookup fails with a message quoting the first injected value.
+type failingLookup struct {
+	keystore.Store
+	value string
+}
+
+func (f failingLookup) Get(_ context.Context, ref string) (string, bool, error) {
+	if ref == "first" {
+		return f.value, true, nil
+	}
+	return "", false, errStream("keychain answered: " + f.value)
+}
+
+func TestR11RunnerLogAndRefusalRedactAnEarlierLookup(t *testing.T) {
+	var logs strings.Builder
+	m, _, _ := setupWithLogger(t, script(nil), slog.New(slog.NewTextHandler(&logs, nil)))
+	const marker = "synthetic-value-for-redaction"
+	m.secrets = failingLookup{Store: m.secrets, value: marker}
+	run := spec()
+	run.Secrets = []channel.RunSecret{{Env: "FIRST_KEY", Ref: "first"}, {Env: "SECOND_KEY", Ref: "second"}}
+	got, err := m.Start(t.Context(), run)
+	if err != nil || got == nil || got.Code != "runner_failed" {
+		t.Fatal("expected a runner_failed refusal")
+	}
+	if !strings.Contains(logs.String(), "run could not start") {
+		t.Fatal("missing startup failure log")
+	}
+	if strings.Contains(logs.String(), marker) || strings.Contains(got.Message, marker) {
+		t.Fatal("the log or refusal included an injected value")
 	}
 }
 
@@ -491,13 +532,50 @@ func TestClosesRunsAPreviousRunnerProcessLeftOpenAsFailedAndRetryable(t *testing
 	}
 }
 
-func TestR6AStopWhileTheRunIsStillStartingLandsAndTheAgentNeverStarts(t *testing.T) {
+func TestR5TwoStartsOfTheSameRunGiveOneRunAndOneSequence(t *testing.T) {
+	checkStartingRun(t, func(m *Manager, run *channel.RunSpec) {
+		mustStart(t, m, run)
+	})
+}
+
+func TestR13SendingWhileStartingRefusesTheMessageWithoutAborting(t *testing.T) {
+	checkStartingRun(t, func(m *Manager, run *channel.RunSpec) {
+		got, err := m.Send(t.Context(), run.RunID, "continue")
+		if err != nil || got == nil || got.Code != "run_not_ready" {
+			t.Fatalf("send while starting: %v %v", got, err)
+		}
+	})
+}
+
+func checkStartingRun(t *testing.T, action func(*Manager, *channel.RunSpec)) {
+	t.Helper()
+	var starts atomic.Int32
+	m, _, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
+		starts.Add(1)
+		return success(rc)
+	}))
+	run, finish := startBehindGate(t, m)
+	action(m, run)
+	if got := finish(); got != nil {
+		t.Fatal(got)
+	}
+	waitRun(t, m, run.RunID)
+	events := readEvents(t, m, run.RunID)
+	if starts.Load() != 1 || len(events) == 0 || events[len(events)-1].payload("outcome") != "succeeded" {
+		t.Fatalf("starts = %d, events = %+v", starts.Load(), events)
+	}
+	for i, event := range events {
+		if int(event.Seq) != i {
+			t.Fatalf("seqs = %+v", events)
+		}
+	}
+}
+
+func startBehindGate(t *testing.T, m *Manager) (*channel.RunSpec, func() *channel.RunnerCommandError) {
+	t.Helper()
 	release := make(chan struct{})
-	starts := 0
-	m, _, _ := setup(t, &fakeAdapter{startFn: func(context.Context, adapters.RunSpec, adapters.RunContext) adapters.Stream {
-		starts++
-		return nil
-	}})
+	unblock := sync.OnceFunc(func() { close(release) })
+	t.Cleanup(unblock)
 	m.secrets = blockingStore{release: release, value: "sk-test-0123456789abcdef"}
 	spec := spec()
 	spec.Secrets = []channel.RunSecret{{Env: "PROVIDER_KEY", Ref: "claude-api"}}
@@ -510,15 +588,46 @@ func TestR6AStopWhileTheRunIsStillStartingLandsAndTheAgentNeverStarts(t *testing
 		done <- refusal
 	}()
 	waitUntil(t, func() bool { return len(m.ActiveRuns()) == 1 })
-	if refusal, err := m.Stop(t.Context(), spec.RunID); refusal != nil || err != nil {
+	return spec, func() *channel.RunnerCommandError {
+		unblock()
+		return <-done
+	}
+}
+
+func TestR6AStopWhileTheRunIsStillStartingLandsAndTheAgentNeverStarts(t *testing.T) {
+	checkCancelledStart(t, false)
+}
+
+func TestR6ShutdownStopsRunsThatAreStillStarting(t *testing.T) {
+	checkCancelledStart(t, true)
+}
+
+func checkCancelledStart(t *testing.T, shutdown bool) {
+	t.Helper()
+	var starts atomic.Int32
+	m, _, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
+		starts.Add(1)
+		return success(rc)
+	}))
+	run, finish := startBehindGate(t, m)
+	if shutdown {
+		res := m.get(run.RunID)
+		done := make(chan error, 1)
+		go func() { done <- m.Shutdown(t.Context()) }()
+		waitUntil(t, func() bool { return res.ctx.Err() != nil })
+		defer func() {
+			if err := <-done; err != nil {
+				t.Error(err)
+			}
+		}()
+	} else if refusal, err := m.Stop(t.Context(), run.RunID); refusal != nil || err != nil {
 		t.Fatal(refusal, err)
 	}
-	close(release)
-	if got := <-done; got == nil || got.Code != "invalid_run" {
+	if got := finish(); got == nil || got.Code != "invalid_run" {
 		t.Fatalf("start result %v", got)
 	}
-	if starts != 0 {
-		t.Fatalf("adapter starts = %d", starts)
+	if got := starts.Load(); got != 0 {
+		t.Fatalf("adapter starts = %d", got)
 	}
 }
 
@@ -557,6 +666,59 @@ func TestR1ShutdownPausesARunningRunAndSaysSoWithPausedRunnerStopping(t *testing
 	if events[len(events)-1].Type != "paused" || events[len(events)-1].payload("reason") != "runner_stopping" {
 		t.Fatalf("events = %+v", events)
 	}
+}
+
+func TestR15CleanupFailureOverridesSuccess(t *testing.T) {
+	groupError := &process.GroupError{PID: 4242}
+	checkCleanupFailure(t, &fakeProc{err: groupError}, nil, "PROCESS_GROUP", groupError.Error())
+}
+
+func TestR15StalledCleanupTerminatesTheRegisteredAgent(t *testing.T) {
+	release := make(chan struct{})
+	t.Cleanup(func() { close(release) })
+	if runtime.GOOS == "windows" {
+		t.Skip("the fixture uses a Unix sleep process")
+	}
+	proc, err := process.Start("/bin/sleep", []string{"120"}, process.Options{Dir: t.TempDir()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _, _ = proc.Terminate(time.Second) })
+	checkCleanupFailure(t, proc, release, "CLEANUP_TIMEOUT", cleanupTimeout)
+	select {
+	case <-proc.Exited():
+	default:
+		t.Fatal("the registered agent was never stopped")
+	}
+}
+
+func checkCleanupFailure(t *testing.T, proc adapters.Stoppable, release <-chan struct{}, code, message string) {
+	t.Helper()
+	m, _, _ := setup(t, script(func(rc adapters.RunContext) adapters.Stream {
+		rc.Register(proc)
+		return func(yield func(adapters.Event, error) bool) {
+			success(rc)(yield)
+			if release != nil {
+				<-release
+			}
+		}
+	}))
+	if release != nil {
+		m.closeWait = 200 * time.Millisecond
+	}
+	run := spec()
+	mustStart(t, m, run)
+	waitRun(t, m, run.RunID)
+	events := readEvents(t, m, run.RunID)
+	if len(events) == 0 || events[len(events)-1].payload("outcome") != "failed" {
+		t.Fatal("cleanup failure did not fail the run")
+	}
+	for _, e := range events {
+		if e.Type == "error" && e.payload("code") == code && e.payload("message") == message {
+			return
+		}
+	}
+	t.Fatalf("missing cleanup error %s", code)
 }
 
 func TestR19AnAdapterWhoseStreamCannotEvenOpenStillHasItsAgentEnded(t *testing.T) {
@@ -761,13 +923,16 @@ func (a *fakeAdapter) Stop(id string) error {
 	return nil
 }
 
-type fakeProc struct{ on func() }
+type fakeProc struct {
+	on  func()
+	err error
+}
 
 func (p *fakeProc) Terminate(time.Duration) (process.ExitStatus, error) {
 	if p.on != nil {
 		p.on()
 	}
-	return process.ExitStatus{}, nil
+	return process.ExitStatus{}, p.err
 }
 
 type streamError struct{ message string }
@@ -808,6 +973,11 @@ func success(rc adapters.RunContext) adapters.Stream {
 
 func setup(t *testing.T, adapter *fakeAdapter) (*Manager, *home.Folder, string) {
 	t.Helper()
+	return setupWithLogger(t, adapter, slog.New(slog.DiscardHandler))
+}
+
+func setupWithLogger(t *testing.T, adapter *fakeAdapter, logger *slog.Logger) (*Manager, *home.Folder, string) {
+	t.Helper()
 	if runtime.GOOS == "windows" {
 		t.Skip("sandbox tests use a Unix shell and links")
 	}
@@ -837,7 +1007,7 @@ func setup(t *testing.T, adapter *fakeAdapter) (*Manager, *home.Folder, string) 
 	mgr, err := New(Config{
 		Env: runner.RunsEnv{
 			Home: folder, Outbox: box, Secrets: keystore.NewFileStore(folder.KeyFolder()),
-			Logger: slog.New(slog.DiscardHandler), MachineName: "Test Machine", MaxConcurrency: 2,
+			Logger: logger, MachineName: "Test Machine", MaxConcurrency: 2,
 		},
 		Adapters: []adapters.Adapter{adapter},
 	})

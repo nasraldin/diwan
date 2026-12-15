@@ -6,7 +6,7 @@
 
 **Spec:** [desktop shell](../../platform/desktop-shell.md) (FR-118, FR-119). Decisions: [ADR-0029](../../adr/0029-thin-desktop-shell.md), [ADR-0030](../../adr/0030-standalone-notch-process.md), [ADR-0031](../../adr/0031-release-1-scope.md). Diagram: [clients, node and runners](../../architecture/node-architecture.md#clients-node-and-runners).
 
-**Plan status:** proposed on 21 November 2026 from the owner's decisions of 20–21 November; the records it rests on were accepted on 22 November 2026 (DIW-948). No implementation task is approved yet and nothing is built. DIW-995 is design work and can start at once; the rest wait for the tasks of the [migration plan](2026-11-21-go-node-migration.md) named in their dependencies.
+**Proposed · reviewed 14 December 2026.** ADR-0029–0031 were accepted on 22 November. The desktop already connects to the local node ([PR #131](https://github.com/nasraldin/diwan/pull/131)). The [generated client migration](2026-11-21-go-node-migration.md#diw-976-the-desktop-main-process-uses-the-generated-client) remains proposed and precedes DIW-996, DIW-1000 and DIW-1002.
 
 **Architecture:** no new store or service. The shell is the existing Electron main process and page with less in it; the Notch is a second process of the same runtime; the web client is the same interface served by the node.
 
@@ -15,11 +15,11 @@
 | Area | Today | Source |
 |---|---|---|
 | Sandbox, content policy, tokens outside the page, route allow-list, hardened flags | Built | `apps/desktop/src/main`, [03 §2.7c](../../03-architecture.md) |
-| Control plane, session and event stream inside the app | Built; leaving in DIW-975 and DIW-976 | `apps/desktop/src/control-plane`, `main` |
+| Local node connection | DIW-975 removed the embedded control plane. Session and stream handling remain in Electron until DIW-976 | `apps/desktop/src/node`, `apps/desktop/src/main` |
 | Desktop on macOS, Linux and Windows with e2e in virtual machines | Built (DIW-889, DIW-890) | `scripts/e2e` |
-| Signed installers | Built (DIW-927) | release workflow |
-| The Notch | Specified as a window of the desktop app; not built | [22](../../22-diwan-notch.md), [Notch plan](2026-11-08-notch-native-implementation.md) |
-| Web client | Planned (DIW-503); how it reaches the API is open (DIW-882) | [15](../../15-roadmap-and-tasks.md) |
+| Desktop installers and packages | Beta published (DIW-927). Stable promotion pending | [beta.82](https://github.com/nasraldin/diwan/releases/tag/v0.1.0-beta.82) |
+| The Notch | Planned as a standalone process under ADR-0030 | [22](../../22-diwan-notch.md), [Notch plan](2026-11-08-notch-native-implementation.md) |
+| Web client | Planned for release 1, served by the node (DIW-1006) | [15](../../15-roadmap-and-tasks.md) |
 | Performance budgets | None | — |
 
 ## Global constraints

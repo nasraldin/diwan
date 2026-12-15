@@ -4324,6 +4324,10 @@ describe("desktop shell", () => {
     const pause = row.getByRole("button", { name: copy["run.action.pause"], exact: true });
     await filter(copy["agents.filter.active"]).click();
     await pause.waitFor();
+    // Pause is available during startup, before the runner's first event reaches the node.
+    await expect
+      .poll(async () => Run.parse(await apiJson(`/v1/runs/${id}`)).state, { timeout: 30_000 })
+      .toBe("running");
 
     refusedPauses.add(id);
     await pause.click();
