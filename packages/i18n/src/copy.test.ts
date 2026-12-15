@@ -55,6 +55,25 @@ const allowedLatin = new Set([
   "txt",
 ]);
 
+// Only the site catalogs mention these agent, installer and processor names.
+const siteLatin = new Set([
+  ...allowedLatin,
+  "Claude",
+  "Code",
+  "Codex",
+  // Desktop platforms, package formats and processor names on the downloads page.
+  "Apple",
+  "silicon",
+  "macOS",
+  "Windows",
+  "x64",
+  "Arm64",
+  "Arm",
+  "Debian",
+  "Ubuntu",
+  "AppImage",
+]);
+
 const LRI = "\u2066";
 const FSI = "\u2068";
 const PDI = "\u2069";
@@ -98,7 +117,8 @@ describe("Arabic copy (docs/19 §4)", () => {
       const latin = (ar.match(/[0-9]*[A-Za-z][\w./:–-]*/g) ?? []).map((word) =>
         word.replace(/[.:]+$/, ""),
       );
-      for (const word of latin) expect(allowedLatin, `“${word}”`).toContain(word);
+      const names = key.startsWith("site.") ? siteLatin : allowedLatin;
+      for (const word of latin) expect(names, `“${word}”`).toContain(word);
     });
 
     it("never joins an Arabic letter to a Latin word", () => {

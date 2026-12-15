@@ -32914,6 +32914,1651 @@
       "expected": "Walk through workspace setup"
     },
     {
+      "id": "en site.features",
+      "locale": "en-GB",
+      "message": "Features",
+      "args": {},
+      "expected": "Features"
+    },
+    {
+      "id": "en site.tour",
+      "locale": "en-GB",
+      "message": "Product tour",
+      "args": {},
+      "expected": "Product tour"
+    },
+    {
+      "id": "en site.editions",
+      "locale": "en-GB",
+      "message": "Editions",
+      "args": {},
+      "expected": "Editions"
+    },
+    {
+      "id": "en site.guide",
+      "locale": "en-GB",
+      "message": "Get started",
+      "args": {},
+      "expected": "Get started"
+    },
+    {
+      "id": "en site.privacy",
+      "locale": "en-GB",
+      "message": "Privacy",
+      "args": {},
+      "expected": "Privacy"
+    },
+    {
+      "id": "en site.faq",
+      "locale": "en-GB",
+      "message": "FAQ",
+      "args": {},
+      "expected": "FAQ"
+    },
+    {
+      "id": "en site.download",
+      "locale": "en-GB",
+      "message": "Download beta",
+      "args": {},
+      "expected": "Download beta"
+    },
+    {
+      "id": "en site.source",
+      "locale": "en-GB",
+      "message": "View on GitHub",
+      "args": {},
+      "expected": "View on GitHub"
+    },
+    {
+      "id": "en site.theme",
+      "locale": "en-GB",
+      "message": "Dark theme",
+      "args": {},
+      "expected": "Dark theme"
+    },
+    {
+      "id": "en site.menu",
+      "locale": "en-GB",
+      "message": "Menu",
+      "args": {},
+      "expected": "Menu"
+    },
+    {
+      "id": "en site.language",
+      "locale": "en-GB",
+      "message": "English",
+      "args": {},
+      "expected": "English"
+    },
+    {
+      "id": "en site.beta",
+      "locale": "en-GB",
+      "message": "Desktop beta",
+      "args": {},
+      "expected": "Desktop beta"
+    },
+    {
+      "id": "en site.headline",
+      "locale": "en-GB",
+      "message": "Your coding agents,",
+      "args": {},
+      "expected": "Your coding agents,"
+    },
+    {
+      "id": "en site.accent",
+      "locale": "en-GB",
+      "message": "one workspace.",
+      "args": {},
+      "expected": "one workspace."
+    },
+    {
+      "id": "en site.intro",
+      "locale": "en-GB",
+      "message": "Bring Claude Code and Codex together on your machine. Follow every change and track usage from one desktop app.",
+      "args": {},
+      "expected": "Bring Claude Code and Codex together on your machine. Follow every change and track usage from one desktop app."
+    },
+    {
+      "id": "en site.home",
+      "locale": "en-GB",
+      "message": "Home",
+      "args": {},
+      "expected": "Home"
+    },
+    {
+      "id": "en site.timeline",
+      "locale": "en-GB",
+      "message": "Timeline",
+      "args": {},
+      "expected": "Timeline"
+    },
+    {
+      "id": "en site.terminal",
+      "locale": "en-GB",
+      "message": "Terminal",
+      "args": {},
+      "expected": "Terminal"
+    },
+    {
+      "id": "en site.usage",
+      "locale": "en-GB",
+      "message": "Usage",
+      "args": {},
+      "expected": "Usage"
+    },
+    {
+      "id": "en site.expand",
+      "locale": "en-GB",
+      "message": "Enlarge screenshot",
+      "args": {},
+      "expected": "Enlarge screenshot"
+    },
+    {
+      "id": "en site.close",
+      "locale": "en-GB",
+      "message": "Close",
+      "args": {},
+      "expected": "Close"
+    },
+    {
+      "id": "en site.homeAlt",
+      "locale": "en-GB",
+      "message": "Home shows active runs and the accounts in use today.",
+      "args": {},
+      "expected": "Home shows active runs and the accounts in use today."
+    },
+    {
+      "id": "en site.timelineAlt",
+      "locale": "en-GB",
+      "message": "Follow a run from its first file read to the tests it writes.",
+      "args": {},
+      "expected": "Follow a run from its first file read to the tests it writes."
+    },
+    {
+      "id": "en site.terminalAlt",
+      "locale": "en-GB",
+      "message": "Read the command output alongside the run details.",
+      "args": {},
+      "expected": "Read the command output alongside the run details."
+    },
+    {
+      "id": "en site.usageAlt",
+      "locale": "en-GB",
+      "message": "Compare token counts and costs by account for today.",
+      "args": {},
+      "expected": "Compare token counts and costs by account for today."
+    },
+    {
+      "id": "en site.expectTitle",
+      "locale": "en-GB",
+      "message": "What can you expect from Diwan?",
+      "args": {},
+      "expected": "What can you expect from Diwan?"
+    },
+    {
+      "id": "en site.inControl",
+      "locale": "en-GB",
+      "message": "In control",
+      "args": {},
+      "expected": "In control"
+    },
+    {
+      "id": "en site.inControlBody",
+      "locale": "en-GB",
+      "message": "Use Claude Code and Codex side by side. Review their commands, test results and file changes in one place.",
+      "args": {},
+      "expected": "Use Claude Code and Codex side by side. Review their commands, test results and file changes in one place."
+    },
+    {
+      "id": "en site.personal",
+      "locale": "en-GB",
+      "message": "Personal",
+      "args": {},
+      "expected": "Personal"
+    },
+    {
+      "id": "en site.personalBody",
+      "locale": "en-GB",
+      "message": "Work in English or Arabic. Choose the theme and font that feel right on each computer.",
+      "args": {},
+      "expected": "Work in English or Arabic. Choose the theme and font that feel right on each computer."
+    },
+    {
+      "id": "en site.private",
+      "locale": "en-GB",
+      "message": "Private",
+      "args": {},
+      "expected": "Private"
+    },
+    {
+      "id": "en site.privateBody",
+      "locale": "en-GB",
+      "message": "Your local workspace stays on your computer. See what a cloud agent may share with its provider.",
+      "args": {},
+      "expected": "Your local workspace stays on your computer. See what a cloud agent may share with its provider."
+    },
+    {
+      "id": "en site.featureTitle",
+      "locale": "en-GB",
+      "message": "Everything you need.",
+      "args": {},
+      "expected": "Everything you need."
+    },
+    {
+      "id": "en site.featureEnd",
+      "locale": "en-GB",
+      "message": "Nothing you didn’t ask for.",
+      "args": {},
+      "expected": "Nothing you didn’t ask for."
+    },
+    {
+      "id": "en site.local",
+      "locale": "en-GB",
+      "message": "Start in a local folder",
+      "args": {},
+      "expected": "Start in a local folder"
+    },
+    {
+      "id": "en site.localBody",
+      "locale": "en-GB",
+      "message": "Choose a folder, pick an installed agent and describe the change you want. Each run gets its own Git worktree.",
+      "args": {},
+      "expected": "Choose a folder, pick an installed agent and describe the change you want. Each run gets its own Git worktree."
+    },
+    {
+      "id": "en site.watch",
+      "locale": "en-GB",
+      "message": "Follow the work live",
+      "args": {},
+      "expected": "Follow the work live"
+    },
+    {
+      "id": "en site.watchBody",
+      "locale": "en-GB",
+      "message": "See active runs on Home. Open a timeline to inspect commands, read terminal output and check which files changed.",
+      "args": {},
+      "expected": "See active runs on Home. Open a timeline to inspect commands, read terminal output and check which files changed."
+    },
+    {
+      "id": "en site.controls",
+      "locale": "en-GB",
+      "message": "Take control at any time",
+      "args": {},
+      "expected": "Take control at any time"
+    },
+    {
+      "id": "en site.controlsBody",
+      "locale": "en-GB",
+      "message": "Pause a run while you check a change. Resume when ready, retry a failed run or stop it altogether.",
+      "args": {},
+      "expected": "Pause a run while you check a change. Resume when ready, retry a failed run or stop it altogether."
+    },
+    {
+      "id": "en site.spend",
+      "locale": "en-GB",
+      "message": "Check today’s usage",
+      "args": {},
+      "expected": "Check today’s usage"
+    },
+    {
+      "id": "en site.spendBody",
+      "locale": "en-GB",
+      "message": "Compare tokens and costs across accounts. See when an agent pauses because it reached a provider limit.",
+      "args": {},
+      "expected": "Compare tokens and costs across accounts. See when an agent pauses because it reached a provider limit."
+    },
+    {
+      "id": "en site.setup",
+      "locale": "en-GB",
+      "message": "Keep work on your machine",
+      "args": {},
+      "expected": "Keep work on your machine"
+    },
+    {
+      "id": "en site.setupBody",
+      "locale": "en-GB",
+      "message": "Create an owner account and a workspace. The local node keeps running when you close the app.",
+      "args": {},
+      "expected": "Create an owner account and a workspace. The local node keeps running when you close the app."
+    },
+    {
+      "id": "en site.locale",
+      "locale": "en-GB",
+      "message": "Work in either language",
+      "args": {},
+      "expected": "Work in either language"
+    },
+    {
+      "id": "en site.localeBody",
+      "locale": "en-GB",
+      "message": "Switch between English and Arabic, choose a light or dark theme and choose a font for each computer.",
+      "args": {},
+      "expected": "Switch between English and Arabic, choose a light or dark theme and choose a font for each computer."
+    },
+    {
+      "id": "en site.next",
+      "locale": "en-GB",
+      "message": "Explore the roadmap",
+      "args": {},
+      "expected": "Explore the roadmap"
+    },
+    {
+      "id": "en site.editionTitle",
+      "locale": "en-GB",
+      "message": "What’s in each edition?",
+      "args": {},
+      "expected": "What’s in each edition?"
+    },
+    {
+      "id": "en site.community",
+      "locale": "en-GB",
+      "message": "Community",
+      "args": {},
+      "expected": "Community"
+    },
+    {
+      "id": "en site.enterprise",
+      "locale": "en-GB",
+      "message": "Enterprise",
+      "args": {},
+      "expected": "Enterprise"
+    },
+    {
+      "id": "en site.current",
+      "locale": "en-GB",
+      "message": "Available in the desktop beta",
+      "args": {},
+      "expected": "Available in the desktop beta"
+    },
+    {
+      "id": "en site.currentBody",
+      "locale": "en-GB",
+      "message": "The free, open-source edition supports one owner today. Set up a workspace, use local agents, inspect changes and track usage.",
+      "args": {},
+      "expected": "The free, open-source edition supports one owner today. Set up a workspace, use local agents, inspect changes and track usage."
+    },
+    {
+      "id": "en site.future",
+      "locale": "en-GB",
+      "message": "Planned for Community",
+      "args": {},
+      "expected": "Planned for Community"
+    },
+    {
+      "id": "en site.planA",
+      "locale": "en-GB",
+      "message": "Team access, project boards, task dependencies, approvals and a built-in assistant.",
+      "args": {},
+      "expected": "Team access, project boards, task dependencies, approvals and a built-in assistant."
+    },
+    {
+      "id": "en site.planB",
+      "locale": "en-GB",
+      "message": "Automatic agent assignment and handoff, policy controls, isolated environments and independent review.",
+      "args": {},
+      "expected": "Automatic agent assignment and handoff, policy controls, isolated environments and independent review."
+    },
+    {
+      "id": "en site.planC",
+      "locale": "en-GB",
+      "message": "Code and architecture analysis, database tools, quality checks, release management, integrations and migration.",
+      "args": {},
+      "expected": "Code and architecture analysis, database tools, quality checks, release management, integrations and migration."
+    },
+    {
+      "id": "en site.enterpriseBody",
+      "locale": "en-GB",
+      "message": "Planned optional commercial modules cover organisation-wide identity, governance, fleet management, compliance, portfolio reporting and support. Community will work independently without limits on team size or project count.",
+      "args": {},
+      "expected": "Planned optional commercial modules cover organisation-wide identity, governance, fleet management, compliance, portfolio reporting and support. Community will work independently without limits on team size or project count."
+    },
+    {
+      "id": "en site.roadmap",
+      "locale": "en-GB",
+      "message": "Full delivery plan",
+      "args": {},
+      "expected": "Full delivery plan"
+    },
+    {
+      "id": "en site.install",
+      "locale": "en-GB",
+      "message": "Get the desktop beta",
+      "args": {},
+      "expected": "Get the desktop beta"
+    },
+    {
+      "id": "en site.installBody",
+      "locale": "en-GB",
+      "message": "Download the installer for your computer, then follow the installation guide for your system.",
+      "args": {},
+      "expected": "Download the installer for your computer, then follow the installation guide for your system."
+    },
+    {
+      "id": "en site.release",
+      "locale": "en-GB",
+      "message": "Open beta release",
+      "args": {},
+      "expected": "Open beta release"
+    },
+    {
+      "id": "en site.first",
+      "locale": "en-GB",
+      "message": "Your first run",
+      "args": {},
+      "expected": "Your first run"
+    },
+    {
+      "id": "en site.firstBody",
+      "locale": "en-GB",
+      "message": "On first launch, choose the local node and stay connected while it downloads its components. Create your owner account and workspace. Sign in to your agent’s command-line tool, then start a run in a local folder.",
+      "args": {},
+      "expected": "On first launch, choose the local node and stay connected while it downloads its components. Create your owner account and workspace. Sign in to your agent’s command-line tool, then start a run in a local folder."
+    },
+    {
+      "id": "en site.docs",
+      "locale": "en-GB",
+      "message": "User guide",
+      "args": {},
+      "expected": "User guide"
+    },
+    {
+      "id": "en site.offline",
+      "locale": "en-GB",
+      "message": "Can I work offline?",
+      "args": {},
+      "expected": "Can I work offline?"
+    },
+    {
+      "id": "en site.offlineBody",
+      "locale": "en-GB",
+      "message": "The node works locally. Initial setup needs internet access, and cloud agents still need a connection to their provider.",
+      "args": {},
+      "expected": "The node works locally. Initial setup needs internet access, and cloud agents still need a connection to their provider."
+    },
+    {
+      "id": "en site.cost",
+      "locale": "en-GB",
+      "message": "Do I need an agent account?",
+      "args": {},
+      "expected": "Do I need an agent account?"
+    },
+    {
+      "id": "en site.costBody",
+      "locale": "en-GB",
+      "message": "Yes. Sign in with your existing account. Your provider’s pricing and usage limits apply.",
+      "args": {},
+      "expected": "Yes. Sign in with your existing account. Your provider’s pricing and usage limits apply."
+    },
+    {
+      "id": "en site.team",
+      "locale": "en-GB",
+      "message": "Can I invite my team?",
+      "args": {},
+      "expected": "Can I invite my team?"
+    },
+    {
+      "id": "en site.teamBody",
+      "locale": "en-GB",
+      "message": "The beta supports a single owner. Shared projects and team access are planned for Community.",
+      "args": {},
+      "expected": "The beta supports a single owner. Shared projects and team access are planned for Community."
+    },
+    {
+      "id": "en site.security",
+      "locale": "en-GB",
+      "message": "Security policy",
+      "args": {},
+      "expected": "Security policy"
+    },
+    {
+      "id": "en site.license",
+      "locale": "en-GB",
+      "message": "Licence",
+      "args": {},
+      "expected": "Licence"
+    },
+    {
+      "id": "en site.chooseOS",
+      "locale": "en-GB",
+      "message": "Choose a platform",
+      "args": {},
+      "expected": "Choose a platform"
+    },
+    {
+      "id": "en site.diwanFor",
+      "locale": "en-GB",
+      "message": "Diwan for",
+      "args": {},
+      "expected": "Diwan for"
+    },
+    {
+      "id": "en site.downloadDiwan",
+      "locale": "en-GB",
+      "message": "Download Diwan",
+      "args": {},
+      "expected": "Download Diwan"
+    },
+    {
+      "id": "en site.ownTitle",
+      "locale": "en-GB",
+      "message": "Your workspace belongs to you.",
+      "args": {},
+      "expected": "Your workspace belongs to you."
+    },
+    {
+      "id": "en site.ownBody",
+      "locale": "en-GB",
+      "message": "Start in a local folder and choose which agent can work on your code.",
+      "args": {},
+      "expected": "Start in a local folder and choose which agent can work on your code."
+    },
+    {
+      "id": "en site.macLead",
+      "locale": "en-GB",
+      "message": "Open a local project on your Mac and give each agent its own Git worktree.",
+      "args": {},
+      "expected": "Open a local project on your Mac and give each agent its own Git worktree."
+    },
+    {
+      "id": "en site.winLead",
+      "locale": "en-GB",
+      "message": "Follow your agents on Windows. See active runs, review changes and pause work from one place.",
+      "args": {},
+      "expected": "Follow your agents on Windows. See active runs, review changes and pause work from one place."
+    },
+    {
+      "id": "en site.linuxLead",
+      "locale": "en-GB",
+      "message": "Inspect commands and terminal output as your agents work on Linux.",
+      "args": {},
+      "expected": "Inspect commands and terminal output as your agents work on Linux."
+    },
+    {
+      "id": "en site.iosPlanLead",
+      "locale": "en-GB",
+      "message": "The iPhone and iPad designs bring run updates and approval requests to your inbox.",
+      "args": {},
+      "expected": "The iPhone and iPad designs bring run updates and approval requests to your inbox."
+    },
+    {
+      "id": "en site.androidPlanLead",
+      "locale": "en-GB",
+      "message": "The Android concept brings the run timeline to phones and tablets.",
+      "args": {},
+      "expected": "The Android concept brings the run timeline to phones and tablets."
+    },
+    {
+      "id": "en site.onHold",
+      "locale": "en-GB",
+      "message": "On hold",
+      "args": {},
+      "expected": "On hold"
+    },
+    {
+      "id": "en site.allDownloads",
+      "locale": "en-GB",
+      "message": "All downloads",
+      "args": {},
+      "expected": "All downloads"
+    },
+    {
+      "id": "en site.deskPreview",
+      "locale": "en-GB",
+      "message": "Desktop preview",
+      "args": {},
+      "expected": "Desktop preview"
+    },
+    {
+      "id": "en site.mobilePreview",
+      "locale": "en-GB",
+      "message": "Mobile concept",
+      "args": {},
+      "expected": "Mobile concept"
+    },
+    {
+      "id": "en site.downloads",
+      "locale": "en-GB",
+      "message": "Downloads",
+      "args": {},
+      "expected": "Downloads"
+    },
+    {
+      "id": "en site.choose",
+      "locale": "en-GB",
+      "message": "Choose your",
+      "args": {},
+      "expected": "Choose your"
+    },
+    {
+      "id": "en site.platform",
+      "locale": "en-GB",
+      "message": "platform.",
+      "args": {},
+      "expected": "platform."
+    },
+    {
+      "id": "en site.downloadIntro",
+      "locale": "en-GB",
+      "message": "Get the open-source desktop beta for your computer. Choose the installer that matches your processor.",
+      "args": {},
+      "expected": "Get the open-source desktop beta for your computer. Choose the installer that matches your processor."
+    },
+    {
+      "id": "en site.notes",
+      "locale": "en-GB",
+      "message": "Release notes",
+      "args": {},
+      "expected": "Release notes"
+    },
+    {
+      "id": "en site.releases",
+      "locale": "en-GB",
+      "message": "All releases",
+      "args": {},
+      "expected": "All releases"
+    },
+    {
+      "id": "en site.checksums",
+      "locale": "en-GB",
+      "message": "Checksums",
+      "args": {},
+      "expected": "Checksums"
+    },
+    {
+      "id": "en site.detected",
+      "locale": "en-GB",
+      "message": "Your system",
+      "args": {},
+      "expected": "Your system"
+    },
+    {
+      "id": "en site.macReq",
+      "locale": "en-GB",
+      "message": "Apple silicon · macOS 13.5 or later",
+      "args": {},
+      "expected": "Apple silicon · macOS 13.5 or later"
+    },
+    {
+      "id": "en site.winReq",
+      "locale": "en-GB",
+      "message": "Windows 11 · Administrator approval required",
+      "args": {},
+      "expected": "Windows 11 · Administrator approval required"
+    },
+    {
+      "id": "en site.linuxReq",
+      "locale": "en-GB",
+      "message": "Graphical desktop with an unlocked keyring",
+      "args": {},
+      "expected": "Graphical desktop with an unlocked keyring"
+    },
+    {
+      "id": "en site.macHelp",
+      "locale": "en-GB",
+      "message": "Open the disk image and drag the app into Applications. Eject the disk image before opening the app.",
+      "args": {},
+      "expected": "Open the disk image and drag the app into Applications. Eject the disk image before opening the app."
+    },
+    {
+      "id": "en site.winHelp",
+      "locale": "en-GB",
+      "message": "Choose x64 for most PCs or Arm64 for an Arm processor. The beta installer is unsigned.",
+      "args": {},
+      "expected": "Choose x64 for most PCs or Arm64 for an Arm processor. The beta installer is unsigned."
+    },
+    {
+      "id": "en site.linuxHelp",
+      "locale": "en-GB",
+      "message": "Use the Debian package on Debian or Ubuntu. For other distributions, choose AppImage.",
+      "args": {},
+      "expected": "Use the Debian package on Debian or Ubuntu. For other distributions, choose AppImage."
+    },
+    {
+      "id": "en site.installGuide",
+      "locale": "en-GB",
+      "message": "Installation guide",
+      "args": {},
+      "expected": "Installation guide"
+    },
+    {
+      "id": "en site.afterDownload",
+      "locale": "en-GB",
+      "message": "After downloading",
+      "args": {},
+      "expected": "After downloading"
+    },
+    {
+      "id": "en site.pauseTour",
+      "locale": "en-GB",
+      "message": "Pause slideshow",
+      "args": {},
+      "expected": "Pause slideshow"
+    },
+    {
+      "id": "en site.playTour",
+      "locale": "en-GB",
+      "message": "Play slideshow",
+      "args": {},
+      "expected": "Play slideshow"
+    },
+    {
+      "id": "en site.planned",
+      "locale": "en-GB",
+      "message": "Planned",
+      "args": {},
+      "expected": "Planned"
+    },
+    {
+      "id": "en site.iosPlan",
+      "locale": "en-GB",
+      "message": "The app for iPhone and iPad is planned. Downloads are not available yet.",
+      "args": {},
+      "expected": "The app for iPhone and iPad is planned. Downloads are not available yet."
+    },
+    {
+      "id": "en site.androidPlan",
+      "locale": "en-GB",
+      "message": "The phone and tablet app is on hold. There’s no download yet.",
+      "args": {},
+      "expected": "The phone and tablet app is on hold. There’s no download yet."
+    },
+    {
+      "id": "en site.notesIntro",
+      "locale": "en-GB",
+      "message": "Follow the desktop beta from one release to the next. The newest update comes first.",
+      "args": {},
+      "expected": "Follow the desktop beta from one release to the next. The newest update comes first."
+    },
+    {
+      "id": "en site.latestBeta",
+      "locale": "en-GB",
+      "message": "Latest beta",
+      "args": {},
+      "expected": "Latest beta"
+    },
+    {
+      "id": "en site.history",
+      "locale": "en-GB",
+      "message": "Release history",
+      "args": {},
+      "expected": "Release history"
+    },
+    {
+      "id": "en site.verified",
+      "locale": "en-GB",
+      "message": "Verified",
+      "args": {},
+      "expected": "Verified"
+    },
+    {
+      "id": "en site.documentation",
+      "locale": "en-GB",
+      "message": "Documentation",
+      "args": {},
+      "expected": "Documentation"
+    },
+    {
+      "id": "en site.setupLabel",
+      "locale": "en-GB",
+      "message": "Setup",
+      "args": {},
+      "expected": "Setup"
+    },
+    {
+      "id": "en site.shellLabel",
+      "locale": "en-GB",
+      "message": "Desktop",
+      "args": {},
+      "expected": "Desktop"
+    },
+    {
+      "id": "en site.title84",
+      "locale": "en-GB",
+      "message": "Control runs from generated clients",
+      "args": {},
+      "expected": "Control runs from generated clients"
+    },
+    {
+      "id": "en site.summary84",
+      "locale": "en-GB",
+      "message": "Developers can use the generated clients to manage work on the node and see which machines and provider accounts are available.",
+      "args": {},
+      "expected": "Developers can use the generated clients to manage work on the node and see which machines and provider accounts are available."
+    },
+    {
+      "id": "en site.runsLabel",
+      "locale": "en-GB",
+      "message": "Runs",
+      "args": {},
+      "expected": "Runs"
+    },
+    {
+      "id": "en site.runs84",
+      "locale": "en-GB",
+      "message": "Start a run, follow its events, pause it and resume it from a client.",
+      "args": {},
+      "expected": "Start a run, follow its events, pause it and resume it from a client."
+    },
+    {
+      "id": "en site.machinesLabel",
+      "locale": "en-GB",
+      "message": "Machines",
+      "args": {},
+      "expected": "Machines"
+    },
+    {
+      "id": "en site.machines84",
+      "locale": "en-GB",
+      "message": "Register a machine or revoke its access. List machines and provider accounts from the same client.",
+      "args": {},
+      "expected": "Register a machine or revoke its access. List machines and provider accounts from the same client."
+    },
+    {
+      "id": "en site.title83",
+      "locale": "en-GB",
+      "message": "Testing pause and resume",
+      "args": {},
+      "expected": "Testing pause and resume"
+    },
+    {
+      "id": "en site.summary83",
+      "locale": "en-GB",
+      "message": "This beta expands automated tests for the local runner and updates the migration guide. The desktop controls work as before.",
+      "args": {},
+      "expected": "This beta expands automated tests for the local runner and updates the migration guide. The desktop controls work as before."
+    },
+    {
+      "id": "en site.resume83",
+      "locale": "en-GB",
+      "message": "A new test pauses a run and checks that it continues from the saved checkpoint.",
+      "args": {},
+      "expected": "A new test pauses a run and checks that it continues from the saved checkpoint."
+    },
+    {
+      "id": "en site.bounds83",
+      "locale": "en-GB",
+      "message": "Additional tests check that checkpoints respect the boundaries of the isolated workspace.",
+      "args": {},
+      "expected": "Additional tests check that checkpoints respect the boundaries of the isolated workspace."
+    },
+    {
+      "id": "en site.docs83",
+      "locale": "en-GB",
+      "message": "The migration guide now distinguishes completed work from the checks still needed for the local runner.",
+      "args": {},
+      "expected": "The migration guide now distinguishes completed work from the checks still needed for the local runner."
+    },
+    {
+      "id": "en site.title82",
+      "locale": "en-GB",
+      "message": "Setup and recovery on desktop",
+      "args": {},
+      "expected": "Setup and recovery on desktop"
+    },
+    {
+      "id": "en site.summary82",
+      "locale": "en-GB",
+      "message": "This beta helps you secure the owner account and find failed runs from Home.",
+      "args": {},
+      "expected": "This beta helps you secure the owner account and find failed runs from Home."
+    },
+    {
+      "id": "en site.owner82",
+      "locale": "en-GB",
+      "message": "Choose a password and confirm that you saved your recovery codes when you set up the owner account.",
+      "args": {},
+      "expected": "Choose a password and confirm that you saved your recovery codes when you set up the owner account."
+    },
+    {
+      "id": "en site.home82",
+      "locale": "en-GB",
+      "message": "Home lists recent failures. If a control fails, you can retry the action from the app.",
+      "args": {},
+      "expected": "Home lists recent failures. If a control fails, you can retry the action from the app."
+    },
+    {
+      "id": "en site.changelog",
+      "locale": "en-GB",
+      "message": "Changelog",
+      "args": {},
+      "expected": "Changelog"
+    },
+    {
+      "id": "en site.cli",
+      "locale": "en-GB",
+      "message": "CLI",
+      "args": {},
+      "expected": "CLI"
+    },
+    {
+      "id": "en site.cliTitle",
+      "locale": "en-GB",
+      "message": "Your node,",
+      "args": {},
+      "expected": "Your node,"
+    },
+    {
+      "id": "en site.cliAccent",
+      "locale": "en-GB",
+      "message": "in the terminal.",
+      "args": {},
+      "expected": "in the terminal."
+    },
+    {
+      "id": "en site.cliIntro",
+      "locale": "en-GB",
+      "message": "Inspect the local node, read logs and check the installation with the same program that powers the desktop app.",
+      "args": {},
+      "expected": "Inspect the local node, read logs and check the installation with the same program that powers the desktop app."
+    },
+    {
+      "id": "en site.getCli",
+      "locale": "en-GB",
+      "message": "Download the CLI",
+      "args": {},
+      "expected": "Download the CLI"
+    },
+    {
+      "id": "en site.firstCommand",
+      "locale": "en-GB",
+      "message": "Your first command",
+      "args": {},
+      "expected": "Your first command"
+    },
+    {
+      "id": "en site.getBinary",
+      "locale": "en-GB",
+      "message": "Choose your system and processor. Extract the archive and put the executable in a directory on your command search path.",
+      "args": {},
+      "expected": "Choose your system and processor. Extract the archive and put the executable in a directory on your command search path."
+    },
+    {
+      "id": "en site.checkVersion",
+      "locale": "en-GB",
+      "message": "Use the version command to check the executable. To use the service commands, finish local setup in the desktop app first.",
+      "args": {},
+      "expected": "Use the version command to check the executable. To use the service commands, finish local setup in the desktop app first."
+    },
+    {
+      "id": "en site.cmds",
+      "locale": "en-GB",
+      "message": "Command reference",
+      "args": {},
+      "expected": "Command reference"
+    },
+    {
+      "id": "en site.cmdIntro",
+      "locale": "en-GB",
+      "message": "These commands work even when the local node is stopped.",
+      "args": {},
+      "expected": "These commands work even when the local node is stopped."
+    },
+    {
+      "id": "en site.versionCmd",
+      "locale": "en-GB",
+      "message": "Print the installed version.",
+      "args": {},
+      "expected": "Print the installed version."
+    },
+    {
+      "id": "en site.statusCmd",
+      "locale": "en-GB",
+      "message": "Check the service and installation state.",
+      "args": {},
+      "expected": "Check the service and installation state."
+    },
+    {
+      "id": "en site.doctorCmd",
+      "locale": "en-GB",
+      "message": "Inspect the installation and diagnostic records on disk.",
+      "args": {},
+      "expected": "Inspect the installation and diagnostic records on disk."
+    },
+    {
+      "id": "en site.logsCmd",
+      "locale": "en-GB",
+      "message": "Read the default node log. Check for private information before sharing it.",
+      "args": {},
+      "expected": "Read the default node log. Check for private information before sharing it."
+    },
+    {
+      "id": "en site.startCmd",
+      "locale": "en-GB",
+      "message": "Start the installed node service.",
+      "args": {},
+      "expected": "Start the installed node service."
+    },
+    {
+      "id": "en site.stopCmd",
+      "locale": "en-GB",
+      "message": "Stop the local service. Connected apps will lose access until it restarts.",
+      "args": {},
+      "expected": "Stop the local service. Connected apps will lose access until it restarts."
+    },
+    {
+      "id": "en site.copyCommand",
+      "locale": "en-GB",
+      "message": "Copy command",
+      "args": {},
+      "expected": "Copy command"
+    },
+    {
+      "id": "en site.copied",
+      "locale": "en-GB",
+      "message": "Copied",
+      "args": {},
+      "expected": "Copied"
+    },
+    {
+      "id": "en site.copyManually",
+      "locale": "en-GB",
+      "message": "Select and copy the command manually.",
+      "args": {},
+      "expected": "Select and copy the command manually."
+    },
+    {
+      "id": "en site.cliSource",
+      "locale": "en-GB",
+      "message": "Browse the CLI source",
+      "args": {},
+      "expected": "Browse the CLI source"
+    },
+    {
+      "id": "en site.benchmarks",
+      "locale": "en-GB",
+      "message": "Benchmarks",
+      "args": {},
+      "expected": "Benchmarks"
+    },
+    {
+      "id": "en site.benchTitle",
+      "locale": "en-GB",
+      "message": "Node performance",
+      "args": {},
+      "expected": "Node performance"
+    },
+    {
+      "id": "en site.benchAccent",
+      "locale": "en-GB",
+      "message": "in numbers.",
+      "args": {},
+      "expected": "in numbers."
+    },
+    {
+      "id": "en site.benchIntro",
+      "locale": "en-GB",
+      "message": "Compare two ways to run the workflow engine on three operating systems. These measurements come from a prototype, not the desktop beta.",
+      "args": {},
+      "expected": "Compare two ways to run the workflow engine on three operating systems. These measurements come from a prototype, not the desktop beta."
+    },
+    {
+      "id": "en site.systems",
+      "locale": "en-GB",
+      "message": "Operating systems",
+      "args": {},
+      "expected": "Operating systems"
+    },
+    {
+      "id": "en site.jobs",
+      "locale": "en-GB",
+      "message": "Concurrent workflows",
+      "args": {},
+      "expected": "Concurrent workflows"
+    },
+    {
+      "id": "en site.timer",
+      "locale": "en-GB",
+      "message": "Timer per workflow",
+      "args": {},
+      "expected": "Timer per workflow"
+    },
+    {
+      "id": "en site.comparison",
+      "locale": "en-GB",
+      "message": "Compare the results",
+      "args": {},
+      "expected": "Compare the results"
+    },
+    {
+      "id": "en site.lower",
+      "locale": "en-GB",
+      "message": "Shorter bars mean less time or memory. Each chart uses its own scale.",
+      "args": {},
+      "expected": "Shorter bars mean less time or memory. Each chart uses its own scale."
+    },
+    {
+      "id": "en site.embedded",
+      "locale": "en-GB",
+      "message": "Inside the node",
+      "args": {},
+      "expected": "Inside the node"
+    },
+    {
+      "id": "en site.separate",
+      "locale": "en-GB",
+      "message": "Separate process",
+      "args": {},
+      "expected": "Separate process"
+    },
+    {
+      "id": "en site.cold",
+      "locale": "en-GB",
+      "message": "Cold start",
+      "args": {},
+      "expected": "Cold start"
+    },
+    {
+      "id": "en site.restart",
+      "locale": "en-GB",
+      "message": "Restart after a crash",
+      "args": {},
+      "expected": "Restart after a crash"
+    },
+    {
+      "id": "en site.peak",
+      "locale": "en-GB",
+      "message": "Peak resident memory",
+      "args": {},
+      "expected": "Peak resident memory"
+    },
+    {
+      "id": "en site.idle",
+      "locale": "en-GB",
+      "message": "Idle resident memory",
+      "args": {},
+      "expected": "Idle resident memory"
+    },
+    {
+      "id": "en site.elapsed",
+      "locale": "en-GB",
+      "message": "Time for all workflows",
+      "args": {},
+      "expected": "Time for all workflows"
+    },
+    {
+      "id": "en site.shutdown",
+      "locale": "en-GB",
+      "message": "Clean shutdown",
+      "args": {},
+      "expected": "Clean shutdown"
+    },
+    {
+      "id": "en site.seconds",
+      "locale": "en-GB",
+      "message": "s",
+      "args": {},
+      "expected": "s"
+    },
+    {
+      "id": "en site.megabytes",
+      "locale": "en-GB",
+      "message": "MiB",
+      "args": {},
+      "expected": "MiB"
+    },
+    {
+      "id": "en site.method",
+      "locale": "en-GB",
+      "message": "How we measured",
+      "args": {},
+      "expected": "How we measured"
+    },
+    {
+      "id": "en site.methodBody",
+      "locale": "en-GB",
+      "message": "Each virtual system had six virtual processors and 12 GB of memory. The workflow engine ran either inside the node or as a separate process. The database stayed running during restart tests.",
+      "args": {},
+      "expected": "Each virtual system had six virtual processors and 12 GB of memory. The workflow engine ran either inside the node or as a separate process. The database stayed running during restart tests."
+    },
+    {
+      "id": "en site.limits",
+      "locale": "en-GB",
+      "message": "The charts show the final round, not averages. The database ran under emulation on Windows. One earlier start failed in separate mode, and an earlier memory reading was unusually high. Timings vary between runs.",
+      "args": {},
+      "expected": "The charts show the final round, not averages. The database ran under emulation on Windows. One earlier start failed in separate mode, and an earlier memory reading was unusually high. Timings vary between runs."
+    },
+    {
+      "id": "en site.report",
+      "locale": "en-GB",
+      "message": "Read the full test report",
+      "args": {},
+      "expected": "Read the full test report"
+    },
+    {
+      "id": "en site.securityNav",
+      "locale": "en-GB",
+      "message": "Security",
+      "args": {},
+      "expected": "Security"
+    },
+    {
+      "id": "en site.secureTitle",
+      "locale": "en-GB",
+      "message": "Your code,",
+      "args": {},
+      "expected": "Your code,"
+    },
+    {
+      "id": "en site.secureAccent",
+      "locale": "en-GB",
+      "message": "your control.",
+      "args": {},
+      "expected": "your control."
+    },
+    {
+      "id": "en site.secureIntro",
+      "locale": "en-GB",
+      "message": "See what stays on your computer, what a cloud agent can send to its provider and how to report a security concern privately.",
+      "args": {},
+      "expected": "See what stays on your computer, what a cloud agent can send to its provider and how to report a security concern privately."
+    },
+    {
+      "id": "en site.reportLink",
+      "locale": "en-GB",
+      "message": "Report a vulnerability",
+      "args": {},
+      "expected": "Report a vulnerability"
+    },
+    {
+      "id": "en site.protection",
+      "locale": "en-GB",
+      "message": "How the desktop beta works",
+      "args": {},
+      "expected": "How the desktop beta works"
+    },
+    {
+      "id": "en site.localConnection",
+      "locale": "en-GB",
+      "message": "Local connection",
+      "args": {},
+      "expected": "Local connection"
+    },
+    {
+      "id": "en site.connectionBody",
+      "locale": "en-GB",
+      "message": "The desktop app talks to the node on your computer through a local socket or a named pipe. By default, this connection opens no network port.",
+      "args": {},
+      "expected": "The desktop app talks to the node on your computer through a local socket or a named pipe. By default, this connection opens no network port."
+    },
+    {
+      "id": "en site.ownerAccess",
+      "locale": "en-GB",
+      "message": "Owner access",
+      "args": {},
+      "expected": "Owner access"
+    },
+    {
+      "id": "en site.ownerAccessBody",
+      "locale": "en-GB",
+      "message": "The beta supports one owner. The node stores a hash of your password. Save your single-use recovery codes somewhere safe when you set up your account.",
+      "args": {},
+      "expected": "The beta supports one owner. The node stores a hash of your password. Save your single-use recovery codes somewhere safe when you set up your account."
+    },
+    {
+      "id": "en site.providerAccess",
+      "locale": "en-GB",
+      "message": "Cloud agents",
+      "args": {},
+      "expected": "Cloud agents"
+    },
+    {
+      "id": "en site.providerBody",
+      "locale": "en-GB",
+      "message": "A cloud agent can send code and prompts to its provider. Before you open a private project, check which files the agent can access and how the provider handles them.",
+      "args": {},
+      "expected": "A cloud agent can send code and prompts to its provider. Before you open a private project, check which files the agent can access and how the provider handles them."
+    },
+    {
+      "id": "en site.desktop",
+      "locale": "en-GB",
+      "message": "Desktop",
+      "args": {},
+      "expected": "Desktop"
+    },
+    {
+      "id": "en site.desktopTitle",
+      "locale": "en-GB",
+      "message": "Diwan for desktop",
+      "args": {},
+      "expected": "Diwan for desktop"
+    },
+    {
+      "id": "en site.desktopLead",
+      "locale": "en-GB",
+      "message": "Choose your operating system to find the right installer and see Diwan at work.",
+      "args": {},
+      "expected": "Choose your operating system to find the right installer and see Diwan at work."
+    },
+    {
+      "id": "en site.privacyLead",
+      "locale": "en-GB",
+      "message": "When you ask an agent to fix a bug, you share more than a line of code. A file name might reveal a new product. A test might contain a customer’s details. You deserve to know where that information goes.",
+      "args": {},
+      "expected": "When you ask an agent to fix a bug, you share more than a line of code. A file name might reveal a new product. A test might contain a customer’s details. You deserve to know where that information goes."
+    },
+    {
+      "id": "en site.privateLocal",
+      "locale": "en-GB",
+      "message": "What stays on your computer?",
+      "args": {},
+      "expected": "What stays on your computer?"
+    },
+    {
+      "id": "en site.privateLocalBody",
+      "locale": "en-GB",
+      "message": "Say you ask an agent to fix a failing test. With the local setup, Diwan keeps your workspace and run history on your computer. You can close the app, come back later and see which commands ran and which files changed.",
+      "args": {},
+      "expected": "Say you ask an agent to fix a failing test. With the local setup, Diwan keeps your workspace and run history on your computer. You can close the app, come back later and see which commands ran and which files changed."
+    },
+    {
+      "id": "en site.privateLocalMore",
+      "locale": "en-GB",
+      "message": "That history can include sensitive details from your project. Before sharing a screenshot or copying terminal output into a bug report, check for private file paths, keys and customer information.",
+      "args": {},
+      "expected": "That history can include sensitive details from your project. Before sharing a screenshot or copying terminal output into a bug report, check for private file paths, keys and customer information."
+    },
+    {
+      "id": "en site.privateCloud",
+      "locale": "en-GB",
+      "message": "What can a cloud agent see?",
+      "args": {},
+      "expected": "What can a cloud agent see?"
+    },
+    {
+      "id": "en site.privateCloudBody",
+      "locale": "en-GB",
+      "message": "A project can live on your laptop while the model processes your request elsewhere. To diagnose that failing test, a cloud agent may send your instructions, the test itself and related code to its provider.",
+      "args": {},
+      "expected": "A project can live on your laptop while the model processes your request elsewhere. To diagnose that failing test, a cloud agent may send your instructions, the test itself and related code to its provider."
+    },
+    {
+      "id": "en site.privateCloudMore",
+      "locale": "en-GB",
+      "message": "Before you start a run on private code, check which files the agent can read. Review the provider’s terms for your account, including how long it keeps requests and whether it uses them for training.",
+      "args": {},
+      "expected": "Before you start a run on private code, check which files the agent can read. Review the provider’s terms for your account, including how long it keeps requests and whether it uses them for training."
+    },
+    {
+      "id": "en site.privateMeter",
+      "locale": "en-GB",
+      "message": "Who sees your usage?",
+      "args": {},
+      "expected": "Who sees your usage?"
+    },
+    {
+      "id": "en site.privateMeterBody",
+      "locale": "en-GB",
+      "message": "Open Usage and you can see how many tokens each account used today and what they cost. These figures help you spot an expensive run or understand why an agent reached a limit.",
+      "args": {},
+      "expected": "Open Usage and you can see how many tokens each account used today and what they cost. These figures help you spot an expensive run or understand why an agent reached a limit."
+    },
+    {
+      "id": "en site.privateMeterMore",
+      "locale": "en-GB",
+      "message": "Diwan sends no telemetry outside your infrastructure. Your provider can still record the requests it handles and bill your account under its own terms.",
+      "args": {},
+      "expected": "Diwan sends no telemetry outside your infrastructure. Your provider can still record the requests it handles and bill your account under its own terms."
+    },
+    {
+      "id": "en site.privateWeb",
+      "locale": "en-GB",
+      "message": "What happens when you visit this page?",
+      "args": {},
+      "expected": "What happens when you visit this page?"
+    },
+    {
+      "id": "en site.privateWebBody",
+      "locale": "en-GB",
+      "message": "Try the dark theme. Your browser remembers your choice here when local storage is available. Clear the site’s data and the preference disappears.",
+      "args": {},
+      "expected": "Try the dark theme. Your browser remembers your choice here when local storage is available. Clear the site’s data and the preference disappears."
+    },
+    {
+      "id": "en site.privateWebMore",
+      "locale": "en-GB",
+      "message": "These pages include no analytics scripts. We serve the fonts and illustrations with the site. GitHub hosts the pages and handles requests when you visit or download a release.",
+      "args": {},
+      "expected": "These pages include no analytics scripts. We serve the fonts and illustrations with the site. GitHub hosts the pages and handles requests when you visit or download a release."
+    },
+    {
+      "id": "en site.privacyTitle",
+      "locale": "en-GB",
+      "message": "We respect your privacy",
+      "args": {},
+      "expected": "We respect your privacy"
+    },
+    {
+      "id": "en site.privacyDesktop",
+      "locale": "en-GB",
+      "message": "The desktop app stores your workspace data on your computer. Diwan sends no telemetry outside your infrastructure. If you use a cloud agent, its provider may receive your prompts and code.",
+      "args": {},
+      "expected": "The desktop app stores your workspace data on your computer. Diwan sends no telemetry outside your infrastructure. If you use a cloud agent, its provider may receive your prompts and code."
+    },
+    {
+      "id": "en site.privacyWeb",
+      "locale": "en-GB",
+      "message": "This site uses no analytics. Your browser remembers your theme. You can clear that preference by deleting the site’s data.",
+      "args": {},
+      "expected": "This site uses no analytics. Your browser remembers your theme. You can clear that preference by deleting the site’s data."
+    },
+    {
+      "id": "en site.privacyLink",
+      "locale": "en-GB",
+      "message": "Read about your privacy",
+      "args": {},
+      "expected": "Read about your privacy"
+    },
+    {
+      "id": "en site.securityDocs",
+      "locale": "en-GB",
+      "message": "Security and privacy guide",
+      "args": {},
+      "expected": "Security and privacy guide"
+    },
+    {
+      "id": "en site.reportTitle",
+      "locale": "en-GB",
+      "message": "Found a vulnerability?",
+      "args": {},
+      "expected": "Found a vulnerability?"
+    },
+    {
+      "id": "en site.reportIntro",
+      "locale": "en-GB",
+      "message": "Keep the details private. Avoid public issues, pull requests and discussions. Only test systems you own or have explicit permission to test.",
+      "args": {},
+      "expected": "Keep the details private. Avoid public issues, pull requests and discussions. Only test systems you own or have explicit permission to test."
+    },
+    {
+      "id": "en site.reportChannel",
+      "locale": "en-GB",
+      "message": "Find a private channel",
+      "args": {},
+      "expected": "Find a private channel"
+    },
+    {
+      "id": "en site.channelBody",
+      "locale": "en-GB",
+      "message": "Check the repository’s Security tab on GitHub. If the private reporting option is missing, use the contact in the security policy to ask for a private channel before sending details.",
+      "args": {},
+      "expected": "Check the repository’s Security tab on GitHub. If the private reporting option is missing, use the contact in the security policy to ask for a private channel before sending details."
+    },
+    {
+      "id": "en site.reportDetails",
+      "locale": "en-GB",
+      "message": "Describe the impact",
+      "args": {},
+      "expected": "Describe the impact"
+    },
+    {
+      "id": "en site.detailsBody",
+      "locale": "en-GB",
+      "message": "Name the affected component and commit. Explain what happened and include the shortest steps to reproduce it locally with fictional data.",
+      "args": {},
+      "expected": "Name the affected component and commit. Explain what happened and include the shortest steps to reproduce it locally with fictional data."
+    },
+    {
+      "id": "en site.reportRedact",
+      "locale": "en-GB",
+      "message": "Remove sensitive data",
+      "args": {},
+      "expected": "Remove sensitive data"
+    },
+    {
+      "id": "en site.redactBody",
+      "locale": "en-GB",
+      "message": "Leave out passwords, keys, access tokens and personal data. Remove sensitive details from logs and screenshots.",
+      "args": {},
+      "expected": "Leave out passwords, keys, access tokens and personal data. Remove sensitive details from logs and screenshots."
+    },
+    {
+      "id": "en site.securityTab",
+      "locale": "en-GB",
+      "message": "Security on GitHub",
+      "args": {},
+      "expected": "Security on GitHub"
+    },
+    {
+      "id": "en site.supportTitle",
+      "locale": "en-GB",
+      "message": "Which versions receive security fixes?",
+      "args": {},
+      "expected": "Which versions receive security fixes?"
+    },
+    {
+      "id": "en site.supportBody",
+      "locale": "en-GB",
+      "message": "Security fixes target the main branch only. Earlier builds have no guaranteed maintenance period.",
+      "args": {},
+      "expected": "Security fixes target the main branch only. Earlier builds have no guaranteed maintenance period."
+    },
+    {
+      "id": "en site.scopeTitle",
+      "locale": "en-GB",
+      "message": "What can I report?",
+      "args": {},
+      "expected": "What can I report?"
+    },
+    {
+      "id": "en site.scopeBody",
+      "locale": "en-GB",
+      "message": "Reports can cover the clients, runner, adapters and control plane. Examples include sign-in problems, exposed credentials and unintended command execution.",
+      "args": {},
+      "expected": "Reports can cover the clients, runner, adapters and control plane. Examples include sign-in problems, exposed credentials and unintended command execution."
+    },
+    {
+      "id": "en site.responseTitle",
+      "locale": "en-GB",
+      "message": "What happens after I report?",
+      "args": {},
+      "expected": "What happens after I report?"
+    },
+    {
+      "id": "en site.responseBody",
+      "locale": "en-GB",
+      "message": "The maintainer reviews the report and coordinates fixes, disclosure and credit with you. There is no guaranteed response time or paid bounty programme.",
+      "args": {},
+      "expected": "The maintainer reviews the report and coordinates fixes, disclosure and credit with you. There is no guaranteed response time or paid bounty programme."
+    },
+    {
+      "id": "en site.concepts",
+      "locale": "en-GB",
+      "message": "Feature previews",
+      "args": {},
+      "expected": "Feature previews"
+    },
+    {
+      "id": "en site.conceptsLead",
+      "locale": "en-GB",
+      "message": "These concepts are still in design and aren’t available in the desktop beta.",
+      "args": {},
+      "expected": "These concepts are still in design and aren’t available in the desktop beta."
+    },
+    {
+      "id": "en site.sync",
+      "locale": "en-GB",
+      "message": "Sync",
+      "args": {},
+      "expected": "Sync"
+    },
+    {
+      "id": "en site.syncBody",
+      "locale": "en-GB",
+      "message": "Keep your data in sync across your devices with a secure connection.",
+      "args": {},
+      "expected": "Keep your data in sync across your devices with a secure connection."
+    },
+    {
+      "id": "en site.tiling",
+      "locale": "en-GB",
+      "message": "Tab Tiling",
+      "args": {},
+      "expected": "Tab Tiling"
+    },
+    {
+      "id": "en site.tilingBody",
+      "locale": "en-GB",
+      "message": "Split your screen to compare pages side by side without switching tabs.",
+      "args": {},
+      "expected": "Split your screen to compare pages side by side without switching tabs."
+    },
+    {
+      "id": "en site.spaces",
+      "locale": "en-GB",
+      "message": "Workspaces",
+      "args": {},
+      "expected": "Workspaces"
+    },
+    {
+      "id": "en site.spacesBody",
+      "locale": "en-GB",
+      "message": "Group tabs and tab stacks by project, then switch between workspaces.",
+      "args": {},
+      "expected": "Group tabs and tab stacks by project, then switch between workspaces."
+    },
+    {
+      "id": "en site.translate",
+      "locale": "en-GB",
+      "message": "Translate",
+      "args": {},
+      "expected": "Translate"
+    },
+    {
+      "id": "en site.translateBody",
+      "locale": "en-GB",
+      "message": "Translate a webpage in one click with a built-in tool designed for privacy.",
+      "args": {},
+      "expected": "Translate a webpage in one click with a built-in tool designed for privacy."
+    },
+    {
+      "id": "en site.syncPreview",
+      "locale": "en-GB",
+      "message": "Feature concept",
+      "args": {},
+      "expected": "Feature concept"
+    },
+    {
+      "id": "en site.syncTitle",
+      "locale": "en-GB",
+      "message": "Sync across your devices",
+      "args": {},
+      "expected": "Sync across your devices"
+    },
+    {
+      "id": "en site.syncLead",
+      "locale": "en-GB",
+      "message": "Start on your laptop and pick up on your phone. The idea is to bring your workspace, open tabs and preferences with you, so you can get back to what you were doing.",
+      "args": {},
+      "expected": "Start on your laptop and pick up on your phone. The idea is to bring your workspace, open tabs and preferences with you, so you can get back to what you were doing."
+    },
+    {
+      "id": "en site.syncSecurity",
+      "locale": "en-GB",
+      "message": "Explore security",
+      "args": {},
+      "expected": "Explore security"
+    },
+    {
       "id": "ar glossary.notch",
       "locale": "ar-u-nu-latn",
       "message": "الشريط",
@@ -65545,6 +67190,1651 @@
       "message": "استعرض خطوات إعداد مساحة العمل",
       "args": {},
       "expected": "استعرض خطوات إعداد مساحة العمل"
+    },
+    {
+      "id": "ar site.features",
+      "locale": "ar-u-nu-latn",
+      "message": "المزايا",
+      "args": {},
+      "expected": "المزايا"
+    },
+    {
+      "id": "ar site.tour",
+      "locale": "ar-u-nu-latn",
+      "message": "جولة في التطبيق",
+      "args": {},
+      "expected": "جولة في التطبيق"
+    },
+    {
+      "id": "ar site.editions",
+      "locale": "ar-u-nu-latn",
+      "message": "الإصدارات",
+      "args": {},
+      "expected": "الإصدارات"
+    },
+    {
+      "id": "ar site.guide",
+      "locale": "ar-u-nu-latn",
+      "message": "البدء",
+      "args": {},
+      "expected": "البدء"
+    },
+    {
+      "id": "ar site.privacy",
+      "locale": "ar-u-nu-latn",
+      "message": "الخصوصية",
+      "args": {},
+      "expected": "الخصوصية"
+    },
+    {
+      "id": "ar site.faq",
+      "locale": "ar-u-nu-latn",
+      "message": "الأسئلة الشائعة",
+      "args": {},
+      "expected": "الأسئلة الشائعة"
+    },
+    {
+      "id": "ar site.download",
+      "locale": "ar-u-nu-latn",
+      "message": "تنزيل النسخة التجريبية",
+      "args": {},
+      "expected": "تنزيل النسخة التجريبية"
+    },
+    {
+      "id": "ar site.source",
+      "locale": "ar-u-nu-latn",
+      "message": "المصدر على ⁦GitHub⁩",
+      "args": {},
+      "expected": "المصدر على ⁦GitHub⁩"
+    },
+    {
+      "id": "ar site.theme",
+      "locale": "ar-u-nu-latn",
+      "message": "المظهر الداكن",
+      "args": {},
+      "expected": "المظهر الداكن"
+    },
+    {
+      "id": "ar site.menu",
+      "locale": "ar-u-nu-latn",
+      "message": "القائمة",
+      "args": {},
+      "expected": "القائمة"
+    },
+    {
+      "id": "ar site.language",
+      "locale": "ar-u-nu-latn",
+      "message": "العربية",
+      "args": {},
+      "expected": "العربية"
+    },
+    {
+      "id": "ar site.beta",
+      "locale": "ar-u-nu-latn",
+      "message": "نسخة تجريبية للحاسوب",
+      "args": {},
+      "expected": "نسخة تجريبية للحاسوب"
+    },
+    {
+      "id": "ar site.headline",
+      "locale": "ar-u-nu-latn",
+      "message": "وكلاء البرمجة،",
+      "args": {},
+      "expected": "وكلاء البرمجة،"
+    },
+    {
+      "id": "ar site.accent",
+      "locale": "ar-u-nu-latn",
+      "message": "في مساحة عمل واحدة.",
+      "args": {},
+      "expected": "في مساحة عمل واحدة."
+    },
+    {
+      "id": "ar site.intro",
+      "locale": "ar-u-nu-latn",
+      "message": "شغّل ⁦Claude Code⁩ و ⁦Codex⁩ على جهازك، وتابع التغييرات وراقب الاستهلاك من تطبيق واحد.",
+      "args": {},
+      "expected": "شغّل ⁦Claude Code⁩ و ⁦Codex⁩ على جهازك، وتابع التغييرات وراقب الاستهلاك من تطبيق واحد."
+    },
+    {
+      "id": "ar site.home",
+      "locale": "ar-u-nu-latn",
+      "message": "الرئيسية",
+      "args": {},
+      "expected": "الرئيسية"
+    },
+    {
+      "id": "ar site.timeline",
+      "locale": "ar-u-nu-latn",
+      "message": "الخط الزمني",
+      "args": {},
+      "expected": "الخط الزمني"
+    },
+    {
+      "id": "ar site.terminal",
+      "locale": "ar-u-nu-latn",
+      "message": "الطرفية",
+      "args": {},
+      "expected": "الطرفية"
+    },
+    {
+      "id": "ar site.usage",
+      "locale": "ar-u-nu-latn",
+      "message": "الاستهلاك",
+      "args": {},
+      "expected": "الاستهلاك"
+    },
+    {
+      "id": "ar site.expand",
+      "locale": "ar-u-nu-latn",
+      "message": "تكبير الصورة",
+      "args": {},
+      "expected": "تكبير الصورة"
+    },
+    {
+      "id": "ar site.close",
+      "locale": "ar-u-nu-latn",
+      "message": "إغلاق",
+      "args": {},
+      "expected": "إغلاق"
+    },
+    {
+      "id": "ar site.homeAlt",
+      "locale": "ar-u-nu-latn",
+      "message": "تعرض الرئيسية عمليات التشغيل الجارية والحسابات المستخدمة اليوم.",
+      "args": {},
+      "expected": "تعرض الرئيسية عمليات التشغيل الجارية والحسابات المستخدمة اليوم."
+    },
+    {
+      "id": "ar site.timelineAlt",
+      "locale": "ar-u-nu-latn",
+      "message": "تتبّع مراحل التشغيل من قراءة أول ملف حتى كتابة الاختبارات.",
+      "args": {},
+      "expected": "تتبّع مراحل التشغيل من قراءة أول ملف حتى كتابة الاختبارات."
+    },
+    {
+      "id": "ar site.terminalAlt",
+      "locale": "ar-u-nu-latn",
+      "message": "اطّلع على نتائج الأوامر بجوار تفاصيل التشغيل.",
+      "args": {},
+      "expected": "اطّلع على نتائج الأوامر بجوار تفاصيل التشغيل."
+    },
+    {
+      "id": "ar site.usageAlt",
+      "locale": "ar-u-nu-latn",
+      "message": "قارن عدد الرموز والتكلفة لكل حساب اليوم.",
+      "args": {},
+      "expected": "قارن عدد الرموز والتكلفة لكل حساب اليوم."
+    },
+    {
+      "id": "ar site.expectTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "ماذا تتوقّع من ديوان؟",
+      "args": {},
+      "expected": "ماذا تتوقّع من ديوان؟"
+    },
+    {
+      "id": "ar site.inControl",
+      "locale": "ar-u-nu-latn",
+      "message": "تحكّم كامل",
+      "args": {},
+      "expected": "تحكّم كامل"
+    },
+    {
+      "id": "ar site.inControlBody",
+      "locale": "ar-u-nu-latn",
+      "message": "شغّل ⁦Claude Code⁩ و ⁦Codex⁩ معًا، وراجع الأوامر ونتائج الاختبارات والتغييرات في الملفات من مكان واحد.",
+      "args": {},
+      "expected": "شغّل ⁦Claude Code⁩ و ⁦Codex⁩ معًا، وراجع الأوامر ونتائج الاختبارات والتغييرات في الملفات من مكان واحد."
+    },
+    {
+      "id": "ar site.personal",
+      "locale": "ar-u-nu-latn",
+      "message": "على ذوقك",
+      "args": {},
+      "expected": "على ذوقك"
+    },
+    {
+      "id": "ar site.personalBody",
+      "locale": "ar-u-nu-latn",
+      "message": "اعمل بالعربية أو الإنجليزية، واختر المظهر والخط اللذين يناسبانك على كل حاسوب.",
+      "args": {},
+      "expected": "اعمل بالعربية أو الإنجليزية، واختر المظهر والخط اللذين يناسبانك على كل حاسوب."
+    },
+    {
+      "id": "ar site.private",
+      "locale": "ar-u-nu-latn",
+      "message": "خصوصيتك",
+      "args": {},
+      "expected": "خصوصيتك"
+    },
+    {
+      "id": "ar site.privateBody",
+      "locale": "ar-u-nu-latn",
+      "message": "تبقى مساحة العمل المحلية على حاسوبك. تعرّف على ما قد يرسله الوكيل السحابي إلى مزوّد الخدمة.",
+      "args": {},
+      "expected": "تبقى مساحة العمل المحلية على حاسوبك. تعرّف على ما قد يرسله الوكيل السحابي إلى مزوّد الخدمة."
+    },
+    {
+      "id": "ar site.featureTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "كل ما تحتاج إليه.",
+      "args": {},
+      "expected": "كل ما تحتاج إليه."
+    },
+    {
+      "id": "ar site.featureEnd",
+      "locale": "ar-u-nu-latn",
+      "message": "بلا إضافات لم تطلبها.",
+      "args": {},
+      "expected": "بلا إضافات لم تطلبها."
+    },
+    {
+      "id": "ar site.local",
+      "locale": "ar-u-nu-latn",
+      "message": "ابدأ من مجلد على جهازك",
+      "args": {},
+      "expected": "ابدأ من مجلد على جهازك"
+    },
+    {
+      "id": "ar site.localBody",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر مجلدًا ووكيلًا مثبّتًا، ثم صف التغيير المطلوب. لكل تشغيل شجرة عمل مستقلة في ⁦Git⁩.",
+      "args": {},
+      "expected": "اختر مجلدًا ووكيلًا مثبّتًا، ثم صف التغيير المطلوب. لكل تشغيل شجرة عمل مستقلة في ⁦Git⁩."
+    },
+    {
+      "id": "ar site.watch",
+      "locale": "ar-u-nu-latn",
+      "message": "تابع العمل لحظة بلحظة",
+      "args": {},
+      "expected": "تابع العمل لحظة بلحظة"
+    },
+    {
+      "id": "ar site.watchBody",
+      "locale": "ar-u-nu-latn",
+      "message": "تابع عمليات التشغيل من الرئيسية. افتح الخط الزمني لمراجعة الأوامر ونتائجها في الطرفية والملفات التي تغيّرت.",
+      "args": {},
+      "expected": "تابع عمليات التشغيل من الرئيسية. افتح الخط الزمني لمراجعة الأوامر ونتائجها في الطرفية والملفات التي تغيّرت."
+    },
+    {
+      "id": "ar site.controls",
+      "locale": "ar-u-nu-latn",
+      "message": "تدخّل وقت الحاجة",
+      "args": {},
+      "expected": "تدخّل وقت الحاجة"
+    },
+    {
+      "id": "ar site.controlsBody",
+      "locale": "ar-u-nu-latn",
+      "message": "أوقف التشغيل مؤقتًا لمراجعة تغيير، ثم استأنفه أو أنهِه. وإذا تعثّر التشغيل، يمكنك إعادة المحاولة.",
+      "args": {},
+      "expected": "أوقف التشغيل مؤقتًا لمراجعة تغيير، ثم استأنفه أو أنهِه. وإذا تعثّر التشغيل، يمكنك إعادة المحاولة."
+    },
+    {
+      "id": "ar site.spend",
+      "locale": "ar-u-nu-latn",
+      "message": "راجع استهلاك اليوم",
+      "args": {},
+      "expected": "راجع استهلاك اليوم"
+    },
+    {
+      "id": "ar site.spendBody",
+      "locale": "ar-u-nu-latn",
+      "message": "قارن استهلاك الرموز والتكاليف بين الحسابات، واعرف متى يتوقف الوكيل مؤقتًا لبلوغ حدّ المزوّد.",
+      "args": {},
+      "expected": "قارن استهلاك الرموز والتكاليف بين الحسابات، واعرف متى يتوقف الوكيل مؤقتًا لبلوغ حدّ المزوّد."
+    },
+    {
+      "id": "ar site.setup",
+      "locale": "ar-u-nu-latn",
+      "message": "أدر العمل من جهازك",
+      "args": {},
+      "expected": "أدر العمل من جهازك"
+    },
+    {
+      "id": "ar site.setupBody",
+      "locale": "ar-u-nu-latn",
+      "message": "أنشئ حساب المالك ومساحة عمل. تواصل العقدة المحلية عملها بعد إغلاق التطبيق.",
+      "args": {},
+      "expected": "أنشئ حساب المالك ومساحة عمل. تواصل العقدة المحلية عملها بعد إغلاق التطبيق."
+    },
+    {
+      "id": "ar site.locale",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر لغة العمل",
+      "args": {},
+      "expected": "اختر لغة العمل"
+    },
+    {
+      "id": "ar site.localeBody",
+      "locale": "ar-u-nu-latn",
+      "message": "تنقّل بين العربية والإنجليزية، واختر المظهر الفاتح أو الداكن والخط المناسب لكل جهاز.",
+      "args": {},
+      "expected": "تنقّل بين العربية والإنجليزية، واختر المظهر الفاتح أو الداكن والخط المناسب لكل جهاز."
+    },
+    {
+      "id": "ar site.next",
+      "locale": "ar-u-nu-latn",
+      "message": "استكشاف خطة التطوير",
+      "args": {},
+      "expected": "استكشاف خطة التطوير"
+    },
+    {
+      "id": "ar site.editionTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "ماذا يقدّم كل إصدار؟",
+      "args": {},
+      "expected": "ماذا يقدّم كل إصدار؟"
+    },
+    {
+      "id": "ar site.community",
+      "locale": "ar-u-nu-latn",
+      "message": "إصدار المجتمع",
+      "args": {},
+      "expected": "إصدار المجتمع"
+    },
+    {
+      "id": "ar site.enterprise",
+      "locale": "ar-u-nu-latn",
+      "message": "إصدار المؤسسات",
+      "args": {},
+      "expected": "إصدار المؤسسات"
+    },
+    {
+      "id": "ar site.current",
+      "locale": "ar-u-nu-latn",
+      "message": "متاح في النسخة التجريبية",
+      "args": {},
+      "expected": "متاح في النسخة التجريبية"
+    },
+    {
+      "id": "ar site.currentBody",
+      "locale": "ar-u-nu-latn",
+      "message": "يدعم الإصدار المجاني المفتوح المصدر مالكًا واحدًا حاليًا. أنشئ مساحة عمل وشغّل الوكلاء محليًا وراجع التغييرات وتابع الاستهلاك.",
+      "args": {},
+      "expected": "يدعم الإصدار المجاني المفتوح المصدر مالكًا واحدًا حاليًا. أنشئ مساحة عمل وشغّل الوكلاء محليًا وراجع التغييرات وتابع الاستهلاك."
+    },
+    {
+      "id": "ar site.future",
+      "locale": "ar-u-nu-latn",
+      "message": "ضمن خطة إصدار المجتمع",
+      "args": {},
+      "expected": "ضمن خطة إصدار المجتمع"
+    },
+    {
+      "id": "ar site.planA",
+      "locale": "ar-u-nu-latn",
+      "message": "إتاحة العمل للفِرق ولوحات المشاريع وتبعيات المهام والموافقات ومساعد مدمج.",
+      "args": {},
+      "expected": "إتاحة العمل للفِرق ولوحات المشاريع وتبعيات المهام والموافقات ومساعد مدمج."
+    },
+    {
+      "id": "ar site.planB",
+      "locale": "ar-u-nu-latn",
+      "message": "إسناد المهام والتسليم بين الوكلاء تلقائيًا، وضوابط السياسات وبيئات معزولة ومراجعة مستقلة.",
+      "args": {},
+      "expected": "إسناد المهام والتسليم بين الوكلاء تلقائيًا، وضوابط السياسات وبيئات معزولة ومراجعة مستقلة."
+    },
+    {
+      "id": "ar site.planC",
+      "locale": "ar-u-nu-latn",
+      "message": "تحليل الشيفرة والبنية وأدوات قواعد البيانات وفحوص الجودة وإدارة الإصدارات والتكامل مع الخدمات ونقل البيانات.",
+      "args": {},
+      "expected": "تحليل الشيفرة والبنية وأدوات قواعد البيانات وفحوص الجودة وإدارة الإصدارات والتكامل مع الخدمات ونقل البيانات."
+    },
+    {
+      "id": "ar site.enterpriseBody",
+      "locale": "ar-u-nu-latn",
+      "message": "تشمل الإضافات التجارية الاختيارية المخطّط لها إدارة الهوية والحوكمة والأجهزة والامتثال وتقارير المشاريع والدعم على مستوى المؤسسة. وسيعمل إصدار المجتمع مستقلًا دون قيود على عدد الأعضاء أو المشاريع.",
+      "args": {},
+      "expected": "تشمل الإضافات التجارية الاختيارية المخطّط لها إدارة الهوية والحوكمة والأجهزة والامتثال وتقارير المشاريع والدعم على مستوى المؤسسة. وسيعمل إصدار المجتمع مستقلًا دون قيود على عدد الأعضاء أو المشاريع."
+    },
+    {
+      "id": "ar site.roadmap",
+      "locale": "ar-u-nu-latn",
+      "message": "خطة التطوير الكاملة",
+      "args": {},
+      "expected": "خطة التطوير الكاملة"
+    },
+    {
+      "id": "ar site.install",
+      "locale": "ar-u-nu-latn",
+      "message": "تنزيل النسخة التجريبية للحاسوب",
+      "args": {},
+      "expected": "تنزيل النسخة التجريبية للحاسوب"
+    },
+    {
+      "id": "ar site.installBody",
+      "locale": "ar-u-nu-latn",
+      "message": "نزّل الحزمة المناسبة لجهازك، ثم اتبع دليل التثبيت الخاص بنظامك.",
+      "args": {},
+      "expected": "نزّل الحزمة المناسبة لجهازك، ثم اتبع دليل التثبيت الخاص بنظامك."
+    },
+    {
+      "id": "ar site.release",
+      "locale": "ar-u-nu-latn",
+      "message": "فتح صفحة التنزيل",
+      "args": {},
+      "expected": "فتح صفحة التنزيل"
+    },
+    {
+      "id": "ar site.first",
+      "locale": "ar-u-nu-latn",
+      "message": "أول تشغيل",
+      "args": {},
+      "expected": "أول تشغيل"
+    },
+    {
+      "id": "ar site.firstBody",
+      "locale": "ar-u-nu-latn",
+      "message": "عند فتح التطبيق لأول مرة، اختر العقدة المحلية وابقَ متصلًا حتى يكتمل تنزيل مكوّناتها. أنشئ حساب المالك ومساحة العمل. سجّل الدخول إلى أداة سطر الأوامر الخاصة بالوكيل، ثم ابدأ التشغيل في مجلد محلي.",
+      "args": {},
+      "expected": "عند فتح التطبيق لأول مرة، اختر العقدة المحلية وابقَ متصلًا حتى يكتمل تنزيل مكوّناتها. أنشئ حساب المالك ومساحة العمل. سجّل الدخول إلى أداة سطر الأوامر الخاصة بالوكيل، ثم ابدأ التشغيل في مجلد محلي."
+    },
+    {
+      "id": "ar site.docs",
+      "locale": "ar-u-nu-latn",
+      "message": "دليل المستخدم",
+      "args": {},
+      "expected": "دليل المستخدم"
+    },
+    {
+      "id": "ar site.offline",
+      "locale": "ar-u-nu-latn",
+      "message": "هل أستطيع العمل دون اتصال؟",
+      "args": {},
+      "expected": "هل أستطيع العمل دون اتصال؟"
+    },
+    {
+      "id": "ar site.offlineBody",
+      "locale": "ar-u-nu-latn",
+      "message": "تعمل العقدة محليًا. يتطلب الإعداد الأول اتصالًا بالإنترنت، وتحتاج الوكلاء السحابية إلى الاتصال بمزوّديها.",
+      "args": {},
+      "expected": "تعمل العقدة محليًا. يتطلب الإعداد الأول اتصالًا بالإنترنت، وتحتاج الوكلاء السحابية إلى الاتصال بمزوّديها."
+    },
+    {
+      "id": "ar site.cost",
+      "locale": "ar-u-nu-latn",
+      "message": "هل أحتاج إلى حساب لدى مزوّد الوكيل؟",
+      "args": {},
+      "expected": "هل أحتاج إلى حساب لدى مزوّد الوكيل؟"
+    },
+    {
+      "id": "ar site.costBody",
+      "locale": "ar-u-nu-latn",
+      "message": "نعم. استخدم حسابك لدى المزوّد، وتسري عليك أسعاره وحدود الاستهلاك التي يحدّدها.",
+      "args": {},
+      "expected": "نعم. استخدم حسابك لدى المزوّد، وتسري عليك أسعاره وحدود الاستهلاك التي يحدّدها."
+    },
+    {
+      "id": "ar site.team",
+      "locale": "ar-u-nu-latn",
+      "message": "هل يمكنني دعوة فريقي؟",
+      "args": {},
+      "expected": "هل يمكنني دعوة فريقي؟"
+    },
+    {
+      "id": "ar site.teamBody",
+      "locale": "ar-u-nu-latn",
+      "message": "تدعم النسخة التجريبية مالكًا واحدًا. مشاركة المشاريع ودعوة أعضاء الفريق ضمن خطة إصدار المجتمع.",
+      "args": {},
+      "expected": "تدعم النسخة التجريبية مالكًا واحدًا. مشاركة المشاريع ودعوة أعضاء الفريق ضمن خطة إصدار المجتمع."
+    },
+    {
+      "id": "ar site.security",
+      "locale": "ar-u-nu-latn",
+      "message": "سياسة الأمان",
+      "args": {},
+      "expected": "سياسة الأمان"
+    },
+    {
+      "id": "ar site.license",
+      "locale": "ar-u-nu-latn",
+      "message": "الترخيص",
+      "args": {},
+      "expected": "الترخيص"
+    },
+    {
+      "id": "ar site.chooseOS",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر المنصة",
+      "args": {},
+      "expected": "اختر المنصة"
+    },
+    {
+      "id": "ar site.diwanFor",
+      "locale": "ar-u-nu-latn",
+      "message": "ديوان لنظام",
+      "args": {},
+      "expected": "ديوان لنظام"
+    },
+    {
+      "id": "ar site.downloadDiwan",
+      "locale": "ar-u-nu-latn",
+      "message": "تنزيل ديوان",
+      "args": {},
+      "expected": "تنزيل ديوان"
+    },
+    {
+      "id": "ar site.ownTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحة عملك ملكك.",
+      "args": {},
+      "expected": "مساحة عملك ملكك."
+    },
+    {
+      "id": "ar site.ownBody",
+      "locale": "ar-u-nu-latn",
+      "message": "ابدأ بمجلد على جهازك واختر الوكيل الذي يعمل على شيفرتك.",
+      "args": {},
+      "expected": "ابدأ بمجلد على جهازك واختر الوكيل الذي يعمل على شيفرتك."
+    },
+    {
+      "id": "ar site.macLead",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح مشروعًا محليًا على جهاز ماك وخصّص شجرة عمل مستقلة لكل وكيل.",
+      "args": {},
+      "expected": "افتح مشروعًا محليًا على جهاز ماك وخصّص شجرة عمل مستقلة لكل وكيل."
+    },
+    {
+      "id": "ar site.winLead",
+      "locale": "ar-u-nu-latn",
+      "message": "تابع عمل الوكلاء على ويندوز، وراجع التغييرات وأوقف التشغيل مؤقتًا من مكان واحد.",
+      "args": {},
+      "expected": "تابع عمل الوكلاء على ويندوز، وراجع التغييرات وأوقف التشغيل مؤقتًا من مكان واحد."
+    },
+    {
+      "id": "ar site.linuxLead",
+      "locale": "ar-u-nu-latn",
+      "message": "راجع الأوامر ومخرجات الطرفية أثناء عمل الوكلاء على لينكس.",
+      "args": {},
+      "expected": "راجع الأوامر ومخرجات الطرفية أثناء عمل الوكلاء على لينكس."
+    },
+    {
+      "id": "ar site.iosPlanLead",
+      "locale": "ar-u-nu-latn",
+      "message": "يجمع التصميم المقترح لآيفون وآيباد تحديثات التشغيل وطلبات الموافقة في صندوق الوارد.",
+      "args": {},
+      "expected": "يجمع التصميم المقترح لآيفون وآيباد تحديثات التشغيل وطلبات الموافقة في صندوق الوارد."
+    },
+    {
+      "id": "ar site.androidPlanLead",
+      "locale": "ar-u-nu-latn",
+      "message": "يتيح التصميم المقترح لأندرويد متابعة مراحل التشغيل على الهواتف والأجهزة اللوحية.",
+      "args": {},
+      "expected": "يتيح التصميم المقترح لأندرويد متابعة مراحل التشغيل على الهواتف والأجهزة اللوحية."
+    },
+    {
+      "id": "ar site.onHold",
+      "locale": "ar-u-nu-latn",
+      "message": "معلّق حاليًا",
+      "args": {},
+      "expected": "معلّق حاليًا"
+    },
+    {
+      "id": "ar site.allDownloads",
+      "locale": "ar-u-nu-latn",
+      "message": "جميع التنزيلات",
+      "args": {},
+      "expected": "جميع التنزيلات"
+    },
+    {
+      "id": "ar site.deskPreview",
+      "locale": "ar-u-nu-latn",
+      "message": "معاينة تطبيق الحاسوب",
+      "args": {},
+      "expected": "معاينة تطبيق الحاسوب"
+    },
+    {
+      "id": "ar site.mobilePreview",
+      "locale": "ar-u-nu-latn",
+      "message": "تصوّر لتطبيق الهاتف",
+      "args": {},
+      "expected": "تصوّر لتطبيق الهاتف"
+    },
+    {
+      "id": "ar site.downloads",
+      "locale": "ar-u-nu-latn",
+      "message": "التنزيلات",
+      "args": {},
+      "expected": "التنزيلات"
+    },
+    {
+      "id": "ar site.choose",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر نظام",
+      "args": {},
+      "expected": "اختر نظام"
+    },
+    {
+      "id": "ar site.platform",
+      "locale": "ar-u-nu-latn",
+      "message": "التشغيل.",
+      "args": {},
+      "expected": "التشغيل."
+    },
+    {
+      "id": "ar site.downloadIntro",
+      "locale": "ar-u-nu-latn",
+      "message": "نزّل النسخة التجريبية المفتوحة المصدر للحاسوب. اختر حزمة التثبيت المناسبة لمعالج جهازك.",
+      "args": {},
+      "expected": "نزّل النسخة التجريبية المفتوحة المصدر للحاسوب. اختر حزمة التثبيت المناسبة لمعالج جهازك."
+    },
+    {
+      "id": "ar site.notes",
+      "locale": "ar-u-nu-latn",
+      "message": "ملاحظات الإصدار",
+      "args": {},
+      "expected": "ملاحظات الإصدار"
+    },
+    {
+      "id": "ar site.releases",
+      "locale": "ar-u-nu-latn",
+      "message": "كل الإصدارات",
+      "args": {},
+      "expected": "كل الإصدارات"
+    },
+    {
+      "id": "ar site.checksums",
+      "locale": "ar-u-nu-latn",
+      "message": "بصمات الملفات",
+      "args": {},
+      "expected": "بصمات الملفات"
+    },
+    {
+      "id": "ar site.detected",
+      "locale": "ar-u-nu-latn",
+      "message": "نظامك",
+      "args": {},
+      "expected": "نظامك"
+    },
+    {
+      "id": "ar site.macReq",
+      "locale": "ar-u-nu-latn",
+      "message": "معالجات ⁦Apple silicon⁩ ونظام ⁦macOS 13.5⁩ أو أحدث",
+      "args": {},
+      "expected": "معالجات ⁦Apple silicon⁩ ونظام ⁦macOS 13.5⁩ أو أحدث"
+    },
+    {
+      "id": "ar site.winReq",
+      "locale": "ar-u-nu-latn",
+      "message": "يتطلب ⁦Windows 11⁩ وموافقة المسؤول",
+      "args": {},
+      "expected": "يتطلب ⁦Windows 11⁩ وموافقة المسؤول"
+    },
+    {
+      "id": "ar site.linuxReq",
+      "locale": "ar-u-nu-latn",
+      "message": "واجهة رسومية وحلقة مفاتيح مفتوحة",
+      "args": {},
+      "expected": "واجهة رسومية وحلقة مفاتيح مفتوحة"
+    },
+    {
+      "id": "ar site.macHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح صورة القرص واسحب التطبيق إلى مجلد التطبيقات. أخرج صورة القرص قبل فتح التطبيق.",
+      "args": {},
+      "expected": "افتح صورة القرص واسحب التطبيق إلى مجلد التطبيقات. أخرج صورة القرص قبل فتح التطبيق."
+    },
+    {
+      "id": "ar site.winHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر ⁦x64⁩ لمعظم الحواسيب أو ⁦Arm64⁩ لمعالجات ⁦Arm⁩. حزمة التثبيت التجريبية غير موقّعة.",
+      "args": {},
+      "expected": "اختر ⁦x64⁩ لمعظم الحواسيب أو ⁦Arm64⁩ لمعالجات ⁦Arm⁩. حزمة التثبيت التجريبية غير موقّعة."
+    },
+    {
+      "id": "ar site.linuxHelp",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدم حزمة ⁦Debian⁩ على ⁦Debian⁩ أو ⁦Ubuntu⁩، واختر ⁦AppImage⁩ للتوزيعات الأخرى.",
+      "args": {},
+      "expected": "استخدم حزمة ⁦Debian⁩ على ⁦Debian⁩ أو ⁦Ubuntu⁩، واختر ⁦AppImage⁩ للتوزيعات الأخرى."
+    },
+    {
+      "id": "ar site.installGuide",
+      "locale": "ar-u-nu-latn",
+      "message": "دليل التثبيت",
+      "args": {},
+      "expected": "دليل التثبيت"
+    },
+    {
+      "id": "ar site.afterDownload",
+      "locale": "ar-u-nu-latn",
+      "message": "بعد التنزيل",
+      "args": {},
+      "expected": "بعد التنزيل"
+    },
+    {
+      "id": "ar site.pauseTour",
+      "locale": "ar-u-nu-latn",
+      "message": "إيقاف العرض مؤقتًا",
+      "args": {},
+      "expected": "إيقاف العرض مؤقتًا"
+    },
+    {
+      "id": "ar site.playTour",
+      "locale": "ar-u-nu-latn",
+      "message": "تشغيل العرض",
+      "args": {},
+      "expected": "تشغيل العرض"
+    },
+    {
+      "id": "ar site.planned",
+      "locale": "ar-u-nu-latn",
+      "message": "مخطّط له",
+      "args": {},
+      "expected": "مخطّط له"
+    },
+    {
+      "id": "ar site.iosPlan",
+      "locale": "ar-u-nu-latn",
+      "message": "نخطّط لإصدار التطبيق على ⁦iPhone⁩ و ⁦iPad⁩. لا تتوفر نسخة للتنزيل بعد.",
+      "args": {},
+      "expected": "نخطّط لإصدار التطبيق على ⁦iPhone⁩ و ⁦iPad⁩. لا تتوفر نسخة للتنزيل بعد."
+    },
+    {
+      "id": "ar site.androidPlan",
+      "locale": "ar-u-nu-latn",
+      "message": "تطوير تطبيق الهواتف والأجهزة اللوحية معلّق حاليًا. لا تتوفر نسخة للتنزيل بعد.",
+      "args": {},
+      "expected": "تطوير تطبيق الهواتف والأجهزة اللوحية معلّق حاليًا. لا تتوفر نسخة للتنزيل بعد."
+    },
+    {
+      "id": "ar site.notesIntro",
+      "locale": "ar-u-nu-latn",
+      "message": "تابع تطوّر النسخة التجريبية للحاسوب من إصدار إلى آخر، بدءًا بالأحدث.",
+      "args": {},
+      "expected": "تابع تطوّر النسخة التجريبية للحاسوب من إصدار إلى آخر، بدءًا بالأحدث."
+    },
+    {
+      "id": "ar site.latestBeta",
+      "locale": "ar-u-nu-latn",
+      "message": "أحدث نسخة تجريبية",
+      "args": {},
+      "expected": "أحدث نسخة تجريبية"
+    },
+    {
+      "id": "ar site.history",
+      "locale": "ar-u-nu-latn",
+      "message": "سجل الإصدارات",
+      "args": {},
+      "expected": "سجل الإصدارات"
+    },
+    {
+      "id": "ar site.verified",
+      "locale": "ar-u-nu-latn",
+      "message": "اختبارات",
+      "args": {},
+      "expected": "اختبارات"
+    },
+    {
+      "id": "ar site.documentation",
+      "locale": "ar-u-nu-latn",
+      "message": "التوثيق",
+      "args": {},
+      "expected": "التوثيق"
+    },
+    {
+      "id": "ar site.setupLabel",
+      "locale": "ar-u-nu-latn",
+      "message": "الإعداد",
+      "args": {},
+      "expected": "الإعداد"
+    },
+    {
+      "id": "ar site.shellLabel",
+      "locale": "ar-u-nu-latn",
+      "message": "تطبيق الحاسوب",
+      "args": {},
+      "expected": "تطبيق الحاسوب"
+    },
+    {
+      "id": "ar site.title84",
+      "locale": "ar-u-nu-latn",
+      "message": "التحكّم في التشغيل من تطبيقات العميل",
+      "args": {},
+      "expected": "التحكّم في التشغيل من تطبيقات العميل"
+    },
+    {
+      "id": "ar site.summary84",
+      "locale": "ar-u-nu-latn",
+      "message": "يمكن للمطوّرين استخدام مكتبات العميل المولّدة لإدارة العمل على العقدة ومعرفة الأجهزة وحسابات المزوّدين المتاحة.",
+      "args": {},
+      "expected": "يمكن للمطوّرين استخدام مكتبات العميل المولّدة لإدارة العمل على العقدة ومعرفة الأجهزة وحسابات المزوّدين المتاحة."
+    },
+    {
+      "id": "ar site.runsLabel",
+      "locale": "ar-u-nu-latn",
+      "message": "التشغيل",
+      "args": {},
+      "expected": "التشغيل"
+    },
+    {
+      "id": "ar site.runs84",
+      "locale": "ar-u-nu-latn",
+      "message": "ابدأ التشغيل وتابع أحداثه، ثم أوقفه مؤقتًا واستأنفه من تطبيق العميل.",
+      "args": {},
+      "expected": "ابدأ التشغيل وتابع أحداثه، ثم أوقفه مؤقتًا واستأنفه من تطبيق العميل."
+    },
+    {
+      "id": "ar site.machinesLabel",
+      "locale": "ar-u-nu-latn",
+      "message": "الأجهزة",
+      "args": {},
+      "expected": "الأجهزة"
+    },
+    {
+      "id": "ar site.machines84",
+      "locale": "ar-u-nu-latn",
+      "message": "سجّل جهازًا أو ألغِ صلاحية وصوله، واعرض قائمة الأجهزة وحسابات المزوّدين من تطبيق العميل نفسه.",
+      "args": {},
+      "expected": "سجّل جهازًا أو ألغِ صلاحية وصوله، واعرض قائمة الأجهزة وحسابات المزوّدين من تطبيق العميل نفسه."
+    },
+    {
+      "id": "ar site.title83",
+      "locale": "ar-u-nu-latn",
+      "message": "اختبار الإيقاف المؤقت والاستئناف",
+      "args": {},
+      "expected": "اختبار الإيقاف المؤقت والاستئناف"
+    },
+    {
+      "id": "ar site.summary83",
+      "locale": "ar-u-nu-latn",
+      "message": "توسّع هذه النسخة نطاق الاختبارات الآلية للمشغّل المحلي وتحدّث دليل الانتقال. تبقى أدوات التحكم في تطبيق الحاسوب كما هي.",
+      "args": {},
+      "expected": "توسّع هذه النسخة نطاق الاختبارات الآلية للمشغّل المحلي وتحدّث دليل الانتقال. تبقى أدوات التحكم في تطبيق الحاسوب كما هي."
+    },
+    {
+      "id": "ar site.resume83",
+      "locale": "ar-u-nu-latn",
+      "message": "يتحقق اختبار جديد من استئناف التشغيل من نقطة الحفظ بعد إيقافه مؤقتًا.",
+      "args": {},
+      "expected": "يتحقق اختبار جديد من استئناف التشغيل من نقطة الحفظ بعد إيقافه مؤقتًا."
+    },
+    {
+      "id": "ar site.bounds83",
+      "locale": "ar-u-nu-latn",
+      "message": "تتحقق اختبارات إضافية من التزام كل نقطة حفظ بحدود مساحة العمل المعزولة.",
+      "args": {},
+      "expected": "تتحقق اختبارات إضافية من التزام كل نقطة حفظ بحدود مساحة العمل المعزولة."
+    },
+    {
+      "id": "ar site.docs83",
+      "locale": "ar-u-nu-latn",
+      "message": "يوضّح دليل الانتقال ما أُنجز وما تبقّى من اختبارات للمشغّل المحلي.",
+      "args": {},
+      "expected": "يوضّح دليل الانتقال ما أُنجز وما تبقّى من اختبارات للمشغّل المحلي."
+    },
+    {
+      "id": "ar site.title82",
+      "locale": "ar-u-nu-latn",
+      "message": "الإعداد واستعادة الوصول على الحاسوب",
+      "args": {},
+      "expected": "الإعداد واستعادة الوصول على الحاسوب"
+    },
+    {
+      "id": "ar site.summary82",
+      "locale": "ar-u-nu-latn",
+      "message": "تساعدك هذه النسخة على حماية حساب المالك والعثور على عمليات التشغيل المتعثّرة من الرئيسية.",
+      "args": {},
+      "expected": "تساعدك هذه النسخة على حماية حساب المالك والعثور على عمليات التشغيل المتعثّرة من الرئيسية."
+    },
+    {
+      "id": "ar site.owner82",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر كلمة مرور وأكّد حفظ رموز الاسترداد عند إعداد حساب المالك.",
+      "args": {},
+      "expected": "اختر كلمة مرور وأكّد حفظ رموز الاسترداد عند إعداد حساب المالك."
+    },
+    {
+      "id": "ar site.home82",
+      "locale": "ar-u-nu-latn",
+      "message": "تعرض الرئيسية أحدث عمليات التشغيل المتعثّرة. إذا تعذّر تنفيذ إجراء، يمكنك إعادة المحاولة من التطبيق.",
+      "args": {},
+      "expected": "تعرض الرئيسية أحدث عمليات التشغيل المتعثّرة. إذا تعذّر تنفيذ إجراء، يمكنك إعادة المحاولة من التطبيق."
+    },
+    {
+      "id": "ar site.changelog",
+      "locale": "ar-u-nu-latn",
+      "message": "سجل التغييرات",
+      "args": {},
+      "expected": "سجل التغييرات"
+    },
+    {
+      "id": "ar site.cli",
+      "locale": "ar-u-nu-latn",
+      "message": "سطر الأوامر",
+      "args": {},
+      "expected": "سطر الأوامر"
+    },
+    {
+      "id": "ar site.cliTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "عقدتك،",
+      "args": {},
+      "expected": "عقدتك،"
+    },
+    {
+      "id": "ar site.cliAccent",
+      "locale": "ar-u-nu-latn",
+      "message": "من الطرفية.",
+      "args": {},
+      "expected": "من الطرفية."
+    },
+    {
+      "id": "ar site.cliIntro",
+      "locale": "ar-u-nu-latn",
+      "message": "تحقّق من حالة العقدة المحلية، واطّلع على السجلات وافحص التثبيت باستخدام البرنامج نفسه الذي يشغّل تطبيق الحاسوب.",
+      "args": {},
+      "expected": "تحقّق من حالة العقدة المحلية، واطّلع على السجلات وافحص التثبيت باستخدام البرنامج نفسه الذي يشغّل تطبيق الحاسوب."
+    },
+    {
+      "id": "ar site.getCli",
+      "locale": "ar-u-nu-latn",
+      "message": "تنزيل أداة سطر الأوامر",
+      "args": {},
+      "expected": "تنزيل أداة سطر الأوامر"
+    },
+    {
+      "id": "ar site.firstCommand",
+      "locale": "ar-u-nu-latn",
+      "message": "أول أمر",
+      "args": {},
+      "expected": "أول أمر"
+    },
+    {
+      "id": "ar site.getBinary",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر نظام التشغيل والمعالج، ثم فك ضغط الحزمة وضع الملف التنفيذي في مجلد ضمن مسار البحث عن الأوامر.",
+      "args": {},
+      "expected": "اختر نظام التشغيل والمعالج، ثم فك ضغط الحزمة وضع الملف التنفيذي في مجلد ضمن مسار البحث عن الأوامر."
+    },
+    {
+      "id": "ar site.checkVersion",
+      "locale": "ar-u-nu-latn",
+      "message": "نفّذ أمر عرض الإصدار للتحقّق من الملف التنفيذي. لاستخدام أوامر الخدمة، أكمل الإعداد المحلي في تطبيق الحاسوب أولًا.",
+      "args": {},
+      "expected": "نفّذ أمر عرض الإصدار للتحقّق من الملف التنفيذي. لاستخدام أوامر الخدمة، أكمل الإعداد المحلي في تطبيق الحاسوب أولًا."
+    },
+    {
+      "id": "ar site.cmds",
+      "locale": "ar-u-nu-latn",
+      "message": "مرجع الأوامر",
+      "args": {},
+      "expected": "مرجع الأوامر"
+    },
+    {
+      "id": "ar site.cmdIntro",
+      "locale": "ar-u-nu-latn",
+      "message": "يمكنك استخدام هذه الأوامر حتى عندما تكون العقدة المحلية متوقفة.",
+      "args": {},
+      "expected": "يمكنك استخدام هذه الأوامر حتى عندما تكون العقدة المحلية متوقفة."
+    },
+    {
+      "id": "ar site.versionCmd",
+      "locale": "ar-u-nu-latn",
+      "message": "عرض الإصدار المثبّت.",
+      "args": {},
+      "expected": "عرض الإصدار المثبّت."
+    },
+    {
+      "id": "ar site.statusCmd",
+      "locale": "ar-u-nu-latn",
+      "message": "التحقّق من حالة الخدمة والتثبيت.",
+      "args": {},
+      "expected": "التحقّق من حالة الخدمة والتثبيت."
+    },
+    {
+      "id": "ar site.doctorCmd",
+      "locale": "ar-u-nu-latn",
+      "message": "فحص التثبيت وسجلات التشخيص على القرص.",
+      "args": {},
+      "expected": "فحص التثبيت وسجلات التشخيص على القرص."
+    },
+    {
+      "id": "ar site.logsCmd",
+      "locale": "ar-u-nu-latn",
+      "message": "قراءة سجل العقدة الافتراضي. راجع السجل بحثًا عن معلومات خاصة قبل مشاركته.",
+      "args": {},
+      "expected": "قراءة سجل العقدة الافتراضي. راجع السجل بحثًا عن معلومات خاصة قبل مشاركته."
+    },
+    {
+      "id": "ar site.startCmd",
+      "locale": "ar-u-nu-latn",
+      "message": "بدء خدمة العقدة المثبّتة.",
+      "args": {},
+      "expected": "بدء خدمة العقدة المثبّتة."
+    },
+    {
+      "id": "ar site.stopCmd",
+      "locale": "ar-u-nu-latn",
+      "message": "إيقاف الخدمة المحلية. تفقد التطبيقات المتصلة إمكانية الوصول حتى تبدأ الخدمة من جديد.",
+      "args": {},
+      "expected": "إيقاف الخدمة المحلية. تفقد التطبيقات المتصلة إمكانية الوصول حتى تبدأ الخدمة من جديد."
+    },
+    {
+      "id": "ar site.copyCommand",
+      "locale": "ar-u-nu-latn",
+      "message": "نسخ الأمر",
+      "args": {},
+      "expected": "نسخ الأمر"
+    },
+    {
+      "id": "ar site.copied",
+      "locale": "ar-u-nu-latn",
+      "message": "نُسخ الأمر",
+      "args": {},
+      "expected": "نُسخ الأمر"
+    },
+    {
+      "id": "ar site.copyManually",
+      "locale": "ar-u-nu-latn",
+      "message": "حدّد الأمر وانسخه يدويًا.",
+      "args": {},
+      "expected": "حدّد الأمر وانسخه يدويًا."
+    },
+    {
+      "id": "ar site.cliSource",
+      "locale": "ar-u-nu-latn",
+      "message": "تصفّح شيفرة أداة سطر الأوامر",
+      "args": {},
+      "expected": "تصفّح شيفرة أداة سطر الأوامر"
+    },
+    {
+      "id": "ar site.benchmarks",
+      "locale": "ar-u-nu-latn",
+      "message": "قياسات الأداء",
+      "args": {},
+      "expected": "قياسات الأداء"
+    },
+    {
+      "id": "ar site.benchTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "أداء العقدة",
+      "args": {},
+      "expected": "أداء العقدة"
+    },
+    {
+      "id": "ar site.benchAccent",
+      "locale": "ar-u-nu-latn",
+      "message": "بالأرقام.",
+      "args": {},
+      "expected": "بالأرقام."
+    },
+    {
+      "id": "ar site.benchIntro",
+      "locale": "ar-u-nu-latn",
+      "message": "قارن أداء محرّك سير العمل بطريقتين على ثلاثة أنظمة تشغيل. تخصّ هذه القياسات نموذجًا أوليًا ولا تصف أداء النسخة التجريبية للحاسوب.",
+      "args": {},
+      "expected": "قارن أداء محرّك سير العمل بطريقتين على ثلاثة أنظمة تشغيل. تخصّ هذه القياسات نموذجًا أوليًا ولا تصف أداء النسخة التجريبية للحاسوب."
+    },
+    {
+      "id": "ar site.systems",
+      "locale": "ar-u-nu-latn",
+      "message": "أنظمة التشغيل",
+      "args": {},
+      "expected": "أنظمة التشغيل"
+    },
+    {
+      "id": "ar site.jobs",
+      "locale": "ar-u-nu-latn",
+      "message": "مسارات عمل متزامنة",
+      "args": {},
+      "expected": "مسارات عمل متزامنة"
+    },
+    {
+      "id": "ar site.timer",
+      "locale": "ar-u-nu-latn",
+      "message": "مدة المؤقّت لكل مسار",
+      "args": {},
+      "expected": "مدة المؤقّت لكل مسار"
+    },
+    {
+      "id": "ar site.comparison",
+      "locale": "ar-u-nu-latn",
+      "message": "مقارنة النتائج",
+      "args": {},
+      "expected": "مقارنة النتائج"
+    },
+    {
+      "id": "ar site.lower",
+      "locale": "ar-u-nu-latn",
+      "message": "يشير الشريط الأقصر إلى وقت أقل أو استهلاك أقل للذاكرة. لكل رسم مقياسه الخاص.",
+      "args": {},
+      "expected": "يشير الشريط الأقصر إلى وقت أقل أو استهلاك أقل للذاكرة. لكل رسم مقياسه الخاص."
+    },
+    {
+      "id": "ar site.embedded",
+      "locale": "ar-u-nu-latn",
+      "message": "داخل العقدة",
+      "args": {},
+      "expected": "داخل العقدة"
+    },
+    {
+      "id": "ar site.separate",
+      "locale": "ar-u-nu-latn",
+      "message": "عملية مستقلة",
+      "args": {},
+      "expected": "عملية مستقلة"
+    },
+    {
+      "id": "ar site.cold",
+      "locale": "ar-u-nu-latn",
+      "message": "بدء التشغيل الأول",
+      "args": {},
+      "expected": "بدء التشغيل الأول"
+    },
+    {
+      "id": "ar site.restart",
+      "locale": "ar-u-nu-latn",
+      "message": "إعادة التشغيل بعد التعطّل",
+      "args": {},
+      "expected": "إعادة التشغيل بعد التعطّل"
+    },
+    {
+      "id": "ar site.peak",
+      "locale": "ar-u-nu-latn",
+      "message": "ذروة الذاكرة المقيمة",
+      "args": {},
+      "expected": "ذروة الذاكرة المقيمة"
+    },
+    {
+      "id": "ar site.idle",
+      "locale": "ar-u-nu-latn",
+      "message": "الذاكرة المقيمة عند الخمول",
+      "args": {},
+      "expected": "الذاكرة المقيمة عند الخمول"
+    },
+    {
+      "id": "ar site.elapsed",
+      "locale": "ar-u-nu-latn",
+      "message": "مدة تنفيذ كل مسارات العمل",
+      "args": {},
+      "expected": "مدة تنفيذ كل مسارات العمل"
+    },
+    {
+      "id": "ar site.shutdown",
+      "locale": "ar-u-nu-latn",
+      "message": "الإيقاف المنظّم",
+      "args": {},
+      "expected": "الإيقاف المنظّم"
+    },
+    {
+      "id": "ar site.seconds",
+      "locale": "ar-u-nu-latn",
+      "message": "ث",
+      "args": {},
+      "expected": "ث"
+    },
+    {
+      "id": "ar site.megabytes",
+      "locale": "ar-u-nu-latn",
+      "message": "ميبيبايت",
+      "args": {},
+      "expected": "ميبيبايت"
+    },
+    {
+      "id": "ar site.method",
+      "locale": "ar-u-nu-latn",
+      "message": "كيف قسنا الأداء",
+      "args": {},
+      "expected": "كيف قسنا الأداء"
+    },
+    {
+      "id": "ar site.methodBody",
+      "locale": "ar-u-nu-latn",
+      "message": "خصّصنا لكل آلة افتراضية ستة معالجات افتراضية و ⁦12⁩ غيغابايت من الذاكرة. شغّلنا محرّك سير العمل داخل العقدة أو في عملية مستقلة. وظلّت قاعدة البيانات تعمل أثناء اختبارات إعادة التشغيل.",
+      "args": {},
+      "expected": "خصّصنا لكل آلة افتراضية ستة معالجات افتراضية و ⁦12⁩ غيغابايت من الذاكرة. شغّلنا محرّك سير العمل داخل العقدة أو في عملية مستقلة. وظلّت قاعدة البيانات تعمل أثناء اختبارات إعادة التشغيل."
+    },
+    {
+      "id": "ar site.limits",
+      "locale": "ar-u-nu-latn",
+      "message": "تعرض الرسوم نتائج الجولة الأخيرة دون حساب المتوسطات. عملت قاعدة البيانات بالمحاكاة على نظام ⁦Windows⁩. وفي جولات سابقة، تعذّر بدء التشغيل مرة في الوضع المستقل وسُجّلت قراءة مرتفعة للذاكرة على نحو غير معتاد. تختلف الأزمنة بين الجولات.",
+      "args": {},
+      "expected": "تعرض الرسوم نتائج الجولة الأخيرة دون حساب المتوسطات. عملت قاعدة البيانات بالمحاكاة على نظام ⁦Windows⁩. وفي جولات سابقة، تعذّر بدء التشغيل مرة في الوضع المستقل وسُجّلت قراءة مرتفعة للذاكرة على نحو غير معتاد. تختلف الأزمنة بين الجولات."
+    },
+    {
+      "id": "ar site.report",
+      "locale": "ar-u-nu-latn",
+      "message": "قراءة تقرير الاختبار الكامل",
+      "args": {},
+      "expected": "قراءة تقرير الاختبار الكامل"
+    },
+    {
+      "id": "ar site.securityNav",
+      "locale": "ar-u-nu-latn",
+      "message": "الأمان",
+      "args": {},
+      "expected": "الأمان"
+    },
+    {
+      "id": "ar site.secureTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "شيفرتك،",
+      "args": {},
+      "expected": "شيفرتك،"
+    },
+    {
+      "id": "ar site.secureAccent",
+      "locale": "ar-u-nu-latn",
+      "message": "تحت سيطرتك.",
+      "args": {},
+      "expected": "تحت سيطرتك."
+    },
+    {
+      "id": "ar site.secureIntro",
+      "locale": "ar-u-nu-latn",
+      "message": "تعرّف على ما يبقى على حاسوبك، وما قد يرسله الوكيل السحابي إلى المزوّد، وكيف تبلّغ عن مشكلة أمنية بسرّية.",
+      "args": {},
+      "expected": "تعرّف على ما يبقى على حاسوبك، وما قد يرسله الوكيل السحابي إلى المزوّد، وكيف تبلّغ عن مشكلة أمنية بسرّية."
+    },
+    {
+      "id": "ar site.reportLink",
+      "locale": "ar-u-nu-latn",
+      "message": "الإبلاغ عن ثغرة",
+      "args": {},
+      "expected": "الإبلاغ عن ثغرة"
+    },
+    {
+      "id": "ar site.protection",
+      "locale": "ar-u-nu-latn",
+      "message": "كيف تعمل النسخة التجريبية للحاسوب",
+      "args": {},
+      "expected": "كيف تعمل النسخة التجريبية للحاسوب"
+    },
+    {
+      "id": "ar site.localConnection",
+      "locale": "ar-u-nu-latn",
+      "message": "اتصال محلي",
+      "args": {},
+      "expected": "اتصال محلي"
+    },
+    {
+      "id": "ar site.connectionBody",
+      "locale": "ar-u-nu-latn",
+      "message": "يتصل التطبيق بالعقدة على حاسوبك عبر مقبس محلي أو أنبوب مسمّى. ولا يفتح هذا الاتصال منفذًا على الشبكة بالإعدادات الافتراضية.",
+      "args": {},
+      "expected": "يتصل التطبيق بالعقدة على حاسوبك عبر مقبس محلي أو أنبوب مسمّى. ولا يفتح هذا الاتصال منفذًا على الشبكة بالإعدادات الافتراضية."
+    },
+    {
+      "id": "ar site.ownerAccess",
+      "locale": "ar-u-nu-latn",
+      "message": "وصول المالك",
+      "args": {},
+      "expected": "وصول المالك"
+    },
+    {
+      "id": "ar site.ownerAccessBody",
+      "locale": "ar-u-nu-latn",
+      "message": "تدعم النسخة التجريبية مالكًا واحدًا. تخزّن العقدة بصمة كلمة المرور. احفظ رموز الاسترداد في مكان آمن عند إعداد الحساب، فكل رمز صالح لمرة واحدة.",
+      "args": {},
+      "expected": "تدعم النسخة التجريبية مالكًا واحدًا. تخزّن العقدة بصمة كلمة المرور. احفظ رموز الاسترداد في مكان آمن عند إعداد الحساب، فكل رمز صالح لمرة واحدة."
+    },
+    {
+      "id": "ar site.providerAccess",
+      "locale": "ar-u-nu-latn",
+      "message": "الوكلاء السحابية",
+      "args": {},
+      "expected": "الوكلاء السحابية"
+    },
+    {
+      "id": "ar site.providerBody",
+      "locale": "ar-u-nu-latn",
+      "message": "قد يرسل الوكيل السحابي الشيفرة والطلبات إلى المزوّد. قبل فتح مشروع خاص، راجع الملفات التي يستطيع الوكيل الوصول إليها وكيف يتعامل المزوّد معها.",
+      "args": {},
+      "expected": "قد يرسل الوكيل السحابي الشيفرة والطلبات إلى المزوّد. قبل فتح مشروع خاص، راجع الملفات التي يستطيع الوكيل الوصول إليها وكيف يتعامل المزوّد معها."
+    },
+    {
+      "id": "ar site.desktop",
+      "locale": "ar-u-nu-latn",
+      "message": "الحاسوب",
+      "args": {},
+      "expected": "الحاسوب"
+    },
+    {
+      "id": "ar site.desktopTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "ديوان للحاسوب",
+      "args": {},
+      "expected": "ديوان للحاسوب"
+    },
+    {
+      "id": "ar site.desktopLead",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر نظام التشغيل لتجد ملف التثبيت المناسب وتطّلع على ديوان أثناء العمل.",
+      "args": {},
+      "expected": "اختر نظام التشغيل لتجد ملف التثبيت المناسب وتطّلع على ديوان أثناء العمل."
+    },
+    {
+      "id": "ar site.privacyLead",
+      "locale": "ar-u-nu-latn",
+      "message": "حين تطلب من وكيل إصلاح خلل، قد تكشف له أكثر من سطر من الشيفرة. فاسم ملف قد يلمّح إلى منتج جديد، وقد يحتوي اختبار على بيانات أحد عملائك. من حقك أن تعرف أين تذهب هذه المعلومات.",
+      "args": {},
+      "expected": "حين تطلب من وكيل إصلاح خلل، قد تكشف له أكثر من سطر من الشيفرة. فاسم ملف قد يلمّح إلى منتج جديد، وقد يحتوي اختبار على بيانات أحد عملائك. من حقك أن تعرف أين تذهب هذه المعلومات."
+    },
+    {
+      "id": "ar site.privateLocal",
+      "locale": "ar-u-nu-latn",
+      "message": "ما الذي يبقى على جهازك؟",
+      "args": {},
+      "expected": "ما الذي يبقى على جهازك؟"
+    },
+    {
+      "id": "ar site.privateLocalBody",
+      "locale": "ar-u-nu-latn",
+      "message": "لنفترض أنك طلبت من وكيل إصلاح اختبار لم ينجح. عند إعداد ديوان محليًا، تبقى مساحة العمل وسجلّ التشغيل على جهازك. يمكنك إغلاق التطبيق والعودة لاحقًا لمعرفة الأوامر التي نُفّذت والملفات التي تغيّرت.",
+      "args": {},
+      "expected": "لنفترض أنك طلبت من وكيل إصلاح اختبار لم ينجح. عند إعداد ديوان محليًا، تبقى مساحة العمل وسجلّ التشغيل على جهازك. يمكنك إغلاق التطبيق والعودة لاحقًا لمعرفة الأوامر التي نُفّذت والملفات التي تغيّرت."
+    },
+    {
+      "id": "ar site.privateLocalMore",
+      "locale": "ar-u-nu-latn",
+      "message": "قد يتضمّن السجلّ تفاصيل خاصة بمشروعك. قبل مشاركة لقطة شاشة أو نسخ مخرجات الطرفية إلى بلاغ عن خلل، راجعها واحذف أي مسارات خاصة أو مفاتيح أو بيانات للعملاء.",
+      "args": {},
+      "expected": "قد يتضمّن السجلّ تفاصيل خاصة بمشروعك. قبل مشاركة لقطة شاشة أو نسخ مخرجات الطرفية إلى بلاغ عن خلل، راجعها واحذف أي مسارات خاصة أو مفاتيح أو بيانات للعملاء."
+    },
+    {
+      "id": "ar site.privateCloud",
+      "locale": "ar-u-nu-latn",
+      "message": "ما الذي قد يصل إلى مزوّد الوكيل السحابي؟",
+      "args": {},
+      "expected": "ما الذي قد يصل إلى مزوّد الوكيل السحابي؟"
+    },
+    {
+      "id": "ar site.privateCloudBody",
+      "locale": "ar-u-nu-latn",
+      "message": "قد يكون مشروعك على حاسوبك بينما يعمل النموذج على خادم خارجي. ولمعرفة سبب فشل الاختبار، قد يرسل الوكيل السحابي تعليماتك والاختبار نفسه والشيفرة المرتبطة به إلى مزوّد الخدمة.",
+      "args": {},
+      "expected": "قد يكون مشروعك على حاسوبك بينما يعمل النموذج على خادم خارجي. ولمعرفة سبب فشل الاختبار، قد يرسل الوكيل السحابي تعليماتك والاختبار نفسه والشيفرة المرتبطة به إلى مزوّد الخدمة."
+    },
+    {
+      "id": "ar site.privateCloudMore",
+      "locale": "ar-u-nu-latn",
+      "message": "قبل تشغيل وكيل على شيفرة خاصة، تحقّق من الملفات التي يستطيع قراءتها. راجع شروط المزوّد الخاصة بحسابك، خصوصًا مدة الاحتفاظ بالطلبات وما إذا كان يستخدمها لتدريب النماذج.",
+      "args": {},
+      "expected": "قبل تشغيل وكيل على شيفرة خاصة، تحقّق من الملفات التي يستطيع قراءتها. راجع شروط المزوّد الخاصة بحسابك، خصوصًا مدة الاحتفاظ بالطلبات وما إذا كان يستخدمها لتدريب النماذج."
+    },
+    {
+      "id": "ar site.privateMeter",
+      "locale": "ar-u-nu-latn",
+      "message": "من يطّلع على بيانات الاستهلاك؟",
+      "args": {},
+      "expected": "من يطّلع على بيانات الاستهلاك؟"
+    },
+    {
+      "id": "ar site.privateMeterBody",
+      "locale": "ar-u-nu-latn",
+      "message": "تعرض لك صفحة الاستهلاك عدد الرموز التي استهلكها كل حساب اليوم وتكلفتها. تساعدك هذه الأرقام على معرفة عمليات التشغيل الأعلى تكلفة، أو لماذا بلغ الوكيل حدّ الاستهلاك.",
+      "args": {},
+      "expected": "تعرض لك صفحة الاستهلاك عدد الرموز التي استهلكها كل حساب اليوم وتكلفتها. تساعدك هذه الأرقام على معرفة عمليات التشغيل الأعلى تكلفة، أو لماذا بلغ الوكيل حدّ الاستهلاك."
+    },
+    {
+      "id": "ar site.privateMeterMore",
+      "locale": "ar-u-nu-latn",
+      "message": "لا يرسل ديوان بيانات القياس عن بُعد إلى خارج بنيتك التحتية. ويمكن لمزوّد الخدمة تسجيل الطلبات التي يعالجها واحتساب تكلفتها على حسابك وفقًا لشروطه.",
+      "args": {},
+      "expected": "لا يرسل ديوان بيانات القياس عن بُعد إلى خارج بنيتك التحتية. ويمكن لمزوّد الخدمة تسجيل الطلبات التي يعالجها واحتساب تكلفتها على حسابك وفقًا لشروطه."
+    },
+    {
+      "id": "ar site.privateWeb",
+      "locale": "ar-u-nu-latn",
+      "message": "ماذا يحدث عند زيارة هذه الصفحة؟",
+      "args": {},
+      "expected": "ماذا يحدث عند زيارة هذه الصفحة؟"
+    },
+    {
+      "id": "ar site.privateWebBody",
+      "locale": "ar-u-nu-latn",
+      "message": "جرّب التبديل إلى المظهر الداكن. يحفظ المتصفّح اختيارك على هذا الجهاز إذا كان التخزين المحلي متاحًا. وعندما تمسح بيانات الموقع، يُحذف هذا التفضيل.",
+      "args": {},
+      "expected": "جرّب التبديل إلى المظهر الداكن. يحفظ المتصفّح اختيارك على هذا الجهاز إذا كان التخزين المحلي متاحًا. وعندما تمسح بيانات الموقع، يُحذف هذا التفضيل."
+    },
+    {
+      "id": "ar site.privateWebMore",
+      "locale": "ar-u-nu-latn",
+      "message": "لا نستخدم في هذه الصفحات أدوات لتحليل الزيارات. تُحمَّل الخطوط والرسوم من الموقع نفسه. تستضيف منصة ⁦GitHub⁩ الصفحات وتعالج طلباتك عند زيارة الموقع أو تنزيل إصدار.",
+      "args": {},
+      "expected": "لا نستخدم في هذه الصفحات أدوات لتحليل الزيارات. تُحمَّل الخطوط والرسوم من الموقع نفسه. تستضيف منصة ⁦GitHub⁩ الصفحات وتعالج طلباتك عند زيارة الموقع أو تنزيل إصدار."
+    },
+    {
+      "id": "ar site.privacyTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "نحترم خصوصيتك",
+      "args": {},
+      "expected": "نحترم خصوصيتك"
+    },
+    {
+      "id": "ar site.privacyDesktop",
+      "locale": "ar-u-nu-latn",
+      "message": "يحفظ تطبيق سطح المكتب بيانات مساحة العمل على جهازك، ولا يرسل ديوان بيانات القياس عن بُعد إلى خارج بنيتك التحتية. وعند استخدام وكيل سحابي، قد يتلقّى مزوّد الخدمة تعليماتك وأجزاءً من الشيفرة.",
+      "args": {},
+      "expected": "يحفظ تطبيق سطح المكتب بيانات مساحة العمل على جهازك، ولا يرسل ديوان بيانات القياس عن بُعد إلى خارج بنيتك التحتية. وعند استخدام وكيل سحابي، قد يتلقّى مزوّد الخدمة تعليماتك وأجزاءً من الشيفرة."
+    },
+    {
+      "id": "ar site.privacyWeb",
+      "locale": "ar-u-nu-latn",
+      "message": "لا نستخدم أدوات تحليل الزيارات في هذا الموقع. يحفظ متصفّحك المظهر الذي اخترته، ويمكنك حذف هذا التفضيل بمسح بيانات الموقع.",
+      "args": {},
+      "expected": "لا نستخدم أدوات تحليل الزيارات في هذا الموقع. يحفظ متصفّحك المظهر الذي اخترته، ويمكنك حذف هذا التفضيل بمسح بيانات الموقع."
+    },
+    {
+      "id": "ar site.privacyLink",
+      "locale": "ar-u-nu-latn",
+      "message": "المزيد عن الخصوصية",
+      "args": {},
+      "expected": "المزيد عن الخصوصية"
+    },
+    {
+      "id": "ar site.securityDocs",
+      "locale": "ar-u-nu-latn",
+      "message": "دليل الأمان والخصوصية",
+      "args": {},
+      "expected": "دليل الأمان والخصوصية"
+    },
+    {
+      "id": "ar site.reportTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "هل اكتشفت ثغرة؟",
+      "args": {},
+      "expected": "هل اكتشفت ثغرة؟"
+    },
+    {
+      "id": "ar site.reportIntro",
+      "locale": "ar-u-nu-latn",
+      "message": "حافظ على سرّية التفاصيل ولا تنشرها في البلاغات العامة أو طلبات الدمج أو المناقشات. اختبر الأنظمة التي تملكها أو لديك إذن صريح باختبارها فقط.",
+      "args": {},
+      "expected": "حافظ على سرّية التفاصيل ولا تنشرها في البلاغات العامة أو طلبات الدمج أو المناقشات. اختبر الأنظمة التي تملكها أو لديك إذن صريح باختبارها فقط."
+    },
+    {
+      "id": "ar site.reportChannel",
+      "locale": "ar-u-nu-latn",
+      "message": "اختيار قناة خاصة",
+      "args": {},
+      "expected": "اختيار قناة خاصة"
+    },
+    {
+      "id": "ar site.channelBody",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح تبويب الأمان في المستودع على ⁦GitHub⁩. إذا لم تجد خيار الإبلاغ الخاص، فتواصل مع المسؤول المذكور في سياسة الأمان لطلب قناة خاصة قبل إرسال التفاصيل.",
+      "args": {},
+      "expected": "افتح تبويب الأمان في المستودع على ⁦GitHub⁩. إذا لم تجد خيار الإبلاغ الخاص، فتواصل مع المسؤول المذكور في سياسة الأمان لطلب قناة خاصة قبل إرسال التفاصيل."
+    },
+    {
+      "id": "ar site.reportDetails",
+      "locale": "ar-u-nu-latn",
+      "message": "وصف الأثر",
+      "args": {},
+      "expected": "وصف الأثر"
+    },
+    {
+      "id": "ar site.detailsBody",
+      "locale": "ar-u-nu-latn",
+      "message": "اذكر المكوّن المتأثّر ومعرّف التغيير. اشرح ما حدث وأثره، وأرفق أقصر خطوات لإعادة إنتاج المشكلة محليًا باستخدام بيانات وهمية.",
+      "args": {},
+      "expected": "اذكر المكوّن المتأثّر ومعرّف التغيير. اشرح ما حدث وأثره، وأرفق أقصر خطوات لإعادة إنتاج المشكلة محليًا باستخدام بيانات وهمية."
+    },
+    {
+      "id": "ar site.reportRedact",
+      "locale": "ar-u-nu-latn",
+      "message": "حذف البيانات الحسّاسة",
+      "args": {},
+      "expected": "حذف البيانات الحسّاسة"
+    },
+    {
+      "id": "ar site.redactBody",
+      "locale": "ar-u-nu-latn",
+      "message": "لا ترسل كلمات المرور أو المفاتيح أو رموز الوصول أو البيانات الشخصية. احذف التفاصيل الحسّاسة من السجلات ولقطات الشاشة.",
+      "args": {},
+      "expected": "لا ترسل كلمات المرور أو المفاتيح أو رموز الوصول أو البيانات الشخصية. احذف التفاصيل الحسّاسة من السجلات ولقطات الشاشة."
+    },
+    {
+      "id": "ar site.securityTab",
+      "locale": "ar-u-nu-latn",
+      "message": "الأمان على ⁦GitHub⁩",
+      "args": {},
+      "expected": "الأمان على ⁦GitHub⁩"
+    },
+    {
+      "id": "ar site.supportTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "ما الإصدارات التي تتلقّى إصلاحات الأمان؟",
+      "args": {},
+      "expected": "ما الإصدارات التي تتلقّى إصلاحات الأمان؟"
+    },
+    {
+      "id": "ar site.supportBody",
+      "locale": "ar-u-nu-latn",
+      "message": "تقتصر إصلاحات الأمان على الفرع الرئيسي ⁦main⁩. لا توجد مدة صيانة مضمونة للإصدارات السابقة.",
+      "args": {},
+      "expected": "تقتصر إصلاحات الأمان على الفرع الرئيسي ⁦main⁩. لا توجد مدة صيانة مضمونة للإصدارات السابقة."
+    },
+    {
+      "id": "ar site.scopeTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "ما المشكلات التي يمكنني الإبلاغ عنها؟",
+      "args": {},
+      "expected": "ما المشكلات التي يمكنني الإبلاغ عنها؟"
+    },
+    {
+      "id": "ar site.scopeBody",
+      "locale": "ar-u-nu-latn",
+      "message": "يمكنك الإبلاغ عن ثغرات في تطبيقات العميل والمشغّل والمحوّلات وطبقة التحكم، مثل مشكلات تسجيل الدخول أو تسرّب بيانات الاعتماد أو تنفيذ أوامر دون قصد.",
+      "args": {},
+      "expected": "يمكنك الإبلاغ عن ثغرات في تطبيقات العميل والمشغّل والمحوّلات وطبقة التحكم، مثل مشكلات تسجيل الدخول أو تسرّب بيانات الاعتماد أو تنفيذ أوامر دون قصد."
+    },
+    {
+      "id": "ar site.responseTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "ماذا يحدث بعد الإبلاغ؟",
+      "args": {},
+      "expected": "ماذا يحدث بعد الإبلاغ؟"
+    },
+    {
+      "id": "ar site.responseBody",
+      "locale": "ar-u-nu-latn",
+      "message": "يراجع المسؤول بلاغك وينسّق معك الإصلاح والإفصاح ونسب الفضل إليك. لا توجد مهلة مضمونة للرد أو مكافآت مالية.",
+      "args": {},
+      "expected": "يراجع المسؤول بلاغك وينسّق معك الإصلاح والإفصاح ونسب الفضل إليك. لا توجد مهلة مضمونة للرد أو مكافآت مالية."
+    },
+    {
+      "id": "ar site.concepts",
+      "locale": "ar-u-nu-latn",
+      "message": "نظرة على المزايا المقترحة",
+      "args": {},
+      "expected": "نظرة على المزايا المقترحة"
+    },
+    {
+      "id": "ar site.conceptsLead",
+      "locale": "ar-u-nu-latn",
+      "message": "لا تزال هذه المزايا قيد التصميم، ولا تتوفر في النسخة التجريبية للحاسوب.",
+      "args": {},
+      "expected": "لا تزال هذه المزايا قيد التصميم، ولا تتوفر في النسخة التجريبية للحاسوب."
+    },
+    {
+      "id": "ar site.sync",
+      "locale": "ar-u-nu-latn",
+      "message": "المزامنة",
+      "args": {},
+      "expected": "المزامنة"
+    },
+    {
+      "id": "ar site.syncBody",
+      "locale": "ar-u-nu-latn",
+      "message": "حافظ على تزامن بياناتك بين الأجهزة المتصلة عبر اتصال آمن.",
+      "args": {},
+      "expected": "حافظ على تزامن بياناتك بين الأجهزة المتصلة عبر اتصال آمن."
+    },
+    {
+      "id": "ar site.tiling",
+      "locale": "ar-u-nu-latn",
+      "message": "تجاور علامات التبويب",
+      "args": {},
+      "expected": "تجاور علامات التبويب"
+    },
+    {
+      "id": "ar site.tilingBody",
+      "locale": "ar-u-nu-latn",
+      "message": "اقسم الشاشة لعرض صفحتين جنبًا إلى جنب ومقارنتهما دون التنقّل بينهما.",
+      "args": {},
+      "expected": "اقسم الشاشة لعرض صفحتين جنبًا إلى جنب ومقارنتهما دون التنقّل بينهما."
+    },
+    {
+      "id": "ar site.spaces",
+      "locale": "ar-u-nu-latn",
+      "message": "مساحات العمل",
+      "args": {},
+      "expected": "مساحات العمل"
+    },
+    {
+      "id": "ar site.spacesBody",
+      "locale": "ar-u-nu-latn",
+      "message": "رتّب علامات التبويب ومجموعاتها حسب المشروع، وتنقّل بين مساحات العمل.",
+      "args": {},
+      "expected": "رتّب علامات التبويب ومجموعاتها حسب المشروع، وتنقّل بين مساحات العمل."
+    },
+    {
+      "id": "ar site.translate",
+      "locale": "ar-u-nu-latn",
+      "message": "الترجمة",
+      "args": {},
+      "expected": "الترجمة"
+    },
+    {
+      "id": "ar site.translateBody",
+      "locale": "ar-u-nu-latn",
+      "message": "ترجم صفحة الويب بنقرة واحدة بأداة مدمجة تراعي خصوصيتك.",
+      "args": {},
+      "expected": "ترجم صفحة الويب بنقرة واحدة بأداة مدمجة تراعي خصوصيتك."
+    },
+    {
+      "id": "ar site.syncPreview",
+      "locale": "ar-u-nu-latn",
+      "message": "تصوّر للميزة",
+      "args": {},
+      "expected": "تصوّر للميزة"
+    },
+    {
+      "id": "ar site.syncTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "المزامنة بين الأجهزة المتصلة",
+      "args": {},
+      "expected": "المزامنة بين الأجهزة المتصلة"
+    },
+    {
+      "id": "ar site.syncLead",
+      "locale": "ar-u-nu-latn",
+      "message": "ابدأ على حاسوبك المحمول وتابع من هاتفك. الفكرة أن تنتقل معك مساحة العمل وعلامات التبويب المفتوحة وتفضيلاتك، لتعود إلى عملك من حيث توقّفت.",
+      "args": {},
+      "expected": "ابدأ على حاسوبك المحمول وتابع من هاتفك. الفكرة أن تنتقل معك مساحة العمل وعلامات التبويب المفتوحة وتفضيلاتك، لتعود إلى عملك من حيث توقّفت."
+    },
+    {
+      "id": "ar site.syncSecurity",
+      "locale": "ar-u-nu-latn",
+      "message": "التعرّف على مزايا الأمان",
+      "args": {},
+      "expected": "التعرّف على مزايا الأمان"
     },
     {
       "id": "en syntax: exact value wins over its category",
