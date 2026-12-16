@@ -438,6 +438,7 @@ footer {
 }
 .footerBrand {
   grid-column: 1 / -1;
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -479,7 +480,8 @@ footer a[aria-current] {
     justify-content: start;
     align-content: start;
   }
-  .footerBrand .logo {
+  .footerBrand .logo,
+  .footerBrand .openSsf {
     grid-column: 1/-1;
     justify-self: start;
   }

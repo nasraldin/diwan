@@ -7,6 +7,10 @@
 <p align="center"><b>Your council of agents.</b><br/>
 An AI software engineering platform — plan, build, review, test and deliver with the agents you choose.</p>
 
+<p align="center">
+  <a href="https://www.bestpractices.dev/projects/18240"><img src="https://www.bestpractices.dev/projects/18240/badge" alt="OpenSSF Best Practices – Passing" /></a>
+</p>
+
 ---
 
 Diwan brings coding agents, project work and verification into one place. Run it on your own machine or servers, use the agents and models you choose, and keep control of the work from planning through delivery.

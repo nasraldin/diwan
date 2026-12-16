@@ -12,7 +12,7 @@ The homepage’s Meet Diwan tabs cover starting a run, live activity, code revie
 
 Each character PNG stacks four transparent 460 × 460 layers in order from top to bottom. They hold the body, head, viewer’s left arm and viewer’s right arm. Render the original Figma layers on a shared canvas with the 240 × 420 [Notch rig](../docs/design-evidence/NOTCH/rig/notch-character-rig.json) at (110, 40). Preserve the pivots when refreshing the art. Gestures play when the portrait enters view and replay on pointer entry or tab reselection. Reduced motion keeps the portraits still.
 
-The header places language and theme controls together, followed by GitHub and the mobile menu in reading order. Get started stays in the footer under Resources. The shared footer groups links under Product, Use cases, Resources and Legal. Editions lives under Product and Benchmarks under Resources. Both stay out of the header. The footer links to the terms of use in the current language. Native disclosures work without JavaScript. Search filters headings and text locally, and the expand and collapse control applies to matching sections. Review the revision date whenever the terms change.
+The header places language and theme controls together, followed by GitHub and the mobile menu in reading order. Get started stays in the footer under Resources. The shared footer links to [Diwan’s OpenSSF assessment](https://www.bestpractices.dev/projects/18240). The browser loads the live badge from OpenSSF near the viewport without sending a referrer. The shared footer groups links under Product, Use cases, Resources and Legal. Editions lives under Product and Benchmarks under Resources. Both stay out of the header. The footer links to the terms of use in the current language. Native disclosures work without JavaScript. Search filters headings and text locally, and the expand and collapse control applies to matching sections. Review the revision date whenever the terms change.
 
 Talk to us opens the contact-sales directory from Editions, Security and the shared footer. Enterprise is planned. The form prepares an email draft addressed to the public maintainer listed in the [licence section](../README.md#licence). The visitor chooses whether to send it. The page does not store the fields or submit them to a server. The email link also works without JavaScript.
 
@@ -27,6 +27,7 @@ flowchart LR
   Build --> Files["Tested website/dist"]
   Files -->|Push to main only| Pages["GitHub Pages"]
   Pages --> Browser["Visitor"]
+  Browser -->|Badge and assessment| OpenSSF
   Browser --> English["English at /diwan/"]
   Browser --> Arabic["Arabic at /diwan/ar/"]
   English <-->|Switch language at the same section| Arabic

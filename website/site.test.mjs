@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import "./build.mjs";
 
+const openSsf = "https://www.bestpractices.dev/projects/18240";
 const output = "website/dist";
 const read = (file) =>
   readFileSync(join(output, file, file.endsWith("/") ? "index.html" : ""), "utf8");
@@ -73,6 +74,13 @@ for (const locale of ["ar", "en"]) {
       assert.ok(old.includes(`rel="canonical" href="${current}"`));
       assert.equal(old.split("<main")[1], html.split("<main")[1]);
       const footer = html.split("<footer>")[1];
+      const badge = footer.split(`href="${openSsf}">`)[1]?.split("</a>")[0];
+      assert.ok(badge?.includes(`src="${openSsf}/badge"`));
+      assert.ok(badge.includes('referrerpolicy="no-referrer"'));
+      assert.match(
+        badge,
+        rtl ? /alt="[^"]*اجتياز[^"]*مفتوحة المصدر"/ : /alt="OpenSSF Best Practices – Passing"/,
+      );
       const header = html.split("<header>")[1].split("</header>")[0];
       assert.ok(footer.includes('href="' + urlFor("contact-sales") + '"'));
       assert.ok(!header.includes('href="' + urlFor("guide") + '"'));
@@ -94,7 +102,7 @@ for (const locale of ["ar", "en"]) {
       }
       assert.doesNotMatch(html, /undefined|\{brand\}/);
       for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
-        if (url === base) continue;
+        if (url === base || url === openSsf || url === openSsf + "/badge") continue;
         if (page === "contact-sales" && url === "mailto:ns@nasraldin.com") continue;
         if (URL.canParse(url)) {
           const { origin, pathname } = new URL(url);
