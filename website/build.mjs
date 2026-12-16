@@ -6,7 +6,6 @@ import en from "../packages/i18n/src/locales/en.json" with { type: "json" };
 import ar from "../packages/i18n/src/locales/ar.json" with { type: "json" };
 
 const repo = "https://github.com/nasraldin/diwan";
-const openSsf = "https://www.bestpractices.dev/projects/18240";
 const docs = repo + "/blob/main/docs/";
 const releases = [
   {
@@ -794,8 +793,7 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
  <button id="menu" aria-label="${t("menu")}" aria-expanded="false" aria-controls="nav">${icon("List")}</button></div></header>
  <main class="${page}">${main[page]}</main>
  <footer>
- <div class="footerBrand">${logo}${menuLink("sales", "reviewContact")}${github(repo)}
- <a class="openSsf" href="${openSsf}"><img src="${openSsf}/badge" width="184" height="20" loading="lazy" referrerpolicy="no-referrer" alt="${t("openSsfBadge")}"></a></div>
+ <div class="footerBrand">${logo}${menuLink("sales", "reviewContact")}${github(repo)}</div>
  <section><h2>${t("product")}</h2>${menuLink("about")}${menuLink("index", "features", "#features")}${menuLink("editions")}${menuLink("downloads")}${menuLink("cli")}</section>
  <section><h2>${t("useCases")}</h2>${menuLink("coding")}${menuLink("security", "securityNav")}</section>
  <section><h2>${t("resources")}</h2>${menuLink("guide")}${menuLink("guide", "faq", "#faq")}${menuLink("benchmarks")}${menuLink("notes", "changelog")}</section>

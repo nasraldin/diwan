@@ -35609,13 +35609,6 @@
       "expected": "Get started with Diwan."
     },
     {
-      "id": "en site.openSsfBadge",
-      "locale": "en-GB",
-      "message": "OpenSSF Best Practices – Passing",
-      "args": {},
-      "expected": "OpenSSF Best Practices – Passing"
-    },
-    {
       "id": "en site.reviewContact",
       "locale": "en-GB",
       "message": "Talk to us",
@@ -71152,13 +71145,6 @@
       "message": "ابدأ مع ديوان.",
       "args": {},
       "expected": "ابدأ مع ديوان."
-    },
-    {
-      "id": "ar site.openSsfBadge",
-      "locale": "ar-u-nu-latn",
-      "message": "شارة اجتياز معايير أفضل الممارسات من مؤسسة أمن البرمجيات مفتوحة المصدر",
-      "args": {},
-      "expected": "شارة اجتياز معايير أفضل الممارسات من مؤسسة أمن البرمجيات مفتوحة المصدر"
     },
     {
       "id": "ar site.reviewContact",

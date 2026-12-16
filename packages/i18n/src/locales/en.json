@@ -4060,7 +4060,6 @@
   "site.reviewQuote": "“Review this fix against the original alert. What changed, which tests passed and what still needs a closer look?”",
   "site.reviewQuoteLabel": "Example prompt for a security review",
   "site.reviewStart": "Get started with Diwan.",
-  "site.openSsfBadge": "OpenSSF Best Practices – Passing",
   "site.reviewContact": "Talk to us",
   "site.reportTitle": "Found a vulnerability?",
   "site.reportIntro": "Keep the details private. Avoid public issues, pull requests and discussions. Only test systems you own or have explicit permission to test.",
