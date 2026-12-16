@@ -204,7 +204,7 @@ nav svg,
 .hero {
   text-align: center;
   position: relative;
-  padding: 42px 0 10px;
+  padding-block: 20px 16px;
   isolation: isolate;
   overflow: clip;
 }
@@ -277,7 +277,7 @@ figcaption {
 .actions {
   justify-content: center;
   gap: 12px;
-  margin: 27px auto;
+  margin: 20px auto 0;
   flex-wrap: wrap;
 }
 .actions a:last-child {
@@ -456,6 +456,15 @@ details p {
   line-height: 1.9;
 }
 @media (max-width: 550px) {
+  .actions:lang(ar) {
+    gap: 8px;
+  }
+  .actions:lang(ar) .button {
+    padding-inline: 8px;
+  }
+  .actions:lang(ar) svg {
+    width: 16px;
+  }
   .actions .button {
     padding: 12px;
     font-size: 13px;
@@ -495,9 +504,6 @@ details p {
   }
   #menu {
     display: none;
-  }
-  .hero {
-    padding-top: 52px;
   }
   .grid {
     grid-template-columns: repeat(3, 1fr);
@@ -2093,7 +2099,7 @@ main.privacy :is(.storyRow, .storyHero) p:last-child {
 
 .meet {
   width: min(88%, 1060px);
-  margin: clamp(48px, 6vw, 86px) auto clamp(68px, 9vw, 128px);
+  margin: 22px auto clamp(68px, 9vw, 128px);
   scroll-margin-block-start: 32px;
 }
 .meet h2,
@@ -2102,12 +2108,12 @@ main.privacy :is(.storyRow, .storyHero) p:last-child {
   text-wrap: balance;
 }
 .meet h2 {
-  margin-block-end: 12px;
+  margin-block: 0 8px;
 }
 .meet > p {
   max-width: 680px;
   margin-inline: auto;
-  font-size: clamp(16px, 1.6vw, 19px);
+  font-size: 16px;
 }
 .workflows:not([hidden]) {
   display: flex;
@@ -2115,14 +2121,14 @@ main.privacy :is(.storyRow, .storyHero) p:last-child {
   gap: 26px;
   overflow-x: auto;
   scrollbar-width: thin;
-  margin-block-start: clamp(26px, 4vw, 50px);
+  margin-block-start: 12px;
   border-block-end: 1px solid var(--line);
 }
 .workflows button {
   flex: none;
   color: var(--sub);
   font-weight: 500;
-  padding-block: 16px;
+  padding-block: 10px;
   position: relative;
   outline-offset: -3px;
 }
@@ -2162,12 +2168,12 @@ main.privacy :is(.storyRow, .storyHero) p:last-child {
 }
 .workflow:not([hidden]) {
   display: grid;
-  gap: 30px;
+  gap: 20px;
   align-items: center;
-  padding-block-start: clamp(32px, 4vw, 48px);
+  padding-block-start: 24px;
 }
 .portrait {
-  width: 176px;
+  width: 100%;
   height: auto;
   aspect-ratio: 1;
   background: #131218;
@@ -2179,9 +2185,6 @@ main.privacy :is(.storyRow, .storyHero) p:last-child {
   padding: 4px;
   overflow: hidden;
   justify-self: center;
-}
-.workflow > div {
-  text-align: center;
 }
 .workflow h3 {
   font-size: clamp(23px, 2.35vw, 30px);
@@ -2198,7 +2201,7 @@ main.privacy :is(.storyRow, .storyHero) p:last-child {
   padding: 0;
   margin: 0 auto;
   display: grid;
-  gap: 14px;
+  gap: 8px;
 }
 .workflow li {
   display: flex;
@@ -2211,20 +2214,77 @@ main.privacy :is(.storyRow, .storyHero) p:last-child {
   margin-block-start: 3px;
   color: var(--iris);
 }
-@media (min-width: 820px) {
+.meet > p:lang(ar) {
+  line-height: 1.6;
+}
+@media (max-width: 819px) {
+  .hero h1 {
+    margin-block: 16px 0;
+    font-size: clamp(30px, 8.7vw, 54px);
+  }
   .workflow:not([hidden]) {
+    grid-template-columns: 34% 1fr;
+    max-width: 480px;
+    margin-inline: auto;
+  }
+  .workflow h3 {
+    font-size: clamp(18px, 5vw, 23px);
+  }
+  .workflow a {
+    margin-block-start: 8px;
+  }
+  .workflow ul {
+    grid-column: 1 / -1;
+    font-size: 15px;
+  }
+}
+/* On wide, short windows, reserve room for the full active panel below the hero. */
+@media (min-width: 820px) {
+  .index {
+    --intro-gap: clamp(10px, 10svh - 62px, 52px);
+  }
+  .hero {
+    padding-block: var(--intro-gap) 16px;
+  }
+  .hero h1 {
+    font-size: clamp(50px, 9svh - 14px, 76px);
+    margin-block: clamp(10px, 3svh - 11px, 22px) 0;
+  }
+  .hero h1:lang(ar) {
+    font-size: clamp(46px, 8svh - 12px, 70px);
+    line-height: 1.26;
+  }
+
+  .hero .actions {
+    margin-block: clamp(16px, 4svh - 13px, 27px) 0;
+  }
+  .meet {
+    margin-block-start: calc(var(--intro-gap) + 4px);
+  }
+  .meet h2 {
+    font-size: clamp(30px, 5svh - 4px, 46px);
+  }
+  .meet > p {
+    font-size: clamp(16px, 1.5svh + 5px, 19px);
+  }
+  .workflows:not([hidden]) {
+    margin-block-start: var(--intro-gap);
+  }
+  .workflows button {
+    padding-block: clamp(9px, 2svh - 5px, 16px);
+  }
+  .portrait {
+    width: min(96%, clamp(144px, 24svh - 27px, 224px));
+  }
+  .workflow:not([hidden]) {
+    padding-block-start: calc(var(--intro-gap) + 8px);
     grid-template-columns: 25fr 32fr 36fr;
     gap: 4%;
   }
-  .portrait {
-    width: min(96%, 224px);
-  }
-  .workflow > div {
-    text-align: start;
-  }
+
   .workflow ul {
     margin: 0;
-    gap: 20px;
+    gap: clamp(10px, 5vw - 36px, 20px);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
