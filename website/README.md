@@ -27,7 +27,9 @@ flowchart LR
   Build --> Files["Tested website/dist"]
   Files -->|Push to main only| Pages["GitHub Pages"]
   Pages --> Browser["Visitor"]
-  Browser -->|Switch language| Translation["Same page and section in the other language"]
+  Browser --> English["English at /diwan/"]
+  Browser --> Arabic["Arabic at /diwan/ar/"]
+  English <-->|Switch language at the same section| Arabic
   Browser -->|Installer, checksum or release details| GitHub
   Browser -->|Downloads link| Downloads["Downloads overview"]
   Browser -->|Product| About["About Diwan"]
@@ -52,13 +54,19 @@ flowchart LR
   Browser -->|Explicit link| GitHub["GitHub releases and docs"]
 ```
 
+## Page addresses
+
+English pages start at `/diwan/`. Arabic pages use the same routes under `/diwan/ar/`. For example, the Coding pages are `/diwan/use-cases/coding/` and `/diwan/ar/use-cases/coding/`. Each directory contains an `index.html` file so GitHub Pages can serve direct visits and refreshes without a client router. The generator sets the base path relative to the project root for shared assets and navigation.
+
+Old bookmarks still serve the full page. With JavaScript enabled, the browser replaces the old address with the clean one and retains the query string and section. Local file previews keep filenames so links work without a server.
+
 ## Publication
 
 The [Pages workflow](../.github/workflows/pages.yml) lints, builds and tests the site on pull requests targeting `main` and on pushes to `main`. Only pushes to `main` upload the tested artifact. The separate deployment job uses the `github-pages` environment and the short-lived GitHub Pages and identity token permissions. It never checks out code. Set the Pages source to GitHub Actions. The public address is [nasraldin.github.io/diwan](https://nasraldin.github.io/diwan/).
 
 Before a squash merge, check the proposed commit title and body for [instructions that skip GitHub Actions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs). GitHub can include messages from earlier commits even when the latest PR checks passed. Remove any skip instructions so the push to `main` starts deployment.
 
-After merging, find the merge commit in the [Pages runs on main](https://github.com/nasraldin/diwan/actions/workflows/pages.yml?query=branch%3Amain). Confirm that both jobs passed, then open the [English](https://nasraldin.github.io/diwan/) and [Arabic](https://nasraldin.github.io/diwan/index-ar.html) homepages.
+After merging, find the merge commit in the [Pages runs on main](https://github.com/nasraldin/diwan/actions/workflows/pages.yml?query=branch%3Amain). Confirm that both jobs passed, then open the [English](https://nasraldin.github.io/diwan/) and [Arabic](https://nasraldin.github.io/diwan/ar/) homepages.
 
 The workflow publishes the release pinned in the generator. A newly published desktop beta needs a release entry and bilingual notes before the site offers it.
 
@@ -76,7 +84,7 @@ The Downloads label and the Privacy page download button open the overview. Hove
 
 The Desktop page groups macOS, Windows and Linux into linked sections. Each shares the overview’s installer data and shows a different localized screenshot. Chrome checked each jump and kept the Linux section in view when switching languages. The iOS and iPadOS page and the Android page show concept artwork and link to the overview. iOS is planned and Android is on hold.
 
-The downloads directory serves both languages. Browser hints reorder the cards locally without selecting a processor or starting a download. When changing the pinned beta, verify the filenames, rounded decimal MB sizes and checksum link against the release assets. Chrome checks covered the manual controls, timer, zoom, reduced motion, hosted subpath navigation and platform selection for macOS, Windows, Linux and Android.
+The download pages live at `/diwan/downloads/` and `/diwan/ar/downloads/`. Browser hints reorder the cards locally without selecting a processor or starting a download. When changing the pinned beta, verify the filenames, rounded decimal MB sizes and checksum link against the release assets. Chrome checks covered the manual controls, timer, zoom, reduced motion, hosted subpath navigation and platform selection for macOS, Windows, Linux and Android.
 
 ## Release history
 
@@ -114,7 +122,7 @@ The illustrated story follows a failing test from a local workspace to a cloud p
 
 ## Security page
 
-The Use cases dropdown opens use-cases/coding and use-cases/security. Both languages use a two-level base path. The original security directory also renders the same content for existing bookmarks and fragments. Coding reuses the DIW-949 prototype measurements for the interactive charts. The prompt, diff and tests show an illustrative search fix and execute no code.
+The Use cases dropdown opens use-cases/coding and use-cases/security. The original security directory also renders the same content for existing bookmarks and fragments. Coding reuses the DIW-949 prototype measurements for the interactive charts. The prompt, diff and tests show an illustrative search fix and execute no code.
 
 The security page summarizes the [security policy](../SECURITY.md) and [current controls](../docs/14-security-and-privacy.md). The privacy section explains local storage, telemetry, cloud providers and site preferences. It links to the matching language on the privacy page. The site collects no reports. Visitors can jump to the reporting guide and switch languages without losing their place. GitHub reported private vulnerability reporting disabled on 15 December 2026. The policy lists the maintainer contact for requesting a private channel. Recheck repository settings and policy together before publication.
 

@@ -1,4 +1,10 @@
 /* global document, window, location, matchMedia, requestAnimationFrame, IntersectionObserver */
+// File previews need a filename. Pages serves the directory URLs directly.
+if (location.protocol === "file:") {
+  for (const link of document.querySelectorAll("a[href]")) {
+    if (link.protocol === "file:" && link.pathname.endsWith("/")) link.pathname += "index.html";
+  }
+}
 const root = document.documentElement;
 const theme = document.querySelector("#theme");
 const system = matchMedia("(prefers-color-scheme: dark)");
@@ -126,12 +132,6 @@ if (platforms) {
   }
 }
 
-// Keep local file previews usable and show the directory URL on Pages.
-if (location.protocol !== "file:") {
-  for (const link of document.querySelectorAll('a[href*="/index.html"]')) {
-    if (link.origin === location.origin) link.pathname = link.pathname.replace(/index\.html$/, "");
-  }
-}
 const archive = document.querySelector(".archive");
 if (archive) {
   const entries = [...archive.querySelectorAll("article")];
