@@ -8,6 +8,8 @@ Build static product, CLI, benchmarks, editions, downloads, release notes, getti
 
 The homepage’s Meet Diwan tabs cover starting a run, live activity, code review, run controls and usage. Use arrow keys in reading order or Home and End. With JavaScript disabled all five examples stay visible. The portraits in `website/characters` are exports from [Notch · Emotions and reactions](https://www.figma.com/design/95jc4vO80BbLmGU7KTux93/Diwan-Notch?node-id=271-13101). In tab order the frames are Robot greeting (233:9116), Mariam proud (233:22919), Monkey excited (233:13504), Omar nodding (233:21299) and Talin clapping (248:24722).
 
+Each character PNG stacks four transparent 460 × 460 layers in order from top to bottom. They hold the body, head, viewer’s left arm and viewer’s right arm. Render the original Figma layers on a shared canvas with the 240 × 420 [Notch rig](../docs/design-evidence/NOTCH/rig/notch-character-rig.json) at (110, 40). Preserve the pivots when refreshing the art. Gestures play when the portrait enters view and replay on pointer entry or tab reselection. Reduced motion keeps the portraits still.
+
 ## Build and boundary
 
 Use the Node version in `.nvmrc` and the pnpm version in `package.json`. After `pnpm install`, run `pnpm lint:site` and `pnpm test:site`. The tests build the site. To build it separately, run `pnpm build:site`. Preview website/dist/index.html. Only the contents of website/dist belong in a GitHub Pages artifact. The build requires the existing UI fonts and fails on missing source assets or translations. Rebuild from a clean checkout before publishing. Check the beta link against the [snapshot](../docs/15-roadmap-and-tasks.md#current-implementation-snapshot) when updating the tour.

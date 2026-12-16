@@ -25,7 +25,13 @@ for (const locale of ["ar", "en"]) {
       assert.ok(tab.includes(`tabindex="${index === 0 ? 0 : -1}"`));
       assert.ok(panel.includes(`id="${target}"`));
       assert.ok(panel.includes(`aria-labelledby="${id}"`));
-      assert.ok(panel.includes(`src="${character}.png"`));
+      assert.ok(panel.includes(`data-character="${character}"`));
+      for (const part of ["body", "head", "leftArm", "rightArm"]) {
+        assert.ok(panel.includes(`<img class="${part}" src="${character}.png"`));
+      }
+      const sheet = readFileSync(join(output, character + ".png"));
+      assert.equal(sheet.readUInt32BE(16), 460);
+      assert.equal(sheet.readUInt32BE(20), 4 * 460);
       assert.equal(panel.split("<li>").length - 1, 3);
     }
   });

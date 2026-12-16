@@ -255,6 +255,10 @@ function setupWorkflows(list) {
   const next = root.dir === "rtl" ? -1 : 1;
   for (const [index, tab] of tabs.entries()) {
     tab.onclick = () => {
+      if (tab.tabIndex === 0)
+        playGesture(
+          document.getElementById(tab.getAttribute("aria-controls")).querySelector(".rig"),
+        );
       select(tab);
       tab.focus({ preventScroll: true });
       tab.scrollIntoView({ block: "nearest", inline: "center" });
@@ -276,3 +280,86 @@ function setupWorkflows(list) {
 }
 const workflows = document.querySelector(".workflows");
 if (workflows) setupWorkflows(workflows);
+
+// The Notch rig uses the same neck and shoulder pivots for all five gestures.
+function playGesture(rig) {
+  if (motion.matches || !rig.querySelector("img").naturalWidth) return;
+  const { head, leftArm, rightArm } = Object.fromEntries(
+    Array.from(rig.children, (part) => [part.className, part]),
+  );
+  for (const animation of rig.getAnimations({ subtree: true })) animation.cancel();
+  function move(part, duration, poses, iterations = 1) {
+    part.animate(
+      poses.map((transform) => ({ transform, easing: "ease-in-out" })),
+      { duration, iterations },
+    );
+  }
+  switch (rig.dataset.character) {
+    case "robot":
+      move(head, 1450, [
+        "none",
+        "translateY(3%) rotate(-8deg)",
+        "translateY(3%) rotate(-8deg)",
+        "rotate(2deg)",
+        "none",
+      ]);
+      move(rightArm, 1050, ["none", "rotate(-15deg)", "rotate(3deg)", "none"]);
+      move(leftArm, 1200, ["none", "rotate(9deg)", "none"]);
+      break;
+    case "mariam":
+      move(head, 1550, ["none", "translateY(-1%) rotate(9deg)", "rotate(7deg)", "none"]);
+      move(leftArm, 1250, ["none", "rotate(8deg)", "none"]);
+      move(rightArm, 1250, ["none", "rotate(-8deg)", "none"]);
+      break;
+    case "monkey":
+      // Keep the feet planted during the crouch, then slow on ascent and accelerate down.
+      rig.animate(
+        [
+          { transform: "translateY(4.35%)", easing: "ease-in" },
+          { transform: "translateY(4.35%) scaleY(.95)", offset: 0.17, easing: "ease-out" },
+          { transform: "translateY(-4%)", offset: 0.48, easing: "ease-in" },
+          { transform: "translateY(4.35%)", offset: 0.79, easing: "ease-out" },
+          { transform: "translateY(4.35%) scaleY(.94)", offset: 0.86, easing: "ease-out" },
+          { transform: "translateY(4.35%)" },
+        ],
+        { duration: 800, iterations: 2 },
+      );
+      move(leftArm, 800, ["none", "rotate(-26deg)", "rotate(18deg)", "rotate(-12deg)", "none"], 2);
+      move(rightArm, 800, ["none", "rotate(25deg)", "rotate(-12deg)", "rotate(10deg)", "none"], 2);
+      move(head, 800, ["none", "rotate(-6deg)", "rotate(5deg)", "none"], 2);
+      break;
+    case "omar":
+      move(head, 620, ["none", "translateY(2.8%) rotate(-3deg)", "none"], 2);
+      break;
+    case "talin":
+      move(leftArm, 360, ["none", "rotate(34deg)", "none"], 4);
+      move(rightArm, 360, ["none", "rotate(-34deg)", "none"], 4);
+      move(head, 720, ["none", "translateY(1.5%) rotate(4deg)", "none"], 2);
+      break;
+  }
+}
+
+const rigs = document.querySelectorAll(".rig");
+if (rigs.length && "IntersectionObserver" in window) {
+  const visible = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio >= 0.65) playGesture(entry.target);
+      }
+    },
+    { threshold: 0.65 },
+  );
+  for (const rig of rigs) {
+    const image = rig.querySelector("img");
+    const observe = () => visible.observe(rig);
+    if (image.complete) observe();
+    else image.addEventListener("load", observe, { once: true });
+    rig.onpointerenter = () => playGesture(rig);
+  }
+  motion.addEventListener("change", () => {
+    if (!motion.matches) return;
+    for (const rig of rigs) {
+      for (const animation of rig.getAnimations({ subtree: true })) animation.cancel();
+    }
+  });
+}

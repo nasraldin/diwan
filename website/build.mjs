@@ -114,11 +114,11 @@ const screens = {
   usage: ["usage", "Usage"],
 };
 const workflows = [
-  ["task", "Folder", "robot", 452],
-  ["progress", "Activity", "mariam", 438],
-  ["reviewWork", "Branch", "monkey", 466],
-  ["steer", "Sliders", "omar", 431],
-  ["costs", "Usage", "talin", 436],
+  ["task", "Folder", "robot"],
+  ["progress", "Activity", "mariam"],
+  ["reviewWork", "Branch", "monkey"],
+  ["steer", "Sliders", "omar"],
+  ["costs", "Usage", "talin"],
 ];
 
 function meetDiwan(t, path) {
@@ -127,9 +127,11 @@ function meetDiwan(t, path) {
       `<button role="tab" id="tab-${key}" aria-controls="panel-${key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${icon(glyph)}<span>${t(key)}</span><span>${t(key + "Short")}</span></button>`,
   );
   const panels = workflows.map(
-    ([key, , character, height]) =>
+    ([key, , character]) =>
       `<div class="workflow" role="tabpanel" id="panel-${key}" aria-labelledby="tab-${key}" tabindex="0">
-      <img src="${character}.png" alt="" width="380" height="${height}" loading="lazy">
+      <span class="portrait" aria-hidden="true"><span class="rig" data-character="${character}">
+        ${["body", "head", "leftArm", "rightArm"].map((part) => `<img class="${part}" src="${character}.png" alt="" loading="lazy">`).join("")}
+      </span></span>
       <div><h3>${t(key + "Title")}</h3>
       ${key === "task" ? `<a href="${path("guide")}">${t("guide")}</a>` : ""}</div>
       <ul>${[1, 2, 3].map((n) => `<li>${icon("Check")}${t(key + n)}</li>`).join("")}</ul>
