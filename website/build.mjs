@@ -123,9 +123,9 @@ function characterRig(character) {
 
 function securityReviews(t, path, button) {
   const checks = [
-    ["appChecks", "Shield"],
-    ["testChecks", "Terminal"],
-    ["alertChecks", "Search"],
+    ["appChecks", "Shield", 6],
+    ["testChecks", "Terminal", 5],
+    ["alertChecks", "Search", 4],
   ];
   const team = ["mariam", "robot", "omar"]
     .map(
@@ -135,9 +135,9 @@ function securityReviews(t, path, button) {
     .join("");
   const cards = checks
     .map(
-      ([key, glyph]) => `<article class="reviewTask">
+      ([key, glyph, count]) => `<article class="reviewTask">
     <div>${icon(glyph)}<h4>${t(key)}</h4><p>${t(key + "Body")}</p></div>
-    <ul>${[1, 2, 3].map((n) => `<li>${icon("Check")}${t(key + n)}</li>`).join("")}</ul>
+    <ul>${Array.from({ length: count }, (_, i) => `<li>${icon("Check")}${t(key + (i + 1))}</li>`).join("")}</ul>
   </article>`,
     )
     .join("");
@@ -148,7 +148,7 @@ function securityReviews(t, path, button) {
       <a href="${path("security")}#reviewTasks">${t("reviewJump")}${icon("Arrow Down")}</a></div>
       <div class="reviewTeam" aria-hidden="true">${team}</div>
     </div>
-    <h3>${t("reviewWhere")}</h3>
+    <h3>${t("reviewWhere")}</h3><p>${t("reviewWhereLead")}</p>
     <div class="reviewSteps">
       <div>${icon("Laptop")}<h4>${t("reviewLocal")}</h4><p>${t("reviewLocalBody")}</p></div>
       ${icon("Arrow Right")}
@@ -158,10 +158,11 @@ function securityReviews(t, path, button) {
     ${cards}
     <h3>${t("reviewExamples")}</h3>
     <div class="reviewExamples">
-      <div><h4>${t("reviewPrompt")}</h4><blockquote>${t("reviewSample")}</blockquote></div>
+      <div><h4>${t("reviewPrompt")}</h4><p>${t("reviewSample")}</p></div>
       <div><h4>${t("reviewDemo")}</h4><p>${t("reviewDemoBody")}</p></div>
     </div>
-    <div class="reviewActions">${button(path("downloads"), "download", "Download")}<a href="${path("guide")}">${t("guide")}${icon("Arrow Right")}</a></div>
+    <h3 class="reviewStart">${t("reviewStart")}</h3>
+    <div class="reviewActions"><a class="button" href="${path("security")}#report">${t("reviewContact")}</a>${button(path("downloads"), "download", "Download")}</div>
   </section>`;
 }
 
@@ -493,7 +494,6 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
  <div class="art" aria-hidden="true"></div>
  <a class="badge" href="${path("notes")}"><i></i>${t("beta")} <bdi>${version}</bdi>${icon("Release")}</a>
  <h1>${t("headline")}<br><span>${t("accent")}</span></h1>
- <p>${t("intro")}</p>
  <div class="actions">${button(path("downloads"), "download", "Download")}${button("#meet", "howItWorks", "Arrow Down")}</div>
  </section>
  ${meetDiwan(t, path)}

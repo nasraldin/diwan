@@ -109,13 +109,17 @@ for (const locale of ["ar", "en"]) {
     assert.ok(reviews.includes(`href="${file}#reviewTasks"`));
     assert.ok(reviews.includes('id="reviewTasks"'));
     assert.ok(reviews.includes(`href="downloads/index${suffix}"`));
-    assert.ok(reviews.includes(`href="guide${suffix}"`));
+    assert.ok(reviews.includes(`href="${file}#report"`));
     assert.equal(reviews.split('class="reviewer"').length - 1, 3);
     const tasks = reviews.split('class="reviewTask"').slice(1);
     assert.equal(tasks.length, 3);
-    for (const task of tasks) assert.equal(task.split("<li>").length - 1, 3);
+    assert.deepEqual(
+      tasks.map((task) => task.split("<li>").length - 1),
+      [6, 5, 4],
+    );
     assert.match(reviews, rtl ? /نخطّط لإضافة الفحص المدمج/ : /Built-in scanning is planned/);
-    assert.match(reviews, rtl ? /بيانات تجريبية/ : /sample data/);
+    assert.ok(reviews.includes(rtl ? "ابدأ على جهازك" : "Start on your machine"));
+    assert.ok(reviews.includes(rtl ? "شغّل الفحوصات تلقائيًا مع فريقك" : "Automate with your team"));
   });
   test(locale + " security links lead to the policy and private reporting instructions", () => {
     const file = "security/index" + suffix;
@@ -250,6 +254,11 @@ for (const locale of ["ar", "en"]) {
   });
   test(locale + " hero leads straight to Meet Diwan and screenshots stay on Desktop", () => {
     const home = read("index" + suffix);
+    const hero = home.split('<section class="hero">')[1].split("</section>")[0];
+    assert.doesNotMatch(hero, /<p>/);
+    assert.match(hero, /<\/h1>\s*<div class="actions">/);
+    const lead = home.split('id="meetTitle"')[1].split("</p>")[0];
+    assert.match(lead, /Claude Code.*Codex/);
     assert.ok(home.includes('href="#meet"'));
     assert.match(home, /<\/section>\s*<section id="meet"/);
     assert.doesNotMatch(home, /\.jpg|<dialog|id="rotation"/);
