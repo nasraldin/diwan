@@ -749,13 +749,19 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
  <link rel="icon" href="diwan-favicon.svg"><script src="theme.js"></script>
  <link rel="stylesheet" href="style.css"><script defer src="site.js"></script></head>
  <body><header>${logo}
- <nav id="nav">${menuLink("index", "features", "#features")}${menuLink("cli")}${menuLink("benchmarks")}${menuLink("editions")}${useCases}${picker}${menuLink("guide", "faq", "#faq")}${menuLink("notes", "changelog")}</nav>
+ <nav id="nav">${menuLink("index", "features", "#features")}${menuLink("cli")}${useCases}${picker}${menuLink("guide", "faq", "#faq")}${menuLink("notes", "changelog")}</nav>
  <div class="tools">${github(repo)}<a id="language" lang="${rtl ? "en" : "ar"}" href="${other}">${icon("Globe")}${(rtl ? en : ar)["site.language"]}</a>
  <button id="theme" aria-label="${t("theme")}">${icon("Moon")}${icon("Sun")}</button>
  <a class="button" href="${path("guide")}">${t("guide")}</a>
  <button id="menu" aria-label="${t("menu")}" aria-expanded="false" aria-controls="nav">${icon("List")}</button></div></header>
  <main class="${page}">${main[page]}</main>
- <footer>${logo}<a href="${path("cli")}">${t("cli")}</a><a href="${path("benchmarks")}">${t("benchmarks")}</a><a href="${path("notes")}">${t("changelog")}</a><a href="${path("downloads")}">${t("downloads")}</a><a href="${path("guide")}">${t("guide")}</a><a href="${path("coding")}">${t("coding")}</a><a href="${path("security")}">${t("securityNav")}</a><a href="${path("privacy")}">${t("privacy")}</a><a href="${path("terms")}">${t("terms")}</a><a href="${path("sales")}">${t("reviewContact")}</a><a href="${repo}/blob/main/LICENSE">${t("license")}</a>${github(repo)}</footer></body></html>`,
+ <footer>
+ <div class="footerBrand">${logo}${menuLink("sales", "reviewContact")}${github(repo)}</div>
+ <section><h2>${t("product")}</h2>${menuLink("index", "features", "#features")}${menuLink("editions")}${menuLink("downloads")}${menuLink("cli")}</section>
+ <section><h2>${t("useCases")}</h2>${menuLink("coding")}${menuLink("security", "securityNav")}</section>
+ <section><h2>${t("resources")}</h2>${menuLink("guide")}${menuLink("guide", "faq", "#faq")}${menuLink("benchmarks")}${menuLink("notes", "changelog")}</section>
+ <section><h2>${t("legal")}</h2>${menuLink("privacy")}${menuLink("terms")}<a href="${repo}/blob/main/LICENSE">${t("license")}</a></section>
+ </footer></body></html>`,
     );
   }
 }

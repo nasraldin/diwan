@@ -32942,6 +32942,27 @@
       "expected": "Get started"
     },
     {
+      "id": "en site.product",
+      "locale": "en-GB",
+      "message": "Product",
+      "args": {},
+      "expected": "Product"
+    },
+    {
+      "id": "en site.resources",
+      "locale": "en-GB",
+      "message": "Resources",
+      "args": {},
+      "expected": "Resources"
+    },
+    {
+      "id": "en site.legal",
+      "locale": "en-GB",
+      "message": "Legal",
+      "args": {},
+      "expected": "Legal"
+    },
+    {
       "id": "en site.useCases",
       "locale": "en-GB",
       "message": "Use cases",
@@ -68352,6 +68373,27 @@
       "message": "البدء",
       "args": {},
       "expected": "البدء"
+    },
+    {
+      "id": "ar site.product",
+      "locale": "ar-u-nu-latn",
+      "message": "المنتج",
+      "args": {},
+      "expected": "المنتج"
+    },
+    {
+      "id": "ar site.resources",
+      "locale": "ar-u-nu-latn",
+      "message": "الموارد",
+      "args": {},
+      "expected": "الموارد"
+    },
+    {
+      "id": "ar site.legal",
+      "locale": "ar-u-nu-latn",
+      "message": "الشؤون القانونية",
+      "args": {},
+      "expected": "الشؤون القانونية"
     },
     {
       "id": "ar site.useCases",

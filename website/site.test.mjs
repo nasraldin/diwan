@@ -56,8 +56,21 @@ for (const locale of ["ar", "en"]) {
       const html = read(page + suffix);
       assert.ok(html.includes('lang="' + locale + '" dir="' + (rtl ? "rtl" : "ltr") + '"'));
       assert.ok(html.includes('href="' + page + (rtl ? ".html" : "-ar.html") + '"'));
-      assert.ok(html.split("<footer>")[1].includes('href="terms/index' + suffix + '"'));
-      assert.ok(html.split("<footer>")[1].includes('href="contact-sales/index' + suffix + '"'));
+      const footer = html.split("<footer>")[1];
+      const header = html.split("</header>")[0];
+      assert.ok(footer.includes('href="contact-sales/index' + suffix + '"'));
+      const groups = footer.split("<section>").slice(1);
+      assert.equal(groups.length, 4);
+      for (const [index, route] of [
+        "editions",
+        "use-cases/security/index",
+        "benchmarks/index",
+        "terms/index",
+      ].entries()) {
+        const href = 'href="' + route + suffix + '"';
+        assert.ok(groups[index].includes(href));
+        if (index === 0 || index === 2) assert.ok(!header.includes(href));
+      }
       assert.doesNotMatch(html, /undefined|\{brand\}/);
       for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
         if (url === "../".repeat(page.split("/").length - 1) && page.endsWith("/index")) continue;
