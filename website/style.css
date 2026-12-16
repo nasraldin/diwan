@@ -2634,6 +2634,16 @@ main.terms .termsIntro p {
   border: 0;
   background: transparent;
 }
+#termsTools label:focus-within {
+  color: var(--iris);
+  outline: 2px solid color-mix(in srgb, var(--iris) 78%, var(--paper));
+  outline-offset: -1px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--iris) 12%, transparent);
+}
+#termsTools label:focus-within input {
+  outline: none;
+  caret-color: var(--iris);
+}
 #termsTools input::placeholder {
   color: var(--sub);
 }
