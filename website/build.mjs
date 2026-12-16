@@ -48,6 +48,7 @@ const systems = {
 const directories = {
   ...systems,
   security: "security",
+  terms: "terms",
   cli: "cli",
   benchmarks: "benchmarks",
   downloads: "downloads",
@@ -65,6 +66,7 @@ const pages = [
   "editions",
   "guide",
   "privacy",
+  "terms",
 ];
 const releaseFiles = repo + "/releases/download/" + version + "/";
 const platformLogos = {
@@ -119,6 +121,41 @@ function characterRig(character) {
   return `<span class="rig" data-character="${character}">
         ${["body", "head", "leftArm", "rightArm"].map((part) => `<img class="${part}" src="${character}.png" alt="" loading="lazy">`).join("")}
       </span>`;
+}
+
+function termsPage(t, path, dateLabel) {
+  const updated = "2026-12-16";
+  const topics = [
+    ["Scope", "File Code"],
+    ["Models", "Cloud"],
+    ["Access", "Key"],
+    ["Use", "Shield"],
+    ["Data", "Lock", path("privacy"), "privacy"],
+    ["Fees", "Usage"],
+    ["Review", "Security Check"],
+    ["Rights", "File Code", repo + "/blob/main/LICENSE", "license"],
+    ["Warranty", "Shield"],
+    ["Changes", "Clock"],
+  ];
+  const sections = topics.map(([topic, glyph, url, label]) => {
+    const key = "terms" + topic;
+    return `<details>
+      <summary>${icon(glyph)}${t(key)}${icon("Chevron Down")}</summary>
+      <p>${t(key + "Body")}</p>
+      ${url ? `<a href="${url}">${t(label)}${icon("External")}</a>` : ""}
+    </details>`;
+  });
+  return `<section class="termsIntro">
+    <div><small>${t("termsUpdated")} · <time datetime="${updated}">${dateLabel(updated)}</time></small>
+    <h1>${t("terms")}</h1><p>${t("termsLead")}</p></div>
+    <span class="termsArt" aria-hidden="true">${characterRig("robot")}<span>${icon("Security Check")}</span></span>
+    </section>
+    <div id="termsTools" hidden>
+      <label>${icon("Search")}<input type="search" aria-label="${t("termsSearch")}" placeholder="${t("termsSearch")}"></label>
+      <button type="button" data-expand="${t("termsOpen")}" data-collapse="${t("termsClose")}">${t("termsOpen")}</button>
+    </div>
+    <p id="termsEmpty" role="status" hidden>${t("termsEmpty")}</p>
+    <div class="termsList"><div>${sections.slice(0, 5).join("")}</div><div>${sections.slice(5).join("")}</div></div>`;
 }
 
 function securityReviews(t, path, button) {
@@ -532,6 +569,7 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
  <div class="systems">${["macOS", "Windows", "Linux"].map((os) => `<a href="${docs}user-guide/install-${os.toLowerCase()}.md"><bdi>${os}</bdi>${icon("External")}</a>`).join("")}</div>
  ${section("first", "firstBody")}<a href="${docs}user-guide/README.md">${t("docs")} ${icon("External")}</a>
  <h2 id="faq">${t("faq")}</h2>${["offline", "cost", "team"].map((k) => `<details><summary>${t(k)}</summary><p>${t(k + "Body")}</p></details>`).join("")}`,
+    terms: termsPage(t, path, dateLabel),
     privacy: `<section class="storyHero"><div><h1>${t("privacyTitle")}</h1><p>${t("privacyLead")}</p></div>
       <img src="privacy.svg" alt="" width="440" height="340"></section>
       ${story}<section class="privacyCta"><h2>${t("ownTitle")}</h2><p>${t("ownBody")}</p>${button(path("downloads"), "downloadDiwan", "Download")}</section>`,
@@ -557,7 +595,7 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
  <html lang="${lang}" dir="${rtl ? "rtl" : "ltr"}"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  ${directories[page] ? '<base href="../">' : ""}
- <title>${name} · ${title}</title><meta name="description" content="${t(page === "privacy" ? "privacyLead" : device || page === "desktop" ? page + "Lead" : page === "security" ? "secureIntro" : page === "cli" ? "cliIntro" : page === "benchmarks" ? "benchIntro" : "intro")}">
+ <title>${name} · ${title}</title><meta name="description" content="${t(device || page === "privacy" || page === "terms" || page === "desktop" ? page + "Lead" : page === "security" ? "secureIntro" : page === "cli" ? "cliIntro" : page === "benchmarks" ? "benchIntro" : "intro")}">
  <link rel="alternate" hreflang="${rtl ? "en" : "ar"}" href="${other}">
  <link rel="icon" href="diwan-favicon.svg"><script src="theme.js"></script>
  <link rel="stylesheet" href="style.css"><script defer src="site.js"></script></head>
@@ -568,7 +606,7 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
  <a class="button" href="${path("guide")}">${t("guide")}</a>
  <button id="menu" aria-label="${t("menu")}" aria-expanded="false" aria-controls="nav">${icon("List")}</button></div></header>
  <main class="${page}">${main[page]}</main>
- <footer>${logo}<a href="${path("cli")}">${t("cli")}</a><a href="${path("benchmarks")}">${t("benchmarks")}</a><a href="${path("notes")}">${t("changelog")}</a><a href="${path("downloads")}">${t("downloads")}</a><a href="${path("guide")}">${t("guide")}</a><a href="${path("security")}">${t("securityNav")}</a><a href="${path("privacy")}">${t("privacy")}</a><a href="${repo}/blob/main/LICENSE">${t("license")}</a>${github(repo)}</footer></body></html>`,
+ <footer>${logo}<a href="${path("cli")}">${t("cli")}</a><a href="${path("benchmarks")}">${t("benchmarks")}</a><a href="${path("notes")}">${t("changelog")}</a><a href="${path("downloads")}">${t("downloads")}</a><a href="${path("guide")}">${t("guide")}</a><a href="${path("security")}">${t("securityNav")}</a><a href="${path("privacy")}">${t("privacy")}</a><a href="${path("terms")}">${t("terms")}</a><a href="${repo}/blob/main/LICENSE">${t("license")}</a>${github(repo)}</footer></body></html>`,
     );
   }
 }

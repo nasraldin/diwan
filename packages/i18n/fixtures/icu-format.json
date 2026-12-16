@@ -32942,6 +32942,195 @@
       "expected": "Get started"
     },
     {
+      "id": "en site.terms",
+      "locale": "en-GB",
+      "message": "Terms of use",
+      "args": {},
+      "expected": "Terms of use"
+    },
+    {
+      "id": "en site.termsLead",
+      "locale": "en-GB",
+      "message": "Diwan coordinates the coding agents on your machine. The model providers you choose process their requests under their own terms.",
+      "args": {},
+      "expected": "Diwan coordinates the coding agents on your machine. The model providers you choose process their requests under their own terms."
+    },
+    {
+      "id": "en site.termsUpdated",
+      "locale": "en-GB",
+      "message": "Last updated",
+      "args": {},
+      "expected": "Last updated"
+    },
+    {
+      "id": "en site.termsSearch",
+      "locale": "en-GB",
+      "message": "Search the terms",
+      "args": {},
+      "expected": "Search the terms"
+    },
+    {
+      "id": "en site.termsOpen",
+      "locale": "en-GB",
+      "message": "Expand all",
+      "args": {},
+      "expected": "Expand all"
+    },
+    {
+      "id": "en site.termsClose",
+      "locale": "en-GB",
+      "message": "Collapse all",
+      "args": {},
+      "expected": "Collapse all"
+    },
+    {
+      "id": "en site.termsEmpty",
+      "locale": "en-GB",
+      "message": "No matching sections. Try a different word.",
+      "args": {},
+      "expected": "No matching sections. Try a different word."
+    },
+    {
+      "id": "en site.termsScope",
+      "locale": "en-GB",
+      "message": "Using Diwan",
+      "args": {},
+      "expected": "Using Diwan"
+    },
+    {
+      "id": "en site.termsScopeBody",
+      "locale": "en-GB",
+      "message": "These terms cover this site and your use of Diwan with coding agents. If you act on behalf of an organisation, make sure you have its permission. The software licence governs your rights to run, modify and share the software.",
+      "args": {},
+      "expected": "These terms cover this site and your use of Diwan with coding agents. If you act on behalf of an organisation, make sure you have its permission. The software licence governs your rights to run, modify and share the software."
+    },
+    {
+      "id": "en site.termsModels",
+      "locale": "en-GB",
+      "message": "Agents and model providers",
+      "args": {},
+      "expected": "Agents and model providers"
+    },
+    {
+      "id": "en site.termsModelsBody",
+      "locale": "en-GB",
+      "message": "You choose which agents to connect, such as Claude Code or Codex. Diwan coordinates their work. Each provider sets its own account requirements, usage limits and acceptable use rules. You must follow those rules. A provider may change its models or suspend access, which can interrupt a run.",
+      "args": {},
+      "expected": "You choose which agents to connect, such as Claude Code or Codex. Diwan coordinates their work. Each provider sets its own account requirements, usage limits and acceptable use rules. You must follow those rules. A provider may change its models or suspend access, which can interrupt a run."
+    },
+    {
+      "id": "en site.termsAccess",
+      "locale": "en-GB",
+      "message": "Accounts and permissions",
+      "args": {},
+      "expected": "Accounts and permissions"
+    },
+    {
+      "id": "en site.termsAccessBody",
+      "locale": "en-GB",
+      "message": "Protect your sign-in details and API keys. Give each agent only the access its task needs. Agents can edit files and execute commands with the permissions you grant. A separate Git worktree keeps changes apart but does not isolate the agent from your machine.",
+      "args": {},
+      "expected": "Protect your sign-in details and API keys. Give each agent only the access its task needs. Agents can edit files and execute commands with the permissions you grant. A separate Git worktree keeps changes apart but does not isolate the agent from your machine."
+    },
+    {
+      "id": "en site.termsUse",
+      "locale": "en-GB",
+      "message": "Acceptable use",
+      "args": {},
+      "expected": "Acceptable use"
+    },
+    {
+      "id": "en site.termsUseBody",
+      "locale": "en-GB",
+      "message": "Work only on projects and systems you have permission to access. Follow applicable laws and respect the rights of others. Do not use Diwan to steal credentials, spread malicious software, bypass access controls or disrupt services.",
+      "args": {},
+      "expected": "Work only on projects and systems you have permission to access. Follow applicable laws and respect the rights of others. Do not use Diwan to steal credentials, spread malicious software, bypass access controls or disrupt services."
+    },
+    {
+      "id": "en site.termsData",
+      "locale": "en-GB",
+      "message": "Your data and privacy",
+      "args": {},
+      "expected": "Your data and privacy"
+    },
+    {
+      "id": "en site.termsDataBody",
+      "locale": "en-GB",
+      "message": "Even when Diwan runs locally, an agent may send prompts, code, files and tool results to its provider. Check the provider’s retention and model training policies before sharing sensitive material. Remove secrets and make sure you have permission to share the remaining content.",
+      "args": {},
+      "expected": "Even when Diwan runs locally, an agent may send prompts, code, files and tool results to its provider. Check the provider’s retention and model training policies before sharing sensitive material. Remove secrets and make sure you have permission to share the remaining content."
+    },
+    {
+      "id": "en site.termsFees",
+      "locale": "en-GB",
+      "message": "Provider fees and limits",
+      "args": {},
+      "expected": "Provider fees and limits"
+    },
+    {
+      "id": "en site.termsFeesBody",
+      "locale": "en-GB",
+      "message": "You are responsible for charges on your provider accounts. One run can make several model requests. Check your plan and spending limits before starting. Usage figures in Diwan are estimates. Contact your provider about invoices, cancellations or refunds.",
+      "args": {},
+      "expected": "You are responsible for charges on your provider accounts. One run can make several model requests. Check your plan and spending limits before starting. Usage figures in Diwan are estimates. Contact your provider about invoices, cancellations or refunds."
+    },
+    {
+      "id": "en site.termsReview",
+      "locale": "en-GB",
+      "message": "Reviewing agent output",
+      "args": {},
+      "expected": "Reviewing agent output"
+    },
+    {
+      "id": "en site.termsReviewBody",
+      "locale": "en-GB",
+      "message": "Model output can be inaccurate, insecure or similar to existing code. Review proposed commands and changes, check any licence obligations and test the changes before you merge or deploy. You decide what to approve and remain responsible for what you publish.",
+      "args": {},
+      "expected": "Model output can be inaccurate, insecure or similar to existing code. Review proposed commands and changes, check any licence obligations and test the changes before you merge or deploy. You decide what to approve and remain responsible for what you publish."
+    },
+    {
+      "id": "en site.termsRights",
+      "locale": "en-GB",
+      "message": "Ownership and licensing",
+      "args": {},
+      "expected": "Ownership and licensing"
+    },
+    {
+      "id": "en site.termsRightsBody",
+      "locale": "en-GB",
+      "message": "You retain your rights in the material you provide. Diwan claims no ownership of your prompts, code or output. Rights in generated content depend on applicable law, provider terms and third-party rights. The Community Edition uses the Apache License 2.0. Separate agreements may cover commercial extensions.",
+      "args": {},
+      "expected": "You retain your rights in the material you provide. Diwan claims no ownership of your prompts, code or output. Rights in generated content depend on applicable law, provider terms and third-party rights. The Community Edition uses the Apache License 2.0. Separate agreements may cover commercial extensions."
+    },
+    {
+      "id": "en site.termsWarranty",
+      "locale": "en-GB",
+      "message": "Warranties and liability",
+      "args": {},
+      "expected": "Warranties and liability"
+    },
+    {
+      "id": "en site.termsWarrantyBody",
+      "locale": "en-GB",
+      "message": "Diwan is provided as is under the applicable licence. We cannot guarantee uninterrupted access to third-party services or error-free results. The warranty exclusions and limits on liability in the licence apply to the extent permitted by law. You keep any rights the law does not allow you to waive.",
+      "args": {},
+      "expected": "Diwan is provided as is under the applicable licence. We cannot guarantee uninterrupted access to third-party services or error-free results. The warranty exclusions and limits on liability in the licence apply to the extent permitted by law. You keep any rights the law does not allow you to waive."
+    },
+    {
+      "id": "en site.termsChanges",
+      "locale": "en-GB",
+      "message": "Updates and stopping use",
+      "args": {},
+      "expected": "Updates and stopping use"
+    },
+    {
+      "id": "en site.termsChangesBody",
+      "locale": "en-GB",
+      "message": "We publish changes here with a new revision date. You can stop using Diwan at any time. Revoke agent access through your providers and manage any subscriptions directly with them. Removing Diwan does not cancel a provider subscription.",
+      "args": {},
+      "expected": "We publish changes here with a new revision date. You can stop using Diwan at any time. Revoke agent access through your providers and manage any subscriptions directly with them. Removing Diwan does not cancel a provider subscription."
+    },
+    {
       "id": "en site.privacy",
       "locale": "en-GB",
       "message": "Privacy",
@@ -67694,6 +67883,195 @@
       "message": "البدء",
       "args": {},
       "expected": "البدء"
+    },
+    {
+      "id": "ar site.terms",
+      "locale": "ar-u-nu-latn",
+      "message": "شروط الاستخدام",
+      "args": {},
+      "expected": "شروط الاستخدام"
+    },
+    {
+      "id": "ar site.termsLead",
+      "locale": "ar-u-nu-latn",
+      "message": "ينسّق ديوان عمل وكلاء البرمجة على جهازك. ويعالج مزوّدو النماذج الذين تختارهم طلبات الوكلاء وفق شروط كل مزوّد.",
+      "args": {},
+      "expected": "ينسّق ديوان عمل وكلاء البرمجة على جهازك. ويعالج مزوّدو النماذج الذين تختارهم طلبات الوكلاء وفق شروط كل مزوّد."
+    },
+    {
+      "id": "ar site.termsUpdated",
+      "locale": "ar-u-nu-latn",
+      "message": "آخر تحديث",
+      "args": {},
+      "expected": "آخر تحديث"
+    },
+    {
+      "id": "ar site.termsSearch",
+      "locale": "ar-u-nu-latn",
+      "message": "ابحث في الشروط",
+      "args": {},
+      "expected": "ابحث في الشروط"
+    },
+    {
+      "id": "ar site.termsOpen",
+      "locale": "ar-u-nu-latn",
+      "message": "عرض الكل",
+      "args": {},
+      "expected": "عرض الكل"
+    },
+    {
+      "id": "ar site.termsClose",
+      "locale": "ar-u-nu-latn",
+      "message": "طيّ الكل",
+      "args": {},
+      "expected": "طيّ الكل"
+    },
+    {
+      "id": "ar site.termsEmpty",
+      "locale": "ar-u-nu-latn",
+      "message": "لم نجد قسمًا مطابقًا. جرّب كلمة أخرى.",
+      "args": {},
+      "expected": "لم نجد قسمًا مطابقًا. جرّب كلمة أخرى."
+    },
+    {
+      "id": "ar site.termsScope",
+      "locale": "ar-u-nu-latn",
+      "message": "استخدام ديوان",
+      "args": {},
+      "expected": "استخدام ديوان"
+    },
+    {
+      "id": "ar site.termsScopeBody",
+      "locale": "ar-u-nu-latn",
+      "message": "تسري هذه الشروط على الموقع واستخدام ديوان مع وكلاء البرمجة. إذا كنت تعمل نيابة عن مؤسسة، فتأكّد من حصولك على إذنها. وتحدّد رخصة البرنامج حقوقك في تشغيله وتعديله وتوزيعه.",
+      "args": {},
+      "expected": "تسري هذه الشروط على الموقع واستخدام ديوان مع وكلاء البرمجة. إذا كنت تعمل نيابة عن مؤسسة، فتأكّد من حصولك على إذنها. وتحدّد رخصة البرنامج حقوقك في تشغيله وتعديله وتوزيعه."
+    },
+    {
+      "id": "ar site.termsModels",
+      "locale": "ar-u-nu-latn",
+      "message": "الوكلاء ومزوّدو النماذج",
+      "args": {},
+      "expected": "الوكلاء ومزوّدو النماذج"
+    },
+    {
+      "id": "ar site.termsModelsBody",
+      "locale": "ar-u-nu-latn",
+      "message": "تختار وكلاء البرمجة الذين تربطهم بديوان، مثل ⁦Claude Code⁩ و ⁦Codex⁩، ويتولّى ديوان تنسيق عملهم. يحدّد كل مزوّد شروط الحساب وحدود الاستهلاك وقواعد الاستخدام، وعليك اتّباعها. قد يغيّر المزوّد نماذجه أو يعلّق الوصول إليها، مما قد يوقف التشغيل.",
+      "args": {},
+      "expected": "تختار وكلاء البرمجة الذين تربطهم بديوان، مثل ⁦Claude Code⁩ و ⁦Codex⁩، ويتولّى ديوان تنسيق عملهم. يحدّد كل مزوّد شروط الحساب وحدود الاستهلاك وقواعد الاستخدام، وعليك اتّباعها. قد يغيّر المزوّد نماذجه أو يعلّق الوصول إليها، مما قد يوقف التشغيل."
+    },
+    {
+      "id": "ar site.termsAccess",
+      "locale": "ar-u-nu-latn",
+      "message": "الحسابات والأذونات",
+      "args": {},
+      "expected": "الحسابات والأذونات"
+    },
+    {
+      "id": "ar site.termsAccessBody",
+      "locale": "ar-u-nu-latn",
+      "message": "احمِ بيانات الدخول ومفاتيح الوصول. امنح كل وكيل الأذونات اللازمة لمهمته فقط، إذ يمكنه تعديل الملفات وتنفيذ الأوامر ضمن تلك الأذونات. تفصل شجرة العمل المستقلة التغييرات عن بعضها، لكنها لا تعزل الوكيل عن جهازك.",
+      "args": {},
+      "expected": "احمِ بيانات الدخول ومفاتيح الوصول. امنح كل وكيل الأذونات اللازمة لمهمته فقط، إذ يمكنه تعديل الملفات وتنفيذ الأوامر ضمن تلك الأذونات. تفصل شجرة العمل المستقلة التغييرات عن بعضها، لكنها لا تعزل الوكيل عن جهازك."
+    },
+    {
+      "id": "ar site.termsUse",
+      "locale": "ar-u-nu-latn",
+      "message": "الاستخدام المقبول",
+      "args": {},
+      "expected": "الاستخدام المقبول"
+    },
+    {
+      "id": "ar site.termsUseBody",
+      "locale": "ar-u-nu-latn",
+      "message": "اقتصر على المشاريع والأنظمة التي يحق لك الوصول إليها. التزم بالقوانين السارية واحترم حقوق الآخرين. يُحظر استخدام ديوان لسرقة بيانات الدخول أو نشر البرمجيات الضارة أو تجاوز ضوابط الوصول أو تعطيل الخدمات.",
+      "args": {},
+      "expected": "اقتصر على المشاريع والأنظمة التي يحق لك الوصول إليها. التزم بالقوانين السارية واحترم حقوق الآخرين. يُحظر استخدام ديوان لسرقة بيانات الدخول أو نشر البرمجيات الضارة أو تجاوز ضوابط الوصول أو تعطيل الخدمات."
+    },
+    {
+      "id": "ar site.termsData",
+      "locale": "ar-u-nu-latn",
+      "message": "بياناتك وخصوصيتك",
+      "args": {},
+      "expected": "بياناتك وخصوصيتك"
+    },
+    {
+      "id": "ar site.termsDataBody",
+      "locale": "ar-u-nu-latn",
+      "message": "حتى عند تشغيل ديوان محليًا، قد يرسل الوكيل تعليماتك والشيفرة والملفات ونتائج الأدوات إلى المزوّد. راجع سياسات المزوّد بشأن الاحتفاظ بالبيانات وتدريب النماذج قبل مشاركة مواد حساسة. احذف الأسرار وتأكّد من أن لديك إذنًا بمشاركة المحتوى المتبقي.",
+      "args": {},
+      "expected": "حتى عند تشغيل ديوان محليًا، قد يرسل الوكيل تعليماتك والشيفرة والملفات ونتائج الأدوات إلى المزوّد. راجع سياسات المزوّد بشأن الاحتفاظ بالبيانات وتدريب النماذج قبل مشاركة مواد حساسة. احذف الأسرار وتأكّد من أن لديك إذنًا بمشاركة المحتوى المتبقي."
+    },
+    {
+      "id": "ar site.termsFees",
+      "locale": "ar-u-nu-latn",
+      "message": "رسوم المزوّد وحدود الاستخدام",
+      "args": {},
+      "expected": "رسوم المزوّد وحدود الاستخدام"
+    },
+    {
+      "id": "ar site.termsFeesBody",
+      "locale": "ar-u-nu-latn",
+      "message": "تتحمّل الرسوم المترتبة على حساباتك لدى المزوّدين. قد يرسل الوكيل عدة طلبات إلى النموذج في تشغيل واحد. راجع خطتك وحدود الإنفاق قبل البدء. أرقام الاستهلاك في ديوان تقديرية. تواصل مع المزوّد بشأن الفواتير أو إلغاء الاشتراك أو استرداد المبالغ.",
+      "args": {},
+      "expected": "تتحمّل الرسوم المترتبة على حساباتك لدى المزوّدين. قد يرسل الوكيل عدة طلبات إلى النموذج في تشغيل واحد. راجع خطتك وحدود الإنفاق قبل البدء. أرقام الاستهلاك في ديوان تقديرية. تواصل مع المزوّد بشأن الفواتير أو إلغاء الاشتراك أو استرداد المبالغ."
+    },
+    {
+      "id": "ar site.termsReview",
+      "locale": "ar-u-nu-latn",
+      "message": "مراجعة نتائج الوكيل",
+      "args": {},
+      "expected": "مراجعة نتائج الوكيل"
+    },
+    {
+      "id": "ar site.termsReviewBody",
+      "locale": "ar-u-nu-latn",
+      "message": "قد تتضمّن نتائج النموذج أخطاء أو ثغرات أو تشبه شيفرة موجودة. راجع الأوامر والتغييرات المقترحة وتحقّق من شروط الترخيص وشغّل الاختبارات قبل الدمج أو النشر. أنت من يقرّر ما يوافق عليه ويتحمّل مسؤولية ما ينشره.",
+      "args": {},
+      "expected": "قد تتضمّن نتائج النموذج أخطاء أو ثغرات أو تشبه شيفرة موجودة. راجع الأوامر والتغييرات المقترحة وتحقّق من شروط الترخيص وشغّل الاختبارات قبل الدمج أو النشر. أنت من يقرّر ما يوافق عليه ويتحمّل مسؤولية ما ينشره."
+    },
+    {
+      "id": "ar site.termsRights",
+      "locale": "ar-u-nu-latn",
+      "message": "الملكية والترخيص",
+      "args": {},
+      "expected": "الملكية والترخيص"
+    },
+    {
+      "id": "ar site.termsRightsBody",
+      "locale": "ar-u-nu-latn",
+      "message": "تحتفظ بحقوقك في المواد التي تقدّمها. لا يطالب ديوان بملكية تعليماتك أو شيفرتك أو النتائج. تخضع حقوق المحتوى المولّد للقانون الساري وشروط المزوّد وحقوق الغير. يخضع إصدار المجتمع لرخصة أباتشي ⁦2.0⁩، وقد تسري اتفاقيات منفصلة على الإضافات التجارية.",
+      "args": {},
+      "expected": "تحتفظ بحقوقك في المواد التي تقدّمها. لا يطالب ديوان بملكية تعليماتك أو شيفرتك أو النتائج. تخضع حقوق المحتوى المولّد للقانون الساري وشروط المزوّد وحقوق الغير. يخضع إصدار المجتمع لرخصة أباتشي ⁦2.0⁩، وقد تسري اتفاقيات منفصلة على الإضافات التجارية."
+    },
+    {
+      "id": "ar site.termsWarranty",
+      "locale": "ar-u-nu-latn",
+      "message": "الضمانات والمسؤولية",
+      "args": {},
+      "expected": "الضمانات والمسؤولية"
+    },
+    {
+      "id": "ar site.termsWarrantyBody",
+      "locale": "ar-u-nu-latn",
+      "message": "يتوفّر ديوان بحالته الراهنة وفق الرخصة السارية. لا نضمن استمرار خدمات الجهات الخارجية أو خلوّ النتائج من الأخطاء. تسري استثناءات الضمان وحدود المسؤولية الواردة في الرخصة بالقدر الذي يسمح به القانون. وتحتفظ بالحقوق التي لا يجيز القانون التنازل عنها.",
+      "args": {},
+      "expected": "يتوفّر ديوان بحالته الراهنة وفق الرخصة السارية. لا نضمن استمرار خدمات الجهات الخارجية أو خلوّ النتائج من الأخطاء. تسري استثناءات الضمان وحدود المسؤولية الواردة في الرخصة بالقدر الذي يسمح به القانون. وتحتفظ بالحقوق التي لا يجيز القانون التنازل عنها."
+    },
+    {
+      "id": "ar site.termsChanges",
+      "locale": "ar-u-nu-latn",
+      "message": "تحديث الشروط والتوقف عن الاستخدام",
+      "args": {},
+      "expected": "تحديث الشروط والتوقف عن الاستخدام"
+    },
+    {
+      "id": "ar site.termsChangesBody",
+      "locale": "ar-u-nu-latn",
+      "message": "ننشر التغييرات هنا مع تاريخ التحديث. يمكنك التوقف عن استخدام ديوان في أي وقت. ألغِ أذونات الوكلاء لدى المزوّدين وأدِر اشتراكاتك معهم مباشرة. إزالة ديوان لا تلغي اشتراكك لدى المزوّد.",
+      "args": {},
+      "expected": "ننشر التغييرات هنا مع تاريخ التحديث. يمكنك التوقف عن استخدام ديوان في أي وقت. ألغِ أذونات الوكلاء لدى المزوّدين وأدِر اشتراكاتك معهم مباشرة. إزالة ديوان لا تلغي اشتراكك لدى المزوّد."
     },
     {
       "id": "ar site.privacy",

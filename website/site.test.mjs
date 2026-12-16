@@ -49,10 +49,12 @@ for (const locale of ["ar", "en"]) {
       "cli/index",
       "benchmarks/index",
       "security/index",
+      "terms/index",
     ]) {
       const html = read(page + suffix);
       assert.ok(html.includes('lang="' + locale + '" dir="' + (rtl ? "rtl" : "ltr") + '"'));
       assert.ok(html.includes('href="' + page + (rtl ? ".html" : "-ar.html") + '"'));
+      assert.ok(html.split("<footer>")[1].includes('href="terms/index' + suffix + '"'));
       assert.doesNotMatch(html, /undefined|\{brand\}/);
       for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
         if (url === "../" && page.endsWith("/index")) continue;
@@ -235,6 +237,19 @@ for (const locale of ["ar", "en"]) {
       assert.equal(section.match(/class="package"/g).length, count);
       assert.ok(section.includes("install-" + name + ".md"));
     }
+  });
+  test(locale + " terms cover provider responsibilities in native disclosures", () => {
+    const html = read("terms/index" + suffix)
+      .split("<main")[1]
+      .split("</main>")[0];
+    assert.equal(html.match(/<details>/g)?.length, 10);
+    assert.equal(html.match(/<summary>/g)?.length, 10);
+    assert.match(html, rtl ? /مزوّدو النماذج/ : /model providers/);
+    assert.match(html, rtl ? /رسوم المزوّد/ : /Provider fees/);
+    assert.ok(html.includes('href="privacy' + suffix + '"'));
+    assert.ok(html.includes("/blob/main/LICENSE"));
+    assert.ok(html.includes('type="search"'));
+    assert.ok(html.includes('id="termsTools" hidden'));
   });
   test(locale + " privacy explains four data flows and leads to Downloads", () => {
     const story = read("privacy" + suffix);

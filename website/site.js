@@ -307,3 +307,41 @@ if (rigs.length && "IntersectionObserver" in window) {
     }
   });
 }
+
+const termsTools = document.querySelector("#termsTools");
+if (termsTools) {
+  const search = termsTools.querySelector("input");
+  const toggle = termsTools.querySelector("button");
+  const topics = Array.from(document.querySelectorAll(".termsList details"));
+  const empty = document.querySelector("#termsEmpty");
+  const visibleTopics = () => topics.filter((topic) => !topic.hidden);
+  function updateToggle() {
+    const visible = visibleTopics();
+    empty.hidden = visible.length > 0;
+    toggle.hidden = !empty.hidden;
+    toggle.textContent = visible.every((topic) => topic.open)
+      ? toggle.dataset.collapse
+      : toggle.dataset.expand;
+  }
+  toggle.onclick = () => {
+    const visible = visibleTopics();
+    const expand = visible.some((topic) => !topic.open);
+    for (const topic of visible) topic.open = expand;
+  };
+  for (const topic of topics) topic.ontoggle = updateToggle;
+  function normalise(text) {
+    return text
+      .toLowerCase()
+      .replace(/[\u064b-\u065f]/gu, "")
+      .trim();
+  }
+  search.oninput = () => {
+    const query = normalise(search.value);
+    for (const topic of topics) {
+      topic.hidden = !normalise(topic.textContent).includes(query);
+      topic.open = !!query && !topic.hidden;
+    }
+    updateToggle();
+  };
+  termsTools.hidden = false;
+}

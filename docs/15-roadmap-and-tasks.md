@@ -8,7 +8,7 @@ Legend: **S** ≤ ½ day · **M** ≤ 2 days · **L** must be split before work 
 
 | Task | Outcome and acceptance | Size | Status |
 |---|---|---|---|
-| DIW-1015 | [GitHub Pages site](../website/README.md) with bilingual responsive pages, both themes, interactive Meet Diwan tabs and localized Desktop screenshots, feature concepts, sync illustration, shared button states, platform downloads, mobile availability, CLI guide, prototype benchmarks, security and reporting guidance, release notes and distinct beta and planned features. Test the site on PRs and publish it on pushes to `main`. No pending dependencies. | M | In progress. [Local acceptance evidence](../website/README.md#checks) |
+| DIW-1015 | [GitHub Pages site](../website/README.md) with bilingual responsive pages, both themes, interactive Meet Diwan tabs and localized Desktop screenshots, feature concepts, sync illustration, shared button states, platform downloads, mobile availability, CLI guide, prototype benchmarks, security and reporting guidance, searchable terms of use, release notes and distinct beta and planned features. Test the site on PRs and publish it on pushes to `main`. No pending dependencies. | M | In progress. [Local acceptance evidence](../website/README.md#checks) |
 
 ## Current implementation snapshot
 

@@ -10,6 +10,8 @@ The homepage’s Meet Diwan tabs cover starting a run, live activity, code revie
 
 Each character PNG stacks four transparent 460 × 460 layers in order from top to bottom. They hold the body, head, viewer’s left arm and viewer’s right arm. Render the original Figma layers on a shared canvas with the 240 × 420 [Notch rig](../docs/design-evidence/NOTCH/rig/notch-character-rig.json) at (110, 40). Preserve the pivots when refreshing the art. Gestures play when the portrait enters view and replay on pointer entry or tab reselection. Reduced motion keeps the portraits still.
 
+The footer links to the terms of use in the current language. Native disclosures work without JavaScript. Search filters headings and text locally, and the expand and collapse control applies to matching sections. Review the revision date whenever the terms change.
+
 ## Build and boundary
 
 Use the Node version in `.nvmrc` and the pnpm version in `package.json`. After `pnpm install`, run `pnpm lint:site` and `pnpm test:site`. The tests build the site. To build it separately, run `pnpm build:site`. Preview website/dist/index.html. Only the contents of website/dist belong in a GitHub Pages artifact. The build requires the existing UI fonts and fails on missing source assets or translations. Rebuild from a clean checkout before publishing. Check the beta link against the [snapshot](../docs/15-roadmap-and-tasks.md#current-implementation-snapshot) when updating the site.
@@ -23,6 +25,8 @@ flowchart LR
   Pages --> Browser["Visitor"]
   Browser -->|Installer, checksum or release details| GitHub
   Browser -->|Downloads link| Downloads["Downloads overview"]
+  Browser -->|Footer| Terms["Terms of use"]
+  Terms --> Privacy
   Privacy -->|Download Diwan| Downloads
   Browser -->|Platform menu| Device["Desktop, iOS and Android pages"]
   Device --> Desktop["macOS, Windows and Linux sections"]
