@@ -50,14 +50,17 @@ for (const locale of ["ar", "en"]) {
       "benchmarks/index",
       "security/index",
       "terms/index",
+      "contact-sales/index",
     ]) {
       const html = read(page + suffix);
       assert.ok(html.includes('lang="' + locale + '" dir="' + (rtl ? "rtl" : "ltr") + '"'));
       assert.ok(html.includes('href="' + page + (rtl ? ".html" : "-ar.html") + '"'));
       assert.ok(html.split("<footer>")[1].includes('href="terms/index' + suffix + '"'));
+      assert.ok(html.split("<footer>")[1].includes('href="contact-sales/index' + suffix + '"'));
       assert.doesNotMatch(html, /undefined|\{brand\}/);
       for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
         if (url === "../" && page.endsWith("/index")) continue;
+        if (page === "contact-sales/index" && url === "mailto:ns@nasraldin.com") continue;
         if (URL.canParse(url)) {
           const { origin, pathname } = new URL(url);
           assert.equal(origin, "https://github.com", url);
@@ -111,7 +114,7 @@ for (const locale of ["ar", "en"]) {
     assert.ok(reviews.includes(`href="${file}#reviewTasks"`));
     assert.ok(reviews.includes('id="reviewTasks"'));
     assert.ok(reviews.includes(`href="downloads/index${suffix}"`));
-    assert.ok(reviews.includes(`href="${file}#report"`));
+    assert.ok(reviews.includes(`href="contact-sales/index${suffix}"`));
     assert.equal(reviews.split('class="reviewer"').length - 1, 3);
     const tasks = reviews.split('class="reviewTask"').slice(1);
     assert.equal(tasks.length, 3);
@@ -237,6 +240,28 @@ for (const locale of ["ar", "en"]) {
       assert.equal(section.match(/class="package"/g).length, count);
       assert.ok(section.includes("install-" + name + ".md"));
     }
+  });
+  test(locale + " Enterprise contact uses a local email draft and an accessible fallback", () => {
+    const route = "contact-sales/index" + suffix;
+    const label = rtl ? "تواصل معنا" : "Talk to us";
+    for (const origin of ["security/index", "editions"]) {
+      const main = read(origin + suffix)
+        .split("<main")[1]
+        .split("</main>")[0];
+      assert.ok(main.includes('href="' + route + '"'));
+      assert.ok(main.includes(label));
+    }
+    const html = read(route).split("<main")[1].split("</main>")[0];
+    assert.ok(html.includes('<h2 id="salesTitle">' + label + "</h2>"));
+    assert.ok(html.includes('href="mailto:ns@nasraldin.com"'));
+    assert.equal(html.split("data-character=").length - 1, 4);
+    for (const field of ["given-name", "family-name", "organization", "email"]) {
+      assert.ok(html.includes('autocomplete="' + field + '"'));
+    }
+    assert.match(html, /<input type="email"[^>]+required>/);
+    assert.ok(html.includes("<select required>"));
+    assert.ok(html.includes(rtl ? "أفضّل عدم الإفصاح" : "Prefer not to say"));
+    assert.doesNotMatch(html, / action=|<input[^>]* value=/);
   });
   test(locale + " terms cover provider responsibilities in native disclosures", () => {
     const html = read("terms/index" + suffix)

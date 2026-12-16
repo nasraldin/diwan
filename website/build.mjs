@@ -49,6 +49,7 @@ const directories = {
   ...systems,
   security: "security",
   terms: "terms",
+  sales: "contact-sales",
   cli: "cli",
   benchmarks: "benchmarks",
   downloads: "downloads",
@@ -67,6 +68,7 @@ const pages = [
   "guide",
   "privacy",
   "terms",
+  "sales",
 ];
 const releaseFiles = repo + "/releases/download/" + version + "/";
 const platformLogos = {
@@ -121,6 +123,42 @@ function characterRig(character) {
   return `<span class="rig" data-character="${character}">
         ${["body", "head", "leftArm", "rightArm"].map((part) => `<img class="${part}" src="${character}.png" alt="" loading="lazy">`).join("")}
       </span>`;
+}
+
+function salesPage(t) {
+  const inbox = "ns@nasraldin.com";
+  const benefits = ["Identity", "Policy", "Fleet", "Support"]
+    .map(
+      (topic) =>
+        `<li>${icon("Check")}<div><strong>${t("sales" + topic)}</strong> ${t("sales" + topic + "Body")}</div></li>`,
+    )
+    .join("");
+  const team = ["mariam", "robot", "omar", "talin"].map(characterRig).join("");
+  const field = (key, autocomplete, type = "text") =>
+    `<label><span>${t("sales" + key)}</span><input type="${type}" autocomplete="${autocomplete}" dir="${type === "email" ? "ltr" : "auto"}" maxlength="${type === "email" ? 254 : 80}" required></label>`;
+  const ranges = ["Low", "Medium", "High", "Large", "Skip"]
+    .map((key) => `<option>${t("sales" + key)}</option>`)
+    .join("");
+  return `<section class="salesPitch">
+    <h1>${t("sales")}</h1>
+    <p>${t("salesLead")}</p>
+    <ul>${benefits}</ul>
+    <div class="salesTeam" aria-hidden="true">${team}</div>
+    </section>
+    <section class="salesCard">
+    <h2 id="salesTitle">${t("reviewContact")}</h2>
+    <form id="salesForm" aria-labelledby="salesTitle" data-subject="${t("salesSubject")}" hidden>
+      <div class="salesNames">${field("First", "given-name")}${field("Last", "family-name")}</div>
+      ${field("Company", "organization")}
+      ${field("Email", "email", "email")}
+      <label><span>${t("salesSpend")}</span><select required>
+        <option value="" disabled selected>${t("salesChoose")}</option>${ranges}
+      </select></label>
+      <button class="button" type="submit">${icon("Mail")}${t("salesDraft")}</button>
+      <p>${t("salesHint")}</p>
+    </form>
+    <a id="salesInbox" dir="ltr" href="mailto:${inbox}">${inbox}</a>
+    </section>`;
 }
 
 function termsPage(t, path, dateLabel) {
@@ -206,7 +244,7 @@ function securityReviews(t, path, button) {
       </figure>
     </div>
     <h3 class="reviewStart">${t("reviewStart")}</h3>
-    <div class="reviewActions"><a class="button" href="${path("security")}#report">${t("reviewContact")}</a>${button(path("downloads"), "download", "Download")}</div>
+    <div class="reviewActions"><a class="button" href="${path("sales")}">${t("reviewContact")}</a>${button(path("downloads"), "download", "Download")}</div>
   </section>`;
 }
 
@@ -563,12 +601,13 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
  <img src="sync.svg" width="600" height="440" alt=""></section>`,
     editions: `<small>${t("editions")}</small><h1>${t("editionTitle")}</h1><h2>${t("community")}</h2><h3>${t("current")}</h3><p>${t("currentBody")}</p>
  <h3>${t("future")}</h3><ul>${["planA", "planB", "planC"].map((key) => `<li>${t(key)}</li>`).join("")}</ul>
- ${section("enterprise", "enterpriseBody")}${button(docs + "15-roadmap-and-tasks.md", "roadmap", "External")}`,
+ ${section("enterprise", "enterpriseBody")}<div class="salesActions">${button(path("sales"), "reviewContact", "Mail")}${button(docs + "15-roadmap-and-tasks.md", "roadmap", "External")}</div>`,
     guide: `<small>${t("guide")}</small><h1>${t("install")}</h1><p>${t("installBody")}</p>
  ${button(path("downloads"), "downloads", "Download")}
  <div class="systems">${["macOS", "Windows", "Linux"].map((os) => `<a href="${docs}user-guide/install-${os.toLowerCase()}.md"><bdi>${os}</bdi>${icon("External")}</a>`).join("")}</div>
  ${section("first", "firstBody")}<a href="${docs}user-guide/README.md">${t("docs")} ${icon("External")}</a>
  <h2 id="faq">${t("faq")}</h2>${["offline", "cost", "team"].map((k) => `<details><summary>${t(k)}</summary><p>${t(k + "Body")}</p></details>`).join("")}`,
+    sales: salesPage(t),
     terms: termsPage(t, path, dateLabel),
     privacy: `<section class="storyHero"><div><h1>${t("privacyTitle")}</h1><p>${t("privacyLead")}</p></div>
       <img src="privacy.svg" alt="" width="440" height="340"></section>
@@ -595,7 +634,7 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
  <html lang="${lang}" dir="${rtl ? "rtl" : "ltr"}"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  ${directories[page] ? '<base href="../">' : ""}
- <title>${name} · ${title}</title><meta name="description" content="${t(device || page === "privacy" || page === "terms" || page === "desktop" ? page + "Lead" : page === "security" ? "secureIntro" : page === "cli" ? "cliIntro" : page === "benchmarks" ? "benchIntro" : "intro")}">
+ <title>${name} · ${title}</title><meta name="description" content="${t(device || page === "privacy" || page === "terms" || page === "sales" || page === "desktop" ? page + "Lead" : page === "security" ? "secureIntro" : page === "cli" ? "cliIntro" : page === "benchmarks" ? "benchIntro" : "intro")}">
  <link rel="alternate" hreflang="${rtl ? "en" : "ar"}" href="${other}">
  <link rel="icon" href="diwan-favicon.svg"><script src="theme.js"></script>
  <link rel="stylesheet" href="style.css"><script defer src="site.js"></script></head>
@@ -606,7 +645,7 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
  <a class="button" href="${path("guide")}">${t("guide")}</a>
  <button id="menu" aria-label="${t("menu")}" aria-expanded="false" aria-controls="nav">${icon("List")}</button></div></header>
  <main class="${page}">${main[page]}</main>
- <footer>${logo}<a href="${path("cli")}">${t("cli")}</a><a href="${path("benchmarks")}">${t("benchmarks")}</a><a href="${path("notes")}">${t("changelog")}</a><a href="${path("downloads")}">${t("downloads")}</a><a href="${path("guide")}">${t("guide")}</a><a href="${path("security")}">${t("securityNav")}</a><a href="${path("privacy")}">${t("privacy")}</a><a href="${path("terms")}">${t("terms")}</a><a href="${repo}/blob/main/LICENSE">${t("license")}</a>${github(repo)}</footer></body></html>`,
+ <footer>${logo}<a href="${path("cli")}">${t("cli")}</a><a href="${path("benchmarks")}">${t("benchmarks")}</a><a href="${path("notes")}">${t("changelog")}</a><a href="${path("downloads")}">${t("downloads")}</a><a href="${path("guide")}">${t("guide")}</a><a href="${path("security")}">${t("securityNav")}</a><a href="${path("privacy")}">${t("privacy")}</a><a href="${path("terms")}">${t("terms")}</a><a href="${path("sales")}">${t("reviewContact")}</a><a href="${repo}/blob/main/LICENSE">${t("license")}</a>${github(repo)}</footer></body></html>`,
     );
   }
 }

@@ -32942,6 +32942,174 @@
       "expected": "Get started"
     },
     {
+      "id": "en site.sales",
+      "locale": "en-GB",
+      "message": "Diwan for Enterprise",
+      "args": {},
+      "expected": "Diwan for Enterprise"
+    },
+    {
+      "id": "en site.salesLead",
+      "locale": "en-GB",
+      "message": "Tell us what your team needs as we plan Diwan Enterprise.",
+      "args": {},
+      "expected": "Tell us what your team needs as we plan Diwan Enterprise."
+    },
+    {
+      "id": "en site.salesIdentity",
+      "locale": "en-GB",
+      "message": "Team access.",
+      "args": {},
+      "expected": "Team access."
+    },
+    {
+      "id": "en site.salesIdentityBody",
+      "locale": "en-GB",
+      "message": "How would you like to connect your identity provider and manage access across projects?",
+      "args": {},
+      "expected": "How would you like to connect your identity provider and manage access across projects?"
+    },
+    {
+      "id": "en site.salesPolicy",
+      "locale": "en-GB",
+      "message": "Governance.",
+      "args": {},
+      "expected": "Governance."
+    },
+    {
+      "id": "en site.salesPolicyBody",
+      "locale": "en-GB",
+      "message": "Which agent actions need approval or an audit trail?",
+      "args": {},
+      "expected": "Which agent actions need approval or an audit trail?"
+    },
+    {
+      "id": "en site.salesFleet",
+      "locale": "en-GB",
+      "message": "Deployment.",
+      "args": {},
+      "expected": "Deployment."
+    },
+    {
+      "id": "en site.salesFleetBody",
+      "locale": "en-GB",
+      "message": "Where will your agents work, from developer laptops to isolated networks?",
+      "args": {},
+      "expected": "Where will your agents work, from developer laptops to isolated networks?"
+    },
+    {
+      "id": "en site.salesSupport",
+      "locale": "en-GB",
+      "message": "Support.",
+      "args": {},
+      "expected": "Support."
+    },
+    {
+      "id": "en site.salesSupportBody",
+      "locale": "en-GB",
+      "message": "What help would you need to roll out Diwan across your organisation?",
+      "args": {},
+      "expected": "What help would you need to roll out Diwan across your organisation?"
+    },
+    {
+      "id": "en site.salesFirst",
+      "locale": "en-GB",
+      "message": "First name",
+      "args": {},
+      "expected": "First name"
+    },
+    {
+      "id": "en site.salesLast",
+      "locale": "en-GB",
+      "message": "Last name",
+      "args": {},
+      "expected": "Last name"
+    },
+    {
+      "id": "en site.salesCompany",
+      "locale": "en-GB",
+      "message": "Company",
+      "args": {},
+      "expected": "Company"
+    },
+    {
+      "id": "en site.salesEmail",
+      "locale": "en-GB",
+      "message": "Work email",
+      "args": {},
+      "expected": "Work email"
+    },
+    {
+      "id": "en site.salesSpend",
+      "locale": "en-GB",
+      "message": "Monthly AI spend for your team (USD)",
+      "args": {},
+      "expected": "Monthly AI spend for your team (USD)"
+    },
+    {
+      "id": "en site.salesChoose",
+      "locale": "en-GB",
+      "message": "Choose a range",
+      "args": {},
+      "expected": "Choose a range"
+    },
+    {
+      "id": "en site.salesLow",
+      "locale": "en-GB",
+      "message": "Under 1,000",
+      "args": {},
+      "expected": "Under 1,000"
+    },
+    {
+      "id": "en site.salesMedium",
+      "locale": "en-GB",
+      "message": "1,000 to 4,999",
+      "args": {},
+      "expected": "1,000 to 4,999"
+    },
+    {
+      "id": "en site.salesHigh",
+      "locale": "en-GB",
+      "message": "5,000 to 19,999",
+      "args": {},
+      "expected": "5,000 to 19,999"
+    },
+    {
+      "id": "en site.salesLarge",
+      "locale": "en-GB",
+      "message": "20,000 or more",
+      "args": {},
+      "expected": "20,000 or more"
+    },
+    {
+      "id": "en site.salesSkip",
+      "locale": "en-GB",
+      "message": "Prefer not to say",
+      "args": {},
+      "expected": "Prefer not to say"
+    },
+    {
+      "id": "en site.salesDraft",
+      "locale": "en-GB",
+      "message": "Open email draft",
+      "args": {},
+      "expected": "Open email draft"
+    },
+    {
+      "id": "en site.salesHint",
+      "locale": "en-GB",
+      "message": "Add your questions and send the draft from your email app.",
+      "args": {},
+      "expected": "Add your questions and send the draft from your email app."
+    },
+    {
+      "id": "en site.salesSubject",
+      "locale": "en-GB",
+      "message": "Diwan Enterprise enquiry",
+      "args": {},
+      "expected": "Diwan Enterprise enquiry"
+    },
+    {
       "id": "en site.terms",
       "locale": "en-GB",
       "message": "Terms of use",
@@ -67883,6 +68051,174 @@
       "message": "البدء",
       "args": {},
       "expected": "البدء"
+    },
+    {
+      "id": "ar site.sales",
+      "locale": "ar-u-nu-latn",
+      "message": "ديوان للمؤسسات",
+      "args": {},
+      "expected": "ديوان للمؤسسات"
+    },
+    {
+      "id": "ar site.salesLead",
+      "locale": "ar-u-nu-latn",
+      "message": "شاركنا احتياجات فريقك لنأخذها في الحسبان ونحن نخطّط لإصدار المؤسسات.",
+      "args": {},
+      "expected": "شاركنا احتياجات فريقك لنأخذها في الحسبان ونحن نخطّط لإصدار المؤسسات."
+    },
+    {
+      "id": "ar site.salesIdentity",
+      "locale": "ar-u-nu-latn",
+      "message": "وصول الفريق.",
+      "args": {},
+      "expected": "وصول الفريق."
+    },
+    {
+      "id": "ar site.salesIdentityBody",
+      "locale": "ar-u-nu-latn",
+      "message": "كيف تودّ ربط مزوّد الهوية وإدارة أذونات الوصول إلى المشاريع؟",
+      "args": {},
+      "expected": "كيف تودّ ربط مزوّد الهوية وإدارة أذونات الوصول إلى المشاريع؟"
+    },
+    {
+      "id": "ar site.salesPolicy",
+      "locale": "ar-u-nu-latn",
+      "message": "الحوكمة.",
+      "args": {},
+      "expected": "الحوكمة."
+    },
+    {
+      "id": "ar site.salesPolicyBody",
+      "locale": "ar-u-nu-latn",
+      "message": "ما إجراءات الوكلاء التي تتطلّب موافقة أو توثيقًا في سجلّ التدقيق؟",
+      "args": {},
+      "expected": "ما إجراءات الوكلاء التي تتطلّب موافقة أو توثيقًا في سجلّ التدقيق؟"
+    },
+    {
+      "id": "ar site.salesFleet",
+      "locale": "ar-u-nu-latn",
+      "message": "النشر.",
+      "args": {},
+      "expected": "النشر."
+    },
+    {
+      "id": "ar site.salesFleetBody",
+      "locale": "ar-u-nu-latn",
+      "message": "أين سيعمل وكلاء فريقك؟ على أجهزة المطوّرين أم في شبكات معزولة؟",
+      "args": {},
+      "expected": "أين سيعمل وكلاء فريقك؟ على أجهزة المطوّرين أم في شبكات معزولة؟"
+    },
+    {
+      "id": "ar site.salesSupport",
+      "locale": "ar-u-nu-latn",
+      "message": "الدعم.",
+      "args": {},
+      "expected": "الدعم."
+    },
+    {
+      "id": "ar site.salesSupportBody",
+      "locale": "ar-u-nu-latn",
+      "message": "ما الدعم الذي تحتاج إليه لتعميم استخدام ديوان في مؤسستك؟",
+      "args": {},
+      "expected": "ما الدعم الذي تحتاج إليه لتعميم استخدام ديوان في مؤسستك؟"
+    },
+    {
+      "id": "ar site.salesFirst",
+      "locale": "ar-u-nu-latn",
+      "message": "الاسم الأول",
+      "args": {},
+      "expected": "الاسم الأول"
+    },
+    {
+      "id": "ar site.salesLast",
+      "locale": "ar-u-nu-latn",
+      "message": "اسم العائلة",
+      "args": {},
+      "expected": "اسم العائلة"
+    },
+    {
+      "id": "ar site.salesCompany",
+      "locale": "ar-u-nu-latn",
+      "message": "الشركة",
+      "args": {},
+      "expected": "الشركة"
+    },
+    {
+      "id": "ar site.salesEmail",
+      "locale": "ar-u-nu-latn",
+      "message": "البريد الإلكتروني للعمل",
+      "args": {},
+      "expected": "البريد الإلكتروني للعمل"
+    },
+    {
+      "id": "ar site.salesSpend",
+      "locale": "ar-u-nu-latn",
+      "message": "إنفاق فريقك الشهري على الذكاء الاصطناعي بالدولار الأمريكي",
+      "args": {},
+      "expected": "إنفاق فريقك الشهري على الذكاء الاصطناعي بالدولار الأمريكي"
+    },
+    {
+      "id": "ar site.salesChoose",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر نطاقًا",
+      "args": {},
+      "expected": "اختر نطاقًا"
+    },
+    {
+      "id": "ar site.salesLow",
+      "locale": "ar-u-nu-latn",
+      "message": "أقل من ⁦1,000⁩",
+      "args": {},
+      "expected": "أقل من ⁦1,000⁩"
+    },
+    {
+      "id": "ar site.salesMedium",
+      "locale": "ar-u-nu-latn",
+      "message": "من ⁦1,000⁩ إلى ⁦4,999⁩",
+      "args": {},
+      "expected": "من ⁦1,000⁩ إلى ⁦4,999⁩"
+    },
+    {
+      "id": "ar site.salesHigh",
+      "locale": "ar-u-nu-latn",
+      "message": "من ⁦5,000⁩ إلى ⁦19,999⁩",
+      "args": {},
+      "expected": "من ⁦5,000⁩ إلى ⁦19,999⁩"
+    },
+    {
+      "id": "ar site.salesLarge",
+      "locale": "ar-u-nu-latn",
+      "message": "⁦20,000⁩ فأكثر",
+      "args": {},
+      "expected": "⁦20,000⁩ فأكثر"
+    },
+    {
+      "id": "ar site.salesSkip",
+      "locale": "ar-u-nu-latn",
+      "message": "أفضّل عدم الإفصاح",
+      "args": {},
+      "expected": "أفضّل عدم الإفصاح"
+    },
+    {
+      "id": "ar site.salesDraft",
+      "locale": "ar-u-nu-latn",
+      "message": "إعداد رسالة بريد إلكتروني",
+      "args": {},
+      "expected": "إعداد رسالة بريد إلكتروني"
+    },
+    {
+      "id": "ar site.salesHint",
+      "locale": "ar-u-nu-latn",
+      "message": "أضف أسئلتك وأرسل الرسالة من تطبيق البريد الإلكتروني.",
+      "args": {},
+      "expected": "أضف أسئلتك وأرسل الرسالة من تطبيق البريد الإلكتروني."
+    },
+    {
+      "id": "ar site.salesSubject",
+      "locale": "ar-u-nu-latn",
+      "message": "استفسار عن إصدار ديوان للمؤسسات",
+      "args": {},
+      "expected": "استفسار عن إصدار ديوان للمؤسسات"
     },
     {
       "id": "ar site.terms",

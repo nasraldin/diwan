@@ -345,3 +345,19 @@ if (termsTools) {
   };
   termsTools.hidden = false;
 }
+
+const salesForm = document.querySelector("#salesForm");
+if (salesForm) {
+  const inbox = document.querySelector("#salesInbox");
+  salesForm.onsubmit = (event) => {
+    event.preventDefault();
+    const lines = Array.from(
+      salesForm.querySelectorAll("label"),
+      (label) => label.querySelector("span").textContent + ": " + label.control.value.trim(),
+    );
+    const subject = encodeURIComponent(salesForm.dataset.subject);
+    const body = encodeURIComponent(lines.join("\r\n") + "\r\n\r\n");
+    location.href = inbox.href + "?subject=" + subject + "&body=" + body;
+  };
+  salesForm.hidden = false;
+}

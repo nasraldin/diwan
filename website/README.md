@@ -12,6 +12,8 @@ Each character PNG stacks four transparent 460 × 460 layers in order from top t
 
 The footer links to the terms of use in the current language. Native disclosures work without JavaScript. Search filters headings and text locally, and the expand and collapse control applies to matching sections. Review the revision date whenever the terms change.
 
+Talk to us opens the contact-sales directory from Editions, Security and the shared footer. Enterprise is planned. The form prepares an email draft addressed to the public maintainer listed in the [licence section](../README.md#licence). The visitor chooses whether to send it. The page does not store the fields or submit them to a server. The email link also works without JavaScript.
+
 ## Build and boundary
 
 Use the Node version in `.nvmrc` and the pnpm version in `package.json`. After `pnpm install`, run `pnpm lint:site` and `pnpm test:site`. The tests build the site. To build it separately, run `pnpm build:site`. Preview website/dist/index.html. Only the contents of website/dist belong in a GitHub Pages artifact. The build requires the existing UI fonts and fails on missing source assets or translations. Rebuild from a clean checkout before publishing. Check the beta link against the [snapshot](../docs/15-roadmap-and-tasks.md#current-implementation-snapshot) when updating the site.
@@ -27,6 +29,8 @@ flowchart LR
   Browser -->|Downloads link| Downloads["Downloads overview"]
   Browser -->|Footer| Terms["Terms of use"]
   Terms --> Privacy
+  Browser -->|Talk to us| Sales["Enterprise enquiry"]
+  Sales -->|Visitor opens draft| Email["Visitor’s email app"]
   Privacy -->|Download Diwan| Downloads
   Browser -->|Platform menu| Device["Desktop, iOS and Android pages"]
   Device --> Desktop["macOS, Windows and Linux sections"]
@@ -96,7 +100,7 @@ The illustrated story follows a failing test from a local workspace to a cloud p
 
 The security directory summarizes the [security policy](../SECURITY.md) and [current controls](../docs/14-security-and-privacy.md). The privacy section explains local storage, telemetry, cloud providers and site preferences. It links to the matching language on the privacy page. The site collects no reports. Visitors can jump to the reporting guide and switch languages without losing their place. GitHub reported private vulnerability reporting disabled on 15 December 2026. The policy lists the maintainer contact for requesting a private channel. Recheck repository settings and policy together before publication.
 
-Between privacy and reporting, the review section pairs three animated Notch characters with examples of agent-assisted review, security testing and alert triage. The team’s existing CI performs the automated checks. The game development and finance scenarios sit beside an animated Notch character and a sample review prompt on desktop. On phones the prompt follows both scenarios. The contact action opens the private reporting instructions. The [Security walkthrough](../docs/user-guide/everyday-use.md#trying-desktop-workflows) uses sample data. Built-in scanning is planned under DIW-817 through DIW-820 in the [roadmap](../docs/15-roadmap-and-tasks.md).
+Between privacy and reporting, the review section pairs three animated Notch characters with examples of agent-assisted review, security testing and alert triage. The team’s existing CI performs the automated checks. The game development and finance scenarios sit beside an animated Notch character and a sample review prompt on desktop. On phones the prompt follows both scenarios. The contact action opens the sales page. The reporting link in the hero still opens the private reporting instructions. The [Security walkthrough](../docs/user-guide/everyday-use.md#trying-desktop-workflows) uses sample data. Built-in scanning is planned under DIW-817 through DIW-820 in the [roadmap](../docs/15-roadmap-and-tasks.md).
 
 ## Homepage previews and controls
 

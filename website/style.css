@@ -2722,3 +2722,149 @@ main.terms .termsIntro p {
     column-gap: 20px;
   }
 }
+
+.sales {
+  width: min(90%, 1100px);
+  margin: clamp(28px, 5vw, 76px) auto 92px;
+  display: grid;
+  gap: clamp(28px, 6vw, 90px);
+  align-items: center;
+}
+main.sales h1 {
+  margin: 0 0 16px;
+  font-size: clamp(34px, 4.2vw, 51px);
+  text-wrap: balance;
+}
+.salesPitch > p {
+  font-size: 18px;
+}
+.salesPitch ul {
+  padding: 0;
+  margin: 30px 0 0;
+  list-style: none;
+}
+.salesPitch li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--sub);
+}
+.salesPitch strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.salesPitch svg {
+  flex: none;
+  color: var(--iris);
+  transform: translateY(4px);
+}
+.salesTeam {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-block-start: 32px;
+  background: radial-gradient(ellipse at bottom, #9575ff27, transparent 68%);
+  border-bottom: 2px solid var(--line);
+}
+.salesTeam .rig {
+  position: relative;
+  aspect-ratio: 1;
+  height: auto;
+}
+.salesTeam .rig img {
+  position: absolute;
+  inset: 0;
+}
+.salesCard {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  padding: clamp(20px, 3vw, 36px);
+  box-shadow: 0 16px 56px color-mix(in srgb, var(--shadow) 54%, transparent);
+  text-align: center;
+  min-width: 0;
+}
+main.sales .salesCard h2 {
+  margin: 0 0 22px;
+  text-align: start;
+  font-size: 26px;
+}
+.salesNames,
+#salesForm:not([hidden]) {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.salesCard label {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: start;
+}
+.salesCard :is(input, select) {
+  font:
+    400 16px/1.5 Readex,
+    sans-serif;
+  background: color-mix(in srgb, var(--ink) 5%, var(--paper));
+  color: var(--ink);
+  border: 1px solid transparent;
+  border-radius: 13px;
+  padding: 12px 14px;
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+}
+.salesCard select:invalid {
+  color: var(--sub);
+}
+.salesCard option {
+  background: var(--paper);
+  color: var(--ink);
+}
+.salesCard :is(input, select):hover {
+  border-color: var(--line);
+}
+.salesCard .button {
+  margin-block-start: 8px;
+}
+main.sales .salesCard p,
+#salesInbox {
+  font-size: 14px;
+  margin: 0;
+}
+#salesInbox {
+  color: var(--iris);
+  overflow-wrap: anywhere;
+}
+#salesInbox:hover {
+  text-decoration: underline;
+}
+.salesActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+@media (min-width: 520px) {
+  .salesNames {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 880px) {
+  .sales {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 879px) {
+  .sales {
+    max-width: 560px;
+  }
+  .salesTeam {
+    max-width: 340px;
+    margin: 12px auto 0;
+  }
+  .salesPitch li {
+    margin-bottom: 12px;
+    font-size: 15px;
+  }
+}
