@@ -194,6 +194,13 @@ nav svg,
   font-size: 14px;
   padding: 8px 20px;
 }
+.hero .art {
+  height: 100%;
+  mask-image:
+    linear-gradient(transparent, #000 30%, #000 76%, transparent),
+    linear-gradient(to right, #000 8%, #0004 36% 64%, #000 92%);
+  mask-composite: intersect;
+}
 .hero {
   text-align: center;
   position: relative;
@@ -214,9 +221,7 @@ nav svg,
   mask-image: linear-gradient(transparent, #000 30%, #000 76%, transparent);
 }
 .badge,
-.switcher,
-.actions a:last-child,
-.frame {
+.actions a:last-child {
   border: 1px solid var(--line);
   background: color-mix(in srgb, var(--paper) 78%, transparent);
   box-shadow: 0 3px 12px var(--shadow);
@@ -293,83 +298,9 @@ figure {
   margin: 44px auto;
   scroll-margin-top: 20px;
 }
-.switcher {
-  display: inline-flex;
-  padding: 5px;
-  border-radius: 16px;
-  max-width: 100%;
-  margin-bottom: 20px;
-}
-.switcher button {
-  flex: 1 0 auto;
-  border-radius: 11px;
-  font-size: clamp(11px, 3.1vw, 14px);
-  padding: 9px clamp(7px, 2.5vw, 21px);
-  color: var(--sub);
-}
-.switcher button:hover {
-  color: var(--iris);
-}
-.switcher [aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--bg);
-}
-.switcher svg {
-  display: none;
-  width: 17px;
-}
-.frame {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  width: 100%;
-  position: relative;
-  padding: clamp(4px, 0.7vw, 10px);
-  border-radius: clamp(12px, 2vw, 26px);
-  box-shadow: 0 26px 68px -20px var(--shadow);
-  cursor: zoom-in;
-}
-.frame img {
-  grid-area: 1/1;
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: clamp(8px, 1.3vw, 17px);
-}
-.frame svg,
-dialog button {
-  position: absolute;
-  inset-block-end: 16px;
-  inset-inline-end: 16px;
-  background: var(--paper);
-  color: var(--ink);
-  width: 38px;
-  height: 38px;
-  padding: 9px;
-  border-radius: 11px;
-}
 figcaption {
   margin: 22px auto;
   font-size: 14px;
-}
-dialog {
-  max-width: 97vw;
-  max-height: 94dvh;
-  padding: 0;
-  border: 0;
-  border-radius: 14px;
-}
-dialog::backdrop {
-  background: #100e20cf;
-}
-dialog img {
-  display: block;
-  width: min(1440px, 97vw, 150dvh);
-  min-width: 900px;
-}
-dialog button {
-  position: fixed;
-  inset-block: 12px auto;
-  inset-inline: auto 12px;
 }
 #features,
 .guide,
@@ -554,9 +485,6 @@ details p {
   .tools {
     gap: 15px;
   }
-  .switcher svg {
-    display: block;
-  }
   .grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -599,36 +527,6 @@ details p {
     transition:
       background-color 0.2s,
       color 0.2s;
-  }
-}
-.frame img[aria-hidden="true"] {
-  opacity: 0;
-}
-#rotation {
-  padding: 0;
-  inline-size: 38px;
-  flex: none;
-  background: var(--line);
-  margin-inline-start: 4px;
-}
-#rotation svg {
-  display: block;
-}
-#rotation[data-playing="true"] svg:last-child,
-#rotation[data-playing="false"] svg:first-child {
-  display: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .frame img {
-    transition: opacity 0.65s ease-in-out;
-  }
-}
-@media (max-width: 420px) {
-  .switcher button {
-    padding-inline: 1.7vw;
-  }
-  #rotation {
-    inline-size: 32px;
   }
 }
 .downloads {
@@ -1593,15 +1491,13 @@ main.security :is(#privacy, #report) h2 {
 }
 
 /* The accent follows the top curve without changing the control's fill. */
-:is(.button, .package, .cliBuild a, button:not(.frame, [role="tab"]), .github, .badge, .frame svg) {
+:is(.button, .package, .cliBuild a, button:not([role="tab"]), .github, .badge) {
   --edge: inset 0 -2px 0 #15102e16;
   --halo: var(--iris);
   --depth: 0 3px 7px #24194a12;
   border-radius: 11px;
   box-shadow: var(--edge), var(--depth);
-  &:not(dialog button, .frame svg) {
-    position: relative;
-  }
+  position: relative;
   &::before {
     content: "";
     position: absolute;
@@ -1620,24 +1516,20 @@ main.security :is(#privacy, #report) h2 {
   &:is(.detected .package, .actions a:last-child) {
     --halo: var(--iris);
   }
-  &:is(.switcher button:not([aria-pressed="true"]), .tools button, .github):not(
-      :hover,
-      :focus-visible,
-      :active
-    ) {
+  &:is(.tools button, .github):not(:hover, :focus-visible, :active) {
     box-shadow: none;
     &::before {
       opacity: 0;
     }
   }
-  &:is(:hover, :focus-visible, .frame:hover svg, .frame:focus-visible svg) {
+  &:is(:hover, :focus-visible) {
     box-shadow:
       var(--edge),
       0 0 0 1px color-mix(in srgb, var(--halo) 18%, transparent),
       0 0 16px color-mix(in srgb, var(--halo) 36%, transparent),
       var(--depth);
   }
-  &:is(:active, .frame:active svg) {
+  &:active {
     box-shadow: inset 0 2px 4px #170f3833;
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -1646,7 +1538,7 @@ main.security :is(#privacy, #report) h2 {
       transform 0.16s ease,
       color 0.2s,
       background-color 0.2s;
-    &:is(:active, .frame:active svg) {
+    &:active {
       transform: translateY(1px);
     }
   }
@@ -2208,7 +2100,8 @@ main.privacy :is(.storyRow, .storyHero) p:last-child {
 
 .meet {
   width: min(88%, 1060px);
-  margin: clamp(68px, 9vw, 128px) auto;
+  margin: clamp(28px, 4vw, 56px) auto clamp(68px, 9vw, 128px);
+  scroll-margin-block-start: 32px;
 }
 .meet h2,
 .meet > p {

@@ -107,12 +107,6 @@ const phones = [
   { key: "androidPlan", os: "Android" },
 ];
 
-const screens = {
-  timeline: ["run-timeline", "Activity"],
-  home: ["home-running", "Home"],
-  terminal: ["run-terminal", "Terminal"],
-  usage: ["usage", "Usage"],
-};
 const workflows = [
   ["task", "Folder", "robot"],
   ["progress", "Activity", "mariam"],
@@ -137,7 +131,7 @@ function meetDiwan(t, path) {
       <ul>${[1, 2, 3].map((n) => `<li>${icon("Check")}${t(key + n)}</li>`).join("")}</ul>
     </div>`,
   );
-  return `<section class="meet" aria-labelledby="meetTitle">
+  return `<section id="meet" class="meet" aria-labelledby="meetTitle">
     <h2 id="meetTitle">${t("meet")}</h2><p>${t("meetLead")}</p>
     <div class="workflows" role="tablist" aria-labelledby="meetTitle" hidden>${tabs.join("")}</div>
     ${panels.join("")}
@@ -290,18 +284,6 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
   }
   for (const mode of ["dark", "light"]) copy(`brand/svg/diwan-lockup-${lang}-on-${mode}.svg`);
   const logo = `<a class="logo" aria-label="${name}" href="${path("index")}">${["light", "dark"].map((mode) => `<img alt="" class="${mode}" src="diwan-lockup-${lang}-on-${mode}.svg">`).join("")}</a>`;
-  const slides = [];
-  const shots = Object.entries(screens)
-    .map(([key, [file, glyph]]) => {
-      const src = file + (rtl ? "-arabic" : "") + ".jpg";
-      copy("docs/user-guide/images/" + src);
-      slides.push(
-        `<img src="${src}" alt="${t(key + "Alt")}" width="1440" height="900" aria-hidden="${key !== "timeline"}">`,
-      );
-      return `<button data-src="${src}" data-alt="${t(key + "Alt")}" aria-pressed="${key === "timeline"}">${icon(glyph)}${t(key)}</button>`;
-    })
-    .join("");
-  const first = "run-timeline" + (rtl ? "-arabic" : "") + ".jpg";
   const button = (href, label, glyph) =>
     `<a href="${href}" class="button">${icon(glyph)}${t(label)}</a>`;
   const section = (title, body) => `<h2>${t(title)}</h2><p>${t(body)}</p>`;
@@ -337,13 +319,19 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
       <figure><div class="deviceArt"><div class="handset" aria-hidden="true"><img src="diwan-symbol-color.svg" alt=""><strong>${name}</strong></div></div><figcaption>${t("mobilePreview")}</figcaption></figure></section></div>`;
   }
   function desktopSection({ key, os, packages }) {
-    const shot = { mac: "timeline", win: "home", linux: "terminal" }[key];
+    const [shot, file] = {
+      mac: ["timeline", "run-timeline"],
+      win: ["home", "home-running"],
+      linux: ["terminal", "run-terminal"],
+    }[key];
+    const src = file + (rtl ? "-arabic" : "") + ".jpg";
+    copy("docs/user-guide/images/" + src);
     const id = os.toLowerCase();
     return `<section id="${id}" data-os="${key}" class="deviceHero ${key}">
       <div><h2>${platformLogo(key)}<bdi>${os}</bdi></h2><p>${t(key + "Lead")}</p>
       <strong>${t(key + "Req")}</strong>${installers(packages)}
       <div class="deviceHelp"><p>${t(key + "Help")}</p><a href="${docs}user-guide/install-${id}.md">${t("installGuide")}${icon("External")}</a></div></div>
-      <figure><div class="deviceArt"><img class="appShot" src="${screens[shot][0]}${rtl ? "-arabic" : ""}.jpg" width="1440" height="900" alt="${t(shot + "Alt")}"></div><figcaption>${t("deskPreview")} · ${t(shot)}</figcaption></figure></section>`;
+      <figure><div class="deviceArt"><img class="appShot" src="${src}" width="1440" height="900" alt="${t(shot + "Alt")}"></div><figcaption>${t("deskPreview")} · ${t(shot)}</figcaption></figure></section>`;
   }
   const privacyTopics = [
     ["privateLocal", "Laptop", "Folder"],
@@ -457,13 +445,7 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
  <a class="badge" href="${path("notes")}"><i></i>${t("beta")} <bdi>${version}</bdi>${icon("Release")}</a>
  <h1>${t("headline")}<br><span>${t("accent")}</span></h1>
  <p>${t("intro")}</p>
- <div class="actions">${button(path("downloads"), "download", "Download")}${button("#tour", "tour", "Play")}</div>
- <figure id="tour">
- <div class="switcher" role="group" aria-label="${t("tour")}">${shots}<button id="rotation" data-pause="${t("pauseTour")}" data-play="${t("playTour")}" aria-label="${t("pauseTour")}">${icon("Pause")}${icon("Play")}</button></div>
- <button class="frame" aria-label="${t("expand")}">${slides.join("")}${icon("Expand")}</button>
- <figcaption aria-live="polite">${t("timelineAlt")}</figcaption>
- </figure>
- <dialog aria-label="${t("tour")}"><button aria-label="${t("close")}">${icon("Close")}</button><img src="${first}" alt="${t("timelineAlt")}"></dialog>
+ <div class="actions">${button(path("downloads"), "download", "Download")}${button("#meet", "howItWorks", "Arrow Down")}</div>
  </section>
  ${meetDiwan(t, path)}
  <section class="expect" aria-labelledby="expectTitle">

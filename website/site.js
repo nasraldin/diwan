@@ -81,62 +81,6 @@ document.addEventListener("keydown", (e) => {
 document.querySelector("#language").onclick = (e) => {
   e.currentTarget.hash = location.hash;
 };
-function setupTour(tour) {
-  const modal = document.querySelector("dialog");
-  const buttons = [...tour.querySelectorAll("[data-src]")];
-  const slides = tour.querySelectorAll(".frame img");
-  const caption = tour.querySelector("figcaption");
-  const rotation = tour.querySelector("#rotation");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let playing = !reduced.matches;
-  let current = 0;
-  let timer;
-  function schedule() {
-    clearTimeout(timer);
-    if (playing && !modal.open && !document.hidden) {
-      timer = setTimeout(() => select((current + 1) % buttons.length), 5000);
-    }
-  }
-  function select(index) {
-    current = index;
-    buttons.forEach((button, i) => {
-      button.setAttribute("aria-pressed", String(i === index));
-      slides[i].setAttribute("aria-hidden", String(i !== index));
-    });
-    const { src, alt } = buttons[index].dataset;
-    const enlarged = modal.querySelector("img");
-    enlarged.src = src;
-    enlarged.alt = alt;
-    caption.textContent = alt;
-    schedule();
-  }
-  function setPlaying(enabled) {
-    playing = enabled;
-    rotation.dataset.playing = String(enabled);
-    rotation.title = enabled ? rotation.dataset.pause : rotation.dataset.play;
-    rotation.setAttribute("aria-label", rotation.title);
-    caption.setAttribute("aria-live", enabled ? "off" : "polite");
-    schedule();
-  }
-  buttons.forEach((button, i) => {
-    button.onclick = () => select(i);
-  });
-  rotation.onclick = () => setPlaying(!playing);
-  reduced.addEventListener("change", () => setPlaying(false));
-  document.addEventListener("visibilitychange", schedule);
-  tour.querySelector(".frame").onclick = () => {
-    modal.showModal();
-    schedule();
-  };
-  modal.onclose = schedule;
-  modal.onclick = (e) => {
-    if (e.target === modal || e.target.closest("button")) modal.close();
-  };
-  setPlaying(playing);
-}
-const tour = document.querySelector("#tour");
-if (tour) setupTour(tour);
-
 const platforms = document.querySelector(".platforms");
 if (platforms) {
   const ua = navigator.userAgent;

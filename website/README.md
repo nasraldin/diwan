@@ -4,7 +4,7 @@ Approved by the maintainer on 15 December 2026. Depends on the existing brand an
 
 ## Scope and acceptance
 
-Build static product, CLI, benchmarks, editions, downloads, release notes, getting started, security and privacy pages from the two message catalogs. Show current desktop features using the guide's four localized screens. Separate planned capabilities by edition following [ADR-0016](../docs/adr/0016-community-and-enterprise.md). Verify navigation, image zoom, both themes and directions at phone and desktop widths. Preserve navigation if preference storage fails. Keep assets relative to the project path. Keep the public pages independent of the app API and telemetry. Publish the tested site automatically on pushes to `main`.
+Build static product, CLI, benchmarks, editions, downloads, release notes, getting started, security and privacy pages from the two message catalogs. Place Meet Diwan directly below the hero and show the three localized app screenshots on the Desktop page. Separate planned capabilities by edition following [ADR-0016](../docs/adr/0016-community-and-enterprise.md). Verify navigation, workflow tabs, both themes and directions at phone and desktop widths. Preserve navigation if preference storage fails. Keep assets relative to the project path. Keep the public pages independent of the app API and telemetry. Publish the tested site automatically on pushes to `main`.
 
 The homepage’s Meet Diwan tabs cover starting a run, live activity, code review, run controls and usage. Use arrow keys in reading order or Home and End. With JavaScript disabled all five examples stay visible. The portraits in `website/characters` are exports from [Notch · Emotions and reactions](https://www.figma.com/design/95jc4vO80BbLmGU7KTux93/Diwan-Notch?node-id=271-13101). In tab order the frames are Robot greeting (233:9116), Mariam proud (233:22919), Monkey excited (233:13504), Omar nodding (233:21299) and Talin clapping (248:24722).
 
@@ -12,7 +12,7 @@ Each character PNG stacks four transparent 460 × 460 layers in order from top t
 
 ## Build and boundary
 
-Use the Node version in `.nvmrc` and the pnpm version in `package.json`. After `pnpm install`, run `pnpm lint:site` and `pnpm test:site`. The tests build the site. To build it separately, run `pnpm build:site`. Preview website/dist/index.html. Only the contents of website/dist belong in a GitHub Pages artifact. The build requires the existing UI fonts and fails on missing source assets or translations. Rebuild from a clean checkout before publishing. Check the beta link against the [snapshot](../docs/15-roadmap-and-tasks.md#current-implementation-snapshot) when updating the tour.
+Use the Node version in `.nvmrc` and the pnpm version in `package.json`. After `pnpm install`, run `pnpm lint:site` and `pnpm test:site`. The tests build the site. To build it separately, run `pnpm build:site`. Preview website/dist/index.html. Only the contents of website/dist belong in a GitHub Pages artifact. The build requires the existing UI fonts and fails on missing source assets or translations. Rebuild from a clean checkout before publishing. Check the beta link against the [snapshot](../docs/15-roadmap-and-tasks.md#current-implementation-snapshot) when updating the site.
 
 ```mermaid
 flowchart LR
@@ -40,13 +40,11 @@ The workflow publishes the release pinned in the generator. A newly published de
 
 ## Checks
 
-Local preview built on 15 December 2026. The 30 site tests in `website/site.test.mjs` check the two sets of links and guide images. Chrome rendered all 12 pages at 320, 390, 600, 950, 1130, 1280, 1281 and 1440 CSS pixels in each language and theme without horizontal overflow. At 390 and 1440, the four tour buttons, enlarged view, Escape, language switch, FAQ and theme persistence worked. The theme also switched with storage blocked. The screenshots keep their original app theme.
+Local preview built on 15 December 2026. The site tests in `website/site.test.mjs` check the two sets of links and guide images. Chrome rendered all 12 pages at 320, 390, 600, 950, 1130, 1280, 1281 and 1440 CSS pixels in each language and theme without horizontal overflow. At 390 and 1440, the language switch, FAQ and theme persistence worked. The theme also switched with storage blocked. The screenshots keep their original app theme.
 
-Three homepage cards follow the tour. They link to features, language and appearance settings information, and Privacy. Chrome verified the default, hover and keyboard highlights and privacy navigation at eight widths in both themes and languages.
+Chrome verified the direct jump from the hero to Meet Diwan and tab selection in English and Arabic at 320, 375, 820 and 1280 pixels. Three homepage cards follow Meet Diwan. They link to features, language and appearance settings information, and Privacy. Chrome verified the default, hover and keyboard highlights and privacy navigation at eight widths in both themes and languages.
 
 The homepage waves move in staggered 10 and 12 second loops. Each side fades to transparent at the center so the two waves never overlap. The page selects a static SVG by default and loads the animated asset only when motion is allowed. The wave test checks the two assets and the media query. Chrome captures 1.1 seconds apart showed motion with the default preference and identical frames with reduced motion on English desktop and Arabic mobile.
-
-The tour crossfades every five seconds. Selecting a screen restarts the interval. Pause holds the current screen, including after manual selection. Zooming or hiding the tab suspends the timer. Reduced motion starts with autoplay disabled.
 
 The Downloads label and the Privacy page download button open the overview. Hover over Downloads in the desktop header, press Arrow Down on the link or tap the adjacent arrow to reveal the platform pages. Escape closes the list. Chrome verified these interactions in both languages.
 
@@ -96,4 +94,4 @@ The security directory summarizes the [security policy](../SECURITY.md) and [cur
 
 Sync, Tab Tiling, tab stacks in Workspaces and Translate appear as design concepts. Basic workspace creation already exists. The sync illustration is an original SVG. The page does not collect or synchronise data, translate pages or add desktop functionality.
 
-The main actions, package links, tour controls and icon buttons share an inset top highlight, a hover and keyboard focus glow and pressed feedback. Reduced motion disables the movement of controls and the sync illustration.
+The main actions, package links and icon buttons share an inset top highlight, a hover and keyboard focus glow and pressed feedback. Reduced motion disables the movement of controls and the sync illustration.

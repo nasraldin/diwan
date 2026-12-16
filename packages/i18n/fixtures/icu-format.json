@@ -32921,11 +32921,11 @@
       "expected": "Features"
     },
     {
-      "id": "en site.tour",
+      "id": "en site.howItWorks",
       "locale": "en-GB",
-      "message": "Product tour",
+      "message": "See how it works",
       "args": {},
-      "expected": "Product tour"
+      "expected": "See how it works"
     },
     {
       "id": "en site.editions",
@@ -33040,27 +33040,6 @@
       "expected": "Terminal"
     },
     {
-      "id": "en site.usage",
-      "locale": "en-GB",
-      "message": "Usage",
-      "args": {},
-      "expected": "Usage"
-    },
-    {
-      "id": "en site.expand",
-      "locale": "en-GB",
-      "message": "Enlarge screenshot",
-      "args": {},
-      "expected": "Enlarge screenshot"
-    },
-    {
-      "id": "en site.close",
-      "locale": "en-GB",
-      "message": "Close",
-      "args": {},
-      "expected": "Close"
-    },
-    {
       "id": "en site.homeAlt",
       "locale": "en-GB",
       "message": "Home shows active runs and the accounts in use today.",
@@ -33080,13 +33059,6 @@
       "message": "Read the command output alongside the run details.",
       "args": {},
       "expected": "Read the command output alongside the run details."
-    },
-    {
-      "id": "en site.usageAlt",
-      "locale": "en-GB",
-      "message": "Compare token counts and costs by account for today.",
-      "args": {},
-      "expected": "Compare token counts and costs by account for today."
     },
     {
       "id": "en site.meet",
@@ -33850,20 +33822,6 @@
       "message": "After downloading",
       "args": {},
       "expected": "After downloading"
-    },
-    {
-      "id": "en site.pauseTour",
-      "locale": "en-GB",
-      "message": "Pause slideshow",
-      "args": {},
-      "expected": "Pause slideshow"
-    },
-    {
-      "id": "en site.playTour",
-      "locale": "en-GB",
-      "message": "Play slideshow",
-      "args": {},
-      "expected": "Play slideshow"
     },
     {
       "id": "en site.planned",
@@ -67423,11 +67381,11 @@
       "expected": "المزايا"
     },
     {
-      "id": "ar site.tour",
+      "id": "ar site.howItWorks",
       "locale": "ar-u-nu-latn",
-      "message": "جولة في التطبيق",
+      "message": "تعرّف على طريقة العمل",
       "args": {},
-      "expected": "جولة في التطبيق"
+      "expected": "تعرّف على طريقة العمل"
     },
     {
       "id": "ar site.editions",
@@ -67542,27 +67500,6 @@
       "expected": "الطرفية"
     },
     {
-      "id": "ar site.usage",
-      "locale": "ar-u-nu-latn",
-      "message": "الاستهلاك",
-      "args": {},
-      "expected": "الاستهلاك"
-    },
-    {
-      "id": "ar site.expand",
-      "locale": "ar-u-nu-latn",
-      "message": "تكبير الصورة",
-      "args": {},
-      "expected": "تكبير الصورة"
-    },
-    {
-      "id": "ar site.close",
-      "locale": "ar-u-nu-latn",
-      "message": "إغلاق",
-      "args": {},
-      "expected": "إغلاق"
-    },
-    {
       "id": "ar site.homeAlt",
       "locale": "ar-u-nu-latn",
       "message": "تعرض الرئيسية عمليات التشغيل الجارية والحسابات المستخدمة اليوم.",
@@ -67582,13 +67519,6 @@
       "message": "اطّلع على نتائج الأوامر بجوار تفاصيل التشغيل.",
       "args": {},
       "expected": "اطّلع على نتائج الأوامر بجوار تفاصيل التشغيل."
-    },
-    {
-      "id": "ar site.usageAlt",
-      "locale": "ar-u-nu-latn",
-      "message": "قارن عدد الرموز والتكلفة لكل حساب اليوم.",
-      "args": {},
-      "expected": "قارن عدد الرموز والتكلفة لكل حساب اليوم."
     },
     {
       "id": "ar site.meet",
@@ -68352,20 +68282,6 @@
       "message": "بعد التنزيل",
       "args": {},
       "expected": "بعد التنزيل"
-    },
-    {
-      "id": "ar site.pauseTour",
-      "locale": "ar-u-nu-latn",
-      "message": "إيقاف العرض مؤقتًا",
-      "args": {},
-      "expected": "إيقاف العرض مؤقتًا"
-    },
-    {
-      "id": "ar site.playTour",
-      "locale": "ar-u-nu-latn",
-      "message": "تشغيل العرض",
-      "args": {},
-      "expected": "تشغيل العرض"
     },
     {
       "id": "ar site.planned",

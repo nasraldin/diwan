@@ -87,7 +87,7 @@ for (const locale of ["ar", "en"]) {
       [...cards.matchAll(/<a href="([^"]+)">/g)].map((match) => match[1]),
       ["#features", "#locale", "privacy" + suffix],
     );
-    assert.ok(home.indexOf('id="tour"') < home.indexOf(cards));
+    assert.ok(home.indexOf('id="meet"') < home.indexOf(cards));
     assert.ok(home.indexOf(cards) < home.indexOf('id="features"'));
   });
   test(locale + " security explains privacy and links to the local privacy page", () => {
@@ -230,12 +230,14 @@ for (const locale of ["ar", "en"]) {
       assert.ok(html.includes("/releases/tag/" + tag));
     }
   });
-  test(locale + " tour uses four matching guide images", () => {
-    const html = read("index" + suffix);
-    const sources = Array.from(html.matchAll(/data-src="([^"]+)"/g), (m) => m[1]);
-    assert.equal(new Set(sources).size, 4);
-    assert.match(html, /id="rotation" data-pause="[^"]+" data-play="[^"]+"/);
-    for (const src of sources) assert.ok(html.includes('<img src="' + src + '"'));
+  test(locale + " hero leads straight to Meet Diwan and screenshots stay on Desktop", () => {
+    const home = read("index" + suffix);
+    assert.ok(home.includes('href="#meet"'));
+    assert.match(home, /<\/section>\s*<section id="meet"/);
+    assert.doesNotMatch(home, /\.jpg|<dialog|id="rotation"/);
+    const desktop = read("desktop/index" + suffix);
+    const sources = Array.from(desktop.matchAll(/class="appShot" src="([^"]+)"/g), (m) => m[1]);
+    assert.equal(new Set(sources).size, 3);
     for (const src of sources) {
       assert.equal(src.endsWith("-arabic.jpg"), rtl);
       assert.deepEqual(
