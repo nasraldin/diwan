@@ -1,4 +1,5 @@
 import { readFileSync, copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import { ICONS } from "../packages/ui/src/icons.ts";
 import brand from "../packages/contracts/src/brand.json" with { type: "json" };
 import en from "../packages/i18n/src/locales/en.json" with { type: "json" };
@@ -49,7 +50,6 @@ const directories = {
   ...systems,
   security: "use-cases/security",
   coding: "use-cases/coding",
-  legacySecurity: "security",
   terms: "terms",
   sales: "contact-sales",
   about: "about",
@@ -508,8 +508,7 @@ function cli({ t, icon, releaseFiles, version, repo, path }) {
 }
 
 const output = "website/dist/";
-for (const directory of Object.values(directories))
-  mkdirSync(output + directory, { recursive: true });
+mkdirSync(output, { recursive: true });
 function copy(path, target = path.split("/").at(-1)) {
   copyFileSync(path, output + target);
 }
@@ -534,8 +533,10 @@ writeFileSync(output + ".nojekyll", "");
 for (const [lang, catalog] of Object.entries({ en, ar })) {
   const rtl = lang === "ar";
   const name = brand.name[lang];
-  const path = (page, arabic = rtl) =>
-    (directories[page] ? directories[page] + "/index" : page) + (arabic ? "-ar" : "") + ".html";
+  const path = (page, arabic = rtl) => {
+    if (page === "index") return arabic ? "ar/" : "./";
+    return (arabic ? "ar/" : "") + (directories[page] ?? page) + "/";
+  };
   function t(key) {
     const value = catalog["site." + key];
     if (!value) throw new Error("Missing site." + key);
@@ -704,14 +705,14 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
  <div class="art" aria-hidden="true"></div>
  <a class="badge" href="${path("notes")}"><i></i>${t("beta")} <bdi>${version}</bdi>${icon("Release")}</a>
  <h1>${t("headline")}<br><span>${t("accent")}</span></h1>
- <div class="actions">${button(path("downloads"), "download", "Download")}${button("#meet", "howItWorks", "Arrow Down")}</div>
+ <div class="actions">${button(path("downloads"), "download", "Download")}${button(path("index") + "#meet", "howItWorks", "Arrow Down")}</div>
  </section>
  ${meetDiwan(t, path)}
  <section class="expect" aria-labelledby="expectTitle">
  <h2 id="expectTitle">${t("expectTitle")}</h2>
  <div class="expectCards">${[
-   ["inControl", "#features"],
-   ["personal", "#locale"],
+   ["inControl", path("index") + "#features"],
+   ["personal", path("index") + "#locale"],
    ["private", path("privacy")],
  ]
    .map(([key, href]) => `<a href="${href}"><h3>${t(key)}</h3><p>${t(key + "Body")}</p></a>`)
@@ -743,10 +744,12 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
       <img src="privacy.svg" alt="" width="440" height="340"></section>
       ${story}<section class="privacyCta"><h2>${t("ownTitle")}</h2><p>${t("ownBody")}</p>${button(path("downloads"), "downloadDiwan", "Download")}</section>`,
   };
-  for (const route of [...pages, "legacySecurity"]) {
-    // Keep existing security bookmarks and fragment links working without JavaScript.
-    const page = route === "legacySecurity" ? "security" : route;
-    const depth = directories[route]?.split("/").length ?? 0;
+  for (const page of pages) {
+    const canonical = path(page);
+    const suffix = rtl ? "-ar.html" : ".html";
+    const legacy = (directories[page] ? directories[page] + "/index" : page) + suffix;
+    const files = new Set([canonical === "./" ? "index.html" : canonical + "index.html", legacy]);
+    if (page === "security") files.add("security/index" + suffix);
     const other = path(page, !rtl);
     function menuLink(target, label = target, fragment = "", glyph = "") {
       const current = page === target && !fragment ? ' aria-current="page"' : "";
@@ -768,12 +771,16 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
       : page === "index"
         ? t("headline") + " " + t("accent")
         : t(page);
-    writeFileSync(
-      output + path(route),
-      `<!doctype html>
+    for (const file of files) {
+      const depth = file.split("/").length - 1;
+      mkdirSync(dirname(output + file), { recursive: true });
+      writeFileSync(
+        output + file,
+        `<!doctype html>
  <html lang="${lang}" dir="${rtl ? "rtl" : "ltr"}"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  ${depth ? `<base href="${"../".repeat(depth)}">` : ""}
+ <link rel="canonical" href="${canonical}">
  <title>${name} · ${title}</title><meta name="description" content="${t(description)}">
  <link rel="alternate" hreflang="${rtl ? "en" : "ar"}" href="${other}">
  <link rel="icon" href="diwan-favicon.svg"><script src="theme.js"></script>
@@ -792,7 +799,8 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
  <section><h2>${t("resources")}</h2>${menuLink("guide")}${menuLink("guide", "faq", "#faq")}${menuLink("benchmarks")}${menuLink("notes", "changelog")}</section>
  <section><h2>${t("legal")}</h2>${menuLink("privacy")}${menuLink("terms")}<a href="${repo}/blob/main/LICENSE">${t("license")}</a></section>
  </footer></body></html>`,
-    );
+      );
+    }
   }
 }
 
