@@ -101,6 +101,8 @@ overrides:
   "eslint>cross-spawn": 7.1.2
   "@malept/cross-spawn-promise>cross-spawn": 7.1.2
   dompurify: 3.5.1
+  # app-builder-lib requests ~7.7.3, below the fix for GHSA-rfgr-cjwv-66j6.
+  "semver@7": 7.8.6
   tar: 8.1.5
   # GHSA-g3hv-75wg-m249 (DoS via globparts amplification) is fixed only in minimatch 11.0.1+.
   # ESLint now accepts 11, but desktop packaging still resolves older majors without this pin.
