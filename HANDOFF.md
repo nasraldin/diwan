@@ -9,3 +9,5 @@ Local evidence includes a clean installation matching the Pages workflow, all 30
 Before merging, review CI and SonarQube and remove this handoff once the checks and review are complete. After merge, confirm the Pages deployment and check both languages at the project URL.
 
 PR #167 coverage follow-up. The first macOS coverage run timed out waiting for the account-limit banner. The test now triggers the fake agent’s limit through stdin after its activity appears, then checks the same pause, reset, resume and stop behavior. Desktop lint, typecheck, formatting and 30 site tests passed. The signal and exit check passed ten times. The local Mac has no Tart base image, so the full Electron check runs in CI.
+
+CodeQL follow-up for PR #167. The homepage test checks reference branding as literal text. The link test parses absolute URLs and requires the GitHub origin and Diwan repository path. All 30 site tests, lint and formatting passed. Platform CI including macOS coverage and SonarQube passed on 3058456. Confirm the new commit’s checks before merging.

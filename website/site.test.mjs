@@ -30,7 +30,12 @@ for (const locale of ["ar", "en"]) {
       assert.doesNotMatch(html, /undefined|\{brand\}/);
       for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
         if (url === "../" && page.endsWith("/index")) continue;
-        if (url.startsWith("https://github.com/nasraldin/diwan")) continue;
+        if (URL.canParse(url)) {
+          const { origin, pathname } = new URL(url);
+          assert.equal(origin, "https://github.com", url);
+          assert.match(pathname, /^\/nasraldin\/diwan(?:\/|$)/, url);
+          continue;
+        }
         assert.doesNotMatch(url, /^(?:\/|\.\.|\w+:)/);
         const [file, anchor] = url.split("#");
         if (file) assert.ok(existsSync(join(output, file)), url);
@@ -46,7 +51,7 @@ for (const locale of ["ar", "en"]) {
       assert.equal((previews.match(/<article>/g) ?? []).length, 4);
       assert.match(html, /<section id="sync".*?<img src="sync.svg"/s);
       assert.ok(html.includes('href="security/index' + suffix + '"'));
-      assert.doesNotMatch(html, /vivaldi\.com/);
+      assert.equal(html.toLowerCase().includes("vivaldi"), false);
     },
   );
   test(locale + " homepage links its three promises to features, preferences and privacy", () => {
