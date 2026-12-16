@@ -115,6 +115,56 @@ const workflows = [
   ["costs", "Usage", "talin"],
 ];
 
+function characterRig(character) {
+  return `<span class="rig" data-character="${character}">
+        ${["body", "head", "leftArm", "rightArm"].map((part) => `<img class="${part}" src="${character}.png" alt="" loading="lazy">`).join("")}
+      </span>`;
+}
+
+function securityReviews(t, path, button) {
+  const checks = [
+    ["appChecks", "Shield"],
+    ["testChecks", "Terminal"],
+    ["alertChecks", "Search"],
+  ];
+  const team = ["mariam", "robot", "omar"]
+    .map(
+      (name, i) =>
+        `<span class="reviewer">${characterRig(name)}<span>${icon(checks[i][1])}</span></span>`,
+    )
+    .join("");
+  const cards = checks
+    .map(
+      ([key, glyph]) => `<article class="reviewTask">
+    <div>${icon(glyph)}<h4>${t(key)}</h4><p>${t(key + "Body")}</p></div>
+    <ul>${[1, 2, 3].map((n) => `<li>${icon("Check")}${t(key + n)}</li>`).join("")}</ul>
+  </article>`,
+    )
+    .join("");
+  return `<section class="securityReviews" id="reviews" aria-labelledby="reviewsTitle">
+    <div class="reviewIntro">
+      <div><small>${t("reviewLabel")}</small><h2 id="reviewsTitle">${t("reviewHeadline")}</h2>
+      <p>${t("reviewLead")}</p>
+      <a href="${path("security")}#reviewTasks">${t("reviewJump")}${icon("Arrow Down")}</a></div>
+      <div class="reviewTeam" aria-hidden="true">${team}</div>
+    </div>
+    <h3>${t("reviewWhere")}</h3>
+    <div class="reviewSteps">
+      <div>${icon("Laptop")}<h4>${t("reviewLocal")}</h4><p>${t("reviewLocalBody")}</p></div>
+      ${icon("Arrow Right")}
+      <div>${icon("Branch")}<h4>${t("reviewCI")}</h4><p>${t("reviewCIBody")}</p></div>
+    </div>
+    <h3 id="reviewTasks">${t("reviewTasks")}</h3><p>${t("reviewScope")}</p>
+    ${cards}
+    <h3>${t("reviewExamples")}</h3>
+    <div class="reviewExamples">
+      <div><h4>${t("reviewPrompt")}</h4><blockquote>${t("reviewSample")}</blockquote></div>
+      <div><h4>${t("reviewDemo")}</h4><p>${t("reviewDemoBody")}</p></div>
+    </div>
+    <div class="reviewActions">${button(path("downloads"), "download", "Download")}<a href="${path("guide")}">${t("guide")}${icon("Arrow Right")}</a></div>
+  </section>`;
+}
+
 function meetDiwan(t, path) {
   const tabs = workflows.map(
     ([key, glyph], i) =>
@@ -123,9 +173,7 @@ function meetDiwan(t, path) {
   const panels = workflows.map(
     ([key, , character]) =>
       `<div class="workflow" role="tabpanel" id="panel-${key}" aria-labelledby="tab-${key}" tabindex="0">
-      <span class="portrait" aria-hidden="true"><span class="rig" data-character="${character}">
-        ${["body", "head", "leftArm", "rightArm"].map((part) => `<img class="${part}" src="${character}.png" alt="" loading="lazy">`).join("")}
-      </span></span>
+      <span class="portrait" aria-hidden="true">${characterRig(character)}</span>
       <div><h3>${t(key + "Title")}</h3>
       ${key === "task" ? `<a href="${path("guide")}">${t("guide")}</a>` : ""}</div>
       <ul>${[1, 2, 3].map((n) => `<li>${icon("Check")}${t(key + n)}</li>`).join("")}</ul>
@@ -415,6 +463,7 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
     <div><h2 id="privacyTitle">${t("privacyTitle")}</h2>
     <p>${t("privacyDesktop")}</p><p>${t("privacyWeb")}</p>
     ${button(path("privacy"), "privacyLink", "Shield")}</div></section>
+    ${securityReviews(t, path, button)}
     <section id="report"><div><h2>${t("reportTitle")}</h2><p>${t("reportIntro")}</p>
     ${button(repo + "/blob/main/SECURITY.md", "security", "Shield")}
     <a href="${repo}/security">${t("securityTab")}${icon("External")}</a></div>

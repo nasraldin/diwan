@@ -99,6 +99,24 @@ for (const locale of ["ar", "en"]) {
     assert.ok(read("privacy.svg").includes("<svg"));
     assert.match(section, locale === "ar" ? /نحترم خصوصيتك/ : /We respect your privacy/);
   });
+  test(locale + " security reviews sit between privacy and private reporting", () => {
+    const file = "security/index" + suffix;
+    const page = read(file);
+    const start = page.indexOf('id="reviews"');
+    const end = page.indexOf('id="report"');
+    assert.ok(start > page.indexOf('id="privacy"') && end > start);
+    const reviews = page.slice(start, end);
+    assert.ok(reviews.includes(`href="${file}#reviewTasks"`));
+    assert.ok(reviews.includes('id="reviewTasks"'));
+    assert.ok(reviews.includes(`href="downloads/index${suffix}"`));
+    assert.ok(reviews.includes(`href="guide${suffix}"`));
+    assert.equal(reviews.split('class="reviewer"').length - 1, 3);
+    const tasks = reviews.split('class="reviewTask"').slice(1);
+    assert.equal(tasks.length, 3);
+    for (const task of tasks) assert.equal(task.split("<li>").length - 1, 3);
+    assert.match(reviews, rtl ? /نخطّط لإضافة الفحص المدمج/ : /Built-in scanning is planned/);
+    assert.match(reviews, rtl ? /بيانات تجريبية/ : /sample data/);
+  });
   test(locale + " security links lead to the policy and private reporting instructions", () => {
     const file = "security/index" + suffix;
     const page = read(file);

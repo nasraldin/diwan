@@ -34538,6 +34538,223 @@
       "expected": "Security and privacy guide"
     },
     {
+      "id": "en site.reviewLabel",
+      "locale": "en-GB",
+      "message": "Security reviews in Diwan",
+      "args": {},
+      "expected": "Security reviews in Diwan"
+    },
+    {
+      "id": "en site.reviewHeadline",
+      "locale": "en-GB",
+      "message": "From a security alert to a tested fix.",
+      "args": {},
+      "expected": "From a security alert to a tested fix."
+    },
+    {
+      "id": "en site.reviewLead",
+      "locale": "en-GB",
+      "message": "Bring a finding from your scanner to your coding agent. Review the proposed change, check the test results and decide what goes into your project.",
+      "args": {},
+      "expected": "Bring a finding from your scanner to your coding agent. Review the proposed change, check the test results and decide what goes into your project."
+    },
+    {
+      "id": "en site.reviewJump",
+      "locale": "en-GB",
+      "message": "Explore the tasks",
+      "args": {},
+      "expected": "Explore the tasks"
+    },
+    {
+      "id": "en site.reviewWhere",
+      "locale": "en-GB",
+      "message": "From local checks to team review",
+      "args": {},
+      "expected": "From local checks to team review"
+    },
+    {
+      "id": "en site.reviewLocal",
+      "locale": "en-GB",
+      "message": "Start on your computer",
+      "args": {},
+      "expected": "Start on your computer"
+    },
+    {
+      "id": "en site.reviewLocalBody",
+      "locale": "en-GB",
+      "message": "Open the project in Diwan and give your agent a redacted alert. Follow its commands in the timeline and inspect the files it changes in the run’s worktree.",
+      "args": {},
+      "expected": "Open the project in Diwan and give your agent a redacted alert. Follow its commands in the timeline and inspect the files it changes in the run’s worktree."
+    },
+    {
+      "id": "en site.reviewCI",
+      "locale": "en-GB",
+      "message": "Verify in your team’s pipeline",
+      "args": {},
+      "expected": "Verify in your team’s pipeline"
+    },
+    {
+      "id": "en site.reviewCIBody",
+      "locale": "en-GB",
+      "message": "Push the reviewed change to your branch. Your existing CI tools can repeat the scan and run the test suite before your team merges the change.",
+      "args": {},
+      "expected": "Push the reviewed change to your branch. Your existing CI tools can repeat the scan and run the test suite before your team merges the change."
+    },
+    {
+      "id": "en site.reviewTasks",
+      "locale": "en-GB",
+      "message": "What can your coding agent help with?",
+      "args": {},
+      "expected": "What can your coding agent help with?"
+    },
+    {
+      "id": "en site.reviewScope",
+      "locale": "en-GB",
+      "message": "Choose examples that fit your project and the tools your agent can use. Built-in scanning is planned for a future release.",
+      "args": {},
+      "expected": "Choose examples that fit your project and the tools your agent can use. Built-in scanning is planned for a future release."
+    },
+    {
+      "id": "en site.appChecks",
+      "locale": "en-GB",
+      "message": "Application security",
+      "args": {},
+      "expected": "Application security"
+    },
+    {
+      "id": "en site.appChecksBody",
+      "locale": "en-GB",
+      "message": "Focus the review on the files touched by a pull request.",
+      "args": {},
+      "expected": "Focus the review on the files touched by a pull request."
+    },
+    {
+      "id": "en site.appChecks1",
+      "locale": "en-GB",
+      "message": "Summarise changes to access rules",
+      "args": {},
+      "expected": "Summarise changes to access rules"
+    },
+    {
+      "id": "en site.appChecks2",
+      "locale": "en-GB",
+      "message": "Explain a dependency warning",
+      "args": {},
+      "expected": "Explain a dependency warning"
+    },
+    {
+      "id": "en site.appChecks3",
+      "locale": "en-GB",
+      "message": "Review a proposed package update",
+      "args": {},
+      "expected": "Review a proposed package update"
+    },
+    {
+      "id": "en site.testChecks",
+      "locale": "en-GB",
+      "message": "Security tests",
+      "args": {},
+      "expected": "Security tests"
+    },
+    {
+      "id": "en site.testChecksBody",
+      "locale": "en-GB",
+      "message": "Turn an expected behaviour into a repeatable test in your own project.",
+      "args": {},
+      "expected": "Turn an expected behaviour into a repeatable test in your own project."
+    },
+    {
+      "id": "en site.testChecks1",
+      "locale": "en-GB",
+      "message": "Check that private pages require sign-in",
+      "args": {},
+      "expected": "Check that private pages require sign-in"
+    },
+    {
+      "id": "en site.testChecks2",
+      "locale": "en-GB",
+      "message": "Test how the app handles unexpected input",
+      "args": {},
+      "expected": "Test how the app handles unexpected input"
+    },
+    {
+      "id": "en site.testChecks3",
+      "locale": "en-GB",
+      "message": "Add a regression test for a fix",
+      "args": {},
+      "expected": "Add a regression test for a fix"
+    },
+    {
+      "id": "en site.alertChecks",
+      "locale": "en-GB",
+      "message": "Detection and response",
+      "args": {},
+      "expected": "Detection and response"
+    },
+    {
+      "id": "en site.alertChecksBody",
+      "locale": "en-GB",
+      "message": "Give the agent a short, redacted log excerpt to help you decide what to investigate first.",
+      "args": {},
+      "expected": "Give the agent a short, redacted log excerpt to help you decide what to investigate first."
+    },
+    {
+      "id": "en site.alertChecks1",
+      "locale": "en-GB",
+      "message": "Group repeated alerts",
+      "args": {},
+      "expected": "Group repeated alerts"
+    },
+    {
+      "id": "en site.alertChecks2",
+      "locale": "en-GB",
+      "message": "Put events in time order",
+      "args": {},
+      "expected": "Put events in time order"
+    },
+    {
+      "id": "en site.alertChecks3",
+      "locale": "en-GB",
+      "message": "Summarise what still needs review",
+      "args": {},
+      "expected": "Summarise what still needs review"
+    },
+    {
+      "id": "en site.reviewExamples",
+      "locale": "en-GB",
+      "message": "Two ways to try a review",
+      "args": {},
+      "expected": "Two ways to try a review"
+    },
+    {
+      "id": "en site.reviewPrompt",
+      "locale": "en-GB",
+      "message": "In your project",
+      "args": {},
+      "expected": "In your project"
+    },
+    {
+      "id": "en site.reviewSample",
+      "locale": "en-GB",
+      "message": "“Our scanner flagged a dependency. Explain why we use it, suggest the smallest update and show me which tests passed.”",
+      "args": {},
+      "expected": "“Our scanner flagged a dependency. Explain why we use it, suggest the smallest update and show me which tests passed.”"
+    },
+    {
+      "id": "en site.reviewDemo",
+      "locale": "en-GB",
+      "message": "With sample data",
+      "args": {},
+      "expected": "With sample data"
+    },
+    {
+      "id": "en site.reviewDemoBody",
+      "locale": "en-GB",
+      "message": "On the Board, open Workflow examples and choose Security. Review a sample finding and see how it affects a release. Your choices stay in the example.",
+      "args": {},
+      "expected": "On the Board, open Workflow examples and choose Security. Review a sample finding and see how it affects a release. Your choices stay in the example."
+    },
+    {
       "id": "en site.reportTitle",
       "locale": "en-GB",
       "message": "Found a vulnerability?",
@@ -68996,6 +69213,223 @@
       "message": "دليل الأمان والخصوصية",
       "args": {},
       "expected": "دليل الأمان والخصوصية"
+    },
+    {
+      "id": "ar site.reviewLabel",
+      "locale": "ar-u-nu-latn",
+      "message": "مراجعات الأمان في ديوان",
+      "args": {},
+      "expected": "مراجعات الأمان في ديوان"
+    },
+    {
+      "id": "ar site.reviewHeadline",
+      "locale": "ar-u-nu-latn",
+      "message": "من تنبيه أمني إلى إصلاح اختبرته بنفسك.",
+      "args": {},
+      "expected": "من تنبيه أمني إلى إصلاح اختبرته بنفسك."
+    },
+    {
+      "id": "ar site.reviewLead",
+      "locale": "ar-u-nu-latn",
+      "message": "اعرض نتيجة الفحص على وكيل البرمجة، ثم راجع التعديل المقترح ونتائج الاختبارات وقرّر ما ستعتمده في مشروعك.",
+      "args": {},
+      "expected": "اعرض نتيجة الفحص على وكيل البرمجة، ثم راجع التعديل المقترح ونتائج الاختبارات وقرّر ما ستعتمده في مشروعك."
+    },
+    {
+      "id": "ar site.reviewJump",
+      "locale": "ar-u-nu-latn",
+      "message": "استكشف المهام",
+      "args": {},
+      "expected": "استكشف المهام"
+    },
+    {
+      "id": "ar site.reviewWhere",
+      "locale": "ar-u-nu-latn",
+      "message": "من الفحص المحلي إلى مراجعة الفريق",
+      "args": {},
+      "expected": "من الفحص المحلي إلى مراجعة الفريق"
+    },
+    {
+      "id": "ar site.reviewLocal",
+      "locale": "ar-u-nu-latn",
+      "message": "ابدأ على جهازك",
+      "args": {},
+      "expected": "ابدأ على جهازك"
+    },
+    {
+      "id": "ar site.reviewLocalBody",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح المشروع في ديوان واحذف البيانات الحساسة من التنبيه قبل إرساله إلى الوكيل. تابع الأوامر في الخط الزمني وراجع الملفات التي عدّلها في شجرة العمل الخاصة بالتشغيل.",
+      "args": {},
+      "expected": "افتح المشروع في ديوان واحذف البيانات الحساسة من التنبيه قبل إرساله إلى الوكيل. تابع الأوامر في الخط الزمني وراجع الملفات التي عدّلها في شجرة العمل الخاصة بالتشغيل."
+    },
+    {
+      "id": "ar site.reviewCI",
+      "locale": "ar-u-nu-latn",
+      "message": "تحقّق من الإصلاح ضمن مسار عمل فريقك",
+      "args": {},
+      "expected": "تحقّق من الإصلاح ضمن مسار عمل فريقك"
+    },
+    {
+      "id": "ar site.reviewCIBody",
+      "locale": "ar-u-nu-latn",
+      "message": "ارفع التعديل إلى فرعك بعد مراجعته. تستطيع أدوات التكامل المستمر التي يستخدمها فريقك إعادة الفحص وتشغيل الاختبارات قبل دمج التعديل.",
+      "args": {},
+      "expected": "ارفع التعديل إلى فرعك بعد مراجعته. تستطيع أدوات التكامل المستمر التي يستخدمها فريقك إعادة الفحص وتشغيل الاختبارات قبل دمج التعديل."
+    },
+    {
+      "id": "ar site.reviewTasks",
+      "locale": "ar-u-nu-latn",
+      "message": "ما الذي يمكنك طلبه من وكيل البرمجة؟",
+      "args": {},
+      "expected": "ما الذي يمكنك طلبه من وكيل البرمجة؟"
+    },
+    {
+      "id": "ar site.reviewScope",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر ما يناسب مشروعك والأدوات المتاحة لوكيلك. نخطّط لإضافة الفحص المدمج في إصدار لاحق.",
+      "args": {},
+      "expected": "اختر ما يناسب مشروعك والأدوات المتاحة لوكيلك. نخطّط لإضافة الفحص المدمج في إصدار لاحق."
+    },
+    {
+      "id": "ar site.appChecks",
+      "locale": "ar-u-nu-latn",
+      "message": "أمان التطبيقات",
+      "args": {},
+      "expected": "أمان التطبيقات"
+    },
+    {
+      "id": "ar site.appChecksBody",
+      "locale": "ar-u-nu-latn",
+      "message": "ركّز المراجعة على الملفات التي تغيّرت في طلب السحب.",
+      "args": {},
+      "expected": "ركّز المراجعة على الملفات التي تغيّرت في طلب السحب."
+    },
+    {
+      "id": "ar site.appChecks1",
+      "locale": "ar-u-nu-latn",
+      "message": "تلخيص التعديلات على قواعد الوصول",
+      "args": {},
+      "expected": "تلخيص التعديلات على قواعد الوصول"
+    },
+    {
+      "id": "ar site.appChecks2",
+      "locale": "ar-u-nu-latn",
+      "message": "شرح تحذير يخصّ إحدى التبعيات",
+      "args": {},
+      "expected": "شرح تحذير يخصّ إحدى التبعيات"
+    },
+    {
+      "id": "ar site.appChecks3",
+      "locale": "ar-u-nu-latn",
+      "message": "مراجعة تحديث مقترح لإحدى الحزم",
+      "args": {},
+      "expected": "مراجعة تحديث مقترح لإحدى الحزم"
+    },
+    {
+      "id": "ar site.testChecks",
+      "locale": "ar-u-nu-latn",
+      "message": "اختبارات الأمان",
+      "args": {},
+      "expected": "اختبارات الأمان"
+    },
+    {
+      "id": "ar site.testChecksBody",
+      "locale": "ar-u-nu-latn",
+      "message": "حوّل السلوك المتوقّع إلى اختبار يمكنك تكراره في مشروعك.",
+      "args": {},
+      "expected": "حوّل السلوك المتوقّع إلى اختبار يمكنك تكراره في مشروعك."
+    },
+    {
+      "id": "ar site.testChecks1",
+      "locale": "ar-u-nu-latn",
+      "message": "التحقّق من أن الصفحات الخاصة تتطلّب تسجيل الدخول",
+      "args": {},
+      "expected": "التحقّق من أن الصفحات الخاصة تتطلّب تسجيل الدخول"
+    },
+    {
+      "id": "ar site.testChecks2",
+      "locale": "ar-u-nu-latn",
+      "message": "اختبار تعامل التطبيق مع المدخلات غير المتوقعة",
+      "args": {},
+      "expected": "اختبار تعامل التطبيق مع المدخلات غير المتوقعة"
+    },
+    {
+      "id": "ar site.testChecks3",
+      "locale": "ar-u-nu-latn",
+      "message": "إضافة اختبار يكشف عودة المشكلة بعد إصلاحها",
+      "args": {},
+      "expected": "إضافة اختبار يكشف عودة المشكلة بعد إصلاحها"
+    },
+    {
+      "id": "ar site.alertChecks",
+      "locale": "ar-u-nu-latn",
+      "message": "الرصد والاستجابة",
+      "args": {},
+      "expected": "الرصد والاستجابة"
+    },
+    {
+      "id": "ar site.alertChecksBody",
+      "locale": "ar-u-nu-latn",
+      "message": "شارك مع الوكيل مقتطفًا قصيرًا من السجل بعد حذف البيانات الحساسة لتحديد ما يستحق المتابعة أولًا.",
+      "args": {},
+      "expected": "شارك مع الوكيل مقتطفًا قصيرًا من السجل بعد حذف البيانات الحساسة لتحديد ما يستحق المتابعة أولًا."
+    },
+    {
+      "id": "ar site.alertChecks1",
+      "locale": "ar-u-nu-latn",
+      "message": "تجميع التنبيهات المتكررة",
+      "args": {},
+      "expected": "تجميع التنبيهات المتكررة"
+    },
+    {
+      "id": "ar site.alertChecks2",
+      "locale": "ar-u-nu-latn",
+      "message": "ترتيب الأحداث زمنيًا",
+      "args": {},
+      "expected": "ترتيب الأحداث زمنيًا"
+    },
+    {
+      "id": "ar site.alertChecks3",
+      "locale": "ar-u-nu-latn",
+      "message": "تلخيص ما لا يزال بحاجة إلى مراجعة",
+      "args": {},
+      "expected": "تلخيص ما لا يزال بحاجة إلى مراجعة"
+    },
+    {
+      "id": "ar site.reviewExamples",
+      "locale": "ar-u-nu-latn",
+      "message": "طريقتان لتجربة المراجعة",
+      "args": {},
+      "expected": "طريقتان لتجربة المراجعة"
+    },
+    {
+      "id": "ar site.reviewPrompt",
+      "locale": "ar-u-nu-latn",
+      "message": "في مشروعك",
+      "args": {},
+      "expected": "في مشروعك"
+    },
+    {
+      "id": "ar site.reviewSample",
+      "locale": "ar-u-nu-latn",
+      "message": "«رصدت أداة الفحص مشكلة في إحدى التبعيات. اشرح لي سبب استخدامها، واقترح أصغر تحديث يعالج المشكلة، وأرني الاختبارات التي نجحت.»",
+      "args": {},
+      "expected": "«رصدت أداة الفحص مشكلة في إحدى التبعيات. اشرح لي سبب استخدامها، واقترح أصغر تحديث يعالج المشكلة، وأرني الاختبارات التي نجحت.»"
+    },
+    {
+      "id": "ar site.reviewDemo",
+      "locale": "ar-u-nu-latn",
+      "message": "باستخدام بيانات تجريبية",
+      "args": {},
+      "expected": "باستخدام بيانات تجريبية"
+    },
+    {
+      "id": "ar site.reviewDemoBody",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح أمثلة سير العمل من اللوحة واختر الأمان. راجع إحدى النتائج التجريبية ولاحظ أثرها على الإصدار. تقتصر تغييراتك على المثال.",
+      "args": {},
+      "expected": "افتح أمثلة سير العمل من اللوحة واختر الأمان. راجع إحدى النتائج التجريبية ولاحظ أثرها على الإصدار. تقتصر تغييراتك على المثال."
     },
     {
       "id": "ar site.reportTitle",

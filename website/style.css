@@ -2279,3 +2279,175 @@ main.privacy :is(.storyRow, .storyHero) p:last-child {
   transform-origin: 50% 87%;
   transform: translateY(4.35%);
 }
+
+.securityReviews {
+  margin-block-start: clamp(56px, 8vw, 96px);
+  padding-block-start: clamp(42px, 6vw, 74px);
+  border-block-start: 1px solid var(--line);
+}
+.reviewIntro,
+.reviewSteps,
+.reviewTask,
+.reviewExamples {
+  display: grid;
+  align-items: center;
+  gap: 22px;
+}
+main.security #reviewsTitle {
+  margin: 12px 0 18px;
+  font-size: clamp(32px, 3.7vw, 48px);
+  text-wrap: balance;
+}
+.reviewTeam {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse, #9774fc22, transparent 70%);
+  padding-block: 6%;
+  isolation: isolate;
+}
+.reviewer {
+  display: grid;
+  place-items: center;
+  width: 40%;
+  flex: none;
+  position: relative;
+  aspect-ratio: 1;
+}
+.reviewer .rig {
+  position: absolute;
+  inset: 0;
+}
+.reviewer:nth-child(2) {
+  width: 46%;
+  margin-inline: -8%;
+  z-index: 1;
+}
+.reviewer > span:last-child {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset-block-start: 56%;
+  width: 33%;
+  aspect-ratio: 1.48;
+  border-radius: 18%;
+  color: #c1b5ff;
+  background: linear-gradient(135deg, #343255, #16162d);
+  box-shadow:
+    inset 0 0 0 1px #ffffff40,
+    0 5px 14px #21195333;
+}
+.reviewer:nth-child(2) > span:last-child {
+  color: #64eeff;
+}
+.reviewer:last-child > span:last-child {
+  color: #ffaaca;
+}
+.reviewer > span:last-child svg {
+  width: 40%;
+  height: auto;
+}
+.securityReviews h3 {
+  margin-block: clamp(44px, 6vw, 76px) 24px;
+  font-size: clamp(24px, 2.8vw, 34px);
+  text-wrap: balance;
+  scroll-margin-block-start: 32px;
+}
+.securityReviews h4 {
+  font-size: 20px;
+  line-height: 1.4;
+  margin: 10px 0;
+}
+.reviewSteps > div,
+.reviewTask,
+.reviewExamples > div {
+  background: color-mix(in srgb, var(--iris) 4%, var(--paper));
+  border-radius: 22px;
+  padding: clamp(22px, 3vw, 36px);
+  border: 1px solid var(--line);
+}
+.securityReviews :is(p:last-child, ul, li, blockquote) {
+  margin: 0;
+}
+.reviewSteps > svg {
+  justify-self: center;
+  transform: rotate(90deg);
+  color: var(--sub);
+}
+.reviewSteps > div > svg,
+.reviewTask > div > svg {
+  width: 32px;
+  height: 32px;
+  color: var(--iris);
+}
+.reviewTask {
+  margin-block-start: 16px;
+}
+.reviewTask ul {
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.reviewTask li {
+  display: flex;
+  gap: 12px;
+  color: var(--ink);
+}
+.reviewTask li svg {
+  color: var(--iris);
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-block-start: 4px;
+}
+.reviewExamples > div:first-child {
+  background: linear-gradient(120deg, #a98afa22, #fe84c314), var(--paper);
+}
+.reviewExamples h4 {
+  margin-block-start: 0;
+}
+.reviewExamples blockquote {
+  font-size: 18px;
+  line-height: 1.65;
+}
+.reviewActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-block-start: 36px;
+}
+.reviewActions .button {
+  color: var(--bg);
+  text-decoration: none;
+}
+.reviewActions a:last-child:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+@media (min-width: 800px) {
+  .reviewTask,
+  .reviewExamples {
+    grid-template-columns: 1fr 1fr;
+  }
+  .reviewIntro {
+    grid-template-columns: 0.95fr 1.05fr;
+  }
+  .reviewSteps,
+  .reviewExamples {
+    align-items: stretch;
+  }
+  .reviewSteps {
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .reviewSteps > svg {
+    align-self: center;
+    transform: none;
+  }
+  .reviewSteps:dir(rtl) > svg {
+    transform: scaleX(-1);
+  }
+  .reviewTask {
+    gap: 8%;
+  }
+}
