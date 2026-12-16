@@ -3945,6 +3945,8 @@
   "site.reviewSample": "A gaming team can bring test results from its launchers, logs and web APIs into a review, then check the proposed fixes against the original findings.",
   "site.reviewDemo": "Confidential code and document review",
   "site.reviewDemoBody": "A finance team can keep restricted files on its own servers and use redacted examples in Diwan to review a proposed change with its compliance team.",
+  "site.reviewQuote": "“Review this fix against the original alert. What changed, which tests passed and what still needs a closer look?”",
+  "site.reviewQuoteLabel": "Example prompt for a security review",
   "site.reviewStart": "Get started with Diwan.",
   "site.reviewContact": "Talk to us",
   "site.reportTitle": "Found a vulnerability?",

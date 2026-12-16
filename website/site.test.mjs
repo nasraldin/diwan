@@ -121,6 +121,15 @@ for (const locale of ["ar", "en"]) {
     assert.ok(reviews.includes(rtl ? "ابدأ على جهازك" : "Start on your machine"));
     assert.ok(reviews.includes(rtl ? "شغّل الفحوصات تلقائيًا مع فريقك" : "Automate with your team"));
   });
+  test(locale + " security examples pair two cases with a labelled review prompt", () => {
+    const page = read("security/index" + suffix);
+    const examples = page.split('class="reviewExamples">')[1].split('class="reviewStart"')[0];
+    const [cases, quote] = examples.split('<figure class="reviewQuote">');
+    assert.equal(cases.split("<h4>").length - 1, 2);
+    assert.ok(quote.includes('data-character="monkey"'));
+    assert.ok(quote.includes("<blockquote>"));
+    assert.ok(quote.includes("<figcaption>– " + (rtl ? "مثال على طلب" : "Example prompt")));
+  });
   test(locale + " security links lead to the policy and private reporting instructions", () => {
     const file = "security/index" + suffix;
     const page = read(file);

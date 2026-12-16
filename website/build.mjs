@@ -156,10 +156,17 @@ function securityReviews(t, path, button) {
     </div>
     <h3 id="reviewTasks">${t("reviewTasks")}</h3><p>${t("reviewScope")}</p>
     ${cards}
-    <h3>${t("reviewExamples")}</h3>
+    <h3 id="reviewExamplesTitle">${t("reviewExamples")}</h3>
     <div class="reviewExamples">
-      <div><h4>${t("reviewPrompt")}</h4><p>${t("reviewSample")}</p></div>
-      <div><h4>${t("reviewDemo")}</h4><p>${t("reviewDemoBody")}</p></div>
+      <div class="reviewCases">
+        <div><h4>${t("reviewPrompt")}</h4><p>${t("reviewSample")}</p></div>
+        <div><h4>${t("reviewDemo")}</h4><p>${t("reviewDemoBody")}</p></div>
+      </div>
+      <figure class="reviewQuote">
+        <span class="reviewGuardian" aria-hidden="true">${characterRig("monkey")}${icon("Security Check")}</span>
+        <blockquote>${t("reviewQuote")}</blockquote>
+        <figcaption>– ${t("reviewQuoteLabel")}</figcaption>
+      </figure>
     </div>
     <h3 class="reviewStart">${t("reviewStart")}</h3>
     <div class="reviewActions"><a class="button" href="${path("security")}#report">${t("reviewContact")}</a>${button(path("downloads"), "download", "Download")}</div>

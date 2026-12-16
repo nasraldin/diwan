@@ -2369,7 +2369,8 @@ main.security #reviewsTitle {
   position: relative;
   aspect-ratio: 1;
 }
-.reviewer .rig {
+.reviewer .rig,
+.reviewGuardian .rig {
   position: absolute;
   inset: 0;
 }
@@ -2415,7 +2416,7 @@ main.security #reviewsTitle {
 }
 .reviewSteps > div,
 .reviewTask,
-.reviewExamples > div {
+.reviewCases > div {
   background: color-mix(in srgb, var(--iris) 4%, var(--paper));
   border-radius: 22px;
   padding: clamp(22px, 3vw, 36px);
@@ -2455,11 +2456,52 @@ main.security #reviewsTitle {
   flex: none;
   margin-block-start: 4px;
 }
-.reviewExamples > div:first-child {
-  background: linear-gradient(120deg, #a98afa22, #fe84c314), var(--paper);
+#reviewExamplesTitle {
+  font-size: clamp(28px, 3.35vw, 40px);
+  margin-block-end: clamp(28px, 4vw, 44px);
 }
-.reviewExamples h4 {
+.reviewCases {
+  display: grid;
+  gap: clamp(16px, 2vw, 28px);
+}
+.reviewCases > div {
+  border: 0;
+  padding: clamp(22px, 2.4vw, 30px);
+}
+.reviewCases h4 {
   margin-block-start: 0;
+}
+.reviewQuote {
+  margin: 0;
+  width: auto;
+}
+.reviewGuardian {
+  display: block;
+  position: relative;
+  width: clamp(148px, 15vw, 184px);
+  aspect-ratio: 1;
+  margin: 0 auto 16px;
+}
+.reviewGuardian > svg {
+  position: absolute;
+  width: 34%;
+  height: auto;
+  inset-block-start: 53%;
+  inset-inline-start: 58%;
+  fill: #312864;
+  color: #b8f7ff;
+  filter: drop-shadow(0 4px 6px var(--shadow));
+}
+.reviewQuote blockquote {
+  margin: 0;
+  font-size: clamp(22px, 2.2vw, 29px);
+  line-height: 1.4;
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.reviewQuote figcaption {
+  margin: 20px 0 0;
+  font-size: 15px;
 }
 .reviewStart {
   text-align: center;
@@ -2489,8 +2531,10 @@ main.security #reviewsTitle {
   .reviewIntro {
     grid-template-columns: 0.95fr 1.05fr;
   }
-  .reviewSteps,
   .reviewExamples {
+    gap: 6%;
+  }
+  .reviewSteps {
     align-items: stretch;
   }
   .reviewSteps {

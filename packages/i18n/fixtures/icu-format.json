@@ -34804,6 +34804,20 @@
       "expected": "A finance team can keep restricted files on its own servers and use redacted examples in Diwan to review a proposed change with its compliance team."
     },
     {
+      "id": "en site.reviewQuote",
+      "locale": "en-GB",
+      "message": "“Review this fix against the original alert. What changed, which tests passed and what still needs a closer look?”",
+      "args": {},
+      "expected": "“Review this fix against the original alert. What changed, which tests passed and what still needs a closer look?”"
+    },
+    {
+      "id": "en site.reviewQuoteLabel",
+      "locale": "en-GB",
+      "message": "Example prompt for a security review",
+      "args": {},
+      "expected": "Example prompt for a security review"
+    },
+    {
       "id": "en site.reviewStart",
       "locale": "en-GB",
       "message": "Get started with Diwan.",
@@ -69542,6 +69556,20 @@
       "message": "يمكن لفريق مالي حفظ الملفات المقيّدة على خوادمه واستخدام أمثلة منزوعة البيانات الحسّاسة في ديوان لمراجعة تعديل مقترح مع فريق الامتثال.",
       "args": {},
       "expected": "يمكن لفريق مالي حفظ الملفات المقيّدة على خوادمه واستخدام أمثلة منزوعة البيانات الحسّاسة في ديوان لمراجعة تعديل مقترح مع فريق الامتثال."
+    },
+    {
+      "id": "ar site.reviewQuote",
+      "locale": "ar-u-nu-latn",
+      "message": "«قارن الإصلاح بالتنبيه الأصلي. ما الذي تغيّر؟ وما الاختبارات التي نجحت؟ وما الذي يحتاج إلى مزيد من المراجعة؟»",
+      "args": {},
+      "expected": "«قارن الإصلاح بالتنبيه الأصلي. ما الذي تغيّر؟ وما الاختبارات التي نجحت؟ وما الذي يحتاج إلى مزيد من المراجعة؟»"
+    },
+    {
+      "id": "ar site.reviewQuoteLabel",
+      "locale": "ar-u-nu-latn",
+      "message": "مثال على طلب مراجعة أمنية",
+      "args": {},
+      "expected": "مثال على طلب مراجعة أمنية"
     },
     {
       "id": "ar site.reviewStart",
