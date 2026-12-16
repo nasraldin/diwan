@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 440" fill="none">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2=".65" y2="1">
+      <stop stop-color="#fff"/><stop offset=".28" stop-color="#ae99ff"/>
+      <stop offset=".58" stop-color="#ffe4fd"/><stop offset="1" stop-color="#8875fb"/>
+    </linearGradient>
+    <linearGradient id="glass" x1=".15" y1=".04" x2=".86" y2=".95">
+      <stop stop-color="#d9d6ff"/><stop offset=".31" stop-color="#aa9dfc"/>
+      <stop offset=".65" stop-color="#816ae9"/><stop offset="1" stop-color="#eb9fda"/>
+    </linearGradient>
+    <linearGradient id="shine" x1=".1" y1=".2" x2=".86" y2=".64">
+      <stop stop-color="#fff" stop-opacity=".48"/><stop offset=".56" stop-color="#fff" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#fec9fd" stop-opacity=".5"/>
+    </linearGradient>
+    <linearGradient id="metal" x2=".34" y2="1">
+      <stop stop-color="white"/><stop offset=".62" stop-color="#f8f6ff"/><stop offset="1" stop-color="#ded8ff"/>
+    </linearGradient>
+    <filter id="shadow" x="-60%" y="-40%" width="220%" height="210%">
+      <feDropShadow dx="0" dy="22" stdDeviation="16" flood-color="#4931be" flood-opacity=".24"/>
+    </filter>
+    <filter id="lift" x="-50%" y="-50%" width="200%" height="220%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#392288" flood-opacity=".36"/>
+    </filter>
+    <path id="crest" d="M249 50Q260 44 271 50Q332 88 393 99Q410 102 410 121V182Q410 309 273 385Q260 393 247 385Q110 309 110 182V121Q110 102 127 99Q188 88 249 50Z"/>
+    <path id="spark" d="M0-17Q1-1 15 0Q1 1 0 17Q-1 1-15 0Q-1-1 0-17Z"/>
+  </defs>
+  <g stroke="#957cec" stroke-opacity=".32">
+    <ellipse cx="260" cy="219" rx="239" ry="137" transform="rotate(-22 260 219)"/>
+    <ellipse cx="260" cy="219" rx="229" ry="134" transform="rotate(26 260 219)" stroke-dasharray="3 6"/>
+  </g>
+  <g filter="url(#shadow)">
+    <use href="#crest" fill="#957bee" fill-opacity=".2" stroke="#957bee" stroke-opacity=".5" transform="rotate(-12 260 215)"/>
+    <use href="#crest" fill="#e88fce" fill-opacity=".2" stroke="#e888cc" stroke-opacity=".46" transform="rotate(12 260 215)"/>
+    <use href="#crest" fill="url(#glass)" stroke="url(#rim)" stroke-width="7"/>
+    <use href="#crest" transform="translate(18.2 15.4) scale(.93)" fill="url(#shine)" stroke="#fff" stroke-opacity=".55" stroke-width="1.6"/>
+    <path d="M120 191Q210 225 400 121V176Q315 259 169 299Q126 249 120 191" fill="url(#shine)" opacity=".4"/>
+  </g>
+  <g filter="url(#lift)">
+    <path d="M220 200V174a40 40 0 0 1 80 0V200" stroke="url(#metal)" stroke-width="17"/>
+    <rect x="193" y="188" width="134" height="101" rx="24" fill="url(#metal)" stroke="white" stroke-width="2"/>
+    <path d="M253 239a14 14 0 1 1 14 0l3 16q1 6-5 6h-10q-6 0-5-6Z" fill="#6752c4"/>
+  </g>
+  <use href="#spark" x="74" y="107" fill="#9577f6"/>
+  <use href="#spark" x="442" y="300" fill="#eb94c0"/>
+  <use href="#spark" x="333" y="42" fill="#ffbe60"/>
+  <circle cx="58" cy="329" r="6" fill="#43bfa7"/>
+  <circle cx="460" cy="113" r="7" fill="#fa9d92"/>
+</svg>

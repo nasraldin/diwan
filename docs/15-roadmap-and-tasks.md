@@ -4,6 +4,12 @@ Each phase ends with something usable daily. Task IDs (`DIW-###`) become the fir
 
 Legend: **S** ≤ ½ day · **M** ≤ 2 days · **L** must be split before work starts. FR/US references point to [02](02-product-requirements.md).
 
+## Public product site
+
+| Task | Outcome and acceptance | Size | Status |
+|---|---|---|---|
+| DIW-1015 | [GitHub Pages site](../website/README.md) with bilingual responsive pages, both themes, interactive Meet Diwan tabs and localized Desktop screenshots, feature concepts, sync illustration, shared button states, platform downloads, mobile availability, CLI guide, prototype benchmarks, Coding and Security use cases, reporting guidance, searchable terms of use, an Enterprise contact page, an About page, release notes and distinct beta and planned features. Test the site on PRs and publish it on pushes to `main`. No pending dependencies. | M | In progress. [Local acceptance evidence](../website/README.md#checks) |
+
 ## Current implementation snapshot
 
 Reviewed on 14 December 2026 against `main` at `19b2937`. Phase 1 remains open. The [desktop beta](https://github.com/nasraldin/diwan/releases/tag/v0.1.0-beta.82) ships installers and packages for macOS, Windows and Linux. The [release run 49145625074](https://github.com/nasraldin/diwan/actions/runs/49145625074) passed all six desktop E2E jobs. Stable promotion remains pending.

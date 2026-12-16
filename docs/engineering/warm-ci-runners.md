@@ -129,6 +129,15 @@ New-ItemProperty -Path $policy -Name NoAutoRebootWithLoggedOnUsers -PropertyType
 3. In the guest, register its Actions runner with the `ci-macos-arm64` label. Install a user LaunchAgent that runs [the warm runner launcher](../../.github/runners/macos/warm-runner.sh) and keeps it alive while the Mac user is logged in. Use Softnet to isolate the guest from the Mac and LAN.
 4. Run two macOS jobs and check the tool cache on the repeat run. Drain before OS updates. Confirm signing data and temporary keychains are removed after release tests.
 
+The [Electron test wrapper](../../scripts/e2e/macos-keychain.sh) runs in the dedicated guest for both desktop tests and coverage. A cancelled job can leave the guest without a default keychain or with a reference to a deleted test keychain. The next job ignores missing Diwan test keychains when saving the search list and default. Other lookup errors stop the job before it changes the guest.
+
+```mermaid
+flowchart LR
+  Guest["Persistent macOS guest"] --> Save["Save search list and any default"]
+  Save --> Temporary["Run Electron with a temporary keychain"]
+  Temporary --> Restore["Restore saved settings and remove test keychain"]
+```
+
 ## Launch the Mac guests at login
 
 Save one property list per guest under `~/Library/LaunchAgents`. Use absolute paths and keep the scripts in a checkout or operator directory that remains available. This example starts the Tart guest. For Windows, use the label `local.ci-runner.windows-arm64` and replace the program arguments with the absolute Node path, the absolute path to `warm-windows.mjs`, and `serve`.

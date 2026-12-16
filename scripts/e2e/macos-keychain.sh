@@ -3,8 +3,26 @@
 # with a new item owned by this run's copy of Electron.
 set -euo pipefail
 
-original_default=$(security default-keychain -d user | sed -E 's/^[[:space:]]*"(.*)"$/\1/')
-original_list=$(security list-keychains -d user | sed -E 's/^[[:space:]]*"(.*)"$/\1/')
+# A cancelled job can leave the guest pointing at a deleted test keychain.
+saved_paths() {
+  local entry
+  sed -E 's/^[[:space:]]*"(.*)"$/\1/' | while IFS= read -r entry; do
+    if [[ "$entry" == */diwan-e2e-keychain.*/desktop.keychain-db && ! -e "$entry" ]]; then
+      continue
+    fi
+    printf '%s\n' "$entry"
+  done
+}
+
+if ! previous=$(security default-keychain -d user 2>&1); then
+  if [[ "$previous" != "security: SecKeychainCopyDomainDefault user: A default keychain could not be found." ]]; then
+    printf '%s\n' "$previous" >&2
+    exit 1
+  fi
+  previous=""
+fi
+original_default=$(saved_paths <<< "$previous")
+original_list=$(security list-keychains -d user | saved_paths)
 directory=$(mktemp -d "${TMPDIR:-/tmp}/diwan-e2e-keychain.XXXXXXXX")
 keychain="$directory/desktop.keychain-db"
 
