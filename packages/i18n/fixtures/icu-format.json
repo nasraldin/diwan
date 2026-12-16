@@ -32942,6 +32942,111 @@
       "expected": "Get started"
     },
     {
+      "id": "en site.about",
+      "locale": "en-GB",
+      "message": "About Diwan",
+      "args": {},
+      "expected": "About Diwan"
+    },
+    {
+      "id": "en site.aboutTitle",
+      "locale": "en-GB",
+      "message": "Why did we build Diwan?",
+      "args": {},
+      "expected": "Why did we build Diwan?"
+    },
+    {
+      "id": "en site.aboutLead",
+      "locale": "en-GB",
+      "message": "A coding agent can now turn a short prompt into a working patch. How do you decide whether that patch belongs in your project?",
+      "args": {},
+      "expected": "A coding agent can now turn a short prompt into a working patch. How do you decide whether that patch belongs in your project?"
+    },
+    {
+      "id": "en site.aboutProblem",
+      "locale": "en-GB",
+      "message": "What does “done” mean?",
+      "args": {},
+      "expected": "What does “done” mean?"
+    },
+    {
+      "id": "en site.aboutProblemBody",
+      "locale": "en-GB",
+      "message": "Imagine asking an agent to fix a failing test. A few minutes later, the test passes. Did the agent fix the bug, or did it change what the test checks?",
+      "args": {},
+      "expected": "Imagine asking an agent to fix a failing test. A few minutes later, the test passes. Did the agent fix the bug, or did it change what the test checks?"
+    },
+    {
+      "id": "en site.aboutProblemMore",
+      "locale": "en-GB",
+      "message": "The answer might be in a terminal command, a line in the diff or a decision buried in a long conversation. We built Diwan to keep those pieces together, so you can trace a passing test back to the exact change that made it pass.",
+      "args": {},
+      "expected": "The answer might be in a terminal command, a line in the diff or a decision buried in a long conversation. We built Diwan to keep those pieces together, so you can trace a passing test back to the exact change that made it pass."
+    },
+    {
+      "id": "en site.aboutName",
+      "locale": "en-GB",
+      "message": "Why the name Diwan?",
+      "args": {},
+      "expected": "Why the name Diwan?"
+    },
+    {
+      "id": "en site.aboutNameBody",
+      "locale": "en-GB",
+      "message": "The Arabic word diwan once referred to an office where people recorded work, assigned responsibilities and made decisions. That idea gave us a name and a way to think about building software with agents.",
+      "args": {},
+      "expected": "The Arabic word diwan once referred to an office where people recorded work, assigned responsibilities and made decisions. That idea gave us a name and a way to think about building software with agents."
+    },
+    {
+      "id": "en site.aboutNameMore",
+      "locale": "en-GB",
+      "message": "You set the task. Your agent does the work. You decide what to keep.",
+      "args": {},
+      "expected": "You set the task. Your agent does the work. You decide what to keep."
+    },
+    {
+      "id": "en site.aboutToday",
+      "locale": "en-GB",
+      "message": "On your machine today",
+      "args": {},
+      "expected": "On your machine today"
+    },
+    {
+      "id": "en site.aboutTodayBody",
+      "locale": "en-GB",
+      "message": "The desktop beta brings Claude Code and Codex into one workspace. Open a local project, choose an agent and follow its commands on the timeline. You can pause a run, inspect the edits and read the test output before deciding what comes next.",
+      "args": {},
+      "expected": "The desktop beta brings Claude Code and Codex into one workspace. Open a local project, choose an agent and follow its commands on the timeline. You can pause a run, inspect the edits and read the test output before deciding what comes next."
+    },
+    {
+      "id": "en site.aboutTodayMore",
+      "locale": "en-GB",
+      "message": "Diwan keeps the work history on your machine. If you choose a cloud agent, it may send code and prompts to its provider. That choice matters when you decide which projects to open.",
+      "args": {},
+      "expected": "Diwan keeps the work history on your machine. If you choose a cloud agent, it may send code and prompts to its provider. That choice matters when you decide which projects to open."
+    },
+    {
+      "id": "en site.aboutFuture",
+      "locale": "en-GB",
+      "message": "From one developer to a team",
+      "args": {},
+      "expected": "From one developer to a team"
+    },
+    {
+      "id": "en site.aboutFutureBody",
+      "locale": "en-GB",
+      "message": "The beta starts with one person. Our next challenge is to make that same history useful to a teammate who joins a project halfway through. When they open that fix weeks later, they should be able to see why the test failed, what the agent tried and how you verified the result.",
+      "args": {},
+      "expected": "The beta starts with one person. Our next challenge is to make that same history useful to a teammate who joins a project halfway through. When they open that fix weeks later, they should be able to see why the test failed, what the agent tried and how you verified the result."
+    },
+    {
+      "id": "en site.aboutFutureMore",
+      "locale": "en-GB",
+      "message": "Our plan is to include collaboration in the open-source Community Edition, with no fees based on team size or project count. Optional Enterprise tools will focus on central oversight and support.",
+      "args": {},
+      "expected": "Our plan is to include collaboration in the open-source Community Edition, with no fees based on team size or project count. Optional Enterprise tools will focus on central oversight and support."
+    },
+    {
       "id": "en site.product",
       "locale": "en-GB",
       "message": "Product",
@@ -68373,6 +68478,111 @@
       "message": "البدء",
       "args": {},
       "expected": "البدء"
+    },
+    {
+      "id": "ar site.about",
+      "locale": "ar-u-nu-latn",
+      "message": "عن ديوان",
+      "args": {},
+      "expected": "عن ديوان"
+    },
+    {
+      "id": "ar site.aboutTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "لماذا أنشأنا ديوان؟",
+      "args": {},
+      "expected": "لماذا أنشأنا ديوان؟"
+    },
+    {
+      "id": "ar site.aboutLead",
+      "locale": "ar-u-nu-latn",
+      "message": "أصبح بإمكان وكيل البرمجة أن يحوّل طلبًا قصيرًا إلى تعديل يعمل. فكيف تقرّر إن كان هذا التعديل مناسبًا لمشروعك؟",
+      "args": {},
+      "expected": "أصبح بإمكان وكيل البرمجة أن يحوّل طلبًا قصيرًا إلى تعديل يعمل. فكيف تقرّر إن كان هذا التعديل مناسبًا لمشروعك؟"
+    },
+    {
+      "id": "ar site.aboutProblem",
+      "locale": "ar-u-nu-latn",
+      "message": "ماذا وراء كلمة «تمّ»؟",
+      "args": {},
+      "expected": "ماذا وراء كلمة «تمّ»؟"
+    },
+    {
+      "id": "ar site.aboutProblemBody",
+      "locale": "ar-u-nu-latn",
+      "message": "تخيّل أنك طلبت من وكيل إصلاح اختبار يفشل كلّما شغّلته. بعد دقائق، نجح الاختبار. هل أصلح الوكيل الخلل، أم غيّر ما يتحقّق منه الاختبار؟",
+      "args": {},
+      "expected": "تخيّل أنك طلبت من وكيل إصلاح اختبار يفشل كلّما شغّلته. بعد دقائق، نجح الاختبار. هل أصلح الوكيل الخلل، أم غيّر ما يتحقّق منه الاختبار؟"
+    },
+    {
+      "id": "ar site.aboutProblemMore",
+      "locale": "ar-u-nu-latn",
+      "message": "قد تجد الإجابة في أمر نُفّذ في الطرفية، أو سطر تغيّر في الشيفرة، أو قرار يصعب العثور عليه في محادثة طويلة. جمعنا هذه التفاصيل في ديوان لتعرف بالضبط أيّ تعديل أدّى إلى نجاح الاختبار.",
+      "args": {},
+      "expected": "قد تجد الإجابة في أمر نُفّذ في الطرفية، أو سطر تغيّر في الشيفرة، أو قرار يصعب العثور عليه في محادثة طويلة. جمعنا هذه التفاصيل في ديوان لتعرف بالضبط أيّ تعديل أدّى إلى نجاح الاختبار."
+    },
+    {
+      "id": "ar site.aboutName",
+      "locale": "ar-u-nu-latn",
+      "message": "لماذا اخترنا اسم ديوان؟",
+      "args": {},
+      "expected": "لماذا اخترنا اسم ديوان؟"
+    },
+    {
+      "id": "ar site.aboutNameBody",
+      "locale": "ar-u-nu-latn",
+      "message": "كان الديوان مكانًا تُسجّل فيه الأعمال وتُوزّع المسؤوليات وتُتّخذ القرارات. من هنا استلهمنا اسم التطبيق وطريقتنا في التفكير في تطوير البرمجيات بمساعدة الوكلاء.",
+      "args": {},
+      "expected": "كان الديوان مكانًا تُسجّل فيه الأعمال وتُوزّع المسؤوليات وتُتّخذ القرارات. من هنا استلهمنا اسم التطبيق وطريقتنا في التفكير في تطوير البرمجيات بمساعدة الوكلاء."
+    },
+    {
+      "id": "ar site.aboutNameMore",
+      "locale": "ar-u-nu-latn",
+      "message": "أنت تحدّد المهمة، والوكيل ينفّذها، وأنت تقرّر أيّ التغييرات تعتمد.",
+      "args": {},
+      "expected": "أنت تحدّد المهمة، والوكيل ينفّذها، وأنت تقرّر أيّ التغييرات تعتمد."
+    },
+    {
+      "id": "ar site.aboutToday",
+      "locale": "ar-u-nu-latn",
+      "message": "على جهازك اليوم",
+      "args": {},
+      "expected": "على جهازك اليوم"
+    },
+    {
+      "id": "ar site.aboutTodayBody",
+      "locale": "ar-u-nu-latn",
+      "message": "يجمع إصدار سطح المكتب التجريبي بين ⁦Claude Code⁩ و ⁦Codex⁩ في مساحة عمل واحدة. افتح مشروعًا محليًا، واختر وكيلًا وتابع أوامره على الخط الزمني. يمكنك إيقاف التشغيل مؤقتًا ومراجعة التعديلات وقراءة نتائج الاختبارات قبل أن تقرّر الخطوة التالية.",
+      "args": {},
+      "expected": "يجمع إصدار سطح المكتب التجريبي بين ⁦Claude Code⁩ و ⁦Codex⁩ في مساحة عمل واحدة. افتح مشروعًا محليًا، واختر وكيلًا وتابع أوامره على الخط الزمني. يمكنك إيقاف التشغيل مؤقتًا ومراجعة التعديلات وقراءة نتائج الاختبارات قبل أن تقرّر الخطوة التالية."
+    },
+    {
+      "id": "ar site.aboutTodayMore",
+      "locale": "ar-u-nu-latn",
+      "message": "يحتفظ ديوان بسجلّ العمل على جهازك. وإذا اخترت وكيلًا سحابيًا، فقد يرسل الشيفرة وتعليماتك إلى المزوّد. خذ ذلك في الحسبان عند اختيار المشاريع التي تفتحها.",
+      "args": {},
+      "expected": "يحتفظ ديوان بسجلّ العمل على جهازك. وإذا اخترت وكيلًا سحابيًا، فقد يرسل الشيفرة وتعليماتك إلى المزوّد. خذ ذلك في الحسبان عند اختيار المشاريع التي تفتحها."
+    },
+    {
+      "id": "ar site.aboutFuture",
+      "locale": "ar-u-nu-latn",
+      "message": "من مطوّر واحد إلى فريق",
+      "args": {},
+      "expected": "من مطوّر واحد إلى فريق"
+    },
+    {
+      "id": "ar site.aboutFutureBody",
+      "locale": "ar-u-nu-latn",
+      "message": "يبدأ الإصدار التجريبي بمستخدم واحد. ونريد أن يستفيد من سجلّ العمل أيضًا زميل ينضمّ إلى المشروع في منتصفه. فإذا راجع الإصلاح بعد أسابيع، أمكنه أن يعرف لماذا فشل الاختبار، وما الذي جرّبه الوكيل، وكيف تحقّقت من النتيجة.",
+      "args": {},
+      "expected": "يبدأ الإصدار التجريبي بمستخدم واحد. ونريد أن يستفيد من سجلّ العمل أيضًا زميل ينضمّ إلى المشروع في منتصفه. فإذا راجع الإصلاح بعد أسابيع، أمكنه أن يعرف لماذا فشل الاختبار، وما الذي جرّبه الوكيل، وكيف تحقّقت من النتيجة."
+    },
+    {
+      "id": "ar site.aboutFutureMore",
+      "locale": "ar-u-nu-latn",
+      "message": "نخطّط لإتاحة التعاون ضمن إصدار المجتمع المفتوح المصدر، من دون رسوم ترتبط بحجم الفريق أو عدد المشاريع. وستركّز الأدوات الاختيارية في إصدار المؤسسات على الإشراف المركزي والدعم.",
+      "args": {},
+      "expected": "نخطّط لإتاحة التعاون ضمن إصدار المجتمع المفتوح المصدر، من دون رسوم ترتبط بحجم الفريق أو عدد المشاريع. وستركّز الأدوات الاختيارية في إصدار المؤسسات على الإشراف المركزي والدعم."
     },
     {
       "id": "ar site.product",

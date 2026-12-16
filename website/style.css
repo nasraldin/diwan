@@ -3142,3 +3142,91 @@ main.coding .codeCards p {
     font-size: 14px;
   }
 }
+
+.about .devHero {
+  padding-block: clamp(30px, 5vw, 68px) 24px;
+}
+.about .devHero .art {
+  inset-block-start: 18%;
+  height: 83%;
+}
+.aboutTeam {
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  max-width: 760px;
+  margin: clamp(25px, 4vw, 52px) auto 0;
+}
+.aboutTeam .rig {
+  position: relative;
+  width: 23%;
+  height: auto;
+  aspect-ratio: 1;
+  flex: none;
+  margin-inline: -2%;
+}
+.aboutTeam .rig:nth-child(3) {
+  width: 27%;
+}
+.aboutTeam .rig img {
+  position: absolute;
+  inset: 0;
+}
+.aboutStory {
+  width: min(89%, 1000px);
+  margin: 0 auto 90px;
+}
+.aboutStory section {
+  display: grid;
+  gap: 20px;
+  padding-block: clamp(36px, 5vw, 68px);
+}
+main.about h2 {
+  margin: 0;
+  font-size: clamp(26px, 3vw, 36px);
+  text-wrap: balance;
+}
+.aboutStory p {
+  font-size: clamp(16px, 1.4vw, 18px);
+  line-height: 1.85;
+}
+main.about p:last-child {
+  margin-block-end: 0;
+}
+.chapter + .chapter {
+  border-block-start: 1px solid var(--line);
+}
+.chapter a {
+  color: var(--iris);
+  font-weight: 500;
+}
+.chapter a:hover {
+  text-decoration: underline;
+}
+.aboutName {
+  background: linear-gradient(115deg, #9974ff18, #ef97c31a);
+  border-radius: 28px;
+  padding-inline: clamp(24px, 5vw, 68px);
+  align-items: center;
+}
+.aboutName img {
+  width: clamp(64px, 11vw, 112px);
+  height: auto;
+}
+main.about .aboutName h2 {
+  margin-block-end: 16px;
+}
+.aboutName strong {
+  font-size: clamp(18px, 1.8vw, 22px);
+  font-weight: 500;
+}
+@media (min-width: 760px) {
+  .aboutStory .chapter {
+    grid-template-columns: 1fr 1.85fr;
+    gap: 6%;
+  }
+  .aboutName {
+    grid-template-columns: auto 1fr;
+    gap: 7%;
+  }
+}

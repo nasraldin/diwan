@@ -52,6 +52,7 @@ const directories = {
   legacySecurity: "security",
   terms: "terms",
   sales: "contact-sales",
+  about: "about",
   cli: "cli",
   benchmarks: "benchmarks",
   downloads: "downloads",
@@ -72,6 +73,7 @@ const pages = [
   "privacy",
   "terms",
   "sales",
+  "about",
 ];
 const releaseFiles = repo + "/releases/download/" + version + "/";
 const platformLogos = {
@@ -126,6 +128,33 @@ function characterRig(character) {
   return `<span class="rig" data-character="${character}">
         ${["body", "head", "leftArm", "rightArm"].map((part) => `<img class="${part}" src="${character}.png" alt="" loading="lazy">`).join("")}
       </span>`;
+}
+
+function aboutPage(t, path, button) {
+  const team = ["monkey", "mariam", "robot", "omar", "talin"].map(characterRig).join("");
+  function chapter(key, link = "") {
+    return `<section class="chapter">
+      <h2>${t(key)}</h2>
+      <div><p>${t(key + "Body")}</p><p>${t(key + "More")}</p>${link}</div>
+    </section>`;
+  }
+  return `<section class="devHero">
+    <div class="art" aria-hidden="true"></div>
+    <h1>${t("aboutTitle")}</h1><p>${t("aboutLead")}</p>
+    <div class="aboutTeam" aria-hidden="true">${team}</div>
+  </section>
+  <div class="aboutStory">
+    ${chapter("aboutProblem")}
+    <section class="aboutName">
+      <img src="diwan-symbol-color.svg" alt="" width="112" height="112">
+      <div><h2>${t("aboutName")}</h2>
+      <p>${t("aboutNameBody")}</p>
+      <strong>${t("aboutNameMore")}</strong></div>
+    </section>
+    ${chapter("aboutToday", `<a href="${path("privacy")}">${t("privacyLink")}${icon("Shield")}</a>`)}
+    ${chapter("aboutFuture", `<a href="${path("editions")}">${t("editionTitle")}</a>`)}
+    <div class="actions">${button(path("downloads"), "downloadDiwan", "Download")}${button(repo, "source", "External")}</div>
+  </div>`;
 }
 
 function salesPage(t) {
@@ -707,6 +736,7 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
  ${section("first", "firstBody")}<a href="${docs}user-guide/README.md">${t("docs")} ${icon("External")}</a>
  <h2 id="faq">${t("faq")}</h2>${["offline", "cost", "team"].map((k) => `<details><summary>${t(k)}</summary><p>${t(k + "Body")}</p></details>`).join("")}`,
     coding: codingPage(t, path, button, lang),
+    about: aboutPage(t, path, button),
     sales: salesPage(t),
     terms: termsPage(t, path, dateLabel),
     privacy: `<section class="storyHero"><div><h1>${t("privacyTitle")}</h1><p>${t("privacyLead")}</p></div>
@@ -724,7 +754,7 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
     }
     const device = phones.find(({ key }) => key === page);
     const description =
-      device || ["coding", "privacy", "terms", "sales", "desktop"].includes(page)
+      device || ["about", "coding", "privacy", "terms", "sales", "desktop"].includes(page)
         ? page + "Lead"
         : ({ security: "secureIntro", cli: "cliIntro", benchmarks: "benchIntro" }[page] ?? "intro");
     const useCases = `<div class="caseNav">
@@ -757,7 +787,7 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
  <main class="${page}">${main[page]}</main>
  <footer>
  <div class="footerBrand">${logo}${menuLink("sales", "reviewContact")}${github(repo)}</div>
- <section><h2>${t("product")}</h2>${menuLink("index", "features", "#features")}${menuLink("editions")}${menuLink("downloads")}${menuLink("cli")}</section>
+ <section><h2>${t("product")}</h2>${menuLink("about")}${menuLink("index", "features", "#features")}${menuLink("editions")}${menuLink("downloads")}${menuLink("cli")}</section>
  <section><h2>${t("useCases")}</h2>${menuLink("coding")}${menuLink("security", "securityNav")}</section>
  <section><h2>${t("resources")}</h2>${menuLink("guide")}${menuLink("guide", "faq", "#faq")}${menuLink("benchmarks")}${menuLink("notes", "changelog")}</section>
  <section><h2>${t("legal")}</h2>${menuLink("privacy")}${menuLink("terms")}<a href="${repo}/blob/main/LICENSE">${t("license")}</a></section>

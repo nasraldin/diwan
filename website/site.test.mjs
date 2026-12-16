@@ -52,6 +52,7 @@ for (const locale of ["ar", "en"]) {
       "use-cases/coding/index",
       "terms/index",
       "contact-sales/index",
+      "about/index",
     ]) {
       const html = read(page + suffix);
       assert.ok(html.includes('lang="' + locale + '" dir="' + (rtl ? "rtl" : "ltr") + '"'));
@@ -65,6 +66,7 @@ for (const locale of ["ar", "en"]) {
       assert.match(tools, /id="language".*id="theme".*class="github".*id="menu"/s);
       const groups = footer.split("<section>").slice(1);
       assert.equal(groups.length, 4);
+      assert.ok(groups[0].includes('href="about/index' + suffix + '"'));
       for (const [index, route] of [
         "editions",
         "use-cases/security/index",
@@ -306,6 +308,18 @@ for (const locale of ["ar", "en"]) {
     assert.ok(html.includes("<select required>"));
     assert.ok(html.includes(rtl ? "أفضّل عدم الإفصاح" : "Prefer not to say"));
     assert.doesNotMatch(html, / action=|<input[^>]* value=/);
+  });
+  test(locale + " About explains the name, desktop beta and team plans", () => {
+    const page = read("about/index" + suffix);
+    assert.ok(page.includes('<base href="../">'));
+    const story = page.split("<main")[1].split("</main>")[0];
+    assert.match(story, rtl ? /لماذا اخترنا اسم ديوان/ : /Why the name Diwan/);
+    assert.match(story, rtl ? /سطح المكتب التجريبي/ : /desktop beta/);
+    assert.match(story, rtl ? /نخطّط لإتاحة التعاون/ : /plan is to include collaboration/);
+    assert.equal(story.split("data-character=").length - 1, 5);
+    for (const file of ["privacy", "editions", "downloads/index"]) {
+      assert.ok(story.includes('href="' + file + suffix + '"'));
+    }
   });
   test(locale + " terms cover provider responsibilities in native disclosures", () => {
     const html = read("terms/index" + suffix)

@@ -6,6 +6,8 @@ Approved by the maintainer on 15 December 2026. Depends on the existing brand an
 
 Build static product, CLI, benchmarks, editions, downloads, release notes, getting started, security and privacy pages from the two message catalogs. Keep the hero actions immediately after the headline and introduce Claude Code and Codex under Meet Diwan and show the three localized app screenshots on the Desktop page. Separate planned capabilities by edition following [ADR-0016](../docs/adr/0016-community-and-enterprise.md). Verify navigation, workflow tabs, both themes and directions at phone and desktop widths. Preserve navigation if preference storage fails. Keep assets relative to the project path. Keep the public pages independent of the app API and telemetry. Publish the tested site automatically on pushes to `main`.
 
+About Diwan appears under Product in the footer. Its story draws on the [vision and principles](../docs/01-vision-and-principles.md) and uses a failing test as an example. It distinguishes the desktop beta from plans for collaboration and Enterprise.
+
 The homepage’s Meet Diwan tabs cover starting a run, live activity, code review, run controls and usage. Use arrow keys in reading order or Home and End. With JavaScript disabled all five examples stay visible. The portraits in `website/characters` are exports from [Notch · Emotions and reactions](https://www.figma.com/design/95jc4vO80BbLmGU7KTux93/Diwan-Notch?node-id=271-13101). In tab order the frames are Robot greeting (233:9116), Mariam proud (233:22919), Monkey excited (233:13504), Omar nodding (233:21299) and Talin clapping (248:24722).
 
 Each character PNG stacks four transparent 460 × 460 layers in order from top to bottom. They hold the body, head, viewer’s left arm and viewer’s right arm. Render the original Figma layers on a shared canvas with the 240 × 420 [Notch rig](../docs/design-evidence/NOTCH/rig/notch-character-rig.json) at (110, 40). Preserve the pivots when refreshing the art. Gestures play when the portrait enters view and replay on pointer entry or tab reselection. Reduced motion keeps the portraits still.
@@ -27,6 +29,8 @@ flowchart LR
   Pages --> Browser["Visitor"]
   Browser -->|Installer, checksum or release details| GitHub
   Browser -->|Downloads link| Downloads["Downloads overview"]
+  Browser -->|Product| About["About Diwan"]
+  About --> Editions
   Browser -->|Product| Editions["Editions"]
   Browser -->|Resources| Benchmarks["Benchmarks"]
   Browser -->|Legal| Terms["Terms of use"]
