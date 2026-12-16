@@ -750,9 +750,9 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
  <link rel="stylesheet" href="style.css"><script defer src="site.js"></script></head>
  <body><header>${logo}
  <nav id="nav">${menuLink("index", "features", "#features")}${menuLink("cli")}${useCases}${picker}${menuLink("guide", "faq", "#faq")}${menuLink("notes", "changelog")}</nav>
- <div class="tools">${github(repo)}<a id="language" lang="${rtl ? "en" : "ar"}" href="${other}">${icon("Globe")}${(rtl ? en : ar)["site.language"]}</a>
+ <div class="tools"><a id="language" lang="${rtl ? "en" : "ar"}" href="${other}">${icon("Globe")}${(rtl ? en : ar)["site.language"]}</a>
  <button id="theme" aria-label="${t("theme")}">${icon("Moon")}${icon("Sun")}</button>
- <a class="button" href="${path("guide")}">${t("guide")}</a>
+ ${github(repo)}
  <button id="menu" aria-label="${t("menu")}" aria-expanded="false" aria-controls="nav">${icon("List")}</button></div></header>
  <main class="${page}">${main[page]}</main>
  <footer>

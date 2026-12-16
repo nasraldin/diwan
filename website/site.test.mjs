@@ -59,6 +59,10 @@ for (const locale of ["ar", "en"]) {
       const footer = html.split("<footer>")[1];
       const header = html.split("</header>")[0];
       assert.ok(footer.includes('href="contact-sales/index' + suffix + '"'));
+      assert.ok(!header.includes('href="guide' + suffix + '"'));
+      assert.ok(footer.includes('href="guide' + suffix + '"'));
+      const tools = header.split('<div class="tools">')[1];
+      assert.match(tools, /id="language".*id="theme".*class="github".*id="menu"/s);
       const groups = footer.split("<section>").slice(1);
       assert.equal(groups.length, 4);
       for (const [index, route] of [

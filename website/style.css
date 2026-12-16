@@ -103,7 +103,31 @@ header {
   display: block;
 }
 .tools {
-  gap: 5px;
+  gap: 4px;
+}
+#language {
+  gap: 6px;
+  padding-inline: 6px;
+  border-radius: 12px;
+}
+#language:hover {
+  background: var(--line);
+}
+@media (min-width: 600px) {
+  .tools {
+    gap: 8px;
+  }
+  .tools .github {
+    margin-inline-start: 14px;
+  }
+  .tools .github::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: -12px;
+    height: 20px;
+    width: 1px;
+    background: var(--line);
+  }
 }
 .tools button,
 .tools a {
@@ -187,11 +211,6 @@ nav svg,
 }
 .button:hover {
   color: var(--bg);
-}
-.tools .button {
-  display: none;
-  font-size: 14px;
-  padding: 8px 20px;
 }
 .hero .art {
   height: 100%;
@@ -529,12 +548,6 @@ details p {
   }
 }
 @media (min-width: 600px) {
-  .tools .button {
-    display: inline-flex;
-  }
-  .tools {
-    gap: 15px;
-  }
   .grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -548,7 +561,7 @@ details p {
   }
   nav {
     display: flex;
-    gap: clamp(12px, 1.6vw, 26px);
+    gap: clamp(20px, 2vw, 32px);
   }
   #menu {
     display: none;
@@ -1527,16 +1540,6 @@ main.security :is(#privacy, #report) h2 {
     grid-column: 1/-1;
   }
 }
-@media (min-width: 1130px) and (max-width: 1280px) {
-  nav {
-    gap: 14px;
-    font-size: 13px;
-  }
-  .tools {
-    gap: 8px;
-  }
-}
-
 /* The accent follows the top curve without changing the control's fill. */
 :is(.button, .package, .cliBuild a, button:not([role="tab"]), .github, .badge) {
   --edge: inset 0 -2px 0 #15102e16;
@@ -2942,14 +2945,6 @@ main.sales .salesCard p,
 .caseNav:has([aria-current]) #chooseCase::after,
 #chooseCase[aria-expanded="true"]::after {
   transform: rotate(-1.5deg) scaleX(1);
-}
-@media (min-width: 1130px) and (max-width: 1240px) {
-  nav {
-    gap: 12px;
-  }
-  .tools {
-    gap: 8px;
-  }
 }
 .coding {
   width: min(90%, 1080px);
