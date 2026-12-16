@@ -56,6 +56,10 @@ flowchart LR
 
 The [Pages workflow](../.github/workflows/pages.yml) lints, builds and tests the site on pull requests targeting `main` and on pushes to `main`. Only pushes to `main` upload the tested artifact. The separate deployment job uses the `github-pages` environment and the short-lived GitHub Pages and identity token permissions. It never checks out code. Set the Pages source to GitHub Actions. The public address is [nasraldin.github.io/diwan](https://nasraldin.github.io/diwan/).
 
+Before a squash merge, check the proposed commit title and body for [instructions that skip GitHub Actions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs). GitHub can include messages from earlier commits even when the latest PR checks passed. Remove any skip instructions so the push to `main` starts deployment.
+
+After merging, find the merge commit in the [Pages runs on main](https://github.com/nasraldin/diwan/actions/workflows/pages.yml?query=branch%3Amain). Confirm that both jobs passed, then open the [English](https://nasraldin.github.io/diwan/) and [Arabic](https://nasraldin.github.io/diwan/index-ar.html) homepages.
+
 The workflow publishes the release pinned in the generator. A newly published desktop beta needs a release entry and bilingual notes before the site offers it.
 
 ## Checks
