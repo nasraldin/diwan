@@ -9,6 +9,26 @@ const read = (file) => readFileSync(join(output, file), "utf8");
 for (const locale of ["ar", "en"]) {
   const rtl = locale === "ar";
   const suffix = rtl ? "-ar.html" : ".html";
+  test(locale + " homepage pairs five workflow tabs with distinct Notch characters", () => {
+    const html = read("index" + suffix);
+    const tabs = html.split('role="tab"').slice(1);
+    const panels = html.split('role="tabpanel"').slice(1);
+    const characters = ["robot", "mariam", "monkey", "omar", "talin"];
+    assert.equal(tabs.length, characters.length);
+    assert.equal(panels.length, characters.length);
+    for (const [index, character] of characters.entries()) {
+      const tab = tabs[index].split(">")[0];
+      const panel = panels[index].split("</ul>")[0];
+      const id = tab.match(/id="([^"]+)"/)[1];
+      const target = tab.match(/aria-controls="([^"]+)"/)[1];
+      assert.ok(tab.includes(`aria-selected="${index === 0}"`));
+      assert.ok(tab.includes(`tabindex="${index === 0 ? 0 : -1}"`));
+      assert.ok(panel.includes(`id="${target}"`));
+      assert.ok(panel.includes(`aria-labelledby="${id}"`));
+      assert.ok(panel.includes(`src="${character}.png"`));
+      assert.equal(panel.split("<li>").length - 1, 3);
+    }
+  });
   test(locale + " pages work under a repository subpath", () => {
     for (const page of [
       "index",

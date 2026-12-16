@@ -1593,7 +1593,7 @@ main.security :is(#privacy, #report) h2 {
 }
 
 /* The accent follows the top curve without changing the control's fill. */
-:is(.button, .package, .cliBuild a, button:not(.frame), .github, .badge, .frame svg) {
+:is(.button, .package, .cliBuild a, button:not(.frame, [role="tab"]), .github, .badge, .frame svg) {
   --edge: inset 0 -2px 0 #15102e16;
   --halo: var(--iris);
   --depth: 0 3px 7px #24194a12;
@@ -2203,5 +2203,153 @@ main.privacy :is(.storyRow, .storyHero) p:last-child {
 @keyframes privacyOrbit {
   to {
     rotate: 1turn;
+  }
+}
+
+.meet {
+  width: min(88%, 1060px);
+  margin: clamp(68px, 9vw, 128px) auto;
+}
+.meet h2,
+.meet > p {
+  text-align: center;
+  text-wrap: balance;
+}
+.meet h2 {
+  margin-block-end: 12px;
+}
+.meet > p {
+  font-size: clamp(16px, 1.6vw, 19px);
+}
+.workflows:not([hidden]) {
+  display: flex;
+  justify-content: space-between;
+  gap: 26px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  margin-block-start: clamp(26px, 4vw, 50px);
+  border-block-end: 1px solid var(--line);
+}
+.workflows button {
+  flex: none;
+  color: var(--sub);
+  font-weight: 500;
+  padding-block: 16px;
+  position: relative;
+  outline-offset: -3px;
+}
+.workflows button:is(:hover, [aria-selected="true"]) {
+  color: var(--ink);
+}
+.workflows button span:last-child {
+  display: none;
+}
+@media (max-width: 900px) {
+  .workflows:not([hidden]) {
+    gap: 0;
+  }
+  .workflows button {
+    flex: 1;
+    flex-direction: column;
+    font-size: clamp(12px, 3.3vw, 16px);
+  }
+  .workflows button span:first-of-type {
+    display: none;
+  }
+  .workflows button span:last-child {
+    display: inline;
+  }
+}
+.workflows button::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 3px;
+  background: var(--iris);
+  transform: scaleX(0);
+}
+.workflows button[aria-selected="true"]::after {
+  transform: scaleX(1);
+}
+.workflow:not([hidden]) {
+  display: grid;
+  gap: 30px;
+  align-items: center;
+  padding-block-start: clamp(32px, 4vw, 48px);
+}
+.workflow img {
+  width: 176px;
+  height: auto;
+  aspect-ratio: 1;
+  background: #131218;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 5px var(--bg),
+    0 0 0 6px color-mix(in srgb, var(--iris) 28%, transparent),
+    0 12px 38px var(--shadow);
+  padding: 4px;
+  object-fit: contain;
+  justify-self: center;
+}
+.workflow > div {
+  text-align: center;
+}
+.workflow h3 {
+  font-size: clamp(23px, 2.35vw, 30px);
+  line-height: 1.35;
+  margin: 0;
+  text-wrap: balance;
+}
+.workflow a {
+  margin-block-start: 16px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.workflow ul {
+  padding: 0;
+  margin: 0 auto;
+  display: grid;
+  gap: 14px;
+}
+.workflow li {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  color: var(--ink);
+}
+.workflow li svg {
+  flex: none;
+  margin-block-start: 3px;
+  color: var(--iris);
+}
+@media (min-width: 820px) {
+  .workflow:not([hidden]) {
+    grid-template-columns: 25fr 32fr 36fr;
+    gap: 4%;
+  }
+  .workflow img {
+    width: min(96%, 224px);
+  }
+  .workflow > div {
+    text-align: start;
+  }
+  .workflow ul {
+    margin: 0;
+    gap: 20px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workflows button::after {
+    transition: transform 0.24s ease;
+  }
+  .workflow:not([hidden]) {
+    animation: workflowEnter 0.32s ease-out;
+  }
+  @keyframes workflowEnter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
   }
 }

@@ -241,3 +241,38 @@ if (groups.length && !motion.matches && "IntersectionObserver" in window) {
   );
   for (const group of groups) observer.observe(group);
 }
+
+function setupWorkflows(list) {
+  const tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+  function select(selected) {
+    for (const tab of tabs) {
+      const active = tab === selected;
+      tab.tabIndex = active ? 0 : -1;
+      tab.setAttribute("aria-selected", String(active));
+      document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
+    }
+  }
+  const next = root.dir === "rtl" ? -1 : 1;
+  for (const [index, tab] of tabs.entries()) {
+    tab.onclick = () => {
+      select(tab);
+      tab.focus({ preventScroll: true });
+      tab.scrollIntoView({ block: "nearest", inline: "center" });
+    };
+    tab.onkeydown = (event) => {
+      const targets = {
+        Home: 0,
+        End: tabs.length - 1,
+        ArrowLeft: index - next,
+        ArrowRight: index + next,
+      };
+      if (!Object.hasOwn(targets, event.key)) return;
+      event.preventDefault();
+      tabs[(targets[event.key] + tabs.length) % tabs.length].click();
+    };
+  }
+  select(tabs[0]);
+  list.hidden = false;
+}
+const workflows = document.querySelector(".workflows");
+if (workflows) setupWorkflows(workflows);

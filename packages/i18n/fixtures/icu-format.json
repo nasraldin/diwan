@@ -33089,6 +33089,230 @@
       "expected": "Compare token counts and costs by account for today."
     },
     {
+      "id": "en site.meet",
+      "locale": "en-GB",
+      "message": "Meet Diwan.",
+      "args": {},
+      "expected": "Meet Diwan."
+    },
+    {
+      "id": "en site.meetLead",
+      "locale": "en-GB",
+      "message": "See how a coding agent works on your project, one step at a time.",
+      "args": {},
+      "expected": "See how a coding agent works on your project, one step at a time."
+    },
+    {
+      "id": "en site.task",
+      "locale": "en-GB",
+      "message": "Starting a run",
+      "args": {},
+      "expected": "Starting a run"
+    },
+    {
+      "id": "en site.taskShort",
+      "locale": "en-GB",
+      "message": "Start",
+      "args": {},
+      "expected": "Start"
+    },
+    {
+      "id": "en site.taskTitle",
+      "locale": "en-GB",
+      "message": "What would you like to change?",
+      "args": {},
+      "expected": "What would you like to change?"
+    },
+    {
+      "id": "en site.task1",
+      "locale": "en-GB",
+      "message": "Open a local project folder",
+      "args": {},
+      "expected": "Open a local project folder"
+    },
+    {
+      "id": "en site.task2",
+      "locale": "en-GB",
+      "message": "Choose an installed agent",
+      "args": {},
+      "expected": "Choose an installed agent"
+    },
+    {
+      "id": "en site.task3",
+      "locale": "en-GB",
+      "message": "Describe the change in your own words",
+      "args": {},
+      "expected": "Describe the change in your own words"
+    },
+    {
+      "id": "en site.progress",
+      "locale": "en-GB",
+      "message": "Live activity",
+      "args": {},
+      "expected": "Live activity"
+    },
+    {
+      "id": "en site.progressShort",
+      "locale": "en-GB",
+      "message": "Activity",
+      "args": {},
+      "expected": "Activity"
+    },
+    {
+      "id": "en site.progressTitle",
+      "locale": "en-GB",
+      "message": "Follow the agent from the first command to the last test.",
+      "args": {},
+      "expected": "Follow the agent from the first command to the last test."
+    },
+    {
+      "id": "en site.progress1",
+      "locale": "en-GB",
+      "message": "Find active runs on Home",
+      "args": {},
+      "expected": "Find active runs on Home"
+    },
+    {
+      "id": "en site.progress2",
+      "locale": "en-GB",
+      "message": "Follow commands on the timeline",
+      "args": {},
+      "expected": "Follow commands on the timeline"
+    },
+    {
+      "id": "en site.progress3",
+      "locale": "en-GB",
+      "message": "Read the output in the terminal",
+      "args": {},
+      "expected": "Read the output in the terminal"
+    },
+    {
+      "id": "en site.reviewWork",
+      "locale": "en-GB",
+      "message": "Code review",
+      "args": {},
+      "expected": "Code review"
+    },
+    {
+      "id": "en site.reviewWorkShort",
+      "locale": "en-GB",
+      "message": "Review",
+      "args": {},
+      "expected": "Review"
+    },
+    {
+      "id": "en site.reviewWorkTitle",
+      "locale": "en-GB",
+      "message": "See exactly what changed in your code.",
+      "args": {},
+      "expected": "See exactly what changed in your code."
+    },
+    {
+      "id": "en site.reviewWork1",
+      "locale": "en-GB",
+      "message": "Find recent changes in Library",
+      "args": {},
+      "expected": "Find recent changes in Library"
+    },
+    {
+      "id": "en site.reviewWork2",
+      "locale": "en-GB",
+      "message": "Open the run that changed a file",
+      "args": {},
+      "expected": "Open the run that changed a file"
+    },
+    {
+      "id": "en site.reviewWork3",
+      "locale": "en-GB",
+      "message": "Inspect edits in the side workspace",
+      "args": {},
+      "expected": "Inspect edits in the side workspace"
+    },
+    {
+      "id": "en site.steer",
+      "locale": "en-GB",
+      "message": "Run controls",
+      "args": {},
+      "expected": "Run controls"
+    },
+    {
+      "id": "en site.steerShort",
+      "locale": "en-GB",
+      "message": "Controls",
+      "args": {},
+      "expected": "Controls"
+    },
+    {
+      "id": "en site.steerTitle",
+      "locale": "en-GB",
+      "message": "Pause the work when you need a closer look.",
+      "args": {},
+      "expected": "Pause the work when you need a closer look."
+    },
+    {
+      "id": "en site.steer1",
+      "locale": "en-GB",
+      "message": "Pause a running agent",
+      "args": {},
+      "expected": "Pause a running agent"
+    },
+    {
+      "id": "en site.steer2",
+      "locale": "en-GB",
+      "message": "Resume when you’re ready",
+      "args": {},
+      "expected": "Resume when you’re ready"
+    },
+    {
+      "id": "en site.steer3",
+      "locale": "en-GB",
+      "message": "Retry a failed run",
+      "args": {},
+      "expected": "Retry a failed run"
+    },
+    {
+      "id": "en site.costs",
+      "locale": "en-GB",
+      "message": "Usage and cost",
+      "args": {},
+      "expected": "Usage and cost"
+    },
+    {
+      "id": "en site.costsShort",
+      "locale": "en-GB",
+      "message": "Cost",
+      "args": {},
+      "expected": "Cost"
+    },
+    {
+      "id": "en site.costsTitle",
+      "locale": "en-GB",
+      "message": "How much did each account cost today?",
+      "args": {},
+      "expected": "How much did each account cost today?"
+    },
+    {
+      "id": "en site.costs1",
+      "locale": "en-GB",
+      "message": "Check today’s token count",
+      "args": {},
+      "expected": "Check today’s token count"
+    },
+    {
+      "id": "en site.costs2",
+      "locale": "en-GB",
+      "message": "Compare costs across accounts",
+      "args": {},
+      "expected": "Compare costs across accounts"
+    },
+    {
+      "id": "en site.costs3",
+      "locale": "en-GB",
+      "message": "See when you reach a provider limit",
+      "args": {},
+      "expected": "See when you reach a provider limit"
+    },
+    {
       "id": "en site.expectTitle",
       "locale": "en-GB",
       "message": "What can you expect from Diwan?",
@@ -67365,6 +67589,230 @@
       "message": "قارن عدد الرموز والتكلفة لكل حساب اليوم.",
       "args": {},
       "expected": "قارن عدد الرموز والتكلفة لكل حساب اليوم."
+    },
+    {
+      "id": "ar site.meet",
+      "locale": "ar-u-nu-latn",
+      "message": "تعرّف على ديوان.",
+      "args": {},
+      "expected": "تعرّف على ديوان."
+    },
+    {
+      "id": "ar site.meetLead",
+      "locale": "ar-u-nu-latn",
+      "message": "تابع عمل وكيل البرمجة على مشروعك خطوة بخطوة.",
+      "args": {},
+      "expected": "تابع عمل وكيل البرمجة على مشروعك خطوة بخطوة."
+    },
+    {
+      "id": "ar site.task",
+      "locale": "ar-u-nu-latn",
+      "message": "بدء التشغيل",
+      "args": {},
+      "expected": "بدء التشغيل"
+    },
+    {
+      "id": "ar site.taskShort",
+      "locale": "ar-u-nu-latn",
+      "message": "البدء",
+      "args": {},
+      "expected": "البدء"
+    },
+    {
+      "id": "ar site.taskTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "ما الذي تريد تغييره في مشروعك؟",
+      "args": {},
+      "expected": "ما الذي تريد تغييره في مشروعك؟"
+    },
+    {
+      "id": "ar site.task1",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح مجلد المشروع على جهازك",
+      "args": {},
+      "expected": "افتح مجلد المشروع على جهازك"
+    },
+    {
+      "id": "ar site.task2",
+      "locale": "ar-u-nu-latn",
+      "message": "اختر وكيلًا مثبّتًا",
+      "args": {},
+      "expected": "اختر وكيلًا مثبّتًا"
+    },
+    {
+      "id": "ar site.task3",
+      "locale": "ar-u-nu-latn",
+      "message": "صِف التغيير بأسلوبك",
+      "args": {},
+      "expected": "صِف التغيير بأسلوبك"
+    },
+    {
+      "id": "ar site.progress",
+      "locale": "ar-u-nu-latn",
+      "message": "السجل المباشر",
+      "args": {},
+      "expected": "السجل المباشر"
+    },
+    {
+      "id": "ar site.progressShort",
+      "locale": "ar-u-nu-latn",
+      "message": "السجل",
+      "args": {},
+      "expected": "السجل"
+    },
+    {
+      "id": "ar site.progressTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "تابع الوكيل من أول أمر حتى آخر اختبار.",
+      "args": {},
+      "expected": "تابع الوكيل من أول أمر حتى آخر اختبار."
+    },
+    {
+      "id": "ar site.progress1",
+      "locale": "ar-u-nu-latn",
+      "message": "اعرض عمليات التشغيل الجارية في الرئيسية",
+      "args": {},
+      "expected": "اعرض عمليات التشغيل الجارية في الرئيسية"
+    },
+    {
+      "id": "ar site.progress2",
+      "locale": "ar-u-nu-latn",
+      "message": "تتبّع الأوامر في الخط الزمني",
+      "args": {},
+      "expected": "تتبّع الأوامر في الخط الزمني"
+    },
+    {
+      "id": "ar site.progress3",
+      "locale": "ar-u-nu-latn",
+      "message": "اقرأ النتائج في الطرفية",
+      "args": {},
+      "expected": "اقرأ النتائج في الطرفية"
+    },
+    {
+      "id": "ar site.reviewWork",
+      "locale": "ar-u-nu-latn",
+      "message": "مراجعة الكود",
+      "args": {},
+      "expected": "مراجعة الكود"
+    },
+    {
+      "id": "ar site.reviewWorkShort",
+      "locale": "ar-u-nu-latn",
+      "message": "المراجعة",
+      "args": {},
+      "expected": "المراجعة"
+    },
+    {
+      "id": "ar site.reviewWorkTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "راجع ما تغيّر في الكود سطرًا بسطر.",
+      "args": {},
+      "expected": "راجع ما تغيّر في الكود سطرًا بسطر."
+    },
+    {
+      "id": "ar site.reviewWork1",
+      "locale": "ar-u-nu-latn",
+      "message": "ابحث عن آخر التغييرات في المكتبة",
+      "args": {},
+      "expected": "ابحث عن آخر التغييرات في المكتبة"
+    },
+    {
+      "id": "ar site.reviewWork2",
+      "locale": "ar-u-nu-latn",
+      "message": "افتح التشغيل الذي غيّر الملف",
+      "args": {},
+      "expected": "افتح التشغيل الذي غيّر الملف"
+    },
+    {
+      "id": "ar site.reviewWork3",
+      "locale": "ar-u-nu-latn",
+      "message": "راجع التعديلات في مساحة العمل الجانبية",
+      "args": {},
+      "expected": "راجع التعديلات في مساحة العمل الجانبية"
+    },
+    {
+      "id": "ar site.steer",
+      "locale": "ar-u-nu-latn",
+      "message": "التحكم بالتشغيل",
+      "args": {},
+      "expected": "التحكم بالتشغيل"
+    },
+    {
+      "id": "ar site.steerShort",
+      "locale": "ar-u-nu-latn",
+      "message": "التحكم",
+      "args": {},
+      "expected": "التحكم"
+    },
+    {
+      "id": "ar site.steerTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "أوقف التشغيل مؤقتًا لتفحص التفاصيل.",
+      "args": {},
+      "expected": "أوقف التشغيل مؤقتًا لتفحص التفاصيل."
+    },
+    {
+      "id": "ar site.steer1",
+      "locale": "ar-u-nu-latn",
+      "message": "أوقف الوكيل مؤقتًا",
+      "args": {},
+      "expected": "أوقف الوكيل مؤقتًا"
+    },
+    {
+      "id": "ar site.steer2",
+      "locale": "ar-u-nu-latn",
+      "message": "استأنف العمل عندما تكون مستعدًا",
+      "args": {},
+      "expected": "استأنف العمل عندما تكون مستعدًا"
+    },
+    {
+      "id": "ar site.steer3",
+      "locale": "ar-u-nu-latn",
+      "message": "أعد المحاولة إذا تعثّر التشغيل",
+      "args": {},
+      "expected": "أعد المحاولة إذا تعثّر التشغيل"
+    },
+    {
+      "id": "ar site.costs",
+      "locale": "ar-u-nu-latn",
+      "message": "الاستهلاك والتكلفة",
+      "args": {},
+      "expected": "الاستهلاك والتكلفة"
+    },
+    {
+      "id": "ar site.costsShort",
+      "locale": "ar-u-nu-latn",
+      "message": "التكلفة",
+      "args": {},
+      "expected": "التكلفة"
+    },
+    {
+      "id": "ar site.costsTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "كم أنفقت اليوم على كل حساب؟",
+      "args": {},
+      "expected": "كم أنفقت اليوم على كل حساب؟"
+    },
+    {
+      "id": "ar site.costs1",
+      "locale": "ar-u-nu-latn",
+      "message": "اطّلع على عدد الرموز المستهلكة اليوم",
+      "args": {},
+      "expected": "اطّلع على عدد الرموز المستهلكة اليوم"
+    },
+    {
+      "id": "ar site.costs2",
+      "locale": "ar-u-nu-latn",
+      "message": "قارن التكاليف بين الحسابات",
+      "args": {},
+      "expected": "قارن التكاليف بين الحسابات"
+    },
+    {
+      "id": "ar site.costs3",
+      "locale": "ar-u-nu-latn",
+      "message": "اعرف متى تبلغ حدّ المزوّد",
+      "args": {},
+      "expected": "اعرف متى تبلغ حدّ المزوّد"
     },
     {
       "id": "ar site.expectTitle",

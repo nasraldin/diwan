@@ -113,6 +113,35 @@ const screens = {
   terminal: ["run-terminal", "Terminal"],
   usage: ["usage", "Usage"],
 };
+const workflows = [
+  ["task", "Folder", "robot", 452],
+  ["progress", "Activity", "mariam", 438],
+  ["reviewWork", "Branch", "monkey", 466],
+  ["steer", "Sliders", "omar", 431],
+  ["costs", "Usage", "talin", 436],
+];
+
+function meetDiwan(t, path) {
+  const tabs = workflows.map(
+    ([key, glyph], i) =>
+      `<button role="tab" id="tab-${key}" aria-controls="panel-${key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${icon(glyph)}<span>${t(key)}</span><span>${t(key + "Short")}</span></button>`,
+  );
+  const panels = workflows.map(
+    ([key, , character, height]) =>
+      `<div class="workflow" role="tabpanel" id="panel-${key}" aria-labelledby="tab-${key}" tabindex="0">
+      <img src="${character}.png" alt="" width="380" height="${height}" loading="lazy">
+      <div><h3>${t(key + "Title")}</h3>
+      ${key === "task" ? `<a href="${path("guide")}">${t("guide")}</a>` : ""}</div>
+      <ul>${[1, 2, 3].map((n) => `<li>${icon("Check")}${t(key + n)}</li>`).join("")}</ul>
+    </div>`,
+  );
+  return `<section class="meet" aria-labelledby="meetTitle">
+    <h2 id="meetTitle">${t("meet")}</h2><p>${t("meetLead")}</p>
+    <div class="workflows" role="tablist" aria-labelledby="meetTitle" hidden>${tabs.join("")}</div>
+    ${panels.join("")}
+  </section>`;
+}
+
 const concepts = { sync: "Retry", tiling: "Sidebar", spaces: "Workspace", translate: "Globe" };
 const features = {
   local: "Folder",
@@ -235,6 +264,7 @@ copy("website/logos/github.svg");
 copy("website/security.svg");
 copy("website/privacy.svg");
 copy("website/sync.svg");
+for (const [, , character] of workflows) copy(`website/characters/${character}.png`);
 copy("website/logos/octicons-license.txt");
 const mono = "packages/ui/node_modules/@fontsource/ibm-plex-mono/";
 copy(mono + "files/ibm-plex-mono-latin-400-normal.woff2");
@@ -433,6 +463,7 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
  </figure>
  <dialog aria-label="${t("tour")}"><button aria-label="${t("close")}">${icon("Close")}</button><img src="${first}" alt="${t("timelineAlt")}"></dialog>
  </section>
+ ${meetDiwan(t, path)}
  <section class="expect" aria-labelledby="expectTitle">
  <h2 id="expectTitle">${t("expectTitle")}</h2>
  <div class="expectCards">${[

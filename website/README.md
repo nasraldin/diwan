@@ -6,13 +6,15 @@ Approved by the maintainer on 15 December 2026. Depends on the existing brand an
 
 Build static product, CLI, benchmarks, editions, downloads, release notes, getting started, security and privacy pages from the two message catalogs. Show current desktop features using the guide's four localized screens. Separate planned capabilities by edition following [ADR-0016](../docs/adr/0016-community-and-enterprise.md). Verify navigation, image zoom, both themes and directions at phone and desktop widths. Preserve navigation if preference storage fails. Keep assets relative to the project path. Keep the public pages independent of the app API and telemetry. Publish the tested site automatically on pushes to `main`.
 
+The homepage’s Meet Diwan tabs cover starting a run, live activity, code review, run controls and usage. Use arrow keys in reading order or Home and End. With JavaScript disabled all five examples stay visible. The portraits in `website/characters` are exports from [Notch · Emotions and reactions](https://www.figma.com/design/95jc4vO80BbLmGU7KTux93/Diwan-Notch?node-id=271-13101). In tab order the frames are Robot greeting (233:9116), Mariam proud (233:22919), Monkey excited (233:13504), Omar nodding (233:21299) and Talin clapping (248:24722).
+
 ## Build and boundary
 
 Use the Node version in `.nvmrc` and the pnpm version in `package.json`. After `pnpm install`, run `pnpm lint:site` and `pnpm test:site`. The tests build the site. To build it separately, run `pnpm build:site`. Preview website/dist/index.html. Only the contents of website/dist belong in a GitHub Pages artifact. The build requires the existing UI fonts and fails on missing source assets or translations. Rebuild from a clean checkout before publishing. Check the beta link against the [snapshot](../docs/15-roadmap-and-tasks.md#current-implementation-snapshot) when updating the tour.
 
 ```mermaid
 flowchart LR
-  Sources["Catalogs, brand, fonts and guide images"] --> Build["Static generator"]
+  Sources["Catalogs, brand, fonts, Notch characters and guide images"] --> Build["Static generator"]
   Reports["DIW-949 JSON reports"] --> Build
   Build --> Files["Tested website/dist"]
   Files -->|Push to main only| Pages["GitHub Pages"]
