@@ -90,7 +90,13 @@ for (const locale of ["ar", "en"]) {
         assert.doesNotMatch(url, /^(?:\/|\.\.|\w+:)/);
         const [file, anchor] = url.split("#");
         if (file) assert.ok(existsSync(join(output, file)), url);
-        if (anchor) assert.ok((file ? read(file) : html).includes('id="' + anchor + '"'), url);
+        if (anchor) {
+          const target = file || page + suffix;
+          const alternate = target.slice(0, -suffix.length) + (rtl ? ".html" : "-ar.html");
+          for (const path of [target, alternate]) {
+            assert.ok(read(path).includes('id="' + anchor + '"'), path + "#" + anchor);
+          }
+        }
       }
     }
   });

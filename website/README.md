@@ -27,6 +27,7 @@ flowchart LR
   Build --> Files["Tested website/dist"]
   Files -->|Push to main only| Pages["GitHub Pages"]
   Pages --> Browser["Visitor"]
+  Browser -->|Switch language| Translation["Same page and section in the other language"]
   Browser -->|Installer, checksum or release details| GitHub
   Browser -->|Downloads link| Downloads["Downloads overview"]
   Browser -->|Product| About["About Diwan"]
@@ -58,6 +59,8 @@ The [Pages workflow](../.github/workflows/pages.yml) lints, builds and tests the
 The workflow publishes the release pinned in the generator. A newly published desktop beta needs a release entry and bilingual notes before the site offers it.
 
 ## Checks
+
+Check keyboard navigation in both languages. At phone width, open the menu and tab past its last link. The menu should close and leave the next control visible. At desktop width, press Arrow Down on Use cases and move the pointer over Downloads. Focus should stay on the first use case until you move it or press Escape. Open the language link in a new tab from a release heading and check that the same release is in view.
 
 Local preview built on 15 December 2026. The site tests in `website/site.test.mjs` check the two sets of links and guide images. Chrome rendered all 12 pages at 320, 390, 600, 950, 1130, 1280, 1281 and 1440 CSS pixels in each language and theme without horizontal overflow. At 390 and 1440, the language switch, FAQ and theme persistence worked. The theme also switched with storage blocked. The screenshots keep their original app theme.
 

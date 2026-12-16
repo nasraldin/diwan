@@ -1,6 +1,6 @@
 # DIW-1015 · GitHub Pages
 
-The bilingual site and [publication workflow](.github/workflows/pages.yml) are ready for review. The [site guide](website/README.md) describes the 12 pages, local checks and deployment. The maintainer requested a non-draft PR with SonarQube reviewed in CI.
+The bilingual site and [publication workflow](.github/workflows/pages.yml) are ready for review. The [site guide](website/README.md) describes the 16 pages, local checks and deployment. The maintainer requested a non-draft PR with SonarQube reviewed in CI.
 
 GitHub Pages is configured for Actions. PRs build and test the site. After a merge to main, a successful Pages build publishes website/dist. The site pins beta 84. The iOS and Android pages have no store downloads.
 
@@ -41,3 +41,5 @@ Footer follow-up. Removed Benchmarks and Editions from the shared header. The fo
 Header follow-up. Get started remains under Resources in the footer. Language and theme precede GitHub in reading order. Chrome verified both directions at 320, 356, 375, 600, 1129, 1130 and 1280 px. All 44 website tests, lint, formatting, 44 governance checks and 92 diagrams passed locally. Check CI and Sonar before merge.
 
 About page. The Product footer links to /about/ in both languages. The story uses an illustrative failing test and the name’s origin in the vision document, separating desktop beta capabilities from team plans. Chrome verified the link from nested Security, language switching and layout at 320, 375, 600, 760, 920 and 1280 px. All 46 site tests, 57,703 localisation tests, site lint, formatting, 44 governance checks and 92 diagrams passed. Check CI and Sonar before merge.
+
+PR #167 review. Fixed mobile menu focus, desktop hover while navigating by keyboard and new-tab language links. Chrome verified both languages under /diwan/ at 375 and 1280 px, including middle-clicking the language link for beta 83 and 82. All 46 site tests, site lint, formatting, 44 governance checks and 92 diagrams passed. CI was stopped by the maintainer. Full verification and Sonar were not rerun for this commit. Remove this handoff once merge checks are complete.

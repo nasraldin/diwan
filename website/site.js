@@ -20,7 +20,9 @@ theme.onclick = () => {
 };
 const menu = document.querySelector("#menu");
 const nav = document.querySelector("nav");
+const language = document.querySelector("#language");
 function markSection() {
+  language.hash = location.hash;
   for (const link of nav.querySelectorAll('a[href*="#"]')) {
     if (link.hash === location.hash && document.getElementById(link.hash.slice(1))) {
       link.setAttribute("aria-current", "location");
@@ -52,6 +54,8 @@ for (const toggle of toggles) {
     openedOnHover = false;
   };
   group.onpointerenter = (event) => {
+    // Hover must never hide a link that still has keyboard focus.
+    if (nav.querySelector(":is(#caseLinks, #osLinks):focus-within")) return;
     if (wide.matches && event.pointerType === "mouse" && links.hidden) {
       open();
       openedOnHover = true;
@@ -96,9 +100,10 @@ document.addEventListener("keydown", (e) => {
     menu.focus();
   }
 });
-document.querySelector("#language").onclick = (e) => {
-  e.currentTarget.hash = location.hash;
-};
+document.addEventListener("focusin", (event) => {
+  if (nav.classList.contains("open") && event.target !== menu && !nav.contains(event.target))
+    toggleMenu(false);
+});
 const platforms = document.querySelector(".platforms");
 if (platforms) {
   const ua = navigator.userAgent;
