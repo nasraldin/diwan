@@ -47,7 +47,9 @@ const systems = {
 };
 const directories = {
   ...systems,
-  security: "security",
+  security: "use-cases/security",
+  coding: "use-cases/coding",
+  legacySecurity: "security",
   terms: "terms",
   sales: "contact-sales",
   cli: "cli",
@@ -59,6 +61,7 @@ const directories = {
 const pages = [
   ...Object.keys(systems),
   "security",
+  "coding",
   "cli",
   "benchmarks",
   "notes",
@@ -196,6 +199,10 @@ function termsPage(t, path, dateLabel) {
     <div class="termsList"><div>${sections.slice(0, 5).join("")}</div><div>${sections.slice(5).join("")}</div></div>`;
 }
 
+function reviewActions(t, path, button) {
+  return `<div class="reviewActions"><a class="button" href="${path("sales")}">${t("reviewContact")}</a>${button(path("downloads"), "download", "Download")}</div>`;
+}
+
 function securityReviews(t, path, button) {
   const checks = [
     ["appChecks", "Shield", 6],
@@ -244,7 +251,7 @@ function securityReviews(t, path, button) {
       </figure>
     </div>
     <h3 class="reviewStart">${t("reviewStart")}</h3>
-    <div class="reviewActions"><a class="button" href="${path("sales")}">${t("reviewContact")}</a>${button(path("downloads"), "download", "Download")}</div>
+    ${reviewActions(t, path, button)}
   </section>`;
 }
 
@@ -326,6 +333,98 @@ function chart(t, [key, unit, digits, read]) {
     })
     .join("");
   return `<section class="chart" data-animate><h3>${t(key)} <small>${t(unit)}</small></h3>${rows}</section>`;
+}
+
+function codingArt(lang) {
+  return `<div class="delivery" aria-hidden="true">
+    <svg viewBox="0 0 600 330" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="315" cy="293" rx="268" ry="10" fill="var(--shadow)" stroke="none"/>
+      <path d="M106 244V72Q106 44 134 44H373Q396 44 396 69V244Z" fill="var(--paper)"/>
+      <path d="M396 244V72H442Q468 72 478 94L514 167Q568 171 568 206V236Q568 245 554 245Z" fill="var(--paper)"/>
+      <path d="M415 97H444Q452 97 459 111L483 161Q488 172 475 172H415Z" fill="var(--iris)" fill-opacity=".16"/>
+      <path d="M106 210H396V231H106Z" fill="var(--iris)" stroke="none"/>
+      <path d="M418 189h18M554 196v15h14M56 86h30M33 109h53M64 132h22"/>
+      ${[209, 486].map((x) => `<circle cx="${x}" cy="253" r="38" fill="var(--paper)"/><circle cx="${x}" cy="253" r="16" fill="var(--iris)" stroke="none"/>`).join("")}
+      <path d="M18 231H85V291H18Z" fill="var(--paper)"/><path d="M43 231v18h17v-18" fill="var(--iris)"/>
+    </svg>
+    ${["light", "dark"].map((mode) => `<img class="${mode}" src="diwan-lockup-${lang}-on-${mode}.svg" alt="">`).join("")}
+    ${characterRig("robot")}
+  </div>`;
+}
+
+function codingPage(t, path, button, lang) {
+  const actions = reviewActions(t, path, button);
+  function tabs(id, items) {
+    const controls = items.map(
+      ([label]) =>
+        `<button role="tab" id="${label}Tab" aria-controls="${label}Panel">${t(label)}</button>`,
+    );
+    const panels = items.map(
+      ([label, body]) =>
+        `<div role="tabpanel" tabindex="0" id="${label}Panel" aria-labelledby="${label}Tab">${body}</div>`,
+    );
+    return `<div class="codeTabs" role="tablist" aria-labelledby="${id}" hidden>${controls.join("")}</div>${panels.join("")}`;
+  }
+  const comparisons = ["codingStartup", "codingMemory", "codingLoad"].map((label, i) => [
+    label,
+    `<div class="charts">${metrics
+      .slice(i * 2, i * 2 + 2)
+      .map((metric) => chart(t, metric))
+      .join("")}</div>`,
+  ]);
+  const cards = [
+    ["codingReview", "File Code", "reviewWork"],
+    ["codingMaintain", "Sliders"],
+    ["codingSecurity", "Shield"],
+    ["codingBuild", "Terminal"],
+  ]
+    .map(
+      ([key, glyph, title]) =>
+        `<article>${icon(glyph)}<h3>${t(title ?? key)}</h3><p>${t(key + "Body")}</p>
+     <ul>${[1, 2, 3].map((i) => `<li>${icon("Check")}${t(key + i)}</li>`).join("")}</ul></article>`,
+    )
+    .join("");
+  const example = (title, body) =>
+    `<div class="terminal" dir="ltr"><div class="terminalTop"><span></span><bdi>${title}</bdi></div>${body}</div>`;
+  const demos = [
+    [
+      "codingPrompt",
+      example(
+        "Claude Code · Codex",
+        `<div dir="auto">${t("codingPromptBody")}</div><span class="cursor" aria-hidden="true"></span>`,
+      ),
+    ],
+    [
+      "codingDiff",
+      example(
+        "search.js",
+        `<pre>function search(items, query) {
+  const text = query.trim();
+<del>- if (!text) return [];</del>
+<ins>+ if (!text) return items;</ins>
+  return items.filter(item =&gt; item.includes(text));
+}</pre>`,
+      ),
+    ],
+    [
+      "codingTests",
+      example(
+        "search.test.js",
+        `<code>node --test search.test.js</code><samp>✓ search(items, "")<br>✓ search(items, "   ")<br>✓ search(items, "diwan")</samp>`,
+      ),
+    ],
+  ];
+  return `<section class="codingHero"><div><small>${t("codingTag")}</small><h1>${t("codingTitle")}<br><span>${t("codingAccent")}</span></h1>
+    <p>${t("codingLead")}</p>${actions}</div>${codingArt(lang)}</section>
+    <section class="codingBench"><h2 id="codeBench">${t("codingBench")}</h2><p>${t("codingBenchLead")}</p>
+    ${tabs("codeBench", comparisons)}
+    <div class="legend"><span>${t("embedded")}</span><span>${t("separate")}</span></div>
+    <a href="${path("benchmarks")}">${t("method")}${icon("External")}</a></section>
+    <section><h2>${t("codingTasks")}</h2><div class="codeCards">${cards}</div></section>
+    <section><div class="costIntro"><div><h2>${t("codingCosts")}</h2><p>${t("codingCostsLead")}</p></div><span aria-hidden="true">${characterRig("mariam")}</span></div>
+    <div class="codeCards">${["codingTokens", "codingEstimates"].map((key, i) => `<article>${icon(i ? "Usage" : "Clock")}<h3>${t(key)}</h3><p>${t(key + "Body")}</p></article>`).join("")}</div></section>
+    <section><h2 id="codeDemo">${t("codingDemo")}</h2><p>${t("codingDemoLead")}</p>${tabs("codeDemo", demos)}</section>
+    <section class="codeStart"><h2>${t("reviewStart")}</h2>${actions}</section>`;
 }
 
 function benchmarks({ t, repo, icon, dateLabel }) {
@@ -607,19 +706,30 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
  <div class="systems">${["macOS", "Windows", "Linux"].map((os) => `<a href="${docs}user-guide/install-${os.toLowerCase()}.md"><bdi>${os}</bdi>${icon("External")}</a>`).join("")}</div>
  ${section("first", "firstBody")}<a href="${docs}user-guide/README.md">${t("docs")} ${icon("External")}</a>
  <h2 id="faq">${t("faq")}</h2>${["offline", "cost", "team"].map((k) => `<details><summary>${t(k)}</summary><p>${t(k + "Body")}</p></details>`).join("")}`,
+    coding: codingPage(t, path, button, lang),
     sales: salesPage(t),
     terms: termsPage(t, path, dateLabel),
     privacy: `<section class="storyHero"><div><h1>${t("privacyTitle")}</h1><p>${t("privacyLead")}</p></div>
       <img src="privacy.svg" alt="" width="440" height="340"></section>
       ${story}<section class="privacyCta"><h2>${t("ownTitle")}</h2><p>${t("ownBody")}</p>${button(path("downloads"), "downloadDiwan", "Download")}</section>`,
   };
-  for (const page of pages) {
+  for (const route of [...pages, "legacySecurity"]) {
+    // Keep existing security bookmarks and fragment links working without JavaScript.
+    const page = route === "legacySecurity" ? "security" : route;
+    const depth = directories[route]?.split("/").length ?? 0;
     const other = path(page, !rtl);
-    function menuLink(target, label = target, fragment = "") {
+    function menuLink(target, label = target, fragment = "", glyph = "") {
       const current = page === target && !fragment ? ' aria-current="page"' : "";
-      return `<a href="${path(target)}${fragment}"${current}>${t(label)}</a>`;
+      return `<a href="${path(target)}${fragment}"${current}>${glyph ? icon(glyph) : ""}${t(label)}</a>`;
     }
     const device = phones.find(({ key }) => key === page);
+    const description =
+      device || ["coding", "privacy", "terms", "sales", "desktop"].includes(page)
+        ? page + "Lead"
+        : ({ security: "secureIntro", cli: "cliIntro", benchmarks: "benchIntro" }[page] ?? "intro");
+    const useCases = `<div class="caseNav">
+    <button id="chooseCase" aria-expanded="false" aria-controls="caseLinks">${t("useCases")}${icon("Chevron Down")}</button>
+    <div id="caseLinks" hidden>${menuLink("coding", "coding", "", "File Code")}${menuLink("security", "securityNav", "", "Shield")}</div></div>`;
     const picker = `<div class="downloadNav">${menuLink("downloads")}
     <button id="chooseOS" aria-label="${t("chooseOS")}" aria-expanded="false" aria-controls="osLinks">${icon("Chevron Down")}</button>
     <div id="osLinks" hidden><a href="${path("desktop")}"${page === "desktop" ? ' aria-current="page"' : ""}>${icon("Laptop")}${t("desktop")}</a>${phones.map(({ key, os }) => `<a data-os="${key}" href="${path(key)}"${page === key ? ' aria-current="page"' : ""}>${platformLogo(key)}<bdi>${os}</bdi></a>`).join("")}</div></div>`;
@@ -629,23 +739,23 @@ for (const [lang, catalog] of Object.entries({ en, ar })) {
         ? t("headline") + " " + t("accent")
         : t(page);
     writeFileSync(
-      output + path(page),
+      output + path(route),
       `<!doctype html>
  <html lang="${lang}" dir="${rtl ? "rtl" : "ltr"}"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
- ${directories[page] ? '<base href="../">' : ""}
- <title>${name} · ${title}</title><meta name="description" content="${t(device || page === "privacy" || page === "terms" || page === "sales" || page === "desktop" ? page + "Lead" : page === "security" ? "secureIntro" : page === "cli" ? "cliIntro" : page === "benchmarks" ? "benchIntro" : "intro")}">
+ ${depth ? `<base href="${"../".repeat(depth)}">` : ""}
+ <title>${name} · ${title}</title><meta name="description" content="${t(description)}">
  <link rel="alternate" hreflang="${rtl ? "en" : "ar"}" href="${other}">
  <link rel="icon" href="diwan-favicon.svg"><script src="theme.js"></script>
  <link rel="stylesheet" href="style.css"><script defer src="site.js"></script></head>
  <body><header>${logo}
- <nav id="nav">${menuLink("index", "features", "#features")}${menuLink("cli")}${menuLink("benchmarks")}${menuLink("editions")}${menuLink("security", "securityNav")}${picker}${menuLink("guide", "faq", "#faq")}${menuLink("notes", "changelog")}</nav>
+ <nav id="nav">${menuLink("index", "features", "#features")}${menuLink("cli")}${menuLink("benchmarks")}${menuLink("editions")}${useCases}${picker}${menuLink("guide", "faq", "#faq")}${menuLink("notes", "changelog")}</nav>
  <div class="tools">${github(repo)}<a id="language" lang="${rtl ? "en" : "ar"}" href="${other}">${icon("Globe")}${(rtl ? en : ar)["site.language"]}</a>
  <button id="theme" aria-label="${t("theme")}">${icon("Moon")}${icon("Sun")}</button>
  <a class="button" href="${path("guide")}">${t("guide")}</a>
  <button id="menu" aria-label="${t("menu")}" aria-expanded="false" aria-controls="nav">${icon("List")}</button></div></header>
  <main class="${page}">${main[page]}</main>
- <footer>${logo}<a href="${path("cli")}">${t("cli")}</a><a href="${path("benchmarks")}">${t("benchmarks")}</a><a href="${path("notes")}">${t("changelog")}</a><a href="${path("downloads")}">${t("downloads")}</a><a href="${path("guide")}">${t("guide")}</a><a href="${path("security")}">${t("securityNav")}</a><a href="${path("privacy")}">${t("privacy")}</a><a href="${path("terms")}">${t("terms")}</a><a href="${path("sales")}">${t("reviewContact")}</a><a href="${repo}/blob/main/LICENSE">${t("license")}</a>${github(repo)}</footer></body></html>`,
+ <footer>${logo}<a href="${path("cli")}">${t("cli")}</a><a href="${path("benchmarks")}">${t("benchmarks")}</a><a href="${path("notes")}">${t("changelog")}</a><a href="${path("downloads")}">${t("downloads")}</a><a href="${path("guide")}">${t("guide")}</a><a href="${path("coding")}">${t("coding")}</a><a href="${path("security")}">${t("securityNav")}</a><a href="${path("privacy")}">${t("privacy")}</a><a href="${path("terms")}">${t("terms")}</a><a href="${path("sales")}">${t("reviewContact")}</a><a href="${repo}/blob/main/LICENSE">${t("license")}</a>${github(repo)}</footer></body></html>`,
     );
   }
 }

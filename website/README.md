@@ -36,7 +36,10 @@ flowchart LR
   Device --> Desktop["macOS, Windows and Linux sections"]
   Desktop -->|Desktop installers| GitHub
   Browser -->|Homepage card or Security page privacy section| Privacy["Local privacy page"]
-  Browser -->|Security reviews| Reviews["Local review and existing CI checks"]
+  Browser -->|Use cases| Coding["Coding tasks, prototype charts and example fix"]
+  Coding --> Reports
+  Browser -->|Use cases| Security["Security"]
+  Security -->|Security reviews| Reviews["Local review and existing CI checks"]
   Reviews -->|Download beta| Downloads
   Browser -->|Security policy or reporting guidance| GitHub
   Browser -->|Explicit link| GitHub["GitHub releases and docs"]
@@ -98,7 +101,9 @@ The illustrated story follows a failing test from a local workspace to a cloud p
 
 ## Security page
 
-The security directory summarizes the [security policy](../SECURITY.md) and [current controls](../docs/14-security-and-privacy.md). The privacy section explains local storage, telemetry, cloud providers and site preferences. It links to the matching language on the privacy page. The site collects no reports. Visitors can jump to the reporting guide and switch languages without losing their place. GitHub reported private vulnerability reporting disabled on 15 December 2026. The policy lists the maintainer contact for requesting a private channel. Recheck repository settings and policy together before publication.
+The Use cases dropdown opens use-cases/coding and use-cases/security. Both languages use a two-level base path. The original security directory also renders the same content for existing bookmarks and fragments. Coding reuses the DIW-949 prototype measurements for the interactive charts. The prompt, diff and tests show an illustrative search fix and execute no code.
+
+The security page summarizes the [security policy](../SECURITY.md) and [current controls](../docs/14-security-and-privacy.md). The privacy section explains local storage, telemetry, cloud providers and site preferences. It links to the matching language on the privacy page. The site collects no reports. Visitors can jump to the reporting guide and switch languages without losing their place. GitHub reported private vulnerability reporting disabled on 15 December 2026. The policy lists the maintainer contact for requesting a private channel. Recheck repository settings and policy together before publication.
 
 Between privacy and reporting, the review section pairs three animated Notch characters with examples of agent-assisted review, security testing and alert triage. The team’s existing CI performs the automated checks. The game development and finance scenarios sit beside an animated Notch character and a sample review prompt on desktop. On phones the prompt follows both scenarios. The contact action opens the sales page. The reporting link in the hero still opens the private reporting instructions. The [Security walkthrough](../docs/user-guide/everyday-use.md#trying-desktop-workflows) uses sample data. Built-in scanning is planned under DIW-817 through DIW-820 in the [roadmap](../docs/15-roadmap-and-tasks.md).
 

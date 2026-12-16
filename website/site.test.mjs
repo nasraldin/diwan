@@ -48,7 +48,8 @@ for (const locale of ["ar", "en"]) {
       "release-notes/index",
       "cli/index",
       "benchmarks/index",
-      "security/index",
+      "use-cases/security/index",
+      "use-cases/coding/index",
       "terms/index",
       "contact-sales/index",
     ]) {
@@ -59,7 +60,7 @@ for (const locale of ["ar", "en"]) {
       assert.ok(html.split("<footer>")[1].includes('href="contact-sales/index' + suffix + '"'));
       assert.doesNotMatch(html, /undefined|\{brand\}/);
       for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
-        if (url === "../" && page.endsWith("/index")) continue;
+        if (url === "../".repeat(page.split("/").length - 1) && page.endsWith("/index")) continue;
         if (page === "contact-sales/index" && url === "mailto:ns@nasraldin.com") continue;
         if (URL.canParse(url)) {
           const { origin, pathname } = new URL(url);
@@ -81,7 +82,7 @@ for (const locale of ["ar", "en"]) {
       const previews = html.match(/<section class="concepts".*?<\/section>/s)[0];
       assert.equal((previews.match(/<article>/g) ?? []).length, 4);
       assert.match(html, /<section id="sync".*?<img src="sync.svg"/s);
-      assert.ok(html.includes('href="security/index' + suffix + '"'));
+      assert.ok(html.includes('href="use-cases/security/index' + suffix + '"'));
       assert.equal(html.toLowerCase().includes("vivaldi"), false);
     },
   );
@@ -95,8 +96,34 @@ for (const locale of ["ar", "en"]) {
     assert.ok(home.indexOf('id="meet"') < home.indexOf(cards));
     assert.ok(home.indexOf(cards) < home.indexOf('id="features"'));
   });
+  test(locale + " use cases share a menu and link to nested pages", () => {
+    for (const key of ["coding", "security"]) {
+      const file = "use-cases/" + key + "/index" + suffix;
+      const page = read(file);
+      assert.ok(page.includes('<base href="../../">'));
+      const menu = page.split('id="caseLinks"')[1].split("</div>")[0];
+      assert.ok(menu.includes('href="' + file + '" aria-current="page"'));
+      assert.ok(menu.includes('href="use-cases/coding/index' + suffix + '"'));
+      assert.ok(menu.includes('href="use-cases/security/index' + suffix + '"'));
+    }
+    const old = read("security/index" + suffix);
+    assert.ok(old.includes('<base href="../">'));
+    assert.ok(old.includes('id="report"'));
+  });
+  test(locale + " coding compares prototype metrics and demonstrates a fix", () => {
+    const html = read("use-cases/coding/index" + suffix)
+      .split("<main")[1]
+      .split("</main>")[0];
+    assert.equal(html.split('role="tablist"').length - 1, 2);
+    assert.equal(html.split('role="tabpanel"').length - 1, 6);
+    assert.equal(html.split('class="chart"').length - 1, 6);
+    assert.equal(html.split("<article>").length - 1, 6);
+    assert.ok(html.includes('data-character="robot"'));
+    for (const route of ["contact-sales", "downloads", "benchmarks"])
+      assert.ok(html.includes('href="' + route + "/index" + suffix + '"'));
+  });
   test(locale + " security explains privacy and links to the local privacy page", () => {
-    const section = read("security/index" + suffix).match(
+    const section = read("use-cases/security/index" + suffix).match(
       /<section id="privacy".*?<\/section>/s,
     )?.[0];
     assert.ok(section?.includes('href="privacy' + suffix + '"'));
@@ -105,7 +132,7 @@ for (const locale of ["ar", "en"]) {
     assert.match(section, locale === "ar" ? /نحترم خصوصيتك/ : /We respect your privacy/);
   });
   test(locale + " security reviews sit between privacy and private reporting", () => {
-    const file = "security/index" + suffix;
+    const file = "use-cases/security/index" + suffix;
     const page = read(file);
     const start = page.indexOf('id="reviews"');
     const end = page.indexOf('id="report"');
@@ -127,7 +154,7 @@ for (const locale of ["ar", "en"]) {
     assert.ok(reviews.includes(rtl ? "شغّل الفحوصات تلقائيًا مع فريقك" : "Automate with your team"));
   });
   test(locale + " security examples pair two cases with a labelled review prompt", () => {
-    const page = read("security/index" + suffix);
+    const page = read("use-cases/security/index" + suffix);
     const examples = page.split('class="reviewExamples">')[1].split('class="reviewStart"')[0];
     const [cases, quote] = examples.split('<figure class="reviewQuote">');
     assert.equal(cases.split("<h4>").length - 1, 2);
@@ -136,7 +163,7 @@ for (const locale of ["ar", "en"]) {
     assert.ok(quote.includes("<figcaption>– " + (rtl ? "مثال على طلب" : "Example prompt")));
   });
   test(locale + " security links lead to the policy and private reporting instructions", () => {
-    const file = "security/index" + suffix;
+    const file = "use-cases/security/index" + suffix;
     const page = read(file);
     assert.ok(page.includes('href="' + file + '#report"'));
     assert.ok(read("privacy" + suffix).includes('href="' + file + '"'));
@@ -244,7 +271,7 @@ for (const locale of ["ar", "en"]) {
   test(locale + " Enterprise contact uses a local email draft and an accessible fallback", () => {
     const route = "contact-sales/index" + suffix;
     const label = rtl ? "تواصل معنا" : "Talk to us";
-    for (const origin of ["security/index", "editions"]) {
+    for (const origin of ["use-cases/security/index", "editions"]) {
       const main = read(origin + suffix)
         .split("<main")[1]
         .split("</main>")[0];

@@ -29,34 +29,51 @@ function markSection() {
 }
 markSection();
 window.addEventListener("hashchange", markSection);
-const downloadNav = document.querySelector(".downloadNav");
-const chooseOS = document.querySelector("#chooseOS");
-const osLinks = document.querySelector("#osLinks");
 const wide = matchMedia("(min-width: 1130px)");
-function togglePlatforms(show) {
-  osLinks.hidden = !show;
-  chooseOS.setAttribute("aria-expanded", String(show));
+const toggles = nav.querySelectorAll("button[aria-controls]");
+function setDropdown(toggle, show) {
+  document.getElementById(toggle.getAttribute("aria-controls")).hidden = !show;
+  toggle.setAttribute("aria-expanded", String(show));
 }
-chooseOS.onclick = () => togglePlatforms(osLinks.hidden);
-downloadNav.onpointerenter = (event) => {
-  if (wide.matches && event.pointerType === "mouse") togglePlatforms(true);
-};
-downloadNav.onpointerleave = (event) => {
-  if (wide.matches && event.pointerType === "mouse" && !osLinks.contains(document.activeElement))
-    togglePlatforms(false);
-};
-downloadNav.onfocusout = (event) => {
-  if (!downloadNav.contains(event.relatedTarget)) togglePlatforms(false);
-};
-downloadNav.onkeydown = (event) => {
-  if (event.key === "ArrowDown" && !osLinks.contains(event.target)) {
-    event.preventDefault();
-    togglePlatforms(true);
-    osLinks.querySelector("a").focus();
+function closeDropdowns() {
+  for (const toggle of toggles) setDropdown(toggle, false);
+}
+for (const toggle of toggles) {
+  const group = toggle.parentElement;
+  const links = document.getElementById(toggle.getAttribute("aria-controls"));
+  function open() {
+    closeDropdowns();
+    setDropdown(toggle, true);
   }
-};
+  let openedOnHover = false;
+  toggle.onclick = () => {
+    if (links.hidden || openedOnHover) open();
+    else setDropdown(toggle, false);
+    openedOnHover = false;
+  };
+  group.onpointerenter = (event) => {
+    if (wide.matches && event.pointerType === "mouse" && links.hidden) {
+      open();
+      openedOnHover = true;
+    }
+  };
+  group.onpointerleave = (event) => {
+    if (wide.matches && event.pointerType === "mouse" && !links.contains(document.activeElement))
+      setDropdown(toggle, false);
+  };
+  group.onfocusout = (event) => {
+    if (!group.contains(event.relatedTarget)) setDropdown(toggle, false);
+  };
+  group.onkeydown = (event) => {
+    if (event.key === "ArrowDown" && !links.contains(event.target)) {
+      event.preventDefault();
+      open();
+      links.querySelector("a").focus();
+    }
+  };
+}
 function toggleMenu(show) {
-  if (!show) togglePlatforms(false);
+  if (!show) closeDropdowns();
   nav.classList.toggle("open", show);
   menu.setAttribute("aria-expanded", String(show));
 }
@@ -66,13 +83,14 @@ menu.onclick = () => {
 };
 wide.addEventListener("change", () => toggleMenu(false));
 document.addEventListener("click", (e) => {
-  if (!menu.contains(e.target) && !chooseOS.contains(e.target)) toggleMenu(false);
+  if (!menu.contains(e.target) && !e.target.closest("nav button")) toggleMenu(false);
 });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
-  if (!osLinks.hidden) {
-    togglePlatforms(false);
-    chooseOS.focus();
+  const expanded = nav.querySelector('button[aria-expanded="true"]');
+  if (expanded) {
+    closeDropdowns();
+    expanded.focus();
   } else if (nav.classList.contains("open")) {
     toggleMenu(false);
     menu.focus();
@@ -186,7 +204,7 @@ if (groups.length && !motion.matches && "IntersectionObserver" in window) {
   for (const group of groups) observer.observe(group);
 }
 
-function setupWorkflows(list) {
+function setupTabs(list) {
   const tabs = Array.from(list.querySelectorAll('[role="tab"]'));
   function select(selected) {
     for (const tab of tabs) {
@@ -222,12 +240,11 @@ function setupWorkflows(list) {
   select(tabs[0]);
   list.hidden = false;
 }
-const workflows = document.querySelector(".workflows");
-if (workflows) setupWorkflows(workflows);
+for (const list of document.querySelectorAll('[role="tablist"]')) setupTabs(list);
 
 // The Notch rig uses the same neck and shoulder pivots for all five gestures.
 function playGesture(rig) {
-  if (motion.matches || !rig.querySelector("img").naturalWidth) return;
+  if (!rig || motion.matches || !rig.querySelector("img").naturalWidth) return;
   const { head, leftArm, rightArm } = Object.fromEntries(
     Array.from(rig.children, (part) => [part.className, part]),
   );

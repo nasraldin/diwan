@@ -115,13 +115,13 @@ nav {
   display: none;
   gap: 26px;
 }
-nav a {
+nav :is(a, button) {
   position: relative;
   justify-self: center;
   color: var(--sub);
   padding-block: 6px;
 }
-nav a::after {
+nav :is(a, button)::after {
   content: "";
   position: absolute;
   inset-inline: -4px;
@@ -148,18 +148,18 @@ nav a::after {
   transform-origin: left;
   transform: rotate(-1.5deg) scaleX(0);
 }
-[dir="rtl"] nav a::after {
+[dir="rtl"] nav :is(a, button)::after {
   transform-origin: right;
 }
-nav a:is([aria-current], :focus-visible, :hover) {
+nav :is(a, button):is([aria-current], :focus-visible, :hover) {
   color: var(--ink);
   text-shadow: 0.35px 0 currentColor;
 }
-nav a:is([aria-current], :focus-visible, :hover)::after {
+nav :is(a, button):is([aria-current], :focus-visible, :hover)::after {
   transform: rotate(-1.5deg) scaleX(1);
 }
 @media (prefers-reduced-motion: no-preference) {
-  nav a::after {
+  nav :is(a, button)::after {
     transition: transform 0.28s cubic-bezier(0.22, 0.8, 0.25, 1);
   }
 }
@@ -500,7 +500,7 @@ details p {
   }
   nav {
     display: flex;
-    gap: clamp(16px, 2vw, 30px);
+    gap: clamp(12px, 1.6vw, 26px);
   }
   #menu {
     display: none;
@@ -1194,10 +1194,10 @@ main.cli .reference p {
 .legend {
   gap: 10px 24px;
 }
-.benchmarks {
+:is(.benchmarks, .coding) {
   --second: #cc467e;
 }
-[data-mode="dark"] .benchmarks {
+[data-mode="dark"] :is(.benchmarks, .coding) {
   --second: #ff91ba;
 }
 .legend span:before {
@@ -1647,7 +1647,7 @@ main.security :is(#privacy, #report) h2 {
   }
 }
 
-.downloadNav {
+:is(.caseNav, .downloadNav) {
   display: flex;
   position: relative;
   align-items: center;
@@ -1659,14 +1659,16 @@ main.security :is(#privacy, #report) h2 {
   height: 36px;
   box-shadow: none;
 }
+#chooseCase::before,
 #chooseOS::before,
-#osLinks a::after {
+#chooseOS::after,
+:is(#caseLinks, #osLinks) a::after {
   display: none;
 }
-#chooseOS[aria-expanded="true"] svg {
+:is(#chooseCase, #chooseOS)[aria-expanded="true"] svg {
   transform: rotate(180deg);
 }
-#osLinks:not([hidden]) {
+:is(#caseLinks, #osLinks):not([hidden]) {
   display: grid;
   width: 100%;
   background: var(--paper);
@@ -1674,19 +1676,19 @@ main.security :is(#privacy, #report) h2 {
   padding: 8px;
   border: 1px solid var(--line);
 }
-#osLinks a {
+:is(#caseLinks, #osLinks) a {
   justify-self: stretch;
   justify-content: start;
   padding: 10px 14px;
   gap: 14px;
   border-radius: 12px;
 }
-#osLinks a:is(:hover, :focus-visible, [aria-current]) {
+:is(#caseLinks, #osLinks) a:is(:hover, :focus-visible, [aria-current]) {
   background: color-mix(in srgb, var(--iris) 9%, transparent);
   color: var(--iris);
 }
-#osLinks svg,
-#osLinks img {
+:is(#caseLinks, #osLinks) svg,
+:is(#caseLinks, #osLinks) img {
   width: 23px;
   height: 23px;
 }
@@ -1700,11 +1702,11 @@ nav.open #chooseOS {
   height: 44px;
 }
 @media (min-width: 1130px) {
-  .downloadNav {
+  :is(.caseNav, .downloadNav) {
     flex-wrap: nowrap;
     margin-inline-end: -8px;
   }
-  #osLinks:not([hidden]) {
+  :is(#caseLinks, #osLinks):not([hidden]) {
     position: absolute;
     inset-block-start: 100%;
     width: 222px;
@@ -1712,10 +1714,10 @@ nav.open #chooseOS {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #osLinks:not([hidden]) {
+  :is(#caseLinks, #osLinks):not([hidden]) {
     animation: revealOS 0.17s ease-out;
   }
-  #chooseOS svg {
+  :is(#chooseCase, #chooseOS) svg {
     transition: transform 0.17s;
   }
 }
@@ -2876,5 +2878,224 @@ main.sales .salesCard p,
   .salesPitch li {
     margin-bottom: 12px;
     font-size: 15px;
+  }
+}
+
+#chooseCase {
+  box-shadow: none;
+  font-weight: inherit;
+  gap: 4px;
+  white-space: nowrap;
+}
+.caseNav:has([aria-current]) #chooseCase,
+#chooseCase[aria-expanded="true"] {
+  color: var(--ink);
+}
+.caseNav:has([aria-current]) #chooseCase::after,
+#chooseCase[aria-expanded="true"]::after {
+  transform: rotate(-1.5deg) scaleX(1);
+}
+@media (min-width: 1130px) and (max-width: 1240px) {
+  nav {
+    gap: 12px;
+  }
+  .tools {
+    gap: 8px;
+  }
+}
+.coding {
+  width: min(90%, 1080px);
+  margin: clamp(38px, 7vw, 98px) auto;
+}
+.coding > section + section {
+  margin-block-start: clamp(72px, 10vw, 144px);
+}
+.codingHero,
+.codeCards,
+.costIntro {
+  display: grid;
+  gap: 22px;
+  align-items: center;
+}
+main.coding h1 {
+  font-size: clamp(38px, 4.3vw, 57px);
+  margin: 18px 0 22px;
+  text-wrap: balance;
+}
+main.coding h2 {
+  font-size: clamp(26px, 3.2vw, 40px);
+  margin: 0 0 18px;
+  text-wrap: balance;
+}
+.codingHero p {
+  font-size: 18px;
+}
+.codingHero .reviewActions {
+  justify-content: start;
+  gap: 12px;
+  margin-top: 24px;
+}
+.delivery {
+  position: relative;
+  background: radial-gradient(ellipse, #997bff20, transparent 70%);
+}
+.delivery svg {
+  display: block;
+  width: 100%;
+}
+.delivery > img {
+  position: absolute;
+  left: 33%;
+  top: 32%;
+  width: 28%;
+}
+.delivery .rig,
+.costIntro .rig {
+  position: absolute;
+  inset: 0;
+}
+.delivery .rig {
+  inset: auto auto 4% 4%;
+  width: 36%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.delivery .rig img {
+  position: absolute;
+  inset: 0;
+}
+.codingBench,
+.codeStart {
+  text-align: center;
+}
+.codingBench > p {
+  max-width: 64ch;
+  margin-inline: auto;
+}
+.codingBench .legend,
+.codingBench .codeTabs {
+  justify-content: center;
+}
+.codingBench > a {
+  margin-block-start: 18px;
+  color: var(--iris);
+  font-size: 14px;
+}
+.codingBench .charts {
+  text-align: start;
+}
+.codeTabs:not([hidden]) {
+  display: flex;
+  gap: 8px;
+  margin-block: 28px;
+  flex-wrap: wrap;
+}
+.codeTabs button {
+  padding: 9px 16px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  font-size: 14px;
+}
+.codeTabs button[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.codeCards {
+  margin-top: 28px;
+  align-items: stretch;
+}
+.codeCards article {
+  background: color-mix(in srgb, var(--iris) 4%, var(--paper));
+  border-radius: 24px;
+  padding: clamp(22px, 3vw, 40px);
+}
+.codeCards article > svg {
+  width: 38px;
+  height: 38px;
+  color: var(--iris);
+}
+.codeCards h3 {
+  margin: 18px 0 10px;
+  font-size: 22px;
+}
+.codeCards ul {
+  padding: 0;
+  list-style: none;
+  margin: 24px 0 0;
+}
+.codeCards li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 10px 0 0;
+}
+.codeCards li svg {
+  color: var(--iris);
+  flex: none;
+  transform: translateY(4px);
+}
+main.coding .codeCards p {
+  margin: 0;
+}
+.costIntro {
+  grid-template-columns: 1fr 22%;
+}
+.costIntro > span {
+  position: relative;
+  aspect-ratio: 1;
+}
+.coding .terminal {
+  min-height: 280px;
+}
+.coding .terminal [dir="auto"] {
+  text-align: start;
+}
+.coding .terminalTop bdi:lang(ar) {
+  font-family: Readex, sans-serif;
+}
+.coding pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    clamp(13px, 1.4vw, 16px)/1.7 Plex,
+    monospace;
+}
+.coding del {
+  color: #ff9baf;
+}
+.coding ins {
+  color: #8fe2c0;
+  text-decoration: none;
+}
+@media (min-width: 750px) {
+  .codeCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .codingHero {
+    grid-template-columns: 1fr 1.25fr;
+  }
+  .costIntro {
+    grid-template-columns: 1fr 160px;
+  }
+}
+
+@media (max-width: 749px) {
+  .codingHero {
+    text-align: center;
+  }
+  .codingHero .reviewActions {
+    justify-content: center;
+  }
+  .delivery {
+    max-width: 440px;
+    margin: auto;
+    width: 100%;
+  }
+  .coding .reviewActions {
+    gap: 10px;
+  }
+  .coding .reviewActions .button {
+    padding-inline: 14px;
+    font-size: 14px;
   }
 }

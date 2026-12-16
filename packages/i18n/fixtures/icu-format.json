@@ -32942,6 +32942,307 @@
       "expected": "Get started"
     },
     {
+      "id": "en site.useCases",
+      "locale": "en-GB",
+      "message": "Use cases",
+      "args": {},
+      "expected": "Use cases"
+    },
+    {
+      "id": "en site.coding",
+      "locale": "en-GB",
+      "message": "Coding",
+      "args": {},
+      "expected": "Coding"
+    },
+    {
+      "id": "en site.codingTag",
+      "locale": "en-GB",
+      "message": "Diwan for coding",
+      "args": {},
+      "expected": "Diwan for coding"
+    },
+    {
+      "id": "en site.codingTitle",
+      "locale": "en-GB",
+      "message": "Write code.",
+      "args": {},
+      "expected": "Write code."
+    },
+    {
+      "id": "en site.codingAccent",
+      "locale": "en-GB",
+      "message": "Ship with confidence.",
+      "args": {},
+      "expected": "Ship with confidence."
+    },
+    {
+      "id": "en site.codingLead",
+      "locale": "en-GB",
+      "message": "Give Claude Code or Codex a task. Follow each command, inspect the changes and check the tests before you merge.",
+      "args": {},
+      "expected": "Give Claude Code or Codex a task. Follow each command, inspect the changes and check the tests before you merge."
+    },
+    {
+      "id": "en site.codingBench",
+      "locale": "en-GB",
+      "message": "How does Diwan handle the workload?",
+      "args": {},
+      "expected": "How does Diwan handle the workload?"
+    },
+    {
+      "id": "en site.codingBenchLead",
+      "locale": "en-GB",
+      "message": "Compare two ways to host the workflow engine in our node prototype. Shorter bars mean less time or memory.",
+      "args": {},
+      "expected": "Compare two ways to host the workflow engine in our node prototype. Shorter bars mean less time or memory."
+    },
+    {
+      "id": "en site.codingStartup",
+      "locale": "en-GB",
+      "message": "Startup",
+      "args": {},
+      "expected": "Startup"
+    },
+    {
+      "id": "en site.codingMemory",
+      "locale": "en-GB",
+      "message": "Memory",
+      "args": {},
+      "expected": "Memory"
+    },
+    {
+      "id": "en site.codingLoad",
+      "locale": "en-GB",
+      "message": "Workload",
+      "args": {},
+      "expected": "Workload"
+    },
+    {
+      "id": "en site.codingTasks",
+      "locale": "en-GB",
+      "message": "Coding tasks you can hand to an agent",
+      "args": {},
+      "expected": "Coding tasks you can hand to an agent"
+    },
+    {
+      "id": "en site.codingReviewBody",
+      "locale": "en-GB",
+      "message": "Get a second opinion on a change before you merge it.",
+      "args": {},
+      "expected": "Get a second opinion on a change before you merge it."
+    },
+    {
+      "id": "en site.codingReview1",
+      "locale": "en-GB",
+      "message": "Summarise a pull request",
+      "args": {},
+      "expected": "Summarise a pull request"
+    },
+    {
+      "id": "en site.codingReview2",
+      "locale": "en-GB",
+      "message": "Identify missing tests",
+      "args": {},
+      "expected": "Identify missing tests"
+    },
+    {
+      "id": "en site.codingReview3",
+      "locale": "en-GB",
+      "message": "Check for changes in behaviour",
+      "args": {},
+      "expected": "Check for changes in behaviour"
+    },
+    {
+      "id": "en site.codingMaintain",
+      "locale": "en-GB",
+      "message": "Migrations and maintenance",
+      "args": {},
+      "expected": "Migrations and maintenance"
+    },
+    {
+      "id": "en site.codingMaintainBody",
+      "locale": "en-GB",
+      "message": "Break a large upgrade into changes you can review separately.",
+      "args": {},
+      "expected": "Break a large upgrade into changes you can review separately."
+    },
+    {
+      "id": "en site.codingMaintain1",
+      "locale": "en-GB",
+      "message": "Update a dependency",
+      "args": {},
+      "expected": "Update a dependency"
+    },
+    {
+      "id": "en site.codingMaintain2",
+      "locale": "en-GB",
+      "message": "Replace deprecated calls",
+      "args": {},
+      "expected": "Replace deprecated calls"
+    },
+    {
+      "id": "en site.codingMaintain3",
+      "locale": "en-GB",
+      "message": "Refactor repeated logic",
+      "args": {},
+      "expected": "Refactor repeated logic"
+    },
+    {
+      "id": "en site.codingSecurity",
+      "locale": "en-GB",
+      "message": "Security checks",
+      "args": {},
+      "expected": "Security checks"
+    },
+    {
+      "id": "en site.codingSecurityBody",
+      "locale": "en-GB",
+      "message": "Ask an agent to help interpret your existing scanner reports.",
+      "args": {},
+      "expected": "Ask an agent to help interpret your existing scanner reports."
+    },
+    {
+      "id": "en site.codingSecurity1",
+      "locale": "en-GB",
+      "message": "Group related alerts",
+      "args": {},
+      "expected": "Group related alerts"
+    },
+    {
+      "id": "en site.codingSecurity2",
+      "locale": "en-GB",
+      "message": "Review dependency warnings",
+      "args": {},
+      "expected": "Review dependency warnings"
+    },
+    {
+      "id": "en site.codingSecurity3",
+      "locale": "en-GB",
+      "message": "Check a proposed fix",
+      "args": {},
+      "expected": "Check a proposed fix"
+    },
+    {
+      "id": "en site.codingBuild",
+      "locale": "en-GB",
+      "message": "Feature development",
+      "args": {},
+      "expected": "Feature development"
+    },
+    {
+      "id": "en site.codingBuildBody",
+      "locale": "en-GB",
+      "message": "Start with a small feature and describe how it should behave.",
+      "args": {},
+      "expected": "Start with a small feature and describe how it should behave."
+    },
+    {
+      "id": "en site.codingBuild1",
+      "locale": "en-GB",
+      "message": "Build a new interface",
+      "args": {},
+      "expected": "Build a new interface"
+    },
+    {
+      "id": "en site.codingBuild2",
+      "locale": "en-GB",
+      "message": "Add regression tests",
+      "args": {},
+      "expected": "Add regression tests"
+    },
+    {
+      "id": "en site.codingBuild3",
+      "locale": "en-GB",
+      "message": "Update the user guide",
+      "args": {},
+      "expected": "Update the user guide"
+    },
+    {
+      "id": "en site.codingCosts",
+      "locale": "en-GB",
+      "message": "Keep an eye on coding costs",
+      "args": {},
+      "expected": "Keep an eye on coding costs"
+    },
+    {
+      "id": "en site.codingCostsLead",
+      "locale": "en-GB",
+      "message": "Use the Usage view to compare accounts. Your provider determines the final bill.",
+      "args": {},
+      "expected": "Use the Usage view to compare accounts. Your provider determines the final bill."
+    },
+    {
+      "id": "en site.codingTokens",
+      "locale": "en-GB",
+      "message": "Token count",
+      "args": {},
+      "expected": "Token count"
+    },
+    {
+      "id": "en site.codingTokensBody",
+      "locale": "en-GB",
+      "message": "Check how many tokens an account used today before starting another task.",
+      "args": {},
+      "expected": "Check how many tokens an account used today before starting another task."
+    },
+    {
+      "id": "en site.codingEstimates",
+      "locale": "en-GB",
+      "message": "Estimated cost",
+      "args": {},
+      "expected": "Estimated cost"
+    },
+    {
+      "id": "en site.codingEstimatesBody",
+      "locale": "en-GB",
+      "message": "Compare daily estimates across accounts and watch for provider limits.",
+      "args": {},
+      "expected": "Compare daily estimates across accounts and watch for provider limits."
+    },
+    {
+      "id": "en site.codingDemo",
+      "locale": "en-GB",
+      "message": "Follow a fix from prompt to test",
+      "args": {},
+      "expected": "Follow a fix from prompt to test"
+    },
+    {
+      "id": "en site.codingDemoLead",
+      "locale": "en-GB",
+      "message": "In this example, an empty search should show every item in the list.",
+      "args": {},
+      "expected": "In this example, an empty search should show every item in the list."
+    },
+    {
+      "id": "en site.codingPrompt",
+      "locale": "en-GB",
+      "message": "Prompt",
+      "args": {},
+      "expected": "Prompt"
+    },
+    {
+      "id": "en site.codingPromptBody",
+      "locale": "en-GB",
+      "message": "When I clear the search field, the list disappears. Show all items when the query is blank and add a test for spaces.",
+      "args": {},
+      "expected": "When I clear the search field, the list disappears. Show all items when the query is blank and add a test for spaces."
+    },
+    {
+      "id": "en site.codingDiff",
+      "locale": "en-GB",
+      "message": "Changes",
+      "args": {},
+      "expected": "Changes"
+    },
+    {
+      "id": "en site.codingTests",
+      "locale": "en-GB",
+      "message": "Tests",
+      "args": {},
+      "expected": "Tests"
+    },
+    {
       "id": "en site.sales",
       "locale": "en-GB",
       "message": "Diwan for Enterprise",
@@ -68051,6 +68352,307 @@
       "message": "البدء",
       "args": {},
       "expected": "البدء"
+    },
+    {
+      "id": "ar site.useCases",
+      "locale": "ar-u-nu-latn",
+      "message": "حالات الاستخدام",
+      "args": {},
+      "expected": "حالات الاستخدام"
+    },
+    {
+      "id": "ar site.coding",
+      "locale": "ar-u-nu-latn",
+      "message": "البرمجة",
+      "args": {},
+      "expected": "البرمجة"
+    },
+    {
+      "id": "ar site.codingTag",
+      "locale": "ar-u-nu-latn",
+      "message": "ديوان للبرمجة",
+      "args": {},
+      "expected": "ديوان للبرمجة"
+    },
+    {
+      "id": "ar site.codingTitle",
+      "locale": "ar-u-nu-latn",
+      "message": "اكتب الشيفرة.",
+      "args": {},
+      "expected": "اكتب الشيفرة."
+    },
+    {
+      "id": "ar site.codingAccent",
+      "locale": "ar-u-nu-latn",
+      "message": "وانشرها بثقة.",
+      "args": {},
+      "expected": "وانشرها بثقة."
+    },
+    {
+      "id": "ar site.codingLead",
+      "locale": "ar-u-nu-latn",
+      "message": "أسند مهمة إلى ⁦Claude Code⁩ أو ⁦Codex⁩. تابع الأوامر وراجع التغييرات وتحقّق من نتائج الاختبارات قبل الدمج.",
+      "args": {},
+      "expected": "أسند مهمة إلى ⁦Claude Code⁩ أو ⁦Codex⁩. تابع الأوامر وراجع التغييرات وتحقّق من نتائج الاختبارات قبل الدمج."
+    },
+    {
+      "id": "ar site.codingBench",
+      "locale": "ar-u-nu-latn",
+      "message": "كيف يتعامل ديوان مع ضغط العمل؟",
+      "args": {},
+      "expected": "كيف يتعامل ديوان مع ضغط العمل؟"
+    },
+    {
+      "id": "ar site.codingBenchLead",
+      "locale": "ar-u-nu-latn",
+      "message": "قارن بين طريقتين لاستضافة محرّك سير العمل في النموذج الأوّلي للعقدة. تشير الأعمدة الأقصر إلى وقت أقل أو ذاكرة أقل.",
+      "args": {},
+      "expected": "قارن بين طريقتين لاستضافة محرّك سير العمل في النموذج الأوّلي للعقدة. تشير الأعمدة الأقصر إلى وقت أقل أو ذاكرة أقل."
+    },
+    {
+      "id": "ar site.codingStartup",
+      "locale": "ar-u-nu-latn",
+      "message": "بدء التشغيل",
+      "args": {},
+      "expected": "بدء التشغيل"
+    },
+    {
+      "id": "ar site.codingMemory",
+      "locale": "ar-u-nu-latn",
+      "message": "الذاكرة",
+      "args": {},
+      "expected": "الذاكرة"
+    },
+    {
+      "id": "ar site.codingLoad",
+      "locale": "ar-u-nu-latn",
+      "message": "عبء العمل",
+      "args": {},
+      "expected": "عبء العمل"
+    },
+    {
+      "id": "ar site.codingTasks",
+      "locale": "ar-u-nu-latn",
+      "message": "مهام برمجية يمكنك إسنادها إلى وكيل",
+      "args": {},
+      "expected": "مهام برمجية يمكنك إسنادها إلى وكيل"
+    },
+    {
+      "id": "ar site.codingReviewBody",
+      "locale": "ar-u-nu-latn",
+      "message": "اطلب رأيًا آخر في التغييرات قبل دمجها.",
+      "args": {},
+      "expected": "اطلب رأيًا آخر في التغييرات قبل دمجها."
+    },
+    {
+      "id": "ar site.codingReview1",
+      "locale": "ar-u-nu-latn",
+      "message": "تلخيص طلب دمج",
+      "args": {},
+      "expected": "تلخيص طلب دمج"
+    },
+    {
+      "id": "ar site.codingReview2",
+      "locale": "ar-u-nu-latn",
+      "message": "تحديد الاختبارات الناقصة",
+      "args": {},
+      "expected": "تحديد الاختبارات الناقصة"
+    },
+    {
+      "id": "ar site.codingReview3",
+      "locale": "ar-u-nu-latn",
+      "message": "مراجعة أي تغيّر في سلوك البرنامج",
+      "args": {},
+      "expected": "مراجعة أي تغيّر في سلوك البرنامج"
+    },
+    {
+      "id": "ar site.codingMaintain",
+      "locale": "ar-u-nu-latn",
+      "message": "الترحيل والصيانة",
+      "args": {},
+      "expected": "الترحيل والصيانة"
+    },
+    {
+      "id": "ar site.codingMaintainBody",
+      "locale": "ar-u-nu-latn",
+      "message": "قسّم الترقية الكبيرة إلى تغييرات صغيرة تراجعها كلًا على حدة.",
+      "args": {},
+      "expected": "قسّم الترقية الكبيرة إلى تغييرات صغيرة تراجعها كلًا على حدة."
+    },
+    {
+      "id": "ar site.codingMaintain1",
+      "locale": "ar-u-nu-latn",
+      "message": "تحديث إحدى التبعيات",
+      "args": {},
+      "expected": "تحديث إحدى التبعيات"
+    },
+    {
+      "id": "ar site.codingMaintain2",
+      "locale": "ar-u-nu-latn",
+      "message": "استبدال الاستدعاءات المتقادمة",
+      "args": {},
+      "expected": "استبدال الاستدعاءات المتقادمة"
+    },
+    {
+      "id": "ar site.codingMaintain3",
+      "locale": "ar-u-nu-latn",
+      "message": "إعادة تنظيم الشيفرة المتكرّرة",
+      "args": {},
+      "expected": "إعادة تنظيم الشيفرة المتكرّرة"
+    },
+    {
+      "id": "ar site.codingSecurity",
+      "locale": "ar-u-nu-latn",
+      "message": "فحوصات الأمان",
+      "args": {},
+      "expected": "فحوصات الأمان"
+    },
+    {
+      "id": "ar site.codingSecurityBody",
+      "locale": "ar-u-nu-latn",
+      "message": "استعن بالوكيل لفهم تقارير أدوات الفحص التي تستخدمها.",
+      "args": {},
+      "expected": "استعن بالوكيل لفهم تقارير أدوات الفحص التي تستخدمها."
+    },
+    {
+      "id": "ar site.codingSecurity1",
+      "locale": "ar-u-nu-latn",
+      "message": "تجميع التنبيهات المرتبطة",
+      "args": {},
+      "expected": "تجميع التنبيهات المرتبطة"
+    },
+    {
+      "id": "ar site.codingSecurity2",
+      "locale": "ar-u-nu-latn",
+      "message": "مراجعة تحذيرات التبعيات",
+      "args": {},
+      "expected": "مراجعة تحذيرات التبعيات"
+    },
+    {
+      "id": "ar site.codingSecurity3",
+      "locale": "ar-u-nu-latn",
+      "message": "التحقّق من إصلاح مقترح",
+      "args": {},
+      "expected": "التحقّق من إصلاح مقترح"
+    },
+    {
+      "id": "ar site.codingBuild",
+      "locale": "ar-u-nu-latn",
+      "message": "تطوير الميزات",
+      "args": {},
+      "expected": "تطوير الميزات"
+    },
+    {
+      "id": "ar site.codingBuildBody",
+      "locale": "ar-u-nu-latn",
+      "message": "ابدأ بميزة صغيرة وصِف كيف ينبغي أن تعمل.",
+      "args": {},
+      "expected": "ابدأ بميزة صغيرة وصِف كيف ينبغي أن تعمل."
+    },
+    {
+      "id": "ar site.codingBuild1",
+      "locale": "ar-u-nu-latn",
+      "message": "إنشاء واجهة جديدة",
+      "args": {},
+      "expected": "إنشاء واجهة جديدة"
+    },
+    {
+      "id": "ar site.codingBuild2",
+      "locale": "ar-u-nu-latn",
+      "message": "إضافة اختبارات لمنع عودة الأخطاء",
+      "args": {},
+      "expected": "إضافة اختبارات لمنع عودة الأخطاء"
+    },
+    {
+      "id": "ar site.codingBuild3",
+      "locale": "ar-u-nu-latn",
+      "message": "تحديث دليل المستخدم",
+      "args": {},
+      "expected": "تحديث دليل المستخدم"
+    },
+    {
+      "id": "ar site.codingCosts",
+      "locale": "ar-u-nu-latn",
+      "message": "تابع تكاليف البرمجة",
+      "args": {},
+      "expected": "تابع تكاليف البرمجة"
+    },
+    {
+      "id": "ar site.codingCostsLead",
+      "locale": "ar-u-nu-latn",
+      "message": "قارن بين الحسابات في شاشة الاستهلاك. يحدّد المزوّد قيمة الفاتورة النهائية.",
+      "args": {},
+      "expected": "قارن بين الحسابات في شاشة الاستهلاك. يحدّد المزوّد قيمة الفاتورة النهائية."
+    },
+    {
+      "id": "ar site.codingTokens",
+      "locale": "ar-u-nu-latn",
+      "message": "عدد الرموز",
+      "args": {},
+      "expected": "عدد الرموز"
+    },
+    {
+      "id": "ar site.codingTokensBody",
+      "locale": "ar-u-nu-latn",
+      "message": "راجع عدد الرموز التي استهلكها الحساب اليوم قبل بدء مهمة أخرى.",
+      "args": {},
+      "expected": "راجع عدد الرموز التي استهلكها الحساب اليوم قبل بدء مهمة أخرى."
+    },
+    {
+      "id": "ar site.codingEstimates",
+      "locale": "ar-u-nu-latn",
+      "message": "التكلفة التقديرية",
+      "args": {},
+      "expected": "التكلفة التقديرية"
+    },
+    {
+      "id": "ar site.codingEstimatesBody",
+      "locale": "ar-u-nu-latn",
+      "message": "قارن التكاليف اليومية التقديرية للحسابات وتابع حدود الاستهلاك لدى المزوّدين.",
+      "args": {},
+      "expected": "قارن التكاليف اليومية التقديرية للحسابات وتابع حدود الاستهلاك لدى المزوّدين."
+    },
+    {
+      "id": "ar site.codingDemo",
+      "locale": "ar-u-nu-latn",
+      "message": "تابع إصلاح الخطأ من الطلب إلى الاختبار",
+      "args": {},
+      "expected": "تابع إصلاح الخطأ من الطلب إلى الاختبار"
+    },
+    {
+      "id": "ar site.codingDemoLead",
+      "locale": "ar-u-nu-latn",
+      "message": "في هذا المثال، ينبغي عرض كل عناصر القائمة عندما يكون حقل البحث فارغًا.",
+      "args": {},
+      "expected": "في هذا المثال، ينبغي عرض كل عناصر القائمة عندما يكون حقل البحث فارغًا."
+    },
+    {
+      "id": "ar site.codingPrompt",
+      "locale": "ar-u-nu-latn",
+      "message": "الطلب",
+      "args": {},
+      "expected": "الطلب"
+    },
+    {
+      "id": "ar site.codingPromptBody",
+      "locale": "ar-u-nu-latn",
+      "message": "تختفي القائمة عندما أمسح نص البحث. اعرض كل العناصر إذا كان الحقل فارغًا وأضف اختبارًا لنص لا يحتوي إلا على مسافات.",
+      "args": {},
+      "expected": "تختفي القائمة عندما أمسح نص البحث. اعرض كل العناصر إذا كان الحقل فارغًا وأضف اختبارًا لنص لا يحتوي إلا على مسافات."
+    },
+    {
+      "id": "ar site.codingDiff",
+      "locale": "ar-u-nu-latn",
+      "message": "التغييرات",
+      "args": {},
+      "expected": "التغييرات"
+    },
+    {
+      "id": "ar site.codingTests",
+      "locale": "ar-u-nu-latn",
+      "message": "الاختبارات",
+      "args": {},
+      "expected": "الاختبارات"
     },
     {
       "id": "ar site.sales",
