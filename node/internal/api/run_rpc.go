@@ -92,7 +92,7 @@ func (s runRPC) StartRun(ctx context.Context, req *runsv1.StartRunRequest) (*run
 	if _, err := installationCaller(ctx, s.service.Store.DB); err != nil {
 		return nil, err
 	}
-	input := runs.StartInput{RunnerID: req.GetRunnerId(), ProviderAccountID: req.GetProviderAccountId(), Folder: req.GetFolder(), Title: strings.TrimSpace(req.GetTitle()), Prompt: strings.TrimSpace(req.GetPrompt())}
+	input := startInput(req)
 	if input.Title == "" || input.Prompt == "" {
 		return nil, Problem(connect.CodeInvalidArgument, CodeBadRequest)
 	}
@@ -101,6 +101,10 @@ func (s runRPC) StartRun(ctx context.Context, req *runsv1.StartRunRequest) (*run
 		return nil, runProblem(err)
 	}
 	return &runsv1.StartRunResponse{Run: record.Run}, nil
+}
+
+func startInput(req *runsv1.StartRunRequest) runs.StartInput {
+	return runs.StartInput{RunnerID: req.GetRunnerId(), ProviderAccountID: req.GetProviderAccountId(), Folder: req.GetFolder(), Title: strings.TrimSpace(req.GetTitle()), Prompt: strings.TrimSpace(req.GetPrompt())}
 }
 
 func runProblem(err error) error {

@@ -82,7 +82,7 @@ sequenceDiagram
 
 ## 3. Starting a run on a local folder (built)
 
-`routes/runs.ts` (`startRun`), `runners/hub.ts`, `apps/runner/src/runs.ts`, `outbox.ts`, `runs/projection.ts`
+`node/internal/api/contract.go`, `node/internal/runs`, `node/internal/runner/{channel,runmgr,outbox}`
 
 ```mermaid
 sequenceDiagram
@@ -94,6 +94,7 @@ sequenceDiagram
   participant A as Agent CLI
   Owner->>App: folder, prompt, agent
   App->>API: POST start run
+  API->>API: authenticate owner, validate absolute folder and account on this machine
   API->>API: create run (starting), publish run.updated
   API->>Hub: startRun(runner, spec)
   Hub->>R: run.start
@@ -115,11 +116,11 @@ sequenceDiagram
   R->>Hub: checkpoint, finished
 ```
 
-If the machine refuses the run or cannot be reached, the run is `failed` at once and the owner sees the reason.
+Invalid requests create no run. If the machine refuses a valid start, the API marks the run `failed` and returns HTTP 409 with a translation key for a known reason. It omits the machine’s raw text. An unreachable machine leaves a failed run and returns HTTP 502.
 
 ## 4. Pause and resume (built)
 
-`pauseRun` and `resumeRun` in `routes/runs.ts`
+`Pause` and `Resume` in `node/internal/runs/control.go`
 
 ```mermaid
 sequenceDiagram
@@ -140,7 +141,7 @@ sequenceDiagram
 
 ## 5. A machine comes back without the run (built)
 
-`runs/reconcile.ts`
+`node/internal/runs/reconcile.go`
 
 ```mermaid
 sequenceDiagram

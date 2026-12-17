@@ -961,3 +961,58 @@ func checkHelloSettledRun(t *testing.T, n *node, store *runs.Store, runID string
 		t.Fatal("hello did not publish the machine update before the run update")
 	}
 }
+
+// Leave the first stop unanswered. The HTTP caller must see cancellation even
+// while the machine still reports the run on the same connection.
+func TestR12TimedOutStopReachesTheMachineAtItsNextHeartbeat(t *testing.T) {
+	n := newNode(t, func(o *Options) { o.Guard.AllowedOrigins = []string{"http://127.0.0.1"} })
+	c := desktopClient{base: n.url, token: n.signUpOwner(t).GetTokens().GetAccessToken()}
+	id, key := enrollRunnerIdentity(t, n, c.token)
+	account, err := n.store.InsertLocalCliAccount(t.Context(), nil, id, "claude-code", "claude", "local:claude-code@MacBook")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ws := connectRunner(t, n, id, key)
+	send := func(frame any) {
+		if err := websocket.JSON.Send(ws, frame); err != nil {
+			t.Fatal(err)
+		}
+	}
+	send(helloMsg())
+	waitFor(t, func() bool {
+		r, err := n.store.Find(t.Context(), nil, id, false)
+		return err == nil && r != nil && r.Runner.State == "online"
+	}, "machine did not connect")
+	runID := createRunnerTestRun(t, &runs.Store{DB: n.pool}, id, account.GetId())
+	if assigned, err := n.store.AssignRun(t.Context(), nil, runID, id, "claude-code"); err != nil || !assigned {
+		t.Fatalf("assign run: %v", err)
+	}
+	stopped := c.request(t, "POST", "/v1/runs/"+runID+"/stop", nil, 200)
+	if stopped.body["state"] != "cancelled" {
+		t.Fatal("timed out stop did not cancel the run")
+	}
+	receive := func(kind string) string {
+		var msg struct{ Kind, RunID, CommandID string }
+		if err := websocket.JSON.Receive(ws, &msg); err != nil {
+			t.Fatal(err)
+		}
+		if msg.Kind != kind || (kind == "run.stop" && (msg.RunID != runID || msg.CommandID == "")) {
+			t.Fatalf("expected %s for the selected run, got %s", kind, msg.Kind)
+		}
+		return msg.CommandID
+	}
+	first := receive("run.stop")
+	beat := map[string]any{"kind": "heartbeat", "activeRuns": []string{runID}}
+	send(beat)
+	receive("heartbeat.ack")
+	next := receive("run.stop")
+	if next == first {
+		t.Fatal("reused the expired command")
+	}
+	send(map[string]any{"kind": "command.result", "commandId": next, "error": nil})
+	send(beat)
+	receive("heartbeat.ack")
+	// A subsequent frame fences the previous heartbeat's processing.
+	send(map[string]any{"kind": "heartbeat", "activeRuns": []string{}})
+	receive("heartbeat.ack")
+}

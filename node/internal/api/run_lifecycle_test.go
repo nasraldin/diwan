@@ -4,7 +4,10 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
+
+	"github.com/google/uuid"
 
 	"node/internal/adapters"
 	"node/internal/runner"
@@ -113,6 +116,9 @@ func TestGoRunnerPausesAndContinuesFromItsCheckpoint(t *testing.T) {
 		return err == nil && r != nil && r.Run.State == "running"
 	}, "run did not start")
 	path := "/v1/runs/" + runID
+	if c.request(t, "POST", path+"/resume", nil, 409).code() != CodeRunNotPaused {
+		t.Fatal("resuming an active run did not report run_not_paused")
+	}
 	c.request(t, "POST", path+"/pause", nil, 200)
 	waitFor(t, func() bool {
 		r, err := store.Get(t.Context(), nil, runID, false)
@@ -127,6 +133,11 @@ func TestGoRunnerPausesAndContinuesFromItsCheckpoint(t *testing.T) {
 		r, err := store.Get(t.Context(), nil, successor, false)
 		return err == nil && r != nil && r.Run.State == "succeeded"
 	}, "successor did not finish from the checkpoint")
+	for _, action := range []string{"pause", "resume", "stop"} {
+		if c.request(t, "POST", "/v1/runs/"+successor+"/"+action, nil, 409).code() != CodeRunNotActive {
+			t.Fatalf("%s on a completed run did not report run_not_active", action)
+		}
+	}
 	if gittest.Git(t, folder, "rev-parse", "HEAD") != head {
 		t.Fatal("original checkout moved")
 	}
@@ -147,4 +158,61 @@ func resumeCheckpoint(root *os.Root, yield func(adapters.Event, error) bool) boo
 	}
 	yield(adapters.Finished{Outcome: "succeeded"}, nil)
 	return true
+}
+
+func TestHTTPRunStartChecksFolderAndAccountBeforeDispatch(t *testing.T) {
+	n := newNode(t)
+	c := desktopClient{base: n.url, token: n.signUpOwner(t).GetTokens().GetAccessToken()}
+	opts, id := enrollGoRunner(t, c)
+	account, err := n.store.InsertLocalCliAccount(t.Context(), nil, id, "claude-code", "claude", "local:claude-code@Fixture")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := map[string]string{"runnerId": id, "providerAccountId": account.GetId(), "folder": "Projects/App", "title": "Review", "prompt": "Check"}
+	const path = "/v1/runs"
+	desktopClient{base: n.url}.request(t, "POST", path, body, 401)
+	relative := c.request(t, "POST", path, body, 400)
+	checkRunIssue(t, relative, "body", "folder", "validation.absolutePath")
+	body["folder"] = t.TempDir()
+	other, _ := enrollRunnerIdentity(t, n, c.token)
+	body["runnerId"] = other
+	c.request(t, "POST", path, body, 404)
+	body["runnerId"] = id
+	body["providerAccountId"] = uuid.NewString()
+	c.request(t, "POST", path, body, 404)
+	body["providerAccountId"] = account.GetId()
+	for _, key := range []string{"runnerId", "providerAccountId", "title", "prompt"} {
+		previous := body[key]
+		body[key] = " "
+		c.request(t, "POST", path, body, 400)
+		body[key] = previous
+	}
+	if rows := c.request(t, "GET", path+"?scope=recent", nil, 200).body["runs"]; !reflect.DeepEqual(rows, []any{}) {
+		t.Fatal("invalid request created a run")
+	}
+	c.request(t, "POST", path, body, 502)
+	startGoRunner(t, n, opts, id)
+	refused := c.request(t, "POST", path, body, 409)
+	if refused.code() != "run_refused" {
+		t.Fatal("wrong refusal code")
+	}
+	checkRunIssue(t, refused, "runner", "worktree_failed", "validation.runRefusedWorktreeFailed")
+	rows, _ := c.request(t, "GET", path+"?scope=recent", nil, 200).body["runs"].([]any)
+	if len(rows) != 2 {
+		t.Fatal("expected both failed runs")
+	}
+	for _, row := range rows {
+		run, _ := row.(map[string]any)
+		if run["state"] != "failed" {
+			t.Fatal("unreachable or refused run left active")
+		}
+	}
+}
+
+func checkRunIssue(t *testing.T, reply jsonReply, source, field, key string) {
+	t.Helper()
+	want := []any{map[string]any{"path": []any{source, field}, "message": key}}
+	if !reflect.DeepEqual(reply.body["issues"], want) {
+		t.Fatalf("expected only the safe %s issue", key)
+	}
 }

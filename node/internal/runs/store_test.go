@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -268,7 +269,7 @@ func TestPauseResumeAndStop(t *testing.T) {
 	if len(hub.specs) != 2 || hub.specs[1].NewBranch == nil || *hub.specs[1].NewBranch {
 		t.Fatal("a continued run asked for a new branch")
 	}
-	if hub.specs[1].Prompt == continued.Prompt {
+	if !strings.Contains(hub.specs[1].Prompt, "continues a paused run") {
 		t.Fatal("the continuation prompt was not added")
 	}
 	stopped, err := svc.Stop(t.Context(), continued.Run.GetId())
@@ -381,4 +382,36 @@ func randomID(t *testing.T) string {
 	raw[6] = (raw[6] & 0x0f) | 0x40
 	raw[8] = (raw[8] & 0x3f) | 0x80
 	return fmt.Sprintf("%x-%x-%x-%x-%x", raw[0:4], raw[4:6], raw[6:8], raw[8:10], raw[10:16])
+}
+
+func TestR9RetryKeepsTheBranchAndExplainsTheFailure(t *testing.T) {
+	w := newWorld(t)
+	hub := &fakeHub{}
+	svc := &Service{Store: w.store, Runners: w.runners, Hub: hub, Events: w.log}
+	ctx := t.Context()
+	first, err := svc.Start(ctx, StartInput{RunnerID: w.runner, ProviderAccountID: w.account, Title: "Refund rules", Folder: "/tmp/rules", Prompt: "Check refunds"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	id := first.Run.GetId()
+	if err := w.store.InTx(ctx, func(tx events.Executor) error {
+		_, err := w.store.ApplyEvents(ctx, tx, id, []*domainv1.RunEvent{runEvent(id, 0, "finished", map[string]any{"outcome": "failed"})})
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	retry, err := svc.Resume(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if retry.Run.GetHandoffFrom() != id || retry.Run.GetBranch() != first.Run.GetBranch() || len(hub.specs) != 2 {
+		t.Fatal("retry lost its parent or branch")
+	}
+	original, next := hub.specs[0], hub.specs[1]
+	if original.NewBranch == nil || !*original.NewBranch || next.NewBranch == nil || *next.NewBranch || next.RunID != retry.Run.GetId() {
+		t.Fatal("only the first run should create the branch")
+	}
+	if !strings.HasPrefix(next.Prompt, original.Prompt) || !strings.Contains(next.Prompt, "retries a run that failed") {
+		t.Fatal("retry did not explain the failed attempt")
+	}
 }
