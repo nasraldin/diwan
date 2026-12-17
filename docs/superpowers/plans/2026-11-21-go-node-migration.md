@@ -77,11 +77,11 @@ These keep their keys and their specifications; they are built in Go against the
 
 ## Order
 
-The graph records dependencies. The spikes and tooling are complete. DIW-961–965 merged in PRs #124–128. [PR #165](https://github.com/nasraldin/diwan/pull/165) records the DIW-961–964 verification and further DIW-965 cases. DIW-966–974 are Done. [PR #131](https://github.com/nasraldin/diwan/pull/131) moved the desktop to the Go node. DIW-976 has started with the API. DIW-977–978 remain proposed.
+The graph records dependencies. The spikes and tooling are complete. DIW-961–965 merged in PRs #124–128. [PR #165](https://github.com/nasraldin/diwan/pull/165) records the DIW-961–964 verification and further DIW-965 cases. DIW-966–974 are Done. [PR #131](https://github.com/nasraldin/diwan/pull/131) moved the desktop to the Go node. [PR #172](https://github.com/nasraldin/diwan/pull/172) completed DIW-976. DIW-977 is in progress. DIW-978 remains proposed.
 
 - Runner reconnect, outbox recovery, worktrees and both adapter contracts passed on macOS. See the DIW-965 verification table for platform limits.
-- DIW-965 covers the desktop HTTP run controls and the packaged node. Check the generated client in Electron before switching clients.
-- DIW-975 has desktop acceptance evidence below. Keep the TypeScript packages until DIW-977 meets all its dependencies. DIW-978 is independent of the desktop cutover.
+- DIW-965 covers the desktop HTTP run controls and the packaged node. The generated client passed the Electron checks in DIW-976.
+- DIW-975 has desktop acceptance evidence below. Keep each remaining TypeScript backend package until its replacement passes the relevant cases. DIW-978 is independent of the desktop cutover.
 
 
 ```mermaid
@@ -404,7 +404,7 @@ New cases: `TestRedactor` ("counts characters, not bytes, and never searches its
 
 **Differences from the TypeScript adapter:** the turn loop is a goroutine that feeds the stream, with a `wake` channel in place of the generator's awaits, so a message that lands while a turn's last events are delivered is still seen (the R1 tests). The fake program is the contract's own (`contract.RunAsFakeCLI`), so `fake-codex.mjs` and Node are not needed; a turn "held" open is a script that plays four lines and then hangs. Lines and limits are counted in bytes, not UTF-16 characters (a 3 MiB event still comes back whole, and an event over `LineMax`, 8 MiB, is skipped without being held). Items are read into typed structs through a `field[T]` that refuses `null`, so an item that lacks a field the adapter reads is skipped, as in TypeScript, and fields it does not declare are ignored. Reset times are read in the local time of the clock the adapter is given (`Options.Now`), and a date that would roll over, an hour above 12 or a minute of 60 or more is refused rather than guessed. `Usage.CostUSD` is nil and `Exact` is false, as in TypeScript.
 
-**Acceptance review, 17 December 2026.** [PR #127](https://github.com/nasraldin/diwan/pull/127) merged the adapter. At `be5cbdc`, the race-enabled Go suite passed all 21 `TestContract` scenarios and the Codex fixtures, including limits. This completes the acceptance cases above. The four opt-in live tests and native Windows run remain separate evidence gaps for retiring the adapter in DIW-977. Keep the originals until those cases have a disposition.
+**Acceptance review, 17 December 2026.** [PR #127](https://github.com/nasraldin/diwan/pull/127) merged the adapter. At `be5cbdc`, the race-enabled Go suite passed all 21 `TestContract` scenarios and the Codex fixtures, including limits. This completes the acceptance cases above. The four opt-in live cases passed separately in TypeScript and Go on macOS during DIW-977. The native Windows run remains open. Keep the originals until those cases have a disposition.
 
 ## DIW-965: Runs
 
@@ -603,6 +603,8 @@ The generated desktop client keeps these HTTP cases as parity references.
 **First increment (17 December 2026).** All five prerequisites have merge and acceptance evidence. The private CLI and workflow packages exported empty objects. Before removal, both passed `loads its entry module` and `is a private ES module package named after its folder`. Those four assertions described only those package manifests and modules. They retire with the packages. No command or workflow ran in either entry point.
 
 The Go CLI has `TestEveryMethodHasACommandAndEveryCommandHasAMethod`. The Go workflow boundary has `TestOnlyTheTemporalPackageImportsTemporal`. The Temporal implementation passed all six `TestConformance` scenarios under the race detector, including restart, cancellation and idempotency. The product workflows remain planned. The lockfile change removes only the two importers. A frozen install, 34 uncached build, typecheck and lint tasks, governance and all 93 diagrams passed.
+
+The [test inventory](../../engineering/diw-977-parity.md) records the remaining work. The schema sample is now in `packages/api-client/testdata`. The Go test pins the embedded breached-password list independently. Historical SQL from `be5cbdc` is archived under `node/internal/store/testdata/legacy-schema` for the PostgreSQL catalog comparison. Applied migrations are unchanged.
 
 ## DIW-978: Kubernetes installation
 
