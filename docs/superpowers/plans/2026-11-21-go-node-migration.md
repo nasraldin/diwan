@@ -81,7 +81,7 @@ The graph records dependencies. The spikes and tooling are complete. DIW-961–9
 
 - Runner reconnect, outbox recovery, worktrees and both adapter contracts passed on macOS. See the DIW-965 verification table for platform limits.
 - DIW-965 covers the desktop HTTP run controls and the packaged node. Check the generated client in Electron before switching clients.
-- Close DIW-975 before switching the desktop in DIW-976. Keep the TypeScript packages until DIW-977 meets all its dependencies. DIW-978 is independent of the desktop cutover.
+- DIW-975 has desktop acceptance evidence below. Keep the TypeScript packages until DIW-977 meets all its dependencies. DIW-978 is independent of the desktop cutover.
 
 
 ```mermaid
@@ -558,6 +558,10 @@ Evidence: `TestContractRoutesMatchTheDesktopClient`, `TestALoopbackOnlyServerDoe
 
 **Evidence on this branch:** A disposable macOS guest adopted an existing socket-only installation, returned authenticated passkey options, enrolled the Go runner and ran an agent CLI fixture in a real Git worktree. After the desktop client disconnected, the API reported the same run running and accepted its stop. The packaged macOS app passed inspection and signature verification, launched in the guest, and installed a healthy node. A second run stayed active after the packaged Electron process exited and the API accepted its stop. In a Windows 11 ARM64 guest, a standard user completed the packaged installer and service-helper credential prompts. The local node answered after Electron exited and the app resumed owner setup on relaunch. [Packaged Windows verification](https://github.com/nasraldin/diwan/pull/131#issuecomment-7424896394). The PR’s native desktop E2E jobs run first-run, post-quit and origin checks on macOS, Linux and Windows.
 
+**Acceptance on 17 December 2026.** The [release matrix for `eb1bd93`](https://github.com/nasraldin/diwan/actions/runs/49788511889) passed all six desktop E2E jobs on macOS, Windows x64 and arm64, Ubuntu x64, Fedora x64 and Linux arm64. On the DIW-965 branch, `pnpm e2e --os linux` ran in a fresh arm64 VM. It passed 137 tests including US-14, “starts a live run through the node and runner, streams events, and survives quit”, checkpoint resume and restart recovery. Two macOS tests and the AppImage test were skipped in that run. A separate Ubuntu arm64 VM built the native AppImage and passed [“opens onboarding and keeps one window when the packaged desktop is relaunched”](../../../apps/desktop/e2e/packaged-linux.e2e.test.ts) with `APP_E2E_APPIMAGE` set.
+
+Both arm64 directory builds (macOS and Linux) reported “Verified packaged appnode and absence of embedded runtimes”. The macOS ad hoc signature passed `codesign --verify --deep --strict`. The [separate Go processes](#diw-965-runs) exercised the Linux package’s node, independently of the Electron suite. The next client change is DIW-976.
+
 ## DIW-976: The desktop main process uses the generated client
 
 **In progress, 14 December 2026.** In [PR #166](https://github.com/nasraldin/diwan/pull/166), the twelve missing operations now have Connect handlers and generated Go, TypeScript and Swift clients. The CLI and MCP use the same method list. The desktop still uses HTTP.
@@ -569,9 +573,9 @@ Evidence: `TestContractRoutesMatchTheDesktopClient`, `TestALoopbackOnlyServerDoe
 
 The [integration tests](../../../node/internal/api/run_rpc_test.go) passed under the Go race detector. The [access tests](../../../node/internal/api/factors_test.go) check the rate limit on registration and recent sign-in for issuing a code or revoking a machine. `TestRunRPCInstallationAccess` checks member refusal and administrator access. `TestRunRPCWithGoRunner` uses the assembled desktop API. It also starts a run outside a Git repository and checks the safe worktree refusal and failed row. The CLI subtest of `TestExternalNodeMigratesAndKeepsItsOwnerAcrossRestart` exposed a missing run service in external mode and passed after both modes began sharing `AssembleRuns`.
 
-A local Go test overlay repeated `TestRunRPCWithGoRunner` against a separate, freshly built `appnode serve --external` on loopback with a disposable database. Reconciliation, stop, start, pause, resume and event pages passed with a Go runner and scripted provider. The overlay is local evidence only. The packaged desktop process still needs its own check.
+A local Go test overlay repeated `TestRunRPCWithGoRunner` against a separate, freshly built `appnode serve --external` on loopback with a disposable database. Reconciliation, stop, start, pause, resume and event pages passed with a Go runner and scripted provider. The overlay is local evidence only. The packaged desktop process check is recorded under DIW-965.
 
-Next, finish DIW-975 and compare the desktop calls with these HTTP cases.
+Next, compare the generated client in Electron with these HTTP cases.
 
 | Existing HTTP operations | Where to check parity |
 |---|---|
