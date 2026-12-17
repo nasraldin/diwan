@@ -1,11 +1,11 @@
-import { ApiError, type RouteDefinition, getAuthStatus, getHealth } from "@diwan/contracts";
+import { ApiError, Health, AuthStatus, getAuthStatus, getHealth } from "@diwan/contracts";
 import {
   InsecureServerUrlError,
   type TailnetStatus,
   resolveServerUrl,
   tailscaleStatus,
 } from "@diwan/runner/transport";
-import type { z } from "zod";
+import { probeNode } from "@diwan/api-client/desktop";
 
 /**
  * The checks behind first-run A2 "On my server" (docs/17): the owner types the server's URL,
@@ -106,32 +106,6 @@ function causeCode(error: unknown): string {
   return "";
 }
 
-/** One answer, parsed with the schema the route documents for its status. */
-export type RouteAnswer<R extends RouteDefinition> = {
-  [S in keyof R["responses"] & number]: {
-    status: S;
-    body: R["responses"][S] extends { schema: infer Schema extends z.ZodType }
-      ? z.output<Schema>
-      : never;
-  };
-}[keyof R["responses"] & number];
-
-/**
- * Calls a parameterless route on `baseUrl` and parses the answer with its contract. `baseUrl`
- * goes through the transport rule ({@link serverUrl}) first, so no request (a password, a setup
- * code) ever leaves on a URL that rule refuses. A network
- * failure, a status the route does not document, or a body that breaks its schema is a
- * {@link ServerConnectionError}; a documented status (errors included) is returned.
- */
-export async function callRoute<R extends RouteDefinition>(
-  baseUrl: string,
-  route: R,
-  body: unknown,
-  options: ServerConnectionOptions = {},
-): Promise<RouteAnswer<R>> {
-  return send(await serverUrl(baseUrl, options.tailnet), route, body, options);
-}
-
 function throwFetchFailure(error: unknown): never {
   const code = causeCode(error);
   if (TLS_CODES.test(code)) {
@@ -143,97 +117,74 @@ function throwFetchFailure(error: unknown): never {
   });
 }
 
-async function readJsonBody(response: Response): Promise<unknown> {
-  try {
-    return await response.json();
-  } catch (error) {
-    // The timeout covers the body too: a server that stalls after its headers is unreachable.
-    if (error instanceof Error && error.name === "TimeoutError") {
-      throw new ServerConnectionError("unreachable", "no answer (timed out)", { cause: error });
-    }
-    throw new ServerConnectionError("not_app_server", `${String(response.status)} without JSON`, {
-      cause: error,
-    });
-  }
-}
-
-/** {@link callRoute} on a URL that already passed {@link serverUrl}; sends no credentials. */
-async function send<R extends RouteDefinition>(
+/** Probe only a verified URL. Keep network and TLS failures distinct from a bad reply. */
+async function send(
   url: string,
-  route: R,
-  body: unknown,
+  route: typeof getAuthStatus | typeof getHealth,
   options: ServerConnectionOptions,
-): Promise<RouteAnswer<R>> {
-  const doFetch = options.fetch ?? fetch;
-  let response: Response;
-  try {
-    response = await doFetch(new URL(route.path, url), {
-      method: route.method,
-      headers: {
-        accept: "application/json",
-        ...(body === undefined ? {} : { "content-type": "application/json" }),
-      },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      // A redirect could move the request off the URL that passed the transport check.
-      redirect: "manual",
-      signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
-    });
-  } catch (error) {
-    throwFetchFailure(error);
-  }
-  const spec = route.responses[response.status];
-  const json = await readJsonBody(response);
-  // The request guard can refuse any route (403 forbidden, docs/03 §2.1), whatever it answers
-  // otherwise: that is a reachable Diwan server that does not accept this host name or origin.
-  if (response.status === 403) {
-    const apiError = ApiError.safeParse(json);
-    if (apiError.success && apiError.data.code === "forbidden") {
-      throw new ServerConnectionError("forbidden", "the server refused this host name or origin");
-    }
-  }
-  if (spec === undefined) {
-    throw new ServerConnectionError(
-      "not_app_server",
-      `unexpected status ${String(response.status)}`,
-    );
-  }
-  const parsed = spec.schema.safeParse(json);
-  if (!parsed.success) {
-    throw new ServerConnectionError(
-      "not_app_server",
-      `${String(response.status)} does not match the contract`,
-    );
-  }
-  return { status: response.status, body: parsed.data } as RouteAnswer<R>;
+) {
+  const signal = AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+  let networkFailure: unknown;
+  const guard = { forbidden: false };
+  const answer = await probeNode(
+    url,
+    route,
+    async (input, init) => {
+      try {
+        const response = await (options.fetch ?? fetch)(input, init);
+        // The host guard runs before Connect and can return a plain ApiError.
+        if (response.status === 403) {
+          const error = ApiError.safeParse(
+            await response
+              .clone()
+              .json()
+              .catch(() => null),
+          );
+          guard.forbidden = error.success && error.data.code === "forbidden";
+        }
+        return response;
+      } catch (error) {
+        networkFailure = error;
+        throw error;
+      }
+    },
+    signal,
+  );
+  if (signal.aborted || networkFailure !== undefined)
+    throwFetchFailure(networkFailure ?? signal.reason);
+  if (guard.forbidden || answer.status === 403)
+    throw new ServerConnectionError("forbidden", "the server refused this host name or origin");
+  return answer;
 }
 
-/**
- * A2's check: URL rule, then `GET /v1/health` (a Diwan server, database up and migrated), then
- * `GET /v1/auth/status` (create the owner, with or without the setup code, or sign in).
- */
+async function readAuth(url: string, options: ServerConnectionOptions) {
+  const status = await send(url, getAuthStatus, options);
+  const auth = AuthStatus.safeParse(status.body);
+  if (status.status !== 200 || !auth.success)
+    throw new ServerConnectionError("not_app_server", "invalid auth status");
+  return auth.data;
+}
+
+export async function authStatus(
+  input: string,
+  options: ServerConnectionOptions = {},
+): Promise<AuthStatus> {
+  return readAuth(await serverUrl(input, options.tailnet), options);
+}
+
+/** A2 verifies the address once before calling GetHealth and GetAuthStatus. */
 export async function checkServer(
   input: string,
   options: ServerConnectionOptions = {},
 ): Promise<ServerCheck> {
-  // One transport check for the whole probe; neither request carries a credential.
   const url = await serverUrl(input, options.tailnet);
-  const health = await send(url, getHealth, undefined, options);
-  if (health.status === 503) {
+  const answer = await send(url, getHealth, options);
+  const health = Health.safeParse(answer.body);
+  if (!health.success) throw new ServerConnectionError("not_app_server", "invalid health response");
+  if (health.data.status !== "ok" || health.data.database !== "up")
     throw new ServerConnectionError("not_ready", "the server's database is down or not migrated");
-  }
-  if (health.status !== 200) {
-    throw new ServerConnectionError("not_app_server", `health answered ${String(health.status)}`);
-  }
-  // `send` already parsed the body with the schema the route documents for 200.
-  const { version } = health.body;
-  const status = await send(url, getAuthStatus, undefined, options);
-  if (status.status !== 200) {
-    throw new ServerConnectionError(
-      "not_app_server",
-      `auth status answered ${String(status.status)}`,
-    );
-  }
-  const auth = status.body;
+  const { version } = health.data;
+  const auth = await readAuth(url, options);
   return auth.ownerExists
     ? { url, version, next: "sign_in" }
     : { url, version, next: "create_owner", setupCodeRequired: auth.setupCodeRequired };

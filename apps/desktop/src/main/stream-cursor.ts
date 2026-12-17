@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { z } from "zod";
 
-import type { StreamCursor } from "./event-stream.js";
+import type { StreamCursor } from "@diwan/api-client/desktop";
 
 const CursorSequence = z.int().nonnegative();
 const CursorFile = z.discriminatedUnion("version", [

@@ -1184,10 +1184,16 @@ describe("first run & sign-in", () => {
     // A Diwan server as the contracts describe it, for Reachable and Owner already exists.
     const appServer = createServer((request, response) => {
       response.setHeader("content-type", "application/json");
-      if (request.url === "/v1/health") {
-        response.end(JSON.stringify({ status: "ok", database: "up", version: "0.1.0" }));
-      } else if (request.url === "/v1/auth/status") {
-        response.end(JSON.stringify({ ownerExists, setupCodeRequired: !ownerExists }));
+      if (request.url === "/app.system.v1.SystemService/GetHealth") {
+        response.end(
+          JSON.stringify({
+            status: "HEALTH_STATUS_OK",
+            database: "DATABASE_STATE_UP",
+            version: "0.1.0",
+          }),
+        );
+      } else if (request.url === "/app.auth.v1.AuthService/GetAuthStatus") {
+        response.end(JSON.stringify({ hasOwner: ownerExists, setupCodeRequired: !ownerExists }));
       } else {
         response.statusCode = 404;
         response.end(JSON.stringify({ code: "not_found", issues: [], retryAfterSeconds: null }));

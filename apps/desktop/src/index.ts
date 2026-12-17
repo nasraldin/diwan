@@ -8,10 +8,9 @@ export * from "./node/status.js";
 export type { DesktopApi } from "./main/api.js";
 export {
   ServerConnectionError,
-  callRoute,
+  authStatus,
   checkServer,
   serverUrl,
-  type RouteAnswer,
   type ServerCheck,
   type ServerConnectionErrorCode,
   type ServerConnectionOptions,

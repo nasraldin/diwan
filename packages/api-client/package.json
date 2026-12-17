@@ -11,7 +11,11 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./openapi.yaml": "./openapi/api.openapi.yaml"
+    "./openapi.yaml": "./openapi/api.openapi.yaml",
+    "./desktop": {
+      "types": "./dist/desktop/index.d.ts",
+      "default": "./dist/desktop/index.js"
+    }
   },
   "files": [
     "dist",
@@ -25,11 +29,12 @@
   },
   "dependencies": {
     "@bufbuild/protobuf": "catalog:",
-    "@connectrpc/connect": "catalog:"
+    "@connectrpc/connect": "catalog:",
+    "@diwan/contracts": "workspace:*",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@bufbuild/protoc-gen-es": "catalog:",
-    "@diwan/contracts": "workspace:*",
     "@diwan/eslint-config": "workspace:*",
     "@types/node": "catalog:",
     "eslint": "catalog:",
