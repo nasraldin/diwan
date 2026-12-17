@@ -13,7 +13,7 @@ export interface StreamCursor {
 }
 export interface EventStreamOptions {
   session: {
-    accessToken(): Promise<string | null>;
+    accessToken(expectedServer: string): Promise<string | null>;
     transportAllowed(url: string): Promise<boolean>;
     ended(reason: "expired" | "locked"): Promise<void>;
   };
@@ -106,14 +106,16 @@ export class EventStream {
     this.request = request;
     const { signal } = request;
     try {
-      const token = await this.options.session.accessToken();
+      const token = await this.options.session.accessToken(base);
       if (
         token !== null &&
         !signal.aborted &&
         (await this.options.session.transportAllowed(base))
       ) {
         const after = this.seq ?? (await this.options.cursor?.load(base).catch(() => null)) ?? 0;
-        if (this.request === request) await this.follow(base, token, after, request);
+        if (this.request !== request) return;
+        this.seq = after;
+        await this.follow(base, token, after, request);
       }
     } catch (error) {
       if (this.request !== request) return;

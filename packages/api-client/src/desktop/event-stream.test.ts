@@ -31,10 +31,11 @@ function stream() {
     transportAllowed: vi.fn(() => Promise.resolve(true)),
     ended,
   };
+  const onEvent = vi.fn();
   const events = new EventStream({
     session,
     onConnected: () => undefined,
-    onEvent: () => undefined,
+    onEvent,
     onMalformed: malformed,
     minBackoffMs: 5,
     maxBackoffMs: 10,
@@ -65,7 +66,7 @@ function stream() {
       ),
   });
   events.setServer(base);
-  return { requests, session, events, malformed };
+  return { requests, session, events, malformed, onEvent };
 }
 
 describe("generated desktop client", () => {
@@ -145,6 +146,48 @@ describe("generated desktop client", () => {
       events.stop();
     }
   });
+  it("cancels a sleeping stream and replays only unseen updates on wake", async () => {
+    const { events, requests, onEvent } = stream();
+    const at = "2026-12-17T08:00:00Z";
+    const payload = {
+      id: "00000000-0000-4000-8000-000000000001",
+      fullName: "Test Owner",
+      preferredName: "Test",
+      email: "test@example.com",
+      passkeys: [],
+      timezone: "UTC",
+      workingHours: { days: [1], start: "09:00", end: "17:00" },
+      updatePreference: "balanced",
+      twoStepEnabled: false,
+      createdAt: at,
+    };
+    const update = (seq: number) => frame({ event: { seq, at, payload, type: "owner.updated" } });
+    events.setLocalFetch(null);
+    events.start();
+    try {
+      await expect.poll(() => requests.length).toBe(1);
+      requests[0]?.send.enqueue(update(9));
+      requests[0]?.send.enqueue(frame({ caughtUp: { lastSeq: "9" } }));
+      await expect.poll(() => events.status().connected).toBe(true);
+      expect(onEvent).not.toHaveBeenCalled();
+      events.suspend();
+      expect(requests[0]?.signal?.aborted).toBe(true);
+      events.resume();
+      await expect.poll(() => requests.length).toBe(2);
+      expect(requests[1]?.body).toContain('"9"');
+      requests[1]?.send.enqueue(update(9));
+      requests[1]?.send.enqueue(update(10));
+      requests[1]?.send.enqueue(frame({ caughtUp: { lastSeq: "10" } }));
+      await expect.poll(() => events.status().connected).toBe(true);
+      expect(onEvent).toHaveBeenCalledTimes(1);
+      events.resume();
+      await expect.poll(() => requests.length).toBe(3);
+      expect(requests[2]?.body).toContain('"10"');
+    } finally {
+      events.stop();
+    }
+  });
+
   it("discards an advanced cursor, validates events and reconnects after EOF", async () => {
     const { requests, events, malformed } = stream();
     events.start();

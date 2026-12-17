@@ -521,7 +521,10 @@ describe("createOwner records 'created here' before it answers (R3-1)", () => {
           },
     );
   }
-  async function make(record: (place: string) => Promise<void>) {
+  async function make(
+    record: (place: string) => Promise<void>,
+    send: typeof fetch = (request) => Promise.resolve(createdResponse(request)),
+  ) {
     const session = new OwnerSession({
       transport: () => Promise.resolve(),
       dataDir: await mkdtemp(join(tmpdir(), "diwan-session-")),
@@ -529,7 +532,7 @@ describe("createOwner records 'created here' before it answers (R3-1)", () => {
       device: () => ({ name: "Mac", platform: "macos", locale: "en" }),
       onChange: () => undefined,
       onOwnerCreated: record,
-      fetch: (request) => Promise.resolve(createdResponse(request)),
+      fetch: send,
     });
     await session.setServer(A.url, "this_mac");
     return session;
@@ -570,6 +573,77 @@ describe("createOwner records 'created here' before it answers (R3-1)", () => {
     expect(checked.every((url) => url === tailnet)).toBe(true);
   });
 
+  it("keeps challenge IDs and credentials private and consumes each challenge once", async () => {
+    const challengeId = randomUUID();
+    const assertion = {
+      id: "dGVzdA",
+      rawId: "dGVzdA",
+      clientExtensionResults: {},
+      type: "public-key" as const,
+      response: { clientDataJSON: "YQ", authenticatorData: "YQ", signature: "YQ" },
+    };
+    const registration = {
+      ...assertion,
+      response: { clientDataJSON: "YQ", attestationObject: "YQ" },
+    };
+    const options = { challenge: "dGVzdA" };
+    const register = {
+      ...options,
+      rp: { name: "Diwan" },
+      user: { id: "YQ", name: "Owner", displayName: "Owner" },
+      pubKeyCredParams: [{ alg: -7, type: "public-key" }],
+    };
+    const challenges: unknown[] = [];
+    const session = await make(
+      () => Promise.resolve(),
+      (request, init) => {
+        const url = request instanceof Request ? request.url : request.toString();
+        if (url.endsWith("Options"))
+          return Promise.resolve(
+            Response.json({
+              challenge: {
+                challengeId,
+                options: url.includes("Registration") ? register : options,
+              },
+            }),
+          );
+        if (url.endsWith("Passkey")) {
+          const body = JSON.parse(typeof init?.body === "string" ? init.body : "{}") as {
+            challengeId: unknown;
+          };
+          challenges.push(body.challengeId);
+        }
+        if (url.endsWith("/AddPasskey"))
+          return Promise.resolve(
+            Response.json({
+              passkey: {
+                id: "YQ",
+                name: "Mac",
+                publicKey: "YQ",
+                deviceType: "singleDevice",
+                createdAt: new Date().toISOString(),
+              },
+            }),
+          );
+        return Promise.resolve(createdResponse(request));
+      },
+    );
+    expect(await session.passkeySignInOptions()).toEqual({ ok: true, options });
+    expect(await session.signInWithPasskey(assertion)).toEqual({ ok: true });
+    expect(await session.signInWithPasskey(assertion)).toMatchObject({
+      ok: false,
+      code: "bad_request",
+    });
+    expect(await session.accessToken(B.url)).toBeNull();
+    expect(await session.passkeyRegistrationOptions()).toEqual({ ok: true, options: register });
+    expect(await session.addPasskey(registration)).toEqual({ ok: true });
+    expect(await session.addPasskey(registration)).toMatchObject({
+      ok: false,
+      code: "bad_request",
+    });
+    expect(challenges).toEqual([challengeId, challengeId]);
+  });
+
   it("writes the record for this place before answering ok", async () => {
     const recorded: string[] = [];
     const session = await make(async (place) => {
@@ -577,7 +651,11 @@ describe("createOwner records 'created here' before it answers (R3-1)", () => {
       recorded.push(place);
     });
     const outcome = await session.createOwner(input, null);
-    expect(outcome).toMatchObject({ ok: true });
+    expect(outcome).toEqual({ ok: true, recoveryCodes: created.recoveryCodes.codes });
+    expect(session.state()).toEqual({
+      status: "signed_in",
+      ownerName: created.owner.preferredName,
+    });
     expect(recorded).toEqual(["this_mac"]);
   });
 

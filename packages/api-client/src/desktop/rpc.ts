@@ -1,4 +1,3 @@
-import type { getHealth, getAuthStatus } from "@diwan/contracts";
 import { type DescMethodUnary, type JsonValue, fromJson } from "@bufbuild/protobuf";
 import type { Transport } from "@connectrpc/connect";
 import {
@@ -7,6 +6,8 @@ import {
   RecoveryCodeSet,
   getOwner,
   type RouteDefinition,
+  type getHealth,
+  type getAuthStatus,
 } from "@diwan/contracts";
 import { z } from "zod";
 import { toContractJson } from "../contract-json.js";

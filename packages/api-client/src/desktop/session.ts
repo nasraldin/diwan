@@ -420,7 +420,6 @@ export class OwnerSession {
     return { ok: true, options };
   }
 
-  /** B1b: adds the passkey the page created for the last registration challenge. */
   /**
    * Ten new recovery codes; the old ones stop working (step-up: a sign-in in the last 10
    * minutes, else `reauth_required`). First run uses it when the codes shown at B1 were lost.
@@ -431,6 +430,7 @@ export class OwnerSession {
     return { ok: false, ...this.failure(answer) };
   }
 
+  /** B1b: adds the passkey the page created for the last registration challenge. */
   async addPasskey(response: RegistrationResponseJSON): Promise<PasskeyOutcome> {
     const challengeId = this.challenges.get("register");
     if (challengeId === undefined) {
@@ -515,12 +515,14 @@ export class OwnerSession {
   }
 
   /** A valid access token, refreshed when it is about to expire; null when signed out. */
-  async accessToken(): Promise<string | null> {
+  async accessToken(expectedServer?: string): Promise<string | null> {
+    if (expectedServer !== undefined && expectedServer !== this.serverUrl) return null;
+    const generation = this.generation;
     if (this.stored === null) return null;
     if (this.access === null || this.access.expiresAt - Date.now() < 60_000) {
       if (!(await this.refresh())) return null;
     }
-    return this.access?.token ?? null;
+    return generation === this.generation ? (this.access?.token ?? null) : null;
   }
 
   /**
