@@ -41,7 +41,7 @@ func Interceptors(log *slog.Logger, authn Authenticator, limits *RateLimiter) []
 		errorsInterceptor(log, now),
 		accessInterceptor(authn, limits),
 		policyInterceptor(),
-		validate.NewServerInterceptor(),
+		validate.NewServerInterceptor(validate.WithValidator(requestValidator{})),
 	}
 }
 

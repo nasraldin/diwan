@@ -6,7 +6,6 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"strings"
 
 	"buf.build/go/protovalidate"
 	"connectrpc.com/connect/v2"
@@ -477,8 +476,7 @@ func (h *contract) startRun(w http.ResponseWriter, r *http.Request) {
 		if err != nil || protojson.Unmarshal(raw, &req) != nil {
 			return nil, Problem(connect.CodeInvalidArgument, CodeBadRequest)
 		}
-		req.Title, req.Prompt = strings.TrimSpace(req.Title), strings.TrimSpace(req.Prompt)
-		if err := protovalidate.Validate(&req); err != nil {
+		if err := (requestValidator{}).Validate(&req); err != nil {
 			return nil, startValidationProblem(err)
 		}
 		return h.runs.Start(ctx, startInput(&req))
