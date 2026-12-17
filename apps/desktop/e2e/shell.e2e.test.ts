@@ -1201,13 +1201,18 @@ describe("desktop shell", () => {
       })
       .toBe(true);
 
-    // The desktop's event stream can reconnect before the machine has sent its hello.
+    await waitForRunner(restartStartedAt);
+  });
+
+  // The desktop can reconnect or show a paused run before the runner's new hello.
+  async function waitForRunner(restartStartedAt: number): Promise<void> {
     await expect
       .poll(
         async () => {
           const { runners } = RunnerList.parse(await apiJson("/v1/runners"));
           const runner = runners.find(({ id }) => id === daemon?.machine.runnerId);
           return (
+            daemon?.state === "online" &&
             runner?.state === "online" &&
             Date.parse(runner.lastHeartbeatAt ?? "") >= restartStartedAt
           );
@@ -1215,7 +1220,7 @@ describe("desktop shell", () => {
         { timeout: 60_000 },
       )
       .toBe(true);
-  });
+  }
 
   async function startFixtureRun(title: string, prompt: string): Promise<string> {
     const { runners } = (await apiJson("/v1/runners")) as { runners: { id: string }[] };
@@ -1726,7 +1731,9 @@ describe("desktop shell", () => {
       .getByText("Working on task", { exact: true })
       .waitFor();
     await daemon?.stop();
+    const restartStartedAt = Date.now();
     daemon = await startRunner();
+    await waitForRunner(restartStartedAt);
     await page.getByText("Run paused", { exact: true }).waitFor({ timeout: 30_000 });
     await page.getByRole("button", { name: "Stop", exact: true }).click();
     await page.getByText("Stopped", { exact: true }).first().waitFor({ timeout: 30_000 });

@@ -12,16 +12,11 @@ describe("breached-password list", () => {
   const data = lines.filter((l) => !l.startsWith("#"));
 
   it("keeps the TypeScript list byte-identical to the reviewed Go data", () => {
-    expect(
-      text ===
-        readFileSync(
-          new URL(
-            "../../../../node/internal/auth/data/breached-passwords.sha256.txt",
-            import.meta.url,
-          ),
-          "utf8",
-        ),
-    ).toBe(true);
+    const goList = new URL(
+      "../../../../node/internal/auth/data/breached-passwords.sha256.txt",
+      import.meta.url,
+    );
+    expect(text).toBe(readFileSync(goList, "utf8"));
   });
 
   it("the data file has 1,212 unique sorted SHA-256 lines and the credit header", () => {
