@@ -190,3 +190,58 @@ func TestNullsAndOmissionsBothWays(t *testing.T) {
 		t.Error("a role outside owner, admin, member, viewer was accepted")
 	}
 }
+
+// The legacy entity suite removes the first field of each valid sample.
+// Pin the field by name so a JSON key reorder cannot change the test.
+func TestEntityRejectsMissingField(t *testing.T) {
+	validator, err := protovalidate.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := load(t)
+	for _, name := range f.Entities {
+		t.Run(name, func(t *testing.T) {
+			for _, sample := range f.Fixtures {
+				if sample.Schema == name {
+					checkMissingField(t, validator, name, sample.JSON)
+					return
+				}
+			}
+			t.Fatal("missing entity sample")
+		})
+	}
+}
+
+func checkMissingField(t *testing.T, validator protovalidate.Validator, name string, sample json.RawMessage) {
+	t.Helper()
+	field := "id"
+	switch name {
+	case "SetupChecklist", "WorkspaceCodeHostDefaults":
+		field = "workspaceId"
+	case "ProjectClone":
+		field = "projectId"
+	case "RunEvent", "UsageRecord":
+		field = "runId"
+	case "Setting":
+		field = "key"
+	}
+	var data map[string]json.RawMessage
+	if err := json.Unmarshal(sample, &data); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := data[field]; !ok {
+		t.Fatalf("sample has no %s", field)
+	}
+	delete(data, field)
+	raw, err := json.Marshal(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := message(t, name).New().Interface()
+	if err := UnmarshalJSON(raw, m); err != nil {
+		t.Fatal(err)
+	}
+	if validator.Validate(m) == nil {
+		t.Errorf("accepted an entity without %s", field)
+	}
+}
