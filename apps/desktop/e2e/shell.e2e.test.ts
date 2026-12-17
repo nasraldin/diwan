@@ -1157,7 +1157,7 @@ describe("desktop shell", () => {
     const api = processes.getByRole("row").filter({ hasText: copy["system.apiStatus"] });
     await banner.waitFor({ state: "detached", timeout: 30_000 });
     await controlNode(dataDir, "stop");
-    let restartStartedAt = 0;
+    let restartStartedAt: number;
     try {
       await banner.waitFor({ timeout: 30_000 });
       await page.getByRole("heading", { name: "Running now" }).waitFor();
