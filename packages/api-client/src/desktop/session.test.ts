@@ -507,8 +507,11 @@ describe("createOwner records 'created here' before it answers (R3-1)", () => {
     timezone: "Asia/Dubai",
   };
 
+  function requestUrl(request: Parameters<typeof fetch>[0]) {
+    return request instanceof Request ? request.url : request.toString();
+  }
   function createdResponse(request: Parameters<typeof fetch>[0]) {
-    const url = request instanceof Request ? request.url : request.toString();
+    const url = requestUrl(request);
     return Response.json(
       url.endsWith("/GetOwner")
         ? { owner: created.owner }
@@ -524,11 +527,12 @@ describe("createOwner records 'created here' before it answers (R3-1)", () => {
   async function make(
     record: (place: string) => Promise<void>,
     send: typeof fetch = (request) => Promise.resolve(createdResponse(request)),
+    vault?: { dataDir: string; protector: MemoryKeyProtector },
   ) {
     const session = new OwnerSession({
       transport: () => Promise.resolve(),
-      dataDir: await mkdtemp(join(tmpdir(), "diwan-session-")),
-      protector: new MemoryKeyProtector(),
+      dataDir: vault?.dataDir ?? (await mkdtemp(join(tmpdir(), "diwan-session-"))),
+      protector: vault?.protector ?? new MemoryKeyProtector(),
       device: () => ({ name: "Mac", platform: "macos", locale: "en" }),
       onChange: () => undefined,
       onOwnerCreated: record,
@@ -537,6 +541,102 @@ describe("createOwner records 'created here' before it answers (R3-1)", () => {
     await session.setServer(A.url, "this_mac");
     return session;
   }
+
+  it("saves the session before retrying a profile read without spending another recovery code", async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), "diwan-session-"));
+    const protector = new MemoryKeyProtector();
+    let attempts = 0;
+    let reads = 0;
+    let saved = false;
+    const session = await make(
+      () => Promise.resolve(),
+      async (request) => {
+        if (requestUrl(request).endsWith("/SignInWithRecoveryCode")) attempts++;
+        if (requestUrl(request).endsWith("/GetOwner") && ++reads === 1) {
+          const file = await readFile(join(dataDir, "session.bin"));
+          saved = (await protector.decrypt(file)).plainText.includes(created.tokens.refreshToken);
+          throw new TypeError("offline");
+        }
+        return createdResponse(request);
+      },
+      { dataDir, protector },
+    );
+    expect(await session.signInWithRecoveryCode("ABCDE-FGHJK")).toEqual({ ok: true });
+    expect(saved).toBe(true);
+    expect(attempts).toBe(1);
+    expect(reads).toBe(2);
+    expect(session.state()).toEqual({ status: "signed_in", ownerName: "Nasr" });
+  });
+
+  it("returns the original recovery codes during a profile outage and restores the session after restart", async () => {
+    const vault = {
+      dataDir: await mkdtemp(join(tmpdir(), "diwan-session-")),
+      protector: new MemoryKeyProtector(),
+    };
+    const session = await make(
+      () => Promise.resolve(),
+      (request) =>
+        requestUrl(request).endsWith("/GetOwner")
+          ? Promise.reject(new TypeError("offline"))
+          : Promise.resolve(createdResponse(request)),
+      vault,
+    );
+    expect(await session.createOwner(input, null)).toEqual({
+      ok: true,
+      recoveryCodes: created.recoveryCodes.codes,
+    });
+    expect(session.state()).toEqual({ status: "signed_in", ownerName: input.preferredName });
+    const calls: string[] = [];
+    const restored = await make(
+      () => Promise.resolve(),
+      (request) => {
+        calls.push(requestUrl(request).split("/").at(-1) ?? "");
+        return Promise.resolve(
+          requestUrl(request).endsWith("/Refresh")
+            ? Response.json({ tokens: tokens("r") })
+            : createdResponse(request),
+        );
+      },
+      vault,
+    );
+    expect(calls).toEqual(["Refresh", "GetOwner"]);
+    expect(restored.state()).toEqual({ status: "signed_in", ownerName: "Nasr" });
+  });
+
+  it("does not revive a locked session on a profile read", async () => {
+    const session = await make(
+      () => Promise.resolve(),
+      (request) =>
+        Promise.resolve(
+          requestUrl(request).endsWith("/GetOwner")
+            ? problem(401, "session_locked")
+            : createdResponse(request),
+        ),
+    );
+    expect(await session.signInWithPassword(input.password)).toMatchObject({ ok: false });
+    expect(session.state()).toMatchObject({ status: "signed_out", reason: "locked" });
+    expect(await session.accessToken()).toBeNull();
+  });
+
+  it("does not retry the profile on a different server after moving", async () => {
+    const requests: string[] = [];
+    const session = await make(
+      () => Promise.resolve(),
+      async (request) => {
+        const url = requestUrl(request);
+        requests.push(url);
+        if (url.endsWith("/GetOwner")) {
+          await session.setServer(B.url, B.place);
+          throw new TypeError("offline");
+        }
+        return createdResponse(request);
+      },
+    );
+    expect(await session.signInWithRecoveryCode("ABCDE-FGHJK")).toMatchObject({ ok: false });
+    expect(requests).toHaveLength(2);
+    expect(requests.every((url) => url.startsWith(A.url))).toBe(true);
+    expect(await session.accessToken()).toBeNull();
+  });
 
   it("sends no password or setup code when the transport rule refuses the server now", async () => {
     // A2 passed while Tailscale ran; it stopped before B1. Nothing may leave on plain http.

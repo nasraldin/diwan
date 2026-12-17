@@ -7,6 +7,7 @@ import {
   listDevices,
   listRunEvents,
   listRuns,
+  startRun,
   getRun,
   createRunnerEnrollment,
   enrollRunner,
@@ -54,6 +55,36 @@ describe("desktop Connect transport", () => {
       server.closeAllConnections();
       server.close();
     }
+  });
+  it("keeps field paths and safe translation keys for locally rejected requests", async () => {
+    const send = vi.fn(() => Promise.resolve(Response.json({})));
+    const transport = nodeTransport(base, send);
+    const body = {
+      runnerId: id,
+      providerAccountId: id,
+      folder: "relative",
+      title: "run",
+      prompt: "work",
+    };
+    const refusal = (path: string[], message: string) => ({
+      status: 400,
+      body: { code: "bad_request", issues: [{ path, message }], retryAfterSeconds: null },
+    });
+    expect(await callRpc(transport, startRun, { body }, signal())).toEqual(
+      refusal(["body", "folder"], "validation.absolutePath"),
+    );
+    expect(await callRpc(transport, getRun, { params: { runId: "bad" } }, signal())).toEqual(
+      refusal(["params", "runId"], "validation.issue.invalid_format"),
+    );
+    expect(
+      await callRpc(
+        transport,
+        listRunEvents,
+        { params: { runId: id }, query: { limit: 0 } },
+        signal(),
+      ),
+    ).toEqual(refusal(["query", "limit"], "validation.issue.too_small"));
+    expect(send).not.toHaveBeenCalled();
   });
   it("validates parameters and never invokes registration or unknown methods", async () => {
     const send = vi.fn(() => Promise.resolve(Response.json({})));

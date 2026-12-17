@@ -4,7 +4,7 @@ import {
   Device,
   SignInResult,
   RecoveryCodeSet,
-  getOwner,
+  ApiIssue,
   type RouteDefinition,
   type getHealth,
   type getAuthStatus,
@@ -17,7 +17,7 @@ import type { ApiAnswer } from "./api-shapes.js";
 import type { RouteInput } from "./session.js";
 import { failure, rpcFailure, nodeTransport } from "./transport.js";
 
-export const SignedIn = SignInResult.pick({ tokens: true, deviceKey: true, owner: true }).extend({
+export const SignedIn = SignInResult.pick({ tokens: true, deviceKey: true }).extend({
   device: Device.pick({ id: true }),
 });
 export type SignedIn = z.infer<typeof SignedIn>;
@@ -86,16 +86,29 @@ function responseBody(operation: string, value: Record<string, unknown>): unknow
   }
 }
 
-function requestBody(route: RouteDefinition, input: RouteInput): JsonValue {
-  const body = route.body?.parse(input.body) as Record<string, unknown> | undefined;
-  const fields = {
-    ...body,
-    ...route.query?.parse(input.query ?? {}),
-    ...route.params?.parse(input.params ?? {}),
-  };
+function requestBody(
+  route: RouteDefinition,
+  input: RouteInput,
+): { body: JsonValue } | { error: ApiAnswer } {
+  const fields: Record<string, unknown> = {};
+  for (const part of ["body", "query", "params"] as const) {
+    const parsed = route[part]?.safeParse(part === "body" ? input.body : (input[part] ?? {}));
+    if (!parsed) continue;
+    if (!parsed.success) {
+      const issues = parsed.error.issues.map((issue) => ({
+        path: [part, ...issue.path.map(String)],
+        message:
+          ApiIssue.shape.message.safeParse(issue.message).data ?? `validation.issue.${issue.code}`,
+      }));
+      return {
+        error: { status: 400, body: { code: "bad_request", issues, retryAfterSeconds: null } },
+      };
+    }
+    Object.assign(fields, parsed.data);
+  }
   // First-account creation always registers a new device.
   if (route.operationId === "createOwner") delete fields["credential"];
-  return fields as JsonValue;
+  return { body: fields as JsonValue };
 }
 
 async function invoke(
@@ -123,19 +136,9 @@ const signIn = z.object({
   recoveryCodes: z.array(z.string()),
 });
 
-async function signedAnswer(
-  transport: Transport,
-  raw: unknown,
-  signal: AbortSignal,
-  created: boolean,
-): Promise<ApiAnswer> {
+function signedAnswer(raw: unknown, created: boolean): ApiAnswer {
   const signed = signIn.parse(raw);
-  // The generated sign-in only contains the new credentials. Read the owner
-  // with that same transport, never with a subsequently selected server.
-  const owner = await callRpc(transport, getOwner, {}, signal, signed.tokens.accessToken);
-  if (owner.status !== 200) return failure(503, "unavailable");
   const result = {
-    owner: owner.body,
     device: { id: signed.deviceId },
     deviceKey: signed.deviceKey || null,
     tokens: signed.tokens,
@@ -164,16 +167,12 @@ export async function callRpc(
   const operation = route.operationId;
   const method = pageMethods.get(operation) ?? authMethods.get(operation);
   if (!method) return failure(403, "forbidden");
-  let body: JsonValue;
+  const request = requestBody(route, input);
+  if ("error" in request) return request.error;
   try {
-    body = requestBody(route, input);
-  } catch {
-    return failure(400, "bad_request");
-  }
-  try {
-    const value = await invoke(transport, method, body, signal, token);
+    const value = await invoke(transport, method, request.body, signal, token);
     if (method.output.fields.some((field) => field.localName === "signIn"))
-      return await signedAnswer(transport, value["signIn"], signal, operation === "createOwner");
+      return signedAnswer(value["signIn"], operation === "createOwner");
     if (operation === "signOut") return { status: 200, body: null };
     const result = responseBody(operation, value);
     const status = responseStatus(route, value);

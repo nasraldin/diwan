@@ -84,6 +84,7 @@ flowchart LR
   main --> local
   local --> node
   main -->|"guarded IPC and sleep events"| client
+  client -->|"save credentials before reading the profile"| vault["Encrypted session.bin<br/>device key and refresh token"]
   client --> socket
   client -->|"verified address"| remote["Remote Go node"]
   socket --> node

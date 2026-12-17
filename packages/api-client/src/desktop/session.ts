@@ -4,6 +4,8 @@ import { join } from "node:path";
 
 import {
   ApiError,
+  Owner,
+  getOwner,
   type AuthenticationResponseJSON,
   type DeviceCredential,
   type DeviceInfo,
@@ -60,6 +62,7 @@ const Stored = z.object({
   /** Null while signed out. */
   refreshToken: z.string().min(1).nullable(),
   ownerName: z.string(),
+  profilePending: z.boolean().optional(),
   /**
    * Where the credential belongs: "this_mac" (the embedded API, whatever port it has) or the
    * server's URL. A credential is never sent to another place. Files from DIW-113 had no
@@ -251,7 +254,8 @@ export class OwnerSession {
     const generation = this.generation;
     this.checkingSaved = true;
     try {
-      await this.refresh();
+      if ((await this.refresh()) && generation === this.generation && this.stored.profilePending)
+        await this.readProfile(generation);
     } finally {
       this.checkingSaved = false;
     }
@@ -289,6 +293,7 @@ export class OwnerSession {
 
   private async finishCreatedOwner(
     result: CreateOwnerResult,
+    preferredName: string,
     generation: number,
   ): Promise<CreateOwnerOutcome> {
     try {
@@ -299,7 +304,7 @@ export class OwnerSession {
       this.unansweredCreate = this.place;
       return { ok: false, code: "internal", issues: [], retryAfterSeconds: null };
     }
-    await this.useSignIn(result, generation);
+    await this.useSignIn(result, generation, preferredName);
     if (generation !== this.generation) return { ...this.moved(), issues: [] };
     return { ok: true, recoveryCodes: result.recoveryCodes.codes };
   }
@@ -359,7 +364,11 @@ export class OwnerSession {
     );
     if (generation !== this.generation) return { ...this.moved(), issues: [] };
     if (answer.status === 201) {
-      return this.finishCreatedOwner(CreateOwnerResult.parse(answer.body), generation);
+      return this.finishCreatedOwner(
+        CreateOwnerResult.parse(answer.body),
+        input.preferredName,
+        generation,
+      );
     }
     const refusal = this.failure(answer);
     const lostEarlier = this.unansweredCreate !== null && this.unansweredCreate === this.place;
@@ -455,7 +464,7 @@ export class OwnerSession {
     if (generation !== this.generation) return this.moved();
     if (answer.status === 200) {
       await this.useSignIn(SignInResult.parse(answer.body), generation);
-      if (generation !== this.generation) return this.moved();
+      if (generation !== this.generation || !this.stored) return this.moved();
       return { ok: true };
     }
     const { code, retryAfterSeconds } = this.failure(answer);
@@ -470,7 +479,8 @@ export class OwnerSession {
   /** Keeps a new sign-in: the device credential, the refresh token and the access token. */
   private async useSignIn(
     result: SignInResult,
-    generation: number = this.generation,
+    generation: number,
+    ownerName = this.ownerName ?? "",
   ): Promise<void> {
     const credential: DeviceCredential = {
       deviceId: result.device.id,
@@ -480,16 +490,50 @@ export class OwnerSession {
       version: 1,
       credential,
       refreshToken: result.tokens.refreshToken,
-      ownerName: result.owner.preferredName,
+      ownerName,
       place: this.place ?? "this_mac",
-      // Touch ID credentials are bound to this device (a synced passkey has no device).
-      passkeyHere: result.owner.passkeys.some(
-        (passkey) => passkey.deviceId === result.device.id || passkey.deviceType === "multiDevice",
-      ),
+      profilePending: true,
+      passkeyHere: this.credential?.deviceId === credential.deviceId && this.passkeyHere,
     };
+    // A one-use recovery code has already been spent. Keep the credentials before
+    // making another request, even if the profile has to wait until restart.
     if (!(await this.save(stored, generation)) || generation !== this.generation) return;
     this.useTokens(result.tokens);
-    this.set({ status: "signed_in", ownerName: result.owner.preferredName });
+    await this.readProfile(generation);
+    if (generation === this.generation && this.stored?.credential === credential)
+      this.set({ status: "signed_in", ownerName: this.stored.ownerName });
+  }
+
+  private async readProfile(generation: number): Promise<void> {
+    const credential = this.stored?.credential;
+    let answer = await this.call(getOwner, {});
+    if (
+      answer.status >= 500 &&
+      generation === this.generation &&
+      this.stored?.credential === credential
+    )
+      answer = await this.call(getOwner, {});
+    const stored = this.stored;
+    if (
+      answer.status !== 200 ||
+      generation !== this.generation ||
+      !stored ||
+      stored.credential !== credential
+    )
+      return;
+    const owner = Owner.parse(answer.body);
+    await this.save(
+      {
+        ...stored,
+        profilePending: false,
+        ownerName: owner.preferredName,
+        passkeyHere: owner.passkeys.some(
+          (passkey) =>
+            passkey.deviceId === credential.deviceId || passkey.deviceType === "multiDevice",
+        ),
+      },
+      generation,
+    );
   }
 
   /** An error answer as the page sees it: the code, its validation issues and when to retry. */
