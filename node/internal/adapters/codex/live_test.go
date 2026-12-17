@@ -161,7 +161,8 @@ trust_level = "trusted"
 		t.Fatal("the control write in the workspace failed")
 	}
 	result := string(readFile(t, r.Workdir, "result"))
-	if !strings.Contains(result, filepath.Join(outside, "agent")) || !(strings.Contains(result, "Operation not permitted") || strings.Contains(result, "Permission denied")) {
+	denied := strings.Contains(result, "Operation not permitted") || strings.Contains(result, "Permission denied")
+	if !denied || !strings.Contains(result, filepath.Join(outside, "agent")) {
 		t.Fatal("missing sandbox denial for the outside write")
 	}
 	entries, err := os.ReadDir(outside)
