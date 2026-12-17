@@ -9,7 +9,7 @@ flowchart TB
   subgraph mac["The owner's Mac"]
     subgraph app["Diwan.app (Electron)"]
       renderer["Renderer<br/>React UI"]
-      main["Main process<br/>IPC, session, event stream"]
+      main["Main process<br/>IPC and generated client"]
     end
     node["appnode service<br/>API, PostgreSQL, local socket"]
     runner["Go runner<br/>supervised by appnode"]
@@ -18,7 +18,7 @@ flowchart TB
   end
 
   renderer -- "preload IPC" --> main
-  main -- "On this Mac: owner status, HTTP and WebSocket on the local socket" --> node
+  main -- "On this Mac: Connect calls and StreamEvents on the local socket" --> node
   main -- "installs or finds; quit does not stop" --> node
   node --> kc
   node -- "starts enrolled runner" --> runner

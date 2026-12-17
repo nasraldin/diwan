@@ -11,6 +11,7 @@ import {
   clipboard,
   dialog,
   ipcMain,
+  powerMonitor,
   safeStorage,
   session,
 } from "electron";
@@ -23,7 +24,7 @@ import { showAboutWindow, showUpdatesUnavailable } from "./about-window.js";
 import { CONNECTION_CHANNELS, SESSION_CHANNELS, WINDOW_CHANNELS } from "./channels.js";
 import { copyWithExpiry } from "./clipboard.js";
 import { Connections } from "./connection.js";
-import { EventStream } from "./event-stream.js";
+import { EventStream } from "@diwan/api-client/desktop";
 import {
   pageGuard,
   registerConnectionIpc,
@@ -383,10 +384,19 @@ if (!app.requestSingleInstanceLock()) {
       SESSION_CHANNELS.streamStatus,
       guard(() => stream.status()),
     );
+    powerMonitor.on("suspend", () => {
+      stream.suspend();
+    });
+    powerMonitor.on("resume", () => {
+      stream.resume();
+    });
+    app.once("will-quit", () => {
+      stream.stop();
+    });
     const pointAt = (url: string | null, place: string | null) => {
       const socket = place === "this_mac" ? running.socketPath() : null;
       ownerSession.setLocalSocket(socket);
-      stream.setLocalSocket(socket);
+      stream.setLocalFetch(socket === null ? null : (running.socketFetch() ?? null));
       void ownerSession.setServer(url, place).catch((error: unknown) => {
         running.logger.error({ err: error }, "session restore failed");
       });

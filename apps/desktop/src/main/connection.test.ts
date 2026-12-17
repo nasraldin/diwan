@@ -85,8 +85,10 @@ describe("Connections (first run A2)", () => {
     const remote = { ownerExists: true, setupCodeRequired: false };
     const { connections } = setup({
       saved: { kind: "this_mac" },
-      localFetch: () => Promise.resolve(Response.json(local)),
-      remoteFetch: () => Promise.resolve(Response.json(remote)),
+      localFetch: () =>
+        Promise.resolve(Response.json({ hasOwner: local.ownerExists, setupCodeRequired: false })),
+      remoteFetch: () =>
+        Promise.resolve(Response.json({ hasOwner: remote.ownerExists, setupCodeRequired: false })),
     });
     await connections.start();
     expect(await connections.authStatus()).toEqual(local);

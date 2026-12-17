@@ -73,7 +73,7 @@ Both local and external nodes serve the same run and machine RPCs. [RunService](
 
 A refused run command includes the recognised machine reason and its translation key. The RPC omits the original machine message, which can contain local paths.
 
-The stores cover the whole installation. These RPCs require an unlocked owner or administrator session, except when registering a machine with its one-use enrolment code and public key. The node rate-limits registration attempts by address. Issuing a code and revoking a machine also require sign-in within the last ten minutes. The desktop still uses the HTTP routes until DIW-976 switches clients.
+The stores cover the whole installation. These RPCs require an unlocked owner or administrator session, except when registering a machine with its one-use enrolment code and public key. The node rate-limits registration attempts by address. Issuing a code and revoking a machine also require sign-in within the last ten minutes. The desktop uses the generated Connect client (DIW-976). Only the runner calls `EnrollRunner`.
 
 ## Command line
 

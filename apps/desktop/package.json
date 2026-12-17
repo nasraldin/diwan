@@ -53,6 +53,7 @@
   "main": "dist/main/main.js",
   "productName": "Diwan",
   "dependencies": {
+    "@diwan/api-client": "workspace:*",
     "@diwan/contracts": "workspace:*",
     "@diwan/runner": "workspace:*",
     "pino": "catalog:",

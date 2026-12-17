@@ -1,10 +1,10 @@
-import { AuthStatus, getAuthStatus } from "@diwan/contracts";
+import type { AuthStatus } from "@diwan/contracts";
 
 import {
   type ServerCheck,
   ServerConnectionError,
   type ServerConnectionOptions,
-  callRoute,
+  authStatus,
   checkServer,
 } from "../server-connection/server-connection.js";
 import type { ConnectionState, ServerCheckOutcome } from "./api-shapes.js";
@@ -117,8 +117,7 @@ export class Connections {
         overSocket === undefined
           ? this.options.server
           : { ...this.options.server, fetch: overSocket };
-      const answer = await callRoute(url, getAuthStatus, undefined, server);
-      return answer.status === 200 ? AuthStatus.parse(answer.body) : null;
+      return await authStatus(url, server);
     } catch (error) {
       if (error instanceof ServerConnectionError) return null;
       throw error;

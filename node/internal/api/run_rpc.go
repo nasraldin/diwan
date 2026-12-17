@@ -6,7 +6,9 @@ import (
 	"net/http"
 	"strings"
 
+	"buf.build/go/protovalidate"
 	"connectrpc.com/connect/v2"
+	"google.golang.org/protobuf/proto"
 
 	"node/internal/auth"
 	domainv1 "node/internal/gen/app/domain/v1"
@@ -103,8 +105,20 @@ func (s runRPC) StartRun(ctx context.Context, req *runsv1.StartRunRequest) (*run
 	return &runsv1.StartRunResponse{Run: record.Run}, nil
 }
 
+// The desktop contract trims these fields before applying length limits.
+// Both the HTTP route and the Connect interceptor run this same validator.
+type requestValidator struct{}
+
+func (requestValidator) Validate(msg proto.Message, opts ...protovalidate.ValidationOption) error {
+	if req, ok := msg.(*runsv1.StartRunRequest); ok {
+		req.Title = strings.TrimSpace(req.Title)
+		req.Prompt = strings.TrimSpace(req.Prompt)
+	}
+	return protovalidate.Validate(msg, opts...)
+}
+
 func startInput(req *runsv1.StartRunRequest) runs.StartInput {
-	return runs.StartInput{RunnerID: req.GetRunnerId(), ProviderAccountID: req.GetProviderAccountId(), Folder: req.GetFolder(), Title: strings.TrimSpace(req.GetTitle()), Prompt: strings.TrimSpace(req.GetPrompt())}
+	return runs.StartInput{RunnerID: req.GetRunnerId(), ProviderAccountID: req.GetProviderAccountId(), Folder: req.GetFolder(), Title: req.GetTitle(), Prompt: req.GetPrompt()}
 }
 
 func runProblem(err error) error {

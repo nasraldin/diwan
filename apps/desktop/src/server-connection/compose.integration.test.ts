@@ -5,13 +5,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import type { RecoveryCodeSignInRequest } from "@diwan/contracts";
-import { SignInResult, signInWithRecoveryCode } from "@diwan/contracts";
+import { DeviceList, listDevices } from "@diwan/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { MemoryKeyProtector } from "../../test/helpers.js";
 import { OwnerSession } from "../main/session.js";
-import { callRoute, checkServer, serverUrl } from "./server-connection.js";
+import { checkServer, serverUrl } from "./server-connection.js";
 
 /**
  * DIW-115 end to end on real Docker: the Compose stack in deploy/ comes up with one command,
@@ -629,18 +628,16 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
       next: "sign_in",
     });
     // A recovery code is an HMAC under the secret key: it works only if the key came along too.
-    const signIn = await callRoute(
-      second.url,
-      signInWithRecoveryCode,
-      {
-        recoveryCode: recoveryCodes[0] ?? "",
-        device: { name: "Layla’s iPhone", platform: "ios", locale: "en" },
-        credential: null,
-      } satisfies RecoveryCodeSignInRequest,
-      {},
-    );
-    expect(signIn.status).toBe(200);
-    expect(SignInResult.parse(signIn.body).device.platform).toBe("ios");
+    const phone = new OwnerSession({
+      dataDir: await mkdtemp(join(tmpdir(), "diwan-compose-phone-")),
+      protector: new MemoryKeyProtector(),
+      device: () => ({ name: "Layla’s iPhone", platform: "ios", locale: "en" }),
+      onChange: () => undefined,
+    });
+    await phone.setServer(second.url, second.url);
+    expect(await phone.signInWithRecoveryCode(recoveryCodes[0] ?? "")).toEqual({ ok: true });
+    const devices = DeviceList.parse((await phone.call(listDevices, {})).body);
+    expect(devices.devices.map((device) => device.platform)).toContain("ios");
     const described = JSON.parse(
       await second.temporal([
         "workflow",

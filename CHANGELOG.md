@@ -144,6 +144,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Changed
 
+- The desktop reconnects when your computer wakes and picks up run updates you missed. If your profile takes longer to load after you sign in, you won’t need another recovery code ([#172](https://github.com/nasraldin/diwan/pull/172)).
 - Desktop and Windows Store builds use the application ID `com.nasraldin.diwan`. [Compose upgrades](deploy/README.md) require renaming the old `DIWAN_*` settings to `APP_*` and rebuilding the server image. Startup reports obsolete Compose settings before the backup service starts ([#142](https://github.com/nasraldin/diwan/pull/142)).
 
 - The terminal follows the app's theme ([#52](https://github.com/nasraldin/diwan/pull/52)).

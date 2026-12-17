@@ -564,7 +564,7 @@ Both arm64 directory builds (macOS and Linux) reported “Verified packaged appn
 
 ## DIW-976: The desktop main process uses the generated client
 
-**In progress, 14 December 2026.** In [PR #166](https://github.com/nasraldin/diwan/pull/166), the twelve missing operations now have Connect handlers and generated Go, TypeScript and Swift clients. The CLI and MCP use the same method list. The desktop still uses HTTP.
+**Service work, 14 December 2026.** In [PR #166](https://github.com/nasraldin/diwan/pull/166), the twelve missing operations now have Connect handlers and generated Go, TypeScript and Swift clients. The CLI and MCP use the same method list. The desktop used the HTTP compatibility routes at that point.
 
 | Service | Methods | Local evidence |
 |---|---|---|
@@ -575,14 +575,22 @@ The [integration tests](../../../node/internal/api/run_rpc_test.go) passed under
 
 A local Go test overlay repeated `TestRunRPCWithGoRunner` against a separate, freshly built `appnode serve --external` on loopback with a disposable database. Reconciliation, stop, start, pause, resume and event pages passed with a Go runner and scripted provider. The overlay is local evidence only. The packaged desktop process check is recorded under DIW-965.
 
-Next, compare the generated client in Electron with these HTTP cases.
+The generated desktop client keeps these HTTP cases as parity references.
 
 | Existing HTTP operations | Where to check parity |
 |---|---|
 | Seven run operations covering list, detail, events, start, pause, resume and stop | [Run handlers](../../../node/internal/api/contract.go), `TestHTTPRunEventPages` and `TestDesktopRunControlsWhenMachineDisconnects` |
 | Five operations covering enrolment codes, runner registration, listing, revocation and provider accounts | [Runner handlers](../../../node/internal/api/runners.go), `TestRunnerEnrollmentHTTP` and `TestRunnerRevocationAndAccountsHTTP` |
 
-Compare the remaining desktop calls with the generated methods and `TestContractRoutesMatchTheDesktopClient`. Keep the current HTTP path until the replacement can handle the same requests and resume streams.
+**Desktop client, 17 December 2026 (`75dee05`).** [The client](../../../packages/api-client/src/desktop/index.ts) owns sign-in, device credentials, refresh, validated unary calls and event replay. Electron supplies the transport and key protector. The node still serves compatibility routes for other callers.
+
+- [Generated route tests](../../../packages/api-client/src/desktop/event-stream.test.ts) check all 20 operations and reject auth, streaming, registration and inherited keys. [Session tests](../../../packages/api-client/src/desktop/session.test.ts) check that only recovery codes and public state reach the page after account creation. The Electron test “serves the renderer from the app origin and denies dangerous permissions” checks direct access to files and the local node.
+- [Electron integration](../../../apps/desktop/e2e/shell.e2e.test.ts) at `9a411a8` passed all 119 shell cases. “replays the owner change missed during sleep without exposing session credentials” sends Electron suspend and resume signals around a real node update. It checks the two public session fields, disconnection, no delivery during suspension and one update after reconnect.
+- [Socket tests](../../../apps/desktop/src/node/socket.test.ts) exercise suspend and wake on a Unix socket, resuming at 5 after loading 3 and delivering sequence 6 once. Stream tests cover offline refresh, stale credentials, invalid events, cursor reset, locked or expired sessions and EOF.
+- A separate Linux arm64 Go node and Go runner with a scripted CLI exercised all seven run calls, including checkpoint and resume after the paused event, and cancellation. The generated client issued the enrolment code, listed machines and accounts, revoked the machine and signed in with a recovery code. The Go runner performed registration. This was a local process check in a disposable VM.
+- [Session tests](../../../packages/api-client/src/desktop/session.test.ts) check that the desktop saves the encrypted device credential and refresh token before reading the profile. A temporary failure retries only the profile. If both reads fail, the desktop keeps the session and retries the profile after a successful refresh on restart. First-account creation still returns the original recovery codes. A lock or a server change prevents the old profile from restoring access.
+- `TestRunStartLengthParity` checks that HTTP and Connect trim the title and prompt before checking their lengths. The desktop validates requests locally and returns the field path and a translation key for each invalid field.
+- [Transport tests](../../../packages/api-client/src/desktop/rpc.test.ts) check remote responses, redirects, invalid requests, run queries and device dates. The client requests identity encoding so Fetch and Connect never decompress the same reply twice.
 
 **Outcome:** session, refresh and stream code leave the main process. **Depends on:** DIW-975. **Size:** M. **Files:** `apps/desktop/src/main`, `packages/api-client`. **Acceptance cases:** the page still cannot reach the network and never holds a token; the route allow-list is generated from the schema; the stream resumes after sleep and wake.
 

@@ -432,6 +432,47 @@ describe("desktop shell", () => {
     expect(permissions).toEqual({ notification: "denied", clipboard: "refused" });
   });
 
+  it("replays the owner change missed during sleep without exposing session credentials", async () => {
+    if (!app) throw new Error("Electron did not start");
+    const connected = () =>
+      page.evaluate(
+        async () => (await (globalThis as unknown as AppWindow).app.api.streamStatus()).connected,
+      );
+    await expect.poll(connected, { timeout: 15000 }).toBe(true);
+    const keys = await page.evaluate(async () =>
+      Object.keys(await (globalThis as unknown as AppWindow).app.session.get()).sort(),
+    );
+    expect(keys).toEqual(["ownerName", "status"]);
+    const watch = await page.evaluateHandle(() => {
+      const updates: number[] = [];
+      const unsubscribe = (globalThis as unknown as AppWindow).app.api.onEvent((event) => {
+        if (event.type === "owner.updated" && event.payload.timezone === "UTC")
+          updates.push(event.seq);
+      });
+      return { updates, unsubscribe };
+    });
+    const changeZone = (timezone: string) =>
+      apiJson("/v1/owner", { method: "PATCH", body: JSON.stringify({ timezone }) });
+    try {
+      await app.evaluate(({ powerMonitor }) => powerMonitor.emit("suspend"));
+      try {
+        await expect.poll(connected).toBe(false);
+        await changeZone("UTC");
+        expect(await watch.evaluate((state) => state.updates.length)).toBe(0);
+      } finally {
+        await app.evaluate(({ powerMonitor }) => powerMonitor.emit("resume"));
+      }
+      await expect.poll(connected, { timeout: 15000 }).toBe(true);
+      await expect.poll(() => watch.evaluate((state) => state.updates.length)).toBe(1);
+    } finally {
+      await watch.evaluate((state) => {
+        state.unsubscribe();
+      });
+      await watch.dispose();
+      await changeZone(OWNER.timezone);
+    }
+  });
+
   it("rotates recovery codes on the node and removes them when the dialog is dismissed", async () => {
     const copy = catalogs.en;
     const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });

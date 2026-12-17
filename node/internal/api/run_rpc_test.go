@@ -265,3 +265,34 @@ func TestRunRPCAndHTTPAfterRevocation(t *testing.T) {
 		t.Fatal("ended run accepted further controls")
 	}
 }
+
+// A missing machine distinguishes a valid request (404) from a validation
+// refusal (400) without starting work or writing any runs.
+func TestRunStartLengthParity(t *testing.T) {
+	n := newNode(t)
+	token := n.signUpOwner(t).GetTokens().GetAccessToken()
+	desktop := desktopClient{base: n.url, token: token}
+	client, _ := rpcClients(n)
+	ctx := as(t.Context(), token)
+	id := uuid.NewString()
+	title, prompt := strings.Repeat("a", 200), strings.Repeat("b", 20000)
+	for _, tc := range []struct {
+		name, title, prompt string
+		status              int
+		code                string
+	}{
+		{"padded limits", " " + title + "\t", "\n" + prompt + " ", 404, CodeNotFound},
+		{"long title", title + "a", prompt, 400, CodeBadRequest},
+		{"long prompt", title, prompt + "b", 400, CodeBadRequest},
+		{"blank title", "  ", prompt, 400, CodeBadRequest},
+		{"blank prompt", title, "\t", 400, CodeBadRequest},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			req := &runsv1.StartRunRequest{RunnerId: id, ProviderAccountId: id, Folder: "/repo", Title: tc.title, Prompt: tc.prompt}
+			desktop.request(t, "POST", "/v1/runs", map[string]string{"runnerId": id, "providerAccountId": id, "folder": req.Folder, "title": tc.title, "prompt": tc.prompt}, tc.status)
+			if _, err := client.StartRun(ctx, req); codeOf(err) != tc.code {
+				t.Fatalf("Connect got %s, want %s", codeOf(err), tc.code)
+			}
+		})
+	}
+}

@@ -7,13 +7,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 
-import { createOwner as createOwnerRoute } from "@diwan/contracts";
 import type { TailnetStatus } from "@diwan/runner/transport";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
   ServerConnectionError,
-  callRoute,
+  authStatus,
   type ServerConnectionErrorCode,
   checkServer,
   serverUrl,
@@ -52,14 +51,17 @@ async function serve(handler: Handler): Promise<string> {
 const appLike =
   (health: number, auth: { ownerExists: boolean; setupCodeRequired: boolean }): Handler =>
   (request, response) => {
-    if (request.url === "/v1/health") {
-      json(response, health, {
-        status: health === 200 ? "ok" : "unavailable",
-        database: health === 200 ? "up" : "down",
+    if (request.url === "/app.system.v1.SystemService/GetHealth") {
+      json(response, 200, {
+        status: health === 200 ? "HEALTH_STATUS_OK" : "HEALTH_STATUS_UNAVAILABLE",
+        database: health === 200 ? "DATABASE_STATE_UP" : "DATABASE_STATE_DOWN",
         version: "0.0.0",
       });
-    } else if (request.url === "/v1/auth/status") {
-      json(response, 200, auth);
+    } else if (request.url === "/app.auth.v1.AuthService/GetAuthStatus") {
+      json(response, 200, {
+        hasOwner: auth.ownerExists,
+        setupCodeRequired: auth.setupCodeRequired,
+      });
     } else {
       json(response, 404, { code: "not_found", issues: [], retryAfterSeconds: null });
     }
@@ -159,9 +161,9 @@ describe("checkServer", () => {
     const answering: typeof fetch = (input) => {
       const url = input instanceof Request ? input.url : input.toString();
       urls.push(url);
-      const body = url.endsWith("/v1/health")
-        ? { status: "ok", database: "up", version: "0.0.0" }
-        : { ownerExists: true, setupCodeRequired: false };
+      const body = url.endsWith("/app.system.v1.SystemService/GetHealth")
+        ? { status: "HEALTH_STATUS_OK", database: "DATABASE_STATE_UP", version: "0.0.0" }
+        : { hasOwner: true, setupCodeRequired: false };
       return Promise.resolve(Response.json(body));
     };
     await expect(
@@ -172,8 +174,8 @@ describe("checkServer", () => {
     ).resolves.toMatchObject({ url: "http://100.101.102.103:4310", next: "sign_in" });
     expect(asked).toBe(1);
     expect(urls).toEqual([
-      "http://100.101.102.103:4310/v1/health",
-      "http://100.101.102.103:4310/v1/auth/status",
+      "http://100.101.102.103:4310/app.system.v1.SystemService/GetHealth",
+      "http://100.101.102.103:4310/app.auth.v1.AuthService/GetAuthStatus",
     ]);
   });
 
@@ -268,42 +270,18 @@ describe("checkServer", () => {
   });
 });
 
-describe("callRoute", () => {
-  const body = {
-    fullName: "Layla Haddad",
-    preferredName: "Layla",
-    email: "layla@example.com",
-    timezone: "Asia/Dubai",
-    password: "correct horse battery staple",
-    device: { name: "Layla’s MacBook", platform: "macos", locale: "en" },
-    credential: null,
-    setupCode: "ABCD-EFGH-JKMN",
-  };
-
-  it("never sends a body (a password, a setup code) to a URL the transport rule refuses", async () => {
-    const calls: string[] = [];
-    const recording: typeof fetch = (input) => {
-      calls.push(input instanceof Request ? input.url : input.toString());
-      return Promise.reject(new Error("must not be called"));
-    };
-    expect(
-      await failure(
-        callRoute("http://diwan.lan:4310", createOwnerRoute, body, {
-          fetch: recording,
-          tailnet: noTailscale,
-        }),
-      ),
-    ).toBe("insecure_url");
-    expect(calls).toEqual([]);
-  });
-
-  it("returns a documented refusal with its ApiError", async () => {
-    const url = await serve((_request, response) => {
-      json(response, 403, { code: "setup_code_required", issues: [], retryAfterSeconds: null });
-    });
-    await expect(callRoute(url, createOwnerRoute, body)).resolves.toEqual({
-      status: 403,
-      body: { code: "setup_code_required", issues: [], retryAfterSeconds: null },
-    });
-  });
+it("never probes an unverified address even for a saved server", async () => {
+  const calls: string[] = [];
+  expect(
+    await failure(
+      authStatus("http://diwan.lan:4310", {
+        fetch: () => {
+          calls.push("sent");
+          return Promise.reject(new Error("unexpected request"));
+        },
+        tailnet: noTailscale,
+      }),
+    ),
+  ).toBe("insecure_url");
+  expect(calls).toEqual([]);
 });
