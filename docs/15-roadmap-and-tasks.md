@@ -14,7 +14,7 @@ Legend: **S** ≤ ½ day · **M** ≤ 2 days · **L** must be split before work 
 
 Reviewed on 14 December 2026 against `main` at `19b2937`. Phase 1 remains open. The [desktop beta](https://github.com/nasraldin/diwan/releases/tag/v0.1.0-beta.82) ships installers and packages for macOS, Windows and Linux. The [release run 49145625074](https://github.com/nasraldin/diwan/actions/runs/49145625074) passed all six desktop E2E jobs. Stable promotion remains pending.
 
-The Go node serves both the desktop and Compose. The older TypeScript packages remain until DIW-977. Earlier test results below apply to the implementation they name. A merged port still needs its own acceptance evidence.
+The Go node serves both the desktop and Compose. DIW-977 removed the empty CLI and workflow packages. The TypeScript server, runner, contracts, policy and adapters remain for parity work. Earlier test results below apply to the implementation they name. A merged port still needs its own acceptance evidence.
 
 | Area / task | Source state | Evidence and limits |
 |---|---|---|
@@ -29,7 +29,7 @@ The Go node serves both the desktop and Compose. The older TypeScript packages r
 | Server deployment (DIW-115, DIW-974) | Implemented | [Compose and backup/restore guide](../deploy/README.md). The API image is the Go node. The stack was started, backed up, restored and reached by the desktop's A2 check on 23 November 2026 with the opt-in suite (`DIWAN_COMPOSE_TEST=1`, 12 tests); The hosted Compose job enables integration tests with `APP_COMPOSE_TEST=1`. |
 | Policy engine (DIW-401, DIW-967) | Go node + TypeScript package | `node/internal/policy` ports `decide()`, P03 `Authorise`/`ValidateGrant`, and the API gate for procedures registered with `SetGatedProcedure` (DIW-967). `packages/policy` remains until DIW-977. Run routes still need policy enforcement (DIW-703, DIW-402 and DIW-403). |
 | Catalog validation (DIW-512) | Implemented | `packages/i18n/src/{validate,icu,context,skeleton}.ts` and shared format fixtures. Runtime text editing/publishing and language packs (DIW-513–516) remain planned. |
-| Workflows, code hosts and main CLI | Scaffold only; Go node CLI started | `apps/workflows/src/index.ts`, `packages/codehosts/src/index.ts`, `apps/cli/src/index.ts` export empty surfaces. The node's `appnode` command line covers every schema method plus offline commands (`node/internal/cli`, DIW-971); `apps/cli` remains until DIW-977. The separate `diwan-runner` CLI is implemented. |
+| Workflows, code hosts and main CLI | Go engine and CLI built | `node/internal/flows` provides the Temporal implementation (DIW-968). Product workflows remain planned. The `appnode` CLI covers every schema method and offline commands (DIW-971). The legacy `diwan-runner` CLI remains. Only `packages/codehosts` is a scaffold in this group. |
 | Board and projects | Partial interface | `screens/board.tsx` presents live runs as cards. In `screens/new-project.tsx`, creation is available only in preview. Work items, project provisioning and their APIs remain pending. |
 | Assistant, mobile/web clients, notification service and Notch | Planned | Contracts/designs exist for portions of these features. `apps/ios`, `apps/web`, `apps/android`, `packages/assistant`, `packages/notch-geometry` and `packages/notch-native` do not exist yet. Auth notifications are recorded by `apps/server/src/auth/notify.ts`; general routing/delivery is pending. |
 

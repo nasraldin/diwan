@@ -19,7 +19,7 @@ This table includes both implemented and planned technology choices. Installed d
 | Identity (Go node, being built) | Passwords: **argon2id** from `golang.org/x/crypto` 0.59.0 (`argon2`), with the TypeScript server's parameters (64 MiB, 3 passes, 4 lanes) and PHC format; NFC from `golang.org/x/text` 0.44.0 (`unicode/norm`). The node's connection pool is `pgxpool` (pgx 5.13.0). The breached-password list is the TypeScript server's file, embedded (`node/internal/auth`). Passkeys: **go-webauthn 0.18.2** (`github.com/go-webauthn/webauthn`; CBOR through `fxamacker/cbor/v2` 2.9.4), with the TypeScript server's settings (discoverable, user verification required, no attestation, only the configured origins) and a counter that must move up; TOTP (RFC 6238, HMAC-SHA-1, 6 digits, 30 s), recovery-code hashing (HKDF and HMAC-SHA-256) and AES-256-GCM for secrets on the standard library | DIW-956, DIW-957 |
 | Supervisor (Go node, being built) | `node/internal/supervisor`: process identity (exact argument vector and start time) through **gopsutil 4.26.10** (`github.com/shirou/gopsutil/v4`) on macOS, Linux and Windows; the data-folder lock through `flock` (macOS, Linux) and an unshared lock file via **golang.org/x/sys 0.50.0** (Windows); PostgreSQL from the pinned build (`supervisor/pgdist`, shared with the store's tests) started with `pg_ctl` so it outlives the node | ADR-0023 point 3; DIW-969 |
 | Database | **PostgreSQL + Drizzle ORM** (driver `pg`; `drizzle-kit` generates migrations) | Relational state + append-only events; `LISTEN/NOTIFY` wakes the event stream ([03 §2.1](03-architecture.md)) |
-| Orchestration | **Temporal** (TypeScript SDK) | Durable workflows, timers, signals for approvals, retries — ADR-0002 |
+| Orchestration | **Temporal** (Go SDK) | Durable workflows, timers, signals for approvals, retries — ADR-0002 |
 | Orchestration (Go node, being built) | **Temporal server 1.32.2** as a library in the node's process, on two databases of the node's PostgreSQL, with the **Go SDK 1.50.0** (API 1.63.5), behind `node/internal/flows` (the only package that may import Temporal; `flows/temporal`). Every Temporal port requires mutual TLS with certificates made in memory at each start; the frontend serves no HTTP. OpenTelemetry 1.45.0 comes with it; Temporal holds it below the 1.47 fix of GHSA-q7gw-24fr-5p69 (owner's decision pending, PR #93) | ADR-0026 points 1–6; DIW-949 (inside the node), DIW-968 |
 | Policy | Own TS rules engine → Cedar later | ADR-0005 |
 | Auth (current owner model) | **argon2id** from `node:crypto` (passwords, `m=65536,t=3,p=4`), **`@simplewebauthn/server`** 14.1.0 (passkeys/Touch ID; the only auth dependency), TOTP (RFC 6238) on `node:crypto`, **AES-256-GCM** from `node:crypto` for secrets kept at rest (TOTP secrets, code-host tokens), rotating refresh tokens | Single owner, strong defaults, one dependency — [ADR-0014](adr/0014-owner-account-and-device-sessions.md) |
@@ -56,11 +56,9 @@ A folder followed by a task key does not exist yet; that task creates it.
 diwan/
 ├─ apps/
 │  ├─ server/          # Fastify API, WebSocket, notifications, GitHub/Telegram webhooks
-│  ├─ workflows/       # Temporal workflows + server-side activities
 │  ├─ runner/          # Runner daemon (runs activities on dev machines)
 │  ├─ desktop/         # Electron shell; the node on this Mac is appnode (src/node, DIW-975)
 │  ├─ web/             # Browser build of the UI (DIW-503)
-│  ├─ cli/             # `diwan` CLI
 │  ├─ ios/             # SwiftUI app for iPhone + iPad (Xcode project; DIW-303)
 │  └─ android/         # Kotlin + Compose app (Phase 6, on hold)
 ├─ packages/
@@ -76,7 +74,7 @@ diwan/
 │  ├─ tokens/          # Design tokens generated from the Figma variables (CSS vars, TS constants, + swift/ DesignTokens)
 │  ├─ eslint-config/   # Shared ESLint flat config (tooling only, not shipped)
 │  └─ skills/          # Built-in Diwan skills (DIW-501)
-├─ node/               # The Go node: cmd/appnode and internal/<area> (DIW-952; migration plan layout)
+├─ node/               # The Go node: cmd/appnode, internal/cli, internal/flows and other internal packages (DIW-952; migration plan layout)
 ├─ proto/              # The Protocol Buffers contract: buf.yaml, generation templates, app/<area>/v1 (DIW-953)
 ├─ brand/              # Logo SVG/PNG
 ├─ deploy/             # docker-compose.yaml, server Dockerfile, Temporal config, backups (deploy/README.md)

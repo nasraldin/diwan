@@ -16,7 +16,7 @@ flowchart LR
 
   subgraph control["Control plane: the authority for work, policy and approvals"]
     server["API server<br/>built"]
-    wf["Workflow worker<br/>apps/workflows · scaffold"]
+    wf["Workflow worker<br/>product workflows planned"]
     temporal["Temporal service<br/>started, no workflows"]
     policy["Policy engine<br/>packages/policy · built, not yet called"]
     assistant["Assistant service<br/>planned"]
@@ -63,7 +63,7 @@ flowchart LR
 | Container | Responsibility | Technology | Owns | Talks to | If it fails |
 |---|---|---|---|---|---|
 | API server | Accepts every authoritative change; serves clients and runners | Fastify, Zod contracts | Nothing itself: state is in PostgreSQL | Clients (HTTPS, WebSocket), runners (WebSocket), PostgreSQL | Clients reconnect and replay the event log from their last `seq`; runners replay their outbox |
-| Workflow worker | Runs the durable workflows: task, dispatcher, approval, cooldown, provisioning | Temporal TypeScript SDK | Workflow code; history is in Temporal | Temporal, policy engine, `RunnerHub` in the server, connectors | Temporal resumes workflows from history after a restart |
+| Workflow worker | Runs the durable workflows: task, dispatcher, approval, cooldown, provisioning | Go engine in `node/internal/flows/temporal` | Workflow code; history is in Temporal | Temporal, policy engine, `RunnerHub` in the server, connectors | Temporal resumes workflows from history after a restart |
 | Temporal service | Durable timers, retries and workflow history | Temporal open-source server; `start-dev` on the desktop | Workflow history, in its own PostgreSQL databases | Workflow worker | Workflows wait; no state is lost. Production operation still needs evidence (P01, P44) |
 | Policy engine | Decides Off, Ask, Notify or Auto for an action | Pure TypeScript | Nothing: rules are stored in PostgreSQL | Called in process by the worker, the server and the runner | Cannot fail open: an invalid input is a refusal |
 | PostgreSQL | The one operational authority | PostgreSQL, Drizzle | Work, runs, policies, approvals, assignments, the event log | Server, Temporal | Nothing is accepted; health turns 503 |
@@ -76,7 +76,7 @@ Open decisions that keep parts of this diagram **proposed**: the Neo4j edition, 
 
 ## Supervision components (planned)
 
-How the control plane assigns and verifies work. Sources: [03 §2.2](../03-architecture.md#22-workflow-engine-appsworkflows-temporal), [05 §5](../05-agentic-scrumban.md#5-who-picks-the-next-task), [06 §6](../06-agents-and-providers.md#6-failover), [07 §6](../07-settings-and-policies.md#6-policy-engine). Tasks: DIW-210, DIW-213, DIW-401–406; P03–P06.
+How the control plane assigns and verifies work. Sources: [03 §2.2](../03-architecture.md#22-workflow-engine-temporal), [05 §5](../05-agentic-scrumban.md#5-who-picks-the-next-task), [06 §6](../06-agents-and-providers.md#6-failover), [07 §6](../07-settings-and-policies.md#6-policy-engine). Tasks: DIW-210, DIW-213, DIW-401–406; P03–P06.
 
 ```mermaid
 flowchart TB
