@@ -36,4 +36,4 @@ packages/api-client/src/gen/
 packages/api-client/openapi/
 
 # Written by packages/contracts' proto-parity test (pnpm --filter @diwan/contracts proto-fixture).
-packages/contracts/fixtures/
+packages/api-client/testdata/

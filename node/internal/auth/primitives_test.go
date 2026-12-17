@@ -1,8 +1,9 @@
 package auth
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -119,14 +120,13 @@ func TestBreachedPasswordList(t *testing.T) {
 			t.Fatal("lookup")
 		}
 	})
-	// While the TypeScript server exists, both read the same list.
-	t.Run("the list is the TypeScript server's, byte for byte", func(t *testing.T) {
-		ts, err := os.ReadFile("../../../apps/server/data/breached-passwords.sha256.txt")
-		if err != nil {
-			t.Skip("the TypeScript server is gone: nothing to compare with")
-		}
-		if string(ts) != breachedList {
-			t.Fatal("node/internal/auth/data differs from apps/server/data: copy it again")
+	// Pin the original NCSC file including its credit. Review source and licence
+	// changes before updating this digest, even after the legacy server is gone.
+	t.Run("the embedded list matches the reviewed source file", func(t *testing.T) {
+		const want = "9257b316e48a7975699944356289914a6ce6caf0cf52291c9e579c0b6dc21af0"
+		sum := sha256.Sum256([]byte(breachedList))
+		if hex.EncodeToString(sum[:]) != want {
+			t.Fatal("the reviewed breached-password data changed")
 		}
 	})
 }

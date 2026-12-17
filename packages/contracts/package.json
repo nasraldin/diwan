@@ -15,13 +15,11 @@
       "types": "./dist/brand.d.ts",
       "default": "./dist/brand.js"
     },
-    "./openapi.json": "./openapi/openapi.json",
-    "./proto-parity.json": "./fixtures/proto-parity.json"
+    "./openapi.json": "./openapi/openapi.json"
   },
   "files": [
     "dist",
-    "openapi",
-    "fixtures"
+    "openapi"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

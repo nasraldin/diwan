@@ -11,6 +11,19 @@ describe("breached-password list", () => {
   const lines = text.split("\n").filter((l) => l !== "");
   const data = lines.filter((l) => !l.startsWith("#"));
 
+  it("keeps the TypeScript list byte-identical to the reviewed Go data", () => {
+    expect(
+      text ===
+        readFileSync(
+          new URL(
+            "../../../../node/internal/auth/data/breached-passwords.sha256.txt",
+            import.meta.url,
+          ),
+          "utf8",
+        ),
+    ).toBe(true);
+  });
+
   it("the data file has 1,212 unique sorted SHA-256 lines and the credit header", () => {
     expect(text).toContain("CC BY 4.0");
     expect(data).toHaveLength(1212);

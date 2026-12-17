@@ -20,7 +20,7 @@ import (
 	identityv1 "node/internal/gen/app/identity/v1"
 )
 
-// fixture is packages/contracts/fixtures/proto-parity.json, written from packages/contracts by
+// fixture is packages/api-client/testdata/proto-parity.json, written from packages/contracts by
 // its proto-parity test: the lists the schema must cover and every sample as Zod writes it.
 type fixture struct {
 	Entities              []string `json:"entities"`
@@ -38,7 +38,7 @@ const domain = "app.domain.v1."
 
 func load(t *testing.T) fixture {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "packages", "contracts", "fixtures", "proto-parity.json"))
+	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "packages", "api-client", "testdata", "proto-parity.json"))
 	if err != nil {
 		t.Fatal(err)
 	}

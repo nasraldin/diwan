@@ -6,7 +6,6 @@ import {
   getOption,
 } from "@bufbuild/protobuf";
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 
 import * as api from "./index.js";
@@ -18,7 +17,7 @@ import {
   ValidationMessage,
 } from "@diwan/contracts";
 
-/** packages/contracts/fixtures/proto-parity.json: what the schema must cover, and Zod's samples. */
+/** packages/api-client/testdata/proto-parity.json: what the schema must cover, and Zod's samples. */
 interface ParityFixture {
   entities: string[];
   runEventTypes: string[];
@@ -27,10 +26,7 @@ interface ParityFixture {
 }
 
 const fixture = JSON.parse(
-  readFileSync(
-    createRequire(import.meta.url).resolve("@diwan/contracts/proto-parity.json"),
-    "utf8",
-  ),
+  readFileSync(new URL("../testdata/proto-parity.json", import.meta.url), "utf8"),
 ) as ParityFixture;
 
 const registry = createRegistry(
