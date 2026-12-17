@@ -404,7 +404,7 @@ New cases: `TestRedactor` ("counts characters, not bytes, and never searches its
 
 **Differences from the TypeScript adapter:** the turn loop is a goroutine that feeds the stream, with a `wake` channel in place of the generator's awaits, so a message that lands while a turn's last events are delivered is still seen (the R1 tests). The fake program is the contract's own (`contract.RunAsFakeCLI`), so `fake-codex.mjs` and Node are not needed; a turn "held" open is a script that plays four lines and then hangs. Lines and limits are counted in bytes, not UTF-16 characters (a 3 MiB event still comes back whole, and an event over `LineMax`, 8 MiB, is skipped without being held). Items are read into typed structs through a `field[T]` that refuses `null`, so an item that lacks a field the adapter reads is skipped, as in TypeScript, and fields it does not declare are ignored. Reset times are read in the local time of the clock the adapter is given (`Options.Now`), and a date that would roll over, an hour above 12 or a minute of 60 or more is refused rather than guessed. `Usage.CostUSD` is nil and `Exact` is false, as in TypeScript.
 
-**Not done:** the four live tests, a Windows run and retiring `packages/adapters/src/codex` (DIW-977, with the rest of the TypeScript adapters).
+**Acceptance review, 17 December 2026.** [PR #127](https://github.com/nasraldin/diwan/pull/127) merged the adapter. At `be5cbdc`, the race-enabled Go suite passed all 21 `TestContract` scenarios and the Codex fixtures, including limits. This completes the acceptance cases above. The four opt-in live tests and native Windows run remain separate evidence gaps for retiring the adapter in DIW-977. Keep the originals until those cases have a disposition.
 
 ## DIW-965: Runs
 
@@ -593,6 +593,8 @@ The generated desktop client keeps these HTTP cases as parity references.
 - [Transport tests](../../../packages/api-client/src/desktop/rpc.test.ts) check remote responses, redirects, invalid requests, run queries and device dates. The client requests identity encoding so Fetch and Connect never decompress the same reply twice.
 
 **Outcome:** session, refresh and stream code leave the main process. **Depends on:** DIW-975. **Size:** M. **Files:** `apps/desktop/src/main`, `packages/api-client`. **Acceptance cases:** the page still cannot reach the network and never holds a token; the route allow-list is generated from the schema; the stream resumes after sleep and wake.
+
+**Merge evidence, 17 December 2026.** [PR #172](https://github.com/nasraldin/diwan/pull/172) merged as `be5cbdc`. Its tree matches the verified `133f3e8` tree. Local runs passed all 53 workspace tasks, 137 API client tests, 140 macOS and 138 Linux desktop cases, the Linux AppImage case separately and all 12 Compose deployment and recovery cases. The native About and hidden-window tests ran on macOS. The hosted coverage jobs lost their runners, so these results refer to local verification.
 
 ## DIW-977: Retire the TypeScript back end
 
