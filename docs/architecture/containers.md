@@ -28,7 +28,10 @@ flowchart LR
 
   policy["Policy engine<br/>packages/policy<br/>built, not called by any app"]
 
-  desktop -- "HTTPS + session token;<br/>event stream over WebSocket" --> server
+  node["Go node<br/>appnode"]
+  desktop -- "Generated Connect client<br/>unary calls and StreamEvents" --> node
+  node --> pg
+  runner -- "runner channel" --> node
   ios -.-> server
   web -.-> server
   cli -.-> server

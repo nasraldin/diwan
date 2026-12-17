@@ -20,7 +20,7 @@ flowchart TB
   end
 
   subgraph node["Node: one Go binary, runs with no window"]
-    api["API<br/>Connect including RunService and RunnerService<br/>Desktop HTTP routes"]
+    api["API<br/>Connect including RunService and RunnerService<br/>HTTP compatibility routes"]
     policy["Policy engine"]
     flows["Workflow interface"]
     sup["Supervisor and<br/>component registry"]
@@ -34,7 +34,7 @@ flowchart TB
   runner["Runner role<br/>agents, terminals, environments"]
 
   cli -->|"Local socket or Windows named pipe, or remote API"| api
-  desktop -->|"Current HTTP client"| api
+  desktop -->|"Generated Connect client and StreamEvents"| api
   notch --> api
   web --> api
   mobile --> api

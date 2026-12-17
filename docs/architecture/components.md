@@ -77,12 +77,15 @@ flowchart TB
 flowchart LR
   main["main.ts<br/>starts LocalNode on this Mac"]
   local["local-node.ts<br/>status, install or start"]
-  socket["socket.ts<br/>HTTP and WebSocket on the local socket"]
+  client["@diwan/api-client/desktop<br/>session, refresh, generated routes and StreamEvents"]
+  socket["socket.ts<br/>streaming HTTP on the local socket or pipe"]
   node["appnode<br/>service; quit does not stop it"]
 
   main --> local
   local --> node
-  main --> socket
+  main -->|"guarded IPC and sleep events"| client
+  client --> socket
+  client -->|"verified address"| remote["Remote Go node"]
   socket --> node
 ```
 

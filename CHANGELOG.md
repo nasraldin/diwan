@@ -151,7 +151,8 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
-- Starting a run now requires an absolute folder path. If the machine refuses the run, the desktop can show why ([#171](https://github.com/nasraldin/diwan/pull/171)).
+- The desktop reconnects when your computer wakes and picks up run updates you missed ([DIW-976](https://github.com/nasraldin/diwan/pulls?q=is%3Apr+head%3Acodex%2Fdiw-976-desktop-client)).
+- Starting a run now requires an absolute folder path. If the machine refuses the run, the desktop can show why ([DIW-965](https://github.com/nasraldin/diwan/pulls?q=is%3Apr+head%3Acodex%2Fdiw-965-run-parity)).
 - Start the local database when the Windows service can access its data folder but cannot list an ancestor such as AppData ([#163](https://github.com/nasraldin/diwan/pull/163)).
 - Restart the installed node when an upgrade cannot save the running program, so the same version and data remain available ([#162](https://github.com/nasraldin/diwan/pull/162)).
 - Scope version copying and update prompts to the macOS About window ([#162](https://github.com/nasraldin/diwan/pull/162)).
