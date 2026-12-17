@@ -8,9 +8,9 @@
 - The packaged Linux node and a separate Go runner passed a manual Git checkpoint, resume and cancellation check with a scripted CLI. The Electron suite still uses the TypeScript runner.
 - [Security scanners](https://github.com/nasraldin/diwan/actions/runs/50005263641) passed on `082bf4f`. Local governance, Mermaid and Semgrep passed.
 - `pnpm verify` passed on 17 December 2026, including Go race tests, govulncheck, schema checks and 53 of 53 workspace tasks (38 cached). The additional R6 assertions passed in a focused race run. Self-review and `git diff --check main` passed.
+- SonarQube passed for `ab5650d` against `d5088c7` on 17 December 2026. The private comparison reported 90.9% new coverage, 0% duplication, zero new violations and zero new security hotspots.
 
 ## Remaining checks and decisions
 
-- The manual quality workflow skips SonarQube. The local private comparison project `SWF-pr-diw-965-local-d5088c7dc404-1797426320` returned HTTP 403 on the Browse check. The scanner account needs project access before the baseline and branch scan can run. No permissions were changed.
-- Do not open a PR until the Quality Gate is clear. When a PR exists, replace the branch search in the changelog with its numbered link. No user guide source changed.
+- When a PR exists, replace the branch search in the changelog with its numbered link. No user guide source changed.
 - No product decisions are open. The HTTP client remains in place until DIW-976. Run policy wiring stays with DIW-703, DIW-402 and DIW-403.
