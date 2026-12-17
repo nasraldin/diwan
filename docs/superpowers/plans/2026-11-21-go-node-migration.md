@@ -80,7 +80,7 @@ These keep their keys and their specifications; they are built in Go against the
 The graph records dependencies. The spikes and tooling are complete. DIW-961–965 merged in PRs #124–128. [PR #165](https://github.com/nasraldin/diwan/pull/165) records the DIW-961–964 verification and further DIW-965 cases. DIW-966–974 are Done. [PR #131](https://github.com/nasraldin/diwan/pull/131) moved the desktop to the Go node. DIW-976 has started with the API. DIW-977–978 remain proposed.
 
 - Runner reconnect, outbox recovery, worktrees and both adapter contracts passed on macOS. See the DIW-965 verification table for platform limits.
-- Complete the DIW-965 scenario evidence below. Check the desktop HTTP routes against the schema before switching clients. Check run controls with both clients.
+- DIW-965 covers the desktop HTTP run controls and the packaged node. Check the generated client in Electron before switching clients.
 - Close DIW-975 before switching the desktop in DIW-976. Keep the TypeScript packages until DIW-977 meets all its dependencies. DIW-978 is independent of the desktop cutover.
 
 
@@ -442,9 +442,19 @@ New cases: `TestRedactor` ("counts characters, not bytes, and never searches its
 
 **Authenticated route comparison (14 December).** The [TypeScript cases](../../../apps/server/src/routes/runs.test.ts) require a signed-in caller, a matching machine and account, an absolute path, and a reason when a machine refuses a command. `TestRunRPCAndHTTPAfterRevocation` in [PR #166](https://github.com/nasraldin/diwan/pull/166) checks anonymous refusal, the desktop pause reason after RPC revocation, refusal to resume without a new row, local stop and refusal of further controls. `TestRunnerRevocationAndAccountsHTTP` covers a locked run during revocation. `TestHeartbeatRequestsStopForAStaleRun` checks the channel side of R12.
 
-Before retiring the TypeScript routes, verify the retry prompt and branch (R9), event log availability while an event batch waits, and the complete timed-out stop and heartbeat sequence (R12). The legacy Go HTTP start handler still decodes the folder without the TypeScript absolute-path check. Its generic refusal omits the machine reason. The new RPC validates the folder and returns a known message key for each of the eleven documented reasons.
+**Acceptance on 17 December 2026 (macOS arm64, Go 1.27.5, PostgreSQL 18).** The following tests passed with the race detector.
 
-**Remaining evidence.** The Go integration test uses the in-process API with an HTTP listener. The packaged desktop suite still uses a TypeScript runner. DIW-976 separately exercised the external process with Connect. Confirm the packaged desktop path through `appnode serve` and compare the remaining authenticated route cases before retirement. Platform-specific checks and live provider sessions are separate from fixture results. Policy wiring belongs to DIW-703, DIW-402 and DIW-403.
+| Desktop case | Go evidence |
+|---|---|
+| Signed-in owner, matching account, absolute folder and refusal details | [`TestHTTPRunStartChecksFolderAndAccountBeforeDispatch`](../../../node/internal/api/run_lifecycle_test.go) checks 401, 404 for a missing or mismatched account, 400 with `validation.absolutePath`, malformed IDs and blank text. Invalid input leaves the list empty. An offline machine returns 502. A non-repository returns 409 with only the known worktree issue. Both attempts leave failed rows. |
+| Scenarios 3–5 and R6 | `TestGoRunnerPausesAndContinuesFromItsCheckpoint` also checks `run_not_paused` while running and `run_not_active` for all three controls after success. `TestRunRPCWithGoRunner` covers the generated transport. |
+| Retry versus resume (R9) | [`TestR9RetryKeepsTheBranchAndExplainsTheFailure` and `TestPauseResumeAndStop`](../../../node/internal/runs/store_test.go) check the separate prompts and branch reuse. |
+| Event log during a blocked batch | [`TestRunnerChannelWebSocket`](../../../node/internal/api/runners_test.go) calls `checkRunnerEventAppend` and `checkEventLogDuringRunUpdate`. The event log head can be locked with `FOR UPDATE NOWAIT` while the batch waits on the locked run. The event precedes the projected update. |
+| Stop timeout (R12) | `TestR12TimedOutStopReachesTheMachineAtItsNextHeartbeat` leaves a WebSocket command unanswered. HTTP returns a cancelled run. The same connection gets a fresh stop on its next heartbeat and no further stop on the following heartbeat. |
+
+**Separate processes on Linux arm64.** A disposable Ubuntu VM ran the `appnode` from an unpacked desktop package with the Go changes in `ccabe7f`. The check used `serve --config` with a fresh data folder and loopback listener, created an owner over HTTP and enrolled a separate `runner start` process. A scripted Claude Code 2.1.319 CLI wrote `HANDOFF.md` in a real Git worktree. The client observed events, paused, waited for the machine’s paused event, resumed and checked the successor’s parent, branch and successful outcome. The original checkout stayed clean at its initial commit. A second run reached `cancelled` after stop. This was a manual package check. The automated Electron suite uses a TypeScript runner. Compose’s `serve --external` exposes run controls over Connect and omits the desktop HTTP run routes.
+
+Live provider accounts are outside these fixture checks. Policy enforcement belongs to DIW-703, DIW-402 and DIW-403.
 
 ## DIW-966: Workspaces and usage
 
