@@ -6,13 +6,17 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"strings"
 
+	"buf.build/go/protovalidate"
 	"connectrpc.com/connect/v2"
+	"google.golang.org/protobuf/encoding/protojson"
 
 	"node/internal/auth"
 	authv1 "node/internal/gen/app/auth/v1"
 	eventsv1 "node/internal/gen/app/events/v1"
 	ownerv1 "node/internal/gen/app/owner/v1"
+	runsv1 "node/internal/gen/app/runs/v1"
 	usagev1 "node/internal/gen/app/usage/v1"
 	workspacesv1 "node/internal/gen/app/workspaces/v1"
 	"node/internal/runs"
@@ -468,22 +472,32 @@ func (h *contract) listRunEvents(w http.ResponseWriter, r *http.Request) {
 
 func (h *contract) startRun(w http.ResponseWriter, r *http.Request) {
 	h.runCommand(w, r, http.StatusCreated, func(ctx context.Context) (*runs.Record, error) {
-		var body struct {
-			RunnerID          string `json:"runnerId"`
-			ProviderAccountID string `json:"providerAccountId"`
-			Folder            string `json:"folder"`
-			Title             string `json:"title"`
-			Prompt            string `json:"prompt"`
-		}
+		var req runsv1.StartRunRequest
 		raw, err := requestBody(r)
-		if err != nil || json.Unmarshal(raw, &body) != nil {
+		if err != nil || protojson.Unmarshal(raw, &req) != nil {
 			return nil, Problem(connect.CodeInvalidArgument, CodeBadRequest)
 		}
-		return h.runs.Start(ctx, runs.StartInput{
-			RunnerID: body.RunnerID, ProviderAccountID: body.ProviderAccountID,
-			Folder: body.Folder, Title: body.Title, Prompt: body.Prompt,
-		})
+		req.Title, req.Prompt = strings.TrimSpace(req.Title), strings.TrimSpace(req.Prompt)
+		if err := protovalidate.Validate(&req); err != nil {
+			return nil, startValidationProblem(err)
+		}
+		return h.runs.Start(ctx, startInput(&req))
 	})
+}
+
+// Keep the desktop contract's specific message for a relative folder.
+func startValidationProblem(err error) error {
+	var invalid *protovalidate.ValidationError
+	if !errors.As(err, &invalid) {
+		return err
+	}
+	issues := issuesOf(invalid.ToProto())
+	for _, issue := range issues {
+		if len(issue.Path) == 2 && issue.Path[1] == "folder" && issue.Message == "validation.issue.invalid_format" {
+			issue.Message = "validation.absolutePath"
+		}
+	}
+	return Problem(connect.CodeInvalidArgument, CodeBadRequest, issues...)
 }
 
 func (h *contract) pauseRun(w http.ResponseWriter, r *http.Request) {
@@ -512,11 +526,11 @@ func (h *contract) runCommand(w http.ResponseWriter, r *http.Request, status int
 	record, err := work(ctx)
 	if err != nil {
 		var refusal *runs.Refusal
-		if errors.As(err, &refusal) {
+		if errors.As(err, &refusal) && refusal.Status == http.StatusBadGateway {
 			writeProblem(w, refusal.Status, refusal.Code)
 			return
 		}
-		h.fail(w, r, err)
+		h.fail(w, r, runProblem(err))
 		return
 	}
 	h.writeMessage(w, r, status, record.Run, nil)
