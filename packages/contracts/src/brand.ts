@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import config from "./brand.json" with { type: "json" };
+import config from "#brand" with { type: "json" };
 
 const reverseDnsName = z.string().regex(/^[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*){2,}$/);
 

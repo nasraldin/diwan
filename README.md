@@ -116,7 +116,7 @@ For standalone Go commands in a fresh checkout, first run `(cd node && go run ./
 
 The same images run CI's Windows jobs on the owner's Mac ([`.github/runners/qemu`](.github/runners/qemu/README.md)).
 
-Desktop and Windows Store packages read the application ID `com.nasraldin.diwan` from the [brand configuration](packages/contracts/src/brand.json).
+Desktop and Windows Store packages read the application ID `com.nasraldin.diwan` from the [brand configuration](config/brand.json).
 
 ### Run the server yourself
 

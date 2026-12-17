@@ -6,6 +6,9 @@
   "license": "Apache-2.0",
   "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
   "type": "module",
+  "imports": {
+    "#brand": "./dist/brand.json"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -22,11 +25,11 @@
     "openapi"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node -e \"require('node:fs').copyFileSync('../../config/brand.json', 'dist/brand.json')\"",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
-    "openapi": "tsc -p tsconfig.build.json && node dist/openapi/emit.js",
+    "openapi": "pnpm build && node dist/openapi/emit.js",
     "proto-fixture": "vitest run src/proto-parity.test.ts --update",
     "swift": "scripts/generate-swift-client.sh"
   },
