@@ -42,7 +42,7 @@ body:
         - Server (apps/server)
         - Desktop app (apps/desktop)
         - Runner (apps/runner)
-        - Workflows (apps/workflows)
+        - Workflows (node/internal/flows)
         - Adapters (packages/adapters)
         - Contracts, tokens or i18n (packages/*)
         - Server deploy (deploy/)
