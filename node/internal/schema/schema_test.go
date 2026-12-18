@@ -20,7 +20,7 @@ import (
 	identityv1 "node/internal/gen/app/identity/v1"
 )
 
-// fixture is packages/contracts/fixtures/proto-parity.json, written from packages/contracts by
+// fixture is packages/api-client/testdata/proto-parity.json, written from packages/contracts by
 // its proto-parity test: the lists the schema must cover and every sample as Zod writes it.
 type fixture struct {
 	Entities              []string `json:"entities"`
@@ -38,7 +38,7 @@ const domain = "app.domain.v1."
 
 func load(t *testing.T) fixture {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "packages", "contracts", "fixtures", "proto-parity.json"))
+	raw, err := os.ReadFile(filepath.Join("..", "..", "..", "packages", "api-client", "testdata", "proto-parity.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -188,5 +188,60 @@ func TestNullsAndOmissionsBothWays(t *testing.T) {
 	}
 	if err := validator.Validate(&identityv1.User{Id: m.Id, FullName: "A", PreferredName: "A", Email: "a@example.com", Role: "superuser", CreatedAt: m.GrantedAt}); err == nil {
 		t.Error("a role outside owner, admin, member, viewer was accepted")
+	}
+}
+
+// The legacy entity suite removes the first field of each valid sample.
+// Pin the field by name so a JSON key reorder cannot change the test.
+func TestEntityRejectsMissingField(t *testing.T) {
+	validator, err := protovalidate.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := load(t)
+	for _, name := range f.Entities {
+		t.Run(name, func(t *testing.T) {
+			for _, sample := range f.Fixtures {
+				if sample.Schema == name {
+					checkMissingField(t, validator, name, sample.JSON)
+					return
+				}
+			}
+			t.Fatal("missing entity sample")
+		})
+	}
+}
+
+func checkMissingField(t *testing.T, validator protovalidate.Validator, name string, sample json.RawMessage) {
+	t.Helper()
+	field := "id"
+	switch name {
+	case "SetupChecklist", "WorkspaceCodeHostDefaults":
+		field = "workspaceId"
+	case "ProjectClone":
+		field = "projectId"
+	case "RunEvent", "UsageRecord":
+		field = "runId"
+	case "Setting":
+		field = "key"
+	}
+	var data map[string]json.RawMessage
+	if err := json.Unmarshal(sample, &data); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := data[field]; !ok {
+		t.Fatalf("sample has no %s", field)
+	}
+	delete(data, field)
+	raw, err := json.Marshal(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := message(t, name).New().Interface()
+	if err := UnmarshalJSON(raw, m); err != nil {
+		t.Fatal(err)
+	}
+	if validator.Validate(m) == nil {
+		t.Errorf("accepted an entity without %s", field)
 	}
 }

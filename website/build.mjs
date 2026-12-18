@@ -1,7 +1,7 @@
 import { readFileSync, copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { ICONS } from "../packages/ui/src/icons.ts";
-import brand from "../packages/contracts/src/brand.json" with { type: "json" };
+import brand from "../config/brand.json" with { type: "json" };
 import en from "../packages/i18n/src/locales/en.json" with { type: "json" };
 import ar from "../packages/i18n/src/locales/ar.json" with { type: "json" };
 

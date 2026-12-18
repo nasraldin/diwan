@@ -1,6 +1,6 @@
 # Diwan brand assets
 
-Use the same five-petal Bloom for Diwan and ديوان. In a React screen, import `LogoSymbol` from `@diwan/ui`. It selects the small drawing through 32 px. Supply a localized `label` when the logo stands alone. Beside the visible product name, omit the label so a screen reader announces the name once. Read the display name from [the brand configuration](../packages/contracts/src/brand.json).
+Use the same five-petal Bloom for Diwan and ديوان. In a React screen, import `LogoSymbol` from `@diwan/ui`. It selects the small drawing through 32 px. Supply a localized `label` when the logo stands alone. Beside the visible product name, omit the label so a screen reader announces the name once. Read the display name from [the brand configuration](../config/brand.json).
 
 | Placement | Asset |
 |---|---|

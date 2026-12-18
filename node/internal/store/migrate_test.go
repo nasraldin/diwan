@@ -103,7 +103,7 @@ func TestUsageStoredBefore0006IsBackfilled(t *testing.T) {
 	}
 }
 
-// The schema of 0000–0006 is the TypeScript server's: its own SQL files (apps/server/drizzle),
+// The schema of 0000–0006 is the TypeScript server's: its archived SQL files,
 // applied statement by statement as Drizzle does, give the same tables, columns, constraints,
 // indexes, triggers, functions and sequences. The only difference allowed is the trigger
 // function's name, which no longer carries the product name (ADR-0022).
@@ -126,10 +126,10 @@ func TestTheSchemaIsTheTypeScriptServers(t *testing.T) {
 }
 
 // applyTypeScriptMigrations runs the TypeScript server's files of the same names as ms
-// (apps/server/drizzle), statement by statement, as Drizzle does.
+// from testdata/legacy-schema, statement by statement, as Drizzle does.
 func applyTypeScriptMigrations(t *testing.T, conn *pgx.Conn, ms []Migration) {
 	t.Helper()
-	root, err := os.OpenRoot(filepath.Join("..", "..", "..", "apps", "server", "drizzle"))
+	root, err := os.OpenRoot(filepath.Join("testdata", "legacy-schema"))
 	if err != nil {
 		t.Fatal(err)
 	}

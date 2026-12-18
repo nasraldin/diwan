@@ -6,6 +6,7 @@
   },
   "globalDependencies": [
     ".nvmrc",
+    "config/brand.json",
     "tsconfig.base.json",
     "eslint.config.js",
     "package.json",

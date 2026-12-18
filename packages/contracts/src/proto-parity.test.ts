@@ -13,13 +13,13 @@ import { DOC_04_ENTITIES, runEventPayloads, sampleIds, samples } from "./fixture
 
 /**
  * The parity fixture between these schemas and the Protocol Buffers schema in proto/ (DIW-954),
- * `packages/contracts/fixtures/proto-parity.json`. It holds the lists the schema must cover and
+ * `packages/api-client/testdata/proto-parity.json`. It holds the lists the schema must cover and
  * every sample as these schemas write it (after parsing, so with their defaults and nulls). The Go
  * node (node/internal/schema) and @diwan/api-client read each sample into the generated types and
  * must write back exactly the same JSON. Regenerate with
  * `pnpm --filter @diwan/contracts proto-fixture` and commit the result.
  */
-const FIXTURE = "../fixtures/proto-parity.json";
+const FIXTURE = "../../api-client/testdata/proto-parity.json";
 
 const { id, at } = sampleIds;
 
@@ -78,7 +78,7 @@ function buildFixture(): string {
 }
 
 describe("the parity fixture of proto/ (DIW-954)", () => {
-  it("matches the committed fixtures/proto-parity.json (pnpm --filter @diwan/contracts proto-fixture)", async () => {
+  it("matches the committed API client parity fixture (pnpm --filter @diwan/contracts proto-fixture)", async () => {
     await expect(buildFixture()).toMatchFileSnapshot(FIXTURE);
   });
 });

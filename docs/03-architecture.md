@@ -170,7 +170,10 @@ interface CodeHost {
 ### 2.1c Assistant service (`apps/server/assistant`)
 Conversation store, per-message routing (quick/deep, account selection, fallback), MCP tool host for the Assistant tools, basic-mode intent grammar. See [18](18-diwan-assistant.md).
 
-### 2.2 Workflow engine (`apps/workflows`, Temporal)
+### 2.2 Workflow engine (Temporal)
+
+The Go engine in `node/internal/flows/temporal` implements the workflow interface. The following product workflows are planned.
+
 - One **TaskWorkflow** per work item that enters Ready: `assign → implement → review → qa → gate → merge → done`, with retries, timers and signals.
 - One **DispatcherWorkflow** per project: watches dependency-ready tasks and capacity; starts TaskWorkflows.
 - **ApprovalWorkflow**: waits on a signal (approve/deny) or a timer (timeout behaviour).
@@ -179,7 +182,7 @@ Conversation store, per-message routing (quick/deep, account selection, fallback
 - **ProjectProvisionWorkflow**: steps P1–P11 of [17 §6.3](17-first-run-and-project-lifecycle.md), each idempotent, retry from failed step.
 - **CloneWorkflow**: ensures a project clone exists on a machine before its first run there.
 - **DriftCheckWorkflow**: daily host-settings check per project.
-- Planned server-side activities send agent/git commands through `RunnerHub`; runners execute them over their outbound WebSocket and are not Temporal workers ([ADR-0015](adr/0015-runner-identity-and-channel.md)). Policy, notification and code-host activities run on the server. `apps/workflows` is currently a scaffold.
+- Planned server-side activities send agent/git commands through `RunnerHub`; runners execute them over their outbound WebSocket and are not Temporal workers ([ADR-0015](adr/0015-runner-identity-and-channel.md)). Policy, notification and code-host activities run on the server.
 
 ### 2.3 Policy engine (`packages/policy`)
 - Pure, total function `decide(action, context, rules) → Decision { mode, risk, ruleId, scope, lock, chain, refusal, … }`; `explain(decision, t)` renders it; `checkPolicyChange` vets proposed rule changes ([07 §6](07-settings-and-policies.md)).
@@ -283,7 +286,7 @@ The Electron main process (`src/main/main.ts`) starts `LocalNode` (`src/node/loc
 
 - **Web** (`apps/web`): the same React app (shared `packages/ui`) built for the browser; no terminals.
 - **iOS** (`apps/ios`): SwiftUI; generated Swift client from OpenAPI; APNs; ActivityKit; WidgetKit.
-- **CLI** (`apps/cli`): thin client over the same API.
+- **CLI** — `appnode` exposes the schema methods and offline commands through `node/internal/cli`.
 
 ## 3. Key flows
 

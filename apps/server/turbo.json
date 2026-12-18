@@ -12,6 +12,10 @@
       ]
     },
     "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/node/internal/auth/data/breached-passwords.sha256.txt"
+      ],
       "env": ["APP_TEST_DATABASE_URL"],
       "passThroughEnv": ["APP_TEST_LOG"]
     }

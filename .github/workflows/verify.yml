@@ -200,14 +200,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Restore SwiftPM cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: packages/contracts/swift/.build
-          key: swiftpm-6.4.2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/contracts/swift/Package.resolved', 'packages/contracts/swift/Package.swift') }}
-          restore-keys: |
-            swiftpm-6.4.2-${{ runner.os }}-${{ runner.arch }}-
-
+      # A cold build takes minutes. Transferring the full .build directory
+      # exhausted the job budget after all tests had passed.
       - name: Build and test AppAPI
         run: |
           swift --version

@@ -72,7 +72,7 @@ Temporal’s open-source server can be self-hosted in production without a paid 
 
 Workspace Overview tracks setup steps C1–C3. The Board displays runs and the new-project wizard accepts a draft. Project creation and the work-item board still need backend support.
 
-Remaining work includes the rest of the Usage view (period filter, charts and budgets: DIW-507), the Assistant, mobile/web apps, notification routing and delivery, and the Notch. The legacy workflows, code-host and CLI packages are scaffolds. The Go node has an `appnode` CLI. Automatic dispatch, provider failover and end-to-end policy/approval gates remain planned. Auth notification records/events already exist, but the general notification service does not. The design for all of them is in the [Figma files](#design) and the [screen specifications](docs/screens/README.md).
+Remaining work includes the rest of the Usage view (period filter, charts and budgets: DIW-507), the Assistant, mobile/web apps, notification routing and delivery, and the Notch. The Go node provides the `appnode` CLI and the Temporal engine. The code-host package is a scaffold. Automatic dispatch, provider failover and end-to-end policy/approval gates remain planned. Auth notification records/events already exist, but the general notification service does not. The design for all of them is in the [Figma files](#design) and the [screen specifications](docs/screens/README.md).
 
 ## Quick start (for contributors)
 
@@ -116,7 +116,7 @@ For standalone Go commands in a fresh checkout, first run `(cd node && go run ./
 
 The same images run CI's Windows jobs on the owner's Mac ([`.github/runners/qemu`](.github/runners/qemu/README.md)).
 
-Desktop and Windows Store packages read the application ID `com.nasraldin.diwan` from the [brand configuration](packages/contracts/src/brand.json).
+Desktop and Windows Store packages read the application ID `com.nasraldin.diwan` from the [brand configuration](config/brand.json).
 
 ### Run the server yourself
 

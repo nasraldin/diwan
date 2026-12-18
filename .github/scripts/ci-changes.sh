@@ -52,7 +52,7 @@ if [ "$known" = true ]; then
         ;;
     esac
     case "$path" in
-      node/* | .go-version | scripts/go/* | proto/* | spikes/*)
+      node/* | .go-version | scripts/go/* | proto/* | spikes/* | packages/api-client/testdata/proto-parity.json)
         go_changed=true
         ;;
     esac
@@ -67,7 +67,7 @@ if [ "$known" = true ]; then
         ;;
     esac
     case "$path" in
-      apps/desktop/* | apps/runner/* | packages/ui/* | packages/tokens/* | packages/i18n/* | packages/contracts/* | packages/api-client/* | packages/policy/* | packages/adapters/* | node/* | .go-version | .nvmrc | pnpm-lock.yaml | pnpm-workspace.yaml | package.json | turbo.json | tsconfig.base.json)
+      config/brand.json | apps/desktop/* | apps/runner/* | packages/ui/* | packages/tokens/* | packages/i18n/* | packages/contracts/* | packages/api-client/* | packages/policy/* | packages/adapters/* | node/* | .go-version | .nvmrc | pnpm-lock.yaml | pnpm-workspace.yaml | package.json | turbo.json | tsconfig.base.json)
         desktop_changed=true
         ;;
     esac
