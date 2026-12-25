@@ -7,7 +7,7 @@
 Owner decision, 11 November 2026: protection waits for a public repository. On a private free plan, required status checks and CodeQL Advanced Security are not available.
 
 1. Settings → General → Danger Zone → Change visibility → Public.
-2. Confirm the new URL and that Actions still run on the self-hosted pool.
+2. Confirm the new URL and that Actions still run on GitHub-hosted runners.
 
 ## 2. Protect `main` (DIW-748)
 
