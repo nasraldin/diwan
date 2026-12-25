@@ -32,7 +32,7 @@ jobs:
   scanners:
     name: scanners
     if: ${{ inputs.release || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && fromJSON('["self-hosted","linux"]') || 'ci-proxmox-linux' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
       GITLEAKS_VERSION: "8.30.1"
@@ -151,7 +151,7 @@ jobs:
   windows-coverage:
     name: Windows node and desktop coverage
     if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && inputs.code)) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: ci-proxmox-windows-x64
+    runs-on: windows-2025
     timeout-minutes: 40
     steps:
       - name: Check out
@@ -248,7 +248,7 @@ jobs:
   macos-coverage:
     name: macOS node and desktop coverage
     if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && inputs.code)) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: ci-macos-arm64
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - name: Check out
@@ -360,7 +360,7 @@ jobs:
   linux-integration-coverage:
     name: Linux integration coverage
     if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && inputs.code)) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: [self-hosted, ARM64, linux-desktop]
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 90
     steps:
       - name: Check out
@@ -402,6 +402,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
+      - name: Start the Linux desktop session
+        run: bash .github/scripts/linux-desktop.sh
       - name: Test the Linux desktop keyring
         env:
           APP_TEST_SECRET_SERVICE: "1"
@@ -602,7 +604,7 @@ jobs:
     needs: [windows-coverage, macos-coverage, linux-integration-coverage, compose-coverage]
     name: sonarqube
     if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && inputs.code)) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: ci-proxmox-linux
+    runs-on: ubuntu-24.04
     env:
       SONAR_SCANNER_JAVA_OPTS: -Xmx512m
     timeout-minutes: 60
@@ -622,7 +624,7 @@ jobs:
           node-version: "24.23.0"
           package-manager-cache: false
 
-      # Official self-hosted prerequisite: gpg (+ dirmngr) verifies the scanner zip. The runner
+      # Scanner prerequisite: gpg (+ dirmngr) verifies the scanner zip. The runner
       # image provides them (docs/engineering/sonarqube.md §3); a job never installs packages
       # on a runner. Do not set skipSignatureVerification: that disables the check.
       - name: Check GPG for scanner signature verification

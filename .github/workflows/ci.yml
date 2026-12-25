@@ -28,7 +28,7 @@ concurrency:
 jobs:
   changes:
     name: changes
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && fromJSON('["self-hosted","linux"]') || 'ci-proxmox-linux' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       scope: ${{ steps.diff.outputs.scope }}
@@ -108,8 +108,7 @@ jobs:
     name: tokens swift (macos)
     needs: [changes, verify]
     if: ${{ !inputs.verify_pr && !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.tokens == 'true') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    # The owner's Mac, one fresh Tart VM per job (.github/runners/macos/README.md).
-    runs-on: ci-macos-arm64
+    runs-on: macos-15
     timeout-minutes: 20
     permissions:
       contents: read
