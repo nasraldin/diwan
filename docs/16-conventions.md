@@ -69,7 +69,7 @@ Workspace packages use `@diwan/*`, design tokens use `--ds-*`, and application e
   - Desktop build jobs on same-repository pull requests upload test packages under `pr-test-<PR number>-desktop-<os>-attempt-<run attempt>` for seven days. Download them from the workflow run. For Linux, unpack the downloaded ZIP, then run `tar -xf diwan-appimages.tar` to extract the executable AppImages. The `.deb` packages are directly inside the ZIP.
   - **desktop e2e (windows x64)** runs on Windows Server. Main and rehearsals also test Windows 11 ARM64.
   - **desktop e2e (macos)** runs when the change reaches `@diwan/desktop`'s tests by the same `--affected` selection, and always on `main`.
-  - **desktop e2e (linux)** uses Xvfb and an unlocked, temporary GNOME keyring on Ubuntu x64. Main and rehearsals also test Ubuntu ARM64 and run the x64 suite in a Fedora container on Ubuntu.
+  - **desktop e2e (linux)** uses Xvfb and an unlocked, temporary GNOME keyring on Ubuntu x64. Main and rehearsals also test Ubuntu ARM64.
 - The **security** job always runs (configs and pins in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml); CLIs downloaded from GitHub releases with SHA-256 checks; token stays `contents: read`):
   - pinned `gitleaks` history scan ([`.gitleaks.toml`](../.gitleaks.toml)) — DIW-745;
   - pinned `osv-scanner` lockfile scan ([`osv-scanner.toml`](../osv-scanner.toml) via `--config`, so Swift `Package.resolved` is covered) and a licence allowlist ([`config/license-allowlist.txt`](../config/license-allowlist.txt));

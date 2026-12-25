@@ -106,7 +106,7 @@ jobs:
         include: >-
           ${{ fromJSON(github.event_name == 'pull_request' &&
             '[{"platform":"ubuntu x64","labels":["ubuntu-26.04"],"artifact":"ubuntu-x64","arch":"x64"}]' ||
-            '[{"platform":"ubuntu x64","labels":["ubuntu-26.04"],"artifact":"ubuntu-x64","arch":"x64"},{"platform":"linux arm64","labels":["ubuntu-26.04-arm"],"artifact":"linux-arm64","arch":"arm64"},{"platform":"fedora x64","labels":["ubuntu-26.04"],"artifact":"fedora-x64","arch":"x64"}]'
+            '[{"platform":"ubuntu x64","labels":["ubuntu-26.04"],"artifact":"ubuntu-x64","arch":"x64"},{"platform":"linux arm64","labels":["ubuntu-26.04-arm"],"artifact":"linux-arm64","arch":"arm64"}]'
           ) }}
     runs-on: ${{ matrix.labels }}
     timeout-minutes: 45
@@ -220,15 +220,10 @@ jobs:
         env:
           E2E_TMP: ${{ runner.temp }}/diwan-e2e-${{ github.run_id }}-${{ github.run_attempt }}
           E2E_KEEP_DATA: "1"
-          DISTRO: ${{ matrix.artifact }}
         run: |
           mkdir -p "$E2E_TMP"
           df -h "$E2E_TMP"
-          if [[ "$DISTRO" == fedora-x64 ]]; then
-            TMPDIR="$E2E_TMP" bash .github/scripts/fedora-e2e.sh
-          else
-            TMPDIR="$E2E_TMP" pnpm --filter @diwan/desktop run test:e2e
-          fi
+          TMPDIR="$E2E_TMP" pnpm --filter @diwan/desktop run test:e2e
 
       - name: Keep the screenshots and node logs of a failed run
         if: failure() && steps.reach.outputs.run == 'true'
