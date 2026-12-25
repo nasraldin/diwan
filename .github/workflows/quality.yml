@@ -178,7 +178,8 @@ jobs:
         working-directory: node
         run: |
           go run ./_tools/preparetemporal
-          go test -timeout 20m -coverprofile=../windows-coverage.out \
+          # Avoid overlapping database lifecycle tests on the hosted Windows VM.
+          go test -p 1 -timeout 20m -coverprofile=../windows-coverage.out \
             ./cmd/appnode ./internal/local ./internal/runner/keystore ./internal/runner/outbox \
             ./internal/supervisor ./internal/supervisor/service
           test -s ../windows-coverage.out
@@ -316,6 +317,8 @@ jobs:
             test -s "$report"
             sed "s|^SF:|SF:${report%/coverage/macos-native/lcov.info}/|" "$report"
           done > macos-native.lcov
+      - name: Install Windows media tools
+        run: HOMEBREW_NO_AUTO_UPDATE=1 brew install wimlib mtools
       - name: Test Windows install media with native macOS tools
         env:
           E2E_TEST_NATIVE_MEDIA: "1"
