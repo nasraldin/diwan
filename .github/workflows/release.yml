@@ -69,7 +69,7 @@ jobs:
       github.ref == 'refs/heads/main' &&
       github.repository == vars.RELEASE_REPOSITORY &&
       (github.event_name == 'workflow_dispatch' || needs.checks.result == 'success')
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 70
     permissions:
       actions: read
@@ -150,7 +150,7 @@ jobs:
     name: release · macOS
     needs: prepare
     if: needs.prepare.outputs.version != ''
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 60
     steps:
       - name: Check out the release source
@@ -306,7 +306,7 @@ jobs:
   build-windows-store:
     name: release · Windows Store packages
     if: github.event_name == 'workflow_dispatch' && inputs.store_version != '' && !inputs.rehearsal
-    runs-on: windows-2025
+    runs-on: windows-latest
     timeout-minutes: 45
     steps:
       - name: Check out the selected revision
@@ -364,7 +364,7 @@ jobs:
     name: release · Linux
     needs: prepare
     if: needs.prepare.outputs.version != ''
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     steps:
       - name: Check out the release source
@@ -420,7 +420,7 @@ jobs:
     name: release · node
     needs: prepare
     if: needs.prepare.outputs.version != ''
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 45
     steps:
       - name: Check out the release source
@@ -525,7 +525,7 @@ jobs:
     name: release · publish
     needs: [prepare, build-macos, build-windows, build-linux, build-node]
     if: needs.prepare.outputs.version != ''
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     permissions:
       contents: write

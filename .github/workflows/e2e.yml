@@ -17,7 +17,7 @@ jobs:
   desktop-macos:
     name: desktop (macos)
     if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 45
     steps:
       - name: Check out
@@ -105,8 +105,8 @@ jobs:
       matrix:
         include: >-
           ${{ fromJSON(github.event_name == 'pull_request' &&
-            '[{"platform":"ubuntu x64","labels":["ubuntu-24.04"],"artifact":"ubuntu-x64","arch":"x64"}]' ||
-            '[{"platform":"ubuntu x64","labels":["ubuntu-24.04"],"artifact":"ubuntu-x64","arch":"x64"},{"platform":"linux arm64","labels":["ubuntu-24.04-arm"],"artifact":"linux-arm64","arch":"arm64"},{"platform":"fedora x64","labels":["ubuntu-24.04"],"artifact":"fedora-x64","arch":"x64"}]'
+            '[{"platform":"ubuntu x64","labels":["ubuntu-26.04"],"artifact":"ubuntu-x64","arch":"x64"}]' ||
+            '[{"platform":"ubuntu x64","labels":["ubuntu-26.04"],"artifact":"ubuntu-x64","arch":"x64"},{"platform":"linux arm64","labels":["ubuntu-26.04-arm"],"artifact":"linux-arm64","arch":"arm64"},{"platform":"fedora x64","labels":["ubuntu-26.04"],"artifact":"fedora-x64","arch":"x64"}]'
           ) }}
     runs-on: ${{ matrix.labels }}
     timeout-minutes: 45
@@ -254,8 +254,8 @@ jobs:
       matrix:
         include: >-
           ${{ fromJSON(github.event_name == 'pull_request' &&
-            '[{"platform":"windows x64","labels":["windows-2025"],"artifact":"windows-x64"}]' ||
-            '[{"platform":"windows x64","labels":["windows-2025"],"artifact":"windows-x64"},{"platform":"windows arm64","labels":["windows-11-arm"],"artifact":"windows-arm64"}]'
+            '[{"platform":"windows x64","labels":["windows-latest"],"artifact":"windows-x64"}]' ||
+            '[{"platform":"windows x64","labels":["windows-latest"],"artifact":"windows-x64"},{"platform":"windows arm64","labels":["windows-11-arm"],"artifact":"windows-arm64"}]'
           ) }}
     runs-on: ${{ matrix.labels }}
     timeout-minutes: 90

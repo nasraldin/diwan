@@ -32,7 +32,7 @@ jobs:
   scanners:
     name: scanners
     if: ${{ inputs.release || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 35
     env:
       GITLEAKS_VERSION: "8.30.1"
@@ -151,7 +151,7 @@ jobs:
   windows-coverage:
     name: Windows node and desktop coverage
     if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && inputs.code)) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: windows-2025
+    runs-on: windows-latest
     timeout-minutes: 40
     steps:
       - name: Check out
@@ -170,6 +170,10 @@ jobs:
           go-version-file: .go-version
           cache: false
       - name: Test native Windows packages
+        # Use a full path. Go resolves the profile's short name when enrolling a home.
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
         shell: bash
         working-directory: node
         run: |
@@ -248,7 +252,7 @@ jobs:
   macos-coverage:
     name: macOS node and desktop coverage
     if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && inputs.code)) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 45
     steps:
       - name: Check out
@@ -360,7 +364,7 @@ jobs:
   linux-integration-coverage:
     name: Linux integration coverage
     if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && inputs.code)) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     timeout-minutes: 90
     steps:
       - name: Check out
@@ -604,7 +608,7 @@ jobs:
     needs: [windows-coverage, macos-coverage, linux-integration-coverage, compose-coverage]
     name: sonarqube
     if: ${{ !inputs.release && (github.event_name == 'push' || (github.event_name == 'pull_request' && inputs.code)) && vars.SONAR_PROJECT_KEY != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     env:
       SONAR_SCANNER_JAVA_OPTS: -Xmx512m
     timeout-minutes: 60
