@@ -1,5 +1,7 @@
 # 17 · First run & project lifecycle
 
+[Extension architecture](diwan/extensions.md) · Support offline packs with local approval and no unsolicited discovery.
+
 [Connection discovery is separate from consent](diwan/ai-providers.md) · ADR-0040
 
 [First connection and bounded bootstrap](diwan/synchronization.md) · ADR-0039

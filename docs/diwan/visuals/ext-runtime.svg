@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 456" role="img" aria-labelledby="title note">
+<title id="title">Hybrid runtime</title>
+<desc id="note">The reviewed manifest sets a ceiling · the host enforces the boundary</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="456" rx="20"/>
+<text x="450" y="40" class="big" text-anchor="middle">Hybrid runtime</text>
+<text x="450" y="68" class="small" text-anchor="middle">The reviewed manifest sets a ceiling · the host enforces the boundary</text>
+<path d="M450 157V186 M450 254V280H151V305 M450 280H749V305 M450 280V305"/>
+<rect x="175" y="89" width="550" height="68" rx="13" class="p"/>
+<text x="450" y="117" class="bold" text-anchor="middle">Contribution review</text>
+<text x="450" y="140" class="small" text-anchor="middle">Declarative path · validate data and reject embedded code</text>
+<rect x="105" y="186" width="690" height="68" rx="13" class="a"/>
+<text x="450" y="214" class="bold" text-anchor="middle">Execution admission</text>
+<text x="450" y="237" class="small" text-anchor="middle">Trusted Rust built-ins in Core · isolate all third-party code</text>
+<rect x="14.5" y="305" width="273" height="68" rx="13" class="b"/>
+<text x="151" y="333" class="bold" text-anchor="middle">Component</text>
+<text x="151" y="356" class="small" text-anchor="middle">Bounded WASM imports</text>
+<text x="151" y="408" class="small" text-anchor="middle">Optional host</text>
+<rect x="313.5" y="305" width="273" height="68" rx="13" class="b"/>
+<text x="450" y="333" class="bold" text-anchor="middle">External process</text>
+<text x="450" y="356" class="small" text-anchor="middle">CLI · Python · Node</text>
+<text x="450" y="408" class="small" text-anchor="middle">OS sandbox and tree limits</text>
+<rect x="612.5" y="305" width="273" height="68" rx="13" class="b"/>
+<text x="749" y="333" class="bold" text-anchor="middle">Container or VM</text>
+<text x="749" y="356" class="small" text-anchor="middle">High-risk workload</text>
+<text x="749" y="408" class="small" text-anchor="middle">Refuse weaker fallback</text>
+</svg>

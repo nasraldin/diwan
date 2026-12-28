@@ -142,7 +142,7 @@ flowchart TD
 
 Manifests declare publisher, version, integrity digest, provenance, dependencies, permissions, network destinations, file roots, credential references, data classes, resource ceilings, compatibility and update policy. Apply this to MCP servers, tools, skills, CLI and model adapters, container images, layouts, generated extensions, recovery playbooks and automation templates. Pin versions, inspect transitive changes, verify before activation and require new approval for expansion. Retain a prior build only while safe. Disable affected versions on revocation and verify rollback.
 
-For MCP validate intended token audience, server identity, session binding, authorization endpoints and user consent per client. Never pass a client token through to downstream APIs. Recheck tool definitions when a pinned manifest changes. See [MCP security practices](https://modelcontextprotocol.io/docs/2025-11-25/tutorials/security/security_best_practices).
+For MCP validate intended token audience, server identity, per-request caller and transport binding, authorization endpoints and user consent per client. Never pass a client token through to downstream APIs. Recheck tool definitions when a pinned manifest changes. See [MCP security practices](https://modelcontextprotocol.io/docs/2025-11-25/tutorials/security/security_best_practices).
 
 ![Core identity, emergency controls and approval remain outside a custom layout.](visuals/protected.svg)
 

@@ -316,7 +316,7 @@ A failed publish leaves the local extension unchanged.
 
 ## DIW-813: Diwan's own store
 
-**Depends on:** deferred by the specification ([open decision 2](../../platform/extensions.md#open-decisions)); DIW-812
+**Depends on:** deferred by the specification ([distribution boundaries](../../platform/extensions.md#distribution-boundaries)); DIW-812
 **Traceability:** FR-96
 **Review unit:** a separate decision first. **Deferred.**
 

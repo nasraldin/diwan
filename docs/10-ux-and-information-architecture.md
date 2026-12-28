@@ -1,5 +1,7 @@
 # 10 · UX & information architecture
 
+[Extension architecture](diwan/extension-operations.md) · Show effective rights, activation cost and recovery in each supported style.
+
 [Routing Inspector and scoped usage](diwan/ai-operations.md) · ADR-0040
 
 [Storage Inspector and Time Machine](diwan/storage-operations.md) · ADR-0039

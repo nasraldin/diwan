@@ -1,5 +1,7 @@
 # 06 · Agents & providers
 
+[Extension architecture](diwan/skills.md) · Resolve portable methods independently of model choice.
+
 [Provider contracts and entitlement](diwan/ai-providers.md) · ADR-0040
 
 [Agent residency and process cleanup](diwan/resource-lifecycle.md) · ADR-0038

@@ -1,5 +1,7 @@
 # Installation, Configuration & Component Lifecycle Engine
 
+[Extension contract](extensions.md) · Stage reviewed packages, account for idle release and preserve scoped state through reversible upgrades.
+
 [Verified authority promotion and rollback](data-lifecycle.md) · ADR-0039
 
 [Resource contract](resources.md) · Apply the five pressure states and recovery delays within the approved installation limits.

@@ -1,5 +1,7 @@
 # Engineering Excellence & Zero Technical Debt
 
+[Extension qualification](../diwan/extension-benchmarks.md) separates beta measurements, proposed budgets and release evidence.
+
 [AI qualification](../diwan/ai-benchmarks.md) uses deterministic mocks for pull requests. Preserve acceptance gates and isolate explicitly approved paid evaluation from production.
 
 [Storage qualification](../diwan/storage-benchmarks.md) requires query bounds, recovery and integrity fixtures as each slice lands. Catalogue checks alone cannot prove runtime behavior.

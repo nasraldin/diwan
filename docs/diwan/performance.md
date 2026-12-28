@@ -1,5 +1,7 @@
 # Performance and reliability budgets
 
+[Extension contract](extension-benchmarks.md) · Measure activation, tool overhead, churn and idle recovery independently.
+
 [AI overhead, quality and failure qualification](ai-benchmarks.md) · ADR-0040
 
 [Storage scale matrix and exploratory SQLite evidence](storage-benchmarks.md) · ADR-0039

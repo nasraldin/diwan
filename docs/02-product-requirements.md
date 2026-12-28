@@ -112,6 +112,26 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 | FR-221 | [AI catalogue](diwan/ai-registry.md) | Register AI-01–48 with canonical ownership and acceptance tests. | G1–G6 |
 | FR-222 | [Platform overhead](diwan/ai-benchmarks.md) | Measure ten p95 targets independently from inference and end-to-end delay. | G6 |
 | FR-223 | [AI resilience](diwan/ai-benchmarks.md) | Test load, transfers, counters, incidents and 90-day stability. | G6 |
+| FR-224 | [Extension contracts](diwan/extensions.md) | Keep fourteen capabilities replaceable behind public APIs. | G1 |
+| FR-225 | [Hybrid runtime](diwan/extensions.md) | Enforce host boundaries and refuse isolation downgrade. | G3, G4 |
+| FR-226 | [Distribution](diwan/extensions.md) | Stage six source classes with offline verification and no unsolicited lookup. | G3 |
+| FR-227 | [Extension admission](diwan/extensions.md) | Pin reviewed content and refuse silent permission growth. | G3 |
+| FR-228 | [Dependency resolution](diwan/extensions.md) | Lock dependencies and reject cycles or unsafe removal. | G1, G4 |
+| FR-229 | [Demand activation](diwan/extensions.md) | Release dormant resources and isolate failures. | G4 |
+| FR-230 | [Extension continuity](diwan/extensions.md) | Drain old work and verify schema-safe rollback and uninstall. | G4 |
+| FR-231 | [Tool mediation](diwan/tooling.md) | Authorize each effect and reconcile uncertain writes. | G3, G4 |
+| FR-232 | [Progressive discovery](diwan/tooling.md) | Limit context to relevant authorized schemas. | G4 |
+| FR-233 | [Bidirectional MCP](diwan/tooling.md) | Qualify client and server over stdio and Streamable HTTP. | G1, G4 |
+| FR-234 | [MCP integrity](diwan/tooling.md) | Stop on identity, schema, description or scope drift. | G3 |
+| FR-235 | [Skill portability](diwan/skills.md) | Load assets progressively with separate script grants. | G4 |
+| FR-236 | [Scope resolution](diwan/skills.md) | Compile nine scopes without repository edits or escalation. | G3, G4 |
+| FR-237 | [Extension builder](diwan/skills.md) | Reuse first and test generated packages before owner approval. | G2, G4 |
+| FR-238 | [Reviewed learning](diwan/skills.md) | Retain approved knowledge while protecting personal drafts. | G5 |
+| FR-239 | [Extension SDK](diwan/extensions.md) | Verify versioned bindings across three desktop systems. | G1, G6 |
+| FR-240 | [Extension operations](diwan/extension-operations.md) | Exercise EXT-X1–10 and planned CLI parity. | G2–G6 |
+| FR-241 | [Extension catalogue](diwan/extension-registry.md) | Verify EXT-01–48 against canonical owners. | G1–G6 |
+| FR-242 | [Extension overhead](diwan/extension-benchmarks.md) | Measure twelve p95 budgets and qualify WASM hosts. | G6 |
+| FR-243 | [Extension endurance](diwan/extension-benchmarks.md) | Test load, lifecycle churn, faults and 90-day retention. | G6 |
 
 ## 1. Scope and delivery
 

@@ -151,3 +151,7 @@ The build copies [the bilingual storage lab](../docs/diwan/visuals/storage.html)
 ## AI examples
 
 The build copies [the offline routing, cost and capacity lab](../docs/diwan/visuals/ai.html) to `ai-lab.html`. Check [the visual guide](../docs/diwan/visuals/README.md#try-the-ai-examples). Inputs and scores are synthetic. The lab cannot contact providers or inspect local hardware.
+
+## Extension examples
+
+The build copies [the offline extension lab](../docs/diwan/visuals/extensions.html) to `extensions-lab.html`. Verify tool context, active memory estimates, scoped permissions and catalogue filters in both languages and themes. All inputs are synthetic.

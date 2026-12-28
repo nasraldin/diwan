@@ -1,5 +1,7 @@
 # Context engineering and local inference
 
+[Extension contract](tooling.md) · Filter discovery before loading schemas and reauthorize effects after delegation.
+
 [ADR-0040](../adr/0040-ai-routing.md) · FR-211–213 · [Retrieval](retrieval.md) · [Examples](visuals/README.md#try-the-ai-examples)
 
 ## Seven layers

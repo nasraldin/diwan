@@ -1,5 +1,7 @@
 # Agent identity, capabilities and runtime
 
+[Extension contract](tooling.md) · Filter discovery before loading schemas and reauthorize effects after delegation.
+
 [Balanced starts model selection. Fixed waits and Local Only binds every route.](ai-routing.md) · ADR-0040
 
 [Resource contract](resource-lifecycle.md) · Account for the full process tree and release idle execution state independently of identity.

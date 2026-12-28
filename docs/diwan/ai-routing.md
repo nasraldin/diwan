@@ -1,5 +1,7 @@
 # Deterministic model routing
 
+[Extension contract](tooling.md) · Filter discovery before loading schemas and reauthorize effects after delegation.
+
 [ADR-0040](../adr/0040-ai-routing.md) · FR-208–210 · [Simulator](visuals/README.md#try-the-ai-examples)
 
 ## Independent defaults

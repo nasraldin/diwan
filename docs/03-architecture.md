@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+[Extension architecture](diwan/extensions.md) · Use versioned public boundaries for optional contributions.
+
 [AI engine and provider boundary](diwan/ai-providers.md) · ADR-0040
 
 [Scoped ordering replaces the beta global sequence for independent streams](diwan/storage.md) · ADR-0039

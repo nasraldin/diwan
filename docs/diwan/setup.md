@@ -1,5 +1,7 @@
 # Install Diwan and choose a starting configuration
 
+[Extension contract](extensions.md) · Stage reviewed packages, account for idle release and preserve scoped state through reversible upgrades.
+
 [Discovery and authorization are separate steps](ai-providers.md) · ADR-0040
 
 [Adaptive Sync is the independent default for team clients](synchronization.md) · ADR-0039

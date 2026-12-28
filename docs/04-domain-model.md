@@ -1,5 +1,7 @@
 # 04 · Domain model
 
+[Extension architecture](diwan/extension-registry.md) · Join tool, package and trust records by scoped identity and revision.
+
 [Canonical AI views](diwan/ai-registry.md) · ADR-0040
 
 [Data ownership and projection contracts](diwan/storage-registry.md) · ADR-0039

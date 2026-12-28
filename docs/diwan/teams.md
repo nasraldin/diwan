@@ -1,5 +1,7 @@
 # Supervisors, delegated work and recovery
 
+[Extension contract](tooling.md) · Filter discovery before loading schemas and reauthorize effects after delegation.
+
 [Share capabilities without sharing personal subscriptions](ai-providers.md) · ADR-0040
 
 [Offline grants and withdrawal](synchronization.md) · ADR-0039

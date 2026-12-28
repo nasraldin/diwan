@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+[Extension architecture](diwan/tooling.md) · Recheck tool identity and grants after discovery.
+
 [Provider authorization and account ownership](diwan/ai-providers.md) · ADR-0040
 
 [Erasure, backup and restore boundaries](diwan/data-lifecycle.md) · ADR-0039

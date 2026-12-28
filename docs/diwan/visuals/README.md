@@ -1,6 +1,6 @@
 # Visual guide to Diwan
 
-[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–223
+[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–243
 
 Examples use synthetic data except for explicitly labeled exploratory timings. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
 
@@ -75,9 +75,9 @@ A digest highlights accepted work, recoveries, spend and the single outstanding 
 
 ## [Registry distribution](../registries.md#supervisor-views)
 
-![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage and 48 AI views share authoritative records.](catalogue.svg)
+![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI and 48 extension views share authoritative records.](catalogue.svg)
 
-36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage and 48 AI views share authoritative records.
+36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI and 48 extension views share authoritative records.
 
 ## [Personal presets](../setup.md#choose-a-preset)
 
@@ -314,6 +314,64 @@ Show the source and units for every allowance.
 ![Isolated evaluation](ai-playground.svg)
 
 Apply hard checks before comparing prices.
+
+## Try the extension examples
+
+Open [extensions.html](extensions.html) locally or use `extensions-lab.html` after publication. Vary shortlist and active count independently. Compare a project read grant with a team retry request. Filter eight sample contributions. Reset restores synthetic values. No real installation, pricing, access grants or network calls.
+
+## [Hybrid runtime](../extensions.md)
+
+![Hybrid runtime](ext-runtime.svg)
+
+Select by execution risk and platform support.
+
+## [Package review](../extensions.md)
+
+![Package review](ext-install.svg)
+
+A Git revision changes one dependency.
+
+## [GitLab cutover](../extensions.md)
+
+![GitLab cutover](ext-cutover.svg)
+
+A normal update preserves the running version.
+
+## [Two MCP roles](../tooling.md)
+
+![Two MCP roles](ext-mcp.svg)
+
+Posta pipeline investigation.
+
+## [Progressive discovery](../tooling.md)
+
+![Progressive discovery](ext-discovery.svg)
+
+Illustrative funnel · excluded inventory stays private.
+
+## [Rust review skill](../skills.md)
+
+![Rust review skill](ext-skill.svg)
+
+Load only the evidence needed for the current step.
+
+## [Agent Productivity widget](../skills.md)
+
+![Agent Productivity widget](ext-builder.svg)
+
+Marsad · time and cost by authorized team.
+
+## [Permission inspector](../extension-operations.md)
+
+![Permission inspector](ext-permissions.svg)
+
+GitLab · Posta only · example effective access.
+
+## [Qualification workloads](../extension-benchmarks.md)
+
+![Qualification workloads](ext-load.svg)
+
+Independent test cohorts · targets only.
 
 ## Maintaining the examples
 

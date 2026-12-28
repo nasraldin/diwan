@@ -105,3 +105,19 @@ Start on macOS, observe from Windows and recover on Linux. Deny a privileged pro
 | G4 | Exercise checkpoint 28, deterministic work, bounded failover, local fit, idle unload, provider cooldown and gradual recovery. | Pause affected work and preserve confirmed evidence. |
 | G5 | Rebuild seven context roles across tokenizers, invalidate stale cache references and compare isolated multilingual fixtures. | Refuse incomplete mandatory context or unqualified revisions. |
 | G6 | Attach [benchmark evidence](ai-benchmarks.md), AI-01–48 and AI-X1–10 checks, saturation and endurance results. | Block failed claims and restore a still-supported approved revision or wait. |
+
+## Extension evidence across gates
+
+DIW-1020 · [ADR-0041](../adr/0041-extensions.md) · FR-224–243. Coordinate DIW-501, DIW-806–813 and DIW-815 against these gates.
+
+| Gate | Required artifact |
+|---|---|
+| G0 | Inventory the beta stdio schema, policy paths, real peer versions and [narrow baseline](extension-benchmarks.md) |
+| G1 | Rust broker interfaces, SDK fixtures, verified format matrix and [48 views](extension-registry.md) tied to authoritative records |
+| G2 | [Operator journeys](extension-operations.md), CLI parity, offline packs, Arabic and English permission diffs and accessible recovery |
+| G3 | Tamper, caller substitution, revoked grant, isolation failure and untrusted prompt denial evidence |
+| G4 | Both MCP roles, adapter overlays, deadline and process cleanup, handoff, interrupted upgrade and safe rollback |
+| G5 | Independent acceptance and owner promotion with departure and privacy tests |
+| G6 | All workload reports, twelve budgets, host qualification, cross-platform churn, fault injection and endurance evidence |
+
+Roll out by capability. On regression fence new work, reconcile writes, drain unaffected pins and restore only trusted compatible versions. Leave an unsafe component disabled with an actionable reason.

@@ -1,5 +1,7 @@
 # Who authorizes an agent?
 
+[Extension contract](tooling.md) · Filter discovery before loading schemas and reauthorize effects after delegation.
+
 [Scoped object references and verified deletion](data-lifecycle.md) · ADR-0039
 
 [Resource contract](resources.md) · A capacity reservation cannot authorize execution. Recheck local consent at dispatch.

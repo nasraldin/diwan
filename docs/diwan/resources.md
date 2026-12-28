@@ -1,5 +1,7 @@
 # Resource management and admission
 
+[Extension contract](extensions.md) · Stage reviewed packages, account for idle release and preserve scoped state through reversible upgrades.
+
 [Admission for local inference and session memory](ai-context.md) · ADR-0040
 
 [ADR-0038](../adr/0038-resources.md) · FR-168–172, FR-176–177 · [Lifecycle](resource-lifecycle.md) · [Operations](resource-operations.md) · [Interactive examples](visuals/README.md#try-the-resource-examples)

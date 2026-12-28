@@ -1,5 +1,7 @@
 # A replaceable interface for every member
 
+[Extension contract](skills.md) · Generated widgets require isolated tests and owner approval before activation.
+
 [Bounded previews and immutable conversation branches](storage.md) · ADR-0039
 
 [Resource contract](resource-lifecycle.md) · All styles share bounded subscriptions, visible rows and teardown rules, including agent-built layouts.

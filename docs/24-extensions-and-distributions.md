@@ -35,7 +35,7 @@ Before the first commercial module, define:
 - Upgrade and migration rules, including how Community reads and exports shared data when a module is absent.
 - Contract checks that build and exercise Community without any Enterprise source, credentials or network access to Diwan services.
 
-The exact plugin loading mechanism, process isolation, signing scheme and package format remain implementation decisions. The requirement is a stable public boundary, not a commitment to arbitrary executable plugins.
+[ADR-0041](adr/0041-extensions.md) selects [hybrid execution](diwan/extensions.md). Only reviewed built-ins run natively in Core. Third-party code requires bounded component or isolated process hosts. Wasmtime remains a candidate. DIW-806 qualifies formats and signing profiles.
 
 ## 4. Licence lifecycle
 

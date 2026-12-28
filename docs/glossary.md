@@ -1,5 +1,7 @@
 # Glossary · المصطلحات
 
+[Extension architecture](diwan/extensions.md) · Use the fourteen contribution definitions consistently.
+
 [Balanced routing](diwan/ai-routing.md) · Default model selection policy. Local Only restricts every route independently. [Accepted cost](diwan/ai-economics.md) includes failed work in the numerator.
 
 [Adaptive Sync](diwan/synchronization.md) · Team synchronization default controlling permitted cached content. [Storage tier](diwan/data-lifecycle.md) · Placement of retained data independent of runtime residency.

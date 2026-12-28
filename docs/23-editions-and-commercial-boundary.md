@@ -1,5 +1,7 @@
 # 23 · Community and Enterprise
 
+[Extension architecture](diwan/extensions.md) · Keep extension contracts and offline operation in Community.
+
 [Community resource controls and diagnostics](diwan/resource-operations.md) · ADR-0038
 
 [ADR-0037](adr/0037-security.md) includes owner control, all seven security profiles, security operations, multi-party approval, SEC-X1–10 and local audit/export in Community. Optional organizational integrations cannot gate these controls.

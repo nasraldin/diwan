@@ -1,5 +1,7 @@
 # 07 · Settings & policies
 
+[Extension architecture](diwan/tooling.md) · Evaluate connector effects per call, including on handoff.
+
 [Balanced routing and independent Local Only](diwan/ai-routing.md) · ADR-0040
 
 [Offline access and sync settings](diwan/synchronization.md) · ADR-0039

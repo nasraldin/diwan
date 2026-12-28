@@ -2,6 +2,8 @@
 
 ## Done
 
+[ADR-0041](docs/adr/0041-extensions.md) records FR-224–243, bidirectional MCP, the hybrid extension lifecycle, nine skill scopes, 48 views, ten features and [offline examples](docs/diwan/visuals/README.md#try-the-extension-examples). DIW-1020 tracks delivery. Only the beta list/encode observation is measured here.
+
 [ADR-0040](docs/adr/0040-ai-routing.md) records FR-204–223, nine profiles with Balanced default, independent Local Only, 48 views, ten features and [interactive illustrations](docs/diwan/visuals/README.md#try-the-ai-examples). DIW-1019 covers implementation and qualification. Pricing, scores and timings in examples are synthetic.
 
 [ADR-0039](docs/adr/0039-storage.md) covers FR-184–203, 48 storage views, ten features and [four simulations](docs/diwan/visuals/README.md#try-the-storage-examples). Only the isolated SQLite query example was measured. DIW-1018 tracks implementation and qualification. DIW-1017 remains open.

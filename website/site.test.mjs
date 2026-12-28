@@ -492,3 +492,15 @@ test("AI lab ships intact with three offline simulations", () => {
     /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
   );
 });
+
+test("Extension lab ships intact with four offline simulations", () => {
+  const lab = read("extensions-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/extensions.html", "utf8"));
+  for (const id of ["tools", "memory", "permissions", "market"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
