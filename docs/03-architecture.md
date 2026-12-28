@@ -9,7 +9,7 @@
 | Components, transports and data ownership | [System diagram and contracts](diwan/system.md) |
 | Supervision and autonomous recovery | [Team operations](diwan/teams.md) |
 | Persistent identity and runtime | [Agent runtime](diwan/runtime.md) and [transfer sequence](diwan/transfer.md) |
-| Organizational intelligence | [Knowledge lifecycle](diwan/memory.md) |
+| Organizational intelligence | [Knowledge lifecycle](diwan/memory.md) and [Neo4j primary, Relational Graph lightweight](diwan/graph.md) under [ADR-0034](adr/0034-knowledge-graph.md) |
 | Extensible client | [Presentation architecture](diwan/workspaces.md) |
 | Rollout | [Parity gates](diwan/delivery.md) and [performance protocol](diwan/performance.md) |
 

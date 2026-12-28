@@ -1,5 +1,7 @@
 # Hybrid knowledge retrieval
 
+[Neo4j](../diwan/graph.md) is the primary traversal backend from the first delivery. The same Knowledge API exposes Relational Graph in lightweight deployments. Authorization covers intermediate paths and candidate expansion. An unavailable projection cannot prove that no dependencies exist.
+
 **Status:** approved target requirements; not implemented. Community scope. This specification does not claim runtime support.
 
 **Scope diagram:** [platform feature scope](../architecture/platform-features.md#architecture-intelligence-and-retrieval). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).

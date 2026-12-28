@@ -31,6 +31,7 @@ A project should keep moving when a laptop sleeps or a provider reaches its limi
 | [Supervise unattended work](docs/diwan/teams.md) | Assign a person, AI supervisor or both. Permissions, deadlines and budgets stay enforceable. |
 | [Keep an agent identity](docs/diwan/runtime.md) | Replace a model, tool or machine without changing the assigned role or rewriting history. |
 | [Resume safely](docs/diwan/transfer.md) | Restore confirmed work and reconcile external writes before retrying. |
+| [Trace dependencies and decisions](docs/diwan/graph.md) | Neo4j is the primary graph from the first implementation. Personal Lite uses a lightweight relational graph offline. |
 | [Retain project expertise](docs/diwan/memory.md) | Share verified lessons with authorized agents and isolate personal data. |
 | [Choose a workspace](docs/diwan/workspaces.md) | Start in Majlis, choose Rukn, Studio or Marsad, or install a layout designed by an agent. Keep drafts, running tasks and trusted controls. |
 | [Stay responsive](docs/diwan/performance.md) | Measure startup, memory, streaming, search and long sessions across three desktop systems. |
@@ -190,7 +191,7 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 
 ## Approved platform specifications
 
-Apply [the supersession table](docs/adr/0033-diwan.md) before reusing a plan. Prior delivery order, technology defaults and screen layouts are historical.
+Apply [the supersession table](docs/adr/0033-diwan.md) and [the graph decision](docs/adr/0034-knowledge-graph.md) before reusing a plan. Prior delivery order, technology defaults and screen layouts are historical.
 
 The [implementation plan](docs/superpowers/plans/2026-11-10-platform-expansion/README.md) maps to [DIW-701–744](docs/15-roadmap-and-tasks.md#approved-platform-implementation-backlog). The following describe target behaviour, not completed features:
 

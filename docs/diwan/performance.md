@@ -2,6 +2,10 @@
 
 [Diwan](README.md) · FR-127 · Proposed targets. No measurement or release claim.
 
+## Graph scope
+
+[ADR-0034](../adr/0034-knowledge-graph.md) settles graph selection. No head-to-head benchmark, relative performance threshold or backend ranking belongs in the plan. Test [resource limits and recovery](graph.md) on each supported placement. Report managed service memory separately from client and runner totals.
+
 ## Reproducible runs
 
 Pin commit, release profile, OS and architecture, CPU, RAM, GPU, driver, screen scale and refresh, dataset seed, provider simulator, network latency, storage, concurrency and power mode. Include 8 and 16 GB systems as well as a high-memory reference. Run on macOS, Windows and Linux. Compare the same fixture and workload on the beta and candidate. Record cold and warm samples separately with sample counts, median, p95, p99, peak and steady state. Retain raw results, harness revision and regressions in the delivery evidence.

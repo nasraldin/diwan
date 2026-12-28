@@ -1,5 +1,7 @@
 # System › Licences
 
+Apply [ADR-0034](../adr/0034-knowledge-graph.md). Community graph access needs no commercial module. Preserve source evidence across edition changes and rebuild the projection when store compatibility is uncertain. Confirm distribution terms before packaging.
+
 **Status:** Proposed — requested by the owner on 21 November 2026 ("we need to design this for any apps we use in future that have a licence, so it is easy for the user to license his apps if he has licences"); not approved as a specification and not built. Adding a licence on a node is Community scope; distributing licences to many nodes is Enterprise ([23](../23-editions-and-commercial-boundary.md)). Requirement FR-117. Decision [ADR-0028](../adr/0028-system-tools.md) (accepted target, 22 November 2026). Tasks DIW-990–991, in the [modules and System plan](../superpowers/plans/2026-11-21-modules-and-system-tools.md).
 
 **Scope diagram:** [node architecture](../architecture/node-architecture.md#one-manifest-four-readers).

@@ -1,6 +1,6 @@
 # Platform feature scope
 
-**Baseline reference.** [Organizational memory](../diwan/memory.md) uses relational edges first. Historical graph and workflow choices are superseded.
+**Graph decision.** [ADR-0034](../adr/0034-knowledge-graph.md) establishes Neo4j as primary and Relational Graph as lightweight. See [placement and operations](../diwan/graph.md). The workflow choice remains open.
 
 > One diagram per approved platform domain, showing its boundary, the components involved and what it depends on. **Everything here is planned**: each specification in [`docs/platform/`](../platform/) is an approved target with no runtime code. Sources: those specifications, [ADR-0017](../adr/0017-platform-data-and-orchestration.md)–[0019](../adr/0019-evidence-and-platform-automation.md) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). The specification wins where a diagram differs.
 
@@ -162,9 +162,9 @@ Specification: [architecture intelligence](../platform/architecture-intelligence
 flowchart LR
   repo["Repository at an exact revision"]
   indexers["Indexers<br/>Tree-sitter, SCIP: under evaluation"]
-  jobs[("Indexing jobs and outbox<br/>PostgreSQL")]
+  jobs[("Indexing jobs and outbox<br/>PostgreSQL or SQLite")]
   project["Idempotent projection<br/>cursor and lag recorded"]
-  kgraph[("Neo4j<br/>edges with evidence, revision,<br/>verification class")]
+  kgraph[("Neo4j primary or Relational Graph<br/>scoped evidence and revision")]
   vectors[("Embeddings<br/>pgvector: proposed")]
   search["Exact and full-text search"]
   query["Permission-aware query<br/>bounded traversal"]
@@ -186,7 +186,7 @@ flowchart LR
   class vectors proposed
 ```
 
-**Proposed element:** the embeddings store. pgvector is proposed, not selected; P30 is blocked on that decision. The indexer choice and the Neo4j edition are open in P28. If Neo4j is down, the report says the graph is unavailable; it is never replaced by a guess.
+**Proposed element:** pgvector remains a separate semantic indexing candidate. Graph implementation proceeds independently. If the chosen projection is unavailable, report that state and omit unverified impact claims.
 
 ## Delivery and releases
 

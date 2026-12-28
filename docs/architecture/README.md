@@ -2,6 +2,8 @@
 
 ## Current target diagrams
 
+- [Primary Neo4j and lightweight Relational Graph projections](../diwan/graph.md#data-flow)
+
 - [System and authority boundaries](../diwan/system.md)
 - [Fenced transfer between runners](../diwan/transfer.md)
 - [Presentation layers and style preview](../diwan/workspaces.md)

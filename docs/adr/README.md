@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-**Current decision** · [0033 · Persistent agents and replaceable execution and presentation](0033-diwan.md) · Accepted direction, 28 December 2026. Its supersession table takes precedence over the historical statuses below.
+**Current decisions** · [0033 · Architecture transition](0033-diwan.md) and [0034 · Knowledge graph](0034-knowledge-graph.md), accepted 28 December 2026. ADR-0034 supersedes only the relational-first graph sequence in ADR-0033.
 
 | ADR | Title | Status |
 |---|---|---|
@@ -29,7 +29,7 @@ Template: Context · Decision · Consequences · Alternatives considered.
 
 | ADR | Title | Status |
 |---|---|---|
-| [0017](0017-platform-data-and-orchestration.md) | PostgreSQL, Temporal and Neo4j responsibilities | Accepted target · See [0033](0033-diwan.md) |
+| [0017](0017-platform-data-and-orchestration.md) | PostgreSQL, Temporal and Neo4j responsibilities | Accepted target · See [0033](0033-diwan.md) and [0034](0034-knowledge-graph.md) |
 | [0018](0018-node-authority-and-isolated-execution.md) | Autonomous nodes, shared authority and isolated execution | Accepted target |
 | [0019](0019-evidence-and-platform-automation.md) | Evidence, presets, automation tools and integration authority | Accepted target |
 
@@ -45,12 +45,14 @@ ADR-0018 extends the collaboration target beyond ADR-0014's single-owner scope. 
 | [0023](0023-headless-node.md) | The node is a headless service; no client owns the system | Accepted target · 2026-11-22 |
 | [0024](0024-go-for-the-node.md) | Go for the node; TypeScript for the interface only | Accepted target · 2026-11-22 · See [0033](0033-diwan.md) |
 | [0025](0025-schema-first-api.md) | One schema-first API in Protocol Buffers, served with Connect | Accepted target · 2026-11-22 |
-| [0026](0026-replaceable-engines.md) | The workflow engine and the knowledge graph sit behind interfaces; Neo4j Community by default | Accepted target · 2026-11-22 · See [0033](0033-diwan.md) |
+| [0026](0026-replaceable-engines.md) | The workflow engine and the knowledge graph sit behind interfaces; Neo4j Community by default | Accepted target · 2026-11-22 · See [0033](0033-diwan.md) and [0034](0034-knowledge-graph.md) |
 | [0027](0027-modules-and-component-manifest.md) | Modules extend the platform, and one manifest describes everything the node manages | Accepted target · 2026-11-22 |
 | [0028](0028-system-tools.md) | The System area: Processes, Resources and Licences | Accepted target · 2026-11-22 |
 | [0029](0029-thin-desktop-shell.md) | Electron stays as a thin desktop shell, under written rules and measured budgets | Accepted target · 2026-11-22 · See [0033](0033-diwan.md) |
 | [0030](0030-standalone-notch-process.md) | The Notch is its own process, with one interface on every desktop system | Accepted target · 2026-11-22 · See [0033](0033-diwan.md) |
 | [0031](0031-release-1-scope.md) | Release 1 is the core; the project tools are later modules | Accepted target · 2026-11-22 |
 | [0032](0032-member-roles.md) | Four member roles for an installation | Accepted · 2026-11-22 |
+| [0033](0033-diwan.md) | Persistent agents and replaceable execution and presentation | Accepted target · graph sequencing superseded by 0034 |
+| [0034](0034-knowledge-graph.md) | Primary Neo4j and lightweight Relational Graph | Accepted target · 2026-12-28 |
 
 ADR-0023 to ADR-0032 record the owner's architecture decisions of 20–21 November 2026. The owner accepted all ten on 22 November 2026 (DIW-948). ADR-0024 supersedes ADR-0001 for the server, the runner and the command line, ADR-0029 replaces the reasons of ADR-0004 and keeps its choice, and ADR-0030 supersedes ADR-0013 on where the Notch runs. The earlier files are not edited; the table above records the change. *Accepted target* means the decision is made and nothing of it is built yet.

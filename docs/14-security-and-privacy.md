@@ -4,6 +4,8 @@
 
 [Team authorization](diwan/teams.md) governs unattended actions. [Checkpoint transfer](diwan/transfer.md) requires a fresh destination grant, fenced writes and reconciliation. [Memory policy](diwan/memory.md) follows derived content through offboarding and restore. Treat [agent-created layouts](diwan/workspaces.md) as untrusted input with no authority over identity, secrets or approvals. Test all four boundaries together at G6.
 
+The [graph boundary](diwan/graph.md) enforces current authorization at every hop, including intermediate nodes. Deny stale grants before asynchronous deletion. Isolate remote endpoints and credentials at the authority. Reapply revocations before restored indexes serve queries.
+
 ## Beta controls
 
 > **Scope:** the existing owner/session, runner and transport controls below remain the current baseline. [ADR-0016](adr/0016-community-and-enterprise.md) broadens the target to teams and disconnected installations; it does not relax these controls or implement a new trust model. New requirements are in [Community and Enterprise security direction](#community-and-enterprise-security-direction).

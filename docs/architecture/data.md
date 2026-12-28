@@ -213,7 +213,7 @@ flowchart LR
     state[("State tables<br/>projections of the log")]
     temporal[("Temporal history<br/>30-day retention")]
     objects[("Artifact store")]
-    kgraph[("Neo4j projection")]
+    kgraph[("Primary Neo4j or lightweight relational projection")]
   end
   clients["Clients<br/>hold a device token and a cursor, nothing else"]
   host["Code host<br/>owns branches, pull requests, CI"]
@@ -237,7 +237,7 @@ flowchart LR
 | Source code and uncommitted work | The runner's worktree, then Git | A run checkpoints before it pauses or ends; a disposable environment exports before cleanup (P08) |
 | Run output in flight | The runner's outbox | Resent until acked; the server stores each `(run, seq)` once |
 | Workflow progress | Temporal (planned) | Side effects only in activities; history is not the business record |
-| Architecture knowledge | Neo4j (planned) | Rebuildable; never the authority for a task, a lock or a permission |
+| Architecture knowledge | [Neo4j primary or Relational Graph](../diwan/graph.md) | Derived from authorized revisions. Task state, leases and permissions stay in the operational authority. |
 | Provider and runner keys | Each machine's keychain | Never sent to the server |
 
 No other store, queue or cache is approved. Adding one needs a requirement and an ADR.

@@ -1,5 +1,7 @@
 # Target architecture
 
+[ADR-0034](../adr/0034-knowledge-graph.md) settles graph selection. See the [current projection diagram](../diwan/graph.md#data-flow) for both placements.
+
 [ADR-0033](../adr/0033-diwan.md) supersedes the previous target. Use [current diagrams](README.md) for new implementation decisions.
 
 <details>
@@ -72,12 +74,12 @@ flowchart LR
 | Temporal service | Durable timers, retries and workflow history | Temporal open-source server; `start-dev` on the desktop | Workflow history, in its own PostgreSQL databases | Workflow worker | Workflows wait; no state is lost. Production operation still needs evidence (P01, P44) |
 | Policy engine | Decides Off, Ask, Notify or Auto for an action | Pure TypeScript | Nothing: rules are stored in PostgreSQL | Called in process by the worker, the server and the runner | Cannot fail open: an invalid input is a refusal |
 | PostgreSQL | The one operational authority | PostgreSQL, Drizzle | Work, runs, policies, approvals, assignments, the event log | Server, Temporal | Nothing is accepted; health turns 503 |
-| Neo4j | Architecture and project knowledge | Neo4j; edition and packaging undecided (P01) | A projection that can be rebuilt from PostgreSQL and source | Projection jobs only | Intelligence is stale or unavailable; work and security are unaffected ([ADR-0017](../adr/0017-platform-data-and-orchestration.md)) |
+| Neo4j | Architecture and project knowledge | Neo4j Community baseline or lightweight relational placement | A projection that can be rebuilt from PostgreSQL and source | Projection jobs only | Intelligence is stale or unavailable; work and security are unaffected ([ADR-0017](../adr/0017-platform-data-and-orchestration.md)) |
 | Artifact store | Run logs, screenshots, evidence | Local disk or MinIO | Immutable content by digest (P26) | Server, runners | Evidence cannot be attached; gates that need it stay closed |
 | Runner daemon | Executes authorised work on one machine | Node | The home folder, worktrees, the outbox | Server (outbound only), agent CLIs, environments | Runs pause as `machine_lost` and can be resumed |
 | Isolated environment | The sandbox an agent works in | Tart, QEMU, KVM by capability ([ADR-0018](../adr/0018-node-authority-and-isolated-execution.md)) | A disposable checkout; work is exported before cleanup | Runner only | The attempt fails; exported work survives (P08) |
 
-Open decisions that keep parts of this diagram **proposed**: the Neo4j edition, version and packaging (P01, P28); the semantic search store, where pgvector is proposed and not selected (P30); production Temporal operation (P01, P44); the artifact store's backend (P26).
+Open decisions that keep parts of this diagram **proposed**: the Neo4j version and packaging (P01, P28); the semantic search store, where pgvector is proposed and not selected (P30); production Temporal operation (P01, P44); the artifact store's backend (P26).
 
 ## Supervision components (planned)
 

@@ -1,5 +1,7 @@
 # Node service
 
+For [knowledge graph operation](../diwan/graph.md), supervise the managed Neo4j process independently of the desktop. Respect on-demand start and personal idle shutdown. Never manage the process behind an external endpoint. Personal Lite starts without Neo4j.
+
 **[Current contract](../diwan/README.md).** Maintain the Go node during staged Rust migration. Use one authority per project and preserve headless operation. Prior implementation choices below apply only where compatible.
 
 **Status:** Proposed specification. The owner agreed the direction on 20–21 November 2026 and accepted the architecture records on 22 November. Community scope. Requirement FR-113. Decisions [ADR-0023](../adr/0023-headless-node.md), [ADR-0024](../adr/0024-go-for-the-node.md), [ADR-0025](../adr/0025-schema-first-api.md), [ADR-0026](../adr/0026-replaceable-engines.md) (accepted targets). The [task register](../15-roadmap-and-tasks.md#headless-node-go-core-and-one-api-21-november-2026) records the merged ports and the completed desktop cutover. The [migration plan](../superpowers/plans/2026-11-21-go-node-migration.md) gives the acceptance cases for DIW-948–978.

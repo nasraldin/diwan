@@ -1,5 +1,7 @@
 # Node architecture
 
+[Current graph placement](../diwan/graph.md) permits managed or remote Neo4j, with a lightweight relational path. No separate graph service runs on team clients.
+
 [System boundaries](../diwan/system.md) retain headless clients and versioned contracts. Rust replaces the planned Go expansion and GPUI replaces the Electron target.
 
 <details>

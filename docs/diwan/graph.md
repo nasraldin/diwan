@@ -1,0 +1,67 @@
+# Knowledge graph operations
+
+[Diwan](README.md) · [ADR-0034](../adr/0034-knowledge-graph.md) · FR-84 · Target contract
+
+A supervisor asks what changing token refresh could break. The graph traces the affected API, callers, past incidents, fixes and tests at a specified revision. Each path carries evidence. The answer distinguishes confirmed dependencies from inferences and discloses incomplete coverage. A missing result is never proof that a change is safe.
+
+## Placement
+
+| Profile | Operational authority | Graph placement | Offline behavior |
+|---|---|---|---|
+| Personal Lite | Local SQLite WAL | Relational Graph in scoped SQLite node and edge tables | No JVM, Docker or network service required |
+| Personal Advanced | Local SQLite or a self-hosted PostgreSQL authority | Opt into managed local Neo4j or an approved remote endpoint. Relational Graph remains available. | Local graphs work offline. Remote queries report loss of connectivity. |
+| Team | Central PostgreSQL | Neo4j Community by default, managed on the server or remote. An operator can select lightweight PostgreSQL graph tables. | Clients retain only permitted cached evidence with freshness and expiry. No graph server on member devices. |
+| Enterprise | Shared PostgreSQL with tenant boundaries | Neo4j by default. Allow approved compatible adapters through the same contract. | Enforce residency, isolation and offline policy per tenant. |
+
+A deployment has one operational authority per project. The graph is a disposable projection. Personal Lite is the deliberate exception to the primary engine default. Selecting another graph engine does not move authority, require a new agent identity or change permissions.
+
+## Data flow
+
+```mermaid
+flowchart TB
+    Evidence["Authorized revisions and evidence"] --> Authority["PostgreSQL or SQLite authority"]
+    Authority --> Journal["Transactional outbox"]
+    Journal --> Worker["Checkpointed projector"]
+    Worker --> Adapter["Selected graph adapter"]
+    Adapter -->|Primary| Neo["Neo4j"]
+    Adapter -->|Lightweight| Rel["Relational Graph"]
+    Neo --> Query["Scoped graph queries"]
+    Rel --> Query
+    Search["Text and optional vector candidates"] --> Query
+    Query --> Context["Evidence and coverage for the agent"]
+```
+
+Applications, agents, MCP tools and layouts request typed operations through the Knowledge API. Keep drivers and query languages behind the adapter. The application supplies authenticated scope and policy. The model cannot choose credentials, query an arbitrary target or widen scope.
+
+### Projection and query contracts
+
+- **Entities.** Link project, repository, revision, symbol, service, API, table, decision, task, run, test, incident, verified lesson and authorized role experience. Example paths include service → depends on → contract, test → verifies → change and lesson → resolves → incident. Distinguish declared, static, observed and inferred links. Vector similarity alone cannot establish a dependency.
+- **Evidence.** Bind tenant, project, stable entity and edge IDs, source revision, extraction version, source reference, validity and policy references. Separate private branch deltas from the accepted graph. Only approved generalized knowledge may cross project boundaries. Never index credentials, raw personal conversations or private reasoning.
+- **Writes.** Persist source revision and outbox event atomically. Process bounded batches by scope and ordered cursor. Deduplicate event IDs and reject older versions after updates or tombstones. Advance the durable cursor only after the adapter acknowledges the batch. A crash between write and cursor save must replay safely. Bound retries and quarantine malformed batches with coverage warnings.
+- **Reads.** Require an allowed project and revision, permitted edge types, hop and result limits, deadline and cancellation. Check scope on every node and edge before expansion, including intermediate hops. Recheck current authorization before returning citations, counts, paths or model context. PostgreSQL row policies alone cannot protect Neo4j. Deny if current policy cannot be established.
+- **Result.** Return permitted paths, source citations, indexed revision, cursor, age, coverage and explicit partial, truncated, unavailable or unsupported status. Bound graph fan-out and page the explorer. Rank full-text results and optional pgvector candidates separately. The [memory engine](memory.md) builds the final context under its own token budget.
+- **Revocation.** Enforce current denial immediately even if projection lags. Invalidate scoped caches, drain unauthorized subscriptions and propagate tombstones to affected projections. Reapply current policy and deletion history before publishing any restore. A revoked intermediate node must not leak through reachability or result counts.
+
+## Operations
+
+For managed local Neo4j, start on first graph demand outside the UI thread. Coalesce concurrent starts, check readiness and expose startup progress. Apply configured CPU, heap, page cache, total memory, disk, concurrency and query limits. Include process overhead in accounting. Let the personal service drain active readers and checkpoint pending writes before an idle shutdown. Cancel shutdown on renewed demand. Team operators control shared service uptime. Closing one desktop never stops a shared service.
+
+For remote Neo4j, connect from the authority through authenticated encrypted transport to an approved endpoint. Store scoped credentials by reference, separate projection writes from query access and rotate credentials without exposing them to clients. Probe connectivity, compatibility and tenant isolation before activation. Never start, stop or reconfigure an externally managed server. Restrict managed listeners and require an explicit policy for remote data transfer.
+
+Report active backend, health, projection lag, last successful cursor, backlog, denied requests, memory pressure and resource-limit errors. Exclude sensitive query content from diagnostics. If a graph becomes unavailable, stop graph-dependent claims. Continue authorized exact search, independent semantic retrieval and normal task processing. Block actions requiring verified impact until evidence is available. Never silently create a second graph or treat stale data as current.
+
+On recovery, resume incrementally from the last acknowledged cursor. On corruption, version mismatch or operator-selected backend change, build a separate generation from a consistent source snapshot, then replay retained events and deletions. Verify scope, revision, required edges and source links. Atomically publish the verified generation and invalidate caches. Keep the previous generation quarantined for rollback until retention permits disposal. If rebuilding fails, preserve the prior configuration and disclose staleness. Never restore obsolete permissions.
+
+## Evidence required for delivery
+
+| Scenario | Required result |
+|---|---|
+| First graph slice | A real Neo4j fixture projects a change and returns a revision-linked dependency path through the Knowledge API. |
+| Lite installation | A fresh SQLite project works offline without installing or probing Neo4j. PostgreSQL graph tables support explicit lightweight server placement. |
+| Long-running session | Concurrent requests share startup. A busy service stays alive, an idle personal instance drains and stops, then resumes from its cursor. |
+| Resource exhaustion or remote disconnect | Queries cancel or return bounded partial results. Runs, approvals and writes remain durable. No unauthorized network fallback occurs. |
+| Duplicate events, deletes and restart | No duplicate relationships or resurrected deletions. Rebuild and retry retain valid citations. |
+| Offboarding or cross-tenant path | Revoked content, intermediate edges, cached counts and hidden relationships stay inaccessible even during replay. |
+| Planned switch and failed cutover | Validate the target generation before activation. Retain recoverable source evidence and the previous configuration. |
+
+Apply contract tests independently to supported adapters. There is no Neo4j-versus-relational benchmark, ranking or selection gate. Retain [DIW-951](../../spikes/graph-footprint/README.md) as historical evidence for one environment and follow [product reliability goals](performance.md). Validate actual distribution artifacts separately before shipping.

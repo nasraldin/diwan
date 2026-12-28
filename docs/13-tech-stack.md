@@ -133,7 +133,7 @@ Pin exact versions in lockfiles; Renovate opens weekly PRs (handled by Diwan its
 
 Mandatory Community dependencies must be open source, self-hostable and usable without a paid scale/collaboration tier or required hosted account. Prefer permissive licences where practical. Review every new runtime, driver, image, viewer and bundled tool for compatibility, redistribution, offline installation and attribution before adding it. Optional cloud connectors use the user's own service accounts; they do not become core requirements.
 
-The [platform requirements](02-product-requirements.md#217-community-platform-expansion) identify new capabilities, not an approved dependency list. Tart, QEMU, containers, Android SDK, xtool, Monaco and LibreOffice are integration targets subject to host/toolchain and licence review. Use relational edges first. Vector storage, environment adapters, database drivers and extension loading remain subject to their own evaluation. Do not create the illustrative package tree from the product discussion as empty packages.
+The [platform requirements](02-product-requirements.md#217-community-platform-expansion) identify new capabilities, not an approved dependency list. Tart, QEMU, containers, Android SDK, xtool, Monaco and LibreOffice are integration targets subject to host/toolchain and licence review. [ADR-0034](adr/0034-knowledge-graph.md) selects Neo4j from the first graph milestone. Vector storage, environment adapters, database drivers and extension loading remain subject to their own evaluation. Do not create the illustrative package tree from the product discussion as empty packages.
 
 Public extension APIs and their SDK remain Community. Commercial modules belong in a separate repository and must not enter Community's dependency graph. See [24](24-extensions-and-distributions.md).
 
@@ -143,7 +143,7 @@ Public extension APIs and their SDK remain Community. Commercial modules belong 
 |---|---|
 | Operational state | Personal SQLite WAL and shared PostgreSQL with explicit project authority |
 | Orchestration | Compare Temporal and Rust/PostgreSQL under the same recovery fixtures before selection |
-| Architecture graph | Start with relational edges. Add an optional graph adapter only with evidence. |
+| Architecture graph | [Neo4j Community as primary](diwan/graph.md), managed or remote. Relational Graph uses SQLite in Personal Lite or PostgreSQL for lightweight shared deployments. |
 | Semantic vectors | pgvector proposed, not installed/approved by implication |
 | Indexing | Evaluate Tree-sitter/SCIP and Enola against actual extraction coverage |
 | Isolation | Supported Tart, QEMU/WHPX, KVM/libvirt and selectable alternatives under capability/policy routing |

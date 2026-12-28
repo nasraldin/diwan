@@ -226,7 +226,7 @@ These extend FR-64–75; all remain planned runtime work. Each linked domain own
 | FR-81 | Automation presets | Three presets resolve through existing action modes plus mandatory restrictions. [Spec](07-settings-and-policies.md) |
 | FR-82 | Evidence gates | Missing/stale/unsupported required verification blocks completion; bounded waiver is explicit. [Spec](platform/quality-engine.md) |
 | FR-83 | Agent browser tools | Playwright and optional ego-lite share scoped sessions/actions/evidence/cancellation controls. [Spec](platform/quality-and-environments.md#browser-automation-tools) |
-| FR-84 | Rebuildable graph | Project revision-scoped evidence into relational edges. Add a graph adapter only when justified. [Spec](diwan/memory.md) |
+| FR-84 | [Knowledge graph](diwan/graph.md) | Deliver Neo4j from the first graph slice, with a lightweight relational option. Verify scoped traversal, bounded local and remote operation, incremental sync, outage handling, rebuild and revocation. [ADR-0034](adr/0034-knowledge-graph.md) |
 | FR-85 | Hybrid retrieval | Exact/vector/graph results preserve permissions, model version, source and uncertainty. [Spec](platform/knowledge-and-retrieval.md) |
 | FR-86 | Database discovery | Secret-safe offline discovery precedes scoped live inspection and schema drift analysis. [Spec](platform/database-studio.md) |
 | FR-87 | Universal file access | Authorised revision/range reads, checked writes, isolated previews and preserved originals. [Spec](platform/documents-and-artifacts.md) |

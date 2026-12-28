@@ -201,13 +201,16 @@ Dashed tasks belong to other plans. After DIW-979, the registry-only parts (DIW-
 
 ## DIW-992: Knowledge graph interface and Neo4j implementation
 
+[ADR-0034](../../adr/0034-knowledge-graph.md) requires Neo4j in the first graph slice. Include Relational Graph as the lightweight option. The [operating contract](../../diwan/graph.md) supersedes older placement assumptions. Apply the Rust target to new implementation work.
+
 **Outcome:** the graph as linked memory, built from the event log and rebuildable. **Depends on:** DIW-951, DIW-985. **Size:** M. **Files:** `node/internal/graph`. It provides the store that P28–P30 of the [platform plan](2026-11-10-platform-expansion/README.md) build features on.
 
 **Acceptance cases**
 
 - Projection jobs build links for tasks, runs, changes and decisions from the event log; deleting the graph and rebuilding gives the same result.
 - With the graph stopped, runs start, complete and are recorded; features that need the graph report it as unavailable.
-- A query returns only what the caller may see; the check is in the API.
+- Check every traversed node, edge, cache and result under current scope. Revocation applies even before projection catches up.
+- Verify managed start, idle shutdown, remote disconnect, lightweight startup without Neo4j, bounded replay and safe generation rollback.
 - No package outside `graph` imports the Neo4j driver.
 
 ## DIW-993: Module SDKs and a template

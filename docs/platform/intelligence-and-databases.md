@@ -17,7 +17,7 @@ Diwan should help a person or an agent understand a codebase before changing it.
 
 Indexes must show which revision they describe and when they are stale. Respect project access in queries, graph traversal, embeddings and exported results. Removing access must not leave a searchable cross-project cache. Indexing must be cancellable, resumable and bounded so a large repository does not monopolise the installation.
 
-Models may explain a graph or suggest an impact assessment. They do not become the source of truth for repository state. Offline semantic features need locally available embedding/inference resources; show unavailable results honestly when those resources are absent. Use relational edges first. Semantic storage, parsers, index formats and model runtimes retain the explicit status in the detailed specifications below.
+Models may explain a graph or suggest an impact assessment. They do not become the source of truth for repository state. Offline semantic features need locally available embedding/inference resources; show unavailable results honestly when those resources are absent. Use Neo4j as primary or Relational Graph for lightweight installations. Semantic storage, parsers, index formats and model runtimes retain the explicit status in the detailed specifications below.
 
 Enterprise may aggregate risk and architecture policy across a portfolio. It must not gate project-level graphs, search, architecture views or impact analysis.
 
@@ -43,9 +43,9 @@ Database engines, supported versions, query limits, schema snapshot formats and 
 
 ## Detailed specifications and selected storage
 
-[ADR-0033](../adr/0033-diwan.md) establishes a rebuildable graph with scoped evidence. Compare optional adapters against relational traversal. Use these specifications.
+[ADR-0034](../adr/0034-knowledge-graph.md) fixes the primary engine and lightweight option. Follow [graph operations](../diwan/graph.md) for placement, safety and recovery.
 
-- [Architecture intelligence](architecture-intelligence.md): revision evidence, relational projection, impact and explorer.
+- [Architecture intelligence](architecture-intelligence.md): revision evidence, Neo4j and lightweight projections, impact and explorer.
 - [Hybrid retrieval](knowledge-and-retrieval.md): exact/vector/graph queries, local embeddings and access.
 - [Database Studio](database-studio.md): discovery, connections, engine capabilities and schema comparison.
 

@@ -4,9 +4,11 @@
 
 Recorded the architecture transition in [ADR-0033](docs/adr/0033-diwan.md) and the [design index](docs/diwan/README.md). Updated requirements, diagrams, backlog precedence, agent guidance and historical screen boundaries. The owner chose Rukn, Studio, Majlis (default) and Marsad. [FR-125](docs/diwan/workspaces.md) now covers installing an agent-designed style in the same selector. This branch changes documentation only.
 
+[ADR-0034](docs/adr/0034-knowledge-graph.md) restores Neo4j as the primary knowledge graph from the first delivery. Relational Graph remains the lightweight option. [Operations and acceptance](docs/diwan/graph.md) cover managed and remote deployments. No graph comparison is required. Workflow evaluation remains separate.
+
 ## Evidence
 
-Governance and link checks, 44 governance tests, 96 Mermaid diagrams and formatting passed before this note. The local coverage check found 36 memory views, 48 agent views and matching FR-120 through FR-128 in requirements and traceability. The tool suite passed 130 with one skip. Use the PR for final verification status.
+Governance and link checks, 44 governance tests, 97 Mermaid diagrams and formatting passed for the graph documentation update. The local coverage check found 36 memory views, 48 agent views and matching FR-120 through FR-128 in requirements and traceability. The tool suite passed 130 with one skip. Use the PR for final verification status.
 
 ## Next
 

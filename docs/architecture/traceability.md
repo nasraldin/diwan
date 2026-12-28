@@ -2,10 +2,11 @@
 
 ## DIW-1016 · Architecture transition
 
-[ADR-0033](../adr/0033-diwan.md) sets the direction. The following are planned checks, with implementation status tracked separately.
+[ADR-0033](../adr/0033-diwan.md) sets the direction with [ADR-0034](../adr/0034-knowledge-graph.md) governing the graph. The following are planned checks, with implementation status tracked separately.
 
 | Requirement | Contract | Acceptance | Gate |
 |---|---|---|---|
+| FR-84 | [Knowledge graph](../diwan/graph.md) | DIW-992 and P28–P30 cover Neo4j from first delivery, lightweight tables, scope, replay and recovery | G1, G5 |
 | FR-120 | [Local and team operation](../diwan/system.md) | Reconnect from a cursor and migrate ownership without two writers | G1, G3 |
 | FR-121 | [Distributed supervision](../diwan/teams.md) | Resolve or delegate a blocked job while respecting device grants | G3 |
 | FR-122 | [Persistent agents](../diwan/runtime.md) | Keep identity across model changes and record explicit reassignment | G4 |
@@ -126,7 +127,7 @@ Every task of the [approved platform backlog](../15-roadmap-and-tasks.md#approve
 | P25 | [DIW-725](../superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | Provide Database Studio connections, browsing and query control | Database Studio connections, browsing, query control | [files and Database Studio](platform-features.md#files-documents-and-database-studio) |
 | P26 | [DIW-726](../superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | Store immutable artifacts and reproducible evidence | Artifact store and evidence records | [quality engine](platform-features.md#quality-engine), [data ownership](data.md#who-owns-which-data) |
 | P27 | [DIW-727](../superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | Compare declared and live database schemas | Schema snapshot and comparison | [files and Database Studio](platform-features.md#files-documents-and-database-studio) |
-| P28 | [DIW-728](../superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | Build a revision-aware source evidence graph | Indexers, projection jobs, Neo4j graph | [architecture intelligence](platform-features.md#architecture-intelligence-and-retrieval), [target containers](target-architecture.md#target-containers) |
+| P28 | [DIW-728](../superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | Build a revision-aware source evidence graph | Indexers, projection jobs, [Neo4j and lightweight graph](../diwan/graph.md) | [architecture intelligence](platform-features.md#architecture-intelligence-and-retrieval), [target containers](target-architecture.md#target-containers) |
 | P29 | [DIW-729](../superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | Analyse changes and display architecture evidence | Impact analysis and architecture explorer | [architecture intelligence](platform-features.md#architecture-intelligence-and-retrieval) |
 | P30 | [DIW-730](../superpowers/plans/2026-11-10-platform-expansion/07-project-intelligence.md) | Add permission-aware hybrid retrieval and local embeddings | Hybrid retrieval and local embeddings (proposed store) | [architecture intelligence](platform-features.md#architecture-intelligence-and-retrieval), [offline and local models](scenarios.md#10-offline-and-local-models-planned) |
 | P31 | [DIW-731](../superpowers/plans/2026-11-10-platform-expansion/08-delivery.md) | Model environments, targets, connections and bindings | Server delivery model: environments, targets, connections, bindings | [delivery and releases](platform-features.md#delivery-and-releases) |

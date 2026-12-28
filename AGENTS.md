@@ -2,7 +2,7 @@
 
 You are working on **Diwan**, an AI software engineering platform with an open-source Community Edition and optional commercial Enterprise extensions. This file is the single source of agent rules for this repository, whatever tool you run in: `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.cursor/rules/` only point here ([agent governance](docs/engineering/agent-governance.md)). Read it fully before making changes.
 
-Diwan has a beta and an accepted migration direction. Read [ADR-0033](docs/adr/0033-diwan.md) and the [current architecture](docs/diwan/README.md) first. Preserve working behavior and measure parity. A target or example is never proof of implementation.
+Diwan has a beta and an accepted migration direction. Read [ADR-0033](docs/adr/0033-diwan.md), [ADR-0034](docs/adr/0034-knowledge-graph.md) and the [current architecture](docs/diwan/README.md) first. Preserve working behavior and measure parity. A target or example is never proof of implementation.
 
 ## 1. Read first
 1. [`README.md`](README.md) — what Diwan is.
@@ -33,7 +33,7 @@ Diwan has a beta and an accepted migration direction. Read [ADR-0033](docs/adr/0
 **While you work:**
 - Work only inside your task branch/worktree. Never push to `main`, never force-push over someone else's work, never merge.
 - One feature per pull request ([engineering standards §6](docs/engineering/engineering-standards.md#6-one-feature-per-pull-request)). Record out-of-scope findings as tasks instead of fixing them on the side.
-- Follow the engineering, secure-development and documentation standards **without shortcuts**: simplest correct change ([engineering standards §2](docs/engineering/engineering-standards.md#2-keep-it-simple)); reuse what exists; no speculative feature, abstraction, option or service. Keep isolated execution, self-hosting and durable recovery. Follow the storage split and open workflow comparison in ADR-0033.
+- Follow the engineering, secure-development and documentation standards **without shortcuts**: simplest correct change ([engineering standards §2](docs/engineering/engineering-standards.md#2-keep-it-simple)); reuse what exists; no speculative feature, abstraction, option or service. Keep isolated execution, self-hosting and durable recovery. Follow the storage split and open workflow comparison in ADR-0033, with the graph choice superseded by ADR-0034.
 - Respect accepted ADRs, package boundaries and the contracts other components depend on. An architecture change needs a new ADR; never edit an accepted one.
 - If you change behaviour, update the matching doc and diagram in the same PR. A task is not done while they contradict the code.
 - If a product decision is unclear, or two documents disagree, **ask** (Diwan `ask` tool or PR comment) instead of guessing.
@@ -91,6 +91,8 @@ Package-level commands are in the [README](README.md#more-commands) and each `pa
 
 - The [delivery gates](docs/diwan/delivery.md) supersede incompatible tasks. Maintain the Go node, Electron desktop, TypeScript compatibility packages and Protobuf clients until parity and rollback are verified. Current build commands above still apply.
 - New target work uses modular Rust, GPUI on macOS, Windows and Linux, and React for web. Keep platform, provider, storage and presentation dependencies behind tested interfaces. Introduce no speculative service. Benchmark Temporal against Rust/PostgreSQL before selection.
+- Implement [the knowledge graph](docs/diwan/graph.md) with Neo4j as the primary adapter from the first graph slice. Team and Enterprise default to Neo4j. Personal Lite uses SQLite Relational Graph. Support explicit lightweight PostgreSQL graph tables and managed or remote Neo4j. No graph engine comparison or deferred adoption gate. Keep workflow evaluation separate.
+- Keep the operational authority in PostgreSQL or SQLite. Project through an idempotent outbox, fence stale revisions, enforce authorization at every hop and recheck before disclosure. Verify local on-demand startup, idle shutdown, resource bounds, remote isolation, revocation, outage behavior and rebuild. Never silently switch stores, expose raw drivers to agents or require Neo4j on every client.
 - Keep identity, profile, run, attempt, device and lease distinct. Persist verified portable state. Fence stale writers, reconcile effects and never transfer personal credentials. Use scoped grants and local enforcement even for AI supervisors.
 - Treat project knowledge as permission-bound evidence. Isolate personal memory, filter before retrieval, recheck before disclosure and test revocation across indexes and caches.
 - For UI, follow [workspace styles](docs/diwan/workspaces.md). Existing Figma frames and screen coordinates are historical. Do not hard-code one shell, put policy in views or give generated layouts execution rights. Test style changes during streaming, protected controls, Arabic and English, themes, keyboard, accessibility, rollback and resource disposal.

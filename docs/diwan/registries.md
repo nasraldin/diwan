@@ -24,6 +24,10 @@ These 84 views describe responsibilities. They need no separate service or table
 | A37–42 · Authority | Agent Permission, Delegation Policy, Autonomy Policy, Credential Reference, Approval Policy, Execution Lease |
 | A43–48 · Operations | Agent Performance, Agent Health, Agent Event, Agent Benchmark, Agent Communication, Agent Audit |
 
+## M11 · Graph Backend
+
+Register Neo4j as primary and Relational Graph as lightweight under the existing M11 entry. Advertise placement, schema support, traversal bounds, health, projection lag, rebuild and lifecycle controls. Distinguish managed services from external endpoints. M19 enforces policy, M23 restricts residency and M34 tracks synchronization. Keep M09 vector indexing independent. See the [graph contract](graph.md).
+
 ## Registration contract
 
 Each descriptor declares a namespaced ID, immutable revision, API range, owner, scope, input/output schema, required permissions, dependencies, resource ceilings, provenance, compatibility and migration hooks. Secrets are references only. Discover metadata without activating providers. Authorize reads before exposing inventory. Validate dependencies and compatibility at install. Record activation, failure, deprecation and retirement in an audit stream.

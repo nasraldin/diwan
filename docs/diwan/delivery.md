@@ -13,14 +13,16 @@ Each gate needs a separately scoped implementation task with tests, recorded fai
 | Gate | Depends on | Deliver and prove | Rollback |
 |---|---|---|---|
 | G0 · Baseline | DIW-1016 | Capture auth, event ordering, approvals, run control, CLI, worktree and backup fixtures on all systems. Record beta performance and current gaps. | Preserve pinned beta artifacts and a verified restore. |
-| G1 · Core | G0 | Add Rust domain and transport compatibility tests. Run read-only comparisons against Go. Demonstrate offline SQLite start, replay and cancellation. | Route reads back to Go. Never shadow real effects. |
+| G1 · Core | G0 | Establish the graph contract with a working Neo4j fixture and lightweight relational bindings under [ADR-0034](../adr/0034-knowledge-graph.md). Add Rust domain and transport compatibility tests. Run read-only comparisons against Go. Demonstrate offline SQLite start, replay and cancellation. | Route reads back to Go. Never shadow real effects. |
 | G2 · Presentation | G0, stable view contract | GPUI vertical slice with an actual run, keyboard approvals, streaming and two structurally different styles. Verify Majlis as the default, all four built-ins and the full agent draft → install → select → restart → uninstall flow before cutover. | Keep the beta client compatible and restore safe layout. |
 | G3 · Team | G1 | PostgreSQL authority, scoped members, enrolled runners, grants, budgets, approvals, audit and service leadership. Verify revocation, isolation and supervisor takeover. | Stop new assignments, drain leases, restore prior ownership explicitly. |
 | G4 · Runtime | G3 | Native and CLI adapters, checkpoints, reconciliation, sandbox fallback and transfer across models and OS. Pass the transfer fixtures. | Fence attempts, pin original adapter and restore verified state. |
-| G5 · Intelligence | G3 | Capture evidence, permission-bound retrieval, versioning and departure. Test deletion, index rebuild and offline policy. | Disable retrieval and rebuild from retained authorized records. |
+| G5 · Intelligence | G3 | Deliver [Neo4j from the first graph slice](graph.md) and the lightweight adapter. Verify permission-bound retrieval, revision history, departure, deletion, rebuild, local idle shutdown and remote outage. | Disable retrieval and rebuild from retained authorized records. |
 | G6 · Release | G2, G4, G5 | Run the integrated scenario, parity matrix, security review, restore drill, scale and soak tests. Stage opt-in cohorts before changing defaults. | Revert compatible clients and service versions. For incompatible data use a tested reverse migration or restore and reconcile the journal first. |
 
 ## Required experiments
+
+The workflow and desktop experiments below are independent of graph selection. No graph comparison is required.
 
 Compare Temporal with a Rust/PostgreSQL workflow implementation behind the same interface. Use identical DAGs, timers, retry storms, cancellation, human waits, upgrades, crash replay, outage and backup fixtures. Measure correctness first, then resource use, operational complexity, throughput, p95 recovery and personal packaging. Record the winner in an ADR. No production dual dispatch.
 
