@@ -201,9 +201,9 @@ jobs:
           native="$(mktemp -d "$(cygpath -au "$LOCALAPPDATA")/diwan-sonar-windows-node.XXXXXX")"
           trap 'rm -rf "$native"' EXIT
           mkdir "$native/builds" "$native/counters"
-          go -C node build -cover -ldflags='-X main.version=1.0.0' -o "$native/builds/appnode-1.0.0.exe" ./cmd/appnode
-          go -C node build -cover -ldflags='-X main.version=2.0.0' -o "$native/builds/appnode-2.0.0.exe" ./cmd/appnode
-          go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/appnode-3.0.0.exe" ./internal/supervisor/service/testdata/brokennode
+          go -C node build -cover -ldflags='-X main.version=1.0.0' -o "$native/builds/diwan-1.0.0.exe" ./cmd/appnode
+          go -C node build -cover -ldflags='-X main.version=2.0.0' -o "$native/builds/diwan-2.0.0.exe" ./cmd/appnode
+          go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/diwan-3.0.0.exe" ./internal/supervisor/service/testdata/brokennode
           archive="$(go -C node run ./_tools/preparepostgres)"
           TMPDIR="$native" bash node/internal/supervisor/service/e2e/coverage-local.sh "$native/builds" "$native/counters" "$(dirname "$(cygpath -au "$archive")")"
           go tool covdata textfmt -i="$(cygpath -aw "$native/counters")" -o=windows-node-service-coverage.out
@@ -296,9 +296,9 @@ jobs:
           native="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-macos-node.XXXXXX")"
           trap 'rm -rf "$native"' EXIT
           mkdir "$native/builds" "$native/counters"
-          go -C node build -cover -ldflags='-X main.version=1.0.0' -o "$native/builds/appnode-1.0.0" ./cmd/appnode
-          go -C node build -cover -ldflags='-X main.version=2.0.0' -o "$native/builds/appnode-2.0.0" ./cmd/appnode
-          go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/appnode-3.0.0" ./internal/supervisor/service/testdata/brokennode
+          go -C node build -cover -ldflags='-X main.version=1.0.0' -o "$native/builds/diwan-1.0.0" ./cmd/appnode
+          go -C node build -cover -ldflags='-X main.version=2.0.0' -o "$native/builds/diwan-2.0.0" ./cmd/appnode
+          go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/diwan-3.0.0" ./internal/supervisor/service/testdata/brokennode
           archive="$(go -C node run ./_tools/preparepostgres)"
           TMPDIR="$native" bash node/internal/supervisor/service/e2e/coverage-local.sh "$native/builds" "$native/counters" "$(dirname "$archive")"
           go tool covdata textfmt -i="$native/counters" -o=macos-node-service-coverage.out
@@ -527,9 +527,9 @@ jobs:
           trap 'rm -rf "$native"' EXIT
           mkdir "$native/builds" "$native/counters"
           go -C node run ./_tools/preparetemporal
-          go -C node build -cover -ldflags='-s -w -X main.version=1.0.0' -o "$native/builds/appnode-1.0.0" ./cmd/appnode
-          go -C node build -cover -ldflags='-s -w -X main.version=2.0.0' -o "$native/builds/appnode-2.0.0" ./cmd/appnode
-          go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/appnode-3.0.0" ./internal/supervisor/service/testdata/brokennode
+          go -C node build -cover -ldflags='-s -w -X main.version=1.0.0' -o "$native/builds/diwan-1.0.0" ./cmd/appnode
+          go -C node build -cover -ldflags='-s -w -X main.version=2.0.0' -o "$native/builds/diwan-2.0.0" ./cmd/appnode
+          go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/diwan-3.0.0" ./internal/supervisor/service/testdata/brokennode
           bash node/internal/supervisor/service/e2e/coverage-linux.sh "$native/builds" "$native/counters" "$(dirname "$APP_E2E_POSTGRES_ARCHIVE")"
           go tool covdata textfmt -i="$native/counters" -o=node-service-integration.out
           test -s node-service-integration.out
@@ -547,7 +547,7 @@ jobs:
           export GOCOVERDIR="$desktop/counters"
           mkdir "$GOCOVERDIR"
           # These tests install units under unique names. Only this disposable user manager
-          # passes the same output directory to their appnode service processes.
+          # passes the same output directory to their diwan-node service processes.
           trap 'systemctl --user unset-environment GOCOVERDIR; rm -rf "$desktop" "$PG_FIXTURE_COUNTERS"' EXIT
           systemctl --user set-environment "GOCOVERDIR=$GOCOVERDIR"
           TMPDIR="$desktop" GOFLAGS='-ldflags=-w' pnpm --filter @diwan/desktop run test:e2e --coverage \

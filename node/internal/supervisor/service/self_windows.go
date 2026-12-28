@@ -12,7 +12,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// releaseSelf lets dir be removed when the running program is in it (`appnode uninstall` run
+// releaseSelf lets dir be removed when the running program is in it (`diwan uninstall` run
 // from the installed program): Windows refuses to delete a running program but lets it be
 // renamed, so it is moved to the temporary folder and deleted when the machine next starts.
 func releaseSelf(dir string) error {

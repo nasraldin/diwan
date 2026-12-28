@@ -12,11 +12,12 @@ import (
 	"fmt"
 	"runtime"
 
+	"node/internal/brand"
 	"node/internal/runner/keystore"
 )
 
 const (
-	serviceName = "appnode"
+	serviceName = brand.ServiceName
 	account     = "api.secret"
 	keyBytes    = 32
 )

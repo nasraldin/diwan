@@ -3949,6 +3949,8 @@
   "site.cliIntro": "Inspect the local node, read logs and check the installation with the same program that powers the desktop app.",
   "site.getCli": "Download the CLI",
   "site.firstCommand": "Your first command",
+  "site.buildCli": "Build the CLI",
+  "site.cliBuildSteps": "From the repository root with the pinned Go toolchain, prepare the node, then build for your system. Place the executable on PATH.",
   "site.getBinary": "Choose your system and processor. Extract the archive and put the executable in a directory on your command search path.",
   "site.checkVersion": "Use the version command to check the executable. To use the service commands, finish local setup in the desktop app first.",
   "site.cmds": "Command reference",

@@ -26,7 +26,7 @@ import (
 	"node/internal/workspaces"
 )
 
-// serveExternal is `appnode serve --external`: the Compose API. PostgreSQL is the one Compose
+// serveExternal is `diwan serve --external`: the Compose API. PostgreSQL is the one Compose
 // starts (DATABASE_URL); this process does not start another. The desktop's JSON routes are
 // served beside Connect so the current desktop can create an owner and sign in (DIW-976
 // replaces that client).

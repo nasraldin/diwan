@@ -30,7 +30,7 @@ This table includes both implemented and planned technology choices. Installed d
 | Policy | Own TS rules engine → Cedar later | ADR-0005 |
 | Auth (current owner model) | **argon2id** from `node:crypto` (passwords, `m=65536,t=3,p=4`), **`@simplewebauthn/server`** 14.1.0 (passkeys/Touch ID; the only auth dependency), TOTP (RFC 6238) on `node:crypto`, **AES-256-GCM** from `node:crypto` for secrets kept at rest (TOTP secrets, code-host tokens), rotating refresh tokens | Single owner, strong defaults, one dependency — [ADR-0014](adr/0014-owner-account-and-device-sessions.md) |
 | Code hosts | **Octokit** + GitHub App (manifest flow), **@gitbeaker/rest** (GitLab REST v4, self-hosted), `simple-git` + git CLI | `packages/codehosts` behind one interface — ADR-0008 |
-| Desktop and the node | Electron **45.2.3** finds or installs **appnode** (Go) and talks to it over the local socket. The package does not contain PostgreSQL, Temporal or Node.js. The node starts PostgreSQL on the machine and keeps running after the app quits | [03 §2.7a](03-architecture.md); DIW-975 |
+| Desktop and the node | Electron **45.2.3** finds or installs **diwan** (Go) and talks to it over the local socket. The package does not contain PostgreSQL, Temporal or Node.js. The node starts PostgreSQL on the machine and keeps running after the app quits | [03 §2.7a](03-architecture.md); DIW-975 |
 | Assistant | Same adapters + direct provider SDKs for quick tier; MCP tool host; optional **Ollama** for local model | ADR-0009 |
 | Runner | Node daemon (launchd/systemd, or embedded in the desktop app) + adapters; **`ws`** for its outbound channel (Node's built-in WebSocket cannot set request options the runner needs), **pino** logs, keys in the OS keychain via `security` / `secret-tool` | [ADR-0015](adr/0015-runner-identity-and-channel.md) |
 | Desktop | **Electron + React + Vite** | node-pty + xterm.js native; same stack as VS Code/Cursor — ADR-0004 |
@@ -63,7 +63,7 @@ diwan/
 ├─ apps/
 │  ├─ server/          # Fastify API, WebSocket, notifications, GitHub/Telegram webhooks
 │  ├─ runner/          # Runner daemon (runs activities on dev machines)
-│  ├─ desktop/         # Electron shell; the node on this Mac is appnode (src/node, DIW-975)
+│  ├─ desktop/         # Electron shell; the node on this Mac is diwan (src/node, DIW-975)
 │  ├─ web/             # Browser build of the UI (DIW-503)
 │  ├─ ios/             # SwiftUI app for iPhone + iPad (Xcode project; DIW-303)
 │  └─ android/         # Kotlin + Compose app (Phase 6, on hold)

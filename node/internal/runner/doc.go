@@ -4,7 +4,7 @@
 // runner channel open, sends the outbox and answers the server's commands. Run lifecycle is the
 // Runs option, which a later task fills (docs/superpowers/plans/2026-11-21-go-node-migration.md,
 // DIW-963 onwards); until then the daemon has no adapter and says so to the server. The tool scan
-// is the Scan option, which `appnode runner start` sets to the scan package.
+// is the Scan option, which `diwan runner start` sets to the scan package.
 //
 // The sub-packages are the parts: identity (the key pair), keystore (where the private key
 // lives), transport (which server URLs are safe), home (the home folder, machine.json and the

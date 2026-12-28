@@ -36,7 +36,7 @@ func TestAnythingElsePrintsUsageAndFails(t *testing.T) {
 		if stdout.Len() != 0 {
 			t.Errorf("%q: stdout %q, want nothing", args, stdout.String())
 		}
-		if !strings.Contains(stderr.String(), "Usage: appnode") {
+		if !strings.Contains(stderr.String(), "Usage: diwan") {
 			t.Errorf("%q: stderr %q, want the usage", args, stderr.String())
 		}
 	}
@@ -91,7 +91,7 @@ func TestDesktopMachineAcceptsOnlyMachineServiceCommands(t *testing.T) {
 }
 
 func TestConfigureDesktopReportsAnUnconfiguredInstallation(t *testing.T) {
-	t.Setenv("APPNODE_ROOT", t.TempDir())
+	t.Setenv("DIWAN_NODE_ROOT", t.TempDir())
 	var stdout, stderr bytes.Buffer
 	if code := run([]string{configureDesktop, "--port", "4310", "--rp-id", "localhost", "--origin", "http://localhost:4310", "--origin", "https://localhost"}, &stdout, &stderr); code != 1 {
 		t.Fatalf("unexpected configure exit %d", code)
@@ -102,5 +102,34 @@ func TestConfigureDesktopReportsAnUnconfiguredInstallation(t *testing.T) {
 	}
 	if code := run([]string{configureDesktop, "--origin", ""}, io.Discard, io.Discard); code != 2 {
 		t.Fatal("empty origin accepted")
+	}
+}
+
+func TestPublicCommand(t *testing.T) {
+	for _, arg := range []string{"help", "--help", "-h", "--version", "-v"} {
+		var out, errOut bytes.Buffer
+		if code := run([]string{arg}, &out, &errOut); code != 0 || errOut.Len() != 0 {
+			t.Fatalf("%s: exit %d: %s", arg, code, errOut.String())
+		}
+		if arg == "-v" || arg == "--version" {
+			if out.String() != version+"\n" {
+				t.Errorf("%s: %q", arg, out.String())
+			}
+			continue
+		}
+		for _, want := range []string{"Usage: diwan <command>", "runner enroll", "runner start", "status", "mcp", "healthcheck"} {
+			if !strings.Contains(out.String(), want) {
+				t.Errorf("%s missing %q", arg, want)
+			}
+		}
+	}
+}
+
+func TestPublicErrorPrefix(t *testing.T) {
+	for _, cmd := range []string{"runner", "logs", "mcp"} {
+		var errOut bytes.Buffer
+		if code := run([]string{cmd, "--bogus"}, io.Discard, &errOut); code != 2 || !strings.HasPrefix(errOut.String(), "diwan "+cmd+":") {
+			t.Errorf("%s: exit %d: %s", cmd, code, errOut.String())
+		}
 	}
 }

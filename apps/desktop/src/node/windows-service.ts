@@ -8,11 +8,11 @@ $helper = $null
 foreach ($folder in 'ProgramFiles', 'ProgramFilesX86') {
   $root = [Environment]::GetFolderPath($folder)
   if (!$root) { continue }
-  $candidate = Join-Path $root 'Diwan\resources\appnode.exe'
-  if ($candidate -ieq $env:APPNODE_DESKTOP_BINARY) { $helper = $candidate; break }
+  $candidate = Join-Path $root 'Diwan\resources\diwan.exe'
+  if ($candidate -ieq $env:DIWAN_NODE_DESKTOP_BINARY) { $helper = $candidate; break }
 }
 if (!$helper -or !(Test-Path -LiteralPath $helper -PathType Leaf)) { throw 'The machine-wide desktop installation is required.' }
-$arguments = ConvertFrom-Json -InputObject $env:APPNODE_DESKTOP_ARGUMENTS
+$arguments = ConvertFrom-Json -InputObject $env:DIWAN_NODE_DESKTOP_ARGUMENTS
 if ($arguments[0] -eq 'install') {
   $arguments += '--desktop-user-sid'
   $arguments += [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
@@ -44,6 +44,6 @@ export function windowsServiceCommand(
       "-EncodedCommand",
       Buffer.from(manageService, "utf16le").toString("base64"),
     ],
-    env: { APPNODE_DESKTOP_ARGUMENTS: JSON.stringify(args), APPNODE_DESKTOP_BINARY: binary },
+    env: { DIWAN_NODE_DESKTOP_ARGUMENTS: JSON.stringify(args), DIWAN_NODE_DESKTOP_BINARY: binary },
   };
 }

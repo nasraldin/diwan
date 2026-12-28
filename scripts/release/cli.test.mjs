@@ -93,7 +93,7 @@ it("writes release notes only for a complete, consistently versioned package set
     );
     const goArch = arch === "x64" ? "amd64" : arch;
     for (const os of ["darwin", "linux", "windows"])
-      names.push(`appnode-${version}-${os}-${goArch}.${os === "windows" ? "zip" : "tar.gz"}`);
+      names.push(`diwan-${version}-${os}-${goArch}.${os === "windows" ? "zip" : "tar.gz"}`);
   }
   for (const name of names) writeFileSync(join(dir, name), "fixture");
   const complete = notes();

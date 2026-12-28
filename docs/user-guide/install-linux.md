@@ -1,5 +1,7 @@
 # Install on Linux
 
+The desktop launcher is `diwan-desktop`. For terminal use, download the separate [CLI](README.md#command-line) archive ending in `-linux-amd64.tar.gz` or `-linux-arm64.tar.gz`.
+
 For a beta, open the prerelease on the GitHub Releases page and choose the package for your architecture.
 
 For x64 or Arm computers with a graphical desktop. The app keeps its secret key in your desktop's keyring (GNOME Keyring or KWallet), and will not run without one: it never stores the key in plain text.

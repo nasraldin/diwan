@@ -1,5 +1,6 @@
 // The release's version, changelog section and notes (DIW-927), from the squash titles merged
 // since the last tag and CHANGELOG.md. Used by prepare.mjs and notes.mjs in the release workflow.
+import brand from "../../config/brand.json" with { type: "json" };
 import { releaseType } from "../governance/pull-request.mjs";
 
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
@@ -121,15 +122,16 @@ export function missingReleaseAssets(assets) {
 
 /** What a release file is for, from its name; null for anything that is not a package. */
 export function assetFor(name) {
+  const cli = RegExp.escape(brand.slug);
   const patterns = [
     [/-macos-(arm64|x64)\.dmg$/, "macOS"],
     [/-windows-(arm64|x64)-setup\.exe$/, "Windows"],
     [/-linux-(arm64|x86_64)\.AppImage$/, "Linux (AppImage)"],
     [/-linux-(arm64|amd64)\.deb$/, "Linux (.deb)"],
     // The node, the headless service (DIW-970): one archive per system and CPU.
-    [/^appnode-[^/]+-darwin-(arm64|amd64)\.tar\.gz$/, "Node (macOS)"],
-    [/^appnode-[^/]+-linux-(arm64|amd64)\.tar\.gz$/, "Node (Linux)"],
-    [/^appnode-[^/]+-windows-(arm64|amd64)\.zip$/, "Node (Windows)"],
+    [new RegExp(String.raw`^${cli}-[^/]+-darwin-(arm64|amd64)\.tar\.gz$`), "Node (macOS)"],
+    [new RegExp(String.raw`^${cli}-[^/]+-linux-(arm64|amd64)\.tar\.gz$`), "Node (Linux)"],
+    [new RegExp(String.raw`^${cli}-[^/]+-windows-(arm64|amd64)\.zip$`), "Node (Windows)"],
   ];
   for (const [pattern, platform] of patterns) {
     const match = pattern.exec(name);

@@ -2,7 +2,7 @@
   "name": "@diwan/desktop",
   "version": "0.0.0",
   "private": true,
-  "description": "Electron desktop shell. The node on this Mac is a separate program (appnode).",
+  "description": "Electron desktop shell. The node on this Mac is a separate program (diwan).",
   "license": "Apache-2.0",
   "homepage": "https://github.com/nasraldin/diwan",
   "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",

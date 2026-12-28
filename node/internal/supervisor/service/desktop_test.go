@@ -8,7 +8,7 @@ import (
 )
 
 func TestDesktopAdoptsSocketOnlyConfiguration(t *testing.T) {
-	before := Config{Data: "/data", Local: "/data/appnode.sock"}
+	before := Config{Data: "/data", Local: "/data/diwan-node.sock"}
 	opts := InstallOptions{RPID: "localhost", Origins: []string{"http://localhost:53000"}, Port: 53000}
 	got, err := desktopConfig(before, opts)
 	if err != nil {

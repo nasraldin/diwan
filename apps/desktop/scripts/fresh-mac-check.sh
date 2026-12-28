@@ -10,7 +10,7 @@ set -euo pipefail
 APP="${1:?usage: fresh-mac-check.sh /path/to/Diwan.app}"
 DATA="$HOME/Library/Application Support/Diwan"
 RES="$APP/Contents/Resources"
-NODE="$RES/appnode"
+NODE="$RES/diwan"
 
 step() { printf '\n== %s\n' "$*"; }
 fail() {
@@ -79,10 +79,10 @@ entitlements() {
   codesign -d --entitlements - --xml "$1" 2>/dev/null |
     plutil -convert json -o - - 2>/dev/null | sed 's/com\.apple\.security\.cs\.//g' || true
 }
-[[ -x "$NODE" ]] || fail "missing appnode"
+[[ -x "$NODE" ]] || fail "missing diwan"
 [[ -z "$(find "$RES" -type f \( -name postgres -o -name initdb -o -name temporal -o -name node \) -print -quit)" ]] ||
   fail "unexpected standalone runtime in Resources"
-[[ "$(entitlements "$NODE")" == '{}' || -z "$(entitlements "$NODE")" ]] || fail "unexpected appnode entitlements"
+[[ "$(entitlements "$NODE")" == '{}' || -z "$(entitlements "$NODE")" ]] || fail "unexpected diwan entitlements"
 
 # Every Mach-O in the bundle: who may lift library validation (docs/14 §5).
 lifted=0 machos=0

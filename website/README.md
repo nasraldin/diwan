@@ -116,7 +116,7 @@ The header and footer call the release history Changelog in English and سجل �
 
 ## Developer pages
 
-The CLI page links the six appnode archives from the pinned release and shows commands defined by [the node CLI](../node/internal/cli/run.go). Copy buttons put plain text on the clipboard only after a click. A failed write selects the command for manual copying. The page never executes commands or contacts the node.
+The CLI page uses the brand slug for the six standalone CLI archives and command examples. Mark a release with `cli: true` in the site release list once all six archives are published. Until then the page shows build instructions and commands defined by [the node CLI](../node/internal/cli/run.go). Copy buttons put plain text on the clipboard only after a click. A failed write selects the command for manual copying. The page never executes commands or contacts the node.
 
 The benchmarks page reads the six committed JSON reports from [DIW-949](../spikes/node-temporal/README.md#measurements) at build time. The five-second load timer comes from the study protocol. The thirty-second crash test timer is separate. Use this study only to compare the prototype configurations. Counts and bars animate on entry. Static HTML, assistive technology and reduced motion expose the final values.
 

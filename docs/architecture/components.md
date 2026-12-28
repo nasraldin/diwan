@@ -83,7 +83,7 @@ flowchart LR
   local["local-node.ts<br/>status, install or start"]
   client["@diwan/api-client/desktop<br/>session, refresh, generated routes and StreamEvents"]
   socket["socket.ts<br/>streaming HTTP on the local socket or pipe"]
-  node["appnode<br/>service; quit does not stop it"]
+  node["diwan<br/>service; quit does not stop it"]
 
   main --> local
   local --> node

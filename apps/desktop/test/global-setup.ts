@@ -24,7 +24,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
   project.provide("testRoot", testRoot);
 
   return async () => {
-    // DIW-975: quitting Electron leaves each isolated appnode running. Uninstall first so
+    // DIW-975: quitting Electron leaves each isolated diwan running. Uninstall first so
     // launchd/systemd do not restart what a later SIGTERM would only bounce.
     await uninstallNodesUnder(testRoot);
     // Only what this run registered (fixtures, and programs with a guard record under the

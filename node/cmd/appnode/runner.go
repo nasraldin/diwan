@@ -31,7 +31,7 @@ const stopTimeout = 30 * time.Second
 // `runner start` keeps it connected, running what the server sends.
 func runnerCommand(ctx context.Context, args []string, stdout io.Writer) error {
 	if len(args) == 0 {
-		return usageError{errors.New("runner needs enroll or start")}
+		return usageError{errors.New("expected enroll, start or attach")}
 	}
 	switch args[0] {
 	case "attach":
@@ -41,7 +41,7 @@ func runnerCommand(ctx context.Context, args []string, stdout io.Writer) error {
 	case "start":
 		return runnerStart(ctx, args[1:], os.Stderr)
 	}
-	return usageError{fmt.Errorf("runner: unknown command %q", args[0])}
+	return usageError{fmt.Errorf("unknown command %q", args[0])}
 }
 
 func runnerEnroll(ctx context.Context, args []string, stdout io.Writer) error {

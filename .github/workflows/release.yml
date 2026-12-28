@@ -6,7 +6,7 @@
 #            set, `chore(release): x.y.z` committed to main and tagged vx.y.z
 #   build    macOS arm64 (signed with the owner's Developer ID, notarised, stapled), Windows x64
 #            and arm64, Linux AppImage and .deb x64 and arm64 — all from the tag; and the node
-#            (appnode, DIW-970) for macOS, Linux and Windows on arm64 and x64, its macOS programs
+#            (diwan, DIW-970) for macOS, Linux and Windows on arm64 and x64, its macOS programs
 #            signed with the same Developer ID and notarised
 #   publish  a GitHub Release: the changelog section, a download table, SHA256SUMS.txt, SBOMs
 #
@@ -441,11 +441,14 @@ jobs:
           GOTOOLCHAIN: local
         run: |
           (cd node && go run ./_tools/preparetemporal)
+          cli=$(node -p "require('./config/brand.json').slug")
+          [[ "$cli" =~ ^[a-z][a-z0-9-]*$ ]] || exit 1
+          echo "CLI_NAME=$cli" >> "$GITHUB_ENV"
           mkdir -p dist-node
           for target in darwin/arm64 darwin/amd64 linux/arm64 linux/amd64 windows/arm64 windows/amd64; do
             goos=${target%/*}; goarch=${target#*/}
-            exe=appnode; [ "$goos" = windows ] && exe=appnode.exe
-            out="dist-node/appnode-$VERSION-$goos-$goarch"
+            exe="$cli"; [ "$goos" = windows ] && exe="$cli.exe"
+            out="dist-node/$cli-$VERSION-$goos-$goarch"
             mkdir -p "$out"
             (cd node && CGO_ENABLED=0 GOOS=$goos GOARCH=$goarch go build -trimpath \
               -ldflags "-s -w -X main.version=$VERSION" -o "../$out/$exe" ./cmd/appnode)
@@ -485,11 +488,11 @@ jobs:
           identity=$(security find-identity -v -p codesigning "$keychain" | awk '/Developer ID Application/ { print $2; exit }')
           [ -n "$identity" ] || { echo "no Developer ID Application identity in CSC_LINK" >&2; exit 1; }
           for arch in arm64 amd64; do
-            bin="dist-node/appnode-$VERSION-darwin-$arch/appnode"
+            bin="dist-node/$CLI_NAME-$VERSION-darwin-$arch/$CLI_NAME"
             codesign --force --options runtime --timestamp --keychain "$keychain" --sign "$identity" "$bin"
             codesign --verify --strict --verbose=2 "$bin"
-            ditto -c -k --keepParent "$bin" "$RUNNER_TEMP/appnode-$arch.zip"
-            xcrun notarytool submit "$RUNNER_TEMP/appnode-$arch.zip" --key "$RUNNER_TEMP/node-api-key.p8" \
+            ditto -c -k --keepParent "$bin" "$RUNNER_TEMP/diwan-$arch.zip"
+            xcrun notarytool submit "$RUNNER_TEMP/diwan-$arch.zip" --key "$RUNNER_TEMP/node-api-key.p8" \
               --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER" --wait
           done
 
@@ -497,17 +500,17 @@ jobs:
         if: always()
         run: |
           security delete-keychain "$RUNNER_TEMP/node-signing.keychain-db" 2>/dev/null || true
-          rm -f "$RUNNER_TEMP/node-signing.p12" "$RUNNER_TEMP/node-api-key.p8" "$RUNNER_TEMP"/appnode-*.zip
+          rm -f "$RUNNER_TEMP/node-signing.p12" "$RUNNER_TEMP/node-api-key.p8" "$RUNNER_TEMP"/diwan-*.zip
 
       - name: Archive
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           cd dist-node
-          for dir in appnode-"$VERSION"-*; do
+          for dir in "$CLI_NAME-$VERSION"-*; do
             case "$dir" in
-              *-windows-*) (cd "$dir" && zip -q "../$dir.zip" appnode.exe) ;;
-              *) tar -czf "$dir.tar.gz" -C "$dir" appnode ;;
+              *-windows-*) (cd "$dir" && zip -q "../$dir.zip" "$CLI_NAME.exe") ;;
+              *) tar -czf "$dir.tar.gz" -C "$dir" "$CLI_NAME" ;;
             esac
           done
 

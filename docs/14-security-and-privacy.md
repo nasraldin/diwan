@@ -30,7 +30,7 @@ Security maintainer, supported versions and how to report a vulnerability (GitHu
 | Channel tokens (APNs, Telegram, SMTP, WhatsApp) | Server secrets (SOPS / Docker secrets) | Not exposed to agents |
 | GitHub App private key, GitLab tokens | Server secrets (encrypted at rest) | Agents only get short-lived repo-scoped push credentials |
 | Owner TOTP secret | PostgreSQL, encrypted at rest with AES-256-GCM under the server secret key (§3); `OwnerRecord.totp.secretRef` points to it | Never sent to any client after enrolment; never logged |
-| Server secret key | Key file (`APP_SECRET_KEY_FILE`) on a Compose server; on this Mac, the operating system's keychain (service `appnode`, account `api.secret`, [03 §2.7a](03-architecture.md)) | Never in the database or its backups; never logged |
+| Server secret key | Key file (`APP_SECRET_KEY_FILE`) on a Compose server; on this Mac, the operating system's keychain (service `diwan-node`, account `api.secret`, [03 §2.7a](03-architecture.md)) | Never in the database or its backups; never logged |
 | Node database | The node's data folder (DIW-970); a test install is under `APP_DATA_DIR/node` | Owner-only permissions on the folder; the desktop package does not contain the database programs |
 | Owner password, recovery codes, tokens, device keys | PostgreSQL, hashed only (argon2id for the password; HMAC-SHA256 keyed from the server secret key for recovery codes, §3; SHA-256 for random tokens and device keys) | Plain values are shown once and never stored |
 | Approvals & audit | PostgreSQL | Append-only events; nightly backups |

@@ -11,20 +11,34 @@ import (
 
 	"google.golang.org/protobuf/reflect/protoreflect"
 
+	"node/internal/brand"
 	"node/internal/supervisor/service"
 )
 
-const usageText = `Usage: appnode <command>
+//go:generate node ../../../scripts/go/brand.mjs
 
-  version                    print the version
+// ExecutableName identifies the program in help and diagnostics.
+const ExecutableName = brand.ExecutableName
+
+const usageText = "Usage: " + ExecutableName + ` <command>
+
+  help, -h, --help           show this help
+  version, -v, --version     print the version
   serve [--config <file>]    run the node (what the service runs)
+  serve --external           run the Compose API (DATABASE_URL, the published port)
+  healthcheck                exit 0 when GET /v1/health on this machine is 200
+  runner enroll --server <url> --token <dwe_…> [--home <folder>] [--name <name>] [--key-store keychain|file]
+                             register this machine as a runner of a server
+  runner start [--home <folder>] [--max-concurrency <n>] [--log-level <level>]
+                             keep this machine connected and run what the server sends
   runner attach --server <url> --home <folder>
                              connect the local runner using an enrollment token on standard input
   configure-desktop --port <n> --rp-id <host> --origin <url>
                              configure an installed node for this desktop
   install [--bundle <dir>] [--port <n>] [--rp-id <host>] [--origin <url>]
                              install the node as this system's service and start it
-  upgrade <program>          replace the installed program, keeping the data
+  upgrade <program>          replace the installed program, keeping the data; the previous one
+                             comes back when the new one does not start
   uninstall [--purge]        remove the service and the program; --purge removes the data too
   mcp [--addr <url>] [--token <access>]
                              serve each API method as an MCP tool on standard input and output
@@ -246,14 +260,14 @@ func firstNonEmpty(a, b string) string {
 func usageFail(env Env, cmd string, err error) int {
 	var u usageError
 	if errors.As(err, &u) {
-		_, _ = fmt.Fprintf(env.Stderr, "appnode %s: %v\n\n%s", cmd, u.err, usageText)
+		_, _ = fmt.Fprintf(env.Stderr, ExecutableName+" %s: %v\n\n%s", cmd, u.err, usageText)
 	} else {
-		_, _ = fmt.Fprintf(env.Stderr, "appnode %s: %v\n\n%s", cmd, err, usageText)
+		_, _ = fmt.Fprintf(env.Stderr, ExecutableName+" %s: %v\n\n%s", cmd, err, usageText)
 	}
 	return 2
 }
 
 func fail(env Env, cmd string, err error) int {
-	_, _ = fmt.Fprintf(env.Stderr, "appnode %s: %v\n", cmd, err)
+	_, _ = fmt.Fprintf(env.Stderr, ExecutableName+" %s: %v\n", cmd, err)
 	return 1
 }

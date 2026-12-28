@@ -12,7 +12,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// prepareData makes the data folder and the folder above it (%ProgramData%\appnode), owned by the
+// prepareData makes the data folder and the folder above it (%ProgramData%\diwan-node), owned by the
 // administrators, with an access list of their own, not inherited from %ProgramData% (where every
 // user may create folders): full control for SYSTEM, the administrators and the service's virtual
 // account, inherited by everything below; no one else. A folder made now gets it as it is created,

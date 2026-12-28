@@ -1,4 +1,5 @@
 // Runs on each unpacked app before electron-builder signs it and creates the installers.
+import { brand } from "@diwan/contracts/brand";
 import { readdirSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, posix, relative } from "node:path";
@@ -29,7 +30,7 @@ export function checkPackagedApp(
   },
 ): void {
   const resources = context.packager.getResourcesDir(context.appOutDir);
-  const binary = context.electronPlatformName === "win32" ? "appnode.exe" : "appnode";
+  const binary = context.electronPlatformName === "win32" ? `${brand.slug}.exe` : brand.slug;
   if (!statSync(join(resources, binary)).isFile()) throw new Error(`missing ${binary}`);
   const archive = join(resources, "app.asar");
   for (const entry of asar.listPackage(archive)) {

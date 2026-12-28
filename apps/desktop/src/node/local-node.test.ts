@@ -13,7 +13,7 @@ describe.skipIf(!onUnix)("LocalNode", () => {
   it("installs when nothing is installed and does not stop the service when the app leaves", async () => {
     const dir = await mkdtemp(join(tmpdir(), "diwan-node-"));
     const log = join(dir, "calls.log");
-    const binary = join(dir, "appnode");
+    const binary = join(dir, "diwan");
     await writeFile(
       binary,
       `#!/usr/bin/env node
@@ -30,7 +30,7 @@ if (cmd === "install") {
     local: "/tmp/diwan-test.sock",
     listen: "127.0.0.1:4317",
     answers: true,
-    data: process.env.APPNODE_ROOT ?? "",
+    data: process.env.DIWAN_NODE_ROOT ?? "",
   }));
   process.exit(0);
 }
@@ -63,7 +63,7 @@ process.exit(1);
 
   it("reports a missing program as binary_missing", async () => {
     const node = new LocalNode({
-      binary: join(tmpdir(), "no-such-appnode"),
+      binary: join(tmpdir(), "no-such-diwan"),
       rpId: "diwan.localhost",
       origins: [],
     });
@@ -76,7 +76,7 @@ process.exit(1);
     const dir = await mkdtemp(join(tmpdir(), "diwan-node-late-"));
     const log = join(dir, "calls.log");
     const count = join(dir, "status.count");
-    const binary = join(dir, "appnode");
+    const binary = join(dir, "diwan");
     // install returns without answers (Linux enable --now race); a later status answers.
     await writeFile(
       binary,
@@ -97,7 +97,7 @@ if (cmd === "status") {
       local: "/tmp/diwan-late.sock",
       listen: "127.0.0.1:4318",
       answers: true,
-      data: process.env.APPNODE_ROOT ?? "",
+      data: process.env.DIWAN_NODE_ROOT ?? "",
     }));
   }
   process.exit(0);
@@ -139,7 +139,7 @@ describe.skipIf(!onUnix)("reusing an installed node", () => {
   };
   async function installed(status: string, result = JSON.stringify(healthy), exitCode = 0) {
     const dir = await mkdtemp(join(inject("testRoot"), "installed-"));
-    const binary = join(dir, "appnode");
+    const binary = join(dir, "diwan");
     const log = join(dir, "commands");
     const statusFile = join(dir, "status.json");
     await writeFile(statusFile, status);

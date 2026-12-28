@@ -14,7 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { ControlPlaneStatus, DesktopApi } from "../src/main/api.js";
 import { CONTROL_PLANE_CHANNELS } from "../src/main/channels.js";
-import { appnodeBinary, controlNode, releaseNodeFixture } from "../test/appnode.js";
+import { nodeBinary, controlNode, releaseNodeFixture } from "../test/appnode.js";
 import { emptyAppDataDir, eventually } from "../test/helpers.js";
 import { type RendererCoverage, collectRendererCoverage } from "../test/renderer-coverage.js";
 
@@ -250,7 +250,7 @@ async function enrollMachineFromDesktop(
     "file",
   ];
   const enrolled = await new Promise<boolean>((resolve) => {
-    execFile(appnodeBinary(), enrollment, { timeout: 60_000, windowsHide: true }, (error) => {
+    execFile(nodeBinary(), enrollment, { timeout: 60_000, windowsHide: true }, (error) => {
       // The CLI's error includes its arguments. Keep the one-time code out of the test log.
       resolve(error === null);
     });
@@ -268,7 +268,7 @@ async function enrollMachineFromDesktop(
   if (registered === undefined) throw new Error("The node did not list the enrolled runner");
 
   const daemon = spawn(
-    appnodeBinary(),
+    nodeBinary(),
     ["runner", "start", "--home", machineHome, "--max-concurrency", "1"],
     { stdio: "ignore", windowsHide: true },
   );

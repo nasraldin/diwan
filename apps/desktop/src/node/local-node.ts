@@ -22,7 +22,7 @@ const STATUS_MS = 30_000;
 /** After SIGTERM, wait this long for the child to exit and print Health before SIGKILL. */
 const KILL_GRACE_MS = 5_000;
 
-/** What `appnode status` prints. */
+/** What `diwan status` prints. */
 const healthSchema = z.object({
   service: z.string().optional(),
   desktopVersion: z.number().optional(),
@@ -48,11 +48,11 @@ export interface NodeLog {
 }
 
 export interface LocalNodeOptions {
-  /** The `appnode` program. */
+  /** The `diwan` program. */
   binary: string;
   /**
-   * When set, the child gets `APPNODE_ROOT` so the install does not replace the service the
-   * person already has. Unset in the packaged app: the desktop and `appnode status` share one node.
+   * When set, the child gets `DIWAN_NODE_ROOT` so the install does not replace the service the
+   * person already has. Unset in the packaged app: the desktop and `diwan status` share one node.
    */
   root?: string;
   packaged?: boolean;
@@ -152,7 +152,7 @@ export class LocalNode {
     const deadline = Date.now() + BRING_UP_MS;
     let result = await this.run(["status"], STATUS_MS);
     if (result.health === null) {
-      this.fail("start_failed", detailOf(result, "appnode status did not answer"));
+      this.fail("start_failed", detailOf(result, "Local node status did not answer"));
       return;
     }
     const prepared = await this.prepareService(result.health, result, deadline);
@@ -238,7 +238,7 @@ export class LocalNode {
   }
 
   /**
-   * Polls `appnode status` until the node answers. Stops early after repeated `not_installed`
+   * Polls `diwan status` until the node answers. Stops early after repeated `not_installed`
    * — the install never registered a unit.
    */
   private async waitUntilReady(deadline: number, previous: CommandResult): Promise<CommandResult> {
@@ -317,8 +317,8 @@ export class LocalNode {
         return;
       }
       const env = { ...(this.options.env ?? process.env), ...extraEnv };
-      if (this.options.root !== undefined) env["APPNODE_ROOT"] = this.options.root;
-      else if (this.options.packaged) delete env["APPNODE_ROOT"];
+      if (this.options.root !== undefined) env["DIWAN_NODE_ROOT"] = this.options.root;
+      else if (this.options.packaged) delete env["DIWAN_NODE_ROOT"];
       const child = spawn(binary, args, {
         env,
         stdio: ["ignore", "pipe", "pipe"],

@@ -4,6 +4,8 @@ You are working on **Diwan**, an AI software engineering platform with an open-s
 
 Diwan has a beta and an accepted migration direction. Read [ADR-0033](docs/adr/0033-diwan.md), [ADR-0034](docs/adr/0034-knowledge-graph.md), [ADR-0035](docs/adr/0035-installation-presets.md), [ADR-0036](docs/adr/0036-supervision.md), [ADR-0037](docs/adr/0037-security.md) and the [current architecture](docs/diwan/README.md) first. Preserve working behavior and measure parity. A target or example is never proof of implementation.
 
+Use **`diwan`** for the public CLI in commands, downloads, help, MCP and copyable examples. Derive the executable from `config/brand.json` (`slug`). Run `node scripts/go/brand.mjs` after a slug change and test with `pnpm test:tools`. Reserve the bare name on PATH for the CLI. During development, remove superseded CLI names and update every caller together. Do not introduce aliases, dual reads, old archive support or migration code unless explicitly requested. The service identity is `diwan-node`. See the [CLI guide](docs/user-guide/README.md#command-line).
+
 ## 1. Read first
 1. [`README.md`](README.md) — what Diwan is.
 2. [`docs/01-vision-and-principles.md`](docs/01-vision-and-principles.md) — principles P1–P10. They override convenience.

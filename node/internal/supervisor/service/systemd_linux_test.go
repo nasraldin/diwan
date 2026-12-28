@@ -8,7 +8,7 @@ import (
 )
 
 func TestIsolatedRuntimeOperationsAddressTheServiceUnit(t *testing.T) {
-	t.Setenv("APPNODE_ROOT", t.TempDir())
+	t.Setenv("DIWAN_NODE_ROOT", t.TempDir())
 	paths, err := systemPaths()
 	if err != nil {
 		t.Fatal(err)

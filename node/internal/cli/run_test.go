@@ -24,7 +24,7 @@ func TestCLIRejectsInvalidInvocationsBeforeContactingTheNode(t *testing.T) {
 				t.Fatal("bad arguments reached address lookup")
 				return "", nil
 			}}
-			if exit := Run(t.Context(), args, env); exit != 2 || !strings.Contains(stderr.String(), "Usage: appnode") {
+			if exit := Run(t.Context(), args, env); exit != 2 || !strings.Contains(stderr.String(), "Usage: diwan") {
 				t.Fatalf("exit %d, stderr %q", exit, stderr.String())
 			}
 		})
@@ -32,7 +32,7 @@ func TestCLIRejectsInvalidInvocationsBeforeContactingTheNode(t *testing.T) {
 }
 
 func TestStatusAndDoctorReportASeparateUninstalledNode(t *testing.T) {
-	t.Setenv("APPNODE_ROOT", t.TempDir())
+	t.Setenv("DIWAN_NODE_ROOT", t.TempDir())
 	for _, command := range []string{"status", "doctor"} {
 		t.Run(command, func(t *testing.T) {
 			var stdout, stderr bytes.Buffer
@@ -55,7 +55,7 @@ func TestStatusAndDoctorReportASeparateUninstalledNode(t *testing.T) {
 }
 
 func TestCLIReportsLookupAndLogErrorsWithoutWritingJSON(t *testing.T) {
-	t.Setenv("APPNODE_ROOT", t.TempDir())
+	t.Setenv("DIWAN_NODE_ROOT", t.TempDir())
 	for _, tt := range []struct {
 		args []string
 		want string

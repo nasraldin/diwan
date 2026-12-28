@@ -13,7 +13,7 @@ import { isMainApp } from "./passkeys.js";
  * | File | Developer ID | Ad-hoc adds |
  * |---|---|---|
  * | Diwan.app and its Electron helper apps (V8, Electron Framework) | allow-jit | disable-library-validation |
- * | the node (`appnode`, Go), libraries, frameworks, crashpad | none | — |
+ * | the node (`diwan`, Go), libraries, frameworks, crashpad | none | — |
  *
  * Used by electron-builder.config.mjs; not part of the app (the config excludes dist/packaging).
  */

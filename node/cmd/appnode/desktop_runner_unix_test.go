@@ -62,7 +62,7 @@ func TestDesktopRunnerRegistrationIsExclusiveAndRepeatable(t *testing.T) {
 
 func installedRunnerFixture(t *testing.T) (*service.Installation, *home.Folder, string) {
 	t.Helper()
-	t.Setenv("APPNODE_ROOT", t.TempDir())
+	t.Setenv("DIWAN_NODE_ROOT", t.TempDir())
 	in, err := service.Here()
 	if err != nil {
 		t.Fatal(err)

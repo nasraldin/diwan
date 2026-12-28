@@ -213,24 +213,37 @@ for (const locale of ["ar", "en"]) {
     assert.doesNotMatch(page, /issues\/new|advisories\/new|<form/);
     assert.equal((page.match(/<details>/g) ?? []).length, 3);
   });
-  test(locale + " CLI links each platform and describes the offline commands", () => {
-    const html = read(urlFor("cli"));
-    for (const os of ["darwin", "linux", "windows"]) {
-      for (const arch of ["amd64", "arm64"]) {
-        assert.ok(html.includes(`-${os}-${arch}.${os === "windows" ? "zip" : "tar.gz"}"`));
+  test(
+    locale + " CLI provides a build for each platform and describes the offline commands",
+    () => {
+      const html = read(urlFor("cli"));
+      if (html.includes('class="cliBuild"')) {
+        for (const os of ["darwin", "linux", "windows"]) {
+          for (const arch of ["amd64", "arm64"]) {
+            assert.ok(
+              html.includes(`/diwan-`) &&
+                html.includes(`-${os}-${arch}.${os === "windows" ? "zip" : "tar.gz"}"`),
+            );
+          }
+        }
+      } else {
+        assert.ok(html.includes("go -C node build -o ../diwan ./cmd/appnode"));
+        assert.ok(html.includes("go -C node build -o ../diwan.exe ./cmd/appnode"));
       }
-    }
-    const commandList = readFileSync("node/internal/cli/run.go", "utf8")
-      .split("const usageText = `")[1]
-      .split("`")[0];
-    const commands = Array.from(html.matchAll(/<code>appnode (\w+)<\/code>/g), (m) => m[1]);
-    assert.equal(new Set(commands).size, 6);
-    for (const command of commands) assert.ok(commandList.includes(command));
-    assert.match(
-      html,
-      /class="github" href="https:\/\/github.com\/nasraldin\/diwan" aria-label="[^"]+"/,
-    );
-  });
+      assert.doesNotMatch(html, /download[^"]*\/appnode-/);
+      const commandList = readFileSync("node/internal/cli/run.go", "utf8")
+        .split("const usageText = ")[1]
+        .split("`")[1];
+      const commands = Array.from(html.matchAll(/<code>diwan (\w+)<\/code>/g), (m) => m[1]);
+      assert.doesNotMatch(html, /<code>appnode |aria-label="[^"]*appnode /);
+      assert.equal(new Set(commands).size, 6);
+      for (const command of commands) assert.ok(commandList.includes(command));
+      assert.match(
+        html,
+        /class="github" href="https:\/\/github.com\/nasraldin\/diwan" aria-label="[^"]+"/,
+      );
+    },
+  );
   test(locale + " benchmark values are available before animation", () => {
     const html = read(urlFor("benchmarks"));
     const values = Array.from(html.matchAll(/data-count="([\d.]+)">([^<]+)/g), (m) => {

@@ -27,7 +27,7 @@ import { navigateWithinWorkflow } from "../../route.js";
 import { useShell } from "../../shell/shell-context.js";
 import { type ProjectDraft, type ProjectStep, emptyDraft } from "../new-project-draft.js";
 import { NewProjectWizardScreen } from "../new-project.js";
-import { countdown } from "../overview-setup.js";
+import { countdown, enrollCommand } from "../overview-setup.js";
 import { reviewDraft } from "./project-frames.js";
 import { ProvisioningPreview } from "./provisioning.js";
 import { WorkspaceDashboard } from "./workspace-dashboard.js";
@@ -54,7 +54,7 @@ const tools = [
   { name: "Git", version: "2.47.1", status: "ready", tone: "success" },
 ] as const;
 const sampleCode = "EXAMPLE-OPS";
-const sampleCommand = "appnode runner join --token EXAMPLE-OPS";
+const sampleCommand = enrollCommand("https://diwan.example.com", "dwe_example");
 
 function openExample(screen: string): void {
   navigateWithinWorkflow(screen);

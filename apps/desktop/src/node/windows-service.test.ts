@@ -11,7 +11,7 @@ afterEach(() => vi.unstubAllEnvs());
 it.each(["Program Files", "Program Files (x86)"])(
   "passes the packaged binary under %s and the service options intact to system PowerShell",
   (folder) => {
-    const binary = join("C:/", folder, "Diwan", "resources", "appnode.exe");
+    const binary = join("C:/", folder, "Diwan", "resources", "diwan.exe");
     vi.stubEnv("SystemRoot", "system-directory");
     const args = ["configure-desktop", "--rp-id", "localhost", "--origin", "http://localhost:4310"];
     const command = windowsServiceCommand(args, binary);
@@ -19,8 +19,8 @@ it.each(["Program Files", "Program Files (x86)"])(
       join("system-directory", "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
     );
     expect(command.env).toEqual({
-      APPNODE_DESKTOP_ARGUMENTS: JSON.stringify(args),
-      APPNODE_DESKTOP_BINARY: binary,
+      DIWAN_NODE_DESKTOP_ARGUMENTS: JSON.stringify(args),
+      DIWAN_NODE_DESKTOP_BINARY: binary,
     });
     expect(command.args.slice(0, 3)).toEqual(["-NoProfile", "-NonInteractive", "-EncodedCommand"]);
   },
@@ -41,7 +41,7 @@ it.runIf(process.platform === "win32")(
   () => {
     const command = windowsServiceCommand(
       ["start"],
-      join(tmpdir(), "Diwan", "resources", "appnode.exe"),
+      join(tmpdir(), "Diwan", "resources", "diwan.exe"),
     );
     const result = spawnSync(command.binary, command.args, {
       encoding: "utf8",

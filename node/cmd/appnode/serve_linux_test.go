@@ -124,7 +124,7 @@ func awaitDesktopPostmaster(t *testing.T, ctx context.Context, cfg service.Confi
 
 func installedDesktopConfig(t *testing.T) service.Config {
 	t.Helper()
-	t.Setenv("APPNODE_ROOT", t.TempDir())
+	t.Setenv("DIWAN_NODE_ROOT", t.TempDir())
 	in, err := service.Here()
 	if err != nil {
 		t.Fatal(err)

@@ -44,7 +44,7 @@ Community remains Apache-2.0 with personal and team use, optional local inferenc
 Phase 1 builds the foundation. The following implementations are present in source (see the [implementation snapshot](docs/15-roadmap-and-tasks.md#current-implementation-snapshot) for evidence and limits):
 
 - **Monorepo and contracts:** pnpm and Turborepo workspace, Zod schemas for every entity, generated OpenAPI and a Swift client, design tokens from Figma (CSS and Swift), and English and Arabic message catalogues.
-- **Go node:** `appnode` serves the desktop API, including owner authentication, devices, workspaces, usage, events and run controls. PostgreSQL stores the data. The TypeScript backend remains in the repository during the [migration](docs/superpowers/plans/2026-11-21-go-node-migration.md#order).
+- **Go node:** The bundled service serves the desktop API, including owner authentication, devices, workspaces, usage, events and run controls. PostgreSQL stores the data. The TypeScript backend remains in the repository during the [migration](docs/superpowers/plans/2026-11-21-go-node-migration.md#order).
 - **Desktop connection:** Electron installs or finds the local node and connects over a local socket. The node keeps running after the window and app close.
 - **Runner daemon:** registers a machine, sends heartbeats, scans the installed agent CLIs, creates the home folder, runs agents and streams their logs.
 - **Adapters:** Claude Code and Codex, with live events, token usage and rate-limit detection.
@@ -56,7 +56,11 @@ Temporal’s open-source server can be self-hosted in production without a paid 
 
 Workspace Overview tracks setup steps C1–C3. The Board displays runs and the new-project wizard accepts a draft. Project creation and the work-item board still need backend support.
 
-Remaining work includes the rest of the Usage view (period filter, charts and budgets: DIW-507), the Assistant, mobile/web apps, notification routing and delivery, and the Notch. The Go node provides the `appnode` CLI and the Temporal engine. The code-host package is a scaffold. Automatic dispatch, provider failover and end-to-end policy/approval gates remain planned. Auth notification records/events already exist, but the general notification service does not. Use the [current workspace contract](docs/diwan/workspaces.md) for future design.
+Remaining work includes the rest of the Usage view (period filter, charts and budgets: DIW-507), the Assistant, mobile/web apps, notification routing and delivery, and the Notch. The Go node provides the `diwan` CLI and the Temporal engine. The code-host package is a scaffold. Automatic dispatch, provider failover and end-to-end policy/approval gates remain planned. Auth notification records/events already exist, but the general notification service does not. Use the [current workspace contract](docs/diwan/workspaces.md) for future design.
+
+## Command line
+
+The [standalone CLI](docs/user-guide/README.md#command-line) is `diwan` on macOS, Linux and Windows. Run `diwan version` to check your download and `diwan --help` for commands in this build. The desktop and CLI are separate downloads.
 
 ## Quick start (for contributors)
 

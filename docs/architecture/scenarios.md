@@ -36,7 +36,7 @@ Every primary journey, where it is drawn, and whether it works today. Planned jo
 sequenceDiagram
   actor Owner
   participant App as Desktop app
-  participant Node as appnode
+  participant Node as diwan
   participant DB as PostgreSQL
   App->>Node: install or start (A2 "On this Mac")
   Node->>DB: start PostgreSQL and migrate

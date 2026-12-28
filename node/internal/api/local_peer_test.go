@@ -4,7 +4,7 @@ import "testing"
 
 func TestLocalSocketPeerNeedsNoSetupCode(t *testing.T) {
 	loopback := &AuthServer{LoopbackOnly: true}
-	for _, peer := range []string{"", "@", "/tmp/appnode.sock", `\\.\pipe\appnode`, `\\.\pipe\appnode`} {
+	for _, peer := range []string{"", "@", "/tmp/diwan-node.sock", `\\.\pipe\diwan-node`, `\\.\pipe\diwan-node`} {
 		if loopback.setupCodeRequired(peer) {
 			t.Errorf("%q required a setup code on a loopback-only node", peer)
 		}
@@ -16,7 +16,7 @@ func TestLocalSocketPeerNeedsNoSetupCode(t *testing.T) {
 		t.Fatal("loopback TCP required a setup code")
 	}
 	beyond := &AuthServer{LoopbackOnly: false}
-	if !beyond.setupCodeRequired("/tmp/appnode.sock") || !beyond.setupCodeRequired("127.0.0.1") {
+	if !beyond.setupCodeRequired("/tmp/diwan-node.sock") || !beyond.setupCodeRequired("127.0.0.1") {
 		t.Fatal("a node that listens beyond loopback must ask every peer for the code")
 	}
 	forced := &AuthServer{LoopbackOnly: true, RequireSetupCode: true}

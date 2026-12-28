@@ -10,7 +10,7 @@ flowchart LR
     desktop["Desktop app<br/>apps/desktop · Electron, React, Vite<br/>built"]
     ios["iOS and iPadOS app<br/>SwiftUI, packages/contracts/swift<br/>planned"]
     web["Web client<br/>planned"]
-    cli["appnode CLI<br/>node/internal/cli"]
+    cli["diwan CLI<br/>node/internal/cli"]
   end
 
   subgraph control["Control plane"]
@@ -30,7 +30,7 @@ flowchart LR
 
   policy["Policy engine<br/>packages/policy<br/>built, not called by any app"]
 
-  node["Go node<br/>appnode"]
+  node["Go node<br/>diwan"]
   desktop -- "Generated Connect client<br/>unary calls and StreamEvents" --> node
   node --> pg
   runner -- "runner channel" --> node
@@ -59,7 +59,7 @@ flowchart LR
 | Temporal | Partial | Compose runs the Temporal service on its own PostgreSQL databases ([deployment](deployment.md)). The desktop no longer starts a Temporal dev server (DIW-975); the Go node's in-process Temporal is DIW-968 | No workflow runs on it; run handling is server code (DIW-210) |
 | Runner daemon | Built | Enrolls, connects, scans tools, runs agents in hardened Git worktrees, keeps a durable outbox | Skill compilation and command/path enforcement through agent hooks (DIW-402) |
 | Policy engine | Built, unused | `decide()` is a pure, tested function | No app imports `@diwan/policy`, so no run, push or merge is policy-gated yet (P03, DIW-402/403) |
-| CLI | Built | `appnode` covers every schema method and includes offline commands | DIW-971 |
+| CLI | Built | `diwan` covers every schema method and includes offline commands | DIW-971 |
 | iOS, web and code hosts | Planned / scaffold | `packages/codehosts` is a placeholder | Phases 3 and 5 |
 
 The desktop app talks to the Go node on this Mac over the local socket ([03 §2.7a](../03-architecture.md#27a-embedded-control-plane-appsdesktopsrccontrol-plane-diw-107)). The runner runs as its own process on each machine; the desktop e2e still enrols the TypeScript runner against the node's loopback port. `serve` does not start that runner daemon.

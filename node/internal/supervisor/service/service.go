@@ -22,12 +22,13 @@ import (
 	"runtime"
 	"strconv"
 
+	"node/internal/brand"
 	"node/internal/local"
 )
 
 // Name is the service's name with the system, and the folder names under the system's
-// application folders. One constant, neutral (ADR-0022): packaging sets the brand's later.
-const Name = "appnode"
+// application folders.
+const Name = brand.ServiceName
 
 // LaunchdLabel is the launchd label (macOS), a reverse-DNS name.
 const LaunchdLabel = "local." + Name
@@ -43,10 +44,12 @@ type Paths struct {
 }
 
 // Executable is the installed program.
-func (p Paths) Executable() string { return filepath.Join(p.Program, exeName(Name)) }
+func (p Paths) Executable() string { return filepath.Join(p.Program, exeName(brand.ExecutableName)) }
 
 // Previous is the program before the last upgrade, kept until the next one.
-func (p Paths) Previous() string { return filepath.Join(p.Program, exeName(Name+".previous")) }
+func (p Paths) Previous() string {
+	return filepath.Join(p.Program, exeName(brand.ExecutableName+".previous"))
+}
 
 // ConfigFile is the installation's configuration.
 func (p Paths) ConfigFile() string { return filepath.Join(p.Program, "node.json") }

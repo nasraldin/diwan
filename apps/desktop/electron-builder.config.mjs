@@ -1,4 +1,4 @@
-// electron-builder (docs/13 §1 Packaging): the desktop app and the node program (`appnode`),
+// electron-builder (docs/13 §1 Packaging): the desktop app and the node program (`diwan`),
 // for macOS (`--mac`), Linux (`--linux`: AppImage and .deb) and Windows (`--win`: NSIS), each
 // for the architectures below. The package does not contain PostgreSQL, Temporal or Node.js:
 // the node starts those on the machine (DIW-975).
@@ -55,13 +55,13 @@ if (storeVersion !== undefined) {
   }
 }
 
-const BINARY = TARGET === "win" ? "appnode.exe" : "appnode";
+const BINARY = TARGET === "win" ? `${FILE_NAME}.exe` : FILE_NAME;
 const NODE_DIR = fileURLToPath(new URL("../../node", import.meta.url));
 
-/** One `appnode` for an electron-builder architecture, at dist/appnode-<arch>/. */
+/** One `diwan` for an electron-builder architecture, at dist/node-<arch>/. */
 function buildAppnode(arch) {
   const goarch = arch === "x64" ? "amd64" : arch;
-  const dir = fileURLToPath(new URL(`dist/appnode-${arch}/`, import.meta.url));
+  const dir = fileURLToPath(new URL(`dist/node-${arch}/`, import.meta.url));
   mkdirSync(dir, { recursive: true });
   const out = join(dir, BINARY);
   execFileSync(goExecutable(), ["build", "-o", out, "./cmd/appnode"], {
@@ -133,9 +133,9 @@ export default {
   files: [
     "dist/**/*",
     "!dist/packaging/**",
-    "!dist/appnode",
-    "!dist/appnode.exe",
-    "!dist/appnode-*/**",
+    `!dist/${FILE_NAME}`,
+    `!dist/${FILE_NAME}.exe`,
+    "!dist/node-*/**",
     "package.json",
     "!node_modules/@diwan/*/{src,scripts,swift,fixtures,test}/**",
     "!node_modules/@diwan/*/{tsconfig*.json,turbo.json,vitest.config.ts,drizzle.config.ts}",
@@ -147,7 +147,7 @@ export default {
     "!node_modules/@diwan/server/**",
   ],
   extraResources: [
-    { from: `dist/appnode-\${arch}/${BINARY}`, to: BINARY },
+    { from: `dist/node-\${arch}/${BINARY}`, to: BINARY },
     {
       from:
         TARGET === "linux"
@@ -177,7 +177,8 @@ export default {
       { target: "deb", arch: ARCHS },
     ],
     category: "Development",
-    executableName: FILE_NAME,
+    // Reserve the bare slug for the standalone CLI on PATH.
+    executableName: `${FILE_NAME}-desktop`,
     artifactName: `${FILE_NAME}-\${version}-linux-\${arch}.\${ext}`,
     maintainer: "Nasr Aldin <ns@nasraldin.com>",
   },

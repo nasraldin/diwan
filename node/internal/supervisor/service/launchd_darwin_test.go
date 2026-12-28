@@ -14,7 +14,7 @@ import (
 
 func TestLaunchdStartsStopsAndRestartsAnIsolatedAgent(t *testing.T) {
 	root := t.TempDir()
-	t.Setenv("APPNODE_ROOT", root)
+	t.Setenv("DIWAN_NODE_ROOT", root)
 	// launchd throttles a service restarted shortly after it initially starts.
 	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
 	defer cancel()

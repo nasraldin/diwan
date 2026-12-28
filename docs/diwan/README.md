@@ -1,6 +1,6 @@
 # Diwan · ديوان
 
-**Target architecture · DIW-1016** · [Decision](../adr/0033-diwan.md) · [Graph amendment](../adr/0034-knowledge-graph.md) · [Installation decision](../adr/0035-installation-presets.md) · [Supervision decision](../adr/0036-supervision.md) · [Security decision](../adr/0037-security.md) · [Beta implementation](../15-roadmap-and-tasks.md#current-implementation-snapshot) · [Delivery gates](delivery.md)
+**Target architecture · DIW-1016** · [Decision](../adr/0033-diwan.md) · [Graph amendment](../adr/0034-knowledge-graph.md) · [Installation decision](../adr/0035-installation-presets.md) · [Supervision decision](../adr/0036-supervision.md) · [Security decision](../adr/0037-security.md) · [Beta implementation](../15-roadmap-and-tasks.md#current-implementation-snapshot) · [Delivery gates](delivery.md) · [Public CLI](../user-guide/README.md#command-line)
 
 A project should keep moving when a contributor leaves, a laptop sleeps or a provider fails. People choose which agents to share and how to work. Diwan owns the project record, validates every action and preserves evidence. A model can plan or advise. A person can intervene.
 

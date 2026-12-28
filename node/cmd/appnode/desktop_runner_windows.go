@@ -40,23 +40,23 @@ func scheduledDesktopRunner(ctx context.Context, paths service.Paths, dir string
 		return err
 	}
 	const script = `$ErrorActionPreference = 'Stop'
-$name = $env:APPNODE_RUNNER_TASK
+$name = $env:DIWAN_NODE_RUNNER_TASK
 $task = Get-ScheduledTask -TaskPath '\' -TaskName $name -ErrorAction SilentlyContinue
-if ($null -ne $task -and ($task.Actions.Count -ne 1 -or $task.Actions[0].Execute -ne $env:APPNODE_RUNNER_EXE -or $task.Actions[0].Arguments -ne $env:APPNODE_RUNNER_ARGS)) {
+if ($null -ne $task -and ($task.Actions.Count -ne 1 -or $task.Actions[0].Execute -ne $env:DIWAN_NODE_RUNNER_EXE -or $task.Actions[0].Arguments -ne $env:DIWAN_NODE_RUNNER_ARGS)) {
   throw 'Another runner home is already registered.'
 }
-if ($env:APPNODE_RUNNER_CHECK -eq 'true') { exit 0 }
+if ($env:DIWAN_NODE_RUNNER_CHECK -eq 'true') { exit 0 }
 if ($null -eq $task) {
-  $action = New-ScheduledTaskAction -Execute $env:APPNODE_RUNNER_EXE -Argument $env:APPNODE_RUNNER_ARGS
-  $principal = New-ScheduledTaskPrincipal -UserId $env:APPNODE_RUNNER_SID -LogonType Interactive -RunLevel Limited
-  $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:APPNODE_RUNNER_SID
+  $action = New-ScheduledTaskAction -Execute $env:DIWAN_NODE_RUNNER_EXE -Argument $env:DIWAN_NODE_RUNNER_ARGS
+  $principal = New-ScheduledTaskPrincipal -UserId $env:DIWAN_NODE_RUNNER_SID -LogonType Interactive -RunLevel Limited
+  $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:DIWAN_NODE_RUNNER_SID
   $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
   Register-ScheduledTask -TaskName $name -Action $action -Trigger $trigger -Settings $settings -Principal $principal | Out-Null
 }
 Start-ScheduledTask -TaskPath '\' -TaskName $name`
 	cmd := exec.CommandContext(ctx, filepath.Join(sys, "WindowsPowerShell", "v1.0", "powershell.exe"), "-NoProfile", "-NonInteractive", "-Command", script)
-	name := fmt.Sprintf("appnode-runner-%x", sha256.Sum256([]byte(sid+"|"+paths.Program)))
-	cmd.Env = append(os.Environ(), fmt.Sprintf("APPNODE_RUNNER_CHECK=%t", checkOnly), "APPNODE_RUNNER_TASK="+name, "APPNODE_RUNNER_SID="+sid, "APPNODE_RUNNER_EXE="+paths.Executable(), "APPNODE_RUNNER_ARGS="+windows.ComposeCommandLine([]string{"runner", "start", "--local-node", "--home", dir}))
+	name := fmt.Sprintf(service.Name+"-runner-%x", sha256.Sum256([]byte(sid+"|"+paths.Program)))
+	cmd.Env = append(os.Environ(), fmt.Sprintf("DIWAN_NODE_RUNNER_CHECK=%t", checkOnly), "DIWAN_NODE_RUNNER_TASK="+name, "DIWAN_NODE_RUNNER_SID="+sid, "DIWAN_NODE_RUNNER_EXE="+paths.Executable(), "DIWAN_NODE_RUNNER_ARGS="+windows.ComposeCommandLine([]string{"runner", "start", "--local-node", "--home", dir}))
 	cmd.Stderr = os.Stderr
 	return cmd.Run()
 }

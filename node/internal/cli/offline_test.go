@@ -14,7 +14,7 @@ import (
 
 func TestLogsAndDoctorWorkWithTheNodeStopped(t *testing.T) {
 	root := t.TempDir()
-	t.Setenv("APPNODE_ROOT", root)
+	t.Setenv("DIWAN_NODE_ROOT", root)
 	paths := service.Paths{Program: filepath.Join(root, "program"), Data: filepath.Join(root, "data")}
 	if err := os.MkdirAll(paths.Program, 0o700); err != nil {
 		t.Fatal(err)
