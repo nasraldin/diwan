@@ -929,7 +929,7 @@ describe("RunManager", () => {
                 await writeFile(join(context.workdir, "HANDOFF.md"), "# Handoff\n\nDone.\n");
                 yield { type: "finished", payload: { outcome: "succeeded" } };
               } finally {
-                // eslint-disable-next-line no-unsafe-finally
+                // eslint-disable-next-line no-unsafe-finally -- simulate cleanup failing after the final event
                 throw new ProcessGroupError(4242);
               }
             },

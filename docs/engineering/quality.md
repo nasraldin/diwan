@@ -1,0 +1,53 @@
+# Engineering Excellence & Zero Technical Debt
+
+**Adopted for DIW-1016.** Contributors, reviewers and agents own the quality of the code they change. Fix defects at their source. Delete superseded implementations and update callers, tests, examples and packaging together. A passing check covers only what it measures.
+
+## How a change reaches review
+
+```mermaid
+flowchart TD
+  A[Change] --> B[Shared tooling and dependency checks]
+  A --> C[Workspace lint and types]
+  A --> D[Applicable language checks]
+  B --> E{All required checks pass?}
+  C --> E
+  D --> E
+  E -->|No| F[Fix cause and add regression test]
+  F --> A
+  E -->|Yes| G[Review runtime paths and contracts]
+  G --> H{Unused path or obsolete alias?}
+  H -->|Yes| F
+  H -->|No| I[Record evidence for review]
+```
+
+Run `pnpm check:quality` for fast feedback, `pnpm lint` and `pnpm typecheck` for all workspaces, then `pnpm verify` for the full local sequence. CI runs the shared check in [Verify](../../.github/workflows/verify.yml) even when Turbo selects affected workspaces. Changes to the verification workflow request the full matrix. A failed required job fails the aggregate verification result. Repository branch protection is configured separately.
+
+| Area | Required result | Verification |
+| --- | --- | --- |
+| JavaScript and TypeScript | Zero ESLint errors and warnings | Each workspace and the shared tooling command enforce `--max-warnings=0`. The site command uses the same limit. |
+| Types | Zero compiler errors | Strict TypeScript, unused locals and parameters, typed exports and checked promises. The shared policy tests exercise good and bad samples. |
+| Unused code | Remove unreachable modules and obsolete exports | The workspace usage check follows imports from entry points. Compiler checks, Go lint, code scanning and review cover additional cases. |
+| Dependencies | Every declaration has a consumer | Scan direct dependencies and development tools, check Go module files with `go mod tidy -diff` and review dynamic loading. Keep the lockfile reproducible. |
+| Go | Clean lint and tests | `pnpm check:go` checks the pinned node toolchain, module files, platform builds, lint, race tests and vulnerability scan. `pnpm check:proto` checks the schema tool module. |
+| Rust | Zero Clippy warnings | Each tracked Cargo workspace runs `cargo clippy --locked --workspace --all-targets -- -D warnings` once. Missing Cargo, missing Clippy or a stale lockfile fails the check when a manifest exists. No manifest reports **not applicable**. |
+| Compatibility | No unjustified pre-release aliases | The shared gate checks the brand slug and rejects the retired archive prefix. Review command help, launchers, deployment and copied examples. External contracts require a named consumer and an explicit decision. |
+
+## Why the release script failed
+
+The 20 findings in `scripts/release/version.mjs` came from one syntax rule. Turning off type-aware checks for JavaScript still left the export annotation rule active. The [shared configuration](../../packages/eslint-config/index.js) now enables it only for `.ts`, `.tsx`, `.mts` and `.cts`. JavaScript retains syntax and correctness checks. The regression suite checks the same untyped export in both languages and verifies that unused JavaScript variables still fail.
+
+## What the checks can see
+
+The [usage check](../../scripts/quality/usage.mjs) reads repository and workspace manifests, follows static imports, re-exports, literal dynamic imports, literal require calls and CSS references. It detects isolated cycles. Tests, package exports and external launch points such as the Electron preload are roots. A test can keep a file reachable. Reviewers must still confirm that production features have real consumers.
+
+The tool recognises script commands, companion type packages, shared build tools and generated clients. Computed paths, optional providers, individual unused exports, reflection and feature combinations need a caller trace or a targeted test. Add a real entry point with its launch site and a test when necessary. A missing or stale registered entry point fails verification. Historical Figma evidence, generated protocol files and standalone experiments are outside the production TypeScript workspace graph. The shared script lint includes the experiment build scripts. Generated clients have a separate schema check.
+
+## Handling findings
+
+1. Reproduce the finding with the smallest relevant command. Identify the caller, contract or build step involved.
+2. Remove dead code and stale dependencies. For a rule applied to the wrong language, narrow its scope and prove both the accepted and rejected cases. Never raise the warning limit, reset a baseline or add a blanket exclusion.
+3. A genuine tool limitation needs a named rule, a single affected line, a reason after `--` and a test or review reference. Remove the exception when the limitation ends. ESLint rejects unexplained directives and unused suppressions. Review configuration-level exceptions separately.
+4. While developing Diwan, remove obsolete command names and all callers together. A compatibility requirement needs owner approval, an external consumer, tests and a retirement condition. Never silently discard user data.
+5. Link the checks to the tested commit. Distinguish passed, failed, blocked and inapplicable checks. Record unrelated findings with an owner and task. An open issue does not clear a failing gate.
+
+See the [pull request checklist](../../.github/pull_request_template.md), [engineering standards](engineering-standards.md) and [branch protection](branch-protection.md).

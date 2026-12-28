@@ -24,7 +24,7 @@ import type {
 } from "./api.js";
 
 // A sandboxed preload is CommonJS and may only require "electron".
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- sandboxed Electron preload requires CommonJS
 const { contextBridge, ipcRenderer } = require("electron") as typeof Electron;
 
 // Sandboxed preloads cannot load local modules: these equal the channels.ts names (a test checks).

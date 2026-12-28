@@ -20,7 +20,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings=0",
     "test": "vitest run",
     "generate": "tsc -p tsconfig.generate.json && node dist/generator/generate.js",
     "swift:test": "swift test --package-path swift"

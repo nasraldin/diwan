@@ -4,6 +4,8 @@
 
 Diwan is in its foundation stage: nothing is released, so a wrong plan, task or design is corrected, not preserved. That freedom is for making the foundation right. It is not for building things nobody asked for.
 
+[Engineering Excellence & Zero Technical Debt](quality.md) applies to every change. Review the automated checks and record evidence for the decisions that require human judgment.
+
 ## 1. Principles
 
 1. **Docs first.** Behaviour, names and screens are specified in [`docs/`](../../README.md#documentation-map) before they are built, and a change that alters behaviour updates its doc in the same pull request.

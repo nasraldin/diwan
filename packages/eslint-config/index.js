@@ -9,6 +9,30 @@ import tseslint from "typescript-eslint";
 // process.cwd(), gives the same result from a package, the repo root or an editor.
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 
+// Keep necessary exceptions local, named and reviewable.
+const disableReason = {
+  meta: {
+    type: "problem",
+    schema: [],
+    messages: { reason: "Name the rule and explain a single-line exception with -- reason." },
+  },
+  create(context) {
+    return {
+      Program() {
+        for (const comment of context.sourceCode.getAllComments()) {
+          const text = comment.value.trim();
+          if (
+            /^eslint-disable\b/.test(text) &&
+            !/^eslint-disable-(?:next-)?line\s+[\w@/-]+(?:\s*,\s*[\w@/-]+)*\s+--\s+\S/.test(text)
+          ) {
+            context.report({ node: comment, messageId: "reason" });
+          }
+        }
+      },
+    };
+  },
+};
+
 /**
  * Shared ESLint config for Diwan.
  *
@@ -40,8 +64,11 @@ export default defineConfig(
     },
     linterOptions: {
       reportUnusedDisableDirectives: "error",
+      reportUnusedInlineConfigs: "error",
     },
+    plugins: { diwan: { rules: { "disable-reason": disableReason } } },
     rules: {
+      "diwan/disable-reason": "error",
       eqeqeq: ["error", "always"],
       // strictTypeChecked 8.73 added this rule. It cannot see construction through a
       // library factory, so it rejects every drizzle `drizzle(pool, { schema })` database
@@ -54,11 +81,15 @@ export default defineConfig(
       "@typescript-eslint/consistent-type-exports": "error",
       "@typescript-eslint/no-import-type-side-effects": "error",
       "@typescript-eslint/switch-exhaustiveness-check": "error",
-      "@typescript-eslint/explicit-module-boundary-types": "error",
     },
   },
   {
-    files: ["**/*.js", "**/*.mjs"],
+    // This syntax rule survives disableTypeChecked. Only TS can express the annotations.
+    files: ["**/*.{ts,tsx,cts,mts}"],
+    rules: { "@typescript-eslint/explicit-module-boundary-types": "error" },
+  },
+  {
+    files: ["**/*.{js,mjs,cjs}"],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: {
       globals: globals.node,

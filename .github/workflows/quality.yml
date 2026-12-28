@@ -736,7 +736,7 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           node --test --experimental-test-coverage --test-reporter=lcov \
-            scripts/e2e/ scripts/governance/ scripts/release/ scripts/user-guide/ scripts/go/ scripts/proto/ \
+            scripts/e2e/ scripts/governance/ scripts/release/ scripts/user-guide/ scripts/go/ scripts/proto/ scripts/quality/ scripts/quality/usage.mjs \
             scripts/governance/check.mjs scripts/governance/check-mermaid.mjs scripts/proto/check.mjs > tools.lcov
           test -s tools.lcov
           pnpm turbo run build

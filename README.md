@@ -72,6 +72,7 @@ cd diwan
 nvm use                 # or any Node manager that reads .nvmrc
 npm install -g pnpm@12  # pnpm then uses the pinned version
 pnpm install
+pnpm check:quality      # tooling lint, policy tests, dependency use and Rust detection
 pnpm verify             # format check, governance, tool tests, the Go checks, then build, lint, typecheck and test in every workspace
 ```
 
@@ -177,6 +178,8 @@ Start with the vision, then read in order. Every screen and every line of code s
 The [workspace contract](docs/diwan/workspaces.md) defines how users and their agents can replace navigation, composition and visual styling. Existing [screen records](docs/screens/README.md) document beta behavior and historical design evidence. The [brand assets](brand/README.md) remain available.
 
 ## Contributing
+
+Read [Engineering Excellence & Zero Technical Debt](docs/engineering/quality.md) for the local checks, CI gates and review requirements.
 
 Contributions are welcome: code, docs, Arabic and English copy, and bug reports. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Every commit needs a [Developer Certificate of Origin](https://developercertificate.org) sign-off (`git commit -s`); there is no CLA.
 

@@ -258,6 +258,7 @@ function generate(path, out) {
 }
 
 function main() {
+  if (run("go", ["mod", "tidy", "-diff"], { cwd: tools }).status !== 0) fail("module dependencies");
   const write = process.argv.includes("--write");
   const work = mkdtempSync(join(tmpdir(), "proto-check-"));
   try {

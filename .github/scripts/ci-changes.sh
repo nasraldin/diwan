@@ -42,7 +42,7 @@ if [ "$known" = true ]; then
   while IFS= read -r -d '' path; do
     files=$((files + 1))
     case "$path" in
-      .github/workflows/ci.yml | .github/workflows/build.yml | .github/scripts/ci-changes.sh | .github/scripts/ci-changes.test.sh)
+      .github/workflows/ci.yml | .github/workflows/verify.yml | .github/workflows/build.yml | .github/scripts/ci-changes.sh | .github/scripts/ci-changes.test.sh)
         workflow_changed=true
         ;;
     esac
@@ -52,7 +52,7 @@ if [ "$known" = true ]; then
         ;;
     esac
     case "$path" in
-      node/* | .go-version | scripts/go/* | proto/* | spikes/* | packages/api-client/testdata/proto-parity.json)
+      node/* | .go-version | scripts/go/* | scripts/e2e/* | scripts/release/* | scripts/user-guide/* | scripts/proto/* | proto/* | spikes/* | packages/api-client/testdata/proto-parity.json)
         go_changed=true
         ;;
     esac

@@ -6,6 +6,15 @@ Diwan has a beta and an accepted migration direction. Read [ADR-0033](docs/adr/0
 
 Use **`diwan`** for the public CLI in commands, downloads, help, MCP and copyable examples. Derive the executable from `config/brand.json` (`slug`). Run `node scripts/go/brand.mjs` after a slug change and test with `pnpm test:tools`. Reserve the bare name on PATH for the CLI. During development, remove superseded CLI names and update every caller together. Do not introduce aliases, dual reads, old archive support or migration code unless explicitly requested. The service identity is `diwan-node`. See the [CLI guide](docs/user-guide/README.md#command-line).
 
+### Engineering Excellence & Zero Technical Debt
+
+Follow [the quality policy](docs/engineering/quality.md) in every task. Correct the cause, update all callers and remove superseded code, tests, dependencies and pre-release aliases together. Preserve real external contracts only when explicitly required. Do not grandfather warnings or use a baseline to mask findings.
+
+- Run `pnpm check:quality`, `pnpm lint` and `pnpm typecheck` before review. Run `pnpm verify` for the full gate. Report exact failures, skipped checks and the tested revision.
+- Keep TypeScript strict. Apply syntax rules to the languages that support them. No blanket disables. A necessary exception names one rule on one line, explains why and carries verification evidence.
+- Verify computed imports, assets, executable entry points and compatibility decisions manually. Register real build or runtime entry points with evidence. Do not add ignore patterns to clear the usage check.
+- For Rust, commit the lockfile and ensure Clippy is installed with the selected toolchain. The gate discovers tracked manifests automatically.
+
 ## 1. Read first
 1. [`README.md`](README.md) — what Diwan is.
 2. [`docs/01-vision-and-principles.md`](docs/01-vision-and-principles.md) — principles P1–P10. They override convenience.
@@ -68,7 +77,7 @@ Use **`diwan`** for the public CLI in commands, downloads, help, MCP and copyabl
 
 ## 5. Commands
 - `pnpm install` — install; Node from `.nvmrc`, pnpm 12.
-- `pnpm verify` — format check, governance, Mermaid parse, the tool tests, the Go checks, the schema checks, then build, lint, typecheck and test in every workspace. CI runs the same checks, limited to what a change affects, plus `pnpm audit --prod`.
+- `pnpm verify` — format check, governance, Mermaid parse, repository quality, the tool tests, the Go checks, the schema checks, then build, lint, typecheck and test in every workspace. CI runs the same checks, limited to what a change affects, plus `pnpm audit --prod`.
 - `pnpm e2e` — the desktop end-to-end tests in a fresh VM (never on the host unless `--host`); results in `.e2e-results/`. Run it for desktop changes; CI runs it on macOS.
 - `pnpm check:governance` — agent instructions, model policy, Markdown links, Mermaid diagram types, the plan graph, task traceability, package author/licence and a credential scan.
 - `pnpm check:mermaid` — parse every fenced Mermaid diagram with pinned `mermaid` (needs install; DIW-754).

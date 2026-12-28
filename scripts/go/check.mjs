@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // `pnpm check:go` (DIW-952): the Go checks of `pnpm verify`, in order.
-//   1. The Go on PATH is the one pinned in .go-version.
+//   1. Use the Go version pinned in .go-version and require tidy node module files.
 //   2. Every package builds, and every program builds for macOS, Linux and Windows on x64 and arm64.
 //   3. golangci-lint, with node/.golangci.yml.
 //   4. The tests, with the race detector.
@@ -131,6 +131,8 @@ function main() {
     if (prepared.status !== 0) fail("prepare Temporal", module);
   }
 
+  if (module === join(root, "node") && go(["mod", "tidy", "-diff"], { cwd: module }).status !== 0)
+    fail("module dependencies", module);
   const buildProblem = buildPrograms(go, module);
   if (buildProblem) fail(buildProblem, module);
 

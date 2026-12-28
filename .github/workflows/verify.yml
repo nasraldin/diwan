@@ -120,6 +120,10 @@ jobs:
           fi
           pnpm check:governance
 
+      - name: Engineering quality (repository-wide)
+        if: matrix.check == 'workspace'
+        run: pnpm check:quality
+
       - name: Mermaid parse
         if: matrix.check == 'workspace'
         run: pnpm check:mermaid

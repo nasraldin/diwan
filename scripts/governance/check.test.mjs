@@ -57,7 +57,9 @@ function fixture(t) {
   };
   const run = (pr) => {
     const env = { ...process.env };
-    for (const key of ["PR_TITLE", "PR_BASE", "PR_BODY"]) delete env[key];
+    delete env.PR_TITLE;
+    delete env.PR_BASE;
+    delete env.PR_BODY;
     return spawnSync(process.execPath, ["scripts/governance/check.mjs"], {
       cwd: root,
       env: { ...env, ...pr },

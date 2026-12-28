@@ -95,6 +95,8 @@ job_pr_case() {
     failures=$((failures + 1))
   fi
 }
+job_pr_case "tool changes run the tool tests" "go=true" 'mkdir -p scripts/release && echo x > scripts/release/version.mjs'
+job_pr_case "verify workflow runs all checks" "go=true" 'echo x >> .github/workflows/verify.yml'
 job_pr_case "build workflow runs the desktop build" "desktop=true" 'echo x >> .github/workflows/build.yml'
 job_pr_case "docs only leaves the desktop build off" "desktop=false" 'echo x >> docs/a.md'
 

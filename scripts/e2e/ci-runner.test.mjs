@@ -69,7 +69,7 @@ describe("CI runner guests", () => {
     ]) {
       const prepare = prepareScript("linux", system);
       assert.ok(prepare.includes(`file="go${version}.linux-${arch}.tar.gz"`));
-      const checksum = /echo "[a-f0-9]{64}  \$file" \| sha256sum -c -/.exec(prepare);
+      const checksum = /echo "[a-f0-9]{64} {2}\$file" \| sha256sum -c -/.exec(prepare);
       assert.ok(checksum && checksum.index < prepare.indexOf('tar -xzf "$file"'));
       assert.match(prepare, /"\$HOME\/\.e2e-go\/bin\/go" version/);
     }

@@ -26,8 +26,8 @@ it("reuses a warm guest and rebuilds it when the installation recipe changes", a
   const provider = {
     list: async () => [...names],
     clone: async (_base, name) => names.add(name),
-    boot: async () => ({ isolated: true, child: { kill() {} } }),
-    waitReady: async () => {},
+    boot: async () => ({ isolated: true, child: { kill: () => true } }),
+    waitReady: async () => undefined,
     exec: async (_vm, script, options) => {
       if (options.input) {
         const tar = await buffer(options.input);
@@ -37,7 +37,7 @@ it("reuses a warm guest and rebuilds it when the installation recipe changes", a
       } else installed.push(script);
       return { code: 0 };
     },
-    stop: async () => {},
+    stop: async () => undefined,
     save: async (_building, name) => names.add(name),
     delete: async (name) => names.delete(name),
   };

@@ -2,6 +2,8 @@
 
 [Diwan](README.md) · FR-128 · Proposed sequence after DIW-1016
 
+The [engineering quality policy](../engineering/quality.md) applies at every gate, including the Go implementation and the first Rust workspace. A transition retires obsolete internal names and callers in the same change.
+
 ## Starting point
 
 At [1482ecb](https://github.com/nasraldin/diwan/tree/1482ecbcd8885e1dc1f4690e249eee0cd3824896), the Go node includes API, auth, runner, adapters, runs, local lifecycle and a workflow boundary. Its process supervisor manages services. It does not establish a team AI supervisor. The Electron renderer, TypeScript compatibility packages, schema and beta installation guides remain useful. [Current evidence](../15-roadmap-and-tasks.md#current-implementation-snapshot) and [parity inventory](../engineering/diw-977-parity.md) remain the starting fixtures. Do not infer cross-provider continuity from a local checkpoint.

@@ -66,7 +66,7 @@ const results = join(here, "results");
 mkdirSync(results, { recursive: true });
 await provider.clone(base, vm);
 const { child } = await provider.boot(vm);
-let code = 1;
+let code;
 try {
   await provider.waitReady(vm);
   const about = await provider.exec(
