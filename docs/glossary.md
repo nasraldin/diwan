@@ -29,7 +29,7 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Machine | Machine | الجهاز | `runner` | A computer that runs agents (UI says machine; code says runner). Not a Device |
 | Home folder | Runner folder | مجلد المشغّل | `homeFolder` | `~/Diwan` on each machine |
 | Main clone | Main copy | النسخة الرئيسية | `mainClone` | `~/Diwan/<Workspace>/<project>` — yours; agents never write here |
-| Sandbox | Sandbox | بيئة معزولة | `worktree` | Per-task git worktree where an agent works |
+| Sandbox | Sandbox | بيئة معزولة | `worktree` | Enforced execution boundary under [ADR-0037](adr/0037-security.md). Legacy worktree key retained for compatibility. A Git worktree alone separates changes only |
 | Code host | Code host | مستضيف الكود | `codeHost` | GitHub, GitLab or Local only |
 | Change request | Change request (PR / MR) | طلب تغيير | `changeRequest` | Pull request (GitHub) or merge request (GitLab) |
 | Provisioning | Setting up | تجهيز المشروع | `provisioning` | Steps P1–P11 that create/configure a project |

@@ -35,6 +35,19 @@ Follow [ADR-0035](../adr/0035-installation-presets.md) and the [acceptance fixtu
 | G5 | Verify learning scope, revoked access and the eight [registry ownership checks](registries.md#supervisor-views). Quarantine failed projections |
 | G6 | Require [X1–X8](continuity.md#eight-additional-capabilities) positive and negative fixtures, quality evidence and [qualification reports](supervisor-benchmarks.md). Stop rollout on invariant failure, reconcile effects and restore compatible versions |
 
+## Security evidence across gates
+
+[ADR-0037](../adr/0037-security.md) applies to every gate. Never enable unattended effects before both enforcement boundaries, required isolation, revocation, credential protection, audit and failure drills pass for the advertised configuration.
+
+| Gate | Evidence and fallback |
+|---|---|
+| G0–G1 | Freeze beta policy fixtures, classify data, resolve profiles and compare shadow verdicts. Keep the verified evaluator and deny unknown operations |
+| G2 | Validate trusted controls, local stop, Arabic and English, stale warnings, approval identity and safe-mode recovery under a custom layout. Restore the trusted shell on failure |
+| G3 | Test enrollment, owner veto, expiry, temporary grants, quorum and authority loss. Revoke and reconcile before restoring leadership |
+| G4 | Prove containment, broker isolation, egress and cleanup on each supported provider. Quarantine unverified runners and keep clean work moving |
+| G5 | Trace derived data, poisoned knowledge and restore-time revocation. Disable affected projections until rebuilt and verified |
+| G6 | Require [qualification](security-benchmarks.md), SEC01–60 checks, [SEC-X1–10](security-operations.md#ten-security-features) and recorded recovery. Roll back to a verified configuration only after reapplying current restrictions |
+
 ## Required experiments
 
 Evaluate embedded durable Rust with SQLite for Personal Lite and Personal Balanced, Rust/PostgreSQL or Temporal for Personal Pro, and Temporal as the leading candidate for Team Server and Distributed. Local AI follows the selected authority. Custom validates compatibility. These are candidate placements. Use one common workflow contract for versioned start, signal, timer, cancellation, checkpoint, replay and query. Keep operational state at the designated authority. Test equivalent observable decisions without sending duplicate commands.

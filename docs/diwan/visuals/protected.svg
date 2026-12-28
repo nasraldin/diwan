@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" role="img" aria-labelledby="title note">
+<title id="title">Custom layouts stay inside trusted controls</title>
+<desc id="note">Concept view  /  Generated widgets cannot issue approvals.</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="500" rx="20"/>
+<text x="450" y="40" class="big" text-anchor="middle">Custom layouts stay inside trusted controls</text>
+<text x="450" y="68" class="small" text-anchor="middle">Concept view  /  Generated widgets cannot issue approvals.</text>
+<rect x="32" y="98" width="836" height="368" rx="13" class=""/>
+<rect x="32" y="98" width="836" height="68" rx="13" class="a"/>
+<text x="450" y="126" class="bold" text-anchor="middle">Diwan    /    Posta    /    Authenticated user</text>
+<text x="450" y="149" class="small" text-anchor="middle">Trusted identity and emergency stop</text>
+<rect x="55" y="185" width="790" height="126" rx="13" class="p"/>
+<text x="450" y="219" class="bold" text-anchor="middle">Custom workspace</text>
+<rect x="87" y="240" width="226" height="48" rx="13" class=""/>
+<text x="200" y="270" class="bold" text-anchor="middle">Projects</text>
+<rect x="337" y="240" width="226" height="48" rx="13" class=""/>
+<text x="450" y="270" class="bold" text-anchor="middle">Agent activity</text>
+<rect x="587" y="240" width="226" height="48" rx="13" class=""/>
+<text x="700" y="270" class="bold" text-anchor="middle">Task board</text>
+<rect x="55" y="337" width="790" height="68" rx="13" class="r"/>
+<text x="450" y="365" class="bold" text-anchor="middle">Production release requires approval</text>
+<text x="450" y="388" class="small" text-anchor="middle">Core displays the candidate, destination and actor. Review in the trusted surface.</text>
+<text x="450" y="442" class="small" text-anchor="middle">Safe mode restores Majlis independently of the layout.</text>
+</svg>

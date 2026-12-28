@@ -1,5 +1,7 @@
 # DIW-1015 · Public product site
 
+The [security lab](../docs/diwan/visuals/README.md#try-the-security-examples) builds to `website/dist/security-lab.html`. The sample controls operate on local illustrative state only.
+
 Approved by the maintainer on 15 December 2026. Depends on the existing brand and guide images. No open task dependencies.
 
 ## Scope and acceptance

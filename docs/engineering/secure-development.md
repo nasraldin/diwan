@@ -1,5 +1,7 @@
 # Secure development
 
+**[Security target](../diwan/security-benchmarks.md).** Run the relevant positive and negative fixtures before claiming a security control works.
+
 > **Status:** adopted 11 November 2026 (PR #49). How code and agents in this repository stay secure by design. The product's threat model, assets and trust boundaries are in [14](../14-security-and-privacy.md) and the [security diagram](../architecture/security.md); vulnerability reports follow [SECURITY.md](../../SECURITY.md).
 
 ## 1. Baseline

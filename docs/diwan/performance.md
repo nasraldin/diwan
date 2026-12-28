@@ -1,5 +1,7 @@
 # Performance and reliability budgets
 
+**[Security target](../diwan/security-benchmarks.md).** Benchmark local policy, fleet revocation, containment and cleanup separately from client and inference latency.
+
 **[Supervision target](../diwan/supervisor-benchmarks.md).** Run supervisor workloads separately from desktop and retrieval profiles. Report achieved traffic, failures and actual elapsed endurance.
 
 [Diwan](README.md) · FR-127 · Proposed targets. No measurement or release claim.

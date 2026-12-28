@@ -2,7 +2,7 @@
 
 [Diwan](README.md) · FR-126 · Logical contracts, planned
 
-These 132 views (36 memory, 48 agent and 48 supervisor) describe responsibilities. They need no separate service or table per row. A shared catalogue can project several views from one authoritative object. Reuse existing policy, skills, manifest and provider contracts. Never duplicate an authorization decision or credential.
+These 192 views (36 memory, 48 agent, 48 supervisor and 60 security) describe responsibilities. They need no separate service or table per row. A shared catalogue can project several views from one authoritative object. Reuse existing policy, skills, manifest and provider contracts. Never duplicate an authorization decision or credential.
 
 | Memory group | Six entries in ID order |
 |---|---|
@@ -26,9 +26,9 @@ These 132 views (36 memory, 48 agent and 48 supervisor) describe responsibilitie
 
 ## Supervisor views
 
-![36 memory, 48 runtime and 48 supervision views share authoritative records.](visuals/catalogue.svg)
+![36 memory, 48 runtime, 48 supervision and 60 security views share authoritative records.](visuals/catalogue.svg)
 
-**Illustration** · 36 memory, 48 runtime and 48 supervision views share authoritative records.
+**Illustration** · 36 memory, 48 runtime, 48 supervision and 60 security views share authoritative records.
 
 [ADR-0036](../adr/0036-supervision.md) · FR-149. Use the S prefix within this catalogue. Screen IDs belong to a separate namespace. Each row lists six consecutive IDs from left to right.
 
@@ -55,6 +55,36 @@ These 132 views (36 memory, 48 agent and 48 supervisor) describe responsibilitie
 | S43–48 | S43 reads A26, S44 reads A42, S46 reads A44–45, S47 references A48. Durable timers and handoffs follow the workflow cursor | Reject an expired epoch, duplicate timer and cross-tenant handoff |
 
 Verify unique namespaced IDs, contiguous ranges and all eight ownership tests. Exercise the [supervisor benchmark](supervisor-benchmarks.md) through the shared harness. Never provision 48 daemons or independent policy stores.
+
+## Security views
+
+[ADR-0037](../adr/0037-security.md) · FR-166. Read each row in ascending SEC ID order. Security events use severity S0–S4, distinct from supervisor catalogue S01–48. Resolve all views under current tenant, project and owner policy. Never copy credentials into descriptors.
+
+| Security group | Six entries in ID order |
+|---|---|
+| SEC01–06 · Identity | Principal, Device Identity, Workload Identity, Service Identity, Session, Enrollment |
+| SEC07–12 · Trust | Trust Domain, Trust Level, Trust Evidence, Attestation, Trust Relationship, Trust Revocation |
+| SEC13–18 · Authorization | Role, Permission, Capability Grant, Policy, Policy Binding, Authorization Decision |
+| SEC19–24 · Credentials | Secret Provider, Credential Reference, Credential Scope, Rotation Policy, Temporary Credential, Credential Revocation |
+| SEC25–30 · Isolation | Isolation Provider, Sandbox Profile, Runtime Restriction, Resource Limit, Environment Template, Cleanup Policy |
+| SEC31–36 · Network | Network Profile, Destination Policy, Egress Rule, Ingress Rule, Network Gateway, Transfer Policy |
+| SEC37–42 · Data protection | Data Classification, Data Ownership, Encryption Policy, Redaction Policy, Retention Policy, Data Residency |
+| SEC43–48 · AI security | Input Trust, Content Provenance, Injection Detection, Context Isolation, Output Validation, Memory Trust |
+| SEC49–54 · Supply chain | Publisher, Artifact Integrity, Extension Permission, Dependency Policy, Update Trust, Quarantine |
+| SEC55–60 · Operations | Security Event, Incident, Audit Policy, Recovery Policy, Emergency Stop, Compliance Check |
+
+| Views | Authority and cross-check |
+|---|---|
+| SEC01–06 | Enrollment authority binds A01 and A31–32. A replaced device cannot reuse a prior workload session |
+| SEC07–12 | Evidence verifier expires claims. A tier cannot override an owner veto |
+| SEC13–18 | Existing action service resolves A37–39 and A41, linking S19 and S24. A role cannot mint a grant |
+| SEC19–24 | Broker owns secrets. SEC20 resolves A40 references only. Rotation invalidates previously scoped use |
+| SEC25–30 | A33–36 expose environment capacity. A failed cleanup excludes the instance from reuse |
+| SEC31–36 | Network gateway enforces exact destinations at use. Revalidate redirects and transfers |
+| SEC37–42 | M04–06 and M19–24 retain ownership and privacy. A summary cannot expand its audience |
+| SEC43–48 | M25–30 keep evidence and promotion checks. A detector verdict cannot authorize an operation |
+| SEC49–54 | Package registry pins A12 and A19–24 descriptors. A changed permission suspends activation |
+| SEC55–60 | Join A48 and S47 through a scoped audit reference. Verify stop remains available during a recording failure |
 
 ## M11 · Graph Backend
 

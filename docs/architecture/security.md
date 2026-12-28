@@ -1,5 +1,7 @@
 # Security
 
+**[Security target](../diwan/security.md).** See the [nine planned diagrams](README.md#security-and-execution-isolation) for enforcement and recovery across the authority and runner.
+
 **[Supervision target](../diwan/controls.md).** Bind every decision to scoped grants and current evidence. Check again at execution.
 
 **Baseline reference.** Add [device grant enforcement](../diwan/teams.md) and [derived-data controls](../diwan/memory.md) to the beta boundaries.

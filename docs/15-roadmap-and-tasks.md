@@ -4,9 +4,9 @@
 
 | Task | Outcome and acceptance | Size | Status |
 |---|---|---|---|
-| DIW-1016 | Record the owner’s architecture review. Align requirements, decisions, agent rules, migration, knowledge, execution, customizable layouts, installation presets and autonomous supervision. Verify links, diagrams and registry coverage. No implementation dependency. | M | Documentation in review · [traceability](architecture/traceability.md) |
+| DIW-1016 | Record the owner’s architecture review. Align requirements, decisions, agent rules, migration, knowledge, execution, customizable layouts, installation presets, autonomous supervision and security boundaries. Verify links, diagrams and registry coverage. No implementation dependency. | M | Documentation in review · [traceability](architecture/traceability.md) |
 
-[ADR-0033](adr/0033-diwan.md), [ADR-0034](adr/0034-knowledge-graph.md), [ADR-0035](adr/0035-installation-presets.md), [ADR-0036](adr/0036-supervision.md) and [G0–G6](diwan/delivery.md) supersede old sequencing. Re-scope unbuilt Go-only, Electron-only and fixed-frame tasks. DIW-992 and P28 start with Neo4j. Personal Balanced is the new personal default. Lite stays independent of external services by default and supports explicit Neo4j selection. No graph comparison is pending. No implementation task is closed by this record.
+[ADR-0033](adr/0033-diwan.md), [ADR-0034](adr/0034-knowledge-graph.md), [ADR-0035](adr/0035-installation-presets.md), [ADR-0036](adr/0036-supervision.md), [ADR-0037](adr/0037-security.md) and [G0–G6](diwan/delivery.md) supersede old sequencing. Re-scope unbuilt Go-only, Electron-only and fixed-frame tasks. DIW-992 and P28 start with Neo4j. Personal Balanced is the new personal default. Lite stays independent of external services by default and supports explicit Neo4j selection. No graph comparison is pending. No implementation task is closed by this record.
 
 Each phase ends with something usable daily. Task IDs (`DIW-###`) become the first items on Diwan's own board once Phase 2 ships (P10 — build it with itself).
 
@@ -105,6 +105,8 @@ Start with [G0 baseline fixtures](diwan/delivery.md). Branch into the headless R
 Track FR-129–135 through the [installation acceptance matrix](diwan/lifecycle.md#delivery-checks). Reuse DIW-985 for managed services and DIW-988–989 for resource controls. Validate [all six configuration features](diwan/setup.md#six-configuration-features) before broad rollout.
 
 Track FR-136–151 through [supervisor delivery](diwan/delivery.md#supervision-evidence-across-gates). Require the 21-day scenario, S01–48 ownership checks, X1–X8 fixtures and separate [fleet and endurance reports](diwan/supervisor-benchmarks.md).
+
+Track FR-152–167 through [security delivery](diwan/delivery.md#security-evidence-across-gates). Record actual provider support, policy compatibility and recovery evidence before rollout.
 
 ### Historical sequencing before ADR-0033
 
@@ -359,7 +361,7 @@ Found by the follow-up audit of 12 November 2026. Resolved choices are recorded 
 | Decision | The two readings | Blocks | Task |
 |---|---|---|---|
 | Preset migration checks (names settled) | [ADR-0036](adr/0036-supervision.md) settles Supervised, Balanced (default) and Autopilot | Verify migration, stored semantics and composer labels before rollout | DIW-873 |
-| What a sandbox is, and the default isolation | A Git worktree (glossary, 17), or an operating-system boundary by default (ADR-0018, execution environments); whether a container counts | P07–P13, DIW-402 | DIW-874 |
+| Isolation boundary (settled) | [ADR-0037](adr/0037-security.md) requires verified OS isolation for execution. Worktrees separate files only | Verify each provider and risk class before enabling it | DIW-874 |
 | What remains of ADR-0014 | One owner and Tailscale only, as its file says; or the auth baseline only, as ADR-0016 and 24 say | Network and team-account work (FR-64, P14) | DIW-875 |
 | Artifact store and distribution review | Graph selection settled by [ADR-0034](adr/0034-knowledge-graph.md) | P26, P24–P25, desktop packaging | DIW-876 |
 
@@ -798,7 +800,7 @@ PR #49 merged on 11 November 2026. A follow-up audit of `main` the next day chec
 | Key | Status | Task | Why | Size |
 |---|---|---|---|---|
 | DIW-873 | Proposed | Verify the single preset set adopted by [ADR-0036](adr/0036-supervision.md) across storage, policy, composer, QA and onboarding | Preserve existing effective rules. Test ambiguous historical values, locked actions and upgrades without privilege expansion | S |
-| DIW-874 | Proposed | Decide what "sandbox" means and which isolation is the default, then fix the glossary and the two quality and environment specifications | The glossary and [17](17-first-run-and-project-lifecycle.md) call a Git worktree a sandbox; ADR-0018 says a worktree "is not an operating-system sandbox". ADR-0018 and [execution environments](platform/execution-environments.md) make isolation the default; [quality and environments](platform/quality-and-environments.md) offers it "for work that needs stronger isolation". Whether a container is an accepted isolation class is not stated. A requirement such as FR-65 can be read as met by a worktree | S |
+| DIW-874 | Proposed | Verify L0–L5 enforcement and compatibility under [ADR-0037](adr/0037-security.md) | Check actual provider restrictions, cleanup and refusal to downgrade across all supported platforms | S |
 | DIW-875 | Proposed | A new ADR that records what remains of ADR-0014 (one owner, reachable only over Tailscale) after ADR-0016 and [24](24-extensions-and-distributions.md), and supersedes the rest; define "partly superseded" in the [documentation standards](engineering/documentation-standards.md#2-status) or stop using it | ADR-0014's own file says plain "Accepted"; the ADR index and ADR-0016 call it partly superseded, which is not a defined status. By the rule that an accepted ADR wins, ADR-0014 still overrides 24, which says Tailscale cannot be required. An accepted ADR is never edited, so this needs a new one | S |
 | DIW-876 | Proposed | Resolve artifact packaging and review distribution of managed Neo4j components. Preserve remote and lightweight installations. | [Graph placement](diwan/graph.md) is settled. Verify offline setup, versions and redistribution before bundling. | S |
 | DIW-877 | Proposed | Give each unbuilt phase task (DIW-112 and DIW-2xx–6xx, 59 rows) the fields a Ready task needs ([documentation standards §3](engineering/documentation-standards.md#3-tasks)): dependencies, files and ownership, interfaces, acceptance cases, out of scope. Start with the four in [What to build next](#what-to-build-next): DIW-112, DIW-216, DIW-402 and DIW-403. Split the nine tasks sized L (DIW-008, 010, 013, 201, 303, 513, 601, 603, 867) | These rows are one line each, with criteria such as "Per spec" (DIW-215), "Per S08" (DIW-507) and "S02 behaviours" (DIW-209), and no recorded dependencies. Thirty newer tasks depend on them. Only the platform and 11 November plans meet the standard today | L → split by phase |

@@ -1,5 +1,7 @@
 # QA and execution environments
 
+**[Security target](../diwan/isolation.md).** Use mandatory isolation for execution. Do not treat worktrees or browser profiles as containment.
+
 **[Supervision target](../diwan/controls.md#evidence-gates).** Bind evidence to the candidate digest and environment. Separate independent acceptance from release authority.
 
 **Status:** accepted Community scope; not implemented beyond the existing runner/worktree foundation. Requirements FR-65, FR-68 and FR-69. [Edition boundary](../23-editions-and-commercial-boundary.md).
@@ -35,7 +37,7 @@ Diwan agents can use multiple browser tools through a shared, policy-controlled 
 
 The browser-tool adapter handles session creation/resumption, page snapshots, navigation, interaction, file transfer, evidence capture, cancellation and cleanup where the provider supports them. Diwan selects a tool using the requested capabilities and available runner, applies project permissions and records the outcome. A successful click or script exit does not prove that a test assertion passed or that an external change completed.
 
-Use dedicated project/test profiles and authorised accounts. Importing a person's everyday browser sessions requires an explicit grant; separate browser Spaces must not be treated as proof of separate credentials or an operating-system sandbox. Human takeover follows the same exclusive-input rules as other live environments.
+Use dedicated project/test profiles and authorised accounts. Never import a person's everyday browser session into a shared workload. Separate browser Spaces must not be treated as proof of separate credentials or an operating-system sandbox. Human takeover follows the same exclusive-input rules as other live environments.
 
 The ego-lite integration must declare the installed browser/runtime version, supported host platforms and actual capabilities. Verify its separate browser distribution terms, offline setup and unattended operation before packaging or advertising support. If unavailable, select another compatible browser tool or report the missing capability. These checks belong to the adapter; they must not bypass Diwan's policy or evidence requirements. See [implementation task P17](../superpowers/plans/2026-11-10-platform-expansion/05-quality-and-devices.md#p17-discover-and-execute-existing-test-frameworks).
 

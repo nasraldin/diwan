@@ -2,7 +2,26 @@
 
 ## Current target diagrams
 
-[Visual guide with 15 illustrated examples](../diwan/visuals/README.md) · [Try the bilingual Posta simulation](../diwan/visuals/README.md#try-the-posta-example)
+### Security and execution isolation
+
+[ADR-0037](../adr/0037-security.md) · [SEC01–60](../diwan/registries.md#security-views) · [Qualification](../diwan/security-benchmarks.md)
+
+| Question | Planned diagram |
+|---|---|
+| What can a team access on a laptop? | [Local enforcement](../diwan/security.md#enrollment-and-local-control) |
+| Which rule wins? | [Authorization](../diwan/security.md#permission-resolution) |
+| What if the VM is missing? | [Provider selection](../diwan/isolation.md#provider-selection) |
+| Who holds the token? | [Broker sequence](../diwan/data-trust.md#credential-broker) |
+| Can a file leave the project? | [Egress checks](../diwan/data-trust.md#network-policy) |
+| What if a lesson is wrong? | [Knowledge states](../diwan/data-trust.md#knowledge-integrity) |
+| Can an update expand access? | [Extension lifecycle](../diwan/data-trust.md#extensions-and-protected-views) |
+| Which work continues during containment? | [Incident recovery](../diwan/security-operations.md#the-unattended-laptop) |
+| What happens during a network partition? | [Stop and revoke](../diwan/security-operations.md#stop-and-revoke) |
+
+
+[Visual guide with 25 illustrated examples](../diwan/visuals/README.md) · [Try the bilingual Posta simulation](../diwan/visuals/README.md#try-the-posta-example)
+
+[Security architecture](../diwan/security.md) · [Try device sharing, permissions and isolation](../diwan/visuals/README.md#try-the-security-examples)
 
 ### Supervisor and task orchestration
 

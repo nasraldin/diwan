@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+**Accepted target · [ADR-0037](adr/0037-security.md).** Start with [device ownership and permissions](diwan/security.md), [verified isolation](diwan/isolation.md), [AI and data protection](diwan/data-trust.md) and [incident operations](diwan/security-operations.md). See the [illustrated examples](diwan/visuals/README.md#try-the-security-examples) and [qualification gates](diwan/security-benchmarks.md). The beta controls below describe existing behavior separately.
+
 [Decision checks](diwan/controls.md#can-diwan-act) bind approvals to exact operations. Untrusted messages cannot change policy. A sandbox, reassignment, model change or substitute cannot override a project denial.
 
 Treat [configuration imports, AI proposals and packages](diwan/setup.md#six-configuration-features) as untrusted. Verify provenance, target hardware, effective permissions, current policy and artifact integrity before activation. Keep secrets in local or approved stores. Offline verification must fail closed on invalid or missing artifacts. Never take ownership of discovered external services implicitly.

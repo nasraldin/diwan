@@ -40,6 +40,22 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 | FR-149 | [Supervisor catalogue](diwan/registries.md) | Resolve S01–48 once and verify all eight ownership invariants. | G1–G5 |
 | FR-150 | [Additional capabilities](diwan/continuity.md) | Exercise X1–X8 independently including negative side-effect checks. | G4–G6 |
 | FR-151 | [Supervisor qualification](diwan/supervisor-benchmarks.md) | Run scale, chaos, recovery and endurance fixtures with separate personal and fleet evidence. | G6 |
+| FR-152 | [Enrollment and ownership](diwan/security.md) | Deny central expansion of a local grant and reject replayed enrollment. | G3 |
+| FR-153 | [Identity and trust](diwan/security.md) | Separate all twelve identities and reject stale trust evidence. | G3 |
+| FR-154 | [Authorization](diwan/security.md) | Resolve grants and locked rules on both sides of an effect. | G1, G3 |
+| FR-155 | [Execution isolation](diwan/isolation.md) | Verify six classes and fail closed on unavailable controls. | G4 |
+| FR-156 | [Security profiles](diwan/isolation.md) | Exercise seven profiles across all installations and optional providers. | G1, G4 |
+| FR-157 | [Prompt injection defenses](diwan/data-trust.md) | Deny an unauthorized proposal even when detection is unavailable. | G4 |
+| FR-158 | [Credential broker](diwan/data-trust.md) | Keep personal secrets off remote runners and verify rotation. | G3, G4 |
+| FR-159 | [Network controls](diwan/data-trust.md) | Reject a prohibited recipient on an otherwise permitted service. | G4 |
+| FR-160 | [Data protection](diwan/data-trust.md) | Carry restrictions through summaries, model routing, exports and restore. | G5 |
+| FR-161 | [Knowledge integrity](diwan/data-trust.md) | Quarantine suspect evidence and reopen affected results. | G5 |
+| FR-162 | [Trusted extensions and UI](diwan/data-trust.md) | Reject expanded rights and preserve native controls during layout failure. | G2, G4 |
+| FR-163 | [Containment and revocation](diwan/security-operations.md) | Withdraw offline leases and resume only verified work. | G3, G4 |
+| FR-164 | [Security Center](diwan/security-operations.md) | Limit incident visibility and preserve local stop on audit failure. | G2, G6 |
+| FR-165 | [Security features](diwan/security-operations.md) | Demonstrate SEC-X1–10 with positive and negative evidence. | G3–G6 |
+| FR-166 | [Security catalogue](diwan/registries.md) | Verify SEC01–60 and ten authority checks without duplicating stores. | G1–G5 |
+| FR-167 | [Security qualification](diwan/security-benchmarks.md) | Record compatibility, denial, performance, soak and rollback results. | G6 |
 
 ## 1. Scope and delivery
 

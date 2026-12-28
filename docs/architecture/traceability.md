@@ -2,7 +2,7 @@
 
 ## DIW-1016 · Architecture transition
 
-[ADR-0033](../adr/0033-diwan.md) sets the direction with [ADR-0034](../adr/0034-knowledge-graph.md) governing the graph and [ADR-0035](../adr/0035-installation-presets.md) governing presets and activation. [ADR-0036](../adr/0036-supervision.md) governs project supervision. The following are planned checks, with implementation status tracked separately.
+[ADR-0033](../adr/0033-diwan.md) sets the direction with [ADR-0034](../adr/0034-knowledge-graph.md) governing the graph and [ADR-0035](../adr/0035-installation-presets.md) governing presets and activation. [ADR-0036](../adr/0036-supervision.md) governs project supervision. [ADR-0037](../adr/0037-security.md) governs security and isolation. The following are planned checks, with implementation status tracked separately.
 
 | Requirement | Contract | Acceptance | Gate |
 |---|---|---|---|
@@ -39,6 +39,22 @@
 | FR-149 | [Supervisor catalogue](../diwan/registries.md) | Resolve S01–48 once and verify all eight ownership invariants. | G1–G5 |
 | FR-150 | [Additional capabilities](../diwan/continuity.md) | Exercise X1–X8 independently including negative side-effect checks. | G4–G6 |
 | FR-151 | [Supervisor qualification](../diwan/supervisor-benchmarks.md) | Run scale, chaos, recovery and endurance fixtures with separate personal and fleet evidence. | G6 |
+| FR-152 | [Enrollment and ownership](../diwan/security.md) | Deny central expansion of a local grant and reject replayed enrollment. | G3 |
+| FR-153 | [Identity and trust](../diwan/security.md) | Separate all twelve identities and reject stale trust evidence. | G3 |
+| FR-154 | [Authorization](../diwan/security.md) | Resolve grants and locked rules on both sides of an effect. | G1, G3 |
+| FR-155 | [Execution isolation](../diwan/isolation.md) | Verify six classes and fail closed on unavailable controls. | G4 |
+| FR-156 | [Security profiles](../diwan/isolation.md) | Exercise seven profiles across all installations and optional providers. | G1, G4 |
+| FR-157 | [Prompt injection defenses](../diwan/data-trust.md) | Deny an unauthorized proposal even when detection is unavailable. | G4 |
+| FR-158 | [Credential broker](../diwan/data-trust.md) | Keep personal secrets off remote runners and verify rotation. | G3, G4 |
+| FR-159 | [Network controls](../diwan/data-trust.md) | Reject a prohibited recipient on an otherwise permitted service. | G4 |
+| FR-160 | [Data protection](../diwan/data-trust.md) | Carry restrictions through summaries, model routing, exports and restore. | G5 |
+| FR-161 | [Knowledge integrity](../diwan/data-trust.md) | Quarantine suspect evidence and reopen affected results. | G5 |
+| FR-162 | [Trusted extensions and UI](../diwan/data-trust.md) | Reject expanded rights and preserve native controls during layout failure. | G2, G4 |
+| FR-163 | [Containment and revocation](../diwan/security-operations.md) | Withdraw offline leases and resume only verified work. | G3, G4 |
+| FR-164 | [Security Center](../diwan/security-operations.md) | Limit incident visibility and preserve local stop on audit failure. | G2, G6 |
+| FR-165 | [Security features](../diwan/security-operations.md) | Demonstrate SEC-X1–10 with positive and negative evidence. | G3–G6 |
+| FR-166 | [Security catalogue](../diwan/registries.md) | Verify SEC01–60 and ten authority checks without duplicating stores. | G1–G5 |
+| FR-167 | [Security qualification](../diwan/security-benchmarks.md) | Record compatibility, denial, performance, soak and rollback results. | G6 |
 
 > From architecture to tests: which component a feature lives in, which plan and tasks build it, and where its evidence is. Use it to place a task before you start ([AGENTS.md §3](../../AGENTS.md#3-how-to-work)). Sources: the [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-snapshot), the [phase tables](../15-roadmap-and-tasks.md#phase-overview) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). `pnpm check:governance` fails if a platform task has no row here.
 

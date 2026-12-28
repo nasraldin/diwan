@@ -1,5 +1,7 @@
 # Install Diwan and choose a starting configuration
 
+**[Security target](../diwan/isolation.md).** Resolve the security profile by topology and risk. Local AI adds Local Only. Changing a preset cannot expand a device grant.
+
 **[Supervision target](../diwan/supervision.md).** Installation does not grant unattended authority. Balanced is the independent automation default.
 
 [Architecture index](README.md) · [ADR-0035](../adr/0035-installation-presets.md) · DIW-1016 · FR-47, FR-129–135

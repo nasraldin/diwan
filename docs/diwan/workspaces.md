@@ -1,5 +1,7 @@
 # A replaceable interface for every member
 
+**[Security target](../diwan/data-trust.md#extensions-and-protected-views).** The trusted host controls confirmation, warnings and emergency stop even if an installed style fails.
+
 **[Supervision target](../diwan/continuity.md).** Marsad presents project oversight. Preserve equivalent controls and pending acknowledgment states in every style.
 
 [Diwan](README.md) · FR-125 · Product requirement and proposed contract

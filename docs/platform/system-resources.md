@@ -1,5 +1,7 @@
 # System › Resources
 
+**[Security target](../diwan/security.md).** Local owner constraints bound all team workloads including children and warm environments.
+
 Use the [adaptive resource flow](../diwan/lifecycle.md#hardware-and-resource-pressure) for automatic adjustments inside approved limits. Distinguish runtime pressure responses from persistent configuration changes.
 
 For [managed Neo4j](../diwan/graph.md), report process memory, heap, page cache, transaction limits, concurrent queries, disk and backlog separately. Remote endpoints expose only permitted telemetry. Lightweight graph tables share the authority database budget.

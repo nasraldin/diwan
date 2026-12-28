@@ -1,5 +1,7 @@
 # S09 · Settings & policies · الإعدادات
 
+**[Security target](../diwan/security.md).** Show sharing limits separately from automation. Additional folders need a local picker and explicit owner confirmation.
+
 **[Target supervision behavior](../diwan/supervision.md).** Separate automation preset, installation preset, Away routing and effective action policy.
 
 **Target flow** · See [first launch, customization and saved configurations](../diwan/setup.md) and [safe changes](../diwan/lifecycle.md). Preserve the beta evidence below.

@@ -1,5 +1,7 @@
 # 24 · Extensions and distributions
 
+[Extension trust](diwan/data-trust.md#extensions-and-protected-views) follows the artifact through online distribution, offline import, updates and rollback. Reject silent changes to permissions or provenance.
+
 [Component distribution](diwan/setup.md#six-configuration-features) includes reviewed marketplace packages and verified offline bundles. Distinguish a portable installer from a settings export and a project backup. Apply [lifecycle controls](diwan/lifecycle.md) to activation, independent updates and removal.
 
 Follow the [registry contracts](diwan/registries.md) for optional modules. A [style](diwan/workspaces.md) is declarative. Executable plugins use the separately reviewed extension boundary.

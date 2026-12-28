@@ -1,5 +1,7 @@
 # Operating the delivered product
 
+**[Security target](../diwan/security-operations.md).** Exercise revocation during partitions and recovery from backup before restoring affected capabilities.
+
 **[Supervision target](../diwan/supervisor-benchmarks.md).** Capture leader epochs, unresolved receipts, outstanding reservations and restoration evidence during fault drills.
 
 Require dry runs, recoverable backups and verified cutover for authority or storage changes. Preserve project identity and reconcile external writes before rollback. See [setup](../diwan/setup.md) and [component lifecycle](../diwan/lifecycle.md).

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 414" role="img" aria-labelledby="title note">
-<title id="title">132 logical registry views</title>
-<desc id="note">One authority per record  /  Multiple views can reference the same data.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" role="img" aria-labelledby="title note">
+<title id="title">192 logical registry views</title>
+<desc id="note">Separate responsibilities  /  Shared authoritative records</desc>
 <style>
 svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
 text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
@@ -8,22 +8,26 @@ rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20a
 path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
 @media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
 </style>
-<rect class="bg" width="900" height="414" rx="20"/>
-<text x="450" y="40" class="big" text-anchor="middle">132 logical registry views</text>
-<text x="450" y="68" class="small" text-anchor="middle">One authority per record  /  Multiple views can reference the same data.</text>
-<circle cx="188" cy="224" r="108" fill="none" stroke="#139b87" stroke-width="34" pathLength="132" stroke-dasharray="35 97" stroke-dashoffset="0" transform="rotate(-90 188 224)"/>
+<rect class="bg" width="900" height="470" rx="20"/>
+<text x="450" y="40" class="big" text-anchor="middle">192 logical registry views</text>
+<text x="450" y="68" class="small" text-anchor="middle">Separate responsibilities  /  Shared authoritative records</text>
+<circle cx="188" cy="253" r="108" fill="none" stroke="#139b87" stroke-width="34" pathLength="192" stroke-dasharray="34.6 157.4" stroke-dashoffset="0" transform="rotate(-90 188 253)"/>
 <rect x="371" y="108" width="468" height="60" rx="13" class="a"/>
 <text x="545" y="145" class="bold" text-anchor="middle">Shared intelligence</text>
 <text x="772" y="146" class="big" text-anchor="middle">36</text>
-<circle cx="188" cy="224" r="108" fill="none" stroke="#4588e9" stroke-width="34" pathLength="132" stroke-dasharray="47 85" stroke-dashoffset="-36" transform="rotate(-90 188 224)"/>
+<circle cx="188" cy="253" r="108" fill="none" stroke="#4588e9" stroke-width="34" pathLength="192" stroke-dasharray="46.6 145.4" stroke-dashoffset="-36" transform="rotate(-90 188 253)"/>
 <rect x="371" y="187" width="468" height="60" rx="13" class="b"/>
 <text x="545" y="224" class="bold" text-anchor="middle">Agent runtime</text>
 <text x="772" y="225" class="big" text-anchor="middle">48</text>
-<circle cx="188" cy="224" r="108" fill="none" stroke="#9974df" stroke-width="34" pathLength="132" stroke-dasharray="47 85" stroke-dashoffset="-84" transform="rotate(-90 188 224)"/>
+<circle cx="188" cy="253" r="108" fill="none" stroke="#9974df" stroke-width="34" pathLength="192" stroke-dasharray="46.6 145.4" stroke-dashoffset="-84" transform="rotate(-90 188 253)"/>
 <rect x="371" y="266" width="468" height="60" rx="13" class="p"/>
 <text x="545" y="303" class="bold" text-anchor="middle">Supervisor</text>
 <text x="772" y="304" class="big" text-anchor="middle">48</text>
-<text x="188" y="222" class="big" text-anchor="middle">132</text>
-<text x="188" y="247" class="small" text-anchor="middle">Registries</text>
-<text x="450" y="391" class="small" text-anchor="middle">S43 reads checkpoint A26. S44 reads lease A42. Both reuse the original record.</text>
+<circle cx="188" cy="253" r="108" fill="none" stroke="#db9351" stroke-width="34" pathLength="192" stroke-dasharray="58.6 133.4" stroke-dashoffset="-132" transform="rotate(-90 188 253)"/>
+<rect x="371" y="345" width="468" height="60" rx="13" class="r"/>
+<text x="545" y="382" class="bold" text-anchor="middle">Security</text>
+<text x="772" y="383" class="big" text-anchor="middle">60</text>
+<text x="188" y="251" class="big" text-anchor="middle">192</text>
+<text x="188" y="276" class="small" text-anchor="middle">Registries</text>
+<text x="450" y="443" class="small" text-anchor="middle">SEC01–60 share grants, credentials and audit records with the core.</text>
 </svg>

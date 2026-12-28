@@ -75,9 +75,9 @@ A digest highlights accepted work, recoveries, spend and the single outstanding 
 
 ## [Registry distribution](../registries.md#supervisor-views)
 
-![36 memory, 48 runtime and 48 supervision views share authoritative records.](catalogue.svg)
+![36 memory, 48 runtime, 48 supervision and 60 security views share authoritative records.](catalogue.svg)
 
-36 memory, 48 runtime and 48 supervision views share authoritative records.
+36 memory, 48 runtime, 48 supervision and 60 security views share authoritative records.
 
 ## [Personal presets](../setup.md#choose-a-preset)
 
@@ -103,6 +103,76 @@ An authorized fix survives departure. Private history stays separate.
 
 Majlis, Rukn, Studio and Marsad show the same project in different ways.
 
+## Try the security examples
+
+[ADR-0037](../../adr/0037-security.md) · FR-152–167 · Planned capabilities. Download [security.html](security.html) from GitHub and open it locally. The Pages build places it at `security-lab.html` after deployment from main. The three examples are independent simulations. They never contact a device, read a file or change a policy.
+
+1. Pause sharing. Request an extra folder and observe the local approval requirement.
+2. Change Device owner from Off to Auto. Task still requires Notify. Set Project to Off and observe why changing hosts cannot help.
+3. Select an untrusted build and remove VM availability. The step waits for a suitable runner. Switching to inert reading performs no workload execution.
+
+### [Device ownership](../security.md)
+
+![A team request meets independent local enforcement.](device.svg)
+
+A team request meets independent local enforcement.
+
+### [Sharing profile](../security.md#enrollment-and-local-control)
+
+![The owner chooses resource limits and unattended access.](sharing.webp)
+
+The owner chooses resource limits and unattended access.
+
+### [Permission resolution](../security.md#permission-resolution)
+
+![A device veto blocks automatic execution on that device.](permissions.webp)
+
+A device veto blocks automatic execution on that device.
+
+### [Isolation selector](../isolation.md)
+
+![Minimum placement follows work, trust and sensitivity.](isolation.webp)
+
+Minimum placement follows work, trust and sensitivity.
+
+### [Untrusted input](../data-trust.md)
+
+![The model can propose an operation. The original grant controls execution.](context.svg)
+
+The model can propose an operation. The original grant controls execution.
+
+### [Trusted surface](../data-trust.md#extensions-and-protected-views)
+
+![Critical controls remain independent of generated layouts.](protected.svg)
+
+Critical controls remain independent of generated layouts.
+
+### [Recovery example](../security-operations.md)
+
+![Restart only from clean evidence with a fresh lease.](incident.svg)
+
+Restart only from clean evidence with a fresh lease.
+
+### [Security Center](../security-operations.md#security-center-and-audit)
+
+![Show scoped posture, incident status and approval changes.](security-center.svg)
+
+Show scoped posture, incident status and approval changes.
+
+### [Six execution levels](../isolation.md#six-execution-levels)
+
+![Match the boundary to the workload and verify all required controls.](levels.svg)
+
+Match the boundary to the workload and verify all required controls.
+
+### [Stop and revoke](../security-operations.md#stop-and-revoke)
+
+![Disconnected execution cannot renew its own grant. Confirm termination separately.](lease.svg)
+
+Disconnected execution cannot renew its own grant. Confirm termination separately.
+
 ## Maintaining the examples
+
+Use the same capture settings for [security.html](security.html) and section IDs sharing, permissions and isolation. Validate all four verdicts, unavailable isolation, local withdrawal, both languages and both themes.
 
 Edit the SVG sources directly. Each includes its own light and dark palette, title and description. Preserve the labels when changing color. The four WebP previews come from the section elements in [lab.html](lab.html). For reproducible captures use English, dark appearance, a viewport of 820 × 1000 CSS pixels, scale 1 and Reset. Capture each section by its ID (mission, routing, budget, dashboard) and save as WebP with the matching filename. Check Arabic and English at 360 and 820 pixels in both themes. Run the [site tests](../../../website/README.md) and documentation checks.

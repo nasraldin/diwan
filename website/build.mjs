@@ -519,6 +519,7 @@ copy("website/security.svg");
 copy("website/privacy.svg");
 copy("website/sync.svg");
 copy("docs/diwan/visuals/lab.html", "supervision.html");
+copy("docs/diwan/visuals/security.html", "security-lab.html");
 for (const [, , character] of workflows) copy(`website/characters/${character}.png`);
 copy("website/logos/octicons-license.txt");
 const mono = "packages/ui/node_modules/@fontsource/ibm-plex-mono/";

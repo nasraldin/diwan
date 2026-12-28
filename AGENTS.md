@@ -2,7 +2,7 @@
 
 You are working on **Diwan**, an AI software engineering platform with an open-source Community Edition and optional commercial Enterprise extensions. This file is the single source of agent rules for this repository, whatever tool you run in: `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.cursor/rules/` only point here ([agent governance](docs/engineering/agent-governance.md)). Read it fully before making changes.
 
-Diwan has a beta and an accepted migration direction. Read [ADR-0033](docs/adr/0033-diwan.md), [ADR-0034](docs/adr/0034-knowledge-graph.md), [ADR-0035](docs/adr/0035-installation-presets.md), [ADR-0036](docs/adr/0036-supervision.md) and the [current architecture](docs/diwan/README.md) first. Preserve working behavior and measure parity. A target or example is never proof of implementation.
+Diwan has a beta and an accepted migration direction. Read [ADR-0033](docs/adr/0033-diwan.md), [ADR-0034](docs/adr/0034-knowledge-graph.md), [ADR-0035](docs/adr/0035-installation-presets.md), [ADR-0036](docs/adr/0036-supervision.md), [ADR-0037](docs/adr/0037-security.md) and the [current architecture](docs/diwan/README.md) first. Preserve working behavior and measure parity. A target or example is never proof of implementation.
 
 ## 1. Read first
 1. [`README.md`](README.md) — what Diwan is.
@@ -88,6 +88,10 @@ Package-level commands are in the [README](README.md#more-commands) and each `pa
 - [ ] `HANDOFF.md` final state written, then removed in a final commit before merge.
 
 ## 7. Project facts
+
+- Apply [ADR-0037](docs/adr/0037-security.md) and [FR-152–167](docs/architecture/traceability.md). Assume agents, supervisors and retrieved content can be wrong. Enforce typed decisions outside models at both the project authority and the local effect boundary. Deny missing authority. Honor local withdrawal and mandatory project restrictions across every transfer.
+- Require [verified isolation](docs/diwan/isolation.md). A worktree alone cannot isolate execution. Do not silently downgrade controls or require Marsa. Keep credentials with the broker, constrain egress and preserve data restrictions through derived records. Protect native approvals and emergency controls from extensions.
+- Test [containment](docs/diwan/security-operations.md), offline expiry, audit failure, shadow decisions and clean recovery. Verify SEC01–60, SEC-X1–10 and [qualification fixtures](docs/diwan/security-benchmarks.md). Preserve Community access. Distinguish planned policy, beta controls, example simulations and measured results.
 
 - Document architecture visually. Pair the owning text and technical Mermaid flow with an appropriate hierarchy, timeline, worked chart or UI example wherever it clarifies the behavior. Follow the [visual guide](docs/diwan/visuals/README.md). Store editable sources and static previews together, distinguish simulations from measured results and update both indexes. Exercise interactive examples offline in English and Arabic, both themes and narrow layouts.
 

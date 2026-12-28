@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+[Security boundaries](diwan/security.md) separate scheduling authority from local device control. The credential broker and network gateway enforce scoped effects outside the planner.
+
 [ADR-0036](adr/0036-supervision.md) assigns decisions to a replaceable planner and durable control to Rust. Use the [supervisor diagrams](architecture/README.md#supervisor-and-task-orchestration) for target execution and the existing node diagrams for beta behavior.
 
 ## Architecture in force

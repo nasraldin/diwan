@@ -1,5 +1,7 @@
 # Checkpoint and transfer protocol
 
+**[Security target](../diwan/security-operations.md#stop-and-revoke).** Check lease freshness, outstanding effects and incident scope before promoting a replacement writer.
+
 **[Supervision target](../diwan/continuity.md).** On handoff carry forward the logical retry count, outstanding reservations and uncertain effects. Reconcile before repetition.
 
 [Diwan](README.md) · FR-123 · Proposed interoperability contract

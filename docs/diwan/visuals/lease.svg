@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 405" role="img" aria-labelledby="title note">
+<title id="title">Disconnect does not confirm a stop</title>
+<desc id="note">Team execution  /  A connection loss cannot extend the current lease.</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="405" rx="20"/>
+<text x="450" y="40" class="big" text-anchor="middle">Disconnect does not confirm a stop</text>
+<text x="450" y="68" class="small" text-anchor="middle">Team execution  /  A connection loss cannot extend the current lease.</text>
+<text x="450" y="114" class="bold" text-anchor="middle">Connected</text>
+<rect x="22" y="130" width="276" height="60" rx="13" class="a"/>
+<text x="160" y="167" class="bold" text-anchor="middle">Lease active</text>
+<rect x="312" y="130" width="276" height="60" rx="13" class="a"/>
+<text x="450" y="167" class="bold" text-anchor="middle">Renewed</text>
+<rect x="602" y="130" width="276" height="60" rx="13" class="a"/>
+<text x="740" y="167" class="bold" text-anchor="middle">Renewed</text>
+<text x="450" y="223" class="bold" text-anchor="middle">Disconnected</text>
+<rect x="22" y="239" width="276" height="60" rx="13" class="a"/>
+<text x="160" y="276" class="bold" text-anchor="middle">Lease active</text>
+<rect x="312" y="239" width="276" height="60" rx="13" class="p"/>
+<text x="450" y="276" class="bold" text-anchor="middle">No renewal</text>
+<rect x="602" y="239" width="276" height="60" rx="13" class="r"/>
+<text x="740" y="276" class="bold" text-anchor="middle">Self-fence</text>
+<path d="M26 333H870l-10 -8m10 8l-10 8"/>
+<text x="450" y="375" class="small" text-anchor="middle">Show unreachable until confirmed. Reconcile in-flight effects when the runner returns.</text>
+</svg>

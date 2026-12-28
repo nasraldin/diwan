@@ -1,5 +1,7 @@
 # 10 · UX & information architecture
 
+[Trusted controls](diwan/data-trust.md#extensions-and-protected-views) remain available outside every style. Provide a protected route to the [Security Center](diwan/security-operations.md#security-center-and-audit).
+
 [Supervisor controls](diwan/continuity.md#operator-view-and-away-mode) must remain accessible across all layouts. Show separate actual, reserved, uncertain and forecast costs. Label incomplete work, stale state and pending stop acknowledgments.
 
 See [first launch](diwan/setup.md#first-launch) for guided and custom setup. A hardware recommendation is separate from the default. Offer Majlis independently of the preset. Preview resource impact and migration before applying changes.

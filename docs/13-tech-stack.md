@@ -1,5 +1,7 @@
 # 13 · Tech stack
 
+[Security evaluation](diwan/security-benchmarks.md) compares embedded Rust, Cedar and applicable OPA/Rego integration. [Execution providers](diwan/isolation.md) include optional Marsa. No selection or supported host matrix is implied by candidate names.
+
 The [workflow evaluation](diwan/delivery.md#required-experiments) covers embedded Rust for lightweight personal use and server candidates for shared use. [ADR-0036](adr/0036-supervision.md) selects the control boundary and leaves engine selection open.
 
 ## Target stack

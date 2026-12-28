@@ -1,12 +1,14 @@
 # Diwan · ديوان
 
-**Target architecture · DIW-1016** · [Decision](../adr/0033-diwan.md) · [Graph amendment](../adr/0034-knowledge-graph.md) · [Installation decision](../adr/0035-installation-presets.md) · [Supervision decision](../adr/0036-supervision.md) · [Beta implementation](../15-roadmap-and-tasks.md#current-implementation-snapshot) · [Delivery gates](delivery.md)
+**Target architecture · DIW-1016** · [Decision](../adr/0033-diwan.md) · [Graph amendment](../adr/0034-knowledge-graph.md) · [Installation decision](../adr/0035-installation-presets.md) · [Supervision decision](../adr/0036-supervision.md) · [Security decision](../adr/0037-security.md) · [Beta implementation](../15-roadmap-and-tasks.md#current-implementation-snapshot) · [Delivery gates](delivery.md)
 
 A project should keep moving when a contributor leaves, a laptop sleeps or a provider fails. People choose which agents to share and how to work. Diwan owns the project record, validates every action and preserves evidence. A model can plan or advise. A person can intervene.
 
 ## Start with one task
 
-[Visual guide with 15 illustrated examples](visuals/README.md) · [Try the bilingual Posta simulation](visuals/README.md#try-the-posta-example)
+[Visual guide with 25 illustrated examples](visuals/README.md) · [Try the bilingual Posta simulation](visuals/README.md#try-the-posta-example)
+
+[Security architecture](security.md) · [Try device sharing, permissions and isolation](visuals/README.md#try-the-security-examples)
 
 A backend agent on a member's Mac requests permission midway through a change. The supervisor checks progress and permitted alternatives. If no local alternative works, the scheduler restores the last confirmed changes on an eligible Linux sandbox. A second member sees the same task from Windows in a different layout. A reviewer checks the diff and tests. After the original member leaves, the project retains the verified fix and loses access to that member's resources.
 
@@ -16,6 +18,11 @@ A backend agent on a member's Mac requests permission midway through a change. T
 | [Component lifecycle](lifecycle.md) | How do services wake, adapt, migrate and recover? |
 | [System boundaries](system.md) | What runs locally, centrally and on a shared device? |
 | [Team operations](teams.md) | Who can assign, approve, intervene and recover? |
+| [Device ownership](security.md) | Who can authorize a tool on a shared laptop? |
+| [Execution isolation](isolation.md) | Which of seven profiles and six boundaries apply? |
+| [Data and AI trust](data-trust.md) | What if a document, model, tool, extension or memory entry is misleading? |
+| [Incident operations](security-operations.md) | What stops during revocation and what can continue? |
+| [Security qualification](security-benchmarks.md) | What evidence is required before unattended work? |
 | [Running a project for weeks](supervision.md) | How does a 21-day mission become an executable plan and who gets each task? |
 | [Decisions, money and quality](controls.md) | What can run, what does it cost and who verifies the result? |
 | [Recovery and oversight](continuity.md) | How do takeovers, Away mode and X1–X8 work? |

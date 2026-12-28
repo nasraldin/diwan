@@ -12,7 +12,11 @@ Recorded the architecture transition in [ADR-0033](docs/adr/0033-diwan.md) and t
 
 The [visual guide](docs/diwan/visuals/README.md) adds eleven editable SVG illustrations and four WebP previews linked to a bilingual offline lab. The website build copies it to supervision.html. Public deployment waits for main. No application or runtime changes.
 
+[ADR-0037](docs/adr/0037-security.md) records owner-enforced device sharing, isolation, AI and data controls, incident operations and security qualification. The [security walkthrough](docs/diwan/visuals/README.md#try-the-security-examples) adds ten illustrations and the site build includes security-lab.html. No enforcement implementation or platform support is claimed.
+
 ## Evidence
+
+Checked security simulations in local Chromium at 360 and 820 pixels, in Arabic and English, with light and dark themes. Require actual enforcement fixtures before unattended rollout.
 
 The lab passed local Chromium interaction checks at 360 and 820 pixels in English and Arabic under both themes. Site lint and 47 site tests passed. The previews use synthetic example data.
 

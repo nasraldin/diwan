@@ -192,7 +192,9 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 
 ## Approved platform specifications
 
-[Visual guide with 15 illustrated examples](docs/diwan/visuals/README.md) · [Try the bilingual Posta simulation](docs/diwan/visuals/README.md#try-the-posta-example)
+[Visual guide with 25 illustrated examples](docs/diwan/visuals/README.md) · [Try the bilingual Posta simulation](docs/diwan/visuals/README.md#try-the-posta-example)
+
+[Security architecture](docs/diwan/security.md) · [Try device sharing, permissions and isolation](docs/diwan/visuals/README.md#try-the-security-examples)
 
 Follow a [21-day project](docs/diwan/supervision.md#a-21-day-acceptance-exercise) through [planning, cost control, review and recovery diagrams](docs/architecture/README.md#supervisor-and-task-orchestration). These are targets for the architecture transition.
 

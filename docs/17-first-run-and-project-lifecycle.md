@@ -20,7 +20,7 @@ Screens: [S12 First run](screens/S12-onboarding.md) · [S14 Workspace overview](
 | L2 | **Security steps never go through AI.** Owner account, passwords, passkeys, tokens and secrets are entered in plain forms only. |
 | L3 | **Wizard ends inside the product.** Only what is needed to create the owner and first workspace is a wizard; everything else is a resumable checklist in the workspace. |
 | L4 | **Diwan owns the project lifecycle.** It creates or imports the repository, configures it, clones it to every machine that needs it and manages branches, PRs/MRs and merges. |
-| L5 | **Your main clone is yours.** Agents never write to it; they work in per-task sandboxes (worktrees). |
+| L5 | **Your main clone is yours.** Agents never write to it; they work in per-task worktrees within verified execution boundaries. |
 | L6 | **Show what will happen before it happens.** Every provisioning step is listed on a Review screen and then executed visibly, step by step, retryable. |
 
 ## 2. Journey overview
@@ -141,7 +141,7 @@ Default `~/Diwan` (configurable per machine). Layout:
 ├─ <Workspace>/                 # one folder per workspace (slug, e.g. Home, Work)
 │  └─ <project-slug>/           # MAIN CLONE — yours; agents never write here
 ├─ .diwan/
-│  ├─ worktrees/<project-slug>/<TASK-KEY>-<slug>/   # one sandbox per task (git worktree)
+│  ├─ worktrees/<project-slug>/<TASK-KEY>-<slug>/   # one Git worktree per task, separate from isolation
 │  ├─ logs/<project-slug>/<run-id>.log
 │  ├─ cache/                    # adapter caches, templates
 │  ├─ outbox/<run-id>/          # run events not yet stored by the server (survives restarts)

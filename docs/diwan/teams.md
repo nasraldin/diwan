@@ -1,5 +1,7 @@
 # Supervisors, delegated work and recovery
 
+**[Security target](../diwan/security.md).** Apply device vetoes locally and centrally. A scope change needs a fresh capability.
+
 [Diwan](README.md) · FR-121 · Target
 
 ## Share capabilities, keep control

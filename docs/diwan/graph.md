@@ -1,5 +1,7 @@
 # Knowledge graph operations
 
+**[Security target](../diwan/data-trust.md#knowledge-integrity).** Impact queries must hide inaccessible nodes and return incomplete coverage explicitly. Use the authorized dependency journal when needed.
+
 [Diwan](README.md) · [ADR-0034](../adr/0034-knowledge-graph.md) · FR-84 · Target contract
 
 A supervisor asks what changing token refresh could break. The graph traces the affected API, callers, past incidents, fixes and tests at a specified revision. Each path carries evidence. The answer distinguishes confirmed dependencies from inferences and discloses incomplete coverage. A missing result is never proof that a change is safe.

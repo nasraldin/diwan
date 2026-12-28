@@ -431,3 +431,15 @@ test("the supervision lab ships intact and uses only local examples", () => {
   }
   assert.doesNotMatch(lab, /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|sessionStorage/i);
 });
+
+test("the security examples ship intact without network or device access", () => {
+  const lab = read("security-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/security.html", "utf8"));
+  for (const id of ["sharing", "permissions", "isolation"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});

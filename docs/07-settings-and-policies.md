@@ -1,5 +1,7 @@
 # 07 · Settings & policies
 
+For the target, apply [mandatory authorization](diwan/security.md#permission-resolution) after ordinary catalog resolution. The seven [security profiles](diwan/isolation.md) are independent of installation and automation. Recheck effective grants at each protected operation.
+
 The [installation preset](diwan/setup.md) supplies editable component defaults. It is independent of FR-81 automation settings and workspace style. Persist versioned overrides, show value provenance, recheck policy on apply and use [migration controls](diwan/lifecycle.md) for stateful changes.
 
 [Team grants](diwan/teams.md) constrain existing action modes. Resolve every scope on the server and runner at execution time. A layout preference cannot make an approval implicit. Deny absent grants and invalidate approvals on changed inputs.

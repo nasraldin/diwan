@@ -1,5 +1,7 @@
 # Recovery, handover and operator visibility
 
+**[Security target](../diwan/security-operations.md).** Classify possible compromise before ordinary retries. Hold uncertain effects and rebuild from independently verified evidence only.
+
 [Mission](supervision.md) · [Authority](teams.md) · [ADR-0036](../adr/0036-supervision.md) · FR-143–148 · Target
 
 ## When a live agent stops making progress

@@ -1,5 +1,7 @@
 # Managed execution environments
 
+**[Security target](../diwan/isolation.md).** Classify by verified controls L0–L5. A container qualifies only for compatible requirements. Refuse downgrade.
+
 **[Supervision target](../diwan/continuity.md).** Provision recovery environments only after checking privacy, credentials, cleanup capacity and cost.
 
 **[Current contract](../diwan/README.md).** Reauthorize destination environments before restoring any project state. Separate placement from agent identity. Prior implementation choices below apply only where compatible.
