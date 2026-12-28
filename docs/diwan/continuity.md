@@ -4,6 +4,10 @@
 
 ## When a live agent stops making progress
 
+![The Mac and its runner are healthy while a permission prompt blocks one task.](visuals/health.svg)
+
+**Illustration** · The Mac and its runner are healthy while a permission prompt blocks one task.
+
 ```mermaid
 flowchart TD
     Watch["Progress deadline or event"] -.-> Why["Classify blocker and inspect receipts"]
@@ -69,6 +73,10 @@ At each milestone or major incident compare expected and actual time, cost per a
 
 ## Operator view and Away mode
 
+![The day 12 snapshot separates verified progress, spending and plan. It is independent of the editable mission.](visuals/dashboard.webp)
+
+**Interactive example** · [Open the lab instructions](visuals/README.md#try-the-posta-example). The day 12 snapshot separates verified progress, spending and plan. It is independent of the editable mission.
+
 Use Marsad for the overview and expose equivalent commands in Majlis, Rukn, Studio and installed layouts. Project from durable cursors, paginate history, coalesce progress and label stale or disconnected views. Show mission revision, day and deadline, critical path, verified progress versus plan, task counts, first-pass acceptance, active capacity, actual spend, holds, uncertainty, forecast range and approval backlog. Drill from Tasks, Decisions or Recovery to evidence and policy. Separate confirmed state from pending commands.
 
 Pause, resume, cancel, redirect, change priority, request a budget amendment, change model, move work, replace the supervisor, request an explanation, take over manually, return to automation or emergency-stop within scope. Authenticate each command and audit its expected revision, outcome and acknowledgments. Emergency stop blocks new admissions immediately at the authority, signals active runners and shows unreachable or in-flight work until fenced or reconciled. Never show an unacknowledged stop as complete.
@@ -81,6 +89,12 @@ Pause, resume, cancel, redirect, change priority, request a budget amendment, ch
 | Critical | Send immediately on approved channels, track acknowledgment and retry with deduplication |
 
 Record Away start, end, timezone, quiet hours, escalation deadline, substitute and channels. Recheck access when sending and opening an action link. Keep sensitive evidence behind authenticated views. Coalesce duplicates per incident. Expire approvals even during absence. When nobody can approve, park only affected work. Example digest for day 12: 11 tasks accepted, four reviews, three recoveries, $12.40 today, 64% verified and one production approval outstanding. Include the unresolved risk, next step and direct link.
+
+### Daily briefing
+
+![A digest highlights accepted work, recoveries, spend and the single outstanding release approval.](visuals/digest.svg)
+
+**Illustration** · A digest highlights accepted work, recoveries, spend and the single outstanding release approval.
 
 ## Eight additional capabilities
 

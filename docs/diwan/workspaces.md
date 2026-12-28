@@ -29,6 +29,10 @@ flowchart TB
 
 ## Built-in workspace styles
 
+![Majlis, Rukn, Studio and Marsad show the same project in different ways.](visuals/styles.svg)
+
+**Illustration** · Majlis, Rukn, Studio and Marsad show the same project in different ways.
+
 **Approved for Diwan on 28 December 2026.** These names and the default settle the naming proposal in [ADR-0033](../adr/0033-diwan.md). The identifiers and installation flow below are proposed implementation details. Use original Diwan layouts.
 
 | English | العربية | Stable ID | Use |

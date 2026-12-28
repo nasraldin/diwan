@@ -26,6 +26,10 @@ These 132 views (36 memory, 48 agent and 48 supervisor) describe responsibilitie
 
 ## Supervisor views
 
+![36 memory, 48 runtime and 48 supervision views share authoritative records.](visuals/catalogue.svg)
+
+**Illustration** · 36 memory, 48 runtime and 48 supervision views share authoritative records.
+
 [ADR-0036](../adr/0036-supervision.md) · FR-149. Use the S prefix within this catalogue. Screen IDs belong to a separate namespace. Each row lists six consecutive IDs from left to right.
 
 | Supervisor group | Six entries in ID order |

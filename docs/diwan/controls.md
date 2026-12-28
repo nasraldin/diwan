@@ -33,6 +33,10 @@ The decision journal records correlation IDs, trigger, actor, mission and plan r
 
 ## Reserve before dispatch
 
+![At 35% spent and 45% verified, the $300 example has $195 unspent and a linear estimate of $233.33.](visuals/budget.webp)
+
+**Interactive example** · [Open the lab instructions](visuals/README.md#try-the-posta-example). At 35% spent and 45% verified, the $300 example has $195 unspent and a linear estimate of $233.33.
+
 ```mermaid
 flowchart TD
     Org["Organization ceiling"] -.-> Project["Project ceiling"]
@@ -71,6 +75,10 @@ For each cap use fixed-precision amounts with explicit currency, rate revision a
 Run monitoring and simple classification in Rust. Use eligible local or economical models for routine summaries and low-risk edits. Reserve strong reasoning for architecture and repeated failure. Select independent reviewers for critical work. Estimate cost per accepted result from request prices, context transfer, retries, elapsed time, QA and rework. Compare like task classes and keep uncertainty visible. Charge prior attempts before switching. Repeated model changes cannot reset limits. A local model still consumes compute capacity.
 
 ## Evidence gates
+
+![A failed gate returns the candidate for repair and fresh evidence.](visuals/quality.svg)
+
+**Illustration** · A failed gate returns the candidate for repair and fresh evidence.
 
 ```mermaid
 flowchart TD

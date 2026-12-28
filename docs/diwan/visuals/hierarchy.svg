@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 682" role="img" aria-labelledby="title note">
+<title id="title">One owner, three projects</title>
+<desc id="note">Illustrative portfolio  /  Posta expanded to show its team</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="682" rx="20"/>
+<text x="450" y="40" class="big" text-anchor="middle">One owner, three projects</text>
+<text x="450" y="68" class="small" text-anchor="middle">Illustrative portfolio  /  Posta expanded to show its team</text>
+<path d="M450 158V196 M450 264V320 M158 320V292H742V320 M450 388V448 M158 448V418H742V448"/>
+<rect x="267" y="90" width="366" height="68" rx="13" class=""/>
+<text x="450" y="118" class="bold" text-anchor="middle">Project owner</text>
+<text x="450" y="141" class="small" text-anchor="middle">Sets outcomes and limits</text>
+<rect x="250" y="196" width="400" height="68" rx="13" class="p"/>
+<text x="450" y="224" class="bold" text-anchor="middle">Portfolio supervisor</text>
+<text x="450" y="247" class="small" text-anchor="middle">Priorities and shared capacity</text>
+<rect x="23" y="320" width="270" height="68" rx="13" class="a"/>
+<text x="158" y="348" class="bold" text-anchor="middle">Marsa</text>
+<text x="158" y="371" class="small" text-anchor="middle">Project supervisor</text>
+<rect x="23" y="448" width="270" height="68" rx="13" class="b"/>
+<text x="158" y="476" class="bold" text-anchor="middle">Engineering</text>
+<text x="158" y="499" class="small" text-anchor="middle">Posta team</text>
+<path d="M158 516V545 M88 574V545H228V574"/>
+<rect x="23" y="574" width="130" height="68" rx="13" class=""/>
+<text x="88" y="602" class="bold" text-anchor="middle">Backend</text>
+<text x="88" y="625" class="small" text-anchor="middle">Agent</text>
+<rect x="163" y="574" width="130" height="68" rx="13" class=""/>
+<text x="228" y="602" class="bold" text-anchor="middle">UI</text>
+<text x="228" y="625" class="small" text-anchor="middle">Agent</text>
+<rect x="315" y="320" width="270" height="68" rx="13" class="a"/>
+<text x="450" y="348" class="bold" text-anchor="middle">Posta</text>
+<text x="450" y="371" class="small" text-anchor="middle">Project supervisor</text>
+<rect x="315" y="448" width="270" height="68" rx="13" class="b"/>
+<text x="450" y="476" class="bold" text-anchor="middle">QA lead</text>
+<text x="450" y="499" class="small" text-anchor="middle">Posta team</text>
+<path d="M450 516V545 M380 574V545H520V574"/>
+<rect x="315" y="574" width="130" height="68" rx="13" class=""/>
+<text x="380" y="602" class="bold" text-anchor="middle">Tests</text>
+<text x="380" y="625" class="small" text-anchor="middle">Agent</text>
+<rect x="455" y="574" width="130" height="68" rx="13" class=""/>
+<text x="520" y="602" class="bold" text-anchor="middle">Review</text>
+<text x="520" y="625" class="small" text-anchor="middle">Agent</text>
+<rect x="607" y="320" width="270" height="68" rx="13" class="a"/>
+<text x="742" y="348" class="bold" text-anchor="middle">Diwan</text>
+<text x="742" y="371" class="small" text-anchor="middle">Project supervisor</text>
+<rect x="607" y="448" width="270" height="68" rx="13" class="b"/>
+<text x="742" y="476" class="bold" text-anchor="middle">DevOps lead</text>
+<text x="742" y="499" class="small" text-anchor="middle">Posta team</text>
+<path d="M742 516V545 M672 574V545H812V574"/>
+<rect x="607" y="574" width="130" height="68" rx="13" class=""/>
+<text x="672" y="602" class="bold" text-anchor="middle">Build</text>
+<text x="672" y="625" class="small" text-anchor="middle">Agent</text>
+<rect x="747" y="574" width="130" height="68" rx="13" class=""/>
+<text x="812" y="602" class="bold" text-anchor="middle">Deploy</text>
+<text x="812" y="625" class="small" text-anchor="middle">Agent</text>
+</svg>

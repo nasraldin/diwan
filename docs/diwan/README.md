@@ -6,6 +6,8 @@ A project should keep moving when a contributor leaves, a laptop sleeps or a pro
 
 ## Start with one task
 
+[Visual guide with 15 illustrated examples](visuals/README.md) · [Try the bilingual Posta simulation](visuals/README.md#try-the-posta-example)
+
 A backend agent on a member's Mac requests permission midway through a change. The supervisor checks progress and permitted alternatives. If no local alternative works, the scheduler restores the last confirmed changes on an eligible Linux sandbox. A second member sees the same task from Windows in a different layout. A reviewer checks the diff and tests. After the original member leaves, the project retains the verified fix and loses access to that member's resources.
 
 | Read in order | Questions answered |

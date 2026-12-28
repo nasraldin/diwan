@@ -16,6 +16,10 @@ The header places language and theme controls together, followed by GitHub and t
 
 Talk to us opens the contact-sales directory from Editions, Security and the shared footer. Enterprise is planned. The form prepares an email draft addressed to the public maintainer listed in the [licence section](../README.md#licence). The visitor chooses whether to send it. The page does not store the fields or submit them to a server. The email link also works without JavaScript.
 
+## Architecture examples
+
+The build copies the self-contained [supervision lab](../docs/diwan/visuals/README.md) to `website/dist/supervision.html`. It is an offline design exercise with example data, separate from beta features. Preview that file after the site build. The Pages job tests branches and deploys only from main.
+
 ## Build and boundary
 
 Use the Node version in `.nvmrc` and the pnpm version in `package.json`. After `pnpm install`, run `pnpm lint:site` and `pnpm test:site`. The tests build the site. To build it separately, run `pnpm build:site`. Preview website/dist/index.html. Only the contents of website/dist belong in a GitHub Pages artifact. The build requires the existing UI fonts and fails on missing source assets or translations. Rebuild from a clean checkout before publishing. Check the beta link against the [snapshot](../docs/15-roadmap-and-tasks.md#current-implementation-snapshot) when updating the site.

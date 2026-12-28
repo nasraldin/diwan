@@ -4,6 +4,10 @@
 
 ## Who makes the decision?
 
+![The AI proposes, Rust checks and authorized runners execute.](visuals/layers.svg)
+
+**Illustration** · The AI proposes, Rust checks and authorized runners execute.
+
 ```mermaid
 flowchart TD
     Owner["Owner or authorized substitute"] -.-> Mission["Versioned mission"]
@@ -26,6 +30,10 @@ The **hybrid supervisor** pairs an accountable human with an on-demand planner. 
 
 ## Mission contract
 
+![Posta runs for 21 days with five workers and $300. Autopilot is explicit and production remains excluded.](visuals/mission.webp)
+
+**Interactive example** · [Open the lab instructions](visuals/README.md#try-the-posta-example). Posta runs for 21 days with five workers and $300. Autopilot is explicit and production remains excluded.
+
 An owner creates a draft, checks feasibility and approves an immutable revision. Record tenant, project, goal, deliverables, exclusions, binding ADRs, weighted criteria, gate profile, required evidence and completion or termination rules. Include start, deadline, timezone, milestone windows, priority, eligible devices, providers, data locations, unattended grants, action restrictions, concurrency, delegation depth, maximum children, spend limits, named substitute, contact channels, quiet hours and expiry. Describe the expected team capacity, scope assumptions and fallback when no eligible device is online.
 
 Use a preflight that shows impossible dependencies, missing reviewers, denied operations, provider caps, projected spend and unattended coverage. Resolve blocking ambiguity before committing affected work. Pin the mission revision on plans, decisions, reservations and attempts. A plan can change the order of authorized work. A change to goals, exclusions, acceptance, ceilings or authority needs a newly authorized mission revision. Invalidate affected proposals and approvals, drain or fence incompatible work and revalidate remaining evidence. Enforce revocations immediately even against pinned versions.
@@ -33,6 +41,10 @@ Use a preflight that shows impossible dependencies, missing reviewers, denied op
 Balanced is the default automation preset. Supervised keeps a person in the loop. Autopilot requires explicit selection and runs only permitted actions. Personal Balanced is an independent [installation choice](setup.md). Away changes routing and availability. None of these overrides [locked actions](../07-settings-and-policies.md). A mission ends as accepted only when every required criterion has current evidence and outstanding effects and charges are reconciled. At expiry or cancellation stop new work, preserve checkpoints, reconcile outstanding operations and report incomplete scope. An expired mission cannot restart itself.
 
 ## Delegation and accountability
+
+![Marsa, Posta and Diwan share portfolio priorities. Only Posta is expanded to show six workers.](visuals/hierarchy.svg)
+
+**Illustration** · Marsa, Posta and Diwan share portfolio priorities. Only Posta is expanded to show six workers.
 
 ```mermaid
 flowchart TD
@@ -54,6 +66,10 @@ Use only necessary levels. A small project can use one supervisor, one worker an
 Before delegation check ancestry, depth, maximum live children, supervisor count, remaining time and available funds. Intersect capabilities, device schedule, time limits and policy at each hop. Fund children from the parent's existing allocation. Prevent cycles and unbounded messages using [team rules](teams.md). Close abandoned grants on return, cancellation or takeover. Human intervention uses the same fenced protocol as automated reassignment.
 
 ## Rolling plans
+
+![Read across one row for the current plan. Follow a column down to see goals become detailed work. Done assumes verified acceptance.](visuals/rolling.svg)
+
+**Illustration** · Read across one row for the current plan. Follow a column down to see goals become detailed work. Done assumes verified acceptance.
 
 ```mermaid
 flowchart TD
@@ -122,6 +138,10 @@ The logical task records stable ID, objective, owner, plan revision, dependency 
 - Record a rollback only after verifying an authorized compensation. Unknown outcomes remain quarantined across cancellation, expiry and restart until reconciled. Denial, expired approval or an unsafe repair routes to a permitted alternative or escalation. Independent branches remain eligible.
 
 ## Choosing a worker
+
+![Ahmed leads at 86.5 under the initial weights. Weight affordability alone to put the eligible local server first.](visuals/routing.webp)
+
+**Interactive example** · [Open the lab instructions](visuals/README.md#try-the-posta-example). Ahmed leads at 86.5 under the initial weights. Weight affordability alone to put the eligible local server first.
 
 Filter before scoring. Require a matching trust domain, project and owner grant, approved data location, runtime, OS, tools, isolation, device health, unattended window, available quotas, WIP and affordable worst-case request. Recheck at dispatch and before each effect. If the set is empty, publish the limiting condition and wake on a relevant change.
 

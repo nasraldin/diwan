@@ -8,6 +8,10 @@
 
 ## Portable envelope
 
+![Agent A and task 42 survive the transfer from Mac to Linux. Epoch 13 supersedes epoch 12.](visuals/handoff.svg)
+
+**Illustration** · Agent A and task 42 survive the transfer from Mac to Linux. Epoch 13 supersedes epoch 12.
+
 | Field group | Required contents |
 |---|---|
 | Identity | Schema version, tenant, project, agent and profile revision, task, run, attempt, epoch and monotonic sequence |

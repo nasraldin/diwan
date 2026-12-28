@@ -8,6 +8,10 @@ A contributor fixes a workspace leak. Another agent later finds the verified fix
 
 ## Seven scopes
 
+![An authorized fix survives departure. Private history stays separate.](visuals/memory.svg)
+
+**Illustration** · An authorized fix survives departure. Private history stays separate.
+
 | Scope | Owner and purpose | Retention boundary |
 |---|---|---|
 | Organization | Institution policies, standards and approved general practices | Review on policy change |

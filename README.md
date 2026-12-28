@@ -192,6 +192,8 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 
 ## Approved platform specifications
 
+[Visual guide with 15 illustrated examples](docs/diwan/visuals/README.md) · [Try the bilingual Posta simulation](docs/diwan/visuals/README.md#try-the-posta-example)
+
 Follow a [21-day project](docs/diwan/supervision.md#a-21-day-acceptance-exercise) through [planning, cost control, review and recovery diagrams](docs/architecture/README.md#supervisor-and-task-orchestration). These are targets for the architecture transition.
 
 Apply [the supersession table](docs/adr/0033-diwan.md), [the graph decision](docs/adr/0034-knowledge-graph.md), [installation presets](docs/adr/0035-installation-presets.md) and [project supervision](docs/adr/0036-supervision.md) before reusing a plan. Prior delivery order, technology defaults and screen layouts are historical.

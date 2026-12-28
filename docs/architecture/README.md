@@ -2,6 +2,8 @@
 
 ## Current target diagrams
 
+[Visual guide with 15 illustrated examples](../diwan/visuals/README.md) · [Try the bilingual Posta simulation](../diwan/visuals/README.md#try-the-posta-example)
+
 ### Supervisor and task orchestration
 
 [Decision](../adr/0036-supervision.md) · [21-day exercise](../diwan/supervision.md#a-21-day-acceptance-exercise) · [48 supervisor views](../diwan/registries.md#supervisor-views)

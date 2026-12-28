@@ -10,7 +10,11 @@ Recorded the architecture transition in [ADR-0033](docs/adr/0033-diwan.md) and t
 
 [ADR-0036](docs/adr/0036-supervision.md) records hybrid supervision, bounded autonomy, the 21-day mission, S01–48 and X1–X8. [Twelve diagrams](docs/architecture/README.md#supervisor-and-task-orchestration) connect FR-136–151 to the [qualification plan](docs/diwan/supervisor-benchmarks.md). Workflow selection and measured limits remain open.
 
+The [visual guide](docs/diwan/visuals/README.md) adds eleven editable SVG illustrations and four WebP previews linked to a bilingual offline lab. The website build copies it to supervision.html. Public deployment waits for main. No application or runtime changes.
+
 ## Evidence
+
+The lab passed local Chromium interaction checks at 360 and 820 pixels in English and Arabic under both themes. Site lint and 47 site tests passed. The previews use synthetic example data.
 
 Supervision documentation passed the link and policy checks, 44 governance tests, 117 Mermaid parses and formatting. Local consistency checks covered all 132 catalogue entries, X1–X8 and matching FR-136–151 rows. These checks do not exercise the proposed runtime or certify an endurance run.
 

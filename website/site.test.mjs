@@ -422,3 +422,12 @@ test("both hero waves fade out before they overlap", () => {
     }
   }
 });
+
+test("the supervision lab ships intact and uses only local examples", () => {
+  const lab = read("supervision.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/lab.html", "utf8"));
+  for (const id of ["mission", "routing", "budget", "dashboard"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(lab, /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|sessionStorage/i);
+});

@@ -35,6 +35,10 @@ Joining a team enrolls a client. It never provisions another authority. Authoriz
 
 ## Choose a preset
 
+![Lite can use Neo4j while retaining SQLite. Balanced wakes it only when needed.](visuals/presets.svg)
+
+**Illustration** · Lite can use Neo4j while retaining SQLite. Balanced wakes it only when needed.
+
 ```mermaid
 flowchart TD
     Need{"What matters most?"}

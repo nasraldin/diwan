@@ -89,6 +89,8 @@ Package-level commands are in the [README](README.md#more-commands) and each `pa
 
 ## 7. Project facts
 
+- Document architecture visually. Pair the owning text and technical Mermaid flow with an appropriate hierarchy, timeline, worked chart or UI example wherever it clarifies the behavior. Follow the [visual guide](docs/diwan/visuals/README.md). Store editable sources and static previews together, distinguish simulations from measured results and update both indexes. Exercise interactive examples offline in English and Arabic, both themes and narrow layouts.
+
 - Implement [hybrid project supervision](docs/diwan/supervision.md) through one durable dispatcher. Models propose, the authority validates. Keep routine monitoring free of inference. Version missions and DAGs. Filter eligible workers before ranking. Bound delegation, WIP and retries across handoffs. Balanced automation is independent of Personal Balanced installation. Away and Autopilot grant no permissions.
 - Enforce [controls](docs/diwan/controls.md) before dispatch and at the effect boundary. Reserve all applicable caps atomically. Reconcile unknown outcomes and costs before retries. Never weaken acceptance criteria, locks or quality baselines. Require independent, revision-bound evidence and separate release authority.
 - Follow [recovery and intervention](docs/diwan/continuity.md). Fence old writers, park ambiguous effects, preserve unrelated progress and audit human takeover. Test X1–X8, including isolated simulation and replay. Reuse [S01–48](docs/diwan/registries.md#supervisor-views) without copying runtime credentials, approvals or leases.

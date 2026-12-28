@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Diwan · Posta / Supervision lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light dark;
+      --ink: light-dark(#162439, #f3f6fc);
+      --muted: light-dark(#495d72, #b2bfd1);
+      --base: light-dark(#f1f5f9, #0d1016);
+      --panel: light-dark(white, #191e27);
+      --tile: light-dark(#edf2f8, #10151d);
+      --line: light-dark(#ced9e4, #35404e);
+      --accent: light-dark(#006958, #5ee0c2);
+      --warn: light-dark(#92400e, #ffbe70);
+    }
+    body {
+      margin: auto;
+      padding: 20px 14px 54px;
+      max-width: 820px;
+      background: var(--base);
+      color: var(--ink);
+      font:
+        16px/1.5 system-ui,
+        Arial,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    header,
+    nav,
+    .row,
+    .labels,
+    .split {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    nav {
+      margin: 16px 0;
+      justify-content: start;
+    }
+    a {
+      color: var(--accent);
+      padding: 4px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 24px;
+    }
+    h2 {
+      font-size: 23px;
+      letter-spacing: -0.3px;
+    }
+    section {
+      margin-top: 20px;
+      border: 1px solid var(--line);
+      padding: clamp(16px, 4vw, 30px);
+      border-radius: 20px;
+      background: var(--panel);
+    }
+    section > * + * {
+      margin-top: 16px;
+    }
+    small,
+    p {
+      color: var(--muted);
+      font-size: 15px;
+    }
+    button {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: inherit;
+      cursor: pointer;
+      padding: 9px 14px;
+      font: inherit;
+      border-radius: 11px;
+    }
+    button[aria-pressed="true"],
+    button:hover {
+      color: var(--accent);
+      background: var(--tile);
+      border-color: var(--accent);
+    }
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+    b,
+    .score {
+      font-weight: 650;
+    }
+    strong {
+      display: block;
+      font-size: 23px;
+    }
+    output,
+    strong,
+    .num {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .tag {
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: bold;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid var(--line);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .tile,
+    .note {
+      background: var(--tile);
+      padding: 13px 16px;
+      border-radius: 12px;
+    }
+    .note {
+      border-inline-start: 4px solid var(--accent);
+    }
+    .warn {
+      color: var(--warn);
+      border-color: var(--warn);
+    }
+    label {
+      display: block;
+    }
+    input {
+      accent-color: var(--accent);
+      cursor: pointer;
+      vertical-align: middle;
+    }
+    input[type="range"] {
+      width: 100%;
+      margin: 6px 0;
+      height: 20px;
+    }
+    input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin: 6px 8px 6px 0;
+    }
+    [dir="rtl"] input[type="checkbox"] {
+      margin: 6px 0 6px 8px;
+    }
+    .segments {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .segments button {
+      flex: 1;
+      padding: 8px 6px;
+    }
+    .track {
+      height: 8px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--tile);
+      margin: 6px 0 15px;
+    }
+    .track i {
+      display: block;
+      height: 100%;
+      background: #159e88;
+      border-radius: 6px;
+    }
+    .donut {
+      width: 185px;
+      aspect-ratio: 1;
+      border-radius: 100%;
+      display: grid;
+      place-items: center;
+      margin: auto;
+    }
+    .donut strong {
+      display: grid;
+      place-items: center;
+      background: var(--panel);
+      width: 67%;
+      height: 67%;
+      border-radius: 50%;
+    }
+    .key {
+      flex: 1;
+      min-width: 225px;
+    }
+    .key .row {
+      margin: 7px 0;
+    }
+    .dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-inline-end: 8px;
+    }
+    .split {
+      gap: 30px;
+    }
+    svg {
+      direction: ltr;
+      width: 100%;
+      display: block;
+      color: var(--muted);
+    }
+    @media (max-width: 510px) {
+      .grid {
+        gap: 6px;
+      }
+      .tile {
+        padding: 10px;
+      }
+      strong {
+        font-size: 19px;
+      }
+      button,
+      body {
+        font-size: 14px;
+      }
+      .split {
+        gap: 12px;
+      }
+      small {
+        font-size: 13px;
+      }
+      .segments button {
+        font-size: 13px;
+      }
+    }
+  </style>
+  <header>
+    <h1>ديوان / Diwan</h1>
+    <div>
+      <button id="language">العربية</button> <button id="theme">Theme</button>
+      <button id="reset">Reset</button>
+    </div>
+  </header>
+  <p id="intro"></p>
+  <nav></nav>
+  <noscript
+    >Enable JavaScript for local calculations. The illustrated documentation contains static
+    examples.</noscript
+  >
+  <main>
+    <section id="mission"></section>
+    <section id="routing"></section>
+    <section id="budget"></section>
+    <section id="dashboard"></section>
+  </main>
+  <script>
+    "use strict";
+    // Illustrative, in-memory data only. No commands or network requests.
+    const $ = (id) => document.getElementById(id);
+    let ar = navigator.language.startsWith("ar");
+    const t = (en, arabic) => (ar ? arabic : en);
+    const usd = (x) => "$" + x.toFixed(2);
+    const defaults = () => ({
+      days: 21,
+      money: 300,
+      workers: 5,
+      mode: 2,
+      merge: true,
+      vm: true,
+      prod: false,
+      skill: 30,
+      quality: 25,
+      cost: 15,
+      speed: 15,
+      context: 15,
+      spent: 35,
+      progress: 45,
+      view: 0,
+    });
+    let state = defaults();
+    const colors = ["#139b87", "#4588e9", "#9974df", "#db933b", "#8999ae"];
+    function range(id, label, min, max, step = 1) {
+      return (
+        '<label><span class="row"><b>' +
+        label +
+        '</b><output for="' +
+        id +
+        '" id="' +
+        id +
+        'Out"></output></span><input type="range" id="' +
+        id +
+        '" min="' +
+        min +
+        '" max="' +
+        max +
+        '" step="' +
+        step +
+        '" value="' +
+        state[id] +
+        '"></label>'
+      );
+    }
+    function check(id, label) {
+      return (
+        '<label><input id="' +
+        id +
+        '" type="checkbox" ' +
+        (state[id] ? "checked" : "") +
+        ">" +
+        label +
+        "</label>"
+      );
+    }
+    function segment(id, labels) {
+      return (
+        '<div class="segments">' +
+        labels
+          .map((s, i) => '<button data-key="' + id + '" data-i="' + i + '">' + s + "</button>")
+          .join("") +
+        "</div>"
+      );
+    }
+    function tile(label, val) {
+      return '<div class="tile"><small>' + label + "</small><strong>" + val + "</strong></div>";
+    }
+    function card(name, tag) {
+      return '<div class="row"><h2>' + name + '</h2><span class="tag">' + tag + "</span></div>";
+    }
+    function bar(name, val, percent, color) {
+      return (
+        '<div class="row"><b>' +
+        name +
+        '</b><span class="num">' +
+        val +
+        '</span></div><div class="track"><i style="width:' +
+        percent +
+        "%;background:" +
+        color +
+        '"></i></div>'
+      );
+    }
+    const keys = ["skill", "quality", "cost", "speed", "context"];
+    const modes = ["Supervised", "Balanced", "Autopilot"];
+    function render() {
+      document.documentElement.lang = ar ? "ar" : "en";
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      $("language").textContent = t("العربية", "English");
+      $("theme").textContent = t("Theme", "المظهر");
+      $("reset").textContent = t("Reset", "إعادة الضبط");
+      $("intro").textContent = t(
+        "Posta · Local simulation of a proposed design. Nothing is saved or executed.",
+        "Posta · محاكاة محلية لتصميم مقترح. لا تُحفظ الإعدادات ولا تُنفذ أي مهمة.",
+      );
+      const names = t(
+        ["Mission", "Worker selection", "Budget", "Dashboard"],
+        ["التفويض", "اختيار الوكيل", "الميزانية", "لوحة المتابعة"],
+      );
+      document.querySelector("nav").innerHTML = ["mission", "routing", "budget", "dashboard"]
+        .map((id, i) => '<a href="#' + id + '">' + names[i] + "</a>")
+        .join(" · ");
+      $("mission").innerHTML =
+        card("Posta", t("Mission preview", "معاينة التفويض")) +
+        "<p>" +
+        t(
+          "This example explicitly selects Autopilot. New projects default to Balanced.",
+          "اختير Autopilot صراحة في هذا المثال. يبدأ المشروع الجديد بوضع Balanced.",
+        ) +
+        "</p>" +
+        segment("mode", modes) +
+        range("days", t("Duration in days", "مدة التشغيل بالأيام"), 1, 90) +
+        range("money", t("Total budget", "الميزانية الإجمالية"), 50, 3000, 25) +
+        range("workers", t("Concurrent agents", "أقصى عدد للوكلاء بالتوازي"), 1, 30) +
+        "<hr><div>" +
+        check(
+          "merge",
+          t("Request merge after independent review", "طلب الدمج بعد اجتياز المراجعة المستقلة"),
+        ) +
+        check(
+          "vm",
+          t(
+            "Allow eligible isolated environments within budget",
+            "السماح ببيئات معزولة مؤهلة ضمن الميزانية",
+          ),
+        ) +
+        check(
+          "prod",
+          t(
+            "Request a production release after verification",
+            "طلب النشر في بيئة الإنتاج بعد التحقق",
+          ),
+        ) +
+        '</div><div id="missionResult" aria-live="polite"></div>';
+      $("routing").innerHTML =
+        card(names[1], t("Eligible candidates", "المرشحون المؤهلون")) +
+        "<p>" +
+        t(
+          "Adjust the relative weights. Higher affordability means lower expected cost. All three candidates passed the permission check.",
+          "عدّل الأوزان النسبية. ترتفع درجة التوفير مع انخفاض التكلفة. اجتاز المرشحون الثلاثة فحص الصلاحيات.",
+        ) +
+        "</p>" +
+        keys
+          .map((k, i) =>
+            range(
+              k,
+              t(
+                ["Skill", "Verified quality", "Affordability", "Speed", "Project context"],
+                ["المهارة", "الجودة المثبتة", "توفير التكلفة", "السرعة", "معرفة المشروع"],
+              )[i],
+              0,
+              100,
+              5,
+            ),
+          )
+          .join("") +
+        '<hr><div id="ranking" aria-live="polite"></div>';
+      $("budget").innerHTML =
+        card(names[2], t("Shared with mission", "مرتبطة بالتفويض")) +
+        "<p>" +
+        t(
+          "Edit the amount and duration here or in Mission. These allocations are illustrative.",
+          "غيّر المبلغ والمدة هنا أو في التفويض. توزيع المبالغ توضيحي.",
+        ) +
+        "</p>" +
+        range("amount", t("Budget", "الميزانية"), 50, 3000, 25) +
+        range("duration", t("Days", "عدد الأيام"), 1, 90) +
+        '<div id="allocation" class="split"></div>' +
+        range("spent", t("Spent", "الإنفاق"), 1, 100) +
+        range("progress", t("Verified progress", "الإنجاز المعتمد"), 1, 100) +
+        '<div id="forecast" aria-live="polite"></div>';
+      $("dashboard").innerHTML =
+        card("Posta", t("Day 12 of 21", "اليوم 12 من 21")) +
+        "<p>" +
+        t(
+          "Independent example snapshot · 5 of 8 available slots active",
+          "لقطة مستقلة عن المحاكاة · 5 من 8 أماكن متاحة قيد الاستخدام",
+        ) +
+        '</p><div class="grid">' +
+        tile(t("Verified progress", "الإنجاز المعتمد"), "64%") +
+        tile(t("Spent of $300", "المنفق من 300 دولار"), "$147.80") +
+        tile(t("First-pass acceptance", "القبول من أول محاولة"), "96.2%") +
+        tile(t("Accepted tasks", "المهام المقبولة"), "82 / 128") +
+        "</div>" +
+        chart() +
+        segment("view", t(["Tasks", "Decisions", "Recovery"], ["المهام", "القرارات", "التعافي"])) +
+        '<div id="activity" aria-live="polite"></div><div class="note warn">' +
+        t(
+          "Production approval pending. Independent work continues.",
+          "النشر في انتظار الموافقة. يستمر العمل في المهام المستقلة.",
+        ) +
+        "</div>";
+      update();
+    }
+    function chart() {
+      const a = t("Verified", "الإنجاز"),
+        b = t("Spend", "الإنفاق"),
+        c = t("Plan", "الخطة");
+      return (
+        '<svg viewBox="0 0 580 181" role="img" aria-label="' +
+        t(
+          "Day 12. Verified 64%, spent 49%, plan 57%.",
+          "اليوم 12. الإنجاز 64% والإنفاق 49% والخطة 57%.",
+        ) +
+        '" dir="ltr">' +
+        [0, 50, 100]
+          .map(
+            (n) =>
+              '<text x="4" y="' +
+              (145 - 1.22 * n) +
+              '" fill="currentColor">' +
+              n +
+              '%</text><path stroke="currentColor" opacity=".3" d="M52 ' +
+              (140 - 1.22 * n) +
+              'h504"/>',
+          )
+          .join("") +
+        '<g fill="none" stroke-width="4"><path stroke="currentColor" stroke-dasharray="6 5" d="M52 140L556 18"/><path stroke="#139b87" d="M52 140L76 136L100 130L124 126L148 106L172 100L196 95L220 83L244 79L268 76L292 72L316 69L340 62"/><path stroke="#4588e9" d="M52 140L76 139L100 131L124 128L148 123L172 118L196 113L220 107L244 101L268 97L292 92L316 88L340 80"/></g><g fill="currentColor" font-size="17"><text x="52" y="168">D0</text><text x="320" y="168">D12</text><text x="522" y="168">D21</text><text x="350" y="57">64%</text><text x="350" y="94">49%</text></g></svg><div class="labels">' +
+        [a, b, c]
+          .map(
+            (n, i) =>
+              '<small><span class="dot" style="background:' +
+              [...colors.slice(0, 2), "var(--muted)"][i] +
+              '"></span>' +
+              n +
+              "</small>",
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    function update() {
+      const s = state;
+      for (const el of document.querySelectorAll("[data-key]"))
+        el.setAttribute("aria-pressed", String(s[el.dataset.key] === Number(el.dataset.i)));
+      for (const el of document.querySelectorAll("input[type=range]")) {
+        const k = el.id,
+          v = s[{ amount: "money", duration: "days" }[k] || k];
+        el.value = v;
+        $(k + "Out").value = ["money", "amount"].includes(k)
+          ? "$" + v
+          : v + (["spent", "progress"].includes(k) ? "%" : "");
+      }
+      $("missionResult").innerHTML =
+        '<div class="grid">' +
+        tile(t("Daily average", "متوسط الإنفاق اليومي"), usd(s.money / s.days)) +
+        tile(t("Recovery reserve · 15%", "احتياطي التعافي 15%"), usd(s.money * 0.15)) +
+        '</div><div class="note"><b>' +
+        modes[s.mode] +
+        " · " +
+        s.workers +
+        "</b><p>" +
+        t(
+          [
+            "Ask before routine actions.",
+            "Run approved routine actions.",
+            "Recover automatically within scope.",
+          ],
+          [
+            "يلزم الإذن قبل الإجراءات المعتادة.",
+            "تنفذ الإجراءات الروتينية المصرح بها.",
+            "التعافي تلقائي ضمن التفويض.",
+          ],
+        )[s.mode] +
+        " " +
+        (s.merge
+          ? t(
+              "Merge requires all applicable gates and grants.",
+              "يتطلب الدمج اجتياز الشروط وتوافر الصلاحيات.",
+            )
+          : t("Merge excluded.", "الدمج مستبعد.")) +
+        " " +
+        (s.vm
+          ? t("Isolated fallback allowed within policy.", "البيئات المعزولة متاحة وفق السياسة.")
+          : t("No new sandbox.", "لا تُنشأ بيئة جديدة.")) +
+        " " +
+        (s.prod
+          ? t("Production still requires explicit approval.", "ما زال النشر يحتاج موافقة صريحة.")
+          : t("Production excluded.", "النشر مستبعد.")) +
+        "</p></div>";
+      const sum = keys.reduce((n, k) => n + s[k], 0);
+      const candidates = [
+        ["Ahmed · Claude", [95, 94, 50, 82, 98]],
+        ["Server · Local AI", [77, 82, 100, 75, 72]],
+        ["Sara · Codex", [92, 91, 72, 98, 65]],
+      ];
+      $("ranking").innerHTML = sum
+        ? candidates
+            .map(([name, v], i) => ({
+              name,
+              i,
+              score: v.reduce((n, x, j) => n + x * s[keys[j]], 0) / sum,
+            }))
+            .sort((a, b) => b.score - a.score)
+            .map(({ name, i, score }, j) =>
+              bar(name + (j ? "" : " ✓"), score.toFixed(1), score, colors[[2, 0, 1][i]]),
+            )
+            .join("")
+        : '<b class="warn">' +
+          t("Set at least one positive weight.", "حدّد وزنًا واحدًا أكبر من الصفر على الأقل.") +
+          "</b>";
+      const categories = t(
+        ["Execution", "Review", "Planning", "Recovery", "Infrastructure"],
+        ["تنفيذ المهام", "المراجعة", "التخطيط", "التعافي", "البنية التحتية"],
+      );
+      $("allocation").innerHTML =
+        '<div class="donut" style="background:conic-gradient(#139b87 50%,#4588e9 50% 70%,#9974df 70% 80%,#db933b 80% 95%,#8999ae 95%)"><strong>$' +
+        s.money +
+        '</strong></div><div class="key">' +
+        [50, 20, 10, 15, 5]
+          .map(
+            (v, i) =>
+              '<div class="row"><span><span class="dot" style="background:' +
+              colors[i] +
+              '"></span>' +
+              categories[i] +
+              " " +
+              v +
+              '%</span><b class="num">' +
+              usd((s.money * v) / 100) +
+              "</b></div>",
+          )
+          .join("") +
+        "</div>";
+      $("forecast").innerHTML =
+        '<div class="grid">' +
+        tile(t("Unspent", "المتبقي"), usd((s.money * (100 - s.spent)) / 100)) +
+        tile(t("Linear estimate", "التكلفة المتوقعة"), usd((s.money * s.spent) / s.progress)) +
+        '</div><div class="note ' +
+        (s.spent > s.progress || s.spent === 100 ? "warn" : "") +
+        '">' +
+        (s.spent === 100
+          ? t("No new paid work.", "توقّف عن تخصيص نفقات جديدة.")
+          : s.spent > s.progress
+            ? t(
+                "Projected overrun. Replan before spending more.",
+                "تجاوز متوقع. راجع الخطة قبل المزيد من الإنفاق.",
+              )
+            : t("Within the illustrative cap.", "التوقع ضمن الحد المحدد.")) +
+        "<p>" +
+        t(
+          "Assumes no outstanding holds. A forecast cannot authorize spending.",
+          "يفترض المثال عدم وجود مبالغ معلّقة. التوقع لا يمنح إذنًا بالإنفاق.",
+        ) +
+        "</p></div>";
+      $("activity").innerHTML =
+        s.view === 0
+          ? ["Mail Engine", "Offline Sync", "Inbox UI", "Integration QA", "Release"]
+              .map((n, i) => {
+                const a = [32, 24, 18, 8, 0][i],
+                  b = [32, 36, 25, 20, 15][i];
+                return bar(n, a + " / " + b, (100 * a) / b, colors[i]);
+              })
+              .join("")
+          : "<ul>" +
+            [
+              t(
+                [
+                  "14:32 · Reassigned sync tests to the server.",
+                  "13:10 · Changed the reviewer model.",
+                  "11:45 · Moved integration forward.",
+                ],
+                [
+                  "14:32 · نقل اختبارات المزامنة إلى الخادم.",
+                  "13:10 · تغيير نموذج المراجعة.",
+                  "11:45 · تقديم موعد التكامل.",
+                ],
+              ),
+              t(
+                [
+                  "Prompt resolved using an authorized sandbox.",
+                  "Quota reached, switched to an eligible model.",
+                  "Offline device, restored checkpoint 28.",
+                ],
+                [
+                  "استخدام بيئة مصرح بها عند طلب الإذن.",
+                  "التحويل إلى نموذج مؤهل عند نفاد الحصة.",
+                  "استعادة نقطة الحفظ 28 بعد انقطاع الجهاز.",
+                ],
+              ),
+            ][s.view - 1]
+              .map((x) => "<li>" + x + "</li>")
+              .join("") +
+            "</ul>";
+    }
+    document.addEventListener("input", ({ target: e }) => {
+      if (e.tagName === "INPUT") {
+        state[{ amount: "money", duration: "days" }[e.id] || e.id] =
+          e.type === "checkbox" ? e.checked : Number(e.value);
+        update();
+      }
+    });
+    document.addEventListener("click", ({ target: e }) => {
+      if (e.dataset.key) {
+        state[e.dataset.key] = Number(e.dataset.i);
+        update();
+      }
+      if (e.id === "reset") {
+        state = defaults();
+        render();
+      }
+      if (e.id === "language") {
+        ar = !ar;
+        render();
+      }
+      if (e.id === "theme") {
+        const root = document.documentElement;
+        root.style.colorScheme =
+          (root.style.colorScheme ||
+            (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light")) === "dark"
+            ? "light"
+            : "dark";
+      }
+    });
+    render();
+  </script>
+</html>
