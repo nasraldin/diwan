@@ -1,8 +1,22 @@
 # 03 · Architecture
 
-> **Accepted target, 22 November 2026:** [ADR-0023](adr/0023-headless-node.md) to [ADR-0031](adr/0031-release-1-scope.md) decide a headless node written in Go, one schema-first API and a thin desktop shell ([node architecture](architecture/node-architecture.md)). The node is moving to Go; none of it is built. This document stays the description of what is built, and each section is rewritten in the task that ports it ([migration plan](superpowers/plans/2026-11-21-go-node-migration.md)).
+## Architecture in force
 
-> **Implementation status:** this document includes the target architecture. The [roadmap snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot) separates existing source from planned features. In particular, Temporal workflows, code-host connectors, the Assistant and general notification delivery are not implemented; the policy engine is standalone.
+[ADR-0033](adr/0033-diwan.md) separates project authority, agent identity, execution and presentation. Each project has one writer authority. Each attempt has a fenced lease. Each person controls their layout and device grants.
+
+| Concern | Target specification |
+|---|---|
+| Components, transports and data ownership | [System diagram and contracts](diwan/system.md) |
+| Supervision and autonomous recovery | [Team operations](diwan/teams.md) |
+| Persistent identity and runtime | [Agent runtime](diwan/runtime.md) and [transfer sequence](diwan/transfer.md) |
+| Organizational intelligence | [Knowledge lifecycle](diwan/memory.md) |
+| Extensible client | [Presentation architecture](diwan/workspaces.md) |
+| Rollout | [Parity gates](diwan/delivery.md) and [performance protocol](diwan/performance.md) |
+
+The Go node and Electron desktop are the beta baseline. Older TypeScript examples, workflow assumptions and proposed topology below support parity research. Check [source status](15-roadmap-and-tasks.md#current-implementation-snapshot) for actual features.
+
+<details>
+<summary>Earlier design and beta reference · retained for traceability only</summary>
 
 ## 1. Three planes
 
@@ -400,3 +414,5 @@ Community must function as a standalone installation without a vendor cloud. Tea
 PostgreSQL owns transactional work and events; Temporal owns durable workflow history; Neo4j holds rebuildable architecture knowledge projected through durable jobs/outbox. Runners own scoped process/environment/device execution. Server services own membership, grants, authoritative state and reconciliation. Clients render and request typed actions; neither an LLM nor a renderer is an authorisation boundary.
 
 See [execution](platform/execution-environments.md), [collaboration](platform/collaboration-and-authority.md), [architecture graph](platform/architecture-intelligence.md), [QA](platform/quality-engine.md), [delivery](platform/deployment-and-releases.md) and [sync](platform/connector-sync-and-migration.md) for domain contracts and evidence. These extend the architecture above without claiming its scaffold workflows are implemented.
+
+</details>

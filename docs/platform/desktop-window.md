@@ -1,5 +1,10 @@
 # Desktop window
 
+Follow the [workspace composition contract](../diwan/workspaces.md). Preserve user intent and accessible actions across layouts. Treat the old frame, component coordinates and technology choices as historical evidence.
+
+<details>
+<summary>Earlier design and beta reference · retained for traceability only</summary>
+
 **Status:** Proposed — direction stated by the owner on 15–16 November 2026 and drawn in the design system; not approved as a specification and not implemented, except the macOS window buttons and sidebar modes that [12 §5.1](../12-design-system-and-brand.md#51-sidebar-modes-and-page-layout-desktop) already describes as built. Community scope. Requirement FR-109. Decision [ADR-0020](../adr/0020-one-desktop-window-on-every-os.md) (proposed). Tasks DIW-892–899, in the [implementation plan](../superpowers/plans/2026-11-16-desktop-window-and-backdrop.md).
 
 **Scope diagram:** none of its own. Where the choices are stored is in [settings](settings.md#where-each-setting-is-stored-and-enforced) (this device); the window itself is the Electron renderer and main process in [containers](../architecture/containers.md).
@@ -171,3 +176,5 @@ Stated by the owner on 15–16 November 2026:
 ## Out of scope
 
 Backdrops for the web client, iPhone, iPad and Android; animated or video backdrops; a backdrop per workspace or per project; synchronising the image between devices; the theme editor ([settings](settings.md#appearance), DIW-814).
+
+</details>

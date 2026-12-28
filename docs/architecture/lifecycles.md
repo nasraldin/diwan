@@ -1,5 +1,7 @@
 # Lifecycles
 
+**Baseline reference.** The run below is the beta attempt lifecycle. [Logical runs](../diwan/runtime.md) can span attempts.
+
 > State machines. The run lifecycle is drawn from the code: `RunState` and `RunPauseReason` in `packages/contracts/src/entities/run.ts`, `applyRunEvent` in `apps/server/src/runs/projection.ts`, the run routes in `apps/server/src/routes/runs.ts` and `reconcile.ts`. The work item and approval lifecycles are planned; their specification is [04 §3](../04-domain-model.md#3-state-machines).
 
 ## Run

@@ -1,5 +1,7 @@
 # Collaboration and project authority
 
+**[Current contract](../diwan/README.md).** Use expiring per-member sharing grants and fenced attempts. Assign supervisors independently of installation roles. Prior implementation choices below apply only where compatible.
+
 **Status:** accepted Community scope; not implemented. Requirement FR-64. [Edition boundary](../23-editions-and-commercial-boundary.md) · [Architecture](../03-architecture.md#7-community-platform-direction).
 
 **Scope diagram:** [platform feature scope](../architecture/platform-features.md#collaboration-and-project-authority). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).

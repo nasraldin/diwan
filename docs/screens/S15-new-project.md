@@ -1,5 +1,7 @@
 # S15 · New project wizard · مشروع جديد
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 **Purpose:** create a new repository, import an existing one, or adopt a local folder — and leave the project fully provisioned. Lifecycle: [17 §6](../17-first-run-and-project-lifecycle.md).
 
 Desktop: full-height modal (880 px) with left step list (D1–D7), content on the right, footer Back / Continue. Draft is saved automatically; closing asks "Keep draft?".

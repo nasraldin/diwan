@@ -1,5 +1,7 @@
 # Containers
 
+**Baseline reference.** See [system boundaries](../diwan/system.md) for the target Rust and GPUI deployment.
+
 > C4 level 2. The processes and stores that make up Diwan. Sources: [03 §2](../03-architecture.md#2-components), [13 §2](../13-tech-stack.md#2-repository-layout), the workspace packages and their imports.
 
 ```mermaid

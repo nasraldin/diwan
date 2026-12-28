@@ -1,5 +1,10 @@
 # Node architecture
 
+[System boundaries](../diwan/system.md) retain headless clients and versioned contracts. Rust replaces the planned Go expansion and GPUI replaces the Electron target.
+
+<details>
+<summary>Earlier design and beta reference · retained for traceability only</summary>
+
 > **Status:** accepted target, 22 November 2026. The diagrams show the accepted design ([ADR-0023](../adr/0023-headless-node.md) to [ADR-0031](../adr/0031-release-1-scope.md)) across both built and planned components. This page is the target and replaces the parts of [target architecture](target-architecture.md) it contradicts; [containers](containers.md) and [deployment](deployment.md) remain the description of what is built until the ports land.
 >
 > **Level:** C4 level 2 and deployment. **Sources:** the nine records above; [node service](../platform/node-service.md), [modules](../platform/modules.md), [Processes](../platform/system-processes.md), [Resources](../platform/system-resources.md), [Licences](../platform/system-licences.md), [desktop shell](../platform/desktop-shell.md). **Tasks:** DIW-948–1008 ([migration](../superpowers/plans/2026-11-21-go-node-migration.md), [modules and System](../superpowers/plans/2026-11-21-modules-and-system-tools.md), [desktop shell, Notch and web](../superpowers/plans/2026-11-21-desktop-shell-notch-and-web.md)). **Requirements:** FR-113–FR-119.
@@ -128,3 +133,5 @@ flowchart LR
 ## What this page does not show
 
 Inside the server and the runner, the built components are in [components](components.md) and keep their boundaries when they are ported. Trust boundaries are in [security](security.md); the new boundary this proposal adds is between the node and each module, and it is described in [modules](../platform/modules.md#security).
+
+</details>

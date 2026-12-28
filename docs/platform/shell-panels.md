@@ -1,5 +1,10 @@
 # Shell panels: notifications and the side workspace
 
+Follow the [workspace composition contract](../diwan/workspaces.md). Preserve user intent and accessible actions across layouts. Treat the old frame, component coordinates and technology choices as historical evidence.
+
+<details>
+<summary>Earlier design and beta reference · retained for traceability only</summary>
+
 **Status:** Proposed — direction stated by the owner on 16 November 2026 and drawn in the design system; not approved as a specification and not implemented. Community scope. Requirement FR-110; it extends FR-35 (in-app notification centre) and gives FR-42's desktop tools a second place to open. Decision [ADR-0021](../adr/0021-side-workspace-and-built-in-browser.md) (proposed). Tasks DIW-900–910, in the [implementation plan](../superpowers/plans/2026-11-16-shell-panels.md).
 
 **Scope diagram:** none of its own. Both panels are regions of the desktop window ([desktop window](desktop-window.md)), drawn by the Electron renderer; the built-in browser and the side workspace's own window are main-process views ([ADR-0021](../adr/0021-side-workspace-and-built-in-browser.md), [containers](../architecture/containers.md)).
@@ -275,3 +280,5 @@ Settled by DIW-900 before any code.
 ## Out of scope
 
 The web client, iPhone, iPad and Android; more than one side workspace; splitting the side workspace into several panes; browser extensions, profiles, bookmarks, sync and password saving; a browser for agents (FR-83); changing how notifications are routed or delivered ([08](../08-notifications.md)).
+
+</details>

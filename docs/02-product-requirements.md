@@ -1,8 +1,22 @@
 # 02 · Product requirements (PRD)
 
-Version 0.2 · Owner: Nasr · Status: accepted Community/Enterprise direction, 2026-11-10
+Version 0.3 · 28 December 2026 · [ADR-0033](adr/0033-diwan.md) governs the target. Older screen references describe capabilities and beta behavior only.
 
 Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks.md) and [screen specs](screens/README.md).
+
+## Current architecture requirements
+
+| Requirement | Contract | Acceptance | Gate |
+|---|---|---|---|
+| FR-120 | [Local and team operation](diwan/system.md) | Reconnect from a cursor and migrate ownership without two writers | G1, G3 |
+| FR-121 | [Distributed supervision](diwan/teams.md) | Resolve or delegate a blocked job while respecting device grants | G3 |
+| FR-122 | [Persistent agents](diwan/runtime.md) | Keep identity across model changes and record explicit reassignment | G4 |
+| FR-123 | [Durable execution](diwan/transfer.md) | Restore confirmed progress and reject stale and duplicate effects | G4 |
+| FR-124 | [Organizational memory](diwan/memory.md) | Keep a verified lesson after offboarding and deny private retrieval | G5 |
+| FR-125 | [User-defined presentation](diwan/workspaces.md) | Replace the shell during a live task without losing drafts or authority | G2 |
+| FR-126 | [Replaceable modules](diwan/registries.md) | Activate and roll back compatible extensions with bounded resources | G1–G5 |
+| FR-127 | [Long sessions](diwan/performance.md) | Publish comparable startup, scale, leak and recovery evidence | G6 |
+| FR-128 | [Migration](diwan/delivery.md) | Prove compatibility and recovery before retiring a beta path | G0–G6 |
 
 ## 1. Scope and delivery
 
@@ -20,10 +34,10 @@ The table below describes the existing foundation delivery scope, not permanent 
 | Diwan Assistant (chat, actions, provider fallback, basic mode) | |
 | Multi-provider agent execution with failover | Training foundation models; mandatory hosted inference |
 | Supervisor (dispatcher + planner agent) | Non-code project management |
-| Policies, approvals, audit | Android app, Windows app |
+| Policies, approvals, audit | Android app |
 | Usage, credits and cost tracking | Billing |
 | Notifications: in-app, push, Telegram, WhatsApp, email, webhook | Slack/Discord (later, via webhook) |
-| Desktop app (macOS), iOS & iPadOS app, web client | Android app — Phase 6, on hold |
+| Desktop app (macOS, Windows and Linux), iOS & iPadOS app, web client | Android app — Phase 6, on hold |
 | Arabic + English built in, full RTL; owner-added languages and custom text ([21](21-languages-and-text.md), planned) | Diwan shipping and maintaining languages other than English and Arabic |
 
 ## 2. Functional requirements
@@ -32,7 +46,7 @@ The table below describes the existing foundation delivery scope, not permanent 
 - **FR-01** Create, rename, archive workspaces (e.g. *Work*, *Home*). Each workspace has a colour, an icon and default policies.
 - **FR-02** Create projects inside a workspace through the New project wizard ([S15](screens/S15-new-project.md)): **new** (Diwan creates the repository), **import** (existing GitHub/GitLab repo) or **local folder**. A project has one primary repository, a default branch, CI, context (summary, stack, commands, environments, sensitive paths, rules), default agents, gate rules and budget. Details: [17 §6](17-first-run-and-project-lifecycle.md).
 - **FR-03** Projects can be paused (no new runs dispatched; running runs finish or pause per policy).
-- **FR-04** Switch workspace/project from the sidebar and from ⌘K.
+- **FR-04** Switch projects through the active style and an accessible command palette.
 
 ### 2.2 Board & work items
 - **FR-05** Work items of type **Epic, Story, Task, Bug**, with title, description, acceptance criteria (checklist), labels, priority (P0–P3), estimate (S/M/L), dependencies, assignee profile (optional), linked branch/PR.
@@ -45,12 +59,12 @@ The table below describes the existing foundation delivery scope, not permanent 
 ### 2.3 Agents, providers & runs
 - **FR-11** Provider accounts: Claude (subscription / API key), OpenAI Codex (subscription / API key), Gemini, opencode, others via adapter. Each has status (Active, Cooling until…, Exhausted, Disabled, Error).
 - **FR-12** Agent profiles: name, role, instructions, skills, allowed tools, provider fallback chain, concurrency limit, budget. Built-in profiles ship for every role in [06](06-agents-and-providers.md).
-- **FR-13** A **run** is one attempt by one agent on one task in an isolated git worktree. Runs stream events (status, activity summary, tool calls, file changes, questions, usage).
+- **FR-13** A logical run binds an agent to a task. Each placement has a fenced attempt with isolated state and ordered events. Preserve beta run identifiers during migration.
 - **FR-14** Live run view: plain-language activity line, progress against acceptance criteria, cost so far, full log, optional live terminal.
 - **FR-15** Controls on a run: pause, resume, stop, redirect (send a message), hand off to another agent.
 - **FR-16** Agents can ask the human a question; the run waits (or continues on other work) until answered from any client or channel.
 - **FR-17** Rate-limit handling: detect limit + reset time, checkpoint, mark the account Cooling, and reassign per the fallback chain and policy.
-- **FR-18** Handoff: every run updates `HANDOFF.md` (done, next, decisions, open questions) and pushes a checkpoint commit; the next agent starts from it.
+- **FR-18** Resume from a verified portable checkpoint. Git commits and HANDOFF.md are supporting evidence for repository tasks. Only publish through authorized actions.
 
 ### 2.4 Supervisor
 - **FR-19** Dispatcher assigns dependency-ready tasks to agent profiles by role match, provider availability, budget, concurrency and WIP limits.
@@ -90,9 +104,9 @@ The table below describes the existing foundation delivery scope, not permanent 
 - **FR-41** Skills registry with scopes (global, workspace, project, agent) compiled to each agent's native format by the runner.
 
 ### 2.11 Clients
-- **FR-42** Desktop (macOS): full product incl. embedded terminals and diff review.
+- **FR-42** Native desktop across macOS, Linux and Windows with terminals, review, user-defined layouts and independent service lifetime.
 - **FR-43** iOS: Home, Inbox, approvals, questions, live runs, board (read + move), usage, key settings, Live Activities, widgets.
-- **FR-44** Web: same React app as desktop minus terminals, responsive to phone width.
+- **FR-44** Responsive React web client shares versioned commands, authorization and presentation semantics. Report unsupported capabilities explicitly.
 - **FR-44a** iPadOS (same app as iOS): sidebar + content layout, multi-column Board with drag and drop, Task detail as split view, Assistant side panel, keyboard shortcuts (⌘K, ⌘J, J/K, A/D), Split View / Stage Manager. No terminal; no agent hosting.
 - **FR-44b** Android phone & tablet (Phase 6, on hold): feature parity with iOS & iPadOS using Material 3 patterns.
 - **FR-45** CLI `diwan`: status, config get/set/explain, approve, pause, logs, policy test.
@@ -175,7 +189,7 @@ Enterprise adds the modules in [23 §3](23-editions-and-commercial-boundary.md#3
 | Area | Requirement |
 |---|---|
 | Latency | Run events visible on desktop < 1 s, on iOS < 2 s after emission |
-| Reliability | No task state lost on crash of runner, server or client; workflows resume |
+| Reliability | Restore acknowledged progress after failure. Expose unsynced work and reconcile uncertain operations before retrying. |
 | Availability | Initial deployment: single node, restart < 1 min, runners reconnect automatically. Distributed authority and HA targets need a separate design; they are not Enterprise entitlements. |
 | Security | See [14](14-security-and-privacy.md): current private deployment controls remain; target Community adds project RBAC and private-network/offline support. High-risk approvals require appropriate authentication. |
 | Accessibility | WCAG AA contrast, keyboard-first desktop, Dynamic Type on iOS, VoiceOver labels |
@@ -212,7 +226,7 @@ These extend FR-64–75; all remain planned runtime work. Each linked domain own
 | FR-81 | Automation presets | Three presets resolve through existing action modes plus mandatory restrictions. [Spec](07-settings-and-policies.md) |
 | FR-82 | Evidence gates | Missing/stale/unsupported required verification blocks completion; bounded waiver is explicit. [Spec](platform/quality-engine.md) |
 | FR-83 | Agent browser tools | Playwright and optional ego-lite share scoped sessions/actions/evidence/cancellation controls. [Spec](platform/quality-and-environments.md#browser-automation-tools) |
-| FR-84 | Neo4j graph | Revision-aware evidence graph projects idempotently from durable jobs; operational work survives graph outage. [Spec](platform/architecture-intelligence.md) |
+| FR-84 | Rebuildable graph | Project revision-scoped evidence into relational edges. Add a graph adapter only when justified. [Spec](diwan/memory.md) |
 | FR-85 | Hybrid retrieval | Exact/vector/graph results preserve permissions, model version, source and uncertainty. [Spec](platform/knowledge-and-retrieval.md) |
 | FR-86 | Database discovery | Secret-safe offline discovery precedes scoped live inspection and schema drift analysis. [Spec](platform/database-studio.md) |
 | FR-87 | Universal file access | Authorised revision/range reads, checked writes, isolated previews and preserved originals. [Spec](platform/documents-and-artifacts.md) |
@@ -237,14 +251,14 @@ These extend FR-64–75; all remain planned runtime work. Each linked domain own
 | FR-106 | Automation interface | Approved in direction 11 November 2026; planned. Scoped, expiring access tokens, a command line, signed outgoing webhooks and a written compatibility rule for the `/v1` API. [Spec](platform/automation-interface.md) |
 | FR-107 | Terminal | Approved in direction 11 November 2026; planned beyond the read-only run transcript. A terminal the owner can open in a project, a run's workspace or on a machine, with their own shell and plugins; its frame stays left to right in every language while Arabic text is typed, joined and ordered correctly; it follows the theme. [Spec](platform/terminal.md) |
 | FR-108 | Companion tools | Direction stated 11 November 2026; packaging undecided. Tools the main app uses, the terminal and the Notch first, also work by themselves: one implementation, no second authority. [Spec](platform/companion-tools.md) |
-| FR-109 | Desktop window and backdrop | Proposed 16 November 2026 from the owner's stated direction; not approved, not built beyond the macOS window buttons. One window design on macOS, Linux and Windows with a single set of window controls in the sidebar; toolbar controls in two displays at one height; a backdrop the owner chooses (Glow, Waves, Plain or an image from their machine, kept on the device). [Spec](platform/desktop-window.md) · [ADR-0020](adr/0020-one-desktop-window-on-every-os.md) |
-| FR-110 | Shell panels: notifications and the side workspace | Proposed 16 November 2026 from the owner's stated direction; not approved, not built. Extends FR-35. A notifications button and a side workspace button in the toolbar. Notifications open in a resizable end-side panel where an item opens its subject and the list can be marked read, archived and cleared, never hiding a request that is waiting. The side workspace shows the built-in browser, the terminal, changes, the other tools and the workspace's own views in tabs; it docks at the side or along the bottom, fills the page area, or opens as its own window. [Spec](platform/shell-panels.md) · [ADR-0021](adr/0021-side-workspace-and-built-in-browser.md) |
-| FR-111 | Project navigation | Proposed 16 November 2026; direction approved by the owner the same day; not approved as a specification, not built. Opening a project turns the sidebar into that project's navigation: Overview, Board, Specifications, Runs, Changes, Files, Database, DevOps, Security, Quality, SEO, Project settings, in groups, each shown only when its screen exists and switchable per project. Hiding a section is not access control and stops nothing. The workspace keeps Home, Board, Agents, Usage and Settings and gains roll-ups. Would replace the project tabs of [10 §2](10-ux-and-information-architecture.md#project-and-agents-tabs). [Spec](platform/project-navigation.md) |
+| FR-109 | Desktop windows | Native system controls, adaptable regions, independent style and theme, safe recovery shell. [Contract](diwan/workspaces.md) |
+| FR-110 | Shell panels | Notifications, browser, terminal and chat may be docked or detached. Keep focus, subscriptions and command authority stable. |
+| FR-111 | Project navigation | Stable project routes, deep links, keyboard launcher and module discovery across all styles. No required sidebar. |
 | FR-112 | SEO for a project | Placeholder, 16 November 2026: the owner named SEO as an area a project should have. No specification; DIW-916 writes it or records that it is dropped. Off by default as a project section ([project navigation](platform/project-navigation.md#sections)) |
 | FR-113 | Headless node and command-line parity | Approved 22 November 2026 (DIW-948); not built. The system is one program that runs with no window, installed as a service, with server, runner and command-line roles; every client reaches it through one API; every API method has a command; services outlive every client ([node service](platform/node-service.md), ADR-0023–0026). Widens FR-106 |
 | FR-114 | Modules | Approved 22 November 2026 (DIW-948); not built. Anyone can add a tool, a provider or a service without rebuilding the platform; one manifest describes every managed component; modules run out of process with scoped, policy-checked access ([modules](platform/modules.md), ADR-0027). Extends FR-96 |
 | FR-115 | System: Processes | Approved 22 November 2026 (DIW-948); not built. See and control every program the platform runs, linked to its project, task and run, including when the node is down ([Processes](platform/system-processes.md), ADR-0028) |
 | FR-116 | System: Resources | Approved 22 November 2026 (DIW-948); not built. Sizes proposed from the hardware for personal use and changeable by the user for every managed component, with enforcement stated per system ([Resources](platform/system-resources.md), ADR-0028) |
 | FR-117 | System: Licences | Approved 22 November 2026 (DIW-948); not built. One place to add and apply a licence the user owns for any licensed component; offline first; expiry deletes nothing ([Licences](platform/system-licences.md), ADR-0028) |
-| FR-118 | Thin desktop shell with measured budgets | Approved 22 November 2026 (DIW-948); not built. The desktop app holds no business logic, ends when its window closes, and is held to launch, memory and frame-rate budgets by the build ([desktop shell](platform/desktop-shell.md), ADR-0029) |
-| FR-119 | The Notch on every desktop system, independent of the desktop app | Approved 22 November 2026 (DIW-948); not built. One interface on macOS, Windows and Linux, in its own process, started by the node, running until the user quits it ([desktop shell](platform/desktop-shell.md#the-notch-process), ADR-0030). Extends the Notch requirements of [22](22-diwan-notch.md) |
+| FR-118 | Thin desktop | Share typed actions and render GPUI workspaces under [measured budgets](diwan/performance.md). Closing views does not stop the service. |
+| FR-119 | Companion | Optional background status and quick actions use the same protected command surface regardless of layout. |

@@ -21,7 +21,7 @@
 - TypeScript strict mode; no `any` in exported APIs.
 - All external input validated with `packages/contracts` Zod schemas.
 - No business logic in clients; clients render server state and call API actions.
-- Pure functions for policy and dispatcher decisions. Workflow side effects run in Temporal activities only; no workflow runs on Temporal yet (DIW-210), so today's run handling is server code with its own tests.
+- Keep policy and dispatcher decisions pure. Journal effects through the workflow boundary and test crash recovery independently of the engine.
 - Every adapter implements the `AgentAdapter` interface and passes the contract test suite.
 - Logs via pino with `runId`, `taskKey`, `workflowId` fields; never log secret values.
 - **Go (the node, `node/`; DIW-952).** One module, `node`, at `node/go.mod`; the language version there is the minor of `.go-version`. Code lives in `node/cmd/<program>` and `node/internal/<area>` as the [migration plan's layout](superpowers/plans/2026-11-21-go-node-migration.md#repository-layout) names them; nothing outside the module imports it. Formatting is `gofmt` and `goimports`, enforced by the linter. Errors are returned, wrapped with `%w` and compared with `errors.Is` / `errors.As`; no `panic` for an expected failure. `pnpm check:go` runs the commands with `GOTOOLCHAIN=local`, so a missing or wrong Go fails instead of being downloaded.
@@ -29,7 +29,7 @@
 - **The schema (`proto/`; DIW-953).** One package per area and version, `app.<area>.v1`, in `proto/app/<area>/v1/`; no name carries the product name (ADR-0022). Every string field declares a `(buf.validate.field).string` rule (a test in `node/internal/api` fails otherwise), and every method's request is checked against its rules before the handler runs. Every method declares who may call it, `(app.options.v1.access)` (public, session or owner; step-up; rate-limited), and the API refuses a method without one to everyone (DIW-958); errors leave as the stable `ApiErrorCode` with an `ApiError` detail. Generated code is committed and never edited: `pnpm proto` regenerates Go, TypeScript, Swift and OpenAPI; `pnpm check:proto` fails when any of it is stale or when the schema breaks what `main` published. `buf/validate` is protovalidate's, vendored (`proto/buf/validate/README.md`). Until `packages/contracts` is retired, the JSON is exactly what it writes: the rules are in `proto/AGENTS.md`, and `node/internal/schema` (Go) and `toContractJson` (TypeScript) write it (DIW-954).
 
 ## 4. UI & i18n
-- Use only components and tokens from `packages/ui` / `packages/tokens` (mirrors the Figma library).
+- Reuse semantic components and tokens under the [workspace style contract](diwan/workspaces.md). Existing packages remain the beta renderer baseline.
 - No hard-coded user-facing strings; keys in `packages/i18n` (`src/locales/en.json`, `src/locales/ar.json`, [13 §4](13-tech-stack.md)). A new string goes in both files in the same commit.
 - Write every string by the rules in [19 · Voice & UI copy](19-voice-and-copy.md): natural English (British spelling), and natural Modern Standard Arabic (no dialect, no word-for-word translation).
 - CSS logical properties only (`margin-inline-start`, never `margin-left`).
@@ -40,7 +40,7 @@
 ## 5. Testing
 - Unit: Vitest next to the code; Go: `_test.go` files next to the code, run with the race detector.
 - Contract: adapters (fake CLI transcripts), API (OpenAPI conformance).
-- Workflow: Temporal test environment with time skipping for cooldowns/timeouts.
+- Workflow tests cover timer advancement, replay, retries and uncertain outcomes for each adapter.
 - E2E: Playwright on desktop/web; XCUITest smoke on iOS.
 
 ## 6. Naming

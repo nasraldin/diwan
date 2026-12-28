@@ -39,11 +39,11 @@ One concept, one name, in both languages. How to write the sentences around thes
 
 | Concept | English | Arabic | Code | Meaning |
 |---|---|---|---|---|
-| Agent | Agent | الوكيل | `agent` | Agent profile: role + instructions + skills + provider chain |
+| Agent | Agent | الوكيل | `agent` | Persistent identity with a versioned profile, skills and scoped memory |
 | Role | Role | الدور | `role` | Planner, Builder, Reviewer, Security, Architect, QA, Docs, Manager, Assistant |
 | Provider | Provider | المزوّد | `provider` | Vendor/tool: Claude, Codex, Gemini, opencode… |
 | Provider account | Account | الحساب | `providerAccount` | One subscription or API key of a provider |
-| Run | Run | التشغيل | `run` | One attempt by one agent on one task |
+| Run | Run | التشغيل | `run` | Logical execution by one agent on one task, possibly across attempts. Beta runs map to attempts. |
 | Runner | Runner | المشغّل | `runner` | Daemon on a machine that executes runs |
 | Adapter | Adapter | المحوّل | `adapter` | Runner plugin that drives one agent CLI/SDK |
 | MCP server | MCP server | خادم أدوات الوكيل | `mcpServer` | The node offering each API method as a tool an agent can call |

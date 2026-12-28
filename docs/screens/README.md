@@ -1,6 +1,8 @@
 # Screen specifications
 
-Each spec defines **purpose, layout, content, components, actions, states and platform differences**. Designs in Figma must match these specs; when a design decision changes a spec, update the spec in the same change.
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
+Use these records to extract actions, states, language requirements and existing implementation evidence. Validate each semantic view across the new styles.
 
 Design order for Phase 0: **S12 → S14 → S15 → S16 → S01 → S02 → S03 → S05 → S04 → S06**, then the rest.
 

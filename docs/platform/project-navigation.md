@@ -1,5 +1,10 @@
 # Project navigation
 
+Follow the [workspace composition contract](../diwan/workspaces.md). Preserve user intent and accessible actions across layouts. Treat the old frame, component coordinates and technology choices as historical evidence.
+
+<details>
+<summary>Earlier design and beta reference · retained for traceability only</summary>
+
 **Status:** Proposed — the owner raised it on 16 November 2026 ("there is no sub sidebar when I click a project") and approved this direction the same day; drawn in the design system; not approved as a specification and not implemented. Community scope. Requirement FR-111. It would replace the *Project and Agents tabs* decision of 11 November in [10 §2](../10-ux-and-information-architecture.md#project-and-agents-tabs) for projects; that page is unchanged until this is approved. Tasks DIW-911–917, in the [implementation plan](../superpowers/plans/2026-11-16-project-navigation.md).
 
 **Scope diagram:** none of its own. This is navigation in the desktop renderer's sidebar ([desktop window](desktop-window.md), [12 §5.1](../12-design-system-and-brand.md#51-sidebar-modes-and-page-layout-desktop)), inside the desktop app of [containers](../architecture/containers.md); the one stored fact is which sections a project shows.
@@ -169,3 +174,5 @@ Settled by DIW-911 before any code.
 ## Out of scope
 
 Reordering or renaming sections; sections per person; a section shared between projects; the content of any section (each has its own specification); iPhone and Android navigation.
+
+</details>

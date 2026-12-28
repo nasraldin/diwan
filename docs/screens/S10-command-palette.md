@@ -1,5 +1,7 @@
 # S10 · Command palette ⌘K
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 **Purpose:** do anything from the keyboard, including natural-language requests.
 
 - Opens centred (560 px), Input with search icon and `esc` Kbd.

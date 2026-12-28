@@ -1,5 +1,7 @@
 # Sharing a run
 
+**[Current contract](../diwan/README.md).** Resolve readers on every stream and export. A shared run never grants access to a personal account. Prior implementation choices below apply only where compatible.
+
 **Status:** approved target requirements (owner, 11 November 2026) for the **export file**; share links are **deferred**. Not implemented. Community scope. Requirement FR-91. Tasks DIW-765–767, and DIW-768 deferred, in the [implementation plan](../superpowers/plans/2026-11-11-run-sharing.md).
 
 **Scope diagram:** [the two ways to share](#the-two-ways-to-share) below. The link route adds a public entry point to the [trust boundaries](../architecture/security.md), boundary B2.

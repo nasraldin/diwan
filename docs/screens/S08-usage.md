@@ -1,5 +1,7 @@
 # S08 · Usage & credits · الاستهلاك
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 **Purpose:** know what was consumed, what remains, and what it bought. FR-38–FR-40.
 
 ## Layout

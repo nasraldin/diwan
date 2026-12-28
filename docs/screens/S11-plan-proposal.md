@@ -1,5 +1,7 @@
 # S11 · Plan proposal review · مراجعة الخطة
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 **Purpose:** accept, edit or reject what the Planner proposes before anything lands on the board. FR-10, action `plan.apply`.
 
 ## Layout

@@ -1,5 +1,11 @@
 # 04 · Domain model
 
+## Target model and compatibility
+
+The [runtime contract](diwan/runtime.md) separates agent identity, profile revision, task, logical run, attempt, grant and lease. One task can have multiple successor runs. Each run can have multiple immutable attempts. Only one epoch can commit a given effect. Map each legacy run to its original attempt without changing external references. A [checkpoint](diwan/transfer.md) belongs to an attempt and references scoped artifacts. A knowledge revision keeps its own ownership and source policy after a run ends.
+
+## Beta schema reference
+
 > **Scope:** these fields describe the existing contract baseline and earlier feature schemas. [ADR-0016](adr/0016-community-and-enterprise.md) adds Community collaboration and engineering capabilities; it does not add their entities to the code. The single-owner restriction remains implemented until a reviewed auth/domain migration replaces it. [Future domain work](#6-community-domain-evolution) is separate below.
 
 Entities, their key fields, and the state machines every client renders. Field names here are the canonical code identifiers (`packages/contracts`).

@@ -1,5 +1,10 @@
 # Target architecture
 
+[ADR-0033](../adr/0033-diwan.md) supersedes the previous target. Use [current diagrams](README.md) for new implementation decisions.
+
+<details>
+<summary>Earlier design and beta reference · retained for traceability only</summary>
+
 > C4 levels 2 and 3 for the **approved target**. Almost everything on this page is **planned**: it shows where the built containers ([containers](containers.md)) are going, so a task can be placed before its code exists. Sources: [03 §2](../03-architecture.md#2-components), [03 §8](../03-architecture.md#8-approved-platform-ownership), [ADR-0002](../adr/0002-temporal-for-orchestration.md), [ADR-0003](../adr/0003-deterministic-dispatcher.md), [ADR-0005](../adr/0005-policy-engine.md), [ADR-0017](../adr/0017-platform-data-and-orchestration.md)–[0019](../adr/0019-evidence-and-platform-automation.md). Related tasks: DIW-201–221, DIW-301, DIW-401–409 and plans P03–P44 ([traceability](traceability.md)).
 
 Solid boxes exist in the source today; dashed boxes are planned. Nothing here is a new service that the documents above do not already name.
@@ -145,3 +150,5 @@ flowchart LR
 ```
 
 The Assistant has no path around the policy engine: a model proposes through a typed tool, and deterministic code commits ([ADR-0019](../adr/0019-evidence-and-platform-automation.md)). A policy change is always Ask.
+
+</details>

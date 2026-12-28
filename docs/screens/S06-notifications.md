@@ -1,5 +1,7 @@
 # S06 · Notifications / Inbox · الإشعارات
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 **Purpose:** one inbox for everything, grouped per task. FR-35–FR-37, [08](../08-notifications.md).
 
 > **Proposed changes (16 November 2026, not approved):** the panel opens from a bell in the toolbar instead of collapsing to a rail, is resizable from 400 to 560, gains an *All* filter, *Today* and *Earlier* headings, and *Archive all* and *Clear all* in its ⋯ menu. A request that is waiting is never archived or cleared. [Shell panels](../platform/shell-panels.md#notifications-panel) (FR-110), DIW-903, DIW-904. This page is unchanged until that is approved.

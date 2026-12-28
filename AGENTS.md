@@ -2,7 +2,7 @@
 
 You are working on **Diwan**, an AI software engineering platform with an open-source Community Edition and optional commercial Enterprise extensions. This file is the single source of agent rules for this repository, whatever tool you run in: `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.cursor/rules/` only point here ([agent governance](docs/engineering/agent-governance.md)). Read it fully before making changes.
 
-Diwan is in its **foundation stage**: nothing is released, and most of the product is still specified, not built. Plans, tasks and designs that prove wrong are corrected, not preserved. That does not license building a different product, or anything a task did not ask for.
+Diwan has a beta and an accepted migration direction. Read [ADR-0033](docs/adr/0033-diwan.md) and the [current architecture](docs/diwan/README.md) first. Preserve working behavior and measure parity. A target or example is never proof of implementation.
 
 ## 1. Read first
 1. [`README.md`](README.md) — what Diwan is.
@@ -33,7 +33,7 @@ Diwan is in its **foundation stage**: nothing is released, and most of the produ
 **While you work:**
 - Work only inside your task branch/worktree. Never push to `main`, never force-push over someone else's work, never merge.
 - One feature per pull request ([engineering standards §6](docs/engineering/engineering-standards.md#6-one-feature-per-pull-request)). Record out-of-scope findings as tasks instead of fixing them on the side.
-- Follow the engineering, secure-development and documentation standards **without shortcuts**: simplest correct change ([engineering standards §2](docs/engineering/engineering-standards.md#2-keep-it-simple)); reuse what exists; no speculative feature, abstraction, option or service. Accepted foundations (PostgreSQL, Temporal, isolated execution, self-hosting) are never swapped for a stand-in.
+- Follow the engineering, secure-development and documentation standards **without shortcuts**: simplest correct change ([engineering standards §2](docs/engineering/engineering-standards.md#2-keep-it-simple)); reuse what exists; no speculative feature, abstraction, option or service. Keep isolated execution, self-hosting and durable recovery. Follow the storage split and open workflow comparison in ADR-0033.
 - Respect accepted ADRs, package boundaries and the contracts other components depend on. An architecture change needs a new ADR; never edit an accepted one.
 - If you change behaviour, update the matching doc and diagram in the same PR. A task is not done while they contradict the code.
 - If a product decision is unclear, or two documents disagree, **ask** (Diwan `ask` tool or PR comment) instead of guessing.
@@ -88,10 +88,10 @@ Package-level commands are in the [README](README.md#more-commands) and each `pa
 - [ ] `HANDOFF.md` final state written, then removed in a final commit before merge.
 
 ## 7. Project facts
-- Language: TypeScript (Node, version in `.nvmrc`) and Go for the node in `node/` (version in `.go-version`), except Swift: the generated packages in `packages/contracts/swift` and `packages/tokens/swift`, and `apps/ios` when it lands.
-- **The node is moving to Go** (accepted 22 November 2026, [ADR-0023](docs/adr/0023-headless-node.md)–[ADR-0025](docs/adr/0025-schema-first-api.md)): the server, the runner and the command line become one Go program with a Protocol Buffers contract, and TypeScript stays for the interface. The Go binary, schema and runner exist. Compose runs the Go API. The desktop connects to the Go node on its own machine (DIW-975). The order of work, and which tasks now continue in the Go node, is in [docs/15](docs/15-roadmap-and-tasks.md#what-to-build-next) and the [migration plan](docs/superpowers/plans/2026-11-21-go-node-migration.md).
-- Package manager: pnpm; build: Turborepo.
-- Workspace: `apps/server` (API), `apps/runner` (machine daemon), `apps/desktop` (Electron app; the node on this Mac is `appnode`); `packages/contracts` (Zod schemas, OpenAPI, Swift client), `api-client` (TypeScript client generated from `proto/`), `policy`, `adapters`, `ui`, `tokens`, `i18n`, `codehosts` (scaffold), `eslint-config` ([containers](docs/architecture/containers.md)).
-- Database: PostgreSQL via Drizzle on the TypeScript server, and via the Go node on this Mac. Orchestration: Temporal. The desktop app does not start a Temporal dev server (the engine is in `node/internal/flows`, see [docs/15](docs/15-roadmap-and-tasks.md#current-implementation-snapshot)).
-- Fonts: Readex Pro (English and Arabic), IBM Plex Mono (code; Latin and numerals only, never Arabic text). Decided 18 November 2026 ([docs/12 §3](docs/12-design-system-and-brand.md#3-typography)); the code ships them since DIW-943, and Settings offers the other bundled Figma font options per device.
-- Design source: Figma library *Diwan — Design System*.
+
+- The [delivery gates](docs/diwan/delivery.md) supersede incompatible tasks. Maintain the Go node, Electron desktop, TypeScript compatibility packages and Protobuf clients until parity and rollback are verified. Current build commands above still apply.
+- New target work uses modular Rust, GPUI on macOS, Windows and Linux, and React for web. Keep platform, provider, storage and presentation dependencies behind tested interfaces. Introduce no speculative service. Benchmark Temporal against Rust/PostgreSQL before selection.
+- Keep identity, profile, run, attempt, device and lease distinct. Persist verified portable state. Fence stale writers, reconcile effects and never transfer personal credentials. Use scoped grants and local enforcement even for AI supervisors.
+- Treat project knowledge as permission-bound evidence. Isolate personal memory, filter before retrieval, recheck before disclosure and test revocation across indexes and caches.
+- For UI, follow [workspace styles](docs/diwan/workspaces.md). Existing Figma frames and screen coordinates are historical. Do not hard-code one shell, put policy in views or give generated layouts execution rights. Test style changes during streaming, protected controls, Arabic and English, themes, keyboard, accessibility, rollback and resource disposal.
+- Update the owning spec, ADR status, requirement, traceability and acceptance evidence together. Keep proposed schemas, performance budgets and measured outcomes separate. Preserve upstream history and the beta user guide.

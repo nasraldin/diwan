@@ -1,5 +1,7 @@
 # 22 · Diwan Notch · شريط ديوان
 
+**Optional companion reference.** [ADR-0033](adr/0033-diwan.md) retains quick controls as an optional client. The historical geometry, process choice and design below do not constrain the main workspace or its replacements.
+
 > **Accepted target, 22 November 2026:** [ADR-0030](adr/0030-standalone-notch-process.md) decides that the Notch runs as its own process, started by the node, with the same interface on macOS, Windows and Linux. The views specified here do not change.
 
 ## Purpose

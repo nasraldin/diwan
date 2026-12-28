@@ -1,5 +1,7 @@
 # S14 · Workspace overview · نظرة عامة على مساحة العمل
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 **Purpose:** the home of a workspace. During setup it hosts the **setup checklist**; afterwards it is the workspace dashboard. Spec of the checklist logic: [17 §5](../17-first-run-and-project-lifecycle.md).
 
 ## Layout — setup state (desktop)

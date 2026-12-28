@@ -1,5 +1,13 @@
 # Architecture diagrams
 
+## Current target diagrams
+
+- [System and authority boundaries](../diwan/system.md)
+- [Fenced transfer between runners](../diwan/transfer.md)
+- [Presentation layers and style preview](../diwan/workspaces.md)
+
+## Baseline diagrams and earlier proposals
+
 > **Status:** added 11 November 2026 (PR #49), drawn from the source at that date. The text docs stay the specification: [03](../03-architecture.md) for components and flows, [04](../04-domain-model.md) for entities, [14](../14-security-and-privacy.md) for security. When a diagram and a doc disagree, the doc wins and the diagram is fixed.
 
 Each diagram marks what exists:

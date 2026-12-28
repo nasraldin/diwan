@@ -1,5 +1,10 @@
 # App shells, the screen pattern, and the names every file shares
 
+Follow the [workspace composition contract](../diwan/workspaces.md). Preserve user intent and accessible actions across layouts. Treat the old frame, component coordinates and technology choices as historical evidence.
+
+<details>
+<summary>Earlier design and beta reference · retained for traceability only</summary>
+
 **Status:** Proposed. The design is drawn and published in the Figma library (17–18 November 2026); nothing here is in code. Tasks DIW-932–947 ([plan](../superpowers/plans/2026-11-17-app-shells-and-names.md)).
 
 **Scope diagram:** none of its own. The shells are presentation in the Electron renderer and, later, the web client ([containers](../architecture/containers.md)); they add no component, store or interface.
@@ -183,3 +188,5 @@ Owner, 17 November 2026:
 ## Out of scope
 
 The window, backdrop and toolbar rules ([desktop window](desktop-window.md)); the panels ([shell panels](shell-panels.md)); the project level of the sidebar ([project navigation](project-navigation.md)); the character art and the notch ([22](../22-diwan-notch.md)).
+
+</details>

@@ -1,5 +1,7 @@
 # Managed execution environments
 
+**[Current contract](../diwan/README.md).** Reauthorize destination environments before restoring any project state. Separate placement from agent identity. Prior implementation choices below apply only where compatible.
+
 **Status:** approved target requirements; not implemented. Community scope. This specification does not claim runtime support.
 
 **Scope diagram:** [platform feature scope](../architecture/platform-features.md#execution-environments). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).

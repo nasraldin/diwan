@@ -1,5 +1,7 @@
 # S27 · System status, first run with the service, and members · حالة النظام والأعضاء
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 > **Status: proposed, planned.** Requirements FR-113 ([node service](../platform/node-service.md)) and FR-118 ([desktop shell](../platform/desktop-shell.md)); members follow [collaboration and authority](../platform/collaboration-and-authority.md) and [ADR-0018](../adr/0018-node-authority-and-isolated-execution.md). Not built. Design is task DIW-995; code is DIW-1007 and DIW-1008.
 
 **Purpose:** the small surfaces that a headless system needs so that a person always knows whether it is running, can start and stop it, and can let other people in.

@@ -1,5 +1,7 @@
 # S01 · Home · الرئيسية
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 **Purpose:** answer *"what needs me right now?"* in under five seconds. Implements FR-35, US-02, P6.
 
 ## Layout (desktop 1440)

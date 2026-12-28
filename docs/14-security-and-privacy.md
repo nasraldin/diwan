@@ -1,5 +1,11 @@
 # 14 · Security & privacy
 
+## Distributed trust boundaries
+
+[Team authorization](diwan/teams.md) governs unattended actions. [Checkpoint transfer](diwan/transfer.md) requires a fresh destination grant, fenced writes and reconciliation. [Memory policy](diwan/memory.md) follows derived content through offboarding and restore. Treat [agent-created layouts](diwan/workspaces.md) as untrusted input with no authority over identity, secrets or approvals. Test all four boundaries together at G6.
+
+## Beta controls
+
 > **Scope:** the existing owner/session, runner and transport controls below remain the current baseline. [ADR-0016](adr/0016-community-and-enterprise.md) broadens the target to teams and disconnected installations; it does not relax these controls or implement a new trust model. New requirements are in [Community and Enterprise security direction](#community-and-enterprise-security-direction).
 
 Diwan executes code-writing agents with access to repositories and credentials. Security is a product feature, not an add-on.
@@ -45,7 +51,7 @@ The opt-in file store replaces each key in one rename and removes its temporary 
 | Exposed control plane | No public ports; Tailscale only; every route except health, sign-in and first-run setup needs an owner session (§3) |
 | A web page in the owner's browser calls the local API (cross-site WebSocket hijacking, DNS rebinding) | Server refuses any `Origin` not in `APP_ALLOWED_ORIGINS` and any `Host` that is not loopback, the listen address or in `APP_ALLOWED_HOSTS` ([03 §2.1](03-architecture.md)). Embedded, Temporal's HTTP API accepts only its own loopback `Host` and the Web UI is off |
 | Another local process (an agent, a tool racing the owner on first launch) creates the owner on the embedded API over 127.0.0.1 | Embedded, the server always asks for the setup code (`requireSetupCode`); only the app window gets it, over the sender-checked IPC bridge (§3) |
-| **Residual risk (accepted, tracked):** a process of the same macOS user talks to the embedded Temporal dev server on 127.0.0.1 and starts, signals or terminates workflows, or reads the embedded Postgres password from the data folder | The Temporal dev server has no authentication: `temporal server start-dev` (CLI 1.10.0) offers no TLS or authorizer flags and listens on TCP only, so a real control needs a custom Temporal build (follow-up below). Today: loopback only (tested), random ports, data folder 0700. The control that closes it is runner-side: agents run sandboxed without access to the control plane's loopback ports or the data folder (DIW-402). Follow-up proposal: mTLS (per-install CA in the data folder) on a Temporal server built with `go.temporal.io/server`, or Diwan's workers as the only client through a Unix socket |
+| Legacy embedded development services exposed to local processes | Earlier packaging had localhost risks. Re-evaluate actual listeners and file permissions per build. The beta desktop does not start a Temporal development server. |
 | Malicious dependency added by agent | `deps.add` Ask; Security review on dependency changes |
 | Supply chain of adapters/CLIs | Pinned versions per runner; contract tests before upgrade |
 | Relabelled safety controls or malicious text (custom text, imported language files) *(planned)* | Protected keys, validator (no markup, no bidi overrides, size limits), `language.change` Ask 🔒, built-in labels on remote approval buttons, audit + revert, fixed-text *Use built-in text* switch — [21 §9](21-languages-and-text.md) |
@@ -107,7 +113,7 @@ Decided in [ADR-0015](adr/0015-runner-identity-and-channel.md).
 
 ## 5. Desktop app signing
 
-The packaged app ([03 §2.7b](03-architecture.md)) signs every Mach-O in it (Electron, the vendored Node.js and Temporal CLI, the Postgres programs and libraries) with the hardened runtime. Each program gets only the entitlements it was shown to need (`apps/desktop/src/packaging/entitlements.ts`, plists in `apps/desktop/build/entitlements/`):
+Verify code signing for every executable actually shipped by the selected distribution. Preserve the historical entitlement matrix below as a compatibility reference. Re-evaluate entitlements for the native desktop before release.
 
 | Program | Developer ID build | Ad-hoc build adds | Why |
 |---|---|---|---|

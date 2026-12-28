@@ -1,5 +1,7 @@
 # Node service
 
+**[Current contract](../diwan/README.md).** Maintain the Go node during staged Rust migration. Use one authority per project and preserve headless operation. Prior implementation choices below apply only where compatible.
+
 **Status:** Proposed specification. The owner agreed the direction on 20–21 November 2026 and accepted the architecture records on 22 November. Community scope. Requirement FR-113. Decisions [ADR-0023](../adr/0023-headless-node.md), [ADR-0024](../adr/0024-go-for-the-node.md), [ADR-0025](../adr/0025-schema-first-api.md), [ADR-0026](../adr/0026-replaceable-engines.md) (accepted targets). The [task register](../15-roadmap-and-tasks.md#headless-node-go-core-and-one-api-21-november-2026) records the merged ports and the completed desktop cutover. The [migration plan](../superpowers/plans/2026-11-21-go-node-migration.md) gives the acceptance cases for DIW-948–978.
 
 **Scope diagram:** [node architecture](../architecture/node-architecture.md).
@@ -110,7 +112,7 @@ The stores cover the whole installation. These RPCs require an unlocked owner or
 
 ## Open decisions
 
-1. Whether Temporal runs inside the node on a personal installation: decided by DIW-949.
+1. Use the [workflow comparison](../diwan/delivery.md) before adopting a runtime. Personal installs have no mandatory external workflow service.
 2. Whether the event stream uses the schema's streaming method or stays on WebSocket: decided by DIW-950.
 3. The service's default scope on Windows and Linux (user or machine): decided in DIW-970 (22 November 2026): the user on Linux (and macOS), the machine on Windows, as its own virtual account; see *How it is installed*.
 

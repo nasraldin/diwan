@@ -1,5 +1,7 @@
 # 21 · Languages & text · اللغات والنصوص
 
+Apply these language and mixed-direction requirements to every [style and renderer](diwan/workspaces.md), including generated layouts and the recovery shell. Historical type and frame choices do not restrict styles.
+
 > **Status: accepted, planned** ([ADR-0012](adr/0012-owner-languages-and-custom-text.md)). This changes the v1 scope in [02](02-product-requirements.md) ("Other languages" moves from out of scope to *owner-added*). Not built yet: design is DIW-018 (desktop done, see [S17](screens/S17-languages.md)); code is DIW-512 – DIW-516 in [15](15-roadmap-and-tasks.md). Built: the validator, `context.json`, the ICU subset and the format fixture (DIW-512).
 
 Diwan ships two **built-in languages**, English and Arabic, designed in Figma and fully tested. This doc lets the owner do three more things, everywhere Diwan shows text (desktop, web, iOS, CLI, notifications on every channel):

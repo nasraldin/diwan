@@ -16,7 +16,7 @@ The desktop example validates the draft before saving. The maximum number of con
 |---|---|
 | Fixed schedules | Specified: drift check daily, catch-up and retro ([03 §2.2](../03-architecture.md#22-workflow-engine-temporal)) |
 | Schedules or triggers the owner defines | Not specified |
-| Durable timers | Temporal is the chosen engine ([ADR-0002](../adr/0002-temporal-for-orchestration.md)); no workflow runs on it yet |
+| Durable timers | Persist timers across restart. Compare workflow adapters under [the recovery gates](../diwan/delivery.md). |
 
 ## What it adds
 

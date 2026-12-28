@@ -1,5 +1,7 @@
 # 19 · Component coverage and screen ownership
 
+**Historical component inventory.** New implementations measure [semantic action and style parity](diwan/workspaces.md) across renderers. Prior component names and coordinates document beta work only.
+
 Task `DESIGN-REFINE` · audited 2026-10-29. This maps the documented product to the live Figma library; it is not a claim that every screen or interaction is implemented.
 
 ## What belongs where

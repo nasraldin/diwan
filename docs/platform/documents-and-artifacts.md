@@ -1,5 +1,7 @@
 # Documents, files and artifacts
 
+**[Current contract](../diwan/README.md).** Scope deduplication and derived indexes to authorized readers. Verify artifact integrity before checkpoint acknowledgement. Prior implementation choices below apply only where compatible.
+
 **Status:** accepted Community scope; not implemented as a general file workspace. Requirement FR-71. [Edition boundary](../23-editions-and-commercial-boundary.md).
 
 **Scope diagram:** [platform feature scope](../architecture/platform-features.md#files-documents-and-database-studio). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).

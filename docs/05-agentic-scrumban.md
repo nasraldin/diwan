@@ -1,5 +1,7 @@
 # 05 · Agentic Scrumban workflow
 
+Apply [supervisor authority](diwan/teams.md) to every board transition. A blocked attempt pauses only dependent work. Preserve review independence when changing models and keep board events linked to the logical run and its attempts.
+
 Diwan's way of working combines:
 
 - **Kanban** — continuous flow, visible columns, WIP limits;

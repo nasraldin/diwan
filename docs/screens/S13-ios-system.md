@@ -1,5 +1,7 @@
 # S13 · iOS system surfaces
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 ## Push notifications
 - Categories: `APPROVAL` (Approve, Deny), `QUESTION` (Reply — text input), `FAILURE` (Retry, Open), `UPDATE` (Open).
 - Thread identifier = task key, so iOS groups per task.

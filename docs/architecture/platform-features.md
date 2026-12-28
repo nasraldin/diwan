@@ -1,5 +1,7 @@
 # Platform feature scope
 
+**Baseline reference.** [Organizational memory](../diwan/memory.md) uses relational edges first. Historical graph and workflow choices are superseded.
+
 > One diagram per approved platform domain, showing its boundary, the components involved and what it depends on. **Everything here is planned**: each specification in [`docs/platform/`](../platform/) is an approved target with no runtime code. Sources: those specifications, [ADR-0017](../adr/0017-platform-data-and-orchestration.md)–[0019](../adr/0019-evidence-and-platform-automation.md) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). The specification wins where a diagram differs.
 
 Each diagram names the plan tasks that build it. The [traceability map](traceability.md#platform-plan-tasks) lists every task.

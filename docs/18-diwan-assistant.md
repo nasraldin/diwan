@@ -1,5 +1,7 @@
 # 18 · Diwan Assistant · مساعد ديوان
 
+The Assistant may propose [workspace redesigns](diwan/workspaces.md), explain blockers and request [supervisor intervention](diwan/teams.md). Commands always pass through the same authorization boundary. Assistant access does not expose personal memory.
+
 > **Product scope:** the Assistant, local-model support, routing and basic mode belong to Community. This feature remains planned. [ADR-0016](adr/0016-community-and-enterprise.md) broadens its audience to teams; future queries and actions must use the caller’s project membership and authority, not assume that every caller is the installation owner.
 
 The Assistant is Diwan's own agent — the one you talk to. It is the user-facing side of the **Manager** role ([06](06-agents-and-providers.md)).

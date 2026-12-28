@@ -1,5 +1,13 @@
 # 15 · Roadmap & tasks
 
+## Active direction
+
+| Task | Outcome and acceptance | Size | Status |
+|---|---|---|---|
+| DIW-1016 | Record the owner’s architecture review. Align requirements, decisions, agent rules, migration, knowledge, execution and customizable layouts. Verify links, diagrams and registry coverage. No implementation dependency. | M | Documentation in review · [traceability](architecture/traceability.md) |
+
+[ADR-0033](adr/0033-diwan.md) and [G0–G6](diwan/delivery.md) supersede old sequencing. Preserve beta maintenance and evidence. Re-scope unbuilt Go-only, Electron-only, mandatory Neo4j or fixed-frame tasks before assigning them. No implementation task is closed by this record.
+
 Each phase ends with something usable daily. Task IDs (`DIW-###`) become the first items on Diwan's own board once Phase 2 ships (P10 — build it with itself).
 
 Legend: **S** ≤ ½ day · **M** ≤ 2 days · **L** must be split before work starts. FR/US references point to [02](02-product-requirements.md).
@@ -92,9 +100,11 @@ None of the phase tasks listed above is **Done**. DIW-102, DIW-104, DIW-105 and 
 
 ## What to build next
 
-The order below follows from the dependencies that are written down. The owner approved it on 11 November 2026.
+Start with [G0 baseline fixtures](diwan/delivery.md). Branch into the headless Rust contract and GPUI slice after capturing beta behavior. Follow the authority, transfer, memory and integrated release gates. Split each into independently reviewed tasks with evidence.
 
-**Current order as of 17 December 2026.** [ADR-0023](adr/0023-headless-node.md) through [ADR-0032](adr/0032-member-roles.md) put new backend work in Go. DIW-701–702 and DIW-948–960 are Done. The desktop cutover merged in [PR #131](https://github.com/nasraldin/diwan/pull/131). [DIW-965](superpowers/plans/2026-11-21-go-node-migration.md#diw-965-runs) and [DIW-975](superpowers/plans/2026-11-21-go-node-migration.md#diw-975-the-desktop-app-uses-the-node-on-its-own-machine) have acceptance evidence. The steps below describe dependencies. Approval and completion are recorded in the task rows.
+### Historical sequencing before ADR-0033
+
+**Prior order as of 17 December 2026.** [ADR-0023](adr/0023-headless-node.md) through [ADR-0032](adr/0032-member-roles.md) put new backend work in Go. DIW-701–702 and DIW-948–960 are Done. The desktop cutover merged in [PR #131](https://github.com/nasraldin/diwan/pull/131). [DIW-965](superpowers/plans/2026-11-21-go-node-migration.md#diw-965-runs) and [DIW-975](superpowers/plans/2026-11-21-go-node-migration.md#diw-975-the-desktop-app-uses-the-node-on-its-own-machine) have acceptance evidence. The steps below describe dependencies. Approval and completion are recorded in the task rows.
 
 1. **DIW-977 prerequisites are complete.** The [desktop client migration](superpowers/plans/2026-11-21-go-node-migration.md#diw-976-the-desktop-main-process-uses-the-generated-client) now covers run controls, runner management, token isolation and event recovery after sleep.
 2. **Retire the TypeScript backend incrementally (DIW-977).** DIW-964, 966, 967, 974 and 976 are Done. Keep each reference implementation until its cases have parity evidence or a documented disposition. Kubernetes installation (DIW-978) is a separate proposal.

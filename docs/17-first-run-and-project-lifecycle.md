@@ -1,5 +1,7 @@
 # 17 · First run & project lifecycle
 
+First run offers personal or team placement and a private workspace style preview. Defer provider authentication until needed. Require explicit device sharing. See [system boundaries](diwan/system.md) and [styles](diwan/workspaces.md).
+
 > **Scope:** A1–B3 and the single-owner account describe the current foundation flow. The adopted product also includes Community teams and distributed project authority ([ADR-0016](adr/0016-community-and-enterprise.md)). Those onboarding paths need new designs; the existing wizard does not create team membership or Enterprise configuration.
 
 How Diwan goes from a fresh install to agents working on a real repository — and how Diwan **owns** each project's repository, clones and folders from then on.

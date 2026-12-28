@@ -1,5 +1,7 @@
 # How well agents do
 
+**[Current contract](../diwan/README.md).** Attribute outcomes by agent, skill, model, runtime and device. Preserve a single budget across attempts. Prior implementation choices below apply only where compatible.
+
 **Status:** approved in direction by the owner on 11 November 2026 (lifecycle gap G8); not implemented. Community scope. Requirement FR-102. Tasks DIW-840–842, in the [implementation plan](../superpowers/plans/2026-11-11-lifecycle-gaps.md). The open decisions at the end are settled in each task before code.
 
 **Scope diagram:** [from the record to a suggestion](#from-the-record-to-a-suggestion) below; it reads the same run and event data as [data ownership](../architecture/data.md#who-owns-which-data).

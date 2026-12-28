@@ -1,5 +1,7 @@
 # Components
 
+**Baseline reference.** Use [the modular architecture](../diwan/system.md) for new work.
+
 > C4 level 3. The modules inside the three containers that hold the logic. Sources: `apps/server/src`, `apps/runner/src`, `apps/desktop/src/node`, `packages/policy/src`, and [03 §2](../03-architecture.md#2-components).
 
 ## API server (`apps/server`)

@@ -4,10 +4,7 @@
 
 ## 1. Concepts
 
-- **Provider** — a tool/vendor that can execute coding work: Claude Code, OpenAI Codex, Gemini CLI, opencode, and others later (Antigravity when it offers a headless mode).
-- **Provider account** — one way to pay for a provider: a subscription (e.g. Claude Max) or an API key.
-- **Agent profile** — *who* does the work: a role, instructions, skills, tool permissions and an ordered **provider chain**.
-- **Run** — one profile working on one task through one provider account on one runner.
+Use [persistent identities](diwan/runtime.md), [scoped team grants](diwan/teams.md) and [portable state](diwan/transfer.md). A provider supplies inference. A runtime manages a session. A runner executes on a device. A profile pins instructions and skills. A logical run can span multiple attempts. Earlier adapter names and provider chains below describe beta mappings and candidate routing preferences only.
 
 ## 2. Built-in agent profiles
 
@@ -83,7 +80,7 @@ Once a turn's result is in and no question is open, the adapter closes stdin and
 
 ## 5. Handoff contract (`HANDOFF.md`)
 
-Kept at the repository root of the task branch, rewritten by every run:
+For repository work this human-readable note accompanies the structured checkpoint. A commit alone cannot transfer the execution ledger. Example for a task branch follows.
 
 ```markdown
 # Handoff · AJR-142 · Add booking cancellation endpoint
@@ -118,10 +115,10 @@ The runner refuses to finish a run without a checkpoint commit and an updated `H
 | Rate limit | Adapter `rate_limited` event (parsed limit message, HTTP 429, CLI exit code) | Account → Cooling until `resetAt`; policy `provider.fallback` |
 | Auth failure | Adapter `error{auth}` | Account → Error; Critical notification; fallback |
 | Budget hit | Usage roll-up crosses budget | Policy `budget.exceed` |
-| Stall | No events for `agents.stallTimeout` (default 10 min) | Nudge → restart from checkpoint → Failed |
+| Stall | Task-specific progress timeout | Diagnose, bound repair attempts and transfer or escalate |
 | Runner offline | Heartbeat lost 60 s | Run → Paused; may continue on another runner from checkpoint |
 
-Fallback picks the next **Active** account in the profile chain. For Reviewer, it skips providers equal to the Builder's provider unless none remain.
+Filter candidates by permission, capability, remaining budget, user routing mode and reviewer independence before ranking. Wait or escalate when no eligible reviewer exists. Reconcile uncertain operations before any retry.
 
 ## 7. Usage & credits
 

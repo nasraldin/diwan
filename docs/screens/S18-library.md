@@ -1,5 +1,7 @@
 # S18 · Library · المكتبة
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 > **Status: approved, planned** ([FR-95](../platform/activity-and-library.md#the-library-fr-95), owner, 11 November 2026). Not built. Desktop design partly done in DIW-802: see *Design* at the end, including what is not designed yet.
 
 **Purpose:** find any file Diwan holds: what the owner attached, what runs produced and what was exported, each with where it came from.

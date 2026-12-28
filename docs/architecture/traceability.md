@@ -1,5 +1,21 @@
 # Traceability
 
+## DIW-1016 · Architecture transition
+
+[ADR-0033](../adr/0033-diwan.md) sets the direction. The following are planned checks, with implementation status tracked separately.
+
+| Requirement | Contract | Acceptance | Gate |
+|---|---|---|---|
+| FR-120 | [Local and team operation](../diwan/system.md) | Reconnect from a cursor and migrate ownership without two writers | G1, G3 |
+| FR-121 | [Distributed supervision](../diwan/teams.md) | Resolve or delegate a blocked job while respecting device grants | G3 |
+| FR-122 | [Persistent agents](../diwan/runtime.md) | Keep identity across model changes and record explicit reassignment | G4 |
+| FR-123 | [Durable execution](../diwan/transfer.md) | Restore confirmed progress and reject stale and duplicate effects | G4 |
+| FR-124 | [Organizational memory](../diwan/memory.md) | Keep a verified lesson after offboarding and deny private retrieval | G5 |
+| FR-125 | [User-defined presentation](../diwan/workspaces.md) | Replace the shell during a live task without losing drafts or authority | G2 |
+| FR-126 | [Replaceable modules](../diwan/registries.md) | Activate and roll back compatible extensions with bounded resources | G1–G5 |
+| FR-127 | [Long sessions](../diwan/performance.md) | Publish comparable startup, scale, leak and recovery evidence | G6 |
+| FR-128 | [Migration](../diwan/delivery.md) | Prove compatibility and recovery before retiring a beta path | G0–G6 |
+
 > From architecture to tests: which component a feature lives in, which plan and tasks build it, and where its evidence is. Use it to place a task before you start ([AGENTS.md §3](../../AGENTS.md#3-how-to-work)). Sources: the [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-snapshot), the [phase tables](../15-roadmap-and-tasks.md#phase-overview) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). `pnpm check:governance` fails if a platform task has no row here.
 
 The chain is: **requirement** (FR, US in [02](../02-product-requirements.md)) → **decision** ([ADR](../adr/README.md)) → **specification** → **plan** → **task** ([15](../15-roadmap-and-tasks.md)) → **test and evidence**.

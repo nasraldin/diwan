@@ -1,5 +1,7 @@
 # S09 · Settings & policies · الإعدادات
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 **Purpose:** control autonomy, routing and preferences at the right scope, with full transparency. [07](../07-settings-and-policies.md).
 
 ## Approved change: a modal, and new sections

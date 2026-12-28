@@ -1,5 +1,7 @@
 # S03 · Task detail · تفاصيل المهمة
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 **Purpose:** everything about one work item, with the next action obvious.
 
 ## Layout (desktop side sheet 640 px, expandable to full)

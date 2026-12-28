@@ -1,0 +1,31 @@
+# Delivery gates and migration
+
+[Diwan](README.md) · FR-128 · Proposed sequence after DIW-1016
+
+## Starting point
+
+At [1482ecb](https://github.com/nasraldin/diwan/tree/1482ecbcd8885e1dc1f4690e249eee0cd3824896), the Go node includes API, auth, runner, adapters, runs, local lifecycle and a workflow boundary. Its process supervisor manages services. It does not establish a team AI supervisor. The Electron renderer, TypeScript compatibility packages, schema and beta installation guides remain useful. [Current evidence](../15-roadmap-and-tasks.md#current-implementation-snapshot) and [parity inventory](../engineering/diw-977-parity.md) remain the starting fixtures. Do not infer cross-provider continuity from a local checkpoint.
+
+## Incremental rollout
+
+Each gate needs a separately scoped implementation task with tests, recorded failures, owner review and rollback evidence before promotion. No gate below has shipped through this documentation change.
+
+| Gate | Depends on | Deliver and prove | Rollback |
+|---|---|---|---|
+| G0 · Baseline | DIW-1016 | Capture auth, event ordering, approvals, run control, CLI, worktree and backup fixtures on all systems. Record beta performance and current gaps. | Preserve pinned beta artifacts and a verified restore. |
+| G1 · Core | G0 | Add Rust domain and transport compatibility tests. Run read-only comparisons against Go. Demonstrate offline SQLite start, replay and cancellation. | Route reads back to Go. Never shadow real effects. |
+| G2 · Presentation | G0, stable view contract | GPUI vertical slice with an actual run, keyboard approvals, streaming and two structurally different styles. Prove all four and a removable fifth before desktop cutover. | Keep the beta client compatible and restore safe layout. |
+| G3 · Team | G1 | PostgreSQL authority, scoped members, enrolled runners, grants, budgets, approvals, audit and service leadership. Verify revocation, isolation and supervisor takeover. | Stop new assignments, drain leases, restore prior ownership explicitly. |
+| G4 · Runtime | G3 | Native and CLI adapters, checkpoints, reconciliation, sandbox fallback and transfer across models and OS. Pass the transfer fixtures. | Fence attempts, pin original adapter and restore verified state. |
+| G5 · Intelligence | G3 | Capture evidence, permission-bound retrieval, versioning and departure. Test deletion, index rebuild and offline policy. | Disable retrieval and rebuild from retained authorized records. |
+| G6 · Release | G2, G4, G5 | Run the integrated scenario, parity matrix, security review, restore drill, scale and soak tests. Stage opt-in cohorts before changing defaults. | Revert compatible clients and service versions. For incompatible data use a tested reverse migration or restore and reconcile the journal first. |
+
+## Required experiments
+
+Compare Temporal with a Rust/PostgreSQL workflow implementation behind the same interface. Use identical DAGs, timers, retry storms, cancellation, human waits, upgrades, crash replay, outage and backup fixtures. Measure correctness first, then resource use, operational complexity, throughput, p95 recovery and personal packaging. Record the winner in an ADR. No production dual dispatch.
+
+Compare GPUI to the existing client with identical data, native text input, RTL, assistive technology, driver coverage and long sessions. Document any failed platform and mitigation. A replacement requires a new decision. Do not retire Go, Electron, TypeScript packages, tests or historical contracts merely because a target was selected.
+
+## End-to-end release witness
+
+Start on macOS, observe from Windows and recover on Linux. Deny a privileged prompt. Keep a sibling task running. Interrupt after a remote write but before its receipt. Restore on a different provider, reconcile the write once and reject stale source output. Approve from an authorized identity, validate tests independently, preserve an eligible lesson and remove the member. Verify private data is absent. Switch styles during the run, then reset a broken style offline. Attach traces with redacted IDs, versioned inputs, timings and final state assertions.

@@ -1,5 +1,7 @@
 # 07 · Settings & policies
 
+[Team grants](diwan/teams.md) constrain existing action modes. Resolve every scope on the server and runner at execution time. A layout preference cannot make an approval implicit. Deny absent grants and invalidate approvals on changed inputs.
+
 > **Target requirement:** every setting and permission must be enforced by the system — never only written into an agent's prompt. The pure engine in `packages/policy` is implemented, but applications do not yet call it. Workflow gates, ApprovalWorkflow, policy management UI/API and full runner-side enforcement remain planned ([implementation snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot)).
 
 ## 1. One settings model, every client
@@ -142,10 +144,10 @@ checkPolicyChange(change, ctx, rules)  // apply · decide (policy.change) · ref
 
 Enforced at two layers:
 
-1. **Workflow layer** — Temporal workflows call `decide` before every step; `ask` creates an Approval and waits for a signal.
+1. **Workflow layer** — Workflow adapters call `decide` before every step; `ask` creates an Approval and waits for a signal.
 2. **Runner layer** — policies are compiled into each agent's native controls: Claude Code hooks and permission rules, Codex sandbox/approval mode, command allow/deny lists, path guards in the worktree wrapper. A blocked tool call returns the reason to the agent.
 
-Starts as a small TypeScript rules engine; Cedar is the upgrade path if rules grow complex (ADR-0005).
+Keep the TypeScript policy engine as a compatibility fixture. Verify decision parity before enabling a replacement.
 
 ## 7. Approvals
 

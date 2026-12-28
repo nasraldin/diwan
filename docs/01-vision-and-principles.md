@@ -2,6 +2,8 @@
 
 ## Vision
 
+Diwan keeps project work independent of any one person, device, model or interface. Start privately, share selected capabilities and keep verified knowledge with the project. Each person can choose or generate a complete workspace layout. [Current architecture](diwan/README.md)
+
 > Give developers and teams a complete AI software engineering platform they can run themselves: plan the work, delegate to agents, understand the code, test the result and deliver it with evidence.
 
 A *diwan* (ديوان) was the office where the work of the state was recorded, assigned and decided. Diwan does the same for AI coding agents: work is registered on a board, assigned to the right agent, tracked to completion, and brought to you for the decisions that matter.
@@ -37,10 +39,10 @@ The current code still has one owner per server. Team access, shared project aut
 
 ## Principles (rules we never break)
 
-### P1 · Agents are disposable, state is not
-The board, git and the handoff note are the source of truth. An agent session can die, run out of credits or be replaced at any moment without losing work. **Every run must leave a checkpoint commit and an updated `HANDOFF.md`.**
+### P1 · Persistent identities and replaceable execution
+The project owns confirmed checkpoints, evidence and decisions. Preserve agent identity across model and device changes. Reassignment records a different agent. Expose unsynced work and reconcile uncertain effects before retrying.
 
-### P2 · The supervisor is deterministic code
+### P2 · Flexible supervision with deterministic enforcement
 Assignment, concurrency, retries, failover and budgets are decided by the dispatcher (plain code + workflow engine). LLMs are called for *judgement* — planning, re-planning, triage, summaries — and their output is data that the dispatcher validates.
 
 ### P3 · Autonomy is explicit and enforced
@@ -71,11 +73,11 @@ Use Diwan to build Diwan as its capabilities become usable. Once the board and s
 
 - Making Community a trial, charging for ordinary collaboration or requiring Enterprise to complete an engineering workflow.
 - Replacing Git or inventing check results. Code hosts and CI remain authoritative for their records; work-system sync has explicit field authority and supports migration into Diwan.
-- Writing its own coding agent or model. Diwan orchestrates existing agents.
+- Training a foundation model. Diwan supports its own native agent loop alongside third-party tools.
 - A general-purpose project-management tool for non-code work.
-- Promising every tool or client on every operating system at once. macOS remains the first desktop target; broader desktop support needs its own platform evidence.
+- Claiming desktop parity without evidence on macOS, Windows and Linux.
 - Android before Phases 0–5 are complete — native Android (phone + tablet) is planned as Phase 6, on hold ([ADR-0010](adr/0010-ipad-and-android.md)).
 
 ## Approved platform direction
 
-Start with a complete autonomous installation; connect other nodes under one explicit project authority when needed. Agents develop, build and test in managed isolated environments by default. Persistent project work survives agent/guest failure. PostgreSQL and Temporal remain core; Neo4j provides evidence-backed architecture/project knowledge. A model proposes actions and explains impact; deterministic services enforce permissions, ownership and verification. See [ADR-0017](adr/0017-platform-data-and-orchestration.md), [ADR-0018](adr/0018-node-authority-and-isolated-execution.md) and [ADR-0019](adr/0019-evidence-and-platform-automation.md).
+Follow [ADR-0033](adr/0033-diwan.md). Rust and GPUI are the migration targets. Personal operation uses SQLite, teams use PostgreSQL. Durable execution is mandatory and the workflow implementation remains open. Use the [delivery gates](diwan/delivery.md) before retiring working paths.

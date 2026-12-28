@@ -1,5 +1,7 @@
 # 23 · Community and Enterprise
 
+The [current Community baseline](diwan/README.md) includes distributed execution, supervisor assignment, project memory and user-defined layouts. Enterprise extensions cannot gate safety, portability or ordinary team use.
+
 **Decision:** accepted by Nasr on 2026-11-10; [ADR-0016](adr/0016-community-and-enterprise.md). This is the product boundary, not a list of released features. The [implementation snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot) records what exists today.
 
 Diwan has two editions built on the same platform. Community gives developers and teams the tools to plan, build, test and deliver software with AI agents. Enterprise adds the controls an organisation needs to operate Diwan across departments and installations.

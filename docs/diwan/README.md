@@ -1,0 +1,33 @@
+# Diwan · ديوان
+
+**Target architecture · DIW-1016** · [Decision](../adr/0033-diwan.md) · [Beta implementation](../15-roadmap-and-tasks.md#current-implementation-snapshot) · [Delivery gates](delivery.md)
+
+A project should keep moving when a contributor leaves, a laptop sleeps or a provider fails. People choose which agents to share and how to work. Diwan owns the project record, validates every action and preserves evidence. A model can plan or advise. A person can intervene.
+
+## Start with one task
+
+A backend agent on a member's Mac requests permission midway through a change. The supervisor checks progress and permitted alternatives. If no local alternative works, the scheduler restores the last confirmed changes on an eligible Linux sandbox. A second member sees the same task from Windows in a different layout. A reviewer checks the diff and tests. After the original member leaves, the project retains the verified fix and loses access to that member's resources.
+
+| Read in order | Questions answered |
+|---|---|
+| [System boundaries](system.md) | What runs locally, centrally and on a shared device? |
+| [Team operations](teams.md) | Who can assign, approve, intervene and recover? |
+| [Agent runtime](runtime.md) | Which identity, model, skills and permissions apply? |
+| [Transfer protocol](transfer.md) | What survives a crash, and how do we prevent duplicate writes? |
+| [Knowledge and privacy](memory.md) | What can the next agent learn, and what stays private? |
+| [Workspace styles](workspaces.md) | How can a user or agent replace the whole interface? |
+| [Registry catalogue](registries.md) | Where do extensions fit without duplicating state? |
+| [Measurement protocol](performance.md) | How do we detect slowing down over weeks? |
+| [Delivery and verification](delivery.md) | What gets built first and when can the beta retire? |
+
+## Status and scope
+
+The owner accepted team operation, autonomous recovery, shared memory and user-controlled presentation. The previous runtime review is recorded in full as a design baseline. Protocol details and numerical goals require validation. Examples use synthetic data. No diagram here claims implementation.
+
+Community includes personal and self-hosted team operation, sharing, isolation, supervision, knowledge, portability, styles and verification without paid infrastructure or commercial scale caps. Enterprise can extend fleet administration, SSO, governance, reporting and support under [the edition contract](../23-editions-and-commercial-boundary.md). Capability limits are technical or policy based. Cloud inference and third-party tools can incur provider charges.
+
+Keep coding workspaces, visual workflows and team operations as independent modules on the same project model. Board, editor, diff, terminal, chat, knowledge, approvals, QA and deployment may appear together or separately. Adding a module must not require rebuilding the scheduler or rewriting each style.
+
+## Keeping decisions
+
+Record each new agreement in the owning specification, link the requirement and verification task, and state what remains open. Supersede structural decisions through an ADR. Preserve contrary evidence and previous releases. A screen, experiment, proposal or benchmark target cannot establish shipping status. Old numbered contracts and compatibility plans apply only where compatible with ADR-0033.

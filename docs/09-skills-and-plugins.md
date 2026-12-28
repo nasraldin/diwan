@@ -1,5 +1,7 @@
 # 09 · Skills & plugins
 
+[Runtime skills](diwan/runtime.md) stay independent of models. Validate [module registrations](diwan/registries.md) before activation. Keep executable extensions separate from declarative [workspace styles](diwan/workspaces.md).
+
 ## 1. Goal
 
 Write a skill, rule or MCP configuration **once** and have every agent that should use it receive it in its own native format.

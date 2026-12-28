@@ -1,5 +1,7 @@
 # S19 · Project security · أمان المشروع
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 > **Status: approved in direction, planned** ([FR-97](../platform/project-security.md)). Not built. Desktop design partly done in DIW-816: see *Design* at the end, including what is not designed yet.
 
 **Purpose:** see whether the project is safe to release: what was found, what holds the release, and which checks ran.

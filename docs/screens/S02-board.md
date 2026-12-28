@@ -1,5 +1,7 @@
 # S02 · Board · اللوحة
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 **Purpose:** see and steer the flow of work in one project. Implements FR-05–FR-10, [05](../05-agentic-scrumban.md).
 
 ## Layout (desktop)

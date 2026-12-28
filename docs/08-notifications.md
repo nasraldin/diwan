@@ -1,5 +1,7 @@
 # 08 · Notifications
 
+Route actionable blockers to the assigned supervisor and authorized substitutes. Deduplicate notifications by task, attempt and cause. A notification is never authorization. Expire stale actions after [transfer](diwan/transfer.md).
+
 ## 1. Model
 
 ```

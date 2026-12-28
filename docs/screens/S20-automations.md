@@ -1,5 +1,7 @@
 # S20 · Automations · الأتمتة
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 > **Status: approved in direction, planned** ([FR-98](../platform/automations.md)). Not built. Desktop design partly done in DIW-821: see *Design* at the end, including what is not designed yet.
 
 **Purpose:** see and control work that starts by itself: schedules and events, what they did, and what stopped them.

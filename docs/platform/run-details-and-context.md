@@ -1,5 +1,7 @@
 # Run details and context usage
 
+**[Current contract](../diwan/README.md).** Keep one timeline across attempts. Label local pending changes separately from confirmed progress. Prior implementation choices below apply only where compatible.
+
 **Status:** approved target requirements (owner, 11 November 2026); not implemented. Community scope. Requirement FR-90. Tasks DIW-758–764, in the [implementation plan](../superpowers/plans/2026-11-11-run-details-and-context.md).
 
 **Scope diagram:** [how the data flows](#how-the-data-flows) below; it extends [starting a run](../architecture/scenarios.md#3-starting-a-run-on-a-local-folder-built) and the [runner components](../architecture/components.md#runner-appsrunner).
