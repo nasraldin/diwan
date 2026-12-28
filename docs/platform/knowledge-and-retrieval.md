@@ -8,7 +8,7 @@
 
 Exact/full-text search, semantic retrieval and graph traversal answer different questions. Exact search finds symbols/paths; vectors retrieve related concepts; bounded edge traversal follows evidence-backed relationships. All results name project/repository/revision and source permissions. The supervisor explains evidence and uncertainty rather than treating similarity as dependency proof.
 
-Keep embeddings linked to canonical source/graph entities and model/configuration versions. Changing models invalidates incompatible vectors and schedules a rebuild. pgvector on PostgreSQL is the proposed semantic backend, not an installed dependency. SQLite is the personal store with FTS5. Apply [memory scope and deletion rules](../diwan/memory.md) to every derivative.
+Keep embeddings linked to canonical source/graph entities and model/configuration versions. Changing models invalidates incompatible vectors and schedules a rebuild. pgvector on PostgreSQL is the proposed semantic backend, not an installed dependency. Use FTS5 with SQLite and PostgreSQL FTS where the [preset](../diwan/setup.md) uses PostgreSQL. Apply [memory scope and deletion rules](../diwan/memory.md) to every derivative.
 
 Support prepared local embedding models for offline semantic search and explicitly optional external providers. No model available means exact search and available graph queries still work; do not claim semantic results exist. Imported documents and private branches enter retrieval only under their own access scope.
 

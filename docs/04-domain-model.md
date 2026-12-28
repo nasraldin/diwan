@@ -1,5 +1,7 @@
 # 04 · Domain model
 
+[Installation state](diwan/lifecycle.md) separates a template revision, user overrides, mandatory policy, resolved plan and observed runtime. A project keeps its ID across preset and graph changes. Agent identity, authority epoch and style selection have separate lifetimes.
+
 ## Target model and compatibility
 
 The [runtime contract](diwan/runtime.md) separates agent identity, profile revision, task, logical run, attempt, grant and lease. One task can have multiple successor runs. Each run can have multiple immutable attempts. Only one epoch can commit a given effect. Map each legacy run to its original attempt without changing external references. A [checkpoint](diwan/transfer.md) belongs to an attempt and references scoped artifacts. A knowledge revision keeps its own ownership and source policy after a run ends.

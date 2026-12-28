@@ -2,6 +2,21 @@
 
 ## Current target diagrams
 
+### Installation and configuration · ADR-0035
+
+| Question | Diagram |
+|---|---|
+| How do I start or join a team? | [First launch](../diwan/setup.md#first-launch) |
+| Which starting point fits my work? | [Six presets and Custom](../diwan/setup.md#choose-a-preset) |
+| Which settings can I change? | [Defaults, overrides and policy](../diwan/setup.md#what-a-preset-actually-changes) |
+| How do imports, AI and packages enter the same flow? | [Six configuration features](../diwan/setup.md#six-configuration-features) |
+| Which module manages each step? | [Twelve responsibilities](../diwan/lifecycle.md#who-owns-a-change) |
+| When does the graph start and stop? | [Neo4j on demand](../diwan/lifecycle.md#when-does-neo4j-run) |
+| How does Diwan react to pressure? | [Hardware and resources](../diwan/lifecycle.md#hardware-and-resource-pressure) |
+| Can I change deployments safely? | [Migration and rollback](../diwan/lifecycle.md#change-configuration-without-starting-over) |
+
+### Architecture and execution
+
 - [Primary Neo4j and lightweight Relational Graph projections](../diwan/graph.md#data-flow)
 
 - [System and authority boundaries](../diwan/system.md)

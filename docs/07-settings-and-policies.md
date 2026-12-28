@@ -1,5 +1,7 @@
 # 07 · Settings & policies
 
+The [installation preset](diwan/setup.md) supplies editable component defaults. It is independent of FR-81 automation settings and workspace style. Persist versioned overrides, show value provenance, recheck policy on apply and use [migration controls](diwan/lifecycle.md) for stateful changes.
+
 [Team grants](diwan/teams.md) constrain existing action modes. Resolve every scope on the server and runner at execution time. A layout preference cannot make an approval implicit. Deny absent grants and invalidate approvals on changed inputs.
 
 > **Target requirement:** every setting and permission must be enforced by the system — never only written into an agent's prompt. The pure engine in `packages/policy` is implemented, but applications do not yet call it. Workflow gates, ApprovalWorkflow, policy management UI/API and full runner-side enforcement remain planned ([implementation snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot)).

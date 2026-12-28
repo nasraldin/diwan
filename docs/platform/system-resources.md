@@ -1,5 +1,7 @@
 # System › Resources
 
+Use the [adaptive resource flow](../diwan/lifecycle.md#hardware-and-resource-pressure) for automatic adjustments inside approved limits. Distinguish runtime pressure responses from persistent configuration changes.
+
 For [managed Neo4j](../diwan/graph.md), report process memory, heap, page cache, transaction limits, concurrent queries, disk and backlog separately. Remote endpoints expose only permitted telemetry. Lightweight graph tables share the authority database budget.
 
 **Status:** Proposed — required by the owner on 21 November 2026 ("the user has full control over everything he runs, so he can size it to the hardware he has, from the first day"); not approved as a specification and not built. Community scope. Requirement FR-116. Decision [ADR-0028](../adr/0028-system-tools.md) (accepted target, 22 November 2026). Tasks DIW-988–989, in the [modules and System plan](../superpowers/plans/2026-11-21-modules-and-system-tools.md).
@@ -26,7 +28,7 @@ Each component declares, in its manifest ([modules](modules.md#the-manifest)):
 
 - At setup the node reads the machine: memory, processor cores, free disk, and GPU where present.
 - It proposes a size for every component from its default rule, keeps headroom for the machine's own use, and shows the total.
-- Three presets change everything together: lighter, balanced and more capable. Balanced is the default.
+- [Six editable installation presets and Custom](../diwan/setup.md) replace the old three-way installation sizing choice. Personal Balanced is the initial personal selection. Per-component overrides remain independent of autonomy and workspace style.
 - The sizes for a personal installation are set from measurement, not guessed; the third migration spike measures the knowledge graph, which is the heaviest service.
 - The proposal is re-offered, never applied silently, when the hardware changes.
 
@@ -34,7 +36,7 @@ Each component declares, in its manifest ([modules](modules.md#the-manifest)):
 
 - Any value can be changed, for one component or by preset, from every client and the command line.
 - Below a component's minimum: refused, with the minimum shown.
-- A total above the hardware: warned, and allowed if the user confirms.
+- Warn about soft overcommit and explain the projected peak. Reject combinations that violate hard minimums, safety rules or platform limits.
 - A change that needs a restart says so and offers to restart now or at the next start.
 - Concurrency (how many agents, environments or builds run at once) is a resource like the others and is set here.
 

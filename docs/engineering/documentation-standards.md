@@ -1,6 +1,6 @@
 # Documentation standards
 
-[ADR-0033](../adr/0033-diwan.md), its [graph amendment](../adr/0034-knowledge-graph.md) and the [Diwan index](../diwan/README.md) govern current direction. Prior ADRs remain immutable. Older plans, screenshots and design handoffs preserve evidence only where their choices have been superseded. Keep active decisions, beta facts, open experiments and measured results distinguishable.
+[ADR-0033](../adr/0033-diwan.md), its [graph amendment](../adr/0034-knowledge-graph.md), [installation decision](../adr/0035-installation-presets.md) and the [Diwan index](../diwan/README.md) govern current direction. Prior ADRs remain immutable. Older plans, screenshots and design handoffs preserve evidence only where their choices have been superseded. Keep active decisions, beta facts, open experiments and measured results distinguishable.
 
 > **Status:** adopted 11 November 2026 (PR #49). How Diwan's documents, diagrams and tasks are organised, which one wins when two disagree, and what their statuses mean. The quality bar for a change is in [engineering standards](engineering-standards.md).
 

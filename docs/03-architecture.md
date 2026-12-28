@@ -6,6 +6,7 @@
 
 | Concern | Target specification |
 |---|---|
+| Setup and managed components | [Preset selection](diwan/setup.md) and [lifecycle engine](diwan/lifecycle.md) |
 | Components, transports and data ownership | [System diagram and contracts](diwan/system.md) |
 | Supervision and autonomous recovery | [Team operations](diwan/teams.md) |
 | Persistent identity and runtime | [Agent runtime](diwan/runtime.md) and [transfer sequence](diwan/transfer.md) |

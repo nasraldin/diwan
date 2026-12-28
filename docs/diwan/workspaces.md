@@ -36,7 +36,7 @@ flowchart TB
 | Studio | استديو | `builtin.studio` | Build and compare changes in a project tree, tabs, editor splits and terminals |
 | Marsad | مرصد | `builtin.marsad` | Supervise work with persistent navigation, filters, project health and approvals |
 
-Preselect Majlis on first use. Never reset an existing preference on upgrade. Onboarding, Settings → Appearance → Workspace style and the quick switcher read one registry. Localize labels and keep selection by stable ID across language changes. Theme, scale and geometry are independent. Resolve the active style in order of safe mode, temporary preview, project override, device preference, personal default, then Majlis. Suggestions never change preferences. Sync portable preferences by revision, resolve conflicts by diff or fork and clamp geometry after display changes.
+Preselect Majlis on first use independently of [installation presets](setup.md). Changing the active preset must not reset a style, draft or layout. Never reset an existing preference on upgrade. Onboarding, Settings → Appearance → Workspace style and the quick switcher read one registry. Localize labels and keep selection by stable ID across language changes. Theme, scale and geometry are independent. Resolve the active style in order of safe mode, temporary preview, project override, device preference, personal default, then Majlis. Suggestions never change preferences. Sync portable preferences by revision, resolve conflicts by diff or fork and clamp geometry after display changes.
 
 ## Install a style from an agent
 

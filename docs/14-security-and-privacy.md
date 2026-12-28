@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+Treat [configuration imports, AI proposals and packages](diwan/setup.md#six-configuration-features) as untrusted. Verify provenance, target hardware, effective permissions, current policy and artifact integrity before activation. Keep secrets in local or approved stores. Offline verification must fail closed on invalid or missing artifacts. Never take ownership of discovered external services implicitly.
+
 ## Distributed trust boundaries
 
 [Team authorization](diwan/teams.md) governs unattended actions. [Checkpoint transfer](diwan/transfer.md) requires a fresh destination grant, fenced writes and reconciliation. [Memory policy](diwan/memory.md) follows derived content through offboarding and restore. Treat [agent-created layouts](diwan/workspaces.md) as untrusted input with no authority over identity, secrets or approvals. Test all four boundaries together at G6.

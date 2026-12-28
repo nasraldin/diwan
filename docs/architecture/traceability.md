@@ -2,7 +2,7 @@
 
 ## DIW-1016 · Architecture transition
 
-[ADR-0033](../adr/0033-diwan.md) sets the direction with [ADR-0034](../adr/0034-knowledge-graph.md) governing the graph. The following are planned checks, with implementation status tracked separately.
+[ADR-0033](../adr/0033-diwan.md) sets the direction with [ADR-0034](../adr/0034-knowledge-graph.md) governing the graph and [ADR-0035](../adr/0035-installation-presets.md) governing presets and activation. The following are planned checks, with implementation status tracked separately.
 
 | Requirement | Contract | Acceptance | Gate |
 |---|---|---|---|
@@ -16,6 +16,13 @@
 | FR-126 | [Replaceable modules](../diwan/registries.md) | Activate and roll back compatible extensions with bounded resources | G1–G5 |
 | FR-127 | [Long sessions](../diwan/performance.md) | Publish comparable startup, scale, leak and recovery evidence | G6 |
 | FR-128 | [Migration](../diwan/delivery.md) | Prove compatibility and recovery before retiring a beta path | G0–G6 |
+| FR-129 | [Installation presets](../diwan/setup.md) | Offer six editable presets plus Custom. Preselect Personal Balanced and Majlis. Allow Lite with Neo4j. | G1, G2 |
+| FR-130 | [Component lifecycle](../diwan/lifecycle.md) | Validate dependencies, ownership, scheduled and on-demand startup, idle drain and rollback. | G1, G5 |
+| FR-131 | [Adaptive resources](../diwan/lifecycle.md) | Explain hardware recommendations and reduce optional work under pressure. | G1, G6 |
+| FR-132 | [Configuration migration](../diwan/lifecycle.md) | Dry run and restore compatible authority, placement and graph changes without duplicate writers. | G3, G6 |
+| FR-133 | [Portable preferences](../diwan/setup.md) | Save custom presets, export and import without secrets, enforce organization settings. | G2, G3 |
+| FR-134 | [Assisted changes](../diwan/setup.md) | Review AI suggestions and marketplace components through the same permission checks. | G4, G6 |
+| FR-135 | [Offline installation](../diwan/setup.md) | Validate a complete platform-specific bundle without contacting a public service. | G6 |
 
 > From architecture to tests: which component a feature lives in, which plan and tasks build it, and where its evidence is. Use it to place a task before you start ([AGENTS.md §3](../../AGENTS.md#3-how-to-work)). Sources: the [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-snapshot), the [phase tables](../15-roadmap-and-tasks.md#phase-overview) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). `pnpm check:governance` fails if a platform task has no row here.
 

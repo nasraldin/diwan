@@ -1,5 +1,7 @@
 # 10 · UX & information architecture
 
+See [first launch](diwan/setup.md#first-launch) for guided and custom setup. A hardware recommendation is separate from the default. Offer Majlis independently of the preset. Preview resource impact and migration before applying changes.
+
 ## Interaction model
 
 Use [workspace styles](diwan/workspaces.md) for all new work. A screen defines an intent, semantic actions, accessible state and evidence. Its position is chosen per user. Provide four distinct starting layouts and private agent-generated alternatives, with live preview, versioning, rollback and a trusted recovery path.

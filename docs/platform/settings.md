@@ -1,5 +1,7 @@
 # Settings
 
+Expose the base preset, effective values, overridden and locked fields, running state, resource limits and a preview before changes. See [setup](../diwan/setup.md) and [component lifecycle](../diwan/lifecycle.md).
+
 **[Current contract](../diwan/README.md).** Workspace styles are personal preferences. Identity, approvals and device sharing remain independent of view configuration. Prior implementation choices below apply only where compatible.
 
 **Status:** approved target requirements (owner, 11 November 2026); not implemented beyond what each table marks as built. Community scope. Requirement FR-93. Tasks DIW-776–801 and DIW-814, in the [implementation plan](../superpowers/plans/2026-11-11-settings.md). It changes the layout of [S09](../screens/S09-settings.md) from a page to a modal and adds the sections S09 lacks; the settings model itself ([07 §1–§2](../07-settings-and-policies.md#1-one-settings-model-every-client)) is unchanged.

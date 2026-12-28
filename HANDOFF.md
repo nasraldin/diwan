@@ -6,7 +6,11 @@ Recorded the architecture transition in [ADR-0033](docs/adr/0033-diwan.md) and t
 
 [ADR-0034](docs/adr/0034-knowledge-graph.md) restores Neo4j as the primary knowledge graph from the first delivery. Relational Graph remains the lightweight option. [Operations and acceptance](docs/diwan/graph.md) cover managed and remote deployments. No graph comparison is required. Workflow evaluation remains separate.
 
+[ADR-0035](docs/adr/0035-installation-presets.md) adds [six presets plus Custom](docs/diwan/setup.md), six configuration features and [component lifecycles](docs/diwan/lifecycle.md). Personal Balanced starts with Majlis and Neo4j on demand. Lite can enable Neo4j explicitly. Eight diagrams are indexed in [Architecture](docs/architecture/README.md).
+
 ## Evidence
+
+The installation update passed governance, 44 tests, 105 Mermaid syntax checks and formatting. Coverage includes seven setup choices, six configuration features, twelve module responsibilities and FR-129 through FR-135 in both requirements and traceability.
 
 Governance and link checks, 44 governance tests, 97 Mermaid diagrams and formatting passed for the graph documentation update. The local coverage check found 36 memory views, 48 agent views and matching FR-120 through FR-128 in requirements and traceability. The tool suite passed 130 with one skip. Use the PR for final verification status.
 

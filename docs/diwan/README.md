@@ -1,6 +1,6 @@
 # Diwan · ديوان
 
-**Target architecture · DIW-1016** · [Decision](../adr/0033-diwan.md) · [Graph amendment](../adr/0034-knowledge-graph.md) · [Beta implementation](../15-roadmap-and-tasks.md#current-implementation-snapshot) · [Delivery gates](delivery.md)
+**Target architecture · DIW-1016** · [Decision](../adr/0033-diwan.md) · [Graph amendment](../adr/0034-knowledge-graph.md) · [Installation decision](../adr/0035-installation-presets.md) · [Beta implementation](../15-roadmap-and-tasks.md#current-implementation-snapshot) · [Delivery gates](delivery.md)
 
 A project should keep moving when a contributor leaves, a laptop sleeps or a provider fails. People choose which agents to share and how to work. Diwan owns the project record, validates every action and preserves evidence. A model can plan or advise. A person can intervene.
 
@@ -10,6 +10,8 @@ A backend agent on a member's Mac requests permission midway through a change. T
 
 | Read in order | Questions answered |
 |---|---|
+| [First launch and presets](setup.md) | What does Personal Balanced start, and how do I customize Lite? |
+| [Component lifecycle](lifecycle.md) | How do services wake, adapt, migrate and recover? |
 | [System boundaries](system.md) | What runs locally, centrally and on a shared device? |
 | [Team operations](teams.md) | Who can assign, approve, intervene and recover? |
 | [Agent runtime](runtime.md) | Which identity, model, skills and permissions apply? |
@@ -31,4 +33,4 @@ Keep coding workspaces, visual workflows and team operations as independent modu
 
 ## Keeping decisions
 
-Record each new agreement in the owning specification, link the requirement and verification task, and state what remains open. Supersede structural decisions through an ADR. Preserve contrary evidence and previous releases. A screen, experiment, proposal or benchmark target cannot establish shipping status. Old numbered contracts and compatibility plans apply only where compatible with ADR-0033 as amended by ADR-0034.
+Record each new agreement in the owning specification, link the requirement and verification task, and state what remains open. Supersede structural decisions through an ADR. Preserve contrary evidence and previous releases. A screen, experiment, proposal or benchmark target cannot establish shipping status. Old numbered contracts and compatibility plans apply only where compatible with ADR-0033 as amended by ADR-0034 and ADR-0035.

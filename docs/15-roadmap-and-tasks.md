@@ -4,9 +4,9 @@
 
 | Task | Outcome and acceptance | Size | Status |
 |---|---|---|---|
-| DIW-1016 | Record the owner’s architecture review. Align requirements, decisions, agent rules, migration, knowledge, execution and customizable layouts. Verify links, diagrams and registry coverage. No implementation dependency. | M | Documentation in review · [traceability](architecture/traceability.md) |
+| DIW-1016 | Record the owner’s architecture review. Align requirements, decisions, agent rules, migration, knowledge, execution, customizable layouts and installation presets. Verify links, diagrams and registry coverage. No implementation dependency. | M | Documentation in review · [traceability](architecture/traceability.md) |
 
-[ADR-0033](adr/0033-diwan.md), [ADR-0034](adr/0034-knowledge-graph.md) and [G0–G6](diwan/delivery.md) supersede old sequencing. Re-scope unbuilt Go-only, Electron-only and fixed-frame tasks. DIW-992 and P28 start with Neo4j. Personal Lite stays independent of external services. No graph comparison is pending. No implementation task is closed by this record.
+[ADR-0033](adr/0033-diwan.md), [ADR-0034](adr/0034-knowledge-graph.md), [ADR-0035](adr/0035-installation-presets.md) and [G0–G6](diwan/delivery.md) supersede old sequencing. Re-scope unbuilt Go-only, Electron-only and fixed-frame tasks. DIW-992 and P28 start with Neo4j. Personal Balanced is the new personal default. Lite stays independent of external services by default and supports explicit Neo4j selection. No graph comparison is pending. No implementation task is closed by this record.
 
 Each phase ends with something usable daily. Task IDs (`DIW-###`) become the first items on Diwan's own board once Phase 2 ships (P10 — build it with itself).
 
@@ -101,6 +101,8 @@ None of the phase tasks listed above is **Done**. DIW-102, DIW-104, DIW-105 and 
 ## What to build next
 
 Start with [G0 baseline fixtures](diwan/delivery.md). Branch into the headless Rust contract and GPUI slice after capturing beta behavior. Follow the authority, transfer, memory and integrated release gates. Split each into independently reviewed tasks with evidence.
+
+Track FR-129–135 through the [installation acceptance matrix](diwan/lifecycle.md#delivery-checks). Reuse DIW-985 for managed services and DIW-988–989 for resource controls. Validate [all six configuration features](diwan/setup.md#six-configuration-features) before broad rollout.
 
 ### Historical sequencing before ADR-0033
 

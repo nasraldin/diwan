@@ -1,5 +1,7 @@
 # 24 · Extensions and distributions
 
+[Component distribution](diwan/setup.md#six-configuration-features) includes reviewed marketplace packages and verified offline bundles. Distinguish a portable installer from a settings export and a project backup. Apply [lifecycle controls](diwan/lifecycle.md) to activation, independent updates and removal.
+
 Follow the [registry contracts](diwan/registries.md) for optional modules. A [style](diwan/workspaces.md) is declarative. Executable plugins use the separately reviewed extension boundary.
 
 **Status:** accepted architecture requirements, not an implemented extension host or licence system. See [ADR-0016](adr/0016-community-and-enterprise.md) and the [edition boundary](23-editions-and-commercial-boundary.md).

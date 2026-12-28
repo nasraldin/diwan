@@ -1,5 +1,7 @@
 # Modules
 
+Resolve manifests before loading optional components. Inspect compatibility and ownership, then stage and verify independent upgrades. See [setup](../diwan/setup.md) and [component lifecycle](../diwan/lifecycle.md).
+
 **[Current contract](../diwan/graph.md).** Register Neo4j as primary from the first graph milestone. Declare managed, remote or lightweight placement in the manifest. Start and stop only services owned by this installation. Check adapter compatibility before activation.
 
 **Status:** Proposed — direction stated by the owner on 21 November 2026; not approved as a specification and not built. Community scope; Enterprise modules use the same mechanism from the commercial repository ([24](../24-extensions-and-distributions.md)). Requirement FR-114. Decision [ADR-0027](../adr/0027-modules-and-component-manifest.md) (accepted target, 22 November 2026). Tasks DIW-979–985 and DIW-992–994, in the [modules and System plan](../superpowers/plans/2026-11-21-modules-and-system-tools.md). It builds on [extensions](extensions.md), which stays the specification of agent content.

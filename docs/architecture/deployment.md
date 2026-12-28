@@ -1,5 +1,7 @@
 # Deployment
 
+For the target deployment options see [placement and setup](../diwan/setup.md) and [verified transitions](../diwan/lifecycle.md#change-configuration-without-starting-over). The existing Compose and beta paths below describe their own versions.
+
 **Baseline reference.** See [target topology](../diwan/system.md) for personal and team placement.
 
 > Where each container runs. Sources: [03 §2.7a–b](../03-architecture.md#27a-embedded-control-plane-appsdesktopsrccontrol-plane-diw-107), [03 §5](../03-architecture.md#5-deployment-personal), [`deploy/README.md`](../../deploy/README.md), [ADR-0015](../adr/0015-runner-identity-and-channel.md), [ADR-0018](../adr/0018-node-authority-and-isolated-execution.md).

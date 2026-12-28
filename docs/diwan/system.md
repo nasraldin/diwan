@@ -22,9 +22,11 @@ flowchart TB
 
 | Installation | Authority and storage | Disconnection |
 |---|---|---|
-| Personal | A local background service owns SQLite WAL, files and local search. No external service required. | Local tasks, search and control continue. Local inference needs a local model. Cloud requests wait. |
+| Personal | Personal Balanced, Lite and Local AI default to SQLite WAL. Personal Pro defaults to PostgreSQL. One local authority manages work and files. | Local tasks continue with local dependencies. Remote services report loss of connectivity. |
 | Team | Self-hosted service owns PostgreSQL, artifacts and the scheduling epoch. Desktop caches authorized projections. | Queue drafts with base revisions. Stop privileged effects on lease or permission expiry. Never elect a laptop as a second authority. |
-| Enterprise | Same protocols with tenant isolation, SSO and administration extensions | Apply tenant residency and offline policy even during failover. |
+| Distributed | PostgreSQL authority, fenced leadership and scoped worker pools | Disconnected workers obey lease expiry. Preserve one writer per effect scope. |
+
+Enterprise adds tenant governance independently of deployment. See [presets](setup.md) and the [lifecycle engine](lifecycle.md) for explicit settings and migration.
 
 Promotion from personal to team freezes source writes, exports a versioned project manifest, maps principals, checks artifact digests and counts and imports into a staging namespace. Verify access and replay before switching the authority pointer. Abort to the old authority on mismatch. Revoke old writers before enabling the new authority. Keep private memory out of the export.
 
@@ -46,7 +48,7 @@ Start as modular Rust libraries plus separately restartable service, UI and runn
 - Rust, Tokio for bounded asynchronous work, Rayon for CPU jobs, Axum for network endpoints, Reqwest for HTTP, Serde for data formats, tracing with OpenTelemetry export. Avoid blocking UI and async executor threads.
 - Preserve Protobuf/Connect compatibility against [the schema](../../proto/). Use Unix sockets or Windows named pipes locally. Evaluate gRPC for workers while keeping existing clients interoperable. Use HTTP and WebSocket or SSE for remote views. Native SDK, CLI and MCP call the same authorized commands.
 - React and TypeScript for web. Native desktop via GPUI. Keep mobile, messaging and companion clients independently deliverable. Evaluate alacritty_terminal, portable-pty and Tree-sitter behind terminal and syntax interfaces.
-- Follow [graph placement](graph.md) from the first implementation. The authority manages the Neo4j connection for team clients. Personal Lite uses SQLite graph tables. Provision remote access only by explicit configuration.
+- Follow [graph placement](graph.md) from the first implementation. The authority manages the Neo4j connection for team clients. Managed Neo4j wakes on demand by default. Personal Lite uses SQLite graph tables unless customized. Provision remote access only by explicit configuration.
 - PostgreSQL transactional outbox first. Evaluate NATS JetStream for measured fan-out pressure. Store artifacts in scoped local storage or S3-compatible storage. Derived indexes are rebuildable. No mandatory Redis, Kafka, Kubernetes or separate vector database.
 - Support a single-machine install, Docker Compose for teams and optional Kubernetes for fleets. Test encrypted backup and restore including policy, audit, artifact references, schema and keys under separate custody. Restore into isolation, verify integrity, revoke stale sessions and fence all old leases before serving traffic.
 

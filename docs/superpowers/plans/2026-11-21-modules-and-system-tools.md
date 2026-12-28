@@ -173,7 +173,7 @@ Dashed tasks belong to other plans. After DIW-979, the registry-only parts (DIW-
 
 **Acceptance cases**
 
-- At setup, sizes are proposed from the machine's hardware with headroom, and the total is shown; the three presets change every component together.
+- At setup, sizes are proposed from the machine's hardware with headroom, and the total is shown; the [approved presets](../../diwan/setup.md) support individual overrides. Verify [pressure recovery](../../diwan/lifecycle.md#hardware-and-resource-pressure) and enforce hard safety constraints.
 - A value below a minimum is refused; a total above the hardware is warned; a change needing a restart says so.
 - Linux control groups and Windows job objects enforce a memory limit in a test that exceeds it; on macOS the component's own setting is applied and the over-limit action fires.
 - The view states which enforcement applies on this machine.

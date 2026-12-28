@@ -1,5 +1,7 @@
 # 09 · Skills & plugins
 
+Use the [Component Marketplace](diwan/setup.md#six-configuration-features) to review providers, engines, plugins and styles. Apply the same publisher, integrity, compatibility and permission checks to online and offline packages. A style cannot install executable extensions.
+
 [Runtime skills](diwan/runtime.md) stay independent of models. Validate [module registrations](diwan/registries.md) before activation. Keep executable extensions separate from declarative [workspace styles](diwan/workspaces.md).
 
 ## 1. Goal

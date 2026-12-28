@@ -1,6 +1,6 @@
 # 17 · First run & project lifecycle
 
-First run offers personal or team placement and a private workspace style preview. Defer provider authentication until needed. Require explicit device sharing. See [system boundaries](diwan/system.md) and [styles](diwan/workspaces.md).
+Use [the visual setup guide](diwan/setup.md) for new work. Personal Balanced preselects SQLite, Neo4j on demand and Majlis. Offer six presets and Custom. Distinguish hosting from joining. Show hardware recommendations and allow compatible overrides, including Lite with Neo4j. Preserve saved settings on upgrade. [Migration and recovery](diwan/lifecycle.md) apply after setup.
 
 > **Scope:** A1–B3 and the single-owner account describe the current foundation flow. The adopted product also includes Community teams and distributed project authority ([ADR-0016](adr/0016-community-and-enterprise.md)). Those onboarding paths need new designs; the existing wizard does not create team membership or Enterprise configuration.
 

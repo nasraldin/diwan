@@ -17,6 +17,13 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 | FR-126 | [Replaceable modules](diwan/registries.md) | Activate and roll back compatible extensions with bounded resources | G1–G5 |
 | FR-127 | [Long sessions](diwan/performance.md) | Publish comparable startup, scale, leak and recovery evidence | G6 |
 | FR-128 | [Migration](diwan/delivery.md) | Prove compatibility and recovery before retiring a beta path | G0–G6 |
+| FR-129 | [Installation presets](diwan/setup.md) | Offer six editable presets plus Custom. Preselect Personal Balanced and Majlis. Allow Lite with Neo4j. | G1, G2 |
+| FR-130 | [Component lifecycle](diwan/lifecycle.md) | Validate dependencies, ownership, scheduled and on-demand startup, idle drain and rollback. | G1, G5 |
+| FR-131 | [Adaptive resources](diwan/lifecycle.md) | Explain hardware recommendations and reduce optional work under pressure. | G1, G6 |
+| FR-132 | [Configuration migration](diwan/lifecycle.md) | Dry run and restore compatible authority, placement and graph changes without duplicate writers. | G3, G6 |
+| FR-133 | [Portable preferences](diwan/setup.md) | Save custom presets, export and import without secrets, enforce organization settings. | G2, G3 |
+| FR-134 | [Assisted changes](diwan/setup.md) | Review AI suggestions and marketplace components through the same permission checks. | G4, G6 |
+| FR-135 | [Offline installation](diwan/setup.md) | Validate a complete platform-specific bundle without contacting a public service. | G6 |
 
 ## 1. Scope and delivery
 
@@ -116,7 +123,7 @@ The table below describes the existing foundation delivery scope, not permanent 
 - **FR-46b** *(planned, [21](21-languages-and-text.md))* The owner can change the text of any string in any language, add a language by translating the standard file or by asking Diwan to translate it, preview changes on the real screens, publish them to every client and channel, and revert them.
 
 ### 2.13 Owner account & first run
-- **FR-47** First run per [S12](screens/S12-onboarding.md): language → where Diwan runs (this Mac / server) → owner account → about you → first workspace → workspace Overview.
+- **FR-47** [First launch](diwan/setup.md#first-launch) supports personal setup, hosting and joining. Existing [S12](screens/S12-onboarding.md) remains beta evidence. Apply FR-129–135 without changing existing preferences on upgrade.
 - **FR-48** Initial single-owner account (current implementation; team access follows FR-64): full name, preferred name, email, password (≥ 12, breach check), passkey/Touch ID, 10 recovery codes, optional TOTP 2FA. No further sign-ups.
 - **FR-49** Sign-in required on every client; idle auto-lock (desktop 30 min default); new-device sign-in raises a Critical notification; device list with revoke.
 - **FR-50** Owner profile (timezone, working hours, update preference) drives greetings, quiet hours and default routing.
@@ -223,7 +230,7 @@ These extend FR-64–75; all remain planned runtime work. Each linked domain own
 | FR-78 | Provider capability routing | Preferences cannot override required guest/architecture/isolation/automation capability. [Spec](platform/execution-environments.md) |
 | FR-79 | Managed offline toolchains | Verify/import toolpacks and validate readiness without hidden network or user-resource deletion. [Spec](platform/devices-and-toolchains.md) |
 | FR-80 | QA planning | Manual, suggested and natural-language plans link requirements to cases/runs/defects. [Spec](platform/quality-engine.md) |
-| FR-81 | Automation presets | Three presets resolve through existing action modes plus mandatory restrictions. [Spec](07-settings-and-policies.md) |
+| FR-81 | Automation presets | Three autonomy presets, independent of installation profiles, resolve through existing action modes plus mandatory restrictions. [Spec](07-settings-and-policies.md) |
 | FR-82 | Evidence gates | Missing/stale/unsupported required verification blocks completion; bounded waiver is explicit. [Spec](platform/quality-engine.md) |
 | FR-83 | Agent browser tools | Playwright and optional ego-lite share scoped sessions/actions/evidence/cancellation controls. [Spec](platform/quality-and-environments.md#browser-automation-tools) |
 | FR-84 | [Knowledge graph](diwan/graph.md) | Deliver Neo4j from the first graph slice, with a lightweight relational option. Verify scoped traversal, bounded local and remote operation, incremental sync, outage handling, rebuild and revocation. [ADR-0034](adr/0034-knowledge-graph.md) |

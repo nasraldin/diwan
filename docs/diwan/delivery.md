@@ -20,6 +20,10 @@ Each gate needs a separately scoped implementation task with tests, recorded fai
 | G5 · Intelligence | G3 | Deliver [Neo4j from the first graph slice](graph.md) and the lightweight adapter. Verify permission-bound retrieval, revision history, departure, deletion, rebuild, local idle shutdown and remote outage. | Disable retrieval and rebuild from retained authorized records. |
 | G6 · Release | G2, G4, G5 | Run the integrated scenario, parity matrix, security review, restore drill, scale and soak tests. Stage opt-in cohorts before changing defaults. | Revert compatible clients and service versions. For incompatible data use a tested reverse migration or restore and reconcile the journal first. |
 
+## Installation evidence across gates
+
+Follow [ADR-0035](../adr/0035-installation-presets.md) and the [acceptance fixtures](lifecycle.md#delivery-checks). G1 resolves versioned presets, hardware and overrides. G2 demonstrates guided setup, accessible previews, Lite with Neo4j and default Majlis. G3 validates team enrollment, organization policy and authority transfer. G4 tests scoped AI proposals. G5 covers on-demand service behavior and projection recovery. G6 requires independent component update and rollback, offline installation, import and export, pressure testing and the [six feature cases](setup.md#six-configuration-features). None of these changes a beta task status.
+
 ## Required experiments
 
 The workflow and desktop experiments below are independent of graph selection. No graph comparison is required.

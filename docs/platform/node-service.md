@@ -90,17 +90,17 @@ The stores cover the whole installation. These RPCs require an unlocked owner or
 
 ## Data and state
 
-- PostgreSQL is the only operational database ([ADR-0017](../adr/0017-platform-data-and-orchestration.md)). The node manages a local PostgreSQL on a personal installation and connects to a given one elsewhere.
-- The server role keeps no state that ties a caller to one process: sessions, runner connections and stream positions are in PostgreSQL.
+- The Go beta uses PostgreSQL. Target [presets](../diwan/setup.md) support SQLite personal authority and PostgreSQL for Pro and shared deployments. Use the [lifecycle engine](../diwan/lifecycle.md) for all transitions.
+- Shared service sessions, runner connections and stream positions belong to PostgreSQL independently of the API process.
 - Secrets are sealed as today ([14](../14-security-and-privacy.md)); the key file's handling is unchanged.
 
 ## Failure cases the node must handle
 
 | Case | Expected |
 |---|---|
-| PostgreSQL stops | The API answers "not ready"; the supervisor restarts it; runners keep work in their outbox |
+| PostgreSQL authority stops | Report not ready. Restart only a managed instance. Preserve runner outboxes and reconnect to external services without controlling them. |
 | The workflow engine stops | New workflows wait; the record in PostgreSQL stays correct; the engine resumes workflows when it returns |
-| The knowledge graph stops | Work continues on the record; features that need the graph say it is unavailable |
+| The knowledge graph stops | Idle shutdown is healthy. Wake managed instances on authorized demand. Report unexpected failures and preserve operational work. |
 | One of several API copies stops | Its runners reconnect to another copy; no command is lost or run twice |
 | The disk fills | The node refuses new runs and says why, before a service fails |
 | A second node is started on the same data | The data-folder lock refuses the start before it can create or change the node identity |

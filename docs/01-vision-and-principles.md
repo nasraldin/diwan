@@ -80,4 +80,4 @@ Use Diwan to build Diwan as its capabilities become usable. Once the board and s
 
 ## Approved platform direction
 
-Follow [ADR-0033](adr/0033-diwan.md). Rust and GPUI are the migration targets. Personal operation uses SQLite, teams use PostgreSQL. [Neo4j is the primary graph](adr/0034-knowledge-graph.md) from the first implementation. Personal Lite uses relational tables. Durable execution is mandatory and the workflow implementation remains open. Use the [delivery gates](diwan/delivery.md) before retiring working paths.
+Follow [ADR-0033](adr/0033-diwan.md). Rust and GPUI are migration targets. [Personal Balanced](diwan/setup.md) starts with SQLite, [Neo4j](adr/0034-knowledge-graph.md) on demand and Majlis. Lite defaults to relational tables and permits Neo4j. Pro and shared authorities default to PostgreSQL. Durable execution is required. The workflow implementation remains open. See the [delivery gates](diwan/delivery.md).

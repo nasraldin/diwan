@@ -16,7 +16,7 @@ Use Tree-sitter/SCIP indexers as selected evaluation paths; Enola remains an eva
 
 Commit indexing jobs and events in the authority transaction. Apply projection batches idempotently. Persist cursor, lag and source revision. Support retry, deletion, revocation and full rebuild. A stale index must disclose incomplete coverage.
 
-Follow the [placement and operations matrix](../diwan/graph.md). Personal Lite keeps graph tables inside SQLite. Personal Advanced can activate local Neo4j on demand or connect remotely. Teams use central Neo4j by default. Keep the agent independent of storage and return unavailable or partial coverage explicitly.
+Follow [ADR-0035](../adr/0035-installation-presets.md) and [graph placement](../diwan/graph.md). Personal Balanced uses Neo4j on demand. Lite defaults to relational tables and may enable Neo4j at first run or later. Agents consume the same bounded API regardless of placement.
 
 ## Impact and explorer
 

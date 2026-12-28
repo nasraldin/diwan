@@ -6,14 +6,19 @@ A supervisor asks what changing token refresh could break. The graph traces the 
 
 ## Placement
 
-| Profile | Operational authority | Graph placement | Offline behavior |
-|---|---|---|---|
-| Personal Lite | Local SQLite WAL | Relational Graph in scoped SQLite node and edge tables | No JVM, Docker or network service required |
-| Personal Advanced | Local SQLite or a self-hosted PostgreSQL authority | Opt into managed local Neo4j or an approved remote endpoint. Relational Graph remains available. | Local graphs work offline. Remote queries report loss of connectivity. |
-| Team | Central PostgreSQL | Neo4j Community by default, managed on the server or remote. An operator can select lightweight PostgreSQL graph tables. | Clients retain only permitted cached evidence with freshness and expiry. No graph server on member devices. |
-| Enterprise | Shared PostgreSQL with tenant boundaries | Neo4j by default. Allow approved compatible adapters through the same contract. | Enforce residency, isolation and offline policy per tenant. |
+[ADR-0035](../adr/0035-installation-presets.md) defines [editable presets](setup.md#choose-a-preset). Neo4j is primary from the first graph delivery. A preset selects initial settings independently of the edition.
 
-A deployment has one operational authority per project. The graph is a disposable projection. Personal Lite is the deliberate exception to the primary engine default. Selecting another graph engine does not move authority, require a new agent identity or change permissions.
+| Starting profile | Authority | Initial graph | Choices |
+|---|---|---|---|
+| Personal Lite | SQLite WAL | Relational Graph | Choose managed Neo4j on demand or an approved endpoint even at first install. No authority change required. |
+| Personal Balanced (default) | SQLite WAL | Managed Neo4j on demand | Retain offline startup. Wake for authorized graph work. |
+| Personal Pro | Managed PostgreSQL | Managed Neo4j on demand | Allow explicit always-running mode within budget. |
+| Local AI | SQLite WAL | Local Neo4j on demand | Keep evidence, embeddings and inference local by default. |
+| Team Server | PostgreSQL | Central Neo4j on demand | Operators may pin uptime or configure a remote endpoint. Clients do not provision Neo4j. |
+| Distributed | Shared PostgreSQL | Shared Neo4j | One coordinated activation policy. External operators own remote uptime. |
+| Custom | Compatible with topology | Explicit selection | Relational Graph uses tables on the chosen authority. Validate privacy and hardware limits. |
+
+Each project has one operational authority and a rebuildable graph. Use [the lifecycle flow](lifecycle.md#when-does-neo4j-run) to manage activation. Changing graph placement neither moves authority nor expands permissions. Clients retain only permitted cached evidence. Remote requests report connectivity loss.
 
 ## Data flow
 
@@ -44,7 +49,7 @@ Applications, agents, MCP tools and layouts request typed operations through the
 
 ## Operations
 
-For managed local Neo4j, start on first graph demand outside the UI thread. Coalesce concurrent starts, check readiness and expose startup progress. Apply configured CPU, heap, page cache, total memory, disk, concurrency and query limits. Include process overhead in accounting. Let the personal service drain active readers and checkpoint pending writes before an idle shutdown. Cancel shutdown on renewed demand. Team operators control shared service uptime. Closing one desktop never stops a shared service.
+For managed Neo4j under the default activation policy, start on first authorized graph demand outside the UI thread. Coalesce concurrent starts, check readiness and expose startup progress. Apply configured CPU, heap, page cache, total memory, disk, concurrency and query limits. Include process overhead in accounting. Let the managed service drain active readers and checkpoint pending writes before an idle shutdown. Cancel shutdown on renewed demand. Team operators control shared service uptime. Closing one desktop never stops a shared service.
 
 For remote Neo4j, connect from the authority through authenticated encrypted transport to an approved endpoint. Store scoped credentials by reference, separate projection writes from query access and rotate credentials without exposing them to clients. Probe connectivity, compatibility and tenant isolation before activation. Never start, stop or reconfigure an externally managed server. Restrict managed listeners and require an explicit policy for remote data transfer.
 
@@ -57,7 +62,7 @@ On recovery, resume incrementally from the last acknowledged cursor. On corrupti
 | Scenario | Required result |
 |---|---|
 | First graph slice | A real Neo4j fixture projects a change and returns a revision-linked dependency path through the Knowledge API. |
-| Lite installation | A fresh SQLite project works offline without installing or probing Neo4j. PostgreSQL graph tables support explicit lightweight server placement. |
+| Lite installation | An unmodified Lite setup works offline without installing or probing Neo4j. Explicitly selecting Neo4j retains SQLite authority. PostgreSQL graph tables support explicit lightweight server placement. |
 | Long-running session | Concurrent requests share startup. A busy service stays alive, an idle personal instance drains and stops, then resumes from its cursor. |
 | Resource exhaustion or remote disconnect | Queries cancel or return bounded partial results. Runs, approvals and writes remain durable. No unauthorized network fallback occurs. |
 | Duplicate events, deletes and restart | No duplicate relationships or resurrected deletions. Rebuild and retry retain valid citations. |

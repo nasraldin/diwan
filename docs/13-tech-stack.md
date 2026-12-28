@@ -141,9 +141,9 @@ Public extension APIs and their SDK remain Community. Commercial modules belong 
 
 | Area | Selection and status |
 |---|---|
-| Operational state | Personal SQLite WAL and shared PostgreSQL with explicit project authority |
+| Operational state | SQLite WAL for Lite, Balanced and Local AI by default. PostgreSQL for Pro, Team Server and Distributed. [Custom choices](diwan/setup.md) must respect authority requirements. |
 | Orchestration | Compare Temporal and Rust/PostgreSQL under the same recovery fixtures before selection |
-| Architecture graph | [Neo4j Community as primary](diwan/graph.md), managed or remote. Relational Graph uses SQLite in Personal Lite or PostgreSQL for lightweight shared deployments. |
+| Architecture graph | [Neo4j](diwan/graph.md) on demand for managed services. Lite defaults to Relational Graph and supports Neo4j independently. Remote endpoints remain externally managed. |
 | Semantic vectors | pgvector proposed, not installed/approved by implication |
 | Indexing | Evaluate Tree-sitter/SCIP and Enola against actual extraction coverage |
 | Isolation | Supported Tart, QEMU/WHPX, KVM/libvirt and selectable alternatives under capability/policy routing |

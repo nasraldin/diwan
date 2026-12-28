@@ -6,6 +6,10 @@
 
 [ADR-0034](../adr/0034-knowledge-graph.md) settles graph selection. No head-to-head benchmark, relative performance threshold or backend ranking belongs in the plan. Test [resource limits and recovery](graph.md) on each supported placement. Report managed service memory separately from client and runner totals.
 
+## Installation workloads
+
+Record [preset and component overrides](setup.md), active versions, placement and hardware headroom. Measure installation, first actionable UI, first graph demand, warm graph request and post-idle recovery separately. Establish a fresh Balanced baseline with zero Neo4j processes before demand. Test unmodified Lite without a graph service and customized Lite with Neo4j. In a shared installation measure the server once, separately from each client. Exercise battery, constrained memory, disk pressure, ingestion backlog and cooldown recovery under [the resource policy](lifecycle.md#hardware-and-resource-pressure). No comparison between graph engines is required.
+
 ## Reproducible runs
 
 Pin commit, release profile, OS and architecture, CPU, RAM, GPU, driver, screen scale and refresh, dataset seed, provider simulator, network latency, storage, concurrency and power mode. Include 8 and 16 GB systems as well as a high-memory reference. Run on macOS, Windows and Linux. Compare the same fixture and workload on the beta and candidate. Record cold and warm samples separately with sample counts, median, p95, p99, peak and steady state. Retain raw results, harness revision and regressions in the delivery evidence.

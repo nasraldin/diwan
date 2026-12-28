@@ -1,5 +1,7 @@
 # 23 · Community and Enterprise
 
+[Personal Pro and Distributed](diwan/setup.md) are configuration presets available to Community users. An installation preset never changes edition or grants Enterprise privileges. Commercial extensions remain independent of the core installation, customization and recovery paths.
+
 The [current Community baseline](diwan/README.md) includes distributed execution, supervisor assignment, project memory and user-defined layouts. Enterprise extensions cannot gate safety, portability or ordinary team use.
 
 **Decision:** accepted by Nasr on 2026-11-10; [ADR-0016](adr/0016-community-and-enterprise.md). This is the product boundary, not a list of released features. The [implementation snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot) records what exists today.

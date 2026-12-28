@@ -1,5 +1,7 @@
 # S12 · First run (Parts A–B) · التشغيل الأول
 
+**Target flow** · See [first launch, customization and saved configurations](../diwan/setup.md) and [safe changes](../diwan/lifecycle.md). Preserve the beta evidence below.
+
 > **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
 
 > **Current flow:** this spec covers the existing single-owner foundation. Community team onboarding, membership and distributed project authority are accepted product scope but need separate screen designs ([17 §11](../17-first-run-and-project-lifecycle.md#11-community-setup-and-team-growth)). Do not infer a permanent one-user product limit from these screens.
