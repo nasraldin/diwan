@@ -1,5 +1,7 @@
 # 07 · Settings & policies
 
+[Adaptive default and live performance profiles](diwan/resources.md) · ADR-0038
+
 For the target, apply [mandatory authorization](diwan/security.md#permission-resolution) after ordinary catalog resolution. The seven [security profiles](diwan/isolation.md) are independent of installation and automation. Recheck effective grants at each protected operation.
 
 The [installation preset](diwan/setup.md) supplies editable component defaults. It is independent of FR-81 automation settings and workspace style. Persist versioned overrides, show value provenance, recheck policy on apply and use [migration controls](diwan/lifecycle.md) for stateful changes.

@@ -6,7 +6,9 @@ A project should keep moving when a contributor leaves, a laptop sleeps or a pro
 
 ## Start with one task
 
-[Visual guide with 25 illustrated examples](visuals/README.md) · [Try the bilingual Posta simulation](visuals/README.md#try-the-posta-example)
+[Visual guide with 32 illustrated examples](visuals/README.md) · [Try the bilingual Posta simulation](visuals/README.md#try-the-posta-example)
+
+[ADR-0038](../adr/0038-resources.md) · [Adaptive admission](resources.md) · [Lifecycle](resource-lifecycle.md) · [Ten features and CLI](resource-operations.md) · [48 resource views](resource-registry.md) · [Performance goals and evidence](performance.md) · [Interactive resource guide](visuals/README.md#try-the-resource-examples)
 
 [Security architecture](security.md) · [Try device sharing, permissions and isolation](visuals/README.md#try-the-security-examples)
 
@@ -46,4 +48,4 @@ Keep coding workspaces, visual workflows and team operations as independent modu
 
 ## Keeping decisions
 
-Record each new agreement in the owning specification, link the requirement and verification task, and state what remains open. Supersede structural decisions through an ADR. Preserve contrary evidence and previous releases. A screen, experiment, proposal or benchmark target cannot establish shipping status. Old numbered contracts and compatibility plans apply only where compatible with ADR-0033 as amended by ADR-0034 and ADR-0035.
+Record each new agreement in the owning specification, link the requirement and verification task, and state what remains open. Supersede structural decisions through an ADR. Preserve contrary evidence and previous releases. A screen, experiment, proposal or benchmark target cannot establish shipping status. Old numbered contracts and compatibility plans apply only where compatible with ADR-0033 as amended by ADR-0034 through ADR-0038.

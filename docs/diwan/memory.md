@@ -1,5 +1,7 @@
 # Shared intelligence and organizational memory
 
+[Resource contract](resource-lifecycle.md) · Evict reconstructible caches independently of project retention policy.
+
 **[Security target](../diwan/data-trust.md#knowledge-integrity).** Track evidence, disputes, audience and revocation across derivatives. Exclude suspect material immediately.
 
 **[Supervision target](../diwan/continuity.md).** Project retrospectives may propose scoped playbooks. Require validation and authorization before reuse.

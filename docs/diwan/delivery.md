@@ -63,3 +63,17 @@ Compare GPUI to the existing client with identical data, native text input, RTL,
 ## End-to-end release witness
 
 Start on macOS, observe from Windows and recover on Linux. Deny a privileged prompt. Keep a sibling task running. Interrupt after a remote write but before its receipt. Restore on a different provider, reconcile the write once and reject stale source output. Approve from an authorized identity, validate tests independently, preserve an eligible lesson and remove the member. Verify private data is absent. Switch styles during the run, then reset a broken style offline. Attach traces with redacted IDs, versioned inputs, timings and final state assertions.
+
+## Resource evidence across gates
+
+[ADR-0038](../adr/0038-resources.md) · [FR-168–183](../architecture/traceability.md) · [Registry checks](resource-registry.md). Record the profile, limits actually enforced and evidence for each gate. Carry unqualified platform combinations forward explicitly.
+
+| Gate | Required demonstration | Failure response |
+|---|---|---|
+| G0 | Pin fixtures and reproduce [DIW-1017](performance.md#run-history-evidence) with raw timings, working set and visible output. | Preserve traces and mark missing baselines. |
+| G1 | Test budget accounting, queue bounds, cancellation, service activation and the six profiles starting in Adaptive. | Reject invalid configurations and release reservations. |
+| G2 | Qualify bounded event updates, custom layouts, inspector and profile changes. Compare all four styles at equal load. | Disable the failing layout and preserve pending edits. |
+| G3 | Saturate two projects, withdraw a device and expire a reservation. Verify fairness, command access and local veto. | Stop admission, preserve control traffic and drain leases. |
+| G4 | Exercise OS limits, hibernation, transfer and recovery under pressure on macOS, Windows and Linux. | Fence old attempts and reconcile effects before retry. |
+| G5 | Measure graph and database memory, cold starts, indexing, compaction and disk shortage. | Stop optional work and preserve the authoritative log. |
+| G6 | Attach [endurance evidence](performance.md#endurance-and-regression-gates), all 48 view checks and [ten feature](resource-operations.md#ten-features) outcomes. | Block failed claims, isolate regressions and repeat affected workloads. |

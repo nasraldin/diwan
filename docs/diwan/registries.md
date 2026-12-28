@@ -2,7 +2,7 @@
 
 [Diwan](README.md) · FR-126 · Logical contracts, planned
 
-These 192 views (36 memory, 48 agent, 48 supervisor and 60 security) describe responsibilities. They need no separate service or table per row. A shared catalogue can project several views from one authoritative object. Reuse existing policy, skills, manifest and provider contracts. Never duplicate an authorization decision or credential.
+These 240 views (36 memory, 48 agent, 48 supervisor, 60 security and 48 resource) describe responsibilities. They need no separate service or table per row. A shared catalogue can project several views from one authoritative object. Reuse existing policy, skills, manifest and provider contracts. Never duplicate an authorization decision or credential.
 
 | Memory group | Six entries in ID order |
 |---|---|
@@ -93,6 +93,10 @@ Register Neo4j as primary and Relational Graph as lightweight under the existing
 ## Installation integration
 
 The [lifecycle engine](lifecycle.md) consumes component manifests and existing registry views. Resolve platform and service capabilities before activation. M11 identifies the graph implementation independently of activation policy. A31–36 expose device and placement constraints. Do not create separate registries per preset, duplicate secret values or load optional services just to list them.
+
+## Resource views
+
+[RM-01–48](resource-registry.md) · FR-182 · [ADR-0038](../adr/0038-resources.md). Governance (01–06), memory (07–12), compute (13–18), agent lifecycle (19–24), storage and I/O (25–30), UI (31–36), distributed resources (37–42) and diagnostics (43–48) reuse the contract below. Reference existing leases, permissions and costs by ID. Count a reservation once across projections.
 
 ## Registration contract
 

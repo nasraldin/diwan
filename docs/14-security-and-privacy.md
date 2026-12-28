@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+[Owner veto and admission limits](diwan/resources.md) · ADR-0038
+
 **Accepted target · [ADR-0037](adr/0037-security.md).** Start with [device ownership and permissions](diwan/security.md), [verified isolation](diwan/isolation.md), [AI and data protection](diwan/data-trust.md) and [incident operations](diwan/security-operations.md). See the [illustrated examples](diwan/visuals/README.md#try-the-security-examples) and [qualification gates](diwan/security-benchmarks.md). The beta controls below describe existing behavior separately.
 
 [Decision checks](diwan/controls.md#can-diwan-act) bind approvals to exact operations. Untrusted messages cannot change policy. A sandbox, reassignment, model change or substitute cannot override a project denial.

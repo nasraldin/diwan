@@ -6,7 +6,7 @@ Use the [adaptive resource flow](../diwan/lifecycle.md#hardware-and-resource-pre
 
 For [managed Neo4j](../diwan/graph.md), report process memory, heap, page cache, transaction limits, concurrent queries, disk and backlog separately. Remote endpoints expose only permitted telemetry. Lightweight graph tables share the authority database budget.
 
-**Status:** Proposed — required by the owner on 21 November 2026 ("the user has full control over everything he runs, so he can size it to the hardware he has, from the first day"); not approved as a specification and not built. Community scope. Requirement FR-116. Decision [ADR-0028](../adr/0028-system-tools.md) (accepted target, 22 November 2026). Tasks DIW-988–989, in the [modules and System plan](../superpowers/plans/2026-11-21-modules-and-system-tools.md).
+**Accepted target** under [ADR-0038](../adr/0038-resources.md). The [six live profiles](../diwan/resources.md#six-live-profiles) start in Adaptive. Component sizing below describes planned settings within those limits. Report hard limits only where verified. See [operator controls](../diwan/resource-operations.md). Community scope. Requirement FR-116. Decision [ADR-0028](../adr/0028-system-tools.md) (accepted target, 22 November 2026). Tasks DIW-988–989, in the [modules and System plan](../superpowers/plans/2026-11-21-modules-and-system-tools.md).
 
 **Scope diagram:** [node architecture](../architecture/node-architecture.md#one-manifest-four-readers).
 
@@ -61,9 +61,9 @@ The view says which kind of enforcement applies on this machine, so a limit is n
 
 ## Security
 
-Changing a limit is policy-checked (`system.resource.set`). A module cannot change its own limits. On a shared installation only a role with that grant can change another member's or the node's limits.
+Changing a limit is policy-checked (`system.resource.set`). A module cannot change its own limits. Authorized administrators may constrain shared work. The device owner retains a veto and the local ceiling always applies.
 
 ## Open decisions
 
 1. The default rules per component: set after measurement (DIW-951, DIW-988).
-2. Whether a per-project share of concurrency is needed in release 1: proposed no; one node-wide limit first.
+2. Calibrate weights and minimum shares for fair project admission within the node ceiling (DIW-988).

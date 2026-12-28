@@ -1,5 +1,7 @@
 # 10 · UX & information architecture
 
+[Windowed views and bounded event flow](diwan/resource-lifecycle.md) · ADR-0038
+
 [Trusted controls](diwan/data-trust.md#extensions-and-protected-views) remain available outside every style. Provide a protected route to the [Security Center](diwan/security-operations.md#security-center-and-audit).
 
 [Supervisor controls](diwan/continuity.md#operator-view-and-away-mode) must remain accessible across all layouts. Show separate actual, reserved, uncertain and forecast costs. Label incomplete work, stale state and pending stop acknowledgments.

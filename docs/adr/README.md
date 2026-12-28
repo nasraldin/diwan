@@ -57,5 +57,6 @@ ADR-0018 extends the collaboration target beyond ADR-0014's single-owner scope. 
 | [0035](0035-installation-presets.md) | Personal Balanced and configurable component lifecycles | Accepted target · 2026-12-28 |
 | [0036](0036-supervision.md) | Hybrid supervision, mission authority, budgets, quality and recovery | Accepted target · 2026-12-28 |
 | [0037](0037-security.md) | Device ownership, least privilege and isolated execution | Accepted target · 2026-12-28 |
+| [0038](0038-resources.md) | Adaptive resource management and endurance qualification | Accepted target · 2026-12-28 |
 
 ADR-0023 to ADR-0032 record the owner's architecture decisions of 20–21 November 2026. The owner accepted all ten on 22 November 2026 (DIW-948). ADR-0024 supersedes ADR-0001 for the server, the runner and the command line, ADR-0029 replaces the reasons of ADR-0004 and keeps its choice, and ADR-0030 supersedes ADR-0013 on where the Notch runs. The earlier files are not edited; the table above records the change. *Accepted target* means the decision is made and nothing of it is built yet.

@@ -1,5 +1,7 @@
 # Installation, Configuration & Component Lifecycle Engine
 
+[Resource contract](resources.md) · Apply the five pressure states and recovery delays within the approved installation limits.
+
 [Architecture index](README.md) · [ADR-0035](../adr/0035-installation-presets.md) · DIW-1016 · FR-116, FR-129–135
 
 **Planned component and operational flows.** Sources are the [preset catalogue](setup.md), [component manifest](../platform/modules.md), [resource controls](../platform/system-resources.md), [graph operations](graph.md) and [authority rules](system.md). These are responsibilities behind shared interfaces, not twelve separate processes.

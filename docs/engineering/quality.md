@@ -1,5 +1,7 @@
 # Engineering Excellence & Zero Technical Debt
 
+[Performance qualification](../diwan/performance.md#endurance-and-regression-gates) separates proposed timing checks from current CI. Report missing evidence explicitly. Track DIW-1017 through measured closure.
+
 **Adopted for DIW-1016.** Contributors, reviewers and agents own the quality of the code they change. Fix defects at their source. Delete superseded implementations and update callers, tests, examples and packaging together. A passing check covers only what it measures.
 
 ## How a change reaches review

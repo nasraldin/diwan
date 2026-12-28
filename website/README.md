@@ -139,3 +139,7 @@ Between privacy and reporting, the review section pairs three animated Notch cha
 Sync, Tab Tiling, tab stacks in Workspaces and Translate appear as design concepts. Basic workspace creation already exists. The sync illustration is an original SVG. The page does not collect or synchronise data, translate pages or add desktop functionality.
 
 The main actions, package links and icon buttons share an inset top highlight, a hover and keyboard focus glow and pressed feedback. Reduced motion disables the movement of controls and the sync illustration.
+
+## Resource examples
+
+The build copies [the offline simulator](../docs/diwan/visuals/resources.html) to `resource-lab.html`. Edit the source only. Follow the [visual guide](../docs/diwan/visuals/README.md#try-the-resource-examples) to check profile selection, memory fit and transfer refusal. The site test verifies the exact copy and screens for network and device APIs.

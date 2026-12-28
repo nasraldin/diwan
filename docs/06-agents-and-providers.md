@@ -1,5 +1,7 @@
 # 06 · Agents & providers
 
+[Agent residency and process cleanup](diwan/resource-lifecycle.md) · ADR-0038
+
 A model change must preserve [data routing constraints](diwan/data-trust.md#data-classification). Credentials stay with a scoped broker. A new adapter cannot inherit the personal session of a prior worker.
 
 [Worker selection](diwan/supervision.md#choosing-a-worker) filters grants and capacity before comparing candidates. [Model routing](diwan/controls.md#route-by-accepted-outcome) accounts for retries, transfers and independent review.

@@ -456,3 +456,15 @@ test("the security examples ship intact without network or device access", () =>
     /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
   );
 });
+
+test("resource examples ship intact with local simulation only", () => {
+  const lab = read("resource-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/resources.html", "utf8"));
+  for (const id of ["profiles", "fit", "grant", "room", "move", "reset"]) {
+    assert.ok(lab.includes(`id="${id}"`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});

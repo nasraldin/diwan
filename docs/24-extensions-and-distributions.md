@@ -1,5 +1,7 @@
 # 24 · Extensions and distributions
 
+[Extension budgets and disposal hooks](diwan/resource-registry.md) · ADR-0038
+
 [Extension trust](diwan/data-trust.md#extensions-and-protected-views) follows the artifact through online distribution, offline import, updates and rollback. Reject silent changes to permissions or provenance.
 
 [Component distribution](diwan/setup.md#six-configuration-features) includes reviewed marketplace packages and verified offline bundles. Distinguish a portable installer from a settings export and a project backup. Apply [lifecycle controls](diwan/lifecycle.md) to activation, independent updates and removal.

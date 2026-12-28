@@ -1,5 +1,7 @@
 # Knowledge graph operations
 
+[Resource contract](resource-lifecycle.md) · Include heap, page cache, rebuild peaks and idle shutdown in local budgets.
+
 **[Security target](../diwan/data-trust.md#knowledge-integrity).** Impact queries must hide inaccessible nodes and return incomplete coverage explicitly. Use the authorized dependency journal when needed.
 
 [Diwan](README.md) · [ADR-0034](../adr/0034-knowledge-graph.md) · FR-84 · Target contract

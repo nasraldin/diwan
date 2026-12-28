@@ -1,5 +1,7 @@
 # Decisions, money and quality
 
+[Resource contract](resources.md) · Check physical capacity alongside money and token reservations before dispatch.
+
 [Mission](supervision.md) · [ADR-0036](../adr/0036-supervision.md) · FR-140–142 · Target
 
 ## Can Diwan act?

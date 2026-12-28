@@ -1,5 +1,7 @@
 # Choosing an execution boundary
 
+[Resource contract](resources.md) · Verify effective resource controls for the chosen isolation backend.
+
 [ADR-0037](../adr/0037-security.md) · DIW-1016 · FR-155–156 · Target, pending platform qualification
 
 ![Select an appropriate boundary and stop if an eligible provider is missing.](visuals/isolation.webp)

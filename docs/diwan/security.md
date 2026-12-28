@@ -1,5 +1,7 @@
 # Who authorizes an agent?
 
+[Resource contract](resources.md) · A capacity reservation cannot authorize execution. Recheck local consent at dispatch.
+
 [ADR-0037](../adr/0037-security.md) · FR-152–154 · DIW-1016 · Planned trust boundaries
 
 ![An agent can request work but only a trusted local runner can admit it.](visuals/device.svg)

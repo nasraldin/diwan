@@ -2,6 +2,8 @@
 
 ## Done
 
+[ADR-0038](docs/adr/0038-resources.md) records FR-168–183, six profiles with Adaptive default, 48 resource views, ten features and [interactive illustrations](docs/diwan/visuals/README.md#try-the-resource-examples). [DIW-1017](docs/diwan/performance.md#run-history-evidence) tracks the beta merge finding. Implementation and endurance qualification remain open.
+
 [Engineering Excellence & Zero Technical Debt](docs/engineering/quality.md) is wired into Verify. The TypeScript export rule is scoped by extension. Shared tooling, workspace warnings, module hygiene and Rust discovery have regression checks. No Rust manifest is present. Review the current CI run and the manual review boundaries in the policy before merge.
 
 Recorded the architecture transition in [ADR-0033](docs/adr/0033-diwan.md) and the [design index](docs/diwan/README.md). Updated requirements, diagrams, backlog precedence, agent guidance and historical screen boundaries. The owner chose Rukn, Studio, Majlis (default) and Marsad. [FR-125](docs/diwan/workspaces.md) now covers installing an agent-designed style in the same selector. The [CLI guide](docs/user-guide/README.md#command-line) covers the public `diwan` command (DIW-970–972). The release job names six standalone programs and archives after the slug. The Linux desktop launcher uses `diwan-desktop`. The service, socket and credential namespace is `diwan-node`. Start with a clean installation. The CLI has no fallback to pre-release names or data. Verify signed packages and PATH resolution on native hosts at release.

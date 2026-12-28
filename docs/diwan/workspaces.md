@@ -1,5 +1,7 @@
 # A replaceable interface for every member
 
+[Resource contract](resource-lifecycle.md) · All styles share bounded subscriptions, visible rows and teardown rules, including agent-built layouts.
+
 **[Security target](../diwan/data-trust.md#extensions-and-protected-views).** The trusted host controls confirmation, warnings and emergency stop even if an installed style fails.
 
 **[Supervision target](../diwan/continuity.md).** Marsad presents project oversight. Preserve equivalent controls and pending acknowledgment states in every style.

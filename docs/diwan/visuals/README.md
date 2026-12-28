@@ -1,6 +1,6 @@
 # Visual guide to Diwan
 
-[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–151
+[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–183
 
 These are illustrations of planned behavior with synthetic examples. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
 
@@ -75,9 +75,9 @@ A digest highlights accepted work, recoveries, spend and the single outstanding 
 
 ## [Registry distribution](../registries.md#supervisor-views)
 
-![36 memory, 48 runtime, 48 supervision and 60 security views share authoritative records.](catalogue.svg)
+![36 memory, 48 runtime, 48 supervision, 60 security and 48 resource views share authoritative records.](catalogue.svg)
 
-36 memory, 48 runtime, 48 supervision and 60 security views share authoritative records.
+36 memory, 48 runtime, 48 supervision, 60 security and 48 resource views share authoritative records.
 
 ## [Personal presets](../setup.md#choose-a-preset)
 
@@ -171,7 +171,55 @@ Match the boundary to the workload and verify all required controls.
 
 Disconnected execution cannot renew its own grant. Confirm termination separately.
 
+## Try the resource examples
+
+Download [resources.html](resources.html) and open it locally or use `resource-lab.html` after site publication. Switch languages and themes. Select a profile, adjust RAM, compare API and build tasks, then withdraw consent or remove destination capacity. Reset restores Adaptive. The calculator illustrates a memory ceiling only. The actual scheduler checks all budgets and permissions.
+
+## [Shared capacity and local veto](../resources.md)
+
+![Shared capacity and local veto](resources.svg)
+
+Follow a reservation from project priority to the final check on the runner.
+
+## [Pressure and recovery](../resources.md)
+
+![Pressure and recovery](pressure.svg)
+
+Reduce admission before interrupting work. Restore capacity gradually.
+
+## [Agent residency](../resource-lifecycle.md)
+
+![Agent residency](residency.svg)
+
+Keep the identity while releasing runtime resources.
+
+## [Bounded presentation](../resource-lifecycle.md)
+
+![Bounded presentation](window.svg)
+
+Separate durable history from the visible list and its live subscriptions.
+
+## [Ahmed withdraws capacity](../resource-operations.md)
+
+![Ahmed withdraws capacity](rebalance.svg)
+
+Moving two tasks requires permission, headroom and exclusive ownership.
+
+## [Beta merge cost](../performance.md)
+
+![Beta merge cost](event-cost.svg)
+
+The isolated timing excludes rendering and transport. See DIW-1017.
+
+## [Qualification schedule](../performance.md)
+
+![Qualification schedule](endurance.svg)
+
+Each duration answers a different question. These runs are planned.
+
 ## Maintaining the examples
+
+Check the resource calculator at narrow and wide widths in Arabic and English. Exercise all six profiles, zero fit, both independent transfer refusals and reset. Keep the fixture offline and the site copy identical.
 
 Use the same capture settings for [security.html](security.html) and section IDs sharing, permissions and isolation. Validate all four verdicts, unavailable isolation, local withdrawal, both languages and both themes.
 

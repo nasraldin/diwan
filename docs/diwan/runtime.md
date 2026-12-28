@@ -1,5 +1,7 @@
 # Agent identity, capabilities and runtime
 
+[Resource contract](resource-lifecycle.md) · Account for the full process tree and release idle execution state independently of identity.
+
 **[Security target](../diwan/security.md).** Identity survives an eligible move. Temporary authorization and personal credentials do not travel.
 
 **[Supervision target](../diwan/controls.md).** Charge every attempt to the same mission ledger. A new model or replacement worker does not inherit approvals or independent reviewer status.

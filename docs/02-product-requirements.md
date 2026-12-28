@@ -56,6 +56,22 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 | FR-165 | [Security features](diwan/security-operations.md) | Demonstrate SEC-X1–10 with positive and negative evidence. | G3–G6 |
 | FR-166 | [Security catalogue](diwan/registries.md) | Verify SEC01–60 and ten authority checks without duplicating stores. | G1–G5 |
 | FR-167 | [Security qualification](diwan/security-benchmarks.md) | Record compatibility, denial, performance, soak and rollback results. | G6 |
+| FR-168 | [Ownership](diwan/resources.md) | Track owner, budget, lifecycle, cost and release for every allocation. | G1 |
+| FR-169 | [Hierarchical budgets](diwan/resources.md) | Charge shared costs once and preserve headroom at each scope. | G1, G3 |
+| FR-170 | [Admission](diwan/resources.md) | Reserve fairly across projects and recheck local capacity before dispatch. | G3 |
+| FR-171 | [Performance profiles](diwan/resources.md) | Start in Adaptive and change among six profiles without altering grants or installation. | G1, G2 |
+| FR-172 | [Platform enforcement](diwan/resources.md) | Report actual controls and refuse work requiring unavailable limits. | G3, G4 |
+| FR-173 | [Agent residency](diwan/resource-lifecycle.md) | Hibernate, release and resume from validated state without duplicate effects. | G4 |
+| FR-174 | [Demand loading](diwan/resource-lifecycle.md) | Bound memory tiers and stop unused managed services after draining. | G1, G5 |
+| FR-175 | [Presentation](diwan/resource-lifecycle.md) | Window histories and verify incremental updates against DIW-1017. | G0, G2 |
+| FR-176 | [Pressure](diwan/resources.md) | Exercise five states, recovery delays and control capacity under saturation. | G3, G4 |
+| FR-177 | [Redistribution](diwan/resource-operations.md) | Fence the source and verify destination grants, capacity and checkpoint before resuming. | G3, G4 |
+| FR-178 | [Backpressure](diwan/resource-lifecycle.md) | Bound queues, isolate slow consumers and replay durable events in order. | G1, G3 |
+| FR-179 | [Storage](diwan/resource-lifecycle.md) | Budget I/O and peak storage through maintenance and low disk conditions. | G5 |
+| FR-180 | [Operator features](diwan/resource-operations.md) | Qualify RM-X1–10 with local veto and scoped diagnostics. | G2–G6 |
+| FR-181 | [Client parity](diwan/resource-operations.md) | Use the same typed operations, authorization and evidence across clients. | G2–G4 |
+| FR-182 | [Resource catalogue](diwan/resource-registry.md) | Register and test RM-01–48 against authoritative records. | G1–G6 |
+| FR-183 | [Long-run qualification](diwan/performance.md) | Compare matched workloads through 90 days and publish regression and recovery evidence. | G6 |
 
 ## 1. Scope and delivery
 

@@ -1,5 +1,7 @@
 # 01 · Vision & principles
 
+[Resource ownership and device autonomy](diwan/resources.md) · ADR-0038
+
 [Long-running missions](diwan/supervision.md) preserve the owner’s goal, bounded spending and independent verification when people, agents or devices change.
 
 ## Vision

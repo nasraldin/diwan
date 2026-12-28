@@ -1,5 +1,7 @@
 # 17 · First run & project lifecycle
 
+[Independent performance profile at setup](diwan/resources.md) · ADR-0038
+
 On mission creation [validate scope and unattended capacity](diwan/supervision.md#mission-contract). At expiry preserve evidence, reconcile spend and show what remains. Reopening a project never revives expired grants.
 
 Use [the visual setup guide](diwan/setup.md) for new work. Personal Balanced preselects SQLite, Neo4j on demand and Majlis. Offer six presets and Custom. Distinguish hosting from joining. Show hardware recommendations and allow compatible overrides, including Lite with Neo4j. Preserve saved settings on upgrade. [Migration and recovery](diwan/lifecycle.md) apply after setup.

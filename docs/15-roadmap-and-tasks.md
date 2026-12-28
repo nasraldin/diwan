@@ -4,9 +4,10 @@
 
 | Task | Outcome and acceptance | Size | Status |
 |---|---|---|---|
-| DIW-1016 | Record the owner’s architecture review. Align requirements, decisions, agent rules, migration, knowledge, execution, customizable layouts, installation presets, autonomous supervision and security boundaries. Verify links, diagrams and registry coverage. No implementation dependency. | M | Documentation in review · [traceability](architecture/traceability.md) |
+| DIW-1016 | Record the owner’s architecture review. Align requirements, decisions, agent rules, migration, knowledge, execution, customizable layouts, installation presets, autonomous supervision, security boundaries and resource governance. Verify links, diagrams and registry coverage. No implementation dependency. | M | Documentation in review · [traceability](architecture/traceability.md) |
+| DIW-1017 | Capture the [run history baseline](diwan/performance.md#run-history-evidence) at G0. At G2 replace full-history merges with ordered deltas and a bounded visible window. Verify duplicates, gaps, reconnect, scroll position and ordering. Report merge and input-to-paint p95 separately at all three sizes. | M | Proposed · FR-175 |
 
-[ADR-0033](adr/0033-diwan.md), [ADR-0034](adr/0034-knowledge-graph.md), [ADR-0035](adr/0035-installation-presets.md), [ADR-0036](adr/0036-supervision.md), [ADR-0037](adr/0037-security.md) and [G0–G6](diwan/delivery.md) supersede old sequencing. Re-scope unbuilt Go-only, Electron-only and fixed-frame tasks. DIW-992 and P28 start with Neo4j. Personal Balanced is the new personal default. Lite stays independent of external services by default and supports explicit Neo4j selection. No graph comparison is pending. No implementation task is closed by this record.
+[ADR-0033](adr/0033-diwan.md), [ADR-0034](adr/0034-knowledge-graph.md), [ADR-0035](adr/0035-installation-presets.md), [ADR-0036](adr/0036-supervision.md), [ADR-0037](adr/0037-security.md), [ADR-0038](adr/0038-resources.md) and [G0–G6](diwan/delivery.md) supersede old sequencing. Re-scope unbuilt Go-only, Electron-only and fixed-frame tasks. DIW-992 and P28 start with Neo4j. Personal Balanced is the new personal default. Lite stays independent of external services by default and supports explicit Neo4j selection. No graph comparison is pending. No implementation task is closed by this record.
 
 Each phase ends with something usable daily. Task IDs (`DIW-###`) become the first items on Diwan's own board once Phase 2 ships (P10 — build it with itself).
 
@@ -107,6 +108,8 @@ Track FR-129–135 through the [installation acceptance matrix](diwan/lifecycle.
 Track FR-136–151 through [supervisor delivery](diwan/delivery.md#supervision-evidence-across-gates). Require the 21-day scenario, S01–48 ownership checks, X1–X8 fixtures and separate [fleet and endurance reports](diwan/supervisor-benchmarks.md).
 
 Track FR-152–167 through [security delivery](diwan/delivery.md#security-evidence-across-gates). Record actual provider support, policy compatibility and recovery evidence before rollout.
+
+Track FR-168–183 through [resource delivery](diwan/delivery.md#resource-evidence-across-gates). DIW-988–989 cover settings and enforcement. Keep endurance results separate from the architectural decision.
 
 ### Historical sequencing before ADR-0033
 
@@ -986,7 +989,7 @@ The owner asked for a platform that others can extend without rebuilding it, and
 | DIW-985 | Proposed | Managed services as components: PostgreSQL, the workflow engine, Neo4j, the artifact store; terms shown, checksums, offline bundle | 979 | M |
 | DIW-986 | Proposed | Processes: registry, measurements, actions, offline command line, leftover clean-up | 979 | M |
 | DIW-987 | Proposed | Processes views | 982, 986, 995 | S |
-| DIW-988 | Proposed | Resources: profiles, proposal from hardware, validation, enforcement per system | 985 | M |
+| DIW-988 | Proposed | [Resources](diwan/resources.md) · six profiles, Adaptive default, hardware validation, fair admission and enforcement per system | 985 | M |
 | DIW-989 | Proposed | Resources views | 982, 988, 995 | S |
 | DIW-990 | Proposed | Licences: slots, sealed store, apply, expiry; Neo4j edition change; the platform's own slot | 985 | M |
 | DIW-991 | Proposed | Licences views | 982, 990, 995 | S |
@@ -1037,7 +1040,7 @@ An index, so none is forgotten. Each item's home is the linked page; this table 
 | The permission vocabulary for modules; whether views may load remote content | DIW-981 | [modules](platform/modules.md#open-decisions) |
 | A registry of modules hosted by the project | Later, optional | [modules](platform/modules.md#open-decisions) |
 | How much history a process row keeps; stopping a process on another machine | DIW-986 | [Processes](platform/system-processes.md#open-decisions) |
-| Default size rules per component; a per-project share of concurrency | DIW-988 | [Resources](platform/system-resources.md#open-decisions) |
+| Calibrate component ceilings and fair project weights per device class | DIW-988 | [Resources](platform/system-resources.md#open-decisions) |
 | Several licences for one component; central distribution in Enterprise | DIW-990 | [Licences](platform/system-licences.md#open-decisions) |
 | The budget values; the cap on live browser tabs | DIW-1001 | [desktop shell](platform/desktop-shell.md#open-decisions) |
 | The Notch gate on each system | DIW-1005 | [ADR-0030](adr/0030-standalone-notch-process.md) |

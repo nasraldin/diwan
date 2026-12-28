@@ -1,5 +1,7 @@
 # 23 · Community and Enterprise
 
+[Community resource controls and diagnostics](diwan/resource-operations.md) · ADR-0038
+
 [ADR-0037](adr/0037-security.md) includes owner control, all seven security profiles, security operations, multi-party approval, SEC-X1–10 and local audit/export in Community. Optional organizational integrations cannot gate these controls.
 
 [ADR-0036](adr/0036-supervision.md) keeps personal and self-hosted team supervision, scoped substitutes, independent review, X1–X8 and the supervisor catalogue in Community. Commercial governance extensions cannot be prerequisites for these controls.
