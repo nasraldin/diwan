@@ -1,5 +1,7 @@
 # QA and execution environments
 
+**[Supervision target](../diwan/controls.md#evidence-gates).** Bind evidence to the candidate digest and environment. Separate independent acceptance from release authority.
+
 **Status:** accepted Community scope; not implemented beyond the existing runner/worktree foundation. Requirements FR-65, FR-68 and FR-69. [Edition boundary](../23-editions-and-commercial-boundary.md).
 
 **Scope diagram:** [platform feature scope](../architecture/platform-features.md#quality-engine). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).

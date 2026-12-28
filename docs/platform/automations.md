@@ -1,5 +1,7 @@
 # Automations: schedules and triggers
 
+**[Supervision target](../diwan/supervision.md).** Scheduled missions must recheck grant expiry, limits and duplicate timer IDs before dispatch.
+
 **Status:** approved in direction by the owner on 11 November 2026 (lifecycle gap G6); not implemented. Community scope. Requirement FR-98. Tasks DIW-821–825, in the [implementation plan](../superpowers/plans/2026-11-11-lifecycle-gaps.md). The open decisions at the end are settled in each task before code.
 
 **Scope diagram:** [how an automation fires](#how-an-automation-fires) below; they start the workflows in the [supervision components](../architecture/target-architecture.md#supervision-components-planned).

@@ -1,5 +1,7 @@
 # Operating the delivered product
 
+**[Supervision target](../diwan/supervisor-benchmarks.md).** Capture leader epochs, unresolved receipts, outstanding reservations and restoration evidence during fault drills.
+
 Require dry runs, recoverable backups and verified cutover for authority or storage changes. Preserve project identity and reconcile external writes before rollback. See [setup](../diwan/setup.md) and [component lifecycle](../diwan/lifecycle.md).
 
 Include the [graph runbook](../diwan/graph.md#operations) in readiness and restore checks. Restore authority, policy and revocations first. Rebuild from scoped evidence before enabling graph-dependent results.

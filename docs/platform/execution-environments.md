@@ -1,5 +1,7 @@
 # Managed execution environments
 
+**[Supervision target](../diwan/continuity.md).** Provision recovery environments only after checking privacy, credentials, cleanup capacity and cost.
+
 **[Current contract](../diwan/README.md).** Reauthorize destination environments before restoring any project state. Separate placement from agent identity. Prior implementation choices below apply only where compatible.
 
 **Status:** approved target requirements; not implemented. Community scope. This specification does not claim runtime support.

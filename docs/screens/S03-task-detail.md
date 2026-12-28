@@ -1,5 +1,7 @@
 # S03 · Task detail · تفاصيل المهمة
 
+**[Target supervision behavior](../diwan/supervision.md).** Show logical task, attempts, remaining retries, next recovery action, evidence and independent verdict.
+
 > **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
 
 **Purpose:** everything about one work item, with the next action obvious.

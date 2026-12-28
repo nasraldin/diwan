@@ -1,5 +1,7 @@
 # A replaceable interface for every member
 
+**[Supervision target](../diwan/continuity.md).** Marsad presents project oversight. Preserve equivalent controls and pending acknowledgment states in every style.
+
 [Diwan](README.md) · FR-125 · Product requirement and proposed contract
 
 Two people watching the same run can use completely different navigation, density, panel structure and visual language. One asks their agent to put approvals in a narrow right column and replace the project tree with a keyboard launcher. Nobody else's layout changes. The run, selection, drafts and approvals survive the switch.

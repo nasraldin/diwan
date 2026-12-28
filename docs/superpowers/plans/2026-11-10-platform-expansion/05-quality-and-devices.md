@@ -20,7 +20,7 @@
 - Community is Apache-2.0, independently buildable/self-hostable and has no commercial user/project/runner/test quota. Enterprise implementation remains in a separate repository.
 - Use TypeScript except the existing SwiftUI client; any new guest language needs an accepted exception.
 - Natural British English and natural Modern Standard Arabic; glossary terms, logical CSS, accessible EN-LTR/AR-RTL light/dark states; code/IDs/data retain correct direction.
-- Existing `AutonomyMode` values remain `off`, `ask`, `notify`, `auto`. Proposed `AutomationPreset` values are `assisted`, `supervised`, `autonomous`.
+- [ADR-0036](../../../adr/0036-supervision.md) sets Supervised, Balanced (default) and Autopilot over `off`, `ask`, `notify` and `auto`.
 - Existing policy scope resolution uses specific overrides with locks/floors. Add mandatory restriction intersection explicitly; do not silently change `decide()` semantics.
 - Current board columns and RunState remain unchanged unless a separately reviewed migration is accepted. Agent completion is not business acceptance.
 - Mandatory Community infrastructure must have an approved open-source/self-hosted path. Optional external tools/SDKs retain their own terms; no unverified bundling or silent licence acceptance.
@@ -190,7 +190,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 
 - [ ] **1.** Read the current files and matching canonical domain specification; reconcile any source drift and confirm dependencies are completed. Record unresolved ADRs as blocked work, not guessed implementation.
 - [ ] **2.** Encode the named acceptance cases as focused tests/fixtures before runtime code. Each assertion uses the exact scenario stated above; first run must fail for missing behaviour rather than unrelated setup. Documentation tasks use a requirement/link checklist instead of artificial tests.
-- [ ] **3.** Define assisted/supervised/autonomous separately from per-action modes; map preset to reviewed defaults and mandatory constraints.
+- [ ] **3.** Map Supervised, Balanced and Autopilot to reviewed per-action rules. Exercise locked gates under all three.
 - [ ] **4.** Keep current low/medium/high risk schema unless an explicit ADR approves R0–R4 mapping; numeric retry defaults require recorded selection.
 - [ ] **5.** Plan from code/contracts/requirements; mark missing expectations as questions and keep external ticket changes as proposals.
 - [ ] **6.** Add bounded remediation and independent verification; do not mandate another paid provider.

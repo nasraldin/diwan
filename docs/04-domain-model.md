@@ -1,5 +1,7 @@
 # 04 · Domain model
 
+A [mission](diwan/supervision.md#mission-contract) owns versioned goals and bounds. Its plan references logical tasks, each with immutable attempts. Correlate approval, operation, reservation, receipt and evidence by scoped IDs. A revised plan does not reset consumed limits.
+
 [Installation state](diwan/lifecycle.md) separates a template revision, user overrides, mandatory policy, resolved plan and observed runtime. A project keeps its ID across preset and graph changes. Agent identity, authority epoch and style selection have separate lifetimes.
 
 ## Target model and compatibility

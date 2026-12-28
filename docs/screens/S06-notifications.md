@@ -1,5 +1,7 @@
 # S06 · Notifications / Inbox · الإشعارات
 
+**[Target supervision behavior](../diwan/continuity.md).** Route Silent, Digest, Important and Critical by policy. Show delivery and acknowledgment separately.
+
 > **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
 
 **Purpose:** one inbox for everything, grouped per task. FR-35–FR-37, [08](../08-notifications.md).

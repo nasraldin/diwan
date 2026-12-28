@@ -1,5 +1,7 @@
 # Lifecycles
 
+**[Supervision target](../diwan/supervision.md#task-transitions).** A target task spans attempts. Keep diagnosis, uncertain outcome, rework and verification distinct from the beta run state.
+
 The planned [component lifecycle](../diwan/lifecycle.md) covers managed service startup, idle draining, updates and recovery independently of a run or user session.
 
 **Baseline reference.** The run below is the beta attempt lifecycle. [Logical runs](../diwan/runtime.md) can span attempts.

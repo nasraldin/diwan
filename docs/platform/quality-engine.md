@@ -14,7 +14,7 @@ Detect and reuse existing frameworks before adding one. Playwright is the planne
 
 ## Automation and gates
 
-Assisted creates drafts and waits for bounded approval before actionable work. Supervised automates authorised routine work. Autonomous continuously plans and executes within explicit scope and budgets. These are presets over Off/Ask/Notify/Auto, not replacement action modes. See [policies](../07-settings-and-policies.md).
+Use Supervised, Balanced (default) and Autopilot under [ADR-0036](../adr/0036-supervision.md). Preserve [action policy](../07-settings-and-policies.md) and [independent evidence gates](../diwan/controls.md#evidence-gates) in every preset. A draft cannot dispatch without the relevant authority.
 
 Classify application defects, test defects, infrastructure failures, flakiness, missing capability and authorisation failures separately. Bound retries/remediation; do not weaken assertions until tests turn green. Material fixes require an independent verifier attempt; a second paid provider is not mandatory. Protected actions/releases retain their approvals.
 

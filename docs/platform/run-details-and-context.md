@@ -1,5 +1,7 @@
 # Run details and context usage
 
+**[Supervision target](../diwan/continuity.md#long-term-context).** Show current decision evidence and checkpoint freshness. Recheck access before opening references.
+
 **[Current contract](../diwan/README.md).** Keep one timeline across attempts. Label local pending changes separately from confirmed progress. Prior implementation choices below apply only where compatible.
 
 **Status:** approved target requirements (owner, 11 November 2026); not implemented. Community scope. Requirement FR-90. Tasks DIW-758–764, in the [implementation plan](../superpowers/plans/2026-11-11-run-details-and-context.md).

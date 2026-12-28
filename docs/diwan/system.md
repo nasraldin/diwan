@@ -1,5 +1,7 @@
 # System boundaries
 
+**[Supervision target](../diwan/supervision.md).** Keep project assignment, elected scheduling leadership and managed process supervision separate. The project authority owns the durable journal.
+
 [Diwan](README.md) · FR-120 · Target
 
 ```mermaid

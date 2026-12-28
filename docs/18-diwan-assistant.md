@@ -1,5 +1,7 @@
 # 18 · Diwan Assistant · مساعد ديوان
 
+The Assistant can explain [journaled decisions](diwan/controls.md) and propose a plan amendment. It submits the same authenticated commands as other clients and cannot approve its own proposals.
+
 The [AI Configuration Assistant](diwan/setup.md#six-configuration-features) may explain resource usage and propose a reversible configuration diff. Validate it with the normal planner. Never let a suggestion install a component, change a grant or disclose a secret on its own.
 
 The Assistant may propose [workspace redesigns](diwan/workspaces.md), explain blockers and request [supervisor intervention](diwan/teams.md). Commands always pass through the same authorization boundary. Assistant access does not expose personal memory.

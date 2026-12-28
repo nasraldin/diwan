@@ -1,5 +1,7 @@
 # 23 · Community and Enterprise
 
+[ADR-0036](adr/0036-supervision.md) keeps personal and self-hosted team supervision, scoped substitutes, independent review, X1–X8 and the supervisor catalogue in Community. Commercial governance extensions cannot be prerequisites for these controls.
+
 [Personal Pro and Distributed](diwan/setup.md) are configuration presets available to Community users. An installation preset never changes edition or grants Enterprise privileges. Commercial extensions remain independent of the core installation, customization and recovery paths.
 
 The [current Community baseline](diwan/README.md) includes distributed execution, supervisor assignment, project memory and user-defined layouts. Enterprise extensions cannot gate safety, portability or ordinary team use.

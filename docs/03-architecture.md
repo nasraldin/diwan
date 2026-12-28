@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+[ADR-0036](adr/0036-supervision.md) assigns decisions to a replaceable planner and durable control to Rust. Use the [supervisor diagrams](architecture/README.md#supervisor-and-task-orchestration) for target execution and the existing node diagrams for beta behavior.
+
 ## Architecture in force
 
 [ADR-0033](adr/0033-diwan.md) separates project authority, agent identity, execution and presentation. Each project has one writer authority. Each attempt has a fenced lease. Each person controls their layout and device grants.

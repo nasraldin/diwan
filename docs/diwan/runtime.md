@@ -1,5 +1,7 @@
 # Agent identity, capabilities and runtime
 
+**[Supervision target](../diwan/controls.md).** Charge every attempt to the same mission ledger. A new model or replacement worker does not inherit approvals or independent reviewer status.
+
 [Diwan](README.md) · FR-122 · Proposed runtime contract under ADR-0033
 
 ## Identity and ownership

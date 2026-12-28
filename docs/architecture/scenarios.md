@@ -1,5 +1,7 @@
 # Scenarios
 
+**[Supervision target](../diwan/supervision.md#a-21-day-acceptance-exercise).** Exercise an absent member, planner outage, rework, budget pressure and locked release in one mission.
+
 **Baseline reference.** Use the [transfer sequence](../diwan/transfer.md) for current recovery design.
 
 > How the built containers work together, step by step. Sources: the code paths named in each heading, [03 §2.4](../03-architecture.md#24-runner-appsrunner), [17](../17-first-run-and-project-lifecycle.md). The planned end-to-end task flow (dispatcher, review, QA, approval, merge) is [03 §3.1](../03-architecture.md#31-task-execution).

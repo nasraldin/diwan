@@ -87,12 +87,14 @@ This keeps work predictable, avoids two agents on the same files, and makes ever
 
 ## 7. Failure handling
 
+These examples are configurable local thresholds under [task-wide recovery limits](diwan/continuity.md). Classify the blocker and reconcile effects before retry. A stricter limit wins. Retrying or changing agent never resets the global allowance.
+
 | Situation | Automatic response | When you are involved |
 |---|---|---|
 | Tests fail in QA | Back to In Progress with failure summary; Builder retries (max 2) | After retries exhausted → **Failed** + Needs you |
 | Review requests changes | Builder addresses comments (max 3 rounds) | After 3 rounds → Needs you |
 | Provider limit | Checkpoint + fallback per policy | If policy is Ask, or no provider left |
-| Agent stuck (no progress events for 10 min) | Nudge, then restart from checkpoint | After second stall |
+| Progress deadline missed for this task class | Inspect tool input, evidence deltas and receipts. Follow the recovery ladder | No safe eligible alternative |
 | Conflicting changes with main | Builder rebases; if conflicts persist, Manager proposes re-ordering | If conflicts touch gated paths |
 
 ## 8. Metrics shown in Usage / Retro

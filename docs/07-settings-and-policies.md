@@ -79,7 +79,7 @@ The explain output names each level of the context (Global, Workspace, Project, 
 | `agent.run.resume_after_limit` | Continue on another provider after a limit | notify | — |
 | `provider.fallback` | Switch provider for a task | notify | — |
 | `provider.use_paid_api` | Use an API-key (pay-per-use) account | ask | — |
-| `budget.exceed` | Continue past a budget | ask | — |
+| `budget.exceed` | Request an authorized cap revision before further spend | ask | Mission ceiling remains binding |
 | `plan.apply` | Apply a Planner proposal to the board | ask | — |
 | `shell.exec` | Run a shell command outside the allow-list | ask | — |
 | `shell.network` | Network access from a run (beyond package registries) | ask | — |
@@ -174,7 +174,7 @@ Rules:
 | **Balanced** (default) | Table in §4 |
 | **Autopilot** | Ask becomes Notify and Notify becomes Auto |
 
-In every preset, an action locked at Global keeps its §4 mode and lock, and an action that is Off stays Off. `presetMode` in `packages/contracts` (`actions.ts`) gives the mode of an action under a preset; S12 B3b shows it, read-only, for the actions agents take alone (decided by the owner on 7 December 2026).
+For [supervisor decisions](diwan/controls.md), applying a preset cannot authorize a cap increase, change the mission or bypass release approval. In every preset, an action locked at Global keeps its §4 mode and lock, and an action that is Off stays Off. `presetMode` in `packages/contracts` (`actions.ts`) gives the mode of an action under a preset; S12 B3b shows it, read-only, for the actions agents take alone (decided by the owner on 7 December 2026).
 
 - **Away mode** — switches notification routing profile; optional "pause new runs while away".
 - **Quiet hours** — only Critical breaks through.
@@ -205,10 +205,10 @@ The current `global → workspace → project → agentProfile → workItem → 
 
 ## Automation presets and mandatory restrictions
 
-`AutonomyMode` remains Off/Ask/Notify/Auto. Assisted, Supervised and Autonomous are separate automation presets over action rules. Assisted drafts and asks before actionable execution; Supervised handles authorised routine work; Autonomous continuously plans/executes bounded work. All presets remain Community.
+`AutonomyMode` remains Off/Ask/Notify/Auto. [ADR-0036](adr/0036-supervision.md) resolves FR-81 to Supervised, Balanced (default) and Autopilot. Use §8 with mandatory restrictions for every [mission](diwan/supervision.md). All three remain Community.
 
 Preserve current scope overrides, locks and floors. Add a separate intersection of mandatory project/installation/local-node restrictions: a narrower rule or preset cannot weaken them. Both authority and executing node must permit shared work. Enforce at dispatch and the side-effect boundary, not only UI visibility or an agent prompt.
 
 Approvals bind authenticated identity, exact input/resource/revision, policy version, expiry and limits. Material changes need reevaluation. No model can self-approve, expand access or weaken a locked policy. Production/destructive/sensitive actions retain their scoped approvals. Presets do not grant unbounded retries, resources or financial authority.
 
-Default preset, numeric retry/fix budgets and any migration from the existing low/medium/high risk schema are explicit task decisions; the historical R0–R4 suggestion is not an approved schema replacement. See [QA gates](platform/quality-engine.md) and ADR-0019.
+Numeric retry/fix budgets and any migration from the existing low/medium/high risk schema are explicit task decisions; the historical R0–R4 suggestion is not an approved schema replacement. See [QA gates](platform/quality-engine.md) and ADR-0019.

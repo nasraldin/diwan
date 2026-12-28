@@ -1,5 +1,7 @@
 # How well agents do
 
+**[Supervision target](../diwan/supervision.md#choosing-a-worker).** Use scope-filtered outcomes, sample size and accepted cost. Give new workers bounded low-risk trials.
+
 **[Current contract](../diwan/README.md).** Attribute outcomes by agent, skill, model, runtime and device. Preserve a single budget across attempts. Prior implementation choices below apply only where compatible.
 
 **Status:** approved in direction by the owner on 11 November 2026 (lifecycle gap G8); not implemented. Community scope. Requirement FR-102. Tasks DIW-840–842, in the [implementation plan](../superpowers/plans/2026-11-11-lifecycle-gaps.md). The open decisions at the end are settled in each task before code.

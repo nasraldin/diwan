@@ -1,5 +1,7 @@
 # 06 · Agents & providers
 
+[Worker selection](diwan/supervision.md#choosing-a-worker) filters grants and capacity before comparing candidates. [Model routing](diwan/controls.md#route-by-accepted-outcome) accounts for retries, transfers and independent review.
+
 > Agent execution, discovery and supervision belong to Community ([23](23-editions-and-commercial-boundary.md)). The existing Claude Code/Codex adapters are implemented; provider orchestration and the broader working styles below remain planned. See the [implementation snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot).
 
 ## 1. Concepts

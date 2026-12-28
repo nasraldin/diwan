@@ -1,5 +1,7 @@
 # 13 · Tech stack
 
+The [workflow evaluation](diwan/delivery.md#required-experiments) covers embedded Rust for lightweight personal use and server candidates for shared use. [ADR-0036](adr/0036-supervision.md) selects the control boundary and leaves engine selection open.
+
 ## Target stack
 
 [ADR-0033](adr/0033-diwan.md) adopts Rust for service, runner, CLI and native core, GPUI for desktop and React for web. Use [component contracts](diwan/system.md) and [parity gates](diwan/delivery.md). Preserve the existing schema during transition. The entries below record historical and installed dependencies unless updated in section 7.

@@ -2,7 +2,7 @@
 
 You are working on **Diwan**, an AI software engineering platform with an open-source Community Edition and optional commercial Enterprise extensions. This file is the single source of agent rules for this repository, whatever tool you run in: `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.cursor/rules/` only point here ([agent governance](docs/engineering/agent-governance.md)). Read it fully before making changes.
 
-Diwan has a beta and an accepted migration direction. Read [ADR-0033](docs/adr/0033-diwan.md), [ADR-0034](docs/adr/0034-knowledge-graph.md), [ADR-0035](docs/adr/0035-installation-presets.md) and the [current architecture](docs/diwan/README.md) first. Preserve working behavior and measure parity. A target or example is never proof of implementation.
+Diwan has a beta and an accepted migration direction. Read [ADR-0033](docs/adr/0033-diwan.md), [ADR-0034](docs/adr/0034-knowledge-graph.md), [ADR-0035](docs/adr/0035-installation-presets.md), [ADR-0036](docs/adr/0036-supervision.md) and the [current architecture](docs/diwan/README.md) first. Preserve working behavior and measure parity. A target or example is never proof of implementation.
 
 ## 1. Read first
 1. [`README.md`](README.md) — what Diwan is.
@@ -33,7 +33,7 @@ Diwan has a beta and an accepted migration direction. Read [ADR-0033](docs/adr/0
 **While you work:**
 - Work only inside your task branch/worktree. Never push to `main`, never force-push over someone else's work, never merge.
 - One feature per pull request ([engineering standards §6](docs/engineering/engineering-standards.md#6-one-feature-per-pull-request)). Record out-of-scope findings as tasks instead of fixing them on the side.
-- Follow the engineering, secure-development and documentation standards **without shortcuts**: simplest correct change ([engineering standards §2](docs/engineering/engineering-standards.md#2-keep-it-simple)); reuse what exists; no speculative feature, abstraction, option or service. Keep isolated execution, self-hosting and durable recovery. Follow the storage split and open workflow comparison in ADR-0033, as amended by ADR-0034 for graph selection and ADR-0035 for configuration.
+- Follow the engineering, secure-development and documentation standards **without shortcuts**: simplest correct change ([engineering standards §2](docs/engineering/engineering-standards.md#2-keep-it-simple)); reuse what exists; no speculative feature, abstraction, option or service. Keep isolated execution, self-hosting and durable recovery. Follow the storage split and open workflow comparison in ADR-0033, as amended by ADR-0034 for graph selection and ADR-0035 for configuration. Apply ADR-0036 to supervision.
 - Respect accepted ADRs, package boundaries and the contracts other components depend on. An architecture change needs a new ADR; never edit an accepted one.
 - If you change behaviour, update the matching doc and diagram in the same PR. A task is not done while they contradict the code.
 - If a product decision is unclear, or two documents disagree, **ask** (Diwan `ask` tool or PR comment) instead of guessing.
@@ -88,6 +88,11 @@ Package-level commands are in the [README](README.md#more-commands) and each `pa
 - [ ] `HANDOFF.md` final state written, then removed in a final commit before merge.
 
 ## 7. Project facts
+
+- Implement [hybrid project supervision](docs/diwan/supervision.md) through one durable dispatcher. Models propose, the authority validates. Keep routine monitoring free of inference. Version missions and DAGs. Filter eligible workers before ranking. Bound delegation, WIP and retries across handoffs. Balanced automation is independent of Personal Balanced installation. Away and Autopilot grant no permissions.
+- Enforce [controls](docs/diwan/controls.md) before dispatch and at the effect boundary. Reserve all applicable caps atomically. Reconcile unknown outcomes and costs before retries. Never weaken acceptance criteria, locks or quality baselines. Require independent, revision-bound evidence and separate release authority.
+- Follow [recovery and intervention](docs/diwan/continuity.md). Fence old writers, park ambiguous effects, preserve unrelated progress and audit human takeover. Test X1–X8, including isolated simulation and replay. Reuse [S01–48](docs/diwan/registries.md#supervisor-views) without copying runtime credentials, approvals or leases.
+- Keep the workflow choice open until [comparative evidence](docs/diwan/delivery.md#required-experiments). Separate [supervisor qualification](docs/diwan/supervisor-benchmarks.md) goals from measured results. Record fault traces and actual soak duration. Update FR-136–151, diagrams and traceability with any contract change.
 
 - The [delivery gates](docs/diwan/delivery.md) supersede incompatible tasks. Maintain the Go node, Electron desktop, TypeScript compatibility packages and Protobuf clients until parity and rollback are verified. Current build commands above still apply.
 - New target work uses modular Rust, GPUI on macOS, Windows and Linux, and React for web. Keep platform, provider, storage and presentation dependencies behind tested interfaces. Introduce no speculative service. Benchmark Temporal against Rust/PostgreSQL before selection.

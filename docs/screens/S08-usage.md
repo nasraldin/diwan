@@ -1,5 +1,7 @@
 # S08 · Usage & credits · الاستهلاك
 
+**[Target supervision behavior](../diwan/controls.md).** Separate spent, reserved, uncertain, available and forecast. Show the rate revision and drill into receipts.
+
 > **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
 
 **Purpose:** know what was consumed, what remains, and what it bought. FR-38–FR-40.

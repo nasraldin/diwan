@@ -2,7 +2,7 @@
 
 ## DIW-1016 · Architecture transition
 
-[ADR-0033](../adr/0033-diwan.md) sets the direction with [ADR-0034](../adr/0034-knowledge-graph.md) governing the graph and [ADR-0035](../adr/0035-installation-presets.md) governing presets and activation. The following are planned checks, with implementation status tracked separately.
+[ADR-0033](../adr/0033-diwan.md) sets the direction with [ADR-0034](../adr/0034-knowledge-graph.md) governing the graph and [ADR-0035](../adr/0035-installation-presets.md) governing presets and activation. [ADR-0036](../adr/0036-supervision.md) governs project supervision. The following are planned checks, with implementation status tracked separately.
 
 | Requirement | Contract | Acceptance | Gate |
 |---|---|---|---|
@@ -23,6 +23,22 @@
 | FR-133 | [Portable preferences](../diwan/setup.md) | Save custom presets, export and import without secrets, enforce organization settings. | G2, G3 |
 | FR-134 | [Assisted changes](../diwan/setup.md) | Review AI suggestions and marketplace components through the same permission checks. | G4, G6 |
 | FR-135 | [Offline installation](../diwan/setup.md) | Validate a complete platform-specific bundle without contacting a public service. | G6 |
+| FR-136 | [Mission authority](../diwan/supervision.md) | Reject an expired or widened mission and preserve authorized work. | G3 |
+| FR-137 | [Delegation](../diwan/supervision.md) | Reject cyclic delegation, excess depth and child budget expansion. | G3 |
+| FR-138 | [Rolling planning](../diwan/supervision.md) | Replan a blocked dependency and require real integration after a mock. | G1, G4 |
+| FR-139 | [Scheduling](../diwan/supervision.md) | Filter before ranking, respect WIP and prevent starvation. | G3 |
+| FR-140 | [Decision journal](../diwan/controls.md) | Reject changed approvals and explain a decision using scoped evidence. | G3 |
+| FR-141 | [Cost controls](../diwan/controls.md) | Race ten reservations, replay receipts and reconcile unknown charges. | G3 |
+| FR-142 | [Independent quality](../diwan/controls.md) | Reject self-review, stale tests and unilateral baseline changes. | G4, G6 |
+| FR-143 | [Recovery ladder](../diwan/continuity.md) | Resolve a live but stalled tool while keeping unrelated work active. | G4 |
+| FR-144 | [Attempt limits](../diwan/continuity.md) | Detect loops and preserve task-wide caps across transfers. | G4 |
+| FR-145 | [Durable supervision](../diwan/continuity.md) | Restart mid-effect and fence stale leaders without blind retries. | G1, G3 |
+| FR-146 | [Learning](../diwan/continuity.md) | Validate lessons before promotion and recheck access after departure. | G5 |
+| FR-147 | [Operator control](../diwan/continuity.md) | Show pending takeovers, stale views and emergency stop acknowledgments. | G2, G4 |
+| FR-148 | [Away and notifications](../diwan/continuity.md) | Route four priorities and expire a substitute without granting authority. | G3 |
+| FR-149 | [Supervisor catalogue](../diwan/registries.md) | Resolve S01–48 once and verify all eight ownership invariants. | G1–G5 |
+| FR-150 | [Additional capabilities](../diwan/continuity.md) | Exercise X1–X8 independently including negative side-effect checks. | G4–G6 |
+| FR-151 | [Supervisor qualification](../diwan/supervisor-benchmarks.md) | Run scale, chaos, recovery and endurance fixtures with separate personal and fleet evidence. | G6 |
 
 > From architecture to tests: which component a feature lives in, which plan and tasks build it, and where its evidence is. Use it to place a task before you start ([AGENTS.md §3](../../AGENTS.md#3-how-to-work)). Sources: the [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-snapshot), the [phase tables](../15-roadmap-and-tasks.md#phase-overview) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). `pnpm check:governance` fails if a platform task has no row here.
 

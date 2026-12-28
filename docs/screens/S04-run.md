@@ -1,5 +1,7 @@
 # S04 · Run (live) · التشغيل
 
+**[Target supervision behavior](../diwan/continuity.md).** Distinguish heartbeat, meaningful progress and an uncertain effect. Link to the last confirmed checkpoint.
+
 > **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
 
 **Purpose:** watch, steer or stop one agent run. FR-13–FR-18.

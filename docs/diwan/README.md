@@ -1,6 +1,6 @@
 # Diwan · ديوان
 
-**Target architecture · DIW-1016** · [Decision](../adr/0033-diwan.md) · [Graph amendment](../adr/0034-knowledge-graph.md) · [Installation decision](../adr/0035-installation-presets.md) · [Beta implementation](../15-roadmap-and-tasks.md#current-implementation-snapshot) · [Delivery gates](delivery.md)
+**Target architecture · DIW-1016** · [Decision](../adr/0033-diwan.md) · [Graph amendment](../adr/0034-knowledge-graph.md) · [Installation decision](../adr/0035-installation-presets.md) · [Supervision decision](../adr/0036-supervision.md) · [Beta implementation](../15-roadmap-and-tasks.md#current-implementation-snapshot) · [Delivery gates](delivery.md)
 
 A project should keep moving when a contributor leaves, a laptop sleeps or a provider fails. People choose which agents to share and how to work. Diwan owns the project record, validates every action and preserves evidence. A model can plan or advise. A person can intervene.
 
@@ -14,6 +14,10 @@ A backend agent on a member's Mac requests permission midway through a change. T
 | [Component lifecycle](lifecycle.md) | How do services wake, adapt, migrate and recover? |
 | [System boundaries](system.md) | What runs locally, centrally and on a shared device? |
 | [Team operations](teams.md) | Who can assign, approve, intervene and recover? |
+| [Running a project for weeks](supervision.md) | How does a 21-day mission become an executable plan and who gets each task? |
+| [Decisions, money and quality](controls.md) | What can run, what does it cost and who verifies the result? |
+| [Recovery and oversight](continuity.md) | How do takeovers, Away mode and X1–X8 work? |
+| [Supervisor benchmarks](supervisor-benchmarks.md) | How do we qualify scheduling, failover and 30–90 days of operation? |
 | [Agent runtime](runtime.md) | Which identity, model, skills and permissions apply? |
 | [Transfer protocol](transfer.md) | What survives a crash, and how do we prevent duplicate writes? |
 | [Knowledge and privacy](memory.md) | What can the next agent learn, and what stays private? |

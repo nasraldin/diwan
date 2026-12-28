@@ -192,7 +192,9 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 
 ## Approved platform specifications
 
-Apply [the supersession table](docs/adr/0033-diwan.md), [the graph decision](docs/adr/0034-knowledge-graph.md) and [installation presets](docs/adr/0035-installation-presets.md) before reusing a plan. Prior delivery order, technology defaults and screen layouts are historical.
+Follow a [21-day project](docs/diwan/supervision.md#a-21-day-acceptance-exercise) through [planning, cost control, review and recovery diagrams](docs/architecture/README.md#supervisor-and-task-orchestration). These are targets for the architecture transition.
+
+Apply [the supersession table](docs/adr/0033-diwan.md), [the graph decision](docs/adr/0034-knowledge-graph.md), [installation presets](docs/adr/0035-installation-presets.md) and [project supervision](docs/adr/0036-supervision.md) before reusing a plan. Prior delivery order, technology defaults and screen layouts are historical.
 
 The [implementation plan](docs/superpowers/plans/2026-11-10-platform-expansion/README.md) maps to [DIW-701–744](docs/15-roadmap-and-tasks.md#approved-platform-implementation-backlog). The following describe target behaviour, not completed features:
 

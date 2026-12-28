@@ -1,5 +1,7 @@
 # S09 · Settings & policies · الإعدادات
 
+**[Target supervision behavior](../diwan/supervision.md).** Separate automation preset, installation preset, Away routing and effective action policy.
+
 **Target flow** · See [first launch, customization and saved configurations](../diwan/setup.md) and [safe changes](../diwan/lifecycle.md). Preserve the beta evidence below.
 
 > **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.

@@ -1,5 +1,7 @@
 # Shared intelligence and organizational memory
 
+**[Supervision target](../diwan/continuity.md).** Project retrospectives may propose scoped playbooks. Require validation and authorization before reuse.
+
 [Diwan](README.md) · FR-124 · Target
 
 A contributor fixes a workspace leak. Another agent later finds the verified fix without access to the contributor's home directory, account or private conversation. The project owns authorized work products under its policy. Ownership never grants universal read access.

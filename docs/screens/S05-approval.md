@@ -1,5 +1,7 @@
 # S05 · Approval · الموافقة
 
+**[Target supervision behavior](../diwan/controls.md).** Show operation, destination, revision, cost, approver and expiry. Invalidate stale approvals on transfer.
+
 > **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
 
 **Purpose:** make a gated decision quickly and safely. FR-31–FR-34, [07 §7](../07-settings-and-policies.md).

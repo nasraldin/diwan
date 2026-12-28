@@ -24,7 +24,20 @@ Each gate needs a separately scoped implementation task with tests, recorded fai
 
 Follow [ADR-0035](../adr/0035-installation-presets.md) and the [acceptance fixtures](lifecycle.md#delivery-checks). G1 resolves versioned presets, hardware and overrides. G2 demonstrates guided setup, accessible previews, Lite with Neo4j and default Majlis. G3 validates team enrollment, organization policy and authority transfer. G4 tests scoped AI proposals. G5 covers on-demand service behavior and projection recovery. G6 requires independent component update and rollback, offline installation, import and export, pressure testing and the [six feature cases](setup.md#six-configuration-features). None of these changes a beta task status.
 
+## Supervision evidence across gates
+
+| Gate | Acceptance and rollback |
+|---|---|
+| G0–G1 | Capture existing task, policy and run fixtures. Replay a rolling DAG, durable timer and uncertain operation without live writes. Revert to the original writer if results diverge |
+| G2 | Exercise equivalent dashboard controls, stale state, emergency stop acknowledgments and decision explanations across styles. Restore the prior view without changing execution |
+| G3 | Race reservations and substitute supervisors, revoke device access and verify four notification priorities. Freeze assignments before restoring a single owner |
+| G4 | Run the [21-day scenario](supervision.md#a-21-day-acceptance-exercise) under virtual time. Test transfer, retries, independent review and recovery. Fence affected work before switching adapters |
+| G5 | Verify learning scope, revoked access and the eight [registry ownership checks](registries.md#supervisor-views). Quarantine failed projections |
+| G6 | Require [X1–X8](continuity.md#eight-additional-capabilities) positive and negative fixtures, quality evidence and [qualification reports](supervisor-benchmarks.md). Stop rollout on invariant failure, reconcile effects and restore compatible versions |
+
 ## Required experiments
+
+Evaluate embedded durable Rust with SQLite for Personal Lite and Personal Balanced, Rust/PostgreSQL or Temporal for Personal Pro, and Temporal as the leading candidate for Team Server and Distributed. Local AI follows the selected authority. Custom validates compatibility. These are candidate placements. Use one common workflow contract for versioned start, signal, timer, cancellation, checkpoint, replay and query. Keep operational state at the designated authority. Test equivalent observable decisions without sending duplicate commands.
 
 The workflow and desktop experiments below are independent of graph selection. No graph comparison is required.
 

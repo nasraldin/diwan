@@ -24,6 +24,22 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 | FR-133 | [Portable preferences](diwan/setup.md) | Save custom presets, export and import without secrets, enforce organization settings. | G2, G3 |
 | FR-134 | [Assisted changes](diwan/setup.md) | Review AI suggestions and marketplace components through the same permission checks. | G4, G6 |
 | FR-135 | [Offline installation](diwan/setup.md) | Validate a complete platform-specific bundle without contacting a public service. | G6 |
+| FR-136 | [Mission authority](diwan/supervision.md) | Reject an expired or widened mission and preserve authorized work. | G3 |
+| FR-137 | [Delegation](diwan/supervision.md) | Reject cyclic delegation, excess depth and child budget expansion. | G3 |
+| FR-138 | [Rolling planning](diwan/supervision.md) | Replan a blocked dependency and require real integration after a mock. | G1, G4 |
+| FR-139 | [Scheduling](diwan/supervision.md) | Filter before ranking, respect WIP and prevent starvation. | G3 |
+| FR-140 | [Decision journal](diwan/controls.md) | Reject changed approvals and explain a decision using scoped evidence. | G3 |
+| FR-141 | [Cost controls](diwan/controls.md) | Race ten reservations, replay receipts and reconcile unknown charges. | G3 |
+| FR-142 | [Independent quality](diwan/controls.md) | Reject self-review, stale tests and unilateral baseline changes. | G4, G6 |
+| FR-143 | [Recovery ladder](diwan/continuity.md) | Resolve a live but stalled tool while keeping unrelated work active. | G4 |
+| FR-144 | [Attempt limits](diwan/continuity.md) | Detect loops and preserve task-wide caps across transfers. | G4 |
+| FR-145 | [Durable supervision](diwan/continuity.md) | Restart mid-effect and fence stale leaders without blind retries. | G1, G3 |
+| FR-146 | [Learning](diwan/continuity.md) | Validate lessons before promotion and recheck access after departure. | G5 |
+| FR-147 | [Operator control](diwan/continuity.md) | Show pending takeovers, stale views and emergency stop acknowledgments. | G2, G4 |
+| FR-148 | [Away and notifications](diwan/continuity.md) | Route four priorities and expire a substitute without granting authority. | G3 |
+| FR-149 | [Supervisor catalogue](diwan/registries.md) | Resolve S01–48 once and verify all eight ownership invariants. | G1–G5 |
+| FR-150 | [Additional capabilities](diwan/continuity.md) | Exercise X1–X8 independently including negative side-effect checks. | G4–G6 |
+| FR-151 | [Supervisor qualification](diwan/supervisor-benchmarks.md) | Run scale, chaos, recovery and endurance fixtures with separate personal and fleet evidence. | G6 |
 
 ## 1. Scope and delivery
 
@@ -74,6 +90,8 @@ The table below describes the existing foundation delivery scope, not permanent 
 - **FR-18** Resume from a verified portable checkpoint. Git commits and HANDOFF.md are supporting evidence for repository tasks. Only publish through authorized actions.
 
 ### 2.4 Supervisor
+
+FR-136–151 refine these core behaviors. Apply the [mission exercise](diwan/supervision.md#a-21-day-acceptance-exercise) and [recovery drills](diwan/supervisor-benchmarks.md#failure-matrix) before enabling unattended work.
 - **FR-19** Dispatcher assigns dependency-ready tasks to agent profiles by role match, provider availability, budget, concurrency and WIP limits.
 - **FR-20** Planner/manager agent is invoked on demand for: breaking down work, re-planning after failure, triaging blocked tasks, daily catch-up summary, weekly retro.
 - **FR-21** If a planner run fails or its provider is unavailable, the next profile in its fallback chain is used; project state is never held by the planner.
@@ -105,7 +123,7 @@ The table below describes the existing foundation delivery scope, not permanent 
 ### 2.9 Usage & credits
 - **FR-38** Tokens and cost recorded per run; rolled up per task, project, workspace, agent and provider account.
 - **FR-39** For subscription plans: consumed is exact (from agent output/logs), remaining is an estimate learned from observed limits and reset times; the UI labels estimates as such.
-- **FR-40** Budgets per project/agent/day with policy action `budget.exceed`.
+- **FR-40** [Reserve project, agent and daily limits](diwan/controls.md#reserve-before-dispatch) before dispatch. `budget.exceed` requests a separately authorized change.
 
 ### 2.10 Skills & plugins
 - **FR-41** Skills registry with scopes (global, workspace, project, agent) compiled to each agent's native format by the runner.
@@ -230,7 +248,7 @@ These extend FR-64–75; all remain planned runtime work. Each linked domain own
 | FR-78 | Provider capability routing | Preferences cannot override required guest/architecture/isolation/automation capability. [Spec](platform/execution-environments.md) |
 | FR-79 | Managed offline toolchains | Verify/import toolpacks and validate readiness without hidden network or user-resource deletion. [Spec](platform/devices-and-toolchains.md) |
 | FR-80 | QA planning | Manual, suggested and natural-language plans link requirements to cases/runs/defects. [Spec](platform/quality-engine.md) |
-| FR-81 | Automation presets | Three autonomy presets, independent of installation profiles, resolve through existing action modes plus mandatory restrictions. [Spec](07-settings-and-policies.md) |
+| FR-81 | Automation presets | Supervised, Balanced (default) and Autopilot, independent of installation profiles, resolve through existing action modes plus mandatory restrictions. [Spec](07-settings-and-policies.md) |
 | FR-82 | Evidence gates | Missing/stale/unsupported required verification blocks completion; bounded waiver is explicit. [Spec](platform/quality-engine.md) |
 | FR-83 | Agent browser tools | Playwright and optional ego-lite share scoped sessions/actions/evidence/cancellation controls. [Spec](platform/quality-and-environments.md#browser-automation-tools) |
 | FR-84 | [Knowledge graph](diwan/graph.md) | Deliver Neo4j from the first graph slice, with a lightweight relational option. Verify scoped traversal, bounded local and remote operation, incremental sync, outage handling, rebuild and revocation. [ADR-0034](adr/0034-knowledge-graph.md) |

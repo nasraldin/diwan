@@ -8,7 +8,11 @@ Recorded the architecture transition in [ADR-0033](docs/adr/0033-diwan.md) and t
 
 [ADR-0035](docs/adr/0035-installation-presets.md) adds [six presets plus Custom](docs/diwan/setup.md), six configuration features and [component lifecycles](docs/diwan/lifecycle.md). Personal Balanced starts with Majlis and Neo4j on demand. Lite can enable Neo4j explicitly. Eight diagrams are indexed in [Architecture](docs/architecture/README.md).
 
+[ADR-0036](docs/adr/0036-supervision.md) records hybrid supervision, bounded autonomy, the 21-day mission, S01–48 and X1–X8. [Twelve diagrams](docs/architecture/README.md#supervisor-and-task-orchestration) connect FR-136–151 to the [qualification plan](docs/diwan/supervisor-benchmarks.md). Workflow selection and measured limits remain open.
+
 ## Evidence
+
+Supervision documentation passed the link and policy checks, 44 governance tests, 117 Mermaid parses and formatting. Local consistency checks covered all 132 catalogue entries, X1–X8 and matching FR-136–151 rows. These checks do not exercise the proposed runtime or certify an endurance run.
 
 The installation update passed governance, 44 tests, 105 Mermaid syntax checks and formatting. Coverage includes seven setup choices, six configuration features, twelve module responsibilities and FR-129 through FR-135 in both requirements and traceability.
 

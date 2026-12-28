@@ -160,7 +160,7 @@ These planned concepts become catalog/API identifiers only with their implementa
 - **Execution environment / بيئة التنفيذ:** managed isolated runtime for coding/build/test work.
 - **Deployment target / وجهة النشر:** infrastructure or distribution destination bound to a delivery stage.
 - **Evidence / دليل التحقّق:** revision-bound proof of a criterion, not an agent claim.
-- **Automation preset / إعداد مسبق للأتمتة:** Assisted/Supervised/Autonomous mapped to action rules; distinct from Off/Ask/Notify/Auto.
+- **Automation preset / إعداد مسبق للأتمتة:** Supervised, Balanced (default) and Autopilot map to Off/Ask/Notify/Auto under [ADR-0036](adr/0036-supervision.md).
 - **Graph snapshot / لقطة الرسم البياني:** source-revision/extraction-bound knowledge with coverage and provenance.
 - **Sync authority / الجهة المعتمدة للمزامنة:** explicit record/field ownership across connected systems.
 - **Component / مكوّن:** anything the node manages: a core service, a module, a runner, the Notch.

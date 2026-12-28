@@ -2,6 +2,25 @@
 
 ## Current target diagrams
 
+### Supervisor and task orchestration
+
+[Decision](../adr/0036-supervision.md) · [21-day exercise](../diwan/supervision.md#a-21-day-acceptance-exercise) · [48 supervisor views](../diwan/registries.md#supervisor-views)
+
+| Question | Diagram |
+|---|---|
+| Who decides and who executes? | [Who makes the decision?](../diwan/supervision.md#who-makes-the-decision) |
+| Which supervisor owns each level? | [Delegation and accountability](../diwan/supervision.md#delegation-and-accountability) |
+| When does a plan change? | [Rolling plans](../diwan/supervision.md#rolling-plans) |
+| What can run while the engine is blocked? | [Parallel work and integration](../diwan/supervision.md#parallel-work-and-integration) |
+| How do attempts reach acceptance? | [Task transitions](../diwan/supervision.md#task-transitions) |
+| Can a proposed action run? | [Can Diwan act?](../diwan/controls.md#can-diwan-act) |
+| How is double spending prevented? | [Reserve before dispatch](../diwan/controls.md#reserve-before-dispatch) |
+| What proves completion? | [Evidence gates](../diwan/controls.md#evidence-gates) |
+| How does the supervisor repair a stall? | [When a live agent stops making progress](../diwan/continuity.md#when-a-live-agent-stops-making-progress) |
+| How does a successor recover? | [Restart without a conversation](../diwan/continuity.md#restart-without-a-conversation) |
+| Where do the eight extra capabilities fit? | [Eight additional capabilities](../diwan/continuity.md#eight-additional-capabilities) |
+| How do we qualify a release? | [Run sequence](../diwan/supervisor-benchmarks.md#run-sequence) |
+
 ### Installation and configuration · ADR-0035
 
 | Question | Diagram |

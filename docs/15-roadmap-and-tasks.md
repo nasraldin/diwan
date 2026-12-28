@@ -4,9 +4,9 @@
 
 | Task | Outcome and acceptance | Size | Status |
 |---|---|---|---|
-| DIW-1016 | Record the owner’s architecture review. Align requirements, decisions, agent rules, migration, knowledge, execution, customizable layouts and installation presets. Verify links, diagrams and registry coverage. No implementation dependency. | M | Documentation in review · [traceability](architecture/traceability.md) |
+| DIW-1016 | Record the owner’s architecture review. Align requirements, decisions, agent rules, migration, knowledge, execution, customizable layouts, installation presets and autonomous supervision. Verify links, diagrams and registry coverage. No implementation dependency. | M | Documentation in review · [traceability](architecture/traceability.md) |
 
-[ADR-0033](adr/0033-diwan.md), [ADR-0034](adr/0034-knowledge-graph.md), [ADR-0035](adr/0035-installation-presets.md) and [G0–G6](diwan/delivery.md) supersede old sequencing. Re-scope unbuilt Go-only, Electron-only and fixed-frame tasks. DIW-992 and P28 start with Neo4j. Personal Balanced is the new personal default. Lite stays independent of external services by default and supports explicit Neo4j selection. No graph comparison is pending. No implementation task is closed by this record.
+[ADR-0033](adr/0033-diwan.md), [ADR-0034](adr/0034-knowledge-graph.md), [ADR-0035](adr/0035-installation-presets.md), [ADR-0036](adr/0036-supervision.md) and [G0–G6](diwan/delivery.md) supersede old sequencing. Re-scope unbuilt Go-only, Electron-only and fixed-frame tasks. DIW-992 and P28 start with Neo4j. Personal Balanced is the new personal default. Lite stays independent of external services by default and supports explicit Neo4j selection. No graph comparison is pending. No implementation task is closed by this record.
 
 Each phase ends with something usable daily. Task IDs (`DIW-###`) become the first items on Diwan's own board once Phase 2 ships (P10 — build it with itself).
 
@@ -103,6 +103,8 @@ None of the phase tasks listed above is **Done**. DIW-102, DIW-104, DIW-105 and 
 Start with [G0 baseline fixtures](diwan/delivery.md). Branch into the headless Rust contract and GPUI slice after capturing beta behavior. Follow the authority, transfer, memory and integrated release gates. Split each into independently reviewed tasks with evidence.
 
 Track FR-129–135 through the [installation acceptance matrix](diwan/lifecycle.md#delivery-checks). Reuse DIW-985 for managed services and DIW-988–989 for resource controls. Validate [all six configuration features](diwan/setup.md#six-configuration-features) before broad rollout.
+
+Track FR-136–151 through [supervisor delivery](diwan/delivery.md#supervision-evidence-across-gates). Require the 21-day scenario, S01–48 ownership checks, X1–X8 fixtures and separate [fleet and endurance reports](diwan/supervisor-benchmarks.md).
 
 ### Historical sequencing before ADR-0033
 
@@ -352,11 +354,11 @@ Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 �
 
 ### Open decisions
 
-Found by the follow-up audit of 12 November 2026. Each blocks the tasks named until the owner decides; an agent that reaches one stops and asks ([AGENTS.md §3](../AGENTS.md#3-how-to-work)).
+Found by the follow-up audit of 12 November 2026. Resolved choices are recorded inline. Only unresolved choices block their named tasks until the owner decides; an agent that reaches one stops and asks ([AGENTS.md §3](../AGENTS.md#3-how-to-work)).
 
 | Decision | The two readings | Blocks | Task |
 |---|---|---|---|
-| Which presets exist | Supervised / Balanced / Autopilot (07 §8, 04, glossary, composer), or Assisted / Supervised / Autonomous (ADR-0019, FR-81, 23, quality engine), or both with a stated mapping | DIW-774 (the autonomy control in the Assistant's composer) and any task that stores or shows a preset; P03 where it resolves presets | DIW-873 |
+| Preset migration checks (names settled) | [ADR-0036](adr/0036-supervision.md) settles Supervised, Balanced (default) and Autopilot | Verify migration, stored semantics and composer labels before rollout | DIW-873 |
 | What a sandbox is, and the default isolation | A Git worktree (glossary, 17), or an operating-system boundary by default (ADR-0018, execution environments); whether a container counts | P07–P13, DIW-402 | DIW-874 |
 | What remains of ADR-0014 | One owner and Tailscale only, as its file says; or the auth baseline only, as ADR-0016 and 24 say | Network and team-account work (FR-64, P14) | DIW-875 |
 | Artifact store and distribution review | Graph selection settled by [ADR-0034](adr/0034-knowledge-graph.md) | P26, P24–P25, desktop packaging | DIW-876 |
@@ -795,7 +797,7 @@ PR #49 merged on 11 November 2026. A follow-up audit of `main` the next day chec
 
 | Key | Status | Task | Why | Size |
 |---|---|---|---|---|
-| DIW-873 | Proposed | Decide the presets: one set or two. Then make [07 §8](07-settings-and-policies.md#8-presets-and-global-controls), [04](04-domain-model.md), the [glossary](glossary.md), FR-81, ADR-0019's wording (by a new ADR if the decision changes it), [23](23-editions-and-commercial-boundary.md) and the composer and quality-engine specifications agree | "Supervised" names two different things. In 07 §8, 04, the glossary row and the composer it is the most restrictive of Supervised / Balanced / Autopilot ("agents ask before almost everything"). In 07's closing section, ADR-0019, FR-81, 23 and the quality engine it is the middle of Assisted / Supervised / Autonomous ("handles authorised routine work"). No document says whether the second set replaces, maps onto or sits beside the first ([open decisions](#open-decisions)) | S |
+| DIW-873 | Proposed | Verify the single preset set adopted by [ADR-0036](adr/0036-supervision.md) across storage, policy, composer, QA and onboarding | Preserve existing effective rules. Test ambiguous historical values, locked actions and upgrades without privilege expansion | S |
 | DIW-874 | Proposed | Decide what "sandbox" means and which isolation is the default, then fix the glossary and the two quality and environment specifications | The glossary and [17](17-first-run-and-project-lifecycle.md) call a Git worktree a sandbox; ADR-0018 says a worktree "is not an operating-system sandbox". ADR-0018 and [execution environments](platform/execution-environments.md) make isolation the default; [quality and environments](platform/quality-and-environments.md) offers it "for work that needs stronger isolation". Whether a container is an accepted isolation class is not stated. A requirement such as FR-65 can be read as met by a worktree | S |
 | DIW-875 | Proposed | A new ADR that records what remains of ADR-0014 (one owner, reachable only over Tailscale) after ADR-0016 and [24](24-extensions-and-distributions.md), and supersedes the rest; define "partly superseded" in the [documentation standards](engineering/documentation-standards.md#2-status) or stop using it | ADR-0014's own file says plain "Accepted"; the ADR index and ADR-0016 call it partly superseded, which is not a defined status. By the rule that an accepted ADR wins, ADR-0014 still overrides 24, which says Tailscale cannot be required. An accepted ADR is never edited, so this needs a new one | S |
 | DIW-876 | Proposed | Resolve artifact packaging and review distribution of managed Neo4j components. Preserve remote and lightweight installations. | [Graph placement](diwan/graph.md) is settled. Verify offline setup, versions and redistribution before bundling. | S |

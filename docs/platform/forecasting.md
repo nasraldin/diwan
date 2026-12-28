@@ -1,5 +1,7 @@
 # Estimating and forecasting
 
+**[Supervision target](../diwan/controls.md).** Report remaining cost and uncertainty separately from committed funds. Simulations cannot reserve capacity.
+
 **Status:** approved in direction by the owner on 11 November 2026 (lifecycle gap G3); not implemented. Community scope. Requirement FR-105. Tasks DIW-851–853, in the [implementation plan](../superpowers/plans/2026-11-11-lifecycle-gaps.md). The open decisions at the end are settled in each task before code.
 
 **Scope diagram:** [how a forecast is made](#how-a-forecast-is-made) below; it reads completed work from [data ownership](../architecture/data.md#who-owns-which-data).

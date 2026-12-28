@@ -1,5 +1,7 @@
 # 01 · Vision & principles
 
+[Long-running missions](diwan/supervision.md) preserve the owner’s goal, bounded spending and independent verification when people, agents or devices change.
+
 ## Vision
 
 Diwan keeps project work independent of any one person, device, model or interface. Start privately, share selected capabilities and keep verified knowledge with the project. Each person can choose or generate a complete workspace layout. [Current architecture](diwan/README.md)

@@ -2,7 +2,7 @@
 
 [Diwan](README.md) · FR-126 · Logical contracts, planned
 
-These 84 views describe responsibilities. They need no separate service or table per row. A shared catalogue can project several views from one authoritative object. Reuse existing policy, skills, manifest and provider contracts. Never duplicate an authorization decision or credential.
+These 132 views (36 memory, 48 agent and 48 supervisor) describe responsibilities. They need no separate service or table per row. A shared catalogue can project several views from one authoritative object. Reuse existing policy, skills, manifest and provider contracts. Never duplicate an authorization decision or credential.
 
 | Memory group | Six entries in ID order |
 |---|---|
@@ -23,6 +23,34 @@ These 84 views describe responsibilities. They need no separate service or table
 | A31–36 · Placement | Device, Runner, Environment, Sandbox, Resource Pool, Hardware Capability |
 | A37–42 · Authority | Agent Permission, Delegation Policy, Autonomy Policy, Credential Reference, Approval Policy, Execution Lease |
 | A43–48 · Operations | Agent Performance, Agent Health, Agent Event, Agent Benchmark, Agent Communication, Agent Audit |
+
+## Supervisor views
+
+[ADR-0036](../adr/0036-supervision.md) · FR-149. Use the S prefix within this catalogue. Screen IDs belong to a separate namespace. Each row lists six consecutive IDs from left to right.
+
+| Supervisor group | Six entries in ID order |
+|---|---|
+| S01–06 · Supervision | Supervisor, Supervisor Role, Hierarchy, Delegation, Substitute, Leadership |
+| S07–12 · Planning | Mission, Goal, Milestone, Plan, Dependency, Planning Strategy |
+| S13–18 · Scheduling | Task, Priority, Assignment, Queue, Capacity, Scheduling Strategy |
+| S19–24 · Decisions | Decision, Decision Policy, Risk, Confidence, Escalation, Approval |
+| S25–30 · Recovery | Blocker, Failure Pattern, Retry Policy, Recovery Playbook, Fallback, Intervention |
+| S31–36 · Quality | Quality Gate, Acceptance Criteria, Evidence, Reviewer, Verification, Regression |
+| S37–42 · Economics | Budget, Reservation, Cost Rate, Usage, Forecast, Optimization |
+| S43–48 · Continuity | Checkpoint, Execution Lease, Timer, Progress Signal, Audit Event, Handoff |
+
+| Views | Authority and reuse | Required invariant |
+|---|---|---|
+| S01–06 | Supervisor assignments reference A01 and A04. Resolve delegation through A38 and the leadership epoch at the scheduler | Neither substitution nor delegation increases authority |
+| S07–12 | Project authority owns [mission and plan revisions](supervision.md). Planning strategies are pinned descriptors | Reject stale diffs and cyclic dependency edges |
+| S13–18 | Dispatcher queues reference tasks, A19 requirements and A31–36 capacity | An ineligible candidate cannot win a score tie |
+| S19–24 | [Decision journal](controls.md) references A37, A39 and A41 for permission, autonomy and approval policy | S24 records a scoped approval result. No new approval engine |
+| S25–30 | [Incident history](continuity.md) references A29 and A16 for recovery and model fallback | Preserve task-level retry limits across substitutions |
+| S31–36 | Gate records reference the existing QA engine, immutable artifacts and independent identities | Reject stale evidence or a reviewer alias of the author |
+| S37–42 | One ledger owns reservations and usage. S39 references A17 for model prices and pinned infrastructure rates | Forecasts and optimizations cannot spend or mint funds |
+| S43–48 | S43 reads A26, S44 reads A42, S46 reads A44–45, S47 references A48. Durable timers and handoffs follow the workflow cursor | Reject an expired epoch, duplicate timer and cross-tenant handoff |
+
+Verify unique namespaced IDs, contiguous ranges and all eight ownership tests. Exercise the [supervisor benchmark](supervisor-benchmarks.md) through the shared harness. Never provision 48 daemons or independent policy stores.
 
 ## M11 · Graph Backend
 

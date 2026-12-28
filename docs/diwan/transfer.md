@@ -1,5 +1,7 @@
 # Checkpoint and transfer protocol
 
+**[Supervision target](../diwan/continuity.md).** On handoff carry forward the logical retry count, outstanding reservations and uncertain effects. Reconcile before repetition.
+
 [Diwan](README.md) · FR-123 · Proposed interoperability contract
 
 **Guarantee under test.** Preserve confirmed progress and one authorized writer per effect scope. A confirmed checkpoint has durable metadata and verified reachable artifacts at the project authority. A local save is visibly pending until acknowledged. Unsynced edits may be lost. Model internals, hidden reasoning, in-flight tokens, a process image and browser cookies are outside the portable contract.

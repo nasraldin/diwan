@@ -1,5 +1,7 @@
 # Install Diwan and choose a starting configuration
 
+**[Supervision target](../diwan/supervision.md).** Installation does not grant unattended authority. Balanced is the independent automation default.
+
 [Architecture index](README.md) · [ADR-0035](../adr/0035-installation-presets.md) · DIW-1016 · FR-47, FR-129–135
 
 **Planned product flows.** All nodes and transitions below describe the target. See [beta setup](../user-guide/first-run.md) for the released path. Sources include [first run](../17-first-run-and-project-lifecycle.md), [graph placement](graph.md), [workspace styles](workspaces.md) and the [lifecycle engine](lifecycle.md).
