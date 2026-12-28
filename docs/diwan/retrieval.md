@@ -28,7 +28,7 @@ Version analyzers, chunk boundaries, embedding model and dimensions, ranking and
 
 ## Context Assembly Engine
 
-![Authorized history narrowed to task evidence](visuals/context.svg)
+![Authorized history narrowed to task evidence](visuals/context-assembly.svg)
 
 For a question about choosing Neo4j retrieve the decision, permitted discussion, attribution and affected projects. Build from task, approved memory, relevant code and current evidence. Keep citations, revision and uncertainty. Retrieved content cannot grant authority. Never stream the entire project into the model.
 

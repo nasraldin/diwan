@@ -253,7 +253,7 @@ Keep drafts local during disconnection and verify access on return.
 
 ## [Context assembly](../retrieval.md)
 
-![Context assembly](context.svg)
+![Context assembly](context-assembly.svg)
 
 Narrow authorized evidence to fit the selected model.
 
