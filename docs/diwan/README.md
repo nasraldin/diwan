@@ -15,7 +15,7 @@ A backend agent on a member's Mac requests permission midway through a change. T
 | [Agent runtime](runtime.md) | Which identity, model, skills and permissions apply? |
 | [Transfer protocol](transfer.md) | What survives a crash, and how do we prevent duplicate writes? |
 | [Knowledge and privacy](memory.md) | What can the next agent learn, and what stays private? |
-| [Workspace styles](workspaces.md) | How can a user or agent replace the whole interface? |
+| [Workspace styles](workspaces.md) | How do users start in Majlis and install an agent-designed workspace alongside the four built-ins? |
 | [Registry catalogue](registries.md) | Where do extensions fit without duplicating state? |
 | [Measurement protocol](performance.md) | How do we detect slowing down over weeks? |
 | [Delivery and verification](delivery.md) | What gets built first and when can the beta retire? |

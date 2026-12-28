@@ -13,7 +13,8 @@ flowchart TB
     Views --> Host["Trusted presentation host"]
     Catalog["Style registry"] --> Host
     Agent["Agent proposal"] --> Preview["Isolated preview and validation"]
-    Preview --> Catalog
+    Preview --> Install["User installs a revision"]
+    Install --> Catalog
     Host --> Native["GPUI renderer"]
     Host --> Web["Web renderer"]
 ```
@@ -24,18 +25,30 @@ flowchart TB
 - A style replaces the shell, navigation model, composition, component variants, typography, motion, tokens, information hierarchy and shortcuts. Each renderer maps the same contract to native controls. Light/dark, language, direction, scale and reduced motion remain independent choices.
 - The trusted host owns the real identity, project and machine indicators, emergency stop, authorization dialogs, exact action details, accessibility fallback and safe reset. No style can cover, spoof or intercept them. User-controlled extensions never receive tokens, a database connection, arbitrary shell access or private prompts.
 
-## Four initial directions
+## Built-in workspace styles
 
-Adapt the multi-layout approach used in Marsa. These working names describe behavior. Create original Diwan layouts. No old desktop frame, Figma library or screenshot is a target template.
+**Approved for Diwan on 28 December 2026.** These names and the default settle the naming proposal in [ADR-0033](../adr/0033-diwan.md). The identifiers and installation flow below are proposed implementation details. Use original Diwan layouts.
 
-| Working name | Primary structure | Example use |
-|---|---|---|
-| Lagoon | Quiet focus view, compact icon rail, one task and a collapsible summary | Follow one long conversation |
-| Studio | Dense project tree, document tabs, resizable editor and terminal splits | Implement and compare patches |
-| Tide | Horizontal project navigation, swimlanes, project accents with text labels | Coordinate several teams and dependencies |
-| Harbor | Persistent navigation, filters, project health and contextual detail | Supervise blocked work and approvals |
+| English | العربية | Stable ID | Use |
+|---|---|---|---|
+| **Majlis** | **مجلس** | `builtin.majlis` | Default team workspace with horizontal project navigation, swimlanes and dependencies |
+| Rukn | ركن | `builtin.rukn` | Focus on one task or conversation with a compact rail and collapsible summary |
+| Studio | استديو | `builtin.studio` | Build and compare changes in a project tree, tabs, editor splits and terminals |
+| Marsad | مرصد | `builtin.marsad` | Supervise work with persistent navigation, filters, project health and approvals |
 
-Expose all four in onboarding and Settings → Appearance → Workspace style. Show previews with the user's language, scale and theme. Persist a preferred style per user with optional project override and device-specific geometry. Derive the active choice from safe mode, temporary preview, explicit user/project/device preference, user default, workspace suggestion and built-in fallback in that order. Never let a workspace suggestion overwrite a personal choice. Sync portable preferences by revision. Resolve conflicting edits with a diff or fork. Clamp invalid geometry when displays change.
+Preselect Majlis on first use. Never reset an existing preference on upgrade. Onboarding, Settings → Appearance → Workspace style and the quick switcher read one registry. Localize labels and keep selection by stable ID across language changes. Theme, scale and geometry are independent. Resolve the active style in order of safe mode, temporary preview, project override, device preference, personal default, then Majlis. Suggestions never change preferences. Sync portable preferences by revision, resolve conflicts by diff or fork and clamp geometry after display changes.
+
+## Install a style from an agent
+
+Example: a member asks for a review workspace with the diff in the middle and pending approvals beside it. The agent returns a named **Review Desk** draft in the conversation. The user never needs to copy files into the application.
+
+1. **Preview** shows a private, reversible rendering. Allow rename, request changes, cancel or install. A draft is absent from the installed list.
+2. **Install** validates the selected revision, saves the manifest in the user's library and registers its ID atomically. **Install and use** also selects it after a successful render. Installing alone preserves the current layout.
+3. **Choose** the new entry next to Majlis, Rukn, Studio and Marsad. Mark its origin as personal or shared. The same selector supports search, live switching and making it the personal default. Refresh open selectors without restarting or rebuilding Diwan. Persist across restarts.
+4. **Manage** from the style menu. Edit with an agent, rename, duplicate, update, export, import, roll back, disable or remove a custom entry. Fork built-ins instead of overwriting them. Keep personal styles private until intentionally shared. Recipients install their own copy.
+5. **Recover** by restoring the previous working revision when an update fails. If an active style is removed, clear dangling preferences and use Majlis without ending a run. Missing packages on another device show an unavailable entry and offer installation. A synced preference cannot install code.
+
+Reserve the built-in namespace. Key entries by owner and immutable ID. Reinstalling identical content is a no-op. Resolve a conflicting name by asking for another label, never overwriting a style. Require a matching base revision to update. An invalid, incompatible or interrupted install leaves the catalogue and current selection unchanged. Keep the trusted reset shell accessible without custom assets.
 
 Task lists support tables, grouped projects, cards and workflow graphs without duplicating queries. Keep search, filters, focus, collapsed groups and selection keyed by entity IDs. A compact list is a table density. Restore hidden selections through the command palette. Map a disappearing panel to a visible equivalent and announce focus changes.
 
@@ -47,6 +60,7 @@ Proposed declarative data, deliberately free of executable code. The host resolv
 {
   "schema": 1,
   "id": "personal.review-desk",
+  "displayName": {"en": "Review Desk", "ar": "مكتب المراجعة"},
   "revision": 3,
   "baseRevision": 2,
   "scope": "user",
@@ -63,12 +77,12 @@ Proposed declarative data, deliberately free of executable code. The host resolv
     ]
   },
   "tokens": {"density": "compact", "accent": "sea"},
-  "fallback": "builtin.harbor"
+  "fallback": "builtin.majlis"
 }
 ```
 
 1. The user describes a redesign. Give the agent the permitted view catalogue, viewport constraints and a sanitized manifest. Layout generation requires no access to task content.
-2. Fork the current revision. Validate schema, origin, compatibility, unique IDs, bounded node count and depth, total weights, allowed views, shortcut conflicts, contrast, resource quotas and accessible paths to all required actions. Reject executable fields, remote resources, unknown commands and reserved regions.
+2. Create a new draft or fork the current revision. Validate schema, origin, compatibility, unique IDs, bounded node count and depth, total weights, allowed views, shortcut conflicts, contrast, resource quotas and accessible paths to all required actions. Reject executable fields, remote resources, unknown commands and reserved regions.
 3. Render locally with synthetic fixtures and no effects. Preview the structural diff in English and Arabic, both themes, small windows and large type. Detect clipping, focus traps, missing commands and performance regressions. Keep preview private.
 4. Apply under explicit user consent or narrowly delegated personal styling authority. Check the base revision again, persist atomically and swap the view tree. Record author, revision, scope and outcome. Publishing to a team requires a separate permission and review. Each recipient opts in.
 5. Dispose old subscriptions and GPU resources after first successful frame. On failure restore the last known good version. On startup crash loop load a built-in safe shell before custom code. Provide keyboard reset, export, import, rollback and uninstall. Migrate preferences on version changes and preserve the original on error.
@@ -77,4 +91,4 @@ A genuinely new widget or renderer goes through the reviewed extension path with
 
 ## Conformance suite
 
-Run the same create, assign, pause, approve, reject, switch provider, review, recover and cancel flows in every style. Compare command IDs, payloads and server outcomes. Verify keyboard and screen reader access, Arabic mixed with LTR code and logs, visible focus, localization, light and dark, reduced motion and missing extensions. Capture 4 styles × 2 languages × 2 themes × 3 desktop systems per core state. Register a fifth style without changing core code, remove it during a live run and confirm fallback. Switch 100 times while streaming and check selection, unsaved drafts, event cursors, subscription counts, GPU memory and worker counts. See [budgets](performance.md).
+Run the same create, assign, pause, approve, reject, switch provider, review, recover and cancel flows in every style. Compare command IDs, payloads and server outcomes. Verify keyboard and screen reader access, Arabic mixed with LTR code and logs, visible focus, localization, light and dark, reduced motion and missing extensions. Capture 4 styles × 2 languages × 2 themes × 3 desktop systems per core state. Start a fresh profile in Majlis. Preview and cancel a draft, then install Review Desk twice. Expect five entries, one custom ID and no activation until selected. Set it as default, restart, switch language and verify selection. Reject a broken update and a reserved ID. Remove the active style during a live run and verify Majlis, four remaining entries and uninterrupted output. Switch 100 times while streaming and check selection, unsaved drafts, event cursors, subscription counts, GPU memory and worker counts. See [budgets](performance.md).

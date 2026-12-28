@@ -54,7 +54,7 @@ Use one fenced scheduling leader per shard with durable timers. Reconnect using 
 
 ## Changing the application without coupling it to a layout
 
-A team can add a review queue as a module. It declares a read projection for pending reviews, commands to request or submit a review, subscriptions for decision changes and a semantic view. The desktop, CLI and web clients discover the same capabilities. Studio can dock the queue next to a diff. Tide can expose it as a lane. Neither layout gets to determine who can approve.
+A team can add a review queue as a module. It declares a read projection for pending reviews, commands to request or submit a review, subscriptions for decision changes and a semantic view. The desktop, CLI and web clients discover the same capabilities. Studio can dock the queue next to a diff. Majlis can expose it as a lane. Neither layout gets to determine who can approve.
 
 | Change requested from an agent | Allowed extension path | Required checks |
 |---|---|---|

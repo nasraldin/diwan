@@ -11,7 +11,7 @@
 | FR-122 | [Persistent agents](../diwan/runtime.md) | Keep identity across model changes and record explicit reassignment | G4 |
 | FR-123 | [Durable execution](../diwan/transfer.md) | Restore confirmed progress and reject stale and duplicate effects | G4 |
 | FR-124 | [Organizational memory](../diwan/memory.md) | Keep a verified lesson after offboarding and deny private retrieval | G5 |
-| FR-125 | [User-defined presentation](../diwan/workspaces.md) | Replace the shell during a live task without losing drafts or authority | G2 |
+| FR-125 | [User-defined presentation](../diwan/workspaces.md) | Default to Majlis. Install an agent-designed style in the same selector and switch during a live run without losing drafts or changing permissions | G2 |
 | FR-126 | [Replaceable modules](../diwan/registries.md) | Activate and roll back compatible extensions with bounded resources | G1–G5 |
 | FR-127 | [Long sessions](../diwan/performance.md) | Publish comparable startup, scale, leak and recovery evidence | G6 |
 | FR-128 | [Migration](../diwan/delivery.md) | Prove compatibility and recovery before retiring a beta path | G0–G6 |

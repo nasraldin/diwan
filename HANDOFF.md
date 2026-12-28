@@ -2,7 +2,7 @@
 
 ## Done
 
-Recorded the architecture transition in [ADR-0033](docs/adr/0033-diwan.md) and the [design index](docs/diwan/README.md). Updated requirements, diagrams, backlog precedence, agent guidance and historical screen boundaries. This branch changes documentation only.
+Recorded the architecture transition in [ADR-0033](docs/adr/0033-diwan.md) and the [design index](docs/diwan/README.md). Updated requirements, diagrams, backlog precedence, agent guidance and historical screen boundaries. The owner chose Rukn, Studio, Majlis (default) and Marsad. [FR-125](docs/diwan/workspaces.md) now covers installing an agent-designed style in the same selector. This branch changes documentation only.
 
 ## Evidence
 
@@ -14,4 +14,4 @@ Review the transition and start [G0](docs/diwan/delivery.md) in a separate task.
 
 ## Open
 
-Workflow implementation, benchmark calibration, schema details and final workspace names remain open. No runtime, UI or infrastructure migration was performed.
+Workflow implementation, benchmark calibration, and schema details remain open. No runtime, UI or infrastructure migration was performed.
