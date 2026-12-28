@@ -1,5 +1,7 @@
 # 10 · UX & information architecture
 
+[Routing Inspector and scoped usage](diwan/ai-operations.md) · ADR-0040
+
 [Storage Inspector and Time Machine](diwan/storage-operations.md) · ADR-0039
 
 [Windowed views and bounded event flow](diwan/resource-lifecycle.md) · ADR-0038

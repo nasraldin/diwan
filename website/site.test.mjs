@@ -480,3 +480,15 @@ test("storage lab ships intact with four offline simulations", () => {
     /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
   );
 });
+
+test("AI lab ships intact with three offline simulations", () => {
+  const lab = read("ai-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/ai.html", "utf8"));
+  for (const id of ["routing", "cost", "capacity"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});

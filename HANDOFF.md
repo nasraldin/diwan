@@ -2,6 +2,8 @@
 
 ## Done
 
+[ADR-0040](docs/adr/0040-ai-routing.md) records FR-204–223, nine profiles with Balanced default, independent Local Only, 48 views, ten features and [interactive illustrations](docs/diwan/visuals/README.md#try-the-ai-examples). DIW-1019 covers implementation and qualification. Pricing, scores and timings in examples are synthetic.
+
 [ADR-0039](docs/adr/0039-storage.md) covers FR-184–203, 48 storage views, ten features and [four simulations](docs/diwan/visuals/README.md#try-the-storage-examples). Only the isolated SQLite query example was measured. DIW-1018 tracks implementation and qualification. DIW-1017 remains open.
 
 [ADR-0038](docs/adr/0038-resources.md) records FR-168–183, six profiles with Adaptive default, 48 resource views, ten features and [interactive illustrations](docs/diwan/visuals/README.md#try-the-resource-examples). [DIW-1017](docs/diwan/performance.md#run-history-evidence) tracks the beta merge finding. Implementation and endurance qualification remain open.

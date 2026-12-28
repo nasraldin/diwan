@@ -1,5 +1,7 @@
 # How well agents do
 
+[AI evaluation](../diwan/ai-benchmarks.md) separates attributable faults, cohort confidence and cost per accepted task. No silent upgrades.
+
 **[Supervision target](../diwan/supervision.md#choosing-a-worker).** Use scope-filtered outcomes, sample size and accepted cost. Give new workers bounded low-risk trials.
 
 **[Current contract](../diwan/README.md).** Attribute outcomes by agent, skill, model, runtime and device. Preserve a single budget across attempts. Prior implementation choices below apply only where compatible.

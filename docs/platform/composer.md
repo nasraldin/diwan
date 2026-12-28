@@ -35,7 +35,7 @@ So the message box exists, the Assistant's composer is designed, and the control
 
 - **One composer.** The same component serves the Assistant, starting a run and redirecting a run. Each place turns on the controls it needs; none builds its own.
 - **Options come from the provider, by way of the adapter.** A model, an effort level or a limit window is shown only if the adapter for that provider reported it. An option one provider has and another lacks simply does not appear for the other.
-- **Automatic by default.** The default is Diwan's own routing: quick or deep, first available account in the chain ([18 §4.3](../18-diwan-assistant.md#43-per-message-routing)). Choosing a model is an override for one conversation or run, never a requirement.
+- **Balanced by default.** Apply [model routing](../diwan/ai-routing.md) independently of machine placement and effort.
 - **The composer never grants anything.** It can narrow what the supervisor uses (turn a connector off, choose a smaller scope). It cannot widen permissions: autonomy changes go through the policy path, and a model cannot be chosen that the account or policy does not allow ([P4](../01-vision-and-principles.md)).
 - **Say what will happen before it is sent.** Which model, which account, where it runs and which project are visible in the composer before the owner presses send.
 - **Nothing leaves the machine silently.** Dictation is on-device unless the owner chooses otherwise; an attachment goes only to the provider that answers, and the composer names it.
@@ -47,8 +47,8 @@ The layout and copy are a design task (DIW-769). This section fixes what each co
 ### Model
 
 - **The list.** Grouped by provider account: every account the Assistant profile's chain may use ([18 §4.1](../18-diwan-assistant.md#41-profile)), with the models that account offers. An account that is Cooling, Exhausted, Disabled or in Error is listed, not selectable, and says why and until when.
-- **Automatic** is first and is the default: quick or deep by routing, with the existing quick/deep toggle. It shows which model answered under each message, as S16 already specifies.
-- **Pinning a model** applies to this conversation or run. Fallback still exists: if the pinned account hits its limit, Diwan may continue on the next account only as policy `provider.fallback` allows, and when the next model is less capable it says so before continuing ([06](../06-agents-and-providers.md#supervisor-and-execution-placement)).
+- **Balanced** is first. Automatic remains available. Show which model answered and enforce Local Only in every mode.
+- **Pinning a model** selects Fixed for this conversation or run. Wait if unavailable. Only an explicit policy change can unpin it.
 - **Where the list comes from.** Each adapter reports the models its signed-in CLI or account offers. Where a provider cannot list its models, the owner adds model ids to the account by hand, and those are marked as entered by the owner. Diwan ships no built-in list of model names: it would be wrong within weeks.
 - A local model appears like any other account once DIW-509 exists.
 
@@ -151,7 +151,7 @@ flowchart LR
   registry --> text
   policy --> auto
   text --> assistant
-  model -->|"automatic, or a pinned choice"| assistant
+  model -->|"routing mode and locality"| assistant
   scope --> assistant
   conns -->|"narrowing only"| assistant
   where --> runs
@@ -170,7 +170,7 @@ Additive; no existing field changes meaning.
 
 - **`ProviderModel`**: `id` (the provider's exact model id), `label`, `source` (`reported` · `owner`), `readsImages` (nullable), `options`: `effort` (ordered list of `id` and `label`, with the default; nullable) and other reported options as named booleans. On **`ProviderAccount.models`** (list, empty until reported).
 - **`AccountLimitWindow`**: `name`, `window` (duration, nullable), `usedFraction` (nullable), `exact` (boolean), `resetsAt` (nullable), `observedAt`. On **`ProviderAccount.windows`**. It complements `limits` (the learned estimates), which stay.
-- **`ModelChoice`**: `automatic` with a tier (`quick` · `deep`), or `pinned` with `accountId`, `modelId` and `effort` (nullable). Validated on the server against the account's reported models: an unknown model or level is refused, never passed through.
+- **`ModelChoice`** carries a validated routing mode, independent locality constraint, effort hint and optional binding. Fixed requires an authorized binding. Revalidate at dispatch.
 - **`StartRunRequest`** and **`RunSpec`** gain `model` (`ModelChoice`, optional; absent means the adapter's default, as today).
 - **Assistant message request** (defined with DIW-217): `modelChoice`, `scope`, `attachments`, `connections` (the ones left on).
 - **Runner scan** reports each account's models and options, and each limit reading it sees.
@@ -188,7 +188,7 @@ Additive; no existing field changes meaning.
 | Failure | Behaviour |
 |---|---|
 | No account can answer | The Assistant is in basic mode ([18 §4.5](../18-diwan-assistant.md#45-basic-mode-no-ai-available)); model, effort and limits are hidden; commands still work |
-| The pinned account starts cooling mid-conversation | The composer shows it with its reset time; the next message follows the fallback policy and says which model will answer |
+| The pinned account starts cooling mid-conversation | Show known reset or Unknown and wait. Never silently reroute. |
 | An adapter reports no models | The account offers its default only, labelled as the provider's default; the owner may add model ids |
 | A limit reading is stale | It shows when it was observed; after the reset time passes it is cleared, not kept |
 | A connection fails | Its switch shows the failure; the message can still be sent without it |

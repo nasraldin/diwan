@@ -1,5 +1,7 @@
 # Checkpoint and transfer protocol
 
+[Model handoff and accounting fixture](ai-economics.md) · ADR-0040
+
 [Rebudget evidence on model transfer](retrieval.md) · ADR-0039
 
 [Resource contract](resource-operations.md) · Confirm destination capacity before committing ownership and release source reservations after fencing.

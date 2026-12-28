@@ -1,5 +1,7 @@
 # Agent identity, capabilities and runtime
 
+[Balanced starts model selection. Fixed waits and Local Only binds every route.](ai-routing.md) · ADR-0040
+
 [Resource contract](resource-lifecycle.md) · Account for the full process tree and release idle execution state independently of identity.
 
 **[Security target](../diwan/security.md).** Identity survives an eligible move. Temporary authorization and personal credentials do not travel.

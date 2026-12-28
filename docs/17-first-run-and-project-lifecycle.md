@@ -1,5 +1,7 @@
 # 17 · First run & project lifecycle
 
+[Connection discovery is separate from consent](diwan/ai-providers.md) · ADR-0040
+
 [First connection and bounded bootstrap](diwan/synchronization.md) · ADR-0039
 
 [Independent performance profile at setup](diwan/resources.md) · ADR-0038

@@ -19,11 +19,13 @@
 | What happens during a network partition? | [Stop and revoke](../diwan/security-operations.md#stop-and-revoke) |
 
 
-[Visual guide with 39 illustrated examples](../diwan/visuals/README.md) · [Try the bilingual Posta simulation](../diwan/visuals/README.md#try-the-posta-example)
+[Visual guide with 47 illustrated examples](../diwan/visuals/README.md) · [Try the bilingual Posta simulation](../diwan/visuals/README.md#try-the-posta-example)
 
 [ADR-0038](../adr/0038-resources.md) · [Adaptive admission](../diwan/resources.md) · [Lifecycle](../diwan/resource-lifecycle.md) · [Ten features and CLI](../diwan/resource-operations.md) · [48 resource views](../diwan/resource-registry.md) · [Performance goals and evidence](../diwan/performance.md) · [Interactive resource guide](../diwan/visuals/README.md#try-the-resource-examples)
 
 [ADR-0039](../adr/0039-storage.md) · [Storage engine](../diwan/storage.md) · [Lifecycle and recovery](../diwan/data-lifecycle.md) · [Adaptive Sync](../diwan/synchronization.md) · [Retrieval](../diwan/retrieval.md) · [Ten features and CLI](../diwan/storage-operations.md) · [48 storage views](../diwan/storage-registry.md) · [Benchmarks](../diwan/storage-benchmarks.md) · [Storage lab](../diwan/visuals/README.md#try-the-storage-examples)
+
+[ADR-0040](../adr/0040-ai-routing.md) · [AI providers](../diwan/ai-providers.md) · [Balanced routing](../diwan/ai-routing.md) · [Context and local models](../diwan/ai-context.md) · [Cost and recovery](../diwan/ai-economics.md) · [Features and CLI](../diwan/ai-operations.md) · [48 AI views](../diwan/ai-registry.md) · [Evaluation](../diwan/ai-benchmarks.md) · [AI lab](../diwan/visuals/README.md#try-the-ai-examples)
 
 [Security architecture](../diwan/security.md) · [Try device sharing, permissions and isolation](../diwan/visuals/README.md#try-the-security-examples)
 

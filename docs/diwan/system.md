@@ -1,5 +1,7 @@
 # System boundaries
 
+[Rust AI engine and replaceable provider bindings](ai-providers.md) · ADR-0040
+
 [Authority placement, scoped ordering and durable commits](storage.md) · ADR-0039
 
 [Resource contract](resources.md) · Co-located authority and runner share one physical device budget.

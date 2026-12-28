@@ -1,5 +1,7 @@
 # Performance and reliability budgets
 
+[AI overhead, quality and failure qualification](ai-benchmarks.md) · ADR-0040
+
 [Storage scale matrix and exploratory SQLite evidence](storage-benchmarks.md) · ADR-0039
 
 **[Security target](../diwan/security-benchmarks.md).** Benchmark local policy, fleet revocation, containment and cleanup separately from client and inference latency.

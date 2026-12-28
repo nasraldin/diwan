@@ -1,5 +1,7 @@
 # Supervisors, delegated work and recovery
 
+[Share capabilities without sharing personal subscriptions](ai-providers.md) · ADR-0040
+
 [Offline grants and withdrawal](synchronization.md) · ADR-0039
 
 [Resource contract](resources.md) · Device owners can lower available capacity while team work is running.

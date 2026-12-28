@@ -241,29 +241,25 @@ An approval covers the exact input it showed. If the revision or the policy chan
 
 ```mermaid
 sequenceDiagram
-  participant A as Agent CLI
   participant R as Runner
-  participant TW as TaskWorkflow
-  participant CW as ProviderCooldownWorkflow
-  participant Pol as Policy engine
-  participant R2 as Runner (next account)
-  A-->>R: limit message
-  R->>R: checkpoint commit, update HANDOFF.md
-  R->>TW: rate_limited (resetAt), paused
-  TW->>CW: account cooling until resetAt
-  TW->>Pol: decide(provider.fallback)
-  alt auto or notify
-    TW->>R2: new run, same branch, handoffFrom the old run
-    R2->>R2: read HANDOFF.md first
-  else ask
-    TW->>TW: request approval, as in scenario 8
-  else off
-    TW->>TW: the task waits
-    CW-->>TW: reset time reached, account active
+  participant S as Supervisor
+  participant P as Policy and ledger
+  participant D as Destination
+  R->>S: Limit evidence and confirmed checkpoint
+  S->>P: Reconcile effects and mark cooldown
+  alt Fixed, disabled or no eligible alternative
+    P-->>S: Wait and continue unrelated work
+  else Explicit approval needed
+    P-->>S: Seek scoped approval and revalidate
+  else Authorized alternative
+    P-->>S: Grant bounded reservation
+    S->>R: Fence old writer
+    S->>D: Verify grant, epoch and checkpoint
+    D-->>S: Resume under current authority
   end
 ```
 
-Fallback takes the next active account in the profile's chain; a Reviewer skips the Builder's provider while another remains. The old run ends as `handed_off` ([lifecycles](lifecycles.md#run)).
+Follow [AI recovery](../diwan/ai-economics.md). Preserve independent review and the logical run across model changes. A different agent starts a successor run. No automatic account rotation.
 
 ## 10. Offline and local models (planned)
 

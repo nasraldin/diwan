@@ -92,6 +92,26 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 | FR-201 | [Storage commands](diwan/storage-operations.md) | Verify typed CLI parity, plans, progress, cancellation and authorization. | G2–G6 |
 | FR-202 | [Data catalogue](diwan/storage-registry.md) | Register DS-01–48 with owner, scope, lifecycle and evidence. | G1–G6 |
 | FR-203 | [Storage qualification](diwan/storage-benchmarks.md) | Test historic growth to one billion events, saturation, faults and recovery. | G6 |
+| FR-204 | [Identity and AI engine](diwan/ai-providers.md) | Separate eight entities and preserve agent identity across binding changes. | G1, G4 |
+| FR-205 | [Entitlement](diwan/ai-providers.md) | Verify eight access methods and deny credential transfer or unverified automation. | G3 |
+| FR-206 | [Provider contracts](diwan/ai-providers.md) | Qualify typed adapters, deadlines, cancellation and unsupported operations. | G1, G4 |
+| FR-207 | [Capability evidence](diwan/ai-providers.md) | Resolve versions and distinguish declared, probed, observed, estimated, unknown and stale fields. | G4 |
+| FR-208 | [Routing modes](diwan/ai-routing.md) | Start in Balanced, wait on Fixed and apply Local Only to all nine modes. | G2, G4 |
+| FR-209 | [Route selection](diwan/ai-routing.md) | Filter before scoring, reserve before dispatch and explain decisions safely. | G3, G4 |
+| FR-210 | [Phase routing](diwan/ai-routing.md) | Keep deterministic work native and preserve independent review. | G4 |
+| FR-211 | [Context engineering](diwan/ai-context.md) | Build seven layers progressively with source references and mandatory policy. | G4, G5 |
+| FR-212 | [Prompt reuse](diwan/ai-context.md) | Isolate reuse, verify hits and separate cache write and read costs. | G3, G5 |
+| FR-213 | [Local inference](diwan/ai-context.md) | Check memory fit, license and consent, then load on demand and drain before eviction. | G4 |
+| FR-214 | [Accepted cost](diwan/ai-economics.md) | Include failed attempts, QA, transfer and rework in comparable outcomes. | G3 |
+| FR-215 | [Usage accounting](diwan/ai-economics.md) | Normalize counters, pin pricing and reconcile late charges once. | G1, G3 |
+| FR-216 | [Provider health](diwan/ai-economics.md) | Bound probes, shared quota, cooldown, retries and gradual recovery. | G4 |
+| FR-217 | [Model handoff](diwan/ai-economics.md) | Resume checkpoint 28 with one writer, confirmed evidence and remaining budget. | G4 |
+| FR-218 | [Operator features](diwan/ai-operations.md) | Exercise AI-X1–10 with scoped evidence and no silent rollout. | G2–G6 |
+| FR-219 | [Quality evaluation](diwan/ai-benchmarks.md) | Compare matched cohorts, attribute faults and qualify upgrades in isolation. | G5, G6 |
+| FR-220 | [Client parity](diwan/ai-operations.md) | Verify CLI contracts, redacted explain, simulation and approved live operations. | G2, G4 |
+| FR-221 | [AI catalogue](diwan/ai-registry.md) | Register AI-01–48 with canonical ownership and acceptance tests. | G1–G6 |
+| FR-222 | [Platform overhead](diwan/ai-benchmarks.md) | Measure ten p95 targets independently from inference and end-to-end delay. | G6 |
+| FR-223 | [AI resilience](diwan/ai-benchmarks.md) | Test load, transfers, counters, incidents and 90-day stability. | G6 |
 
 ## 1. Scope and delivery
 
@@ -132,13 +152,13 @@ The table below describes the existing foundation delivery scope, not permanent 
 - **FR-10** "Plan this" on an Epic/Story invokes the Planner agent, which proposes child tasks with acceptance criteria and dependencies; the user accepts, edits or rejects the proposal.
 
 ### 2.3 Agents, providers & runs
-- **FR-11** Provider accounts: Claude (subscription / API key), OpenAI Codex (subscription / API key), Gemini, opencode, others via adapter. Each has status (Active, Cooling until…, Exhausted, Disabled, Error).
+- **FR-11** [Provider connections](diwan/ai-providers.md) require verified entitlements. Track Active, Cooling, Exhausted, Disabled, Error and Unknown. Discovery never grants access.
 - **FR-12** Agent profiles: name, role, instructions, skills, allowed tools, provider fallback chain, concurrency limit, budget. Built-in profiles ship for every role in [06](06-agents-and-providers.md).
 - **FR-13** A logical run binds an agent to a task. Each placement has a fenced attempt with isolated state and ordered events. Preserve beta run identifiers during migration.
 - **FR-14** Live run view: plain-language activity line, progress against acceptance criteria, cost so far, full log, optional live terminal.
 - **FR-15** Controls on a run: pause, resume, stop, redirect (send a message), hand off to another agent.
 - **FR-16** Agents can ask the human a question; the run waits (or continues on other work) until answered from any client or channel.
-- **FR-17** Rate-limit handling: detect limit + reset time, checkpoint, mark the account Cooling, and reassign per the fallback chain and policy.
+- **FR-17** Detect limits and optional reset times, checkpoint and cool the affected scope. Fixed waits. Reconcile effects and recheck all constraints before any authorized alternative.
 - **FR-18** Resume from a verified portable checkpoint. Git commits and HANDOFF.md are supporting evidence for repository tasks. Only publish through authorized actions.
 
 ### 2.4 Supervisor
@@ -146,7 +166,7 @@ The table below describes the existing foundation delivery scope, not permanent 
 FR-136–151 refine these core behaviors. Apply the [mission exercise](diwan/supervision.md#a-21-day-acceptance-exercise) and [recovery drills](diwan/supervisor-benchmarks.md#failure-matrix) before enabling unattended work.
 - **FR-19** Dispatcher assigns dependency-ready tasks to agent profiles by role match, provider availability, budget, concurrency and WIP limits.
 - **FR-20** Planner/manager agent is invoked on demand for: breaking down work, re-planning after failure, triaging blocked tasks, daily catch-up summary, weekly retro.
-- **FR-21** If a planner run fails or its provider is unavailable, the next profile in its fallback chain is used; project state is never held by the planner.
+- **FR-21** A planner never owns project state. On failure apply [authorized recovery](diwan/ai-economics.md), preserving Fixed and Local Only restrictions.
 
 ### 2.5 Review, QA & delivery
 - **FR-22** Every implementation produces a change request (GitHub PR, GitLab MR, or Diwan review for local-only projects). Review agent comments on it; QA agent maps each acceptance criterion to evidence (test, log line, screenshot).
@@ -174,7 +194,7 @@ FR-136–151 refine these core behaviors. Apply the [mission exercise](diwan/sup
 
 ### 2.9 Usage & credits
 - **FR-38** Tokens and cost recorded per run; rolled up per task, project, workspace, agent and provider account.
-- **FR-39** For subscription plans: consumed is exact (from agent output/logs), remaining is an estimate learned from observed limits and reset times; the UI labels estimates as such.
+- **FR-39** Show reported subscription usage separately from API equivalents. Mark estimated remaining allowance with source and confidence or show Unknown.
 - **FR-40** [Reserve project, agent and daily limits](diwan/controls.md#reserve-before-dispatch) before dispatch. `budget.exceed` requests a separately authorized change.
 
 ### 2.10 Skills & plugins
@@ -213,7 +233,7 @@ FR-136–151 refine these core behaviors. Apply the [mission exercise](diwan/sup
 
 ### 2.16 Diwan Assistant
 - **FR-60** Assistant reachable from ⌘J/⌘K, panel, iOS (text + voice) and Telegram; answers from live data with source chips; acts via catalogued actions with confirmation cards ([18](18-diwan-assistant.md), [S16](screens/S16-assistant.md)).
-- **FR-61** Own profile and provider chain; per-message quick/deep routing; transparent fallback mid-conversation; "answered by" indicator.
+- **FR-61** Use Balanced routing by default, quick/deep effort hints and visible, authorized fallback. Fixed waits. Identify the answering route.
 - **FR-62** Basic mode without any model (EN/AR intent grammar) for core commands. Community supports local models for offline answers; installing a compatible model is optional for the user. Cloud-provider fallback must never be required for core operation (FR-72).
 - **FR-63** During setup the Assistant can explain, recommend and fill checklist forms and the project wizard; it never submits and never handles auth or secrets.
 
@@ -244,7 +264,7 @@ Enterprise adds the modules in [23 §3](23-editions-and-commercial-boundary.md#3
 |---|---|---|---|
 | US-01 | Write a feature request and press "Plan this" | the planner breaks it into ready tasks | Proposal shows tasks with criteria + dependencies; accepted tasks land in Ready |
 | US-02 | See at a glance what needs me | I act on the 2–3 things that matter | Home lists all pending approvals, questions and failures first |
-| US-03 | Have a task continue when Claude hits its limit | work doesn't stall | Task resumes on next provider within 2 min with handoff note; I'm notified (Info) |
+| US-03 | Continue eligible work when Claude reaches a limit | Avoid a project-wide stall | For an authorized alternative with confirmed state, target resume within two minutes and notify. Fixed or ineligible work waits. |
 | US-04 | Approve a merge from my phone in the car park | I don't need my laptop | Push → approval sheet → Face ID → merged; audit shows device |
 | US-05 | Answer an agent's question from Telegram | the run continues | Reply in Telegram reaches the run; in-app item marked answered |
 | US-06 | Set "never auto-merge to main" for everything | I'm safe by default | Global lock; no lower scope can override; explain shows the lock |

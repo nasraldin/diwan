@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+[Provider authorization and account ownership](diwan/ai-providers.md) · ADR-0040
+
 [Erasure, backup and restore boundaries](diwan/data-lifecycle.md) · ADR-0039
 
 [Owner veto and admission limits](diwan/resources.md) · ADR-0038

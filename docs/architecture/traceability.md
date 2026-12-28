@@ -91,6 +91,26 @@
 | FR-201 | [Storage commands](../diwan/storage-operations.md) | Verify typed CLI parity, plans, progress, cancellation and authorization. | G2–G6 |
 | FR-202 | [Data catalogue](../diwan/storage-registry.md) | Register DS-01–48 with owner, scope, lifecycle and evidence. | G1–G6 |
 | FR-203 | [Storage qualification](../diwan/storage-benchmarks.md) | Test historic growth to one billion events, saturation, faults and recovery. | G6 |
+| FR-204 | [Identity and AI engine](../diwan/ai-providers.md) | Separate eight entities and preserve agent identity across binding changes. | G1, G4 |
+| FR-205 | [Entitlement](../diwan/ai-providers.md) | Verify eight access methods and deny credential transfer or unverified automation. | G3 |
+| FR-206 | [Provider contracts](../diwan/ai-providers.md) | Qualify typed adapters, deadlines, cancellation and unsupported operations. | G1, G4 |
+| FR-207 | [Capability evidence](../diwan/ai-providers.md) | Resolve versions and distinguish declared, probed, observed, estimated, unknown and stale fields. | G4 |
+| FR-208 | [Routing modes](../diwan/ai-routing.md) | Start in Balanced, wait on Fixed and apply Local Only to all nine modes. | G2, G4 |
+| FR-209 | [Route selection](../diwan/ai-routing.md) | Filter before scoring, reserve before dispatch and explain decisions safely. | G3, G4 |
+| FR-210 | [Phase routing](../diwan/ai-routing.md) | Keep deterministic work native and preserve independent review. | G4 |
+| FR-211 | [Context engineering](../diwan/ai-context.md) | Build seven layers progressively with source references and mandatory policy. | G4, G5 |
+| FR-212 | [Prompt reuse](../diwan/ai-context.md) | Isolate reuse, verify hits and separate cache write and read costs. | G3, G5 |
+| FR-213 | [Local inference](../diwan/ai-context.md) | Check memory fit, license and consent, then load on demand and drain before eviction. | G4 |
+| FR-214 | [Accepted cost](../diwan/ai-economics.md) | Include failed attempts, QA, transfer and rework in comparable outcomes. | G3 |
+| FR-215 | [Usage accounting](../diwan/ai-economics.md) | Normalize counters, pin pricing and reconcile late charges once. | G1, G3 |
+| FR-216 | [Provider health](../diwan/ai-economics.md) | Bound probes, shared quota, cooldown, retries and gradual recovery. | G4 |
+| FR-217 | [Model handoff](../diwan/ai-economics.md) | Resume checkpoint 28 with one writer, confirmed evidence and remaining budget. | G4 |
+| FR-218 | [Operator features](../diwan/ai-operations.md) | Exercise AI-X1–10 with scoped evidence and no silent rollout. | G2–G6 |
+| FR-219 | [Quality evaluation](../diwan/ai-benchmarks.md) | Compare matched cohorts, attribute faults and qualify upgrades in isolation. | G5, G6 |
+| FR-220 | [Client parity](../diwan/ai-operations.md) | Verify CLI contracts, redacted explain, simulation and approved live operations. | G2, G4 |
+| FR-221 | [AI catalogue](../diwan/ai-registry.md) | Register AI-01–48 with canonical ownership and acceptance tests. | G1–G6 |
+| FR-222 | [Platform overhead](../diwan/ai-benchmarks.md) | Measure ten p95 targets independently from inference and end-to-end delay. | G6 |
+| FR-223 | [AI resilience](../diwan/ai-benchmarks.md) | Test load, transfers, counters, incidents and 90-day stability. | G6 |
 
 > From architecture to tests: which component a feature lives in, which plan and tasks build it, and where its evidence is. Use it to place a task before you start ([AGENTS.md §3](../../AGENTS.md#3-how-to-work)). Sources: the [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-snapshot), the [phase tables](../15-roadmap-and-tasks.md#phase-overview) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). `pnpm check:governance` fails if a platform task has no row here.
 

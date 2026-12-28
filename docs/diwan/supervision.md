@@ -1,5 +1,7 @@
 # Running a project for weeks
 
+[Phase routing and deterministic work](ai-routing.md) · ADR-0040
+
 [Resource contract](resources.md) · Priorities guide fair admission. A supervisor cannot increase the local ceiling.
 
 [Architecture](README.md) · [ADR-0036](../adr/0036-supervision.md) · FR-136–139 · Accepted design, pending implementation

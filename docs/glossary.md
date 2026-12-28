@@ -1,5 +1,7 @@
 # Glossary · المصطلحات
 
+[Balanced routing](diwan/ai-routing.md) · Default model selection policy. Local Only restricts every route independently. [Accepted cost](diwan/ai-economics.md) includes failed work in the numerator.
+
 [Adaptive Sync](diwan/synchronization.md) · Team synchronization default controlling permitted cached content. [Storage tier](diwan/data-lifecycle.md) · Placement of retained data independent of runtime residency.
 
 [Performance profile](diwan/resources.md#six-live-profiles) · Live resource policy, initially Adaptive. An installation preset chooses components. A security profile governs permitted execution. An automation mode governs delegation.

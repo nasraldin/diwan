@@ -1,5 +1,7 @@
 # 04 · Domain model
 
+[Canonical AI views](diwan/ai-registry.md) · ADR-0040
+
 [Data ownership and projection contracts](diwan/storage-registry.md) · ADR-0039
 
 [Allocation IDs and resource projections](diwan/resource-registry.md) · ADR-0038

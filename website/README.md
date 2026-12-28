@@ -147,3 +147,7 @@ The build copies [the offline simulator](../docs/diwan/visuals/resources.html) t
 ## Storage examples
 
 The build copies [the bilingual storage lab](../docs/diwan/visuals/storage.html) to `storage-lab.html`. The four calculators use offline synthetic data. Follow the [visual guide](../docs/diwan/visuals/README.md#try-the-storage-examples) when changing a fixture.
+
+## AI examples
+
+The build copies [the offline routing, cost and capacity lab](../docs/diwan/visuals/ai.html) to `ai-lab.html`. Check [the visual guide](../docs/diwan/visuals/README.md#try-the-ai-examples). Inputs and scores are synthetic. The lab cannot contact providers or inspect local hardware.

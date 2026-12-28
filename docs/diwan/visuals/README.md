@@ -1,6 +1,6 @@
 # Visual guide to Diwan
 
-[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–203
+[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–223
 
 Examples use synthetic data except for explicitly labeled exploratory timings. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
 
@@ -75,9 +75,9 @@ A digest highlights accepted work, recoveries, spend and the single outstanding 
 
 ## [Registry distribution](../registries.md#supervisor-views)
 
-![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource and 48 storage views share authoritative records.](catalogue.svg)
+![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage and 48 AI views share authoritative records.](catalogue.svg)
 
-36 memory, 48 runtime, 48 supervision, 60 security, 48 resource and 48 storage views share authoritative records.
+36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage and 48 AI views share authoritative records.
 
 ## [Personal presets](../setup.md#choose-a-preset)
 
@@ -263,7 +263,61 @@ Narrow authorized evidence to fit the selected model.
 
 Measured query timings in memory. Rendering and transport are excluded.
 
+## Try the AI examples
+
+Download [ai.html](ai.html) and open it locally or visit `ai-lab.html` after publication. Compare four illustrative scoring presets. Enable Local Only and raise quality above 86 to force a wait. Change the 30-day API assumptions and test model fit under a memory reserve. Reset restores synthetic inputs. No provider, device inspection or billing is involved.
+
+## [AI engine](../ai-providers.md)
+
+![AI engine](ai-engine.svg)
+
+Grant a scoped capability without transferring credentials.
+
+## [Phase routing](../ai-routing.md)
+
+![Phase routing](ai-phases.svg)
+
+Separate native tools, specialist work and independent review.
+
+## [Context roles](../ai-context.md)
+
+![Context roles](ai-layers.svg)
+
+Protect mandatory input and reserve space for recovery.
+
+## [Prompt reuse](../ai-context.md)
+
+![Prompt reuse](ai-cache.svg)
+
+Confirm actual cache hits from usage evidence.
+
+## [Accepted cost](../ai-economics.md)
+
+![Accepted cost](ai-cost.svg)
+
+Count repeated work and verification.
+
+## [Posta handoff](../ai-economics.md)
+
+![Posta handoff](ai-handoff.svg)
+
+Reconcile confirmed work before resuming on Linux.
+
+## [AI connections](../ai-operations.md)
+
+![AI connections](ai-connections.svg)
+
+Show the source and units for every allowance.
+
+## [Isolated evaluation](../ai-benchmarks.md)
+
+![Isolated evaluation](ai-playground.svg)
+
+Apply hard checks before comparing prices.
+
 ## Maintaining the examples
+
+Verify AI eligibility, refusal, cost, memory and reset in both languages and themes. Keep image names unique across contracts.
 
 Verify the four storage examples in both languages and themes at narrow and wide widths. Check reset, cleanup preview, context totals and the December regression.
 

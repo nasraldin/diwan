@@ -1,5 +1,7 @@
 # Resource management and admission
 
+[Admission for local inference and session memory](ai-context.md) · ADR-0040
+
 [ADR-0038](../adr/0038-resources.md) · FR-168–172, FR-176–177 · [Lifecycle](resource-lifecycle.md) · [Operations](resource-operations.md) · [Interactive examples](visuals/README.md#try-the-resource-examples)
 
 **Every resource must have an owner, a budget, a lifecycle, an observable cost and a release mechanism.** A stored project or agent identity does not require a live process, database connection, UI tree or watcher.

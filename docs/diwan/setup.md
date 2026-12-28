@@ -1,5 +1,7 @@
 # Install Diwan and choose a starting configuration
 
+[Discovery and authorization are separate steps](ai-providers.md) · ADR-0040
+
 [Adaptive Sync is the independent default for team clients](synchronization.md) · ADR-0039
 
 [Resource contract](resources.md) · Every preset starts with Adaptive. The resource policy row describes workload constraints within the selected performance profile.

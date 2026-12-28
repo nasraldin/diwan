@@ -91,3 +91,17 @@ Start on macOS, observe from Windows and recover on Linux. Deny a privileged pro
 | G4 | Verify streaming recovery, context transfer, package round trip and non-repeating effects. | Quarantine uncertain imports and reconcile effects. |
 | G5 | Verify historical retrieval, tiering, deletion coverage and derived-index rebuilding. | Disable unsafe views and retain evidence under policy. |
 | G6 | Attach [scale, fault and recovery evidence](storage-benchmarks.md), DS-01–48 and DS-X1–10 results. | Block failed claims, rehearse rollback and repeat affected fixtures. |
+
+## AI evidence across gates
+
+[ADR-0040](../adr/0040-ai-routing.md) · DIW-1019 · [FR-204–223](../architecture/traceability.md). The design and lab are review artifacts. Add deterministic mock tests with each implementation slice. Keep live provider evaluation separate.
+
+| Gate | Demonstrate | On failure |
+|---|---|---|
+| G0 | Pin beta CLI versions, classify structured and unknown messages and capture cumulative usage and cache counters. | Preserve unsupported evidence and avoid fabricated precision. |
+| G1 | Verify typed contracts, versioned pricing, deduplicated deltas, cache read/write split and provider-independent identity. | Quarantine ambiguous receipts and retain liability. |
+| G2 | Verify nine modes, Balanced default, Local Only, Fixed refusal, CLI parity and scoped decision explanations. | Disable misleading or unsupported choices. |
+| G3 | Deny unapproved account use, revoked grants and privacy-crossing fallbacks. Race shared quota and budget reservations. | Fence invalid writers and reconcile holds. |
+| G4 | Exercise checkpoint 28, deterministic work, bounded failover, local fit, idle unload, provider cooldown and gradual recovery. | Pause affected work and preserve confirmed evidence. |
+| G5 | Rebuild seven context roles across tokenizers, invalidate stale cache references and compare isolated multilingual fixtures. | Refuse incomplete mandatory context or unqualified revisions. |
+| G6 | Attach [benchmark evidence](ai-benchmarks.md), AI-01–48 and AI-X1–10 checks, saturation and endurance results. | Block failed claims and restore a still-supported approved revision or wait. |

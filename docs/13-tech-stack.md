@@ -1,5 +1,7 @@
 # 13 · Tech stack
 
+[On-demand local inference](diwan/ai-context.md) · ADR-0040
+
 [Database selection and scaling](diwan/storage.md) · ADR-0039
 
 [Platform enforcement and capability probes](diwan/resources.md) · ADR-0038

@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+[AI engine and provider boundary](diwan/ai-providers.md) · ADR-0040
+
 [Scoped ordering replaces the beta global sequence for independent streams](diwan/storage.md) · ADR-0039
 
 [Global reservations and local admission](diwan/resources.md) · ADR-0038
@@ -343,12 +345,11 @@ sequenceDiagram
 ```
 
 ### 3.2 Rate limit & handoff
-1. Adapter emits `rate_limited { resetAt }`.
-2. Runner checkpoints: commit WIP, update `HANDOFF.md`, push branch.
-3. Workflow marks provider account **Cooling until resetAt** (ProviderCooldownWorkflow).
-4. Policy `provider.fallback` decides: Auto/Notify → next provider in chain; Ask → approval; Off → task waits.
-5. New run starts on the same branch with the handoff note as its first context.
-6. Notification (Info by default): *"Claude limit reached — Codex took over AJR-142."*
+1. Classify the limit with evidence and optional reset time. Unknown failures stay unknown.
+2. Persist confirmed progress and authorized workspace artifacts. Reconcile effects and outstanding charges.
+3. Cool the affected scope. Fixed waits. In other modes apply `provider.fallback` with current consent, privacy and [route eligibility](diwan/ai-routing.md). Ask requires a decision and Off waits.
+4. Reserve capacity and remaining budget, fence the prior writer and validate the destination before resuming the same logical run in a new attempt. A successor agent receives a distinct run.
+5. Explain the decision and continue unrelated work when a task must wait.
 
 ### 3.3 Question from an agent
 Adapter emits `question` → run status *Waiting* → task shows **Needs you** → notification with inline answer (iOS, Telegram) → answer delivered via `adapter.send` → run resumes. Other tasks keep running.

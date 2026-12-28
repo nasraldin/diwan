@@ -1,5 +1,7 @@
 # Unified search and context assembly
 
+[Destination tokenization and progressive evidence](ai-context.md) · ADR-0040
+
 [ADR-0039](../adr/0039-storage.md) · FR-198–199 · [Memory scopes](memory.md) · [Graph](graph.md)
 
 ## Query plan

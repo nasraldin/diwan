@@ -34,7 +34,7 @@ Decisions:
 - **One primary action per tab:** *Create profile* on Profiles, *Add account* on Accounts. Live and Runners have none.
 - **Status labels.** Account status uses the Status Badge glossary labels. A rejected key shows *Failed* (rose), with the reason in `text/danger`.
 - **Usage bar by state.** A cooling account's bar uses `text/warning`. Failed and Disabled accounts hide the bar and show only the reason.
-- **Agent chip avatar.** The avatar shows the first provider in the profile's chain.
+- **Agent chip avatar.** Use persistent agent identity. Show the selected provider separately as a replaceable route.
 - **Registry Item** was restyled while building the editor ([12 §9](../12-design-system-and-brand.md) #18).
 
 

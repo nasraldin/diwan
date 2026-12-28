@@ -1,5 +1,7 @@
 # 07 · Settings & policies
 
+[Balanced routing and independent Local Only](diwan/ai-routing.md) · ADR-0040
+
 [Offline access and sync settings](diwan/synchronization.md) · ADR-0039
 
 [Adaptive default and live performance profiles](diwan/resources.md) · ADR-0038
