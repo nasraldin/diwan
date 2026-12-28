@@ -199,9 +199,11 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 
 ## Approved platform specifications
 
-[Visual guide with 32 illustrated examples](docs/diwan/visuals/README.md) · [Try the bilingual Posta simulation](docs/diwan/visuals/README.md#try-the-posta-example)
+[Visual guide with 39 illustrated examples](docs/diwan/visuals/README.md) · [Try the bilingual Posta simulation](docs/diwan/visuals/README.md#try-the-posta-example)
 
 [ADR-0038](docs/adr/0038-resources.md) · [Adaptive admission](docs/diwan/resources.md) · [Lifecycle](docs/diwan/resource-lifecycle.md) · [Ten features and CLI](docs/diwan/resource-operations.md) · [48 resource views](docs/diwan/resource-registry.md) · [Performance goals and evidence](docs/diwan/performance.md) · [Interactive resource guide](docs/diwan/visuals/README.md#try-the-resource-examples)
+
+[ADR-0039](docs/adr/0039-storage.md) · [Storage engine](docs/diwan/storage.md) · [Lifecycle and recovery](docs/diwan/data-lifecycle.md) · [Adaptive Sync](docs/diwan/synchronization.md) · [Retrieval](docs/diwan/retrieval.md) · [Ten features and CLI](docs/diwan/storage-operations.md) · [48 storage views](docs/diwan/storage-registry.md) · [Benchmarks](docs/diwan/storage-benchmarks.md) · [Storage lab](docs/diwan/visuals/README.md#try-the-storage-examples)
 
 [Security architecture](docs/diwan/security.md) · [Try device sharing, permissions and isolation](docs/diwan/visuals/README.md#try-the-security-examples)
 

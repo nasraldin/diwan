@@ -1,5 +1,7 @@
 # Bounded execution, memory and rendering
 
+[Temperature, archive and backup policy](data-lifecycle.md) · ADR-0039
+
 [Resource management](resources.md) · FR-173–175, FR-178–179 · [Acceptance workloads](performance.md)
 
 ## Agent residency

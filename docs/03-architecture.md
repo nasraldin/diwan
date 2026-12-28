@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+[Scoped ordering replaces the beta global sequence for independent streams](diwan/storage.md) · ADR-0039
+
 [Global reservations and local admission](diwan/resources.md) · ADR-0038
 
 [Security boundaries](diwan/security.md) separate scheduling authority from local device control. The credential broker and network gateway enforce scoped effects outside the planner.

@@ -1,5 +1,7 @@
 # Install Diwan and choose a starting configuration
 
+[Adaptive Sync is the independent default for team clients](synchronization.md) · ADR-0039
+
 [Resource contract](resources.md) · Every preset starts with Adaptive. The resource policy row describes workload constraints within the selected performance profile.
 
 **[Security target](../diwan/isolation.md).** Resolve the security profile by topology and risk. Local AI adds Local Only. Changing a preset cannot expand a device grant.

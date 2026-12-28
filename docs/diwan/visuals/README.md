@@ -1,8 +1,8 @@
 # Visual guide to Diwan
 
-[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–183
+[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–203
 
-These are illustrations of planned behavior with synthetic examples. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
+Examples use synthetic data except for explicitly labeled exploratory timings. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
 
 ## Try the Posta example
 
@@ -75,9 +75,9 @@ A digest highlights accepted work, recoveries, spend and the single outstanding 
 
 ## [Registry distribution](../registries.md#supervisor-views)
 
-![36 memory, 48 runtime, 48 supervision, 60 security and 48 resource views share authoritative records.](catalogue.svg)
+![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource and 48 storage views share authoritative records.](catalogue.svg)
 
-36 memory, 48 runtime, 48 supervision, 60 security and 48 resource views share authoritative records.
+36 memory, 48 runtime, 48 supervision, 60 security, 48 resource and 48 storage views share authoritative records.
 
 ## [Personal presets](../setup.md#choose-a-preset)
 
@@ -217,7 +217,55 @@ The isolated timing excludes rendering and transport. See DIW-1017.
 
 Each duration answers a different question. These runs are planned.
 
+## Try the storage examples
+
+Download [storage.html](storage.html) and open it locally or visit `storage-lab.html` after site publication. Change agent load and batch size, compare context windows, preview local cleanup and move between dated Posta snapshots. Reset restores the synthetic fixtures. No project data is read or changed.
+
+## [Storage engine](../storage.md)
+
+![Storage engine](storage.svg)
+
+Follow a typed request to its authority and dependent stores.
+
+## [Data temperature](../data-lifecycle.md)
+
+![Data temperature](tiers.svg)
+
+Age is one input. Protect live work and pinned data.
+
+## [Conversation window](../storage.md)
+
+![Conversation window](messages.svg)
+
+Open only the latest previews and seek older messages on demand.
+
+## [Object sharing](../data-lifecycle.md)
+
+![Object sharing](objects.svg)
+
+Keep separate permissions even for identical content.
+
+## [Team synchronization](../synchronization.md)
+
+![Team synchronization](sync.svg)
+
+Keep drafts local during disconnection and verify access on return.
+
+## [Context assembly](../retrieval.md)
+
+![Context assembly](context.svg)
+
+Narrow authorized evidence to fit the selected model.
+
+## [SQLite deep page measurements](../storage-benchmarks.md)
+
+![SQLite deep page measurements](paging.svg)
+
+Measured query timings in memory. Rendering and transport are excluded.
+
 ## Maintaining the examples
+
+Verify the four storage examples in both languages and themes at narrow and wide widths. Check reset, cleanup preview, context totals and the December regression.
 
 Check the resource calculator at narrow and wide widths in Arabic and English. Exercise all six profiles, zero fit, both independent transfer refusals and reset. Keep the fixture offline and the site copy identical.
 

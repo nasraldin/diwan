@@ -1,5 +1,7 @@
 # Supervisors, delegated work and recovery
 
+[Offline grants and withdrawal](synchronization.md) · ADR-0039
+
 [Resource contract](resources.md) · Device owners can lower available capacity while team work is running.
 
 **[Security target](../diwan/security.md).** Apply device vetoes locally and centrally. A scope change needs a fresh capability.

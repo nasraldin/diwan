@@ -1,5 +1,7 @@
 # A replaceable interface for every member
 
+[Bounded previews and immutable conversation branches](storage.md) · ADR-0039
+
 [Resource contract](resource-lifecycle.md) · All styles share bounded subscriptions, visible rows and teardown rules, including agent-built layouts.
 
 **[Security target](../diwan/data-trust.md#extensions-and-protected-views).** The trusted host controls confirmation, warnings and emergency stop even if an installed style fails.

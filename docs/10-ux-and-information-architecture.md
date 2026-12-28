@@ -1,5 +1,7 @@
 # 10 · UX & information architecture
 
+[Storage Inspector and Time Machine](diwan/storage-operations.md) · ADR-0039
+
 [Windowed views and bounded event flow](diwan/resource-lifecycle.md) · ADR-0038
 
 [Trusted controls](diwan/data-trust.md#extensions-and-protected-views) remain available outside every style. Provide a protected route to the [Security Center](diwan/security-operations.md#security-center-and-audit).

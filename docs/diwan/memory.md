@@ -1,5 +1,7 @@
 # Shared intelligence and organizational memory
 
+[Context assembly and original evidence](retrieval.md) · ADR-0039
+
 [Resource contract](resource-lifecycle.md) · Evict reconstructible caches independently of project retention policy.
 
 **[Security target](../diwan/data-trust.md#knowledge-integrity).** Track evidence, disputes, audience and revocation across derivatives. Exclude suspect material immediately.

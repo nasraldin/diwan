@@ -1,5 +1,7 @@
 # 07 · Settings & policies
 
+[Offline access and sync settings](diwan/synchronization.md) · ADR-0039
+
 [Adaptive default and live performance profiles](diwan/resources.md) · ADR-0038
 
 For the target, apply [mandatory authorization](diwan/security.md#permission-resolution) after ordinary catalog resolution. The seven [security profiles](diwan/isolation.md) are independent of installation and automation. Recheck effective grants at each protected operation.

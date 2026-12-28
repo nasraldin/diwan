@@ -1,5 +1,7 @@
 # System boundaries
 
+[Authority placement, scoped ordering and durable commits](storage.md) · ADR-0039
+
 [Resource contract](resources.md) · Co-located authority and runner share one physical device budget.
 
 **[Supervision target](../diwan/supervision.md).** Keep project assignment, elected scheduling leadership and managed process supervision separate. The project authority owns the durable journal.

@@ -1,5 +1,7 @@
 # Checkpoint and transfer protocol
 
+[Rebudget evidence on model transfer](retrieval.md) · ADR-0039
+
 [Resource contract](resource-operations.md) · Confirm destination capacity before committing ownership and release source reservations after fencing.
 
 **[Security target](../diwan/security-operations.md#stop-and-revoke).** Check lease freshness, outstanding effects and incident scope before promoting a replacement writer.

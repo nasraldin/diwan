@@ -1,5 +1,7 @@
 # Who authorizes an agent?
 
+[Scoped object references and verified deletion](data-lifecycle.md) · ADR-0039
+
 [Resource contract](resources.md) · A capacity reservation cannot authorize execution. Recheck local consent at dispatch.
 
 [ADR-0037](../adr/0037-security.md) · FR-152–154 · DIW-1016 · Planned trust boundaries

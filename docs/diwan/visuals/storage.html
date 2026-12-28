@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diwan · Storage lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#eef3f6, #0d131c);
+      --card: light-dark(white, #161e29);
+      --fg: light-dark(#192839, #f0f5fa);
+      --sub: light-dark(#475b71, #b1bdcf);
+      --line: light-dark(#ccd7e0, #354354);
+      --accent: light-dark(#006a60, #67dcc2);
+      --hint: light-dark(#e4f6f1, #123932);
+    }
+    body {
+      margin: auto;
+      max-width: 980px;
+      padding: 24px 16px 70px;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    strong {
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      margin: 28px 0 2px;
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+    p,
+    small {
+      color: var(--sub);
+      margin: 5px 0 12px;
+    }
+    section {
+      margin-top: 16px;
+      padding: clamp(16px, 3vw, 26px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--accent);
+      min-width: 0;
+    }
+    button,
+    select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--card);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    button:hover {
+      background: var(--hint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .inputs,
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    input[type="range"],
+    select {
+      width: 100%;
+      margin: 8px 0 0;
+    }
+    label {
+      display: block;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    output {
+      color: var(--fg);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats div {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stats output {
+      font-size: 26px;
+      display: block;
+    }
+    #profiles {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    #bar {
+      display: flex;
+      overflow: hidden;
+      height: 16px;
+      border-radius: 20px;
+      background: var(--bg);
+    }
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      margin: 10px 0;
+    }
+    i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-inline-end: 5px;
+    }
+    .note {
+      padding: 14px;
+      background: var(--hint);
+      border-radius: 12px;
+      color: var(--accent);
+    }
+    .device {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 8px;
+      padding: 13px 0;
+      border-block-end: 1px solid var(--line);
+      align-items: center;
+      font-size: 14px;
+    }
+    .device span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .device small {
+      display: block;
+      margin: 0;
+    }
+    #move {
+      margin: 14px 0;
+    }
+    @media (max-width: 540px) {
+      .device {
+        font-size: 12px;
+        gap: 4px;
+      }
+      header {
+        font-size: 14px;
+      }
+      .stats {
+        grid-template-columns: 1fr 1fr;
+      }
+      .stats div:last-child {
+        grid-column: span 2;
+      }
+      .stats output {
+        font-size: 19px;
+      }
+    }
+  </style>
+  <header>
+    <strong>DIWAN / ديوان</strong>
+    <nav>
+      <button id="lang">العربية</button><button id="theme" data-ar="المظهر">Theme</button
+      ><button id="reset" data-ar="إعادة ضبط">Reset</button>
+    </nav>
+  </header>
+  <h1 data-ar="إدارة بيانات ديوان">Storage lab</h1>
+  <p data-ar="أمثلة افتراضية محلية. مفيش تغيير في بياناتك أو ملفاتك.">
+    Offline illustrations. Nothing on your device is read or changed.
+  </p>
+  <main>
+    <section id="volume">
+      <h2 data-ar="١ · حجم أحداث البث">01 · Streaming events</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الوكلاء">Agents</span> <output id="agentsN"></output
+          ><input type="range" id="agents" min="1" max="200" value="30"
+        /></label>
+        <label
+          ><span data-ar="وحدات النص في الثانية لكل وكيل">Tokens per second per agent</span>
+          <output id="speedN"></output
+          ><input type="range" id="speed" min="10" max="300" step="10" value="100"
+        /></label>
+        <label
+          ><span data-ar="ساعات التشغيل يوميًا">Hours per day</span> <output id="hoursN"></output
+          ><input type="range" id="hours" min="1" max="24" value="8"
+        /></label>
+        <label
+          ><span data-ar="وحدات النص في الدفعة">Tokens per batch</span> <output id="batchN"></output
+          ><input type="range" id="batch" min="10" max="200" step="10" value="50"
+        /></label>
+      </div>
+      <div class="stats">
+        <div><small data-ar="سجل لكل وحدة">Per token</small><output id="raw"></output></div>
+        <div><small data-ar="بعد التجميع">Batched</small><output id="grouped"></output></div>
+        <div>
+          <small data-ar="انخفاض عدد السجلات">Fewer records</small><output id="saved"></output>
+        </div>
+      </div>
+      <p
+        class="note"
+        data-ar="بث مستمر ودفعات مكتملة تقريبًا لكل وكيل. الحفظ المؤقت وحدود الرسائل قد تزيد العدد. حجم النص الأصلي ثابت."
+      >
+        Continuous streams with full batches per agent except the final remainder. Timed flushes and
+        message boundaries can add records. Text volume stays the same.
+      </p>
+    </section>
+    <section id="context">
+      <h2 data-ar="٢ · ميزانية السياق">02 · Context budget</h2>
+      <label
+        ><span data-ar="سعة النموذج">Model window</span>
+        <select id="size">
+          <option>32</option>
+          <option>64</option>
+          <option selected>128</option>
+          <option>256</option>
+        </select></label
+      >
+      <div id="bar"></div>
+      <div id="parts"></div>
+      <p
+        class="note"
+        data-ar="السعة بأضعاف ١٠٢٤ وحدة. التوزيع للتوضيح فقط. تعليمات الأمان إلزامية."
+      >
+        Window in multiples of 1,024 tokens. Shares illustrate a plan. Mandatory policy always
+        stays.
+      </p>
+    </section>
+    <section id="cleanup">
+      <h2 data-ar="٣ · مدير التخزين">03 · Storage Inspector</h2>
+      <div id="items"></div>
+      <hr />
+      <label
+        ><input type="checkbox" id="cache" checked />
+        <span data-ar="إزالة الكاش القابل لإعادة البناء">Clear rebuildable cache</span> · 9.8
+        GB</label
+      >
+      <label
+        ><input type="checkbox" id="logs" checked />
+        <span data-ar="إزالة السجلات المنتهية">Expire eligible logs</span> · 4.6 GB</label
+      >
+      <label
+        ><input type="checkbox" id="temp" checked />
+        <span data-ar="إزالة الملفات المؤقتة غير المستخدمة">Remove unused temporary files</span> ·
+        3.2 GB</label
+      >
+      <label
+        ><input type="checkbox" id="archive" />
+        <span data-ar="نقل أصول لأرشيف خارجي بعد التحقق"
+          >Move verified objects to external archive</span
+        >
+        · 26.4 GB</label
+      >
+      <div class="stats">
+        <div>
+          <small data-ar="المستخدم محليًا من ٥٠٠ جيجابايت">Used locally of 500 GB</small
+          ><output id="used"></output>
+        </div>
+        <div>
+          <small data-ar="المساحة الممكن توفيرها">Potential saving</small
+          ><output id="free"></output>
+        </div>
+      </div>
+      <button id="preview"></button>
+    </section>
+    <section id="history">
+      <h2 data-ar="٤ · سجل مشروع بوسطة">04 · Posta Time Machine</h2>
+      <strong id="date"></strong>
+      <label
+        ><span data-ar="لقطة للقراءة فقط">Read-only snapshot</span
+        ><input type="range" id="day" min="0" max="4" value="3"
+      /></label>
+      <div class="stats">
+        <div>
+          <small data-ar="المهام المكتملة">Completed tasks</small><output id="tasks"></output>
+        </div>
+        <div>
+          <small data-ar="الوكلاء النشطون">Active agents</small><output id="active"></output>
+        </div>
+        <div>
+          <small data-ar="التكلفة التراكمية">Cumulative cost</small><output id="cost"></output>
+        </div>
+        <div><small data-ar="نجاح الاختبارات">Tests passed</small><output id="tests"></output></div>
+      </div>
+      <p class="note" id="decision"></p>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let ar = false,
+      preview = false;
+    const tr = (a, b) => (ar ? b : a);
+    const num = (id) => Number($(id).value);
+    const format = (n) => n.toLocaleString("en-US");
+    const out = (id, v) => ($(id).textContent = v);
+    const bounds = ["agents", "speed", "hours", "batch"];
+    const checks = ["cache", "logs", "temp", "archive"];
+    const dates = [
+      [1, 18, 3, 22, 84, "Message storage approved", "اعتماد تخزين الرسائل"],
+      [8, 42, 5, 71, 94, "Local search introduced", "إضافة البحث المحلي"],
+      [15, 79, 8, 136, 99, "Incremental sync approved", "اعتماد المزامنة التدريجية"],
+      [
+        22,
+        106,
+        9,
+        221,
+        87,
+        "Cache policy changed. Tests down 12 percentage points. Investigate before attributing cause.",
+        "تغيير سياسة الكاش. نسبة النجاح انخفضت ١٢ نقطة مئوية. السبب يحتاج تحقيق.",
+      ],
+      [28, 124, 7, 275, 98, "Search regression fixed", "إصلاح تراجع البحث"],
+    ];
+    document.querySelectorAll("[data-ar]").forEach((e) => (e.dataset.en = e.textContent));
+    function row(id, label, value) {
+      const line = document.createElement("div");
+      line.className = "row";
+      const name = document.createElement("span"),
+        v = document.createElement("strong");
+      name.textContent = label;
+      v.textContent = value;
+      line.append(name, v);
+      $(id).append(line);
+    }
+    function render() {
+      bounds.forEach((k) => out(k + "N", num(k)));
+      const [a, t, h, b] = bounds.map(num),
+        raw = a * t * h * 3600,
+        groups = a * Math.ceil((t * h * 3600) / b);
+      out("raw", format(raw));
+      out("grouped", format(groups));
+      out("saved", ((1 - groups / raw) * 100).toFixed(1) + "%");
+      const total = num("size") * 1024;
+      $("parts").replaceChildren();
+      $("bar").replaceChildren();
+      let sum = 0;
+      [10, 15, 20, 20, 15, 20].forEach((v, i) => {
+        const segment = document.createElement("div");
+        segment.style.width = v + "%";
+        segment.style.background = [
+          "#8b5cf6",
+          "#4787df",
+          "#169b87",
+          "#d39c37",
+          "#d76e48",
+          "#8995a8",
+        ][i];
+        $("bar").append(segment);
+        const count = Math.round(((sum + v) * total) / 100) - Math.round((sum * total) / 100);
+        sum += v;
+        row(
+          "parts",
+          tr(
+            [
+              "System and policy",
+              "Current task",
+              "Project knowledge",
+              "Code and evidence",
+              "Recent conversation",
+              "Output and recovery",
+            ],
+            [
+              "النظام والسياسات",
+              "المهمة",
+              "معرفة المشروع",
+              "الكود والأدلة",
+              "المحادثة الأخيرة",
+              "الإجابة والتعافي",
+            ],
+          )[i],
+          v + "% · " + format(count),
+        );
+      });
+      row("parts", tr("Total tokens", "إجمالي الوحدات"), format(total));
+      const [cache, logs, temp, archive] = checks.map((id, i) =>
+        $(id).checked ? [9.8, 4.6, 3.2, 26.4][i] : 0,
+      );
+      const free = cache + logs + temp + archive;
+      $("items").replaceChildren();
+      [
+        92.4 - (preview ? archive : 0),
+        31.2,
+        24.6,
+        17.3,
+        12.9 - (preview ? cache : 0),
+        8 - (preview ? logs + temp : 0),
+      ].forEach((n, i) =>
+        row(
+          "items",
+          tr(
+            ["Files", "Conversations", "Knowledge", "Indexes", "Cache", "Logs and temporary"],
+            ["الملفات", "المحادثات", "المعرفة", "الفهارس", "الكاش", "السجلات والملفات المؤقتة"],
+          )[i],
+          n.toFixed(1) + " GB",
+        ),
+      );
+      out("used", (186.4 - (preview ? free : 0)).toFixed(1) + " GB");
+      out("free", free.toFixed(1) + " GB");
+      out(
+        "preview",
+        preview ? tr("Show original", "عرض الأصل") : tr("Preview cleanup", "معاينة التنظيف"),
+      );
+      const [d, n, active, cost, tests, en, arabic] = dates[num("day")];
+      out("date", d + tr(" December 2026", " ديسمبر ٢٠٢٦"));
+      out("tasks", n);
+      out("active", active);
+      out("cost", "$" + cost);
+      out("tests", tests + "%");
+      out("decision", tr(en, arabic));
+    }
+    document.querySelector("main").oninput = (e) => {
+      if (checks.includes(e.target.id)) preview = false;
+      render();
+    };
+    $("preview").onclick = () => {
+      preview = !preview;
+      render();
+    };
+    $("reset").onclick = () => {
+      document.querySelectorAll("input").forEach((e) => {
+        if (e.type === "checkbox") e.checked = e.defaultChecked;
+        else e.value = e.defaultValue;
+      });
+      $("size").value = 128;
+      preview = false;
+      render();
+    };
+
+    $("lang").onclick = () => {
+      ar = !ar;
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.documentElement.lang = ar ? "ar" : "en";
+      $("lang").textContent = ar ? "English" : "العربية";
+      document
+        .querySelectorAll("[data-ar]")
+        .forEach((e) => (e.textContent = e.dataset[ar ? "ar" : "en"]));
+      render();
+    };
+    $("theme").onclick = () => {
+      document.documentElement.style.colorScheme =
+        getComputedStyle(document.documentElement).colorScheme === "dark"
+          ? "light"
+          : getComputedStyle(document.documentElement).colorScheme === "light"
+            ? "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "light"
+              : "dark";
+    };
+    render();
+  </script>
+</html>

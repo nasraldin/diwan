@@ -1,5 +1,7 @@
 # 13 · Tech stack
 
+[Database selection and scaling](diwan/storage.md) · ADR-0039
+
 [Platform enforcement and capability probes](diwan/resources.md) · ADR-0038
 
 [Security evaluation](diwan/security-benchmarks.md) compares embedded Rust, Cedar and applicable OPA/Rego integration. [Execution providers](diwan/isolation.md) include optional Marsa. No selection or supported host matrix is implied by candidate names.

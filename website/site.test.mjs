@@ -468,3 +468,15 @@ test("resource examples ship intact with local simulation only", () => {
     /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
   );
 });
+
+test("storage lab ships intact with four offline simulations", () => {
+  const lab = read("storage-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/storage.html", "utf8"));
+  for (const id of ["volume", "context", "cleanup", "history"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});

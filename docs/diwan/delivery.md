@@ -77,3 +77,17 @@ Start on macOS, observe from Windows and recover on Linux. Deny a privileged pro
 | G4 | Exercise OS limits, hibernation, transfer and recovery under pressure on macOS, Windows and Linux. | Fence old attempts and reconcile effects before retry. |
 | G5 | Measure graph and database memory, cold starts, indexing, compaction and disk shortage. | Stop optional work and preserve the authoritative log. |
 | G6 | Attach [endurance evidence](performance.md#endurance-and-regression-gates), all 48 view checks and [ten feature](resource-operations.md#ten-features) outcomes. | Block failed claims, isolate regressions and repeat affected workloads. |
+
+## Storage evidence across gates
+
+[ADR-0039](../adr/0039-storage.md) · DIW-1018 · [FR-184–203](../architecture/traceability.md). The catalogue and simulation checks cover documentation. Add implementation checks at each gate. Keep production claims gated on measured evidence.
+
+| Gate | Required demonstration | Failure action |
+|---|---|---|
+| G0 | Pin SQLite and beta query fixtures, list global ordering consumers, retain raw samples and plans. | Mark unqualified paths and retain source fixtures. |
+| G1 | Validate ownership, atomic commits, replay, object references, paging and local WAL bounds. | Abort staged writes and preserve verified snapshots. |
+| G2 | Pair DIW-1017 with windowed conversations, forks, storage previews, CLI parity and partial bootstrap. | Cancel excess reads and restore the last safe view without dropping drafts. |
+| G3 | Compare PostgreSQL order and contention, multi-tenant isolation, offline conflicts and revocation. | Fence stale writers and resnapshot affected scopes. |
+| G4 | Verify streaming recovery, context transfer, package round trip and non-repeating effects. | Quarantine uncertain imports and reconcile effects. |
+| G5 | Verify historical retrieval, tiering, deletion coverage and derived-index rebuilding. | Disable unsafe views and retain evidence under policy. |
+| G6 | Attach [scale, fault and recovery evidence](storage-benchmarks.md), DS-01–48 and DS-X1–10 results. | Block failed claims, rehearse rollback and repeat affected fixtures. |

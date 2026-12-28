@@ -72,6 +72,26 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 | FR-181 | [Client parity](diwan/resource-operations.md) | Use the same typed operations, authorization and evidence across clients. | G2–G4 |
 | FR-182 | [Resource catalogue](diwan/resource-registry.md) | Register and test RM-01–48 against authoritative records. | G1–G6 |
 | FR-183 | [Long-run qualification](diwan/performance.md) | Compare matched workloads through 90 days and publish regression and recovery evidence. | G6 |
+| FR-184 | [Authority and placement](diwan/storage.md) | Keep one operational authority per project across all seven presets. | G1, G3 |
+| FR-185 | [Ownership](diwan/storage.md) | Declare lifecycle, scope, budgets, version, recovery and export across twelve domains. | G1 |
+| FR-186 | [Database policy](diwan/storage.md) | Bound transactions, pools, checkpoints and maintenance. Require consent before engine changes. | G1, G3 |
+| FR-187 | [Timeline and branches](diwan/storage.md) | Seek 50 previews, virtualize and fork without copying the shared prefix. | G2 |
+| FR-188 | [Commit and ordering](diwan/storage.md) | Commit state, scoped event and outbox atomically. Verify ordering and idempotent replay. | G1, G3 |
+| FR-189 | [Streaming durability](diwan/storage.md) | Bound live chunks, recover acknowledged text and persist effect intent before execution. | G4 |
+| FR-190 | [Temperature](diwan/data-lifecycle.md) | Promote on demand and honor pins, holds and active work across four tiers. | G5 |
+| FR-191 | [Object storage](diwan/data-lifecycle.md) | Verify content, isolate deduplication and reconcile interrupted publication. | G1, G3 |
+| FR-192 | [Retention](diwan/data-lifecycle.md) | Track withdrawal and purge through derivatives, devices and restore horizons. | G3, G5 |
+| FR-193 | [Portable packages](diwan/data-lifecycle.md) | Export permitted data, verify staging and remap identities without importing authority. | G4 |
+| FR-194 | [Recovery](diwan/data-lifecycle.md) | Drill promotion, rollback and isolated recovery against declared RPO and RTO. | G6 |
+| FR-195 | [Team sync](diwan/synchronization.md) | Start in Adaptive Sync and exercise all six modes on authorized projections. | G2, G3 |
+| FR-196 | [Offline conflict handling](diwan/synchronization.md) | Resume from scoped cursors or snapshots and preserve conflicting drafts. | G3 |
+| FR-197 | [Withdrawal](diwan/synchronization.md) | Expire offline grants and refuse stale writes after departure or deletion. | G3 |
+| FR-198 | [Unified search](diwan/retrieval.md) | Test twelve query families, Arabic and English, access, freshness and source links. | G5 |
+| FR-199 | [Context assembly](diwan/retrieval.md) | Rebudget on model change without losing policy, evidence or recovery capacity. | G4, G5 |
+| FR-200 | [Operator features](diwan/storage-operations.md) | Exercise DS-X1–10 and bounded maintenance under pressure. | G2–G6 |
+| FR-201 | [Storage commands](diwan/storage-operations.md) | Verify typed CLI parity, plans, progress, cancellation and authorization. | G2–G6 |
+| FR-202 | [Data catalogue](diwan/storage-registry.md) | Register DS-01–48 with owner, scope, lifecycle and evidence. | G1–G6 |
+| FR-203 | [Storage qualification](diwan/storage-benchmarks.md) | Test historic growth to one billion events, saturation, faults and recovery. | G6 |
 
 ## 1. Scope and delivery
 

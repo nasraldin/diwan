@@ -1,5 +1,7 @@
 # Glossary · المصطلحات
 
+[Adaptive Sync](diwan/synchronization.md) · Team synchronization default controlling permitted cached content. [Storage tier](diwan/data-lifecycle.md) · Placement of retained data independent of runtime residency.
+
 [Performance profile](diwan/resources.md#six-live-profiles) · Live resource policy, initially Adaptive. An installation preset chooses components. A security profile governs permitted execution. An automation mode governs delegation.
 
 One concept, one name, in both languages. How to write the sentences around these terms: [19 · Voice & UI copy](19-voice-and-copy.md). UI strings, docs, code identifiers and notifications must use these terms. If a new concept appears, add it here first, then add its key to `packages/i18n` (`glossary.<code identifier>`); a test checks that every term here has a key with the same English and Arabic.

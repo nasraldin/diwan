@@ -143,3 +143,7 @@ The main actions, package links and icon buttons share an inset top highlight, a
 ## Resource examples
 
 The build copies [the offline simulator](../docs/diwan/visuals/resources.html) to `resource-lab.html`. Edit the source only. Follow the [visual guide](../docs/diwan/visuals/README.md#try-the-resource-examples) to check profile selection, memory fit and transfer refusal. The site test verifies the exact copy and screens for network and device APIs.
+
+## Storage examples
+
+The build copies [the bilingual storage lab](../docs/diwan/visuals/storage.html) to `storage-lab.html`. The four calculators use offline synthetic data. Follow the [visual guide](../docs/diwan/visuals/README.md#try-the-storage-examples) when changing a fixture.

@@ -2,6 +2,8 @@
 
 ## Done
 
+[ADR-0039](docs/adr/0039-storage.md) covers FR-184–203, 48 storage views, ten features and [four simulations](docs/diwan/visuals/README.md#try-the-storage-examples). Only the isolated SQLite query example was measured. DIW-1018 tracks implementation and qualification. DIW-1017 remains open.
+
 [ADR-0038](docs/adr/0038-resources.md) records FR-168–183, six profiles with Adaptive default, 48 resource views, ten features and [interactive illustrations](docs/diwan/visuals/README.md#try-the-resource-examples). [DIW-1017](docs/diwan/performance.md#run-history-evidence) tracks the beta merge finding. Implementation and endurance qualification remain open.
 
 [Engineering Excellence & Zero Technical Debt](docs/engineering/quality.md) is wired into Verify. The TypeScript export rule is scoped by extension. Shared tooling, workspace warnings, module hygiene and Rust discovery have regression checks. No Rust manifest is present. Review the current CI run and the manual review boundaries in the policy before merge.

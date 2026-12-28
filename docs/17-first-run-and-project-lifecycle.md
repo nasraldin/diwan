@@ -1,5 +1,7 @@
 # 17 · First run & project lifecycle
 
+[First connection and bounded bootstrap](diwan/synchronization.md) · ADR-0039
+
 [Independent performance profile at setup](diwan/resources.md) · ADR-0038
 
 On mission creation [validate scope and unattended capacity](diwan/supervision.md#mission-contract). At expiry preserve evidence, reconcile spend and show what remains. Reopening a project never revives expired grants.

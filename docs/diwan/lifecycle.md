@@ -1,5 +1,7 @@
 # Installation, Configuration & Component Lifecycle Engine
 
+[Verified authority promotion and rollback](data-lifecycle.md) · ADR-0039
+
 [Resource contract](resources.md) · Apply the five pressure states and recovery delays within the approved installation limits.
 
 [Architecture index](README.md) · [ADR-0035](../adr/0035-installation-presets.md) · DIW-1016 · FR-116, FR-129–135

@@ -1,5 +1,7 @@
 # Recovery, handover and operator visibility
 
+[Replay and conflict policy for returning devices](synchronization.md) · ADR-0039
+
 [Resource contract](resource-operations.md) · Use the device withdrawal example to distinguish pressure from a stalled task.
 
 **[Security target](../diwan/security-operations.md).** Classify possible compromise before ordinary retries. Hold uncertain effects and rebuild from independently verified evidence only.
