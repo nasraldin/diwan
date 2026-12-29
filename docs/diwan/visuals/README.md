@@ -1,6 +1,6 @@
 # Visual guide to Diwan
 
-[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–263
+[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–283
 
 Examples use synthetic data except for explicitly labeled exploratory timings. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
 
@@ -75,9 +75,9 @@ A digest highlights accepted work, recoveries, spend and the single outstanding 
 
 ## [Registry distribution](../registries.md#supervisor-views)
 
-![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension and 48 communication views share authoritative records.](catalogue.svg)
+![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication and 48 reliability views share authoritative records.](catalogue.svg)
 
-36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension and 48 communication views share authoritative records.
+36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication and 48 reliability views share authoritative records.
 
 ## [Personal presets](../setup.md#choose-a-preset)
 
@@ -424,6 +424,76 @@ Illustrative occupancy · protect urgent control at every level.
 ![Agent message routing](net-broker.svg)
 
 Seven peers · logical paths before runner multiplexing.
+
+## Try the reliability examples
+
+Open [reliability.html](reliability.html) locally or use `reliability-lab.html` after publication. Vary unexplained memory growth, compare six diagnostic profiles, calculate optional log storage, exercise five repair scenarios, preview a bundle and explore outage budgets. Reset restores synthetic defaults. No collection, repair or transmission occurs.
+
+## [Marsad · System health](../observability.md)
+
+![Marsad · System health](obs-health.svg)
+
+Illustrative fleet · Degraded · 26 days 14 hours since startup.
+
+## [Who watches the Supervisor?](../observability.md)
+
+![Who watches the Supervisor?](obs-watch.svg)
+
+Single restart owner per boundary · optional external watchdog.
+
+## [Posta · Task 482 · Illustrative trace](../telemetry.md)
+
+![Posta · Task 482 · Illustrative trace](obs-trace.svg)
+
+Serial request · 8.4 seconds · inference accounts for 69% of elapsed time.
+
+## [Bounded flight recorder](../telemetry.md)
+
+![Bounded flight recorder](obs-recorder.svg)
+
+Illustrative capture · protect the incident window within a byte cap.
+
+## [One incident · twelve affected tasks](../self-healing.md)
+
+![One incident · twelve affected tasks](obs-cause.svg)
+
+Verify common dependencies before grouping related alerts.
+
+## [Diwan Recovery · Safe UI](../self-healing.md)
+
+![Diwan Recovery · Safe UI](obs-safe.svg)
+
+My Custom Studio 1.4.2 · three startup failures.
+
+## [INC-00241 · Connector regression](../reliability-operations.md)
+
+![INC-00241 · Connector regression](obs-incident.svg)
+
+SEV-3 · 12 tasks · detected in 8 s · restored 42 s after detection.
+
+## [Operating cost · $260 per month](../reliability-operations.md)
+
+![Operating cost · $260 per month](obs-cost.svg)
+
+Example attribution · observation accounts for 1.92% of total charges.
+
+## [Measured p95 · one additional event](../reliability-benchmarks.md)
+
+![Measured p95 · one additional event](obs-merge.svg)
+
+Linux x64 · Node 26.15.1 · original merge only · 100 observations per size.
+
+## [Retained memory · four patterns](../reliability-benchmarks.md)
+
+![Retained memory · four patterns](obs-memory.svg)
+
+Schematic trends at matched load · investigate rising post-idle minima.
+
+## [Change impact · Agent Productivity widget](../reliability-benchmarks.md)
+
+![Change impact · Agent Productivity widget](obs-impact.svg)
+
+Illustrative merge blocked · frame p95 +15.6% and three retained listeners.
 
 ## Maintaining the examples
 

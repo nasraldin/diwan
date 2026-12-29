@@ -137,3 +137,19 @@ DIW-1021 · [ADR-0042](../adr/0042-communication.md) · FR-244–263. Coordinate
 | G6 | [Twelve budgets and stress matrix](network-benchmarks.md), transport and broker comparisons, chaos fixtures and 90-day evidence |
 
 Release by bounded cohort. On regression stop admission to the affected route, preserve durable receipts, fence writers and reconcile before restoring the last verified deployment. Refresh grants and snapshots before resuming. Do not maintain duplicate internal protocols for rollback.
+
+## Reliability evidence across gates
+
+DIW-1022 · [ADR-0043](../adr/0043-observability.md) · FR-264–283. Coordinate DIW-1017 history measurements, DIW-1020 plugin isolation and DIW-1021 network evidence.
+
+| Gate | Required evidence |
+|---|---|
+| G0 | Pin [beta observations](observability.md), event merge samples and matched controls on reference hardware |
+| G1 | Typed Rust health contracts, lifecycle ownership and [48 views](reliability-registry.md) bound to canonical records |
+| G2 | Arabic and English Marsad and recovery journeys, bounded history, CLI parity and [ten features](reliability-operations.md) |
+| G3 | Secret fixtures, revocation, Local Only, audit failure, bundle preview and destination consent |
+| G4 | Six profiles, one restart owner, seven modes, retry persistence, unknown effects, isolation and verified recovery |
+| G5 | Reviewed reliability knowledge with negative cases, expiry and removal of personal evidence |
+| G6 | [Inspector gates](reliability-benchmarks.md), observer overhead, twelve budgets, SLO calibration and 90-day evidence |
+
+Roll out by component and cohort. Stop expansion on budget breach. Disable optional capture or affected playbook on regression. Preserve mandatory audit, quarantine and outstanding reservations. Fence prior recovery owners and verify stability before resumption.

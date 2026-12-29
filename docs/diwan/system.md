@@ -1,5 +1,7 @@
 # System boundaries
 
+[Reliability target](../diwan/observability.md) · Keep lifecycle, liveness, readiness and trust separate. Assign one restart owner per component.
+
 [Rust AI engine and replaceable provider bindings](ai-providers.md) · ADR-0040
 
 [Authority placement, scoped ordering and durable commits](storage.md) · ADR-0039

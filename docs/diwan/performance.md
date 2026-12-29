@@ -1,5 +1,7 @@
 # Performance and reliability budgets
 
+[Reliability target](../diwan/reliability-benchmarks.md) · Account for monitoring inside resource budgets. Test retention and release against matched workloads.
+
 [Communication target](../diwan/network-benchmarks.md) · Qualify session expiry under load, cursor integrity and fleet recovery independently.
 
 [Extension contract](extension-benchmarks.md) · Measure activation, tool overhead, churn and idle recovery independently.

@@ -1,5 +1,7 @@
 # Running a project for weeks
 
+[Reliability target](../diwan/self-healing.md) · Protect state, preserve unrelated work and verify progress before closing a recovery.
+
 [Communication target](../diwan/network-recovery.md) · Reconcile effects before retry, check authority on delegation and reject late generations.
 
 [Phase routing and deterministic work](ai-routing.md) · ADR-0040

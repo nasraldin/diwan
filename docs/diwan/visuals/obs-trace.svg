@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 474" role="img" aria-labelledby="title note">
+<title id="title">Posta · Task 482 · Illustrative trace</title>
+<desc id="note">Serial request · 8.4 seconds · inference accounts for 69% of elapsed time</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="474" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">Posta · Task 482 · Illustrative trace</text>
+<text x="450" y="69" class="small" text-anchor="middle">Serial request · 8.4 seconds · inference accounts for 69% of elapsed time</text>
+<text x="99" y="137" class="small" text-anchor="middle">API validation</text>
+<rect x="191" y="120" width="8.16" height="21" rx="4" style="fill:#159989;stroke:none"/>
+<text x="826" y="137" class="small" text-anchor="middle">0.12 s</text>
+<text x="99" y="179" class="small" text-anchor="middle">Policy</text>
+<rect x="199.16" y="162" width="5.44" height="21" rx="4" style="fill:#159989;stroke:none"/>
+<text x="826" y="179" class="small" text-anchor="middle">0.08 s</text>
+<text x="99" y="221" class="small" text-anchor="middle">Supervisor</text>
+<rect x="204.6" y="204" width="47.599999999999994" height="21" rx="4" style="fill:#5889df;stroke:none"/>
+<text x="826" y="221" class="small" text-anchor="middle">0.7 s</text>
+<text x="99" y="263" class="small" text-anchor="middle">Dispatch</text>
+<rect x="252.2" y="246" width="20.4" height="21" rx="4" style="fill:#5889df;stroke:none"/>
+<text x="826" y="263" class="small" text-anchor="middle">0.3 s</text>
+<text x="99" y="305" class="small" text-anchor="middle">Inference</text>
+<rect x="272.59999999999997" y="288" width="394.4" height="21" rx="4" style="fill:#dd795b;stroke:none"/>
+<text x="826" y="305" class="small" text-anchor="middle">5.8 s</text>
+<text x="99" y="347" class="small" text-anchor="middle">MCP tool</text>
+<rect x="667.0" y="330" width="54.400000000000006" height="21" rx="4" style="fill:#9974df;stroke:none"/>
+<text x="826" y="347" class="small" text-anchor="middle">0.8 s</text>
+<text x="99" y="389" class="small" text-anchor="middle">Database</text>
+<rect x="721.4" y="372" width="13.600000000000001" height="21" rx="4" style="fill:#159989;stroke:none"/>
+<text x="826" y="389" class="small" text-anchor="middle">0.2 s</text>
+<text x="99" y="431" class="small" text-anchor="middle">Return</text>
+<rect x="735.0" y="414" width="27.200000000000003" height="21" rx="4" style="fill:#159989;stroke:none"/>
+<text x="826" y="431" class="small" text-anchor="middle">0.4 s</text>
+<text x="191" y="102" class="small" text-anchor="middle">0s</text>
+<text x="259" y="102" class="small" text-anchor="middle">1s</text>
+<text x="327" y="102" class="small" text-anchor="middle">2s</text>
+<text x="395" y="102" class="small" text-anchor="middle">3s</text>
+<text x="463" y="102" class="small" text-anchor="middle">4s</text>
+<text x="531" y="102" class="small" text-anchor="middle">5s</text>
+<text x="599" y="102" class="small" text-anchor="middle">6s</text>
+<text x="667" y="102" class="small" text-anchor="middle">7s</text>
+<text x="735" y="102" class="small" text-anchor="middle">8s</text>
+</svg>

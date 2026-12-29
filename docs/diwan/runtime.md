@@ -1,5 +1,7 @@
 # Agent identity, capabilities and runtime
 
+[Reliability target](../diwan/observability.md) · Keep lifecycle, liveness, readiness and trust separate. Assign one restart owner per component.
+
 [Communication target](../diwan/communication.md) · Use local IPC or an authorized remote service. Enroll runners outbound and fence leadership on failover.
 
 [Extension contract](tooling.md) · Filter discovery before loading schemas and reauthorize effects after delegation.

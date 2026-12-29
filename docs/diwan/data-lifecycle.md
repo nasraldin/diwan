@@ -1,5 +1,7 @@
 # Data lifecycle, objects and recovery
 
+[Reliability target](../diwan/telemetry.md) · Keep bounded diagnostics private, reuse existing evidence and preserve independent mandatory audit.
+
 [ADR-0039](../adr/0039-storage.md) · FR-190–194 · [Synchronization](synchronization.md) · [Maintenance](storage-operations.md)
 
 ## Temperature and ownership

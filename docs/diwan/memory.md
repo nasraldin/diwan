@@ -1,5 +1,7 @@
 # Shared intelligence and organizational memory
 
+[Reliability target](../diwan/self-healing.md) · Protect state, preserve unrelated work and verify progress before closing a recovery.
+
 [Context assembly and original evidence](retrieval.md) · ADR-0039
 
 [Resource contract](resource-lifecycle.md) · Evict reconstructible caches independently of project retention policy.

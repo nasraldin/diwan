@@ -1,5 +1,7 @@
 # Who authorizes an agent?
 
+[Reliability target](../diwan/telemetry.md) · Keep bounded diagnostics private, reuse existing evidence and preserve independent mandatory audit.
+
 [Communication target](../diwan/network-operations.md) · Check session authority independently of heartbeat traffic and bound diagnostics.
 
 [Extension contract](tooling.md) · Filter discovery before loading schemas and reauthorize effects after delegation.

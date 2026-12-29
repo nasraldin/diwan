@@ -1,5 +1,7 @@
 # Resource operations and user controls
 
+[Reliability target](../diwan/reliability-benchmarks.md) · Account for monitoring inside resource budgets. Test retention and release against matched workloads.
+
 [ADR-0038](../adr/0038-resources.md) · FR-176–181 · [Resource lab](visuals/README.md#try-the-resource-examples) · [Device policy](../platform/system-resources.md)
 
 ## Ten features

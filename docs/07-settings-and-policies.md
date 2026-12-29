@@ -1,5 +1,7 @@
 # 07 · Settings & policies
 
+[Reliability architecture](diwan/telemetry.md) · Adaptive collection does not expand consent.
+
 [Communication architecture](diwan/network-operations.md) · Network profiles cannot grant permissions.
 
 [Extension architecture](diwan/tooling.md) · Evaluate connector effects per call, including on handoff.

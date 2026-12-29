@@ -1,5 +1,7 @@
 # Decisions, money and quality
 
+[Reliability target](../diwan/reliability-operations.md) · Attribute failed remediation and repeated work to existing charge IDs.
+
 [Accepted cost and provider exposure](ai-economics.md) · ADR-0040
 
 [Resource contract](resources.md) · Check physical capacity alongside money and token reservations before dispatch.

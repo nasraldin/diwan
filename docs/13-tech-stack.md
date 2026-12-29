@@ -1,5 +1,7 @@
 # 13 · Tech stack
 
+[Reliability architecture](diwan/telemetry.md) · Use Rust tracing and optional OpenTelemetry export.
+
 [Communication architecture](diwan/communication.md) · Connect streams serve clients and secure outbound WebSockets serve runners.
 
 [Extension architecture](diwan/extensions.md) · Qualify optional WASM hosts before adoption.

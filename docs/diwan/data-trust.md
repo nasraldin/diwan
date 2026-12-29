@@ -1,5 +1,7 @@
 # From untrusted input to a permitted effect
 
+[Reliability target](../diwan/telemetry.md) · Keep bounded diagnostics private, reuse existing evidence and preserve independent mandatory audit.
+
 [Provider-aware context and cache isolation](ai-context.md) · ADR-0040
 
 [ADR-0037](../adr/0037-security.md) · DIW-1016 · FR-157–162 · Planned boundaries

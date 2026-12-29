@@ -19,7 +19,7 @@
 | What happens during a network partition? | [Stop and revoke](../diwan/security-operations.md#stop-and-revoke) |
 
 
-[Visual guide with 64 illustrated examples](../diwan/visuals/README.md) · [Try the bilingual Posta simulation](../diwan/visuals/README.md#try-the-posta-example)
+[Visual guide with 75 illustrated examples](../diwan/visuals/README.md) · [Try the bilingual Posta simulation](../diwan/visuals/README.md#try-the-posta-example)
 
 [ADR-0038](../adr/0038-resources.md) · [Adaptive admission](../diwan/resources.md) · [Lifecycle](../diwan/resource-lifecycle.md) · [Ten features and CLI](../diwan/resource-operations.md) · [48 resource views](../diwan/resource-registry.md) · [Performance goals and evidence](../diwan/performance.md) · [Interactive resource guide](../diwan/visuals/README.md#try-the-resource-examples)
 
@@ -30,6 +30,8 @@
 [ADR-0041](../adr/0041-extensions.md) · [Extensions](../diwan/extensions.md) · [Tools and MCP](../diwan/tooling.md) · [Skills](../diwan/skills.md) · [Features and CLI](../diwan/extension-operations.md) · [48 extension views](../diwan/extension-registry.md) · [Benchmark](../diwan/extension-benchmarks.md) · [Extension lab](../diwan/visuals/README.md#try-the-extension-examples)
 
 [ADR-0042](../adr/0042-communication.md) · [Communication and API](../diwan/communication.md) · [Recovery](../diwan/network-recovery.md) · [Events and transfers](../diwan/network-streams.md) · [Profiles and CLI](../diwan/network-operations.md) · [48 network views](../diwan/network-registry.md) · [Qualification](../diwan/network-benchmarks.md) · [Network lab](../diwan/visuals/README.md#try-the-network-examples)
+
+[ADR-0043](../adr/0043-observability.md) · [Health](../diwan/observability.md) · [Telemetry](../diwan/telemetry.md) · [Self-healing](../diwan/self-healing.md) · [SLOs and CLI](../diwan/reliability-operations.md) · [48 reliability views](../diwan/reliability-registry.md) · [Performance Inspector](../diwan/reliability-benchmarks.md) · [Reliability lab](../diwan/visuals/README.md#try-the-reliability-examples)
 
 [Security architecture](../diwan/security.md) · [Try device sharing, permissions and isolation](../diwan/visuals/README.md#try-the-security-examples)
 

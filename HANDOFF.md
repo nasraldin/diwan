@@ -2,6 +2,8 @@
 
 ## Done
 
+[ADR-0043](docs/adr/0043-observability.md) records FR-264–283, six diagnostic profiles, seven recovery modes, 48 views, ten features and [six simulations](docs/diwan/visuals/README.md#try-the-reliability-examples). DIW-1022 tracks delivery and calibration. DIW-1017 retains the run-history investigation.
+
 [ADR-0042](docs/adr/0042-communication.md) records FR-244–263, 48 communication views, ten operator features, self-healing and eight profiles with Adaptive default. See [offline examples](docs/diwan/visuals/README.md#try-the-network-examples). DIW-1021 starts with malformed events and session expiry under load. Transport comparisons and performance qualification remain open.
 
 [ADR-0041](docs/adr/0041-extensions.md) records FR-224–243, bidirectional MCP, the hybrid extension lifecycle, nine skill scopes, 48 views, ten features and [offline examples](docs/diwan/visuals/README.md#try-the-extension-examples). DIW-1020 tracks delivery. Only the beta list/encode observation is measured here.

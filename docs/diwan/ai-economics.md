@@ -1,5 +1,7 @@
 # AI cost, quota and continuity
 
+[Reliability target](../diwan/reliability-operations.md) · Attribute failed remediation and repeated work to existing charge IDs.
+
 [ADR-0040](../adr/0040-ai-routing.md) · FR-214–217 · [Mission ledger](controls.md#reserve-before-dispatch) · [Transfer](transfer.md)
 
 ## Cost per accepted task

@@ -1,5 +1,7 @@
 # Deployment
 
+[Reliability target](../diwan/observability.md) · Keep lifecycle, liveness, readiness and trust separate. Assign one restart owner per component.
+
 [Communication target](../diwan/communication.md) · Use local IPC or an authorized remote service. Enroll runners outbound and fence leadership on failover.
 
 For the target deployment options see [placement and setup](../diwan/setup.md) and [verified transitions](../diwan/lifecycle.md#change-configuration-without-starting-over). The existing Compose and beta paths below describe their own versions.

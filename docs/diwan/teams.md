@@ -1,5 +1,7 @@
 # Supervisors, delegated work and recovery
 
+[Reliability target](../diwan/self-healing.md) · Protect state, preserve unrelated work and verify progress before closing a recovery.
+
 [Communication target](../diwan/network-recovery.md) · Reconcile effects before retry, check authority on delegation and reject late generations.
 
 [Extension contract](tooling.md) · Filter discovery before loading schemas and reauthorize effects after delegation.

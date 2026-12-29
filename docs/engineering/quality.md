@@ -1,5 +1,7 @@
 # Engineering Excellence & Zero Technical Debt
 
+[Reliability target](../diwan/reliability-benchmarks.md) · Account for monitoring inside resource budgets. Test retention and release against matched workloads.
+
 [Communication target](../diwan/network-benchmarks.md) · Qualify session expiry under load, cursor integrity and fleet recovery independently.
 
 [Extension qualification](../diwan/extension-benchmarks.md) separates beta measurements, proposed budgets and release evidence.

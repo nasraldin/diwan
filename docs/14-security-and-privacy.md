@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+[Reliability architecture](diwan/telemetry.md) · Keep bundle preparation separate from permission to send.
+
 [Communication architecture](diwan/network-recovery.md) · Fence stale writers after disconnection.
 
 [Extension architecture](diwan/tooling.md) · Recheck tool identity and grants after discovery.

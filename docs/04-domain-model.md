@@ -1,5 +1,7 @@
 # 04 · Domain model
 
+[Reliability architecture](diwan/reliability-registry.md) · Use shared evidence and one owner per restart boundary.
+
 [Communication architecture](diwan/network-registry.md) · Reference canonical leases, receipts and scoped cursors.
 
 [Extension architecture](diwan/extension-registry.md) · Join tool, package and trust records by scoped identity and revision.

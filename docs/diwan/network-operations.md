@@ -1,5 +1,7 @@
 # Network profiles and operator experience
 
+[Reliability target](../diwan/telemetry.md) · Keep bounded diagnostics private, reuse existing evidence and preserve independent mandatory audit.
+
 [ADR-0042](../adr/0042-communication.md) · [Recovery policy](network-recovery.md) · [Try four offline examples](visuals/README.md#try-the-network-examples)
 
 ## Eight network profiles

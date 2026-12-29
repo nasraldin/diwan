@@ -159,3 +159,7 @@ The build copies [the offline extension lab](../docs/diwan/visuals/extensions.ht
 ## Network examples
 
 The build copies [the offline network lab](../docs/diwan/visuals/network.html) to `network-lab.html`. Check both languages and themes, heartbeat rates, event filtering, profiles, recovery choices and reset. The lab never contacts a runner or modifies grants.
+
+## Reliability examples
+
+The build copies [the offline reliability lab](../docs/diwan/visuals/reliability.html) to `reliability-lab.html`. Verify retention, profiles, storage, playbook limits, bundle selection, error budgets and reset in both languages and themes. Inputs are synthetic. The lab cannot inspect devices, apply repairs or transmit reports.

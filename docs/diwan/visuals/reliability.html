@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diwan · Reliability lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#eef3f6, #0d131c);
+      --card: light-dark(white, #161e29);
+      --fg: light-dark(#192839, #f0f5fa);
+      --sub: light-dark(#475b71, #b1bdcf);
+      --line: light-dark(#ccd7e0, #354354);
+      --accent: light-dark(#006a60, #67dcc2);
+      --hint: light-dark(#e4f6f1, #123932);
+    }
+    body {
+      margin: auto;
+      max-width: 980px;
+      padding: 24px 16px 70px;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    strong {
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      margin: 28px 0 2px;
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+    p,
+    small {
+      color: var(--sub);
+      margin: 5px 0 12px;
+    }
+    section {
+      margin-top: 16px;
+      padding: clamp(16px, 3vw, 26px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--accent);
+      min-width: 0;
+    }
+    button,
+    select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--card);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    button:hover {
+      background: var(--hint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .inputs,
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    input[type="range"],
+    select {
+      width: 100%;
+      margin: 8px 0 0;
+    }
+    label {
+      display: block;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    output {
+      color: var(--fg);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats div {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stats output {
+      font-size: 18px;
+      display: block;
+    }
+    @media (max-width: 540px) {
+      header {
+        font-size: 14px;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .stats div:last-child {
+        grid-column: auto;
+      }
+      .stats output {
+        font-size: 19px;
+      }
+    }
+  </style>
+  <header>
+    <strong>DIWAN / ديوان</strong>
+    <nav>
+      <button id="lang">العربية</button><button id="theme" data-ar="المظهر">Theme</button
+      ><button id="reset" data-ar="إعادة ضبط">Reset</button>
+    </nav>
+  </header>
+  <h1 data-ar="مختبر اعتمادية ديوان">Reliability lab</h1>
+  <p data-ar="أمثلة افتراضية تعمل محليًا دون جمع بيانات أو تنفيذ إصلاحات أو إرسال تقارير.">
+    Synthetic offline examples. No collection, repair or transmission.
+  </p>
+  <form id="lab">
+    <section id="memory">
+      <h2 data-ar="١ · الذاكرة المتبقية">01 · Retained memory</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الذاكرة الأساسية بالميبيبايت">Baseline MiB</span> ·
+          <output id="baseValue"></output
+          ><input type="range" min="20" max="500" step="10" value="80" id="base" /></label
+        ><label
+          ><span data-ar="الزيادة لكل دورة بالميبيبايت">MiB retained per cycle</span> ·
+          <output id="leakValue"></output
+          ><input type="range" min="0" max="10" step="0.1" value="2" id="leak" /></label
+        ><label
+          ><span data-ar="الدورات اليومية">Cycles per day</span> · <output id="cyclesValue"></output
+          ><input type="range" min="1" max="100" step="1" value="30" id="cycles" /></label
+        ><label
+          ><span data-ar="الأيام">Days</span> · <output id="daysValue"></output
+          ><input type="range" min="1" max="90" step="1" value="30" id="days"
+        /></label>
+      </div>
+      <div class="stats">
+        <div><small data-ar="الأساس">Baseline</small><output dir="auto" id="start"></output></div>
+        <div><small data-ar="الزيادة">Increase</small><output dir="auto" id="growth"></output></div>
+        <div><small data-ar="النتيجة">Final</small><output dir="auto" id="total"></output></div>
+      </div>
+      <p data-ar="نمو خطي دون تحرير الذاكرة. لا يثبت وجود تسرب.">
+        Linear growth without reclamation. This cannot diagnose a leak.
+      </p>
+    </section>
+    <section id="profiles">
+      <h2 data-ar="٢ · أوضاع التشخيص">02 · Diagnostic profiles</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="وضع التسجيل">Capture mode</span
+          ><select id="mode">
+            <option value="0">Minimal</option>
+            <option value="1" selected>Adaptive</option>
+            <option value="2">Balanced</option>
+            <option value="3">Detailed</option>
+            <option value="4">Debug</option>
+            <option value="5">Forensic</option>
+          </select></label
+        >
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="الفاصل">Interval</small><output dir="auto" id="interval"></output>
+        </div>
+        <div>
+          <small data-ar="نسبة التتبع">Trace sampling</small
+          ><output dir="auto" id="sampled"></output>
+        </div>
+        <div>
+          <small data-ar="سعة القرص">Disk budget</small><output dir="auto" id="disk"></output>
+        </div>
+        <div>
+          <small data-ar="أيام الاحتفاظ">Detailed days</small><output dir="auto" id="keep"></output>
+        </div>
+      </div>
+      <p data-ar="يتطلب التسجيل الموسع نطاقًا ومدة محددين. للتدقيق الإلزامي سياسة مستقلة.">
+        Elevated capture requires a scope and expiry. Mandatory audit is separate.
+      </p>
+    </section>
+    <section id="storage">
+      <h2 data-ar="٣ · السجلات الاختيارية">03 · Optional logs</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الوكلاء">Agents</span> · <output id="agentsValue"></output
+          ><input type="range" min="1" max="1000" step="1" value="100" id="agents" /></label
+        ><label
+          ><span data-ar="الرسائل لكل وكيل في الثانية">Messages per agent per second</span> ·
+          <output id="logsValue"></output
+          ><input type="range" min="1" max="100" step="1" value="10" id="logs" /></label
+        ><label
+          ><span data-ar="حجم الرسالة بالبايت">Bytes per message</span> ·
+          <output id="bytesValue"></output
+          ><input type="range" min="100" max="2000" step="100" value="300" id="bytes" /></label
+        ><label
+          ><span data-ar="نسبة الاحتفاظ">Kept %</span> · <output id="sampleValue"></output
+          ><input type="range" min="1" max="100" step="1" value="5" id="sample" /></label
+        ><label
+          ><span data-ar="معامل الضغط">Compression factor</span> ·
+          <output id="compressionValue"></output
+          ><input type="range" min="1" max="10" step="1" value="4" id="compression" /></label
+        ><label
+          ><span data-ar="الأيام">Days</span> · <output id="retentionValue"></output
+          ><input type="range" min="1" max="90" step="1" value="7" id="retention"
+        /></label>
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="الحجم الأصلي">Raw volume</small><output dir="auto" id="raw"></output>
+        </div>
+        <div>
+          <small data-ar="بعد التصفية والضغط">Filtered and compressed</small
+          ><output dir="auto" id="stored"></output>
+        </div>
+        <div>
+          <small data-ar="التوفير">Reduction</small><output dir="auto" id="saving"></output>
+        </div>
+      </div>
+      <p data-ar="حساب مستقل عن الوضع أعلاه، يستثني الفهارس والتدقيق والأحداث الدائمة.">
+        Independent of the profile above. Excludes indexes, audit and durable events.
+      </p>
+    </section>
+    <section id="recovery">
+      <h2 data-ar="٤ · خطة التعافي">04 · Recovery plan</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="المشكلة">Incident</span
+          ><select id="fault">
+            <option value="0" selected data-ar="ذاكرة الإضافة">Plugin memory</option>
+            <option value="1" data-ar="كتابة غير مؤكدة">Uncertain database write</option>
+            <option value="2" data-ar="وكيل لا يستجيب">Unresponsive agent</option>
+            <option value="3" data-ar="مساحة منخفضة">Low disk</option>
+            <option value="4" data-ar="سحب الثقة">Trust revoked</option>
+          </select></label
+        ><label
+          ><span data-ar="الإصلاح مصرح به">Repair authorized</span>
+          <input type="checkbox" id="allow" checked /></label
+        ><label
+          ><span data-ar="حالة العمل محفوظة">State protected</span>
+          <input type="checkbox" id="safe" checked /></label
+        ><label
+          ><span data-ar="نجح فحص الإصلاح">Verification passed</span>
+          <input type="checkbox" id="ok" checked /></label
+        ><label
+          ><span data-ar="المحاولات السابقة">Previous attempts</span> ·
+          <output id="triesValue"></output
+          ><input type="range" min="0" max="3" step="1" value="1" id="tries"
+        /></label>
+      </div>
+      <div class="stats">
+        <div><small data-ar="القرار">Decision</small><output dir="auto" id="result"></output></div>
+        <div><small data-ar="الإجراء">Action</small><output dir="auto" id="reason"></output></div>
+      </div>
+      <p data-ar="تستمر الأعمال المستقلة. لا يتجاوز إذن الإصلاح العزل أو التحقق من النتائج.">
+        Independent work continues. Ordinary repair permission cannot override containment or
+        reconciliation.
+      </p>
+    </section>
+    <section id="bundle">
+      <h2 data-ar="٥ · معاينة تقرير التشخيص">05 · Local bundle preview</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="إصدارات المكونات">Component versions</span>
+          <input type="checkbox" id="versions" checked /> · 24 KB</label
+        ><label
+          ><span data-ar="ملخص النظام">System summary</span>
+          <input type="checkbox" id="system" checked /> · 12 KB</label
+        ><label
+          ><span data-ar="القياسات">Metrics</span> <input type="checkbox" id="metrics" checked /> ·
+          420 KB</label
+        ><label
+          ><span data-ar="الأخطاء المنقحة">Sanitized errors</span>
+          <input type="checkbox" id="errors" checked /> · 850 KB</label
+        ><label
+          ><span data-ar="حالة الخدمات">Health</span>
+          <input type="checkbox" id="health" checked /> · 36 KB</label
+        ><label
+          ><span data-ar="التتبعات المنقحة">Sanitized traces</span>
+          <input type="checkbox" id="traces" /> · 1600 KB</label
+        ><label
+          ><span data-ar="تقرير الانهيار المنقح">Sanitized crash report</span>
+          <input type="checkbox" id="crash" /> · 580 KB</label
+        ><label
+          ><span data-ar="الإعدادات المراجعة">Reviewed settings</span>
+          <input type="checkbox" id="settings" /> · 45 KB</label
+        >
+      </div>
+      <div class="stats">
+        <div><small data-ar="الأقسام">Sections</small><output dir="auto" id="count"></output></div>
+        <div>
+          <small data-ar="قبل الضغط">Before compression</small
+          ><output dir="auto" id="size"></output>
+        </div>
+      </div>
+      <p
+        data-ar="تُستبعد الأسرار والكود والملفات والمحادثات والتعليمات ونسخ الذاكرة الخام. تتطلب المشاركة موافقة مستقلة."
+      >
+        Exclude keys, code, files, conversations, prompts and raw dumps. Sharing requires separate
+        consent.
+      </p>
+    </section>
+    <section id="slo">
+      <h2 data-ar="٦ · ميزانية الأعطال">06 · Error budget</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="نسبة التوافر">Availability %</span
+          ><select id="goal">
+            <option value="99">99</option>
+            <option value="99.9">99.9</option>
+            <option value="99.95" selected>99.95</option>
+            <option value="99.99">99.99</option>
+          </select></label
+        ><label
+          ><span data-ar="الأيام">Days</span
+          ><select id="period">
+            <option value="7">7</option>
+            <option value="30" selected>30</option>
+            <option value="90">90</option>
+            <option value="365">365</option>
+          </select></label
+        ><label
+          ><span data-ar="التعطل بالدقائق">Downtime in minutes</span> ·
+          <output id="usedValue"></output
+          ><input type="range" min="0" max="120" step="1" value="8" id="used"
+        /></label>
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="الدقائق المسموحة">Allowed minutes</small
+          ><output dir="auto" id="allowed"></output>
+        </div>
+        <div>
+          <small data-ar="الدقائق المتبقية">Remaining minutes</small
+          ><output dir="auto" id="left"></output>
+        </div>
+        <div><small data-ar="المستهلك">Consumed</small><output dir="auto" id="spent"></output></div>
+      </div>
+      <p data-ar="القيمة السالبة تعني تجاوز الوقت المسموح.">
+        Negative remaining time means the budget is exceeded.
+      </p>
+    </section>
+  </form>
+  <script>
+    let ar = false;
+    const $ = (id) => document.getElementById(id),
+      n = (id) => Number($(id).value),
+      out = (id, v) => ($(id).textContent = v),
+      tx = (en, arabic) => (ar ? arabic : en);
+    document.querySelectorAll("[data-ar]").forEach((e) => (e.dataset.en = e.textContent));
+    const profiles = [
+      [60, 0, 16, 1],
+      [15, 1, 64, 7],
+      [10, 5, 128, 7],
+      [5, 20, 256, 3],
+      [1, 100, 512, 1],
+      [1, 100, 1024, 1],
+    ];
+    function render() {
+      document.querySelectorAll("input[type=range]").forEach((e) => out(e.id + "Value", e.value));
+      const extra = n("leak") * n("days") * n("cycles");
+      out("start", n("base") + " MiB");
+      out("growth", extra.toFixed(1) + " MiB");
+      out("total", ((n("base") + extra) / 1024).toFixed(2) + " GiB");
+      const [sec, pct, mib, days] = profiles[n("mode")];
+      out("interval", sec + " s");
+      out("sampled", pct + "%");
+      out("disk", mib + " MiB");
+      out("keep", days);
+      const raw = (n("agents") * n("logs") * n("bytes") * 86400 * n("retention")) / 1e9,
+        fraction = n("sample") / 100 / n("compression");
+      out("raw", Number(raw.toPrecision(6)) + " GB");
+      out("stored", Number((raw * fraction).toPrecision(6)) + " GB");
+      out("saving", ((1 - fraction) * 100).toFixed(2) + "%");
+      const f = n("fault"),
+        t = n("tries");
+      const state =
+        f === 4
+          ? 0
+          : f === 1
+            ? 1
+            : !$("allow").checked
+              ? 2
+              : !$("safe").checked && f !== 3
+                ? 3
+                : t >= 3
+                  ? 0
+                  : $("ok").checked
+                    ? 4
+                    : t >= 2
+                      ? 0
+                      : 5;
+      out(
+        "result",
+        tx(
+          ...[
+            ["Quarantine", "عزل"],
+            ["Reconcile first", "تحقق من النتيجة أولًا"],
+            ["Ask owner", "اطلب الموافقة"],
+            ["Protect state", "احفظ حالة العمل"],
+            ["Recovered", "نجح التعافي"],
+            ["Bounded retry", "إعادة محاولة محدودة"],
+          ][state],
+        ),
+      );
+      const action = [
+        ["Isolate and escalate", "اعزل المكون وصعّد المشكلة"],
+        ["Verify transaction", "راجع المعاملة"],
+        ["Wait for consent", "انتظر التصريح"],
+        ["Save checkpoint", "احفظ نقطة استعادة"],
+        [
+          ["Monitor plugin memory", "راقب ذاكرة الإضافة"],
+          [],
+          ["Verify agent progress", "تحقق من تقدم الوكيل"],
+          ["Recheck free space", "راجع المساحة الحرة"],
+        ][f],
+        ["Cool down and reassess", "انتظر ثم أعد التقييم"],
+      ];
+      out("reason", tx(...action[state]));
+      const boxes = [...document.querySelectorAll("#bundle input")];
+      out("count", boxes.filter((b) => b.checked).length);
+      out(
+        "size",
+        (
+          boxes.reduce(
+            (sum, b, i) => sum + (b.checked ? [24, 12, 420, 850, 36, 1600, 580, 45][i] : 0),
+            0,
+          ) / 1000
+        ).toFixed(3) + " MB",
+      );
+      const allowed = n("period") * 1440 * (1 - n("goal") / 100);
+      out("allowed", allowed.toFixed(2));
+      out("left", (allowed - n("used")).toFixed(2));
+      out("spent", ((100 * n("used")) / allowed).toFixed(1) + "%");
+    }
+    $("lab").oninput = render;
+    $("reset").onclick = () => {
+      $("lab").reset();
+      render();
+    };
+    $("lang").onclick = () => {
+      ar = !ar;
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.documentElement.lang = ar ? "ar" : "en";
+      $("lang").textContent = ar ? "English" : "العربية";
+      document
+        .querySelectorAll("[data-ar]")
+        .forEach((e) => (e.textContent = e.dataset[ar ? "ar" : "en"]));
+      render();
+    };
+    $("theme").onclick = () => {
+      document.documentElement.style.colorScheme =
+        getComputedStyle(document.documentElement).colorScheme === "dark"
+          ? "light"
+          : getComputedStyle(document.documentElement).colorScheme === "light"
+            ? "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "light"
+              : "dark";
+    };
+    render();
+  </script>
+</html>

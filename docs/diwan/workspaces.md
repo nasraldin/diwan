@@ -1,5 +1,7 @@
 # A replaceable interface for every member
 
+[Reliability target](../diwan/self-healing.md) · Protect state, preserve unrelated work and verify progress before closing a recovery.
+
 [Communication target](../diwan/network-streams.md) · Commit only contiguous authorized deltas and keep control responsive under bulk load.
 
 [Extension contract](skills.md) · Generated widgets require isolated tests and owner approval before activation.

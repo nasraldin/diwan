@@ -1,5 +1,7 @@
 # Extension platform and lifecycle
 
+[Reliability target](../diwan/observability.md) · Keep lifecycle, liveness, readiness and trust separate. Assign one restart owner per component.
+
 [ADR-0041](../adr/0041-extensions.md) · Community target · [Tool broker](tooling.md) · [Skills](skills.md) · [Operations](extension-operations.md) · [Qualification](extension-benchmarks.md)
 
 Capabilities can be installed, replaced, observed and removed independently wherever their public contract permits. A required engine needs a compatible replacement or a stopped dependent. Community remains usable offline without Enterprise, a Diwan account or a marketplace.

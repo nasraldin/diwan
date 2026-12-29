@@ -152,6 +152,26 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 | FR-261 | [Communication registry](diwan/network-registry.md) | Map NET-01–48 to owners and canonical records. | G1–G6 |
 | FR-262 | [Transport qualification](diwan/network-benchmarks.md) | Measure twelve p95 targets and compare optional transports and brokers. | G6 |
 | FR-263 | [Network endurance](diwan/network-benchmarks.md) | Run scale, fault, integrity, cleanup and 90-day gates. | G6 |
+| FR-264 | [Local observability](diwan/observability.md) | Keep ten responsibilities available offline without AI or graph access. | G1 |
+| FR-265 | [Health contracts](diwan/observability.md) | Check twelve domains, freshness and four axes without waking sleeping services. | G1, G4 |
+| FR-266 | [Independent supervision](diwan/observability.md) | Assign one restart owner and bound crash loops across restarts. | G4 |
+| FR-267 | [Telemetry placement](diwan/telemetry.md) | Use native counters and optional OpenTelemetry integration without mandatory exporters. | G1 |
+| FR-268 | [Diagnostic profiles](diwan/telemetry.md) | Default to Adaptive and expire all scoped increases across six profiles. | G4 |
+| FR-269 | [Trace integrity](diwan/telemetry.md) | Correlate attempts, bound labels and avoid overlapping span double counts. | G1, G3 |
+| FR-270 | [Retention and pressure](diwan/telemetry.md) | Apply class limits and expose dropped data independently of audit. | G3, G4 |
+| FR-271 | [Flight recording](diwan/telemetry.md) | Bound pre/post capture and recover partial crash evidence. | G4 |
+| FR-272 | [Private bundles](diwan/telemetry.md) | Redact before persistence and recheck exact export and destination consent. | G3 |
+| FR-273 | [Stall diagnosis](diwan/self-healing.md) | Separate hard cycles, ordinary waits and process freezes. | G4 |
+| FR-274 | [Cause analysis](diwan/self-healing.md) | Rank hypotheses with evidence and scoped dependencies when available. | G4 |
+| FR-275 | [Recovery playbooks](diwan/self-healing.md) | Fence, protect and reconcile before repair. Verify sustained progress. | G3, G4 |
+| FR-276 | [Safe modes](diwan/self-healing.md) | Exercise seven modes and restore Majlis without losing independent work. | G2, G4 |
+| FR-277 | [Reliability memory](diwan/self-healing.md) | Review shared solutions, remove personal data and verify applicability. | G5 |
+| FR-278 | [Operator experience](diwan/reliability-operations.md) | Exercise OBS-X1–10, CLI parity and five incident severities. | G2–G6 |
+| FR-279 | [Service objectives](diwan/reliability-operations.md) | Calibrate SLOs, denominator coverage and error budgets. | G6 |
+| FR-280 | [Operating cost](diwan/reliability-operations.md) | Reconcile canonical charges for diagnostics, recovery and rework. | G1, G4 |
+| FR-281 | [Reliability catalogue](diwan/reliability-registry.md) | Verify OBS-01–48 and reuse existing evidence and ownership. | G1–G6 |
+| FR-282 | [Performance Inspector](diwan/reliability-benchmarks.md) | Gate changes on overhead, retention, shutdown and twelve p95 budgets. | G2, G6 |
+| FR-283 | [Endurance and chaos](diwan/reliability-benchmarks.md) | Exercise twenty fault classes and independent 90-day campaigns. | G6 |
 
 ## 1. Scope and delivery
 

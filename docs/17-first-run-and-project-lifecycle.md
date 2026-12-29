@@ -1,5 +1,7 @@
 # 17 · First run & project lifecycle
 
+[Reliability architecture](diwan/self-healing.md) · Recover a failed workspace independently of healthy agents.
+
 [Communication architecture](diwan/communication.md) · Select the authority explicitly and enroll outbound.
 
 [Extension architecture](diwan/extensions.md) · Support offline packs with local approval and no unsolicited discovery.

@@ -516,3 +516,15 @@ test("Network lab ships intact with four offline simulations", () => {
     /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
   );
 });
+
+test("Reliability lab ships intact with six offline simulations", () => {
+  const lab = read("reliability-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/reliability.html", "utf8"));
+  for (const id of ["memory", "profiles", "storage", "recovery", "bundle", "slo"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
