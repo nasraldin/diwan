@@ -2,7 +2,7 @@
 
 You are working on **Diwan**, an AI software engineering platform with an open-source Community Edition and optional commercial Enterprise extensions. This file is the single source of agent rules for this repository, whatever tool you run in: `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.cursor/rules/` only point here ([agent governance](docs/engineering/agent-governance.md)). Read it fully before making changes.
 
-Diwan has a beta and an accepted migration direction. Read every [decision from ADR-0033 through ADR-0049](docs/adr/README.md) and the [current architecture](docs/diwan/README.md) first. Preserve working behavior and measure parity. A target or example is never proof of implementation.
+Diwan has a beta and an accepted migration direction. Read every [decision from ADR-0033 through ADR-0050](docs/adr/README.md) and the [current architecture](docs/diwan/README.md) first. Preserve working behavior and measure parity. A target or example is never proof of implementation.
 
 Use **`diwan`** for the public CLI in commands, downloads, help, MCP and copyable examples. Derive the executable from `config/brand.json` (`slug`). Run `node scripts/go/brand.mjs` after a slug change and test with `pnpm test:tools`. Reserve the bare name on PATH for the CLI. During development, remove superseded CLI names and update every caller together. Do not introduce aliases, dual reads, old archive support or migration code unless explicitly requested. The service identity is `diwan-node`. See the [CLI guide](docs/user-guide/README.md#command-line).
 
@@ -100,6 +100,7 @@ Package-level commands are in the [README](README.md#more-commands) and each `pa
 
 ## 7. Project facts
 
+- [ADR-0050](docs/adr/0050-environments.md) FR-404–423, ENV-01–48, ENV-X1–12. Adaptive, zero idle without demand. Marsa optional. Verify isolation, fence writers, verify export before cleanup. Quarantine unknowns.
 - Apply [ADR-0049](docs/adr/0049-projects.md), FR-384–403 and [PM-01–48](docs/diwan/project-registry.md). Test PM-X1–12 and six profiles. Default to Scrumban and Balanced. Isolate writers per attempt. Preserve user edits. Fence stale leases. Require [independent gates](docs/diwan/project-integration.md) on exact candidates and reconcile receipts before retry.
 - Apply [ADR-0048](docs/adr/0048-sessions.md), FR-364–383 and [SES-01–48](docs/diwan/session-registry.md). Test [SES-X1–12 and six profiles](docs/diwan/session-operations.md). Default to Balanced. Bound streams and views. Detach without killing work. Fence one PTY writer. Never replay input or trust prompts. Verify recovery levels and [budgets](docs/diwan/session-benchmarks.md).
 - Apply [ADR-0046](docs/adr/0046-identity.md), FR-324–343 and IAM-01–48. Keep vault links local and require dual proof, never email matching. Preserve four installation roles and the last Owner.

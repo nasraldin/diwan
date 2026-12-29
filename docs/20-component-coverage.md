@@ -1,5 +1,7 @@
 # 19 · Component coverage and screen ownership
 
+[Execution environments](diwan/environment-benchmarks.md) · Qualify each platform independently.
+
 [Project architecture](diwan/projects.md) · Exercise board parity across styles and input methods.
 
 [Session architecture](diwan/session-operations.md) · Test Session Center parity.

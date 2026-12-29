@@ -1,5 +1,7 @@
 # Worktrees, isolation and safe reclamation
 
+[Environment target](environment-provisioning.md) · Use reviewed locks, separate writable roots and trust-scoped caches.
+
 [Projects](projects.md) · [Repository authority](project-git.md) · [Isolation](isolation.md) · [Storage simulator](visuals/README.md#try-the-project-examples)
 
 ## From the beta to the target

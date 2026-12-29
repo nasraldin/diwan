@@ -1,5 +1,7 @@
 # Project management and task boards
 
+[Environment target](environment-provisioning.md) · Use reviewed locks, separate writable roots and trust-scoped caches.
+
 [ADR-0049](../adr/0049-projects.md) · [Interactive examples](visuals/README.md#try-the-project-examples) · [48 views](project-registry.md) · [Delivery evidence](project-benchmarks.md)
 
 Nasr delegates Posta 1.0 for 21 days with a $300 ceiling and at most eight concurrent agents. Permit safe merges under policy. Require human authorization for production. Inspect existing repositories, decisions and documentation, identify gaps and propose epics, features, tasks and dependencies. Reserve capacity for review within the cap. A plan with eight builders must release seats before starting reviewers. Show blocked work, remaining funds and delivery uncertainty. Deliver an evidence-linked report and updated documentation.

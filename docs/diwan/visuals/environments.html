@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diwan · Environment lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#eef3f6, #0d131c);
+      --card: light-dark(white, #161e29);
+      --fg: light-dark(#192839, #f0f5fa);
+      --sub: light-dark(#475b71, #b1bdcf);
+      --line: light-dark(#ccd7e0, #354354);
+      --accent: light-dark(#006a60, #67dcc2);
+      --hint: light-dark(#e4f6f1, #123932);
+    }
+    body {
+      margin: auto;
+      max-width: 980px;
+      padding: 24px 16px 70px;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    strong {
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      margin: 28px 0 2px;
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+    p,
+    small {
+      color: var(--sub);
+      margin: 5px 0 12px;
+    }
+    section {
+      margin-top: 16px;
+      padding: clamp(16px, 3vw, 26px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--accent);
+      min-width: 0;
+    }
+    button,
+    select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--card);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    button:hover {
+      background: var(--hint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .inputs,
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    input[type="range"],
+    select {
+      width: 100%;
+      margin: 8px 0 0;
+    }
+    label {
+      display: block;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    output {
+      color: var(--fg);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats div {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stats output {
+      font-size: 20px;
+      display: block;
+    }
+    @media (max-width: 540px) {
+      header {
+        font-size: 14px;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .stats div:last-child {
+        grid-column: auto;
+      }
+      .stats output {
+        font-size: 19px;
+      }
+    }
+    #search {
+      background: var(--bg);
+      width: 100%;
+      border: 1px solid var(--line);
+      padding: 10px;
+      border-radius: 8px;
+    }
+    output {
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <header>
+    <strong>DIWAN / ديوان</strong>
+    <nav>
+      <button id="lang">العربية</button><button id="theme" data-ar="المظهر">Theme</button
+      ><button id="reset" data-ar="إعادة ضبط">Reset</button>
+    </nav>
+  </header>
+  <h1 data-ar="مختبر بيئات التنفيذ">Environment lab</h1>
+  <p
+    data-ar="أمثلة محلية بدون تنفيذ أو صلاحيات حقيقية. الأرقام للتوضيح. إعادة الضبط تمسح التغييرات."
+  >
+    Offline examples. No commands, real grants or measured performance. Reset clears all changes.
+  </p>
+  <form id="lab" onsubmit="return false;">
+    <section id="boundary">
+      <h2 data-ar="٠١ · العزل">01 · Isolation</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="العملية">Operation</span
+          ><select id="job">
+            <option value="0" data-ar="قراءة نص">Read text</option>
+            <option value="1" data-ar="تعديل كود">Edit source</option>
+            <option value="2" data-ar="اختبارات موثوقة">Reviewed tests</option>
+            <option value="3" data-ar="تعديل خارجي">External PR</option>
+            <option value="4" data-ar="برنامج تثبيت">Installer</option>
+            <option value="5" data-ar="عتاد مخصص">Dedicated hardware</option>
+          </select></label
+        ><label
+          ><input type="checkbox" id="proof" checked />
+          <span data-ar="تم التحقق من الضوابط">Controls verified</span></label
+        >
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="العزل المطلوب">Required boundary</small><output id="floor"></output>
+        </div>
+        <div><small data-ar="القبول">Admission</small><output id="permit"></output></div>
+      </div>
+    </section>
+    <section id="placement">
+      <h2 data-ar="٠٢ · اختيار الجهاز">02 · Placement</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="المهمة">Workload</span
+          ><select id="work">
+            <option value="0" data-ar="راست أو ويب">Rust / Web</option>
+            <option value="1" data-ar="تطبيق آيفون">iOS</option>
+            <option value="2" data-ar="ويندوز">Windows</option>
+            <option value="3" data-ar="معالج رسومي">GPU</option>
+            <option value="4" data-ar="كود غير موثوق">Untrusted</option>
+          </select></label
+        ><label
+          ><input type="checkbox" id="host0" checked />
+          <span data-ar="MacBook M1 Max">MacBook M1 Max</span></label
+        ><label
+          ><input type="checkbox" id="host1" checked />
+          <span data-ar="MINISFORUM">MINISFORUM</span></label
+        ><label
+          ><input type="checkbox" id="host2" checked />
+          <span data-ar="Windows PC">Windows PC</span></label
+        ><label
+          ><input type="checkbox" id="host3" checked />
+          <span data-ar="Remote Linux">Remote Linux</span></label
+        ><label
+          ><input type="checkbox" id="local" />
+          <span data-ar="استبعاد الخادم البعيد">Exclude remote</span></label
+        >
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="أعلى تقييم مؤهل">Best eligible score</small><output id="winner"></output>
+        </div>
+        <div>
+          <small data-ar="باقي الأجهزة المؤهلة">Other eligible runners</small
+          ><output id="rest"></output>
+        </div>
+      </div>
+    </section>
+    <section id="disk">
+      <h2 data-ar="٠٣ · التخزين المشترك">03 · Shared storage</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="المحاولات">Attempts</span> <output id="jobsVal"></output
+          ><input type="range" id="jobs" min="1" max="100" value="20" /></label
+        ><label
+          ><span data-ar="الاعتماديات المشتركة ٪">Shared dependencies %</span>
+          <output id="shareVal"></output
+          ><input type="range" id="share" min="0" max="100" value="85"
+        /></label>
+      </div>
+      <div class="stats">
+        <div><small data-ar="نسخ مستقلة">Independent copies</small><output id="full"></output></div>
+        <div>
+          <small data-ar="صورة وحزم مشتركة">Shared image and packages</small
+          ><output id="managed"></output>
+        </div>
+      </div>
+    </section>
+    <p data-ar="لكل محاولة صورة ٣ وحزم ٤ ومساحة عمل ١ جيجابايت">
+      Per attempt · 3 GB image, 4 GB packages, 1 GB scratch
+    </p>
+    <section id="capacity">
+      <h2 data-ar="٠٤ · السعة">04 · Capacity</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الذاكرة (GiB)">RAM (GiB) </span> <output id="ramVal"></output
+          ><input type="range" id="ram" min="16" max="128" value="64" /></label
+        ><label
+          ><span data-ar="الأنوية المتاحة">Available cores</span> <output id="cpuVal"></output
+          ><input type="range" id="cpu" min="1" max="32" value="8" /></label
+        ><label
+          ><span data-ar="ذاكرة المهمة">GiB per job</span> <output id="perVal"></output
+          ><input type="range" id="per" min="1" max="16" value="2" /></label
+        ><label
+          ><span data-ar="الطلبات">Requests</span> <output id="countVal"></output
+          ><input type="range" id="count" min="1" max="60" value="20"
+        /></label>
+      </div>
+      <div class="stats">
+        <div><small data-ar="مقبولة">Admitted</small><output id="admit"></output></div>
+        <div><small data-ar="في الانتظار">Waiting</small><output id="wait"></output></div>
+      </div>
+    </section>
+    <p data-ar="١٢ محجوزة و٨ مستخدمة ونواة لكل مهمة">
+      12 GiB reserve, 8 GiB other use, one core per job
+    </p>
+    <section id="profiles">
+      <h2 data-ar="٠٥ · سياسة التجهيز">05 · Pool policy</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الوضع">Profile</span
+          ><select id="profile">
+            <option value="0" data-ar="تكيفي">Adaptive</option>
+            <option value="1" data-ar="خفيف">Lightweight</option>
+            <option value="2" data-ar="مستمر">Persistent</option>
+            <option value="3" data-ar="مؤقت">Disposable</option>
+            <option value="4" data-ar="مجهز مسبقًا">Prewarmed</option>
+            <option value="5" data-ar="البعيد أولًا">Remote First</option>
+          </select></label
+        ><label
+          ><input type="checkbox" id="demand" checked />
+          <span data-ar="طلب متوقع">Demand forecast</span></label
+        >
+      </div>
+      <div class="stats">
+        <div><small data-ar="أماكن جاهزة">Idle slots</small><output id="pool"></output></div>
+        <div><small data-ar="مهلة الخمول">Timeout</small><output id="idle"></output></div>
+      </div>
+    </section>
+    <section id="recovery">
+      <h2 data-ar="٠٦ · النقل">06 · Transfer</h2>
+      <div class="inputs">
+        <label
+          ><input type="checkbox" id="receipt" checked />
+          <span data-ar="نقطة حفظ مؤكدة">Verified checkpoint</span></label
+        ><label
+          ><input type="checkbox" id="fence" checked />
+          <span data-ar="إيقاف الكاتب السابق">Old writer fenced</span></label
+        ><label
+          ><input type="checkbox" id="pending" />
+          <span data-ar="إجراء خارجي غير محسوم">Unresolved external action</span></label
+        ><label
+          ><input type="checkbox" id="qualified" checked />
+          <span data-ar="الوجهة معتمدة ومؤهلة">Destination authorized and verified</span></label
+        ><label
+          ><input type="checkbox" id="compatible" />
+          <span data-ar="لقطة متوافقة">Snapshot compatible</span></label
+        >
+      </div>
+      <div class="stats">
+        <div><small data-ar="الخطوة التالية">Next step</small><output id="route"></output></div>
+      </div>
+    </section>
+    <section id="cleanup">
+      <h2 data-ar="٠٧ · محاكاة التنظيف">07 · Cleanup dry run</h2>
+      <div class="inputs">
+        <label
+          ><input type="checkbox" id="exported" checked />
+          <span data-ar="تصدير مؤكد">Verified export</span></label
+        ><label
+          ><input type="checkbox" id="owned" checked />
+          <span data-ar="ملكية مؤكدة">Ownership confirmed</span></label
+        ><label
+          ><input type="checkbox" id="pinned" />
+          <span data-ar="طبقات مستخدمة">Layers in use</span></label
+        >
+      </div>
+      <div class="stats">
+        <div><small data-ar="قابل للتحرير">Eligible</small><output id="free"></output></div>
+        <div><small data-ar="محفوظ">Retained</small><output id="keep"></output></div>
+        <div><small data-ar="القرار">Decision</small><output id="why"></output></div>
+      </div>
+    </section>
+  </form>
+  <script>
+    let ar = false;
+    const $ = (id) => document.getElementById(id),
+      n = (id) => Number($(id).value),
+      out = (id, v) => ($(id).textContent = v),
+      tx = (en, arabic) => (ar ? arabic : en);
+    document.querySelectorAll("[data-ar]").forEach((e) => (e.dataset.en = e.textContent));
+    const on = (id) => $(id).checked;
+    function render() {
+      for (const e of document.querySelectorAll("input[type=range]")) out(e.id + "Val", e.value);
+      out(
+        "floor",
+        ["L0 · Broker", "L1 · Process", "L2 · Container", "L3 · MicroVM", "L4 · VM", "L5 · Device"][
+          n("job")
+        ],
+      );
+      out(
+        "permit",
+        on("proof")
+          ? tx("Boundary verified", "العزل مؤكد")
+          : tx("Hold for evidence", "انتظر الإثبات"),
+      );
+      let list = [
+        [70, 95, 63, 80],
+        [100, 0, 0, 0],
+        [0, 0, 100, 0],
+        [0, 0, 0, 100],
+        [0, 95, 0, 80],
+      ][n("work")]
+        .map((score, i) => ({ score, i }))
+        .filter(({ score, i }) => score && on("host" + i) && !(i === 3 && on("local")))
+        .sort((a, b) => b.score - a.score)
+        .map(
+          ({ score, i }) =>
+            ["MacBook", "MINISFORUM", "Windows PC", "Remote Linux"][i] + " · " + score,
+        );
+      out("winner", list.shift() || tx("Wait for eligible runner", "انتظر جهازًا مؤهلًا"));
+      out("rest", list.join(" / ") || "—");
+      let j = n("jobs"),
+        f = n("share") / 100;
+      out("full", 8 * j + " GB");
+      out("managed", (3 + 4 * (f + j * (1 - f)) + j).toFixed(1) + " GB");
+      let a = Math.max(0, Math.min(n("count"), n("cpu"), Math.floor((n("ram") - 20) / n("per"))));
+      out("admit", a);
+      out("wait", n("count") - a);
+      out(
+        "pool",
+        on("demand")
+          ? ["0–2", "0", "0", "0", "1–4", tx("On demand", "عند الحاجة")][n("profile")]
+          : "0",
+      );
+      out(
+        "idle",
+        [
+          tx("Dynamic", "متغيرة"),
+          "5 min",
+          "60 min",
+          tx("Completion", "عند الانتهاء"),
+          "15 min",
+          "20 min",
+        ][n("profile")],
+      );
+      out(
+        "route",
+        !on("receipt")
+          ? tx("Preserve source", "احتفظ بالمصدر")
+          : !on("fence")
+            ? tx("Fence writer", "أوقف الكاتب السابق")
+            : on("pending")
+              ? tx("Reconcile receipt", "تحقق من نتيجة التنفيذ")
+              : !on("qualified")
+                ? tx("Wait for authorization", "انتظر التصريح")
+                : on("compatible")
+                  ? tx("Validate restored snapshot", "تحقق من اللقطة المستعادة")
+                  : tx("Reconstruct from lock", "أعد البناء من ملف القفل"),
+      );
+      let free = on("owned") && on("exported") ? (on("pinned") ? 16.6 : 25.2) : 0;
+      out("free", free.toFixed(1) + " GB");
+      out("keep", (46.5 - free).toFixed(1) + " GB");
+      out(
+        "why",
+        !on("owned")
+          ? tx("Quarantine", "عزل للمراجعة")
+          : !on("exported")
+            ? tx("Verify export first", "تحقق من التصدير أولًا")
+            : tx("Protect edits and user volumes", "حماية التعديلات وبيانات المستخدم"),
+      );
+    }
+    $("lab").oninput = render;
+    $("reset").onclick = () => {
+      $("lab").reset();
+
+      render();
+    };
+    $("lang").onclick = () => {
+      ar = !ar;
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.documentElement.lang = ar ? "ar" : "en";
+      $("lang").textContent = ar ? "English" : "العربية";
+      document
+        .querySelectorAll("[data-ar]")
+        .forEach((e) => (e.textContent = e.dataset[ar ? "ar" : "en"]));
+      render();
+    };
+    $("theme").onclick = () => {
+      document.documentElement.style.colorScheme =
+        getComputedStyle(document.documentElement).colorScheme === "dark"
+          ? "light"
+          : getComputedStyle(document.documentElement).colorScheme === "light"
+            ? "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "light"
+              : "dark";
+    };
+    render();
+  </script>
+</html>

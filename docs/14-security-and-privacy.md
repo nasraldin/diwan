@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+[Execution environments](diwan/environments.md) · Recheck trust before each sensitive effect.
+
 [Project architecture](diwan/project-worktrees.md) · Protect shared metadata at OS level.
 
 [Session architecture](diwan/session-terminal.md) · Fence one PTY writer and recheck recording grants.

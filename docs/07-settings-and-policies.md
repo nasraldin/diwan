@@ -1,5 +1,7 @@
 # 07 · Settings & policies
 
+[Execution environments](diwan/environment-resources.md) · Broker preview routes and temporary credentials.
+
 [Project architecture](diwan/project-integration.md) · Recheck grants, evidence, policy and exact revisions at publication.
 
 [Session architecture](diwan/session-operations.md) · Use Balanced for ordinary sessions.

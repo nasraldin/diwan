@@ -1,5 +1,7 @@
 # Workspace operations, scenes and routing
 
+[Environment target](environment-operations.md) · Keep the six environment profiles independent of layout and viewing.
+
 [Project target](projects.md) · Keep task state independent of views and reserve eligible work transactionally.
 
 [ADR-0047](../adr/0047-workspace.md) · [Workspace lab](visuals/README.md#try-the-workspace-examples) · [Registry](ui-registry.md)

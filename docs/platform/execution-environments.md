@@ -1,5 +1,7 @@
 # Managed execution environments
 
+[ADR-0050](../adr/0050-environments.md) extends FR-65 with [FR-404–423](../diwan/environments.md). Use [provider qualification and optional Marsa](../diwan/environment-providers.md), [six profiles](../diwan/environment-operations.md) and [lifecycle rules](../diwan/environment-continuity.md). Adaptive keeps zero idle slots without demand.
+
 **[Security target](../diwan/isolation.md).** Classify by verified controls L0–L5. A container qualifies only for compatible requirements. Refuse downgrade.
 
 **[Supervision target](../diwan/continuity.md).** Provision recovery environments only after checking privacy, credentials, cleanup capacity and cost.

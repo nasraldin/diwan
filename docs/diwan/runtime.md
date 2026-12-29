@@ -1,5 +1,7 @@
 # Agent identity, capabilities and runtime
 
+[Environment target](environments.md) · Resolve the boundary for each operation. A worktree cannot provide OS isolation.
+
 [Project target](project-worktrees.md) · Protect the personal checkout and isolate each writing attempt.
 
 [Session target](sessions.md) · Separate logical session, provider run, runner attempt and device attachment.

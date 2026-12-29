@@ -1,5 +1,7 @@
 # Who authorizes an agent?
 
+[Environment target](environments.md) · Resolve the boundary for each operation. A worktree cannot provide OS isolation.
+
 [Project target](project-worktrees.md) · Protect the personal checkout and isolate each writing attempt.
 
 [Session target](session-terminal.md) · Require independent terminal grants. A shared agent grants no shell access.

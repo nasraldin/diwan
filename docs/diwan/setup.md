@@ -1,5 +1,7 @@
 # Install Diwan and choose a starting configuration
 
+[Environment target](environment-providers.md) · Marsa is optional. Verify provider controls, device consent and scoped placement.
+
 [Project target](project-operations.md) · Execution profiles never expand authority.
 
 [Session target](session-operations.md) · Use the Session Center across styles and keep Balanced independent of installation.

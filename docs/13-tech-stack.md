@@ -1,5 +1,7 @@
 # 13 · Tech stack
 
+[Execution environments](diwan/environment-providers.md) · Support standalone operation and optional Marsa.
+
 [Project architecture](diwan/project-git.md) · Keep hardened Git for writes. Qualify gix for reads.
 
 [Session architecture](diwan/session-terminal.md) · Qualify Rust terminal adapters on Unix and Windows.

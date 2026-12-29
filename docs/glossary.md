@@ -1,5 +1,7 @@
 # Glossary · المصطلحات
 
+[Execution environments](diwan/environment-operations.md) · An environment profile controls reuse and placement preferences independently of security.
+
 [Project architecture](diwan/project-integration.md) · A change set coordinates repository-specific changes. An integration candidate pins a base and ordered heads for combined tests.
 
 [Session architecture](diwan/sessions.md) · A session preserves interaction identity. An attachment connects a device. A run can have several fenced attempts.

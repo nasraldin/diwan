@@ -1,5 +1,7 @@
 # 10 · UX & information architecture
 
+[Execution environments](diwan/environment-continuity.md) · Viewing never conveys input authority.
+
 [Project architecture](diwan/projects.md) · Use twelve projections over shared task state.
 
 [Session architecture](diwan/session-operations.md) · Keep the Session Center accessible across styles.

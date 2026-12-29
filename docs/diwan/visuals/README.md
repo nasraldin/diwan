@@ -1,6 +1,6 @@
 # Visual guide to Diwan
 
-[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–403
+[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–423
 
 Examples use synthetic data except for explicitly labeled exploratory timings. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
 
@@ -75,9 +75,9 @@ A digest highlights accepted work, recoveries, spend and the single outstanding 
 
 ## [Registry distribution](../registries.md#supervisor-views)
 
-![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session and 48 project views share authoritative records.](catalogue.svg)
+![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project and 48 environment views share authoritative records.](catalogue.svg)
 
-36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session and 48 project views share authoritative records.
+36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project and 48 environment views share authoritative records.
 
 ## [Personal presets](../setup.md#choose-a-preset)
 
@@ -902,6 +902,88 @@ Protect shared history and verify external state separately.
 ![Posta 1.0   /   Day 12 of 21](pm-forecast.svg)
 
 Illustrative forecast  /  Delivery range crosses the deadline.
+
+## Try the environment examples
+
+Open [environments.html](environments.html) locally or use `environments-lab.html` after publication. Compare isolation, placement, disk reuse, admission, profiles, recovery and cleanup. Disable a device or remove proof of export. English and Arabic, light and dark. Reset restores synthetic inputs. No provider, shell or live project is accessed.
+
+## [12 agents across 3 projects](../environments.md)
+
+![12 agents across 3 projects](env-portfolio.svg)
+
+Share verified inputs   /   Separate writing attempts.
+
+## [Execution boundaries](../environments.md)
+
+![Execution boundaries](env-levels.svg)
+
+Match controls to risk before comparing costs.
+
+## [Optional Marsa Bridge](../environment-providers.md)
+
+![Optional Marsa Bridge](env-marsa.svg)
+
+Independent products   /   Explicit consent.
+
+## [Rust placement   /   Example scores](../environment-providers.md)
+
+![Rust placement   /   Example scores](env-placement.svg)
+
+All four candidates qualify here   /   Check consent again at dispatch.
+
+## [Readiness and demand](../environment-provisioning.md)
+
+![Readiness and demand](env-pool.svg)
+
+Cancel speculative work when demand disappears.
+
+## [Storage for 20 attempts](../environment-provisioning.md)
+
+![Storage for 20 attempts](env-disk.svg)
+
+3 GB image · 4 GB dependencies · 1 GB scratch · 85% shared dependencies.
+
+## [Admission for 20 requests](../environment-resources.md)
+
+![Admission for 20 requests](env-capacity.svg)
+
+44 GiB available · 2 GiB and 1 core per job · 8 cores available.
+
+## [Two previews on port 3000](../environment-resources.md)
+
+![Two previews on port 3000](env-preview.svg)
+
+Authenticated routes   /   Separate origins and leases.
+
+## [Move an attempt safely](../environment-continuity.md)
+
+![Move an attempt safely](env-transfer.svg)
+
+Keep task identity across a change of device.
+
+## [Takeover and release](../environment-continuity.md)
+
+![Takeover and release](env-viewer.svg)
+
+Read-only viewing never grants control.
+
+## [Cleanup dry run](../environment-continuity.md)
+
+![Cleanup dry run](env-cleanup.svg)
+
+25.2 GB eligible after checks   /   21.3 GB protected.
+
+## [Six environment profiles](../environment-operations.md)
+
+![Six environment profiles](env-profiles.svg)
+
+Adaptive by default   /   Security requirements remain independent.
+
+## [Cross-platform test matrix](../environment-operations.md)
+
+![Cross-platform test matrix](env-matrix.svg)
+
+Illustrative native results   /   Release blocked.
 
 ## Maintaining the examples
 

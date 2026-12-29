@@ -1,5 +1,7 @@
 # 23 · Community and Enterprise
 
+[Execution environments](diwan/environments.md) · Core environment controls remain Community.
+
 [Project architecture](diwan/projects.md) · Core planning, Git, worktrees, review and safety remain Community. Enterprise may add centralized cross-organization governance.
 
 [Workspace architecture](diwan/ui-operations.md) · Keep unlimited personal styles and recovery in Community.

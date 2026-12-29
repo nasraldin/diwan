@@ -175,3 +175,5 @@ The build copies [the workspace lab](../docs/diwan/visuals/workspace.html) to `w
 The build copies [the session lab](../docs/diwan/visuals/sessions.html) to `sessions-lab.html`. Exercise all eight offline scenarios in English and Arabic.
 
 The build copies [the project lab](../docs/diwan/visuals/projects.html) to `projects-lab.html`. Test seven bilingual offline examples including stale integration and candidate exclusion.
+
+The build copies [the environment lab](../docs/diwan/visuals/environments.html) to `environments-lab.html`. Exercise seven offline simulations in Arabic and English.

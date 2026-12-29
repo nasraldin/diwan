@@ -1,5 +1,7 @@
 # 17 · First run & project lifecycle
 
+[Execution environments](diwan/environment-provisioning.md) · Validate locked toolchains and offline packs.
+
 [Project architecture](diwan/project-git.md) · The Git setup flow applies to repository-backed work. Other projects skip Git provisioning. Verify all repository bindings independently.
 
 [Session architecture](diwan/session-recovery.md) · Show host availability before detaching.

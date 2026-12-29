@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+[Execution environments](diwan/environments.md) · Load provider adapters on demand.
+
 [Project architecture](diwan/projects.md) · Use modular Rust for the target. The Go runner notes below describe beta behavior.
 
 [Session architecture](diwan/sessions.md) · Treat device attachments as disposable.

@@ -1,5 +1,7 @@
 # Resource management and admission
 
+[Environment target](environment-resources.md) · Reserve host headroom and verify hard limits before admission.
+
 [Project target](project-worktrees.md) · Protect the personal checkout and isolate each writing attempt.
 
 [Session target](session-benchmarks.md) · Compare fixed visible work across histories and measure runner costs separately.

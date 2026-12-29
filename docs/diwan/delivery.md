@@ -237,3 +237,34 @@ Roll out by component and cohort. Stop expansion on budget breach. Disable optio
 | G4 | Prove [integration receipts](project-integration.md), rollback and [multi-repo reconciliation](project-git.md) under interruption. |
 | G5 | Validate [impact analysis](project-conflicts.md), permission-scoped learning and reviewed documentation changes. |
 | G6 | Publish [reader comparison, campaign and fault evidence](project-benchmarks.md) and PM-X1–12 outcomes. |
+
+## Environment evidence across gates
+
+[DIW-1029](../15-roadmap-and-tasks.md#active-direction) · [ADR-0050](../adr/0050-environments.md) · FR-404–423
+
+| Gate | Required evidence |
+|---|---|
+| G0 | Capture current provider, standalone install and idle baselines on macOS, Windows and Linux |
+| G1 | Validate [contracts](environments.md), [48 views](environment-registry.md), [locks](environment-provisioning.md) and journal replay |
+| G2 | Verify Environment Center, all styles, Arabic and English, CLI and [six profiles](environment-operations.md) |
+| G3 | Race capacity claims and verify [network, service and secret boundaries](environment-resources.md) plus local veto |
+| G4 | Exercise [providers](environment-providers.md) with and without Marsa, [migration and cleanup](environment-continuity.md) under faults |
+| G5 | Test proposal provenance, consent, scoped recommendations and cache separation |
+| G6 | Publish [benchmark evidence](environment-benchmarks.md), all ENV-X1–12 outcomes and explicit unsupported combinations |
+
+### Twelve delivery phases
+
+1. DIW-707 and DIW-713 define contracts, adapter SDK, security and resource enforcement.
+2. DIW-709 validates declarations, inert detection, reviewed lock and provenance.
+3. DIW-707–708 prove hardened local boundaries and durable export.
+4. DIW-1029 qualifies Docker, Podman and optional Marsa context independently.
+5. DIW-709 and DIW-713 qualify caches, clean pools and pressure handling.
+6. DIW-708 coordinates remote recovery and writer fencing with distributed assignments.
+7. DIW-710–712 exercise Tart, WHPX and KVM slices on qualified hosts.
+8. DIW-1029 proves microVM isolation and recovery.
+9. DIW-713 adds live viewing, takeover and authenticated previews.
+10. DIW-1029 validates Kubernetes placement, cancellation and cleanup.
+11. DIW-709 validates offline packs and marketplace template review.
+12. DIW-1029 consolidates comparison, fault campaigns and continuous soak evidence.
+
+These phases reuse the platform tasks. On failed qualification disable the affected path, stop new leases, preserve exports and reconcile inventory. Restore only a previously verified provider satisfying current policy.

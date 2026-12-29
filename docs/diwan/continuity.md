@@ -1,5 +1,7 @@
 # Recovery, handover and operator visibility
 
+[Environment target](environment-continuity.md) · Fence old writers, reconcile effects and preserve the last verified copy.
+
 [Project target](project-integration.md) · Preserve revisions and require fresh combined evidence before integration.
 
 [Session target](session-recovery.md) · Distinguish live reattachment from verified reconstruction. Hold unresolved effects.

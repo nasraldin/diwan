@@ -1,5 +1,7 @@
 # Performance and reliability budgets
 
+[Environment target](environment-benchmarks.md) · Measure module overhead and whole-system resource costs separately.
+
 [Project target](project-benchmarks.md) · Compare fixed visible work and account separately for Git processes and disk.
 
 [Session target](session-benchmarks.md) · Compare fixed visible work across histories and measure runner costs separately.

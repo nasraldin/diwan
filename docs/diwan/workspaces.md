@@ -1,5 +1,7 @@
 # A replaceable interface for every member
 
+[Environment target](environment-operations.md) · Keep the six environment profiles independent of layout and viewing.
+
 [Project target](projects.md) · Keep task state independent of views and reserve eligible work transactionally.
 
 [Session target](session-operations.md) · Use the Session Center across styles and keep Balanced independent of installation.

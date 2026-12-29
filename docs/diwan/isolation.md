@@ -1,5 +1,7 @@
 # Choosing an execution boundary
 
+[Environment target](environments.md) · Resolve the boundary for each operation. A worktree cannot provide OS isolation.
+
 [Project target](project-worktrees.md) · Protect the personal checkout and isolate each writing attempt.
 
 [Resource contract](resources.md) · Verify effective resource controls for the chosen isolation backend.

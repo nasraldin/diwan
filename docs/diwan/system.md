@@ -1,5 +1,7 @@
 # System boundaries
 
+[Environment target](environments.md) · Resolve the boundary for each operation. A worktree cannot provide OS isolation.
+
 [Project target](projects.md) · Keep task state independent of views and reserve eligible work transactionally.
 
 [Session target](sessions.md) · Separate logical session, provider run, runner attempt and device attachment.

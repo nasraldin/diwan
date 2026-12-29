@@ -1,5 +1,7 @@
 # 06 · Agents & providers
 
+[Execution environments](diwan/environment-continuity.md) · Journal each attempt and verify durable export before destruction.
+
 [Project architecture](diwan/project-worktrees.md) · A candidate has an independent writable attempt root.
 
 [Session architecture](diwan/session-terminal.md) · Negotiate actual interaction and recovery capabilities.

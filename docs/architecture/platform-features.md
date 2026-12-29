@@ -40,6 +40,8 @@ A mandatory constraint intersects with the scope rules; a lower scope or a prese
 
 ## Execution environments
 
+[FR-404–423](../diwan/environments.md) extend this scope with per-operation isolation, optional Marsa, verified export and [cross-provider evidence](../diwan/environment-benchmarks.md).
+
 Specification: [execution environments](../platform/execution-environments.md), [devices and toolchains](../platform/devices-and-toolchains.md). Tasks: P07–P13, P19, P20.
 
 ```mermaid

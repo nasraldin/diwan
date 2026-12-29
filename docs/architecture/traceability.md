@@ -291,6 +291,26 @@
 | FR-401 | [Project catalogue](../diwan/project-registry.md) | Trace PM-01–48 to canonical owners and acceptance checks. | G1–G6 |
 | FR-402 | [Project scale](../diwan/project-benchmarks.md) | Measure twenty objectives, eighteen campaigns and Git CLI versus gix reads. | G6 |
 | FR-403 | [Project resilience](../diwan/project-benchmarks.md) | Inject sixteen failures and report continuous 90-day evidence. | G6 |
+| FR-404 | [Execution boundaries](../diwan/environments.md) | Match operations to L0–L5 and verify zero eager guest starts. | G1, G3 |
+| FR-405 | [Provider readiness](../diwan/environment-providers.md) | Prove guest, command, tool and driver readiness independently. | G4 |
+| FR-406 | [Platform matrix](../diwan/environment-providers.md) | Verify versioned host, guest, ISA and enforcement combinations. | G4 |
+| FR-407 | [Marsa Bridge](../diwan/environment-providers.md) | Test independent operation and brokered opt-in without global context changes. | G4 |
+| FR-408 | [Execution placement](../diwan/environment-providers.md) | Filter mandatory controls and recheck after atomic reservation. | G3 |
+| FR-409 | [Environment declarations](../diwan/environment-provisioning.md) | Detect inert inputs and validate platform locks and policy diffs. | G1 |
+| FR-410 | [Environment pools](../diwan/environment-provisioning.md) | Exercise five readiness stages and cancel stale predictions. | G4 |
+| FR-411 | [Environment caches](../diwan/environment-provisioning.md) | Validate ten caches and prevent cross-trust promotion. | G3 |
+| FR-412 | [Environment admission](../diwan/environment-resources.md) | Verify enforced limits, pressure recovery and accounting. | G3 |
+| FR-413 | [Service broker](../diwan/environment-resources.md) | Test six binding modes and isolated retirement. | G3 |
+| FR-414 | [Environment connectivity](../diwan/environment-resources.md) | Exercise eight network modes, preview expiry and secret revocation. | G3 |
+| FR-415 | [Lifecycle ownership](../diwan/environment-continuity.md) | Replay transitions and preserve resources of all five owners. | G4 |
+| FR-416 | [Execution transfers](../diwan/environment-continuity.md) | Verify four modes and rejection of stale writers. | G4 |
+| FR-417 | [Environment Center](../diwan/environment-continuity.md) | Test read-only attach, takeover and last detach. | G2, G4 |
+| FR-418 | [Environment cleanup](../diwan/environment-continuity.md) | Reconcile all three paths and quarantine uncertain resources. | G4 |
+| FR-419 | [Environment profiles](../diwan/environment-operations.md) | Exercise six profiles with Adaptive as default. | G1 |
+| FR-420 | [Environment features](../diwan/environment-operations.md) | Verify ENV-X1–12 and CLI parity under scoped grants. | G2–G6 |
+| FR-421 | [Environment catalogue](../diwan/environment-registry.md) | Trace ENV-01–48 to existing authority and checks. | G1–G6 |
+| FR-422 | [Environment scale](../diwan/environment-benchmarks.md) | Measure 22 objectives and 18 campaigns across qualified providers. | G6 |
+| FR-423 | [Environment resilience](../diwan/environment-benchmarks.md) | Inject 20 faults and report continuous 90-day evidence. | G6 |
 
 > From architecture to tests: which component a feature lives in, which plan and tasks build it, and where its evidence is. Use it to place a task before you start ([AGENTS.md §3](../../AGENTS.md#3-how-to-work)). Sources: the [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-snapshot), the [phase tables](../15-roadmap-and-tasks.md#phase-overview) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). `pnpm check:governance` fails if a platform task has no row here.
 

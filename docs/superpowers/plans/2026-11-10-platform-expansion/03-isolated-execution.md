@@ -6,7 +6,7 @@
 
 **Architecture:** Extend the existing modular server, runner and desktop. Keep authoritative work and policy separate from model judgement and derived knowledge. Implement vertical slices with versioned contracts; create packages only when an actual shared consumer warrants them.
 
-**Tech Stack:** Existing TypeScript runner; capability-based external provider processes.
+**Tech Stack:** [ADR-0050](../../../adr/0050-environments.md) targets modular Rust and capability-based providers. The TypeScript runner supplies beta fixtures. Apply [environment gates](../../../diwan/delivery.md#environment-evidence-across-gates) across P07–P13 and DIW-1029.
 
 **Spec:** [FR-64–89](../../../02-product-requirements.md#218-approved-detailed-platform-requirements), [ADR-0016–0019](../../../adr/README.md) and the [platform specifications](../../../platform/), and the [master plan](README.md).
 

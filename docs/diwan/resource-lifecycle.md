@@ -1,5 +1,7 @@
 # Bounded execution, memory and rendering
 
+[Environment target](environment-resources.md) · Reserve host headroom and verify hard limits before admission.
+
 [Project target](project-benchmarks.md) · Compare fixed visible work and account separately for Git processes and disk.
 
 [Session target](session-streams.md) · Commit contiguous authorized deltas and bound presentation independently of execution.

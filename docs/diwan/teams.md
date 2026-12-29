@@ -1,5 +1,7 @@
 # Supervisors, delegated work and recovery
 
+[Environment target](environment-providers.md) · Marsa is optional. Verify provider controls, device consent and scoped placement.
+
 [Project target](project-worktrees.md) · Protect the personal checkout and isolate each writing attempt.
 
 [Session target](session-terminal.md) · Require independent terminal grants. A shared agent grants no shell access.
