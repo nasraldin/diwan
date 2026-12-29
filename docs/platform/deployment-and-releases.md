@@ -1,5 +1,7 @@
 # Infrastructure, environments and releases
 
+[Distribution target](../diwan/distribution-deployment.md) · For hosting Diwan itself, follow the installation owner and fleet plan.
+
 **Status:** approved target requirements; not implemented. Community scope. This specification does not claim runtime support.
 
 **Scope diagram:** [platform feature scope](../architecture/platform-features.md#delivery-and-releases). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).

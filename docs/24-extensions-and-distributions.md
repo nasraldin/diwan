@@ -1,5 +1,7 @@
 # 24 · Extensions and distributions
 
+[Distribution architecture](diwan/distribution-deployment.md) · Resolve licensed offline dependencies for each target.
+
 [Extension budgets and disposal hooks](diwan/resource-registry.md) · ADR-0038
 
 [Extension trust](diwan/data-trust.md#extensions-and-protected-views) follows the artifact through online distribution, offline import, updates and rollback. Reject silent changes to permissions or provenance.

@@ -1,5 +1,7 @@
 # Extension platform and lifecycle
 
+[Distribution target](../diwan/distribution-updates.md) · Recheck trust and reconcile active work before version changes.
+
 [Reliability target](../diwan/observability.md) · Keep lifecycle, liveness, readiness and trust separate. Assign one restart owner per component.
 
 [ADR-0041](../adr/0041-extensions.md) · Community target · [Tool broker](tooling.md) · [Skills](skills.md) · [Operations](extension-operations.md) · [Qualification](extension-benchmarks.md)

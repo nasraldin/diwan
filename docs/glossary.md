@@ -1,5 +1,7 @@
 # Glossary · المصطلحات
 
+[Distribution architecture](diwan/distribution-updates.md) · Update authority means the sole controller permitted to replace an installed component. A slot holds one executable revision independently of project data.
+
 [Reliability architecture](diwan/observability.md) · Liveness means responsive. Readiness means eligible to accept work. Progress requires evidence specific to the current phase.
 
 [Communication architecture](diwan/network-recovery.md) · A receipt records an outcome. A lease grants time-limited execution authority. A cursor records durable progress within a feed.

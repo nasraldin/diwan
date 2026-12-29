@@ -153,3 +153,17 @@ DIW-1022 · [ADR-0043](../adr/0043-observability.md) · FR-264–283. Coordinate
 | G6 | [Inspector gates](reliability-benchmarks.md), observer overhead, twelve budgets, SLO calibration and 90-day evidence |
 
 Roll out by component and cohort. Stop expansion on budget breach. Disable optional capture or affected playbook on regression. Preserve mandatory audit, quarantine and outstanding reservations. Fence prior recovery owners and verify stability before resumption.
+
+## Distribution evidence across gates
+
+[ADR-0044](../adr/0044-distribution.md) · DIW-1023 · FR-284–303
+
+| Gate | Required witness |
+|---|---|
+| G0 | Freeze beta artifact inventory, manual update, data retention and measured size by target. |
+| G1 | Validate plans, ownership, component manifests, registries and public compatibility ranges. |
+| G2 | Exercise accessible bilingual installation, CLI parity, profile selection and keep-data removal. |
+| G3 | Reject unauthorized sources, revoked targets, stale bundles and unapproved exports. |
+| G4 | Interrupt staging, runner handoff, schema changes and fleet rollout. Reconcile receipts and writes before resuming. |
+| G5 | Use reviewed, sanitized installation failures to improve advice without widening grants. |
+| G6 | Publish per-target [qualification](distribution-benchmarks.md), disconnected restore drills and endurance evidence before promotion. |

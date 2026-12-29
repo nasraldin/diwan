@@ -1,5 +1,7 @@
 # Installation, Configuration & Component Lifecycle Engine
 
+[Distribution target](../diwan/distribution.md) · Keep device role separate from preset and startup policy.
+
 [Extension contract](extensions.md) · Stage reviewed packages, account for idle release and preserve scoped state through reversible upgrades.
 
 [Verified authority promotion and rollback](data-lifecycle.md) · ADR-0039

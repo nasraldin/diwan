@@ -1,5 +1,7 @@
 # Diwan Storage Engine
 
+[Distribution target](../diwan/distribution-migration.md) · Require complete write coverage before cutover or recovery.
+
 [Reliability target](../diwan/telemetry.md) · Keep bounded diagnostics private, reuse existing evidence and preserve independent mandatory audit.
 
 [Communication target](../diwan/network-streams.md) · Commit only contiguous authorized deltas and keep control responsive under bulk load.

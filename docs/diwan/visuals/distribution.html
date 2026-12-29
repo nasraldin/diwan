@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diwan · Distribution lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#eef3f6, #0d131c);
+      --card: light-dark(white, #161e29);
+      --fg: light-dark(#192839, #f0f5fa);
+      --sub: light-dark(#475b71, #b1bdcf);
+      --line: light-dark(#ccd7e0, #354354);
+      --accent: light-dark(#006a60, #67dcc2);
+      --hint: light-dark(#e4f6f1, #123932);
+    }
+    body {
+      margin: auto;
+      max-width: 980px;
+      padding: 24px 16px 70px;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    strong {
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      margin: 28px 0 2px;
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+    p,
+    small {
+      color: var(--sub);
+      margin: 5px 0 12px;
+    }
+    section {
+      margin-top: 16px;
+      padding: clamp(16px, 3vw, 26px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--accent);
+      min-width: 0;
+    }
+    button,
+    select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--card);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    button:hover {
+      background: var(--hint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .inputs,
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    input[type="range"],
+    select {
+      width: 100%;
+      margin: 8px 0 0;
+    }
+    label {
+      display: block;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    output {
+      color: var(--fg);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats div {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stats output {
+      font-size: 20px;
+      display: block;
+    }
+    @media (max-width: 540px) {
+      header {
+        font-size: 14px;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .stats div:last-child {
+        grid-column: auto;
+      }
+      .stats output {
+        font-size: 19px;
+      }
+    }
+  </style>
+  <header>
+    <strong>DIWAN / ديوان</strong>
+    <nav>
+      <button id="lang">العربية</button><button id="theme" data-ar="المظهر">Theme</button
+      ><button id="reset" data-ar="إعادة ضبط">Reset</button>
+    </nav>
+  </header>
+  <h1 data-ar="مختبر تثبيت ديوان وتحديثه">Distribution lab</h1>
+  <p data-ar="أمثلة افتراضية تعمل دون اتصال. لا يتم تثبيت أي ملفات أو تعديلها.">
+    Offline estimates. No files are installed or changed.
+  </p>
+  <form id="lab" onsubmit="return false;">
+    <section id="install">
+      <h2 data-ar="١ · اختر مكوّنات الجهاز">01 · Plan this device</h2>
+      <label
+        ><span data-ar="خطة التثبيت">Installation plan</span
+        ><select id="role">
+          <option value="personal" data-ar="شخصي متوازن">Personal Balanced</option>
+          <option value="connect" data-ar="الاتصال بفريق">Connect to team</option>
+          <option value="server" data-ar="خادم الفريق">Team Server</option>
+          <option value="runner" data-ar="منفذ المهام فقط">Runner Only</option>
+        </select></label
+      >
+      <div class="inputs">
+        <label
+          ><input type="checkbox" id="pg" /><span data-ar="بوستغرس · ٣٨ م.ب."
+            >PostgreSQL · 38 MB</span
+          ></label
+        ><label
+          ><input type="checkbox" id="graph" checked /><span data-ar="Neo4j · ١٥٥ م.ب."
+            >Neo4j · 155 MB</span
+          ></label
+        ><label
+          ><input type="checkbox" id="ai" /><span data-ar="ذكاء محلي · ٧٥ م.ب."
+            >Local AI · 75 MB</span
+          ></label
+        ><label
+          ><input type="checkbox" id="sandbox" /><span data-ar="بيئة معزولة · ١١٠ م.ب."
+            >Sandbox · 110 MB</span
+          ></label
+        ><label
+          ><input type="checkbox" id="web" /><span data-ar="واجهة الويب · ٦ م.ب."
+            >Web · 6 MB</span
+          ></label
+        ><label
+          ><input type="checkbox" id="worker" /><span data-ar="منفذ المهام · ٩ م.ب."
+            >Runner · 9 MB</span
+          ></label
+        >
+      </div>
+      <p id="base"></p>
+      <div class="stats" aria-live="polite">
+        <div><span data-ar="التثبيت الآن">Install now</span><output id="now"></output></div>
+        <div><span data-ar="عند الطلب">On demand</span><output id="later"></output></div>
+        <div><span data-ar="الإجمالي">Total</span><output id="total"></output></div>
+      </div>
+      <small data-ar="الأحجام افتراضية ولا تشمل ملفات النماذج. تعديل الخيارات يعطي تقديرًا مخصصًا."
+        >Synthetic sizes exclude model files. Changing components creates a custom estimate.</small
+      >
+    </section>
+    <section id="delta">
+      <h2 data-ar="٢ · احسب نقل البيانات شهريًا">02 · Monthly update traffic</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الحزمة بالميجابايت">Package (MB)</span> <output id="sizeValue"></output
+          ><input id="size" type="range" min="1" max="500" value="80" /></label
+        ><label
+          ><span data-ar="نسبة التغيير">Changed (%)</span> <output id="changeValue"></output
+          ><input id="change" type="range" min="0" max="100" value="8" /></label
+        ><label
+          ><span data-ar="الأجهزة">Devices</span> <output id="devicesValue"></output
+          ><input id="devices" type="range" min="1" max="10000" value="100" /></label
+        ><label
+          ><span data-ar="التحديثات الشهرية">Updates per month</span>
+          <output id="updatesValue"></output
+          ><input id="updates" type="range" min="1" max="30" value="4"
+        /></label>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div><span data-ar="الحزم الكاملة">Full packages</span><output id="full"></output></div>
+        <div>
+          <span data-ar="البيانات المتغيرة">Changed bytes</span><output id="patch"></output>
+        </div>
+        <div><span data-ar="التوفير">Saved</span><output id="saved"></output></div>
+      </div>
+      <small data-ar="لا يشمل التقدير بيانات التحقق ولا إعادة المحاولات."
+        >Assumes a valid base. Excludes metadata and retries.</small
+      >
+    </section>
+    <section id="rollback">
+      <h2 data-ar="٣ · هل يمكن استعادة الإصدار السابق؟">03 · Can we roll back?</h2>
+      <p data-ar="تحقق من التوقيع أولًا، ثم افترض أن الإصدار الجديد فشل في اختبار الاستقرار.">
+        Check the signature first, then assume the activated candidate failed stability checks.
+      </p>
+      <div class="inputs">
+        <label
+          ><input type="checkbox" id="signature" checked /><span data-ar="توقيع الإصدار الجديد صالح"
+            >Valid candidate signature</span
+          ></label
+        ><label
+          ><input type="checkbox" id="unknown" /><span data-ar="عمليات خارجية لم تُحسم نتائجها"
+            >Unresolved external effects</span
+          ></label
+        ><label
+          ><input type="checkbox" id="trusted" checked /><span
+            data-ar="الإصدار السابق موثوق وتم التحقق منه"
+            >Previous build verified and trusted</span
+          ></label
+        ><label
+          ><input type="checkbox" id="compatible" checked /><span
+            data-ar="الإصدار السابق يقرأ البيانات الحالية"
+            >Previous build can read current data</span
+          ></label
+        ><label
+          ><input type="checkbox" id="backup" checked /><span data-ar="تم اختبار الاستعادة"
+            >Restore tested</span
+          ></label
+        ><label
+          ><input type="checkbox" id="writes" checked /><span
+            data-ar="توجد بيانات أحدث من النسخة الاحتياطية"
+            >New writes after backup</span
+          ></label
+        >
+      </div>
+      <div class="stats" aria-live="polite">
+        <div><span data-ar="القرار">Decision</span><output id="verdict"></output></div>
+      </div>
+    </section>
+  </form>
+  <script>
+    let ar = false;
+    const $ = (id) => document.getElementById(id),
+      n = (id) => Number($(id).value),
+      out = (id, v) => ($(id).textContent = v),
+      tx = (en, arabic) => (ar ? arabic : en);
+    document.querySelectorAll("[data-ar]").forEach((e) => (e.dataset.en = e.textContent));
+    const on = (id) => $(id).checked;
+    const plans = {
+      personal: [24, 18, 5, "graph"],
+      connect: [24, 0, 5, ""],
+      server: [0, 18, 5, "pg graph web"],
+      runner: [0, 0, 5, "worker"],
+    };
+    function choose() {
+      const role = $("role").value;
+      for (const id of ["pg", "graph", "web", "ai", "sandbox", "worker"]) {
+        $(id).checked = plans[role][3].split(" ").includes(id);
+        $(id).disabled =
+          (role === "runner" && id === "worker") ||
+          (role === "server" && id === "pg") ||
+          ((role === "runner" || role === "connect") && ["pg", "graph", "web"].includes(id));
+      }
+    }
+    function render() {
+      const [ui, core, cli] = plans[$("role").value];
+      const now = ui + core + cli + 38 * on("pg") + 6 * on("web") + 9 * on("worker");
+      const later = 155 * on("graph") + 75 * on("ai") + 110 * on("sandbox");
+      out(
+        "base",
+        tx(
+          "Desktop " + ui + " · Core " + core + " · CLI " + cli + " MB",
+          "الواجهة " + ui + " · النواة " + core + " · سطر الأوامر " + cli + " م.ب.",
+        ),
+      );
+      for (const [key, value] of Object.entries({ now, later, total: now + later }))
+        out(key, value + tx(" MB", " م.ب."));
+      for (const id of ["size", "change", "devices", "updates"]) out(id + "Value", n(id));
+      const full = (n("size") * n("devices") * n("updates")) / 1000,
+        patch = (full * n("change")) / 100;
+      for (const [key, value] of Object.entries({ full, patch, saved: full - patch }))
+        out(key, Number(value.toFixed(5)) + tx(" GB", " ج.ب."));
+      out(
+        "verdict",
+        !on("signature")
+          ? tx("Reject before activation", "ارفض الإصدار قبل تشغيله")
+          : on("unknown")
+            ? tx("Wait and reconcile effects", "انتظر وتحقق من نتائج العمليات")
+            : !on("trusted")
+              ? tx("Isolate and repair forward", "اعزل الإصدار وأصلحه بتحديث موثوق")
+              : on("compatible")
+                ? tx("Verified binary rollback eligible", "يمكن الرجوع إلى الإصدار الموثوق")
+                : on("backup") && !on("writes")
+                  ? tx(
+                      "Request approval for controlled restore",
+                      "اطلب الموافقة على الاستعادة المنضبطة",
+                    )
+                  : tx(
+                      "Protect writes and repair forward",
+                      "احفظ البيانات وأصلح الخلل بتحديث موثوق",
+                    ),
+      );
+    }
+    $("role").oninput = choose;
+    choose();
+    $("lab").oninput = render;
+    $("reset").onclick = () => {
+      $("lab").reset();
+      choose();
+      render();
+    };
+    $("lang").onclick = () => {
+      ar = !ar;
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.documentElement.lang = ar ? "ar" : "en";
+      $("lang").textContent = ar ? "English" : "العربية";
+      document
+        .querySelectorAll("[data-ar]")
+        .forEach((e) => (e.textContent = e.dataset[ar ? "ar" : "en"]));
+      render();
+    };
+    $("theme").onclick = () => {
+      document.documentElement.style.colorScheme =
+        getComputedStyle(document.documentElement).colorScheme === "dark"
+          ? "light"
+          : getComputedStyle(document.documentElement).colorScheme === "light"
+            ? "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "light"
+              : "dark";
+    };
+    render();
+  </script>
+</html>

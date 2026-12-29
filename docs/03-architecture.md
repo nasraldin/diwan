@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+[Distribution architecture](diwan/distribution.md) · Install units independently with a single authority per component.
+
 [Reliability architecture](diwan/observability.md) · Use independent service supervision and offline diagnostics.
 
 [Communication architecture](diwan/communication.md) · ADR-0042 governs new work. Older REST and WebSocket descriptions below apply only to their named implementations.

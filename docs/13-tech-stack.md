@@ -1,5 +1,7 @@
 # 13 · Tech stack
 
+[Distribution architecture](diwan/distribution-benchmarks.md) · Track transfer, installed and transient size separately.
+
 [Reliability architecture](diwan/telemetry.md) · Use Rust tracing and optional OpenTelemetry export.
 
 [Communication architecture](diwan/communication.md) · Connect streams serve clients and secure outbound WebSockets serve runners.

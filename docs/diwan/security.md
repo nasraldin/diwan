@@ -1,5 +1,7 @@
 # Who authorizes an agent?
 
+[Distribution target](../diwan/distribution-updates.md) · Recheck trust and reconcile active work before version changes.
+
 [Reliability target](../diwan/telemetry.md) · Keep bounded diagnostics private, reuse existing evidence and preserve independent mandatory audit.
 
 [Communication target](../diwan/network-operations.md) · Check session authority independently of heartbeat traffic and bound diagnostics.

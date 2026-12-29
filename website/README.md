@@ -163,3 +163,5 @@ The build copies [the offline network lab](../docs/diwan/visuals/network.html) t
 ## Reliability examples
 
 The build copies [the offline reliability lab](../docs/diwan/visuals/reliability.html) to `reliability-lab.html`. Verify retention, profiles, storage, playbook limits, bundle selection, error budgets and reset in both languages and themes. Inputs are synthetic. The lab cannot inspect devices, apply repairs or transmit reports.
+
+The build copies [the distribution lab](../docs/diwan/visuals/distribution.html) to `distribution-lab.html`. Test role selection, transfer savings and rollback eligibility offline in both languages and themes.

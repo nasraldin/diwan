@@ -1,5 +1,7 @@
 # Diagnosis and bounded self-healing
 
+[Distribution target](../diwan/distribution-updates.md) · Recheck trust and reconcile active work before version changes.
+
 [ADR-0043](../adr/0043-observability.md) · [Evidence](telemetry.md) · [Incidents](reliability-operations.md) · [Authority and reconciliation](network-recovery.md)
 
 ## Stalled work

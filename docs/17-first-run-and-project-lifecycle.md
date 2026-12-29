@@ -1,5 +1,7 @@
 # 17 · First run & project lifecycle
 
+[Distribution architecture](diwan/distribution-migration.md) · Preserve committed work across cutover.
+
 [Reliability architecture](diwan/self-healing.md) · Recover a failed workspace independently of healthy agents.
 
 [Communication architecture](diwan/communication.md) · Select the authority explicitly and enroll outbound.

@@ -171,6 +171,26 @@
 | FR-281 | [Reliability catalogue](../diwan/reliability-registry.md) | Verify OBS-01–48 and reuse existing evidence and ownership. | G1–G6 |
 | FR-282 | [Performance Inspector](../diwan/reliability-benchmarks.md) | Gate changes on overhead, retention, shutdown and twelve p95 budgets. | G2, G6 |
 | FR-283 | [Endurance and chaos](../diwan/reliability-benchmarks.md) | Exercise twenty fault classes and independent 90-day campaigns. | G6 |
+| FR-284 | [Installation planning](../diwan/distribution.md) | Verify bootstrap detection, consent, license and disk checks. | G1, G2 |
+| FR-285 | [Topology and role](../diwan/distribution.md) | Exercise eight roles and seven presets with independent Adaptive limits. | G2 |
+| FR-286 | [Package boundaries](../diwan/distribution.md) | Verify eleven units and supported platform formats. | G1, G6 |
+| FR-287 | [Hosting](../diwan/distribution-deployment.md) | Qualify native, Compose and isolated runner placement. | G4 |
+| FR-288 | [Distributed deployment](../diwan/distribution-deployment.md) | Fence leadership through zone loss and rolling upgrades. | G4 |
+| FR-289 | [OCI and GitOps](../diwan/distribution-deployment.md) | Verify minimal images and a single reconciliation authority. | G3, G4 |
+| FR-290 | [Disconnected supply](../diwan/distribution-deployment.md) | Rehearse complete offline media and client verification on mirror hits. | G3, G6 |
+| FR-291 | [Update policy](../diwan/distribution-updates.md) | Enforce channels, deadlines and ownership without privilege changes. | G3 |
+| FR-292 | [Transactional update](../diwan/distribution-updates.md) | Interrupt all thirteen steps and verify reconstructed bytes. | G4 |
+| FR-293 | [Work continuity](../diwan/distribution-updates.md) | Drain scoped components and reconcile unknown effects before dispatch. | G4 |
+| FR-294 | [Release trust](../diwan/distribution-updates.md) | Reject expired, untrusted and revoked artifacts including rollback. | G3 |
+| FR-295 | [Progressive release](../diwan/distribution-updates.md) | Promote identical digests only with sufficient cohort evidence. | G6 |
+| FR-296 | [Recovery boundaries](../diwan/distribution-migration.md) | Prove data compatibility and write coverage before any restore. | G4 |
+| FR-297 | [Schema evolution](../diwan/distribution-migration.md) | Fence resumable batches and gate destructive contraction. | G4 |
+| FR-298 | [Installation transfer](../diwan/distribution-migration.md) | Verify source fencing, privacy, reenrollment and history integrity. | G3, G4 |
+| FR-299 | [Safe removal](../diwan/distribution-migration.md) | Keep data by default and verify explicit purge scope. | G2, G3 |
+| FR-300 | [Operator features](../diwan/distribution-operations.md) | Test DIST-X1–10 and non-interactive consent behavior. | G2–G6 |
+| FR-301 | [Distribution catalogue](../diwan/distribution-registry.md) | Check DIST-01–48 against canonical owners. | G1–G6 |
+| FR-302 | [Footprint and speed](../diwan/distribution-benchmarks.md) | Measure ten size budgets, thirteen latency targets and idle CPU. | G6 |
+| FR-303 | [Release resilience](../diwan/distribution-benchmarks.md) | Exercise interruptions, scale and 90-day campaigns. | G6 |
 
 > From architecture to tests: which component a feature lives in, which plan and tasks build it, and where its evidence is. Use it to place a task before you start ([AGENTS.md §3](../../AGENTS.md#3-how-to-work)). Sources: the [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-snapshot), the [phase tables](../15-roadmap-and-tasks.md#phase-overview) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). `pnpm check:governance` fails if a platform task has no row here.
 

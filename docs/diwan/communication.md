@@ -1,5 +1,7 @@
 # Communication core and unified API
 
+[Distribution target](../diwan/distribution-updates.md) · Recheck trust and reconcile active work before version changes.
+
 [ADR-0042](../adr/0042-communication.md) · Target · [Events](network-streams.md) · [Recovery](network-recovery.md) · [Operations and CLI](network-operations.md) · [Qualification](network-benchmarks.md)
 
 ![Owner, central server and four runners](visuals/net-fleet.svg)

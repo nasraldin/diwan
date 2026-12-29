@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+[Distribution architecture](diwan/distribution-updates.md) · Check release trust on import, activation and rollback.
+
 [Reliability architecture](diwan/telemetry.md) · Keep bundle preparation separate from permission to send.
 
 [Communication architecture](diwan/network-recovery.md) · Fence stale writers after disconnection.

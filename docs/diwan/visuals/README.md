@@ -1,6 +1,6 @@
 # Visual guide to Diwan
 
-[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–283
+[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–303
 
 Examples use synthetic data except for explicitly labeled exploratory timings. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
 
@@ -75,9 +75,9 @@ A digest highlights accepted work, recoveries, spend and the single outstanding 
 
 ## [Registry distribution](../registries.md#supervisor-views)
 
-![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication and 48 reliability views share authoritative records.](catalogue.svg)
+![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability and 48 distribution views share authoritative records.](catalogue.svg)
 
-36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication and 48 reliability views share authoritative records.
+36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability and 48 distribution views share authoritative records.
 
 ## [Personal presets](../setup.md#choose-a-preset)
 
@@ -494,6 +494,58 @@ Schematic trends at matched load · investigate rising post-idle minima.
 ![Change impact · Agent Productivity widget](obs-impact.svg)
 
 Illustrative merge blocked · frame p95 +15.6% and three retained listeners.
+
+## Try the distribution examples
+
+Open [distribution.html](distribution.html) locally or use `distribution-lab.html` after publication. Compare four representative installations, monthly delta traffic and rollback decisions. The default 80 MB example saves 29.44 GB each month. Try an untrusted candidate and an incompatible schema with newer writes. Reset restores the synthetic inputs. No downloads or device changes occur.
+
+## [What runs on this device?](../distribution.md)
+
+![What runs on this device?](dist-install.svg)
+
+Four example plans · package estimates in the offline lab.
+
+## [A/B activation](../distribution-updates.md)
+
+![A/B activation](dist-slots.svg)
+
+Example · configuration and live data remain outside executable slots.
+
+## [Release expansion](../distribution-updates.md)
+
+![Release expansion](dist-rings.svg)
+
+Cumulative share of 10,000 eligible installations · stop at any failed gate.
+
+## [Fleet Deployment Center](../distribution-deployment.md)
+
+![Fleet Deployment Center](dist-fleet.svg)
+
+100 devices · pause new admissions only where required.
+
+## [One artifact · 1,000 devices](../distribution-deployment.md)
+
+![One artifact · 1,000 devices](dist-mirror.svg)
+
+Identical 80 MB payloads · local distribution still uses LAN bandwidth.
+
+## [Changing the storage contract](../distribution-migration.md)
+
+![Changing the storage contract](dist-schema.svg)
+
+Four release windows · each transition requires verified evidence.
+
+## [Uninstall · Keep Data](../distribution-migration.md)
+
+![Uninstall · Keep Data](dist-remove.svg)
+
+Illustrative ownership review · shared and user-owned paths stay protected.
+
+## [Footprint Inspector](../distribution-benchmarks.md)
+
+![Footprint Inspector](dist-size.svg)
+
+Example · 46.2 MB to 51.8 MB · investigate a 12.1% increase.
 
 ## Maintaining the examples
 

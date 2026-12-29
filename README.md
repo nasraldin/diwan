@@ -199,7 +199,7 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 
 ## Approved platform specifications
 
-[Visual guide with 75 illustrated examples](docs/diwan/visuals/README.md) · [Try the bilingual Posta simulation](docs/diwan/visuals/README.md#try-the-posta-example)
+[Visual guide with 83 illustrated examples](docs/diwan/visuals/README.md) · [Try the bilingual Posta simulation](docs/diwan/visuals/README.md#try-the-posta-example)
 
 [ADR-0038](docs/adr/0038-resources.md) · [Adaptive admission](docs/diwan/resources.md) · [Lifecycle](docs/diwan/resource-lifecycle.md) · [Ten features and CLI](docs/diwan/resource-operations.md) · [48 resource views](docs/diwan/resource-registry.md) · [Performance goals and evidence](docs/diwan/performance.md) · [Interactive resource guide](docs/diwan/visuals/README.md#try-the-resource-examples)
 
@@ -212,6 +212,8 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 [ADR-0042](docs/adr/0042-communication.md) · [Communication and API](docs/diwan/communication.md) · [Recovery](docs/diwan/network-recovery.md) · [Events and transfers](docs/diwan/network-streams.md) · [Profiles and CLI](docs/diwan/network-operations.md) · [48 network views](docs/diwan/network-registry.md) · [Qualification](docs/diwan/network-benchmarks.md) · [Network lab](docs/diwan/visuals/README.md#try-the-network-examples)
 
 [ADR-0043](docs/adr/0043-observability.md) · [Health](docs/diwan/observability.md) · [Telemetry](docs/diwan/telemetry.md) · [Self-healing](docs/diwan/self-healing.md) · [SLOs and CLI](docs/diwan/reliability-operations.md) · [48 reliability views](docs/diwan/reliability-registry.md) · [Performance Inspector](docs/diwan/reliability-benchmarks.md) · [Reliability lab](docs/diwan/visuals/README.md#try-the-reliability-examples)
+
+[ADR-0044](docs/adr/0044-distribution.md) · [Installation](docs/diwan/distribution.md) · [Deployment](docs/diwan/distribution-deployment.md) · [Updates](docs/diwan/distribution-updates.md) · [Migration](docs/diwan/distribution-migration.md) · [Operations](docs/diwan/distribution-operations.md) · [48 distribution views](docs/diwan/distribution-registry.md) · [Release gates](docs/diwan/distribution-benchmarks.md) · [Distribution lab](docs/diwan/visuals/README.md#try-the-distribution-examples)
 
 [Security architecture](docs/diwan/security.md) · [Try device sharing, permissions and isolation](docs/diwan/visuals/README.md#try-the-security-examples)
 
