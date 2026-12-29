@@ -1,5 +1,7 @@
 # Data lifecycle, objects and recovery
 
+[Recovery target](../diwan/recovery-profiles.md) · Keep protection objectives independent of installation and performance settings.
+
 [Distribution target](../diwan/distribution-migration.md) · Require complete write coverage before cutover or recovery.
 
 [Reliability target](../diwan/telemetry.md) · Keep bounded diagnostics private, reuse existing evidence and preserve independent mandatory audit.
@@ -103,11 +105,13 @@ Dry-run migrations with estimated downtime, peak storage, schema checks and a te
 
 Capture database-consistent snapshots with journal watermarks, schema, policy, audit, referenced object versions and separately recoverable keys. Use SQLite online backup facilities rather than copying a live main file alone. For PostgreSQL retain tested base backups and continuous WAL coverage for the requested restore interval. Verify incremental chains and restore to isolation regularly. Apply later deletion and revocation records before serving reads. Fence all prior writers, reconcile uncertain effects and verify active content before opening traffic. Never replay production side effects during restore.
 
-| Deployment | Proposed RPO | Proposed core service RTO |
-|---|---:|---:|
-| Personal | 24 h | 15 min |
-| Personal Pro | 1 h | 15 min |
-| Team Server | 5 min | 30 min |
-| Distributed HA | Under 1 min | 5 min |
+Apply the [six recovery profiles](recovery-profiles.md) to these defaults. Custom requires an explicit validated choice. Minimal and Mission Critical are opt-in. See the [restore procedure](recovery-continuity.md) for selective recovery and [drills](recovery-trust.md) for evidence.
+
+| Deployment | Profile | Proposed RPO | Proposed core service RTO |
+|---|---|---:|---:|
+| Personal Lite, Personal Balanced and Local AI | Standard | 24 h | 15 min |
+| Personal Pro | Enhanced | 1 h | 15 min |
+| Team Server | Business | 5 min | 30 min |
+| Distributed | High Availability | Under 1 min | 5 min |
 
 RPO bounds potential lost time in the declared disaster scenario. RTO measures time to verified essential service. Qualify against hardware, failure domain, object coverage, backup frequency and bandwidth. Report full hydration separately, especially for 10 TB or more. An unavailable backup destination must surface degraded protection.

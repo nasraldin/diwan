@@ -191,6 +191,26 @@
 | FR-301 | [Distribution catalogue](../diwan/distribution-registry.md) | Check DIST-01–48 against canonical owners. | G1–G6 |
 | FR-302 | [Footprint and speed](../diwan/distribution-benchmarks.md) | Measure ten size budgets, thirteen latency targets and idle CPU. | G6 |
 | FR-303 | [Release resilience](../diwan/distribution-benchmarks.md) | Exercise interruptions, scale and 90-day campaigns. | G6 |
+| FR-304 | [Recovery boundaries](../diwan/recovery.md) | Verify twelve responsibilities and independent offline startup. | G1, G2 |
+| FR-305 | [Protected data](../diwan/recovery.md) | Classify P0–P3 and preserve authorized local changes. | G1, G3 |
+| FR-306 | [Backup modes](../diwan/recovery.md) | Exercise twelve modes and reject incomplete dependency chains. | G4 |
+| FR-307 | [Consistent points](../diwan/recovery.md) | Match snapshots, objects and audit cursors before publication. | G1, G4 |
+| FR-308 | [Backup efficiency](../diwan/recovery.md) | Bound compression, streaming and compaction within one protection domain. | G4 |
+| FR-309 | [Destinations](../diwan/recovery.md) | Test adapters, failure independence and 3-2-1-1-0 coverage. | G3, G6 |
+| FR-310 | [Recovery profiles](../diwan/recovery-profiles.md) | Verify six objectives and all seven installation mappings. | G2, G6 |
+| FR-311 | [Site continuity](../diwan/recovery-profiles.md) | Test single authority through failure, partition and return. | G4 |
+| FR-312 | [Backup permissions](../diwan/recovery-trust.md) | Reject unauthorized restore, deletion and cross-user disclosure. | G3 |
+| FR-313 | [Key custody](../diwan/recovery-trust.md) | Recover from independent kit and test rotation and missing keys. | G3 |
+| FR-314 | [Recovery drills](../diwan/recovery-trust.md) | Prove eight exercises, isolation, teardown and overdue visibility. | G3, G6 |
+| FR-315 | [Selective restore](../diwan/recovery-continuity.md) | Recover one project at a covered instant and compare newer work. | G4 |
+| FR-316 | [Progressive recovery](../diwan/recovery-continuity.md) | Admit verified dependencies and measure full hydration separately. | G4 |
+| FR-317 | [Portable agents](../diwan/recovery-continuity.md) | Restore identity and checkpoint with fresh authorization. | G3, G4 |
+| FR-318 | [Effect reconciliation](../diwan/recovery-continuity.md) | Reconcile missing deployment outcomes and canonical charges. | G4 |
+| FR-319 | [Recovery Center](../diwan/recovery-operations.md) | Test DR-X1–10, readiness blockers and shared CLI plans. | G2–G5 |
+| FR-320 | [Recovery catalogue](../diwan/recovery-registry.md) | Check DR-01–48 against canonical sources. | G1–G6 |
+| FR-321 | [Adaptive backup](../diwan/recovery-benchmarks.md) | Reserve journal capacity and measure all eleven resource gates. | G4, G6 |
+| FR-322 | [Scale and endurance](../diwan/recovery-benchmarks.md) | Exercise 10 GB through 100 TB and 90 days of mixed operation. | G6 |
+| FR-323 | [Disaster qualification](../diwan/recovery-benchmarks.md) | Exercise twenty fault cases and eight release blockers. | G6 |
 
 > From architecture to tests: which component a feature lives in, which plan and tasks build it, and where its evidence is. Use it to place a task before you start ([AGENTS.md §3](../../AGENTS.md#3-how-to-work)). Sources: the [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-snapshot), the [phase tables](../15-roadmap-and-tasks.md#phase-overview) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). `pnpm check:governance` fails if a platform task has no row here.
 

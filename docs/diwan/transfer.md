@@ -1,5 +1,7 @@
 # Checkpoint and transfer protocol
 
+[Recovery target](../diwan/recovery-continuity.md) · Fence obsolete writers and reconcile uncertain effects before replay.
+
 [Communication target](../diwan/network-recovery.md) · Reconcile effects before retry, check authority on delegation and reject late generations.
 
 [Model handoff and accounting fixture](ai-economics.md) · ADR-0040

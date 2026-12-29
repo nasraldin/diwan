@@ -1,5 +1,7 @@
 # From untrusted input to a permitted effect
 
+[Recovery target](../diwan/recovery-trust.md) · Enforce current deletion and revocation records before restored reads.
+
 [Reliability target](../diwan/telemetry.md) · Keep bounded diagnostics private, reuse existing evidence and preserve independent mandatory audit.
 
 [Provider-aware context and cache isolation](ai-context.md) · ADR-0040

@@ -1,6 +1,6 @@
 # Visual guide to Diwan
 
-[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–303
+[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–323
 
 Examples use synthetic data except for explicitly labeled exploratory timings. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
 
@@ -75,9 +75,9 @@ A digest highlights accepted work, recoveries, spend and the single outstanding 
 
 ## [Registry distribution](../registries.md#supervisor-views)
 
-![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability and 48 distribution views share authoritative records.](catalogue.svg)
+![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution and 48 recovery views share authoritative records.](catalogue.svg)
 
-36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability and 48 distribution views share authoritative records.
+36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution and 48 recovery views share authoritative records.
 
 ## [Personal presets](../setup.md#choose-a-preset)
 
@@ -546,6 +546,76 @@ Illustrative ownership review · shared and user-owned paths stay protected.
 ![Footprint Inspector](dist-size.svg)
 
 Example · 46.2 MB to 51.8 MB · investigate a 12.1% increase.
+
+## Try the recovery examples
+
+Open [recovery.html](recovery.html) locally or use `recovery-lab.html` after publication. Compare retention and compression, move the timeline across 14:35, select six profiles, change device pressure, disconnect the off-site store and rehearse a deployment with an uncertain result. Reset restores all synthetic inputs. No device inspection, network, credential access or production effects.
+
+## [Recovery Orchestrator](../recovery.md)
+
+![Recovery Orchestrator](dr-engine.svg)
+
+Native Rust · independent of the desktop, network, model and graph.
+
+## [Recovery priorities](../recovery.md)
+
+![Recovery priorities](dr-priority.svg)
+
+Preserve unique data first · promote dependencies of active work.
+
+## [Seven days · 84% less space](../recovery.md)
+
+![Seven days · 84% less space](dr-storage.svg)
+
+100 GB base · 2 GB daily change · cumulative GB before compression.
+
+## [Storage destinations](../recovery.md)
+
+![Storage destinations](dr-destinations.svg)
+
+Check capabilities per adapter · keep failure domains independent.
+
+## [Hosting and recovery sites](../recovery-profiles.md)
+
+![Hosting and recovery sites](dr-sites.svg)
+
+Each row shows a different failure domain and recovery path.
+
+## [Offline recovery kit](../recovery-trust.md)
+
+![Offline recovery kit](dr-kit.svg)
+
+Keep separately from the primary machine and backup copies.
+
+## [Progressive restore · 10 TB](../recovery-continuity.md)
+
+![Progressive restore · 10 TB](dr-progress.svg)
+
+Illustrative progress · verified work can resume before archive hydration.
+
+## [Task Recovery Center](../recovery-continuity.md)
+
+![Task Recovery Center](dr-tasks.svg)
+
+Illustrative progress before failure · independently evaluate each task.
+
+## [Posta · Recovery Diff Viewer](../recovery-continuity.md)
+
+![Posta · Recovery Diff Viewer](dr-diff.svg)
+
+Current to yesterday at 14:30 · preserve newer changes for review.
+
+## [Recovery Center · Team Server](../recovery-operations.md)
+
+![Recovery Center · Team Server](dr-center.svg)
+
+Illustrative off-site disconnection · local protection continues.
+
+## [Posta · Recovery timeline](../recovery-continuity.md)
+
+![Posta · Recovery timeline](dr-timeline.svg)
+
+Example · compare the final 86 minutes before deciding what to merge.
 
 ## Maintaining the examples
 

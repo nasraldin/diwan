@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 388" role="img" aria-labelledby="title note">
+<title id="title">Seven days · 84% less space</title>
+<desc id="note">100 GB base · 2 GB daily change · cumulative GB before compression</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="388" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">Seven days · 84% less space</text>
+<text x="450" y="69" class="small" text-anchor="middle">100 GB base · 2 GB daily change · cumulative GB before compression</text>
+<rect x="60" y="276.4" width="36" height="26.6" rx="4" style="fill:#5889df;stroke:none"/>
+<text x="78" y="267.4" class="small" text-anchor="middle">100</text>
+<rect x="104" y="276.4" width="36" height="26.6" rx="4" style="fill:#159989;stroke:none"/>
+<text x="122" y="267.4" class="small" text-anchor="middle">100</text>
+<text x="100" y="329" class="small" text-anchor="middle">Day 1</text>
+<rect x="176" y="249.8" width="36" height="53.2" rx="4" style="fill:#5889df;stroke:none"/>
+<text x="194" y="240.8" class="small" text-anchor="middle">200</text>
+<rect x="220" y="275.868" width="36" height="27.132" rx="4" style="fill:#159989;stroke:none"/>
+<text x="238" y="266.868" class="small" text-anchor="middle">102</text>
+<text x="216" y="329" class="small" text-anchor="middle">Day 2</text>
+<rect x="292" y="223.2" width="36" height="79.80000000000001" rx="4" style="fill:#5889df;stroke:none"/>
+<text x="310" y="214.2" class="small" text-anchor="middle">300</text>
+<rect x="336" y="275.336" width="36" height="27.664" rx="4" style="fill:#159989;stroke:none"/>
+<text x="354" y="266.336" class="small" text-anchor="middle">104</text>
+<text x="332" y="329" class="small" text-anchor="middle">Day 3</text>
+<rect x="408" y="196.6" width="36" height="106.4" rx="4" style="fill:#5889df;stroke:none"/>
+<text x="426" y="187.6" class="small" text-anchor="middle">400</text>
+<rect x="452" y="274.804" width="36" height="28.196" rx="4" style="fill:#159989;stroke:none"/>
+<text x="470" y="265.804" class="small" text-anchor="middle">106</text>
+<text x="448" y="329" class="small" text-anchor="middle">Day 4</text>
+<rect x="524" y="170.0" width="36" height="133.0" rx="4" style="fill:#5889df;stroke:none"/>
+<text x="542" y="161.0" class="small" text-anchor="middle">500</text>
+<rect x="568" y="274.272" width="36" height="28.728" rx="4" style="fill:#159989;stroke:none"/>
+<text x="586" y="265.272" class="small" text-anchor="middle">108</text>
+<text x="564" y="329" class="small" text-anchor="middle">Day 5</text>
+<rect x="640" y="143.39999999999998" width="36" height="159.60000000000002" rx="4" style="fill:#5889df;stroke:none"/>
+<text x="658" y="134.39999999999998" class="small" text-anchor="middle">600</text>
+<rect x="684" y="273.74" width="36" height="29.26" rx="4" style="fill:#159989;stroke:none"/>
+<text x="702" y="264.74" class="small" text-anchor="middle">110</text>
+<text x="680" y="329" class="small" text-anchor="middle">Day 6</text>
+<rect x="756" y="116.79999999999998" width="36" height="186.20000000000002" rx="4" style="fill:#5889df;stroke:none"/>
+<text x="774" y="107.79999999999998" class="small" text-anchor="middle">700</text>
+<rect x="800" y="273.20799999999997" width="36" height="29.792" rx="4" style="fill:#159989;stroke:none"/>
+<text x="818" y="264.20799999999997" class="small" text-anchor="middle">112</text>
+<text x="796" y="329" class="small" text-anchor="middle">Day 7</text>
+<rect x="219" y="350" width="18" height="16" rx="4" style="fill:#5889df;stroke:none"/>
+<text x="308" y="364" class="small" text-anchor="middle">Full · 700 GB</text>
+<rect x="447" y="350" width="18" height="16" rx="4" style="fill:#159989;stroke:none"/>
+<text x="566" y="364" class="small" text-anchor="middle">Incremental · 112 GB</text>
+</svg>

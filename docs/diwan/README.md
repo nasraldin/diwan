@@ -6,7 +6,7 @@ A project should keep moving when a contributor leaves, a laptop sleeps or a pro
 
 ## Start with one task
 
-[Visual guide with 83 illustrated examples](visuals/README.md) · [Try the bilingual Posta simulation](visuals/README.md#try-the-posta-example)
+[Visual guide with 94 illustrated examples](visuals/README.md) · [Try the bilingual Posta simulation](visuals/README.md#try-the-posta-example)
 
 [ADR-0038](../adr/0038-resources.md) · [Adaptive admission](resources.md) · [Lifecycle](resource-lifecycle.md) · [Ten features and CLI](resource-operations.md) · [48 resource views](resource-registry.md) · [Performance goals and evidence](performance.md) · [Interactive resource guide](visuals/README.md#try-the-resource-examples)
 
@@ -21,6 +21,8 @@ A project should keep moving when a contributor leaves, a laptop sleeps or a pro
 [ADR-0043](../adr/0043-observability.md) · [Health](observability.md) · [Telemetry](telemetry.md) · [Self-healing](self-healing.md) · [SLOs and CLI](reliability-operations.md) · [48 reliability views](reliability-registry.md) · [Performance Inspector](reliability-benchmarks.md) · [Reliability lab](visuals/README.md#try-the-reliability-examples)
 
 [ADR-0044](../adr/0044-distribution.md) · [Installation](distribution.md) · [Deployment](distribution-deployment.md) · [Updates](distribution-updates.md) · [Migration](distribution-migration.md) · [Operations](distribution-operations.md) · [48 distribution views](distribution-registry.md) · [Release gates](distribution-benchmarks.md) · [Distribution lab](visuals/README.md#try-the-distribution-examples)
+
+[ADR-0045](../adr/0045-recovery.md) · [Backup](recovery.md) · [Profiles and HA](recovery-profiles.md) · [Keys and drills](recovery-trust.md) · [Continuity](recovery-continuity.md) · [Recovery Center](recovery-operations.md) · [48 recovery views](recovery-registry.md) · [Benchmark](recovery-benchmarks.md) · [Recovery lab](visuals/README.md#try-the-recovery-examples)
 
 [Security architecture](security.md) · [Try device sharing, permissions and isolation](visuals/README.md#try-the-security-examples)
 
@@ -60,4 +62,4 @@ Keep coding workspaces, visual workflows and team operations as independent modu
 
 ## Keeping decisions
 
-Record each new agreement in the owning specification, link the requirement and verification task, and state what remains open. Supersede structural decisions through an ADR. Preserve contrary evidence and previous releases. A screen, experiment, proposal or benchmark target cannot establish shipping status. Old numbered contracts and compatibility plans apply only where compatible with ADR-0033 as amended by ADR-0034 through ADR-0044.
+Record each new agreement in the owning specification, link the requirement and verification task, and state what remains open. Supersede structural decisions through an ADR. Preserve contrary evidence and previous releases. A screen, experiment, proposal or benchmark target cannot establish shipping status. Old numbered contracts and compatibility plans apply only where compatible with ADR-0033 as amended by ADR-0034 through ADR-0045.

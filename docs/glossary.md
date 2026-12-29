@@ -1,5 +1,7 @@
 # Glossary · المصطلحات
 
+[Recovery architecture](diwan/recovery-profiles.md) · RPO limits the potential loss window for a declared failure. RTO measures disruption through verified essential service.
+
 [Distribution architecture](diwan/distribution-updates.md) · Update authority means the sole controller permitted to replace an installed component. A slot holds one executable revision independently of project data.
 
 [Reliability architecture](diwan/observability.md) · Liveness means responsive. Readiness means eligible to accept work. Progress requires evidence specific to the current phase.

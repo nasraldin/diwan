@@ -167,3 +167,17 @@ Roll out by component and cohort. Stop expansion on budget breach. Disable optio
 | G4 | Interrupt staging, runner handoff, schema changes and fleet rollout. Reconcile receipts and writes before resuming. |
 | G5 | Use reviewed, sanitized installation failures to improve advice without widening grants. |
 | G6 | Publish per-target [qualification](distribution-benchmarks.md), disconnected restore drills and endurance evidence before promotion. |
+
+## Recovery evidence across gates
+
+[ADR-0045](../adr/0045-recovery.md) · DIW-1024 · FR-304–323
+
+| Gate | Required evidence |
+|---|---|
+| G0 | Preserve the Compose baseline, independent digest, server key recovery fixture and sequential snapshot gap. |
+| G1 | Validate component ownership, manifest closure, stable cursors, scoped retention and DR-01–48. |
+| G2 | Test six profile defaults and overrides, bilingual plans, independent Recovery and CLI parity. |
+| G3 | Deny revoked grants, cross-tenant data and production egress. Verify key custody, purge protection and independent approvals. |
+| G4 | Rehearse interrupted capture, selective restore, host loss, fencing, external effects and controlled failback. |
+| G5 | Keep recovery guidance explainable offline. Share only approved sanitized drill findings. |
+| G6 | Publish [benchmark evidence](recovery-benchmarks.md), measured profile coverage, drill freshness and scale limits before enabling guarantees. |

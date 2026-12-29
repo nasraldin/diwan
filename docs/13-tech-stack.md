@@ -1,5 +1,7 @@
 # 13 · Tech stack
 
+[Recovery architecture](diwan/recovery-benchmarks.md) · Separate service recovery time from hydration.
+
 [Distribution architecture](diwan/distribution-benchmarks.md) · Track transfer, installed and transient size separately.
 
 [Reliability architecture](diwan/telemetry.md) · Use Rust tracing and optional OpenTelemetry export.

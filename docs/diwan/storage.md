@@ -1,5 +1,7 @@
 # Diwan Storage Engine
 
+[Recovery target](../diwan/recovery.md) · Require coordinated capture and verified object coverage.
+
 [Distribution target](../diwan/distribution-migration.md) · Require complete write coverage before cutover or recovery.
 
 [Reliability target](../diwan/telemetry.md) · Keep bounded diagnostics private, reuse existing evidence and preserve independent mandatory audit.

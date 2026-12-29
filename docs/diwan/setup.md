@@ -1,5 +1,7 @@
 # Install Diwan and choose a starting configuration
 
+[Recovery target](../diwan/recovery-profiles.md) · Keep protection objectives independent of installation and performance settings.
+
 [Distribution target](../diwan/distribution.md) · Keep device role separate from preset and startup policy.
 
 [Reliability target](../diwan/observability.md) · Keep lifecycle, liveness, readiness and trust separate. Assign one restart owner per component.

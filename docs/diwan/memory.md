@@ -1,5 +1,7 @@
 # Shared intelligence and organizational memory
 
+[Recovery target](../diwan/recovery-trust.md) · Enforce current deletion and revocation records before restored reads.
+
 [Reliability target](../diwan/self-healing.md) · Protect state, preserve unrelated work and verify progress before closing a recovery.
 
 [Context assembly and original evidence](retrieval.md) · ADR-0039

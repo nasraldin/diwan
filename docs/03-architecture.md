@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+[Recovery architecture](diwan/recovery.md) · Use one verified recovery boundary across participating stores.
+
 [Distribution architecture](diwan/distribution.md) · Install units independently with a single authority per component.
 
 [Reliability architecture](diwan/observability.md) · Use independent service supervision and offline diagnostics.

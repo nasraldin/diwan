@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+[Recovery architecture](diwan/recovery-trust.md) · Isolate drills and separate key custody from backup storage.
+
 [Distribution architecture](diwan/distribution-updates.md) · Check release trust on import, activation and rollback.
 
 [Reliability architecture](diwan/telemetry.md) · Keep bundle preparation separate from permission to send.

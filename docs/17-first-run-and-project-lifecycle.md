@@ -1,5 +1,7 @@
 # 17 · First run & project lifecycle
 
+[Recovery architecture](diwan/recovery-profiles.md) · Show validated recovery objectives during setup.
+
 [Distribution architecture](diwan/distribution-migration.md) · Preserve committed work across cutover.
 
 [Reliability architecture](diwan/self-healing.md) · Recover a failed workspace independently of healthy agents.

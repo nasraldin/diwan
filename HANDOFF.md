@@ -2,6 +2,8 @@
 
 ## Done
 
+[ADR-0045](docs/adr/0045-recovery.md) covers FR-304–323, six profiles, 48 views, ten features and [six offline exercises](docs/diwan/visuals/README.md#try-the-recovery-examples). DIW-1024 tracks implementation, live consistency and disaster qualification. The beta still uses sequential dumps.
+
 [ADR-0044](docs/adr/0044-distribution.md) records FR-284–303, 48 distribution views, ten operator features and [three simulations](docs/diwan/visuals/README.md#try-the-distribution-examples). DIW-1023 tracks implementation and qualification. Beta updates remain manual.
 
 [ADR-0043](docs/adr/0043-observability.md) records FR-264–283, six diagnostic profiles, seven recovery modes, 48 views, ten features and [six simulations](docs/diwan/visuals/README.md#try-the-reliability-examples). DIW-1022 tracks delivery and calibration. DIW-1017 retains the run-history investigation.

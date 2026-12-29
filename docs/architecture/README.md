@@ -19,7 +19,7 @@
 | What happens during a network partition? | [Stop and revoke](../diwan/security-operations.md#stop-and-revoke) |
 
 
-[Visual guide with 83 illustrated examples](../diwan/visuals/README.md) · [Try the bilingual Posta simulation](../diwan/visuals/README.md#try-the-posta-example)
+[Visual guide with 94 illustrated examples](../diwan/visuals/README.md) · [Try the bilingual Posta simulation](../diwan/visuals/README.md#try-the-posta-example)
 
 [ADR-0038](../adr/0038-resources.md) · [Adaptive admission](../diwan/resources.md) · [Lifecycle](../diwan/resource-lifecycle.md) · [Ten features and CLI](../diwan/resource-operations.md) · [48 resource views](../diwan/resource-registry.md) · [Performance goals and evidence](../diwan/performance.md) · [Interactive resource guide](../diwan/visuals/README.md#try-the-resource-examples)
 
@@ -34,6 +34,8 @@
 [ADR-0043](../adr/0043-observability.md) · [Health](../diwan/observability.md) · [Telemetry](../diwan/telemetry.md) · [Self-healing](../diwan/self-healing.md) · [SLOs and CLI](../diwan/reliability-operations.md) · [48 reliability views](../diwan/reliability-registry.md) · [Performance Inspector](../diwan/reliability-benchmarks.md) · [Reliability lab](../diwan/visuals/README.md#try-the-reliability-examples)
 
 [ADR-0044](../adr/0044-distribution.md) · [Installation](../diwan/distribution.md) · [Deployment](../diwan/distribution-deployment.md) · [Updates](../diwan/distribution-updates.md) · [Migration](../diwan/distribution-migration.md) · [Operations](../diwan/distribution-operations.md) · [48 distribution views](../diwan/distribution-registry.md) · [Release gates](../diwan/distribution-benchmarks.md) · [Distribution lab](../diwan/visuals/README.md#try-the-distribution-examples)
+
+[ADR-0045](../adr/0045-recovery.md) · [Backup](../diwan/recovery.md) · [Profiles and HA](../diwan/recovery-profiles.md) · [Keys and drills](../diwan/recovery-trust.md) · [Continuity](../diwan/recovery-continuity.md) · [Recovery Center](../diwan/recovery-operations.md) · [48 recovery views](../diwan/recovery-registry.md) · [Benchmark](../diwan/recovery-benchmarks.md) · [Recovery lab](../diwan/visuals/README.md#try-the-recovery-examples)
 
 [Security architecture](../diwan/security.md) · [Try device sharing, permissions and isolation](../diwan/visuals/README.md#try-the-security-examples)
 

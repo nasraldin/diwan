@@ -1,5 +1,7 @@
 # Deployment
 
+[Recovery target](../diwan/recovery.md) · Require coordinated capture and verified object coverage.
+
 [Distribution target](../diwan/distribution-deployment.md) · For hosting Diwan itself, follow the installation owner and fleet plan.
 
 [Reliability target](../diwan/observability.md) · Keep lifecycle, liveness, readiness and trust separate. Assign one restart owner per component.

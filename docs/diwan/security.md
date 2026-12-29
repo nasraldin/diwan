@@ -1,5 +1,7 @@
 # Who authorizes an agent?
 
+[Recovery target](../diwan/recovery-trust.md) · Enforce current deletion and revocation records before restored reads.
+
 [Distribution target](../diwan/distribution-updates.md) · Recheck trust and reconcile active work before version changes.
 
 [Reliability target](../diwan/telemetry.md) · Keep bounded diagnostics private, reuse existing evidence and preserve independent mandatory audit.

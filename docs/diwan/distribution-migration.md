@@ -1,5 +1,7 @@
 # Protecting data during change
 
+[Recovery target](../diwan/recovery-continuity.md) · Fence obsolete writers and reconcile uncertain effects before replay.
+
 [ADR-0044](../adr/0044-distribution.md) · Target · [Storage authority](storage.md) · [Update decision](distribution-updates.md)
 
 ## Recovery before every update

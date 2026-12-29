@@ -1,5 +1,7 @@
 # Storage operations and client parity
 
+[Recovery target](../diwan/recovery.md) · Require coordinated capture and verified object coverage.
+
 [ADR-0039](../adr/0039-storage.md) · FR-200–201 · [Lifecycle](data-lifecycle.md) · [Simulator](visuals/README.md#try-the-storage-examples)
 
 ## Ten features

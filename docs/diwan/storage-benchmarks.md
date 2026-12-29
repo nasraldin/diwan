@@ -1,5 +1,7 @@
 # Storage qualification
 
+[Recovery target](../diwan/recovery-benchmarks.md) · Reserve journal capacity and measure recovery overhead separately.
+
 [ADR-0039](../adr/0039-storage.md) · FR-203 · [Performance protocol](performance.md) · [Delivery gates](delivery.md#storage-evidence-across-gates)
 
 ## Exploratory SQLite evidence

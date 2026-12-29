@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 412" role="img" aria-labelledby="title note">
+<title id="title">Hosting and recovery sites</title>
+<desc id="note">Each row shows a different failure domain and recovery path</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="412" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">Hosting and recovery sites</text>
+<text x="450" y="69" class="small" text-anchor="middle">Each row shows a different failure domain and recovery path</text>
+<path d="M158 135H742"/>
+<rect x="23.0" y="101" width="270" height="68" class="a" rx="12"/>
+<text x="158" y="129" class="bold" text-anchor="middle">Personal</text>
+<text x="158" y="153" class="small" text-anchor="middle">Laptop · SQLite</text>
+<rect x="315.0" y="101" width="270" height="68" class="a" rx="12"/>
+<text x="450" y="129" class="bold" text-anchor="middle">External SSD</text>
+<text x="450" y="153" class="small" text-anchor="middle">Local recovery</text>
+<rect x="607.0" y="101" width="270" height="68" class="a" rx="12"/>
+<text x="742" y="129" class="bold" text-anchor="middle">Off-site</text>
+<text x="742" y="153" class="small" text-anchor="middle">Optional encrypted copy</text>
+<path d="M158 236H742"/>
+<rect x="23.0" y="202" width="270" height="68" class="b" rx="12"/>
+<text x="158" y="230" class="bold" text-anchor="middle">Team Server</text>
+<text x="158" y="254" class="small" text-anchor="middle">Core and PostgreSQL</text>
+<rect x="315.0" y="202" width="270" height="68" class="b" rx="12"/>
+<text x="450" y="230" class="bold" text-anchor="middle">Backup server</text>
+<text x="450" y="254" class="small" text-anchor="middle">Independent host</text>
+<rect x="607.0" y="202" width="270" height="68" class="b" rx="12"/>
+<text x="742" y="230" class="bold" text-anchor="middle">Off-site</text>
+<text x="742" y="254" class="small" text-anchor="middle">Immutable copies</text>
+<path d="M158 337H742"/>
+<rect x="23.0" y="303" width="270" height="68" class="p" rx="12"/>
+<text x="158" y="331" class="bold" text-anchor="middle">Distributed HA</text>
+<text x="158" y="355" class="small" text-anchor="middle">Zone A · primary</text>
+<rect x="315.0" y="303" width="270" height="68" class="p" rx="12"/>
+<text x="450" y="331" class="bold" text-anchor="middle">Zone B</text>
+<text x="450" y="355" class="small" text-anchor="middle">Qualified standby</text>
+<rect x="607.0" y="303" width="270" height="68" class="p" rx="12"/>
+<text x="742" y="331" class="bold" text-anchor="middle">Recovery site</text>
+<text x="742" y="355" class="small" text-anchor="middle">WAL and object versions</text>
+</svg>

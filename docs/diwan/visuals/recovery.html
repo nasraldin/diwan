@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diwan · Recovery lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#eef3f6, #0d131c);
+      --card: light-dark(white, #161e29);
+      --fg: light-dark(#192839, #f0f5fa);
+      --sub: light-dark(#475b71, #b1bdcf);
+      --line: light-dark(#ccd7e0, #354354);
+      --accent: light-dark(#006a60, #67dcc2);
+      --hint: light-dark(#e4f6f1, #123932);
+    }
+    body {
+      margin: auto;
+      max-width: 980px;
+      padding: 24px 16px 70px;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    strong {
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      margin: 28px 0 2px;
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+    p,
+    small {
+      color: var(--sub);
+      margin: 5px 0 12px;
+    }
+    section {
+      margin-top: 16px;
+      padding: clamp(16px, 3vw, 26px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--accent);
+      min-width: 0;
+    }
+    button,
+    select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--card);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    button:hover {
+      background: var(--hint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .inputs,
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    input[type="range"],
+    select {
+      width: 100%;
+      margin: 8px 0 0;
+    }
+    label {
+      display: block;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    output {
+      color: var(--fg);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats div {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stats output {
+      font-size: 20px;
+      display: block;
+    }
+    @media (max-width: 540px) {
+      header {
+        font-size: 14px;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .stats div:last-child {
+        grid-column: auto;
+      }
+      .stats output {
+        font-size: 19px;
+      }
+    }
+  </style>
+  <header>
+    <strong>DIWAN / ديوان</strong>
+    <nav>
+      <button id="lang">العربية</button><button id="theme" data-ar="المظهر">Theme</button
+      ><button id="reset" data-ar="إعادة ضبط">Reset</button>
+    </nav>
+  </header>
+  <h1 data-ar="مختبر استعادة ديوان">Recovery lab</h1>
+  <p data-ar="محاكاة محلية ببيانات افتراضية. لا تقرأ أي ملفات ولا تتصل بخدمات خارجية.">
+    Offline simulations with synthetic data. No files or services are accessed.
+  </p>
+  <form id="lab" onsubmit="return false;">
+    <section id="space">
+      <h2 data-ar="١ · تخطيط التخزين">01 · Storage planner</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="البيانات بالجيجابايت">Data (GB)</span> <output id="sizeVal"></output
+          ><input type="range" min="10" max="2000" value="100" id="size" /></label
+        ><label
+          ><span data-ar="التغيير اليومي ٪">Daily change (%)</span> <output id="changeVal"></output
+          ><input type="range" min="1" max="30" value="2" id="change" /></label
+        ><label
+          ><span data-ar="أيام الاحتفاظ">Retention days</span> <output id="daysVal"></output
+          ><input type="range" min="7" max="365" value="30" id="days" /></label
+        ><label
+          ><span data-ar="توفير الضغط ٪">Compression saving (%)</span>
+          <output id="compressionVal"></output
+          ><input type="range" min="0" max="80" value="30" id="compression" /></label
+        ><label
+          ><span data-ar="الوجهات">Destinations</span> <output id="copiesVal"></output
+          ><input type="range" min="1" max="3" value="2" id="copies"
+        /></label>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div>
+          <span data-ar="نسخ كاملة يومية (GB)">Daily full (GB)</span><output id="full"></output>
+        </div>
+        <div>
+          <span data-ar="نسخة وتغييرات (GB)">Base and increments (GB)</span
+          ><output id="inc"></output>
+        </div>
+        <div><span data-ar="التوفير">Saved</span><output id="saved"></output></div>
+      </div>
+    </section>
+    <p data-ar="تقدير لنسخة أساسية واحدة، دون سجلات الاستعادة والمساحة المؤقتة.">
+      One base. Excludes logs, scratch space and periodic full sets.
+    </p>
+    <section id="timeline">
+      <h2 data-ar="٢ · عطل بوستا الساعة 14:35">02 · Posta incident at 14:35</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الدقائق بعد الظهر">Minutes after noon</span>
+          <output id="minuteVal"></output
+          ><input type="range" min="0" max="240" value="154" id="minute" /></label
+        ><label
+          ><span data-ar="النطاق">Scope</span
+          ><select id="scope">
+            <option value="0" data-ar="بوستا">Posta</option>
+            <option value="1" data-ar="وكيل واحد">One agent</option>
+            <option value="2" data-ar="النظام بالكامل">Whole system</option>
+          </select></label
+        >
+      </div>
+      <div class="stats" aria-live="polite">
+        <div><span data-ar="الوقت المختار">Selected</span><output id="time"></output></div>
+        <div><span data-ar="دقائق للمراجعة">Minutes to review</span><output id="gap"></output></div>
+        <div><span data-ar="المشاريع">Projects</span><output id="affected"></output></div>
+        <div>
+          <span data-ar="معاينة معزولة">Isolated preview</span><output id="decision"></output>
+        </div>
+      </div>
+    </section>
+    <section id="profiles">
+      <h2 data-ar="٣ · أهداف الحماية">03 · Protection objectives</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="مستوى الحماية">Recovery profile</span
+          ><select id="profile">
+            <option value="0" data-ar="الحد الأدنى">Minimal</option>
+            <option value="1" selected data-ar="قياسي">Standard</option>
+            <option value="2" data-ar="معزز">Enhanced</option>
+            <option value="3" data-ar="أعمال">Business</option>
+            <option value="4" data-ar="توافر عالٍ">High Availability</option>
+            <option value="5" data-ar="مهام حرجة">Mission Critical</option>
+          </select></label
+        >
+      </div>
+      <div class="stats" aria-live="polite">
+        <div><span data-ar="نافذة الفقد">RPO</span><output id="rpo"></output></div>
+        <div><span data-ar="عودة الخدمة">Core RTO</span><output id="rto"></output></div>
+        <div>
+          <span data-ar="التكلفة النسبية من ٥">Relative cost of 5</span><output id="cost"></output>
+        </div>
+        <div><span data-ar="المتطلبات">Requirement</span><output id="strategy"></output></div>
+      </div>
+    </section>
+    <p data-ar="الأهداف مشروطة باختبار نطاق الأعطال. الصفر يخص الكتابات المؤكدة المشمولة فقط.">
+      Targets require qualification. Zero applies only to covered acknowledged writes in the tested
+      failure domain.
+    </p>
+    <section id="scheduler">
+      <h2 data-ar="٤ · جدولة النسخ">04 · Adaptive scheduler</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="حمل الجهاز ٪">Device load (%)</span> <output id="loadVal"></output
+          ><input type="range" min="0" max="100" value="35" id="load" /></label
+        ><label
+          ><input type="checkbox" id="battery" /><span data-ar="على البطارية"
+            >On battery</span
+          ></label
+        ><label
+          ><input type="checkbox" id="urgent" /><span data-ar="خطر تجاوز هدف الحماية"
+            >RPO at risk</span
+          ></label
+        >
+      </div>
+      <div class="stats" aria-live="polite">
+        <div>
+          <span data-ar="ميجابايت في الثانية">Illustrative MB per second</span
+          ><output id="speed"></output>
+        </div>
+        <div>
+          <span data-ar="دقائق لنسخ 10 GB">Minutes for 10 GB</span><output id="eta"></output>
+        </div>
+        <div>
+          <span data-ar="النقل الاختياري">Optional transfer</span><output id="action"></output>
+        </div>
+      </div>
+    </section>
+    <p data-ar="معادلة توضيحية فقط. تُحجز موارد مستقلة للسجلات الحرجة.">
+      Illustrative formula only. Critical journals have separate reservations.
+    </p>
+    <section id="center">
+      <h2 data-ar="٥ · مركز الاستعادة للأعمال">05 · Recovery Center · Business</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="العرض">View</span
+          ><select id="tab">
+            <option value="0" data-ar="ملخص">Overview</option>
+            <option value="1" data-ar="النسخ">Backups</option>
+            <option value="2" data-ar="الاستعادة">Recovery</option>
+          </select></label
+        ><label
+          ><span data-ar="تصفية النسخ">Backup filter</span
+          ><select id="project">
+            <option value="0" data-ar="الكل">All</option>
+            <option value="1" data-ar="بوستا">Posta</option>
+            <option value="2" data-ar="مرسى">Marsa</option>
+            <option value="3" data-ar="ديوان">Diwan</option>
+          </select></label
+        ><label
+          ><input type="checkbox" id="disconnect" /><span data-ar="قطع الاتصال بالتخزين الخارجي"
+            >Disconnect off-site storage</span
+          ></label
+        >
+      </div>
+      <div class="stats" aria-live="polite">
+        <div>
+          <span data-ar="الحماية الخارجية">Off-site health</span><output id="health"></output>
+        </div>
+        <div><span data-ar="التفاصيل">Details</span><output id="details"></output></div>
+      </div>
+    </section>
+    <section id="drill">
+      <h2 data-ar="٦ · انقطاع أثناء النشر">06 · Deployment interrupted</h2>
+      <div class="inputs">
+        <label
+          ><input type="checkbox" id="fenced" /><span data-ar="مُنع الخادم القديم من الكتابة"
+            >Old writer fenced</span
+          ></label
+        ><label
+          ><input type="checkbox" id="policy" /><span data-ar="تم التحقق من السياسة الحالية"
+            >Current policy verified</span
+          ></label
+        ><label
+          ><span data-ar="دليل المزوّد">Provider evidence</span
+          ><select id="receipt">
+            <option value="0" data-ar="غير معلوم">Unknown</option>
+            <option value="1" data-ar="مكتمل">Completed</option>
+            <option value="2" data-ar="لم يُنفّذ">Proven absent</option>
+          </select></label
+        ><label
+          ><input type="checkbox" id="permit" /><span data-ar="إعادة التنفيذ مصرح بها"
+            >Replay authorized</span
+          ></label
+        >
+      </div>
+      <div class="stats" aria-live="polite">
+        <div><span data-ar="الخطوة الآمنة">Next safe step</span><output id="verdict"></output></div>
+      </div>
+    </section>
+  </form>
+  <script>
+    let ar = false;
+    const $ = (id) => document.getElementById(id),
+      n = (id) => Number($(id).value),
+      out = (id, v) => ($(id).textContent = v),
+      tx = (en, arabic) => (ar ? arabic : en);
+    document.querySelectorAll("[data-ar]").forEach((e) => (e.dataset.en = e.textContent));
+    const on = (id) => $(id).checked;
+    function render() {
+      for (const id of ["size", "change", "days", "compression", "copies", "minute", "load"])
+        out(id + "Val", n(id));
+      const base = n("size") * n("copies") * (1 - n("compression") / 100),
+        full = base * n("days"),
+        inc = base * (1 + (n("change") * (n("days") - 1)) / 100);
+      out("full", full.toFixed(2));
+      out("inc", inc.toFixed(2));
+      out(
+        "saved",
+        ((1 - inc / full) * 100).toFixed(1) + "% · " + ((full - inc) / 1000).toFixed(2) + " TB",
+      );
+      const m = n("minute");
+      out("time", 12 + Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0"));
+      out("gap", 240 - m);
+      out("affected", n("scope") === 2 ? 12 : 1);
+      out(
+        "decision",
+        m < 155 ? tx("Before incident", "قبل العطل") : tx("Includes incident", "يشمل العطل"),
+      );
+      const i = n("profile");
+      out("rpo", ["24 h", "24 h", "1 h", "5 min", "< 1 min", "0*"][i]);
+      out("rto", ["60 min", "15 min", "15 min", "30 min", "5 min", "< 1 min"][i]);
+      out("cost", [1, 2, 3, 3, 4, 5][i]);
+      out(
+        "strategy",
+        tx(
+          [
+            "Local daily",
+            "Daily and pre-change",
+            "Hourly",
+            "Continuous logs",
+            "Ready standby",
+            "Synchronous replication",
+          ][i],
+          [
+            "محلي يومي",
+            "يومي وقبل التغييرات",
+            "كل ساعة",
+            "سجلات مستمرة",
+            "خادم احتياطي جاهز",
+            "تكرار متزامن",
+          ][i],
+        ),
+      );
+      const speed =
+        n("load") >= 90
+          ? on("urgent")
+            ? 5
+            : 0
+          : Math.round((100 - n("load")) * 1.5 * (on("battery") ? 0.25 : 1));
+      out("speed", speed);
+      out("eta", speed ? (10000 / speed / 60).toFixed(1) : "—");
+      out(
+        "action",
+        !speed
+          ? tx("Paused", "متوقف مؤقتًا")
+          : speed < 40
+            ? tx("Throttled", "سرعة محدودة")
+            : tx("Running", "جارٍ"),
+      );
+      out(
+        "health",
+        on("disconnect")
+          ? tx(
+              "47 min · Overdue. Alert owner. Local backups continue.",
+              "٤٧ دقيقة · تجاوز الهدف. تنبيه المسؤول واستمرار النسخ المحلي.",
+            )
+          : tx("2 min · Protected", "دقيقتان · ضمن الهدف"),
+      );
+      $("project").disabled = n("tab") !== 1;
+      const sets = ["Posta · 1.2 GB + 42.6 GB", "Marsa · 420 MB + 16.8 GB", "Diwan · 2.8 GB"];
+      out(
+        "details",
+        [
+          tx(
+            "286.4 GB protected · 94.8 GB stored · Drill 3 days ago",
+            "بيانات محمية 286.4 GB · المخزّن 94.8 GB · تجربة منذ ٣ أيام",
+          ),
+          sets[n("project") - 1] || sets.join(" · "),
+          "4:12 + 0:38 + 0:12 + 0:24 = 5:26",
+        ][n("tab")],
+      );
+      out(
+        "verdict",
+        !on("fenced")
+          ? tx("Hold writes until fenced", "أوقف الكتابة حتى عزل الخادم السابق")
+          : !on("policy")
+            ? tx("Keep data sealed", "امنع الوصول حتى التحقق")
+            : !n("receipt")
+              ? tx(
+                  "Hold deployment and reconcile. Continue independent work.",
+                  "تحقق من نتيجة النشر مع استمرار المهام المستقلة.",
+                )
+              : n("receipt") === 1
+                ? tx("Record once. Do not deploy again.", "سجّل النتيجة مرة واحدة دون إعادة النشر.")
+                : on("permit")
+                  ? tx("Fresh lease, same effect key", "تفويض جديد بنفس معرّف العملية")
+                  : tx("Request authorization", "اطلب التفويض"),
+      );
+    }
+    $("lab").oninput = render;
+    $("reset").onclick = () => {
+      $("lab").reset();
+
+      render();
+    };
+    $("lang").onclick = () => {
+      ar = !ar;
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.documentElement.lang = ar ? "ar" : "en";
+      $("lang").textContent = ar ? "English" : "العربية";
+      document
+        .querySelectorAll("[data-ar]")
+        .forEach((e) => (e.textContent = e.dataset[ar ? "ar" : "en"]));
+      render();
+    };
+    $("theme").onclick = () => {
+      document.documentElement.style.colorScheme =
+        getComputedStyle(document.documentElement).colorScheme === "dark"
+          ? "light"
+          : getComputedStyle(document.documentElement).colorScheme === "light"
+            ? "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "light"
+              : "dark";
+    };
+    render();
+  </script>
+</html>

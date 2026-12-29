@@ -1,5 +1,7 @@
 # Hosting Diwan and distributing packages
 
+[Recovery target](../diwan/recovery-profiles.md) · Keep protection objectives independent of installation and performance settings.
+
 [ADR-0044](../adr/0044-distribution.md) · Target · For projects managed by Diwan see [project releases](../platform/deployment-and-releases.md).
 
 ## Placement and scaling
