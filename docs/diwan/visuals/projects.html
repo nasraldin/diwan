@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diwan · Project lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#eef3f6, #0d131c);
+      --card: light-dark(white, #161e29);
+      --fg: light-dark(#192839, #f0f5fa);
+      --sub: light-dark(#475b71, #b1bdcf);
+      --line: light-dark(#ccd7e0, #354354);
+      --accent: light-dark(#006a60, #67dcc2);
+      --hint: light-dark(#e4f6f1, #123932);
+    }
+    body {
+      margin: auto;
+      max-width: 980px;
+      padding: 24px 16px 70px;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    strong {
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      margin: 28px 0 2px;
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+    p,
+    small {
+      color: var(--sub);
+      margin: 5px 0 12px;
+    }
+    section {
+      margin-top: 16px;
+      padding: clamp(16px, 3vw, 26px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--accent);
+      min-width: 0;
+    }
+    button,
+    select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--card);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    button:hover {
+      background: var(--hint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .inputs,
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    input[type="range"],
+    select {
+      width: 100%;
+      margin: 8px 0 0;
+    }
+    label {
+      display: block;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    output {
+      color: var(--fg);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats div {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stats output {
+      font-size: 20px;
+      display: block;
+    }
+    @media (max-width: 540px) {
+      header {
+        font-size: 14px;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .stats div:last-child {
+        grid-column: auto;
+      }
+      .stats output {
+        font-size: 19px;
+      }
+    }
+    #cards div {
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+    }
+    output {
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <header>
+    <strong>DIWAN / ديوان</strong>
+    <nav>
+      <button id="lang">العربية</button><button id="theme" data-ar="المظهر">Theme</button
+      ><button id="reset" data-ar="إعادة ضبط">Reset</button>
+    </nav>
+  </header>
+  <h1 data-ar="مختبر إدارة المشاريع">Project lab</h1>
+  <p data-ar="أمثلة محلية دون عمليات Git فعلية أو موافقات حقيقية أو قياسات أداء.">
+    Offline fixtures. No live Git actions, real approvals or performance measurements.
+  </p>
+  <form id="lab" onsubmit="return false;">
+    <section id="task">
+      <h2 data-ar="٠١ · تجديد رمز الدخول">01 · POS-142 / OAuth refresh</h2>
+      <p>Atlas · Runner 03 · Posta · PR #184</p>
+      <label
+        ><input id="integration" type="checkbox" /><span data-ar="نجاح اختبارات التكامل"
+          >Integration tests passed</span
+        ></label
+      >
+      <label
+        ><input id="security" type="checkbox" /><span data-ar="موافقة أمنية مستقلة"
+          >Independent security approval</span
+        ></label
+      >
+      <label
+        ><span data-ar="التفاصيل">Inspect</span
+        ><select id="detail">
+          <option value="0" data-ar="المعايير">Criteria</option>
+          <option value="1" data-ar="المستودع">Git</option>
+          <option value="2" data-ar="الميزانية">Budget</option>
+          <option value="3" data-ar="التاريخ">History</option>
+        </select></label
+      >
+      <p id="summary"></p>
+      <div class="stats">
+        <div>
+          <span data-ar="المعايير المثبتة">Verified criteria</span><output id="verified"></output>
+        </div>
+        <div><span data-ar="المراجعة">Review</span><output id="eligible"></output></div>
+      </div>
+    </section>
+    <section id="board">
+      <h2 data-ar="٠٢ · لوحة بوستا / مثال مستقل">02 · Posta board / separate fixture</h2>
+      <label
+        ><span data-ar="العرض">Projection</span
+        ><select id="view">
+          <option value="0" data-ar="لوحة">Board</option>
+          <option value="1" data-ar="جدول">Table</option>
+          <option value="2" data-ar="أحمال العمل">Workload</option>
+        </select></label
+      >
+      <div class="stats" id="cards"></div>
+      <div class="row">
+        <button type="button" id="advance" data-ar="نقل المهمة ١٤٣ بأدلتها">
+          Advance POS-143 with evidence</button
+        ><button type="button" id="restart" data-ar="إعادة اللوحة">Reset board</button>
+      </div>
+    </section>
+    <section id="conflict">
+      <h2 data-ar="٠٣ · توقع التعارض">03 · Overlap prediction</h2>
+      <p dir="ltr">Atlas · auth.rs / refresh_token() <br />Nour · <span id="file"></span></p>
+      <label
+        ><input id="parallel" type="checkbox" checked /><span data-ar="تنفيذ متوازٍ"
+          >Parallel attempts</span
+        ></label
+      ><label
+        ><input id="shared" type="checkbox" checked /><span data-ar="نفس الدالة"
+          >Same function</span
+        ></label
+      ><label
+        ><input id="contract" type="checkbox" /><span data-ar="تعديل عقد الواجهة"
+          >API contract change</span
+        ></label
+      ><label
+        ><input id="schema" type="checkbox" /><span data-ar="ترحيل مشترك"
+          >Shared migration</span
+        ></label
+      >
+      <div class="stats">
+        <div><span data-ar="الخطة">Plan</span><output id="resolution"></output></div>
+      </div>
+    </section>
+    <section id="queue">
+      <h2 data-ar="٠٤ · اختبار التغييرات المجمعة">04 · Combined candidates</h2>
+      <label
+        ><span data-ar="أول تركيبة فاشلة">First failing combination</span
+        ><select id="fail">
+          <option value="0" data-ar="A + B">A + B</option>
+          <option value="1" data-ar="A">A</option>
+          <option value="2" data-ar="A + B + C">A + B + C</option>
+          <option value="3" data-ar="نجاح الكل">All pass</option>
+        </select></label
+      >
+      <label
+        ><input id="drift" type="checkbox" /><span data-ar="تغيّر الفرع المستهدف بعد الاختبار"
+          >Target changed after testing</span
+        ></label
+      ><label
+        ><input id="review" type="checkbox" checked /><span data-ar="الموافقات سارية"
+          >Approvals still valid</span
+        ></label
+      ><label
+        ><input id="depends" type="checkbox" /><span data-ar="التغيير الثالث يعتمد على الثاني"
+          >C requires B</span
+        ></label
+      >
+      <p id="decision" role="status"></p>
+      <div class="stats">
+        <div><span data-ar="main + A">main + A</span><output id="qa"></output></div>
+        <div><span data-ar="main + A + B">main + A + B</span><output id="qb"></output></div>
+        <div><span data-ar="main + A + B + C">main + A + B + C</span><output id="qc"></output></div>
+      </div>
+    </section>
+    <section id="storage">
+      <h2 data-ar="٠٥ · تقدير المساحة داخل نطاق ثقة واحد">05 · Disk estimate / one trust domain</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="المنفذون">Builders</span> <output id="workersVal"></output
+          ><input type="range" id="workers" min="1" max="100" value="20" step="1" /></label
+        ><label
+          ><span data-ar="التاريخ بالجيجابايت">History GB</span> <output id="historyVal"></output
+          ><input type="range" id="history" min="0.5" max="20" value="2" step="0.5" /></label
+        ><label
+          ><span data-ar="ملفات العمل بالجيجابايت">Checkout GB</span> <output id="treeVal"></output
+          ><input type="range" id="tree" min="0.5" max="10" value="1" step="0.5" /></label
+        ><label
+          ><span data-ar="التبعيات بالجيجابايت">Dependencies GB</span> <output id="depsVal"></output
+          ><input type="range" id="deps" min="0.5" max="20" value="4" step="0.5" /></label
+        ><label
+          ><span data-ar="النسبة القابلة للمشاركة">Shareable %</span> <output id="shareVal"></output
+          ><input type="range" id="share" min="0" max="100" value="80" step="5"
+        /></label>
+      </div>
+      <div class="stats">
+        <div><span data-ar="نسخ مستقلة">Clones</span><output id="full"></output></div>
+        <div><span data-ar="مساحة مُدارة">Managed</span><output id="managed"></output></div>
+        <div><span data-ar="التوفير">Savings</span><output id="saving"></output></div>
+      </div>
+    </section>
+    <section id="profiles">
+      <h2 data-ar="٠٦ · إعداد التنفيذ">06 · Execution profile</h2>
+      <label
+        ><span data-ar="الإعداد">Preset</span
+        ><select id="profile">
+          <option value="0" data-ar="متوازن">Balanced</option>
+          <option value="1" data-ar="شخصي">Personal</option>
+          <option value="2" data-ar="متوازٍ">Parallel</option>
+          <option value="3" data-ar="الجودة أولاً">Quality First</option>
+          <option value="4" data-ar="محكوم">Governed</option>
+          <option value="5" data-ar="ذاتي">Autonomous</option>
+        </select></label
+      >
+      <p data-ar="حدود وتغطية مراجعة توضيحية. تظل قيود المهمة والصلاحيات سارية.">
+        Illustrative ceilings and review coverage. Mission limits and permissions still apply.
+      </p>
+      <div class="stats">
+        <div><span data-ar="المنفذون">Builders</span><output id="builders"></output></div>
+        <div><span data-ar="المراجعون">Reviewers</span><output id="reviewers"></output></div>
+        <div><span data-ar="المرشحون">Candidates</span><output id="candidates"></output></div>
+        <div><span data-ar="جاهزة لكل منفذ">Ready / worker</span><output id="ready"></output></div>
+        <div><span data-ar="الدمج">Merge</span><output id="policy"></output></div>
+      </div>
+    </section>
+    <section id="solutions">
+      <h2 data-ar="٠٧ · مقارنة الحلول المستقلة">07 · Compare independent solutions</h2>
+      <label
+        ><span data-ar="الترتيب">Ranking</span
+        ><select id="focus">
+          <option value="0" data-ar="متوازن">Balanced</option>
+          <option value="1" data-ar="السرعة">Speed</option>
+          <option value="2" data-ar="الجودة">Quality</option>
+          <option value="3" data-ar="التكلفة">Cost</option>
+        </select></label
+      >
+      <p
+        data-ar="الدرجات بالترتيب للسرعة والجودة وكفاءة الذاكرة وكفاءة التكلفة. تُستبعد الحلول الراسبة قبل الترتيب."
+      >
+        Scores in order of speed, quality, memory efficiency and cost efficiency. Exclude failures
+        before ranking.
+      </p>
+      <label
+        ><input id="gate0" type="checkbox" checked /><span
+          data-ar="Atlas · 94 / 82 / 90 / 74 · اجتاز"
+          >Atlas · 94 / 82 / 90 / 74 · Passed</span
+        ></label
+      ><label
+        ><input id="gate1" type="checkbox" checked /><span
+          data-ar="Nour · 85 / 97 / 83 / 80 · اجتاز"
+          >Nour · 85 / 97 / 83 / 80 · Passed</span
+        ></label
+      ><label
+        ><input id="gate2" type="checkbox" checked /><span
+          data-ar="Omar · 78 / 86 / 95 / 98 · اجتاز"
+          >Omar · 78 / 86 / 95 / 98 · Passed</span
+        ></label
+      >
+      <div class="stats">
+        <div><span data-ar="ترتيب المؤهلين">Eligible ranking</span><output id="rank"></output></div>
+      </div>
+    </section>
+  </form>
+  <script>
+    let ar = false;
+    const $ = (id) => document.getElementById(id),
+      n = (id) => Number($(id).value),
+      out = (id, v) => ($(id).textContent = v),
+      tx = (en, arabic) => (ar ? arabic : en);
+    document.querySelectorAll("[data-ar]").forEach((e) => (e.dataset.en = e.textContent));
+    const on = (id) => $(id).checked;
+    let stage;
+    function resetState() {
+      stage = 0;
+    }
+    resetState();
+    $("advance").onclick = () => {
+      stage = Math.min(3, stage + 1);
+      render();
+    };
+    $("restart").onclick = () => {
+      resetState();
+      render();
+    };
+    function board() {
+      const states = tx(
+        ["Ready", "In progress", "Review", "Done"],
+        ["جاهزة", "قيد التنفيذ", "المراجعة", "اكتملت"],
+      );
+      const tasks = [
+        ["142", "Atlas", 1],
+        ["143", "Nour", stage],
+        ["144", "Omar", 2],
+        ["145", "Rana", 3],
+        ["146", "Atlas", 0],
+        ["147", "Hadi", 1],
+      ];
+      const cards = $("cards");
+      cards.replaceChildren();
+      const add = (name, body) => {
+        let item = document.createElement("div"),
+          label = document.createElement("strong");
+        label.textContent = name;
+        item.append(label, "\n" + body);
+        cards.append(item);
+      };
+      if (n("view") === 0)
+        states.forEach((state, i) =>
+          add(
+            state,
+            tasks
+              .filter((t) => t[2] === i)
+              .map((t) => "POS-" + t[0] + " · " + t[1])
+              .join("\n") || "—",
+          ),
+        );
+      if (n("view") === 1)
+        tasks.forEach(([id, who, st]) => add("POS-" + id, who + " · " + states[st]));
+      if (n("view") === 2)
+        for (const who of new Set(tasks.map((t) => t[1])))
+          add(who, tasks.filter((t) => t[1] === who && t[2] < 3).length + tx(" active", " نشطة"));
+      $("advance").disabled = stage === 3;
+    }
+    function render() {
+      document.querySelectorAll('input[type="range"]').forEach((e) => out(e.id + "Val", e.value));
+      const verified = 3 + Number(on("integration")) + Number(on("security"));
+      out("verified", verified + " / 5");
+      out(
+        "eligible",
+        verified === 5
+          ? tx("Ready for queue checks", "جاهزة لفحوصات الدمج")
+          : tx("Pending", "معلقة"),
+      );
+      out(
+        "summary",
+        [
+          tx(
+            "Refresh, provider errors and race protection verified",
+            "تم التحقق من التجديد وأخطاء المزود ومنع التسابق",
+          ),
+          "diwan/POS-142-oauth-refresh → main · +218 / −64",
+          "$3.42 / $10 · $6.58 " + tx("left", "متبقي"),
+          tx(
+            "Created → Assigned → Worktree → Commit → Tests",
+            "إنشاء ← إسناد ← مساحة عمل ← تسجيل ← اختبار",
+          ),
+        ][n("detail")],
+      );
+      board();
+      out("file", on("shared") ? "auth.rs / refresh_token()" : "login.tsx / LoginForm()");
+      out(
+        "resolution",
+        on("schema")
+          ? tx("Review migration order", "راجع ترتيب الترحيل")
+          : on("contract")
+            ? tx("Verify API compatibility", "تحقق من توافق الواجهة")
+            : !on("parallel")
+              ? tx("Sequence and refresh base", "تنفيذ متتابع وتحديث الأساس")
+              : on("shared")
+                ? tx("Split ownership or sequence", "قسّم المسؤولية أو رتّب التنفيذ")
+                : tx("Parallel eligible", "التوازي متاح"),
+      );
+      const fail = [1, 0, 2, 3][n("fail")];
+      for (const [i, id] of ["qa", "qb", "qc"].entries())
+        out(
+          id,
+          on("drift")
+            ? tx("Stale", "قديمة")
+            : i < fail
+              ? tx("Passed", "نجح")
+              : i === fail
+                ? tx("Failed", "فشل")
+                : tx("Rebuild", "إعادة بناء"),
+        );
+      out(
+        "decision",
+        on("drift")
+          ? tx("Rebuild from current base", "أعد البناء على الأساس الحالي")
+          : !on("review")
+            ? tx("Hold for approval", "انتظر الموافقة")
+            : fail === 3
+              ? tx("Eligible for final verification", "مؤهلة للتحقق النهائي")
+              : fail === 1
+                ? on("depends")
+                  ? tx("Hold B and dependent C", "تعليق الثاني والثالث التابع له")
+                  : tx("Hold B and retest A + C", "تعليق الثاني وإعادة اختبار الأول والثالث")
+                : fail === 0
+                  ? tx("Hold A and re-evaluate successors", "تعليق الأول وتقييم التغييرات التالية")
+                  : tx("Hold C and preserve verified prefix", "تعليق الثالث وحفظ النتائج السليمة"),
+      );
+      const N = n("workers"),
+        H = n("history"),
+        W = n("tree"),
+        D = n("deps"),
+        f = n("share") / 100,
+        full = N * (H + W + D),
+        managed = H + N * W + D * (f + N * (1 - f));
+      out("full", full.toFixed(1) + " GB");
+      out("managed", managed.toFixed(1) + " GB");
+      out("saving", ((1 - managed / full) * 100).toFixed(1) + "%");
+      const profile = n("profile");
+      ["builders", "reviewers", "candidates", "ready"].forEach((k, i) =>
+        out(
+          k,
+          [
+            [5, 1, 2, 3],
+            [2, 1, 1, 2],
+            [16, 2, 4, 5],
+            [4, 2, 1, 3],
+            [8, 2, 2, 3],
+            [8, 1, 3, 5],
+          ][profile][i],
+        ),
+      );
+      out(
+        "policy",
+        tx(
+          ["Policy", "Manual", "Policy", "Strict", "Organization", "Delegated"],
+          ["السياسة", "يدوي", "السياسة", "صارم", "المؤسسة", "تفويض"],
+        )[profile],
+      );
+      const weights = [
+        [30, 35, 20, 15],
+        [60, 20, 15, 5],
+        [15, 65, 15, 5],
+        [10, 20, 20, 50],
+      ][n("focus")];
+      const scores = [
+        [94, 82, 90, 74],
+        [85, 97, 83, 80],
+        [78, 86, 95, 98],
+      ]
+        .map((m, i) => ({ i, v: m.reduce((a, x, j) => a + x * weights[j], 0) / 100 }))
+        .filter((t) => on("gate" + t.i))
+        .sort((a, b) => b.v - a.v);
+      out(
+        "rank",
+        scores.map((t) => ["Atlas", "Nour", "Omar"][t.i] + " " + t.v.toFixed(2)).join(" · ") ||
+          tx("No eligible solution", "لا حلول مؤهلة"),
+      );
+    }
+    $("lab").oninput = render;
+    $("reset").onclick = () => {
+      $("lab").reset();
+      resetState();
+      render();
+    };
+    $("lang").onclick = () => {
+      ar = !ar;
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.documentElement.lang = ar ? "ar" : "en";
+      $("lang").textContent = ar ? "English" : "العربية";
+      document
+        .querySelectorAll("[data-ar]")
+        .forEach((e) => (e.textContent = e.dataset[ar ? "ar" : "en"]));
+      render();
+    };
+    $("theme").onclick = () => {
+      document.documentElement.style.colorScheme =
+        getComputedStyle(document.documentElement).colorScheme === "dark"
+          ? "light"
+          : getComputedStyle(document.documentElement).colorScheme === "light"
+            ? "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "light"
+              : "dark";
+    };
+    render();
+  </script>
+</html>

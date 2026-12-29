@@ -1,5 +1,7 @@
 # Conversation history and context
 
+[Project target](project-integration.md) · Preserve revisions and require fresh combined evidence before integration.
+
 [Sessions](sessions.md) · [Memory](memory.md) · [Storage](storage.md) · [Context exercise](visuals/README.md#try-the-session-examples)
 
 ## Typed content blocks

@@ -199,7 +199,7 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 
 ## Approved platform specifications
 
-[Visual guide with 127 illustrated examples](docs/diwan/visuals/README.md) · [Try the bilingual Posta simulation](docs/diwan/visuals/README.md#try-the-posta-example)
+[Visual guide with 139 illustrated examples](docs/diwan/visuals/README.md) · [Try the bilingual Posta simulation](docs/diwan/visuals/README.md#try-the-posta-example)
 
 [ADR-0038](docs/adr/0038-resources.md) · [Adaptive admission](docs/diwan/resources.md) · [Lifecycle](docs/diwan/resource-lifecycle.md) · [Ten features and CLI](docs/diwan/resource-operations.md) · [48 resource views](docs/diwan/resource-registry.md) · [Performance goals and evidence](docs/diwan/performance.md) · [Interactive resource guide](docs/diwan/visuals/README.md#try-the-resource-examples)
 
@@ -222,6 +222,8 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 [ADR-0047](docs/adr/0047-workspace.md) · [Design system](docs/diwan/ui-design.md) · [Agent packages](docs/diwan/ui-packages.md) · [Live switching](docs/diwan/ui-runtime.md) · [12 features](docs/diwan/ui-operations.md) · [48 UI views](docs/diwan/ui-registry.md) · [Benchmark](docs/diwan/ui-benchmarks.md) · [Workspace lab](docs/diwan/visuals/README.md#try-the-workspace-examples)
 
 [ADR-0048](docs/adr/0048-sessions.md) · [Sessions](docs/diwan/sessions.md) · [Chat](docs/diwan/session-chat.md) · [Streams](docs/diwan/session-streams.md) · [Terminal](docs/diwan/session-terminal.md) · [Recovery](docs/diwan/session-recovery.md) · [12 features and 6 profiles](docs/diwan/session-operations.md) · [48 session views](docs/diwan/session-registry.md) · [Benchmark](docs/diwan/session-benchmarks.md) · [Session lab](docs/diwan/visuals/README.md#try-the-session-examples)
+
+[ADR-0049](docs/adr/0049-projects.md) · [Projects and boards](docs/diwan/projects.md) · [Git](docs/diwan/project-git.md) · [Worktrees](docs/diwan/project-worktrees.md) · [Conflicts](docs/diwan/project-conflicts.md) · [Integration](docs/diwan/project-integration.md) · [12 features and 6 profiles](docs/diwan/project-operations.md) · [48 project views](docs/diwan/project-registry.md) · [Benchmark](docs/diwan/project-benchmarks.md) · [Project lab](docs/diwan/visuals/README.md#try-the-project-examples)
 
 [Security architecture](docs/diwan/security.md) · [Try device sharing, permissions and isolation](docs/diwan/visuals/README.md#try-the-security-examples)
 

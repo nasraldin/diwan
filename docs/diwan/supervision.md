@@ -1,5 +1,7 @@
 # Running a project for weeks
 
+[Project target](projects.md) · Keep task state independent of views and reserve eligible work transactionally.
+
 [Session target](session-recovery.md) · Distinguish live reattachment from verified reconstruction. Hold unresolved effects.
 
 [Identity target](../diwan/identity-administration.md) · Revoke only affected grants and reconcile outstanding work before reassignment.

@@ -1,5 +1,7 @@
 # 17 · First run & project lifecycle
 
+[Project architecture](diwan/project-git.md) · The Git setup flow applies to repository-backed work. Other projects skip Git provisioning. Verify all repository bindings independently.
+
 [Session architecture](diwan/session-recovery.md) · Show host availability before detaching.
 
 [Workspace architecture](diwan/ui-operations.md) · Preselect Majlis independently of installation presets.
@@ -42,7 +44,7 @@ Screens: [S12 First run](screens/S12-onboarding.md) · [S14 Workspace overview](
 | L2 | **Security steps never go through AI.** Owner account, passwords, passkeys, tokens and secrets are entered in plain forms only. |
 | L3 | **Wizard ends inside the product.** Only what is needed to create the owner and first workspace is a wizard; everything else is a resumable checklist in the workspace. |
 | L4 | **Diwan owns the project lifecycle.** It creates or imports the repository, configures it, clones it to every machine that needs it and manages branches, PRs/MRs and merges. |
-| L5 | **Your main clone is yours.** Agents never write to it; they work in per-task worktrees within verified execution boundaries. |
+| L5 | **Your main clone is yours.** Agents never write to it; they work in per-attempt worktrees within verified execution boundaries. |
 | L6 | **Show what will happen before it happens.** Every provisioning step is listed on a Review screen and then executed visibly, step by step, retryable. |
 
 ## 2. Journey overview
@@ -163,7 +165,7 @@ Default `~/Diwan` (configurable per machine). Layout:
 ├─ <Workspace>/                 # one folder per workspace (slug, e.g. Home, Work)
 │  └─ <project-slug>/           # MAIN CLONE — yours; agents never write here
 ├─ .diwan/
-│  ├─ worktrees/<project-slug>/<TASK-KEY>-<slug>/   # one Git worktree per task, separate from isolation
+│  ├─ worktrees/<project>/<repo>/<attempt>/          # one worktree per writing attempt, separate from isolation
 │  ├─ logs/<project-slug>/<run-id>.log
 │  ├─ cache/                    # adapter caches, templates
 │  ├─ outbox/<run-id>/          # run events not yet stored by the server (survives restarts)
@@ -172,7 +174,7 @@ Default `~/Diwan` (configurable per machine). Layout:
 
 Rules:
 - The main clone always tracks the default branch and is fast-forwarded after merges; Diwan never leaves it dirty. If the user has local changes there, Diwan does not touch it and shows "Main clone has local changes — Diwan will not update it until clean".
-- Worktrees are created from the main clone's object store (cheap), deleted after merge/close (configurable retention: 7 days for failed tasks).
+- Use a managed repository per trust domain. Inspect ownership, leases, dirty files, unpushed commits and retention before [cleanup](diwan/project-worktrees.md).
 - Workspace folder renamed → Diwan moves folders and updates git worktree metadata.
 
 ### C2 · Machines
@@ -245,14 +247,14 @@ When the dispatcher assigns a run to a machine that lacks the project, the runne
 ### 6.5 What Diwan manages afterwards
 | Concern | Diwan behaviour |
 |---|---|
-| Branches | One per task: `diwan/<KEY>-<slug>` (e.g. `diwan/AJR-142-cancel-booking`); deleted after merge |
+| Branches | Short-lived task or candidate refs under [branch policy](diwan/project-git.md). Verify cleanup eligibility. |
 | PR / MR | Opened by the workflow; title `<KEY> <title>`; body with criteria checklist + evidence; labels |
 | Reviews | Reviewer agent posts PR/MR review; CI status ingested via webhooks |
-| Merge | Via host API when policy allows or you approve; squash by default (configurable) |
-| Main clone | Fast-forwarded after each merge on every machine |
+| Merge | Via [verified integration](diwan/project-integration.md) after all required gates, including applicable approvals |
+| Main clone | Refresh managed refs. Leave user checkouts and edits untouched. |
 | Drift | Daily check of branch protection, webhooks, labels; **repo.drift_detected** notification with *Fix* |
-| Local-only projects | Branches local; review in Diwan diff view; merge = fast-forward/squash on the main clone |
-| Archive | Project archived → runs stop, worktrees removed, clones kept (optional delete), host repo untouched unless you choose archive on host |
+| Local-only projects | Branches local; review in Diwan diff view; verify integration on a managed target ref |
+| Archive | Project archived → drain runs and inspect worktrees for safe reclamation, clones kept (optional delete), host repo untouched unless you choose archive on host |
 
 ### 6.6 GitHub vs GitLab vs Local mapping
 | Concept | GitHub | GitLab | Local only |

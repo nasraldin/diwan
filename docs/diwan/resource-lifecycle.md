@@ -1,5 +1,7 @@
 # Bounded execution, memory and rendering
 
+[Project target](project-benchmarks.md) · Compare fixed visible work and account separately for Git processes and disk.
+
 [Session target](session-streams.md) · Commit contiguous authorized deltas and bound presentation independently of execution.
 
 [Workspace target](ui-runtime.md) · Preserve scoped state and cursors through live activation and release obsolete resources.

@@ -1,5 +1,7 @@
 # Who authorizes an agent?
 
+[Project target](project-worktrees.md) · Protect the personal checkout and isolate each writing attempt.
+
 [Session target](session-terminal.md) · Require independent terminal grants. A shared agent grants no shell access.
 
 [Workspace target](ui-packages.md) · Install declarative data only. Review new behavior independently.

@@ -1,5 +1,7 @@
 # Supervisors, delegated work and recovery
 
+[Project target](project-worktrees.md) · Protect the personal checkout and isolate each writing attempt.
+
 [Session target](session-terminal.md) · Require independent terminal grants. A shared agent grants no shell access.
 
 [Workspace target](ui-operations.md) · Preserve independent style preferences across devices, memberships and installation presets.

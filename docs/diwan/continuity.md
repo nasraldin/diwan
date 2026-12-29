@@ -1,5 +1,7 @@
 # Recovery, handover and operator visibility
 
+[Project target](project-integration.md) · Preserve revisions and require fresh combined evidence before integration.
+
 [Session target](session-recovery.md) · Distinguish live reattachment from verified reconstruction. Hold unresolved effects.
 
 [Workspace target](ui-runtime.md) · Preserve scoped state and cursors through live activation and release obsolete resources.

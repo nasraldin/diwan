@@ -173,3 +173,5 @@ The build copies [the identity lab](../docs/diwan/visuals/identity.html) to `ide
 The build copies [the workspace lab](../docs/diwan/visuals/workspace.html) to `workspace-lab.html`. Test private installation, switching, tokens, routing and recovery offline in English and Arabic.
 
 The build copies [the session lab](../docs/diwan/visuals/sessions.html) to `sessions-lab.html`. Exercise all eight offline scenarios in English and Arabic.
+
+The build copies [the project lab](../docs/diwan/visuals/projects.html) to `projects-lab.html`. Test seven bilingual offline examples including stale integration and candidate exclusion.

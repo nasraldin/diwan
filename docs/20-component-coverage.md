@@ -1,5 +1,7 @@
 # 19 · Component coverage and screen ownership
 
+[Project architecture](diwan/projects.md) · Exercise board parity across styles and input methods.
+
 [Session architecture](diwan/session-operations.md) · Test Session Center parity.
 
 [Workspace architecture](diwan/ui-design.md) · Verify every required action across styles and devices.

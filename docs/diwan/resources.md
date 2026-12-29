@@ -1,5 +1,7 @@
 # Resource management and admission
 
+[Project target](project-worktrees.md) · Protect the personal checkout and isolate each writing attempt.
+
 [Session target](session-benchmarks.md) · Compare fixed visible work across histories and measure runner costs separately.
 
 [Workspace target](ui-benchmarks.md) · Measure staging peaks, latency and post-disposal drift across styles.

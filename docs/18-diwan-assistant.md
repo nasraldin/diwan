@@ -1,5 +1,7 @@
 # 18 · Diwan Assistant · مساعد ديوان
 
+[Project architecture](diwan/project-operations.md) · Keep suggested backlog additions separate from approved scope.
+
 [Session architecture](diwan/session-chat.md) · Preserve branch provenance when extracting decisions.
 
 [Workspace architecture](diwan/ui-packages.md) · Offer private preview and explicit installation from chat.

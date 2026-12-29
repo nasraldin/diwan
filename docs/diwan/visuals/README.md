@@ -1,6 +1,6 @@
 # Visual guide to Diwan
 
-[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–383
+[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–403
 
 Examples use synthetic data except for explicitly labeled exploratory timings. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
 
@@ -75,9 +75,9 @@ A digest highlights accepted work, recoveries, spend and the single outstanding 
 
 ## [Registry distribution](../registries.md#supervisor-views)
 
-![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI and 48 session views share authoritative records.](catalogue.svg)
+![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session and 48 project views share authoritative records.](catalogue.svg)
 
-36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI and 48 session views share authoritative records.
+36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session and 48 project views share authoritative records.
 
 ## [Personal presets](../setup.md#choose-a-preset)
 
@@ -826,6 +826,82 @@ One permitted audience  /  Bound turns, duration and spend.
 ![90-day endurance campaign](ses-soak.svg)
 
 Illustrative drift from baseline after matched idle periods  /  No measured results.
+
+## Try the project examples
+
+Open [projects.html](projects.html) locally or use `projects-lab.html` after publication. Inspect POS-142, move a task and compare board, table and workload. Test overlapping edits, a failed combined candidate, stale base and revoked approval. Adjust storage and profiles, then exclude a high-scoring solution that failed a gate. English and Arabic, light and dark. Reset restores synthetic fixtures. No repository, shell, real approvals or remote actions are involved.
+
+## [Delivery under delegated authority](../projects.md)
+
+![Delivery under delegated authority](pm-team.svg)
+
+21 days   /   $300   /   Eight concurrent agent seats.
+
+## [Optional project hierarchy](../projects.md)
+
+![Optional project hierarchy](pm-hierarchy.svg)
+
+Organization and portfolio link objectives to deliverables.
+
+## [POS-142   /   OAuth refresh](../projects.md)
+
+![POS-142   /   OAuth refresh](pm-task.svg)
+
+Authentication   ·   Atlas on Runner 03   ·   In progress.
+
+## [Dependency scheduling](../projects.md)
+
+![Dependency scheduling](pm-dag.svg)
+
+Parallel branches join only on verified evidence.
+
+## [Coordinated change set](../project-git.md)
+
+![Coordinated change set](pm-repos.svg)
+
+Pin every revision and reconcile independent receipts.
+
+## [Independent writable roots](../project-worktrees.md)
+
+![Independent writable roots](pm-worktrees.svg)
+
+Shared objects only inside one compatible trust domain.
+
+## [Compatible workers in one trust domain](../project-worktrees.md)
+
+![Compatible workers in one trust domain](pm-storage.svg)
+
+Illustrative disk estimate  /  20 workers with 80% shareable dependencies.
+
+## [Two agents plan the same edit](../project-conflicts.md)
+
+![Two agents plan the same edit](pm-impact.svg)
+
+POS-142 and POS-143   /   Shared symbol refresh_token().
+
+## [PR 184   /   OAuth refresh](../project-integration.md)
+
+![PR 184   /   OAuth refresh](pm-review.svg)
+
+4 commits   /   8 files   /   +218 and −64   /   4 of 5 criteria verified.
+
+## [Integration queue](../project-integration.md)
+
+![Integration queue](pm-queue.svg)
+
+Independent successes do not establish compatibility.
+
+## [Recover a merged change](../project-integration.md)
+
+![Recover a merged change](pm-rollback.svg)
+
+Protect shared history and verify external state separately.
+
+## [Posta 1.0   /   Day 12 of 21](../project-operations.md)
+
+![Posta 1.0   /   Day 12 of 21](pm-forecast.svg)
+
+Illustrative forecast  /  Delivery range crosses the deadline.
 
 ## Maintaining the examples
 

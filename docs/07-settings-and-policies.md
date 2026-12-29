@@ -1,5 +1,7 @@
 # 07 · Settings & policies
 
+[Project architecture](diwan/project-integration.md) · Recheck grants, evidence, policy and exact revisions at publication.
+
 [Session architecture](diwan/session-operations.md) · Use Balanced for ordinary sessions.
 
 [Workspace architecture](diwan/ui-operations.md) · Scope style choice independently of policy.

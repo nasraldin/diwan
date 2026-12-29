@@ -223,3 +223,17 @@ Roll out by component and cohort. Stop expansion on budget breach. Disable optio
 | G4 | Prove [recovery levels](session-recovery.md), cursor continuity and reconciliation under partition and lost receipts. |
 | G5 | Verify [context provenance](session-chat.md), sanitized handoff and independent project knowledge release. |
 | G6 | Publish [20 objectives and 17 campaigns](session-benchmarks.md), [six profiles and twelve features](session-operations.md) with CLI parity. |
+
+## Project evidence across gates
+
+[DIW-1028](../15-roadmap-and-tasks.md#active-direction) · [ADR-0049](../adr/0049-projects.md) · FR-384–403
+
+| Gate | Required evidence |
+|---|---|
+| G0 | Pin beta task, hardened Git and checkout fixtures. Record cold and cached baselines on three systems. |
+| G1 | Validate [task ownership, sprint carry-over and DAG](projects.md), [48 views](project-registry.md) and competing claims. |
+| G2 | Exercise all board projections, Arabic and English, keyboard, themes, [profiles and CLI parity](project-operations.md). |
+| G3 | Verify [worktree isolation](project-worktrees.md), protected refs, cache trust, independent review and device veto before writes. |
+| G4 | Prove [integration receipts](project-integration.md), rollback and [multi-repo reconciliation](project-git.md) under interruption. |
+| G5 | Validate [impact analysis](project-conflicts.md), permission-scoped learning and reviewed documentation changes. |
+| G6 | Publish [reader comparison, campaign and fault evidence](project-benchmarks.md) and PM-X1–12 outcomes. |

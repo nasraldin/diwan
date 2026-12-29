@@ -1,5 +1,7 @@
 # Agent identity, capabilities and runtime
 
+[Project target](project-worktrees.md) · Protect the personal checkout and isolate each writing attempt.
+
 [Session target](sessions.md) · Separate logical session, provider run, runner attempt and device attachment.
 
 [Identity target](../diwan/identity-sharing.md) · Keep owner, scoped binding and execution identity distinct. Sharing never transfers ownership.

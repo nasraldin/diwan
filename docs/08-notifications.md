@@ -1,5 +1,7 @@
 # 08 · Notifications
 
+[Project architecture](diwan/project-operations.md) · Show deadline uncertainty and failed integration reasons.
+
 [Session architecture](diwan/session-terminal.md) · Notify on verified blockers without exposing private output.
 
 [Incident severity](diwan/security-operations.md#the-unattended-laptop) and delivery priority are separate. Route S3 and S4 immediately, redact sensitive evidence and check access again when an action opens.

@@ -1,5 +1,7 @@
 # Shared intelligence and organizational memory
 
+[Project target](project-conflicts.md) · Use scoped impact analysis without weakening required tests.
+
 [Session target](session-chat.md) · Resolve scoped evidence and retokenize permitted context on model change.
 
 [Identity target](../diwan/identity-sharing.md) · Keep owner, scoped binding and execution identity distinct. Sharing never transfers ownership.

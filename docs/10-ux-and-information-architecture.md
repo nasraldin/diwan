@@ -1,5 +1,7 @@
 # 10 · UX & information architecture
 
+[Project architecture](diwan/projects.md) · Use twelve projections over shared task state.
+
 [Session architecture](diwan/session-operations.md) · Keep the Session Center accessible across styles.
 
 [Workspace architecture](diwan/ui-operations.md) · Keep workflow routing opt-in and scenes reversible.

@@ -1,5 +1,7 @@
 # Restore a system without repeating its work
 
+[Project target](project-integration.md) · Preserve revisions and require fresh combined evidence before integration.
+
 [Session target](session-recovery.md) · Distinguish live reattachment from verified reconstruction. Hold unresolved effects.
 
 [Identity target](../diwan/identity-administration.md) · Revoke only affected grants and reconcile outstanding work before reassignment.

@@ -1,5 +1,7 @@
 # Install Diwan and choose a starting configuration
 
+[Project target](project-operations.md) · Execution profiles never expand authority.
+
 [Session target](session-operations.md) · Use the Session Center across styles and keep Balanced independent of installation.
 
 [Workspace target](ui-operations.md) · Preserve independent style preferences across devices, memberships and installation presets.

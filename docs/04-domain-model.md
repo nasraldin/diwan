@@ -1,5 +1,7 @@
 # 04 · Domain model
 
+[Project architecture](diwan/projects.md) · Stable tasks link to multiple attempts and repository changes. The beta ER diagram below retains its primary-repository shape.
+
 [Session architecture](diwan/sessions.md) · Keep session and attempt identities distinct.
 
 [Reliability architecture](diwan/reliability-registry.md) · Use shared evidence and one owner per restart boundary.

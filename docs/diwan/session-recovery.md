@@ -1,5 +1,7 @@
 # Session handoff and recovery
 
+[Project target](project-worktrees.md) · Protect the personal checkout and isolate each writing attempt.
+
 [Sessions](sessions.md) · [Agent transfer](transfer.md) · [Continuity](continuity.md) · [Recovery lab](visuals/README.md#try-the-session-examples)
 
 ## Three distinct operations

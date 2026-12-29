@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 467" role="img" aria-labelledby="title note">
+<title id="title">PR 184   /   OAuth refresh</title>
+<desc id="note">4 commits   /   8 files   /   +218 and −64   /   4 of 5 criteria verified</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="467" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">PR 184   /   OAuth refresh</text>
+<text x="450" y="69" class="small" text-anchor="middle">4 commits   /   8 files   /   +218 and −64   /   4 of 5 criteria verified</text>
+<rect x="51.0" y="96" width="798" height="39" class="a" rx="12"/>
+<text x="310" y="122" class="bold" text-anchor="middle">Build and 128 unit tests</text>
+<text x="727" y="122" class="bold" text-anchor="middle">Passed</text>
+<rect x="51.0" y="143" width="798" height="39" class="a" rx="12"/>
+<text x="310" y="169" class="bold" text-anchor="middle">Integration and regression tests</text>
+<text x="727" y="169" class="bold" text-anchor="middle">Passed</text>
+<rect x="51.0" y="190" width="798" height="39" class="a" rx="12"/>
+<text x="310" y="216" class="bold" text-anchor="middle">Lint, types and secret scan</text>
+<text x="727" y="216" class="bold" text-anchor="middle">Passed</text>
+<rect x="51.0" y="237" width="798" height="39" class="a" rx="12"/>
+<text x="310" y="263" class="bold" text-anchor="middle">Independent review by Rana</text>
+<text x="727" y="263" class="bold" text-anchor="middle">Approved</text>
+<rect x="51.0" y="284" width="798" height="39" class="a" rx="12"/>
+<text x="310" y="310" class="bold" text-anchor="middle">Documentation</text>
+<text x="727" y="310" class="bold" text-anchor="middle">Updated</text>
+<rect x="51.0" y="331" width="798" height="39" class="r" rx="12"/>
+<text x="310" y="357" class="bold" text-anchor="middle">Security review by Omar</text>
+<text x="727" y="357" class="bold" text-anchor="middle">Pending</text>
+<text x="450" y="423" class="bold" text-anchor="middle">Hold the merge. Continue independent work.</text>
+</svg>

@@ -1,5 +1,7 @@
 # Diagnosis and bounded self-healing
 
+[Project target](project-integration.md) · Preserve revisions and require fresh combined evidence before integration.
+
 [Session target](session-recovery.md) · Distinguish live reattachment from verified reconstruction. Hold unresolved effects.
 
 [Recovery target](../diwan/recovery-continuity.md) · Fence obsolete writers and reconcile uncertain effects before replay.

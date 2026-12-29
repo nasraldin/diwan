@@ -1,5 +1,7 @@
 # System boundaries
 
+[Project target](projects.md) · Keep task state independent of views and reserve eligible work transactionally.
+
 [Session target](sessions.md) · Separate logical session, provider run, runner attempt and device attachment.
 
 [Identity target](../diwan/identity.md) · Separate local account associations from independently authenticated server memberships.

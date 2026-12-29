@@ -2,6 +2,8 @@
 
 ## Done
 
+[ADR-0049](docs/adr/0049-projects.md) covers FR-384–403, 48 views, 12 features, six profiles and [offline examples](docs/diwan/visuals/README.md#try-the-project-examples). DIW-1028 tracks implementation and qualification.
+
 [ADR-0048](docs/adr/0048-sessions.md) covers FR-364–383, 48 session views, twelve features, six profiles and [offline exercises](docs/diwan/visuals/README.md#try-the-session-examples). DIW-1027 tracks delivery. DIW-1017 remains open.
 
 [ADR-0047](docs/adr/0047-workspace.md) covers FR-344–363, 48 UI views, twelve features and [workspace exercises](docs/diwan/visuals/README.md#try-the-workspace-examples). DIW-1026 tracks delivery. DIW-1017 remains open.

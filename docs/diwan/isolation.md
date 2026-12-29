@@ -1,5 +1,7 @@
 # Choosing an execution boundary
 
+[Project target](project-worktrees.md) · Protect the personal checkout and isolate each writing attempt.
+
 [Resource contract](resources.md) · Verify effective resource controls for the chosen isolation backend.
 
 [ADR-0037](../adr/0037-security.md) · DIW-1016 · FR-155–156 · Target, pending platform qualification

@@ -1,5 +1,7 @@
 # Communication core and unified API
 
+[Project target](project-git.md) · Reconcile durable receipts and field authority across repositories and providers.
+
 [Session target](session-streams.md) · Commit contiguous authorized deltas and bound presentation independently of execution.
 
 [Workspace target](ui-runtime.md) · Preserve scoped state and cursors through live activation and release obsolete resources.

@@ -271,6 +271,26 @@
 | FR-381 | [Session catalogue](../diwan/session-registry.md) | Map SES-01–48 to canonical authorities and checks. | G1–G6 |
 | FR-382 | [Session performance](../diwan/session-benchmarks.md) | Qualify twenty objectives and seventeen campaigns. | G6 |
 | FR-383 | [Session endurance](../diwan/session-benchmarks.md) | Compare days 1, 7, 30 and 90 and inject recovery failures. | G6 |
+| FR-384 | [Project scope](../diwan/projects.md) | Create repository-free work and register sixteen extensible item types. | G1 |
+| FR-385 | [Task identity](../diwan/projects.md) | Preserve scope, acceptance and spend across attempt and PR replacements. | G1 |
+| FR-386 | [Board projections](../diwan/projects.md) | Verify twelve views against shared commands and scoped state. | G2 |
+| FR-387 | [Workflow policy](../diwan/projects.md) | Exercise eight methods and validate transitions, sprint carry-over and WIP. | G1 |
+| FR-388 | [Project scheduling](../diwan/projects.md) | Reject dependency cycles and concurrent duplicate reservations. | G1 |
+| FR-389 | [Repository adapters](../diwan/project-git.md) | Check host capabilities, offline work and field ownership on sync. | G3, G4 |
+| FR-390 | [Git safety](../diwan/project-git.md) | Protect user refs and enforce branch, signing and publication policy. | G3 |
+| FR-391 | [Change sets](../diwan/project-git.md) | Reconcile partial multi-repository delivery and compatibility evidence. | G4 |
+| FR-392 | [Workspace ownership](../diwan/project-worktrees.md) | Isolate each writing attempt and fence stale agents. | G3 |
+| FR-393 | [Workspace reclamation](../diwan/project-worktrees.md) | Verify nine pool states, trusted caches and dirty-root preservation. | G4 |
+| FR-394 | [Conflict prediction](../diwan/project-conflicts.md) | Evaluate ten overlap levels and show incomplete impact coverage. | G5 |
+| FR-395 | [Conflict repair](../diwan/project-conflicts.md) | Retain both sides and requalify all six repair classes. | G4 |
+| FR-396 | [Review independence](../diwan/project-integration.md) | Bind twenty quality gates to current evidence and reviewers. | G3 |
+| FR-397 | [Integration queue](../diwan/project-integration.md) | Reject stale candidates and verify published tree and lineage. | G4 |
+| FR-398 | [Project rollback](../diwan/project-integration.md) | Exercise seven recovery boundaries without erasing user work. | G4 |
+| FR-399 | [Project profiles](../diwan/project-operations.md) | Apply Balanced and constrain all six profiles under current authority. | G1 |
+| FR-400 | [Project features](../diwan/project-operations.md) | Exercise PM-X1–12 and scoped CLI parity. | G2–G6 |
+| FR-401 | [Project catalogue](../diwan/project-registry.md) | Trace PM-01–48 to canonical owners and acceptance checks. | G1–G6 |
+| FR-402 | [Project scale](../diwan/project-benchmarks.md) | Measure twenty objectives, eighteen campaigns and Git CLI versus gix reads. | G6 |
+| FR-403 | [Project resilience](../diwan/project-benchmarks.md) | Inject sixteen failures and report continuous 90-day evidence. | G6 |
 
 > From architecture to tests: which component a feature lives in, which plan and tasks build it, and where its evidence is. Use it to place a task before you start ([AGENTS.md §3](../../AGENTS.md#3-how-to-work)). Sources: the [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-snapshot), the [phase tables](../15-roadmap-and-tasks.md#phase-overview) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). `pnpm check:governance` fails if a platform task has no row here.
 

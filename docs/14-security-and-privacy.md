@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+[Project architecture](diwan/project-worktrees.md) · Protect shared metadata at OS level.
+
 [Session architecture](diwan/session-terminal.md) · Fence one PTY writer and recheck recording grants.
 
 [Workspace architecture](diwan/ui-runtime.md) · Reserve identity, approvals and stop for the trusted host.

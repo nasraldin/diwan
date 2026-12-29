@@ -1,5 +1,7 @@
 # A replaceable interface for every member
 
+[Project target](projects.md) · Keep task state independent of views and reserve eligible work transactionally.
+
 [Session target](session-operations.md) · Use the Session Center across styles and keep Balanced independent of installation.
 
 [ADR-0047](../adr/0047-workspace.md) · [Design system](ui-design.md) · [Agent packages](ui-packages.md) · [Live switching](ui-runtime.md) · [12 features](ui-operations.md) · [48 UI views](ui-registry.md) · [Benchmark](ui-benchmarks.md) · [Workspace lab](visuals/README.md#try-the-workspace-examples)

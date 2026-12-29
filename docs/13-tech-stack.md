@@ -1,5 +1,7 @@
 # 13 · Tech stack
 
+[Project architecture](diwan/project-git.md) · Keep hardened Git for writes. Qualify gix for reads.
+
 [Session architecture](diwan/session-terminal.md) · Qualify Rust terminal adapters on Unix and Windows.
 
 [Workspace architecture](diwan/ui-design.md) · Use Rust contracts with GPUI, React, SwiftUI and Jetpack Compose adapters.

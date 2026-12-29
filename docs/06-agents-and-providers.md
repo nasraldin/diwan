@@ -1,5 +1,7 @@
 # 06 · Agents & providers
 
+[Project architecture](diwan/project-worktrees.md) · A candidate has an independent writable attempt root.
+
 [Session architecture](diwan/session-terminal.md) · Negotiate actual interaction and recovery capabilities.
 
 [Extension architecture](diwan/skills.md) · Resolve portable methods independently of model choice.
@@ -149,9 +151,9 @@ Normalize counters into idempotent usage deltas. Preserve raw provenance, price 
 
 ## 8. Concurrency & isolation
 
-- One worktree per task under `~/Diwan/.diwan/worktrees/<project>/<KEY>-<slug>`, one branch per task (`diwan/AJR-142-cancel-booking`); the main clone at `~/Diwan/<Workspace>/<project>` is never written by agents.
+- Each Git writing attempt gets an independent worktree under `.diwan/worktrees/<project>/<repo>/<attempt>`. Protect the user checkout and shared metadata.
 - Two runs never write the same branch at the same time.
-- Dispatcher avoids parallel tasks whose declared paths overlap (Planner declares expected paths; conflicts → sequential).
+- Dispatcher compares planned and actual overlap. Coordinate independent edits and serialize exclusive changes.
 - Each provider account has a max-concurrency setting (subscriptions often allow few parallel sessions).
 
 ## 9. Working styles and offline intelligence

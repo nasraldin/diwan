@@ -1,5 +1,7 @@
 # Glossary · المصطلحات
 
+[Project architecture](diwan/project-integration.md) · A change set coordinates repository-specific changes. An integration candidate pins a base and ordered heads for combined tests.
+
 [Session architecture](diwan/sessions.md) · A session preserves interaction identity. An attachment connects a device. A run can have several fenced attempts.
 
 [Workspace architecture](diwan/ui-operations.md) · A style defines presentation. A scene restores a set of window arrangements. Neither grants authority.
