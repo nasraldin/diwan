@@ -1,5 +1,7 @@
 # Knowledge graph operations
 
+[Identity target](../diwan/identity-access.md) · Enforce tenant scope and current authority before reads, delivery, billing and effects.
+
 [Authorization during ranking and index rebuild](retrieval.md) · ADR-0039
 
 [Resource contract](resource-lifecycle.md) · Include heap, page cache, rebuild peaks and idle shutdown in local budgets.

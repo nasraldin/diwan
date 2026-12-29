@@ -1,5 +1,7 @@
 # Restore a system without repeating its work
 
+[Identity target](../diwan/identity-administration.md) · Revoke only affected grants and reconcile outstanding work before reassignment.
+
 [ADR-0045](../adr/0045-recovery.md) · [Recovery kit](recovery-trust.md) · [Failover and failback](recovery-profiles.md)
 
 ## From bare device to essential service

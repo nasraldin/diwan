@@ -1,5 +1,7 @@
 # Shared intelligence and organizational memory
 
+[Identity target](../diwan/identity-sharing.md) · Keep owner, scoped binding and execution identity distinct. Sharing never transfers ownership.
+
 [Recovery target](../diwan/recovery-trust.md) · Enforce current deletion and revocation records before restored reads.
 
 [Reliability target](../diwan/self-healing.md) · Protect state, preserve unrelated work and verify progress before closing a recovery.

@@ -212,6 +212,26 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 | FR-321 | [Adaptive backup](diwan/recovery-benchmarks.md) | Reserve journal capacity and measure all eleven resource gates. | G4, G6 |
 | FR-322 | [Scale and endurance](diwan/recovery-benchmarks.md) | Exercise 10 GB through 100 TB and 90 days of mixed operation. | G6 |
 | FR-323 | [Disaster qualification](diwan/recovery-benchmarks.md) | Exercise twenty fault cases and eight release blockers. | G6 |
+| FR-324 | [Independent identity](diwan/identity.md) | Verify twelve identity boundaries across self-hosted servers. | G1 |
+| FR-325 | [Account linking](diwan/identity.md) | Require both proofs and reject email-only merges. | G3 |
+| FR-326 | [Provider integration](diwan/identity.md) | Exercise sign-in, directory mapping, SCIM replay and outages. | G3 |
+| FR-327 | [Organization structure](diwan/identity.md) | Share projects across teams without crossing tenant boundaries. | G1 |
+| FR-328 | [Agent ownership](diwan/identity-sharing.md) | Test four forms, explicit transfer and preserved exclusions. | G3, G4 |
+| FR-329 | [Sharing modes](diwan/identity-sharing.md) | Require consent and test all ten sharing modes. | G3 |
+| FR-330 | [Binding isolation](diwan/identity-sharing.md) | Enforce independent grants, 12 GB device ceiling and tenant billing. | G4 |
+| FR-331 | [Memory release](diwan/identity-sharing.md) | Check nine memory scopes and approved provenance across derivatives. | G5 |
+| FR-332 | [Authorization](diwan/identity-access.md) | Enforce six policy inputs and local veto before effects. | G3 |
+| FR-333 | [Tenant context](diwan/identity-access.md) | Reject stale sessions, policy revisions and foreign selectors. | G3 |
+| FR-334 | [Tenant placement](diwan/identity-access.md) | Test three placements, pools, caches, graphs and background jobs. | G3, G6 |
+| FR-335 | [Administrative roles](diwan/identity-administration.md) | Retain four installation roles and constrain fifteen templates. | G3 |
+| FR-336 | [Onboarding](diwan/identity-administration.md) | Validate invitation and group mapping without implicit sharing. | G3 |
+| FR-337 | [Offboarding](diwan/identity-administration.md) | Reconcile ten steps and outstanding offline copies. | G4 |
+| FR-338 | [Administration Center](diwan/identity-administration.md) | Scope twenty modules and keep ordinary collaboration in Community. | G2, G3 |
+| FR-339 | [Identity features](diwan/identity-operations.md) | Verify IAM-X1–10 and explicit CLI targets. | G2 |
+| FR-340 | [Context switching](diwan/identity-operations.md) | Isolate windows, stale replies, drafts and federated search. | G2, G3 |
+| FR-341 | [Identity catalogue](diwan/identity-registry.md) | Map IAM-01–48 to canonical owners and evidence. | G1–G6 |
+| FR-342 | [Identity performance](diwan/identity-benchmarks.md) | Qualify twelve targets and twelve independent scale campaigns. | G6 |
+| FR-343 | [Isolation qualification](diwan/identity-benchmarks.md) | Exercise twenty scenarios and eight release blockers. | G6 |
 
 ## 1. Scope and delivery
 

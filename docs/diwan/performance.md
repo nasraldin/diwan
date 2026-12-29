@@ -1,5 +1,7 @@
 # Performance and reliability budgets
 
+[Identity target](../diwan/identity-benchmarks.md) · Measure switching, revocation and bounded background contexts.
+
 [Recovery target](../diwan/recovery-benchmarks.md) · Reserve journal capacity and measure recovery overhead separately.
 
 [Reliability target](../diwan/reliability-benchmarks.md) · Account for monitoring inside resource budgets. Test retention and release against matched workloads.

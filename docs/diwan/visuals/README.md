@@ -1,6 +1,6 @@
 # Visual guide to Diwan
 
-[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–323
+[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–343
 
 Examples use synthetic data except for explicitly labeled exploratory timings. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
 
@@ -75,9 +75,9 @@ A digest highlights accepted work, recoveries, spend and the single outstanding 
 
 ## [Registry distribution](../registries.md#supervisor-views)
 
-![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution and 48 recovery views share authoritative records.](catalogue.svg)
+![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery and 48 identity views share authoritative records.](catalogue.svg)
 
-36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution and 48 recovery views share authoritative records.
+36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery and 48 identity views share authoritative records.
 
 ## [Personal presets](../setup.md#choose-a-preset)
 
@@ -616,6 +616,76 @@ Illustrative off-site disconnection · local protection continues.
 ![Posta · Recovery timeline](dr-timeline.svg)
 
 Example · compare the final 86 minutes before deciding what to merge.
+
+## Try the identity examples
+
+Open [identity.html](identity.html) locally or use `identity-lab.html` after publication. Switch Nasr’s workspace, then use Ahmed’s separate Atlas fixture. Compare three grants, test the 12 GB ceiling, request production approval and remove Company A membership with an offline device. Check Company B still works. Reset restores all synthetic inputs. No accounts, network calls or actual permissions are involved.
+
+## [Nasr · One local switcher](../identity.md)
+
+![Nasr · One local switcher](iam-hub.svg)
+
+Only the local vault sees the full account list.
+
+## [Three sign-ins · Three audiences](../identity.md)
+
+![Three sign-ins · Three audiences](iam-sessions.svg)
+
+A local vault association cannot bypass corporate authentication.
+
+## [One project · Four teams](../identity.md)
+
+![One project · Four teams](iam-structure.svg)
+
+Business units and departments are optional · access uses explicit grants.
+
+## [Who keeps the agent?](../identity-sharing.md)
+
+![Who keeps the agent?](iam-owners.svg)
+
+Departure changes custody only where authorized.
+
+## [Ahmed · Atlas](../identity-sharing.md)
+
+![Ahmed · Atlas](iam-bindings.svg)
+
+One personal source · three opaque execution identities.
+
+## [Can a lesson move from A to B?](../identity-sharing.md)
+
+![Can a lesson move from A to B?](iam-memory.svg)
+
+A PostgreSQL incident stays private until a specific release is authorized.
+
+## [Ahmed leaves Company A](../identity-administration.md)
+
+![Ahmed leaves Company A](iam-exit.svg)
+
+Revoke at the authority first · report disconnected devices separately.
+
+## [Company A · Administration](../identity-administration.md)
+
+![Company A · Administration](iam-admin.svg)
+
+Example · only counters visible to the current administrator.
+
+## [Majlis · Organization switcher](../identity-operations.md)
+
+![Majlis · Organization switcher](iam-switch.svg)
+
+Four independent windows · illustrative authorized counters.
+
+## [My Privacy · Selected grants](../identity-operations.md)
+
+![My Privacy · Selected grants](iam-privacy.svg)
+
+Example · 3 organizations · 5 shared agents · 2 devices · 2 grants expiring soon.
+
+## [100 organization contexts](../identity-benchmarks.md)
+
+![100 organization contexts](iam-load.svg)
+
+Local view lifecycle · server tasks remain independent.
 
 ## Maintaining the examples
 

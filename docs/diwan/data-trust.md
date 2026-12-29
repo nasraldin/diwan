@@ -1,5 +1,7 @@
 # From untrusted input to a permitted effect
 
+[Identity target](../diwan/identity-access.md) · Enforce tenant scope and current authority before reads, delivery, billing and effects.
+
 [Recovery target](../diwan/recovery-trust.md) · Enforce current deletion and revocation records before restored reads.
 
 [Reliability target](../diwan/telemetry.md) · Keep bounded diagnostics private, reuse existing evidence and preserve independent mandatory audit.

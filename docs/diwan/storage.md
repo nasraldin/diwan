@@ -1,5 +1,7 @@
 # Diwan Storage Engine
 
+[Identity target](../diwan/identity-access.md) · Enforce tenant scope and current authority before reads, delivery, billing and effects.
+
 [Recovery target](../diwan/recovery.md) · Require coordinated capture and verified object coverage.
 
 [Distribution target](../diwan/distribution-migration.md) · Require complete write coverage before cutover or recovery.

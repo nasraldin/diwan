@@ -1,5 +1,7 @@
 # 13 · Tech stack
 
+[Identity architecture](diwan/identity-access.md) · Use a unified Rust policy evaluator and tenant-scoped data paths.
+
 [Recovery architecture](diwan/recovery-benchmarks.md) · Separate service recovery time from hydration.
 
 [Distribution architecture](diwan/distribution-benchmarks.md) · Track transfer, installed and transient size separately.

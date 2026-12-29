@@ -1,5 +1,7 @@
 # Who authorizes an agent?
 
+[Identity target](../diwan/identity-access.md) · Enforce tenant scope and current authority before reads, delivery, billing and effects.
+
 [Recovery target](../diwan/recovery-trust.md) · Enforce current deletion and revocation records before restored reads.
 
 [Distribution target](../diwan/distribution-updates.md) · Recheck trust and reconcile active work before version changes.

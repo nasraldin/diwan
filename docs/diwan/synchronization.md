@@ -1,5 +1,7 @@
 # Authorized application synchronization
 
+[Identity target](../diwan/identity-access.md) · Enforce tenant scope and current authority before reads, delivery, billing and effects.
+
 [Communication target](../diwan/network-streams.md) · Commit only contiguous authorized deltas and keep control responsive under bulk load.
 
 [ADR-0039](../adr/0039-storage.md) · FR-195–197 · [System authority](system.md) · [Data lifecycle](data-lifecycle.md)

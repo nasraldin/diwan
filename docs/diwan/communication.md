@@ -1,5 +1,7 @@
 # Communication core and unified API
 
+[Identity target](../diwan/identity-access.md) · Enforce tenant scope and current authority before reads, delivery, billing and effects.
+
 [Distribution target](../diwan/distribution-updates.md) · Recheck trust and reconcile active work before version changes.
 
 [ADR-0042](../adr/0042-communication.md) · Target · [Events](network-streams.md) · [Recovery](network-recovery.md) · [Operations and CLI](network-operations.md) · [Qualification](network-benchmarks.md)

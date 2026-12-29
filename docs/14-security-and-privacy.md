@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+[Identity architecture](diwan/identity-access.md) · Check authority at the effect boundary and disclose host trust assumptions.
+
 [Recovery architecture](diwan/recovery-trust.md) · Isolate drills and separate key custody from backup storage.
 
 [Distribution architecture](diwan/distribution-updates.md) · Check release trust on import, activation and rollback.

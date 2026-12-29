@@ -181,3 +181,17 @@ Roll out by component and cohort. Stop expansion on budget breach. Disable optio
 | G4 | Rehearse interrupted capture, selective restore, host loss, fencing, external effects and controlled failback. |
 | G5 | Keep recovery guidance explainable offline. Share only approved sanitized drill findings. |
 | G6 | Publish [benchmark evidence](recovery-benchmarks.md), measured profile coverage, drill freshness and scale limits before enabling guarantees. |
+
+## Identity evidence across gates
+
+[ADR-0046](../adr/0046-identity.md) · DIW-1025 · FR-324–343
+
+| Gate | Witness |
+|---|---|
+| G0 | Capture beta and Go authentication coverage separately, including four installation roles. |
+| G1 | Validate scoped identity, membership, provider and sharing contracts and IAM-01–48. |
+| G2 | Exercise bilingual switching, privacy, administration and CLI target selection. |
+| G3 | Prove tenant isolation, explicit linking, local veto, least privilege and revocation at effect time. |
+| G4 | Reconcile delegation, capacity, cost, transfer and offboarding under partitions. |
+| G5 | Validate reviewed knowledge release with provenance and per-recipient access. |
+| G6 | Publish [scale and isolation evidence](identity-benchmarks.md) by placement and platform. |

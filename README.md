@@ -199,7 +199,7 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 
 ## Approved platform specifications
 
-[Visual guide with 94 illustrated examples](docs/diwan/visuals/README.md) · [Try the bilingual Posta simulation](docs/diwan/visuals/README.md#try-the-posta-example)
+[Visual guide with 105 illustrated examples](docs/diwan/visuals/README.md) · [Try the bilingual Posta simulation](docs/diwan/visuals/README.md#try-the-posta-example)
 
 [ADR-0038](docs/adr/0038-resources.md) · [Adaptive admission](docs/diwan/resources.md) · [Lifecycle](docs/diwan/resource-lifecycle.md) · [Ten features and CLI](docs/diwan/resource-operations.md) · [48 resource views](docs/diwan/resource-registry.md) · [Performance goals and evidence](docs/diwan/performance.md) · [Interactive resource guide](docs/diwan/visuals/README.md#try-the-resource-examples)
 
@@ -216,6 +216,8 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 [ADR-0044](docs/adr/0044-distribution.md) · [Installation](docs/diwan/distribution.md) · [Deployment](docs/diwan/distribution-deployment.md) · [Updates](docs/diwan/distribution-updates.md) · [Migration](docs/diwan/distribution-migration.md) · [Operations](docs/diwan/distribution-operations.md) · [48 distribution views](docs/diwan/distribution-registry.md) · [Release gates](docs/diwan/distribution-benchmarks.md) · [Distribution lab](docs/diwan/visuals/README.md#try-the-distribution-examples)
 
 [ADR-0045](docs/adr/0045-recovery.md) · [Backup](docs/diwan/recovery.md) · [Profiles and HA](docs/diwan/recovery-profiles.md) · [Keys and drills](docs/diwan/recovery-trust.md) · [Continuity](docs/diwan/recovery-continuity.md) · [Recovery Center](docs/diwan/recovery-operations.md) · [48 recovery views](docs/diwan/recovery-registry.md) · [Benchmark](docs/diwan/recovery-benchmarks.md) · [Recovery lab](docs/diwan/visuals/README.md#try-the-recovery-examples)
+
+[ADR-0046](docs/adr/0046-identity.md) · [Identity](docs/diwan/identity.md) · [Agent ownership and sharing](docs/diwan/identity-sharing.md) · [Access](docs/diwan/identity-access.md) · [Administration](docs/diwan/identity-administration.md) · [Workspace and CLI](docs/diwan/identity-operations.md) · [48 identity views](docs/diwan/identity-registry.md) · [Benchmark](docs/diwan/identity-benchmarks.md) · [Identity lab](docs/diwan/visuals/README.md#try-the-identity-examples)
 
 [Security architecture](docs/diwan/security.md) · [Try device sharing, permissions and isolation](docs/diwan/visuals/README.md#try-the-security-examples)
 

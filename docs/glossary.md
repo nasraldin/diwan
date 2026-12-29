@@ -1,5 +1,7 @@
 # Glossary · المصطلحات
 
+[Identity architecture](diwan/identity-sharing.md) · An agent binding is a revocable, scoped relationship that advertises authorized capabilities without transferring the underlying agent. A membership belongs to one organization on a verified server.
+
 [Recovery architecture](diwan/recovery-profiles.md) · RPO limits the potential loss window for a declared failure. RTO measures disruption through verified essential service.
 
 [Distribution architecture](diwan/distribution-updates.md) · Update authority means the sole controller permitted to replace an installed component. A slot holds one executable revision independently of project data.

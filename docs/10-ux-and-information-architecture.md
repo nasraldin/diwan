@@ -1,5 +1,7 @@
 # 10 · UX & information architecture
 
+[Identity architecture](diwan/identity-operations.md) · Keep selected authority and active organization visible.
+
 [Reliability architecture](diwan/reliability-operations.md) · Show freshness, impact and the next permitted action.
 
 [Communication architecture](diwan/network-streams.md) · Subscribe by active view and release closed subscriptions.

@@ -1,5 +1,7 @@
 # A replaceable interface for every member
 
+[Identity target](../diwan/identity-operations.md) · Isolate context per window and reject stale responses.
+
 [Reliability target](../diwan/self-healing.md) · Protect state, preserve unrelated work and verify progress before closing a recovery.
 
 [Communication target](../diwan/network-streams.md) · Commit only contiguous authorized deltas and keep control responsive under bulk load.

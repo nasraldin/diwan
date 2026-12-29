@@ -1,5 +1,7 @@
 # 17 · First run & project lifecycle
 
+[Identity architecture](diwan/identity-administration.md) · Joining an organization never implies sharing personal agents.
+
 [Recovery architecture](diwan/recovery-profiles.md) · Show validated recovery objectives during setup.
 
 [Distribution architecture](diwan/distribution-migration.md) · Preserve committed work across cutover.

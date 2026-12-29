@@ -1,5 +1,7 @@
 # Install Diwan and choose a starting configuration
 
+[Identity target](../diwan/identity.md) · Separate local account associations from independently authenticated server memberships.
+
 [Recovery target](../diwan/recovery-profiles.md) · Keep protection objectives independent of installation and performance settings.
 
 [Distribution target](../diwan/distribution.md) · Keep device role separate from preset and startup policy.

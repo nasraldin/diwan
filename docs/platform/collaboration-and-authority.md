@@ -1,5 +1,7 @@
 # Collaboration and project authority
 
+[Identity target](../diwan/identity-administration.md) · Revoke only affected grants and reconcile outstanding work before reassignment.
+
 **[Supervision target](../diwan/supervision.md).** A substitute assumes only explicit delegated authority. Scheduling leadership alone grants no project role.
 
 **[Current contract](../diwan/README.md).** Use expiring per-member sharing grants and fenced attempts. Assign supervisors independently of installation roles. Prior implementation choices below apply only where compatible.

@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+[Identity architecture](diwan/identity.md) · Separate personal identity, server account, organization and team membership.
+
 [Recovery architecture](diwan/recovery.md) · Use one verified recovery boundary across participating stores.
 
 [Distribution architecture](diwan/distribution.md) · Install units independently with a single authority per component.

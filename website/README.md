@@ -167,3 +167,5 @@ The build copies [the offline reliability lab](../docs/diwan/visuals/reliability
 The build copies [the distribution lab](../docs/diwan/visuals/distribution.html) to `distribution-lab.html`. Test role selection, transfer savings and rollback eligibility offline in both languages and themes.
 
 The build copies [the recovery lab](../docs/diwan/visuals/recovery.html) to `recovery-lab.html`. Test space, time, profiles, scheduling, center and drill decisions offline in both languages and themes.
+
+The build copies [the identity lab](../docs/diwan/visuals/identity.html) to `identity-lab.html`. Check the switcher, sharing controls, permission verdicts and offboarding in English and Arabic. All examples run offline.

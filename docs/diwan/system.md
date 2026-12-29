@@ -1,5 +1,7 @@
 # System boundaries
 
+[Identity target](../diwan/identity.md) · Separate local account associations from independently authenticated server memberships.
+
 [Recovery target](../diwan/recovery.md) · Require coordinated capture and verified object coverage.
 
 [Distribution target](../diwan/distribution.md) · Keep device role separate from preset and startup policy.
