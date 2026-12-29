@@ -1,5 +1,7 @@
 # Target architecture
 
+[Communication target](../diwan/communication.md) · Use local IPC or an authorized remote service. Enroll runners outbound and fence leadership on failover.
+
 [ADR-0034](../adr/0034-knowledge-graph.md) settles graph selection. See the [current projection diagram](../diwan/graph.md#data-flow) for both placements.
 
 [ADR-0033](../adr/0033-diwan.md) supersedes the previous target. Use [current diagrams](README.md) for new implementation decisions.

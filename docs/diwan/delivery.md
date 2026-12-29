@@ -121,3 +121,19 @@ DIW-1020 · [ADR-0041](../adr/0041-extensions.md) · FR-224–243. Coordinate DI
 | G6 | All workload reports, twelve budgets, host qualification, cross-platform churn, fault injection and endurance evidence |
 
 Roll out by capability. On regression fence new work, reconcile writes, drain unaffected pins and restore only trusted compatible versions. Leave an unsafe component disabled with an actionable reason.
+
+## Communication evidence across gates
+
+DIW-1021 · [ADR-0042](../adr/0042-communication.md) · FR-244–263. Coordinate DIW-1017 and DIW-1018 with the same scoped feed and client fixtures.
+
+| Gate | Required evidence |
+|---|---|
+| G0 | Reproduce the [beta observations](network-benchmarks.md#beta-evidence), including malformed event gaps, delayed checks and growing history |
+| G1 | Versioned Rust interfaces, generated contracts, typed refusals, scoped cursors, atomic receipts and [48 network views](network-registry.md) |
+| G2 | [Client parity](communication.md#client-feature-parity-target), subscription cleanup, Arabic and English operator journeys, CLI and accessible recovery |
+| G3 | Enrollment, expiry under continuous traffic, device revocation, proxy refusal, rate limits, isolation and independent lease checks |
+| G4 | [Task 482](network-recovery.md), outbox redelivery, unknown writes, fenced failover, resumed transfers and bounded reconnection |
+| G5 | Verify permitted knowledge exchange after membership change. Replay must not restore private data or reissue effects |
+| G6 | [Twelve budgets and stress matrix](network-benchmarks.md), transport and broker comparisons, chaos fixtures and 90-day evidence |
+
+Release by bounded cohort. On regression stop admission to the affected route, preserve durable receipts, fence writers and reconcile before restoring the last verified deployment. Refresh grants and snapshots before resuming. Do not maintain duplicate internal protocols for rollback.

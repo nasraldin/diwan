@@ -1,5 +1,7 @@
 # Diwan Storage Engine
 
+[Communication target](../diwan/network-streams.md) · Commit only contiguous authorized deltas and keep control responsive under bulk load.
+
 [Extension contract](extensions.md) · Stage reviewed packages, account for idle release and preserve scoped state through reversible upgrades.
 
 [ADR-0039](../adr/0039-storage.md) · FR-184–189 · [Visual guide](visuals/README.md#try-the-storage-examples)

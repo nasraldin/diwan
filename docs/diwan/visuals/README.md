@@ -1,6 +1,6 @@
 # Visual guide to Diwan
 
-[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–243
+[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–263
 
 Examples use synthetic data except for explicitly labeled exploratory timings. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
 
@@ -75,9 +75,9 @@ A digest highlights accepted work, recoveries, spend and the single outstanding 
 
 ## [Registry distribution](../registries.md#supervisor-views)
 
-![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI and 48 extension views share authoritative records.](catalogue.svg)
+![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension and 48 communication views share authoritative records.](catalogue.svg)
 
-36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI and 48 extension views share authoritative records.
+36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension and 48 communication views share authoritative records.
 
 ## [Personal presets](../setup.md#choose-a-preset)
 
@@ -372,6 +372,58 @@ GitLab · Posta only · example effective access.
 ![Qualification workloads](ext-load.svg)
 
 Independent test cohorts · targets only.
+
+## Try the network examples
+
+Open [network.html](network.html) locally or use `network-lab.html` after publication. Compare fixed and adaptive daily pulses. Vary event size and viewer interest. Inspect eight profiles. Simulate a failed repair with or without an eligible runner, sandbox or budget. An uncertain external effect always waits for reconciliation. Reset restores synthetic defaults. No network access, device discovery or permission changes.
+
+## [One owner, four runners](../communication.md)
+
+![One owner, four runners](net-fleet.svg)
+
+Three projects · 25 agents · four control connections.
+
+## [Outbound runner channel](../communication.md)
+
+![Outbound runner channel](net-channel.svg)
+
+The runner opens the control connection through an approved route.
+
+## [Availability during a node outage](../communication.md)
+
+![Availability during a node outage](net-ha.svg)
+
+The elected authority fences old writers before accepting new work.
+
+## [Marsad · Runner fleet](../network-recovery.md)
+
+![Marsad · Runner fleet](net-health.svg)
+
+Four connected runners · one blocked agent · one overloaded host.
+
+## [Posta · Task 482](../network-recovery.md)
+
+![Posta · Task 482](net-recovery.svg)
+
+Illustrative recovery · Search engine · 32 of 50 steps confirmed.
+
+## [Progressive event subscriptions](../network-streams.md)
+
+![Progressive event subscriptions](net-filter.svg)
+
+One viewer · illustrative rates per second · durable source retained.
+
+## [Bounded connection queues](../network-streams.md)
+
+![Bounded connection queues](net-pressure.svg)
+
+Illustrative occupancy · protect urgent control at every level.
+
+## [Agent message routing](../network-streams.md)
+
+![Agent message routing](net-broker.svg)
+
+Seven peers · logical paths before runner multiplexing.
 
 ## Maintaining the examples
 

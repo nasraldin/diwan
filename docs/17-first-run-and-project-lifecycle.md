@@ -1,5 +1,7 @@
 # 17 · First run & project lifecycle
 
+[Communication architecture](diwan/communication.md) · Select the authority explicitly and enroll outbound.
+
 [Extension architecture](diwan/extensions.md) · Support offline packs with local approval and no unsolicited discovery.
 
 [Connection discovery is separate from consent](diwan/ai-providers.md) · ADR-0040

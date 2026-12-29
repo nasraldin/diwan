@@ -1,5 +1,7 @@
 # 10 · UX & information architecture
 
+[Communication architecture](diwan/network-streams.md) · Subscribe by active view and release closed subscriptions.
+
 [Extension architecture](diwan/extension-operations.md) · Show effective rights, activation cost and recovery in each supported style.
 
 [Routing Inspector and scoped usage](diwan/ai-operations.md) · ADR-0040

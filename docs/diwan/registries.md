@@ -2,7 +2,7 @@
 
 [Diwan](README.md) · FR-126 · Logical contracts, planned
 
-These 384 views (36 memory, 48 agent, 48 supervisor, 60 security, 48 resource, 48 storage, 48 AI and 48 extension) describe responsibilities. They need no separate service or table per row. A shared catalogue can project several views from one authoritative object. Reuse existing policy, skills, manifest and provider contracts. Never duplicate an authorization decision or credential.
+These 432 views (36 memory, 48 agent, 48 supervisor, 60 security, 48 resource, 48 storage, 48 AI, 48 extension and 48 communication) describe responsibilities. They need no separate service or table per row. A shared catalogue can project several views from one authoritative object. Reuse existing policy, skills, manifest and provider contracts. Never duplicate an authorization decision or credential.
 
 | Memory group | Six entries in ID order |
 |---|---|
@@ -109,6 +109,10 @@ The [lifecycle engine](lifecycle.md) consumes component manifests and existing r
 ## Extension views
 
 [EXT-01–48](extension-registry.md) · FR-241 · [ADR-0041](../adr/0041-extensions.md). Six views each for governance, tools, MCP, skills, lifecycle, trust, distribution and engineering. Join A19–24 and SEC49–54 by revision. Invalidate scoped projections on revocation.
+
+## Communication views
+
+[NET-01–48](network-registry.md) · FR-261 · [ADR-0042](../adr/0042-communication.md). Six views each for governance, connections, messaging, events, recovery, transfers, security and operations. Reference the existing execution lease, effect receipt, transfer artifact, policy, cursor and budget. Reconnect never grants authority.
 
 ## Registration contract
 

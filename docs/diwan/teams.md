@@ -1,5 +1,7 @@
 # Supervisors, delegated work and recovery
 
+[Communication target](../diwan/network-recovery.md) · Reconcile effects before retry, check authority on delegation and reject late generations.
+
 [Extension contract](tooling.md) · Filter discovery before loading schemas and reauthorize effects after delegation.
 
 [Share capabilities without sharing personal subscriptions](ai-providers.md) · ADR-0040

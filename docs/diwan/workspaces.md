@@ -1,5 +1,7 @@
 # A replaceable interface for every member
 
+[Communication target](../diwan/network-streams.md) · Commit only contiguous authorized deltas and keep control responsive under bulk load.
+
 [Extension contract](skills.md) · Generated widgets require isolated tests and owner approval before activation.
 
 [Bounded previews and immutable conversation branches](storage.md) · ADR-0039

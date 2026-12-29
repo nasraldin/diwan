@@ -1,5 +1,7 @@
 # Deployment
 
+[Communication target](../diwan/communication.md) · Use local IPC or an authorized remote service. Enroll runners outbound and fence leadership on failover.
+
 For the target deployment options see [placement and setup](../diwan/setup.md) and [verified transitions](../diwan/lifecycle.md#change-configuration-without-starting-over). The existing Compose and beta paths below describe their own versions.
 
 **Baseline reference.** See [target topology](../diwan/system.md) for personal and team placement.

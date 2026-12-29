@@ -1,5 +1,7 @@
 # Resource management and admission
 
+[Communication target](../diwan/network-streams.md) · Commit only contiguous authorized deltas and keep control responsive under bulk load.
+
 [Extension contract](extensions.md) · Stage reviewed packages, account for idle release and preserve scoped state through reversible upgrades.
 
 [Admission for local inference and session memory](ai-context.md) · ADR-0040

@@ -155,3 +155,7 @@ The build copies [the offline routing, cost and capacity lab](../docs/diwan/visu
 ## Extension examples
 
 The build copies [the offline extension lab](../docs/diwan/visuals/extensions.html) to `extensions-lab.html`. Verify tool context, active memory estimates, scoped permissions and catalogue filters in both languages and themes. All inputs are synthetic.
+
+## Network examples
+
+The build copies [the offline network lab](../docs/diwan/visuals/network.html) to `network-lab.html`. Check both languages and themes, heartbeat rates, event filtering, profiles, recovery choices and reset. The lab never contacts a runner or modifies grants.

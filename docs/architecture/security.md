@@ -1,5 +1,7 @@
 # Security
 
+[Communication target](../diwan/network-operations.md) · Check session authority independently of heartbeat traffic and bound diagnostics.
+
 **[Security target](../diwan/security.md).** See the [nine planned diagrams](README.md#security-and-execution-isolation) for enforcement and recovery across the authority and runner.
 
 **[Supervision target](../diwan/controls.md).** Bind every decision to scoped grants and current evidence. Check again at execution.

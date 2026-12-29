@@ -1,5 +1,7 @@
 # Engineering Excellence & Zero Technical Debt
 
+[Communication target](../diwan/network-benchmarks.md) · Qualify session expiry under load, cursor integrity and fleet recovery independently.
+
 [Extension qualification](../diwan/extension-benchmarks.md) separates beta measurements, proposed budgets and release evidence.
 
 [AI qualification](../diwan/ai-benchmarks.md) uses deterministic mocks for pull requests. Preserve acceptance gates and isolate explicitly approved paid evaluation from production.

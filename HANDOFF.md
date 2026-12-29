@@ -2,6 +2,8 @@
 
 ## Done
 
+[ADR-0042](docs/adr/0042-communication.md) records FR-244–263, 48 communication views, ten operator features, self-healing and eight profiles with Adaptive default. See [offline examples](docs/diwan/visuals/README.md#try-the-network-examples). DIW-1021 starts with malformed events and session expiry under load. Transport comparisons and performance qualification remain open.
+
 [ADR-0041](docs/adr/0041-extensions.md) records FR-224–243, bidirectional MCP, the hybrid extension lifecycle, nine skill scopes, 48 views, ten features and [offline examples](docs/diwan/visuals/README.md#try-the-extension-examples). DIW-1020 tracks delivery. Only the beta list/encode observation is measured here.
 
 [ADR-0040](docs/adr/0040-ai-routing.md) records FR-204–223, nine profiles with Balanced default, independent Local Only, 48 views, ten features and [interactive illustrations](docs/diwan/visuals/README.md#try-the-ai-examples). DIW-1019 covers implementation and qualification. Pricing, scores and timings in examples are synthetic.

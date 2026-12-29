@@ -1,5 +1,7 @@
 # 13 · Tech stack
 
+[Communication architecture](diwan/communication.md) · Connect streams serve clients and secure outbound WebSockets serve runners.
+
 [Extension architecture](diwan/extensions.md) · Qualify optional WASM hosts before adoption.
 
 [On-demand local inference](diwan/ai-context.md) · ADR-0040

@@ -1,5 +1,7 @@
 # 04 · Domain model
 
+[Communication architecture](diwan/network-registry.md) · Reference canonical leases, receipts and scoped cursors.
+
 [Extension architecture](diwan/extension-registry.md) · Join tool, package and trust records by scoped identity and revision.
 
 [Canonical AI views](diwan/ai-registry.md) · ADR-0040

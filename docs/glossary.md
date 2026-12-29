@@ -1,5 +1,7 @@
 # Glossary · المصطلحات
 
+[Communication architecture](diwan/network-recovery.md) · A receipt records an outcome. A lease grants time-limited execution authority. A cursor records durable progress within a feed.
+
 [Extension architecture](diwan/extensions.md) · Use the fourteen contribution definitions consistently.
 
 [Balanced routing](diwan/ai-routing.md) · Default model selection policy. Local Only restricts every route independently. [Accepted cost](diwan/ai-economics.md) includes failed work in the numerator.

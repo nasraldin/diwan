@@ -54,7 +54,7 @@ Start as modular Rust libraries plus separately restartable service, UI and runn
 ## Technology direction
 
 - Rust, Tokio for bounded asynchronous work, Rayon for CPU jobs, Axum for network endpoints, Reqwest for HTTP, Serde for data formats, tracing with OpenTelemetry export. Avoid blocking UI and async executor threads.
-- Preserve Protobuf/Connect compatibility against [the schema](../../proto/). Use Unix sockets or Windows named pipes locally. Evaluate gRPC for workers while keeping existing clients interoperable. Use HTTP and WebSocket or SSE for remote views. Native SDK, CLI and MCP call the same authorized commands.
+- Follow [ADR-0042](../adr/0042-communication.md) and the [communication contract](communication.md). Use Protobuf/Connect commands and server streams, direct calls or local IPC, and outbound secure runner WebSockets. Keep gRPC and QUIC behind qualification. All entry points share authorization.
 - React and TypeScript for web. Native desktop via GPUI. Keep mobile, messaging and companion clients independently deliverable. Evaluate alacritty_terminal, portable-pty and Tree-sitter behind terminal and syntax interfaces.
 - Follow [graph placement](graph.md) from the first implementation. The authority manages the Neo4j connection for team clients. Managed Neo4j wakes on demand by default. Personal Lite uses SQLite graph tables unless customized. Provision remote access only by explicit configuration.
 - PostgreSQL transactional outbox first. Evaluate NATS JetStream for measured fan-out pressure. Store artifacts in scoped local storage or S3-compatible storage. Derived indexes are rebuildable. No mandatory Redis, Kafka, Kubernetes or separate vector database.

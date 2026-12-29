@@ -1,5 +1,7 @@
 # Authorized application synchronization
 
+[Communication target](../diwan/network-streams.md) · Commit only contiguous authorized deltas and keep control responsive under bulk load.
+
 [ADR-0039](../adr/0039-storage.md) · FR-195–197 · [System authority](system.md) · [Data lifecycle](data-lifecycle.md)
 
 ![Central authority and scoped device caches](visuals/sync.svg)

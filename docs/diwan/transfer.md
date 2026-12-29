@@ -1,5 +1,7 @@
 # Checkpoint and transfer protocol
 
+[Communication target](../diwan/network-recovery.md) · Reconcile effects before retry, check authority on delegation and reject late generations.
+
 [Model handoff and accounting fixture](ai-economics.md) · ADR-0040
 
 [Rebudget evidence on model transfer](retrieval.md) · ADR-0039

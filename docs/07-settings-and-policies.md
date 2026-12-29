@@ -1,5 +1,7 @@
 # 07 · Settings & policies
 
+[Communication architecture](diwan/network-operations.md) · Network profiles cannot grant permissions.
+
 [Extension architecture](diwan/tooling.md) · Evaluate connector effects per call, including on handoff.
 
 [Balanced routing and independent Local Only](diwan/ai-routing.md) · ADR-0040

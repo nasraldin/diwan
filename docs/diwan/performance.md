@@ -1,5 +1,7 @@
 # Performance and reliability budgets
 
+[Communication target](../diwan/network-benchmarks.md) · Qualify session expiry under load, cursor integrity and fleet recovery independently.
+
 [Extension contract](extension-benchmarks.md) · Measure activation, tool overhead, churn and idle recovery independently.
 
 [AI overhead, quality and failure qualification](ai-benchmarks.md) · ADR-0040

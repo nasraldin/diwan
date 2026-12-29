@@ -1,5 +1,7 @@
 # Install Diwan and choose a starting configuration
 
+[Communication target](../diwan/communication.md) · Use local IPC or an authorized remote service. Enroll runners outbound and fence leadership on failover.
+
 [Extension contract](extensions.md) · Stage reviewed packages, account for idle release and preserve scoped state through reversible upgrades.
 
 [Discovery and authorization are separate steps](ai-providers.md) · ADR-0040

@@ -199,7 +199,7 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 
 ## Approved platform specifications
 
-[Visual guide with 56 illustrated examples](docs/diwan/visuals/README.md) · [Try the bilingual Posta simulation](docs/diwan/visuals/README.md#try-the-posta-example)
+[Visual guide with 64 illustrated examples](docs/diwan/visuals/README.md) · [Try the bilingual Posta simulation](docs/diwan/visuals/README.md#try-the-posta-example)
 
 [ADR-0038](docs/adr/0038-resources.md) · [Adaptive admission](docs/diwan/resources.md) · [Lifecycle](docs/diwan/resource-lifecycle.md) · [Ten features and CLI](docs/diwan/resource-operations.md) · [48 resource views](docs/diwan/resource-registry.md) · [Performance goals and evidence](docs/diwan/performance.md) · [Interactive resource guide](docs/diwan/visuals/README.md#try-the-resource-examples)
 
@@ -208,6 +208,8 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 [ADR-0040](docs/adr/0040-ai-routing.md) · [AI providers](docs/diwan/ai-providers.md) · [Balanced routing](docs/diwan/ai-routing.md) · [Context and local models](docs/diwan/ai-context.md) · [Cost and recovery](docs/diwan/ai-economics.md) · [Features and CLI](docs/diwan/ai-operations.md) · [48 AI views](docs/diwan/ai-registry.md) · [Evaluation](docs/diwan/ai-benchmarks.md) · [AI lab](docs/diwan/visuals/README.md#try-the-ai-examples)
 
 [ADR-0041](docs/adr/0041-extensions.md) · [Extensions](docs/diwan/extensions.md) · [Tools and MCP](docs/diwan/tooling.md) · [Skills](docs/diwan/skills.md) · [Features and CLI](docs/diwan/extension-operations.md) · [48 extension views](docs/diwan/extension-registry.md) · [Benchmark](docs/diwan/extension-benchmarks.md) · [Extension lab](docs/diwan/visuals/README.md#try-the-extension-examples)
+
+[ADR-0042](docs/adr/0042-communication.md) · [Communication and API](docs/diwan/communication.md) · [Recovery](docs/diwan/network-recovery.md) · [Events and transfers](docs/diwan/network-streams.md) · [Profiles and CLI](docs/diwan/network-operations.md) · [48 network views](docs/diwan/network-registry.md) · [Qualification](docs/diwan/network-benchmarks.md) · [Network lab](docs/diwan/visuals/README.md#try-the-network-examples)
 
 [Security architecture](docs/diwan/security.md) · [Try device sharing, permissions and isolation](docs/diwan/visuals/README.md#try-the-security-examples)
 

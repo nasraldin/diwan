@@ -504,3 +504,15 @@ test("Extension lab ships intact with four offline simulations", () => {
     /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
   );
 });
+
+test("Network lab ships intact with four offline simulations", () => {
+  const lab = read("network-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/network.html", "utf8"));
+  for (const id of ["heartbeat", "traffic", "profiles", "recovery"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});

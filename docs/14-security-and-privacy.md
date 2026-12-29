@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+[Communication architecture](diwan/network-recovery.md) · Fence stale writers after disconnection.
+
 [Extension architecture](diwan/tooling.md) · Recheck tool identity and grants after discovery.
 
 [Provider authorization and account ownership](diwan/ai-providers.md) · ADR-0040

@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+[Communication architecture](diwan/communication.md) · ADR-0042 governs new work. Older REST and WebSocket descriptions below apply only to their named implementations.
+
 [Extension architecture](diwan/extensions.md) · Use versioned public boundaries for optional contributions.
 
 [AI engine and provider boundary](diwan/ai-providers.md) · ADR-0040

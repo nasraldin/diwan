@@ -1,5 +1,7 @@
 # Running a project for weeks
 
+[Communication target](../diwan/network-recovery.md) · Reconcile effects before retry, check authority on delegation and reject late generations.
+
 [Phase routing and deterministic work](ai-routing.md) · ADR-0040
 
 [Resource contract](resources.md) · Priorities guide fair admission. A supervisor cannot increase the local ceiling.

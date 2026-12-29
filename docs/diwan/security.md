@@ -1,5 +1,7 @@
 # Who authorizes an agent?
 
+[Communication target](../diwan/network-operations.md) · Check session authority independently of heartbeat traffic and bound diagnostics.
+
 [Extension contract](tooling.md) · Filter discovery before loading schemas and reauthorize effects after delegation.
 
 [Scoped object references and verified deletion](data-lifecycle.md) · ADR-0039

@@ -131,6 +131,26 @@
 | FR-241 | [Extension catalogue](../diwan/extension-registry.md) | Verify EXT-01–48 against canonical owners. | G1–G6 |
 | FR-242 | [Extension overhead](../diwan/extension-benchmarks.md) | Measure twelve p95 budgets and qualify WASM hosts. | G6 |
 | FR-243 | [Extension endurance](../diwan/extension-benchmarks.md) | Test load, lifecycle churn, faults and 90-day retention. | G6 |
+| FR-244 | [Communication core](../diwan/communication.md) | Apply one Rust domain boundary to typed local and remote operations. | G1 |
+| FR-245 | [Local communication](../diwan/communication.md) | Verify embedded lifetime, socket and named pipe access and service independence. | G1, G4 |
+| FR-246 | [Client parity](../diwan/communication.md) | Exercise allowed and denied fixtures across clients and scoped MCP. | G2, G3 |
+| FR-247 | [Runner transport](../diwan/communication.md) | Test outbound enrollment, multiplexing, proxy fallback and revocation. | G3, G4 |
+| FR-248 | [Event backbone](../diwan/communication.md) | Recover durable outbox delivery without compulsory cluster services. | G1, G4 |
+| FR-249 | [High availability](../diwan/communication.md) | Fence leaders and recover from a reconnect storm. | G4, G6 |
+| FR-250 | [Execution health](../diwan/network-recovery.md) | Distinguish five signals and emit structured blockers immediately. | G4 |
+| FR-251 | [Operation delivery](../diwan/network-recovery.md) | Track ten states and reconcile unknown writes before retry. | G3, G4 |
+| FR-252 | [Self-healing communication](../diwan/network-recovery.md) | Reassign task 482 with current grants and reject stale commits. | G4 |
+| FR-253 | [View subscriptions](../diwan/network-streams.md) | Bound interest by active style and preserve mandatory control. | G2 |
+| FR-254 | [Event continuity](../diwan/network-streams.md) | Commit scoped cursors with data and stop at unhandled required events. | G1, G4 |
+| FR-255 | [Backpressure](../diwan/network-streams.md) | Isolate four planes and four priorities with fair bounded scheduling. | G4, G6 |
+| FR-256 | [Agent messaging](../diwan/network-streams.md) | Test twelve message types with scoped membership and loop limits. | G3, G4 |
+| FR-257 | [Artifact transport](../diwan/network-streams.md) | Resume verified ranges and dispatch cancellation during bulk transfer. | G4 |
+| FR-258 | [Adaptive networking](../diwan/network-operations.md) | Exercise eight profiles and independent health, expiry and renewal clocks. | G3, G4 |
+| FR-259 | [Network operations](../diwan/network-operations.md) | Verify NET-X1–10 and CLI parity with redacted evidence. | G2–G6 |
+| FR-260 | [Session continuity](../diwan/network-benchmarks.md) | Verify expiry, lock and revocation during continuous event flow. | G3 |
+| FR-261 | [Communication registry](../diwan/network-registry.md) | Map NET-01–48 to owners and canonical records. | G1–G6 |
+| FR-262 | [Transport qualification](../diwan/network-benchmarks.md) | Measure twelve p95 targets and compare optional transports and brokers. | G6 |
+| FR-263 | [Network endurance](../diwan/network-benchmarks.md) | Run scale, fault, integrity, cleanup and 90-day gates. | G6 |
 
 > From architecture to tests: which component a feature lives in, which plan and tasks build it, and where its evidence is. Use it to place a task before you start ([AGENTS.md §3](../../AGENTS.md#3-how-to-work)). Sources: the [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-snapshot), the [phase tables](../15-roadmap-and-tasks.md#phase-overview) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). `pnpm check:governance` fails if a platform task has no row here.
 
