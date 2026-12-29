@@ -1,5 +1,7 @@
 # Install Diwan and choose a starting configuration
 
+[Workspace target](ui-operations.md) · Preserve independent style preferences across devices, memberships and installation presets.
+
 [Identity target](../diwan/identity.md) · Separate local account associations from independently authenticated server memberships.
 
 [Recovery target](../diwan/recovery-profiles.md) · Keep protection objectives independent of installation and performance settings.

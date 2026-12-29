@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+[Workspace architecture](diwan/ui-runtime.md) · Reserve identity, approvals and stop for the trusted host.
+
 [Identity architecture](diwan/identity-access.md) · Check authority at the effect boundary and disclose host trust assumptions.
 
 [Recovery architecture](diwan/recovery-trust.md) · Isolate drills and separate key custody from backup storage.

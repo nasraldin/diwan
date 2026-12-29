@@ -19,7 +19,7 @@
 | What happens during a network partition? | [Stop and revoke](../diwan/security-operations.md#stop-and-revoke) |
 
 
-[Visual guide with 105 illustrated examples](../diwan/visuals/README.md) · [Try the bilingual Posta simulation](../diwan/visuals/README.md#try-the-posta-example)
+[Visual guide with 115 illustrated examples](../diwan/visuals/README.md) · [Try the bilingual Posta simulation](../diwan/visuals/README.md#try-the-posta-example)
 
 [ADR-0038](../adr/0038-resources.md) · [Adaptive admission](../diwan/resources.md) · [Lifecycle](../diwan/resource-lifecycle.md) · [Ten features and CLI](../diwan/resource-operations.md) · [48 resource views](../diwan/resource-registry.md) · [Performance goals and evidence](../diwan/performance.md) · [Interactive resource guide](../diwan/visuals/README.md#try-the-resource-examples)
 
@@ -38,6 +38,8 @@
 [ADR-0045](../adr/0045-recovery.md) · [Backup](../diwan/recovery.md) · [Profiles and HA](../diwan/recovery-profiles.md) · [Keys and drills](../diwan/recovery-trust.md) · [Continuity](../diwan/recovery-continuity.md) · [Recovery Center](../diwan/recovery-operations.md) · [48 recovery views](../diwan/recovery-registry.md) · [Benchmark](../diwan/recovery-benchmarks.md) · [Recovery lab](../diwan/visuals/README.md#try-the-recovery-examples)
 
 [ADR-0046](../adr/0046-identity.md) · [Identity](../diwan/identity.md) · [Agent ownership and sharing](../diwan/identity-sharing.md) · [Access](../diwan/identity-access.md) · [Administration](../diwan/identity-administration.md) · [Workspace and CLI](../diwan/identity-operations.md) · [48 identity views](../diwan/identity-registry.md) · [Benchmark](../diwan/identity-benchmarks.md) · [Identity lab](../diwan/visuals/README.md#try-the-identity-examples)
+
+[ADR-0047](../adr/0047-workspace.md) · [Design system](../diwan/ui-design.md) · [Agent packages](../diwan/ui-packages.md) · [Live switching](../diwan/ui-runtime.md) · [12 features](../diwan/ui-operations.md) · [48 UI views](../diwan/ui-registry.md) · [Benchmark](../diwan/ui-benchmarks.md) · [Workspace lab](../diwan/visuals/README.md#try-the-workspace-examples)
 
 [Security architecture](../diwan/security.md) · [Try device sharing, permissions and isolation](../diwan/visuals/README.md#try-the-security-examples)
 

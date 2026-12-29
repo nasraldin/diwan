@@ -1,5 +1,7 @@
 # Performance and reliability budgets
 
+[Workspace target](ui-benchmarks.md) · Measure staging peaks, latency and post-disposal drift across styles.
+
 [Identity target](../diwan/identity-benchmarks.md) · Measure switching, revocation and bounded background contexts.
 
 [Recovery target](../diwan/recovery-benchmarks.md) · Reserve journal capacity and measure recovery overhead separately.

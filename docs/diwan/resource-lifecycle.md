@@ -1,5 +1,7 @@
 # Bounded execution, memory and rendering
 
+[Workspace target](ui-runtime.md) · Preserve scoped state and cursors through live activation and release obsolete resources.
+
 [Recovery target](../diwan/recovery-benchmarks.md) · Reserve journal capacity and measure recovery overhead separately.
 
 [Temperature, archive and backup policy](data-lifecycle.md) · ADR-0039

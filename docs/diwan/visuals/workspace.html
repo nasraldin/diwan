@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diwan · Workspace lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#eef3f6, #0d131c);
+      --card: light-dark(white, #161e29);
+      --fg: light-dark(#192839, #f0f5fa);
+      --sub: light-dark(#475b71, #b1bdcf);
+      --line: light-dark(#ccd7e0, #354354);
+      --accent: light-dark(#006a60, #67dcc2);
+      --hint: light-dark(#e4f6f1, #123932);
+    }
+    body {
+      margin: auto;
+      max-width: 980px;
+      padding: 24px 16px 70px;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    strong {
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      margin: 28px 0 2px;
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+    p,
+    small {
+      color: var(--sub);
+      margin: 5px 0 12px;
+    }
+    section {
+      margin-top: 16px;
+      padding: clamp(16px, 3vw, 26px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--accent);
+      min-width: 0;
+    }
+    button,
+    select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--card);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    button:hover {
+      background: var(--hint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .inputs,
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    input[type="range"],
+    select {
+      width: 100%;
+      margin: 8px 0 0;
+    }
+    label {
+      display: block;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    output {
+      color: var(--fg);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats div {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stats output {
+      font-size: 20px;
+      display: block;
+    }
+    @media (max-width: 540px) {
+      header {
+        font-size: 14px;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .stats div:last-child {
+        grid-column: auto;
+      }
+      .stats output {
+        font-size: 19px;
+      }
+    }
+    .surface {
+      display: grid;
+      gap: 6px;
+      margin: 14px 0;
+      overflow-wrap: anywhere;
+    }
+    .surface div {
+      min-width: 0;
+      background: var(--hint);
+      padding: 18px 4px;
+      text-align: center;
+      border: 1px solid var(--accent);
+    }
+    .surface div:nth-child(2) {
+      padding-block: 36px;
+      font-weight: bold;
+    }
+    #draft {
+      background: var(--bg);
+      width: 100%;
+      border: 1px solid var(--line);
+      padding: 10px;
+      border-radius: 8px;
+    }
+    output {
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <header>
+    <strong>DIWAN / ديوان</strong>
+    <nav>
+      <button id="lang">العربية</button><button id="theme" data-ar="المظهر">Theme</button
+      ><button id="reset" data-ar="إعادة ضبط">Reset</button>
+    </nav>
+  </header>
+  <h1 data-ar="مختبر واجهات ديوان">Workspace lab</h1>
+  <p
+    data-ar="محاكاة محلية ببيانات تجريبية. لا يتم تثبيت ملفات. إعادة التحميل أو الضبط تمسح التغييرات."
+  >
+    Offline simulation. Changes last until reset or reload. No live data or installation.
+  </p>
+  <form id="lab" onsubmit="return false;">
+    <section id="switcher">
+      <h2 data-ar="٠١ · تبديل الواجهة">01 · Live switching</h2>
+      <div class="row">
+        <strong>Diwan / Posta · #42</strong
+        ><span data-ar="بث مستمر · موضع ٨١٩">Streaming · cursor 819</span>
+      </div>
+      <label
+        ><span data-ar="الواجهة النشطة">Active style</span
+        ><select id="styleId">
+          <option value="0" data-ar="مجلس">Majlis</option>
+          <option value="1" data-ar="ركن">Rukn</option>
+          <option value="2" data-ar="استديو">Studio</option>
+          <option value="3" data-ar="مرصد">Marsad</option>
+        </select></label
+      >
+      <div id="active" class="surface"></div>
+      <label
+        ><span data-ar="مسودة غير محفوظة · عدّلها وبدّل الواجهة">Unsaved draft · edit and switch</span
+        ><input id="draft" dir="auto" value="Review #42"
+      /></label>
+    </section>
+    <section id="designer">
+      <h2 data-ar="٠٢ · اقتراح الوكيل / ساحة">02 · Agent proposal / Saha</h2>
+      <p data-ar="المشاريع أعلى المحادثة والوكلاء والموافقات. عدّل المقترح بالأسفل قبل التثبيت.">
+        Projects above the conversation, agents and approvals. Adjust the proposal below before
+        installing.
+      </p>
+      <div class="row">
+        <button type="button" id="install" data-ar="تثبيت">Install</button
+        ><button type="button" id="use" data-ar="تثبيت واستخدام">Install and use</button
+        ><button type="button" id="undo" data-ar="استرجاع">Roll back</button
+        ><button type="button" id="remove" data-ar="إزالة">Remove</button>
+      </div>
+      <label
+        ><input id="broken" type="checkbox" /><span data-ar="محاكاة فشل التحقق"
+          >Simulate failed validation</span
+        ></label
+      >
+      <output id="status"></output>
+    </section>
+    <section id="builder">
+      <h2 data-ar="٠٣ · محرر الواجهة / معاينة خاصة">03 · Visual builder / Private preview</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="لوحة البداية ٪">Start panel %</span> <output id="startVal"></output
+          ><input type="range" id="start" min="15" max="32" value="20" /></label
+        ><label
+          ><span data-ar="لوحة النهاية ٪">End panel %</span> <output id="endVal"></output
+          ><input type="range" id="end" min="15" max="35" value="25" /></label
+        ><label
+          ><input id="term" type="checkbox" /><span data-ar="تبويب الطرفية"
+            >Terminal tab</span
+          ></label
+        >
+      </div>
+      <div class="surface" id="preview"></div>
+    </section>
+    <section id="tokens">
+      <h2 data-ar="٠٤ · سمات المعاينة">04 · Preview tokens</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="دوران الزوايا بالبكسل">Corner radius (px)</span>
+          <output id="radiusVal"></output
+          ><input type="range" id="radius" min="0" max="24" value="12" /></label
+        ><label
+          ><span data-ar="المسافة بالبكسل">Gap (px)</span> <output id="spacingVal"></output
+          ><input type="range" id="spacing" min="2" max="16" value="6" /></label
+        ><label
+          ><span data-ar="اللون">Accent</span
+          ><select id="accent">
+            <option value="0" data-ar="فيروزي">Teal</option>
+            <option value="1" data-ar="أزرق">Blue</option>
+            <option value="2" data-ar="بنفسجي">Purple</option>
+          </select></label
+        >
+      </div>
+    </section>
+    <section id="updates">
+      <h2 data-ar="٠٥ · التحديث الجزئي">05 · Incremental updates</h2>
+      <label
+        ><span data-ar="الصفوف المتغيرة من ١٠ آلاف">Changed rows out of 10,000</span>
+        <output id="rowsVal"></output><input type="range" id="rows" min="1" max="10000" value="5"
+      /></label>
+      <output id="saved"></output
+      ><small data-ar="حساب لعدد الصفوف فقط. لا يقيس أداء المعالج أو زمن الرسم."
+        >Counts only. This does not measure CPU or frame time.</small
+      >
+    </section>
+    <section id="routing">
+      <h2 data-ar="٠٦ · التبديل التلقائي الاختياري">06 · Optional workflow routing</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="النشاط">Workflow</span
+          ><select id="activity">
+            <option value="0" data-ar="برمجة">Coding</option>
+            <option value="1" data-ar="تخطيط">Planning</option>
+            <option value="2" data-ar="متابعة">Monitoring</option>
+            <option value="3" data-ar="محادثة">Conversation</option>
+            <option value="4" data-ar="مراجعة">Review</option>
+          </select></label
+        ><label
+          ><input id="auto" type="checkbox" /><span data-ar="تفعيل التبديل"
+            >Enable routing</span
+          ></label
+        ><label
+          ><input id="busy" type="checkbox" /><span data-ar="تحرير أو تأكيد"
+            >Editing or confirming</span
+          ></label
+        >
+      </div>
+      <output id="route"></output>
+    </section>
+  </form>
+  <script>
+    let ar = false;
+    const $ = (id) => document.getElementById(id),
+      n = (id) => Number($(id).value),
+      out = (id, v) => ($(id).textContent = v),
+      tx = (en, arabic) => (ar ? arabic : en);
+    document.querySelectorAll("[data-ar]").forEach((e) => (e.dataset.en = e.textContent));
+    const on = (id) => $(id).checked;
+    let versions = [],
+      failed = false;
+    function resetState() {
+      versions = [];
+      failed = false;
+      $("styleId").value = "0";
+    }
+    const proposal = () => [
+      n("start"),
+      n("end"),
+      on("term"),
+      n("radius"),
+      n("spacing"),
+      n("accent"),
+    ];
+    function install(use) {
+      failed = on("broken");
+      if (!failed) {
+        const next = proposal();
+        if (String(versions.at(-1)) !== String(next)) versions.push(next);
+        render();
+        if (use) $("styleId").value = "4";
+      }
+      render();
+    }
+    $("install").onclick = () => install(false);
+    $("use").onclick = () => install(true);
+    $("undo").onclick = () => {
+      versions.pop();
+      failed = false;
+      render();
+    };
+    $("remove").onclick = () => {
+      if (n("styleId") === 4) $("styleId").value = "0";
+      resetLibrary();
+    };
+    function resetLibrary() {
+      versions = [];
+      failed = false;
+      render();
+    }
+    function paint(id, index, settings) {
+      const [left, right, terminal, radius, gap, color] = settings;
+      const node = $(id);
+      const labels = tx(
+        [
+          ["Projects", "Board", "Team"],
+          ["Focus", "Chat", "Notes"],
+          ["Files", "Editor", "Shell"],
+          ["Health", "Runs", "Cost"],
+          ["Agents", "Chat", "Approvals"],
+        ],
+        [
+          ["مشاريع", "المهام", "الفريق"],
+          ["تركيز", "حوار", "سياق"],
+          ["ملفات", "المحرر", "طرفية"],
+          ["الحالة", "التشغيل", "التكلفة"],
+          ["وكلاء", "حوار", "موافقات"],
+        ],
+      )[index];
+      if (index === 4 && terminal) labels[1] += tx(" / Shell", " / طرفية");
+      const widths = [
+        [24, 50, 26],
+        [18, 64, 18],
+        [22, 55, 23],
+        [33, 34, 33],
+        [left, 100 - left - right, right],
+      ][index];
+      node.style.gridTemplateColumns = widths.map((w) => "minmax(0," + w + "fr)").join(" ");
+      node.style.gap = gap + "px";
+      node.replaceChildren();
+      if (index === 4 || index === 0) {
+        const top = document.createElement("strong");
+        top.style.gridColumn = "1/-1";
+        top.textContent = "Posta   /   Marsa   /   Diwan";
+        node.append(top);
+      }
+      for (const label of labels) {
+        const part = document.createElement("div");
+        part.textContent = label;
+        part.style.borderRadius = radius + "px";
+        part.style.borderColor = ["var(--accent)", "#4985cd", "#9565c8"][color];
+        node.append(part);
+      }
+    }
+    function render() {
+      const count = versions.length,
+        options = $("styleId").options;
+      if (count && options.length === 4) $("styleId").add(new Option("Saha", "4"));
+      if (!count && options.length === 5) $("styleId").remove(4);
+      if (count) options[4].textContent = tx("Saha", "ساحة") + " · v" + count;
+      $("undo").disabled = count < 2;
+      $("remove").disabled = !count;
+      for (const name of ["start", "end", "radius", "spacing", "rows"]) out(name + "Val", n(name));
+      out(
+        "status",
+        (failed ? tx("Rejected · ", "مرفوض · ") : "") +
+          (count
+            ? tx("Installed", "مثبتة") + " · v" + count
+            : tx("Private preview", "معاينة خاصة")),
+      );
+      paint("preview", 4, proposal());
+      const i = n("styleId");
+      paint("active", i, i === 4 ? versions.at(-1) : [20, 25, false, 8, 6, 0]);
+      out(
+        "saved",
+        10000 -
+          n("rows") +
+          tx(" unchanged rows · ", " صف بدون تعديل · ") +
+          (100 - n("rows") / 100).toFixed(2) +
+          "%",
+      );
+      const target = [2, 0, 3, 1, 4][n("activity")];
+      out(
+        "route",
+        !on("auto")
+          ? tx("Off", "متوقف")
+          : on("busy")
+            ? tx("Deferred", "مؤجل")
+            : !options[target]
+              ? tx("Install Saha first", "ثبّت ساحة أولاً")
+              : tx("Temporary choice · ", "اختيار مؤقت · ") + options[target].textContent,
+      );
+    }
+    $("lab").oninput = render;
+    $("reset").onclick = () => {
+      $("lab").reset();
+      resetState();
+      render();
+    };
+    $("lang").onclick = () => {
+      ar = !ar;
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.documentElement.lang = ar ? "ar" : "en";
+      $("lang").textContent = ar ? "English" : "العربية";
+      document
+        .querySelectorAll("[data-ar]")
+        .forEach((e) => (e.textContent = e.dataset[ar ? "ar" : "en"]));
+      render();
+    };
+    $("theme").onclick = () => {
+      document.documentElement.style.colorScheme =
+        getComputedStyle(document.documentElement).colorScheme === "dark"
+          ? "light"
+          : getComputedStyle(document.documentElement).colorScheme === "light"
+            ? "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "light"
+              : "dark";
+    };
+    render();
+  </script>
+</html>

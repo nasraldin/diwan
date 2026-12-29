@@ -1,6 +1,6 @@
 # Visual guide to Diwan
 
-[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–343
+[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–363
 
 Examples use synthetic data except for explicitly labeled exploratory timings. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
 
@@ -75,9 +75,9 @@ A digest highlights accepted work, recoveries, spend and the single outstanding 
 
 ## [Registry distribution](../registries.md#supervisor-views)
 
-![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery and 48 identity views share authoritative records.](catalogue.svg)
+![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity and 48 UI views share authoritative records.](catalogue.svg)
 
-36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery and 48 identity views share authoritative records.
+36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity and 48 UI views share authoritative records.
 
 ## [Personal presets](../setup.md#choose-a-preset)
 
@@ -686,6 +686,70 @@ Example · 3 organizations · 5 shared agents · 2 devices · 2 grants expiring 
 ![100 organization contexts](iam-load.svg)
 
 Local view lifecycle · server tasks remain independent.
+
+## Try the workspace examples
+
+Open [workspace.html](workspace.html) locally or use `workspace-lab.html` after publication. Type a draft, switch styles, adjust panels and preview Saha. Compare Install with Install and use. Reject a broken revision, roll back a valid update, then remove the active style. Change tokens and the number of affected rows. Enable routing and interrupt it. Test both languages and themes. Reset clears the in-memory simulation. No live data, packages or settings are modified.
+
+## [Presentation boundaries](../ui-design.md)
+
+![Presentation boundaries](ui-layers.svg)
+
+Renderers consume contracts  /  Authority stays in the core.
+
+## [Agent directory](../ui-design.md)
+
+![Agent directory](ui-devices.svg)
+
+One inspection command across input modes.
+
+## [One run, four presentations](../ui-runtime.md)
+
+![One run, four presentations](ui-state.svg)
+
+Only the selected tree receives input.
+
+## [Live activation](../ui-runtime.md)
+
+![Live activation](ui-switch.svg)
+
+Keep the last confirmed revision until the next one is healthy.
+
+## [One million messages](../ui-runtime.md)
+
+![One million messages](ui-window.svg)
+
+Illustrative scroll position  /  Bounded rendering.
+
+## [Trusted controls](../ui-runtime.md)
+
+![Trusted controls](ui-trust.svg)
+
+Even a failed layout leaves the host accessible.
+
+## [Widget cost inspector](../ui-runtime.md)
+
+![Widget cost inspector](ui-inspector.svg)
+
+Synthetic samples  /  Example local limit of 8 ms per widget.
+
+## [Style resolution](../ui-operations.md)
+
+![Style resolution](ui-preferences.svg)
+
+Use the first valid choice in this window.
+
+## [A three-display scene](../ui-operations.md)
+
+![A three-display scene](ui-scene.svg)
+
+Illustrative arrangement  /  Display geometry stays local.
+
+## [A blocked workspace change](../ui-benchmarks.md)
+
+![A blocked workspace change](ui-impact.svg)
+
+Illustrative values only  /  No production benchmark was run.
 
 ## Maintaining the examples
 

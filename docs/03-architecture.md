@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+[Workspace architecture](diwan/ui-design.md) · Separate semantic views, shared state and renderers.
+
 [Identity architecture](diwan/identity.md) · Separate personal identity, server account, organization and team membership.
 
 [Recovery architecture](diwan/recovery.md) · Use one verified recovery boundary across participating stores.

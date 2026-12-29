@@ -1,5 +1,7 @@
 # 13 · Tech stack
 
+[Workspace architecture](diwan/ui-design.md) · Use Rust contracts with GPUI, React, SwiftUI and Jetpack Compose adapters.
+
 [Identity architecture](diwan/identity-access.md) · Use a unified Rust policy evaluator and tenant-scoped data paths.
 
 [Recovery architecture](diwan/recovery-benchmarks.md) · Separate service recovery time from hydration.

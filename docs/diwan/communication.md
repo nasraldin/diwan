@@ -1,5 +1,7 @@
 # Communication core and unified API
 
+[Workspace target](ui-runtime.md) · Preserve scoped state and cursors through live activation and release obsolete resources.
+
 [Identity target](../diwan/identity-access.md) · Enforce tenant scope and current authority before reads, delivery, billing and effects.
 
 [Distribution target](../diwan/distribution-updates.md) · Recheck trust and reconcile active work before version changes.

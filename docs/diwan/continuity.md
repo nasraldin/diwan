@@ -1,5 +1,7 @@
 # Recovery, handover and operator visibility
 
+[Workspace target](ui-runtime.md) · Preserve scoped state and cursors through live activation and release obsolete resources.
+
 [Identity target](../diwan/identity-administration.md) · Revoke only affected grants and reconcile outstanding work before reassignment.
 
 [Recovery target](../diwan/recovery-continuity.md) · Fence obsolete writers and reconcile uncertain effects before replay.

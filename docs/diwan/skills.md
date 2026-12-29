@@ -1,5 +1,7 @@
 # Portable skills and reviewed learning
 
+[Workspace target](ui-packages.md) · Install declarative data only. Review new behavior independently.
+
 [ADR-0041](../adr/0041-extensions.md) · [Adapter examples](../09-skills-and-plugins.md) · [Extension operations](extension-operations.md)
 
 ![Progressive loading](visuals/ext-skill.svg)

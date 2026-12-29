@@ -1,5 +1,7 @@
 # A replaceable interface for every member
 
+[ADR-0047](../adr/0047-workspace.md) · [Design system](ui-design.md) · [Agent packages](ui-packages.md) · [Live switching](ui-runtime.md) · [12 features](ui-operations.md) · [48 UI views](ui-registry.md) · [Benchmark](ui-benchmarks.md) · [Workspace lab](visuals/README.md#try-the-workspace-examples)
+
 [Identity target](../diwan/identity-operations.md) · Isolate context per window and reject stale responses.
 
 [Reliability target](../diwan/self-healing.md) · Protect state, preserve unrelated work and verify progress before closing a recovery.
@@ -16,7 +18,7 @@
 
 **[Supervision target](../diwan/continuity.md).** Marsad presents project oversight. Preserve equivalent controls and pending acknowledgment states in every style.
 
-[Diwan](README.md) · FR-125 · Product requirement and proposed contract
+[Diwan](README.md) · FR-125 and FR-344–363 · Accepted target · DIW-1026
 
 Two people watching the same run can use completely different navigation, density, panel structure and visual language. One asks their agent to put approvals in a narrow right column and replace the project tree with a keyboard launcher. Nobody else's layout changes. The run, selection, drafts and approvals survive the switch.
 
@@ -33,11 +35,12 @@ flowchart TB
     Install --> Catalog
     Host --> Native["GPUI renderer"]
     Host --> Web["Web renderer"]
+    Host --> Mobile["Mobile renderers"]
 ```
 
 - Domain modules own IDs, validation, state transitions, action availability and events. No GPUI, React, style names or panel coordinates in their public types.
 - The client core owns routes, selected entities, subscription lifetimes, drafts, scroll anchors, editor buffers, undo and terminal session references. Renderers borrow bounded projections. Switching a layout cannot start another run, spawn a shell or replay a command.
-- Semantic views declare typed inputs, states, commands, localization keys, accessibility roles, region constraints and test fixtures. A plugin registers a capability and view once. Unfamiliar views get a generic accessible host region.
+- Semantic views declare typed inputs, states, commands, localization keys, accessibility roles, region constraints and test fixtures. A plugin registers a capability and view once. Unfamiliar views get a generic accessible host region. Block activation if any required action remains unreachable.
 - A style replaces the shell, navigation model, composition, component variants, typography, motion, tokens, information hierarchy and shortcuts. Each renderer maps the same contract to native controls. Light/dark, language, direction, scale and reduced motion remain independent choices.
 - The trusted host owns the real identity, project and machine indicators, emergency stop, authorization dialogs, exact action details, accessibility fallback and safe reset. No style can cover, spoof or intercept them. User-controlled extensions never receive tokens, a database connection, arbitrary shell access or private prompts.
 
@@ -47,7 +50,7 @@ flowchart TB
 
 **Illustration** · Majlis, Rukn, Studio and Marsad show the same project in different ways.
 
-**Approved for Diwan on 28 December 2026.** These names and the default settle the naming proposal in [ADR-0033](../adr/0033-diwan.md). The identifiers and installation flow below are proposed implementation details. Use original Diwan layouts.
+**Approved for Diwan on 28 December 2026.** These names and the default settle the naming proposal in [ADR-0033](../adr/0033-diwan.md). The identifiers and installation flow below are adopted in ADR-0047. Use original Diwan layouts.
 
 | English | العربية | Stable ID | Use |
 |---|---|---|---|
@@ -56,11 +59,11 @@ flowchart TB
 | Studio | استديو | `builtin.studio` | Build and compare changes in a project tree, tabs, editor splits and terminals |
 | Marsad | مرصد | `builtin.marsad` | Supervise work with persistent navigation, filters, project health and approvals |
 
-Preselect Majlis on first use independently of [installation presets](setup.md). Changing the active preset must not reset a style, draft or layout. Never reset an existing preference on upgrade. Onboarding, Settings → Appearance → Workspace style and the quick switcher read one registry. Localize labels and keep selection by stable ID across language changes. Theme, scale and geometry are independent. Resolve the active style in order of safe mode, temporary preview, project override, device preference, personal default, then Majlis. Suggestions never change preferences. Sync portable preferences by revision, resolve conflicts by diff or fork and clamp geometry after display changes.
+Preselect Majlis on first use independently of [installation presets](setup.md). Changing the active preset must not reset a style, draft or layout. Never reset an existing preference on upgrade. Onboarding, Settings → Appearance → Workspace style and the quick switcher read one registry. Localize labels and keep selection by stable ID across language changes. Theme, scale and geometry are independent. Resolve the active style in order of safe mode, temporary preview, project override, device preference, personal default, then Majlis. Prefer organization-specific personal values within each level. [Workflow routing](ui-operations.md#effective-selection) is temporary and off by default. Suggestions never change preferences. Sync portable preferences by revision, resolve conflicts by diff or fork and clamp geometry after display changes.
 
 ## Install a style from an agent
 
-Example: a member asks for a review workspace with the diff in the middle and pending approvals beside it. The agent returns a named **Review Desk** draft in the conversation. The user never needs to copy files into the application.
+Compare [Saha](ui-packages.md) with Review Desk. Here a member asks for a review workspace with the diff in the middle and pending approvals beside it. The agent returns a named **Review Desk** draft in the conversation. The user never needs to copy files into the application.
 
 1. **Preview** shows a private, reversible rendering. Allow rename, request changes, cancel or install. A draft is absent from the installed list.
 2. **Install** validates the selected revision, saves the manifest in the user's library and registers its ID atomically. **Install and use** also selects it after a successful render. Installing alone preserves the current layout.
@@ -74,7 +77,7 @@ Task lists support tables, grouped projects, cards and workflow graphs without d
 
 ## Agent-authored style example
 
-Proposed declarative data, deliberately free of executable code. The host resolves known modules and supplies protected controls outside the layout.
+Illustrative declarative data, deliberately free of executable code. The host resolves known modules and supplies protected controls outside the layout.
 
 ```json
 {

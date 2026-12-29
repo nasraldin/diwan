@@ -195,3 +195,17 @@ Roll out by component and cohort. Stop expansion on budget breach. Disable optio
 | G4 | Reconcile delegation, capacity, cost, transfer and offboarding under partitions. |
 | G5 | Validate reviewed knowledge release with provenance and per-recipient access. |
 | G6 | Publish [scale and isolation evidence](identity-benchmarks.md) by placement and platform. |
+
+## Workspace evidence across gates
+
+[ADR-0047](../adr/0047-workspace.md) · DIW-1026 · FR-344–363
+
+| Gate | Evidence |
+|---|---|
+| G0 | Pin the beta shell and measure DIW-1017 separately from the target renderer. |
+| G1 | Validate versioned semantic actions, state owners, tokens, layout plans and UI-01–48. |
+| G2 | Exercise all four styles, Saha, scenes, adaptive clients and windowed history deltas. |
+| G3 | Reject malicious packages and test trusted controls and context isolation. |
+| G4 | Interrupt activation during streaming and restore drafts, cursors and terminal references without duplicate work. |
+| G5 | Allow only reviewed, sanitized designer feedback and explicit package publication. |
+| G6 | Publish [qualification evidence](ui-benchmarks.md) for parity, accessibility, budgets and continuous operation. |

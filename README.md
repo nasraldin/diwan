@@ -199,7 +199,7 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 
 ## Approved platform specifications
 
-[Visual guide with 105 illustrated examples](docs/diwan/visuals/README.md) · [Try the bilingual Posta simulation](docs/diwan/visuals/README.md#try-the-posta-example)
+[Visual guide with 115 illustrated examples](docs/diwan/visuals/README.md) · [Try the bilingual Posta simulation](docs/diwan/visuals/README.md#try-the-posta-example)
 
 [ADR-0038](docs/adr/0038-resources.md) · [Adaptive admission](docs/diwan/resources.md) · [Lifecycle](docs/diwan/resource-lifecycle.md) · [Ten features and CLI](docs/diwan/resource-operations.md) · [48 resource views](docs/diwan/resource-registry.md) · [Performance goals and evidence](docs/diwan/performance.md) · [Interactive resource guide](docs/diwan/visuals/README.md#try-the-resource-examples)
 
@@ -218,6 +218,8 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 [ADR-0045](docs/adr/0045-recovery.md) · [Backup](docs/diwan/recovery.md) · [Profiles and HA](docs/diwan/recovery-profiles.md) · [Keys and drills](docs/diwan/recovery-trust.md) · [Continuity](docs/diwan/recovery-continuity.md) · [Recovery Center](docs/diwan/recovery-operations.md) · [48 recovery views](docs/diwan/recovery-registry.md) · [Benchmark](docs/diwan/recovery-benchmarks.md) · [Recovery lab](docs/diwan/visuals/README.md#try-the-recovery-examples)
 
 [ADR-0046](docs/adr/0046-identity.md) · [Identity](docs/diwan/identity.md) · [Agent ownership and sharing](docs/diwan/identity-sharing.md) · [Access](docs/diwan/identity-access.md) · [Administration](docs/diwan/identity-administration.md) · [Workspace and CLI](docs/diwan/identity-operations.md) · [48 identity views](docs/diwan/identity-registry.md) · [Benchmark](docs/diwan/identity-benchmarks.md) · [Identity lab](docs/diwan/visuals/README.md#try-the-identity-examples)
+
+[ADR-0047](docs/adr/0047-workspace.md) · [Design system](docs/diwan/ui-design.md) · [Agent packages](docs/diwan/ui-packages.md) · [Live switching](docs/diwan/ui-runtime.md) · [12 features](docs/diwan/ui-operations.md) · [48 UI views](docs/diwan/ui-registry.md) · [Benchmark](docs/diwan/ui-benchmarks.md) · [Workspace lab](docs/diwan/visuals/README.md#try-the-workspace-examples)
 
 [Security architecture](docs/diwan/security.md) · [Try device sharing, permissions and isolation](docs/diwan/visuals/README.md#try-the-security-examples)
 

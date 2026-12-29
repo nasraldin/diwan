@@ -231,6 +231,26 @@
 | FR-341 | [Identity catalogue](../diwan/identity-registry.md) | Map IAM-01–48 to canonical owners and evidence. | G1–G6 |
 | FR-342 | [Identity performance](../diwan/identity-benchmarks.md) | Qualify twelve targets and twelve independent scale campaigns. | G6 |
 | FR-343 | [Isolation qualification](../diwan/identity-benchmarks.md) | Exercise twenty scenarios and eight release blockers. | G6 |
+| FR-344 | [Workspace styles](../diwan/ui-design.md) | Keep Majlis default and verify equivalent actions across all renderers. | G2 |
+| FR-345 | [Customization levels](../diwan/ui-design.md) | Validate eight levels and bounded composition with sixteen primitives. | G2 |
+| FR-346 | [Design tokens](../diwan/ui-design.md) | Resolve overrides, contrast, localized type and motion policies. | G2 |
+| FR-347 | [Responsive parity](../diwan/ui-design.md) | Verify pen, touch, keyboard and accessible alternatives on each client. | G2 |
+| FR-348 | [Agent design](../diwan/ui-packages.md) | Build a private Saha preview with sanitized inputs and no effects. | G3 |
+| FR-349 | [Style installation](../diwan/ui-packages.md) | Install once, update by revision and remove during a live run. | G2 |
+| FR-350 | [Widget contracts](../diwan/ui-packages.md) | Reject executable payloads and isolate reviewed behaviors. | G3 |
+| FR-351 | [Client state](../diwan/ui-runtime.md) | Preserve edits, selection, terminal identity and contiguous streams. | G4 |
+| FR-352 | [Live activation](../diwan/ui-runtime.md) | Stage within budget and recover from first frame failure. | G2, G4 |
+| FR-353 | [Incremental rendering](../diwan/ui-runtime.md) | Window rows and invalidate only affected projections. | G2 |
+| FR-354 | [UI resource governor](../diwan/ui-runtime.md) | Throttle heavy widgets and verify disposal after switching. | G6 |
+| FR-355 | [Trusted controls](../diwan/ui-runtime.md) | Preserve stop, consent and safe reset through failed activation. | G3 |
+| FR-356 | [Workspace features](../diwan/ui-operations.md) | Exercise UI-X1–12 with synthetic fixtures. | G2 |
+| FR-357 | [Style resolution](../diwan/ui-operations.md) | Test scoped preferences and opt-in routing with interruption guards. | G2 |
+| FR-358 | [Workspace scenes](../diwan/ui-operations.md) | Restore multiple windows after a missing display without replay. | G4 |
+| FR-359 | [Workspace CLI](../diwan/ui-operations.md) | Check target commands against the same policy and selection rules. | G3 |
+| FR-360 | [Workspace publication](../diwan/ui-packages.md) | Review sharing separately and require recipient opt-in. | G5 |
+| FR-361 | [UI catalogue](../diwan/ui-registry.md) | Trace UI-01–48 to authoritative records and checks. | G1–G6 |
+| FR-362 | [UI performance](../diwan/ui-benchmarks.md) | Qualify sixteen objectives and thirteen scale campaigns. | G6 |
+| FR-363 | [UI release gates](../diwan/ui-benchmarks.md) | Require eighteen checks and measured impact evidence. | G6 |
 
 > From architecture to tests: which component a feature lives in, which plan and tasks build it, and where its evidence is. Use it to place a task before you start ([AGENTS.md §3](../../AGENTS.md#3-how-to-work)). Sources: the [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-snapshot), the [phase tables](../15-roadmap-and-tasks.md#phase-overview) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). `pnpm check:governance` fails if a platform task has no row here.
 

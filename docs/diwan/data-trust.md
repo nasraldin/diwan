@@ -1,5 +1,7 @@
 # From untrusted input to a permitted effect
 
+[Workspace target](ui-packages.md) · Install declarative data only. Review new behavior independently.
+
 [Identity target](../diwan/identity-access.md) · Enforce tenant scope and current authority before reads, delivery, billing and effects.
 
 [Recovery target](../diwan/recovery-trust.md) · Enforce current deletion and revocation records before restored reads.

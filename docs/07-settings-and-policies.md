@@ -1,5 +1,7 @@
 # 07 · Settings & policies
 
+[Workspace architecture](diwan/ui-operations.md) · Scope style choice independently of policy.
+
 [Reliability architecture](diwan/telemetry.md) · Adaptive collection does not expand consent.
 
 [Communication architecture](diwan/network-operations.md) · Network profiles cannot grant permissions.

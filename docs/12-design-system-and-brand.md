@@ -1,5 +1,7 @@
 # 12 · Design system & brand
 
+[Workspace architecture](diwan/ui-design.md) · Use typed token resolution, accessible variants and bounded layout primitives.
+
 ## Visual contract
 
 Keep the Diwan name, bilingual identity and [brand assets](../brand/README.md). The [style contract](diwan/workspaces.md) lets the user choose layout, density, typography, motion, theme and visual variants independently. Preserve readable Arabic shaping, LTR technical spans, accessible focus and trusted action semantics. A renderer may implement tokens differently. No historical design file is required to create a new style.

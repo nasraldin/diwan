@@ -1,5 +1,7 @@
 # 17 · First run & project lifecycle
 
+[Workspace architecture](diwan/ui-operations.md) · Preselect Majlis independently of installation presets.
+
 [Identity architecture](diwan/identity-administration.md) · Joining an organization never implies sharing personal agents.
 
 [Recovery architecture](diwan/recovery-profiles.md) · Show validated recovery objectives during setup.

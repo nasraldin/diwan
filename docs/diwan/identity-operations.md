@@ -1,5 +1,7 @@
 # Identity operations and workspace switching
 
+[Workspace target](ui-operations.md) · Preserve independent style preferences across devices, memberships and installation presets.
+
 [ADR-0046](../adr/0046-identity.md) · [Interactive examples](visuals/README.md#try-the-identity-examples) · [Benchmarks](identity-benchmarks.md)
 
 ## Ten features

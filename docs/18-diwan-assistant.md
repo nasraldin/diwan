@@ -1,5 +1,7 @@
 # 18 · Diwan Assistant · مساعد ديوان
 
+[Workspace architecture](diwan/ui-packages.md) · Offer private preview and explicit installation from chat.
+
 [Assistant routing and fixed-model behavior](diwan/ai-routing.md) · ADR-0040
 
 The Assistant can explain [journaled decisions](diwan/controls.md) and propose a plan amendment. It submits the same authenticated commands as other clients and cannot approve its own proposals.

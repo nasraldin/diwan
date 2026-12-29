@@ -1,5 +1,7 @@
 # Diwan Storage Engine
 
+[Workspace target](ui-runtime.md) · Preserve scoped state and cursors through live activation and release obsolete resources.
+
 [Identity target](../diwan/identity-access.md) · Enforce tenant scope and current authority before reads, delivery, billing and effects.
 
 [Recovery target](../diwan/recovery.md) · Require coordinated capture and verified object coverage.

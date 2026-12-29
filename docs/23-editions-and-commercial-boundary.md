@@ -1,5 +1,7 @@
 # 23 · Community and Enterprise
 
+[Workspace architecture](diwan/ui-operations.md) · Keep unlimited personal styles and recovery in Community.
+
 [Identity architecture](diwan/identity-administration.md) · Multiple organizations, local vault, ordinary sharing, scoped permissions and privacy controls belong to Community. Enterprise adds corporate SSO, SCIM, directory sync, advanced delegated administration, central compliance and cross-installation policy distribution.
 
 [Extension architecture](diwan/extensions.md) · Keep extension contracts and offline operation in Community.

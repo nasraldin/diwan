@@ -1,5 +1,7 @@
 # 09 · Skills & plugins
 
+[Workspace architecture](diwan/ui-packages.md) · Keep executable extensions out of layout packages.
+
 Apply [extension review](diwan/data-trust.md#extensions-and-protected-views) to MCP tools, skills, adapters and generated packages. A changed manifest cannot silently expand privileges.
 
 Use the [Component Marketplace](diwan/setup.md#six-configuration-features) to review providers, engines, plugins and styles. Apply the same publisher, integrity, compatibility and permission checks to online and offline packages. A style cannot install executable extensions.

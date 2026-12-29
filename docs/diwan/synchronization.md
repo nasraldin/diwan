@@ -1,5 +1,7 @@
 # Authorized application synchronization
 
+[Workspace target](ui-runtime.md) · Preserve scoped state and cursors through live activation and release obsolete resources.
+
 [Identity target](../diwan/identity-access.md) · Enforce tenant scope and current authority before reads, delivery, billing and effects.
 
 [Communication target](../diwan/network-streams.md) · Commit only contiguous authorized deltas and keep control responsive under bulk load.

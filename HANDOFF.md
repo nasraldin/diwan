@@ -2,6 +2,8 @@
 
 ## Done
 
+[ADR-0047](docs/adr/0047-workspace.md) covers FR-344–363, 48 UI views, twelve features and [workspace exercises](docs/diwan/visuals/README.md#try-the-workspace-examples). DIW-1026 tracks delivery. DIW-1017 remains open.
+
 [ADR-0046](docs/adr/0046-identity.md) covers FR-324–343, four ownership forms, 48 views, ten features and [offline exercises](docs/diwan/visuals/README.md#try-the-identity-examples). DIW-1025 tracks runtime implementation and qualification.
 
 [ADR-0045](docs/adr/0045-recovery.md) covers FR-304–323, six profiles, 48 views, ten features and [six offline exercises](docs/diwan/visuals/README.md#try-the-recovery-examples). DIW-1024 tracks implementation, live consistency and disaster qualification. The beta still uses sequential dumps.

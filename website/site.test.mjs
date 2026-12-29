@@ -564,3 +564,15 @@ test("Identity lab ships intact with four offline simulations", () => {
     /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
   );
 });
+
+test("Workspace lab ships intact with six offline simulations", () => {
+  const lab = read("workspace-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/workspace.html", "utf8"));
+  for (const id of ["switcher", "designer", "builder", "tokens", "updates", "routing"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});

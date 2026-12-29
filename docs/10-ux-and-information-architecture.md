@@ -1,5 +1,7 @@
 # 10 · UX & information architecture
 
+[Workspace architecture](diwan/ui-operations.md) · Keep workflow routing opt-in and scenes reversible.
+
 [Identity architecture](diwan/identity-operations.md) · Keep selected authority and active organization visible.
 
 [Reliability architecture](diwan/reliability-operations.md) · Show freshness, impact and the next permitted action.

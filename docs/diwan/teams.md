@@ -1,5 +1,7 @@
 # Supervisors, delegated work and recovery
 
+[Workspace target](ui-operations.md) · Preserve independent style preferences across devices, memberships and installation presets.
+
 [Identity target](../diwan/identity-sharing.md) · Keep owner, scoped binding and execution identity distinct. Sharing never transfers ownership.
 
 [Reliability target](../diwan/self-healing.md) · Protect state, preserve unrelated work and verify progress before closing a recovery.
