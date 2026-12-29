@@ -1,5 +1,7 @@
 # Glossary · المصطلحات
 
+[Session architecture](diwan/sessions.md) · A session preserves interaction identity. An attachment connects a device. A run can have several fenced attempts.
+
 [Workspace architecture](diwan/ui-operations.md) · A style defines presentation. A scene restores a set of window arrangements. Neither grants authority.
 
 [Identity architecture](diwan/identity-sharing.md) · An agent binding is a revocable, scoped relationship that advertises authorized capabilities without transferring the underlying agent. A membership belongs to one organization on a verified server.

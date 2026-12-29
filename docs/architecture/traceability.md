@@ -251,6 +251,26 @@
 | FR-361 | [UI catalogue](../diwan/ui-registry.md) | Trace UI-01–48 to authoritative records and checks. | G1–G6 |
 | FR-362 | [UI performance](../diwan/ui-benchmarks.md) | Qualify sixteen objectives and thirteen scale campaigns. | G6 |
 | FR-363 | [UI release gates](../diwan/ui-benchmarks.md) | Require eighteen checks and measured impact evidence. | G6 |
+| FR-364 | [Session identity](../diwan/sessions.md) | Detach and replace providers without duplicating history or execution. | G1 |
+| FR-365 | [Session types](../diwan/sessions.md) | Verify twelve compositions and explicit capability limits. | G1 |
+| FR-366 | [Typed chat content](../diwan/session-chat.md) | Render allowed blocks and invalidate edited action cards. | G2, G3 |
+| FR-367 | [Conversation branching](../diwan/session-chat.md) | Fork by revision and replay without effects. | G1, G5 |
+| FR-368 | [Context management](../diwan/session-chat.md) | Retokenize eight levels and remove revoked sources. | G5 |
+| FR-369 | [Streaming fairness](../diwan/session-streams.md) | Preserve P0 capacity under queue pressure and deduplicate chunks. | G2 |
+| FR-370 | [Session residency](../diwan/session-streams.md) | Bound six states and retain scroll anchors without full-history work. | G2 |
+| FR-371 | [History placement](../diwan/session-streams.md) | Rotate segments under quotas without losing required evidence. | G4 |
+| FR-372 | [Device synchronization](../diwan/session-streams.md) | Rebuild expired cursors and preserve divergent drafts. | G4 |
+| FR-373 | [Terminal host](../diwan/session-terminal.md) | Compare Unix PTY and ConPTY screens and read-only console behavior. | G2 |
+| FR-374 | [Terminal authority](../diwan/session-terminal.md) | Verify seven sharing levels, fourteen permissions and one writer epoch. | G3 |
+| FR-375 | [Interactive adapters](../diwan/session-terminal.md) | Identify blockers across four interfaces without trusting prompt text. | G3 |
+| FR-376 | [Session continuity](../diwan/session-recovery.md) | Exercise six recovery levels and disclose lost state. | G4 |
+| FR-377 | [Execution handoff](../diwan/session-recovery.md) | Fence old attempts, reconcile receipts and verify checkpoint contents. | G4 |
+| FR-378 | [Session Center](../diwan/session-operations.md) | Check cross-style visibility and scoped CLI targets. | G2, G3 |
+| FR-379 | [Session profiles](../diwan/session-operations.md) | Keep Balanced default and validate all six sets of limits. | G1, G6 |
+| FR-380 | [Session features](../diwan/session-operations.md) | Exercise SES-X1–12 with scoped synthetic fixtures. | G2–G6 |
+| FR-381 | [Session catalogue](../diwan/session-registry.md) | Map SES-01–48 to canonical authorities and checks. | G1–G6 |
+| FR-382 | [Session performance](../diwan/session-benchmarks.md) | Qualify twenty objectives and seventeen campaigns. | G6 |
+| FR-383 | [Session endurance](../diwan/session-benchmarks.md) | Compare days 1, 7, 30 and 90 and inject recovery failures. | G6 |
 
 > From architecture to tests: which component a feature lives in, which plan and tasks build it, and where its evidence is. Use it to place a task before you start ([AGENTS.md §3](../../AGENTS.md#3-how-to-work)). Sources: the [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-snapshot), the [phase tables](../15-roadmap-and-tasks.md#phase-overview) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). `pnpm check:governance` fails if a platform task has no row here.
 

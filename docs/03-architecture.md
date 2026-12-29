@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+[Session architecture](diwan/sessions.md) · Treat device attachments as disposable.
+
 [Workspace architecture](diwan/ui-design.md) · Separate semantic views, shared state and renderers.
 
 [Identity architecture](diwan/identity.md) · Separate personal identity, server account, organization and team membership.

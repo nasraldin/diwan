@@ -1,5 +1,7 @@
 # Checkpoint and transfer protocol
 
+[Session target](session-recovery.md) · Distinguish live reattachment from verified reconstruction. Hold unresolved effects.
+
 [Identity target](../diwan/identity-sharing.md) · Keep owner, scoped binding and execution identity distinct. Sharing never transfers ownership.
 
 [Recovery target](../diwan/recovery-continuity.md) · Fence obsolete writers and reconcile uncertain effects before replay.

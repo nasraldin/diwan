@@ -1,5 +1,7 @@
 # Atlas · share an agent without transferring ownership
 
+[Session target](session-terminal.md) · Require independent terminal grants. A shared agent grants no shell access.
+
 [ADR-0046](../adr/0046-identity.md) · [Runtime](runtime.md) · [Team grants](teams.md) · [Sharing lab](visuals/README.md#try-the-identity-examples)
 
 ## Four ownership forms

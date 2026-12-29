@@ -1,5 +1,7 @@
 # Diagnosis and bounded self-healing
 
+[Session target](session-recovery.md) · Distinguish live reattachment from verified reconstruction. Hold unresolved effects.
+
 [Recovery target](../diwan/recovery-continuity.md) · Fence obsolete writers and reconcile uncertain effects before replay.
 
 [Distribution target](../diwan/distribution-updates.md) · Recheck trust and reconcile active work before version changes.

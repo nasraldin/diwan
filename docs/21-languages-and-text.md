@@ -1,5 +1,7 @@
 # 21 · Languages & text · اللغات والنصوص
 
+[Session architecture](diwan/session-terminal.md) · Preserve LTR terminal cells inside Arabic layouts.
+
 [Workspace architecture](diwan/ui-design.md) · Exercise mixed-direction content and responsive text in all styles.
 
 Apply these language and mixed-direction requirements to every [style and renderer](diwan/workspaces.md), including generated layouts and the recovery shell. Historical type and frame choices do not restrict styles.

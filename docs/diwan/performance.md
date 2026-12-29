@@ -1,5 +1,7 @@
 # Performance and reliability budgets
 
+[Session target](session-benchmarks.md) · Compare fixed visible work across histories and measure runner costs separately.
+
 [Workspace target](ui-benchmarks.md) · Measure staging peaks, latency and post-disposal drift across styles.
 
 [Identity target](../diwan/identity-benchmarks.md) · Measure switching, revocation and bounded background contexts.

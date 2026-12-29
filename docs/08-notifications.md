@@ -1,5 +1,7 @@
 # 08 · Notifications
 
+[Session architecture](diwan/session-terminal.md) · Notify on verified blockers without exposing private output.
+
 [Incident severity](diwan/security-operations.md#the-unattended-laptop) and delivery priority are separate. Route S3 and S4 immediately, redact sensitive evidence and check access again when an action opens.
 
 [Supervisor delivery](diwan/continuity.md#operator-view-and-away-mode) maps info to Silent or Digest, routine updates to Digest, needs_you to Important and critical to Critical. Use Silent by default for idle checks. A substitute receives only still-authorized actions.

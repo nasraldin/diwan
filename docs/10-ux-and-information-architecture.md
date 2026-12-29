@@ -1,5 +1,7 @@
 # 10 · UX & information architecture
 
+[Session architecture](diwan/session-operations.md) · Keep the Session Center accessible across styles.
+
 [Workspace architecture](diwan/ui-operations.md) · Keep workflow routing opt-in and scenes reversible.
 
 [Identity architecture](diwan/identity-operations.md) · Keep selected authority and active organization visible.

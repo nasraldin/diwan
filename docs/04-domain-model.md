@@ -1,5 +1,7 @@
 # 04 · Domain model
 
+[Session architecture](diwan/sessions.md) · Keep session and attempt identities distinct.
+
 [Reliability architecture](diwan/reliability-registry.md) · Use shared evidence and one owner per restart boundary.
 
 [Communication architecture](diwan/network-registry.md) · Reference canonical leases, receipts and scoped cursors.

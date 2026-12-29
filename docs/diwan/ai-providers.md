@@ -1,5 +1,7 @@
 # AI engine and provider contracts
 
+[Session target](session-chat.md) · Resolve scoped evidence and retokenize permitted context on model change.
+
 [Identity target](../diwan/identity-sharing.md) · Keep owner, scoped binding and execution identity distinct. Sharing never transfers ownership.
 
 [ADR-0040](../adr/0040-ai-routing.md) · FR-204–207 · [Visual guide](visuals/README.md#try-the-ai-examples)

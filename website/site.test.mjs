@@ -576,3 +576,24 @@ test("Workspace lab ships intact with six offline simulations", () => {
     /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
   );
 });
+
+test("Session lab ships intact with eight offline simulations", () => {
+  const lab = read("sessions-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/sessions.html", "utf8"));
+  for (const id of [
+    "mission",
+    "context",
+    "streams",
+    "control",
+    "storage",
+    "center",
+    "profiles",
+    "recovery",
+  ]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});

@@ -1,5 +1,7 @@
 # 19 · Component coverage and screen ownership
 
+[Session architecture](diwan/session-operations.md) · Test Session Center parity.
+
 [Workspace architecture](diwan/ui-design.md) · Verify every required action across styles and devices.
 
 **Historical component inventory.** New implementations measure [semantic action and style parity](diwan/workspaces.md) across renderers. Prior component names and coordinates document beta work only.

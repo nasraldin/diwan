@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 461" role="img" aria-labelledby="title note">
+<title id="title">Session Center</title>
+<desc id="note">Authorized scope  /  Two running, one waiting, one offline, one completed</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="461" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">Session Center</text>
+<text x="450" y="69" class="small" text-anchor="middle">Authorized scope  /  Two running, one waiting, one offline, one completed</text>
+<rect x="32.0" y="100" width="836" height="48" class="a" rx="12"/>
+<text x="112" y="130" class="bold" text-anchor="middle">Posta</text>
+<text x="365" y="130" class="bold" text-anchor="middle">Authentication redesign</text>
+<text x="612" y="130" class="bold" text-anchor="middle">Atlas</text>
+<text x="766" y="130" class="bold" text-anchor="middle">Running</text>
+<rect x="32.0" y="157" width="836" height="48" class="a" rx="12"/>
+<text x="112" y="187" class="bold" text-anchor="middle">Marsa</text>
+<text x="365" y="187" class="bold" text-anchor="middle">Frontend build</text>
+<text x="612" y="187" class="bold" text-anchor="middle">Nour</text>
+<text x="766" y="187" class="bold" text-anchor="middle">Running</text>
+<rect x="32.0" y="214" width="836" height="48" class="p" rx="12"/>
+<text x="112" y="244" class="bold" text-anchor="middle">Diwan</text>
+<text x="365" y="244" class="bold" text-anchor="middle">Database migration</text>
+<text x="612" y="244" class="bold" text-anchor="middle">Omar</text>
+<text x="766" y="244" class="bold" text-anchor="middle">Waiting</text>
+<rect x="32.0" y="271" width="836" height="48" class="r" rx="12"/>
+<text x="112" y="301" class="bold" text-anchor="middle">Posta</text>
+<text x="365" y="301" class="bold" text-anchor="middle">API integration</text>
+<text x="612" y="301" class="bold" text-anchor="middle">Atlas</text>
+<text x="766" y="301" class="bold" text-anchor="middle">Offline</text>
+<rect x="32.0" y="328" width="836" height="48" class="b" rx="12"/>
+<text x="112" y="358" class="bold" text-anchor="middle">Diwan</text>
+<text x="365" y="358" class="bold" text-anchor="middle">Security review</text>
+<text x="612" y="358" class="bold" text-anchor="middle">Rana</text>
+<text x="766" y="358" class="bold" text-anchor="middle">Completed</text>
+<text x="450" y="421" class="small" text-anchor="middle">Offline   /   Verify checkpoint and prior effects before takeover.</text>
+</svg>

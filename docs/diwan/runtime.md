@@ -1,5 +1,7 @@
 # Agent identity, capabilities and runtime
 
+[Session target](sessions.md) · Separate logical session, provider run, runner attempt and device attachment.
+
 [Identity target](../diwan/identity-sharing.md) · Keep owner, scoped binding and execution identity distinct. Sharing never transfers ownership.
 
 [Recovery target](../diwan/recovery-continuity.md) · Fence obsolete writers and reconcile uncertain effects before replay.

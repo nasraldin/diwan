@@ -1,5 +1,7 @@
 # Recovery, handover and operator visibility
 
+[Session target](session-recovery.md) · Distinguish live reattachment from verified reconstruction. Hold unresolved effects.
+
 [Workspace target](ui-runtime.md) · Preserve scoped state and cursors through live activation and release obsolete resources.
 
 [Identity target](../diwan/identity-administration.md) · Revoke only affected grants and reconcile outstanding work before reassignment.

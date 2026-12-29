@@ -1,5 +1,7 @@
 # 17 · First run & project lifecycle
 
+[Session architecture](diwan/session-recovery.md) · Show host availability before detaching.
+
 [Workspace architecture](diwan/ui-operations.md) · Preselect Majlis independently of installation presets.
 
 [Identity architecture](diwan/identity-administration.md) · Joining an organization never implies sharing personal agents.

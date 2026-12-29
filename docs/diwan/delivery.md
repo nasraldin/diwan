@@ -209,3 +209,17 @@ Roll out by component and cohort. Stop expansion on budget breach. Disable optio
 | G4 | Interrupt activation during streaming and restore drafts, cursors and terminal references without duplicate work. |
 | G5 | Allow only reviewed, sanitized designer feedback and explicit package publication. |
 | G6 | Publish [qualification evidence](ui-benchmarks.md) for parity, accessibility, budgets and continuous operation. |
+
+## Session evidence across gates
+
+[DIW-1027](../15-roadmap-and-tasks.md#active-direction) · [ADR-0048](../adr/0048-sessions.md) · FR-364–383
+
+| Gate | Required evidence |
+|---|---|
+| G0 | Capture beta DIW-1017 merge and paint baselines and document read-only console behavior. |
+| G1 | Validate [session identities](sessions.md), [48 views](session-registry.md), immutable branches, ownership and scoped fixtures. |
+| G2 | Show [bounded rendering](session-streams.md), PTY screen parity and stable input across styles, platforms and languages. |
+| G3 | Exercise [writer fencing](session-terminal.md), hostile output, consent, device veto and revocation before enabling interactive input. |
+| G4 | Prove [recovery levels](session-recovery.md), cursor continuity and reconciliation under partition and lost receipts. |
+| G5 | Verify [context provenance](session-chat.md), sanitized handoff and independent project knowledge release. |
+| G6 | Publish [20 objectives and 17 campaigns](session-benchmarks.md), [six profiles and twelve features](session-operations.md) with CLI parity. |

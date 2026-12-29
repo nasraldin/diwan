@@ -1,6 +1,6 @@
 # Visual guide to Diwan
 
-[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–363
+[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–383
 
 Examples use synthetic data except for explicitly labeled exploratory timings. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
 
@@ -75,9 +75,9 @@ A digest highlights accepted work, recoveries, spend and the single outstanding 
 
 ## [Registry distribution](../registries.md#supervisor-views)
 
-![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity and 48 UI views share authoritative records.](catalogue.svg)
+![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI and 48 session views share authoritative records.](catalogue.svg)
 
-36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity and 48 UI views share authoritative records.
+36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI and 48 session views share authoritative records.
 
 ## [Personal presets](../setup.md#choose-a-preset)
 
@@ -750,6 +750,82 @@ Illustrative arrangement  /  Display geometry stays local.
 ![A blocked workspace change](ui-impact.svg)
 
 Illustrative values only  /  No production benchmark was run.
+
+## Try the session examples
+
+Open [sessions.html](sessions.html) locally or use `sessions-lab.html` after publication. Adjust a mission, context allocation, stream load and storage estimate. Transfer terminal control, withdraw permission and disconnect the runner. Compare recovery evidence, inspect Session Center entries and try all six profiles. Switch between English and Arabic and both themes. Reset restores synthetic inputs. No commands, network, credentials, files or actual grants are involved.
+
+## [One session across devices](../sessions.md)
+
+![One session across devices](ses-devices.svg)
+
+Posta  /  One authorized generation per attachment.
+
+## [One conversation, three paths](../session-chat.md)
+
+![One conversation, three paths](ses-branches.svg)
+
+Conversation 1042  /  New heads reference immutable history.
+
+## [From archive to model](../session-chat.md)
+
+![From archive to model](ses-context.svg)
+
+Illustrative selection  /  Recheck sources at disclosure.
+
+## [Ingest once, paint by frame](../session-streams.md)
+
+![Ingest once, paint by frame](ses-stream.svg)
+
+50 agents at 100 tokens per second  /  Illustrative workload.
+
+## [Session presentation residency](../session-streams.md)
+
+![Session presentation residency](ses-residency.svg)
+
+Relative illustration only  /  The runner is accounted for separately.
+
+## [One million messages](../session-streams.md)
+
+![One million messages](ses-window.svg)
+
+Illustrative scroll position  /  Bounded rendering.
+
+## [Terminal 42  /  Exclusive input](../session-terminal.md)
+
+![Terminal 42  /  Exclusive input](ses-control.svg)
+
+One runner checks every write, signal and resize.
+
+## [What survived the disconnect?](../session-recovery.md)
+
+![What survived the disconnect?](ses-recovery.svg)
+
+Use the strongest verified level  /  Hold any unresolved effects.
+
+## [Session Center](../session-operations.md)
+
+![Session Center](ses-center.svg)
+
+Authorized scope  /  Two running, one waiting, one offline, one completed.
+
+## [Active view ceilings](../session-operations.md)
+
+![Active view ceilings](ses-profiles.svg)
+
+Illustrative tuning seeds  /  Global Adaptive limits still apply.
+
+## [Architecture council](../session-operations.md)
+
+![Architecture council](ses-room.svg)
+
+One permitted audience  /  Bound turns, duration and spend.
+
+## [90-day endurance campaign](../session-benchmarks.md)
+
+![90-day endurance campaign](ses-soak.svg)
+
+Illustrative drift from baseline after matched idle periods  /  No measured results.
 
 ## Maintaining the examples
 

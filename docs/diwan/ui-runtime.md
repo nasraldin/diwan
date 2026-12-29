@@ -1,5 +1,7 @@
 # Live rendering, isolation and recovery
 
+[Session target](session-streams.md) · Commit contiguous authorized deltas and bound presentation independently of execution.
+
 [ADR-0047](../adr/0047-workspace.md) · [Packages](ui-packages.md) · [Qualification](ui-benchmarks.md)
 
 ## Ownership across switches

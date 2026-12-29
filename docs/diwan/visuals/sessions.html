@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diwan · Sessions lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#eef3f6, #0d131c);
+      --card: light-dark(white, #161e29);
+      --fg: light-dark(#192839, #f0f5fa);
+      --sub: light-dark(#475b71, #b1bdcf);
+      --line: light-dark(#ccd7e0, #354354);
+      --accent: light-dark(#006a60, #67dcc2);
+      --hint: light-dark(#e4f6f1, #123932);
+    }
+    body {
+      margin: auto;
+      max-width: 980px;
+      padding: 24px 16px 70px;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    strong {
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      margin: 28px 0 2px;
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+    p,
+    small {
+      color: var(--sub);
+      margin: 5px 0 12px;
+    }
+    section {
+      margin-top: 16px;
+      padding: clamp(16px, 3vw, 26px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--accent);
+      min-width: 0;
+    }
+    button,
+    select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--card);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    button:hover {
+      background: var(--hint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .inputs,
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    input[type="range"],
+    select {
+      width: 100%;
+      margin: 8px 0 0;
+    }
+    label {
+      display: block;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    output {
+      color: var(--fg);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats div {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stats output {
+      font-size: 20px;
+      display: block;
+    }
+    @media (max-width: 540px) {
+      header {
+        font-size: 14px;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .stats div:last-child {
+        grid-column: auto;
+      }
+      .stats output {
+        font-size: 19px;
+      }
+    }
+    #search {
+      background: var(--bg);
+      width: 100%;
+      border: 1px solid var(--line);
+      padding: 10px;
+      border-radius: 8px;
+    }
+    output {
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <header>
+    <strong>DIWAN / ديوان</strong>
+    <nav>
+      <button id="lang">العربية</button><button id="theme" data-ar="المظهر">Theme</button
+      ><button id="reset" data-ar="إعادة ضبط">Reset</button>
+    </nav>
+  </header>
+  <h1 data-ar="مختبر الجلسات">Session lab</h1>
+  <p
+    data-ar="أمثلة محلية بدون تنفيذ أو صلاحيات حقيقية. الأرقام للتوضيح. إعادة الضبط تمسح التغييرات."
+  >
+    Offline examples. No commands, real grants or measured performance. Reset clears all changes.
+  </p>
+  <form id="lab" onsubmit="return false;">
+    <section id="mission">
+      <h2 data-ar="٠١ · مقترح بوستا">01 · Posta proposal</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الوكلاء">Agents</span> <output id="workersVal"></output
+          ><input type="range" id="workers" min="1" max="20" value="5" /></label
+        ><label
+          ><span data-ar="الأيام">Days</span> <output id="daysVal"></output
+          ><input type="range" id="days" min="1" max="60" value="21" /></label
+        ><label
+          ><span data-ar="الميزانية بالدولار">Budget USD</span> <output id="budgetVal"></output
+          ><input type="range" id="budget" min="50" max="2000" value="300"
+        /></label>
+      </div>
+      <button type="button" id="accept" data-ar="اعتماد المثال">Accept example</button>
+      <output id="approval"></output>
+      <div class="stats">
+        <div><span data-ar="المتوسط اليومي">Average per day</span><output id="daily"></output></div>
+        <div>
+          <span data-ar="المتوسط لكل وكيل">Average per agent</span><output id="each"></output>
+        </div>
+      </div>
+    </section>
+    <section id="context">
+      <h2 data-ar="٠٢ · نافذة السياق">02 · Context window</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="المهمة">Task</span
+          ><select id="mode">
+            <option value="0" data-ar="برمجة">Coding</option>
+            <option value="1" data-ar="محادثة">Chat</option>
+            <option value="2" data-ar="بحث">Research</option>
+          </select></label
+        ><label
+          ><span data-ar="الرموز">Tokens</span
+          ><select id="size">
+            <option value="0" data-ar="128K">128K</option>
+            <option value="1" data-ar="32K">32K</option>
+            <option value="2" data-ar="200K">200K</option>
+            <option value="3" data-ar="1M">1M</option>
+          </select></label
+        >
+      </div>
+      <div
+        id="shares"
+        style="display: flex; height: 18px; border-radius: 6px; overflow: hidden"
+      ></div>
+      <div class="stats">
+        <div><span data-ar="التعليمات">Rules</span><output id="slice0"></output></div>
+        <div><span data-ar="المحادثة">Chat</span><output id="slice1"></output></div>
+        <div><span data-ar="الكود">Code</span><output id="slice2"></output></div>
+        <div><span data-ar="الملخصات">Summaries</span><output id="slice3"></output></div>
+        <div><span data-ar="الاسترجاع">Retrieval</span><output id="slice4"></output></div>
+        <div><span data-ar="الرد">Reply</span><output id="slice5"></output></div>
+      </div>
+    </section>
+    <section id="streams">
+      <h2 data-ar="٠٣ · حمل البث">03 · Streaming load</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الوكلاء">Producers</span> <output id="agentsVal"></output
+          ><input type="range" id="agents" min="1" max="200" value="50" /></label
+        ><label
+          ><span data-ar="رمز بالثانية لكل وكيل">Tokens/s each</span> <output id="rateVal"></output
+          ><input type="range" id="rate" min="10" max="300" value="100" /></label
+        ><label
+          ><span data-ar="اللوحات المطلوب عرضها">Visible panels requested</span>
+          <output id="visibleVal"></output
+          ><input type="range" id="visible" min="1" max="20" value="4" /></label
+        ><label
+          ><span data-ar="معدل التحديث">Window refresh</span
+          ><select id="fps">
+            <option value="0" data-ar="60 Hz">60 Hz</option>
+            <option value="1" data-ar="30 Hz">30 Hz</option>
+            <option value="2" data-ar="120 Hz">120 Hz</option>
+          </select></label
+        >
+      </div>
+      <div class="stats">
+        <div><span data-ar="رمز في الثانية">Tokens/s</span><output id="total"></output></div>
+        <div>
+          <span data-ar="أقصى دفعات رسم بالثانية">Frame batches/s up to</span
+          ><output id="frames"></output>
+        </div>
+        <div><span data-ar="في الخلفية">Background</span><output id="hidden"></output></div>
+      </div>
+    </section>
+    <section id="control">
+      <h2 data-ar="٠٤ · الطرفية ٤٢ / جهاز التنفيذ ٠٣">04 · Terminal 42 / Runner 03</h2>
+      <label
+        ><input id="online" type="checkbox" checked /><span data-ar="جهاز التنفيذ متصل"
+          >Runner connected</span
+        ></label
+      ><label
+        ><input id="grant" type="checkbox" checked /><span data-ar="نصر مخوّل بالتحكم"
+          >Nasr may take control</span
+        ></label
+      >
+      <p>
+        <span data-ar="أحمد يشاهد فقط. لا يمكن لأطلس ونصر الكتابة معاً."
+          >Ahmed observes. Atlas and Nasr cannot write together.</span
+        >
+      </p>
+      <div class="row">
+        <button type="button" id="take" data-ar="استلام التحكم">Take control</button
+        ><button type="button" id="give" data-ar="إعادة التحكم لأطلس">Return to Atlas</button
+        ><button type="button" id="pause" data-ar="إيقاف الإدخال">Pause input</button>
+      </div>
+      <div class="stats">
+        <div><span data-ar="المتحكم">Controller</span><output id="writer"></output></div>
+        <div><span data-ar="جيل التحكم">Fence generation</span><output id="epoch"></output></div>
+        <div>
+          <span data-ar="إدخال الجيل السابق">Previous writer input</span><output id="old"></output>
+        </div>
+      </div>
+    </section>
+    <section id="storage">
+      <h2 data-ar="٠٥ · تخزين مخرجات الطرفية">05 · Terminal storage</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الجلسات">Sessions</span> <output id="termsVal"></output
+          ><input type="range" id="terms" min="1" max="200" value="20" /></label
+        ><label
+          ><span data-ar="كيلوبايت ثنائي بالثانية">KiB/s each</span>
+          <output id="rateKiBVal"></output
+          ><input type="range" id="rateKiB" min="1" max="200" value="10" /></label
+        ><label
+          ><span data-ar="ساعات يومياً">Hours/day</span> <output id="hoursVal"></output
+          ><input type="range" id="hours" min="1" max="24" value="8" /></label
+        ><label
+          ><span data-ar="أيام الاحتفاظ">Retention days</span> <output id="retainVal"></output
+          ><input type="range" id="retain" min="1" max="365" value="30" /></label
+        ><label
+          ><span data-ar="معامل الضغط المفترض">Assumed compression factor</span>
+          <output id="ratioVal"></output><input type="range" id="ratio" min="1" max="10" value="4"
+        /></label>
+      </div>
+      <div class="stats">
+        <div><span data-ar="يومياً">Daily</span><output id="raw"></output></div>
+        <div><span data-ar="الإجمالي الخام">Raw total</span><output id="stored"></output></div>
+        <div>
+          <span data-ar="بعد الضغط تقديرياً">Compressed estimate</span
+          ><output id="compressed"></output>
+        </div>
+      </div>
+    </section>
+    <section id="center">
+      <h2 data-ar="٠٦ · مركز الجلسات">06 · Session Center</h2>
+      <label
+        ><span data-ar="ابحث بالمشروع أو المهمة أو الوكيل">Search by project, task or agent</span
+        ><input id="search" type="search"
+      /></label>
+      <div class="inputs">
+        <label
+          ><span data-ar="الحالة">State</span
+          ><select id="filter">
+            <option value="0" data-ar="الكل">All</option>
+            <option value="1" data-ar="نشطة">Running</option>
+            <option value="2" data-ar="انتظار">Waiting</option>
+            <option value="3" data-ar="غير متصلة">Offline</option>
+            <option value="4" data-ar="مكتملة">Completed</option>
+          </select></label
+        ><label
+          ><span data-ar="الجلسات المطابقة">Matching sessions</span
+          ><select id="pick"></select
+        ></label>
+      </div>
+      <div class="stats">
+        <div><span data-ar="الجهاز">Host</span><output id="host"></output></div>
+        <div><span data-ar="الإجراء التالي">Next action</span><output id="action"></output></div>
+      </div>
+    </section>
+    <section id="profiles">
+      <h2 data-ar="٠٧ · إعداد الجلسة">07 · Session profile</h2>
+      <label
+        ><span data-ar="الإعداد">Profile</span
+        ><select id="profile">
+          <option value="0" data-ar="متوازن">Balanced</option>
+          <option value="1" data-ar="خفيف">Lightweight</option>
+          <option value="2" data-ar="مستمر">Persistent</option>
+          <option value="3" data-ar="تعاوني">Collaborative</option>
+          <option value="4" data-ar="محمي">Secure</option>
+          <option value="5" data-ar="مؤقت">Ephemeral</option>
+        </select></label
+      >
+      <div class="stats">
+        <div><span data-ar="حد الذاكرة">Cache ceiling</span><output id="cap"></output></div>
+        <div><span data-ar="أسطر السجل">Scrollback lines</span><output id="lines"></output></div>
+        <div><span data-ar="نقطة الحفظ">Checkpoint</span><output id="interval"></output></div>
+        <div><span data-ar="المشاركة">Sharing</span><output id="sharing"></output></div>
+        <div><span data-ar="التسجيل">Recording</span><output id="record"></output></div>
+      </div>
+    </section>
+    <section id="recovery">
+      <h2 data-ar="٠٨ · أدلة الاستعادة">08 · Recovery evidence</h2>
+      <p
+        data-ar="يتبع اتصال الجهاز في المثال الرابع مع افتراض صلاحية الوصول ومطابقة العملية عند الاتصال."
+      >
+        Uses the runner connection above. Assume current access and a matching process when
+        connected.
+      </p>
+      <label
+        ><input id="uncertain" type="checkbox" /><span data-ar="نتيجة عملية خارجية غير مؤكدة"
+          >External result unknown</span
+        ></label
+      >
+      <label
+        ><input id="native" type="checkbox" /><span data-ar="الأداة تدعم الاستئناف الموثق"
+          >Tool supports verified resume</span
+        ></label
+      >
+      <label
+        ><input id="checkpoint" type="checkbox" checked /><span data-ar="نقطة حفظ سليمة"
+          >Valid checkpoint</span
+        ></label
+      >
+      <label
+        ><input id="files" type="checkbox" checked /><span data-ar="ملفات محفوظة"
+          >Saved workspace</span
+        ></label
+      >
+      <label
+        ><input id="history" type="checkbox" checked /><span data-ar="سجل مصرح به"
+          >Authorized history</span
+        ></label
+      >
+      <div class="stats">
+        <div>
+          <span data-ar="أفضل مسار متاح">Strongest available path</span><output id="level"></output>
+        </div>
+      </div>
+    </section>
+  </form>
+  <script>
+    let ar = false;
+    const $ = (id) => document.getElementById(id),
+      n = (id) => Number($(id).value),
+      out = (id, v) => ($(id).textContent = v),
+      tx = (en, arabic) => (ar ? arabic : en);
+    document.querySelectorAll("[data-ar]").forEach((e) => (e.dataset.en = e.textContent));
+    const on = (id) => $(id).checked;
+    let writer, epoch, accepted;
+    function resetState() {
+      writer = "Atlas";
+      epoch = 17;
+      accepted = false;
+    }
+    resetState();
+    function control(next) {
+      writer = next;
+      epoch++;
+      render();
+    }
+    $("take").onclick = () => control("Nasr");
+    $("give").onclick = () => control("Atlas");
+    $("pause").onclick = () => control("");
+    $("accept").onclick = () => {
+      accepted = true;
+      render();
+    };
+    function center() {
+      const entries = [
+        ["Posta · Authentication · Atlas", "بوستا · التحقق · أطلس", 1, "Server 01"],
+        ["Marsa · Build · Nour", "مرسى · البناء · نور", 1, "MacBook"],
+        ["Diwan · Migration · Omar", "ديوان · الترحيل · عمر", 2, "Runner 03"],
+        ["Posta · API · Atlas", "بوستا · التكامل · أطلس", 3, "Ahmed PC"],
+        ["Diwan · Review · Rana", "ديوان · المراجعة · رنا", 4, "Server 02"],
+      ];
+      const pick = $("pick"),
+        previous = pick.value;
+      pick.replaceChildren();
+      entries.forEach(([en, arabic, status], i) => {
+        if (
+          (!n("filter") || status === n("filter")) &&
+          (en + arabic).toLowerCase().includes($("search").value.trim().toLowerCase())
+        )
+          pick.add(new Option(tx(en, arabic), String(i)));
+      });
+      if ([...pick.options].some((o) => o.value === previous)) pick.value = previous;
+      pick.disabled = !pick.options.length;
+      const entry = entries[n("pick")];
+      out("host", pick.disabled ? "—" : entry[3]);
+      out(
+        "action",
+        pick.disabled
+          ? tx("No matches", "لا توجد نتائج")
+          : tx(
+              ["", "Attach", "Review approval", "Review recovery", "Open history"],
+              ["", "اتصال", "مراجعة الموافقة", "مراجعة الاستعادة", "فتح السجل"],
+            )[entry[2]],
+      );
+    }
+    function render() {
+      document.querySelectorAll('input[type="range"]').forEach((e) => out(e.id + "Val", e.value));
+      out("daily", "$" + (n("budget") / n("days")).toFixed(2));
+      out("each", "$" + (n("budget") / n("workers")).toFixed(2));
+      out("approval", accepted ? tx("Accepted", "معتمد") : tx("Preview", "معاينة"));
+      $("accept").disabled = accepted;
+      $("shares").replaceChildren();
+      [
+        [10, 20, 30, 15, 10, 15],
+        [10, 35, 10, 20, 10, 15],
+        [10, 15, 10, 20, 30, 15],
+      ][n("mode")].forEach((v, i) => {
+        const part = document.createElement("div");
+        part.style.width = v + "%";
+        part.style.background = ["#8b5cf6", "#3b82f6", "#0d9488", "#d49a35", "#dd7058", "#8090a5"][
+          i
+        ];
+        $("shares").append(part);
+        out(
+          "slice" + i,
+          v + "% · " + (([128, 32, 200, 1000][n("size")] * v) / 100).toFixed(1) + "K",
+        );
+      });
+      const total = n("agents") * n("rate");
+      out("total", total);
+      out("frames", Math.min(total, [60, 30, 120][n("fps")]));
+      out("hidden", Math.max(0, n("agents") - n("visible")));
+      if (writer && (!on("online") || (writer === "Nasr" && !on("grant")))) {
+        writer = "";
+        epoch++;
+      }
+      $("take").disabled = !on("online") || !on("grant") || writer === "Nasr";
+      $("give").disabled = !on("online") || writer === "Atlas";
+      $("pause").disabled = !writer;
+      out("writer", writer || tx("Paused", "متوقف"));
+      out("epoch", epoch);
+      out("old", tx("Rejected", "مرفوض"));
+      const raw = (n("terms") * n("rateKiB") * n("hours") * 3600) / 1048576;
+      out("raw", raw.toFixed(2) + " GiB");
+      out("stored", (raw * n("retain")).toFixed(2) + " GiB");
+      out("compressed", ((raw * n("retain")) / n("ratio")).toFixed(2) + " GiB");
+      center();
+      const i = n("profile");
+      out("cap", [32, 8, 64, 32, 8, 8][i] + " MiB");
+      out("lines", [2000, 200, 5000, 2000, 100, 200][i]);
+      out(
+        "interval",
+        tx(
+          ["5 min", "Milestones", "1 min", "2 min", "Protected", "None"],
+          ["٥ دقائق", "عند الإنجاز", "دقيقة", "دقيقتان", "محمية", "بدون"],
+        )[i],
+      );
+      out(
+        "sharing",
+        i === 3
+          ? tx("Explicit grants", "بتفويض")
+          : i === 4
+            ? tx("Restricted", "مقيدة")
+            : tx("Private", "خاصة"),
+      );
+      out("record", [2, 3].includes(i) ? tx("Policy", "حسب السياسة") : tx("Off", "متوقف"));
+      const path = on("uncertain")
+        ? 6
+        : on("online")
+          ? 0
+          : on("native")
+            ? 1
+            : on("checkpoint")
+              ? 2
+              : on("files")
+                ? 3
+                : on("history")
+                  ? 4
+                  : 5;
+      out(
+        "level",
+        tx(
+          [
+            "Exact Reattach",
+            "Native Resume",
+            "Checkpoint Resume",
+            "Environment Reconstruction",
+            "Context Recovery",
+            "Manual Recovery",
+            "Hold and reconcile",
+          ],
+          [
+            "اتصال بنفس العملية",
+            "استئناف الأداة",
+            "استئناف من نقطة الحفظ",
+            "إعادة بناء البيئة",
+            "استعادة السياق",
+            "استعادة يدوية",
+            "تعليق والتحقق من النتيجة",
+          ],
+        )[path],
+      );
+    }
+    $("lab").oninput = (e) => {
+      if (e.target.closest("#mission")) accepted = false;
+      render();
+    };
+    $("reset").onclick = () => {
+      $("lab").reset();
+      resetState();
+      render();
+    };
+    $("lang").onclick = () => {
+      ar = !ar;
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.documentElement.lang = ar ? "ar" : "en";
+      $("lang").textContent = ar ? "English" : "العربية";
+      document
+        .querySelectorAll("[data-ar]")
+        .forEach((e) => (e.textContent = e.dataset[ar ? "ar" : "en"]));
+      render();
+    };
+    $("theme").onclick = () => {
+      document.documentElement.style.colorScheme =
+        getComputedStyle(document.documentElement).colorScheme === "dark"
+          ? "light"
+          : getComputedStyle(document.documentElement).colorScheme === "light"
+            ? "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "light"
+              : "dark";
+    };
+    render();
+  </script>
+</html>

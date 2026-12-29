@@ -1,5 +1,7 @@
 # System boundaries
 
+[Session target](sessions.md) · Separate logical session, provider run, runner attempt and device attachment.
+
 [Identity target](../diwan/identity.md) · Separate local account associations from independently authenticated server memberships.
 
 [Recovery target](../diwan/recovery.md) · Require coordinated capture and verified object coverage.

@@ -1,5 +1,7 @@
 # Shared intelligence and organizational memory
 
+[Session target](session-chat.md) · Resolve scoped evidence and retokenize permitted context on model change.
+
 [Identity target](../diwan/identity-sharing.md) · Keep owner, scoped binding and execution identity distinct. Sharing never transfers ownership.
 
 [Recovery target](../diwan/recovery-trust.md) · Enforce current deletion and revocation records before restored reads.

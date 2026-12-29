@@ -1,5 +1,7 @@
 # Knowledge graph operations
 
+[Session target](session-chat.md) · Resolve scoped evidence and retokenize permitted context on model change.
+
 [Identity target](../diwan/identity-access.md) · Enforce tenant scope and current authority before reads, delivery, billing and effects.
 
 [Authorization during ranking and index rebuild](retrieval.md) · ADR-0039

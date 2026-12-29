@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+[Session architecture](diwan/session-terminal.md) · Fence one PTY writer and recheck recording grants.
+
 [Workspace architecture](diwan/ui-runtime.md) · Reserve identity, approvals and stop for the trusted host.
 
 [Identity architecture](diwan/identity-access.md) · Check authority at the effect boundary and disclose host trust assumptions.

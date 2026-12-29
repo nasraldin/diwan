@@ -1,5 +1,7 @@
 # 12 · Design system & brand
 
+[Session architecture](diwan/session-chat.md) · Provide safe accessible block fallbacks.
+
 [Workspace architecture](diwan/ui-design.md) · Use typed token resolution, accessible variants and bounded layout primitives.
 
 ## Visual contract

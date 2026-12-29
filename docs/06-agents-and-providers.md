@@ -1,5 +1,7 @@
 # 06 · Agents & providers
 
+[Session architecture](diwan/session-terminal.md) · Negotiate actual interaction and recovery capabilities.
+
 [Extension architecture](diwan/skills.md) · Resolve portable methods independently of model choice.
 
 [Provider contracts and entitlement](diwan/ai-providers.md) · ADR-0040

@@ -1,5 +1,7 @@
 # Restore a system without repeating its work
 
+[Session target](session-recovery.md) · Distinguish live reattachment from verified reconstruction. Hold unresolved effects.
+
 [Identity target](../diwan/identity-administration.md) · Revoke only affected grants and reconcile outstanding work before reassignment.
 
 [ADR-0045](../adr/0045-recovery.md) · [Recovery kit](recovery-trust.md) · [Failover and failback](recovery-profiles.md)

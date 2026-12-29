@@ -1,5 +1,7 @@
 # 18 · Diwan Assistant · مساعد ديوان
 
+[Session architecture](diwan/session-chat.md) · Preserve branch provenance when extracting decisions.
+
 [Workspace architecture](diwan/ui-packages.md) · Offer private preview and explicit installation from chat.
 
 [Assistant routing and fixed-model behavior](diwan/ai-routing.md) · ADR-0040

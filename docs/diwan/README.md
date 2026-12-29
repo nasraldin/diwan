@@ -6,7 +6,7 @@ A project should keep moving when a contributor leaves, a laptop sleeps or a pro
 
 ## Start with one task
 
-[Visual guide with 115 illustrated examples](visuals/README.md) · [Try the bilingual Posta simulation](visuals/README.md#try-the-posta-example)
+[Visual guide with 127 illustrated examples](visuals/README.md) · [Try the bilingual Posta simulation](visuals/README.md#try-the-posta-example)
 
 [ADR-0038](../adr/0038-resources.md) · [Adaptive admission](resources.md) · [Lifecycle](resource-lifecycle.md) · [Ten features and CLI](resource-operations.md) · [48 resource views](resource-registry.md) · [Performance goals and evidence](performance.md) · [Interactive resource guide](visuals/README.md#try-the-resource-examples)
 
@@ -27,6 +27,8 @@ A project should keep moving when a contributor leaves, a laptop sleeps or a pro
 [ADR-0046](../adr/0046-identity.md) · [Identity](identity.md) · [Agent ownership and sharing](identity-sharing.md) · [Access](identity-access.md) · [Administration](identity-administration.md) · [Workspace and CLI](identity-operations.md) · [48 identity views](identity-registry.md) · [Benchmark](identity-benchmarks.md) · [Identity lab](visuals/README.md#try-the-identity-examples)
 
 [ADR-0047](../adr/0047-workspace.md) · [Design system](ui-design.md) · [Agent packages](ui-packages.md) · [Live switching](ui-runtime.md) · [12 features](ui-operations.md) · [48 UI views](ui-registry.md) · [Benchmark](ui-benchmarks.md) · [Workspace lab](visuals/README.md#try-the-workspace-examples)
+
+[ADR-0048](../adr/0048-sessions.md) · [Sessions](sessions.md) · [Chat](session-chat.md) · [Streams](session-streams.md) · [Terminal](session-terminal.md) · [Recovery](session-recovery.md) · [12 features and 6 profiles](session-operations.md) · [48 session views](session-registry.md) · [Benchmark](session-benchmarks.md) · [Session lab](visuals/README.md#try-the-session-examples)
 
 [Security architecture](security.md) · [Try device sharing, permissions and isolation](visuals/README.md#try-the-security-examples)
 
@@ -66,4 +68,4 @@ Keep coding workspaces, visual workflows and team operations as independent modu
 
 ## Keeping decisions
 
-Record each new agreement in the owning specification, link the requirement and verification task, and state what remains open. Supersede structural decisions through an ADR. Preserve contrary evidence and previous releases. A screen, experiment, proposal or benchmark target cannot establish shipping status. Old numbered contracts and compatibility plans apply only where compatible with ADR-0033 as amended by ADR-0034 through ADR-0047.
+Record each new agreement in the owning specification, link the requirement and verification task, and state what remains open. Supersede structural decisions through an ADR. Preserve contrary evidence and previous releases. A screen, experiment, proposal or benchmark target cannot establish shipping status. Old numbered contracts and compatibility plans apply only where compatible with ADR-0033 as amended by ADR-0034 through ADR-0048.

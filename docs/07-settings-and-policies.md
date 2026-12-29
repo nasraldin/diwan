@@ -1,5 +1,7 @@
 # 07 · Settings & policies
 
+[Session architecture](diwan/session-operations.md) · Use Balanced for ordinary sessions.
+
 [Workspace architecture](diwan/ui-operations.md) · Scope style choice independently of policy.
 
 [Reliability architecture](diwan/telemetry.md) · Adaptive collection does not expand consent.

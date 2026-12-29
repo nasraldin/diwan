@@ -1,5 +1,7 @@
 # Bounded execution, memory and rendering
 
+[Session target](session-streams.md) · Commit contiguous authorized deltas and bound presentation independently of execution.
+
 [Workspace target](ui-runtime.md) · Preserve scoped state and cursors through live activation and release obsolete resources.
 
 [Recovery target](../diwan/recovery-benchmarks.md) · Reserve journal capacity and measure recovery overhead separately.

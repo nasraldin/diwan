@@ -1,5 +1,7 @@
 # Supervisors, delegated work and recovery
 
+[Session target](session-terminal.md) · Require independent terminal grants. A shared agent grants no shell access.
+
 [Workspace target](ui-operations.md) · Preserve independent style preferences across devices, memberships and installation presets.
 
 [Identity target](../diwan/identity-sharing.md) · Keep owner, scoped binding and execution identity distinct. Sharing never transfers ownership.
