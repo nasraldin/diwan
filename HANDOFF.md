@@ -2,6 +2,8 @@
 
 ## Done
 
+[ADR-0058](docs/adr/0058-review-connections.md) · P21–P30 reviewed. DIW-1037 remains proposed. Separate notification delivery from decisions, map external authority per field and reconcile duplicate callbacks.
+
 [ADR-0057](docs/adr/0057-review-tools.md) · P11–P20 reviewed. DIW-1036 remains proposed. Resolve files at origin, sandbox previews and require expected revisions on writes.
 
 [ADR-0056](docs/adr/0056-review-intelligence.md) · P01–P10 reviewed. DIW-1035 remains proposed. Reserve once per effect, retain uncertain exposure and never turn feedback into permissions.

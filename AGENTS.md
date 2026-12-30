@@ -2,7 +2,7 @@
 
 **Diwan** has open-source Community and optional commercial Enterprise editions. This is the sole agent rulebook across tools: `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.cursor/rules/` only point here ([agent governance](docs/engineering/agent-governance.md)). Read it fully before making changes.
 
-Read [ADR-0033 through ADR-0057](docs/adr/README.md) and the [current architecture](docs/diwan/README.md) first. Preserve working behavior and measure parity. Verify implementation.
+Read [ADR-0033 through ADR-0058](docs/adr/README.md) and the [current architecture](docs/diwan/README.md) first. Preserve working behavior and measure parity. Verify implementation.
 
 Use **`diwan`** for the public CLI in commands, downloads, help, MCP and copyable examples. Derive the executable from `config/brand.json` (`slug`). Run `node scripts/go/brand.mjs` after a slug change and test with `pnpm test:tools`. Reserve the bare name on PATH for the CLI. During development, remove superseded CLI names and update every caller together. Do not introduce aliases, dual reads, old archive support or migration code unless explicitly requested. The service identity is `diwan-node`. See the [CLI guide](docs/user-guide/README.md#command-line).
 
@@ -102,6 +102,7 @@ Package-level commands are in the [README](README.md#more-commands) and each `pa
 ## 7. Project facts
 
 - Read and apply the [domain rules](docs/diwan/agent-rules.md) for ADR-0044–0046 and ADR-0048–0055 before editing. They remain part of this rulebook.
+- [ADR-0058](docs/adr/0058-review-connections.md) · [FR-544–553](docs/diwan/review-connections.md) · Separate notification delivery from decisions, map external authority per field and reconcile duplicate callbacks.
 - [ADR-0057](docs/adr/0057-review-tools.md) · [FR-534–543](docs/diwan/review-tools.md) · Resolve files at origin, sandbox previews and require expected revisions on writes.
 - [ADR-0056](docs/adr/0056-review-intelligence.md) · [FR-524–533](docs/diwan/review-intelligence.md) · Reserve once per effect, retain uncertain exposure and never turn feedback into permissions.
 - [ADR-0043](docs/adr/0043-observability.md) FR-264–283. Register [OBS-01–48](docs/diwan/reliability-registry.md) with canonical owners. Declare health, availability, lifecycle, trust, failure modes, restart owner, recovery limits and shutdown evidence for every component. Never wake sleeping services to probe them.

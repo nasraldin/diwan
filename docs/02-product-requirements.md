@@ -432,6 +432,16 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 | FR-541 | [Requirements, specifications and product planning](diwan/review-tools.md#p18) | Trace one edit through plans, tests and acceptance. | G3 |
 | FR-542 | [Documentation generation and release notes](diwan/review-tools.md#p19) | Generate notes from a release diff excluding unreleased changes. | G5 |
 | FR-543 | [Universal search, command palette and navigation](diwan/review-tools.md#p20) | Search large histories after a grant change and measure latency. | G2 |
+| FR-544 | [Notifications, attention and escalation management](diwan/review-connections.md#p21) | Route one unacknowledged alert during an outage without a storm. | G3 |
+| FR-545 | [Telegram, WhatsApp, email and messaging integration](diwan/review-connections.md#p22) | Reject spoofed replies and duplicate callbacks. | G3 |
+| FR-546 | [Voice, speech and multimodal interaction](diwan/review-connections.md#p23) | Demonstrate consent withdrawal and transcript deletion. | G3 |
+| FR-547 | [External integrations and connector SDK](diwan/review-connections.md#p24) | Rotate credentials during a throttled sync and resume. | G3 |
+| FR-548 | [Jira, Linear, ClickUp and project system integration](diwan/review-connections.md#p25) | Resolve simultaneous edits without sync loops. | G3 |
+| FR-549 | [GitHub, GitLab, Bitbucket and code host integration](diwan/review-connections.md#p26) | Handle a force update, stale status and redelivered hook. | G3 |
+| FR-550 | [Import, export and external data migration](diwan/review-connections.md#p27) | Interrupt and repeat an import, then verify a round trip. | G3 |
+| FR-551 | [Real-time human collaboration and discussions](diwan/review-connections.md#p28) | Reconnect offline participants after membership changes. | G3 |
+| FR-552 | [Calendar, meetings and time management](diwan/review-connections.md#p29) | Reschedule across daylight saving changes without leaking private events. | G3 |
+| FR-553 | [Reports, dashboards and business intelligence](diwan/review-connections.md#p30) | Reconcile a filtered dashboard with its underlying authorized records. | G5 |
 
 ## 1. Scope and delivery
 

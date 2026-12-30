@@ -6,11 +6,11 @@
 
 | Inventory | Count | Meaning |
 |---|---:|---|
-| [Reviewed topics](#reviewed-topics) | 78 | 58 baseline topics plus 20 cross-domain reviews. Review status is independent of implementation. |
-| [Review queue](#review-queue) | 40 | Remaining from the original P01–60 queue. |
+| [Reviewed topics](#reviewed-topics) | 88 | 58 baseline topics plus 30 cross-domain reviews. Review status is independent of implementation. |
+| [Review queue](#review-queue) | 30 | Remaining from the original P01–60 queue. |
 | [Decisions and qualification](#decisions-and-qualification) | 16 | Cross-cutting follow-ups, including one settled selection. These overlap the inventory and do not add to its totals. |
 
-**Next review** · P21
+**Next review** · P31
 
 ## What exists today
 
@@ -140,6 +140,21 @@ Follow the topic link for details and the [evidence map](#evidence-map) for expe
 | R77 | [P19 · Documentation generation and release notes](docs/diwan/review-tools.md#p19) | Generate a reviewed repository changelog and release record from the same frozen manifest. | [ADR-0057](docs/adr/0057-review-tools.md) |
 | R78 | [P20 · Universal search, command palette and navigation](docs/diwan/review-tools.md#p20) | Fan out a cancellable query to authorized providers. | [ADR-0057](docs/adr/0057-review-tools.md) |
 
+### Communication and integrations
+
+| ID | Review | Accepted control | Decision |
+|---|---|---|---|
+| R79 | [P21 · Notifications, attention and escalation management](docs/diwan/review-connections.md#p21) | Group events by tenant, object, condition and severity. | [ADR-0058](docs/adr/0058-review-connections.md) |
+| R80 | [P22 · Telegram, WhatsApp, email and messaging integration](docs/diwan/review-connections.md#p22) | Bind a channel account to a signed-in identity by explicit challenge. | [ADR-0058](docs/adr/0058-review-connections.md) |
+| R81 | [P23 · Voice, speech and multimodal interaction](docs/diwan/review-connections.md#p23) | Accept optional push-to-talk with visible recording state, local transcription first and explicit per-session consent before remote processing. | [ADR-0058](docs/adr/0058-review-connections.md) |
+| R82 | [P24 · External integrations and connector SDK](docs/diwan/review-connections.md#p24) | Declare supported operations, modes, field schemas, pagination, rate policy and secret references in a versioned manifest. | [ADR-0058](docs/adr/0058-review-connections.md) |
+| R83 | [P25 · Jira, Linear, ClickUp and project system integration](docs/diwan/review-connections.md#p25) | Map installation, external project, type and stable ID independently from display title. | [ADR-0058](docs/adr/0058-review-connections.md) |
+| R84 | [P26 · GitHub, GitLab, Bitbucket and code host integration](docs/diwan/review-connections.md#p26) | Separate work API access from repository, check and merge rights. | [ADR-0058](docs/adr/0058-review-connections.md) |
+| R85 | [P27 · Import, export and external data migration](docs/diwan/review-connections.md#p27) | Start with a dry-run manifest containing source IDs, schema, counts, digest, restrictions and unresolved mappings. | [ADR-0058](docs/adr/0058-review-connections.md) |
+| R86 | [P28 · Real-time human collaboration and discussions](docs/diwan/review-connections.md#p28) | Use durable threaded comments with revision history and expiring presence. | [ADR-0058](docs/adr/0058-review-connections.md) |
+| R87 | [P29 · Calendar, meetings and time management](docs/diwan/review-connections.md#p29) | Accept optional read-only free/busy windows by default after consent. | [ADR-0058](docs/adr/0058-review-connections.md) |
+| R88 | [P30 · Reports, dashboards and business intelligence](docs/diwan/review-connections.md#p30) | Version metric definitions, denominator, source watermark, time zone and exclusions. | [ADR-0058](docs/adr/0058-review-connections.md) |
+
 ## Evidence map
 
 The [roadmap](docs/15-roadmap-and-tasks.md#active-direction) owns task status. DIW-1016 records the architecture. Related tasks below track specific work and do not certify an entire decision. The [visual guide](docs/diwan/visuals/README.md) at the review baseline includes 215 illustrations and 20 interactive examples. The [registry catalogue](docs/diwan/registries.md) covers 1,056 logical views. Consult each domain contract for profiles, features and budgets.
@@ -171,27 +186,13 @@ The [roadmap](docs/15-roadmap-and-tasks.md#active-direction) owns task status. D
 | [ADR-0055](docs/adr/0055-workflows.md) | DIW-1034 | [Workflow](docs/diwan/visuals/README.md#try-the-workflow-examples) | [Benchmarks](docs/diwan/workflow-benchmarks.md) · [Gates](docs/diwan/delivery.md#workflow-evidence-across-gates) |
 | [ADR-0056](docs/adr/0056-review-intelligence.md) | DIW-1035 | [Intelligence, economics and agents](docs/diwan/review-intelligence.md) | [Fixtures](docs/diwan/review-intelligence.md#verification-matrix) |
 | [ADR-0057](docs/adr/0057-review-tools.md) | DIW-1036 | [Workspace tools and authoring](docs/diwan/review-tools.md) | [Fixtures](docs/diwan/review-tools.md#verification-matrix) |
+| [ADR-0058](docs/adr/0058-review-connections.md) | DIW-1037 | [Communication and integrations](docs/diwan/review-connections.md) | [Fixtures](docs/diwan/review-connections.md#verification-matrix) |
 
 ## Review queue
 
 **Partial** means a related contract exists and the question needs cross-domain review. **Dedicated** means a focused review is outstanding even where earlier specifications exist. **Proposal** requires a scope decision first. **Audit** checks the combined design before release. The final column proposes evidence to collect. No results are claimed. R references point to the reviewed topics above.
 
 The first ten are in suggested order. Independent experiments can proceed alongside review after task approval. Pair P01 with the Rust baseline, P02 with GPUI, P03 with the workflow comparison, P05 with database fixtures, P06 with transfer tests and P10 with endurance measurements.
-
-### Communication and integrations
-
-| ID | Review | Status | Starting point | Open question | Suggested evidence |
-|---|---|---|---|---|---|
-| P21 | Notifications, attention and escalation management | Dedicated | R07/R18 | How do quiet hours, urgency, deduplication and substitutes interact? | Route one unacknowledged alert during an outage without a storm. |
-| P22 | Telegram, WhatsApp, email and messaging integration | Dedicated | R15/R23 | How are senders bound to tenants and sensitive commands confirmed? | Reject spoofed replies and duplicate callbacks. |
-| P23 | Voice, speech and multimodal interaction | Proposal | R29/R45 | Should recording, transcription and voice controls be supported? | Demonstrate consent withdrawal and transcript deletion. |
-| P24 | External integrations and connector SDK | Partial | [Spec](docs/platform/integrations-sync-and-migration.md) | What are connector lifecycle, scopes, quotas and recovery contracts? | Rotate credentials during a throttled sync and resume. |
-| P25 | Jira, Linear, ClickUp and project system integration | Dedicated | [Spec](docs/platform/connector-sync-and-migration.md) | Who owns field mappings and conflict resolution? | Resolve simultaneous edits without sync loops. |
-| P26 | GitHub, GitLab, Bitbucket and code host integration | Partial | R35/R40 | Which review and branch guarantees differ per host? | Handle a force update, stale status and redelivered hook. |
-| P27 | Import, export and external data migration | Partial | [Spec](docs/platform/connector-sync-and-migration.md) | How are identifiers, ownership and partial imports reconciled? | Interrupt and repeat an import, then verify a round trip. |
-| P28 | Real-time human collaboration and discussions | Partial | [Spec](docs/platform/discussion.md) | How are mentions, presence and concurrent comments scoped? | Reconnect offline participants after membership changes. |
-| P29 | Calendar, meetings and time management | Proposal | R33/R47 | Should schedules consume availability and meeting outcomes? | Reschedule across daylight saving changes without leaking private events. |
-| P30 | Reports, dashboards and business intelligence | Partial | [Spec](docs/platform/forecasting.md) | Which definitions and access rules govern aggregates? | Reconcile a filtered dashboard with its underlying authorized records. |
 
 ### Clients and experience
 
@@ -297,3 +298,4 @@ The review author maintains this file in the same PR as every new, revised, defe
 | 2026-12-30 | DIW-1016 | Baseline inventory of R01–58, P01–60 and Q01–16 through ADR-0055. This date records consolidation, not the dates of individual decisions. | [PR #177](https://github.com/nasraldin/diwan/pull/177) · [source revision](https://github.com/nasraldin/diwan/tree/12a41e61801be697880ccc020e432c89835deb9f) |
 | 2026-12-30 | DIW-1016 | P01–P10 → R59–R68 · [Accepted design](docs/diwan/review-intelligence.md) · DIW-1035 pending | [PR #177](https://github.com/nasraldin/diwan/pull/177) |
 | 2026-12-30 | DIW-1016 | P11–P20 → R69–R78 · [Accepted design](docs/diwan/review-tools.md) · DIW-1036 pending | [PR #177](https://github.com/nasraldin/diwan/pull/177) |
+| 2026-12-30 | DIW-1016 | P21–P30 → R79–R88 · [Accepted design](docs/diwan/review-connections.md) · DIW-1037 pending | [PR #177](https://github.com/nasraldin/diwan/pull/177) |
