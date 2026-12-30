@@ -1,5 +1,7 @@
 # Decisions, money and quality
 
+[Quality target](quality-operations.md) · Apply six quality profiles subject to evidence floors and authority.
+
 [Reliability target](../diwan/reliability-operations.md) · Attribute failed remediation and repeated work to existing charge IDs.
 
 [Accepted cost and provider exposure](ai-economics.md) · ADR-0040

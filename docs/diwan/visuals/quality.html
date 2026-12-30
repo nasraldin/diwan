@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diwan · Quality lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#eef3f6, #0d131c);
+      --card: light-dark(white, #161e29);
+      --fg: light-dark(#192839, #f0f5fa);
+      --sub: light-dark(#475b71, #b1bdcf);
+      --line: light-dark(#ccd7e0, #354354);
+      --accent: light-dark(#006a60, #67dcc2);
+      --hint: light-dark(#e4f6f1, #123932);
+    }
+    body {
+      margin: auto;
+      max-width: 980px;
+      padding: 24px 16px 70px;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    strong {
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      margin: 28px 0 2px;
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+    p,
+    small {
+      color: var(--sub);
+      margin: 5px 0 12px;
+    }
+    section {
+      margin-top: 16px;
+      padding: clamp(16px, 3vw, 26px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--accent);
+      min-width: 0;
+    }
+    button,
+    select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--card);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    button:hover {
+      background: var(--hint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .inputs,
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    input[type="range"],
+    select {
+      width: 100%;
+      margin: 8px 0 0;
+    }
+    label {
+      display: block;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    output {
+      color: var(--fg);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats div {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stats output {
+      font-size: 20px;
+      display: block;
+    }
+    @media (max-width: 540px) {
+      header {
+        font-size: 14px;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .stats div:last-child {
+        grid-column: auto;
+      }
+      .stats output {
+        font-size: 19px;
+      }
+    }
+    #search {
+      background: var(--bg);
+      width: 100%;
+      border: 1px solid var(--line);
+      padding: 10px;
+      border-radius: 8px;
+    }
+    output {
+      overflow-wrap: anywhere;
+    }
+    section {
+      overflow-wrap: anywhere;
+    }
+    .inputs label {
+      align-self: center;
+    }
+  </style>
+  <header>
+    <strong>DIWAN / ديوان</strong>
+    <nav>
+      <button id="lang">العربية</button><button id="theme" data-ar="المظهر">Theme</button
+      ><button id="reset" data-ar="إعادة ضبط">Reset</button>
+    </nav>
+  </header>
+  <h1 data-ar="مختبر الجودة">Quality lab</h1>
+  <p
+    data-ar="أمثلة محلية بدون تنفيذ أو صلاحيات حقيقية. الأرقام للتوضيح. إعادة الضبط تمسح التغييرات."
+  >
+    Offline examples. No commands, real grants or measured performance. Reset clears all changes.
+  </p>
+  <form id="lab" onsubmit="return false;">
+    <section id="gates">
+      <h2 data-ar="٠١ · جاهزية الدمج">01 · Merge readiness</h2>
+      <div class="inputs">
+        <label
+          ><input type="checkbox" id="gate0" checked />
+          <span data-ar="1 · البناء">1 · Build Success</span></label
+        ><label
+          ><input type="checkbox" id="gate1" checked />
+          <span data-ar="2 · التنسيق">2 · Formatting</span></label
+        ><label
+          ><input type="checkbox" id="gate2" checked />
+          <span data-ar="3 · صفر تحذيرات">3 · Zero Lint Warnings</span></label
+        ><label
+          ><input type="checkbox" id="gate3" checked />
+          <span data-ar="4 · سلامة الأنواع">4 · Type Safety</span></label
+        ><label
+          ><input type="checkbox" id="gate4" checked />
+          <span data-ar="5 · الوحدات">5 · Unit Tests</span></label
+        ><label
+          ><input type="checkbox" id="gate5" checked />
+          <span data-ar="6 · التكامل">6 · Integration Tests</span></label
+        ><label
+          ><input type="checkbox" id="gate6" checked />
+          <span data-ar="7 · الرحلات الكاملة">7 · End-to-End Tests</span></label
+        ><label
+          ><input type="checkbox" id="gate7" checked />
+          <span data-ar="8 · الأمان">8 · Security Checks</span></label
+        ><label
+          ><input type="checkbox" id="gate8" checked />
+          <span data-ar="9 · فحص الأسرار">9 · Secret Scanning</span></label
+        ><label
+          ><input type="checkbox" id="gate9" checked />
+          <span data-ar="10 · الاعتماديات">10 · Dependency Checks</span></label
+        ><label
+          ><input type="checkbox" id="gate10" checked />
+          <span data-ar="11 · التراخيص">11 · License Compliance</span></label
+        ><label
+          ><input type="checkbox" id="gate11" />
+          <span data-ar="12 · الأداء">12 · Performance Regression</span></label
+        ><label
+          ><input type="checkbox" id="gate12" />
+          <span data-ar="13 · الذاكرة والموارد">13 · Memory & Resource Regression</span></label
+        ><label
+          ><input type="checkbox" id="gate13" checked />
+          <span data-ar="14 · المعمارية">14 · Architecture Compliance</span></label
+        ><label
+          ><input type="checkbox" id="gate14" checked />
+          <span data-ar="15 · المراجعة المستقلة">15 · Independent Review</span></label
+        ><label
+          ><input type="checkbox" id="gate15" />
+          <span data-ar="16 · معايير القبول">16 · Acceptance Criteria Evidence</span></label
+        ><label
+          ><input type="checkbox" id="gate16" checked />
+          <span data-ar="17 · التوثيق">17 · Documentation Consistency</span></label
+        ><label
+          ><input type="checkbox" id="gate17" checked />
+          <span data-ar="18 · الترحيل والاستعادة">18 · Migration & Recovery Safety</span></label
+        ><label
+          ><input type="checkbox" id="gate18" />
+          <span data-ar="19 · توافق المنصات">19 · Cross-platform Compatibility</span></label
+        ><label
+          ><input type="checkbox" id="gate19" />
+          <span data-ar="20 · التحقق النهائي">20 · Final Integration Verification</span></label
+        ><label
+          ><input type="checkbox" id="fresh" checked />
+          <span data-ar="نفس النسخة المختبرة">Same candidate</span></label
+        ><label
+          ><input type="checkbox" id="grant" checked />
+          <span data-ar="التفويض ساري">Current authority</span></label
+        ><button id="pass" type="button" data-ar="محاكاة نجاح البوابات">
+          Simulate all gates passing
+        </button>
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="البوابات الناجحة">Verified gates</small><output id="count"></output>
+        </div>
+        <div><small data-ar="القرار">Decision</small><output id="result"></output></div>
+      </div>
+    </section>
+    <section id="selection">
+      <h2 data-ar="٠٢ · اختيار الاختبارات">02 · Test selection</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الاختبارات">Tests</span> <output id="totalVal"></output
+          ><input
+            type="range"
+            id="total"
+            min="1000"
+            max="100000"
+            step="1000"
+            value="50000" /></label
+        ><label
+          ><span data-ar="المتأثر ٪">Affected %</span> <output id="impactVal"></output
+          ><input type="range" id="impact" min="1" max="100" step="1" value="8" /></label
+        ><label
+          ><span data-ar="إلزامي إضافي">Additional mandatory</span>
+          <output id="requiredVal"></output
+          ><input type="range" id="required" min="0" max="5000" step="100" value="1000" /></label
+        ><label
+          ><span data-ar="مللي ثانية للحالة">Milliseconds per case</span>
+          <output id="msVal"></output
+          ><input type="range" id="ms" min="10" max="1000" step="10" value="200" /></label
+        ><label
+          ><span data-ar="المنفذون">Workers</span> <output id="workersVal"></output
+          ><input type="range" id="workers" min="1" max="32" step="1" value="8" /></label
+        ><label
+          ><input type="checkbox" id="partial" />
+          <span data-ar="علاقات غير مكتملة">Incomplete graph</span></label
+        >
+      </div>
+      <div class="stats">
+        <div><small data-ar="المختارة">Selected</small><output id="chosen"></output></div>
+        <div>
+          <small data-ar="المجموعة الكاملة بالثواني">Full suite (s)</small
+          ><output id="full"></output>
+        </div>
+        <div>
+          <small data-ar="المختارة بالثواني">Selected (s)</small><output id="time"></output>
+        </div>
+        <div><small data-ar="التوفير النظري">Ideal saving</small><output id="save"></output></div>
+      </div>
+    </section>
+    <p data-ar="زمن موحّد وبدون تداخل أو تكلفة تجهيز. نقص العلاقات يوسّع الفحص هنا لكل الاختبارات.">
+      Equal work, disjoint additions, no setup or contention. Incomplete graph expands to all tests
+      here.
+    </p>
+    <section id="mutation">
+      <h2 data-ar="٠٣ · مئة تغيير تجريبي">03 · 100 mutations</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="مكتشفة">Detected</span> <output id="killedVal"></output
+          ><input type="range" id="killed" min="0" max="95" step="1" value="80" /></label
+        ><label
+          ><input type="checkbox" id="critical" checked />
+          <span data-ar="تأكد وجود خطأ حرج لم يُكتشف">Critical survivor confirmed</span></label
+        >
+      </div>
+      <div class="stats">
+        <div><small data-ar="غير مكتشفة">Surviving</small><output id="survived"></output></div>
+        <div><small data-ar="معلّقة">Unresolved</small><output id="unknown"></output></div>
+        <div>
+          <small data-ar="مراجعة النتائج">Mutation review</small><output id="decision"></output>
+        </div>
+      </div>
+    </section>
+    <section id="profiles">
+      <h2 data-ar="٠٤ · أوضاع الجودة">04 · Quality profiles</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الوضع">Profile</span
+          ><select id="profile">
+            <option value="0" data-ar="متوازن">Balanced</option>
+            <option value="1" data-ar="مراجعة سريعة">Fast Feedback</option>
+            <option value="2" data-ar="صارم">Strict</option>
+            <option value="3" data-ar="حساس للأداء">Performance Critical</option>
+            <option value="4" data-ar="ضمان مرتفع">High Assurance</option>
+            <option value="5" data-ar="إصدار">Release</option>
+          </select></label
+        ><label
+          ><input type="checkbox" id="human" />
+          <span data-ar="قرار بشري إلزامي">Human decision required</span></label
+        >
+      </div>
+      <div class="stats">
+        <div><small data-ar="المراجعة">Review</small><output id="level"></output></div>
+        <div><small data-ar="النطاق">Scope</small><output id="scope"></output></div>
+        <div><small data-ar="الجهد النسبي">Relative effort</small><output id="cost"></output></div>
+      </div>
+    </section>
+    <section id="center">
+      <h2 data-ar="٠٥ · مركز الجودة">05 · Quality Center</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="المشروع">Project</span
+          ><select id="project">
+            <option value="0" data-ar="ديوان">Diwan</option>
+            <option value="1" data-ar="مرسى">Marsa</option>
+            <option value="2" data-ar="بوستا">Posta</option>
+          </select></label
+        ><label
+          ><span data-ar="العرض">View</span
+          ><select id="tab">
+            <option value="0" data-ar="المشاكل">Issues</option>
+            <option value="1" data-ar="الوكلاء">Agents</option>
+            <option value="2" data-ar="النتائج">Results</option>
+          </select></label
+        >
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="المنفذ من المخطط">Executed / planned</small><output id="runs"></output>
+        </div>
+        <div><small data-ar="طلبات الدمج">Open PRs</small><output id="prs"></output></div>
+        <div>
+          <small data-ar="التغطية ونتيجة الطفرات">Coverage / mutation score</small
+          ><output id="coverage"></output>
+        </div>
+        <div><small data-ar="التفاصيل">Details</small><output id="details"></output></div>
+        <div><small data-ar="الدمج">Integration</small><output id="status"></output></div>
+      </div>
+    </section>
+  </form>
+  <script>
+    let ar = false;
+    const $ = (id) => document.getElementById(id),
+      n = (id) => Number($(id).value),
+      out = (id, v) => ($(id).textContent = v),
+      tx = (en, arabic) => (ar ? arabic : en);
+    document.querySelectorAll("[data-ar]").forEach((e) => (e.dataset.en = e.textContent));
+    const on = (id) => $(id).checked;
+    const gates = Array.from({ length: 20 }, (_, i) => $("gate" + i));
+    $("pass").onclick = () => {
+      for (const gate of gates) gate.checked = true;
+      render();
+    };
+    function render() {
+      for (const e of document.querySelectorAll("input[type=range]")) out(e.id + "Val", e.value);
+      const passed = gates.filter((e) => e.checked).length;
+      out("count", passed + " / 20");
+      out(
+        "result",
+        !on("fresh")
+          ? tx("Stale candidate", "نسخة قديمة")
+          : !on("grant")
+            ? tx("No authority", "التفويض غير متاح")
+            : passed === 20
+              ? tx("Eligible", "مؤهل")
+              : tx("Blocked", "متوقف"),
+      );
+      const t = n("total"),
+        k = on("partial") ? t : Math.min(t, Math.ceil((t * n("impact")) / 100) + n("required")),
+        seconds = n("ms") / 1000 / n("workers");
+      out("chosen", k);
+      out("full", (seconds * t).toFixed(1));
+      out("time", (seconds * k).toFixed(1));
+      out("save", ((1 - k / t) * 100).toFixed(1) + "%");
+      const left = 95 - n("killed");
+      out("survived", left);
+      out("unknown", 5);
+      $("critical").disabled = !left;
+      if (!left) $("critical").checked = false;
+      out(
+        "decision",
+        left && on("critical")
+          ? tx("Blocked", "متوقف")
+          : tx("Investigate unresolved cases", "راجع الحالات المعلقة"),
+      );
+      let p = n("profile");
+      out(
+        "level",
+        on("human")
+          ? "V5 + " + ["V2", "V2", "V3", "V3", "V4", "V4"][p]
+          : ["V2+", "V2", "V3*", "V3", "V4", "V4+"][p],
+      );
+      out(
+        "scope",
+        tx(
+          [
+            "Affected + integration",
+            "Affected first",
+            "Expanded, authorized alternative only for V3",
+            "Matched memory and speed",
+            "Independent isolation + recovery",
+            "Full matrix and endurance",
+          ][p],
+          [
+            "المتأثر والتكامل",
+            "المتأثر أولًا",
+            "فحص موسع وبديل معتمد فقط للمستوى الثالث",
+            "قياس الذاكرة والسرعة",
+            "عزل مستقل واستعادة",
+            "كل المنصات واختبارات التحمل",
+          ][p],
+        ),
+      );
+      out("cost", [2, 1, 3, 4, 5, 5][p] + " / 5");
+      let i = n("project"),
+        [all, fail, skip, pr, cov, mut] = [
+          [12840, 8, 6, 7, 91.4, 84],
+          [8240, 2, 0, 4, 94.2, 89],
+          [15310, 11, 3, 9, 92.8, 81],
+        ][i];
+      out("runs", all - skip + " / " + all);
+      out("prs", pr);
+      out("coverage", cov + "% / " + mut + "%");
+      let issues = tx(
+        [
+          "Terminal +24 MB · Reconnect 4/20 failures · Linux ARM64 pending",
+          "Table +0.9 ms · RTL mismatch",
+          "Duplicate delivery · Sync failure · iOS pending",
+        ],
+        [
+          "ذاكرة الطرفية زادت ٢٤ ميجا · فشل الاتصال ٤ من ٢٠ · لينكس معلق",
+          "الجدول أبطأ ٠٫٩ مللي ثانية · اختلاف الواجهة العربية",
+          "إرسال مكرر · فشل المزامنة · آيفون معلق",
+        ],
+      );
+      let agents = tx(
+        [
+          "Atlas · Runtime / Nour · Memory / Sage · Review pending",
+          "Atlas · GPUI / Sage · Layout",
+          "Nour · Delivery / Sage · Database / Atlas · iOS pending",
+        ],
+        [
+          "أطلس للتشغيل ونور للذاكرة ومراجعة سيج معلقة",
+          "أطلس للأداء وسيج للتخطيط",
+          "نور للإرسال وسيج للبيانات وفحص أطلس لآيفون معلق",
+        ],
+      );
+      out(
+        "details",
+        [
+          issues[i],
+          agents[i],
+          tx("Passed / failed / skipped · ", "نجح / فشل / متخطى · ") +
+            [all - fail - skip, fail, skip].join(" / "),
+        ][n("tab")],
+      );
+      out("status", tx("Blocked", "متوقف") + " · " + fail + tx(" failures", " فشل"));
+    }
+    $("lab").oninput = render;
+    $("reset").onclick = () => {
+      $("lab").reset();
+
+      render();
+    };
+    $("lang").onclick = () => {
+      ar = !ar;
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.documentElement.lang = ar ? "ar" : "en";
+      $("lang").textContent = ar ? "English" : "العربية";
+      document
+        .querySelectorAll("[data-ar]")
+        .forEach((e) => (e.textContent = e.dataset[ar ? "ar" : "en"]));
+      render();
+    };
+    $("theme").onclick = () => {
+      document.documentElement.style.colorScheme =
+        getComputedStyle(document.documentElement).colorScheme === "dark"
+          ? "light"
+          : getComputedStyle(document.documentElement).colorScheme === "light"
+            ? "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "light"
+              : "dark";
+    };
+    render();
+  </script>
+</html>

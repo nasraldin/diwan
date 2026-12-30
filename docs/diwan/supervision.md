@@ -1,5 +1,7 @@
 # Running a project for weeks
 
+[Quality target](quality.md) · Preserve independent verification across transfers, authorship changes and reviewer assignments.
+
 [Environment target](environments.md) · Resolve the boundary for each operation. A worktree cannot provide OS isolation.
 
 [Project target](projects.md) · Keep task state independent of views and reserve eligible work transactionally.

@@ -1,5 +1,7 @@
 # Supervisors, delegated work and recovery
 
+[Quality target](quality.md) · Preserve independent verification across transfers, authorship changes and reviewer assignments.
+
 [Environment target](environment-providers.md) · Marsa is optional. Verify provider controls, device consent and scoped placement.
 
 [Project target](project-worktrees.md) · Protect the personal checkout and isolate each writing attempt.

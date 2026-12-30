@@ -1,5 +1,7 @@
 # Environment operations
 
+[Quality target](quality-platforms.md) · Keep required hardware evidence distinct from emulation.
+
 [Execution environments](environments.md) · FR-419–420 · Target behavior
 
 ## Six environment profiles

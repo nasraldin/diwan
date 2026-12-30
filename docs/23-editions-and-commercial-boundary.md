@@ -1,5 +1,7 @@
 # 23 · Community and Enterprise
 
+[Quality Engine](diwan/quality.md) · Core testing and verification remain Community.
+
 [Execution environments](diwan/environments.md) · Core environment controls remain Community.
 
 [Project architecture](diwan/projects.md) · Core planning, Git, worktrees, review and safety remain Community. Enterprise may add centralized cross-organization governance.

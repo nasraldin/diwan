@@ -1,5 +1,7 @@
 # 05 · Agentic Scrumban workflow
 
+[Quality Engine](diwan/quality-review.md) · Require current independent evidence before accepting code.
+
 [Project architecture](diwan/projects.md) · The default columns project internal workflow states. Apply integration gates to code and equivalent evidence to other deliverables.
 
 Apply [supervisor authority](diwan/teams.md) to every board transition. A blocked attempt pauses only dependent work. Preserve review independence when changing models and keep board events linked to the logical run and its attempts.

@@ -1,5 +1,7 @@
 # Choosing an execution boundary
 
+[Quality target](quality-platforms.md) · Keep required hardware evidence distinct from emulation.
+
 [Environment target](environments.md) · Resolve the boundary for each operation. A worktree cannot provide OS isolation.
 
 [Project target](project-worktrees.md) · Protect the personal checkout and isolate each writing attempt.

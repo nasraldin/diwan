@@ -97,6 +97,8 @@ One authority accepts shared changes for a project. There is no automatic promot
 
 ## Quality engine
 
+[FR-424–443](../diwan/quality.md) extend independent verification and [GQ-01–20](../diwan/project-integration.md#twenty-quality-gates).
+
 Specification: [quality engine](../platform/quality-engine.md), [quality and environments](../platform/quality-and-environments.md). Tasks: P16–P20, P26.
 
 ```mermaid

@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+[Quality Engine](diwan/quality-review.md) · Verify source, scope and freshness of receipts.
+
 [Execution environments](diwan/environments.md) · Recheck trust before each sensitive effect.
 
 [Project architecture](diwan/project-worktrees.md) · Protect shared metadata at OS level.

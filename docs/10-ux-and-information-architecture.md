@@ -1,5 +1,7 @@
 # 10 · UX & information architecture
 
+[Quality Engine](diwan/quality-operations.md) · Show scoped Quality Center results without writable verdicts.
+
 [Execution environments](diwan/environment-continuity.md) · Viewing never conveys input authority.
 
 [Project architecture](diwan/projects.md) · Use twelve projections over shared task state.

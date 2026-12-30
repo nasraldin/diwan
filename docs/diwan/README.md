@@ -6,7 +6,7 @@ A project should keep moving when a contributor leaves, a laptop sleeps or a pro
 
 ## Start with one task
 
-[Visual guide with 152 illustrated examples](visuals/README.md) · [Try the bilingual Posta simulation](visuals/README.md#try-the-posta-example)
+[Visual guide with 164 illustrated examples](visuals/README.md) · [Try the bilingual Posta simulation](visuals/README.md#try-the-posta-example)
 
 [ADR-0038](../adr/0038-resources.md) · [Adaptive admission](resources.md) · [Lifecycle](resource-lifecycle.md) · [Ten features and CLI](resource-operations.md) · [48 resource views](resource-registry.md) · [Performance goals and evidence](performance.md) · [Interactive resource guide](visuals/README.md#try-the-resource-examples)
 
@@ -33,6 +33,8 @@ A project should keep moving when a contributor leaves, a laptop sleeps or a pro
 [ADR-0049](../adr/0049-projects.md) · [Projects and boards](projects.md) · [Git](project-git.md) · [Worktrees](project-worktrees.md) · [Conflicts](project-conflicts.md) · [Integration](project-integration.md) · [12 features and 6 profiles](project-operations.md) · [48 project views](project-registry.md) · [Benchmark](project-benchmarks.md) · [Project lab](visuals/README.md#try-the-project-examples)
 
 [ADR-0050](../adr/0050-environments.md) · [Execution environments](environments.md) · [Providers and Marsa](environment-providers.md) · [Provisioning](environment-provisioning.md) · [Resources](environment-resources.md) · [Continuity](environment-continuity.md) · [12 features and 6 profiles](environment-operations.md) · [48 environment views](environment-registry.md) · [Benchmark](environment-benchmarks.md) · [Environment lab](visuals/README.md#try-the-environment-examples)
+
+[ADR-0051](../adr/0051-quality.md) · [Quality Engine](quality.md) · [Integrity](quality-integrity.md) · [Regression](quality-regression.md) · [Review and evidence](quality-review.md) · [Platform testing](quality-platforms.md) · [12 features and 6 profiles](quality-operations.md) · [48 quality views](quality-registry.md) · [Benchmark](quality-benchmarks.md) · [Quality lab](visuals/README.md#try-the-quality-examples)
 
 [Security architecture](security.md) · [Try device sharing, permissions and isolation](visuals/README.md#try-the-security-examples)
 
@@ -72,4 +74,4 @@ Keep coding workspaces, visual workflows and team operations as independent modu
 
 ## Keeping decisions
 
-Record each new agreement in the owning specification, link the requirement and verification task, and state what remains open. Supersede structural decisions through an ADR. Preserve contrary evidence and previous releases. A screen, experiment, proposal or benchmark target cannot establish shipping status. Old numbered contracts and compatibility plans apply only where compatible with ADR-0033 as amended by ADR-0034 through ADR-0050.
+Record each new agreement in the owning specification, link the requirement and verification task, and state what remains open. Supersede structural decisions through an ADR. Preserve contrary evidence and previous releases. A screen, experiment, proposal or benchmark target cannot establish shipping status. Old numbered contracts and compatibility plans apply only where compatible with ADR-0033 as amended by ADR-0034 through ADR-0051.

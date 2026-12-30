@@ -1,5 +1,7 @@
 # Performance and reliability budgets
 
+[Quality target](quality-regression.md) · Expand test scope on incomplete impact and compare with full runs.
+
 [Environment target](environment-benchmarks.md) · Measure module overhead and whole-system resource costs separately.
 
 [Project target](project-benchmarks.md) · Compare fixed visible work and account separately for Git processes and disk.

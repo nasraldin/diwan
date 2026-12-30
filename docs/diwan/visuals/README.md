@@ -1,6 +1,6 @@
 # Visual guide to Diwan
 
-[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–423
+[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–443
 
 Examples use synthetic data except for explicitly labeled exploratory timings. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
 
@@ -75,9 +75,9 @@ A digest highlights accepted work, recoveries, spend and the single outstanding 
 
 ## [Registry distribution](../registries.md#supervisor-views)
 
-![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project and 48 environment views share authoritative records.](catalogue.svg)
+![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment and 48 quality views share authoritative records.](catalogue.svg)
 
-36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project and 48 environment views share authoritative records.
+36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment and 48 quality views share authoritative records.
 
 ## [Personal presets](../setup.md#choose-a-preset)
 
@@ -984,6 +984,82 @@ Adaptive by default   /   Security requirements remain independent.
 ![Cross-platform test matrix](env-matrix.svg)
 
 Illustrative native results   /   Release blocked.
+
+## Try the quality examples
+
+Open [quality.html](quality.html) locally or use `quality-lab.html` after publication. Explore the test budget, mutation outcomes, a stale 20/20 verdict, six quality profiles and the three-project Quality Center. Switch language and theme or reset the synthetic examples. No real checks, permissions or merges are affected.
+
+## [Independent verification](../quality.md)
+
+![Independent verification](qa-roles.svg)
+
+Project owner sets requirements and policy.
+
+## [POS-142   /   5 of 8 verified](../quality.md)
+
+![POS-142   /   5 of 8 verified](qa-criteria.svg)
+
+Offline delivery   /   Acceptance blocked.
+
+## [Overnight supervisor exercise](../quality.md)
+
+![Overnight supervisor exercise](qa-night.svg)
+
+Illustrative timeline   /   Maintain the same task through transfer.
+
+## [Mutation testing   /   100 changes](../quality-integrity.md)
+
+![Mutation testing   /   100 changes](qa-mutation.svg)
+
+Illustrative outcomes   /   100% line coverage.
+
+## [Test reliability   /   Last 20 attempts](../quality-integrity.md)
+
+![Test reliability   /   Last 20 attempts](qa-history.svg)
+
+Teal = pass   /   Orange = failure   /   Purple = environment issue.
+
+## [Candidate compared with baseline](../quality-regression.md)
+
+![Candidate compared with baseline](qa-regression.svg)
+
+Blue = reference   /   Teal = decrease   /   Orange = increase   /   Each row scaled separately.
+
+## [Test impact analysis](../quality-regression.md)
+
+![Test impact analysis](qa-impact.svg)
+
+Expand incomplete dependency information   /   Always add mandatory cases.
+
+## [Verification receipt   /   EV-2026-01482](../quality-review.md)
+
+![Verification receipt   /   EV-2026-01482](qa-evidence.svg)
+
+Illustrative receipt   /   Suite result alone cannot authorize integration.
+
+## [Integration candidate   /   Main v120](../quality-review.md)
+
+![Integration candidate   /   Main v120](qa-queue.svg)
+
+Independent passes can mask a combined failure.
+
+## [Visual regression   /   Project list](../quality-platforms.md)
+
+![Visual regression   /   Project list](qa-visual.svg)
+
+Check layout bounds even when the global pixel change is small.
+
+## [Release blocked   /   14 of 18 passed](../quality-platforms.md)
+
+![Release blocked   /   14 of 18 passed](qa-matrix.svg)
+
+Native build, tests and UI   /   Same candidate.
+
+## [Allocate review effort by risk](../quality-operations.md)
+
+![Allocate review effort by risk](qa-cost.svg)
+
+Illustrative ordering   /   Required controls remain mandatory.
 
 ## Maintaining the examples
 

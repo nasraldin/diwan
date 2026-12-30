@@ -311,6 +311,26 @@
 | FR-421 | [Environment catalogue](../diwan/environment-registry.md) | Trace ENV-01–48 to existing authority and checks. | G1–G6 |
 | FR-422 | [Environment scale](../diwan/environment-benchmarks.md) | Measure 22 objectives and 18 campaigns across qualified providers. | G6 |
 | FR-423 | [Environment resilience](../diwan/environment-benchmarks.md) | Inject 20 faults and report continuous 90-day evidence. | G6 |
+| FR-424 | [Quality authority](../diwan/quality.md) | Separate builders, reviewers, evidence collectors and publication rights. | G1, G3 |
+| FR-425 | [Independent verification](../diwan/quality.md) | Exercise V0–V5 and reject delegated self-approval across model changes. | G3 |
+| FR-426 | [Requirement-first testing](../diwan/quality.md) | Version oracles and preserve manual observations and unresolved cases. | G1 |
+| FR-427 | [Test integrity](../diwan/quality-integrity.md) | Exercise sixteen signals and independently review proposed repairs. | G4 |
+| FR-428 | [Mutation testing](../diwan/quality-integrity.md) | Detect surviving critical behavior and distinguish inconclusive outcomes. | G4 |
+| FR-429 | [Failure recovery](../diwan/quality-integrity.md) | Preserve failing witnesses, classify six failure types and bound retries. | G4 |
+| FR-430 | [Verified baselines](../diwan/quality-regression.md) | Compare twelve regression categories under matched conditions. | G4 |
+| FR-431 | [Test execution levels](../diwan/quality-regression.md) | Exercise six stages independently of isolation levels. | G4 |
+| FR-432 | [Impact selection](../diwan/quality-regression.md) | Expand uncertain impact and compare selections against full runs. | G5 |
+| FR-433 | [Specialist review](../diwan/quality-review.md) | Select sixteen specialties by actual changes and retain dispositions. | G3 |
+| FR-434 | [Evidence receipts](../diwan/quality-review.md) | Validate source, attempt, inventory, candidate, scope and freshness. | G3 |
+| FR-435 | [Gate evaluation](../diwan/quality-review.md) | Reuse GQ-01–20 and invalidate dependent evidence on change. | G3, G4 |
+| FR-436 | [Queued verification](../diwan/quality-review.md) | Reject stale groups and prove required checks on the combined result. | G4, G6 |
+| FR-437 | [Test adapters](../diwan/quality-platforms.md) | Validate framework discovery, cancellation and normalized results. | G4 |
+| FR-438 | [Real application checks](../diwan/quality-platforms.md) | Exercise GPUI, four visual checks and required platform cells. | G2, G4 |
+| FR-439 | [Quality profiles](../diwan/quality-operations.md) | Apply six profiles and protect required evidence across budgets. | G1, G3 |
+| FR-440 | [Quality Center](../diwan/quality-operations.md) | Verify QA-X1–12, scoped drilldown and client parity. | G2–G6 |
+| FR-441 | [Quality registry](../diwan/quality-registry.md) | Trace QA-01–48 to canonical records and acceptance checks. | G1–G6 |
+| FR-442 | [Quality performance](../diwan/quality-benchmarks.md) | Measure fourteen objectives and sixteen campaigns including 90 days. | G6 |
+| FR-443 | [Verification correctness](../diwan/quality-benchmarks.md) | Inject ten prohibited outcomes and measure misses and false alarms. | G6 |
 
 > From architecture to tests: which component a feature lives in, which plan and tasks build it, and where its evidence is. Use it to place a task before you start ([AGENTS.md §3](../../AGENTS.md#3-how-to-work)). Sources: the [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-snapshot), the [phase tables](../15-roadmap-and-tasks.md#phase-overview) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). `pnpm check:governance` fails if a platform task has no row here.
 

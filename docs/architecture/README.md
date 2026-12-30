@@ -19,7 +19,7 @@
 | What happens during a network partition? | [Stop and revoke](../diwan/security-operations.md#stop-and-revoke) |
 
 
-[Visual guide with 152 illustrated examples](../diwan/visuals/README.md) · [Try the bilingual Posta simulation](../diwan/visuals/README.md#try-the-posta-example)
+[Visual guide with 164 illustrated examples](../diwan/visuals/README.md) · [Try the bilingual Posta simulation](../diwan/visuals/README.md#try-the-posta-example)
 
 [ADR-0038](../adr/0038-resources.md) · [Adaptive admission](../diwan/resources.md) · [Lifecycle](../diwan/resource-lifecycle.md) · [Ten features and CLI](../diwan/resource-operations.md) · [48 resource views](../diwan/resource-registry.md) · [Performance goals and evidence](../diwan/performance.md) · [Interactive resource guide](../diwan/visuals/README.md#try-the-resource-examples)
 
@@ -46,6 +46,8 @@
 [ADR-0049](../adr/0049-projects.md) · [Projects and boards](../diwan/projects.md) · [Git](../diwan/project-git.md) · [Worktrees](../diwan/project-worktrees.md) · [Conflicts](../diwan/project-conflicts.md) · [Integration](../diwan/project-integration.md) · [12 features and 6 profiles](../diwan/project-operations.md) · [48 project views](../diwan/project-registry.md) · [Benchmark](../diwan/project-benchmarks.md) · [Project lab](../diwan/visuals/README.md#try-the-project-examples)
 
 [ADR-0050](../adr/0050-environments.md) · [Execution environments](../diwan/environments.md) · [Providers and Marsa](../diwan/environment-providers.md) · [Provisioning](../diwan/environment-provisioning.md) · [Resources](../diwan/environment-resources.md) · [Continuity](../diwan/environment-continuity.md) · [12 features and 6 profiles](../diwan/environment-operations.md) · [48 environment views](../diwan/environment-registry.md) · [Benchmark](../diwan/environment-benchmarks.md) · [Environment lab](../diwan/visuals/README.md#try-the-environment-examples)
+
+[ADR-0051](../adr/0051-quality.md) · [Quality Engine](../diwan/quality.md) · [Integrity](../diwan/quality-integrity.md) · [Regression](../diwan/quality-regression.md) · [Review and evidence](../diwan/quality-review.md) · [Platform testing](../diwan/quality-platforms.md) · [12 features and 6 profiles](../diwan/quality-operations.md) · [48 quality views](../diwan/quality-registry.md) · [Benchmark](../diwan/quality-benchmarks.md) · [Quality lab](../diwan/visuals/README.md#try-the-quality-examples)
 
 [Security architecture](../diwan/security.md) · [Try device sharing, permissions and isolation](../diwan/visuals/README.md#try-the-security-examples)
 

@@ -1,5 +1,7 @@
 # 19 · Component coverage and screen ownership
 
+[Quality Engine](diwan/quality-platforms.md) · Qualify actual journeys and visual evidence.
+
 [Execution environments](diwan/environment-benchmarks.md) · Qualify each platform independently.
 
 [Project architecture](diwan/projects.md) · Exercise board parity across styles and input methods.

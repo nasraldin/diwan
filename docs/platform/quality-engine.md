@@ -1,5 +1,7 @@
 # Quality Engine
 
+[ADR-0051](../adr/0051-quality.md) extends FR-68 through [independent verification](../diwan/quality.md), [integrity checks](../diwan/quality-integrity.md) and [qualification](../diwan/quality-benchmarks.md). Distinguish quality profile, autonomy and mandatory evidence floors.
+
 **Status:** approved target requirements; not implemented. Community scope. This specification does not claim runtime support.
 
 **Scope diagram:** [platform feature scope](../architecture/platform-features.md#quality-engine). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).

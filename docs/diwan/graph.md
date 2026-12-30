@@ -1,5 +1,7 @@
 # Knowledge graph operations
 
+[Quality target](quality-regression.md) · Expand test scope on incomplete impact and compare with full runs.
+
 [Project target](project-conflicts.md) · Use scoped impact analysis without weakening required tests.
 
 [Session target](session-chat.md) · Resolve scoped evidence and retokenize permitted context on model change.

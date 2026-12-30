@@ -1,5 +1,7 @@
 # 13 · Tech stack
 
+[Quality Engine](diwan/quality-platforms.md) · Discover test adapters and load only approved tooling.
+
 [Execution environments](diwan/environment-providers.md) · Support standalone operation and optional Marsa.
 
 [Project architecture](diwan/project-git.md) · Keep hardened Git for writes. Qualify gix for reads.

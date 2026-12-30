@@ -1,5 +1,7 @@
 # Diwan Storage Engine
 
+[Quality target](quality-review.md) · Validate trusted receipts and current approvals on the exact combined candidate.
+
 [Environment target](environment-continuity.md) · Fence old writers, reconcile effects and preserve the last verified copy.
 
 [Project target](project-git.md) · Reconcile durable receipts and field authority across repositories and providers.

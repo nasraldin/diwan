@@ -268,3 +268,19 @@ Roll out by component and cohort. Stop expansion on budget breach. Disable optio
 12. DIW-1029 consolidates comparison, fault campaigns and continuous soak evidence.
 
 These phases reuse the platform tasks. On failed qualification disable the affected path, stop new leases, preserve exports and reconcile inventory. Restore only a previously verified provider satisfying current policy.
+
+## Quality evidence across gates
+
+[DIW-1030](../15-roadmap-and-tasks.md#active-direction) · [ADR-0051](../adr/0051-quality.md) · FR-424–443
+
+| Gate | Acceptance evidence |
+|---|---|
+| G0 | Pin current beta test discovery, workflow events, reports, sample failures and reference resource measurements |
+| G1 | DIW-716 validates [criteria, plans and manual observations](quality.md), [48 views](quality-registry.md), event replay and protected retention |
+| G2 | Verify [profiles and Quality Center](quality-operations.md) across styles, keyboard, Arabic, English, light and dark. A client cannot submit a verdict |
+| G3 | DIW-406 and DIW-718 validate [independent reviewers, grants, receipts and conflicts](quality-review.md) under revocation |
+| G4 | DIW-717 qualifies [adapters and platforms](quality-platforms.md). DIW-718 proves [failure handling](quality-integrity.md), bounded recovery and exact integration under queue drift |
+| G5 | Verify [selection against full suites](quality-regression.md), scoped graph access and ambiguous oracle escalation |
+| G6 | DIW-1030 exercises QA-X1–12, the overnight transfer, missing approval and queued CI controls. Publish [benchmarks and fault outcomes](quality-benchmarks.md) |
+
+On a missed required case disable affected selection and reuse, expand independent execution and invalidate affected approvals. On receipt compromise suspend publication and reconcile the protected target before resuming.

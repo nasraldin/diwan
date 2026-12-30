@@ -1,5 +1,7 @@
 # Glossary · المصطلحات
 
+[Quality Engine](diwan/quality-regression.md) · Test execution levels are independent of isolation and verification levels.
+
 [Execution environments](diwan/environment-operations.md) · An environment profile controls reuse and placement preferences independently of security.
 
 [Project architecture](diwan/project-integration.md) · A change set coordinates repository-specific changes. An integration candidate pins a base and ordered heads for combined tests.

@@ -1,5 +1,7 @@
 # Conflict prevention and code intelligence
 
+[Quality target](quality-regression.md) · Expand test scope on incomplete impact and compare with full runs.
+
 [Scheduling](projects.md#scheduling) · [Workspace leases](project-worktrees.md) · [Integration](project-integration.md) · [Simulation](visuals/README.md#try-the-project-examples)
 
 ## Ten levels of overlap

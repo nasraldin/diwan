@@ -1,5 +1,7 @@
 # A replaceable interface for every member
 
+[Quality target](quality-operations.md) · Apply six quality profiles subject to evidence floors and authority.
+
 [Environment target](environment-operations.md) · Keep the six environment profiles independent of layout and viewing.
 
 [Project target](projects.md) · Keep task state independent of views and reserve eligible work transactionally.

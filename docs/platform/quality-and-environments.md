@@ -1,5 +1,7 @@
 # QA and execution environments
 
+[ADR-0051](../adr/0051-quality.md) extends FR-68 through [independent verification](../diwan/quality.md), [integrity checks](../diwan/quality-integrity.md) and [qualification](../diwan/quality-benchmarks.md). Distinguish quality profile, autonomy and mandatory evidence floors.
+
 **[Security target](../diwan/isolation.md).** Use mandatory isolation for execution. Do not treat worktrees or browser profiles as containment.
 
 **[Supervision target](../diwan/controls.md#evidence-gates).** Bind evidence to the candidate digest and environment. Separate independent acceptance from release authority.

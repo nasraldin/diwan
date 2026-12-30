@@ -1,5 +1,7 @@
 # Project management and task boards
 
+[Quality target](quality.md) · Preserve independent verification across transfers, authorship changes and reviewer assignments.
+
 [Environment target](environment-provisioning.md) · Use reviewed locks, separate writable roots and trust-scoped caches.
 
 [ADR-0049](../adr/0049-projects.md) · [Interactive examples](visuals/README.md#try-the-project-examples) · [48 views](project-registry.md) · [Delivery evidence](project-benchmarks.md)

@@ -2,6 +2,8 @@
 
 ## Done
 
+[ADR-0051](docs/adr/0051-quality.md) covers FR-424–443, 48 views, 12 features, six profiles and [offline examples](docs/diwan/visuals/README.md#try-the-quality-examples). DIW-406, DIW-716–718 and DIW-1030 retain implementation, queue triggers and qualification.
+
 [ADR-0050](docs/adr/0050-environments.md) covers FR-404–423, optional Marsa, 48 views, 12 features, six profiles and [offline examples](docs/diwan/visuals/README.md#try-the-environment-examples). DIW-707–713 and DIW-1029 retain implementation and qualification.
 
 [ADR-0049](docs/adr/0049-projects.md) covers FR-384–403, 48 views, 12 features, six profiles and [offline examples](docs/diwan/visuals/README.md#try-the-project-examples). DIW-1028 tracks implementation and qualification.

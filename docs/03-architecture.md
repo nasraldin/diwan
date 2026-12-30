@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+[Quality Engine](diwan/quality.md) · Coordinate trusted verification in the modular Rust core.
+
 [Execution environments](diwan/environments.md) · Load provider adapters on demand.
 
 [Project architecture](diwan/projects.md) · Use modular Rust for the target. The Go runner notes below describe beta behavior.

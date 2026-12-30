@@ -1,5 +1,7 @@
 # 04 · Domain model
 
+[Quality Engine](diwan/quality-registry.md) · Reuse authoritative criteria, attempts and receipts.
+
 [Execution environments](diwan/environment-registry.md) · Project 48 views over existing authority, lease and evidence records.
 
 [Project architecture](diwan/projects.md) · Stable tasks link to multiple attempts and repository changes. The beta ER diagram below retains its primary-repository shape.

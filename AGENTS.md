@@ -2,7 +2,7 @@
 
 You are working on **Diwan**, an AI software engineering platform with an open-source Community Edition and optional commercial Enterprise extensions. This file is the single source of agent rules for this repository, whatever tool you run in: `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.cursor/rules/` only point here ([agent governance](docs/engineering/agent-governance.md)). Read it fully before making changes.
 
-Diwan has a beta and an accepted migration direction. Read every [decision from ADR-0033 through ADR-0050](docs/adr/README.md) and the [current architecture](docs/diwan/README.md) first. Preserve working behavior and measure parity. A target or example is never proof of implementation.
+Read every [decision from ADR-0033 through ADR-0051](docs/adr/README.md) and the [current architecture](docs/diwan/README.md) first. Preserve working behavior and measure parity. Verify implementation separately from design targets.
 
 Use **`diwan`** for the public CLI in commands, downloads, help, MCP and copyable examples. Derive the executable from `config/brand.json` (`slug`). Run `node scripts/go/brand.mjs` after a slug change and test with `pnpm test:tools`. Reserve the bare name on PATH for the CLI. During development, remove superseded CLI names and update every caller together. Do not introduce aliases, dual reads, old archive support or migration code unless explicitly requested. The service identity is `diwan-node`. See the [CLI guide](docs/user-guide/README.md#command-line).
 
@@ -10,7 +10,7 @@ Use **`diwan`** for the public CLI in commands, downloads, help, MCP and copyabl
 
 Follow [the quality policy](docs/engineering/quality.md) in every task. Correct the cause, update all callers and remove superseded code, tests, dependencies and pre-release aliases together. Preserve real external contracts only when explicitly required. Do not grandfather warnings or use a baseline to mask findings.
 
-- Run `pnpm check:quality`, `pnpm lint` and `pnpm typecheck` before review. Run `pnpm verify` for the full gate. Report exact failures, skipped checks and the tested revision.
+- Run `pnpm check:quality`, `pnpm lint` and `pnpm typecheck` before review, `pnpm verify` for the full gate. Report failures, skips and tested revision.
 - Keep TypeScript strict. Apply syntax rules to the languages that support them. No blanket disables. A necessary exception names one rule on one line, explains why and carries verification evidence.
 - Verify computed imports, assets, executable entry points and compatibility decisions manually. Register real build or runtime entry points with evidence. Do not add ignore patterns to clear the usage check.
 - For Rust, commit the lockfile and ensure Clippy is installed with the selected toolchain. The gate discovers tracked manifests automatically.
@@ -36,7 +36,7 @@ Follow [the quality policy](docs/engineering/quality.md) in every task. Correct 
 **Before you change a file:**
 1. Confirm you may write (§2), and read this file and any `AGENTS.md` in the package you will change.
 2. Find the task in [docs/15](docs/15-roadmap-and-tasks.md): its status, its dependencies and its acceptance criteria. Start only an approved task whose dependencies are done; if it is blocked or unclear, say so and stop.
-3. Read its specification and plan, the ADRs they cite, and its diagrams: the [traceability map](docs/architecture/traceability.md) gives the components, states, flows and trust boundaries each task touches. Follow the documented states, interfaces and data ownership; do not invent missing behaviour.
+3. Read the task specification, plan, cited ADRs and diagrams. Follow the [traceability map](docs/architecture/traceability.md), documented states, interfaces, ownership and trust boundaries. Never invent behavior.
 4. Read the code and contracts you will touch, and look for what already exists before adding anything.
 5. Check the branch and working tree (`git status`). Changes that are not yours stay untouched.
 6. Decide how you will prove each acceptance criterion.
@@ -100,8 +100,9 @@ Package-level commands are in the [README](README.md#more-commands) and each `pa
 
 ## 7. Project facts
 
+- [ADR-0051](docs/adr/0051-quality.md) FR-424–443, QA-01–48, QA-X1–12. Balanced default, Performance Critical for Diwan. Require V2+ for code, protect tests and baselines, verify [GQ-01–20](docs/diwan/project-integration.md) on exact combined inputs.
 - [ADR-0050](docs/adr/0050-environments.md) FR-404–423, ENV-01–48, ENV-X1–12. Adaptive, zero idle without demand. Marsa optional. Verify isolation, fence writers, verify export before cleanup. Quarantine unknowns.
-- Apply [ADR-0049](docs/adr/0049-projects.md), FR-384–403 and [PM-01–48](docs/diwan/project-registry.md). Test PM-X1–12 and six profiles. Default to Scrumban and Balanced. Isolate writers per attempt. Preserve user edits. Fence stale leases. Require [independent gates](docs/diwan/project-integration.md) on exact candidates and reconcile receipts before retry.
+- [ADR-0049](docs/adr/0049-projects.md) FR-384–403, [PM-01–48](docs/diwan/project-registry.md), test PM-X1–12 and six profiles. Scrumban and Balanced default. Isolate attempts, protect edits, fence leases, gate exact candidates and reconcile before retry.
 - Apply [ADR-0048](docs/adr/0048-sessions.md), FR-364–383 and [SES-01–48](docs/diwan/session-registry.md). Test [SES-X1–12 and six profiles](docs/diwan/session-operations.md). Default to Balanced. Bound streams and views. Detach without killing work. Fence one PTY writer. Never replay input or trust prompts. Verify recovery levels and [budgets](docs/diwan/session-benchmarks.md).
 - Apply [ADR-0046](docs/adr/0046-identity.md), FR-324–343 and IAM-01–48. Keep vault links local and require dual proof, never email matching. Preserve four installation roles and the last Owner.
 - Declare [ownership](docs/diwan/identity-sharing.md) explicitly. Personal, organization, project and template rights never transfer through sharing. Default off, then Capability Only. Isolate grants, costs and memory per binding.

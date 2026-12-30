@@ -14,6 +14,8 @@
 
 ## Global constraints
 
+Apply [ADR-0051](../../../adr/0051-quality.md) and [quality evidence](../../../diwan/delivery.md#quality-evidence-across-gates) across P16–P20. Preserve independent verification, actual device requirements and exact candidate identity.
+
 - Owner decision, 10 November 2026: keep PostgreSQL and Temporal as the core, and use Neo4j for graph knowledge. Open-source Temporal can be self-hosted in production without a paid licence; Temporal Cloud is optional. The current embedded start-dev configuration is for development; production service configuration is separate operational work, not an Enterprise licence upgrade. SQLite migration and a replacement local executor are removed from scope. Other pending decisions and runtime implementation remain separate.
 - Current source baseline: `aceb2d0`; documentation branch before this plan: `d40450f`. Rebase/read current source before executing any task.
 - Preserve Node `>=26.13.0`, pnpm `12.18.0`, current TypeScript/catalog pins and existing package names unless a separately accepted decision changes them.

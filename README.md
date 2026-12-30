@@ -199,7 +199,7 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 
 ## Approved platform specifications
 
-[Visual guide with 152 illustrated examples](docs/diwan/visuals/README.md) · [Try the bilingual Posta simulation](docs/diwan/visuals/README.md#try-the-posta-example)
+[Visual guide with 164 illustrated examples](docs/diwan/visuals/README.md) · [Try the bilingual Posta simulation](docs/diwan/visuals/README.md#try-the-posta-example)
 
 [ADR-0038](docs/adr/0038-resources.md) · [Adaptive admission](docs/diwan/resources.md) · [Lifecycle](docs/diwan/resource-lifecycle.md) · [Ten features and CLI](docs/diwan/resource-operations.md) · [48 resource views](docs/diwan/resource-registry.md) · [Performance goals and evidence](docs/diwan/performance.md) · [Interactive resource guide](docs/diwan/visuals/README.md#try-the-resource-examples)
 
@@ -226,6 +226,8 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 [ADR-0049](docs/adr/0049-projects.md) · [Projects and boards](docs/diwan/projects.md) · [Git](docs/diwan/project-git.md) · [Worktrees](docs/diwan/project-worktrees.md) · [Conflicts](docs/diwan/project-conflicts.md) · [Integration](docs/diwan/project-integration.md) · [12 features and 6 profiles](docs/diwan/project-operations.md) · [48 project views](docs/diwan/project-registry.md) · [Benchmark](docs/diwan/project-benchmarks.md) · [Project lab](docs/diwan/visuals/README.md#try-the-project-examples)
 
 [ADR-0050](docs/adr/0050-environments.md) · [Execution environments](docs/diwan/environments.md) · [Providers and Marsa](docs/diwan/environment-providers.md) · [Provisioning](docs/diwan/environment-provisioning.md) · [Resources](docs/diwan/environment-resources.md) · [Continuity](docs/diwan/environment-continuity.md) · [12 features and 6 profiles](docs/diwan/environment-operations.md) · [48 environment views](docs/diwan/environment-registry.md) · [Benchmark](docs/diwan/environment-benchmarks.md) · [Environment lab](docs/diwan/visuals/README.md#try-the-environment-examples)
+
+[ADR-0051](docs/adr/0051-quality.md) · [Quality Engine](docs/diwan/quality.md) · [Integrity](docs/diwan/quality-integrity.md) · [Regression](docs/diwan/quality-regression.md) · [Review and evidence](docs/diwan/quality-review.md) · [Platform testing](docs/diwan/quality-platforms.md) · [12 features and 6 profiles](docs/diwan/quality-operations.md) · [48 quality views](docs/diwan/quality-registry.md) · [Benchmark](docs/diwan/quality-benchmarks.md) · [Quality lab](docs/diwan/visuals/README.md#try-the-quality-examples)
 
 [Security architecture](docs/diwan/security.md) · [Try device sharing, permissions and isolation](docs/diwan/visuals/README.md#try-the-security-examples)
 

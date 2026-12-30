@@ -1,5 +1,7 @@
 # Project execution profiles and operations
 
+[Quality target](quality-operations.md) · Apply six quality profiles subject to evidence floors and authority.
+
 [ADR-0049](../adr/0049-projects.md) · [Project lab](visuals/README.md#try-the-project-examples) · [Registry](project-registry.md)
 
 ## Six project profiles

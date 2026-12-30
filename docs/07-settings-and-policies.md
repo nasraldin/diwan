@@ -1,5 +1,7 @@
 # 07 · Settings & policies
 
+[Quality Engine](diwan/quality-operations.md) · Balanced defaults apply above mandatory evidence floors.
+
 [Execution environments](diwan/environment-resources.md) · Broker preview routes and temporary credentials.
 
 [Project architecture](diwan/project-integration.md) · Recheck grants, evidence, policy and exact revisions at publication.

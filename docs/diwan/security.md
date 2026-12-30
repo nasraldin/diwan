@@ -1,5 +1,7 @@
 # Who authorizes an agent?
 
+[Quality target](quality-review.md) · Validate trusted receipts and current approvals on the exact combined candidate.
+
 [Environment target](environments.md) · Resolve the boundary for each operation. A worktree cannot provide OS isolation.
 
 [Project target](project-worktrees.md) · Protect the personal checkout and isolate each writing attempt.
