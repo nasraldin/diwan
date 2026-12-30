@@ -2,6 +2,8 @@
 
 ## Active direction
 
+Use the [architecture review tracker](../ARCHITECTURE_REVIEW_TRACKER.md) to find decisions and review gaps. Task status lives here.
+
 | Task | Outcome and acceptance | Size | Status |
 |---|---|---|---|
 | DIW-1016 | Record the owner’s architecture review. Align requirements, decisions, agent rules, migration, knowledge, execution, customizable layouts, installation presets, autonomous supervision, security boundaries, resource governance, storage, AI routing, extensions, communication, reliability, distribution, disaster recovery, multi-organization identity, workspace, interactive sessions, project management, Git integration, execution environments, quality verification, project delivery, infrastructure operations, interaction and workflow automation architecture. Verify links, diagrams and registry coverage. No implementation dependency. | M | Documentation in review · [traceability](architecture/traceability.md) |

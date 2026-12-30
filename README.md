@@ -15,7 +15,7 @@ An AI software engineering platform — plan, build, review, test and deliver wi
 
 Diwan is a self-hosted workspace for software teams and AI agents. Plan a change, assign work, follow progress and verify the result. The project keeps the evidence when people, models and machines change.
 
-**[Architecture and product decisions](docs/diwan/README.md) · [Current implementation](#what-works-today) · [Delivery gates](docs/diwan/delivery.md) · [Contributor setup](#quick-start-for-contributors)**
+**[Architecture and product decisions](docs/diwan/README.md) · [Review tracker](ARCHITECTURE_REVIEW_TRACKER.md) · [Current implementation](#what-works-today) · [Delivery gates](docs/diwan/delivery.md) · [Contributor setup](#quick-start-for-contributors)**
 
 > **Early development.** The [desktop beta](https://github.com/nasraldin/diwan/releases/tag/v0.1.0-beta.82) uses Electron and a Go node. The current server has one owner. Rust, GPUI, team failover and personalized shells describe the target. The beta remains available while we validate migration.
 

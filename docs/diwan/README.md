@@ -4,6 +4,8 @@
 
 A project should keep moving when a contributor leaves, a laptop sleeps or a provider fails. People choose which agents to share and how to work. Diwan owns the project record, validates every action and preserves evidence. A model can plan or advise. A person can intervene.
 
+[Review tracker](../../ARCHITECTURE_REVIEW_TRACKER.md) · Reviewed topics, remaining questions and qualification gates.
+
 ## Start with one task
 
 [Visual guide with 215 illustrated examples](visuals/README.md) · [Try the bilingual Posta simulation](visuals/README.md#try-the-posta-example)

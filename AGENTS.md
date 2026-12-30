@@ -37,15 +37,16 @@ Follow [the quality policy](docs/engineering/quality.md) in every task. Correct 
 1. Confirm you may write (§2), and read this file and any `AGENTS.md` in the package you will change.
 2. Find the task in [docs/15](docs/15-roadmap-and-tasks.md): its status, its dependencies and its acceptance criteria. Start only an approved task whose dependencies are done; if it is blocked or unclear, say so and stop.
 3. Read the task specification, plan, cited ADRs and diagrams. Follow the [traceability map](docs/architecture/traceability.md), documented states, interfaces, ownership and trust boundaries. Never invent behavior.
-4. Read the code and contracts you will touch, and look for what already exists before adding anything.
-5. Check the branch and working tree (`git status`). Changes that are not yours stay untouched.
-6. Decide how you will prove each acceptance criterion.
+4. Read affected code and contracts. Check for reuse first.
+5. Check `git status` and branch. Preserve others’ changes.
+6. Plan proof for each criterion.
 
 **While you work:**
 - Work only inside your task branch/worktree. Never push to `main`, never force-push over someone else's work, never merge.
 - One feature per pull request ([engineering standards §6](docs/engineering/engineering-standards.md#6-one-feature-per-pull-request)). Record out-of-scope findings as tasks instead of fixing them on the side.
 - Follow the engineering, secure-development and documentation standards **without shortcuts**: simplest correct change ([engineering standards §2](docs/engineering/engineering-standards.md#2-keep-it-simple)); reuse what exists; no speculative feature, abstraction, option or service. Keep isolated execution, self-hosting and durable recovery. Follow the storage split and open workflow comparison in ADR-0033, as amended by ADR-0034 for graph selection and ADR-0035 for configuration. Apply ADR-0036 to supervision.
-- Respect accepted ADRs, package boundaries and the contracts other components depend on. An architecture change needs a new ADR; never edit an accepted one.
+- Respect package boundaries, contracts and accepted ADRs. Add a new ADR for architecture changes. Never edit an accepted ADR.
+- For each new or revised architecture review, update [the review tracker](ARCHITECTURE_REVIEW_TRACKER.md#update-checklist) in the same PR.
 - If you change behaviour, update the matching doc and diagram in the same PR. A task is not done while they contradict the code.
 - If a product decision is unclear, or two documents disagree, **ask** (Diwan `ask` tool or PR comment) instead of guessing.
 - Never add dependencies, touch `infra/**`, `.github/**`, `deploy/**` or migrations without the task explicitly asking for it.
