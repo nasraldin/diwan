@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+[Delivery Engine](diwan/devops-authority.md) · Bind recovery to authorized destinations and expiry.
+
 [Quality Engine](diwan/quality-review.md) · Verify source, scope and freshness of receipts.
 
 [Execution environments](diwan/environments.md) · Recheck trust before each sensitive effect.

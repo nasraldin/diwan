@@ -1,5 +1,7 @@
 # Independent review and verified integration
 
+[Project delivery](devops-pipelines.md) · Promote the verified digest. Passing QA does not authorize production.
+
 [Quality target](quality-review.md) · Validate trusted receipts and current approvals on the exact combined candidate.
 
 [Projects](projects.md) · [Conflict policy](project-conflicts.md) · [Queue simulator](visuals/README.md#try-the-project-examples)

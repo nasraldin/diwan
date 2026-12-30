@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-**Current decisions** · Follow ADR-0033 through [0051 · Quality](0051-quality.md) in the table below.
+**Current decisions** · Follow ADR-0033 through [0052 · Delivery](0052-delivery.md) in the table below.
 
 **Foundation** · [0033 · Architecture](0033-diwan.md), [0034 · Knowledge graph](0034-knowledge-graph.md) and [0035 · Installation presets](0035-installation-presets.md), accepted 28 December 2026. ADR-0034 selects Neo4j. ADR-0035 defines editable presets and on-demand startup. [0036 · Supervision](0036-supervision.md) governs autonomous project execution. [0037 · Security](0037-security.md) sets mandatory execution boundaries.
 
@@ -73,5 +73,6 @@ ADR-0018 extends the collaboration target beyond ADR-0014's single-owner scope. 
 | [0049](0049-projects.md) | Project management, Git, worktrees and code collaboration | Accepted target · 2026-12-30 |
 | [0050](0050-environments.md) | Execution environments and optional Marsa integration | Accepted target · 2026-12-30 |
 | [0051](0051-quality.md) | Quality assurance, testing, review and verification | Accepted target · 2026-12-30 |
+| [0052](0052-delivery.md) | DevOps, CI/CD, deployment and release management | Accepted target · 2026-12-30 |
 
 ADR-0023 to ADR-0032 record the owner's architecture decisions of 20–21 November 2026. The owner accepted all ten on 22 November 2026 (DIW-948). ADR-0024 supersedes ADR-0001 for the server, the runner and the command line, ADR-0029 replaces the reasons of ADR-0004 and keeps its choice, and ADR-0030 supersedes ADR-0013 on where the Notch runs. The earlier files are not edited; the table above records the change. *Accepted target* means the decision is made and nothing of it is built yet.

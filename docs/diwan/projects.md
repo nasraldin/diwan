@@ -1,5 +1,7 @@
 # Project management and task boards
 
+[Project delivery](devops.md) · Separate project stages from build sandboxes and installation of Diwan.
+
 [Quality target](quality.md) · Preserve independent verification across transfers, authorship changes and reviewer assignments.
 
 [Environment target](environment-provisioning.md) · Use reviewed locks, separate writable roots and trust-scoped caches.

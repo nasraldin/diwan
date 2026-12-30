@@ -1,5 +1,7 @@
 # 07 · Settings & policies
 
+[Delivery Engine](diwan/devops-authority.md) · All proposed scopes preserve globally locked production Ask.
+
 [Quality Engine](diwan/quality-operations.md) · Balanced defaults apply above mandatory evidence floors.
 
 [Execution environments](diwan/environment-resources.md) · Broker preview routes and temporary credentials.

@@ -1,5 +1,7 @@
 # Execution environments
 
+[Project delivery](devops.md) · Separate project stages from build sandboxes and installation of Diwan.
+
 [Quality target](quality-platforms.md) · Keep required hardware evidence distinct from emulation.
 
 [ADR-0050](../adr/0050-environments.md) · FR-404–423 · Accepted target · [Interactive examples](visuals/README.md#try-the-environment-examples)

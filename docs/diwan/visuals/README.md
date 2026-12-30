@@ -1,6 +1,6 @@
 # Visual guide to Diwan
 
-[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–443
+[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–463
 
 Examples use synthetic data except for explicitly labeled exploratory timings. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
 
@@ -75,9 +75,9 @@ A digest highlights accepted work, recoveries, spend and the single outstanding 
 
 ## [Registry distribution](../registries.md#supervisor-views)
 
-![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment and 48 quality views share authoritative records.](catalogue.svg)
+![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment, 48 quality and 48 delivery views share authoritative records.](catalogue.svg)
 
-36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment and 48 quality views share authoritative records.
+36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment, 48 quality and 48 delivery views share authoritative records.
 
 ## [Personal presets](../setup.md#choose-a-preset)
 
@@ -1060,6 +1060,82 @@ Native build, tests and UI   /   Same candidate.
 ![Allocate review effort by risk](qa-cost.svg)
 
 Illustrative ordering   /   Required controls remain mandatory.
+
+## Try the delivery examples
+
+Open [devops.html](devops.html) locally or use `devops-lab.html` after publication. Move through canary stages, vary the evidence and authority for recovery, compare six profiles and inspect three projects in Deployment Center. English and Arabic, light and dark. Reset restores synthetic data. No real grants, credentials or deployments are used.
+
+## [Delivery Engine   /   Rust](../devops.md)
+
+![Delivery Engine   /   Rust](cd-engine.svg)
+
+Supervisor proposes · policy and target authority decide.
+
+## [Three projects   /   Independent routes](../devops.md)
+
+![Three projects   /   Independent routes](cd-projects.svg)
+
+A release stays partial if any required component is unresolved.
+
+## [Native, external and hybrid delivery](../devops-pipelines.md)
+
+![Native, external and hybrid delivery](cd-pipelines.svg)
+
+One versioned pipeline contract.
+
+## [Posta release pipeline   /   Run 1842](../devops-pipelines.md)
+
+![Posta release pipeline   /   Run 1842](cd-dag.svg)
+
+Illustrative independent checks on a single build.
+
+## [Promote the same digest](../devops-pipelines.md)
+
+![Promote the same digest](cd-digest.svg)
+
+Separate configuration and secret references by stage.
+
+## [One GitOps writer](../devops-infrastructure.md)
+
+![One GitOps writer](cd-gitops.svg)
+
+Return to approved desired state through the same authority.
+
+## [Staging plan   /   Estimated monthly spend](../devops-infrastructure.md)
+
+![Staging plan   /   Estimated monthly spend](cd-plan.svg)
+
+Illustrative budget: $100 · 4 creates · 2 updates · 0 destroys.
+
+## [Example deployment authority](../devops-authority.md)
+
+![Example deployment authority](cd-permissions.svg)
+
+Scoped = existing grant · Plan = approved recovery only · Ask = fresh approval.
+
+## [Blue-green deployment](../devops-recovery.md)
+
+![Blue-green deployment](cd-blue.svg)
+
+Verify green and preserve blue during the approved recovery window.
+
+## [Posta   /   10% canary exposure](../devops-recovery.md)
+
+![Posta   /   10% canary exposure](cd-health.svg)
+
+Synthetic HTTP error rate   /   Stable versus candidate.
+
+## [Expand → Migrate → Contract](../devops-recovery.md)
+
+![Expand → Migrate → Contract](cd-schema.svg)
+
+Preserve writes throughout the compatibility window.
+
+## [INC-2048   /   Production](../devops-recovery.md)
+
+![INC-2048   /   Production](cd-incident.svg)
+
+Illustrative timeline   /   Service recovery and investigation are separate.
 
 ## Maintaining the examples
 

@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diwan · Delivery lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#eef3f6, #0d131c);
+      --card: light-dark(white, #161e29);
+      --fg: light-dark(#192839, #f0f5fa);
+      --sub: light-dark(#475b71, #b1bdcf);
+      --line: light-dark(#ccd7e0, #354354);
+      --accent: light-dark(#006a60, #67dcc2);
+      --hint: light-dark(#e4f6f1, #123932);
+    }
+    body {
+      margin: auto;
+      max-width: 980px;
+      padding: 24px 16px 70px;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    strong {
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      margin: 28px 0 2px;
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+    p,
+    small {
+      color: var(--sub);
+      margin: 5px 0 12px;
+    }
+    section {
+      margin-top: 16px;
+      padding: clamp(16px, 3vw, 26px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--accent);
+      min-width: 0;
+    }
+    button,
+    select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--card);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    button:hover {
+      background: var(--hint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .inputs,
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    input[type="range"],
+    select {
+      width: 100%;
+      margin: 8px 0 0;
+    }
+    label {
+      display: block;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    output {
+      color: var(--fg);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats div {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stats output {
+      font-size: 20px;
+      display: block;
+    }
+    @media (max-width: 540px) {
+      header {
+        font-size: 14px;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .stats div:last-child {
+        grid-column: auto;
+      }
+      .stats output {
+        font-size: 19px;
+      }
+    }
+    #search {
+      background: var(--bg);
+      width: 100%;
+      border: 1px solid var(--line);
+      padding: 10px;
+      border-radius: 8px;
+    }
+    output {
+      overflow-wrap: anywhere;
+    }
+    section {
+      overflow-wrap: anywhere;
+    }
+    #traffic {
+      display: grid;
+      grid-template-columns: repeat(20, 1fr);
+      gap: 3px;
+      margin-top: 12px;
+    }
+    #traffic span {
+      background: #5889df;
+      aspect-ratio: 1;
+      border-radius: 3px;
+    }
+    #traffic .new {
+      background: #159989;
+    }
+    @media (max-width: 540px) {
+      #traffic {
+        grid-template-columns: repeat(10, 1fr);
+      }
+    }
+  </style>
+  <header>
+    <strong>DIWAN / ديوان</strong>
+    <nav>
+      <button id="lang">العربية</button><button id="theme" data-ar="المظهر">Theme</button
+      ><button id="reset" data-ar="إعادة ضبط">Reset</button>
+    </nav>
+  </header>
+  <h1 data-ar="مختبر النشر والاستعادة">Delivery lab</h1>
+  <p
+    data-ar="أمثلة محلية بدون تنفيذ أو صلاحيات حقيقية. الأرقام للتوضيح. إعادة الضبط تمسح التغييرات."
+  >
+    Offline examples. No commands, real grants or measured performance. Reset clears all changes.
+  </p>
+  <form id="lab" onsubmit="return false;">
+    <section id="canary">
+      <h2 data-ar="٠١ · توزيع الطلبات في بوستا">01 · Posta traffic</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="نسبة الإصدار الجديد">Canary share</span
+          ><select id="step">
+            <option value="1">1%</option>
+            <option value="5">5%</option>
+            <option value="10" selected>10%</option>
+            <option value="25">25%</option>
+            <option value="50">50%</option>
+            <option value="100">100%</option>
+          </select></label
+        >
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="أزرق · الإصدار المستقر">Blue · Stable 2.3.0</small
+          ><output id="stable"></output>
+        </div>
+        <div>
+          <small data-ar="أخضر · الإصدار الجديد">Green · Canary 2.4.0</small
+          ><output id="new"></output>
+        </div>
+      </div>
+      <div id="traffic" aria-hidden="true"></div>
+    </section>
+    <section id="recovery">
+      <h2 data-ar="٠٢ · قرار الاستعادة">02 · Recovery decision</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الأخطاء ٪">Errors %</span> <output id="errorsVal"></output
+          ><input type="range" id="errors" min="0" max="10" step="0.1" value="3.8" /></label
+        ><label
+          ><span data-ar="زمن الاستجابة بالمللي ثانية">P95 (ms)</span>
+          <output id="latencyVal"></output
+          ><input type="range" id="latency" min="50" max="1000" step="10" value="420" /></label
+        ><label
+          ><span data-ar="طلبات الإصدار الجديد">Canary requests</span>
+          <output id="requestsVal"></output
+          ><input type="range" id="requests" min="0" max="20000" step="100" value="5000" /></label
+        ><label
+          ><input type="checkbox" id="grant" checked />
+          <span data-ar="تفويض الاستعادة ساري">Approved recovery still valid</span></label
+        ><label
+          ><input type="checkbox" id="schema" checked />
+          <span data-ar="الإصدار السابق متوافق مع البيانات"
+            >Previous version compatible</span
+          ></label
+        ><label
+          ><input type="checkbox" id="signals" checked />
+          <span data-ar="قياسات حديثة وموثوقة">Trusted current metrics</span></label
+        ><label
+          ><input type="checkbox" id="healthy" checked />
+          <span data-ar="الإصدار المستقر سليم ويتحمل الحمل"
+            >Stable healthy with capacity</span
+          ></label
+        ><label
+          ><input type="checkbox" id="known" checked />
+          <span data-ar="نتيجة النشر مؤكدة">Provider outcome confirmed</span></label
+        ><label
+          ><input type="checkbox" id="windows" checked />
+          <span data-ar="التدهور مستمر عبر نوافذ القياس">Sustained across windows</span></label
+        ><label
+          ><input type="checkbox" id="available" checked />
+          <span data-ar="محاولة الاستعادة لم تُستهلك">Recovery attempt unused</span></label
+        >
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="اقتراح المشرف">Supervisor recommendation</small
+          ><output id="decision"></output>
+        </div>
+        <div><small data-ar="السبب">Reason</small><output id="why"></output></div>
+      </div>
+    </section>
+    <p
+      data-ar="مثال يتطلب ألف طلب على الأقل. يتوقف التقدم عند ٢٪ أخطاء أو ٣٥٠ مللي ثانية. تعديل المسار يحتاج تفويضًا مستقلًا وبعد ١٠٠٪ يلزم التحقق قبل الإغلاق."
+    >
+      Example only. At least 1,000 canary requests. Hold at 2% errors or 350 ms p95. Route changes
+      need separate authority. After 100%, verify service before closure.
+    </p>
+    <section id="profiles">
+      <h2 data-ar="٠٣ · أوضاع النشر">03 · Deployment profiles</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الوضع">Profile</span
+          ><select id="profile">
+            <option value="0" data-ar="متوازن">Balanced</option>
+            <option value="1" data-ar="شخصي">Personal</option>
+            <option value="2" data-ar="إدارة عبر Git">GitOps</option>
+            <option value="3" data-ar="تسليم مستمر">Continuous Delivery</option>
+            <option value="4" data-ar="تحكم مؤسسي">Enterprise Controlled</option>
+            <option value="5" data-ar="مهام حرجة">Mission Critical</option>
+          </select></label
+        >
+      </div>
+      <div class="stats">
+        <div><small data-ar="الاستراتيجية">Strategy</small><output id="strategy"></output></div>
+        <div>
+          <small data-ar="الإنتاج · موافقة إلزامية">Production · Ask</small
+          ><output id="policy"></output>
+        </div>
+        <div><small data-ar="الاستعادة">Recovery</small><output id="restore"></output></div>
+      </div>
+    </section>
+    <section id="center">
+      <h2 data-ar="٠٤ · مركز النشر">04 · Deployment Center</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="المشروع">Project</span
+          ><select id="project">
+            <option value="0" data-ar="بوستا">Posta</option>
+            <option value="1" data-ar="مرسى">Marsa</option>
+            <option value="2" data-ar="ديوان">Diwan</option>
+          </select></label
+        ><label
+          ><span data-ar="العرض">View</span
+          ><select id="tab">
+            <option value="0" data-ar="البيئات">Environments</option>
+            <option value="1" data-ar="الخدمات">Services</option>
+            <option value="2" data-ar="النشاط">Activity</option>
+          </select></label
+        >
+      </div>
+      <div class="stats">
+        <div><small data-ar="الإصدار المرشح">Candidate</small><output id="version"></output></div>
+        <div>
+          <small data-ar="التكلفة الشهرية التقديرية">Estimated monthly cost</small
+          ><output id="cost"></output>
+        </div>
+      </div>
+      <div id="rows"></div>
+    </section>
+  </form>
+  <script>
+    let ar = false;
+    const $ = (id) => document.getElementById(id),
+      n = (id) => Number($(id).value),
+      out = (id, v) => ($(id).textContent = v),
+      tx = (en, arabic) => (ar ? arabic : en);
+    document.querySelectorAll("[data-ar]").forEach((e) => (e.dataset.en = e.textContent));
+    const on = (id) => $(id).checked;
+    const cells = Array.from({ length: 100 }, () =>
+      $("traffic").appendChild(document.createElement("span")),
+    );
+    function render() {
+      for (const e of document.querySelectorAll("input[type=range]")) out(e.id + "Val", e.value);
+      const share = n("step");
+      out("stable", 100 - share + "%");
+      out("new", share + "%");
+      cells.forEach((e, i) => e.classList.toggle("new", i < share));
+      const bad = n("errors") >= 2 || n("latency") >= 350;
+      const cases = [
+        [
+          !on("known"),
+          "Reconcile",
+          "تحقق من الحالة",
+          "Read actual route before any retry",
+          "افحص المسار الفعلي قبل إعادة المحاولة",
+        ],
+        [!on("signals"), "Pause", "انتظر", "Missing health evidence", "القياسات غير موثوقة"],
+        [
+          !on("healthy"),
+          "Investigate",
+          "حقّق في العطل",
+          "No proven healthy fallback",
+          "لا يوجد بديل سليم مؤكد",
+        ],
+        [n("requests") < 1000, "Observe", "راقب", "Insufficient sample", "العينة غير كافية"],
+        [
+          !bad,
+          share === 100 ? "Verify completion" : "Eligible for next gate",
+          share === 100 ? "تحقق من اكتمال النشر" : "مؤهل للبوابة التالية",
+          "Other gates still apply",
+          "باقي الشروط تظل إلزامية",
+        ],
+        [
+          !on("windows"),
+          "Hold",
+          "ثبّت المرحلة",
+          "Await sustained evidence",
+          "انتظر تأكيد استمرار التدهور",
+        ],
+        [
+          !on("available"),
+          "Escalate",
+          "صعّد الحادث",
+          "Recovery attempt consumed",
+          "محاولة الاستعادة مستهلكة",
+        ],
+        [
+          !on("schema"),
+          "Forward recovery",
+          "خطط لإصلاح جديد",
+          "Incompatible schema. Protect newer writes",
+          "بنية البيانات غير متوافقة. احمِ الكتابات الجديدة",
+        ],
+        [
+          !on("grant"),
+          "Request approval",
+          "اطلب موافقة",
+          "No valid recovery grant",
+          "تفويض الاستعادة غير متاح",
+        ],
+        [
+          true,
+          "Automatic rollback",
+          "استعادة تلقائية",
+          "Approved route to 2.3.0 only. Verify recovery",
+          "أعد التوجيه للمستقر فقط وتحقق من التعافي",
+        ],
+      ];
+      const [, en, arabic, cause, reason] = cases.find((row) => row[0]);
+      out("decision", tx(en, arabic));
+      out("why", tx(cause, reason));
+      const p = n("profile");
+      out(
+        "strategy",
+        tx(
+          [
+            "Rolling or canary",
+            "Direct or rolling",
+            "Controller managed",
+            "Progressive",
+            "Policy controlled",
+            "Regional canary or blue-green",
+          ],
+          [
+            "تدريجي أو عينة",
+            "مباشر أو تدريجي",
+            "عبر المتحكم",
+            "توسع مرحلي",
+            "حسب السياسة",
+            "حسب المنطقة أو بيئتين",
+          ],
+        )[p],
+      );
+      out(
+        "policy",
+        tx(
+          [
+            "Explicit approval",
+            "Manual review",
+            "Protected Git change",
+            "Approved release scope",
+            "Multiple approvals",
+            "Separate authorities",
+          ],
+          [
+            "موافقة صريحة",
+            "مراجعة يدوية",
+            "تغيير محمي في Git",
+            "نطاق إصدار معتمد",
+            "موافقات متعددة",
+            "فصل الصلاحيات",
+          ],
+        )[p],
+      );
+      out(
+        "restore",
+        tx(
+          [
+            "Approved plan",
+            "Scoped authorization",
+            "Revert desired state",
+            "Within approved bounds",
+            "Audited plan",
+            "Rehearsed plan",
+          ],
+          [
+            "خطة معتمدة",
+            "تفويض محدد",
+            "استرجاع الحالة المطلوبة",
+            "ضمن التفويض",
+            "خطة مدققة",
+            "خطة جرى اختبارها",
+          ],
+        )[p],
+      );
+      const i = n("project");
+      out("version", ["2.4.0", "1.6.0", "3.2.0"][i]);
+      out("cost", "$" + [86, 32, 114][i]);
+      const rows = [
+        [
+          [
+            "Development 2.4.1|تطوير 2.4.1",
+            "QA 2.4.1|جودة 2.4.1",
+            "Staging 2.4.0|تجريبي 2.4.0",
+            "Production 2.3.0|إنتاج 2.3.0",
+          ],
+          [
+            "API · Kubernetes|الخادم · Kubernetes",
+            "Web · CDN|الويب · CDN",
+            "PostgreSQL|قاعدة PostgreSQL",
+            "iOS · TestFlight|آيفون · TestFlight",
+          ],
+          ["Staging verified|نجح التحقق التجريبي", "Approval requested|طُلبت الموافقة"],
+        ],
+        [
+          ["Development 1.6.1|تطوير 1.6.1", "Beta 1.6.0|تجريبي 1.6.0", "Stable 1.5.4|مستقر 1.5.4"],
+          ["macOS · DMG|ماك · DMG", "Windows · MSI|ويندوز · MSI", "Linux · DEB|لينكس · DEB"],
+          [
+            "macOS verified|تم التحقق على ماك",
+            "Windows testing|اختبار ويندوز",
+            "Linux pending|لينكس معلق",
+          ],
+        ],
+        [
+          [
+            "Development 3.2.1|تطوير 3.2.1",
+            "Staging 3.2.0|تجريبي 3.2.0",
+            "Production 3.2.0 · observing|إنتاج 3.2.0 · مراقبة",
+          ],
+          [
+            "Core · Kubernetes|النواة · Kubernetes",
+            "Runner · Linux|منفذ لينكس",
+            "Desktop · Native|سطح المكتب",
+            "CLI · Binary|سطر الأوامر",
+          ],
+          [
+            "Canary 10%|عينة ١٠٪",
+            "Observing health|مراقبة الخدمة",
+            "Stable retained|تم الاحتفاظ بالمستقر",
+          ],
+        ],
+      ];
+      $("rows").replaceChildren(
+        ...rows[i][n("tab")].map((v) => {
+          const e = document.createElement("p");
+          e.textContent = tx(...v.split("|"));
+          return e;
+        }),
+      );
+    }
+    $("lab").oninput = render;
+    $("reset").onclick = () => {
+      $("lab").reset();
+
+      render();
+    };
+    $("lang").onclick = () => {
+      ar = !ar;
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.documentElement.lang = ar ? "ar" : "en";
+      $("lang").textContent = ar ? "English" : "العربية";
+      document
+        .querySelectorAll("[data-ar]")
+        .forEach((e) => (e.textContent = e.dataset[ar ? "ar" : "en"]));
+      render();
+    };
+    $("theme").onclick = () => {
+      document.documentElement.style.colorScheme =
+        getComputedStyle(document.documentElement).colorScheme === "dark"
+          ? "light"
+          : getComputedStyle(document.documentElement).colorScheme === "light"
+            ? "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "light"
+              : "dark";
+    };
+    render();
+  </script>
+</html>

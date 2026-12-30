@@ -1,5 +1,7 @@
 # Running a project for weeks
 
+[Project delivery](devops-authority.md) · Retain locked production Ask and separate approval for bounded recovery.
+
 [Quality target](quality.md) · Preserve independent verification across transfers, authorship changes and reviewer assignments.
 
 [Environment target](environments.md) · Resolve the boundary for each operation. A worktree cannot provide OS isolation.

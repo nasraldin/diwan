@@ -1,5 +1,7 @@
 # Who authorizes an agent?
 
+[Project delivery](devops-authority.md) · Retain locked production Ask and separate approval for bounded recovery.
+
 [Quality target](quality-review.md) · Validate trusted receipts and current approvals on the exact combined candidate.
 
 [Environment target](environments.md) · Resolve the boundary for each operation. A worktree cannot provide OS isolation.

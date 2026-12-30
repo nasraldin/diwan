@@ -194,6 +194,8 @@ flowchart LR
 
 ## Delivery and releases
 
+[FR-444–463](../diwan/devops.md) define project delivery and [verified recovery](../diwan/devops-recovery.md).
+
 Specification: [deployment and releases](../platform/deployment-and-releases.md). Tasks: P31–P34.
 
 ```mermaid

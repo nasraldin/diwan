@@ -1,5 +1,7 @@
 # Glossary · المصطلحات
 
+[Delivery Engine](diwan/devops.md) · A rollout controls exposure to a deployed release.
+
 [Quality Engine](diwan/quality-regression.md) · Test execution levels are independent of isolation and verification levels.
 
 [Execution environments](diwan/environment-operations.md) · An environment profile controls reuse and placement preferences independently of security.

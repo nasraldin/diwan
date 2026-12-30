@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 365" role="img" aria-labelledby="title note">
+<title id="title">Three projects   /   Independent routes</title>
+<desc id="note">A release stays partial if any required component is unresolved</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="365" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">Three projects   /   Independent routes</text>
+<text x="450" y="69" class="small" text-anchor="middle">A release stays partial if any required component is unresolved</text>
+<path d="M200 128H680"/>
+<rect x="17.5" y="95" width="205" height="65" class="p" rx="9"/>
+<text x="120" y="122" class="bold" text-anchor="middle">Posta</text>
+<text x="120" y="145" class="small" text-anchor="middle">Project</text>
+<rect x="256.5" y="95" width="269" height="65" class="b" rx="9"/>
+<text x="391" y="122" class="bold" text-anchor="middle">API and web</text>
+<text x="391" y="145" class="small" text-anchor="middle">Cluster and CDN</text>
+<rect x="574.5" y="95" width="269" height="65" class="a" rx="9"/>
+<text x="709" y="122" class="bold" text-anchor="middle">Mobile</text>
+<text x="709" y="145" class="small" text-anchor="middle">TestFlight</text>
+<path d="M200 217H680"/>
+<rect x="17.5" y="184" width="205" height="65" class="p" rx="9"/>
+<text x="120" y="211" class="bold" text-anchor="middle">Marsa</text>
+<text x="120" y="234" class="small" text-anchor="middle">Project</text>
+<rect x="256.5" y="184" width="269" height="65" class="b" rx="9"/>
+<text x="391" y="211" class="bold" text-anchor="middle">Desktop</text>
+<text x="391" y="234" class="small" text-anchor="middle">Signed packages</text>
+<rect x="574.5" y="184" width="269" height="65" class="a" rx="9"/>
+<text x="709" y="211" class="bold" text-anchor="middle">Updates</text>
+<text x="709" y="234" class="small" text-anchor="middle">Channel</text>
+<path d="M200 306H680"/>
+<rect x="17.5" y="273" width="205" height="65" class="p" rx="9"/>
+<text x="120" y="300" class="bold" text-anchor="middle">Diwan</text>
+<text x="120" y="323" class="small" text-anchor="middle">Project</text>
+<rect x="256.5" y="273" width="269" height="65" class="b" rx="9"/>
+<text x="391" y="300" class="bold" text-anchor="middle">Core</text>
+<text x="391" y="323" class="small" text-anchor="middle">OCI image</text>
+<rect x="574.5" y="273" width="269" height="65" class="a" rx="9"/>
+<text x="709" y="300" class="bold" text-anchor="middle">Runner and CLI</text>
+<text x="709" y="323" class="small" text-anchor="middle">Service and binary</text>
+</svg>

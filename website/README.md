@@ -179,3 +179,5 @@ The build copies [the project lab](../docs/diwan/visuals/projects.html) to `proj
 The build copies [the environment lab](../docs/diwan/visuals/environments.html) to `environments-lab.html`. Exercise seven offline simulations in Arabic and English.
 
 The build copies [the quality lab](../docs/diwan/visuals/quality.html) to `quality-lab.html`. Exercise five offline simulations in Arabic and English.
+
+The build copies [the delivery lab](../docs/diwan/visuals/devops.html) to `devops-lab.html`. Exercise four bilingual offline simulations including revoked recovery.

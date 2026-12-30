@@ -1,5 +1,7 @@
 # Diagnosis and bounded self-healing
 
+[Project delivery](devops-recovery.md) · Verify customer recovery and protect newer writes.
+
 [Quality target](quality-integrity.md) · Retain failed attempts and independently review test repair.
 
 [Project target](project-integration.md) · Preserve revisions and require fresh combined evidence before integration.

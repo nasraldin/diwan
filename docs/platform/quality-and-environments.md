@@ -1,5 +1,7 @@
 # QA and execution environments
 
+[ADR-0052](../adr/0052-delivery.md) extends FR-69 with [project pipelines](../diwan/devops-pipelines.md), [production controls](../diwan/devops-authority.md) and [qualification](../diwan/devops-benchmarks.md).
+
 [ADR-0051](../adr/0051-quality.md) extends FR-68 through [independent verification](../diwan/quality.md), [integrity checks](../diwan/quality-integrity.md) and [qualification](../diwan/quality-benchmarks.md). Distinguish quality profile, autonomy and mandatory evidence floors.
 
 **[Security target](../diwan/isolation.md).** Use mandatory isolation for execution. Do not treat worktrees or browser profiles as containment.

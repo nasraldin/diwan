@@ -1,5 +1,7 @@
 # 05 · Agentic Scrumban workflow
 
+[Delivery Engine](diwan/devops-pipelines.md) · Record technical verification and release acceptance separately.
+
 [Quality Engine](diwan/quality-review.md) · Require current independent evidence before accepting code.
 
 [Project architecture](diwan/projects.md) · The default columns project internal workflow states. Apply integration gates to code and equivalent evidence to other deliverables.

@@ -1,5 +1,7 @@
 # Code review and verified integration
 
+[Project delivery](devops-pipelines.md) · Promote the verified digest. Passing QA does not authorize production.
+
 [Quality Engine](quality.md) · FR-433–436 · [Canonical GQ-01–20](project-integration.md#twenty-quality-gates)
 
 ## Sixteen specialties

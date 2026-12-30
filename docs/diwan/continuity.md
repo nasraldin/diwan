@@ -1,5 +1,7 @@
 # Recovery, handover and operator visibility
 
+[Project delivery](devops-recovery.md) · Verify customer recovery and protect newer writes.
+
 [Quality target](quality-integrity.md) · Retain failed attempts and independently review test repair.
 
 [Environment target](environment-continuity.md) · Fence old writers, reconcile effects and preserve the last verified copy.

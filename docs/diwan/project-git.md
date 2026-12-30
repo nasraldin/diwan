@@ -1,5 +1,7 @@
 # Repository management and external systems
 
+[Project delivery](devops-infrastructure.md) · Respect GitOps and reconcile drift before writes.
+
 [Quality target](quality-review.md) · Validate trusted receipts and current approvals on the exact combined candidate.
 
 [Projects](projects.md) · [Project lifecycle](../17-first-run-and-project-lifecycle.md) · [Connector contract](../platform/integrations-sync-and-migration.md)

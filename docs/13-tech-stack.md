@@ -1,5 +1,7 @@
 # 13 · Tech stack
 
+[Delivery Engine](diwan/devops-infrastructure.md) · Qualify each provider capability independently.
+
 [Quality Engine](diwan/quality-platforms.md) · Discover test adapters and load only approved tooling.
 
 [Execution environments](diwan/environment-providers.md) · Support standalone operation and optional Marsa.

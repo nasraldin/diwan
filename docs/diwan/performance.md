@@ -1,5 +1,7 @@
 # Performance and reliability budgets
 
+[Project delivery](devops-benchmarks.md) · Measure complete recovery separately from local decision time.
+
 [Quality target](quality-regression.md) · Expand test scope on incomplete impact and compare with full runs.
 
 [Environment target](environment-benchmarks.md) · Measure module overhead and whole-system resource costs separately.

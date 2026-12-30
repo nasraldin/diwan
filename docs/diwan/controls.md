@@ -1,5 +1,7 @@
 # Decisions, money and quality
 
+[Project delivery](devops-authority.md) · Retain locked production Ask and separate approval for bounded recovery.
+
 [Quality target](quality-operations.md) · Apply six quality profiles subject to evidence floors and authority.
 
 [Reliability target](../diwan/reliability-operations.md) · Attribute failed remediation and repeated work to existing charge IDs.

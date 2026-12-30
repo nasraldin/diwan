@@ -284,3 +284,36 @@ These phases reuse the platform tasks. On failed qualification disable the affec
 | G6 | DIW-1030 exercises QA-X1–12, the overnight transfer, missing approval and queued CI controls. Publish [benchmarks and fault outcomes](quality-benchmarks.md) |
 
 On a missed required case disable affected selection and reuse, expand independent execution and invalidate affected approvals. On receipt compromise suspend publication and reconcile the protected target before resuming.
+
+## Delivery Engine evidence across gates
+
+[DIW-1031](../15-roadmap-and-tasks.md#active-direction) · [ADR-0052](../adr/0052-delivery.md) · FR-444–463
+
+| Gate | Evidence |
+|---|---|
+| G0 | Pin current providers, workflows, release fixtures and standalone resource baselines |
+| G1 | DIW-731 validates [delivery bindings](devops.md), [48 views](devops-registry.md), plan determinism and journal recovery |
+| G2 | Verify [Deployment Center and CLI](devops-operations.md), Arabic and English, all styles and visual round trips |
+| G3 | DIW-732 verifies private nodes, device veto, scoped secrets, concurrent reservations and [revocation](devops-authority.md) |
+| G4 | DIW-733 proves [GitOps ownership and drift](devops-infrastructure.md). DIW-734 verifies [immutable promotion](devops-pipelines.md), partial outcomes and [bounded recovery](devops-recovery.md) |
+| G5 | Exercise AI suggestions without grants, cost estimation uncertainty and sanitized incident learning |
+| G6 | DIW-1031 publishes CD-X1–12 outcomes and [benchmarks, fault cases and continuous soak](devops-benchmarks.md) |
+
+### Implementation sequence
+
+1. Define contracts and registry ownership.
+2. Resolve environments, targets and connections.
+3. Enforce authority, approvals and secret handling.
+4. Deliver native pipeline scheduling.
+5. Qualify GitHub Actions and GitLab CI.
+6. Seal artifacts and release history.
+7. Verify SSH, systemd, Docker, Podman and optional Marsa.
+8. Qualify Kubernetes, Helm and OpenShift.
+9. Exercise GitOps with Argo CD and Flux.
+10. Verify health analysis and progressive delivery.
+11. Expand rollback coverage and database recovery drills.
+12. Add infrastructure plans, drift and cost controls.
+13. Qualify desktop and mobile release channels.
+14. Run performance, fault and 90-day endurance campaigns.
+
+Each adapter requires an independently verified safety and recovery boundary before any live production use. On failed qualification disable new dispatch, preserve evidence, reconcile effects and retain customer recovery paths.

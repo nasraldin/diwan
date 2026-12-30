@@ -1,5 +1,7 @@
 # 06 · Agents & providers
 
+[Delivery Engine](diwan/devops-authority.md) · Agents cannot grant production access.
+
 [Quality Engine](diwan/quality.md) · Check contribution history across agents and models.
 
 [Execution environments](diwan/environment-continuity.md) · Journal each attempt and verify durable export before destruction.

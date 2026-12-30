@@ -1,5 +1,7 @@
 # System boundaries
 
+[Project delivery](devops.md) · Separate project stages from build sandboxes and installation of Diwan.
+
 [Quality target](quality.md) · Preserve independent verification across transfers, authorship changes and reviewer assignments.
 
 [Environment target](environments.md) · Resolve the boundary for each operation. A worktree cannot provide OS isolation.

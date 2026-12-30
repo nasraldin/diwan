@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+[Delivery Engine](diwan/devops.md) · Use modular Rust and one authoritative writer per resource.
+
 [Quality Engine](diwan/quality.md) · Coordinate trusted verification in the modular Rust core.
 
 [Execution environments](diwan/environments.md) · Load provider adapters on demand.

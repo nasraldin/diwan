@@ -1,5 +1,7 @@
 # 19 · Component coverage and screen ownership
 
+[Delivery Engine](diwan/devops-operations.md) · Verify all Deployment Center projections.
+
 [Quality Engine](diwan/quality-platforms.md) · Qualify actual journeys and visual evidence.
 
 [Execution environments](diwan/environment-benchmarks.md) · Qualify each platform independently.

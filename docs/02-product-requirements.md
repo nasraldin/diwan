@@ -332,6 +332,26 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 | FR-441 | [Quality registry](diwan/quality-registry.md) | Trace QA-01–48 to canonical records and acceptance checks. | G1–G6 |
 | FR-442 | [Quality performance](diwan/quality-benchmarks.md) | Measure fourteen objectives and sixteen campaigns including 90 days. | G6 |
 | FR-443 | [Verification correctness](diwan/quality-benchmarks.md) | Inject ten prohibited outcomes and measure misses and false alarms. | G6 |
+| FR-444 | [Delivery authority](diwan/devops.md) | Verify separation across eighteen modules and control-plane responsibilities. | G1 |
+| FR-445 | [Stage bindings](diwan/devops.md) | Bind twelve stage types to mixed targets and retain partial status. | G1 |
+| FR-446 | [CI orchestration](diwan/devops-pipelines.md) | Exercise native, external and hybrid pipelines with deduplicated receipts. | G4 |
+| FR-447 | [Pipeline plans](diwan/devops-pipelines.md) | Round-trip YAML and visual definitions and reject unbounded graphs. | G1, G2 |
+| FR-448 | [Immutable promotion](diwan/devops-pipelines.md) | Prove per-platform digest continuity and invalidate material changes. | G4 |
+| FR-449 | [Release lifecycle](diwan/devops-pipelines.md) | Track channel, approvals and partial distribution independently. | G4 |
+| FR-450 | [Target adapters](diwan/devops-infrastructure.md) | Prove private connections, GitOps ownership and optional Marsa operation. | G3, G4 |
+| FR-451 | [Infrastructure planning](diwan/devops-infrastructure.md) | Check cost limits, version drift and manual changes before apply. | G3 |
+| FR-452 | [Deployment permissions](diwan/devops-authority.md) | Test seventeen scopes and globally locked production Ask. | G3 |
+| FR-453 | [Recovery authorization](diwan/devops-authority.md) | Reject expired, consumed or out-of-scope recovery and reconcile lost replies. | G3, G4 |
+| FR-454 | [Rollout strategies](diwan/devops-recovery.md) | Exercise ten strategies including isolated shadow traffic. | G4 |
+| FR-455 | [Health evaluation](diwan/devops-recovery.md) | Validate seven layers and block expansion on absent or unreliable signals. | G4 |
+| FR-456 | [Deployment recovery](diwan/devops-recovery.md) | Verify ten recovery types and stop oscillation after failed recovery. | G4 |
+| FR-457 | [Migration safety](diwan/devops-recovery.md) | Enforce six classes and preserve newer writes across schema changes. | G4 |
+| FR-458 | [Incident response](diwan/devops-recovery.md) | Rehearse INC-2048 and separate recovery from root cause closure. | G4, G5 |
+| FR-459 | [Deployment profiles](diwan/devops-operations.md) | Apply six profiles without relaxing authority and default to Balanced. | G1, G3 |
+| FR-460 | [Deployment Center](diwan/devops-operations.md) | Test CD-X1–12 and equivalent CLI and UI authority. | G2–G6 |
+| FR-461 | [Delivery registry](diwan/devops-registry.md) | Trace CD-01–48 to canonical records and acceptance checks. | G1–G6 |
+| FR-462 | [Delivery performance](diwan/devops-benchmarks.md) | Measure seventeen objectives and seventeen campaigns including 90 days. | G6 |
+| FR-463 | [Delivery failures](diwan/devops-benchmarks.md) | Inject eighteen faults and reject false or unauthorized outcomes. | G6 |
 
 ## 1. Scope and delivery
 

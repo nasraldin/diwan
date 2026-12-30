@@ -1,5 +1,7 @@
 # Transactional updates and release trust
 
+[Project delivery](devops-pipelines.md) · Promote the verified digest. Passing QA does not authorize production.
+
 [ADR-0044](../adr/0044-distribution.md) · Target · [Recovery lab](visuals/README.md#try-the-distribution-examples)
 
 ## One writer per installed component

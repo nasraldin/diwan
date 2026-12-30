@@ -1,5 +1,7 @@
 # Provider contracts and placement
 
+[Project delivery](devops-infrastructure.md) · Respect GitOps and reconcile drift before writes.
+
 [Execution environments](environments.md) · FR-405–408 · Qualification targets
 
 ## Support matrix

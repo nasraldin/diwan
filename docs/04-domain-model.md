@@ -1,5 +1,7 @@
 # 04 · Domain model
 
+[Delivery Engine](diwan/devops-registry.md) · Reuse grants, artifacts and operation receipts.
+
 [Quality Engine](diwan/quality-registry.md) · Reuse authoritative criteria, attempts and receipts.
 
 [Execution environments](diwan/environment-registry.md) · Project 48 views over existing authority, lease and evidence records.

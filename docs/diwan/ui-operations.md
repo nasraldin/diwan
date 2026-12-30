@@ -1,5 +1,7 @@
 # Workspace operations, scenes and routing
 
+[Project delivery](devops-operations.md) · Use one scoped deployment projection across styles.
+
 [Quality target](quality-operations.md) · Apply six quality profiles subject to evidence floors and authority.
 
 [Environment target](environment-operations.md) · Keep the six environment profiles independent of layout and viewing.
