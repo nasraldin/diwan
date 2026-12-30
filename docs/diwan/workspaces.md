@@ -1,5 +1,7 @@
 # A replaceable interface for every member
 
+[Interaction Engine](interaction-operations.md) · Review learned workflows and preserve scoped session views.
+
 [Infrastructure operations](infrastructure-operations.md) · Use one scoped projection across layouts.
 
 [Project delivery](devops-operations.md) · Use one scoped deployment projection across styles.

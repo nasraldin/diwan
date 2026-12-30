@@ -1,5 +1,7 @@
 # 10 · UX & information architecture
 
+[Interaction Engine](diwan/interaction-operations.md) · Show control owner, proofs and pending effects.
+
 [Infrastructure Engine](diwan/infrastructure-operations.md) · Surface incomplete coverage.
 
 [Delivery Engine](diwan/devops-operations.md) · Expose actual stage health, partial outcomes and recovery eligibility.

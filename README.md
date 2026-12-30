@@ -199,7 +199,7 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 
 ## Approved platform specifications
 
-[Visual guide with 188 illustrated examples](docs/diwan/visuals/README.md) · [Try the bilingual Posta simulation](docs/diwan/visuals/README.md#try-the-posta-example)
+[Visual guide with 201 illustrated examples](docs/diwan/visuals/README.md) · [Try the bilingual Posta simulation](docs/diwan/visuals/README.md#try-the-posta-example)
 
 [ADR-0038](docs/adr/0038-resources.md) · [Adaptive admission](docs/diwan/resources.md) · [Lifecycle](docs/diwan/resource-lifecycle.md) · [Ten features and CLI](docs/diwan/resource-operations.md) · [48 resource views](docs/diwan/resource-registry.md) · [Performance goals and evidence](docs/diwan/performance.md) · [Interactive resource guide](docs/diwan/visuals/README.md#try-the-resource-examples)
 
@@ -232,6 +232,8 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 [ADR-0052](docs/adr/0052-delivery.md) · [Delivery Engine](docs/diwan/devops.md) · [CI/CD and releases](docs/diwan/devops-pipelines.md) · [Infrastructure](docs/diwan/devops-infrastructure.md) · [Authority](docs/diwan/devops-authority.md) · [Health and recovery](docs/diwan/devops-recovery.md) · [12 features and 6 profiles](docs/diwan/devops-operations.md) · [48 delivery views](docs/diwan/devops-registry.md) · [Benchmark](docs/diwan/devops-benchmarks.md) · [Delivery lab](docs/diwan/visuals/README.md#try-the-delivery-examples)
 
 [ADR-0053](docs/adr/0053-infrastructure.md) · [Infrastructure Engine](docs/diwan/infrastructure.md) · [Inventory](docs/diwan/infrastructure-inventory.md) · [Platforms](docs/diwan/infrastructure-platforms.md) · [Forecasts and costs](docs/diwan/infrastructure-intelligence.md) · [Authority](docs/diwan/infrastructure-authority.md) · [12 features and 6 profiles](docs/diwan/infrastructure-operations.md) · [48 views](docs/diwan/infrastructure-registry.md) · [Benchmark](docs/diwan/infrastructure-benchmarks.md) · [Operations lab](docs/diwan/visuals/README.md#try-the-infrastructure-examples)
+
+[ADR-0054](docs/adr/0054-interaction.md) · [Interaction Engine](docs/diwan/interaction.md) · [Browser and desktop](docs/diwan/interaction-surfaces.md) · [Privacy and control](docs/diwan/interaction-authority.md) · [Visual QA](docs/diwan/interaction-vision.md) · [Verification and recovery](docs/diwan/interaction-continuity.md) · [Learning and profiles](docs/diwan/interaction-operations.md) · [48 views](docs/diwan/interaction-registry.md) · [Benchmark](docs/diwan/interaction-benchmarks.md) · [Interaction lab](docs/diwan/visuals/README.md#try-the-interaction-examples)
 
 [Security architecture](docs/diwan/security.md) · [Try device sharing, permissions and isolation](docs/diwan/visuals/README.md#try-the-security-examples)
 

@@ -1,5 +1,7 @@
 # Independent quality assurance
 
+[Interaction Engine](interaction-vision.md) · Require independent baseline review and protected evidence.
+
 [Project delivery](devops-pipelines.md) · Promote the verified digest. Passing QA does not authorize production.
 
 [ADR-0051](../adr/0051-quality.md) · FR-424–443 · [Try the quality examples](visuals/README.md#try-the-quality-examples) · Accepted Community target

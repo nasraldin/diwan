@@ -1,5 +1,7 @@
 # 13 · Tech stack
 
+[Interaction Engine](diwan/interaction-surfaces.md) · Qualify OS consent and isolated input.
+
 [Infrastructure Engine](diwan/infrastructure-platforms.md) · Qualify integrations by capability.
 
 [Delivery Engine](diwan/devops-infrastructure.md) · Qualify each provider capability independently.

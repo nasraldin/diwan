@@ -183,3 +183,5 @@ The build copies [the quality lab](../docs/diwan/visuals/quality.html) to `quali
 The build copies [the delivery lab](../docs/diwan/visuals/devops.html) to `devops-lab.html`. Exercise four bilingual offline simulations including revoked recovery.
 
 The build copies [the infrastructure lab](../docs/diwan/visuals/infrastructure.html) to `infrastructure-lab.html`. Seven offline simulations include authorization failures.
+
+The build copies [the interaction lab](../docs/diwan/visuals/interaction.html) to `interaction-lab.html`. Nine offline simulations include a lost Save response, exclusive takeover and independent verification.

@@ -1,5 +1,7 @@
 # Supervisors, delegated work and recovery
 
+[Interaction Engine](interaction-authority.md) · Separate control, viewing and business authority.
+
 [Infrastructure operations](infrastructure-authority.md) · Recheck the exact operation and reconcile unknown effects before delegation.
 
 [Project delivery](devops-authority.md) · Retain locked production Ask and separate approval for bounded recovery.

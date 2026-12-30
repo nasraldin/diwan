@@ -1,5 +1,7 @@
 # 06 · Agents & providers
 
+[Interaction Engine](diwan/interaction-authority.md) · Screen content cannot grant authority.
+
 [Infrastructure Engine](diwan/infrastructure-authority.md) · Default to O0.
 
 [Delivery Engine](diwan/devops-authority.md) · Agents cannot grant production access.

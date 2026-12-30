@@ -6,7 +6,7 @@ A project should keep moving when a contributor leaves, a laptop sleeps or a pro
 
 ## Start with one task
 
-[Visual guide with 188 illustrated examples](visuals/README.md) · [Try the bilingual Posta simulation](visuals/README.md#try-the-posta-example)
+[Visual guide with 201 illustrated examples](visuals/README.md) · [Try the bilingual Posta simulation](visuals/README.md#try-the-posta-example)
 
 [ADR-0038](../adr/0038-resources.md) · [Adaptive admission](resources.md) · [Lifecycle](resource-lifecycle.md) · [Ten features and CLI](resource-operations.md) · [48 resource views](resource-registry.md) · [Performance goals and evidence](performance.md) · [Interactive resource guide](visuals/README.md#try-the-resource-examples)
 
@@ -39,6 +39,8 @@ A project should keep moving when a contributor leaves, a laptop sleeps or a pro
 [ADR-0052](../adr/0052-delivery.md) · [Delivery Engine](devops.md) · [CI/CD and releases](devops-pipelines.md) · [Infrastructure](devops-infrastructure.md) · [Authority](devops-authority.md) · [Health and recovery](devops-recovery.md) · [12 features and 6 profiles](devops-operations.md) · [48 delivery views](devops-registry.md) · [Benchmark](devops-benchmarks.md) · [Delivery lab](visuals/README.md#try-the-delivery-examples)
 
 [ADR-0053](../adr/0053-infrastructure.md) · [Infrastructure Engine](infrastructure.md) · [Inventory](infrastructure-inventory.md) · [Platforms](infrastructure-platforms.md) · [Forecasts and costs](infrastructure-intelligence.md) · [Authority](infrastructure-authority.md) · [12 features and 6 profiles](infrastructure-operations.md) · [48 views](infrastructure-registry.md) · [Benchmark](infrastructure-benchmarks.md) · [Operations lab](visuals/README.md#try-the-infrastructure-examples)
+
+[ADR-0054](../adr/0054-interaction.md) · [Interaction Engine](interaction.md) · [Browser and desktop](interaction-surfaces.md) · [Privacy and control](interaction-authority.md) · [Visual QA](interaction-vision.md) · [Verification and recovery](interaction-continuity.md) · [Learning and profiles](interaction-operations.md) · [48 views](interaction-registry.md) · [Benchmark](interaction-benchmarks.md) · [Interaction lab](visuals/README.md#try-the-interaction-examples)
 
 [Security architecture](security.md) · [Try device sharing, permissions and isolation](visuals/README.md#try-the-security-examples)
 
@@ -78,4 +80,4 @@ Keep coding workspaces, visual workflows and team operations as independent modu
 
 ## Keeping decisions
 
-Record each new agreement in the owning specification, link the requirement and verification task, and state what remains open. Supersede structural decisions through an ADR. Preserve contrary evidence and previous releases. A screen, experiment, proposal or benchmark target cannot establish shipping status. Old numbered contracts and compatibility plans apply only where compatible with ADR-0033 as amended by ADR-0034 through ADR-0053.
+Record each new agreement in the owning specification, link the requirement and verification task, and state what remains open. Supersede structural decisions through an ADR. Preserve contrary evidence and previous releases. A screen, experiment, proposal or benchmark target cannot establish shipping status. Old numbered contracts and compatibility plans apply only where compatible with ADR-0033 as amended by ADR-0034 through ADR-0054.

@@ -1,5 +1,7 @@
 # Verified baselines and intelligent test selection
 
+[Interaction Engine](interaction-vision.md) · Require independent baseline review and protected evidence.
+
 [Quality Engine](quality.md) · FR-430–432
 
 ## Twelve regression categories

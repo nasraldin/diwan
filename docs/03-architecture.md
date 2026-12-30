@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+[Interaction Engine](diwan/interaction.md) · Start workers on demand.
+
 [Infrastructure Engine](diwan/infrastructure.md) · Use event-driven Rust modules and lazy adapters.
 
 [Delivery Engine](diwan/devops.md) · Use modular Rust and one authoritative writer per resource.

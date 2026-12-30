@@ -1,5 +1,7 @@
 # Platform feature scope
 
+[FR-484–503](../diwan/interaction.md) cover authorized browser, desktop and visual tasks.
+
 **Graph decision.** [ADR-0034](../adr/0034-knowledge-graph.md) establishes Neo4j as primary and Relational Graph as lightweight. See [placement and operations](../diwan/graph.md). The workflow choice remains open.
 
 > One diagram per approved platform domain, showing its boundary, the components involved and what it depends on. **Everything here is planned**: each specification in [`docs/platform/`](../platform/) is an approved target with no runtime code. Sources: those specifications, [ADR-0017](../adr/0017-platform-data-and-orchestration.md)–[0019](../adr/0019-evidence-and-platform-automation.md) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). The specification wins where a diagram differs.

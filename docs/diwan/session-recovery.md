@@ -1,5 +1,7 @@
 # Session handoff and recovery
 
+[Interaction Engine](interaction-continuity.md) · Fence old input and reconcile pending effects before resuming.
+
 [Environment target](environment-continuity.md) · Fence old writers, reconcile effects and preserve the last verified copy.
 
 [Project target](project-worktrees.md) · Protect the personal checkout and isolate each writing attempt.

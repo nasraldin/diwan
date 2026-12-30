@@ -1,5 +1,7 @@
 # 04 · Domain model
 
+[Interaction Engine](diwan/interaction-registry.md) · Reuse session identity and evidence records.
+
 [Infrastructure Engine](diwan/infrastructure-inventory.md) · Preserve scope and provider generations.
 
 [Delivery Engine](diwan/devops-registry.md) · Reuse grants, artifacts and operation receipts.

@@ -1,5 +1,7 @@
 # Universal Tool Broker and MCP
 
+[Interaction Engine](interaction.md) · Choose an eligible method and preserve denial across fallback.
+
 [Communication target](../diwan/network-recovery.md) · Reconcile effects before retry, check authority on delegation and reject late generations.
 
 [ADR-0041](../adr/0041-extensions.md) · Target · [Benchmark](extension-benchmarks.md) · [Permission inspector](extension-operations.md)

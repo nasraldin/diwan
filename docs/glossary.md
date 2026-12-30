@@ -1,5 +1,7 @@
 # Glossary · المصطلحات
 
+[Interaction Engine](diwan/interaction-continuity.md) · An interaction receipt binds an observed outcome to a logical operation.
+
 [Infrastructure Engine](diwan/infrastructure-intelligence.md) · An error budget tracks permitted unreliability within a defined window.
 
 [Delivery Engine](diwan/devops.md) · A rollout controls exposure to a deployed release.

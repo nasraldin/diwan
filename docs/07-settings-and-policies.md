@@ -1,5 +1,7 @@
 # 07 · Settings & policies
 
+[Interaction Engine](diwan/interaction-authority.md) · Keep private recording off by default.
+
 [Infrastructure Engine](diwan/infrastructure-authority.md) · Preserve locked production Ask.
 
 [Delivery Engine](diwan/devops-authority.md) · All proposed scopes preserve globally locked production Ask.

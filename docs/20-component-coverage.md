@@ -1,5 +1,7 @@
 # 19 · Component coverage and screen ownership
 
+[Interaction Engine](diwan/interaction-vision.md) · Verify supported layout combinations.
+
 [Infrastructure Engine](diwan/infrastructure-operations.md) · Exercise the scoped operations projection.
 
 [Delivery Engine](diwan/devops-operations.md) · Verify all Deployment Center projections.

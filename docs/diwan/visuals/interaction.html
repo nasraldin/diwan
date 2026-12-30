@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diwan · Interaction lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#eef3f6, #0d131c);
+      --card: light-dark(white, #161e29);
+      --fg: light-dark(#192839, #f0f5fa);
+      --sub: light-dark(#475b71, #b1bdcf);
+      --line: light-dark(#ccd7e0, #354354);
+      --accent: light-dark(#006a60, #67dcc2);
+      --hint: light-dark(#e4f6f1, #123932);
+    }
+    body {
+      margin: auto;
+      max-width: 980px;
+      padding: 24px 16px 70px;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    strong {
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      margin: 28px 0 2px;
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+    p,
+    small {
+      color: var(--sub);
+      margin: 5px 0 12px;
+    }
+    section {
+      margin-top: 16px;
+      padding: clamp(16px, 3vw, 26px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--accent);
+      min-width: 0;
+    }
+    button,
+    select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--card);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    button:hover {
+      background: var(--hint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .inputs,
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    input[type="range"],
+    select {
+      width: 100%;
+      margin: 8px 0 0;
+    }
+    label {
+      display: block;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    output {
+      color: var(--fg);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats div {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stats output {
+      font-size: 20px;
+      display: block;
+    }
+    @media (max-width: 540px) {
+      header {
+        font-size: 14px;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .stats div:last-child {
+        grid-column: auto;
+      }
+      .stats output {
+        font-size: 19px;
+      }
+    }
+    #search {
+      background: var(--bg);
+      width: 100%;
+      border: 1px solid var(--line);
+      padding: 10px;
+      border-radius: 8px;
+    }
+    output {
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <header>
+    <strong>DIWAN / ديوان</strong>
+    <nav>
+      <button id="lang">العربية</button><button id="theme" data-ar="المظهر">Theme</button
+      ><button id="reset" data-ar="إعادة ضبط">Reset</button>
+    </nav>
+  </header>
+  <h1 data-ar="مختبر التفاعل">Interaction lab</h1>
+  <p
+    data-ar="أمثلة محلية بدون تنفيذ أو صلاحيات حقيقية. الأرقام للتوضيح. إعادة الضبط تمسح التغييرات."
+  >
+    Offline examples. No commands, real grants or measured performance. Reset clears all changes.
+  </p>
+  <form id="lab" onsubmit="return false;">
+    <section id="inspector">
+      <h2 data-ar="فحص شاشة بوستا">Posta visual inspector</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="العرض">Mode</span>
+          <select id="view">
+            <option value="0" data-ar="الأصل">Original</option>
+            <option value="1" data-ar="العناصر">Elements</option>
+            <option value="2" data-ar="الخصوصية">Privacy</option>
+            <option value="3" data-ar="التحقق">Verify</option>
+          </select></label
+        >
+      </div>
+      <div class="stats">
+        <div><small data-ar="المستلم">Recipient</small><output id="recipient"></output></div>
+        <div><small data-ar="الموضوع">Subject</small><output id="subject"></output></div>
+        <div><small data-ar="المحرر">Editor</small><output id="message"></output></div>
+        <div><small data-ar="إرسال">Send</small><output id="send"></output></div>
+      </div>
+    </section>
+    <section id="pixels">
+      <h2 data-ar="حجم البكسلات الخام">Raw pixel volume · 1080p</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الوكلاء">Agents</span> <b id="agentsValue"></b
+          ><input type="range" id="agents" min="1" max="100" value="20" /></label
+        ><label
+          ><span data-ar="الإطارات في الثانية">Frames per second</span> <b id="fpsValue"></b
+          ><input type="range" id="fps" min="1" max="15" value="2" /></label
+        ><label
+          ><span data-ar="الساعات">Hours</span> <b id="hoursValue"></b
+          ><input type="range" id="hours" min="1" max="24" value="8" /></label
+        ><label
+          ><span data-ar="التغيير (%)">Changed (%)</span> <b id="deltaValue"></b
+          ><input type="range" id="delta" min="1" max="100" value="10"
+        /></label>
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="كل الإطارات بالتيرابايت">All frames (TB)</small><output id="raw"></output>
+        </div>
+        <div>
+          <small data-ar="المناطق المتغيرة بالتيرابايت">Candidate regions (TB)</small
+          ><output id="crop"></output>
+        </div>
+        <div>
+          <small data-ar="انخفاض حجم البكسلات فقط">Pixel reduction only</small
+          ><output id="reduction"></output>
+        </div>
+      </div>
+    </section>
+    <section id="proof">
+      <h2 data-ar="أدلة وصول الرسالة">Posta delivery evidence</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="تنفيذ الإدخال">IV0 · Dispatched</span>
+          <input type="checkbox" id="v0" checked /></label
+        ><label
+          ><span data-ar="إقرار الواجهة">IV1 · Acknowledged</span>
+          <input type="checkbox" id="v1" checked /></label
+        ><label
+          ><span data-ar="ظهور الرسالة في المرسلة">IV2 · Visible in Sent</span>
+          <input type="checkbox" id="v2" checked /></label
+        ><label
+          ><span data-ar="ظهور الرسالة بعد إعادة الفتح">IV3 · Survives reopen</span>
+          <input type="checkbox" id="v3" /></label
+        ><label
+          ><span data-ar="تأكيد مستقل من المزود">IV4 · Provider check</span>
+          <input type="checkbox" id="v4" /></label
+        ><label
+          ><span data-ar="تأكيد المحتوى لدى المستلم">IV5 · Recipient content</span>
+          <input type="checkbox" id="v5"
+        /></label>
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="الأدلة المكتملة بالترتيب">Contiguous proof</small
+          ><output id="level"></output>
+        </div>
+        <div>
+          <small data-ar="المطلوب حتى المستوى الخامس">Required IV5</small
+          ><output id="done"></output>
+        </div>
+      </div>
+    </section>
+    <section id="journal">
+      <h2 data-ar="انقطاع الاتصال بعد الحفظ">ERP · Lost Save response</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="النتيجة الموثوقة">Authoritative result</span>
+          <select id="record">
+            <option value="0" data-ar="غير معروفة">Unknown</option>
+            <option value="1" data-ar="سجل مطابق">Match</option>
+            <option value="2" data-ar="ثبوت عدم التنفيذ">Absence proven</option>
+          </select></label
+        ><label
+          ><span data-ar="حُسمت الكتابات المعلقة">Outstanding writes settled</span>
+          <input type="checkbox" id="settled" /></label
+        ><label
+          ><span data-ar="إعادة المحاولة مصرح بها وفي حدود الميزانية"
+            >Retry authorized and budgeted</span
+          >
+          <input type="checkbox" id="retry"
+        /></label>
+      </div>
+      <div class="stats">
+        <div><small data-ar="طلب الشراء 4821">PR-4821</small><output id="resolution"></output></div>
+      </div>
+    </section>
+    <section id="grants">
+      <h2 data-ar="طلبات الوصول لوكيل الاختبار">QA Agent 07 · Requested access</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="متصفح معزول">Isolated browser</span>
+          <input type="checkbox" id="g0" checked /></label
+        ><label
+          ><span data-ar="قراءة العناصر">Read elements</span>
+          <input type="checkbox" id="g1" checked /></label
+        ><label
+          ><span data-ar="التقاط منطقة التطبيق">Capture application region</span>
+          <input type="checkbox" id="g2" checked /></label
+        ><label
+          ><span data-ar="تنزيل في العزل">Download into quarantine</span>
+          <input type="checkbox" id="g3" /></label
+        ><label
+          ><span data-ar="رفع ملفات المشروع">Upload project files</span>
+          <input type="checkbox" id="g4" /></label
+        ><label
+          ><span data-ar="جلسة شخصية">Personal session</span>
+          <input type="checkbox" id="g5" /></label
+        ><label
+          ><span data-ar="سطح المكتب الشخصي">Personal desktop</span>
+          <input type="checkbox" id="g6" /></label
+        ><label
+          ><span data-ar="تحليل الصور خارجيًا">External image analysis</span>
+          <input type="checkbox" id="g7" /></label
+        ><label
+          ><span data-ar="موافقة محددة على الطلبات الحساسة المختارة"
+            >Exact approval for selected sensitive requests</span
+          >
+          <input type="checkbox" id="approved"
+        /></label>
+      </div>
+      <div class="stats">
+        <div><small data-ar="المطلوب">Requested</small><output id="amount"></output></div>
+        <div><small data-ar="الحساس">Sensitive</small><output id="sensitive"></output></div>
+        <div><small data-ar="الخطوة التالية">Next gate</small><output id="access"></output></div>
+      </div>
+    </section>
+    <section id="takeover">
+      <h2 data-ar="التحكم الحصري">Exclusive control</h2>
+      <div class="inputs">
+        <button type="button" id="human" data-ar="استلام التحكم">Take control</button
+        ><button type="button" id="pause" data-ar="إيقاف مؤقت">Pause</button
+        ><button type="button" id="agent" data-ar="إعادة التحكم للوكيل">Return to agent</button
+        ><button type="button" id="end" data-ar="إيقاف طارئ">Emergency stop</button>
+      </div>
+      <div class="stats">
+        <div><small data-ar="صاحب التحكم">Input owner</small><output id="controller"></output></div>
+        <div><small data-ar="إدخال الوكيل">Agent input</small><output id="privacy"></output></div>
+      </div>
+    </section>
+    <section id="healing">
+      <h2 data-ar="قرار التعافي">Recovery decision</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الثقة التوضيحية (%)">Illustrative confidence (%)</span>
+          <b id="confidenceValue"></b
+          ><input type="range" id="confidence" min="50" max="100" value="96" /></label
+        ><label
+          ><span data-ar="العملية">Operation</span>
+          <select id="risk">
+            <option value="0" data-ar="قراءة">Read</option>
+            <option value="1" data-ar="تعديل قابل للتراجع">Reversible edit</option>
+            <option value="2" data-ar="أثر حساس">Sensitive effect</option>
+          </select></label
+        ><label
+          ><span data-ar="نفس المعنى">Same business meaning</span>
+          <input type="checkbox" id="meaning" checked /></label
+        ><label
+          ><span data-ar="شاشة حديثة">Current screen</span>
+          <input type="checkbox" id="fresh" checked /></label
+        ><label
+          ><span data-ar="تفويض سارٍ">Valid grant</span>
+          <input type="checkbox" id="authorized" checked
+        /></label>
+      </div>
+      <div class="stats">
+        <div><small data-ar="القرار">Decision</small><output id="decision"></output></div>
+      </div>
+    </section>
+    <section id="matrix">
+      <h2 data-ar="حالات اختبار الواجهة المحتملة">Candidate visual tests</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="التصميمات">Layouts</span> <b id="layoutsValue"></b
+          ><input type="range" id="layouts" min="1" max="12" value="4" /></label
+        ><label
+          ><span data-ar="الأنظمة">Operating systems</span> <b id="systemsValue"></b
+          ><input type="range" id="systems" min="1" max="5" value="3" /></label
+        ><label
+          ><span data-ar="اللغات">Languages</span> <b id="languagesValue"></b
+          ><input type="range" id="languages" min="1" max="10" value="2" /></label
+        ><label
+          ><span data-ar="المظاهر">Themes</span> <b id="themesValue"></b
+          ><input type="range" id="themes" min="1" max="5" value="2" /></label
+        ><label
+          ><span data-ar="المقاسات">Viewport sizes</span> <b id="sizesValue"></b
+          ><input type="range" id="sizes" min="1" max="12" value="5" /></label
+        ><label
+          ><span data-ar="رحلات المستخدم">Journeys</span> <b id="journeysValue"></b
+          ><input type="range" id="journeys" min="1" max="100" value="20"
+        /></label>
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="قبل التحقق من التوافق">Before compatibility checks</small
+          ><output id="cases"></output>
+        </div>
+      </div>
+    </section>
+    <section id="center">
+      <h2 data-ar="مركز التفاعل">Interaction Center</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="طريقة التفاعل">Surface</span>
+          <select id="filter">
+            <option value="0" data-ar="الكل">All</option>
+            <option value="1" data-ar="متصفح">Browser</option>
+            <option value="2" data-ar="سطح المكتب">Desktop</option>
+          </select></label
+        ><label
+          ><span data-ar="الجلسة">Session</span>
+          <select id="session">
+            <option value="0" data-ar="بوستا · الوارد">Posta · Inbox QA</option>
+            <option value="1" data-ar="مرسى · الواجهة">Marsa · Desktop QA</option>
+            <option value="2" data-ar="ديوان · الدخول">Diwan · Login</option>
+            <option value="3" data-ar="التقرير الشهري">ERP · Monthly Report</option>
+          </select></label
+        >
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="الوكيل والجهاز">Agent and device</small><output id="device"></output>
+        </div>
+        <div>
+          <small data-ar="الحالة والأدلة والتقدم">Status · Proof · Progress</small
+          ><output id="state"></output>
+        </div>
+        <div><small data-ar="الخطوة الحالية">Current step</small><output id="step"></output></div>
+        <div><small data-ar="النطاق">Scope</small><output id="scope"></output></div>
+      </div>
+    </section>
+  </form>
+  <script>
+    let ar = false;
+    const $ = (id) => document.getElementById(id),
+      n = (id) => Number($(id).value),
+      out = (id, v) => ($(id).textContent = v),
+      tx = (en, arabic) => (ar ? arabic : en);
+    document.querySelectorAll("[data-ar]").forEach((e) => (e.dataset.en = e.textContent));
+    const on = (id) => $(id).checked;
+    let owner = "agent";
+    const buttons = ["agent", "human", "pause", "end"];
+    for (const id of buttons)
+      $(id).onclick = () => {
+        if (owner !== "end") {
+          owner = id;
+          render();
+        }
+      };
+    function render() {
+      document.querySelectorAll("input[type=range]").forEach((e) => out(e.id + "Value", e.value));
+      const view = n("view");
+      const values = [
+        [
+          "qa@example.test",
+          "Diwan QA #4821",
+          tx("Test message", "رسالة اختبار"),
+          tx("Send", "إرسال"),
+        ],
+        ["1 · input", "2 · input", "3 · editor", "4 · element-42"],
+        Array(4).fill(tx("Redacted", "محجوب")),
+        [
+          tx("Unconfirmed", "غير مؤكد"),
+          "#4821",
+          tx("Sent record found", "ظهر سجل الإرسال"),
+          tx("Delivery pending", "الوصول غير مؤكد"),
+        ],
+      ];
+      ["recipient", "subject", "message", "send"].forEach((id, i) => out(id, values[view][i]));
+      const raw = (n("agents") * n("fps") * n("hours") * 3600 * 1920 * 1080 * 4) / 1e12;
+      out("raw", raw.toFixed(2));
+      out("crop", ((raw * n("delta")) / 100).toFixed(2));
+      out("reduction", 100 - n("delta") + "%");
+      let i = 0;
+      while (i < 6 && on("v" + i)) i++;
+      out("level", i ? "IV" + (i - 1) : "—");
+      out("done", i === 6 ? tx("Verified", "مؤكد") : tx("Pending", "معلق"));
+      out(
+        "resolution",
+        n("record") === 1
+          ? tx("Verify match. Never repeat Save", "تحقق من التطابق ولا تكرر الحفظ")
+          : n("record") === 2 && on("settled") && on("retry")
+            ? tx("Eligible for retry checks", "مؤهل لفحص إعادة المحاولة")
+            : tx("Hold. Do not replay", "توقف ولا تكرر التنفيذ"),
+      );
+      let grants = Array.from({ length: 8 }, (_, i) => on("g" + i));
+      let count = grants.filter(Boolean).length,
+        sensitive = grants.slice(4).filter(Boolean).length;
+      out("amount", count);
+      out("sensitive", sensitive);
+      out(
+        "access",
+        !count
+          ? tx("None", "لا طلبات")
+          : sensitive && !on("approved")
+            ? tx("Sensitive requests held", "الطلبات الحساسة معلقة")
+            : tx("Check device, data and task policy", "تحقق من سياسات الجهاز والبيانات والمهمة"),
+      );
+      for (const k of buttons) $(k).disabled = owner === "end" || owner === k;
+      out(
+        "controller",
+        [
+          tx("Agent", "الوكيل"),
+          tx("Human", "المستخدم"),
+          tx("None", "لا أحد"),
+          tx("Terminated", "انتهت الجلسة"),
+        ][buttons.indexOf(owner)],
+      );
+      out("privacy", owner === "agent" ? tx("Enabled", "مفعل") : tx("Disabled", "معطل"));
+      out(
+        "decision",
+        !on("authorized")
+          ? tx("Denied", "مرفوض")
+          : !on("fresh")
+            ? tx("Refresh screen", "تحديث الشاشة")
+            : !on("meaning")
+              ? tx("Review changed meaning", "مراجعة تغير المعنى")
+              : n("risk") === 2
+                ? tx("Separate approval", "موافقة مستقلة")
+                : n("confidence") < 80
+                  ? tx("Stop", "توقف")
+                  : n("confidence") < 95
+                    ? tx("Additional verification", "تحقق إضافي")
+                    : tx("Eligible for preflight", "مؤهل للفحص المسبق"),
+      );
+      out(
+        "cases",
+        ["layouts", "systems", "languages", "themes", "sizes", "journeys"].reduce(
+          (a, k) => a * n(k),
+          1,
+        ),
+      );
+      const sel = $("session");
+      Array.from(sel.options).forEach((o, i) => {
+        o.hidden = o.disabled = !!n("filter") && i % 2 !== n("filter") - 1;
+      });
+      if (sel.selectedOptions[0].disabled) sel.selectedIndex = n("filter") - 1;
+      const data = [
+        [
+          "QA 07 · Linux 03",
+          tx("Running", "قيد التشغيل") + " · IV3 · 74%",
+          tx("Reopen inbox", "إعادة فتح الوارد"),
+          tx("Test mailbox", "بريد اختبار"),
+        ],
+        [
+          "QA 12 · macOS",
+          tx("Running", "قيد التشغيل") + " · IV2 · 52%",
+          tx("Compare layouts", "مقارنة الواجهات"),
+          tx("Test account", "حساب اختبار"),
+        ],
+        [
+          "Integration · Browser 02",
+          tx("Waiting", "انتظار") + " · IV1 · 31%",
+          tx("Private login", "دخول خاص"),
+          tx("Human handoff", "تسليم للمستخدم"),
+        ],
+        [
+          "Operations · Windows 04",
+          tx("Recovering", "استئناف") + " · IV2 · 86%",
+          tx("Reconcile export", "تأكيد التصدير"),
+          tx("Report directory", "مجلد التقارير"),
+        ],
+      ];
+      ["device", "state", "step", "scope"].forEach((id, i) => out(id, data[n("session")][i]));
+    }
+    $("lab").oninput = (e) => {
+      if (/^g[0-7]$/.test(e.target.id)) $("approved").checked = false;
+      render();
+    };
+    $("reset").onclick = () => {
+      owner = "agent";
+      $("lab").reset();
+      render();
+    };
+    $("lang").onclick = () => {
+      ar = !ar;
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.documentElement.lang = ar ? "ar" : "en";
+      $("lang").textContent = ar ? "English" : "العربية";
+      document
+        .querySelectorAll("[data-ar]")
+        .forEach((e) => (e.textContent = e.dataset[ar ? "ar" : "en"]));
+      render();
+    };
+    $("theme").onclick = () => {
+      document.documentElement.style.colorScheme =
+        getComputedStyle(document.documentElement).colorScheme === "dark"
+          ? "light"
+          : getComputedStyle(document.documentElement).colorScheme === "light"
+            ? "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "light"
+              : "dark";
+    };
+    render();
+  </script>
+</html>

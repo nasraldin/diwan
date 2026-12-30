@@ -1,5 +1,7 @@
 # Bounded execution, memory and rendering
 
+[Interaction Engine](interaction-surfaces.md) · Keep personal input separate and prove reset before reuse.
+
 [Environment target](environment-resources.md) · Reserve host headroom and verify hard limits before admission.
 
 [Project target](project-benchmarks.md) · Compare fixed visible work and account separately for Git processes and disk.

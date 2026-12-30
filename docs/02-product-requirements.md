@@ -372,6 +372,26 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 | FR-481 | [Infrastructure registry](diwan/infrastructure-registry.md) | Trace INF-01–48 to canonical owners and acceptance checks. | G1–G6 |
 | FR-482 | [Infrastructure performance](diwan/infrastructure-benchmarks.md) | Measure 21 objectives and 18 campaigns including 90 days. | G6 |
 | FR-483 | [Operations failures](diwan/infrastructure-benchmarks.md) | Inject twenty faults and reject unauthorized outcomes. | G6 |
+| FR-484 | [Interaction routing](diwan/interaction.md) | Exercise six methods and preserve denial across fallback. | G1 |
+| FR-485 | [Worker lifecycle](diwan/interaction.md) | Prove lazy Rust orchestration and qualified worker boundaries. | G2 |
+| FR-486 | [Browser automation](diwan/interaction-surfaces.md) | Verify eight modes, context separation and origin revalidation. | G2 |
+| FR-487 | [Computer use](diwan/interaction-surfaces.md) | Test six modes across Windows, macOS and Linux without stealing input. | G2 |
+| FR-488 | [Session isolation](diwan/interaction-surfaces.md) | Prove guest containment, reset and quarantine. | G2 |
+| FR-489 | [Interaction authority](diwan/interaction-authority.md) | Test 24 scopes separately from business permissions. | G1 |
+| FR-490 | [Protected authentication](diwan/interaction-authority.md) | Prove broker entry and private human handoff without secret exposure. | G1 |
+| FR-491 | [Information flow](diwan/interaction-authority.md) | Reject injected instructions and block uncertain redaction. | G3 |
+| FR-492 | [Exclusive control](diwan/interaction-authority.md) | Fence former controllers, private entry and emergency stop. | G4 |
+| FR-493 | [Semantic screen](diwan/interaction-vision.md) | Exercise twelve visual responsibilities and reject stale references. | G3 |
+| FR-494 | [Incremental vision](diwan/interaction-vision.md) | Validate dirty regions, cache invalidation and local routing. | G3 |
+| FR-495 | [Visual QA](diwan/interaction-vision.md) | Protect baselines and verify supported layout combinations. | G5 |
+| FR-496 | [Interaction verification](diwan/interaction-continuity.md) | Check IV0–IV5 independently of the executing actor. | G4 |
+| FR-497 | [Durable interaction journal](diwan/interaction-continuity.md) | Reconcile lost Save responses without duplicating effects. | G1, G4 |
+| FR-498 | [Session mobility](diwan/interaction-continuity.md) | Reattach, restore or reopen without transferring personal state. | G4 |
+| FR-499 | [Workflow learning](diwan/interaction-operations.md) | Review demonstrations and stop healing on semantic change. | G5 |
+| FR-500 | [Interaction Center](diwan/interaction-operations.md) | Verify INT-X1–12, six profiles and parity across CLI and layouts. | G5 |
+| FR-501 | [Interaction registry](diwan/interaction-registry.md) | Trace INT-01–48 to existing contracts and acceptance checks. | G1–G6 |
+| FR-502 | [Interaction performance](diwan/interaction-benchmarks.md) | Measure 20 objectives and 17 campaigns including 90 days. | G6 |
+| FR-503 | [Interaction safety](diwan/interaction-benchmarks.md) | Inject 24 faults and verify eight release blockers. | G6 |
 
 ## 1. Scope and delivery
 

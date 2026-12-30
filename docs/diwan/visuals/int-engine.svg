@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 474" role="img" aria-labelledby="title note">
+<title id="title">Interaction Engine</title>
+<desc id="note">Choose an eligible surface and prove the business outcome</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="474" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">Interaction Engine</text>
+<text x="450" y="68" class="small" text-anchor="middle">Choose an eligible surface and prove the business outcome</text>
+<rect x="37.0" y="92" width="826.0" height="70" rx="10" class="p"/>
+<text x="450.0" y="121" class="bold" text-anchor="middle">Supervisor</text>
+<text x="450.0" y="145" class="small" text-anchor="middle">Goal, budget and required proof</text>
+<path d="M450 162V174H170.0H730.0"/>
+<path d="M170.0 174V186"/>
+<path d="M450.0 174V186"/>
+<path d="M730.0 174V186"/>
+<rect x="37.0" y="186" width="266.0" height="70" rx="10" class="b"/>
+<text x="170.0" y="215" class="bold" text-anchor="middle">Browser</text>
+<text x="170.0" y="239" class="small" text-anchor="middle">DOM and roles</text>
+<path d="M170.0 256V268H450"/>
+<rect x="317.0" y="186" width="266.0" height="70" rx="10" class="b"/>
+<text x="450.0" y="215" class="bold" text-anchor="middle">Desktop</text>
+<text x="450.0" y="239" class="small" text-anchor="middle">Native controls</text>
+<path d="M450.0 256V268H450"/>
+<rect x="597.0" y="186" width="266.0" height="70" rx="10" class="b"/>
+<text x="730.0" y="215" class="bold" text-anchor="middle">Vision</text>
+<text x="730.0" y="239" class="small" text-anchor="middle">Permitted crops</text>
+<path d="M730.0 256V268H450"/>
+<path d="M450 256V268H450.0H450.0"/>
+<path d="M450.0 268V280"/>
+<rect x="37.0" y="280" width="826.0" height="70" rx="10" class="a"/>
+<text x="450.0" y="309" class="bold" text-anchor="middle">Policy and environment broker</text>
+<text x="450.0" y="333" class="small" text-anchor="middle">Check worker, target, scope and single writer</text>
+<path d="M450 350V362H450.0H450.0"/>
+<path d="M450.0 362V374"/>
+<rect x="37.0" y="374" width="826.0" height="70" rx="10" class="p"/>
+<text x="450.0" y="403" class="bold" text-anchor="middle">Independent verification</text>
+<text x="450.0" y="427" class="small" text-anchor="middle">Bind each receipt to the operation and observed outcome</text>
+</svg>

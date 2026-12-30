@@ -1,5 +1,7 @@
 # Running a project for weeks
 
+[Interaction Engine](interaction-continuity.md) · Fence old input and reconcile pending effects before resuming.
+
 [Infrastructure operations](infrastructure-authority.md) · Recheck the exact operation and reconcile unknown effects before delegation.
 
 [Project delivery](devops-authority.md) · Retain locked production Ask and separate approval for bounded recovery.

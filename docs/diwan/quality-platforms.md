@@ -1,5 +1,7 @@
 # Application and platform verification
 
+[Interaction Engine](interaction-vision.md) · Require independent baseline review and protected evidence.
+
 [Quality Engine](quality.md) · FR-437–438
 
 ## Test adapters

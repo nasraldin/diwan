@@ -1,5 +1,7 @@
 # Environment operations
 
+[Interaction Engine](interaction-surfaces.md) · Keep personal input separate and prove reset before reuse.
+
 [Quality target](quality-platforms.md) · Keep required hardware evidence distinct from emulation.
 
 [Execution environments](environments.md) · FR-419–420 · Target behavior

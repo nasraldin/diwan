@@ -2,6 +2,8 @@
 
 ## Done
 
+[ADR-0054](docs/adr/0054-interaction.md) covers FR-484–503, INT-01–48, INT-X1–12, six profiles and [nine simulations](docs/diwan/visuals/README.md#try-the-interaction-examples). DIW-1033 retains implementation and qualification.
+
 [ADR-0053](docs/adr/0053-infrastructure.md) covers FR-464–483, 48 views, 12 capabilities, six profiles and [seven simulations](docs/diwan/visuals/README.md#try-the-infrastructure-examples). DIW-1032 tracks pending qualification.
 
 [ADR-0052](docs/adr/0052-delivery.md) covers FR-444–463, 48 views, 12 features, six profiles and [delivery simulations](docs/diwan/visuals/README.md#try-the-delivery-examples). DIW-731–734 and DIW-1031 retain runtime and qualification work.

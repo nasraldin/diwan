@@ -1,5 +1,7 @@
 # Provider contracts and placement
 
+[Interaction Engine](interaction-surfaces.md) · Keep personal input separate and prove reset before reuse.
+
 [Infrastructure operations](infrastructure-platforms.md) · Respect field ownership and reconnect boundaries.
 
 [Project delivery](devops-infrastructure.md) · Respect GitOps and reconcile drift before writes.

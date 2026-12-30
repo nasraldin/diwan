@@ -1,5 +1,7 @@
 # Execution environments
 
+[Interaction Engine](interaction-surfaces.md) · Keep personal input separate and prove reset before reuse.
+
 [Infrastructure operations](infrastructure.md) · Distinguish external fleet operations from task sandboxes and host budgeting.
 
 [Project delivery](devops.md) · Separate project stages from build sandboxes and installation of Diwan.

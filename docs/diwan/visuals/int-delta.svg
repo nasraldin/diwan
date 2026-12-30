@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" role="img" aria-labelledby="title note">
+<title id="title">Incremental screen processing</title>
+<desc id="note">Synthetic 1080p workload at 2 fps for eight hours</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="380" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">Incremental screen processing</text>
+<text x="450" y="68" class="small" text-anchor="middle">Synthetic 1080p workload at 2 fps for eight hours</text>
+<rect x="37.0" y="92" width="826.0" height="70" rx="10" class="p"/>
+<text x="450.0" y="121" class="bold" text-anchor="middle">20 visual agents</text>
+<text x="450.0" y="145" class="small" text-anchor="middle">9.56 TB of raw frames before compression</text>
+<path d="M450 162V174H240.0H660.0"/>
+<path d="M240.0 174V186"/>
+<path d="M660.0 174V186"/>
+<rect x="37.0" y="186" width="406.0" height="70" rx="10" class="a"/>
+<text x="240.0" y="215" class="bold" text-anchor="middle">10% changed regions</text>
+<text x="240.0" y="239" class="small" text-anchor="middle">0.96 TB candidate pixels</text>
+<path d="M240.0 256V268H450"/>
+<rect x="457.0" y="186" width="406.0" height="70" rx="10" class="b"/>
+<text x="660.0" y="215" class="bold" text-anchor="middle">Unchanged regions</text>
+<text x="660.0" y="239" class="small" text-anchor="middle">Reuse permitted local state</text>
+<path d="M660.0 256V268H450"/>
+<path d="M450 256V268H450.0H450.0"/>
+<path d="M450.0 268V280"/>
+<rect x="37.0" y="280" width="826.0" height="70" rx="10" class="r"/>
+<text x="450.0" y="309" class="bold" text-anchor="middle">Gap or window change</text>
+<text x="450.0" y="333" class="small" text-anchor="middle">Discard stale cache and rebuild permitted view</text>
+</svg>

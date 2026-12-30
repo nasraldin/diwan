@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+[Interaction Engine](diwan/interaction-authority.md) · Broker private login and reject stale leases.
+
 [Infrastructure Engine](diwan/infrastructure-authority.md) · Bind runbooks to expiring grants.
 
 [Delivery Engine](diwan/devops-authority.md) · Bind recovery to authorized destinations and expiry.

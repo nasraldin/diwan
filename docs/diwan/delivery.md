@@ -331,3 +331,17 @@ Each adapter requires an independently verified safety and recovery boundary bef
 | G4 | 9 Graph, 10 health, 11 forecasting and SLOs | Verify impact bounds, freshness and calibrated forecasts |
 | G5 | 12 Runbooks, 13 FinOps and maintenance, 14 digital twin | Rehearse denial, rollback, budget exhaustion and isolated replay |
 | G6 | 15 Qualification | Publish [benchmark evidence](infrastructure-benchmarks.md) for each supported target |
+
+## Interaction evidence across gates
+
+[ADR-0054](../adr/0054-interaction.md) · [FR-484–503](interaction.md) · DIW-1016 records the architecture. Proposed DIW-1033 retains implementation and qualification.
+
+| Gate | Ordered phases | Evidence |
+|---|---|---|
+| G0 | 1 Contracts and identity | Define portable session, resource and effect identities |
+| G1 | 2 Security and isolation, 3 interaction journal | Prove denial, data boundaries, fencing and lost-reply recovery |
+| G2 | 4 Browser automation, 5 desktop adapters | Verify context separation, platform consent and cleanup |
+| G3 | 6 Semantic screen, 7 visual intelligence | Measure stale reference rejection, redaction and local processing |
+| G4 | 8 Verification, 9 session continuity, 10 human takeover | Validate IV0–IV5, reconciliation and one input owner |
+| G5 | 11 Workflow learning, 12 visual QA, 13 Interaction Center | Require reviewed Skills, protected baselines and CLI parity |
+| G6 | 14 Distributed scaling, 15 qualification | Publish [performance, failure and security evidence](interaction-benchmarks.md) per supported target |

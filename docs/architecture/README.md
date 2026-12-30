@@ -19,7 +19,7 @@
 | What happens during a network partition? | [Stop and revoke](../diwan/security-operations.md#stop-and-revoke) |
 
 
-[Visual guide with 188 illustrated examples](../diwan/visuals/README.md) · [Try the bilingual Posta simulation](../diwan/visuals/README.md#try-the-posta-example)
+[Visual guide with 201 illustrated examples](../diwan/visuals/README.md) · [Try the bilingual Posta simulation](../diwan/visuals/README.md#try-the-posta-example)
 
 [ADR-0038](../adr/0038-resources.md) · [Adaptive admission](../diwan/resources.md) · [Lifecycle](../diwan/resource-lifecycle.md) · [Ten features and CLI](../diwan/resource-operations.md) · [48 resource views](../diwan/resource-registry.md) · [Performance goals and evidence](../diwan/performance.md) · [Interactive resource guide](../diwan/visuals/README.md#try-the-resource-examples)
 
@@ -52,6 +52,8 @@
 [ADR-0052](../adr/0052-delivery.md) · [Delivery Engine](../diwan/devops.md) · [CI/CD and releases](../diwan/devops-pipelines.md) · [Infrastructure](../diwan/devops-infrastructure.md) · [Authority](../diwan/devops-authority.md) · [Health and recovery](../diwan/devops-recovery.md) · [12 features and 6 profiles](../diwan/devops-operations.md) · [48 delivery views](../diwan/devops-registry.md) · [Benchmark](../diwan/devops-benchmarks.md) · [Delivery lab](../diwan/visuals/README.md#try-the-delivery-examples)
 
 [ADR-0053](../adr/0053-infrastructure.md) · [Infrastructure Engine](../diwan/infrastructure.md) · [Inventory](../diwan/infrastructure-inventory.md) · [Platforms](../diwan/infrastructure-platforms.md) · [Forecasts and costs](../diwan/infrastructure-intelligence.md) · [Authority](../diwan/infrastructure-authority.md) · [12 features and 6 profiles](../diwan/infrastructure-operations.md) · [48 views](../diwan/infrastructure-registry.md) · [Benchmark](../diwan/infrastructure-benchmarks.md) · [Operations lab](../diwan/visuals/README.md#try-the-infrastructure-examples)
+
+[ADR-0054](../adr/0054-interaction.md) · [Interaction Engine](../diwan/interaction.md) · [Browser and desktop](../diwan/interaction-surfaces.md) · [Privacy and control](../diwan/interaction-authority.md) · [Visual QA](../diwan/interaction-vision.md) · [Verification and recovery](../diwan/interaction-continuity.md) · [Learning and profiles](../diwan/interaction-operations.md) · [48 views](../diwan/interaction-registry.md) · [Benchmark](../diwan/interaction-benchmarks.md) · [Interaction lab](../diwan/visuals/README.md#try-the-interaction-examples)
 
 [Security architecture](../diwan/security.md) · [Try device sharing, permissions and isolation](../diwan/visuals/README.md#try-the-security-examples)
 

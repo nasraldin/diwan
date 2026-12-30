@@ -1,5 +1,7 @@
 # Conversations, terminals and live sessions
 
+[Interaction Engine](interaction-continuity.md) · Fence old input and reconcile pending effects before resuming.
+
 [ADR-0048](../adr/0048-sessions.md) · [Interactive lab](visuals/README.md#try-the-session-examples) · [Registry](session-registry.md) · [Qualification](session-benchmarks.md)
 
 Nasr starts 20 agents and opens 15 terminals for Posta. Before closing the laptop, he checks which jobs run on the server and which depend on the Mac. On his tablet he sees the same permitted work, requests control of terminal 42 and redirects the supervisor. Two days later the Mac catches up from its own cursor. A five-year-old conversation can reopen if retained and authorized. Check its dependencies and grants again before creating a new attempt.

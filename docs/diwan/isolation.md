@@ -1,5 +1,7 @@
 # Choosing an execution boundary
 
+[Interaction Engine](interaction-surfaces.md) · Keep personal input separate and prove reset before reuse.
+
 [Quality target](quality-platforms.md) · Keep required hardware evidence distinct from emulation.
 
 [Environment target](environments.md) · Resolve the boundary for each operation. A worktree cannot provide OS isolation.

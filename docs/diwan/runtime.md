@@ -1,5 +1,7 @@
 # Agent identity, capabilities and runtime
 
+[Interaction Engine](interaction-continuity.md) · Fence old input and reconcile pending effects before resuming.
+
 [Environment target](environments.md) · Resolve the boundary for each operation. A worktree cannot provide OS isolation.
 
 [Project target](project-worktrees.md) · Protect the personal checkout and isolate each writing attempt.

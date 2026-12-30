@@ -1,6 +1,6 @@
 # Visual guide to Diwan
 
-[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–483
+[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–503
 
 Examples use synthetic data except for explicitly labeled exploratory timings. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
 
@@ -75,9 +75,9 @@ A digest highlights accepted work, recoveries, spend and the single outstanding 
 
 ## [Registry distribution](../registries.md#supervisor-views)
 
-![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment, 48 quality, 48 delivery and 48 infrastructure views share authoritative records.](catalogue.svg)
+![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment, 48 quality, 48 delivery, 48 infrastructure and 48 interaction views share authoritative records.](catalogue.svg)
 
-36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment, 48 quality, 48 delivery and 48 infrastructure views share authoritative records.
+36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment, 48 quality, 48 delivery, 48 infrastructure and 48 interaction views share authoritative records.
 
 ## [Personal presets](../setup.md#choose-a-preset)
 
@@ -1212,6 +1212,88 @@ Bars normalized to 104% · saturation at 100%.
 ![Monthly opportunities](inf-cost.svg)
 
 Bars show potential savings · USD 676 total.
+
+## Try the interaction examples
+
+Open [interaction.html](interaction.html) locally or use `interaction-lab.html` after publication. Explore the inspector, pixel volume, delivery proof, lost Save response, grants, takeover, semantic recovery, visual matrix and session center. Switch Arabic or English, theme and reset. The synthetic lab cannot capture, control, grant access or issue commands.
+
+## [Interaction Engine](../interaction.md)
+
+![Interaction Engine](int-engine.svg)
+
+Choose an eligible surface and prove the business outcome.
+
+## [Nine logical browser sessions](../interaction-surfaces.md)
+
+![Nine logical browser sessions](int-browser.svg)
+
+Separate project identities and storage.
+
+## [Isolated workspaces](../interaction-surfaces.md)
+
+![Isolated workspaces](int-desktop.svg)
+
+No implicit host input, clipboard or file sharing.
+
+## [Protected sign-in](../interaction-authority.md)
+
+![Protected sign-in](int-auth.svg)
+
+Keep secrets outside observations and evidence.
+
+## [Transfer input control](../interaction-authority.md)
+
+![Transfer input control](int-control.svg)
+
+Revocation and emergency stop remain available locally.
+
+## [Posta visual inspector](../interaction-vision.md)
+
+![Posta visual inspector](int-inspector.svg)
+
+Only permitted values leave the worker.
+
+## [Incremental screen processing](../interaction-vision.md)
+
+![Incremental screen processing](int-delta.svg)
+
+Synthetic 1080p workload at 2 fps for eight hours.
+
+## [Posta QA and Diwan regression checks](../interaction-vision.md)
+
+![Posta QA and Diwan regression checks](int-regression.svg)
+
+The baseline requires independent review.
+
+## [What proves delivery?](../interaction-continuity.md)
+
+![What proves delivery?](int-evidence.svg)
+
+Posta test reference 4821.
+
+## [Lost Save response](../interaction-continuity.md)
+
+![Lost Save response](int-journal.svg)
+
+ERP purchase request PR-4821.
+
+## [Semantic recovery](../interaction-operations.md)
+
+![Semantic recovery](int-heal.svg)
+
+A new label can change the effect.
+
+## [100 agents and limited execution slots](../interaction-operations.md)
+
+![100 agents and limited execution slots](int-pool.svg)
+
+Logical demand and physical capacity are separate.
+
+## [Interaction Center](../interaction-operations.md)
+
+![Interaction Center](int-center.svg)
+
+Open live views only on authorized demand.
 
 ## Maintaining the examples
 

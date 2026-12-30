@@ -1,5 +1,7 @@
 # 05 · Agentic Scrumban workflow
 
+[Interaction Engine](diwan/interaction-continuity.md) · Verify the outcome independently.
+
 [Infrastructure Engine](diwan/infrastructure-benchmarks.md) · Require separate fleet qualification.
 
 [Delivery Engine](diwan/devops-pipelines.md) · Record technical verification and release acceptance separately.

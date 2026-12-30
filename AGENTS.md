@@ -1,8 +1,8 @@
 # AGENTS.md — rules for AI agents working on Diwan
 
-You are working on **Diwan**, an AI software engineering platform with an open-source Community Edition and optional commercial Enterprise extensions. This file is the single source of agent rules for this repository, whatever tool you run in: `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.cursor/rules/` only point here ([agent governance](docs/engineering/agent-governance.md)). Read it fully before making changes.
+**Diwan** has open-source Community and optional commercial Enterprise editions. This is the sole agent rulebook across tools: `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.cursor/rules/` only point here ([agent governance](docs/engineering/agent-governance.md)). Read it fully before making changes.
 
-Read [ADR-0033 through ADR-0053](docs/adr/README.md) and the [current architecture](docs/diwan/README.md) first. Preserve working behavior and measure parity. Verify implementation separately.
+Read [ADR-0033 through ADR-0054](docs/adr/README.md) and the [current architecture](docs/diwan/README.md) first. Preserve working behavior and measure parity. Verify implementation.
 
 Use **`diwan`** for the public CLI in commands, downloads, help, MCP and copyable examples. Derive the executable from `config/brand.json` (`slug`). Run `node scripts/go/brand.mjs` after a slug change and test with `pnpm test:tools`. Reserve the bare name on PATH for the CLI. During development, remove superseded CLI names and update every caller together. Do not introduce aliases, dual reads, old archive support or migration code unless explicitly requested. The service identity is `diwan-node`. See the [CLI guide](docs/user-guide/README.md#command-line).
 
@@ -33,7 +33,7 @@ Follow [the quality policy](docs/engineering/quality.md) in every task. Correct 
 
 ## 3. How to work
 
-**Before you change a file:**
+**Before editing:**
 1. Confirm you may write (§2), and read this file and any `AGENTS.md` in the package you will change.
 2. Find the task in [docs/15](docs/15-roadmap-and-tasks.md): its status, its dependencies and its acceptance criteria. Start only an approved task whose dependencies are done; if it is blocked or unclear, say so and stop.
 3. Read the task specification, plan, cited ADRs and diagrams. Follow the [traceability map](docs/architecture/traceability.md), documented states, interfaces, ownership and trust boundaries. Never invent behavior.
@@ -100,6 +100,7 @@ Package-level commands are in the [README](README.md#more-commands) and each `pa
 
 ## 7. Project facts
 
+- [ADR-0054](docs/adr/0054-interaction.md) FR-484–503, INT-01–48, INT-X1–12. Adaptive. Isolate input. Redact locally. Fence writers. Verify effects before retry.
 - [ADR-0053](docs/adr/0053-infrastructure.md) FR-464–483, INF-01–48, INF-X1–12. Adaptive, O0. Authorized sources only. Block stale or incomplete impact. Fence writers. Recheck grants and verify recovery.
 - [ADR-0052](docs/adr/0052-delivery.md) FR-444–463, CD-01–48, CD-X1–12. Balanced. Promote exact digests. One writer. Production Ask stays locked. Verify scoped recovery, reconcile unknowns, authorize DB restore separately.
 - [ADR-0051](docs/adr/0051-quality.md) FR-424–443, QA-01–48, QA-X1–12. Balanced default, Performance Critical for Diwan. Require V2+ for code, protect tests and baselines, verify GQ-01–20 on exact combined inputs.

@@ -1,5 +1,7 @@
 # 23 · Community and Enterprise
 
+[Interaction Engine](diwan/interaction.md) · Core interaction capabilities remain Community.
+
 [Infrastructure Engine](diwan/infrastructure.md) · Core operations remain Community.
 
 [Delivery Engine](diwan/devops.md) · Core delivery and unlimited stages remain Community.

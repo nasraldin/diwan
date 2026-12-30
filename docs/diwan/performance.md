@@ -1,5 +1,7 @@
 # Performance and reliability budgets
 
+[Interaction Engine](interaction-benchmarks.md) · Measure workers, capture, inference and idle release separately.
+
 [Infrastructure operations](infrastructure-benchmarks.md) · Measure collector overhead separately and inside host budgets.
 
 [Project delivery](devops-benchmarks.md) · Measure complete recovery separately from local decision time.

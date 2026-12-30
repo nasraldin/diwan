@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1711" role="img" aria-labelledby="title note">
-<title id="title">960 logical registry views</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1789" role="img" aria-labelledby="title note">
+<title id="title">1008 logical registry views</title>
 <desc id="note">Separate responsibilities  /  Shared authoritative records</desc>
 <style>
 svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
@@ -8,90 +8,94 @@ rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20a
 path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
 @media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
 </style>
-<rect class="bg" width="900" height="1711" rx="20"/>
-<text x="450" y="40" class="big" text-anchor="middle">960 logical registry views</text>
+<rect class="bg" width="900" height="1789" rx="20"/>
+<text x="450" y="40" class="big" text-anchor="middle">1008 logical registry views</text>
 <text x="450" y="68" class="small" text-anchor="middle">Separate responsibilities  /  Shared authoritative records</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#139b87" stroke-width="36" pathLength="960" stroke-dasharray="34.6 925.4" stroke-dashoffset="0" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#139b87" stroke-width="36" pathLength="1008" stroke-dasharray="34.6 973.4" stroke-dashoffset="0" transform="rotate(-90 185 283)"/>
 <rect x="360" y="100" width="476" height="61" rx="13" class="a"/>
 <text x="522" y="138" class="bold" text-anchor="middle">Shared intelligence</text>
 <text x="774" y="139" class="big" text-anchor="middle">36</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#4588e9" stroke-width="36" pathLength="960" stroke-dasharray="46.6 913.4" stroke-dashoffset="-36" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#4588e9" stroke-width="36" pathLength="1008" stroke-dasharray="46.6 961.4" stroke-dashoffset="-36" transform="rotate(-90 185 283)"/>
 <rect x="360" y="178" width="476" height="61" rx="13" class="b"/>
 <text x="522" y="216" class="bold" text-anchor="middle">Agent runtime</text>
 <text x="774" y="217" class="big" text-anchor="middle">48</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#9974df" stroke-width="36" pathLength="960" stroke-dasharray="46.6 913.4" stroke-dashoffset="-84" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#9974df" stroke-width="36" pathLength="1008" stroke-dasharray="46.6 961.4" stroke-dashoffset="-84" transform="rotate(-90 185 283)"/>
 <rect x="360" y="256" width="476" height="61" rx="13" class="p"/>
 <text x="522" y="294" class="bold" text-anchor="middle">Supervisor</text>
 <text x="774" y="295" class="big" text-anchor="middle">48</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#db9351" stroke-width="36" pathLength="960" stroke-dasharray="58.6 901.4" stroke-dashoffset="-132" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#db9351" stroke-width="36" pathLength="1008" stroke-dasharray="58.6 949.4" stroke-dashoffset="-132" transform="rotate(-90 185 283)"/>
 <rect x="360" y="334" width="476" height="61" rx="13" class="r"/>
 <text x="522" y="372" class="bold" text-anchor="middle">Security</text>
 <text x="774" y="373" class="big" text-anchor="middle">60</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#8694ab" stroke-width="36" pathLength="960" stroke-dasharray="46.6 913.4" stroke-dashoffset="-192" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#8694ab" stroke-width="36" pathLength="1008" stroke-dasharray="46.6 961.4" stroke-dashoffset="-192" transform="rotate(-90 185 283)"/>
 <rect x="360" y="412" width="476" height="61" rx="13" class=""/>
 <text x="522" y="450" class="bold" text-anchor="middle">Resources</text>
 <text x="774" y="451" class="big" text-anchor="middle">48</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#37abbc" stroke-width="36" pathLength="960" stroke-dasharray="46.6 913.4" stroke-dashoffset="-240" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#37abbc" stroke-width="36" pathLength="1008" stroke-dasharray="46.6 961.4" stroke-dashoffset="-240" transform="rotate(-90 185 283)"/>
 <rect x="360" y="490" width="476" height="61" rx="13" class="b"/>
 <text x="522" y="528" class="bold" text-anchor="middle">Storage and sync</text>
 <text x="774" y="529" class="big" text-anchor="middle">48</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#ca7aad" stroke-width="36" pathLength="960" stroke-dasharray="46.6 913.4" stroke-dashoffset="-288" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#ca7aad" stroke-width="36" pathLength="1008" stroke-dasharray="46.6 961.4" stroke-dashoffset="-288" transform="rotate(-90 185 283)"/>
 <rect x="360" y="568" width="476" height="61" rx="13" class="p"/>
 <text x="522" y="606" class="bold" text-anchor="middle">AI routing</text>
 <text x="774" y="607" class="big" text-anchor="middle">48</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#e0ab48" stroke-width="36" pathLength="960" stroke-dasharray="46.6 913.4" stroke-dashoffset="-336" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#e0ab48" stroke-width="36" pathLength="1008" stroke-dasharray="46.6 961.4" stroke-dashoffset="-336" transform="rotate(-90 185 283)"/>
 <rect x="360" y="646" width="476" height="61" rx="13" class="a"/>
 <text x="522" y="684" class="bold" text-anchor="middle">Extensions</text>
 <text x="774" y="685" class="big" text-anchor="middle">48</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#44b275" stroke-width="36" pathLength="960" stroke-dasharray="46.6 913.4" stroke-dashoffset="-384" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#44b275" stroke-width="36" pathLength="1008" stroke-dasharray="46.6 961.4" stroke-dashoffset="-384" transform="rotate(-90 185 283)"/>
 <rect x="360" y="724" width="476" height="61" rx="13" class="a"/>
 <text x="522" y="762" class="bold" text-anchor="middle">Communication</text>
 <text x="774" y="763" class="big" text-anchor="middle">48</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#df7861" stroke-width="36" pathLength="960" stroke-dasharray="46.6 913.4" stroke-dashoffset="-432" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#df7861" stroke-width="36" pathLength="1008" stroke-dasharray="46.6 961.4" stroke-dashoffset="-432" transform="rotate(-90 185 283)"/>
 <rect x="360" y="802" width="476" height="61" rx="13" class="a"/>
 <text x="522" y="840" class="bold" text-anchor="middle">Reliability</text>
 <text x="774" y="841" class="big" text-anchor="middle">48</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#d6a341" stroke-width="36" pathLength="960" stroke-dasharray="46.6 913.4" stroke-dashoffset="-480" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#d6a341" stroke-width="36" pathLength="1008" stroke-dasharray="46.6 961.4" stroke-dashoffset="-480" transform="rotate(-90 185 283)"/>
 <rect x="360" y="880" width="476" height="61" rx="13" class="a"/>
 <text x="522" y="918" class="bold" text-anchor="middle">Distribution</text>
 <text x="774" y="919" class="big" text-anchor="middle">48</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#b280df" stroke-width="36" pathLength="960" stroke-dasharray="46.6 913.4" stroke-dashoffset="-528" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#b280df" stroke-width="36" pathLength="1008" stroke-dasharray="46.6 961.4" stroke-dashoffset="-528" transform="rotate(-90 185 283)"/>
 <rect x="360" y="958" width="476" height="61" rx="13" class="a"/>
 <text x="522" y="996" class="bold" text-anchor="middle">Recovery</text>
 <text x="774" y="997" class="big" text-anchor="middle">48</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#419daf" stroke-width="36" pathLength="960" stroke-dasharray="46.6 913.4" stroke-dashoffset="-576" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#419daf" stroke-width="36" pathLength="1008" stroke-dasharray="46.6 961.4" stroke-dashoffset="-576" transform="rotate(-90 185 283)"/>
 <rect x="360" y="1036" width="476" height="61" rx="13" class="a"/>
 <text x="522" y="1074" class="bold" text-anchor="middle">Identity</text>
 <text x="774" y="1075" class="big" text-anchor="middle">48</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#d98751" stroke-width="36" pathLength="960" stroke-dasharray="46.6 913.4" stroke-dashoffset="-624" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#d98751" stroke-width="36" pathLength="1008" stroke-dasharray="46.6 961.4" stroke-dashoffset="-624" transform="rotate(-90 185 283)"/>
 <rect x="360" y="1114" width="476" height="61" rx="13" class="a"/>
 <text x="522" y="1152" class="bold" text-anchor="middle">Workspace</text>
 <text x="774" y="1153" class="big" text-anchor="middle">48</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#6f91ec" stroke-width="36" pathLength="960" stroke-dasharray="46.6 913.4" stroke-dashoffset="-672" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#6f91ec" stroke-width="36" pathLength="1008" stroke-dasharray="46.6 961.4" stroke-dashoffset="-672" transform="rotate(-90 185 283)"/>
 <rect x="360" y="1192" width="476" height="61" rx="13" class="a"/>
 <text x="522" y="1230" class="bold" text-anchor="middle">Sessions</text>
 <text x="774" y="1231" class="big" text-anchor="middle">48</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#20ad99" stroke-width="36" pathLength="960" stroke-dasharray="46.6 913.4" stroke-dashoffset="-720" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#20ad99" stroke-width="36" pathLength="1008" stroke-dasharray="46.6 961.4" stroke-dashoffset="-720" transform="rotate(-90 185 283)"/>
 <rect x="360" y="1270" width="476" height="61" rx="13" class="a"/>
 <text x="522" y="1308" class="bold" text-anchor="middle">Projects</text>
 <text x="774" y="1309" class="big" text-anchor="middle">48</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#df875c" stroke-width="36" pathLength="960" stroke-dasharray="46.6 913.4" stroke-dashoffset="-768" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#df875c" stroke-width="36" pathLength="1008" stroke-dasharray="46.6 961.4" stroke-dashoffset="-768" transform="rotate(-90 185 283)"/>
 <rect x="360" y="1348" width="476" height="61" rx="13" class="a"/>
 <text x="522" y="1386" class="bold" text-anchor="middle">Environments</text>
 <text x="774" y="1387" class="big" text-anchor="middle">48</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#48a7ba" stroke-width="36" pathLength="960" stroke-dasharray="46.6 913.4" stroke-dashoffset="-816" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#48a7ba" stroke-width="36" pathLength="1008" stroke-dasharray="46.6 961.4" stroke-dashoffset="-816" transform="rotate(-90 185 283)"/>
 <rect x="360" y="1426" width="476" height="61" rx="13" class="a"/>
 <text x="522" y="1464" class="bold" text-anchor="middle">Quality</text>
 <text x="774" y="1465" class="big" text-anchor="middle">48</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#bc81d1" stroke-width="36" pathLength="960" stroke-dasharray="46.6 913.4" stroke-dashoffset="-864" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#bc81d1" stroke-width="36" pathLength="1008" stroke-dasharray="46.6 961.4" stroke-dashoffset="-864" transform="rotate(-90 185 283)"/>
 <rect x="360" y="1504" width="476" height="61" rx="13" class="a"/>
 <text x="522" y="1542" class="bold" text-anchor="middle">Delivery</text>
 <text x="774" y="1543" class="big" text-anchor="middle">48</text>
-<circle cx="185" cy="283" r="115" fill="none" stroke="#23a791" stroke-width="36" pathLength="960" stroke-dasharray="46.6 913.4" stroke-dashoffset="-912" transform="rotate(-90 185 283)"/>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#23a791" stroke-width="36" pathLength="1008" stroke-dasharray="46.6 961.4" stroke-dashoffset="-912" transform="rotate(-90 185 283)"/>
 <rect x="360" y="1582" width="476" height="61" rx="13" class="a"/>
 <text x="522" y="1620" class="bold" text-anchor="middle">Infrastructure</text>
 <text x="774" y="1621" class="big" text-anchor="middle">48</text>
-<text x="185" y="280" class="big" text-anchor="middle">960</text>
+<circle cx="185" cy="283" r="115" fill="none" stroke="#d67939" stroke-width="36" pathLength="1008" stroke-dasharray="46.6 961.4" stroke-dashoffset="-960" transform="rotate(-90 185 283)"/>
+<rect x="360" y="1660" width="476" height="61" rx="13" class="a"/>
+<text x="522" y="1698" class="bold" text-anchor="middle">Interaction</text>
+<text x="774" y="1699" class="big" text-anchor="middle">48</text>
+<text x="185" y="280" class="big" text-anchor="middle">1008</text>
 <text x="185" y="307" class="small" text-anchor="middle">Registry views</text>
-<text x="450" y="1683" class="small" text-anchor="middle">INF-01–48 reuse identity, policy and operation evidence.</text>
+<text x="450" y="1761" class="small" text-anchor="middle">INT-01–48 project scoped sessions, actions and proof.</text>
 </svg>
