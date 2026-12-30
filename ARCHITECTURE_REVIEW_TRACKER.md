@@ -6,11 +6,11 @@
 
 | Inventory | Count | Meaning |
 |---|---:|---|
-| [Reviewed topics](#reviewed-topics) | 58 | 48 design topics under 23 decisions and ten engineering practices. Multiple topics can share a decision. |
-| [Review queue](#review-queue) | 60 | 32 partial, 15 dedicated, three proposals and ten final audits. These are suggested reviews, with no implied approval to build. |
+| [Reviewed topics](#reviewed-topics) | 68 | 58 baseline topics plus 10 cross-domain reviews. Review status is independent of implementation. |
+| [Review queue](#review-queue) | 50 | Remaining from the original P01–60 queue. |
 | [Decisions and qualification](#decisions-and-qualification) | 16 | Cross-cutting follow-ups, including one settled selection. These overlap the inventory and do not add to its totals. |
 
-**Next suggested review · P01, cost and budget intelligence.** Start with [model usage](docs/diwan/ai-economics.md), [supervisor limits](docs/diwan/controls.md) and [infrastructure costs](docs/diwan/infrastructure-intelligence.md). Walk one delegated task through simultaneous reservations, a provider timeout and a delayed invoice. Decide who owns the ledger and when another agent may spend the remaining budget.
+**Next review** · P11
 
 ## What exists today
 
@@ -110,6 +110,21 @@ Follow the topic link for details and the [evidence map](#evidence-map) for expe
 | R57 | [Benchmark governance](docs/diwan/delivery.md) | Distinguish target budgets from measurements. Record fixtures, controls, failures and rollback before promotion. | DIW-1016 |
 | R58 | [Documentation and visual standards](docs/diwan/visuals/README.md) | Maintain diagrams and worked examples with the text. Label simulations separately from measured behavior. | DIW-1016 |
 
+### Intelligence, economics and agents
+
+| ID | Review | Accepted control | Decision |
+|---|---|---|---|
+| R59 | [P01 · Cost management, FinOps, token economics and budget intelligence](docs/diwan/review-intelligence.md#p01) | Commit plan revision, hold and dispatch intent together under a leadership epoch. | [ADR-0056](docs/adr/0056-review-intelligence.md) |
+| R60 | [P02 · Agent intelligence, learning and continuous improvement](docs/diwan/review-intelligence.md#p02) | Promote a sanitized method from verified outcomes through candidate, isolated replay, reviewer approval and limited release. | [ADR-0056](docs/adr/0056-review-intelligence.md) |
+| R61 | [P03 · Agent performance, evaluation and leaderboards](docs/diwan/review-intelligence.md#p03) | Compare matched task families, difficulty, budgets and tool access on held-out fixtures. | [ADR-0056](docs/adr/0056-review-intelligence.md) |
+| R62 | [P04 · Agent creation, configuration and personality](docs/diwan/review-intelligence.md#p04) | Instantiate an immutable template revision into a fresh identity. | [ADR-0056](docs/adr/0056-review-intelligence.md) |
+| R63 | [P05 · Prompt engineering, prompt registry and versioning](docs/diwan/review-intelligence.md#p05) | Store typed variables, locale, provenance, digest and tests per revision. | [ADR-0056](docs/adr/0056-review-intelligence.md) |
+| R64 | [P06 · Multi-agent communication, negotiation and consensus](docs/diwan/review-intelligence.md#p06) | Exchange correlated proposals with task revision, dependencies, lease epoch, expiry and cost. | [ADR-0056](docs/adr/0056-review-intelligence.md) |
+| R65 | [P07 · Planning, reasoning and problem-solving strategies](docs/diwan/review-intelligence.md#p07) | Use deterministic steps for known procedures and a bounded planner for new dependencies. | [ADR-0056](docs/adr/0056-review-intelligence.md) |
+| R66 | [P08 · Human-in-the-loop, feedback and intervention](docs/diwan/review-intelligence.md#p08) | Separate pause, stop, correction and approval. | [ADR-0056](docs/adr/0056-review-intelligence.md) |
+| R67 | [P09 · Knowledge retrieval, RAG, embeddings and semantic search](docs/diwan/review-intelligence.md#p09) | Authorize candidates before lexical, vector and graph search. | [ADR-0056](docs/adr/0056-review-intelligence.md) |
+| R68 | [P10 · Local AI, GPU, inference and model management](docs/diwan/review-intelligence.md#p10) | Validate license, source, digest and storage before staging weights. | [ADR-0056](docs/adr/0056-review-intelligence.md) |
+
 ## Evidence map
 
 The [roadmap](docs/15-roadmap-and-tasks.md#active-direction) owns task status. DIW-1016 records the architecture. Related tasks below track specific work and do not certify an entire decision. The [visual guide](docs/diwan/visuals/README.md) at the review baseline includes 215 illustrations and 20 interactive examples. The [registry catalogue](docs/diwan/registries.md) covers 1,056 logical views. Consult each domain contract for profiles, features and budgets.
@@ -139,27 +154,13 @@ The [roadmap](docs/15-roadmap-and-tasks.md#active-direction) owns task status. D
 | [ADR-0053](docs/adr/0053-infrastructure.md) | DIW-1032 | [Infrastructure](docs/diwan/visuals/README.md#try-the-infrastructure-examples) | [Benchmarks](docs/diwan/infrastructure-benchmarks.md) · [Gates](docs/diwan/delivery.md#infrastructure-evidence-across-gates) |
 | [ADR-0054](docs/adr/0054-interaction.md) | DIW-1033 | [Interaction](docs/diwan/visuals/README.md#try-the-interaction-examples) | [Benchmarks](docs/diwan/interaction-benchmarks.md) · [Gates](docs/diwan/delivery.md#interaction-evidence-across-gates) |
 | [ADR-0055](docs/adr/0055-workflows.md) | DIW-1034 | [Workflow](docs/diwan/visuals/README.md#try-the-workflow-examples) | [Benchmarks](docs/diwan/workflow-benchmarks.md) · [Gates](docs/diwan/delivery.md#workflow-evidence-across-gates) |
+| [ADR-0056](docs/adr/0056-review-intelligence.md) | DIW-1035 | [Intelligence, economics and agents](docs/diwan/review-intelligence.md) | [Fixtures](docs/diwan/review-intelligence.md#verification-matrix) |
 
 ## Review queue
 
 **Partial** means a related contract exists and the question needs cross-domain review. **Dedicated** means a focused review is outstanding even where earlier specifications exist. **Proposal** requires a scope decision first. **Audit** checks the combined design before release. The final column proposes evidence to collect. No results are claimed. R references point to the reviewed topics above.
 
 The first ten are in suggested order. Independent experiments can proceed alongside review after task approval. Pair P01 with the Rust baseline, P02 with GPUI, P03 with the workflow comparison, P05 with database fixtures, P06 with transfer tests and P10 with endurance measurements.
-
-### Intelligence, economics and agents
-
-| ID | Review | Status | Starting point | Open question | Suggested evidence |
-|---|---|---|---|---|---|
-| P01 | Cost management, FinOps, token economics and budget intelligence | Partial | R07/R12 | Who reserves shared spend across projects, providers and concurrent retries? | Reconcile a timeout, late invoice, cache hit and duplicate charge against one cap. |
-| P02 | Agent intelligence, learning and continuous improvement | Partial | R02/R03 | Which feedback may become durable knowledge and who can reverse it? | Retract a bad lesson without exposing private examples. |
-| P03 | Agent performance, evaluation and leaderboards | Partial | [Spec](docs/platform/agent-performance.md) | How are quality, latency and cost normalized across tasks? | Compare blind reruns and flag small samples or manipulated scores. |
-| P04 | Agent creation, configuration and personality | Partial | R03/R24 | Which settings inherit from a template and which belong to the owner? | Clone, edit and retire an agent without inheriting secrets. |
-| P05 | Prompt engineering, prompt registry and versioning | Partial | R13/R14 | How are prompts composed, reviewed, pinned and rolled back? | Reproduce a run with a previous prompt and capture redacted differences. |
-| P06 | Multi-agent communication, negotiation and consensus | Partial | R06/R16 | Who resolves contradictory assignments and deadlocks? | Partition peers and converge on one authorized assignment. |
-| P07 | Planning, reasoning and problem-solving strategies | Partial | R06/R46 | When should a plan split, replan or terminate? | Invalidate a dependency mid-run and preserve valid completed work. |
-| P08 | Human-in-the-loop, feedback and intervention | Partial | R07/R31 | How do pause, correction, delegation and expiry interact? | Race an expired approval against a user takeover. |
-| P09 | Knowledge retrieval, RAG, embeddings and semantic search | Partial | [Spec](docs/platform/knowledge-and-retrieval.md) | How are retrieval quality, index freshness and embedding upgrades evaluated? | Measure multilingual recall and revoked-source exclusion after reindexing. |
-| P10 | Local AI, GPU, inference and model management | Partial | R09/R12 | How are model downloads, placement, eviction and offline fallback controlled? | Run under memory pressure with no permitted cloud fallback. |
 
 ### Workspace tools and authoring
 
@@ -293,3 +294,4 @@ The review author maintains this file in the same PR as every new, revised, defe
 | Date | Owner or task | Scope and outcome | Source |
 |---|---|---|---|
 | 2026-12-30 | DIW-1016 | Baseline inventory of R01–58, P01–60 and Q01–16 through ADR-0055. This date records consolidation, not the dates of individual decisions. | [PR #177](https://github.com/nasraldin/diwan/pull/177) · [source revision](https://github.com/nasraldin/diwan/tree/12a41e61801be697880ccc020e432c89835deb9f) |
+| 2026-12-30 | DIW-1016 | P01–P10 → R59–R68 · [Accepted design](docs/diwan/review-intelligence.md) · DIW-1035 pending | [PR #177](https://github.com/nasraldin/diwan/pull/177) |

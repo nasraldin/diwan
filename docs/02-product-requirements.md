@@ -412,6 +412,16 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 | FR-521 | [Backend experiment](diwan/workflow-benchmarks.md) | Disqualify unsafe candidates before weighted comparison. | G4 |
 | FR-522 | [Workflow performance](diwan/workflow-benchmarks.md) | Measure 21 objectives and 18 campaigns including 90 days. | G6 |
 | FR-523 | [Workflow safety](diwan/workflow-benchmarks.md) | Inject 24 failures and verify protected recovery. | G6 |
+| FR-524 | [Cost management, FinOps, token economics and budget intelligence](diwan/review-intelligence.md#p01) | Reconcile a timeout, late invoice, cache hit and duplicate charge against one cap. | G3 |
+| FR-525 | [Agent intelligence, learning and continuous improvement](diwan/review-intelligence.md#p02) | Retract a bad lesson without exposing private examples. | G5 |
+| FR-526 | [Agent performance, evaluation and leaderboards](diwan/review-intelligence.md#p03) | Compare blind reruns and flag small samples or manipulated scores. | G5 |
+| FR-527 | [Agent creation, configuration and personality](diwan/review-intelligence.md#p04) | Clone, edit and retire an agent without inheriting secrets. | G1 |
+| FR-528 | [Prompt engineering, prompt registry and versioning](diwan/review-intelligence.md#p05) | Reproduce a run with a previous prompt and capture redacted differences. | G5 |
+| FR-529 | [Multi-agent communication, negotiation and consensus](diwan/review-intelligence.md#p06) | Partition peers and converge on one authorized assignment. | G5 |
+| FR-530 | [Planning, reasoning and problem-solving strategies](diwan/review-intelligence.md#p07) | Invalidate a dependency mid-run and preserve valid completed work. | G4 |
+| FR-531 | [Human-in-the-loop, feedback and intervention](diwan/review-intelligence.md#p08) | Race an expired approval against a user takeover. | G3 |
+| FR-532 | [Knowledge retrieval, RAG, embeddings and semantic search](diwan/review-intelligence.md#p09) | Measure multilingual recall and revoked-source exclusion after reindexing. | G5 |
+| FR-533 | [Local AI, GPU, inference and model management](diwan/review-intelligence.md#p10) | Run under memory pressure with no permitted cloud fallback. | G4 |
 
 ## 1. Scope and delivery
 

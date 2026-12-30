@@ -6,6 +6,8 @@ A project should keep moving when a contributor leaves, a laptop sleeps or a pro
 
 [Review tracker](../../ARCHITECTURE_REVIEW_TRACKER.md) · Reviewed topics, remaining questions and qualification gates.
 
+[Cross-domain review decisions and fixtures](reviews.md)
+
 ## Start with one task
 
 [Visual guide with 215 illustrated examples](visuals/README.md) · [Try the bilingual Posta simulation](visuals/README.md#try-the-posta-example)
