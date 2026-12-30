@@ -1,8 +1,55 @@
 # Visual guide to Diwan
 
-[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–523
+[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–583
 
 Examples use synthetic data except for explicitly labeled exploratory timings. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
+
+## Try the cross-domain examples
+
+Open [reviews.html](reviews.html) offline. Switch language and theme without losing input. All decisions are synthetic. The six panels correspond to the illustrated cases below.
+
+1. Increase the first reservation from $40 to $55. The $50 available cannot cover it. Reset and verify a $32 final bill leaves $18.
+2. Bring the edited revision up to date, then revoke the grant. A matching revision alone cannot authorize a save.
+3. Deliver several copies of a reply, then expire the binding. Compare accepted decisions with callback count.
+4. Test offline approval and then reconnect with a stale revision. Only a refreshed authorized action is eligible.
+5. Expire the commercial term and deny the user grant independently. Compare new work with authorized export.
+6. Compare confirmed, unknown and proven absent outcomes. Lose the current lease before retrying.
+
+### [A delayed model invoice](../review-intelligence.md)
+
+![Available for ordinary work · $300 cap · $45 protected](review-intelligence.svg)
+
+A second $40 request waits. A duplicate receipt has no effect.
+
+### [One workbook, two revisions](../review-tools.md)
+
+![The owning device checks scope and version at each boundary](review-tools.svg)
+
+The original stays intact until the owner accepts a matching write.
+
+### [One decision across channels](../review-connections.md)
+
+![One inbox record · three delivery routes · one accepted answer](review-connections.svg)
+
+A delivery receipt acknowledges transport. Authority records the decision.
+
+### [Continue a session on another device](../review-clients.md)
+
+![A resource reference travels between clients. Permissions stay scoped.](review-clients.svg)
+
+A different layout can preserve selection by item ID and discard stale actions.
+
+### [Disconnected renewal](../review-governance.md)
+
+![Community remains usable throughout commercial entitlement changes](review-governance.svg)
+
+A license cannot supply a missing grant. A downgrade cannot remove a hold.
+
+### [The reply was lost](../review-integration.md)
+
+![Recovery of one external effect across two devices](review-integration.svg)
+
+Even after restore, a late response from lease 7 cannot authorize another send.
 
 ## Try the Posta example
 

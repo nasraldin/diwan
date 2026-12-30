@@ -91,7 +91,7 @@ flowchart LR
 - A model saying a requirement is done changes nothing without linked evidence.
 - The specification is readable and complete in the repository with Diwan absent.
 
-## Open decisions
+## Decisions from the cross-domain review
 
 Settled for the [target design](../diwan/review-tools.md#p18). Keep one configurable folder per project. Use FR identifiers in headings or tables and list acceptance criteria.
 

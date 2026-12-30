@@ -202,7 +202,7 @@ Follow the topic link for details and the [evidence map](#evidence-map) for expe
 
 ## Evidence map
 
-The [roadmap](docs/15-roadmap-and-tasks.md#active-direction) owns task status. DIW-1016 records the architecture. Related tasks below track specific work and do not certify an entire decision. The [visual guide](docs/diwan/visuals/README.md) at the review baseline includes 215 illustrations and 20 interactive examples. The [registry catalogue](docs/diwan/registries.md) covers 1,056 logical views. Consult each domain contract for profiles, features and budgets.
+The [roadmap](docs/15-roadmap-and-tasks.md#active-direction) owns task status. DIW-1016 records the architecture. Related tasks below track specific work and do not certify an entire decision. The [visual guide](docs/diwan/visuals/README.md) includes 221 illustrations and 21 offline labs, including the [six new scenarios](docs/diwan/visuals/README.md#try-the-cross-domain-examples). The [registry catalogue](docs/diwan/registries.md) covers 1,056 logical views. Consult each domain contract for profiles, features and budgets.
 
 | Decision | Related work | Walkthrough | Required proof |
 |---|---|---|---|

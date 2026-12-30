@@ -4,6 +4,10 @@
 
 Review P01 means the cost review here. Historical platform plan P01 has a different namespace. Use the FR number for joins, the R number for review history and the DIW key for delivery. Each linked decision covers ten separately testable contracts, without creating ten services or new copies of the [registry catalogue](registries.md).
 
+[Six bilingual offline simulations](visuals/README.md#try-the-cross-domain-examples) · [Ownership matrix](review-ownership.md)
+
+Each fixture lists the minimum scenario-specific fields to vary alongside the shared envelope. These are test inputs, not new public schemas. Registry links identify views to inspect. Authority stays with the owning service.
+
 ## Qualification protocol
 
 1. Pin input revision, seeded dataset, calendar, device class, OS and provider fixtures. Run a clean control and a candidate with the same permissions and budgets. Use a disposable tenant and simulated external services. Never replay production writes for comparison.

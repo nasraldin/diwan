@@ -75,7 +75,7 @@ flowchart LR
 - A code host review comment appears in Diwan and a reply appears on the host once.
 - Markup in a comment cannot run or change the page.
 
-## Open decisions
+## Decisions from the cross-domain review
 
 Settled for the [target design](../diwan/review-connections.md#p28). Use the same discussion model for private owner notes. Defer reactions and rich formatting.
 

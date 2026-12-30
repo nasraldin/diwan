@@ -707,3 +707,13 @@ test("Workflow lab ships intact with seven offline simulations", () => {
     /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
   );
 });
+
+test("Review lab ships intact, bilingual and offline", () => {
+  const lab = read("reviews-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/reviews.html", "utf8"));
+  for (const id of ["P01", "P11", "P22", "P40", "P42", "P58"]) {
+    assert.ok(lab.includes(id));
+  }
+  assert.ok(lab.includes("ستة قرارات تحت الضغط"));
+  assert.doesNotMatch(lab, /<script[^>]*src=|https?:\/\/|fetch\(|localStorage/i);
+});

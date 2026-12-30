@@ -73,7 +73,7 @@ flowchart LR
 - A forecast names the capacity it assumed.
 - A size suggestion cites the finished items it came from.
 
-## Open decisions
+## Decisions from the cross-domain review
 
 Settled for the [target design](../diwan/review-connections.md#p30). Require at least 20 comparable completed items and show the 50th, 85th and 95th percentiles.
 

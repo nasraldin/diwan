@@ -66,6 +66,8 @@ The [visual guide](docs/diwan/visuals/README.md) adds eleven editable SVG illust
 
 ## Evidence
 
+The [cross-domain series](docs/diwan/reviews.md) connects P01–60 to R59–118, FR-524–583, six decisions and six proposed qualification tasks. The [name audit](docs/diwan/review-ownership.md) resolves 69 recurring labels across 1,056 logical IDs. The two cross-domain governance tests verify traceability and mapping. Chromium checks exercised six offline scenarios at 360, 820 and 1280 pixels in Arabic and English, light and dark. All six new SVGs passed label bounds checks. These are documentation fixtures. Product measurements and G0–G6 qualification remain open.
+
 Checked security simulations in local Chromium at 360 and 820 pixels, in Arabic and English, with light and dark themes. Require actual enforcement fixtures before unattended rollout.
 
 The lab passed local Chromium interaction checks at 360 and 820 pixels in English and Arabic under both themes. Site lint and 47 site tests passed. The previews use synthetic example data.

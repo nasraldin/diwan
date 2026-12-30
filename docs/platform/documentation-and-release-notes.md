@@ -84,7 +84,7 @@ flowchart LR
 - A draft sentence with no change-log entry is rejected.
 - Notes are produced in English and Arabic from the same change log.
 
-## Open decisions
+## Decisions from the cross-domain review
 
 Settled for the [target design](../diwan/review-tools.md#p19). Publish the same reviewed manifest to the repository changelog and release record. Use added, changed, fixed, security and removed.
 

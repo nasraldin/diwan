@@ -54,7 +54,14 @@ test("each cross-domain decision has a tracker entry, matching requirement, proo
         ),
         fr,
       );
-      assert.ok(content.includes("**Failure and recovery.**"), tag);
+      for (const field of [
+        "Registry links",
+        "Fixture fields",
+        "Failure and recovery",
+        "Additional test",
+      ]) {
+        assert.ok(content.includes("**" + field + ".**"), tag + " " + field);
+      }
       assert.ok(content.includes("**Acceptance.** " + requirement[0].split(" | ")[2]), fr);
     }
   }

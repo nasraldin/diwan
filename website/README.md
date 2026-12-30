@@ -187,3 +187,5 @@ The build copies [the infrastructure lab](../docs/diwan/visuals/infrastructure.h
 The build copies [the interaction lab](../docs/diwan/visuals/interaction.html) to `interaction-lab.html`. Nine offline simulations include a lost Save response, exclusive takeover and independent verification.
 
 The build copies [the workflow lab](../docs/diwan/visuals/workflow.html) to `workflow-lab.html`. Seven offline simulations cover scheduling, effects, approvals and engine qualification.
+
+The build copies [the cross-domain review lab](../docs/diwan/visuals/reviews.html) to `reviews-lab.html`. Six offline scenarios cover cost, file revisions, replies, handoff, licensing and recovery.
