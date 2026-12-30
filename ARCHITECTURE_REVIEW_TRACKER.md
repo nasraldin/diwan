@@ -6,11 +6,11 @@
 
 | Inventory | Count | Meaning |
 |---|---:|---|
-| [Reviewed topics](#reviewed-topics) | 88 | 58 baseline topics plus 30 cross-domain reviews. Review status is independent of implementation. |
-| [Review queue](#review-queue) | 30 | Remaining from the original P01–60 queue. |
+| [Reviewed topics](#reviewed-topics) | 98 | 58 baseline topics plus 40 cross-domain reviews. Review status is independent of implementation. |
+| [Review queue](#review-queue) | 20 | Remaining from the original P01–60 queue. |
 | [Decisions and qualification](#decisions-and-qualification) | 16 | Cross-cutting follow-ups, including one settled selection. These overlap the inventory and do not add to its totals. |
 
-**Next review** · P31
+**Next review** · P41
 
 ## What exists today
 
@@ -155,6 +155,21 @@ Follow the topic link for details and the [evidence map](#evidence-map) for expe
 | R87 | [P29 · Calendar, meetings and time management](docs/diwan/review-connections.md#p29) | Accept optional read-only free/busy windows by default after consent. | [ADR-0058](docs/adr/0058-review-connections.md) |
 | R88 | [P30 · Reports, dashboards and business intelligence](docs/diwan/review-connections.md#p30) | Version metric definitions, denominator, source watermark, time zone and exclusions. | [ADR-0058](docs/adr/0058-review-connections.md) |
 
+### Clients and experience
+
+| ID | Review | Accepted control | Decision |
+|---|---|---|---|
+| R89 | [P31 · Desktop application and native OS integration](docs/diwan/review-clients.md#p31) | Use GPUI behind a platform adapter for windows, tray, shortcuts, notifications and secure storage. | [ADR-0059](docs/adr/0059-review-clients.md) |
+| R90 | [P32 · Web application and remote access](docs/diwan/review-clients.md#p32) | Use React and TypeScript over the same versioned command and event interfaces. | [ADR-0059](docs/adr/0059-review-clients.md) |
+| R91 | [P33 · iOS, iPadOS and mobile companion](docs/diwan/review-clients.md#p33) | Use SwiftUI after release one. | [ADR-0059](docs/adr/0059-review-clients.md) |
+| R92 | [P34 · Android and tablet architecture](docs/diwan/review-clients.md#p34) | Keep native delivery on hold under [release scope](../adr/0031-release-1-scope.md). | [ADR-0059](docs/adr/0059-review-clients.md) |
+| R93 | [P35 · Diwan Notch, floating assistant and quick access](docs/diwan/review-clients.md#p35) | Retain the independent lifetime of ADR-0030 under [ADR-0033](../adr/0033-diwan.md). | [ADR-0059](docs/adr/0059-review-clients.md) |
+| R94 | [P36 · Settings, preferences and configuration center](docs/diwan/review-clients.md#p36) | Declare type, owner, scope, default and restart impact per setting. | [ADR-0059](docs/adr/0059-review-clients.md) |
+| R95 | [P37 · Onboarding, setup wizard and first run](docs/diwan/review-clients.md#p37) | Offer create local, host or join existing service. | [ADR-0059](docs/adr/0059-review-clients.md) |
+| R96 | [P38 · Accessibility, internationalization and RTL](docs/diwan/review-clients.md#p38) | Require named roles, logical focus order, visible focus, reduced motion, keyboard access, high contrast and text scaling. | [ADR-0059](docs/adr/0059-review-clients.md) |
+| R97 | [P39 · Design identity, branding and iconography](docs/diwan/review-clients.md#p39) | Use [repository assets](../../brand/README.md) and semantic tokens for the Diwan name, glyph, typography, focus and status. | [ADR-0059](docs/adr/0059-review-clients.md) |
+| R98 | [P40 · Client feature parity and adaptive UX](docs/diwan/review-clients.md#p40) | Maintain the matrix above per negotiated client capability. | [ADR-0059](docs/adr/0059-review-clients.md) |
+
 ## Evidence map
 
 The [roadmap](docs/15-roadmap-and-tasks.md#active-direction) owns task status. DIW-1016 records the architecture. Related tasks below track specific work and do not certify an entire decision. The [visual guide](docs/diwan/visuals/README.md) at the review baseline includes 215 illustrations and 20 interactive examples. The [registry catalogue](docs/diwan/registries.md) covers 1,056 logical views. Consult each domain contract for profiles, features and budgets.
@@ -187,27 +202,13 @@ The [roadmap](docs/15-roadmap-and-tasks.md#active-direction) owns task status. D
 | [ADR-0056](docs/adr/0056-review-intelligence.md) | DIW-1035 | [Intelligence, economics and agents](docs/diwan/review-intelligence.md) | [Fixtures](docs/diwan/review-intelligence.md#verification-matrix) |
 | [ADR-0057](docs/adr/0057-review-tools.md) | DIW-1036 | [Workspace tools and authoring](docs/diwan/review-tools.md) | [Fixtures](docs/diwan/review-tools.md#verification-matrix) |
 | [ADR-0058](docs/adr/0058-review-connections.md) | DIW-1037 | [Communication and integrations](docs/diwan/review-connections.md) | [Fixtures](docs/diwan/review-connections.md#verification-matrix) |
+| [ADR-0059](docs/adr/0059-review-clients.md) | DIW-1038 | [Clients and experience](docs/diwan/review-clients.md) | [Fixtures](docs/diwan/review-clients.md#verification-matrix) |
 
 ## Review queue
 
 **Partial** means a related contract exists and the question needs cross-domain review. **Dedicated** means a focused review is outstanding even where earlier specifications exist. **Proposal** requires a scope decision first. **Audit** checks the combined design before release. The final column proposes evidence to collect. No results are claimed. R references point to the reviewed topics above.
 
 The first ten are in suggested order. Independent experiments can proceed alongside review after task approval. Pair P01 with the Rust baseline, P02 with GPUI, P03 with the workflow comparison, P05 with database fixtures, P06 with transfer tests and P10 with endurance measurements.
-
-### Clients and experience
-
-| ID | Review | Status | Starting point | Open question | Suggested evidence |
-|---|---|---|---|---|---|
-| P31 | Desktop application and native OS integration | Partial | [Spec](docs/platform/desktop-shell.md) | Which window, tray, shortcut and sleep behaviors are platform-specific? | Resume active work on all three systems and test keyboard focus. |
-| P32 | Web application and remote access | Dedicated | R15/R25 | Which browser capabilities and session limits apply remotely? | Reconnect through a proxy after revocation and client upgrade. |
-| P33 | iOS, iPadOS and mobile companion | Dedicated | R31/R32 | What can be viewed, approved or resumed in the background? | Recover after suspension and reject expired push actions. |
-| P34 | Android and tablet architecture | Dedicated | R31/R32 | How do adaptive panes, background limits and offline actions interact? | Rotate, suspend and reconnect a tablet during handoff. |
-| P35 | Diwan Notch, floating assistant and quick access | Dedicated | R25/R26 | Which surfaces may float and what stays hidden? | Check screen sharing, focus restoration and unsupported displays. |
-| P36 | Settings, preferences and configuration center | Partial | [Spec](docs/platform/settings.md) | How are user, device, project and organization overrides resolved? | Explain a locked value and restore defaults across devices. |
-| P37 | Onboarding, setup wizard and first run | Partial | R05/R19 | How are interrupted setup and optional components explained? | Resume an offline Personal Lite install and opt into Neo4j. |
-| P38 | Accessibility, internationalization and RTL | Partial | R26/R28 | Which accessibility criteria apply to every shell and extension? | Complete approvals with keyboard and screen reader in Arabic and English. |
-| P39 | Design identity, branding and iconography | Dedicated | [Spec](docs/platform/design-handoff.md) | Which assets and tokens define the product across clients? | Check legibility, contrast and icon variants at native sizes. |
-| P40 | Client feature parity and adaptive UX | Partial | [Spec](docs/platform/app-shells.md) | Which capabilities are required, conditional or unsupported per client? | Map one end-to-end task to each client and expose gaps. |
 
 ### Administration and ecosystem
 
@@ -299,3 +300,4 @@ The review author maintains this file in the same PR as every new, revised, defe
 | 2026-12-30 | DIW-1016 | P01–P10 → R59–R68 · [Accepted design](docs/diwan/review-intelligence.md) · DIW-1035 pending | [PR #177](https://github.com/nasraldin/diwan/pull/177) |
 | 2026-12-30 | DIW-1016 | P11–P20 → R69–R78 · [Accepted design](docs/diwan/review-tools.md) · DIW-1036 pending | [PR #177](https://github.com/nasraldin/diwan/pull/177) |
 | 2026-12-30 | DIW-1016 | P21–P30 → R79–R88 · [Accepted design](docs/diwan/review-connections.md) · DIW-1037 pending | [PR #177](https://github.com/nasraldin/diwan/pull/177) |
+| 2026-12-30 | DIW-1016 | P31–P40 → R89–R98 · [Accepted design](docs/diwan/review-clients.md) · DIW-1038 pending | [PR #177](https://github.com/nasraldin/diwan/pull/177) |

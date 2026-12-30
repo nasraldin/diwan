@@ -442,6 +442,16 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 | FR-551 | [Real-time human collaboration and discussions](diwan/review-connections.md#p28) | Reconnect offline participants after membership changes. | G3 |
 | FR-552 | [Calendar, meetings and time management](diwan/review-connections.md#p29) | Reschedule across daylight saving changes without leaking private events. | G3 |
 | FR-553 | [Reports, dashboards and business intelligence](diwan/review-connections.md#p30) | Reconcile a filtered dashboard with its underlying authorized records. | G5 |
+| FR-554 | [Desktop application and native OS integration](diwan/review-clients.md#p31) | Resume active work on all three systems and test keyboard focus. | G2 |
+| FR-555 | [Web application and remote access](diwan/review-clients.md#p32) | Reconnect through a proxy after revocation and client upgrade. | G2 |
+| FR-556 | [iOS, iPadOS and mobile companion](diwan/review-clients.md#p33) | Recover after suspension and reject expired push actions. | G2 |
+| FR-557 | [Android and tablet architecture](diwan/review-clients.md#p34) | Rotate, suspend and reconnect a tablet during handoff. | G2 |
+| FR-558 | [Diwan Notch, floating assistant and quick access](diwan/review-clients.md#p35) | Check screen sharing, focus restoration and unsupported displays. | G2 |
+| FR-559 | [Settings, preferences and configuration center](diwan/review-clients.md#p36) | Explain a locked value and restore defaults across devices. | G2 |
+| FR-560 | [Onboarding, setup wizard and first run](diwan/review-clients.md#p37) | Resume an offline Personal Lite install and opt into Neo4j. | G2 |
+| FR-561 | [Accessibility, internationalization and RTL](diwan/review-clients.md#p38) | Complete approvals with keyboard and screen reader in Arabic and English. | G2 |
+| FR-562 | [Design identity, branding and iconography](diwan/review-clients.md#p39) | Check legibility, contrast and icon variants at native sizes. | G2 |
+| FR-563 | [Client feature parity and adaptive UX](diwan/review-clients.md#p40) | Map one end-to-end task to each client and expose gaps. | G2 |
 
 ## 1. Scope and delivery
 

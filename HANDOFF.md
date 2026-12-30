@@ -2,6 +2,8 @@
 
 ## Done
 
+[ADR-0059](docs/adr/0059-review-clients.md) · P31–P40 reviewed. DIW-1038 remains proposed. Keep Majlis as default and approval, stop, identity and recovery accessible across renderers, locales and custom layouts.
+
 [ADR-0058](docs/adr/0058-review-connections.md) · P21–P30 reviewed. DIW-1037 remains proposed. Separate notification delivery from decisions, map external authority per field and reconcile duplicate callbacks.
 
 [ADR-0057](docs/adr/0057-review-tools.md) · P11–P20 reviewed. DIW-1036 remains proposed. Resolve files at origin, sandbox previews and require expected revisions on writes.
