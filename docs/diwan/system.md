@@ -1,5 +1,7 @@
 # System boundaries
 
+[Infrastructure operations](infrastructure.md) · Distinguish external fleet operations from task sandboxes and host budgeting.
+
 [Project delivery](devops.md) · Separate project stages from build sandboxes and installation of Diwan.
 
 [Quality target](quality.md) · Preserve independent verification across transfers, authorship changes and reviewer assignments.

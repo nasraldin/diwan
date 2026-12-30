@@ -1,5 +1,7 @@
 # Workspace operations, scenes and routing
 
+[Infrastructure operations](infrastructure-operations.md) · Use one scoped projection across layouts.
+
 [Project delivery](devops-operations.md) · Use one scoped deployment projection across styles.
 
 [Quality target](quality-operations.md) · Apply six quality profiles subject to evidence floors and authority.

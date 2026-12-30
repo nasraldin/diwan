@@ -1,5 +1,7 @@
 # Rollout health, incident response and recovery
 
+[Infrastructure operations](infrastructure-intelligence.md) · Correlate service signals and capacity across deployments.
+
 [Delivery Engine](devops.md) · FR-454–458 · [Authority](devops-authority.md)
 
 ## Ten deployment strategies

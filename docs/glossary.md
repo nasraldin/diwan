@@ -1,5 +1,7 @@
 # Glossary · المصطلحات
 
+[Infrastructure Engine](diwan/infrastructure-intelligence.md) · An error budget tracks permitted unreliability within a defined window.
+
 [Delivery Engine](diwan/devops.md) · A rollout controls exposure to a deployed release.
 
 [Quality Engine](diwan/quality-regression.md) · Test execution levels are independent of isolation and verification levels.

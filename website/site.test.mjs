@@ -653,3 +653,15 @@ test("Delivery lab ships intact with four offline simulations", () => {
     /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
   );
 });
+
+test("Infrastructure lab ships intact with seven offline simulations", () => {
+  const lab = read("infrastructure-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/infrastructure.html", "utf8"));
+  for (const id of ["center", "cluster", "impact", "disk", "slo", "capacity", "operations"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});

@@ -1,5 +1,7 @@
 # Performance and reliability budgets
 
+[Infrastructure operations](infrastructure-benchmarks.md) · Measure collector overhead separately and inside host budgets.
+
 [Project delivery](devops-benchmarks.md) · Measure complete recovery separately from local decision time.
 
 [Quality target](quality-regression.md) · Expand test scope on incomplete impact and compare with full runs.

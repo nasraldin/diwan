@@ -1,5 +1,7 @@
 # Resource management and admission
 
+[Infrastructure operations](infrastructure.md) · Distinguish external fleet operations from task sandboxes and host budgeting.
+
 [Environment target](environment-resources.md) · Reserve host headroom and verify hard limits before admission.
 
 [Project target](project-worktrees.md) · Protect the personal checkout and isolate each writing attempt.

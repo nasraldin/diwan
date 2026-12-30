@@ -1,5 +1,7 @@
 # Decisions, money and quality
 
+[Infrastructure operations](infrastructure-authority.md) · Recheck the exact operation and reconcile unknown effects before delegation.
+
 [Project delivery](devops-authority.md) · Retain locked production Ask and separate approval for bounded recovery.
 
 [Quality target](quality-operations.md) · Apply six quality profiles subject to evidence floors and authority.

@@ -2,6 +2,8 @@
 
 ## Done
 
+[ADR-0053](docs/adr/0053-infrastructure.md) covers FR-464–483, 48 views, 12 capabilities, six profiles and [seven simulations](docs/diwan/visuals/README.md#try-the-infrastructure-examples). DIW-1032 tracks pending qualification.
+
 [ADR-0052](docs/adr/0052-delivery.md) covers FR-444–463, 48 views, 12 features, six profiles and [delivery simulations](docs/diwan/visuals/README.md#try-the-delivery-examples). DIW-731–734 and DIW-1031 retain runtime and qualification work.
 
 [ADR-0051](docs/adr/0051-quality.md) covers FR-424–443, 48 views, 12 features, six profiles and [offline examples](docs/diwan/visuals/README.md#try-the-quality-examples). DIW-406, DIW-716–718 and DIW-1030 retain implementation, queue triggers and qualification.

@@ -1,6 +1,6 @@
 # Visual guide to Diwan
 
-[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–463
+[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–483
 
 Examples use synthetic data except for explicitly labeled exploratory timings. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
 
@@ -75,9 +75,9 @@ A digest highlights accepted work, recoveries, spend and the single outstanding 
 
 ## [Registry distribution](../registries.md#supervisor-views)
 
-![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment, 48 quality and 48 delivery views share authoritative records.](catalogue.svg)
+![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment, 48 quality, 48 delivery and 48 infrastructure views share authoritative records.](catalogue.svg)
 
-36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment, 48 quality and 48 delivery views share authoritative records.
+36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment, 48 quality, 48 delivery and 48 infrastructure views share authoritative records.
 
 ## [Personal presets](../setup.md#choose-a-preset)
 
@@ -1136,6 +1136,82 @@ Preserve writes throughout the compatibility window.
 ![INC-2048   /   Production](cd-incident.svg)
 
 Illustrative timeline   /   Service recovery and investigation are separate.
+
+## Try the infrastructure examples
+
+Open [infrastructure.html](infrastructure.html) locally or use `infrastructure-lab.html` after publication. Explore portfolio health, Kubernetes, impact, forecasts, service budgets, capacity and authorization. Synthetic data only. Toggle language or theme without losing changes. Reset restores defaults.
+
+## [Continuous operations](../infrastructure.md)
+
+![Continuous operations](inf-cycle.svg)
+
+Posta  /  Morning briefing.
+
+## [Inventory boundaries](../infrastructure-inventory.md)
+
+![Inventory boundaries](inf-inventory.svg)
+
+Only explicitly authorized bindings.
+
+## [Diwan Node](../infrastructure-platforms.md)
+
+![Diwan Node](inf-node.svg)
+
+Independent permissions per device and module.
+
+## [Single writer per field](../infrastructure-platforms.md)
+
+![Single writer per field](inf-writers.svg)
+
+Send the proposal to the controller of record.
+
+## [Bounded runbook](../infrastructure-authority.md)
+
+![Bounded runbook](inf-permission.svg)
+
+Stop at any missing prerequisite.
+
+## [Safe maintenance](../infrastructure-operations.md)
+
+![Safe maintenance](inf-maintenance.svg)
+
+One batch at a time.
+
+## [Blast radius  /  Synthetic users](../infrastructure-inventory.md)
+
+![Blast radius  /  Synthetic users](inf-impact.svg)
+
+Independent scenarios · counts may overlap.
+
+## [Infrastructure Center](../infrastructure-operations.md)
+
+![Infrastructure Center](inf-center.svg)
+
+Servers shown as bars · monthly cost in USD.
+
+## [Storage runway](../infrastructure-intelligence.md)
+
+![Storage runway](inf-disk.svg)
+
+500 GB · constant growth of 4 GB per hour.
+
+## [Posta API  /  99.95%](../infrastructure-intelligence.md)
+
+![Posta API  /  99.95%](inf-slo.svg)
+
+30 days · eligible downtime in minutes.
+
+## [Digital twin  /  CPU demand](../infrastructure-intelligence.md)
+
+![Digital twin  /  CPU demand](inf-capacity.svg)
+
+Bars normalized to 104% · saturation at 100%.
+
+## [Monthly opportunities](../infrastructure-intelligence.md)
+
+![Monthly opportunities](inf-cost.svg)
+
+Bars show potential savings · USD 676 total.
 
 ## Maintaining the examples
 

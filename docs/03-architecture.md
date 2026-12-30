@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+[Infrastructure Engine](diwan/infrastructure.md) · Use event-driven Rust modules and lazy adapters.
+
 [Delivery Engine](diwan/devops.md) · Use modular Rust and one authoritative writer per resource.
 
 [Quality Engine](diwan/quality.md) · Coordinate trusted verification in the modular Rust core.

@@ -1,5 +1,7 @@
 # Diagnosis and bounded self-healing
 
+[Infrastructure operations](infrastructure-authority.md) · Recheck the exact operation and reconcile unknown effects before delegation.
+
 [Project delivery](devops-recovery.md) · Verify customer recovery and protect newer writes.
 
 [Quality target](quality-integrity.md) · Retain failed attempts and independently review test repair.

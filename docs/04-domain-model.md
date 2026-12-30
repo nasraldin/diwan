@@ -1,5 +1,7 @@
 # 04 · Domain model
 
+[Infrastructure Engine](diwan/infrastructure-inventory.md) · Preserve scope and provider generations.
+
 [Delivery Engine](diwan/devops-registry.md) · Reuse grants, artifacts and operation receipts.
 
 [Quality Engine](diwan/quality-registry.md) · Reuse authoritative criteria, attempts and receipts.

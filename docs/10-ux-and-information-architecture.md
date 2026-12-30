@@ -1,5 +1,7 @@
 # 10 · UX & information architecture
 
+[Infrastructure Engine](diwan/infrastructure-operations.md) · Surface incomplete coverage.
+
 [Delivery Engine](diwan/devops-operations.md) · Expose actual stage health, partial outcomes and recovery eligibility.
 
 [Quality Engine](diwan/quality-operations.md) · Show scoped Quality Center results without writable verdicts.

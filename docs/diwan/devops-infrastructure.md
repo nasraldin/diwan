@@ -1,5 +1,7 @@
 # Delivery adapters, GitOps and infrastructure
 
+[Infrastructure operations](infrastructure-platforms.md) · Respect field ownership and reconnect boundaries.
+
 [Delivery Engine](devops.md) · FR-450–451 · Candidate integrations, pending qualification
 
 ## Capability contract

@@ -1,5 +1,7 @@
 # 13 · Tech stack
 
+[Infrastructure Engine](diwan/infrastructure-platforms.md) · Qualify integrations by capability.
+
 [Delivery Engine](diwan/devops-infrastructure.md) · Qualify each provider capability independently.
 
 [Quality Engine](diwan/quality-platforms.md) · Discover test adapters and load only approved tooling.

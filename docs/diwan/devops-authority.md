@@ -1,5 +1,7 @@
 # Deployment authority and bounded recovery
 
+[Infrastructure operations](infrastructure-authority.md) · Recheck the exact operation and reconcile unknown effects before delegation.
+
 [Delivery Engine](devops.md) · FR-452–453 · [Global action policy](../07-settings-and-policies.md)
 
 Preserve globally locked Ask for `deploy.production`, including Autopilot. Passing QA cannot authorize production. The following proposed scopes narrow actions within existing policy. They create no permissions on their own. Each decision intersects authority, tenant, project, component, environment, target, resource, actor, release, window and operation. Preserve staging notification requirements.

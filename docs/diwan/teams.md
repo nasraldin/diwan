@@ -1,5 +1,7 @@
 # Supervisors, delegated work and recovery
 
+[Infrastructure operations](infrastructure-authority.md) · Recheck the exact operation and reconcile unknown effects before delegation.
+
 [Project delivery](devops-authority.md) · Retain locked production Ask and separate approval for bounded recovery.
 
 [Quality target](quality.md) · Preserve independent verification across transfers, authorship changes and reviewer assignments.

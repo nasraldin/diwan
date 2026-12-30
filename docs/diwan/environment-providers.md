@@ -1,5 +1,7 @@
 # Provider contracts and placement
 
+[Infrastructure operations](infrastructure-platforms.md) · Respect field ownership and reconnect boundaries.
+
 [Project delivery](devops-infrastructure.md) · Respect GitOps and reconcile drift before writes.
 
 [Execution environments](environments.md) · FR-405–408 · Qualification targets

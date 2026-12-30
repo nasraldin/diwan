@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+[Infrastructure Engine](diwan/infrastructure-authority.md) · Bind runbooks to expiring grants.
+
 [Delivery Engine](diwan/devops-authority.md) · Bind recovery to authorized destinations and expiry.
 
 [Quality Engine](diwan/quality-review.md) · Verify source, scope and freshness of receipts.

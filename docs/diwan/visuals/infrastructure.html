@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diwan · Infrastructure lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#eef3f6, #0d131c);
+      --card: light-dark(white, #161e29);
+      --fg: light-dark(#192839, #f0f5fa);
+      --sub: light-dark(#475b71, #b1bdcf);
+      --line: light-dark(#ccd7e0, #354354);
+      --accent: light-dark(#006a60, #67dcc2);
+      --hint: light-dark(#e4f6f1, #123932);
+    }
+    body {
+      margin: auto;
+      max-width: 980px;
+      padding: 24px 16px 70px;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    strong {
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      margin: 28px 0 2px;
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+    p,
+    small {
+      color: var(--sub);
+      margin: 5px 0 12px;
+    }
+    section {
+      margin-top: 16px;
+      padding: clamp(16px, 3vw, 26px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--accent);
+      min-width: 0;
+    }
+    button,
+    select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--card);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    button:hover {
+      background: var(--hint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .inputs,
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    input[type="range"],
+    select {
+      width: 100%;
+      margin: 8px 0 0;
+    }
+    label {
+      display: block;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    output {
+      color: var(--fg);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats div {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stats output {
+      font-size: 20px;
+      display: block;
+    }
+    @media (max-width: 540px) {
+      header {
+        font-size: 14px;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .stats div:last-child {
+        grid-column: auto;
+      }
+      .stats output {
+        font-size: 19px;
+      }
+    }
+    #search {
+      background: var(--bg);
+      width: 100%;
+      border: 1px solid var(--line);
+      padding: 10px;
+      border-radius: 8px;
+    }
+    output {
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <header>
+    <strong>DIWAN / ديوان</strong>
+    <nav>
+      <button id="lang">العربية</button><button id="theme" data-ar="المظهر">Theme</button
+      ><button id="reset" data-ar="إعادة ضبط">Reset</button>
+    </nav>
+  </header>
+  <h1 data-ar="مختبر البنية التحتية">Infrastructure lab</h1>
+  <p
+    data-ar="أمثلة محلية بدون تنفيذ أو صلاحيات حقيقية. الأرقام للتوضيح. إعادة الضبط تمسح التغييرات."
+  >
+    Offline examples. No commands, real grants or measured performance. Reset clears all changes.
+  </p>
+  <form id="lab" onsubmit="return false;">
+    <section id="center">
+      <h2 data-ar="مركز البنية التحتية">Infrastructure Center</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="المشروع">Project</span>
+          <select id="project">
+            <option value="All projects" data-ar="الكل">All projects</option>
+            <option value="Posta" data-ar="Posta">Posta</option>
+            <option value="Diwan" data-ar="Diwan">Diwan</option>
+            <option value="Marsa" data-ar="Marsa">Marsa</option>
+          </select></label
+        >
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="خوادم · مجموعات · قواعد بيانات">Servers · Clusters · Databases</small
+          ><output id="assets"></output>
+        </div>
+        <div><small data-ar="التكلفة الشهرية">Monthly cost</small><output id="bill"></output></div>
+        <div><small data-ar="متابعة">Attention</small><output id="status"></output></div>
+      </div>
+    </section>
+    <section id="cluster">
+      <h2 data-ar="حالة Kubernetes">Kubernetes health</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="المجموعة">Cluster</span>
+          <select id="stage">
+            <option value="Production" data-ar="الإنتاج">Production</option>
+            <option value="Staging" data-ar="التجهيز">Staging</option>
+            <option value="Development" data-ar="التطوير">Development</option>
+          </select></label
+        >
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="العقد · الحاويات المنطقية · عمليات النشر"
+            >Nodes · Pods · Deployments</small
+          ><output id="counts"></output>
+        </div>
+        <div><small data-ar="المعالج · الذاكرة">CPU · RAM</small><output id="load"></output></div>
+        <div>
+          <small data-ar="سليم · معلق · فشل">Healthy · Pending · Failed</small
+          ><output id="pods"></output>
+        </div>
+      </div>
+    </section>
+    <section id="impact">
+      <h2 data-ar="نطاق التأثير">Blast radius</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="المورد">Resource</span>
+          <select id="resource">
+            <option value="PostgreSQL" data-ar="PostgreSQL">PostgreSQL</option>
+            <option value="Redis" data-ar="Redis">Redis</option>
+            <option value="Worker 03" data-ar="Worker 03">Worker 03</option>
+            <option value="Shared storage" data-ar="تخزين مشترك">Shared storage</option>
+          </select></label
+        >
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="نطاق التأثير">Affected scope</small><output id="affected"></output>
+        </div>
+        <div><small data-ar="المستخدمون">Users</small><output id="users"></output></div>
+        <div>
+          <small data-ar="المخاطر والبديل">Risk and fallback</small><output id="risk"></output>
+        </div>
+      </div>
+    </section>
+    <section id="disk">
+      <h2 data-ar="توقع امتلاء القرص">Storage runway</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="المستخدم (%)">Used (%)</span>
+          <input type="range" id="used" min="50" max="100" value="82" /></label
+        ><label
+          ><span data-ar="النمو بالجيجابايت لكل ساعة">Growth (GB/h)</span>
+          <input type="range" id="growth" min="0" max="12" value="4"
+        /></label>
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="المستخدم من 500 جيجابايت · النمو">Used of 500 GB · Growth</small
+          ><output id="params"></output>
+        </div>
+        <div><small data-ar="ساعات حتى 95%">Hours to 95%</small><output id="limit"></output></div>
+        <div>
+          <small data-ar="ساعات حتى الامتلاء">Hours to full</small><output id="full"></output>
+        </div>
+      </div>
+    </section>
+    <section id="slo">
+      <h2 data-ar="ميزانية التوقف">Availability budget</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الأيام">Days</span>
+          <select id="days">
+            <option value="30" data-ar="30">30</option>
+            <option value="7" data-ar="7">7</option>
+            <option value="90" data-ar="90">90</option>
+          </select></label
+        ><label
+          ><span data-ar="الهدف (%)">Objective (%)</span>
+          <select id="goal">
+            <option value="99.95" data-ar="99.95">99.95</option>
+            <option value="99.9" data-ar="99.9">99.9</option>
+            <option value="99" data-ar="99">99</option>
+            <option value="99.99" data-ar="99.99">99.99</option>
+          </select></label
+        ><label
+          ><span data-ar="التوقف بالدقائق">Downtime (min)</span>
+          <input type="range" id="down" min="0" max="120" value="14"
+        /></label>
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="الميزانية بالدقائق">Budget (min)</small><output id="allowed"></output>
+        </div>
+        <div>
+          <small data-ar="المستهلك بالدقائق">Spent (min)</small><output id="elapsed"></output>
+        </div>
+        <div><small data-ar="الرصيد بالدقائق">Balance (min)</small><output id="left"></output></div>
+      </div>
+    </section>
+    <section id="capacity">
+      <h2 data-ar="تقدير المعالج فقط">CPU estimate only</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الأنوية المطلوبة">Core demand</span>
+          <input type="range" id="demand" min="1" max="90" value="30" /></label
+        ><label
+          ><span data-ar="النسبة المستهدفة">Target (%)</span>
+          <input type="range" id="target" min="40" max="90" value="70" /></label
+        ><label
+          ><span data-ar="العقد الاحتياطية">Spare nodes</span>
+          <input type="range" id="spare" min="0" max="4" value="1"
+        /></label>
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="الأنوية · الهدف · الاحتياطي">Cores · Target · Spare</small
+          ><output id="settings"></output>
+        </div>
+        <div>
+          <small data-ar="العقد بسعة 8 أنوية لكل عقدة">Nodes at 8 cores each</small
+          ><output id="nodes"></output>
+        </div>
+        <div>
+          <small data-ar="التوفير الشهري مقابل 10 بسعر 120 دولارًا"
+            >Monthly savings vs 10 at $120</small
+          ><output id="saving"></output>
+        </div>
+      </div>
+    </section>
+    <section id="operations">
+      <h2 data-ar="قرار التنفيذ">Runbook decision</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الإجراء">Proposed action</span>
+          <select id="action">
+            <option value="Temporary cleanup" data-ar="تنظيف مؤقت">Temporary cleanup</option>
+            <option value="Memory containment" data-ar="احتواء تسرب الذاكرة">
+              Memory containment
+            </option>
+            <option value="Capacity increase" data-ar="زيادة السعة">Capacity increase</option>
+            <option value="Certificate renewal" data-ar="تجديد الشهادة">Certificate renewal</option>
+            <option value="Database restore" data-ar="استعادة قاعدة البيانات">
+              Database restore
+            </option>
+          </select></label
+        ><label
+          ><span data-ar="التفويض">Authority</span>
+          <select id="mode">
+            <option value="O0 Observe" data-ar="رصد">O0 Observe</option>
+            <option value="O1 Diagnose" data-ar="تشخيص">O1 Diagnose</option>
+            <option value="O2 Recommend" data-ar="توصية">O2 Recommend</option>
+            <option value="O3 Assisted" data-ar="بموافقة">O3 Assisted</option>
+            <option value="O4 Autonomous" data-ar="تلقائي">O4 Autonomous</option>
+            <option value="O5 Emergency" data-ar="طوارئ">O5 Emergency</option>
+          </select></label
+        ><label
+          ><span data-ar="تفويض ساري">Current action grant</span>
+          <input type="checkbox" id="grant" checked /></label
+        ><label
+          ><span data-ar="أدلة حديثة">Fresh evidence</span>
+          <input type="checkbox" id="evidence" checked /></label
+        ><label
+          ><span data-ar="إجراء معتمد">Approved runbook</span>
+          <input type="checkbox" id="book" checked /></label
+        ><label
+          ><span data-ar="تأثير محدود">Bounded impact</span>
+          <input type="checkbox" id="impactok" checked /></label
+        ><label
+          ><span data-ar="تكلفة محجوزة">Cost reserved</span>
+          <input type="checkbox" id="budget" checked /></label
+        ><label
+          ><span data-ar="كاتب واحد">Exclusive writer</span>
+          <input type="checkbox" id="writer" checked /></label
+        ><label
+          ><span data-ar="محاولات متاحة">Attempts left</span>
+          <input type="checkbox" id="attempt" checked /></label
+        ><label
+          ><span data-ar="الإنتاج">Production</span>
+          <input type="checkbox" id="prod" checked /></label
+        ><label
+          ><span data-ar="موافقة محددة">Exact approval</span>
+          <input type="checkbox" id="approval" /></label
+        ><label
+          ><span data-ar="تفويض طوارئ">Emergency grant</span> <input type="checkbox" id="urgent"
+        /></label>
+      </div>
+      <div class="stats">
+        <div><small data-ar="القرار">Decision</small><output id="result"></output></div>
+      </div>
+    </section>
+  </form>
+  <script>
+    let ar = false;
+    const $ = (id) => document.getElementById(id),
+      n = (id) => Number($(id).value),
+      out = (id, v) => ($(id).textContent = v),
+      tx = (en, arabic) => (ar ? arabic : en);
+    document.querySelectorAll("[data-ar]").forEach((e) => (e.dataset.en = e.textContent));
+    const on = (id) => $(id).checked;
+    function render() {
+      const pick = (id, arr) => arr[$(id).selectedIndex];
+      const [assets, bill, status] = pick("project", [
+        ["32 · 6 · 14", 2480, tx("3 reviews", "٣ مراجعات")],
+        ["18 · 3 · 6", 1360, tx("TLS in 12 days", "شهادة خلال ١٢ يوم")],
+        ["10 · 2 · 5", 820, tx("Capacity", "السعة")],
+        ["4 · 1 · 3", 300, tx("Maintenance", "صيانة")],
+      ]);
+      out("assets", assets);
+      out("bill", "$" + bill);
+      out("status", status);
+      const [counts, load, pods] = pick("stage", [
+        ["12 · 346 · 48", "68% · 77%", "339 · 2 · 5"],
+        ["4 · 86 · 18", "31% · 42%", "86 · 0 · 0"],
+        ["3 · 57 · 14", "52% · 64%", "54 · 3 · 0"],
+      ]);
+      out("counts", counts);
+      out("load", load);
+      out("pods", pods);
+      const [count, users, risk] = pick("resource", [
+        [5, 12400, tx("High · standby", "مرتفع · احتياطي")],
+        [3, 4800, tx("Medium · replica", "متوسط · نسخة")],
+        [2, 1800, tx("Medium · reschedule", "متوسط · إعادة جدولة")],
+        [3, 21600, tx("Critical · unknown", "حرج · مجهول")],
+      ]);
+      out(
+        "affected",
+        count +
+          ($("resource").selectedIndex === 3
+            ? tx(" projects", " مشاريع")
+            : tx(" services", " خدمات")),
+      );
+      out("users", users);
+      out("risk", risk);
+      out("params", n("used") * 5 + " GB · " + n("growth") + " GB/h");
+      for (const [id, target] of [
+        ["limit", 95],
+        ["full", 100],
+      ])
+        out(
+          id,
+          n("used") >= target
+            ? "0"
+            : n("growth")
+              ? (((target - n("used")) * 5) / n("growth")).toFixed(2)
+              : "—",
+        );
+      const allowance = (n("days") * 1440 * (100 - n("goal"))) / 100;
+      out("allowed", allowance.toFixed(2));
+      out("elapsed", n("down"));
+      out("left", (allowance - n("down")).toFixed(2));
+      const nodes = Math.ceil((n("demand") * 100) / (8 * n("target"))) + n("spare");
+      out("nodes", nodes);
+      out("saving", "$" + (10 - nodes) * 120);
+      out("settings", [n("demand"), n("target") + "%", n("spare")].join(" · "));
+      const m = $("mode").selectedIndex,
+        a = $("action").selectedIndex;
+      const missing = ["grant", "evidence", "book", "impactok", "budget", "writer", "attempt"].find(
+        (k) => !on(k),
+      );
+      out(
+        "result",
+        m < 3
+          ? $("mode").selectedOptions[0].textContent
+          : missing
+            ? tx("Hold · ", "توقف · ") + $(missing).previousElementSibling.textContent
+            : a === 4
+              ? tx("Separate restore review", "مراجعة استعادة مستقلة")
+              : m === 5 && !on("urgent")
+                ? tx("Emergency grant required", "يلزم تفويض طوارئ")
+                : (on("prod") || m === 3 || a === 0 || a === 3) && !on("approval")
+                  ? tx("Approval required", "الموافقة مطلوبة")
+                  : tx("Eligible for preflight", "مؤهل للفحص المسبق"),
+      );
+    }
+    $("lab").oninput = render;
+    $("reset").onclick = () => {
+      $("lab").reset();
+
+      render();
+    };
+    $("lang").onclick = () => {
+      ar = !ar;
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.documentElement.lang = ar ? "ar" : "en";
+      $("lang").textContent = ar ? "English" : "العربية";
+      document
+        .querySelectorAll("[data-ar]")
+        .forEach((e) => (e.textContent = e.dataset[ar ? "ar" : "en"]));
+      render();
+    };
+    $("theme").onclick = () => {
+      document.documentElement.style.colorScheme =
+        getComputedStyle(document.documentElement).colorScheme === "dark"
+          ? "light"
+          : getComputedStyle(document.documentElement).colorScheme === "light"
+            ? "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "light"
+              : "dark";
+    };
+    render();
+  </script>
+</html>

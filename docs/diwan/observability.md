@@ -1,5 +1,7 @@
 # Observability and component health
 
+[Infrastructure operations](infrastructure-intelligence.md) · Correlate service signals and capacity across deployments.
+
 [Project delivery](devops-recovery.md) · Verify customer recovery and protect newer writes.
 
 [ADR-0043](../adr/0043-observability.md) · [Telemetry](telemetry.md) · [Self-healing](self-healing.md) · [Operations](reliability-operations.md) · [Evidence](reliability-benchmarks.md)

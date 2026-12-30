@@ -1,5 +1,7 @@
 # 19 · Component coverage and screen ownership
 
+[Infrastructure Engine](diwan/infrastructure-operations.md) · Exercise the scoped operations projection.
+
 [Delivery Engine](diwan/devops-operations.md) · Verify all Deployment Center projections.
 
 [Quality Engine](diwan/quality-platforms.md) · Qualify actual journeys and visual evidence.

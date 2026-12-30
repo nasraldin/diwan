@@ -194,6 +194,8 @@ flowchart LR
 
 ## Delivery and releases
 
+[FR-464–483](../diwan/infrastructure.md) cover ongoing fleet health and authorized operations.
+
 [FR-444–463](../diwan/devops.md) define project delivery and [verified recovery](../diwan/devops-recovery.md).
 
 Specification: [deployment and releases](../platform/deployment-and-releases.md). Tasks: P31–P34.

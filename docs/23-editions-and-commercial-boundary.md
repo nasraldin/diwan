@@ -1,5 +1,7 @@
 # 23 · Community and Enterprise
 
+[Infrastructure Engine](diwan/infrastructure.md) · Core operations remain Community.
+
 [Delivery Engine](diwan/devops.md) · Core delivery and unlimited stages remain Community.
 
 [Quality Engine](diwan/quality.md) · Core testing and verification remain Community.

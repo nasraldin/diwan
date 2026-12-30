@@ -1,5 +1,7 @@
 # 07 · Settings & policies
 
+[Infrastructure Engine](diwan/infrastructure-authority.md) · Preserve locked production Ask.
+
 [Delivery Engine](diwan/devops-authority.md) · All proposed scopes preserve globally locked production Ask.
 
 [Quality Engine](diwan/quality-operations.md) · Balanced defaults apply above mandatory evidence floors.

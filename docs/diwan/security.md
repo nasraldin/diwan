@@ -1,5 +1,7 @@
 # Who authorizes an agent?
 
+[Infrastructure operations](infrastructure-authority.md) · Recheck the exact operation and reconcile unknown effects before delegation.
+
 [Project delivery](devops-authority.md) · Retain locked production Ask and separate approval for bounded recovery.
 
 [Quality target](quality-review.md) · Validate trusted receipts and current approvals on the exact combined candidate.

@@ -1,5 +1,7 @@
 # Infrastructure, environments and releases
 
+[ADR-0053](../adr/0053-infrastructure.md) governs continuous operations between releases. Apply [field ownership](../diwan/infrastructure-platforms.md) and [runbook gates](../diwan/infrastructure-authority.md).
+
 [ADR-0052](../adr/0052-delivery.md) extends FR-69 with [project pipelines](../diwan/devops-pipelines.md), [production controls](../diwan/devops-authority.md) and [qualification](../diwan/devops-benchmarks.md).
 
 [Distribution target](../diwan/distribution-deployment.md) · For hosting Diwan itself, follow the installation owner and fleet plan.

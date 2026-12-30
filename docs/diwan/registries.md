@@ -2,7 +2,7 @@
 
 [Diwan](README.md) · FR-126 · Logical contracts, planned
 
-These 912 views (36 memory, 48 agent, 48 supervisor, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment, 48 quality and 48 delivery) describe responsibilities. They need no separate service or table per row. A shared catalogue can project several views from one authoritative object. Reuse existing policy, skills, manifest and provider contracts. Never duplicate an authorization decision or credential.
+These 960 views (36 memory, 48 agent, 48 supervisor, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment, 48 quality, 48 delivery and 48 infrastructure) describe responsibilities. They need no separate service or table per row. A shared catalogue can project several views from one authoritative object. Reuse existing policy, skills, manifest and provider contracts. Never duplicate an authorization decision or credential.
 
 | Memory group | Six entries in ID order |
 |---|---|
@@ -153,6 +153,10 @@ The [lifecycle engine](lifecycle.md) consumes component manifests and existing r
 ## Delivery views
 
 [CD-01–48](devops-registry.md) · FR-461 · [ADR-0052](../adr/0052-delivery.md). Six views each for environments, infrastructure, pipelines, builds, releases, deployment, recovery and governance. Reuse scoped authority, immutable artifact identity and durable receipts.
+
+## Infrastructure views
+
+[INF-01–48](infrastructure-registry.md) · FR-481 · [ADR-0053](../adr/0053-infrastructure.md). Six views each for inventory, connections, compute, Kubernetes, network and storage, topology, operations and reliability. Project existing grants and receipts.
 
 ## Registration contract
 

@@ -317,3 +317,17 @@ On a missed required case disable affected selection and reuse, expand independe
 14. Run performance, fault and 90-day endurance campaigns.
 
 Each adapter requires an independently verified safety and recovery boundary before any live production use. On failed qualification disable new dispatch, preserve evidence, reconcile effects and retain customer recovery paths.
+
+## Infrastructure evidence across gates
+
+[ADR-0053](../adr/0053-infrastructure.md) · [FR-464–483](infrastructure.md) · DIW-731–734, DIW-1031 and proposed DIW-1032. Implementation remains open.
+
+| Gate | Ordered phases | Exit evidence |
+|---|---|---|
+| G0 | 1 Contracts | Define ownership and non-goals |
+| G1 | 2 Resource identity, 3 provider SDK | Prove scoped identity, cursor and revocation contracts |
+| G2 | 4 Lightweight Node, 5 OS adapters, 6 containers | Measure idle cost and demonstrate monitoring without execution |
+| G3 | 7 Kubernetes, 8 cloud | Prove partial access, reconnect and field ownership |
+| G4 | 9 Graph, 10 health, 11 forecasting and SLOs | Verify impact bounds, freshness and calibrated forecasts |
+| G5 | 12 Runbooks, 13 FinOps and maintenance, 14 digital twin | Rehearse denial, rollback, budget exhaustion and isolated replay |
+| G6 | 15 Qualification | Publish [benchmark evidence](infrastructure-benchmarks.md) for each supported target |

@@ -1,5 +1,7 @@
 # 05 · Agentic Scrumban workflow
 
+[Infrastructure Engine](diwan/infrastructure-benchmarks.md) · Require separate fleet qualification.
+
 [Delivery Engine](diwan/devops-pipelines.md) · Record technical verification and release acceptance separately.
 
 [Quality Engine](diwan/quality-review.md) · Require current independent evidence before accepting code.

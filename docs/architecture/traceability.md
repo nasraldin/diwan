@@ -351,6 +351,26 @@
 | FR-461 | [Delivery registry](../diwan/devops-registry.md) | Trace CD-01–48 to canonical records and acceptance checks. | G1–G6 |
 | FR-462 | [Delivery performance](../diwan/devops-benchmarks.md) | Measure seventeen objectives and seventeen campaigns including 90 days. | G6 |
 | FR-463 | [Delivery failures](../diwan/devops-benchmarks.md) | Inject eighteen faults and reject false or unauthorized outcomes. | G6 |
+| FR-464 | [Continuous operations](../diwan/infrastructure.md) | Verify separation of 24 modules and existing owners. | G1 |
+| FR-465 | [Authorized sources](../diwan/infrastructure-inventory.md) | Exercise three connection modes and partial coverage. | G1 |
+| FR-466 | [Resource lifecycle](../diwan/infrastructure-inventory.md) | Separate recreated names, scope, provenance and time. | G1 |
+| FR-467 | [Living graph](../diwan/infrastructure-inventory.md) | Verify twelve edge types and rebuild with current permissions. | G4 |
+| FR-468 | [Impact analysis](../diwan/infrastructure-inventory.md) | Withhold hidden paths and block on incomplete coverage. | G4 |
+| FR-469 | [Diwan Node](../diwan/infrastructure-platforms.md) | Prove independent modules and monitoring without execution. | G2 |
+| FR-470 | [Host monitoring](../diwan/infrastructure-platforms.md) | Test scoped sensors across Linux, Windows and macOS. | G2 |
+| FR-471 | [Kubernetes observation](../diwan/infrastructure-platforms.md) | Recover expired watches and detach on revocation. | G3 |
+| FR-472 | [Controller ownership](../diwan/infrastructure-platforms.md) | Respect GitOps, autoscaler and IaC field authority. | G3 |
+| FR-473 | [Cloud integrations](../diwan/infrastructure-platforms.md) | Qualify provider versions, limits, privacy and costs. | G3 |
+| FR-474 | [Infrastructure predictions](../diwan/infrastructure-intelligence.md) | Backtest twelve forecasts and suppress stale estimates. | G4 |
+| FR-475 | [Service budgets](../diwan/infrastructure-intelligence.md) | Distinguish request and time budgets and gate releases. | G4 |
+| FR-476 | [FinOps and simulation](../diwan/infrastructure-intelligence.md) | Balance costs and isolate digital twin scenarios. | G5 |
+| FR-477 | [Operations authority](../diwan/infrastructure-authority.md) | Verify O0 default, six modes, sixteen scopes and locked production Ask. | G3 |
+| FR-478 | [Runbook safety](../diwan/infrastructure-authority.md) | Fence writers, reconcile uncertain outcomes and verify independently. | G5 |
+| FR-479 | [Infrastructure profiles](../diwan/infrastructure-operations.md) | Exercise six profiles and default to Adaptive. | G2 |
+| FR-480 | [Infrastructure Center](../diwan/infrastructure-operations.md) | Verify INF-X1–12 and equivalent CLI and UI decisions. | G2–G6 |
+| FR-481 | [Infrastructure registry](../diwan/infrastructure-registry.md) | Trace INF-01–48 to canonical owners and acceptance checks. | G1–G6 |
+| FR-482 | [Infrastructure performance](../diwan/infrastructure-benchmarks.md) | Measure 21 objectives and 18 campaigns including 90 days. | G6 |
+| FR-483 | [Operations failures](../diwan/infrastructure-benchmarks.md) | Inject twenty faults and reject unauthorized outcomes. | G6 |
 
 > From architecture to tests: which component a feature lives in, which plan and tasks build it, and where its evidence is. Use it to place a task before you start ([AGENTS.md §3](../../AGENTS.md#3-how-to-work)). Sources: the [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-snapshot), the [phase tables](../15-roadmap-and-tasks.md#phase-overview) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). `pnpm check:governance` fails if a platform task has no row here.
 
