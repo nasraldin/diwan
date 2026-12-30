@@ -107,7 +107,7 @@ overrides:
   # GHSA-g3hv-75wg-m249 (DoS via globparts amplification) is fixed only in minimatch 11.0.1+.
   # ESLint now accepts 11, but desktop packaging still resolves older majors without this pin.
   # Remove when the unforced lockfile meets https://github.com/nasraldin/diwan/issues/13.
-  "minimatch@<11": 11.0.12
+  "minimatch@<11": 11.0.25
   # GHSA-67mh-4wv8-2f99 (any website can read esbuild's dev server responses) is fixed in
   # esbuild 0.25.0+. drizzle-kit's legacy @esbuild-kit loader still asks for 0.18; it only
   # uses transform and never starts esbuild's dev server. Remove once
