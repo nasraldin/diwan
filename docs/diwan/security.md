@@ -1,5 +1,7 @@
 # Who authorizes an agent?
 
+[Workflow automation](workflow-authority.md) · Separate workflow rights from business effects.
+
 [Interaction Engine](interaction-authority.md) · Separate control, viewing and business authority.
 
 [Infrastructure operations](infrastructure-authority.md) · Recheck the exact operation and reconcile unknown effects before delegation.

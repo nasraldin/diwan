@@ -1,5 +1,7 @@
 # Bounded execution, memory and rendering
 
+[Workflow automation](workflow-runtime.md) · Release workers on durable waits and pin running versions.
+
 [Interaction Engine](interaction-surfaces.md) · Keep personal input separate and prove reset before reuse.
 
 [Environment target](environment-resources.md) · Reserve host headroom and verify hard limits before admission.

@@ -1,5 +1,7 @@
 # Independent quality assurance
 
+[Workflow automation](workflow-benchmarks.md) · Require correctness before weighted engine comparison.
+
 [Interaction Engine](interaction-vision.md) · Require independent baseline review and protected evidence.
 
 [Project delivery](devops-pipelines.md) · Promote the verified digest. Passing QA does not authorize production.

@@ -1,5 +1,7 @@
 # Restore a system without repeating its work
 
+[Workflow automation](workflow-recovery.md) · Reconcile effects before recovery or replay.
+
 [Infrastructure operations](infrastructure-authority.md) · Recheck the exact operation and reconcile unknown effects before delegation.
 
 [Project delivery](devops-recovery.md) · Verify customer recovery and protect newer writes.

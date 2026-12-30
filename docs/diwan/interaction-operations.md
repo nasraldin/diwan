@@ -1,5 +1,7 @@
 # Interaction Center, learning and operations
 
+[Workflow automation](workflow-authoring.md) · Compile reviewed workflows into one typed plan.
+
 [Interaction Engine](interaction.md) · [Offline examples](visuals/README.md#try-the-interaction-examples) · [Skills](skills.md)
 
 ## Teach by Demonstration

@@ -1,5 +1,7 @@
 # Universal Tool Broker and MCP
 
+[Workflow automation](workflow-authoring.md) · Compile reviewed workflows into one typed plan.
+
 [Interaction Engine](interaction.md) · Choose an eligible method and preserve denial across fallback.
 
 [Communication target](../diwan/network-recovery.md) · Reconcile effects before retry, check authority on delegation and reject late generations.

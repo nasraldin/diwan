@@ -544,6 +544,7 @@ copy("docs/diwan/visuals/quality.html", "quality-lab.html");
 copy("docs/diwan/visuals/devops.html", "devops-lab.html");
 copy("docs/diwan/visuals/infrastructure.html", "infrastructure-lab.html");
 copy("docs/diwan/visuals/interaction.html", "interaction-lab.html");
+copy("docs/diwan/visuals/workflow.html", "workflow-lab.html");
 for (const [, , character] of workflows) copy(`website/characters/${character}.png`);
 copy("website/logos/octicons-license.txt");
 const mono = "packages/ui/node_modules/@fontsource/ibm-plex-mono/";

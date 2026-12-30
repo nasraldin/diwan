@@ -1,5 +1,7 @@
 # 04 · Domain model
 
+[Workflow automation](diwan/workflow-registry.md) · Reuse effects, approvals and budget records.
+
 [Interaction Engine](diwan/interaction-registry.md) · Reuse session identity and evidence records.
 
 [Infrastructure Engine](diwan/infrastructure-inventory.md) · Preserve scope and provider generations.

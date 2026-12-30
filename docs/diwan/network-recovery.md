@@ -1,5 +1,7 @@
 # Runner health, delivery and self-healing communication
 
+[Workflow automation](workflow-events.md) · Persist accepted events and isolate subscription cursors.
+
 [Distribution target](../diwan/distribution-updates.md) · Recheck trust and reconcile active work before version changes.
 
 [Reliability target](../diwan/self-healing.md) · Protect state, preserve unrelated work and verify progress before closing a recovery.

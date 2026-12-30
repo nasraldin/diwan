@@ -1,5 +1,7 @@
 # 23 · Community and Enterprise
 
+[Workflow automation](diwan/workflows.md) · Workflow automation remains Community.
+
 [Interaction Engine](diwan/interaction.md) · Core interaction capabilities remain Community.
 
 [Infrastructure Engine](diwan/infrastructure.md) · Core operations remain Community.

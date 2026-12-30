@@ -1,5 +1,7 @@
 # 07 · Settings & policies
 
+[Workflow automation](diwan/workflow-authority.md) · Recheck grants at dispatch.
+
 [Interaction Engine](diwan/interaction-authority.md) · Keep private recording off by default.
 
 [Infrastructure Engine](diwan/infrastructure-authority.md) · Preserve locked production Ask.

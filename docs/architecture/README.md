@@ -19,7 +19,7 @@
 | What happens during a network partition? | [Stop and revoke](../diwan/security-operations.md#stop-and-revoke) |
 
 
-[Visual guide with 201 illustrated examples](../diwan/visuals/README.md) · [Try the bilingual Posta simulation](../diwan/visuals/README.md#try-the-posta-example)
+[Visual guide with 215 illustrated examples](../diwan/visuals/README.md) · [Try the bilingual Posta simulation](../diwan/visuals/README.md#try-the-posta-example)
 
 [ADR-0038](../adr/0038-resources.md) · [Adaptive admission](../diwan/resources.md) · [Lifecycle](../diwan/resource-lifecycle.md) · [Ten features and CLI](../diwan/resource-operations.md) · [48 resource views](../diwan/resource-registry.md) · [Performance goals and evidence](../diwan/performance.md) · [Interactive resource guide](../diwan/visuals/README.md#try-the-resource-examples)
 
@@ -54,6 +54,8 @@
 [ADR-0053](../adr/0053-infrastructure.md) · [Infrastructure Engine](../diwan/infrastructure.md) · [Inventory](../diwan/infrastructure-inventory.md) · [Platforms](../diwan/infrastructure-platforms.md) · [Forecasts and costs](../diwan/infrastructure-intelligence.md) · [Authority](../diwan/infrastructure-authority.md) · [12 features and 6 profiles](../diwan/infrastructure-operations.md) · [48 views](../diwan/infrastructure-registry.md) · [Benchmark](../diwan/infrastructure-benchmarks.md) · [Operations lab](../diwan/visuals/README.md#try-the-infrastructure-examples)
 
 [ADR-0054](../adr/0054-interaction.md) · [Interaction Engine](../diwan/interaction.md) · [Browser and desktop](../diwan/interaction-surfaces.md) · [Privacy and control](../diwan/interaction-authority.md) · [Visual QA](../diwan/interaction-vision.md) · [Verification and recovery](../diwan/interaction-continuity.md) · [Learning and profiles](../diwan/interaction-operations.md) · [48 views](../diwan/interaction-registry.md) · [Benchmark](../diwan/interaction-benchmarks.md) · [Interaction lab](../diwan/visuals/README.md#try-the-interaction-examples)
+
+[ADR-0055](../adr/0055-workflows.md) · [Workflow Engine](../diwan/workflows.md) · [Authoring](../diwan/workflow-authoring.md) · [Triggers](../diwan/workflow-events.md) · [Schedules](../diwan/workflow-scheduling.md) · [Runtime](../diwan/workflow-runtime.md) · [Recovery](../diwan/workflow-recovery.md) · [Authority](../diwan/workflow-authority.md) · [Center](../diwan/workflow-operations.md) · [48 views](../diwan/workflow-registry.md) · [Benchmark](../diwan/workflow-benchmarks.md) · [Lab](../diwan/visuals/README.md#try-the-workflow-examples)
 
 [Security architecture](../diwan/security.md) · [Try device sharing, permissions and isolation](../diwan/visuals/README.md#try-the-security-examples)
 

@@ -1,5 +1,7 @@
 # Atlas · share an agent without transferring ownership
 
+[Workflow automation](workflow-authority.md) · Separate workflow rights from business effects.
+
 [Interaction Engine](interaction-authority.md) · Separate control, viewing and business authority.
 
 [Session target](session-terminal.md) · Require independent terminal grants. A shared agent grants no shell access.

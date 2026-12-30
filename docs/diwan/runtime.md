@@ -1,5 +1,7 @@
 # Agent identity, capabilities and runtime
 
+[Workflow automation](workflow-runtime.md) · Release workers on durable waits and pin running versions.
+
 [Interaction Engine](interaction-continuity.md) · Fence old input and reconcile pending effects before resuming.
 
 [Environment target](environments.md) · Resolve the boundary for each operation. A worktree cannot provide OS isolation.

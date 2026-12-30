@@ -1,5 +1,7 @@
 # Deployment authority and bounded recovery
 
+[Workflow automation](workflow-authority.md) · Separate workflow rights from business effects.
+
 [Infrastructure operations](infrastructure-authority.md) · Recheck the exact operation and reconcile unknown effects before delegation.
 
 [Delivery Engine](devops.md) · FR-452–453 · [Global action policy](../07-settings-and-policies.md)

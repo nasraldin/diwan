@@ -1,5 +1,7 @@
 # QA and execution environments
 
+[ADR-0055](../adr/0055-workflows.md) requires [isolated workflow qualification](../diwan/workflow-benchmarks.md).
+
 [ADR-0054](../adr/0054-interaction.md) binds [visual QA](../diwan/interaction-vision.md) to [isolated sessions](../diwan/interaction-surfaces.md).
 
 [ADR-0052](../adr/0052-delivery.md) extends FR-69 with [project pipelines](../diwan/devops-pipelines.md), [production controls](../diwan/devops-authority.md) and [qualification](../diwan/devops-benchmarks.md).

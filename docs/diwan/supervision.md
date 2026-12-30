@@ -1,5 +1,7 @@
 # Running a project for weeks
 
+[Workflow automation](workflows.md) · One execution authority per run. Central engine selection remains open.
+
 [Interaction Engine](interaction-continuity.md) · Fence old input and reconcile pending effects before resuming.
 
 [Infrastructure operations](infrastructure-authority.md) · Recheck the exact operation and reconcile unknown effects before delegation.

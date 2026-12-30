@@ -1,5 +1,7 @@
 # Infrastructure Center and operating profiles
 
+[Workflow automation](workflow-scheduling.md) · Use fenced occurrences for maintenance windows.
+
 [Infrastructure](infrastructure.md) · [Permissions](infrastructure-authority.md) · [Offline examples](visuals/README.md#try-the-infrastructure-examples)
 
 ![Portfolio](visuals/inf-center.svg)

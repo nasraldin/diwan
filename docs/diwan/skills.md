@@ -1,5 +1,7 @@
 # Portable skills and reviewed learning
 
+[Workflow automation](workflow-authoring.md) · Compile reviewed workflows into one typed plan.
+
 [Interaction Engine](interaction-operations.md) · Review learned workflows and preserve scoped session views.
 
 [Session target](session-terminal.md) · Require independent terminal grants. A shared agent grants no shell access.

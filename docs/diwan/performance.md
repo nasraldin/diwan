@@ -1,5 +1,7 @@
 # Performance and reliability budgets
 
+[Workflow automation](workflow-benchmarks.md) · Require correctness before weighted engine comparison.
+
 [Interaction Engine](interaction-benchmarks.md) · Measure workers, capture, inference and idle release separately.
 
 [Infrastructure operations](infrastructure-benchmarks.md) · Measure collector overhead separately and inside host budgets.

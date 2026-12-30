@@ -1,5 +1,7 @@
 # Real-time events, agent messages and transfers
 
+[Workflow automation](workflow-events.md) · Persist accepted events and isolate subscription cursors.
+
 [Session target](session-streams.md) · Commit contiguous authorized deltas and bound presentation independently of execution.
 
 [ADR-0042](../adr/0042-communication.md) · [Communication core](communication.md) · [Durable synchronization](synchronization.md) · [Benchmark](network-benchmarks.md)

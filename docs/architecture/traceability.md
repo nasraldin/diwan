@@ -391,6 +391,26 @@
 | FR-501 | [Interaction registry](../diwan/interaction-registry.md) | Trace INT-01–48 to existing contracts and acceptance checks. | G1–G6 |
 | FR-502 | [Interaction performance](../diwan/interaction-benchmarks.md) | Measure 20 objectives and 17 campaigns including 90 days. | G6 |
 | FR-503 | [Interaction safety](../diwan/interaction-benchmarks.md) | Inject 24 faults and verify eight release blockers. | G6 |
+| FR-504 | [Workflow ownership](../diwan/workflows.md) | Verify one execution authority and independent owners. | G0 |
+| FR-505 | [Authoring](../diwan/workflow-authoring.md) | Round-trip five authoring paths without changing plan identity. | G1 |
+| FR-506 | [Natural language](../diwan/workflow-authoring.md) | Require review of compiled intent, permissions, ambiguity and cost. | G5 |
+| FR-507 | [Visual studio](../diwan/workflow-authoring.md) | Verify accessible large-graph editing and layout isolation. | G5 |
+| FR-508 | [Node contracts](../diwan/workflow-authoring.md) | Validate 16 groups, typed ports and bounded control flow. | G3 |
+| FR-509 | [Triggers](../diwan/workflow-events.md) | Exercise 24 triggers and correlate composite gates by digest. | G3 |
+| FR-510 | [Event delivery](../diwan/workflow-events.md) | Verify inbox, outbox, cursors, backpressure and loop suppression. | G3 |
+| FR-511 | [Scheduling](../diwan/workflow-scheduling.md) | Validate twelve schedule types, DST, clock jumps and missed starts. | G2 |
+| FR-512 | [Concurrent runs](../diwan/workflow-scheduling.md) | Prove six overlap policies and fenced occurrence claims. | G2 |
+| FR-513 | [Durable execution](../diwan/workflow-runtime.md) | Release workers on waits and rotate history without losing signals. | G2 |
+| FR-514 | [Workflow versions](../diwan/workflow-runtime.md) | Validate five policies and preserve pending effects through migration. | G5 |
+| FR-515 | [Effect identity](../diwan/workflow-recovery.md) | Reconcile lost invoice responses at four identity boundaries. | G2 |
+| FR-516 | [Automatic recovery](../diwan/workflow-recovery.md) | Preserve retry budgets and verify compensation across reassignment. | G4 |
+| FR-517 | [Workflow authority](../diwan/workflow-authority.md) | Verify 24 scopes and revoke personal bindings on departure. | G5 |
+| FR-518 | [Human approvals](../diwan/workflow-authority.md) | Invalidate changed artifacts and preserve production Ask. | G5 |
+| FR-519 | [Workflow operations](../diwan/workflow-operations.md) | Verify WF-X1–12, six profiles and side-effect-free replay. | G6 |
+| FR-520 | [Workflow registry](../diwan/workflow-registry.md) | Trace WF-01–48 to authoritative records and checks. | G1–G6 |
+| FR-521 | [Backend experiment](../diwan/workflow-benchmarks.md) | Disqualify unsafe candidates before weighted comparison. | G4 |
+| FR-522 | [Workflow performance](../diwan/workflow-benchmarks.md) | Measure 21 objectives and 18 campaigns including 90 days. | G6 |
+| FR-523 | [Workflow safety](../diwan/workflow-benchmarks.md) | Inject 24 failures and verify protected recovery. | G6 |
 
 > From architecture to tests: which component a feature lives in, which plan and tasks build it, and where its evidence is. Use it to place a task before you start ([AGENTS.md §3](../../AGENTS.md#3-how-to-work)). Sources: the [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-snapshot), the [phase tables](../15-roadmap-and-tasks.md#phase-overview) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). `pnpm check:governance` fails if a platform task has no row here.
 

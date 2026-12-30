@@ -1,5 +1,7 @@
 # Extension platform and lifecycle
 
+[Workflow automation](workflow-authoring.md) · Compile reviewed workflows into one typed plan.
+
 [Interaction Engine](interaction.md) · Choose an eligible method and preserve denial across fallback.
 
 [Distribution target](../diwan/distribution-updates.md) · Recheck trust and reconcile active work before version changes.

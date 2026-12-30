@@ -1,5 +1,7 @@
 # 10 · UX & information architecture
 
+[Workflow automation](diwan/workflow-operations.md) · Page runs and display pending effects.
+
 [Interaction Engine](diwan/interaction-operations.md) · Show control owner, proofs and pending effects.
 
 [Infrastructure Engine](diwan/infrastructure-operations.md) · Surface incomplete coverage.

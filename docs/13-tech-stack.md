@@ -1,5 +1,7 @@
 # 13 · Tech stack
 
+[Workflow automation](diwan/workflow-events.md) · Authenticate event sources.
+
 [Interaction Engine](diwan/interaction-surfaces.md) · Qualify OS consent and isolated input.
 
 [Infrastructure Engine](diwan/infrastructure-platforms.md) · Qualify integrations by capability.

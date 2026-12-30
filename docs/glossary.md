@@ -1,5 +1,7 @@
 # Glossary · المصطلحات
 
+[Workflow automation](diwan/workflow-scheduling.md) · An occurrence is a logical scheduled start independent of retries.
+
 [Interaction Engine](diwan/interaction-continuity.md) · An interaction receipt binds an observed outcome to a logical operation.
 
 [Infrastructure Engine](diwan/infrastructure-intelligence.md) · An error budget tracks permitted unreliability within a defined window.

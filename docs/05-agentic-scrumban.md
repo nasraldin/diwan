@@ -1,5 +1,7 @@
 # 05 · Agentic Scrumban workflow
 
+[Workflow automation](diwan/workflow-runtime.md) · Preserve checkpoints and typed signals.
+
 [Interaction Engine](diwan/interaction-continuity.md) · Verify the outcome independently.
 
 [Infrastructure Engine](diwan/infrastructure-benchmarks.md) · Require separate fleet qualification.

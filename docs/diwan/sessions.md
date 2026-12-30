@@ -1,5 +1,7 @@
 # Conversations, terminals and live sessions
 
+[Workflow automation](workflow-runtime.md) · Release workers on durable waits and pin running versions.
+
 [Interaction Engine](interaction-continuity.md) · Fence old input and reconcile pending effects before resuming.
 
 [ADR-0048](../adr/0048-sessions.md) · [Interactive lab](visuals/README.md#try-the-session-examples) · [Registry](session-registry.md) · [Qualification](session-benchmarks.md)

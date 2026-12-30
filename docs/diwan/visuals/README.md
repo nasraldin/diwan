@@ -1,6 +1,6 @@
 # Visual guide to Diwan
 
-[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–503
+[Architecture index](../../architecture/README.md) · [ADR-0036](../../adr/0036-supervision.md) · DIW-1016 · FR-120–523
 
 Examples use synthetic data except for explicitly labeled exploratory timings. Each title opens the owning contract. The diagrams beside those contracts specify the exact transitions and exceptions.
 
@@ -75,9 +75,9 @@ A digest highlights accepted work, recoveries, spend and the single outstanding 
 
 ## [Registry distribution](../registries.md#supervisor-views)
 
-![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment, 48 quality, 48 delivery, 48 infrastructure and 48 interaction views share authoritative records.](catalogue.svg)
+![36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment, 48 quality, 48 delivery, 48 infrastructure, 48 interaction and 48 workflow views share authoritative records.](catalogue.svg)
 
-36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment, 48 quality, 48 delivery, 48 infrastructure and 48 interaction views share authoritative records.
+36 memory, 48 runtime, 48 supervision, 60 security, 48 resource, 48 storage, 48 AI, 48 extension, 48 communication, 48 reliability, 48 distribution, 48 recovery, 48 identity, 48 UI, 48 session, 48 project, 48 environment, 48 quality, 48 delivery, 48 infrastructure, 48 interaction and 48 workflow views share authoritative records.
 
 ## [Personal presets](../setup.md#choose-a-preset)
 
@@ -1294,6 +1294,94 @@ Logical demand and physical capacity are separate.
 ![Interaction Center](int-center.svg)
 
 Open live views only on authorized demand.
+
+## Try the workflow examples
+
+Open [workflow.html](workflow.html) locally or use `workflow-lab.html` after publication. Explore branching, catch-up, duplicate invoices, retry delays, approvals, run status and backend evaluation. Switch language or theme without losing edits. Reset restores synthetic defaults. No live operations.
+
+## [Workflow Engine](../workflows.md)
+
+![Workflow Engine](wf-engine.svg)
+
+One typed contract from authoring to proof.
+
+## [One execution authority](../workflows.md)
+
+![One execution authority](wf-runtime.svg)
+
+Candidate placement only. Never dispatch from two engines..
+
+## [Posta issue resolution](../workflow-authoring.md)
+
+![Posta issue resolution](wf-compiler.svg)
+
+The same draft can be edited in English, Arabic or on the canvas.
+
+## [Execution patterns](../workflow-authoring.md)
+
+![Execution patterns](wf-patterns.svg)
+
+Bound control flow and preserve independent progress.
+
+## [Durable event routing](../workflow-events.md)
+
+![Durable event routing](wf-events.svg)
+
+One accepted envelope can feed multiple authorized consumers.
+
+## [Compensating a failed deployment](../workflow-recovery.md)
+
+![Compensating a failed deployment](wf-saga.svg)
+
+Verify ownership and newer writes before each reverse action.
+
+## [Posta 2.4.0](../workflow-authority.md)
+
+![Posta 2.4.0](wf-approval.svg)
+
+Approval is bound to the exact candidate.
+
+## [Run 4821   ·   Posta issue 127](../workflow-operations.md)
+
+![Run 4821   ·   Posta issue 127](wf-timeline.svg)
+
+Fenced reassignment preserves verified progress.
+
+## [Visible canvas](../workflow-authoring.md)
+
+![Visible canvas](wf-viewport.svg)
+
+Detailed controls only inside the active viewport.
+
+## [Overlapping starts](../workflow-scheduling.md)
+
+![Overlapping starts](wf-overlap.svg)
+
+Two-hour work requested hourly. Replacement requires a verified safe stop..
+
+## [Version boundaries](../workflow-runtime.md)
+
+![Version boundaries](wf-versions.svg)
+
+Publication moves new admissions. Existing runs retain their plan..
+
+## [Durable waits](../workflow-runtime.md)
+
+![Durable waits](wf-waits.svg)
+
+Worker activity is intermittent. State survives the gaps..
+
+## [Shadow candidate](../workflow-operations.md)
+
+![Shadow candidate](wf-optimization.svg)
+
+Synthetic comparison. No live dispatch..
+
+## [90-day endurance target](../workflow-benchmarks.md)
+
+![90-day endurance target](wf-endurance.svg)
+
+Illustrative retained memory after warmup at fixed load.
 
 ## Maintaining the examples
 

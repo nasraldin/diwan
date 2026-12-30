@@ -1,5 +1,7 @@
 # 19 · Component coverage and screen ownership
 
+[Workflow automation](diwan/workflow-benchmarks.md) · Test engine parity in isolated fixtures.
+
 [Interaction Engine](diwan/interaction-vision.md) · Verify supported layout combinations.
 
 [Infrastructure Engine](diwan/infrastructure-operations.md) · Exercise the scoped operations projection.

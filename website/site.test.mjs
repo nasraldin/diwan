@@ -687,3 +687,23 @@ test("Interaction lab ships intact with nine offline simulations", () => {
     /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
   );
 });
+
+test("Workflow lab ships intact with seven offline simulations", () => {
+  const lab = read("workflow-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/workflow.html", "utf8"));
+  for (const id of [
+    "builder",
+    "schedule",
+    "invoice",
+    "retry",
+    "approval",
+    "center",
+    "evaluation",
+  ]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});

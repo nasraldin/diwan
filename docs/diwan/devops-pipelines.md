@@ -1,5 +1,7 @@
 # CI/CD, artifacts and immutable releases
 
+[Workflow automation](workflow-authoring.md) · Compile reviewed workflows into one typed plan.
+
 [Delivery Engine](devops.md) · FR-446–449
 
 ![Pipeline routes](visuals/cd-pipelines.svg)

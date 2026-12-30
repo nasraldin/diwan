@@ -1,5 +1,7 @@
 # Recovery, handover and operator visibility
 
+[Workflow automation](workflow-recovery.md) · Reconcile effects before recovery or replay.
+
 [Interaction Engine](interaction-continuity.md) · Fence old input and reconcile pending effects before resuming.
 
 [Project delivery](devops-recovery.md) · Verify customer recovery and protect newer writes.

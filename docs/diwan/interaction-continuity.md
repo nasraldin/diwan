@@ -1,5 +1,7 @@
 # Outcome evidence, journal and session mobility
 
+[Workflow automation](workflow-recovery.md) · Reconcile effects before recovery or replay.
+
 [Interaction Engine](interaction.md) · [Independent QA](quality.md) · [Session recovery](session-recovery.md)
 
 ## Six interaction evidence levels

@@ -1,5 +1,7 @@
 # 14 · Security & privacy
 
+[Workflow automation](diwan/workflow-recovery.md) · Reconcile unknown effects before retry.
+
 [Interaction Engine](diwan/interaction-authority.md) · Broker private login and reject stale leases.
 
 [Infrastructure Engine](diwan/infrastructure-authority.md) · Bind runbooks to expiring grants.

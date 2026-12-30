@@ -2,6 +2,8 @@
 
 ## Done
 
+[ADR-0055](docs/adr/0055-workflows.md) covers FR-504–523, WF-01–48, WF-X1–12, six profiles and [seven simulations](docs/diwan/visuals/README.md#try-the-workflow-examples). DIW-1034 retains implementation and backend selection.
+
 [ADR-0054](docs/adr/0054-interaction.md) covers FR-484–503, INT-01–48, INT-X1–12, six profiles and [nine simulations](docs/diwan/visuals/README.md#try-the-interaction-examples). DIW-1033 retains implementation and qualification.
 
 [ADR-0053](docs/adr/0053-infrastructure.md) covers FR-464–483, 48 views, 12 capabilities, six profiles and [seven simulations](docs/diwan/visuals/README.md#try-the-infrastructure-examples). DIW-1032 tracks pending qualification.

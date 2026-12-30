@@ -1,5 +1,7 @@
 # System boundaries
 
+[Workflow automation](workflows.md) · One execution authority per run. Central engine selection remains open.
+
 [Interaction Engine](interaction.md) · Choose an eligible method and preserve denial across fallback.
 
 [Infrastructure operations](infrastructure.md) · Distinguish external fleet operations from task sandboxes and host budgeting.

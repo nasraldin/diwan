@@ -1,5 +1,7 @@
 # Platform feature scope
 
+[FR-504–523](../diwan/workflows.md) cover durable workflows and event-driven automation.
+
 [FR-484–503](../diwan/interaction.md) cover authorized browser, desktop and visual tasks.
 
 **Graph decision.** [ADR-0034](../adr/0034-knowledge-graph.md) establishes Neo4j as primary and Relational Graph as lightweight. See [placement and operations](../diwan/graph.md). The workflow choice remains open.

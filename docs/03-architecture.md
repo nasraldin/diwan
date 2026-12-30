@@ -1,5 +1,7 @@
 # 03 · Architecture
 
+[Workflow automation](diwan/workflows.md) · Keep one authority per run.
+
 [Interaction Engine](diwan/interaction.md) · Start workers on demand.
 
 [Infrastructure Engine](diwan/infrastructure.md) · Use event-driven Rust modules and lazy adapters.

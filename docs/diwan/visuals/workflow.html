@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diwan · Workflow lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#eef3f6, #0d131c);
+      --card: light-dark(white, #161e29);
+      --fg: light-dark(#192839, #f0f5fa);
+      --sub: light-dark(#475b71, #b1bdcf);
+      --line: light-dark(#ccd7e0, #354354);
+      --accent: light-dark(#006a60, #67dcc2);
+      --hint: light-dark(#e4f6f1, #123932);
+    }
+    body {
+      margin: auto;
+      max-width: 980px;
+      padding: 24px 16px 70px;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    strong {
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      margin: 28px 0 2px;
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+    p,
+    small {
+      color: var(--sub);
+      margin: 5px 0 12px;
+    }
+    section {
+      margin-top: 16px;
+      padding: clamp(16px, 3vw, 26px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--accent);
+      min-width: 0;
+    }
+    button,
+    select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--card);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    button:hover {
+      background: var(--hint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .inputs,
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    input[type="range"],
+    select {
+      width: 100%;
+      margin: 8px 0 0;
+    }
+    label {
+      display: block;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    output {
+      color: var(--fg);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats div {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stats output {
+      font-size: 20px;
+      display: block;
+    }
+    @media (max-width: 540px) {
+      header {
+        font-size: 14px;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .stats div:last-child {
+        grid-column: auto;
+      }
+      .stats output {
+        font-size: 19px;
+      }
+    }
+    #search {
+      background: var(--bg);
+      width: 100%;
+      border: 1px solid var(--line);
+      padding: 10px;
+      border-radius: 8px;
+    }
+    output {
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <header>
+    <strong>DIWAN / ديوان</strong>
+    <nav>
+      <button id="lang">العربية</button><button id="theme" data-ar="المظهر">Theme</button
+      ><button id="reset" data-ar="إعادة ضبط">Reset</button>
+    </nav>
+  </header>
+  <h1 data-ar="مختبر سير العمل">Workflow lab</h1>
+  <p
+    data-ar="أمثلة محلية بدون تنفيذ أو صلاحيات حقيقية. الأرقام للتوضيح. إعادة الضبط تمسح التغييرات."
+  >
+    Offline examples. No commands, real grants or measured performance. Reset clears all changes.
+  </p>
+  <form id="lab" onsubmit="return false;">
+    <section id="builder">
+      <h2 data-ar="الصيانة اليومية · بوستا">Daily project maintenance · Posta</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="فحص خطوة">Inspect step</span>
+          <select id="node">
+            <option value="0" data-ar="٨ صباحًا بتوقيت دبي">08:00 Dubai</option>
+            <option value="1" data-ar="GitHub">GitHub</option>
+            <option value="2" data-ar="المشرف">Supervisor</option>
+            <option value="3" data-ar="الخلفية">Backend</option>
+            <option value="4" data-ar="الواجهة">UI</option>
+            <option value="5" data-ar="الجودة">QA</option>
+            <option value="6" data-ar="الإصلاح">Repair</option>
+            <option value="7" data-ar="الدمج">Merge</option>
+          </select></label
+        ><label
+          ><span data-ar="حد التوازي">Parallel limit</span> <b id="agentsValue"></b
+          ><input type="range" id="agents" min="1" max="12" step="1" value="4" /></label
+        ><label
+          ><span data-ar="نجح التحقق المستقل">Independent QA passed</span>
+          <input type="checkbox" id="qa" checked /></label
+        ><label
+          ><span data-ar="يوجد تفويض للدمج">Merge grant available</span>
+          <input type="checkbox" id="merge"
+        /></label>
+      </div>
+      <div class="stats">
+        <div><small data-ar="غرض الخطوة">Step purpose</small><output id="purpose"></output></div>
+        <div><small data-ar="التنفيذ">Implementation</small><output id="branches"></output></div>
+        <div>
+          <small data-ar="نتيجة المحاكاة">Simulated outcome</small><output id="path"></output>
+        </div>
+      </div>
+    </section>
+    <section id="schedule">
+      <h2 data-ar="الجدولة بعد الانقطاع">Schedule after an outage</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="التكرار">Frequency</span>
+          <select id="frequency">
+            <option value="0" data-ar="يومي">Daily</option>
+            <option value="1" data-ar="كل ساعة">Hourly</option>
+            <option value="2" data-ar="كل ست ساعات">Every six hours</option>
+          </select></label
+        ><label
+          ><span data-ar="الساعة المحلية للتشغيل اليومي">Daily local hour</span>
+          <b id="hourValue"></b
+          ><input type="range" id="hour" min="0" max="23" step="1" value="8" /></label
+        ><label
+          ><span data-ar="المنطقة الزمنية">Timezone</span>
+          <select id="zone">
+            <option value="0" data-ar="Asia/Dubai">Asia/Dubai</option>
+            <option value="1" data-ar="Africa/Cairo">Africa/Cairo</option>
+            <option value="2" data-ar="UTC">UTC</option>
+            <option value="3" data-ar="America/New_York">America/New_York</option>
+          </select></label
+        ><label
+          ><span data-ar="أيام كاملة دون تغير التوقيت الصيفي"
+            >Full ordinary days without DST changes</span
+          >
+          <b id="daysValue"></b
+          ><input type="range" id="days" min="1" max="30" step="1" value="3" /></label
+        ><label
+          ><span data-ar="التعويض">Catch-up</span>
+          <select id="backfill">
+            <option value="0" data-ar="مرة واحدة">Once</option>
+            <option value="1" data-ar="تخطي">Skip</option>
+            <option value="2" data-ar="حتى ٢٠ مرة">Up to 20</option>
+          </select></label
+        ><label
+          ><span data-ar="سياسة التداخل">Concurrent run policy</span>
+          <select id="overlap">
+            <option value="0" data-ar="انتظار واحد">Queue One</option>
+            <option value="1" data-ar="تخطي">Skip</option>
+            <option value="2" data-ar="انتظار محدود">Queue All</option>
+            <option value="3" data-ar="تواز محدود">Parallel</option>
+            <option value="4" data-ar="طلب الإلغاء">Cancel previous</option>
+            <option value="5" data-ar="استبدال آمن">Safe replacement</option>
+          </select></label
+        >
+      </div>
+      <div class="stats">
+        <div><small data-ar="الجدول المحلي">Local schedule</small><output id="rule"></output></div>
+        <div><small data-ar="الفائت">Missed</small><output id="missed"></output></div>
+        <div>
+          <small data-ar="المرشح قبل تطبيق السياسة">Candidates before policy</small
+          ><output id="candidates"></output>
+        </div>
+        <div>
+          <small data-ar="عند وجود تشغيل نشط">If another run is active</small
+          ><output id="next"></output>
+        </div>
+      </div>
+    </section>
+    <section id="invoice">
+      <h2 data-ar="إرسال الفاتورة">Invoice INV-2026-4821</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="نسخ الحدث نفسه">Copies of one event</span> <b id="eventsValue"></b
+          ><input type="range" id="events" min="1" max="100" step="1" value="5" /></label
+        ><label
+          ><span data-ar="الوجهة">Destination</span>
+          <select id="provider">
+            <option value="0" data-ar="مفتاح منع التكرار">Idempotency key</option>
+            <option value="1" data-ar="استعلام فقط">Lookup only</option>
+            <option value="2" data-ar="نظام قديم">Legacy</option>
+          </select></label
+        ><label
+          ><span data-ar="حالة الإرسال">Delivery status</span>
+          <select id="outcome">
+            <option value="0" data-ar="غير معروفة">Unknown</option>
+            <option value="1" data-ar="مؤكدة">Confirmed</option>
+            <option value="2" data-ar="ثبت عدم الإرسال">Proven absent</option>
+          </select></label
+        ><label
+          ><span data-ar="تفويض إرسال سارٍ">Valid send grant</span>
+          <input type="checkbox" id="grant" checked /></label
+        ><label
+          ><span data-ar="المفتاح سارٍ والمحتوى مطابق">Key valid and payload identical</span>
+          <input type="checkbox" id="valid" checked /></label
+        ><label
+          ><span data-ar="حُسمت الكتابات السابقة">Previous writes settled</span>
+          <input type="checkbox" id="settled"
+        /></label>
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="النسخ المستبعدة">Duplicates excluded</small
+          ><output id="duplicates"></output>
+        </div>
+        <div>
+          <small data-ar="التشغيلات المنطقية">Logical runs</small><output id="runs"></output>
+        </div>
+        <div><small data-ar="الإجراء التالي">Next action</small><output id="action"></output></div>
+      </div>
+    </section>
+    <section id="retry">
+      <h2 data-ar="فترات الانتظار قبل التفاوت العشوائي">Exponential backoff before jitter</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="إجمالي المحاولات">Total attempts</span> <b id="attemptsValue"></b
+          ><input type="range" id="attempts" min="2" max="10" step="1" value="5" /></label
+        ><label
+          ><span data-ar="الانتظار الأول بالثواني">Initial delay in seconds</span>
+          <b id="initialValue"></b
+          ><input type="range" id="initial" min="1" max="60" step="1" value="5" /></label
+        ><label
+          ><span data-ar="المضاعف">Multiplier</span> <b id="factorValue"></b
+          ><input type="range" id="factor" min="1" max="3" step="0.5" value="2" /></label
+        ><label
+          ><span data-ar="الحد بالثواني">Maximum seconds</span> <b id="capValue"></b
+          ><input type="range" id="cap" min="60" max="900" step="60" value="300"
+        /></label>
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="فترات الانتظار بالثواني">Waits in seconds</small
+          ><output id="delays"></output>
+        </div>
+        <div><small data-ar="إجمالي الدقائق">Total minutes</small><output id="total"></output></div>
+      </div>
+    </section>
+    <section id="approval">
+      <h2 data-ar="بوستا · الإنتاج">Posta 2.4.0 · Production</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="مسؤول الهندسة">Engineering lead</span>
+          <input type="checkbox" id="lead" checked /></label
+        ><label
+          ><span data-ar="مراجع الأمان">Security reviewer</span>
+          <input type="checkbox" id="security" /></label
+        ><label
+          ><span data-ar="مدير الإصدار">Release manager</span>
+          <input type="checkbox" id="release" /></label
+        ><label
+          ><span data-ar="نجاح الاختبارات المستقلة">Independent QA passed</span>
+          <input type="checkbox" id="tests" checked /></label
+        ><label
+          ><span data-ar="تغير الإصدار المرشح">Artifact changed</span>
+          <input type="checkbox" id="changed" /></label
+        ><label
+          ><span data-ar="انتهت الموافقات">Approvals expired</span>
+          <input type="checkbox" id="expired"
+        /></label>
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="الموافقات المسجلة">Recorded decisions</small><output id="votes"></output>
+        </div>
+        <div><small data-ar="القرار">Decision</small><output id="gate"></output></div>
+      </div>
+    </section>
+    <section id="center">
+      <h2 data-ar="مركز سير العمل">Workflow Center</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الحالة">Status</span>
+          <select id="filter">
+            <option value="0" data-ar="الكل">All</option>
+            <option value="1" data-ar="يعمل">Running</option>
+            <option value="2" data-ar="ينتظر">Waiting</option>
+            <option value="3" data-ar="استعادة">Recovering</option>
+            <option value="4" data-ar="مجدول">Scheduled</option>
+          </select></label
+        ><label
+          ><span data-ar="سير العمل">Workflow</span>
+          <select id="job">
+            <option value="0" data-ar="المراجعة اليومية">Daily review</option>
+            <option value="1" data-ar="مشكلة بوستا">Posta issue</option>
+            <option value="2" data-ar="إصدار مرسى">Marsa release</option>
+            <option value="3" data-ar="استعادة ديوان">Diwan recovery</option>
+            <option value="4" data-ar="التكلفة الشهرية">Monthly cost</option>
+          </select></label
+        >
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="الخطوات ونسبة التقدم التقديرية">Steps and estimated progress</small
+          ><output id="progress"></output>
+        </div>
+        <div><small data-ar="الإنفاق بالدولار">Spend (USD)</small><output id="cost"></output></div>
+        <div><small data-ar="الخطوة الحالية">Current step</small><output id="step"></output></div>
+        <div><small data-ar="سبب التشغيل">Trigger</small><output id="trigger"></output></div>
+      </div>
+    </section>
+    <section id="evaluation">
+      <h2 data-ar="مقارنة المحركات · درجات افتراضية">Backend comparison · Synthetic scores</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الصحة (٣٠٪)">Correctness (30%)</span> <b id="correctValue"></b
+          ><input type="range" id="correct" min="0" max="100" step="1" value="95" /></label
+        ><label
+          ><span data-ar="الموارد (٢٠٪)">Resources (20%)</span> <b id="resourcesValue"></b
+          ><input type="range" id="resources" min="0" max="100" step="1" value="85" /></label
+        ><label
+          ><span data-ar="الأداء (١٥٪)">Performance (15%)</span> <b id="speedValue"></b
+          ><input type="range" id="speed" min="0" max="100" step="1" value="90" /></label
+        ><label
+          ><span data-ar="التثبيت (١٠٪)">Packaging (10%)</span> <b id="packValue"></b
+          ><input type="range" id="pack" min="0" max="100" step="1" value="80" /></label
+        ><label
+          ><span data-ar="التشغيل (١٠٪)">Operations (10%)</span> <b id="opsValue"></b
+          ><input type="range" id="ops" min="0" max="100" step="1" value="80" /></label
+        ><label
+          ><span data-ar="التوسع (١٠٪)">Scale (10%)</span> <b id="scaleValue"></b
+          ><input type="range" id="scale" min="0" max="100" step="1" value="90" /></label
+        ><label
+          ><span data-ar="الصيانة (٥٪)">Maintenance (5%)</span> <b id="maintenanceValue"></b
+          ><input type="range" id="maintenance" min="0" max="100" step="1" value="75" /></label
+        ><label
+          ><span data-ar="اجتاز جميع شروط السلامة">All safety gates passed</span>
+          <input type="checkbox" id="safe" checked
+        /></label>
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="النتيجة المرجحة">Weighted score</small><output id="score"></output>
+        </div>
+        <div><small data-ar="الأهلية">Eligibility</small><output id="qualified"></output></div>
+      </div>
+    </section>
+  </form>
+  <script>
+    let ar = false;
+    const $ = (id) => document.getElementById(id),
+      n = (id) => Number($(id).value),
+      out = (id, v) => ($(id).textContent = v),
+      tx = (en, arabic) => (ar ? arabic : en);
+    document.querySelectorAll("[data-ar]").forEach((e) => (e.dataset.en = e.textContent));
+    const on = (id) => $(id).checked;
+    function render() {
+      document
+        .querySelectorAll("input[type=range]")
+        .forEach((e) => out(e.id + "Value", " " + e.value));
+      const pick = (id, en, arabic) => tx(en, arabic).split("|")[n(id)];
+      out(
+        "purpose",
+        pick(
+          "node",
+          "Daily start|Read issues and PRs|Plan eligible tasks|Isolated implementation|Review affected layouts|Independent proof|Bounded retry|Check current authority",
+          "بدء يومي|قراءة المشكلات وطلبات الدمج|توزيع المهام المسموحة|تنفيذ معزول|مراجعة الواجهات|تحقق مستقل|محاولات محدودة|فحص التفويض الحالي",
+        ),
+      );
+      out(
+        "branches",
+        n("agents") === 1
+          ? tx("Sequential", "بالتتابع")
+          : tx("Two parallel branches", "فرعان بالتوازي"),
+      );
+      out(
+        "path",
+        !on("qa")
+          ? tx("Repair. Merge blocked", "إصلاح مع منع الدمج")
+          : on("merge")
+            ? tx("Check final gates", "فحص الشروط النهائية")
+            : tx("Await approval", "انتظار الموافقة"),
+      );
+      const slots = n("days") * [1, 24, 4][n("frequency")],
+        count = [1, 0, Math.min(slots, 20)][n("backfill")];
+      $("hour").disabled = n("frequency") !== 0;
+      out(
+        "rule",
+        (n("frequency")
+          ? $("frequency").selectedOptions[0].textContent
+          : String(n("hour")).padStart(2, "0") + ":00") +
+          " · " +
+          $("zone").selectedOptions[0].textContent,
+      );
+      out("missed", slots);
+      out("candidates", count);
+      out(
+        "next",
+        count
+          ? pick(
+              "overlap",
+              "One equivalent refresh|Skip|Queue within cap|Check parallel limit|Request cancellation|Wait for verified stop",
+              "تجميع التحديثات المتكافئة|تخطي|انتظار ضمن الحد|فحص حد التوازي|طلب الإلغاء|انتظار توقف مؤكد",
+            )
+          : tx("No catch-up", "لا تعويض"),
+      );
+      out("duplicates", n("events") - 1);
+      out("runs", 1);
+      $("valid").disabled = n("provider") !== 0;
+      out(
+        "action",
+        n("outcome") === 1
+          ? tx("Keep receipt. Do not resend", "حفظ الإيصال دون إعادة الإرسال")
+          : !on("grant")
+            ? tx("Deny resend", "منع إعادة الإرسال")
+            : n("outcome") === 2 && on("settled")
+              ? tx("Check retry gates", "فحص شروط الإعادة")
+              : n("provider") === 0 && on("valid")
+                ? tx("Check same-key retry", "فحص الإعادة بنفس المفتاح")
+                : n("provider") === 1
+                  ? tx("Lookup only", "استعلام فقط")
+                  : tx("Hold and escalate", "تعليق وتصعيد"),
+      );
+      const waits = Array.from({ length: n("attempts") - 1 }, (_, i) =>
+        Math.min(n("cap"), n("initial") * n("factor") ** i),
+      );
+      out("delays", waits.map((x) => +x.toFixed(2)).join(" · "));
+      out("total", (waits.reduce((a, b) => a + b, 0) / 60).toFixed(2));
+      const votes = ["lead", "security", "release"].filter(on).length;
+      out("votes", votes + " / 3");
+      out(
+        "gate",
+        on("changed")
+          ? tx("Candidate changed", "تغير الإصدار")
+          : on("expired")
+            ? tx("Expired", "انتهت الصلاحية")
+            : !on("tests")
+              ? tx("QA blocked", "رفض الجودة")
+              : votes < 3
+                ? tx("Pending", "انتظار")
+                : tx("Production Ask still required", "ما زالت موافقة الإنتاج مطلوبة"),
+      );
+      const job = $("job");
+      Array.from(job.options).forEach((o, i) => {
+        o.hidden = o.disabled = !!n("filter") && [1, 1, 2, 3, 4][i] !== n("filter");
+      });
+      if (job.selectedOptions[0].disabled)
+        job.selectedIndex = Array.from(job.options).findIndex((o) => !o.disabled);
+      out(
+        "progress",
+        ["8 / 12 · 68%", "8 / 19 · 42%", "17 / 20 · 85%", "5 / 9 · 55%", "0 / 7 · 0%"][n("job")],
+      );
+      out("cost", [1.24, 3.18, 4.8, 0.74, 0][n("job")].toFixed(2));
+      out(
+        "step",
+        pick(
+          "job",
+          "Review PRs|Reproduce issue|Await release approval|Reconcile receipt|Wait for schedule",
+          "مراجعة طلبات الدمج|إعادة إنتاج المشكلة|انتظار موافقة الإصدار|التحقق من الإيصال|انتظار الموعد",
+        ),
+      );
+      out(
+        "trigger",
+        pick(
+          "job",
+          "Daily 08:00|GitHub issue|Release candidate|Health event|First business day",
+          "يوميًا ٨ صباحًا|مشكلة على جيت هب|إصدار مرشح|حدث مراقبة|أول يوم عمل",
+        ),
+      );
+      const score =
+        ["correct", "resources", "speed", "pack", "ops", "scale", "maintenance"].reduce(
+          (a, k, i) => a + n(k) * [30, 20, 15, 10, 10, 10, 5][i],
+          0,
+        ) / 100;
+      out("score", score.toFixed(2));
+      out(
+        "qualified",
+        on("safe") ? tx("Eligible for comparison", "مؤهل للمقارنة") : tx("Disqualified", "مستبعد"),
+      );
+    }
+    $("lab").oninput = render;
+    $("reset").onclick = () => {
+      $("lab").reset();
+      render();
+    };
+    $("lang").onclick = () => {
+      ar = !ar;
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.documentElement.lang = ar ? "ar" : "en";
+      $("lang").textContent = ar ? "English" : "العربية";
+      document
+        .querySelectorAll("[data-ar]")
+        .forEach((e) => (e.textContent = e.dataset[ar ? "ar" : "en"]));
+      render();
+    };
+    $("theme").onclick = () => {
+      document.documentElement.style.colorScheme =
+        getComputedStyle(document.documentElement).colorScheme === "dark"
+          ? "light"
+          : getComputedStyle(document.documentElement).colorScheme === "light"
+            ? "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "light"
+              : "dark";
+    };
+    render();
+  </script>
+</html>

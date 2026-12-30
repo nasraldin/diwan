@@ -1,5 +1,7 @@
 # 06 · Agents & providers
 
+[Workflow automation](diwan/workflow-authoring.md) · Review generated plans before activation.
+
 [Interaction Engine](diwan/interaction-authority.md) · Screen content cannot grant authority.
 
 [Infrastructure Engine](diwan/infrastructure-authority.md) · Default to O0.

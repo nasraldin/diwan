@@ -1,5 +1,7 @@
 # Workspace operations, scenes and routing
 
+[Workflow automation](workflow-operations.md) · Use a scoped, virtualized Workflow Center.
+
 [Interaction Engine](interaction-operations.md) · Review learned workflows and preserve scoped session views.
 
 [Infrastructure operations](infrastructure-operations.md) · Use one scoped projection across layouts.

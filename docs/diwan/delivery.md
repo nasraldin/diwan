@@ -345,3 +345,19 @@ Each adapter requires an independently verified safety and recovery boundary bef
 | G4 | 8 Verification, 9 session continuity, 10 human takeover | Validate IV0–IV5, reconciliation and one input owner |
 | G5 | 11 Workflow learning, 12 visual QA, 13 Interaction Center | Require reviewed Skills, protected baselines and CLI parity |
 | G6 | 14 Distributed scaling, 15 qualification | Publish [performance, failure and security evidence](interaction-benchmarks.md) per supported target |
+
+## Workflow evidence across gates
+
+[ADR-0055](../adr/0055-workflows.md) · [FR-504–523](workflows.md) · DIW-1016 records the design. Proposed DIW-1034 tracks implementation. Preserve the open [engine experiment](#required-experiments).
+
+| Gate | Ordered phases | Evidence |
+|---|---|---|
+| G0 | 1 Contracts and identity | Single authority and stable business identities |
+| G1 | 2 Typed IR, 3 expressions and validation | Round-trip definitions and reject unbounded control |
+| G2 | 4 Durable state and effects, 5 scheduler and timers | Reconcile interrupted writes and missed occurrences |
+| G3 | 6 Event routing, 7 triggers, 8 execution patterns | Prove inbox, outbox, correlation and join behavior |
+| G4 | 9 Recovery and compensation, 10 Rust versus Temporal | Qualify correctness before comparison and record selection separately |
+| G5 | 11 Visual builder, 12 natural language, 13 approvals and migrations | Protect active runs, authority and accessible authoring |
+| G6 | 14 Debugging, simulation and optimization, 15 distributed scaling and endurance | Publish [measured evidence](workflow-benchmarks.md) and independent gate results |
+
+No production effects before isolation, authorization, recovery and deduplication gates pass.
