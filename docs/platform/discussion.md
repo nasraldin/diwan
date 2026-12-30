@@ -1,6 +1,6 @@
 # Discussion
 
-**Status:** approved in direction by the owner on 11 November 2026 (lifecycle gap G9); not implemented. Community scope. Requirement FR-103. Tasks DIW-843–847, in the [implementation plan](../superpowers/plans/2026-11-11-lifecycle-gaps.md). The open decisions at the end are settled in each task before code.
+**Status:** approved in direction by the owner on 11 November 2026 (lifecycle gap G9); not implemented. Community scope. Requirement FR-103. Tasks DIW-843–847, in the [implementation plan](../superpowers/plans/2026-11-11-lifecycle-gaps.md). The design choices below are settled. Implementation remains pending.
 
 **Scope diagram:** [what a comment can do](#what-a-comment-can-do) below; access follows [collaboration and authority](../architecture/platform-features.md#collaboration-and-project-authority).
 
@@ -77,8 +77,7 @@ flowchart LR
 
 ## Open decisions
 
-1. **Reactions and rich formatting.** Proposed: not in the first version.
-2. **Notes for a single owner before teams exist.** Proposed: yes, the same feature with one author.
+Settled for the [target design](../diwan/review-connections.md#p28). Use the same discussion model for private owner notes. Defer reactions and rich formatting.
 
 ## Out of scope
 

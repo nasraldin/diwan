@@ -2,6 +2,8 @@
 
 ## Done
 
+[ADR-0061](docs/adr/0061-review-integration.md) · P51–P60 reviewed. DIW-1040 remains proposed. Require single-writer evidence, platform budgets, independent recovery and explicit release exclusions before promotion.
+
 [ADR-0060](docs/adr/0060-review-governance.md) · P41–P50 reviewed. DIW-1039 remains proposed. Keep Community independent of activation, preserve auth protections and fence stale writers even during downgrade.
 
 [ADR-0059](docs/adr/0059-review-clients.md) · P31–P40 reviewed. DIW-1038 remains proposed. Keep Majlis as default and approval, stop, identity and recovery accessible across renderers, locales and custom layouts.

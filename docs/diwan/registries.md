@@ -166,6 +166,8 @@ The [lifecycle engine](lifecycle.md) consumes component manifests and existing r
 
 [WF-01–48](workflow-registry.md) · FR-520 · [ADR-0055](../adr/0055-workflows.md). Six views each for definition, logic, scheduling, events, execution, recovery, governance and operations. Reuse session, event, financial and effect records.
 
+[Cross-domain ownership audit](review-ownership.md) · Resolve shared labels before introducing a writer.
+
 ## Registration contract
 
 Each descriptor declares a namespaced ID, immutable revision, API range, owner, scope, input/output schema, required permissions, dependencies, resource ceilings, provenance, compatibility and migration hooks. Secrets are references only. Discover metadata without activating providers. Authorize reads before exposing inventory. Validate dependencies and compatibility at install. Record activation, failure, deprecation and retirement in an audit stream.

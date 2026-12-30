@@ -1,10 +1,12 @@
 # 02 · Product requirements (PRD)
 
-Version 0.3 · 28 December 2026 · [ADR-0033](adr/0033-diwan.md) governs the target. Older screen references describe capabilities and beta behavior only.
+Version 0.4 · 30 December 2026 · [ADR-0033](adr/0033-diwan.md) governs the target. Older screen references describe capabilities and beta behavior only.
 
 Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks.md) and [screen specs](screens/README.md).
 
 ## Current architecture requirements
+
+[Cross-domain decisions](diwan/reviews.md) · FR-524–583 link to review fixtures and proposed DIW-1035–1040. Gates identify the first test fixture, not delivery status.
 
 | Requirement | Contract | Acceptance | Gate |
 |---|---|---|---|
@@ -462,6 +464,16 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 | FR-571 | [Device management and fleet administration](diwan/review-governance.md#p48) | Revoke an offline runner and reject stale work on return. | G3 |
 | FR-572 | [Public SDKs, developer platform and API governance](diwan/review-governance.md#p49) | Run contract fixtures against independently versioned clients. | G3 |
 | FR-573 | [Open-source governance and contribution model](diwan/review-governance.md#p50) | Walk an external contribution through review and release ownership. | G0 |
+| FR-574 | [Architecture consistency and dependency audit](diwan/review-integration.md#p51) | Publish a dependency map with dispositions for conflicts. | G0 |
+| FR-575 | [Registry consolidation and ownership audit](diwan/review-integration.md#p52) | Map every view to its owner and resolve duplicate writers. | G0 |
+| FR-576 | [Technology stack and dependency finalization](diwan/review-integration.md#p53) | Record measured tradeoffs, licenses and rollback decisions. | G0 |
+| FR-577 | [Monorepo, Rust workspace and package boundaries](diwan/review-integration.md#p54) | Build a vertical slice and reject forbidden dependency edges. | G0 |
+| FR-578 | [Unified domain model and data contracts](diwan/review-integration.md#p55) | Round-trip fixtures across storage, API, CLI and UI. | G1 |
+| FR-579 | [Global performance and resource budget audit](diwan/review-integration.md#p56) | Measure combined workloads, resource slopes and post-load recovery. | G6 |
+| FR-580 | [Threat modeling and security architecture audit](diwan/review-integration.md#p57) | Map threats to controls, negative tests and residual risk owners. | G6 |
+| FR-581 | [End-to-end integration and failure scenarios](diwan/review-integration.md#p58) | Replay a disconnect, takeover, restore and ambiguous external effect together. | G6 |
+| FR-582 | [Implementation roadmap and development sequencing](diwan/review-integration.md#p59) | Verify dependencies, acceptance criteria and owners on the critical path. | G6 |
+| FR-583 | [MVP scope, release strategy and production readiness](diwan/review-integration.md#p60) | Record explicit exclusions, release evidence and a rollback rehearsal. | G6 |
 
 ## 1. Scope and delivery
 

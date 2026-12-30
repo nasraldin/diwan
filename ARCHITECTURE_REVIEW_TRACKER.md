@@ -6,11 +6,11 @@
 
 | Inventory | Count | Meaning |
 |---|---:|---|
-| [Reviewed topics](#reviewed-topics) | 108 | 58 baseline topics plus 50 cross-domain reviews. Review status is independent of implementation. |
-| [Review queue](#review-queue) | 10 | Remaining from the original P01–60 queue. |
+| [Reviewed topics](#reviewed-topics) | 118 | 58 baseline topics plus 60 cross-domain reviews. Review status is independent of implementation. |
+| [Review queue](#review-queue) | 0 | Remaining from the original P01–60 queue. |
 | [Decisions and qualification](#decisions-and-qualification) | 16 | Cross-cutting follow-ups include settled design choices and outstanding experiments. These overlap the inventory. |
 
-**Next review** · P51
+**Review cycle complete.** Start with G0 fixtures after task approval. [Decisions and fixtures](docs/diwan/reviews.md) · [Integration findings](docs/diwan/review-integration.md). P IDs here refer to review history, independent of platform plan IDs.
 
 ## What exists today
 
@@ -162,12 +162,12 @@ Follow the topic link for details and the [evidence map](#evidence-map) for expe
 | R89 | [P31 · Desktop application and native OS integration](docs/diwan/review-clients.md#p31) | Use GPUI behind a platform adapter for windows, tray, shortcuts, notifications and secure storage. | [ADR-0059](docs/adr/0059-review-clients.md) |
 | R90 | [P32 · Web application and remote access](docs/diwan/review-clients.md#p32) | Use React and TypeScript over the same versioned command and event interfaces. | [ADR-0059](docs/adr/0059-review-clients.md) |
 | R91 | [P33 · iOS, iPadOS and mobile companion](docs/diwan/review-clients.md#p33) | Use SwiftUI after release one. | [ADR-0059](docs/adr/0059-review-clients.md) |
-| R92 | [P34 · Android and tablet architecture](docs/diwan/review-clients.md#p34) | Keep native delivery on hold under [release scope](../adr/0031-release-1-scope.md). | [ADR-0059](docs/adr/0059-review-clients.md) |
-| R93 | [P35 · Diwan Notch, floating assistant and quick access](docs/diwan/review-clients.md#p35) | Retain the independent lifetime of ADR-0030 under [ADR-0033](../adr/0033-diwan.md). | [ADR-0059](docs/adr/0059-review-clients.md) |
+| R92 | [P34 · Android and tablet architecture](docs/diwan/review-clients.md#p34) | Keep native delivery on hold under [release scope](docs/adr/0031-release-1-scope.md). | [ADR-0059](docs/adr/0059-review-clients.md) |
+| R93 | [P35 · Diwan Notch, floating assistant and quick access](docs/diwan/review-clients.md#p35) | Retain the independent lifetime of ADR-0030 under [ADR-0033](docs/adr/0033-diwan.md). | [ADR-0059](docs/adr/0059-review-clients.md) |
 | R94 | [P36 · Settings, preferences and configuration center](docs/diwan/review-clients.md#p36) | Declare type, owner, scope, default and restart impact per setting. | [ADR-0059](docs/adr/0059-review-clients.md) |
 | R95 | [P37 · Onboarding, setup wizard and first run](docs/diwan/review-clients.md#p37) | Offer create local, host or join existing service. | [ADR-0059](docs/adr/0059-review-clients.md) |
 | R96 | [P38 · Accessibility, internationalization and RTL](docs/diwan/review-clients.md#p38) | Require named roles, logical focus order, visible focus, reduced motion, keyboard access, high contrast and text scaling. | [ADR-0059](docs/adr/0059-review-clients.md) |
-| R97 | [P39 · Design identity, branding and iconography](docs/diwan/review-clients.md#p39) | Use [repository assets](../../brand/README.md) and semantic tokens for the Diwan name, glyph, typography, focus and status. | [ADR-0059](docs/adr/0059-review-clients.md) |
+| R97 | [P39 · Design identity, branding and iconography](docs/diwan/review-clients.md#p39) | Use [repository assets](brand/README.md) and semantic tokens for the Diwan name, glyph, typography, focus and status. | [ADR-0059](docs/adr/0059-review-clients.md) |
 | R98 | [P40 · Client feature parity and adaptive UX](docs/diwan/review-clients.md#p40) | Maintain the matrix above per negotiated client capability. | [ADR-0059](docs/adr/0059-review-clients.md) |
 
 ### Administration and ecosystem
@@ -183,7 +183,22 @@ Follow the topic link for details and the [evidence map](#evidence-map) for expe
 | R105 | [P47 · Distributed systems, clustering and high availability](docs/diwan/review-governance.md#p47) | Use the authoritative transactional store for renewable leadership and monotonically increasing fencing epochs per partition. | [ADR-0060](docs/adr/0060-review-governance.md) |
 | R106 | [P48 · Device management and fleet administration](docs/diwan/review-governance.md#p48) | Enroll with a single-use challenge and independent device consent. | [ADR-0060](docs/adr/0060-review-governance.md) |
 | R107 | [P49 · Public SDKs, developer platform and API governance](docs/diwan/review-governance.md#p49) | Generate supported client bindings from the approved schema. | [ADR-0060](docs/adr/0060-review-governance.md) |
-| R108 | [P50 · Open-source governance and contribution model](docs/diwan/review-governance.md#p50) | Follow [contribution rules](../../CONTRIBUTING.md), signed-off commits and task-scoped PRs. | [ADR-0060](docs/adr/0060-review-governance.md) |
+| R108 | [P50 · Open-source governance and contribution model](docs/diwan/review-governance.md#p50) | Follow [contribution rules](CONTRIBUTING.md), signed-off commits and task-scoped PRs. | [ADR-0060](docs/adr/0060-review-governance.md) |
+
+### Final cross-domain audits
+
+| ID | Review | Accepted control | Decision |
+|---|---|---|---|
+| R109 | [P51 · Architecture consistency and dependency audit](docs/diwan/review-integration.md#p51) | Use the findings table to apply explicit successor decisions without editing accepted history. | [ADR-0061](docs/adr/0061-review-integration.md) |
+| R110 | [P52 · Registry consolidation and ownership audit](docs/diwan/review-integration.md#p52) | The catalogue audit expands 192 compact and 864 individual views. | [ADR-0061](docs/adr/0061-review-integration.md) |
+| R111 | [P53 · Technology stack and dependency finalization](docs/diwan/review-integration.md#p53) | Retain Rust, GPUI, React and TypeScript, Connect and Protobuf, SQLite, PostgreSQL and primary Neo4j. | [ADR-0061](docs/adr/0061-review-integration.md) |
+| R112 | [P54 · Monorepo, Rust workspace and package boundaries](docs/diwan/review-integration.md#p54) | Keep the existing pnpm workspace for web and generated clients. | [ADR-0061](docs/adr/0061-review-integration.md) |
+| R113 | [P55 · Unified domain model and data contracts](docs/diwan/review-integration.md#p55) | Separate tenant, principal, agent, task, run, attempt and effect IDs. | [ADR-0061](docs/adr/0061-review-integration.md) |
+| R114 | [P56 · Global performance and resource budget audit](docs/diwan/review-integration.md#p56) | Apply [global targets](docs/diwan/performance.md) together. | [ADR-0061](docs/adr/0061-review-integration.md) |
+| R115 | [P57 · Threat modeling and security architecture audit](docs/diwan/review-integration.md#p57) | Apply the threat table to both first-party and agent-generated paths. | [ADR-0061](docs/adr/0061-review-integration.md) |
+| R116 | [P58 · End-to-end integration and failure scenarios](docs/diwan/review-integration.md#p58) | Use the witness above with two devices, two memberships, a replacement model and one provider receipt. | [ADR-0061](docs/adr/0061-review-integration.md) |
+| R117 | [P59 · Implementation roadmap and development sequencing](docs/diwan/review-integration.md#p59) | Use the gate table to sequence DIW-1017–1034 domain evidence with DIW-1035–1040 cross-domain checks. | [ADR-0061](docs/adr/0061-review-integration.md) |
+| R118 | [P60 · MVP scope, release strategy and production readiness](docs/diwan/review-integration.md#p60) | Preserve the release-one core, generated interfaces, policy, team supervision, project basics, workflow engine, graph, module host, system tools, desktop, optional Notch and responsive web. | [ADR-0061](docs/adr/0061-review-integration.md) |
 
 ## Evidence map
 
@@ -219,27 +234,11 @@ The [roadmap](docs/15-roadmap-and-tasks.md#active-direction) owns task status. D
 | [ADR-0058](docs/adr/0058-review-connections.md) | DIW-1037 | [Communication and integrations](docs/diwan/review-connections.md) | [Fixtures](docs/diwan/review-connections.md#verification-matrix) |
 | [ADR-0059](docs/adr/0059-review-clients.md) | DIW-1038 | [Clients and experience](docs/diwan/review-clients.md) | [Fixtures](docs/diwan/review-clients.md#verification-matrix) |
 | [ADR-0060](docs/adr/0060-review-governance.md) | DIW-1039 | [Administration and ecosystem](docs/diwan/review-governance.md) | [Fixtures](docs/diwan/review-governance.md#verification-matrix) |
+| [ADR-0061](docs/adr/0061-review-integration.md) | DIW-1040 | [Final cross-domain audits](docs/diwan/review-integration.md) | [Fixtures](docs/diwan/review-integration.md#verification-matrix) |
 
 ## Review queue
 
-**Partial** means a related contract exists and the question needs cross-domain review. **Dedicated** means a focused review is outstanding even where earlier specifications exist. **Proposal** requires a scope decision first. **Audit** checks the combined design before release. The final column proposes evidence to collect. No results are claimed. R references point to the reviewed topics above.
-
-The first ten are in suggested order. Independent experiments can proceed alongside review after task approval. Pair P01 with the Rust baseline, P02 with GPUI, P03 with the workflow comparison, P05 with database fixtures, P06 with transfer tests and P10 with endurance measurements.
-
-### Final cross-domain audits
-
-| ID | Review | Status | Starting point | Open question | Suggested evidence |
-|---|---|---|---|---|---|
-| P51 | Architecture consistency and dependency audit | Audit | R54/R56 | Are any decisions contradictory or dependencies circular? | Publish a dependency map with dispositions for conflicts. |
-| P52 | Registry consolidation and ownership audit | Audit | R55 | Does each shared object have one authority? | Map every view to its owner and resolve duplicate writers. |
-| P53 | Technology stack and dependency finalization | Audit | R01/R57 | Which choices still depend on trials or redistribution terms? | Record measured tradeoffs, licenses and rollback decisions. |
-| P54 | Monorepo, Rust workspace and package boundaries | Audit | R01/R50 | What may each crate or package import? | Build a vertical slice and reject forbidden dependency edges. |
-| P55 | Unified domain model and data contracts | Audit | R03/R16 | Do identifiers, states and errors mean the same across transports? | Round-trip fixtures across storage, API, CLI and UI. |
-| P56 | Global performance and resource budget audit | Audit | R09/R57 | Do component budgets fit together at peak and idle? | Measure combined workloads, resource slopes and post-load recovery. |
-| P57 | Threat modeling and security architecture audit | Audit | R08/R23 | Which trust boundaries remain unverified end to end? | Map threats to controls, negative tests and residual risk owners. |
-| P58 | End-to-end integration and failure scenarios | Audit | R32/R48 | Which failures cross domain boundaries? | Replay a disconnect, takeover, restore and ambiguous external effect together. |
-| P59 | Implementation roadmap and development sequencing | Audit | R56/R57 | Which tasks unblock each gate and who owns rollback? | Verify dependencies, acceptance criteria and owners on the critical path. |
-| P60 | MVP scope, release strategy and production readiness | Audit | R39/R41 | Which capabilities are required for the first supported release? | Record explicit exclusions, release evidence and a rollback rehearsal. |
+No outstanding architecture reviews in this cycle. Keep new questions here until disposition. Qualification stays in the separate list below.
 
 ## Decisions and qualification
 
@@ -260,7 +259,7 @@ The first ten are in suggested order. Independent experiments can proceed alongs
 | Q13 | Proof pending | R28 · Generated layout | Install, select and revert during a stream without restart. Check protected actions, retained memory and persistence after restart. |
 | Q14 | Proof pending | [External effects](docs/diwan/workflow-recovery.md) | Lose the response after a remote commit, then restart and redeliver. Reconcile or hold unknown outcomes before retry. |
 | Q15 | Settled, tests pending | DIW-875 · Authentication | [ADR-0060](docs/adr/0060-review-governance.md) retains controlled bootstrap and per-device protections. Team membership and optional VPN apply to the target. Verify revocation at G3. |
-| Q16 | Open decision | DIW-876 · Artifact storage and distribution | Resolve packaging, offline availability, redistribution terms and version support for managed components while retaining remote and lightweight options. |
+| Q16 | Packaging policy accepted, clearance pending | DIW-876 · Artifact storage and distribution | [ADR-0061](docs/diwan/review-integration.md#findings-and-dispositions) separates object data from install packages. Verify redistribution, pinned versions and offline bundles before inclusion. |
 
 ## Delivery dependencies
 
@@ -303,3 +302,4 @@ The review author maintains this file in the same PR as every new, revised, defe
 | 2026-12-30 | DIW-1016 | P21–P30 → R79–R88 · [Accepted design](docs/diwan/review-connections.md) · DIW-1037 pending | [PR #177](https://github.com/nasraldin/diwan/pull/177) |
 | 2026-12-30 | DIW-1016 | P31–P40 → R89–R98 · [Accepted design](docs/diwan/review-clients.md) · DIW-1038 pending | [PR #177](https://github.com/nasraldin/diwan/pull/177) |
 | 2026-12-30 | DIW-1016 | P41–P50 → R99–R108 · [Accepted design](docs/diwan/review-governance.md) · DIW-1039 pending | [PR #177](https://github.com/nasraldin/diwan/pull/177) |
+| 2026-12-30 | DIW-1016 | P51–P60 → R109–R118 · [Accepted design](docs/diwan/review-integration.md) · DIW-1040 pending | [PR #177](https://github.com/nasraldin/diwan/pull/177) |

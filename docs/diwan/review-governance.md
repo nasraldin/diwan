@@ -147,7 +147,7 @@ _Which interfaces are public and how do they evolve?_
 
 ## P50
 
-**Open-source governance and contribution model** · R108 · FR-573 · G0 · [Engineering excellence](../engineering/engineering-standards.md) · [CI quality gates](package.json)
+**Open-source governance and contribution model** · R108 · FR-573 · G0 · [Engineering excellence](../engineering/engineering-standards.md) · [CI quality gates](../../package.json)
 
 _Who approves changes, handles disputes and maintains releases?_
 

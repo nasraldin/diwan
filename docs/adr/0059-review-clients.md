@@ -8,7 +8,7 @@ An owner starts a task on Linux, reviews it from a phone and returns to a custom
 
 ## Decision
 
-Share versioned semantic actions and scoped projections across clients. Render using the [presentation contract](ui-design.md). Keep the desktop shell, optional companion and execution service independently restartable. Use responsive web for phone access in release one.
+Share versioned semantic actions and scoped projections across clients. Render using the [presentation contract](../diwan/ui-design.md). Keep the desktop shell, optional companion and execution service independently restartable. Use responsive web for phone access in release one.
 
 The ten [contracts and failure cases](../diwan/review-clients.md) define the target. [Review IDs](../../ARCHITECTURE_REVIEW_TRACKER.md#review-history) use the tracker namespace, independent of platform plan IDs.
 

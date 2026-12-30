@@ -1,6 +1,6 @@
 # Documentation, change logs and release notes
 
-**Status:** approved in direction by the owner on 11 November 2026 (lifecycle gap G7); not implemented. Community scope. Requirement FR-101. Tasks DIW-837–839, in the [implementation plan](../superpowers/plans/2026-11-11-lifecycle-gaps.md). The open decisions at the end are settled in each task before code.
+**Status:** approved in direction by the owner on 11 November 2026 (lifecycle gap G7); not implemented. Community scope. Requirement FR-101. Tasks DIW-837–839, in the [implementation plan](../superpowers/plans/2026-11-11-lifecycle-gaps.md). The design choices below are settled. Implementation remains pending.
 
 **Scope diagram:** [from a change to release notes](#from-a-change-to-release-notes) below; the change log is built from the release in [delivery and releases](../architecture/platform-features.md#delivery-and-releases).
 
@@ -86,8 +86,7 @@ flowchart LR
 
 ## Open decisions
 
-1. **Where the change log is written.** Proposed: a file in the repository and the release record.
-2. **Default kinds.** Proposed: added, changed, fixed, security, removed.
+Settled for the [target design](../diwan/review-tools.md#p19). Publish the same reviewed manifest to the repository changelog and release record. Use added, changed, fixed, security and removed.
 
 ## Out of scope
 

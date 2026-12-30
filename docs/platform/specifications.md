@@ -1,6 +1,6 @@
 # Specifications
 
-**Status:** approved in direction by the owner on 11 November 2026 (lifecycle gap G1); not implemented. Community scope. Requirement FR-99. Tasks DIW-826–830, in the [implementation plan](../superpowers/plans/2026-11-11-lifecycle-gaps.md). The open decisions at the end are settled in each task before code.
+**Status:** approved in direction by the owner on 11 November 2026 (lifecycle gap G1); not implemented. Community scope. Requirement FR-99. Tasks DIW-826–830, in the [implementation plan](../superpowers/plans/2026-11-11-lifecycle-gaps.md). The design choices below are settled. Implementation remains pending.
 
 **Scope diagram:** [from an idea to verified work](#from-an-idea-to-verified-work) below; approved requirements feed the [policy and native work](../architecture/platform-features.md#policy-grants-and-native-work) flow.
 
@@ -93,8 +93,7 @@ flowchart LR
 
 ## Open decisions
 
-1. **The convention** for ids and criteria in Markdown. Proposed: the one this repository uses (`FR-n` in a table or heading, criteria as a list).
-2. **One folder or many.** Proposed: one configurable folder per project.
+Settled for the [target design](../diwan/review-tools.md#p18). Keep one configurable folder per project. Use FR identifiers in headings or tables and list acceptance criteria.
 
 ## Out of scope
 

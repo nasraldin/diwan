@@ -235,6 +235,8 @@ Diwan follows an open-core model: a complete open-source Community Edition with 
 
 [ADR-0054](docs/adr/0054-interaction.md) · [Interaction Engine](docs/diwan/interaction.md) · [Browser and desktop](docs/diwan/interaction-surfaces.md) · [Privacy and control](docs/diwan/interaction-authority.md) · [Visual QA](docs/diwan/interaction-vision.md) · [Verification and recovery](docs/diwan/interaction-continuity.md) · [Learning and profiles](docs/diwan/interaction-operations.md) · [48 views](docs/diwan/interaction-registry.md) · [Benchmark](docs/diwan/interaction-benchmarks.md) · [Interaction lab](docs/diwan/visuals/README.md#try-the-interaction-examples)
 
+[ADR-0056–0061 · Cross-domain reviews](docs/diwan/reviews.md) · [Ownership audit](docs/diwan/review-ownership.md) · [Release gates](docs/diwan/review-integration.md#gate-ownership)
+
 [ADR-0055](docs/adr/0055-workflows.md) · [Workflow Engine](docs/diwan/workflows.md) · [Authoring](docs/diwan/workflow-authoring.md) · [Triggers](docs/diwan/workflow-events.md) · [Schedules](docs/diwan/workflow-scheduling.md) · [Runtime](docs/diwan/workflow-runtime.md) · [Recovery](docs/diwan/workflow-recovery.md) · [Authority](docs/diwan/workflow-authority.md) · [Center](docs/diwan/workflow-operations.md) · [48 views](docs/diwan/workflow-registry.md) · [Benchmark](docs/diwan/workflow-benchmarks.md) · [Lab](docs/diwan/visuals/README.md#try-the-workflow-examples)
 
 [Security architecture](docs/diwan/security.md) · [Try device sharing, permissions and isolation](docs/diwan/visuals/README.md#try-the-security-examples)
