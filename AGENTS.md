@@ -2,7 +2,7 @@
 
 **Diwan** has open-source Community and optional commercial Enterprise editions. This is the sole agent rulebook across tools: `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and `.cursor/rules/` only point here ([agent governance](docs/engineering/agent-governance.md)). Read it fully before making changes.
 
-Read [ADR-0033 through ADR-0059](docs/adr/README.md) and the [current architecture](docs/diwan/README.md) first. Preserve working behavior and measure parity. Verify implementation.
+Read [ADR-0033 through ADR-0060](docs/adr/README.md) and the [current architecture](docs/diwan/README.md) first. Preserve working behavior and measure parity. Verify implementation.
 
 Use **`diwan`** for the public CLI in commands, downloads, help, MCP and copyable examples. Derive the executable from `config/brand.json` (`slug`). Run `node scripts/go/brand.mjs` after a slug change and test with `pnpm test:tools`. Reserve the bare name on PATH for the CLI. During development, remove superseded CLI names and update every caller together. Do not introduce aliases, dual reads, old archive support or migration code unless explicitly requested. The service identity is `diwan-node`. See the [CLI guide](docs/user-guide/README.md#command-line).
 
@@ -102,6 +102,7 @@ Package-level commands are in the [README](README.md#more-commands) and each `pa
 ## 7. Project facts
 
 - Read and apply the [domain rules](docs/diwan/agent-rules.md) for ADR-0044–0046 and ADR-0048–0055 before editing. They remain part of this rulebook.
+- [ADR-0060](docs/adr/0060-review-governance.md) · [FR-564–573](docs/diwan/review-governance.md) · Keep Community independent of activation, preserve auth protections and fence stale writers even during downgrade.
 - [ADR-0059](docs/adr/0059-review-clients.md) · [FR-554–563](docs/diwan/review-clients.md) · Keep Majlis as default and approval, stop, identity and recovery accessible across renderers, locales and custom layouts.
 - [ADR-0058](docs/adr/0058-review-connections.md) · [FR-544–553](docs/diwan/review-connections.md) · Separate notification delivery from decisions, map external authority per field and reconcile duplicate callbacks.
 - [ADR-0057](docs/adr/0057-review-tools.md) · [FR-534–543](docs/diwan/review-tools.md) · Resolve files at origin, sandbox previews and require expected revisions on writes.

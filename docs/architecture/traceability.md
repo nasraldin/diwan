@@ -451,6 +451,16 @@
 | FR-561 | [Accessibility, internationalization and RTL](../diwan/review-clients.md#p38) | Complete approvals with keyboard and screen reader in Arabic and English. | G2 |
 | FR-562 | [Design identity, branding and iconography](../diwan/review-clients.md#p39) | Check legibility, contrast and icon variants at native sizes. | G2 |
 | FR-563 | [Client feature parity and adaptive UX](../diwan/review-clients.md#p40) | Map one end-to-end task to each client and expose gaps. | G2 |
+| FR-564 | [Enterprise architecture and Community boundaries](../diwan/review-governance.md#p41) | Run Community offline and verify documented boundaries. | G3 |
+| FR-565 | [Licensing, entitlements and offline activation](../diwan/review-governance.md#p42) | Exercise expiry and recovery while preserving data access. | G3 |
+| FR-566 | [Marketplace and extension distribution](../diwan/review-governance.md#p43) | Revoke a package, notify users and restore a safe version. | G3 |
+| FR-567 | [Secrets, credentials, vault and key management](../diwan/review-governance.md#p44) | Rotate during execution and verify logs and backups remain safe. | G3 |
+| FR-568 | [Compliance, privacy and data governance](../diwan/review-governance.md#p45) | Trace deletion through indexes, exports and restored backups. | G3 |
+| FR-569 | [Audit, evidence and accountability](../diwan/review-governance.md#p46) | Reconstruct a disputed action after access changes. | G3 |
+| FR-570 | [Distributed systems, clustering and high availability](../diwan/review-governance.md#p47) | Partition the leader and verify a single writer after failover. | G3 |
+| FR-571 | [Device management and fleet administration](../diwan/review-governance.md#p48) | Revoke an offline runner and reject stale work on return. | G3 |
+| FR-572 | [Public SDKs, developer platform and API governance](../diwan/review-governance.md#p49) | Run contract fixtures against independently versioned clients. | G3 |
+| FR-573 | [Open-source governance and contribution model](../diwan/review-governance.md#p50) | Walk an external contribution through review and release ownership. | G0 |
 
 > From architecture to tests: which component a feature lives in, which plan and tasks build it, and where its evidence is. Use it to place a task before you start ([AGENTS.md §3](../../AGENTS.md#3-how-to-work)). Sources: the [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-snapshot), the [phase tables](../15-roadmap-and-tasks.md#phase-overview) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). `pnpm check:governance` fails if a platform task has no row here.
 

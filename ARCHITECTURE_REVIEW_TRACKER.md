@@ -6,11 +6,11 @@
 
 | Inventory | Count | Meaning |
 |---|---:|---|
-| [Reviewed topics](#reviewed-topics) | 98 | 58 baseline topics plus 40 cross-domain reviews. Review status is independent of implementation. |
-| [Review queue](#review-queue) | 20 | Remaining from the original P01–60 queue. |
-| [Decisions and qualification](#decisions-and-qualification) | 16 | Cross-cutting follow-ups, including one settled selection. These overlap the inventory and do not add to its totals. |
+| [Reviewed topics](#reviewed-topics) | 108 | 58 baseline topics plus 50 cross-domain reviews. Review status is independent of implementation. |
+| [Review queue](#review-queue) | 10 | Remaining from the original P01–60 queue. |
+| [Decisions and qualification](#decisions-and-qualification) | 16 | Cross-cutting follow-ups include settled design choices and outstanding experiments. These overlap the inventory. |
 
-**Next review** · P41
+**Next review** · P51
 
 ## What exists today
 
@@ -170,6 +170,21 @@ Follow the topic link for details and the [evidence map](#evidence-map) for expe
 | R97 | [P39 · Design identity, branding and iconography](docs/diwan/review-clients.md#p39) | Use [repository assets](../../brand/README.md) and semantic tokens for the Diwan name, glyph, typography, focus and status. | [ADR-0059](docs/adr/0059-review-clients.md) |
 | R98 | [P40 · Client feature parity and adaptive UX](docs/diwan/review-clients.md#p40) | Maintain the matrix above per negotiated client capability. | [ADR-0059](docs/adr/0059-review-clients.md) |
 
+### Administration and ecosystem
+
+| ID | Review | Accepted control | Decision |
+|---|---|---|---|
+| R99 | [P41 · Enterprise architecture and Community boundaries](docs/diwan/review-governance.md#p41) | Build Community from this repository without commercial imports or activation. | [ADR-0060](docs/adr/0060-review-governance.md) |
+| R100 | [P42 · Licensing, entitlements and offline activation](docs/diwan/review-governance.md#p42) | Exchange an offline challenge containing installation identity, module set and nonce for an authenticated, versioned response. | [ADR-0060](docs/adr/0060-review-governance.md) |
+| R101 | [P43 · Marketplace and extension distribution](docs/diwan/review-governance.md#p43) | Separate listing, publisher verification, package integrity and project activation. | [ADR-0060](docs/adr/0060-review-governance.md) |
+| R102 | [P44 · Secrets, credentials, vault and key management](docs/diwan/review-governance.md#p44) | Keep references in settings and executable grants in the authorized vault. | [ADR-0060](docs/adr/0060-review-governance.md) |
+| R103 | [P45 · Compliance, privacy and data governance](docs/diwan/review-governance.md#p45) | Classify each object by owner, tenant, permitted region, purpose, retention and lawful hold reference. | [ADR-0060](docs/adr/0060-review-governance.md) |
+| R104 | [P46 · Audit, evidence and accountability](docs/diwan/review-governance.md#p46) | Correlate initiating person, agent, effective grant, device, plan, effect ID, policy revision, artifact digest and disposition. | [ADR-0060](docs/adr/0060-review-governance.md) |
+| R105 | [P47 · Distributed systems, clustering and high availability](docs/diwan/review-governance.md#p47) | Use the authoritative transactional store for renewable leadership and monotonically increasing fencing epochs per partition. | [ADR-0060](docs/adr/0060-review-governance.md) |
+| R106 | [P48 · Device management and fleet administration](docs/diwan/review-governance.md#p48) | Enroll with a single-use challenge and independent device consent. | [ADR-0060](docs/adr/0060-review-governance.md) |
+| R107 | [P49 · Public SDKs, developer platform and API governance](docs/diwan/review-governance.md#p49) | Generate supported client bindings from the approved schema. | [ADR-0060](docs/adr/0060-review-governance.md) |
+| R108 | [P50 · Open-source governance and contribution model](docs/diwan/review-governance.md#p50) | Follow [contribution rules](../../CONTRIBUTING.md), signed-off commits and task-scoped PRs. | [ADR-0060](docs/adr/0060-review-governance.md) |
+
 ## Evidence map
 
 The [roadmap](docs/15-roadmap-and-tasks.md#active-direction) owns task status. DIW-1016 records the architecture. Related tasks below track specific work and do not certify an entire decision. The [visual guide](docs/diwan/visuals/README.md) at the review baseline includes 215 illustrations and 20 interactive examples. The [registry catalogue](docs/diwan/registries.md) covers 1,056 logical views. Consult each domain contract for profiles, features and budgets.
@@ -203,27 +218,13 @@ The [roadmap](docs/15-roadmap-and-tasks.md#active-direction) owns task status. D
 | [ADR-0057](docs/adr/0057-review-tools.md) | DIW-1036 | [Workspace tools and authoring](docs/diwan/review-tools.md) | [Fixtures](docs/diwan/review-tools.md#verification-matrix) |
 | [ADR-0058](docs/adr/0058-review-connections.md) | DIW-1037 | [Communication and integrations](docs/diwan/review-connections.md) | [Fixtures](docs/diwan/review-connections.md#verification-matrix) |
 | [ADR-0059](docs/adr/0059-review-clients.md) | DIW-1038 | [Clients and experience](docs/diwan/review-clients.md) | [Fixtures](docs/diwan/review-clients.md#verification-matrix) |
+| [ADR-0060](docs/adr/0060-review-governance.md) | DIW-1039 | [Administration and ecosystem](docs/diwan/review-governance.md) | [Fixtures](docs/diwan/review-governance.md#verification-matrix) |
 
 ## Review queue
 
 **Partial** means a related contract exists and the question needs cross-domain review. **Dedicated** means a focused review is outstanding even where earlier specifications exist. **Proposal** requires a scope decision first. **Audit** checks the combined design before release. The final column proposes evidence to collect. No results are claimed. R references point to the reviewed topics above.
 
 The first ten are in suggested order. Independent experiments can proceed alongside review after task approval. Pair P01 with the Rust baseline, P02 with GPUI, P03 with the workflow comparison, P05 with database fixtures, P06 with transfer tests and P10 with endurance measurements.
-
-### Administration and ecosystem
-
-| ID | Review | Status | Starting point | Open question | Suggested evidence |
-|---|---|---|---|---|---|
-| P41 | Enterprise architecture and Community boundaries | Partial | R23/R24 | Where does enforcement live and which functions remain independent? | Run Community offline and verify documented boundaries. |
-| P42 | Licensing, entitlements and offline activation | Dedicated | [Spec](docs/platform/system-licences.md) | How are renewal, expiry and disconnected operation handled? | Exercise expiry and recovery while preserving data access. |
-| P43 | Marketplace and extension distribution | Dedicated | R14/R28 | Who verifies publishers and handles withdrawal? | Revoke a package, notify users and restore a safe version. |
-| P44 | Secrets, credentials, vault and key management | Partial | R08/R21 | Who can rotate, recover and revoke each credential class? | Rotate during execution and verify logs and backups remain safe. |
-| P45 | Compliance, privacy and data governance | Partial | R02/R10 | How do deletion, residency, legal hold and retention interact? | Trace deletion through indexes, exports and restored backups. |
-| P46 | Audit, evidence and accountability | Partial | R17/R39 | How are actor, delegation chain and evidence retention linked? | Reconstruct a disputed action after access changes. |
-| P47 | Distributed systems, clustering and high availability | Partial | R11/R22 | How are leadership, partitions and stale writers handled across services? | Partition the leader and verify a single writer after failover. |
-| P48 | Device management and fleet administration | Partial | [Spec](docs/platform/devices-and-toolchains.md) | How are enrollment, posture, rollout rings and lost devices managed? | Revoke an offline runner and reject stale work on return. |
-| P49 | Public SDKs, developer platform and API governance | Partial | R14/R16 | Which interfaces are public and how do they evolve? | Run contract fixtures against independently versioned clients. |
-| P50 | Open-source governance and contribution model | Partial | R50/R53 | Who approves changes, handles disputes and maintains releases? | Walk an external contribution through review and release ownership. |
 
 ### Final cross-domain audits
 
@@ -258,7 +259,7 @@ The first ten are in suggested order. Independent experiments can proceed alongs
 | Q12 | Proof pending | R21–22 · Recovery drill | Restore to clean infrastructure, rotate affected credentials, check lost work, time to service and duplicate prevention. |
 | Q13 | Proof pending | R28 · Generated layout | Install, select and revert during a stream without restart. Check protected actions, retained memory and persistence after restart. |
 | Q14 | Proof pending | [External effects](docs/diwan/workflow-recovery.md) | Lose the response after a remote commit, then restart and redeliver. Reconcile or hold unknown outcomes before retry. |
-| Q15 | Open decision | DIW-875 · Authentication | Resolve the remaining owner and Tailscale restrictions of ADR-0014 against ADR-0016 and [distribution policy](docs/24-extensions-and-distributions.md) through a new ADR. |
+| Q15 | Settled, tests pending | DIW-875 · Authentication | [ADR-0060](docs/adr/0060-review-governance.md) retains controlled bootstrap and per-device protections. Team membership and optional VPN apply to the target. Verify revocation at G3. |
 | Q16 | Open decision | DIW-876 · Artifact storage and distribution | Resolve packaging, offline availability, redistribution terms and version support for managed components while retaining remote and lightweight options. |
 
 ## Delivery dependencies
@@ -301,3 +302,4 @@ The review author maintains this file in the same PR as every new, revised, defe
 | 2026-12-30 | DIW-1016 | P11–P20 → R69–R78 · [Accepted design](docs/diwan/review-tools.md) · DIW-1036 pending | [PR #177](https://github.com/nasraldin/diwan/pull/177) |
 | 2026-12-30 | DIW-1016 | P21–P30 → R79–R88 · [Accepted design](docs/diwan/review-connections.md) · DIW-1037 pending | [PR #177](https://github.com/nasraldin/diwan/pull/177) |
 | 2026-12-30 | DIW-1016 | P31–P40 → R89–R98 · [Accepted design](docs/diwan/review-clients.md) · DIW-1038 pending | [PR #177](https://github.com/nasraldin/diwan/pull/177) |
+| 2026-12-30 | DIW-1016 | P41–P50 → R99–R108 · [Accepted design](docs/diwan/review-governance.md) · DIW-1039 pending | [PR #177](https://github.com/nasraldin/diwan/pull/177) |

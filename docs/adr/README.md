@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-**Current decisions** · Follow ADR-0033 through [0059 · Clients and experience](0059-review-clients.md) in the table below.
+**Current decisions** · Follow ADR-0033 through [0060 · Administration and ecosystem](0060-review-governance.md) in the table below.
 
 **Foundation** · [0033 · Architecture](0033-diwan.md), [0034 · Knowledge graph](0034-knowledge-graph.md) and [0035 · Installation presets](0035-installation-presets.md), accepted 28 December 2026. ADR-0034 selects Neo4j. ADR-0035 defines editable presets and on-demand startup. [0036 · Supervision](0036-supervision.md) governs autonomous project execution. [0037 · Security](0037-security.md) sets mandatory execution boundaries.
 
@@ -19,7 +19,7 @@
 | [0011](0011-layout-variants-and-rich-panels.md) | Guided flows: layout variants (Conversation, Step by step) and rich panels | Accepted |
 | [0012](0012-owner-languages-and-custom-text.md) | Owner-added languages and custom text, layered over the built-in catalogs | Accepted |
 | [0013](0013-notch-host.md) | Notch host: an Electron panel window with a thin native addon | Accepted; superseded in part by [0030](0030-standalone-notch-process.md) on where the Notch runs (2026-11-22) |
-| [0014](0014-owner-account-and-device-sessions.md) | Owner account and per-device sessions | Accepted auth baseline; single-user target scope superseded by 0016 |
+| [0014](0014-owner-account-and-device-sessions.md) | Owner account and per-device sessions | Authentication retained. Single-user and Tailscale-only target restrictions superseded by [0060](0060-review-governance.md) with 0016, 0042 and 0046. |
 | [0015](0015-runner-identity-and-channel.md) | Runner identity (Ed25519 key) and the runner channel | Accepted |
 | [0016](0016-community-and-enterprise.md) | Community and Enterprise editions (ADR-PRODUCT-001) | Accepted |
 
@@ -81,5 +81,6 @@ ADR-0018 extends the collaboration target beyond ADR-0014's single-owner scope. 
 | [0057](0057-review-tools.md) | Workspace tools and authoring | Accepted target · 2026-12-30 |
 | [0058](0058-review-connections.md) | Communication and integrations | Accepted target · 2026-12-30 |
 | [0059](0059-review-clients.md) | Clients and experience | Accepted target · 2026-12-30 |
+| [0060](0060-review-governance.md) | Administration and ecosystem | Accepted target · 2026-12-30 |
 
 ADR-0023 to ADR-0032 record the owner's architecture decisions of 20–21 November 2026. The owner accepted all ten on 22 November 2026 (DIW-948). ADR-0024 supersedes ADR-0001 for the server, the runner and the command line, ADR-0029 replaces the reasons of ADR-0004 and keeps its choice, and ADR-0030 supersedes ADR-0013 on where the Notch runs. The earlier files are not edited; the table above records the change. *Accepted target* means the decision is made and nothing of it is built yet.

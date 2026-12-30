@@ -21,3 +21,4 @@ Review P01 means the cost review here. Historical platform plan P01 has a differ
 | [Workspace tools and authoring](review-tools.md) | [ADR-0057](../adr/0057-review-tools.md) | FR-534–543 | DIW-1036 |
 | [Communication and integrations](review-connections.md) | [ADR-0058](../adr/0058-review-connections.md) | FR-544–553 | DIW-1037 |
 | [Clients and experience](review-clients.md) | [ADR-0059](../adr/0059-review-clients.md) | FR-554–563 | DIW-1038 |
+| [Administration and ecosystem](review-governance.md) | [ADR-0060](../adr/0060-review-governance.md) | FR-564–573 | DIW-1039 |
