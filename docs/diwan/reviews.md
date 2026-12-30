@@ -18,3 +18,4 @@ Review P01 means the cost review here. Historical platform plan P01 has a differ
 |---|---|---|---|
 
 | [Intelligence, economics and agents](review-intelligence.md) | [ADR-0056](../adr/0056-review-intelligence.md) | FR-524–533 | DIW-1035 |
+| [Workspace tools and authoring](review-tools.md) | [ADR-0057](../adr/0057-review-tools.md) | FR-534–543 | DIW-1036 |

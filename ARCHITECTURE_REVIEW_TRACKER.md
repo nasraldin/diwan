@@ -6,11 +6,11 @@
 
 | Inventory | Count | Meaning |
 |---|---:|---|
-| [Reviewed topics](#reviewed-topics) | 68 | 58 baseline topics plus 10 cross-domain reviews. Review status is independent of implementation. |
-| [Review queue](#review-queue) | 50 | Remaining from the original P01–60 queue. |
+| [Reviewed topics](#reviewed-topics) | 78 | 58 baseline topics plus 20 cross-domain reviews. Review status is independent of implementation. |
+| [Review queue](#review-queue) | 40 | Remaining from the original P01–60 queue. |
 | [Decisions and qualification](#decisions-and-qualification) | 16 | Cross-cutting follow-ups, including one settled selection. These overlap the inventory and do not add to its totals. |
 
-**Next review** · P11
+**Next review** · P21
 
 ## What exists today
 
@@ -125,6 +125,21 @@ Follow the topic link for details and the [evidence map](#evidence-map) for expe
 | R67 | [P09 · Knowledge retrieval, RAG, embeddings and semantic search](docs/diwan/review-intelligence.md#p09) | Authorize candidates before lexical, vector and graph search. | [ADR-0056](docs/adr/0056-review-intelligence.md) |
 | R68 | [P10 · Local AI, GPU, inference and model management](docs/diwan/review-intelligence.md#p10) | Validate license, source, digest and storage before staging weights. | [ADR-0056](docs/adr/0056-review-intelligence.md) |
 
+### Workspace tools and authoring
+
+| ID | Review | Accepted control | Decision |
+|---|---|---|---|
+| R69 | [P11 · File management and workspace file system](docs/diwan/review-tools.md#p11) | Bind project, node, root, path, revision and requested range to each read. | [ADR-0057](docs/adr/0057-review-tools.md) |
+| R70 | [P12 · Universal file viewer and preview engine](docs/diwan/review-tools.md#p12) | Detect content from bounded bytes and declared type. | [ADR-0057](docs/adr/0057-review-tools.md) |
+| R71 | [P13 · Documents, artifacts and media management](docs/diwan/review-tools.md#p13) | Store immutable blobs scoped by tenant and digest. | [ADR-0057](docs/adr/0057-review-tools.md) |
+| R72 | [P14 · Code editor, IDE and language intelligence](docs/diwan/review-tools.md#p14) | Run optional Monaco views on demand behind the shell boundary. | [ADR-0057](docs/adr/0057-review-tools.md) |
+| R73 | [P15 · Codebase intelligence and architecture analysis](docs/diwan/review-tools.md#p15) | Key symbols by repository, revision, language, qualified name and extractor version. | [ADR-0057](docs/adr/0057-review-tools.md) |
+| R74 | [P16 · Database Studio and data management](docs/diwan/review-tools.md#p16) | Discover definitions statically. | [ADR-0057](docs/adr/0057-review-tools.md) |
+| R75 | [P17 · API Studio, HTTP, GraphQL and gRPC testing](docs/diwan/review-tools.md#p17) | Store versioned HTTP templates, GraphQL operations and pinned gRPC descriptors. | [ADR-0057](docs/adr/0057-review-tools.md) |
+| R76 | [P18 · Requirements, specifications and product planning](docs/diwan/review-tools.md#p18) | Adopt one configurable project folder with stable FR identifiers in headings or tables, ordered criteria and versioned links to tests and tasks. | [ADR-0057](docs/adr/0057-review-tools.md) |
+| R77 | [P19 · Documentation generation and release notes](docs/diwan/review-tools.md#p19) | Generate a reviewed repository changelog and release record from the same frozen manifest. | [ADR-0057](docs/adr/0057-review-tools.md) |
+| R78 | [P20 · Universal search, command palette and navigation](docs/diwan/review-tools.md#p20) | Fan out a cancellable query to authorized providers. | [ADR-0057](docs/adr/0057-review-tools.md) |
+
 ## Evidence map
 
 The [roadmap](docs/15-roadmap-and-tasks.md#active-direction) owns task status. DIW-1016 records the architecture. Related tasks below track specific work and do not certify an entire decision. The [visual guide](docs/diwan/visuals/README.md) at the review baseline includes 215 illustrations and 20 interactive examples. The [registry catalogue](docs/diwan/registries.md) covers 1,056 logical views. Consult each domain contract for profiles, features and budgets.
@@ -155,27 +170,13 @@ The [roadmap](docs/15-roadmap-and-tasks.md#active-direction) owns task status. D
 | [ADR-0054](docs/adr/0054-interaction.md) | DIW-1033 | [Interaction](docs/diwan/visuals/README.md#try-the-interaction-examples) | [Benchmarks](docs/diwan/interaction-benchmarks.md) · [Gates](docs/diwan/delivery.md#interaction-evidence-across-gates) |
 | [ADR-0055](docs/adr/0055-workflows.md) | DIW-1034 | [Workflow](docs/diwan/visuals/README.md#try-the-workflow-examples) | [Benchmarks](docs/diwan/workflow-benchmarks.md) · [Gates](docs/diwan/delivery.md#workflow-evidence-across-gates) |
 | [ADR-0056](docs/adr/0056-review-intelligence.md) | DIW-1035 | [Intelligence, economics and agents](docs/diwan/review-intelligence.md) | [Fixtures](docs/diwan/review-intelligence.md#verification-matrix) |
+| [ADR-0057](docs/adr/0057-review-tools.md) | DIW-1036 | [Workspace tools and authoring](docs/diwan/review-tools.md) | [Fixtures](docs/diwan/review-tools.md#verification-matrix) |
 
 ## Review queue
 
 **Partial** means a related contract exists and the question needs cross-domain review. **Dedicated** means a focused review is outstanding even where earlier specifications exist. **Proposal** requires a scope decision first. **Audit** checks the combined design before release. The final column proposes evidence to collect. No results are claimed. R references point to the reviewed topics above.
 
 The first ten are in suggested order. Independent experiments can proceed alongside review after task approval. Pair P01 with the Rust baseline, P02 with GPUI, P03 with the workflow comparison, P05 with database fixtures, P06 with transfer tests and P10 with endurance measurements.
-
-### Workspace tools and authoring
-
-| ID | Review | Status | Starting point | Open question | Suggested evidence |
-|---|---|---|---|---|---|
-| P11 | File management and workspace file system | Partial | R34/R36 | How do remote roots, watchers, symlinks and conflicts work? | Rename a large tree during reconnect and verify scope and changes. |
-| P12 | Universal file viewer and preview engine | Dedicated | [Spec](docs/platform/documents-and-artifacts.md) | Which renderers handle untrusted, huge and unsupported formats? | Preview a malformed file within isolation and memory limits. |
-| P13 | Documents, artifacts and media management | Dedicated | [Spec](docs/platform/documents-and-artifacts.md) | Who owns versions, annotations, access and retention? | Delete a shared reference while preserving another authorized version. |
-| P14 | Code editor, IDE and language intelligence | Dedicated | [Spec](docs/platform/project-tools.md) | Where do indexing, language servers and edits run? | Interrupt a multi-file rename and recover unsaved edits. |
-| P15 | Codebase intelligence and architecture analysis | Partial | [Spec](docs/platform/architecture-intelligence.md) | How are dependency and symbol maps scoped and refreshed? | Change one package and verify incremental impact against a clean scan. |
-| P16 | Database Studio and data management | Dedicated | [Spec](docs/platform/database-studio.md) | How are connection roles, result limits and write reviews separated? | Cancel a large query and verify transaction outcome. |
-| P17 | API Studio, HTTP, GraphQL and gRPC testing | Proposal | R16/R36 | Should Diwan provide request collections and scoped environments? | Replay a collection with redacted secrets and blocked unauthorized calls. |
-| P18 | Requirements, specifications and product planning | Partial | [Spec](docs/platform/specifications.md) | How does a changed requirement invalidate dependent work? | Trace one edit through plans, tests and acceptance. |
-| P19 | Documentation generation and release notes | Dedicated | [Spec](docs/platform/documentation-and-release-notes.md) | Which evidence supports published claims and translations? | Generate notes from a release diff excluding unreleased changes. |
-| P20 | Universal search, command palette and navigation | Partial | [Spec](docs/platform/project-navigation.md) | How are results ranked and actions authorized across clients? | Search large histories after a grant change and measure latency. |
 
 ### Communication and integrations
 
@@ -295,3 +296,4 @@ The review author maintains this file in the same PR as every new, revised, defe
 |---|---|---|---|
 | 2026-12-30 | DIW-1016 | Baseline inventory of R01–58, P01–60 and Q01–16 through ADR-0055. This date records consolidation, not the dates of individual decisions. | [PR #177](https://github.com/nasraldin/diwan/pull/177) · [source revision](https://github.com/nasraldin/diwan/tree/12a41e61801be697880ccc020e432c89835deb9f) |
 | 2026-12-30 | DIW-1016 | P01–P10 → R59–R68 · [Accepted design](docs/diwan/review-intelligence.md) · DIW-1035 pending | [PR #177](https://github.com/nasraldin/diwan/pull/177) |
+| 2026-12-30 | DIW-1016 | P11–P20 → R69–R78 · [Accepted design](docs/diwan/review-tools.md) · DIW-1036 pending | [PR #177](https://github.com/nasraldin/diwan/pull/177) |

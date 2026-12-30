@@ -421,6 +421,16 @@
 | FR-531 | [Human-in-the-loop, feedback and intervention](../diwan/review-intelligence.md#p08) | Race an expired approval against a user takeover. | G3 |
 | FR-532 | [Knowledge retrieval, RAG, embeddings and semantic search](../diwan/review-intelligence.md#p09) | Measure multilingual recall and revoked-source exclusion after reindexing. | G5 |
 | FR-533 | [Local AI, GPU, inference and model management](../diwan/review-intelligence.md#p10) | Run under memory pressure with no permitted cloud fallback. | G4 |
+| FR-534 | [File management and workspace file system](../diwan/review-tools.md#p11) | Rename a large tree during reconnect and verify scope and changes. | G2 |
+| FR-535 | [Universal file viewer and preview engine](../diwan/review-tools.md#p12) | Preview a malformed file within isolation and memory limits. | G2 |
+| FR-536 | [Documents, artifacts and media management](../diwan/review-tools.md#p13) | Delete a shared reference while preserving another authorized version. | G2 |
+| FR-537 | [Code editor, IDE and language intelligence](../diwan/review-tools.md#p14) | Interrupt a multi-file rename and recover unsaved edits. | G2 |
+| FR-538 | [Codebase intelligence and architecture analysis](../diwan/review-tools.md#p15) | Change one package and verify incremental impact against a clean scan. | G5 |
+| FR-539 | [Database Studio and data management](../diwan/review-tools.md#p16) | Cancel a large query and verify transaction outcome. | G3 |
+| FR-540 | [API Studio, HTTP, GraphQL and gRPC testing](../diwan/review-tools.md#p17) | Replay a collection with redacted secrets and blocked unauthorized calls. | G4 |
+| FR-541 | [Requirements, specifications and product planning](../diwan/review-tools.md#p18) | Trace one edit through plans, tests and acceptance. | G3 |
+| FR-542 | [Documentation generation and release notes](../diwan/review-tools.md#p19) | Generate notes from a release diff excluding unreleased changes. | G5 |
+| FR-543 | [Universal search, command palette and navigation](../diwan/review-tools.md#p20) | Search large histories after a grant change and measure latency. | G2 |
 
 > From architecture to tests: which component a feature lives in, which plan and tasks build it, and where its evidence is. Use it to place a task before you start ([AGENTS.md §3](../../AGENTS.md#3-how-to-work)). Sources: the [implementation snapshot](../15-roadmap-and-tasks.md#current-implementation-snapshot), the [phase tables](../15-roadmap-and-tasks.md#phase-overview) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). `pnpm check:governance` fails if a platform task has no row here.
 

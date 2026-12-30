@@ -2,6 +2,8 @@
 
 ## Done
 
+[ADR-0057](docs/adr/0057-review-tools.md) · P11–P20 reviewed. DIW-1036 remains proposed. Resolve files at origin, sandbox previews and require expected revisions on writes.
+
 [ADR-0056](docs/adr/0056-review-intelligence.md) · P01–P10 reviewed. DIW-1035 remains proposed. Reserve once per effect, retain uncertain exposure and never turn feedback into permissions.
 
 [ADR-0055](docs/adr/0055-workflows.md) covers FR-504–523, WF-01–48, WF-X1–12, six profiles and [seven simulations](docs/diwan/visuals/README.md#try-the-workflow-examples). DIW-1034 retains implementation and backend selection.
