@@ -227,13 +227,12 @@ it("reports malformed local links and keeps checking other headings", (t) => {
   assert.doesNotMatch(result.stderr, /URIError|docs\/الدليل\.md:[45]:/);
 });
 
-it("checks the documented migration range against both database migration sets", (t) => {
+it("checks the documented migration range against node migrations", (t) => {
   const repo = fixture(t);
   repo.write(
     "docs/architecture/README.md",
     "# Architecture\n[Traceability](traceability.md)\n[Data](data.md)\n",
   );
-  repo.write("apps/server/drizzle/0000_initial.sql", "CREATE TABLE former_runs (id integer);\n");
   repo.write(
     "node/internal/store/migrations/0000_initial.sql",
     "CREATE TABLE runs (id integer);\n",
@@ -249,7 +248,8 @@ it("checks the documented migration range against both database migration sets",
   const stale = repo.run();
   assert.equal(stale.status, 1);
   assert.match(stale.stderr, /data\.md: covers migrations up to 0000, but 0001 exists/);
-  assert.match(stale.stderr, /data\.md: must say which migrations it covers/);
+  repo.write("docs/architecture/data.md", "# Data\n");
+  assert.match(repo.run().stderr, /data\.md: must say which migrations it covers/);
 
   repo.write(
     "docs/architecture/data.md",
@@ -257,7 +257,6 @@ it("checks the documented migration range against both database migration sets",
       "# Data",
       "",
       "This covers migrations `0000`–`0001` in `node/internal/store/migrations`.",
-      "It also covers migrations `0000`–`0000` in `apps/server/drizzle`.",
     ].join("\n"),
   );
   const updated = repo.run();

@@ -7,11 +7,13 @@ Recovery point objective (RPO) limits the potential loss window for a declared f
 | Profile | RPO | Core RTO | Required strategy |
 |---|---|---|---|
 | Minimal | 24 h | 60 min | Daily local copy for limited failure scope |
-| Standard | 24 h | 15 min | Daily copy and pre-operation points |
+| Standard | 24 h | 15 min | Daily copy, pre-operation points and independent current trust evidence |
 | Enhanced | 1 h | 15 min | Hourly increments and active-project protection |
 | Business | 5 min | 30 min | Continuous log archival, off-site copies and central monitoring |
 | High Availability | Under 1 min | 5 min | Ready standby and qualified automatic failover |
 | Mission Critical | Zero for covered acknowledged writes | Under 1 min | Synchronous durable replication across declared failure domains with independent recovery capacity |
+
+**Standard coverage.** The 15-minute target applies to loss of the primary data copy with a surviving independent, authenticated policy, revocation and deletion journal through the incident. Essential service requires authenticated access to the recovered in-scope data and successful permission checks. A health endpoint or a sealed shell does not qualify. Record time to usable service and time to full hydration separately. If the only current journal was on the missing laptop, loss of that device is outside the target. Restore yesterday’s copy in quarantine, seal affected scopes and measure actual downtime through verified reopening. Never infer freshness from a daily snapshot or an old signature.
 
 Personal Lite and Personal Balanced select Standard. Personal Pro selects Enhanced. Local AI selects Standard with local-only constraints intact. Team Server selects Business. Distributed selects High Availability. Custom requires an explicit validated choice. Minimal is opt-in. Keep recovery independent of [installation](setup.md), [performance](resources.md), autonomy and device role.
 

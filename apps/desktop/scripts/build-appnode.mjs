@@ -13,10 +13,6 @@ const out = join(desktop, "dist");
 mkdirSync(out, { recursive: true });
 const name = process.platform === "win32" ? `${brand.slug}.exe` : brand.slug;
 const nodeDir = join(desktop, "..", "..", "node");
-execFileSync(goExecutable(), ["run", "./_tools/preparetemporal"], {
-  cwd: nodeDir,
-  stdio: "inherit",
-});
 // A coverage run of the desktop exercises the same binary and installed service.
 const coverage = process.env.GOCOVERDIR ? ["-cover"] : [];
 execFileSync(goExecutable(), ["build", ...coverage, "-o", join(out, name), "./cmd/appnode"], {

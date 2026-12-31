@@ -40,7 +40,7 @@ type serverMessage struct {
 	RunnerID         string           `json:"runnerId"`
 	HeartbeatSeconds int              `json:"heartbeatSeconds"`
 	RunID            string           `json:"runId"`
-	Seq              int64            `json:"seq"`
+	Seq              *int64           `json:"seq"`
 	CommandID        string           `json:"commandId"`
 	Spec             *channel.RunSpec `json:"spec"`
 	Message          string           `json:"message"`
@@ -72,7 +72,7 @@ func (m serverMessage) validate() error {
 		}
 	case kindHeartbeatAck:
 	case kindRunAck:
-		if !home.IsUUID(m.RunID) || m.Seq < 0 {
+		if !home.IsUUID(m.RunID) || m.Seq == nil || *m.Seq < 0 {
 			return errors.New("needs a run ID and a seq of 0 or more")
 		}
 	case kindRunRefused:

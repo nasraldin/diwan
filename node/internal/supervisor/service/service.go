@@ -97,11 +97,6 @@ func ReadConfig(path string) (Config, error) {
 	if c.Data == "" {
 		return Config{}, fmt.Errorf("service: %s lacks data", path)
 	}
-	// An installation from before DIW-973 has listen and no local: keep the TCP address and
-	// derive the local endpoint from the data folder so status and serve still work.
-	if c.Local == "" {
-		c.Local = local.Default(c.Data).String()
-	}
 	if _, err := local.Parse(c.Local); err != nil {
 		return Config{}, fmt.Errorf("service: %s: local: %w", path, err)
 	}

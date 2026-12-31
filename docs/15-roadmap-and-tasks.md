@@ -2,6 +2,8 @@
 
 ## Active direction
 
+[ADR-0062](adr/0062-clean-cutover.md) and the [cutover register](diwan/cutover.md) control all open work, including tickets that predate the redesign. Treat former stack names in dated milestones as history. Implement outcomes on the current target.
+
 Use the [architecture review tracker](../ARCHITECTURE_REVIEW_TRACKER.md) to find decisions and review gaps. Task status lives here.
 
 | Task | Outcome and acceptance | Size | Status |
@@ -48,22 +50,22 @@ Legend: **S** ≤ ½ day · **M** ≤ 2 days · **L** must be split before work 
 
 Reviewed on 14 December 2026 against `main` at `19b2937`. Phase 1 remains open. The [desktop beta](https://github.com/nasraldin/diwan/releases/tag/v0.1.0-beta.82) ships installers and packages for macOS, Windows and Linux. The [release run 49145625074](https://github.com/nasraldin/diwan/actions/runs/49145625074) passed all six desktop E2E jobs. Stable promotion remains pending.
 
-The Go node serves both the desktop and Compose. DIW-977 removed the empty CLI and workflow packages. The TypeScript server, runner, contracts, policy and adapters remain for parity work. Earlier test results below apply to the implementation they name. A merged port still needs its own acceptance evidence.
+The Rust workspace owns initial decision rules. Go is the only running beta backend. The desktop consumes generated RPC methods. The DIW-977 inventory documents the pre-cutover baseline.
 
 | Area / task | Source state | Evidence and limits |
 |---|---|---|
-| Foundation, contracts, tokens and i18n (DIW-101–104) | Implemented | Workspace manifests; `packages/contracts/src/api`, generated OpenAPI/Swift client; `packages/tokens`; `packages/i18n`. Schemas for future entities do not imply their features exist. |
-| API and owner auth (DIW-105–106, DIW-956–958, DIW-975) | Implemented | `node/internal/api` serves the desktop HTTP routes alongside the schema API. The desktop uses the generated Connect client for discovery, sessions, page operations and event recovery (DIW-976). Projects, board, Assistant and approvals remain pending. |
+| Foundation, contracts, tokens and i18n (DIW-101–104) | Implemented | Protobuf generates clients and OpenAPI. Local schemas validate consumed UI inputs. |
+| API and owner auth (DIW-105–106, DIW-956–958, DIW-975) | Implemented | Generated Connect API, authenticated event stream, enrollment and device checks. No local or Compose JSON mirror. |
 | Desktop and the node on this Mac (DIW-975; packaging DIW-107b) | Implemented | `apps/desktop/src/node`, `src/main` and `electron-builder.config.mjs`. The app installs or finds `diwan` and talks to it over the local socket. Quitting leaves the node running. The package does not contain PostgreSQL, Temporal or Node.js. Signing/passkey limits: [14 §5](14-security-and-privacy.md#5-desktop-app-signing). |
-| Runner and adapters (DIW-108–110, DIW-961–965) | Implemented | `node/internal/runner`, `node/internal/adapters` and `node/internal/runs` cover Claude Code, Codex, worktrees, checkpoints and run controls. See the [migration evidence](superpowers/plans/2026-11-21-go-node-migration.md#diw-965-runs). |
+| Runner and adapters (DIW-108–110, DIW-961–965) | Implemented | The Go runner gates local execution per attempt. Claude Code and Codex provide the current adapters. |
 | First run (DIW-111) | Implemented with documented gaps | `apps/desktop/src/renderer/first-run`, `sign-in.tsx`; [S12 implementation](screens/S12-onboarding.md#implementation-diw-111). Creates the first workspace, then opens Home. |
 | Workspace overview (DIW-112) | In progress | `apps/desktop/src/renderer/screens/{overview,overview-setup,setup-checklist,add-machine-dialog}.ts(x)`: the S14 checklist C1–C3 from live node data, C4–C6 locked, and the dashboard after setup ([S14 implementation](screens/S14-workspace-overview.md#implementation-diw-112)). |
 | Desktop shell and local-folder runs (DIW-113) | Implemented | `apps/desktop/src/renderer/{app,home,run-view,start-run}.tsx`; [S01](screens/S01-home.md#implementation-diw-113) and [S04](screens/S04-run.md#implementation-diw-113) list the sections and actions that later tasks deliver ([mapping](#home-and-run-view-sections-still-to-build)). Routes also include Overview, Board, Agents, Library and the new-project wizard (`apps/desktop/src/renderer/route.ts`). |
-| Usage (DIW-114) | Implemented | `node/internal/usage`, `GET /v1/usage`; `apps/desktop/src/renderer/{usage-view,usage-present,home}.tsx`; [S08 implementation](screens/S08-usage.md#implementation-diw-114--today-by-account) and Home's *Usage today* ([S01](screens/S01-home.md#implementation-diw-114)). The rest of S08 is DIW-507. |
-| Server deployment (DIW-115, DIW-974) | Implemented | [Compose and backup/restore guide](../deploy/README.md). The API image is the Go node. The stack was started, backed up, restored and reached by the desktop's A2 check on 23 November 2026 with the opt-in suite (`DIWAN_COMPOSE_TEST=1`, 12 tests); The hosted Compose job enables integration tests with `APP_COMPOSE_TEST=1`. |
-| Policy engine (DIW-401, DIW-967) | Go node + TypeScript package | `node/internal/policy` ports `decide()`, P03 `Authorise`/`ValidateGrant`, and the API gate for procedures registered with `SetGatedProcedure` (DIW-967). `packages/policy` remains until DIW-977. Run routes still need policy enforcement (DIW-703, DIW-402 and DIW-403). |
+| Usage (DIW-114) | Implemented | GetUsage reads explicit usage deltas. Missing prices must be marked null. |
+| Server deployment (DIW-115, DIW-974) | Implemented | [Compose and recovery](../deploy/README.md) for the Go API and PostgreSQL. |
+| Policy engine (DIW-401, DIW-967) | Current Go evaluator | Check protected floors and veto at the action boundary. Full team enforcement still requires G3. |
 | Catalog validation (DIW-512) | Implemented | `packages/i18n/src/{validate,icu,context,skeleton}.ts` and shared format fixtures. Runtime text editing/publishing and language packs (DIW-513–516) remain planned. |
-| Workflows, code hosts and main CLI | Go engine and CLI built | `node/internal/flows` provides the Temporal implementation (DIW-968). Product workflows remain planned. The `diwan` CLI covers every schema method and offline commands (DIW-971). The legacy `diwan-runner` CLI remains. Only `packages/codehosts` is a scaffold in this group. |
+| Workflows, code hosts and main CLI | CLI available | The public CLI is `diwan`. Workflow engine selection remains open. |
 | Board and projects | Partial interface | `screens/board.tsx` presents live runs as cards. In `screens/new-project.tsx`, creation is available only in preview. Work items, project provisioning and their APIs remain pending. |
 | Assistant, mobile/web clients, notification service and Notch | Planned | Contracts/designs exist for portions of these features. `apps/ios`, `apps/web`, `apps/android`, `packages/assistant`, `packages/notch-geometry` and `packages/notch-native` do not exist yet. Auth notifications are recorded by `apps/server/src/auth/notify.ts`; general routing/delivery is pending. |
 
@@ -140,8 +142,8 @@ Track FR-168–183 through [resource delivery](diwan/delivery.md#resource-eviden
 
 **Prior order as of 17 December 2026.** [ADR-0023](adr/0023-headless-node.md) through [ADR-0032](adr/0032-member-roles.md) put new backend work in Go. DIW-701–702 and DIW-948–960 are Done. The desktop cutover merged in [PR #131](https://github.com/nasraldin/diwan/pull/131). [DIW-965](superpowers/plans/2026-11-21-go-node-migration.md#diw-965-runs) and [DIW-975](superpowers/plans/2026-11-21-go-node-migration.md#diw-975-the-desktop-app-uses-the-node-on-its-own-machine) have acceptance evidence. The steps below describe dependencies. Approval and completion are recorded in the task rows.
 
-1. **DIW-977 prerequisites are complete.** The [desktop client migration](superpowers/plans/2026-11-21-go-node-migration.md#diw-976-the-desktop-main-process-uses-the-generated-client) now covers run controls, runner management, token isolation and event recovery after sleep.
-2. **Retire the TypeScript backend incrementally (DIW-977).** DIW-964, 966, 967, 974 and 976 are Done. Keep each reference implementation until its cases have parity evidence or a documented disposition. Kubernetes installation (DIW-978) is a separate proposal.
+1. **DIW-976** Generated clients are the first-party authority.
+2. **DIW-977** Verify the [retirement gates](diwan/cutover.md) on the supported platforms.
 3. **Close Foundation.** The [milestone checks](#open-milestone-items-after-the-foundation-audit) and seven-day trial can proceed alongside migration. Interface work can continue on [run details](#run-details-and-context-usage), [sharing](#sharing-a-run) and the [composer](#composer). DIW-774 waits for DIW-217.
 4. **Finish agent questions and policy enforcement.** DIW-216 needs the answer route and UI. The runner supports `run.send`. Apply P03 (DIW-703), then DIW-402 and DIW-403 to run operations including answers. DIW-967 provides the policy engine and API gate.
 5. **Continue the [first platform batch](superpowers/plans/2026-11-10-platform-expansion/README.md#first-implementation-batch-after-plan-review).** P07, P08, P26, P09–P10 and P06. P26 follows P08. P06 review waits for DIW-214, which depends on DIW-201 and DIW-202.
@@ -272,7 +274,7 @@ Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 �
 | DIW-102 | `packages/contracts`: entities, events, settings schema, OpenAPI generation | M | Zod schemas for all [04](04-domain-model.md) entities incl. Owner, Device, CodeHostConnection, ProjectClone, ProvisioningRun; OpenAPI emitted; Swift client script |
 | DIW-103 | `packages/tokens` from Figma variables (CSS + Swift) | S | Light/dark/RTL CSS variables; names = Figma code syntax |
 | DIW-104 | `packages/i18n` en/ar catalogs + glossary keys | S | All glossary terms; ICU plurals for Arabic; text for every `ValidationMessage` key and `settings.<key>.label/description` from `@diwan/contracts` (test) |
-| DIW-105 | Server: Fastify, Postgres (Drizzle), events table, WebSocket | M | Events streamed over WS; migrations run in Compose and embedded mode; request/response bodies validated with `@diwan/contracts`, responses use the public views (no `*Record`) |
+| DIW-105 | Server, storage and authorized event stream | M | Connect stream and migrations run under the current node |
 | DIW-106 | **Owner auth**: create-owner endpoint (first run only), argon2id, passkeys (SimpleWebAuthn), TOTP, recovery codes, device sessions, revoke, idle lock, failed-attempt lock | M | US-13; no sign-up after owner exists (test); new-device Critical event emitted; TOTP secret encrypted at rest, only `secretRef` stored (test); lift the loopback-only restriction: the server listens on any host, and every route except the public ones needs a session ([03 §2.1](03-architecture.md)) (test); every route is protected, including `/v1/events/stream` (only the routes marked public, such as health and first-run owner creation, are open) (test); revoking a device closes its open event stream (test) |
 | DIW-107 | **Embedded control plane** in Electron (server + embedded Postgres + Temporal dev server, health supervision) | M | Fresh Mac: app starts everything with no Docker; restart-safe. From source here; the fresh-Mac evidence moves to DIW-107b |
 | DIW-107b | **Package the desktop app** with the embedded control plane (electron-builder, vendored Temporal/Node/Postgres outside asar, ad-hoc signing) + fresh-Mac VM evidence; notarised signing stays with the owner | S | Packaged app on a fresh macOS VM with no Homebrew/Node/Docker starts everything; restart-safe |
@@ -298,7 +300,7 @@ Design order: S12 → S14 → S15 → S16 → S01 → S02/S03 → S05 → S04 �
 | DIW-207 | Project templates (Node TS, Next.js, .NET API, Python FastAPI, SwiftUI, Terraform, Helm, docs) + generated AGENTS.md/CLAUDE.md + CI files per host | M | Template builds and tests pass in CI on creation |
 | DIW-208 | CloneWorkflow (on-demand clones on other machines), main-clone fast-forward, dirty detection | S | Never modifies a dirty main clone (test) |
 | DIW-209 | Board screen S02 on P04's work items: columns, DnD rules, WIP, DoR indicator, dependencies. Storage and rules are P04 ([decision](#decided-overlapping-phase-and-platform-tasks)) | M | S02 behaviours |
-| DIW-210 | Temporal TaskWorkflow (implement → change request) | M | Survives server restart mid-run |
+| DIW-210 | Durable task execution, cancellation, timer replay and effect reconciliation under the qualified engine | M | Survives restart without duplicate dispatch or settlement |
 | DIW-211 | Beta baseline, superseded for new execution by DIW-1028. Per-task worktrees in `.diwan/worktrees`, branch naming, checkpoint commits | S | Two tasks never share a worktree; main clone untouched |
 | DIW-212 | `HANDOFF.md` contract enforced by runner | S | Run cannot finish without updated handoff + checkpoint |
 | DIW-213 | [Rate-limit recovery](diwan/ai-economics.md) and bounded cooldown | M | With a confirmed checkpoint and eligible alternative target resume under two minutes. Verify Fixed waits. |
@@ -996,7 +998,7 @@ On 20–21 November 2026 the owner decided that the system must run fully withou
 | DIW-974 | Done (PR #130, 23 November 2026): `deploy/server/Dockerfile` builds `diwan-server` from `node/cmd/appnode` (Go 1.27.4, uid 10001) and Compose runs that image with the same publish line, backups and restore. `compose.static.test.ts` (13) and, with `APP_COMPOSE_TEST=1`, `compose.integration.test.ts` (12) passed. Go under the race detector: `TestContractRoutesMatchTheDesktopClient`, `TestExternalServe*`, `TestHealthcheck*`. Temporal stays beside the node until a later task | Compose deployment, backup and restore on the Go image | 970 | M |
 | DIW-975 | Verified ([17 December 2026 acceptance](superpowers/plans/2026-11-21-go-node-migration.md#diw-975-the-desktop-app-uses-the-node-on-its-own-machine)). Implemented ([PR #131](https://github.com/nasraldin/diwan/pull/131), `2030bfa`): a disposable macOS guest adopted a socket-only install, returned authenticated passkey options and ran a Git worktree with the enrolled Go runner after the desktop client disconnected. The desktop installs or finds `appnode`, talks to it over the local socket (`src/node/local-node.ts`, `socket.ts`) and does not stop it on quit. The embedded control plane is removed. `serve` mounts the HTTP routes the desktop already calls, including the event stream. This machine creates the owner with no setup code (`TestCreateOwnerOverHTTPNeedsNoSetupCode`, `TestLocalSocketPeerNeedsNoSetupCode`, `TestCodeNeededWithoutAPeerStillAsks`). Desktop unit and guest-recipe tests listed in the PR. The macOS arm64 package passed inspection of its loose files and app.asar for embedded runtimes and passed deep signature verification. CI now inspects each package before signing. On `4561f34`, all 32 desktop E2E tests passed on [macOS](https://github.com/nasraldin/diwan/actions/runs/47435486653/job/145399645962), [Linux](https://github.com/nasraldin/diwan/actions/runs/47435486653/job/145399645982), [Windows x64](https://github.com/nasraldin/diwan/actions/runs/47435486653/job/145399645981) and [Windows ARM64](https://github.com/nasraldin/diwan/actions/runs/47435486653/job/145399645955), including first-run installation or discovery and controlling the same run after Electron quits. A standard Windows user completed the installer and service-helper credential prompts in a fresh guest and confirmed the service stayed healthy after Electron exited ([packaged test](https://github.com/nasraldin/diwan/pull/131#issuecomment-7425611067)). | The desktop app uses the node on its own machine; the embedded control plane is removed | 957, 965, 970, 973 | M |
 | DIW-976 | Done ([PR #172](https://github.com/nasraldin/diwan/pull/172), `be5cbdc`, 17 December 2026). Implemented in `75dee05` and `eaa82a8` following [PR #166](https://github.com/nasraldin/diwan/pull/166). [Generated route, session, runner and stream acceptance checks](superpowers/plans/2026-11-21-go-node-migration.md#diw-976-the-desktop-main-process-uses-the-generated-client) | The desktop uses the generated client for sessions, refresh and event replay | 975 | M |
-| DIW-977 | In progress (owner approved incremental retirement on 17 December 2026, branch `codex/diw-977-retirement`, [test inventory](engineering/diw-977-parity.md)) | Retire the TypeScript server, runner, contracts, policy and adapters; documents and diagrams describe what exists | 964, 966, 967, 974, 976 | S |
+| DIW-977 | Superseded by [DIW-1016 cutover](diwan/cutover.md) | TypeScript daemons, old policy, adapters and AppAPI removed. Track remaining qualification by behavior. | 964, 966, 967, 974, 976 | L |
 | DIW-978 | Proposed | Kubernetes installation with several API copies | 960, 974 | M |
 
 ### Modules and the System area (21 November 2026)
@@ -1024,16 +1026,16 @@ The owner asked for a platform that others can extend without rebuilding it, and
 
 ### Desktop shell, the Notch and the web client (21 November 2026)
 
-Electron stays, as a thin shell held to written rules and measured budgets; the Notch becomes its own process with one interface on every desktop system; the web client is in release 1 and the iOS app follows it. [ADR-0029](adr/0029-thin-desktop-shell.md), [ADR-0030](adr/0030-standalone-notch-process.md), [ADR-0031](adr/0031-release-1-scope.md) (accepted target, 22 November 2026), [desktop shell](platform/desktop-shell.md), [plan](superpowers/plans/2026-11-21-desktop-shell-notch-and-web.md). DIW-995 is design work and can start at once.
+The 21 November shell plan is superseded by ADR-0062. Use GPUI for new desktop features. Reuse only the measurable requirements and accessibility outcomes in web and native clients.
 
 | Key | Status | Task | Depends on | Size |
 |---|---|---|---|---|
 | DIW-995 | Proposed (design) | Designs for release 1: the System area, module review, node status, several users, the window-closed state, first run with the service; desktop and web, both languages, both modes | — | M |
-| DIW-996 | Proposed | Shell boundary: allowed imports of the main process; the page is destroyed when the window closes | 976 | S |
-| DIW-997 | Proposed | Start-up: one-file main bundle, screens and heavy tools on demand | 996 | M |
+| DIW-996 | Proposed | GPUI shell consumes typed views and commands. Closing a window releases its resources. | 976 | M |
+| DIW-997 | Proposed | GPUI cold startup and lazy activation of heavy tools | 996 | M |
 | DIW-998 | Proposed | Page performance: virtualised lists, bounded events, one update per frame, workers, the blur rule | 996 | M |
 | DIW-999 | Proposed | Long sessions: memory reload, crash recovery, suspended browser tabs | 996 | S |
-| DIW-1000 | Proposed | Security additions: navigation and new windows blocked, update verification, supported Electron versions, refusal tests on three systems | 976 | M |
+| DIW-1000 | Proposed | Native window isolation, verified updates and external navigation controls | 996 | M |
 | DIW-1001 | Proposed | Budgets measured and enforced in CI; first values written into the specification | 997, 998, 999 | M |
 | DIW-1002 | Proposed | The Notch as its own process, started by the node (macOS) | 976 | M |
 | DIW-1003 | Proposed | The Notch on Windows | 1002 | M |

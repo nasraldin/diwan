@@ -1,12 +1,9 @@
 package runner
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"regexp"
 	"strings"
@@ -15,14 +12,17 @@ import (
 	"unicode/utf8"
 
 	"buf.build/go/protovalidate"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 
 	domainv1 "node/internal/gen/app/domain/v1"
+	runnersv1 "node/internal/gen/app/runners/v1"
+	"node/internal/gen/app/runners/v1/runnersv1connect"
 	"node/internal/runner/channel"
 	"node/internal/runner/home"
 	"node/internal/runner/identity"
 	"node/internal/runner/keystore"
 	"node/internal/runner/transport"
-	"node/internal/schema"
 )
 
 var enrollmentTokenPattern = regexp.MustCompile(`^dwe_[A-Za-z0-9_-]{43}$`)
@@ -35,8 +35,8 @@ const (
 
 // EnrollmentError is why the server or the checks before it refused to enrol this machine.
 type EnrollmentError struct {
-	// Status is the server's HTTP status, or 0 when nothing was sent.
-	Status  int
+	// Code is the RPC failure, or zero when nothing was sent.
+	Code    connect.Code
 	Message string
 }
 
@@ -167,37 +167,26 @@ func enrolStores(opts EnrollOptions, folder *home.Folder) (KeyStores, error) {
 
 // register sends the public key with the token and returns the runner the server made.
 func register(ctx context.Context, opts EnrollOptions, serverURL, name, publicKey string) (*domainv1.Runner, error) {
-	body, err := json.Marshal(map[string]string{
-		"token": opts.Token, "name": name, "os": CurrentOS(), "publicKey": publicKey,
-	})
-	if err != nil {
-		return nil, err
-	}
 	ctx, cancel := context.WithTimeout(ctx, enrolTimeout)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, serverURL+"/v1/runners", bytes.NewReader(body))
+	client := connect.NewClient(connecthttp.NewTransport(enrolClient(opts.Client), serverURL, connecthttp.WithReadMaxBytes(enrolAnswerMax)))
+	answer, err := runnersv1connect.NewRunnerServiceClient(client).EnrollRunner(ctx, &runnersv1.EnrollRunnerRequest{
+		Token: opts.Token, Name: name, Os: CurrentOS(), PublicKey: publicKey,
+	})
 	if err != nil {
-		return nil, err
-	}
-	req.Header.Set("Content-Type", "application/json")
-	response, err := enrolClient(opts.Client).Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = response.Body.Close() }()
-	answer, err := io.ReadAll(io.LimitReader(response.Body, enrolAnswerMax))
-	if err != nil {
-		return nil, err
-	}
-	if response.StatusCode != http.StatusCreated {
-		return nil, &EnrollmentError{
-			Status:  response.StatusCode,
-			Message: fmt.Sprintf("The server refused to enrol this machine (%s)", problemCode(answer)),
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
 		}
+		code := connect.CodeOf(err)
+		reason := code.String()
+		if code == connect.CodeUnauthenticated {
+			reason = "enrollment_invalid"
+		}
+		return nil, &EnrollmentError{Code: code, Message: fmt.Sprintf("The server refused to enrol this machine (%s)", reason)}
 	}
-	runner := &domainv1.Runner{}
-	if err := schema.UnmarshalJSON(answer, runner); err != nil {
-		return nil, fmt.Errorf("the server's answer is not a runner: %w", err)
+	runner := answer.GetRunner()
+	if runner == nil {
+		return nil, errors.New("the server did not return a runner")
 	}
 	validator, err := runnerValidator()
 	if err != nil {
@@ -209,24 +198,12 @@ func register(ctx context.Context, opts EnrollOptions, serverURL, name, publicKe
 	return runner, nil
 }
 
-// enrolClient is client, or one that never follows a redirect: the one-time token must not be
-// sent anywhere the checked URL did not name.
+// Enrolment must never forward its one-use token to a redirect target.
 func enrolClient(client *http.Client) *http.Client {
+	var safe http.Client
 	if client != nil {
-		return client
+		safe = *client
 	}
-	return &http.Client{
-		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
-	}
-}
-
-// problemCode is the `code` of the server's error answer, or "unknown".
-func problemCode(answer []byte) string {
-	var problem struct {
-		Code string `json:"code"`
-	}
-	if json.Unmarshal(answer, &problem) != nil || problem.Code == "" {
-		return "unknown"
-	}
-	return problem.Code
+	safe.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	return &safe
 }

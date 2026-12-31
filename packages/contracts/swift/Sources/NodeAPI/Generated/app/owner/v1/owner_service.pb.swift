@@ -8,9 +8,7 @@
 // For information on using the generated types, please see the documentation:
 //   https://github.com/apple/swift-protobuf/
 
-/// The owner profile (DIW-966; apps/server/src/routes/owner.ts getOwner and updateOwner): the first
-/// account's name, address, passkeys, time zone, working hours and update preference. Only the
-/// first account reads or changes it: the Owner contract keeps its meaning (ADR-0032).
+/// Owner profile and preferences.
 
 import SwiftProtobuf
 

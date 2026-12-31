@@ -25,7 +25,7 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// What a method needs from its caller's session (apps/server/src/auth/hook.ts, `RouteAuth`).
+// What a method needs from its caller's session.
 type AccessKind int32
 
 const (

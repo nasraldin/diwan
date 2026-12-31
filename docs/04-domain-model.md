@@ -173,7 +173,7 @@ Workspace defaults (`WorkspaceCodeHostDefaults`): `workspaceId`, `defaultHostId`
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `provider` | `claude` · `codex` · `gemini` · `opencode` · … | |
-| `kind` | `subscription` · `apiKey` · `localCli` | `localCli` = implicit account from a signed-in CLI on a runner |
+| `kind` | `subscription` · `apiKey` · `localCli` | `localCli` = device-gated candidate whose status gives no execution rights |
 | `label` | "Claude Max (personal)" | |
 | `state` | see §3.4 | |
 | `resetAt` | timestamp? | When Cooling ends |
@@ -256,7 +256,7 @@ stateDiagram-v2
 
 ### 3.2 Run state
 
-Transitions are implemented (`apps/server/src/runs/projection.ts` and the run routes) unless labelled planned. The [run lifecycle diagram](architecture/lifecycles.md#run) lists the rule behind each transition.
+Transitions are implemented (`node/internal/runs` and `node/internal/api`) unless labelled planned. The [run lifecycle diagram](architecture/lifecycles.md#run) lists the rule behind each transition.
 
 ```mermaid
 stateDiagram-v2
@@ -264,7 +264,8 @@ stateDiagram-v2
   [*] --> Starting: owner starts or resumes
   Queued --> Running
   Starting --> Running
-  Starting --> Failed: machine refused or unreachable
+  Starting --> Failed: explicit refusal or offline before sending
+  Starting --> Starting: uncertain delivery, reconcile original attempt
   Running --> Waiting: question (approval planned)
   Waiting --> Running: progress
   Running --> Paused: owner / runner stopping / outbox full / machine lost or removed
@@ -289,7 +290,7 @@ A paused run records why (`pauseReason`): the owner (`requested`), its runner sh
 
 ### 3.3 Approval
 
-`Pending → Approved | Denied | Expired → (timeout behaviour: Denied | AutoApproved | Escalated → Pending)`
+`Pending → Approved | Denied | Expired | Escalated`. Expiry and escalation are terminal for this request. Reissue with a fresh ID and current evidence.
 
 ### 3.4 Provider account
 
@@ -321,23 +322,18 @@ The diagrams above use labels. Code uses these identifiers, exactly:
 |---|---|
 | Board column (§3.1) | `backlog` · `ready` · `in_progress` · `review` · `qa` · `awaiting_you` · `done` |
 | Run state (§3.2) | `queued` · `starting` · `running` · `waiting` · `paused` · `rate_limited` · `handed_off` · `succeeded` · `failed` · `cancelled` |
-| Approval state (§3.3) | `pending` · `approved` · `denied` · `expired` · `auto_approved` · `escalated` |
+| Approval state (§3.3) | `pending` · `approved` · `denied` · `expired` · `escalated` |
 | Provider account state (§3.4) | `active` · `cooling` · `exhausted` · `disabled` · `error` |
 | Status Badge (§4), priority order | `needs_you` · `failed` · `running` · `in_review` · `paused` · `queued` · `done` |
 | Scope level ([07 §2](07-settings-and-policies.md)) | `global` · `workspace` · `project` · `agentProfile` · `workItem` · `run` |
 
-Conventions:
+### Wire contract
 
-- A field marked `?` above is **nullable**. The server always sends it (`null` when unset). A client may leave it out of a request, which means `null`; Swift's encoder drops nil keys, so this keeps it working.
-- Timestamps are ISO 8601 strings with an offset, with or without fractional seconds. ids are UUIDs; money is USD; time zones are IANA names (`Asia/Dubai`).
-- URLs in the API are `http`/`https` only, because clients render them as links.
-- **Unknown fields.** A request body with a key its schema does not know is refused (400 `bad_request`, issue `unrecognized_keys`), never dropped: a misspelt optional field would otherwise become its default without a word. Request bodies are therefore closed in OpenAPI (`additionalProperties: false`); a client sends only fields the server it talks to knows. Everything the server sends stays open, so an older client skips fields added later. The runner channel stays tolerant, because a machine can run a newer runner than the server.
-- **Lists that grow** (`Provider`, `Channel`, `ActionId`, `NotificationEventId`, `RunnerToolName`, `ApiErrorCode`, `WorkspaceColor`, `WorkspaceIcon`) are validated strictly by the server but published in OpenAPI as strings with their known values, so an older app keeps working when one is added. Clients must handle unknown values. Other lists (states, modes, roles) are closed enums.
-- **Event unions** (`RunEvent`, `DomainEvent`, `EventStreamFrame`, `AssistantSource`) carry an OpenAPI `discriminator`, so generated clients get one named case per variant (`RunEventRateLimited` → Swift `.rateLimited`).
-- **Validation messages are i18n keys** (`ValidationMessage`, e.g. `validation.clockTime`), never English text. Their English and Arabic text lives in `packages/i18n`; clients pick the key with `validationMessageKey(issue)` ([13 §4](13-tech-stack.md)).
-- Working hours and policy time windows share one shape, `WeeklyWindow`; token counts share `TokenUsage` and `RunUsage`.
-- **Public views.** The API never returns secret material. `Owner` leaves out `passwordHash`, `totp`, `recoveryCodes` and the lock state (`failedAttempts`, `lockCount`, `lockedUntil`); `Device` leaves out `keyHash`; `Session` leaves out the token hashes, `accessExpiresAt`, `refreshedAt` and `revokedAt`; `CodeHostConnection` and `ProviderAccount` leave out `secretRef`. The server uses the full records (`OwnerRecord`, `DeviceRecord`, `SessionRecord`, `CodeHostConnectionRecord`, `ProviderAccountRecord`).
-- The OpenAPI document is `packages/contracts/openapi/openapi.json` (OpenAPI 3.1, one component per schema, and a path per route in `apiRoutes`, [03 §2.1](03-architecture.md)). Regenerate it with `pnpm --filter @diwan/contracts openapi`; a test fails when it is out of date. The Swift client (`packages/contracts/swift`, product `AppAPI`) is built from it with `pnpm --filter @diwan/contracts swift`, and CI builds and tests it (job `swift client`) on every pull request that changes `packages/contracts`. Apps create the client with `Configuration.diwan`, which reads timestamps with or without milliseconds.
+- The [Protobuf service](../proto/AGENTS.md) defines message presence, enums, oneofs and validation. Preserve the distinction between absent, unknown and zero. Use the negotiated runner protocol for ordered events.
+- Generate Go, TypeScript, Swift and the OpenAPI description together. Run `pnpm check:proto` to verify the generated tree. The published description is `packages/api-client/openapi/api.openapi.yaml`. Swift exposes `NodeAPI` and, on Apple platforms, `NodeAPIClient`.
+- Client form validation and translated messages belong to the UI. Use the keys in `packages/i18n` for English and Arabic. The authority validates each command independently.
+- Keep private credentials, recovery material and lock state out of public views. Restrict event streams to the authenticated session and recheck expiry during delivery.
+- For pre-release changes, follow the [clean cutover](adr/0062-clean-cutover.md) and switch all owned consumers together.
 
 ## 6. Community domain evolution
 

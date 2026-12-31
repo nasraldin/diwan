@@ -61,6 +61,30 @@ process.exit(1);
     expect(calls.startsWith("stop")).toBe(false);
   });
 
+  it("refuses the earlier beta before installing, configuring or starting a service", async () => {
+    const dir = await mkdtemp(join(inject("testRoot"), "previous-beta-"));
+    const log = join(dir, "calls.log");
+    const binary = join(dir, "diwan");
+    await writeFile(
+      binary,
+      `#!/usr/bin/env node
+require("node:fs").appendFileSync(process.env.LOG, process.argv[2] + "\\n");
+process.stdout.write(JSON.stringify({ service: "install_blocked", problem: "previous beta" }));
+`,
+      { mode: 0o755 },
+    );
+    const node = new LocalNode({
+      binary,
+      rpId: "diwan.localhost",
+      origins: [],
+      env: { ...process.env, LOG: log },
+    });
+    await node.start();
+    expect(node.status().error?.code).toBe("install_blocked");
+    expect((await node.retry()).error?.code).toBe("install_blocked");
+    expect(await readFile(log, "utf8")).toBe("status\nstatus\n");
+  });
+
   it("reports a missing program as binary_missing", async () => {
     const node = new LocalNode({
       binary: join(tmpdir(), "no-such-diwan"),

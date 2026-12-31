@@ -4,7 +4,7 @@
 
 **Baseline reference.** Use the [transfer sequence](../diwan/transfer.md) for current recovery design.
 
-> How the built containers work together, step by step. Sources: the code paths named in each heading, [03 §2.4](../03-architecture.md#24-runner-appsrunner), [17](../17-first-run-and-project-lifecycle.md). The planned end-to-end task flow (dispatcher, review, QA, approval, merge) is [03 §3.1](../03-architecture.md#31-task-execution).
+> How the built containers work together, step by step. Sources: the code paths named in each heading, [03 §2.4](../03-architecture.md#24-runner), [17](../17-first-run-and-project-lifecycle.md). The planned end-to-end task flow (dispatcher, review, QA, approval, merge) is [03 §3.1](../03-architecture.md#31-task-execution).
 
 ## Scenario index
 
@@ -57,19 +57,19 @@ sequenceDiagram
 
 ## 2. Enrolling a machine (built)
 
-`routes/runners.ts`, `apps/runner/src/identity.ts`, `connection.ts`, ADR-0015
+`node/internal/runner/identity`, `node/internal/runner/connection`, ADR-0015
 
 ```mermaid
 sequenceDiagram
   actor Owner
   participant App as Desktop app
   participant API as API server
-  participant R as diwan-runner
+  participant R as diwan runner
   participant KC as Keychain
   Owner->>App: add this machine
   App->>API: create enrollment token
   API-->>App: dwe_… token (short-lived, single use)
-  Owner->>R: diwan-runner enroll --server URL --token dwe_…
+  Owner->>R: diwan runner enroll --server URL --token dwe_…
   R->>KC: create and keep Ed25519 private key
   R->>API: register public key with the token
   Note over API: Save the runner and its update event in one transaction
@@ -80,13 +80,13 @@ sequenceDiagram
   API-->>R: challenge (nonce)
   R->>API: auth (signature over the nonce)
   API-->>R: welcome
-  R->>API: hello (capabilities, tool scan, active runs)
+  R->>API: hello (protocol v1, authorization capability, tools, active runs)
   API-->>App: runner is online
 ```
 
 ## 3. Starting a run on a local folder (built)
 
-`node/internal/api/contract.go`, `node/internal/runs`, `node/internal/runner/{channel,runmgr,outbox}`
+`node/internal/api/run_rpc.go`, `node/internal/runs`, `node/internal/runner/{channel,runmgr,outbox}`
 
 ```mermaid
 sequenceDiagram
@@ -97,14 +97,14 @@ sequenceDiagram
   participant R as Runner
   participant A as Agent CLI
   Owner->>App: folder, prompt, agent
-  App->>API: POST start run
+  App->>API: StartRun RPC
   API->>API: authenticate owner, validate absolute folder and account on this machine
   API->>API: create run (starting), publish run.updated
   API->>Hub: startRun(runner, spec)
   Hub->>R: run.start
-  R->>R: check Git, capacity, read secrets, make worktree
+  R->>R: require fresh device consent, then check Git, capacity and worktree
   R-->>Hub: command.result ok
-  API-->>App: 201 run
+  API-->>App: StartRunResponse
   R->>A: spawn in the worktree
   loop while the agent works
     A-->>R: output
@@ -112,7 +112,7 @@ sequenceDiagram
     R->>Hub: run.events batch
     Hub->>Hub: verify and lock the assignment until commit
     Hub->>API: EventLog.append + applyRunEvent
-    Hub-->>R: run.ack
+    Hub-->>R: run.ack through highest contiguous committed sequence
     API-->>App: run.updated over the event stream
   end
   A-->>R: exit
@@ -140,7 +140,7 @@ sequenceDiagram
   API->>API: refuse unless the machine is done and not removed
   API->>API: new run (handoffFrom = old), old run handed_off
   API->>R: run.start (continues from the checkpoint)
-  Note over API,R: if the new run cannot be sent, the old run goes back to how it was
+  Note over API,R: Only the leaf can continue. Hold a lost start reply until evidence arrives.
 ```
 
 ## 5. A machine comes back without the run (built)
@@ -152,7 +152,7 @@ sequenceDiagram
   participant R as Runner
   participant API as API server
   R->>API: hello (active runs: none)
-  API->>API: runs the server thinks are active there become paused (machine_lost)
+  API->>API: pause observed missing runs. Keep unconfirmed starts held
   Note over API: the owner can resume them. A removed machine's runs become paused (machine_revoked) and can only be stopped
 ```
 
@@ -229,7 +229,7 @@ sequenceDiagram
     Owner->>AW: deny with a note
     AW-->>TW: denied, the task returns to In Progress
   else timeout
-    AW->>AW: apply the timeout behaviour: deny, auto-approve or escalate
+    AW->>AW: expire or deny, or escalate under a new request ID. Ignore late replies
   end
 ```
 

@@ -8,7 +8,7 @@
 // For information on using the generated types, please see the documentation:
 //   https://github.com/apple/swift-protobuf/
 
-/// Desktop runners operations (DIW-976). The existing HTTP client remains supported.
+/// Machine enrollment, inventory and revocation.
 
 import SwiftProtobuf
 

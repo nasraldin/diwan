@@ -10,6 +10,12 @@ import (
 	"testing"
 	"time"
 
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
+
+	domainv1 "node/internal/gen/app/domain/v1"
+	runnersv1 "node/internal/gen/app/runners/v1"
+	"node/internal/gen/app/runners/v1/runnersv1connect"
 	"node/internal/runner"
 	"node/internal/runner/connection"
 )
@@ -21,11 +27,9 @@ func TestRunnerCLIStartsTheEnrollmentItWroteAndStopsOnCancellation(t *testing.T)
 	defer cancel()
 	connected := make(chan struct{}, 1)
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /v1/runners", func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(http.StatusCreated)
-		_, _ = io.WriteString(w, `{"id":"00000000-0000-4000-8000-000000000001","name":"Fixture","os":"`+runner.CurrentOS()+`","homeFolder":"~/Diwan","maxConcurrency":2,"state":"offline"}`)
-	})
+	rpc := connect.NewServer()
+	runnersv1connect.RegisterRunnerServiceHandler(rpc, enrollmentFixture{})
+	connecthttp.Mount(mux, rpc)
 	mux.HandleFunc("GET "+connection.ChannelPath, func(w http.ResponseWriter, _ *http.Request) {
 		select {
 		case connected <- struct{}{}:
@@ -52,4 +56,14 @@ func TestRunnerCLIStartsTheEnrollmentItWroteAndStopsOnCancellation(t *testing.T)
 	default:
 		t.Fatal("the enrolled runner never contacted its local server")
 	}
+}
+
+type enrollmentFixture struct {
+	runnersv1connect.UnimplementedRunnerServiceHandler
+}
+
+func (enrollmentFixture) EnrollRunner(context.Context, *runnersv1.EnrollRunnerRequest) (*runnersv1.EnrollRunnerResponse, error) {
+	return &runnersv1.EnrollRunnerResponse{Runner: &domainv1.Runner{
+		Id: "00000000-0000-4000-8000-000000000001", Name: "Fixture", Os: runner.CurrentOS(), HomeFolder: "~/Diwan", MaxConcurrency: 2, State: "offline",
+	}}, nil
 }

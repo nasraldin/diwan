@@ -74,7 +74,7 @@ export interface ActionCatalogEntry extends ActionDefault {
    */
   minimumMode?: AutonomyMode;
   /** Different default when the target branch is the repository's default branch. */
-  onDefaultBranch?: ActionDefault & { risk: Risk };
+  onDefaultBranch?: ActionDefault & { risk: Risk; minimumMode: AutonomyMode };
   /** The owner must type the target's name to confirm. */
   requiresTypedConfirmation?: boolean;
 }
@@ -111,10 +111,10 @@ export const actionCatalog: readonly ActionCatalogEntry[] = Object.freeze([
   entry("git.force_push", "off", "high", { lockedAtGlobal: true }),
   entry("git.pr.open", "notify", "low"),
   entry("git.merge", "notify", "medium", {
-    onDefaultBranch: { mode: "ask", lockedAtGlobal: true, risk: "high" },
+    onDefaultBranch: { mode: "ask", lockedAtGlobal: true, risk: "high", minimumMode: "ask" },
   }),
   entry("deploy.staging", "notify", "medium"),
-  entry("deploy.production", "ask", "high", { lockedAtGlobal: true }),
+  entry("deploy.production", "ask", "high", { lockedAtGlobal: true, minimumMode: "ask" }),
   entry("secrets.read", "off", "high", { lockedAtGlobal: true }),
   entry("policy.change", "ask", "high", { lockedAtGlobal: true, minimumMode: "ask" }),
   entry("task.create", "notify", "low"),
@@ -145,7 +145,7 @@ export function defaultForAction(
   const found = actionCatalog.find((candidate) => candidate.id === id);
   if (found === undefined) return { ...UNKNOWN_ACTION_DEFAULT };
   const chosen =
-    options.onDefaultBranch === true && found.onDefaultBranch !== undefined
+    options.onDefaultBranch !== false && found.onDefaultBranch !== undefined
       ? found.onDefaultBranch
       : found;
   // A fresh object: callers may change it without touching the shared catalog.

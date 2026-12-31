@@ -8,8 +8,7 @@
 // For information on using the generated types, please see the documentation:
 //   https://github.com/apple/swift-protobuf/
 
-/// Signing in, out and refreshing, passkeys, two-step codes and recovery codes (DIW-958):
-/// apps/server/src/routes/auth.ts and owner.ts, served by node/internal/auth (DIW-956, DIW-957).
+/// Authentication, passkeys, session refresh, two-step codes and recovery.
 
 import SwiftProtobuf
 

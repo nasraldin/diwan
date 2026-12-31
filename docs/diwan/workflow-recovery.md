@@ -26,7 +26,7 @@ flowchart TD
   E -->|Verified| R[Store receipt]
   E -->|Unclear| Q[Reconcile destination]
   Q -->|Confirmed| R
-  Q -->|Safe key or proven absence| P{Current retry gates}
+  Q -->|Protected key or settled absence| P{Current retry gates}
   P -->|Allowed| E
   P -->|Denied| H[Hold affected action]
   Q -->|Unknown| H

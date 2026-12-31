@@ -33,7 +33,7 @@ jobs:
       pull-requests: read
     env:
       GOFLAGS: "-p=2"
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-26.04
     strategy:
       fail-fast: false
@@ -45,7 +45,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: ${{ (inputs.verify_pr || (github.event_name == 'workflow_dispatch' && matrix.check == 'schema')) && '0' || '2' }}
+          fetch-depth: ${{ (inputs.verify_pr || ((github.event_name == 'workflow_dispatch' || github.event_name == 'merge_group') && matrix.check == 'schema')) && '0' || '2' }}
 
       - name: Check the selected PR head and base
         if: inputs.verify_pr && matrix.check != 'go'
@@ -156,12 +156,15 @@ jobs:
       - name: Schema
         if: matrix.check == 'schema' && inputs.schema
         env:
-          SCHEMA_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.sha }}
+          SCHEMA_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
           if [[ -f "$RUNNER_TEMP/verify-pr.json" ]]; then
             git update-ref refs/remotes/origin/main "$(jq -r '.base.sha' "$RUNNER_TEMP/verify-pr.json")"
-          elif [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+          elif [[ "$GITHUB_EVENT_NAME" == pull_request || "$GITHUB_EVENT_NAME" == merge_group ]]; then
+            git merge-base --is-ancestor "${SCHEMA_BASE_SHA:?missing review base}" HEAD
             git update-ref refs/remotes/origin/main "$SCHEMA_BASE_SHA"
+          elif [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            git update-ref refs/remotes/origin/main "$GITHUB_SHA"
           fi
           pnpm check:proto
 
@@ -184,7 +187,7 @@ jobs:
   verify:
     name: verify
     needs: verify-checks
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
@@ -195,18 +198,20 @@ jobs:
 
   swift-client:
     name: swift client
-    if: ${{ !inputs.verify_pr && !cancelled() && inputs.swift }}
+    if: ${{ !inputs.verify_pr && !cancelled() }}
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - name: Check out
+        if: inputs.swift
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       # A cold build takes minutes. Transferring the full .build directory
       # exhausted the job budget after all tests had passed.
-      - name: Build and test AppAPI
+      - name: Build generated NodeAPI and test its wire behavior
+        if: inputs.swift
         run: |
           swift --version
           swift test --package-path packages/contracts/swift

@@ -7,7 +7,8 @@
   "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
   "type": "module",
   "exports": {
-    ".": "./index.js"
+    ".": "./index.js",
+    "./usage": "./usage.mjs"
   },
   "scripts": {
     "lint": "eslint . --max-warnings=0"

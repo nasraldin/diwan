@@ -2,7 +2,7 @@
 import ts from "typescript";
 import { posix as path } from "node:path";
 
-function references(file, source) {
+export function references(file, source) {
   if (file.endsWith(".css")) {
     return Array.from(
       source.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(?:@import\s+|url\(\s*)["']([^"']+)["']/g),
@@ -29,64 +29,70 @@ function references(file, source) {
   return refs;
 }
 
-// Follow imports from entry points. An isolated cycle has no reachable member.
-export function unused(manifest, files, entries) {
-  const dependencies = new Set(
-    Object.keys({ ...manifest.dependencies, ...manifest.devDependencies }),
+// Production, build scripts and tests share a resolver. Visit in that order so tests
+// cannot make a runtime dependency or an otherwise unused production module reachable.
+export function unused(manifest, files, entries, tools = [], tests = []) {
+  const runtime = new Set(Object.keys(manifest.dependencies ?? {}));
+  const dev = new Set(Object.keys(manifest.devDependencies ?? {}));
+  const commands = new Set(
+    Object.values(manifest.scripts ?? {}).flatMap((script) =>
+      script.split(/&&|\|\|?|;/).map((part) => part.trim().split(/\s+/)[0]),
+    ),
   );
-  // Tools run by the package manager, type resolution, code generation and CI.
-  const commands = Object.values(manifest.scripts ?? {})
-    .join(" ")
-    .split(/\s+/);
-  for (const dep of dependencies) {
-    if (
-      commands.includes(dep) ||
-      (dep === "typescript" && commands.includes("tsc")) ||
-      (dep === "@diwan/eslint-config" && commands.includes("eslint")) ||
-      (dep === "@vitest/coverage-v8" && commands.includes("vitest")) ||
-      (dep === "@bufbuild/protoc-gen-es" && manifest.name === "@diwan/api-client") ||
-      dep === "@types/node"
-    )
-      dependencies.delete(dep);
-  }
-  // The root provides compiler, bundler and test infrastructure for all workspaces.
+  for (const command of commands) dev.delete(command);
+  if (commands.has("tsc")) dev.delete("typescript");
+  if (commands.has("eslint")) dev.delete("@diwan/eslint-config");
+  if (commands.has("vitest")) dev.delete("@vitest/coverage-v8");
+  if (manifest.name === "@diwan/api-client") dev.delete("@bufbuild/protoc-gen-es");
+  dev.delete("@types/node");
+  // The repository provides these tools to every workspace.
   if (manifest.name === "diwan") {
-    for (const tool of ["typescript", "vite", "vitest", "@vitest/coverage-v8"])
-      dependencies.delete(tool);
+    for (const tool of ["typescript", "vite", "vitest", "@vitest/coverage-v8"]) dev.delete(tool);
   }
-  const todo = new Set(entries);
+
   const source = new Set(
-    [...files.keys()].filter((f) => f.startsWith("src/") && !f.endsWith(".d.ts")),
+    [...files.keys()].filter((f) => f.startsWith("src/") && !/\.(?:d\.ts|json|yaml)$/.test(f)),
   );
-  for (const file of todo) {
-    if (!files.has(file)) continue;
-    source.delete(file);
-    for (const ref of references(file, files.get(file))) {
-      if (!ref.startsWith(".")) {
-        const dependency = ref
-          .split("/")
-          .slice(0, ref.startsWith("@") ? 2 : 1)
-          .join("/");
-        dependencies.delete(dependency);
-        dependencies.delete("@types/" + dependency);
+  const visited = new Set();
+  const missing = [];
+  for (const [mode, roots] of [
+    ["production", entries],
+    ["build", tools],
+    ["test", tests],
+  ]) {
+    const todo = new Set(roots);
+    for (const file of todo) {
+      if (visited.has(file)) continue;
+      visited.add(file);
+      if (!files.has(file)) {
+        missing.push(file);
         continue;
       }
-      const target = path.join(path.dirname(file), ref);
-      const stem = target.replace(/\.[cm]?jsx?$/, "");
-      for (const candidate of [
-        target,
-        stem + ".ts",
-        stem + ".tsx",
-        stem + ".cts",
-        stem + ".mts",
-        stem + "/index.ts",
-      ]) {
-        if (files.has(candidate)) {
-          todo.add(candidate);
-          break;
+      if (mode !== "test" || /(?:\.test[.-]|\/test-)/.test(file)) source.delete(file);
+      for (const ref of references(file, files.get(file))) {
+        if (!ref.startsWith(".")) {
+          const dependency = ref
+            .split("/")
+            .slice(0, ref.startsWith("@") ? 2 : 1)
+            .join("/");
+          if (mode === "production") runtime.delete(dependency);
+          dev.delete(dependency);
+          dev.delete("@types/" + dependency);
+          continue;
         }
+        const target = path.join(path.dirname(file), ref);
+        const stem = target.replace(/^dist\//, "src/").replace(/\.[cm]?jsx?$/, "");
+        const resolved = [
+          target,
+          stem + ".ts",
+          stem + ".tsx",
+          stem + ".cts",
+          stem + ".mts",
+          stem + "/index.ts",
+        ].find((candidate) => files.has(candidate));
+        if (resolved) todo.add(resolved);
       }
     }
   }
-  return [...source, ...dependencies];
+  return [...missing, ...source, ...runtime, ...dev];
 }

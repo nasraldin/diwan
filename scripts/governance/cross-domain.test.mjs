@@ -13,7 +13,6 @@ const pad = (n) => String(n).padStart(2, "0");
 test("each cross-domain decision has a tracker entry, matching requirement, proof and delivery task", () => {
   const tracker = rows("ARCHITECTURE_REVIEW_TRACKER.md", "R");
   const requirements = rows("docs/02-product-requirements.md", "FR-");
-  const trace = rows("docs/architecture/traceability.md", "FR-");
   const roadmap = rows("docs/15-roadmap-and-tasks.md", "DIW-");
   const instructions = read("AGENTS.md");
   const topics = ["intelligence", "tools", "connections", "clients", "governance", "integration"];
@@ -41,10 +40,6 @@ test("each cross-domain decision has a tracker entry, matching requirement, proo
       const requirement = requirements.filter((line) => line.startsWith("| " + fr + " |"));
       assert.equal(requirement.length, 1, fr);
       assert.ok(requirement[0].includes(path), fr);
-      assert.deepEqual(
-        trace.filter((line) => line.startsWith("| " + fr + " |")),
-        [requirement[0].replace("(diwan/", "(../diwan/")],
-      );
       const section = page.split("\n## " + tag + "\n");
       assert.equal(section.length, 2, tag);
       const content = section[1].split("\n## ")[0];
@@ -99,7 +94,7 @@ test("every repeated registry label has a current ownership disposition", () => 
     .map(([key, list]) => [key, list.sort().join(", ")])
     .sort();
   const matrix = rows("docs/diwan/review-ownership.md", "")
-    .slice(1)
+    .filter((line) => /^\| [^|]+ \| [A-Z]+-?\d+, /.test(line))
     .map((line) => {
       const [, key, list, rule] = line.split("|").map((cell) => cell.trim());
       assert.ok(rule, key);

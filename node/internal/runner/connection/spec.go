@@ -46,8 +46,7 @@ func isReservedEnv(name string) bool {
 	return false
 }
 
-// validateSpec checks a run spec as RunSpec.parse does in packages/contracts: what the server
-// sends is input, and a run is not started from a spec that does not fit.
+// validateSpec checks the runner boundary before any command reaches a device.
 func validateSpec(spec *channel.RunSpec) error {
 	for name, ok := range map[string]bool{
 		"runId":             home.IsUUID(spec.RunID),

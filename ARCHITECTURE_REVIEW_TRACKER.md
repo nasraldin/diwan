@@ -2,7 +2,9 @@
 
 [Architecture](docs/diwan/README.md) · [Decisions](docs/adr/README.md) · [Roadmap](docs/15-roadmap-and-tasks.md) · [Delivery gates](docs/diwan/delivery.md) · [Update checklist](#update-checklist)
 
-**30 December 2026 · DIW-1016 · [PR #177](https://github.com/nasraldin/diwan/pull/177)**
+**31 December 2026 · DIW-1016 · [PR #177](https://github.com/nasraldin/diwan/pull/177)**
+
+[ADR-0062](docs/adr/0062-clean-cutover.md) revises R01, R05 and the cross-domain integration review. The [cutover register](docs/diwan/cutover.md) maps the 21 findings to owners, removals and proof. This revises existing decisions without adding a review ID.
 
 | Inventory | Count | Meaning |
 |---|---:|---|
@@ -14,7 +16,7 @@
 
 ## What exists today
 
-The [implementation snapshot](docs/15-roadmap-and-tasks.md#current-implementation-snapshot) dated 14 December 2026 and [parity inventory](docs/engineering/diw-977-parity.md) describe the beta. The Electron desktop and Go node support single-owner authentication, CLI use, local Claude Code and Codex runs, worktrees, checkpoints and usage reporting. Compose and a Temporal boundary exist. First run, workspace, board and policy coverage remain partial.
+The [implementation snapshot](docs/15-roadmap-and-tasks.md#current-implementation-snapshot) records the current Rust decision library, Go service and Electron desktop. The retained [parity inventory](docs/engineering/diw-977-parity.md) is historical.
 
 Reviewed means the design or practice has been recorded. Rust parity, GPUI, the four production shells, team supervision, cross-device transfer, mobile and web clients, workflow authoring and computer use still need implementation evidence. A lab illustrates a choice. Only a linked result for a specific revision and environment can qualify a gate.
 

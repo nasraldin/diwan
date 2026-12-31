@@ -8,11 +8,14 @@ import (
 	"slices"
 )
 
-// ConfigureDesktop adopts a socket-only or pre-WebAuthn installation. A desktop cannot
+// ConfigureDesktop sets up desktop access to the current local service. A desktop cannot
 // take over an existing relying party or extend its list of trusted origins.
 func (in *Installation) ConfigureDesktop(ctx context.Context, opts InstallOptions) (Health, error) {
 	if opts.RPID == "" || len(opts.Origins) == 0 || opts.Port < 1 || opts.Port > 65535 {
 		return Health{}, errors.New("desktop configuration requires a relying party, origins and a loopback port")
+	}
+	if err := in.Paths.checkPreviousInstall(); err != nil {
+		return Health{Service: StateInstallBlocked, Problem: err.Error()}, err
 	}
 	if err := trustFolder(in.Paths.Program); err != nil {
 		return Health{}, err

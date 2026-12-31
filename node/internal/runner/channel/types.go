@@ -1,6 +1,5 @@
 // Package channel implements the server side of the runner channel (docs/03 §2.4, ADR-0015):
-// authenticates runners, keeps their state and tool scan, turns signed-in agent CLIs into
-// implicit localCli accounts, stores run events exactly once and acks them, and sends runs
+// authenticates runners, keeps their state and tool scan, reports locally gated CLI availability, stores run events exactly once and acks them, and sends runs
 // to runners.
 package channel
 
@@ -120,6 +119,7 @@ type AccountRecord struct {
 
 // RunnerUpdates specifies fields to update on a runner.
 type RunnerUpdates struct {
+	CanAuthorize    bool
 	Name            *string
 	OS              *string
 	HomeFolder      *string
@@ -165,6 +165,8 @@ type RunnerCommandError struct {
 // RunnerUnavailableError means the runner is not connected right now.
 type RunnerUnavailableError struct {
 	RunnerID string
+	// Sent distinguishes a lost reply from an offline refusal before dispatch.
+	Sent bool
 }
 
 func (e *RunnerUnavailableError) Error() string {
@@ -207,16 +209,21 @@ type AuthMessage struct {
 	Signature string `json:"signature"`
 }
 
+// ProtocolVersion requires explicit null for unpriced usage and contiguous run events.
+const ProtocolVersion = 1
+
 type HelloMessage struct {
-	Kind           string                    `json:"kind"`
-	Name           string                    `json:"name"`
-	OS             string                    `json:"os"`
-	HomeFolder     string                    `json:"homeFolder"`
-	MaxConcurrency int                       `json:"maxConcurrency"`
-	Tools          []*domainv1.RunnerTool    `json:"tools"`
-	Adapters       []*domainv1.RunnerAdapter `json:"adapters"`
-	RunnerVersion  string                    `json:"runnerVersion"`
-	ActiveRuns     []string                  `json:"activeRuns"`
+	CanAuthorize    bool                      `json:"canAuthorize"`
+	ProtocolVersion int                       `json:"protocolVersion"`
+	Kind            string                    `json:"kind"`
+	Name            string                    `json:"name"`
+	OS              string                    `json:"os"`
+	HomeFolder      string                    `json:"homeFolder"`
+	MaxConcurrency  int                       `json:"maxConcurrency"`
+	Tools           []*domainv1.RunnerTool    `json:"tools"`
+	Adapters        []*domainv1.RunnerAdapter `json:"adapters"`
+	RunnerVersion   string                    `json:"runnerVersion"`
+	ActiveRuns      []string                  `json:"activeRuns"`
 }
 
 type HeartbeatMessage struct {
@@ -225,27 +232,30 @@ type HeartbeatMessage struct {
 }
 
 type ScanMessage struct {
-	Kind  string                 `json:"kind"`
-	Tools []*domainv1.RunnerTool `json:"tools"`
+	CanAuthorize bool                   `json:"canAuthorize"`
+	Kind         string                 `json:"kind"`
+	Tools        []*domainv1.RunnerTool `json:"tools"`
 }
 
-// helloWire is how onHello reads the frame: tools/adapters stay raw so decodeRunnerTools
-// can accept contracts camelCase (signedIn) as well as snake_case fixtures.
+// Decode inventory entries separately with the strict protobuf JSON decoder.
 type helloWire struct {
-	Kind           string            `json:"kind"`
-	Name           string            `json:"name"`
-	OS             string            `json:"os"`
-	HomeFolder     string            `json:"homeFolder"`
-	MaxConcurrency int               `json:"maxConcurrency"`
-	Tools          []json.RawMessage `json:"tools"`
-	Adapters       []json.RawMessage `json:"adapters"`
-	RunnerVersion  string            `json:"runnerVersion"`
-	ActiveRuns     []string          `json:"activeRuns"`
+	CanAuthorize    bool              `json:"canAuthorize"`
+	ProtocolVersion int               `json:"protocolVersion"`
+	Kind            string            `json:"kind"`
+	Name            string            `json:"name"`
+	OS              string            `json:"os"`
+	HomeFolder      string            `json:"homeFolder"`
+	MaxConcurrency  int               `json:"maxConcurrency"`
+	Tools           []json.RawMessage `json:"tools"`
+	Adapters        []json.RawMessage `json:"adapters"`
+	RunnerVersion   string            `json:"runnerVersion"`
+	ActiveRuns      []string          `json:"activeRuns"`
 }
 
 type scanWire struct {
-	Kind  string            `json:"kind"`
-	Tools []json.RawMessage `json:"tools"`
+	CanAuthorize bool              `json:"canAuthorize"`
+	Kind         string            `json:"kind"`
+	Tools        []json.RawMessage `json:"tools"`
 }
 
 type RunEventsMessage struct {

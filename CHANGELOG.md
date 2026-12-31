@@ -14,6 +14,10 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Command line
 
+- **Breaking change for earlier local installations, including beta.89.** Stop the old service and runner, verify separate backups of data and credentials, and retire the old service before a fresh setup. Existing data stays on disk and does not appear in the new node. Setup blocks on previous installation markers. To recover, use the matching earlier build and backup. See the [clean installation guide](https://github.com/nasraldin/diwan/blob/main/docs/user-guide/update-and-uninstall.md#clean-installation-for-the-service-rename) ([#177](https://github.com/nasraldin/diwan/pull/177)).
+
+- Running work on an enrolled machine now requires [local authorization](https://github.com/nasraldin/diwan/blob/main/docs/platform/node-service.md#local-runner-authorization) for every attempt. Configure `--authorize-run` or `DIWAN_RUN_AUTHORIZER` on the runner before starting work ([#177](https://github.com/nasraldin/diwan/pull/177)).
+
 - Use `diwan` on macOS, Linux and Windows. The standalone downloads, help, MCP identity and machine enrolment now use the same name. On Linux the desktop launcher moves to `diwan-desktop`. The service uses a fresh `diwan-node` namespace for installation, storage and credentials ([#177](https://github.com/nasraldin/diwan/pull/177)).
 
 - The node binary exposes every API method as a command, with `--json` for scripts, plus offline `status`, `start`, `stop`, `logs` and `doctor` when the node is stopped; sign-in without a browser works with a recovery code ([#111](https://github.com/nasraldin/diwan/pull/111)).

@@ -126,11 +126,6 @@ function main() {
   const problem = goVersionProblem(pinned, version.error ? "" : (version.stdout ?? "").trim());
   if (problem) fail("Go version", module, problem);
 
-  if (module === join(root, "node")) {
-    const prepared = go(["run", "./_tools/preparetemporal"], { cwd: module });
-    if (prepared.status !== 0) fail("prepare Temporal", module);
-  }
-
   if (module === join(root, "node") && go(["mod", "tidy", "-diff"], { cwd: module }).status !== 0)
     fail("module dependencies", module);
   const buildProblem = buildPrograms(go, module);
@@ -148,12 +143,7 @@ function main() {
   // package timeout on a loaded CI runner (DIW-1011; seen on PR #106 as
   // "Test killed with quit: ran too long (11m0s)" in node/internal/auth).
   console.log("go check: tests (race detector)");
-  const testPackages =
-    module === join(root, "node") ? ["./...", "./_tools/preparetemporal"] : ["./..."];
-  if (
-    go(["test", "-race", "-count=1", "-timeout", "30m", ...testPackages], { cwd: module })
-      .status !== 0
-  ) {
+  if (go(["test", "-race", "-count=1", "-timeout", "30m", "./..."], { cwd: module }).status !== 0) {
     fail("tests", module);
   }
 

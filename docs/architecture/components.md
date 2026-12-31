@@ -4,76 +4,39 @@
 
 **Baseline reference.** Use [the modular architecture](../diwan/system.md) for new work.
 
-> C4 level 3. The modules inside the three containers that hold the logic. Sources: `apps/server/src`, `apps/runner/src`, `apps/desktop/src/node`, `packages/policy/src`, and [03 §2](../03-architecture.md#2-components).
-
-## API server (`apps/server`)
+## API server
 
 ```mermaid
-flowchart TB
-  subgraph server["apps/server"]
-    http["http/<br/>route registration, Zod validation,<br/>origin and host checks, error codes"]
-    auth["auth/<br/>password, passkeys, TOTP, recovery codes,<br/>sessions, secrets, setup code"]
-    routes["routes/<br/>auth, owner, devices, runners, runs,<br/>usage, workspaces, events, system"]
-    hub["runners/hub.ts<br/>RunnerHub: connections, commands,<br/>run ownership"]
-    runs["runs/<br/>store, projection (applyRunEvent),<br/>reconcile"]
-    events["events/<br/>EventLog.append, notifier"]
-    usage["usage/<br/>store, summary by day and account,<br/>period"]
-    workspaces["workspaces/<br/>store"]
-    db["db/<br/>Drizzle schema, migrations"]
-    embedded["embedded/<br/>child-process entry for the desktop"]
-  end
-  contracts[["packages/contracts<br/>Zod schemas, OpenAPI"]]
-
-  http --> routes
-  routes --> auth
-  routes --> runs
-  routes --> hub
-  routes --> usage
-  routes --> workspaces
-  usage --> db
-  workspaces --> db
-  hub --> events
-  hub --> runs
-  runs --> events
-  events --> db
-  auth --> db
-  runs --> db
-  http -.uses.-> contracts
-  hub -.uses.-> contracts
+flowchart TD
+  D["Desktop and CLI"] --> C["Connect API"]
+  C --> A["Session and scope checks"]
+  A --> R["Run control"]
+  A --> I["Inventory and enrollment"]
+  R --> E["Journal and outbox"]
+  I --> E
+  E --> P["PostgreSQL"]
+  E --> S["Authorized event stream"]
+  S --> D
 ```
 
-A run event from a runner is stored by `EventLog.append`, and the `runs` row is updated from it by `applyRunEvent` in the same transaction, so the projection can never drift from the log. A replayed event (same `runId` and `seq`) is stored once and changes nothing ([lifecycles](lifecycles.md#run)).
+The live service resides under `node/internal/api`. The [generated service contracts](../../proto/AGENTS.md) describe the caller boundary. Earlier HTTP routes cannot be used as a fallback.
 
-## Runner (`apps/runner`)
+## Runner
 
 ```mermaid
-flowchart TB
-  subgraph runner["apps/runner"]
-    program["cli.ts, program.ts<br/>diwan-runner enroll, start, scan"]
-    daemon["runner.ts<br/>RunnerDaemon"]
-    conn["connection.ts, transport.ts<br/>WebSocket, challenge, reconnect,<br/>server URL rules"]
-    identity["identity.ts, keystore.ts<br/>Ed25519 key, keychain"]
-    scan["scan.ts<br/>agent CLIs, Git, runtimes"]
-    manager["runs.ts<br/>RunManager: capacity, secrets,<br/>worktree, adapter, checkpoint"]
-    git["git.ts<br/>HardenedGit"]
-    home["home.ts<br/>Diwan home folder"]
-    outbox["outbox.ts<br/>durable, fsynced event outbox"]
-    redact["redact.ts<br/>scrubs injected secrets"]
-  end
-  adapters[["packages/adapters<br/>AgentAdapter: claude-code, codex,<br/>process supervision"]]
-
-  program --> daemon
-  daemon --> conn
-  daemon --> scan
-  daemon --> manager
-  conn --> identity
-  manager --> git
-  manager --> home
-  manager --> adapters
-  manager --> redact
-  redact --> outbox
-  outbox --> conn
+flowchart TD
+  H["Authenticated channel"] --> Q{"Eligible account"}
+  Q -->|Yes| G{"Local per-run consent"}
+  Q -->|No| R["Refuse"]
+  G -->|No| R
+  G -->|Yes| M["Go run manager"]
+  M --> W["Git worktree"]
+  W --> A["CLI adapter"]
+  A --> O["Persistent outbox"]
+  O --> H
 ```
+
+The Go runner owns device admission and tool execution. Its [attempt lifecycle](../03-architecture.md#24-runner) holds uncertain effects and acknowledges only contiguous durable events.
 
 ## Desktop and the node on this Mac (`apps/desktop/src/node`)
 
@@ -94,15 +57,6 @@ flowchart LR
   socket --> node
 ```
 
-## Policy engine (`packages/policy`)
+## Policy engine
 
-```mermaid
-flowchart LR
-  input["action id + context<br/>(packages/contracts)"] --> decide["decide.ts<br/>pure decision"]
-  rules["policy rules by scope"] --> decide
-  decide --> outcome["a mode: off · ask · notify · auto,<br/>with the rule and any lock,<br/>or a refusal: unknown action, invalid context or policy"]
-  decide --> explain["explain.ts<br/>human-readable reason"]
-  change["change.ts<br/>checkPolicyChange: may this change be made"] --> rules
-```
-
-Nothing calls `decide()` yet: wiring it into run start, push and merge is plan P03, with runner-side enforcement (DIW-402) and approvals (DIW-403).
+[Protected actions](../07-settings-and-policies.md) require an authenticated decision. The beta Go evaluator and Rust decision library have independent qualification tests. [ADR-0062](../adr/0062-clean-cutover.md) forbids two writers.

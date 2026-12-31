@@ -18,7 +18,9 @@
 
 Keep slots A and B separate from protected configuration, projects, backup and transaction journal. For a failed 1.5.0 activation, switch back to verified 1.4.0 only after reconciliation and compatibility checks. If the old reader is incompatible, require an approved isolated restore with verified replay through the last committed write. Without complete coverage preserve the live store and repair forward. A revoked old build cannot return. If recovery fails, hold writers, retain evidence and open independent Recovery.
 
-## Four releases for a breaking storage change
+## Internal cutover and published storage contracts
+
+For pre-release internals, quiesce the old writer, verify a restorable copy, replace once and reject unsupported versions. Delete retired readers, aliases and toggles with the final consumer. Apply the following staged windows only where identified, supported external readers require a transition. Record the contract, owner and sunset date before authorizing any overlap.
 
 ![Four release migration](visuals/dist-schema.svg)
 

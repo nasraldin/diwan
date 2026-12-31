@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { ClockTime, Duration, Risk } from "../primitives.js";
+import { ClockTime, Duration } from "../primitives.js";
 import { type SettingDefinition, defineSetting } from "./define.js";
 
 /** Only critical notifications break through (docs/07 §1, docs/08 §4). */
@@ -26,7 +26,7 @@ export const approvalsTimeout = defineSetting({
 /** What happens when an approval times out (docs/07 §5, docs/04 §3.3). */
 export const approvalsOnTimeout = defineSetting({
   key: "approvals.onTimeout",
-  type: z.enum(["deny", "auto", "escalate"]),
+  type: z.enum(["deny", "escalate"]),
   default: "deny",
   scopes: ["global", "workspace", "project"],
   risk: "high",
@@ -35,11 +35,11 @@ export const approvalsOnTimeout = defineSetting({
 
 /**
  * Highest risk you can approve from Telegram, WhatsApp or email (docs/07 §7). High-risk
- * approvals stay inside Diwan by default.
+ * approvals require an authenticated in-app decision.
  */
 export const approvalsRemoteChannelsMaxRisk = defineSetting({
   key: "approvals.remoteChannels.maxRisk",
-  type: Risk,
+  type: z.enum(["low", "medium"]),
   default: "medium",
   scopes: ["global"],
   risk: "high",

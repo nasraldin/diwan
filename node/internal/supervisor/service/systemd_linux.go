@@ -37,6 +37,13 @@ func systemPaths() (Paths, error) {
 	}, nil
 }
 
+func checkPreviousService(p Paths) error {
+	return refuseExisting(
+		filepath.Join(filepath.Dir(p.Definition), previousName+".service"),
+		filepath.Join(filepath.Dir(filepath.Dir(p.Program)), previousName, "program"),
+	)
+}
+
 func newManager(p Paths) manager { return &systemd{unit: p.Definition} }
 
 // systemd runs the node as a user unit. Lingering starts the user's manager at boot, so the node

@@ -17,11 +17,11 @@ new_repo() {
   local repo
   repo=$(mktemp -d "$work/repo.XXXXXX")
   git -C "$repo" init -q -b main
-  mkdir -p "$repo/packages/contracts/swift" "$repo/docs" "$repo/.github/workflows" "$repo/packages/policy"
+  mkdir -p "$repo/packages/contracts/swift" "$repo/docs" "$repo/.github/workflows" "$repo/packages/ui"
   echo base > "$repo/packages/contracts/swift/Client.swift"
   echo base > "$repo/docs/a.md"
   echo base > "$repo/.github/workflows/ci.yml"
-  echo base > "$repo/packages/policy/index.ts"
+  echo base > "$repo/packages/ui/index.ts"
   git -C "$repo" add -A
   git -C "$repo" commit -q -m base
   echo "$repo"
@@ -60,7 +60,7 @@ pr_case() {
 }
 
 pr_case "docs only" "scope=affected swift=false" 'echo x >> docs/a.md'
-pr_case "one package" "scope=affected swift=false" 'echo x >> packages/policy/index.ts'
+pr_case "one package" "scope=affected swift=false" 'echo x >> packages/ui/index.ts'
 pr_case "contracts file" "scope=affected swift=true" 'echo x >> packages/contracts/swift/Client.swift'
 pr_case "non-ASCII name under contracts" "scope=affected swift=true" \
   'echo x > "packages/contracts/swift/عربي.swift"'
@@ -78,7 +78,7 @@ pr_case "file moved into contracts" "scope=affected swift=true" \
 pr_case "ci.yml changed" "scope=all swift=true" 'echo x >> .github/workflows/ci.yml'
 pr_case "change detector changed" "scope=all swift=true" \
   'mkdir -p .github/scripts && echo x > .github/scripts/ci-changes.sh'
-# The desktop build runs only when its workflow changes, so its uploads are exercised.
+# Changes to the verification chain must exercise the full matrix.
 pr_case "build workflow changed" "scope=all swift=true" 'echo x >> .github/workflows/build.yml'
 job_pr_case() {
   local name=$1 want=$2 repo got
@@ -95,7 +95,9 @@ job_pr_case() {
     failures=$((failures + 1))
   fi
 }
+job_pr_case "deploy scripts run workspace checks" "desktop=true" 'mkdir deploy && echo x > deploy/docker-compose.yaml'
 job_pr_case "tool changes run the tool tests" "go=true" 'mkdir -p scripts/release && echo x > scripts/release/version.mjs'
+job_pr_case "security workflow runs all checks" "schema=true" 'echo x >> .github/workflows/security.yml'
 job_pr_case "verify workflow runs all checks" "go=true" 'echo x >> .github/workflows/verify.yml'
 job_pr_case "build workflow runs the desktop build" "desktop=true" 'echo x >> .github/workflows/build.yml'
 job_pr_case "docs only leaves the desktop build off" "desktop=false" 'echo x >> docs/a.md'
@@ -132,6 +134,11 @@ expect "pull request without a merge commit" "$repo" pull_request "" "scope=all 
 got=$(cd "$repo" && "$script" pull_request "" | grep -E '^tokens=')
 n=$((n + 1))
 if [ "$got" = "tokens=true" ]; then echo "ok $n - unknown checkout runs tokens"; else echo "not ok $n - unknown checkout runs tokens: got '$got'"; failures=$((failures + 1)); fi
+
+# A merge group can have a merge-shaped HEAD and a docs-only final commit.
+as_pull_request "$repo"
+expect "merge queue runs everything" "$repo" merge_group "" "scope=all swift=true"
+(cd "$repo" && "$script" merge_group "" | grep -E '^(go|schema|desktop|code|security_config|tokens)=' | grep -c '=true$' | grep -qx 6)
 
 # Push to main: every task, Swift only when contracts changed and the parent is the old tip.
 repo=$(new_repo)

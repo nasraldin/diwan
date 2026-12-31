@@ -4,7 +4,7 @@ Use [`diwan`](../user-guide/README.md#command-line) in the terminal. The desktop
 
 For [knowledge graph operation](../diwan/graph.md), supervise the managed Neo4j process independently of the desktop. Respect on-demand start and personal idle shutdown. Never manage the process behind an external endpoint. Personal Lite starts without Neo4j.
 
-**[Current contract](../diwan/README.md).** Maintain the Go node during staged Rust migration. Use one authority per project and preserve headless operation. Prior implementation choices below apply only where compatible.
+The [current contract](../diwan/README.md) requires one authority per project and headless operation. The Go beta runs PostgreSQL and the API during the staged Rust migration. It does not install a separate workflow service.
 
 **Status:** Proposed specification. The owner agreed the direction on 20–21 November 2026 and accepted the architecture records on 22 November. Community scope. Requirement FR-113. Decisions [ADR-0023](../adr/0023-headless-node.md), [ADR-0024](../adr/0024-go-for-the-node.md), [ADR-0025](../adr/0025-schema-first-api.md), [ADR-0026](../adr/0026-replaceable-engines.md) (accepted targets). The [task register](../15-roadmap-and-tasks.md#headless-node-go-core-and-one-api-21-november-2026) records the merged ports and the completed desktop cutover. The [migration plan](../superpowers/plans/2026-11-21-go-node-migration.md) gives the acceptance cases for DIW-948–978.
 
@@ -20,15 +20,37 @@ One binary; a machine enables the roles it needs.
 
 | Role | Does | Needs |
 |---|---|---|
-| Server | The API, policy, workflows, the event log, the runner hub, the component registry | PostgreSQL; a workflow engine; optionally the knowledge graph |
+| Server | Serve the API, enforce policy, record events and connect runners | PostgreSQL in the beta. See [delivery](../diwan/delivery.md) for the workflow runtime decision. |
 | Runner | Runs agents, terminals, development servers and environments on this machine; keeps the durable outbox | A connection out to a server role |
 | Command line | Every API method as a command; offline commands that work when the node is down | Nothing running, for the offline commands |
 
 On macOS and Linux the user service supervises the enrolled local runner. On Windows the node runs under its service account and the runner starts in the owner’s session through a limited, interactive scheduled task. Its signing key is protected with the owner’s Windows DPAPI credentials.
 
-The desktop uses `configure-desktop` to add a missing loopback listener and passkey settings to an existing installation. It preserves the data and node identity and refuses incompatible relying-party settings. The owner chooses the runner home in Start a run. The desktop sends the one-use enrollment token to `diwan runner attach` over standard input. The runner connects to the node over its local socket or named pipe.
+The desktop uses `configure-desktop` to add a missing loopback listener and passkey settings to a current `diwan-node` installation. It preserves the data and node identity and refuses incompatible relying-party settings. The owner chooses the runner home in Start a run. The desktop sends the one-use enrollment token to `diwan runner attach` over standard input. The runner connects to the node over its local socket or named pipe.
+
+### Local runner authorization
+
+Enrollment establishes the machine identity. Each run attempt also requires approval on that machine, including after a pause or retry. Configure an owner-controlled executable with `diwan runner start --authorize-run <absolute-path>` or set `DIWAN_RUN_AUTHORIZER` in the runner’s environment. The managed runner reads the environment of its service or scheduled task. With no authorizer, the runner can register and connect but refuses work.
+
+The runner sends one JSON object on standard input containing `serverUrl`, `runnerId`, `runId`, `providerAccountId`, `adapter`, `workspace`, `project` and the resolved absolute `folder`. The executable must verify the local signed-in identity and provider entitlement, then authorize the requested scope. Exit zero only for an approved attempt. A nonzero result, timeout or missing executable denies the attempt. Keep the program outside project folders and under the machine owner’s control.
 
 ## Lifecycle
+
+The [service rename](../user-guide/update-and-uninstall.md#clean-installation-for-the-service-rename) requires fresh setup. Before installation, activation or upgrade, the node checks for the previous service registration, program and data markers. A conflict or inaccessible marker reports `install_blocked`. No prior data or credentials are imported. A current configuration must specify its local endpoint.
+
+```mermaid
+flowchart TD
+  A[Read service status] --> D{Previous installation ruled out?}
+  D -->|No| E[Block setup and preserve data]
+  D -->|Yes| B{Current registration?}
+  B -->|Yes| C[Connect to this installation]
+  B -->|No| F[Recheck before installation]
+  F -->|Clear| G[Install one node]
+  F -->|Conflict| E
+  E --> H[Stop previous service and verify backup]
+  H --> I[Retire old registration and archive data]
+  I --> A
+```
 
 | Event | Behaviour |
 |---|---|
@@ -44,7 +66,7 @@ The desktop uses `configure-desktop` to add a missing loopback listener and pass
 
 `diwan install` copies the program into its own folder, apart from the data, writes the installation's configuration (`node.json`: the data folder and the API's address on 127.0.0.1), registers the service, starts it and waits until the node answers. `--bundle <folder>` copies archives (the pinned PostgreSQL build) into the data folder's cache, for a machine with no network.
 
-If a previous installation left a configuration, `diwan install` validates it before copying a binary or registering a service. An unreadable or invalid configuration stops the install and stays available for repair.
+If an installation in the current service namespace left a configuration, `diwan install` validates it before copying a binary or registering a service. An unreadable or invalid configuration stops the install and stays available for repair.
 
 | | macOS | Linux | Windows |
 |---|---|---|---|
@@ -68,7 +90,7 @@ On a fresh node start, PostgreSQL can move to another loopback port if the chose
 
 ## Reaching the node
 
-- **On the same machine (DIW-973):** a Unix domain socket (macOS, Linux) or a Windows named pipe, in `node.json` as `local`, protected by the operating system's permissions (socket file mode 0600; named-pipe ACL without Everyone, with an optional `accessSid` for the installer when the service runs as `NT SERVICE\diwan-node`). `node/internal/local` listens and dials it; `diwan status` and install health checks use it by default. On Windows, overlapped I/O supports concurrent HTTP reads and writes. Closing the listener releases the pipe before a service restart. An optional `listen` of `127.0.0.1:<port>` is only written when install is given `--port`. The desktop shell dials this endpoint (DIW-975): the main process uses the socket for REST and the event stream, and publishes `http://127.0.0.1:<port>` for callers that cannot.
+- **On the same machine (DIW-973):** a Unix domain socket (macOS, Linux) or a Windows named pipe, in `node.json` as `local`, protected by the operating system's permissions (socket file mode 0600; named-pipe ACL without Everyone, with an optional `accessSid` for the installer when the service runs as `NT SERVICE\diwan-node`). `node/internal/local` listens and dials it; `diwan status` and install health checks use it by default. On Windows, overlapped I/O supports concurrent HTTP reads and writes. Closing the listener releases the pipe before a service restart. An optional `listen` of `127.0.0.1:<port>` is only written when install is given `--port`. The desktop shell dials this endpoint (DIW-975): the main process uses the socket for Connect RPC and the event stream, and publishes `http://127.0.0.1:<port>` for callers that cannot.
 - **From other devices:** one HTTPS address. The user chooses how it is exposed; Tailscale is supported and not required ([14](../14-security-and-privacy.md)).
 - **Runners:** connect outwards to the server role and authenticate with their key ([ADR-0015](../adr/0015-runner-identity-and-channel.md)).
 - Every caller is authenticated and every method is checked by policy; being on the same machine grants nothing by itself.
@@ -101,7 +123,6 @@ The stores cover the whole installation. These RPCs require an unlocked owner or
 | Case | Expected |
 |---|---|
 | PostgreSQL authority stops | Report not ready. Restart only a managed instance. Preserve runner outboxes and reconnect to external services without controlling them. |
-| The workflow engine stops | New workflows wait; the record in PostgreSQL stays correct; the engine resumes workflows when it returns |
 | The knowledge graph stops | Idle shutdown is healthy. Wake managed instances on authorized demand. Report unexpected failures and preserve operational work. |
 | One of several API copies stops | Its runners reconnect to another copy; no command is lost or run twice |
 | The disk fills | The node refuses new runs and says why, before a service fails |

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Nightly backups of the Compose stack (docs/03 §5): one set per night with a custom-format
-# pg_dump of each database (Diwan's and Temporal's two), checked and checksummed.
+# pg_dump of the diwan database, checked and checksummed.
 #
 #   diwan-backup run          the service: one set every night at APP_BACKUP_AT (HH:MM in TZ,
 #                             default 02:30 UTC), and one at start when there is none yet, the
@@ -12,12 +12,12 @@
 #   diwan-backup prune        apply the retention below
 #   diwan-backup check        healthcheck: the newest nightly set is younger than
 #                             APP_BACKUP_MAX_AGE_HOURS (26)
-#   diwan-backup heal-access  give each database's role back CONNECT if a restore that was
+#   diwan-backup heal-access  give the application back CONNECT if a restore that was
 #                             killed (SIGKILL) left it closed; waits for any running restore
 #   diwan-backup next-run [EPOCH]  when the next nightly set is due (seconds since the epoch)
 #
-# A set is a folder /backups/<UTC time>Z[-label] holding <database>.dump, SHA256SUMS and
-# MANIFEST. It is written under a .partial- name and renamed only when every dump has been
+# A set is a folder /backups/<UTC time>Z[-label] holding diwan.dump, SHA256SUMS and
+# MANIFEST. It is written under a .partial-diwan- name and renamed only when the dump has been
 # read back with pg_restore --list, so a set that exists is complete. Nightly sets have no
 # label; the newest APP_BACKUP_KEEP (14) are kept. Labelled sets (manual, pre-restore, …)
 # never count against the nightly ones: the newest APP_BACKUP_KEEP_LABELLED (14) are kept.
@@ -25,9 +25,7 @@
 # APP_BACKUP_AT is local time in TZ. On a night when the clocks go forward past it (02:30 in
 # most US and EU zones), the set is taken at the first minute after the change; on a night when
 # a time happens twice, at its first occurrence only. The server secret key is never in a set: keep it
-# apart (deploy/README.md). Each dump is a consistent snapshot of its database; the three are
-# taken one after another, so a set taken while the server and Temporal run is consistent per
-# database, not across them (stop them first for one snapshot: docker compose stop server temporal).
+# apart (deploy/README.md). Each dump is a consistent snapshot of the application database.
 set -eu
 
 BACKUPS=${APP_BACKUPS_DIR:-/backups}
@@ -37,7 +35,6 @@ KEEP=${APP_BACKUP_KEEP:-14}
 KEEP_LABELLED=${APP_BACKUP_KEEP_LABELLED:-14}
 MAX_AGE_HOURS=${APP_BACKUP_MAX_AGE_HOURS:-26}
 RETRY_SECONDS=${APP_BACKUP_RETRY_SECONDS:-3600}
-DATABASES="diwan temporal temporal_visibility"
 SET_PATTERN='[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]T[0-9][0-9][0-9][0-9][0-9][0-9]Z*'
 NIGHTLY_PATTERN='[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]T[0-9][0-9][0-9][0-9][0-9][0-9]Z'
 LABELLED_PATTERN="$NIGHTLY_PATTERN-*"
@@ -80,11 +77,23 @@ connect() {
   # libpq reads PGPASSWORD; it is set in this process only, never in Docker's environment.
   PGPASSWORD=$(cat "$SECRETS/postgres-password")
   export PGPASSWORD
+  # A dedicated volume is required. Never report a partial backup or start a server on
+  # an older multi-database deployment. Do not drop or modify any unexpected database.
+  extras=$(psql --no-psqlrc --set ON_ERROR_STOP=1 --tuples-only --no-align --dbname=postgres -c \
+    "SELECT count(*) FROM pg_database WHERE datname NOT IN ('postgres', 'template0', 'template1', 'diwan')")
+  [ "$extras" = 0 ] || fail "unsupported database volume. Preserve all databases and follow deploy/README.md"
 }
 
 # Sets matching PATTERN (default: all), newest first (names sort by time).
 sets() {
-  find "$BACKUPS" -mindepth 1 -maxdepth 1 -type d -name "${1:-$SET_PATTERN}" -printf '%f\n' | sort -r
+  # Unrecognized sets must never count towards health or be removed by retention.
+  for dir in "$BACKUPS"/${1:-$SET_PATTERN}; do
+    [ -d "$dir" ] && [ ! -L "$dir" ] || continue
+    case "${dir##*/}" in *[!0-9a-zTZ-]*) continue ;; esac
+    grep -qx 'databases=diwan' "$dir/MANIFEST" 2>/dev/null || continue
+    [ -f "$dir/diwan.dump" ] && [ -f "$dir/SHA256SUMS" ] || continue
+    printf '%s\n' "${dir##*/}"
+  done | sort -r
 }
 
 # The UTC epoch a set's name stands for: 20261109T023000Z… → 2026-11-09 02:30:00 UTC.
@@ -137,8 +146,8 @@ prune() {
     rm -rf "${BACKUPS:?}/$name"
     log "removed old set $name"
   done
-  # A .partial- folder is a set that never finished (the service stopped mid-dump).
-  find "$BACKUPS" -mindepth 1 -maxdepth 1 -type d -name '.partial-*' -mmin +60 \
+  # A .partial-diwan- folder is a set that never finished (the service stopped mid-dump).
+  find "$BACKUPS" -mindepth 1 -maxdepth 1 -type d -name '.partial-diwan-*' -mmin +60 \
     -exec rm -rf {} + 2>/dev/null || true
 }
 
@@ -153,28 +162,26 @@ take() {
     sleep 1
     name=$(date -u +%Y%m%dT%H%M%SZ)${label:+-$label}
   done
-  partial="$BACKUPS/.partial-$name"
+  partial="$BACKUPS/.partial-diwan-$name"
   umask 077
   rm -rf "$partial"
   mkdir -p "$partial"
-  for database in $DATABASES; do
-    if ! pg_dump --format=custom --compress=6 --dbname="$database" --file="$partial/$database.dump"; then
-      rm -rf "$partial"
-      fail "pg_dump of $database failed; no set was written"
-    fi
-    if ! pg_restore --list "$partial/$database.dump" >/dev/null; then
-      rm -rf "$partial"
-      fail "the dump of $database does not read back; no set was written"
-    fi
-  done
+  if ! pg_dump --format=custom --compress=6 --dbname=diwan --file="$partial/diwan.dump"; then
+    rm -rf "$partial"
+    fail "pg_dump of diwan failed. No set was written"
+  fi
+  if ! pg_restore --list "$partial/diwan.dump" >/dev/null; then
+    rm -rf "$partial"
+    fail "diwan.dump does not read back. No set was written"
+  fi
   # Every step is checked explicitly: callers may run this where `set -e` does not apply.
-  if ! (cd "$partial" && sha256sum -- *.dump >SHA256SUMS); then
+  if ! (cd "$partial" && sha256sum -- diwan.dump >SHA256SUMS); then
     rm -rf "$partial"
     fail "could not write SHA256SUMS; no set was written"
   fi
   if ! version=$(psql --no-psqlrc --tuples-only --no-align --dbname=postgres -c 'SHOW server_version') ||
-    ! printf 'created=%s\ndatabases=%s\nserver_version=%s\npg_dump=%s\n' \
-      "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$DATABASES" "$version" "$(pg_dump --version)" >"$partial/MANIFEST"; then
+    ! printf 'created=%s\ndatabases=diwan\nserver_version=%s\npg_dump=%s\n' \
+      "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$version" "$(pg_dump --version)" >"$partial/MANIFEST"; then
     rm -rf "$partial"
     fail "could not write MANIFEST; no set was written"
   fi
@@ -190,7 +197,7 @@ take() {
   [ "${APP_BACKUP_NO_PRUNE:-}" = 1 ] || prune
 }
 
-# The SHA-256 of a set's SHA256SUMS: one value that pins every dump in it.
+# The SHA-256 of a set's SHA256SUMS: one value that pins the dump.
 sums_of() {
   # Two steps: in a pipe, a failed sha256sum would be hidden behind cut's success.
   line=$(sha256sum "$BACKUPS/$1/SHA256SUMS") || return 1
@@ -264,38 +271,23 @@ run() {
   done
 }
 
-# The role that owns each database (deploy/postgres/init.sh).
-owner_of() {
-  case "$1" in
-    diwan) echo diwan ;;
-    *) echo temporal ;;
-  esac
-}
-
-# A restore closes the databases to their roles (REVOKE CONNECT) and opens them again when it
-# ends, even on Ctrl-C or TERM. Only a SIGKILL (docker compose stop/restart backup mid-restore)
-# leaves them closed, and then nothing can connect. This runs before Temporal and the server
-# on every `up` and puts CONNECT back. It waits for the backup lock, so it never reopens a
-# database a running restore has closed.
+# A killed restore can leave the owner locked out. Wait for any active restore before
+# reopening access. A volume with unknown databases fails validation in connect.
 heal_access() {
   exec 9>"$BACKUPS/.lock"
-  flock -w 900 9 || fail "a restore or backup has held the lock for 15 minutes; try again when it ends"
+  flock -w 900 9 || fail "a restore or backup has held the lock for 15 minutes. Try again when it ends"
   connect
-  for database in $DATABASES; do
-    owner=$(owner_of "$database")
-    state=$(psql --no-psqlrc --set ON_ERROR_STOP=1 --tuples-only --no-align --dbname=postgres -c \
-      "SELECT has_database_privilege('$owner', datname, 'CONNECT') FROM pg_database WHERE datname = '$database'")
-    case "$state" in
-      t) ;;
-      f)
-        psql --no-psqlrc --set ON_ERROR_STOP=1 --quiet --dbname=postgres \
-          -c "GRANT CONNECT ON DATABASE $database TO $owner"
-        log "reopened $database to $owner (a restore was cut off before it finished)"
-        ;;
-      "") log "no database $database yet" ;;
-      *) fail "unexpected answer about $database: $state" ;;
-    esac
-  done
+  state=$(psql --no-psqlrc --set ON_ERROR_STOP=1 --tuples-only --no-align --dbname=postgres -c \
+    "SELECT has_database_privilege('diwan', datname, 'CONNECT') FROM pg_database WHERE datname = 'diwan'")
+  case "$state" in
+    t) ;;
+    f)
+      psql --no-psqlrc --set ON_ERROR_STOP=1 --quiet --dbname=postgres \
+        -c "GRANT CONNECT ON DATABASE diwan TO diwan"
+      log "reopened diwan after an interrupted restore"
+      ;;
+    *) fail "missing or inaccessible diwan database. Check the database volume" ;;
+  esac
   log "database access checked"
 }
 

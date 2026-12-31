@@ -174,7 +174,6 @@ func newNodeOn(t *testing.T, pool *pgxpool.Pool, clock *testClock, factors *auth
 	runnerServer := &RunnerServer{
 		Store:     runnerStore,
 		Hub:       runnerHub,
-		Auth:      svc,
 		EventLog:  eventLog,
 		Now:       clock.Now,
 		OnRevoked: runStore.PauseRevoked,

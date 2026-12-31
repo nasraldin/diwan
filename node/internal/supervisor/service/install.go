@@ -69,6 +69,9 @@ func (in *Installation) Install(ctx context.Context, opts InstallOptions) (Healt
 	} else if st != StateNotInstalled {
 		return Health{}, errors.New("service: already installed; use upgrade, or uninstall first")
 	}
+	if err := in.Paths.checkPreviousInstall(); err != nil {
+		return Health{Service: StateInstallBlocked, Problem: err.Error()}, err
+	}
 	if err := in.place(ctx, opts); err != nil {
 		return Health{}, err
 	}
@@ -225,6 +228,9 @@ func (in *Installation) prepare(bundle string) error {
 
 // Start starts the installed service and waits until it answers.
 func (in *Installation) Start(ctx context.Context) (Health, error) {
+	if err := in.Paths.checkPreviousInstall(); err != nil {
+		return Health{Service: StateInstallBlocked, Problem: err.Error()}, err
+	}
 	if err := in.manager.start(ctx); err != nil {
 		return Health{}, err
 	}
@@ -238,6 +244,9 @@ func (in *Installation) Stop(ctx context.Context) error { return in.manager.stop
 // program answers with its own version. When it does not, the previous program is put back and
 // started again, and the error says so.
 func (in *Installation) Upgrade(ctx context.Context, program string) (Health, error) {
+	if err := in.Paths.checkPreviousInstall(); err != nil {
+		return Health{Service: StateInstallBlocked, Problem: err.Error()}, err
+	}
 	st, err := in.manager.state(ctx)
 	if err != nil {
 		return Health{}, err
@@ -387,6 +396,10 @@ type Health struct {
 // Status asks the service manager and the node's API.
 func (in *Installation) Status(ctx context.Context) Health {
 	h := Health{Data: in.Paths.Data}
+	if err := in.Paths.checkPreviousInstall(); err != nil {
+		h.Service, h.Problem = StateInstallBlocked, err.Error()
+		return h
+	}
 	st, err := in.manager.state(ctx)
 	h.Service = st
 	if err != nil {

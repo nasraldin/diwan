@@ -6,7 +6,7 @@
 
 **Status:** approved target requirements (owner, 11 November 2026); not implemented. Community scope. Requirement FR-90. Tasks DIW-758–764, in the [implementation plan](../superpowers/plans/2026-11-11-run-details-and-context.md).
 
-**Scope diagram:** [how the data flows](#how-the-data-flows) below; it extends [starting a run](../architecture/scenarios.md#3-starting-a-run-on-a-local-folder-built) and the [runner components](../architecture/components.md#runner-appsrunner).
+**Scope diagram:** [how the data flows](#how-the-data-flows) below; it extends [starting a run](../architecture/scenarios.md#3-starting-a-run-on-a-local-folder-built) and the [runner components](../architecture/components.md#runner).
 
 ## Purpose
 
@@ -134,7 +134,7 @@ All three events travel through the existing outbox, acknowledgement and replay 
 
 - The panel shows names and sizes, never contents: no file content, no environment values, no tool-server addresses or credentials. A tool server's address can carry a token, so only its name and state are stored.
 - Instruction file paths must resolve inside the run's worktree; anything else is dropped.
-- Lists are capped (200 tools, 50 tool servers, 100 instruction files, 120 characters a name); the event stays within the existing frame and field limits ([03 §2.4](../03-architecture.md#24-runner-appsrunner)).
+- Lists are capped (200 tools, 50 tool servers, 100 instruction files, 120 characters a name); the event stays within the existing frame and field limits ([03 §2.4](../03-architecture.md#24-runner)).
 - When teams exist, this data follows the run's own permissions: a member who may not see the run may not see its details ([collaboration](collaboration-and-authority.md)).
 
 ## Failure behaviour
@@ -143,7 +143,7 @@ All three events travel through the existing outbox, acknowledgement and replay 
 |---|---|
 | The agent reports nothing for a section | The section says it is not reported by this agent; the run is unaffected |
 | A reported value fails validation | The adapter drops that value, logs it without content, and the section stays as it was |
-| The agent changes its output format | The adapter's pinned versions already refuse unknown versions ([03 §2.5](../03-architecture.md#25-adapters-packagesadapters)); a supported version with a missing field degrades to not reported |
+| The agent changes its output format | The adapter's pinned versions already refuse unknown versions ([03 §2.5](../03-architecture.md#25-adapters)); a supported version with a missing field degrades to not reported |
 | Git cannot produce diff statistics | `changes` is not sent; the checkpoint still succeeds, and the section keeps the last value |
 | Events arrive late or twice | The latest by `seq` wins; a replay changes nothing |
 

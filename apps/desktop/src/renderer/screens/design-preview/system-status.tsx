@@ -28,7 +28,7 @@ const systemStates = [
 ] as const;
 type SystemState = (typeof systemStates)[number];
 type ServiceAction = "stop" | "remove" | "update";
-const startup = ["postgres", "temporal", "memory", "server", "runner"] as const;
+const startup = ["postgres", "memory", "server", "runner"] as const;
 const exampleHost = "https://studio.example.test";
 
 function openExample(screen: string): void {

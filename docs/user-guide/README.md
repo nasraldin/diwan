@@ -14,7 +14,7 @@ The standalone command is **`diwan`** on all three systems. Installing the deskt
 
 Choose `amd64` for x64 or `arm64` for Arm64. Put the executable in a user-owned directory on PATH and reopen the terminal. If another program owns the name, use the full path until you resolve the conflict. On Linux, `diwan-desktop` launches the GUI.
 
-The service has its own `diwan-node` namespace for files, credentials and local connections. Start with a clean development installation. For MCP clients use `diwan` as the command and `mcp` as the argument.
+The service has its own `diwan-node` namespace for files, credentials and local connections. Earlier beta users must follow the [clean installation procedure](update-and-uninstall.md#clean-installation-for-the-service-rename) before setup. For MCP clients use `diwan` as the command and `mcp` as the argument.
 
 ```sh
 diwan --help
@@ -25,9 +25,13 @@ diwan doctor
 
 In this build, `help`, `-h` and `--help` show all commands. `version`, `-v` and `--version` print the version alone. Exit codes are 0 for success, 1 for execution failure and 2 for invalid usage. A successful status check can report `not_installed`. The [service commands](../platform/node-service.md) manage a separate installation.
 
-To connect another computer, open **Add a machine** on the server workspace. Run the one-time `diwan runner enroll` command it supplies on that computer, then run `diwan runner start`. Keep the token private and request a fresh code if it expires. Do not paste it into issues or shared logs.
+To connect another computer, open **Add a machine** on the server workspace. Run the one-time `diwan runner enroll` command it supplies on that computer. Keep the token private and request a fresh code if it expires. Do not paste it into issues or shared logs.
 
-To build from source, use the Go version pinned in `.go-version`. From the repository root run `go -C node run ./_tools/preparetemporal`, then `go -C node build -o ../diwan ./cmd/appnode` (use `../diwan.exe` on Windows). The source directory keeps its internal name.
+To run tasks, start the runner with `diwan runner start --authorize-run <absolute-path>` using a [local authorization program](../platform/node-service.md#local-runner-authorization) you control. Enrollment alone allows a connection. Each attempt requires local approval for the selected account and project folder.
+
+### Build the CLI from source
+
+Use the Go version pinned in `.go-version`. From the repository root, run `go -C node build -o ../dist/cli/diwan ./cmd/appnode`. On Windows, use `go -C node build -o ../dist/cli/diwan.exe ./cmd/appnode`. Add the resulting `dist/cli` directory to PATH.
 
 ## Install
 

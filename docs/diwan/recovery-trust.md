@@ -53,3 +53,5 @@ Run only synthetic provider interactions. Block production networks, mail, deplo
 | Failover simulation | Monthly for HA |
 
 Adapt timing to available resources. Keep overdue checks visible with owner, next attempt and last verified coverage. Never convert a skipped exercise into a pass.
+
+Test [Standard recovery](recovery-profiles.md) with the source laptop gone and a deletion or revocation after backup. Without the independent current journal, expose no affected content and keep the usable-service clock running. Replay and verify all three frontiers before reopening.

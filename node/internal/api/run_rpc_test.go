@@ -79,7 +79,7 @@ func TestRunRPCWithGoRunner(t *testing.T) {
 	client, machines := rpcClients(n)
 	token := n.signUpOwner(t).GetTokens().GetAccessToken()
 	ctx := as(t.Context(), token)
-	opts, id := enrollGoRunner(t, desktopClient{base: n.url, token: token})
+	opts, id := enrollGoRunner(t, n, token)
 	account, err := n.store.InsertLocalCliAccount(t.Context(), nil, id, "claude-code", "claude", "local:claude-code@Fixture")
 	if err != nil {
 		t.Fatal(err)
@@ -89,7 +89,7 @@ func TestRunRPCWithGoRunner(t *testing.T) {
 		t.Fatal("missing provider account")
 	}
 	store := &runs.Store{DB: n.pool}
-	lost := createRunnerTestRun(t, store, id, account.Id)
+	lost := createRunningTestRun(t, store, id, account.Id)
 	startGoRunner(t, n, opts, id)
 	waitForRunState(t, ctx, client, lost, "paused")
 	stopped, err := client.StopRun(ctx, &runsv1.StopRunRequest{RunId: lost})
@@ -100,6 +100,7 @@ func TestRunRPCWithGoRunner(t *testing.T) {
 	folder := t.TempDir()
 	gittest.Git(t, folder, "init", "--quiet")
 	gittest.Git(t, folder, "commit", "--allow-empty", "-m", "Initial")
+	head := gittest.Git(t, folder, "rev-parse", "HEAD")
 	first, err := client.StartRun(ctx, &runsv1.StartRunRequest{RunnerId: id, ProviderAccountId: account.Id, Folder: folder, Title: " Checkpoint ", Prompt: "Continue"})
 	if err != nil || first.GetRun().GetTitle() != "Checkpoint" {
 		t.Fatalf("start: %v", err)
@@ -118,11 +119,17 @@ func TestRunRPCWithGoRunner(t *testing.T) {
 		return err == nil && r != nil && r.Progress.MachineDone
 	}, "pause did not settle")
 	next, err := client.ResumeRun(ctx, &runsv1.ResumeRunRequest{RunId: runID})
-	if err != nil || next.GetRun().GetHandoffFrom() != runID {
+	if err != nil || next.GetRun().GetHandoffFrom() != runID || next.GetRun().GetBranch() != first.Run.Branch {
 		t.Fatalf("resume: %v", err)
 	}
 	waitForRunState(t, ctx, client, next.Run.Id, "succeeded")
 	checkRunRPCPages(t, client, ctx, runID)
+	if gittest.Git(t, folder, "rev-parse", "HEAD") != head {
+		t.Fatal("original checkout moved")
+	}
+	if _, err := client.ResumeRun(ctx, &runsv1.ResumeRunRequest{RunId: next.Run.Id}); codeOf(err) != CodeRunNotActive {
+		t.Fatalf("resumed successful run: %v", err)
+	}
 }
 
 func waitForRunState(t *testing.T, ctx context.Context, c runsv1connect.RunServiceClient, id, state string) {
@@ -233,63 +240,59 @@ func checkRunRefusal(t *testing.T, ctx context.Context, client runsv1connect.Run
 	}
 }
 
-func TestRunRPCAndHTTPAfterRevocation(t *testing.T) {
+func TestRunRPCAfterRevocation(t *testing.T) {
 	f := newUsageFixture(t, "2026-11-22T10:00:00Z")
 	client, machines := rpcClients(f.node)
-	desktop := desktopClient{base: f.url}
-	desktop.request(t, "GET", "/v1/runs", nil, 401)
-	login := desktop.request(t, "POST", "/v1/auth/sign-in/password", map[string]any{
-		"password": ownerPassword, "device": mac,
-	}, 200)
-	desktop.token = login.nestedString("tokens", "accessToken")
+	if _, err := client.ListRuns(t.Context(), &runsv1.ListRunsRequest{}); codeOf(err) != CodeUnauthorized {
+		t.Fatalf("anonymous run list: %v", err)
+	}
 	id := f.start(t, f.claude, "Interrupted")
-	path := "/v1/runs/" + id
 	if _, err := machines.RevokeRunner(f.ctx, &runnersv1.RevokeRunnerRequest{RunnerId: f.runner}); err != nil {
 		t.Fatal(err)
 	}
-	if desktop.request(t, "GET", path, nil, 200).body["pauseReason"] != "machine_revoked" {
-		t.Fatal("desktop did not see the machine revocation")
+	got, err := client.GetRun(f.ctx, &runsv1.GetRunRequest{RunId: id})
+	if err != nil || got.GetRun().GetPauseReason() != "machine_revoked" {
+		t.Fatalf("revoked run: %v, %v", got, err)
 	}
-	refusal := desktop.request(t, "POST", path+"/resume", nil, 409)
-	_, err := client.ResumeRun(f.ctx, &runsv1.ResumeRunRequest{RunId: id})
-	if refusal.code() != CodeRunMachineRemoved || codeOf(err) != refusal.code() {
-		t.Fatal("resume did not report the removed machine on both transports")
+	if _, err := client.ResumeRun(f.ctx, &runsv1.ResumeRunRequest{RunId: id}); codeOf(err) != CodeRunMachineRemoved {
+		t.Fatalf("resume did not report the removed machine: %v", err)
 	}
 	recent, err := client.ListRuns(f.ctx, &runsv1.ListRunsRequest{Scope: ptr("recent")})
 	if err != nil || len(recent.GetRuns()) != 1 || recent.Runs[0].GetState() != "paused" {
 		t.Fatal("refused resume changed the original run or created a successor")
 	}
-	desktop.request(t, "POST", path+"/stop", nil, 200)
-	_, err = client.PauseRun(f.ctx, &runsv1.PauseRunRequest{RunId: id})
-	if codeOf(err) != CodeRunNotActive || desktop.request(t, "POST", path+"/stop", nil, 409).code() != CodeRunNotActive {
-		t.Fatal("ended run accepted further controls")
+	if _, err := client.StopRun(f.ctx, &runsv1.StopRunRequest{RunId: id}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.PauseRun(f.ctx, &runsv1.PauseRunRequest{RunId: id}); codeOf(err) != CodeRunNotActive {
+		t.Fatalf("paused an ended run: %v", err)
+	}
+	if _, err := client.StopRun(f.ctx, &runsv1.StopRunRequest{RunId: id}); codeOf(err) != CodeRunNotActive {
+		t.Fatalf("stopped an ended run: %v", err)
 	}
 }
 
 // A missing machine distinguishes a valid request (404) from a validation
 // refusal (400) without starting work or writing any runs.
-func TestRunStartLengthParity(t *testing.T) {
+func TestRunStartLengthBounds(t *testing.T) {
 	n := newNode(t)
 	token := n.signUpOwner(t).GetTokens().GetAccessToken()
-	desktop := desktopClient{base: n.url, token: token}
 	client, _ := rpcClients(n)
 	ctx := as(t.Context(), token)
 	id := uuid.NewString()
 	title, prompt := strings.Repeat("a", 200), strings.Repeat("b", 20000)
 	for _, tc := range []struct {
 		name, title, prompt string
-		status              int
 		code                string
 	}{
-		{"padded limits", " " + title + "\t", "\n" + prompt + " ", 404, CodeNotFound},
-		{"long title", title + "a", prompt, 400, CodeBadRequest},
-		{"long prompt", title, prompt + "b", 400, CodeBadRequest},
-		{"blank title", "  ", prompt, 400, CodeBadRequest},
-		{"blank prompt", title, "\t", 400, CodeBadRequest},
+		{"padded limits", " " + title + "\t", "\n" + prompt + " ", CodeNotFound},
+		{"long title", title + "a", prompt, CodeBadRequest},
+		{"long prompt", title, prompt + "b", CodeBadRequest},
+		{"blank title", "  ", prompt, CodeBadRequest},
+		{"blank prompt", title, "\t", CodeBadRequest},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			req := &runsv1.StartRunRequest{RunnerId: id, ProviderAccountId: id, Folder: "/repo", Title: tc.title, Prompt: tc.prompt}
-			desktop.request(t, "POST", "/v1/runs", map[string]string{"runnerId": id, "providerAccountId": id, "folder": req.Folder, "title": tc.title, "prompt": tc.prompt}, tc.status)
 			if _, err := client.StartRun(ctx, req); codeOf(err) != tc.code {
 				t.Fatalf("Connect got %s, want %s", codeOf(err), tc.code)
 			}

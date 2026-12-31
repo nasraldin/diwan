@@ -8,8 +8,6 @@ catalog:
   "@bufbuild/protoc-gen-es": 2.17.0
   "@connectrpc/connect": 2.3.2
   "@eslint/js": 10.0.1
-  "@fastify/rate-limit": 11.3.0
-  "@fastify/websocket": 11.3.8
   "@fontsource-variable/arimo": 5.3.1
   "@fontsource-variable/cascadia-mono": 5.3.1
   "@fontsource-variable/fira-code": 5.3.1
@@ -30,29 +28,20 @@ catalog:
   "@fontsource/tajawal": 5.3.1
   "@fontsource/zain": 5.3.1
   "@radix-ui/react-dialog": 1.3.4
-  "@simplewebauthn/server": 14.2.0
   "@types/node": 26.6.11
-  "@types/pg": 8.23.1
   "@types/react": 19.3.3
   "@types/react-dom": 19.3.0
-  "@types/ws": 8.18.2
   "@xterm/xterm": 6.0.0
-  drizzle-kit: 0.31.11
-  drizzle-orm: 0.45.4
   electron: 45.6.2
   electron-builder: 26.18.0
-  embedded-postgres: 19.0.0-beta.20
   eslint: 10.16.0
   eslint-config-prettier: 10.2.0
-  fastify: 5.12.8
   globals: 17.15.0
   i18next: 27.2.11
   i18next-icu: 2.7.1
   intl-messageformat: 12.2.1
   mermaid: 12.4.1
   motion: 15.0.2
-  pg: 8.23.1
-  pino: 10.4.0
   playwright-core: 1.65.2
   prettier: 3.10.2
   react: 19.3.1
@@ -63,7 +52,6 @@ catalog:
   vite: 8.4.2
   "@vitest/coverage-v8": 5.1.2
   vitest: 5.1.2
-  ws: 8.23.1
   zod: 4.6.7
 
 catalogs:
@@ -87,7 +75,7 @@ allowBuilds:
   "@embedded-postgres/linux-x64": true
   # Windows on Arm uses this x64 build too, under emulation (no arm64 build exists; DIW-888).
   "@embedded-postgres/windows-x64": true
-  # drizzle-kit and vite bring esbuild; its script only re-checks the platform binary.
+  # Build tools bring esbuild; its script only re-checks the platform binary.
   esbuild: false
 
 overrides:
@@ -108,8 +96,3 @@ overrides:
   # ESLint now accepts 11, but desktop packaging still resolves older majors without this pin.
   # Remove when the unforced lockfile meets https://github.com/nasraldin/diwan/issues/13.
   "minimatch@<11": 11.0.12
-  # GHSA-67mh-4wv8-2f99 (any website can read esbuild's dev server responses) is fixed in
-  # esbuild 0.25.0+. drizzle-kit's legacy @esbuild-kit loader still asks for 0.18; it only
-  # uses transform and never starts esbuild's dev server. Remove once
-  # drizzle-kit drops @esbuild-kit: https://github.com/nasraldin/diwan/issues/22
-  "@esbuild-kit/core-utils>esbuild": 0.28.2

@@ -2,7 +2,7 @@
 
 **[Supervision target](../diwan/controls.md#reserve-before-dispatch).** Keep the ledger, mission revision and dispatch intent consistent at one authority. Graph projections cannot allocate funds.
 
-> The PostgreSQL tables that exist today, from `apps/server/src/db/schema.ts` and migrations `0000`–`0006` in `apps/server/drizzle`, and in the Go node from migrations `0000`–`0010` in `node/internal/store/migrations` (DIW-955: the same `0000`–`0006`, plus `roles`, `users` and `memberships` in `0007`, and its own `schema_migrations`; DIW-956: `devices.user_id`, `user_credentials`, `sign_in_attempts` and `invitations` in `0008`; DIW-957: `passkeys.user_id`, `recovery_codes.user_id` and two-step sign-in in `user_credentials` in `0010`; the TypeScript server does not have them). The full target model, including projects, work items and approvals, is [04](../04-domain-model.md#1-entity-map); this diagram shows only what is built. Solid lines are foreign keys; dotted lines are references the database does not enforce.
+> This diagram covers migrations `0000`–`0010` in `node/internal/store/migrations`. See [storage ownership](../diwan/storage.md) for the target.
 
 ```mermaid
 erDiagram
@@ -213,7 +213,7 @@ flowchart LR
   subgraph cp["Control plane: owns operational state"]
     events[("events<br/>append-only, gap-free seq")]
     state[("State tables<br/>projections of the log")]
-    temporal[("Temporal history<br/>30-day retention")]
+    progress[("Planned workflow checkpoint")]
     objects[("Artifact store")]
     kgraph[("Primary Neo4j or lightweight relational projection")]
   end
@@ -226,10 +226,10 @@ flowchart LR
   wt -.->|"push with a short-lived token"| host
   logs -.-> objects
   state -.->|"outbox, idempotent jobs"| kgraph
-  temporal -.->|"activities write through the server"| events
+  progress -.->|"commands through the authority"| events
 
   classDef planned stroke-dasharray: 5 5
-  class objects,kgraph,host planned
+  class objects,kgraph,host,progress planned
 ```
 
 | Data | Authority | Consistency rule |
@@ -238,7 +238,7 @@ flowchart LR
 | What happened, in order | The `events` table | Append-only; a trigger refuses update, delete and truncate |
 | Source code and uncommitted work | The runner's worktree, then Git | A run checkpoints before it pauses or ends; a disposable environment exports before cleanup (P08) |
 | Run output in flight | The runner's outbox | Resent until acked; the server stores each `(run, seq)` once |
-| Workflow progress | Temporal (planned) | Side effects only in activities; history is not the business record |
+| Workflow progress | Workflow coordinator (planned) | Pin the source revision and reconcile each effect through its owner. Backend selection requires qualification. |
 | Architecture knowledge | [Neo4j primary or Relational Graph](../diwan/graph.md) | Derived from authorized revisions. Task state, leases and permissions stay in the operational authority. |
 | Provider and runner keys | Each machine's keychain | Never sent to the server |
 

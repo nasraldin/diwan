@@ -1,6 +1,14 @@
 # DIW-1016 · Diwan architecture review
 
-## Done
+## Cutover update
+
+[ADR-0062](docs/adr/0062-clean-cutover.md) supersedes conflicting instructions below. See the [21 findings and evidence](docs/diwan/cutover.md) and [review tracker](ARCHITECTURE_REVIEW_TRACKER.md). The beta uses Connect and the Go runner. The first Rust workspace exercises domain decisions. Retired TypeScript processes, policy and adapters, legacy JSON routes, Swift AppAPI, the patched workflow experiment and bundled helpers have been removed.
+
+This is a breaking clean installation. Quiesce and back up a previous installation before moving it offline. Preserve the original data for recovery. Each runner requires an owner-controlled authorization program. Scans alone cannot authorize work.
+
+Local validation covered governance, generated contracts, 220 diagrams, Rust, Go lint and targeted race tests, TypeScript, English and Arabic, Swift wire tests, packaging, site and CI rules. The sandbox denied Unix socket creation for the Go and Electron suites. Full native CI, installed upgrades and independent recovery drills still require evidence.
+
+## Earlier review work
 
 [ADR-0061](docs/adr/0061-review-integration.md) · P51–P60 reviewed. DIW-1040 remains proposed. Require single-writer evidence, platform budgets, independent recovery and explicit release exclusions before promotion.
 
@@ -50,7 +58,7 @@
 
 [ADR-0038](docs/adr/0038-resources.md) records FR-168–183, six profiles with Adaptive default, 48 resource views, ten features and [interactive illustrations](docs/diwan/visuals/README.md#try-the-resource-examples). [DIW-1017](docs/diwan/performance.md#run-history-evidence) tracks the beta merge finding. Implementation and endurance qualification remain open.
 
-[Engineering Excellence & Zero Technical Debt](docs/engineering/quality.md) is wired into Verify. The TypeScript export rule is scoped by extension. Shared tooling, workspace warnings, module hygiene and Rust discovery have regression checks. No Rust manifest is present. Review the current CI run and the manual review boundaries in the policy before merge.
+[Engineering Excellence & Zero Technical Debt](docs/engineering/quality.md) is wired into Verify. The TypeScript export rule is scoped by extension. Shared tooling, workspace warnings, module hygiene and Rust discovery have regression checks. The root Rust workspace is mandatory. Review the current CI run and the manual review boundaries in the policy before merge.
 
 Recorded the architecture transition in [ADR-0033](docs/adr/0033-diwan.md) and the [design index](docs/diwan/README.md). Updated requirements, diagrams, backlog precedence, agent guidance and historical screen boundaries. The owner chose Rukn, Studio, Majlis (default) and Marsad. [FR-125](docs/diwan/workspaces.md) now covers installing an agent-designed style in the same selector. The [CLI guide](docs/user-guide/README.md#command-line) covers the public `diwan` command (DIW-970–972). The release job names six standalone programs and archives after the slug. The Linux desktop launcher uses `diwan-desktop`. The service, socket and credential namespace is `diwan-node`. Start with a clean installation. The CLI has no fallback to pre-release names or data. Verify signed packages and PATH resolution on native hosts at release.
 
@@ -80,8 +88,8 @@ Governance and link checks, 44 governance tests, 97 Mermaid diagrams and formatt
 
 ## Next
 
-Review the transition and start [G0](docs/diwan/delivery.md) in a separate task. Keep the beta and earlier evidence. Remove this branch note before merge under repository conventions.
+Check hosted CI, Apple client behavior, native shell and service tests, signed archives, and a prior-install restore. Keep a pinned beta release for offline comparison. Remove this note before merge after CI and review.
 
 ## Open
 
-Workflow implementation, benchmark calibration, and schema details remain open. No runtime, UI or infrastructure migration was performed.
+The [delivery gates](docs/diwan/delivery.md) still require live GPUI and Rust service parity, team authorization, workflow backend qualification, failover and recovery drills. The available Go node and Electron shell remain the only implementations of their live roles.

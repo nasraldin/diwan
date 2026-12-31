@@ -1,4 +1,4 @@
-// Desktop runs operations (DIW-976). The existing HTTP client remains supported.
+// Run control, history and event pages.
 syntax = "proto3";
 
 package app.runs.v1;

@@ -1,32 +1,11 @@
 // swift-tools-version: 6.0
-//
-// AppAPI: Swift client for the Diwan API, generated at build time from
-// ../openapi/openapi.json (emitted by @diwan/contracts) by swift-openapi-generator.
-// Regenerate and build with packages/contracts/scripts/generate-swift-client.sh.
-//
-// NodeAPI and NodeAPIClient: the Swift client of the Go node's API (ADR-0025), generated from
-// proto/ (`pnpm proto`; DIW-953). NodeAPI holds the messages (swift-protobuf) and builds on every
-// platform; NodeAPIClient holds the Connect client (connect-swift), which builds on Apple
-// platforms only, so it is declared only there. They replace AppAPI as each part of the API
-// is ported.
+// NodeAPI contains generated messages. The Connect transport requires Apple platforms.
 import PackageDescription
 
 var products: [Product] = [
-  .library(name: "AppAPI", targets: ["AppAPI"]),
   .library(name: "NodeAPI", targets: ["NodeAPI"]),
 ]
 var targets: [Target] = [
-  .target(
-    name: "AppAPI",
-    dependencies: [
-      .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"),
-      .product(name: "OpenAPIURLSession", package: "swift-openapi-urlsession"),
-    ],
-    plugins: [
-      .plugin(name: "OpenAPIGenerator", package: "swift-openapi-generator")
-    ]
-  ),
-  .testTarget(name: "AppAPITests", dependencies: ["AppAPI"]),
   .target(
     name: "NodeAPI",
     dependencies: [.product(name: "SwiftProtobuf", package: "swift-protobuf")]
@@ -46,16 +25,10 @@ var targets: [Target] = [
 #endif
 
 let package = Package(
-  name: "AppAPI",
-  // The lowest versions with Date.ISO8601FormatStyle (APIDateTranscoder); the OpenAPI
-  // runtime and URLSession transport need less.
-  // apps/ios sets its own, higher deployment target.
+  name: "DiwanAPI",
   platforms: [.iOS(.v15), .macOS(.v12)],
   products: products,
   dependencies: [
-    .package(url: "https://github.com/apple/swift-openapi-generator", exact: "1.14.4"),
-    .package(url: "https://github.com/apple/swift-openapi-runtime", exact: "1.13.4"),
-    .package(url: "https://github.com/apple/swift-openapi-urlsession", exact: "1.4.0"),
     .package(url: "https://github.com/connectrpc/connect-swift", exact: "1.2.3"),
     .package(url: "https://github.com/apple/swift-protobuf", exact: "1.43.0"),
   ],

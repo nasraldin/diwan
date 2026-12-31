@@ -226,7 +226,6 @@ describe("field rules", () => {
       "approved",
       "denied",
       "expired",
-      "auto_approved",
       "escalated",
     ]);
     expect(contracts.ProviderAccountState.options).toEqual([

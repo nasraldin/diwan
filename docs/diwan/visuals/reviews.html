@@ -241,14 +241,17 @@
               ["Unknown|غير معروفة", "Confirmed|تم التنفيذ", "Proven absent|ثبت عدم التنفيذ"],
             ],
             ["lease", "Current lease|تفويض التنفيذ سارٍ", true],
+            ["settled", "Earlier writes cannot commit|لا يمكن تنفيذ الطلبات السابقة", false],
           ],
-          ({ receipt, lease }) =>
+          ({ receipt, lease, settled }) =>
             !lease
               ? tr("No write. Return to supervisor.", "لا كتابة. الرجوع إلى المشرف.")
               : [
                   tr("Hold and escalate. No retry.", "تعليق وتصعيد دون تكرار."),
                   tr("Settle once. No retry.", "تسوية واحدة دون تكرار."),
-                  tr("Recheck admission before retry.", "أعد فحص شروط التنفيذ قبل المحاولة."),
+                  settled
+                    ? tr("Recheck admission before retry.", "أعد فحص شروط التنفيذ قبل المحاولة.")
+                    : tr("Hold. An earlier write can still commit.", "انتظر، قد يكتمل طلب سابق."),
                 ][receipt],
         ],
       ];

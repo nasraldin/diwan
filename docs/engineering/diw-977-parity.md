@@ -1,4 +1,6 @@
-# DIW-977 retirement evidence
+# DIW-977 historical behavior inventory
+
+The [cutover register](../diwan/cutover.md) supersedes the implementation instructions below. These counts and paths describe the earlier snapshot. Use them only to trace test behavior.
 
 This is the first increment of [the Go migration](../superpowers/plans/2026-11-21-go-node-migration.md#diw-977-retire-the-typescript-back-end). The reference is merged main at `be5cbdc` (PR #172). Run Vitest with its JSON reporter for each workspace before removing it. Count the assertions in each result file so table rows and shared contract cases count individually.
 

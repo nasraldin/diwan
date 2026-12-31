@@ -150,28 +150,19 @@ func TestMarksTheMachineDoneOnFinishedEvenForARunTheServerAlreadyEnded(t *testin
 	}
 }
 
-func TestReadsAnOlderRunnersCodexUsageCost0NotExactAsUnpricedNever000(t *testing.T) {
-	event := usageEvent(0, 900, 40, 300, 0, false)
-	read := UnpricedLegacyUsage("codex", event)
-	if read == event || read.CostUSDSet {
-		t.Fatal("legacy Codex usage was left priced at zero")
-	}
-	next := Apply(baseProgress(), read)
-	if !next.CostUnpriced || next.CostMicroUSD != 0 {
-		t.Fatalf("legacy = %+v", next)
+func TestZeroUsageCostIsPricedForEstimatesAndExactCharges(t *testing.T) {
+	for _, exact := range []bool{false, true} {
+		next := Apply(baseProgress(), usageEvent(0, 900, 40, 300, 0, exact))
+		if next.CostUnpriced || next.CostMicroUSD != 0 || next.UsageExact != exact {
+			t.Fatalf("zero charge = %+v", next)
+		}
 	}
 }
 
-func TestLeavesEveryOtherUsageAsItCame(t *testing.T) {
-	priced := usageEvent(0, 1, 0, 0, 0.2, false)
-	exactZero := usageEvent(0, 1, 0, 0, 0, true)
-	otherAdapter := usageEvent(0, 1, 0, 0, 0, false)
-	alreadyNull := &Event{Seq: 0, At: at(0), Type: "usage", Exact: false}
-	activity := &Event{Seq: 1, At: at(1), Type: "activity", Summary: "Reading"}
-	if UnpricedLegacyUsage("codex", priced) != priced || UnpricedLegacyUsage("codex", exactZero) != exactZero ||
-		UnpricedLegacyUsage("claude-code", otherAdapter) != otherAdapter || UnpricedLegacyUsage("codex", alreadyNull) != alreadyNull ||
-		UnpricedLegacyUsage("codex", activity) != activity {
-		t.Fatal("usage that is not the legacy Codex shape was rewritten")
+func TestProjectionCannotJumpOverAGap(t *testing.T) {
+	start := baseProgress()
+	if Apply(start, usageEvent(1, 900, 40, 300, 5, true)) != start {
+		t.Fatal("an event after a gap changed the projection")
 	}
 }
 

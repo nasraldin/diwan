@@ -503,9 +503,8 @@ function cli({ t, icon, releaseFiles, version, repo, path }) {
    published
      ? `<p>${t("getBinary")}</p><div class="builds">${builds}</div>`
      : `<p>${t("cliBuildSteps")}</p>
- <div dir="ltr"><code>go -C node run ./_tools/preparetemporal</code></div>
- <div dir="ltr">macOS / Linux · <code>go -C node build -o ../${brand.slug} ./cmd/appnode</code></div>
- <div dir="ltr">Windows · <code>go -C node build -o ../${brand.slug}.exe ./cmd/appnode</code></div>`
+ <div dir="ltr">macOS / Linux · <code>go -C node build -o ../dist/cli/${brand.slug} ./cmd/appnode</code></div>
+ <div dir="ltr">Windows · <code>go -C node build -o ../dist/cli/${brand.slug}.exe ./cmd/appnode</code></div>`
  }
  <p>${t("checkVersion")}</p><a href="${path("guide")}">${t("guide")}${icon("Laptop")}</a></section>
  <section class="commands"><h2>${t("cmds")}</h2><p>${t("cmdIntro")}</p>
@@ -525,27 +524,32 @@ copy("website/logos/github.svg");
 copy("website/security.svg");
 copy("website/privacy.svg");
 copy("website/sync.svg");
+// Only the published labs are included. Preserve their stable public URLs.
 copy("docs/diwan/visuals/lab.html", "supervision.html");
-copy("docs/diwan/visuals/security.html", "security-lab.html");
 copy("docs/diwan/visuals/resources.html", "resource-lab.html");
-copy("docs/diwan/visuals/storage.html", "storage-lab.html");
-copy("docs/diwan/visuals/ai.html", "ai-lab.html");
-copy("docs/diwan/visuals/extensions.html", "extensions-lab.html");
-copy("docs/diwan/visuals/network.html", "network-lab.html");
-copy("docs/diwan/visuals/reliability.html", "reliability-lab.html");
-copy("docs/diwan/visuals/distribution.html", "distribution-lab.html");
-copy("docs/diwan/visuals/recovery.html", "recovery-lab.html");
-copy("docs/diwan/visuals/identity.html", "identity-lab.html");
-copy("docs/diwan/visuals/workspace.html", "workspace-lab.html");
-copy("docs/diwan/visuals/sessions.html", "sessions-lab.html");
-copy("docs/diwan/visuals/projects.html", "projects-lab.html");
-copy("docs/diwan/visuals/environments.html", "environments-lab.html");
-copy("docs/diwan/visuals/quality.html", "quality-lab.html");
-copy("docs/diwan/visuals/devops.html", "devops-lab.html");
-copy("docs/diwan/visuals/infrastructure.html", "infrastructure-lab.html");
-copy("docs/diwan/visuals/interaction.html", "interaction-lab.html");
-copy("docs/diwan/visuals/workflow.html", "workflow-lab.html");
-copy("docs/diwan/visuals/reviews.html", "reviews-lab.html");
+for (const name of [
+  "security",
+  "storage",
+  "ai",
+  "extensions",
+  "network",
+  "reliability",
+  "distribution",
+  "recovery",
+  "identity",
+  "workspace",
+  "sessions",
+  "projects",
+  "environments",
+  "quality",
+  "devops",
+  "infrastructure",
+  "interaction",
+  "workflow",
+  "reviews",
+]) {
+  copy(`docs/diwan/visuals/${name}.html`, `${name}-lab.html`);
+}
 for (const [, , character] of workflows) copy(`website/characters/${character}.png`);
 copy("website/logos/octicons-license.txt");
 const mono = "packages/ui/node_modules/@fontsource/ibm-plex-mono/";

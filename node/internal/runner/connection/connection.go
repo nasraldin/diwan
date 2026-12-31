@@ -223,7 +223,7 @@ func (c *Connection) runSession() (welcomed bool) {
 		return false
 	}
 	ctx, cancel := context.WithCancel(c.ctx)
-	s := &session{conn: conn, ctx: ctx, cancel: cancel, inFlight: map[string]struct{}{}}
+	s := &session{conn: conn, ctx: ctx, cancel: cancel, inFlight: map[string]int64{}}
 	s.heard()
 	if !c.attach(s) {
 		cancel()
@@ -348,6 +348,7 @@ func (c *Connection) welcome(s *session, message serverMessage) error {
 		return err
 	}
 	hello.Kind = "hello"
+	hello.ProtocolVersion = channel.ProtocolVersion
 	hello.Tools = orEmpty(hello.Tools)
 	hello.Adapters = orEmpty(hello.Adapters)
 	hello.ActiveRuns = orEmpty(hello.ActiveRuns)
@@ -398,14 +399,18 @@ func (c *Connection) watchdog(s *session, interval time.Duration) {
 
 // acked drops the events the server stored, and the run once nothing is left of it.
 func (c *Connection) acked(s *session, message serverMessage) error {
-	s.release(message.RunID)
+	if !s.expects(message.RunID, *message.Seq) {
+		return errors.New("ack does not match the pending run event batch")
+	}
 	run := c.opts.Outbox.Get(message.RunID)
 	if run == nil {
+		s.release(message.RunID)
 		return nil
 	}
-	if err := run.Ack(message.Seq); err != nil {
+	if err := run.Ack(*message.Seq); err != nil {
 		return err
 	}
+	s.release(message.RunID)
 	if run.Done() {
 		if err := c.opts.Outbox.Remove(message.RunID); err != nil {
 			return err
@@ -496,13 +501,15 @@ func (c *Connection) flush() {
 		if !s.claim(run.ID()) {
 			continue
 		}
-		events := batch(run.Pending(channel.RunEventBatchMax))
+		pending := run.Pending(channel.RunEventBatchMax)
+		events := batch(pending)
 		if len(events) == 0 {
 			// Closed with nothing left to send (its last ack arrived before it closed).
 			s.release(run.ID())
 			c.removeIfDone(run)
 			continue
 		}
+		s.expectAck(run.ID(), pending[len(events)-1].Seq)
 		_ = c.send(s, channel.RunEventsMessage{Kind: "run.events", RunID: run.ID(), Events: events})
 	}
 }

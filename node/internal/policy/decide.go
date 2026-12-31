@@ -406,6 +406,10 @@ func evaluate(entry ActionCatalogEntry, context ActionContext, rules []PolicyRul
 	base := catalogBaseline(entry, context)
 	risk := raise(base.risk, context.Risk)
 	floor := entry.MinimumMode
+	// A merge with no reliable branch evidence has the protected branch floor.
+	if entry.OnDefaultBranch != nil && (context.IsDefaultBranch == nil || *context.IsDefaultBranch) {
+		floor = &entry.OnDefaultBranch.Mode
+	}
 	present := contextLevels(context)
 	var levels []ScopeLevel
 	for _, level := range ScopeLevels {

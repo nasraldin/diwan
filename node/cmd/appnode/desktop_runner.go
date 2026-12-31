@@ -89,7 +89,7 @@ func watchDesktopRunner(ctx context.Context, cfg service.Config, log *slog.Logge
 			f := home.Folder{Root: dir}
 			m, readErr := f.ReadMachine()
 			if readErr == nil && m != nil && filepath.IsAbs(dir) && m.ServerURL == "http://"+cfg.Listen {
-				err = runMachine(ctx, dir, 0, log, desktopDial(cfg))
+				err = runMachine(ctx, dir, 0, log, desktopDial(cfg), os.Getenv("DIWAN_RUN_AUTHORIZER"))
 			} else {
 				err = fmt.Errorf("runner home does not contain this node's enrollment")
 			}

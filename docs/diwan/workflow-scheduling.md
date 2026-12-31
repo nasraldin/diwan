@@ -36,7 +36,7 @@ Use a durable due-time index and bounded batches. A fenced leader or partition o
 | Cancel Previous | Request cancellation and record the superseding intent |
 | Replace After Safe Stop | Wait for verified quiescence and settled effects before starting the replacement |
 
-Scope concurrency keys by organization, workflow and protected business resource. Default writes to Queue One. Coalesce equivalent refreshes only. Distinct invoices need separate keys or a bounded durable queue. Do not discard distinct obligations. Cancellation cannot authorize overlapping conflicting writes. Hold the successor if a prior effect remains unknown.
+Scope queue coalescing by tenant and workflow. Separately acquire a fenced write lease on the canonical protected target across all definitions, manual runs and agents. For example, two definitions deploying to the same tenant, environment and route must contend for one lease. Never include a workflow ID in that target identity. Default writes to Queue One. Coalesce equivalent refreshes only. Distinct invoices need separate keys or a bounded durable queue. Do not discard distinct obligations. Cancellation cannot authorize overlapping conflicting writes. Hold the successor if a prior effect remains unknown.
 
 ## Catch-up after outage
 

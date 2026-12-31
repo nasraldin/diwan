@@ -269,6 +269,13 @@ function main() {
     console.log("proto check: lint");
     if (run("buf", ["lint", "proto"], { env }).status !== 0) fail("lint");
 
+    // Generate changed consumers before evaluating release compatibility in check mode.
+    if (write) {
+      for (const folder of GENERATED) rmSync(join(root, folder), { recursive: true, force: true });
+      generate(path, null);
+      console.log("proto: generated");
+      return;
+    }
     console.log("proto check: breaking changes against main");
     const ref = mainRef();
     if (ref === null) {
@@ -278,12 +285,6 @@ function main() {
       if (result.status !== 0) fail("breaking change against main", result.stdout + result.stderr);
     }
 
-    if (write) {
-      for (const folder of GENERATED) rmSync(join(root, folder), { recursive: true, force: true });
-      generate(path, null);
-      console.log("proto: generated");
-      return;
-    }
     console.log("proto check: generated code is current");
     const fresh = join(work, "fresh");
     generate(path, fresh);

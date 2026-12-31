@@ -225,11 +225,13 @@ func signedAnswer(runnerID string, privKey ed25519.PrivateKey) func(nonce string
 
 func helloMsg() map[string]any {
 	return map[string]any{
-		"kind":           "hello",
-		"name":           "MacBook",
-		"os":             "macos",
-		"homeFolder":     "/Users/layla/Diwan",
-		"maxConcurrency": 2,
+		"kind":            "hello",
+		"protocolVersion": ProtocolVersion,
+		"canAuthorize":    true,
+		"name":            "MacBook",
+		"os":              "macos",
+		"homeFolder":      "/Users/layla/Diwan",
+		"maxConcurrency":  2,
 		"tools": []any{
 			map[string]any{"name": "claude-code", "kind": "agent", "status": "signed_in", "signed_in": true, "version": "1.0.0"},
 			map[string]any{"name": "git", "kind": "git", "status": "ready", "signed_in": false, "version": "2.40.0"},
@@ -266,12 +268,17 @@ func newTestEnv(t *testing.T, opts ...func(*HubOptions)) *testEnv {
 	for _, o := range opts {
 		o(&hubOpts)
 	}
-	hub := NewHub(hubOpts)
+	return &testEnv{store: store, eventLog: eventLog, hub: startTestHub(t, hubOpts)}
+}
+
+func startTestHub(t *testing.T, opts HubOptions) *Hub {
+	t.Helper()
+	hub := NewHub(opts)
 	if err := hub.Start(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(hub.Stop)
-	return &testEnv{store: store, eventLog: eventLog, hub: hub}
+	return hub
 }
 
 func enrollTestRunner(t *testing.T, env *testEnv, name string) (string, ed25519.PrivateKey, string) {
@@ -293,6 +300,11 @@ func enrollTestRunner(t *testing.T, env *testEnv, name string) (string, ed25519.
 func onlineTestRunner(t *testing.T, env *testEnv) (string, ed25519.PrivateKey, *mockClient) {
 	t.Helper()
 	runnerID, privKey, _ := enrollTestRunner(t, env, "MacBook")
+	return runnerID, privKey, runnerSession(t, env, runnerID, privKey)
+}
+
+func runnerSession(t *testing.T, env *testEnv, runnerID string, privKey ed25519.PrivateKey) *mockClient {
+	t.Helper()
 	sock, client := newMockSocket("127.0.0.1")
 	go env.hub.Accept(sock, "127.0.0.1")
 
@@ -311,7 +323,7 @@ func onlineTestRunner(t *testing.T, env *testEnv) (string, ed25519.PrivateKey, *
 	if err != nil {
 		t.Fatal(err)
 	}
-	return runnerID, privKey, client
+	return client
 }
 
 func TestRunnerChannelAuthentication(t *testing.T) {
@@ -748,7 +760,7 @@ func testRecordsImplicitAccountsFromScan(t *testing.T) {
 
 	// Scan: claude-code signed out, codex signed in
 	client.Send(map[string]any{
-		"kind": "scan",
+		"kind": "scan", "canAuthorize": true,
 		"tools": []any{
 			map[string]any{"name": "claude-code", "kind": "agent", "status": "signed_out", "signed_in": false, "version": "1.0.0"},
 			map[string]any{"name": "codex", "kind": "agent", "status": "signed_in", "signed_in": true, "version": "0.5.0"},
@@ -773,7 +785,7 @@ func testRecordsImplicitAccountsFromScan(t *testing.T) {
 
 	// Re-scan: claude-code signed back in
 	client.Send(map[string]any{
-		"kind": "scan",
+		"kind": "scan", "canAuthorize": true,
 		"tools": []any{
 			map[string]any{"name": "claude-code", "kind": "agent", "status": "signed_in", "signed_in": true, "version": "1.0.0"},
 			map[string]any{"name": "codex", "kind": "agent", "status": "signed_out", "signed_in": false, "version": "0.5.0"},
@@ -802,7 +814,7 @@ func TestRunnerScanRetriesAfterAccountEventWriteFailure(t *testing.T) {
 		t.Fatal(err)
 	}
 	scan := map[string]any{
-		"kind": "scan",
+		"kind": "scan", "canAuthorize": true,
 		"tools": []any{
 			map[string]any{"name": "claude-code", "kind": "agent", "status": "signed_out", "signed_in": false, "version": "1.0.0"},
 		},
@@ -934,7 +946,7 @@ func TestRunEventCommitKeepsTheAssignmentDuringAConcurrentRefusal(t *testing.T) 
 	}
 
 	client.Send(map[string]any{"kind": "run.events", "runId": runID, "events": []any{map[string]any{
-		"runId": runID, "seq": 1, "at": "2026-11-22T09:00:00.000Z",
+		"runId": runID, "seq": 0, "at": "2026-11-22T09:00:00.000Z",
 		"type": "activity", "payload": map[string]any{"summary": "Build started"},
 	}}})
 	var backend int
@@ -950,7 +962,7 @@ func TestRunEventCommitKeepsTheAssignmentDuringAConcurrentRefusal(t *testing.T) 
 	if err := <-released; err != nil {
 		t.Fatal(err)
 	}
-	waitForRunAck(t, client, runID, "1")
+	waitForRunAck(t, client, runID, "0")
 	owner, err := env.store.RunOwner(ctx, nil, runID)
 	if err != nil || owner != runnerID {
 		t.Fatalf("the recorded run lost its assignment: %q (%v)", owner, err)
@@ -1490,4 +1502,112 @@ func waitForBlockedRunnerRead(t *testing.T, client *mockClient, db Beginner, hol
 	}); err != nil {
 		t.Fatal("the first runner did not reach the database lock")
 	}
+}
+
+func TestHelloRequiresTheCurrentProtocolBeforeAdvertisingTools(t *testing.T) {
+	env := newTestEnv(t)
+	runnerID, key, _ := enrollTestRunner(t, env, "Fixture")
+	for _, version := range []int{0, ProtocolVersion + 1} {
+		sock, client := newMockSocket("127.0.0.1")
+		go env.hub.Accept(sock, "127.0.0.1")
+		if res, err := client.Settled(signedAnswer(runnerID, key)); err != nil || res != "welcome" {
+			t.Fatalf("welcome: %v, %v", res, err)
+		}
+		hello := helloMsg()
+		delete(hello, "protocolVersion")
+		if version != 0 {
+			hello["protocolVersion"] = version
+		}
+		client.Send(hello)
+		if err := client.Until(func() bool { return client.closed != nil }); err != nil || *client.closed != CloseProtocolError {
+			t.Fatalf("unsupported protocol %d was not rejected: %v", version, err)
+		}
+		r, err := env.store.Find(t.Context(), nil, runnerID, false)
+		if err != nil || r.RunnerVersion != nil || len(r.Runner.Tools) != 0 {
+			t.Fatal("unsupported writer changed the runner")
+		}
+	}
+}
+
+func TestRunnerDoesNotAckAcrossAGapAndAcceptsReplay(t *testing.T) {
+	env := newTestEnv(t)
+	runnerID, key, client := onlineTestRunner(t, env)
+	id := uuid.NewString()
+	if ok, err := env.store.AssignRun(t.Context(), nil, id, runnerID, "claude-code"); err != nil || !ok {
+		t.Fatalf("assign: %v", err)
+	}
+	entry := func(seq int) any {
+		return map[string]any{"runId": id, "seq": seq, "at": "2026-11-22T09:00:00.000Z", "type": "activity", "payload": map[string]any{"summary": "working"}}
+	}
+	first := make([]any, 11)
+	for i := range first {
+		first[i] = entry(i)
+	}
+	sendEventsAndExpectAck(t, client, id, first, "10")
+	// The only cursor the replacement hub has is the committed log.
+	env.hub.Stop()
+	env.hub = startTestHub(t, env.hub.options)
+	client = runnerSession(t, env, runnerID, key)
+	for _, gap := range [][]any{{entry(12)}, {entry(10), entry(12)}, {entry(12), entry(11)}, {}} {
+		client.Send(map[string]any{"kind": "run.events", "runId": id, "events": gap})
+		if err := client.Until(func() bool { return client.closed != nil }); err != nil || *client.closed != CloseProtocolError {
+			t.Fatalf("gap was not rejected: %v", err)
+		}
+		for _, m := range client.messages {
+			if m["kind"] == "run.ack" && m["seq"] != float64(10) {
+				t.Fatalf("acked past gap: %v", m)
+			}
+		}
+		client = runnerSession(t, env, runnerID, key)
+	}
+	sendEventsAndExpectAck(t, client, id, []any{entry(10), entry(11), entry(12)}, "12")
+	var n int
+	if err := env.store.DB.QueryRow(t.Context(), `SELECT count(*) FROM events WHERE run_id = $1`, id).Scan(&n); err != nil || n != 13 {
+		t.Fatalf("expected exactly 13 distinct events, got %d, %v", n, err)
+	}
+}
+
+func TestRunEventsRequireExplicitSequenceAndUsagePrice(t *testing.T) {
+	for _, raw := range []string{
+		`{"runId":"id","type":"activity","payload":{"summary":"a"}}`,
+		`{"runId":"id","seq":0,"type":"usage","payload":{"exact":false}}`,
+	} {
+		if _, err := parseRunEventsPayload(RunEventsMessage{RunID: "id", Events: []json.RawMessage{json.RawMessage(raw)}}); err == nil {
+			t.Fatalf("accepted malformed run event %s", raw)
+		}
+	}
+}
+
+func TestDiscoveryWithoutDeviceAuthorityCannotEnableAccount(t *testing.T) {
+	env := newTestEnv(t)
+	id, key, _ := enrollTestRunner(t, env, "MacBook")
+	sock, c := newMockSocket("127.0.0.1")
+	go env.hub.Accept(sock, "127.0.0.1")
+	if settled, err := c.Settled(signedAnswer(id, key)); err != nil || settled != "welcome" {
+		t.Fatalf("auth: %v %s", err, settled)
+	}
+	hello := helloMsg()
+	hello["canAuthorize"] = false
+	c.Send(hello)
+	if err := c.Until(func() bool { return env.hub.ReadyForCommands(id) }); err != nil {
+		t.Fatal(err)
+	}
+	accounts, err := env.store.ListAccounts(t.Context())
+	if err != nil || len(accounts) != 0 {
+		t.Fatalf("discovery implicitly activated: %v %v", accounts, err)
+	}
+	waitForState := func(enabled bool, expected string) {
+		t.Helper()
+		c.Send(map[string]any{"kind": "scan", "canAuthorize": enabled, "tools": hello["tools"]})
+		if err := c.Until(func() bool {
+			list, e := env.store.ListAccounts(t.Context())
+			return e == nil && len(list) == 1 && list[0].State == expected
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	waitForState(true, "active")
+	assertScanState(t, env, id, "signed_in", "active", 1)
+	waitForState(false, "error")
+	assertScanState(t, env, id, "signed_in", "error", 2)
 }

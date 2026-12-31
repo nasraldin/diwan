@@ -54,7 +54,7 @@ func (s runnerRPC) EnrollRunner(ctx context.Context, req *runnersv1.EnrollRunner
 	return &runnersv1.EnrollRunnerResponse{Runner: view}, nil
 }
 
-// Consume the one-use token and publish the runner in the same transaction on both transports.
+// Consume the one-use token and publish the runner in the same transaction.
 func (s *RunnerServer) registerRunner(ctx context.Context, token, name, platform, publicKey string) (*domainv1.Runner, error) {
 	var view *domainv1.Runner
 	err := s.Store.WithTx(ctx, nil, func(tx channel.Executor) error {

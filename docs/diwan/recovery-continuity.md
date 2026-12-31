@@ -75,3 +75,5 @@ sequenceDiagram
 ```
 
 Persist intent and transactional outbox together. Bind an idempotency key to scope, payload and logical effect across attempts. Reject changed payloads. Deduplicate receipts and canonical charges through the replay horizon. A lost journal tail can hide an intent. Reconcile provider history across the entire uncovered interval before releasing affected operations. If identifiers or evidence are missing, never infer absence from timeout. Prevent blind redelegation and quarantine uncertain budget reservations. Process cancellation and approval expiry before replay. Keep other projects moving.
+
+Test [Standard recovery](recovery-profiles.md) with the source laptop gone and a deletion or revocation after backup. Without the independent current journal, expose no affected content and keep the usable-service clock running. Replay and verify all three frontiers before reopening.

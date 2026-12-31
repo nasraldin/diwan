@@ -1,14 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import {
-  assetFor,
-  betaVersion,
-  cutChangelog,
-  missingReleaseAssets,
-  nextVersion,
-  releaseNotes,
-} from "./version.mjs";
+import { betaVersion, cutChangelog, releaseAssets, nextVersion, releaseNotes } from "./version.mjs";
 
 describe("nextVersion", () => {
   it("takes the largest bump over every title since the last release", () => {
@@ -140,49 +133,21 @@ describe("releaseNotes", () => {
   });
 });
 
-describe("assetFor", () => {
-  it("requires each desktop package and standalone node architecture", () => {
-    const assets = [
-      { platform: "macOS", arch: "arm64" },
-      ...[
-        "Windows",
-        "Linux (AppImage)",
-        "Linux (.deb)",
-        "Node (macOS)",
-        "Node (Linux)",
-        "Node (Windows)",
-      ].flatMap((platform) => ["x64", "arm64"].map((arch) => ({ platform, arch }))),
-    ];
-    assert.deepEqual(missingReleaseAssets(assets), []);
-    assert.deepEqual(missingReleaseAssets(assets.slice(0, -1)), ["Node (Windows) arm64"]);
-  });
-  it("names each package's platform and CPU, and nothing else", () => {
-    assert.deepEqual(assetFor("app-0.1.0-macos-arm64.dmg"), {
-      name: "app-0.1.0-macos-arm64.dmg",
-      platform: "macOS",
-      arch: "arm64",
-    });
-    assert.equal(assetFor("app-0.1.0-windows-x64-setup.exe")?.platform, "Windows");
-    assert.equal(assetFor("app-0.1.0-linux-arm64.AppImage")?.platform, "Linux (AppImage)");
-    // electron-builder names x64 by each format's convention: x86_64 (AppImage), amd64 (.deb).
-    assert.equal(assetFor("app-0.1.0-linux-x86_64.AppImage")?.arch, "x64");
-    assert.equal(assetFor("app-0.1.0-linux-amd64.deb")?.arch, "x64");
-    assert.equal(assetFor("app-0.1.0-linux-arm64.deb")?.arch, "arm64");
-    assert.equal(assetFor("app-0.1.0-windows-x64-setup.exe.blockmap"), null);
-    assert.equal(assetFor("latest-linux.yml"), null);
+describe("releaseAssets", () => {
+  it("defines a unique, versioned set of seven desktop installers and six CLI archives", () => {
+    const files = releaseAssets("0.2.0-beta.4");
+    const names = new Set(files.map((file) => file.name));
+    assert.equal(names.size, 13);
+    assert.equal(files.length, names.size);
+    assert.equal(files.filter((file) => file.platform.startsWith("Node (")).length, 6);
+    assert.ok(names.has("diwan-0.2.0-beta.4-linux-x86_64.AppImage"));
+    assert.ok(names.has("diwan-0.2.0-beta.4-linux-amd64.deb"));
+    assert.ok(names.has("diwan-0.2.0-beta.4-darwin-arm64.tar.gz"));
+    assert.ok(names.has("diwan-0.2.0-beta.4-windows-amd64.zip"));
+    assert.throws(() => releaseAssets("1.0.0-extra"), /invalid release version/);
   });
 
-  it("names the node's archives (DIW-970), x64 as amd64 in Go's names", () => {
-    assert.equal(assetFor("appnode-0.2.0-linux-amd64.tar.gz"), null);
-    assert.equal(assetFor("other-0.2.0-linux-amd64.tar.gz"), null);
-    assert.deepEqual(assetFor("diwan-0.2.0-darwin-arm64.tar.gz"), {
-      name: "diwan-0.2.0-darwin-arm64.tar.gz",
-      platform: "Node (macOS)",
-      arch: "arm64",
-    });
-    assert.equal(assetFor("diwan-0.2.0-linux-amd64.tar.gz")?.arch, "x64");
-    assert.equal(assetFor("diwan-0.2.0-windows-arm64.zip")?.platform, "Node (Windows)");
-    assert.equal(assetFor("diwan-0.2.0-windows-arm64.zip.cdx.json"), null);
-    assert.equal(assetFor("diwan-0.2.0-darwin-arm64.zip"), null);
+  it("bumps the minor version for the clean-install break before 1.0", () => {
+    assert.equal(nextVersion("0.2.0", ["fix(DIW-1016)!: require a clean installation"]), "0.3.0");
   });
 });

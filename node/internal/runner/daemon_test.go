@@ -136,7 +136,7 @@ func enrolMachine(t *testing.T, serverURL, runnerID string) enrolled {
 
 func (e enrolled) options() Options {
 	return Options{
-		Version: "1.2.3", Home: e.folder, KeyStores: e.stores, Tailnet: noTailnet,
+		AuthorizeRun: func(context.Context, channel.RunSpec) error { return nil }, Version: "1.2.3", Home: e.folder, KeyStores: e.stores, Tailnet: noTailnet,
 		MinBackoff: 10 * time.Millisecond, MaxBackoff: 40 * time.Millisecond,
 	}
 }

@@ -12,7 +12,7 @@ sudo docker run --rm \
     mkdir /tmp/seed
     cp -a /source/. /tmp/seed/
     cd /tmp/seed
-    (cd node && go run ./_tools/preparetemporal && go mod download) &
+    (cd node && go mod download) &
     go_job=$!
     pnpm fetch --frozen-lockfile --store-dir=/home/runner/.local/share/pnpm/store &
     pnpm_job=$!

@@ -47,7 +47,7 @@ func TestDecodeRunnerToolsAcceptsContractsCamelCase(t *testing.T) {
 	}
 }
 
-func TestDecodeRunnerToolsAcceptsSnakeCaseFixtures(t *testing.T) {
+func TestDecodeRunnerToolsAcceptsGeneratedProtobufNames(t *testing.T) {
 	t.Parallel()
 	raw, err := json.Marshal([]map[string]any{
 		{"name": "claude-code", "kind": "agent", "version": "1.0.0", "signed_in": true, "status": "signed_in"},
@@ -100,5 +100,21 @@ func TestDecodeRunnerAdaptersPreservesIdentityAndVersion(t *testing.T) {
 	}
 	if adapters[0].Id != "codex" || adapters[0].Version != "1.0" {
 		t.Fatalf("adapter changed on decode: %v", adapters[0])
+	}
+}
+
+func TestRunnerInventoryRefusesContradictionsAndUnknownFields(t *testing.T) {
+	for _, item := range []string{
+		`{"name":"claude-code","kind":"agent","status":"signed_in","signedIn":false}`,
+		`{"name":"claude-code","kind":"agent","status":"signed_in"}`,
+		`{"name":"claude-code","kind":"agent","status":"signed_out","signedIn":true}`,
+		`{"name":"git","kind":"git","status":"ready","other":true}`,
+	} {
+		if _, err := decodeRunnerTools([]json.RawMessage{json.RawMessage(item)}); err == nil {
+			t.Errorf("accepted %s", item)
+		}
+	}
+	if _, err := decodeRunnerAdapters([]json.RawMessage{json.RawMessage(`{"id":"codex","version":"1","other":true}`)}); err == nil {
+		t.Fatal("unknown adapter field accepted")
 	}
 }

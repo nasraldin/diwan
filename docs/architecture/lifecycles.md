@@ -6,14 +6,15 @@ The planned [component lifecycle](../diwan/lifecycle.md) covers managed service 
 
 **Baseline reference.** The run below is the beta attempt lifecycle. [Logical runs](../diwan/runtime.md) can span attempts.
 
-> State machines. The run lifecycle is drawn from the code: `RunState` and `RunPauseReason` in `packages/contracts/src/entities/run.ts`, `applyRunEvent` in `apps/server/src/runs/projection.ts`, the run routes in `apps/server/src/routes/runs.ts` and `reconcile.ts`. The work item and approval lifecycles are planned; their specification is [04 §3](../04-domain-model.md#3-state-machines).
+> See `node/internal/runs` and `node/internal/api` for the beta projection and commands. The work item and approval diagrams describe the target in [04 §3](../04-domain-model.md#3-state-machines).
 
 ## Run
 
 ```mermaid
 stateDiagram-v2
   [*] --> starting: owner starts a run, or resumes one
-  starting --> failed: machine refused or unreachable
+  starting --> failed: definitive refusal or offline before send
+  starting --> starting: missing reply, reconcile without redispatch
   starting --> running: first progress event
   queued --> running: first progress event
   running --> waiting: question
@@ -40,18 +41,18 @@ stateDiagram-v2
 
 | Rule | Where |
 |---|---|
-| `handed_off`, `succeeded`, `failed` and `cancelled` are ended; no event changes an ended run | `ENDED` in `projection.ts` |
-| Progress (`started`, `activity`, `tool_call`, `command`, `file_changed`) moves `queued`, `starting` or `waiting` to `running` | `applyRunEvent` |
-| `question` moves to `waiting` and `rate_limited` to `rate_limited`, unless the run is ended or paused | `applyRunEvent` |
-| `paused` sets the reason (`requested`, `runner_stopping`, `outbox_full`, `rate_limited`, `machine_lost`, `machine_revoked`) and marks the machine done; the machine's reason replaces a server-side `machine_lost` | `applyRunEvent`, `reconcile.ts` |
+| `handed_off`, `succeeded`, `failed` and `cancelled` are ended; no event changes an ended run | `runs.IsEnded` |
+| Progress (`started`, `activity`, `tool_call`, `command`, `file_changed`) moves `queued`, `starting` or `waiting` to `running` | `runs.Apply` |
+| `question` moves to `waiting` and `rate_limited` to `rate_limited`, unless the run is ended or paused | `runs.Apply` |
+| `paused` sets the reason (`requested`, `runner_stopping`, `outbox_full`, `rate_limited`, `machine_lost`, `machine_revoked`) and marks the machine done; the machine's reason replaces a server-side `machine_lost` | `runs.Apply`, `node/internal/runs/reconcile.go` |
 | `finished` records the outcome of an active run. Owner Stop cancels an active run, and a concurrent Pause or Stop preserves a recorded outcome and the runner's confirmation that it saved its checkpoint | `runs.Apply`, `runs.Service` |
-| A replayed event (same or lower `seq`) changes nothing | `lastEventSeq` |
-| Outbox writes sync file contents on every platform. Windows uses NTFS journaling for directory changes | `durability.syncDirectory`, `syncDir` |
-| On shutdown the runner drains queued acknowledgements and waits for outbox removals before it can reopen the same data | `RunnerConnection.stop`, `Outbox.release` |
+| Identical redelivery is idempotent. Reject conflicting replay and withhold ACK after any sequence gap. | Runner channel and outbox |
+| Outbox writes sync file contents on every platform. Windows uses NTFS journaling for directory changes | `node/internal/runner/outbox` |
+| On shutdown the runner drains queued acknowledgements and waits for outbox removals before it can reopen the same data | `Connection.Stop`, `Outbox.Release` |
 | On recovery the Go runner checks that each outbox folder agrees with its run metadata. A mismatch stops the load and preserves the queued events for repair | `outbox.Open`, `readMeta` |
-| Resume or retry needs the machine to be done with the run, and is refused on a removed machine (`run_machine_removed`) | `resumeRun` in `routes/runs.ts` |
-| Resume creates a new run (`handoffFrom` = the old run, same branch and checkpoint) and ends the old one as `handed_off`; if the new run cannot be sent, the old run goes back to how it was | `resumeRun` |
-| `queued` exists for the planned dispatcher; nothing creates a queued run yet | `runs.create` starts at `starting` |
+| Resume or retry needs the machine to be done with the run, and is refused on a removed machine (`run_machine_removed`) | `runs.Service.Resume` |
+| Resume preserves the checkpoint and hands off the parent. A refused child is the only retryable leaf. An uncertain child stays held. | Go run control and reconciliation |
+| `queued` exists for the planned dispatcher; nothing creates a queued run yet | `runs.Store.Create` starts at `starting` |
 
 [04 §3.2](../04-domain-model.md#32-run-state) adds the planned transitions: provider fallback from `rate_limited` to `handed_off` (DIW-213) and an automatic resume when a limit resets.
 
@@ -83,13 +84,11 @@ stateDiagram-v2
   Pending --> Approved
   Pending --> Denied
   Pending --> Expired
-  Expired --> Denied: timeout behaviour deny
-  Expired --> AutoApproved: timeout behaviour auto-approve
-  Expired --> Escalated: timeout behaviour escalate
-  Escalated --> Pending: asked again, more widely
+  Expired --> [*]
+  Pending --> Escalated: deadline with escalation policy
+  Escalated --> [*]: issue a new request
   Approved --> [*]
   Denied --> [*]
-  AutoApproved --> [*]
 ```
 
 Specified in [04 §3.3](../04-domain-model.md#33-approval) and [07](../07-settings-and-policies.md); approvals need the policy engine in the run path first (P03, DIW-403).
@@ -100,14 +99,14 @@ The states are in the contract (`ProviderAccountState` in `packages/contracts/sr
 
 ```mermaid
 stateDiagram-v2
-  [*] --> active: signed-in CLI found, or account added
+  [*] --> active: eligible candidate with device authorization gate, or account added
   active --> cooling: rate_limited, until resetAt
   cooling --> active: reset time reached (ProviderCooldownWorkflow)
   active --> exhausted: monthly cap reached
   exhausted --> active: new period
   active --> error: authentication failed
   cooling --> error: authentication failed
-  error --> active: fixed
+  error --> active: eligibility restored, new consent still required
   active --> disabled: owner, or machine removed
   cooling --> disabled
   exhausted --> disabled
@@ -119,7 +118,7 @@ Only an `active` account is chosen for a run or a fallback.
 
 ## Runner connection (built)
 
-`RunnerState` in `packages/contracts/src/entities/runner.ts`; `apps/server/src/runners/hub.ts`; [ADR-0015](../adr/0015-runner-identity-and-channel.md).
+See `node/internal/runner/connection`, `node/internal/api` and [ADR-0015](../adr/0015-runner-identity-and-channel.md).
 
 ```mermaid
 stateDiagram-v2
@@ -142,7 +141,7 @@ When the desktop receives an offline `runner.updated` event, it reloads the mach
 
 ## Session (built)
 
-`apps/server/src/auth`; rules in [03 §2.1a](../03-architecture.md#21a-auth-appsserversrcauth) and [14 §3](../14-security-and-privacy.md#3-owner-authentication).
+`node/internal/auth`; rules in [03 §2.1a](../03-architecture.md#21a-auth) and [14 §3](../14-security-and-privacy.md#3-owner-authentication).
 
 ```mermaid
 stateDiagram-v2

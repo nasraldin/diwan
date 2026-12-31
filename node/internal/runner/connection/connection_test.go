@@ -714,3 +714,28 @@ func TestTheServerURLMayEndWithASlash(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+func TestAckCannotDiscardAnUnsentBatch(t *testing.T) {
+	server := newFakeServer(t)
+	id := uuid.NewString()
+	server.onMessage = func(ws *websocket.Conn, m map[string]any) {
+		if m["kind"] == "run.events" && server.connects.Load() == 1 {
+			server.send(ws, map[string]any{"kind": "run.ack", "runId": id, "seq": channel.RunEventBatchMax})
+		}
+	}
+	r := newRig(t, server, handlers{}, nil)
+	run, err := r.outbox.Create(id, "project")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for seq := int64(0); seq <= channel.RunEventBatchMax; seq++ {
+		if err := run.Append(activity(id, seq, "step")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	r.start(t)
+	eventually(t, "the first batch replayed on reconnect", func() bool { return len(server.messages("run.events")) >= 2 })
+	if run.Acked() != -1 || len(run.Pending(200)) != channel.RunEventBatchMax+1 {
+		t.Fatal("an ack for an unsent batch discarded run events")
+	}
+}

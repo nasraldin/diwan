@@ -83,7 +83,7 @@ message Approval {
     (app.options.v1.json).nullable = true
   ];
   string state = 9 [
-    (buf.validate.field).string = {in: ["pending", "approved", "denied", "expired", "auto_approved", "escalated"]}
+    (buf.validate.field).string = {in: ["pending", "approved", "denied", "expired", "escalated"]}
   ];
   ApprovalDecider decided_by = 10 [
     (app.options.v1.json).nullable = true

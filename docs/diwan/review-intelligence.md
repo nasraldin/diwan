@@ -53,7 +53,7 @@ Each review below defines an independently testable slice. Gate numbers identify
 
 _Who reserves shared spend across projects, providers and concurrent retries?_
 
-**Mission ledger.** Commit plan revision, hold and dispatch intent together under a leadership epoch. Key settlement by provider account and receipt, map it to the attempt and retain rate revision, units, cache reads and writes. Project token, currency and device limits independently. Forecast remaining accepted work using recent comparable tasks.
+**Mission ledger.** Commit plan revision, hold and dispatch intent together under a leadership epoch. Use the [canonical charge identity](controls.md#charge-identity), attribute it to the operation and attempt and retain rate revision, units, cache reads and writes. Project token, currency and device limits independently. Forecast remaining accepted work using recent comparable tasks.
 
 **Registry links.** [S38 reservation](registries.md) · [AI-25 model pricing](ai-registry.md) · [AI-30 cost reconciliation](ai-registry.md).
 

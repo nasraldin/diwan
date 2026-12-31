@@ -43,7 +43,7 @@ Use fixed precision, currency and explicit rounding. Pin immutable effective rat
 
 ## Counter normalization
 
-Map provider input, ordinary input, cache creation, cache read, output, reasoning and media units with explicit inclusion semantics. Subtract subsets only if the provider includes them in the parent. Never bill a reasoning subset twice. Preserve raw counters and derive deltas per connection, session generation and model. Deduplicate by operation and provider receipt. Detect reset, reorder or replay before differencing cumulative totals. Quarantine ambiguous decreases instead of recharging an entire session.
+Map provider input, ordinary input, cache creation, cache read, output, reasoning and media units with explicit inclusion semantics. Subtract subsets only if the provider includes them in the parent. Never bill a reasoning subset twice. Preserve raw counters and derive deltas per connection, session generation and model. Use the [canonical charge identity](controls.md#charge-identity) across all accounting periods. Detect reset, reorder or replay before differencing cumulative totals. Quarantine ambiguous decreases instead of recharging an entire session.
 
 The [beta Claude translator](https://github.com/nasraldin/diwan/blob/a52fee2f/node/internal/adapters/claudecode/translate.go#L385-L414) aggregates cache reads and creation. Separate them at ingestion and through storage, CLI and reports. Keep historical combined counts labeled if no split is known. The [beta usage summary](https://github.com/nasraldin/diwan/blob/a52fee2f/node/internal/usage/summary.go) distinguishes exact, estimated and unpriced. Preserve provenance and verify charges before calling them settled.
 

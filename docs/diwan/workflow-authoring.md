@@ -43,12 +43,12 @@ metadata:
   name: Posta Issue Resolution
   version: 3
 trigger:
-  type: github.issue.opened
+  type: diwan.github.issue.opened.v1
   repository: nasraldin/posta
 execution:
   timeout: 6h
   max_parallelism: 4
-  concurrency_key: "${event.issue.id}"
+  concurrency_key: "${event.data.issue}"
   overlap: queue_one
 budget:
   currency: USD
@@ -64,6 +64,8 @@ steps:
   - {id: merge, type: git.merge, needs: [verify], approval: policy}
   - {id: report, type: notification.send, needs: [merge]}
 ```
+
+Compile against the [versioned envelope](workflow-events.md). The trigger must match exactly and the concurrency expression must resolve to a positive integer. Missing or invalid values reject the event before queuing. Here the key is `127`. The source binding resolves repository and project scope before evaluation.
 
 ## Sixteen node groups
 

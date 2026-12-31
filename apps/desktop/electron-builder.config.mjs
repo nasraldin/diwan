@@ -72,10 +72,6 @@ function buildAppnode(arch) {
   return out;
 }
 
-execFileSync(goExecutable(), ["run", "./_tools/preparetemporal"], {
-  cwd: NODE_DIR,
-  stdio: "inherit",
-});
 const built = ARCHS.map((arch) => buildAppnode(arch));
 
 /** macOS only: signing with per-program entitlements, passkeys and the lowest macOS. */
@@ -131,11 +127,12 @@ export default {
   productName: PRODUCT_NAME,
   directories: { output: "release", buildResources: "build" },
   files: [
-    "dist/**/*",
-    "!dist/packaging/**",
-    `!dist/${FILE_NAME}`,
-    `!dist/${FILE_NAME}.exe`,
-    "!dist/node-*/**",
+    // Package just the Electron entry points and their runtime dependencies.
+    // A previous build can leave standalone binaries and architecture trees in dist.
+    "dist/main/**/*.{js,cjs}",
+    "dist/node/**/*.js",
+    "dist/server-connection/**/*.js",
+    "dist/renderer/**/*",
     "package.json",
     "!node_modules/@diwan/*/{src,scripts,swift,fixtures,test}/**",
     "!node_modules/@diwan/*/{tsconfig*.json,turbo.json,vitest.config.ts,drizzle.config.ts}",
@@ -205,8 +202,6 @@ export default {
         },
       }),
   nsis: {
-    // Keep the upgrade and uninstall registration derived from the previous desktop app ID.
-    guid: "c1596e45-f79e-58f1-b753-0fac2ee1e7ad",
     buildUniversalInstaller: false,
     oneClick: false,
     perMachine: true,

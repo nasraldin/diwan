@@ -53,8 +53,8 @@ const (
 	continueFailed = "This retries a run that failed, on the same branch: read HANDOFF.md and the last run's errors, fix what made it fail, then carry on from its checkpoint."
 )
 
-// Start creates a run on a local folder and sends it to its machine. A refusal or an unreachable
-// machine fails the run.
+// Start persists a run before dispatch. A lost reply leaves the run in progress
+// so the caller can follow its original ID until the machine reports an outcome.
 func (s *Service) Start(ctx context.Context, input StartInput) (*Record, error) {
 	runner, err := s.Runners.Find(ctx, nil, input.RunnerID, false)
 	if err != nil {
@@ -64,8 +64,8 @@ func (s *Service) Start(ctx context.Context, input StartInput) (*Record, error) 
 	if err != nil {
 		return nil, err
 	}
-	if runner == nil || account == nil || account.Account.GetKind() != "localCli" ||
-		account.Account.GetRunnerId() != runner.Runner.GetId() || account.Tool == nil || account.Account.GetState() == "disabled" {
+	if runner == nil || runner.RevokedAt != nil || account == nil || account.Account.GetKind() != "localCli" ||
+		account.Account.GetRunnerId() != runner.Runner.GetId() || account.Tool == nil || account.Account.GetState() != "active" {
 		return nil, refuse(404, "not_found")
 	}
 	var record *Record
@@ -127,6 +127,15 @@ func (s *Service) pauseWhenHubFails(ctx context.Context, record *Record, err err
 	return nil, err
 }
 
+func staleCommandResult(current *Record, requested string) bool {
+	state := current.Run.GetState()
+	if IsEnded(state) || (requested == "paused" && state == "paused") {
+		return true
+	}
+	// A start refusal cannot overrule a runner event or owner action.
+	return requested == "failed" && (state != "starting" || current.Progress.LastEventSeq >= 0)
+}
+
 // Lock the latest run state because a runner can finish after the control request
 // starts and before it returns. The first recorded completion keeps its outcome.
 func (s *Service) updateActiveRun(ctx context.Context, record *Record, state string, endedAt *time.Time, extra StateChange) (*Record, error) {
@@ -140,9 +149,13 @@ func (s *Service) updateActiveRun(ctx context.Context, record *Record, state str
 			body = record
 			return nil
 		}
-		if IsEnded(current.Run.GetState()) || (state == "paused" && current.Run.GetState() == "paused") {
+		if staleCommandResult(current, state) {
 			body = current
 			return nil
+		}
+		if state == "paused" && extra.PauseReason != nil && *extra.PauseReason == "machine_lost" && current.Progress.LastEventSeq < 0 {
+			// A pause can reach the machine before an outstanding start.
+			return refuse(502, "runner_unavailable")
 		}
 		if current.Progress.MachineDone {
 			extra.MachineDone = nil
@@ -209,6 +222,13 @@ func (s *Service) Resume(ctx context.Context, runID string) (*Record, error) {
 	if refusal := resumable(source); refusal != nil {
 		return nil, refusal
 	}
+	account, err := s.Runners.GetAccount(ctx, source.Run.GetProviderAccountId())
+	if err != nil {
+		return nil, err
+	}
+	if account == nil || account.Account.GetState() != "active" || account.Account.GetRunnerId() != source.Run.GetRunnerId() || account.Tool == nil || *account.Tool != source.Run.GetAdapter() {
+		return nil, refuse(404, "not_found")
+	}
 	continues := "paused"
 	if source.Run.GetState() == "failed" {
 		continues = "failed"
@@ -218,7 +238,7 @@ func (s *Service) Resume(ctx context.Context, runID string) (*Record, error) {
 		return nil, err
 	}
 	if err := s.dispatch(ctx, continued, continues); err != nil {
-		return nil, s.restoreAfterResumeFailure(ctx, source, err)
+		return nil, err
 	}
 	return s.reread(ctx, continued)
 }
@@ -255,47 +275,31 @@ func (s *Service) handOffForResume(ctx context.Context, source *Record) (*Record
 	return continued, err
 }
 
-func (s *Service) restoreAfterResumeFailure(ctx context.Context, source *Record, err error) error {
-	reason := source.Progress.PauseReason
-	extra := StateChange{MachineDone: boolPtr(true)}
-	if source.Run.GetState() == "paused" && reason != "" {
-		extra.PauseReason = &reason
-	}
-	var ended *time.Time
-	if source.Run.GetState() == "failed" {
-		ended = ptrTime(s.now())
-	}
-	if _, restoreErr := s.publish(ctx, source.Run.GetId(), source.Run.GetState(), ended, extra); restoreErr != nil {
-		return errors.Join(err, restoreErr)
-	}
-	return err
-}
-
+// Once a successor exists it is the only retryable tip of the handoff. Never
+// restore its parent, even if the successor is definitively refused.
 func (s *Service) dispatch(ctx context.Context, record *Record, continues string) error {
 	err := s.Hub.StartRun(ctx, record.Run.GetRunnerId(), specFor(record, continues))
 	if err == nil {
 		return nil
 	}
-	if _, failErr := s.publish(ctx, record.Run.GetId(), "failed", ptrTime(s.now()), StateChange{MachineDone: boolPtr(true)}); failErr != nil {
-		return errors.Join(err, failErr)
+	var offline *channel.RunnerUnavailableError
+	var rejected *channel.RunnerCommandFailedError
+	if errors.As(err, &rejected) || (errors.As(err, &offline) && !offline.Sent) {
+		current, failErr := s.updateActiveRun(ctx, record, "failed", ptrTime(s.now()), StateChange{MachineDone: boolPtr(true)})
+		if failErr != nil {
+			return errors.Join(err, failErr)
+		}
+		if current.Run.GetState() != "failed" || current.Progress.LastEventSeq >= 0 {
+			return nil // A runner event or owner command already settled this request.
+		}
+		return runnerFailure(err)
 	}
-	if refusal := runnerFailure(err); refusal != nil {
-		return refusal
+	// A lost command result proves neither failure nor completion. Return the
+	// durable ID on a timeout or disconnect. Other errors still reach the caller.
+	if unreachable(err) {
+		return nil
 	}
 	return err
-}
-
-func (s *Service) publish(ctx context.Context, id, state string, endedAt *time.Time, extra StateChange) (*Record, error) {
-	var record *Record
-	err := s.Store.InTx(ctx, func(tx events.Executor) error {
-		updated, err := s.Store.SetState(ctx, tx, id, state, endedAt, extra)
-		if err != nil {
-			return err
-		}
-		record = updated
-		return Publish(ctx, s.Events, tx, updated)
-	})
-	return record, err
 }
 
 func (s *Service) reread(ctx context.Context, record *Record) (*Record, error) {

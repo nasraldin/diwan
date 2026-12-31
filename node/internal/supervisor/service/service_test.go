@@ -255,13 +255,12 @@ func TestTheAPIListensOnLoopbackOnly(t *testing.T) {
 	if err != nil || cfg.Listen != "" {
 		t.Fatalf("local-only config: %+v, %v", cfg, err)
 	}
-	// An installation from before DIW-973 (listen, no local) still loads.
+	// A retired TCP-only config cannot be adopted implicitly.
 	if err := os.WriteFile(path, []byte(`{"data":"/d","listen":"127.0.0.1:4000"}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	cfg, err = ReadConfig(path)
-	if err != nil || cfg.Local == "" || cfg.Listen != "127.0.0.1:4000" {
-		t.Fatalf("legacy config: %+v, %v", cfg, err)
+	if _, err := ReadConfig(path); err == nil {
+		t.Fatal("accepted a service configuration without a local endpoint")
 	}
 }
 

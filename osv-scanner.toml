@@ -116,36 +116,6 @@ license.override = ["Apache-2.0"]
 reason = "Apple open source; LICENSE is Apache-2.0. OSV reports UNKNOWN."
 
 [[PackageOverrides]]
-name = "github.com/apple/swift-openapi-generator"
-ecosystem = "SwiftURL"
-license.override = ["Apache-2.0"]
-reason = "Apple open source; LICENSE is Apache-2.0. OSV reports UNKNOWN."
-
-[[PackageOverrides]]
-name = "github.com/apple/swift-openapi-runtime"
-ecosystem = "SwiftURL"
-license.override = ["Apache-2.0"]
-reason = "Apple open source; LICENSE is Apache-2.0. OSV reports UNKNOWN."
-
-[[PackageOverrides]]
-name = "github.com/apple/swift-openapi-urlsession"
-ecosystem = "SwiftURL"
-license.override = ["Apache-2.0"]
-reason = "Apple open source; LICENSE is Apache-2.0. OSV reports UNKNOWN."
-
-[[PackageOverrides]]
-name = "github.com/jpsim/Yams"
-ecosystem = "SwiftURL"
-license.override = ["MIT"]
-reason = "Yams LICENSE is MIT. OSV reports UNKNOWN."
-
-[[PackageOverrides]]
-name = "github.com/mattpolzin/OpenAPIKit"
-ecosystem = "SwiftURL"
-license.override = ["MIT"]
-reason = "OpenAPIKit LICENSE is MIT. OSV reports UNKNOWN."
-
-[[PackageOverrides]]
 name = "khroma"
 ecosystem = "npm"
 license.override = ["MIT"]

@@ -349,8 +349,9 @@ jobs:
           WINDOWS_STORE_PUBLISHER_DISPLAY_NAME: ${{ vars.WINDOWS_STORE_PUBLISHER_DISPLAY_NAME }}
         run: |
           pnpm --filter @diwan/desktop run package:win
-          test -f "apps/desktop/release/diwan-${WINDOWS_STORE_VERSION}-windows-x64.msix"
-          test -f "apps/desktop/release/diwan-${WINDOWS_STORE_VERSION}-windows-arm64.msix"
+          slug=$(node -p "require('./config/brand.json').slug")
+          test -f "apps/desktop/release/${slug}-${WINDOWS_STORE_VERSION}-windows-x64.msix"
+          test -f "apps/desktop/release/${slug}-${WINDOWS_STORE_VERSION}-windows-arm64.msix"
 
       - name: Keep the Store packages for certification
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -440,16 +441,15 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
           GOTOOLCHAIN: local
         run: |
-          (cd node && go run ./_tools/preparetemporal)
           cli=$(node -p "require('./config/brand.json').slug")
           [[ "$cli" =~ ^[a-z][a-z0-9-]*$ ]] || exit 1
           echo "CLI_NAME=$cli" >> "$GITHUB_ENV"
-          mkdir -p dist-node
+          mkdir dist-node
           for target in darwin/arm64 darwin/amd64 linux/arm64 linux/amd64 windows/arm64 windows/amd64; do
             goos=${target%/*}; goarch=${target#*/}
             exe="$cli"; [ "$goos" = windows ] && exe="$cli.exe"
             out="dist-node/$cli-$VERSION-$goos-$goarch"
-            mkdir -p "$out"
+            mkdir "$out"
             (cd node && CGO_ENABLED=0 GOOS=$goos GOARCH=$goarch go build -trimpath \
               -ldflags "-s -w -X main.version=$VERSION" -o "../$out/$exe" ./cmd/appnode)
           done
@@ -491,8 +491,8 @@ jobs:
             bin="dist-node/$CLI_NAME-$VERSION-darwin-$arch/$CLI_NAME"
             codesign --force --options runtime --timestamp --keychain "$keychain" --sign "$identity" "$bin"
             codesign --verify --strict --verbose=2 "$bin"
-            ditto -c -k --keepParent "$bin" "$RUNNER_TEMP/diwan-$arch.zip"
-            xcrun notarytool submit "$RUNNER_TEMP/diwan-$arch.zip" --key "$RUNNER_TEMP/node-api-key.p8" \
+            ditto -c -k --keepParent "$bin" "$RUNNER_TEMP/notary-cli-$arch.zip"
+            xcrun notarytool submit "$RUNNER_TEMP/notary-cli-$arch.zip" --key "$RUNNER_TEMP/node-api-key.p8" \
               --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER" --wait
           done
 
@@ -500,7 +500,7 @@ jobs:
         if: always()
         run: |
           security delete-keychain "$RUNNER_TEMP/node-signing.keychain-db" 2>/dev/null || true
-          rm -f "$RUNNER_TEMP/node-signing.p12" "$RUNNER_TEMP/node-api-key.p8" "$RUNNER_TEMP"/diwan-*.zip
+          rm -f "$RUNNER_TEMP/node-signing.p12" "$RUNNER_TEMP/node-api-key.p8" "$RUNNER_TEMP"/notary-cli-*.zip
 
       - name: Archive
         env:
@@ -510,7 +510,7 @@ jobs:
           for dir in "$CLI_NAME-$VERSION"-*; do
             case "$dir" in
               *-windows-*) (cd "$dir" && zip -q "../$dir.zip" "$CLI_NAME.exe") ;;
-              *) tar -czf "$dir.tar.gz" -C "$dir" "$CLI_NAME" ;;
+              *) COPYFILE_DISABLE=1 tar -czf "$dir.tar.gz" -C "$dir" "$CLI_NAME" ;;
             esac
           done
 
@@ -549,19 +549,33 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: release-*
-          path: dist
-          merge-multiple: true
+          path: ${{ runner.temp }}/incoming-${{ github.run_attempt }}
+          merge-multiple: false
 
-      - name: Checksums and SBOMs
+      - name: Validate the exact release packages, then create SBOMs and checksums
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          REPO: ${{ github.repository }}
         run: |
-          bin=$(bash .github/scripts/install-release-tools.sh)
-          echo "$bin" >> "$GITHUB_PATH"
-          cd dist
-          for file in *; do
-            "$bin/syft" scan "file:$file" -o "cyclonedx-json=$file.cdx.json" -q
+          set -euo pipefail
+          shopt -s nullglob dotglob
+          mkdir dist
+          for file in "$RUNNER_TEMP/incoming-$GITHUB_RUN_ATTEMPT"/*/*; do
+            target="dist/${file##*/}"
+            [[ -f "$file" && ! -L "$file" && ! -e "$target" ]] || exit 1
+            cp -- "$file" "$target"
           done
-          sha256sum -- * > ../SHA256SUMS.txt
-          mv ../SHA256SUMS.txt .
+          node scripts/release/notes.mjs "$VERSION" "$REPO" dist "$RUNNER_TEMP/packages.txt" > "$RUNNER_TEMP/notes.md"
+          bin=$(bash .github/scripts/install-release-tools.sh)
+          cd dist
+          mapfile -t packages < "$RUNNER_TEMP/packages.txt"
+          files=()
+          for file in "${packages[@]}"; do
+            "$bin/syft" scan "file:$file" -o "cyclonedx-json=$file.cdx.json" -q
+            files+=("$file" "$file.cdx.json")
+          done
+          sha256sum -- "${files[@]}" > SHA256SUMS.txt
+          printf '%s\n' "${files[@]}" SHA256SUMS.txt | LC_ALL=C sort > "$RUNNER_TEMP/uploads.txt"
 
       - name: Publish the release
         env:
@@ -571,7 +585,8 @@ jobs:
           SOURCE: ${{ needs.prepare.outputs.source }}
           REPO: ${{ github.repository }}
         run: |
-          node scripts/release/notes.mjs "$VERSION" "$REPO" dist > "$RUNNER_TEMP/notes.md"
+          set -euo pipefail
+          mapfile -t uploads < "$RUNNER_TEMP/uploads.txt"
           tag="v$VERSION"
           flags=(--verify-tag)
           if [ "$CHANNEL" = beta ]; then
@@ -588,5 +603,7 @@ jobs:
           else
             gh release create "$tag" --repo "$REPO" --draft "${flags[@]}" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"
           fi
-          gh release upload "$tag" dist/* --repo "$REPO" --clobber
+          gh release upload "$tag" "${uploads[@]/#/dist/}" --repo "$REPO" --clobber
+          gh release view "$tag" --repo "$REPO" --json assets --jq '.assets[].name' | LC_ALL=C sort > "$RUNNER_TEMP/remote.txt"
+          diff -u "$RUNNER_TEMP/uploads.txt" "$RUNNER_TEMP/remote.txt"
           gh release edit "$tag" --repo "$REPO" --draft=false --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"

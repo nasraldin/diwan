@@ -42,7 +42,7 @@ var catalogTable = map[string]struct {
 	"language.change":              {ModeAsk, true, RiskHigh, false},
 }
 
-var floored = map[string]bool{"policy.change": true, "language.change": true}
+var floored = map[string]bool{"deploy.production": true, "policy.change": true, "language.change": true}
 
 func TestCatalogTableHasEveryAction(t *testing.T) {
 	ids := KnownActionIDs()
@@ -520,4 +520,17 @@ func itoa(n int) string {
 		n /= 10
 	}
 	return string(b[i:])
+}
+
+func TestProtectedActionsKeepMandatoryFloor(t *testing.T) {
+	for _, action := range []string{"git.merge", "deploy.production"} {
+		for _, ctx := range []map[string]any{nil, {"isDefaultBranch": true}} {
+			for input, expected := range map[AutonomyMode]AutonomyMode{ModeOff: ModeOff, ModeAuto: ModeAsk, ModeNotify: ModeAsk, ModeAsk: ModeAsk} {
+				d := Decide(action, projectContext(ctx), []any{rule(action, LevelGlobal, input)})
+				if d.Mode != expected {
+					t.Errorf("%s, global %s: got %s, want %s", action, input, d.Mode, expected)
+				}
+			}
+		}
+	}
 }

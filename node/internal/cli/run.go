@@ -29,7 +29,7 @@ const usageText = "Usage: " + ExecutableName + ` <command>
   healthcheck                exit 0 when GET /v1/health on this machine is 200
   runner enroll --server <url> --token <dwe_…> [--home <folder>] [--name <name>] [--key-store keychain|file]
                              register this machine as a runner of a server
-  runner start [--home <folder>] [--max-concurrency <n>] [--log-level <level>]
+  runner start [--home <folder>] [--authorize-run <absolute-path>] [--max-concurrency <n>] [--log-level <level>]
                              keep this machine connected and run what the server sends
   runner attach --server <url> --home <folder>
                              connect the local runner using an enrollment token on standard input

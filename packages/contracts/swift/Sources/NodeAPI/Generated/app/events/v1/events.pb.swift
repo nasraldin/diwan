@@ -8,9 +8,7 @@
 // For information on using the generated types, please see the documentation:
 //   https://github.com/apple/swift-protobuf/
 
-/// The event log (DIW-959): apps/server/src/routes/events.ts, `GET /v1/events` and the stream that
-/// `GET /v1/events/stream` serves over a WebSocket today, here a Connect server stream (ADR-0025
-/// point 4; DIW-950 kept the stream on Connect for every client).
+/// The node event log and its resumable Connect stream.
 
 import SwiftProtobuf
 

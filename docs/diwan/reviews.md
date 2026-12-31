@@ -20,7 +20,6 @@ Each fixture lists the minimum scenario-specific fields to vary alongside the sh
 
 | Contracts | Decision | Requirements | Qualification |
 |---|---|---|---|
-
 | [Intelligence, economics and agents](review-intelligence.md) | [ADR-0056](../adr/0056-review-intelligence.md) | FR-524–533 | DIW-1035 |
 | [Workspace tools and authoring](review-tools.md) | [ADR-0057](../adr/0057-review-tools.md) | FR-534–543 | DIW-1036 |
 | [Communication and integrations](review-connections.md) | [ADR-0058](../adr/0058-review-connections.md) | FR-544–553 | DIW-1037 |

@@ -8,7 +8,7 @@
 // For information on using the generated types, please see the documentation:
 //   https://github.com/apple/swift-protobuf/
 
-/// The devices signed in to the node (DIW-958): apps/server/src/routes/devices.ts.
+/// Signed-in devices and session revocation.
 
 import SwiftProtobuf
 

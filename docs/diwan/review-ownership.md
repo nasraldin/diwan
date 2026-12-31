@@ -6,6 +6,23 @@ Expand the four compact families in catalogue order and the 18 individual regist
 
 The domain named by each family maintains its unique descriptors under the [registration contract](registries.md#registration-contract). For shared concepts use the disposition below. Writers resolve by scoped object and revision, never by label. The matrix documents intended ownership. Verifying actual single-writer behavior requires the G3 and G4 fixtures.
 
+## Record writers
+
+| Record | Writer |
+|---|---|
+| Task | Project core |
+| Dependency | Project core |
+| Plan | Project core |
+| Approval | Project core |
+| Execution lease | Scheduler |
+| Assignment | Scheduler |
+| Checkpoint | Runtime |
+| Attempt | Runtime |
+
+These are write boundaries within the core. Dependency here means task edges. Environment owns package dependencies. The supervisor submits proposals. Each writer compares the expected revision in the same transaction as its journal and outbox. Only one edit of revision N can commit. Runtime creates and settles attempts and commits verified checkpoints under the current scheduler lease. An expired epoch fences late writes, including settlement. Runners submit evidence. Readers and projections never acquire write authority.
+
+## Shared views
+
 | Shared label | View IDs | Authority and distinction |
 |---|---|---|
 | acceptance criteria | PM-09, S32 | Project owns criteria revision. Supervisor pins the accepted set. |
@@ -15,7 +32,7 @@ The domain named by each family maintains its unique descriptors under the [regi
 | authorization decision | IAM-23, SEC18 | Policy issues one decision for the scoped action. Identity exposes the receipt. |
 | backpressure policy | NET-47, SES-24 | Network bounds transport queues. Session bounds rendering independently. Apply the lower available capacity. |
 | build provenance | CD-23, DIST-40 | Build service attests inputs once. Distribution verifies the same provenance at install. |
-| checkpoint | A26, S43 | Runtime owns the verified checkpoint. Supervisor retains its reference. |
+| checkpoint | A26, S43 | [Checkpoint](#record-writers) |
 | component dependency | DIST-15, UI-17 | Distribution resolves package dependencies. UI validates layout component references separately. |
 | conflict resolution | DS-28, M27, PM-42 | Storage detects concurrent versions. Project and memory resolve their own semantic conflicts. |
 | connection | AI-03, CD-09, NET-07 | Network owns channels. Delivery owns deployment bindings. AI owns provider configuration. Share no credentials by name. |
@@ -25,7 +42,7 @@ The domain named by each family maintains its unique descriptors under the [regi
 | data classification | DS-19, SEC37 | Data policy owns classification. Storage persists its assignment. |
 | data ownership | DS-05, SEC38 | Domain owner declares ownership. Security checks it. Storage preserves it on migration. |
 | data residency | M23, SEC42 | Policy restricts allowed regions. Memory enforces placement on all indexes. |
-| dependency | ENV-16, PM-19, S11 | Environment owns package dependencies. Project owns task edges. Planner pins the project DAG. |
+| dependency | ENV-16, PM-19, S11 | [Dependency](#record-writers) |
 | dependency cache | ENV-23, PM-34 | Environment owns cached artifacts. Project records required lockfile digests. |
 | deployment strategy | CD-33, DIST-33 | Distribution rolls out Diwan. Delivery rolls out project artifacts. Bind separate targets. |
 | encryption policy | DR-19, SEC39 | Security owns minimum protection. Recovery pins the permitted backup key reference. |
@@ -37,7 +54,7 @@ The domain named by each family maintains its unique descriptors under the [regi
 | event schema | DS-31, WF-20 | Domain producer owns schema. Storage records versions and workflows pin compatible inputs. |
 | event stream | DS-32, NET-20 | Storage owns sequence and retention. Network delivers resumable envelopes. |
 | evidence | QA-22, S33 | Independent verifier seals evidence. Supervisor records a scoped reference. |
-| execution lease | A42, NET-29, S44 | Scheduler owns one fenced attempt lease. Runtime enforces it and network transports it. |
+| execution lease | A42, NET-29, S44 | [Execution lease](#record-writers) |
 | extension permission | EXT-31, SEC51 | Policy resolves actual rights. Extension declares requested rights only. |
 | health check | CD-37, OBS-19 | Observability owns probe result. Delivery evaluates release-specific thresholds. |
 | idempotency | DS-34, NET-27 | Command authority owns durable effect key. Transport carries it unchanged. |
@@ -75,5 +92,5 @@ The domain named by each family maintains its unique descriptors under the [regi
 | snapshot | A27, DS-35 | Storage owns consistent data cut. Runtime pins a state snapshot and related artifacts. |
 | storage adapter | DR-14, M12 | Storage implements adapter operations. Recovery validates independent restore support. |
 | storage tier | DR-15, DS-21 | Storage places active data. Recovery chooses permitted backup class. |
-| task | PM-08, S13 | Project owns work item. Supervisor owns assignment and attempt only. |
+| task | PM-08, S13 | [Task](#record-writers) |
 | verification result | DR-26, INT-41, QA-24 | QA certifies acceptance. Interaction supplies observed evidence. Recovery certifies restore. Never substitute verdicts. |

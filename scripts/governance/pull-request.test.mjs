@@ -165,6 +165,6 @@ describe("checkGuide", () => {
   });
 
   it("ignores files no page describes", () => {
-    assert.deepEqual(checkGuide({ body: "", changedFiles: ["apps/server/x.ts"], sources }), []);
+    assert.deepEqual(checkGuide({ body: "", changedFiles: ["scripts/tool.mjs"], sources }), []);
   });
 });

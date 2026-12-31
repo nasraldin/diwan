@@ -123,3 +123,16 @@ func TestAllowedFailsClosedWithoutGrant(t *testing.T) {
 		t.Fatal("allow without grant must not be allowed")
 	}
 }
+
+func TestProtectedActionsRejectUnattendedGrantAtBothBoundaries(t *testing.T) {
+	for _, action := range []string{"deploy.production", "git.merge"} {
+		req := ActionRequest{Action: action, ApprovalRef: "unverified"}
+		result := Authorise(req, MandatoryConstraints{}, projectContext(nil), []any{rule(action, LevelGlobal, ModeAuto)})
+		if result.Kind != AuthApprovalRequired || result.Grant != nil {
+			t.Errorf("%s issued a grant: %+v", action, result)
+		}
+		if ValidateGrant(ExecutionGrant{Action: action, Mode: ModeAuto, ApprovalRef: req.ApprovalRef}, ExecutionFacts{Action: action}).OK {
+			t.Errorf("%s accepted a grant", action)
+		}
+	}
+}

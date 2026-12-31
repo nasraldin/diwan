@@ -43,16 +43,16 @@ Community remains Apache-2.0 with personal and team use, optional local inferenc
 
 Phase 1 builds the foundation. The following implementations are present in source (see the [implementation snapshot](docs/15-roadmap-and-tasks.md#current-implementation-snapshot) for evidence and limits):
 
-- **Monorepo and contracts:** pnpm and Turborepo workspace, Zod schemas for every entity, generated OpenAPI and a Swift client, design tokens from Figma (CSS and Swift), and English and Arabic message catalogues.
+- **Core and contracts** · The dependency-free Rust domain crate tests approval, retry and recovery decisions. Protobuf generates the Go, TypeScript, Swift and OpenAPI outputs. Zod validates client inputs.
 - **Go node:** The bundled service serves the desktop API, including owner authentication, devices, workspaces, usage, events and run controls. PostgreSQL stores the data. The TypeScript backend remains in the repository during the [migration](docs/superpowers/plans/2026-11-21-go-node-migration.md#order).
 - **Desktop connection:** Electron installs or finds the local node and connects over a local socket. The node keeps running after the window and app close.
 - **Runner daemon:** registers a machine, sends heartbeats, scans the installed agent CLIs, creates the home folder, runs agents and streams their logs.
 - **Adapters:** Claude Code and Codex, with live events, token usage and rate-limit detection.
 - **Desktop UI:** first-run setup and sign-in (S12), Home’s Running now section and a Run view with timeline, read-only terminal, changed-file list, pause, resume, retry and stop; a Usage view for today by account (DIW-114). Both guided layouts and EN/AR × light/dark are implemented; the screen specs list remaining features.
 - **Policy and text validation:** a standalone deterministic policy engine and the catalog validator. Policy decisions are not yet integrated into the application’s run path; runtime custom text and language packs are not built.
-- **Server deploy:** Docker Compose for Postgres, Temporal and the API, with nightly backups ([deploy/README.md](deploy/README.md)).
+- **Self-hosting** · [Compose](deploy/README.md) runs PostgreSQL, the Go service and backups.
 
-Temporal’s open-source server can be self-hosted in production without a paid Temporal licence. The desktop does not start a Temporal development server. Production uses a properly configured self-hosted service or optional Temporal Cloud. See [deployment and licensing](docs/13-tech-stack.md#temporal-production-use-and-licensing).
+[ADR-0062](docs/adr/0062-clean-cutover.md) governs removal of obsolete internals. The Rust decision library precedes integration. The production Go node and Electron UI still serve the beta.
 
 Workspace Overview tracks setup steps C1–C3. The Board displays runs and the new-project wizard accepts a draft. Project creation and the work-item board still need backend support.
 
@@ -83,18 +83,16 @@ Then read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request.
 ### More commands
 
 ```sh
-pnpm --filter @diwan/contracts openapi   # regenerate openapi.json after changing a schema
-pnpm --filter @diwan/contracts swift     # build and test the Swift client
+cargo test --locked --workspace          # Rust decision fixtures
+swift test --package-path packages/contracts/swift
 pnpm --filter @diwan/tokens generate     # regenerate the tokens after exporting the Figma variables (docs/13 §3)
 pnpm --filter @diwan/tokens swift:test   # test the Swift tokens (macOS)
-pnpm --filter @diwan/server db:generate  # write a migration after changing the Drizzle schema
 pnpm check:go                            # the Go node: pinned Go, build for every system, lint, race tests, vulnerabilities
 pnpm proto                               # regenerate the Go, TypeScript, Swift and OpenAPI code from proto/
 pnpm check:proto                         # the schema: lint, breaking changes against main, generated code current
 pnpm e2e                                 # desktop end-to-end tests in a fresh VM (see below)
 ```
 
-For standalone Go commands in a fresh checkout, first run `(cd node && go run ./_tools/preparetemporal)`. The desktop, Compose, release and verification builds prepare the same [Temporal compatibility patch](node/_tools/preparetemporal/README.md) automatically.
 
 
 `pnpm e2e` runs the desktop end-to-end tests in a VM, never on the machine itself: a snapshot of the working tree goes in, and the log and screenshots come back to `.e2e-results/`. `--os macos|linux|windows` picks the guest (default: this machine's OS); `--keep` leaves the VM running, `--host` runs on this machine instead. The first run builds the guest's image once, then every run starts from a copy-on-write clone of it:
@@ -109,16 +107,7 @@ Desktop and Windows Store packages read the application ID `com.nasraldin.diwan`
 
 ### Run the server yourself
 
-To run the server (`node apps/server/dist/main.js` after `pnpm --filter @diwan/server build`), it needs `DATABASE_URL` and a secret key file outside the repo:
-
-```sh
-mkdir -p ~/.config/diwan && (umask 077 && openssl rand -base64 32 > ~/.config/diwan/secret.key)   # 32 random bytes, base64
-export APP_SECRET_KEY_FILE=~/.config/diwan/secret.key
-```
-
-While no owner exists, the server prints a one-time setup code on stderr; creating the owner from another machine needs it ([14 §3](docs/14-security-and-privacy.md)). `.env.example` lists every variable.
-
-To run server tests against another Postgres, such as the Compose one, set `APP_TEST_DATABASE_URL`; `APP_TEST_LOG=debug` shows the server logs (see `.env.example`). To run the whole control plane on a server, follow [deploy/README.md](deploy/README.md).
+Follow the [Compose setup and recovery guide](deploy/README.md). For standalone deployment build `go -C node build -o ../dist/cli/diwan ./cmd/appnode`, configure the external PostgreSQL connection and secret file as in Compose and start `dist/cli/diwan serve --external`. Use the generated client to create the first owner. A detected local CLI requires [per-run authorization](docs/03-architecture.md#24-runner).
 
 ## Documentation map
 

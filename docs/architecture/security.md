@@ -8,7 +8,7 @@
 
 **Baseline reference.** Add [device grant enforcement](../diwan/teams.md) and [derived-data controls](../diwan/memory.md) to the beta boundaries.
 
-> Trust boundaries: where data crosses from one level of trust to another, and what checks it. Sources: [14](../14-security-and-privacy.md), [ADR-0015](../adr/0015-runner-identity-and-channel.md), [03 §2.4](../03-architecture.md#24-runner-appsrunner). For how this repository's own agents are governed, see [agent governance](../engineering/agent-governance.md).
+> Trust boundaries: where data crosses from one level of trust to another, and what checks it. Sources: [14](../14-security-and-privacy.md), [ADR-0015](../adr/0015-runner-identity-and-channel.md), [03 §2.4](../03-architecture.md#24-runner). For how this repository's own agents are governed, see [agent governance](../engineering/agent-governance.md).
 
 ```mermaid
 flowchart LR

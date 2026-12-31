@@ -227,8 +227,8 @@ for (const locale of ["ar", "en"]) {
           }
         }
       } else {
-        assert.ok(html.includes("go -C node build -o ../diwan ./cmd/appnode"));
-        assert.ok(html.includes("go -C node build -o ../diwan.exe ./cmd/appnode"));
+        assert.ok(html.includes("go -C node build -o ../dist/cli/diwan ./cmd/appnode"));
+        assert.ok(html.includes("go -C node build -o ../dist/cli/diwan.exe ./cmd/appnode"));
       }
       assert.doesNotMatch(html, /download[^"]*\/appnode-/);
       const commandList = readFileSync("node/internal/cli/run.go", "utf8")

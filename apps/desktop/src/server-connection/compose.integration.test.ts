@@ -17,7 +17,7 @@ import { checkServer, serverUrl } from "./server-connection.js";
  * the desktop's A2 "On my server" check and owner creation work against it, and a nightly
  * backup set restores on a fresh stack with every row intact. Needs Docker with Compose; runs
  * when the Compose CI job or a local run sets APP_COMPOSE_TEST=1. It builds the server image,
- * tagged for this run and removed afterwards, and pulls Postgres and Temporal.
+ * tagged for this run and removed afterwards, and pulls Postgres.
  * Run it from a checkout Docker can bind-mount:
  * Docker Desktop does not share /private (so not from /private/tmp or /var/folders):
  *
@@ -146,21 +146,6 @@ class Stack {
     );
   }
 
-  temporal(args: string[]): Promise<string> {
-    return this.ok([
-      "run",
-      "--rm",
-      "--no-deps",
-      "-T",
-      "--entrypoint",
-      "temporal",
-      "temporal-namespace",
-      ...args,
-      "--address",
-      "temporal:7233",
-    ]);
-  }
-
   async down(): Promise<void> {
     await this.compose(["down", "-v", "--remove-orphans"]);
   }
@@ -228,9 +213,6 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
       "postgres running healthy 0",
       "secrets exited  0",
       "server running healthy 0",
-      "temporal running healthy 0",
-      "temporal-namespace exited  0",
-      "temporal-schema exited  0",
     ]);
 
     const health = await fetch(`${first.url}/v1/health`);
@@ -255,8 +237,8 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
 
     // No secret value in what Docker shows (inspect: environment, command) or in any log.
     const values = await Promise.all(
-      ["postgres-password", "diwan-db-password", "temporal-db-password", "diwan-secret-key"].map(
-        (name) => first.secret(name),
+      ["postgres-password", "diwan-db-password", "diwan-secret-key"].map((name) =>
+        first.secret(name),
       ),
     );
     const ids = (await first.ok(["ps", "-a", "-q"])).trim().split("\n");
@@ -425,15 +407,9 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     expect(nightly).toBeDefined();
     // Taken at the scheduled minute (the set is named by its UTC start time).
     expect(nightly?.slice(9, 13)).toBe(at.replace(":", ""));
-    // A whole set: the three dumps, its manifest and sums, and every dump matches its sum.
+    // A complete set contains one dump, its manifest and its checksum.
     const contents = await first.ok(["exec", "-T", "backup", "ls", `/backups/${nightly ?? ""}`]);
-    expect(contents.trim().split("\n").sort()).toEqual([
-      "MANIFEST",
-      "SHA256SUMS",
-      "diwan.dump",
-      "temporal.dump",
-      "temporal_visibility.dump",
-    ]);
+    expect(contents.trim().split("\n").sort()).toEqual(["MANIFEST", "SHA256SUMS", "diwan.dump"]);
     await first.ok([
       "exec",
       "-T",
@@ -520,30 +496,11 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     });
   }, 120_000);
 
-  it("restores a backup set on a fresh stack: every row count equal, owner and workflow back", async () => {
-    // A Temporal workflow with no worker: it stays Running, so it must survive the move.
-    await first.temporal([
-      "workflow",
-      "start",
-      "-n",
-      "default",
-      "--task-queue",
-      "diwan-restore-probe",
-      "--type",
-      "RestoreProbe",
-      "--workflow-id",
-      "restore-probe",
-    ]);
-
-    // Writers stopped, so the counts are exactly what the set holds.
-    await first.ok(["stop", "server", "temporal"]);
-    const counts = {
-      diwan: await first.rowCounts("diwan"),
-      temporal: await first.rowCounts("temporal"),
-      temporal_visibility: await first.rowCounts("temporal_visibility"),
-    };
-    expect(counts.diwan).toMatch(/^public\.owner=1$/m);
-    expect(counts.diwan).toMatch(/^public\.devices=1$/m);
+  it("restores a backup set on a fresh stack with every row count equal and the owner back", async () => {
+    await first.ok(["stop", "server"]);
+    const counts = await first.rowCounts("diwan");
+    expect(counts).toMatch(/^public\.owner=1$/m);
+    expect(counts).toMatch(/^public\.devices=1$/m);
     await first.ok(["exec", "-T", "backup", "diwan-backup", "now", "move"]);
     const set =
       (await first.ok(["exec", "-T", "backup", "diwan-backup", "list"])).trim().split("\n")[0] ??
@@ -579,11 +536,11 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     await second.up();
     expect(await second.secret("diwan-secret-key")).toBe(key);
 
-    // Refused while the server and Temporal hold connections; refused for the wrong sums value.
+    // Refused while the server holds connections; refused for the wrong sums value.
     const busy = await second.compose(["exec", "-T", "backup", "diwan-restore", "-"], archive);
     expect(busy.code).not.toBe(0);
-    expect(busy.stderr).toMatch(/docker compose stop server temporal/);
-    // A refused restore opens the databases to their roles again.
+    expect(busy.stderr).toMatch(/docker compose stop server/);
+    // A refused restore reopens the database.
     expect(
       (
         await second.ok([
@@ -596,7 +553,7 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
         ])
       ).trim(),
     ).toBe("1");
-    await second.ok(["stop", "server", "temporal"]);
+    await second.ok(["stop", "server"]);
     const wrong = await second.compose(
       ["exec", "-T", "backup", "diwan-restore", "--expect-sha256", "0".repeat(64), "-"],
       archive,
@@ -606,18 +563,16 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     // A SHA256SUMS that leaves a dump out would let that dump go unchecked: refused.
     const unlisted = await second.compose(
       ["exec", "-T", "backup", "diwan-restore", "-"],
-      await withoutSum(archive, set, "temporal_visibility.dump"),
+      await withoutSum(archive, set, "diwan.dump"),
     );
     expect(unlisted.code).not.toBe(0);
-    expect(unlisted.stderr).toMatch(/does not list temporal_visibility\.dump/);
+    expect(unlisted.stderr).toMatch(/does not list diwan\.dump/);
 
     await second.ok(
       ["exec", "-T", "backup", "diwan-restore", "--expect-sha256", sums, "-"],
       archive,
     );
-    expect(await second.rowCounts("diwan")).toBe(counts.diwan);
-    expect(await second.rowCounts("temporal")).toBe(counts.temporal);
-    expect(await second.rowCounts("temporal_visibility")).toBe(counts.temporal_visibility);
+    expect(await second.rowCounts("diwan")).toBe(counts);
     // The restore saved what it replaced.
     expect(await second.ok(["exec", "-T", "backup", "diwan-backup", "list"])).toMatch(
       /Z-pre-restore$/m,
@@ -638,38 +593,19 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     expect(await phone.signInWithRecoveryCode(recoveryCodes[0] ?? "")).toEqual({ ok: true });
     const devices = DeviceList.parse((await phone.call(listDevices, {})).body);
     expect(devices.devices.map((device) => device.platform)).toContain("ios");
-    const described = JSON.parse(
-      await second.temporal([
-        "workflow",
-        "describe",
-        "-n",
-        "default",
-        "--workflow-id",
-        "restore-probe",
-        "--output",
-        "json",
-      ]),
-    ) as { workflowExecutionInfo?: { status?: string } };
-    expect(described.workflowExecutionInfo?.status).toBe("WORKFLOW_EXECUTION_STATUS_RUNNING");
   }, 900_000);
 
   const canConnect = async (stack: Stack) =>
     (
-      await stack.psql(
-        "postgres",
-        `SELECT string_agg(datname || '=' || has_database_privilege(
-           CASE datname WHEN 'diwan' THEN 'diwan' ELSE 'temporal' END, datname, 'CONNECT'), ',' ORDER BY datname)
-         FROM pg_database WHERE datname IN ('diwan', 'temporal', 'temporal_visibility')`,
-      )
+      await stack.psql("postgres", "SELECT has_database_privilege('diwan', 'diwan', 'CONNECT')")
     ).trim();
-  const OPEN = "diwan=true,temporal=true,temporal_visibility=true";
 
-  it("opens the databases again when a restore is stopped by a signal (TERM)", async () => {
-    await second.ok(["stop", "server", "temporal"]);
+  it("opens the database again when a restore is stopped by a signal (TERM)", async () => {
+    await second.ok(["stop", "server"]);
     const set =
       (await second.ok(["exec", "-T", "backup", "diwan-backup", "list"])).trim().split("\n")[0] ??
       "";
-    // Test double: the pre-restore set stalls, so the signal lands while the databases are
+    // Test double: the pre-restore set stalls, so the signal lands while the database is
     // closed. It lives in the backups volume: Docker mounts /tmp noexec.
     await second.ok([
       "exec",
@@ -689,10 +625,10 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
       set,
     ]);
     const deadline = Date.now() + 30_000;
-    while ((await canConnect(second)) === OPEN && Date.now() < deadline) {
+    while ((await canConnect(second)) === "t" && Date.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, 500));
     }
-    expect(await canConnect(second)).toBe("diwan=false,temporal=false,temporal_visibility=false");
+    expect(await canConnect(second)).toBe("f");
     await second.ok([
       "exec",
       "-T",
@@ -703,21 +639,18 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     ]);
     const stopped = await restore;
     expect(stopped.code).toBe(143);
-    expect(await canConnect(second)).toBe(OPEN);
+    expect(await canConnect(second)).toBe("t");
     await second.ok(["exec", "-T", "backup", "rm", "-rf", "/backups/.stub"]);
     await second.up();
   }, 180_000);
 
-  it("heals databases a killed restore left closed on the next up", async () => {
-    // What a SIGKILL mid-restore leaves behind: every role locked out of its database.
-    await second.ok(["stop", "server", "temporal"]);
-    await second.psql(
-      "postgres",
-      "REVOKE CONNECT ON DATABASE diwan FROM PUBLIC, diwan; REVOKE CONNECT ON DATABASE temporal FROM PUBLIC, temporal; REVOKE CONNECT ON DATABASE temporal_visibility FROM PUBLIC, temporal",
-    );
-    expect(await canConnect(second)).toBe("diwan=false,temporal=false,temporal_visibility=false");
+  it("reopens the database a killed restore left closed on the next up", async () => {
+    // What a SIGKILL mid-restore leaves behind: the application locked out of its database.
+    await second.ok(["stop", "server"]);
+    await second.psql("postgres", "REVOKE CONNECT ON DATABASE diwan FROM PUBLIC, diwan");
+    expect(await canConnect(second)).toBe("f");
     await second.up();
-    expect(await canConnect(second)).toBe(OPEN);
+    expect(await canConnect(second)).toBe("t");
     expect(await second.ok(["logs", "db-access"])).toMatch(/reopened diwan to diwan/);
     await expect(checkServer(second.url, { tailnet: noTailscale })).resolves.toMatchObject({
       next: "sign_in",
@@ -747,12 +680,12 @@ SQL
 set_dir=/backups/20200101T000000Z-crafted
 mkdir -p "$set_dir"
 pg_dump --format=custom --dbname=evil_source --file="$set_dir/diwan.dump"
-pg_dump --format=custom --dbname=temporal --file="$set_dir/temporal.dump"
-pg_dump --format=custom --dbname=temporal_visibility --file="$set_dir/temporal_visibility.dump"
-cd "$set_dir" && sha256sum -- *.dump >SHA256SUMS
+psql -q -v ON_ERROR_STOP=1 -d postgres -c 'DROP DATABASE evil_source'
+echo 'databases=diwan' >"$set_dir/MANIFEST"
+cd "$set_dir" && sha256sum -- diwan.dump >SHA256SUMS
 `;
     await second.ok(["exec", "-T", "backup", "sh", "-c", craft]);
-    await second.ok(["stop", "server", "temporal"]);
+    await second.ok(["stop", "server"]);
     await second.ok(["exec", "-T", "backup", "diwan-restore", "20200101T000000Z-crafted"]);
     expect((await second.psql("diwan", "SELECT count(*) FROM probe")).trim()).toBe("1");
     expect(

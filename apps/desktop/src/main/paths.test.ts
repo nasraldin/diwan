@@ -9,7 +9,7 @@ import {
   SESSION_CHANNELS,
   WINDOW_CHANNELS,
 } from "./channels.js";
-import { resolveDataDir, unpackedPath, vendorRoot } from "./paths.js";
+import { resolveDataDir } from "./paths.js";
 
 describe("resolveDataDir", () => {
   const appData = "/Users/layla/Library/Application Support";
@@ -33,14 +33,6 @@ describe("resolveDataDir", () => {
   });
 });
 
-describe("vendorRoot", () => {
-  it("is in the app's resources when packaged, apps/desktop/vendor from source", () => {
-    const where = { resourcesPath: "/App/Contents/Resources", appPath: "/repo/apps/desktop" };
-    expect(vendorRoot({ ...where, packaged: true })).toBe("/App/Contents/Resources/vendor");
-    expect(vendorRoot({ ...where, packaged: false })).toBe("/repo/apps/desktop/vendor");
-  });
-});
-
 describe("preload channels", () => {
   it("are the ones the main process answers on", async () => {
     const preload = await readFile(new URL("./preload.cts", import.meta.url), "utf8");
@@ -53,24 +45,5 @@ describe("preload channels", () => {
     })) {
       expect(preload, name).toContain(`${name}: "${channel}"`);
     }
-  });
-});
-
-describe("unpackedPath", () => {
-  const resources = "/Applications/Diwan.app/Contents/Resources";
-
-  it("points a file inside app.asar at its unpacked copy, which other programs can run", () => {
-    expect(unpackedPath(`${resources}/app.asar/dist/control-plane/guard.js`)).toBe(
-      `${resources}/app.asar.unpacked/dist/control-plane/guard.js`,
-    );
-  });
-
-  it("leaves paths from a run from source alone, and maps only the asar folder itself", () => {
-    const source = "/Users/layla/diwan/apps/desktop/dist/control-plane/guard.js";
-    expect(unpackedPath(source)).toBe(source);
-    expect(unpackedPath(`${resources}/app.asar.unpacked/x.js`)).toBe(
-      `${resources}/app.asar.unpacked/x.js`,
-    );
-    expect(unpackedPath(`${resources}/app.asarx/x.js`)).toBe(`${resources}/app.asarx/x.js`);
   });
 });

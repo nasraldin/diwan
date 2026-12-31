@@ -73,7 +73,7 @@ A snapshot is a copy taken at the moment of sharing. It does not update, and it 
 | | | Tool-server names and instruction file contents |
 
 - The dialog lists exactly what will be shared, with counts ("42 steps, 7 files"), before anything is created.
-- **Redaction is not a guarantee.** Run events are already scrubbed of the secrets Diwan injected ([03 §2.4](../03-architecture.md#24-runner-appsrunner)). An agent's own words can still quote code, a path or a credential it read from a file. The dialog says so plainly, and a project that is private or local-only shows a warning the owner must acknowledge.
+- **Redaction is not a guarantee.** Run events are already scrubbed of the secrets Diwan injected ([03 §2.4](../03-architecture.md#24-runner)). An agent's own words can still quote code, a path or a credential it read from a file. The dialog says so plainly, and a project that is private or local-only shows a warning the owner must acknowledge.
 - A snapshot is bounded: at most 2,000 Timeline entries and 5 MiB; a longer run is cut from the oldest end and says so.
 
 ## Rules

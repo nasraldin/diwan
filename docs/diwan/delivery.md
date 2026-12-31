@@ -8,21 +8,21 @@ Apply the [cross-domain qualification protocol](reviews.md#qualification-protoco
 
 ## Starting point
 
-At [1482ecb](https://github.com/nasraldin/diwan/tree/1482ecbcd8885e1dc1f4690e249eee0cd3824896), the Go node includes API, auth, runner, adapters, runs, local lifecycle and a workflow boundary. Its process supervisor manages services. It does not establish a team AI supervisor. The Electron renderer, TypeScript compatibility packages, schema and beta installation guides remain useful. [Current evidence](../15-roadmap-and-tasks.md#current-implementation-snapshot) and [parity inventory](../engineering/diw-977-parity.md) remain the starting fixtures. Do not infer cross-provider continuity from a local checkpoint.
+The [cutover register](cutover.md) governs current removals. The Rust domain library is the first executable decision slice. Go and Electron continue to serve the existing application until their role-specific replacements pass. G0 baseline recordings are immutable, offline and never used for live fallback.
 
 ## Incremental rollout
 
-Each gate needs a separately scoped implementation task with tests, recorded failures, owner review and rollback evidence before promotion. No gate below has shipped through this documentation change.
+Each gate needs a separately scoped implementation task with tests, recorded failures, owner review and rollback evidence before promotion. The initial domain tests and beta cleanup do not qualify an entire gate.
 
 | Gate | Depends on | Deliver and prove | Rollback |
 |---|---|---|---|
 | G0 · Baseline | DIW-1016 | Capture auth, event ordering, approvals, run control, CLI, worktree and backup fixtures on all systems. Record beta performance and current gaps. | Preserve pinned beta artifacts and a verified restore. |
-| G1 · Core | G0 | Establish the graph contract with a working Neo4j fixture and lightweight relational bindings under [ADR-0034](../adr/0034-knowledge-graph.md). Add Rust domain and transport compatibility tests. Run read-only comparisons against Go. Demonstrate offline SQLite start, replay and cancellation. | Route reads back to Go. Never shadow real effects. |
-| G2 · Presentation | G0, stable view contract | GPUI vertical slice with an actual run, keyboard approvals, streaming and two structurally different styles. Verify Majlis as the default, all four built-ins and the full agent draft → install → select → restart → uninstall flow before cutover. | Keep the beta client compatible and restore safe layout. |
+| G1 · Core | G0 | Establish the graph contract with a working Neo4j fixture and lightweight relational bindings under [ADR-0034](../adr/0034-knowledge-graph.md). Test domain behavior and the current generated transport against pinned fixtures. Demonstrate offline SQLite start, replay and cancellation. | Stop and restore an independently verified release. Reject stale writers. |
+| G2 · Presentation | G0, stable view contract | GPUI vertical slice with an actual run, keyboard approvals, streaming and two structurally different styles. Verify Majlis as the default, all four built-ins and the full agent draft → install → select → restart → uninstall flow before cutover. | Recover the trusted layout and remove replaced screens. |
 | G3 · Team | G1 | PostgreSQL authority, scoped members, enrolled runners, grants, budgets, approvals, audit and service leadership. Verify revocation, isolation and supervisor takeover. | Stop new assignments, drain leases, restore prior ownership explicitly. |
 | G4 · Runtime | G3 | Native and CLI adapters, checkpoints, reconciliation, sandbox fallback and transfer across models and OS. Pass the transfer fixtures. | Fence attempts, pin original adapter and restore verified state. |
 | G5 · Intelligence | G3 | Deliver [Neo4j from the first graph slice](graph.md) and the lightweight adapter. Verify permission-bound retrieval, revision history, departure, deletion, rebuild, local idle shutdown and remote outage. | Disable retrieval and rebuild from retained authorized records. |
-| G6 · Release | G2, G4, G5 | Run the integrated scenario, parity matrix, security review, restore drill, scale and soak tests. Stage opt-in cohorts before changing defaults. | Revert compatible clients and service versions. For incompatible data use a tested reverse migration or restore and reconcile the journal first. |
+| G6 · Release | G2, G4, G5 | Run the integrated scenario, parity matrix, security review, restore drill, scale and soak tests. Stage opt-in cohorts before changing defaults. | Fence writers and restore a verified release and data set. Reconcile the journal before access. |
 
 ## Installation evidence across gates
 
@@ -32,7 +32,7 @@ Follow [ADR-0035](../adr/0035-installation-presets.md) and the [acceptance fixtu
 
 | Gate | Acceptance and rollback |
 |---|---|
-| G0–G1 | Capture existing task, policy and run fixtures. Replay a rolling DAG, durable timer and uncertain operation without live writes. Revert to the original writer if results diverge |
+| G0–G1 | Capture existing task, policy and run fixtures. Replay a rolling DAG, durable timer and uncertain operation without live writes. Restore the verified offline release if results diverge |
 | G2 | Exercise equivalent dashboard controls, stale state, emergency stop acknowledgments and decision explanations across styles. Restore the prior view without changing execution |
 | G3 | Race reservations and substitute supervisors, revoke device access and verify four notification priorities. Freeze assignments before restoring a single owner |
 | G4 | Run the [21-day scenario](supervision.md#a-21-day-acceptance-exercise) under virtual time. Test transfer, retries, independent review and recovery. Fence affected work before switching adapters |

@@ -16,9 +16,6 @@ coverage/
 .build/
 .swiftpm/
 
-# Pinned third-party binaries fetched by `pnpm --filter @diwan/desktop vendor` (apps/desktop/src/vendor/manifest.ts).
-apps/desktop/vendor/
-
 # Packaged desktop app (electron-builder output).
 apps/desktop/release/
 
@@ -31,5 +28,4 @@ apps/desktop/release/
 # Default output of go build ./cmd/appnode from node/.
 /node/appnode
 /node/appnode.exe
-# Checksum-verified local copy of Temporal used for the OpenTelemetry compatibility patch.
-/node/.patched/
+/target/

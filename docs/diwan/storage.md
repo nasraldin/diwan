@@ -49,9 +49,10 @@ Each persistent type declares its owner, schema version, scope, classification, 
 | Identity | Identity service | Principals, devices and credential references, secrets separately held |
 | Organization | Membership service | Tenants, teams, grants and revisions |
 | Projects | Project core | Settings, placement and archive state |
-| Work management | Supervisor | Tasks, dependencies, plans and approvals |
+| Work management | Project core | Tasks, dependencies, plans and approvals |
 | Conversations | Messaging | Threads, branches, messages and revisions |
-| Agent runtime | Execution | Attempts, leases, checkpoints and effects |
+| Scheduling | Scheduler | Execution leases, assignments |
+| Agent runtime | Runtime | Attempts, checkpoints and effects |
 | Event journal | Project authority | Committed domain facts and causal references |
 | Knowledge | Memory service | Decisions, original evidence and permitted experience |
 | Artifacts | Object manager | Verified objects, references and versions |

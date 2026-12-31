@@ -19,14 +19,14 @@
 
 ## 3. Code
 - TypeScript strict mode; no `any` in exported APIs.
-- All external input validated with `packages/contracts` Zod schemas.
+- Validate service messages from Protobuf. Use Zod only at consumed TypeScript boundaries. Apply [ADR-0062](adr/0062-clean-cutover.md) before prior implementation plans.
 - No business logic in clients; clients render server state and call API actions.
 - Keep policy and dispatcher decisions pure. Journal effects through the workflow boundary and test crash recovery independently of the engine.
 - Every adapter implements the `AgentAdapter` interface and passes the contract test suite.
-- Logs via pino with `runId`, `taskKey`, `workflowId` fields; never log secret values.
-- **Go (the node, `node/`; DIW-952).** One module, `node`, at `node/go.mod`; the language version there is the minor of `.go-version`. Code lives in `node/cmd/<program>` and `node/internal/<area>` as the [migration plan's layout](superpowers/plans/2026-11-21-go-node-migration.md#repository-layout) names them; nothing outside the module imports it. Formatting is `gofmt` and `goimports`, enforced by the linter. Errors are returned, wrapped with `%w` and compared with `errors.Is` / `errors.As`; no `panic` for an expected failure. `pnpm check:go` runs the commands with `GOTOOLCHAIN=local`, so a missing or wrong Go fails instead of being downloaded.
+- Emit structured diagnostics with correlation IDs. Never log secrets or authorization material.
+- **Go maintenance.** Use the pinned Go module for existing live roles only. Keep dependencies unpatched and run the race suite. New core behavior belongs in Rust.
 - **The database (`node/internal/store`; DIW-955).** A schema change is a new file `NNNN_name.sql` in `node/internal/store/migrations`, the next number; a shipped migration is never edited (its checksum is recorded, and an edited one stops the node). Tests that need PostgreSQL use `node/internal/store/pgtest`, which downloads PostgreSQL 18 once into the user's cache folder and fails, never skips, when it cannot. docs/architecture/data.md names the latest migration (the governance check).
-- **The schema (`proto/`; DIW-953).** One package per area and version, `app.<area>.v1`, in `proto/app/<area>/v1/`; no name carries the product name (ADR-0022). Every string field declares a `(buf.validate.field).string` rule (a test in `node/internal/api` fails otherwise), and every method's request is checked against its rules before the handler runs. Every method declares who may call it, `(app.options.v1.access)` (public, session or owner; step-up; rate-limited), and the API refuses a method without one to everyone (DIW-958); errors leave as the stable `ApiErrorCode` with an `ApiError` detail. Generated code is committed and never edited: `pnpm proto` regenerates Go, TypeScript, Swift and OpenAPI; `pnpm check:proto` fails when any of it is stale or when the schema breaks what `main` published. `buf/validate` is protovalidate's, vendored (`proto/buf/validate/README.md`). Until `packages/contracts` is retired, the JSON is exactly what it writes: the rules are in `proto/AGENTS.md`, and `node/internal/schema` (Go) and `toContractJson` (TypeScript) write it (DIW-954).
+- **The schema.** Validate each external field and method in `proto/`. Regenerate clients with `pnpm proto` and verify them with `pnpm check:proto`. Test rejection of obsolete peers.
 
 ## 4. UI & i18n
 - Reuse semantic components and tokens under the [workspace style contract](diwan/workspaces.md). Existing packages remain the beta renderer baseline.

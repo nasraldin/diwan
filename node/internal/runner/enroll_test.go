@@ -3,7 +3,6 @@ package runner
 import (
 	"context"
 	"crypto/ed25519"
-	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -14,15 +13,18 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/google/uuid"
 
 	domainv1 "node/internal/gen/app/domain/v1"
+	runnersv1 "node/internal/gen/app/runners/v1"
+	"node/internal/gen/app/runners/v1/runnersv1connect"
 	"node/internal/runner/channel"
 	"node/internal/runner/home"
 	"node/internal/runner/identity"
 	"node/internal/runner/keystore"
 	"node/internal/runner/transport"
-	"node/internal/schema"
 )
 
 const goodToken = "dwe_" + "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ" // 43 characters after the prefix
@@ -38,38 +40,35 @@ func fileStores(t *testing.T) *KeyStores {
 	}
 }
 
-// enrolServer answers POST /v1/runners like the server: 201 with the runner, or the given problem.
 type enrolServer struct {
 	*httptest.Server
+	runnersv1connect.UnimplementedRunnerServiceHandler
 	requests atomic.Int32
-	last     map[string]string
-	status   int
-	problem  string
+	last     *runnersv1.EnrollRunnerRequest
+	problem  error
 	runnerID string
+}
+
+func (s *enrolServer) EnrollRunner(_ context.Context, req *runnersv1.EnrollRunnerRequest) (*runnersv1.EnrollRunnerResponse, error) {
+	s.requests.Add(1)
+	s.last = req
+	if s.problem != nil {
+		return nil, s.problem
+	}
+	return &runnersv1.EnrollRunnerResponse{Runner: &domainv1.Runner{
+		Id: s.runnerID, Name: req.Name, Os: req.Os, HomeFolder: channel.DefaultHomeFolder,
+		MaxConcurrency: 2, State: "offline",
+	}}, nil
 }
 
 func newEnrolServer(t *testing.T) *enrolServer {
 	t.Helper()
-	s := &enrolServer{status: http.StatusCreated, runnerID: uuid.NewString()}
-	s.Server = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		s.requests.Add(1)
-		data, _ := io.ReadAll(r.Body)
-		_ = json.Unmarshal(data, &s.last)
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(s.status)
-		if s.status != http.StatusCreated {
-			_, _ = io.WriteString(w, `{"code":"`+s.problem+`"}`)
-			return
-		}
-		runner, err := schema.MarshalJSON(&domainv1.Runner{
-			Id: s.runnerID, Name: s.last["name"], Os: s.last["os"], HomeFolder: channel.DefaultHomeFolder,
-			MaxConcurrency: 2, State: "offline",
-		})
-		if err != nil {
-			t.Error(err)
-		}
-		_, _ = w.Write(runner)
-	}))
+	s := &enrolServer{runnerID: uuid.NewString()}
+	rpc := connect.NewServer()
+	runnersv1connect.RegisterRunnerServiceHandler(rpc, s)
+	mux := http.NewServeMux()
+	connecthttp.Mount(mux, rpc)
+	s.Server = httptest.NewServer(mux)
 	t.Cleanup(s.Close)
 	return s
 }
@@ -95,10 +94,10 @@ func TestEnrolmentRegistersTheMachineAndKeepsItsKeyBeforeItsMachineFile(t *testi
 		t.Errorf("runner id = %s", enrolled.Runner.Id)
 	}
 	// What the server was sent.
-	if server.last["token"] != goodToken || server.last["name"] != "MacBook" || server.last["os"] != CurrentOS() {
-		t.Errorf("request = %v", server.last)
+	if server.last.Token != goodToken || server.last.Name != "MacBook" || server.last.Os != CurrentOS() {
+		t.Error("incorrect enrollment request")
 	}
-	public, err := channel.DecodeEd25519PublicKey(server.last["publicKey"])
+	public, err := channel.DecodeEd25519PublicKey(server.last.PublicKey)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -193,7 +192,7 @@ func TestEnrolmentRefusesATokenThatIsNotOneBeforeSendingIt(t *testing.T) {
 	for _, token := range []string{"", "abc", "dwe_short", goodToken + "x", "xyz_" + goodToken[4:], strings.Replace(goodToken, "a", "!", 1)} {
 		_, err := Enroll(context.Background(), EnrollOptions{ServerURL: server.URL, Token: token, Home: folder, KeyStores: fileStores(t), Tailnet: noTailnet})
 		var refused *EnrollmentError
-		if !errors.As(err, &refused) || refused.Status != 0 || !strings.Contains(refused.Message, "dwe_") {
+		if !errors.As(err, &refused) || refused.Code != 0 || !strings.Contains(refused.Message, "dwe_") {
 			t.Errorf("%q: err = %v", token, err)
 		}
 	}
@@ -225,7 +224,7 @@ func TestEnrolmentRefusesAFolderThatAlreadyBelongsToARunner(t *testing.T) {
 
 func TestAServerThatRefusesLeavesNoKeyAndNoMachineFile(t *testing.T) {
 	server := newEnrolServer(t)
-	server.status, server.problem = http.StatusUnauthorized, "enrollment_invalid"
+	server.problem = connect.NewError(connect.CodeUnauthenticated, "enrollment_invalid")
 	folder := filepath.Join(t.TempDir(), "Home")
 	stores := fileStores(t)
 	identityDir := t.TempDir()
@@ -233,7 +232,7 @@ func TestAServerThatRefusesLeavesNoKeyAndNoMachineFile(t *testing.T) {
 
 	_, err := Enroll(context.Background(), EnrollOptions{ServerURL: server.URL, Token: goodToken, Home: folder, KeyStores: stores, Tailnet: noTailnet})
 	var refused *EnrollmentError
-	if !errors.As(err, &refused) || refused.Status != 401 || !strings.Contains(refused.Message, "enrollment_invalid") {
+	if !errors.As(err, &refused) || refused.Code != connect.CodeUnauthenticated || !strings.Contains(refused.Message, "enrollment_invalid") {
 		t.Fatalf("err = %v", err)
 	}
 	if machineFileExists(folder) {
@@ -275,11 +274,8 @@ func TestCancelledEnrollmentClearsTheProvisionalIdentity(t *testing.T) {
 }
 
 func TestAServerAnswerThatIsNotARunnerIsRefused(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusCreated)
-		_, _ = io.WriteString(w, `{"id":"not-a-uuid"}`)
-	}))
-	defer server.Close()
+	server := newEnrolServer(t)
+	server.runnerID = "not-a-uuid"
 	folder := filepath.Join(t.TempDir(), "Home")
 	if _, err := Enroll(context.Background(), EnrollOptions{ServerURL: server.URL, Token: goodToken, Home: folder, KeyStores: fileStores(t), Tailnet: noTailnet}); err == nil {
 		t.Fatal("an answer that is not a runner was accepted")
@@ -319,12 +315,12 @@ func TestTheEnrolmentTokenIsNotSentWhereARedirectPoints(t *testing.T) {
 	elsewhere := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { reached.Store(true) }))
 	defer elsewhere.Close()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, elsewhere.URL+"/v1/runners", http.StatusTemporaryRedirect)
+		http.Redirect(w, r, elsewhere.URL+runnersv1connect.RunnerServiceEnrollRunnerProcedure, http.StatusTemporaryRedirect)
 	}))
 	defer server.Close()
 	_, err := Enroll(context.Background(), EnrollOptions{ServerURL: server.URL, Token: goodToken, Home: filepath.Join(t.TempDir(), "Home"), KeyStores: fileStores(t), Tailnet: noTailnet})
 	var refused *EnrollmentError
-	if !errors.As(err, &refused) || refused.Status != http.StatusTemporaryRedirect {
+	if !errors.As(err, &refused) || refused.Code == 0 {
 		t.Fatalf("err = %v", err)
 	}
 	if reached.Load() {

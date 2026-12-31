@@ -82,23 +82,44 @@ it("writes release notes only for a complete, consistently versioned package set
   const version = "1.0.1";
   const dir = join(cwd, "assets");
   mkdirSync(dir);
-  const notes = () => run(cwd, "notes.mjs", version, "example/repo", dir);
+  const manifest = join(cwd, "packages.txt");
+  const notes = () => run(cwd, "notes.mjs", version, "example/repo", dir, manifest);
   assert.match(notes().stderr, /missing release packages/);
-  const names = [`app-${version}-macos-arm64.dmg`];
+  const names = [`diwan-${version}-macos-arm64.dmg`];
   for (const arch of ["x64", "arm64"]) {
     names.push(
-      `app-${version}-windows-${arch}-setup.exe`,
-      `app-${version}-linux-${arch === "x64" ? "x86_64" : arch}.AppImage`,
-      `app-${version}-linux-${arch === "x64" ? "amd64" : arch}.deb`,
+      `diwan-${version}-windows-${arch}-setup.exe`,
+      `diwan-${version}-linux-${arch === "x64" ? "x86_64" : arch}.AppImage`,
+      `diwan-${version}-linux-${arch === "x64" ? "amd64" : arch}.deb`,
     );
     const goArch = arch === "x64" ? "amd64" : arch;
     for (const os of ["darwin", "linux", "windows"])
       names.push(`diwan-${version}-${os}-${goArch}.${os === "windows" ? "zip" : "tar.gz"}`);
   }
-  for (const name of names) writeFileSync(join(dir, name), "fixture");
+  for (const file of ["diwan", "diwan.exe", "appnode"]) writeFileSync(join(cwd, file), "fixture");
+  for (const name of names) {
+    const out = join(dir, name);
+    if (name.endsWith(".tar.gz")) execFileSync("tar", ["-czf", out, "diwan"], { cwd });
+    else if (name.endsWith(".zip")) execFileSync("zip", ["-q", out, "diwan.exe"], { cwd });
+    else writeFileSync(out, "fixture");
+  }
   const complete = notes();
   assert.equal(complete.status, 0, complete.stderr);
   for (const name of names) assert.ok(complete.stdout.includes(name));
+  assert.deepEqual(readFileSync(manifest, "utf8").trim().split("\n").sort(), [...names].sort());
+  rmSync(manifest);
+  const stale = join(dir, "appnode-1.0.1-linux-amd64.tar.gz");
+  writeFileSync(stale, "unlisted");
+  assert.match(notes().stderr, /unexpected release file/);
+  rmSync(stale);
+  const archive = join(dir, "diwan-1.0.1-linux-amd64.tar.gz");
+  execFileSync("tar", ["-czf", archive, "diwan", "appnode"], { cwd });
+  assert.match(notes().stderr, /expected one regular file/);
+  execFileSync("tar", ["-czf", archive, "diwan", "diwan"], { cwd });
+  assert.match(notes().stderr, /expected one regular file/);
+  execFileSync("tar", ["-czf", archive, "diwan"], { cwd });
+  execFileSync("zip", ["-q", join(dir, "diwan-1.0.1-windows-arm64.zip"), "appnode"], { cwd });
+  assert.match(notes().stderr, /expected one regular file/);
   renameSync(join(dir, names[0]), join(dir, names[0].replace(version, "0.9.0")));
-  assert.match(notes().stderr, /unexpected package version/);
+  assert.match(notes().stderr, /unexpected release file or package version/);
 });

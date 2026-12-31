@@ -4,6 +4,8 @@
 
 A project should keep moving when a contributor leaves, a laptop sleeps or a provider fails. People choose which agents to share and how to work. Diwan owns the project record, validates every action and preserves evidence. A model can plan or advise. A person can intervene.
 
+[Clean cutover](cutover.md) · [ADR-0062](../adr/0062-clean-cutover.md) · Source ownership, removed products, test evidence and remaining release gates.
+
 [Review tracker](../../ARCHITECTURE_REVIEW_TRACKER.md) · Reviewed topics, remaining questions and qualification gates.
 
 [Cross-domain review decisions and fixtures](reviews.md)

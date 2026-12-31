@@ -29,6 +29,13 @@ func systemPaths() (Paths, error) {
 	}, nil
 }
 
+func checkPreviousService(p Paths) error {
+	return refuseExisting(
+		filepath.Join(filepath.Dir(p.Definition), "local."+previousName+".plist"),
+		filepath.Join(filepath.Dir(filepath.Dir(p.Program)), previousName, "program"),
+	)
+}
+
 func newManager(p Paths) manager { return &launchd{plist: p.Definition} }
 
 // launchd runs the node as an agent of the user's session: started at login (RunAtLoad), started

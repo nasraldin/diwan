@@ -67,13 +67,14 @@ Promotion from personal to team freezes source writes, exports a versioned proje
 | Boundary | Owns | Contract and failure behavior |
 |---|---|---|
 | Client | Navigation, input, local drafts and display cache | Send typed commands with operation ID, expected revision and scope. Reconnect from cursor or fetch a scoped snapshot on a gap. |
-| Project core | Tasks, dependencies, acceptance, approvals and evidence | Validate actor and revision. Commit change, journal event and outbox atomically. Reject stale writes. |
-| Scheduler | Assignments, leases, budgets and retry timers | Persist intent before dispatch. A successor replays outstanding work after leader change. |
+| Project core | Tasks, dependencies, plans, approvals | Validate actor and revision. Commit change, journal event and outbox atomically. Reject stale writes. |
+| Scheduler | Execution leases, assignments, retry timers | Persist intent before dispatch. A successor replays outstanding work after leader change. |
+| Runtime | Checkpoints, attempts | Create and settle under the current lease epoch. Reject late evidence. |
 | Runner | Enrollment, capabilities, local policy, resources and isolated execution | Authenticate outbound, advertise expiring availability, refuse unsupported work and report structured outcomes. |
 | Intelligence | Model routing, retrieval, profiles and proposals | No direct writes to tools or policy. Fail closed on unavailable authorization. |
 | Infrastructure adapters | Storage, queues, model APIs, tools and sandboxes | Negotiate versions and capabilities. Keep provider IDs and secrets behind adapters. |
 
-Start as modular Rust libraries plus separately restartable service, UI and runners. Modules expose version, capabilities, permissions, resource requirements, health, cancellation and cleanup. Resolve dependency cycles before activation. Lazy-load optional modules. Unload by draining jobs and releasing watchers, handles and caches. Reject incompatible extensions without failing unrelated features.
+Follow the [record writers](review-ownership.md#record-writers) for every revision. Start as modular Rust libraries plus separately restartable service, UI and runners. Modules expose version, capabilities, permissions, resource requirements, health, cancellation and cleanup. Resolve dependency cycles before activation. Lazy-load optional modules. Unload by draining jobs and releasing watchers, handles and caches. Reject incompatible extensions without failing unrelated features.
 
 ## Technology direction
 

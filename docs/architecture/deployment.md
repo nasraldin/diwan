@@ -71,8 +71,7 @@ flowchart LR
 flowchart LR
   subgraph host["Homelab or VPS: deploy/docker-compose.yaml"]
     subgraph internal["internal network, no published port"]
-      pg[("postgres<br/>diwan, temporal, temporal_visibility")]
-      temporal["temporal"]
+      pg[("postgres<br/>diwan")]
     end
     server["Go node<br/>non-root, read-only root filesystem<br/>published on 127.0.0.1:4310"]
     backup["backup<br/>nightly pg_dump sets"]
@@ -81,10 +80,9 @@ flowchart LR
   end
   ts{{"Tailscale<br/>tailscale serve (https)"}}
   desktop["Desktop app"]
-  runner["diwan-runner on each machine"]
+  runner["diwan runner on each machine"]
 
   server --> pg
-  temporal --> pg
   backup --> pg
   pg -->|waits for| prepare
   prepare --> secrets

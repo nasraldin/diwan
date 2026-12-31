@@ -55,7 +55,7 @@ stateDiagram-v2
  Committed --> Unknown: receipt lost
  Unknown --> Reconciling
  Reconciling --> Committed: effect confirmed
- Reconciling --> Pending: proven absent and permitted
+ Reconciling --> Pending: same protected key or settled absence, reauthorized
  Reconciling --> Failed: definitive failure
  Running --> Failed: definitive failure
  Pending --> Cancelled
@@ -64,13 +64,13 @@ stateDiagram-v2
 
 Pending means queued, Dispatched means sent, Accepted means received, Running means executing, Committed means durable effect and Acknowledged means receipt confirmed. A timeout, disconnect or cancellation request alone proves none of Failed, Cancelled or Committed. At-least-once delivery gives effectively-once processing only for effects with enforced deduplication or sufficient reconciliation.
 
-**Lost GitHub response.** A PR creation may succeed before the reply disappears. Look up the operation receipt and uniquely correlated target evidence. An existing matching PR completes the operation. An authoritative absence permits a bounded retry after fresh authorization. Uncertain evidence parks only this action, preserves its cost reservation and alerts the owner. Never infer absence from a failed lookup. A local fence cannot retract a request already accepted by another system.
+**Lost GitHub response.** A PR creation may succeed before the reply disappears. Look up the operation receipt and uniquely correlated target evidence. An existing matching PR completes the operation. Apply the [common effect rule](workflow-recovery.md). Retry only with an identical request under a still-valid provider key guarantee, or after authoritative absence and proof that every earlier write can no longer commit. Recheck current authority, lease and budget. Uncertain evidence parks only this action, preserves its cost reservation and alerts the owner. Never infer absence from a failed lookup. A local fence cannot retract a request already accepted by another system.
 
 ## Ahmed loses connectivity during Posta task 482
 
 ![Illustrative 32 of 50 step recovery timeline](visuals/net-recovery.svg)
 
-The example assumes a portable checkpoint with accessible artifacts, confirmed effects through step 32 and proof that step 33 has not committed. Times illustrate the sequence. The configured lease governs actual timing.
+The example assumes a portable checkpoint with accessible artifacts, confirmed effects through step 32 and proof that step 33 is absent and earlier requests can no longer commit. Times illustrate the sequence. The configured lease governs actual timing.
 
 ```mermaid
 flowchart TD

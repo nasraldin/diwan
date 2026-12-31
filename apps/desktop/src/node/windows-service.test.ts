@@ -1,3 +1,4 @@
+import { brand } from "@diwan/contracts/brand";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -15,6 +16,8 @@ it.each(["Program Files", "Program Files (x86)"])(
     vi.stubEnv("SystemRoot", "system-directory");
     const args = ["configure-desktop", "--rp-id", "localhost", "--origin", "http://localhost:4310"];
     const command = windowsServiceCommand(args, binary);
+    const script = Buffer.from(command.args[3] ?? "", "base64").toString("utf16le");
+    expect(script).toContain(`${brand.name.en}\\resources\\${brand.slug}.exe`);
     expect(command.binary).toBe(
       join("system-directory", "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
     );
@@ -25,6 +28,24 @@ it.each(["Program Files", "Program Files (x86)"])(
     expect(command.args.slice(0, 3)).toEqual(["-NoProfile", "-NonInteractive", "-EncodedCommand"]);
   },
 );
+
+it("uses the generated product folder and executable name after a rebrand", async () => {
+  vi.stubEnv("SystemRoot", "system-directory");
+  vi.doMock("@diwan/contracts/brand", () => ({
+    brand: { name: { en: "Owner's Desk" }, slug: "desk-cli" },
+  }));
+  try {
+    vi.resetModules();
+    const { windowsServiceCommand: command } = await import("./windows-service.js");
+    const script = command(["start"], "unused").args[3] ?? "";
+    expect(Buffer.from(script, "base64").toString("utf16le")).toContain(
+      "Owner''s Desk\\resources\\desk-cli.exe",
+    );
+  } finally {
+    vi.doUnmock("@diwan/contracts/brand");
+    vi.resetModules();
+  }
+});
 
 it("refuses an empty origin or a missing system directory before launching the helper", () => {
   vi.stubEnv("SystemRoot", undefined);

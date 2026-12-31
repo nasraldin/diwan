@@ -51,7 +51,7 @@ export const AccessSchema: GenMessage<Access> = /*@__PURE__*/
   messageDesc(file_app_options_v1_access, 0);
 
 /**
- * What a method needs from its caller's session (apps/server/src/auth/hook.ts, `RouteAuth`).
+ * What a method needs from its caller's session.
  *
  * @generated from enum app.options.v1.AccessKind
  */

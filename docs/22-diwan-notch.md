@@ -121,7 +121,7 @@ Device presentation preferences live in a versioned local store validated throug
 | Rendering | React + Vite, shared `packages/ui`; existing Tailwind/shadcn/Radix controls, TanStack Query for server state, Zustand for presentation |
 | Motion | SVG paths from pure geometry functions (`@diwan/notch-geometry`), driven by spring/tween scalars and finite RAF/WAAPI/CSS animation. The `motion` package (approved) provides springs |
 | Contracts | Zod schemas and OpenAPI in `packages/contracts`; stable activity, metric, attachment and preference contracts |
-| Backend | Fastify/WebSocket in `apps/server`; PostgreSQL/Drizzle for durable existing domain state; never persist pose frames as business state |
+| Backend | Consume authorized projections from the generated client. Keep transient animation frames local. |
 | Actions | Temporal activities/workflows and runner enforcement; existing action catalog and Assistant MCP tools |
 | Assistant | Existing provider adapters; planned routing/basic mode and Community local-model support; conversation continuity and source chips |
 | Foundations | `@diwan/tokens`, `@diwan/i18n`, ICU/Intl; semantic colours, logical CSS and bidi isolation |

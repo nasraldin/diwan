@@ -10,17 +10,15 @@
 # Each file belongs to the one image user that reads it:
 #   postgres-password      Postgres superuser          999 (postgres)           0400
 #   diwan-db-password      role `diwan`                10001 (server), group 999 0440
-#   temporal-db-password   role `temporal`             1000 (temporal), group 999 0440
 #   diwan-secret-key       server secret key           10001 (server)           0400
 # Group 999 is the postgres image's `postgres` group: its init script and the backup service
-# read the role passwords; nothing but the server reads the secret key.
+# read the role password; nothing but the server reads the secret key.
 set -eu
 
 DIR=${APP_SECRETS_DIR:-/secrets}
 BACKUPS=${APP_BACKUPS_DIR:-/backups}
 POSTGRES_UID=999
 SERVER_UID=10001
-TEMPORAL_UID=1000
 
 log() { echo "diwan-secrets: $*" >&2; }
 
@@ -101,7 +99,6 @@ ensure() {
   chmod 0755 "$DIR"
   write postgres-password "$POSTGRES_UID" "$POSTGRES_UID" 0400 hex_secret
   write diwan-db-password "$SERVER_UID" "$POSTGRES_UID" 0440 hex_secret
-  write temporal-db-password "$TEMPORAL_UID" "$POSTGRES_UID" 0440 hex_secret
   write diwan-secret-key "$SERVER_UID" "$SERVER_UID" 0400 base64_key
   if ! valid_key "$(cat "$DIR/diwan-secret-key")"; then
     log "diwan-secret-key is not base64 of 32 bytes; fix or remove it (deploy/README.md)"

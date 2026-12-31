@@ -39,11 +39,7 @@ body:
     attributes:
       label: Area
       options:
-        - Server (apps/server)
         - Desktop app (apps/desktop)
-        - Runner (apps/runner)
-        - Workflows (node/internal/flows)
-        - Adapters (packages/adapters)
         - Contracts, tokens or i18n (packages/*)
         - Server deploy (deploy/)
         - Docs or design

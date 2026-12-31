@@ -135,6 +135,13 @@ describe("stored settings are checked against their definition", () => {
     );
   });
 
+  it("rejects timeout grants and high-risk remote approvals", () => {
+    expect(setting({ key: "approvals.onTimeout", value: "auto" }).success).toBe(false);
+    expect(setting({ key: "approvals.remoteChannels.maxRisk", value: "high" }).success).toBe(false);
+    expect(contracts.ApprovalState.safeParse("auto_approved").success).toBe(false);
+    expect(contracts.defaultForAction("git.merge").mode).toBe("ask");
+  });
+
   it("refuses a value of the wrong type", () => {
     const result = setting({ key: "approvals.remoteChannels.maxRisk", value: "extreme" });
     expect(result.error?.issues.map((issue) => issue.message)).toContain(

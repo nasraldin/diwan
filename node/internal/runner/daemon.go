@@ -46,6 +46,10 @@ type Options struct {
 	Runs NewRuns
 	// Scan finds the tools on this machine; none are reported when nil.
 	Scan Scanner
+	// AuthorizeRun must check the current local account and destination for each attempt.
+	// No decision is cached, including across reconnects, account changes or retries.
+	AuthorizeRun   func(context.Context, channel.RunSpec) error
+	AuthorizerPath string
 	// MinBackoff and MaxBackoff are the reconnect delays; the connection's defaults when zero.
 	MinBackoff, MaxBackoff time.Duration
 }
@@ -85,6 +89,9 @@ func Start(ctx context.Context, opts Options) (*Daemon, error) {
 	}
 	if machine == nil {
 		return nil, fmt.Errorf("%s has no enrolled runner; enrol this machine first", folder.Root)
+	}
+	if opts.AuthorizerPath != "" {
+		opts.AuthorizeRun = localAuthorization(opts.AuthorizerPath, machine)
 	}
 	stores, err := daemonStores(opts, machine, folder)
 	if err != nil {
@@ -210,7 +217,7 @@ type handlers struct{ d *Daemon }
 func (h handlers) Hello(context.Context) (*channel.HelloMessage, error) {
 	d := h.d
 	return &channel.HelloMessage{
-		RunnerVersion:  d.opts.Version,
+		RunnerVersion: d.opts.Version, CanAuthorize: d.opts.AuthorizeRun != nil,
 		Name:           d.Machine.Name,
 		OS:             CurrentOS(),
 		HomeFolder:     d.Home.Root,
@@ -228,7 +235,7 @@ func (h handlers) Scan(ctx context.Context) (*channel.ScanMessage, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &channel.ScanMessage{Tools: tools}, nil
+	return &channel.ScanMessage{Tools: tools, CanAuthorize: h.d.opts.AuthorizeRun != nil}, nil
 }
 
 func (h handlers) Refused(ctx context.Context, runID string) error {
@@ -238,6 +245,10 @@ func (h handlers) Refused(ctx context.Context, runID string) error {
 func (h handlers) Command(ctx context.Context, c connection.Command) (*channel.RunnerCommandError, error) {
 	switch c.Kind {
 	case connection.KindRunStart:
+		authorize := h.d.opts.AuthorizeRun
+		if c.Spec == nil || authorize == nil || authorize(ctx, *c.Spec) != nil {
+			return &channel.RunnerCommandError{Code: "authorization_required", Message: "The machine did not authorize this account for this run."}, nil
+		}
 		return h.d.runs.Start(ctx, c.Spec)
 	case connection.KindRunSend:
 		return h.d.runs.Send(ctx, c.RunID, c.Message)

@@ -1,6 +1,4 @@
-// Workspaces (DIW-966; apps/server/src/routes/workspaces.ts), served by node/internal/workspaces.
-// Who may do what is ADR-0032: an Owner or Admin sees and makes every workspace; a Member or
-// Viewer sees the workspaces granted to them.
+// Owner workspace commands and queries.
 syntax = "proto3";
 
 package app.workspaces.v1;

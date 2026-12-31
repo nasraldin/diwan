@@ -305,7 +305,7 @@ func event(runID string, seq int64, kind string, payload map[string]any) *domain
 func (m machine) startDaemon(t *testing.T, a *agent) *runner.Daemon {
 	t.Helper()
 	d, err := runner.Start(t.Context(), runner.Options{
-		Version: "e2e", Home: m.home, KeyStores: m.stores, Runs: a.factory,
+		AuthorizeRun: func(context.Context, channel.RunSpec) error { return nil }, Version: "e2e", Home: m.home, KeyStores: m.stores, Runs: a.factory,
 		MinBackoff: 100 * time.Millisecond, MaxBackoff: 400 * time.Millisecond,
 	})
 	if err != nil {

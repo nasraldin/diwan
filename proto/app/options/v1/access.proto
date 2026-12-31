@@ -8,7 +8,7 @@ import "google/protobuf/descriptor.proto";
 
 option go_package = "node/internal/gen/app/options/v1;optionsv1";
 
-// What a method needs from its caller's session (apps/server/src/auth/hook.ts, `RouteAuth`).
+// What a method needs from its caller's session.
 enum AccessKind {
   ACCESS_KIND_UNSPECIFIED = 0;
   // Anyone: no session needed.

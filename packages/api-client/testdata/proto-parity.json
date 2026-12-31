@@ -102,6 +102,7 @@
     "validation.runnerPublicKey",
     "validation.runnerToolStatus",
     "validation.runRefusedAtCapacity",
+    "validation.runRefusedAuthorizationRequired",
     "validation.runRefusedUnknownAdapter",
     "validation.runRefusedUnknownRun",
     "validation.runRefusedInvalidRun",

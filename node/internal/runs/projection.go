@@ -76,27 +76,14 @@ func ToMicroUSD(usd float64) int64 {
 	return int64(math.Round(usd * microPerDollar))
 }
 
-// UnpricedLegacyUsage reads an older runner's Codex usage (`costUsd: 0, exact: false`, meaning
-// "no price") as unpriced, so a runner that is not updated yet never shows $0.00. Anything else
-// is returned as it was.
-func UnpricedLegacyUsage(adapter string, event *Event) *Event {
-	if event.Type != "usage" || adapter != "codex" || !event.CostUSDSet || event.CostUSD != 0 || event.Exact {
-		return event
-	}
-	next := *event
-	next.CostUSDSet = false
-	next.CostUSD = 0
-	return &next
-}
-
 // IsEnded reports whether state is a state nothing more happens in.
 func IsEnded(state string) bool { return Ended[state] }
 
-// Apply applies one run event (docs/04 §3.2). It is pure and idempotent: an event at or below
-// LastEventSeq changes nothing and the same progress is returned. An ended run only takes its
+// Apply applies one run event (docs/04 §3.2). It is pure and idempotent: only the next contiguous
+// event may advance the cursor. An ended run only takes its
 // checkpoint and usage. Once a run is paused, only the machine's paused or finished changes it.
 func Apply(run *Progress, event *Event) *Progress {
-	if event.Seq <= run.LastEventSeq {
+	if event.Seq != run.LastEventSeq+1 {
 		return run
 	}
 	next := *run

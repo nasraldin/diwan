@@ -1,5 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { access, constants, readFile } from "node:fs/promises";
+import { access, constants, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { beforeAll, describe, expect, it } from "vitest";
@@ -87,8 +89,8 @@ const uncommented = (text: string): string =>
     .filter((line) => !/^\s*#/.test(line))
     .join("\n");
 
-const LONG_RUNNING = ["postgres", "temporal", "server", "backup", "temporal-ui"];
-const ONE_SHOT = ["secrets", "db-access", "temporal-schema", "temporal-namespace"];
+const LONG_RUNNING = ["postgres", "server", "backup"];
+const ONE_SHOT = ["secrets", "db-access"];
 
 beforeAll(async () => {
   compose = await readFile(`${DEPLOY}docker-compose.yaml`, "utf8");
@@ -139,7 +141,7 @@ describe("Compose deploy, read without Docker (deploy/docker-compose.yaml)", () 
     const images = lines
       .map((line) => /^\s*(?:image|x-[a-z-]+-image):\s*(?:&\S+\s+)?(\S+)$/.exec(line)?.[1] ?? line)
       .filter((image) => !image.startsWith("*"));
-    expect(images.length).toBeGreaterThanOrEqual(4);
+    expect(images).toHaveLength(2);
     // Every alias names a pinned anchor above.
     for (const line of lines) {
       const alias = /^\s*image: \*([a-z-]+)$/.exec(line)?.[1];
@@ -153,21 +155,16 @@ describe("Compose deploy, read without Docker (deploy/docker-compose.yaml)", () 
     expect(block("server")).toContain("dockerfile: deploy/server/Dockerfile");
   });
 
-  it("publishes nothing from Postgres, Temporal, the backup service or the setup steps", () => {
-    for (const name of ["postgres", "temporal", "backup", ...ONE_SHOT]) {
+  it("publishes nothing from Postgres, the backup service or the setup steps", () => {
+    for (const name of ["postgres", "backup", ...ONE_SHOT]) {
       expect(publishedPorts(block(name)), name).toEqual([]);
     }
   });
 
-  it("publishes the API and the Temporal UI on loopback unless the operator says otherwise", () => {
+  it("publishes the API on loopback unless the operator says otherwise", () => {
     expect(publishedPorts(block("server"))).toEqual([
       "${APP_PUBLISH_ADDRESS:-127.0.0.1}:${APP_PUBLISH_PORT:-4310}:4310",
     ]);
-    expect(publishedPorts(block("temporal-ui"))).toEqual([
-      "127.0.0.1:${APP_TEMPORAL_UI_PORT:-8233}:8080",
-    ]);
-    // Off unless asked for.
-    expect(block("temporal-ui")).toMatch(/^ {4}profiles: \[ui\]$/m);
     // The step that runs first refuses every-interface publishing unless it is asked for.
     expect(block("secrets")).toContain("APP_PUBLISH_ADDRESS: ${APP_PUBLISH_ADDRESS:-127.0.0.1}");
     expect(block("secrets")).toContain(
@@ -201,9 +198,9 @@ describe("Compose deploy, read without Docker (deploy/docker-compose.yaml)", () 
     },
   );
 
-  it("keeps Postgres and Temporal on a network with no route out of the host", () => {
+  it("keeps Postgres on a network with no route out of the host", () => {
     expect(compose).toMatch(/\nnetworks:\n(?: {2}#.*\n)* {2}backend:\n {4}internal: true\n/);
-    for (const name of ["postgres", "temporal", "backup", "db-access", "temporal-schema"]) {
+    for (const name of ["postgres", "backup", "db-access"]) {
       expect(block(name), name).toMatch(/^ {4}networks: \[backend\]$/m);
     }
     expect(block("secrets")).toMatch(/^ {4}network_mode: none$/m);
@@ -245,26 +242,64 @@ describe("Compose deploy, read without Docker (deploy/docker-compose.yaml)", () 
     expect(block("server")).toContain("- secrets:/run/diwan-secrets:ro");
   });
 
-  it("starts in dependency order: database, then Temporal, then its namespace, then backups", () => {
+  it("checks the database volume before starting either the server or backups", () => {
     const waits = (name: string) => dependsOn(block(name));
     expect(waits("postgres")).toContain("secrets: { condition: service_completed_successfully }");
-    expect(waits("temporal-schema")).toContain("postgres: { condition: service_healthy }");
-    expect(waits("temporal")).toContain(
-      "temporal-schema: { condition: service_completed_successfully }",
-    );
-    expect(waits("temporal-namespace")).toContain("temporal: { condition: service_healthy }");
-    expect(waits("server")).toContain("postgres: { condition: service_healthy }");
-    expect(waits("backup")).toContain(
-      "temporal-namespace: { condition: service_completed_successfully }",
-    );
-    // Backups must go on while the server is unhealthy.
+    expect(waits("db-access")).toContain("postgres: { condition: service_healthy }");
+    for (const name of ["server", "backup"]) {
+      expect(waits(name)).toContain("postgres: { condition: service_healthy }");
+      expect(waits(name)).toContain("db-access: { condition: service_completed_successfully }");
+    }
     expect(block("backup")).not.toMatch(/^ {6}server:/m);
-    // The Compose server runs the API only: no Temporal wiring yet (docs/03 §5).
-    expect(block("server")).not.toContain("TEMPORAL_ADDRESS");
   });
 
+  it.skipIf(process.platform !== "linux")(
+    "refuses unsupported volumes and never restores or prunes multi-database backups",
+    async () => {
+      const root = await mkdtemp(join(tmpdir(), "diwan-backup-"));
+      try {
+        const env = {
+          APP_BACKUPS_DIR: root,
+          APP_SECRETS_DIR: root,
+          APP_BACKUP_KEEP: "1",
+          PATH: root + ":/usr/bin:/bin",
+        };
+        const run = (script: string, action: string) =>
+          spawnSync("sh", [DEPLOY + "backup/" + script + ".sh", action], { env, encoding: "utf8" });
+        await writeFile(join(root, "postgres-password"), "fixture");
+        await writeFile(join(root, "psql"), "#!/bin/sh\necho 2\n", { mode: 0o755 });
+        for (const action of ["heal-access", "now"]) {
+          const refused = run("backup", action);
+          expect(refused.status).toBe(1);
+          expect(refused.stderr).toContain("unsupported database volume");
+        }
+        const old = "20260101T000000Z";
+        const current = "20260102T000000Z";
+        for (const name of [old, current]) {
+          const dir = join(root, name);
+          await mkdir(dir);
+          await writeFile(
+            join(dir, "MANIFEST"),
+            name === old ? "databases=diwan archives" : "databases=diwan",
+          );
+          await writeFile(join(dir, "diwan.dump"), "fixture");
+          await writeFile(join(dir, "SHA256SUMS"), "fixture");
+        }
+        await writeFile(join(root, old, "archives.dump"), "preserve");
+        expect(run("backup", "list").stdout.trim()).toBe(current);
+        expect(run("backup", "prune").status).toBe(0);
+        expect(await readFile(join(root, old, "archives.dump"), "utf8")).toBe("preserve");
+        const restore = run("restore", old);
+        expect(restore.status).toBe(1);
+        expect(restore.stderr).toContain("unsupported backup set");
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    },
+  );
+
   it("gives the long-running services that others wait for a health check", () => {
-    for (const name of ["postgres", "temporal", "backup"]) {
+    for (const name of ["postgres", "backup"]) {
       expect(block(name), name).toMatch(/^ {4}healthcheck:$/m);
     }
     expect(block("backup")).toContain('test: ["CMD", "/usr/local/bin/diwan-backup", "check"]');
@@ -315,7 +350,7 @@ describe("Compose deploy, read without Docker (deploy/docker-compose.yaml)", () 
 
   it("mounts only scripts that exist and can be run, read-only", async () => {
     const mounts = [...compose.matchAll(/^\s+- \.\/([a-z/.-]+):(\/[^:\s]+)(:ro)?$/gm)];
-    expect(mounts.length).toBeGreaterThanOrEqual(9);
+    expect(mounts).toHaveLength(5);
     for (const [, source = "", target = "", readOnly] of mounts) {
       expect(readOnly, source).toBe(":ro");
       const mode = source.endsWith(".sh") ? constants.R_OK | constants.X_OK : constants.R_OK;

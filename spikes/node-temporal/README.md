@@ -4,15 +4,7 @@ Can Temporal run inside the node's own process on a personal installation, again
 
 ## Result
 
-**It runs inside the node on all three systems.** On macOS, Ubuntu and Windows 11, in fresh virtual machines made from the e2e images, a Go program started the Temporal server as a library against the PostgreSQL it manages, started a workflow with a 30-second timer, was killed with no clean shutdown while the timer ran, was started again, and the workflow completed: the timer fired after the restart and the second activity ran after it. The same test with Temporal as a separate program also passed everywhere (one of its five Windows runs failed to start; see *Measurements*). After a clean stop no process of the node remained, on any system.
-
-**Recommendation: Temporal runs inside the node's process on a personal installation** (ADR-0026 point 6: the "inside" branch; the fallback is not needed). On every system it is one program less to install, start, supervise and stop, for about the same memory and a smaller total download (one 101–105 MB binary against 20–21 MB + 100–104 MB). The node must still treat Temporal's code as heavy: it is most of the binary (the node without it is 21 MB), and on Windows on Arm everything waits on the emulated PostgreSQL. For DIW-968 and DIW-969:
-
-1. **PostgreSQL outlives a crash of the node and is adopted on restart**: it is started with `pg_ctl`, not as a child that dies with the node, and a node that starts while it runs uses it (every restart above adopted it). So a node crash does not mean a database crash recovery.
-2. **Temporal's schema is applied by the node itself** from the schema files embedded in the server module (`go.temporal.io/server/schema`, `tools/sql`), on every start, doing nothing that is already done. No `temporal-sql-tool` is shipped. Note: `tools/sql.DoCreateDatabase` overwrites the configuration it is given (found here; the spike passes it a copy).
-3. **Connection pools sized for one machine**: 10 connections per store, 2 idle. Every PostgreSQL connection is a process (22 processes at idle here, 20–21 of them PostgreSQL).
-The original measurements used the dependency versions recorded on 22 November. The node and this spike now use the repository’s [Temporal compatibility patch](../../node/_tools/preparetemporal/README.md) and OpenTelemetry 1.47.0.
-5. **Windows on Arm**: PostgreSQL has no Arm64 build for Windows and runs its x64 build under emulation, as the desktop does today (DIW-888). It is the slowest system by far (below); the measurement should be repeated when a native build exists.
+This is a historical measurement archive. The [original implementation](https://github.com/nasraldin/diwan/blob/b8694827572393f2eb5c5f1d05147aec0ee2b7be/spikes/node-temporal/README.md) exercised embedded and separate processes. No active build, dependency or production default follows from those results. [ADR-0062](../../docs/adr/0062-clean-cutover.md) governs new work.
 
 ## Measurements
 
@@ -51,23 +43,6 @@ Between runs the numbers moved by this much: Windows cold start 18–34 s and re
 How it was measured: `probe` (in each VM) starts the node and times it from the process starting to the node's ready file (written once the worker polls). Idle: 15 s after the start, ten readings over 10 s; resident size by gopsutil (RSS on macOS and Linux, working set on Windows) summed over the node, the postmaster and its children, and temporald; on Linux also PSS from `/proc/<pid>/smaps_rollup`. The resident sum counts PostgreSQL's shared memory once per process, so it overstates; the Linux PSS shows by how much. The kill: `Process.Kill` (SIGKILL; `TerminateProcess` on Windows) 2 s after the workflow's `TimerStarted` event. Load: readings every 250 ms while 200 workflows run. Clean stop: the node's stop file, then a check that none of the process ids it had remain.
 
 The restart is faster with a separate program because the node then only reconnects: Temporal is already running. That is the one thing the separate program buys. In exchange it is one more program to start, supervise, upgrade and stop; and on Windows the two were within a few seconds in the last runs (35.4 s against 37.9 s), after 83 s against 35 s in the first.
-
-## How to rerun
-
-```sh
-(cd node && go run ./_tools/preparetemporal)
-cd spikes/node-temporal
-go test ./... && go build -o .build/ ./cmd/...
-# on this machine (macOS or Linux):
-.build/probe --bin .build --work /tmp/nt --timer 30s --load 200
-.build/probe --bin .build --work /tmp/nt-ext --mode external
-# in fresh VMs of each system (the e2e images of `pnpm e2e`; see scripts/e2e):
-node vm.mjs                # or: node vm.mjs linux | macos | windows
-```
-
-`vm.mjs` cross-compiles the programs, downloads the PostgreSQL archive once (the guest checks its SHA-256 again), copies both in, runs the probe in each mode, writes `results/`, and deletes the VM. `PROBE_ARGS` changes the probe's flags; `E2E_KEEP=1` keeps the VM.
-
-The programs: `node` (PostgreSQL, Temporal inside, the worker), `nodeworker` (the same without Temporal: the separate-program mode), `temporald` (Temporal alone), `probe` (the test). PostgreSQL listens on 127.0.0.1 only with SCRAM authentication and a random password in a file only the node's user can read; Temporal's services bind 127.0.0.1.
 
 ## Not run, and why
 

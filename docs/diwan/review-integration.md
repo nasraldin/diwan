@@ -22,7 +22,7 @@ A simultaneous rewrite would remove legacy names quickly but make regressions ha
 | Core release versus later project modules | Preserve [ADR-0031 scope](../adr/0031-release-1-scope.md). A reviewed module can remain unscheduled. | Test the core with optional tools removed |
 | Five retry descriptors can multiply attempts | One mission budget with bounded sublimits. Never recursively reset retries. | Simulate nested failures and count external effects |
 | Tracker and platform plan both use P numbers | Use review P IDs only inside this review series. Join other records by FR, R and DIW identifiers. | Verify all review links |
-| Missing Rust workspace at baseline | The new crate map is a proposal for implementation. No Cargo manifest is required in a documentation change. | G1 build and dependency checks |
+| Rust workspace | A dependency-free domain library enforces decision semantics. Additional packages need consumers. | G1 integration and dependency checks |
 | Artifact distribution and managed graph packaging | Object manager owns tenant-scoped immutable manifests. Use local managed objects or configured object storage. Package binaries separately from data. Permit only verified, approved payloads. | DIW-876 retains version, offline bundle and redistribution checks. Without clearance use an operator-supplied component, remote endpoint or explicit lightweight plan. |
 
 ## Proposed dependency direction
@@ -90,8 +90,8 @@ Repeat after restoring an older snapshot. Reapply revocations and tombstones, re
 | Gate | Prerequisite | Accountable domain and deliverable | Stop or reverse |
 |---|---|---|---|
 | G0 | DIW-1016 | Maintainer and performance owner capture beta fixtures including DIW-1017 | Retain signed baseline and restore set |
-| G1 | G0 | Core and storage owners prove Rust reader parity, graph adapters, offline replay | Return reads to Go |
-| G2 | G0 and stable projections | Client owners compare GPUI and web, styles, accessibility and streaming | Reset layout and revert compatible reader |
+| G1 | G0 | Core and storage owners prove Rust reader parity, graph adapters, offline replay | Stop and recover the verified release |
+| G2 | G0 and stable projections | Client owners compare GPUI and web, styles, accessibility and streaming | Reset to the trusted layout |
 | G3 | G1 | Identity and supervisor owners prove memberships, ledger and leadership | Drain assignments and fence writers |
 | G4 | G3 | Runtime owner verifies model transfer, effects and isolation | Pin last valid adapter and recover verified checkpoint |
 | G5 | G3 | Knowledge owner verifies scoped retrieval, deletion and rebuild | Stop retrieval and rebuild projection |
@@ -163,13 +163,13 @@ _Which choices still depend on trials or redistribution terms?_
 
 _What may each crate or package import?_
 
-**Workspace owners.** Keep the existing pnpm workspace for web and generated clients. Introduce a root Cargo workspace at G1 with domain, application, ports, adapters and host boundaries. Start with a minimal read slice parallel to node/internal. Generate wire bindings from proto once.
+**Workspace owners.** Keep the existing pnpm workspace for web and generated clients. The root Cargo workspace starts with one domain crate. Add adapters and hosts only with verified consumers. Generate wire bindings from proto once.
 
 **Registry links.** [DIST-03 platform target](distribution-registry.md) · [EXT-27 extension dependency](extension-registry.md).
 
 **Fixture fields.** package, import direction, enabled features, build target.
 
-**Failure and recovery.** Reject reverse imports and feature combinations that pull UI or vendor SDKs into the domain. Revert a failing comparison by switching reads back to the existing implementation. Do not maintain parallel writers.
+**Failure and recovery.** Reject reverse imports and feature combinations that pull UI or vendor SDKs into the domain. Run comparisons offline and reject promotion on a mismatch. Do not maintain parallel writers.
 
 **Acceptance.** Build a vertical slice and reject forbidden dependency edges. Use Cargo metadata and package import checks. Build the headless graph without desktop dependencies and demonstrate that an intentionally forbidden edge fails.
 

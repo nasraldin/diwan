@@ -1,3 +1,4 @@
+import { fixtureRpc } from "../test/fixture-rpc.js";
 import { execFile, execFileSync, spawn } from "node:child_process";
 import { createHmac } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
@@ -7,7 +8,8 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { CreateOwnerResult, RunnerList, TotpEnrolment } from "@diwan/contracts";
+import { Created, SignedIn } from "@diwan/api-client/desktop";
+import { RunnerList, TotpEnrolment } from "@diwan/contracts";
 import { catalogs } from "@diwan/i18n";
 import { type ElectronApplication, type Locator, type Page, _electron } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -320,28 +322,26 @@ async function provisionOwnerAndWorkspace(
 ): Promise<{ serverUrl: string; recoveryCode: string; accessToken: string }> {
   await page.evaluate(() => (globalThis as unknown as AppWindow).app.connection.useThisMac());
   const serverUrl = await waitNodeReady(page);
-  const created = await fetch(`${serverUrl}/v1/owner`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ ...OWNER, setupCode: null }),
+  const created = await fixtureRpc(serverUrl, "createOwner", {
+    body: { ...OWNER, setupCode: null },
   });
   expect(created.status).toBe(201);
-  const createdJson = CreateOwnerResult.parse(await created.json());
+  const createdJson = Created.parse(created.body);
   const recoveryCode = createdJson.recoveryCodes.codes[0];
   if (recoveryCode === undefined) throw new Error("The node did not issue a recovery code");
-  const workspace = await fetch(`${serverUrl}/v1/workspaces`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      authorization: `Bearer ${createdJson.tokens.accessToken}`,
+  const workspace = await fixtureRpc(
+    serverUrl,
+    "createWorkspace",
+    {
+      body: {
+        name: "Home",
+        color: "tile/indigo",
+        icon: "Home",
+        defaultPresetId: "balanced",
+      },
     },
-    body: JSON.stringify({
-      name: "Home",
-      color: "tile/indigo",
-      icon: "Home",
-      defaultPresetId: "balanced",
-    }),
-  });
+    createdJson.tokens.accessToken,
+  );
   expect(workspace.status).toBe(201);
   return { serverUrl, recoveryCode, accessToken: createdJson.tokens.accessToken };
 }
@@ -527,8 +527,8 @@ describe("first run & sign-in", () => {
       );
       await breached.waitFor();
       expect(await password.getAttribute("aria-invalid")).toBe("true");
-      const auth = await fetch(`${serverUrl}/v1/auth/status`);
-      expect(await auth.json()).toMatchObject({ ownerExists: false });
+      const auth = await fixtureRpc(serverUrl, "getAuthStatus");
+      expect(auth.body).toMatchObject({ ownerExists: false });
 
       await password.fill(OWNER.password);
       await confirmation.fill(OWNER.password);
@@ -668,8 +668,8 @@ describe("first run & sign-in", () => {
       await rename(config, join(program, "node.json.previous"));
       await retry.click();
       const address = await waitNodeReady(page);
-      const health = await fetch(new URL("/v1/health", address));
-      expect(await health.json()).toMatchObject({ status: "ok", database: "up" });
+      const health = await fixtureRpc(address, "getHealth");
+      expect(health.body).toMatchObject({ status: "ok", database: "up" });
       expect(await readFile(join(program, "node.json.previous"), "utf8")).toBe(rejectedConfig);
 
       await create.click();
@@ -766,11 +766,9 @@ describe("first run & sign-in", () => {
       });
 
       const runners = async () => {
-        const response = await fetch(`${serverUrl}/v1/runners`, {
-          headers: { authorization: `Bearer ${accessToken}` },
-        });
+        const response = await fixtureRpc(serverUrl, "listRunners", {}, accessToken);
         expect(response.status).toBe(200);
-        return RunnerList.parse(await response.json()).runners;
+        return RunnerList.parse(response.body).runners;
       };
       const home = join(dataDir, "checklist-runner");
       const invalidHome = join(dataDir, "not-a-runner-folder");
@@ -1055,30 +1053,28 @@ describe("first run & sign-in", () => {
         async () =>
           (await (globalThis as unknown as AppWindow).app.controlPlane.getStatus()).serverUrl ?? "",
       );
-      const phone = (await (
-        await fetch(`${serverUrl}/v1/auth/sign-in/password`, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            password: OWNER.password,
-            twoStepCode: null,
-            device: { name: "Phone", platform: "ios", locale: "en" },
-            credential: null,
-          }),
-        })
-      ).json()) as { tokens: { accessToken: string }; device: { id: string } };
-      const bearer = { authorization: `Bearer ${phone.tokens.accessToken}` };
-      const { devices } = (await (
-        await fetch(`${serverUrl}/v1/devices`, { headers: bearer })
-      ).json()) as {
-        devices: { id: string; name: string }[];
-      };
+      const phone = SignedIn.parse(
+        (
+          await fixtureRpc(serverUrl, "signInWithPassword", {
+            body: {
+              password: OWNER.password,
+              twoStepCode: null,
+              device: { name: "Phone", platform: "ios", locale: "en" },
+              credential: null,
+            },
+          })
+        ).body,
+      );
+      const { devices } = (await fixtureRpc(serverUrl, "listDevices", {}, phone.tokens.accessToken))
+        .body as { devices: { id: string; name: string }[] };
       const mac = devices.find((device) => device.id !== phone.device.id);
       expect(mac).toBeDefined();
-      const revoked = await fetch(`${serverUrl}/v1/devices/${mac?.id ?? ""}/revoke`, {
-        method: "POST",
-        headers: bearer,
-      });
+      const revoked = await fixtureRpc(
+        serverUrl,
+        "revokeDevice",
+        { params: { deviceId: mac?.id ?? "" } },
+        phone.tokens.accessToken,
+      );
       expect(revoked.status).toBe(200);
 
       const dialog = page.getByRole("dialog", {
@@ -1101,8 +1097,8 @@ describe("first run & sign-in", () => {
       await expect.poll(() => page.locator(".dw-flow-host").getAttribute("inert")).not.toBeNull();
       await expect
         .poll(async () => {
-          const owner = await fetch(`${serverUrl}/v1/owner`, { headers: bearer });
-          return ((await owner.json()) as { workingHours: { days: number[] } }).workingHours.days;
+          const owner = await fixtureRpc(serverUrl, "getOwner", {}, phone.tokens.accessToken);
+          return (owner.body as { workingHours: { days: number[] } }).workingHours.days;
         })
         .toEqual([7, 1, 2, 3, 4]);
 
@@ -1367,7 +1363,7 @@ describe("first run & sign-in", () => {
     try {
       await bridge(server.page, (appBridge) => appBridge.connection.useThisMac());
       const endpoint = await waitNodeReady(server.page);
-      const authStatus = async () => (await fetch(`${endpoint}/v1/auth/status`)).json();
+      const authStatus = async () => (await fixtureRpc(endpoint, "getAuthStatus")).body;
       expect(await authStatus()).toMatchObject({ ownerExists: false });
       await close(server.app);
 

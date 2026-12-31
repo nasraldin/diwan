@@ -10,7 +10,7 @@ ARG RUNTIME_IMAGE=debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f586
 FROM ${GO_IMAGE} AS build
 WORKDIR /src
 COPY node/ ./
-RUN go run ./_tools/preparetemporal && go mod download
+RUN go mod download
 ARG VERSION=dev
 RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /out/diwan ./cmd/appnode
 

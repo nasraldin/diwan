@@ -104,41 +104,24 @@ export function releaseNotes(text, version, repo, assets) {
   return `${lines.join("\n")}\n`;
 }
 
-export function missingReleaseAssets(assets) {
-  const names = new Set(assets.map(({ platform, arch }) => `${platform} ${arch}`));
-  const multiArch = [
-    "Windows",
-    "Linux (AppImage)",
-    "Linux (.deb)",
-    "Node (macOS)",
-    "Node (Linux)",
-    "Node (Windows)",
-  ];
-  return [
-    "macOS arm64",
-    ...multiArch.flatMap((platform) => [`${platform} x64`, `${platform} arm64`]),
-  ].filter((name) => !names.has(name));
-}
-
-/** What a release file is for, from its name; null for anything that is not a package. */
-export function assetFor(name) {
-  const cli = RegExp.escape(brand.slug);
-  const patterns = [
-    [/-macos-(arm64|x64)\.dmg$/, "macOS"],
-    [/-windows-(arm64|x64)-setup\.exe$/, "Windows"],
-    [/-linux-(arm64|x86_64)\.AppImage$/, "Linux (AppImage)"],
-    [/-linux-(arm64|amd64)\.deb$/, "Linux (.deb)"],
-    // The node, the headless service (DIW-970): one archive per system and CPU.
-    [new RegExp(String.raw`^${cli}-[^/]+-darwin-(arm64|amd64)\.tar\.gz$`), "Node (macOS)"],
-    [new RegExp(String.raw`^${cli}-[^/]+-linux-(arm64|amd64)\.tar\.gz$`), "Node (Linux)"],
-    [new RegExp(String.raw`^${cli}-[^/]+-windows-(arm64|amd64)\.zip$`), "Node (Windows)"],
-  ];
-  for (const [pattern, platform] of patterns) {
-    const match = pattern.exec(name);
-    // x86_64 (AppImage) and amd64 (.deb) are electron-builder's names for x64 in those formats.
-    if (match !== null) {
-      return { name, platform, arch: ["x86_64", "amd64"].includes(match[1]) ? "x64" : match[1] };
-    }
+/** The only desktop installers and CLI archives published for a release. */
+export function releaseAssets(version) {
+  if (!SEMVER.test(version) && !BETA_VERSION.test(version))
+    throw new Error("invalid release version");
+  if (!/^[a-z][a-z0-9-]*$/.test(brand.slug)) throw new Error("invalid release slug");
+  const prefix = `${brand.slug}-${version}-`;
+  const assets = [{ name: prefix + "macos-arm64.dmg", platform: "macOS", arch: "arm64" }];
+  for (const arch of ["arm64", "x64"]) {
+    const goArch = arch === "x64" ? "amd64" : arch;
+    const imageArch = arch === "x64" ? "x86_64" : arch;
+    assets.push(
+      { name: prefix + `windows-${arch}-setup.exe`, platform: "Windows", arch },
+      { name: prefix + `linux-${imageArch}.AppImage`, platform: "Linux (AppImage)", arch },
+      { name: prefix + `linux-${goArch}.deb`, platform: "Linux (.deb)", arch },
+      { name: prefix + `darwin-${goArch}.tar.gz`, platform: "Node (macOS)", arch },
+      { name: prefix + `windows-${goArch}.zip`, platform: "Node (Windows)", arch },
+      { name: prefix + `linux-${goArch}.tar.gz`, platform: "Node (Linux)", arch },
+    );
   }
-  return null;
+  return assets;
 }

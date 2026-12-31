@@ -2836,6 +2836,13 @@
       "expected": "This machine is already running as many agents as it can. Try again when one finishes."
     },
     {
+      "id": "en validation.runRefusedAuthorizationRequired",
+      "locale": "en-GB",
+      "message": "This machine hasn’t authorized that account for this run. Check local consent and account access.",
+      "args": {},
+      "expected": "This machine hasn’t authorized that account for this run. Check local consent and account access."
+    },
+    {
       "id": "en validation.runRefusedUnknownAdapter",
       "locale": "en-GB",
       "message": "This agent isn’t set up on that machine.",
@@ -3667,13 +3674,6 @@
       "expected": "Database"
     },
     {
-      "id": "en controlPlane.component.temporal",
-      "locale": "en-GB",
-      "message": "Workflow engine",
-      "args": {},
-      "expected": "Workflow engine"
-    },
-    {
       "id": "en controlPlane.component.server",
       "locale": "en-GB",
       "message": "{brand} server",
@@ -3688,6 +3688,15 @@
       "message": "Try again",
       "args": {},
       "expected": "Try again"
+    },
+    {
+      "id": "en controlPlane.error.install_blocked",
+      "locale": "en-GB",
+      "message": "A previous {brand} installation may still be present. Stop it and verify a separate backup of the data and credentials before following the clean install guide.",
+      "args": {
+        "brand": "Diwan"
+      },
+      "expected": "A previous Diwan installation may still be present. Stop it and verify a separate backup of the data and credentials before following the clean install guide."
     },
     {
       "id": "en controlPlane.error.data_dir_locked",
@@ -29519,13 +29528,6 @@
       "expected": "Database"
     },
     {
-      "id": "en systemRound.resourceHelp.temporal",
-      "locale": "en-GB",
-      "message": "Workflows",
-      "args": {},
-      "expected": "Workflows"
-    },
-    {
       "id": "en systemRound.resourceHelp.neo4j",
       "locale": "en-GB",
       "message": "Linked memory",
@@ -34832,6 +34834,20 @@
       "expected": "Your first command"
     },
     {
+      "id": "en site.buildCli",
+      "locale": "en-GB",
+      "message": "Build the CLI",
+      "args": {},
+      "expected": "Build the CLI"
+    },
+    {
+      "id": "en site.cliBuildSteps",
+      "locale": "en-GB",
+      "message": "From the repository root, build with the pinned Go toolchain. Add the dist/cli directory to PATH.",
+      "args": {},
+      "expected": "From the repository root, build with the pinned Go toolchain. Add the dist/cli directory to PATH."
+    },
+    {
       "id": "en site.getBinary",
       "locale": "en-GB",
       "message": "Choose your system and processor. Extract the archive and put the executable in a directory on your command search path.",
@@ -38374,6 +38390,13 @@
       "expected": "يشغّل هذا الجهاز أقصى عدد ممكن من الوكلاء. حاول مرة أخرى بعد أن ينتهي أحدهم."
     },
     {
+      "id": "ar validation.runRefusedAuthorizationRequired",
+      "locale": "ar-u-nu-latn",
+      "message": "لم يأذن هذا الجهاز باستخدام الحساب لهذا التشغيل. تحقّق من الموافقة المحلية وصلاحيات الحساب.",
+      "args": {},
+      "expected": "لم يأذن هذا الجهاز باستخدام الحساب لهذا التشغيل. تحقّق من الموافقة المحلية وصلاحيات الحساب."
+    },
+    {
       "id": "ar validation.runRefusedUnknownAdapter",
       "locale": "ar-u-nu-latn",
       "message": "هذا الوكيل غير مُعدّ على ذلك الجهاز.",
@@ -39205,13 +39228,6 @@
       "expected": "قاعدة البيانات"
     },
     {
-      "id": "ar controlPlane.component.temporal",
-      "locale": "ar-u-nu-latn",
-      "message": "محرّك سير العمل",
-      "args": {},
-      "expected": "محرّك سير العمل"
-    },
-    {
       "id": "ar controlPlane.component.server",
       "locale": "ar-u-nu-latn",
       "message": "خادم {brand}",
@@ -39226,6 +39242,15 @@
       "message": "إعادة المحاولة",
       "args": {},
       "expected": "إعادة المحاولة"
+    },
+    {
+      "id": "ar controlPlane.error.install_blocked",
+      "locale": "ar-u-nu-latn",
+      "message": "قد توجد نسخة سابقة من {brand} على هذا الجهاز. أوقفها وتحقّق من نسخة احتياطية منفصلة للبيانات وبيانات الاعتماد قبل اتّباع دليل التثبيت من جديد.",
+      "args": {
+        "brand": "ديوان"
+      },
+      "expected": "قد توجد نسخة سابقة من ديوان على هذا الجهاز. أوقفها وتحقّق من نسخة احتياطية منفصلة للبيانات وبيانات الاعتماد قبل اتّباع دليل التثبيت من جديد."
     },
     {
       "id": "ar controlPlane.error.data_dir_locked",
@@ -65057,13 +65082,6 @@
       "expected": "قاعدة البيانات"
     },
     {
-      "id": "ar systemRound.resourceHelp.temporal",
-      "locale": "ar-u-nu-latn",
-      "message": "مسارات العمل",
-      "args": {},
-      "expected": "مسارات العمل"
-    },
-    {
       "id": "ar systemRound.resourceHelp.neo4j",
       "locale": "ar-u-nu-latn",
       "message": "الذاكرة المترابطة",
@@ -70368,6 +70386,20 @@
       "message": "أول أمر",
       "args": {},
       "expected": "أول أمر"
+    },
+    {
+      "id": "ar site.buildCli",
+      "locale": "ar-u-nu-latn",
+      "message": "بناء أداة سطر الأوامر",
+      "args": {},
+      "expected": "بناء أداة سطر الأوامر"
+    },
+    {
+      "id": "ar site.cliBuildSteps",
+      "locale": "ar-u-nu-latn",
+      "message": "من جذر المستودع، استخدم أدوات البناء بالإصدار المحدّد. أضف المجلّد الذي يحتوي على الملف التنفيذي إلى مسار البحث.",
+      "args": {},
+      "expected": "من جذر المستودع، استخدم أدوات البناء بالإصدار المحدّد. أضف المجلّد الذي يحتوي على الملف التنفيذي إلى مسار البحث."
     },
     {
       "id": "ar site.getBinary",

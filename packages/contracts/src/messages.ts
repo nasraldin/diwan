@@ -38,6 +38,7 @@ export const ValidationMessage = {
   runnerToolStatus: "validation.runnerToolStatus",
   // Why a machine refused a run (RunnerCommandError codes), carried by a run_refused error.
   runRefusedAtCapacity: "validation.runRefusedAtCapacity",
+  runRefusedAuthorizationRequired: "validation.runRefusedAuthorizationRequired",
   runRefusedUnknownAdapter: "validation.runRefusedUnknownAdapter",
   runRefusedUnknownRun: "validation.runRefusedUnknownRun",
   runRefusedInvalidRun: "validation.runRefusedInvalidRun",

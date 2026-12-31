@@ -18,7 +18,7 @@ Requirement IDs (`FR-xx`) are referenced from the [roadmap](15-roadmap-and-tasks
 | FR-125 | [User-defined presentation](diwan/workspaces.md) | Default to Majlis. Install an agent-designed style in the same selector and switch during a live run without losing drafts or changing permissions | G2 |
 | FR-126 | [Replaceable modules](diwan/registries.md) | Activate and roll back compatible extensions with bounded resources | G1–G5 |
 | FR-127 | [Long sessions](diwan/performance.md) | Publish comparable startup, scale, leak and recovery evidence | G6 |
-| FR-128 | [Migration](diwan/delivery.md) | Prove compatibility and recovery before retiring a beta path | G0–G6 |
+| FR-128 | [Migration](diwan/delivery.md) | Replace each beta path once, fence old writers and prove deletion and recovery | G0–G6 |
 | FR-129 | [Installation presets](diwan/setup.md) | Offer six editable presets plus Custom. Preselect Personal Balanced and Majlis. Allow Lite with Neo4j. | G1, G2 |
 | FR-130 | [Component lifecycle](diwan/lifecycle.md) | Validate dependencies, ownership, scheduled and on-demand startup, idle drain and rollback. | G1, G5 |
 | FR-131 | [Adaptive resources](diwan/lifecycle.md) | Explain hardware recommendations and reduce optional work under pressure. | G1, G6 |
@@ -547,7 +547,7 @@ FR-136–151 refine these core behaviors. Apply the [mission exercise](diwan/sup
 - **FR-31** Approval request shows what, why (policy that triggered it), evidence, cost and risk, with actions: Approve once · Always allow here · Deny (with note) · Edit & approve.
 - **FR-32** "Always allow here" creates a scoped rule (shown before saving).
 - **FR-33** Approvals can be answered from desktop, iOS (Face ID for high-risk), web, Telegram (low/medium risk only by default), email link.
-- **FR-34** Approval timeout behaviour per policy: deny, auto, or escalate.
+- **FR-34** Expiry closes an approval without execution. Deny or escalate to a new request. Restart, replay and late responses must never grant permission.
 
 ### 2.8 Notifications
 - **FR-35** In-app notification centre (desktop panel, iOS inbox, web) with Needs you / Updates / Info, grouped per task, read state synced everywhere.
@@ -583,7 +583,7 @@ FR-136–151 refine these core behaviors. Apply the [mission exercise](diwan/sup
 
 ### 2.14 Workspace setup & machines
 - **FR-52** Workspace Overview hosts a resumable setup checklist (C1–C6) that unlocks items in order of need and becomes the workspace dashboard when complete ([S14](screens/S14-workspace-overview.md)).
-- **FR-53** Machine scan detects agent CLIs (installed, signed in), Git and helpers; a signed-in CLI is usable immediately as an implicit account.
+- **FR-53** Discover installed tools, sign-in status, Git and helpers. Before every dispatch require current owner consent, entitlement and eligibility for the selected identity, enrollment, project and destination. Scanning, reauthentication or switching accounts never grants authority.
 - **FR-54** Each machine has a Diwan home folder (default `~/Diwan`) with the layout in [17 §5](17-first-run-and-project-lifecycle.md); main clones are never modified by agents; writing agents use per-attempt worktrees for Git tasks under `.diwan/worktrees`.
 - **FR-55** Add machines with a one-time enrollment command; assign machines to workspaces.
 

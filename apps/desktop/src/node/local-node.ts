@@ -166,6 +166,10 @@ export class LocalNode {
       result = await this.waitUntilReady(deadline, result);
     }
     const health = result.health;
+    if (health?.service === "install_blocked") {
+      this.fail("install_blocked", detailOf(result, "clean installation required"));
+      return;
+    }
     if (!isReady(health)) {
       this.fail("start_timeout", detailOf(result, "the node did not answer"));
       return;
@@ -182,6 +186,10 @@ export class LocalNode {
     result: CommandResult,
     deadline: number,
   ): Promise<CommandResult | null> {
+    if (health.service === "install_blocked") {
+      this.fail("install_blocked", detailOf(result, "clean installation required"));
+      return null;
+    }
     const install = health.service === "not_installed";
     if (install || this.needsDesktopConfiguration(health)) {
       return this.configureService(install, deadline);
@@ -245,6 +253,7 @@ export class LocalNode {
     let result = previous;
     let notInstalled = 0;
     while (!isReady(result.health) && Date.now() < deadline) {
+      if (result.health?.service === "install_blocked") return result;
       await sleep(1_000);
       result = await this.run(["status"], Math.min(STATUS_MS, remainingMs(deadline)));
       if (result.health?.service === "running") {

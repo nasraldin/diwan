@@ -185,24 +185,24 @@ func TestStopsEachExactMatchRemovesRecordsWhoseProgramIsGoneLeavesOtherParts(t *
 	b, _ := spawn(t, "sleep", "part")
 	other, _ := spawn(t, "sleep", "other")
 	for _, c := range []*exec.Cmd{a, b} {
-		if _, err := WriteRecord(dir, "temporal", identify(t, c)); err != nil {
+		if _, err := WriteRecord(dir, "worker", identify(t, c)); err != nil {
 			t.Fatal(err)
 		}
 	}
 	gone := identify(t, a)
 	gone.PID, gone.StartedAt = 999_999, 1
-	writeRaw(t, dir, "temporal.999999.json", Record{Format: RecordFormat, Service: "temporal", Identity: gone})
+	writeRaw(t, dir, "worker.999999.json", Record{Format: RecordFormat, Service: "worker", Identity: gone})
 	if _, err := WriteRecord(dir, "postgres", identify(t, other)); err != nil {
 		t.Fatal(err)
 	}
-	stopped := Reap(t.Context(), dir, "temporal", argv, stopSteps)
+	stopped := Reap(t.Context(), dir, "worker", argv, stopSteps)
 	slices.Sort(stopped)
 	want := []int32{pidOf(a), pidOf(b)}
 	slices.Sort(want)
 	if !slices.Equal(stopped, want) {
 		t.Fatalf("stopped %v, want %v", stopped, want)
 	}
-	if len(RecordFiles(dir, "temporal")) != 0 || len(RecordFiles(dir, "postgres")) != 1 || !alive(t, other) {
+	if len(RecordFiles(dir, "worker")) != 0 || len(RecordFiles(dir, "postgres")) != 1 || !alive(t, other) {
 		t.Fatal("left a part's record, or touched another part")
 	}
 }

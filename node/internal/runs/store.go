@@ -198,11 +198,14 @@ func (s *Store) ApplyEvents(ctx context.Context, tx events.Executor, runID strin
 		if err != nil {
 			return nil, err
 		}
-		parsed[i] = UnpricedLegacyUsage(current.Run.GetAdapter(), item)
+		parsed[i] = item
 	}
 	progress := current.Progress
 	next := &progress
 	for _, event := range parsed {
+		if event.RunID != runID || event.Seq > next.LastEventSeq+1 {
+			return nil, errors.New("run event is out of sequence")
+		}
 		next = Apply(next, event)
 	}
 	if next == &progress {

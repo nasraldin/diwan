@@ -26,7 +26,7 @@ Distributed deployments spread replicas across zones. Integrate external Postgre
 
 ## Packaging and orchestration
 
-Qualify `diwan-server`, `diwan-runner`, `diwan-web`, `diwan-migrate`, `diwan-backup`, `diwan-tools` and `diwan-sandbox` separately. Share layers and consolidate compatible artifacts without joining privileges. Compare Distroless, Debian slim, Alpine and Scratch for qualified static builds. Test TLS roots, DNS, locale, native libraries and diagnostics. Reserve full Debian for build or explicit debug use. Use minimal non-root runtime stages, pinned digests, read-only roots and explicit writable mounts.
+Use the same `diwan` binary for server and runner roles. Qualify each role with its own privileges. Package web assets, migrations, backup tools and sandbox images separately only where deployment or isolation requires it. Compare Distroless, Debian slim, Alpine and Scratch for qualified static builds. Test TLS roots, DNS, locale, native libraries and diagnostics. Reserve full Debian for build or explicit debug use. Use minimal non-root runtime stages, pinned digests, read-only roots and explicit writable mounts.
 
 Proposed official Helm values, illustrative only. Resolve the digest and secret references in the target environment.
 
