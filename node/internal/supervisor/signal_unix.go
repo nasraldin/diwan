@@ -22,8 +22,8 @@ func signal(pid int32, sig os.Signal) bool {
 // stopChild asks a child program to stop (SIGTERM).
 func stopChild(p *os.Process) error { return p.Signal(syscall.SIGTERM) }
 
-func startInitdb(_ context.Context, cmd *exec.Cmd) (func(), error) {
+func startInitdb(_ context.Context, cmd *exec.Cmd) (func() error, error) {
 	cmd.Cancel = func() error { return stopChild(cmd.Process) }
 	cmd.WaitDelay = 5 * time.Second
-	return nil, cmd.Start()
+	return cmd.Wait, cmd.Start()
 }

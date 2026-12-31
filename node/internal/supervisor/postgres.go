@@ -369,21 +369,18 @@ func (p *Postgres) runInitdb(ctx context.Context) error {
 	}
 	defer func() { _ = logFile.Close() }()
 	cmd.Stdout, cmd.Stderr = logFile, logFile
-	closeInitdb, err := startInitdb(ictx, cmd)
+	waitInitdb, err := startInitdb(ictx, cmd)
 	if err != nil {
 		return &Failure{Code: CodeStartFailed, Service: "postgres", Detail: "cannot run initdb", Err: err}
-	}
-	if closeInitdb != nil {
-		defer closeInitdb()
 	}
 	if id, err := identifyStarted(ictx, pid32(cmd.Process.Pid), argv); err == nil {
 		_, _ = WriteRecord(p.Layout.RunDir, "initdb", id)
 		defer func() { _ = RemoveRecord(p.Layout.RunDir, "initdb", id.PID) }()
 	}
-	err = cmd.Wait()
+	err = waitInitdb()
 	switch {
 	case ctx.Err() != nil || ictx.Err() != nil:
-		return &Failure{Code: CodeStartTimeout, Service: "postgres", Detail: "initdb was stopped"}
+		return &Failure{Code: CodeStartTimeout, Service: "postgres", Detail: "initdb was stopped", Err: err}
 	case err != nil:
 		return &Failure{Code: CodeStartFailed, Service: "postgres", Detail: "initdb failed", Err: err}
 	}

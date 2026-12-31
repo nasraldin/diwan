@@ -158,6 +158,7 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- On Windows, an interrupted database setup waits for its child processes to exit so the next launch can keep the unfinished folder aside and start again ([#177](https://github.com/nasraldin/diwan/pull/177)).
 - Stopping the runner during a reconnect closes the new connection too, so shutdown can finish even if the server stops responding ([#177](https://github.com/nasraldin/diwan/pull/177)).
 - On macOS, uninstall waits for the service name to become available before removing the node. If removal fails, it keeps the service definition and program ([#177](https://github.com/nasraldin/diwan/pull/177)).
 - Starting a run now requires an absolute folder path. If the machine refuses the run, the desktop can show why ([#171](https://github.com/nasraldin/diwan/pull/171)).
