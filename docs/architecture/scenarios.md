@@ -67,11 +67,11 @@ sequenceDiagram
   participant R as diwan runner
   participant KC as Keychain
   Owner->>App: add this machine
-  App->>API: create enrollment token
+  App->>API: CreateRunnerEnrollment RPC
   API-->>App: dwe_… token (short-lived, single use)
   Owner->>R: diwan runner enroll --server URL --token dwe_…
   R->>KC: create and keep Ed25519 private key
-  R->>API: register public key with the token
+  R->>API: EnrollRunner RPC with public key and token
   Note over API: Save the runner and its update event in one transaction
   API-->>R: runner id
   API-->>App: registered runner is offline
@@ -111,7 +111,7 @@ sequenceDiagram
     R->>R: event, redact, append to outbox (fsync)
     R->>Hub: run.events batch
     Hub->>Hub: verify and lock the assignment until commit
-    Hub->>API: EventLog.append + applyRunEvent
+    Hub->>API: Commit event log and run projection together
     Hub-->>R: run.ack through highest contiguous committed sequence
     API-->>App: run.updated over the event stream
   end
@@ -120,7 +120,7 @@ sequenceDiagram
   R->>Hub: checkpoint, finished
 ```
 
-Invalid requests create no run. If the machine refuses a valid start, the API marks the run `failed` and returns HTTP 409 with a translation key for a known reason. It omits the machine’s raw text. An unreachable machine leaves a failed run and returns HTTP 502.
+Invalid requests create no run. A definitive refusal or offline machine before dispatch can fail a pending start. A timeout or disconnect after dispatch leaves the original run in `starting` until evidence arrives or the owner stops it. A late reply cannot overwrite progress or a terminal outcome. The caller follows the original run ID.
 
 ## 4. Pause and resume (built)
 
@@ -153,7 +153,7 @@ sequenceDiagram
   participant API as API server
   R->>API: hello (active runs: none)
   API->>API: pause observed missing runs. Keep unconfirmed starts held
-  Note over API: the owner can resume them. A removed machine's runs become paused (machine_revoked) and can only be stopped
+  Note over API: Only a settled pause may resume. A revoked machine allows stop only.
 ```
 
 ## 6. An agent asks a question (partial)
@@ -189,7 +189,7 @@ sequenceDiagram
   App->>WF: start (project spec)
   WF->>WF: step P1 validate name, key, folder
   WF->>Pol: decide(repo.create)
-  Pol-->>WF: mode
+  Pol-->>WF: proceed only after current authorization and required approvals
   WF->>Host: steps P2–P7 repository, first commit, protection, labels, webhooks
   WF->>R: step P8 clone into the home folder
   R-->>WF: clone ready
@@ -203,7 +203,7 @@ sequenceDiagram
   WF-->>App: project ready (D8)
 ```
 
-Each step is idempotent. A created repository is never deleted automatically. The steps `P1`–`P11` here are provisioning steps; plan tasks are written with two digits (`P01`–`P44`).
+Each external step needs an effect key and a verified outcome. Reconcile an uncertain result before retrying. A created repository is never deleted automatically. The steps `P1`–`P11` here are provisioning steps; plan tasks are written with two digits (`P01`–`P44`).
 
 ## 8. Approving a protected action (planned)
 

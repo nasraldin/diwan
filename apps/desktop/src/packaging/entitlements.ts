@@ -18,7 +18,7 @@ import { isMainApp } from "./passkeys.js";
  * Used by electron-builder.config.mjs; not part of the app (the config excludes dist/packaging).
  */
 
-export type EntitlementsFile = "jit" | "jit.adhoc" | "library-validation.adhoc" | "none";
+export type EntitlementsFile = "jit" | "jit.adhoc" | "none";
 
 export function entitlementsFor(file: string, options: { adHoc: boolean }): EntitlementsFile {
   const { adHoc } = options;

@@ -10,6 +10,7 @@ const removed = [
   "apps/server",
   "apps/runner",
   "apps/desktop/vendor",
+  "apps/desktop/build/entitlements/library-validation.adhoc.plist",
   "apps/desktop/src/vendor",
   "packages/adapters",
   "packages/policy",

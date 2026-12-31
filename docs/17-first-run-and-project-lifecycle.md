@@ -225,7 +225,7 @@ Project context (D5) is stored in Diwan **and** written to the repo as `AGENTS.m
 
 ### 6.3 Provisioning (ProjectProvisionWorkflow)
 
-Each step is an idempotent Temporal activity with its own status; the UI shows them live. Failure stops the workflow at that step with a fix-it action; **Retry** resumes from the failed step.
+Each step records durable status and an effect identity under the [workflow contract](diwan/workflow-recovery.md). Show progress and the cause of failure. Resume a failed step only when reconciliation allows it. Hold unknown outcomes to prevent duplicate repositories or writes.
 
 | # | Step | New | Import | Local |
 |---|---|---|---|---|
@@ -282,10 +282,12 @@ See [04 · Domain model](04-domain-model.md): `Owner`, `Device`, `Session`, `Cod
 - New-device sign-in → Critical notification to existing devices.
 
 ## 10. Moving Diwan from Mac to server
-1. Install server (Docker Compose) and open its URL from the desktop app.
-2. **Move to server** exports Postgres + Temporal state, imports on server, verifies counts.
-3. Runners are re-pointed automatically; the embedded control plane shuts down.
-4. Devices sign in again with their existing credentials. Passkeys keep working, because the embedded server and the remote server use the same RP ID ([ADR-0014 › RP ID](adr/0014-owner-account-and-device-sessions.md#rp-id)); only changing the RP ID would make them unusable.
+
+This is a [planned authority transfer](diwan/lifecycle.md). The beta supports [fresh server setup](../deploy/README.md). It has no automatic transfer or credential import.
+
+1. Quiesce the source and reconcile outstanding effects. Verify a backup and a complete recovery path before changing authority.
+2. Restore supported data in isolation. Verify identities, counts, revocations, deletion records and current policy before activation.
+3. Fence the old writer before activating the destination. Reauthorize runners and verify device sign-in and passkey relying-party settings at the destination. Recover offline if verification fails.
 
 ## 11. Community setup and team growth
 

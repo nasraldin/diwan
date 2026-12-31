@@ -6,7 +6,7 @@
 
 This is a breaking clean installation. Quiesce and back up a previous installation before moving it offline. Preserve the original data for recovery. Each runner requires an owner-controlled authorization program. Scans alone cannot authorize work.
 
-Local validation covered governance, generated contracts, 220 diagrams, Rust, Go lint and targeted race tests, TypeScript, English and Arabic, Swift wire tests, packaging, site and CI rules. The sandbox denied Unix socket creation for the Go and Electron suites. Full native CI, installed upgrades and independent recovery drills still require evidence.
+Initial local validation covered governance, generated contracts, 220 diagrams, Rust, Go lint and targeted race tests, TypeScript, English and Arabic, Swift wire tests, packaging, site and CI rules. The sandbox denied Unix socket creation for the Go and Electron suites. Full native CI, installed upgrades and independent recovery drills still require evidence.
 
 The first hosted audit reported six advisories across two transitive dependencies. The updated lockfile resolves minimatch 11.0.31 and its nonrecursive matcher 1.1.14. The frozen install and production audit passed locally. Removed stale npm installation permissions and the retired Mac helper exception. Check the current commit in Actions.
 
@@ -21,6 +21,10 @@ The [d7810c8 run](https://github.com/nasraldin/diwan/actions/runs/52929417866) p
 Recheck the hosted results on the latest revision before promotion. The smoke tests do not cover a complete native desktop session or deployment.
 
 [21357e5](https://github.com/nasraldin/diwan/actions/runs/52933178530) passed Verify, scanners, the Apple client, all desktop builds and the 12 Compose checks. The live shell exposed two fixture assumptions. Match the command line separately from the Bash activity summary. Wait for terminal success before leaving the usage scenarios so cleanup cannot race completion. Three local race runs confirmed the original and resumed charges, subscription estimate and empty active list with the real Go runner and test provider.
+
+The [7f1e8f5 run](https://github.com/nasraldin/diwan/actions/runs/52938004439) passed Verify, Ubuntu desktop E2E (139 passed, 2 skipped), Windows desktop E2E (138 passed, 3 skipped) and the Linux and Windows installation scenarios. The macOS coverage job failed on immediate reinstall after rollback. Uninstall now stops the node, issues one bootout, and retains the property list and program until launchd confirms the label is absent. The simulated delayed, denied and unverified removal cases reproduced the defect. All four cases, including an already absent service, passed three race runs on Linux with a test overlay. The Darwin ARM64 tests compiled and Darwin lint passed. Check the native lifecycle job on the new revision.
+
+The final documentation pass removed the obsolete engine deployment diagram and corrected stale policy, packaging, automation, roadmap and coverage instructions. All 219 remaining diagrams parsed. Removed the unused library-validation plist for retired helpers and added it to the retirement check. Desktop packaging passed 36 tests with one platform skip. Desktop types and the packaging lint check passed.
 
 ## Earlier review work
 

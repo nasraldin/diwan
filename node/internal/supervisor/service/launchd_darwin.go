@@ -4,11 +4,14 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // systemPaths: the program and the data under ~/Library/Application Support/<Name>, the agent in
@@ -75,8 +78,47 @@ func (l *launchd) uninstall(ctx context.Context) error {
 	if !exists(l.plist) {
 		return errNotInstalled
 	}
-	_, _ = run(ctx, "launchctl", "bootout", l.target(ctx))
+	if err := l.stop(ctx); err != nil {
+		return err
+	}
+	if err := unloadAgent(ctx, l.target(ctx)); err != nil {
+		return fmt.Errorf("service: unload agent: %w", err)
+	}
 	return os.Remove(l.plist)
+}
+
+// A stopped agent still owns its label. Keep the plist and program until launchd
+// confirms the label is free, including when an earlier install never loaded it.
+func unloadAgent(ctx context.Context, target string) error {
+	ctx, cancel := context.WithTimeout(ctx, stateTimeout)
+	defer cancel()
+	_, bootErr := run(ctx, "launchctl", "bootout", target)
+	for {
+		_, loaded, err := printAgent(ctx, target)
+		if err != nil {
+			return errors.Join(bootErr, err)
+		}
+		if !loaded {
+			return nil
+		}
+		if bootErr != nil {
+			return bootErr
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(200 * time.Millisecond):
+		}
+	}
+}
+
+func printAgent(ctx context.Context, target string) (string, bool, error) {
+	out, err := run(ctx, "launchctl", "print", target)
+	// launchctl print returns 113 for a missing service in an existing domain.
+	if exit, ok := errors.AsType[*exec.ExitError](err); ok && exit.ExitCode() == 113 {
+		return "", false, nil
+	}
+	return out, err == nil, err
 }
 
 func (l *launchd) start(ctx context.Context) error {
@@ -103,7 +145,10 @@ func (l *launchd) state(ctx context.Context) (State, error) {
 	if !exists(l.plist) {
 		return StateNotInstalled, nil
 	}
-	out, loaded := probe(ctx, "launchctl", "print", l.target(ctx))
+	out, loaded, err := printAgent(ctx, l.target(ctx))
+	if err != nil {
+		return "", err
+	}
 	if !loaded {
 		return StateStopped, nil // installed but not loaded
 	}

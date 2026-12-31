@@ -6,7 +6,7 @@ For [knowledge graph operation](../diwan/graph.md), supervise the managed Neo4j 
 
 The [current contract](../diwan/README.md) requires one authority per project and headless operation. The Go beta runs PostgreSQL and the API during the staged Rust migration. It does not install a separate workflow service.
 
-**Status:** Proposed specification. The owner agreed the direction on 20–21 November 2026 and accepted the architecture records on 22 November. Community scope. Requirement FR-113. Decisions [ADR-0023](../adr/0023-headless-node.md), [ADR-0024](../adr/0024-go-for-the-node.md), [ADR-0025](../adr/0025-schema-first-api.md), [ADR-0026](../adr/0026-replaceable-engines.md) (accepted targets). The [task register](../15-roadmap-and-tasks.md#headless-node-go-core-and-one-api-21-november-2026) records the merged ports and the completed desktop cutover. The [migration plan](../superpowers/plans/2026-11-21-go-node-migration.md) gives the acceptance cases for DIW-948–978.
+**Status** · Community FR-113. [ADR-0023](../adr/0023-headless-node.md) and [ADR-0025](../adr/0025-schema-first-api.md) define headless operation and the service contract. [ADR-0062](../adr/0062-clean-cutover.md) supersedes the Go target and conflicting engine choices in [ADR-0024](../adr/0024-go-for-the-node.md) and [ADR-0026](../adr/0026-replaceable-engines.md). Use the [task register](../15-roadmap-and-tasks.md#headless-node-go-core-and-one-api-21-november-2026) and [migration plan](../superpowers/plans/2026-11-21-go-node-migration.md) for beta evidence. The [cutover register](../diwan/cutover.md) governs replacement.
 
 **Scope diagram:** [node architecture](../architecture/node-architecture.md).
 
@@ -85,6 +85,8 @@ If an installation in the current service namespace left a configuration, `diwan
 On a fresh node start, PostgreSQL can move to another loopback port if the chosen port is taken before it binds. The supervisor records the replacement on disk before using it. If the write fails, the previous record stays in place. In-process restarts keep the address the node has already given to the API and event listener.
 
 `diwan upgrade <program>` runs the new program's `version`, stops the service, keeps the installed program as `diwan.previous`, puts the new one in place and starts it; the upgrade is done when the node answers with the new version. When it does not, the previous program is put back and started, and the command fails saying so. If the upgrade cannot move the installed program, it restarts the service if it was running and reports the failed move. Recovery continues within its own deadline if the upgrade was cancelled or timed out. The data is never touched; the database is migrated forward by the new program as it starts. `diwan uninstall` stops and unregisters the service and removes the program; `--purge` also removes the data. `status`, `start` and `stop` ask the service manager and the node's API.
+
+On macOS, uninstall stops the node and asks launchd to remove the agent. A stopped agent can still own its label. The uninstaller keeps the property list, program and data until launchd confirms the label is absent. An error or timeout stops removal, including a requested purge. The [native lifecycle test](../../node/internal/supervisor/service/e2e/coverage-local.sh) reinstalls immediately and checks the original node identity.
 
 **Not built yet:** the node verifies the signature of an upgrade's program (today it runs it); the release signs the macOS programs, and the node will check the signature before replacing itself.
 

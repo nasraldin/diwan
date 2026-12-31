@@ -42,7 +42,7 @@ The manifest is validated against the schema in the API contract. An unknown fie
 |---|---|---|
 | Agent content | Skills, rules, commands, connectors | Compiled for each agent at run start ([09](../09-skills-and-plugins.md)) |
 | Provider | Agent adapter, execution environment, code host, notification channel, delivery target, scanner, database driver, design connector | The node calls the interface the provider implements |
-| Service | PostgreSQL, Temporal, Neo4j, the artifact store, a local model runtime | The supervisor installs, sizes, starts and watches it |
+| Service | PostgreSQL, Neo4j, the artifact store, a local model runtime | The supervisor installs, sizes, starts and watches it |
 | Tool | Processes, Resources, Licences; later the project tools | Its views and commands call its own API methods |
 
 ## What a tool can add

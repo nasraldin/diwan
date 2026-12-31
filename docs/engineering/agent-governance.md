@@ -158,9 +158,9 @@ When several agents work at once:
 - the policy file is valid and fails closed;
 - local Markdown links resolve, including in files whose names contain Arabic characters;
 - every Mermaid block starts with a known diagram type, and the [architecture index](../architecture/README.md) lists every diagram page (parsing is a separate step: `pnpm check:mermaid`, DIW-754);
-- the [data diagram](../architecture/data.md) names the latest migration in `apps/server/drizzle`;
+- the [data diagram](../architecture/data.md) names the latest migration in `node/internal/store/migrations`;
 - every platform specification links its diagram, and every platform task is complete and has a row in the [traceability map](../architecture/traceability.md);
-- the platform plan's task graph is complete and acyclic, and matches the [docs/15](../15-roadmap-and-tasks.md) backlog;
+- the [delivery gates](../diwan/delivery.md) and platform plan are acyclic, review and requirement IDs resolve, and shared records have a single writer. The retirement suite checks removed packages, engines and CI hooks;
 - no plan requires a third-party skill;
 - no tracked file holds a credential in a well-known format ([secure development §4](secure-development.md#4-controls-in-the-order-they-become-necessary)).
 

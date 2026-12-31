@@ -93,9 +93,9 @@ The opt-in file store replaces each key in one rename and removes its temporary 
 | Remote approval spoofing (Telegram/email) | Telegram bound to owner chat id; email links signed, single-use, 15-min expiry; high-risk approvals only in-app with Face ID |
 | Stolen phone | Face ID for high-risk; the server idle-locks its session (iOS after 5 min) and unlocking needs the passkey; revoke the device from any other one; Away mode can require re-auth |
 | Exposed control plane | No public ports; Tailscale only; every route except health, sign-in and first-run setup needs an owner session (§3) |
-| A web page in the owner's browser calls the local API (cross-site WebSocket hijacking, DNS rebinding) | Server refuses any `Origin` not in `APP_ALLOWED_ORIGINS` and any `Host` that is not loopback, the listen address or in `APP_ALLOWED_HOSTS` ([03 §2.1](03-architecture.md)). Embedded, Temporal's HTTP API accepts only its own loopback `Host` and the Web UI is off |
-| Another local process (an agent, a tool racing the owner on first launch) creates the owner on the embedded API over 127.0.0.1 | Embedded, the server always asks for the setup code (`requireSetupCode`); only the app window gets it, over the sender-checked IPC bridge (§3) |
-| Legacy embedded development services exposed to local processes | Earlier packaging had localhost risks. Re-evaluate actual listeners and file permissions per build. The beta desktop does not start a Temporal development server. |
+| A web page in the owner's browser calls the local API (cross-site WebSocket hijacking, DNS rebinding) | Server refuses any `Origin` not in `APP_ALLOWED_ORIGINS` and any `Host` that is not loopback, the listen address or in `APP_ALLOWED_HOSTS` ([03 §2.1](03-architecture.md)). |
+| Unauthorised owner creation | The [node](../node/internal/api/local_peer.go) distinguishes local sockets and loopback-only listeners from remote setup. A non-loopback deployment requires the setup code. Protect the local account and service endpoint during setup. |
+| Unnecessary services in the desktop release | Verify the archive manifest, node endpoint and service file permissions. Reject bundled development tools and old helper executables. |
 | Malicious dependency added by agent | `deps.add` Ask; Security review on dependency changes |
 | Supply chain of adapters/CLIs | Pinned versions per runner; contract tests before upgrade |
 | Relabelled safety controls or malicious text (custom text, imported language files) *(planned)* | Protected keys, validator (no markup, no bidi overrides, size limits), `language.change` Ask 🔒, built-in labels on remote approval buttons, audit + revert, fixed-text *Use built-in text* switch — [21 §9](21-languages-and-text.md) |
@@ -157,14 +157,12 @@ Decided in [ADR-0015](adr/0015-runner-identity-and-channel.md).
 
 ## 5. Desktop app signing
 
-Verify code signing for every executable actually shipped by the selected distribution. Preserve the historical entitlement matrix below as a compatibility reference. Re-evaluate entitlements for the native desktop before release.
+Verify all shipped executables against the [current signing rules](../apps/desktop/src/packaging/entitlements.ts). The service installs its PostgreSQL distribution separately. Review native desktop entitlements before release.
 
 | Program | Developer ID build | Ad-hoc build adds | Why |
 |---|---|---|---|
 | `Diwan.app` and its Electron helper apps | `allow-jit` | `disable-library-validation` | V8 compiles at run time; ad-hoc, the helpers and Electron Framework have no Team ID |
-| vendored Node.js | `allow-jit` | — | Without it, V8 aborts at start ("Failed to reserve virtual memory for CodeRange"); tested. It loads only system libraries |
-| Postgres programs (`postgres`, `initdb`, …) | none | `disable-library-validation` | They load the libraries in `../lib`; ad-hoc, dyld refuses them ("different Team IDs"); tested |
-| Temporal CLI, libraries, frameworks, crashpad | none | — | Go program with no JIT; system libraries only |
+| `diwan`, libraries, frameworks and crashpad | none | — | These files require no JIT entitlement |
 
 - **Ad-hoc** (default, no `CSC_NAME`): signed with no Team ID, for local builds and tests. `disable-library-validation` is the only weakening entitlement and only in this build. Gatekeeper rejects it (`spctl` says `rejected`): a copy that arrives with a download quarantine is held at launch, and once held, removing the quarantine no longer frees that copy. Remove the quarantine before the first open (`xattr -dr com.apple.quarantine Diwan.app`), or approve it in System Settings › Privacy & Security. Its Keychain access is bound to the build: each new ad-hoc build asks once for access to “Diwan Safe Storage” (the secret key, [03 §2.7a](03-architecture.md)), and the control plane waits on that prompt.
 - **Developer ID** (owner only): `CSC_NAME="Developer ID Application: … (TEAM)"`, then notarise and staple. Same entitlements without `disable-library-validation`; Gatekeeper accepts it with no quarantine steps, and Keychain access survives updates (it is bound to the Team ID). Notarisation is not wired yet (`notarize: false`); it needs the owner's Apple credentials. `CSC_NAME` is what makes it a Developer ID build: packaging refuses `CSC_LINK` (a certificate file) without `CSC_NAME`, because electron-builder would otherwise quietly sign ad-hoc.

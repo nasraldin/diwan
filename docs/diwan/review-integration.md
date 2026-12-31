@@ -95,7 +95,7 @@ Repeat after restoring an older snapshot. Reapply revocations and tombstones, re
 | G3 | G1 | Identity and supervisor owners prove memberships, ledger and leadership | Drain assignments and fence writers |
 | G4 | G3 | Runtime owner verifies model transfer, effects and isolation | Pin last valid adapter and recover verified checkpoint |
 | G5 | G3 | Knowledge owner verifies scoped retrieval, deletion and rebuild | Stop retrieval and rebuild projection |
-| G6 | G2, G4 and G5 | Independent release reviewer combines evidence across DIW-1017–1040 for in-scope features | Hold rollout or reverse cohort after data compatibility check |
+| G6 | G2, G4 and G5 | Independent release reviewer combines evidence across DIW-1017–1040 for in-scope features | Halt rollout, fence writers and restore the verified release and matching data offline |
 
 G2 and G1 can proceed concurrently after their own prerequisites. G4 and G5 can proceed concurrently after G3. Shared fixtures use simulated services until their prerequisites qualify. No gate depends on its own downstream results.
 
@@ -151,7 +151,7 @@ _Which choices still depend on trials or redistribution terms?_
 
 **Fixture fields.** component, pinned version, tested platforms, removal plan.
 
-**Failure and recovery.** Temporal versus Rust/PostgreSQL and embedded Rust/SQLite remain gated by the [workflow comparison](workflow-benchmarks.md). Hold additional dependencies without measured need. Maintain a working qualified path if a candidate fails.
+**Failure and recovery.** Require the [isolated workflow comparison](workflow-benchmarks.md#backend-experiment) before adopting an engine. If a candidate fails, stop promotion. Ship only the qualified implementation for each authority.
 
 **Acceptance.** Record measured tradeoffs, licenses and rollback decisions. Verify builds on each supported architecture and inspect the dependency inventory. Do not promote workflow candidates from a synthetic design score.
 

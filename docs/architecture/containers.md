@@ -1,6 +1,6 @@
 # Containers
 
-**Baseline reference.** See [system boundaries](../diwan/system.md) for the target Rust and GPUI deployment.
+**Running beta.** [ADR-0062](../adr/0062-clean-cutover.md) limits maintenance of the Go and Electron implementations. The [target](target-architecture.md) uses Rust and GPUI. Planned capabilities below belong to that target.
 
 > C4 level 2. The processes and stores that make up Diwan. Sources: [03 §2](../03-architecture.md#2-components), [13 §2](../13-tech-stack.md#2-repository-layout), the workspace packages and their imports.
 
@@ -35,7 +35,7 @@ flowchart LR
   cli -->|"Connect"| node
   workflows -.-> policy
   runner -- "outbound WebSocket,<br/>Ed25519 challenge (ADR-0015)" --> node
-  runner -- "spawns with an allow-listed environment" --> agent
+  runner -- "local authorization and allow-listed environment" --> agent
   runner --> home
   runner --> keychain
   agent -- "works only in its worktree" --> home
@@ -50,7 +50,7 @@ flowchart LR
 | API server | Built | Owner auth, devices and sessions, runner enrollment and channel (`RunnerHub`), runs and their events, usage per run and account (`GetUsage`), workspaces, the event stream | Projects, work items, approvals, notifications, Assistant |
 | PostgreSQL | Built | All server state, and the event log every client reads ([data](data.md)) | Platform entities (P04 and later) |
 | Workflow engine | Pending decision | No active dependency | DIW-210 requires replay and effect qualification |
-| Runner daemon | Built | Enrolls, connects, scans tools, runs agents in hardened Git worktrees, keeps a durable outbox | Skill compilation and command/path enforcement through agent hooks (DIW-402) |
+| Runner daemon | Built | Enrolls through Connect, scans tools, checks local consent on each launch, runs agents in Git worktrees and keeps a durable outbox | Skill compilation and command/path enforcement through agent hooks (DIW-402) |
 | Policy engine | Evaluator tested | Protected floors checked at admission and grant validation | Full execution hooks and team policy remain gated |
 | CLI | Built | `diwan` covers every schema method and includes offline commands | DIW-971 |
 | iOS, web and code hosts | Planned / scaffold | `packages/codehosts` is a placeholder | Phases 3 and 5 |

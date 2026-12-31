@@ -30,3 +30,5 @@ Updates are manual. Verify the release checksum, take a backup and follow the re
 - **Linux:** for the `.deb`, `sudo apt remove <package>`; for the AppImage, delete the file.
 
 Removing the desktop app keeps the local node and its database. To remove the node service as well, run its `diwan uninstall` command before removing the app. Use administrator approval on Windows. The command keeps your node data for a later installation. The runner home you chose and the desktop preferences listed above are stored separately. On macOS and Linux the app's secret key is also kept in your keychain or keyring; you can delete its entry there.
+
+On macOS, wait for `diwan uninstall` to finish before reinstalling. If macOS cannot confirm removal of the service, the command reports an error and keeps its files. Resolve the reported error before continuing. Do not delete the service definition by hand.

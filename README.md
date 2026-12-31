@@ -56,7 +56,7 @@ Phase 1 builds the foundation. The following implementations are present in sour
 
 Workspace Overview tracks setup steps C1–C3. The Board displays runs and the new-project wizard accepts a draft. Project creation and the work-item board still need backend support.
 
-Remaining work includes the rest of the Usage view (period filter, charts and budgets: DIW-507), the Assistant, mobile/web apps, notification routing and delivery, and the Notch. The Go node provides the `diwan` CLI and the Temporal engine. The code-host package is a scaffold. Automatic dispatch, provider failover and end-to-end policy/approval gates remain planned. Auth notification records/events already exist, but the general notification service does not. Use the [current workspace contract](docs/diwan/workspaces.md) for future design.
+Remaining work includes the rest of the Usage view (period filter, charts and budgets: DIW-507), the Assistant, mobile/web apps, notification routing and delivery, and the Notch. The Go node provides the `diwan` CLI. [Workflow engine selection](docs/diwan/workflow-benchmarks.md#backend-experiment) remains open. The code-host package is a scaffold. Automatic dispatch, provider failover and end-to-end policy/approval gates remain planned. Auth notification records/events already exist, but the general notification service does not. Use the [current workspace contract](docs/diwan/workspaces.md) for future design.
 
 ## Command line
 
@@ -111,7 +111,7 @@ Follow the [Compose setup and recovery guide](deploy/README.md). For standalone 
 
 ## Documentation map
 
-Start with [ADR-0033](docs/adr/0033-diwan.md) and the [current design index](docs/diwan/README.md). The numbered references below include earlier implementation contracts. Use them for compatibility and unaffected feature requirements.
+Start with [ADR-0033](docs/adr/0033-diwan.md) and the [current design index](docs/diwan/README.md). The numbered references below include earlier implementation contracts. Use them for historical evidence and unaffected feature requirements. [ADR-0062](docs/adr/0062-clean-cutover.md) governs replacement.
 
 **Installing and using the app?** Read the [user guide](docs/user-guide/README.md): install on macOS, Windows or Linux, first run and everyday use, step by step with screenshots.
 

@@ -31,7 +31,7 @@ flowchart LR
   provider["Model provider"]
 
   ui -- "B1: preload IPC, typed channels" --> mainp
-  mainp -- "B2: origin and host checks, client address rate limit,<br/>session token, Zod-validated requests" --> api
+  mainp -- "B2: origin and host checks, client address rate limit,<br/>session token, validated Connect requests" --> api
   api --> db
   runner -- "B3: Ed25519 challenge per socket,<br/>validated messages, size caps" --> api
   runner -- "B4: allow-listed environment,<br/>secrets from keychain, output redacted" --> agent
@@ -44,14 +44,14 @@ flowchart LR
 | Boundary | What crosses | Enforced today | Not yet enforced |
 |---|---|---|---|
 | B1 renderer → main | UI actions | Sandboxed renderer with context isolation and no Node integration; a typed preload API | — |
-| B2 client → server | Requests and the event stream | Origin and host checks, request limit by socket peer or explicitly trusted proxy's client address before session authentication, session tokens (hashed at rest), idle lock, step-up for credential changes, Zod validation, rate limits on sign-in and challenges | Team roles (FR-64) |
+| B2 client → server | Requests and the event stream | Origin and host checks, request limit by socket peer or explicitly trusted proxy's client address before session authentication, session tokens (hashed at rest), idle lock, step-up for credential changes, Protobuf request validation, rate limits on sign-in and challenges | Team roles (FR-64) |
 | B3 runner → server | Hello, scans, run events, command results | Ed25519 identity per runner (ADR-0015), one connection per runner, revocation, message validation, frame and field caps, run ownership (`run.refused`) | — |
-| B4 runner → agent | The prompt, secrets, the environment | Allow-listed environment, loader variables blocked, secrets redacted from everything sent or logged | Command and path rules through agent hooks (DIW-402) |
+| B4 runner → agent | The prompt, secrets, the environment | Fresh local consent before launch, allow-listed environment, loader variables blocked, secrets redacted from everything sent or logged | Command and path rules through agent hooks (DIW-402) |
 | B5 agent → repository | Files and Git metadata in the worktree | `HardenedGit`: fixed Git environment, locked settings, drivers disabled per call, changes detected after each call | Agents can still write the shared gitdir between checks; the fix is DIW-402 |
 | B6 agent → provider | Code and prompts | Outside Diwan: the owner's CLI account | — |
-| Policy on actions | Run start, push, merge | `decide()` exists and is tested | **Not called by any app**: nothing is policy-gated yet (P03, DIW-402/403) |
+| Policy on actions | Run start, push, merge | Go policy evaluator and grant checks under test. Local authorization required for each CLI attempt | Integrated policy and execution hooks (DIW-402/403) |
 
-Secrets at rest: owner secrets are encrypted with AES-256-GCM under the server secret key, which lives in the macOS Keychain (desktop) or the Compose `secrets` volume (server), never in the database. Runner and provider keys stay in each machine's keychain and never reach the server ([14 §1](../14-security-and-privacy.md#1-assets)).
+Secrets at rest: owner secrets are encrypted with AES-256-GCM under the server secret key, which lives in the macOS Keychain (desktop) or the Compose `secrets` volume (server), never in the database. Private runner and provider keys stay in each machine's keychain and never reach the server ([14 §1](../14-security-and-privacy.md#1-assets)).
 
 ## Where authorisation is enforced
 
@@ -74,9 +74,11 @@ flowchart TB
   roles -.-> wfpolicy
   session -->|"today: straight to the run routes"| hubcheck
   wfpolicy -.->|"ask"| approval
-  approval -.-> hubcheck
-  wfpolicy -.->|"auto or notify"| hubcheck
-  hubcheck --> sandbox
+  approval -.->|"Revalidate bound decision"| wfpolicy
+  wfpolicy -.->|"Authorized"| hubcheck
+  hubcheck --> consent{"Fresh local consent for this attempt?"}
+  consent -->|"Yes"| sandbox
+  consent -->|"No"| refuse["Refuse launch"]
   hubcheck -.-> runnerpolicy
   runnerpolicy -.-> sandbox
   sandbox --> agent
@@ -85,7 +87,7 @@ flowchart TB
   class roles,wfpolicy,approval,runnerpolicy planned
 ```
 
-Until the dashed parts exist, the only gate on an action is that the signed-in owner asked for it, and an agent is limited by its worktree, its environment and its own CLI's permission settings. No agent can raise a permission, because no path lets an agent write a rule ([P4](../01-vision-and-principles.md)); with policy unwired, there is also no rule that stops a permitted owner action.
+A signed-in owner can request a run against an eligible account. Before a child starts, the runner requires a local authorization decision for that attempt. Tool discovery and enrollment grant no execution rights. The [target policy](../diwan/controls.md) also requires a current scoped grant and checks at execution.
 
 ## Secrets: where each one lives
 
@@ -97,7 +99,7 @@ flowchart LR
     dk["Device key and session tokens<br/>desktop: encrypted with safeStorage"]
   end
   subgraph cp["Control plane"]
-    sk["Server secret key<br/>Mac node: Keychain, legacy file must match<br/>server: key file in the secrets volume"]
+    sk["Server secret key<br/>Mac node: Keychain<br/>server: key file in the secrets volume"]
     enc[("secrets table<br/>AES-256-GCM ciphertext")]
     hashes[("Token and device-key hashes,<br/>password hash (argon2id)")]
     hostcred["Code host credentials<br/>planned"]

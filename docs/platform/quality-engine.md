@@ -12,7 +12,7 @@ Diwan owns QA planning and coordination while using existing test frameworks as 
 
 Requirements link to plans, suites, cases, execution tasks, attempts, evidence and defects. Manual results include the authenticated tester and observed revision/environment. Automated results include framework/tool version, runner/device, timestamps, source, test configuration and artifacts. Preserve failures and retries as separate attempts. Keep passed, failed, skipped, cancelled, timed-out, not-run and unsupported outcomes distinguishable.
 
-Detect and reuse existing frameworks before adding one. Playwright is the planned default web/Electron test path; Vitest/pytest and standard report ingestion form initial adapters. Maestro/Appium and native mobile frameworks are additional supported paths after validation. Existing Jest/Cypress/Detox/Flutter/Go/Rust/JVM/.NET suites need not migrate. Security, performance, accessibility, contract, fuzz, mutation and resilience tools enter through capability adapters; do not bundle every runtime into the installer.
+Detect and reuse existing frameworks before adding one. Use Playwright for web and current Electron coverage. Verify the GPUI client with native interaction tests. Reuse Vitest, pytest and standard reports where applicable. Maestro/Appium and native mobile frameworks are additional supported paths after validation. Existing Jest/Cypress/Detox/Flutter/Go/Rust/JVM/.NET suites need not migrate. Security, performance, accessibility, contract, fuzz, mutation and resilience tools enter through capability adapters; do not bundle every runtime into the installer.
 
 ## Automation and gates
 

@@ -43,7 +43,7 @@
 | Environment | Device, OS, architecture, sandbox, workspace and provisioned tools. |
 | Execution | Logical task and run, immutable attempts, current step, budget and [checkpoint](transfer.md). |
 
-A migration keeps the agent, task and logical run. Reassignment keeps the task, records the predecessor, creates a run for the successor and never impersonates the previous agent. Map beta provider-bound runs to attempt records at the compatibility boundary. Preserve external IDs for audit.
+A migration keeps the agent, task and logical run. Reassignment keeps the task, records the predecessor, creates a run for the successor and never impersonates the previous agent. Record external provider IDs on each attempt for audit. Drain or reconcile active beta runs before [cutover](cutover.md). Reject unsupported run state and preserve the source for offline recovery.
 
 Keep independent state machines. A registered agent can be ready, dormant, draining or archived. A task can be queued, active, waiting, blocked, completed or cancelled. An attempt can start, run, pause, checkpoint, recover, transfer, finish, fail or be fenced. Provider outages and runner connectivity have separate health. One blocked attempt does not freeze the agent's inbox. Dormant agents retain metadata without a live process.
 

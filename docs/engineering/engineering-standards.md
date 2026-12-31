@@ -2,7 +2,7 @@
 
 > **Status:** adopted 11 November 2026 (PR #49). For people and agents alike, whatever tool they use. Code, git, i18n and test conventions stay in [16](../16-conventions.md); security rules are in [secure development](secure-development.md); how documents, diagrams and tasks are written is in [documentation standards](documentation-standards.md). This page sets the quality bar and the shape of a change.
 
-Diwan is in its foundation stage: nothing is released, so a wrong plan, task or design is corrected, not preserved. That freedom is for making the foundation right. It is not for building things nobody asked for.
+Diwan has beta releases. Correct wrong assumptions at their source and remove superseded implementations. Require an actual consumer before adding an abstraction.
 
 [Engineering Excellence & Zero Technical Debt](quality.md) applies to every change. Review the automated checks and record evidence for the decisions that require human judgment.
 
@@ -27,7 +27,7 @@ Build the smallest correct thing that meets the approved requirement, its securi
 - **Security boundary.** Apply [ADR-0037](../adr/0037-security.md). Require evidence for the exact provider, platform, isolation restrictions and lifecycle, including stop, revocation and cleanup.
 - **Repeat before you abstract.** Share a rule when it is truly one rule (validation, authorisation, a state transition). Two pieces of code that merely look alike stay separate: a little repetition costs less than a wrong shared abstraction.
 - **Clear ownership.** One module owns one responsibility and states its dependencies. Keep domain logic, orchestration, infrastructure, persistence, API contracts, UI and security enforcement apart ([03](../03-architecture.md)). Do not split a module into interfaces, factories and adapters that have one implementation, and do not add a service without an isolation, deployment or ownership reason.
-- **No compatibility layers for unreleased code.** Nothing is released, so change an internal interface and its callers together. Contracts that other components depend on (`packages/contracts`, the runner channel, the event log) change only when the task says so.
+- **Clean internal cutovers.** Change the interface, its callers and tests together. Reject obsolete peers, preserve source data and follow the [cutover contract](../adr/0062-clean-cutover.md#cutover-contract). Document each external support obligation explicitly.
 
 ### Before adding a dependency, package, service or layer
 

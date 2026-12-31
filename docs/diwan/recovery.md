@@ -4,7 +4,7 @@
 
 ## Baseline and gap
 
-The Compose [backup script](../../deploy/backup/backup.sh) takes sequential custom-format dumps of Diwan and both Temporal databases. Nightly default 02:30, 14 nightly and 14 labelled sets, a 26-hour freshness check, manual export, SHA-256 checksums and archive listing provide a baseline. Each dump has its own snapshot. A live set can straddle a workflow transition. Quiesce writers for a coordinated baseline. The [restore script](../../deploy/backup/restore.sh) checks sums, refuses active connections and takes a pre-restore copy. Preserve the expected digest outside the backup writer's control. The original server key must be separately recoverable for existing authentication material. See [deployment instructions](../../deploy/README.md).
+The Compose [backup script](../../deploy/backup/backup.sh) captures one consistent PostgreSQL snapshot of `diwan` in custom format. It checks the archive listing and records SHA-256 checksums. Defaults are 02:30 UTC, 14 nightly and 14 labelled sets, and a 26-hour freshness limit. Preserve older multi-database sets with their original release for isolated recovery. Stop writes before moving the service. The [restore script](../../deploy/backup/restore.sh) checks sums, refuses active connections and takes a pre-restore copy. Preserve the expected digest outside the backup writer's control. The original server key must be separately recoverable for existing authentication material. See [deployment instructions](../../deploy/README.md).
 
 A readable archive alone cannot demonstrate a working restore. Everything below describes the target. Do not infer coverage of devices, files, keys, point-in-time recovery or automatic failover from today's database sets.
 

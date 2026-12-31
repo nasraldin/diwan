@@ -20,7 +20,7 @@ Enterprise uses the same Community core and application shell. Optional commerci
 
 ## 2. Repository ownership
 
-The existing monorepo remains the Community repository. Keep `apps/server`, `apps/runner`, `apps/desktop`, `packages/contracts`, `packages/adapters`, `packages/policy`, `packages/ui`, `packages/i18n` and `packages/tokens` under their existing ownership. Empty scaffold packages remain scaffolds until their tasks are implemented.
+The Community repository owns the [Rust core](../crates/domain), [service schema](../proto), generated clients, shared presentation packages and the running beta node and desktop. Follow [ADR-0062](adr/0062-clean-cutover.md) when replacing a consumer. Retire superseded packages and their build jobs with the last caller. Introduce a package only when an implementation needs it.
 
 The expanded platform needs boundaries for supervision, environments, QA, code intelligence, database tooling, work management, sync, migration and file handling. These are logical responsibilities in the [platform requirements](02-product-requirements.md#217-community-platform-expansion), not instructions to create or rename packages now. Choose concrete package names through implementation ADRs when the contracts are ready.
 

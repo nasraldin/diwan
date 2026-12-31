@@ -41,7 +41,7 @@ stateDiagram-v2
 
 | Rule | Where |
 |---|---|
-| `handed_off`, `succeeded`, `failed` and `cancelled` are ended; no event changes an ended run | `runs.IsEnded` |
+| `handed_off`, `succeeded`, `failed` and `cancelled` are ended; late events cannot change a terminal outcome | `runs.IsEnded` |
 | Progress (`started`, `activity`, `tool_call`, `command`, `file_changed`) moves `queued`, `starting` or `waiting` to `running` | `runs.Apply` |
 | `question` moves to `waiting` and `rate_limited` to `rate_limited`, unless the run is ended or paused | `runs.Apply` |
 | `paused` sets the reason (`requested`, `runner_stopping`, `outbox_full`, `rate_limited`, `machine_lost`, `machine_revoked`) and marks the machine done; the machine's reason replaces a server-side `machine_lost` | `runs.Apply`, `node/internal/runs/reconcile.go` |
@@ -54,7 +54,7 @@ stateDiagram-v2
 | Resume preserves the checkpoint and hands off the parent. A refused child is the only retryable leaf. An uncertain child stays held. | Go run control and reconciliation |
 | `queued` exists for the planned dispatcher; nothing creates a queued run yet | `runs.Store.Create` starts at `starting` |
 
-[04 §3.2](../04-domain-model.md#32-run-state) adds the planned transitions: provider fallback from `rate_limited` to `handed_off` (DIW-213) and an automatic resume when a limit resets.
+The planned [provider handoff](scenarios.md#9-a-provider-limit-and-handoff-planned) requires reconciled effects, a fenced predecessor and a current grant. A cooldown ending cannot authorize a new attempt.
 
 ## Work item (planned)
 
@@ -67,8 +67,8 @@ stateDiagram-v2
   Review --> InProgress: changes requested
   Review --> QA: review passed
   QA --> InProgress: criteria or CI failed
-  QA --> AwaitingYou: gate = ask
-  QA --> Done: gate = auto or notify
+  QA --> AwaitingYou: protected action or approval required
+  QA --> Done: permitted non-protected action completes
   AwaitingYou --> Done: approved and merged
   AwaitingYou --> InProgress: denied with note
   Done --> [*]
@@ -95,13 +95,13 @@ Specified in [04 §3.3](../04-domain-model.md#33-approval) and [07](../07-settin
 
 ## Provider account (planned transitions)
 
-The states are in the contract (`ProviderAccountState` in `packages/contracts/src/entities/provider-account.ts`) and specified in [04 §3.4](../04-domain-model.md#34-provider-account). Today an implicit `localCli` account is created from a machine's tool scan and disabled when its machine is removed; cooling and fallback are DIW-213.
+The [provider contract](../../proto/app/domain/v1/provider_account.proto) describes account state. A signed-in CLI can appear as a candidate when its runner has a local authorizer. Losing that capability or signing out removes eligibility. Scanning cannot authorize execution or re-enable a disabled account.
 
 ```mermaid
 stateDiagram-v2
   [*] --> active: eligible candidate with device authorization gate, or account added
   active --> cooling: rate_limited, until resetAt
-  cooling --> active: reset time reached (ProviderCooldownWorkflow)
+  cooling --> active: reset reached and eligibility verified
   active --> exhausted: monthly cap reached
   exhausted --> active: new period
   active --> error: authentication failed
@@ -114,7 +114,7 @@ stateDiagram-v2
   disabled --> active: owner enables it
 ```
 
-Only an `active` account is chosen for a run or a fallback.
+An `active` account is eligible for selection. Execution still requires current authorization on the destination.
 
 ## Runner connection (built)
 
@@ -126,7 +126,8 @@ stateDiagram-v2
   Enrolled --> offline
   offline --> Authenticating: outbound WebSocket opens
   Authenticating --> offline: signature wrong or no answer
-  Authenticating --> online: welcome, then hello with tools and active runs
+  Authenticating --> online: welcome and protocol v1 hello with inventory and active runs
+  Authenticating --> offline: unsupported protocol
   online --> offline: silent for 60 s, socket closed, or server restart
   online --> Revoked: owner removes the machine
   offline --> Revoked: owner removes the machine
@@ -137,7 +138,7 @@ On `hello` the server reconciles runs ([scenario 5](scenarios.md#5-a-machine-com
 
 The offline state and its `runner.updated` event commit together. If the write fails after a disconnect, the channel sweeper retries it. A new connection supersedes a pending disconnect.
 
-When the desktop receives an offline `runner.updated` event, it reloads the machine inventory from `GET /v1/runners`. An enrolled machine stays in the response while disconnected, and a revoked machine disappears even if its event arrives after an inventory refresh.
+When the desktop receives an offline `runner.updated` event, it reloads the machine inventory through the generated `RunnerService.ListRunners` method. An enrolled machine stays in the response while disconnected, and a revoked machine disappears even if its event arrives after an inventory refresh.
 
 ## Session (built)
 
@@ -154,7 +155,7 @@ stateDiagram-v2
   Ended --> [*]
 ```
 
-A locked session answers 401 `session_locked` on owner routes and its streams close with 4423; an ended one closes them with 4401. Credential changes also need a sign-in or unlock in the last 10 minutes (step-up).
+Connect ends a locked stream with `session_locked` and an ended session with `unauthorized`. The API checks on opening and every heartbeat interval, including during continuous traffic and replay. Credential changes require recent sign-in or unlock.
 
 ## Task status (process)
 

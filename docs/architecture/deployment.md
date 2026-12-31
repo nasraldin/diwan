@@ -41,7 +41,7 @@ flowchart TB
   runner --> kc
 ```
 
-The desktop package ships `diwan` and does not contain PostgreSQL, Temporal or Node.js (DIW-975). The node downloads PostgreSQL from `repo.maven.apache.org`, verifies the pinned SHA-256 and starts PostgreSQL on the machine. The node keeps running after the app quits. Its API secret is in the keychain. The desktop encrypts the owner's session with `safeStorage`.
+The beta desktop package ships `diwan` (DIW-975). The [workflow backend](../diwan/workflow-runtime.md) remains undecided. The node downloads PostgreSQL from `repo.maven.apache.org`, verifies the pinned SHA-256 and starts PostgreSQL on the machine. The node keeps running after the app quits. Its API secret is in the keychain. The desktop encrypts the owner's session with `safeStorage`.
 
 After PostgreSQL is ready, the node keeps its loopback database address for the lifetime of the process. The API pool and the event listener reconnect to that address after a supervised database restart. A fresh node process can choose another free port before it publishes its database address.
 

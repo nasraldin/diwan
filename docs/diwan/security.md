@@ -56,7 +56,7 @@ flowchart TD
     classDef default stroke-dasharray: 4 3
 ```
 
-Use the [runner channel](../adr/0015-runner-identity-and-channel.md) as a compatibility baseline. Confirm the pairing identity and project locally. Bind a single-use enrollment to its audience and expiry. Store device keys locally, rotate on compromise and revoke old sessions on removal. No general remote shell or inbound administration port. Verify request issuer, audience, freshness, task, operation ID, signature, policy revision and current lease. Deduplicate repeats. Reject unexpected revisions or clock uncertainty that prevents validation.
+Verify the [runner identity guarantees](../adr/0015-runner-identity-and-channel.md) on the active channel. Reject unsupported peers before granting work. Confirm the pairing identity and project locally. Bind a single-use enrollment to its audience and expiry. Store device keys locally, rotate on compromise and revoke old sessions on removal. No general remote shell or inbound administration port. Verify request issuer, audience, freshness, task, operation ID, signature, policy revision and current lease. Deduplicate repeats. Reject unexpected revisions or clock uncertainty that prevents validation.
 
 The local security agent is a trusted runner component outside the workload. It creates the restricted environment, meters usage, monitors descendants and stops access on withdrawal. Keep grant storage, updates and emergency controls inaccessible to workloads. Device discovery never enrolls a tool. Show last use, live jobs, upcoming expiries, data destinations and an immediate local stop.
 

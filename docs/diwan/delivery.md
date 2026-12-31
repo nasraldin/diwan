@@ -45,7 +45,7 @@ Follow [ADR-0035](../adr/0035-installation-presets.md) and the [acceptance fixtu
 
 | Gate | Evidence and fallback |
 |---|---|
-| G0–G1 | Freeze beta policy fixtures, classify data, resolve profiles and compare shadow verdicts. Keep the verified evaluator and deny unknown operations |
+| G0–G1 | Freeze beta policy fixtures, classify data, resolve profiles and compare verdicts offline. Deny unknown operations |
 | G2 | Validate trusted controls, local stop, Arabic and English, stale warnings, approval identity and safe-mode recovery under a custom layout. Restore the trusted shell on failure |
 | G3 | Test enrollment, owner veto, expiry, temporary grants, quorum and authority loss. Revoke and reconcile before restoring leadership |
 | G4 | Prove containment, broker isolation, egress and cleanup on each supported provider. Quarantine unverified runners and keep clean work moving |
@@ -54,11 +54,11 @@ Follow [ADR-0035](../adr/0035-installation-presets.md) and the [acceptance fixtu
 
 ## Required experiments
 
-Evaluate embedded durable Rust with SQLite for Personal Lite and Personal Balanced, Rust/PostgreSQL or Temporal for Personal Pro, and Temporal as the leading candidate for Team Server and Distributed. Local AI follows the selected authority. Custom validates compatibility. These are candidate placements. Use one common workflow contract for versioned start, signal, timer, cancellation, checkpoint, replay and query. Keep operational state at the designated authority. Test equivalent observable decisions without sending duplicate commands.
+Evaluate the [workflow candidates](workflows.md#runtime-candidates) for each preset. Use one common workflow contract for versioned start, signal, timer, cancellation, checkpoint, replay and query. Keep operational state at the designated authority. Test equivalent observable decisions without sending duplicate commands.
 
 The workflow and desktop experiments below are independent of graph selection. No graph comparison is required.
 
-Compare Temporal with a Rust/PostgreSQL workflow implementation behind the same interface. Use identical DAGs, timers, retry storms, cancellation, human waits, upgrades, crash replay, outage and backup fixtures. Measure correctness first, then resource use, operational complexity, throughput, p95 recovery and personal packaging. Record the winner in an ADR. No production dual dispatch.
+Run the [isolated backend experiment](workflow-benchmarks.md#backend-experiment). Require correctness before comparing resource use, operational complexity, throughput, p95 recovery and personal packaging. Record the selection in an ADR before deploying one engine per authority.
 
 Compare GPUI to the existing client with identical data, native text input, RTL, assistive technology, driver coverage and long sessions. Document any failed platform and mitigation. A replacement requires a new decision. Do not retire Go, Electron, TypeScript packages, tests or historical contracts merely because a target was selected.
 

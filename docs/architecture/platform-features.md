@@ -6,9 +6,7 @@
 
 **Graph decision.** [ADR-0034](../adr/0034-knowledge-graph.md) establishes Neo4j as primary and Relational Graph as lightweight. See [placement and operations](../diwan/graph.md). The workflow choice remains open.
 
-> One diagram per approved platform domain, showing its boundary, the components involved and what it depends on. **Everything here is planned**: each specification in [`docs/platform/`](../platform/) is an approved target with no runtime code. Sources: those specifications, [ADR-0017](../adr/0017-platform-data-and-orchestration.md)–[0019](../adr/0019-evidence-and-platform-automation.md) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). The specification wins where a diagram differs.
-
-Each diagram names the plan tasks that build it. The [traceability map](traceability.md#platform-plan-tasks) lists every task.
+> These planned capabilities retain links to their [historical scope](traceability.md#platform-plan-tasks). [ADR-0062](../adr/0062-clean-cutover.md) and the [record writers](../diwan/review-ownership.md#record-writers) govern implementation. Each new adapter needs a verified consumer and a demonstrated boundary.
 
 ## Policy, grants and native work
 
@@ -19,7 +17,7 @@ flowchart TB
   request["Action request<br/>person, supervisor tool or workflow"]
   roles["Membership and role<br/>P14"]
   mandatory["Mandatory constraints<br/>node and project · P03"]
-  decide["decide()<br/>scope rules and locks · built"]
+  decide["Current policy<br/>scope rules and locks"]
   approval["Approval<br/>bound to exact input and revision"]
   grant["Execution grant<br/>action, input digest, policy version,<br/>authority epoch, expiry"]
   dispatch["Server dispatch"]
@@ -29,15 +27,16 @@ flowchart TB
   request --> roles
   roles --> mandatory
   mandatory -->|"not prohibited"| decide
-  decide -->|"ask"| approval
-  decide -->|"auto or notify"| grant
-  approval -->|"approved"| grant
+  decide -->|"Protected or requires review"| approval
+  decide -->|"Permitted unprotected action"| grant
+  approval -->|"Revalidated approval"| grant
+  approval -->|"Denied, expired or stale"| denied
   grant --> dispatch
   dispatch --> runner
   work -->|"ready items only"| request
   mandatory -->|"prohibited"| denied["Denied, with the rule"]
   decide -->|"off or refusal"| denied
-  runner -->|"grant stale or wrong revision"| denied
+  runner -->|"Invalid grant, stale revision or missing consent"| denied
 ```
 
 A mandatory constraint intersects with the scope rules; a lower scope or a preset can never weaken it. The grant is checked twice: when the server dispatches and when the runner is about to act.

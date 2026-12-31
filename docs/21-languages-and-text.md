@@ -169,7 +169,7 @@ A pack has, besides its messages:
 
 ## 8. Diwan translates a language
 
-**Ask Diwan to translate** (S17 §H, or in chat: "translate Diwan into French", which answers with the same estimate as a confirmation card) starts the `TranslateLanguageWorkflow` (Temporal) only when you press *Start*:
+**Ask Diwan to translate** (S17 §H, or in chat: "translate Diwan into French", which answers with the same estimate as a confirmation card) starts the `TranslateLanguageWorkflow` under the [workflow contract](diwan/workflows.md) only when you press *Start*:
 
 1. **Estimate.** Strings to translate, the account it will use (the Assistant's chain, docs/18 §4) and the estimated cost. *Start* is the owner's button.
 2. **Terms first.** Diwan translates the `glossary.*`, `status.*`, `mode.*`, `nav.*` and `severity*` keys (83 strings today) and stops: the owner checks and edits these core terms, because every other string uses them. *Continue*.
@@ -178,7 +178,7 @@ A pack has, besides its messages:
 
 - **New strings after an upgrade.** *Translate 12 new strings* runs steps 3–4 for those keys only.
 - **One string.** In the editor, *Suggest with Diwan* gives three alternatives with a one-line reason each ("shorter", "more formal", "uses the glossary term"). Works for built-in languages too ("make this alert calmer").
-- **Pause, resume, cancel**; it survives restarts (Temporal), shows cost so far (Usage), and pauses with a `language.translation_paused` (*Needs you*) notification if every provider is cooling down.
+- **Pause, resume, cancel**; it recovers from durable checkpoints, shows cost so far (Usage), and pauses with a `language.translation_paused` (*Needs you*) notification if every provider is cooling down.
 - **Policy.** Starting a translation is always your decision (the *Start* button or the confirmation card), and its result is your draft. If the Assistant or an agent proposes text changes on its own, they are held as a `TextProposal` and go through `language.change` (Ask 🔒, §9), shown as an approval with the diff; approving it publishes them.
 
 ### 8.1 iOS formatting

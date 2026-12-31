@@ -35,7 +35,7 @@ Use one logical Rust orchestration layer. Business processes, schedules, event a
 | Personal Balanced | Embedded Rust with SQLite |
 | Personal Pro | Rust with PostgreSQL or Temporal |
 | Team Server | Compare Rust with PostgreSQL and Temporal |
-| Distributed | Temporal as leading candidate pending qualification |
+| Distributed | Test coordination and failover on the Team Server candidates |
 | Local AI | Follow the selected execution authority |
 | Custom | Validate the requested combination before activation |
 
