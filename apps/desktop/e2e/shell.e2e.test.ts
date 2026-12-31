@@ -2066,8 +2066,9 @@ describe("desktop shell", () => {
     }
 
     await openDesktopPage("#/usage");
+    // The URL changes before the asynchronous usage summary mounts.
     const usagePeriod = page.locator(".dw-usage__period");
-    await expect.poll(() => usagePeriod.textContent()).toContain(original);
+    await usagePeriod.filter({ hasText: original }).waitFor();
     try {
       await openAccount();
       await timezone.fill("Unknown/Timezone");
@@ -2079,7 +2080,7 @@ describe("desktop shell", () => {
       await save.click();
       await expect.poll(async () => Owner.parse(await ownerRpc("getOwner")).timezone).toBe(updated);
       await settings.getByRole("button", { name: copy["common.close"], exact: true }).click();
-      await expect.poll(() => usagePeriod.textContent(), { timeout: 10_000 }).toContain(updated);
+      await usagePeriod.filter({ hasText: updated }).waitFor();
       await rendererCoverage?.capture();
       await page.reload();
       await openAccount();

@@ -30,6 +30,8 @@ On [662a82b](https://github.com/nasraldin/diwan/actions/runs/52942804568), Go re
 
 [26aa831](https://github.com/nasraldin/diwan/actions/runs/52950001812) passed Verify, scanning, builds, Apple and Compose. Windows exposed a startup recovery race during PostgreSQL bootstrap. The supervisor now retains its process record through job cleanup and waits for zero active members before returning. Removed the unused Windows descendant walk. The Windows regression checks one job member and an unrelated process. Cross-compilation, Windows and Linux supervisor lint, and three Linux recovery race runs passed. Check the new Windows execution before promotion.
 
+The [0eda5dc run](https://github.com/nasraldin/diwan/actions/runs/52952758259) passed Verify, builds, scans, Compose, the three installed service checks, Windows and Linux coverage and Windows and Ubuntu desktop E2E. macOS passed 139 desktop cases and skipped one. The initial timezone assertion timed out before it saw the usage summary. A route change alone cannot confirm a loaded summary. Wait for the visible period to contain the exact expected timezone before and after saving. Keep the invalid setting rejection and persistence checks. The twelve usage presentation tests, desktop type check and lint passed.
+
 ## Earlier review work
 
 [ADR-0061](docs/adr/0061-review-integration.md) · P51–P60 reviewed. DIW-1040 remains proposed. Require single-writer evidence, platform budgets, independent recovery and explicit release exclusions before promotion.
