@@ -3258,9 +3258,9 @@
     {
       "id": "en error.runner_unavailable",
       "locale": "en-GB",
-      "message": "That machine isn’t connected right now. Check that it’s on and try again.",
+      "message": "The machine could not confirm the request. Check its status before trying again.",
       "args": {},
-      "expected": "That machine isn’t connected right now. Check that it’s on and try again."
+      "expected": "The machine could not confirm the request. Check its status before trying again."
     },
     {
       "id": "en error.run_refused",
@@ -38812,9 +38812,9 @@
     {
       "id": "ar error.runner_unavailable",
       "locale": "ar-u-nu-latn",
-      "message": "ذلك الجهاز غير متصل الآن. تحقّق من أنه يعمل وحاول مرة أخرى.",
+      "message": "تعذّر تأكيد الطلب من الجهاز. تحقّق من حالته قبل المحاولة مجدّدًا.",
       "args": {},
-      "expected": "ذلك الجهاز غير متصل الآن. تحقّق من أنه يعمل وحاول مرة أخرى."
+      "expected": "تعذّر تأكيد الطلب من الجهاز. تحقّق من حالته قبل المحاولة مجدّدًا."
     },
     {
       "id": "ar error.run_refused",

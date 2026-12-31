@@ -700,8 +700,8 @@ func checkHelloSettledRun(t *testing.T, n *node, store *runs.Store, runID string
 	}
 }
 
-// Leave the first stop unanswered. The RPC caller must see cancellation even
-// while the machine still reports the run on the same connection.
+// A missed Stop before the first event cannot settle an outstanding dispatch.
+// After observed progress, cancellation is enforced on the next heartbeat.
 func TestR12TimedOutStopReachesTheMachineAtItsNextHeartbeat(t *testing.T) {
 	n := newNode(t, func(o *Options) { o.Guard.AllowedOrigins = []string{"http://127.0.0.1"} })
 	token := n.signUpOwner(t).GetTokens().GetAccessToken()
@@ -726,7 +726,20 @@ func TestR12TimedOutStopReachesTheMachineAtItsNextHeartbeat(t *testing.T) {
 	if assigned, err := n.store.AssignRun(t.Context(), nil, runID, id, "claude-code"); err != nil || !assigned {
 		t.Fatalf("assign run: %v", err)
 	}
-	stopped, err := client.StopRun(as(t.Context(), token), &runsv1.StopRunRequest{RunId: runID})
+	req := &runsv1.StopRunRequest{RunId: runID}
+	if _, err := client.StopRun(as(t.Context(), token), req); codeOf(err) != CodeRunnerUnavailable {
+		t.Fatalf("an unanswered stop before dispatch confirmation must stay uncertain: %v", err)
+	}
+	receiveStopFrame(t, ws, runID, "run.stop")
+	send(map[string]any{
+		"kind": "run.events", "runId": runID,
+		"events": []map[string]any{{
+			"runId": runID, "seq": 0, "at": n.clock.Now().Format(time.RFC3339Nano),
+			"type": "started", "payload": map[string]any{"adapter": "claude-code", "adapterVersion": "1"},
+		}},
+	})
+	expectRunnerEventAck(t, ws, runID, 0)
+	stopped, err := client.StopRun(as(t.Context(), token), req)
 	if err != nil || stopped.GetRun().GetState() != "cancelled" {
 		t.Fatal("timed out stop did not cancel the run")
 	}
