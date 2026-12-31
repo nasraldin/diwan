@@ -3,7 +3,7 @@
 # deploy/docker-compose.yaml builds it for you.
 
 # Go: the .go-version, pinned by digest (multi-arch index).
-ARG GO_IMAGE=golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c
+ARG GO_IMAGE=golang:1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50
 # Runtime: no toolchain. The same Debian release as the builder, pinned by digest (multi-arch index).
 ARG RUNTIME_IMAGE=debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2
 
