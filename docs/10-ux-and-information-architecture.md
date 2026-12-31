@@ -1,6 +1,59 @@
 # 10 · UX & information architecture
 
-> **Design scope:** this navigation and S01–S17 describe the earlier control-room interface. [ADR-0016](adr/0016-community-and-enterprise.md) broadens the product. Team access, intelligence, databases, QA, environments and integration work need their own screen/interaction specs; do not force them into the existing five-view layout or claim their designs are complete. Community and Enterprise share one shell ([24](24-extensions-and-distributions.md)).
+[Workflow automation](diwan/workflow-operations.md) · Page runs and display pending effects.
+
+[Interaction Engine](diwan/interaction-operations.md) · Show control owner, proofs and pending effects.
+
+[Infrastructure Engine](diwan/infrastructure-operations.md) · Surface incomplete coverage.
+
+[Delivery Engine](diwan/devops-operations.md) · Expose actual stage health, partial outcomes and recovery eligibility.
+
+[Quality Engine](diwan/quality-operations.md) · Show scoped Quality Center results without writable verdicts.
+
+[Execution environments](diwan/environment-continuity.md) · Viewing never conveys input authority.
+
+[Project architecture](diwan/projects.md) · Use twelve projections over shared task state.
+
+[Session architecture](diwan/session-operations.md) · Keep the Session Center accessible across styles.
+
+[Workspace architecture](diwan/ui-operations.md) · Keep workflow routing opt-in and scenes reversible.
+
+[Identity architecture](diwan/identity-operations.md) · Keep selected authority and active organization visible.
+
+[Reliability architecture](diwan/reliability-operations.md) · Show freshness, impact and the next permitted action.
+
+[Communication architecture](diwan/network-streams.md) · Subscribe by active view and release closed subscriptions.
+
+[Extension architecture](diwan/extension-operations.md) · Show effective rights, activation cost and recovery in each supported style.
+
+[Routing Inspector and scoped usage](diwan/ai-operations.md) · ADR-0040
+
+[Storage Inspector and Time Machine](diwan/storage-operations.md) · ADR-0039
+
+[Windowed views and bounded event flow](diwan/resource-lifecycle.md) · ADR-0038
+
+[Trusted controls](diwan/data-trust.md#extensions-and-protected-views) remain available outside every style. Provide a protected route to the [Security Center](diwan/security-operations.md#security-center-and-audit).
+
+[Supervisor controls](diwan/continuity.md#operator-view-and-away-mode) must remain accessible across all layouts. Show separate actual, reserved, uncertain and forecast costs. Label incomplete work, stale state and pending stop acknowledgments.
+
+See [first launch](diwan/setup.md#first-launch) for guided and custom setup. A hardware recommendation is separate from the default. Offer Majlis independently of the preset. Preview resource impact and migration before applying changes.
+
+## Interaction model
+
+Use [workspace styles](diwan/workspaces.md) for all new work. A screen defines an intent, semantic actions, accessible state and evidence. Its position is chosen per user. Provide four distinct starting layouts and private agent-generated alternatives, with live preview, versioning, rollback and a trusted recovery path.
+
+| Interaction | Invariant across layouts |
+|---|---|
+| Open a project | Restore selection, local drafts and cursor by stable IDs |
+| Watch and redirect a run | Preserve stream ordering, terminal ownership and authorization |
+| Review an approval | Trusted host shows the actual target and impact |
+| Change navigation | Keep deep links, keyboard reachability, RTL and focus |
+| Remove a style | Fall back without closing the task |
+
+The older layouts below document interactions to test when migrating.
+
+<details>
+<summary>Earlier design and beta reference · retained for traceability only</summary>
 
 ## 1. UX principles
 
@@ -134,3 +187,5 @@ Provide project navigation for work, agent sessions, QA, execution environments,
 Each surface needs loading/empty/partial/offline/permission-denied/unsupported/stale/conflict/recovery states, accessible keyboard navigation and native EN/AR copy in light/dark. Architecture/source links open exact revisions; a test report states missing platforms. Live environment observation and exclusive takeover are separate controls. Connector setup previews mappings, writes and cutover before execution.
 
 Before implementation, extend the relevant screen spec or allocate a new unused screen ID. Existing Home/Run routes and Figma frames do not establish implementation of these surfaces. Tasks DIW-706/713/716/721–725/729/731/734–738/743 own the affected views.
+
+</details>

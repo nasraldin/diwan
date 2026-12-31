@@ -10,7 +10,7 @@ import (
 // StreamPage is how many events a stream reads from the log at a time while it catches up.
 const StreamPage = 500
 
-// DefaultHeartbeat is how long a stream stays silent before it sends a heartbeat. A client that
+// DefaultHeartbeat is the stream session check and idle heartbeat interval. A client that
 // hears nothing for twice this long treats the stream as dead and reconnects with its cursor
 // (DIW-950: over HTTP/2 a client cannot otherwise tell a dead connection from a quiet one).
 const DefaultHeartbeat = 15 * time.Second
@@ -26,17 +26,16 @@ type Frame struct {
 }
 
 // Follow replays the log after `after`, sends the caught-up marker, then follows the log live
-// until ctx ends or send or check fails (apps/server/src/routes/events.ts stream). It pulls from
-// the log at the client's pace: nothing is buffered per client (send returns once the frame is
-// taken), and events are never skipped or reordered, because each read starts from the last seq
-// this client was sent. check runs at every heartbeat (the session's state); its error ends the
-// stream. heartbeat 0 is DefaultHeartbeat.
+// until ctx ends or send or check fails. Each read starts at the client's last sent cursor.
+// The required check runs every heartbeat interval, including during continuous delivery or
+// a long replay. Heartbeat 0 is DefaultHeartbeat.
 func Follow(ctx context.Context, log *Log, n *Notifier, after int64, heartbeat time.Duration, check func(context.Context) error, send func(Frame) error) error {
 	if heartbeat <= 0 {
 		heartbeat = DefaultHeartbeat
 	}
-	f := &follower{log: log, heartbeat: heartbeat, check: check, send: send, cursor: after, quiet: time.NewTimer(heartbeat)}
-	defer f.quiet.Stop()
+	ticks := time.NewTicker(heartbeat)
+	defer ticks.Stop()
+	f := &follower{log: log, check: check, send: send, cursor: after, ticks: ticks.C}
 	for {
 		version := n.Version()
 		more, err := f.sendPage(ctx)
@@ -46,7 +45,7 @@ func Follow(ctx context.Context, log *Log, n *Notifier, after int64, heartbeat t
 		if more {
 			continue
 		}
-		if err := f.markCaughtUp(); err != nil {
+		if err := f.markCaughtUp(ctx); err != nil {
 			return err
 		}
 		if err := f.wait(ctx, n.Changed(version)); err != nil {
@@ -57,14 +56,12 @@ func Follow(ctx context.Context, log *Log, n *Notifier, after int64, heartbeat t
 
 // follower is one stream's position and what it sends through.
 type follower struct {
-	log       *Log
-	heartbeat time.Duration
-	check     func(context.Context) error
-	send      func(Frame) error
-	cursor    int64
-	caughtUp  bool
-	// quiet fires once the stream has sent nothing for heartbeat.
-	quiet *time.Timer
+	log      *Log
+	check    func(context.Context) error
+	send     func(Frame) error
+	cursor   int64
+	caughtUp bool
+	ticks    <-chan time.Time
 }
 
 // sendPage sends the next page of events after the cursor; more is whether another follows.
@@ -74,31 +71,40 @@ func (f *follower) sendPage(ctx context.Context) (more bool, err error) {
 		return false, err
 	}
 	for _, e := range page.Events {
-		if err := ctx.Err(); err != nil {
-			return false, err // the client may leave while frames are in flight
-		}
-		if err := f.send(Frame{Event: e}); err != nil {
+		if err := f.deliver(ctx, Frame{Event: e}); err != nil {
 			return false, err
 		}
 		f.cursor = int64(e.GetSeq())
-	}
-	if len(page.Events) > 0 {
-		f.quiet.Reset(f.heartbeat)
 	}
 	return page.HasMore, nil
 }
 
 // markCaughtUp sends the caught-up marker the first time the stream reaches the log's end.
-func (f *follower) markCaughtUp() error {
+func (f *follower) markCaughtUp(ctx context.Context) error {
 	if f.caughtUp {
 		return nil
 	}
 	f.caughtUp = true
-	return f.send(Frame{CaughtUp: true, LastSeq: f.cursor})
+	return f.deliver(ctx, Frame{CaughtUp: true, LastSeq: f.cursor})
 }
 
-// wait blocks until the log may have grown, sending a heartbeat (after checking) each time the
-// stream has been quiet for heartbeat.
+// A slow client or a large replay can keep a stream in sendPage for many
+// intervals. Check a pending tick before releasing the next frame.
+func (f *follower) deliver(ctx context.Context, frame Frame) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	select {
+	case <-f.ticks:
+		if err := f.check(ctx); err != nil {
+			return err
+		}
+	default:
+	}
+	return f.send(frame)
+}
+
+// wait checks the session on the same cadence, sending a heartbeat while idle.
 func (f *follower) wait(ctx context.Context, changed <-chan struct{}) error {
 	for {
 		select {
@@ -106,21 +112,13 @@ func (f *follower) wait(ctx context.Context, changed <-chan struct{}) error {
 			return ctx.Err()
 		case <-changed:
 			return nil
-		case <-f.quiet.C:
-			f.quiet.Reset(f.heartbeat)
-			if err := f.beat(ctx); err != nil {
+		case <-f.ticks:
+			if err := f.check(ctx); err != nil {
+				return err
+			}
+			if err := f.send(Frame{Heartbeat: true, LastSeq: f.cursor}); err != nil {
 				return err
 			}
 		}
 	}
-}
-
-// beat checks the stream may go on, then sends a heartbeat.
-func (f *follower) beat(ctx context.Context) error {
-	if f.check != nil {
-		if err := f.check(ctx); err != nil {
-			return err
-		}
-	}
-	return f.send(Frame{Heartbeat: true, LastSeq: f.cursor})
 }

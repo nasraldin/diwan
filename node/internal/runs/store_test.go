@@ -178,6 +178,9 @@ func TestReconcileHelloPausesARunTheMachineNoLongerHas(t *testing.T) {
 	w := newWorld(t)
 	kept := w.create(t, "Kept", "/tmp/kept", "keep")
 	lost := w.create(t, "Lost", "/tmp/lost", "lose")
+	if err := recordRunnerEvents(t.Context(), w, lost.Run.GetId(), "running", runEvent(lost.Run.GetId(), 0, "activity", map[string]any{"summary": "working"})); err != nil {
+		t.Fatal(err)
+	}
 	var stale []string
 	err := w.store.InTx(t.Context(), func(tx events.Executor) error {
 		var err error
@@ -253,7 +256,8 @@ func TestPauseResumeAndStop(t *testing.T) {
 	// The machine then says it paused, so the run can be continued.
 	if err := w.store.InTx(t.Context(), func(tx events.Executor) error {
 		_, err := w.store.ApplyEvents(t.Context(), tx, paused.Run.GetId(), []*domainv1.RunEvent{
-			runEvent(paused.Run.GetId(), 0, "paused", map[string]any{"reason": "requested"}),
+			runEvent(paused.Run.GetId(), 0, "started", map[string]any{"adapter": "claude-code", "adapterVersion": "1"}),
+			runEvent(paused.Run.GetId(), 1, "paused", map[string]any{"reason": "requested"}),
 		})
 		return err
 	}); err != nil {
@@ -395,7 +399,10 @@ func TestR9RetryKeepsTheBranchAndExplainsTheFailure(t *testing.T) {
 	}
 	id := first.Run.GetId()
 	if err := w.store.InTx(ctx, func(tx events.Executor) error {
-		_, err := w.store.ApplyEvents(ctx, tx, id, []*domainv1.RunEvent{runEvent(id, 0, "finished", map[string]any{"outcome": "failed"})})
+		_, err := w.store.ApplyEvents(ctx, tx, id, []*domainv1.RunEvent{
+			runEvent(id, 0, "started", map[string]any{"adapter": "claude-code", "adapterVersion": "1"}),
+			runEvent(id, 1, "finished", map[string]any{"outcome": "failed"}),
+		})
 		return err
 	}); err != nil {
 		t.Fatal(err)
@@ -413,5 +420,47 @@ func TestR9RetryKeepsTheBranchAndExplainsTheFailure(t *testing.T) {
 	}
 	if !strings.HasPrefix(next.Prompt, original.Prompt) || !strings.Contains(next.Prompt, "retries a run that failed") {
 		t.Fatal("retry did not explain the failed attempt")
+	}
+}
+
+func TestRunProjectionRejectsGapAndCommitsReplayedUsageOnce(t *testing.T) {
+	w := newWorld(t)
+	ctx := t.Context()
+	id := w.create(t, "Usage", "/tmp/usage", "work").Run.GetId()
+	if _, err := w.pool.Exec(ctx, `UPDATE runs SET adapter='codex' WHERE id=$1`, id); err != nil {
+		t.Fatal(err)
+	}
+	usage := func(seq float64, cost any, exact bool) *domainv1.RunEvent {
+		return runEvent(id, seq, "usage", map[string]any{"inputTokens": 1, "outputTokens": 0, "cacheTokens": 0, "costUsd": cost, "exact": exact})
+	}
+	first, middle, last := usage(0, 0, false), usage(1, 0, true), usage(2, nil, false)
+	err := w.store.InTx(ctx, func(tx events.Executor) error {
+		_, err := w.store.ApplyEvents(ctx, tx, id, []*domainv1.RunEvent{first, last})
+		return err
+	})
+	if err == nil {
+		t.Fatal("committed a batch with a gap")
+	}
+	current, err := w.store.Get(ctx, nil, id, false)
+	if err != nil || current.Progress.LastEventSeq != -1 || current.Progress.InputTokens != 0 {
+		t.Fatalf("gap moved cursor: %v, %v", current, err)
+	}
+	if err := recordRunnerEvents(ctx, w, id, "starting", first, middle); err != nil {
+		t.Fatal(err)
+	}
+	current, err = w.store.Get(ctx, nil, id, false)
+	if err != nil || current.Progress.CostUnpriced || current.Run.GetUsage().CostUsd == nil {
+		t.Fatalf("lost a zero price: %v, %v", current, err)
+	}
+	if err := recordRunnerEvents(ctx, w, id, "starting", first, middle, last); err != nil {
+		t.Fatal(err)
+	}
+	current, err = w.store.Get(ctx, nil, id, false)
+	if err != nil || current.Progress.LastEventSeq != 2 || current.Progress.InputTokens != 3 || !current.Progress.CostUnpriced || current.Run.GetUsage().CostUsd != nil {
+		t.Fatalf("wrong replay: %v, %v", current, err)
+	}
+	var count, zeros, unknown int
+	if err := w.pool.QueryRow(ctx, `SELECT count(*), count(*) FILTER (WHERE cost_micro_usd = 0), count(*) FILTER (WHERE cost_micro_usd IS NULL) FROM usage_records WHERE run_id=$1`, id).Scan(&count, &zeros, &unknown); err != nil || count != 3 || zeros != 2 || unknown != 1 {
+		t.Fatalf("usage records: %d %d %d, %v", count, zeros, unknown, err)
 	}
 }

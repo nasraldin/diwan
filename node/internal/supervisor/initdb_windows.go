@@ -4,7 +4,10 @@ import (
 	"context"
 	"errors"
 	"os/exec"
+	"reflect"
+	"runtime"
 	"syscall"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -13,7 +16,7 @@ import (
 // initdb re-executes with a restricted token and starts bootstrap postgres processes.
 // Enrol it before its first instruction so the node's exit stops the entire tree.
 // The postmaster uses a separate launch path and survives the node by design.
-func startInitdb(ctx context.Context, cmd *exec.Cmd) (func(), error) {
+func startInitdb(ctx context.Context, cmd *exec.Cmd) (func() error, error) {
 	job, err := windows.CreateJobObject(nil, nil)
 	if err != nil {
 		return nil, err
@@ -21,8 +24,13 @@ func startInitdb(ctx context.Context, cmd *exec.Cmd) (func(), error) {
 	closeJob := func() { _ = windows.CloseHandle(job) }
 	limits := windows.JOBOBJECT_EXTENDED_LIMIT_INFORMATION{}
 	limits.BasicLimitInformation.LimitFlags = windows.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+	// The Windows wrappers take a numeric address. Pin the Go buffer for the
+	// entire call so the address remains valid even if the stack grows.
+	var pin runtime.Pinner
+	pin.Pin(&limits)
+	defer pin.Unpin()
 	if _, err := windows.SetInformationJobObject(job, windows.JobObjectExtendedLimitInformation,
-		uintptr(unsafe.Pointer(&limits)), uint32(unsafe.Sizeof(limits))); err != nil {
+		reflect.ValueOf(&limits).Pointer(), uint32(unsafe.Sizeof(limits))); err != nil {
 		closeJob()
 		return nil, err
 	}
@@ -38,23 +46,75 @@ func startInitdb(ctx context.Context, cmd *exec.Cmd) (func(), error) {
 		closeJob()
 		return nil, err
 	}
-	return closeJob, nil
+	return func() error {
+		defer closeJob()
+		err := cmd.Wait()
+		return errors.Join(err, drainInitdbJob(job))
+	}, nil
+}
+
+// Wait reaps the launcher only. Bootstrap children can still hold data.init
+// open after termination was requested. Keep the job until its last member
+// exits, even when the startup context has already expired.
+func drainInitdbJob(job windows.Handle) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	active, err := initdbJobProcesses(job)
+	if err != nil || active == 0 {
+		return err
+	}
+	if err := windows.TerminateJobObject(job, 1); err != nil {
+		return err
+	}
+	for {
+		active, err = initdbJobProcesses(job)
+		if err != nil || active == 0 {
+			return err
+		}
+		if !sleep(ctx, 20*time.Millisecond) {
+			return ctx.Err()
+		}
+	}
+}
+
+func initdbJobProcesses(job windows.Handle) (uint32, error) {
+	// JOBOBJECT_BASIC_ACCOUNTING_INFORMATION from winnt.h.
+	var info struct {
+		totalUserTime, totalKernelTime, periodUserTime, periodKernelTime int64
+		pageFaults, totalProcesses, activeProcesses, terminatedProcesses uint32
+	}
+	var pin runtime.Pinner
+	pin.Pin(&info)
+	defer pin.Unpin()
+	err := windows.QueryInformationJobObject(job, windows.JobObjectBasicAccountingInformation,
+		reflect.ValueOf(&info).Pointer(), uint32(unsafe.Sizeof(info)), nil)
+	return info.activeProcesses, err
+}
+
+func assignInitdbJob(cmd *exec.Cmd, job windows.Handle) (uint32, error) {
+	var pid uint32
+	var assignErr error
+	if err := cmd.Process.WithHandle(func(handle uintptr) {
+		process := windows.Handle(handle)
+		pid, assignErr = windows.GetProcessId(process)
+		if assignErr == nil {
+			assignErr = windows.AssignProcessToJobObject(job, process)
+		}
+	}); err != nil {
+		return 0, err
+	}
+	return pid, assignErr
 }
 
 func enrolInitdb(ctx context.Context, cmd *exec.Cmd, job windows.Handle) error {
-	var assignErr error
-	if err := cmd.Process.WithHandle(func(handle uintptr) {
-		assignErr = windows.AssignProcessToJobObject(job, windows.Handle(handle))
-	}); err != nil {
+	pid, err := assignInitdbJob(cmd, job)
+	if err != nil {
 		return err
-	}
-	if assignErr != nil {
-		return assignErr
 	}
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	return resumeInitdbThread(uint32(cmd.Process.Pid))
+	return resumeInitdbThread(pid)
 }
 
 // os/exec owns the process handle and closes the primary thread handle. While the

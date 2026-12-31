@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"os/exec"
+
+	"node/internal/supervisor"
 )
 
 // State is what the service manager says about the service.
@@ -11,9 +13,10 @@ type State string
 
 // The states.
 const (
-	StateNotInstalled State = "not_installed"
-	StateStopped      State = "stopped"
-	StateRunning      State = "running"
+	StateNotInstalled   State = "not_installed"
+	StateInstallBlocked State = State(supervisor.CodeInstallBlocked)
+	StateStopped        State = "stopped"
+	StateRunning        State = "running"
 	// StateChanging is a service on its way to running or stopped (Windows' pending states):
 	// a wait for stopped or running must not end on it.
 	StateChanging State = "changing"

@@ -46,7 +46,23 @@ type scm struct{}
 
 // Connecting to an installed node, including its status query, needs no administrator rights.
 func (scm) open(access uint32) (*mgr.Mgr, *mgr.Service, error) {
-	name := unitName()
+	return openService(unitName(), access)
+}
+
+func checkPreviousService(p Paths) error {
+	m, s, err := openService(previousName, windows.SERVICE_QUERY_STATUS)
+	if errors.Is(err, errNotInstalled) {
+		return refuseExisting(filepath.Join(filepath.Dir(p.Program), previousName, "node.json"))
+	}
+	if err != nil {
+		return fmt.Errorf("service: cannot check previous registration: %w", err)
+	}
+	_ = s.Close()
+	_ = m.Disconnect()
+	return errPreviousInstall
+}
+
+func openService(name string, access uint32) (*mgr.Mgr, *mgr.Service, error) {
 	unit, err := windows.UTF16PtrFromString(name)
 	if err != nil {
 		return nil, nil, err

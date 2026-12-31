@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 516" role="img" aria-labelledby="title note">
+<title id="title">One project · Four teams</title>
+<desc id="note">Business units and departments are optional · access uses explicit grants</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="516" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">One project · Four teams</text>
+<text x="450" y="69" class="small" text-anchor="middle">Business units and departments are optional · access uses explicit grants</text>
+<path d="M450 151V169H238V186 M450 169H662V186 M238 254V272H132V292 M238 272H344V292 M662 254V272H556V292 M662 272H768V292 M132 360V385H768V360 M344 360V385 M556 360V385 M450 385V411"/>
+<rect x="210.0" y="83" width="480" height="68" class="p" rx="12"/>
+<text x="450" y="111" class="bold" text-anchor="middle">Organization</text>
+<text x="450" y="135" class="small" text-anchor="middle">Business unit</text>
+<rect x="38.0" y="186" width="400" height="68" class="b" rx="12"/>
+<text x="238" y="214" class="bold" text-anchor="middle">Engineering</text>
+<text x="238" y="238" class="small" text-anchor="middle">Department</text>
+<rect x="462.0" y="186" width="400" height="68" class="b" rx="12"/>
+<text x="662" y="214" class="bold" text-anchor="middle">Operations</text>
+<text x="662" y="238" class="small" text-anchor="middle">Department</text>
+<rect x="35.5" y="292" width="193" height="68" class="a" rx="12"/>
+<text x="132" y="320" class="bold" text-anchor="middle">Backend</text>
+<text x="132" y="344" class="small" text-anchor="middle">Team</text>
+<rect x="247.5" y="292" width="193" height="68" class="a" rx="12"/>
+<text x="344" y="320" class="bold" text-anchor="middle">Frontend</text>
+<text x="344" y="344" class="small" text-anchor="middle">Team</text>
+<rect x="459.5" y="292" width="193" height="68" class="a" rx="12"/>
+<text x="556" y="320" class="bold" text-anchor="middle">DevOps</text>
+<text x="556" y="344" class="small" text-anchor="middle">Team</text>
+<rect x="671.5" y="292" width="193" height="68" class="a" rx="12"/>
+<text x="768" y="320" class="bold" text-anchor="middle">QA</text>
+<text x="768" y="344" class="small" text-anchor="middle">Team</text>
+<rect x="190.0" y="411" width="520" height="68" class="p" rx="12"/>
+<text x="450" y="439" class="bold" text-anchor="middle">Posta</text>
+<text x="450" y="463" class="small" text-anchor="middle">Shared project · one authoritative record</text>
+</svg>

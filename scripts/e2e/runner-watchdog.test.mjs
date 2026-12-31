@@ -226,7 +226,7 @@ test("cooldown starts when the recovery command runs after a slow GitHub recheck
     restart: () => {
       attempts += 1;
     },
-    log: () => {},
+    log: () => undefined,
   });
   await watchdog(
     () => now,
@@ -265,7 +265,7 @@ test("the daemon schedules its next poll only after the current one finishes", a
       if (requests === 2) throw new Error("API unavailable");
       return JSON.stringify([{ runners: [online] }]);
     },
-    log: () => {},
+    log: () => undefined,
     scheduleNext: (callback, delay) => scheduled.push({ callback, delay }),
   });
   assert.equal(status, 0);

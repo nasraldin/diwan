@@ -8,14 +8,14 @@ coverage="$(realpath "$2")"
 bundle="$(realpath "$3")"
 work="$(mktemp -d "${TMPDIR:-/tmp}/diwan-node.XXXXXX")"
 extension=
-APPNODE_ROOT="$work/install"
+DIWAN_NODE_ROOT="$work/install"
 GOCOVERDIR="$coverage"
 case "$(uname -s)" in
   Darwin) ;;
   MINGW*|MSYS*|CYGWIN*|CLANGARM64*)
     extension=.exe
     bundle="$(cygpath -aw "$bundle")"
-    APPNODE_ROOT="$(cygpath -aw "$APPNODE_ROOT")"
+    DIWAN_NODE_ROOT="$(cygpath -aw "$DIWAN_NODE_ROOT")"
     GOCOVERDIR="$(cygpath -aw "$GOCOVERDIR")"
     ;;
   *)
@@ -23,11 +23,11 @@ case "$(uname -s)" in
     exit 1
     ;;
 esac
-export APPNODE_ROOT GOCOVERDIR
-installed="$work/install/program/appnode$extension"
-initial="$builds/appnode-1.0.0$extension"
-second="$builds/appnode-2.0.0$extension"
-broken="$builds/appnode-3.0.0$extension"
+export DIWAN_NODE_ROOT GOCOVERDIR
+installed="$work/install/program/diwan$extension"
+initial="$builds/diwan-1.0.0$extension"
+second="$builds/diwan-2.0.0$extension"
+broken="$builds/diwan-3.0.0$extension"
 if [[ -n "$extension" ]]; then
   second="$(cygpath -aw "$second")"
   broken="$(cygpath -aw "$broken")"
@@ -60,7 +60,7 @@ printf 'The installed node service restarted with its original data\n'
 
 "$installed" upgrade "$second" > "$work/health.json"
 test "$(read_health "$work/health.json" 2.0.0)" = "$node_id"
-previous="$work/install/program/appnode.previous$extension"
+previous="$work/install/program/diwan.previous$extension"
 mv "$previous" "$work/previous-build$extension"
 mkdir "$previous"
 if "$installed" upgrade "$second" > "$work/health.json" 2> "$work/upgrade.err"; then

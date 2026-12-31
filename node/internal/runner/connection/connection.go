@@ -44,8 +44,8 @@ type Handlers interface {
 	Hello(ctx context.Context) (*channel.HelloMessage, error)
 	// ActiveRuns are the run IDs going on this machine, for heartbeats.
 	ActiveRuns() []string
-	// Command carries out a server command; a nil error detail means it was done.
-	Command(ctx context.Context, command Command) (*channel.RunnerCommandError, error)
+	// Dispatch reserves starts in receive order. The returned work can block.
+	Dispatch(ctx context.Context, command Command) channel.PendingCommand
 	// Scan makes a fresh scan, for a scan request.
 	Scan(ctx context.Context) (*channel.ScanMessage, error)
 	// Refused is called when the server will never take this run's events: stop the run before
@@ -159,15 +159,17 @@ func (c *Connection) Start() {
 // Stop closes the connection and stops reconnecting. It waits for the closing handshake for a
 // moment, then drops the connection.
 func (c *Connection) Stop() {
+	// attach checks this context under mu. Cancel first so every successful
+	// attach is visible below and a late handshake closes its own socket.
+	c.cancel()
 	c.mu.Lock()
 	started, session := c.started, c.session
 	c.mu.Unlock()
-	c.cancel()
 	c.setState(StateStopped)
 	if session != nil {
-		_ = session.conn.Close(channel.CloseNormal, "runner stopping")
 		timer := time.AfterFunc(closeGrace, func() { _ = session.conn.Terminate() })
 		defer timer.Stop()
+		_ = session.conn.Close(channel.CloseNormal, "runner stopping")
 	}
 	if started {
 		<-c.done
@@ -223,7 +225,7 @@ func (c *Connection) runSession() (welcomed bool) {
 		return false
 	}
 	ctx, cancel := context.WithCancel(c.ctx)
-	s := &session{conn: conn, ctx: ctx, cancel: cancel, inFlight: map[string]struct{}{}}
+	s := &session{conn: conn, ctx: ctx, cancel: cancel, inFlight: map[string]int64{}}
 	s.heard()
 	if !c.attach(s) {
 		cancel()
@@ -332,9 +334,10 @@ func (c *Connection) handle(s *session, data []byte) error {
 	case message.Kind == kindRunRefused:
 		return c.refused(s, message)
 	case message.isCommand():
-		// Commands can take a while (a worktree, a scan); they run beside the message loop, so
-		// acks and heartbeats keep flowing meanwhile.
-		go c.carryOut(s, message)
+		// Reserve before reading the next frame so Stop cannot overtake Start.
+		// A slow authorization, worktree or scan must not block the reader.
+		work := c.dispatch(s, message)
+		go c.carryOut(s, message, work)
 	}
 	return nil
 }
@@ -348,6 +351,7 @@ func (c *Connection) welcome(s *session, message serverMessage) error {
 		return err
 	}
 	hello.Kind = "hello"
+	hello.ProtocolVersion = channel.ProtocolVersion
 	hello.Tools = orEmpty(hello.Tools)
 	hello.Adapters = orEmpty(hello.Adapters)
 	hello.ActiveRuns = orEmpty(hello.ActiveRuns)
@@ -398,14 +402,18 @@ func (c *Connection) watchdog(s *session, interval time.Duration) {
 
 // acked drops the events the server stored, and the run once nothing is left of it.
 func (c *Connection) acked(s *session, message serverMessage) error {
-	s.release(message.RunID)
+	if !s.expects(message.RunID, *message.Seq) {
+		return errors.New("ack does not match the pending run event batch")
+	}
 	run := c.opts.Outbox.Get(message.RunID)
 	if run == nil {
+		s.release(message.RunID)
 		return nil
 	}
-	if err := run.Ack(message.Seq); err != nil {
+	if err := run.Ack(*message.Seq); err != nil {
 		return err
 	}
+	s.release(message.RunID)
 	if run.Done() {
 		if err := c.opts.Outbox.Remove(message.RunID); err != nil {
 			return err
@@ -427,9 +435,8 @@ func (c *Connection) refused(s *session, message serverMessage) error {
 
 // carryOut runs a server command and sends its result. A command belongs to the runner, not to
 // the connection it arrived on: a dropped connection does not cancel it.
-func (c *Connection) carryOut(s *session, message serverMessage) {
-	var detail *channel.RunnerCommandError
-	err := c.answer(s, message, &detail)
+func (c *Connection) carryOut(s *session, message serverMessage, work channel.PendingCommand) {
+	detail, err := work()
 	if err != nil {
 		c.log.Error("a server command failed", "err", err, "kind", message.Kind)
 		detail = &channel.RunnerCommandError{Code: "runner_failed", Message: err.Error()}
@@ -437,19 +444,19 @@ func (c *Connection) carryOut(s *session, message serverMessage) {
 	_ = c.send(s, channel.CommandResultMessage{Kind: "command.result", CommandID: message.CommandID, Error: detail})
 }
 
-func (c *Connection) answer(s *session, message serverMessage, detail **channel.RunnerCommandError) error {
-	if message.Kind == kindScanRequest {
+func (c *Connection) dispatch(s *session, message serverMessage) channel.PendingCommand {
+	if message.Kind != kindScanRequest {
+		return c.opts.Handlers.Dispatch(c.ctx, message.command())
+	}
+	return func() (*channel.RunnerCommandError, error) {
 		scan, err := c.opts.Handlers.Scan(c.ctx)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		scan.Kind = "scan"
 		scan.Tools = orEmpty(scan.Tools)
-		return c.send(s, scan)
+		return nil, c.send(s, scan)
 	}
-	var err error
-	*detail, err = c.opts.Handlers.Command(c.ctx, message.command())
-	return err
 }
 
 // send writes one message, with every string in it redacted.
@@ -496,13 +503,15 @@ func (c *Connection) flush() {
 		if !s.claim(run.ID()) {
 			continue
 		}
-		events := batch(run.Pending(channel.RunEventBatchMax))
+		pending := run.Pending(channel.RunEventBatchMax)
+		events := batch(pending)
 		if len(events) == 0 {
 			// Closed with nothing left to send (its last ack arrived before it closed).
 			s.release(run.ID())
 			c.removeIfDone(run)
 			continue
 		}
+		s.expectAck(run.ID(), pending[len(events)-1].Seq)
 		_ = c.send(s, channel.RunEventsMessage{Kind: "run.events", RunID: run.ID(), Events: events})
 	}
 }

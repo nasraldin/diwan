@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { describe, expect, it } from "vitest";
 
-import manifest from "../package.json" with { type: "json" };
 import {
   ApiError,
   ApiIssue,
@@ -23,12 +22,9 @@ import {
   ListEventsQuery,
   ProviderAccount,
   ProviderAccountRecord,
-  RunSecret,
-  RunSpec,
   StartRunRequest,
   apiRegistry,
   apiRoutes,
-  buildOpenApiDocument,
   defineRoute,
   eventStream,
   StreamCloseCode,
@@ -36,7 +32,6 @@ import {
 } from "./index.js";
 
 const routes = apiRoutes as readonly RouteDefinition[];
-const document = buildOpenApiDocument(manifest.version);
 
 describe("API routes", () => {
   it("have unique operation ids and method + path pairs", () => {
@@ -56,40 +51,10 @@ describe("API routes", () => {
     }
   });
 
-  it("are all in the OpenAPI paths, each with its operation id", () => {
-    for (const route of routes) {
-      const operation = document.paths[route.path]?.[route.method.toLowerCase()];
-      expect(operation?.["operationId"]).toBe(route.operationId);
-    }
-    expect(Object.keys(document.paths)).toHaveLength(new Set(routes.map((r) => r.path)).size);
-  });
-
-  it("publish the request guard's 403 on every operation (docs/03 §2.1)", () => {
-    for (const route of routes) {
-      const operation = document.paths[route.path]?.[route.method.toLowerCase()];
-      expect(operation?.["responses"], route.operationId).toHaveProperty("403");
-    }
-  });
-
-  it("publish Retry-After on every 429 (docs/03 §2.1a)", () => {
-    const limited = routes.filter((route) => 429 in route.responses);
-    expect(limited.map((route) => route.operationId)).toEqual(
-      expect.arrayContaining(["signInWithPassword", "getPasskeySignInOptions"]),
-    );
-    for (const route of limited) {
-      const operation = document.paths[route.path]?.[route.method.toLowerCase()] as {
-        responses: Record<string, { headers?: Record<string, { schema: unknown }> }>;
-      };
-      expect(
-        operation.responses["429"]?.headers?.["Retry-After"]?.schema,
-        route.operationId,
-      ).toEqual({ type: "integer", exclusiveMinimum: 0, maximum: Number.MAX_SAFE_INTEGER });
-    }
-  });
-
-  it("keep the WebSocket stream out of paths (OpenAPI cannot describe it)", () => {
-    expect(document.paths).not.toHaveProperty(eventStream.path);
-    expect(document.components.schemas).toHaveProperty("EventStreamFrame");
+  it("keeps the owner challenge on rate-limited operations", () => {
+    expect(
+      routes.filter((route) => 429 in route.responses).map((route) => route.operationId),
+    ).toEqual(expect.arrayContaining(["signInWithPassword", "getPasskeySignInOptions"]));
   });
 });
 
@@ -460,30 +425,8 @@ describe("wire shapes", () => {
     ["\\work", false],
     ["work/repo", false],
     ["/work/\0repo", false],
-  ])("validates local folders at both ends: %s → %s", (folder, valid) => {
+  ])("validates local folders before submission: %s → %s", (folder, valid) => {
     expect(StartRunRequest.shape.folder.safeParse(folder).success).toBe(valid);
-    expect(RunSpec.shape.folder.safeParse(folder).success).toBe(valid);
-  });
-
-  it.each([
-    ["AJR-147", true],
-    ["RUN-12", true],
-    ["AJ2-1", true],
-    ["ajr-1", false],
-    ["ABCDEF-1", false],
-  ])("a run spec takes any work item key: %s → %s", (taskKey, valid) => {
-    const spec = {
-      runId: "00000000-0000-4000-8000-000000000020",
-      adapter: "codex",
-      providerAccountId: "00000000-0000-4000-8000-000000000009",
-      workspace: "work",
-      project: "ajrly",
-      taskKey,
-      slug: "refund-rules",
-      baseBranch: "main",
-      prompt: "Apply the refund rules.",
-    };
-    expect(RunSpec.safeParse(spec).success).toBe(valid);
   });
 
   it("frames the stream by kind", () => {
@@ -517,28 +460,5 @@ describe("wire shapes", () => {
       ApiIssue.safeParse({ path: ["query"], message: "validation.issue.too_big" }).success,
     ).toBe(true);
     expect(ApiIssue.safeParse({ path: [], message: "Too big" }).success).toBe(false);
-  });
-
-  it("refuses secret names that would replace the agent's environment or loader settings", () => {
-    const named = (env: string) => RunSecret.safeParse({ env, ref: "diwan/key" }).success;
-    for (const env of ["GITHUB_TOKEN", "OPENAI_API_KEY", "MY_GIT_TOKEN", "LDAP_PASSWORD"]) {
-      expect(named(env), env).toBe(true);
-    }
-    for (const env of [
-      "PATH",
-      "HOME",
-      "NODE_OPTIONS",
-      "LC_ALL",
-      "LC_",
-      "XDG_CONFIG_HOME",
-      "LD_PRELOAD",
-      "LD_LIBRARY_PATH_64",
-      "DYLD_INSERT_LIBRARIES",
-      "GIT_DIR",
-      "GIT_CONFIG_KEY_0",
-      "GIT_CONFIG_VALUE_0",
-    ]) {
-      expect(named(env), env).toBe(false);
-    }
   });
 });

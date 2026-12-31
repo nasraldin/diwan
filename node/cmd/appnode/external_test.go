@@ -159,9 +159,31 @@ func TestExternalServeReportsTheVariableToCorrect(t *testing.T) {
 
 func TestExternalServeDiagnosesLegacyConfigurationBeforeConnecting(t *testing.T) {
 	t.Setenv("DATABASE_URL", "")
-	t.Setenv("DIWAN_PORT", "4310")
+	t.Setenv("DIWAN_BINARY", "desktop")
+	t.Setenv("DIWAN_NODE_ROOT", t.TempDir())
+	t.Setenv("DIWAN_PORT", "do-not-echo")
 	err := serveExternal(t.Context())
-	if err == nil || !strings.Contains(err.Error(), "rename the old DIWAN_ environment variables to APP_") {
-		t.Fatal("missing migration guidance")
+	if err == nil || err.Error() != "unsupported server setting DIWAN_PORT. Use APP_PORT" {
+		t.Fatal("missing diagnostic for unsupported server setting")
+	}
+}
+
+func TestExternalServerRejectsRetiredProxySettings(t *testing.T) {
+	for _, setting := range []string{"APP_TRUSTED_PROXY_ADDRESSES", "DIWAN_TRUSTED_PROXY_ADDRESSES"} {
+		t.Run(setting, func(t *testing.T) {
+			t.Setenv(setting, "do-not-echo")
+			if _, err := externalConfigFromEnv(); err == nil || err.Error() != "unsupported server setting "+setting {
+				t.Fatal("missing diagnostic for retired proxy setting")
+			}
+		})
+	}
+}
+
+func TestExternalServerIgnoresDesktopAndServiceVariables(t *testing.T) {
+	t.Setenv("DIWAN_NODE_ROOT", t.TempDir())
+	t.Setenv("DIWAN_BINARY", "")
+	t.Setenv("DATABASE_URL", "")
+	if _, err := externalConfigFromEnv(); err == nil || err.Error() != "DATABASE_URL is not set" {
+		t.Fatalf("desktop settings blocked external server validation: %v", err)
 	}
 }

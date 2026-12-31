@@ -69,18 +69,20 @@ type AuthorisationResult struct {
 
 // ExecutionFacts are what ValidateGrant checks a grant against at the side-effect boundary.
 type ExecutionFacts struct {
-	PrincipalID    string
-	ProjectID      string
-	RunID          string
-	ResourceID     string
-	Action         string
-	InputDigest    string
-	SourceRevision string
-	PolicyVersion  string
-	AuthorityEpoch int64
-	Now            time.Time
-	Audience       string
-	NonceUsed      bool
+	// Nil means the execution boundary cannot exclude a protected branch.
+	IsDefaultBranch *bool
+	PrincipalID     string
+	ProjectID       string
+	RunID           string
+	ResourceID      string
+	Action          string
+	InputDigest     string
+	SourceRevision  string
+	PolicyVersion   string
+	AuthorityEpoch  int64
+	Now             time.Time
+	Audience        string
+	NonceUsed       bool
 }
 
 // GrantCheck is the result of ValidateGrant.
@@ -161,6 +163,13 @@ func Authorise(req ActionRequest, constraints MandatoryConstraints, context any,
 func ValidateGrant(grant ExecutionGrant, facts ExecutionFacts) GrantCheck {
 	if grant.Action == "" || !knownActions[grant.Action] {
 		return GrantCheck{OK: false, Reason: "unknown_catalog_action"}
+	}
+	// Authorise issues only unattended grants. A reference, timeout or
+	// untrusted decision on the wire cannot stand in for an approval.
+	entry := catalogByID[grant.Action]
+	if (grant.Mode != ModeAuto && grant.Mode != ModeNotify) || entry.MinimumMode != nil ||
+		(entry.OnDefaultBranch != nil && (facts.IsDefaultBranch == nil || *facts.IsDefaultBranch)) {
+		return GrantCheck{Reason: "approval_required"}
 	}
 	if facts.NonceUsed {
 		return GrantCheck{OK: false, Reason: "nonce_reused"}

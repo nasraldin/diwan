@@ -12,9 +12,6 @@ import (
 	"golang.org/x/text/unicode/norm"
 )
 
-// The cases of apps/server/src/auth/tokens.test.ts, password.test.ts, breached.test.ts and
-// setup-code.test.ts, by name.
-
 func TestTokens(t *testing.T) {
 	for _, tc := range []struct {
 		kind   TokenKind
@@ -73,11 +70,11 @@ func TestPasswordHashing(t *testing.T) {
 			t.Fatal("NFC and NFD differ")
 		}
 	})
-	// Written by Node's crypto.argon2 with apps/server/src/auth/password.ts's parameters.
-	t.Run("a hash written by the TypeScript server verifies", func(t *testing.T) {
-		const fromTS = "$argon2id$v=19$m=65536,t=3,p=4$gvIku0D38zRDJATr4EYXWg$lc1n2IalHlFYt0grcvRZA94cRQ8hX9IRXkClZJRU1Rs"
-		if !VerifyPassword("correct horse battery", fromTS) || VerifyPassword("correct horse batterz", fromTS) {
-			t.Fatal("the TypeScript server's hash does not verify the same way")
+	// Independent test vector generated with Node.js crypto.argon2.
+	t.Run("a fixed Argon2id PHC test vector verifies", func(t *testing.T) {
+		const knownHash = "$argon2id$v=19$m=65536,t=3,p=4$gvIku0D38zRDJATr4EYXWg$lc1n2IalHlFYt0grcvRZA94cRQ8hX9IRXkClZJRU1Rs"
+		if !VerifyPassword("correct horse battery", knownHash) || VerifyPassword("correct horse batterz", knownHash) {
+			t.Fatal("unexpected result for the Argon2id test vector")
 		}
 	})
 }
@@ -120,10 +117,9 @@ func TestBreachedPasswordList(t *testing.T) {
 			t.Fatal("lookup")
 		}
 	})
-	// Pin the original NCSC file including its credit. Review source and licence
-	// changes before updating this digest, even after the legacy server is gone.
+	// Pin the reviewed data and its source and licence credits together.
 	t.Run("the embedded list matches the reviewed source file", func(t *testing.T) {
-		const want = "9257b316e48a7975699944356289914a6ce6caf0cf52291c9e579c0b6dc21af0"
+		const want = "b5a93396c02fa4cdbe15ced5ef2e5a1d509d19a672e7fe201e1683053adfe4ba"
 		sum := sha256.Sum256([]byte(breachedList))
 		if hex.EncodeToString(sum[:]) != want {
 			t.Fatal("the reviewed breached-password data changed")

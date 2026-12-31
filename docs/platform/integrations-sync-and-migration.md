@@ -1,5 +1,7 @@
 # Integrations, synchronisation and migration
 
+[Project connectors](../diwan/project-git.md#external-work-management) extend the adapter targets and define field ownership and reconciliation.
+
 **Status:** accepted Community scope; not implemented. Requirement FR-70. The existing code-host package is a scaffold. [Edition boundary](../23-editions-and-commercial-boundary.md) · [Project lifecycle](../17-first-run-and-project-lifecycle.md).
 
 **Scope diagram:** [platform feature scope](../architecture/platform-features.md#connectors-sync-and-migration). Tasks and their components: [traceability](../architecture/traceability.md#platform-plan-tasks).

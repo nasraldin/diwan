@@ -1,5 +1,15 @@
 # 08 · Notifications
 
+[Project architecture](diwan/project-operations.md) · Show deadline uncertainty and failed integration reasons.
+
+[Session architecture](diwan/session-terminal.md) · Notify on verified blockers without exposing private output.
+
+[Incident severity](diwan/security-operations.md#the-unattended-laptop) and delivery priority are separate. Route S3 and S4 immediately, redact sensitive evidence and check access again when an action opens.
+
+[Supervisor delivery](diwan/continuity.md#operator-view-and-away-mode) maps info to Silent or Digest, routine updates to Digest, needs_you to Important and critical to Critical. Use Silent by default for idle checks. A substitute receives only still-authorized actions.
+
+Route actionable blockers to the assigned supervisor and authorized substitutes. Deduplicate notifications by task, attempt and cause. A notification is never authorization. Expire stale actions after [transfer](diwan/transfer.md).
+
 ## 1. Model
 
 ```
@@ -15,7 +25,7 @@ Domain events → Notification rules → Notification (one per thread) → Chann
 | Severity | EN / AR | Examples | Default channels | Quiet hours |
 |---|---|---|---|---|
 | `critical` | Critical / حرج | Budget exceeded and paused, all providers unavailable, auth failure, security finding (high), kill switch triggered | In-app, push, Telegram, email | Ignored |
-| `needs_you` | Needs you / بانتظارك | Approval requested, agent question, task Failed after retries | In-app, push, Telegram; escalate to WhatsApp after 30 min | Held (except approvals marked urgent) |
+| `needs_you` | Needs you / بانتظارك | Approval requested, agent question, task Failed after retries | In-app, push, Telegram; escalate to WhatsApp after 30 min | Held unless separately classified Critical |
 | `update` | Update / تحديث | PR ready, task Done, provider switched, plan proposal ready | In-app, push | Held |
 | `info` | Info / معلومة | Run started, retries, cooling ended | In-app only, daily email digest | Held |
 
@@ -28,7 +38,7 @@ Group labels (the routing rows in Settings › Notifications) use the plural whe
 | `approval.requested` | needs_you | Approve: {action} | Approve · Deny · Open |
 | `run.question` | needs_you | {agent} asks: {question} | Reply · Open |
 | `task.failed` | needs_you | {key} failed: {reason} | Retry · Open |
-| `budget.exceeded` | critical | Budget reached on {project} | Raise budget · Switch provider |
+| `budget.exceeded` | critical | Budget reached on {project} | Request revised budget · Review obligations |
 | `provider.unavailable` | critical | No provider available for {profile} | Open Agents |
 | `provider.auth_failed` | critical | {account} sign-in failed | Open Agents |
 | `security.finding` | critical/needs_you | Security finding on {key} | Open |

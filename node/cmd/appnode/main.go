@@ -30,31 +30,6 @@ var version = "dev"
 
 const configureDesktop = "configure-desktop"
 
-const packagingUsage = `Usage: appnode <command>
-
-  version                    print the version
-  serve [--config <file>]    run the node (what the service runs)
-  serve --external           run the Compose API (DATABASE_URL, the published port)
-  healthcheck                exit 0 when GET /v1/health on this machine is 200
-  runner enroll --server <url> --token <dwe_…> [--home <folder>] [--name <name>] [--key-store keychain|file]
-                             register this machine as a runner of a server
-  runner start [--home <folder>] [--max-concurrency <n>] [--log-level <level>]
-                             keep this machine connected and run what the server sends
-  runner attach --server <url> --home <folder>
-                             connect the local runner using an enrollment token on standard input
-  configure-desktop --port <n> --rp-id <host> --origin <url>
-                             configure an installed node for this desktop
-  install [--bundle <dir>] [--port <n>] [--rp-id <host>] [--origin <url>]
-                             install the node as this system's service and start it
-  upgrade <program>          replace the installed program, keeping the data; the previous one
-                             comes back when the new one does not start
-  uninstall [--purge]        remove the service and the program; --purge removes the data too
-  mcp [--addr <url>] [--token <access>]
-                             serve each API method as an MCP tool on standard input and output
-
-Offline and API commands: appnode status|start|stop|logs|doctor|<service.method> …
-`
-
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
@@ -70,16 +45,12 @@ func run(args []string, stdout, stderr io.Writer) int {
 		if !desktopMachineCommand(args[1:]) {
 			return 2
 		}
-		if err := os.Unsetenv("APPNODE_ROOT"); err != nil {
+		if err := os.Unsetenv("DIWAN_NODE_ROOT"); err != nil {
 			return 1
 		}
 		args = args[1:]
 	}
 	cmd, rest := args[0], args[1:]
-	if cmd == "version" && len(rest) == 0 {
-		_, _ = fmt.Fprintln(stdout, version)
-		return 0
-	}
 	if code, handled := packagingCommand(cmd, rest, stdout, stderr); handled {
 		return code
 	}
@@ -102,17 +73,27 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if err := fn(ctx, rest, stdout); err != nil {
 		var u usageError
 		if errors.As(err, &u) {
-			_, _ = fmt.Fprintf(stderr, "appnode %s: %v\n\n%s", cmd, u.err, packagingUsage)
+			_, _ = fmt.Fprintf(stderr, cli.ExecutableName+" %s: %v\n\n%s", cmd, u.err, cli.Usage())
 			return 2
 		}
-		_, _ = fmt.Fprintf(stderr, "appnode %s: %v\n", cmd, err)
+		_, _ = fmt.Fprintf(stderr, cli.ExecutableName+" %s: %v\n", cmd, err)
 		return 1
 	}
 	return 0
 }
 
-// packagingCommand runs mcp and healthcheck, which sit outside the packaging command map.
+// packagingCommand handles help, version, mcp and healthcheck, which sit outside the packaging command map.
 func packagingCommand(cmd string, rest []string, stdout, stderr io.Writer) (code int, handled bool) {
+	if len(rest) == 0 {
+		switch cmd {
+		case "help", "-h", "--help":
+			_, _ = io.WriteString(stdout, cli.Usage())
+			return 0, true
+		case "version", "-v", "--version":
+			_, _ = fmt.Fprintln(stdout, version)
+			return 0, true
+		}
+	}
 	switch cmd {
 	case "mcp":
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -120,16 +101,16 @@ func packagingCommand(cmd string, rest []string, stdout, stderr io.Writer) (code
 		if err := mcpCommand(ctx, rest, stdout); err != nil {
 			var u usageError
 			if errors.As(err, &u) {
-				_, _ = fmt.Fprintf(stderr, "appnode mcp: %v\n\n%s", u.err, packagingUsage)
+				_, _ = fmt.Fprintf(stderr, cli.ExecutableName+" mcp: %v\n\n%s", u.err, cli.Usage())
 				return 2, true
 			}
-			_, _ = fmt.Fprintf(stderr, "appnode mcp: %v\n", err)
+			_, _ = fmt.Fprintf(stderr, cli.ExecutableName+" mcp: %v\n", err)
 			return 1, true
 		}
 		return 0, true
 	case "healthcheck":
 		if len(rest) != 0 {
-			_, _ = io.WriteString(stderr, packagingUsage)
+			_, _ = io.WriteString(stderr, cli.Usage())
 			return 2, true
 		}
 		return healthcheck(), true
@@ -183,10 +164,13 @@ func configureDesktopCommand(ctx context.Context, args []string, stdout io.Write
 
 func desktopInstall(ctx context.Context, command string, args []string, stdout io.Writer) error {
 	fs := flag.NewFlagSet(command, flag.ContinueOnError)
-	bundle := fs.String("bundle", "", "folder of archives for a machine with no network")
-	port := fs.Int("port", 0, "optional API port on 127.0.0.1; 0 means local socket only")
-	rpID := fs.String("rp-id", "", "WebAuthn relying party id (a host name)")
-	sid := fs.String("desktop-user-sid", "", "installing desktop user on Windows")
+	var opts service.InstallOptions
+	if command == "install" {
+		fs.StringVar(&opts.Bundle, "bundle", "", "folder of archives for a machine with no network")
+		fs.StringVar(&opts.DesktopUserSID, "desktop-user-sid", "", "installing desktop user on Windows")
+	}
+	fs.IntVar(&opts.Port, "port", 0, "API port on 127.0.0.1 (install defaults to local socket only)")
+	fs.StringVar(&opts.RPID, "rp-id", "", "WebAuthn relying party id (a host name)")
 	var origins originList
 	fs.Var(&origins, "origin", "WebAuthn origin (repeat for each)")
 	if _, err := parse(fs, args, 0); err != nil {
@@ -200,9 +184,8 @@ func desktopInstall(ctx context.Context, command string, args []string, stdout i
 	if command == configureDesktop {
 		action = in.ConfigureDesktop
 	}
-	h, err := action(ctx, service.InstallOptions{
-		DesktopUserSID: *sid, Bundle: *bundle, Port: *port, RPID: *rpID, Origins: origins,
-	})
+	opts.Origins = origins
+	h, err := action(ctx, opts)
 	if perr := printJSON(stdout, h); perr != nil && err == nil {
 		err = perr
 	}

@@ -1,4 +1,5 @@
 import type { ProviderAccount, Runner, RunnerTool } from "@diwan/contracts";
+import { brand } from "@diwan/contracts/brand";
 import type { ChecklistItemState } from "@diwan/ui";
 
 /**
@@ -44,9 +45,9 @@ export function setupTools(runner: Runner): RunnerTool[] {
   return runner.tools.filter((tool) => tool.kind === "agent" || tool.kind === "git");
 }
 
-/** What the owner types on the new machine: the node's own enrolment command (`appnode`). */
+/** What the owner types on the new machine: the node's own enrolment command. */
 export function enrollCommand(serverUrl: string, token: string): string {
-  return `appnode runner enroll --server ${serverUrl} --token ${token}`;
+  return `${brand.slug} runner enroll --server ${serverUrl} --token ${token}`;
 }
 
 /** "14:32": what is left of a code, never below zero. */

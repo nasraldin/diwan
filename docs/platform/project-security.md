@@ -1,5 +1,9 @@
 # Security of the projects Diwan builds
 
+**[Security target](../diwan/security-operations.md).** Project views enforce current visibility on incident counts, posture, audit exports and approvals.
+
+**[Current contract](../diwan/README.md).** Recheck authorization at admission, retrieval, effect and restore. Revocation covers derived records and stale sessions. Prior implementation choices below apply only where compatible.
+
 **Status:** approved in direction by the owner on 11 November 2026 (lifecycle gap G4); not implemented. Community scope. Requirement FR-97. Tasks DIW-816–820, in the [implementation plan](../superpowers/plans/2026-11-11-lifecycle-gaps.md). The open decisions at the end are settled in each task before code.
 
 **Scope diagram:** [how a finding moves](#how-a-finding-moves) below; findings are evidence in the [quality engine](../architecture/platform-features.md#quality-engine).

@@ -2,7 +2,7 @@
   "name": "@diwan/contracts",
   "version": "0.0.0",
   "private": true,
-  "description": "Zod schemas for entities, events, settings and actions; the OpenAPI source.",
+  "description": "Shared desktop validation, settings and event schemas.",
   "license": "Apache-2.0",
   "author": "Nasr Aldin <ns@nasraldin.com> (https://nasraldin.com)",
   "type": "module",
@@ -17,21 +17,17 @@
     "./brand": {
       "types": "./dist/brand.d.ts",
       "default": "./dist/brand.js"
-    },
-    "./openapi.json": "./openapi/openapi.json"
+    }
   },
   "files": [
-    "dist",
-    "openapi"
+    "dist"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node -e \"require('node:fs').copyFileSync('../../config/brand.json', 'dist/brand.json')\"",
     "typecheck": "tsc -p tsconfig.json",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings=0",
     "test": "vitest run",
-    "openapi": "pnpm build && node dist/openapi/emit.js",
-    "proto-fixture": "vitest run src/proto-parity.test.ts --update",
-    "swift": "scripts/generate-swift-client.sh"
+    "proto-fixture": "vitest run src/proto-parity.test.ts --update"
   },
   "devDependencies": {
     "@diwan/eslint-config": "workspace:*",

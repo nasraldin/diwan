@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 413" role="img" aria-labelledby="title note">
+<title id="title">Safe maintenance</title>
+<desc id="note">One batch at a time</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="413" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">Safe maintenance</text>
+<text x="450" y="69" class="small" text-anchor="middle">One batch at a time</text>
+<path d="M450 125V356"/>
+<rect x="76.0" y="90" width="748" height="65" class="a" rx="9"/>
+<text x="450" y="117" class="bold" text-anchor="middle">Window</text>
+<text x="450" y="140" class="small" text-anchor="middle">Freeze calendar and recovery deadline</text>
+<rect x="76.0" y="168" width="748" height="65" class="b" rx="9"/>
+<text x="450" y="195" class="bold" text-anchor="middle">Reserve</text>
+<text x="450" y="218" class="small" text-anchor="middle">Capacity, redundancy and cost</text>
+<rect x="76.0" y="246" width="748" height="65" class="p" rx="9"/>
+<text x="450" y="273" class="bold" text-anchor="middle">Drain and verify</text>
+<text x="450" y="296" class="small" text-anchor="middle">Service indicators and readiness</text>
+<rect x="76.0" y="324" width="748" height="65" class="a" rx="9"/>
+<text x="450" y="351" class="bold" text-anchor="middle">Continue or hold</text>
+<text x="450" y="374" class="small" text-anchor="middle">Recheck conditions before the next batch</text>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 275" role="img" aria-labelledby="title note">
+<title id="title">Posta · Recovery timeline</title>
+<desc id="note">Example · compare the final 86 minutes before deciding what to merge</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="275" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">Posta · Recovery timeline</text>
+<text x="450" y="69" class="small" text-anchor="middle">Example · compare the final 86 minutes before deciding what to merge</text>
+<rect x="60" y="149" width="780" height="21" rx="4" style="fill:#159989;stroke:none"/>
+<rect x="563.75" y="149" width="276.25" height="21" rx="4" style="fill:#dd795b;stroke:none"/>
+<path d="M560.5 146V197 M563.75 118V147"/>
+<text x="564" y="109" class="bold" text-anchor="middle">Incident 14:35</text>
+<text x="560" y="224" class="bold" text-anchor="middle">Selected 14:34</text>
+<text x="85" y="195" class="small" text-anchor="middle">12:00</text>
+<text x="814" y="195" class="small" text-anchor="middle">16:00</text>
+</svg>

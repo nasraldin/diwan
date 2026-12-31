@@ -4,28 +4,30 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"slices"
 )
 
-// ConfigureDesktop adopts a socket-only or pre-WebAuthn installation. A desktop cannot
+// ConfigureDesktop sets up desktop access to the current local service. A desktop cannot
 // take over an existing relying party or extend its list of trusted origins.
 func (in *Installation) ConfigureDesktop(ctx context.Context, opts InstallOptions) (Health, error) {
 	if opts.RPID == "" || len(opts.Origins) == 0 || opts.Port < 1 || opts.Port > 65535 {
 		return Health{}, errors.New("desktop configuration requires a relying party, origins and a loopback port")
+	}
+	if err := in.Paths.checkPreviousInstall(); err != nil {
+		return Health{Service: StateInstallBlocked, Problem: err.Error()}, err
 	}
 	if err := trustFolder(in.Paths.Program); err != nil {
 		return Health{}, err
 	}
 	before, err := ReadConfig(in.Paths.ConfigFile())
 	if err != nil {
-		return Health{}, err
+		return configFailure(err)
 	}
 	next, err := desktopConfig(before, opts)
 	if err != nil {
 		return Health{}, err
 	}
-	if before.DesktopVersion == next.DesktopVersion && before.Listen == next.Listen && before.RPID == next.RPID {
+	if before.Listen == next.Listen && before.RPID == next.RPID {
 		return in.Status(ctx), nil
 	}
 	st, err := in.manager.state(ctx)
@@ -37,7 +39,10 @@ func (in *Installation) ConfigureDesktop(ctx context.Context, opts InstallOption
 			return Health{}, err
 		}
 	}
-	h, err := in.applyDesktopConfig(ctx, before, next)
+	var h Health
+	if err = writeConfig(in.Paths.ConfigFile(), next); err == nil {
+		h, err = in.Start(ctx)
+	}
 	if err == nil {
 		return h, nil
 	}
@@ -45,11 +50,7 @@ func (in *Installation) ConfigureDesktop(ctx context.Context, opts InstallOption
 }
 
 func desktopConfig(before Config, opts InstallOptions) (Config, error) {
-	if before.DesktopVersion > 1 {
-		return Config{}, errors.New("installed node requires a newer desktop")
-	}
 	next := before
-	next.DesktopVersion = 1
 	if before.RPID == "" && len(before.Origins) == 0 {
 		next.RPID, next.Origins = opts.RPID, opts.Origins
 	} else if before.RPID != opts.RPID || !containsOrigins(before.Origins, opts.Origins) {
@@ -59,20 +60,6 @@ func desktopConfig(before Config, opts InstallOptions) (Config, error) {
 		next.Listen = listenAddress(opts.Port)
 	}
 	return next, nil
-}
-
-func (in *Installation) applyDesktopConfig(ctx context.Context, before, next Config) (Health, error) {
-	if err := writeConfig(in.Paths.ConfigFile(), next); err != nil {
-		return Health{}, err
-	}
-	if before.DesktopVersion != 0 {
-		return in.Start(ctx)
-	}
-	program, err := os.Executable()
-	if err != nil {
-		return Health{}, err
-	}
-	return in.Upgrade(ctx, program)
 }
 
 func (in *Installation) restoreDesktopConfig(restore context.Context, before Config, st State) error {

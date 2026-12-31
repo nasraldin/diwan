@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    />
+    <title>Diwan · ديوان</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ground: #f3f6fa;
+        --panel: white;
+        --ink: #192845;
+        --accent: #08695e;
+        --line: #bcc9d6;
+        --tint: #e1f6ef;
+      }
+      :root[data-dark="true"] {
+        --ground: #10151d;
+        --panel: #1b2330;
+        --ink: #edf1fa;
+        --accent: #73dec6;
+        --line: #445267;
+        --tint: #143835;
+        color-scheme: dark;
+      }
+      :root[data-dark="false"] {
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        padding: clamp(14px, 3vw, 38px);
+        max-width: 1140px;
+        background: var(--ground);
+        color: var(--ink);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      nav,
+      label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      nav strong {
+        margin-inline-end: auto;
+        color: var(--accent);
+      }
+      button,
+      select {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        color: inherit;
+        font: inherit;
+        padding: 6px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+        max-width: 100%;
+      }
+      input {
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+      input[type="range"] {
+        flex: 1;
+        min-width: 95px;
+      }
+      input[type="checkbox"] {
+        width: 19px;
+        height: 19px;
+      }
+      h1 {
+        font-size: clamp(23px, 4vw, 36px);
+        margin: 30px 0 4px;
+        line-height: 1.3;
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+        gap: 18px;
+        margin-top: 24px;
+      }
+      section {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      h2,
+      p {
+        margin: 0;
+      }
+      h2 {
+        font-size: 20px;
+      }
+      small,
+      b {
+        color: var(--accent);
+      }
+      small {
+        font-weight: 650;
+        letter-spacing: 0.05em;
+      }
+      output {
+        display: block;
+        background: var(--tint);
+        color: var(--accent);
+        padding: 13px;
+        border-radius: 12px;
+        margin-top: auto;
+        font-weight: 650;
+      }
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <strong>Diwan · ديوان</strong><button id="lang">العربية</button><button id="theme"></button
+      ><button id="reset"></button>
+    </nav>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+    <main id="panels"></main>
+    <script>
+      const el = (id) => document.getElementById(id);
+      let ar = false,
+        dark = matchMedia("(prefers-color-scheme: dark)").matches;
+      const tr = (en, arabic) => (ar ? arabic : en);
+      const txt = (pair) => pair.split("|")[ar ? 1 : 0];
+      const cases = [
+        [
+          "01 · P01",
+          "Late invoice|فاتورة متأخرة",
+          "Of $300, $180 is spent, $45 protected and $25 already held. Two calls compete for $50. The second costs $40.|من أصل ٣٠٠ دولار دُفع ١٨٠ وحُجز ٤٥ للتعافي و٢٥ لعمل سابق. يتنافس طلبان على ٥٠ دولارًا وتكلفة الثاني ٤٠ دولارًا.",
+          [
+            ["hold", "First reservation ($)|الحجز الأول بالدولار", 40, 32, 60],
+            ["bill", "Final $32 receipt|وصلت فاتورة نهائية بقيمة ٣٢ دولارًا", true],
+          ],
+          ({ hold, bill }) =>
+            hold > 50
+              ? tr(
+                  "First denied. Second admitted. $10 free.",
+                  "رُفض الأول وقُبل الثاني. المتاح ١٠ دولارات.",
+                )
+              : bill
+                ? tr(
+                    "Second waits. $18 free after settlement.",
+                    "ينتظر الثاني. المتاح بعد التسوية ١٨ دولارًا.",
+                  )
+                : tr(
+                    "$" + hold + " uncertain. $" + (50 - hold) + " free. Second waits.",
+                    "مبلغ غير محسوم بقيمة " +
+                      hold +
+                      " دولارًا. المتاح " +
+                      (50 - hold) +
+                      " دولارًا. ينتظر الثاني.",
+                  ),
+        ],
+        [
+          "02 · P11",
+          "Save a workbook|حفظ مصنف",
+          "The owning device has revision 9. The editor submits an expected revision.|الإصدار الحالي على الجهاز المالك هو ٩. يرسل المحرر رقم الإصدار الذي بدأ منه.",
+          [
+            ["edit", "Editor revision|إصدار المحرر", 8, 7, 9],
+            ["grant", "Write permission|صلاحية الكتابة", true],
+          ],
+          ({ edit, grant }) =>
+            !grant
+              ? tr("Denied. Preserve private draft.", "رُفض الحفظ. تبقى المسودة خاصة.")
+              : edit === 9
+                ? tr("Save as revision 10.", "يمكن الحفظ كإصدار ١٠.")
+                : tr("Conflict. Compare before saving.", "تعارض. قارن التعديلات قبل الحفظ."),
+        ],
+        [
+          "03 · P22",
+          "Duplicate replies|تكرار الردود",
+          "A low-risk request receives identical callbacks from a previously linked account.|تصل ردود متطابقة من حساب مرتبط سابقًا على طلب منخفض المخاطر.",
+          [
+            ["copies", "Callbacks|عدد الردود", 4, 1, 12],
+            ["bound", "Current binding and grant|الارتباط والصلاحية ساريان", true],
+          ],
+          ({ copies, bound }) =>
+            tr(
+              "Accepted " + Number(bound) + " · Ignored " + (copies - Number(bound)),
+              "المقبول " + Number(bound) + " · المتجاهل " + (copies - Number(bound)),
+            ),
+        ],
+        [
+          "04 · P40",
+          "Device handoff|الانتقال بين الأجهزة",
+          "A trusted client displays revision 17. Check the connection and refresh after a change to 18.|يعرض جهاز موثوق الإصدار ١٧. تحقق من الاتصال وحدّث الأدلة بعد الانتقال إلى الإصدار ١٨.",
+          [
+            ["online", "Connected|متصل", false],
+            ["fresh", "Reviewed revision 18|تمت مراجعة الإصدار ١٨", false],
+          ],
+          ({ online, fresh }) =>
+            !online
+              ? tr("Offline. No approval queued.", "لا اتصال. لم تُخزّن الموافقة لإرسالها لاحقًا.")
+              : fresh
+                ? tr("Eligible for a new decision.", "يمكن اتخاذ قرار جديد.")
+                : tr("Stale. Refresh evidence first.", "المعلومات قديمة. حدّث الأدلة أولًا."),
+        ],
+        [
+          "05 · P42",
+          "Offline entitlement|الترخيص دون اتصال",
+          "The same user needs permission for both protected operations. Only the new commercial job requires a license.|يحتاج المستخدم إلى صلاحية لكلتا العمليتين. وحدها المهمة التجارية الجديدة تحتاج إلى ترخيص.",
+          [
+            ["license", "Valid commercial term|الترخيص التجاري سارٍ", false],
+            ["allowed", "User authorized for both|المستخدم مخوّل بالعمليتين", true],
+          ],
+          ({ license, allowed }) =>
+            !allowed
+              ? tr("Both denied by policy.", "تمنع السياسة العمليتين.")
+              : license
+                ? tr("Job and export allowed.", "المهمة والتصدير متاحان.")
+                : tr("New job paused. Export available.", "المهمة الجديدة معلقة. التصدير متاح."),
+        ],
+        [
+          "06 · P58",
+          "Lost response|انقطاع الرد",
+          "Runner B inherits an unresolved action. Other grants and budgets are valid.|انتقلت عملية غير محسومة إلى جهاز بديل. بقية الصلاحيات والميزانيات سارية.",
+          [
+            [
+              "receipt",
+              "Provider status|حالة العملية",
+              0,
+              ["Unknown|غير معروفة", "Confirmed|تم التنفيذ", "Proven absent|ثبت عدم التنفيذ"],
+            ],
+            ["lease", "Current lease|تفويض التنفيذ سارٍ", true],
+            ["settled", "Earlier writes cannot commit|لا يمكن تنفيذ الطلبات السابقة", false],
+          ],
+          ({ receipt, lease, settled }) =>
+            !lease
+              ? tr("No write. Return to supervisor.", "لا كتابة. الرجوع إلى المشرف.")
+              : [
+                  tr("Hold and escalate. No retry.", "تعليق وتصعيد دون تكرار."),
+                  tr("Settle once. No retry.", "تسوية واحدة دون تكرار."),
+                  settled
+                    ? tr("Recheck admission before retry.", "أعد فحص شروط التنفيذ قبل المحاولة.")
+                    : tr("Hold. An earlier write can still commit.", "انتظر، قد يكتمل طلب سابق."),
+                ][receipt],
+        ],
+      ];
+      let state = {};
+      function reset() {
+        for (const c of cases) for (const [key, , value] of c[3]) state[key] = value;
+        render();
+      }
+      function add(parent, tag, text) {
+        const n = document.createElement(tag);
+        if (text !== undefined) n.textContent = text;
+        parent.append(n);
+        return n;
+      }
+      function colors() {
+        document.documentElement.dataset.dark = String(dark);
+        el("theme").textContent = dark ? tr("Light", "فاتح") : tr("Dark", "داكن");
+      }
+      function render() {
+        document.documentElement.dir = ar ? "rtl" : "ltr";
+        document.documentElement.lang = ar ? "ar" : "en";
+        el("title").textContent = tr("Six decisions under pressure", "ستة قرارات تحت الضغط");
+        el("intro").textContent = tr(
+          "Offline design examples. Each panel is independent. No live actions or charges.",
+          "أمثلة تصميمية مستقلة تعمل دون اتصال. لا تُنفذ عمليات فعلية ولا تُفرض رسوم.",
+        );
+        el("lang").textContent = ar ? "English" : "العربية";
+        el("reset").textContent = tr("Reset", "إعادة الضبط");
+        colors();
+        const root = el("panels");
+        root.replaceChildren();
+        for (const [id, title, note, fields, decide] of cases) {
+          const panel = add(root, "section");
+          add(panel, "small", id).dir = "ltr";
+          add(panel, "h2", txt(title));
+          add(panel, "p", txt(note));
+          for (const [key, name, initial, values, max] of fields) {
+            const label = add(panel, "label");
+            label.htmlFor = key;
+            add(label, "span", txt(name));
+            const options = Array.isArray(values),
+              toggle = typeof initial === "boolean";
+            const input = add(label, options ? "select" : "input");
+            input.id = key;
+            let value;
+            if (options) {
+              values.forEach((v, i) => {
+                add(input, "option", txt(v)).value = i;
+              });
+              input.value = state[key];
+            } else if (toggle) {
+              input.type = "checkbox";
+              input.checked = state[key];
+            } else {
+              input.type = "range";
+              input.min = values;
+              input.max = max;
+              input.value = state[key];
+              value = add(label, "b", state[key]);
+              value.setAttribute("aria-hidden", "true");
+            }
+            input.oninput = () => {
+              state[key] = toggle ? input.checked : Number(input.value);
+              if (value) value.textContent = state[key];
+              out.textContent = decide(state);
+            };
+          }
+          const out = add(panel, "output", decide(state));
+          out.setAttribute("aria-live", "polite");
+        }
+      }
+      el("lang").onclick = () => {
+        ar = !ar;
+        render();
+      };
+      el("theme").onclick = () => {
+        dark = !dark;
+        colors();
+      };
+      el("reset").onclick = reset;
+      reset();
+    </script>
+  </body>
+</html>

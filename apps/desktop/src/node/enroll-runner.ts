@@ -10,8 +10,8 @@ export function attachRunner(
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     const env = { ...process.env };
-    if (root === undefined) delete env["APPNODE_ROOT"];
-    else env["APPNODE_ROOT"] = root;
+    if (root === undefined) delete env["DIWAN_NODE_ROOT"];
+    else env["DIWAN_NODE_ROOT"] = root;
     const child = execFile(
       binary,
       ["runner", "attach", "--home", home, "--server", url],

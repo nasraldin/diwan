@@ -1,5 +1,41 @@
 # Glossary · المصطلحات
 
+[Workflow automation](diwan/workflow-scheduling.md) · An occurrence is a logical scheduled start independent of retries.
+
+[Interaction Engine](diwan/interaction-continuity.md) · An interaction receipt binds an observed outcome to a logical operation.
+
+[Infrastructure Engine](diwan/infrastructure-intelligence.md) · An error budget tracks permitted unreliability within a defined window.
+
+[Delivery Engine](diwan/devops.md) · A rollout controls exposure to a deployed release.
+
+[Quality Engine](diwan/quality-regression.md) · Test execution levels are independent of isolation and verification levels.
+
+[Execution environments](diwan/environment-operations.md) · An environment profile controls reuse and placement preferences independently of security.
+
+[Project architecture](diwan/project-integration.md) · A change set coordinates repository-specific changes. An integration candidate pins a base and ordered heads for combined tests.
+
+[Session architecture](diwan/sessions.md) · A session preserves interaction identity. An attachment connects a device. A run can have several fenced attempts.
+
+[Workspace architecture](diwan/ui-operations.md) · A style defines presentation. A scene restores a set of window arrangements. Neither grants authority.
+
+[Identity architecture](diwan/identity-sharing.md) · An agent binding is a revocable, scoped relationship that advertises authorized capabilities without transferring the underlying agent. A membership belongs to one organization on a verified server.
+
+[Recovery architecture](diwan/recovery-profiles.md) · RPO limits the potential loss window for a declared failure. RTO measures disruption through verified essential service.
+
+[Distribution architecture](diwan/distribution-updates.md) · Update authority means the sole controller permitted to replace an installed component. A slot holds one executable revision independently of project data.
+
+[Reliability architecture](diwan/observability.md) · Liveness means responsive. Readiness means eligible to accept work. Progress requires evidence specific to the current phase.
+
+[Communication architecture](diwan/network-recovery.md) · A receipt records an outcome. A lease grants time-limited execution authority. A cursor records durable progress within a feed.
+
+[Extension architecture](diwan/extensions.md) · Use the fourteen contribution definitions consistently.
+
+[Balanced routing](diwan/ai-routing.md) · Default model selection policy. Local Only restricts every route independently. [Accepted cost](diwan/ai-economics.md) includes failed work in the numerator.
+
+[Adaptive Sync](diwan/synchronization.md) · Team synchronization default controlling permitted cached content. [Storage tier](diwan/data-lifecycle.md) · Placement of retained data independent of runtime residency.
+
+[Performance profile](diwan/resources.md#six-live-profiles) · Live resource policy, initially Adaptive. An installation preset chooses components. A security profile governs permitted execution. An automation mode governs delegation.
+
 One concept, one name, in both languages. How to write the sentences around these terms: [19 · Voice & UI copy](19-voice-and-copy.md). UI strings, docs, code identifiers and notifications must use these terms. If a new concept appears, add it here first, then add its key to `packages/i18n` (`glossary.<code identifier>`); a test checks that every term here has a key with the same English and Arabic.
 
 ## Structure
@@ -29,7 +65,7 @@ One concept, one name, in both languages. How to write the sentences around thes
 | Machine | Machine | الجهاز | `runner` | A computer that runs agents (UI says machine; code says runner). Not a Device |
 | Home folder | Runner folder | مجلد المشغّل | `homeFolder` | `~/Diwan` on each machine |
 | Main clone | Main copy | النسخة الرئيسية | `mainClone` | `~/Diwan/<Workspace>/<project>` — yours; agents never write here |
-| Sandbox | Sandbox | بيئة معزولة | `worktree` | Per-task git worktree where an agent works |
+| Sandbox | Sandbox | بيئة معزولة | `worktree` | Enforced execution boundary under [ADR-0037](adr/0037-security.md). Legacy worktree key retained for compatibility. A Git worktree alone separates changes only |
 | Code host | Code host | مستضيف الكود | `codeHost` | GitHub, GitLab or Local only |
 | Change request | Change request (PR / MR) | طلب تغيير | `changeRequest` | Pull request (GitHub) or merge request (GitLab) |
 | Provisioning | Setting up | تجهيز المشروع | `provisioning` | Steps P1–P11 that create/configure a project |
@@ -39,11 +75,11 @@ One concept, one name, in both languages. How to write the sentences around thes
 
 | Concept | English | Arabic | Code | Meaning |
 |---|---|---|---|---|
-| Agent | Agent | الوكيل | `agent` | Agent profile: role + instructions + skills + provider chain |
+| Agent | Agent | الوكيل | `agent` | Persistent identity with a versioned profile, skills and scoped memory |
 | Role | Role | الدور | `role` | Planner, Builder, Reviewer, Security, Architect, QA, Docs, Manager, Assistant |
 | Provider | Provider | المزوّد | `provider` | Vendor/tool: Claude, Codex, Gemini, opencode… |
 | Provider account | Account | الحساب | `providerAccount` | One subscription or API key of a provider |
-| Run | Run | التشغيل | `run` | One attempt by one agent on one task |
+| Run | Run | التشغيل | `run` | Logical execution by one agent on one task, possibly across attempts. Beta runs map to attempts. |
 | Runner | Runner | المشغّل | `runner` | Daemon on a machine that executes runs |
 | Adapter | Adapter | المحوّل | `adapter` | Runner plugin that drives one agent CLI/SDK |
 | MCP server | MCP server | خادم أدوات الوكيل | `mcpServer` | The node offering each API method as a tool an agent can call |
@@ -160,7 +196,7 @@ These planned concepts become catalog/API identifiers only with their implementa
 - **Execution environment / بيئة التنفيذ:** managed isolated runtime for coding/build/test work.
 - **Deployment target / وجهة النشر:** infrastructure or distribution destination bound to a delivery stage.
 - **Evidence / دليل التحقّق:** revision-bound proof of a criterion, not an agent claim.
-- **Automation preset / إعداد مسبق للأتمتة:** Assisted/Supervised/Autonomous mapped to action rules; distinct from Off/Ask/Notify/Auto.
+- **Automation preset / إعداد مسبق للأتمتة:** Supervised, Balanced (default) and Autopilot map to Off/Ask/Notify/Auto under [ADR-0036](adr/0036-supervision.md).
 - **Graph snapshot / لقطة الرسم البياني:** source-revision/extraction-bound knowledge with coverage and provenance.
 - **Sync authority / الجهة المعتمدة للمزامنة:** explicit record/field ownership across connected systems.
 - **Component / مكوّن:** anything the node manages: a core service, a module, a runner, the Notch.

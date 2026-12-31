@@ -1,6 +1,10 @@
 # Extensions: skills, connectors, plugins and marketplaces
 
-**Status:** approved in direction by the owner on 11 November 2026; not implemented. The exact formats and marketplace protocols are confirmed by the decision record in DIW-806 before any code. Community scope. Requirement FR-96. Tasks DIW-806–813 and DIW-815, in the [implementation plan](../superpowers/plans/2026-11-11-extensions.md). It extends the registry in [09](../09-skills-and-plugins.md) and the Skills and connections section of [Settings](settings.md#skills-and-connections).
+**[Security target](../diwan/data-trust.md).** Evaluate packages, tools, layouts and permission growth before activation.
+
+Marketplace installations and portable bundles follow one activation plan. Validate publisher, integrity, permissions, offline completeness and reversible updates. See [setup](../diwan/setup.md) and [component lifecycle](../diwan/lifecycle.md).
+
+**Status** · [ADR-0041](../adr/0041-extensions.md) accepted Community target, 28 December 2026. FR-96 and FR-224–243. DIW-501, DIW-806–813, DIW-815 and DIW-1020. See [runtime](../diwan/extensions.md), [tool mediation](../diwan/tooling.md) and [skill overlays](../diwan/skills.md).
 
 **Scope diagram:** [from a marketplace to a run](#from-a-marketplace-to-a-run) below; where connector tools are checked is in [where authorisation is enforced](../architecture/security.md#where-authorisation-is-enforced).
 
@@ -14,9 +18,9 @@ Diwan should have a professional extension system: people install skills, connec
 |---|---|
 | One registry of skills, rules, tool servers and commands, compiled into each agent's own format | Specified ([09](../09-skills-and-plugins.md)); not built (DIW-501) |
 | Skills in the `SKILL.md` format; tool servers as Model Context Protocol (MCP) configuration | Specified: these are already the registry's formats |
-| Importing from a Git repository or folder; syncing a project's own skill files | Specified in one line; no flow |
-| Marketplaces, discovery, plugins as bundles, updates, publishing | Not specified |
-| A review before adoption | Specified for skills used to build Diwan ([AI skills](../engineering/ai-skills.md)); proposed for the product in [Settings](settings.md#skills-and-connections) |
+| Importing from a Git repository or folder; syncing a project's own skill files | Planned with inert staging and approval |
+| Marketplaces, discovery, plugins as bundles, updates, publishing | Specified target, pending implementation |
+| A review before adoption | Specified for skills used to build Diwan ([AI skills](../engineering/ai-skills.md)); required for the product in [Settings](settings.md#skills-and-connections) |
 
 ## The standards Diwan adopts
 
@@ -28,7 +32,7 @@ Diwan should have a professional extension system: people install skills, connec
 | **Rule** | Always-on instructions | Markdown, as `AGENTS.md` and its equivalents | Repositories |
 | **Plugin** | A bundle of the above, installed and updated as one | A folder with a manifest that lists what it contains | Plugin marketplaces: a Git repository with an index file listing plugins and where each lives |
 
-These are the formats in common use by the agents Diwan runs. **Formats and index files change**, and this document was written without access to the vendors' current documentation, so DIW-806 confirms each one against its published specification, records the versions supported, and is the only place a format detail is fixed.
+DIW-806 verifies published formats and records the supported revision matrix before shipping adapters.
 
 Rules that follow from adopting, not inventing:
 
@@ -60,13 +64,13 @@ Every installation passes the same four steps, whatever the source.
 
 1. **Fetch** to a staging area on the server or a machine, through the hardened Git path. Nothing from the extension runs.
 2. **Show** exactly what it contains: its instructions; every script and what it would run; for a connector, the command or address, the tools it offers and the access each asks for; the licence; the author and the exact revision.
-3. **Approve.** The owner chooses the scope (global, workspace, project, agent) and the agents it targets. Installing is a policy-checked action, `extension.install`, default Ask.
+3. **Approve.** The owner chooses the scope from the [nine scopes](../diwan/skills.md#nine-scopes) and the agents it targets. Installing is a policy-checked action, `extension.install`, default Ask.
 4. **Pin** to the digest of what was shown. What runs is what was reviewed.
 
 - **Updates are new reviews.** Diwan shows what changed between the pinned and the new revision and asks again. Nothing updates itself.
 - **Trust levels** are facts, not badges: *built-in*, *from a source you added*, *authored here*. Diwan does not vouch for third-party extensions and says so.
 - **An extension that loads its instructions from the network at run time** cannot be reviewed and is refused.
-- **Removed or changed upstream.** If a pinned revision disappears or its source marks it withdrawn, Diwan warns and keeps the installed copy until the owner decides.
+- **Removed or changed upstream.** If a pinned revision disappears or its source marks it withdrawn, Diwan warns and retains the reviewed pin unless security revocation or policy requires quarantine.
 
 ## Permissions
 
@@ -80,7 +84,7 @@ An extension gets no power by being installed.
 
 ## Building and publishing
 
-- **Create** a skill, command or rule in Diwan from a template, with a validator for the format and a test run against a chosen agent.
+- **Create** from a template, validate inert files and obtain a separate isolated test grant before execution.
 - **Package** several into a plugin with its manifest.
 - **Export** as a folder or archive in the standard format, or **publish** by pushing to a Git repository the owner controls, with a marketplace index entry generated for it. Publishing to a third party's marketplace follows that marketplace's own process; Diwan prepares the files.
 - **Version** with semantic versions; a run records the version of every extension it used, as [09 §2](../09-skills-and-plugins.md#2-registry) already requires.
@@ -88,33 +92,23 @@ An extension gets no power by being installed.
 ## From a marketplace to a run
 
 ```mermaid
-flowchart LR
-  sources["Sources<br/>folder · Git · existing marketplaces<br/>later: Diwan's store"]
-  discover["Discover<br/>search, categories"]
-  stage["Fetch to staging<br/>nothing runs"]
-  review["Review<br/>contents, scripts, tools,<br/>access, licence, revision"]
-  policy["Policy engine<br/>extension.install"]
-  registry[("Registry<br/>pinned by digest,<br/>scope and targets")]
-  compile["Compile per agent<br/>at run start"]
-  agent["Agent in its sandbox"]
-  toolpolicy["Policy engine<br/>each connector tool:<br/>risk and mode"]
-  author["Authored in Diwan<br/>validate, test"]
-  publish["Export or publish<br/>standard format"]
-
-  sources --> discover
-  discover --> stage
-  stage --> review
-  review --> policy
-  policy -->|"approved"| registry
-  author --> registry
-  registry --> compile
-  compile --> agent
-  agent -->|"calls a tool"| toolpolicy
-  registry --> publish
+flowchart TD
+  sources["Approved sources"] --> discover["Search inert listings"]
+  discover --> stage["Stage and validate"]
+  author["Isolated authoring and tests"] --> stage
+  stage --> review["Review content and access"]
+  review --> policy{"Installation policy"}
+  policy -->|Approved| registry["Pin digest and scope"]
+  policy -->|Denied| stop["Explain and stop"]
+  registry --> compile["Disposable overlay"]
+  compile --> agent["Sandboxed agent"]
+  agent --> toolpolicy["Check each tool effect"]
+  registry --> consent{"Publishing consent"}
+  consent -->|Granted| publish["Export or publish"]
   publish -.-> sources
 
   classDef planned stroke-dasharray: 5 5
-  class sources,discover,stage,review,registry,compile,author,publish planned
+  class sources,discover,stage,review,registry,compile,author,consent,publish planned
 ```
 
 Everything dashed is specified and not built.
@@ -127,8 +121,8 @@ Everything dashed is specified and not built.
 | The fetched content does not match the listing | The install stops and says so |
 | A format Diwan does not support, or a newer version of one | Refused, with the format and version named |
 | An agent cannot use a kind | Shown as unavailable for that agent; other agents still receive it |
-| A connector fails to start or needs sign-in | Its state says so; the run continues without it and the Timeline records that |
-| An update is declined | The pinned version stays in use |
+| A connector fails to start or needs sign-in | Its state says so; record it in Timeline, continue optional work and pause or replan required steps |
+| An update is declined | The pinned version stays in use only while trusted |
 
 ## Acceptance evidence
 
@@ -141,12 +135,6 @@ Everything dashed is specified and not built.
 - Everything works with the network disabled, from a folder source.
 - English and Arabic, light and dark; extension names and descriptions in either script keep their direction.
 
-## Open decisions
+## Distribution boundaries
 
-1. **Which marketplaces are suggested** when the owner opens Discover for the first time. Proposed: none are contacted until chosen; a short list of well-known ones is offered to add.
-2. **Diwan's own store.** Proposed: later, after the install and publish flows are in use; it needs its own decision on hosting, moderation and who may publish.
-3. **Automatic checks during review** (for example flagging a script that reaches the network). Proposed: yes, as hints beside the contents; they never replace showing the contents.
-
-## Out of scope
-
-Paid extensions and revenue sharing. Extensions that change Diwan's own interface or server (that is the public extension API, [24](../24-extensions-and-distributions.md), P40). Reviewing third-party extensions on the owner's behalf.
+Contact sources only after opt-in. Static checks are review hints. No automatic approvals. A future Diwan store needs separate hosting, moderation and publisher decisions. Paid distribution and revenue sharing remain outside this contract. UI contributions use the [public extension boundary](../24-extensions-and-distributions.md).

@@ -47,16 +47,15 @@ function sh(command, args, options = {}) {
 
 /** The three builds for goos/arm64, and the PostgreSQL archive, staged in one folder. */
 function stage(goos) {
-  sh("go", ["run", "./_tools/preparetemporal"], { cwd: nodeDir });
   const dir = join(work, goos);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(join(dir, "bundle"), { recursive: true });
   const exe = goos === "windows" ? ".exe" : "";
   const env = { ...process.env, GOOS: goos, GOARCH: "arm64", CGO_ENABLED: "0" };
   for (const [out, pkg, v] of [
-    [`appnode-1.0.0${exe}`, "./cmd/appnode", "1.0.0"],
-    [`appnode-2.0.0${exe}`, "./cmd/appnode", "2.0.0"],
-    [`appnode-3.0.0${exe}`, "./internal/supervisor/service/testdata/brokennode", "3.0.0-broken"],
+    [`diwan-1.0.0${exe}`, "./cmd/appnode", "1.0.0"],
+    [`diwan-2.0.0${exe}`, "./cmd/appnode", "2.0.0"],
+    [`diwan-3.0.0${exe}`, "./internal/supervisor/service/testdata/brokennode", "3.0.0-broken"],
   ]) {
     sh(
       "go",
@@ -91,7 +90,7 @@ function stage(goos) {
 }
 
 const posix = (installed) => ({
-  unpack: "rm -rf ~/e2e && mkdir -p ~/e2e && tar -x -f - -C ~/e2e && chmod +x ~/e2e/appnode-*",
+  unpack: "rm -rf ~/e2e && mkdir -p ~/e2e && tar -x -f - -C ~/e2e && chmod +x ~/e2e/diwan-*",
   // stderr too, so a failure's reason is in the results.
   run: (cmd) => `cd ~/e2e && ${cmd} 2>&1; echo "EXIT=$?"`,
   installed,
@@ -117,8 +116,8 @@ const GUESTS = {
     goos: "darwin",
     provider: () => tartProvider(),
     base: async () => MACOS_BASE,
-    ...posix('"$HOME/Library/Application Support/appnode/program/appnode"'),
-    data: '"$HOME/Library/Application Support/appnode/data"',
+    ...posix('"$HOME/Library/Application Support/diwan-node/program/diwan"'),
+    data: '"$HOME/Library/Application Support/diwan-node/data"',
     describe: "sw_vers; uname -m",
   },
   linux: {
@@ -126,8 +125,8 @@ const GUESTS = {
     provider: () =>
       qemuProvider({ host: { platform: process.platform, arch: process.arch }, user: UBUNTU_USER }),
     base: (p) => ensureUbuntu(p),
-    ...posix("~/.local/share/appnode/program/appnode"),
-    data: "~/.local/share/appnode/data",
+    ...posix("~/.local/share/diwan-node/program/diwan"),
+    data: "~/.local/share/diwan-node/data",
     describe: "head -4 /etc/os-release; uname -rm; systemctl --version | head -1",
   },
   windows: {
@@ -148,14 +147,14 @@ const GUESTS = {
     // this command continues instead.
     run: (cmd) =>
       String.raw`$ErrorActionPreference = "Continue"; Set-Location "$HOME\e2e"; $err = Join-Path $env:TEMP "e2e-stderr.txt"; ${cmd.replace(/^\.\//, ".\\")} 2> $err; $code = $LASTEXITCODE; if (Test-Path $err) { Get-Content $err }; "EXIT=$code"`,
-    installed: String.raw`& "$env:ProgramFiles\appnode\appnode.exe"`,
-    data: String.raw`"$env:ProgramData\appnode\data"`,
+    installed: String.raw`& "$env:ProgramFiles\diwan-node\diwan.exe"`,
+    data: String.raw`"$env:ProgramData\diwan-node\data"`,
     dataExists: (data) => `if (Test-Path (Join-Path ${data} "node-id")) { "yes" } else { "no" }`,
     // The service's process killed while its PostgreSQL runs; disabled first, so its recovery
     // actions cannot start it again.
     crash: [
-      "sc.exe config appnode start= disabled | Out-Null",
-      `$node = (Get-CimInstance Win32_Service -Filter "Name='appnode'").ProcessId`,
+      "sc.exe config diwan-node start= disabled | Out-Null",
+      `$node = (Get-CimInstance Win32_Service -Filter "Name='diwan-node'").ProcessId`,
       "Stop-Process -Id $node -Force",
       "Start-Sleep -Seconds 3",
       'if (Get-Process postgres -ErrorAction SilentlyContinue) { "postgres=yes" } else { "postgres=no" }',
@@ -221,7 +220,7 @@ async function inGuest(name) {
       raw: g.raw,
     });
     if (copied.code !== 0) throw new Error("copying into the VM failed");
-    const exeName = (v) => (g.goos === "windows" ? `./appnode-${v}.exe` : `./appnode-${v}`);
+    const exeName = (v) => (g.goos === "windows" ? `./diwan-${v}.exe` : `./diwan-${v}`);
     const status = async () => parse((await exe(`${g.installed} status`)).stdout);
 
     // 1. install

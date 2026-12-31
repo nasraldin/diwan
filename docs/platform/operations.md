@@ -1,5 +1,13 @@
 # Operating the delivered product
 
+**[Security target](../diwan/security-operations.md).** Exercise revocation during partitions and recovery from backup before restoring affected capabilities.
+
+**[Supervision target](../diwan/supervisor-benchmarks.md).** Capture leader epochs, unresolved receipts, outstanding reservations and restoration evidence during fault drills.
+
+Require dry runs, recoverable backups and verified cutover for authority or storage changes. Preserve project identity and reconcile external writes before rollback. See [setup](../diwan/setup.md) and [component lifecycle](../diwan/lifecycle.md).
+
+Include the [graph runbook](../diwan/graph.md#operations) in readiness and restore checks. Restore authority, policy and revocations first. Rebuild from scoped evidence before enabling graph-dependent results.
+
 **Status:** approved in direction by the owner on 11 November 2026 (lifecycle gap G5); not implemented. Community scope. Requirement FR-100. Tasks DIW-831–836, in the [implementation plan](../superpowers/plans/2026-11-11-lifecycle-gaps.md). The open decisions at the end are settled in each task before code.
 
 **Scope diagram:** [incident lifecycle](#incident-lifecycle) below; it continues from [delivery and releases](../architecture/platform-features.md#delivery-and-releases).

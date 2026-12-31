@@ -22,7 +22,7 @@ const STATUS_MS = 30_000;
 /** After SIGTERM, wait this long for the child to exit and print Health before SIGKILL. */
 const KILL_GRACE_MS = 5_000;
 
-/** What `appnode status` prints. */
+/** What `diwan status` prints. */
 const healthSchema = z.object({
   service: z.string().optional(),
   desktopVersion: z.number().optional(),
@@ -48,11 +48,11 @@ export interface NodeLog {
 }
 
 export interface LocalNodeOptions {
-  /** The `appnode` program. */
+  /** The `diwan` program. */
   binary: string;
   /**
-   * When set, the child gets `APPNODE_ROOT` so the install does not replace the service the
-   * person already has. Unset in the packaged app: the desktop and `appnode status` share one node.
+   * When set, the child gets `DIWAN_NODE_ROOT` so the install does not replace the service the
+   * person already has. Unset in the packaged app: the desktop and `diwan status` share one node.
    */
   root?: string;
   packaged?: boolean;
@@ -140,7 +140,7 @@ export class LocalNode {
   }
 
   private async bringUp(): Promise<void> {
-    this.failWith(null);
+    this.clearEndpoints(null);
     this.setProgress("checking", 12);
     this.setPhase("starting");
     try {
@@ -151,8 +151,8 @@ export class LocalNode {
     }
     const deadline = Date.now() + BRING_UP_MS;
     let result = await this.run(["status"], STATUS_MS);
-    if (result.health === null) {
-      this.fail("start_failed", detailOf(result, "appnode status did not answer"));
+    if (!result.health?.service) {
+      this.fail("start_failed", detailOf(result, "Local node status did not answer"));
       return;
     }
     const prepared = await this.prepareService(result.health, result, deadline);
@@ -166,6 +166,10 @@ export class LocalNode {
       result = await this.waitUntilReady(deadline, result);
     }
     const health = result.health;
+    if (installBlocked(health)) {
+      this.fail("install_blocked", detailOf(result, "clean installation required"));
+      return;
+    }
     if (!isReady(health)) {
       this.fail("start_timeout", detailOf(result, "the node did not answer"));
       return;
@@ -182,6 +186,10 @@ export class LocalNode {
     result: CommandResult,
     deadline: number,
   ): Promise<CommandResult | null> {
+    if (installBlocked(health)) {
+      this.fail("install_blocked", detailOf(result, "clean installation required"));
+      return null;
+    }
     const install = health.service === "not_installed";
     if (install || this.needsDesktopConfiguration(health)) {
       return this.configureService(install, deadline);
@@ -198,7 +206,6 @@ export class LocalNode {
 
   private needsDesktopConfiguration(health: Health): boolean {
     return (
-      health.desktopVersion !== 1 ||
       health.rpId !== this.options.rpId ||
       !this.options.origins.every((origin) => health.origins?.includes(origin)) ||
       !health.listen
@@ -238,13 +245,14 @@ export class LocalNode {
   }
 
   /**
-   * Polls `appnode status` until the node answers. Stops early after repeated `not_installed`
+   * Polls `diwan status` until the node answers. Stops early after repeated `not_installed`
    * — the install never registered a unit.
    */
   private async waitUntilReady(deadline: number, previous: CommandResult): Promise<CommandResult> {
     let result = previous;
     let notInstalled = 0;
     while (!isReady(result.health) && Date.now() < deadline) {
+      if (installBlocked(result.health)) return result;
       await sleep(1_000);
       result = await this.run(["status"], Math.min(STATUS_MS, remainingMs(deadline)));
       if (result.health?.service === "running") {
@@ -265,16 +273,14 @@ export class LocalNode {
   private fail(code: ControlPlaneErrorCode, detail: string): void {
     this.logger.error({ code, detail }, "the node did not start");
     this.progress = undefined;
-    this.failWith(controlPlaneError(code, "server"));
+    this.clearEndpoints(controlPlaneError(code, "server"));
     this.setPhase("failed");
   }
 
-  private failWith(error: ControlPlaneError | null): void {
+  private clearEndpoints(error: ControlPlaneError | null): void {
     this.error = error;
-    if (error !== null) {
-      this.url = null;
-      this.socket = null;
-    }
+    this.url = null;
+    this.socket = null;
   }
 
   private setProgress(stage: ControlPlaneStage, percent: number): void {
@@ -317,8 +323,8 @@ export class LocalNode {
         return;
       }
       const env = { ...(this.options.env ?? process.env), ...extraEnv };
-      if (this.options.root !== undefined) env["APPNODE_ROOT"] = this.options.root;
-      else if (this.options.packaged) delete env["APPNODE_ROOT"];
+      if (this.options.root !== undefined) env["DIWAN_NODE_ROOT"] = this.options.root;
+      else if (this.options.packaged) delete env["DIWAN_NODE_ROOT"];
       const child = spawn(binary, args, {
         env,
         stdio: ["ignore", "pipe", "pipe"],
@@ -360,8 +366,22 @@ export class LocalNode {
   }
 }
 
+// The service and the desktop must change configuration versions together.
+// Install may briefly return empty Health while the OS registers the service.
+function installBlocked(health: Health | null): boolean {
+  if (!health) return false;
+  if (health.service === "install_blocked") return true;
+  if (health.desktopVersion !== undefined) return health.desktopVersion !== 2;
+  return !!health.service && health.service !== "not_installed";
+}
+
 function isReady(health: Health | null): health is Health & { local: string } {
-  return health?.answers === true && health.local !== undefined && health.local !== "";
+  return (
+    health?.service === "running" &&
+    health.answers === true &&
+    health.local !== undefined &&
+    health.local !== ""
+  );
 }
 
 function remainingMs(deadline: number): number {

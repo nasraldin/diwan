@@ -7,7 +7,7 @@ import { Channel } from "./notification.js";
 
 /** docs/04 §3.3. `escalated` returns to `pending` with a wider audience. */
 export const ApprovalState = publish(
-  z.enum(["pending", "approved", "denied", "expired", "auto_approved", "escalated"]),
+  z.enum(["pending", "approved", "denied", "expired", "escalated"]),
   "ApprovalState",
 );
 export type ApprovalState = z.infer<typeof ApprovalState>;

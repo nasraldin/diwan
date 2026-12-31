@@ -10,7 +10,7 @@ set -euo pipefail
 APP="${1:?usage: fresh-mac-check.sh /path/to/Diwan.app}"
 DATA="$HOME/Library/Application Support/Diwan"
 RES="$APP/Contents/Resources"
-NODE="$RES/appnode"
+NODE="$RES/diwan"
 
 step() { printf '\n== %s\n' "$*"; }
 fail() {
@@ -79,10 +79,10 @@ entitlements() {
   codesign -d --entitlements - --xml "$1" 2>/dev/null |
     plutil -convert json -o - - 2>/dev/null | sed 's/com\.apple\.security\.cs\.//g' || true
 }
-[[ -x "$NODE" ]] || fail "missing appnode"
+[[ -x "$NODE" ]] || fail "missing diwan"
 [[ -z "$(find "$RES" -type f \( -name postgres -o -name initdb -o -name temporal -o -name node \) -print -quit)" ]] ||
   fail "unexpected standalone runtime in Resources"
-[[ "$(entitlements "$NODE")" == '{}' || -z "$(entitlements "$NODE")" ]] || fail "unexpected appnode entitlements"
+[[ "$(entitlements "$NODE")" == '{}' || -z "$(entitlements "$NODE")" ]] || fail "unexpected diwan entitlements"
 
 # Every Mach-O in the bundle: who may lift library validation (docs/14 §5).
 lifted=0 machos=0
@@ -94,8 +94,7 @@ while IFS= read -r -d '' file; do
   relative="${file#"$APP"/}"
   if [[ "$team" != "not set" ]]; then fail "a Developer ID build lifts library validation: $relative"; fi
   [[ "$relative" =~ ^Contents/MacOS/Diwan$ ||
-    "$relative" =~ ^Contents/Frameworks/Diwan\ Helper[^/]*\.app/Contents/MacOS/ ||
-    "$relative" =~ /@embedded-postgres/darwin-[^/]+/native/bin/ ]] ||
+    "$relative" =~ ^Contents/Frameworks/Diwan\ Helper[^/]*\.app/Contents/MacOS/ ]] ||
     fail "library validation lifted for an unexpected program: $relative"
 done < <(find "$APP" -type f \( -perm +111 -o -name '*.dylib' -o -name '*.so' \) -print0)
 echo "Mach-O files: $machos; library validation lifted for $lifted (TeamIdentifier=$team)"

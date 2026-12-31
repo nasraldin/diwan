@@ -3,19 +3,20 @@
  * Used only by check-mermaid.mjs (DIW-754). Sanitize is a no-op: we parse docs we
  * already trust in this repository, we never render them here.
  */
+const noop = () => undefined;
 const purify = {
-  addHook() {},
-  removeHook() {},
-  removeHooks() {},
-  removeAllHooks() {},
+  addHook: noop,
+  removeHook: noop,
+  removeHooks: noop,
+  removeAllHooks: noop,
   sanitize(html) {
     return html;
   },
   isValidAttribute() {
     return true;
   },
-  setConfig() {},
-  clearConfig() {},
+  setConfig: noop,
+  clearConfig: noop,
   isSupported: true,
   version: "stub",
   removed: [],

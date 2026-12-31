@@ -13,7 +13,7 @@ describe.skipIf(!onUnix)("LocalNode", () => {
   it("installs when nothing is installed and does not stop the service when the app leaves", async () => {
     const dir = await mkdtemp(join(tmpdir(), "diwan-node-"));
     const log = join(dir, "calls.log");
-    const binary = join(dir, "appnode");
+    const binary = join(dir, "diwan");
     await writeFile(
       binary,
       `#!/usr/bin/env node
@@ -27,10 +27,11 @@ if (cmd === "status") {
 if (cmd === "install") {
   process.stdout.write(JSON.stringify({
     service: "running",
+    desktopVersion: 2,
     local: "/tmp/diwan-test.sock",
     listen: "127.0.0.1:4317",
     answers: true,
-    data: process.env.APPNODE_ROOT ?? "",
+    data: process.env.DIWAN_NODE_ROOT ?? "",
   }));
   process.exit(0);
 }
@@ -61,9 +62,33 @@ process.exit(1);
     expect(calls.startsWith("stop")).toBe(false);
   });
 
+  it("refuses the earlier beta before installing, configuring or starting a service", async () => {
+    const dir = await mkdtemp(join(inject("testRoot"), "previous-beta-"));
+    const log = join(dir, "calls.log");
+    const binary = join(dir, "diwan");
+    await writeFile(
+      binary,
+      `#!/usr/bin/env node
+require("node:fs").appendFileSync(process.env.LOG, process.argv[2] + "\\n");
+process.stdout.write(JSON.stringify({ service: "install_blocked", problem: "previous beta" }));
+`,
+      { mode: 0o755 },
+    );
+    const node = new LocalNode({
+      binary,
+      rpId: "diwan.localhost",
+      origins: [],
+      env: { ...process.env, LOG: log },
+    });
+    await node.start();
+    expect(node.status().error?.code).toBe("install_blocked");
+    expect((await node.retry()).error?.code).toBe("install_blocked");
+    expect(await readFile(log, "utf8")).toBe("status\nstatus\n");
+  });
+
   it("reports a missing program as binary_missing", async () => {
     const node = new LocalNode({
-      binary: join(tmpdir(), "no-such-appnode"),
+      binary: join(tmpdir(), "no-such-diwan"),
       rpId: "diwan.localhost",
       origins: [],
     });
@@ -76,7 +101,7 @@ process.exit(1);
     const dir = await mkdtemp(join(tmpdir(), "diwan-node-late-"));
     const log = join(dir, "calls.log");
     const count = join(dir, "status.count");
-    const binary = join(dir, "appnode");
+    const binary = join(dir, "diwan");
     // install returns without answers (Linux enable --now race); a later status answers.
     await writeFile(
       binary,
@@ -94,10 +119,11 @@ if (cmd === "status") {
   } else {
     process.stdout.write(JSON.stringify({
       service: "running",
+      desktopVersion: 2,
       local: "/tmp/diwan-late.sock",
       listen: "127.0.0.1:4318",
       answers: true,
-      data: process.env.APPNODE_ROOT ?? "",
+      data: process.env.DIWAN_NODE_ROOT ?? "",
     }));
   }
   process.exit(0);
@@ -131,7 +157,7 @@ describe.skipIf(!onUnix)("reusing an installed node", () => {
   const healthy = {
     service: "running",
     answers: true,
-    desktopVersion: 1,
+    desktopVersion: 2,
     rpId: "localhost",
     origins: ["https://localhost"],
     listen: "127.0.0.1:4317",
@@ -139,7 +165,7 @@ describe.skipIf(!onUnix)("reusing an installed node", () => {
   };
   async function installed(status: string, result = JSON.stringify(healthy), exitCode = 0) {
     const dir = await mkdtemp(join(inject("testRoot"), "installed-"));
-    const binary = join(dir, "appnode");
+    const binary = join(dir, "diwan");
     const log = join(dir, "commands");
     const statusFile = join(dir, "status.json");
     await writeFile(statusFile, status);
@@ -191,9 +217,31 @@ if (cmd === "status") {
     expect(phases).toEqual(["starting", "ready"]);
   });
 
+  it.each([undefined, 0, 1, 3])(
+    "refuses service configuration version %s without starting or rewriting it",
+    async (desktopVersion) => {
+      const { node, commands } = await installed(JSON.stringify({ ...healthy, desktopVersion }));
+      await node.start();
+      expect(await commands()).toBe("status\n");
+      expect(node.status().error?.code).toBe("install_blocked");
+      expect(node.socketPath()).toBeNull();
+      expect(node.serverUrl()).toBeNull();
+    },
+  );
+
+  it("rechecks the version before publishing a newly started endpoint", async () => {
+    const { node, commands } = await installed(
+      JSON.stringify({ ...healthy, service: "stopped", answers: false }),
+      JSON.stringify({ ...healthy, desktopVersion: 1 }),
+    );
+    await node.start();
+    expect(await commands()).toBe("status\nstart\n");
+    expect(node.status().error?.code).toBe("install_blocked");
+    expect(node.socketPath()).toBeNull();
+  });
+
   it.each([
     { status: { ...healthy, answers: false, service: "stopped" }, command: "start" },
-    { status: { ...healthy, desktopVersion: 0, listen: "" }, command: "configure-desktop" },
     { status: { ...healthy, origins: [] }, command: "configure-desktop" },
     { status: { ...healthy, origins: undefined }, command: "configure-desktop" },
     { status: { ...healthy, listen: "" }, command: "configure-desktop" },
@@ -325,6 +373,7 @@ if (cmd === "status") {
   it.each([
     "",
     "unavailable",
+    '{"service":"","answers":false}',
     "warning {bad response}",
     "warning {",
     "[]",

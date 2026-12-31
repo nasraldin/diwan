@@ -26,7 +26,7 @@ func Listen(ctx context.Context, e Endpoint) (net.Listener, error) {
 }
 
 // ListenWithAccess is Listen with an optional SID (SDDL form) granted connect rights, so a
-// Windows service running as NT SERVICE\appnode can accept the installing user's clients.
+// Windows service running as NT SERVICE\diwan-node can accept the installing user's clients.
 func ListenWithAccess(ctx context.Context, e Endpoint, accessSID string) (net.Listener, error) {
 	if e.Network != "npipe" {
 		return nil, fmt.Errorf("local: listen on %s is not supported on this system", e.Network)

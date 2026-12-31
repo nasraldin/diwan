@@ -1,5 +1,55 @@
 # 14 · Security & privacy
 
+[Workflow automation](diwan/workflow-recovery.md) · Reconcile unknown effects before retry.
+
+[Interaction Engine](diwan/interaction-authority.md) · Broker private login and reject stale leases.
+
+[Infrastructure Engine](diwan/infrastructure-authority.md) · Bind runbooks to expiring grants.
+
+[Delivery Engine](diwan/devops-authority.md) · Bind recovery to authorized destinations and expiry.
+
+[Quality Engine](diwan/quality-review.md) · Verify source, scope and freshness of receipts.
+
+[Execution environments](diwan/environments.md) · Recheck trust before each sensitive effect.
+
+[Project architecture](diwan/project-worktrees.md) · Protect shared metadata at OS level.
+
+[Session architecture](diwan/session-terminal.md) · Fence one PTY writer and recheck recording grants.
+
+[Workspace architecture](diwan/ui-runtime.md) · Reserve identity, approvals and stop for the trusted host.
+
+[Identity architecture](diwan/identity-access.md) · Check authority at the effect boundary and disclose host trust assumptions.
+
+[Recovery architecture](diwan/recovery-trust.md) · Isolate drills and separate key custody from backup storage.
+
+[Distribution architecture](diwan/distribution-updates.md) · Check release trust on import, activation and rollback.
+
+[Reliability architecture](diwan/telemetry.md) · Keep bundle preparation separate from permission to send.
+
+[Communication architecture](diwan/network-recovery.md) · Fence stale writers after disconnection.
+
+[Extension architecture](diwan/tooling.md) · Recheck tool identity and grants after discovery.
+
+[Provider authorization and account ownership](diwan/ai-providers.md) · ADR-0040
+
+[Erasure, backup and restore boundaries](diwan/data-lifecycle.md) · ADR-0039
+
+[Owner veto and admission limits](diwan/resources.md) · ADR-0038
+
+**Accepted target · [ADR-0037](adr/0037-security.md).** Start with [device ownership and permissions](diwan/security.md), [verified isolation](diwan/isolation.md), [AI and data protection](diwan/data-trust.md) and [incident operations](diwan/security-operations.md). See the [illustrated examples](diwan/visuals/README.md#try-the-security-examples) and [qualification gates](diwan/security-benchmarks.md). The beta controls below describe existing behavior separately.
+
+[Decision checks](diwan/controls.md#can-diwan-act) bind approvals to exact operations. Untrusted messages cannot change policy. A sandbox, reassignment, model change or substitute cannot override a project denial.
+
+Treat [configuration imports, AI proposals and packages](diwan/setup.md#six-configuration-features) as untrusted. Verify provenance, target hardware, effective permissions, current policy and artifact integrity before activation. Keep secrets in local or approved stores. Offline verification must fail closed on invalid or missing artifacts. Never take ownership of discovered external services implicitly.
+
+## Distributed trust boundaries
+
+[Team authorization](diwan/teams.md) governs unattended actions. [Checkpoint transfer](diwan/transfer.md) requires a fresh destination grant, fenced writes and reconciliation. [Memory policy](diwan/memory.md) follows derived content through offboarding and restore. Treat [agent-created layouts](diwan/workspaces.md) as untrusted input with no authority over identity, secrets or approvals. Test all four boundaries together at G6.
+
+The [graph boundary](diwan/graph.md) enforces current authorization at every hop, including intermediate nodes. Deny stale grants before asynchronous deletion. Isolate remote endpoints and credentials at the authority. Reapply revocations before restored indexes serve queries.
+
+## Beta controls
+
 > **Scope:** the existing owner/session, runner and transport controls below remain the current baseline. [ADR-0016](adr/0016-community-and-enterprise.md) broadens the target to teams and disconnected installations; it does not relax these controls or implement a new trust model. New requirements are in [Community and Enterprise security direction](#community-and-enterprise-security-direction).
 
 Diwan executes code-writing agents with access to repositories and credentials. Security is a product feature, not an add-on.
@@ -16,7 +66,7 @@ Security maintainer, supported versions and how to report a vulnerability (GitHu
 | Channel tokens (APNs, Telegram, SMTP, WhatsApp) | Server secrets (SOPS / Docker secrets) | Not exposed to agents |
 | GitHub App private key, GitLab tokens | Server secrets (encrypted at rest) | Agents only get short-lived repo-scoped push credentials |
 | Owner TOTP secret | PostgreSQL, encrypted at rest with AES-256-GCM under the server secret key (§3); `OwnerRecord.totp.secretRef` points to it | Never sent to any client after enrolment; never logged |
-| Server secret key | Key file (`APP_SECRET_KEY_FILE`) on a Compose server; on this Mac, the operating system's keychain (service `appnode`, account `api.secret`, [03 §2.7a](03-architecture.md)) | Never in the database or its backups; never logged |
+| Server secret key | Key file (`APP_SECRET_KEY_FILE`) on a Compose server; on this Mac, the operating system's keychain (service `diwan-node`, account `api.secret`, [03 §2.7a](03-architecture.md)) | Never in the database or its backups; never logged |
 | Node database | The node's data folder (DIW-970); a test install is under `APP_DATA_DIR/node` | Owner-only permissions on the folder; the desktop package does not contain the database programs |
 | Owner password, recovery codes, tokens, device keys | PostgreSQL, hashed only (argon2id for the password; HMAC-SHA256 keyed from the server secret key for recovery codes, §3; SHA-256 for random tokens and device keys) | Plain values are shown once and never stored |
 | Approvals & audit | PostgreSQL | Append-only events; nightly backups |
@@ -43,9 +93,9 @@ The opt-in file store replaces each key in one rename and removes its temporary 
 | Remote approval spoofing (Telegram/email) | Telegram bound to owner chat id; email links signed, single-use, 15-min expiry; high-risk approvals only in-app with Face ID |
 | Stolen phone | Face ID for high-risk; the server idle-locks its session (iOS after 5 min) and unlocking needs the passkey; revoke the device from any other one; Away mode can require re-auth |
 | Exposed control plane | No public ports; Tailscale only; every route except health, sign-in and first-run setup needs an owner session (§3) |
-| A web page in the owner's browser calls the local API (cross-site WebSocket hijacking, DNS rebinding) | Server refuses any `Origin` not in `APP_ALLOWED_ORIGINS` and any `Host` that is not loopback, the listen address or in `APP_ALLOWED_HOSTS` ([03 §2.1](03-architecture.md)). Embedded, Temporal's HTTP API accepts only its own loopback `Host` and the Web UI is off |
-| Another local process (an agent, a tool racing the owner on first launch) creates the owner on the embedded API over 127.0.0.1 | Embedded, the server always asks for the setup code (`requireSetupCode`); only the app window gets it, over the sender-checked IPC bridge (§3) |
-| **Residual risk (accepted, tracked):** a process of the same macOS user talks to the embedded Temporal dev server on 127.0.0.1 and starts, signals or terminates workflows, or reads the embedded Postgres password from the data folder | The Temporal dev server has no authentication: `temporal server start-dev` (CLI 1.10.0) offers no TLS or authorizer flags and listens on TCP only, so a real control needs a custom Temporal build (follow-up below). Today: loopback only (tested), random ports, data folder 0700. The control that closes it is runner-side: agents run sandboxed without access to the control plane's loopback ports or the data folder (DIW-402). Follow-up proposal: mTLS (per-install CA in the data folder) on a Temporal server built with `go.temporal.io/server`, or Diwan's workers as the only client through a Unix socket |
+| A web page in the owner's browser calls the local API (cross-site WebSocket hijacking, DNS rebinding) | Server refuses any `Origin` not in `APP_ALLOWED_ORIGINS` and any `Host` that is not loopback, the listen address or in `APP_ALLOWED_HOSTS` ([03 §2.1](03-architecture.md)). |
+| Unauthorised owner creation | The [node](../node/internal/api/local_peer.go) distinguishes local sockets and loopback-only listeners from remote setup. A non-loopback deployment requires the setup code. Protect the local account and service endpoint during setup. |
+| Unnecessary services in the desktop release | Verify the archive manifest, node endpoint and service file permissions. Reject bundled development tools and old helper executables. |
 | Malicious dependency added by agent | `deps.add` Ask; Security review on dependency changes |
 | Supply chain of adapters/CLIs | Pinned versions per runner; contract tests before upgrade |
 | Relabelled safety controls or malicious text (custom text, imported language files) *(planned)* | Protected keys, validator (no markup, no bidi overrides, size limits), `language.change` Ask 🔒, built-in labels on remote approval buttons, audit + revert, fixed-text *Use built-in text* switch — [21 §9](21-languages-and-text.md) |
@@ -107,14 +157,12 @@ Decided in [ADR-0015](adr/0015-runner-identity-and-channel.md).
 
 ## 5. Desktop app signing
 
-The packaged app ([03 §2.7b](03-architecture.md)) signs every Mach-O in it (Electron, the vendored Node.js and Temporal CLI, the Postgres programs and libraries) with the hardened runtime. Each program gets only the entitlements it was shown to need (`apps/desktop/src/packaging/entitlements.ts`, plists in `apps/desktop/build/entitlements/`):
+Verify all shipped executables against the [current signing rules](../apps/desktop/src/packaging/entitlements.ts). The service installs its PostgreSQL distribution separately. Review native desktop entitlements before release.
 
 | Program | Developer ID build | Ad-hoc build adds | Why |
 |---|---|---|---|
 | `Diwan.app` and its Electron helper apps | `allow-jit` | `disable-library-validation` | V8 compiles at run time; ad-hoc, the helpers and Electron Framework have no Team ID |
-| vendored Node.js | `allow-jit` | — | Without it, V8 aborts at start ("Failed to reserve virtual memory for CodeRange"); tested. It loads only system libraries |
-| Postgres programs (`postgres`, `initdb`, …) | none | `disable-library-validation` | They load the libraries in `../lib`; ad-hoc, dyld refuses them ("different Team IDs"); tested |
-| Temporal CLI, libraries, frameworks, crashpad | none | — | Go program with no JIT; system libraries only |
+| `diwan`, libraries, frameworks and crashpad | none | — | These files require no JIT entitlement |
 
 - **Ad-hoc** (default, no `CSC_NAME`): signed with no Team ID, for local builds and tests. `disable-library-validation` is the only weakening entitlement and only in this build. Gatekeeper rejects it (`spctl` says `rejected`): a copy that arrives with a download quarantine is held at launch, and once held, removing the quarantine no longer frees that copy. Remove the quarantine before the first open (`xattr -dr com.apple.quarantine Diwan.app`), or approve it in System Settings › Privacy & Security. Its Keychain access is bound to the build: each new ad-hoc build asks once for access to “Diwan Safe Storage” (the secret key, [03 §2.7a](03-architecture.md)), and the control plane waits on that prompt.
 - **Developer ID** (owner only): `CSC_NAME="Developer ID Application: … (TEAM)"`, then notarise and staple. Same entitlements without `disable-library-validation`; Gatekeeper accepts it with no quarantine steps, and Keychain access survives updates (it is bound to the Team ID). Notarisation is not wired yet (`notarize: false`); it needs the owner's Apple credentials. `CSC_NAME` is what makes it a Developer ID build: packaging refuses `CSC_LINK` (a certificate file) without `CSC_NAME`, because electron-builder would otherwise quietly sign ad-hoc.

@@ -10,7 +10,7 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// The failed-attempt lock, as apps/server/src/auth/sign-in.ts sets it.
+// Failed sign-in limits.
 const (
 	// MaxFailedAttempts in a row lock sign-in.
 	MaxFailedAttempts = 5
@@ -332,9 +332,7 @@ func (s *Service) countFailure(ctx context.Context, tx Executor, table attemptTa
 	return &Locked{Until: until}
 }
 
-// PasswordSignIn is a sign-in with a password. An empty Email is the first account (the one
-// owner, as the TypeScript server's sign-in has no address); otherwise it names an invited
-// person.
+// PasswordSignIn selects the first account when Email is empty, otherwise the invited person.
 type PasswordSignIn struct {
 	Email    string
 	Password string

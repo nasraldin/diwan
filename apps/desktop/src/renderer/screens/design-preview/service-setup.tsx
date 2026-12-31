@@ -17,7 +17,7 @@ import { navigateWithinWorkflow } from "../../route.js";
 
 const stages = ["where", "register", "starting", "ready"] as const;
 type ServiceStage = (typeof stages)[number];
-const parts = ["register", "postgres", "temporal", "memory", "server", "runner"] as const;
+const parts = ["register", "postgres", "memory", "server", "runner"] as const;
 
 function stageState(index: number, active: number): StepItemState {
   if (index === active) return "Current";
@@ -147,7 +147,7 @@ export function ServiceSetupPreview(): React.JSX.Element {
               <ProvisioningStep
                 key={part}
                 label={t(
-                  part === "postgres" || part === "temporal" || part === "server"
+                  part === "postgres" || part === "server"
                     ? `controlPlane.component.${part}`
                     : `serviceFrames.part.${part}`,
                 )}

@@ -10,20 +10,56 @@ const asar = createRequire(builderRequire.resolve("app-builder-lib"))("@electron
 };
 
 it.each([
-  { platform: "linux", binary: "appnode", entry: "main.js", loose: "helper", valid: true },
-  { platform: "win32", binary: "appnode.exe", entry: "main.js", loose: "helper.exe", valid: true },
-  { platform: "win32", binary: "appnode", entry: "main.js", loose: "helper", valid: false },
-  { platform: "darwin", binary: "appnode", entry: "bin/postgres", loose: "helper", valid: false },
+  { platform: "linux", binary: "diwan", entry: "main.js", loose: "helper", valid: true },
+  { platform: "win32", binary: "diwan.exe", entry: "main.js", loose: "helper.exe", valid: true },
   {
     platform: "linux",
-    binary: "appnode",
+    binary: "diwan",
+    entry: "dist/appnode-x64/appnode",
+    loose: "helper",
+    valid: false,
+  },
+  {
+    platform: "linux",
+    binary: "diwan",
+    entry: "dist/node-x64/diwan",
+    loose: "helper",
+    valid: false,
+  },
+  { platform: "win32", binary: "diwan.exe", entry: "main.js", loose: "appnode.exe", valid: false },
+  { platform: "win32", binary: "diwan", entry: "main.js", loose: "helper", valid: false },
+  { platform: "darwin", binary: "diwan", entry: "bin/postgres", loose: "helper", valid: false },
+  {
+    platform: "linux",
+    binary: "diwan",
     entry: "node_modules/@diwan/server/index.js",
     loose: "helper",
     valid: false,
   },
   {
+    platform: "linux",
+    binary: "diwan",
+    entry: "node_modules/@diwan/runner/index.js",
+    loose: "helper",
+    valid: false,
+  },
+  {
+    platform: "linux",
+    binary: "diwan",
+    entry: "node_modules/pg/index.js",
+    loose: "helper",
+    valid: false,
+  },
+  {
+    platform: "linux",
+    binary: "diwan",
+    entry: "node_modules/@diwan/policy/index.js",
+    loose: "helper",
+    valid: false,
+  },
+  {
     platform: "win32",
-    binary: "appnode.exe",
+    binary: "diwan.exe",
     entry: "main.js",
     loose: "temporal.exe",
     valid: false,
@@ -56,12 +92,12 @@ it.each([
 
 it("rejects a directory in place of the packaged node executable", async () => {
   const resources = await mkdtemp(join(inject("testRoot"), "package-no-binary-"));
-  await mkdir(join(resources, "appnode"));
+  await mkdir(join(resources, "diwan"));
   expect(() => {
     checkPackagedApp({
       electronPlatformName: "linux",
       appOutDir: resources,
       packager: { getResourcesDir: (dir: string) => dir },
     });
-  }).toThrow("missing appnode");
+  }).toThrow("missing diwan");
 });

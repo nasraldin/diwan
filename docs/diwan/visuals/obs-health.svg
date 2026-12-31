@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 489" role="img" aria-labelledby="title note">
+<title id="title">Marsad · System health</title>
+<desc id="note">Illustrative fleet · Degraded · 26 days 14 hours since startup</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="489" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">Marsad · System health</text>
+<text x="450" y="69" class="small" text-anchor="middle">Illustrative fleet · Degraded · 26 days 14 hours since startup</text>
+<rect x="30.0" y="94" width="268" height="68" class="b" rx="12"/>
+<text x="164" y="122" class="bold" text-anchor="middle">128 agents</text>
+<text x="164" y="146" class="small" text-anchor="middle">124 healthy · 4 blocked</text>
+<rect x="316.0" y="94" width="268" height="68" class="a" rx="12"/>
+<text x="450" y="122" class="bold" text-anchor="middle">1.8 GB</text>
+<text x="450" y="146" class="small" text-anchor="middle">Fleet services · +2.1%</text>
+<rect x="602.0" y="94" width="268" height="68" class="r" rx="12"/>
+<text x="736" y="122" class="bold" text-anchor="middle">3 open incidents</text>
+<text x="736" y="146" class="small" text-anchor="middle">2 recovering · 1 waiting</text>
+<rect x="32.5" y="184" width="405" height="60" class="a" rx="12"/>
+<text x="152" y="221" class="bold" text-anchor="middle">Rust Core</text>
+<text x="332" y="220" class="small" text-anchor="middle">Operational</text>
+<rect x="462.5" y="184" width="405" height="60" class="a" rx="12"/>
+<text x="582" y="221" class="bold" text-anchor="middle">PostgreSQL</text>
+<text x="762" y="220" class="small" text-anchor="middle">Operational</text>
+<rect x="32.5" y="258" width="405" height="60" class="" rx="12"/>
+<text x="152" y="295" class="bold" text-anchor="middle">Neo4j</text>
+<text x="332" y="294" class="small" text-anchor="middle">Sleeping</text>
+<rect x="462.5" y="258" width="405" height="60" class="r" rx="12"/>
+<text x="582" y="295" class="bold" text-anchor="middle">Agent runtime</text>
+<text x="762" y="294" class="small" text-anchor="middle">4 blocked</text>
+<rect x="32.5" y="332" width="405" height="60" class="a" rx="12"/>
+<text x="152" y="369" class="bold" text-anchor="middle">MCP gateway</text>
+<text x="332" y="368" class="small" text-anchor="middle">Operational</text>
+<rect x="462.5" y="332" width="405" height="60" class="r" rx="12"/>
+<text x="582" y="369" class="bold" text-anchor="middle">GitLab plugin</text>
+<text x="762" y="368" class="small" text-anchor="middle">Recovering</text>
+<rect x="32.5" y="406" width="405" height="60" class="a" rx="12"/>
+<text x="152" y="443" class="bold" text-anchor="middle">Event engine</text>
+<text x="332" y="442" class="small" text-anchor="middle">Operational</text>
+<rect x="462.5" y="406" width="405" height="60" class="a" rx="12"/>
+<text x="582" y="443" class="bold" text-anchor="middle">Artifact storage</text>
+<text x="762" y="442" class="small" text-anchor="middle">Operational</text>
+</svg>

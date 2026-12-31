@@ -8,15 +8,15 @@
 
 ## Purpose
 
-People will want to drive Diwan from scripts and connect it to other systems. Diwan has a published API contract, a planned command-line tool and one outgoing webhook used as a notification channel. None of that is a supported way to automate. This decides what is supported and how it is authorised.
+People will want to drive Diwan from scripts and connect it to other systems. The service contract and command line already support interactive use. This proposal covers delegated script credentials and webhook delivery.
 
 ## What exists today
 
 | | Today |
 |---|---|
-| API contract | **Built**: every route is declared once and published as OpenAPI ([03 §2.1](../03-architecture.md#21-api-server-appsserver)) |
+| API contract | Protobuf services and generated Connect clients ([03 §2.1](../03-architecture.md#21-api-server-appsserver)) |
 | Authentication | **Built** for people: sessions per device. Nothing for scripts |
-| `diwan` command line | A scaffold; `diwan config` is specified (DIW-407) |
+| `diwan` command line | [Generated method commands](node-service.md#command-line), local service commands and MCP. Settings work is tracked by DIW-407. |
 | Outgoing webhooks | One, as a notification channel ([08](../08-notifications.md)) |
 
 ## What it adds
@@ -100,4 +100,4 @@ flowchart LR
 
 ## Out of scope
 
-An SDK in other languages (the OpenAPI document lets others generate one). Incoming webhooks (they are connectors and [automation](automations.md) triggers).
+Additional SDKs generated from [the service contract](../../proto). Incoming webhooks (they are connectors and [automation](automations.md) triggers).

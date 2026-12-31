@@ -1,4 +1,4 @@
-// The node's system methods: what `GET /v1/health` answers today (apps/server/src/routes/system.ts).
+// Node readiness and installation metadata.
 syntax = "proto3";
 
 package app.system.v1;

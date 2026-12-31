@@ -1,33 +1,32 @@
-import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { type ChildProcess, execFile, execFileSync, spawn } from "node:child_process";
+import { copyFile, mkdir, mkdtemp, readFile, realpath, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-  CreateOwnerResult,
   DeviceList,
   Owner,
   ProviderAccountList,
   type RefreshSessionRequest,
   Run,
+  RunList,
   RunnerEnrollment,
   RunnerList,
-  type RunSpec,
   TokenPair,
   UsageSummary,
   WorkspaceList,
 } from "@diwan/contracts";
+import { Created } from "@diwan/api-client/desktop";
 import { catalogs } from "@diwan/i18n";
-import { FileKeyStore, RunnerDaemon, type RunnerDaemonOptions, enroll } from "@diwan/runner";
 import { type ElectronApplication, type Locator, type Page, _electron } from "playwright-core";
-import { pino } from "pino";
-import { afterAll, afterEach, beforeAll, describe, expect, it, onTestFailed } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, onTestFailed, vi } from "vitest";
 
+import type * as MainSession from "../src/main/session.js";
 import type { DesktopApi } from "../src/main/api.js";
 import type { ControlPlaneStatus } from "../src/node/status.js";
-import { FakeAdapter, emit } from "../../runner/test/fake-adapter.js";
-import { controlNode, stopNode } from "../test/appnode.js";
+import { fixtureRpc } from "../test/fixture-rpc.js";
+import { controlNode, nodeBinary, stopNode } from "../test/appnode.js";
 import { emptyAppDataDir, eventually } from "../test/helpers.js";
 import { type RendererCoverage, collectRendererCoverage } from "../test/renderer-coverage.js";
 
@@ -53,84 +52,17 @@ const OWNER = {
   credential: null,
 };
 
-type Adapter = NonNullable<RunnerDaemonOptions["adapters"]>[number];
 const limitPrompt = "reach the account limit";
 const limitActivity = "Checking account capacity";
-const refusedPauses = new Set<string>();
 const rankedUsagePrompt = "record ranked usage before and after resuming";
 const subscriptionUsagePrompt = "record a subscription cost estimate";
-function fakeClaude(): Adapter {
-  const fake = new FakeAdapter((spec: RunSpec) => {
-    let costUsd = 0.42;
-    if (spec.prompt.startsWith(rankedUsagePrompt)) {
-      costUsd = spec.newBranch === true ? 2.7 : 3.45;
-    }
-    const simulateLimit = spec.newBranch === true && spec.prompt === limitPrompt;
-    // Let the test open the running view before sending the live limit event.
-    const result = simulateLimit
-      ? `process.stdin.once("data", () => {
-          process.stdin.destroy();
-          ${emit({
-            type: "rate_limited",
-            payload: { resetAt: new Date(Date.now() - 60_000).toISOString() },
-          })}
-        });`
-      : spec.prompt === "fail on purpose"
-        ? `${emit({
-            type: "error",
-            payload: { message: "fixture failed", retryable: false, code: null },
-          })}
-process.exit(1);`
-        : "process.stdin.resume();";
-    const completion =
-      spec.prompt === "complete the task"
-        ? `require("node:fs").writeFileSync("HANDOFF.md", ${JSON.stringify("# Handoff\n\nThe fixture task is complete.\n")});
-${emit({ type: "finished", payload: { outcome: "succeeded" } })}`
-        : result;
-    const fileEvents =
-      spec.prompt === "report changes"
-        ? [
-            emit({
-              type: "file_changed",
-              payload: { path: "notes.txt", change: "added", previousPath: null },
-            }),
-            emit({
-              type: "file_changed",
-              payload: { path: "notes.txt", change: "modified", previousPath: null },
-            }),
-            emit({
-              type: "file_changed",
-              payload: { path: "obsolete.txt", change: "deleted", previousPath: null },
-            }),
-          ].join("\n")
-        : "";
-    return `
-      ${emit({ type: "started", payload: { adapter: spec.adapter, adapterVersion: "1.0.0" } })}
-      ${emit({ type: "activity", payload: { summary: simulateLimit ? limitActivity : "Working on task" } })}
-      ${emit({ type: "command", payload: { command: "pnpm test", exitCode: 0 } })}
-      ${emit({ type: "usage", payload: { inputTokens: 1200, outputTokens: 340, cacheTokens: 0, costUsd, exact: spec.prompt !== subscriptionUsagePrompt } })}
-      ${fileEvents}
-      ${completion}`;
-  });
-  return {
-    id: "claude-code",
-    version: fake.version,
-    detect: () => fake.detect(),
-    start: (spec, context) => fake.start(spec, context),
-    send: (runId, message) => fake.send(runId, message),
-    pause: (runId) => {
-      if (refusedPauses.delete(runId))
-        return Promise.reject(new Error("Fixture refused one pause"));
-      return fake.pause(runId);
-    },
-    stop: (runId) => fake.stop(runId),
-  };
-}
 
 let app: ElectronApplication | undefined;
 let page: Page;
-let daemon: RunnerDaemon | undefined;
-let startRunner: () => Promise<RunnerDaemon>;
+let runner: ChildProcess | undefined;
+let startRunner: () => ChildProcess;
+let enrolledId: string;
+let fixtureBin: string;
 let folder: string;
 let serverUrl: string;
 let harnessRefresh: RefreshSessionRequest;
@@ -180,24 +112,52 @@ async function bearer(): Promise<string> {
   if (Date.parse(harnessTokens.accessExpiresAt) > Date.now() + 5_000) {
     return harnessTokens.accessToken;
   }
-  const res = await fetch(`${serverUrl}/v1/auth/refresh`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(harnessRefresh),
-  });
+  const res = await fixtureRpc(serverUrl, "refreshSession", { body: harnessRefresh });
   expect(res.status).toBe(200);
-  harnessTokens = TokenPair.parse(await res.json());
+  harnessTokens = TokenPair.parse(res.body);
   harnessRefresh = { ...harnessRefresh, refreshToken: harnessTokens.refreshToken };
   return harnessTokens.accessToken;
 }
 
-async function apiJson(path: string, init: RequestInit = {}): Promise<unknown> {
-  const headers = new Headers(init.headers);
-  headers.set("content-type", "application/json");
-  headers.set("authorization", `Bearer ${await bearer()}`);
-  const res = await fetch(`${serverUrl}${path}`, { ...init, headers });
-  expect(res.ok, `${path}: ${String(res.status)}`).toBe(true);
-  return res.json();
+async function ownerRpc(
+  operation: Parameters<typeof fixtureRpc>[1],
+  input: Parameters<typeof fixtureRpc>[2] = {},
+): Promise<unknown> {
+  const res = await fixtureRpc(serverUrl, operation, input, await bearer());
+  expect(res.status, operation).toBeGreaterThanOrEqual(200);
+  expect(res.status, operation).toBeLessThan(300);
+  return res.body;
+}
+
+async function stopRunner(): Promise<void> {
+  const child = runner;
+  runner = undefined;
+  if (child?.exitCode !== null || child.signalCode !== null) return;
+  await new Promise<void>((resolve) => {
+    child.once("exit", () => {
+      resolve();
+    });
+    child.kill();
+  });
+}
+
+// The real Claude adapter accepts pause unconditionally. Exercise how the UI
+// handles a single refused RPC, then let the retry reach the same live run.
+async function refuseNextPause(id: string): Promise<void> {
+  if (!app) throw new Error("The desktop app has not started");
+  await app.evaluate(({ app: desktop }, runId) => {
+    const requireFromApp = process
+      .getBuiltinModule("module")
+      .createRequire(desktop.getAppPath() + "/package.json");
+    const { OwnerSession } = requireFromApp("./dist/main/session.js") as typeof MainSession;
+    const original = Reflect.get(OwnerSession.prototype, "call");
+    OwnerSession.prototype.call = async function (route, input) {
+      if (route.operationId !== "pauseRun" || input.params?.["runId"] !== runId)
+        return original.call(this, route, input);
+      OwnerSession.prototype.call = original;
+      return { status: 409, body: { code: "run_refused", issues: [], retryAfterSeconds: null } };
+    };
+  }, id);
 }
 
 async function launch(dir: string): Promise<Page> {
@@ -264,26 +224,23 @@ describe("desktop shell", () => {
   afterEach(async () => {
     await rendererCoverage?.capture();
     if (controlledRuns.size === 0) return;
-    const { runs } = (await apiJson("/v1/runs?scope=active")) as {
-      runs: { id: string; handoffFrom: string | null }[];
-    };
+    const { runs } = RunList.parse(await ownerRpc("listRuns", { query: { scope: "active" } }));
     const ownedRuns = runs.filter(
       ({ id, handoffFrom }) =>
         controlledRuns.has(id) || (handoffFrom !== null && controlledRuns.has(handoffFrom)),
     );
-    for (const id of controlledRuns) refusedPauses.delete(id);
     controlledRuns.clear();
     await Promise.all(
       ownedRuns.map(async ({ id }) => {
-        await apiJson(`/v1/runs/${id}/stop`, { method: "POST" });
-        await waitForCancelled(id);
+        await ownerRpc("stopRun", { params: { runId: id } });
+        await waitForRunState(id, "cancelled");
       }),
     );
   }, 40_000);
 
   beforeAll(async () => {
     dataDir = await emptyAppDataDir();
-    folder = await mkdtemp(join(dataDir, "repo-"));
+    folder = await realpath(await mkdtemp(join(dataDir, "repo-")));
     execFileSync("git", ["init", "-q", "-b", "main"], { cwd: folder });
     execFileSync("git", ["config", "user.email", "nasr@example.com"], { cwd: folder });
     execFileSync("git", ["config", "user.name", "Nasr Aldin"], { cwd: folder });
@@ -301,13 +258,11 @@ describe("desktop shell", () => {
     const setup = await page.evaluate(() =>
       (globalThis as unknown as AppWindow).app.controlPlane.getSetupCode(),
     );
-    const created = await fetch(`${serverUrl}/v1/owner`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ...OWNER, setupCode: setup?.code ?? null }),
+    const created = await fixtureRpc(serverUrl, "createOwner", {
+      body: { ...OWNER, setupCode: setup?.code ?? null },
     });
     expect(created.status).toBe(201);
-    const { tokens, device, deviceKey } = CreateOwnerResult.parse(await created.json());
+    const { tokens, device, deviceKey } = Created.parse(created.body);
     if (!deviceKey) throw new Error("the new harness device has no credential");
     harnessTokens = tokens;
     harnessRefresh = {
@@ -315,65 +270,75 @@ describe("desktop shell", () => {
       credential: { deviceId: device.id, deviceKey },
     };
 
-    const workspace = await fetch(`${serverUrl}/v1/workspaces`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${tokens.accessToken}`,
-      },
-      body: JSON.stringify({
-        name: "Home",
-        color: "tile/indigo",
-        icon: "Home",
-        defaultPresetId: "balanced",
-      }),
+    await ownerRpc("createWorkspace", {
+      body: { name: "Home", color: "tile/indigo", icon: "Home", defaultPresetId: "balanced" },
     });
-    expect(workspace.status).toBe(201);
 
     const runnerHome = await mkdtemp(join(dataDir, "..", "runner-"));
-    const bin = join(runnerHome, "bin");
-    await mkdir(bin);
+    fixtureBin = join(runnerHome, "bin");
+    await mkdir(fixtureBin);
     const windows = process.platform === "win32";
-    const claude = join(bin, `claude${windows ? ".exe" : ""}`);
+    const claude = join(fixtureBin, `claude${windows ? ".exe" : ""}`);
+    const authorizer = join(fixtureBin, `authorize${windows ? ".exe" : ""}`);
     const fixture = fileURLToPath(new URL("./fixtures/tool-probe.go", import.meta.url));
     execFileSync("go", ["build", "-o", claude, fixture]);
+    await copyFile(claude, authorizer);
     const gitPaths = windows
       ? [join(process.env["ProgramFiles"] ?? "C:\\Program Files", "Git", "cmd")]
       : ["/usr/bin", "/bin"];
-
-    const enrollment = RunnerEnrollment.parse(
-      await (
-        await fetch(`${serverUrl}/v1/runners/enrollments`, {
-          method: "POST",
-          headers: { authorization: `Bearer ${tokens.accessToken}` },
-        })
-      ).json(),
-    );
-    const keyStores = {
-      identity: new FileKeyStore(join(runnerHome, "keys", "identity")),
-      secrets: new FileKeyStore(join(runnerHome, "keys", "secrets")),
-    };
-    await enroll({
+    const enrollment = RunnerEnrollment.parse(await ownerRpc("createRunnerEnrollment"));
+    const home = join(runnerHome, "Diwan");
+    const args = [
+      "runner",
+      "enroll",
+      "--server",
       serverUrl,
-      token: enrollment.token,
-      home: join(runnerHome, "Diwan"),
-      name: "This Mac",
-      keyStores,
-    });
-    startRunner = () =>
-      RunnerDaemon.start({
-        home: join(runnerHome, "Diwan"),
-        adapters: [fakeClaude()],
-        maxConcurrency: 2,
-        keyStores,
-        logger: pino({ level: "silent" }),
-        scan: { env: { PATH: [bin, ...gitPaths].join(delimiter) } },
+      "--home",
+      home,
+      "--name",
+      "This Mac",
+      "--key-store",
+      "file",
+      "--token",
+      enrollment.token,
+    ];
+    // execFile's exception contains the one-time token.
+    const enrolled = await new Promise<boolean>((resolve) => {
+      execFile(nodeBinary(), args, { timeout: 60_000, windowsHide: true }, (error) => {
+        resolve(error === null);
       });
-    daemon = await startRunner();
-    await eventually(async () => {
-      const list = (await apiJson("/v1/runners")) as { runners: { state: string }[] };
-      return list.runners.some((r) => r.state === "online") ? true : undefined;
-    }, 30_000);
+    });
+    expect(enrolled).toBe(true);
+    const machine = RunnerList.parse(await ownerRpc("listRunners")).runners.find(
+      ({ name }) => name === "This Mac",
+    );
+    if (!machine) throw new Error("The runner did not enroll");
+    enrolledId = machine.id;
+    await writeFile(
+      join(fixtureBin, "scope.json"),
+      JSON.stringify({ serverUrl, runnerId: enrolledId, adapter: "claude-code", folder }),
+    );
+    startRunner = () =>
+      spawn(
+        nodeBinary(),
+        [
+          "runner",
+          "start",
+          "--home",
+          home,
+          "--max-concurrency",
+          "2",
+          "--authorize-run",
+          authorizer,
+        ],
+        {
+          env: { ...process.env, PATH: [fixtureBin, ...gitPaths].join(delimiter) },
+          stdio: ["ignore", "ignore", "inherit"],
+          windowsHide: true,
+        },
+      );
+    runner = startRunner();
+    await waitForRunner(0);
 
     // Reload so the window enters Sign-in with the owner present.
     await rendererCoverage?.capture();
@@ -382,7 +347,7 @@ describe("desktop shell", () => {
   }, 360_000);
 
   afterAll(async () => {
-    await daemon?.stop().catch(() => undefined);
+    await stopRunner();
     try {
       await rendererCoverage?.stop();
     } finally {
@@ -413,7 +378,7 @@ describe("desktop shell", () => {
         file: await canRead("file:///diwan-e2e-renderer-test.txt"),
         node: await canRead(url),
       };
-    }, `${serverUrl}/v1/health`);
+    }, `${serverUrl}/app.system.v1.SystemService/GetHealth`);
     expect(localAccess).toEqual({ file: false, node: false });
     const permissions = await page.evaluate(async () => {
       const g = globalThis as unknown as {
@@ -451,8 +416,7 @@ describe("desktop shell", () => {
       });
       return { updates, unsubscribe };
     });
-    const changeZone = (timezone: string) =>
-      apiJson("/v1/owner", { method: "PATCH", body: JSON.stringify({ timezone }) });
+    const changeZone = (timezone: string) => ownerRpc("updateOwner", { body: { timezone } });
     try {
       await app.evaluate(({ powerMonitor }) => powerMonitor.emit("suspend"));
       try {
@@ -1052,7 +1016,7 @@ describe("desktop shell", () => {
     const assistant = page.locator(".dw-side-panel");
     const draft = assistant.getByPlaceholder(copy["assistant.placeholder"]);
     await expect.poll(() => draft.inputValue()).toBe(query);
-    const usage = UsageSummary.parse(await apiJson("/v1/usage?period=today"));
+    const usage = UsageSummary.parse(await ownerRpc("getUsage", { query: { period: "today" } }));
     const cost = (usage.totals.exactCostUsd + usage.totals.estimatedCostUsd).toFixed(2);
     const reply = copy["assistant.local.usageReply"]
       .replace("{cost}", `$${cost}`)
@@ -1068,7 +1032,7 @@ describe("desktop shell", () => {
     await assistant.getByText(reply, { exact: true }).waitFor();
     expect(await draft.inputValue()).toBe("");
 
-    const { runners } = RunnerList.parse(await apiJson("/v1/runners"));
+    const { runners } = RunnerList.parse(await ownerRpc("listRunners"));
     const online = runners.filter(({ state }) => state === "online");
     await draft.fill("Which machines are online?");
     await send.click();
@@ -1185,7 +1149,7 @@ describe("desktop shell", () => {
       await controlNode(dataDir, "start");
     }
     await banner.waitFor({ state: "detached", timeout: 60_000 });
-    const health = (await apiJson("/v1/health")) as { version: string };
+    const health = (await ownerRpc("getHealth")) as { version: string };
     await page
       .getByRole("button", { name: copy["controlPlane.action.retry"], exact: true })
       .click();
@@ -1204,62 +1168,61 @@ describe("desktop shell", () => {
     await waitForRunner(restartStartedAt);
   });
 
-  // The desktop can reconnect or show a paused run before the runner's new hello.
+  // This also runs during suite setup, before a test owns expect.poll.
+  // A reconnect must produce a fresh heartbeat.
   async function waitForRunner(restartStartedAt: number): Promise<void> {
-    await expect
-      .poll(
-        async () => {
-          const { runners } = RunnerList.parse(await apiJson("/v1/runners"));
-          const runner = runners.find(({ id }) => id === daemon?.machine.runnerId);
-          return (
-            daemon?.state === "online" &&
-            runner?.state === "online" &&
-            Date.parse(runner.lastHeartbeatAt ?? "") >= restartStartedAt
-          );
-        },
-        { timeout: 60_000 },
-      )
-      .toBe(true);
+    await vi.waitFor(
+      async () => {
+        expect(runner?.exitCode).toBeNull();
+        expect(runner?.signalCode).toBeNull();
+        const { runners } = RunnerList.parse(await ownerRpc("listRunners"));
+        const machine = runners.find(({ id }) => id === enrolledId);
+        expect(machine?.state).toBe("online");
+        expect(Date.parse(machine?.lastHeartbeatAt ?? "")).toBeGreaterThanOrEqual(restartStartedAt);
+      },
+      { timeout: 60_000, interval: 200 },
+    );
   }
 
   async function startFixtureRun(title: string, prompt: string): Promise<string> {
-    const { runners } = (await apiJson("/v1/runners")) as { runners: { id: string }[] };
-    const runnerId = runners[0]?.id;
-    expect(runnerId).toBeTruthy();
-
+    const runnerId = enrolledId;
     const providerAccountId = await eventually(async () => {
-      const list = (await apiJson("/v1/provider-accounts")) as {
-        accounts: { id: string; kind: string; runnerId?: string; state: string }[];
-      };
+      const list = ProviderAccountList.parse(await ownerRpc("listProviderAccounts"));
       return list.accounts.find(
         (account) =>
           account.kind === "localCli" &&
+          account.provider === "claude" &&
           account.runnerId === runnerId &&
           account.state === "active",
       )?.id;
     }, 30_000);
 
-    const run = (await apiJson("/v1/runs", {
-      method: "POST",
-      body: JSON.stringify({ runnerId, providerAccountId, folder, title, prompt }),
-    })) as { id: string };
+    const run = Run.parse(
+      await ownerRpc("startRun", {
+        body: { runnerId, providerAccountId, folder, title, prompt },
+      }),
+    );
     return run.id;
   }
 
-  async function waitForCancelled(id: string): Promise<void> {
-    await expect
-      .poll(async () => ((await apiJson(`/v1/runs/${id}`)) as { state: string }).state, {
-        timeout: 30_000,
-      })
-      .toBe("cancelled");
-    await daemon?.runs.settled(id);
+  async function waitForRunState(
+    runId: string,
+    expected: "succeeded" | "cancelled",
+  ): Promise<void> {
+    await vi.waitFor(
+      async () => {
+        const run = Run.parse(await ownerRpc("getRun", { params: { runId } }));
+        expect(run.state).toBe(expected);
+      },
+      { timeout: 30_000, interval: 200 },
+    );
   }
 
   it("puts terminal failures in Home’s Needs you section", async () => {
     const title = "Failed fixture run";
     const runId = await startFixtureRun(title, "fail on purpose");
     await eventually(async () => {
-      const run = (await apiJson(`/v1/runs/${runId}`)) as { state: string };
+      const run = (await ownerRpc("getRun", { params: { runId } })) as { state: string };
       return run.state === "failed" ? true : undefined;
     }, 30_000);
     await page.evaluate(() => {
@@ -1330,12 +1293,12 @@ describe("desktop shell", () => {
   it("starts a live run through the node and runner, streams events, and survives quit", async () => {
     const copy = catalogs.en;
     const title = "E2E behavioral run";
-    const runnerId = daemon?.machine.runnerId;
-    const { accounts } = ProviderAccountList.parse(await apiJson("/v1/provider-accounts"));
+    const runnerId = enrolledId;
+    const { accounts } = ProviderAccountList.parse(await ownerRpc("listProviderAccounts"));
     const localAccount = accounts.find(
       (item) => item.runnerId === runnerId && item.provider === "claude" && item.state === "active",
     );
-    if (runnerId === undefined || localAccount === undefined) {
+    if (localAccount === undefined) {
       throw new Error("Expected an enrolled runner with an active Claude account");
     }
 
@@ -1369,7 +1332,7 @@ describe("desktop shell", () => {
       if (await start.isVisible()) await page.keyboard.press("Escape");
     }
     controlledRuns.add(runId);
-    expect(Run.parse(await apiJson(`/v1/runs/${runId}`))).toMatchObject({
+    expect(Run.parse(await ownerRpc("getRun", { params: { runId } }))).toMatchObject({
       title,
       runnerId,
       providerAccountId: localAccount.id,
@@ -1404,7 +1367,7 @@ describe("desktop shell", () => {
     await app?.close();
     app = undefined;
 
-    const after = (await apiJson(`/v1/runs/${resumedId}`)) as { state: string };
+    const after = (await ownerRpc("getRun", { params: { runId: resumedId } })) as { state: string };
     expect(["running", "starting"]).toContain(after.state);
 
     page = await launch(dataDir);
@@ -1417,7 +1380,7 @@ describe("desktop shell", () => {
     }, resumedId);
     await page.getByRole("button", { name: "Stop", exact: true }).click();
     await page.getByText("Stopped", { exact: true }).first().waitFor({ timeout: 30_000 });
-    await waitForCancelled(resumedId);
+    await waitForRunState(resumedId, "cancelled");
   });
 
   it("shows runner file changes, keeps the latest change per path, and opens their run from Library", async () => {
@@ -1427,7 +1390,7 @@ describe("desktop shell", () => {
     await page.getByText(copy["library.empty.title"], { exact: true }).waitFor();
     const id = await startFixtureRun(title, "report changes");
     controlledRuns.add(id);
-    const run = Run.parse(await apiJson(`/v1/runs/${id}`));
+    const run = Run.parse(await ownerRpc("getRun", { params: { runId: id } }));
     await page.locator(".dw-toolbar-search").click();
     const palette = page.getByRole("dialog", { name: copy["palette.placeholder"] });
     const search = palette.getByRole("combobox");
@@ -1446,15 +1409,15 @@ describe("desktop shell", () => {
     await expect.poll(() => notes.count()).toBe(1);
     await panel
       .getByRole("listitem")
-      .filter({ hasText: "obsolete.txt" })
-      .getByText(copy["run.file.deleted"], { exact: true })
+      .filter({ hasText: "other.txt" })
+      .getByText(copy["run.file.added"], { exact: true })
       .waitFor();
 
     await page.getByRole("tab", { name: copy["run.tab.terminal"], exact: true }).click();
-    await page.locator(".xterm-rows").getByText("pnpm test", { exact: false }).waitFor();
+    await page.locator(".xterm-rows").getByText("$ pnpm test", { exact: true }).waitFor();
     await openDesktopPage("#/library");
     const artifacts = page.locator(".dw-library-grid");
-    const entry = artifacts.getByRole("button", { name: "obsolete.txt", exact: true });
+    const entry = artifacts.getByRole("button", { name: "other.txt", exact: true });
     await expect.poll(() => entry.count()).toBe(1);
     await page.getByRole("tab", { name: copy["library.tab.skills"] }).click();
     await page.getByText(copy["library.skillsUnavailable"], { exact: true }).waitFor();
@@ -1536,7 +1499,7 @@ describe("desktop shell", () => {
     await resume.press("Enter");
 
     const successor = await eventually(async () => {
-      const active = (await apiJson("/v1/runs?scope=active")) as {
+      const active = (await ownerRpc("listRuns", { query: { scope: "active" } })) as {
         runs: { id: string; handoffFrom: string | null; state: string }[];
       };
       return active.runs.find((run) => run.handoffFrom === id && run.state === "running");
@@ -1548,7 +1511,7 @@ describe("desktop shell", () => {
     await expect
       .poll(
         async () => {
-          const { events } = (await apiJson(`/v1/runs/${id}/events`)) as {
+          const { events } = (await ownerRpc("listRunEvents", { params: { runId: id } })) as {
             events: { type: string }[];
           };
           return events.some(({ type }) => type === "paused");
@@ -1556,7 +1519,6 @@ describe("desktop shell", () => {
         { timeout: 30_000 },
       )
       .toBe(true);
-    await daemon?.runs.settled(id);
   }
 
   it("reports a partial bulk pause and retries the remaining run before resuming both", async () => {
@@ -1567,7 +1529,10 @@ describe("desktop shell", () => {
     const ids = [first, second];
     const states = () =>
       Promise.all(
-        ids.map(async (id) => ((await apiJson(`/v1/runs/${id}`)) as { state: string }).state),
+        ids.map(
+          async (id) =>
+            ((await ownerRpc("getRun", { params: { runId: id } })) as { state: string }).state,
+        ),
       );
     const toolbar = page.locator(".dw-toolbar-pause");
     const confirmation = page.locator("dialog.dw-modal-shell[open]");
@@ -1580,7 +1545,7 @@ describe("desktop shell", () => {
     await confirmation.waitFor({ state: "hidden" });
     await expect.poll(states).toEqual(["running", "running"]);
 
-    refusedPauses.add(second);
+    await refuseNextPause(second);
     await toolbar.click();
     await pause.click();
     await confirmation.getByText("Some runs couldn’t be updated").waitFor();
@@ -1601,7 +1566,7 @@ describe("desktop shell", () => {
     await confirmation.waitFor({ state: "hidden" });
     await expect.poll(states, { timeout: 30_000 }).toEqual(["handed_off", "handed_off"]);
 
-    const active = (await apiJson("/v1/runs?scope=active")) as {
+    const active = (await ownerRpc("listRuns", { query: { scope: "active" } })) as {
       runs: { id: string; handoffFrom: string | null }[];
     };
     const successors = active.runs.filter(
@@ -1613,7 +1578,8 @@ describe("desktop shell", () => {
   it("shows recorded usage for today and flags unavailable multi-day billing windows", async () => {
     const copy = catalogs.en;
     const title = "Usage recorded by a live run";
-    controlledRuns.add(await startFixtureRun(title, "record usage for the billing window test"));
+    const runId = await startFixtureRun(title, "record usage for the billing window test");
+    await waitForRunState(runId, "succeeded");
     await openDesktopPage("#/usage");
     const usage = page.locator('section[aria-labelledby="usage-runs"]');
     const recordedCost = usage
@@ -1657,7 +1623,7 @@ describe("desktop shell", () => {
     const copy = catalogs.en;
     const originalId = await startFixtureRun("Usage across a resumed run", rankedUsagePrompt);
     controlledRuns.add(originalId);
-    const original = Run.parse(await apiJson(`/v1/runs/${originalId}`));
+    const original = Run.parse(await ownerRpc("getRun", { params: { runId: originalId } }));
     const bars = page
       .locator(".dw-chart-card")
       .filter({ has: page.getByRole("heading", { name: copy["usage.chart.byRun"] }) })
@@ -1678,22 +1644,16 @@ describe("desktop shell", () => {
     const originalSlice = await apiSlice.elementHandle();
     const originalBar = await bars.first().elementHandle();
 
-    await apiJson(`/v1/runs/${originalId}/pause`, { method: "POST" });
+    await ownerRpc("pauseRun", { params: { runId: originalId } });
+    await writeFile(join(fixtureBin, "finish-ranked"), "");
     await waitForCheckpoint(originalId);
-    const resumed = Run.parse(await apiJson(`/v1/runs/${originalId}/resume`, { method: "POST" }));
+    const resumed = Run.parse(await ownerRpc("resumeRun", { params: { runId: originalId } }));
     expect(resumed.taskKey).toBe(original.taskKey);
 
-    await expect
-      .poll(
-        async () => {
-          const summary = UsageSummary.parse(await apiJson("/v1/usage?period=today"));
-          return summary.runs.some(
-            ({ runId, usage }) => runId === resumed.id && usage.exactCostUsd > 0,
-          );
-        },
-        { timeout: 30_000 },
-      )
-      .toBe(true);
+    // A usage event can arrive before the runner commits its final outcome.
+    await waitForRunState(resumed.id, "succeeded");
+    const ranked = UsageSummary.parse(await ownerRpc("getUsage", { query: { period: "today" } }));
+    expect(ranked.runs.find(({ runId }) => runId === resumed.id)?.usage.exactCostUsd).toBe(3.45);
     // The page refreshes the persisted summary at most once a second while runs are changing.
     await expect.poll(() => bars.count(), { timeout: 30_000 }).toBe(2);
     expect(await bars.nth(1).evaluate((bar, previous) => bar === previous, originalBar)).toBe(true);
@@ -1712,16 +1672,16 @@ describe("desktop shell", () => {
     await expect.poll(() => subscription.count()).toBe(0);
     const originalApiSegment = await apiSegment.elementHandle();
     const metered = await startFixtureRun("Usage from a subscription", subscriptionUsagePrompt);
-    controlledRuns.add(metered);
+    await waitForRunState(metered, "succeeded");
     await expect.poll(() => subscription.count(), { timeout: 30_000 }).toBe(1);
     expect(
       await apiSegment.evaluate((segment, previous) => segment === previous, originalApiSegment),
     ).toBe(true);
-    const summary = UsageSummary.parse(await apiJson("/v1/usage?period=today"));
+    const summary = UsageSummary.parse(await ownerRpc("getUsage", { query: { period: "today" } }));
     expect(summary.runs.find(({ runId }) => runId === metered)?.usage.estimatedCostUsd).toBe(0.42);
   });
 
-  it("shows a paused run when its machine restarts", async () => {
+  it("recovers an interrupted run when its machine restarts", async () => {
     const runId = await startFixtureRun("Run interrupted by a runner restart", "working on a task");
     await page.evaluate((id) => {
       (globalThis as unknown as { location: { hash: string } }).location.hash = `#/runs/${id}`;
@@ -1730,10 +1690,17 @@ describe("desktop shell", () => {
       .locator(".dw-timeline-event")
       .getByText("Working on task", { exact: true })
       .waitFor();
-    await daemon?.stop();
+    await stopRunner();
     const restartStartedAt = Date.now();
-    daemon = await startRunner();
+    runner = startRunner();
     await waitForRunner(restartStartedAt);
+    if (process.platform === "win32") {
+      // Node terminates Windows children immediately. Recovery reports an
+      // unfinished run as failed, since the runner could not checkpoint it.
+      await page.getByText("Run failed").waitFor({ timeout: 30_000 });
+      expect(Run.parse(await ownerRpc("getRun", { params: { runId } })).state).toBe("failed");
+      return;
+    }
     await page.getByText("Run paused", { exact: true }).waitFor({ timeout: 30_000 });
     await page.getByRole("button", { name: "Stop", exact: true }).click();
     await page.getByText("Stopped", { exact: true }).first().waitFor({ timeout: 30_000 });
@@ -1749,7 +1716,7 @@ describe("desktop shell", () => {
       .locator(".dw-timeline-event")
       .getByText(limitActivity, { exact: true })
       .waitFor({ timeout: 30_000 });
-    expect(await daemon?.runs.send(runId, "trigger limit")).toBeNull();
+    await writeFile(join(fixtureBin, "trigger-limit"), "");
     await page
       .getByText(catalogs.en["run.paused.summary.rate_limited"])
       .waitFor({ timeout: 30_000 });
@@ -1762,9 +1729,13 @@ describe("desktop shell", () => {
     );
     const resumedId = new URL(page.url()).hash.replace("#/runs/", "");
     await expect
-      .poll(async () => ((await apiJson(`/v1/runs/${resumedId}`)) as { state: string }).state, {
-        timeout: 30_000,
-      })
+      .poll(
+        async () =>
+          ((await ownerRpc("getRun", { params: { runId: resumedId } })) as { state: string }).state,
+        {
+          timeout: 30_000,
+        },
+      )
       .toBe("running");
     await page.getByRole("button", { name: "Stop", exact: true }).click();
     await page.getByText("Stopped", { exact: true }).first().waitFor({ timeout: 30_000 });
@@ -2079,7 +2050,7 @@ describe("desktop shell", () => {
 
   it("rejects an unknown timezone and updates the open Usage view after saving", async () => {
     const copy = catalogs.en;
-    const original = Owner.parse(await apiJson("/v1/owner")).timezone;
+    const original = Owner.parse(await ownerRpc("getOwner")).timezone;
     const updated = original === "Asia/Riyadh" ? "Asia/Dubai" : "Asia/Riyadh";
     const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
     const timezone = settings.getByLabel(copy["prefs.account.timezone"]);
@@ -2095,26 +2066,27 @@ describe("desktop shell", () => {
     }
 
     await openDesktopPage("#/usage");
+    // The URL changes before the asynchronous usage summary mounts.
     const usagePeriod = page.locator(".dw-usage__period");
-    await expect.poll(() => usagePeriod.textContent()).toContain(original);
+    await usagePeriod.filter({ hasText: original }).waitFor();
     try {
       await openAccount();
       await timezone.fill("Unknown/Timezone");
       await save.click();
       await settings.getByText(copy["common.error"], { exact: true }).waitFor();
-      expect(Owner.parse(await apiJson("/v1/owner")).timezone).toBe(original);
+      expect(Owner.parse(await ownerRpc("getOwner")).timezone).toBe(original);
 
       await timezone.fill(updated);
       await save.click();
-      await expect.poll(async () => Owner.parse(await apiJson("/v1/owner")).timezone).toBe(updated);
+      await expect.poll(async () => Owner.parse(await ownerRpc("getOwner")).timezone).toBe(updated);
       await settings.getByRole("button", { name: copy["common.close"], exact: true }).click();
-      await expect.poll(() => usagePeriod.textContent(), { timeout: 10_000 }).toContain(updated);
+      await usagePeriod.filter({ hasText: updated }).waitFor();
       await rendererCoverage?.capture();
       await page.reload();
       await openAccount();
       await expect.poll(() => timezone.inputValue()).toBe(updated);
     } finally {
-      await apiJson("/v1/owner", { method: "PATCH", body: JSON.stringify({ timezone: original }) });
+      await ownerRpc("updateOwner", { body: { timezone: original } });
       await page.keyboard.press("Escape");
     }
   });
@@ -2122,18 +2094,15 @@ describe("desktop shell", () => {
   it("confirms and revokes a signed-in device through Settings", async () => {
     const copy = catalogs.en;
     const deviceName = "Release verification browser";
-    const signIn = await fetch(`${serverUrl}/v1/auth/sign-in/password`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
+    const signIn = await fixtureRpc(serverUrl, "signInWithPassword", {
+      body: {
         password: OWNER.password,
         twoStepCode: null,
         device: { name: deviceName, platform: "web", locale: "en" },
         credential: null,
-      }),
+      },
     });
-    expect(signIn.ok).toBe(true);
-    await signIn.body?.cancel();
+    expect(signIn.status).toBe(200);
 
     await openDesktopPage("#/app/settings");
     await page
@@ -2148,7 +2117,7 @@ describe("desktop shell", () => {
     await device.getByText(copy["prefs.devices.confirmed"], { exact: true }).waitFor();
 
     const listDevice = async () => {
-      const { devices } = DeviceList.parse(await apiJson("/v1/devices"));
+      const { devices } = DeviceList.parse(await ownerRpc("listDevices"));
       return devices.find(({ name }) => name === deviceName);
     };
     const confirmed = await listDevice();
@@ -2279,7 +2248,7 @@ describe("desktop shell", () => {
 
   it("reads the running node and runner capacity from System", async () => {
     const copy = catalogs.en;
-    const health = (await apiJson("/v1/health")) as { version: string };
+    const health = (await ownerRpc("getHealth")) as { version: string };
     await openDesktopPage("#/home");
     await page
       .locator(".dw-sidebar")
@@ -2293,7 +2262,7 @@ describe("desktop shell", () => {
     await api.getByText(copy["system.connected"], { exact: true }).waitFor();
 
     await page.getByRole("tab", { name: copy["installation.resources"] }).click();
-    const { runners } = RunnerList.parse(await apiJson("/v1/runners"));
+    const { runners } = RunnerList.parse(await ownerRpc("listRunners"));
     const capacity = runners
       .filter((runner) => runner.state === "online")
       .reduce((sum, runner) => sum + runner.maxConcurrency, 0);
@@ -2323,7 +2292,7 @@ describe("desktop shell", () => {
     await submit.click();
     await dialog.waitFor({ state: "hidden" });
 
-    const data = WorkspaceList.parse(await apiJson("/v1/workspaces"));
+    const data = WorkspaceList.parse(await ownerRpc("listWorkspaces"));
     expect(data.workspaces.map((workspace) => workspace.name)).toContain(name);
 
     await main.getByRole("button", { name: copy["workspace.create"], exact: true }).click();
@@ -2331,7 +2300,7 @@ describe("desktop shell", () => {
     await submit.click();
     await dialog.getByText(copy["error.workspace_exists"], { exact: true }).waitFor();
     expect(
-      WorkspaceList.parse(await apiJson("/v1/workspaces")).workspaces.filter(
+      WorkspaceList.parse(await ownerRpc("listWorkspaces")).workspaces.filter(
         (workspace) => workspace.name === name,
       ),
     ).toHaveLength(1);
@@ -2486,7 +2455,7 @@ describe("desktop shell", () => {
 
   it("shows the signed-in owner in installation Members", async () => {
     const copy = catalogs.en;
-    const owner = Owner.parse(await apiJson("/v1/owner"));
+    const owner = Owner.parse(await ownerRpc("getOwner"));
     await openDesktopPage("#/members");
     const table = page.getByRole("table", { name: copy["nav.members"], exact: true });
     const row = table.getByRole("row").filter({ hasText: owner.fullName });
@@ -3226,7 +3195,7 @@ describe("desktop shell", () => {
 
   it("keeps the current session when signing out other sample devices", async () => {
     const copy = catalogs.en;
-    const before = Owner.parse(await apiJson("/v1/owner"));
+    const before = Owner.parse(await ownerRpc("getOwner"));
     await openDesktopPage("#/settings/details?section=devices");
     const settings = page.getByRole("dialog", { name: copy["nav.settings"], exact: true });
     await settings.getByRole("heading", { name: copy["settingsDialog.devicesSessions"] }).waitFor();
@@ -3242,13 +3211,13 @@ describe("desktop shell", () => {
     await signOut(copy["settingsDialog.endOtherSessions"]).click();
     await row("MacBook").waitFor({ state: "hidden" });
     await row(copy["signIn.thisMac"]).getByText(copy["installation.active"]).waitFor();
-    expect(Owner.parse(await apiJson("/v1/owner")).id).toBe(before.id);
+    expect(Owner.parse(await ownerRpc("getOwner")).id).toBe(before.id);
   });
 
   it("shows log retention and checks destructive confirmations in the privacy example", async () => {
     const copy = catalogs.en;
     const workspaceIds = async () =>
-      WorkspaceList.parse(await apiJson("/v1/workspaces"))
+      WorkspaceList.parse(await ownerRpc("listWorkspaces"))
         .workspaces.map(({ id }) => id)
         .toSorted();
     const before = await workspaceIds();
@@ -4384,16 +4353,18 @@ describe("desktop shell", () => {
     await pause.waitFor();
     // Pause is available during startup, before the runner's first event reaches the node.
     await expect
-      .poll(async () => Run.parse(await apiJson(`/v1/runs/${id}`)).state, { timeout: 30_000 })
+      .poll(async () => Run.parse(await ownerRpc("getRun", { params: { runId: id } })).state, {
+        timeout: 30_000,
+      })
       .toBe("running");
 
-    refusedPauses.add(id);
+    await refuseNextPause(id);
     await pause.click();
     const failed = view
       .getByRole("alert")
       .getByText(copy["run.action.pauseFailed"], { exact: true });
     await failed.waitFor({ timeout: 6_000 });
-    expect(Run.parse(await apiJson(`/v1/runs/${id}`)).state).toBe("running");
+    expect(Run.parse(await ownerRpc("getRun", { params: { runId: id } })).state).toBe("running");
 
     await pause.click();
     await waitForCheckpoint(id);
@@ -4402,7 +4373,7 @@ describe("desktop shell", () => {
     await row.getByRole("button", { name: new RegExp(title) }).click();
     await page.waitForURL((url) => url.hash === `#/runs/${id}`);
     await page.getByRole("button", { name: copy["run.action.stop"], exact: true }).click();
-    await waitForCancelled(id);
+    await waitForRunState(id, "cancelled");
 
     await openDesktopPage("#/agents");
     await filter(copy["agents.filter.active"]).click();
@@ -4430,12 +4401,12 @@ describe("desktop shell", () => {
     const sheet = page.locator("dialog.dw-side-sheet-overlay[open]");
     await sheet.getByText("Working on task", { exact: true }).waitFor();
     const pause = sheet.getByRole("button", { name: copy["run.action.pause"], exact: true });
-    refusedPauses.add(id);
+    await refuseNextPause(id);
     await pause.click();
     await sheet.getByRole("alert").getByText(copy["common.error"], { exact: true }).waitFor({
       timeout: 15_000,
     });
-    expect(Run.parse(await apiJson(`/v1/runs/${id}`)).state).toBe("running");
+    expect(Run.parse(await ownerRpc("getRun", { params: { runId: id } })).state).toBe("running");
 
     await pause.click();
     await waitForCheckpoint(id);
@@ -4449,7 +4420,7 @@ describe("desktop shell", () => {
     await board.getByRole("tab", { name: copy["board.view.list"], exact: true }).click();
     await board.locator(".dw-board-list").getByRole("button", { name: title, exact: true }).click();
     await sheet.getByRole("button", { name: copy["run.action.stop"], exact: true }).click();
-    await waitForCancelled(id);
+    await waitForRunState(id, "cancelled");
     await page.keyboard.press("Escape");
   });
 
@@ -4457,11 +4428,7 @@ describe("desktop shell", () => {
     const copy = catalogs.en;
     const title = "Run delivered by the enrolled machine";
     const id = await startFixtureRun(title, "complete the task");
-    await expect
-      .poll(async () => Run.parse(await apiJson(`/v1/runs/${id}`)).state, {
-        timeout: 30_000,
-      })
-      .toBe("succeeded");
+    await waitForRunState(id, "succeeded");
     await openDesktopPage("#/home");
     const homeDigest = page.getByRole("region", {
       name: copy["home.sinceYouLastLooked"],
@@ -5309,13 +5276,13 @@ describe("desktop shell", () => {
 
   it("cancels machine removal, then revokes the runner and shows the disabled provider account", async () => {
     const copy = catalogs.en;
-    const initial = RunnerList.parse(await apiJson("/v1/runners"));
+    const initial = RunnerList.parse(await ownerRpc("listRunners"));
     const connected = initial.runners.find(
       ({ name, state }) => name === "This Mac" && state === "online",
     );
     if (connected === undefined) throw new Error("Expected the enrolled runner");
     const accounts = async () =>
-      ProviderAccountList.parse(await apiJson("/v1/provider-accounts")).accounts;
+      ProviderAccountList.parse(await ownerRpc("listProviderAccounts")).accounts;
     const account = (await accounts()).find(
       ({ runnerId, provider }) => runnerId === connected.id && provider === "claude",
     );
@@ -5341,7 +5308,7 @@ describe("desktop shell", () => {
     await remove.click();
     await dialog.getByRole("button", { name: copy["common.cancel"], exact: true }).click();
     await dialog.waitFor({ state: "hidden" });
-    expect(RunnerList.parse(await apiJson("/v1/runners")).runners.map(({ id }) => id)).toContain(
+    expect(RunnerList.parse(await ownerRpc("listRunners")).runners.map(({ id }) => id)).toContain(
       connected.id,
     );
 
@@ -5357,7 +5324,7 @@ describe("desktop shell", () => {
       return !(await dialog.isVisible());
     });
     expect(
-      RunnerList.parse(await apiJson("/v1/runners")).runners.map(({ id }) => id),
+      RunnerList.parse(await ownerRpc("listRunners")).runners.map(({ id }) => id),
     ).not.toContain(connected.id);
     await machine.waitFor({ state: "hidden" });
     expect((await accounts()).find(({ id }) => id === account.id)?.state).toBe("disabled");

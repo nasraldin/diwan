@@ -1,6 +1,8 @@
 # Data
 
-> The PostgreSQL tables that exist today, from `apps/server/src/db/schema.ts` and migrations `0000`–`0006` in `apps/server/drizzle`, and in the Go node from migrations `0000`–`0010` in `node/internal/store/migrations` (DIW-955: the same `0000`–`0006`, plus `roles`, `users` and `memberships` in `0007`, and its own `schema_migrations`; DIW-956: `devices.user_id`, `user_credentials`, `sign_in_attempts` and `invitations` in `0008`; DIW-957: `passkeys.user_id`, `recovery_codes.user_id` and two-step sign-in in `user_credentials` in `0010`; the TypeScript server does not have them). The full target model, including projects, work items and approvals, is [04](../04-domain-model.md#1-entity-map); this diagram shows only what is built. Solid lines are foreign keys; dotted lines are references the database does not enforce.
+**[Supervision target](../diwan/controls.md#reserve-before-dispatch).** Keep the ledger, mission revision and dispatch intent consistent at one authority. Graph projections cannot allocate funds.
+
+> This diagram covers migrations `0000`–`0010` in `node/internal/store/migrations`. See [storage ownership](../diwan/storage.md) for the target.
 
 ```mermaid
 erDiagram
@@ -157,7 +159,7 @@ erDiagram
   sessions ||--o{ webauthn_challenges : "unlock"
   devices |o--o{ runner_enrollments : "created by"
   runners |o--o{ runner_enrollments : "enrolled through"
-  runners ||--o{ provider_accounts : "has signed-in CLIs"
+  runners ||--o{ provider_accounts : "reports eligible CLIs"
   runners ||--o{ runner_runs : "was sent"
   runners ||--o{ runs : "hosts"
   provider_accounts |o..o{ runs : "billed to"
@@ -184,21 +186,21 @@ erDiagram
 
 ## Notes
 
-- **The event log is the source of change.** Every state change the server publishes is one `events` row, with a gap-free `seq` handed out under the `event_log_head` lock, so clients replay in order. A run event also carries its own `(run_id, run_seq)`, unique, so a runner's replay after a reconnect is stored once ([03 §4](../03-architecture.md#4-data--storage)). The Go node appends the same way (`node/internal/events`, DIW-959) and notifies the channel `events_appended` when an append commits (the TypeScript server's channel carries the product's name); every copy of the node listens on it, so a stream on any copy sees an event whichever copy wrote it.
-- **`runs` is a projection** of its run events, updated by `applyRunEvent` in the same transaction ([lifecycles](lifecycles.md#run)).
+- **The beta event log** uses a gap-free global cursor under the `event_log_head` lock. Run events have a separate unique `(run_id, run_seq)`. The hub acknowledges only contiguous committed events, ignores identical redelivery and rejects conflicting replays. Each node listens for committed appends on `events_appended`.
+- **`runs` is a projection** of its run events, updated by `runs.Store.ApplyEvents` in the same transaction ([lifecycles](lifecycles.md#run)).
 - **Secrets are encrypted at rest** with AES-256-GCM under the server secret key, which never enters the database ([14 §3](../14-security-and-privacy.md)). Runner and provider keys never reach the server: they stay in each machine's keychain.
 - **`usage_records` and `limit_events` are projections too** (DIW-114): one row per `usage` and per `rate_limited` run event, written in the transaction that stores the event and deleted with their run. The Usage view sums them by day and account ([S08](../screens/S08-usage.md#implementation-diw-114--today-by-account)).
 - `runs.work_item_id` and `runs.profile_id` exist for planned work items and agent profiles; no table backs them yet.
 - `owner` and `event_log_head` hold exactly one row, enforced by a check. Team accounts (FR-64) need a reviewed auth migration ([04](../04-domain-model.md)).
-- **People and access (Go node, `0007`).** `users` holds one role each from `roles` (the four of [ADR-0032](../adr/0032-member-roles.md); a table, so Enterprise can add rows). Triggers keep an Owner: the first account is an Owner, and the last Owner who has not been removed can be neither removed, deleted nor given another role, even when no one else is left. Every change to `users` takes a transaction lock first and the check locks the Owner rows, so two transactions that each take away a different Owner cannot both succeed: under READ COMMITTED the second is refused by the rule, under REPEATABLE READ and SERIALIZABLE with a serialisation failure. Two first accounts made at once as Owners are both kept (ADR-0032 allows several Owners; one first account is the single-use setup code's rule, DIW-956). `memberships` grants one workspace or one project, never both (a check); at most one is in force per person and scope (partial unique indexes). `project_id` has no foreign key until projects have a table. The single-owner tables keep their meaning until sign-in is ported (DIW-956).
+- **People and access (Go node, `0007`).** `users` holds one role each from `roles` (the four of [ADR-0032](../adr/0032-member-roles.md); a table, so Enterprise can add rows). Triggers keep an Owner: the first account is an Owner, and the last Owner who has not been removed can be neither removed, deleted nor given another role, even when no one else is left. Every change to `users` takes a transaction lock first and the check locks the Owner rows, so two transactions that each take away a different Owner cannot both succeed: under READ COMMITTED the second is refused by the rule, under REPEATABLE READ and SERIALIZABLE with a serialisation failure. Two first accounts made at once as Owners are both kept (ADR-0032 allows several Owners; one first account is the single-use setup code's rule, DIW-956). `memberships` grants one workspace or one project, never both (a check); at most one is in force per person and scope (partial unique indexes). `project_id` has no foreign key until projects have a table. The first account also has a row in `users`.
 - **People who are not the first account (Go node, `0008`; DIW-956).** Every device belongs to one person (`devices.user_id`, required). `0008` makes an installation's one owner a row of `users` too and gives it every device made before; a device with no owner to give it to stops the migration. Removing a person revokes their devices and ends their sessions; a device signs in only for its own person. An invited person's password and failed-attempt lock are in `user_credentials`, as the first account's are in `owner`. An address with no active account (unknown, or its person removed) has the same lock in `sign_in_attempts`, keyed by the SHA-256 of the lower-cased, trimmed address (the address is never stored), so sign-in answers do not say whether an address has an account. Every lock forgets after a quiet day: a failure more than 24 hours after the one before starts the count and the escalation again (24 times the longest, 60-minute, lock, so waiting never helps a guesser). A `sign_in_attempts` row past that window and not locked holds nothing, so each sign-in that writes a row deletes up to 100 such rows in the same statement; a locked row, or one inside its window, is never deleted; the first account is also a row of `users` with the same id and the role `owner`. An Owner or Admin invites an address with a role ([ADR-0032](../adr/0032-member-roles.md)); only the SHA-256 of the invitation's token is stored, it is used once, and it lapses after seven days; one invitation is open per address.
 - **Second factors (Go node, `0010`; DIW-957).** Every passkey and recovery code belongs to one person (`user_id`, required; `0010` gives those made before to the first account, and stops when there are some and no owner). An invited person's two-step sign-in is in `user_credentials` (`totp_secret_ref`, `totp_confirmed_at`, both or neither, `totp_last_used_step` and `totp_pending_secret_ref`), as the first account's is in `owner`; both secrets are `secrets` rows, never plain. A recovery code is stored as its keyed hash and works once. Removing a person deletes their passkeys, recovery codes and two-step secrets; revoking a device deletes the single-device passkeys bound to it. A change to a person's credentials locks their credentials row first (`owner` or `user_credentials`), then the person, then the device or passkey, the same order as a sign-in.
-- **Workflow steps (Go node, `0009`; DIW-968).** `step_results` records each step invocation that has done its work, keyed by the invocation's idempotency key (`flows.Call.Key`, the same on every attempt). A step writes its business rows and this row in one transaction (`flows.Once`), so the at-least-once runs of the workflow engine change the record exactly once. It references nothing: the engine's history may be deleted and the record still stands ([ADR-0026](../adr/0026-replaceable-engines.md) point 3).
+- **Historical workflow experiment.** Migration `0009` created `step_results` for DIW-968. The experiment is retired. This table records schema history and has no active workflow writer. [ADR-0062](../adr/0062-clean-cutover.md) keeps backend selection open.
 - **The Go node's migrations** run forward only, each in its own transaction, recorded in `schema_migrations` with their SHA-256; one node migrates at a time (an advisory lock: a second is refused), and a database migrated by a newer node, or with an edited migration, is refused ([store](../../node/internal/store/migrate.go)).
 
 ## Who owns which data
 
-Every store, what it is the authority for, and how data moves between them. Sources: [03 §4](../03-architecture.md#4-data--storage), [03 §8](../03-architecture.md#8-approved-platform-ownership), [ADR-0017](../adr/0017-platform-data-and-orchestration.md). Solid: built. Dashed: planned.
+Solid edges describe the beta. Dashed edges show proposed capabilities. The [record writers](../diwan/review-ownership.md#record-writers) and [storage design](../diwan/storage.md) govern the target.
 
 ```mermaid
 flowchart LR
@@ -211,9 +213,9 @@ flowchart LR
   subgraph cp["Control plane: owns operational state"]
     events[("events<br/>append-only, gap-free seq")]
     state[("State tables<br/>projections of the log")]
-    temporal[("Temporal history<br/>30-day retention")]
+    progress[("Planned workflow checkpoint")]
     objects[("Artifact store")]
-    kgraph[("Neo4j projection")]
+    kgraph[("Primary Neo4j or lightweight relational projection")]
   end
   clients["Clients<br/>hold a device token and a cursor, nothing else"]
   host["Code host<br/>owns branches, pull requests, CI"]
@@ -224,20 +226,20 @@ flowchart LR
   wt -.->|"push with a short-lived token"| host
   logs -.-> objects
   state -.->|"outbox, idempotent jobs"| kgraph
-  temporal -.->|"activities write through the server"| events
+  progress -.->|"commands through the authority"| events
 
   classDef planned stroke-dasharray: 5 5
-  class objects,kgraph,host planned
+  class objects,kgraph,host,progress planned
 ```
 
 | Data | Authority | Consistency rule |
 |---|---|---|
-| Work, runs, policy, approvals, assignments | PostgreSQL | A state change and its event commit in one transaction |
+| Work, runs, policy, approvals, assignments | Operational authority, local SQLite or team PostgreSQL in the target | A state change and its event commit in one transaction |
 | What happened, in order | The `events` table | Append-only; a trigger refuses update, delete and truncate |
 | Source code and uncommitted work | The runner's worktree, then Git | A run checkpoints before it pauses or ends; a disposable environment exports before cleanup (P08) |
 | Run output in flight | The runner's outbox | Resent until acked; the server stores each `(run, seq)` once |
-| Workflow progress | Temporal (planned) | Side effects only in activities; history is not the business record |
-| Architecture knowledge | Neo4j (planned) | Rebuildable; never the authority for a task, a lock or a permission |
+| Workflow progress | Workflow coordinator (planned) | Pin the source revision and reconcile each effect through its owner. Backend selection requires qualification. |
+| Architecture knowledge | [Neo4j primary or Relational Graph](../diwan/graph.md) | Derived from authorized revisions. Task state, leases and permissions stay in the operational authority. |
 | Provider and runner keys | Each machine's keychain | Never sent to the server |
 
 No other store, queue or cache is approved. Adding one needs a requirement and an ADR.

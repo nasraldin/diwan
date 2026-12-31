@@ -8,9 +8,7 @@
 // For information on using the generated types, please see the documentation:
 //   https://github.com/apple/swift-protobuf/
 
-/// Workspaces (DIW-966; apps/server/src/routes/workspaces.ts), served by node/internal/workspaces.
-/// Who may do what is ADR-0032: an Owner or Admin sees and makes every workspace; a Member or
-/// Viewer sees the workspaces granted to them.
+/// Owner workspace commands and queries.
 
 import SwiftProtobuf
 

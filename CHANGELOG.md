@@ -14,6 +14,12 @@ Every change people using the app would notice, newest first. The format follows
 
 #### Command line
 
+- **Breaking change for earlier local installations, including beta.89.** Stop the old service and runner, verify separate backups of data and credentials, and retire the old service before a fresh setup. Existing data stays on disk and does not appear in the new node. Setup blocks on previous installation markers or an incompatible service configuration. A newer configuration requires its matching program. To recover, use the matching earlier build and backup. See the [clean installation guide](https://github.com/nasraldin/diwan/blob/main/docs/user-guide/update-and-uninstall.md#clean-installation-for-the-service-rename) ([#177](https://github.com/nasraldin/diwan/pull/177)).
+
+- Running work on an enrolled machine now requires [local authorization](https://github.com/nasraldin/diwan/blob/main/docs/platform/node-service.md#local-runner-authorization) for every attempt. Configure `--authorize-run` or `DIWAN_RUN_AUTHORIZER` on the runner before starting work. You can pause or stop an attempt during local approval. If the runner has yet to confirm a stop, keep tracking the same attempt ([#177](https://github.com/nasraldin/diwan/pull/177)).
+
+- Use `diwan` on macOS, Linux and Windows. The standalone downloads, help, MCP identity and machine enrolment now use the same name. On Linux the desktop launcher moves to `diwan-desktop`. The service uses a fresh `diwan-node` namespace for installation, storage and credentials ([#177](https://github.com/nasraldin/diwan/pull/177)).
+
 - The node binary exposes every API method as a command, with `--json` for scripts, plus offline `status`, `start`, `stop`, `logs` and `doctor` when the node is stopped; sign-in without a browser works with a recovery code ([#111](https://github.com/nasraldin/diwan/pull/111)).
 - An agent can call the node with the same methods as the command line. A method that agent may not use is not offered ([#129](https://github.com/nasraldin/diwan/pull/129)).
 
@@ -152,6 +158,9 @@ Every change people using the app would notice, newest first. The format follows
 
 ### Fixed
 
+- On Windows, an interrupted database setup waits for its child processes to exit so the next launch can keep the unfinished folder aside and start again ([#177](https://github.com/nasraldin/diwan/pull/177)).
+- Stopping the runner during a reconnect closes the new connection too, so shutdown can finish even if the server stops responding ([#177](https://github.com/nasraldin/diwan/pull/177)).
+- On macOS, uninstall waits for the service name to become available before removing the node. If removal fails, it keeps the service definition and program ([#177](https://github.com/nasraldin/diwan/pull/177)).
 - Starting a run now requires an absolute folder path. If the machine refuses the run, the desktop can show why ([#171](https://github.com/nasraldin/diwan/pull/171)).
 - Start the local database when the Windows service can access its data folder but cannot list an ancestor such as AppData ([#163](https://github.com/nasraldin/diwan/pull/163)).
 - Restart the installed node when an upgrade cannot save the running program, so the same version and data remain available ([#162](https://github.com/nasraldin/diwan/pull/162)).

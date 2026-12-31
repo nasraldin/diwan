@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diwan · AI lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#eef3f6, #0d131c);
+      --card: light-dark(white, #161e29);
+      --fg: light-dark(#192839, #f0f5fa);
+      --sub: light-dark(#475b71, #b1bdcf);
+      --line: light-dark(#ccd7e0, #354354);
+      --accent: light-dark(#006a60, #67dcc2);
+      --hint: light-dark(#e4f6f1, #123932);
+    }
+    body {
+      margin: auto;
+      max-width: 980px;
+      padding: 24px 16px 70px;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    strong {
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      margin: 28px 0 2px;
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+    p,
+    small {
+      color: var(--sub);
+      margin: 5px 0 12px;
+    }
+    section {
+      margin-top: 16px;
+      padding: clamp(16px, 3vw, 26px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--accent);
+      min-width: 0;
+    }
+    button,
+    select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--card);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    button:hover {
+      background: var(--hint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .inputs,
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    input[type="range"],
+    select {
+      width: 100%;
+      margin: 8px 0 0;
+    }
+    label {
+      display: block;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    output {
+      color: var(--fg);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats div {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stats output {
+      font-size: 26px;
+      display: block;
+    }
+    #profiles {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    #bar {
+      display: flex;
+      overflow: hidden;
+      height: 16px;
+      border-radius: 20px;
+      background: var(--bg);
+    }
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      margin: 10px 0;
+    }
+    i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-inline-end: 5px;
+    }
+    .note {
+      padding: 14px;
+      background: var(--hint);
+      border-radius: 12px;
+      color: var(--accent);
+    }
+    .device {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 8px;
+      padding: 13px 0;
+      border-block-end: 1px solid var(--line);
+      align-items: center;
+      font-size: 14px;
+    }
+    .device span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .device small {
+      display: block;
+      margin: 0;
+    }
+    #move {
+      margin: 14px 0;
+    }
+    @media (max-width: 540px) {
+      .device {
+        font-size: 12px;
+        gap: 4px;
+      }
+      header {
+        font-size: 14px;
+      }
+      .stats {
+        grid-template-columns: 1fr 1fr;
+      }
+      .stats div:last-child {
+        grid-column: span 2;
+      }
+      .stats output {
+        font-size: 19px;
+      }
+    }
+    .stats output {
+      font-size: clamp(16px, 2vw, 22px);
+      overflow-wrap: anywhere;
+    }
+    .stats div {
+      min-width: 0;
+    }
+    #scores .row {
+      padding-block: 8px;
+      border-block-end: 1px solid var(--line);
+    }
+  </style>
+  <header>
+    <strong>DIWAN / ديوان</strong>
+    <nav>
+      <button id="lang">العربية</button><button id="theme" data-ar="المظهر">Theme</button
+      ><button id="reset" data-ar="إعادة ضبط">Reset</button>
+    </nav>
+  </header>
+  <h1 data-ar="تجارب اختيار الموديل">AI routing lab</h1>
+  <p data-ar="كل الأرقام افتراضية. مفيش اتصال بمزوّد أو فحص لجهازك.">
+    All inputs are illustrative. No provider calls or hardware probes.
+  </p>
+  <main>
+    <section id="routing">
+      <h2 data-ar="١ · اختيار مسار مؤهل">01 · Choose an eligible route</h2>
+      <label
+        ><span data-ar="أربعة أمثلة من سياسات التقييم">Four example scoring policies</span>
+        <select id="policy">
+          <option>Balanced</option>
+          <option>Quality</option>
+          <option>Fastest</option>
+          <option>Economy</option>
+        </select></label
+      >
+      <label
+        ><input type="checkbox" id="local" />
+        <span data-ar="تشغيل محلي فقط">Local Only</span></label
+      >
+      <label
+        ><input type="checkbox" id="tools" checked />
+        <span data-ar="استدعاء الأدوات مطلوب">Tool calling required</span></label
+      >
+      <div id="qualityControl"></div>
+      <div id="scores"></div>
+      <p class="note" id="choice"></p>
+      <small data-ar="نفترض اجتياز باقي شروط الأهلية. الدرجات افتراضية من ١٠٠."
+        >Other hard constraints are assumed satisfied. Scores are synthetic out of 100.</small
+      >
+    </section>
+    <section id="cost">
+      <h2 data-ar="٢ · تكلفة استدعاءات الواجهة خلال ٣٠ يوم">02 · API spend over 30 days</h2>
+      <div class="inputs" id="costInputs"></div>
+      <div class="stats">
+        <div><small data-ar="قبل التحسين">Before</small><output id="before"></output></div>
+        <div><small data-ar="بعد التحسين">After</small><output id="after"></output></div>
+        <div>
+          <small data-ar="التوفير النظري">Potential savings</small><output id="savings"></output>
+        </div>
+      </div>
+      <p
+        class="note"
+        data-ar="خصم قراءة افتراضي ٩٠٪. لا يشمل إنشاء الكاش والطاقة والاشتراكات والبنية التحتية وإعادة المحاولات."
+      >
+        Assumes a 90% read discount. Excludes cache writes, energy, subscriptions, infrastructure
+        and retries.
+      </p>
+    </section>
+    <section id="capacity">
+      <h2 data-ar="٣ · سعة التشغيل المحلي">03 · Local inference capacity</h2>
+      <label
+        ><span data-ar="الذاكرة الموحّدة بالجيجابايت">Unified memory in GB</span>
+        <select id="ram">
+          <option>16</option>
+          <option>32</option>
+          <option selected>64</option>
+          <option>128</option>
+        </select></label
+      >
+      <div class="inputs" id="memoryInputs"></div>
+      <div id="bar"></div>
+      <p class="note" id="fit"></p>
+      <small
+        data-ar="نفترض نسخة أوزان مشتركة و٢ جيجابايت إضافية للمحرك. راجع ذروة الاستهلاك الفعلية قبل التشغيل."
+        >Assumes shared weights and 2 GB runtime overhead. Verify actual peak before loading.</small
+      >
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let ar = false;
+    const tr = (a, b) => (ar ? b : a);
+    const num = (id) => Number($(id).value);
+    const out = (id, v) => ($(id).textContent = v);
+    const money = (x) =>
+      "$" + x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const ranges = [
+      ["quality", "Minimum quality", "الحد الأدنى للجودة", 60, 100, 1, 80],
+      ["agents", "Agents", "عدد الوكلاء", 1, 100, 1, 10],
+      ["requests", "Requests per agent per day", "طلبات كل وكيل يوميًا", 5, 300, 5, 50],
+      ["input", "Input tokens (K)", "وحدات الإدخال بالآلاف", 1, 100, 1, 20],
+      ["output", "Output tokens (K)", "وحدات الإخراج بالآلاف", 1, 20, 1, 2],
+      ["ip", "Input USD per million", "سعر مليون وحدة إدخال بالدولار", 0.5, 20, 0.5, 3],
+      ["op", "Output USD per million", "سعر مليون وحدة إخراج بالدولار", 1, 100, 1, 15],
+      ["reduce", "Context reduction %", "نسبة تقليل السياق", 0, 90, 5, 50],
+      ["share", "Local requests %", "نسبة الطلبات المحلية", 0, 100, 5, 25],
+      ["cache", "Cache reads %", "نسبة قراءة الكاش", 0, 100, 5, 40],
+      ["weights", "Weights (GB)", "الأوزان بالجيجابايت", 2, 80, 1, 20],
+      ["kv", "KV cache per session (GB)", "ذاكرة كل جلسة بالجيجابايت", 1, 16, 1, 4],
+      ["sessions", "Parallel sessions", "الجلسات المتوازية", 1, 12, 1, 2],
+      ["reserve", "System reserve (GB)", "احتياطي النظام بالجيجابايت", 4, 48, 2, 16],
+    ];
+    ranges.forEach(([id, en, arabic, min, max, step, v], i) => {
+      const l = document.createElement("label"),
+        s = document.createElement("span"),
+        o = document.createElement("output"),
+        e = document.createElement("input");
+      s.textContent = en;
+      s.dataset.ar = arabic;
+      o.id = id + "N";
+      Object.assign(e, { id, type: "range", min, max, step, defaultValue: v });
+      e.value = v;
+      l.append(s, " · ", o, e);
+      $(i === 0 ? "qualityControl" : i < 10 ? "costInputs" : "memoryInputs").append(l);
+    });
+    const models = [
+      ["Cloud Reasoning", false, true, [97, 95, 35, 64, 96, 80, 75]],
+      ["Cloud Fast", false, true, [84, 85, 86, 97, 94, 85, 88]],
+      ["Local Coding", true, true, [86, 87, 92, 72, 89, 95, 95]],
+      ["Local Small", true, false, [73, 78, 99, 94, 90, 97, 98]],
+    ];
+    const policies = {
+      Balanced: [30, 20, 15, 15, 10, 5, 5],
+      Quality: [45, 25, 5, 5, 15, 3, 2],
+      Fastest: [20, 10, 10, 40, 10, 5, 5],
+      Economy: [15, 15, 40, 10, 10, 5, 5],
+    };
+    document.querySelectorAll("[data-ar]").forEach((e) => (e.dataset.en = e.textContent));
+    function render() {
+      ranges.forEach(([id]) => out(id + "N", num(id)));
+      const w = policies[$("policy").value];
+      const candidates = models
+        .map(([name, local, tool, v]) => {
+          const reason =
+            $("local").checked && !local
+              ? tr("Privacy", "الخصوصية")
+              : $("tools").checked && !tool
+                ? tr("Tools", "الأدوات")
+                : v[0] < num("quality")
+                  ? tr("Quality", "الجودة")
+                  : "";
+          return {
+            name,
+            reason,
+            score: reason ? null : v.reduce((s, n, i) => s + n * w[i], 0) / 100,
+          };
+        })
+        .sort(
+          (a, b) =>
+            Number(!!a.reason) - Number(!!b.reason) ||
+            b.score - a.score ||
+            a.name.localeCompare(b.name),
+        );
+      $("scores").replaceChildren();
+      for (const m of candidates) {
+        const line = document.createElement("div"),
+          name = document.createElement("span"),
+          val = document.createElement("strong");
+        line.className = "row";
+        name.textContent = m.name;
+        val.textContent = m.reason || m.score.toFixed(2);
+        line.append(name, val);
+        $("scores").append(line);
+      }
+      out(
+        "choice",
+        candidates[0].reason
+          ? tr("Wait · no eligible route", "انتظار · مفيش مسار مؤهل")
+          : tr("Selected · ", "المسار المختار · ") + candidates[0].name,
+      );
+      const scale = (num("agents") * num("requests") * 30) / 1000,
+        i = num("input") * num("ip"),
+        o = num("output") * num("op");
+      const before = scale * (i + o),
+        after =
+          scale *
+          (1 - num("share") / 100) *
+          (i * (1 - num("reduce") / 100) * (1 - (0.9 * num("cache")) / 100) + o);
+      out("before", money(before));
+      out("after", money(after));
+      out("savings", money(before - after) + " · " + (100 * (1 - after / before)).toFixed(1) + "%");
+      const parts = [num("reserve"), num("weights"), num("kv") * num("sessions"), 2];
+      const total = parts.reduce((s, v) => s + v, 0),
+        free = num("ram") - total;
+      $("bar").replaceChildren();
+      parts.forEach((v, i) => {
+        const segment = document.createElement("div");
+        segment.style.width = (100 * v) / Math.max(num("ram"), total) + "%";
+        segment.style.background = ["#8493a8", "#4787df", "#8b5cf6", "#d39b37"][i];
+        $("bar").append(segment);
+      });
+      out(
+        "fit",
+        total +
+          " / " +
+          num("ram") +
+          " GB · " +
+          Math.abs(free) +
+          " GB " +
+          (free >= 0 ? tr("remaining", "متبقية") : tr("over budget", "فوق الحد")),
+      );
+    }
+    document.querySelector("main").oninput = render;
+    $("reset").onclick = () => {
+      ranges.forEach(([id, , , , , , v]) => ($(id).value = v));
+      $("tools").checked = true;
+      $("local").checked = false;
+      $("policy").value = "Balanced";
+      $("ram").value = 64;
+      render();
+    };
+
+    $("lang").onclick = () => {
+      ar = !ar;
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.documentElement.lang = ar ? "ar" : "en";
+      $("lang").textContent = ar ? "English" : "العربية";
+      document
+        .querySelectorAll("[data-ar]")
+        .forEach((e) => (e.textContent = e.dataset[ar ? "ar" : "en"]));
+      render();
+    };
+    $("theme").onclick = () => {
+      document.documentElement.style.colorScheme =
+        getComputedStyle(document.documentElement).colorScheme === "dark"
+          ? "light"
+          : getComputedStyle(document.documentElement).colorScheme === "light"
+            ? "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "light"
+              : "dark";
+    };
+    render();
+  </script>
+</html>

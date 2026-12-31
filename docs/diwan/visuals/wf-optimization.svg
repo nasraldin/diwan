@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 397" role="img" aria-labelledby="title note">
+<title id="title">Shadow candidate</title>
+<desc id="note">Synthetic comparison. No live dispatch.</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="397" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">Shadow candidate</text>
+<text x="450" y="68" class="small" text-anchor="middle">Synthetic comparison. No live dispatch.</text>
+<text x="110" y="125" class="bold" text-anchor="middle">Duration</text>
+<rect x="212" y="94" width="420" height="20" rx="10" class="b"/>
+<rect x="212" y="120" width="230.0" height="20" rx="10" class="a"/>
+<text x="752" y="124" class="bold" text-anchor="middle">42 → 23 min</text>
+<text x="110" y="200" class="bold" text-anchor="middle">Model calls</text>
+<rect x="212" y="169" width="420" height="20" rx="10" class="b"/>
+<rect x="212" y="195" width="163.33333333333334" height="20" rx="10" class="a"/>
+<text x="752" y="199" class="bold" text-anchor="middle">18 → 7 calls</text>
+<text x="110" y="275" class="bold" text-anchor="middle">Cost</text>
+<rect x="212" y="244" width="420" height="20" rx="10" class="b"/>
+<rect x="212" y="270" width="176.8421052631579" height="20" rx="10" class="a"/>
+<text x="752" y="274" class="bold" text-anchor="middle">3.8 → 1.6 USD</text>
+<text x="110" y="350" class="bold" text-anchor="middle">Peak RAM</text>
+<rect x="212" y="319" width="420" height="20" rx="10" class="b"/>
+<rect x="212" y="345" width="255.0" height="20" rx="10" class="a"/>
+<text x="752" y="349" class="bold" text-anchor="middle">840 → 510 MiB</text>
+</svg>

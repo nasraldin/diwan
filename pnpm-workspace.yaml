@@ -8,8 +8,6 @@ catalog:
   "@bufbuild/protoc-gen-es": 2.17.0
   "@connectrpc/connect": 2.3.2
   "@eslint/js": 10.0.1
-  "@fastify/rate-limit": 11.3.0
-  "@fastify/websocket": 11.3.8
   "@fontsource-variable/arimo": 5.3.1
   "@fontsource-variable/cascadia-mono": 5.3.1
   "@fontsource-variable/fira-code": 5.3.1
@@ -30,29 +28,20 @@ catalog:
   "@fontsource/tajawal": 5.3.1
   "@fontsource/zain": 5.3.1
   "@radix-ui/react-dialog": 1.3.4
-  "@simplewebauthn/server": 14.2.0
   "@types/node": 26.6.11
-  "@types/pg": 8.23.1
   "@types/react": 19.3.3
   "@types/react-dom": 19.3.0
-  "@types/ws": 8.18.2
   "@xterm/xterm": 6.0.0
-  drizzle-kit: 0.31.11
-  drizzle-orm: 0.45.4
   electron: 45.6.2
   electron-builder: 26.18.0
-  embedded-postgres: 19.0.0-beta.20
   eslint: 10.16.0
   eslint-config-prettier: 10.2.0
-  fastify: 5.12.8
   globals: 17.15.0
   i18next: 27.2.11
   i18next-icu: 2.7.1
   intl-messageformat: 12.2.1
   mermaid: 12.4.1
   motion: 15.0.2
-  pg: 8.23.1
-  pino: 10.4.0
   playwright-core: 1.65.2
   prettier: 3.10.2
   react: 19.3.1
@@ -63,7 +52,6 @@ catalog:
   vite: 8.4.2
   "@vitest/coverage-v8": 5.1.2
   vitest: 5.1.2
-  ws: 8.23.1
   zod: 4.6.7
 
 catalogs:
@@ -78,38 +66,21 @@ engineStrict: true
 strictDepBuilds: true
 # Supply-chain guard: never install a release younger than 24 hours.
 minimumReleaseAge: 1440
-# Install scripts run only for packages listed true here (strictDepBuilds fails on any other).
-allowBuilds:
-  # Restores the symlinks inside its bundled Postgres binaries; without it Postgres cannot start.
-  "@embedded-postgres/darwin-arm64": true
-  "@embedded-postgres/darwin-x64": true
-  "@embedded-postgres/linux-arm64": true
-  "@embedded-postgres/linux-x64": true
-  # Windows on Arm uses this x64 build too, under emulation (no arm64 build exists; DIW-888).
-  "@embedded-postgres/windows-x64": true
-  # drizzle-kit and vite bring esbuild; its script only re-checks the platform binary.
-  esbuild: false
+# No current dependency requires an install script. strictDepBuilds rejects new ones.
+allowBuilds: {}
 
 overrides:
   # app-builder-lib loads Squirrel only for that target. Diwan ships Windows NSIS installers.
   "app-builder-lib@26.18.0>electron-builder-squirrel-windows": "-"
   # ASAR 4 uses the promise-based glob API and accepts the fix for GHSA-c6wh-w8c3-cv3g.
   "@electron/asar@3.4.1": 4.3.4
-  # Security fixes for the process launcher, diagram sanitizer and packaging tools.
-  cross-spawn: 8.0.0
-  # These two callers still use the v7 callable default and spawn.sync APIs.
-  "eslint>cross-spawn": 7.1.2
-  "@malept/cross-spawn-promise>cross-spawn": 7.1.2
-  dompurify: 3.5.1
+  # ASAR requests glob 14. GHSA-w4g8-mp59-hhc3 requires 15.0.14 or later.
+  "@electron/asar@4.3.4>glob": 15.0.20
   # app-builder-lib requests ~7.7.3, below the fix for GHSA-rfgr-cjwv-66j6.
-  "semver@7": 7.8.6
-  tar: 8.1.5
-  # GHSA-g3hv-75wg-m249 (DoS via globparts amplification) is fixed only in minimatch 11.0.1+.
+  "app-builder-lib@26.18.0>semver": 7.8.6
+  # app-builder-lib and node-gyp request tar 7. GHSA-q375-c72j-q2hj requires 8.2.1 or later.
+  "tar@7": 8.2.3
+  # GHSA-p9q2-3w37-w9wr and GHSA-69rp-mmxg-f33g require a current minimatch 11.
   # ESLint now accepts 11, but desktop packaging still resolves older majors without this pin.
   # Remove when the unforced lockfile meets https://github.com/nasraldin/diwan/issues/13.
-  "minimatch@<11": 11.0.12
-  # GHSA-67mh-4wv8-2f99 (any website can read esbuild's dev server responses) is fixed in
-  # esbuild 0.25.0+. drizzle-kit's legacy @esbuild-kit loader still asks for 0.18; it only
-  # uses transform and never starts esbuild's dev server. Remove once
-  # drizzle-kit drops @esbuild-kit: https://github.com/nasraldin/diwan/issues/22
-  "@esbuild-kit/core-utils>esbuild": 0.28.2
+  "minimatch@<11": 11.0.31

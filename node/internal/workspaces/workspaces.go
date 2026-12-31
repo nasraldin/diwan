@@ -1,6 +1,4 @@
-// Package workspaces holds workspaces (docs/04 Workspace): listing the ones a person may see and
-// making them (apps/server/src/workspaces and routes/workspaces.ts, DIW-966). Projects come with
-// their own task.
+// Package workspaces creates workspaces and lists those visible to the caller (DIW-966).
 package workspaces
 
 import (

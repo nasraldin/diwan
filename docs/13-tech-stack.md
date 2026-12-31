@@ -1,85 +1,77 @@
 # 13 · Tech stack
 
-> **Accepted target, 22 November 2026:** [ADR-0024](adr/0024-go-for-the-node.md) and [ADR-0025](adr/0025-schema-first-api.md) decide Go for the server, runner and command line, and Protocol Buffers with Connect for the contract. The table below is what the code uses today; the Go tools are chosen and added here by DIW-952, and each row changes in the task that ports it.
+[Workflow automation](diwan/workflow-events.md) · Authenticate event sources.
+
+[Interaction Engine](diwan/interaction-surfaces.md) · Qualify OS consent and isolated input.
+
+[Infrastructure Engine](diwan/infrastructure-platforms.md) · Qualify integrations by capability.
+
+[Delivery Engine](diwan/devops-infrastructure.md) · Qualify each provider capability independently.
+
+[Quality Engine](diwan/quality-platforms.md) · Discover test adapters and load only approved tooling.
+
+[Execution environments](diwan/environment-providers.md) · Support standalone operation and optional Marsa.
+
+[Project architecture](diwan/project-git.md) · Keep hardened Git for writes. Qualify gix for reads.
+
+[Session architecture](diwan/session-terminal.md) · Qualify Rust terminal adapters on Unix and Windows.
+
+[Workspace architecture](diwan/ui-design.md) · Use Rust contracts with GPUI, React, SwiftUI and Jetpack Compose adapters.
+
+[Identity architecture](diwan/identity-access.md) · Use a unified Rust policy evaluator and tenant-scoped data paths.
+
+[Recovery architecture](diwan/recovery-benchmarks.md) · Separate service recovery time from hydration.
+
+[Distribution architecture](diwan/distribution-benchmarks.md) · Track transfer, installed and transient size separately.
+
+[Reliability architecture](diwan/telemetry.md) · Use Rust tracing and optional OpenTelemetry export.
+
+[Communication architecture](diwan/communication.md) · Connect streams serve clients and secure outbound WebSockets serve runners.
+
+[Extension architecture](diwan/extensions.md) · Qualify optional WASM hosts before adoption.
+
+[On-demand local inference](diwan/ai-context.md) · ADR-0040
+
+[Database selection and scaling](diwan/storage.md) · ADR-0039
+
+[Platform enforcement and capability probes](diwan/resources.md) · ADR-0038
+
+[Security evaluation](diwan/security-benchmarks.md) compares embedded Rust, Cedar and applicable OPA/Rego integration. [Execution providers](diwan/isolation.md) include optional Marsa. No selection or supported host matrix is implied by candidate names.
+
+The [workflow evaluation](diwan/delivery.md#required-experiments) covers embedded Rust for lightweight personal use and server candidates for shared use. [ADR-0036](adr/0036-supervision.md) selects the control boundary and leaves engine selection open.
+
+## Target stack
+
+[ADR-0033](adr/0033-diwan.md) adopts Rust for service, runner, CLI and native core, GPUI for desktop and React for web. Use [component contracts](diwan/system.md) and [parity gates](diwan/delivery.md). Preserve the existing schema during transition. The entries below record historical and installed dependencies unless updated in section 7.
 
 This table includes both implemented and planned technology choices. Installed dependencies are defined by the workspace manifests and `pnpm-workspace.yaml`; a choice listed here is not evidence that its integration exists. Current implementation boundaries are in the [roadmap snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot). Rationale lives in the [ADRs](adr/README.md).
 
 ## 1. Summary
 
-| Layer | Choice | Why |
+| Boundary | Current source | New work |
 |---|---|---|
-| Language | **TypeScript** everywhere except iOS | The agent ecosystem (Claude Agent SDK, Codex SDK, opencode, MCP SDK, node-pty, xterm.js) is TypeScript-first — ADR-0001 |
-| Node (target, being built) | **Go 1.27.4** (`.go-version`), one module in `node/`; lint **golangci-lint 2.15.0**, vulnerabilities **govulncheck 1.10.0**, both run with `go run` at the version pinned in `scripts/go/check.mjs`; tests with the race detector. Server, runner and command line move here as each is ported | ADR-0023, ADR-0024; DIW-952 |
-| Contract (target, being built) | **Protocol Buffers** in `proto/`, checked by **buf 1.76.0** (lint `STANDARD`, breaking changes `FILE` against main) and validated by **protovalidate** (rules declared in the schema; `buf.build/go/protovalidate` 1.4.1 behind `connectrpc.com/validate` 0.9.0 on the server). Served with **Connect v2.0.2** (Go). Generated and committed: Go (`node/internal/gen`), TypeScript (`@diwan/api-client`: protobuf-es 2.17.0, connect-es 2.3.0), Swift (in `packages/contracts/swift`: the messages in `NodeAPI`, swift-protobuf 1.42.1, built on every platform; the Connect client in `NodeAPIClient`, connect-swift 1.2.3, Apple platforms only) and an OpenAPI 3.1 document (protoc-gen-connect-openapi 0.30.0). `pnpm proto` regenerates; `pnpm check:proto` fails on a stale file. Tools pinned in `scripts/proto/go.mod` | ADR-0025; DIW-950 (Connect on every client), DIW-953. Connect v2 rather than v1: the current major since 7 October 2026, the same wire protocol the DIW-950 spike measured, and the one the validation interceptor is built on |
-| Runtime | **Node.js LTS** | Best compatibility with node-pty and agent SDKs |
-| Monorepo | **pnpm + Turborepo** | Shared contracts across server, runner, desktop, web |
-| API | **Fastify + Zod**, OpenAPI generated, **`@fastify/rate-limit`** for the TypeScript server's request budget ([PR #158](https://github.com/nasraldin/diwan/pull/158)) | Fast, mature; one schema source |
-| Realtime | **WebSocket** (`@fastify/websocket`) | Live runs, board, notifications |
-| Database (Go node, being built) | **PostgreSQL 18** through **pgx 5.13.0** (`github.com/jackc/pgx/v5`); migrations are SQL files embedded in the node and applied by its own migrator, forward only (`node/internal/store`). Tests start a throwaway PostgreSQL 18.7.0 from zonky's pinned builds, unpacked with `github.com/ulikunitz/xz` 0.5.17 (`node/internal/store/pgtest`) | DIW-955 |
-| Identity (Go node, being built) | Passwords: **argon2id** from `golang.org/x/crypto` 0.59.0 (`argon2`), with the TypeScript server's parameters (64 MiB, 3 passes, 4 lanes) and PHC format; NFC from `golang.org/x/text` 0.44.0 (`unicode/norm`). The node's connection pool is `pgxpool` (pgx 5.13.0). The breached-password list is the TypeScript server's file, embedded (`node/internal/auth`). Passkeys: **go-webauthn 0.18.2** (`github.com/go-webauthn/webauthn`; CBOR through `fxamacker/cbor/v2` 2.9.4), with the TypeScript server's settings (discoverable, user verification required, no attestation, only the configured origins) and a counter that must move up; TOTP (RFC 6238, HMAC-SHA-1, 6 digits, 30 s), recovery-code hashing (HKDF and HMAC-SHA-256) and AES-256-GCM for secrets on the standard library | DIW-956, DIW-957 |
-| Supervisor (Go node, being built) | `node/internal/supervisor`: process identity (exact argument vector and start time) through **gopsutil 4.26.10** (`github.com/shirou/gopsutil/v4`) on macOS, Linux and Windows; the data-folder lock through `flock` (macOS, Linux) and an unshared lock file via **golang.org/x/sys 0.50.0** (Windows); PostgreSQL from the pinned build (`supervisor/pgdist`, shared with the store's tests) started with `pg_ctl` so it outlives the node | ADR-0023 point 3; DIW-969 |
-| Database | **PostgreSQL + Drizzle ORM** (driver `pg`; `drizzle-kit` generates migrations) | Relational state + append-only events; `LISTEN/NOTIFY` wakes the event stream ([03 §2.1](03-architecture.md)) |
-| Orchestration | **Temporal** (Go SDK) | Durable workflows, timers, signals for approvals, retries — ADR-0002 |
-| Orchestration (Go node, being built) | **Temporal server 1.32.2** as a library in the node's process, on two databases of the node's PostgreSQL, with the **Go SDK 1.50.0** (API 1.63.5), behind `node/internal/flows` (the only package that may import Temporal; `flows/temporal`). Every Temporal port requires mutual TLS with certificates made in memory at each start; the frontend serves no HTTP. OpenTelemetry 1.45.0 comes with it; Temporal holds it below the 1.47 fix of GHSA-q7gw-24fr-5p69 (owner's decision pending, PR #93) | ADR-0026 points 1–6; DIW-949 (inside the node), DIW-968 |
-| Policy | Own TS rules engine → Cedar later | ADR-0005 |
-| Auth (current owner model) | **argon2id** from `node:crypto` (passwords, `m=65536,t=3,p=4`), **`@simplewebauthn/server`** 14.1.0 (passkeys/Touch ID; the only auth dependency), TOTP (RFC 6238) on `node:crypto`, **AES-256-GCM** from `node:crypto` for secrets kept at rest (TOTP secrets, code-host tokens), rotating refresh tokens | Single owner, strong defaults, one dependency — [ADR-0014](adr/0014-owner-account-and-device-sessions.md) |
-| Code hosts | **Octokit** + GitHub App (manifest flow), **@gitbeaker/rest** (GitLab REST v4, self-hosted), `simple-git` + git CLI | `packages/codehosts` behind one interface — ADR-0008 |
-| Desktop and the node | Electron **45.2.3** finds or installs **appnode** (Go) and talks to it over the local socket. The package does not contain PostgreSQL, Temporal or Node.js. The node starts PostgreSQL on the machine and keeps running after the app quits | [03 §2.7a](03-architecture.md); DIW-975 |
-| Assistant | Same adapters + direct provider SDKs for quick tier; MCP tool host; optional **Ollama** for local model | ADR-0009 |
-| Runner | Node daemon (launchd/systemd, or embedded in the desktop app) + adapters; **`ws`** for its outbound channel (Node's built-in WebSocket cannot set request options the runner needs), **pino** logs, keys in the OS keychain via `security` / `secret-tool` | [ADR-0015](adr/0015-runner-identity-and-channel.md) |
-| Desktop | **Electron + React + Vite** | node-pty + xterm.js native; same stack as VS Code/Cursor — ADR-0004 |
-| UI kit | **Tailwind + shadcn/ui (Radix)**, TanStack Query, Zustand, dnd-kit, Monaco diff, xterm.js. In use (DIW-113): **React 19.3.1**, **@radix-ui/react-dialog 1.3.1**, **@xterm/xterm 6.0.0**, fonts from **@fontsource** and **@fontsource-variable** (Readex Pro 5.3.0, IBM Plex Mono 5.3.2 and the other Figma font options in [12 §3](12-design-system-and-brand.md#3-typography), pinned in the pnpm catalog); `packages/ui` styles are plain CSS files on the `--ds-*` tokens (logical properties only, a test checks), not Tailwind | Accessible primitives with RTL support |
-| i18n (web/desktop) | **i18next** + ICU messages, `dir="rtl"`, CSS logical properties | Arabic/English |
-| iOS & iPadOS | **SwiftUI (Swift 6)**, `NavigationSplitView`, `swift-openapi-generator` (+ `swift-openapi-runtime`, `swift-openapi-urlsession`, which the generated client needs), ActivityKit, WidgetKit, LocalAuthentication | One app, adaptive iPhone/iPad layouts — ADR-0010 |
-| Android (Phase 6, on hold) | **Kotlin + Jetpack Compose** (Material 3), OpenAPI-generated client, FCM, BiometricPrompt, Glance widgets | ADR-0010 |
-| Push | APNs (token-based) via `@parse/node-apn` or `apns2` | |
-| Telegram | **grammY** | |
-| WhatsApp | WhatsApp Business Cloud API | |
-| Email | SMTP / Resend + **React Email** | |
-| Logs/tracing | **pino + OpenTelemetry** | |
-| Lint & format | **ESLint** (flat config) + **typescript-eslint** (strict, type-aware), **Prettier** | One shared config in `packages/eslint-config` |
-| Tests | **Vitest**, **Playwright** (desktop/web, incl. RTL snapshots; the desktop launch test drives Electron with `playwright-core` 1.65.0), Swift Testing | Server tests run against a real Postgres: `embedded-postgres` (the same engine the desktop embeds), or `APP_TEST_DATABASE_URL` for another one such as the Compose container |
-| Packaging | Docker Compose (server), **electron-builder 26.18.0** (desktop: macOS `.app`; Linux AppImage and `.deb` (building the `.deb` needs `ar`, from binutils); Windows NSIS installer; each x64 and arm64, [03 §2.7b](03-architecture.md), DIW-888), Xcode Cloud / TestFlight (iOS) | |
-| Network | Current private deployment: **Tailscale** and the transport rules in ADR-0015 | Target Community must also support local/on-premises and air-gapped networks; new transport support needs a security design |
+| Domain | Rust decision library, existing Go operations | One modular Rust core with pure rules and transactional application commands |
+| UI | Electron and React beta | GPUI desktop, React web and native mobile clients |
+| Authority | Go node serving desktop and Compose | Rust service and CLI using the same versioned Protobuf boundary |
+| Execution | Go outbound runner, Claude Code and Codex | Rust runner with explicit capability, isolation and grant checks |
+| Storage | Beta PostgreSQL | Personal SQLite WAL, server PostgreSQL, Neo4j primary on demand and an intentional lightweight graph |
+| Workflows | No installed engine | Qualify replay, effects, timers, cancellation and resource use before choosing an engine |
+| Distribution | One `diwan` executable and a separately managed service | Verify identity, provenance, clean install, backup and removal on every platform |
 
-### Temporal: production use and licensing
-
-Temporal is Diwan’s workflow engine for both Community and Enterprise. The [open-source Temporal Server](https://github.com/temporalio/temporal/blob/main/LICENSE) uses the MIT licence and can be self-hosted in production without a paid Temporal licence. Keep its copyright and licence notices when distributing it. [Temporal Cloud](https://docs.temporal.io/production-deployment) is an optional managed service a consumer may choose; it is not required to run Diwan in production.
-
-The desktop no longer starts `temporal server start-dev` (DIW-975). Compose still runs a Temporal service. A [production deployment](https://docs.temporal.io/production-deployment) uses a properly configured self-hosted Temporal Service or Temporal Cloud. This is a deployment and operations distinction, not a licence upgrade.
+[ADR-0062](adr/0062-clean-cutover.md) supersedes previous package layouts. The [decision index](adr/README.md) preserves historical evidence.
 
 ## 2. Repository layout
 
-A folder followed by a task key does not exist yet; that task creates it.
-
-```
-diwan/
-├─ apps/
-│  ├─ server/          # Fastify API, WebSocket, notifications, GitHub/Telegram webhooks
-│  ├─ runner/          # Runner daemon (runs activities on dev machines)
-│  ├─ desktop/         # Electron shell; the node on this Mac is appnode (src/node, DIW-975)
-│  ├─ web/             # Browser build of the UI (DIW-503)
-│  ├─ ios/             # SwiftUI app for iPhone + iPad (Xcode project; DIW-303)
-│  └─ android/         # Kotlin + Compose app (Phase 6, on hold)
-├─ packages/
-│  ├─ contracts/       # Zod schemas: entities, events, settings, actions → OpenAPI (+ swift/ AppAPI client, and NodeAPI/NodeAPIClient generated from proto/)
-│  ├─ api-client/      # The TypeScript client generated from proto/, and its OpenAPI document (DIW-953)
-│  ├─ policy/          # Policy engine (pure TS)
-│  ├─ adapters/        # claude-code, codex, opencode, gemini-cli, pty-generic
-│  ├─ codehosts/       # github, gitlab, local (CodeHost interface)
-│  ├─ assistant/       # routing, basic-mode grammar (EN/AR), tool definitions (DIW-217)
-│  ├─ templates/       # project templates (Node TS, Next.js, .NET, Python, SwiftUI, Terraform, Helm, docs; DIW-207)
-│  ├─ ui/              # React components mirroring the Figma library
-│  ├─ i18n/            # Message catalogs en/ar + glossary keys
-│  ├─ tokens/          # Design tokens generated from the Figma variables (CSS vars, TS constants, + swift/ DesignTokens)
-│  ├─ eslint-config/   # Shared ESLint flat config (tooling only, not shipped)
-│  └─ skills/          # Built-in Diwan skills (DIW-501)
-├─ node/               # The Go node: cmd/appnode, internal/cli, internal/flows and other internal packages (DIW-952; migration plan layout)
-├─ proto/              # The Protocol Buffers contract: buf.yaml, generation templates, app/<area>/v1 (DIW-953)
-├─ brand/              # Logo SVG/PNG
-├─ deploy/             # docker-compose.yaml, server Dockerfile, Temporal config, backups (deploy/README.md)
-└─ docs/
-```
+| Path | Scope |
+|---|---|
+| `crates/domain` | Dependency-free Rust decisions and executable examples |
+| `proto/app` and `scripts/proto` | Service contract, permission annotations, pinned generators and checks |
+| `node` | Current node, CLI, runner, adapters, migrations and generated Go bindings |
+| `packages/api-client` | Generated TypeScript client, service OpenAPI and desktop transport |
+| `packages/contracts` | Local validation and generated Swift messages and client |
+| `apps/desktop` | Working beta UI, integration and installer tests |
+| `packages/ui`, `packages/tokens`, `packages/i18n` | Client presentation assets and localization |
+| `deploy` and `.github` | Self-hosted deployment, recovery and qualification |
 
 ## 3. Design tokens pipeline
 
@@ -118,20 +110,20 @@ Pin exact versions in lockfiles; Renovate opens weekly PRs (handled by Diwan its
 - `engines` in the root `package.json` are minimums (`>=`, `^`), enforced by `engineStrict`; Renovate widens them instead of pinning. The exact versions live in `.nvmrc` and `packageManager`.
 - Security `overrides` live in `pnpm-workspace.yaml`. Each has a comment with the advisory, the condition for removing it, and a tracking issue (e.g. minimatch → #13).
 - Security fix PRs come from Renovate (`vulnerabilityAlerts`), without the release-age wait. Dependabot alerts stay on as Renovate's input; Dependabot's own security-update PRs are off.
-- Swift packages (`packages/contracts/swift`) are pinned with `exact:` in `Package.swift`, and `Package.resolved` is committed. CI tests them in the `swift:` image pinned by digest, when `packages/contracts/**` or `ci.yml` changes ([16 §8](16-conventions.md)).
+- Swift packages (`packages/contracts/swift`) are pinned with `exact:` in `Package.swift`, and `Package.resolved` is committed. CI runs the portable tests on Linux and the Apple client tests on macOS for trusted Swift changes ([16 §8](16-conventions.md)).
 - Node.js version: `.nvmrc` (current LTS). pnpm version: `packageManager` in the root `package.json`.
-- Go version: `.go-version`, exact; `node/go.mod` states only its minor as the language version. The Go tools are pinned by module version in `scripts/go/check.mjs` and checked against the Go checksum database when `go run` fetches them. Go module dependencies, when the port adds them, are pinned in `node/go.mod` and `node/go.sum`.
+- Go version: `.go-version`, exact; `node/go.mod` states only its minor as the language version. The Go tools are pinned by module version in `scripts/go/check.mjs` and checked against the Go checksum database when `go run` fetches them. Go module dependencies are pinned in `node/go.mod` and `node/go.sum`.
 - pnpm refuses releases younger than 24 hours (`minimumReleaseAge`); Renovate uses the same delay.
-- Install scripts run only for packages set to `true` under `allowBuilds` in `pnpm-workspace.yaml` (`strictDepBuilds` fails the install on any other). Today: `@embedded-postgres/*` (restores the symlinks in its Postgres binaries). esbuild is set to `false`: its script only re-checks a binary that is already in place. electron-winstaller (brought by electron-builder for Squirrel.Windows installers) is set to `false`: its script only picks a 7-Zip binary, and the Windows package is an NSIS installer, not Squirrel. Electron 45 has no install script: it downloads its binary on first use and checks it against the `checksums.json` inside its npm tarball, whose integrity the lockfile pins.
-- **Vendored programs** (`apps/desktop/src/vendor/manifest.ts`): the desktop app ships the Temporal CLI (1.10.0) and Node.js (the `.nvmrc` version, for the API), for macOS, Linux and Windows on x64 and arm64. Nothing is downloaded at run time. Postgres comes from `@embedded-postgres/<os>-<arch>`; Windows on Arm uses the x64 build under emulation, since no Windows arm64 build exists (owner decision, DIW-888). Packaging for another CPU needs its platform packages: `pnpm install --cpu=x64 --cpu=arm64`. Each archive is pinned by the SHA-256 from the project's own checksum file (Temporal's `checksums.txt` on the GitHub release; Node.js's `SHASUMS256.txt`) and verified before it is extracted; only the one program is kept, and it is pinned by its own SHA-256 too, so a copy already in `vendor/` that differs (stale or altered) is refused, by the tests and by packaging. `pnpm --filter @diwan/desktop vendor` fetches them into `apps/desktop/vendor/` (git-ignored); the desktop tests do the same. To upgrade, change version, URLs and checksums together from the upstream checksum files.
-- Schema changes: edit `apps/server/src/db/schema.ts`, run `pnpm --filter @diwan/server db:generate`, commit the SQL in `apps/server/drizzle`. A test fails when the schema and the migrations differ.
+- Workspace installs use `strictDepBuilds`. No dependency has permission to run an install script. The Go node manages its own PostgreSQL distribution.
+- **Beta packaging.** Use the desktop build manifest and the [implementation snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot) to verify bundled services.
+- Beta schema changes use ordered SQL in `node/internal/store/migrations`. Test an empty database and the supported upgrade path. The [cutover rules](adr/0062-clean-cutover.md) govern retired formats.
 - TypeScript 7 builds and type-checks every workspace. `packages/eslint-config` alone uses TypeScript 6.0 (catalog `lint`), because typescript-eslint needs the classic compiler API that TypeScript 7 no longer ships. Move it to 7 when typescript-eslint supports it.
 
 ## 6. Community dependency and platform rules
 
 Mandatory Community dependencies must be open source, self-hostable and usable without a paid scale/collaboration tier or required hosted account. Prefer permissive licences where practical. Review every new runtime, driver, image, viewer and bundled tool for compatibility, redistribution, offline installation and attribution before adding it. Optional cloud connectors use the user's own service accounts; they do not become core requirements.
 
-The [platform requirements](02-product-requirements.md#217-community-platform-expansion) identify new capabilities, not an approved dependency list. Tart, QEMU, containers, Android SDK, xtool, Monaco and LibreOffice are integration targets subject to host/toolchain and licence review. Neo4j is the selected graph backend; vector storage remains proposed, while exact environment adapters, database-driver support and extension loading retain their task-level design decisions. Do not create the illustrative package tree from the product discussion as empty packages.
+The [platform requirements](02-product-requirements.md#217-community-platform-expansion) identify new capabilities, not an approved dependency list. Tart, QEMU, containers, Android SDK, xtool, Monaco and LibreOffice are integration targets subject to host/toolchain and licence review. [ADR-0034](adr/0034-knowledge-graph.md) selects Neo4j from the first graph milestone. Vector storage, environment adapters, database drivers and extension loading remain subject to their own evaluation. Do not create the illustrative package tree from the product discussion as empty packages.
 
 Public extension APIs and their SDK remain Community. Commercial modules belong in a separate repository and must not enter Community's dependency graph. See [24](24-extensions-and-distributions.md).
 
@@ -139,9 +131,9 @@ Public extension APIs and their SDK remain Community. Commercial modules belong 
 
 | Area | Selection and status |
 |---|---|
-| Operational state | PostgreSQL/Drizzle retained locally and hosted; no SQLite migration |
-| Orchestration | Temporal retained; self-hosted production without paid licence, current embedded start-dev remains development configuration |
-| Architecture graph | Neo4j selected, not implemented; edition/version/local service packaging and redistribution design still required |
+| Operational state | SQLite WAL for Lite, Balanced and Local AI by default. PostgreSQL for Pro, Team Server and Distributed. [Custom choices](diwan/setup.md) must respect authority requirements. |
+| Orchestration | Compare Temporal and Rust/PostgreSQL under the same recovery fixtures before selection |
+| Architecture graph | [Neo4j](diwan/graph.md) on demand for managed services. Lite defaults to Relational Graph and supports Neo4j independently. Remote endpoints remain externally managed. |
 | Semantic vectors | pgvector proposed, not installed/approved by implication |
 | Indexing | Evaluate Tree-sitter/SCIP and Enola against actual extraction coverage |
 | Isolation | Supported Tart, QEMU/WHPX, KVM/libvirt and selectable alternatives under capability/policy routing |

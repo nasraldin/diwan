@@ -1,5 +1,7 @@
 # S24 · Discussion · النقاش
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 > **Status: approved in direction, planned** ([FR-103](../platform/discussion.md)). Not built. Desktop design partly done in DIW-843: see *Design* at the end.
 
 **Purpose:** talk about the work where the work is: threads, replies and mentions of people and agents.

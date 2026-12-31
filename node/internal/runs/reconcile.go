@@ -10,7 +10,7 @@ import (
 var endedStates = []string{"handed_off", "succeeded", "failed", "cancelled"}
 
 // ReconcileHello applies a machine's hello (docs/03 §2.4). Each run the server still expects
-// there, whose last event has not come in, and that the machine does not have, becomes paused
+// there, which sent progress but no last event and that the machine does not have, becomes paused
 // (machine_lost), or, when the owner already paused it, just has its machine marked done.
 // Events the machine still holds are applied after the hello, so a paused or finished it stored
 // before stopping still wins. The caller publishes the updates in its transaction and stops
@@ -25,7 +25,8 @@ func ReconcileHello(ctx context.Context, store *Store, runnerID string, active [
 		return nil, nil, err
 	}
 	for _, record := range unsettled {
-		if has[record.Run.GetId()] {
+		// A missing start can still be executing on the previous connection.
+		if has[record.Run.GetId()] || record.Progress.LastEventSeq < 0 {
 			continue
 		}
 		reason := "machine_lost"

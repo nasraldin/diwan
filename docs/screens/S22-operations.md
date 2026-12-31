@@ -1,5 +1,7 @@
 # S22 · Operations · العمليات
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 > **Status: approved in direction, planned** ([FR-100](../platform/operations.md)). Not built. Desktop design partly done in DIW-831: see *Design* at the end, including what is not designed yet.
 
 **Purpose:** watch what was released: is it healthy, what went wrong, and what is being done about it.

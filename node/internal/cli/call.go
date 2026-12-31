@@ -19,7 +19,7 @@ import (
 
 // CallOptions are how a method command reaches the node.
 type CallOptions struct {
-	// BaseURL is the node's HTTP origin (http://127.0.0.1:port). Empty reads the installation.
+	// BaseURL is the origin used with HTTP for the node request.
 	BaseURL string
 	// Token is the access token; empty reads APP_ACCESS_TOKEN.
 	Token string

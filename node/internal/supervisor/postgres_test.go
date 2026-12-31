@@ -58,6 +58,7 @@ func startServices(t *testing.T, root string) *Services {
 	s := NewServices(root, testLogger(t), testBin(t))
 	st := s.Supervisor.Start()
 	if st.Phase != PhaseReady {
+		cleanup(t, s)
 		for _, name := range []string{"pg_ctl.out", "pg_ctl.log", "initdb.log"} {
 			if raw, err := readFileIn(s.Layout.LogsDir, name); err == nil {
 				t.Logf("%s:\n%s", name, raw)

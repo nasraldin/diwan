@@ -2,6 +2,8 @@ name: Platform CI
 
 on:
   pull_request:
+  merge_group:
+    types: [checks_requested]
   workflow_call:
     inputs:
       release:
@@ -102,12 +104,11 @@ jobs:
     with:
       scope: ${{ needs.changes.result == 'success' && needs.changes.outputs.scope || 'all' }}
 
-  # The DesignTokens Swift package uses SwiftUI, so it builds only on macOS. It runs after Verify,
-  # and only when packages/tokens changes. It is not a required check (docs/13-tech-stack.md).
+  # Apple-only client code and SwiftUI require macOS.
   tokens-swift:
     name: tokens swift (macos)
     needs: [changes, verify]
-    if: ${{ !inputs.verify_pr && !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.tokens == 'true') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !inputs.verify_pr && !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.tokens == 'true' || needs.changes.outputs.swift == 'true') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: macos-latest
     timeout-minutes: 20
     permissions:
@@ -124,7 +125,12 @@ jobs:
           swift --version
 
       - name: Build and test DesignTokens
+        if: needs.changes.result != 'success' || needs.changes.outputs.tokens == 'true'
         run: swift test --package-path packages/tokens/swift
+
+      - name: Exercise Apple client procedures
+        if: needs.changes.result != 'success' || needs.changes.outputs.swift == 'true'
+        run: swift test --package-path packages/contracts/swift
 
   quality-security:
     name: Quality & Security
@@ -137,4 +143,4 @@ jobs:
       release: ${{ inputs.release == true }}
       code: ${{ needs.changes.result != 'success' || needs.changes.outputs.code == 'true' }}
     secrets:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SONAR_TOKEN: ${{ (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)) && secrets.SONAR_TOKEN || '' }}

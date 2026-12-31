@@ -375,7 +375,7 @@ const file_app_domain_v1_approval_proto_rawDesc = "" +
 	"\tdevice_id\x18\x01 \x01(\tB\x0e\xbaH\x05r\x03\xb0\x01\x01\xc2\xf3\x18\x02\b\x01H\x00R\bdeviceId\x88\x01\x01\x12P\n" +
 	"\achannel\x18\x02 \x01(\tB6\xbaH3r1R\x05inappR\x04pushR\btelegramR\bwhatsappR\x05emailR\awebhookR\achannelB\f\n" +
 	"\n" +
-	"_device_id\"\xa0\v\n" +
+	"_device_id\"\x91\v\n" +
 	"\bApproval\x12\x18\n" +
 	"\x02id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x02id\x125\n" +
 	"\fwork_item_id\x18\x02 \x01(\tB\x0e\xbaH\x05r\x03\xb0\x01\x01\xc2\xf3\x18\x02\b\x01H\x00R\n" +
@@ -387,8 +387,8 @@ const file_app_domain_v1_approval_proto_rawDesc = "" +
 	"\acontext\x18\x05 \x01(\v2\x1e.app.domain.v1.ApprovalContextR\acontext\x12,\n" +
 	"\x04risk\x18\x06 \x01(\tB\x18\xbaH\x15r\x13R\x03lowR\x06mediumR\x04highR\x04risk\x129\n" +
 	"\x0epolicy_rule_id\x18\a \x01(\tB\x0e\xbaH\x05r\x03\xb0\x01\x01\xc2\xf3\x18\x02\b\x01H\x02R\fpolicyRuleId\x88\x01\x01\x12o\n" +
-	"\tlocked_at\x18\b \x01(\tBM\xbaHDrB2@^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$\xc2\xf3\x18\x02\b\x01H\x03R\blockedAt\x88\x01\x01\x12Y\n" +
-	"\x05state\x18\t \x01(\tBC\xbaH@r>R\apendingR\bapprovedR\x06deniedR\aexpiredR\rauto_approvedR\tescalatedR\x05state\x12E\n" +
+	"\tlocked_at\x18\b \x01(\tBM\xbaHDrB2@^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$\xc2\xf3\x18\x02\b\x01H\x03R\blockedAt\x88\x01\x01\x12J\n" +
+	"\x05state\x18\t \x01(\tB4\xbaH1r/R\apendingR\bapprovedR\x06deniedR\aexpiredR\tescalatedR\x05state\x12E\n" +
 	"\n" +
 	"decided_by\x18\n" +
 	" \x01(\v2\x1e.app.domain.v1.ApprovalDeciderB\x06\xc2\xf3\x18\x02\b\x01R\tdecidedBy\x12q\n" +

@@ -1,5 +1,7 @@
 # DIW-1015 · Public product site
 
+The [security lab](../docs/diwan/visuals/README.md#try-the-security-examples) builds to `website/dist/security-lab.html`. The sample controls operate on local illustrative state only.
+
 Approved by the maintainer on 15 December 2026. Depends on the existing brand and guide images. No open task dependencies.
 
 ## Scope and acceptance
@@ -15,6 +17,10 @@ Each character PNG stacks four transparent 460 × 460 layers in order from top t
 The header places language and theme controls together, followed by GitHub and the mobile menu in reading order. Get started stays in the footer under Resources. The shared footer groups links under Product, Use cases, Resources and Legal. Editions lives under Product and Benchmarks under Resources. Both stay out of the header. The footer links to the terms of use in the current language. Native disclosures work without JavaScript. Search filters headings and text locally, and the expand and collapse control applies to matching sections. Review the revision date whenever the terms change.
 
 Talk to us opens the contact-sales directory from Editions, Security and the shared footer. Enterprise is planned. The form prepares an email draft addressed to the public maintainer listed in the [licence section](../README.md#licence). The visitor chooses whether to send it. The page does not store the fields or submit them to a server. The email link also works without JavaScript.
+
+## Architecture examples
+
+The build copies the self-contained [supervision lab](../docs/diwan/visuals/README.md) to `website/dist/supervision.html`. It is an offline design exercise with example data, separate from beta features. Preview that file after the site build. The Pages job tests branches and deploys only from main.
 
 ## Build and boundary
 
@@ -110,7 +116,7 @@ The header and footer call the release history Changelog in English and سجل �
 
 ## Developer pages
 
-The CLI page links the six appnode archives from the pinned release and shows commands defined by [the node CLI](../node/internal/cli/run.go). Copy buttons put plain text on the clipboard only after a click. A failed write selects the command for manual copying. The page never executes commands or contacts the node.
+The CLI page uses the brand slug for the six standalone CLI archives and command examples. Mark a release with `cli: true` in the site release list once all six archives are published. Until then the page shows build instructions and commands defined by [the node CLI](../node/internal/cli/run.go). Copy buttons put plain text on the clipboard only after a click. A failed write selects the command for manual copying. The page never executes commands or contacts the node.
 
 The benchmarks page reads the six committed JSON reports from [DIW-949](../spikes/node-temporal/README.md#measurements) at build time. The five-second load timer comes from the study protocol. The thirty-second crash test timer is separate. Use this study only to compare the prototype configurations. Counts and bars animate on entry. Static HTML, assistive technology and reduced motion expose the final values.
 
@@ -133,3 +139,53 @@ Between privacy and reporting, the review section pairs three animated Notch cha
 Sync, Tab Tiling, tab stacks in Workspaces and Translate appear as design concepts. Basic workspace creation already exists. The sync illustration is an original SVG. The page does not collect or synchronise data, translate pages or add desktop functionality.
 
 The main actions, package links and icon buttons share an inset top highlight, a hover and keyboard focus glow and pressed feedback. Reduced motion disables the movement of controls and the sync illustration.
+
+## Resource examples
+
+The build copies [the offline simulator](../docs/diwan/visuals/resources.html) to `resource-lab.html`. Edit the source only. Follow the [visual guide](../docs/diwan/visuals/README.md#try-the-resource-examples) to check profile selection, memory fit and transfer refusal. The site test verifies the exact copy and screens for network and device APIs.
+
+## Storage examples
+
+The build copies [the bilingual storage lab](../docs/diwan/visuals/storage.html) to `storage-lab.html`. The four calculators use offline synthetic data. Follow the [visual guide](../docs/diwan/visuals/README.md#try-the-storage-examples) when changing a fixture.
+
+## AI examples
+
+The build copies [the offline routing, cost and capacity lab](../docs/diwan/visuals/ai.html) to `ai-lab.html`. Check [the visual guide](../docs/diwan/visuals/README.md#try-the-ai-examples). Inputs and scores are synthetic. The lab cannot contact providers or inspect local hardware.
+
+## Extension examples
+
+The build copies [the offline extension lab](../docs/diwan/visuals/extensions.html) to `extensions-lab.html`. Verify tool context, active memory estimates, scoped permissions and catalogue filters in both languages and themes. All inputs are synthetic.
+
+## Network examples
+
+The build copies [the offline network lab](../docs/diwan/visuals/network.html) to `network-lab.html`. Check both languages and themes, heartbeat rates, event filtering, profiles, recovery choices and reset. The lab never contacts a runner or modifies grants.
+
+## Reliability examples
+
+The build copies [the offline reliability lab](../docs/diwan/visuals/reliability.html) to `reliability-lab.html`. Verify retention, profiles, storage, playbook limits, bundle selection, error budgets and reset in both languages and themes. Inputs are synthetic. The lab cannot inspect devices, apply repairs or transmit reports.
+
+The build copies [the distribution lab](../docs/diwan/visuals/distribution.html) to `distribution-lab.html`. Test role selection, transfer savings and rollback eligibility offline in both languages and themes.
+
+The build copies [the recovery lab](../docs/diwan/visuals/recovery.html) to `recovery-lab.html`. Test space, time, profiles, scheduling, center and drill decisions offline in both languages and themes.
+
+The build copies [the identity lab](../docs/diwan/visuals/identity.html) to `identity-lab.html`. Check the switcher, sharing controls, permission verdicts and offboarding in English and Arabic. All examples run offline.
+
+The build copies [the workspace lab](../docs/diwan/visuals/workspace.html) to `workspace-lab.html`. Test private installation, switching, tokens, routing and recovery offline in English and Arabic.
+
+The build copies [the session lab](../docs/diwan/visuals/sessions.html) to `sessions-lab.html`. Exercise all eight offline scenarios in English and Arabic.
+
+The build copies [the project lab](../docs/diwan/visuals/projects.html) to `projects-lab.html`. Test seven bilingual offline examples including stale integration and candidate exclusion.
+
+The build copies [the environment lab](../docs/diwan/visuals/environments.html) to `environments-lab.html`. Exercise seven offline simulations in Arabic and English.
+
+The build copies [the quality lab](../docs/diwan/visuals/quality.html) to `quality-lab.html`. Exercise five offline simulations in Arabic and English.
+
+The build copies [the delivery lab](../docs/diwan/visuals/devops.html) to `devops-lab.html`. Exercise four bilingual offline simulations including revoked recovery.
+
+The build copies [the infrastructure lab](../docs/diwan/visuals/infrastructure.html) to `infrastructure-lab.html`. Seven offline simulations include authorization failures.
+
+The build copies [the interaction lab](../docs/diwan/visuals/interaction.html) to `interaction-lab.html`. Nine offline simulations include a lost Save response, exclusive takeover and independent verification.
+
+The build copies [the workflow lab](../docs/diwan/visuals/workflow.html) to `workflow-lab.html`. Seven offline simulations cover scheduling, effects, approvals and engine qualification.
+
+The build copies [the cross-domain review lab](../docs/diwan/visuals/reviews.html) to `reviews-lab.html`. Six offline scenarios cover cost, file revisions, replies, handoff, licensing and recovery.

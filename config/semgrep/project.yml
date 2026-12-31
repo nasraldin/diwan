@@ -1,35 +1,12 @@
 # Diwan-specific Semgrep rules (CodeQL will not own these).
 # Run: pnpm check:semgrep  →  semgrep scan --config config/semgrep --error
 rules:
-  - id: project.runner-no-raw-git
-    languages: [typescript]
-    severity: ERROR
-    message: >
-      Runner Git must go through HardenedGit (apps/runner/src/git.ts). A raw
-      git process bypasses the worktree jail and driver turn-off (docs/14 §2).
-    metadata:
-      category: security
-      technology: [git]
-    paths:
-      include:
-        - /apps/runner/src/**/*.ts
-      exclude:
-        - /apps/runner/src/git.ts
-        - /apps/runner/src/**/*.test.ts
-        - /apps/runner/src/**/*.e2e.test.ts
-    pattern-either:
-      - pattern: execFile("git", ...)
-      - pattern: execFileSync("git", ...)
-      - pattern: spawn("git", ...)
-      - pattern: spawnSync("git", ...)
-      - pattern: runProgram("git", ...)
-
   - id: project.no-log-secret-field
     languages: [typescript]
     severity: ERROR
     message: >
-      Do not log secret-like fields. Use createLogger redact paths (server) or
-      redactingLogger / Redactor (runner) so credentials never reach logs (docs/14).
+      Keep credentials out of logs. Omit secret fields and log only the
+      non-sensitive context needed for diagnostics.
     metadata:
       category: security
     paths:
@@ -73,7 +50,6 @@ rules:
       - pattern: "$LOGGER.error({..., token: $X, ...}, ...)"
       - pattern: "$LOGGER.error({..., secretKey: $X, ...}, ...)"
 
-  # The Go node's twins of the two rules above (DIW-962).
   - id: project.node-runner-no-raw-git
     languages: [go]
     severity: ERROR

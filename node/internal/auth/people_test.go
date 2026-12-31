@@ -15,8 +15,7 @@ func firstAccount(password string) FirstAccount {
 	return FirstAccount{FullName: "Nasr Aldin", PreferredName: "Nasr", Email: "owner@example.com", Timezone: "Asia/Dubai", Password: password, Device: mac}
 }
 
-// The first-run cases of apps/server/src/routes/owner.test.ts, by name (service level: whether
-// a caller needs the setup code is the API's decision, DIW-958, passed in as CodeRequired).
+// The API determines whether the caller needs a setup code and passes CodeRequired.
 func TestFirstRun(t *testing.T) {
 	for _, c := range []struct {
 		name string
@@ -34,8 +33,6 @@ func TestFirstRun(t *testing.T) {
 	}
 }
 
-// The device cases of apps/server/src/routes/devices.test.ts, by name (passkeys: DIW-957; the
-// recent-sign-in rule is Decide with StepUp, tested above).
 func TestDevices(t *testing.T) {
 	e := newEnv(t)
 	e.signUpOwner(t)

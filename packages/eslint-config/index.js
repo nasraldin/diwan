@@ -9,6 +9,34 @@ import tseslint from "typescript-eslint";
 // process.cwd(), gives the same result from a package, the repo root or an editor.
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 
+// Keep necessary exceptions local, named and reviewable.
+const disableReason = {
+  meta: {
+    type: "problem",
+    schema: [],
+    messages: { reason: "Name one rule and explain a single-line exception with -- reason." },
+  },
+  create(context) {
+    return {
+      Program() {
+        const lines = new Set();
+        for (const comment of context.sourceCode.getAllComments()) {
+          const text = comment.value.trim();
+          if (!/^eslint(?:\s|$|-(?:disable|enable)\b)/u.test(text)) continue;
+          const line = comment.loc.end.line + Number(text.startsWith("eslint-disable-next-line"));
+          if (
+            lines.has(line) ||
+            !/^eslint-disable-(?:next-)?line[ \t]+[\w@/-]+[ \t]+--[ \t]+\S.*$/u.test(text)
+          ) {
+            context.report({ node: comment, messageId: "reason" });
+          }
+          lines.add(line);
+        }
+      },
+    };
+  },
+};
+
 /**
  * Shared ESLint config for Diwan.
  *
@@ -40,25 +68,25 @@ export default defineConfig(
     },
     linterOptions: {
       reportUnusedDisableDirectives: "error",
+      reportUnusedInlineConfigs: "error",
     },
+    plugins: { diwan: { rules: { "disable-reason": disableReason } } },
     rules: {
+      "diwan/disable-reason": "error",
       eqeqeq: ["error", "always"],
-      // strictTypeChecked 8.73 added this rule. It cannot see construction through a
-      // library factory, so it rejects every drizzle `drizzle(pool, { schema })` database
-      // and transaction — the only way drizzle-orm builds them — and the `WebSocket`
-      // parameter @fastify/websocket hands websocket handlers. The rule has no options;
-      // all 16 findings were false positives against those official patterns.
-      // Re-enable when it learns to accept values whose declared type is the class.
-      "@typescript-eslint/no-unsafe-class-instance-assignment": "off",
       "@typescript-eslint/consistent-type-imports": "error",
       "@typescript-eslint/consistent-type-exports": "error",
       "@typescript-eslint/no-import-type-side-effects": "error",
       "@typescript-eslint/switch-exhaustiveness-check": "error",
-      "@typescript-eslint/explicit-module-boundary-types": "error",
     },
   },
   {
-    files: ["**/*.js", "**/*.mjs"],
+    // This syntax rule survives disableTypeChecked. Only TS can express the annotations.
+    files: ["**/*.{ts,tsx,cts,mts}"],
+    rules: { "@typescript-eslint/explicit-module-boundary-types": "error" },
+  },
+  {
+    files: ["**/*.{js,mjs,cjs}"],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: {
       globals: globals.node,

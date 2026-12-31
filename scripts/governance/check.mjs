@@ -200,37 +200,23 @@ if (existsSync(join(root, INDEX))) {
   report(INDEX, "is missing");
 }
 
-// 6b. The data diagram says which migrations it covers, for each migration set: the TypeScript
-// server's (apps/server/drizzle) and the Go node's (node/internal/store/migrations, DIW-955). It
-// must name the latest of each, so a new table cannot merge while the diagram of "the tables
-// that exist today" stays behind.
+// 6b. The data diagram must cover the node's actual migration range.
 const DATA = "docs/architecture/data.md";
-const MIGRATION_SETS = [
-  {
-    folder: /^apps\/server\/drizzle\/(\d{4})_[^/]+\.sql$/,
-    phrase: /migrations `(\d{4})`–`(\d{4})` in `apps\/server\/drizzle`/,
-  },
-  {
-    folder: /^node\/internal\/store\/migrations\/(\d{4})_[^/]+\.sql$/,
-    phrase: /migrations `(\d{4})`–`(\d{4})` in `node\/internal\/store\/migrations`/,
-  },
-];
-for (const set of MIGRATION_SETS) {
-  const migrations = files
-    .map((file) => set.folder.exec(file)?.[1])
-    .filter((number) => number !== undefined)
-    // Four-digit migration numbers, in numeric order.
-    .toSorted((left, right) => Number(left) - Number(right));
-  if (!existsSync(join(root, DATA)) || migrations.length === 0) continue;
-  const latest = migrations.at(-1);
-  const covered = set.phrase.exec(read(DATA));
-  if (covered === null) {
+const migrations = files
+  .map((file) => /^node\/internal\/store\/migrations\/(\d{4})_[^/]+\.sql$/.exec(file)?.[1])
+  .filter(Boolean)
+  .sort();
+if (migrations.length > 0) {
+  const covered =
+    existsSync(join(root, DATA)) &&
+    /migrations `(\d{4})`–`(\d{4})` in `node\/internal\/store\/migrations`/.exec(read(DATA));
+  if (!covered || covered[1] !== migrations[0]) {
+    report(DATA, "must say which migrations it covers, starting at " + migrations[0]);
+  } else if (covered[2] !== migrations.at(-1)) {
     report(
       DATA,
-      `must say which migrations it covers, as \`0000\`–\`${latest}\` in its migration folder`,
+      `covers migrations up to ${covered[2]}, but ${migrations.at(-1)} exists. Update the diagram`,
     );
-  } else if (covered[2] !== latest) {
-    report(DATA, `covers migrations up to ${covered[2]}, but ${latest} exists; update the diagram`);
   }
 }
 

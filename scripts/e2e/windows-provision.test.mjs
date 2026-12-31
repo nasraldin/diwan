@@ -11,7 +11,7 @@ test(
   },
   async (t) => {
     const root = mkdtempSync(join(tmpdir(), "diwan-windows-"));
-    t.mock.method(console, "log", () => {});
+    t.mock.method(console, "log", () => undefined);
     const was = {
       PATH: process.env.PATH,
       E2E_HOME: process.env.E2E_HOME,
@@ -22,7 +22,7 @@ test(
     process.env.E2E_KEEP_FAILED = "0";
     t.after(() => {
       for (const [key, value] of Object.entries(was)) {
-        if (value === undefined) delete process.env[key];
+        if (value === undefined) Reflect.deleteProperty(process.env, key);
         else process.env[key] = value;
       }
       rmSync(root, { recursive: true, force: true });

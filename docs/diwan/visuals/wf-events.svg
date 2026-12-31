@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 474" role="img" aria-labelledby="title note">
+<title id="title">Durable event routing</title>
+<desc id="note">One accepted envelope can feed multiple authorized consumers</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="474" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">Durable event routing</text>
+<text x="450" y="68" class="small" text-anchor="middle">One accepted envelope can feed multiple authorized consumers</text>
+<rect x="37.0" y="92" width="266.0" height="70" rx="10" class="b"/>
+<text x="170.0" y="121" class="bold" text-anchor="middle">GitHub</text>
+<text x="170.0" y="145" class="small" text-anchor="middle">Webhook</text>
+<path d="M170.0 162V174H450"/>
+<rect x="317.0" y="92" width="266.0" height="70" rx="10" class="b"/>
+<text x="450.0" y="121" class="bold" text-anchor="middle">Agents</text>
+<text x="450.0" y="145" class="small" text-anchor="middle">Task events</text>
+<path d="M450.0 162V174H450"/>
+<rect x="597.0" y="92" width="266.0" height="70" rx="10" class="b"/>
+<text x="730.0" y="121" class="bold" text-anchor="middle">Cloud</text>
+<text x="730.0" y="145" class="small" text-anchor="middle">Health signals</text>
+<path d="M730.0 162V174H450"/>
+<path d="M450 162V174H450.0H450.0"/>
+<path d="M450.0 174V186"/>
+<rect x="37.0" y="186" width="826.0" height="70" rx="10" class="p"/>
+<text x="450.0" y="215" class="bold" text-anchor="middle">Authenticated ingress</text>
+<text x="450.0" y="239" class="small" text-anchor="middle">Validate schema and commit inbox before acknowledgment</text>
+<path d="M450 256V268H450.0H450.0"/>
+<path d="M450.0 268V280"/>
+<rect x="37.0" y="280" width="826.0" height="70" rx="10" class="a"/>
+<text x="450.0" y="309" class="bold" text-anchor="middle">Router</text>
+<text x="450.0" y="333" class="small" text-anchor="middle">Filter and correlate by subject and revision</text>
+<path d="M450 350V362H170.0H730.0"/>
+<path d="M170.0 362V374"/>
+<path d="M450.0 362V374"/>
+<path d="M730.0 362V374"/>
+<rect x="37.0" y="374" width="266.0" height="70" rx="10" class="b"/>
+<text x="170.0" y="403" class="bold" text-anchor="middle">Workflows</text>
+<text x="170.0" y="427" class="small" text-anchor="middle">Run requests</text>
+<rect x="317.0" y="374" width="266.0" height="70" rx="10" class="b"/>
+<text x="450.0" y="403" class="bold" text-anchor="middle">Supervisors</text>
+<text x="450.0" y="427" class="small" text-anchor="middle">Planning signals</text>
+<rect x="597.0" y="374" width="266.0" height="70" rx="10" class="b"/>
+<text x="730.0" y="403" class="bold" text-anchor="middle">Projections</text>
+<text x="730.0" y="427" class="small" text-anchor="middle">Visible changes</text>
+</svg>

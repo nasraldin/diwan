@@ -46,6 +46,10 @@ type Options struct {
 	Runs NewRuns
 	// Scan finds the tools on this machine; none are reported when nil.
 	Scan Scanner
+	// AuthorizeRun must check the current local account and destination for each attempt.
+	// No decision is cached, including across reconnects, account changes or retries.
+	AuthorizeRun   Authorizer
+	AuthorizerPath string
 	// MinBackoff and MaxBackoff are the reconnect delays; the connection's defaults when zero.
 	MinBackoff, MaxBackoff time.Duration
 }
@@ -85,6 +89,9 @@ func Start(ctx context.Context, opts Options) (*Daemon, error) {
 	}
 	if machine == nil {
 		return nil, fmt.Errorf("%s has no enrolled runner; enrol this machine first", folder.Root)
+	}
+	if opts.AuthorizerPath != "" {
+		opts.AuthorizeRun = localAuthorization(opts.AuthorizerPath, machine)
 	}
 	stores, err := daemonStores(opts, machine, folder)
 	if err != nil {
@@ -154,7 +161,7 @@ func (d *Daemon) open(ctx context.Context, stores KeyStores) (err error) {
 	}
 	d.runs, err = newRuns(RunsEnv{
 		Home: d.Home, Outbox: d.outbox, Secrets: stores.Secrets, Logger: base,
-		MachineName: d.Machine.Name, MaxConcurrency: d.opts.MaxConcurrency,
+		MachineName: d.Machine.Name, MaxConcurrency: d.opts.MaxConcurrency, AuthorizeRun: d.opts.AuthorizeRun,
 	})
 	if err != nil {
 		return err
@@ -210,7 +217,7 @@ type handlers struct{ d *Daemon }
 func (h handlers) Hello(context.Context) (*channel.HelloMessage, error) {
 	d := h.d
 	return &channel.HelloMessage{
-		RunnerVersion:  d.opts.Version,
+		RunnerVersion: d.opts.Version, CanAuthorize: d.opts.AuthorizeRun != nil,
 		Name:           d.Machine.Name,
 		OS:             CurrentOS(),
 		HomeFolder:     d.Home.Root,
@@ -228,23 +235,26 @@ func (h handlers) Scan(ctx context.Context) (*channel.ScanMessage, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &channel.ScanMessage{Tools: tools}, nil
+	return &channel.ScanMessage{Tools: tools, CanAuthorize: h.d.opts.AuthorizeRun != nil}, nil
 }
 
 func (h handlers) Refused(ctx context.Context, runID string) error {
 	return h.d.runs.Discard(ctx, runID)
 }
 
-func (h handlers) Command(ctx context.Context, c connection.Command) (*channel.RunnerCommandError, error) {
-	switch c.Kind {
-	case connection.KindRunStart:
-		return h.d.runs.Start(ctx, c.Spec)
-	case connection.KindRunSend:
-		return h.d.runs.Send(ctx, c.RunID, c.Message)
-	case connection.KindRunPause:
-		return h.d.runs.Pause(ctx, c.RunID)
-	case connection.KindRunStop:
-		return h.d.runs.Stop(ctx, c.RunID)
+func (h handlers) Dispatch(ctx context.Context, c connection.Command) channel.PendingCommand {
+	if c.Kind == connection.KindRunStart {
+		return h.d.runs.ReserveStart(ctx, c.Spec)
 	}
-	return nil, fmt.Errorf("unknown command %q", c.Kind)
+	return func() (*channel.RunnerCommandError, error) {
+		switch c.Kind {
+		case connection.KindRunSend:
+			return h.d.runs.Send(ctx, c.RunID, c.Message)
+		case connection.KindRunPause:
+			return h.d.runs.Pause(ctx, c.RunID)
+		case connection.KindRunStop:
+			return h.d.runs.Stop(ctx, c.RunID)
+		}
+		return nil, fmt.Errorf("unknown command %q", c.Kind)
+	}
 }

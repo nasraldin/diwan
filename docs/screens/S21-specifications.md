@@ -1,5 +1,7 @@
 # S21 · Specifications · المواصفات
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 > **Status: approved in direction, planned** ([FR-99](../platform/specifications.md)). Not built. Desktop design partly done in DIW-826: see *Design* at the end, including what is not designed yet.
 
 **Purpose:** keep what the project must do in one reviewed place, and see whether the work and the tests cover it.

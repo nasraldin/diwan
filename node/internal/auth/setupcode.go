@@ -101,7 +101,7 @@ func (s *SetupCode) String() string {
 	return "SetupCode{expiresAt: " + s.ExpiresAt.UTC().Format(time.RFC3339Nano) + "}"
 }
 
-// MarshalJSON keeps the hash out of any serialisation, as the TypeScript toJSON does.
+// MarshalJSON keeps the hash out of JSON.
 func (s *SetupCode) MarshalJSON() ([]byte, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

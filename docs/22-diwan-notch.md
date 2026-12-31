@@ -1,6 +1,8 @@
 # 22 · Diwan Notch · شريط ديوان
 
-> **Accepted target, 22 November 2026:** [ADR-0030](adr/0030-standalone-notch-process.md) decides that the Notch runs as its own process, started by the node, with the same interface on macOS, Windows and Linux. The views specified here do not change.
+**Optional companion reference.** [ADR-0033](adr/0033-diwan.md) retains quick controls as an optional client. The historical geometry, process choice and design below do not constrain the main workspace or its replacements.
+
+[ADR-0030](adr/0030-standalone-notch-process.md) records the earlier standalone process proposal. Add a separate process only for a measured lifecycle or isolation requirement under [ADR-0062](adr/0062-clean-cutover.md).
 
 ## Purpose
 
@@ -115,17 +117,17 @@ Device presentation preferences live in a versioned local store validated throug
 
 | Layer | Stack / package responsibility |
 |---|---|
-| Desktop host | Electron + TypeScript in `apps/desktop`; BrowserWindow, screen, globalShortcut, powerMonitor, nativeTheme; validated preload bridge. macOS notch metrics, window level and non-activating panel come from the thin native addon `@diwan/notch-native` ([ADR-0013](adr/0013-notch-host.md)) |
-| Rendering | React + Vite, shared `packages/ui`; existing Tailwind/shadcn/Radix controls, TanStack Query for server state, Zustand for presentation |
-| Motion | SVG paths from pure geometry functions (`@diwan/notch-geometry`), driven by spring/tween scalars and finite RAF/WAAPI/CSS animation. The `motion` package (approved) provides springs |
-| Contracts | Zod schemas and OpenAPI in `packages/contracts`; stable activity, metric, attachment and preference contracts |
-| Backend | Fastify/WebSocket in `apps/server`; PostgreSQL/Drizzle for durable existing domain state; never persist pose frames as business state |
-| Actions | Temporal activities/workflows and runner enforcement; existing action catalog and Assistant MCP tools |
+| Desktop host | Use the GPUI client with native display, window and accessibility integration where required. |
+| Rendering | Reuse the [workspace presentation contract](diwan/workspaces.md) and shared design tokens. |
+| Motion | Use local geometry and bounded transitions. Honour reduced motion and suspend rendering when hidden. |
+| Contracts | Use generated [Protobuf services](../proto) for authorized activity, metrics and attachments. Validate device preferences locally. |
+| Backend | Consume authorized projections from the generated client. Keep transient animation frames local. |
+| Actions | Submit requests through the [workflow authority](diwan/workflow-authority.md). Enforce current policy and local runner consent for each attempt. |
 | Assistant | Existing provider adapters; planned routing/basic mode and Community local-model support; conversation continuity and source chips |
 | Foundations | `@diwan/tokens`, `@diwan/i18n`, ICU/Intl; semantic colours, logical CSS and bidi isolation |
-| Verification | Vitest, Playwright/Electron tests, real Mac placement/focus/performance evidence; pino/OpenTelemetry with content redaction |
+| Verification | Verify keyboard control, focus, placement, RTL, accessibility and performance on each supported platform. Redact content in diagnostics. |
 
-The full native implementation plan, covering macOS, Windows, Linux and the iOS Live Activity, with tasks, packages and acceptance evidence, is [2026-11-08-notch-native-implementation.md](superpowers/plans/2026-11-08-notch-native-implementation.md). The desktop shell uses the Go node. The node includes the runner, policy engine and Temporal integration. The Assistant and Notch remain planned. See the [implementation snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot). Reuse those foundations while respecting the remaining integration dependencies. Dependencies stay pinned in the existing pnpm catalog; no new dependency or migration is authorised merely by this document.
+The [earlier implementation plan](superpowers/plans/2026-11-08-notch-native-implementation.md) records expected behavior on macOS, Windows, Linux and iOS. The Assistant and Notch remain planned. Use the [implementation snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot) and [cutover contract](adr/0062-clean-cutover.md#cutover-contract) for current scope. Reuse existing action contracts and choose the workflow backend through the shared qualification process.
 
 ## Delivery track
 

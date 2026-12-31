@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 473" role="img" aria-labelledby="title note">
+<title id="title">Retained memory · four patterns</title>
+<desc id="note">Schematic trends at matched load · investigate rising post-idle minima</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="473" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">Retained memory · four patterns</text>
+<text x="450" y="69" class="small" text-anchor="middle">Schematic trends at matched load · investigate rising post-idle minima</text>
+<rect x="38.5" y="93" width="399" height="164" class="a" rx="12"/>
+<text x="238" y="125" class="bold" text-anchor="middle">Bounded workload</text>
+<path d="M78 215 L118 175 L158 215 L198 155 L238 215 L278 165 L318 215 L358 165 L398 215"/>
+<text x="98" y="242" class="small" text-anchor="middle">Day 1</text>
+<text x="378" y="242" class="small" text-anchor="middle">Day 30</text>
+<rect x="462.5" y="93" width="399" height="164" class="b" rx="12"/>
+<text x="662" y="125" class="bold" text-anchor="middle">Cache reaches ceiling</text>
+<path d="M502 215 L542 195 L582 175 L622 155 L662 155 L702 155 L742 155 L782 155 L822 155"/>
+<text x="522" y="242" class="small" text-anchor="middle">Day 1</text>
+<text x="802" y="242" class="small" text-anchor="middle">Day 30</text>
+<rect x="38.5" y="276" width="399" height="164" class="r" rx="12"/>
+<text x="238" y="308" class="bold" text-anchor="middle">Suspected retention</text>
+<path d="M78 398 L118 358 L158 388 L198 348 L238 378 L278 338 L318 368 L358 328 L398 358"/>
+<text x="98" y="425" class="small" text-anchor="middle">Day 1</text>
+<text x="378" y="425" class="small" text-anchor="middle">Day 30</text>
+<rect x="462.5" y="276" width="399" height="164" class="p" rx="12"/>
+<text x="662" y="308" class="bold" text-anchor="middle">Growing history</text>
+<path d="M502 398 L542 398 L582 378 L622 378 L662 358 L702 358 L742 348 L782 348 L822 328"/>
+<text x="522" y="425" class="small" text-anchor="middle">Day 1</text>
+<text x="802" y="425" class="small" text-anchor="middle">Day 30</text>
+</svg>

@@ -8,6 +8,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+
+	"node/internal/cli"
 )
 
 const (
@@ -107,7 +109,7 @@ func (s *Server) handshakeResult(params json.RawMessage) map[string]any {
 	return map[string]any{
 		"protocolVersion": protocolVersion(params),
 		"capabilities":    map[string]any{"tools": map[string]any{}},
-		"serverInfo":      map[string]any{"name": "appnode", "version": version},
+		"serverInfo":      map[string]any{"name": cli.ExecutableName, "version": version},
 	}
 }
 

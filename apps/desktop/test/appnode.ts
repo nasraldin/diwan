@@ -1,3 +1,4 @@
+import { brand } from "@diwan/contracts/brand";
 import { execFile } from "node:child_process";
 import { access, readdir, rm } from "node:fs/promises";
 import { dirname, isAbsolute, join } from "node:path";
@@ -6,27 +7,27 @@ import { fileURLToPath } from "node:url";
 
 import { inject } from "vitest";
 
-/** `appnode` built for this machine (`scripts/build-appnode.mjs`). */
-export function appnodeBinary(): string {
-  const name = process.platform === "win32" ? "appnode.exe" : "appnode";
+/** `diwan` built for this machine (`scripts/build-appnode.mjs`). */
+export function nodeBinary(): string {
+  const name = process.platform === "win32" ? `${brand.slug}.exe` : brand.slug;
   return join(dirname(fileURLToPath(import.meta.url)), "..", "dist", name);
 }
 
-async function runAppnode(dataDir: string, args: string[]): Promise<void> {
+async function runNode(dataDir: string, args: string[]): Promise<void> {
   const root = join(dataDir, "node");
   try {
     await access(root);
   } catch {
     return;
   }
-  const binary = appnodeBinary();
+  const binary = nodeBinary();
   try {
     await access(binary);
   } catch {
     return;
   }
   await new Promise<void>((resolve) => {
-    execFile(binary, args, { env: { ...process.env, APPNODE_ROOT: root } }, () => {
+    execFile(binary, args, { env: { ...process.env, DIWAN_NODE_ROOT: root } }, () => {
       resolve();
     });
   });
@@ -34,8 +35,8 @@ async function runAppnode(dataDir: string, args: string[]): Promise<void> {
 
 /** Controls the installed service for an assertion and propagates command failures. */
 export async function controlNode(dataDir: string, command: "stop" | "start"): Promise<void> {
-  await promisify(execFile)(appnodeBinary(), [command], {
-    env: { ...process.env, APPNODE_ROOT: join(dataDir, "node") },
+  await promisify(execFile)(nodeBinary(), [command], {
+    env: { ...process.env, DIWAN_NODE_ROOT: join(dataDir, "node") },
   });
 }
 
@@ -46,15 +47,15 @@ export async function controlNode(dataDir: string, command: "stop" | "start"): P
  * bring-up on Linux.
  */
 export async function stopNode(dataDir: string): Promise<void> {
-  await runAppnode(dataDir, ["stop"]);
+  await runNode(dataDir, ["stop"]);
 }
 
 /**
- * Stops and removes the isolated node under a desktop data folder (`APPNODE_ROOT` =
+ * Stops and removes the isolated node under a desktop data folder (`DIWAN_NODE_ROOT` =
  * `<dataDir>/node`). Use at global teardown, not between suites.
  */
 export async function uninstallNode(dataDir: string): Promise<void> {
-  await runAppnode(dataDir, ["uninstall"]);
+  await runNode(dataDir, ["uninstall"]);
 }
 
 /** Releases a finished Electron fixture's database and archives while keeping its node logs. */
@@ -72,8 +73,8 @@ export async function releaseNodeFixture(dataDir: string): Promise<void> {
   if (storage.length === 0) return;
   // Uninstall must succeed before removing any database files. Tests that will still use the
   // fixture call stopNode instead and keep the service registration and data intact.
-  await promisify(execFile)(appnodeBinary(), ["uninstall"], {
-    env: { ...process.env, APPNODE_ROOT: root },
+  await promisify(execFile)(nodeBinary(), ["uninstall"], {
+    env: { ...process.env, DIWAN_NODE_ROOT: root },
   });
   // Windows may still be releasing a PostgreSQL DLL after the service has stopped.
   await Promise.all(

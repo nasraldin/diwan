@@ -1,4 +1,4 @@
-// Usage (DIW-966; apps/server/src/routes/usage.ts, S08): tokens and cost in the owner's day, by
+// Usage (DIW-966): tokens and cost in the owner's day, by
 // provider account, with the runs that cost the most. An Owner or Admin reads it (ADR-0032:
 // costs are the installation's). Figures come from usage_records; sums are kept exact on the
 // node and a sum past 2^53 − 1 is sent at that cap with `capped`.

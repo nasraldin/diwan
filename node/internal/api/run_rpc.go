@@ -106,7 +106,6 @@ func (s runRPC) StartRun(ctx context.Context, req *runsv1.StartRunRequest) (*run
 }
 
 // The desktop contract trims these fields before applying length limits.
-// Both the HTTP route and the Connect interceptor run this same validator.
 type requestValidator struct{}
 
 func (requestValidator) Validate(msg proto.Message, opts ...protovalidate.ValidationOption) error {
@@ -178,15 +177,16 @@ func (s runRPC) StopRun(ctx context.Context, req *runsv1.StopRunRequest) (*runsv
 
 // Only known reasons cross the API boundary. A runner's text can contain local paths.
 var refusalMessages = map[string]string{
-	"at_capacity":     "validation.runRefusedAtCapacity",
-	"unknown_adapter": "validation.runRefusedUnknownAdapter",
-	"unknown_run":     "validation.runRefusedUnknownRun",
-	"invalid_run":     "validation.runRefusedInvalidRun",
-	"worktree_failed": "validation.runRefusedWorktreeFailed",
-	"secret_missing":  "validation.runRefusedSecretMissing",
-	"adapter_failed":  "validation.runRefusedAdapterFailed",
-	"runner_failed":   "validation.runRefusedRunnerFailed",
-	"run_not_ready":   "validation.runRefusedRunNotReady",
-	"branch_exists":   "validation.runRefusedBranchExists",
-	"git_unsupported": "validation.runRefusedGitUnsupported",
+	"at_capacity":            "validation.runRefusedAtCapacity",
+	"authorization_required": "validation.runRefusedAuthorizationRequired",
+	"unknown_adapter":        "validation.runRefusedUnknownAdapter",
+	"unknown_run":            "validation.runRefusedUnknownRun",
+	"invalid_run":            "validation.runRefusedInvalidRun",
+	"worktree_failed":        "validation.runRefusedWorktreeFailed",
+	"secret_missing":         "validation.runRefusedSecretMissing",
+	"adapter_failed":         "validation.runRefusedAdapterFailed",
+	"runner_failed":          "validation.runRefusedRunnerFailed",
+	"run_not_ready":          "validation.runRefusedRunNotReady",
+	"branch_exists":          "validation.runRefusedBranchExists",
+	"git_unsupported":        "validation.runRefusedGitUnsupported",
 }

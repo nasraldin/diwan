@@ -116,7 +116,7 @@ describe("scannedMachine and setupTools", () => {
 describe("Add a machine", () => {
   it("gives the node's enrol command for the server and the one-time code", () => {
     expect(enrollCommand("https://diwan.example.com", "dwe_abc")).toBe(
-      "appnode runner enroll --server https://diwan.example.com --token dwe_abc",
+      "diwan runner enroll --server https://diwan.example.com --token dwe_abc",
     );
   });
 

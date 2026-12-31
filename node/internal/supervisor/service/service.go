@@ -22,12 +22,13 @@ import (
 	"runtime"
 	"strconv"
 
+	"node/internal/brand"
 	"node/internal/local"
 )
 
 // Name is the service's name with the system, and the folder names under the system's
-// application folders. One constant, neutral (ADR-0022): packaging sets the brand's later.
-const Name = "appnode"
+// application folders.
+const Name = brand.ServiceName
 
 // LaunchdLabel is the launchd label (macOS), a reverse-DNS name.
 const LaunchdLabel = "local." + Name
@@ -43,10 +44,12 @@ type Paths struct {
 }
 
 // Executable is the installed program.
-func (p Paths) Executable() string { return filepath.Join(p.Program, exeName(Name)) }
+func (p Paths) Executable() string { return filepath.Join(p.Program, exeName(brand.ExecutableName)) }
 
 // Previous is the program before the last upgrade, kept until the next one.
-func (p Paths) Previous() string { return filepath.Join(p.Program, exeName(Name+".previous")) }
+func (p Paths) Previous() string {
+	return filepath.Join(p.Program, exeName(brand.ExecutableName+".previous"))
+}
 
 // ConfigFile is the installation's configuration.
 func (p Paths) ConfigFile() string { return filepath.Join(p.Program, "node.json") }
@@ -58,10 +61,14 @@ func exeName(name string) string {
 	return name
 }
 
+// DesktopVersion is the only supported service configuration. Version 1 belongs
+// to the previous beta's service, data folder and credentials.
+const DesktopVersion = 2
+
 // Config is what `serve` reads: where the data is, the local socket or named pipe, and an
 // optional TCP listen on 127.0.0.1.
 type Config struct {
-	DesktopVersion int    `json:"desktopVersion,omitempty"`
+	DesktopVersion int    `json:"desktopVersion"`
 	Data           string `json:"data"`
 	Local          string `json:"local"`
 	// Listen is an optional 127.0.0.1:<port> for a network port the user chose; empty means none.
@@ -91,13 +98,14 @@ func ReadConfig(path string) (Config, error) {
 	if err := json.Unmarshal(raw, &c); err != nil {
 		return Config{}, fmt.Errorf("service: %s: %w", path, err)
 	}
+	switch {
+	case c.DesktopVersion < DesktopVersion:
+		return Config{}, errPreviousInstall
+	case c.DesktopVersion > DesktopVersion:
+		return Config{}, errNewerConfig
+	}
 	if c.Data == "" {
 		return Config{}, fmt.Errorf("service: %s lacks data", path)
-	}
-	// An installation from before DIW-973 has listen and no local: keep the TCP address and
-	// derive the local endpoint from the data folder so status and serve still work.
-	if c.Local == "" {
-		c.Local = local.Default(c.Data).String()
 	}
 	if _, err := local.Parse(c.Local); err != nil {
 		return Config{}, fmt.Errorf("service: %s: local: %w", path, err)
@@ -109,15 +117,6 @@ func ReadConfig(path string) (Config, error) {
 		}
 	}
 	return c, nil
-}
-
-// LocalEndpoint is the parsed local socket or named pipe.
-func (c Config) LocalEndpoint() local.Endpoint {
-	e, err := local.Parse(c.Local)
-	if err != nil {
-		return local.Default(c.Data)
-	}
-	return e
 }
 
 func writeConfig(path string, c Config) error {

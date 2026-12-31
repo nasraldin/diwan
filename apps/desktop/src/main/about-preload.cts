@@ -5,7 +5,7 @@
 import type * as Electron from "electron";
 
 // A sandboxed preload is CommonJS and may only require "electron".
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- sandboxed Electron preload requires CommonJS
 const { contextBridge, ipcRenderer } = require("electron") as typeof Electron;
 
 contextBridge.exposeInMainWorld("diwanAbout", {

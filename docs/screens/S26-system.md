@@ -1,5 +1,7 @@
 # S26 · System · النظام
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 > **Status: proposed, planned.** Requirements FR-114 to FR-117 ([modules](../platform/modules.md), [Processes](../platform/system-processes.md), [Resources](../platform/system-resources.md), [Licences](../platform/system-licences.md)). Not built. Design is task DIW-995; see *Design* at the end for what is drawn.
 
 **Purpose:** show the user everything the platform runs on his machine and let him control, size and license it, and manage what is installed.

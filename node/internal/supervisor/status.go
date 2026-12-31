@@ -39,6 +39,8 @@ type Code string
 
 // The codes.
 const (
+	// CodeInstallBlocked: a previous beta installation must be retired first.
+	CodeInstallBlocked Code = "install_blocked"
 	// CodeDataDirLocked: another node already runs on this data folder.
 	CodeDataDirLocked Code = "data_dir_locked"
 	// CodeDataDirUnwritable: the data folder cannot be created or written.
@@ -61,7 +63,7 @@ const (
 
 // Codes lists every code, in the order of the desktop's CONTROL_PLANE_ERROR_CODES.
 var Codes = []Code{
-	CodeDataDirLocked, CodeDataDirUnwritable, CodeBinaryMissing, CodeKeyStoreUnavailable,
+	CodeInstallBlocked, CodeDataDirLocked, CodeDataDirUnwritable, CodeBinaryMissing, CodeKeyStoreUnavailable,
 	CodeKeyStoreUnreadable, CodeStartTimeout, CodeCrashLoop, CodePortUnavailable, CodeStartFailed,
 }
 

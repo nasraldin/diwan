@@ -31,6 +31,8 @@ Changelog: not needed — <reason>
 
 ## Checklist
 
+- [ ] [Engineering Excellence & Zero Technical Debt](https://github.com/nasraldin/diwan/blob/main/docs/engineering/quality.md) reviewed. List evidence for dependency use, dead code removal, retired names and any narrow exception.
+
 - [ ] `pnpm verify` passes locally (it includes `pnpm check:governance`).
 - [ ] Tests added or updated for the change, including failure paths; timeouts and failures fixed at the root cause (not dismissed as flakes).
 - [ ] SonarQube (when configured): Quality Gate green on this branch; no new open issues; no `NOSONAR`/suppressions (docs/engineering/sonarqube.md §5). Cleared **before** this PR was opened.

@@ -1,3 +1,4 @@
+import { fixtureRpc } from "../test/fixture-rpc.js";
 import { execFile } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -283,8 +284,8 @@ describe("Diwan app on a fresh data folder", () => {
         const status = await ready(first.page);
         expect(status.components.map((each) => each.state)).toEqual(["ready"]);
         expect(pushed).toContain("ready");
-        const health = await fetch(`${status.serverUrl ?? ""}/v1/health`);
-        expect(await health.json()).toMatchObject({ status: "ok", database: "up" });
+        const health = await fixtureRpc(status.serverUrl ?? "", "getHealth");
+        expect(health.body).toMatchObject({ status: "ok", database: "up" });
 
         // This machine does not type a setup code: the node listens on loopback.
         expect(status.setupCodeAvailable).toBe(false);
@@ -292,10 +293,8 @@ describe("Diwan app on a fresh data folder", () => {
           (globalThis as unknown as AppWindow).app.controlPlane.getSetupCode(),
         );
         expect(setup).toBeNull();
-        const created = await fetch(`${status.serverUrl ?? ""}/v1/owner`, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ ...OWNER, setupCode: null }),
+        const created = await fixtureRpc(status.serverUrl ?? "", "createOwner", {
+          body: { ...OWNER, setupCode: null },
         });
         expect(created.status).toBe(201);
 
@@ -306,12 +305,12 @@ describe("Diwan app on a fresh data folder", () => {
         const again = await ready(second.page);
         expect(again.serverUrl).toBe(status.serverUrl);
         expect(again.setupCodeAvailable).toBe(false);
-        const auth = await fetch(`${again.serverUrl ?? ""}/v1/auth/status`);
-        expect(await auth.json()).toEqual({ ownerExists: true, setupCodeRequired: false });
+        const auth = await fixtureRpc(again.serverUrl ?? "", "getAuthStatus");
+        expect(auth.body).toEqual({ ownerExists: true, setupCodeRequired: false });
         await quit(second.app);
 
         // Quitting the app leaves the API answering.
-        const still = await fetch(`${status.serverUrl ?? ""}/v1/health`);
+        const still = await fixtureRpc(status.serverUrl ?? "", "getHealth");
         expect(still.status).toBe(200);
 
         const nodeData = join(dataDir, "node", "data");

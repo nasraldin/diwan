@@ -15,14 +15,14 @@ afterEach(() => vi.unstubAllEnvs());
 it.each([undefined, "/isolated"])(
   "sends enrollment only through stdin with root %s",
   async (root) => {
-    vi.stubEnv("APPNODE_ROOT", "/inherited");
+    vi.stubEnv("DIWAN_NODE_ROOT", "/inherited");
     const stdin = new PassThrough();
     const child = Object.assign(new ChildProcess(), { stdin });
     const exec = vi.mocked(execFile);
     exec.mockReturnValue(child);
-    const enrollment = attachRunner("appnode", root, "http://localhost", "/runner", "fixture");
+    const enrollment = attachRunner("diwan", root, "http://localhost", "/runner", "fixture");
     const call = exec.mock.lastCall;
-    expect(call?.[0]).toBe("appnode");
+    expect(call?.[0]).toBe("diwan");
     expect(call?.[1]).toEqual([
       "runner",
       "attach",
@@ -33,7 +33,7 @@ it.each([undefined, "/isolated"])(
     ]);
     expect(call?.[2]).toMatchObject({ windowsHide: true });
     const options = call?.[2];
-    expect(typeof options === "object" ? options?.env?.["APPNODE_ROOT"] : null).toBe(root);
+    expect(typeof options === "object" ? options?.env?.["DIWAN_NODE_ROOT"] : null).toBe(root);
     expect(stdin.read()).toEqual(Buffer.from("fixture"));
     const callback = call?.[3];
     if (typeof callback !== "function") throw new Error("missing registration callback");
@@ -46,9 +46,9 @@ it("returns a generic failure when the registration process fails", async () => 
   const child = Object.assign(new ChildProcess(), { stdin: new PassThrough() });
   const exec = vi.mocked(execFile);
   exec.mockReturnValue(child);
-  const enrollment = attachRunner("appnode", undefined, "http://localhost", "/runner", "fixture");
+  const enrollment = attachRunner("diwan", undefined, "http://localhost", "/runner", "fixture");
   const callback = exec.mock.lastCall?.[3];
   if (typeof callback !== "function") throw new Error("missing registration callback");
-  callback(Object.assign(new Error("private process diagnostic"), { cmd: "appnode" }), "", "");
+  callback(Object.assign(new Error("private process diagnostic"), { cmd: "diwan" }), "", "");
   await expect(enrollment).rejects.toThrow(/^local runner registration failed$/);
 });

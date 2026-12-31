@@ -1,39 +1,40 @@
 # Diwan on your server (Docker Compose)
 
-Upgrading an existing installation? Rename the `DIWAN_` prefix to `APP_` in your deployment environment and `deploy/.env`. Keep the values, project name and volume names to reuse your database and backups. Then run `docker compose up --build -d --wait` from `deploy/`. This upgrade requires `--build` because the previous server image expects the old variable names.
+Configure the external server with the `APP_*` keys listed in [the environment example](../.env.example). The server rejects obsolete server settings such as `DIWAN_PORT` by name without logging their values. The desktop’s `DIWAN_BINARY` and local service’s `DIWAN_NODE_ROOT` do not configure the external server. Compose does not inherit arbitrary host settings.
 
-The control plane for a homelab or VPS: Postgres, Temporal and the Diwan API server, with
-nightly backups. It is the "On my server" choice of first run ([docs/17 A2](../docs/17-first-run-and-project-lifecycle.md)).
+A homelab or VPS runs Postgres and the Diwan API server with nightly backups. It is the "On my server" choice of first run ([docs/17 A2](../docs/17-first-run-and-project-lifecycle.md)).
 Architecture: [docs/03 §5](../docs/03-architecture.md#5-deployment-personal). Security: [docs/14](../docs/14-security-and-privacy.md).
 
 | Service | Image | What it does |
 |---|---|---|
 | `secrets` | postgres 18.6 | One-shot: rejects obsolete Compose settings, then makes missing secrets with per-service file ownership |
-| `postgres` | postgres 18.6 | Databases `diwan`, `temporal`, `temporal_visibility`; roles `diwan` and `temporal` (no superuser, no CREATEDB) |
-| `db-access` | postgres 18.6 | One-shot: gives the roles back CONNECT if a killed restore left it revoked |
-| `temporal-schema` | temporalio/admin-tools 1.32.2 | One-shot: creates or upgrades Temporal's two schemas |
-| `temporal` | temporalio/server 1.32.2 | Temporal with Postgres persistence (not the dev server) |
-| `temporal-namespace` | temporalio/admin-tools 1.32.2 | One-shot: namespace `default`, 30-day history retention |
+| `postgres` | postgres 18.6 | Dedicated `diwan` database and application role without superuser or CREATEDB privileges |
+| `db-access` | postgres 18.6 | Rejects unexpected databases and restores CONNECT for the application after an interrupted restore |
 | `server` | built from this repo (`server/Dockerfile`) | The Diwan API; migrates the database before it listens |
-| `backup` | postgres 18.6 | Nightly `pg_dump` of the three databases |
-| `temporal-ui` | temporalio/ui 2.58.1 | Optional (`--profile ui`), loopback only |
+| `backup` | postgres 18.6 | Nightly `pg_dump` of `diwan` |
 
 Every image is pinned by version and digest. The long-running services have a read-only root
 filesystem, no Linux capabilities and `no-new-privileges`; the server runs as its own user
-(uid 10001), Postgres as `postgres`. Postgres and Temporal sit on an internal network with no
+(uid 10001), Postgres as `postgres`. Postgres sits on an internal network with no
 route out and no published port. Only the API is published, on `127.0.0.1:4310`.
 
 ## 1. Start
 
-Needs Docker Engine with Compose v2 and a checkout of this repository on the server.
+Use Docker Engine with Compose v2 and a checkout on the server.
+
+**Existing multi-database deployments require a separate migration.** Keep the previous deployment,
+all database volumes, its secret key and verified backups together. Do not run `down -v` or attach
+those volumes to this stack. The startup check refuses any additional database on the dedicated
+Postgres volume. The backup service excludes older multi-database sets from health, listing and
+retention. Restore refuses them before changing database access. Use the previous deployment to
+verify recovery, then move only after a separately tested migration accounts for all stored data.
 
 ```sh
 cd deploy
 docker compose up -d --wait
 ```
 
-That is the one command: on the first run it makes the secrets, initialises Postgres, sets up
-Temporal, builds the server image, applies the migrations and takes the first backup set.
+The first run makes the secrets, initialises Postgres, builds the server image, applies the migrations and takes the first backup set.
 `--wait` returns when every service is healthy. Run it again after `git pull` to upgrade (add
 `--build` to rebuild the server).
 
@@ -121,20 +122,18 @@ in `APP_BACKUP_TZ` (default `UTC`). On a night when the clocks go forward past t
 happens twice, it runs at the first. At start it takes a catch-up set when there is no nightly
 set yet, the newest is older than `APP_BACKUP_MAX_AGE_HOURS` (default 26), or a night was missed while the stack was down, so
 `up --wait` turns healthy after downtime too. A set is a folder named by its UTC
-time holding `diwan.dump`, `temporal.dump`, `temporal_visibility.dump` (`pg_dump -Fc`, each read
-back with `pg_restore --list`), `SHA256SUMS` and `MANIFEST`; it appears only when complete.
+time holding `diwan.dump` (`pg_dump -Fc`, read back with `pg_restore --list`),
+`SHA256SUMS` and `MANIFEST`. A set appears only when complete.
 The newest `APP_BACKUP_KEEP` (default 14) nightly sets are kept. Labelled sets (`manual` from
 `diwan-backup now`, `pre-restore`, …) are kept apart, the newest `APP_BACKUP_KEEP_LABELLED`
 (default 14), so taking sets by hand never pushes out the nightly history. The health check
 fails when the newest nightly set is older than `APP_BACKUP_MAX_AGE_HOURS`. A failed set is tried
-again after `APP_BACKUP_RETRY_SECONDS` (default 3600, one hour). The service starts once Postgres
-and Temporal's setup are done, not after the server, so backups go on while the server is
-unhealthy.
+again after `APP_BACKUP_RETRY_SECONDS` (default 3600, one hour). The backup service starts after Postgres and
+the volume check. It continues independently while the server is unhealthy.
 
-Each dump is a consistent snapshot of its own database. The three are taken one after another,
-so a set taken while the server and Temporal run is consistent per database, not across them.
-For one snapshot across all three (before an upgrade or a move), stop the writers first:
-`docker compose stop server temporal`, `diwan-backup now`, `docker compose up -d --wait`.
+Each dump is a consistent snapshot. Stop writes before moving the service. Run
+`docker compose stop server` and `docker compose exec backup diwan-backup now move`.
+Keep the source stopped until you have verified the destination and decided which copy to use.
 
 ```sh
 docker compose exec backup diwan-backup list          # newest first
@@ -173,7 +172,7 @@ On the same stack or a fresh one (a new server, or after losing the volumes):
    ```
 
    It refuses to replace a different key that is already there.
-2. Stop the writers: `docker compose stop server temporal`.
+2. Stop the writer with `docker compose stop server`.
 3. Restore a set from the list, or a tar from another host on stdin:
 
    ```sh
@@ -181,23 +180,20 @@ On the same stack or a fresh one (a new server, or after losing the volumes):
    docker compose exec -T backup diwan-restore --expect-sha256 <sums> - < <set>.tar
    ```
 
-   It holds the backup lock throughout (no nightly set is taken mid-restore), checks every
-   dump, closes the databases to their roles (`REVOKE CONNECT`, so no writer can connect between
-   its check and the drop), refuses while anything is still connected, saves the current
-   databases as a `…-pre-restore` set, then drops and re-creates each database and loads it.
-   Each dump is loaded by `pg_restore` connected as that database's own role (`diwan` or
-   `temporal`), never as the superuser, so SQL in a crafted dump has that role's rights only.
-4. `docker compose up -d --wait`. Devices sign in again with their existing credentials.
+   Restore locks the backup directory and checks the manifest, expected checksum and dump.
+   It revokes CONNECT and refuses to proceed if an application connection is still open.
+   It saves a `…-pre-restore` set before replacing the database. The application role loads
+   the dump so its SQL runs with that role’s privileges.
+4. Run `docker compose up -d --wait` after a successful restore. Verify sign-in and row counts.
 
-If a restore is interrupted, nothing is replaced unless it got past the drop; Ctrl-C, a closed
-terminal or TERM open the databases again at once. Only a kill (`docker compose stop` or
-`restart backup` mid-restore) can leave them closed to their roles: the next
-`docker compose up -d --wait` repairs that in its `db-access` step (`docker compose logs
-db-access` says what it reopened). Then run the restore again.
+If restoration stops before the database is dropped, the original data remains. On an ordinary
+exit the script reopens access. After a kill, the next startup runs `db-access` to repair a revoked
+CONNECT grant. If replacement has begun, keep the server stopped. Verify the destination or
+recover the pre-restore set on a fresh stack before admitting writes.
 
-The integration test (`apps/desktop/src/server-connection/compose.integration.test.ts`) runs
-this whole procedure: dump, fresh stack, key import, restore, then compares exact row counts in
-every table of the three databases and signs in with a recovery code.
+The integration test (`apps/desktop/src/server-connection/compose.integration.test.ts`) imports
+the key, restores on a fresh stack, compares exact row counts for each table and signs in with
+a recovery code.
 
 ## 6. Stop and remove
 
@@ -210,7 +206,7 @@ docker compose down -v     # deletes them: only after copying the backups and th
 
 `deploy/server/Dockerfile` builds `diwan-server`, the Go node. Its entrypoint puts `DATABASE_URL`
 together from a password file, so the password is never in the Compose file, `docker inspect` or
-the logs, then runs `appnode serve --external`. The node uses the Postgres service on the
+the logs, then runs `diwan serve --external`. The node uses the Postgres service on the
 internal network (no TLS there) and does not start a database of its own. It applies its
 migrations before it listens, and `GET /v1/health` is 200 only when that has succeeded. While
 there is no owner, it prints the setup code on stderr:
@@ -232,7 +228,7 @@ Compose sets these; they matter only if you run the image some other way:
 The build stage uses the Go version in `.go-version`. Update the version and digest in the [server Dockerfile](server/Dockerfile) when the Go pin changes.
 
 Set `DATABASE_URL` instead to give the whole URL yourself. The runtime image is the Go node
-(`appnode`) and its entrypoint: no toolchain, and no shell as the server process.
+(`diwan`) and its entrypoint: no toolchain, and no shell as the server process.
 
 ## Test
 
@@ -244,8 +240,8 @@ API on loopback, least privilege, secrets as files, and every setting documented
 pnpm --filter @diwan/desktop exec vitest run src/server-connection/compose.static.test.ts
 ```
 
-The second starts the real stack and needs Docker with Compose. It is opt-in, so CI does not
-run it: run it after changing anything here.
+The second starts the real stack with Docker Compose. Run it after deployment changes.
+CI runs this suite when [Compose coverage](../.github/workflows/quality.yml) is enabled.
 
 ```sh
 APP_COMPOSE_TEST=1 pnpm --filter @diwan/desktop exec vitest run src/server-connection/compose.integration.test.ts
@@ -254,6 +250,3 @@ APP_COMPOSE_TEST=1 pnpm --filter @diwan/desktop exec vitest run src/server-conne
 It builds the server image under a tag of its own (removed afterwards), runs two stacks on
 ports Docker picks, and takes about 5 minutes. Run it from a checkout Docker can bind-mount:
 Docker Desktop does not share `/private`, so not from `/private/tmp` or `/var/folders`.
-
-The Temporal part follows the upstream Compose examples, now in
-[temporalio/temporal-server-operations › compose](https://github.com/temporalio/temporal-server-operations/tree/main/compose).

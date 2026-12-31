@@ -23,7 +23,7 @@ fileprivate nonisolated struct _GeneratedWithProtocGenSwiftVersion: SwiftProtobu
   typealias Version = _2
 }
 
-/// What a method needs from its caller's session (apps/server/src/auth/hook.ts, `RouteAuth`).
+/// What a method needs from its caller's session.
 public nonisolated enum App_Options_V1_AccessKind: SwiftProtobuf.Enum, Swift.CaseIterable {
   public typealias RawValue = Int
   case unspecified // = 0

@@ -31,7 +31,7 @@ env:
 jobs:
   scanners:
     name: scanners
-    if: ${{ inputs.release || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
+    if: ${{ inputs.release || github.event_name == 'merge_group' || github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 35
     env:
@@ -52,9 +52,9 @@ jobs:
         run: bash .github/scripts/check-dco.test.sh
 
       - name: Test release tools when publishing changes
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
           changes=$(git diff --name-only "$BASE_SHA" HEAD -- .github/workflows/release.yml '.github/scripts/install-release-tools*.sh')
           if [[ -n "$changes" ]]; then
@@ -88,9 +88,6 @@ jobs:
           go-version-file: .go-version
           cache: false
 
-      - name: Prepare Temporal for Go reachability analysis
-        run: go -C node run ./_tools/preparetemporal
-
       - name: Dependency vulnerability scan (osv-scanner)
         env:
           # Leave headroom for the Go toolchain while OSV builds the reachability graph.
@@ -117,7 +114,6 @@ jobs:
           find . -name '*.sh' \
             -not -path './node_modules/*' \
             -not -path './.git/*' \
-            -not -path './apps/desktop/vendor/*' \
             -print0 \
             | xargs -0 -r shellcheck -S warning -x
 
@@ -136,10 +132,14 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
+          MERGE_BASE: ${{ github.event.merge_group.base_sha }}
         run: |
           set -euo pipefail
           if [ "$EVENT" = pull_request ]; then
             range='HEAD^1..HEAD^2'
+          elif [ "$EVENT" = merge_group ]; then
+            git merge-base --is-ancestor "${MERGE_BASE:?missing merge group base}" HEAD
+            range="${MERGE_BASE}..HEAD"
           elif [ "$EVENT" = push ] && [ -n "${BEFORE:-}" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
             range="${BEFORE}..HEAD"
           else
@@ -177,7 +177,6 @@ jobs:
         shell: bash
         working-directory: node
         run: |
-          go run ./_tools/preparetemporal
           # Avoid overlapping database lifecycle tests on the hosted Windows VM.
           go test -p 1 -timeout 20m -coverprofile=../windows-coverage.out \
             ./cmd/appnode ./internal/local ./internal/runner/keystore ./internal/runner/outbox \
@@ -201,9 +200,9 @@ jobs:
           native="$(mktemp -d "$(cygpath -au "$LOCALAPPDATA")/diwan-sonar-windows-node.XXXXXX")"
           trap 'rm -rf "$native"' EXIT
           mkdir "$native/builds" "$native/counters"
-          go -C node build -cover -ldflags='-X main.version=1.0.0' -o "$native/builds/appnode-1.0.0.exe" ./cmd/appnode
-          go -C node build -cover -ldflags='-X main.version=2.0.0' -o "$native/builds/appnode-2.0.0.exe" ./cmd/appnode
-          go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/appnode-3.0.0.exe" ./internal/supervisor/service/testdata/brokennode
+          go -C node build -cover -ldflags='-X main.version=1.0.0' -o "$native/builds/diwan-1.0.0.exe" ./cmd/appnode
+          go -C node build -cover -ldflags='-X main.version=2.0.0' -o "$native/builds/diwan-2.0.0.exe" ./cmd/appnode
+          go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/diwan-3.0.0.exe" ./internal/supervisor/service/testdata/brokennode
           archive="$(go -C node run ./_tools/preparepostgres)"
           TMPDIR="$native" bash node/internal/supervisor/service/e2e/coverage-local.sh "$native/builds" "$native/counters" "$(dirname "$(cygpath -au "$archive")")"
           go tool covdata textfmt -i="$(cygpath -aw "$native/counters")" -o=windows-node-service-coverage.out
@@ -229,12 +228,6 @@ jobs:
         run: |
           pnpm install --frozen-lockfile --prefer-offline --store-dir "$PNPM_STORE"
           pnpm turbo run build --filter=@diwan/desktop...
-          pnpm --filter @diwan/runner run test:scan --coverage \
-            --coverage.include=src/scan.ts --coverage.include=src/program.ts \
-            --coverage.reporter=lcov --coverage.reportsDirectory=coverage/windows-scan
-          test -s apps/runner/coverage/windows-scan/lcov.info
-          sed '/^SF:/ { s|\\|/|g; s|^SF:|SF:apps/runner/|; }' \
-            apps/runner/coverage/windows-scan/lcov.info >> windows-tools.lcov
           pnpm --filter @diwan/desktop run test:e2e --coverage \
             e2e/app.e2e.test.ts e2e/first-run.e2e.test.ts e2e/shell.e2e.test.ts e2e/webauthn-origin.e2e.test.ts
           bash .github/scripts/normalize-desktop-coverage.sh apps/desktop/coverage/e2e/lcov.info > desktop-windows.lcov
@@ -273,7 +266,6 @@ jobs:
       - name: Test native macOS packages
         working-directory: node
         run: |
-          go run ./_tools/preparetemporal
           go test -timeout 20m -coverprofile=../macos-coverage.out ./cmd/appnode ./internal/local ./internal/runner/keystore ./internal/runner/outbox ./internal/supervisor/service
           test -s ../macos-coverage.out
       - name: Check the preinstalled Node.js
@@ -296,9 +288,9 @@ jobs:
           native="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-macos-node.XXXXXX")"
           trap 'rm -rf "$native"' EXIT
           mkdir "$native/builds" "$native/counters"
-          go -C node build -cover -ldflags='-X main.version=1.0.0' -o "$native/builds/appnode-1.0.0" ./cmd/appnode
-          go -C node build -cover -ldflags='-X main.version=2.0.0' -o "$native/builds/appnode-2.0.0" ./cmd/appnode
-          go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/appnode-3.0.0" ./internal/supervisor/service/testdata/brokennode
+          go -C node build -cover -ldflags='-X main.version=1.0.0' -o "$native/builds/diwan-1.0.0" ./cmd/appnode
+          go -C node build -cover -ldflags='-X main.version=2.0.0' -o "$native/builds/diwan-2.0.0" ./cmd/appnode
+          go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/diwan-3.0.0" ./internal/supervisor/service/testdata/brokennode
           archive="$(go -C node run ./_tools/preparepostgres)"
           TMPDIR="$native" bash node/internal/supervisor/service/e2e/coverage-local.sh "$native/builds" "$native/counters" "$(dirname "$archive")"
           go tool covdata textfmt -i="$native/counters" -o=macos-node-service-coverage.out
@@ -307,13 +299,11 @@ jobs:
         run: |
           pnpm install --frozen-lockfile --prefer-offline
           pnpm turbo run build --filter=@diwan/desktop...
-      - name: Test macOS Keychain and Mach-O handling
+      - name: Test desktop Mach-O handling
         run: |
-          pnpm --filter @diwan/runner test src/keystore.test.ts --coverage \
-            --coverage.include=src/keystore.ts --coverage.reporter=lcov --coverage.reportsDirectory=coverage/macos-native
           pnpm --filter @diwan/desktop test src/packaging/macho.test.ts --coverage \
             --coverage.include=src/packaging/macho.ts --coverage.reporter=lcov --coverage.reportsDirectory=coverage/macos-native
-          for report in apps/{runner,desktop}/coverage/macos-native/lcov.info; do
+          for report in apps/desktop/coverage/macos-native/lcov.info; do
             test -s "$report"
             sed "s|^SF:|SF:${report%/coverage/macos-native/lcov.info}/|" "$report"
           done > macos-native.lcov
@@ -472,25 +462,6 @@ jobs:
           test -s "$archive"
           echo "APP_E2E_POSTGRES_ARCHIVE=$archive" >> "$GITHUB_ENV"
           echo "PG_FIXTURE_COUNTERS=$fixture_counters" >> "$GITHUB_ENV"
-      - name: Test Temporal crash recovery and shutdown
-        run: |
-          temporal="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-temporal.XXXXXX")"
-          trap 'rm -rf "$temporal"' EXIT
-          mkdir "$temporal/bin" "$temporal/coverage"
-          go -C node run ./_tools/preparetemporal
-          # Link one coverage binary at a time within the desktop runner's memory budget.
-          go -C spikes/node-temporal build -p 1 -ldflags='-s -w' -cover -o "$temporal/bin/" ./cmd/...
-          archive_dir="$(dirname "$APP_E2E_POSTGRES_ARCHIVE")"
-          for mode in embedded external; do
-            if ! GOCOVERDIR="$temporal/coverage" "$temporal/bin/probe" \
-              --bin "$temporal/bin" --work "$temporal/$mode" --cache "$archive_dir" \
-              --mode "$mode" --timer 20s --settle 2s --load 8 --load-timer 1s > "$temporal/$mode.json"; then
-              cat "$temporal/$mode.json"
-              exit 1
-            fi
-          done
-          go tool covdata textfmt -i="$temporal/coverage" -o=temporal-spike-integration.out
-          test -s temporal-spike-integration.out
       - name: Test schema clients across reconnects and TLS
         run: |
           schema="$(mktemp -d)"
@@ -526,10 +497,9 @@ jobs:
           native="$(mktemp -d "$RUNNER_TEMP/diwan-sonar-node.XXXXXX")"
           trap 'rm -rf "$native"' EXIT
           mkdir "$native/builds" "$native/counters"
-          go -C node run ./_tools/preparetemporal
-          go -C node build -cover -ldflags='-s -w -X main.version=1.0.0' -o "$native/builds/appnode-1.0.0" ./cmd/appnode
-          go -C node build -cover -ldflags='-s -w -X main.version=2.0.0' -o "$native/builds/appnode-2.0.0" ./cmd/appnode
-          go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/appnode-3.0.0" ./internal/supervisor/service/testdata/brokennode
+          go -C node build -cover -ldflags='-s -w -X main.version=1.0.0' -o "$native/builds/diwan-1.0.0" ./cmd/appnode
+          go -C node build -cover -ldflags='-s -w -X main.version=2.0.0' -o "$native/builds/diwan-2.0.0" ./cmd/appnode
+          go -C node build -ldflags='-X main.version=3.0.0-broken' -o "$native/builds/diwan-3.0.0" ./internal/supervisor/service/testdata/brokennode
           bash node/internal/supervisor/service/e2e/coverage-linux.sh "$native/builds" "$native/counters" "$(dirname "$APP_E2E_POSTGRES_ARCHIVE")"
           go tool covdata textfmt -i="$native/counters" -o=node-service-integration.out
           test -s node-service-integration.out
@@ -547,7 +517,7 @@ jobs:
           export GOCOVERDIR="$desktop/counters"
           mkdir "$GOCOVERDIR"
           # These tests install units under unique names. Only this disposable user manager
-          # passes the same output directory to their appnode service processes.
+          # passes the same output directory to their diwan-node service processes.
           trap 'systemctl --user unset-environment GOCOVERDIR; rm -rf "$desktop" "$PG_FIXTURE_COUNTERS"' EXIT
           systemctl --user set-environment "GOCOVERDIR=$GOCOVERDIR"
           TMPDIR="$desktop" GOFLAGS='-ldflags=-w' pnpm --filter @diwan/desktop run test:e2e --coverage \
@@ -562,7 +532,6 @@ jobs:
           path: |
             linux-keyring-coverage.out
             graph-spike-integration.out
-            temporal-spike-integration.out
             schema-spike-integration.out
             node-service-integration.out
             desktop-e2e.lcov
@@ -700,8 +669,6 @@ jobs:
       - name: Collect Go coverage
         working-directory: node
         run: |
-          go run ./_tools/preparetemporal
-          go test -coverprofile=../temporal-tool-coverage.out ./_tools/preparetemporal
           subprocess_coverage="$(mktemp -d)"
           trap 'rm -rf "$subprocess_coverage"' EXIT
           APP_TEST_SUBPROCESS_COVERDIR="$subprocess_coverage" go test -count=1 -timeout 30m -coverpkg=./... -coverprofile=../node-coverage.out ./...
@@ -736,7 +703,7 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           node --test --experimental-test-coverage --test-reporter=lcov \
-            scripts/e2e/ scripts/governance/ scripts/release/ scripts/user-guide/ scripts/go/ scripts/proto/ \
+            scripts/e2e/ scripts/governance/ scripts/release/ scripts/user-guide/ scripts/go/ scripts/proto/ scripts/quality/ scripts/quality/usage.mjs \
             scripts/governance/check.mjs scripts/governance/check-mermaid.mjs scripts/proto/check.mjs > tools.lcov
           test -s tools.lcov
           pnpm turbo run build
@@ -760,7 +727,7 @@ jobs:
 
       - name: Verify the Linux integration coverage reports
         run: |
-          for report in graph-spike-integration.out temporal-spike-integration.out schema-spike-integration.out \
+          for report in graph-spike-integration.out schema-spike-integration.out \
             node-service-integration.out desktop-e2e.lcov desktop-node-coverage.out linux-keyring-coverage.out; do
             if ! test -s "$report"; then
               echo "Missing Linux integration coverage report: $report" >&2
@@ -822,7 +789,7 @@ jobs:
             -Dsonar.scanner.responseTimeout=180
             -Dsonar.projectKey=${{ steps.pr.outputs.key || vars.SONAR_PROJECT_KEY }}
             -Dsonar.qualitygate.wait=true
-            -Dsonar.go.coverage.reportPaths=macos-coverage.out,macos-node-service-coverage.out,macos-schema-coverage.out,windows-coverage.out,windows-node-service-coverage.out,node-coverage.out,temporal-tool-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,temporal-spike-integration.out,schema-spike-integration.out,node-service-integration.out,desktop-node-coverage.out,linux-keyring-coverage.out
+            -Dsonar.go.coverage.reportPaths=macos-coverage.out,macos-node-service-coverage.out,macos-schema-coverage.out,windows-coverage.out,windows-node-service-coverage.out,node-coverage.out,node-subprocess-coverage.out,graph-footprint-coverage.out,schema-clients-coverage.out,graph-spike-integration.out,schema-spike-integration.out,node-service-integration.out,desktop-node-coverage.out,linux-keyring-coverage.out
             -Dsonar.javascript.lcov.reportPaths=workspaces.lcov,tools.lcov,windows-tools.lcov,schema-client-tools.lcov,desktop-e2e.lcov,desktop-windows.lcov,desktop-macos.lcov,macos-native.lcov,desktop-compose.lcov
           # Cloud organization is unused for now. Restore inside args when needed:
           # ${{ vars.SONAR_ORGANIZATION != '' && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}

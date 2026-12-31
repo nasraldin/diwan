@@ -1,5 +1,7 @@
 # Documentation standards
 
+[ADR-0033](../adr/0033-diwan.md), its [graph amendment](../adr/0034-knowledge-graph.md), [installation decision](../adr/0035-installation-presets.md), [supervision decision](../adr/0036-supervision.md), [security decision](../adr/0037-security.md) and the [Diwan index](../diwan/README.md) govern current direction. Prior ADRs remain immutable. Older plans, screenshots and design handoffs preserve evidence only where their choices have been superseded. Keep active decisions, beta facts, open experiments and measured results distinguishable.
+
 > **Status:** adopted 11 November 2026 (PR #49). How Diwan's documents, diagrams and tasks are organised, which one wins when two disagree, and what their statuses mean. The quality bar for a change is in [engineering standards](engineering-standards.md).
 
 ## 1. Where each kind of truth lives
@@ -71,6 +73,8 @@ A task is **Ready** only when every task it depends on is Done and no open decis
 
 Diagrams are engineering documentation, kept as carefully as the text.
 
+- **Visual explanations.** Start with the question the reader needs answered. Place an illustrated example beside the contract, then explain what changes, what stays fixed and how failure is handled. Use accessible SVG for organizational charts, timelines, scope boundaries and comparisons. For settings or numerical tradeoffs provide a local example and a static GitHub preview. Keep editable sources in the repository, link the [visual guide](../diwan/visuals/README.md) and label synthetic examples separately from beta screenshots. Illustrations use labels and captions to identify their status. Technical diagrams retain the status notation below.
+- **Verification.** Check text bounds, contrast, labels independent of color, light and dark themes, keyboard use, narrow widths and Arabic reading order. Verify calculation examples and reset behavior. Keep examples free of live credentials, outbound calls, persistent changes and privileged controls.
 - **Format.** [Mermaid](https://mermaid.js.org) in Markdown: it is text, it diffs, and it renders on GitHub. No image is the only source of a diagram. Another format needs a reason and tooling in the repository.
 - **Notation.** The [C4 model](https://c4model.com) for structure (context, containers, components), sequence diagrams for interactions, state diagrams for lifecycles, entity–relationship diagrams for stored data, flowcharts for processes, trust boundaries and dependency graphs. C4 levels are drawn as Mermaid flowcharts, because GitHub renders them reliably and Mermaid's own C4 diagrams are still experimental.
 - **Where.** A diagram of one feature lives in that feature's document. A diagram that spans features lives in [`docs/architecture/`](../architecture/README.md), whose index lists every diagram wherever it lives. A diagram is drawn once and linked, never copied.

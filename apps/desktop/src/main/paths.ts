@@ -1,5 +1,5 @@
 import { brand } from "@diwan/contracts/brand";
-import { isAbsolute, join, sep } from "node:path";
+import { isAbsolute, join } from "node:path";
 
 /** Folder name of the data folder: the packaged app's, or a separate one for development runs. */
 export const DATA_DIR_NAME = {
@@ -22,23 +22,4 @@ export function resolveDataDir(
     return override;
   }
   return join(where.appData, where.packaged ? DATA_DIR_NAME.packaged : DATA_DIR_NAME.development);
-}
-
-/** Where the vendored programs are: the app's resources when packaged, `apps/desktop/vendor` from source. */
-export function vendorRoot(where: {
-  packaged: boolean;
-  resourcesPath: string;
-  appPath: string;
-}): string {
-  return join(where.packaged ? where.resourcesPath : where.appPath, "vendor");
-}
-
-/**
- * The real file behind a path inside the packaged app's `app.asar`. Electron reads an asar like a
- * folder, but another program cannot: the vendored Node.js and spawn(2) need the copy that
- * packaging unpacked next to it, in `app.asar.unpacked` (see electron-builder.config.mjs
- * `asarUnpack`). Paths outside an asar (runs from source) are returned unchanged.
- */
-export function unpackedPath(path: string): string {
-  return path.replace(`${sep}app.asar${sep}`, `${sep}app.asar.unpacked${sep}`);
 }

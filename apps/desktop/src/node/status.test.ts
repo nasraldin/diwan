@@ -6,7 +6,6 @@ import {
   CONTROL_PLANE_ERROR_CODES,
   CONTROL_PLANE_PHASES,
   KEYRING_ERROR_CODES,
-  ControlPlaneFailure,
   controlPlaneError,
 } from "./status.js";
 
@@ -34,9 +33,7 @@ describe("control-plane text (docs/19)", () => {
 
   it("every error points at its key", () => {
     for (const code of CONTROL_PLANE_ERROR_CODES) {
-      expect(new ControlPlaneFailure(code, "temporal", "detail").toError()).toEqual(
-        controlPlaneError(code, "temporal"),
-      );
+      expect(controlPlaneError(code, "server")).toMatchObject({ code, component: "server" });
       expect(controlPlaneError(code, null, "darwin").messageKey).toBe(`controlPlane.error.${code}`);
     }
   });

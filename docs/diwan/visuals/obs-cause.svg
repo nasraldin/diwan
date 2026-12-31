@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 456" role="img" aria-labelledby="title note">
+<title id="title">One incident · twelve affected tasks</title>
+<desc id="note">Verify common dependencies before grouping related alerts</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="456" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">One incident · twelve affected tasks</text>
+<text x="450" y="69" class="small" text-anchor="middle">Verify common dependencies before grouping related alerts</text>
+<path d="M154 158V178H746V158 M450 158V201 M450 269V291H237V318 M450 291H663V318"/>
+<rect x="24.0" y="91" width="260" height="68" class="r" rx="12"/>
+<text x="154" y="119" class="bold" text-anchor="middle">Posta</text>
+<text x="154" y="143" class="small" text-anchor="middle">Tasks delayed</text>
+<rect x="320.0" y="91" width="260" height="68" class="r" rx="12"/>
+<text x="450" y="119" class="bold" text-anchor="middle">Marsa</text>
+<text x="450" y="143" class="small" text-anchor="middle">Tasks delayed</text>
+<rect x="616.0" y="91" width="260" height="68" class="r" rx="12"/>
+<text x="746" y="119" class="bold" text-anchor="middle">Diwan</text>
+<text x="746" y="143" class="small" text-anchor="middle">Tasks delayed</text>
+<rect x="175.0" y="201" width="550" height="68" class="p" rx="12"/>
+<text x="450" y="229" class="bold" text-anchor="middle">Shared MCP connector</text>
+<text x="450" y="253" class="small" text-anchor="middle">High error rate</text>
+<rect x="47.0" y="318" width="380" height="68" class="a" rx="12"/>
+<text x="237" y="346" class="bold" text-anchor="middle">Network</text>
+<text x="237" y="370" class="small" text-anchor="middle">Healthy</text>
+<rect x="473.0" y="318" width="380" height="68" class="r" rx="12"/>
+<text x="663" y="346" class="bold" text-anchor="middle">Shared GitLab credentials</text>
+<text x="663" y="370" class="small" text-anchor="middle">Expiry confirmed</text>
+<text x="450" y="425" class="small" text-anchor="middle">Show each team only its permitted impact and next action.</text>
+</svg>

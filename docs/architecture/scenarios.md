@@ -1,6 +1,10 @@
 # Scenarios
 
-> How the built containers work together, step by step. Sources: the code paths named in each heading, [03 §2.4](../03-architecture.md#24-runner-appsrunner), [17](../17-first-run-and-project-lifecycle.md). The planned end-to-end task flow (dispatcher, review, QA, approval, merge) is [03 §3.1](../03-architecture.md#31-task-execution).
+**[Supervision target](../diwan/supervision.md#a-21-day-acceptance-exercise).** Exercise an absent member, planner outage, rework, budget pressure and locked release in one mission.
+
+**Baseline reference.** Use the [transfer sequence](../diwan/transfer.md) for current recovery design.
+
+> How the built containers work together, step by step. Sources: the code paths named in each heading, [03 §2.4](../03-architecture.md#24-runner), [17](../17-first-run-and-project-lifecycle.md). The planned end-to-end task flow (dispatcher, review, QA, approval, merge) is [03 §3.1](../03-architecture.md#31-task-execution).
 
 ## Scenario index
 
@@ -32,7 +36,7 @@ Every primary journey, where it is drawn, and whether it works today. Planned jo
 sequenceDiagram
   actor Owner
   participant App as Desktop app
-  participant Node as appnode
+  participant Node as diwan
   participant DB as PostgreSQL
   App->>Node: install or start (A2 "On this Mac")
   Node->>DB: start PostgreSQL and migrate
@@ -53,21 +57,21 @@ sequenceDiagram
 
 ## 2. Enrolling a machine (built)
 
-`routes/runners.ts`, `apps/runner/src/identity.ts`, `connection.ts`, ADR-0015
+`node/internal/runner/identity`, `node/internal/runner/connection`, ADR-0015
 
 ```mermaid
 sequenceDiagram
   actor Owner
   participant App as Desktop app
   participant API as API server
-  participant R as diwan-runner
+  participant R as diwan runner
   participant KC as Keychain
   Owner->>App: add this machine
-  App->>API: create enrollment token
+  App->>API: CreateRunnerEnrollment RPC
   API-->>App: dwe_… token (short-lived, single use)
-  Owner->>R: diwan-runner enroll --server URL --token dwe_…
+  Owner->>R: diwan runner enroll --server URL --token dwe_…
   R->>KC: create and keep Ed25519 private key
-  R->>API: register public key with the token
+  R->>API: EnrollRunner RPC with public key and token
   Note over API: Save the runner and its update event in one transaction
   API-->>R: runner id
   API-->>App: registered runner is offline
@@ -76,13 +80,13 @@ sequenceDiagram
   API-->>R: challenge (nonce)
   R->>API: auth (signature over the nonce)
   API-->>R: welcome
-  R->>API: hello (capabilities, tool scan, active runs)
+  R->>API: hello (protocol v1, authorization capability, tools, active runs)
   API-->>App: runner is online
 ```
 
 ## 3. Starting a run on a local folder (built)
 
-`node/internal/api/contract.go`, `node/internal/runs`, `node/internal/runner/{channel,runmgr,outbox}`
+`node/internal/api/run_rpc.go`, `node/internal/runs`, `node/internal/runner/{channel,runmgr,outbox}`
 
 ```mermaid
 sequenceDiagram
@@ -93,22 +97,22 @@ sequenceDiagram
   participant R as Runner
   participant A as Agent CLI
   Owner->>App: folder, prompt, agent
-  App->>API: POST start run
+  App->>API: StartRun RPC
   API->>API: authenticate owner, validate absolute folder and account on this machine
   API->>API: create run (starting), publish run.updated
   API->>Hub: startRun(runner, spec)
   Hub->>R: run.start
-  R->>R: check Git, capacity, read secrets, make worktree
+  R->>R: require fresh device consent, then check Git, capacity and worktree
   R-->>Hub: command.result ok
-  API-->>App: 201 run
+  API-->>App: StartRunResponse
   R->>A: spawn in the worktree
   loop while the agent works
     A-->>R: output
     R->>R: event, redact, append to outbox (fsync)
     R->>Hub: run.events batch
     Hub->>Hub: verify and lock the assignment until commit
-    Hub->>API: EventLog.append + applyRunEvent
-    Hub-->>R: run.ack
+    Hub->>API: Commit event log and run projection together
+    Hub-->>R: run.ack through highest contiguous committed sequence
     API-->>App: run.updated over the event stream
   end
   A-->>R: exit
@@ -116,7 +120,7 @@ sequenceDiagram
   R->>Hub: checkpoint, finished
 ```
 
-Invalid requests create no run. If the machine refuses a valid start, the API marks the run `failed` and returns HTTP 409 with a translation key for a known reason. It omits the machine’s raw text. An unreachable machine leaves a failed run and returns HTTP 502.
+Invalid requests create no run. A definitive refusal or offline machine before dispatch can fail a pending start. A timeout or disconnect after dispatch leaves the original run in `starting` until evidence arrives or the owner stops it. A late reply cannot overwrite progress or a terminal outcome. The caller follows the original run ID.
 
 ## 4. Pause and resume (built)
 
@@ -136,7 +140,7 @@ sequenceDiagram
   API->>API: refuse unless the machine is done and not removed
   API->>API: new run (handoffFrom = old), old run handed_off
   API->>R: run.start (continues from the checkpoint)
-  Note over API,R: if the new run cannot be sent, the old run goes back to how it was
+  Note over API,R: Only the leaf can continue. Hold a lost start reply until evidence arrives.
 ```
 
 ## 5. A machine comes back without the run (built)
@@ -148,8 +152,8 @@ sequenceDiagram
   participant R as Runner
   participant API as API server
   R->>API: hello (active runs: none)
-  API->>API: runs the server thinks are active there become paused (machine_lost)
-  Note over API: the owner can resume them. A removed machine's runs become paused (machine_revoked) and can only be stopped
+  API->>API: pause observed missing runs. Keep unconfirmed starts held
+  Note over API: Only a settled pause may resume. A revoked machine allows stop only.
 ```
 
 ## 6. An agent asks a question (partial)
@@ -185,7 +189,7 @@ sequenceDiagram
   App->>WF: start (project spec)
   WF->>WF: step P1 validate name, key, folder
   WF->>Pol: decide(repo.create)
-  Pol-->>WF: mode
+  Pol-->>WF: proceed only after current authorization and required approvals
   WF->>Host: steps P2–P7 repository, first commit, protection, labels, webhooks
   WF->>R: step P8 clone into the home folder
   R-->>WF: clone ready
@@ -199,7 +203,7 @@ sequenceDiagram
   WF-->>App: project ready (D8)
 ```
 
-Each step is idempotent. A created repository is never deleted automatically. The steps `P1`–`P11` here are provisioning steps; plan tasks are written with two digits (`P01`–`P44`).
+Each external step needs an effect key and a verified outcome. Reconcile an uncertain result before retrying. A created repository is never deleted automatically. The steps `P1`–`P11` here are provisioning steps; plan tasks are written with two digits (`P01`–`P44`).
 
 ## 8. Approving a protected action (planned)
 
@@ -225,7 +229,7 @@ sequenceDiagram
     Owner->>AW: deny with a note
     AW-->>TW: denied, the task returns to In Progress
   else timeout
-    AW->>AW: apply the timeout behaviour: deny, auto-approve or escalate
+    AW->>AW: expire or deny, or escalate under a new request ID. Ignore late replies
   end
 ```
 
@@ -237,29 +241,25 @@ An approval covers the exact input it showed. If the revision or the policy chan
 
 ```mermaid
 sequenceDiagram
-  participant A as Agent CLI
   participant R as Runner
-  participant TW as TaskWorkflow
-  participant CW as ProviderCooldownWorkflow
-  participant Pol as Policy engine
-  participant R2 as Runner (next account)
-  A-->>R: limit message
-  R->>R: checkpoint commit, update HANDOFF.md
-  R->>TW: rate_limited (resetAt), paused
-  TW->>CW: account cooling until resetAt
-  TW->>Pol: decide(provider.fallback)
-  alt auto or notify
-    TW->>R2: new run, same branch, handoffFrom the old run
-    R2->>R2: read HANDOFF.md first
-  else ask
-    TW->>TW: request approval, as in scenario 8
-  else off
-    TW->>TW: the task waits
-    CW-->>TW: reset time reached, account active
+  participant S as Supervisor
+  participant P as Policy and ledger
+  participant D as Destination
+  R->>S: Limit evidence and confirmed checkpoint
+  S->>P: Reconcile effects and mark cooldown
+  alt Fixed, disabled or no eligible alternative
+    P-->>S: Wait and continue unrelated work
+  else Explicit approval needed
+    P-->>S: Seek scoped approval and revalidate
+  else Authorized alternative
+    P-->>S: Grant bounded reservation
+    S->>R: Fence old writer
+    S->>D: Verify grant, epoch and checkpoint
+    D-->>S: Resume under current authority
   end
 ```
 
-Fallback takes the next active account in the profile's chain; a Reviewer skips the Builder's provider while another remains. The old run ends as `handed_off` ([lifecycles](lifecycles.md#run)).
+Follow [AI recovery](../diwan/ai-economics.md). Preserve independent review and the logical run across model changes. A different agent starts a successor run. No automatic account rotation.
 
 ## 10. Offline and local models (planned)
 

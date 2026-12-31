@@ -1,17 +1,42 @@
 # 06 · Agents & providers
 
+[Workflow automation](diwan/workflow-authoring.md) · Review generated plans before activation.
+
+[Interaction Engine](diwan/interaction-authority.md) · Screen content cannot grant authority.
+
+[Infrastructure Engine](diwan/infrastructure-authority.md) · Default to O0.
+
+[Delivery Engine](diwan/devops-authority.md) · Agents cannot grant production access.
+
+[Quality Engine](diwan/quality.md) · Check contribution history across agents and models.
+
+[Execution environments](diwan/environment-continuity.md) · Journal each attempt and verify durable export before destruction.
+
+[Project architecture](diwan/project-worktrees.md) · A candidate has an independent writable attempt root.
+
+[Session architecture](diwan/session-terminal.md) · Negotiate actual interaction and recovery capabilities.
+
+[Extension architecture](diwan/skills.md) · Resolve portable methods independently of model choice.
+
+[Provider contracts and entitlement](diwan/ai-providers.md) · ADR-0040
+
+[Agent residency and process cleanup](diwan/resource-lifecycle.md) · ADR-0038
+
+A model change must preserve [data routing constraints](diwan/data-trust.md#data-classification). Credentials stay with a scoped broker. A new adapter cannot inherit the personal session of a prior worker.
+
+[Worker selection](diwan/supervision.md#choosing-a-worker) filters grants and capacity before comparing candidates. [Model routing](diwan/controls.md#route-by-accepted-outcome) accounts for retries, transfers and independent review.
+
 > Agent execution, discovery and supervision belong to Community ([23](23-editions-and-commercial-boundary.md)). The existing Claude Code/Codex adapters are implemented; provider orchestration and the broader working styles below remain planned. See the [implementation snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot).
 
 ## 1. Concepts
 
-- **Provider** — a tool/vendor that can execute coding work: Claude Code, OpenAI Codex, Gemini CLI, opencode, and others later (Antigravity when it offers a headless mode).
-- **Provider account** — one way to pay for a provider: a subscription (e.g. Claude Max) or an API key.
-- **Agent profile** — *who* does the work: a role, instructions, skills, tool permissions and an ordered **provider chain**.
-- **Run** — one profile working on one task through one provider account on one runner.
+Use [persistent identities](diwan/runtime.md), [scoped team grants](diwan/teams.md) and [portable state](diwan/transfer.md). A provider supplies inference. A runtime manages a session. A runner executes on a device. A profile pins instructions and skills. A logical run can span multiple attempts. Earlier adapter names and provider chains below describe beta mappings and candidate routing preferences only.
 
 ## 2. Built-in agent profiles
 
-| Profile | Role | Purpose | Default chain | Default tool rules |
+Candidate examples do not impose vendor priority. Apply [Balanced selection](diwan/ai-routing.md) unless explicitly overridden.
+
+| Profile | Role | Purpose | Illustrative candidates | Default tool rules |
 |---|---|---|---|---|
 | **Planner** | planner | Break down epics/stories into DoR-ready tasks with criteria and dependencies; re-plan | Claude → Codex → Gemini | Read-only repo access; no shell writes |
 | **Builder** | builder | Implement a task on a branch; write tests; keep `HANDOFF.md` updated | Claude → Codex → opencode | Edit files in worktree, run tests/linters; no network installs without policy |
@@ -25,10 +50,10 @@
 
 You can create custom profiles (e.g. "Swift specialist", "Terraform builder") by cloning one and changing instructions, skills or chain.
 
-## 2a. Implicit local CLI accounts
-A signed-in agent CLI found by the machine scan (Claude Code, Codex, …) is registered as a `localCli` provider account (`local:claude-code@MacBook`, `runnerId` set). It is usable immediately — including by the Assistant during first run — and can later be converted into a named account with limits and labels.
+## 2a. Local CLI eligibility and consent
+A machine reports tool availability. A signed-in supported tool is eligible only on a runner with a configured local authorization program. An active `localCli` candidate identifies the runner and tool. It conveys no consent.
 
-The server keeps it in step with each scan: a CLI that signs out or is uninstalled turns the account to **Error**, and signing in again turns it back to **Active**. A **Disabled** account (the owner's choice, or a revoked machine) is never changed by a scan. The account is created only once its CLI is seen signed in. Tools that map to providers: `claude-code` → claude, `codex` → codex, `opencode` → opencode, `gemini-cli` → gemini.
+Losing a tool, sign-in or authorization capability marks the candidate unavailable. Disabled accounts stay disabled. Sign-in can restore availability only. Every start and resume requires a fresh [local decision](03-architecture.md#24-runner), including after a provider switch, revocation, reconnect or change of project. Reject unverified accounts and destinations.
 
 ## 3. Adapters
 
@@ -40,9 +65,9 @@ The server keeps it in step with each scan: a CLI that signs out or is uninstall
 | `gemini-cli` | Headless mode | |
 | `pty-generic` | PTY wrapper | Fallback for interactive-only tools; limited event fidelity |
 
-Adapters must translate every agent-specific output into the normalised `RunEvent` stream ([03 §2.5](03-architecture.md)). They implement `AgentAdapter` from `packages/adapters` and run their CLI with `AgentProcess`; the runner owns `seq`, the outbox, the run log, secrets and the checkpoint. The agent gets only the environment the runner gives it (an allow-list plus the run's secrets); an adapter names any extra variable its CLI needs in `envAllowlist`. Adapters register every agent process with `RunContext.register` as soon as it starts, await `RunContext.output` (backpressure from the run log) and end every run with `AgentProcess.terminate()`, which stops everything left in the agent's process group or fails the run with `ProcessGroupError`; a process that left the group on purpose (`setsid`) is not reached (docs/14 §2, DIW-402). The runner does not rely on that: when a run ends it closes the adapter's stream, waits up to 10 s for its cleanup, then terminates every registered process group itself. A cleanup that fails (`CLEANUP_FAILED`, also for a synchronous throw from `return()`), does not finish in time (`CLEANUP_TIMEOUT`), or a group that cannot be stopped (`PROCESS_GROUP`, one per group, with its id) fails the run, and every such failure is reported, never hidden behind another ([03 §2.5](03-architecture.md)); a run is only reported as succeeded once its registered groups are confirmed gone. Adapter versions are pinned per runner and shown in **Agents → Runners**.
+Adapters translate CLI output into the normalised `RunEvent` stream ([03 §2.5](03-architecture.md)). Use the beta contract in `node/internal/adapters`. The runner owns sequence numbers, the outbox, run logs and checkpoints. Launch the selected tool with a minimal environment and only the secrets authorized for that attempt. Track the process through shutdown and wait for event persistence before reporting completion.
 
-> Agent CLIs change quickly. Each adapter passes the shared contract suite (`packages/adapters/src/contract`: start, activity, question, usage, rate limit, finish, and the failure paths) against transcripts of its CLI, captured from the pinned version, on every change and before every CLI upgrade. Each adapter pins the CLI versions it supports and fails a run on any other version with an error that says what to install.
+> Agent CLIs change quickly. Each adapter passes the shared contract suite (`node/internal/adapters/contract`: start, activity, question, usage, rate limit, finish, and the failure paths) against transcripts of its CLI, captured from the pinned version, on every change and before every CLI upgrade. Each adapter pins the CLI versions it supports and fails a run on any other version with an error that says what to install.
 
 **`claude-code` in detail.** The runner starts `claude -p --input-format stream-json --output-format stream-json --verbose --permission-prompt-tool stdio --permission-mode <mode> --session-id <runId>` in the worktree, after `claude --version` confirms a supported version (else a non-retryable error naming the version to install). The prompt is the first stdin message, never an argument. The adapter reads output while writing startup messages. Messages entered during startup follow the prompt in order. Claude Code's own auto-update and auto memory are off for the run (`DISABLE_AUTOUPDATER=1`, `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`).
 
@@ -83,7 +108,7 @@ Once a turn's result is in and no question is open, the adapter closes stdin and
 
 ## 5. Handoff contract (`HANDOFF.md`)
 
-Kept at the repository root of the task branch, rewritten by every run:
+For repository work this human-readable note accompanies the structured checkpoint. A commit alone cannot transfer the execution ledger. Example for a task branch follows.
 
 ```markdown
 # Handoff · AJR-142 · Add booking cancellation endpoint
@@ -115,22 +140,22 @@ The runner refuses to finish a run without a checkpoint commit and an updated `H
 
 | Trigger | Detection | Action |
 |---|---|---|
-| Rate limit | Adapter `rate_limited` event (parsed limit message, HTTP 429, CLI exit code) | Account → Cooling until `resetAt`; policy `provider.fallback` |
-| Auth failure | Adapter `error{auth}` | Account → Error; Critical notification; fallback |
+| Rate limit | Structured hints first, versioned CLI fallback or Unknown | Cool the affected scope. Fixed waits. Otherwise re-evaluate authorized alternatives after reconciliation. |
+| Auth failure | Confirmed authentication error | Disable the affected route and notify the owner. Never copy credentials. |
 | Budget hit | Usage roll-up crosses budget | Policy `budget.exceed` |
-| Stall | No events for `agents.stallTimeout` (default 10 min) | Nudge → restart from checkpoint → Failed |
+| Stall | Task-specific progress timeout | Diagnose, bound repair attempts and transfer or escalate |
 | Runner offline | Heartbeat lost 60 s | Run → Paused; may continue on another runner from checkpoint |
 
-Fallback picks the next **Active** account in the profile chain. For Reviewer, it skips providers equal to the Builder's provider unless none remain.
+Filter candidates by permission, capability, remaining budget, user routing mode and reviewer independence before ranking. Wait or escalate when no eligible reviewer exists. Reconcile uncertain operations before any retry.
 
 ## 7. Usage & credits
 
 | Account kind | Consumed | Remaining |
 |---|---|---|
-| API key | Exact: tokens × price table per model | Exact against your budget |
-| Subscription | Exact tokens/cost-equivalent from agent output and local logs | **Estimated**: learned from observed limit events and reset windows; shown with "≈" and a confidence hint |
+| API key | Confirmed receipt or versioned estimate | Ledger balance after reservations and uncertainty |
+| Subscription | Reported allowance and separate estimated API equivalent | Reported reset, labeled estimate with confidence or Unknown |
 
-Adapters report usage as `usage` events, each the usage since the previous one (one `UsageRecord` each), so a run's usage is their sum. Usage is attached to every run and rolled up per task, project, workspace, profile, provider account and day. The price table will live in `packages/contracts/src/pricing.ts`, updated by a scheduled check; it is not built yet (see *As built* below).
+Normalize counters into idempotent usage deltas. Preserve raw provenance, price revision and separate cache reads and creation. Aggregate by attempt, task, project, workspace, profile, connection and day under [AI accounting](diwan/ai-economics.md).
 
 **As built (DIW-114).** The server keeps one `usage_records` row per `usage` event (its time, account, tokens and cost in micro-dollars) and one `limit_events` row per `rate_limited`, written with the event (its time is the event's, on the runner's clock: a machine whose clock is off moves usage near midnight into the next or previous day). A cost is one of three things, and every surface says which: **exact** (`exact: true`, billed per token by an API key), an **estimate** (`exact: false`, a subscription's cost-equivalent, shown with ≈), or **no price** (`costUsd: null`; Codex today, whose events carry no model, so there is nothing to price; the tokens are still counted and shown). A run with no usage yet shows that, not $0.00. A signed-in CLI (`localCli`) counts as an API account when its latest usage was exact and as a subscription otherwise. A subscription's remaining is always shown with ≈: from a learned `LimitEstimate` when there is one (“≈ 58% left in the last 5 hours · learned from 6 limits”), otherwise as “≈ Remaining: not known yet” with how many limits it has reached. Runners before DIW-114 sent Codex usage as `costUsd: 0, exact: false`; the server reads that as no price too. Learning the estimates (and Cooling) is DIW-213; the price table and the model in `usage` events are a follow-up, [DIW-885](15-roadmap-and-tasks.md#found-by-the-phase-1-realignment-12-november-2026) (until then nothing is priced by the server).
 
@@ -138,9 +163,9 @@ Adapters report usage as `usage` events, each the usage since the previous one (
 
 ## 8. Concurrency & isolation
 
-- One worktree per task under `~/Diwan/.diwan/worktrees/<project>/<KEY>-<slug>`, one branch per task (`diwan/AJR-142-cancel-booking`); the main clone at `~/Diwan/<Workspace>/<project>` is never written by agents.
+- Each Git writing attempt gets an independent worktree under `.diwan/worktrees/<project>/<repo>/<attempt>`. Protect the user checkout and shared metadata.
 - Two runs never write the same branch at the same time.
-- Dispatcher avoids parallel tasks whose declared paths overlap (Planner declares expected paths; conflicts → sequential).
+- Dispatcher compares planned and actual overlap. Coordinate independent edits and serialize exclusive changes.
 - Each provider account has a max-concurrency setting (subscriptions often allow few parallel sessions).
 
 ## 9. Working styles and offline intelligence

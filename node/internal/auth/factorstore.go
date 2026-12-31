@@ -151,11 +151,11 @@ func replaceRecoveryCodes(ctx context.Context, x Executor, userID string, hashes
 	return nil
 }
 
-// The anonymous sign-in challenge budget (apps/server/src/auth/store.ts): at most 60 issued in
+// The anonymous sign-in challenge budget allows at most 60 challenges in
 // any minute across every copy of the node, checked and written under one transaction lock;
 // used challenges still count until the minute passes.
 const (
-	challengeLock       = 0x64697763 // "diwc", the TypeScript server's key
+	challengeLock       = 0x64697763 // "diwc"
 	challengeWindow     = time.Minute
 	challengesPerWindow = 60
 )

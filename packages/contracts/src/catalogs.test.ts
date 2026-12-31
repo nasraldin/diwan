@@ -48,7 +48,7 @@ describe("action catalog (docs/07 §4)", () => {
     ["assistant.run_command", "ask", false],
     ["language.change", "ask", true],
   ] as const)("%s defaults to %s (locked at Global: %s)", (id, mode, lockedAtGlobal) => {
-    expect(defaultForAction(id)).toEqual({ mode, lockedAtGlobal });
+    expect(defaultForAction(id, { onDefaultBranch: false })).toEqual({ mode, lockedAtGlobal });
   });
 
   it("asks and locks merges into the default branch", () => {
@@ -73,9 +73,10 @@ describe("action catalog (docs/07 §4)", () => {
     expect(typed).toEqual(["repo.delete"]);
   });
 
-  it("puts a floor of Ask, locked at Global, only on policy and text changes", () => {
+  it("puts a floor of Ask, locked at Global, on production, policy and text changes", () => {
     const floored = actionCatalog.filter((entry) => entry.minimumMode !== undefined);
     expect(floored.map((entry) => [entry.id, entry.minimumMode, entry.lockedAtGlobal])).toEqual([
+      ["deploy.production", "ask", true],
       ["policy.change", "ask", true],
       ["language.change", "ask", true],
     ]);

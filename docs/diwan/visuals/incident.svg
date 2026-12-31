@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 557" role="img" aria-labelledby="title note">
+<title id="title">02:14   /   A tool requests a private file</title>
+<desc id="note">Example incident  /  Stop the affected action and preserve independent work.</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="557" rx="20"/>
+<text x="450" y="40" class="big" text-anchor="middle">02:14   /   A tool requests a private file</text>
+<text x="450" y="68" class="small" text-anchor="middle">Example incident  /  Stop the affected action and preserve independent work.</text>
+<rect x="45" y="92" width="810" height="68" rx="13" class="r"/>
+<text x="450" y="120" class="bold" text-anchor="middle">01   Deny access</text>
+<text x="450" y="143" class="small" text-anchor="middle">Local owner policy blocks the request before the read.</text>
+<path d="M450 160v18"/>
+<rect x="45" y="178" width="810" height="68" rx="13" class="r"/>
+<text x="450" y="206" class="bold" text-anchor="middle">02   Contain</text>
+<text x="450" y="229" class="small" text-anchor="middle">Quarantine the session and revoke its temporary authority.</text>
+<path d="M450 246v18"/>
+<rect x="45" y="264" width="810" height="68" rx="13" class="p"/>
+<text x="450" y="292" class="bold" text-anchor="middle">03   Check the evidence</text>
+<text x="450" y="315" class="small" text-anchor="middle">Verify checkpoint 28 and reconcile outstanding effects.</text>
+<path d="M450 332v18"/>
+<rect x="45" y="350" width="810" height="68" rx="13" class="b"/>
+<text x="450" y="378" class="bold" text-anchor="middle">04   Rebuild</text>
+<text x="450" y="401" class="small" text-anchor="middle">Use a clean context and separately authorized server sandbox.</text>
+<path d="M450 418v18"/>
+<rect x="45" y="436" width="810" height="68" rx="13" class="a"/>
+<text x="450" y="464" class="bold" text-anchor="middle">05   Resume safely</text>
+<text x="450" y="487" class="small" text-anchor="middle">Issue a fresh lease. Check the next output independently.</text>
+<text x="450" y="531" class="small" text-anchor="middle">If exposure is uncertain, escalate and hold the affected branch.</text>
+</svg>

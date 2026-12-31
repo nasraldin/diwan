@@ -1,5 +1,19 @@
 # 18 · Diwan Assistant · مساعد ديوان
 
+[Project architecture](diwan/project-operations.md) · Keep suggested backlog additions separate from approved scope.
+
+[Session architecture](diwan/session-chat.md) · Preserve branch provenance when extracting decisions.
+
+[Workspace architecture](diwan/ui-packages.md) · Offer private preview and explicit installation from chat.
+
+[Assistant routing and fixed-model behavior](diwan/ai-routing.md) · ADR-0040
+
+The Assistant can explain [journaled decisions](diwan/controls.md) and propose a plan amendment. It submits the same authenticated commands as other clients and cannot approve its own proposals.
+
+The [AI Configuration Assistant](diwan/setup.md#six-configuration-features) may explain resource usage and propose a reversible configuration diff. Validate it with the normal planner. Never let a suggestion install a component, change a grant or disclose a secret on its own.
+
+The Assistant may propose [workspace redesigns](diwan/workspaces.md), explain blockers and request [supervisor intervention](diwan/teams.md). Commands always pass through the same authorization boundary. Assistant access does not expose personal memory.
+
 > **Product scope:** the Assistant, local-model support, routing and basic mode belong to Community. This feature remains planned. [ADR-0016](adr/0016-community-and-enterprise.md) broadens its audience to teams; future queries and actions must use the caller’s project membership and authority, not assume that every caller is the installation owner.
 
 The Assistant is Diwan's own agent — the one you talk to. It is the user-facing side of the **Manager** role ([06](06-agents-and-providers.md)).
@@ -46,22 +60,22 @@ Language: replies in the language of the user's message (Arabic or English); UI 
 ## 4. Providers, routing and fallback
 
 ### 4.1 Profile
-`Assistant` is a built-in agent profile with its own provider chain, budget and instructions (Agents → Profiles → Assistant). Default chain: **Claude → Codex → Gemini → (optional local model)**.
+`Assistant` has a scoped candidate set, budget and instructions. Balanced is the default with no hardcoded provider order.
 
 ### 4.2 Implicit local CLI sessions
-Before any account is added (first run), a signed-in agent CLI detected on a runner (Claude Code, Codex) is registered as an implicit account `local:<tool>@<machine>`. The Assistant can use it immediately; usage is tracked like any account. It can be converted to a named account in C3.
+Register detected signed-in CLIs as local candidates only. Check current consent, purpose, capabilities and entitlement before any use. Do not copy the session.
 
 ### 4.3 Per-message routing
 For every user message:
 
-1. **Classify** the request (cheap heuristic + tiny model when available): `quick` (status, lookup, simple command) or `deep` (planning, review, analysis, long explanation). User can force with "think deeply" or the ⚡/🧠 toggle.
-2. **Pick tier**: `quick` → fast/cheap model of the chosen provider; `deep` → strongest available model.
-3. **Pick account**: first account in the chain that is **Active**, under the Assistant budget, and has capacity. Skip Cooling/Exhausted/Error accounts.
-4. **Call**; on `rate_limited`/error mid-answer → mark account, retry the same turn on the next account (transparent to the user; partial output discarded).
+1. Classify in Rust and handle deterministic commands natively. Quick or deep indicates requested effort only.
+2. Filter for authorization, quality, independence, tools and context. Apply Local Only even on retries.
+3. Rank eligible routes under the selected mode and reserve budget and quota. Fixed waits if unavailable.
+4. On interruption preserve confirmed output and reconcile effects and costs. Apply [bounded recovery](diwan/ai-economics.md) before any authorized alternative.
 5. **Record** usage and show "answered by {provider}" under the message.
 
 ### 4.4 Conversation continuity
-Conversations are stored in Diwan (`AssistantConversation`, `AssistantMessage`). Each turn sends the needed history and tool results to whichever provider answers. Switching providers between or within turns keeps the conversation intact; the UI shows a subtle note: *"answered by Codex · Claude back at 14:00"*.
+Diwan owns conversations and revisions. Rebuild only authorized evidence for the destination and show route changes, provisional output and confirmed recovery state.
 
 ### 4.5 Basic mode (no AI available)
 If no account can answer (all cooling/exhausted/offline), the Assistant switches to **basic mode** and says so in a banner. Basic mode is deterministic:

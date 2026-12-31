@@ -1,4 +1,4 @@
-// The devices signed in to the node (DIW-958): apps/server/src/routes/devices.ts.
+// Signed-in devices and session revocation.
 syntax = "proto3";
 
 package app.devices.v1;

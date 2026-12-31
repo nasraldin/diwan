@@ -80,14 +80,14 @@ export function choose({ platform, arch }, options) {
 
 /**
  * The prepared VM image's key: it changes when what the image caches would change (Node.js,
- * pnpm, the lockfile, the vendored programs) or the base VM does.
+ * pnpm, the lockfile, the Go modules) or the base VM does.
  */
 export function imageKey({
   base,
   nvmrc,
   packageManager,
   lockfile,
-  vendorManifest,
+  goSum,
   recipe,
   installTools,
   warmCaches,
@@ -98,7 +98,7 @@ export function imageKey({
     nvmrc.trim(),
     packageManager,
     lockfile,
-    vendorManifest,
+    goSum,
     recipe,
     installTools,
     warmCaches,

@@ -1,4 +1,4 @@
-// Package usage is the Usage view (S08; apps/server/src/usage, DIW-966): tokens and cost in the
+// Package usage reports tokens and cost in the
 // owner's day, by provider account, with the runs that cost the most. Every figure comes from
 // usage_records, so the totals, accounts and runs add up.
 package usage

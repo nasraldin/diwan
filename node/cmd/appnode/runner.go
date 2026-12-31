@@ -31,7 +31,7 @@ const stopTimeout = 30 * time.Second
 // `runner start` keeps it connected, running what the server sends.
 func runnerCommand(ctx context.Context, args []string, stdout io.Writer) error {
 	if len(args) == 0 {
-		return usageError{errors.New("runner needs enroll or start")}
+		return usageError{errors.New("expected enroll, start or attach")}
 	}
 	switch args[0] {
 	case "attach":
@@ -41,7 +41,7 @@ func runnerCommand(ctx context.Context, args []string, stdout io.Writer) error {
 	case "start":
 		return runnerStart(ctx, args[1:], os.Stderr)
 	}
-	return usageError{fmt.Errorf("runner: unknown command %q", args[0])}
+	return usageError{fmt.Errorf("unknown command %q", args[0])}
 }
 
 func runnerEnroll(ctx context.Context, args []string, stdout io.Writer) error {
@@ -75,6 +75,7 @@ func runnerEnroll(ctx context.Context, args []string, stdout io.Writer) error {
 func runnerStart(ctx context.Context, args []string, logs io.Writer) error {
 	fs := flag.NewFlagSet("runner start", flag.ContinueOnError)
 	homeFolder := fs.String("home", "", "the home folder (~/Diwan by default)")
+	authorizer := fs.String("authorize-run", os.Getenv("DIWAN_RUN_AUTHORIZER"), "absolute path of the device owner's per-attempt authorization program")
 	localNode := fs.Bool("local-node", false, "use the installed node socket for the runner channel")
 	concurrency := fs.Int("max-concurrency", 0, "how many runs at once (2 by default)")
 	level := fs.String("log-level", "info", "debug, info, warn or error")
@@ -88,28 +89,31 @@ func runnerStart(ctx context.Context, args []string, logs io.Writer) error {
 	if *concurrency < 0 {
 		return usageError{errors.New("--max-concurrency must be a whole number of at least 1")}
 	}
+	if *authorizer != "" && !filepath.IsAbs(*authorizer) {
+		return usageError{errors.New("--authorize-run requires an absolute executable path")}
+	}
 	var dial wsclient.DialContext
 	if *localNode {
 		in, err := service.Here()
 		if err != nil {
 			return err
 		}
-		cfg, err := service.ReadConfig(in.Paths.ConfigFile())
+		cfg, err := in.Paths.StartupConfig("")
 		if err != nil {
 			return err
 		}
 		dial = desktopDial(cfg)
 	}
-	return runMachine(ctx, *homeFolder, *concurrency, slog.New(slog.NewTextHandler(logs, &slog.HandlerOptions{Level: logLevel})), dial)
+	return runMachine(ctx, *homeFolder, *concurrency, slog.New(slog.NewTextHandler(logs, &slog.HandlerOptions{Level: logLevel})), dial, *authorizer)
 }
 
-func runMachine(ctx context.Context, dir string, concurrency int, logger *slog.Logger, dial wsclient.DialContext) error {
+func runMachine(ctx context.Context, dir string, concurrency int, logger *slog.Logger, dial wsclient.DialContext, authorizer string) error {
 	environ := os.Environ
 	if dial != nil && runtime.GOOS != "windows" {
 		environ = desktopAgentEnvironment
 	}
 	daemon, err := runner.Start(ctx, runner.Options{
-		Version: version, Home: dir, MaxConcurrency: concurrency, DialContext: dial,
+		AuthorizerPath: authorizer, Version: version, Home: dir, MaxConcurrency: concurrency, DialContext: dial,
 		Scan:   scan.Scanner(scan.Options{Env: environ()}),
 		Logger: logger,
 		Runs: func(env runner.RunsEnv) (runner.Runs, error) {

@@ -9,7 +9,7 @@ const files = {
   helper: `${app}/Contents/Frameworks/Diwan Helper (Renderer).app`,
   framework: `${app}/Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework`,
   crashpad: `${app}/Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler`,
-  node: `${resources}/appnode`,
+  node: `${resources}/diwan`,
 };
 
 describe("entitlementsFor", () => {

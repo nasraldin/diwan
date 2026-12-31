@@ -2,7 +2,9 @@
 
 > **Status:** adopted 11 November 2026 (PR #49). For people and agents alike, whatever tool they use. Code, git, i18n and test conventions stay in [16](../16-conventions.md); security rules are in [secure development](secure-development.md); how documents, diagrams and tasks are written is in [documentation standards](documentation-standards.md). This page sets the quality bar and the shape of a change.
 
-Diwan is in its foundation stage: nothing is released, so a wrong plan, task or design is corrected, not preserved. That freedom is for making the foundation right. It is not for building things nobody asked for.
+Diwan has beta releases. Correct wrong assumptions at their source and remove superseded implementations. Require an actual consumer before adding an abstraction.
+
+[Engineering Excellence & Zero Technical Debt](quality.md) applies to every change. Review the automated checks and record evidence for the decisions that require human judgment.
 
 ## 1. Principles
 
@@ -20,10 +22,12 @@ Build the smallest correct thing that meets the approved requirement, its securi
 - **Look first.** Before writing code, search the workspace for a utility, package, component or pattern that already does the job, and use it.
 - **Simple over clever.** Prefer plain, explicit code to metaprogramming, and a function to a framework. Do not add a pattern because it is popular.
 - **Only what is approved.** No speculative features, unused extension points, plugin systems, provider abstractions or configuration options without a requirement that needs them today. No optimisation, cache or scaling work without a measurement that calls for it.
-- **Approved foundations are not optional.** PostgreSQL, Temporal, isolated execution, self-hosting and offline use are accepted decisions ([ADRs](../adr/README.md)). "Simpler" never means replacing one with a stand-in, and a temporary substitute needs the maintainer's explicit approval.
+- **Approved foundations.** Preserve self-hosting, isolation and durable recovery. Follow [ADR-0033](../adr/0033-diwan.md) for storage, workflow evaluation and migration. Apply [ADR-0034](../adr/0034-knowledge-graph.md) to graph work from the first slice and [ADR-0035](../adr/0035-installation-presets.md) to installation, activation and migration.
+- **Project supervision.** Apply [ADR-0036](../adr/0036-supervision.md). Verify stale-leader rejection, reservation races, ambiguous receipts and independent acceptance before enabling autonomous work.
+- **Security boundary.** Apply [ADR-0037](../adr/0037-security.md). Require evidence for the exact provider, platform, isolation restrictions and lifecycle, including stop, revocation and cleanup.
 - **Repeat before you abstract.** Share a rule when it is truly one rule (validation, authorisation, a state transition). Two pieces of code that merely look alike stay separate: a little repetition costs less than a wrong shared abstraction.
 - **Clear ownership.** One module owns one responsibility and states its dependencies. Keep domain logic, orchestration, infrastructure, persistence, API contracts, UI and security enforcement apart ([03](../03-architecture.md)). Do not split a module into interfaces, factories and adapters that have one implementation, and do not add a service without an isolation, deployment or ownership reason.
-- **No compatibility layers for unreleased code.** Nothing is released, so change an internal interface and its callers together. Contracts that other components depend on (`packages/contracts`, the runner channel, the event log) change only when the task says so.
+- **Clean internal cutovers.** Change the interface, its callers and tests together. Reject obsolete peers, preserve source data and follow the [cutover contract](../adr/0062-clean-cutover.md#cutover-contract). Document each external support obligation explicitly.
 
 ### Before adding a dependency, package, service or layer
 
@@ -49,7 +53,7 @@ The rules in [16 §3–§6](../16-conventions.md#3-code) apply. In addition:
 
 ## 4. User interface
 
-Use only the components and tokens in `packages/ui` and `packages/tokens`, which mirror the Figma library ([12](../12-design-system-and-brand.md), [16 §4](../16-conventions.md#4-ui--i18n)). Every screen has its loading, empty, error and success states ([10 §5](../10-ux-and-information-architecture.md)), works by keyboard with visible focus, and ships in English (left to right) and Arabic (right to left), light and dark. Keep motion and decoration to what the design system defines; do not invent a layout the screen spec does not describe.
+Apply the [workspace contract](../diwan/workspaces.md). Keep commands, selection and drafts independent of layouts. Test loading, empty, error, offline, blocked and success states with keyboard, visible focus, English and Arabic, light and dark. Compare behavior across styles and restore a known good layout on failure.
 
 ## 5. Tests
 

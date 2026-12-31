@@ -1,5 +1,7 @@
 # S07 · Agents, providers & runners · الوكلاء
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 **Purpose:** see who is working, on what, through which account and machine; manage profiles and accounts.
 
 ## Tabs
@@ -32,7 +34,7 @@ Decisions:
 - **One primary action per tab:** *Create profile* on Profiles, *Add account* on Accounts. Live and Runners have none.
 - **Status labels.** Account status uses the Status Badge glossary labels. A rejected key shows *Failed* (rose), with the reason in `text/danger`.
 - **Usage bar by state.** A cooling account's bar uses `text/warning`. Failed and Disabled accounts hide the bar and show only the reason.
-- **Agent chip avatar.** The avatar shows the first provider in the profile's chain.
+- **Agent chip avatar.** Use persistent agent identity. Show the selected provider separately as a replaceable route.
 - **Registry Item** was restyled while building the editor ([12 §9](../12-design-system-and-brand.md) #18).
 
 

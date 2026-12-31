@@ -26,10 +26,8 @@ import (
 	"node/internal/workspaces"
 )
 
-// serveExternal is `appnode serve --external`: the Compose API. PostgreSQL is the one Compose
-// starts (DATABASE_URL); this process does not start another. The desktop's JSON routes are
-// served beside Connect so the current desktop can create an owner and sign in (DIW-976
-// replaces that client).
+// serveExternal is `diwan serve --external`: the Compose API. PostgreSQL is the one Compose
+// starts (DATABASE_URL); this process does not start another.
 func serveExternal(ctx context.Context) error {
 	cfg, err := externalConfigFromEnv()
 	if err != nil {
@@ -68,9 +66,16 @@ type externalConfig struct {
 }
 
 func externalConfigFromEnv() (externalConfig, error) {
-	for _, variable := range os.Environ() {
-		if strings.HasPrefix(variable, "DIWAN_") {
-			return externalConfig{}, errors.New("rename the old DIWAN_ environment variables to APP_ (see .env.example)")
+	// Reject only retired server options. Desktop and service variables share
+	// this process environment but are not settings for the external server.
+	for _, key := range []string{"HOST", "PORT", "LOG_LEVEL", "SECRET_KEY_FILE", "RP_ID", "RP_ORIGINS", "ALLOWED_HOSTS", "ALLOWED_ORIGINS"} {
+		if _, present := os.LookupEnv("DIWAN_" + key); present {
+			return externalConfig{}, fmt.Errorf("unsupported server setting DIWAN_%s. Use APP_%s", key, key)
+		}
+	}
+	for _, setting := range []string{"APP_TRUSTED_PROXY_ADDRESSES", "DIWAN_TRUSTED_PROXY_ADDRESSES"} {
+		if _, present := os.LookupEnv(setting); present {
+			return externalConfig{}, fmt.Errorf("unsupported server setting %s", setting)
 		}
 	}
 	dsn := os.Getenv("DATABASE_URL")
@@ -179,7 +184,7 @@ func composeHandler(ctx context.Context, pool *pgxpool.Pool, cfg externalConfig,
 		return nil, nil, err
 	}
 	svc := &auth.Service{DB: pool, Sessions: sessions, Events: api.AuthEvents{Log: eventLog}, SecondFactors: factors}
-	runnerServer, runService := api.AssembleRuns(pool, svc, eventLog, nil)
+	runnerServer, runService := api.AssembleRuns(pool, eventLog, nil)
 	hub := runnerServer.Hub
 	if err := hub.Start(ctx); err != nil {
 		return nil, nil, err
@@ -200,10 +205,9 @@ func composeHandler(ctx context.Context, pool *pgxpool.Pool, cfg externalConfig,
 			Runner:     runnerServer,
 			Runs:       runService,
 		},
-		Authn:          api.NewAuthenticator(svc),
-		Guard:          api.GuardOptions{Listen: cfg.addr, AllowedHosts: cfg.hosts, AllowedOrigins: cfg.origins},
-		ContractRoutes: true,
-		Limits:         api.DefaultLimits(time.Now),
+		Authn:  api.NewAuthenticator(svc),
+		Guard:  api.GuardOptions{Listen: cfg.addr, AllowedHosts: cfg.hosts, AllowedOrigins: cfg.origins},
+		Limits: api.DefaultLimits(time.Now),
 	})
 	return handler, hub.Stop, nil
 }

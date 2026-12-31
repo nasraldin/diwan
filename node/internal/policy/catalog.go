@@ -62,7 +62,7 @@ var ActionCatalog = []ActionCatalogEntry{
 	entry("git.pr.open", ModeNotify, RiskLow, nil),
 	entry("git.merge", ModeNotify, RiskMedium, mergeDefaultBranch),
 	entry("deploy.staging", ModeNotify, RiskMedium, nil),
-	entry("deploy.production", ModeAsk, RiskHigh, locked),
+	entry("deploy.production", ModeAsk, RiskHigh, floorAsk),
 	entry("secrets.read", ModeOff, RiskHigh, locked),
 	entry("policy.change", ModeAsk, RiskHigh, floorAsk),
 	entry("task.create", ModeNotify, RiskLow, nil),

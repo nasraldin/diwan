@@ -6,25 +6,42 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"strconv"
+	"strings"
+	"time"
 
 	"google.golang.org/protobuf/reflect/protoreflect"
 
-	"node/internal/supervisor/service"
+	"node/internal/brand"
+	"node/internal/local"
 )
 
-const usageText = `Usage: appnode <command>
+//go:generate node ../../../scripts/go/brand.mjs
 
-  version                    print the version
+// ExecutableName identifies the program in help and diagnostics.
+const ExecutableName = brand.ExecutableName
+
+const usageText = "Usage: " + ExecutableName + ` <command>
+
+  help, -h, --help           show this help
+  version, -v, --version     print the version
   serve [--config <file>]    run the node (what the service runs)
+  serve --external           run the Compose API (DATABASE_URL, the published port)
+  healthcheck                exit 0 when GET /v1/health on this machine is 200
+  runner enroll --server <url> --token <dwe_…> [--home <folder>] [--name <name>] [--key-store keychain|file]
+                             register this machine as a runner of a server
+  runner start [--home <folder>] [--authorize-run <absolute-path>] [--max-concurrency <n>] [--log-level <level>]
+                             keep this machine connected and run what the server sends
   runner attach --server <url> --home <folder>
                              connect the local runner using an enrollment token on standard input
   configure-desktop --port <n> --rp-id <host> --origin <url>
                              configure an installed node for this desktop
   install [--bundle <dir>] [--port <n>] [--rp-id <host>] [--origin <url>]
                              install the node as this system's service and start it
-  upgrade <program>          replace the installed program, keeping the data
+  upgrade <program>          replace the installed program, keeping the data; the previous one
+                             comes back when the new one does not start
   uninstall [--purge]        remove the service and the program; --purge removes the data too
   mcp [--addr <url>] [--token <access>]
                              serve each API method as an MCP tool on standard input and output
@@ -36,8 +53,8 @@ Offline (work with the node stopped):
 
 API (one command per schema method; --json required for script output):
   <service.method> [--addr <url>] [--token <access>] [--input <json|->] --json
-                             call the method; input defaults to {}; token from
-                             APP_ACCESS_TOKEN when omitted
+                             call the installed node over its socket or pipe unless --addr
+                             is given; input defaults to {}; token from APP_ACCESS_TOKEN
 `
 
 // Usage is the full command help.
@@ -48,10 +65,6 @@ type Env struct {
 	Stdout, Stderr io.Writer
 	// Installation overrides service.Here for tests; nil uses the real one.
 	Installation *Installation
-	// BaseURL overrides the node's address for method commands (tests).
-	BaseURL string
-	// LookupAddr finds the node's HTTP origin when BaseURL is empty.
-	LookupAddr func(ctx context.Context) (string, error)
 }
 
 // Run executes one CLI invocation of an offline or method command. Packaging commands
@@ -188,19 +201,16 @@ func runMethod(ctx context.Context, name string, m protoreflect.MethodDescriptor
 	if !*asJSON {
 		return usageFail(env, name, usageError{fmt.Errorf("--json is required (script output must validate against the schema)")})
 	}
-	base := firstNonEmpty(env.BaseURL, *addr)
-	if base == "" {
-		var err error
-		base, err = lookupAddr(ctx, env)
-		if err != nil {
-			return fail(env, name, err)
-		}
+	base, client, err := NodeEndpoint(*addr, env.Installation)
+	if err != nil {
+		return fail(env, name, err)
 	}
+	defer client.CloseIdleConnections()
 	body, err := readInput(*input)
 	if err != nil {
 		return fail(env, name, err)
 	}
-	raw, err := Call(ctx, m, CallOptions{BaseURL: base, Token: *token, Input: body})
+	raw, err := Call(ctx, m, CallOptions{BaseURL: base, HTTP: client, Token: *token, Input: body})
 	if err != nil {
 		return fail(env, name, err)
 	}
@@ -210,19 +220,29 @@ func runMethod(ctx context.Context, name string, m protoreflect.MethodDescriptor
 	return 0
 }
 
-func lookupAddr(ctx context.Context, env Env) (string, error) {
-	if env.LookupAddr != nil {
-		return env.LookupAddr(ctx)
+// NodeEndpoint connects both CLI and MCP to the installed local socket or pipe.
+// Only an explicit --addr selects a network origin.
+func NodeEndpoint(addr string, in *Installation) (string, *http.Client, error) {
+	const timeout = 30 * time.Second
+	if addr = strings.TrimSpace(addr); addr != "" {
+		return strings.TrimRight(addr, "/"), &http.Client{Timeout: timeout}, nil
 	}
-	inst, err := installation(env.Installation)
+	inst, err := installation(in)
 	if err != nil {
-		return "", err
+		return "", nil, err
 	}
-	cfg, err := service.ReadConfig(inst.Paths.ConfigFile())
+	cfg, err := inst.Paths.StartupConfig("")
+	if errors.Is(err, os.ErrNotExist) {
+		return "", nil, errors.New("no local node configuration found (pass --addr or install the node)")
+	}
 	if err != nil {
-		return "", err
+		return "", nil, err
 	}
-	return "http://" + cfg.Listen, nil
+	endpoint, err := local.Parse(cfg.Local)
+	if err != nil {
+		return "", nil, err
+	}
+	return local.BaseURL(), local.Client(endpoint, timeout), nil
 }
 
 func readInput(flag string) ([]byte, error) {
@@ -236,24 +256,17 @@ func readInput(flag string) ([]byte, error) {
 	}
 }
 
-func firstNonEmpty(a, b string) string {
-	if a != "" {
-		return a
-	}
-	return b
-}
-
 func usageFail(env Env, cmd string, err error) int {
 	var u usageError
 	if errors.As(err, &u) {
-		_, _ = fmt.Fprintf(env.Stderr, "appnode %s: %v\n\n%s", cmd, u.err, usageText)
+		_, _ = fmt.Fprintf(env.Stderr, ExecutableName+" %s: %v\n\n%s", cmd, u.err, usageText)
 	} else {
-		_, _ = fmt.Fprintf(env.Stderr, "appnode %s: %v\n\n%s", cmd, err, usageText)
+		_, _ = fmt.Fprintf(env.Stderr, ExecutableName+" %s: %v\n\n%s", cmd, err, usageText)
 	}
 	return 2
 }
 
 func fail(env Env, cmd string, err error) int {
-	_, _ = fmt.Fprintf(env.Stderr, "appnode %s: %v\n", cmd, err)
+	_, _ = fmt.Fprintf(env.Stderr, ExecutableName+" %s: %v\n", cmd, err)
 	return 1
 }

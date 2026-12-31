@@ -1,5 +1,7 @@
 # S16 · Assistant · المساعد
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 **Purpose:** ask Diwan anything and act through conversation. Behaviour: [18 · Diwan Assistant](../18-diwan-assistant.md).
 
 ## Desktop / web panel

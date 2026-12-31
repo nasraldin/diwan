@@ -288,6 +288,34 @@ func streamCase5(t *testing.T) {
 	}
 }
 
+func TestSessionExpiryDuringContinuousLiveEvents(t *testing.T) {
+	e := newEventNode(t)
+	token := e.signUpOwner(t).GetTokens().GetAccessToken()
+	r := e.open(t, token, 0)
+	r.eventsUntilCaughtUp(t)
+	e.appendDevices(t, 1, "first")
+	r.liveEvents(t, 1)
+	e.clock.Advance(400 * 24 * time.Hour)
+	// Keep writing faster than the heartbeat. Expiration must still close
+	// the stream even when its event log never has a quiet interval.
+	writes := time.NewTicker(testHeartbeat / 10)
+	defer writes.Stop()
+	deadline := time.After(5 * testHeartbeat)
+	for {
+		select {
+		case <-writes.C:
+			e.appendDevices(t, 1, "busy")
+		case err := <-r.done:
+			if codeOf(err) != CodeUnauthorized {
+				t.Fatalf("expected expired session, got %v", err)
+			}
+			return
+		case <-deadline:
+			t.Fatal("events kept an expired session alive")
+		}
+	}
+}
+
 func TestACursorPastTheEndOfTheLog(t *testing.T) {
 	t.Run("is refused before the stream starts with cursor_ahead", func(t *testing.T) {
 		e := newEventNode(t)

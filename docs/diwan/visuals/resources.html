@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diwan · Resource lab</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:light dark;--bg:light-dark(#eef3f6,#0d131c);--card:light-dark(white,#161e29);--fg:light-dark(#192839,#f0f5fa);--sub:light-dark(#475b71,#b1bdcf);--line:light-dark(#ccd7e0,#354354);--accent:light-dark(#006a60,#67dcc2);--hint:light-dark(#e4f6f1,#123932)}
+body{margin:auto;max-width:980px;padding:24px 16px 70px;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+header,nav,.row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+strong{color:var(--accent)}h1{font-size:clamp(26px,4vw,36px);margin:28px 0 2px;letter-spacing:-.4px} h2{margin:0 0 14px;font-size:20px}p,small{color:var(--sub);margin:5px 0 12px}
+section{margin-top:16px;padding:clamp(16px,3vw,26px);background:var(--card);border:1px solid var(--line);border-radius:18px}
+button,input,select{font:inherit;color:inherit;accent-color:var(--accent);min-width:0}
+button,select{border:1px solid var(--line);border-radius:10px;padding:9px 13px;background:var(--card);cursor:pointer}
+button[aria-pressed=true],button:hover{background:var(--hint);border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+.inputs,.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:16px;margin:18px 0}
+input[type=range],select{width:100%;margin:8px 0 0}
+label{display:block;color:var(--sub);font-size:14px}
+output{color:var(--fg);font-weight:650;font-variant-numeric:tabular-nums}
+.stats div{background:var(--bg);border-radius:12px;padding:14px}
+.stats output{font-size:26px;display:block}
+#profiles{display:flex;gap:7px;flex-wrap:wrap}
+#bar{display:flex;overflow:hidden;height:16px;border-radius:20px;background:var(--bg)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:10px 0}
+i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px}
+.note{padding:14px;background:var(--hint);border-radius:12px;color:var(--accent)}
+.device{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;padding:13px 0;border-block-end:1px solid var(--line);align-items:center;font-size:14px}
+.device span{min-width:0;overflow-wrap:anywhere}
+.device small{display:block;margin:0}
+#move{margin:14px 0}
+@media(max-width:540px){.device{font-size:12px;gap:4px}header{font-size:14px}.stats{grid-template-columns:1fr 1fr}.stats div:last-child{grid-column:span 2}.stats output{font-size:19px}}
+</style>
+<header><strong>DIWAN / ديوان</strong><nav><button id="lang">العربية</button><button id="theme" data-ar="المظهر">Theme</button><button id="reset" data-ar="إعادة ضبط">Reset</button></nav></header>
+<h1 data-ar="تخطيط موارد ديوان">Resource planner</h1>
+<p data-ar="محاكاة تعليمية ببيانات افتراضية. لا تتصل بأي جهاز ولا تغيّر إعداداتك.">Illustrative inputs only. No devices connected or settings changed.</p>
+<section>
+<h2 data-ar="١ · اختار وضع الأداء">01 · Choose a performance profile</h2>
+<div id="profiles"></div><p id="description"></p>
+<div class="inputs">
+<label><span data-ar="حصة المعالج">CPU share</span> <output id="cpul"></output><input id="cpu" type="range" min="5" max="95" step="5"></label>
+<label><span data-ar="حصة الذاكرة">Memory share</span> <output id="raml"></output><input id="ram" type="range" min="5" max="95" step="5"></label>
+</div>
+<small data-ar="التعديل اليدوي يختار الوضع المخصص. النسب أمثلة وليست حدودًا مفروضة.">Manual edits select Custom. Shares are examples, not enforced limits.</small>
+</section>
+<section>
+<h2 data-ar="٢ · كام وكيل يقدر يشتغل؟">02 · How many agents fit?</h2>
+<div class="inputs">
+<label><span data-ar="ذاكرة الجهاز">Host memory</span><select id="host"><option value="8">8 GiB</option><option value="16" selected>16 GiB</option><option value="32">32 GiB</option><option value="64">64 GiB</option><option value="128">128 GiB</option></select></label>
+<label><span data-ar="نوع المهمة">Task estimate</span><select id="job"><option value=".25">API · 256 MiB</option><option value="1" selected>Coding · 1 GiB</option><option value="2">Build · 2 GiB</option><option value="8">Local AI · 8 GiB</option></select></label>
+<label><span data-ar="التوازي المطلوب">Requested slots</span> <output id="slotsl"></output><input type="range" id="slots" min="1" max="32" value="8"></label>
+</div>
+<div class="stats" aria-live="polite">
+<div><small data-ar="ميزانية ديوان">Diwan budget</small><output id="budget"></output></div>
+<div><small data-ar="متاح للمهام">Available for tasks</small><output id="free"></output></div>
+<div><small data-ar="حسب الذاكرة فقط">Memory fit only</small><output id="fit"></output></div>
+</div>
+<div id="bar"></div><div class="legend" id="legend"></div>
+<p class="note" id="decision"></p>
+<small data-ar="نفترض نصف جيبيبايت للخدمات و١٥٪ من الميزانية للتعافي. القرار الفعلي يراعي المعالج والرسوميات والذروة والصلاحيات.">Assumes 0.5 GiB for services and 15% of budget for recovery. Actual placement also checks CPU, GPU, peak demand and grants.</small>
+</section>
+<section>
+<h2 data-ar="٣ · نقل شغل بوستة تحت الضغط">03 · Posta under pressure</h2>
+<p data-ar="مثال مستقل. نسب الاستهلاك لقطة قبل النقل.">Independent scenario. Load percentages describe the initial snapshot.</p>
+<div class="device"><span data-ar="الجهاز">Device</span><span>CPU</span><span>RAM</span><span data-ar="الوكلاء">Agents</span></div>
+<div class="device"><span>Nasr<small>macOS · 64 GiB</small></span><span>32%</span><span>44%</span><output>5</output></div>
+<div class="device"><span>Ahmed<small>Windows · 16 GiB</small></span><span>93%</span><span>94%</span><output id="ahmed"></output></div>
+<div class="device"><span>Build<small>Linux · 128 GiB</small></span><span>25%</span><span>28%</span><output id="build"></output></div>
+<p></p>
+<label><input type="checkbox" checked id="grant"> <span data-ar="مسموح بنقل المهمتين">Both tasks may leave the device</span></label>
+<label><input type="checkbox" checked id="room"> <span data-ar="السيرفر جاهز والعزل متحقق">Server capacity and isolation verified</span></label>
+<button id="move" data-ar="محاكاة نقل مهمتين">Simulate moving two tasks</button>
+<div class="note" id="status" role="status"></div>
+</section>
+<script>
+const $=id=>document.getElementById(id);
+const profiles=[
+["Eco",20,20,"Save energy and defer indexing.","توفير الطاقة وتأجيل الفهرسة."],
+["Quiet",30,30,"Defer noisy work during meetings.","تأجيل العمل الثقيل أثناء الاجتماعات."],
+["Adaptive",50,40,"Default. Follow pressure and protect input.","الافتراضي. يتكيف مع الضغط ويحافظ على استجابة الواجهة."],
+["Performance",75,65,"Favor throughput within owner limits.","زيادة الإنتاجية داخل حدود صاحب الجهاز."],
+["Dedicated",90,85,"Dedicated workers with emergency headroom.","أجهزة مخصصة مع احتياطي للطوارئ."],
+["Custom",null,null,"Adjust both shares manually.","تحديد حصتي المعالج والذاكرة يدويًا."]];
+let ar=false, profile=2, moved=false;
+const tr=(a,b)=>ar?b:a;
+document.querySelectorAll("[data-ar]").forEach(e=>e.dataset.en=e.textContent);
+function choose(i){
+ profile=i;
+ if(i!==5){$("cpu").value=profiles[i][1];$("ram").value=profiles[i][2]}
+ render()
+}
+profiles.forEach(([name],i)=>{const b=document.createElement("button");b.textContent=name;b.onclick=()=>choose(i);$("profiles").append(b)});
+function render(){
+ [...$("profiles").children].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===profile)));
+ $("description").textContent=profiles[profile][ar?4:3];
+ for(const id of ["cpu","ram","slots"])$(id+"l").textContent=$(id).value+(id==="slots"?"":"%");
+ const total=Number($("host").value),budget=total*$("ram").value/100,reserve=budget*.15,core=Math.min(.5,budget-reserve),free=Math.max(0,budget-core-reserve),slots=Number($("slots").value),per=Number($("job").value),fit=Math.min(slots,Math.floor(free/per));
+ $("budget").textContent=budget.toFixed(2)+" GiB";$("free").textContent=free.toFixed(2)+" GiB";$("fit").textContent=fit+" / "+slots;
+ $("bar").replaceChildren();$("legend").replaceChildren();
+ for(const [name,value,color] of [[tr("Outside budget","خارج الميزانية"),total-budget,"#8491a6"],[tr("Core","الخدمات"),core,"#9169e4"],[tr("Agents","الوكلاء"),fit*per,"#159c86"],[tr("Reserve","الاحتياطي"),reserve,"#e3a23d"],[tr("Unused","غير مستخدم"),free-fit*per,"#4983cc"]]){
+ const part=document.createElement("div"),label=document.createElement("span"),dot=document.createElement("i");
+ part.style.width=value/total*100+"%";part.style.background=dot.style.background=color;label.append(dot,name+" "+value.toFixed(2)+" GiB");$("bar").append(part);$("legend").append(label)}
+ $("decision").textContent=core<.5?tr("Insufficient core budget.","الميزانية لا تكفي للخدمات."):fit===slots?tr("All requested slots fit in memory.","الذاكرة تكفي للعدد المطلوب."):tr("Queue or reassign "+(slots-fit)+" tasks.","تأجيل أو إعادة توزيع "+(slots-fit)+" مهمة.");
+ $("ahmed").textContent=moved?"2":"4";$("build").textContent=moved?"10":"8";
+ $("move").disabled=moved||!$("grant").checked||!$("room").checked;
+ $("status").textContent=moved?tr("Two checkpoints verified. Prior writers fenced. Two tasks resumed. Measure load again.","تم التحقق من نقطتي حفظ ومنع التنفيذ المزدوج واستئناف المهمتين. أعد قياس الحمل."):!$("grant").checked?tr("Private work stays local. Continue unrelated work.","البيانات الخاصة تفضل محلية وباقي الشغل يكمل."):!$("room").checked?tr("Wait for a verified destination.","انتظر بيئة مناسبة ومتحقق منها."):tr("Stop new admissions on Ahmed’s device. Two tasks can move.","أوقف المهام الجديدة على جهاز أحمد. يمكن نقل مهمتين.");
+}
+for(const id of ["cpu","ram"])$(id).oninput=()=>choose(5);
+for(const id of ["slots","host","job"])$(id).oninput=render;
+for(const id of ["room","grant"])$(id).onchange=()=>{moved=false;render()};
+$("move").onclick=()=>{if(!$("move").disabled){moved=true;render()}};
+$("lang").onclick=()=>{ar=!ar;document.documentElement.dir=ar?"rtl":"ltr";document.documentElement.lang=ar?"ar":"en";$("lang").textContent=ar?"English":"العربية";document.querySelectorAll("[data-ar]").forEach(e=>e.textContent=e.dataset[ar?"ar":"en"]);render()};
+$("theme").onclick=()=>{document.documentElement.style.colorScheme=getComputedStyle(document.documentElement).colorScheme==="dark"?"light":getComputedStyle(document.documentElement).colorScheme==="light"?"dark":matchMedia("(prefers-color-scheme: dark)").matches?"light":"dark"};
+$("reset").onclick=()=>{$("host").value=16;$("job").value=1;$("slots").value=8;$("grant").checked=$("room").checked=true;moved=false;choose(2)};
+choose(2);
+</script>
+</html>

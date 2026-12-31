@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// TOTP as apps/server/src/auth/totp.ts does it: RFC 6238, HMAC-SHA-1, 6 digits, 30-second steps.
+// TOTP follows RFC 6238 with HMAC-SHA-1, 6 digits and 30-second steps.
 const (
 	totpPeriod    = 30 * time.Second
 	totpDigits    = 6
@@ -93,8 +93,7 @@ func OTPAuthURI(secretBase32, issuer, email string) string {
 		label, secretBase32, encodeURIComponent(issuer), totpDigits, int(totpPeriod/time.Second))
 }
 
-// encodeURIComponent escapes as JavaScript's encodeURIComponent does, which the TypeScript
-// server used: everything but A–Z, a–z, 0–9 and - _ . ! ~ * ' ( ) is percent-encoded as UTF-8.
+// encodeURIComponent percent-encodes UTF-8 bytes except A–Z, a–z, 0–9 and - _ . ! ~ * ' ( ).
 func encodeURIComponent(s string) string {
 	var out strings.Builder
 	for _, b := range []byte(s) {

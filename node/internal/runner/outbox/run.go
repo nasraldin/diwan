@@ -385,7 +385,11 @@ func (r *Run) Ack(seq int64) error {
 		r.mu.Unlock()
 		return nil
 	}
-	r.acked = min(seq, r.written)
+	if seq > r.written {
+		r.mu.Unlock()
+		return errors.New("ack exceeds the durable run event sequence")
+	}
+	r.acked = seq
 	for len(r.unacked) > 0 && r.unacked[0].Seq <= r.acked {
 		r.unackedSize -= r.unacked[0].lineBytes()
 		r.unacked = r.unacked[1:]

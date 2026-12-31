@@ -1,5 +1,7 @@
 # S25 · Terminal · الطرفية
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 > **Status: approved in direction, planned** ([FR-107](../platform/terminal.md)). Only the read-only run transcript is built ([S04](S04-run.md)). Desktop design done in DIW-863: see *Design* at the end.
 
 **Purpose:** run any command, anywhere in Diwan, in the owner's own shell.

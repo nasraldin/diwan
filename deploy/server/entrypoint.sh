@@ -1,5 +1,5 @@
 #!/bin/sh
-# Starts the Go node (`appnode serve --external`) in Compose.
+# Starts the Go node (`diwan serve --external`) in Compose.
 # The database password comes from a file (APP_DATABASE_PASSWORD_FILE), so it is never in the
 # Compose file, `docker inspect` or the logs: DATABASE_URL is put together here, in this
 # process's environment only. Postgres is on the internal network, which has no TLS.
@@ -34,4 +34,4 @@ if [ -z "${DATABASE_URL:-}" ]; then
   unset password
 fi
 
-exec /usr/local/bin/appnode serve --external
+exec /usr/local/bin/diwan serve --external

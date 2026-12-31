@@ -17,7 +17,6 @@ var rfcSecret = []byte("12345678901234567890")
 
 func stepAt(unix int64) int64 { return unix / 30 }
 
-// The cases of apps/server/src/auth/totp.test.ts, by name.
 // The RFC's instant, and its step, for the window cases.
 var rfcStep = stepAt(1111111109)
 
@@ -45,8 +44,7 @@ func TestTOTP(t *testing.T) {
 	}
 }
 
-// Bytes 0x00…0x1f; the expected values are apps/server/src/auth/recovery-codes.test.ts's,
-// which came from openssl.
+// The expected values for bytes 0x00…0x1f were computed with OpenSSL.
 var testSecretKey = func() []byte {
 	b := make([]byte, 32)
 	for i := range b {
@@ -57,7 +55,6 @@ var testSecretKey = func() []byte {
 
 const testRecoveryKey = "b2aa3032a1cecd1273bc686ed9fb5eead3acca459a0202ec7b7a458e2e075d3c"
 
-// The cases of apps/server/src/auth/recovery-codes.test.ts, by name.
 func normalisesTo(t *testing.T, in, want string) {
 	t.Helper()
 	got, ok := NormaliseRecoveryCode(in)
@@ -91,7 +88,6 @@ func storedSecret(t *testing.T, e *env, id string) (purpose, keyID string, nonce
 	return
 }
 
-// The cases of apps/server/src/auth/secrets.test.ts, by name.
 func putSecret(t *testing.T, e *env, purpose string, plain []byte) string {
 	t.Helper()
 	id, err := e.svc.SecondFactors.Secrets.Put(t.Context(), e.pool, purpose, plain)

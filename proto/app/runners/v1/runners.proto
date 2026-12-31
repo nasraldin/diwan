@@ -1,4 +1,4 @@
-// Desktop runners operations (DIW-976). The existing HTTP client remains supported.
+// Machine enrollment, inventory and revocation.
 syntax = "proto3";
 
 package app.runners.v1;

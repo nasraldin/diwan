@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -48,7 +49,11 @@ func (f *fakeManager) start(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	ln, err := local.ListenWithAccess(ctx, cfg.LocalEndpoint(), cfg.AccessSID)
+	endpoint, err := local.Parse(cfg.Local)
+	if err != nil {
+		return err
+	}
+	ln, err := local.ListenWithAccess(ctx, endpoint, cfg.AccessSID)
 	if err != nil {
 		return err
 	}
@@ -204,11 +209,12 @@ func TestInstallKeepsValidExistingClientAddressesAndPasskeySettings(t *testing.T
 		t.Fatal(err)
 	}
 	previous := Config{
-		Data:    in.Paths.Data,
-		Local:   local.Default(filepath.Join(in.Paths.Data, "previous")).String(),
-		Listen:  "127.0.0.1:46001",
-		RPID:    "diwan.localhost",
-		Origins: []string{"https://diwan.localhost"},
+		DesktopVersion: DesktopVersion,
+		Data:           in.Paths.Data,
+		Local:          local.Default(filepath.Join(in.Paths.Data, "previous")).String(),
+		Listen:         "127.0.0.1:46001",
+		RPID:           "diwan.localhost",
+		Origins:        []string{"https://diwan.localhost"},
 	}
 	config := in.Paths.ConfigFile()
 	if err := writeConfig(config, previous); err != nil {
@@ -233,7 +239,7 @@ func TestTheAPIListensOnLoopbackOnly(t *testing.T) {
 	dir := t.TempDir()
 	for _, listen := range []string{"0.0.0.0:4000", "[::]:4000", "192.168.1.2:4000", "localhost:4000", ":4000"} {
 		path := filepath.Join(dir, "node.json")
-		if err := writeConfig(path, Config{Data: dir, Local: local.Default(dir).String(), Listen: listen}); err != nil {
+		if err := writeConfig(path, Config{DesktopVersion: DesktopVersion, Data: dir, Local: local.Default(dir).String(), Listen: listen}); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := ReadConfig(path); err == nil {
@@ -241,27 +247,42 @@ func TestTheAPIListensOnLoopbackOnly(t *testing.T) {
 		}
 	}
 	path := filepath.Join(dir, "node.json")
-	if err := writeConfig(path, Config{Data: dir, Local: local.Default(dir).String(), Listen: "127.0.0.1:4000"}); err != nil {
+	if err := writeConfig(path, Config{DesktopVersion: DesktopVersion, Data: dir, Local: local.Default(dir).String(), Listen: "127.0.0.1:4000"}); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := ReadConfig(path); err != nil {
 		t.Fatal(err)
 	}
 	// Local only (no TCP) is the default after DIW-973.
-	if err := writeConfig(path, Config{Data: dir, Local: local.Default(dir).String(), Listen: ""}); err != nil {
+	if err := writeConfig(path, Config{DesktopVersion: DesktopVersion, Data: dir, Local: local.Default(dir).String(), Listen: ""}); err != nil {
 		t.Fatal(err)
 	}
 	cfg, err := ReadConfig(path)
 	if err != nil || cfg.Listen != "" {
 		t.Fatalf("local-only config: %+v, %v", cfg, err)
 	}
-	// An installation from before DIW-973 (listen, no local) still loads.
-	if err := os.WriteFile(path, []byte(`{"data":"/d","listen":"127.0.0.1:4000"}`), 0o600); err != nil {
+	// A retired TCP-only config cannot be adopted implicitly.
+	if err := os.WriteFile(path, []byte(`{"desktopVersion":2,"data":"/d","listen":"127.0.0.1:4000"}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	cfg, err = ReadConfig(path)
-	if err != nil || cfg.Local == "" || cfg.Listen != "127.0.0.1:4000" {
-		t.Fatalf("legacy config: %+v, %v", cfg, err)
+	if _, err := ReadConfig(path); err == nil {
+		t.Fatal("accepted a service configuration without a local endpoint")
+	}
+}
+
+func TestHealthDoesNotFallBackToAnUnrelatedLoopbackServer(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		t.Error("health contacted a TCP listener after the local endpoint failed")
+	}))
+	t.Cleanup(server.Close)
+	dir := t.TempDir()
+	endpoint := local.Default(dir)
+	if endpoint.Network == "npipe" {
+		endpoint.Path += "-missing-" + filepath.Base(dir)
+	}
+	cfg := Config{DesktopVersion: DesktopVersion, Data: dir, Local: endpoint.String(), Listen: server.Listener.Addr().String()}
+	if _, err := health(t.Context(), cfg); err == nil {
+		t.Fatal("health succeeded without a local endpoint")
 	}
 }
 

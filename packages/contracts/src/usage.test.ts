@@ -10,7 +10,6 @@ import {
   UsageSummary,
   UsageTotals,
   apiRoutes,
-  buildOpenApiDocument,
   getUsage,
 } from "./index.js";
 
@@ -90,14 +89,11 @@ describe("usage contract (DIW-114)", () => {
     expect(UsageTotals.safeParse({ ...zero, unpricedTokens: 1.5 }).success).toBe(false);
   });
 
-  it("is an owner route, today by default, and published in OpenAPI", () => {
+  it("is an owner route with today as default", () => {
     expect(apiRoutes).toContain(getUsage);
     expect(getUsage.auth).toBe("owner");
     expect(getUsage.query.parse({})).toEqual({ period: "today" });
     expect(getUsage.query.safeParse({ period: "week" }).success).toBe(false);
-    const document = buildOpenApiDocument("0.0.0");
-    expect(document.paths).toHaveProperty("/v1/usage");
-    expect(document.components.schemas).toHaveProperty("UsageSummary");
   });
 });
 

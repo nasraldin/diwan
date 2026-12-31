@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diwan · Extension lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#eef3f6, #0d131c);
+      --card: light-dark(white, #161e29);
+      --fg: light-dark(#192839, #f0f5fa);
+      --sub: light-dark(#475b71, #b1bdcf);
+      --line: light-dark(#ccd7e0, #354354);
+      --accent: light-dark(#006a60, #67dcc2);
+      --hint: light-dark(#e4f6f1, #123932);
+    }
+    body {
+      margin: auto;
+      max-width: 980px;
+      padding: 24px 16px 70px;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    strong {
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      margin: 28px 0 2px;
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+    p,
+    small {
+      color: var(--sub);
+      margin: 5px 0 12px;
+    }
+    section {
+      margin-top: 16px;
+      padding: clamp(16px, 3vw, 26px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--accent);
+      min-width: 0;
+    }
+    button,
+    select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--card);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    button:hover {
+      background: var(--hint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .inputs,
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    input[type="range"],
+    select {
+      width: 100%;
+      margin: 8px 0 0;
+    }
+    label {
+      display: block;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    output {
+      color: var(--fg);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats div {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stats output {
+      font-size: 26px;
+      display: block;
+    }
+    @media (max-width: 540px) {
+      header {
+        font-size: 14px;
+      }
+      .stats {
+        grid-template-columns: 1fr 1fr;
+      }
+      .stats div:last-child {
+        grid-column: span 2;
+      }
+      .stats output {
+        font-size: 19px;
+      }
+    }
+  </style>
+  <header>
+    <strong>DIWAN / ديوان</strong>
+    <nav>
+      <button id="lang">العربية</button><button id="theme" data-ar="المظهر">Theme</button
+      ><button id="reset" data-ar="إعادة ضبط">Reset</button>
+    </nav>
+  </header>
+  <h1 data-ar="تجربة إضافات ديوان">Extension lab</h1>
+  <p data-ar="محاكاة محلية بأرقام افتراضية. لا تثبيت ولا اتصال ولا تغيير للصلاحيات.">
+    Offline estimates only. No installs, connections or permission changes.
+  </p>
+  <form id="lab">
+    <section id="tools">
+      <h2 data-ar="١ · سياق الأدوات">01 · Tool context</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الأدوات">Inventory</span> · <output id="totalValue"></output
+          ><input type="range" min="100" max="10000" value="3000" id="total" /></label
+        ><label
+          ><span data-ar="المخططات المرسلة">Schemas sent</span> · <output id="pickValue"></output
+          ><input type="range" min="1" max="100" value="12" id="pick" /></label
+        ><label
+          ><span data-ar="توكن لكل مخطط">Tokens per schema</span> · <output id="sizeValue"></output
+          ><input type="range" min="10" max="500" value="120" id="size" /></label
+        ><label
+          ><span data-ar="الطلبات">Requests</span> · <output id="callsValue"></output
+          ><input type="range" min="1" max="5000" value="1000" id="calls"
+        /></label>
+      </div>
+      <div class="stats">
+        <div><small data-ar="كل التوكنات">All tokens</small><output id="full"></output></div>
+        <div>
+          <small data-ar="التوكنات المختارة">Selected tokens</small><output id="used"></output>
+        </div>
+        <div><small data-ar="نسبة التوفير">Reduction</small><output id="saving"></output></div>
+      </div>
+    </section>
+    <section id="memory">
+      <h2 data-ar="٢ · تحرير الموارد">02 · Idle release</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="المثبتة">Installed</span> · <output id="installedValue"></output
+          ><input type="range" min="1" max="1000" value="100" id="installed" /></label
+        ><label
+          ><span data-ar="النشطة">Active</span> · <output id="activeValue"></output
+          ><input type="range" min="0" max="100" value="5" id="active" /></label
+        ><label
+          ><span data-ar="ميبيبايت لكل مضيف">MiB per active host</span> ·
+          <output id="ramValue"></output
+          ><input type="range" min="1" max="200" value="40" id="ram" /></label
+        ><label
+          ><span data-ar="كيبيبايت لكل إضافة">KiB per entry</span> · <output id="metaValue"></output
+          ><input type="range" min="1" max="100" value="20" id="meta"
+        /></label>
+      </div>
+      <div class="stats">
+        <div><small data-ar="تشغيل الكل">Always on · MiB</small><output id="always"></output></div>
+        <div><small data-ar="عند الطلب">On demand · MiB</small><output id="demand"></output></div>
+        <div><small data-ar="الخاملة">Dormant</small><output id="idle"></output></div>
+      </div>
+    </section>
+    <section id="permissions">
+      <h2 data-ar="٣ · صلاحيات GitLab">03 · GitLab permissions</h2>
+      <label
+        ><span data-ar="نطاق الطلب">Requested scope</span
+        ><select id="scope">
+          <option value="project" data-ar="مشروع Posta">Posta project</option>
+          <option value="team" data-ar="الفريق">Team</option>
+          <option value="workspace" data-ar="مساحة العمل">Workspace</option>
+        </select></label
+      >
+      <p data-ar="التفويض الحالي يسمح بالقراءة داخل Posta فقط. النشر محظور.">
+        Existing grant covers Posta reads only. Production deployment is blocked.
+      </p>
+      <div class="inputs">
+        <label
+          ><input type="checkbox" id="repo" checked /><span data-ar="قراءة المستودع"
+            >Read repository</span
+          ><br /><output id="repoState"></output></label
+        ><label
+          ><input type="checkbox" id="pipes" checked /><span data-ar="قراءة خطوط البناء"
+            >Read pipelines</span
+          ><br /><output id="pipesState"></output></label
+        ><label
+          ><input type="checkbox" id="retry" /><span data-ar="إعادة المحاولة">Retry job</span
+          ><br /><output id="retryState"></output></label
+        ><label
+          ><input type="checkbox" id="deploy" /><span data-ar="النشر">Deploy</span><br /><output
+            id="deployState"
+          ></output
+        ></label>
+      </div>
+    </section>
+    <section id="market">
+      <h2 data-ar="٤ · تصفح الكتالوج">04 · Browse catalogue</h2>
+      <label
+        ><span data-ar="نوع الإضافة">Contribution type</span
+        ><select id="kind"></select
+      ></label>
+      <ul id="results"></ul>
+    </section>
+  </form>
+  <script>
+    let ar = false;
+    const $ = (id) => document.getElementById(id),
+      n = (id) => Number($(id).value),
+      out = (id, v) => ($(id).textContent = v),
+      tx = (en, arabic) => (ar ? arabic : en);
+    document.querySelectorAll("[data-ar]").forEach((e) => (e.dataset.en = e.textContent));
+    const types = [
+      ["Tool", "أداة", "Pipeline Status"],
+      ["Skill", "مهارة", "Rust Review"],
+      ["Connector", "موصل", "GitLab"],
+      ["Widget", "عنصر عرض", "Agent Productivity"],
+      ["Workflow", "سير عمل", "Build QA"],
+      ["Plugin", "حزمة", "Pipeline Monitor"],
+      ["Command", "أمر", "Review Diff"],
+      ["MCP Server", "خادم MCP", "Project Evidence"],
+    ];
+    function render() {
+      $("active").max = n("installed");
+      document.querySelectorAll("input[type=range]").forEach((e) => out(e.id + "Value", e.value));
+      const tokens = n("size") * n("calls");
+      out("full", (tokens * n("total")).toLocaleString("en-US"));
+      out("used", (tokens * n("pick")).toLocaleString("en-US"));
+      out("saving", ((1 - n("pick") / n("total")) * 100).toFixed(1) + "%");
+      const metadata = (n("installed") * n("meta")) / 1024;
+      out("always", (metadata + n("installed") * n("ram")).toFixed(2));
+      out("demand", (metadata + n("active") * n("ram")).toFixed(2));
+      out("idle", n("installed") - n("active"));
+      for (const id of ["repo", "pipes", "retry", "deploy"])
+        out(
+          id + "State",
+          !$(id).checked
+            ? tx("Not requested", "غير مطلوب")
+            : id === "deploy"
+              ? tx("Blocked", "محظور")
+              : id === "retry" || $("scope").value !== "project"
+                ? tx("Ask", "يلزم موافقة")
+                : tx("Allowed", "مسموح"),
+        );
+      let kind = $("kind").value || "all";
+      if ($("kind").lang !== document.documentElement.lang) {
+        $("kind").replaceChildren(
+          new Option(tx("All", "الكل"), "all"),
+          ...types.map(([en, arabic]) => new Option(tx(en, arabic), en)),
+        );
+        $("kind").lang = document.documentElement.lang;
+        $("kind").value = kind;
+      }
+      $("results").replaceChildren(
+        ...types
+          .filter(([en]) => kind === "all" || kind === en)
+          .map(([en, arabic, name]) => {
+            const li = document.createElement("li");
+            li.textContent = tx(en, arabic) + " · " + name;
+            return li;
+          }),
+      );
+    }
+    $("lab").oninput = render;
+    $("reset").onclick = () => {
+      $("active").max = $("installed").defaultValue;
+      $("lab").reset();
+      render();
+    };
+    $("lang").onclick = () => {
+      ar = !ar;
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.documentElement.lang = ar ? "ar" : "en";
+      $("lang").textContent = ar ? "English" : "العربية";
+      document
+        .querySelectorAll("[data-ar]")
+        .forEach((e) => (e.textContent = e.dataset[ar ? "ar" : "en"]));
+      render();
+    };
+    $("theme").onclick = () => {
+      document.documentElement.style.colorScheme =
+        getComputedStyle(document.documentElement).colorScheme === "dark"
+          ? "light"
+          : getComputedStyle(document.documentElement).colorScheme === "light"
+            ? "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "light"
+              : "dark";
+    };
+    render();
+  </script>
+</html>

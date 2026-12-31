@@ -1,5 +1,7 @@
 # Install on macOS
 
+For the [command line](README.md#command-line), choose the separate `-darwin-arm64.tar.gz` archive on Apple silicon or `-darwin-amd64.tar.gz` on Intel.
+
 For a beta, open the prerelease on the GitHub Releases page and choose its macOS disk image.
 
 For a Mac with Apple silicon (M1 or later) and macOS 13.5 or later. The app is signed with its developer's Apple Developer ID and notarised by Apple, so macOS checks it once and then opens it like any other app.

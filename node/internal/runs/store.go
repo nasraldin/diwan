@@ -111,6 +111,22 @@ func (s *Store) Get(ctx context.Context, tx events.Executor, id string, lock boo
 	return record, err
 }
 
+// A refusal or a pause before checkout cannot confer ownership of a branch.
+// Follow the handoff chain by primary key because a retry of a real run can
+// itself be refused before launch. Only an observed start or checkpoint counts.
+func (s *Store) hasWorktree(ctx context.Context, id string) (bool, error) {
+	var found bool
+	err := s.DB.QueryRow(ctx, `
+		WITH RECURSIVE attempts AS (
+			SELECT id, handoff_from, started_at, checkpoint_sha FROM runs WHERE id = $1
+			UNION
+			SELECT r.id, r.handoff_from, r.started_at, r.checkpoint_sha
+			FROM runs r JOIN attempts a ON r.id = a.handoff_from
+		)
+		SELECT EXISTS (SELECT 1 FROM attempts WHERE started_at IS NOT NULL OR checkpoint_sha IS NOT NULL)`, id).Scan(&found)
+	return found, err
+}
+
 // ActiveOn returns a machine's runs that have not ended, oldest first, locked.
 func (s *Store) ActiveOn(ctx context.Context, tx events.Executor, runnerID string) ([]*Record, error) {
 	return s.listWhere(ctx, tx, `runner_id = $1 AND state = ANY($2::text[]) ORDER BY created_at ASC FOR UPDATE`, runnerID, Active)
@@ -198,11 +214,14 @@ func (s *Store) ApplyEvents(ctx context.Context, tx events.Executor, runID strin
 		if err != nil {
 			return nil, err
 		}
-		parsed[i] = UnpricedLegacyUsage(current.Run.GetAdapter(), item)
+		parsed[i] = item
 	}
 	progress := current.Progress
 	next := &progress
 	for _, event := range parsed {
+		if event.RunID != runID || event.Seq > next.LastEventSeq+1 {
+			return nil, errors.New("run event is out of sequence")
+		}
 		next = Apply(next, event)
 	}
 	if next == &progress {

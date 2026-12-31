@@ -92,16 +92,6 @@ const processes = [
     link: "",
   },
   {
-    name: "temporal",
-    used: "310 MB",
-    limit: "1 GB",
-    kind: "core",
-    cpu: "1%",
-    status: "ready",
-    uptime: "6 d",
-    link: "",
-  },
-  {
     name: "neo4j",
     used: "1.1 GB",
     limit: "2 GB",
@@ -324,12 +314,12 @@ function ProcessesExample({
             />
             <KpiTile
               label={t("installation.cpu")}
-              value={stopped ? "0%" : "18%"}
+              value={stopped ? "0%" : "17%"}
               caption={t("systemFrames.cpuLimit")}
             />
             <KpiTile
               label={t("installation.memory")}
-              value={stopped ? "0 GB" : "5.2 GB"}
+              value={stopped ? "0 GB" : "4.9 GB"}
               caption={t("systemFrames.memoryLimit")}
             />
           </div>

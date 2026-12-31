@@ -1,3 +1,4 @@
+import { brand } from "@diwan/contracts/brand";
 import { mkdirSync, readFileSync, realpathSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { homedir, hostname } from "node:os";
@@ -68,11 +69,11 @@ if (!app.isPackaged && process.env["NODE_V8_COVERAGE"] !== undefined) {
 const here = fileURLToPath(new URL(".", import.meta.url));
 const rendererRoot = join(here, "..", "renderer");
 
-/** The node program: `APPNODE` in tests, beside the packaged app, or the build output in development. */
-function appnodeBinary(): string {
-  const fromEnv = process.env["APPNODE"];
+/** The node program: `DIWAN_BINARY` in tests, beside the packaged app, or the build output in development. */
+function nodeBinary(): string {
+  const fromEnv = process.env["DIWAN_BINARY"];
   if (!app.isPackaged && fromEnv !== undefined && fromEnv !== "") return fromEnv;
-  const name = process.platform === "win32" ? "appnode.exe" : "appnode";
+  const name = process.platform === "win32" ? `${brand.slug}.exe` : brand.slug;
   if (app.isPackaged) return join(process.resourcesPath, name);
   return fileURLToPath(new URL(`../${name}`, import.meta.url));
 }
@@ -311,13 +312,13 @@ if (!app.requestSingleInstanceLock()) {
       app.isPackaged || process.env["APP_DATA_DIR"] === undefined
         ? undefined
         : (() => {
-            // Canonicalize symlinks (e.g. macOS /tmp -> /private/tmp) so appnode's PostgreSQL
+            // Canonicalize symlinks (e.g. macOS /tmp -> /private/tmp) so diwan's PostgreSQL
             // process-path check matches the real command line of the running server.
             mkdirSync(dataDir, { recursive: true });
             return join(realpathSync(dataDir), "node");
           })();
     const running = new LocalNode({
-      binary: appnodeBinary(),
+      binary: nodeBinary(),
       packaged: app.isPackaged,
       ...(nodeRoot === undefined ? {} : { root: nodeRoot }),
       rpId: rp.rpId,
@@ -450,7 +451,7 @@ if (!app.requestSingleInstanceLock()) {
       )
         return false;
       const { token } = RunnerEnrollment.parse(answer.body);
-      await attachRunner(appnodeBinary(), nodeRoot, url, home, token);
+      await attachRunner(nodeBinary(), nodeRoot, url, home, token);
       return true;
     };
     ipcMain.handle(

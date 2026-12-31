@@ -36,7 +36,7 @@ func appnode(t *testing.T) string {
 		if buildErr != nil {
 			return
 		}
-		builtPath = filepath.Join(builtDir, "appnode")
+		builtPath = filepath.Join(builtDir, "diwan")
 		args := []string{"build", "-o", builtPath}
 		if os.Getenv(subprocessCoverageDir) != "" {
 			args = append(args, "-cover")

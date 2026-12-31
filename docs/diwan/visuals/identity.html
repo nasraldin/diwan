@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diwan · Identity lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#eef3f6, #0d131c);
+      --card: light-dark(white, #161e29);
+      --fg: light-dark(#192839, #f0f5fa);
+      --sub: light-dark(#475b71, #b1bdcf);
+      --line: light-dark(#ccd7e0, #354354);
+      --accent: light-dark(#006a60, #67dcc2);
+      --hint: light-dark(#e4f6f1, #123932);
+    }
+    body {
+      margin: auto;
+      max-width: 980px;
+      padding: 24px 16px 70px;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    strong {
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      margin: 28px 0 2px;
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+    p,
+    small {
+      color: var(--sub);
+      margin: 5px 0 12px;
+    }
+    section {
+      margin-top: 16px;
+      padding: clamp(16px, 3vw, 26px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--accent);
+      min-width: 0;
+    }
+    button,
+    select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--card);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    button:hover {
+      background: var(--hint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .inputs,
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    input[type="range"],
+    select {
+      width: 100%;
+      margin: 8px 0 0;
+    }
+    label {
+      display: block;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    output {
+      color: var(--fg);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats div {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stats output {
+      font-size: 20px;
+      display: block;
+    }
+    @media (max-width: 540px) {
+      header {
+        font-size: 14px;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .stats div:last-child {
+        grid-column: auto;
+      }
+      .stats output {
+        font-size: 19px;
+      }
+    }
+  </style>
+  <header>
+    <strong>DIWAN / ديوان</strong>
+    <nav>
+      <button id="lang">العربية</button><button id="theme" data-ar="المظهر">Theme</button
+      ><button id="reset" data-ar="إعادة ضبط">Reset</button>
+    </nav>
+  </header>
+  <h1 data-ar="مختبر الهوية والمشاركة">Identity lab</h1>
+  <p data-ar="أمثلة محلية مستقلة. لا تتغير الحسابات أو الصلاحيات الحقيقية.">
+    Offline simulations. No real accounts or permissions change.
+  </p>
+  <form id="lab" onsubmit="return false;">
+    <section id="switcher">
+      <h2 data-ar="١ · مساحة نصر">01 · Nasr’s workspace</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="المؤسسة النشطة">Active organization</span
+          ><select id="workspace">
+            <option value="0" data-ar="شخصي">Personal</option>
+            <option value="1" data-ar="الشركة أ">Company A</option>
+            <option value="2" data-ar="الشركة ب">Company B</option>
+            <option value="3" data-ar="المصدر المفتوح">Open source</option>
+          </select></label
+        >
+      </div>
+      <div class="stats" aria-live="polite">
+        <div><span data-ar="الدور">Role</span><output id="role"></output></div>
+        <div><span data-ar="المشاريع">Projects</span><output id="projects"></output></div>
+        <div><span data-ar="الوكلاء">Agents</span><output id="agents"></output></div>
+        <div><span data-ar="المهام">Tasks</span><output id="tasks"></output></div>
+        <div><span data-ar="أمثلة متاحة">Visible examples</span><output id="names"></output></div>
+      </div>
+    </section>
+    <p
+      data-ar="المثال التالي لأحمد ووكيله أطلس. المشاركات معتمدة مسبقًا في المثال فقط. المشاركة الجديدة مغلقة افتراضيًا."
+    >
+      Separate example for Ahmed and Atlas. These three grants have prior consent. New sharing
+      starts disabled.
+    </p>
+    <section id="sharing">
+      <h2 data-ar="٢ · أطلس · مركز المشاركة">02 · Atlas · Sharing Center</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="تعديل المشاركة">Edit binding</span
+          ><select id="org">
+            <option value="0" data-ar="الشركة أ · بوستا">Company A · Posta</option>
+            <option value="1" data-ar="الشركة ب · واجهة برمجية">Company B · API</option>
+            <option value="2" data-ar="المصدر المفتوح">Open source</option>
+          </select></label
+        ><label
+          ><input type="checkbox" id="enabled" /><span data-ar="مشاركة نشطة"
+            >Active grant</span
+          ></label
+        ><label
+          ><input type="checkbox" id="read" /><span data-ar="قراءة الملفات">Read files</span></label
+        ><label
+          ><input type="checkbox" id="write" /><span data-ar="تعديل الملفات"
+            >Modify files</span
+          ></label
+        ><label
+          ><input type="checkbox" id="tests" /><span data-ar="تشغيل الاختبارات"
+            >Run tests</span
+          ></label
+        ><label
+          ><input type="checkbox" id="git" /><span data-ar="فرع وطلب دمج"
+            >Branch and PR</span
+          ></label
+        ><label
+          ><input type="checkbox" id="deploy" /><span data-ar="طلب النشر"
+            >Request deployment</span
+          ></label
+        ><label
+          ><input type="checkbox" id="away" /><span data-ar="العمل أثناء الغياب"
+            >Unattended work</span
+          ></label
+        ><label
+          ><span data-ar="المعالج ٪">CPU %</span> <output id="cpuVal"></output
+          ><input type="range" min="0" max="100" id="cpu" /></label
+        ><label
+          ><span data-ar="الذاكرة (GB)">RAM (GB)</span> <output id="ramVal"></output
+          ><input type="range" min="1" max="32" id="ram" /></label
+        ><label
+          ><span data-ar="المهام المتزامنة">Concurrent tasks</span> <output id="jobsVal"></output
+          ><input type="range" min="1" max="10" id="jobs" /></label
+        ><label
+          ><span data-ar="الميزانية الشهرية بالدولار">Monthly USD</span>
+          <output id="budgetVal"></output><input type="range" min="0" max="300" id="budget"
+        /></label>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div><span data-ar="المشاركة">Binding</span><output id="state"></output></div>
+        <div>
+          <span data-ar="كل الطلبات بأقصى ذاكرة">All requests at full RAM</span
+          ><output id="capacity"></output>
+        </div>
+        <div>
+          <span data-ar="الذاكرة والمفاتيح الشخصية">Personal memory and keys</span
+          ><output id="privacy"></output>
+        </div>
+      </div>
+    </section>
+    <p
+      data-ar="إيقاف المشاركة يخص المؤسسة المحددة. إعادة التفعيل تحاكي موافقة جديدة. لا تتجاوز الطلبات حد الجهاز البالغ 12 GB."
+    >
+      Disable only the selected binding. Re-enabling simulates fresh consent. Total reservations
+      cannot exceed 12 GB.
+    </p>
+    <section id="permissions">
+      <h2 data-ar="٣ · محاكاة الصلاحيات">03 · Permission simulator</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الإجراء في المشاركة المحددة">Action on selected binding</span
+          ><select id="op">
+            <option value="0" data-ar="قراءة">Read</option>
+            <option value="1" data-ar="تعديل">Edit</option>
+            <option value="2" data-ar="نشر للإنتاج">Production deployment</option>
+          </select></label
+        ><label
+          ><input type="checkbox" checked id="member" /><span data-ar="عضوية سارية"
+            >Membership valid</span
+          ></label
+        ><label
+          ><input type="checkbox" checked id="project" /><span data-ar="المشروع يسمح بالإجراء"
+            >Project allows action</span
+          ></label
+        ><label
+          ><input type="checkbox" checked id="device" /><span data-ar="الجهاز يوافق والموارد متاحة"
+            >Device consents and has capacity</span
+          ></label
+        ><label
+          ><input type="checkbox" checked id="funds" /><span data-ar="الميزانية متاحة"
+            >Budget available</span
+          ></label
+        ><label
+          ><input type="checkbox" id="approval" /><span data-ar="موافقة إنتاج سارية"
+            >Valid production approval</span
+          ></label
+        >
+      </div>
+      <div class="stats" aria-live="polite">
+        <div><span data-ar="النطاق">Scope</span><output id="target"></output></div>
+        <div><span data-ar="القرار">Decision</span><output id="decision"></output></div>
+        <div><span data-ar="التفسير">Explanation</span><output id="reason"></output></div>
+      </div>
+    </section>
+    <p data-ar="يفترض المثال تنفيذ طلب واحد مع وجود المستخدم. لا يغيّر القرار أي صلاحية.">
+      Preview one attended request at a time. This verdict grants no authority.
+    </p>
+    <section id="offboarding">
+      <h2 data-ar="٤ · مغادرة الشركة أ">04 · Leaving Company A</h2>
+      <div class="inputs">
+        <label
+          ><input type="checkbox" id="left" /><span data-ar="تعليق عضوية أحمد في أ"
+            >Suspend Ahmed in A</span
+          ></label
+        ><label
+          ><input type="checkbox" id="offline" /><span data-ar="الجهاز غير متصل"
+            >Device disconnected</span
+          ></label
+        ><label
+          ><input type="checkbox" id="uncertain" /><span data-ar="نتيجة النشر غير معروفة"
+            >Deployment outcome unknown</span
+          ></label
+        >
+      </div>
+      <div class="stats" aria-live="polite">
+        <div><span data-ar="عضوية أ">A membership</span><output id="access"></output></div>
+        <div><span data-ar="مشاركة ب">B binding</span><output id="other"></output></div>
+        <div><span data-ar="تنظيف الجهاز">Device cleanup</span><output id="cleanup"></output></div>
+        <div><span data-ar="مهام أ">A tasks</span><output id="work"></output></div>
+        <div><span data-ar="الملكية">Ownership</span><output id="ownership"></output></div>
+      </div>
+    </section>
+    <p data-ar="استخدم إعادة الضبط لبدء مثال جديد بعد المغادرة.">
+      Use Reset to start a fresh fixture after departure.
+    </p>
+  </form>
+  <script>
+    let ar = false;
+    const $ = (id) => document.getElementById(id),
+      n = (id) => Number($(id).value),
+      out = (id, v) => ($(id).textContent = v),
+      tx = (en, arabic) => (ar ? arabic : en);
+    document.querySelectorAll("[data-ar]").forEach((e) => (e.dataset.en = e.textContent));
+    const on = (id) => $(id).checked;
+    const keys = [
+      "enabled",
+      "read",
+      "write",
+      "tests",
+      "git",
+      "deploy",
+      "away",
+      "cpu",
+      "ram",
+      "jobs",
+      "budget",
+    ];
+    const initial = () =>
+      [
+        [true, true, true, true, true, false, true, 40, 8, 2, 50],
+        [true, true, false, false, false, false, false, 20, 4, 1, 15],
+        [true, true, false, false, false, false, false, 10, 2, 1, 5],
+      ].map((values) => Object.fromEntries(keys.map((k, i) => [k, values[i]])));
+    let grants = initial();
+    function loadBinding() {
+      const g = grants[n("org")];
+      for (const k of keys) {
+        if ($(k).type === "checkbox") $(k).checked = g[k];
+        else $(k).value = g[k];
+      }
+      $("approval").checked = false;
+    }
+    function render() {
+      const w = n("workspace"),
+        i = n("org"),
+        g = grants[i],
+        left = on("left"),
+        removed = left && i === 0;
+      out(
+        "role",
+        tx(
+          ["Owner", "Engineering Lead", "Consultant", "Contributor"][w],
+          ["مالك", "قائد الهندسة", "مستشار", "مساهم"][w],
+        ),
+      );
+      out("projects", [3, 12, 2, 4][w]);
+      out("agents", [8, 48, 5, 6][w]);
+      out("tasks", [12, 120, 14, 9][w]);
+      out(
+        "names",
+        tx(
+          [
+            "Marsa · Posta · Diwan",
+            "Platform API · Customer Portal · Infrastructure · Mobile App",
+            "Architecture Review · Cloud Migration",
+            "CLI Tools · Documentation · SDK · Integrations",
+          ][w],
+          [
+            "مرسى · بوستا · ديوان",
+            "المنصة · بوابة العملاء · البنية التحتية · تطبيق الهاتف",
+            "مراجعة المعمارية · الانتقال للسحابة",
+            "أدوات الأوامر · التوثيق · حزمة التطوير · التكاملات",
+          ][w],
+        ),
+      );
+      for (const k of keys) {
+        $(k).disabled = removed || (!g.enabled && k !== "enabled");
+        if ($(k).type === "range") out(k + "Val", g[k]);
+      }
+      const total = grants.reduce((sum, x) => sum + (x.enabled ? x.ram : 0), 0);
+      const status = (x) => (x ? tx("Active", "نشطة") : tx("Revoked", "ملغاة"));
+      out("state", status(g.enabled));
+      out("other", status(grants[1].enabled));
+      out(
+        "capacity",
+        total +
+          " / 12 GB · " +
+          (total > 12 ? tx("Queue excess", "انتظار الموارد") : tx("Within limit", "ضمن الحد")),
+      );
+      out("privacy", tx("Blocked", "محظورة"));
+      const op = n("op"),
+        action = ["read", "write", "deploy"][op];
+      $("approval").disabled = op !== 2;
+      out("target", $("org").selectedOptions[0].textContent);
+      const deny = [
+        (removed || !on("member")) && tx("Membership", "العضوية"),
+        !on("project") && tx("Project", "المشروع"),
+        (!g.enabled || !g[action]) && tx("Sharing grant", "تفويض المشاركة"),
+        (!on("device") || g.ram > 12 || !g.cpu) && tx("Device", "الجهاز"),
+        (!on("funds") || !g.budget) && tx("Budget", "الميزانية"),
+      ].filter(Boolean);
+      const ask = op === 2 && !on("approval");
+      out(
+        "decision",
+        deny.length
+          ? tx("Denied", "مرفوض")
+          : ask
+            ? tx("Needs approval", "يلزم اعتماد")
+            : tx("Allowed", "مسموح"),
+      );
+      out(
+        "reason",
+        deny.length
+          ? deny.join(" · ")
+          : ask
+            ? tx("Independent approval required", "تلزم موافقة مستقلة")
+            : tx("Example checks passed", "استيفاء شروط المثال"),
+      );
+      $("left").disabled = left;
+      out("access", status(!left));
+      out(
+        "cleanup",
+        !left
+          ? "—"
+          : on("offline")
+            ? tx("Unconfirmed", "غير مؤكد")
+            : tx("Verify removal", "تحقق من الحذف"),
+      );
+      out(
+        "work",
+        !left
+          ? "—"
+          : on("uncertain")
+            ? tx("Hold deployment and reconcile", "تعليق النشر والتحقق من النتيجة")
+            : tx("Reassign eligible tasks", "إعادة توزيع المهام المؤهلة"),
+      );
+      out(
+        "ownership",
+        tx(
+          "Ahmed keeps Atlas. A retains project knowledge.",
+          "يحتفظ أحمد بأطلس وتحتفظ أ بمعرفة المشروع.",
+        ),
+      );
+    }
+    loadBinding();
+    $("lab").oninput = ({ target }) => {
+      const k = target.id;
+      if (k !== "approval") $("approval").checked = false;
+      if (k === "org") loadBinding();
+      if (keys.includes(k)) grants[n("org")][k] = target.type === "checkbox" ? on(k) : n(k);
+      if (k === "left") {
+        grants[0].enabled = false;
+        loadBinding();
+      }
+      render();
+    };
+    $("reset").onclick = () => {
+      $("lab").reset();
+      grants = initial();
+      loadBinding();
+      render();
+    };
+    $("lang").onclick = () => {
+      ar = !ar;
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.documentElement.lang = ar ? "ar" : "en";
+      $("lang").textContent = ar ? "English" : "العربية";
+      document
+        .querySelectorAll("[data-ar]")
+        .forEach((e) => (e.textContent = e.dataset[ar ? "ar" : "en"]));
+      render();
+    };
+    $("theme").onclick = () => {
+      document.documentElement.style.colorScheme =
+        getComputedStyle(document.documentElement).colorScheme === "dark"
+          ? "light"
+          : getComputedStyle(document.documentElement).colorScheme === "light"
+            ? "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "light"
+              : "dark";
+    };
+    render();
+  </script>
+</html>

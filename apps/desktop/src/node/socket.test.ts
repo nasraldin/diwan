@@ -14,8 +14,12 @@ import { socketFetch } from "./socket.js";
 const onUnix = process.platform !== "win32";
 
 async function listen(path: string, server: Server): Promise<void> {
-  await new Promise<void>((resolve) => {
-    server.listen(path, resolve);
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(path, () => {
+      server.off("error", reject);
+      resolve();
+    });
   });
 }
 

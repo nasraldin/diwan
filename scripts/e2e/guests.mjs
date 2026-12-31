@@ -70,7 +70,7 @@ ${installGo(archive)}
 cd ${GUEST_REPO}
 pnpm install --frozen-lockfile
 pnpm turbo run build --filter=@diwan/desktop...
-(cd node && go run ./_tools/preparetemporal && go mod download)
+(cd node && go mod download)
 (cd apps/desktop && node -e 'require("electron")' >/dev/null)
 cd ~ && rm -rf ${GUEST_REPO}`;
 }
@@ -137,7 +137,7 @@ Run git --version
 Set-Location "$HOME\workspace"
 Run pnpm install --frozen-lockfile
 Run pnpm turbo run build --filter=@diwan/desktop...
-Push-Location node; Run go run ./_tools/preparetemporal; Run go mod download; Pop-Location
+Push-Location node; Run go mod download; Pop-Location
 # Double quotes outside: Windows PowerShell drops embedded double quotes from native arguments.
 Push-Location apps\desktop; Run node -e "require('electron')"; Pop-Location
 Set-Location $HOME

@@ -57,12 +57,12 @@ Instructions alone do not stop an agent that ignores them. This table is the hon
 | Format, build, lint, typecheck and tests | Enforced in CI | `verify` job |
 | Code owners cover the agent rules, the model policy, the governance checks and CI | Enforced in CI (the file); **not enforced** as a review rule | `pnpm check:governance` checks that [`CODEOWNERS`](../../.github/CODEOWNERS) lists them. It requires a review only once `main` is protected ([§5.1](#51-nothing-reaches-main-without-the-maintainer-diw-748)) |
 | CI must pass before merge; no direct pushes to `main` | **Not enforced** | Nothing yet. The owner protects `main` when the repository becomes public ([§5.1](#51-nothing-reaches-main-without-the-maintainer-diw-748)); until then the maintainer merges by hand |
-| No credential in a well-known format in a tracked file | Enforced in CI, in part | `pnpm check:governance` scans the working tree for known key formats. The `security` job runs a pinned `gitleaks` history scan with `.gitleaks.toml`. GitHub push protection waits on the public-repository checklist ([branch protection §3](branch-protection.md#3-secret-scanning-and-push-protection-diw-745); DIW-745 / DIW-748) |
-| No known vulnerability in a production dependency | Enforced in CI | `pnpm audit --prod` in the `verify` job (DIW-746); the `security` job also runs a pinned `osv-scanner` with `osv-scanner.toml` |
-| Dependency licences stay on the allowlist | Enforced in CI | `osv-scanner --licenses` against `config/license-allowlist.txt` in the `security` job |
-| Workflows, shell scripts and the server Dockerfile stay lint-clean | Enforced in CI | `actionlint`, `zizmor --offline`, `shellcheck` and `hadolint` in the `security` job |
-| DCO sign-off on every commit | Enforced in CI | `check-dco.sh` in the `security` job; every non-merge commit introduced by the change needs `Signed-off-by:` |
-| Diwan-specific unsafe patterns (raw runner `git`, logging secret fields) | Enforced in CI | `pnpm check:semgrep` / Semgrep with [`config/semgrep/project.yml`](../../config/semgrep/project.yml) in the `security` job |
+| No credential in a well-known format in a tracked file | Enforced in CI, in part | `pnpm check:governance` scans the working tree for known key formats. The `scanners` job runs a pinned `gitleaks` history scan with `.gitleaks.toml`. GitHub push protection waits on the public-repository checklist ([branch protection §3](branch-protection.md#3-secret-scanning-and-push-protection-diw-745); DIW-745 / DIW-748) |
+| Check production and development dependencies | Enforced in CI | `pnpm audit` in the `verify` job (DIW-746). The `scanners` job also runs a pinned `osv-scanner` with `osv-scanner.toml` |
+| Dependency licences stay on the allowlist | Enforced in CI | `osv-scanner --licenses` against `config/license-allowlist.txt` in the `scanners` job |
+| Workflows, shell scripts and the server Dockerfile stay lint-clean | Enforced in CI | `actionlint`, `zizmor --offline`, `shellcheck` and `hadolint` in the `scanners` job |
+| DCO sign-off on every commit | Enforced in CI | `check-dco.sh` in the `scanners` job; every non-merge commit introduced by the change needs `Signed-off-by:` |
+| Diwan-specific unsafe patterns (raw runner `git`, logging secret fields) | Enforced in CI | `pnpm check:semgrep` / Semgrep with [`config/semgrep/project.yml`](../../config/semgrep/project.yml) in the `scanners` job |
 | Static analysis (CodeQL) and OpenSSF Scorecard | Enforced in CI when public | the `codeql` job of [`security.yml`](../../.github/workflows/security.yml) and the `scorecard` job of [`security.yml`](../../.github/workflows/security.yml); skipped while private (DIW-747 / DIW-748) |
 | SonarQube / SonarQube Cloud analysis upload | Enforced in CI when the owner configures the project | the `sonarqube` job of [`quality.yml`](../../.github/workflows/quality.yml); skipped until `SONAR_PROJECT_KEY` is set ([sonarqube.md](sonarqube.md)) |
 | Clear Sonar new-code issues before opening a PR | Advisory for agents; merge gate only if the owner requires the Sonar check / Quality Gate | [AGENTS.md §3](../../AGENTS.md#3-how-to-work), [sonarqube.md §5](sonarqube.md#5-agents-before-a-pull-request). Agents must not open a PR with new Sonar debt; CI does not yet block the open itself |
@@ -158,9 +158,9 @@ When several agents work at once:
 - the policy file is valid and fails closed;
 - local Markdown links resolve, including in files whose names contain Arabic characters;
 - every Mermaid block starts with a known diagram type, and the [architecture index](../architecture/README.md) lists every diagram page (parsing is a separate step: `pnpm check:mermaid`, DIW-754);
-- the [data diagram](../architecture/data.md) names the latest migration in `apps/server/drizzle`;
+- the [data diagram](../architecture/data.md) names the latest migration in `node/internal/store/migrations`;
 - every platform specification links its diagram, and every platform task is complete and has a row in the [traceability map](../architecture/traceability.md);
-- the platform plan's task graph is complete and acyclic, and matches the [docs/15](../15-roadmap-and-tasks.md) backlog;
+- the [delivery gates](../diwan/delivery.md) and platform plan are acyclic, review and requirement IDs resolve, and shared records have a single writer. The retirement suite checks removed packages, engines and CI hooks;
 - no plan requires a third-party skill;
 - no tracked file holds a credential in a well-known format ([secure development §4](secure-development.md#4-controls-in-the-order-they-become-necessary)).
 

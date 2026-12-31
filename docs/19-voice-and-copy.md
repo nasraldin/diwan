@@ -1,5 +1,7 @@
 # 19 · Voice & UI copy · صوت ديوان وكتابة النصوص
 
+Use these English and Arabic copy rules for all [workspace styles](diwan/workspaces.md). Keep labels and action semantics stable when an agent changes layout or typography.
+
 Rules for every user-facing string: UI labels, buttons, Diwan's chat messages, notifications, emails, errors and empty states, in **English and Arabic**. They apply to people and to agents. If a string breaks a rule here, fix the string.
 
 Terms come from the [glossary](glossary.md). This file covers how we write; the glossary covers which words we use.

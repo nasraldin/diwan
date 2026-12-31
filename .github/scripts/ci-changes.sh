@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Decides which CI jobs a change needs (docs/16 §8). Run it in the checked-out repository.
+# Decides which CI jobs a change needs. Run it in the checked-out repository.
 #
 #   ci-changes.sh <event> [<before-sha>]
 #
@@ -8,7 +8,7 @@
 # and `files=<count>`.
 # A pull request checks out GitHub's merge commit: its first parent is the base it merges into,
 # so HEAD^1..HEAD is exactly the change. A push compares with the commit it replaced when that
-# is the parent. Anything else counts as unknown, and unknown runs everything.
+# is the parent. Merge groups can span several changes, so they and unknown events run everything.
 set -euo pipefail
 
 event=${1:?usage: ci-changes.sh <event> [<before-sha>]}
@@ -42,7 +42,7 @@ if [ "$known" = true ]; then
   while IFS= read -r -d '' path; do
     files=$((files + 1))
     case "$path" in
-      .github/workflows/ci.yml | .github/workflows/build.yml | .github/scripts/ci-changes.sh | .github/scripts/ci-changes.test.sh)
+      .github/workflows/*.yml | deploy/* | .env.example | .github/scripts/ci-changes.sh | .github/scripts/ci-changes.test.sh)
         workflow_changed=true
         ;;
     esac
@@ -52,12 +52,12 @@ if [ "$known" = true ]; then
         ;;
     esac
     case "$path" in
-      node/* | .go-version | scripts/go/* | proto/* | spikes/* | packages/api-client/testdata/proto-parity.json)
+      node/* | .go-version | scripts/go/* | scripts/e2e/* | scripts/release/* | scripts/user-guide/* | scripts/proto/* | proto/* | spikes/* | packages/api-client/testdata/proto-parity.json)
         go_changed=true
         ;;
     esac
     case "$path" in
-      proto/* | packages/api-client/* | scripts/proto/* | packages/contracts/openapi.json | packages/contracts/swift/*)
+      proto/* | packages/api-client/* | scripts/proto/* | packages/contracts/swift/*)
         schema_changed=true
         ;;
     esac
@@ -67,12 +67,12 @@ if [ "$known" = true ]; then
         ;;
     esac
     case "$path" in
-      config/brand.json | apps/desktop/* | apps/runner/* | packages/ui/* | packages/tokens/* | packages/i18n/* | packages/contracts/* | packages/api-client/* | packages/policy/* | packages/adapters/* | node/* | .go-version | .nvmrc | pnpm-lock.yaml | pnpm-workspace.yaml | package.json | turbo.json | tsconfig.base.json)
+      config/brand.json | apps/desktop/* | packages/ui/* | packages/tokens/* | packages/i18n/* | packages/contracts/* | packages/api-client/* | node/* | .go-version | .nvmrc | pnpm-lock.yaml | pnpm-workspace.yaml | package.json | turbo.json | tsconfig.base.json)
         desktop_changed=true
         ;;
     esac
     case "$path" in
-      .github/* | .gitleaks.toml | osv-scanner.toml | config/license-allowlist.txt | config/semgrep/* | deploy/server/Dockerfile)
+      .github/* | .gitleaks.toml | osv-scanner.toml | config/license-allowlist.txt | config/semgrep/* | deploy/*)
         security_config_changed=true
         ;;
     esac

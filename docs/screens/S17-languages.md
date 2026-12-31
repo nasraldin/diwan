@@ -1,5 +1,7 @@
 # S17 · Languages & text · اللغات والنصوص
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 > **Status: accepted, planned** ([21](../21-languages-and-text.md), [ADR-0012](../adr/0012-owner-languages-and-custom-text.md)). Designed in DIW-018 on desktop and in the iOS & iPadOS subset: see *Design* at the end. Not built yet (DIW-513).
 
 **Purpose:** add languages, change any text in any language, preview it on the real screens and publish it safely.

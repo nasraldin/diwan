@@ -14,7 +14,7 @@ import (
 )
 
 func TestWindowsDesktopPathsAndMissingService(t *testing.T) {
-	t.Setenv("APPNODE_ROOT", "")
+	t.Setenv("DIWAN_NODE_ROOT", "")
 	program, err := windows.KnownFolderPath(windows.FOLDERID_ProgramFiles, 0)
 	if err != nil {
 		t.Fatal(err)
@@ -28,7 +28,7 @@ func TestWindowsDesktopPathsAndMissingService(t *testing.T) {
 		t.Fatalf("unexpected system installation paths: %v", err)
 	}
 
-	t.Setenv("APPNODE_ROOT", t.TempDir())
+	t.Setenv("DIWAN_NODE_ROOT", t.TempDir())
 	state, err := (scm{}).state(t.Context())
 	if err != nil || state != StateNotInstalled {
 		t.Fatalf("fresh isolated service state = %v, %v", state, err)
@@ -69,7 +69,7 @@ func TestWindowsServiceDataRequiresOwnedDirectory(t *testing.T) {
 }
 
 func TestWindowsDesktopReinstallKeepsPipeAndRelyingParty(t *testing.T) {
-	t.Setenv("APPNODE_ROOT", t.TempDir())
+	t.Setenv("DIWAN_NODE_ROOT", t.TempDir())
 	paths, err := systemPaths()
 	if err != nil {
 		t.Fatal(err)
@@ -109,7 +109,7 @@ func TestWindowsInstalledServiceRecoversFromReportedFailures(t *testing.T) {
 	if !windows.GetCurrentProcessToken().IsElevated() {
 		t.Skip("installing an isolated SCM service requires elevation")
 	}
-	t.Setenv("APPNODE_ROOT", t.TempDir())
+	t.Setenv("DIWAN_NODE_ROOT", t.TempDir())
 	sys, err := windows.GetSystemDirectory()
 	if err != nil {
 		t.Fatal(err)

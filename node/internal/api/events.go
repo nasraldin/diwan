@@ -27,7 +27,7 @@ type EventServer struct {
 	// Streams are this copy's open streams: ending a session closes its streams (auth's
 	// StreamCloser). Required.
 	Streams *StreamRegistry
-	// Heartbeat is how long a stream stays silent before a heartbeat; 0 is
+	// Heartbeat is the session check and idle heartbeat interval. Zero uses
 	// events.DefaultHeartbeat.
 	Heartbeat time.Duration
 }
@@ -78,8 +78,8 @@ func (s *EventServer) StreamEvents(ctx context.Context, req *eventsv1.StreamEven
 	ctx, cancel := context.WithCancelCause(ctx)
 	defer cancel(nil)
 	defer s.Streams.add(c.Session.ID, c.Session.DeviceID, cancel)()
-	// A revoke may have committed since the access rule ran: check once now, then at every
-	// heartbeat (expiry and the idle lock are found there; a revoke closes the stream at once).
+	// A revoke may have committed since the access rule ran. Check now, then
+	// every heartbeat interval even when the log is continuously active.
 	check := func(ctx context.Context) error { return s.sessionLive(ctx, c.Session.ID) }
 	if err := check(ctx); err != nil {
 		return err

@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
 # Run in a disposable Linux VM with an active user systemd manager. The binaries and counters
-# belong to this test. The install uses a unique appnode unit and its own data directory.
+# belong to this test. The install uses a unique diwan-node unit and its own data directory.
 set -euo pipefail
 
 builds="$(realpath "$1")"
 coverage="$(realpath "$2")"
 bundle="$(realpath "$3")"
-test -x "$builds/appnode-1.0.0"
-test -x "$builds/appnode-2.0.0"
-test -x "$builds/appnode-3.0.0"
+test -x "$builds/diwan-1.0.0"
+test -x "$builds/diwan-2.0.0"
+test -x "$builds/diwan-3.0.0"
 test -d "$coverage"
 
 work="$(mktemp -d)"
-export APPNODE_ROOT="$work/install"
+export DIWAN_NODE_ROOT="$work/install"
 export GOCOVERDIR="$coverage"
-unit_id="$(printf '%s' "$APPNODE_ROOT" | sha256sum | cut -c1-8)"
-unit="appnode-isolated-$unit_id.service"
+unit_id="$(printf '%s' "$DIWAN_NODE_ROOT" | sha256sum | cut -c1-8)"
+unit="diwan-node-isolated-$unit_id.service"
 dropin="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/$unit.d"
-installed="$APPNODE_ROOT/program/appnode"
-initial="$builds/appnode-1.0.0"
+installed="$DIWAN_NODE_ROOT/program/diwan"
+initial="$builds/diwan-1.0.0"
 cleanup() {
   if [[ -x "$installed" ]]; then
     "$initial" uninstall --purge >/dev/null 2>&1 || systemctl --user stop "$unit" || true
@@ -49,9 +49,9 @@ id="$(check_node "$work/health.json" 1.0.0)"
 "$installed" stop
 "$installed" start > "$work/health.json"
 test "$(check_node "$work/health.json" 1.0.0)" = "$id"
-"$installed" upgrade "$builds/appnode-2.0.0" > "$work/health.json"
+"$installed" upgrade "$builds/diwan-2.0.0" > "$work/health.json"
 test "$(check_node "$work/health.json" 2.0.0)" = "$id"
-if "$installed" upgrade "$builds/appnode-3.0.0" > "$work/health.json" 2> "$work/upgrade.err"; then
+if "$installed" upgrade "$builds/diwan-3.0.0" > "$work/health.json" 2> "$work/upgrade.err"; then
   echo "The upgrade unexpectedly accepted a build that never became ready." >&2
   exit 1
 fi
@@ -60,4 +60,4 @@ grep -q 'returned to the previous program' "$work/upgrade.err"
 test "$(check_node "$work/health.json" 2.0.0)" = "$id"
 "$installed" doctor > "$work/doctor.json"
 "$initial" uninstall --purge
-test ! -e "$APPNODE_ROOT/data"
+test ! -e "$DIWAN_NODE_ROOT/data"

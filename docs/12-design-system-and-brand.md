@@ -1,5 +1,16 @@
 # 12 · Design system & brand
 
+[Session architecture](diwan/session-chat.md) · Provide safe accessible block fallbacks.
+
+[Workspace architecture](diwan/ui-design.md) · Use typed token resolution, accessible variants and bounded layout primitives.
+
+## Visual contract
+
+Keep the Diwan name, bilingual identity and [brand assets](../brand/README.md). The [style contract](diwan/workspaces.md) lets the user choose layout, density, typography, motion, theme and visual variants independently. Preserve readable Arabic shaping, LTR technical spans, accessible focus and trusted action semantics. A renderer may implement tokens differently. No historical design file is required to create a new style.
+
+<details>
+<summary>Earlier design and beta reference · retained for traceability only</summary>
+
 ## 1. Figma files
 
 | File | Role |
@@ -264,3 +275,5 @@ Re-check after the fixes: 0 unstyled text, 0 odd spacing, 0 unmirrored RTL arrow
 ### Capsule Button alignment invariant
 
 Capsule Button centres the visible content group on both axes, including fixed-width and parent-fill instances. This holds across all 72 existing variants, icon/key visibility and short/long labels. HUG-only specimens are insufficient: verify stretched instances as well. Product-specific materials consume this same family; never rescale text-bearing instances to obtain a control size. Notch-specific icon/type dimensions are defined in docs/22.
+
+</details>

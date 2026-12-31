@@ -20,7 +20,7 @@
 - Community is Apache-2.0, independently buildable/self-hostable and has no commercial user/project/runner/test quota. Enterprise implementation remains in a separate repository.
 - Use TypeScript except the existing SwiftUI client; any new guest language needs an accepted exception.
 - Natural British English and natural Modern Standard Arabic; glossary terms, logical CSS, accessible EN-LTR/AR-RTL light/dark states; code/IDs/data retain correct direction.
-- Existing `AutonomyMode` values remain `off`, `ask`, `notify`, `auto`. Proposed `AutomationPreset` values are `assisted`, `supervised`, `autonomous`.
+- [ADR-0036](../../../adr/0036-supervision.md) sets Supervised, Balanced (default) and Autopilot over `off`, `ask`, `notify` and `auto`.
 - Existing policy scope resolution uses specific overrides with locks/floors. Add mandatory restriction intersection explicitly; do not silently change `decide()` semantics.
 - Current board columns and RunState remain unchanged unless a separately reviewed migration is accepted. Agent completion is not business acceptance.
 - Mandatory Community infrastructure must have an approved open-source/self-hosted path. Optional external tools/SDKs retain their own terms; no unverified bundling or silent licence acceptance.
@@ -187,7 +187,7 @@ The owner approved publishing this documentation and plan to PR #49, which also 
 
 ## Decisions that remain gated
 
-P01 records the accepted PostgreSQL/Temporal/Neo4j stack; it no longer selects a local database or replacement executor. P02 owns policy hierarchy/defaults, risk-schema mapping, exact supported first-release providers and isolation exceptions. P07/P10 own guest runtime language and tested protocol implementation. P14–P15 own human/node trust, offline revocation and explicit authority transfer. P25 owns external database-driver support; P28/P30 own Neo4j schema/projection, indexers, retrieval and measured resource limits. Neo4j edition/version, distribution terms, security and production topology still need an explicit deployment design; selecting Neo4j does not claim paid-only features are Community capabilities. P40–P42 own extension trust/loading, enterprise identity boundary, offline licence mechanics and commercial recovery. Pricing and contracts are business decisions and are not derived from source code.
+P01 records the earlier stack. [ADR-0033](../../../adr/0033-diwan.md) governs storage and workflow evaluation. [ADR-0034](../../../adr/0034-knowledge-graph.md) selects primary Neo4j and lightweight Relational Graph. P02 owns policy hierarchy/defaults, risk-schema mapping, exact supported first-release providers and isolation exceptions. P07/P10 own guest runtime language and tested protocol implementation. P14–P15 own human/node trust, offline revocation and explicit authority transfer. P25 owns external database-driver support; P28/P30 own Neo4j schema/projection, indexers, retrieval and measured resource limits. Neo4j version, distribution terms, security and production topology still need an explicit deployment design; selecting Neo4j does not claim paid-only features are Community capabilities. P40–P42 own extension trust/loading, enterprise identity boundary, offline licence mechanics and commercial recovery. Pricing and contracts are business decisions and are not derived from source code.
 
 ## Coverage ledger
 

@@ -4,20 +4,20 @@ import (
 	"context"
 	"os"
 	"path/filepath"
-	"reflect"
 	"testing"
 
 	"github.com/google/uuid"
 
 	"node/internal/adapters"
+	domainv1 "node/internal/gen/app/domain/v1"
+	runsv1 "node/internal/gen/app/runs/v1"
 	"node/internal/runner"
-	"node/internal/runner/git/gittest"
+	"node/internal/runner/channel"
 	"node/internal/runner/keystore"
 	"node/internal/runner/runmgr"
-	"node/internal/runs"
 )
 
-// Only the provider is scripted. The HTTP client, channel, Go runner, outbox,
+// Only the provider is scripted. The RPC client, channel, Go runner, outbox,
 // Git worktree and PostgreSQL projection all use their production implementations.
 type checkpointAgent struct{ pause chan string }
 
@@ -58,19 +58,26 @@ func (a *checkpointAgent) Start(ctx context.Context, s adapters.RunSpec, rc adap
 	}, nil
 }
 
-func enrollGoRunner(t *testing.T, c desktopClient) (runner.Options, string) {
+func enrollGoRunner(t *testing.T, n *node, owner string) (runner.Options, string) {
 	t.Helper()
-	token, _ := c.request(t, "POST", "/v1/runners/enrollments", nil, 201).body["token"].(string)
+	token := issueRunnerEnrollment(t, n, owner)
 	root := t.TempDir()
 	keys := &runner.KeyStores{Identity: keystore.NewFileStore(filepath.Join(root, "identity")), Secrets: keystore.NewFileStore(filepath.Join(root, "secrets"))}
 	home := filepath.Join(root, "Home")
-	enrolled, err := runner.Enroll(t.Context(), runner.EnrollOptions{ServerURL: c.base, Token: token, Home: home, Name: "Fixture", KeyStores: keys})
+	enrolled, err := runner.Enroll(t.Context(), runner.EnrollOptions{ServerURL: n.url, Token: token, Home: home, Name: "Fixture", KeyStores: keys})
 	if err != nil {
 		t.Fatal(err)
 	}
-	return runner.Options{Version: "1.0.0", Home: home, KeyStores: keys, Runs: func(env runner.RunsEnv) (runner.Runs, error) {
-		return runmgr.New(runmgr.Config{Env: env, Adapters: []adapters.Adapter{&checkpointAgent{pause: make(chan string, 1)}}})
-	}}, enrolled.Runner.Id
+	return runner.Options{
+		Version: "1.0.0", Home: home, KeyStores: keys,
+		AuthorizeRun: func(context.Context, channel.RunSpec) error { return nil },
+		Scan: func(context.Context) ([]*domainv1.RunnerTool, error) {
+			return []*domainv1.RunnerTool{{Name: "claude-code", Kind: "agent", Status: "signed_in", SignedIn: true}}, nil
+		},
+		Runs: func(env runner.RunsEnv) (runner.Runs, error) {
+			return runmgr.New(runmgr.Config{Env: env, Adapters: []adapters.Adapter{&checkpointAgent{pause: make(chan string, 1)}}})
+		},
+	}, enrolled.Runner.Id
 }
 
 func startGoRunner(t *testing.T, n *node, opts runner.Options, id string) {
@@ -90,59 +97,6 @@ func startGoRunner(t *testing.T, n *node, opts runner.Options, id string) {
 	}, "Go runner did not connect")
 }
 
-func TestGoRunnerPausesAndContinuesFromItsCheckpoint(t *testing.T) {
-	n := newNode(t)
-	c := desktopClient{base: n.url, token: n.signUpOwner(t).GetTokens().GetAccessToken()}
-	opts, id := enrollGoRunner(t, c)
-	account, err := n.store.InsertLocalCliAccount(t.Context(), nil, id, "claude-code", "claude", "local:claude-code@Fixture")
-	if err != nil {
-		t.Fatal(err)
-	}
-	store := &runs.Store{DB: n.pool}
-	lost := createRunnerTestRun(t, store, id, account.GetId())
-	startGoRunner(t, n, opts, id)
-	waitFor(t, func() bool {
-		r, err := store.Get(t.Context(), nil, lost, false)
-		return err == nil && r != nil && r.Progress.PauseReason == "machine_lost" && r.Progress.MachineDone
-	}, "missing run was not reconciled")
-	folder := t.TempDir()
-	gittest.Git(t, folder, "init", "--quiet")
-	gittest.Git(t, folder, "commit", "--allow-empty", "-m", "Initial")
-	head := gittest.Git(t, folder, "rev-parse", "HEAD")
-	first := c.request(t, "POST", "/v1/runs", map[string]string{"runnerId": id, "providerAccountId": account.GetId(), "folder": folder, "title": "Checkpoint", "prompt": "Continue the task"}, 201)
-	runID, _ := first.body["id"].(string)
-	waitFor(t, func() bool {
-		r, err := store.Get(t.Context(), nil, runID, false)
-		return err == nil && r != nil && r.Run.State == "running"
-	}, "run did not start")
-	path := "/v1/runs/" + runID
-	if c.request(t, "POST", path+"/resume", nil, 409).code() != CodeRunNotPaused {
-		t.Fatal("resuming an active run did not report run_not_paused")
-	}
-	c.request(t, "POST", path+"/pause", nil, 200)
-	waitFor(t, func() bool {
-		r, err := store.Get(t.Context(), nil, runID, false)
-		return err == nil && r != nil && r.Run.State == "paused" && r.Progress.MachineDone
-	}, "run did not pause")
-	next := c.request(t, "POST", path+"/resume", nil, 201)
-	successor, _ := next.body["id"].(string)
-	if successor == "" || successor == runID || next.body["handoffFrom"] != runID || next.body["branch"] != first.body["branch"] {
-		t.Fatal("resume lost the original branch or parent")
-	}
-	waitFor(t, func() bool {
-		r, err := store.Get(t.Context(), nil, successor, false)
-		return err == nil && r != nil && r.Run.State == "succeeded"
-	}, "successor did not finish from the checkpoint")
-	for _, action := range []string{"pause", "resume", "stop"} {
-		if c.request(t, "POST", "/v1/runs/"+successor+"/"+action, nil, 409).code() != CodeRunNotActive {
-			t.Fatalf("%s on a completed run did not report run_not_active", action)
-		}
-	}
-	if gittest.Git(t, folder, "rev-parse", "HEAD") != head {
-		t.Fatal("original checkout moved")
-	}
-}
-
 func resumeCheckpoint(root *os.Root, yield func(adapters.Event, error) bool) bool {
 	data, err := root.ReadFile("HANDOFF.md")
 	if err != nil && !os.IsNotExist(err) {
@@ -160,59 +114,47 @@ func resumeCheckpoint(root *os.Root, yield func(adapters.Event, error) bool) boo
 	return true
 }
 
-func TestHTTPRunStartChecksFolderAndAccountBeforeDispatch(t *testing.T) {
+func TestRunStartChecksAccountBeforeDispatch(t *testing.T) {
 	n := newNode(t)
-	c := desktopClient{base: n.url, token: n.signUpOwner(t).GetTokens().GetAccessToken()}
-	opts, id := enrollGoRunner(t, c)
+	token := n.signUpOwner(t).GetTokens().GetAccessToken()
+	ctx := as(t.Context(), token)
+	client, _ := rpcClients(n)
+	id, _ := enrollRunnerIdentity(t, n, token)
 	account, err := n.store.InsertLocalCliAccount(t.Context(), nil, id, "claude-code", "claude", "local:claude-code@Fixture")
 	if err != nil {
 		t.Fatal(err)
 	}
-	body := map[string]string{"runnerId": id, "providerAccountId": account.GetId(), "folder": "Projects/App", "title": "Review", "prompt": "Check"}
-	const path = "/v1/runs"
-	desktopClient{base: n.url}.request(t, "POST", path, body, 401)
-	relative := c.request(t, "POST", path, body, 400)
-	checkRunIssue(t, relative, "body", "folder", "validation.absolutePath")
-	body["folder"] = t.TempDir()
-	other, _ := enrollRunnerIdentity(t, n, c.token)
-	body["runnerId"] = other
-	c.request(t, "POST", path, body, 404)
-	body["runnerId"] = id
-	body["providerAccountId"] = uuid.NewString()
-	c.request(t, "POST", path, body, 404)
-	body["providerAccountId"] = account.GetId()
-	for _, key := range []string{"runnerId", "providerAccountId", "title", "prompt"} {
-		previous := body[key]
-		body[key] = " "
-		c.request(t, "POST", path, body, 400)
-		body[key] = previous
+	req := &runsv1.StartRunRequest{RunnerId: id, ProviderAccountId: account.Id, Folder: t.TempDir(), Title: "Review", Prompt: "Check"}
+	if _, err := client.StartRun(t.Context(), req); codeOf(err) != CodeUnauthorized {
+		t.Fatalf("anonymous start: %v", err)
 	}
-	if rows := c.request(t, "GET", path+"?scope=recent", nil, 200).body["runs"]; !reflect.DeepEqual(rows, []any{}) {
-		t.Fatal("invalid request created a run")
+	other, _ := enrollRunnerIdentity(t, n, token)
+	req.RunnerId = other
+	if _, err := client.StartRun(ctx, req); codeOf(err) != CodeNotFound {
+		t.Fatalf("mismatched runner: %v", err)
 	}
-	c.request(t, "POST", path, body, 502)
-	startGoRunner(t, n, opts, id)
-	refused := c.request(t, "POST", path, body, 409)
-	if refused.code() != "run_refused" {
-		t.Fatal("wrong refusal code")
+	req.RunnerId = id
+	req.ProviderAccountId = uuid.NewString()
+	if _, err := client.StartRun(ctx, req); codeOf(err) != CodeNotFound {
+		t.Fatalf("missing account: %v", err)
 	}
-	checkRunIssue(t, refused, "runner", "worktree_failed", "validation.runRefusedWorktreeFailed")
-	rows, _ := c.request(t, "GET", path+"?scope=recent", nil, 200).body["runs"].([]any)
-	if len(rows) != 2 {
-		t.Fatal("expected both failed runs")
-	}
-	for _, row := range rows {
-		run, _ := row.(map[string]any)
-		if run["state"] != "failed" {
-			t.Fatal("unreachable or refused run left active")
+	req.ProviderAccountId = account.Id
+	for _, state := range []string{"error", "cooling", "exhausted", "disabled"} {
+		if _, err := n.store.UpdateAccount(ctx, nil, account.Id, &state, nil); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := client.StartRun(ctx, req); codeOf(err) != CodeNotFound {
+			t.Fatalf("unavailable account %s: %v", state, err)
 		}
 	}
-}
-
-func checkRunIssue(t *testing.T, reply jsonReply, source, field, key string) {
-	t.Helper()
-	want := []any{map[string]any{"path": []any{source, field}, "message": key}}
-	if !reflect.DeepEqual(reply.body["issues"], want) {
-		t.Fatalf("expected only the safe %s issue", key)
+	if _, err := n.store.UpdateAccount(ctx, nil, account.Id, ptr("active"), nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.StartRun(ctx, req); codeOf(err) != CodeRunnerUnavailable {
+		t.Fatalf("offline runner: %v", err)
+	}
+	recent, err := client.ListRuns(ctx, &runsv1.ListRunsRequest{Scope: ptr("recent")})
+	if err != nil || len(recent.GetRuns()) != 1 || recent.Runs[0].State != "failed" {
+		t.Fatalf("expected only the offline request to create a failed run: %v, %v", recent, err)
 	}
 }

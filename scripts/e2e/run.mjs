@@ -110,7 +110,7 @@ export async function preparedImage(provider, guest, base, root, tools) {
     nvmrc: read(".nvmrc"),
     packageManager: tools.packageManager,
     lockfile: read("pnpm-lock.yaml"),
-    vendorManifest: read("apps/desktop/src/vendor/manifest.ts"),
+    goSum: read("node/go.sum"),
     recipe: RECIPE,
     installTools,
     warmCaches: guest.warmCaches,

@@ -1,5 +1,35 @@
 # 23 · Community and Enterprise
 
+[Workflow automation](diwan/workflows.md) · Workflow automation remains Community.
+
+[Interaction Engine](diwan/interaction.md) · Core interaction capabilities remain Community.
+
+[Infrastructure Engine](diwan/infrastructure.md) · Core operations remain Community.
+
+[Delivery Engine](diwan/devops.md) · Core delivery and unlimited stages remain Community.
+
+[Quality Engine](diwan/quality.md) · Core testing and verification remain Community.
+
+[Execution environments](diwan/environments.md) · Core environment controls remain Community.
+
+[Project architecture](diwan/projects.md) · Core planning, Git, worktrees, review and safety remain Community. Enterprise may add centralized cross-organization governance.
+
+[Workspace architecture](diwan/ui-operations.md) · Keep unlimited personal styles and recovery in Community.
+
+[Identity architecture](diwan/identity-administration.md) · Multiple organizations, local vault, ordinary sharing, scoped permissions and privacy controls belong to Community. Enterprise adds corporate SSO, SCIM, directory sync, advanced delegated administration, central compliance and cross-installation policy distribution.
+
+[Extension architecture](diwan/extensions.md) · Keep extension contracts and offline operation in Community.
+
+[Community resource controls and diagnostics](diwan/resource-operations.md) · ADR-0038
+
+[ADR-0037](adr/0037-security.md) includes owner control, all seven security profiles, security operations, multi-party approval, SEC-X1–10 and local audit/export in Community. Optional organizational integrations cannot gate these controls.
+
+[ADR-0036](adr/0036-supervision.md) keeps personal and self-hosted team supervision, scoped substitutes, independent review, X1–X8 and the supervisor catalogue in Community. Commercial governance extensions cannot be prerequisites for these controls.
+
+[Personal Pro and Distributed](diwan/setup.md) are configuration presets available to Community users. An installation preset never changes edition or grants Enterprise privileges. Commercial extensions remain independent of the core installation, customization and recovery paths.
+
+The [current Community baseline](diwan/README.md) includes distributed execution, supervisor assignment, project memory and user-defined layouts. Enterprise extensions cannot gate safety, portability or ordinary team use.
+
 **Decision:** accepted by Nasr on 2026-11-10; [ADR-0016](adr/0016-community-and-enterprise.md). This is the product boundary, not a list of released features. The [implementation snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot) records what exists today.
 
 Diwan has two editions built on the same platform. Community gives developers and teams the tools to plan, build, test and deliver software with AI agents. Enterprise adds the controls an organisation needs to operate Diwan across departments and installations.

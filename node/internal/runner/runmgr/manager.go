@@ -68,6 +68,7 @@ type Manager struct {
 	secrets    keystore.Store
 	log        *slog.Logger
 	machine    string
+	authorize  runner.Authorizer
 	max        int
 	now        func() time.Time
 	grace      time.Duration
@@ -82,9 +83,10 @@ type Manager struct {
 	adapters map[string]adapters.Adapter
 	order    []adapters.Adapter
 
-	mu   sync.Mutex
-	runs map[string]*reservation
-	ids  []string
+	mu       sync.Mutex
+	stopping bool
+	runs     map[string]*reservation
+	ids      []string
 }
 
 // New builds a manager. A nil logger discards; a nil registry is a new one. The logger is
@@ -127,7 +129,7 @@ func New(cfg Config) (*Manager, error) {
 	return &Manager{
 		home: cfg.Env.Home, outbox: cfg.Env.Outbox, secrets: cfg.Env.Secrets,
 		log: redact.Logger(cfg.Env.Logger, cfg.SecretRegistry.Text), machine: cfg.Env.MachineName,
-		max: cfg.Env.MaxConcurrency, now: cfg.Now, grace: cfg.ShutdownGrace,
+		max: cfg.Env.MaxConcurrency, now: cfg.Now, grace: cfg.ShutdownGrace, authorize: cfg.Env.AuthorizeRun,
 		runMax: cfg.OutboxRunMax, totalMax: cfg.OutboxTotalMax, pauseGrace: cfg.PauseGrace,
 		closeWait: cfg.IteratorClose, logMax: cfg.LogMax, environ: cfg.Environ,
 		registry: cfg.SecretRegistry, adapters: byID, order: cfg.Adapters,
@@ -136,12 +138,14 @@ func New(cfg Config) (*Manager, error) {
 }
 
 type reservation struct {
-	spec    *channel.RunSpec
-	cancel  context.CancelFunc
-	ctx     context.Context
-	run     *active
-	started chan struct{}
-	result  *channel.RunnerCommandError
+	spec     *channel.RunSpec
+	folder   os.FileInfo
+	terminal adapters.Event
+	cancel   context.CancelFunc
+	ctx      context.Context
+	run      *active
+	started  chan struct{}
+	result   *channel.RunnerCommandError
 }
 
 type active struct {
@@ -222,50 +226,37 @@ func (m *Manager) ActiveRuns() []string {
 // Redact removes injected secret values from text.
 func (m *Manager) Redact(text string) string { return m.registry.Text(text) }
 
-// Start reserves the run and prepares it. A run this machine already has is left as it is.
-func (m *Manager) Start(ctx context.Context, spec *channel.RunSpec) (*channel.RunnerCommandError, error) {
-	if spec == nil {
-		return refusal("invalid_run", "a run needs a spec"), nil
-	}
+// ReserveStart registers a cancellable attempt in wire order. Authorization and
+// preparation run afterwards, outside the reader and the manager lock.
+func (m *Manager) ReserveStart(ctx context.Context, spec *channel.RunSpec) channel.PendingCommand {
 	m.mu.Lock()
+	defer m.mu.Unlock()
+	if spec == nil || m.stopping || ctx.Err() != nil {
+		return immediate(refusal("invalid_run", "the runner cannot start this run"))
+	}
 	if m.runs[spec.RunID] != nil || m.outbox.Get(spec.RunID) != nil {
-		m.mu.Unlock()
-		return nil, nil
+		return immediate(nil)
 	}
 	adapter := m.adapters[spec.Adapter]
 	if adapter == nil {
-		m.mu.Unlock()
-		return refusal("unknown_adapter", fmt.Sprintf("This machine has no %s adapter", spec.Adapter)), nil
+		return immediate(refusal("unknown_adapter", fmt.Sprintf("This machine has no %s adapter", spec.Adapter)))
 	}
 	if len(m.ids) >= m.max {
-		m.mu.Unlock()
-		return refusal("at_capacity", fmt.Sprintf("This machine runs at most %d at once", m.max)), nil
+		return immediate(refusal("at_capacity", fmt.Sprintf("This machine runs at most %d at once", m.max)))
 	}
-	runCtx, cancel := context.WithCancel(context.Background())
-	res := &reservation{spec: spec, cancel: cancel, ctx: runCtx, started: make(chan struct{})}
+	runCtx, cancel := context.WithCancel(ctx)
+	owned := *spec
+	res := &reservation{spec: &owned, cancel: cancel, ctx: runCtx, started: make(chan struct{})}
 	m.runs[spec.RunID] = res
 	m.ids = append(m.ids, spec.RunID)
-	m.mu.Unlock()
-	go m.launch(res, adapter)
-	select {
-	case <-res.started:
-		return res.result, nil
-	default:
-	}
-	select {
-	case <-res.started:
-		return res.result, nil
-	case <-ctx.Done():
-		m.mu.Lock()
-		begun := res.run != nil
-		m.mu.Unlock()
-		if begun {
-			return nil, nil
-		}
-		cancel()
-		<-res.started
+	return func() (*channel.RunnerCommandError, error) {
+		m.launch(res, adapter)
 		return res.result, nil
 	}
+}
+
+func immediate(detail *channel.RunnerCommandError) channel.PendingCommand {
+	return func() (*channel.RunnerCommandError, error) { return detail, nil }
 }
 
 func (m *Manager) launch(res *reservation, adapter adapters.Adapter) {
@@ -275,7 +266,8 @@ func (m *Manager) launch(res *reservation, adapter adapters.Adapter) {
 			m.log.Error("run could not start", "runId", res.spec.RunID, "err", rec)
 		}
 		if res.result != nil {
-			m.forget(res.spec.RunID)
+			res.cancel()
+			m.finishRefusal(res)
 		}
 		close(res.started)
 	}()
@@ -286,6 +278,34 @@ func (m *Manager) launch(res *reservation, adapter adapters.Adapter) {
 		return
 	}
 	res.result = result
+}
+
+// A control request accepted while preparing needs durable evidence even
+// though no adapter ever started. Otherwise Pause would wait forever or a
+// late refusal could turn Stop into a retryable failure.
+func (m *Manager) finishRefusal(res *reservation) {
+	m.mu.Lock()
+	event := res.terminal
+	if event == nil {
+		m.forgetLocked(res.spec.RunID)
+	}
+	m.mu.Unlock()
+	if event == nil {
+		return
+	}
+	defer m.forget(res.spec.RunID)
+	box, err := m.outbox.Create(res.spec.RunID, res.spec.Project)
+	if err == nil {
+		err = m.emit(box, redactFor(nil), &active{box: box}, event)
+		if err == nil {
+			err = box.Close()
+		}
+	}
+	if err != nil {
+		m.log.Error("cannot persist pre-launch cancellation", "runId", res.spec.RunID, "err", err)
+		return
+	}
+	res.result = nil
 }
 
 // Send delivers a message to a run that is already going.
@@ -347,6 +367,7 @@ func (m *Manager) Shutdown(ctx context.Context) error {
 func (m *Manager) reservations() []*reservation {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	m.stopping = true
 	var pending []*reservation
 	for _, id := range m.ids {
 		if res := m.runs[id]; res != nil {
@@ -400,18 +421,29 @@ func (m *Manager) Wait(ctx context.Context, runID string) error {
 }
 
 func (m *Manager) forward(runID, kind string, action func(*active) error) *channel.RunnerCommandError {
-	res := m.get(runID)
+	m.mu.Lock()
+	res := m.runs[runID]
 	if res == nil {
+		m.mu.Unlock()
 		return refusal("unknown_run", fmt.Sprintf("No run %s is going on this machine", runID))
 	}
-	run := m.runOf(res)
+	run := res.run
 	if run == nil {
-		if kind == "send" {
+		defer m.mu.Unlock()
+		switch kind {
+		case "send":
 			return refusal("run_not_ready", fmt.Sprintf("Run %s is still starting; send the message again", runID))
+		case "stop":
+			res.terminal = adapters.Finished{Outcome: "cancelled"}
+		case "pause":
+			if res.terminal == nil {
+				res.terminal = adapters.Paused{Reason: "requested"}
+			}
 		}
 		res.cancel()
 		return nil
 	}
+	m.mu.Unlock()
 	if err := action(run); err != nil {
 		return refusal("adapter_failed", m.registry.Text(err.Error()))
 	}
@@ -435,6 +467,10 @@ func (m *Manager) has(id string) bool { return m.get(id) != nil }
 func (m *Manager) forget(id string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	m.forgetLocked(id)
+}
+
+func (m *Manager) forgetLocked(id string) {
 	delete(m.runs, id)
 	next := make([]string, 0, len(m.ids))
 	for _, item := range m.ids {

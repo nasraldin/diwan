@@ -64,6 +64,7 @@ func TestServerMessagesThatDoNotFitAreRefused(t *testing.T) {
 		"welcome without runner":  {"kind": "welcome", "heartbeatSeconds": 15},
 		"welcome, no heartbeat":   {"kind": "welcome", "runnerId": id(), "heartbeatSeconds": 0},
 		"ack with a bad run":      {"kind": "run.ack", "runId": "nope", "seq": 1},
+		"ack missing seq":         {"kind": "run.ack", "runId": id()},
 		"ack with a negative seq": {"kind": "run.ack", "runId": id(), "seq": -1},
 		"refused without a run":   {"kind": "run.refused"},
 		"start without a spec":    {"kind": "run.start", "commandId": id()},

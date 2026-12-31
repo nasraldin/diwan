@@ -38,7 +38,7 @@ func runTests(m *testing.M) int {
 	return code
 }
 
-// clock is a test clock that moves only when told (createTestClock in apps/server/test/clock.ts).
+// clock is a test clock that moves only when told.
 type clock struct {
 	mu sync.Mutex
 	at time.Time
@@ -185,7 +185,6 @@ func newEnvBefore(t *testing.T, before string, setup func(*pgx.Conn)) *env {
 	return e
 }
 
-// The relying party the tests use (apps/server/test/server.ts).
 const (
 	testRPID   = "diwan.example.test"
 	testOrigin = "https://" + testRPID
@@ -209,7 +208,7 @@ const ownerPassword = "correct horse battery staple"
 
 var mac = DeviceInfo{Name: "Nasr’s MacBook Pro", Platform: "macos", Locale: "en"}
 
-// signUpOwner makes the first account (apps/server/test/auth.ts signUpOwner).
+// signUpOwner makes the first account.
 func (e *env) signUpOwner(t *testing.T) *SignedIn {
 	t.Helper()
 	in, err := e.svc.CreateFirstAccount(t.Context(), nil, FirstAccount{
@@ -237,7 +236,7 @@ func credentialOf(in *SignedIn) DeviceCredential {
 	return DeviceCredential{DeviceID: in.Device.ID, DeviceKey: in.DeviceKey}
 }
 
-// live says whether an access token still authenticates (the TS tests' 200 from /v1/events).
+// live says whether an access token still authenticates.
 func (e *env) live(t *testing.T, accessToken string) bool {
 	t.Helper()
 	s, _, err := e.svc.Sessions.Authenticate(t.Context(), accessToken)

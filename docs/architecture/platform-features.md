@@ -1,8 +1,12 @@
 # Platform feature scope
 
-> One diagram per approved platform domain, showing its boundary, the components involved and what it depends on. **Everything here is planned**: each specification in [`docs/platform/`](../platform/) is an approved target with no runtime code. Sources: those specifications, [ADR-0017](../adr/0017-platform-data-and-orchestration.md)–[0019](../adr/0019-evidence-and-platform-automation.md) and the [platform plan](../superpowers/plans/2026-11-10-platform-expansion/README.md). The specification wins where a diagram differs.
+[FR-504–523](../diwan/workflows.md) cover durable workflows and event-driven automation.
 
-Each diagram names the plan tasks that build it. The [traceability map](traceability.md#platform-plan-tasks) lists every task.
+[FR-484–503](../diwan/interaction.md) cover authorized browser, desktop and visual tasks.
+
+**Graph decision.** [ADR-0034](../adr/0034-knowledge-graph.md) establishes Neo4j as primary and Relational Graph as lightweight. See [placement and operations](../diwan/graph.md). The workflow choice remains open.
+
+> These planned capabilities retain links to their [historical scope](traceability.md#platform-plan-tasks). [ADR-0062](../adr/0062-clean-cutover.md) and the [record writers](../diwan/review-ownership.md#record-writers) govern implementation. Each new adapter needs a verified consumer and a demonstrated boundary.
 
 ## Policy, grants and native work
 
@@ -13,7 +17,7 @@ flowchart TB
   request["Action request<br/>person, supervisor tool or workflow"]
   roles["Membership and role<br/>P14"]
   mandatory["Mandatory constraints<br/>node and project · P03"]
-  decide["decide()<br/>scope rules and locks · built"]
+  decide["Current policy<br/>scope rules and locks"]
   approval["Approval<br/>bound to exact input and revision"]
   grant["Execution grant<br/>action, input digest, policy version,<br/>authority epoch, expiry"]
   dispatch["Server dispatch"]
@@ -23,20 +27,23 @@ flowchart TB
   request --> roles
   roles --> mandatory
   mandatory -->|"not prohibited"| decide
-  decide -->|"ask"| approval
-  decide -->|"auto or notify"| grant
-  approval -->|"approved"| grant
+  decide -->|"Protected or requires review"| approval
+  decide -->|"Permitted unprotected action"| grant
+  approval -->|"Revalidated approval"| grant
+  approval -->|"Denied, expired or stale"| denied
   grant --> dispatch
   dispatch --> runner
   work -->|"ready items only"| request
   mandatory -->|"prohibited"| denied["Denied, with the rule"]
   decide -->|"off or refusal"| denied
-  runner -->|"grant stale or wrong revision"| denied
+  runner -->|"Invalid grant, stale revision or missing consent"| denied
 ```
 
 A mandatory constraint intersects with the scope rules; a lower scope or a preset can never weaken it. The grant is checked twice: when the server dispatches and when the runner is about to act.
 
 ## Execution environments
+
+[FR-404–423](../diwan/environments.md) extend this scope with per-operation isolation, optional Marsa, verified export and [cross-provider evidence](../diwan/environment-benchmarks.md).
 
 Specification: [execution environments](../platform/execution-environments.md), [devices and toolchains](../platform/devices-and-toolchains.md). Tasks: P07–P13, P19, P20.
 
@@ -92,6 +99,8 @@ sequenceDiagram
 One authority accepts shared changes for a project. There is no automatic promotion of a participant and no multi-master write. The identity schema, role names and the authority transfer protocol are open decisions that P14 must settle in an ADR before code.
 
 ## Quality engine
+
+[FR-424–443](../diwan/quality.md) extend independent verification and [GQ-01–20](../diwan/project-integration.md#twenty-quality-gates).
 
 Specification: [quality engine](../platform/quality-engine.md), [quality and environments](../platform/quality-and-environments.md). Tasks: P16–P20, P26.
 
@@ -160,9 +169,9 @@ Specification: [architecture intelligence](../platform/architecture-intelligence
 flowchart LR
   repo["Repository at an exact revision"]
   indexers["Indexers<br/>Tree-sitter, SCIP: under evaluation"]
-  jobs[("Indexing jobs and outbox<br/>PostgreSQL")]
+  jobs[("Indexing jobs and outbox<br/>PostgreSQL or SQLite")]
   project["Idempotent projection<br/>cursor and lag recorded"]
-  kgraph[("Neo4j<br/>edges with evidence, revision,<br/>verification class")]
+  kgraph[("Neo4j primary or Relational Graph<br/>scoped evidence and revision")]
   vectors[("Embeddings<br/>pgvector: proposed")]
   search["Exact and full-text search"]
   query["Permission-aware query<br/>bounded traversal"]
@@ -184,9 +193,13 @@ flowchart LR
   class vectors proposed
 ```
 
-**Proposed element:** the embeddings store. pgvector is proposed, not selected; P30 is blocked on that decision. The indexer choice and the Neo4j edition are open in P28. If Neo4j is down, the report says the graph is unavailable; it is never replaced by a guess.
+**Proposed element:** pgvector remains a separate semantic indexing candidate. Graph implementation proceeds independently. If the chosen projection is unavailable, report that state and omit unverified impact claims.
 
 ## Delivery and releases
+
+[FR-464–483](../diwan/infrastructure.md) cover ongoing fleet health and authorized operations.
+
+[FR-444–463](../diwan/devops.md) define project delivery and [verified recovery](../diwan/devops-recovery.md).
 
 Specification: [deployment and releases](../platform/deployment-and-releases.md). Tasks: P31–P34.
 

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 286" role="img" aria-labelledby="title note">
+<title id="title">Semantic recovery</title>
+<desc id="note">A new label can change the effect</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="286" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">Semantic recovery</text>
+<text x="450" y="68" class="small" text-anchor="middle">A new label can change the effect</text>
+<rect x="37.0" y="92" width="826.0" height="70" rx="10" class="p"/>
+<text x="450.0" y="121" class="bold" text-anchor="middle">Old Save button missing</text>
+<text x="450.0" y="145" class="small" text-anchor="middle">Refresh window and control identity</text>
+<path d="M450 162V174H240.0H660.0"/>
+<path d="M240.0 174V186"/>
+<path d="M660.0 174V186"/>
+<rect x="37.0" y="186" width="406.0" height="70" rx="10" class="a"/>
+<text x="240.0" y="215" class="bold" text-anchor="middle">Equivalent function</text>
+<text x="240.0" y="239" class="small" text-anchor="middle">Test in isolation</text>
+<rect x="457.0" y="186" width="406.0" height="70" rx="10" class="r"/>
+<text x="660.0" y="215" class="bold" text-anchor="middle">Submit for Payment</text>
+<text x="660.0" y="239" class="small" text-anchor="middle">Hold for human review</text>
+</svg>

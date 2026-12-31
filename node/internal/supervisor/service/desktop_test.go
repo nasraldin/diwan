@@ -8,14 +8,14 @@ import (
 )
 
 func TestDesktopAdoptsSocketOnlyConfiguration(t *testing.T) {
-	before := Config{Data: "/data", Local: "/data/appnode.sock"}
+	before := Config{DesktopVersion: DesktopVersion, Data: "/data", Local: "/data/diwan-node.sock"}
 	opts := InstallOptions{RPID: "localhost", Origins: []string{"http://localhost:53000"}, Port: 53000}
 	got, err := desktopConfig(before, opts)
 	if err != nil {
 		t.Fatal(err)
 	}
 	expected := before
-	expected.DesktopVersion, expected.Listen = 1, "127.0.0.1:53000"
+	expected.Listen = "127.0.0.1:53000"
 	expected.RPID, expected.Origins = opts.RPID, opts.Origins
 	if !reflect.DeepEqual(got, expected) {
 		t.Fatalf("adopted configuration = %+v, want %+v", got, expected)
@@ -33,9 +33,8 @@ func TestDesktopPreservesExistingPasskeyTrust(t *testing.T) {
 		name   string
 		before Config
 	}{
-		{"newer installation", Config{DesktopVersion: 2}},
-		{"different relying party", Config{RPID: "different.example", Origins: opts.Origins}},
-		{"additional origin", Config{RPID: opts.RPID, Origins: []string{"https://localhost"}}},
+		{"different relying party", Config{DesktopVersion: DesktopVersion, RPID: "different.example", Origins: opts.Origins}},
+		{"additional origin", Config{DesktopVersion: DesktopVersion, RPID: opts.RPID, Origins: []string{"https://localhost"}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if _, err := desktopConfig(tc.before, opts); err == nil {
@@ -111,10 +110,6 @@ func checkDesktopRollback(t *testing.T, initiallyRunning bool) {
 	path := in.Paths.ConfigFile()
 	before, err := ReadConfig(path)
 	if err != nil {
-		t.Fatal(err)
-	}
-	before.DesktopVersion = 1
-	if err := writeConfig(path, before); err != nil {
 		t.Fatal(err)
 	}
 	in.manager = rejectDesktopListen{manager: in.manager, path: path}

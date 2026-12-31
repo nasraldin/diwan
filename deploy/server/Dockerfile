@@ -10,9 +10,9 @@ ARG RUNTIME_IMAGE=debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f586
 FROM ${GO_IMAGE} AS build
 WORKDIR /src
 COPY node/ ./
-RUN go run ./_tools/preparetemporal && go mod download
+RUN go mod download
 ARG VERSION=dev
-RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /out/appnode ./cmd/appnode
+RUN CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o /out/diwan ./cmd/appnode
 
 FROM ${RUNTIME_IMAGE} AS runtime
 # uid 10001 is the owner deploy/secrets/secrets.sh gives the server's files. The name is not
@@ -20,12 +20,12 @@ FROM ${RUNTIME_IMAGE} AS runtime
 RUN groupadd --system --gid 10001 diwan \
   && useradd --system --uid 10001 --gid diwan --no-create-home --home-dir /nonexistent \
      --shell /usr/sbin/nologin diwan
-COPY --from=build --chown=root:root --chmod=0555 /out/appnode /usr/local/bin/appnode
+COPY --from=build --chown=root:root --chmod=0555 /out/diwan /usr/local/bin/diwan
 COPY --chown=root:root --chmod=0555 deploy/server/entrypoint.sh /usr/local/bin/diwan-server
 USER diwan:diwan
 EXPOSE 4310
 # GET /v1/health is 200 only when the database is reachable and fully migrated.
 HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=3 \
-  CMD ["/usr/local/bin/appnode", "healthcheck"]
+  CMD ["/usr/local/bin/diwan", "healthcheck"]
 ENTRYPOINT ["/usr/local/bin/diwan-server"]
 CMD ["serve"]

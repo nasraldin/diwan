@@ -12,7 +12,7 @@ import (
 	"node/internal/runner/channel"
 )
 
-func TestResumeDispatchFailureRestoresTheSource(t *testing.T) {
+func TestResumeDispatchFailureLeavesOnlyTheSuccessorRetryable(t *testing.T) {
 	for _, state := range []string{"paused", "failed"} {
 		t.Run(state, func(t *testing.T) {
 			w := newWorld(t)
@@ -35,19 +35,16 @@ func TestResumeDispatchFailureRestoresTheSource(t *testing.T) {
 			_, err := svc.Resume(ctx, id)
 			assertRefusal(t, err, 502, "runner_unavailable")
 			got, err := w.store.Get(ctx, nil, id, false)
-			if err != nil || got == nil || got.Run.GetState() != state || !got.Progress.MachineDone {
-				t.Fatalf("source was not restored: %v, %v", got, err)
+			if err != nil || got == nil || got.Run.GetState() != "handed_off" || !got.Progress.MachineDone {
+				t.Fatalf("source became retryable: %v, %v", got, err)
 			}
-			assertResumeFailureRecords(t, ctx, w, got, hub, state)
+			assertResumeFailureRecords(t, ctx, w, got, hub)
 		})
 	}
 }
 
-func assertResumeFailureRecords(t *testing.T, ctx context.Context, w *world, original *Record, hub *fakeHub, state string) {
+func assertResumeFailureRecords(t *testing.T, ctx context.Context, w *world, original *Record, hub *fakeHub) {
 	t.Helper()
-	if state == "paused" && original.Run.GetPauseReason() != "requested" {
-		t.Fatalf("pause reason changed to %q", original.Run.GetPauseReason())
-	}
 	if len(hub.specs) != 1 || hub.specs[0].RunID == original.Run.GetId() {
 		t.Fatalf("expected a separate continuation, sent %d start commands", len(hub.specs))
 	}
@@ -55,6 +52,38 @@ func assertResumeFailureRecords(t *testing.T, ctx context.Context, w *world, ori
 	if err != nil || attempted == nil || attempted.Run.GetState() != "failed" ||
 		attempted.Run.GetHandoffFrom() != original.Run.GetId() {
 		t.Fatalf("continuation has the wrong state or source: %v, %v", attempted, err)
+	}
+}
+
+func TestResumeRequiresEvidenceBeforeReusingABranch(t *testing.T) {
+	t.Run("before launch", func(t *testing.T) { checkResumeBranch(t, false) })
+	t.Run("after launch", func(t *testing.T) { checkResumeBranch(t, true) })
+}
+
+func checkResumeBranch(t *testing.T, started bool) {
+	w := newWorld(t)
+	ctx := t.Context()
+	id := w.create(t, "Before approval", "/tmp/approval", "do work").Run.GetId()
+	var batch []*domainv1.RunEvent
+	if started {
+		batch = append(batch, runEvent(id, 0, "started", map[string]any{"adapter": "claude-code", "adapterVersion": "1"}))
+	}
+	batch = append(batch, runEvent(id, float64(len(batch)), "paused", map[string]any{"reason": "requested"}))
+	if err := recordRunnerEvents(ctx, w, id, "paused", batch...); err != nil {
+		t.Fatal(err)
+	}
+	hub := &fakeHub{startErr: &channel.RunnerUnavailableError{}}
+	svc := &Service{Store: w.store, Runners: w.runners, Hub: hub, Events: w.log}
+	_, err := svc.Resume(ctx, id)
+	assertRefusal(t, err, 502, "runner_unavailable")
+	hub.startErr = nil
+	if _, err := svc.Resume(ctx, hub.specs[0].RunID); err != nil {
+		t.Fatal(err)
+	}
+	for _, spec := range hub.specs {
+		if spec.NewBranch == nil || *spec.NewBranch == started || (!started && spec.Prompt != "do work") {
+			t.Fatalf("wrong branch or instructions after an unstarted retry: %+v", spec)
+		}
 	}
 }
 
@@ -71,7 +100,18 @@ func TestStopRecordsWhetherTheRunnerStillHasTheRun(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			w := newWorld(t)
 			r := w.create(t, "Stop", "/tmp/stop", "stop")
+			id := r.Run.GetId()
 			svc := &Service{Store: w.store, Runners: w.runners, Hub: &fakeHub{stopErr: tc.err}, Events: w.log}
+			// Before the first event, a missing stop reply cannot prove Start won't arrive later.
+			_, err := svc.Stop(t.Context(), id)
+			assertRefusal(t, err, 502, "runner_unavailable")
+			pending, err := w.store.Get(t.Context(), nil, id, false)
+			if err != nil || pending.Run.GetState() != "starting" || pending.Progress.MachineDone {
+				t.Fatalf("stop prematurely settled the dispatch: %v, %v", pending, err)
+			}
+			if err := recordRunnerEvents(t.Context(), w, id, "running", runEvent(id, 0, "activity", map[string]any{"summary": "working"})); err != nil {
+				t.Fatal(err)
+			}
 			got, err := svc.Stop(t.Context(), r.Run.GetId())
 			if err != nil || got.Run.GetState() != "cancelled" || got.Progress.MachineDone != tc.done {
 				t.Fatalf("stop result = %v, %v", got, err)
@@ -97,6 +137,9 @@ func TestPauseRecordsARunTheMachineNoLongerHas(t *testing.T) {
 			ctx := t.Context()
 			run := w.create(t, "Pause", "/tmp/pause", "pause")
 			id := run.Run.GetId()
+			if err := recordRunnerEvents(ctx, w, id, "running", runEvent(id, 0, "activity", map[string]any{"summary": "working"})); err != nil {
+				t.Fatal(err)
+			}
 			svc := &Service{Store: w.store, Runners: w.runners, Hub: &fakeHub{pauseErr: tc.err}, Events: w.log}
 			if _, err := svc.Pause(ctx, id); err != nil {
 				t.Fatal(err)
@@ -313,4 +356,99 @@ func recordRunnerEvents(ctx context.Context, w *world, id, want string, received
 		}
 		return nil
 	})
+}
+
+func checkUnansweredStartOnReconnect(t *testing.T, w *world) {
+	t.Helper()
+	ctx := t.Context()
+	if err := w.store.InTx(ctx, func(tx events.Executor) error {
+		_, updates, err := ReconcileHello(ctx, w.store, w.runner, nil, tx)
+		if len(updates) != 0 {
+			t.Fatal("a reconnect alone released an outstanding dispatch")
+		}
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestUnansweredStartKeepsItsIdentityUntilRunnerEvidence(t *testing.T) {
+	for _, failure := range []error{&channel.RunnerCommandTimeoutError{}, &channel.RunnerUnavailableError{Sent: true}} {
+		t.Run(fmt.Sprintf("%T", failure), func(t *testing.T) {
+			w := newWorld(t)
+			ctx := t.Context()
+			hub := &fakeHub{startErr: failure, pauseErr: &channel.RunnerCommandFailedError{ErrorDetail: channel.RunnerCommandError{Code: "unknown_run"}}}
+			svc := &Service{Store: w.store, Runners: w.runners, Hub: hub, Events: w.log}
+			run, err := svc.Start(ctx, StartInput{RunnerID: w.runner, ProviderAccountID: w.account, Title: "Hold", Folder: "/tmp/hold", Prompt: "work"})
+			if err != nil || run.Run.GetState() != "starting" || run.Progress.MachineDone {
+				t.Fatalf("unknown start = %v, %v", run, err)
+			}
+			id := run.Run.GetId()
+			checkUnansweredStartOnReconnect(t, w)
+			_, err = svc.Pause(ctx, id)
+			assertRefusal(t, err, 502, "runner_unavailable")
+			_, err = svc.Resume(ctx, id)
+			assertRefusal(t, err, 409, "run_not_paused")
+			if len(hub.specs) != 1 || hub.specs[0].RunID != id {
+				t.Fatal("started more than one execution")
+			}
+			if err := recordRunnerEvents(ctx, w, id, "succeeded", runEvent(id, 0, "finished", map[string]any{"outcome": "succeeded"})); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestUnansweredResumeKeepsItsParentHandedOff(t *testing.T) {
+	w := newWorld(t)
+	ctx := t.Context()
+	id := w.create(t, "Hold", "/tmp/hold", "work").Run.GetId()
+	if err := recordRunnerEvents(ctx, w, id, "paused", runEvent(id, 0, "paused", map[string]any{"reason": "requested"})); err != nil {
+		t.Fatal(err)
+	}
+	hub := &fakeHub{startErr: &channel.RunnerCommandTimeoutError{}}
+	svc := &Service{Store: w.store, Runners: w.runners, Hub: hub, Events: w.log}
+	child, err := svc.Resume(ctx, id)
+	if err != nil || child.Progress.MachineDone || child.Run.GetState() != "starting" {
+		t.Fatalf("successor = %v, %v", child, err)
+	}
+	_, err = svc.Resume(ctx, id)
+	assertRefusal(t, err, 409, "run_not_active")
+	_, err = svc.Resume(ctx, child.Run.GetId())
+	assertRefusal(t, err, 409, "run_not_paused")
+	if len(hub.specs) != 1 {
+		t.Fatal("handed off twice")
+	}
+}
+
+func (h *completedCommandHub) StartRun(ctx context.Context, _ string, spec *channel.RunSpec) error {
+	h.specs = append(h.specs, spec)
+	return h.complete(ctx, spec.RunID)
+}
+
+func TestLateStartOutcomeCannotOverwriteCompletion(t *testing.T) {
+	for _, late := range []error{&channel.RunnerCommandTimeoutError{}, &channel.RunnerCommandFailedError{ErrorDetail: channel.RunnerCommandError{Code: "at_capacity"}}} {
+		t.Run(fmt.Sprintf("%T", late), func(t *testing.T) {
+			w := newWorld(t)
+			ctx := t.Context()
+			hub := &completedCommandHub{complete: func(ctx context.Context, id string) error {
+				if err := recordRunnerEvents(ctx, w, id, "succeeded", runEvent(id, 0, "finished", map[string]any{"outcome": "succeeded"})); err != nil {
+					return err
+				}
+				return late
+			}}
+			svc := &Service{Store: w.store, Runners: w.runners, Hub: hub, Events: w.log}
+			result, err := svc.Start(ctx, StartInput{RunnerID: w.runner, ProviderAccountID: w.account, Title: "Finish", Folder: "/tmp/finish", Prompt: "work"})
+			if err != nil || len(hub.specs) != 1 || result.Run.GetState() != "succeeded" {
+				t.Fatalf("start did not return the committed result: %v, %v", result, err)
+			}
+			id := hub.specs[0].RunID
+			current, err := w.store.Get(ctx, nil, id, false)
+			if err != nil || current.Run.GetState() != "succeeded" || !current.Progress.MachineDone {
+				t.Fatalf("lost completion: %v, %v", current, err)
+			}
+			_, err = svc.Resume(ctx, id)
+			assertRefusal(t, err, 409, "run_not_active")
+		})
+	}
 }

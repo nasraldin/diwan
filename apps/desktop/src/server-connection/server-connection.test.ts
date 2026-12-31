@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 
-import type { TailnetStatus } from "@diwan/runner/transport";
+import type { TailnetStatus } from "./transport.js";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {

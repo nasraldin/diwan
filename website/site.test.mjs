@@ -213,24 +213,37 @@ for (const locale of ["ar", "en"]) {
     assert.doesNotMatch(page, /issues\/new|advisories\/new|<form/);
     assert.equal((page.match(/<details>/g) ?? []).length, 3);
   });
-  test(locale + " CLI links each platform and describes the offline commands", () => {
-    const html = read(urlFor("cli"));
-    for (const os of ["darwin", "linux", "windows"]) {
-      for (const arch of ["amd64", "arm64"]) {
-        assert.ok(html.includes(`-${os}-${arch}.${os === "windows" ? "zip" : "tar.gz"}"`));
+  test(
+    locale + " CLI provides a build for each platform and describes the offline commands",
+    () => {
+      const html = read(urlFor("cli"));
+      if (html.includes('class="cliBuild"')) {
+        for (const os of ["darwin", "linux", "windows"]) {
+          for (const arch of ["amd64", "arm64"]) {
+            assert.ok(
+              html.includes(`/diwan-`) &&
+                html.includes(`-${os}-${arch}.${os === "windows" ? "zip" : "tar.gz"}"`),
+            );
+          }
+        }
+      } else {
+        assert.ok(html.includes("go -C node build -o ../dist/cli/diwan ./cmd/appnode"));
+        assert.ok(html.includes("go -C node build -o ../dist/cli/diwan.exe ./cmd/appnode"));
       }
-    }
-    const commandList = readFileSync("node/internal/cli/run.go", "utf8")
-      .split("const usageText = `")[1]
-      .split("`")[0];
-    const commands = Array.from(html.matchAll(/<code>appnode (\w+)<\/code>/g), (m) => m[1]);
-    assert.equal(new Set(commands).size, 6);
-    for (const command of commands) assert.ok(commandList.includes(command));
-    assert.match(
-      html,
-      /class="github" href="https:\/\/github.com\/nasraldin\/diwan" aria-label="[^"]+"/,
-    );
-  });
+      assert.doesNotMatch(html, /download[^"]*\/appnode-/);
+      const commandList = readFileSync("node/internal/cli/run.go", "utf8")
+        .split("const usageText = ")[1]
+        .split("`")[1];
+      const commands = Array.from(html.matchAll(/<code>diwan (\w+)<\/code>/g), (m) => m[1]);
+      assert.doesNotMatch(html, /<code>appnode |aria-label="[^"]*appnode /);
+      assert.equal(new Set(commands).size, 6);
+      for (const command of commands) assert.ok(commandList.includes(command));
+      assert.match(
+        html,
+        /class="github" href="https:\/\/github.com\/nasraldin\/diwan" aria-label="[^"]+"/,
+      );
+    },
+  );
   test(locale + " benchmark values are available before animation", () => {
     const html = read(urlFor("benchmarks"));
     const values = Array.from(html.matchAll(/data-count="([\d.]+)">([^<]+)/g), (m) => {
@@ -421,4 +434,286 @@ test("both hero waves fade out before they overlap", () => {
       assert.match(gradient, /<stop offset="1" [^>]*stop-opacity="0"/);
     }
   }
+});
+
+test("the supervision lab ships intact and uses only local examples", () => {
+  const lab = read("supervision.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/lab.html", "utf8"));
+  for (const id of ["mission", "routing", "budget", "dashboard"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(lab, /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|sessionStorage/i);
+});
+
+test("the security examples ship intact without network or device access", () => {
+  const lab = read("security-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/security.html", "utf8"));
+  for (const id of ["sharing", "permissions", "isolation"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
+
+test("resource examples ship intact with local simulation only", () => {
+  const lab = read("resource-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/resources.html", "utf8"));
+  for (const id of ["profiles", "fit", "grant", "room", "move", "reset"]) {
+    assert.ok(lab.includes(`id="${id}"`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
+
+test("storage lab ships intact with four offline simulations", () => {
+  const lab = read("storage-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/storage.html", "utf8"));
+  for (const id of ["volume", "context", "cleanup", "history"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
+
+test("AI lab ships intact with three offline simulations", () => {
+  const lab = read("ai-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/ai.html", "utf8"));
+  for (const id of ["routing", "cost", "capacity"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
+
+test("Extension lab ships intact with four offline simulations", () => {
+  const lab = read("extensions-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/extensions.html", "utf8"));
+  for (const id of ["tools", "memory", "permissions", "market"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
+
+test("Network lab ships intact with four offline simulations", () => {
+  const lab = read("network-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/network.html", "utf8"));
+  for (const id of ["heartbeat", "traffic", "profiles", "recovery"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
+
+test("Reliability lab ships intact with six offline simulations", () => {
+  const lab = read("reliability-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/reliability.html", "utf8"));
+  for (const id of ["memory", "profiles", "storage", "recovery", "bundle", "slo"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
+
+test("Distribution lab ships intact with three offline simulations", () => {
+  const lab = read("distribution-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/distribution.html", "utf8"));
+  for (const id of ["install", "delta", "rollback"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
+
+test("Recovery lab ships intact with six offline simulations", () => {
+  const lab = read("recovery-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/recovery.html", "utf8"));
+  for (const id of ["space", "timeline", "profiles", "scheduler", "center", "drill"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
+
+test("Identity lab ships intact with four offline simulations", () => {
+  const lab = read("identity-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/identity.html", "utf8"));
+  for (const id of ["switcher", "sharing", "permissions", "offboarding"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
+
+test("Workspace lab ships intact with six offline simulations", () => {
+  const lab = read("workspace-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/workspace.html", "utf8"));
+  for (const id of ["switcher", "designer", "builder", "tokens", "updates", "routing"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
+
+test("Session lab ships intact with eight offline simulations", () => {
+  const lab = read("sessions-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/sessions.html", "utf8"));
+  for (const id of [
+    "mission",
+    "context",
+    "streams",
+    "control",
+    "storage",
+    "center",
+    "profiles",
+    "recovery",
+  ]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
+
+test("Project lab ships intact with seven offline simulations", () => {
+  const lab = read("projects-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/projects.html", "utf8"));
+  for (const id of ["task", "board", "conflict", "queue", "storage", "profiles", "solutions"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
+
+test("Environment lab ships intact with seven offline simulations", () => {
+  const lab = read("environments-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/environments.html", "utf8"));
+  for (const id of [
+    "boundary",
+    "placement",
+    "disk",
+    "capacity",
+    "profiles",
+    "recovery",
+    "cleanup",
+  ]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
+
+test("Quality lab ships intact with five offline simulations", () => {
+  const lab = read("quality-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/quality.html", "utf8"));
+  for (const id of ["gates", "selection", "mutation", "profiles", "center"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
+
+test("Delivery lab ships intact with four offline simulations", () => {
+  const lab = read("devops-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/devops.html", "utf8"));
+  for (const id of ["canary", "recovery", "profiles", "center"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
+
+test("Infrastructure lab ships intact with seven offline simulations", () => {
+  const lab = read("infrastructure-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/infrastructure.html", "utf8"));
+  for (const id of ["center", "cluster", "impact", "disk", "slo", "capacity", "operations"]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
+
+test("Interaction lab ships intact with nine offline simulations", () => {
+  const lab = read("interaction-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/interaction.html", "utf8"));
+  for (const id of [
+    "inspector",
+    "pixels",
+    "proof",
+    "journal",
+    "grants",
+    "takeover",
+    "healing",
+    "matrix",
+    "center",
+  ]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
+
+test("Workflow lab ships intact with seven offline simulations", () => {
+  const lab = read("workflow-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/workflow.html", "utf8"));
+  for (const id of [
+    "builder",
+    "schedule",
+    "invoice",
+    "retry",
+    "approval",
+    "center",
+    "evaluation",
+  ]) {
+    assert.ok(lab.includes(`<section id="${id}">`));
+  }
+  assert.doesNotMatch(
+    lab,
+    /<script[^>]*src=|https?:\/\/|fetch\(|localStorage|showDirectoryPicker/i,
+  );
+});
+
+test("Review lab ships intact, bilingual and offline", () => {
+  const lab = read("reviews-lab.html");
+  assert.equal(lab, readFileSync("docs/diwan/visuals/reviews.html", "utf8"));
+  for (const id of ["P01", "P11", "P22", "P40", "P42", "P58"]) {
+    assert.ok(lab.includes(id));
+  }
+  assert.ok(lab.includes("ستة قرارات تحت الضغط"));
+  assert.doesNotMatch(lab, /<script[^>]*src=|https?:\/\/|fetch\(|localStorage/i);
 });

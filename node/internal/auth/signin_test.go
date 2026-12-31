@@ -39,7 +39,6 @@ func (e *env) ownerID(t *testing.T) string {
 	return id
 }
 
-// The cases of apps/server/src/auth/sign-in.test.ts, by name.
 func TestSignInServiceCompleteSignIn(t *testing.T) {
 	e := newEnv(t)
 	e.signUpOwner(t)
@@ -58,8 +57,6 @@ func TestSignInServiceCompleteSignIn(t *testing.T) {
 	}
 }
 
-// The password sign-in, failed-attempt lock, devices and sessions, and refresh cases of
-// apps/server/src/routes/auth.test.ts, by name (service level; the HTTP layer is DIW-958).
 func TestPasswordSignIn(t *testing.T) {
 	e := newEnv(t)
 	e.signUpOwner(t)

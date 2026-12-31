@@ -8,11 +8,11 @@ import (
 	"runtime"
 )
 
-// isolateRoot is APPNODE_ROOT when it is absolute. The desktop's tests and end-to-end runs set
+// isolateRoot is DIWAN_NODE_ROOT when it is absolute. The desktop's tests and end-to-end runs set
 // it so an install does not replace the service the person already has. A relative value is
 // ignored: it would otherwise land wherever the process's working directory happened to be.
 func isolateRoot() string {
-	root := os.Getenv("APPNODE_ROOT")
+	root := os.Getenv("DIWAN_NODE_ROOT")
 	if root == "" || !filepath.IsAbs(root) {
 		return ""
 	}
@@ -28,7 +28,7 @@ func isolatedID() string {
 }
 
 // serviceLabel is the launchd label. An isolated install uses its own, so it does not boot
-// out local.appnode.
+// out local.diwan-node.
 func serviceLabel() string {
 	if isolated() {
 		return LaunchdLabel + ".isolated." + isolatedID()
@@ -44,7 +44,7 @@ func unitName() string {
 	return Name
 }
 
-// isolatedPaths is the installation under APPNODE_ROOT. ok is false when that variable is unset.
+// isolatedPaths is the installation under DIWAN_NODE_ROOT. ok is false when that variable is unset.
 func isolatedPaths() (Paths, bool) {
 	root := isolateRoot()
 	if root == "" {

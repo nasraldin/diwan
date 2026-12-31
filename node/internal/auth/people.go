@@ -22,7 +22,7 @@ const InvitationTTL = 7 * 24 * time.Hour
 
 // Errors of the people operations.
 var (
-	// ErrAccountExists: the first account exists already (the TypeScript server's owner_exists).
+	// ErrAccountExists means the first account already exists.
 	ErrAccountExists = errors.New("auth: the first account exists already")
 	// ErrSetupCodeRequired: the first account needs the setup code from this caller.
 	ErrSetupCodeRequired = errors.New("auth: the setup code is required")
@@ -64,8 +64,7 @@ func checkNewPassword(password string) error {
 type FirstAccount struct {
 	FullName, PreferredName, Email, Timezone string
 	Password                                 string
-	// SetupCode is what the caller typed; CodeRequired says whether this caller must give it
-	// (the API decides from where the request comes, as apps/server/src/routes/owner.ts does).
+	// SetupCode is what the caller typed. The API sets CodeRequired based on the caller's location.
 	SetupCode    string
 	CodeRequired bool
 	Device       DeviceInfo
@@ -120,7 +119,7 @@ func (s *Service) CreateFirstAccount(ctx context.Context, setup *SetupCode, in F
 	return signedIn, nil
 }
 
-// Sunday to Thursday, 09:00–18:00 (ISO weekdays: 7 is Sunday), as the TypeScript server sets.
+// Sunday to Thursday, 09:00–18:00 (ISO weekday 7 is Sunday).
 const defaultWorkingHours = `{"days":[7,1,2,3,4],"start":"09:00","end":"18:00"}`
 
 // isSingleton is the owner table refusing a second row (its key or its id = 1 check).
@@ -595,7 +594,7 @@ func (s *Service) RevokeDevice(ctx context.Context, actorID, deviceID string) (*
 // when passkeys went, the person's security change) is published.
 func (s *Service) revoked(ctx context.Context, tx Executor, userID, deviceID string, creds attemptTable) (*Device, error) {
 	// A synced (multiDevice) passkey lives on the person's other devices too, so it stays;
-	// every singleDevice one bound here goes (apps/server/src/routes/devices.ts).
+	// every singleDevice one bound here goes.
 	deleted, err := deleteSingleDevicePasskeys(ctx, tx, deviceID)
 	if err != nil {
 		return nil, err

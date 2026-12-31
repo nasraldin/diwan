@@ -4,7 +4,7 @@ import {
   type TailnetStatus,
   resolveServerUrl,
   tailscaleStatus,
-} from "@diwan/runner/transport";
+} from "./transport.js";
 import { probeNode } from "@diwan/api-client/desktop";
 
 /**

@@ -2506,7 +2506,6 @@ components:
             - approved
             - denied
             - expired
-            - auto_approved
             - escalated
         decidedBy:
           title: decided_by
@@ -5313,6 +5312,7 @@ components:
             - validation.runnerPublicKey
             - validation.runnerToolStatus
             - validation.runRefusedAtCapacity
+            - validation.runRefusedAuthorizationRequired
             - validation.runRefusedUnknownAdapter
             - validation.runRefusedUnknownRun
             - validation.runRefusedInvalidRun
@@ -5820,7 +5820,7 @@ components:
         - ACCESS_KIND_PUBLIC
         - ACCESS_KIND_SESSION
         - ACCESS_KIND_OWNER
-      description: What a method needs from its caller's session (apps/server/src/auth/hook.ts, `RouteAuth`).
+      description: What a method needs from its caller's session.
     app.options.v1.JsonField:
       type: object
       properties:

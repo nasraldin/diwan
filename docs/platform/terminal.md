@@ -4,7 +4,7 @@
 
 > **Accepted target, 22 November 2026:** [ADR-0023](../adr/0023-headless-node.md) decides that terminals belong to the runner and keep running when a client closes. That settles the open decision here: closing the app does not end its terminals.
 
-**Scope diagram:** [where a terminal runs](#where-a-terminal-runs) below; the shell runs on the [runner](../architecture/components.md#runner-appsrunner) and travels on the [runner connection](../architecture/lifecycles.md#runner-connection-built).
+**Scope diagram:** [where a terminal runs](#where-a-terminal-runs) below; the shell runs on the [runner](../architecture/components.md#runner) and travels on the [runner connection](../architecture/lifecycles.md#runner-connection-built).
 
 ## Purpose
 

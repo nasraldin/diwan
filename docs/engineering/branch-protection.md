@@ -21,7 +21,7 @@ Settings → Branches → Add branch protection rule → Branch name pattern: `m
 | Require review from Code Owners | On ([`CODEOWNERS`](../../.github/CODEOWNERS)) |
 | Require status checks to pass before merging | On |
 | Require branches to be up to date before merging | On |
-| Status checks that are required | `verify`, `security`, `swift client` |
+| Status checks that are required | `verify`, `Quality & Security / scanners`, `swift client` |
 | Require conversation resolution before merging | On |
 | Do not allow bypassing the above settings | On (applies to administrators) |
 | Allow force pushes | Off |
@@ -33,7 +33,7 @@ Optional later: require the CodeQL `analyze` check once it is green on `main`.
 
 ## 3. Secret scanning and push protection (DIW-745)
 
-History scanning already runs in CI (`gitleaks` in the `security` job). Push protection needs GitHub Secret Scanning on a public repository (or Advanced Security on a private one).
+History scanning already runs in CI (`gitleaks` in the `scanners` job). Push protection needs GitHub Secret Scanning on a public repository (or Advanced Security on a private one).
 
 1. Settings → Code security → Secret scanning → Enable.
 2. Push protection → Enable (blocks pushes and pull-request commits that match known secret patterns).

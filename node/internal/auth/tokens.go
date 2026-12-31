@@ -10,7 +10,7 @@ import (
 // TokenKind is what a token is for; its prefix says so.
 type TokenKind string
 
-// The token kinds, as apps/server/src/auth/tokens.ts names them.
+// Token prefixes.
 const (
 	AccessToken     TokenKind = "dwa_"
 	RefreshToken    TokenKind = "dwr_"

@@ -5,7 +5,7 @@
  */
 
 /** The managed parts, in start order. Each needs the ones before it. */
-export const COMPONENT_NAMES = ["postgres", "temporal", "server"] as const;
+export const COMPONENT_NAMES = ["postgres", "server"] as const;
 export type ComponentName = (typeof COMPONENT_NAMES)[number];
 
 export const COMPONENT_STATES = [
@@ -35,11 +35,13 @@ export type ControlPlanePhase = (typeof CONTROL_PLANE_PHASES)[number];
 
 /** Every way the control plane can fail; each has `controlPlane.error.<code>` text in EN and AR. */
 export const CONTROL_PLANE_ERROR_CODES = [
+  /** An earlier beta installation needs a separate backup and a clean cutover. */
+  "install_blocked",
   /** Another Diwan already runs on this data folder. */
   "data_dir_locked",
   /** The data folder cannot be created or written. */
   "data_dir_unwritable",
-  /** A bundled program (Node.js, Temporal, Postgres) is missing from the app. */
+  /** The bundled node executable is missing from the app. */
   "binary_missing",
   /** The OS key store (macOS Keychain, a Secret Service keyring on Linux) cannot protect the secret key. */
   "secret_key_unavailable",
@@ -128,27 +130,4 @@ export function controlPlaneError(
       ? `controlPlane.error.${code as KeyringErrorCode}.linux`
       : `controlPlane.error.${code}`;
   return { code, component, messageKey };
-}
-
-/** A typed failure: the supervisor turns it into a {@link ControlPlaneError}. */
-export class ControlPlaneFailure extends Error {
-  readonly code: ControlPlaneErrorCode;
-  readonly component: ComponentName | null;
-
-  constructor(
-    code: ControlPlaneErrorCode,
-    component: ComponentName | null,
-    detail: string,
-    options?: ErrorOptions,
-  ) {
-    const where = component === null ? "" : ` (${component})`;
-    super(`${code}${where}: ${detail}`, options);
-    this.name = "ControlPlaneFailure";
-    this.code = code;
-    this.component = component;
-  }
-
-  toError(): ControlPlaneError {
-    return controlPlaneError(this.code, this.component);
-  }
 }

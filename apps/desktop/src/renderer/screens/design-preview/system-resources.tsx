@@ -16,16 +16,15 @@ import { PreviewHeading, PreviewRows } from "./lifecycle.js";
 
 const resources = [
   { id: "postgres", used: 0.42, label: "420 MB", minimum: 0.5 },
-  { id: "temporal", used: 0.31, label: "310 MB", minimum: 0.25 },
   { id: "neo4j", used: 1.1, label: "1.1 GB", minimum: 1 },
   { id: "runner", used: 0.24, label: "240 MB", minimum: 0.25 },
   { id: "agents", used: 0.64, label: "640 MB", minimum: 1 },
   { id: "dev", used: 3.9, label: "3.9 GB", minimum: 0.5 },
 ] as const;
 const presets = {
-  light: { limits: [1, 0.5, 1, 0.5, 1, 2], concurrency: [2, 1, 1] },
-  balanced: { limits: [2, 1, 2, 1, 2, 4], concurrency: [4, 2, 1] },
-  capable: { limits: [4, 2, 4, 2, 8, 8], concurrency: [8, 4, 2] },
+  light: { limits: [1, 1, 0.5, 1, 2], concurrency: [2, 1, 1] },
+  balanced: { limits: [2, 2, 1, 2, 4], concurrency: [4, 2, 1] },
+  capable: { limits: [4, 4, 2, 8, 8], concurrency: [8, 4, 2] },
 } as const;
 type Preset = keyof typeof presets;
 const presetsList = ["light", "balanced", "capable"] as const;

@@ -1,5 +1,25 @@
 # 19 · Component coverage and screen ownership
 
+[Workflow automation](diwan/workflow-benchmarks.md) · Test engine parity in isolated fixtures.
+
+[Interaction Engine](diwan/interaction-vision.md) · Verify supported layout combinations.
+
+[Infrastructure Engine](diwan/infrastructure-operations.md) · Exercise the scoped operations projection.
+
+[Delivery Engine](diwan/devops-operations.md) · Verify all Deployment Center projections.
+
+[Quality Engine](diwan/quality-platforms.md) · Qualify actual journeys and visual evidence.
+
+[Execution environments](diwan/environment-benchmarks.md) · Qualify each platform independently.
+
+[Project architecture](diwan/projects.md) · Exercise board parity across styles and input methods.
+
+[Session architecture](diwan/session-operations.md) · Test Session Center parity.
+
+[Workspace architecture](diwan/ui-design.md) · Verify every required action across styles and devices.
+
+**Historical component inventory.** New implementations measure [semantic action and style parity](diwan/workspaces.md) across renderers. Prior component names and coordinates document beta work only.
+
 Task `DESIGN-REFINE` · audited 2026-10-29. This maps the documented product to the live Figma library; it is not a claim that every screen or interaction is implemented.
 
 ## What belongs where
@@ -105,7 +125,7 @@ These are behavior conflicts; this pass records them rather than silently select
 | Conflict | Evidence | Treatment in this pass |
 |---|---|---|
 | Home catch-up appears after ≥1 hour vs ≥4 hours | [S01:27](screens/S01-home.md), [05:81](05-agentic-scrumban.md) | No timing encoded in a library component. |
-| Expired approval copy always says denied, but policy can deny, auto-approve or escalate | [S05:24](screens/S05-approval.md), [domain §3.3](04-domain-model.md), [07](07-settings-and-policies.md) | Outcome must be data-driven; no new timeout behavior. |
+| Expired approval copy always says denied, but policy can expire, deny or escalate | [S05:24](screens/S05-approval.md), [domain §3.3](04-domain-model.md), [07](07-settings-and-policies.md) | Outcome must be data-driven; no new timeout behavior. |
 | Task Card “all 5 states” vs seven badge values, structural states and badge-free Backlog | [S02:15](screens/S02-board.md), [domain §4](04-domain-model.md) | Preserve existing Task Card; separate badge meaning from card structure in implementation. |
 | Six policy resolution scopes vs four scopes visible in Settings | [07:31](07-settings-and-policies.md#2-scopes-inheritance-locks), [S09:6](screens/S09-settings.md#structure) | Resolution Row can show each scope; no new navigation for Work item/Run overrides. |
 | Legacy onboarding/wizard framing versus accepted dual-layout ADR | [S12](screens/S12-onboarding.md), [S15:5](screens/S15-new-project.md), [ADR-0011](adr/0011-layout-variants-and-rich-panels.md) | Accepted ADR requires both layouts and shared panels; old frame maps are not a reason to build duplicate form-only components. |

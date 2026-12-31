@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 463" role="img" aria-labelledby="title note">
+<title id="title">Session presentation residency</title>
+<desc id="note">Relative illustration only  /  The runner is accounted for separately</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="463" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">Session presentation residency</text>
+<text x="450" y="69" class="small" text-anchor="middle">Relative illustration only  /  The runner is accounted for separately</text>
+<text x="121" y="128" class="bold" text-anchor="middle">Hot</text>
+<rect x="230" y="110" width="360" height="21" rx="4" style="fill:#8693a52b;stroke:none"/>
+<rect x="230" y="110" width="360.0" height="21" rx="4" style="fill:#dd795b;stroke:none"/>
+<text x="730" y="128" class="small" text-anchor="middle">Visible nodes</text>
+<text x="121" y="185" class="bold" text-anchor="middle">Warm</text>
+<rect x="230" y="167" width="360" height="21" rx="4" style="fill:#8693a52b;stroke:none"/>
+<rect x="230" y="167" width="172.8" height="21" rx="4" style="fill:#9974df;stroke:none"/>
+<text x="730" y="185" class="small" text-anchor="middle">Recent tail</text>
+<text x="121" y="242" class="bold" text-anchor="middle">Cooling</text>
+<rect x="230" y="224" width="360" height="21" rx="4" style="fill:#8693a52b;stroke:none"/>
+<rect x="230" y="224" width="97.2" height="21" rx="4" style="fill:#5889df;stroke:none"/>
+<text x="730" y="242" class="small" text-anchor="middle">Release resources</text>
+<text x="121" y="299" class="bold" text-anchor="middle">Cold</text>
+<rect x="230" y="281" width="360" height="21" rx="4" style="fill:#8693a52b;stroke:none"/>
+<rect x="230" y="281" width="43.2" height="21" rx="4" style="fill:#5889df;stroke:none"/>
+<text x="730" y="299" class="small" text-anchor="middle">References</text>
+<text x="121" y="356" class="bold" text-anchor="middle">Archived</text>
+<rect x="230" y="338" width="360" height="21" rx="4" style="fill:#8693a52b;stroke:none"/>
+<rect x="230" y="338" width="14.4" height="21" rx="4" style="fill:#159989;stroke:none"/>
+<text x="730" y="356" class="small" text-anchor="middle">Storage index</text>
+<text x="121" y="413" class="bold" text-anchor="middle">Evicted</text>
+<rect x="230" y="395" width="360" height="21" rx="4" style="fill:#8693a52b;stroke:none"/>
+<text x="730" y="413" class="small" text-anchor="middle">No view cache</text>
+</svg>

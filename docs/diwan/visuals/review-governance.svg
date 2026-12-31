@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 406" role="img" aria-labelledby="title note">
+<title id="title">Disconnected renewal</title>
+<desc id="note">Community remains usable throughout commercial entitlement changes. A license cannot supply a missing grant. A downgrade cannot remove a hold.</desc>
+<style>
+text { font-family:Arial,sans-serif; fill:#f2f5fb; font-size:17px }
+.bg {fill:#161a21} .minor {fill:#b9c5d7;font-size:16px} .h {font-size:25px;font-weight:bold}
+.name {font-weight:bold} .cell {fill:#252c39} .result {fill:#173c38} .out {fill:#8bead9;font-weight:bold}
+@media(prefers-color-scheme:light){.bg{fill:#f4f7fb} text{fill:#142538} .minor{fill:#44566a} .cell{fill:#e3e9f2} .result{fill:#ccece6} .out{fill:#075e52}}
+</style>
+<rect class="bg" width="920" height="406" rx="20"/>
+<text x="32" y="42" class="h">Disconnected renewal</text><text x="32" y="72" class="minor">Community remains usable throughout commercial entitlement changes</text>
+<rect x="30" y="98" width="224" height="52" rx="10" class="cell"/><text x="44" y="130" class="name">Offline and valid</text>
+<rect x="264" y="98" width="196" height="52" rx="10" class="cell"/><text x="278" y="130" class="">Local proof</text>
+<rect x="470" y="98" width="202" height="52" rx="10" class="cell"/><text x="484" y="130" class="">Policy check</text>
+<rect x="682" y="98" width="208" height="52" rx="10" class="result"/><text x="696" y="130" class="out">Admit eligible</text>
+<rect x="30" y="159" width="224" height="52" rx="10" class="cell"/><text x="44" y="191" class="name">Term expires</text>
+<rect x="264" y="159" width="196" height="52" rx="10" class="cell"/><text x="278" y="191" class="">Freeze new jobs</text>
+<rect x="470" y="159" width="202" height="52" rx="10" class="cell"/><text x="484" y="191" class="">Checkpoint</text>
+<rect x="682" y="159" width="208" height="52" rx="10" class="result"/><text x="696" y="191" class="out">Retain data</text>
+<rect x="30" y="220" width="224" height="52" rx="10" class="cell"/><text x="44" y="252" class="name">Recovery</text>
+<rect x="264" y="220" width="196" height="52" rx="10" class="cell"/><text x="278" y="252" class="">Review grants</text>
+<rect x="470" y="220" width="202" height="52" rx="10" class="cell"/><text x="484" y="252" class="">Export safely</text>
+<rect x="682" y="220" width="208" height="52" rx="10" class="result"/><text x="696" y="252" class="out">Keep evidence</text>
+<rect x="30" y="281" width="224" height="52" rx="10" class="cell"/><text x="44" y="313" class="name">Renewal</text>
+<rect x="264" y="281" width="196" height="52" rx="10" class="cell"/><text x="278" y="313" class="">Verify binding</text>
+<rect x="470" y="281" width="202" height="52" rx="10" class="cell"/><text x="484" y="313" class="">Reject replay</text>
+<rect x="682" y="281" width="208" height="52" rx="10" class="result"/><text x="696" y="313" class="out">Recheck policy</text>
+<text x="32" y="375" class="minor">A license cannot supply a missing grant. A downgrade cannot remove a hold.</text>
+</svg>

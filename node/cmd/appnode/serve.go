@@ -39,15 +39,11 @@ func serveCommand(ctx context.Context, args []string, _ io.Writer) error {
 		}
 		return serveExternal(ctx)
 	}
-	path := *config
-	if path == "" {
-		in, err := service.Here()
-		if err != nil {
-			return err
-		}
-		path = in.Paths.ConfigFile()
+	in, err := service.Here()
+	if err != nil {
+		return err
 	}
-	cfg, err := service.ReadConfig(path)
+	cfg, err := in.Paths.StartupConfig(*config)
 	if err != nil {
 		return err
 	}
@@ -160,7 +156,11 @@ func migrateDuringBringUp(ctx context.Context, dsn string, logger *slog.Logger) 
 }
 
 func openListeners(ctx context.Context, cfg service.Config) ([]net.Listener, error) {
-	ln, err := local.ListenWithAccess(ctx, cfg.LocalEndpoint(), cfg.AccessSID)
+	endpoint, err := local.Parse(cfg.Local)
+	if err != nil {
+		return nil, err
+	}
+	ln, err := local.ListenWithAccess(ctx, endpoint, cfg.AccessSID)
 	if err != nil {
 		return nil, err
 	}

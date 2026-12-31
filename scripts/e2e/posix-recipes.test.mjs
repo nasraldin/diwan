@@ -15,7 +15,7 @@ for (const [guest, system, archive, verify] of [
     const plan = recipe(guest, system);
     assert.ok(plan.warmCaches.includes(`go${version}.${archive}.tar.gz`));
     assert.ok(plan.warmCaches.includes(verify));
-    assert.ok(plan.warmCaches.includes("go run ./_tools/preparetemporal && go mod download"));
+    assert.ok(plan.warmCaches.includes("go mod download"));
     assert.ok(plan.runTests.includes(".e2e-go/bin"));
     assert.ok(plan.runTests.includes("run test:e2e"));
     if (process.platform !== "win32") {

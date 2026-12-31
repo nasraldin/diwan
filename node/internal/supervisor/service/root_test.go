@@ -6,7 +6,7 @@ import (
 )
 
 func TestIsolatedRootKeepsItsOwnService(t *testing.T) {
-	t.Setenv("APPNODE_ROOT", t.TempDir())
+	t.Setenv("DIWAN_NODE_ROOT", t.TempDir())
 	paths, err := systemPaths()
 	if err != nil {
 		t.Fatal(err)
@@ -23,16 +23,16 @@ func TestIsolatedRootKeepsItsOwnService(t *testing.T) {
 }
 
 func TestRelativeRootIsIgnored(t *testing.T) {
-	t.Setenv("APPNODE_ROOT", "relative")
+	t.Setenv("DIWAN_NODE_ROOT", "relative")
 	if isolated() {
-		t.Fatal("a relative APPNODE_ROOT was treated as an isolated install")
+		t.Fatal("a relative DIWAN_NODE_ROOT was treated as an isolated install")
 	}
 }
 
 func TestIsolatedRootsHaveSeparateLocalEndpoints(t *testing.T) {
 	var endpoints []string
 	for range 2 {
-		t.Setenv("APPNODE_ROOT", t.TempDir())
+		t.Setenv("DIWAN_NODE_ROOT", t.TempDir())
 		paths, err := systemPaths()
 		if err != nil {
 			t.Fatal(err)

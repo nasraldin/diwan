@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 345" role="img" aria-labelledby="title note">
+<title id="title">POS-142   /   5 of 8 verified</title>
+<desc id="note">Offline delivery   /   Acceptance blocked</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="345" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">POS-142   /   5 of 8 verified</text>
+<text x="450" y="69" class="small" text-anchor="middle">Offline delivery   /   Acceptance blocked</text>
+<rect x="25.0" y="103" width="202" height="65" class="a" rx="9"/>
+<text x="126" y="130" class="bold" text-anchor="middle">Persist queue</text>
+<text x="126" y="153" class="small" text-anchor="middle">Passed</text>
+<rect x="241.0" y="103" width="202" height="65" class="a" rx="9"/>
+<text x="342" y="130" class="bold" text-anchor="middle">Attachments</text>
+<text x="342" y="153" class="small" text-anchor="middle">Passed</text>
+<rect x="457.0" y="103" width="202" height="65" class="a" rx="9"/>
+<text x="558" y="130" class="bold" text-anchor="middle">Restore</text>
+<text x="558" y="153" class="small" text-anchor="middle">Passed</text>
+<rect x="673.0" y="103" width="202" height="65" class="a" rx="9"/>
+<text x="774" y="130" class="bold" text-anchor="middle">Reconnect</text>
+<text x="774" y="153" class="small" text-anchor="middle">Passed</text>
+<rect x="25.0" y="197" width="202" height="65" class="a" rx="9"/>
+<text x="126" y="224" class="bold" text-anchor="middle">UI status</text>
+<text x="126" y="247" class="small" text-anchor="middle">Passed</text>
+<rect x="241.0" y="197" width="202" height="65" class="r" rx="9"/>
+<text x="342" y="224" class="bold" text-anchor="middle">Lost reply</text>
+<text x="342" y="247" class="small" text-anchor="middle">Failed</text>
+<rect x="457.0" y="197" width="202" height="65" class="p" rx="9"/>
+<text x="558" y="224" class="bold" text-anchor="middle">Expired account</text>
+<text x="558" y="247" class="small" text-anchor="middle">Not run</text>
+<rect x="673.0" y="197" width="202" height="65" class="p" rx="9"/>
+<text x="774" y="224" class="bold" text-anchor="middle">Cancellation</text>
+<text x="774" y="247" class="small" text-anchor="middle">Not run</text>
+<text x="450" y="307" class="bold" text-anchor="middle">Reconcile the missing receipt before any repeat delivery</text>
+</svg>

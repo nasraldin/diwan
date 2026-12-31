@@ -1,5 +1,7 @@
 # S28 · App level · مستوى التطبيق
 
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 > **Status: proposed, planned.** Decided by the owner on 21 November 2026 at the design review of [S26](S26-system.md). Design is task DIW-995. Not built.
 
 **Purpose:** the pages that belong to the whole installation and not to one workspace. Before this decision every page was drawn inside a workspace, so there was no place for what all workspaces share.

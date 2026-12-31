@@ -1,5 +1,15 @@
 # 24 · Extensions and distributions
 
+[Distribution architecture](diwan/distribution-deployment.md) · Resolve licensed offline dependencies for each target.
+
+[Extension budgets and disposal hooks](diwan/resource-registry.md) · ADR-0038
+
+[Extension trust](diwan/data-trust.md#extensions-and-protected-views) follows the artifact through online distribution, offline import, updates and rollback. Reject silent changes to permissions or provenance.
+
+[Component distribution](diwan/setup.md#six-configuration-features) includes reviewed marketplace packages and verified offline bundles. Distinguish a portable installer from a settings export and a project backup. Apply [lifecycle controls](diwan/lifecycle.md) to activation, independent updates and removal.
+
+Follow the [registry contracts](diwan/registries.md) for optional modules. A [style](diwan/workspaces.md) is declarative. Executable plugins use the separately reviewed extension boundary.
+
 **Status:** accepted architecture requirements, not an implemented extension host or licence system. See [ADR-0016](adr/0016-community-and-enterprise.md) and the [edition boundary](23-editions-and-commercial-boundary.md).
 
 ## 1. One platform, two distributions
@@ -10,7 +20,7 @@ Enterprise uses the same Community core and application shell. Optional commerci
 
 ## 2. Repository ownership
 
-The existing monorepo remains the Community repository. Keep `apps/server`, `apps/runner`, `apps/desktop`, `packages/contracts`, `packages/adapters`, `packages/policy`, `packages/ui`, `packages/i18n` and `packages/tokens` under their existing ownership. Empty scaffold packages remain scaffolds until their tasks are implemented.
+The Community repository owns the [Rust core](../crates/domain), [service schema](../proto), generated clients, shared presentation packages and the running beta node and desktop. Follow [ADR-0062](adr/0062-clean-cutover.md) when replacing a consumer. Retire superseded packages and their build jobs with the last caller. Introduce a package only when an implementation needs it.
 
 The expanded platform needs boundaries for supervision, environments, QA, code intelligence, database tooling, work management, sync, migration and file handling. These are logical responsibilities in the [platform requirements](02-product-requirements.md#217-community-platform-expansion), not instructions to create or rename packages now. Choose concrete package names through implementation ADRs when the contracts are ready.
 
@@ -27,7 +37,7 @@ Before the first commercial module, define:
 - Upgrade and migration rules, including how Community reads and exports shared data when a module is absent.
 - Contract checks that build and exercise Community without any Enterprise source, credentials or network access to Diwan services.
 
-The exact plugin loading mechanism, process isolation, signing scheme and package format remain implementation decisions. The requirement is a stable public boundary, not a commitment to arbitrary executable plugins.
+[ADR-0041](adr/0041-extensions.md) selects [hybrid execution](diwan/extensions.md). Only reviewed built-ins run natively in Core. Third-party code requires bounded component or isolated process hosts. Wasmtime remains a candidate. DIW-806 qualifies formats and signing profiles.
 
 ## 4. Licence lifecycle
 

@@ -1,5 +1,10 @@
 # Design handoff
 
+Follow the [workspace composition contract](../diwan/workspaces.md). Preserve user intent and accessible actions across layouts. Treat the old frame, component coordinates and technology choices as historical evidence.
+
+<details>
+<summary>Earlier design and beta reference · retained for traceability only</summary>
+
 **Status:** approved in direction by the owner on 11 November 2026 (lifecycle gap G2); not implemented. Community scope. Requirement FR-104. Tasks DIW-848–850, in the [implementation plan](../superpowers/plans/2026-11-11-lifecycle-gaps.md). The open decisions at the end are settled in each task before code.
 
 **Scope diagram:** [from a frame to evidence](#from-a-frame-to-evidence) below; the visual check is evidence in the [quality engine](../architecture/platform-features.md#quality-engine).
@@ -78,3 +83,5 @@ flowchart LR
 ## Out of scope
 
 Generating designs. Converting a design to code automatically without a task.
+
+</details>

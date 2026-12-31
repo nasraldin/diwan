@@ -18,7 +18,7 @@ Press Escape to close a Board detail sheet and return to the card. If a run acti
 
 ## Runs
 
-To use this computer with its local node, open **Start a run** and select **Choose a home folder and connect this machine**. Choose a folder for the runner’s identity and working data. Sign in to a supported agent CLI on this computer. Once the machine and account appear, choose the Git folder for your run. You can close Diwan while the run continues.
+To use this computer with its local node, open **Start a run** and select **Choose a home folder and connect this machine**. Choose a folder for the runner’s identity and working data. Sign in to a supported agent CLI on this computer and configure a [local authorization program](../platform/node-service.md#local-runner-authorization) for its runner. Once the machine and account appear, choose the Git folder for your run. You can close Diwan while the run continues.
 
 In a short window, scroll inside the **Start a run** dialog to reach the buttons.
 
@@ -40,7 +40,11 @@ Use **Side Workspace** in the toolbar to see a run’s terminal output or change
 
 [عرض هذه الشاشة بالعربية](images/run-terminal-arabic.jpg)
 
-You can pause a run and resume it from its last checkpoint, or stop it. When an agent's account reaches its limit, the run pauses and shows when the limit resets; it resumes from there.
+You can pause or stop a run while the machine is asking for local approval. If the machine cannot confirm an early stop, keep following the same run and check its status before starting another attempt.
+
+Resume requests fresh approval. An attempt paused before checkout starts from the original prompt. After a recorded start or checkpoint, the successor continues on the same branch. If a branch already exists and the runner never reported a start or checkpoint, inspect the branch and preserve any work before resolving the conflict. Diwan refuses to take it over automatically.
+
+When an agent’s account reaches its limit, the run pauses and shows when the limit resets.
 
 ![A run paused at its account's limit](images/run-paused-limit.jpg)
 

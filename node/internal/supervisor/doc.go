@@ -1,6 +1,5 @@
-// Package supervisor starts, watches and stops the node's managed services (PostgreSQL first;
-// the knowledge graph later; Temporal runs inside the node), and keeps what is needed to find
-// them again: process records, the data-folder lock, the chosen ports, the logs.
+// Package supervisor manages the local PostgreSQL service and records the
+// process identity, data-folder lock, chosen ports and logs.
 //
 // The lifetime rule is the inverse of the desktop's embedded control plane (ADR-0023 point 3):
 // services outlive every client and a crash of the node itself. A node that starts adopts a

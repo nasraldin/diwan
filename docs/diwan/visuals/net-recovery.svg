@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 580" role="img" aria-labelledby="title note">
+<title id="title">Posta · Task 482</title>
+<desc id="note">Illustrative recovery · Search engine · 32 of 50 steps confirmed</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="580" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">Posta · Task 482</text>
+<text x="450" y="69" class="small" text-anchor="middle">Illustrative recovery · Search engine · 32 of 50 steps confirmed</text>
+<path d="M186 117V522"/>
+<text x="105" y="124" class="small" text-anchor="middle">10:00:00</text>
+<circle cx="186" cy="117" r="7" fill="#20ad99"/>
+<rect x="221.0" y="90" width="654" height="55" class="a" rx="12"/>
+<text x="355" y="124" class="bold" text-anchor="middle">Checkpoint 32</text>
+<text x="673" y="123" class="small" text-anchor="middle">Files and evidence stored</text>
+<text x="105" y="191" class="small" text-anchor="middle">10:00:05</text>
+<circle cx="186" cy="184" r="7" fill="#20ad99"/>
+<rect x="221.0" y="157" width="654" height="55" class="r" rx="12"/>
+<text x="355" y="191" class="bold" text-anchor="middle">Connection lost</text>
+<text x="673" y="190" class="small" text-anchor="middle">Ahmed stops reporting</text>
+<text x="105" y="258" class="small" text-anchor="middle">10:00:10</text>
+<circle cx="186" cy="251" r="7" fill="#20ad99"/>
+<rect x="221.0" y="224" width="654" height="55" class="b" rx="12"/>
+<text x="355" y="258" class="bold" text-anchor="middle">Recovery starts</text>
+<text x="673" y="257" class="small" text-anchor="middle">Attempt reconnect and diagnose</text>
+<text x="105" y="325" class="small" text-anchor="middle">10:01:05</text>
+<circle cx="186" cy="318" r="7" fill="#20ad99"/>
+<rect x="221.0" y="291" width="654" height="55" class="p" rx="12"/>
+<text x="355" y="325" class="bold" text-anchor="middle">Lease expires</text>
+<text x="673" y="324" class="small" text-anchor="middle">Fence generation 41</text>
+<text x="105" y="392" class="small" text-anchor="middle">10:01:08</text>
+<circle cx="186" cy="385" r="7" fill="#20ad99"/>
+<rect x="221.0" y="358" width="654" height="55" class="p" rx="12"/>
+<text x="355" y="392" class="bold" text-anchor="middle">Reconcile</text>
+<text x="673" y="391" class="small" text-anchor="middle">Verify the last external effect</text>
+<text x="105" y="459" class="small" text-anchor="middle">10:01:15</text>
+<circle cx="186" cy="452" r="7" fill="#20ad99"/>
+<rect x="221.0" y="425" width="654" height="55" class="b" rx="12"/>
+<text x="355" y="459" class="bold" text-anchor="middle">Delegate</text>
+<text x="673" y="458" class="small" text-anchor="middle">Isolated cloud runner · generation 42</text>
+<text x="105" y="526" class="small" text-anchor="middle">10:01:22</text>
+<circle cx="186" cy="519" r="7" fill="#20ad99"/>
+<rect x="221.0" y="492" width="654" height="55" class="a" rx="12"/>
+<text x="355" y="526" class="bold" text-anchor="middle">Resume</text>
+<text x="673" y="525" class="small" text-anchor="middle">Start step 33 after verification</text>
+</svg>

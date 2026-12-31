@@ -101,20 +101,20 @@ func (f *fakeService) startCount() int {
 }
 
 type fixture struct {
-	log                        *eventLog
-	postgres, temporal, server *fakeService
-	sup                        *Supervisor
-	statuses                   *[]Status
-	statusMu                   *sync.Mutex
+	log                      *eventLog
+	postgres, worker, server *fakeService
+	sup                      *Supervisor
+	statuses                 *[]Status
+	statusMu                 *sync.Mutex
 }
 
 func setup(t *testing.T, change func(*Options)) fixture {
 	t.Helper()
 	log := &eventLog{}
-	f := fixture{log: log, postgres: newFake("postgres", log), temporal: newFake("temporal", log), server: newFake("server", log),
+	f := fixture{log: log, postgres: newFake("postgres", log), worker: newFake("worker", log), server: newFake("server", log),
 		statuses: &[]Status{}, statusMu: &sync.Mutex{}}
 	opts := Options{
-		Services:       []Service{f.postgres, f.temporal, f.server},
+		Services:       []Service{f.postgres, f.worker, f.server},
 		HealthInterval: 10 * time.Millisecond,
 		UnhealthyAfter: 2,
 		Backoff:        Backoff{Initial: 5 * time.Millisecond, Max: 40 * time.Millisecond},
@@ -159,7 +159,7 @@ func TestStartsInOrderAndStopsInReverseOrder(t *testing.T) {
 		t.Fatalf("phase %s", got)
 	}
 	f.sup.Stop()
-	want := []string{"start postgres", "start temporal", "start server", "stop server", "stop temporal", "stop postgres"}
+	want := []string{"start postgres", "start worker", "start server", "stop server", "stop worker", "stop postgres"}
 	if !slices.Equal(f.log.all(), want) {
 		t.Fatalf("log %v", f.log.all())
 	}
@@ -202,14 +202,14 @@ func TestReportsATypedErrorAndStartsNothingWhenPrepareFails(t *testing.T) {
 
 func TestStopsWhatStartedWhenALaterComponentFailsAndNamesTheComponent(t *testing.T) {
 	f := setup(t, nil)
-	f.temporal.set(func(s *fakeService) {
-		s.startFailures = []any{&Failure{Code: CodeBinaryMissing, Service: "temporal", Detail: "gone"}}
+	f.worker.set(func(s *fakeService) {
+		s.startFailures = []any{&Failure{Code: CodeBinaryMissing, Service: "worker", Detail: "gone"}}
 	})
 	st := f.sup.Start()
-	if st.Phase != PhaseFailed || st.Error.Code != CodeBinaryMissing || st.Error.Service != "temporal" {
+	if st.Phase != PhaseFailed || st.Error.Code != CodeBinaryMissing || st.Error.Service != "worker" {
 		t.Fatalf("status %+v", st)
 	}
-	if want := []string{"start postgres", "start temporal", "stop temporal", "stop postgres"}; !slices.Equal(f.log.all(), want) {
+	if want := []string{"start postgres", "start worker", "stop worker", "stop postgres"}; !slices.Equal(f.log.all(), want) {
 		t.Fatalf("log %v", f.log.all())
 	}
 }
@@ -236,16 +236,16 @@ func TestRestartsAComponentThatExitsWithGrowingBackoff(t *testing.T) {
 	f := setup(t, func(o *Options) { o.Backoff = Backoff{Initial: 20 * time.Millisecond, Max: time.Second} })
 	f.sup.Start()
 	started := time.Now()
-	f.temporal.crash()
-	until(t, func() bool { return f.temporal.startCount() == 2 && stateOf(f.sup, "temporal").State == StateReady })
+	f.worker.crash()
+	until(t, func() bool { return f.worker.startCount() == 2 && stateOf(f.sup, "worker").State == StateReady })
 	first := time.Since(started)
-	f.temporal.crash()
-	until(t, func() bool { return f.temporal.startCount() == 3 && stateOf(f.sup, "temporal").State == StateReady })
+	f.worker.crash()
+	until(t, func() bool { return f.worker.startCount() == 3 && stateOf(f.sup, "worker").State == StateReady })
 	second := time.Since(started) - first
 	if first < 18*time.Millisecond || second < 38*time.Millisecond {
 		t.Fatalf("backoff %v then %v", first, second)
 	}
-	if stateOf(f.sup, "temporal").Restarts != 2 {
+	if stateOf(f.sup, "worker").Restarts != 2 {
 		t.Fatal("restarts not counted")
 	}
 	f.statusMu.Lock()
@@ -312,7 +312,7 @@ func TestStopsEverythingWithCrashLoopAfterTooManyRestartsUntilRetry(t *testing.T
 	if !slices.Equal(states, []State{StateFailed, StateStopped, StateStopped}) {
 		t.Fatalf("states %v", states)
 	}
-	if lines := f.log.all(); !slices.Equal(lines[len(lines)-2:], []string{"stop temporal", "stop postgres"}) {
+	if lines := f.log.all(); !slices.Equal(lines[len(lines)-2:], []string{"stop worker", "stop postgres"}) {
 		t.Fatalf("log %v", lines)
 	}
 	retried := f.sup.Retry()
@@ -329,22 +329,22 @@ func TestStopsEverythingWithCrashLoopAfterTooManyRestartsUntilRetry(t *testing.T
 func TestKeepsRestartingWhileStartsFailThenCountsItAsACrashLoop(t *testing.T) {
 	f := setup(t, nil)
 	f.sup.Start()
-	f.temporal.set(func(s *fakeService) {
+	f.worker.set(func(s *fakeService) {
 		s.startFailures = []any{errors.New("1"), errors.New("2"), errors.New("3"), errors.New("4")}
 	})
-	f.temporal.crash()
+	f.worker.crash()
 	until(t, func() bool { return f.sup.Status().Phase == PhaseFailed })
-	if f.sup.Status().Error.Code != CodeCrashLoop || f.temporal.startCount() != 4 {
-		t.Fatalf("status %+v starts %d", f.sup.Status(), f.temporal.startCount())
+	if f.sup.Status().Error.Code != CodeCrashLoop || f.worker.startCount() != 4 {
+		t.Fatalf("status %+v starts %d", f.sup.Status(), f.worker.startCount())
 	}
 }
 
 func TestStopDuringAStartLeavesNothingRunningAndNothingStartingAfterwards(t *testing.T) {
 	f := setup(t, nil)
-	f.temporal.set(func(s *fakeService) { s.startFailures = []any{hang} })
+	f.worker.set(func(s *fakeService) { s.startFailures = []any{hang} })
 	done := make(chan Status, 1)
 	go func() { done <- f.sup.Start() }()
-	until(t, func() bool { return f.temporal.startCount() == 1 })
+	until(t, func() bool { return f.worker.startCount() == 1 })
 	f.sup.Stop()
 	<-done
 	if f.server.startCount() != 0 || f.sup.Status().Phase != PhaseStopped {
@@ -370,7 +370,7 @@ type slowService struct {
 	running bool
 }
 
-func (s *slowService) Name() string { return "temporal" }
+func (s *slowService) Name() string { return "worker" }
 func (s *slowService) Start(ctx context.Context) error {
 	time.Sleep(100 * time.Millisecond)
 	s.mu.Lock()
@@ -395,7 +395,7 @@ func TestWaitsForACutOffStartToSettleThenStopsWhatItLeftRunning(t *testing.T) {
 	sup := New(Options{Services: []Service{newFake("postgres", &eventLog{}), slow}, StartTimeout: 20 * time.Millisecond})
 	t.Cleanup(sup.Stop)
 	st := sup.Start()
-	if st.Error == nil || st.Error.Code != CodeStartTimeout || st.Error.Service != "temporal" {
+	if st.Error == nil || st.Error.Code != CodeStartTimeout || st.Error.Service != "worker" {
 		t.Fatalf("status %+v", st)
 	}
 	time.Sleep(200 * time.Millisecond)

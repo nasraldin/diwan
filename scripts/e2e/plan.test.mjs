@@ -102,7 +102,7 @@ await describe("imageKey", () => {
     nvmrc: "26.13.0\n",
     packageManager: "pnpm@12.18.0",
     lockfile: "lock",
-    vendorManifest: "manifest",
+    goSum: "manifest",
     recipe: "1",
     installTools: "install Node",
     warmCaches: "prepare dependencies",
@@ -121,8 +121,8 @@ await describe("imageKey", () => {
 
   it("does not run parts together", () => {
     assert.notEqual(
-      imageKey({ ...parts, lockfile: "ab", vendorManifest: "c" }),
-      imageKey({ ...parts, lockfile: "a", vendorManifest: "bc" }),
+      imageKey({ ...parts, lockfile: "ab", goSum: "c" }),
+      imageKey({ ...parts, lockfile: "a", goSum: "bc" }),
     );
   });
 });

@@ -9,9 +9,6 @@ import (
 	"time"
 )
 
-// The cases of apps/server/src/auth/sessions.test.ts, by name. "eventsStatus 200/401" there is
-// live/not live here (Authenticate), and a stream closed with 4401 is a recorded close.
-
 const day = 24 * time.Hour
 
 // mustPair(t)(refresh) is the refreshed pair, or fails the test.
@@ -88,7 +85,6 @@ func TestConcurrentRefresh(t *testing.T) {
 	}
 }
 
-// The cases of decideAccess in apps/server/src/auth/hook.test.ts, by name.
 func TestDecideAccess(t *testing.T) {
 	now := time.Date(2026, 11, 22, 9, 0, 0, 0, time.UTC)
 	at := func(minutesAgo float64) time.Time { return now.Add(-time.Duration(minutesAgo * float64(time.Minute))) }

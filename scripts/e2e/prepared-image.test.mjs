@@ -12,12 +12,12 @@ it("reuses a warm guest and rebuilds it when the installation recipe changes", a
   const root = mkdtempSync(join(tmpdir(), "image-recipe-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   execFileSync("git", ["init", "--quiet", root]);
-  mkdirSync(join(root, "apps/desktop/src/vendor"), { recursive: true });
+  mkdirSync(join(root, "node"), { recursive: true });
   mkdirSync(join(root, "apps/desktop/e2e/screenshots"), { recursive: true });
   for (const file of [
     ".nvmrc",
     "pnpm-lock.yaml",
-    "apps/desktop/src/vendor/manifest.ts",
+    "node/go.sum",
     "apps/desktop/e2e/screenshots/stale.jpg",
   ])
     writeFileSync(join(root, file), "fixture");
@@ -26,8 +26,8 @@ it("reuses a warm guest and rebuilds it when the installation recipe changes", a
   const provider = {
     list: async () => [...names],
     clone: async (_base, name) => names.add(name),
-    boot: async () => ({ isolated: true, child: { kill() {} } }),
-    waitReady: async () => {},
+    boot: async () => ({ isolated: true, child: { kill: () => true } }),
+    waitReady: async () => undefined,
     exec: async (_vm, script, options) => {
       if (options.input) {
         const tar = await buffer(options.input);
@@ -37,7 +37,7 @@ it("reuses a warm guest and rebuilds it when the installation recipe changes", a
       } else installed.push(script);
       return { code: 0 };
     },
-    stop: async () => {},
+    stop: async () => undefined,
     save: async (_building, name) => names.add(name),
     delete: async (name) => names.delete(name),
   };
@@ -109,12 +109,12 @@ it("keeps the guest test exit status, log and screenshots, then removes its VM",
   const root = mkdtempSync(join(tmpdir(), "vm-evidence-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   execFileSync("git", ["init", "--quiet", root]);
-  mkdirSync(join(root, "apps/desktop/src/vendor"), { recursive: true });
+  mkdirSync(join(root, "node"), { recursive: true });
   writeFileSync(join(root, ".nvmrc"), "26.14.0\n");
   writeFileSync(join(root, ".gitignore"), ".e2e-results/\n");
   writeFileSync(join(root, "package.json"), JSON.stringify({ packageManager: "pnpm@12.26.0" }));
   writeFileSync(join(root, "pnpm-lock.yaml"), "lockfile fixture");
-  writeFileSync(join(root, "apps/desktop/src/vendor/manifest.ts"), "fixture");
+  writeFileSync(join(root, "node/go.sum"), "fixture");
   writeFileSync(join(root, "shot.jpg"), "screenshot");
   const tar = execFileSync("tar", ["-c", "-f", "-", "-C", root, "shot.jpg"]);
   const images = new Set(["base"]);

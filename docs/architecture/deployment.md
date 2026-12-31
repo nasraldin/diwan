@@ -1,5 +1,19 @@
 # Deployment
 
+[Identity target](../diwan/identity.md) · Separate local account associations from independently authenticated server memberships.
+
+[Recovery target](../diwan/recovery.md) · Require coordinated capture and verified object coverage.
+
+[Distribution target](../diwan/distribution-deployment.md) · For hosting Diwan itself, follow the installation owner and fleet plan.
+
+[Reliability target](../diwan/observability.md) · Keep lifecycle, liveness, readiness and trust separate. Assign one restart owner per component.
+
+[Communication target](../diwan/communication.md) · Use local IPC or an authorized remote service. Enroll runners outbound and fence leadership on failover.
+
+For the target deployment options see [placement and setup](../diwan/setup.md) and [verified transitions](../diwan/lifecycle.md#change-configuration-without-starting-over). The existing Compose and beta paths below describe their own versions.
+
+**Baseline reference.** See [target topology](../diwan/system.md) for personal and team placement.
+
 > Where each container runs. Sources: [03 §2.7a–b](../03-architecture.md#27a-embedded-control-plane-appsdesktopsrccontrol-plane-diw-107), [03 §5](../03-architecture.md#5-deployment-personal), [`deploy/README.md`](../../deploy/README.md), [ADR-0015](../adr/0015-runner-identity-and-channel.md), [ADR-0018](../adr/0018-node-authority-and-isolated-execution.md).
 
 ## One Mac (the node, built)
@@ -11,8 +25,8 @@ flowchart TB
       renderer["Renderer<br/>React UI"]
       main["Main process<br/>IPC and generated client"]
     end
-    node["appnode service<br/>API, PostgreSQL, local socket"]
-    runner["Go runner<br/>supervised by appnode"]
+    node["diwan-node service<br/>API, PostgreSQL, local socket"]
+    runner["Go runner<br/>supervised by diwan"]
     agents["Agent CLIs"]
     kc[("macOS Keychain")]
   end
@@ -27,7 +41,7 @@ flowchart TB
   runner --> kc
 ```
 
-The desktop package ships `appnode` and does not contain PostgreSQL, Temporal or Node.js (DIW-975). The node downloads PostgreSQL from `repo.maven.apache.org`, verifies the pinned SHA-256 and starts PostgreSQL on the machine. The node keeps running after the app quits. Its API secret is in the keychain. The desktop encrypts the owner's session with `safeStorage`.
+The beta desktop package ships `diwan` (DIW-975). The [workflow backend](../diwan/workflow-runtime.md) remains undecided. The node downloads PostgreSQL from `repo.maven.apache.org`, verifies the pinned SHA-256 and starts PostgreSQL on the machine. The node keeps running after the app quits. Its API secret is in the keychain. The desktop encrypts the owner's session with `safeStorage`.
 
 After PostgreSQL is ready, the node keeps its loopback database address for the lifetime of the process. The API pool and the event listener reconnect to that address after a supervised database restart. A fresh node process can choose another free port before it publishes its database address.
 
@@ -57,8 +71,7 @@ flowchart LR
 flowchart LR
   subgraph host["Homelab or VPS: deploy/docker-compose.yaml"]
     subgraph internal["internal network, no published port"]
-      pg[("postgres<br/>diwan, temporal, temporal_visibility")]
-      temporal["temporal"]
+      pg[("postgres<br/>diwan")]
     end
     server["Go node<br/>non-root, read-only root filesystem<br/>published on 127.0.0.1:4310"]
     backup["backup<br/>nightly pg_dump sets"]
@@ -67,10 +80,9 @@ flowchart LR
   end
   ts{{"Tailscale<br/>tailscale serve (https)"}}
   desktop["Desktop app"]
-  runner["diwan-runner on each machine"]
+  runner["diwan runner on each machine"]
 
   server --> pg
-  temporal --> pg
   backup --> pg
   pg -->|waits for| prepare
   prepare --> secrets

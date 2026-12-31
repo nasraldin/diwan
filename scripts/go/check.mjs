@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // `pnpm check:go` (DIW-952): the Go checks of `pnpm verify`, in order.
-//   1. The Go on PATH is the one pinned in .go-version.
+//   1. Use the Go version pinned in .go-version and require tidy node module files.
 //   2. Every package builds, and every program builds for macOS, Linux and Windows on x64 and arm64.
 //   3. golangci-lint, with node/.golangci.yml.
 //   4. The tests, with the race detector.
@@ -126,11 +126,8 @@ function main() {
   const problem = goVersionProblem(pinned, version.error ? "" : (version.stdout ?? "").trim());
   if (problem) fail("Go version", module, problem);
 
-  if (module === join(root, "node")) {
-    const prepared = go(["run", "./_tools/preparetemporal"], { cwd: module });
-    if (prepared.status !== 0) fail("prepare Temporal", module);
-  }
-
+  if (module === join(root, "node") && go(["mod", "tidy", "-diff"], { cwd: module }).status !== 0)
+    fail("module dependencies", module);
   const buildProblem = buildPrograms(go, module);
   if (buildProblem) fail(buildProblem, module);
 
@@ -146,17 +143,12 @@ function main() {
   // package timeout on a loaded CI runner (DIW-1011; seen on PR #106 as
   // "Test killed with quit: ran too long (11m0s)" in node/internal/auth).
   console.log("go check: tests (race detector)");
-  const testPackages =
-    module === join(root, "node") ? ["./...", "./_tools/preparetemporal"] : ["./..."];
-  if (
-    go(["test", "-race", "-count=1", "-timeout", "30m", ...testPackages], { cwd: module })
-      .status !== 0
-  ) {
+  if (go(["test", "-race", "-count=1", "-timeout", "30m", "./..."], { cwd: module }).status !== 0) {
     fail("tests", module);
   }
 
   console.log("go check: known vulnerabilities");
-  // Bound the scanner on shared CI workers without constraining the embedded Temporal server.
+  // Bound the scanner on shared CI workers.
   const scanEnv =
     process.env.GITHUB_ACTIONS === "true" ? { GOMEMLIMIT: "1536MiB", GOMAXPROCS: "2" } : {};
   if (go(["run", GOVULNCHECK, "./..."], { cwd: module, env: scanEnv }).status !== 0) {

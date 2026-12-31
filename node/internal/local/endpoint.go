@@ -7,11 +7,12 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+
+	"node/internal/brand"
 )
 
 // Name is the fixed Windows pipe leaf and the socket file stem.
-// Neutral (ADR-0022): packaging sets the brand's later.
-const Name = "appnode"
+const Name = brand.ServiceName
 
 // maxUnixPath is the longest path a Unix domain socket can bind on macOS (sun_path is 104
 // bytes including the trailing NUL). Linux allows more; we keep one limit for every system.

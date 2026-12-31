@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 408" role="img" aria-labelledby="title note">
+<title id="title">One owner, four runners</title>
+<desc id="note">Three projects · 25 agents · four control connections</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="408" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">One owner, four runners</text>
+<text x="450" y="69" class="small" text-anchor="middle">Three projects · 25 agents · four control connections</text>
+<path d="M450 160V190 M450 258V280H120V308 M450 280H780V308 M340 280V308 M560 280V308"/>
+<rect x="260.0" y="92" width="380" height="68" class="p" rx="12"/>
+<text x="450" y="120" class="bold" text-anchor="middle">Nasr · Owner</text>
+<text x="450" y="144" class="small" text-anchor="middle">Desktop · Web · Mobile</text>
+<rect x="150.0" y="190" width="600" height="68" class="a" rx="12"/>
+<text x="450" y="218" class="bold" text-anchor="middle">Diwan central server</text>
+<text x="450" y="242" class="small" text-anchor="middle">API · Supervisor · Event engine · Storage</text>
+<rect x="19.0" y="308" width="202" height="68" class="b" rx="12"/>
+<text x="120" y="336" class="bold" text-anchor="middle">Ahmed</text>
+<text x="120" y="360" class="small" text-anchor="middle">macOS · 4 agents</text>
+<rect x="239.0" y="308" width="202" height="68" class="b" rx="12"/>
+<text x="340" y="336" class="bold" text-anchor="middle">Sara</text>
+<text x="340" y="360" class="small" text-anchor="middle">Windows · 3 agents</text>
+<rect x="459.0" y="308" width="202" height="68" class="b" rx="12"/>
+<text x="560" y="336" class="bold" text-anchor="middle">Omar</text>
+<text x="560" y="360" class="small" text-anchor="middle">Linux · 6 agents</text>
+<rect x="679.0" y="308" width="202" height="68" class="b" rx="12"/>
+<text x="780" y="336" class="bold" text-anchor="middle">Cloud pool</text>
+<text x="780" y="360" class="small" text-anchor="middle">Isolated · 12 agents</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 385" role="img" aria-labelledby="title note">
+<title id="title">Can a lesson move from A to B?</title>
+<desc id="note">A PostgreSQL incident stays private until a specific release is authorized</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="385" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">Can a lesson move from A to B?</text>
+<text x="450" y="69" class="small" text-anchor="middle">A PostgreSQL incident stays private until a specific release is authorized</text>
+<rect x="38.0" y="96" width="400" height="68" class="b" rx="12"/>
+<text x="238" y="124" class="bold" text-anchor="middle">Company A</text>
+<text x="238" y="148" class="small" text-anchor="middle">Private code, schema and incident</text>
+<rect x="462.0" y="96" width="400" height="68" class="r" rx="12"/>
+<text x="662" y="124" class="bold" text-anchor="middle">Company B</text>
+<text x="662" y="148" class="small" text-anchor="middle">No access to A’s raw sources</text>
+<path d="M238 164V184 M662 164V184 M238 252V269H662V252 M450 269V292"/>
+<rect x="38.0" y="184" width="400" height="68" class="p" rx="12"/>
+<text x="238" y="212" class="bold" text-anchor="middle">Rights review</text>
+<text x="238" y="236" class="small" text-anchor="middle">Check provenance and permission</text>
+<rect x="462.0" y="184" width="400" height="68" class="p" rx="12"/>
+<text x="662" y="212" class="bold" text-anchor="middle">Audience review</text>
+<text x="662" y="236" class="small" text-anchor="middle">Check approved recipient and purpose</text>
+<rect x="148.0" y="292" width="604" height="68" class="a" rx="12"/>
+<text x="450" y="320" class="bold" text-anchor="middle">Approved general lesson</text>
+<text x="450" y="344" class="small" text-anchor="middle">Release a clean copy with its own scoped provenance</text>
+</svg>

@@ -14,13 +14,13 @@
 
 ## Global constraints
 
-- Owner decision, 10 November 2026: keep PostgreSQL and Temporal as the core, and use Neo4j for graph knowledge. Open-source Temporal can be self-hosted in production without a paid licence; Temporal Cloud is optional. The current embedded start-dev configuration is for development; production service configuration is separate operational work, not an Enterprise licence upgrade. SQLite migration and a replacement local executor are removed from scope. Other pending decisions and runtime implementation remain separate.
+- Follow [ADR-0033](../../../adr/0033-diwan.md) for operational storage and the open workflow decision. [ADR-0034](../../../adr/0034-knowledge-graph.md) requires primary Neo4j from the first graph slice and supports lightweight Relational Graph. Earlier file paths are compatibility references.
 - Current source baseline: `aceb2d0`; documentation branch before this plan: `d40450f`. Rebase/read current source before executing any task.
 - Preserve Node `>=26.13.0`, pnpm `12.18.0`, current TypeScript/catalog pins and existing package names unless a separately accepted decision changes them.
 - Community is Apache-2.0, independently buildable/self-hostable and has no commercial user/project/runner/test quota. Enterprise implementation remains in a separate repository.
 - Use TypeScript except the existing SwiftUI client; any new guest language needs an accepted exception.
 - Natural British English and natural Modern Standard Arabic; glossary terms, logical CSS, accessible EN-LTR/AR-RTL light/dark states; code/IDs/data retain correct direction.
-- Existing `AutonomyMode` values remain `off`, `ask`, `notify`, `auto`. Proposed `AutomationPreset` values are `assisted`, `supervised`, `autonomous`.
+- [ADR-0036](../../../adr/0036-supervision.md) sets Supervised, Balanced (default) and Autopilot over `off`, `ask`, `notify` and `auto`.
 - Existing policy scope resolution uses specific overrides with locks/floors. Add mandatory restriction intersection explicitly; do not silently change `decide()` semantics.
 - Current board columns and RunState remain unchanged unless a separately reviewed migration is accepted. Agent completion is not business acceptance.
 - Mandatory Community infrastructure must have an approved open-source/self-hosted path. Optional external tools/SDKs retain their own terms; no unverified bundling or silent licence acceptance.
@@ -273,7 +273,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **2.** Encode the named acceptance cases as focused tests/fixtures before runtime code. Each assertion uses the exact scenario stated above; first run must fail for missing behaviour rather than unrelated setup. Documentation tasks use a requirement/link checklist instead of artificial tests.
 - [ ] **3.** Define typed nodes/edges/evidence, verification class and coverage/unresolved records.
 - [ ] **4.** Prototype Tree-sitter/SCIP index ingestion on a fixture monorepo; benchmark Enola separately before adoption.
-- [ ] **5.** Implement a Neo4j graph repository behind the existing graph service contract. PostgreSQL stores durable indexing/projection jobs and graph snapshot status; an outbox projects idempotent updates into Neo4j. Track projector cursor/lag, delete/revocation events, batch retries and replay/rebuild from source evidence.
+- [ ] **5.** Implement the Neo4j adapter at the graph boundary and the lightweight SQLite or PostgreSQL projection. Persist jobs and cursors in the authority. Verify duplicate delivery, stale events, deletion, access revocation, remote outages and full rebuild under the [graph contract](../../../diwan/graph.md).
 - [ ] **6.** Implement stable snapshot identity based on repository revision and extractor configuration.
 - [ ] **7.** Checkpoint incremental jobs and enforce membership on every graph traversal and cache.
 - [ ] **8.** Run `pnpm --filter @diwan/server exec vitest run src/intelligence/graph.test.ts` after building required workspace dependencies through the existing build graph. Expected: all named cases pass with no skipped required assertions. Then run affected package type-check/lint and the scoped integration evidence below.
@@ -365,9 +365,9 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **2.** Encode the named acceptance cases as focused tests/fixtures before runtime code. Each assertion uses the exact scenario stated above; first run must fail for missing behaviour rather than unrelated setup. Documentation tasks use a requirement/link checklist instead of artificial tests.
 - [ ] **3.** Implement exact/full-text retrieval first with shared source IDs and revision filters.
 - [ ] **4.** Add approved local embedding provider and optional external provider with explicit data scope.
-- [ ] **5.** Use Neo4j for graph traversal and evaluate pgvector in PostgreSQL for semantic vectors; pgvector remains proposed, not newly approved. Remove sqlite-vec/local SQLite from platform storage scope. Keep exact/full-text retrieval and graph queries available independently of embeddings.
+- [ ] **5.** Traverse through the selected adapter. Keep text retrieval and graph queries independent of optional embedding support. pgvector remains a separate proposal.
 - [ ] **6.** Combine ranked candidates and bounded graph expansion, returning source evidence and coverage.
-- [ ] **7.** Benchmark Neo4j traversal/projection and the proposed vector path on representative repositories. Set supported local graph size/resource budgets from evidence; do not keep AGE/JanusGraph/ArcadeDB as competing default graph selections.
+- [ ] **7.** Check traversal bounds, lifecycle, backlog and explicit partial results against the selected profile. Do not introduce a comparison gate between graph engines.
 - [ ] **8.** Run `pnpm --filter @diwan/server exec vitest run src/intelligence/retrieve.test.ts` after building required workspace dependencies through the existing build graph. Expected: all named cases pass with no skipped required assertions. Then run affected package type-check/lint and the scoped integration evidence below.
 - [ ] **9.** Attach concrete test output, source references and any required platform screenshot/log to the task evidence. A fake provider test proves protocol handling only; it does not establish real platform support.
 - [ ] **10.** Update matching domain/screen/glossary docs and HANDOFF; review the diff for scope and secrets. Commit with sign-off and this task's key (the **Task key** line above).

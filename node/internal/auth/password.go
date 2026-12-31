@@ -13,7 +13,7 @@ import (
 	"golang.org/x/text/unicode/norm"
 )
 
-// The argon2id parameters of apps/server/src/auth/password.ts: 64 MiB, 3 passes, 4 lanes.
+// Argon2id uses 64 MiB, 3 passes and 4 lanes.
 const (
 	argonMemoryKiB  = 65536
 	argonPasses     = 3
@@ -35,8 +35,7 @@ func derive(password string, salt []byte) []byte {
 	return argon2.IDKey([]byte(norm.NFC.String(password)), salt, argonPasses, argonMemoryKiB, argonLanes, argonTagBytes)
 }
 
-// HashPassword hashes the NFC form of the password as an argon2id PHC string, byte for byte the
-// format the TypeScript server writes.
+// HashPassword encodes the NFC-normalised password as an Argon2id PHC string.
 func HashPassword(password string) string {
 	salt := make([]byte, argonSaltBytes)
 	_, _ = rand.Read(salt)
@@ -66,7 +65,7 @@ func VerifyPassword(password, stored string) bool {
 // PasswordCheck is why a password is refused, or PasswordOK.
 type PasswordCheck string
 
-// The outcomes of CheckPassword, as the TypeScript server names them.
+// The outcomes of CheckPassword.
 const (
 	PasswordOK       PasswordCheck = "ok"
 	PasswordTooShort PasswordCheck = "too_short"

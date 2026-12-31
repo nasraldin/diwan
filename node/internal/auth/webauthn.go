@@ -47,10 +47,9 @@ type Passkey struct {
 // The transports a passkey may list (packages/contracts Passkey.transports).
 var passkeyTransports = []string{"ble", "cable", "hybrid", "internal", "nfc", "smart-card", "usb"}
 
-// WebAuthn runs the ceremonies with the TypeScript server's settings (apps/server/src/auth/
-// webauthn.ts): discoverable credentials, user verification required, no attestation, the
-// configured rpID and only the configured origins. Verification never fails loudly: a failed or
-// malformed response is false, and nothing about it (challenge, assertion, key) is logged.
+// WebAuthn requires discoverable credentials and user verification. It requests no
+// attestation and accepts only the configured rpID and origins. Failed or malformed
+// responses return false without logging the challenge, assertion or key.
 type WebAuthn struct {
 	cfg WebAuthnConfig
 	lib *webauthn.WebAuthn
@@ -81,8 +80,7 @@ func NewWebAuthn(cfg WebAuthnConfig) (*WebAuthn, error) {
 	return &WebAuthn{cfg: cfg, lib: lib}, nil
 }
 
-// passkeyUser is a person as the library sees them: the user handle is the UTF-8 bytes of their
-// id, as the TypeScript server registered passkeys with.
+// passkeyUser uses the UTF-8 bytes of the person's ID as the WebAuthn user handle.
 type passkeyUser struct {
 	id, email, name string
 	passkeys        []Passkey

@@ -20,7 +20,7 @@ type session struct {
 	mu    sync.Mutex
 	ready bool
 	// inFlight are the runs with a batch on the wire, waiting for its ack.
-	inFlight map[string]struct{}
+	inFlight map[string]int64
 }
 
 func (s *session) heard() { s.lastHeard.Store(time.Now().UnixNano()) }
@@ -50,8 +50,21 @@ func (s *session) claim(runID string) bool {
 	if _, busy := s.inFlight[runID]; busy {
 		return false
 	}
-	s.inFlight[runID] = struct{}{}
+	s.inFlight[runID] = -1
 	return true
+}
+
+func (s *session) expectAck(runID string, seq int64) {
+	s.mu.Lock()
+	s.inFlight[runID] = seq
+	s.mu.Unlock()
+}
+
+func (s *session) expects(runID string, seq int64) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	end, sent := s.inFlight[runID]
+	return sent && end == seq
 }
 
 func (s *session) release(runID string) {

@@ -1,5 +1,9 @@
 # S12 · First run (Parts A–B) · التشغيل الأول
 
+**Target flow** · See [first launch, customization and saved configurations](../diwan/setup.md) and [safe changes](../diwan/lifecycle.md). Preserve the beta evidence below.
+
+> **Beta screen reference.** Preserve the actions, states and evidence that remain applicable. [Workspace styles](../diwan/workspaces.md) own layout, navigation and visual design. The frame below is not a template for new work.
+
 > **Current flow:** this spec covers the existing single-owner foundation. Community team onboarding, membership and distributed project authority are accepted product scope but need separate screen designs ([17 §11](../17-first-run-and-project-lifecycle.md#11-community-setup-and-team-growth)). Do not infer a permanent one-user product limit from these screens.
 
 > **v2 — Direction D, macOS 27 language (ADR-0011).** Same journey and copy as v1 (A1 → A2 → A2 server → B1 → B1b → B1c → B2 → B3 → Sign in), plus **B3b Agent freedom**. Two layouts, switchable from the toolbar: **Conversation** (default — Diwan asks, answers arrive as quick replies or inline choice cards, rich panels open on the right) and **Step by step** (same steps as pages). Both show the same "So far" list in the glass sidebar: Runs on, Your account, About you and First workspace, each with the owner's answer as soon as it is given, "Waiting for your answer…" while it is asked, and a dash before it. Welcome and Sign in are pure brand — no card.

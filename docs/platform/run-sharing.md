@@ -1,5 +1,7 @@
 # Sharing a run
 
+**[Current contract](../diwan/README.md).** Resolve readers on every stream and export. A shared run never grants access to a personal account. Prior implementation choices below apply only where compatible.
+
 **Status:** approved target requirements (owner, 11 November 2026) for the **export file**; share links are **deferred**. Not implemented. Community scope. Requirement FR-91. Tasks DIW-765–767, and DIW-768 deferred, in the [implementation plan](../superpowers/plans/2026-11-11-run-sharing.md).
 
 **Scope diagram:** [the two ways to share](#the-two-ways-to-share) below. The link route adds a public entry point to the [trust boundaries](../architecture/security.md), boundary B2.
@@ -71,7 +73,7 @@ A snapshot is a copy taken at the moment of sharing. It does not update, and it 
 | | | Tool-server names and instruction file contents |
 
 - The dialog lists exactly what will be shared, with counts ("42 steps, 7 files"), before anything is created.
-- **Redaction is not a guarantee.** Run events are already scrubbed of the secrets Diwan injected ([03 §2.4](../03-architecture.md#24-runner-appsrunner)). An agent's own words can still quote code, a path or a credential it read from a file. The dialog says so plainly, and a project that is private or local-only shows a warning the owner must acknowledge.
+- **Redaction is not a guarantee.** Run events are already scrubbed of the secrets Diwan injected ([03 §2.4](../03-architecture.md#24-runner)). An agent's own words can still quote code, a path or a credential it read from a file. The dialog says so plainly, and a project that is private or local-only shows a warning the owner must acknowledge.
 - A snapshot is bounded: at most 2,000 Timeline entries and 5 MiB; a longer run is cut from the oldest end and says so.
 
 ## Rules

@@ -1,5 +1,7 @@
 # HANDOFF — Diwan desktop screens (DIW-001 … DIW-015)
 
+**Historical design log.** [Workspace styles](../diwan/workspaces.md) supersede old frame approvals for new desktop work. Keep the original design history for beta maintenance.
+
 > Permanent design status for Figma work (screens, design system, iOS). It lives on `main` and is updated by design PRs; it is never removed on merge. Code tasks use the root `HANDOFF.md` instead ([16 §2](../16-conventions.md)). Moved here from the root `HANDOFF.md` in DIW-101.
 
 Branch: `design/DIW-001-s12-first-run`. Figma: *Diwan — Desktop App* (`hSP2B27tqrvRslqODuVMeU`) and *Diwan — Design System* (`JxR18l6GTSHFpcfXbFd2I2`).

@@ -61,9 +61,10 @@ regexes = [
   '''(?i)(your[-_]?(secret|token|key|password)|change[-_]?with[-_]?your[-_]?value|placeholder|<set in .+>|<paste .+>|<openssl rand .+>|REDACTED|EXAMPLE|xxxxxxxx)''',
 ]
 
+# CI scans Git history. Only this exact public module checksum in the removed file is exempt.
 [[allowlists]]
 targetRules = ["generic-api-key"]
-description = "Published Go module checksum for go.temporal.io/api v1.64.4 in the Temporal compatibility patch"
+description = "Historical go.temporal.io/api v1.64.4 checksum in a deleted patch"
 condition = "AND"
 paths = ['''^node/_tools/preparetemporal/temporal\.patch$''']
 regexTarget = "match"

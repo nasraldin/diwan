@@ -20,7 +20,7 @@
 - Community is Apache-2.0, independently buildable/self-hostable and has no commercial user/project/runner/test quota. Enterprise implementation remains in a separate repository.
 - Use TypeScript except the existing SwiftUI client; any new guest language needs an accepted exception.
 - Natural British English and natural Modern Standard Arabic; glossary terms, logical CSS, accessible EN-LTR/AR-RTL light/dark states; code/IDs/data retain correct direction.
-- Existing `AutonomyMode` values remain `off`, `ask`, `notify`, `auto`. Proposed `AutomationPreset` values are `assisted`, `supervised`, `autonomous`.
+- [ADR-0036](../../../adr/0036-supervision.md) sets Supervised, Balanced (default) and Autopilot over `off`, `ask`, `notify` and `auto`.
 - Existing policy scope resolution uses specific overrides with locks/floors. Add mandatory restriction intersection explicitly; do not silently change `decide()` semantics.
 - Current board columns and RunState remain unchanged unless a separately reviewed migration is accepted. Agent completion is not business acceptance.
 - Mandatory Community infrastructure must have an approved open-source/self-hosted path. Optional external tools/SDKs retain their own terms; no unverified bundling or silent licence acceptance.
@@ -131,7 +131,7 @@ Existing paths above are modification targets; missing paths are proposed additi
 - [ ] **2.** Encode the named acceptance cases as focused tests/fixtures before runtime code. Each assertion uses the exact scenario stated above; first run must fail for missing behaviour rather than unrelated setup. Documentation tasks use a requirement/link checklist instead of artificial tests.
 - [ ] **3.** Define glossary concepts before API field names; write English and Modern Standard Arabic terms together.
 - [ ] **4.** Split QA/execution, intelligence/Studio and integrations into domain pages described in review §7; retain index links.
-- [ ] **5.** Resolve mode naming: existing AutonomyMode remains off/ask/notify/auto; use a separate AutomationPreset for assisted/supervised/autonomous.
+- [ ] **5.** Verify the ADR-0036 preset names separately from action modes and preserve prior effective permissions across upgrades.
 - [ ] **6.** Record the exact release support matrix and the distinction between target Android testing and the deferred Android client.
 - [ ] **7.** Update area docs, screen specifications and README links together; validate paths/headings and prepare an evidence checklist.
 - [ ] **8.** For documentation, validate local Markdown paths/headings and run `git diff --check`. For a commercial task, use the commercial repository’s agreed test command after its own implementation plan is accepted. Do not invent a passing result.

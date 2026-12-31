@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diwan · Network lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#eef3f6, #0d131c);
+      --card: light-dark(white, #161e29);
+      --fg: light-dark(#192839, #f0f5fa);
+      --sub: light-dark(#475b71, #b1bdcf);
+      --line: light-dark(#ccd7e0, #354354);
+      --accent: light-dark(#006a60, #67dcc2);
+      --hint: light-dark(#e4f6f1, #123932);
+    }
+    body {
+      margin: auto;
+      max-width: 980px;
+      padding: 24px 16px 70px;
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    strong {
+      color: var(--accent);
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 36px);
+      margin: 28px 0 2px;
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+    p,
+    small {
+      color: var(--sub);
+      margin: 5px 0 12px;
+    }
+    section {
+      margin-top: 16px;
+      padding: clamp(16px, 3vw, 26px);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      accent-color: var(--accent);
+      min-width: 0;
+    }
+    button,
+    select {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--card);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    button:hover {
+      background: var(--hint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .inputs,
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    input[type="range"],
+    select {
+      width: 100%;
+      margin: 8px 0 0;
+    }
+    label {
+      display: block;
+      color: var(--sub);
+      font-size: 14px;
+    }
+    output {
+      color: var(--fg);
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats div {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stats output {
+      font-size: 20px;
+      display: block;
+    }
+    @media (max-width: 540px) {
+      header {
+        font-size: 14px;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .stats div:last-child {
+        grid-column: auto;
+      }
+      .stats output {
+        font-size: 19px;
+      }
+    }
+  </style>
+  <header>
+    <strong>DIWAN / ديوان</strong>
+    <nav>
+      <button id="lang">العربية</button><button id="theme" data-ar="المظهر">Theme</button
+      ><button id="reset" data-ar="إعادة ضبط">Reset</button>
+    </nav>
+  </header>
+  <h1 data-ar="مختبر اتصال ديوان">Network lab</h1>
+  <p data-ar="أمثلة محلية بأرقام افتراضية. لا تتصل بأي جهاز ولا تغيّر إعداداته.">
+    Offline examples with synthetic inputs. No connections or settings are changed.
+  </p>
+  <form id="lab">
+    <section id="heartbeat">
+      <h2 data-ar="١ · رسائل النبض اليومية">01 · Daily heartbeats</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الأجهزة">Devices</span> · <output id="devicesValue"></output
+          ><input type="range" min="100" max="10000" step="100" value="1000" id="devices" /></label
+        ><label
+          ><span data-ar="النسبة النشطة">Active %</span> · <output id="activeValue"></output
+          ><input type="range" min="0" max="100" step="5" value="20" id="active" /></label
+        ><label
+          ><span data-ar="فترة الخمول بالثواني">Idle seconds</span> ·
+          <output id="idleValue"></output
+          ><input type="range" min="30" max="180" step="15" value="120" id="idle"
+        /></label>
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="ثابت كل ١٥ ثانية">Fixed · 15 s</small
+          ><output dir="ltr" id="fixed"></output>
+        </div>
+        <div><small data-ar="تكيفي">Adaptive</small><output dir="ltr" id="adaptive"></output></div>
+        <div><small data-ar="التوفير">Reduction</small><output dir="ltr" id="saving"></output></div>
+      </div>
+      <meter id="ratio" min="0" max="1" style="width: 100%" aria-label="Adaptive / fixed"></meter>
+      <p data-ar="تُرسل الأجهزة النشطة كل ١٥ ثانية. لا يشمل الحساب الردود.">
+        Active devices send every 15 seconds. Replies excluded.
+      </p>
+    </section>
+    <section id="traffic">
+      <h2 data-ar="٢ · بيانات مستخدم واحد">02 · One viewer</h2>
+      <div class="inputs">
+        <label
+          ><span data-ar="الوكلاء">Agents</span> · <output id="agentsValue"></output
+          ><input type="range" min="10" max="2000" step="10" value="500" id="agents" /></label
+        ><label
+          ><span data-ar="أحداث الوكيل في الثانية">Events per agent per second</span> ·
+          <output id="epsValue"></output
+          ><input type="range" min="1" max="100" step="1" value="10" id="eps" /></label
+        ><label
+          ><span data-ar="بايت لكل حدث">Bytes per event</span> · <output id="bytesValue"></output
+          ><input type="range" min="100" max="2000" step="100" value="500" id="bytes" /></label
+        ><label
+          ><span data-ar="النسبة المطلوبة">Selected %</span> · <output id="visibleValue"></output
+          ><input type="range" min="1" max="100" step="1" value="2" id="visible"
+        /></label>
+      </div>
+      <div class="stats">
+        <div>
+          <small data-ar="كل الأحداث">All events</small><output dir="ltr" id="raw"></output>
+        </div>
+        <div>
+          <small data-ar="المطلوب فقط">Selected events</small
+          ><output dir="ltr" id="selected"></output>
+        </div>
+        <div>
+          <small data-ar="التوفير">Reduction</small><output dir="ltr" id="reduced"></output>
+        </div>
+      </div>
+      <meter id="share" min="0" max="100" style="width: 100%" aria-label="Selected / total"></meter>
+      <p data-ar="قبل الضغط وبيانات التحكم وتكاليف النقل.">
+        Before compression, control traffic and overhead.
+      </p>
+    </section>
+    <section id="profiles">
+      <h2 data-ar="٣ · أوضاع الشبكة">03 · Network profiles</h2>
+      <label
+        ><span data-ar="وضع مستقل عن الحاسبات أعلاه">Profile independent of calculators above</span
+        ><select id="mode">
+          <option value="0">Adaptive</option>
+          <option value="1">Local</option>
+          <option value="2">LAN</option>
+          <option value="3">Balanced</option>
+          <option value="4">Low Bandwidth</option>
+          <option value="5">High Latency</option>
+          <option value="6">Metered</option>
+          <option value="7">Offline</option>
+        </select></label
+      >
+      <div class="stats">
+        <div>
+          <small data-ar="ثواني النشاط والخمول">Active / idle seconds</small
+          ><output id="beat" dir="ltr"></output>
+        </div>
+        <div>
+          <small data-ar="تجميع العرض بالمللي ثانية">UI batch · ms</small
+          ><output id="batch" dir="ltr"></output>
+        </div>
+        <div>
+          <small data-ar="النقل المتوازي">Parallel transfers</small
+          ><output id="parallel" dir="ltr"></output>
+        </div>
+        <div>
+          <small data-ar="الضغط">Compression</small><output id="compression" dir="ltr"></output>
+        </div>
+      </div>
+      <p data-ar="قيم أولية للاختبار. أوامر التحكم العاجلة لا تنتظر تحديث الواجهة.">
+        Initial test values. Urgent control bypasses UI batching.
+      </p>
+    </section>
+    <section id="recovery">
+      <h2 data-ar="٤ · استعادة مهمة بوستا ٤٨٢">04 · Posta recovery · Task 482</h2>
+      <label
+        ><span data-ar="سبب التعطل">Failure</span
+        ><select id="failure">
+          <option value="0" data-ar="طلب صلاحية">Permission required</option>
+          <option value="1" data-ar="انقطاع الجهاز">Device offline</option>
+          <option value="2" data-ar="حد مزود الخدمة">Provider limit</option>
+          <option value="3" data-ar="ضغط الذاكرة">Memory pressure</option>
+          <option value="4" data-ar="نتيجة خارجية غير مؤكدة">Unknown external effect</option>
+        </select></label
+      >
+      <p id="repair"></p>
+      <label
+        ><input type="checkbox" id="alternative" checked /><span data-ar="وكيل بديل مؤهل ومصرح له"
+          >Authorized alternate agent</span
+        ></label
+      ><label
+        ><input type="checkbox" id="isolated" checked /><span data-ar="بيئة معزولة مصرح بها"
+          >Eligible sandbox allowed</span
+        ></label
+      ><label
+        ><input type="checkbox" id="budget" checked /><span data-ar="الميزانية متاحة"
+          >Budget available</span
+        ></label
+      >
+      <p
+        data-ar="نفترض فشل الإصلاح الأول. لا يُنقل العمل إلا بعد التحقق من النتيجة السابقة وانتهاء حق المنفذ القديم."
+      >
+        Assume initial repair failed. Transfer requires a verified prior outcome and a fenced old
+        writer.
+      </p>
+      <output id="decision" aria-live="polite"></output>
+      <p data-ar="تستمر المهام المستقلة.">Independent tasks continue.</p>
+    </section>
+  </form>
+  <script>
+    let ar = false;
+    const $ = (id) => document.getElementById(id),
+      n = (id) => Number($(id).value),
+      out = (id, v) => ($(id).textContent = v),
+      tx = (en, arabic) => (ar ? arabic : en);
+    document.querySelectorAll("[data-ar]").forEach((e) => (e.dataset.en = e.textContent));
+    const modes = [
+      [15, 120, 100, 4, "Dynamic", "ديناميكي"],
+      [0, 0, 16, 8, "Off", "متوقف"],
+      [15, 60, 25, 8, "Light", "خفيف"],
+      [15, 90, 100, 4, "Adaptive", "تكيفي"],
+      [30, 180, 500, 1, "High", "مرتفع"],
+      [30, 120, 250, 3, "Adaptive", "تكيفي"],
+      [30, 180, 1000, 1, "High", "مرتفع"],
+      [0, 0, 0, 0, "Off", "متوقف"],
+    ];
+    const fixes = [
+      ["Check permitted alternatives", "افحص البدائل المسموح بها"],
+      ["Reconnect and verify ownership", "أعد الاتصال وتحقق من حق التنفيذ"],
+      ["Check cooldown and allowed providers", "تحقق من مدة الانتظار والمزودين المسموح بهم"],
+      ["Reduce concurrency and release idle resources", "قلل التوازي وحرر الموارد الخاملة"],
+      ["Check authoritative external evidence", "تحقق من النتيجة لدى الخدمة الخارجية"],
+    ];
+    function render() {
+      document.querySelectorAll("input[type=range]").forEach((e) => out(e.id + "Value", e.value));
+      const fixed = (n("devices") * 86400) / 15,
+        active = n("active") / 100,
+        ratio = active + ((1 - active) * 15) / n("idle");
+      out("fixed", fixed.toLocaleString("en-US"));
+      out("adaptive", Math.round(fixed * ratio).toLocaleString("en-US"));
+      out("saving", ((1 - ratio) * 100).toFixed(1) + "%");
+      $("ratio").value = ratio;
+      const raw = n("agents") * n("eps") * n("bytes");
+      for (const [id, v] of [
+        ["raw", raw],
+        ["selected", (raw * n("visible")) / 100],
+      ])
+        out(
+          id,
+          (v >= 1e6 ? v / 1e6 + " MB/s" : v / 1e3 + " KB/s") +
+            " · " +
+            Number(((v * 3600) / 1e9).toPrecision(5)) +
+            " GB/h",
+        );
+      $("share").value = n("visible");
+      out("reduced", 100 - n("visible") + "%");
+      const [a, b, m, p, en, arabic] = modes[n("mode")];
+      out("beat", a ? a + " / " + b : "—");
+      out("batch", m || "—");
+      out("parallel", p);
+      out("compression", tx(en, arabic));
+      out("repair", tx(...fixes[n("failure")]));
+      out(
+        "decision",
+        n("failure") === 4
+          ? tx("Hold for reconciliation", "انتظر التحقق من النتيجة")
+          : !$("budget").checked
+            ? tx("Wait for budget", "انتظر توفر الميزانية")
+            : $("alternative").checked
+              ? tx("Delegate to qualified agent", "فوّض الوكيل المؤهل")
+              : $("isolated").checked
+                ? tx("Use isolated runner", "استخدم بيئة معزولة")
+                : tx("Wait for authorization or resources", "انتظر التصريح أو الموارد"),
+      );
+    }
+    $("lab").oninput = render;
+    $("reset").onclick = () => {
+      $("lab").reset();
+      render();
+    };
+    $("lang").onclick = () => {
+      ar = !ar;
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.documentElement.lang = ar ? "ar" : "en";
+      $("lang").textContent = ar ? "English" : "العربية";
+      document
+        .querySelectorAll("[data-ar]")
+        .forEach((e) => (e.textContent = e.dataset[ar ? "ar" : "en"]));
+      render();
+    };
+    $("theme").onclick = () => {
+      document.documentElement.style.colorScheme =
+        getComputedStyle(document.documentElement).colorScheme === "dark"
+          ? "light"
+          : getComputedStyle(document.documentElement).colorScheme === "light"
+            ? "dark"
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "light"
+              : "dark";
+    };
+    render();
+  </script>
+</html>

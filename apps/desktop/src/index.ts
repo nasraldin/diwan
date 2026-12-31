@@ -1,6 +1,6 @@
 /**
  * @diwan/desktop: Electron desktop shell. The node on this Mac is a separate program
- * (`appnode`); the Electron entry is src/main/main.ts.
+ * (`diwan`); the Electron entry is src/main/main.ts.
  */
 export { LocalNode, type LocalNodeOptions } from "./node/local-node.js";
 export type { KeyProtector } from "./main/key-protector.js";

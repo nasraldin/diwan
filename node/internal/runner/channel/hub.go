@@ -9,15 +9,18 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"sync"
 	"time"
 
+	"buf.build/go/protovalidate"
 	"github.com/google/uuid"
 	"golang.org/x/net/websocket"
 	"google.golang.org/protobuf/types/known/structpb"
 
 	"node/internal/events"
 	domainv1 "node/internal/gen/app/domain/v1"
+	"node/internal/schema"
 )
 
 const runnerUpdatedEvent = "runner.updated"
@@ -144,7 +147,7 @@ func (c *Connection) command(ctx context.Context, timeout time.Duration, build f
 	select {
 	case res := <-ch:
 		if res.unavail {
-			return &RunnerUnavailableError{RunnerID: c.runnerID}
+			return &RunnerUnavailableError{RunnerID: c.runnerID, Sent: true}
 		}
 		if res.errDetail != nil {
 			return &RunnerCommandFailedError{ErrorDetail: *res.errDetail}
@@ -692,6 +695,9 @@ func (h *Hub) onHello(conn *Connection, data []byte) error {
 	if err := json.Unmarshal(data, &hello); err != nil {
 		return errors.New("invalid message")
 	}
+	if hello.ProtocolVersion != ProtocolVersion {
+		return errors.New("unsupported runner protocol")
+	}
 	tools, err := decodeRunnerTools(hello.Tools)
 	if err != nil {
 		return errors.New("invalid message")
@@ -705,11 +711,11 @@ func (h *Hub) onHello(conn *Connection, data []byte) error {
 	online := "online"
 	var stale []string
 	updated, err := h.updateRunner(conn.runnerID, RunnerUpdates{
-		Name:            &hello.Name,
-		OS:              &hello.OS,
-		HomeFolder:      &hello.HomeFolder,
-		MaxConcurrency:  &hello.MaxConcurrency,
-		Tools:           tools,
+		Name:           &hello.Name,
+		OS:             &hello.OS,
+		HomeFolder:     &hello.HomeFolder,
+		MaxConcurrency: &hello.MaxConcurrency,
+		Tools:          tools, CanAuthorize: hello.CanAuthorize,
 		Adapters:        adapters,
 		RunnerVersion:   &hello.RunnerVersion,
 		State:           &online,
@@ -775,117 +781,148 @@ func (h *Hub) onScan(conn *Connection, data []byte) error {
 		return errors.New("invalid message")
 	}
 	_, err = h.updateRunner(conn.runnerID, RunnerUpdates{
-		Tools: tools,
+		Tools: tools, CanAuthorize: scan.CanAuthorize,
 	}, nil)
 	return err
 }
 
-type rawRunEvent struct {
-	RunID   string          `json:"runId"`
-	Seq     int64           `json:"seq"`
-	At      string          `json:"at"`
-	Type    string          `json:"type"`
-	Payload json.RawMessage `json:"payload"`
+func parseRunEventsPayload(msg RunEventsMessage) ([]*domainv1.RunEvent, error) {
+	if len(msg.Events) == 0 || len(msg.Events) > RunEventBatchMax {
+		return nil, errors.New("invalid run event batch size")
+	}
+	batch := make([]*domainv1.RunEvent, len(msg.Events))
+	for i, raw := range msg.Events {
+		var e struct {
+			RunID   string           `json:"runId"`
+			Seq     *int64           `json:"seq"`
+			At      string           `json:"at"`
+			Type    string           `json:"type"`
+			Payload *structpb.Struct `json:"payload"`
+		}
+		if err := json.Unmarshal(raw, &e); err != nil || e.RunID != msg.RunID {
+			return nil, errors.New("invalid run event")
+		}
+		// The protobuf field is a double. Only accept exact sequence integers.
+		if e.Seq == nil || *e.Seq < 0 || *e.Seq >= 1<<53 {
+			return nil, errors.New("invalid run sequence")
+		}
+		if i > 0 && *e.Seq != int64(batch[i-1].GetSeq())+1 {
+			return nil, errors.New("noncontiguous run event batch")
+		}
+		if e.Type == "usage" && !validUsage(e.Payload) {
+			return nil, errors.New("invalid usage payload")
+		}
+		batch[i] = &domainv1.RunEvent{
+			RunId: e.RunID, Seq: float64(*e.Seq), At: e.At, Type: e.Type, Payload: e.Payload,
+		}
+	}
+	return batch, nil
 }
 
-func parseRunEventStruct(payload json.RawMessage) (*structpb.Struct, error) {
-	if len(payload) == 0 || string(payload) == "null" {
-		return nil, nil
+// The outer RunEvent stores a Struct. Validate the usage variant before the
+// projection can interpret missing or mistyped numbers as zero. Protobuf JSON
+// also accepts quoted numbers, which are strings in a Struct.
+func validUsage(payload *structpb.Struct) bool {
+	fields := payload.GetFields()
+	for _, key := range []string{"inputTokens", "outputTokens", "cacheTokens"} {
+		if _, ok := fields[key].GetKind().(*structpb.Value_NumberValue); !ok {
+			return false
+		}
 	}
-	var payloadMap map[string]any
-	if err := json.Unmarshal(payload, &payloadMap); err != nil {
+	if _, ok := fields["exact"].GetKind().(*structpb.Value_BoolValue); !ok {
+		return false
+	}
+	switch fields["costUsd"].GetKind().(type) {
+	case *structpb.Value_NullValue, *structpb.Value_NumberValue:
+	default:
+		return false
+	}
+	var usage domainv1.RunUsageDelta
+	raw, err := payload.MarshalJSON()
+	return err == nil && schema.UnmarshalJSON(raw, &usage) == nil && protovalidate.Validate(&usage) == nil
+}
+
+// RunOwner holds the assignment lock until the projection, log and terminal
+// marker commit together. Ignore only an already committed prefix of this batch.
+func unrecordedRunEvents(ctx context.Context, tx Executor, runID string, batch []*domainv1.RunEvent) ([]*domainv1.RunEvent, error) {
+	var last int64
+	if err := tx.QueryRow(ctx, `SELECT COALESCE(MAX(run_seq), -1) FROM events WHERE run_id = $1`, runID).Scan(&last); err != nil {
 		return nil, err
 	}
-	if payloadMap == nil {
-		return nil, nil
+	start := int64(batch[0].GetSeq())
+	if start > last+1 {
+		return nil, errors.New("missing prior run events")
 	}
-	return structpb.NewStruct(payloadMap)
-}
-
-func parseRunEventsPayload(conn *Connection, msg RunEventsMessage) ([]rawRunEvent, []*domainv1.RunEvent, error) {
-	eventsList := make([]rawRunEvent, len(msg.Events))
-	protoEvents := make([]*domainv1.RunEvent, len(msg.Events))
-	for i, rawB := range msg.Events {
-		var e rawRunEvent
-		if err := json.Unmarshal(rawB, &e); err != nil {
-			return nil, nil, errors.New("invalid message")
-		}
-		if e.RunID != msg.RunID {
-			_ = conn.socket.Close(CloseProtocolError, "event of another run")
-			return nil, nil, errors.New("event of another run")
-		}
-		eventsList[i] = e
-
-		st, err := parseRunEventStruct(e.Payload)
+	skip := min(last+1-start, int64(len(batch)))
+	if skip == 0 {
+		return batch, nil
+	}
+	// Compare only the bounded overlap. JSONB ignores object key order while
+	// preserving null, zero, the event type and the original timestamp.
+	replay := make([]json.RawMessage, skip)
+	for i, e := range batch[:skip] {
+		payload, err := schema.MarshalJSON(e)
 		if err != nil {
-			return nil, nil, err
+			return nil, err
 		}
-		protoEvents[i] = &domainv1.RunEvent{
-			RunId:   e.RunID,
-			Seq:     float64(e.Seq),
-			At:      e.At,
-			Type:    e.Type,
-			Payload: st,
-		}
+		replay[i] = payload
 	}
-	return eventsList, protoEvents, nil
+	var matches bool
+	err := tx.QueryRow(ctx, `SELECT COALESCE(jsonb_agg(payload ORDER BY run_seq), '[]'::jsonb) = $4::jsonb
+		FROM events WHERE run_id = $1 AND run_seq BETWEEN $2 AND $3`, runID, start, start+skip-1, replay).Scan(&matches)
+	if err != nil {
+		return nil, err
+	}
+	if !matches {
+		return nil, errors.New("conflicting run event replay")
+	}
+	return batch[skip:], nil
 }
 
-func checkAndEndRun(ctx context.Context, tx Executor, s *Store, runID string, eventsList []rawRunEvent, now time.Time) error {
-	for _, e := range eventsList {
-		if e.Type == "finished" {
-			return s.EndRun(ctx, tx, runID, now)
+func (h *Hub) appendRunEvents(ctx context.Context, tx Executor, runID string, batch []*domainv1.RunEvent) error {
+	domainEvents := make([]events.Event, 0, len(batch)+1)
+	for _, e := range batch {
+		domainEvents = append(domainEvents, events.Event{Type: "run.event", Payload: e})
+	}
+	if h.options.OnRunEvents != nil {
+		run, err := h.options.OnRunEvents(ctx, runID, batch, tx)
+		if err != nil {
+			return err
+		}
+		if run != nil {
+			domainEvents = append(domainEvents, events.Event{Type: "run.updated", Payload: run})
 		}
 	}
-	return nil
-}
-
-func appendRunEventsLog(ctx context.Context, tx Executor, el *events.Log, protoEvents []*domainv1.RunEvent, run *domainv1.Run) error {
-	if el == nil {
-		return nil
-	}
-	domainEvents := make([]events.Event, 0, len(protoEvents)+1)
-	for _, pe := range protoEvents {
-		domainEvents = append(domainEvents, events.Event{Type: "run.event", Payload: pe})
-	}
-	if run != nil {
-		domainEvents = append(domainEvents, events.Event{Type: "run.updated", Payload: run})
-	}
-	_, err := el.Append(ctx, tx, domainEvents...)
+	_, err := h.options.EventLog.Append(ctx, tx, domainEvents...)
 	return err
 }
 
-func (h *Hub) recordRunEvents(ctx context.Context, runnerID, runID string, eventsList []rawRunEvent, protoEvents []*domainv1.RunEvent, now time.Time) (bool, error) {
+func (h *Hub) recordRunEvents(ctx context.Context, runnerID, runID string, batch []*domainv1.RunEvent, now time.Time) (bool, error) {
+	if h.options.EventLog == nil {
+		return false, errors.New("run event log unavailable")
+	}
 	var accepted bool
 	err := h.options.Store.WithTx(ctx, nil, func(tx Executor) error {
 		owner, err := h.options.Store.RunOwner(ctx, tx, runID)
 		if err != nil || owner != runnerID {
 			return err
 		}
-		accepted = true
-		if err := checkAndEndRun(ctx, tx, h.options.Store, runID, eventsList, now); err != nil {
+		unseen, err := unrecordedRunEvents(ctx, tx, runID, batch)
+		if err != nil {
 			return err
 		}
-		var run *domainv1.Run
-		if h.options.OnRunEvents != nil {
-			run, err = h.options.OnRunEvents(ctx, runID, protoEvents, tx)
-			if err != nil {
+		accepted = true
+		if len(unseen) == 0 {
+			return nil
+		}
+		if slices.ContainsFunc(unseen, func(e *domainv1.RunEvent) bool { return e.GetType() == "finished" }) {
+			if err := h.options.Store.EndRun(ctx, tx, runID, now); err != nil {
 				return err
 			}
 		}
-		return appendRunEventsLog(ctx, tx, h.options.EventLog, protoEvents, run)
+		return h.appendRunEvents(ctx, tx, runID, unseen)
 	})
 	return accepted && err == nil, err
-}
-
-func maxRunEventSeq(eventsList []rawRunEvent) int64 {
-	var maxSeq int64
-	for _, e := range eventsList {
-		if e.Seq > maxSeq {
-			maxSeq = e.Seq
-		}
-	}
-	return maxSeq
 }
 
 func (h *Hub) onRunEvents(conn *Connection, data []byte) error {
@@ -895,12 +932,12 @@ func (h *Hub) onRunEvents(conn *Connection, data []byte) error {
 	}
 	ctx := context.Background()
 
-	eventsList, protoEvents, err := parseRunEventsPayload(conn, msg)
+	batch, err := parseRunEventsPayload(msg)
 	if err != nil {
 		return err
 	}
 
-	accepted, err := h.recordRunEvents(ctx, conn.runnerID, msg.RunID, eventsList, protoEvents, h.options.Now())
+	accepted, err := h.recordRunEvents(ctx, conn.runnerID, msg.RunID, batch, h.options.Now())
 	if err != nil {
 		return err
 	}
@@ -916,7 +953,7 @@ func (h *Hub) onRunEvents(conn *Connection, data []byte) error {
 	ackJSON, _ := json.Marshal(map[string]any{
 		"kind":  "run.ack",
 		"runId": msg.RunID,
-		"seq":   maxRunEventSeq(eventsList),
+		"seq":   int64(batch[len(batch)-1].GetSeq()),
 	})
 	return conn.send(ackJSON)
 }
@@ -974,7 +1011,7 @@ func (h *Hub) applyRunnerUpdate(ctx context.Context, tx Executor, runnerID strin
 	if err != nil || up == nil {
 		return nil, err
 	}
-	accounts, err := h.syncAccounts(ctx, tx, up, values.Tools)
+	accounts, err := h.syncAccounts(ctx, tx, up, values.Tools, values.CanAuthorize)
 	if err != nil {
 		return nil, err
 	}
@@ -1005,11 +1042,11 @@ func (h *Hub) updateRunner(runnerID string, values RunnerUpdates, also func(ctx 
 	return updated != nil, nil
 }
 
-func (h *Hub) syncAccounts(ctx context.Context, tx Executor, runner *RunnerRecord, tools []*domainv1.RunnerTool) ([]*domainv1.ProviderAccount, error) {
+func (h *Hub) syncAccounts(ctx context.Context, tx Executor, runner *RunnerRecord, tools []*domainv1.RunnerTool, canAuthorize bool) ([]*domainv1.ProviderAccount, error) {
 	if tools == nil {
 		return nil, nil
 	}
-	accounts, err := h.options.Store.ListLocalCliAccounts(ctx, tx, runner.Runner.Id, false)
+	accounts, err := h.options.Store.ListLocalCliAccounts(ctx, tx, runner.Runner.Id, true)
 	if err != nil {
 		return nil, err
 	}
@@ -1019,8 +1056,10 @@ func (h *Hub) syncAccounts(ctx context.Context, tx Executor, runner *RunnerRecor
 			existing[*a.Tool] = a
 		}
 	}
+	// An inventory is a replacement. A missing CLI or authorization capability
+	// immediately invalidates its last eligibility, including on reconnect.
 	var changed []*domainv1.ProviderAccount
-	for _, tool := range tools {
+	for _, tool := range accountInventory(tools, existing, canAuthorize) {
 		next, err := h.syncOneLocalCli(ctx, tx, runner, tool, existing)
 		if err != nil {
 			return nil, err
@@ -1032,6 +1071,23 @@ func (h *Hub) syncAccounts(ctx context.Context, tx Executor, runner *RunnerRecor
 	return changed, nil
 }
 
+func accountInventory(tools []*domainv1.RunnerTool, existing map[string]*AccountRecord, canAuthorize bool) []*domainv1.RunnerTool {
+	var inventory []*domainv1.RunnerTool
+	seen := make(map[string]bool)
+	if canAuthorize {
+		for _, tool := range tools {
+			seen[tool.Name] = true
+			inventory = append(inventory, tool)
+		}
+	}
+	for name := range existing {
+		if !seen[name] {
+			inventory = append(inventory, &domainv1.RunnerTool{Name: name, Status: "missing"})
+		}
+	}
+	return inventory
+}
+
 func (h *Hub) syncOneLocalCli(ctx context.Context, tx Executor, runner *RunnerRecord, tool *domainv1.RunnerTool, existing map[string]*AccountRecord) (*domainv1.ProviderAccount, error) {
 	provider, ok := LocalCliProviders[tool.Name]
 	if !ok {
@@ -1040,7 +1096,7 @@ func (h *Hub) syncOneLocalCli(ctx context.Context, tx Executor, runner *RunnerRe
 	label := fmt.Sprintf("local:%s@%s", tool.Name, runner.Runner.Name)
 	account := existing[tool.Name]
 	if account == nil {
-		if tool.Status != "signed_in" {
+		if tool.Status != "signed_in" || !tool.GetSignedIn() {
 			return nil, nil
 		}
 		return h.options.Store.InsertLocalCliAccount(ctx, tx, runner.Runner.Id, tool.Name, provider, label)
@@ -1048,7 +1104,7 @@ func (h *Hub) syncOneLocalCli(ctx context.Context, tx Executor, runner *RunnerRe
 	if account.Account.State == "disabled" {
 		return nil, nil
 	}
-	signedIn := tool.Status == "signed_in"
+	signedIn := tool.Status == "signed_in" && tool.GetSignedIn()
 	state := account.Account.State
 	if signedIn {
 		if account.Account.State == "error" {

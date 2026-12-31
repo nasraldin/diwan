@@ -37,7 +37,7 @@ func attachRunner(ctx context.Context, args []string, stdin io.Reader) error {
 	if err != nil {
 		return err
 	}
-	cfg, err := service.ReadConfig(in.Paths.ConfigFile())
+	cfg, err := in.Paths.StartupConfig("")
 	if err != nil {
 		return err
 	}
@@ -89,7 +89,7 @@ func watchDesktopRunner(ctx context.Context, cfg service.Config, log *slog.Logge
 			f := home.Folder{Root: dir}
 			m, readErr := f.ReadMachine()
 			if readErr == nil && m != nil && filepath.IsAbs(dir) && m.ServerURL == "http://"+cfg.Listen {
-				err = runMachine(ctx, dir, 0, log, desktopDial(cfg))
+				err = runMachine(ctx, dir, 0, log, desktopDial(cfg), os.Getenv("DIWAN_RUN_AUTHORIZER"))
 			} else {
 				err = fmt.Errorf("runner home does not contain this node's enrollment")
 			}
@@ -106,7 +106,13 @@ func watchDesktopRunner(ctx context.Context, cfg service.Config, log *slog.Logge
 }
 
 func desktopDial(cfg service.Config) wsclient.DialContext {
-	return func(ctx context.Context, _, _ string) (net.Conn, error) { return local.Dial(ctx, cfg.LocalEndpoint()) }
+	endpoint, err := local.Parse(cfg.Local)
+	return func(ctx context.Context, _, _ string) (net.Conn, error) {
+		if err != nil {
+			return nil, err
+		}
+		return local.Dial(ctx, endpoint)
+	}
 }
 
 func readRunnerHome(data string) ([]byte, error) {

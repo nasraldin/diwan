@@ -1,5 +1,35 @@
 # 17 · First run & project lifecycle
 
+[Execution environments](diwan/environment-provisioning.md) · Validate locked toolchains and offline packs.
+
+[Project architecture](diwan/project-git.md) · The Git setup flow applies to repository-backed work. Other projects skip Git provisioning. Verify all repository bindings independently.
+
+[Session architecture](diwan/session-recovery.md) · Show host availability before detaching.
+
+[Workspace architecture](diwan/ui-operations.md) · Preselect Majlis independently of installation presets.
+
+[Identity architecture](diwan/identity-administration.md) · Joining an organization never implies sharing personal agents.
+
+[Recovery architecture](diwan/recovery-profiles.md) · Show validated recovery objectives during setup.
+
+[Distribution architecture](diwan/distribution-migration.md) · Preserve committed work across cutover.
+
+[Reliability architecture](diwan/self-healing.md) · Recover a failed workspace independently of healthy agents.
+
+[Communication architecture](diwan/communication.md) · Select the authority explicitly and enroll outbound.
+
+[Extension architecture](diwan/extensions.md) · Support offline packs with local approval and no unsolicited discovery.
+
+[Connection discovery is separate from consent](diwan/ai-providers.md) · ADR-0040
+
+[First connection and bounded bootstrap](diwan/synchronization.md) · ADR-0039
+
+[Independent performance profile at setup](diwan/resources.md) · ADR-0038
+
+On mission creation [validate scope and unattended capacity](diwan/supervision.md#mission-contract). At expiry preserve evidence, reconcile spend and show what remains. Reopening a project never revives expired grants.
+
+Use [the visual setup guide](diwan/setup.md) for new work. Personal Balanced preselects SQLite, Neo4j on demand and Majlis. Offer six presets and Custom. Distinguish hosting from joining. Show hardware recommendations and allow compatible overrides, including Lite with Neo4j. Preserve saved settings on upgrade. [Migration and recovery](diwan/lifecycle.md) apply after setup.
+
 > **Scope:** A1–B3 and the single-owner account describe the current foundation flow. The adopted product also includes Community teams and distributed project authority ([ADR-0016](adr/0016-community-and-enterprise.md)). Those onboarding paths need new designs; the existing wizard does not create team membership or Enterprise configuration.
 
 How Diwan goes from a fresh install to agents working on a real repository — and how Diwan **owns** each project's repository, clones and folders from then on.
@@ -16,7 +46,7 @@ Screens: [S12 First run](screens/S12-onboarding.md) · [S14 Workspace overview](
 | L2 | **Security steps never go through AI.** Owner account, passwords, passkeys, tokens and secrets are entered in plain forms only. |
 | L3 | **Wizard ends inside the product.** Only what is needed to create the owner and first workspace is a wizard; everything else is a resumable checklist in the workspace. |
 | L4 | **Diwan owns the project lifecycle.** It creates or imports the repository, configures it, clones it to every machine that needs it and manages branches, PRs/MRs and merges. |
-| L5 | **Your main clone is yours.** Agents never write to it; they work in per-task sandboxes (worktrees). |
+| L5 | **Your main clone is yours.** Agents never write to it; they work in per-attempt worktrees within verified execution boundaries. |
 | L6 | **Show what will happen before it happens.** Every provisioning step is listed on a Review screen and then executed visibly, step by step, retryable. |
 
 ## 2. Journey overview
@@ -47,7 +77,7 @@ flowchart LR
 ### A2 · Where should Diwan run?
 | Option | What happens |
 |---|---|
-| **On this Mac** (recommended to start) | Once the owner picks it (not before: a Mac that uses a server never starts one), the desktop app installs or finds the node on this machine (`appnode`; [03 §2.7a](03-architecture.md)). The package does not contain PostgreSQL, Temporal or Node.js. The window shows the status (`controlPlane.phase.*`) and, on a problem, its `controlPlane.error.*` text with **Try again**. This machine does not ask for a setup code. Quitting the app leaves the node running. |
+| **On this Mac** (recommended to start) | Once the owner picks it (not before: a Mac that uses a server never starts one), the desktop app installs or finds the node on this machine (`diwan`; [03 §2.7a](03-architecture.md)). The package does not contain PostgreSQL, Temporal or Node.js. The window shows the status (`controlPlane.phase.*`) and, on a problem, its `controlPlane.error.*` text with **Try again**. This machine does not ask for a setup code. Quitting the app leaves the node running. |
 | **On my server** | User enters the server URL (Tailscale name, [deploy/README.md](../deploy/README.md)). Diwan checks the URL (https, or plain http only to a node the local Tailscale lists, [14 §3c](14-security-and-privacy.md)), reachability and TLS, that a Diwan server answers and its database is ready, then shows *Create owner* (fresh server; the owner types the setup code from `docker compose logs server`) or *Sign in* (owner exists). A1 *I already have a Diwan* starts here. The choice is remembered on this Mac (`preferences.json`) and is not changed from first run once an owner is signed in (moving is §10). `checkServer` in `apps/desktop/src/server-connection` ([03 §5](03-architecture.md)). |
 
 Editing the server address clears its connection status. A check that finishes after the address changes cannot supply a result for the new address.
@@ -55,7 +85,7 @@ If a connection check fails, the conversation returns the failed address to an e
 
 The owner-status check follows the current choice. On this Mac it uses the local node socket. After switching to a server it uses that server’s URL, even if the local node is still running.
 
-The desktop's own folder is `~/Library/Application Support/Diwan` on a Mac and `$XDG_CONFIG_HOME/Diwan` (by default `~/.config/Diwan`) on Linux (`APP_DATA_DIR` overrides it; runs from source use `Diwan Dev`). It holds preferences and the owner's session (`session.bin`, encrypted with Electron `safeStorage`). The node keeps its program, data and `node.log` in the install paths from DIW-970 (on a Mac, `~/Library/Application Support/appnode`). A test that sets `APP_DATA_DIR` installs the node under `<data>/node` instead. The node's API secret is in the operating system's keychain, not in the desktop folder. With no keychain the node does not start; it does not write a plain-text key.
+The desktop's own folder is `~/Library/Application Support/Diwan` on a Mac and `$XDG_CONFIG_HOME/Diwan` (by default `~/.config/Diwan`) on Linux (`APP_DATA_DIR` overrides it; runs from source use `Diwan Dev`). It holds preferences and the owner's session (`session.bin`, encrypted with Electron `safeStorage`). The node keeps its program, data and `node.log` in the install paths from DIW-970 (on a Mac, `~/Library/Application Support/diwan-node`). A test that sets `APP_DATA_DIR` installs the node under `<data>/node` instead. The node's API secret is in the operating system's keychain, not in the desktop folder. With no keychain the node does not start; it does not write a plain-text key.
 
 Moving later from Mac to server: **Settings → Diwan server → Move to server** exports the database and re-points runners (see §10).
 
@@ -123,11 +153,11 @@ The runner detects and reports:
 | GitHub CLI / glab | optional helpers | info |
 | Package managers | node, pnpm, python (`python3`, then `python`), dotnet, swift | info (used for templates) |
 
-Each row is a `RunnerTool` (`name`, `kind`, `version`, `signedIn`, `status`: `signed_in` · `signed_out` · `ready` · `outdated` · `missing`, [04](04-domain-model.md)). Probes run in parallel without stdin, 10 s each; a probe that fails or hangs counts as missing or signed out, never as a failed scan. A sign-in probe must exit successfully before the runner can use its result. The runner keeps only yes or no and discards the account names and emails the CLIs print. The scan only reports; the runner also checks Git itself before every run starts and refuses a run on Git older than 2.41 (`git_unsupported`, «That machine needs Git 2.41 or later. Update Git there, then start the run again.») before it creates anything. On macOS, `/usr/bin/git`, `swift` and `python3` are stubs that open the developer-tools install dialog, so the scan asks `xcode-select -p` first and counts them as missing without one. `diwan-runner scan` prints the same table on the machine.
+Each row is a `RunnerTool` (`name`, `kind`, `version`, `signedIn`, `status`: `signed_in` · `signed_out` · `ready` · `outdated` · `missing`, [04](04-domain-model.md)). Probes run in parallel without stdin, 10 s each; a probe that fails or hangs counts as missing or signed out, never as a failed scan. A sign-in probe must exit successfully before the runner can use its result. The runner keeps only yes or no and discards the account names and emails the CLIs print. The scan only reports; the runner also checks Git itself before every run starts and refuses a run on Git older than 2.41 (`git_unsupported`, «That machine needs Git 2.41 or later. Update Git there, then start the run again.») before it creates anything. On macOS, `/usr/bin/git`, `swift` and `python3` are stubs that open the developer-tools install dialog, so the scan asks `xcode-select -p` first and counts them as missing without one. The enrolled runner reports the result over the authenticated channel. Discovery gives no permission to run tasks.
 
-**A detected, signed-in agent CLI can be used immediately** by the Assistant through the runner, before any account is added in C3 (it appears as an implicit "local CLI session" account, see [18 §4](18-diwan-assistant.md)).
+**Discovery grants no access.** List detected tools, explain missing permissions and require [local authorization](06-agents-and-providers.md#2a-local-cli-eligibility-and-consent) per attempt. The Assistant follows the same rule.
 
-On Windows, the TypeScript runner's scan opens installed `.cmd` and `.bat` tool shims with the system command interpreter and fixed probe arguments. An executable that the operating system cannot start is reported as missing while the other probes continue.
+An unavailable tool must not stop other probes. Never expose provider credentials in discovery results.
 
 ### C1 · Diwan home folder
 Default `~/Diwan` (configurable per machine). Layout:
@@ -137,7 +167,7 @@ Default `~/Diwan` (configurable per machine). Layout:
 ├─ <Workspace>/                 # one folder per workspace (slug, e.g. Home, Work)
 │  └─ <project-slug>/           # MAIN CLONE — yours; agents never write here
 ├─ .diwan/
-│  ├─ worktrees/<project-slug>/<TASK-KEY>-<slug>/   # one sandbox per task (git worktree)
+│  ├─ worktrees/<project>/<repo>/<attempt>/          # one worktree per writing attempt, separate from isolation
 │  ├─ logs/<project-slug>/<run-id>.log
 │  ├─ cache/                    # adapter caches, templates
 │  ├─ outbox/<run-id>/          # run events not yet stored by the server (survives restarts)
@@ -146,7 +176,7 @@ Default `~/Diwan` (configurable per machine). Layout:
 
 Rules:
 - The main clone always tracks the default branch and is fast-forwarded after merges; Diwan never leaves it dirty. If the user has local changes there, Diwan does not touch it and shows "Main clone has local changes — Diwan will not update it until clean".
-- Worktrees are created from the main clone's object store (cheap), deleted after merge/close (configurable retention: 7 days for failed tasks).
+- Use a managed repository per trust domain. Inspect ownership, leases, dirty files, unpushed commits and retention before [cleanup](diwan/project-worktrees.md).
 - Workspace folder renamed → Diwan moves folders and updates git worktree metadata.
 
 ### C2 · Machines
@@ -195,7 +225,7 @@ Project context (D5) is stored in Diwan **and** written to the repo as `AGENTS.m
 
 ### 6.3 Provisioning (ProjectProvisionWorkflow)
 
-Each step is an idempotent Temporal activity with its own status; the UI shows them live. Failure stops the workflow at that step with a fix-it action; **Retry** resumes from the failed step.
+Each step records durable status and an effect identity under the [workflow contract](diwan/workflow-recovery.md). Show progress and the cause of failure. Resume a failed step only when reconciliation allows it. Hold unknown outcomes to prevent duplicate repositories or writes.
 
 | # | Step | New | Import | Local |
 |---|---|---|---|---|
@@ -219,14 +249,14 @@ When the dispatcher assigns a run to a machine that lacks the project, the runne
 ### 6.5 What Diwan manages afterwards
 | Concern | Diwan behaviour |
 |---|---|
-| Branches | One per task: `diwan/<KEY>-<slug>` (e.g. `diwan/AJR-142-cancel-booking`); deleted after merge |
+| Branches | Short-lived task or candidate refs under [branch policy](diwan/project-git.md). Verify cleanup eligibility. |
 | PR / MR | Opened by the workflow; title `<KEY> <title>`; body with criteria checklist + evidence; labels |
 | Reviews | Reviewer agent posts PR/MR review; CI status ingested via webhooks |
-| Merge | Via host API when policy allows or you approve; squash by default (configurable) |
-| Main clone | Fast-forwarded after each merge on every machine |
+| Merge | Via [verified integration](diwan/project-integration.md) after all required gates, including applicable approvals |
+| Main clone | Refresh managed refs. Leave user checkouts and edits untouched. |
 | Drift | Daily check of branch protection, webhooks, labels; **repo.drift_detected** notification with *Fix* |
-| Local-only projects | Branches local; review in Diwan diff view; merge = fast-forward/squash on the main clone |
-| Archive | Project archived → runs stop, worktrees removed, clones kept (optional delete), host repo untouched unless you choose archive on host |
+| Local-only projects | Branches local; review in Diwan diff view; verify integration on a managed target ref |
+| Archive | Project archived → drain runs and inspect worktrees for safe reclamation, clones kept (optional delete), host repo untouched unless you choose archive on host |
 
 ### 6.6 GitHub vs GitLab vs Local mapping
 | Concept | GitHub | GitLab | Local only |
@@ -252,10 +282,12 @@ See [04 · Domain model](04-domain-model.md): `Owner`, `Device`, `Session`, `Cod
 - New-device sign-in → Critical notification to existing devices.
 
 ## 10. Moving Diwan from Mac to server
-1. Install server (Docker Compose) and open its URL from the desktop app.
-2. **Move to server** exports Postgres + Temporal state, imports on server, verifies counts.
-3. Runners are re-pointed automatically; the embedded control plane shuts down.
-4. Devices sign in again with their existing credentials. Passkeys keep working, because the embedded server and the remote server use the same RP ID ([ADR-0014 › RP ID](adr/0014-owner-account-and-device-sessions.md#rp-id)); only changing the RP ID would make them unusable.
+
+This is a [planned authority transfer](diwan/lifecycle.md). The beta supports [fresh server setup](../deploy/README.md). It has no automatic transfer or credential import.
+
+1. Quiesce the source and reconcile outstanding effects. Verify a backup and a complete recovery path before changing authority.
+2. Restore supported data in isolation. Verify identities, counts, revocations, deletion records and current policy before activation.
+3. Fence the old writer before activating the destination. Reauthorize runners and verify device sign-in and passkey relying-party settings at the destination. Recover offline if verification fails.
 
 ## 11. Community setup and team growth
 

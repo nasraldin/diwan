@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 410" role="img" aria-labelledby="title note">
+<title id="title">Staging plan   /   Estimated monthly spend</title>
+<desc id="note">Illustrative budget: $100 · 4 creates · 2 updates · 0 destroys</desc>
+<style>
+svg {font-family:Inter,Arial,sans-serif;color:#ecf1f8;background:#17191e}
+text {fill:currentColor;font-size:19px} .small {font-size:16px;fill:#b9c3d2} .big {font-size:24px;font-weight:700} .bold {font-weight:700}
+rect {fill:#242831;stroke:#586375;stroke-width:1.6} .a {fill:#153431;stroke:#20ad99} .b {fill:#1c2d49;stroke:#508be2} .p {fill:#302548;stroke:#a280ed} .r {fill:#422925;stroke:#df8264} .bg {fill:#17191e;stroke:none}
+path {fill:none;stroke:#93a3b9;stroke-width:2.2;stroke-linejoin:round}
+@media(prefers-color-scheme:light){svg{color:#15243a;background:#fafbfd} .bg{fill:#fafbfd} .small{fill:#465673} rect{fill:#edf1f6;stroke:#97a6bb} .a{fill:#dcf7f0;stroke:#138677} .b{fill:#e5efff;stroke:#4074c0} .p{fill:#f1ebff;stroke:#906ac4} .r{fill:#ffefe8;stroke:#c1644c} path{stroke:#71829b}}
+</style>
+<rect class="bg" width="900" height="410" rx="20"/>
+
+<text x="450" y="40" class="big" text-anchor="middle">Staging plan   /   Estimated monthly spend</text>
+<text x="450" y="69" class="small" text-anchor="middle">Illustrative budget: $100 · 4 creates · 2 updates · 0 destroys</text>
+<text x="132" y="119" class="bold" text-anchor="middle">Application</text>
+<rect x="251" y="103" width="468" height="18" rx="3" style="fill:#5889df;stroke:none"/>
+<text x="794" y="119" class="bold" text-anchor="middle">$36</text>
+<text x="132" y="164" class="bold" text-anchor="middle">Database</text>
+<rect x="251" y="148" width="286" height="18" rx="3" style="fill:#5889df;stroke:none"/>
+<text x="794" y="164" class="bold" text-anchor="middle">$22</text>
+<text x="132" y="209" class="bold" text-anchor="middle">Storage</text>
+<rect x="251" y="193" width="104" height="18" rx="3" style="fill:#5889df;stroke:none"/>
+<text x="794" y="209" class="bold" text-anchor="middle">$8</text>
+<text x="132" y="254" class="bold" text-anchor="middle">Networking</text>
+<rect x="251" y="238" width="117" height="18" rx="3" style="fill:#5889df;stroke:none"/>
+<text x="794" y="254" class="bold" text-anchor="middle">$9</text>
+<text x="132" y="299" class="bold" text-anchor="middle">Monitoring</text>
+<rect x="251" y="283" width="65" height="18" rx="3" style="fill:#5889df;stroke:none"/>
+<text x="794" y="299" class="bold" text-anchor="middle">$5</text>
+<rect x="92" y="337" width="716" height="18" rx="3" style="fill:#8995a8;stroke:none"/>
+<rect x="92" y="337" width="572.8000000000001" height="18" rx="3" style="fill:#159989;stroke:none"/>
+<text x="450" y="386" class="bold" text-anchor="middle">$80 estimated   /   $20 remaining</text>
+</svg>

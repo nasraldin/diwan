@@ -39,7 +39,6 @@ export * from "./auth.js";
 export * from "./owner.js";
 export * from "./devices.js";
 export * from "./runners.js";
-export * from "./runner-channel.js";
 export * from "./runs.js";
 export * from "./usage.js";
 export * from "./workspaces.js";

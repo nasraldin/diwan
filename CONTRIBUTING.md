@@ -21,6 +21,7 @@ cd diwan
 nvm use                 # or any Node manager that reads .nvmrc
 npm install -g pnpm@12  # pnpm then switches to the version in packageManager
 pnpm install
+pnpm check:quality      # see the engineering quality policy
 pnpm verify             # format check, then build, lint, typecheck and test in every workspace
 ```
 
@@ -30,7 +31,7 @@ Server tests start an embedded Postgres by themselves, so you don't need Docker 
 
 1. **Fork and branch.** Branch from `main`. Name the branch by [16 §2](docs/16-conventions.md): `<type>/<slug>` for your own work (for example `fix/runner-reconnect` or `docs/glossary-typo`), or `diwan/<KEY>-<slug>` when you work on a task from the [roadmap](docs/15-roadmap-and-tasks.md) (for example `diwan/DIW-111-first-run`).
 2. **Commit in small steps** with [Conventional Commits](https://www.conventionalcommits.org): `feat(runner): …`, `fix(server): …`, `docs: …`, `chore: …`. Put the task key in the body when there is one. Sign off every commit (see [below](#developer-certificate-of-origin-dco)).
-3. **Run `pnpm verify`** before you push. It is the same check CI runs.
+3. **Run `pnpm verify`** and apply [Engineering Excellence & Zero Technical Debt](docs/engineering/quality.md) before you push. It is the same check CI runs.
 4. **Open a pull request** against `main`. Title it `<KEY> <title>` for roadmap tasks, or `<type>: <title>` otherwise. Fill in the [pull request template](.github/pull_request_template.md): what changed, the issue or task it closes, and evidence for every acceptance criterion (a test name, a CI log line or a screenshot).
 5. **CI runs** the `verify` job (format and governance checks, then build, lint, typecheck and test for what your change affects), the `security` job (secret scan, dependency and licence scan, Actions/shell/Dockerfile lint, and a DCO check on the commits you introduce), and, when `packages/contracts` changes, the Swift client job ([16 §8](docs/16-conventions.md)). Required jobs must be green; a job your change does not need is skipped and counts as green.
 6. **Review.** The maintainer reviews the change against the docs and the Definition of Done. Answer comments with commits on the same branch; don't force-push over a branch under review unless you are asked to, for example to add a missing sign-off.

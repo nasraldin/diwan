@@ -1,7 +1,5 @@
-// electron-builder (docs/13 §1 Packaging): the desktop app and the node program (`appnode`),
-// for macOS (`--mac`), Linux (`--linux`: AppImage and .deb) and Windows (`--win`: NSIS), each
-// for the architectures below. The package does not contain PostgreSQL, Temporal or Node.js:
-// the node starts those on the machine (DIW-975).
+// Package the Electron shell and the diwan executable for each supported architecture.
+// The node installs its PostgreSQL distribution separately on the target machine.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -55,13 +53,13 @@ if (storeVersion !== undefined) {
   }
 }
 
-const BINARY = TARGET === "win" ? "appnode.exe" : "appnode";
+const BINARY = TARGET === "win" ? `${FILE_NAME}.exe` : FILE_NAME;
 const NODE_DIR = fileURLToPath(new URL("../../node", import.meta.url));
 
-/** One `appnode` for an electron-builder architecture, at dist/appnode-<arch>/. */
+/** One `diwan` for an electron-builder architecture, at dist/node-<arch>/. */
 function buildAppnode(arch) {
   const goarch = arch === "x64" ? "amd64" : arch;
-  const dir = fileURLToPath(new URL(`dist/appnode-${arch}/`, import.meta.url));
+  const dir = fileURLToPath(new URL(`dist/node-${arch}/`, import.meta.url));
   mkdirSync(dir, { recursive: true });
   const out = join(dir, BINARY);
   execFileSync(goExecutable(), ["build", "-o", out, "./cmd/appnode"], {
@@ -72,10 +70,6 @@ function buildAppnode(arch) {
   return out;
 }
 
-execFileSync(goExecutable(), ["run", "./_tools/preparetemporal"], {
-  cwd: NODE_DIR,
-  stdio: "inherit",
-});
 const built = ARCHS.map((arch) => buildAppnode(arch));
 
 /** macOS only: signing with per-program entitlements, passkeys and the lowest macOS. */
@@ -131,23 +125,20 @@ export default {
   productName: PRODUCT_NAME,
   directories: { output: "release", buildResources: "build" },
   files: [
-    "dist/**/*",
-    "!dist/packaging/**",
-    "!dist/appnode",
-    "!dist/appnode.exe",
-    "!dist/appnode-*/**",
+    // Package just the Electron entry points and their runtime dependencies.
+    // A previous build can leave standalone binaries and architecture trees in dist.
+    "dist/main/**/*.{js,cjs}",
+    "dist/node/**/*.js",
+    "dist/server-connection/**/*.js",
+    "dist/renderer/**/*",
     "package.json",
     "!node_modules/@diwan/*/{src,scripts,swift,fixtures,test}/**",
-    "!node_modules/@diwan/*/{tsconfig*.json,turbo.json,vitest.config.ts,drizzle.config.ts}",
+    "!node_modules/@diwan/*/{tsconfig*.json,turbo.json,vitest.config.ts}",
     "!node_modules/@diwan/*/{.turbo,coverage}/**",
     "!**/*.{log,tsbuildinfo}",
-    "!node_modules/embedded-postgres/**",
-    "!node_modules/@embedded-postgres/**",
-    "!node_modules/pg/**",
-    "!node_modules/@diwan/server/**",
   ],
   extraResources: [
-    { from: `dist/appnode-\${arch}/${BINARY}`, to: BINARY },
+    { from: `dist/node-\${arch}/${BINARY}`, to: BINARY },
     {
       from:
         TARGET === "linux"
@@ -177,7 +168,8 @@ export default {
       { target: "deb", arch: ARCHS },
     ],
     category: "Development",
-    executableName: FILE_NAME,
+    // Reserve the bare slug for the standalone CLI on PATH.
+    executableName: `${FILE_NAME}-desktop`,
     artifactName: `${FILE_NAME}-\${version}-linux-\${arch}.\${ext}`,
     maintainer: "Nasr Aldin <ns@nasraldin.com>",
   },
@@ -204,8 +196,6 @@ export default {
         },
       }),
   nsis: {
-    // Keep the upgrade and uninstall registration derived from the previous desktop app ID.
-    guid: "c1596e45-f79e-58f1-b753-0fac2ee1e7ad",
     buildUniversalInstaller: false,
     oneClick: false,
     perMachine: true,

@@ -28,7 +28,7 @@ func TestStdioListsOnlyToolsTheCallerMayUse(t *testing.T) {
 	if strings.Contains(out.String(), "s3cret") {
 		t.Fatal("response leaked an argument")
 	}
-	if !strings.Contains(lines[0], `"id":1`) || !strings.Contains(lines[0], `"protocolVersion":"2024-11-05"`) || !strings.Contains(lines[0], `"name":"appnode"`) {
+	if !strings.Contains(lines[0], `"id":1`) || !strings.Contains(lines[0], `"protocolVersion":"2024-11-05"`) || !strings.Contains(lines[0], `"name":"diwan"`) {
 		t.Fatalf("handshake %s", lines[0])
 	}
 	if !strings.Contains(lines[1], `"id":2`) || !strings.Contains(lines[1], `"system.get-health"`) || strings.Contains(lines[1], `"device.list-devices"`) {

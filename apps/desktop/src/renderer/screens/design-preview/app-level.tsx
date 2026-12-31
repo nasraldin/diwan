@@ -11,6 +11,7 @@ import {
 } from "@diwan/ui";
 import { useState, type ReactNode } from "react";
 
+import { enrollCommand } from "../overview-setup.js";
 import { useT } from "../../i18n.js";
 import { navigate, navigateWithinWorkflow, parseRoute } from "../../route.js";
 import { PreviewHeading } from "./lifecycle.js";
@@ -458,7 +459,7 @@ export function AppMachinesPreview(): React.JSX.Element {
           dir="ltr"
           readOnly
           label={t("appFrames.command")}
-          value="runner join --token EXAMPLE"
+          value={enrollCommand("https://diwan.example.com", "dwe_example")}
           helper={t("appFrames.joinHint")}
         />
       </ModalShell>
