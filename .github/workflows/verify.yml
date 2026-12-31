@@ -168,9 +168,9 @@ jobs:
           fi
           pnpm check:proto
 
-      - name: Dependency audit
+      - name: Audit production and development dependencies
         if: matrix.check == 'workspace'
-        run: pnpm audit --prod
+        run: pnpm audit
 
       - name: Build, lint, typecheck, test
         if: matrix.check == 'workspace'

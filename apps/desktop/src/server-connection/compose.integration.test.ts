@@ -651,7 +651,16 @@ describe.runIf(enabled)("Compose deploy (deploy/docker-compose.yaml)", () => {
     expect(await canConnect(second)).toBe("f");
     await second.up();
     expect(await canConnect(second)).toBe("t");
-    expect(await second.ok(["logs", "db-access"])).toMatch(/reopened diwan to diwan/);
+    // Recovery must restore the application's grant without reopening access to PUBLIC.
+    const publicCanConnect = await second.psql(
+      "postgres",
+      `SELECT EXISTS (
+         SELECT 1 FROM pg_database d,
+           aclexplode(COALESCE(d.datacl, acldefault('d', d.datdba))) a
+         WHERE d.datname = 'diwan' AND a.grantee = 0 AND a.privilege_type = 'CONNECT'
+       )`,
+    );
+    expect(publicCanConnect.trim()).toBe("f");
     await expect(checkServer(second.url, { tailnet: noTailscale })).resolves.toMatchObject({
       next: "sign_in",
     });

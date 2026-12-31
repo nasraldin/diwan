@@ -12,6 +12,14 @@ The first hosted audit reported six advisories across two transitive dependencie
 
 Hosted workspace verification on 468a75b passed all 29 tasks including four desktop socket tests. The portable Swift and Pages jobs also passed. On the subsequent replay check, a changed event at an existing sequence was acknowledged. The runner channel now compares only the replayed prefix against committed JSON under the same assignment lock. The regression fails on 468a75b and passes three consecutive race runs with the fix. Six unsigned CLI builds passed archive inspection. Seven desktop filenames were placeholders for that manifest check.
 
+The [d7810c8 run](https://github.com/nasraldin/diwan/actions/runs/52929417866) passed Verify, including the native Linux socket suites, and desktop builds on all three platforms. The Apple client and token job passed. Three subsequent failures prompted changes.
+
+- Pinned OSV reported eight advisories in the development graph. Updated glob, tar and js-yaml, removed obsolete overrides, and made the earlier audit cover the whole workspace. The pinned OSV vulnerability and license checks, Semgrep and full pnpm audit passed locally.
+- Compose restored application access but the test matched an obsolete log message. Assert application access, continued exclusion of PUBLIC and a working sign-in route. Verified the privilege transition on disposable PostgreSQL.
+- Vitest rejected test-scoped polling in the desktop suite setup. Use the hook-safe wait API for readiness and cleanup. A local Connect, runner and CLI fixture smoke test covered success, estimated usage and intentional failure.
+
+Recheck the hosted results on the latest revision before promotion. The smoke tests do not cover a complete native desktop session or deployment.
+
 ## Earlier review work
 
 [ADR-0061](docs/adr/0061-review-integration.md) · P51–P60 reviewed. DIW-1040 remains proposed. Require single-writer evidence, platform budgets, independent recovery and explicit release exclusions before promotion.

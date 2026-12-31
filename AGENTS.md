@@ -80,7 +80,7 @@ Follow [the quality policy](docs/engineering/quality.md) in every task. Correct 
 
 ## 5. Commands
 - `pnpm install` — install; Node from `.nvmrc`, pnpm 12.
-- `pnpm verify` — format check, governance, Mermaid parse, repository quality, the tool tests, the Go checks, the schema checks, then build, lint, typecheck and test in every workspace. CI runs the same checks, limited to what a change affects, plus `pnpm audit --prod`.
+- `pnpm verify` — format check, governance, Mermaid parse, repository quality, the tool tests, the Go checks, the schema checks, then build, lint, typecheck and test in every workspace. CI runs the same checks, limited to what a change affects, plus `pnpm audit` across production and development dependencies.
 - `pnpm e2e` — the desktop end-to-end tests in a fresh VM (never on the host unless `--host`); results in `.e2e-results/`. Run it for desktop changes; CI runs it on macOS.
 - `pnpm check:governance` — agent instructions, model policy, Markdown links, Mermaid diagram types, the plan graph, task traceability, package author/licence and a credential scan.
 - `pnpm check:mermaid` — parse every fenced Mermaid diagram with pinned `mermaid` (needs install; DIW-754).

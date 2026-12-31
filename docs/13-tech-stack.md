@@ -114,7 +114,7 @@ Pin exact versions in lockfiles; Renovate opens weekly PRs (handled by Diwan its
 - Node.js version: `.nvmrc` (current LTS). pnpm version: `packageManager` in the root `package.json`.
 - Go version: `.go-version`, exact; `node/go.mod` states only its minor as the language version. The Go tools are pinned by module version in `scripts/go/check.mjs` and checked against the Go checksum database when `go run` fetches them. Go module dependencies are pinned in `node/go.mod` and `node/go.sum`.
 - pnpm refuses releases younger than 24 hours (`minimumReleaseAge`); Renovate uses the same delay.
-- Workspace installs use `strictDepBuilds`. No dependency has permission to run an install script. The existing esbuild entry explicitly disables its redundant binary check. The Go node manages its own PostgreSQL distribution.
+- Workspace installs use `strictDepBuilds`. No dependency has permission to run an install script. The Go node manages its own PostgreSQL distribution.
 - **Beta packaging.** Use the desktop build manifest and the [implementation snapshot](15-roadmap-and-tasks.md#current-implementation-snapshot) to verify bundled services.
 - Beta schema changes use ordered SQL in `node/internal/store/migrations`. Test an empty database and the supported upgrade path. The [cutover rules](adr/0062-clean-cutover.md) govern retired formats.
 - TypeScript 7 builds and type-checks every workspace. `packages/eslint-config` alone uses TypeScript 6.0 (catalog `lint`), because typescript-eslint needs the classic compiler API that TypeScript 7 no longer ships. Move it to 7 when typescript-eslint supports it.

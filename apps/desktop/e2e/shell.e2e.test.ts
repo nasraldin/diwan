@@ -19,7 +19,7 @@ import {
 import { Created } from "@diwan/api-client/desktop";
 import { catalogs } from "@diwan/i18n";
 import { type ElectronApplication, type Locator, type Page, _electron } from "playwright-core";
-import { afterAll, afterEach, beforeAll, describe, expect, it, onTestFailed } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, onTestFailed, vi } from "vitest";
 
 import type * as MainSession from "../src/main/session.js";
 import type { DesktopApi } from "../src/main/api.js";
@@ -1169,22 +1169,20 @@ describe("desktop shell", () => {
     await waitForRunner(restartStartedAt);
   });
 
-  // The desktop can reconnect or show a paused run before the runner's new hello.
+  // This also runs during suite setup, before a test owns expect.poll.
+  // A reconnect must produce a fresh heartbeat.
   async function waitForRunner(restartStartedAt: number): Promise<void> {
-    await expect
-      .poll(
-        async () => {
-          const { runners } = RunnerList.parse(await ownerRpc("listRunners"));
-          const machine = runners.find(({ id }) => id === enrolledId);
-          return (
-            runner?.exitCode === null &&
-            machine?.state === "online" &&
-            Date.parse(machine.lastHeartbeatAt ?? "") >= restartStartedAt
-          );
-        },
-        { timeout: 60_000 },
-      )
-      .toBe(true);
+    await vi.waitFor(
+      async () => {
+        expect(runner?.exitCode).toBeNull();
+        expect(runner?.signalCode).toBeNull();
+        const { runners } = RunnerList.parse(await ownerRpc("listRunners"));
+        const machine = runners.find(({ id }) => id === enrolledId);
+        expect(machine?.state).toBe("online");
+        expect(Date.parse(machine?.lastHeartbeatAt ?? "")).toBeGreaterThanOrEqual(restartStartedAt);
+      },
+      { timeout: 60_000, interval: 200 },
+    );
   }
 
   async function startFixtureRun(title: string, prompt: string): Promise<string> {
@@ -1208,16 +1206,14 @@ describe("desktop shell", () => {
     return run.id;
   }
 
-  async function waitForCancelled(id: string): Promise<void> {
-    await expect
-      .poll(
-        async () =>
-          ((await ownerRpc("getRun", { params: { runId: id } })) as { state: string }).state,
-        {
-          timeout: 30_000,
-        },
-      )
-      .toBe("cancelled");
+  async function waitForCancelled(runId: string): Promise<void> {
+    await vi.waitFor(
+      async () => {
+        const run = Run.parse(await ownerRpc("getRun", { params: { runId } }));
+        expect(run.state).toBe("cancelled");
+      },
+      { timeout: 30_000, interval: 200 },
+    );
   }
 
   it("puts terminal failures in Home’s Needs you section", async () => {
