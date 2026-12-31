@@ -31,17 +31,19 @@ import (
 )
 
 func TestExternalNodeMigratesAndKeepsItsOwnerAcrossRestart(t *testing.T) {
-	ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
-	defer cancel()
-	cluster, err := pgtest.Start(ctx)
+	// A cold cache requires downloading and unpacking PostgreSQL. Give that setup
+	// the same budget as the other pgtest suites, separate from the node restart.
+	setup, cancelSetup := context.WithTimeout(t.Context(), 10*time.Minute)
+	cluster, err := pgtest.Start(setup)
+	cancelSetup()
 	if err != nil {
-		t.Fatal("starting the test database")
+		t.Fatalf("starting the test database: %v", err)
 	}
 	t.Cleanup(func() {
 		cleanup, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		if err := cluster.Stop(cleanup); err != nil {
-			t.Error("stopping the test database")
+			t.Errorf("stopping the test database: %v", err)
 		}
 	})
 
@@ -68,6 +70,8 @@ func TestExternalNodeMigratesAndKeepsItsOwnerAcrossRestart(t *testing.T) {
 	client := &http.Client{}
 	t.Cleanup(client.CloseIdleConnections)
 
+	ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
+	defer cancel()
 	auth, origin, stop := startExternalTestNode(t, ctx, client)
 	assertExternalOwner(t, ctx, auth, false)
 	first, err := auth.CreateFirstAccount(ctx, &authv1.CreateFirstAccountRequest{

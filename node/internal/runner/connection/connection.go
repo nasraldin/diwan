@@ -159,15 +159,17 @@ func (c *Connection) Start() {
 // Stop closes the connection and stops reconnecting. It waits for the closing handshake for a
 // moment, then drops the connection.
 func (c *Connection) Stop() {
+	// attach checks this context under mu. Cancel first so every successful
+	// attach is visible below and a late handshake closes its own socket.
+	c.cancel()
 	c.mu.Lock()
 	started, session := c.started, c.session
 	c.mu.Unlock()
-	c.cancel()
 	c.setState(StateStopped)
 	if session != nil {
-		_ = session.conn.Close(channel.CloseNormal, "runner stopping")
 		timer := time.AfterFunc(closeGrace, func() { _ = session.conn.Terminate() })
 		defer timer.Stop()
+		_ = session.conn.Close(channel.CloseNormal, "runner stopping")
 	}
 	if started {
 		<-c.done

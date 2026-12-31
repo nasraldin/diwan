@@ -637,6 +637,31 @@ func TestStopReturnsPromptlyAndNothingReconnects(t *testing.T) {
 	}
 }
 
+// Complete a real handshake immediately before shutdown cancels the dial loop.
+// Taking a session snapshot before cancellation misses this socket entirely.
+func TestStopClosesASessionAttachedAtCancellation(t *testing.T) {
+	c := newRig(t, newFakeServer(t), handlers{}, nil).conn
+	cancel := c.cancel
+	t.Cleanup(func() {
+		c.cancel = cancel
+		c.Stop()
+	})
+	c.cancel = func() {
+		c.Start()
+		eventually(t, "the last session to attach", func() bool { return c.State() == StateOnline })
+		cancel()
+	}
+	c.Stop()
+	select {
+	case <-c.done:
+		if c.current() != nil {
+			t.Fatal("stopped runner still has an attached session")
+		}
+	default:
+		t.Fatal("Stop missed the socket that connected at cancellation")
+	}
+}
+
 func TestStopBeforeStartDoesNotBlock(t *testing.T) {
 	server := newFakeServer(t)
 	r := newRig(t, server, handlers{}, nil)

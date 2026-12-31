@@ -26,6 +26,8 @@ The [7f1e8f5 run](https://github.com/nasraldin/diwan/actions/runs/52938004439) p
 
 The final documentation pass removed the obsolete engine deployment diagram and corrected stale policy, packaging, automation, roadmap and coverage instructions. All 219 remaining diagrams parsed. Removed the unused library-validation plist for retired helpers and added it to the retirement check. Desktop packaging passed 36 tests with one platform skip. Desktop types and the packaging lint check passed.
 
+On [662a82b](https://github.com/nasraldin/diwan/actions/runs/52942804568), Go reported a test database setup timeout and a blocked runner shutdown. Cancel reconnects before reading the attached session and start the close deadline before writing to the socket. The new connection regression failed immediately on the previous code, then passed 50 race runs. The full connection package passed four race runs. Separate cold PostgreSQL setup from the external node restart deadline and report the underlying error. The restart test passed three race runs and a separate cold extraction run. Go lint passed across the module. The [macOS native package and installed lifecycle checks](https://github.com/nasraldin/diwan/actions/runs/52942804568/job/163932717544) passed, including immediate reinstall after rollback. All three desktop builds and the Compose restore tests passed on that revision.
+
 ## Earlier review work
 
 [ADR-0061](docs/adr/0061-review-integration.md) · P51–P60 reviewed. DIW-1040 remains proposed. Require single-writer evidence, platform budgets, independent recovery and explicit release exclusions before promotion.

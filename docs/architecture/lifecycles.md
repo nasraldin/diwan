@@ -138,6 +138,8 @@ On `hello` the server reconciles runs ([scenario 5](scenarios.md#5-a-machine-com
 
 The offline state and its `runner.updated` event commit together. If the write fails after a disconnect, the channel sweeper retries it. A new connection supersedes a pending disconnect.
 
+When the runner stops, it cancels the reconnect loop before taking the current socket for shutdown. A handshake completed before cancellation is included in shutdown. A later handshake closes its own socket. The closing deadline covers sending the close frame and receiving the reply.
+
 When the desktop receives an offline `runner.updated` event, it reloads the machine inventory through the generated `RunnerService.ListRunners` method. An enrolled machine stays in the response while disconnected, and a revoked machine disappears even if its event arrives after an inventory refresh.
 
 ## Session (built)
