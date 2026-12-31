@@ -1536,7 +1536,7 @@ func TestRunnerDoesNotAckAcrossAGapAndAcceptsReplay(t *testing.T) {
 	if ok, err := env.store.AssignRun(t.Context(), nil, id, runnerID, "claude-code"); err != nil || !ok {
 		t.Fatalf("assign: %v", err)
 	}
-	entry := func(seq int) any {
+	entry := func(seq int) map[string]any {
 		return map[string]any{"runId": id, "seq": seq, "at": "2026-11-22T09:00:00.000Z", "type": "activity", "payload": map[string]any{"summary": "working"}}
 	}
 	first := make([]any, 11)
@@ -1548,14 +1548,16 @@ func TestRunnerDoesNotAckAcrossAGapAndAcceptsReplay(t *testing.T) {
 	env.hub.Stop()
 	env.hub = startTestHub(t, env.hub.options)
 	client = runnerSession(t, env, runnerID, key)
-	for _, gap := range [][]any{{entry(12)}, {entry(10), entry(12)}, {entry(12), entry(11)}, {}} {
-		client.Send(map[string]any{"kind": "run.events", "runId": id, "events": gap})
+	conflict := entry(10)
+	conflict["payload"] = map[string]any{"summary": "changed on replay"}
+	for _, invalid := range [][]any{{entry(12)}, {entry(10), entry(12)}, {entry(12), entry(11)}, {}, {conflict}, {conflict, entry(11)}} {
+		client.Send(map[string]any{"kind": "run.events", "runId": id, "events": invalid})
 		if err := client.Until(func() bool { return client.closed != nil }); err != nil || *client.closed != CloseProtocolError {
-			t.Fatalf("gap was not rejected: %v", err)
+			t.Fatalf("invalid replay was not rejected: %v", err)
 		}
 		for _, m := range client.messages {
-			if m["kind"] == "run.ack" && m["seq"] != float64(10) {
-				t.Fatalf("acked past gap: %v", m)
+			if m["kind"] == "run.ack" {
+				t.Fatalf("acked invalid replay: %v", m)
 			}
 		}
 		client = runnerSession(t, env, runnerID, key)

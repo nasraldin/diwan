@@ -25,7 +25,7 @@
 | 5–7 | [Record writers](review-ownership.md#record-writers), fenced SQL contention, delayed provider settlement, persistent charge replay and correction checks. Qualify PostgreSQL failover separately. |
 | 8–10 | Governance rejects missing links, cycles, multiple writers, retired dependencies and suppressed lint policy. CI runs on untrusted contributions without granting repository write credentials. |
 | 14–15 | Resolve the published issue fixture and contend across workflow definitions. Test recovery with a missing independent journal. Measure actual usable recovery in a destroy-and-restore drill. |
-| 16–17 | Real runner channel, outbox and persisted run tests cover lost dispatch replies, stale attempts, replay and contiguous acknowledgement. |
+| 16–17 | The [runner channel tests](../../node/internal/runner/channel/hub_test.go) reject gaps and changed payloads on replay. The [persisted run tests](../../node/internal/runs/control_failure_test.go) hold uncertain dispatches and preserve terminal outcomes. |
 | 18–21 | Router absence, desktop generated client, Swift decoding, mandatory usage fields, Go module verification and retirement checks. |
 
 The [historical DIW-977 inventory](../engineering/diw-977-parity.md) is a dated comparison. Historical counts do not establish present coverage. Tests for retired implementation details have no runtime consumer. G0 records any remaining behavioral gaps before promoting a replacement.

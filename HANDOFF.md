@@ -10,6 +10,8 @@ Local validation covered governance, generated contracts, 220 diagrams, Rust, Go
 
 The first hosted audit reported six advisories across two transitive dependencies. The updated lockfile resolves minimatch 11.0.31 and its nonrecursive matcher 1.1.14. The frozen install and production audit passed locally. Removed stale npm installation permissions and the retired Mac helper exception. Check the current commit in Actions.
 
+Hosted workspace verification on 468a75b passed all 29 tasks including four desktop socket tests. The portable Swift and Pages jobs also passed. On the subsequent replay check, a changed event at an existing sequence was acknowledged. The runner channel now compares only the replayed prefix against committed JSON under the same assignment lock. The regression fails on 468a75b and passes three consecutive race runs with the fix. Six unsigned CLI builds passed archive inspection. Seven desktop filenames were placeholders for that manifest check.
+
 ## Earlier review work
 
 [ADR-0061](docs/adr/0061-review-integration.md) · P51–P60 reviewed. DIW-1040 remains proposed. Require single-writer evidence, platform budgets, independent recovery and explicit release exclusions before promotion.

@@ -19,6 +19,7 @@ import (
 
 	"node/internal/events"
 	domainv1 "node/internal/gen/app/domain/v1"
+	"node/internal/schema"
 )
 
 const runnerUpdatedEvent = "runner.updated"
@@ -829,6 +830,28 @@ func unrecordedRunEvents(ctx context.Context, tx Executor, runID string, batch [
 		return nil, errors.New("missing prior run events")
 	}
 	skip := min(last+1-start, int64(len(batch)))
+	if skip == 0 {
+		return batch, nil
+	}
+	// Compare only the bounded overlap. JSONB ignores object key order while
+	// preserving null, zero, the event type and the original timestamp.
+	replay := make([]json.RawMessage, skip)
+	for i, e := range batch[:skip] {
+		payload, err := schema.MarshalJSON(e)
+		if err != nil {
+			return nil, err
+		}
+		replay[i] = payload
+	}
+	var matches bool
+	err := tx.QueryRow(ctx, `SELECT COALESCE(jsonb_agg(payload ORDER BY run_seq), '[]'::jsonb) = $4::jsonb
+		FROM events WHERE run_id = $1 AND run_seq BETWEEN $2 AND $3`, runID, start, start+skip-1, replay).Scan(&matches)
+	if err != nil {
+		return nil, err
+	}
+	if !matches {
+		return nil, errors.New("conflicting run event replay")
+	}
 	return batch[skip:], nil
 }
 
